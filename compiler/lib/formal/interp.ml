@@ -1,3 +1,8 @@
+(* Every match here is exhaustive with no catch-all over a variant (warnings 4 and 8 are
+   errors): a constructor added to the HIR stops the build until this file decides about it.
+   A match marked [@warning "-4"] keeps only wildcards inside constructor arguments (any value
+   there). *)
+[@@@warning "@4@8@11@12"]
 (* The whole program in the terms of the Rocq HIR, for the verified interpreter only (`snakehead
    interp`): every function and method, with what the typed slice leaves out (floats,
    containers, exceptions as objects, closures, comprehensions...) as the interpreter-only
@@ -70,7 +75,7 @@ let same_key a b =
   | KF32, KF32 -> true
   | KIterGen (a, n), KIterGen (b, m) -> a = b && n = m
   | KDataRepr c, KDataRepr d | KDataEq c, KDataEq d -> c == d
-  | _ -> false
+  | (KFunc _ | KMeth _ | KCtor _ | KDcInit _ | KInvoke _ | KPerm _ | KDefault _ | KGenF _ | KGenM _ | KEnumStr _ | KEnumRepr _ | KTdRepr _ | KTdEq _ | KIterGen _ | KF32 | KFlagOf _ | KDataRepr _ | KDataEq _), (KFunc _ | KMeth _ | KCtor _ | KDcInit _ | KInvoke _ | KPerm _ | KDefault _ | KGenF _ | KGenM _ | KEnumStr _ | KEnumRepr _ | KTdRepr _ | KTdEq _ | KIterGen _ | KF32 | KFlagOf _ | KDataRepr _ | KDataEq _) -> false
 
 type env = {
   classes : cls list;  (* the user classes, by index *)
@@ -188,7 +193,27 @@ let rec user_eq ?(seen = []) (t : ty) =
   | TDict (k, v) -> user_eq k || user_eq v
   | TTuple ts | TUnion ts -> List.exists user_eq ts
   | TAny -> true
-  | _ -> false
+  | TInt
+  | TFloat
+  | TBool
+  | TStr
+  | TBytes
+  | TByteArray
+  | TNone
+  | TIter _
+  | TGen _
+  | TCoro _
+  | TJob _
+  | TExecutor
+  | TDictView _
+  | TExcType
+  | TTraceback
+  | TEnum _
+  | TFixed _
+  | TFunc _
+  | TVar _
+  | TType _
+  | TLiteral _ -> false
 
 (* Whether a class's fields hold (through other classes' fields, lists, dicts ...) a value of
    its own kind: of the class or one deriving from it *)
@@ -201,7 +226,28 @@ and nests_itself (c : cls) =
     | TOptional t | TList t | TSet t | TFrozenSet t | TTupleOf t -> mentions seen t
     | TDict (a, b) -> mentions seen a || mentions seen b
     | TTuple ts | TUnion ts -> List.exists (mentions seen) ts
-    | _ -> false in
+    | TInt
+    | TFloat
+    | TBool
+    | TStr
+    | TBytes
+    | TByteArray
+    | TNone
+    | TIter _
+    | TGen _
+    | TCoro _
+    | TJob _
+    | TExecutor
+    | TDictView _
+    | TExcType
+    | TTraceback
+    | TEnum _
+    | TFixed _
+    | TFunc _
+    | TVar _
+    | TAny
+    | TType _
+    | TLiteral _ -> false in
   List.exists (fun (f : field) -> mentions [ c ] f.fty) (layout c)
 
 (* A dataclass's generated __eq__ that the interpreter writes out (KDataEq): where a field may
@@ -219,7 +265,7 @@ and data_eq_custom ?(seen = []) (k : cls) =
 let constrained_args (tps : Syntax.Ast.type_param list) tys =
   if List.length tps <> List.length tys then tys
   else List.concat (List.map2 (fun (t : Syntax.Ast.type_param) ty ->
-      match t.tbound with Some { desc = Syntax.Ast.Tuple _; _ } -> [ ty ] | _ -> []) tps tys)
+      match[@warning "-4"] t.tbound with Some { desc = Syntax.Ast.Tuple _; _ } -> [ ty ] | _ -> []) tps tys)
 
 let mono (f : func) tys =
   if f.mono = [] then f
@@ -278,7 +324,7 @@ let binop (op : Syntax.Ast.binop) : F.binop =
   | LShift -> F.LShift | RShift -> F.RShift | BitAnd -> F.BitAnd | BitOr -> F.BitOr | BitXor -> F.BitXor
   | Div | MatMult -> outside "the operator / or @ here"
 
-let arith op a b = match (op : Syntax.Ast.binop) with Div -> xp F.PTrueDiv [ a; b ] | _ -> xp (F.PBin (binop op)) [ a; b ]
+let arith op a b = match (op : Syntax.Ast.binop) with Div -> xp F.PTrueDiv [ a; b ] | (Syntax.Ast.Add | Syntax.Ast.Sub | Syntax.Ast.Mult | Syntax.Ast.MatMult | Syntax.Ast.Mod | Syntax.Ast.Pow | Syntax.Ast.LShift | Syntax.Ast.RShift | Syntax.Ast.BitOr | Syntax.Ast.BitXor | Syntax.Ast.BitAnd | Syntax.Ast.FloorDiv) -> xp (F.PBin (binop op)) [ a; b ]
 
 (* A fixed-width integer value kept in its type: the int wrapped modulo the width (two's
    complement for a signed one); f64 is a float, f32 (its rounding) is not modelled. *)
@@ -294,12 +340,15 @@ let wrap_fixed (k : fixed) (v : F.expr) =
 
 (* An operation's result of type [t]: wrapped when [t] is a fixed-width integer. *)
 let keep_fixed (t : ty) (v : F.expr) =
-  match t with TFixed (F64 | F32) -> v | TFixed k -> wrap_fixed k v | _ -> v
+  match[@warning "-4"] t with TFixed (F64 | F32) -> v | TFixed k -> wrap_fixed k v | (TInt | TFloat | TBool | TStr | TBytes | TByteArray | TNone | TList _ | TTuple _ | TTupleOf _ | TClass _ | TOptional _ | TIter _ | TGen _ | TCoro _ | TJob _ | TExecutor | TDict _ | TDictView _ | TSet _ | TFrozenSet _ | TExcType | TTraceback | TEnum _ | TFunc _ | TVar _ | TUnion _ | TAny | TType _ | TLiteral _) -> v
 
 let cmpop (op : Syntax.Ast.cmpop) : F.cmpop option =
   match op with
   | Eq -> Some F.Eq0 | NotEq -> Some F.NotEq | Lt -> Some F.Lt0 | LtE -> Some F.LtE | Gt -> Some F.Gt0 | GtE -> Some F.GtE
-  | _ -> None
+  | Syntax.Ast.Is
+  | Syntax.Ast.IsNot
+  | Syntax.Ast.In
+  | Syntax.Ast.NotIn -> None
 
 (* x op= e of a list, set or dict: the object itself changes ([cur] a pure expression) *)
 let in_place ctx (t : ty) op (cur : F.expr) (e : F.expr) : F.stmt list option =
@@ -313,25 +362,75 @@ let in_place ctx (t : ty) op (cur : F.expr) (e : F.expr) : F.stmt list option =
   | TByteArray, Mult -> redo F.PExtend
   | (TSet _ | TDict _), BitOr -> Some [ F.ExprStmt (xp F.PUpdate [ cur; e ]) ]
   | TSet _, (BitAnd | Sub | BitXor) -> redo F.PUpdate
-  | _ -> None
+  | (TInt | TFloat | TBool | TStr | TBytes | TByteArray | TNone | TList _ | TTuple _ | TTupleOf _ | TClass _ | TOptional _ | TIter _ | TGen _ | TCoro _ | TJob _ | TExecutor | TDict _ | TDictView _ | TSet _ | TFrozenSet _ | TExcType | TTraceback | TEnum _ | TFixed _ | TFunc _ | TVar _ | TUnion _ | TAny | TType _ | TLiteral _), (Syntax.Ast.Add | Syntax.Ast.Sub | Syntax.Ast.Mult | Syntax.Ast.MatMult | Syntax.Ast.Div | Syntax.Ast.Mod | Syntax.Ast.Pow | Syntax.Ast.LShift | Syntax.Ast.RShift | Syntax.Ast.BitOr | Syntax.Ast.BitXor | Syntax.Ast.BitAnd | Syntax.Ast.FloorDiv) -> None
 
 (* A dict view's value is its dict (the view's kind is its type's): read where it is used, as
    the list of its elements then, which keeps it live as CPython's view is *)
 let view_list (w : dview) (d : F.expr) =
   match w with VKeys -> xp F.PListOf [ xp F.PKeys [ d ] ] | VValues -> xp F.PValues [ d ] | VItems -> xp F.PItems [ d ]
-let view_val (e : expr) (v : F.expr) = match e.ty with TDictView (w, _, _) -> view_list w v | _ -> v
+let view_val (e : expr) (v : F.expr) = match e.ty with TDictView (w, _, _) -> view_list w v | (TInt | TFloat | TBool | TStr | TBytes | TByteArray | TNone | TList _ | TTuple _ | TTupleOf _ | TClass _ | TOptional _ | TIter _ | TGen _ | TCoro _ | TJob _ | TExecutor | TDict _ | TSet _ | TFrozenSet _ | TExcType | TTraceback | TEnum _ | TFixed _ | TFunc _ | TVar _ | TUnion _ | TAny | TType _ | TLiteral _) -> v
 let rec nested_view (t : ty) =
   match t with
   | TDictView _ -> true
   | TList t | TTupleOf t | TOptional t | TSet t | TFrozenSet t -> nested_view t
   | TTuple ts | TUnion ts -> List.exists nested_view ts
   | TDict (k, v) -> nested_view k || nested_view v
-  | _ -> false
+  | TInt
+  | TFloat
+  | TBool
+  | TStr
+  | TBytes
+  | TByteArray
+  | TNone
+  | TClass _
+  | TIter _
+  | TGen _
+  | TCoro _
+  | TJob _
+  | TExecutor
+  | TExcType
+  | TTraceback
+  | TEnum _
+  | TFixed _
+  | TFunc _
+  | TVar _
+  | TAny
+  | TType _
+  | TLiteral _ -> false
 let view_text (e : expr) (v : F.expr) =
   match e.ty with
   | TDictView (w, _, _) -> F.Format [ str (dview_name w ^ "("); F.X (F.XShow true, [ view_list w v ]); str ")" ]
   | t when nested_view t -> outside "a dict view shown inside a %s" (ty_name t)
-  | _ -> F.X (F.XShow false, [ v ])
+  | TInt
+  | TFloat
+  | TBool
+  | TStr
+  | TBytes
+  | TByteArray
+  | TNone
+  | TList _
+  | TTuple _
+  | TTupleOf _
+  | TClass _
+  | TOptional _
+  | TIter _
+  | TGen _
+  | TCoro _
+  | TJob _
+  | TExecutor
+  | TDict _
+  | TSet _
+  | TFrozenSet _
+  | TExcType
+  | TTraceback
+  | TEnum _
+  | TFixed _
+  | TFunc _
+  | TVar _
+  | TUnion _
+  | TAny
+  | TType _
+  | TLiteral _ -> F.X (F.XShow false, [ v ])
 
 let compare op a b =
   match cmpop op with
@@ -342,10 +441,15 @@ let compare op a b =
     | IsNot -> xp F.PNot [ xp F.PIs [ a; b ] ]
     | In -> xp F.PContains [ a; b ]
     | NotIn -> xp F.PNot [ xp F.PContains [ a; b ] ]
-    | _ -> assert false)
+    | Syntax.Ast.Eq
+    | Syntax.Ast.NotEq
+    | Syntax.Ast.Lt
+    | Syntax.Ast.LtE
+    | Syntax.Ast.Gt
+    | Syntax.Ast.GtE -> assert false)
 
 (* An expression whose value cannot change while other code runs before it is used. *)
-let pure (e : F.expr) = match e with F.Int _ | F.Bool _ | F.None_ | F.Str _ | F.Local _ | F.X (F.XFloat _, []) -> true | _ -> false
+let pure (e : F.expr) = match[@warning "-4"] e with F.Int _ | F.Bool _ | F.None_ | F.Str _ | F.Local _ | F.X (F.XFloat _, []) -> true | (F.Arith _ | F.Neg _ | F.Not _ | F.Compare _ | F.And _ | F.Or _ | F.IfExp _ | F.Call _ | F.Field _ | F.IsNone _ | F.NotNone _ | F.Concat _ | F.StrCompare _ | F.Len _ | F.Format _ | F.ListLit _ | F.Index _ | F.Append _ | F.Global _ | F.X _) -> false
 
 (* The test of a type on a value, a bool. *)
 let rec type_test env (t : ty) (v : F.expr) : F.expr =
@@ -365,7 +469,21 @@ let rec type_test env (t : ty) (v : F.expr) : F.expr =
   | TClass c -> class_test env c v
   | TEnum e -> xp (F.PIsInst [ enum_index env e ]) [ v ]
   | TOptional t -> if pure v then F.Or (xp (F.PTypeIs 4) [ v ], type_test env t v) else outside "a test of an optional type"
-  | _ -> outside "a test of the type %s" (ty_name t)
+  | TIter _
+  | TGen _
+  | TCoro _
+  | TJob _
+  | TExecutor
+  | TDictView _
+  | TFrozenSet _
+  | TExcType
+  | TTraceback
+  | TFixed _
+  | TVar _
+  | TUnion _
+  | TAny
+  | TType _
+  | TLiteral _ -> outside "a test of the type %s" (ty_name t)
 
 and class_test env (c : cls) v =
   let c = canon c in
@@ -385,7 +503,7 @@ let stmts_of (pre : pre) = List.rev !pre
    -1 finished, k suspended at the k-th resumption point), then the resume function's locals
    from 2 on (local i at index i). The resume function takes the generator and the value sent,
    and gives (True, the value yielded) or (False, the value returned). *)
-let is_gen (t : ty) = match t with TIter _ | TGen _ -> true | _ -> false
+let is_gen (t : ty) = match t with TIter _ | TGen _ -> true | (TInt | TFloat | TBool | TStr | TBytes | TByteArray | TNone | TList _ | TTuple _ | TTupleOf _ | TClass _ | TOptional _ | TCoro _ | TJob _ | TExecutor | TDict _ | TDictView _ | TSet _ | TFrozenSet _ | TExcType | TTraceback | TEnum _ | TFixed _ | TFunc _ | TVar _ | TUnion _ | TAny | TType _ | TLiteral _) -> false
 
 let resume_mode (g : F.expr) (mode : F.expr) (v : F.expr) = F.X (F.XCallV, [ F.X (F.XPrim F.PGetItem, [ g; F.Int Z.zero ]); g; mode; v ])
 let resume g sent = resume_mode g (F.Int Z.zero) sent
@@ -395,7 +513,7 @@ let gen_try_states : int list ref = ref []
    when it is collected (its handlers and finally run), which this run does not do *)
 let gen_try_table : (int, int list) Hashtbl.t = Hashtbl.create 8
 
-let has_yield (s : stmt) = exists_stmt (fun (s : stmt) -> match s.s with Yield _ | YieldFrom _ -> true | _ -> false) s
+let has_yield (s : stmt) = exists_stmt (fun (s : stmt) -> match s.s with Yield _ | YieldFrom _ -> true | (Assign _ | SetField _ | SetIndex _ | AugLocal _ | AugField _ | AugIndex _ | Unpack _ | ExprStmt _ | If _ | While _ | ForRange _ | ForList _ | ForIter _ | Return _ | Break | Continue | Pass | Raise _ | Try _ | With _ | Await _ | SuperInit | BaseInit _) -> false) s
 let body_yields (b : stmt list) = List.exists has_yield b
 
 let gen_store_mark = F.ExprStmt (F.X (F.XPrim F.PTuple, [ F.Str (List.map Char.code [ '\000'; 'g'; 's' ]) ]))
@@ -419,7 +537,7 @@ let set_field (c : cls) ci (o : F.expr) fi name (v : F.expr) =
 
 (* An int constant: a u64 one above 2**63 - 1 is held as its int64 bits. *)
 let int_lit (t : ty) (n : int64) =
-  match t with TFixed U64 when n < 0L -> Z.add (Z.of_int64 n) (Z.shift_left Z.one 64) | _ -> Z.of_int64 n
+  match[@warning "-4"] t with TFixed U64 when n < 0L -> Z.add (Z.of_int64 n) (Z.shift_left Z.one 64) | (TInt | TFloat | TBool | TStr | TBytes | TByteArray | TNone | TList _ | TTuple _ | TTupleOf _ | TClass _ | TOptional _ | TIter _ | TGen _ | TCoro _ | TJob _ | TExecutor | TDict _ | TDictView _ | TSet _ | TFrozenSet _ | TExcType | TTraceback | TEnum _ | TFixed _ | TFunc _ | TVar _ | TUnion _ | TAny | TType _ | TLiteral _) -> Z.of_int64 n
 
 (* A class default's value: a constant. *)
 let rec const_value (x : expr) : F.expr =
@@ -430,7 +548,47 @@ let rec const_value (x : expr) : F.expr =
   | Str t -> str t
   | None_ -> F.None_
   | Neg a -> xp F.PNeg [ const_value a ]
-  | _ -> outside "a class default that is not a constant"
+  | Local _
+  | Const _
+  | Self
+  | Field _
+  | Call _
+  | Arith _
+  | Not _
+  | Compare _
+  | Chain _
+  | And _
+  | Or _
+  | IfExp _
+  | Index _
+  | ListLit _
+  | TupleLit _
+  | Pack _
+  | Format _
+  | ToFloat _
+  | Widen _
+  | ToUnion _
+  | WidenUnion _
+  | UnionCast _
+  | UnionGet _
+  | IsInstance _
+  | InstanceOf _
+  | NarrowedAs _
+  | TypeOf _
+  | TypeRef _
+  | Closure _
+  | FuncRef _
+  | GenericRef _
+  | BoundMethod _
+  | NotNone _
+  | HasField _
+  | CallValue _
+  | Truth _
+  | IsNone _
+  | Operator _
+  | EnumMember _
+  | Comp _
+  | Bytes _ -> outside "a class default that is not a constant"
 
 let rec classes_below (k : cls) = canon k :: List.concat_map classes_below (canon k).subclasses
 
@@ -476,9 +634,55 @@ let protocol_field env ctx (pre : pre) (o : F.expr) (f : field) =
 (* A range loop's step: reversed(range(..., -2**63)) counts up by 2**63, which the HIR's int64
    holds as -2**63 again (its start the range's last value) *)
 let range_step (start : expr) step =
-  match start.e with
+  match[@warning "-4"] start.e with
   | Call (Builtin { bk = RangeLast; _ }, _, _) when step = Int64.min_int -> Z.neg (Z.of_int64 step)
-  | _ -> Z.of_int64 step
+  | Int _
+  | Float _
+  | Bool _
+  | Str _
+  | None_
+  | Local _
+  | Const _
+  | Self
+  | Field _
+  | Call _
+  | Arith _
+  | Neg _
+  | Not _
+  | Compare _
+  | Chain _
+  | And _
+  | Or _
+  | IfExp _
+  | Index _
+  | ListLit _
+  | TupleLit _
+  | Pack _
+  | Format _
+  | ToFloat _
+  | Widen _
+  | ToUnion _
+  | WidenUnion _
+  | UnionCast _
+  | UnionGet _
+  | IsInstance _
+  | InstanceOf _
+  | NarrowedAs _
+  | TypeOf _
+  | TypeRef _
+  | Closure _
+  | FuncRef _
+  | GenericRef _
+  | BoundMethod _
+  | NotNone _
+  | HasField _
+  | CallValue _
+  | Truth _
+  | IsNone _
+  | Operator _
+  | EnumMember _
+  | Comp _
+  | Bytes _ -> Z.of_int64 step
 
 (* The causes `raise X from Y` gave: a dict from the exception (by identity) to its cause, a
    hidden global the start sets. *)
@@ -618,7 +822,7 @@ let canonical_index (e : enum_) =
   |> List.map (fun m -> Option.get (index_of ( == ) m e.members))
 
 let rec expr env ctx (pre : pre) (x : expr) : F.expr =
-  match x.e with
+  match[@warning "-4"] x.e with
   | Int n -> F.Int (int_lit x.ty n)
   | Float (f, _) -> F.X (F.XFloat f, [])
   | Bool b -> F.Bool b
@@ -633,7 +837,7 @@ let rec expr env ctx (pre : pre) (x : expr) : F.expr =
     | Some _ -> outside "the runtime's constant %s" k.kname
     | None -> expr env ctx pre k.kvalue)
   | Self -> (match ctx.self with Some i -> F.Local i | None -> outside "self outside a method")
-  | Field (o, c, _) when (match (canon c).ckind with CKErased _ -> true | _ -> false) -> expr env ctx pre o
+  | Field (o, c, _) when (match (canon c).ckind with CKErased _ -> true | (CKPlain | CKNamedTuple | CKTypedDict _ | CKProtocol) -> false) -> expr env ctx pre o
   | Field (o, c, f) -> (
     let i = field_index c f in
     match exprs env ctx pre [ o ] with
@@ -642,8 +846,8 @@ let rec expr env ctx (pre : pre) (x : expr) : F.expr =
     | [ o ] -> F.Field (o, cls_index env c, i)
     | _ -> assert false)
   | Call (callee, args, order) -> call env ctx pre x callee args order
-  | Arith (op, a, b) when (match x.ty with TEnum e -> is_flag e | _ -> false) ->
-    let e = match x.ty with TEnum e -> e | _ -> assert false in
+  | Arith (op, a, b) when (match x.ty with TEnum e -> is_flag e | (TInt | TFloat | TBool | TStr | TBytes | TByteArray | TNone | TList _ | TTuple _ | TTupleOf _ | TClass _ | TOptional _ | TIter _ | TGen _ | TCoro _ | TJob _ | TExecutor | TDict _ | TDictView _ | TSet _ | TFrozenSet _ | TExcType | TTraceback | TFixed _ | TFunc _ | TVar _ | TUnion _ | TAny | TType _ | TLiteral _) -> false) ->
+    let e = match x.ty with TEnum e -> e | (TInt | TFloat | TBool | TStr | TBytes | TByteArray | TNone | TList _ | TTuple _ | TTupleOf _ | TClass _ | TOptional _ | TIter _ | TGen _ | TCoro _ | TJob _ | TExecutor | TDict _ | TDictView _ | TSet _ | TFrozenSet _ | TExcType | TTraceback | TFixed _ | TFunc _ | TVar _ | TUnion _ | TAny | TType _ | TLiteral _) -> assert false in
     let ci = enum_index env e in
     two env ctx pre (fun a b -> F.Call (F.Func (fidx env (KFlagOf e)), [ xp (F.PBin (binop op)) [ F.Field (a, ci, 1); F.Field (b, ci, 1) ] ])) a b
   | Arith (op, a, b) -> (
@@ -652,7 +856,7 @@ let rec expr env ctx (pre : pre) (x : expr) : F.expr =
     | _, TFixed F32, _ | _, _, TFixed F32 -> two env ctx pre (arith op) a b   (* an f32 is a float: arithmetic gives a float *)
     | _, TFixed _, _ | _, _, TFixed _ -> keep_fixed x.ty (two env ctx pre (arith op) a b)
     | Mult, TStr, TInt | Mult, TInt, TStr -> two env ctx pre (fun a b -> xp F.PStrMul [ a; b ]) a b
-    | _ -> two env ctx pre (arith op) a b)
+    | (Syntax.Ast.Add | Syntax.Ast.Sub | Syntax.Ast.Mult | Syntax.Ast.MatMult | Syntax.Ast.Div | Syntax.Ast.Mod | Syntax.Ast.Pow | Syntax.Ast.LShift | Syntax.Ast.RShift | Syntax.Ast.BitOr | Syntax.Ast.BitXor | Syntax.Ast.BitAnd | Syntax.Ast.FloorDiv), (TInt | TFloat | TBool | TStr | TBytes | TByteArray | TNone | TList _ | TTuple _ | TTupleOf _ | TClass _ | TOptional _ | TIter _ | TGen _ | TCoro _ | TJob _ | TExecutor | TDict _ | TDictView _ | TSet _ | TFrozenSet _ | TExcType | TTraceback | TEnum _ | TFunc _ | TVar _ | TUnion _ | TAny | TType _ | TLiteral _), (TInt | TFloat | TBool | TStr | TBytes | TByteArray | TNone | TList _ | TTuple _ | TTupleOf _ | TClass _ | TOptional _ | TIter _ | TGen _ | TCoro _ | TJob _ | TExecutor | TDict _ | TDictView _ | TSet _ | TFrozenSet _ | TExcType | TTraceback | TEnum _ | TFunc _ | TVar _ | TUnion _ | TAny | TType _ | TLiteral _) -> two env ctx pre (arith op) a b)
   | Neg a -> keep_fixed x.ty (xp F.PNeg (exprs env ctx pre [ a ]))
   | Not a -> xp F.PNot (exprs env ctx pre [ a ])
   | Compare ((In | NotIn) as op, a, b) ->
@@ -668,12 +872,13 @@ let rec expr env ctx (pre : pre) (x : expr) : F.expr =
     let same = xp (F.PCmp F.Eq0) [ xp F.PTypeName [ a ]; str (canon c).cname ] in
     if op = Is || op = Eq then same else xp F.PNot [ same ]
   | Compare (((Eq | NotEq) as op), a, b) when user_eq a.ty || user_eq b.ty -> (
-    let direct t = match t with TClass _ | TOptional (TClass _) -> true | _ -> false in
+    let direct t = match t with TClass _ | TOptional (TClass _) -> true | (TInt | TFloat | TBool | TStr | TBytes | TByteArray | TNone | TList _ | TTuple _ | TTupleOf _ | TOptional _ | TIter _ | TGen _ | TCoro _ | TJob _ | TExecutor | TDict _ | TDictView _ | TSet _ | TFrozenSet _ | TExcType | TTraceback | TEnum _ | TFixed _ | TFunc _ | TVar _ | TUnion _ | TAny | TType _ | TLiteral _) -> false in
     match exprs env ctx pre [ a; b ] with
     | [ va; vb ] when direct a.ty || direct b.ty -> rich_eq env ctx pre ~ne:(op = NotEq) a.ty b.ty va vb
     | [ va; vb ] ->
       let r = deep_eq env ctx pre a.ty va vb in
-      if op = Eq then r else xp F.PNot [ r ])
+      if op = Eq then r else xp F.PNot [ r ]
+    | _ -> assert false)
   | Compare (((Lt | LtE | Gt | GtE) as op), ({ ty = TSet _ | TFrozenSet _; _ } as a), ({ ty = TSet _ | TFrozenSet _; _ } as b)) -> (
     (* subset and superset: by the differences' sizes *)
     match exprs env ctx pre [ a; b ] with
@@ -685,7 +890,13 @@ let rec expr env ctx (pre : pre) (x : expr) : F.expr =
        | LtE -> within va vb
        | GtE -> within vb va
        | Lt -> F.And (within va vb, fewer va vb)
-       | _ -> F.And (within vb va, fewer vb va))
+       | Syntax.Ast.Eq
+       | Syntax.Ast.NotEq
+       | Syntax.Ast.Gt
+       | Syntax.Ast.Is
+       | Syntax.Ast.IsNot
+       | Syntax.Ast.In
+       | Syntax.Ast.NotIn -> F.And (within vb va, fewer vb va))
     | _ -> assert false)
   | Compare (((Lt | LtE | Gt | GtE) as op), ({ ty = TClass ca; _ } as a), ({ ty = TClass cb; _ } as b))
     when canon ca == canon cb && (is_namedtuple (canon ca) || List.exists (fun (k : cls) -> k.dataclass && k.dorder) (user_mro (canon ca))) ->
@@ -700,7 +911,7 @@ let rec expr env ctx (pre : pre) (x : expr) : F.expr =
         List.filter (fun (f : field) -> List.exists (fun (g : field) -> g.fname = f.fname && g.fopts.fcompare) data.dfields) (layout c) in
     let ci = cls_index env c in
     (* a field as a value Prims orders: plain values, lists of them, NamedTuples as tuples *)
-    let rec plain t = match t with TInt | TFloat | TStr | TBool -> true | TList t | TTupleOf t -> plain t | TTuple ts -> List.for_all plain ts | _ -> false in
+    let rec plain t = match t with TInt | TFloat | TStr | TBool -> true | TList t | TTupleOf t -> plain t | TTuple ts -> List.for_all plain ts | (TBytes | TByteArray | TNone | TClass _ | TOptional _ | TIter _ | TGen _ | TCoro _ | TJob _ | TExecutor | TDict _ | TDictView _ | TSet _ | TFrozenSet _ | TExcType | TTraceback | TEnum _ | TFixed _ | TFunc _ | TVar _ | TUnion _ | TAny | TType _ | TLiteral _) -> false in
     let rec as_val v (t : ty) = match t with
       | _ when plain t -> v
       | TClass k when is_namedtuple (canon k) ->
@@ -708,7 +919,7 @@ let rec expr env ctx (pre : pre) (x : expr) : F.expr =
         let o = v in
         xp F.PTuple (List.map (fun (f : field) -> as_val (F.Field (o, cls_index env k, field_index k f)) f.fty) (layout k))
       | TClass k when (let k = canon k in
-                       let rec no_float t = match t with TFloat -> false | TList t | TTupleOf t -> no_float t | TTuple ts -> List.for_all no_float ts | _ -> true in
+                       let rec no_float t = match t with TFloat -> false | TList t | TTupleOf t -> no_float t | TTuple ts -> List.for_all no_float ts | (TInt | TBool | TStr | TBytes | TByteArray | TNone | TClass _ | TOptional _ | TIter _ | TGen _ | TCoro _ | TJob _ | TExecutor | TDict _ | TDictView _ | TSet _ | TFrozenSet _ | TExcType | TTraceback | TEnum _ | TFixed _ | TFunc _ | TVar _ | TUnion _ | TAny | TType _ | TLiteral _) -> true in
                        (match subtree k with [ k' ] -> k' == k | _ -> false)
                        && (not (hierarchy_unset k))
                        && (match List.find_opt (fun (d : cls) -> d.dataclass) (user_mro k) with
@@ -721,7 +932,37 @@ let rec expr env ctx (pre : pre) (x : expr) : F.expr =
         let d = List.find (fun (d : cls) -> d.dataclass) (user_mro k) in
         let fs = List.filter (fun (f : field) -> List.exists (fun (g : field) -> g.fname = f.fname && g.fopts.fcompare) d.dfields) (layout k) in
         xp F.PTuple (List.map (fun (f : field) -> as_val (F.Field (v, cls_index env k, field_index k f)) f.fty) fs)
-      | _ -> outside "an ordered class with a field Prims does not order" in
+      | TInt
+      | TFloat
+      | TBool
+      | TStr
+      | TBytes
+      | TByteArray
+      | TNone
+      | TList _
+      | TTuple _
+      | TTupleOf _
+      | TClass _
+      | TOptional _
+      | TIter _
+      | TGen _
+      | TCoro _
+      | TJob _
+      | TExecutor
+      | TDict _
+      | TDictView _
+      | TSet _
+      | TFrozenSet _
+      | TExcType
+      | TTraceback
+      | TEnum _
+      | TFixed _
+      | TFunc _
+      | TVar _
+      | TUnion _
+      | TAny
+      | TType _
+      | TLiteral _ -> outside "an ordered class with a field Prims does not order" in
     (match exprs env ctx pre [ a; b ] with
      | [ va; vb ] ->
        let va = spill ctx pre va in
@@ -734,21 +975,21 @@ let rec expr env ctx (pre : pre) (x : expr) : F.expr =
   | Compare (op, a, b) ->
     (* an int the checker promoted (the ToFloat at the int's own place) compares exactly; an
        explicit float(n) (at the call's place) is the rounded float *)
-    let unf (e : expr) = match e.e with ToFloat i when i.loc = e.loc -> i | _ -> e in
+    let unf (e : expr) = match e.e with ToFloat i when i.loc = e.loc -> i | (Int _ | Float _ | Bool _ | Str _ | None_ | Local _ | Const _ | Self | Field _ | Call _ | Arith _ | Neg _ | Not _ | Compare _ | Chain _ | And _ | Or _ | IfExp _ | Index _ | ListLit _ | TupleLit _ | Pack _ | Format _ | ToFloat _ | Widen _ | ToUnion _ | WidenUnion _ | UnionCast _ | UnionGet _ | IsInstance _ | InstanceOf _ | NarrowedAs _ | TypeOf _ | TypeRef _ | Closure _ | FuncRef _ | GenericRef _ | BoundMethod _ | NotNone _ | HasField _ | CallValue _ | Truth _ | IsNone _ | Operator _ | EnumMember _ | Comp _ | Bytes _) -> e in
     (match exprs env ctx pre [ unf a; unf b ] with [ va; vb ] -> compare op (view_val a va) (view_val b vb) | _ -> assert false)
   | Chain (es, ops) ->
     (* a < b < c: each operand evaluated once, the comparisons stopping at the first false *)
     let t = fresh ctx in
-    let first = let e = List.hd es in expr env ctx pre (match e.e with ToFloat i when i.loc = e.loc -> i | _ -> e) in
+    let first = let e = List.hd es in expr env ctx pre (match e.e with ToFloat i when i.loc = e.loc -> i | (Int _ | Float _ | Bool _ | Str _ | None_ | Local _ | Const _ | Self | Field _ | Call _ | Arith _ | Neg _ | Not _ | Compare _ | Chain _ | And _ | Or _ | IfExp _ | Index _ | ListLit _ | TupleLit _ | Pack _ | Format _ | ToFloat _ | Widen _ | ToUnion _ | WidenUnion _ | UnionCast _ | UnionGet _ | IsInstance _ | InstanceOf _ | NarrowedAs _ | TypeOf _ | TypeRef _ | Closure _ | FuncRef _ | GenericRef _ | BoundMethod _ | NotNone _ | HasField _ | CallValue _ | Truth _ | IsNone _ | Operator _ | EnumMember _ | Comp _ | Bytes _) -> e) in
     let rec go prev es ops =
       match (es, ops) with
       | e :: es', op :: ops' ->
         let sub = ref [] in
-        let e = match e.e with ToFloat i when i.loc = e.loc -> i | _ -> e in
+        let e = match e.e with ToFloat i when i.loc = e.loc -> i | (Int _ | Float _ | Bool _ | Str _ | None_ | Local _ | Const _ | Self | Field _ | Call _ | Arith _ | Neg _ | Not _ | Compare _ | Chain _ | And _ | Or _ | IfExp _ | Index _ | ListLit _ | TupleLit _ | Pack _ | Format _ | ToFloat _ | Widen _ | ToUnion _ | WidenUnion _ | UnionCast _ | UnionGet _ | IsInstance _ | InstanceOf _ | NarrowedAs _ | TypeOf _ | TypeRef _ | Closure _ | FuncRef _ | GenericRef _ | BoundMethod _ | NotNone _ | HasField _ | CallValue _ | Truth _ | IsNone _ | Operator _ | EnumMember _ | Comp _ | Bytes _) -> e in
         let v = spill ctx sub (expr env ctx sub e) in
         let rest = if es' = [] then [] else [ F.If (F.Local t, go v es' ops', []) ] in
         stmts_of sub @ [ F.Assign (t, compare op prev v) ] @ rest
-      | _ -> [] in
+      | _, _ -> [] in
     let p0 = spill ctx pre first in
     List.iter (push pre) (go p0 (List.tl es) ops);
     F.Local t
@@ -803,7 +1044,36 @@ let rec expr env ctx (pre : pre) (x : expr) : F.expr =
   | IsInstance (a, k) -> (
     match a.ty with
     | TUnion ts -> let v = spill ctx pre (expr env ctx pre a) in type_test env (List.nth ts k) v
-    | _ -> outside "isinstance of a value that is not a union")
+    | TInt
+    | TFloat
+    | TBool
+    | TStr
+    | TBytes
+    | TByteArray
+    | TNone
+    | TList _
+    | TTuple _
+    | TTupleOf _
+    | TClass _
+    | TOptional _
+    | TIter _
+    | TGen _
+    | TCoro _
+    | TJob _
+    | TExecutor
+    | TDict _
+    | TDictView _
+    | TSet _
+    | TFrozenSet _
+    | TExcType
+    | TTraceback
+    | TEnum _
+    | TFixed _
+    | TFunc _
+    | TVar _
+    | TAny
+    | TType _
+    | TLiteral _ -> outside "isinstance of a value that is not a union")
   | InstanceOf (a, c) -> class_test env c (expr env ctx pre a)
   | NarrowedAs (a, c, attr, use) -> (
     match use with
@@ -819,10 +1089,11 @@ let rec expr env ctx (pre : pre) (x : expr) : F.expr =
       (* None, or another object, has no such attribute: CPython's AttributeError *)
       let v = spill ctx pre (expr env ctx pre a) in
       let msg = F.Format ([ str "'"; xp F.PTypeName [ v ]; str (Printf.sprintf "' object has no attribute '%s'" n) ]
-                          @ (match use with AttrStore _ -> [ str " and no __dict__ for setting new attributes" ] | _ -> [])) in
+                          @ (match use with AttrStore _ -> [ str " and no __dict__ for setting new attributes" ] | (Passed | Attr _) -> [])) in
       let msg = match use with
         | AttrStore _ -> F.IfExp (xp F.PIs [ v; F.None_ ], msg, F.Format [ str "'"; xp F.PTypeName [ v ]; str (Printf.sprintf "' object has no attribute '%s'" n) ])
-        | _ -> msg in
+        | Passed
+        | Attr _ -> msg in
       push pre (F.If (xp F.PNot [ class_test env c v ], [ raise_ (new_exc "AttributeError" [ msg ]) ], []));
       v)
   | TypeOf _ -> outside "a type as a value"
@@ -856,8 +1127,37 @@ let rec expr env ctx (pre : pre) (x : expr) : F.expr =
       let set = if may_be_unset c f && List.exists (fun k -> default_for k f <> None) ks then
           F.Or (set, List.fold_right (fun k rest -> F.IfExp (class_test env k v, F.Bool (default_for k f <> None), rest)) ks (F.Bool false))
         else set in
-      if may_none || (match o.ty with TOptional _ -> true | _ -> false) then F.And (xp F.PNot [ xp F.PIs [ v; F.None_ ] ], set) else set
-    | _ -> outside "hasattr of a %s" (ty_name o.ty))
+      if may_none || (match o.ty with TOptional _ -> true | (TInt | TFloat | TBool | TStr | TBytes | TByteArray | TNone | TList _ | TTuple _ | TTupleOf _ | TClass _ | TIter _ | TGen _ | TCoro _ | TJob _ | TExecutor | TDict _ | TDictView _ | TSet _ | TFrozenSet _ | TExcType | TTraceback | TEnum _ | TFixed _ | TFunc _ | TVar _ | TUnion _ | TAny | TType _ | TLiteral _) -> false) then F.And (xp F.PNot [ xp F.PIs [ v; F.None_ ] ], set) else set
+    | TInt
+    | TFloat
+    | TBool
+    | TStr
+    | TBytes
+    | TByteArray
+    | TNone
+    | TList _
+    | TTuple _
+    | TTupleOf _
+    | TOptional _
+    | TIter _
+    | TGen _
+    | TCoro _
+    | TJob _
+    | TExecutor
+    | TDict _
+    | TDictView _
+    | TSet _
+    | TFrozenSet _
+    | TExcType
+    | TTraceback
+    | TEnum _
+    | TFixed _
+    | TFunc _
+    | TVar _
+    | TUnion _
+    | TAny
+    | TType _
+    | TLiteral _ -> outside "hasattr of a %s" (ty_name o.ty))
   | CallValue (f, args, order) ->
     if order = List.init (List.length args) Fun.id then F.X (F.XCallV, exprs env ctx pre (f :: args))
     else begin
@@ -957,7 +1257,7 @@ and ordered env ctx pre (mk : F.expr list -> F.expr) (args : expr list) (order :
       mk by_param
 
 and recv_targs (args : expr list) =
-  match args with { ty = TClass c | TOptional (TClass c); _ } :: _ -> c.targs | _ -> []
+  match[@warning "-4"] args with { ty = TClass c | TOptional (TClass c); _ } :: _ -> c.targs | _ -> []
 
 and call env ctx pre (x : expr) callee args order =
   let direct k = let f = fidx env k in ordered env ctx pre (fun xs -> F.Call (F.Func f, xs)) args order (Some f) in
@@ -976,7 +1276,7 @@ and call env ctx pre (x : expr) callee args order =
       ordered env ctx pre (fun xs -> F.X (F.XInvoke (mname env m.mname), xs)) args order None
     else direct (KMeth m)
   | Super m -> direct (KMeth m)
-  | Ctor (c, _) when (match (canon c).ckind with CKErased _ -> true | _ -> false) -> (
+  | Ctor (c, _) when (match (canon c).ckind with CKErased _ -> true | (CKPlain | CKNamedTuple | CKTypedDict _ | CKProtocol) -> false) -> (
     (* a Protocol's wrapper of a conforming object: the object itself, as CPython keeps it *)
     match args with [ a ] -> expr env ctx pre a | _ -> outside "a Protocol wrapper")
   | Ctor (c, _) when is_typeddict c ->
@@ -987,7 +1287,7 @@ and call env ctx pre (x : expr) callee args order =
     let lead = if field_offset c = 1 then [ xp F.PList [] ] else [] in
     ordered env ctx pre (fun xs -> F.Call (F.Ctor (ci, 0), lead @ xs @ [ F.ListLit (F.TNone, names) ])) args order None
   | Ctor (c, site) ->
-    let lead = match Hashtbl.find_opt exception_sites site with Some (Leading k) -> Some k | _ -> None in
+    let lead = match[@warning "-4"] Hashtbl.find_opt exception_sites site with Some (Leading k) -> Some k | _ -> None in
     direct (KCtor (canon c, List.length args, lead, c.targs))
   | Builtin b -> builtin env ctx pre x b args order
 
@@ -1000,7 +1300,55 @@ and builtin env ctx pre (x : expr) (b : builtin) args order =
    | DictSet when (match args with [ d; k; _ ] -> not (is_gen d.ty || is_gen k.ty) | _ -> false) -> ()
    | DictLit when List.for_all (fun (a : expr) -> not (is_gen a.ty)) (List.filteri (fun i _ -> i mod 2 = 0) args) -> ()
    | _ when List.exists (fun (a : expr) -> is_gen a.ty) args -> outside "a built-in of a generator value (%s)" (bk_name b)
-   | _ -> ());
+   | Print _
+   | Len
+   | ParseInt
+   | ParseIntBase
+   | FloatToInt
+   | Abs
+   | RandomRandom
+   | RandomSeed
+   | ThirdPartyNotices
+   | Append
+   | DictView _
+   | Contains _
+   | DictLit
+   | DictMerge
+   | SetLit
+   | DictSet
+   | DelItem
+   | Sorted
+   | StrOf
+   | ReprOf
+   | Ord
+   | Chr
+   | ParseFloat
+   | StrSlice
+   | EnumName
+   | EnumValue
+   | EnumOf _
+   | EnumNamed _
+   | EnumAll _
+   | Runtime
+   | AssertFail
+   | StoreFixed _
+   | WrapFixed _
+   | Round
+   | RoundDigits _
+   | DivMod _
+   | PowMod
+   | Hash _
+   | IterOp _
+   | FrozenSetOf
+   | RangeLast
+   | AnyBox
+   | AnyIs _
+   | AnyGet _
+   | Narrow _
+   | JobSubmit
+   | JobOp _
+   | ExecutorNew
+   | Reflect _ -> ());
   (* a dict or set whose keys have a user __eq__: only what user_keyed models, and what does not
      compare its keys *)
   (let keyed = List.exists (fun (a : expr) -> ukey a.ty <> None) args || ukey x.ty <> None in
@@ -1013,12 +1361,47 @@ and builtin env ctx pre (x : expr) (b : builtin) args order =
                                      "keys_view"; "values_view"; "items_view"; "mapping" ]
          | CFunc f -> plain && List.mem f [ "snakehead::iter_view"; "snakehead::reversed_view"; "snakehead::py_contains" ]
          | CForm -> false)
-     | _ -> false in
+     | ParseInt
+     | ParseIntBase
+     | FloatToInt
+     | Abs
+     | RandomRandom
+     | RandomSeed
+     | ThirdPartyNotices
+     | Append
+     | DictMerge
+     | Ord
+     | Chr
+     | ParseFloat
+     | StrSlice
+     | EnumName
+     | EnumValue
+     | EnumOf _
+     | EnumNamed _
+     | EnumAll _
+     | AssertFail
+     | StoreFixed _
+     | WrapFixed _
+     | Round
+     | RoundDigits _
+     | DivMod _
+     | PowMod
+     | Hash _
+     | FrozenSetOf
+     | RangeLast
+     | AnyBox
+     | AnyIs _
+     | AnyGet _
+     | Narrow _
+     | JobSubmit
+     | JobOp _
+     | ExecutorNew
+     | Reflect _ -> false in
    if keyed && not ok then outside "%s on a dict or set whose keys have a user __eq__" (bk_name b));
-  let raw_vs () = ordered env ctx pre (fun xs -> xp F.PTuple xs) args order None |> (function F.X (_, xs) -> xs | _ -> assert false) in
+  let raw_vs () = ordered env ctx pre (fun xs -> xp F.PTuple xs) args order None |> (function F.X (_, xs) -> xs | (F.Int _ | F.Bool _ | F.None_ | F.Local _ | F.Arith _ | F.Neg _ | F.Not _ | F.Compare _ | F.And _ | F.Or _ | F.IfExp _ | F.Call _ | F.Field _ | F.IsNone _ | F.NotNone _ | F.Str _ | F.Concat _ | F.StrCompare _ | F.Len _ | F.Format _ | F.ListLit _ | F.Index _ | F.Append _ | F.Global _) -> assert false) in
   let vs () = let xs = raw_vs () in if List.length xs = List.length args then List.map2 view_val args xs else xs in
   let p op = xp op (vs ()) in
-  match (b.bk, args) with
+  match[@warning "-4"] (b.bk, args) with
   | Print (to_err, sepend), _ ->
     let xs = raw_vs () in
     let sep, end_, xs = if sepend then (List.nth xs 0, List.nth xs 1, List.filteri (fun i _ -> i >= 2) xs) else (str " ", str "\n", xs) in
@@ -1084,8 +1467,8 @@ and builtin env ctx pre (x : expr) (b : builtin) args order =
     | _ -> assert false)
   | DelItem, _ -> p F.PDelItem
   | Sorted, _ -> xp F.PSorted (vs () @ [ F.Bool false ])
-  | StrOf, [ a ] when (match a.ty with TDictView _ -> true | _ -> false) -> view_text a (List.hd (raw_vs ()))
-  | ReprOf, [ a ] when (match a.ty with TDictView _ -> true | _ -> false) -> view_text a (List.hd (raw_vs ()))
+  | StrOf, [ a ] when (match a.ty with TDictView _ -> true | (TInt | TFloat | TBool | TStr | TBytes | TByteArray | TNone | TList _ | TTuple _ | TTupleOf _ | TClass _ | TOptional _ | TIter _ | TGen _ | TCoro _ | TJob _ | TExecutor | TDict _ | TSet _ | TFrozenSet _ | TExcType | TTraceback | TEnum _ | TFixed _ | TFunc _ | TVar _ | TUnion _ | TAny | TType _ | TLiteral _) -> false) -> view_text a (List.hd (raw_vs ()))
+  | ReprOf, [ a ] when (match a.ty with TDictView _ -> true | (TInt | TFloat | TBool | TStr | TBytes | TByteArray | TNone | TList _ | TTuple _ | TTupleOf _ | TClass _ | TOptional _ | TIter _ | TGen _ | TCoro _ | TJob _ | TExecutor | TDict _ | TSet _ | TFrozenSet _ | TExcType | TTraceback | TEnum _ | TFixed _ | TFunc _ | TVar _ | TUnion _ | TAny | TType _ | TLiteral _) -> false) -> view_text a (List.hd (raw_vs ()))
   | StrOf, [ _ ] -> F.X (F.XShow false, vs ())
   | ReprOf, [ _ ] -> F.X (F.XShow true, vs ())
   | DictView _, [ d ] -> expr env ctx pre d   (* the view's value: its dict *)
@@ -1100,10 +1483,32 @@ and builtin env ctx pre (x : expr) (b : builtin) args order =
                      | TInt | TBool | TFloat | TStr | TBytes -> true
                      | TTuple ts -> List.for_all plain ts
                      | TTupleOf t | TFrozenSet t -> plain t
-                     | _ -> false in plain t) -> p F.PHash   (* CPython's (Prims.hash_val) *)
+                     | TByteArray
+                     | TNone
+                     | TList _
+                     | TClass _
+                     | TOptional _
+                     | TIter _
+                     | TGen _
+                     | TCoro _
+                     | TJob _
+                     | TExecutor
+                     | TDict _
+                     | TDictView _
+                     | TSet _
+                     | TExcType
+                     | TTraceback
+                     | TEnum _
+                     | TFixed _
+                     | TFunc _
+                     | TVar _
+                     | TUnion _
+                     | TAny
+                     | TType _
+                     | TLiteral _ -> false in plain t) -> p F.PHash   (* CPython's (Prims.hash_val) *)
   (* an Enum member's: its name's (Enum.__hash__); an int's or a str's value where the member is one *)
   | Hash (TEnum e), [ _ ] when e.ekind <> EFlag ->
-    let field = match e.ekind with EPlain -> 0 | _ -> 1 in
+    let field = match e.ekind with EPlain -> 0 | (EIntEnum | EStrEnum | EFlag | EIntFlag) -> 1 in
     xp F.PHash [ F.Field (List.hd (vs ()), enum_index env e, field) ]
   | AnyBox, [ a ] -> expr env ctx pre a
   | AnyIs TInt, [ a ] -> let v = spill ctx pre (expr env ctx pre a) in F.Or (type_test env TInt v, type_test env TBool v)
@@ -1116,7 +1521,34 @@ and builtin env ctx pre (x : expr) (b : builtin) args order =
       let l = spill ctx pre (expr env ctx pre a) in
       F.ListLit (F.TNone, [ F.X (F.XFn (fidx env (KIterGen ("rlist", 1))), []); int 0; F.None_;
                             xp (F.PBin F.Sub) [ xp F.PLen [ l ]; int 1 ]; l ])
-    | t -> outside "reversed() of a %s" (ty_name t))
+    | ( TInt
+      | TFloat
+      | TBool
+      | TBytes
+      | TByteArray
+      | TNone
+      | TTuple _
+      | TClass _
+      | TOptional _
+      | TIter _
+      | TGen _
+      | TCoro _
+      | TJob _
+      | TExecutor
+      | TDict _
+      | TDictView _
+      | TSet _
+      | TFrozenSet _
+      | TExcType
+      | TTraceback
+      | TEnum _
+      | TFixed _
+      | TFunc _
+      | TVar _
+      | TUnion _
+      | TAny
+      | TType _
+      | TLiteral _ ) as t -> outside "reversed() of a %s" (ty_name t))
   | IterOp "iter", [ a ] when is_gen a.ty -> expr env ctx pre a
   (* a generator held in a variable or a field: the generator itself, which a loop over it
      leaves open (closers takes only a generator made for the loop) *)
@@ -1127,7 +1559,34 @@ and builtin env ctx pre (x : expr) (b : builtin) args order =
       (* a list's iterator: an object resumed as a generator is, its place and the list *)
       let l = expr env ctx pre a in
       F.ListLit (F.TNone, [ F.X (F.XFn (fidx env (KIterGen ("list", 1))), []); int 0; F.None_; int 0; l ])
-    | t -> outside "iter() of a %s" (ty_name t))
+    | ( TInt
+      | TFloat
+      | TBool
+      | TBytes
+      | TByteArray
+      | TNone
+      | TTuple _
+      | TClass _
+      | TOptional _
+      | TIter _
+      | TGen _
+      | TCoro _
+      | TJob _
+      | TExecutor
+      | TDict _
+      | TDictView _
+      | TSet _
+      | TFrozenSet _
+      | TExcType
+      | TTraceback
+      | TEnum _
+      | TFixed _
+      | TFunc _
+      | TVar _
+      | TUnion _
+      | TAny
+      | TType _
+      | TLiteral _ ) as t -> outside "iter() of a %s" (ty_name t))
   | IterOp (("map" | "zip" | "enumerate" | "filter" | "filter_true") as k), _ ->
     (* an iterator object over iterator objects, taking their next items as it is resumed (the
        arguments evaluated in their order first) *)
@@ -1137,7 +1596,7 @@ and builtin env ctx pre (x : expr) (b : builtin) args order =
       | "filter_true", [ src ] -> (F.None_, [ src ])
       | "enumerate", [ src; st ] -> (st, [ src ])
       | "zip", srcs -> (F.None_, srcs)
-      | _ -> outside "the iterator %s" k in
+      | _, _ -> outside "the iterator %s" k in
     if not (List.for_all (fun (a : expr) -> is_gen a.ty) (match k with "map" | "filter" -> List.tl args | "enumerate" -> [ List.hd args ] | _ -> args)) then
       outside "%s of a source that is not an iterator" k;
     F.ListLit (F.TNone, F.X (F.XFn (fidx env (KIterGen (k, List.length srcs))), []) :: int 0 :: F.None_ :: extra :: srcs)
@@ -1170,7 +1629,7 @@ and builtin env ctx pre (x : expr) (b : builtin) args order =
       let v = xp F.PGetItem [ F.Local r; int 1 ] in
       push pre (F.If (xp F.PGetItem [ F.Local r; int 0 ], [], [ raise_ (stop v) ]));
       v
-    | _ -> outside "the generator operation %s" op)
+    | _, _ -> outside "the generator operation %s" op)
   | EnumName, [ { ty = TEnum e; _ } ] -> F.Field (List.hd (vs ()), enum_index env e, 0)
   | EnumValue, [ { ty = TEnum e; _ } ] -> F.Field (List.hd (vs ()), enum_index env e, 1)
   | EnumAll e, _ when is_flag e ->
@@ -1201,7 +1660,7 @@ and builtin env ctx pre (x : expr) (b : builtin) args order =
     F.Call (F.Func (fidx env (KFlagOf e)), [ v ])
   | (EnumOf e | EnumNamed e), [ _ ] ->
     let ci = enum_index env e in
-    let by_name = match b.bk with EnumNamed _ -> true | _ -> false in
+    let by_name = match b.bk with EnumNamed _ -> true | (Print _ | Len | ParseInt | ParseIntBase | FloatToInt | Abs | RandomRandom | RandomSeed | ThirdPartyNotices | Append | DictView _ | Contains _ | DictLit | DictMerge | SetLit | DictSet | DelItem | Sorted | StrOf | ReprOf | Ord | Chr | ParseFloat | StrSlice | EnumName | EnumValue | EnumOf _ | EnumAll _ | Runtime | AssertFail | StoreFixed _ | WrapFixed _ | GenOp _ | Round | RoundDigits _ | DivMod _ | PowMod | Hash _ | IterOp _ | FrozenSetOf | RangeLast | AnyBox | AnyIs _ | AnyGet _ | Narrow _ | JobSubmit | JobOp _ | ExecutorNew | Reflect _) -> false in
     let v = spill ctx pre (List.hd (vs ())) in
     let r = fresh ctx and it = fresh ctx and k = fresh ctx and l = fresh ctx in
     push pre (F.Assign (r, F.None_));
@@ -1264,9 +1723,63 @@ and builtin env ctx pre (x : expr) (b : builtin) args order =
             if k.frozen then [ stuck ]
             else (match f.fty with
                 | TFixed fk when fk <> F32 && fk <> F64 -> (match type_test env f.fty value with
-                    | t -> [ F.If (t, set_field k ci v fi f.fname value @ [ F.Assign (r, F.None_) ], [ stuck ]) ]
+                    | ( F.Int _
+                      | F.Bool _
+                      | F.None_
+                      | F.Local _
+                      | F.Arith _
+                      | F.Neg _
+                      | F.Not _
+                      | F.Compare _
+                      | F.And _
+                      | F.Or _
+                      | F.IfExp _
+                      | F.Call _
+                      | F.Field _
+                      | F.IsNone _
+                      | F.NotNone _
+                      | F.Str _
+                      | F.Concat _
+                      | F.StrCompare _
+                      | F.Len _
+                      | F.Format _
+                      | F.ListLit _
+                      | F.Index _
+                      | F.Append _
+                      | F.Global _
+                      | F.X _ ) as t -> [ F.If (t, set_field k ci v fi f.fname value @ [ F.Assign (r, F.None_) ], [ stuck ]) ]
                     | exception Outside _ -> [ stuck ])
-                | _ -> set_field k ci v fi f.fname value @ [ F.Assign (r, F.None_) ]) in
+                | TInt
+                | TFloat
+                | TBool
+                | TStr
+                | TBytes
+                | TByteArray
+                | TNone
+                | TList _
+                | TTuple _
+                | TTupleOf _
+                | TClass _
+                | TOptional _
+                | TIter _
+                | TGen _
+                | TCoro _
+                | TJob _
+                | TExecutor
+                | TDict _
+                | TDictView _
+                | TSet _
+                | TFrozenSet _
+                | TExcType
+                | TTraceback
+                | TEnum _
+                | TFixed _
+                | TFunc _
+                | TVar _
+                | TUnion _
+                | TAny
+                | TType _
+                | TLiteral _ -> set_field k ci v fi f.fname value @ [ F.Assign (r, F.None_) ]) in
         (is_ f.fname, body) in
       let mro = user_mro k in
       let others = List.concat_map (fun (c : cls) ->
@@ -1275,7 +1788,7 @@ and builtin env ctx pre (x : expr) (b : builtin) args order =
               (is_ q.kname, match (op, q.kint) with
                 | "hasattr", _ -> [ F.Assign (r, F.Bool true) ]
                 | ("getattr" | "getattr_or"), Some n -> [ F.Assign (r, F.Int (Z.of_int64 n)) ]
-                | _ -> [ stuck ])) c.classvars) mro in
+                | _, _ -> [ stuck ])) c.classvars) mro in
       let fallback =
         if is_exc_class k then
           (* an exception's own attributes *)
@@ -1336,7 +1849,33 @@ and builtin env ctx pre (x : expr) (b : builtin) args order =
                                 [ F.If (xp (F.PTypeIs 0) [ value ], store (xp F.PToFloat [ value ]), [ wrong "float" ]) ]) ]
             | TFixed fk when fk <> F32 && fk <> F64 ->
               [ F.If (xp (F.PTypeIs 0) [ value ], store (wrap_fixed fk value), [ wrong (fixed_name fk) ]) ]
-            | _ -> [ stuck ] in
+            | TBytes
+            | TByteArray
+            | TNone
+            | TList _
+            | TTuple _
+            | TTupleOf _
+            | TClass _
+            | TOptional _
+            | TIter _
+            | TGen _
+            | TCoro _
+            | TJob _
+            | TExecutor
+            | TDict _
+            | TDictView _
+            | TSet _
+            | TFrozenSet _
+            | TExcType
+            | TTraceback
+            | TEnum _
+            | TFixed _
+            | TFunc _
+            | TVar _
+            | TUnion _
+            | TAny
+            | TType _
+            | TLiteral _ -> [ stuck ] in
         (is_ f.fname, body) in
       let others = List.concat_map (fun (c : cls) ->
           List.map (fun (m : meth) -> (is_ m.mname, [ unannotated ])) c.methods
@@ -1354,7 +1893,7 @@ and builtin env ctx pre (x : expr) (b : builtin) args order =
     push pre (List.fold_right (fun (t, body) rest -> F.If (t, body, [ rest ])) (List.map case ks) stuck);
     F.None_
   | Reflect ((("get" | "get_optional") as op), Some t), { ty = TClass c0; _ } :: _
-    when (match t with TInt | TBool | TFloat | TStr -> true | _ -> false) ->
+    when (match t with TInt | TBool | TFloat | TStr -> true | (TBytes | TByteArray | TNone | TList _ | TTuple _ | TTupleOf _ | TClass _ | TOptional _ | TIter _ | TGen _ | TCoro _ | TJob _ | TExecutor | TDict _ | TDictView _ | TSet _ | TFrozenSet _ | TExcType | TTraceback | TEnum _ | TFixed _ | TFunc _ | TVar _ | TUnion _ | TAny | TType _ | TLiteral _) -> false) ->
     (* reflect.get(o, name, t) of a field of a plain type, as snakehead.reflect answers it on
        CPython: by the object's own class, the deepest first *)
     let vals = List.map (spill ctx pre) (vs ()) in
@@ -1377,7 +1916,7 @@ and builtin env ctx pre (x : expr) (b : builtin) args order =
           if not all_dc then (if may_be_unset k f then [ stuck ] else [ unannotated ])
           else if may_be_unset k f then [ stuck ]
           else
-            let kind = match f.fty with TInt -> Some `Int | TFloat -> Some `Float | TBool -> Some `Bool | TStr -> Some `Str | _ -> None in
+            let kind = match f.fty with TInt -> Some `Int | TFloat -> Some `Float | TBool -> Some `Bool | TStr -> Some `Str | (TBytes | TByteArray | TNone | TList _ | TTuple _ | TTupleOf _ | TClass _ | TOptional _ | TIter _ | TGen _ | TCoro _ | TJob _ | TExecutor | TDict _ | TDictView _ | TSet _ | TFrozenSet _ | TExcType | TTraceback | TEnum _ | TFixed _ | TFunc _ | TVar _ | TUnion _ | TAny | TType _ | TLiteral _) -> None in
             match kind with
             | None -> [ stuck ]
             | Some kind ->
@@ -1392,7 +1931,34 @@ and builtin env ctx pre (x : expr) (b : builtin) args order =
                   [ F.If ((if kind = `Float then xp (F.PTypeIs 2) [ F.Local x ] else F.Bool false), give (F.Local x),
                           [ F.If ((if kind = `Int then is_int else F.Bool false), give (xp F.PFloatOf [ F.Local x ]), [ wrong ]) ]) ]
                 | TBool -> [ F.If (xp (F.PTypeIs 1) [ F.Local x ], give (F.Local x), [ wrong ]) ]
-                | _ -> [ F.If (xp (F.PTypeIs 3) [ F.Local x ], give (F.Local x), [ wrong ]) ] in
+                | TStr
+                | TBytes
+                | TByteArray
+                | TNone
+                | TList _
+                | TTuple _
+                | TTupleOf _
+                | TClass _
+                | TOptional _
+                | TIter _
+                | TGen _
+                | TCoro _
+                | TJob _
+                | TExecutor
+                | TDict _
+                | TDictView _
+                | TSet _
+                | TFrozenSet _
+                | TExcType
+                | TTraceback
+                | TEnum _
+                | TFixed _
+                | TFunc _
+                | TVar _
+                | TUnion _
+                | TAny
+                | TType _
+                | TLiteral _ -> [ F.If (xp (F.PTypeIs 3) [ F.Local x ], give (F.Local x), [ wrong ]) ] in
               let none = type_err [ str ("field '" ^ f.fname ^ "' of '" ^ k.cname ^ "' is None: read it with reflect.get_optional()") ] in
               ignore op;
               [ F.Assign (x, cur); F.If (xp (F.PTypeIs 4) [ F.Local x ], [ none ], read) ] in
@@ -1414,7 +1980,30 @@ and builtin env ctx pre (x : expr) (b : builtin) args order =
     let name = match t with
       | TInt -> "int" | TFloat -> "float" | TBool -> "bool" | TStr -> "str" | TList _ -> "list" | TDict _ -> "dict"
       | TClass c -> (canon c).cname
-      | _ -> outside "narrow() to a %s" (ty_name t) in
+      | TBytes
+      | TByteArray
+      | TNone
+      | TTuple _
+      | TTupleOf _
+      | TOptional _
+      | TIter _
+      | TGen _
+      | TCoro _
+      | TJob _
+      | TExecutor
+      | TDictView _
+      | TSet _
+      | TFrozenSet _
+      | TExcType
+      | TTraceback
+      | TEnum _
+      | TFixed _
+      | TFunc _
+      | TVar _
+      | TUnion _
+      | TAny
+      | TType _
+      | TLiteral _ -> outside "narrow() to a %s" (ty_name t) in
     (* isinstance's: a bool is an int *)
     let test = if t = TInt then F.Or (type_test env TInt v, type_test env TBool v) else type_test env t v in
     push pre (F.If (test, [], [ raise_ (new_exc "TypeError" [ F.Format [ str ("expected " ^ name ^ ", got "); xp F.PTypeName [ v ] ] ]) ]));
@@ -1476,7 +2065,7 @@ and builtin env ctx pre (x : expr) (b : builtin) args order =
     List.iter (push pre) (mt_next env ctx b2);
     xp F.PTrueDiv [ addi (muli (shr (F.Local a) 5) (zi "67108864")) (shr (F.Local b2) 6); zi "9007199254740992" ]
   | Runtime, _ -> runtime env ctx pre x b args order vs
-  | k, _ -> outside "the built-in %s" (bk_name { b with bk = k })
+  | ((RandomRandom | RandomSeed | ThirdPartyNotices | DictView _ | DictSet | StrOf | ReprOf | EnumName | EnumValue | EnumOf _ | EnumNamed _ | StoreFixed _ | WrapFixed _ | PowMod | Hash _ | IterOp _ | FrozenSetOf | AnyBox | AnyIs _ | AnyGet _ | Narrow _ | JobSubmit | JobOp _ | ExecutorNew | Reflect _) as k), _ -> outside "the built-in %s" (bk_name { b with bk = k })
 
 and bk_name (b : builtin) =
   match b.bk with
@@ -1486,7 +2075,7 @@ and bk_name (b : builtin) =
       | JobSubmit | JobOp _ | ExecutorNew -> "a job" | EnumName | EnumValue | EnumOf _ | EnumNamed _ | EnumAll _ -> "an enum's"
       | StoreFixed _ | WrapFixed _ -> "a fixed-width type's" | RandomRandom | RandomSeed -> "random"
       | ThirdPartyNotices -> "notices" | DictView v -> "dict view " ^ v | Sorted -> "sorted" | AnyIs _ -> "AnyIs"
-      | Narrow _ -> "narrow" | _ -> "(other)"
+      | Narrow _ -> "narrow" | (Print _ | Len | ParseInt | ParseIntBase | FloatToInt | Abs | Append | Contains _ | DictLit | DictMerge | SetLit | DictSet | DelItem | StrOf | ReprOf | Ord | Chr | ParseFloat | StrSlice | AssertFail | Round | RoundDigits _ | DivMod _ | AnyBox | AnyGet _) -> "(other)"
 
 (* Whether a function may add to a list (directly or through the functions it calls): a key that
    does so during list.sort is outside the translation, as CPython tells such a change from the
@@ -1495,33 +2084,108 @@ and may_grow_lists ?(depth = 3) (f : func) =
   depth > 0
   && List.exists (fun (x : expr) ->
          exists_expr (fun (y : expr) ->
-             match y.e with
+             match[@warning "-4"] y.e with
              | Call (Builtin { info = { bcall = CMethod ("append" | "insert" | "extend" | "push_back"); _ }; _ }, _, _) -> true
              | Call ((Func g | Generic (g, _)), _, _) -> g != f && may_grow_lists ~depth:(depth - 1) g
              | Call (Method _, _, _) | Call (Super _, _, _) -> true
              | Closure g -> g != f && may_grow_lists ~depth:(depth - 1) g
-             | _ -> false) x) (block_exprs f.body)
+             | Int _
+             | Float _
+             | Bool _
+             | Str _
+             | None_
+             | Local _
+             | Const _
+             | Self
+             | Field _
+             | Call _
+             | Arith _
+             | Neg _
+             | Not _
+             | Compare _
+             | Chain _
+             | And _
+             | Or _
+             | IfExp _
+             | Index _
+             | ListLit _
+             | TupleLit _
+             | Pack _
+             | Format _
+             | ToFloat _
+             | Widen _
+             | ToUnion _
+             | WidenUnion _
+             | UnionCast _
+             | UnionGet _
+             | IsInstance _
+             | InstanceOf _
+             | NarrowedAs _
+             | TypeOf _
+             | TypeRef _
+             | FuncRef _
+             | GenericRef _
+             | BoundMethod _
+             | NotNone _
+             | HasField _
+             | CallValue _
+             | Truth _
+             | IsNone _
+             | Operator _
+             | EnumMember _
+             | Comp _
+             | Bytes _ -> false) x) (block_exprs f.body)
 
 (* x in a list, list.index(x), list.count(x) where == is a user's: CPython's item == x for each
    item (identity first), the item on the left. *)
 and user_search env ctx pre kind (cty : ty) (c : F.expr) (x : F.expr) =
   match (kind, ukey cty) with
-  | `Contains, None when (match cty with TDict (k, _) -> not (user_eq k) | _ -> false) -> xp F.PContains [ x; c ]
+  | `Contains, None when (match cty with TDict (k, _) -> not (user_eq k) | (TInt | TFloat | TBool | TStr | TBytes | TByteArray | TNone | TList _ | TTuple _ | TTupleOf _ | TClass _ | TOptional _ | TIter _ | TGen _ | TCoro _ | TJob _ | TExecutor | TDictView _ | TSet _ | TFrozenSet _ | TExcType | TTraceback | TEnum _ | TFixed _ | TFunc _ | TVar _ | TUnion _ | TAny | TType _ | TLiteral _) -> false) -> xp F.PContains [ x; c ]
   | `Contains, Some kt ->
-    (match user_keyed env ctx pre kt ~is_set:(match cty with TDict _ -> false | _ -> true) "contains" c [ x ] with
+    (match user_keyed env ctx pre kt ~is_set:(match cty with TDict _ -> false | (TInt | TFloat | TBool | TStr | TBytes | TByteArray | TNone | TList _ | TTuple _ | TTupleOf _ | TClass _ | TOptional _ | TIter _ | TGen _ | TCoro _ | TJob _ | TExecutor | TDictView _ | TSet _ | TFrozenSet _ | TExcType | TTraceback | TEnum _ | TFixed _ | TFunc _ | TVar _ | TUnion _ | TAny | TType _ | TLiteral _) -> true) "contains" c [ x ] with
      | Some r -> r
      | None -> assert false)
-  | _ ->
+  | _, _ ->
   (match cty with
    | TList (TClass _ | TOptional (TClass _)) -> ()
-   | _ -> outside "a search of values with a user __eq__ in a %s" (ty_name cty));
+   | TInt
+   | TFloat
+   | TBool
+   | TStr
+   | TBytes
+   | TByteArray
+   | TNone
+   | TList _
+   | TTuple _
+   | TTupleOf _
+   | TClass _
+   | TOptional _
+   | TIter _
+   | TGen _
+   | TCoro _
+   | TJob _
+   | TExecutor
+   | TDict _
+   | TDictView _
+   | TSet _
+   | TFrozenSet _
+   | TExcType
+   | TTraceback
+   | TEnum _
+   | TFixed _
+   | TFunc _
+   | TVar _
+   | TUnion _
+   | TAny
+   | TType _
+   | TLiteral _ -> outside "a search of values with a user __eq__ in a %s" (ty_name cty));
   let c = spill ctx pre c and x = spill ctx pre x in
   let r = fresh ctx and it = fresh ctx and k = fresh ctx and n = fresh ctx in
   push pre (F.Assign (r, match kind with `Contains -> F.Bool false | `Index | `Remove -> int (-1) | `Count -> int 0));
   push pre (F.Assign (n, int 0));
   push pre (F.Assign (k, int 0));
   (* the item == x: None's == answers NotImplemented, so x's own is called (reflected) *)
-  let elt = match cty with TList t -> t | _ -> TNone in
+  let elt = match cty with TList t -> t | (TInt | TFloat | TBool | TStr | TBytes | TByteArray | TNone | TTuple _ | TTupleOf _ | TClass _ | TOptional _ | TIter _ | TGen _ | TCoro _ | TJob _ | TExecutor | TDict _ | TDictView _ | TSet _ | TFrozenSet _ | TExcType | TTraceback | TEnum _ | TFixed _ | TFunc _ | TVar _ | TUnion _ | TAny | TType _ | TLiteral _) -> TNone in
   let hit_pre = ref [] in
   let hit_e = rich_eq env ctx hit_pre ~ne:false elt elt (F.Local it) x in
   let on_hit = match kind with
@@ -1559,7 +2223,7 @@ and deep_eq env ctx pre (t : ty) (a : F.expr) (b : F.expr) : F.expr =
      push pre (F.If (xp F.PIs [ a; b ], [ F.Assign (r, F.Bool true) ],
                      [ F.If (F.Or (xp F.PIs [ a; F.None_ ], xp F.PIs [ b; F.None_ ]), [ F.Assign (r, F.Bool false) ], st @ [ F.Assign (r, e) ]) ]))
    | TList t' | TTupleOf t' ->
-     let is_list = match t with TList _ -> true | _ -> false in
+     let is_list = match t with TList _ -> true | (TInt | TFloat | TBool | TStr | TBytes | TByteArray | TNone | TTuple _ | TTupleOf _ | TClass _ | TOptional _ | TIter _ | TGen _ | TCoro _ | TJob _ | TExecutor | TDict _ | TDictView _ | TSet _ | TFrozenSet _ | TExcType | TTraceback | TEnum _ | TFixed _ | TFunc _ | TVar _ | TUnion _ | TAny | TType _ | TLiteral _) -> false in
      let i = fresh ctx in
      let st, e = eqs t' (xp F.PGetItem [ a; F.Local i ]) (xp F.PGetItem [ b; F.Local i ]) in
      let n = xp F.PLen [ a ] and m = xp F.PLen [ b ] in
@@ -1588,7 +2252,32 @@ and deep_eq env ctx pre (t : ty) (a : F.expr) (b : F.expr) : F.expr =
                        F.ListLoop (it, l, kk,
                                    [ F.If (xp F.PContains [ F.Local it; b ], st @ [ F.If (e, [], [ F.Assign (r, F.Bool false); F.Break ]) ],
                                            [ F.Assign (r, F.Bool false); F.Break ]) ]) ], []))
-   | _ ->
+   | TInt
+   | TFloat
+   | TBool
+   | TStr
+   | TBytes
+   | TByteArray
+   | TNone
+   | TIter _
+   | TGen _
+   | TCoro _
+   | TJob _
+   | TExecutor
+   | TDict _
+   | TDictView _
+   | TSet _
+   | TFrozenSet _
+   | TExcType
+   | TTraceback
+   | TEnum _
+   | TFixed _
+   | TFunc _
+   | TVar _
+   | TUnion _
+   | TAny
+   | TType _
+   | TLiteral _ ->
      (* not modelled: stuck where it runs (a generated __eq__ is written out whether it runs or not) *)
      push pre (F.ExprStmt (F.Neg (F.Bool true))); push pre (F.Assign (r, F.Bool false)));
   F.Local r
@@ -1600,7 +2289,7 @@ and deep_eq env ctx pre (t : ty) (a : F.expr) (b : F.expr) : F.expr =
    not modelled where that class may have an __eq__ of its own. *)
 and rich_eq env ctx pre ~ne (ta : ty) (tb : ty) (v : F.expr) (w : F.expr) : F.expr =
   let name = if ne then "__ne__" else "__eq__" in
-  let classes t = match t with TClass c | TOptional (TClass c) -> subtree (canon c) | _ -> [] in
+  let classes t = match t with TClass c | TOptional (TClass c) -> subtree (canon c) | (TInt | TFloat | TBool | TStr | TBytes | TByteArray | TNone | TList _ | TTuple _ | TTupleOf _ | TOptional _ | TIter _ | TGen _ | TCoro _ | TJob _ | TExecutor | TDict _ | TDictView _ | TSet _ | TFrozenSet _ | TExcType | TTraceback | TEnum _ | TFixed _ | TFunc _ | TVar _ | TUnion _ | TAny | TType _ | TLiteral _) -> [] in
   let ca = classes ta and cb = classes tb in
   let mro_has k n = List.exists (fun (m : cls) -> own_meth m n) (user_mro k) in
   let data_eq k = List.exists (fun (m : cls) -> (m.dataclass && m.deq) || is_typeddict m) (user_mro k) in
@@ -1630,7 +2319,7 @@ and rich_eq env ctx pre ~ne (ta : ty) (tb : ty) (v : F.expr) (w : F.expr) : F.ex
               F.IfExp (dflt, F.IfExp (same, F.Bool (not ne), F.IfExp (w_obj, call w v, identity)), call v w)))
 
 (* The key type of a dict or set whose keys have a user __eq__ *)
-and ukey (t : ty) = match t with TDict (k, _) | TSet k | TFrozenSet k when user_eq k -> Some k | _ -> None
+and ukey (t : ty) = match t with TDict (k, _) | TSet k | TFrozenSet k when user_eq k -> Some k | (TInt | TFloat | TBool | TStr | TBytes | TByteArray | TNone | TList _ | TTuple _ | TTupleOf _ | TClass _ | TOptional _ | TIter _ | TGen _ | TCoro _ | TJob _ | TExecutor | TDict _ | TDictView _ | TSet _ | TFrozenSet _ | TExcType | TTraceback | TEnum _ | TFixed _ | TFunc _ | TVar _ | TUnion _ | TAny | TType _ | TLiteral _) -> None
 
 (* hash(x) of a key: a user __hash__'s result as CPython's slot keeps it (the int itself where
    it fits a Py_ssize_t, -1 as -2, else its hash); a dataclass's generated one, the hash of its
@@ -1671,7 +2360,28 @@ and hash_proxy env ctx pre (t : ty) (v : F.expr) : F.expr =
                       [], [ F.ExprStmt (F.Neg (F.Bool true)) ]));
       h
     | None -> outside "a hash of a %s" (ty_name t))
-  | _ -> outside "a hash of a %s" (ty_name t)
+  | TByteArray
+  | TList _
+  | TTupleOf _
+  | TIter _
+  | TGen _
+  | TCoro _
+  | TJob _
+  | TExecutor
+  | TDict _
+  | TDictView _
+  | TSet _
+  | TFrozenSet _
+  | TExcType
+  | TTraceback
+  | TEnum _
+  | TFixed _
+  | TFunc _
+  | TVar _
+  | TUnion _
+  | TAny
+  | TType _
+  | TLiteral _ -> outside "a hash of a %s" (ty_name t)
 
 and user_hash env ctx pre (k : ty) (x : F.expr) : F.expr =
   match k with
@@ -1680,7 +2390,36 @@ and user_hash env ctx pre (k : ty) (x : F.expr) : F.expr =
     let fits = F.And (xp (F.PCmp F.GtE) [ r; F.Int (Z.neg (Z.shift_left Z.one 63)) ], xp (F.PCmp F.Lt0) [ r; F.Int (Z.shift_left Z.one 63) ]) in
     spill ctx pre (F.IfExp (fits, F.IfExp (xp (F.PCmp F.Eq0) [ r; int (-1) ], int (-2), r), xp F.PHash [ r ]))
   | TClass _ -> spill ctx pre (xp F.PHash [ hash_proxy env ctx pre k x ])
-  | _ -> outside "a hash of a %s with a user __eq__" (ty_name k)
+  | TInt
+  | TFloat
+  | TBool
+  | TStr
+  | TBytes
+  | TByteArray
+  | TNone
+  | TList _
+  | TTuple _
+  | TTupleOf _
+  | TOptional _
+  | TIter _
+  | TGen _
+  | TCoro _
+  | TJob _
+  | TExecutor
+  | TDict _
+  | TDictView _
+  | TSet _
+  | TFrozenSet _
+  | TExcType
+  | TTraceback
+  | TEnum _
+  | TFixed _
+  | TFunc _
+  | TVar _
+  | TUnion _
+  | TAny
+  | TType _
+  | TLiteral _ -> outside "a hash of a %s with a user __eq__" (ty_name k)
 
 (* The container's table of hashes (made for an empty one; stuck where there is none) *)
 and user_tab env ctx pre (c : F.expr) : F.expr =
@@ -1757,7 +2496,7 @@ and user_keyed env ctx pre (kt : ty) ~is_set (op : string) (c : F.expr) (rest : 
   | "setdefault", [ x; v ] ->
     let v = spill ctx pre v in
     let x, hx, tab, found, fk = start x in
-    push pre (F.If (found, [], insert tab x hx (F.ExprStmt (xp F.PSetItem [ c; x; v ])) @ [ F.Assign ((match fk with F.Local i -> i | _ -> assert false), x) ]));
+    push pre (F.If (found, [], insert tab x hx (F.ExprStmt (xp F.PSetItem [ c; x; v ])) @ [ F.Assign ((match fk with F.Local i -> i | (F.Int _ | F.Bool _ | F.None_ | F.Arith _ | F.Neg _ | F.Not _ | F.Compare _ | F.And _ | F.Or _ | F.IfExp _ | F.Call _ | F.Field _ | F.IsNone _ | F.NotNone _ | F.Str _ | F.Concat _ | F.StrCompare _ | F.Len _ | F.Format _ | F.ListLit _ | F.Index _ | F.Append _ | F.Global _ | F.X _) -> assert false), x) ]));
     Some (xp F.PGetItem [ c; fk ])
   | "add", [ x ] ->
     let x, hx, tab, found, _ = start x in
@@ -1776,7 +2515,7 @@ and user_keyed env ctx pre (kt : ty) ~is_set (op : string) (c : F.expr) (rest : 
       | "discard", _ -> F.Pass
       | "pop", _ -> F.Assign (r, xp F.PDPop [ c; x ])   (* its KeyError *)
       | "remove", _ -> F.ExprStmt (xp F.PSRemove [ c; x ])
-      | _ -> F.ExprStmt (xp F.PDelItem [ c; x ]) in
+      | _, _ -> F.ExprStmt (xp F.PDelItem [ c; x ]) in
     push pre (F.Assign (r, F.None_));
     push pre (F.If (found, [ take; F.ExprStmt (xp F.PSetItem [ F.Global (htab_global env); xp F.PId [ c ]; F.None_ ]) ],
                     [ fresh_key x; miss ]));
@@ -1786,7 +2525,7 @@ and user_keyed env ctx pre (kt : ty) ~is_set (op : string) (c : F.expr) (rest : 
     push pre (F.ExprStmt (xp F.PClear [ c ]));
     push pre (F.ExprStmt (xp F.PSetItem [ F.Global (htab_global env); xp F.PId [ c ]; xp F.PDict [] ]));
     Some F.None_
-  | _ -> None
+  | _, _ -> None
 
 (* s.find(t, start, end) and its kin: t in s[start:end], at its index in s; -1 (or index's
    ValueError) where it is not, or where start is past end or past the str. *)
@@ -1853,11 +2592,11 @@ and runtime env ctx pre (x : expr) (b : builtin) args order vs =
   | CFunc "snakehead::contains_u64" -> (
     match (args, vs ()) with
     | [ c; _ ], [ cv; v ] when not (user_eq c.ty) -> xp F.PContains [ v; view_val c cv ]
-    | _ -> outside "a u64 in a container of objects")
+    | _, _ -> outside "a u64 in a container of objects")
   | CFunc "snakehead::delitem_u64" -> (
-    match (args, vs ()) with
+    match[@warning "-4"] (args, vs ()) with
     | [ { ty = TDict (kt, _); _ }; _ ], [ d; k ] when not (user_eq kt) -> xp F.PDelItem [ d; k ]
-    | _ -> outside "del of a u64 key in a dict of objects")
+    | _, _ -> outside "del of a u64 key in a dict of objects")
   | CFunc fn -> (
     let excw = "snakehead::exception_with<snakehead::" in
     if String.starts_with ~prefix:excw fn then
@@ -1887,15 +2626,15 @@ and runtime env ctx pre (x : expr) (b : builtin) args order vs =
           let keys = if rev then xp F.PReversed [ sized_keys dv ] else sized_keys dv in
           F.ListLit (F.TNone, [ F.X (F.XFn (fidx env (KIterGen ("view", 1))), []); int 0; F.None_; int 0;
                                 keys; dv; xp F.PLen [ dv ]; str msg; int kind; F.Bool rev ])
-        | None -> outside "iter() of a dict view held elsewhere (%s)" (match a.e with Call (Builtin { info = { bcall = CFunc m; _ }; _ }, _, _) -> m | Call (Builtin b, _, _) -> bk_name b | Call _ -> "call" | Local _ -> "local" | _ -> "other"))
+        | None -> outside "iter() of a dict view held elsewhere (%s)" (match[@warning "-4"] a.e with Call (Builtin { info = { bcall = CFunc m; _ }; _ }, _, _) -> m | Call (Builtin b, _, _) -> bk_name b | Call _ -> "call" | Local _ -> "local" | (Int _ | Float _ | Bool _ | Str _ | None_ | Const _ | Self | Field _ | Arith _ | Neg _ | Not _ | Compare _ | Chain _ | And _ | Or _ | IfExp _ | Index _ | ListLit _ | TupleLit _ | Pack _ | Format _ | ToFloat _ | Widen _ | ToUnion _ | WidenUnion _ | UnionCast _ | UnionGet _ | IsInstance _ | InstanceOf _ | NarrowedAs _ | TypeOf _ | TypeRef _ | Closure _ | FuncRef _ | GenericRef _ | BoundMethod _ | NotNone _ | HasField _ | CallValue _ | Truth _ | IsNone _ | Operator _ | EnumMember _ | Comp _ | Bytes _) -> "other"))
       | _ -> outside "iter_view"
     else if fn = "snakehead::type_attr_name" then
-      match args with
+      match[@warning "-4"] args with
       | [ { e = TypeOf a; _ } ] -> xp F.PTypeName [ expr env ctx pre a ]
       | [ { e = TypeRef (TClass c); _ } ] -> str (canon c).cname
       | _ -> outside "a type's name"
     else
-      match fn, vs () with
+      match[@warning "-4"] fn, vs () with
       | ("snakehead::exception_str" | "snakehead::exception_str_or_none"), [ e ] -> F.X (F.XShow false, [ e ])
       | ("snakehead::exception_repr" | "snakehead::exception_repr_or_none"), [ e ] -> F.X (F.XShow true, [ e ])
       | "snakehead::exception_args", [ e ] -> xp F.PExcArgs [ e ]
@@ -1971,7 +2710,7 @@ and runtime env ctx pre (x : expr) (b : builtin) args order vs =
           push pre (F.Assign (l, src)); push pre (F.Assign (k, int 0));
           push pre (F.ListLoop (it, l, k, body (F.Local it) (F.Local k))) in
         let set k v = F.ExprStmt (xp F.PSetItem [ F.Local d; k; v ]) in
-        (match args, xs with
+        (match[@warning "-4"] args, xs with
          | { ty = TStr; _ } :: _, x :: y :: z ->
            let x = spill ctx pre x and y = spill ctx pre y in
            push pre (F.If (xp (F.PCmp F.NotEq) [ xp F.PLen [ x ]; xp F.PLen [ y ] ],
@@ -1987,7 +2726,7 @@ and runtime env ctx pre (x : expr) (b : builtin) args order vs =
          | [ { ty = TDict (TInt, _); _ } ], [ m ] ->
            let m = spill ctx pre m in
            loop (xp F.PListOf [ m ]) (fun key _ -> [ set key (xp F.PGetItem [ m; key ]) ])
-         | _ -> outside "str.maketrans of these");
+         | _, _ -> outside "str.maketrans of these");
         F.Local d
       | "snakehead::str_translate", [ s0; tbl ] ->
         let s0 = spill ctx pre s0 and tbl = spill ctx pre tbl in
@@ -2009,13 +2748,59 @@ and runtime env ctx pre (x : expr) (b : builtin) args order vs =
         F.Local out
       | "snakehead::view_eq", [ a; b ] ->
         (* keys and items views as sets of their elements; values views (by identity) not modelled *)
-        let fresh_view (e : expr) = match e.e with
+        let fresh_view (e : expr) = match[@warning "-4"] e.e with
           | Call (Builtin { bk = DictView _; _ }, _, _)
           | Call (Builtin { info = { bcall = CMethod ("keys_view" | "values_view" | "items_view"); _ }; _ }, _, _) -> true
-          | _ -> false in
-        if List.exists (fun (e : expr) -> match e.ty with TDictView (VValues, _, _) -> true | _ -> false) args then
+          | Int _
+          | Float _
+          | Bool _
+          | Str _
+          | None_
+          | Local _
+          | Const _
+          | Self
+          | Field _
+          | Call _
+          | Arith _
+          | Neg _
+          | Not _
+          | Compare _
+          | Chain _
+          | And _
+          | Or _
+          | IfExp _
+          | Index _
+          | ListLit _
+          | TupleLit _
+          | Pack _
+          | Format _
+          | ToFloat _
+          | Widen _
+          | ToUnion _
+          | WidenUnion _
+          | UnionCast _
+          | UnionGet _
+          | IsInstance _
+          | InstanceOf _
+          | NarrowedAs _
+          | TypeOf _
+          | TypeRef _
+          | Closure _
+          | FuncRef _
+          | GenericRef _
+          | BoundMethod _
+          | NotNone _
+          | HasField _
+          | CallValue _
+          | Truth _
+          | IsNone _
+          | Operator _
+          | EnumMember _
+          | Comp _
+          | Bytes _ -> false in
+        if List.exists (fun (e : expr) -> match[@warning "-4"] e.ty with TDictView (VValues, _, _) -> true | (TInt | TFloat | TBool | TStr | TBytes | TByteArray | TNone | TList _ | TTuple _ | TTupleOf _ | TClass _ | TOptional _ | TIter _ | TGen _ | TCoro _ | TJob _ | TExecutor | TDict _ | TDictView _ | TSet _ | TFrozenSet _ | TExcType | TTraceback | TEnum _ | TFixed _ | TFunc _ | TVar _ | TUnion _ | TAny | TType _ | TLiteral _) -> false) args then
           (* values views by identity: one local with itself, or a view made for this == *)
-          match args with
+          match[@warning "-4"] args with
           | [ { e = Local v; _ }; { e = Local w; _ } ] when v == w -> F.Bool true
           | [ x1; x2 ] when fresh_view x1 || fresh_view x2 -> ignore (spill ctx pre a); ignore (spill ctx pre b); F.Bool false
           | _ -> outside "== of values views held elsewhere"
@@ -2151,7 +2936,36 @@ and runtime env ctx pre (x : expr) (b : builtin) args order vs =
               xp (F.PBin F.BitXor) [ F.Local all; v ]
             end else xp (F.PBin F.BitXor) [ v; mask ] in
           F.Call (F.Func (fidx env (KFlagOf e)), [ r ])
-        | _ -> outside "~ of a %s" (ty_name x.ty))
+        | TInt
+        | TFloat
+        | TBool
+        | TStr
+        | TBytes
+        | TByteArray
+        | TNone
+        | TList _
+        | TTuple _
+        | TTupleOf _
+        | TClass _
+        | TOptional _
+        | TIter _
+        | TGen _
+        | TCoro _
+        | TJob _
+        | TExecutor
+        | TDict _
+        | TDictView _
+        | TSet _
+        | TFrozenSet _
+        | TExcType
+        | TTraceback
+        | TFixed _
+        | TFunc _
+        | TVar _
+        | TUnion _
+        | TAny
+        | TType _
+        | TLiteral _ -> outside "~ of a %s" (ty_name x.ty))
       | "enum_contains_", [ w; pt ] -> (
         match args with
         | { ty = TEnum e; _ } :: _ ->
@@ -2186,21 +3000,6 @@ and runtime env ctx pre (x : expr) (b : builtin) args order vs =
             (canonical_index e);
           F.Local l
         | _ -> assert false)
-      | "snakehead::time::sleep", [ t ] ->
-        let t = spill ctx pre t in
-        push pre (F.If (xp (F.PCmp F.Lt0) [ t; int 0 ], [ raise_ (new_exc "ValueError" [ str "sleep length must be non-negative" ]) ], []));
-        (* past a 64-bit count of nanoseconds: CPython's OverflowError (its text by the type);
-           a nan is not modelled *)
-        let ns = xp (F.PBin F.Mult) [ t; F.Int (Z.of_int 1000000000) ] in
-        (match args with
-         | [ { ty = TInt; _ } ] ->
-           push pre (F.If (xp (F.PCmp F.Gt0) [ ns; F.Int (Z.of_string "9223372036854775807") ],
-                           [ raise_ (new_exc "OverflowError" [ str "timestamp too large to convert to C PyTime_t" ]) ], []))
-         | _ ->
-           push pre (F.If (xp (F.PCmp F.NotEq) [ t; t ], [ F.ExprStmt (F.Neg (F.Bool true)) ], []));
-           push pre (F.If (xp (F.PCmp F.GtE) [ ns; F.X (F.XFloat 9.223372036854775808e18, []) ],
-                           [ raise_ (new_exc "OverflowError" [ str "timestamp out of range for platform time_t" ]) ], [])));
-        F.None_
       | "snakehead::system_exit", [ a ] ->
         (* sys.exit(None) (and sys.exit()): SystemExit(), no args, as CPython's *)
         let a = spill ctx pre a in
@@ -2256,7 +3055,7 @@ and runtime env ctx pre (x : expr) (b : builtin) args order vs =
           let nan = xp (F.PCmp F.NotEq) [ t; t ] in
           let inf = xp (F.PCmp F.Eq0) [ xp F.PAbs [ t ]; F.X (F.XFloat Float.infinity, []) ] in
           (match n with "isnan" -> nan | "isinf" -> inf | _ -> xp F.PNot [ F.Or (nan, inf) ])
-        | _ -> (
+        | _, _ -> (
           match List.assoc_opt n Runtime.float_ops with
           | Some k -> xp (F.PFloatOp k) (List.map (fun a -> xp F.PToFloat [ a ]) xs)
           | None -> outside "math.%s" n))
@@ -2265,7 +3064,7 @@ and runtime env ctx pre (x : expr) (b : builtin) args order vs =
         xp F.PTrueDiv [ a; b ]
       | "snakehead::hash_u64", [ a ] -> xp F.PHash [ a ]   (* the int's, as CPython hashes it *)
       | f, _ -> outside "the runtime's %s" f)
-  | CMethod (("upper" | "lower") as m) when (match recv_ty with TBytes | TByteArray -> true | _ -> false) ->
+  | CMethod (("upper" | "lower") as m) when (match recv_ty with TBytes | TByteArray -> true | (TInt | TFloat | TBool | TStr | TNone | TList _ | TTuple _ | TTupleOf _ | TClass _ | TOptional _ | TIter _ | TGen _ | TCoro _ | TJob _ | TExecutor | TDict _ | TDictView _ | TSet _ | TFrozenSet _ | TExcType | TTraceback | TEnum _ | TFixed _ | TFunc _ | TVar _ | TUnion _ | TAny | TType _ | TLiteral _) -> false) ->
     (* ASCII letters' case only, byte by byte *)
     let lo, hi, d = if m = "upper" then (97, 122, -32) else (65, 90, 32) in
     let src = fresh ctx and out = fresh ctx and it = fresh ctx and k = fresh ctx in
@@ -2276,7 +3075,7 @@ and runtime env ctx pre (x : expr) (b : builtin) args order vs =
     let letter = F.And (xp (F.PCmp F.GtE) [ b; int lo ], xp (F.PCmp F.LtE) [ b; int hi ]) in
     push pre (F.ListLoop (it, src, k, [ F.ExprStmt (xp F.PAppend [ F.Local out; F.IfExp (letter, xp (F.PBin F.Add) [ b; int d ], b) ]) ]));
     xp (if recv_ty = TByteArray then F.PByteArrayOf else F.PBytesOf) [ F.Local out ]
-  | CMethod m when (match recv_ty with TBytes | TByteArray -> true | _ -> false)
+  | CMethod m when (match recv_ty with TBytes | TByteArray -> true | (TInt | TFloat | TBool | TStr | TNone | TList _ | TTuple _ | TTupleOf _ | TClass _ | TOptional _ | TIter _ | TGen _ | TCoro _ | TJob _ | TExecutor | TDict _ | TDictView _ | TSet _ | TFrozenSet _ | TExcType | TTraceback | TEnum _ | TFixed _ | TFunc _ | TVar _ | TUnion _ | TAny | TType _ | TLiteral _) -> false)
                   && List.mem m [ "find"; "rfind"; "count"; "startswith"; "endswith"; "replace"; "strip"; "lstrip"; "rstrip";
                                   "split"; "split_whitespace"; "join" ] ->
     (* a bytes method that acts on the bytes as on a str of the same code points (latin-1):
@@ -2295,14 +3094,70 @@ and runtime env ctx pre (x : expr) (b : builtin) args order vs =
         | TBytes | TByteArray -> to_s v
         | (TList (TBytes | TByteArray) | TTupleOf (TBytes | TByteArray)) when m = "join" -> map_list to_s v
         | TInt when a != List.hd args && List.mem m [ "find"; "rfind"; "count" ] && a == List.nth args 1 -> to_s (xp F.PByteArrayOf [ xp F.PTuple [ v ] ])
-        | _ -> v) args (List.map (spill ctx pre) (vs ())) in
+        | TInt
+        | TFloat
+        | TBool
+        | TStr
+        | TNone
+        | TList _
+        | TTuple _
+        | TTupleOf _
+        | TClass _
+        | TOptional _
+        | TIter _
+        | TGen _
+        | TCoro _
+        | TJob _
+        | TExecutor
+        | TDict _
+        | TDictView _
+        | TSet _
+        | TFrozenSet _
+        | TExcType
+        | TTraceback
+        | TEnum _
+        | TFixed _
+        | TFunc _
+        | TVar _
+        | TUnion _
+        | TAny
+        | TType _
+        | TLiteral _ -> v) args (List.map (spill ctx pre) (vs ())) in
     let args' = List.map (fun (a : expr) -> match a.ty with
         | TBytes | TByteArray -> { a with ty = TStr }
         | TList (TBytes | TByteArray) | TTupleOf (TBytes | TByteArray) -> { a with ty = TList TStr }
-        | _ -> a) args in
+        | TInt
+        | TFloat
+        | TBool
+        | TStr
+        | TNone
+        | TList _
+        | TTuple _
+        | TTupleOf _
+        | TClass _
+        | TOptional _
+        | TIter _
+        | TGen _
+        | TCoro _
+        | TJob _
+        | TExecutor
+        | TDict _
+        | TDictView _
+        | TSet _
+        | TFrozenSet _
+        | TExcType
+        | TTraceback
+        | TEnum _
+        | TFixed _
+        | TFunc _
+        | TVar _
+        | TUnion _
+        | TAny
+        | TType _
+        | TLiteral _ -> a) args in
     let args' = match (m, args') with
       | ("find" | "rfind" | "count"), r :: k :: rest when k.ty = TInt -> r :: { k with ty = TStr } :: rest
-      | _ -> args' in
+      | _, _ -> args' in
     (* bytes' whitespace, case and letters are ASCII's: the same as a str's for ASCII text
        without \x1c to \x1f (a str's separators); other text is not modelled *)
     let classed = List.mem m [ "split_whitespace" ]
@@ -2335,27 +3190,55 @@ and runtime env ctx pre (x : expr) (b : builtin) args order vs =
     let str_op n = xp (F.PStrOp n) xs in
     let ukeyed = match (ukey recv_ty, xs) with
       | Some kt, c :: rest when List.mem m [ "get"; "get_or_none"; "setdefault"; "pop"; "add"; "discard"; "remove"; "contains"; "clear" ] ->
-        let is_set = match recv_ty with TDict _ -> false | _ -> true in
+        let is_set = match recv_ty with TDict _ -> false | (TInt | TFloat | TBool | TStr | TBytes | TByteArray | TNone | TList _ | TTuple _ | TTupleOf _ | TClass _ | TOptional _ | TIter _ | TGen _ | TCoro _ | TJob _ | TExecutor | TDictView _ | TSet _ | TFrozenSet _ | TExcType | TTraceback | TEnum _ | TFixed _ | TFunc _ | TVar _ | TUnion _ | TAny | TType _ | TLiteral _) -> true in
         let op, rest = match m, rest with
           | "get_or_none", _ -> ("get", rest @ [ F.None_ ])
           | "setdefault", [ _ ] -> ("setdefault", rest @ [ F.None_ ])
-          | _ -> (m, rest) in
+          | _, _ -> (m, rest) in
         (match user_keyed env ctx pre kt ~is_set op c rest with
          | Some r -> Some r
          | None -> outside "%s of values with a user __eq__" m)
-      | _ -> None in
+      | _, _ -> None in
     match ukeyed with
     | Some r -> r
     | None ->
-    if user_eq (match recv_ty with TDict (k, _) -> k | t -> t) && List.mem m [ "index"; "count"; "remove"; "contains"; "pop"; "get"; "setdefault"; "discard"; "add" ]
-       && not (m = "pop" && (match recv_ty with TList _ -> true | _ -> false)) then
+    if user_eq (match recv_ty with TDict (k, _) -> k | ((TInt | TFloat | TBool | TStr | TBytes | TByteArray | TNone | TList _ | TTuple _ | TTupleOf _ | TClass _ | TOptional _ | TIter _ | TGen _ | TCoro _ | TJob _ | TExecutor | TDictView _ | TSet _ | TFrozenSet _ | TExcType | TTraceback | TEnum _ | TFixed _ | TFunc _ | TVar _ | TUnion _ | TAny | TType _ | TLiteral _) as t) -> t) && List.mem m [ "index"; "count"; "remove"; "contains"; "pop"; "get"; "setdefault"; "discard"; "add" ]
+       && not (m = "pop" && (match recv_ty with TList _ -> true | (TInt | TFloat | TBool | TStr | TBytes | TByteArray | TNone | TTuple _ | TTupleOf _ | TClass _ | TOptional _ | TIter _ | TGen _ | TCoro _ | TJob _ | TExecutor | TDict _ | TDictView _ | TSet _ | TFrozenSet _ | TExcType | TTraceback | TEnum _ | TFixed _ | TFunc _ | TVar _ | TUnion _ | TAny | TType _ | TLiteral _) -> false)) then
       outside "%s of values with a user __eq__" m;
     (match recv_ty with
      | TBytes | TByteArray ->
        if not (List.mem m [ "index"; "append"; "extend"; "pop"; "insert"; "remove"; "clear"; "reverse"; "copy"; "slice"; "set_slice"; "erase_slice";
                             "decode_utf8"; "decode_ascii"; "decode_latin1"; "decode_named"; "contains"; "hex"; "to_list" ]) then outside "the bytes method %s" m
-     | _ -> ());
-    match (m, recv_ty, xs) with
+     | TInt
+     | TFloat
+     | TBool
+     | TStr
+     | TNone
+     | TList _
+     | TTuple _
+     | TTupleOf _
+     | TClass _
+     | TOptional _
+     | TIter _
+     | TGen _
+     | TCoro _
+     | TJob _
+     | TExecutor
+     | TDict _
+     | TDictView _
+     | TSet _
+     | TFrozenSet _
+     | TExcType
+     | TTraceback
+     | TEnum _
+     | TFixed _
+     | TFunc _
+     | TVar _
+     | TUnion _
+     | TAny
+     | TType _
+     | TLiteral _ -> ());
+    match[@warning "-4"] (m, recv_ty, xs) with
     | "contains", (TBytes | TByteArray), [ b; x ] -> xp F.PContains [ x; b ]
     | "hex", (TBytes | TByteArray), [ b ] -> xp (F.PCodec 3) [ b ]
     | "decode_utf8", _, [ b ] -> xp (F.PCodec 1) [ b; str "utf-8"; str "strict" ]
@@ -2368,7 +3251,6 @@ and runtime env ctx pre (x : expr) (b : builtin) args order vs =
     | "slice", _, [ s; a; b ] -> xp F.PSlice [ s; a; b; F.None_ ]
     | "slice", _, [ s; a; b; st ] -> xp F.PSlice [ s; a; b; st ]
     | "set_slice", _, [ s; a; b; v ] -> xp F.PSetSlice [ s; a; b; v ]
-    | "set_slice", _, [ s; a; b; v ] -> xp F.PSetSlice [ s; a; b; F.None_; v ]
     | "set_slice", _, [ s; a; b; st; v ] -> xp F.PSetSlice [ s; a; b; st; v ]
     | "erase_slice", _, [ s; a; b ] -> xp F.PDelSlice [ s; a; b; F.None_ ]
     | "erase_slice", _, [ s; a; b; st ] -> xp F.PDelSlice [ s; a; b; st ]
@@ -2408,7 +3290,7 @@ and runtime env ctx pre (x : expr) (b : builtin) args order vs =
     | "sort", _, [ l ] -> xp F.PSort [ l; F.Bool false ]
     | "sort", _, [ l; r ] -> xp F.PSort [ l; r ]
     | "sort_by", _, l :: key :: r ->
-      (match args with
+      (match[@warning "-4"] args with
        | _ :: { e = Closure f | FuncRef f; _ } :: _ when may_grow_lists f -> outside "a sort key that may add to a list"
        | _ :: { e = Closure _ | FuncRef _; _ } :: _ -> ()
        | _ -> outside "a sort key of another kind");
@@ -2484,7 +3366,7 @@ and runtime env ctx pre (x : expr) (b : builtin) args order vs =
     | "list", TDictView _, [ v ] -> xp F.PListOf [ v ]
     | "mapping", TDictView _, [ F.X (F.XPrim F.PListOf, [ F.X (F.XPrim F.PKeys, [ d ]) ]) ] -> d   (* the view's dict *)
     | "mapping", TDictView _, _ -> outside "a view's mapping"
-    | n, _, _ -> outside "the runtime's method %s" n)
+    | n, (TInt | TFloat | TBool | TBytes | TByteArray | TNone | TList _ | TTuple _ | TTupleOf _ | TClass _ | TOptional _ | TIter _ | TGen _ | TCoro _ | TJob _ | TExecutor | TDict _ | TDictView _ | TSet _ | TFrozenSet _ | TExcType | TTraceback | TEnum _ | TFixed _ | TFunc _ | TVar _ | TUnion _ | TAny | TType _ | TLiteral _), _ -> outside "the runtime's method %s" n)
   | CForm -> outside "a built-in the lowering writes"
 
 (* -- statements ----------------------------------------------------------------------- *)
@@ -2496,11 +3378,57 @@ and exit_args_only_tested (m : meth) =
     let watched (v : var) = v.vid = t.pvar.vid || v.vid = tb.pvar.vid in
     let all = ref 0 and tested = ref 0 in
     List.iter (iter_expr (fun (x : expr) ->
-        match x.e with
+        match[@warning "-4"] x.e with
         | Local v when watched v -> incr all
         | IsNone ({ e = Local v; _ }, _) when watched v -> incr tested
         | Compare ((Is | IsNot), { e = Local v; _ }, { e = None_; _ }) when watched v -> incr tested
-        | _ -> ())) (block_exprs m.mbody);
+        | Int _
+        | Float _
+        | Bool _
+        | Str _
+        | None_
+        | Local _
+        | Const _
+        | Self
+        | Field _
+        | Call _
+        | Arith _
+        | Neg _
+        | Not _
+        | Compare _
+        | Chain _
+        | And _
+        | Or _
+        | IfExp _
+        | Index _
+        | ListLit _
+        | TupleLit _
+        | Pack _
+        | Format _
+        | ToFloat _
+        | Widen _
+        | ToUnion _
+        | WidenUnion _
+        | UnionCast _
+        | UnionGet _
+        | IsInstance _
+        | InstanceOf _
+        | NarrowedAs _
+        | TypeOf _
+        | TypeRef _
+        | Closure _
+        | FuncRef _
+        | GenericRef _
+        | BoundMethod _
+        | NotNone _
+        | HasField _
+        | CallValue _
+        | Truth _
+        | IsNone _
+        | Operator _
+        | EnumMember _
+        | Comp _
+        | Bytes _ -> ())) (block_exprs m.mbody);
     !all = !tested
   | _ -> false
 
@@ -2517,7 +3445,7 @@ and loop_var env ctx (v : var) =
 and stmt env ctx (s : stmt) : F.stmt list =
   let pre = ref [] in
   let fin st = stmts_of pre @ st in
-  match s.s with
+  match[@warning "-4"] s.s with
   | ForList (v, x, body) when is_gen x.ty -> stmt env ctx { s with s = ForIter (v, x, body) }   (* an iterator object *)
   | Assign (v, ({ e = Widen ({ ty = TFixed U64; _ } as y); _ } as x)) when x.ty = TInt ->
     (* a u64 stored as an int (int(x), widen_u64): one above 2**63 - 1 does not fit *)
@@ -2529,11 +3457,40 @@ and stmt env ctx (s : stmt) : F.stmt list =
     (* the target read first, as CPython reads it (the value may rebind a global or a cell) *)
     let cur = if v.vglobal <> None || v.boxed then spill ctx pre cur else cur in
     let e = expr env ctx pre x in
-    (match v.vty with
+    (match[@warning "-4"] v.vty with
      | TEnum en when is_flag en -> fin [ assign env ctx v (flag_arith env ctx pre en op cur e) ]
      | TFixed F32 -> outside "the type f32"
      | TFixed _ -> fin [ assign env ctx v (keep_fixed v.vty (arith op cur e)) ]
-     | _ ->
+     | TInt
+     | TFloat
+     | TBool
+     | TStr
+     | TBytes
+     | TByteArray
+     | TNone
+     | TList _
+     | TTuple _
+     | TTupleOf _
+     | TClass _
+     | TOptional _
+     | TIter _
+     | TGen _
+     | TCoro _
+     | TJob _
+     | TExecutor
+     | TDict _
+     | TDictView _
+     | TSet _
+     | TFrozenSet _
+     | TExcType
+     | TTraceback
+     | TEnum _
+     | TFunc _
+     | TVar _
+     | TUnion _
+     | TAny
+     | TType _
+     | TLiteral _ ->
        let cur = if pure cur then cur else spill ctx pre cur in
        match in_place ctx v.vty op cur e with
        | Some st -> fin (st @ (if v.vglobal <> None || v.boxed then [ assign env ctx v cur ] else []))   (* stored back *)
@@ -2554,7 +3511,37 @@ and stmt env ctx (s : stmt) : F.stmt list =
     | TEnum en when is_flag en ->
       let t = fresh ctx in
       fin (F.Assign (t, flag_arith env ctx pre en op cur e) :: set_field c ci o fi f.fname (F.Local t))
-    | _ ->
+    | TInt
+    | TFloat
+    | TBool
+    | TStr
+    | TBytes
+    | TByteArray
+    | TNone
+    | TList _
+    | TTuple _
+    | TTupleOf _
+    | TClass _
+    | TOptional _
+    | TIter _
+    | TGen _
+    | TCoro _
+    | TJob _
+    | TExecutor
+    | TDict _
+    | TDictView _
+    | TSet _
+    | TFrozenSet _
+    | TExcType
+    | TTraceback
+    | TEnum _
+    | TFixed _
+    | TFunc _
+    | TVar _
+    | TUnion _
+    | TAny
+    | TType _
+    | TLiteral _ ->
     match in_place ctx f.fty op cur e with
      | Some st -> fin (st @ set_field c ci o fi f.fname cur)   (* the object updated, stored back *)
      | None ->
@@ -2567,11 +3554,11 @@ and stmt env ctx (s : stmt) : F.stmt list =
       fin [ F.ExprStmt (xp F.PSetItem [ l; i; v ]) ]
     | _ -> assert false)
   | AugIndex (l0, i, op, x) ->
-    let elt = match l0.ty with TList t -> t | TDict (_, t) -> t | _ -> TNone in
+    let elt = match l0.ty with TList t -> t | TDict (_, t) -> t | (TInt | TFloat | TBool | TStr | TBytes | TByteArray | TNone | TTuple _ | TTupleOf _ | TClass _ | TOptional _ | TIter _ | TGen _ | TCoro _ | TJob _ | TExecutor | TDictView _ | TSet _ | TFrozenSet _ | TExcType | TTraceback | TEnum _ | TFixed _ | TFunc _ | TVar _ | TUnion _ | TAny | TType _ | TLiteral _) -> TNone in
     let l = spill ctx pre (expr env ctx pre l0) in
     let i = spill ctx pre (expr env ctx pre i) in
     (* a dict whose keys have a user __eq__: looked up for the read and again for the store *)
-    let keyed = match l0.ty with TDict (kt, _) when user_eq kt -> Some kt | _ -> None in
+    let keyed = match l0.ty with TDict (kt, _) when user_eq kt -> Some kt | (TInt | TFloat | TBool | TStr | TBytes | TByteArray | TNone | TList _ | TTuple _ | TTupleOf _ | TClass _ | TOptional _ | TIter _ | TGen _ | TCoro _ | TJob _ | TExecutor | TDict _ | TDictView _ | TSet _ | TFrozenSet _ | TExcType | TTraceback | TEnum _ | TFixed _ | TFunc _ | TVar _ | TUnion _ | TAny | TType _ | TLiteral _) -> None in
     let store v = match keyed with
       | Some kt -> let sub = ref [] in ignore (user_keyed env ctx sub kt ~is_set:false "setitem" l [ i; v ]); List.rev !sub
       | None -> [ F.ExprStmt (xp F.PSetItem [ l; i; v ]) ] in
@@ -2579,7 +3566,7 @@ and stmt env ctx (s : stmt) : F.stmt list =
         | Some kt -> Option.get (user_keyed env ctx pre kt ~is_set:false "getitem" l [ i ])
         | None -> xp F.PGetItem [ l; i ]) in   (* read before the value, as CPython reads it *)
     let e = expr env ctx pre x in
-    (match elt with
+    (match[@warning "-4"] elt with
      | TEnum en when is_flag en -> fin (store (flag_arith env ctx pre en op cur e))
      | TList _ | TSet _ | TDict _ -> (
        let c = spill ctx pre cur in
@@ -2587,13 +3574,69 @@ and stmt env ctx (s : stmt) : F.stmt list =
        | Some st -> fin (st @ store c)   (* stored back *)
        | None -> fin (store (arith op c e)))
      | TFixed F32 -> outside "the type f32"
-     | _ -> fin (store (keep_fixed elt (arith op cur e))))
+     | TInt
+     | TFloat
+     | TBool
+     | TStr
+     | TBytes
+     | TByteArray
+     | TNone
+     | TTuple _
+     | TTupleOf _
+     | TClass _
+     | TOptional _
+     | TIter _
+     | TGen _
+     | TCoro _
+     | TJob _
+     | TExecutor
+     | TDictView _
+     | TFrozenSet _
+     | TExcType
+     | TTraceback
+     | TEnum _
+     | TFixed _
+     | TFunc _
+     | TVar _
+     | TUnion _
+     | TAny
+     | TType _
+     | TLiteral _ -> fin (store (keep_fixed elt (arith op cur e))))
   | Unpack (vs, x) ->
     let t = spill ctx pre (expr env ctx pre x) in
     let n = List.length vs in
     let check = match x.ty with
       | TTuple _ -> []
-      | _ ->
+      | TInt
+      | TFloat
+      | TBool
+      | TStr
+      | TBytes
+      | TByteArray
+      | TNone
+      | TList _
+      | TTupleOf _
+      | TClass _
+      | TOptional _
+      | TIter _
+      | TGen _
+      | TCoro _
+      | TJob _
+      | TExecutor
+      | TDict _
+      | TDictView _
+      | TSet _
+      | TFrozenSet _
+      | TExcType
+      | TTraceback
+      | TEnum _
+      | TFixed _
+      | TFunc _
+      | TVar _
+      | TUnion _
+      | TAny
+      | TType _
+      | TLiteral _ ->
         let len = xp F.PLen [ t ] in
         [ F.If (xp (F.PCmp F.Gt0) [ len; int n ], [ raise_ (new_exc "ValueError" [ str (Printf.sprintf "too many values to unpack (expected %d)" n) ]) ], []);
           F.If (xp (F.PCmp F.Lt0) [ len; int n ],
@@ -2628,19 +3671,19 @@ and stmt env ctx (s : stmt) : F.stmt list =
   | ForList (v, x, body) ->
     let e = expr env ctx pre x in
     let lst = match (x.ty, x.e) with
-      | TList _, Local v when not (List.mem v.vid ctx.varargs) && (match v.vty with TList _ -> true | _ -> false) -> e
+      | TList _, Local v when not (List.mem v.vid ctx.varargs) && (match v.vty with TList _ -> true | (TInt | TFloat | TBool | TStr | TBytes | TByteArray | TNone | TTuple _ | TTupleOf _ | TClass _ | TOptional _ | TIter _ | TGen _ | TCoro _ | TJob _ | TExecutor | TDict _ | TDictView _ | TSet _ | TFrozenSet _ | TExcType | TTraceback | TEnum _ | TFixed _ | TFunc _ | TVar _ | TUnion _ | TAny | TType _ | TLiteral _) -> false) -> e
       | TList _, (ListLit _ | Comp _) -> e
       | TList _, _ ->
         (* a list as it is (changes during the loop are seen); a tuple the type calls a list (args) *)
         let v = spill ctx pre e in
         F.IfExp (xp (F.PTypeIs 5) [ v ], v, xp F.PListOf [ v ])
-      | _ -> xp F.PListOf [ e ] in
+      | (TInt | TFloat | TBool | TStr | TBytes | TByteArray | TNone | TTuple _ | TTupleOf _ | TClass _ | TOptional _ | TIter _ | TGen _ | TCoro _ | TJob _ | TExecutor | TDict _ | TDictView _ | TSet _ | TFrozenSet _ | TExcType | TTraceback | TEnum _ | TFixed _ | TFunc _ | TVar _ | TUnion _ | TAny | TType _ | TLiteral _), (Int _ | Float _ | Bool _ | Str _ | None_ | Local _ | Const _ | Self | Field _ | Call _ | Arith _ | Neg _ | Not _ | Compare _ | Chain _ | And _ | Or _ | IfExp _ | Index _ | ListLit _ | TupleLit _ | Pack _ | Format _ | ToFloat _ | Widen _ | ToUnion _ | WidenUnion _ | UnionCast _ | UnionGet _ | IsInstance _ | InstanceOf _ | NarrowedAs _ | TypeOf _ | TypeRef _ | Closure _ | FuncRef _ | GenericRef _ | BoundMethod _ | NotNone _ | HasField _ | CallValue _ | Truth _ | IsNone _ | Operator _ | EnumMember _ | Comp _ | Bytes _) -> xp F.PListOf [ e ] in
     let tmp = fresh ctx and k = fresh ctx in
     let i, copy = loop_var env ctx v in
     fin [ F.Assign (tmp, lst); F.Assign (k, int 0); F.ListLoop (i, tmp, k, copy @ block env ctx body) ]
   | ForIter (v, x, body) ->
     let t = spill ctx pre (expr env ctx pre x) in
-    let t = match t with F.Local _ -> t | _ -> let i = fresh ctx in push pre (F.Assign (i, t)); F.Local i in
+    let t = match t with F.Local _ -> t | (F.Int _ | F.Bool _ | F.None_ | F.Arith _ | F.Neg _ | F.Not _ | F.Compare _ | F.And _ | F.Or _ | F.IfExp _ | F.Call _ | F.Field _ | F.IsNone _ | F.NotNone _ | F.Str _ | F.Concat _ | F.StrCompare _ | F.Len _ | F.Format _ | F.ListLit _ | F.Index _ | F.Append _ | F.Global _ | F.X _) -> let i = fresh ctx in push pre (F.Assign (i, t)); F.Local i in
     let r = fresh ctx in
     let lp = F.While (F.Bool true,
                       [ F.Assign (r, resume t F.None_);
@@ -2651,13 +3694,59 @@ and stmt env ctx (s : stmt) : F.stmt list =
        return, an exception), when nothing holds it any more; one inside an iterator made for
        the loop (map, zip, enumerate) too, as that is dropped (its sources the last first) *)
     let rec closers (x : expr) (v : F.expr) =
-      match x.e with
+      match[@warning "-4"] x.e with
       | Call ((Func f | Generic (f, _)), _, _) when f.generator <> None || body_yields f.body -> [ v ]
       | Call ((Method m | GenericMethod (m, _) | Super m), _, _) when body_yields m.mbody -> [ v ]
       | Call (Builtin { bk = IterOp (("map" | "zip" | "enumerate" | "filter" | "filter_true") as k); _ }, args, _) ->
         let srcs = match k with "map" | "filter" -> List.tl args | "enumerate" -> [ List.hd args ] | _ -> args in
         List.concat (List.rev (List.mapi (fun i a -> closers a (xp F.PGetItem [ v; int (4 + i) ])) srcs))
-      | _ -> [] in
+      | Int _
+      | Float _
+      | Bool _
+      | Str _
+      | None_
+      | Local _
+      | Const _
+      | Self
+      | Field _
+      | Call _
+      | Arith _
+      | Neg _
+      | Not _
+      | Compare _
+      | Chain _
+      | And _
+      | Or _
+      | IfExp _
+      | Index _
+      | ListLit _
+      | TupleLit _
+      | Pack _
+      | Format _
+      | ToFloat _
+      | Widen _
+      | ToUnion _
+      | WidenUnion _
+      | UnionCast _
+      | UnionGet _
+      | IsInstance _
+      | InstanceOf _
+      | NarrowedAs _
+      | TypeOf _
+      | TypeRef _
+      | Closure _
+      | FuncRef _
+      | GenericRef _
+      | BoundMethod _
+      | NotNone _
+      | HasField _
+      | CallValue _
+      | Truth _
+      | IsNone _
+      | Operator _
+      | EnumMember _
+      | Comp _
+      | Bytes _ -> [] in
     (* what that close raises is reported as ignored (stderr) and dropped *)
     (match closers x t with
      | [] -> fin [ lp ]
@@ -2751,7 +3840,7 @@ and sized_source (x : expr) =
   | TDictView (w, _, _), _ -> Some (x, (match w with VKeys -> 0 | VValues -> 1 | VItems -> 2), dmsg)   (* its value is its dict *)
   | TDict _, _ -> Some (x, 0, dmsg)
   | TSet _, _ -> Some (x, 0, "Set changed size during iteration")
-  | _ -> None
+  | (TInt | TFloat | TBool | TStr | TBytes | TByteArray | TNone | TList _ | TTuple _ | TTupleOf _ | TClass _ | TOptional _ | TIter _ | TGen _ | TCoro _ | TJob _ | TExecutor | TFrozenSet _ | TExcType | TTraceback | TEnum _ | TFixed _ | TFunc _ | TVar _ | TUnion _ | TAny | TType _ | TLiteral _), (Int _ | Float _ | Bool _ | Str _ | None_ | Local _ | Const _ | Self | Field _ | Call _ | Arith _ | Neg _ | Not _ | Compare _ | Chain _ | And _ | Or _ | IfExp _ | Index _ | ListLit _ | TupleLit _ | Pack _ | Format _ | ToFloat _ | Widen _ | ToUnion _ | WidenUnion _ | UnionCast _ | UnionGet _ | IsInstance _ | InstanceOf _ | NarrowedAs _ | TypeOf _ | TypeRef _ | Closure _ | FuncRef _ | GenericRef _ | BoundMethod _ | NotNone _ | HasField _ | CallValue _ | Truth _ | IsNone _ | Operator _ | EnumMember _ | Comp _ | Bytes _) -> None
 
 (* A loop over a dict or a set, CPython's iterator: the keys as they were at the start; at each
    step RuntimeError when the size changed; the same size with other keys (CPython then follows
@@ -2811,7 +3900,16 @@ and gen_body env ctx ~np ~(wrap : F.stmt list) (body : stmt list) : F.stmt list 
     | F.ForRange (i, a, b, st', body) -> [ F.ForRange (i, a, b, st', m (depth + 1) body) ]
     | F.ListLoop (x, t, k, body) -> [ F.ListLoop (x, t, k, m (depth + 1) body) ]
     | F.Try (b, hs, o, f) -> [ F.Try (m depth b, List.map (fun (c, h) -> (c, m depth h)) hs, m depth o, m depth f) ]
-    | _ -> [ st ] in
+    | F.Assign _
+    | F.SetField _
+    | F.ExprStmt _
+    | F.SetIndex _
+    | F.SetGlobal _
+    | F.Print _
+    | F.Raise _
+    | F.Break
+    | F.Continue
+    | F.Pass -> [ st ] in
   (* suspending: the locals saved, the state the resumption point's; resumed by throw(), the
      exception raised there *)
   let suspend (v : F.expr) =
@@ -2909,7 +4007,7 @@ and gen_body env ctx ~np ~(wrap : F.stmt list) (body : stmt list) : F.stmt list 
             (sized_step (F.Local dv) (F.Local tmp) (F.Local n0) (str msg), sized_elem kind (F.Local dv))
           | None ->
             let e = expr env ctx pre x in
-            let lst = match x.ty with TList _ -> e | _ -> xp F.PListOf [ e ] in
+            let lst = match x.ty with TList _ -> e | (TInt | TFloat | TBool | TStr | TBytes | TByteArray | TNone | TTuple _ | TTupleOf _ | TClass _ | TOptional _ | TIter _ | TGen _ | TCoro _ | TJob _ | TExecutor | TDict _ | TDictView _ | TSet _ | TFrozenSet _ | TExcType | TTraceback | TEnum _ | TFixed _ | TFunc _ | TVar _ | TUnion _ | TAny | TType _ | TLiteral _) -> xp F.PListOf [ e ] in
             emit (stmts_of pre @ [ F.Assign (tmp, lst) ]);
             ([], Fun.id) in
         emit [ F.Assign (k, int 0) ];
@@ -2947,7 +4045,24 @@ and gen_body env ctx ~np ~(wrap : F.stmt list) (body : stmt list) : F.stmt list 
           | Return _ -> true
           | Break | Continue -> depth = 0
           | While (_, b) | ForRange (_, _, _, _, b) | ForList (_, _, b) | ForIter (_, _, b) -> List.exists (escapes (depth + 1)) b
-          | _ -> List.exists (List.exists (escapes depth)) (stmt_blocks s) in
+          | Assign _
+          | SetField _
+          | SetIndex _
+          | AugLocal _
+          | AugField _
+          | AugIndex _
+          | Unpack _
+          | ExprStmt _
+          | If _
+          | Pass
+          | Raise _
+          | Try _
+          | With _
+          | Yield _
+          | YieldFrom _
+          | Await _
+          | SuperInit
+          | BaseInit _ -> List.exists (List.exists (escapes depth)) (stmt_blocks s) in
         if List.exists (escapes 0) b then outside "a yield in a finally whose try is left by break, continue or return";
         let fe = fresh ctx and act = fresh ctx in
         let lfin = label () in
@@ -2991,7 +4106,7 @@ and gen_body env ctx ~np ~(wrap : F.stmt list) (body : stmt list) : F.stmt list 
       | With (m, var, _, exit, body) ->
         if not (exit_args_only_tested exit) then outside "an __exit__ that reads its exception type or traceback";
         let mgr = spill ctx pre (expr env ctx pre m) in
-        let mgr = match mgr with F.Local _ -> mgr | _ -> let i = fresh ctx in push pre (F.Assign (i, mgr)); F.Local i in
+        let mgr = match mgr with F.Local _ -> mgr | (F.Int _ | F.Bool _ | F.None_ | F.Arith _ | F.Neg _ | F.Not _ | F.Compare _ | F.And _ | F.Or _ | F.IfExp _ | F.Call _ | F.Field _ | F.IsNone _ | F.NotNone _ | F.Str _ | F.Concat _ | F.StrCompare _ | F.Len _ | F.Format _ | F.ListLit _ | F.Index _ | F.Append _ | F.Global _ | F.X _) -> let i = fresh ctx in push pre (F.Assign (i, mgr)); F.Local i in
         let value = F.X (F.XInvoke (mname env "__enter__"), [ mgr ]) in
         let hit = fresh ctx and e = fresh ctx and r = fresh ctx in
         emit (stmts_of pre);
@@ -3004,7 +4119,22 @@ and gen_body env ctx ~np ~(wrap : F.stmt list) (body : stmt list) : F.stmt list 
                               F.If (xp F.PTruth [ F.Local r ], [], [ raise_ (F.Local e) ]) ] @ jump lafter) ])
           (fun () -> [ F.If (F.Local hit, [], [ F.ExprStmt (call_exit [ F.None_; F.None_; F.None_ ]) ]) ])
           (fun () -> [])
-      | _ -> outside "a yield inside this statement"
+      | Assign _
+      | SetField _
+      | SetIndex _
+      | AugLocal _
+      | AugField _
+      | AugIndex _
+      | Unpack _
+      | ExprStmt _
+      | Return _
+      | Break
+      | Continue
+      | Pass
+      | Raise _
+      | Await _
+      | SuperInit
+      | BaseInit _ -> outside "a yield inside this statement"
   (* a try's body as a region of blocks, run inside an F.Try that the dispatch enters for any of
      them; leaving it (a jump out) runs the finally, suspending does not *)
   and try_region ?(extra = fun _ -> ()) body handlers fin orelse =
@@ -3046,7 +4176,17 @@ and gen_body env ctx ~np ~(wrap : F.stmt list) (body : stmt list) : F.stmt list 
       | F.ForRange (i, a, b, s', body) -> [ F.ForRange (i, a, b, s', m body) ]
       | F.ListLoop (x, t, k, body) -> [ F.ListLoop (x, t, k, m body) ]
       | F.Try (b, hs, o, f) -> [ F.Try (m b, List.map (fun (c, h) -> (c, m h)) hs, m o, m f) ]
-      | _ -> [ st ] in
+      | F.Assign _
+      | F.SetField _
+      | F.ExprStmt _
+      | F.SetIndex _
+      | F.SetGlobal _
+      | F.Print _
+      | F.Return _
+      | F.Raise _
+      | F.Break
+      | F.Continue
+      | F.Pass -> [ st ] in
   let ids = List.sort Int.compare (Hashtbl.fold (fun k _ acc -> if k >= 0 then k :: acc else acc) blocks []) in
   (* the dispatch of a region (rg: its trys, innermost first): its own blocks, then for each
      try directly inside it the F.Try that runs that try's blocks *)
@@ -3102,14 +4242,31 @@ let new_ctx self = { tbl = Hashtbl.create 16; n = 0; self; handlers = []; vararg
 let boxed_locals (params : var list) (body : stmt list) =
   let seen = Hashtbl.create 8 in
   let add (v : var) = if v.boxed && v.vglobal = None && not (List.memq v params) then Hashtbl.replace seen v.vid v in
-  let rec in_e (x : expr) = iter_expr (fun (x : expr) -> match x.e with Local v -> add v | Comp (ss, v) -> add v; List.iter in_s ss | _ -> ()) x
+  let rec in_e (x : expr) = iter_expr (fun (x : expr) -> match x.e with Local v -> add v | Comp (ss, v) -> add v; List.iter in_s ss | (Int _ | Float _ | Bool _ | Str _ | None_ | Const _ | Self | Field _ | Call _ | Arith _ | Neg _ | Not _ | Compare _ | Chain _ | And _ | Or _ | IfExp _ | Index _ | ListLit _ | TupleLit _ | Pack _ | Format _ | ToFloat _ | Widen _ | ToUnion _ | WidenUnion _ | UnionCast _ | UnionGet _ | IsInstance _ | InstanceOf _ | NarrowedAs _ | TypeOf _ | TypeRef _ | Closure _ | FuncRef _ | GenericRef _ | BoundMethod _ | NotNone _ | HasField _ | CallValue _ | Truth _ | IsNone _ | Operator _ | EnumMember _ | Bytes _) -> ()) x
   and in_s (s : stmt) =
     iter_stmt (fun (s : stmt) ->
         (match s.s with
          | Assign (v, _) | AugLocal (v, _, _) | ForRange (v, _, _, _, _) | ForList (v, _, _) | ForIter (v, _, _) -> add v
          | Unpack (vs, _) -> List.iter add vs
          | Try (_, hs, _, _) -> List.iter (fun (h : handler) -> Option.iter add h.hvar) hs
-         | _ -> ());
+         | SetField _
+         | SetIndex _
+         | AugField _
+         | AugIndex _
+         | ExprStmt _
+         | If _
+         | While _
+         | Return _
+         | Break
+         | Continue
+         | Pass
+         | Raise _
+         | With _
+         | Yield _
+         | YieldFrom _
+         | Await _
+         | SuperInit
+         | BaseInit _ -> ());
         List.iter in_e (stmt_exprs s)) s in
   List.iter in_s body;
   Hashtbl.fold (fun _ v acc -> v :: acc) seen []
@@ -3192,7 +4349,17 @@ let rec translate env (k : key) : F.func =
   | KMeth _ | KDcInit _ | KGenF _ | KGenM _ | KDataEq _ -> counted env (translate_plain env k)
   (* a dataclass's generated __repr__ is two frames in CPython (reprlib's recursive_repr wrapper) *)
   | KDataRepr _ -> counted env (counted env (translate_plain env k))
-  | _ -> translate_plain env k
+  | KCtor _
+  | KInvoke _
+  | KPerm _
+  | KDefault _
+  | KEnumStr _
+  | KEnumRepr _
+  | KTdRepr _
+  | KTdEq _
+  | KIterGen _
+  | KF32
+  | KFlagOf _ -> translate_plain env k
 
 and translate_plain env (k : key) : F.func =
   match k with
@@ -3247,7 +4414,7 @@ and translate_plain env (k : key) : F.func =
             F.IfExp (xp F.PIs [ F.Field (F.Local 0, ci, 0); F.None_ ],
                      F.Format [ str (e.ename ^ "("); F.X (F.XShow false, [ F.Field (F.Local 0, ci, 1) ]); str ")" ],
                      F.Format [ str (e.ename ^ "."); F.Field (F.Local 0, ci, 0) ])
-          | _ -> F.Format [ str (e.ename ^ "."); F.Field (F.Local 0, ci, 0) ])) ] }
+          | EPlain -> F.Format [ str (e.ename ^ "."); F.Field (F.Local 0, ci, 0) ])) ] }
   | KEnumRepr e ->
     let ci = enum_index env e in
     { F.fparams = [ F.TNone ]; fextra = []; fret = F.TNone;
@@ -3266,7 +4433,7 @@ and translate_plain env (k : key) : F.func =
     let bits = List.sort (fun a b -> Z.compare (fst a) (fst b))
         (List.filter_map (fun k -> let v = flag_value e k in
                            (* the first member of that value *)
-                           if index_of (fun a (_, b) -> (match b with EInt x -> Z.equal (Z.of_int64 x) a | _ -> false)) v e.members = Some k
+                           if index_of (fun a (_, b) -> (match b with EInt x -> Z.equal (Z.of_int64 x) a | (EStr _) -> false)) v e.members = Some k
                            then Some (v, fst (List.nth e.members k)) else None) (canonical_index e)) in
     let band a b = xp (F.PBin F.BitAnd) [ a; b ] in
     let name = [ F.Assign (parts, F.ListLit (F.TNone, [])); F.Assign (rest, F.Local 0) ]
@@ -3378,7 +4545,7 @@ and translate_plain env (k : key) : F.func =
                 F.ListLoop (it, l, k, List.map case (layout c));
                 F.Return (Some (F.Format [ str "{"; xp F.PJoin [ str ", "; F.Local parts ]; str "}" ])) ] }
   | KTdEq c when List.exists (fun (f : field) ->
-      user_eq f.fty && (match f.fty with TClass k | TList (TClass k) -> not (is_typeddict (canon k)) | _ -> true)) (layout c) ->
+      user_eq f.fty && (match f.fty with TClass k | TList (TClass k) -> not (is_typeddict (canon k)) | (TInt | TFloat | TBool | TStr | TBytes | TByteArray | TNone | TList _ | TTuple _ | TTupleOf _ | TOptional _ | TIter _ | TGen _ | TCoro _ | TJob _ | TExecutor | TDict _ | TDictView _ | TSet _ | TFrozenSet _ | TExcType | TTraceback | TEnum _ | TFixed _ | TFunc _ | TVar _ | TUnion _ | TAny | TType _ | TLiteral _) -> true)) (layout c) ->
     (* a value whose == may be a user's: CPython's dict_equal, the keys of the first in their
        order, each value compared as PyObject_RichCompareBool (the same object, else ==) *)
     let ci = cls_index env c in
@@ -3423,7 +4590,37 @@ and translate_plain env (k : key) : F.func =
                      [ F.If (td_eq (xp F.PGetItem [ F.Local lx; F.Local i ]) (xp F.PGetItem [ F.Local ly; F.Local i ]), [], no);
                        F.Assign (i, xp (F.PBin F.Add) [ F.Local i; int 1 ]) ]) ]
         | t when user_eq t -> outside "a TypedDict's value with a user's =="
-        | _ -> [ F.If (xp (F.PCmp F.Eq0) [ x; y ], [], no) ] in
+        | TInt
+        | TFloat
+        | TBool
+        | TStr
+        | TBytes
+        | TByteArray
+        | TNone
+        | TList _
+        | TTuple _
+        | TTupleOf _
+        | TClass _
+        | TOptional _
+        | TIter _
+        | TGen _
+        | TCoro _
+        | TJob _
+        | TExecutor
+        | TDict _
+        | TDictView _
+        | TSet _
+        | TFrozenSet _
+        | TExcType
+        | TTraceback
+        | TEnum _
+        | TFixed _
+        | TFunc _
+        | TVar _
+        | TUnion _
+        | TAny
+        | TType _
+        | TLiteral _ -> [ F.If (xp (F.PCmp F.Eq0) [ x; y ], [], no) ] in
       F.If (xp F.PContains [ str f.fname; ka ],
             F.If (xp F.PContains [ str f.fname; kb ], [], no) :: same, []) in
     let checks = List.map check (layout c) in
@@ -3461,7 +4658,37 @@ and translate_plain env (k : key) : F.func =
         let eq = match f.fty with
           | TClass _ | TOptional (TClass _) when user_eq f.fty -> rich_eq env ctx sub ~ne:false f.fty f.fty (F.Local x) (F.Local y)
           | t when user_eq t -> deep_eq env ctx sub t (F.Local x) (F.Local y)
-          | _ -> xp (F.PCmp F.Eq0) [ F.Local x; F.Local y ] in
+          | TInt
+          | TFloat
+          | TBool
+          | TStr
+          | TBytes
+          | TByteArray
+          | TNone
+          | TList _
+          | TTuple _
+          | TTupleOf _
+          | TClass _
+          | TOptional _
+          | TIter _
+          | TGen _
+          | TCoro _
+          | TJob _
+          | TExecutor
+          | TDict _
+          | TDictView _
+          | TSet _
+          | TFrozenSet _
+          | TExcType
+          | TTraceback
+          | TEnum _
+          | TFixed _
+          | TFunc _
+          | TVar _
+          | TUnion _
+          | TAny
+          | TType _
+          | TLiteral _ -> xp (F.PCmp F.Eq0) [ F.Local x; F.Local y ] in
         stmts_of sub @ [ F.If (eq, [], [ F.Return (Some (F.Bool false)) ]) ]) compared in
     let same = xp (F.PCmp F.Eq0) [ xp F.PTypeName [ F.Local 0 ]; xp F.PTypeName [ F.Local 1 ] ] in
     { F.fparams = [ F.TNone; F.TNone ]; fextra = List.init (ctx.n - 2) (fun _ -> F.TNone); fret = F.TNone;
@@ -3590,9 +4817,19 @@ let rec dump_e (e : F.expr) : string =
     let o = match op with
       | F.XFloat f -> string_of_float f | F.XPrim _ -> "prim" | F.XInvoke m -> Printf.sprintf "invoke%d" m
       | F.XCurExc -> "curexc" | F.XFn f -> Printf.sprintf "fn%d" f | F.XCallV -> "callv"
-      | F.XShow r -> if r then "repr" else "str" | F.XRaise -> "raise" | F.XExc _ -> "exc" in
+      | F.XShow r -> if r then "repr" else "str" | F.XRaise -> "raise" | F.XExc _ -> "exc" | F.XOpaque _ -> "opaque" in
     Printf.sprintf "%s(%s)" o (l es)
-  | _ -> "?"
+  | F.Arith _
+  | F.Neg _
+  | F.Not _
+  | F.Compare _
+  | F.IsNone _
+  | F.NotNone _
+  | F.Concat _
+  | F.StrCompare _
+  | F.Len _
+  | F.Index _
+  | F.Append _ -> "?"
 
 let rec dump_s ind (s : F.stmt) : string =
   let b ss = String.concat "" (List.map (dump_s (ind ^ "  ")) ss) in
@@ -3635,7 +4872,30 @@ let run (p : program) : string * outcome =
          match s.s with
          | Raise (None, None) -> true
          | Try (b, _, o, f) -> bare b || bare o || bare f
-         | _ -> List.exists bare (sub_blocks s)) b in
+         | Assign _
+         | SetField _
+         | SetIndex _
+         | AugLocal _
+         | AugField _
+         | AugIndex _
+         | Unpack _
+         | ExprStmt _
+         | If _
+         | While _
+         | ForRange _
+         | ForList _
+         | ForIter _
+         | Return _
+         | Break
+         | Continue
+         | Pass
+         | Raise _
+         | With _
+         | Yield _
+         | YieldFrom _
+         | Await _
+         | SuperInit
+         | BaseInit _ -> List.exists bare (sub_blocks s)) b in
      List.exists (fun (f : func) -> bare f.body) (program_funcs p)
      || List.exists (fun (c : cls) -> List.exists (fun (m : meth) -> bare m.mbody) c.methods) (program_classes p));
   let result =
@@ -3704,7 +4964,7 @@ let run (p : program) : string * outcome =
         let printed (h : F.heap) =
           List.iter (fun vs -> List.iter (fun v -> match F.text v with Some s -> Buffer.add_string buf (Runtime.utf_8_out s) | None -> ()) vs) (List.rev h.out) in
         let left_in_try (h : F.heap) =
-          List.exists (fun (o : F.obj) -> match o with
+          List.exists (fun (o : F.obj) -> match[@warning "-4"] o with
               | F.OList _, F.VFun (f, _) :: F.VInt k :: _ ->
                 (match Hashtbl.find_opt gen_try_table f with Some ks -> List.mem (Z.to_int k) ks | None -> false)
               | _ -> false) (List.map (fun (t, v) -> (t, F.vlist v)) (F.vlist h.F.ostore)) in
@@ -3717,7 +4977,7 @@ let run (p : program) : string * outcome =
            printed h;
            let v, h = F.exc_value x h in
            let name = Runtime.utf_8 (F.type_name fp h v) in
-           let text = match F.show fp F.no_opq max_int false v h with F.Ok (s, _) -> Runtime.utf_8 s | _ -> "" in
+           let text = match[@warning "-4"] F.show fp F.no_opq max_int false v h with F.Ok (s, _) -> Runtime.utf_8 s | _ -> "" in
            let mro = F.exc_mro x in
            if List.exists (fun e -> e = xb "KeyboardInterrupt") mro then
              Raised ("Traceback (most recent call last):
@@ -3725,7 +4985,7 @@ let run (p : program) : string * outcome =
                      if Sys.win32 then 0xC000013A else 130)
            else if name = "SystemExit" then
              let args = match F.exc_args h v with Some a -> a | None -> [] in
-             (match args with
+             (match[@warning "-4"] args with
               | [] | [ F.VNone ] -> Raised ("", 0)
               | [ F.VInt n ] -> Raised ("", Z.to_int n)
               | [ F.VBool b ] -> Raised ("", if b then 1 else 0)

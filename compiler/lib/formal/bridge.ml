@@ -1,3 +1,8 @@
+(* Every match here is exhaustive with no catch-all over a variant (warnings 4 and 8 are
+   errors): a constructor added to the HIR stops the build until this file decides about it.
+   A match marked [@warning "-4"] keeps only wildcards inside constructor arguments (any value
+   there). *)
+[@@@warning "@4@8@11@12"]
 (* The compiler's HIR in the terms of the HIR the Rocq proofs are about (formal/theories), and the
    verified checker and interpreter run on it: `snakehead check --formal`, `snakehead interp`.
 
@@ -76,7 +81,7 @@ let same_unit a b =
   match (a, b) with
   | UFunc f, UFunc g -> f == g
   | UMeth m, UMeth n | UInit m, UInit n -> m == n
-  | _ -> false
+  | (UFunc _ | UMeth _ | UInit _), (UFunc _ | UMeth _ | UInit _) -> false
 
 (* run: translating for the interpreter, which also takes what the proofs do not cover yet;
    globals: each module variable's number, by its module and name. *)
@@ -115,8 +120,27 @@ let rec ty env (t : ty) : F.ty =
   | TList t -> F.TList (ty env t)
   | TDict _ -> outside "a dict type"
   | TTuple _ | TTupleOf _ -> outside "a tuple type"
-  | TClass c -> outside "the class %s" c.cname
-  | t -> outside "the type %s" (ty_name t)
+  | ( TBytes
+    | TByteArray
+    | TOptional _
+    | TIter _
+    | TGen _
+    | TCoro _
+    | TJob _
+    | TExecutor
+    | TDictView _
+    | TSet _
+    | TFrozenSet _
+    | TExcType
+    | TTraceback
+    | TEnum _
+    | TFixed _
+    | TFunc _
+    | TVar _
+    | TUnion _
+    | TAny
+    | TType _
+    | TLiteral _ ) as t -> outside "the type %s" (ty_name t)
 
 let field_index env (c : cls) (f : field) =
   ignore (cls_index env c);
@@ -131,7 +155,48 @@ let builtin_name (b : bkind) =
   | Abs -> "abs"
   | AssertFail -> "assert"
   | Runtime -> "a runtime function"
-  | _ -> "another built-in"
+  | ParseInt
+  | ParseIntBase
+  | FloatToInt
+  | RandomRandom
+  | RandomSeed
+  | ThirdPartyNotices
+  | DictView _
+  | Contains _
+  | DictLit
+  | DictMerge
+  | SetLit
+  | DictSet
+  | DelItem
+  | Sorted
+  | Ord
+  | Chr
+  | ParseFloat
+  | StrSlice
+  | EnumName
+  | EnumValue
+  | EnumOf _
+  | EnumNamed _
+  | EnumAll _
+  | StoreFixed _
+  | WrapFixed _
+  | GenOp _
+  | Round
+  | RoundDigits _
+  | DivMod _
+  | PowMod
+  | Hash _
+  | IterOp _
+  | FrozenSetOf
+  | RangeLast
+  | AnyBox
+  | AnyIs _
+  | AnyGet _
+  | Narrow _
+  | JobSubmit
+  | JobOp _
+  | ExecutorNew
+  | Reflect _ -> "another built-in"
 
 (* One function's locals: vid -> number; and in a method or an __init__, the local that holds
    the object (`self`), once it may be read. *)
@@ -172,7 +237,8 @@ let binop (op : Syntax.Ast.binop) : F.binop =
   | BitAnd -> F.BitAnd
   | BitOr -> F.BitOr
   | BitXor -> F.BitXor
-  | _ -> outside "an operator outside the slice"
+  | Syntax.Ast.MatMult
+  | Syntax.Ast.Div -> outside "an operator outside the slice"
 
 let cmpop (op : Syntax.Ast.cmpop) : F.cmpop =
   match op with
@@ -182,7 +248,10 @@ let cmpop (op : Syntax.Ast.cmpop) : F.cmpop =
   | LtE -> F.LtE
   | Gt -> F.Gt0
   | GtE -> F.GtE
-  | _ -> outside "a comparison outside the slice"
+  | Syntax.Ast.Is
+  | Syntax.Ast.IsNot
+  | Syntax.Ast.In
+  | Syntax.Ast.NotIn -> outside "a comparison outside the slice"
 
 (* A str's code points (the HIR keeps its UTF-8). *)
 let code_points (s : string) : int list =
@@ -216,7 +285,7 @@ let utf_8 (cps : int list) : string =
   Buffer.contents b
 
 (* What print and an f-string take here: their text is str()'s. *)
-let printable (t : ty) = match t with TInt | TBool | TNone | TStr -> true | _ -> false
+let printable (t : ty) = match t with TInt | TBool | TNone | TStr -> true | (TFloat | TBytes | TByteArray | TList _ | TTuple _ | TTupleOf _ | TClass _ | TOptional _ | TIter _ | TGen _ | TCoro _ | TJob _ | TExecutor | TDict _ | TDictView _ | TSet _ | TFrozenSet _ | TExcType | TTraceback | TEnum _ | TFixed _ | TFunc _ | TVar _ | TUnion _ | TAny | TType _ | TLiteral _) -> false
 
 (* The arguments of a call: the slice evaluates them in parameter order. *)
 let in_order order = order = List.init (List.length order) Fun.id
@@ -232,7 +301,31 @@ let opaque_raises (x : expr) =
 
 let rec expr env ls (x : expr) : F.expr =
   match expr_in env ls x with
-  | e -> e
+  | ( F.Int _
+    | F.Bool _
+    | F.None_
+    | F.Local _
+    | F.Arith _
+    | F.Neg _
+    | F.Not _
+    | F.Compare _
+    | F.And _
+    | F.Or _
+    | F.IfExp _
+    | F.Call _
+    | F.Field _
+    | F.IsNone _
+    | F.NotNone _
+    | F.Str _
+    | F.Concat _
+    | F.StrCompare _
+    | F.Len _
+    | F.Format _
+    | F.ListLit _
+    | F.Index _
+    | F.Append _
+    | F.Global _
+    | F.X _ ) as e -> e
   | exception (Outside _ as out) when env.opq > 0 -> (
     match opaque env ls x with Some e -> e | None -> raise out)
 
@@ -241,11 +334,56 @@ let rec expr env ls (x : expr) : F.expr =
    at a frame site: the escape proof takes an opaque construct as giving back no frame
    object. *)
 and opaque env ls (x : expr) : F.expr option =
-  let call = match x.e with
+  let call = match[@warning "-4"] x.e with
     | Call (((Func _ | Generic _ | Method _ | GenericMethod _ | Super _ | Builtin _) as c), args, order) -> Some (c, args, order)
     | Call ((Ctor (_, site) as c), args, order) when not (Semantic.Escape.is_frame site) -> Some (c, args, order)
     | Operator (_, _, m, a, b) -> Some (Method m, [ a; b ], [ 0; 1 ])
-    | _ -> None in
+    | Int _
+    | Float _
+    | Bool _
+    | Str _
+    | None_
+    | Local _
+    | Const _
+    | Self
+    | Field _
+    | Call _
+    | Arith _
+    | Neg _
+    | Not _
+    | Compare _
+    | Chain _
+    | And _
+    | Or _
+    | IfExp _
+    | Index _
+    | ListLit _
+    | TupleLit _
+    | Pack _
+    | Format _
+    | ToFloat _
+    | Widen _
+    | ToUnion _
+    | WidenUnion _
+    | UnionCast _
+    | UnionGet _
+    | IsInstance _
+    | InstanceOf _
+    | NarrowedAs _
+    | TypeOf _
+    | TypeRef _
+    | Closure _
+    | FuncRef _
+    | GenericRef _
+    | BoundMethod _
+    | NotNone _
+    | HasField _
+    | CallValue _
+    | Truth _
+    | IsNone _
+    | EnumMember _
+    | Comp _
+    | Bytes _ -> None in
   match call with
   | None -> None
   | Some (c, args, order) -> (
@@ -255,14 +393,14 @@ and opaque env ls (x : expr) : F.expr option =
       let perm = order @ List.filter (fun i -> not (List.mem i order)) (List.init n Fun.id) in
       let hoisted = List.map (fun i -> let a = List.nth args i in (i, expr env ls a, ty env a.ty)) perm in
       (* an argument of a type with no references cannot be an object of the frame: lent *)
-      let plain i = match (List.nth args i).ty with TInt | TBool | TNone | TStr | TFloat -> true | _ -> false in
+      let plain i = match (List.nth args i).ty with TInt | TBool | TNone | TStr | TFloat -> true | (TBytes | TByteArray | TList _ | TTuple _ | TTupleOf _ | TClass _ | TOptional _ | TIter _ | TGen _ | TCoro _ | TJob _ | TExecutor | TDict _ | TDictView _ | TSet _ | TFrozenSet _ | TExcType | TTraceback | TEnum _ | TFixed _ | TFunc _ | TVar _ | TUnion _ | TAny | TType _ | TLiteral _) -> false in
       let rs, bs = if env.opq = 1 then ([ exc_of Semantic.Exceptions.base_exc ], List.map (fun (i, _, _) -> plain i) hoisted)
         else (opaque_raises x, List.map (fun (i, _, _) -> plain i || not (Semantic.Escape.arg_escapes c i)) hoisted) in
       Some (F.X (F.XOpaque (t, List.map (fun (_, _, t) -> t) hoisted, rs, bs), List.map (fun (_, e, _) -> e) hoisted))
     with Outside _ -> None)
 
 and expr_in env ls (x : expr) : F.expr =
-  match x.e with
+  match[@warning "-4"] x.e with
   | Int n -> F.Int (Big_int_Z.big_int_of_int64 n)
   | Bool b -> F.Bool b
   | None_ -> F.None_
@@ -290,7 +428,36 @@ and expr_in env ls (x : expr) : F.expr =
   | ListLit es -> (
     match x.ty with
     | TList t -> F.ListLit (ty env t, List.map (expr env ls) es)
-    | _ -> outside "a list literal of no list type")
+    | TInt
+    | TFloat
+    | TBool
+    | TStr
+    | TBytes
+    | TByteArray
+    | TNone
+    | TTuple _
+    | TTupleOf _
+    | TClass _
+    | TOptional _
+    | TIter _
+    | TGen _
+    | TCoro _
+    | TJob _
+    | TExecutor
+    | TDict _
+    | TDictView _
+    | TSet _
+    | TFrozenSet _
+    | TExcType
+    | TTraceback
+    | TEnum _
+    | TFixed _
+    | TFunc _
+    | TVar _
+    | TUnion _
+    | TAny
+    | TType _
+    | TLiteral _ -> outside "a list literal of no list type")
   | Index (({ ty = TList _; _ } as l), i) when i.ty = TInt -> F.Index (expr env ls l, expr env ls i)
   | Call (Builtin { bk = Append; _ }, [ l; a ], order) ->
     if not (in_order order) then outside "arguments evaluated out of parameter order";
@@ -315,11 +482,36 @@ and expr_in env ls (x : expr) : F.expr =
   | Call (Builtin b, _, _) -> outside "a built-in call (%s)" (builtin_name b.bk)
   | Call ((Method _ | GenericMethod _ | Super _), _, _) -> outside "a method call that may be overridden"
   | Float _ | ToFloat _ -> outside "a float"
-  | ListLit _ | Index _ -> outside "an index of something other than a list"
+  | Index _ -> outside "an index of something other than a list"
   | TupleLit _ -> outside "a tuple"
   | Closure _ | FuncRef _ | CallValue _ -> outside "a function value"
   | Comp _ -> outside "a comprehension"
-  | _ -> outside "an expression outside the slice"
+  | Const _
+  | Call _
+  | Arith _
+  | Neg _
+  | Compare _
+  | Chain _
+  | And _
+  | Or _
+  | Pack _
+  | Widen _
+  | ToUnion _
+  | WidenUnion _
+  | UnionCast _
+  | UnionGet _
+  | IsInstance _
+  | InstanceOf _
+  | NarrowedAs _
+  | TypeOf _
+  | TypeRef _
+  | GenericRef _
+  | BoundMethod _
+  | HasField _
+  | Truth _
+  | Operator _
+  | EnumMember _
+  | Bytes _ -> outside "an expression outside the slice"
 
 and call env ls u args order =
   if not (in_order order) then outside "arguments evaluated out of parameter order";
@@ -335,10 +527,10 @@ and chain env ls mk = function
 (* The slice evaluates `o.f = e` object first, CPython value first: only an object that is a
    local or `self` (so the order cannot show) is taken. *)
 let target env ls (o : expr) =
-  match o.e with Local _ | Self -> expr env ls o | _ -> outside "a field store on an object that is not a local"
+  match o.e with Local _ | Self -> expr env ls o | (Int _ | Float _ | Bool _ | Str _ | None_ | Const _ | Field _ | Call _ | Arith _ | Neg _ | Not _ | Compare _ | Chain _ | And _ | Or _ | IfExp _ | Index _ | ListLit _ | TupleLit _ | Pack _ | Format _ | ToFloat _ | Widen _ | ToUnion _ | WidenUnion _ | UnionCast _ | UnionGet _ | IsInstance _ | InstanceOf _ | NarrowedAs _ | TypeOf _ | TypeRef _ | Closure _ | FuncRef _ | GenericRef _ | BoundMethod _ | NotNone _ | HasField _ | CallValue _ | Truth _ | IsNone _ | Operator _ | EnumMember _ | Comp _ | Bytes _) -> outside "a field store on an object that is not a local"
 
 let rec stmt env ls (s : stmt) : F.stmt =
-  match s.s with
+  match[@warning "-4"] s.s with
   | Assign (v, x) when v.vglobal <> None -> F.SetGlobal (global env v, expr env ls x)
   | Assign (v, x) -> F.Assign (local env ls v, expr env ls x)
   | AugLocal (v, op, x) when v.vty = TInt && v.vglobal <> None ->
@@ -359,7 +551,31 @@ let rec stmt env ls (s : stmt) : F.stmt =
   | ExprStmt x -> (
     (* a value thrown away: an opaque call's may be of any type, taken as None *)
     match expr env ls x with
-    | e -> F.ExprStmt e
+    | ( F.Int _
+      | F.Bool _
+      | F.None_
+      | F.Local _
+      | F.Arith _
+      | F.Neg _
+      | F.Not _
+      | F.Compare _
+      | F.And _
+      | F.Or _
+      | F.IfExp _
+      | F.Call _
+      | F.Field _
+      | F.IsNone _
+      | F.NotNone _
+      | F.Str _
+      | F.Concat _
+      | F.StrCompare _
+      | F.Len _
+      | F.Format _
+      | F.ListLit _
+      | F.Index _
+      | F.Append _
+      | F.Global _
+      | F.X _ ) as e -> F.ExprStmt e
     | exception (Outside _ as out) when env.opq > 0 -> (
       match opaque env ls { x with ty = TNone } with Some e -> F.ExprStmt e | None -> raise out))
   | If (c, a, b) -> F.If (expr env ls c, block env ls a, block env ls b)
@@ -398,7 +614,15 @@ let rec stmt env ls (s : stmt) : F.stmt =
   | AugIndex _ -> outside "an augmented index store"
   | Unpack _ -> outside "an unpacking assignment"
   | With _ -> outside "a with statement"
-  | _ -> outside "a statement outside the slice"
+  | AugLocal _
+  | AugField _
+  | ForRange _
+  | ForList _
+  | Yield _
+  | YieldFrom _
+  | Await _
+  | SuperInit
+  | BaseInit _ -> outside "a statement outside the slice"
 
 (* `for v in xs`: the list and the next position in two hidden locals, then the loop. *)
 and stmts env ls (s : stmt) : F.stmt list =
@@ -411,8 +635,60 @@ and stmts env ls (s : stmt) : F.stmt list =
       let tmp = fresh_local ls (TList t) and k = fresh_local ls TInt in
       if not (equal_ty v.vty t) then outside "a for whose variable is not of the element type";
       [ F.Assign (tmp, l); F.Assign (k, F.Int Big_int_Z.zero_big_int); F.ListLoop (x, tmp, k, block env ls body) ]
-    | _ -> outside "a for over something other than a list")
-  | _ -> [ stmt env ls s ]
+    | TInt
+    | TFloat
+    | TBool
+    | TStr
+    | TBytes
+    | TByteArray
+    | TNone
+    | TTuple _
+    | TTupleOf _
+    | TClass _
+    | TOptional _
+    | TIter _
+    | TGen _
+    | TCoro _
+    | TJob _
+    | TExecutor
+    | TDict _
+    | TDictView _
+    | TSet _
+    | TFrozenSet _
+    | TExcType
+    | TTraceback
+    | TEnum _
+    | TFixed _
+    | TFunc _
+    | TVar _
+    | TUnion _
+    | TAny
+    | TType _
+    | TLiteral _ -> outside "a for over something other than a list")
+  | Assign _
+  | SetField _
+  | SetIndex _
+  | AugLocal _
+  | AugField _
+  | AugIndex _
+  | Unpack _
+  | ExprStmt _
+  | If _
+  | While _
+  | ForRange _
+  | ForIter _
+  | Return _
+  | Break
+  | Continue
+  | Pass
+  | Raise _
+  | Try _
+  | With _
+  | Yield _
+  | YieldFrom _
+  | Await _
+  | SuperInit
+  | BaseInit _ -> [ stmt env ls s ]
 
 and block env ls l = List.concat_map (stmts env ls) l
 
@@ -429,12 +705,12 @@ let finish env ls params ret body =
 (* An __init__'s statements that set the object's fields, in field order, before anything else:
    the values they store, and the statements after them. *)
 let rec field_inits (fields : field list) (body : stmt list) =
-  match (fields, body) with
+  match[@warning "-4"] (fields, body) with
   | [], rest -> ([], rest)
   | f :: fs, { s = SetField ({ e = Self; _ }, _, f', x); _ } :: rest when f' == f ->
     let xs, rest = field_inits fs rest in
     (x :: xs, rest)
-  | _ -> outside "an __init__ that does not first set every field, in order"
+  | _, _ -> outside "an __init__ that does not first set every field, in order"
 
 (* The allocation site of the object an __init__'s function makes: none of the compiler's (the
    compiler's sites are its callers' C(...), whose placement the slice does not check: see
@@ -508,6 +784,7 @@ let rec sites_s acc (s : F.stmt) =
   | F.ListLoop (_, _, _, body) -> block acc body
   | F.Print args -> List.fold_left sites_e acc args
   | F.Try (b, hs, o, f) -> block (block (List.fold_left (fun acc (_, h) -> block acc h) (block acc b) hs) o) f
+  | F.SetGlobal (_, e) -> sites_e acc e
   | F.Return None | F.Raise _ | F.Break | F.Continue | F.Pass -> acc
 
 (* How the compiler's frame placement fares in an accepted function: safe (Escape.v), an object
@@ -572,13 +849,59 @@ let unit_borrowed u =
 (* Whether its body places in a frame an object an __init__ makes. *)
 let uncovered u =
   List.exists (Hir.exists_stmt (fun s ->
-      List.exists (Hir.exists_expr (fun x -> match x.e with
+      List.exists (Hir.exists_expr (fun x -> match[@warning "-4"] x.e with
           | Call (Ctor (c, site), _, _) -> own_method c "__init__" <> None && Semantic.Escape.is_frame site
-          | _ -> false)) (Hir.stmt_exprs s))) (unit_body u)
+          | Int _
+          | Float _
+          | Bool _
+          | Str _
+          | None_
+          | Local _
+          | Const _
+          | Self
+          | Field _
+          | Call _
+          | Arith _
+          | Neg _
+          | Not _
+          | Compare _
+          | Chain _
+          | And _
+          | Or _
+          | IfExp _
+          | Index _
+          | ListLit _
+          | TupleLit _
+          | Pack _
+          | Format _
+          | ToFloat _
+          | Widen _
+          | ToUnion _
+          | WidenUnion _
+          | UnionCast _
+          | UnionGet _
+          | IsInstance _
+          | InstanceOf _
+          | NarrowedAs _
+          | TypeOf _
+          | TypeRef _
+          | Closure _
+          | FuncRef _
+          | GenericRef _
+          | BoundMethod _
+          | NotNone _
+          | HasField _
+          | CallValue _
+          | Truth _
+          | IsNone _
+          | Operator _
+          | EnumMember _
+          | Comp _
+          | Bytes _ -> false)) (Hir.stmt_exprs s))) (unit_body u)
 
 (* The opaque constructs of a translated body. *)
 let rec opaques_e (e : F.expr) =
-  match e with
+  match[@warning "-4"] e with
   | F.X (F.XOpaque _, args) -> 1 + List.fold_left (fun n a -> n + opaques_e a) 0 args
   | F.Call (_, args) | F.Format args | F.ListLit (_, args) | F.X (_, args) -> List.fold_left (fun n a -> n + opaques_e a) 0 args
   | F.Arith (_, a, b) | F.Compare (_, a, b) | F.And (a, b) | F.Or (a, b) | F.Concat (a, b) | F.StrCompare (_, a, b)
@@ -599,6 +922,7 @@ let rec opaques_s (s : F.stmt) =
   | F.ListLoop (_, _, _, body) -> block body
   | F.Print args -> List.fold_left (fun n a -> n + opaques_e a) 0 args
   | F.Try (b, hs, o, f) -> block b + List.fold_left (fun n (_, h) -> n + block h) 0 hs + block o + block f
+  | F.SetGlobal (_, e) -> opaques_e e
   | F.Return None | F.Raise _ | F.Break | F.Continue | F.Pass -> 0
 
 (* Each function of the program with its verdict, in the program's order: a construct outside
@@ -667,18 +991,18 @@ let report (p : program) : string list * bool =
     | Rejected -> unit_name u ^ ": REJECTED by the verified checker"
     | Left_out why -> unit_name u ^ ": outside the slice (" ^ why ^ ")" in
   let n k = List.length (List.filter (fun (_, v) -> k v) vs) in
-  let bad = n (function Accepted (Raises_beyond _, _) | Accepted (_, Frame_escapes) | Rejected -> true | _ -> false) in
-  let parts = n (function Partial _ -> true | _ -> false) in
+  let bad = n (function[@warning "-4"] Accepted (Raises_beyond _, _) | Accepted (_, Frame_escapes) | Rejected -> true | (Accepted _ | Left_out _ | Partial _) -> false) in
+  let parts = n (function Partial _ -> true | (Accepted _ | Rejected | Left_out _) -> false) in
   let summary = Printf.sprintf "formal: %d accepted (%d raise sets, %d frame placements verified), %d rejected, %d outside the slice%s"
-      (n (function Accepted _ | Partial _ -> true | _ -> false))
-      (n (function Accepted (Raises_verified, _) | Partial (_, Worst, _) -> true | _ -> false))
-      (n (function Accepted (_, Frame_safe) | Partial (_, _, Worst) -> true | _ -> false))
-      (n (( = ) Rejected)) (n (function Left_out _ -> true | _ -> false))
+      (n (function Accepted _ | Partial _ -> true | (Rejected | Left_out _) -> false))
+      (n (function[@warning "-4"] Accepted (Raises_verified, _) | Partial (_, Worst, _) -> true | (Accepted _ | Rejected | Left_out _ | Partial _) -> false))
+      (n (function[@warning "-4"] Accepted (_, Frame_safe) | Partial (_, _, Worst) -> true | (Accepted _ | Rejected | Left_out _ | Partial _) -> false))
+      (n (( = ) Rejected)) (n (function Left_out _ -> true | (Accepted _ | Rejected | Partial _) -> false))
       (if parts = 0 then ""
        else Printf.sprintf "; %d of the accepted with opaque parts (raise sets: %d verified, %d given the compiler's; frame placements: %d verified, %d given the compiler's)"
            parts
-           (n (function Partial (_, Worst, _) -> true | _ -> false)) (n (function Partial (_, Trusted, _) -> true | _ -> false))
-           (n (function Partial (_, _, Worst) -> true | _ -> false)) (n (function Partial (_, _, Trusted) -> true | _ -> false))) in
+           (n (function[@warning "-4"] Partial (_, Worst, _) -> true | (Accepted _ | Rejected | Left_out _ | Partial _) -> false)) (n (function[@warning "-4"] Partial (_, Trusted, _) -> true | (Accepted _ | Rejected | Left_out _ | Partial _) -> false))
+           (n (function[@warning "-4"] Partial (_, _, Worst) -> true | (Accepted _ | Rejected | Left_out _ | Partial _) -> false)) (n (function[@warning "-4"] Partial (_, _, Trusted) -> true | (Accepted _ | Rejected | Left_out _ | Partial _) -> false))) in
   (List.map line vs @ [ summary ], bad = 0)
 
 (* -- the interpreter ----------------------------------------------------------------- *)
