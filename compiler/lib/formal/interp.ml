@@ -417,10 +417,14 @@ let set_field (c : cls) ci (o : F.expr) fi name (v : F.expr) =
         [ F.If (xp F.PContains [ str name; order ], [], [ F.ExprStmt (xp F.PAppend [ order; str name ]) ]) ]
       else [])
 
+(* An int constant: a u64 one above 2**63 - 1 is held as its int64 bits. *)
+let int_lit (t : ty) (n : int64) =
+  match t with TFixed U64 when n < 0L -> Z.add (Z.of_int64 n) (Z.shift_left Z.one 64) | _ -> Z.of_int64 n
+
 (* A class default's value: a constant. *)
 let rec const_value (x : expr) : F.expr =
   match x.e with
-  | Int n -> F.Int (Z.of_int64 n)
+  | Int n -> F.Int (int_lit x.ty n)
   | Float (f, _) -> F.X (F.XFloat f, [])
   | Bool b -> F.Bool b
   | Str t -> str t
@@ -615,7 +619,7 @@ let canonical_index (e : enum_) =
 
 let rec expr env ctx (pre : pre) (x : expr) : F.expr =
   match x.e with
-  | Int n -> F.Int (Z.of_int64 n)
+  | Int n -> F.Int (int_lit x.ty n)
   | Float (f, _) -> F.X (F.XFloat f, [])
   | Bool b -> F.Bool b
   | Str s -> str s
@@ -1836,7 +1840,24 @@ and keyed env ctx pre key xs =
 and runtime env ctx pre (x : expr) (b : builtin) args order vs =
   let p op = xp op (vs ()) in
   let recv_ty = match args with a :: _ -> a.ty | [] -> TNone in
+  let u64_method fn =
+    (* xs.count(m), s.discard(m)...: a u64 compared by its value, which here is the int's *)
+    let pre_, post = ("snakehead::", "_u64") in
+    if String.starts_with ~prefix:pre_ fn && String.ends_with ~suffix:post fn then
+      let m = String.sub fn (String.length pre_) (String.length fn - String.length pre_ - String.length post) in
+      if List.mem m [ "count"; "index"; "remove"; "get"; "pop"; "discard" ] then Some m else None
+    else None in
   match b.info.bcall with
+  | CFunc fn when u64_method fn <> None ->
+    runtime env ctx pre x { b with info = { b.info with bcall = CMethod (Option.get (u64_method fn)) } } args order vs
+  | CFunc "snakehead::contains_u64" -> (
+    match (args, vs ()) with
+    | [ c; _ ], [ cv; v ] when not (user_eq c.ty) -> xp F.PContains [ v; view_val c cv ]
+    | _ -> outside "a u64 in a container of objects")
+  | CFunc "snakehead::delitem_u64" -> (
+    match (args, vs ()) with
+    | [ { ty = TDict (kt, _); _ }; _ ], [ d; k ] when not (user_eq kt) -> xp F.PDelItem [ d; k ]
+    | _ -> outside "del of a u64 key in a dict of objects")
   | CFunc fn -> (
     let excw = "snakehead::exception_with<snakehead::" in
     if String.starts_with ~prefix:excw fn then
@@ -2239,6 +2260,10 @@ and runtime env ctx pre (x : expr) (b : builtin) args order vs =
           match List.assoc_opt n Runtime.float_ops with
           | Some k -> xp (F.PFloatOp k) (List.map (fun a -> xp F.PToFloat [ a ]) xs)
           | None -> outside "math.%s" n))
+      | ("snakehead::truediv_u64" | "snakehead::truediv_u64_int" | "snakehead::truediv_int_u64"), [ a; b ] ->
+        (* a u64 is an int here: CPython's true division of the two ints, rounded once *)
+        xp F.PTrueDiv [ a; b ]
+      | "snakehead::hash_u64", [ a ] -> xp F.PHash [ a ]   (* the int's, as CPython hashes it *)
       | f, _ -> outside "the runtime's %s" f)
   | CMethod (("upper" | "lower") as m) when (match recv_ty with TBytes | TByteArray -> true | _ -> false) ->
     (* ASCII letters' case only, byte by byte *)
@@ -2561,7 +2586,8 @@ and stmt env ctx (s : stmt) : F.stmt list =
        match in_place ctx elt op c e with
        | Some st -> fin (st @ store c)   (* stored back *)
        | None -> fin (store (arith op c e)))
-     | _ -> fin (store (arith op cur e)))
+     | TFixed F32 -> outside "the type f32"
+     | _ -> fin (store (keep_fixed elt (arith op cur e))))
   | Unpack (vs, x) ->
     let t = spill ctx pre (expr env ctx pre x) in
     let n = List.length vs in
