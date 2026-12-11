@@ -3109,6 +3109,30 @@ and dc_fields_value env ctx pre (a : expr) : F.expr =
   | _ -> outside "fields() of this argument"
 
 (* a type value's __name__ or __module__: by the types the program names, else a built-in's *)
+(* The exception classes a type value may name: the built-in ones and the program's, each with
+   its text (a type value is its text) and its bases' texts, itself first *)
+and exc_classes env : (cls * string * string list) list =
+  let users = List.filter (fun (c : cls) -> is_exc_class c && (try ignore (class_text c); ignore (cls_index env c); true with Outside _ -> false)) env.classes in
+  let all = List.map snd Semantic.Exceptions.classes @ users in
+  let rec up (c : cls) = class_text (canon c) :: (match c.base with Some b -> up (canon b) | None -> []) in
+  List.map (fun c -> (canon c, class_text (canon c), up c)) all
+
+(* type(e) of an exception e, as a type value: the deepest class it is an instance of *)
+and exc_class_text env ctx pre (e : F.expr) : F.expr =
+  let ks = List.stable_sort (fun (_, _, a) (_, _, b) -> Int.compare (List.length b) (List.length a)) (exc_classes env) in
+  let r = fresh ctx in
+  push pre (F.Assign (r, F.None_));
+  push pre (List.fold_right (fun (k, t, _) rest -> F.If (xp (F.PIsExc [ exc_of_cls env k ]) [ e ], [ F.Assign (r, str t) ], [ rest ]))
+              ks (F.ExprStmt (F.Neg (F.Bool true))));
+  F.Local r
+
+(* issubclass(c, b) of two type values *)
+and exc_subtype env ctx pre (c : F.expr) (b : F.expr) : F.expr =
+  let c = spill ctx pre c and b = spill ctx pre b in
+  List.fold_right (fun (_, t, ups) rest ->
+      F.IfExp (xp (F.PCmp F.Eq0) [ c; str t ], xp F.PContains [ b; F.ListLit (F.TNone, List.map str ups) ], rest))
+    (exc_classes env) (F.Neg (F.Bool true))
+
 and type_attr env (t : F.expr) ~(name : bool) : F.expr =
   let classes = List.filter_map (fun (c : cls) -> match class_text c with
       | x -> Some (x, if name then c.cname else py_module_of c) | exception Outside _ -> None) env.classes in
@@ -3172,7 +3196,9 @@ and runtime env ctx pre (x : expr) (b : builtin) args order vs =
                                 F.Local pos; F.Local left; dv; F.Local used0; F.Local ver0; int kind; F.Bool rev ])
         | None -> outside "iter() of a dict view held elsewhere (%s)" (match[@warning "-4"] a.e with Call (Builtin { info = { bcall = CFunc m; _ }; _ }, _, _) -> m | Call (Builtin b, _, _) -> bk_name b | Call _ -> "call" | Local _ -> "local" | (Int _ | Float _ | Bool _ | Str _ | None_ | Const _ | Self | Field _ | Arith _ | Neg _ | Not _ | Compare _ | Chain _ | And _ | Or _ | IfExp _ | Index _ | ListLit _ | TupleLit _ | Pack _ | Format _ | ToFloat _ | Widen _ | ToUnion _ | WidenUnion _ | UnionCast _ | UnionGet _ | IsInstance _ | InstanceOf _ | NarrowedAs _ | TypeOf _ | TypeRef _ | Closure _ | FuncRef _ | GenericRef _ | BoundMethod _ | NotNone _ | HasField _ | CallValue _ | Truth _ | IsNone _ | Operator _ | EnumMember _ | Comp _ | Bytes _) -> "other"))
       | _ -> outside "iter_view"
-    else if fn = "snakehead::type_repr" && (match[@warning "-4"] args with [ { ty = TType _; _ } ] -> true | _ -> false) then
+    else if fn = "snakehead::is_subtype" then
+      (match vs () with [ c; b ] -> exc_subtype env ctx pre c b | _ -> outside "is_subtype")
+    else if fn = "snakehead::type_repr" && (match[@warning "-4"] args with [ { ty = (TType _ | TExcType); _ } ] -> true | _ -> false) then
       List.hd (vs ())   (* a type value is its text *)
     else if fn = "snakehead::type_attr_name" || fn = "snakehead::type_attr_module" then
       match[@warning "-4"] args with
@@ -3214,9 +3240,11 @@ and runtime env ctx pre (x : expr) (b : builtin) args order vs =
                         [ raise_ (new_exc "AttributeError" [ F.Format [ str "'"; xp F.PTypeName [ e ]; str "' object has no attribute '__notes__'" ] ]) ]));
         xp F.PGetItem [ notes; e ]
       | "snakehead::with_traceback", [ e; tb ] ->
-        (* with None: e itself; a traceback object is not modelled *)
-        let e = spill ctx pre e in
-        push pre (F.If (xp F.PIs [ tb; F.None_ ], [], [ F.ExprStmt (F.Neg (F.Bool true)) ]));
+        (* with None, or __exit__'s stand-in for the traceback it was given: e itself (what a
+           traceback holds reaches only the text of an uncaught one, on stderr, and reads of it,
+           which are not modelled); another traceback object is not modelled *)
+        let e = spill ctx pre e and tb = spill ctx pre tb in
+        push pre (F.If (F.Or (xp F.PIs [ tb; F.None_ ], xp (F.PCmp F.Eq0) [ tb; str "<traceback>" ]), [], [ F.ExprStmt (F.Neg (F.Bool true)) ]));
         e
       | "snakehead::list_as_floats", [ l ] ->
         let src = fresh ctx and out = fresh ctx and it = fresh ctx and k = fresh ctx in
@@ -3924,8 +3952,17 @@ and exit_args_only_tested (m : meth) =
   | [ t; _; tb ] ->
     let watched (v : var) = v.vid = t.pvar.vid || v.vid = tb.pvar.vid in
     let all = ref 0 and tested = ref 0 in
+    let tvar (a : expr) = match[@warning "-4"] a.e with
+      | Local v | NotNone ({ e = Local v; _ }, _) -> v.vid = t.pvar.vid | _ -> false in
+    let type_fns = [ "snakehead::type_repr"; "snakehead::type_attr_name"; "snakehead::type_attr_module"; "snakehead::is_subtype" ] in
     List.iter (iter_expr (fun (x : expr) ->
         match[@warning "-4"] x.e with
+        | Call (Builtin { info = { bcall = CFunc f; _ }; _ }, xs, _) when List.mem f type_fns ->
+          List.iter (fun a -> if tvar a then incr tested) xs
+        | Call (Builtin { info = { bcall = CFunc "snakehead::with_traceback"; _ }; _ }, [ _; a ], _) ->
+          (match[@warning "-4"] a.e with
+           | Local v | NotNone ({ e = Local v; _ }, _) when v.vid = tb.pvar.vid -> incr tested
+           | _ -> ())
         | Local v when watched v -> incr all
         | IsNone ({ e = Local v; _ }, _) when watched v -> incr tested
         | Compare ((Is | IsNot), { e = Local v; _ }, { e = None_; _ }) when watched v -> incr tested
@@ -4374,7 +4411,8 @@ and stmt env ctx (s : stmt) : F.stmt list =
                   F.Try (block env ctx body,
                          [ ([ xb "BaseException" ],
                             [ F.Assign (hit, F.Bool true); F.Assign (e, F.X (F.XCurExc, [])) ]
-                            @ (let ex = [ F.Assign (r, call_exit [ F.Local e; F.Local e; str "<traceback>" ]);
+                            @ (let ex = [ (let sub = ref [] in let k = exc_class_text env ctx sub (F.Local e) in
+                               F.If (F.Bool true, stmts_of sub @ [ F.Assign (r, call_exit [ k; F.Local e; str "<traceback>" ]) ], []));
                                           F.If (xp F.PTruth [ F.Local r ], [], [ raise_ (F.Local e) ]) ] in
                                (* __exit__ runs with the body's exception being handled *)
                                if !track_context then handling env ctx (F.Local e) ex else ex)) ],
@@ -4725,7 +4763,8 @@ and gen_body env ctx ~np ~(wrap : F.stmt list) (body : stmt list) : F.stmt list 
               emit [ F.If (xp (F.PCmp F.Eq0) [ F.Local act; int 1 ], [ raise_ (F.Local fe) ], []) ];
               emit (jump lafter))
       | Try (b, hs, o, f) ->
-        if body_yields o then outside "a yield in a try's else";
+        (* an else that yields: its blocks after the try's, outside its handlers *)
+        let else_comp = if body_yields o then Some (fun () -> List.iter comp o) else None in
         let later = ref [] in
         let handler lafter (h : handler) =
           let hid = fresh ctx in
@@ -4744,7 +4783,8 @@ and gen_body env ctx ~np ~(wrap : F.stmt list) (body : stmt list) : F.stmt list 
           end in
         try_region (fun () -> List.iter comp b) (fun lafter -> List.map (handler lafter) hs)
           (fun () -> List.concat_map (remap 0) (block env ctx f))
-          (fun () -> List.concat_map (remap 0) (block env ctx o))
+          (fun () -> if else_comp <> None then [] else List.concat_map (remap 0) (block env ctx o))
+          ?else_comp
           ~extra:(fun lafter ->
               List.iter (fun (lh, hid, (h : handler)) ->
                   start lh;
@@ -4769,7 +4809,8 @@ and gen_body env ctx ~np ~(wrap : F.stmt list) (body : stmt list) : F.stmt list 
         try_region (fun () -> List.iter comp body)
           (fun lafter -> [ ([ xb "BaseException" ],
                             [ F.Assign (hit, F.Bool true); F.Assign (e, F.X (F.XCurExc, []));
-                              F.Assign (r, call_exit [ F.Local e; F.Local e; str "<traceback>" ]);
+                              (let sub = ref [] in let k = exc_class_text env ctx sub (F.Local e) in
+                               F.If (F.Bool true, stmts_of sub @ [ F.Assign (r, call_exit [ k; F.Local e; str "<traceback>" ]) ], []));
                               F.If (xp F.PTruth [ F.Local r ], [], [ raise_ (F.Local e) ]) ] @ jump lafter) ])
           (fun () -> [ F.If (F.Local hit, [], [ F.ExprStmt (call_exit [ F.None_; F.None_; F.None_ ]) ]) ])
           (fun () -> [])
@@ -4791,12 +4832,13 @@ and gen_body env ctx ~np ~(wrap : F.stmt list) (body : stmt list) : F.stmt list 
       | BaseInit _ -> outside "a yield inside this statement"
   (* a try's body as a region of blocks, run inside an F.Try that the dispatch enters for any of
      them; leaving it (a jump out) runs the finally, suspending does not *)
-  and try_region ?(extra = fun _ -> ()) body handlers fin orelse =
+  and try_region ?(extra = fun _ -> ()) ?else_comp body handlers fin orelse =
     let t = !ntry in
     incr ntry;
     let lbody = label () and lafter = label () in
     let o = orelse () in
-    let lend = if o <> [] then label () else lafter in
+    let has_else = o <> [] || else_comp <> None in
+    let lend = if has_else then label () else lafter in
     emit (jump lbody);
     region := t :: !region;
     start lbody;
@@ -4812,9 +4854,9 @@ and gen_body env ctx ~np ~(wrap : F.stmt list) (body : stmt list) : F.stmt list 
     let fin = fin () in
     Hashtbl.replace trys t (!region, hs', fin);
     extra lafter;
-    if o <> [] then begin
+    if has_else then begin
       start lend;
-      emit o;
+      (match else_comp with Some f -> f () | None -> emit o);
       emit (jump lafter)
     end;
     start lafter
