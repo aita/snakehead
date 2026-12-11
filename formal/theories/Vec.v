@@ -67,6 +67,10 @@ Next Obligation.
   - rewrite PositiveMap.gso by (intro E; apply key_inj in E; lia). apply (vok v). lia.
 Qed.
 
+(** The array without its last element (its entry stays in the map, past the length). *)
+Program Definition vpop (v : vec A) : vec A := mkvec (Nat.pred (vlen v)) (vmap v) _.
+Next Obligation. apply (vok v). lia. Qed.
+
 Definition vset (v : vec A) (i : nat) (a : A) : vec A :=
   if Nat.ltb i (vlen v) then vset_in v i a else v.
 
@@ -174,6 +178,19 @@ Proof. unfold vset. destruct (Nat.ltb i (vlen v)); reflexivity. Qed.
 
 (** An array of a list's elements (examples write heaps so). *)
 Definition vec_of_list (l : list A) : vec A := fold_left vpush l vempty.
+
+Lemma vlist_fold l : forall v, vlist (fold_left vpush l v) = vlist v ++ l.
+Proof.
+  induction l as [| a l IH]; intros v; simpl.
+  - rewrite app_nil_r. reflexivity.
+  - rewrite IH, vlist_push, <- app_assoc. reflexivity.
+Qed.
+
+Lemma vlist_of_list l : vlist (vec_of_list l) = l.
+Proof. unfold vec_of_list. rewrite vlist_fold, vlist_empty. reflexivity. Qed.
+
+Lemma vlen_of_list l : vlen (vec_of_list l) = length l.
+Proof. rewrite <- vlen_spec, vlist_of_list. reflexivity. Qed.
 
 End Vec.
 

@@ -86,6 +86,8 @@ val eqb : bool -> bool -> bool
 
 module Nat :
  sig
+  val pred : int -> int
+
   val sub : int -> int -> int
 
   val ltb : int -> int -> bool
@@ -357,11 +359,15 @@ val vpush : 'a1 vec -> 'a1 -> 'a1 vec
 
 val vset_in : 'a1 vec -> int -> 'a1 -> 'a1 vec
 
+val vpop : 'a1 vec -> 'a1 vec
+
 val vset : 'a1 vec -> int -> 'a1 -> 'a1 vec
 
 val take_acc : 'a1 PositiveMap.t -> int -> 'a1 list -> 'a1 list
 
 val vlist : 'a1 vec -> 'a1 list
+
+val vec_of_list : 'a1 list -> 'a1 vec
 
 type float = Stdlib.Float.t
 
@@ -657,8 +663,21 @@ type otag =
 
 type obj = otag * value list
 
-type heap = { objs : obj vec; out : value list list; sites : int option vec;
-              gs : value PositiveMap.t; cur : exc option }
+type sobj = otag * value vec
+
+val ovals : sobj -> obj
+
+val osobj : obj -> sobj
+
+type heap = { ostore : sobj vec; out : value list list;
+              sites : int option vec; gs : value PositiveMap.t;
+              cur : exc option }
+
+val oget : heap -> int -> obj option
+
+val olen : heap -> int
+
+val oset : heap -> int -> obj -> sobj vec
 
 val empty_heap : heap
 

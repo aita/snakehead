@@ -656,7 +656,7 @@ Proof.
     + eapply ok_bind; [eapply Hsub; eauto; incl_tac |]. intros [vo h1] _ _.
       apply (ok_bind _ (fun _ : value => True)); [| intros; exact I].
       unfold read_field. destruct vo; simpl; auto.
-      destruct (vget (objs h1) l) as [[]|]; simpl; auto.
+      destruct (oget h1 l) as [[]|]; simpl; auto.
       match goal with |- context [nth_error ?l ?i] => destruct (nth_error l i) end; exact I.
     + eapply ok_bind; [eapply Hsub; eauto; incl_tac |]. intros [va h1] _ _.
       destruct va; exact I.
@@ -672,7 +672,7 @@ Proof.
     + eapply ok_bind; [eapply Hsub; eauto; incl_tac |]. intros [va h1] _ _.
       apply (ok_bind _ (fun _ : Z => True)); [| intros; exact I].
       unfold len_of. destruct va; simpl; auto.
-      destruct (vget (objs h1) l) as [[[c | t | | | ? | ] vs] |]; simpl; exact I.
+      destruct (vget (ostore h1) l) as [[[c | t | | | ? | ] vs] |]; simpl; exact I.
     + eapply ok_bind; [eapply Hsubs; eauto; incl_tac |]. intros [vs h1] _ _.
       destruct (texts vs); exact I.
     + eapply ok_bind; [eapply Hsubs; eauto; incl_tac |]. intros [vs h1] _ _. exact I.
@@ -681,14 +681,14 @@ Proof.
       destruct vb; try exact I.
       apply (ok_bind _ (fun _ : value => True)); [| intros; exact I].
       unfold list_get. destruct va; simpl; auto.
-      destruct (vget (objs h2) l) as [[[c | t | | | ? | ] vs] |]; simpl; auto.
-      destruct (norm_index _ _); simpl; [destruct (nth_error _ _); exact I |].
+      destruct (vget (ostore h2) l) as [[[c | t | | | ? | ] vs] |]; simpl; auto.
+      destruct (norm_index _ _); simpl; [destruct (vget _ _); exact I |].
       apply covers_app_r, covers_app_r, covers_one.
     + eapply ok_bind; [eapply Hsub; eauto; incl_tac |]. intros [va h1] _ _.
       eapply ok_bind; [eapply Hsub; eauto; incl_tac |]. intros [vb h2] _ _.
       apply (ok_bind _ (fun _ : heap => True)); [| intros; exact I].
       unfold list_append. destruct va; simpl; auto.
-      destruct (vget (objs h2) l) as [[[c | t | | | ? | ] vs] |]; simpl; exact I.
+      destruct (vget (ostore h2) l) as [[[c | t | | | ? | ] vs] |]; simpl; exact I.
     + destruct (gget h g); simpl; auto. apply covers_one.
     + apply ok_top.
   - (* argument lists *)
@@ -704,7 +704,7 @@ Proof.
       eapply ok_bind_s; [apply IHe; exact HA | raise_s |]. intros [v h2] _ _.
       apply (ok_bind _ (fun _ : heap => True)).
       { unfold write_field. destruct vo; simpl; auto.
-        destruct (vget (objs h2) l) as [[]|]; simpl; auto. destruct (Nat.ltb _ _); exact I. }
+        destruct (oget h2 l) as [[]|]; simpl; auto. destruct (Nat.ltb _ _); exact I. }
       intros h3 _ _. fin_normal A.
     + eapply ok_bind_s; [apply IHe; exact HA | raise_s |]. intros [v h1] _ _. fin_normal A.
     + destruct (rss A s1) as [o1 r1] eqn:E1. destruct (rss A s2) as [o2 r2] eqn:E2. simpl.
@@ -766,7 +766,7 @@ Proof.
       destruct vb; try exact I.
       apply (ok_bind_s (covers [IndexError]) _ (fun _ : heap => True)).
       { unfold list_set. destruct va; simpl; auto.
-        destruct (vget (objs h3) l) as [[[c | t | | | ? | ] vs] |]; simpl; auto.
+        destruct (vget (ostore h3) l) as [[[c | t | | | ? | ] vs] |]; simpl; auto.
         destruct (norm_index _ _); simpl; auto. apply covers_one. }
       { intros x h4 Hx. unfold res_ok; simpl. split; [split; [apply grows_refl | exact I] |].
         eapply covers_incl; [| exact Hx]. incl_tac. }

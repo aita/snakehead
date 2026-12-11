@@ -3539,7 +3539,7 @@ let run (p : program) : string * outcome =
           List.exists (fun (o : F.obj) -> match o with
               | F.OList _, F.VFun (f, _) :: F.VInt k :: _ ->
                 (match Hashtbl.find_opt gen_try_table f with Some ks -> List.mem (Z.to_int k) ks | None -> false)
-              | _ -> false) (F.vlist h.F.objs) in
+              | _ -> false) (List.map (fun (t, v) -> (t, F.vlist v)) (F.vlist h.F.ostore)) in
         let closed_late = Not_run "a generator left suspended inside a try (CPython runs its handlers or finally when it is collected)" in
         (match F.call fp max_int entry [] F.empty_heap with
          | F.Ok (_, h) when left_in_try h -> closed_late

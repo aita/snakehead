@@ -18,19 +18,19 @@ Definition msg (s : string) : list nat := map nat_of_ascii (list_ascii_of_string
 (** An exception the runtime raises: a new object of the built-in class [b] with these
     arguments, raised. *)
 Definition err_args {A : Type} (b : exc) (args : list value) (h : heap) : outcome A :=
-  Exn (XObj [] b (vlen (objs h))) (alloc h (OExc b, [VTuple args]) None).
+  Exn (XObj [] b (olen h)) (alloc h (OExc b, [VTuple args]) None).
 
 Definition errm {A : Type} (b : exc) (m : list nat) (h : heap) : outcome A := err_args b [VStr m] h.
 
 Definition err {A : Type} (b : exc) (s : string) (h : heap) : outcome A := errm b (msg s) h.
 
 Definition obj_at (h : heap) (v : value) : option obj :=
-  match v with VRef l => vget (objs h) l | _ => None end.
+  match v with VRef l => oget h l | _ => None end.
 
 Definition put (h : heap) (l : nat) (o : obj) : heap :=
-  mkheap (vset (objs h) l o) (out h) (sites h) (gs h) (cur h).
+  mkheap (oset h l o) (out h) (sites h) (gs h) (cur h).
 
-Definition new_obj (h : heap) (o : obj) : value * heap := (VRef (vlen (objs h)), alloc h o None).
+Definition new_obj (h : heap) (o : obj) : value * heap := (VRef (olen h), alloc h o None).
 
 Definition newv (h : heap) (o : obj) : outcome (value * heap) := Ok (new_obj h o).
 
@@ -47,7 +47,7 @@ Definition byte_vals (xs : list value) : option (list nat) :=
 Definition bytes_of (h : heap) (v : value) : option (list nat) :=
   match v with
   | VBytes s => Some s
-  | VRef l => match vget (objs h) l with Some (OBytes, xs) => byte_vals xs | _ => None end
+  | VRef l => match oget h l with Some (OBytes, xs) => byte_vals xs | _ => None end
   | _ => None
   end.
 
@@ -154,7 +154,7 @@ Fixpoint veq (p : program) (d : nat) (h : heap) (a b : value) {struct d} : bool 
     | VFun f xs, VFun g ys => Nat.eqb f g && eqs xs ys
     | VRef l, VRef m =>
       Nat.eqb l m ||
-      match vget (objs h) l, vget (objs h) m with
+      match oget h l, oget h m with
       | Some (OList _, xs), Some (OList _, ys) => eqs xs ys
       | Some (OSet, xs), Some (OSet, ys) =>
         Nat.eqb (length xs) (length ys) && forallb (fun x => existsb (veq p d' h x) ys) xs
@@ -199,7 +199,7 @@ Fixpoint vcmp (p : program) (d : nat) (h : heap) (a b : value) {struct d} : opti
     | VStr x, VStr y => Some (str_cmp x y)
     | VTuple xs, VTuple ys => cmps xs ys
     | VRef l, VRef m =>
-      match vget (objs h) l, vget (objs h) m with
+      match oget h l, oget h m with
       | Some (OList _, xs), Some (OList _, ys) => cmps xs ys
       | _, _ => None
       end
@@ -239,7 +239,7 @@ Definition type_name (p : program) (h : heap) (v : value) : list nat :=
   | VFun _ _ => msg "function"
   | VBytes _ => msg "bytes"
   | VRef l =>
-    match vget (objs h) l with
+    match oget h l with
     | Some (OBytes, _) => msg "bytearray"
     | Some (OClass c, _) => match meta_of p c with Some m => m_name m | None => msg "object" end
     | Some (OList _, _) => msg "list"
@@ -260,7 +260,7 @@ Fixpoint too_deep (p : program) (d : nat) (h : heap) (v : value) {struct d} : bo
   let inner (v : value) : option (list value) :=
     match v with
     | VTuple vs | VFun _ vs => Some vs
-    | VRef l => match vget (objs h) l with
+    | VRef l => match oget h l with
                 | Some (OList _, xs) | Some (OSet, xs) | Some (ODict, xs) => Some xs
                 | Some (OClass c, xs) => if is_data p c then Some xs else None
                 | _ => None
@@ -300,7 +300,7 @@ Fixpoint vord (p : program) (d : nat) (h : heap) (op : cmpop) (a b : value) {str
     match a, b with
     | VTuple xs, VTuple ys => seq xs ys
     | VRef l, VRef m =>
-      match vget (objs h) l, vget (objs h) m with
+      match oget h l, oget h m with
       | Some (OList _, xs), Some (OList _, ys) => seq xs ys
       | _, _ => scalar
       end
@@ -416,7 +416,7 @@ Definition items_of (h : heap) (v : value) : option (list value) :=
   | VStr s => Some (map (fun c => VStr [c]) s)
   | VBytes s => Some (byte_ints s)
   | VRef l =>
-    match vget (objs h) l with
+    match oget h l with
     | Some (OList _, xs) | Some (OSet, xs) | Some (OBytes, xs) => Some xs
     | Some (ODict, xs) => Some (map fst (pairs xs))
     | _ => None
@@ -811,18 +811,18 @@ Definition bin_op (p : program) (h : heap) (op : binop) (a b : value) : outcome 
   | Mult, VTuple x, VInt n => Ok (VTuple (repeat_list x (times n)), h)
   | Mult, VInt n, VTuple x => Ok (VTuple (repeat_list x (times n)), h)
   | Add, VRef l, VRef m =>
-    match vget (objs h) l, vget (objs h) m with
+    match oget h l, oget h m with
     | Some (OList t, xs), Some (OList _, ys) => newv h (OList t, xs ++ ys)
     | _, _ => unsupported p h a b
     end
   | Mult, VRef l, VInt n | Mult, VInt n, VRef l =>
-    match vget (objs h) l with
+    match oget h l with
     | Some (OList t, xs) => newv h (OList t, repeat_list xs (times n))
     | Some (OBytes, xs) => if Z.ltb big_size (Z.of_nat (length xs) * n) then Stuck else newv h (OBytes, repeat_list xs (times n))
     | _ => unsupported p h a b
     end
   | _, VRef l, VRef m =>
-    match vget (objs h) l, vget (objs h) m with
+    match oget h l, oget h m with
     | Some (OSet, xs), Some (OSet, ys) =>
       let inn x zs := existsb (veqd p h x) zs in
       match op with
@@ -854,7 +854,7 @@ Definition truth (h : heap) (v : value) : bool :=
   | VFun _ _ => true
   | VBytes s => match s with [] => false | _ => true end
   | VRef l =>
-    match vget (objs h) l with
+    match oget h l with
     | Some (OList _, xs) | Some (ODict, xs) | Some (OSet, xs) | Some (OBytes, xs) => match xs with [] => false | _ => true end
     | _ => true
     end
@@ -866,9 +866,9 @@ Definition len_val (h : heap) (v : value) : option nat :=
   | VTuple xs => Some (length xs)
   | VBytes s => Some (length s)
   | VRef l =>
-    match vget (objs h) l with
-    | Some (OList _, xs) | Some (OSet, xs) | Some (OBytes, xs) => Some (length xs)
-    | Some (ODict, xs) => Some (length (pairs xs))
+    match vget (ostore h) l with
+    | Some (OList _, w) | Some (OSet, w) | Some (OBytes, w) => Some (vlen w)
+    | Some (ODict, w) => Some (length (pairs (vlist w)))
     | _ => None
     end
   | _ => None
@@ -904,7 +904,18 @@ Definition get_item (p : program) (h : heap) (c k : value) : outcome (value * he
     | None => err TypeError "byte indices must be integers or slices, not str" h
     end
   | VRef l =>
-    match vget (objs h) l with
+    match vget (ostore h) l with
+    | Some (OList _, w) =>
+      (* a list's element: read from the heap's array *)
+      match as_int k with
+      | Some n => match index_in n (vlen w) with
+                  | Some i => match vget w i with Some v => Ok (v, h) | None => Stuck end
+                  | None => err IndexError "list index out of range" h
+                  end
+      | None => err TypeError "list indices must be integers or slices" h
+      end
+    | _ =>
+    match oget h l with
     | Some (OBytes, xs) =>
       match as_int k with
       | Some n => match index_in n (length xs) with
@@ -928,6 +939,7 @@ Definition get_item (p : program) (h : heap) (c k : value) : outcome (value * he
       end
     | _ => not_subscriptable p h c
     end
+    end
   | _ => not_subscriptable p h c
   end.
 
@@ -937,7 +949,18 @@ Definition no_assign {A : Type} (p : program) (h : heap) (c : value) : outcome A
 Definition set_item (p : program) (h : heap) (c k v : value) : outcome (value * heap) :=
   match c with
   | VRef l =>
-    match vget (objs h) l with
+    match vget (ostore h) l with
+    | Some (OList t, w) =>
+      (* a list's element: stored in the heap's array *)
+      match as_int k with
+      | Some n => match index_in n (vlen w) with
+                  | Some i => Ok (VNone, mkheap (vset (ostore h) l (OList t, vset w i v)) (out h) (sites h) (gs h) (cur h))
+                  | None => err IndexError "list assignment index out of range" h
+                  end
+      | None => err TypeError "list indices must be integers or slices" h
+      end
+    | _ =>
+    match oget h l with
     | Some (OList t, xs) =>
       match as_int k with
       | Some n => match index_in n (length xs) with
@@ -958,13 +981,14 @@ Definition set_item (p : program) (h : heap) (c k v : value) : outcome (value * 
     | Some (ODict, kvs) => Ok (VNone, put h l (ODict, dict_put p h kvs k v))
     | _ => no_assign p h c
     end
+    end
   | _ => no_assign p h c
   end.
 
 Definition del_item (p : program) (h : heap) (c k : value) : outcome (value * heap) :=
   match c with
   | VRef l =>
-    match vget (objs h) l with
+    match oget h l with
     | Some (OList t, xs) =>
       match as_int k with
       | Some n => match index_in n (length xs) with
@@ -1012,7 +1036,7 @@ Definition contains (p : program) (h : heap) (x c : value) : outcome bool :=
               | _ => err TypeError "'in <string>' requires string as left operand" h
               end
   | VRef l =>
-    match vget (objs h) l with
+    match oget h l with
     | Some (ODict, kvs) => Ok (match dfind p h x kvs 0 with Some _ => true | None => false end)
     | _ => generic
     end
@@ -1045,14 +1069,14 @@ Definition int_error {A : Type} (p : program) (s : list nat) (base : Z) (h : hea
 
 Definition list_obj (h : heap) (v : value) : option (nat * ty * list value) :=
   match v with
-  | VRef l => match vget (objs h) l with Some (OList t, xs) => Some (l, t, xs) | _ => None end
+  | VRef l => match oget h l with Some (OList t, xs) => Some (l, t, xs) | _ => None end
   | _ => None
   end.
 
 (** A list or a bytearray: its place, its tag and its elements. *)
 Definition seq_obj (h : heap) (v : value) : option (nat * otag * list value) :=
   match v with
-  | VRef l => match vget (objs h) l with
+  | VRef l => match oget h l with
               | Some (OList t, xs) => Some (l, OList t, xs)
               | Some (OBytes, xs) => Some (l, OBytes, xs)
               | _ => None
@@ -1071,13 +1095,13 @@ Definition seq_name (tg : otag) : string := match tg with OBytes => "bytearray" 
 
 Definition dict_obj (h : heap) (v : value) : option (nat * list value) :=
   match v with
-  | VRef l => match vget (objs h) l with Some (ODict, xs) => Some (l, xs) | _ => None end
+  | VRef l => match oget h l with Some (ODict, xs) => Some (l, xs) | _ => None end
   | _ => None
   end.
 
 Definition set_obj (h : heap) (v : value) : option (nat * list value) :=
   match v with
-  | VRef l => match vget (objs h) l with Some (OSet, xs) => Some (l, xs) | _ => None end
+  | VRef l => match oget h l with Some (OSet, xs) => Some (l, xs) | _ => None end
   | _ => None
   end.
 
@@ -1107,7 +1131,7 @@ Definition kind_of (h : heap) (v : value) : nat :=
   match v with
   | VInt _ => 0 | VBool _ => 1 | VFloat _ => 2 | VStr _ => 3 | VNone => 4 | VTuple _ => 8
   | VFun _ _ => 9 | VBytes _ => 11
-  | VRef l => match vget (objs h) l with
+  | VRef l => match oget h l with
               | Some (OList _, _) => 5 | Some (ODict, _) => 6 | Some (OSet, _) => 7 | Some (OBytes, _) => 12 | _ => 10
               end
   end.
@@ -1490,7 +1514,38 @@ Definition eval_prim (p : program) (op : prim) (vs : list value) (h : heap) : ou
     | _, _ => Stuck
     end
   (* lists *)
-  | PAppend, [c; x] => match seq_obj h c with Some (l, t, xs) => put_seq h l t (xs ++ [x]) VNone | None => Stuck end
+  | PAppend, [VRef l; x] =>
+    (* appended to the heap's array; a bytearray's element must be a byte *)
+    match vget (ostore h) l with
+    | Some (OList t, w) => Ok (VNone, mkheap (vset (ostore h) l (OList t, vpush w x)) (out h) (sites h) (gs h) (cur h))
+    | Some (OBytes, w) =>
+      match byte_vals [x] with
+      | Some _ => Ok (VNone, mkheap (vset (ostore h) l (OBytes, vpush w x)) (out h) (sites h) (gs h) (cur h))
+      | None => err ValueError "byte must be in range(0, 256)" h
+      end
+    | _ => Stuck
+    end
+  | PPop, [VRef l] =>
+    match vget (ostore h) l with
+    | Some (OList t, w) =>
+      match vget w (Nat.pred (vlen w)) with
+      | Some x => if Nat.ltb 0 (vlen w) then Ok (x, mkheap (vset (ostore h) l (OList t, vpop w)) (out h) (sites h) (gs h) (cur h))
+                  else err IndexError "pop from empty list" h
+      | None => err IndexError "pop from empty list" h
+      end
+    | _ =>
+    match seq_obj h (VRef l) with
+    | Some (l, t, xs) => match rev xs with
+                         | x :: r => Ok (x, put h l (t, rev r))
+                         | [] => err IndexError ("pop from empty " ++ seq_name t) h
+                         end
+    | None => match set_obj h (VRef l) with
+              | Some (l, x :: r) => Ok (x, put h l (OSet, r))
+              | Some (_, []) => err KeyError "'pop from an empty set'" h
+              | None => Stuck
+              end
+    end
+    end
   | PPop, [c] =>
     match seq_obj h c with
     | Some (l, t, xs) => match rev xs with
@@ -1832,7 +1887,7 @@ Definition method_of (p : program) (c : nat) (m : nat) : option nat :=
 Definition raise_of (p : program) (h : heap) (v : value) : option exc :=
   match v with
   | VRef l =>
-    match vget (objs h) l with
+    match oget h l with
     | Some (OExc b, _) => Some (XObj [] b l)
     | Some (OClass c, _) =>
       match meta_of p c with

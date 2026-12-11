@@ -54,28 +54,85 @@ Inductive otag : Type :=
 (** An object: what it is, and its fields' values or its elements. *)
 Definition obj : Type := (otag * list value)%type.
 
+(** An object as the heap keeps it: its elements in an array (logarithmic time to read, store
+    or append one). Proofs see it as an [obj] ([ovals]). *)
+Definition sobj : Type := (otag * vec value)%type.
+Definition ovals (o : sobj) : obj := (fst o, vlist (snd o)).
+Definition osobj (o : obj) : sobj := (fst o, vec_of_list (snd o)).
+
 (** The objects, what [print] wrote (each call's values, the newest first), and the site each
     object was made at, if it has one (the escape analysis's key: [Escape.v]; a list has none). *)
 Record heap : Type := mkheap {
-  objs : vec obj;
+  ostore : vec sobj;
   out : list (list value);
   sites : vec (option nat);
   gs : PositiveMap.t value;  (** the module variables, by [key] (a map: logarithmic time) *)
   cur : option exc;  (** the exception the innermost handler entered took *)
 }.
 
+(** The objects, as proofs see them. *)
+Definition oget (h : heap) (l : nat) : option obj := option_map ovals (vget (ostore h) l).
+Definition olist (h : heap) : list obj := map ovals (vlist (ostore h)).
+Definition olen (h : heap) : nat := vlen (ostore h).
+Definition oset (h : heap) (l : nat) (o : obj) : vec sobj := vset (ostore h) l (osobj o).
+
+Lemma ovals_osobj o : ovals (osobj o) = o.
+Proof. destruct o as [t vs]. unfold ovals, osobj; simpl. rewrite vlist_of_list. reflexivity. Qed.
+
+Lemma oget_spec h l : oget h l = nth_error (olist h) l.
+Proof. unfold oget, olist. rewrite vget_spec, nth_error_map. reflexivity. Qed.
+
+Lemma olen_spec h : length (olist h) = olen h.
+Proof. unfold olist, olen. rewrite length_map, vlen_spec. reflexivity. Qed.
+
+Lemma map_set_nth {A B : Type} (f : A -> B) (l : list A) i a : map f (set_nth l i a) = set_nth (map f l) i (f a).
+Proof. revert i; induction l as [| x l IH]; intros [| i]; simpl; f_equal; auto. Qed.
+
+(** The objects after one is stored, and after one is made *)
+Lemma olist_oset h l o : map ovals (vlist (oset h l o)) = set_nth (olist h) l o.
+Proof. unfold oset, olist. rewrite vlist_set, map_set_nth, ovals_osobj. reflexivity. Qed.
+
+Lemma vlen_oset h l o : vlen (oset h l o) = olen h.
+Proof. unfold oset, olen. apply vlen_set. Qed.
+
 Definition empty_heap : heap := mkheap vempty [] vempty (PositiveMap.empty value) None.
 
 Definition alloc (h : heap) (o : obj) (s : option nat) : heap :=
-  mkheap (vpush (objs h) o) (out h) (vpush (sites h) s) (gs h) (cur h).
+  mkheap (vpush (ostore h) (osobj o)) (out h) (vpush (sites h) s) (gs h) (cur h).
 
-Definition emit (h : heap) (vs : list value) : heap := mkheap (objs h) (vs :: out h) (sites h) (gs h) (cur h).
+Lemma olist_mk h l o a b c d : olist (mkheap (oset h l o) a b c d) = set_nth (olist h) l o.
+Proof. apply olist_oset. Qed.
+
+Lemma olen_mk h l o a b c d : olen (mkheap (oset h l o) a b c d) = olen h.
+Proof. apply vlen_oset. Qed.
+
+(** An object read, and stored, as the heap keeps it *)
+Lemma oget_store h l t vs : vget (ostore h) l = Some (t, vs) -> nth_error (olist h) l = Some (t, vlist vs).
+Proof. intros E. rewrite <- oget_spec. unfold oget. rewrite E. reflexivity. Qed.
+
+Lemma oget_store_none h l : vget (ostore h) l = None -> nth_error (olist h) l = None.
+Proof. intros E. rewrite <- oget_spec. unfold oget. rewrite E. reflexivity. Qed.
+
+Lemma olist_store h l t w a b c d :
+  olist (mkheap (vset (ostore h) l (t, w)) a b c d) = set_nth (olist h) l (t, vlist w).
+Proof. unfold olist; simpl. rewrite vlist_set, map_set_nth. reflexivity. Qed.
+
+Lemma olen_store h l o a b c d : olen (mkheap (vset (ostore h) l o) a b c d) = olen h.
+Proof. unfold olen; simpl. apply vlen_set. Qed.
+
+Lemma olist_alloc h o s : olist (alloc h o s) = olist h ++ [o].
+Proof. unfold olist, alloc; simpl. rewrite vlist_push, map_app. simpl. rewrite ovals_osobj. reflexivity. Qed.
+
+Lemma olen_alloc h o s : olen (alloc h o s) = S (olen h).
+Proof. reflexivity. Qed.
+
+Definition emit (h : heap) (vs : list value) : heap := mkheap (ostore h) (vs :: out h) (sites h) (gs h) (cur h).
 
 Definition set_cur (h : heap) (x : exc) : heap :=
-  mkheap (objs h) (out h) (sites h) (gs h) (Some x).
+  mkheap (ostore h) (out h) (sites h) (gs h) (Some x).
 
 Definition set_global (h : heap) (g : nat) (v : value) : heap :=
-  mkheap (objs h) (out h) (sites h) (PositiveMap.add (key g) v (gs h)) (cur h).
+  mkheap (ostore h) (out h) (sites h) (PositiveMap.add (key g) v (gs h)) (cur h).
 
 (** Module variable [g]'s value, or [None] while it is unassigned. *)
 Definition gget (h : heap) (g : nat) : option value := PositiveMap.find (key g) (gs h).
@@ -251,7 +308,7 @@ Fixpoint bind_args (i : nat) (vs : list value) (st : store) : store :=
 Definition read_field (h : heap) (o : value) (i : nat) : outcome value :=
   match o with
   | VRef l =>
-    match vget (objs h) l with
+    match oget h l with
     | Some (_, vs) =>
       match nth_error vs i with
       | Some v => Ok v
@@ -265,9 +322,9 @@ Definition read_field (h : heap) (o : value) (i : nat) : outcome value :=
 Definition write_field (h : heap) (o : value) (i : nat) (v : value) : outcome heap :=
   match o with
   | VRef l =>
-    match vget (objs h) l with
+    match oget h l with
     | Some (c, vs) =>
-      if Nat.ltb i (length vs) then Ok (mkheap (vset (objs h) l (c, set_nth vs i v)) (out h) (sites h) (gs h) (cur h))
+      if Nat.ltb i (length vs) then Ok (mkheap (oset h l (c, set_nth vs i v)) (out h) (sites h) (gs h) (cur h))
       else Stuck
     | None => Stuck
     end
@@ -284,10 +341,10 @@ Definition norm_index (n : Z) (len : nat) : option nat :=
 Definition list_get (h : heap) (o : value) (n : Z) : outcome value :=
   match o with
   | VRef l =>
-    match vget (objs h) l with
+    match vget (ostore h) l with
     | Some (OList _, vs) =>
-      match norm_index n (length vs) with
-      | Some i => match nth_error vs i with Some v => Ok v | None => Stuck end
+      match norm_index n (vlen vs) with
+      | Some i => match vget vs i with Some v => Ok v | None => Stuck end
       | None => Exn IndexError h
       end
     | _ => Stuck
@@ -298,10 +355,10 @@ Definition list_get (h : heap) (o : value) (n : Z) : outcome value :=
 Definition list_set (h : heap) (o : value) (n : Z) (v : value) : outcome heap :=
   match o with
   | VRef l =>
-    match vget (objs h) l with
+    match vget (ostore h) l with
     | Some (OList t, vs) =>
-      match norm_index n (length vs) with
-      | Some i => Ok (mkheap (vset (objs h) l (OList t, set_nth vs i v)) (out h) (sites h) (gs h) (cur h))
+      match norm_index n (vlen vs) with
+      | Some i => Ok (mkheap (vset (ostore h) l (OList t, vset vs i v)) (out h) (sites h) (gs h) (cur h))
       | None => Exn IndexError h
       end
     | _ => Stuck
@@ -312,8 +369,8 @@ Definition list_set (h : heap) (o : value) (n : Z) (v : value) : outcome heap :=
 Definition list_append (h : heap) (o : value) (v : value) : outcome heap :=
   match o with
   | VRef l =>
-    match vget (objs h) l with
-    | Some (OList t, vs) => Ok (mkheap (vset (objs h) l (OList t, vs ++ [v])) (out h) (sites h) (gs h) (cur h))
+    match vget (ostore h) l with
+    | Some (OList t, vs) => Ok (mkheap (vset (ostore h) l (OList t, vpush vs v)) (out h) (sites h) (gs h) (cur h))
     | _ => Stuck
     end
   | _ => Stuck
@@ -324,8 +381,8 @@ Definition len_of (h : heap) (v : value) : outcome Z :=
   match v with
   | VStr x => Ok (Z.of_nat (length x))
   | VRef l =>
-    match vget (objs h) l with
-    | Some (OList _, vs) => Ok (Z.of_nat (length vs))
+    match vget (ostore h) l with
+    | Some (OList _, vs) => Ok (Z.of_nat (vlen vs))
     | _ => Stuck
     end
   | _ => Stuck
@@ -335,8 +392,8 @@ Definition len_of (h : heap) (v : value) : outcome Z :=
 Definition list_next (h : heap) (o : value) (n : Z) : option value :=
   match o with
   | VRef l =>
-    match vget (objs h) l with
-    | Some (OList _, vs) => if Z.leb 0 n then nth_error vs (Z.to_nat n) else None
+    match vget (ostore h) l with
+    | Some (OList _, vs) => if Z.leb 0 n then vget vs (Z.to_nat n) else None
     | _ => None
     end
   | _ => None

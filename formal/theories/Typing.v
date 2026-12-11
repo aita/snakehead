@@ -30,7 +30,7 @@ Inductive sub : ty -> ty -> Prop :=
 | Sub_NoneOpt c : sub TNone (TOptional c).
 
 (** What each object in the heap is. That never changes, so this only grows. *)
-Definition tags (h : heap) : list otag := map fst (vlist (objs h)).
+Definition tags (h : heap) : list otag := map fst (olist h).
 
 (** [has_type tg v t]: [v] is a value of [t] in a heap whose objects have the classes [tg]. *)
 Inductive has_type (tg : list otag) : value -> ty -> Prop :=
@@ -298,7 +298,7 @@ Definition store_ok (tg : list otag) (locals : list ty) (st : store) : Prop :=
 (** Every object holds values of its class's field types, and every list values of its
     element type. *)
 Definition heap_ok (cl : list cls) (h : heap) : Prop :=
-  forall l o vs, nth_error (vlist (objs h)) l = Some (o, vs) ->
+  forall l o vs, nth_error (olist h) l = Some (o, vs) ->
     match o with
     | OClass c => exists k, nth_error cl c = Some k /\ Forall2 (has_type (tags h)) vs (cfields k)
     | OList t => Forall (fun v => has_type (tags h) v t) vs
