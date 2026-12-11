@@ -817,6 +817,36 @@ let flags_global env i =
 
 let flag_value (e : enum_) k = match snd (List.nth e.members k) with EInt v -> Z.of_int64 v | EStr _ -> Z.zero
 let flag_mask (e : enum_) = List.fold_left (fun acc (_, v) -> match v with EInt k -> Z.logor acc (Z.of_int64 k) | EStr _ -> acc) Z.zero e.members
+(* A type as a value: its text, <class 'module.Name'> (a built-in type's without a module), as
+   CPython's repr gives it. *)
+let class_text (c : cls) =
+  if c.chost <> None then outside "a host class as a value";
+  let m = py_module_of c in
+  "<class '" ^ (if m = "" || m = "builtins" then "" else m ^ ".") ^ c.cname ^ "'>"
+
+let enum_module (e : enum_) = Option.value (Hashtbl.find_opt mod_pynames e.emod) ~default:"__main__"
+
+(* an Enum class's repr, EnumType's *)
+let enum_text (e : enum_) =
+  match e.ekind with
+  | EFlag | EIntFlag -> "<flag '" ^ e.ename ^ "'>"
+  | EPlain | EIntEnum | EStrEnum -> "<enum '" ^ e.ename ^ "'>"
+
+let builtin_text name = "<class '" ^ name ^ "'>"
+
+let static_type_text (t : ty) =
+  match t with
+  | TInt -> Some (builtin_text "int") | TFloat -> Some (builtin_text "float") | TBool -> Some (builtin_text "bool")
+  | TStr -> Some (builtin_text "str") | TBytes -> Some (builtin_text "bytes") | TByteArray -> Some (builtin_text "bytearray")
+  | TNone -> Some (builtin_text "NoneType") | TList _ -> Some (builtin_text "list") | TDict _ -> Some (builtin_text "dict")
+  | TSet _ -> Some (builtin_text "set") | TFrozenSet _ -> Some (builtin_text "frozenset")
+  | TTuple _ | TTupleOf _ -> Some (builtin_text "tuple")
+  | TClass c when (match c.ckind with CKTypedDict _ -> true | CKPlain | CKNamedTuple | CKProtocol | CKErased _ -> false) -> Some (builtin_text "dict")
+  | TClass c -> Some (class_text (canon c))
+  | TEnum e -> Some (enum_text e)
+  | TOptional _ | TIter _ | TGen _ | TCoro _ | TJob _ | TExecutor | TDictView _ | TExcType | TTraceback | TFixed _ | TFunc _
+  | TVar _ | TUnion _ | TAny | TType _ | TLiteral _ -> None
+
 let canonical_index (e : enum_) =
   List.filteri (fun _ (_, v) -> match v with EInt k -> k > 0L && Int64.logand k (Int64.sub k 1L) = 0L | EStr _ -> false) e.members
   |> List.map (fun m -> Option.get (index_of ( == ) m e.members))
@@ -871,6 +901,11 @@ let rec expr env ctx (pre : pre) (x : expr) : F.expr =
     let a = expr env ctx pre a in
     let same = xp (F.PCmp F.Eq0) [ xp F.PTypeName [ a ]; str (canon c).cname ] in
     if op = Is || op = Eq then same else xp F.PNot [ same ]
+  | Compare (((Is | Eq | IsNot | NotEq) as op), ({ ty = TType _; _ } as a), ({ ty = TType _; _ } as b)) ->
+    (* type values: their texts *)
+    (match exprs env ctx pre [ a; b ] with
+     | [ a; b ] -> let same = xp (F.PCmp F.Eq0) [ a; b ] in if op = Is || op = Eq then same else xp F.PNot [ same ]
+     | _ -> assert false)
   | Compare (((Eq | NotEq) as op), a, b) when user_eq a.ty || user_eq b.ty -> (
     let direct t = match t with TClass _ | TOptional (TClass _) -> true | (TInt | TFloat | TBool | TStr | TBytes | TByteArray | TNone | TList _ | TTuple _ | TTupleOf _ | TOptional _ | TIter _ | TGen _ | TCoro _ | TJob _ | TExecutor | TDict _ | TDictView _ | TSet _ | TFrozenSet _ | TExcType | TTraceback | TEnum _ | TFixed _ | TFunc _ | TVar _ | TUnion _ | TAny | TType _ | TLiteral _) -> false in
     match exprs env ctx pre [ a; b ] with
@@ -1096,8 +1131,8 @@ let rec expr env ctx (pre : pre) (x : expr) : F.expr =
         | Attr _ -> msg in
       push pre (F.If (xp F.PNot [ class_test env c v ], [ raise_ (new_exc "AttributeError" [ msg ]) ], []));
       v)
-  | TypeOf _ -> outside "a type as a value"
-  | TypeRef _ -> outside "a type as a value"
+  | TypeOf a -> type_text env ctx pre a (spill ctx pre (expr env ctx pre a))
+  | TypeRef t -> (match static_type_text t with Some x -> str x | None -> outside "the type %s as a value" (ty_name t))
   | Closure f ->
     let caps = List.map (fun (v : var) -> F.Local (local ctx v)) f.captures in
     let caps = if f.captures_self <> None then (match ctx.self with Some s -> F.Local s | None -> outside "self in a closure") :: caps else caps in
@@ -1470,6 +1505,7 @@ and builtin env ctx pre (x : expr) (b : builtin) args order =
   | StrOf, [ a ] when (match a.ty with TDictView _ -> true | (TInt | TFloat | TBool | TStr | TBytes | TByteArray | TNone | TList _ | TTuple _ | TTupleOf _ | TClass _ | TOptional _ | TIter _ | TGen _ | TCoro _ | TJob _ | TExecutor | TDict _ | TSet _ | TFrozenSet _ | TExcType | TTraceback | TEnum _ | TFixed _ | TFunc _ | TVar _ | TUnion _ | TAny | TType _ | TLiteral _) -> false) -> view_text a (List.hd (raw_vs ()))
   | ReprOf, [ a ] when (match a.ty with TDictView _ -> true | (TInt | TFloat | TBool | TStr | TBytes | TByteArray | TNone | TList _ | TTuple _ | TTupleOf _ | TClass _ | TOptional _ | TIter _ | TGen _ | TCoro _ | TJob _ | TExecutor | TDict _ | TSet _ | TFrozenSet _ | TExcType | TTraceback | TEnum _ | TFixed _ | TFunc _ | TVar _ | TUnion _ | TAny | TType _ | TLiteral _) -> false) -> view_text a (List.hd (raw_vs ()))
   | StrOf, [ _ ] -> F.X (F.XShow false, vs ())
+  | ReprOf, [ { ty = TType _; _ } ] -> List.hd (vs ())   (* a type's text is its repr *)
   | ReprOf, [ _ ] -> F.X (F.XShow true, vs ())
   | DictView _, [ d ] -> expr env ctx pre d   (* the view's value: its dict *)
   | Ord, _ -> p F.POrd
@@ -2576,6 +2612,39 @@ and keyed env ctx pre key xs =
   push pre (F.ListLoop (it, tmp, k, [ F.ExprStmt (xp F.PAppend [ F.Local ks; F.X (F.XCallV, [ key; F.Local it ]) ]) ]));
   (F.Local ks, xs)
 
+(* type(a) of the value v: by its own class, the deepest first, for an object; by the value's
+   type name for a built-in one *)
+and type_text env ctx pre (a : expr) (v : F.expr) : F.expr =
+  let stuck = F.ExprStmt (F.Neg (F.Bool true)) in
+  let by_class (c0 : cls) =
+    let rec below (k : cls) = canon k :: List.concat_map below (canon k).subclasses in
+    let ks = List.filter (fun k -> try ignore (cls_index env k); true with Outside _ -> false) (below c0) in
+    let ks = List.stable_sort (fun a b -> Int.compare (List.length (user_mro b)) (List.length (user_mro a))) ks in
+    let r = fresh ctx in
+    push pre (F.Assign (r, F.None_));
+    push pre (List.fold_right (fun k rest -> F.If (class_test env k v, [ F.Assign (r, str (class_text k)) ], [ rest ]))
+                ks (F.If (xp (F.PTypeIs 4) [ v ], [ F.Assign (r, str (builtin_text "NoneType")) ], [ stuck ])));
+    F.Local r in
+  match a.ty with
+  | TClass c when is_exc_class c -> outside "type() of an exception as a value"
+  | TClass c when (match c.ckind with CKTypedDict _ -> false | CKPlain | CKNamedTuple | CKProtocol | CKErased _ -> true) -> by_class (canon c)
+  | TOptional (TClass c) when (match c.ckind with CKTypedDict _ -> false | CKPlain | CKNamedTuple | CKProtocol | CKErased _ -> true) -> by_class (canon c)
+  | TEnum e -> str (enum_text e)
+  | TInt | TFloat | TBool | TStr | TBytes | TByteArray | TNone | TList _ | TDict _ | TSet _ | TFrozenSet _ | TTuple _
+  | TTupleOf _ | TLiteral _ | TClass _ | TOptional (TInt | TFloat | TBool | TStr) ->
+    F.Format [ str "<class '"; xp F.PTypeName [ v ]; str "'>" ]
+  | TOptional _ | TIter _ | TGen _ | TCoro _ | TJob _ | TExecutor | TDictView _ | TExcType | TTraceback | TFixed _
+  | TFunc _ | TVar _ | TUnion _ | TAny | TType _ -> outside "type() of a %s" (ty_name a.ty)
+
+(* a type value's __name__ or __module__: by the types the program names, else a built-in's *)
+and type_attr env (t : F.expr) ~(name : bool) : F.expr =
+  let classes = List.filter_map (fun (c : cls) -> match class_text c with
+      | x -> Some (x, if name then c.cname else py_module_of c) | exception Outside _ -> None) env.classes in
+  let enums = List.map (fun ((e : enum_), _) -> (enum_text e, if name then e.ename else enum_module e)) env.enums in
+  let classes = classes @ enums in
+  let fallback = if name then xp F.PSlice [ t; int 8; int (-2); F.None_ ] else str "builtins" in
+  List.fold_right (fun (x, v) rest -> F.IfExp (xp (F.PCmp F.Eq0) [ t; str x ], str v, rest)) classes fallback
+
 and runtime env ctx pre (x : expr) (b : builtin) args order vs =
   let p op = xp op (vs ()) in
   let recv_ty = match args with a :: _ -> a.ty | [] -> TNone in
@@ -2628,10 +2697,13 @@ and runtime env ctx pre (x : expr) (b : builtin) args order vs =
                                 keys; dv; xp F.PLen [ dv ]; str msg; int kind; F.Bool rev ])
         | None -> outside "iter() of a dict view held elsewhere (%s)" (match[@warning "-4"] a.e with Call (Builtin { info = { bcall = CFunc m; _ }; _ }, _, _) -> m | Call (Builtin b, _, _) -> bk_name b | Call _ -> "call" | Local _ -> "local" | (Int _ | Float _ | Bool _ | Str _ | None_ | Const _ | Self | Field _ | Arith _ | Neg _ | Not _ | Compare _ | Chain _ | And _ | Or _ | IfExp _ | Index _ | ListLit _ | TupleLit _ | Pack _ | Format _ | ToFloat _ | Widen _ | ToUnion _ | WidenUnion _ | UnionCast _ | UnionGet _ | IsInstance _ | InstanceOf _ | NarrowedAs _ | TypeOf _ | TypeRef _ | Closure _ | FuncRef _ | GenericRef _ | BoundMethod _ | NotNone _ | HasField _ | CallValue _ | Truth _ | IsNone _ | Operator _ | EnumMember _ | Comp _ | Bytes _) -> "other"))
       | _ -> outside "iter_view"
-    else if fn = "snakehead::type_attr_name" then
+    else if fn = "snakehead::type_repr" && (match[@warning "-4"] args with [ { ty = TType _; _ } ] -> true | _ -> false) then
+      List.hd (vs ())   (* a type value is its text *)
+    else if fn = "snakehead::type_attr_name" || fn = "snakehead::type_attr_module" then
       match[@warning "-4"] args with
-      | [ { e = TypeOf a; _ } ] -> xp F.PTypeName [ expr env ctx pre a ]
-      | [ { e = TypeRef (TClass c); _ } ] -> str (canon c).cname
+      | [ { e = TypeOf a; _ } ] when fn = "snakehead::type_attr_name" -> xp F.PTypeName [ expr env ctx pre a ]
+      | [ { e = TypeRef (TClass c); _ } ] when fn = "snakehead::type_attr_name" -> str (canon c).cname
+      | [ a ] -> type_attr env (spill ctx pre (expr env ctx pre a)) ~name:(fn = "snakehead::type_attr_name")
       | _ -> outside "a type's name"
     else
       match[@warning "-4"] fn, vs () with
