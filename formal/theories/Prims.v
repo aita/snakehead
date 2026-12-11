@@ -547,7 +547,7 @@ Fixpoint words (fuel : nat) (s : list nat) (maxs : Z) : list (list nat) :=
     match s with
     | [] => []
     | _ =>
-      if Z.eqb maxs 0 then [rev (drop_while is_space (rev s))]
+      if Z.eqb maxs 0 then [s]   (* the rest as it is, its trailing whitespace kept (CPython's) *)
       else
         let rest := drop_while (fun c => negb (is_space c)) s in
         firstn (length s - length rest) s :: words f rest (Z.pred maxs)

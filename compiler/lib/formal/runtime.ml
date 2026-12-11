@@ -66,8 +66,9 @@ let sci_text (f : float) (prec : int) ~(alt : bool) =
   Printf.sprintf "%se%c%02d" m (if e < 0 then '-' else '+') (abs e)
 
 (* C's %g (and %#g with [alt]) of |f| *)
-let g_text (f : float) (p : int) ~(alt : bool) =
+let rec g_text ?hi (f : float) (p : int) ~(alt : bool) =
   let p = if p = 0 then 1 else p in
+  let hi = Option.value hi ~default:p in
   let _, x = sci_digits f (p - 1) in
   let strip s =
     if alt || not (String.contains s '.') then s
@@ -76,7 +77,7 @@ let g_text (f : float) (p : int) ~(alt : bool) =
       while !n > 0 && s.[!n - 1] = '0' do decr n done;
       if !n > 0 && s.[!n - 1] = '.' then decr n;
       String.sub s 0 !n in
-  if x >= -4 && x < p then strip (fixed_digits f (p - 1 - x))
+  if x >= -4 && x < hi then strip (fixed_digits f (p - 1 - x))
   else
     let t = sci_text f (p - 1) ~alt in
     let i = String.index t 'e' in
@@ -332,7 +333,7 @@ let str_ops =
 (* -- format specifications ------------------------------------------------------------ *)
 
 type spec = {
-  fill : string; fill_given : bool; align : char option; sign : char; zero : bool; alt : bool; width : int;
+  fill : string; fill_given : bool; align : char option; sign : char; coerce : bool; zero : bool; alt : bool; width : int;
   group : char option; prec : int option; typ : char option;
 }
 
@@ -351,7 +352,8 @@ let parse_spec (s : string) : spec option =
       else (" ", false, None)
     else (" ", false, None) in
   let sign = match peek 0 with Some ('+' | '-' | ' ' as c) -> incr i; c | _ -> '-' in
-  if peek 0 = Some 'z' then incr i;
+  let coerce = peek 0 = Some 'z' in
+  if coerce then incr i;
   let alt = peek 0 = Some '#' in
   if alt then incr i;
   let zero = peek 0 = Some '0' in
@@ -367,7 +369,7 @@ let parse_spec (s : string) : spec option =
   | None -> None
   | Some prec ->
     let typ = if !i < n then (let c = s.[!i] in incr i; Some c) else None in
-    if !i <> n then None else Some { fill; fill_given; align; sign; zero; alt; width; group; prec; typ }
+    if !i <> n then None else Some { fill; fill_given; align; coerce; sign; zero; alt; width; group; prec; typ }
 
 let utf8_len s = List.length (code_points s)
 
@@ -399,6 +401,21 @@ let group_int sp every (body : string) =
     while !j < n && ((body.[!j] >= '0' && body.[!j] <= '9') || (every = 4 && ((body.[!j] >= 'a' && body.[!j] <= 'f') || (body.[!j] >= 'A' && body.[!j] <= 'F')))) do incr j done;
     group_digits g every (String.sub body 0 !j) ^ String.sub body !j (n - !j)
 
+(* A number's text padded: with the 0 flag and a grouping, the zeros are grouped too (as wide
+   as the width asks, a leading separator made a 0) *)
+let zero_grouped sp every (sign : string) (text : string) =
+  let zero_fill = (sp.zero && not sp.fill_given && (sp.align = None || sp.align = Some '=')) || (sp.fill_given && sp.fill = "0" && sp.align = Some '=') in
+  if zero_fill && sp.group <> None then begin
+    let n = String.length text in
+    let j = ref 0 in
+    while !j < n && ((text.[!j] >= '0' && text.[!j] <= '9') || (every = 4 && ((text.[!j] >= 'a' && text.[!j] <= 'f') || (text.[!j] >= 'A' && text.[!j] <= 'F')))) do incr j done;
+    let digits = String.sub text 0 !j and rest = String.sub text !j (n - !j) in
+    let need = sp.width - utf8_len sign - utf8_len rest in
+    let g = Option.get sp.group in
+    let rec go d = let t = group_digits g every d in if String.length t >= need then t else go ("0" ^ d) in
+    sign ^ go digits ^ rest
+  end else pad sp ~default_align:'>' ~sign (group_int sp every text)
+
 let sign_text sp neg = if neg then "-" else match sp.sign with '+' -> "+" | ' ' -> " " | _ -> ""
 
 let float_body sp typ (x : float) =
@@ -426,10 +443,16 @@ let float_body sp typ (x : float) =
       if typ = 'G' then String.uppercase_ascii s else s
     | _ -> (* no type: repr, or 'g' with at least one digit after the point *)
       (match sp.prec with
-       | None -> float_repr_s ax
+       | None ->
+         let s = float_repr_s ax in
+         (* '#': a point even with an exponent *)
+         if sp.alt && not (String.contains s '.') then
+           (match String.index_opt s 'e' with Some i -> String.sub s 0 i ^ "." ^ String.sub s i (String.length s - i) | None -> s)
+         else s
        | Some p ->
+         (* 'g', but scientific from an exponent of p - 1 on, and a digit after a fixed point *)
          let p = if p = 0 then 1 else p in
-         let s = g_text ax p ~alt:false in
+         let s = g_text ~hi:(p - 1) ax p ~alt:sp.alt in
          if String.contains s '.' || String.contains s 'e' || String.contains s 'n' || String.contains s 'i' then s else s ^ ".0")
 
 let fmt_float_s sp (x : float) =
@@ -437,8 +460,11 @@ let fmt_float_s sp (x : float) =
   | Some ('e' | 'E' | 'f' | 'F' | 'g' | 'G' | '%' | 'n') | None ->
     let typ = Option.value sp.typ ~default:'r' in
     let neg = x < 0.0 || (x = 0.0 && 1.0 /. x < 0.0) in
-    let body = group_int sp 3 (float_body sp typ x) in
-    Some (pad sp ~default_align:'>' ~sign:(sign_text sp neg) body)
+    let text = float_body sp typ x in
+    (* 'z': a negative number that rounds to zero shown as positive *)
+    let mant = match String.index_opt (String.lowercase_ascii text) 'e' with Some i -> String.sub text 0 i | None -> text in
+    let neg = neg && not (sp.coerce && not (Float.is_nan x) && String.for_all (fun c -> not (c >= '1' && c <= '9')) mant) in
+    Some (zero_grouped sp 3 (sign_text sp neg) text)
   | _ -> None
 
 let fmt_int_s sp (n : Z.t) =
@@ -456,8 +482,7 @@ let fmt_int_s sp (n : Z.t) =
       | 'x' -> (Z.format "%x" a, "0x", 4)
       | 'X' -> (Z.format "%X" a, "0X", 4)
       | _ -> (Z.to_string a, "", 3) in
-    let body = group_int sp every digits in
-    Some (pad sp ~default_align:'>' ~sign:(sign_text sp neg ^ (if sp.alt then prefix else "")) body)
+    Some (zero_grouped sp every (sign_text sp neg ^ (if sp.alt then prefix else "")) digits)
   | _ -> None
 
 let fmt_str_s sp (s : string) =

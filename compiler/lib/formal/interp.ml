@@ -704,8 +704,12 @@ let rec expr env ctx (pre : pre) (x : expr) : F.expr =
       if may_none || (match o.ty with TOptional _ -> true | _ -> false) then F.And (xp F.PNot [ xp F.PIs [ v; F.None_ ] ], set) else set
     | _ -> outside "hasattr of a %s" (ty_name o.ty))
   | CallValue (f, args, order) ->
-    if order <> List.init (List.length order) Fun.id then outside "a function value called with keywords out of order";
-    F.X (F.XCallV, exprs env ctx pre (f :: args))
+    if order = List.init (List.length args) Fun.id then F.X (F.XCallV, exprs env ctx pre (f :: args))
+    else begin
+      (* the function first, then the arguments in the order written, passed in parameter order *)
+      let fv = spill ctx pre (expr env ctx pre f) in
+      ordered env ctx pre (fun xs -> F.X (F.XCallV, fv :: xs)) args order None
+    end
   | Truth a -> truth (expr env ctx pre a)
   | IsNone (a, is_) ->
     let t = xp F.PIs [ expr env ctx pre a; F.None_ ] in
@@ -1274,7 +1278,13 @@ and runtime env ctx pre (x : expr) (b : builtin) args order vs =
       | "snakehead::py_remove", [ c; v ] -> xp F.PRemove [ c; v ]
       | "snakehead::to_tuple", [ a ] -> xp F.PTupleOf [ a ]
       | "snakehead::set_of", [ a ] -> xp F.PSetOf [ a ]
-      | ("snakehead::format_int" | "snakehead::format_float" | "snakehead::format_str"), [ v; s ] -> xp F.PFormat [ v; s ]
+      | ("snakehead::format_int" | "snakehead::format_float" | "snakehead::format_str" | "snakehead::format_u64"), [ v; s ] -> xp F.PFormat [ v; s ]
+      | "snakehead::tuple_index", [ t; i ] -> xp F.PGetItem [ t; i ]
+      | "snakehead::percent_chr", [ n ] ->
+        let n = spill ctx pre n in
+        push pre (F.If (F.Or (xp (F.PCmp F.Lt0) [ n; int 0 ], xp (F.PCmp F.Gt0) [ n; int 0x10FFFF ]),
+                        [ raise_ (new_exc "OverflowError" [ str "%c arg not in range(0x110000)" ]) ], []));
+        xp F.PChr [ n ]
       | "snakehead::format_bool", [ v; s ] ->
         (* bool.__format__: str(b) for an empty spec, else int's *)
         let v = spill ctx pre v and s = spill ctx pre s in
@@ -1461,10 +1471,19 @@ and runtime env ctx pre (x : expr) (b : builtin) args order vs =
       str_find ctx pre ~rev:(m = "rfind" || m = "rindex") ~must:(m = "index" || m = "rindex") s t range
     | "chars", TStr, [ s ] -> xp F.PListOf [ s ]
     | "count", _, [ c; v ] -> xp F.PCount [ c; v ]
+    | "count", TStr, s :: t :: (([ _ ] | [ _; _ ]) as range) ->
+      (* s[start:end].count(t), but 0 where start is past the end (CPython's, even of "") *)
+      let s = spill ctx pre s and t = spill ctx pre t in
+      let a = spill ctx pre (List.hd range) in
+      let b = match range with [ _; b ] -> b | _ -> F.None_ in
+      let n = xp F.PLen [ s ] in
+      let a' = F.IfExp (xp (F.PCmp F.Lt0) [ a; int 0 ], xp F.PMax [ xp F.PTuple [ xp (F.PBin F.Add) [ a; n ]; int 0 ] ], a) in
+      F.IfExp (xp (F.PCmp F.Gt0) [ a'; n ], int 0, xp F.PCount [ xp F.PSlice [ s; a; b; F.None_ ]; t ])
     | "clear", _, _ -> xp F.PClear xs
     | "add", _, _ -> xp F.PAdd xs
     | "splitlines", _, ([ _ ] | [ _; _ ]) -> xp F.PSplitLines xs
     | ("split" | "split_whitespace"), _, [ s ] -> xp F.PSplit [ s; F.None_; int (-1) ]
+    | "split_whitespace", TStr, [ s; n; F.Bool r ] -> xp (if r then F.PRSplit else F.PSplit) [ s; F.None_; n ]
     | "split", _, [ s; t ] -> xp F.PSplit [ s; t; int (-1) ]
     | "split", _, [ s; t; n ] -> xp F.PSplit [ s; t; n ]
     | "rsplit", _, [ s ] -> xp F.PRSplit [ s; F.None_; int (-1) ]
@@ -1502,6 +1521,15 @@ and runtime env ctx pre (x : expr) (b : builtin) args order vs =
       let side = match m with "strip" -> 0 | "lstrip" -> 1 | _ -> 2 in
       xp F.PStrip [ s; (match r with [ c ] -> c | _ -> F.None_); int side ]
     | ("startswith" | "startswith_any"), _, [ s; t ] -> xp F.PStartsWith [ s; t ]
+    | ("startswith" | "startswith_any" | "endswith" | "endswith_any"), _, s :: t :: (([ _ ] | [ _; _ ]) as range) ->
+      (* s[start:end].startswith(t), but False where start is past the end (CPython's, even of "") *)
+      let s = spill ctx pre s and t = spill ctx pre t in
+      let a = spill ctx pre (List.hd range) in
+      let b = match range with [ _; b ] -> b | _ -> F.None_ in
+      let n = xp F.PLen [ s ] in
+      let a' = F.IfExp (xp (F.PCmp F.Lt0) [ a; int 0 ], xp F.PMax [ xp F.PTuple [ xp (F.PBin F.Add) [ a; n ]; int 0 ] ], a) in
+      let p = if m = "startswith" || m = "startswith_any" then F.PStartsWith else F.PEndsWith in
+      F.IfExp (xp (F.PCmp F.Gt0) [ a'; n ], F.Bool false, xp p [ xp F.PSlice [ s; a; b; F.None_ ]; t ])
     | ("endswith" | "endswith_any"), _, [ s; t ] -> xp F.PEndsWith [ s; t ]
     | "insert", _, _ -> xp F.PInsert xs
     | "extend", _, _ -> xp F.PExtend xs
@@ -1525,12 +1553,20 @@ and runtime env ctx pre (x : expr) (b : builtin) args order vs =
       let side = match m with "ljust" -> 0 | "rjust" -> 1 | _ -> 2 in
       xp (F.PJust side) [ s; w; (match r with [ f ] -> f | _ -> str " ") ]
     | "expandtabs", _, [ _ ] -> str_op 7
+    | "expandtabs", TStr, [ s; n ] ->
+      (* a tab size past a million: the result's length (CPython's OverflowError) not modelled *)
+      let n = spill ctx pre n in
+      push pre (F.If (xp (F.PCmp F.Gt0) [ n; int 1000000 ], [ F.ExprStmt (F.Neg (F.Bool true)) ], []));
+      xp (F.PStrOp 7) [ s; F.X (F.XShow false, [ n ]) ]
     | n, TStr, _ -> (
       let n' = if String.length n > 2 && n.[String.length n - 1] = '_' then String.sub n 0 (String.length n - 1) else n in
       match List.assoc_opt n' Runtime.str_ops with
       | Some k when String.length n' > 2 && String.sub n' 0 2 = "is" -> truth (str_op k)
       | Some k -> str_op k
       | None -> outside "the str method %s" n)
+    (* a dict view is a list of its elements underneath (taken where it is made) *)
+    | "list", TDictView _, [ v ] -> xp F.PListOf [ v ]
+    | "mapping", TDictView _, [ v ] -> v
     | n, _, _ -> outside "the runtime's method %s" n)
   | CForm -> outside "a built-in the lowering writes"
 

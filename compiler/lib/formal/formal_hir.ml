@@ -6559,7 +6559,7 @@ let rec words fuel s maxs =
      | [] -> []
      | _ :: _ ->
        if Z.eqb maxs Big_int_Z.zero_big_int
-       then (rev (drop_while is_space (rev s0))) :: []
+       then s0 :: []
        else let rest = drop_while (fun c -> negb (is_space c)) s0 in
             (firstn (sub (length s0) (length rest)) s0) :: (words f rest
                                                              (Z.pred maxs))))
