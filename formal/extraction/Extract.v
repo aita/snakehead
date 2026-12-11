@@ -29,9 +29,19 @@ Extract Constant PrimFloat.eqb => "( fun (a : float) b -> a = b )".
 Extract Constant PrimFloat.ltb => "( fun (a : float) b -> a < b )".
 Extract Constant PrimFloat.leb => "( fun (a : float) b -> a <= b )".
 Extract Constant fzero => "0.0".
-(* An array position's key, [Pos.of_succ_nat i]: [i + 1] (positives are big ints here); the
-   definition counts up from 1, which takes time linear in [i]. *)
-Extract Constant Vec.key => "(fun i -> Big_int_Z.big_int_of_int (i + 1))".
+(* The trie's insertion and [nth_error], transcribed: the extracted [match] on a [nat]
+   allocates two closures a step (OCaml without flambda does not inline them), and these run at
+   every store of a local, global or element. *)
+Extract Constant Vec.Trie.add_f =>
+  "(let rec go fuel k a m =
+      if fuel = 0 then m else
+      let (l, o, r) = (match m with Leaf -> (Leaf, None, Leaf) | Node (l, o, r) -> (l, o, r)) in
+      if k <= 1 then Node (l, Some a, r)
+      else if k land 1 = 0 then Node (go (fuel - 1) (k / 2) a l, o, r)
+      else Node (l, o, go (fuel - 1) (k / 2) a r) in go)".
+Extract Constant List.nth_error => "(fun l n -> List.nth_opt l n)".
+(* The trie's walk: [Nat.even] (the definition counts down by 2) *)
+Extract Inlined Constant Nat.even => "(fun n -> n land 1 = 0)".
 (* The conversions between [nat] (OCaml's [int]) and the binary numbers (big ints): their
    definitions count one at a time (time linear in the number); these are the same functions.
    A number past OCaml's [int] gives [max_int] (the definitions' [nat] would not fit either). *)

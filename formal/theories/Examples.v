@@ -1,6 +1,6 @@
 (** * Examples: the interpreter against CPython, and the checker at work *)
 
-From Stdlib Require Import ZArith List Bool PrimFloat Uint63 FMapPositive.
+From Stdlib Require Import ZArith List Bool PrimFloat Uint63.
 From Snakehead.Formal Require Import Syntax Semantics Typing Soundness Checker Raises Escape.
 Import ListNotations.
 Open Scope Z_scope.
@@ -437,7 +437,7 @@ Proof. vm_compute. reflexivity. Qed.
 Example run_sum_to :
   call prog4 200 0 [VInt 5] empty_heap =
   Ok (VInt 10, mkheap vempty [[VInt 10; VBool true; VNone]; [VInt 4; VInt 10]; [VInt 2; VInt 3];
-                          [VInt 1; VInt 1]; [VInt 0; VInt 0]] vempty (PositiveMap.empty _) None).
+                          [VInt 1; VInt 1]; [VInt 0; VInt 0]] vempty Trie.empty None).
 Proof. vm_compute. reflexivity. Qed.
 
 Example run_last : call prog4 100 1 [] empty_heap = Ok (VInt 2, empty_heap).

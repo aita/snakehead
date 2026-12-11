@@ -407,22 +407,10 @@ module Nat =
         m)
       n0
 
-  (** val even : int -> bool **)
-
-  let rec even n0 =
-    (fun fO fS n -> if n=0 then fO () else fS (n-1))
-      (fun _ -> true)
-      (fun n1 ->
-      (fun fO fS n -> if n=0 then fO () else fS (n-1))
-        (fun _ -> false)
-        (fun n' -> even n')
-        n1)
-      n0
-
   (** val odd : int -> bool **)
 
   let odd n0 =
-    negb (even n0)
+    negb ((fun n -> n land 1 = 0) n0)
 
   (** val divmod : int -> int -> int -> int -> int * int **)
 
@@ -1091,10 +1079,6 @@ module Coq_Pos =
 
   let rec mul = Big_int_Z.mult_big_int
 
-  (** val of_succ_nat : int -> Big_int_Z.big_int **)
-
-  let rec of_succ_nat = (fun n -> Big_int_Z.big_int_of_int (n + 1))
-
   (** val size : Big_int_Z.big_int -> Big_int_Z.big_int **)
 
   let rec size p =
@@ -1694,15 +1678,7 @@ let tl = function
 
 (** val nth_error : 'a1 list -> int -> 'a1 option **)
 
-let rec nth_error l n0 =
-  (fun fO fS n -> if n=0 then fO () else fS (n-1))
-    (fun _ -> match l with
-              | [] -> None
-              | x :: _ -> Some x)
-    (fun n1 -> match l with
-               | [] -> None
-               | _ :: l' -> nth_error l' n1)
-    n0
+let rec nth_error = (fun l n -> List.nth_opt l n)
 
 (** val remove : ('a1 -> 'a1 -> bool) -> 'a1 -> 'a1 list -> 'a1 list **)
 
@@ -1783,105 +1759,6 @@ let rec combine l l' =
      | [] -> []
      | y :: tl' -> (x, y) :: (combine tl0 tl'))
 
-type ascii =
-| Ascii of bool * bool * bool * bool * bool * bool * bool * bool
-
-(** val n_of_digits : bool list -> Big_int_Z.big_int **)
-
-let rec n_of_digits = function
-| [] -> Big_int_Z.zero_big_int
-| b :: l' ->
-  Coq_N.add (if b then Big_int_Z.unit_big_int else Big_int_Z.zero_big_int)
-    (Coq_N.mul ((fun p -> Big_int_Z.shift_left_big_int p 1)
-      Big_int_Z.unit_big_int) (n_of_digits l'))
-
-(** val n_of_ascii : ascii -> Big_int_Z.big_int **)
-
-let n_of_ascii = function
-| Ascii (a0, a1, a2, a3, a4, a5, a6, a7) ->
-  n_of_digits
-    (a0 :: (a1 :: (a2 :: (a3 :: (a4 :: (a5 :: (a6 :: (a7 :: []))))))))
-
-(** val nat_of_ascii : ascii -> int **)
-
-let nat_of_ascii a =
-  Coq_N.to_nat (n_of_ascii a)
-
-type string =
-| EmptyString
-| String of ascii * string
-
-(** val append : string -> string -> string **)
-
-let rec append s1 s2 =
-  match s1 with
-  | EmptyString -> s2
-  | String (c, s1') -> String (c, (append s1' s2))
-
-(** val list_ascii_of_string : string -> ascii list **)
-
-let rec list_ascii_of_string = function
-| EmptyString -> []
-| String (ch, s0) -> ch :: (list_ascii_of_string s0)
-
-module PositiveMap =
- struct
-  type key = Big_int_Z.big_int
-
-  type 'a tree =
-  | Leaf
-  | Node of 'a tree * 'a option * 'a tree
-
-  type 'a t = 'a tree
-
-  (** val empty : 'a1 t **)
-
-  let empty =
-    Leaf
-
-  (** val find : key -> 'a1 t -> 'a1 option **)
-
-  let rec find i = function
-  | Leaf -> None
-  | Node (l, o, r) ->
-    ((fun f2p1 f2p f1 p ->
-  if Big_int_Z.le_big_int p Big_int_Z.unit_big_int then f1 () else
-  let q = Big_int_Z.shift_right_big_int p 1 in
-  if Big_int_Z.eq_big_int (Big_int_Z.and_big_int p Big_int_Z.unit_big_int)
-       Big_int_Z.unit_big_int
-  then f2p1 q else f2p q)
-       (fun ii -> find ii r)
-       (fun ii -> find ii l)
-       (fun _ -> o)
-       i)
-
-  (** val add : key -> 'a1 -> 'a1 t -> 'a1 t **)
-
-  let rec add i v = function
-  | Leaf ->
-    ((fun f2p1 f2p f1 p ->
-  if Big_int_Z.le_big_int p Big_int_Z.unit_big_int then f1 () else
-  let q = Big_int_Z.shift_right_big_int p 1 in
-  if Big_int_Z.eq_big_int (Big_int_Z.and_big_int p Big_int_Z.unit_big_int)
-       Big_int_Z.unit_big_int
-  then f2p1 q else f2p q)
-       (fun ii -> Node (Leaf, None, (add ii v Leaf)))
-       (fun ii -> Node ((add ii v Leaf), None, Leaf))
-       (fun _ -> Node (Leaf, (Some v), Leaf))
-       i)
-  | Node (l, o, r) ->
-    ((fun f2p1 f2p f1 p ->
-  if Big_int_Z.le_big_int p Big_int_Z.unit_big_int then f1 () else
-  let q = Big_int_Z.shift_right_big_int p 1 in
-  if Big_int_Z.eq_big_int (Big_int_Z.and_big_int p Big_int_Z.unit_big_int)
-       Big_int_Z.unit_big_int
-  then f2p1 q else f2p q)
-       (fun ii -> Node (l, o, (add ii v r)))
-       (fun ii -> Node ((add ii v l), o, r))
-       (fun _ -> Node (l, (Some v), r))
-       i)
- end
-
 (** val set_nth : 'a1 list -> int -> 'a1 -> 'a1 list **)
 
 let rec set_nth l i a =
@@ -1893,32 +1770,67 @@ let rec set_nth l i a =
        (fun i' -> x :: (set_nth l' i' a))
        i)
 
-(** val key0 : int -> Big_int_Z.big_int **)
+module Trie =
+ struct
+  type 'a t =
+  | Leaf
+  | Node of 'a t * 'a option * 'a t
 
-let key0 = (fun i -> Big_int_Z.big_int_of_int (i + 1))
+  (** val empty : 'a1 t **)
 
-type 'a vec = { vlen : int; vmap : 'a PositiveMap.t }
+  let empty =
+    Leaf
+
+  (** val find : int -> 'a1 t -> 'a1 option **)
+
+  let rec find k = function
+  | Leaf -> None
+  | Node (l, o, r) ->
+    if (<=) k (Stdlib.Int.succ 0)
+    then o
+    else find (Nat.div2 k) (if (fun n -> n land 1 = 0) k then l else r)
+
+  (** val add_f : int -> int -> 'a1 -> 'a1 t -> 'a1 t **)
+
+  let rec add_f = (let rec go fuel k a m =
+      if fuel = 0 then m else
+      let (l, o, r) = (match m with Leaf -> (Leaf, None, Leaf) | Node (l, o, r) -> (l, o, r)) in
+      if k <= 1 then Node (l, Some a, r)
+      else if k land 1 = 0 then Node (go (fuel - 1) (k / 2) a l, o, r)
+      else Node (l, o, go (fuel - 1) (k / 2) a r) in go)
+
+  (** val add : int -> 'a1 -> 'a1 t -> 'a1 t **)
+
+  let add k a m =
+    add_f k k a m
+ end
+
+(** val key : int -> int **)
+
+let key i =
+  Stdlib.Int.succ i
+
+type 'a vec = { vlen : int; vmap : 'a Trie.t }
 
 (** val vget : 'a1 vec -> int -> 'a1 option **)
 
 let vget v i =
-  if (<) i v.vlen then PositiveMap.find (key0 i) v.vmap else None
+  if (<) i v.vlen then Trie.find (key i) v.vmap else None
 
 (** val vempty : 'a1 vec **)
 
 let vempty =
-  { vlen = 0; vmap = PositiveMap.empty }
+  { vlen = 0; vmap = Trie.empty }
 
 (** val vpush : 'a1 vec -> 'a1 -> 'a1 vec **)
 
 let vpush v a =
-  { vlen = (Stdlib.Int.succ v.vlen); vmap =
-    (PositiveMap.add (key0 v.vlen) a v.vmap) }
+  { vlen = (Stdlib.Int.succ v.vlen); vmap = (Trie.add (key v.vlen) a v.vmap) }
 
 (** val vset_in : 'a1 vec -> int -> 'a1 -> 'a1 vec **)
 
 let vset_in v i a =
-  { vlen = v.vlen; vmap = (PositiveMap.add (key0 i) a v.vmap) }
+  { vlen = v.vlen; vmap = (Trie.add (key i) a v.vmap) }
 
 (** val vpop : 'a1 vec -> 'a1 vec **)
 
@@ -1930,14 +1842,14 @@ let vpop v =
 let vset v i a =
   if (<) i v.vlen then vset_in v i a else v
 
-(** val take_acc : 'a1 PositiveMap.t -> int -> 'a1 list -> 'a1 list **)
+(** val take_acc : 'a1 Trie.t -> int -> 'a1 list -> 'a1 list **)
 
 let rec take_acc m n0 acc =
   (fun fO fS n -> if n=0 then fO () else fS (n-1))
     (fun _ -> acc)
     (fun n' ->
     take_acc m n'
-      (match PositiveMap.find (key0 n') m with
+      (match Trie.find (key n') m with
        | Some a -> a :: acc
        | None -> acc))
     n0
@@ -2797,6 +2709,47 @@ let m_repr =
 type program = { classes : cls list; funcs : func list; meta : cmeta list;
                  rt : runtime }
 
+type ascii =
+| Ascii of bool * bool * bool * bool * bool * bool * bool * bool
+
+(** val n_of_digits : bool list -> Big_int_Z.big_int **)
+
+let rec n_of_digits = function
+| [] -> Big_int_Z.zero_big_int
+| b :: l' ->
+  Coq_N.add (if b then Big_int_Z.unit_big_int else Big_int_Z.zero_big_int)
+    (Coq_N.mul ((fun p -> Big_int_Z.shift_left_big_int p 1)
+      Big_int_Z.unit_big_int) (n_of_digits l'))
+
+(** val n_of_ascii : ascii -> Big_int_Z.big_int **)
+
+let n_of_ascii = function
+| Ascii (a0, a1, a2, a3, a4, a5, a6, a7) ->
+  n_of_digits
+    (a0 :: (a1 :: (a2 :: (a3 :: (a4 :: (a5 :: (a6 :: (a7 :: []))))))))
+
+(** val nat_of_ascii : ascii -> int **)
+
+let nat_of_ascii a =
+  Coq_N.to_nat (n_of_ascii a)
+
+type string =
+| EmptyString
+| String of ascii * string
+
+(** val append : string -> string -> string **)
+
+let rec append s1 s2 =
+  match s1 with
+  | EmptyString -> s2
+  | String (c, s1') -> String (c, (append s1' s2))
+
+(** val list_ascii_of_string : string -> ascii list **)
+
+let rec list_ascii_of_string = function
+| EmptyString -> []
+| String (ch, s0) -> ch :: (list_ascii_of_string s0)
+
 type value =
 | VInt of Big_int_Z.big_int
 | VBool of bool
@@ -2809,23 +2762,23 @@ type value =
 | VBytes of int list
 
 type store =
-  value PositiveMap.t
+  value Trie.t
   (* singleton inductive, whose constructor was mkstore *)
 
 (** val sget : store -> int -> value option **)
 
 let sget st x =
-  PositiveMap.find (key0 x) st
+  Trie.find (key x) st
 
 (** val empty_store : store **)
 
 let empty_store =
-  PositiveMap.empty
+  Trie.empty
 
 (** val update : store -> int -> value -> store **)
 
 let update st x v =
-  PositiveMap.add (key0 x) v st
+  Trie.add (key x) v st
 
 type otag =
 | OClass of int
@@ -2850,8 +2803,7 @@ let osobj o =
   ((fst o), (vec_of_list (snd o)))
 
 type heap = { ostore : sobj vec; out : value list list;
-              sites : int option vec; gs : value PositiveMap.t;
-              cur : exc option }
+              sites : int option vec; gs : value Trie.t; cur : exc option }
 
 (** val oget : heap -> int -> obj option **)
 
@@ -2871,8 +2823,7 @@ let oset h l o =
 (** val empty_heap : heap **)
 
 let empty_heap =
-  { ostore = vempty; out = []; sites = vempty; gs = PositiveMap.empty; cur =
-    None }
+  { ostore = vempty; out = []; sites = vempty; gs = Trie.empty; cur = None }
 
 (** val alloc : heap -> obj -> int option -> heap **)
 
@@ -2896,12 +2847,12 @@ let set_cur h x =
 
 let set_global h g v =
   { ostore = h.ostore; out = h.out; sites = h.sites; gs =
-    (PositiveMap.add (key0 g) v h.gs); cur = h.cur }
+    (Trie.add (key g) v h.gs); cur = h.cur }
 
 (** val gget : heap -> int -> value option **)
 
 let gget h g =
-  PositiveMap.find (key0 g) h.gs
+  Trie.find (key g) h.gs
 
 type 'a outcome =
 | Ok of 'a
@@ -3737,14 +3688,14 @@ let rec bsearch fuel right lo hi =
     ('a1 -> 'a1 -> bool option) -> int -> 'a1 -> (int -> 'a1 option) -> int ->
     int -> int option **)
 
-let gallop_left lt f key1 get n0 hint =
+let gallop_left lt f key0 get n0 hint =
   bind0 (get hint) (fun ah ->
-    bind0 (lt ah key1) (fun c ->
+    bind0 (lt ah key0) (fun c ->
       bind0
         (if c
          then bind0
                 (doubling f (fun ofs ->
-                  bind0 (get (add hint ofs)) (fun x -> lt x key1))
+                  bind0 (get (add hint ofs)) (fun x -> lt x key0))
                   (sub n0 hint) 0 (Stdlib.Int.succ 0))
                 (fun x0 ->
                 let (lastofs, ofs) = x0 in
@@ -3752,7 +3703,7 @@ let gallop_left lt f key1 get n0 hint =
                 (add ofs hint)))
          else bind0
                 (doubling f (fun ofs ->
-                  bind0 (get (sub hint ofs)) (fun x -> negb_opt (lt x key1)))
+                  bind0 (get (sub hint ofs)) (fun x -> negb_opt (lt x key0)))
                   (add hint (Stdlib.Int.succ 0)) 0 (Stdlib.Int.succ 0))
                 (fun x0 ->
                 let (lastofs, ofs) = x0 in
@@ -3760,20 +3711,20 @@ let gallop_left lt f key1 get n0 hint =
                 (sub hint lastofs))))
         (fun x0 ->
         let (lo, hi) = x0 in
-        bsearch f (fun m -> bind0 (get m) (fun x -> lt x key1)) lo hi)))
+        bsearch f (fun m -> bind0 (get m) (fun x -> lt x key0)) lo hi)))
 
 (** val gallop_right :
     ('a1 -> 'a1 -> bool option) -> int -> 'a1 -> (int -> 'a1 option) -> int ->
     int -> int option **)
 
-let gallop_right lt f key1 get n0 hint =
+let gallop_right lt f key0 get n0 hint =
   bind0 (get hint) (fun ah ->
-    bind0 (lt key1 ah) (fun c ->
+    bind0 (lt key0 ah) (fun c ->
       bind0
         (if c
          then bind0
                 (doubling f (fun ofs ->
-                  bind0 (get (sub hint ofs)) (fun x -> lt key1 x))
+                  bind0 (get (sub hint ofs)) (fun x -> lt key0 x))
                   (add hint (Stdlib.Int.succ 0)) 0 (Stdlib.Int.succ 0))
                 (fun x0 ->
                 let (lastofs, ofs) = x0 in
@@ -3781,7 +3732,7 @@ let gallop_right lt f key1 get n0 hint =
                 (sub hint lastofs)))
          else bind0
                 (doubling f (fun ofs ->
-                  bind0 (get (add hint ofs)) (fun x -> negb_opt (lt key1 x)))
+                  bind0 (get (add hint ofs)) (fun x -> negb_opt (lt key0 x)))
                   (sub n0 hint) 0 (Stdlib.Int.succ 0))
                 (fun x0 ->
                 let (lastofs, ofs) = x0 in
@@ -3789,7 +3740,7 @@ let gallop_right lt f key1 get n0 hint =
                 (add ofs hint))))
         (fun x0 ->
         let (lo, hi) = x0 in
-        bsearch f (fun m -> bind0 (get m) (fun x -> negb_opt (lt key1 x))) lo
+        bsearch f (fun m -> bind0 (get m) (fun x -> negb_opt (lt key0 x))) lo
           hi)))
 
 (** val binarysort_loop :
@@ -6582,97 +6533,104 @@ let vlt p d h a b =
 let cmp_vals p h op a b =
   if (||) (too_deep p depth h a) (too_deep p depth h b)
   then Stuck
-  else let fail =
-         errm (XB (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-           (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-           (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-           (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-           (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-           (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-           (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-           (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-           (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-           (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-           (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-           (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-           (Stdlib.Int.succ 0)))))))))))))))))))))))))))))))))))))))))))))))))
-           (app
-             (msg
-               (append (String ((Ascii (true, true, true, false, false, true,
-                 false, false)), EmptyString))
-                 (append (cmpop_text op) (String ((Ascii (true, true, true,
-                   false, false, true, false, false)), (String ((Ascii (false,
-                   false, false, false, false, true, false, false)), (String
-                   ((Ascii (false, true, true, true, false, true, true,
-                   false)), (String ((Ascii (true, true, true, true, false,
-                   true, true, false)), (String ((Ascii (false, false, true,
-                   false, true, true, true, false)), (String ((Ascii (false,
-                   false, false, false, false, true, false, false)), (String
-                   ((Ascii (true, true, false, false, true, true, true,
-                   false)), (String ((Ascii (true, false, true, false, true,
-                   true, true, false)), (String ((Ascii (false, false, false,
-                   false, true, true, true, false)), (String ((Ascii (false,
-                   false, false, false, true, true, true, false)), (String
-                   ((Ascii (true, true, true, true, false, true, true,
-                   false)), (String ((Ascii (false, true, false, false, true,
-                   true, true, false)), (String ((Ascii (false, false, true,
-                   false, true, true, true, false)), (String ((Ascii (true,
-                   false, true, false, false, true, true, false)), (String
-                   ((Ascii (false, false, true, false, false, true, true,
-                   false)), (String ((Ascii (false, false, false, false,
-                   false, true, false, false)), (String ((Ascii (false, true,
-                   false, false, false, true, true, false)), (String ((Ascii
-                   (true, false, true, false, false, true, true, false)),
-                   (String ((Ascii (false, false, true, false, true, true,
-                   true, false)), (String ((Ascii (true, true, true, false,
-                   true, true, true, false)), (String ((Ascii (true, false,
-                   true, false, false, true, true, false)), (String ((Ascii
-                   (true, false, true, false, false, true, true, false)),
-                   (String ((Ascii (false, true, true, true, false, true,
-                   true, false)), (String ((Ascii (false, false, false, false,
-                   false, true, false, false)), (String ((Ascii (true, false,
-                   false, true, false, true, true, false)), (String ((Ascii
-                   (false, true, true, true, false, true, true, false)),
-                   (String ((Ascii (true, true, false, false, true, true,
-                   true, false)), (String ((Ascii (false, false, true, false,
-                   true, true, true, false)), (String ((Ascii (true, false,
-                   false, false, false, true, true, false)), (String ((Ascii
-                   (false, true, true, true, false, true, true, false)),
-                   (String ((Ascii (true, true, false, false, false, true,
-                   true, false)), (String ((Ascii (true, false, true, false,
-                   false, true, true, false)), (String ((Ascii (true, true,
-                   false, false, true, true, true, false)), (String ((Ascii
-                   (false, false, false, false, false, true, false, false)),
-                   (String ((Ascii (true, true, true, true, false, true, true,
-                   false)), (String ((Ascii (false, true, true, false, false,
-                   true, true, false)), (String ((Ascii (false, false, false,
-                   false, false, true, false, false)), (String ((Ascii (true,
-                   true, true, false, false, true, false, false)),
-                   EmptyString)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
-             (app (type_name p h a)
-               (app
-                 (msg (String ((Ascii (true, true, true, false, false, true,
-                   false, false)), (String ((Ascii (false, false, false,
-                   false, false, true, false, false)), (String ((Ascii (true,
-                   false, false, false, false, true, true, false)), (String
-                   ((Ascii (false, true, true, true, false, true, true,
-                   false)), (String ((Ascii (false, false, true, false, false,
-                   true, true, false)), (String ((Ascii (false, false, false,
-                   false, false, true, false, false)), (String ((Ascii (true,
-                   true, true, false, false, true, false, false)),
-                   EmptyString)))))))))))))))
-                 (app (type_name p h b)
-                   (msg (String ((Ascii (true, true, true, false, false, true,
-                     false, false)), EmptyString)))))))
-           h
-       in
-       (match op with
+  else (match op with
         | Eq0 -> Ok (veqd p h a b)
         | NotEq -> Ok (negb (veqd p h a b))
         | _ ->
           (match vord p depth h op a b with
            | Some r -> Ok r
-           | None -> fail))
+           | None ->
+             errm (XB (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+               (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+               (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+               (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+               (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+               (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+               (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+               (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+               (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+               (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+               (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+               (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+               (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+               (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+               (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+               (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+               0)))))))))))))))))))))))))))))))))))))))))))))))))
+               (app
+                 (msg
+                   (append (String ((Ascii (true, true, true, false, false,
+                     true, false, false)), EmptyString))
+                     (append (cmpop_text op) (String ((Ascii (true, true,
+                       true, false, false, true, false, false)), (String
+                       ((Ascii (false, false, false, false, false, true,
+                       false, false)), (String ((Ascii (false, true, true,
+                       true, false, true, true, false)), (String ((Ascii
+                       (true, true, true, true, false, true, true, false)),
+                       (String ((Ascii (false, false, true, false, true, true,
+                       true, false)), (String ((Ascii (false, false, false,
+                       false, false, true, false, false)), (String ((Ascii
+                       (true, true, false, false, true, true, true, false)),
+                       (String ((Ascii (true, false, true, false, true, true,
+                       true, false)), (String ((Ascii (false, false, false,
+                       false, true, true, true, false)), (String ((Ascii
+                       (false, false, false, false, true, true, true, false)),
+                       (String ((Ascii (true, true, true, true, false, true,
+                       true, false)), (String ((Ascii (false, true, false,
+                       false, true, true, true, false)), (String ((Ascii
+                       (false, false, true, false, true, true, true, false)),
+                       (String ((Ascii (true, false, true, false, false, true,
+                       true, false)), (String ((Ascii (false, false, true,
+                       false, false, true, true, false)), (String ((Ascii
+                       (false, false, false, false, false, true, false,
+                       false)), (String ((Ascii (false, true, false, false,
+                       false, true, true, false)), (String ((Ascii (true,
+                       false, true, false, false, true, true, false)), (String
+                       ((Ascii (false, false, true, false, true, true, true,
+                       false)), (String ((Ascii (true, true, true, false,
+                       true, true, true, false)), (String ((Ascii (true,
+                       false, true, false, false, true, true, false)), (String
+                       ((Ascii (true, false, true, false, false, true, true,
+                       false)), (String ((Ascii (false, true, true, true,
+                       false, true, true, false)), (String ((Ascii (false,
+                       false, false, false, false, true, false, false)),
+                       (String ((Ascii (true, false, false, true, false, true,
+                       true, false)), (String ((Ascii (false, true, true,
+                       true, false, true, true, false)), (String ((Ascii
+                       (true, true, false, false, true, true, true, false)),
+                       (String ((Ascii (false, false, true, false, true, true,
+                       true, false)), (String ((Ascii (true, false, false,
+                       false, false, true, true, false)), (String ((Ascii
+                       (false, true, true, true, false, true, true, false)),
+                       (String ((Ascii (true, true, false, false, false, true,
+                       true, false)), (String ((Ascii (true, false, true,
+                       false, false, true, true, false)), (String ((Ascii
+                       (true, true, false, false, true, true, true, false)),
+                       (String ((Ascii (false, false, false, false, false,
+                       true, false, false)), (String ((Ascii (true, true,
+                       true, true, false, true, true, false)), (String ((Ascii
+                       (false, true, true, false, false, true, true, false)),
+                       (String ((Ascii (false, false, false, false, false,
+                       true, false, false)), (String ((Ascii (true, true,
+                       true, false, false, true, false, false)),
+                       EmptyString)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
+                 (app (type_name p h a)
+                   (app
+                     (msg (String ((Ascii (true, true, true, false, false,
+                       true, false, false)), (String ((Ascii (false, false,
+                       false, false, false, true, false, false)), (String
+                       ((Ascii (true, false, false, false, false, true, true,
+                       false)), (String ((Ascii (false, true, true, true,
+                       false, true, true, false)), (String ((Ascii (false,
+                       false, true, false, false, true, true, false)), (String
+                       ((Ascii (false, false, false, false, false, true,
+                       false, false)), (String ((Ascii (true, true, true,
+                       false, false, true, false, false)),
+                       EmptyString)))))))))))))))
+                     (app (type_name p h b)
+                       (msg (String ((Ascii (true, true, true, false, false,
+                         true, false, false)), EmptyString)))))))
+               h))
 
 (** val str_repr : program -> int list -> int list **)
 
@@ -8408,9 +8366,9 @@ let sort_failed h _ _ =
 (** val sort_vals :
     program -> heap -> ('a1 -> value) -> bool -> 'a1 list -> 'a1 list option **)
 
-let sort_vals p h key1 rev_ xs =
+let sort_vals p h key0 rev_ xs =
   let xs' = if rev_ then rev xs else xs in
-  (match listsort (fun a b -> vlt p depth h (key1 a) (key1 b)) xs' with
+  (match listsort (fun a b -> vlt p depth h (key0 a) (key0 b)) xs' with
    | Some ys -> Some (if rev_ then rev ys else ys)
    | None -> None)
 
@@ -24953,7 +24911,7 @@ let sum_vals p h start xs =
     program -> heap -> comparison -> ('a1 -> value) -> 'a1 list -> string ->
     'a1 outcome **)
 
-let extreme p h want key1 xs name =
+let extreme p h want key0 xs name =
   match xs with
   | [] ->
     err (XB (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
@@ -25009,8 +24967,8 @@ let extreme p h want key1 xs name =
         match acc with
         | Some best ->
           (match match want with
-                 | Lt -> vlt p depth h (key1 y) (key1 best)
-                 | _ -> vlt p depth h (key1 best) (key1 y) with
+                 | Lt -> vlt p depth h (key0 y) (key0 best)
+                 | _ -> vlt p depth h (key0 best) (key0 y) with
            | Some b -> if b then Some y else Some best
            | None -> None)
         | None -> None) r (Some x)
@@ -33070,7 +33028,7 @@ let call p =
                 let (ss, h2) = pat0 in Ok ((s :: ss), h2)))
         in shows
       in
-      let exc_text = fun key1 name args ->
+      let exc_text = fun key0 name args ->
         if r
         then bind (shows args h) (fun pat ->
                let (ss, h1) = pat in
@@ -33093,7 +33051,7 @@ let call p =
               | [] -> Ok ([], h)
               | a :: l ->
                 (match l with
-                 | [] -> show0 fuel' key1 a h
+                 | [] -> show0 fuel' key0 a h
                  | _ :: _ -> show0 fuel' true (VTuple args) h))
       in
       (match v with
@@ -34097,7 +34055,7 @@ let show p =
                 let (ss, h2) = pat0 in Ok ((s :: ss), h2)))
         in shows
       in
-      let exc_text = fun key1 name args ->
+      let exc_text = fun key0 name args ->
         if r
         then bind (shows args h) (fun pat ->
                let (ss, h1) = pat in
@@ -34120,7 +34078,7 @@ let show p =
               | [] -> Ok ([], h)
               | a :: l ->
                 (match l with
-                 | [] -> show0 fuel' key1 a h
+                 | [] -> show0 fuel' key0 a h
                  | _ :: _ -> show0 fuel' true (VTuple args) h))
       in
       (match v with

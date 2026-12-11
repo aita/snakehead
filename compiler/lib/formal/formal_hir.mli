@@ -96,8 +96,6 @@ module Nat :
 
   val min : int -> int -> int
 
-  val even : int -> bool
-
   val odd : int -> bool
 
   val divmod : int -> int -> int -> int -> int * int
@@ -164,8 +162,6 @@ module Coq_Pos :
   val add_carry : Big_int_Z.big_int -> Big_int_Z.big_int -> Big_int_Z.big_int
 
   val mul : Big_int_Z.big_int -> Big_int_Z.big_int -> Big_int_Z.big_int
-
-  val of_succ_nat : int -> Big_int_Z.big_int
 
   val size : Big_int_Z.big_int -> Big_int_Z.big_int
  end
@@ -309,45 +305,26 @@ val find : ('a1 -> bool) -> 'a1 list -> 'a1 option
 
 val combine : 'a1 list -> 'a2 list -> ('a1 * 'a2) list
 
-type ascii =
-| Ascii of bool * bool * bool * bool * bool * bool * bool * bool
+val set_nth : 'a1 list -> int -> 'a1 -> 'a1 list
 
-val n_of_digits : bool list -> Big_int_Z.big_int
-
-val n_of_ascii : ascii -> Big_int_Z.big_int
-
-val nat_of_ascii : ascii -> int
-
-type string =
-| EmptyString
-| String of ascii * string
-
-val append : string -> string -> string
-
-val list_ascii_of_string : string -> ascii list
-
-module PositiveMap :
+module Trie :
  sig
-  type key = Big_int_Z.big_int
-
-  type 'a tree =
+  type 'a t =
   | Leaf
-  | Node of 'a tree * 'a option * 'a tree
-
-  type 'a t = 'a tree
+  | Node of 'a t * 'a option * 'a t
 
   val empty : 'a1 t
 
-  val find : key -> 'a1 t -> 'a1 option
+  val find : int -> 'a1 t -> 'a1 option
 
-  val add : key -> 'a1 -> 'a1 t -> 'a1 t
+  val add_f : int -> int -> 'a1 -> 'a1 t -> 'a1 t
+
+  val add : int -> 'a1 -> 'a1 t -> 'a1 t
  end
 
-val set_nth : 'a1 list -> int -> 'a1 -> 'a1 list
+val key : int -> int
 
-val key0 : int -> Big_int_Z.big_int
-
-type 'a vec = { vlen : int; vmap : 'a PositiveMap.t }
+type 'a vec = { vlen : int; vmap : 'a Trie.t }
 
 val vget : 'a1 vec -> int -> 'a1 option
 
@@ -361,7 +338,7 @@ val vpop : 'a1 vec -> 'a1 vec
 
 val vset : 'a1 vec -> int -> 'a1 -> 'a1 vec
 
-val take_acc : 'a1 PositiveMap.t -> int -> 'a1 list -> 'a1 list
+val take_acc : 'a1 Trie.t -> int -> 'a1 list -> 'a1 list
 
 val vlist : 'a1 vec -> 'a1 list
 
@@ -631,6 +608,23 @@ val m_repr : int
 type program = { classes : cls list; funcs : func list; meta : cmeta list;
                  rt : runtime }
 
+type ascii =
+| Ascii of bool * bool * bool * bool * bool * bool * bool * bool
+
+val n_of_digits : bool list -> Big_int_Z.big_int
+
+val n_of_ascii : ascii -> Big_int_Z.big_int
+
+val nat_of_ascii : ascii -> int
+
+type string =
+| EmptyString
+| String of ascii * string
+
+val append : string -> string -> string
+
+val list_ascii_of_string : string -> ascii list
+
 type value =
 | VInt of Big_int_Z.big_int
 | VBool of bool
@@ -643,7 +637,7 @@ type value =
 | VBytes of int list
 
 type store =
-  value PositiveMap.t
+  value Trie.t
   (* singleton inductive, whose constructor was mkstore *)
 
 val sget : store -> int -> value option
@@ -669,8 +663,7 @@ val ovals : sobj -> obj
 val osobj : obj -> sobj
 
 type heap = { ostore : sobj vec; out : value list list;
-              sites : int option vec; gs : value PositiveMap.t;
-              cur : exc option }
+              sites : int option vec; gs : value Trie.t; cur : exc option }
 
 val oget : heap -> int -> obj option
 

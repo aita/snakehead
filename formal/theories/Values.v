@@ -3,7 +3,7 @@
     What [Semantics] evaluates with: the values, a frame's store, the heap of objects, and the
     operations on them the interpreter's cases share. *)
 
-From Stdlib Require Import ZArith List Bool PrimFloat FMapPositive PeanoNat.
+From Stdlib Require Import ZArith List Bool PrimFloat PeanoNat.
 From Snakehead.Formal Require Import Syntax.
 From Snakehead.Formal Require Export Vec.
 Import ListNotations.
@@ -22,25 +22,25 @@ Inductive value : Type :=
 
 (** A function's frame: each local's value, or [None] while it is unassigned. A map by [key]
     (logarithmic time), read as a function: [st x]. *)
-Record store : Type := mkstore { smap : PositiveMap.t value }.
+Record store : Type := mkstore { smap : Trie.t value }.
 
-Definition sget (st : store) (x : nat) : option value := PositiveMap.find (key x) (smap st).
+Definition sget (st : store) (x : nat) : option value := Trie.find (key x) (smap st).
 Coercion sget : store >-> Funclass.
 
-Definition empty_store : store := mkstore (PositiveMap.empty value).
+Definition empty_store : store := mkstore Trie.empty.
 
 Definition update (st : store) (x : nat) (v : value) : store :=
-  mkstore (PositiveMap.add (key x) v (smap st)).
+  mkstore (Trie.add (key x) v (smap st)).
 
 Lemma sget_update st x v y : update st x v y = if Nat.eqb y x then Some v else st y.
 Proof.
   unfold sget, update; simpl. destruct (Nat.eqb y x) eqn:E.
-  - apply Nat.eqb_eq in E; subst. apply PositiveMap.gss.
-  - apply PositiveMap.gso. intros K. apply key_inj in K. apply Nat.eqb_neq in E. auto.
+  - apply Nat.eqb_eq in E; subst. apply Trie.gss, key_pos.
+  - apply Trie.gso; try apply key_pos. intros K. apply key_inj in K. apply Nat.eqb_neq in E. auto.
 Qed.
 
 Lemma sget_empty y : empty_store y = None.
-Proof. unfold sget, empty_store; simpl. apply PositiveMap.gempty. Qed.
+Proof. unfold sget, empty_store; simpl. reflexivity. Qed.
 
 (** What an object is: an instance of a class, or a list of [t]s. *)
 Inductive otag : Type :=
@@ -66,7 +66,7 @@ Record heap : Type := mkheap {
   ostore : vec sobj;
   out : list (list value);
   sites : vec (option nat);
-  gs : PositiveMap.t value;  (** the module variables, by [key] (a map: logarithmic time) *)
+  gs : Trie.t value;  (** the module variables, by [key] (a map: logarithmic time) *)
   cur : option exc;  (** the exception the innermost handler entered took *)
 }.
 
@@ -95,7 +95,7 @@ Proof. unfold oset, olist. rewrite vlist_set, map_set_nth, ovals_osobj. reflexiv
 Lemma vlen_oset h l o : vlen (oset h l o) = olen h.
 Proof. unfold oset, olen. apply vlen_set. Qed.
 
-Definition empty_heap : heap := mkheap vempty [] vempty (PositiveMap.empty value) None.
+Definition empty_heap : heap := mkheap vempty [] vempty Trie.empty None.
 
 Definition alloc (h : heap) (o : obj) (s : option nat) : heap :=
   mkheap (vpush (ostore h) (osobj o)) (out h) (vpush (sites h) s) (gs h) (cur h).
@@ -132,10 +132,10 @@ Definition set_cur (h : heap) (x : exc) : heap :=
   mkheap (ostore h) (out h) (sites h) (gs h) (Some x).
 
 Definition set_global (h : heap) (g : nat) (v : value) : heap :=
-  mkheap (ostore h) (out h) (sites h) (PositiveMap.add (key g) v (gs h)) (cur h).
+  mkheap (ostore h) (out h) (sites h) (Trie.add (key g) v (gs h)) (cur h).
 
 (** Module variable [g]'s value, or [None] while it is unassigned. *)
-Definition gget (h : heap) (g : nat) : option value := PositiveMap.find (key g) (gs h).
+Definition gget (h : heap) (g : nat) : option value := Trie.find (key g) (gs h).
 
 (** How an evaluation ends: a result, an exception (with the heap it left), fuel run out, or
     stuck. *)

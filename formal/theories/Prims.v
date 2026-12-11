@@ -312,12 +312,14 @@ Definition vlt (p : program) (d : nat) (h : heap) (a b : value) : option bool :=
 
 Definition cmp_vals (p : program) (h : heap) (op : cmpop) (a b : value) : outcome bool :=
   if (too_deep p depth h a || too_deep p depth h b)%bool then Stuck else
-  let fail := errm TypeError (msg (String.append "'" (String.append (cmpop_text op) "' not supported between instances of '")) ++
-                               type_name p h a ++ msg "' and '" ++ type_name p h b ++ msg "'") h in
   match op with
   | Eq => Ok (veqd p h a b)
   | NotEq => Ok (negb (veqd p h a b))
-  | _ => match vord p depth h op a b with Some r => Ok r | None => fail end
+  | _ => match vord p depth h op a b with
+         | Some r => Ok r
+         | None => errm TypeError (msg (String.append "'" (String.append (cmpop_text op) "' not supported between instances of '")) ++
+                                   type_name p h a ++ msg "' and '" ++ type_name p h b ++ msg "'") h
+         end
   end.
 
 (** ** Basic texts (the values whose [str()] needs no method) *)
