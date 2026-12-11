@@ -26,7 +26,7 @@ let canon (c : cls) = match c.origin with Some o -> o | None -> c
 
 let exc_index name =
   let rec go i = function [] -> None | (n, _) :: r -> if n = name then Some i else go (i + 1) r in
-  go 0 Semantic.Exceptions.classes
+  go 0 Semantic.Exceptions.numbered
 
 let exc_no name = match exc_index name with Some i -> i | None -> outside "the built-in exception %s" name
 let xb name = F.XB (exc_no name)
@@ -1288,10 +1288,67 @@ and builtin env ctx pre (x : expr) (b : builtin) args order =
       (* a dunder name: object's own attributes, which this does not list *)
       let dunder = xp (F.PCmp F.Eq0) [ xp F.PSlice [ nm; int 0; int 2; F.None_ ]; str "__" ] in
       let chain = List.fold_right (fun (t, body) rest -> [ F.If (t, body, rest) ]) (List.map field_case (layout k) @ others) fallback in
-      (class_test env k v, [ F.If (dunder, [ stuck ], chain) ]) in
+      (* a frozen dataclass's own __setattr__ refuses every name, before anything else *)
+      let frozen = raise_ (new_exc "FrozenInstanceError" [ F.Format [ str "cannot assign to field "; F.X (F.XShow true, [ nm ]) ] ]) in
+      (class_test env k v,
+       if op = "setattr" && k.dataclass && k.frozen then [ frozen ]
+       else if op = "setattr" && List.exists (fun (c : cls) -> c.frozen) (user_mro k) then [ stuck ]
+       else [ F.If (dunder, [ stuck ], chain) ]) in
     push pre (F.Assign (r, F.None_));
     push pre (List.fold_right (fun (t, body) rest -> F.If (t, body, [ rest ])) (List.map case ks) stuck);
     F.Local r
+  | Reflect ("set", _), { ty = TClass c0; _ } :: _ ->
+    (* reflect.set(o, name, value) as snakehead.reflect does it on CPython, a field of a plain
+       or an integer fixed-width type: by the object's own class, the deepest first *)
+    let vals = List.map (spill ctx pre) (vs ()) in
+    let v = List.nth vals 0 and nm = List.nth vals 1 and value = List.nth vals 2 in
+    let stuck = F.ExprStmt (F.Neg (F.Bool true)) in
+    let rec below (k : cls) = canon k :: List.concat_map below (canon k).subclasses in
+    let ks = List.filter (fun k -> try ignore (cls_index env k); true with Outside _ -> false) (below c0) in
+    let ks = List.stable_sort (fun a b -> Int.compare (List.length (user_mro b)) (List.length (user_mro a))) ks in
+    let is_ n = xp (F.PCmp F.Eq0) [ nm; str n ] in
+    let type_err parts = raise_ (new_exc "TypeError" [ F.Format parts ]) in
+    let case (k : cls) =
+      let ci = cls_index env k in
+      let mro = user_mro k in
+      let no_dict = raise_ (new_exc "AttributeError" [ F.Format [ str ("'" ^ k.cname ^ "' object has no attribute '"); nm;
+                                                                   str "' and no __dict__ for setting new attributes" ] ]) in
+      let absent = raise_ (new_exc "AttributeError" [ F.Format [ str ("'" ^ k.cname ^ "' object has no attribute '"); nm; str "'" ] ]) in
+      let unannotated = type_err [ str "'"; nm; str ("' of '" ^ k.cname ^ "' has no class-body annotation: reflect.get() and reflect.set() read annotated fields (M5)") ] in
+      let frozen = raise_ (new_exc "FrozenInstanceError" [ F.Format [ str "cannot assign to field '"; nm; str "'" ] ]) in
+      let all_dc = List.for_all (fun (c : cls) -> c.dataclass) mro in
+      let field_case (f : field) =
+        let fi = field_index k f in
+        let body =
+          if not all_dc || may_be_unset k f then [ stuck ]
+          else
+            let wrong text = type_err [ str ("field '" ^ f.fname ^ "' of '" ^ k.cname ^ "' takes " ^ text ^ ", not "); xp F.PTypeName [ value ] ] in
+            let store e = set_field k ci v fi f.fname e in
+            match f.fty with
+            | TInt -> [ F.If (xp (F.PTypeIs 0) [ value ], store value, [ wrong "int" ]) ]
+            | TBool -> [ F.If (xp (F.PTypeIs 1) [ value ], store value, [ wrong "bool" ]) ]
+            | TStr -> [ F.If (xp (F.PTypeIs 3) [ value ], store value, [ wrong "str" ]) ]
+            | TFloat -> [ F.If (xp (F.PTypeIs 2) [ value ], store value,
+                                [ F.If (xp (F.PTypeIs 0) [ value ], store (xp F.PToFloat [ value ]), [ wrong "float" ]) ]) ]
+            | TFixed fk when fk <> F32 && fk <> F64 ->
+              [ F.If (xp (F.PTypeIs 0) [ value ], store (wrap_fixed fk value), [ wrong (fixed_name fk) ]) ]
+            | _ -> [ stuck ] in
+        (is_ f.fname, body) in
+      let others = List.concat_map (fun (c : cls) ->
+          List.map (fun (m : meth) -> (is_ m.mname, [ unannotated ])) c.methods
+          @ List.map (fun (q : const) -> (is_ q.kname, [ unannotated ])) c.classvars) mro in
+      let dunder = F.And (xp (F.PCmp F.Lt0) [ int 4; F.Len nm ],
+                          F.And (xp (F.PCmp F.Eq0) [ xp F.PSlice [ nm; int 0; int 2; F.None_ ]; str "__" ],
+                                 xp (F.PCmp F.Eq0) [ xp F.PSlice [ nm; int (-2); F.None_; F.None_ ]; str "__" ])) in
+      let fields = if all_dc then List.map field_case (layout k) else [] in
+      let chain = List.fold_right (fun (t, body) rest -> [ F.If (t, body, rest) ]) (fields @ others) [ no_dict ] in
+      (class_test env k v,
+       if is_exc_class k || k.chost <> None || not all_dc then [ stuck ]
+       else if k.frozen then [ frozen ]
+       else if List.exists (fun (c : cls) -> c.frozen) mro then [ stuck ]
+       else [ F.If (dunder, [ absent ], chain) ]) in
+    push pre (List.fold_right (fun (t, body) rest -> F.If (t, body, [ rest ])) (List.map case ks) stuck);
+    F.None_
   | Reflect ((("get" | "get_optional") as op), Some t), { ty = TClass c0; _ } :: _
     when (match t with TInt | TBool | TFloat | TStr -> true | _ -> false) ->
     (* reflect.get(o, name, t) of a field of a plain type, as snakehead.reflect answers it on

@@ -112,7 +112,8 @@ Definition builtin_bases : list (list nat) := [
   [54; 1; 0]  (* 62 RuntimeWarning *);
   [54; 1; 0]  (* 63 SyntaxWarning *);
   [54; 1; 0]  (* 64 UnicodeWarning *);
-  [54; 1; 0]  (* 65 UserWarning *)
+  [54; 1; 0]  (* 65 UserWarning *);
+  [11; 1; 0]  (* 66 FrozenInstanceError (dataclasses') *)
 ].
 Abbreviation BaseException := (XB 0).
 Abbreviation Exception := (XB 1).

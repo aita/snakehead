@@ -2435,7 +2435,11 @@ let builtin_bases =
     (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
     (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
     0)))))))))))))))))))))))))))))))))))))))))))))))))))))) :: ((Stdlib.Int.succ
-    0) :: (0 :: []))) :: [])))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
+    0) :: (0 :: []))) :: (((Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+    (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+    (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+    0))))))))))) :: ((Stdlib.Int.succ
+    0) :: (0 :: []))) :: []))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
 
 (** val nats_beq : int list -> int list -> bool **)
 

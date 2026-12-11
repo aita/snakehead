@@ -999,7 +999,7 @@ let fmt_check (spec : int list) (kind : int) : int * int list =
 
 let fmt_with f spec x = match parse_spec (utf_8 spec) with Some sp -> Option.map cps (f sp x) | None -> None
 
-let exc_names = Array.of_list (List.map fst Semantic.Exceptions.classes)
+let exc_names = Array.of_list (List.map fst Semantic.Exceptions.numbered)
 let bname n = if n < Array.length exc_names then cps exc_names.(n) else cps "Exception"
 
 (* An int as the nearest float, ties to even. *)
