@@ -1552,7 +1552,7 @@ Definition eval_prim (p : program) (op : prim) (vs : list value) (h : heap) : ou
     | Some n => let k := Z.to_nat n - length s in
                 Ok (VStr (if Nat.eqb side 0 then s ++ repeat f k
                           else if Nat.eqb side 1 then repeat f k ++ s
-                          else let left := Nat.div k 2 + (if Nat.odd k && Nat.odd (length s) then 1 else 0) in
+                          else let left := Nat.div k 2 + (if Nat.odd k && Nat.odd (Z.to_nat n) then 1 else 0) in
                                  repeat f left ++ s ++ repeat f (k - left)), h)
     | None => Stuck
     end

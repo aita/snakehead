@@ -135,8 +135,8 @@ reference counting).
 
 `tests/formal_test.py --corpus` runs every test program under both and compares their output and
 exit code. CPython runs each program with `cpython-compat/` on its path (the `snakehead`
-module as plain Python), as `tests/corpus_test.py` does. The corpus (527 programs) gives: 348
-identical to CPython, 161 not run, 18 rejected by the compiler's checker (programs the compiler
+module as plain Python), as `tests/corpus_test.py` does. The corpus (527 programs) gives: 358
+identical to CPython, 151 not run, 18 rejected by the compiler's checker (programs the compiler
 refuses, exit 1), none different.
 The interpreter is the reference semantics, not a fast one: its frames and heap are lists, so a
 program building a million-element list is not run (out of time).

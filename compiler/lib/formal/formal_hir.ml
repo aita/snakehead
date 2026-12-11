@@ -22104,7 +22104,7 @@ let eval_prim p op vs h =
                                               (Nat.div k (Stdlib.Int.succ
                                                 (Stdlib.Int.succ 0)))
                                               (if (&&) (Nat.odd k)
-                                                    (Nat.odd (length s))
+                                                    (Nat.odd (Z.to_nat n0))
                                                then Stdlib.Int.succ 0
                                                else 0)
                                           in

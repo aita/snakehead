@@ -951,6 +951,26 @@ and builtin env ctx pre (x : expr) (b : builtin) args order =
       bin F.Add a (bin F.Mult (bin F.FloorDiv (bin F.Sub (bin F.Sub z a) sgn) st) st)
     | _ -> outside "RangeLast")
   | WrapFixed k, [ _ ] -> wrap_fixed k (List.hd (vs ()))
+  | PowMod, [ _; _; _ ] -> (
+    match vs () with
+    | [ a; b; m ] ->
+      (* pow(a, b, m), b >= 0: square and multiply; a negative b (a modular inverse) is not
+         modelled *)
+      let a = spill ctx pre a and b = spill ctx pre b and m = spill ctx pre m in
+      let r = fresh ctx and base = fresh ctx and e = fresh ctx in
+      let bin op x y = xp (F.PBin op) [ x; y ] in
+      push pre (F.If (xp (F.PCmp F.Eq0) [ m; int 0 ], [ raise_ (new_exc "ValueError" [ str "pow() 3rd argument cannot be 0" ]) ], []));
+      push pre (F.If (xp (F.PCmp F.Lt0) [ b; int 0 ], [ F.ExprStmt (F.Neg (F.Bool true)) ], []));
+      push pre (F.Assign (r, int 1));
+      push pre (F.Assign (base, bin F.Mod a m));
+      push pre (F.Assign (e, b));
+      push pre (F.While (xp (F.PCmp F.Gt0) [ F.Local e; int 0 ],
+                         [ F.If (xp (F.PCmp F.Eq0) [ bin F.BitAnd (F.Local e) (int 1); int 1 ],
+                                 [ F.Assign (r, bin F.Mod (bin F.Mult (F.Local r) (F.Local base)) m) ], []);
+                           F.Assign (base, bin F.Mod (bin F.Mult (F.Local base) (F.Local base)) m);
+                           F.Assign (e, bin F.RShift (F.Local e) (int 1)) ]));
+      bin F.Mod (F.Local r) m
+    | _ -> assert false)
   | StoreFixed F64, [ _ ] -> xp F.PToFloat [ List.hd (vs ()) ]
   | Runtime, _ -> runtime env ctx pre x b args order vs
   | k, _ -> outside "the built-in %s" (bk_name { b with bk = k })
@@ -1144,6 +1164,25 @@ and runtime env ctx pre (x : expr) (b : builtin) args order vs =
       | "snakehead::to_tuple", [ a ] -> xp F.PTupleOf [ a ]
       | "snakehead::set_of", [ a ] -> xp F.PSetOf [ a ]
       | ("snakehead::format_int" | "snakehead::format_float" | "snakehead::format_str"), [ v; s ] -> xp F.PFormat [ v; s ]
+      | "snakehead::format_bool", [ v; s ] ->
+        (* bool.__format__: str(b) for an empty spec, else int's *)
+        let v = spill ctx pre v and s = spill ctx pre s in
+        F.IfExp (xp (F.PCmp F.Eq0) [ s; str "" ], F.X (F.XShow false, [ v ]), xp F.PFormat [ v; s ])
+      | "snakehead::time::sleep", [ t ] ->
+        let t = spill ctx pre t in
+        push pre (F.If (xp (F.PCmp F.Lt0) [ t; int 0 ], [ raise_ (new_exc "ValueError" [ str "sleep length must be non-negative" ]) ], []));
+        (* past a 64-bit count of nanoseconds: CPython's OverflowError (its text by the type);
+           a nan is not modelled *)
+        let ns = xp (F.PBin F.Mult) [ t; F.Int (Z.of_int 1000000000) ] in
+        (match args with
+         | [ { ty = TInt; _ } ] ->
+           push pre (F.If (xp (F.PCmp F.Gt0) [ ns; F.Int (Z.of_string "9223372036854775807") ],
+                           [ raise_ (new_exc "OverflowError" [ str "timestamp too large to convert to C PyTime_t" ]) ], []))
+         | _ ->
+           push pre (F.If (xp (F.PCmp F.NotEq) [ t; t ], [ F.ExprStmt (F.Neg (F.Bool true)) ], []));
+           push pre (F.If (xp (F.PCmp F.GtE) [ ns; F.X (F.XFloat 9.223372036854775808e18, []) ],
+                           [ raise_ (new_exc "OverflowError" [ str "timestamp out of range for platform time_t" ]) ], [])));
+        F.None_
       | "snakehead::system_exit", [ a ] ->
         (* sys.exit(None) (and sys.exit()): SystemExit(), no args, as CPython's *)
         let a = spill ctx pre a in
@@ -1169,6 +1208,11 @@ and runtime env ctx pre (x : expr) (b : builtin) args order vs =
         | ("floor" | "ceil" | "trunc"), [ a ] ->
           let k = match n with "floor" -> 15 | "ceil" -> 16 | _ -> 22 in
           if x.ty = TInt then xp F.PIntOf [ xp (F.PFloatOp k) [ xp F.PToFloat [ a ] ] ] else xp (F.PFloatOp k) [ a ]
+        | ("isnan" | "isinf" | "isfinite"), [ a ] ->
+          let t = spill ctx pre (xp F.PToFloat [ a ]) in
+          let nan = xp (F.PCmp F.NotEq) [ t; t ] in
+          let inf = xp (F.PCmp F.Eq0) [ xp F.PAbs [ t ]; F.X (F.XFloat Float.infinity, []) ] in
+          (match n with "isnan" -> nan | "isinf" -> inf | _ -> xp F.PNot [ F.Or (nan, inf) ])
         | _ -> (
           match List.assoc_opt n Runtime.float_ops with
           | Some k -> xp (F.PFloatOp k) (List.map (fun a -> xp F.PToFloat [ a ]) xs)
