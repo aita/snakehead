@@ -331,7 +331,7 @@ let str_ops =
 (* -- format specifications ------------------------------------------------------------ *)
 
 type spec = {
-  fill : string; align : char option; sign : char; zero : bool; alt : bool; width : int;
+  fill : string; fill_given : bool; align : char option; sign : char; zero : bool; alt : bool; width : int;
   group : char option; prec : int option; typ : char option;
 }
 
@@ -341,14 +341,14 @@ let parse_spec (s : string) : spec option =
   let peek k = if !i + k < n then Some s.[!i + k] else None in
   let is_align c = c = '<' || c = '>' || c = '^' || c = '=' in
   (* the fill may be any character, possibly several bytes long *)
-  let fill, align =
+  let fill, fill_given, align =
     if n > 0 then
       let d = String.get_utf_8_uchar s 0 in
       let l = Uchar.utf_decode_length d in
-      if l < n && is_align s.[l] then (let f = String.sub s 0 l in i := l + 1; (f, Some s.[l]))
-      else if is_align s.[0] then (incr i; (" ", Some s.[0]))
-      else (" ", None)
-    else (" ", None) in
+      if l < n && is_align s.[l] then (let f = String.sub s 0 l in i := l + 1; (f, true, Some s.[l]))
+      else if is_align s.[0] then (incr i; (" ", false, Some s.[0]))
+      else (" ", false, None)
+    else (" ", false, None) in
   let sign = match peek 0 with Some ('+' | '-' | ' ' as c) -> incr i; c | _ -> '-' in
   if peek 0 = Some 'z' then incr i;
   let alt = peek 0 = Some '#' in
@@ -366,12 +366,13 @@ let parse_spec (s : string) : spec option =
   | None -> None
   | Some prec ->
     let typ = if !i < n then (let c = s.[!i] in incr i; Some c) else None in
-    if !i <> n then None else Some { fill; align; sign; zero; alt; width; group; prec; typ }
+    if !i <> n then None else Some { fill; fill_given; align; sign; zero; alt; width; group; prec; typ }
 
 let utf8_len s = List.length (code_points s)
 
 let pad sp ~default_align ~(sign : string) (body : string) =
-  let fill, align = if sp.zero && sp.align = None then ("0", '=') else (sp.fill, Option.value sp.align ~default:default_align) in
+  (* the 0 flag: 0 as the fill where none is given ('=' where no alignment is) *)
+  let fill, align = if sp.zero && not sp.fill_given then ("0", Option.value sp.align ~default:'=') else (sp.fill, Option.value sp.align ~default:default_align) in
   let len = utf8_len sign + utf8_len body in
   let k = max 0 (sp.width - len) in
   let rep m = String.concat "" (List.init m (fun _ -> fill)) in

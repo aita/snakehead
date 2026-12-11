@@ -918,7 +918,12 @@ Definition contains (p : program) (h : heap) (x c : value) : outcome bool :=
   end
   end.
 
+(** A text that failed to parse: when it has a non-ASCII character (other scripts' digits and
+    spaces, which CPython accepts) the parse is not modelled. *)
+Definition non_ascii (s : list nat) : bool := existsb (fun c => Nat.leb 128 c) s.
+
 Definition int_error {A : Type} (p : program) (s : list nat) (base : Z) (h : heap) : outcome A :=
+  if non_ascii s then Stuck else
   errm ValueError (msg "invalid literal for int() with base " ++ show_int base ++ msg ": " ++ str_repr p s) h.
 
 Definition list_obj (h : heap) (v : value) : option (nat * ty * list value) :=
@@ -1179,7 +1184,7 @@ Definition eval_prim (p : program) (op : prim) (vs : list value) (h : heap) : ou
     match a with
     | VStr s => match float_parse (rt p) s with
                 | Some f => Ok (VFloat f, h)
-                | None => errm ValueError (msg "could not convert string to float: " ++ str_repr p s) h
+                | None => if non_ascii s then Stuck else errm ValueError (msg "could not convert string to float: " ++ str_repr p s) h
                 end
     | _ => match tofl p a with Some f => Ok (VFloat f, h) | None => Stuck end
     end

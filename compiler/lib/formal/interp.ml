@@ -44,6 +44,7 @@ type key =
   | KGenM of meth  (* a generator method's *)
   | KEnumStr of enum_  (* str() of an Enum's member: Color.RED *)
   | KEnumRepr of enum_  (* repr(): <Color.RED: 1> *)
+  | KFlagOf of enum_  (* a Flag's value of an int: its member, or the combination's (made once) *)
   | KDataRepr of cls  (* a dataclass's __repr__ where a field may not be set *)
   | KDataEq of cls  (* its __eq__ *)
 
@@ -59,7 +60,7 @@ let same_key a b =
   | KDefault a, KDefault b -> a = b
   | KGenF f, KGenF g -> f == g
   | KGenM m, KGenM n -> m == n
-  | KEnumStr a, KEnumStr b | KEnumRepr a, KEnumRepr b -> a == b
+  | KEnumStr a, KEnumStr b | KEnumRepr a, KEnumRepr b | KFlagOf a, KFlagOf b -> a == b
   | KDataRepr c, KDataRepr d | KDataEq c, KDataEq d -> c == d
   | _ -> false
 
@@ -82,7 +83,7 @@ let index_of eq x l =
 (* An Enum (a plain one: its members are objects, fields name and value, compared by identity):
    its class's index, after the user classes, and the global holding its members' list. *)
 let enum_index env (e : enum_) =
-  (match e.ekind with EPlain -> () | _ -> outside "an IntEnum, StrEnum or Flag");
+  ignore e.ekind;
   match index_of (fun a (b, _) -> a == b) e env.enums with
   | Some i -> List.length env.classes + i
   | None ->
@@ -466,6 +467,16 @@ let handling env ctx (x : F.expr) (body : F.stmt list) : F.stmt list =
 let enum_global env i =
   global env { (Semantic.Check.new_var (Printf.sprintf "$enum%d" i) (TList TNone)) with vglobal = Some "$" }
 
+(* A Flag's values made so far, by value (CPython's _value2member_map_): its members first. *)
+let flags_global env i =
+  global env { (Semantic.Check.new_var (Printf.sprintf "$flags%d" i) (TDict (TNone, TNone))) with vglobal = Some "$" }
+
+let flag_value (e : enum_) k = match snd (List.nth e.members k) with EInt v -> Z.of_int64 v | EStr _ -> Z.zero
+let flag_mask (e : enum_) = List.fold_left (fun acc (_, v) -> match v with EInt k -> Z.logor acc (Z.of_int64 k) | EStr _ -> acc) Z.zero e.members
+let canonical_index (e : enum_) =
+  List.filteri (fun _ (_, v) -> match v with EInt k -> k > 0L && Int64.logand k (Int64.sub k 1L) = 0L | EStr _ -> false) e.members
+  |> List.map (fun m -> Option.get (index_of ( == ) m e.members))
+
 let rec expr env ctx (pre : pre) (x : expr) : F.expr =
   match x.e with
   | Int n -> F.Int (Z.of_int64 n)
@@ -490,6 +501,10 @@ let rec expr env ctx (pre : pre) (x : expr) : F.expr =
     | [ o ] -> F.Field (o, cls_index env c, i)
     | _ -> assert false)
   | Call (callee, args, order) -> call env ctx pre x callee args order
+  | Arith (op, a, b) when (match x.ty with TEnum e -> is_flag e | _ -> false) ->
+    let e = match x.ty with TEnum e -> e | _ -> assert false in
+    let ci = enum_index env e in
+    two env ctx pre (fun a b -> F.Call (F.Func (fidx env (KFlagOf e)), [ xp (F.PBin (binop op)) [ F.Field (a, ci, 1); F.Field (b, ci, 1) ] ])) a b
   | Arith (op, a, b) -> (
     match ((op : Syntax.Ast.binop), a.ty, b.ty) with
     | _, TFixed F32, _ | _, _, TFixed F32 -> outside "the type f32"
@@ -656,6 +671,12 @@ let rec expr env ctx (pre : pre) (x : expr) : F.expr =
     let i = enum_index env e in
     xp F.PGetItem [ F.Global (enum_global env i); int k ]
   | Bytes b -> xp F.PBytes [ F.Str (List.init (String.length b) (fun i -> Char.code b.[i])) ]
+
+(* a op b of two values of a Flag: the combination's value *)
+and flag_arith env ctx pre (en : enum_) op a b =
+  let ci = enum_index env en in
+  let a = spill ctx pre a in
+  F.Call (F.Func (fidx env (KFlagOf en)), [ xp (F.PBin (binop op)) [ F.Field (a, ci, 1); F.Field (b, ci, 1) ] ])
 
 and read_var env ctx (v : var) =
   if v.vglobal <> None then F.Global (global env v)
@@ -854,7 +875,32 @@ and builtin env ctx pre (x : expr) (b : builtin) args order =
     | _ -> outside "the generator operation %s" op)
   | EnumName, [ { ty = TEnum e; _ } ] -> F.Field (List.hd (vs ()), enum_index env e, 0)
   | EnumValue, [ { ty = TEnum e; _ } ] -> F.Field (List.hd (vs ()), enum_index env e, 1)
+  | EnumAll e, _ when is_flag e ->
+    let g = F.Global (enum_global env (enum_index env e)) in
+    F.ListLit (F.TNone, List.map (fun k -> xp F.PGetItem [ g; int k ]) (canonical_index e))
   | EnumAll e, _ -> xp F.PListOf [ F.Global (enum_global env (enum_index env e)) ]
+  | EnumOf e, [ _ ] when is_flag e ->
+    let v = spill ctx pre (List.hd (vs ())) in
+    let mask = flag_mask e in
+    let bad = if e.ekind = EIntFlag then xp (F.PCmp F.Lt0) [ v; int 0 ]
+      else xp (F.PCmp F.NotEq) [ xp (F.PBin F.BitAnd) [ v; F.Int (Z.lognot mask) ]; int 0 ] in
+    (* IntFlag: a negative value's ValueError; Flag (boundary STRICT): with the value's bits and
+       the members', as wide as the wider (a negative value's sign bits are not modelled) *)
+    let head = F.Format [ str (Printf.sprintf "<flag '%s'> invalid value " e.ename); F.X (F.XShow false, [ v ]) ] in
+    let err = if e.ekind = EIntFlag then [ raise_ (new_exc "ValueError" [ head ]) ]
+      else begin
+        let w = fresh ctx and t = fresh ctx in
+        let spec = F.Format [ str "0"; F.X (F.XShow false, [ F.Local w ]); str "b" ] in
+        [ F.If (xp (F.PCmp F.Lt0) [ v; int 0 ], [ F.ExprStmt (F.Neg (F.Bool true)) ], []);
+          F.Assign (t, xp F.PMax [ xp F.PTuple [ v; F.Int mask ] ]);
+          F.Assign (w, int 0);
+          F.While (xp (F.PCmp F.NotEq) [ F.Local t; int 0 ],
+                   [ F.Assign (t, xp (F.PBin F.RShift) [ F.Local t; int 1 ]); F.Assign (w, xp (F.PBin F.Add) [ F.Local w; int 1 ]) ]);
+          raise_ (new_exc "ValueError" [ F.Format [ head; str "\n    given 0b0 "; xp F.PFormat [ v; spec ];
+                                                    str "\n  allowed 0b0 "; xp F.PFormat [ F.Int mask; spec ] ] ]) ]
+      end in
+    push pre (F.If (bad, err, []));
+    F.Call (F.Func (fidx env (KFlagOf e)), [ v ])
   | (EnumOf e | EnumNamed e), [ _ ] ->
     let ci = enum_index env e in
     let by_name = match b.bk with EnumNamed _ -> true | _ -> false in
@@ -1168,6 +1214,57 @@ and runtime env ctx pre (x : expr) (b : builtin) args order vs =
         (* bool.__format__: str(b) for an empty spec, else int's *)
         let v = spill ctx pre v and s = spill ctx pre s in
         F.IfExp (xp (F.PCmp F.Eq0) [ s; str "" ], F.X (F.XShow false, [ v ]), xp F.PFormat [ v; s ])
+      | "enum_invert_", [ a ] -> (
+        match x.ty with
+        | TEnum e ->
+          let ci = enum_index env e in
+          let v = spill ctx pre (F.Field (a, ci, 1)) in
+          let mask = F.Int (flag_mask e) in
+          let r = if e.ekind = EIntFlag then begin
+              (* its bits flipped up to the highest of its members' and its own *)
+              let all = fresh ctx and top = fresh ctx in
+              push pre (F.Assign (top, xp F.PMax [ xp F.PTuple [ mask; v ] ]));
+              push pre (F.Assign (all, int 0));
+              push pre (F.While (xp (F.PCmp F.Lt0) [ F.Local all; F.Local top ],
+                                 [ F.Assign (all, xp (F.PBin F.BitOr) [ xp (F.PBin F.LShift) [ F.Local all; int 1 ]; int 1 ]) ]));
+              xp (F.PBin F.BitXor) [ F.Local all; v ]
+            end else xp (F.PBin F.BitXor) [ v; mask ] in
+          F.Call (F.Func (fidx env (KFlagOf e)), [ r ])
+        | _ -> outside "~ of a %s" (ty_name x.ty))
+      | "enum_contains_", [ w; pt ] -> (
+        match args with
+        | { ty = TEnum e; _ } :: _ ->
+          let ci = enum_index env e in
+          let pv = spill ctx pre (F.Field (pt, ci, 1)) in
+          xp (F.PCmp F.Eq0) [ xp (F.PBin F.BitAnd) [ F.Field (w, ci, 1); pv ]; pv ]
+        | _ -> assert false)
+      | "enum_name_or_none_", [ a ] -> (
+        match args with [ { ty = TEnum e; _ } ] -> F.Field (a, enum_index env e, 0) | _ -> assert false)
+      | "enum_bit_count_", [ a ] -> (
+        match args with
+        | [ { ty = TEnum e; _ } ] ->
+          let b = fresh ctx and n = fresh ctx in
+          push pre (F.Assign (b, F.Field (a, enum_index env e, 1)));
+          push pre (F.Assign (n, int 0));
+          push pre (F.While (xp (F.PCmp F.NotEq) [ F.Local b; int 0 ],
+                             [ F.Assign (b, xp (F.PBin F.BitAnd) [ F.Local b; xp (F.PBin F.Sub) [ F.Local b; int 1 ] ]);
+                               F.Assign (n, xp (F.PBin F.Add) [ F.Local n; int 1 ]) ]));
+          F.Local n
+        | _ -> assert false)
+      | "enum_value_members_", [ a ] -> (
+        match args with
+        | [ { ty = TEnum e; _ } ] ->
+          let ci = enum_index env e in
+          let v = spill ctx pre (F.Field (a, ci, 1)) in
+          let l = fresh ctx in
+          push pre (F.Assign (l, F.ListLit (F.TNone, [])));
+          List.iter (fun k ->
+              let mv = F.Int (flag_value e k) in
+              push pre (F.If (xp (F.PCmp F.Eq0) [ xp (F.PBin F.BitAnd) [ v; mv ]; mv ],
+                              [ F.ExprStmt (xp F.PAppend [ F.Local l; xp F.PGetItem [ F.Global (enum_global env ci); int k ] ]) ], [])))
+            (canonical_index e);
+          F.Local l
+        | _ -> assert false)
       | "snakehead::time::sleep", [ t ] ->
         let t = spill ctx pre t in
         push pre (F.If (xp (F.PCmp F.Lt0) [ t; int 0 ], [ raise_ (new_exc "ValueError" [ str "sleep length must be non-negative" ]) ], []));
@@ -1385,6 +1482,7 @@ and stmt env ctx (s : stmt) : F.stmt list =
     let cur = read_var env ctx v in
     let e = expr env ctx pre x in
     (match v.vty with
+     | TEnum en when is_flag en -> fin [ assign env ctx v (flag_arith env ctx pre en op cur e) ]
      | TFixed F32 -> outside "the type f32"
      | TFixed _ -> fin [ assign env ctx v (keep_fixed v.vty (arith op cur e)) ]
      | _ ->
@@ -1403,7 +1501,12 @@ and stmt env ctx (s : stmt) : F.stmt list =
     let o = spill ctx pre (expr env ctx pre o) in
     let cur = if may_be_unset c f then checked_field env ctx pre o c f else F.Field (o, ci, fi) in
     let e = expr env ctx pre x in
-    (match in_place ctx f.fty op (spill ctx pre cur) e with
+    (match f.fty with
+    | TEnum en when is_flag en ->
+      let t = fresh ctx in
+      fin (F.Assign (t, flag_arith env ctx pre en op cur e) :: set_field c ci o fi f.fname (F.Local t))
+    | _ ->
+    match in_place ctx f.fty op (spill ctx pre cur) e with
      | Some st -> fin st
      | None ->
        let t = fresh ctx in
@@ -1421,6 +1524,7 @@ and stmt env ctx (s : stmt) : F.stmt list =
     let e = expr env ctx pre x in
     let cur = xp F.PGetItem [ l; i ] in
     (match elt with
+     | TEnum en when is_flag en -> fin [ F.ExprStmt (xp F.PSetItem [ l; i; flag_arith env ctx pre en op cur e ]) ]
      | TList _ | TSet _ | TDict _ -> (
        let c = spill ctx pre cur in
        match in_place ctx elt op c e with
@@ -2050,12 +2154,49 @@ and translate_plain env (k : key) : F.func =
   | KEnumStr e ->
     let ci = enum_index env e in
     { F.fparams = [ F.TNone ]; fextra = []; fret = F.TNone;
-      fbody = [ F.Return (Some (F.Format [ str (e.ename ^ "."); F.Field (F.Local 0, ci, 0) ])) ] }
+      fbody = [ F.Return (Some (match e.ekind with
+          (* IntEnum, StrEnum and IntFlag: str() is the value's (3.11 on) *)
+          | EIntEnum | EStrEnum | EIntFlag -> F.X (F.XShow false, [ F.Field (F.Local 0, ci, 1) ])
+          | EFlag ->
+            F.IfExp (xp F.PIs [ F.Field (F.Local 0, ci, 0); F.None_ ],
+                     F.Format [ str (e.ename ^ "("); F.X (F.XShow false, [ F.Field (F.Local 0, ci, 1) ]); str ")" ],
+                     F.Format [ str (e.ename ^ "."); F.Field (F.Local 0, ci, 0) ])
+          | _ -> F.Format [ str (e.ename ^ "."); F.Field (F.Local 0, ci, 0) ])) ] }
   | KEnumRepr e ->
     let ci = enum_index env e in
     { F.fparams = [ F.TNone ]; fextra = []; fret = F.TNone;
-      fbody = [ F.Return (Some (F.Format [ str ("<" ^ e.ename ^ "."); F.Field (F.Local 0, ci, 0); str ": ";
-                                           F.X (F.XShow true, [ F.Field (F.Local 0, ci, 1) ]); str ">" ])) ] }
+      fbody = [ F.Return (Some (if is_flag e then
+          F.Format [ str ("<" ^ e.ename);
+                     F.IfExp (xp F.PIs [ F.Field (F.Local 0, ci, 0); F.None_ ], str "", F.Format [ str "."; F.Field (F.Local 0, ci, 0) ]);
+                     str ": "; F.X (F.XShow false, [ F.Field (F.Local 0, ci, 1) ]); str ">" ]
+        else F.Format [ str ("<" ^ e.ename ^ "."); F.Field (F.Local 0, ci, 0); str ": ";
+                        F.X (F.XShow true, [ F.Field (F.Local 0, ci, 1) ]); str ">" ])) ] }
+  | KFlagOf e ->
+    (* the value's member, or a new combination named by its members of one bit in the order
+       of their bits (bits no member has as a number); None when it has none of their bits *)
+    let ci = enum_index env e in
+    let d = F.Global (flags_global env ci) in
+    let r = 1 and parts = 2 and rest = 3 in
+    let bits = List.sort (fun a b -> Z.compare (fst a) (fst b))
+        (List.filter_map (fun k -> let v = flag_value e k in
+                           (* the first member of that value *)
+                           if index_of (fun a (_, b) -> (match b with EInt x -> Z.equal (Z.of_int64 x) a | _ -> false)) v e.members = Some k
+                           then Some (v, fst (List.nth e.members k)) else None) (canonical_index e)) in
+    let band a b = xp (F.PBin F.BitAnd) [ a; b ] in
+    let name = [ F.Assign (parts, F.ListLit (F.TNone, [])); F.Assign (rest, F.Local 0) ]
+               @ List.map (fun (bv, n) ->
+                   F.If (xp (F.PCmp F.NotEq) [ band (F.Local 0) (F.Int bv); int 0 ],
+                         [ F.ExprStmt (xp F.PAppend [ F.Local parts; str n ]);
+                           F.Assign (rest, band (F.Local rest) (F.Int (Z.lognot bv))) ], [])) bits
+               @ [ F.If (xp (F.PCmp F.NotEq) [ F.Local rest; int 0 ],
+                         [ F.ExprStmt (xp F.PAppend [ F.Local parts; F.X (F.XShow false, [ F.Local rest ]) ]) ], []) ] in
+    let made = F.IfExp (xp (F.PCmp F.Eq0) [ F.Local rest; F.Local 0 ], F.None_, xp F.PJoin [ str "|"; F.Local parts ]) in
+    { F.fparams = [ F.TNone ]; fextra = [ F.TNone; F.TNone; F.TNone ]; fret = F.TNone;
+      fbody = [ F.Assign (r, xp F.PDGet [ d; F.Local 0; F.None_ ]);
+                F.If (xp F.PIs [ F.Local r; F.None_ ],
+                      name @ [ F.Assign (r, F.Call (F.Ctor (ci, 0), [ made; F.Local 0 ]));
+                               F.ExprStmt (xp F.PSetItem [ d; F.Local 0; F.Local r ]) ], []);
+                F.Return (Some (F.Local r)) ] }
   | KDataRepr c ->
     let ctx = new_ctx (Some 0) in
     ignore (fresh ctx);
@@ -2282,7 +2423,14 @@ let run (p : program) : string * outcome =
             F.SetGlobal (enum_global env ci,
                          F.ListLit (F.TNone, List.map (fun (n, v) ->
                              F.Call (F.Ctor (ci, 0), [ str n; (match v with EInt k -> F.Int (Z.of_int64 k) | EStr t -> str t) ])) e.members)))
-            env.enums in
+            env.enums
+          @ List.concat (List.mapi (fun i (e, _) ->
+              if not (is_flag e) then [] else
+              let ci = List.length classes + i in
+              let d = F.Global (flags_global env ci) in
+              F.SetGlobal (flags_global env ci, xp F.PDict [])
+              :: List.mapi (fun k _ -> F.ExprStmt (xp F.PSetDefault [ d; F.Int (flag_value e k); xp F.PGetItem [ F.Global (enum_global env ci); int k ] ])) e.members)
+              env.enums) in
         (* the entry: the depth and the initialisations' flags set, then the start *)
         let d = depth_global env in
         let entry = env.next in

@@ -909,6 +909,8 @@ val del_item : program -> heap -> value -> value -> (value * heap) outcome
 
 val contains : program -> heap -> value -> value -> bool outcome
 
+val non_ascii : int list -> bool
+
 val int_error :
   program -> int list -> Big_int_Z.big_int -> heap -> 'a1 outcome
 
