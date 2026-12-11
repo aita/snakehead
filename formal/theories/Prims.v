@@ -702,6 +702,10 @@ Definition bin_op (p : program) (h : heap) (op : binop) (a b : value) : outcome 
   | Mult, VBytes x, VInt n | Mult, VInt n, VBytes x =>
     (** a result too large for the machine: CPython's MemoryError depends on it, not modelled *)
     if Z.ltb big_size (Z.of_nat (length x) * n) then Stuck else Ok (VBytes (repeat_list x (times n)), h)
+  (** bool's own &, | and ^: a bool *)
+  | BitAnd, VBool x, VBool y => Ok (VBool (andb x y), h)
+  | BitOr, VBool x, VBool y => Ok (VBool (orb x y), h)
+  | BitXor, VBool x, VBool y => Ok (VBool (xorb x y), h)
   | Add, VStr x, VStr y => Ok (VStr (x ++ y), h)
   | Add, VTuple x, VTuple y => Ok (VTuple (x ++ y), h)
   | Mult, VStr x, VInt n => Ok (VStr (repeat_list x (times n)), h)

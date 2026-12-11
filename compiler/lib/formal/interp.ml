@@ -46,6 +46,8 @@ type key =
   | KEnumRepr of enum_  (* repr(): <Color.RED: 1> *)
   | KTdRepr of cls  (* a TypedDict's repr: a dict's, in the order of its keys *)
   | KTdEq of cls  (* its ==: a dict's *)
+  | KIterGen of string * int  (* an iterator object's resume function: a list's, or map, zip,
+                                enumerate of n sources (each an iterator object) *)
   | KF32  (* f32(x): x rounded to the nearest float32, an OverflowError beyond its range *)
   | KFlagOf of enum_  (* a Flag's value of an int: its member, or the combination's (made once) *)
   | KDataRepr of cls  (* a dataclass's __repr__ where a field may not be set *)
@@ -66,6 +68,7 @@ let same_key a b =
   | KEnumStr a, KEnumStr b | KEnumRepr a, KEnumRepr b | KFlagOf a, KFlagOf b -> a == b
   | KTdRepr c, KTdRepr d | KTdEq c, KTdEq d -> c == d
   | KF32, KF32 -> true
+  | KIterGen (a, n), KIterGen (b, m) -> a = b && n = m
   | KDataRepr c, KDataRepr d | KDataEq c, KDataEq d -> c == d
   | _ -> false
 
@@ -836,7 +839,7 @@ and call env ctx pre (x : expr) callee args order =
 and builtin env ctx pre (x : expr) (b : builtin) args order =
   (* a generator object is a list underneath: a built-in other than these would take it as one *)
   (match b.bk with
-   | GenOp _ | IterOp "iter" -> ()
+   | GenOp _ | IterOp ("iter" | "map" | "zip" | "enumerate") -> ()
    | _ when List.exists (fun (a : expr) -> is_gen a.ty) args -> outside "a built-in of a generator value (%s)" (bk_name b)
    | _ -> ());
   let vs () = ordered env ctx pre (fun xs -> xp F.PTuple xs) args order None |> (function F.X (_, xs) -> xs | _ -> assert false) in
@@ -898,9 +901,26 @@ and builtin env ctx pre (x : expr) (b : builtin) args order =
   | AnyIs t, [ a ] -> let v = spill ctx pre (expr env ctx pre a) in type_test env t v
   | AnyGet _, [ a ] -> expr env ctx pre a
   | IterOp "reversed", [ _ ] -> p F.PReversed
-  | IterOp "enumerate", _ -> p F.PEnumerate
-  | IterOp "zip", _ -> p F.PZip
-  | IterOp "iter", [ a ] -> expr env ctx pre a
+  | IterOp "iter", [ a ] when is_gen a.ty -> expr env ctx pre a
+  | IterOp "iter", [ a ] -> (
+    match a.ty with
+    | TList _ | TTupleOf _ | TStr ->
+      (* a list's iterator: an object resumed as a generator is, its place and the list *)
+      let l = expr env ctx pre a in
+      F.ListLit (F.TNone, [ F.X (F.XFn (fidx env (KIterGen ("list", 1))), []); int 0; F.None_; int 0; l ])
+    | t -> outside "iter() of a %s" (ty_name t))
+  | IterOp (("map" | "zip" | "enumerate") as k), _ ->
+    (* an iterator object over iterator objects, taking their next items as it is resumed (the
+       arguments evaluated in their order first) *)
+    let xs = List.map (spill ctx pre) (vs ()) in
+    let extra, srcs = match k, xs with
+      | "map", f :: srcs -> (f, srcs)
+      | "enumerate", [ src; st ] -> (st, [ src ])
+      | "zip", srcs -> (F.None_, srcs)
+      | _ -> outside "the iterator %s" k in
+    if not (List.for_all (fun (a : expr) -> is_gen a.ty) (match k with "map" -> List.tl args | "enumerate" -> [ List.hd args ] | _ -> args)) then
+      outside "%s of a source that is not an iterator" k;
+    F.ListLit (F.TNone, F.X (F.XFn (fidx env (KIterGen (k, List.length srcs))), []) :: int 0 :: F.None_ :: extra :: srcs)
   | GenOp op, _ -> (
     let xs = vs () in
     let g = spill ctx pre (List.hd xs) in
@@ -1119,7 +1139,7 @@ and may_grow_lists ?(depth = 3) (f : func) =
 and user_search env ctx pre kind (cty : ty) (c : F.expr) (x : F.expr) =
   (match cty with
    | TList (TClass _ | TOptional (TClass _)) -> ()
-   | _ -> outside "a search of values with a user __eq__ in a %s" (match cty with TList _ -> "list of those" | _ -> "container"));
+   | _ -> outside "a search of values with a user __eq__ in a %s" (ty_name cty));
   let c = spill ctx pre c and x = spill ctx pre x in
   let r = fresh ctx and it = fresh ctx and k = fresh ctx and n = fresh ctx in
   push pre (F.Assign (r, match kind with `Contains -> F.Bool false | `Index -> int (-1) | `Count -> int 0));
@@ -1601,6 +1621,7 @@ and stmt env ctx (s : stmt) : F.stmt list =
   let pre = ref [] in
   let fin st = stmts_of pre @ st in
   match s.s with
+  | ForList (v, x, body) when is_gen x.ty -> stmt env ctx { s with s = ForIter (v, x, body) }   (* an iterator object *)
   | Assign (v, ({ e = Widen ({ ty = TFixed U64; _ } as y); _ } as x)) when x.ty = TInt ->
     (* a u64 stored as an int (int(x), widen_u64): one above 2**63 - 1 does not fit *)
     let e = expr env ctx pre { x with e = Widen { x with e = Widen y } } in
@@ -1719,13 +1740,20 @@ and stmt env ctx (s : stmt) : F.stmt list =
                         assign env ctx v (xp F.PGetItem [ F.Local r; int 1 ]) ]
                       @ block env ctx body) in
     (* a generator made for the loop alone: CPython closes it as the loop is left (break,
-       return, an exception), when nothing holds it any more *)
-    let fresh_gen = match x.e with
-      | Call ((Func f | Generic (f, _)), _, _) -> f.generator <> None || body_yields f.body
-      | Call ((Method m | GenericMethod (m, _) | Super m), _, _) -> body_yields m.mbody
-      | _ -> false in
+       return, an exception), when nothing holds it any more; one inside an iterator made for
+       the loop (map, zip, enumerate) too, as that is dropped (its sources the last first) *)
+    let rec closers (x : expr) (v : F.expr) =
+      match x.e with
+      | Call ((Func f | Generic (f, _)), _, _) when f.generator <> None || body_yields f.body -> [ v ]
+      | Call ((Method m | GenericMethod (m, _) | Super m), _, _) when body_yields m.mbody -> [ v ]
+      | Call (Builtin { bk = IterOp (("map" | "zip" | "enumerate") as k); _ }, args, _) ->
+        let srcs = match k with "map" -> List.tl args | "enumerate" -> [ List.hd args ] | _ -> args in
+        List.concat (List.rev (List.mapi (fun i a -> closers a (xp F.PGetItem [ v; int (4 + i) ])) srcs))
+      | _ -> [] in
     (* what that close raises is reported as ignored (stderr) and dropped *)
-    if fresh_gen then fin [ F.Try ([ lp ], [], [], [ F.Try (gen_close ctx t, [ ([ xb "BaseException" ], []) ], [], []) ]) ] else fin [ lp ]
+    (match closers x t with
+     | [] -> fin [ lp ]
+     | gs -> fin [ F.Try ([ lp ], [], [], List.map (fun g -> F.Try (gen_close ctx g, [ ([ xb "BaseException" ], []) ], [], [])) gs) ])
   | Return x -> (
     match x with
     | None -> [ F.Return None ]
@@ -1873,6 +1901,7 @@ and gen_body env ctx ~np ~(wrap : F.stmt list) (body : stmt list) : F.stmt list 
     else
       let pre = ref [] in
       match st.s with
+      | ForList (v, x, body) when is_gen x.ty -> comp { st with s = ForIter (v, x, body) }
       | Yield (e, var) ->
         let v = expr env ctx pre e in
         emit (stmts_of pre);
@@ -2325,6 +2354,40 @@ and translate_plain env (k : key) : F.func =
                       name @ [ F.Assign (r, F.Call (F.Ctor (ci, 0), [ made; F.Local 0 ]));
                                F.ExprStmt (xp F.PSetItem [ d; F.Local 0; F.Local r ]) ], []);
                 F.Return (Some (F.Local r)) ] }
+  | KIterGen ("list", _) ->
+    let g = F.Local 0 and k = 3 and l = 4 in
+    let done_ = [ F.ExprStmt (xp F.PSetItem [ g; int 1; int (-1) ]); F.Return (Some (xp F.PTuple [ F.Bool false; F.None_ ])) ] in
+    { F.fparams = [ F.TNone; F.TNone; F.TNone ]; fextra = [ F.TNone; F.TNone ]; fret = F.TNone;
+      fbody = [ F.If (xp (F.PCmp F.Eq0) [ F.Local 1; int 1 ], [ F.ExprStmt (xp F.PSetItem [ g; int 1; int (-1) ]); raise_ (F.Local 2) ], []);
+                F.If (xp (F.PCmp F.Eq0) [ xp F.PGetItem [ g; int 1 ]; int (-1) ], [ F.Return (Some (xp F.PTuple [ F.Bool false; F.None_ ])) ], []);
+                F.Assign (k, xp F.PGetItem [ g; int 3 ]);
+                F.Assign (l, xp F.PGetItem [ g; int 4 ]);
+                F.If (xp (F.PCmp F.Lt0) [ F.Local k; xp F.PLen [ F.Local l ] ], [], done_);
+                F.ExprStmt (xp F.PSetItem [ g; int 3; xp (F.PBin F.Add) [ F.Local k; int 1 ] ]);
+                F.Return (Some (xp F.PTuple [ F.Bool true; xp F.PGetItem [ F.Local l; F.Local k ] ])) ] }
+  | KIterGen (kind, n) ->
+    let g = F.Local 0 in
+    (* not latched, as CPython's map and zip: each step asks the sources again *)
+    let done_ = [ F.Return (Some (xp F.PTuple [ F.Bool false; F.None_ ])) ] in
+    let r = 3 in
+    let x i = 4 + i in
+    let take i =
+      [ F.Assign (r, resume (xp F.PGetItem [ g; int (4 + i) ]) F.None_);
+        F.If (xp F.PGetItem [ F.Local r; int 0 ], [], done_);
+        F.Assign (x i, xp F.PGetItem [ F.Local r; int 1 ]) ] in
+    let items = List.init n (fun i -> F.Local (x i)) in
+    let extra = xp F.PGetItem [ g; int 3 ] in
+    let result, after = match kind with
+      | "map" -> (F.X (F.XCallV, extra :: items), [])
+      | "enumerate" -> (xp F.PTuple [ extra; List.hd items ], [ F.ExprStmt (xp F.PSetItem [ g; int 3; xp (F.PBin F.Add) [ extra; int 1 ] ]) ])
+      | _ -> (xp F.PTuple items, []) in
+    let t = 4 + n in
+    { F.fparams = [ F.TNone; F.TNone; F.TNone ]; fextra = List.init (n + 2) (fun _ -> F.TNone); fret = F.TNone;
+      fbody = [ F.If (xp (F.PCmp F.Eq0) [ F.Local 1; int 1 ], [ F.ExprStmt (xp F.PSetItem [ g; int 1; int (-1) ]); raise_ (F.Local 2) ], []);
+                F.If (xp (F.PCmp F.Eq0) [ xp F.PGetItem [ g; int 1 ]; int (-1) ], [ F.Return (Some (xp F.PTuple [ F.Bool false; F.None_ ])) ], []) ]
+              @ List.concat (List.init n take)
+              @ [ F.Assign (t, result) ] @ after
+              @ [ F.Return (Some (xp F.PTuple [ F.Bool true; F.Local t ])) ] }
   | KF32 ->
     let t = 1 and r = 2 in
     let inf v = xp F.PContains [ v; F.ListLit (F.TNone, [ F.X (F.XFloat infinity, []); F.X (F.XFloat neg_infinity, []) ]) ] in
