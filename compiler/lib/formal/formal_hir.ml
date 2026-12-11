@@ -2782,7 +2782,7 @@ type runtime = { float_repr : (float -> int list);
                  codec : (int -> int list list -> int * int list) }
 
 type cmeta = { m_name : int list; m_fields : int list list; m_data : 
-               bool; m_mro : int list; m_xbase : exc option;
+               bool; m_eq : bool; m_mro : int list; m_xbase : exc option;
                m_vt : (int * int) list }
 
 (** val m_str : int **)
@@ -5272,6 +5272,13 @@ let is_data p c =
   | Some m -> m.m_data
   | None -> false
 
+(** val is_eqdata : program -> int -> bool **)
+
+let is_eqdata p c =
+  match meta_of p c with
+  | Some m -> m.m_eq
+  | None -> false
+
 (** val depth : int **)
 
 let depth =
@@ -5475,7 +5482,8 @@ let rec veq p d h a b =
                            let (o2, ys) = o1 in
                            (match o2 with
                             | OClass c' ->
-                              (&&) ((&&) ((=) c c') (is_data p c)) (eqs xs ys)
+                              (&&) ((&&) ((=) c c') (is_eqdata p c))
+                                (eqs xs ys)
                             | _ -> false)
                          | None -> false)
                       | OList _ ->
@@ -5752,7 +5760,7 @@ let rec veq p d h a b =
                         let (o2, ys) = o1 in
                         (match o2 with
                          | OClass c' ->
-                           (&&) ((&&) ((=) c c') (is_data p c)) (eqs xs ys)
+                           (&&) ((&&) ((=) c c') (is_eqdata p c)) (eqs xs ys)
                          | _ -> false)
                       | None -> false)
                    | OList _ ->

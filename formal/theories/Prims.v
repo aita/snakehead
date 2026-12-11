@@ -101,6 +101,9 @@ Definition meta_of (p : program) (c : nat) : option cmeta := nth_error (meta p) 
 Definition is_data (p : program) (c : nat) : bool :=
   match meta_of p c with Some m => m_data m | None => false end.
 
+Definition is_eqdata (p : program) (c : nat) : bool :=
+  match meta_of p c with Some m => m_eq m | None => false end.
+
 (** The depth containers nest to in [==] and orderings. *)
 Definition depth : nat := 200.
 
@@ -159,7 +162,7 @@ Fixpoint veq (p : program) (d : nat) (h : heap) (a b : value) {struct d} : bool 
         Nat.eqb (length xs) (length ys) &&
         forallb (fun kv => existsb (fun kv' => veq p d' h (fst kv) (fst kv') && veq p d' h (snd kv) (snd kv'))
                                    (pairs ys)) (pairs xs)
-      | Some (OClass c, xs), Some (OClass c', ys) => Nat.eqb c c' && is_data p c && eqs xs ys
+      | Some (OClass c, xs), Some (OClass c', ys) => Nat.eqb c c' && is_eqdata p c && eqs xs ys
       | _, _ => false
       end
     | _, _ =>

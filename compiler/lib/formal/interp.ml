@@ -194,6 +194,7 @@ and data_eq_custom ?(seen = []) (k : cls) =
   | None -> false
   | Some d ->
     !track_order || hierarchy_unset k
+    || List.length (layout k) <> List.length (layout d)   (* fields of a class deriving from it: not compared *)
     || List.exists (fun (f : field) -> not f.fopts.fcompare || user_eq ~seen f.fty) d.dfields
 
 (* The type arguments of a function's constrained parameters (its instances' keys): a parameter
@@ -463,9 +464,93 @@ let range_step (start : expr) step =
 let causes_global env =
   global env { (Semantic.Check.new_var "$causes" (TDict (TNone, TNone))) with vglobal = Some "$" }
 
+(* a virtual clock, in nanoseconds: each reading moves it on by one, sleep() by the time asked;
+   time() counts from a fixed moment (2027-01-15) *)
+let clock_global env =
+  global env { (Semantic.Check.new_var "$clock" TInt) with vglobal = Some "$" }
+
+(* random's generator: CPython's MT19937 (Modules/_randommodule.c), its state and position; a
+   position of -1 until seeded (then seeded with 5489, as Snakehead's runtime does: CPython's
+   own unseeded generator is seeded from the system's randomness) *)
+let mt_global env = global env { (Semantic.Check.new_var "$mt" (TList TInt)) with vglobal = Some "$" }
+let mti_global env = global env { (Semantic.Check.new_var "$mti" TInt) with vglobal = Some "$" }
+
+let mt_mask = F.Int (Z.of_string "4294967295")
+let band a b = xp (F.PBin F.BitAnd) [ a; b ]
+let bxor a b = xp (F.PBin F.BitXor) [ a; b ]
+let shr a k = xp (F.PBin F.RShift) [ a; F.Int (Z.of_int k) ]
+let shl a k = xp (F.PBin F.LShift) [ a; F.Int (Z.of_int k) ]
+let addi a b = xp (F.PBin F.Add) [ a; b ]
+let subi a b = xp (F.PBin F.Sub) [ a; b ]
+let muli a b = xp (F.PBin F.Mult) [ a; b ]
+let zi s = F.Int (Z.of_string s)
+
+(* init_genrand(s) *)
+let mt_init_genrand env ctx (s : F.expr) : F.stmt list =
+  let mt = F.Global (mt_global env) and i = fresh ctx in
+  let prev = xp F.PGetItem [ mt; subi (F.Local i) (int 1) ] in
+  [ F.SetGlobal (mt_global env, F.ListLit (F.TNone, List.init 624 (fun _ -> int 0)));
+    F.SetIndex (mt, int 0, band s mt_mask);
+    F.ForRange (i, int 1, int 624, Z.one,
+                [ F.SetIndex (mt, F.Local i, band (addi (muli (zi "1812433253") (bxor prev (shr prev 30))) (F.Local i)) mt_mask) ]);
+    F.SetGlobal (mti_global env, int 624) ]
+
+(* random.seed(n): init_by_array of |n|'s 32-bit words *)
+let mt_seed env ctx (n : F.expr) : F.stmt list =
+  let mt = F.Global (mt_global env) in
+  let key = fresh ctx and m = fresh ctx and i = fresh ctx and j = fresh ctx and k = fresh ctx and kl = fresh ctx in
+  let li = F.Local i and lj = F.Local j in
+  let prev = xp F.PGetItem [ mt; subi li (int 1) ] in
+  let wrap = F.If (xp (F.PCmp F.GtE) [ li; int 624 ],
+                   [ F.SetIndex (mt, int 0, xp F.PGetItem [ mt; int 623 ]); F.Assign (i, int 1) ], []) in
+  [ F.Assign (m, xp F.PAbs [ n ]); F.Assign (key, F.ListLit (F.TNone, []));
+    F.While (xp (F.PCmp F.Gt0) [ F.Local m; int 0 ],
+             [ F.ExprStmt (xp F.PAppend [ F.Local key; band (F.Local m) mt_mask ]); F.Assign (m, shr (F.Local m) 32) ]);
+    F.If (xp (F.PCmp F.Eq0) [ xp F.PLen [ F.Local key ]; int 0 ], [ F.ExprStmt (xp F.PAppend [ F.Local key; int 0 ]) ], []) ]
+  @ mt_init_genrand env ctx (zi "19650218")
+  @ [ F.Assign (i, int 1); F.Assign (j, int 0);
+      F.Assign (kl, xp F.PLen [ F.Local key ]);
+      F.ForRange (k, int 0, F.IfExp (xp (F.PCmp F.Gt0) [ F.Local kl; int 624 ], F.Local kl, int 624), Z.one,
+                  [ F.SetIndex (mt, li, band (addi (addi (bxor (xp F.PGetItem [ mt; li ]) (muli (bxor prev (shr prev 30)) (zi "1664525")))
+                                                     (xp F.PGetItem [ F.Local key; lj ])) lj) mt_mask);
+                    F.Assign (i, addi li (int 1)); F.Assign (j, addi lj (int 1)); wrap;
+                    F.If (xp (F.PCmp F.GtE) [ lj; F.Local kl ], [ F.Assign (j, int 0) ], []) ]);
+      F.ForRange (k, int 0, int 623, Z.one,
+                  [ F.SetIndex (mt, li, band (subi (bxor (xp F.PGetItem [ mt; li ]) (muli (bxor prev (shr prev 30)) (zi "1566083941"))) li) mt_mask);
+                    F.Assign (i, addi li (int 1)); wrap ]);
+      F.SetIndex (mt, int 0, zi "2147483648") ]
+
+(* genrand_uint32, its result in the local [y] *)
+let mt_next env ctx (y : int) : F.stmt list =
+  let mt = F.Global (mt_global env) and mti = F.Global (mti_global env) in
+  let kk = fresh ctx and t = fresh ctx in
+  let at e = xp F.PGetItem [ mt; e ] in
+  let ly = F.Local y in
+  [ F.If (xp (F.PCmp F.Lt0) [ mti; int 0 ], mt_init_genrand env ctx (int 5489), []);
+    F.If (xp (F.PCmp F.GtE) [ mti; int 624 ],
+          [ F.ForRange (kk, int 0, int 624, Z.one,
+                        [ F.Assign (t, xp (F.PBin F.BitOr) [ band (at (F.Local kk)) (zi "2147483648");
+                                                             band (at (xp (F.PBin F.Mod) [ addi (F.Local kk) (int 1); int 624 ])) (zi "2147483647") ]);
+                          F.SetIndex (mt, F.Local kk,
+                                      bxor (bxor (at (xp (F.PBin F.Mod) [ addi (F.Local kk) (int 397); int 624 ])) (shr (F.Local t) 1))
+                                        (F.IfExp (xp (F.PCmp F.Eq0) [ band (F.Local t) (int 1); int 0 ], int 0, zi "2567483615"))) ]);
+            F.SetGlobal (mti_global env, int 0) ], []);
+    F.Assign (y, at mti);
+    F.SetGlobal (mti_global env, addi mti (int 1));
+    F.Assign (y, bxor ly (shr ly 11));
+    F.Assign (y, bxor ly (band (shl ly 7) (zi "2636928640")));
+    F.Assign (y, bxor ly (band (shl ly 15) (zi "4022730752")));
+    F.Assign (y, bxor ly (shr ly 18)) ]
+
 (* each exception's __notes__ (add_note), by identity *)
 let notes_global env =
   global env { (Semantic.Check.new_var "$notes" (TDict (TNone, TNone))) with vglobal = Some "$" }
+
+(* The hashes CPython keeps with the keys of a dict or set whose keys have a user __eq__: by the
+   container's id, a dict of each key's hash when it went in; None after a key was taken out
+   (CPython's table then has dummies, which change the order it meets equal hashes in) *)
+let htab_global env =
+  global env { (Semantic.Check.new_var "$htab" (TDict (TNone, TNone))) with vglobal = Some "$" }
 
 (* CPython's __context__: the exceptions being handled (a stack, innermost last) and the context
    each exception got, by identity; kept only by a program that reads __context__. *)
@@ -609,6 +694,20 @@ let rec expr env ctx (pre : pre) (x : expr) : F.expr =
         let k = canon k in
         let o = v in
         xp F.PTuple (List.map (fun (f : field) -> as_val (F.Field (o, cls_index env k, field_index k f)) f.fty) (layout k))
+      | TClass k when (let k = canon k in
+                       let rec no_float t = match t with TFloat -> false | TList t | TTupleOf t -> no_float t | TTuple ts -> List.for_all no_float ts | _ -> true in
+                       (match subtree k with [ k' ] -> k' == k | _ -> false)
+                       && (not (hierarchy_unset k))
+                       && (match List.find_opt (fun (d : cls) -> d.dataclass) (user_mro k) with
+                           | Some d -> d.dorder && d.deq && List.for_all (fun (f : field) -> no_float f.fty) d.dfields
+                           | None -> false)
+                       && not (List.exists (fun m -> List.exists (fun k -> own_meth k m) (user_mro k)) [ "__eq__"; "__ne__"; "__lt__"; "__le__"; "__gt__"; "__ge__" ])) ->
+        (* a nested ordered dataclass: its compared fields as a tuple (with no float, == and the
+           order of the tuples are those of the objects, identity aside) *)
+        let k = canon k in
+        let d = List.find (fun (d : cls) -> d.dataclass) (user_mro k) in
+        let fs = List.filter (fun (f : field) -> List.exists (fun (g : field) -> g.fname = f.fname && g.fopts.fcompare) d.dfields) (layout k) in
+        xp F.PTuple (List.map (fun (f : field) -> as_val (F.Field (v, cls_index env k, field_index k f)) f.fty) fs)
       | _ -> outside "an ordered class with a field Prims does not order" in
     (match exprs env ctx pre [ a; b ] with
      | [ va; vb ] ->
@@ -651,6 +750,10 @@ let rec expr env ctx (pre : pre) (x : expr) : F.expr =
       let t = fresh ctx in
       push pre (F.If (c, stmts_of sa @ [ F.Assign (t, a) ], stmts_of sb @ [ F.Assign (t, b) ]));
       F.Local t)
+  | Index (({ ty = TDict (kt, _); _ } as a), i) when user_eq kt -> (
+    match exprs env ctx pre [ a; i ] with
+    | [ d; k ] -> Option.get (user_keyed env ctx pre kt ~is_set:false "getitem" d [ k ])
+    | _ -> assert false)
   | Index (a, i) -> xp F.PGetItem (exprs env ctx pre [ a; i ])
   | ListLit es -> F.ListLit (F.TNone, exprs env ctx pre es)
   | TupleLit es -> xp F.PTuple (exprs env ctx pre es)
@@ -881,6 +984,20 @@ and builtin env ctx pre (x : expr) (b : builtin) args order =
    | GenOp _ | IterOp ("iter" | "map" | "zip" | "enumerate" | "filter" | "filter_true") -> ()
    | _ when List.exists (fun (a : expr) -> is_gen a.ty) args -> outside "a built-in of a generator value (%s)" (bk_name b)
    | _ -> ());
+  (* a dict or set whose keys have a user __eq__: only what user_keyed models, and what does not
+     compare its keys *)
+  (let keyed = List.exists (fun (a : expr) -> ukey a.ty <> None) args || ukey x.ty <> None in
+   let plain = ukey x.ty = None in
+   let ok = match b.bk with
+     | Len | Print _ | StrOf | ReprOf | DictView _ | Sorted | IterOp _ | GenOp _ -> plain
+     | Contains _ | DictLit | SetLit | DictSet | DelItem -> true
+     | Runtime -> (match b.info.bcall with
+         | CMethod m -> List.mem m [ "get"; "get_or_none"; "setdefault"; "pop"; "add"; "discard"; "remove"; "contains"; "clear"; "copy";
+                                     "keys_view"; "values_view"; "items_view"; "mapping" ]
+         | CFunc f -> plain && List.mem f [ "snakehead::iter_view"; "snakehead::reversed_view"; "snakehead::py_contains" ]
+         | CForm -> false)
+     | _ -> false in
+   if keyed && not ok then outside "%s on a dict or set whose keys have a user __eq__" (bk_name b));
   let raw_vs () = ordered env ctx pre (fun xs -> xp F.PTuple xs) args order None |> (function F.X (_, xs) -> xs | _ -> assert false) in
   let vs () = let xs = raw_vs () in if List.length xs = List.length args then List.map2 view_val args xs else xs in
   let p op = xp op (vs ()) in
@@ -916,12 +1033,34 @@ and builtin env ctx pre (x : expr) (b : builtin) args order =
     (match exprs env ctx pre [ v; c ] with
      | [ vv; cv ] -> let t = xp F.PContains [ vv; view_val c cv ] in if neg then xp F.PNot [ t ] else t
      | _ -> assert false)
+  | (DictLit | SetLit), _ when ukey x.ty <> None ->
+    (* every item evaluated, then each put in, in order (BUILD_MAP, BUILD_SET) *)
+    let kt = Option.get (ukey x.ty) in
+    let xs = List.map (spill ctx pre) (vs ()) in
+    let is_set = b.bk = SetLit in
+    let c = fresh ctx in
+    push pre (F.Assign (c, xp (if is_set then F.PSet else F.PDict) []));
+    let rec go = function
+      | k :: v :: r when not is_set -> ignore (user_keyed env ctx pre kt ~is_set "setitem" (F.Local c) [ k; v ]); go r
+      | k :: r when is_set -> ignore (user_keyed env ctx pre kt ~is_set "add" (F.Local c) [ k ]); go r
+      | [] -> ()
+      | _ -> assert false in
+    go xs;
+    F.Local c
   | DictLit, _ -> p F.PDict
   | DictMerge, _ -> (
     match vs () with
     | [ into; other ] -> let t = spill ctx pre into in push pre (F.ExprStmt (xp F.PUpdate [ t; other ])); t
     | _ -> outside "a dict merge")
   | SetLit, _ -> p F.PSet
+  | DictSet, [ ({ ty = TDict (kt, _); _ } as d); k; v ] when user_eq kt -> (
+    match exprs env ctx pre [ v; d; k ] with
+    | [ v; d; k ] -> Option.get (user_keyed env ctx pre kt ~is_set:false "setitem" d [ k; v ])
+    | _ -> assert false)
+  | DelItem, [ ({ ty = TDict (kt, _); _ } as d); _ ] when user_eq kt -> (
+    match vs () with
+    | [ dv; k ] -> ignore d; Option.get (user_keyed env ctx pre kt ~is_set:false "delitem" dv [ k ])
+    | _ -> assert false)
   | DictSet, [ d; k; v ] -> (
     match exprs env ctx pre [ v; d; k ] with
     | [ v; d; k ] -> let v = if pure d && pure k then v else spill ctx pre v in xp F.PSetItem [ d; k; v ]
@@ -1199,6 +1338,16 @@ and builtin env ctx pre (x : expr) (b : builtin) args order =
     | _ -> assert false)
   | StoreFixed F64, [ _ ] -> xp F.PToFloat [ List.hd (vs ()) ]
   | StoreFixed F32, [ _ ] -> F.Call (F.Func (fidx env KF32), [ List.hd (vs ()) ])
+  | RandomSeed, [ _ ] ->
+    let n = spill ctx pre (List.hd (vs ())) in
+    List.iter (push pre) (mt_seed env ctx n);
+    F.None_
+  | RandomRandom, [] ->
+    (* genrand_res53: two words, 27 and 26 bits, as a float in [0, 1) *)
+    let a = fresh ctx and b2 = fresh ctx in
+    List.iter (push pre) (mt_next env ctx a);
+    List.iter (push pre) (mt_next env ctx b2);
+    xp F.PTrueDiv [ addi (muli (shr (F.Local a) 5) (zi "67108864")) (shr (F.Local b2) 6); zi "9007199254740992" ]
   | Runtime, _ -> runtime env ctx pre x b args order vs
   | k, _ -> outside "the built-in %s" (bk_name { b with bk = k })
 
@@ -1229,12 +1378,19 @@ and may_grow_lists ?(depth = 3) (f : func) =
 (* x in a list, list.index(x), list.count(x) where == is a user's: CPython's item == x for each
    item (identity first), the item on the left. *)
 and user_search env ctx pre kind (cty : ty) (c : F.expr) (x : F.expr) =
+  match (kind, ukey cty) with
+  | `Contains, None when (match cty with TDict (k, _) -> not (user_eq k) | _ -> false) -> xp F.PContains [ x; c ]
+  | `Contains, Some kt ->
+    (match user_keyed env ctx pre kt ~is_set:(match cty with TDict _ -> false | _ -> true) "contains" c [ x ] with
+     | Some r -> r
+     | None -> assert false)
+  | _ ->
   (match cty with
    | TList (TClass _ | TOptional (TClass _)) -> ()
    | _ -> outside "a search of values with a user __eq__ in a %s" (ty_name cty));
   let c = spill ctx pre c and x = spill ctx pre x in
   let r = fresh ctx and it = fresh ctx and k = fresh ctx and n = fresh ctx in
-  push pre (F.Assign (r, match kind with `Contains -> F.Bool false | `Index -> int (-1) | `Count -> int 0));
+  push pre (F.Assign (r, match kind with `Contains -> F.Bool false | `Index | `Remove -> int (-1) | `Count -> int 0));
   push pre (F.Assign (n, int 0));
   push pre (F.Assign (k, int 0));
   let hit = F.Or (xp F.PIs [ F.Local it; x ],
@@ -1242,7 +1398,7 @@ and user_search env ctx pre kind (cty : ty) (c : F.expr) (x : F.expr) =
                            xp F.PTruth [ F.X (F.XInvoke (mname env "__eq__"), [ F.Local it; x ]) ])) in
   let on_hit = match kind with
     | `Contains -> [ F.Assign (r, F.Bool true); F.Break ]
-    | `Index -> [ F.Assign (r, F.Local n); F.Break ]
+    | `Index | `Remove -> [ F.Assign (r, F.Local n); F.Break ]
     | `Count -> [ F.Assign (r, xp (F.PBin F.Add) [ F.Local r; int 1 ]) ] in
   let cl = fresh ctx in
   push pre (F.Assign (cl, c));
@@ -1250,8 +1406,167 @@ and user_search env ctx pre kind (cty : ty) (c : F.expr) (x : F.expr) =
   (match kind with
    | `Index -> push pre (F.If (xp (F.PCmp F.Eq0) [ F.Local r; int (-1) ],
                                [ raise_ (new_exc "ValueError" [ str "list.index(x): x not in list" ]) ], []))
+   | `Remove -> push pre (F.If (xp (F.PCmp F.Eq0) [ F.Local r; int (-1) ],
+                                [ raise_ (new_exc "ValueError" [ str "list.remove(x): x not in list" ]) ], []))
    | _ -> ());
   F.Local r
+
+(* The key type of a dict or set whose keys have a user __eq__ *)
+and ukey (t : ty) = match t with TDict (k, _) | TSet k | TFrozenSet k when user_eq k -> Some k | _ -> None
+
+(* hash(x) of a key: a user __hash__'s result as CPython's slot keeps it (the int itself where
+   it fits a Py_ssize_t, -1 as -2, else its hash); a dataclass's generated one, the hash of its
+   hashed fields as a tuple *)
+and own_meth (k : cls) n = List.exists (fun (m : meth) -> m.mname = n && m.mast.body <> []) k.methods
+and user_hash_cls (c : cls) =
+  let c = canon c in
+  let all = user_mro c @ subtree c in
+  (* a class with its own __eq__ and no __hash__ of its own has none (CPython sets it to None) *)
+  if List.exists (fun k -> own_meth k "__eq__" && not (own_meth k "__hash__")) all then None
+  else if List.exists (fun k -> own_meth k "__hash__") (user_mro c)
+       && not (List.exists (fun (k : cls) -> k.dataclass && k.dhash) all) then Some `User
+  else match List.find_opt (fun (k : cls) -> k.dataclass) (user_mro c) with
+    | Some d when d.dhash && (match subtree c with [ k ] -> k == c | _ -> false) && not (List.exists (fun k -> own_meth k "__hash__") (user_mro c)) -> Some (`Data d)
+    | _ -> None
+
+(* A value whose hash is the hash of the value (CPython's tuple hash uses its items' hashes) *)
+and hash_proxy env ctx pre (t : ty) (v : F.expr) : F.expr =
+  match t with
+  | TInt | TBool | TStr | TFloat | TNone | TBytes -> v
+  | TOptional t' -> let v = spill ctx pre v in F.IfExp (xp F.PIs [ v; F.None_ ], F.None_, hash_proxy env ctx pre t' v)
+  | TTuple ts -> let v = spill ctx pre v in xp F.PTuple (List.mapi (fun i t -> hash_proxy env ctx pre t (xp F.PGetItem [ v; int i ])) ts)
+  | TEnum e when e.ekind = EPlain -> F.Field (v, enum_index env e, 0)   (* Enum's hash: its name's *)
+  | TEnum e when e.ekind = EIntEnum || e.ekind = EStrEnum -> F.Field (v, enum_index env e, 1)   (* int's or str's *)
+  | TClass c -> (
+    let c = canon c in
+    match user_hash_cls c with
+    | Some (`Data d) ->
+      let v = spill ctx pre v in
+      let hashed = List.filter (fun (f : field) -> List.exists (fun (g : field) -> g.fname = f.fname && hash_field g) d.dfields) (layout c) in
+      if List.exists (fun f -> may_be_unset c f) hashed then outside "a hash of a dataclass whose field may be unset";
+      xp F.PTuple (List.map (fun (f : field) -> hash_proxy env ctx pre f.fty (F.Field (v, cls_index env c, field_index c f))) hashed)
+    | Some `User ->
+      (* its hash as an int whose own hash it is *)
+      let h = spill ctx pre (F.X (F.XInvoke (mname env "__hash__"), [ v ])) in
+      let p = F.Int (Z.pred (Z.shift_left Z.one 61)) in
+      push pre (F.If (F.And (F.And (xp (F.PCmp F.Lt0) [ xp F.PNeg [ p ]; h ], xp (F.PCmp F.Lt0) [ h; p ]), xp (F.PCmp F.NotEq) [ h; int (-1) ]),
+                      [], [ F.ExprStmt (F.Neg (F.Bool true)) ]));
+      h
+    | None -> outside "a hash of a %s" (ty_name t))
+  | _ -> outside "a hash of a %s" (ty_name t)
+
+and user_hash env ctx pre (k : ty) (x : F.expr) : F.expr =
+  match k with
+  | TClass c when (match user_hash_cls c with Some `User -> true | _ -> false) ->
+    let r = spill ctx pre (F.X (F.XInvoke (mname env "__hash__"), [ x ])) in
+    let fits = F.And (xp (F.PCmp F.GtE) [ r; F.Int (Z.neg (Z.shift_left Z.one 63)) ], xp (F.PCmp F.Lt0) [ r; F.Int (Z.shift_left Z.one 63) ]) in
+    spill ctx pre (F.IfExp (fits, F.IfExp (xp (F.PCmp F.Eq0) [ r; int (-1) ], int (-2), r), xp F.PHash [ r ]))
+  | TClass _ -> spill ctx pre (xp F.PHash [ hash_proxy env ctx pre k x ])
+  | _ -> outside "a hash of a %s with a user __eq__" (ty_name k)
+
+(* The container's table of hashes (made for an empty one; stuck where there is none) *)
+and user_tab env ctx pre (c : F.expr) : F.expr =
+  let stuck = F.ExprStmt (F.Neg (F.Bool true)) in
+  let g = F.Global (htab_global env) in
+  let cid = spill ctx pre (xp F.PId [ c ]) in
+  push pre (F.If (xp F.PContains [ cid; g ], [],
+                  [ F.If (xp (F.PCmp F.Eq0) [ xp F.PLen [ c ]; int 0 ], [ F.ExprStmt (xp F.PSetItem [ g; cid; xp F.PDict [] ]) ], [ stuck ]) ]));
+  let tab = spill ctx pre (xp F.PGetItem [ g; cid ]) in
+  push pre (F.If (xp F.PIs [ tab; F.None_ ], [ stuck ], []));
+  tab
+
+(* CPython's lookup of x (its hash hx) in a dict or set whose keys have a user __eq__: the keys
+   met in the order they went in (with no key taken out, the order CPython's probes meet the
+   keys of one hash in), each with the same hash compared: the same object, else the stored
+   key's == (stored == x). Gives (found, the stored key). *)
+and user_lookup env ctx pre ~is_set (c : F.expr) (tab : F.expr) (hx : F.expr) (x : F.expr) =
+  let stuck = F.ExprStmt (F.Neg (F.Bool true)) in
+  let found = fresh ctx and fk = fresh ctx and l = fresh ctx and it = fresh ctx and k = fresh ctx and cnt = fresh ctx and n0 = fresh ctx in
+  push pre (F.Assign (found, F.Bool false));
+  push pre (F.Assign (fk, F.None_));
+  push pre (F.Assign (cnt, int 0));
+  push pre (F.Assign (l, xp F.PListOf [ if is_set then c else xp F.PKeys [ c ] ]));
+  push pre (F.Assign (k, int 0));
+  let ith = F.Local it in
+  let hit = [ F.Assign (found, F.Bool true); F.Assign (fk, ith); F.Break ] in
+  push pre (F.ListLoop (it, l, k,
+    [ F.If (xp F.PContains [ ith; tab ], [], [ stuck ]);
+      F.If (xp F.PIs [ ith; x ], (F.If (xp (F.PCmp F.NotEq) [ xp F.PGetItem [ tab; ith ]; hx ], [ stuck ], []) :: hit), []);
+      F.If (xp (F.PCmp F.Eq0) [ xp F.PGetItem [ tab; ith ]; hx ],
+            [ F.Assign (cnt, xp (F.PBin F.Add) [ F.Local cnt; int 1 ]);
+              (* a set's probes run linearly for nine slots, then jump: past that its order is the table's *)
+              F.If (F.And (F.Bool is_set, xp (F.PCmp F.Gt0) [ F.Local cnt; int 8 ]), [ stuck ], []);
+              F.Assign (n0, xp F.PLen [ c ]);
+              F.If (xp F.PTruth [ F.X (F.XInvoke (mname env "__eq__"), [ ith; x ]) ],
+                    [ F.If (xp (F.PCmp F.NotEq) [ xp F.PLen [ c ]; F.Local n0 ], [ stuck ], []) ] @ hit,
+                    (* an __eq__ that changed the container: CPython starts the lookup again *)
+                    [ F.If (xp (F.PCmp F.NotEq) [ xp F.PLen [ c ]; F.Local n0 ], [ stuck ], []) ]) ], []) ]));
+  (F.Local found, F.Local fk)
+
+(* An operation on a dict or set whose keys have a user __eq__ (key type kt): None where it is
+   not one of these *)
+and user_keyed env ctx pre (kt : ty) ~is_set (op : string) (c : F.expr) (rest : F.expr list) : F.expr option =
+  let stuck = F.ExprStmt (F.Neg (F.Bool true)) in
+  let c = spill ctx pre c in
+  let start x =
+    let x = spill ctx pre x in
+    let hx = user_hash env ctx pre kt x in
+    let tab = user_tab env ctx pre c in
+    let found, fk = user_lookup env ctx pre ~is_set c tab hx x in
+    (x, hx, tab, found, fk) in
+  (* a key that the stored ones do not equal but the interpreter's own == would: not modelled *)
+  let fresh_key x = F.If (xp F.PContains [ x; c ], [ stuck ], []) in
+  let poison () = push pre (F.ExprStmt (xp F.PSetItem [ F.Global (htab_global env); xp F.PId [ c ]; F.None_ ])) in
+  let insert tab x hx store = [ fresh_key x; store; F.ExprStmt (xp F.PSetItem [ tab; x; hx ]) ] in
+  match op, rest with
+  | "contains", [ x ] -> let _, _, _, found, _ = start x in Some found
+  | "getitem", [ x ] ->
+    let x, _, _, found, fk = start x in
+    push pre (F.If (found, [], [ fresh_key x ]));
+    Some (F.IfExp (found, xp F.PGetItem [ c; fk ], xp F.PGetItem [ c; x ]))
+  | "get", [ x; dflt ] ->
+    let dflt = spill ctx pre dflt in
+    let x, _, _, found, fk = start x in
+    push pre (F.If (found, [], [ fresh_key x ]));
+    Some (F.IfExp (found, xp F.PGetItem [ c; fk ], dflt))
+  | "setitem", [ x; v ] ->
+    let v = spill ctx pre v in
+    let x, hx, tab, found, fk = start x in
+    push pre (F.If (found, [ F.ExprStmt (xp F.PSetItem [ c; fk; v ]) ], insert tab x hx (F.ExprStmt (xp F.PSetItem [ c; x; v ]))));
+    Some F.None_
+  | "setdefault", [ x; v ] ->
+    let v = spill ctx pre v in
+    let x, hx, tab, found, fk = start x in
+    push pre (F.If (found, [], insert tab x hx (F.ExprStmt (xp F.PSetItem [ c; x; v ])) @ [ F.Assign ((match fk with F.Local i -> i | _ -> assert false), x) ]));
+    Some (xp F.PGetItem [ c; fk ])
+  | "add", [ x ] ->
+    let x, hx, tab, found, _ = start x in
+    push pre (F.If (found, [], insert tab x hx (F.ExprStmt (xp F.PAdd [ c; x ]))));
+    Some F.None_
+  | ("delitem" | "pop" | "remove" | "discard"), x :: dflt ->
+    let dflt = List.map (spill ctx pre) dflt in
+    let x, _, _, found, fk = start x in
+    let r = fresh ctx in
+    let take = match op with
+      | "delitem" -> F.ExprStmt (xp F.PDelItem [ c; fk ])
+      | "pop" -> F.Assign (r, xp F.PDPop [ c; fk ])
+      | _ -> F.ExprStmt (xp F.PDiscard [ c; fk ]) in
+    let miss = match op, dflt with
+      | "pop", [ d ] -> F.Assign (r, d)
+      | "discard", _ -> F.Pass
+      | "pop", _ -> F.Assign (r, xp F.PDPop [ c; x ])   (* its KeyError *)
+      | "remove", _ -> F.ExprStmt (xp F.PSRemove [ c; x ])
+      | _ -> F.ExprStmt (xp F.PDelItem [ c; x ]) in
+    push pre (F.Assign (r, F.None_));
+    push pre (F.If (found, [ take; F.ExprStmt (xp F.PSetItem [ F.Global (htab_global env); xp F.PId [ c ]; F.None_ ]) ],
+                    [ fresh_key x; miss ]));
+    ignore poison;
+    Some (F.Local r)
+  | "clear", [] ->
+    push pre (F.ExprStmt (xp F.PClear [ c ]));
+    push pre (F.ExprStmt (xp F.PSetItem [ F.Global (htab_global env); xp F.PId [ c ]; xp F.PDict [] ]));
+    Some F.None_
+  | _ -> None
 
 (* s.find(t, start, end) and its kin: t in s[start:end], at its index in s; -1 (or index's
    ValueError) where it is not, or where start is past end or past the str. *)
@@ -1316,7 +1631,14 @@ and runtime env ctx pre (x : expr) (b : builtin) args order vs =
       | [ c; v ] -> user_search env ctx pre (match fn with "snakehead::py_contains" -> `Contains | "snakehead::py_index" -> `Index | _ -> `Count) recv_ty c v
       | _ -> outside "%s of values with a user __eq__" fn
     else if user_eq recv_ty && fn = "snakehead::py_remove" then
-      outside "%s of values with a user __eq__" fn
+      match vs () with
+      | [ c; v ] ->
+        (* list.remove(x): the first item == x (index's search), popped *)
+        let c = spill ctx pre c in
+        let i = spill ctx pre (user_search env ctx pre `Remove recv_ty c v) in
+        push pre (F.ExprStmt (xp F.PPop [ c; i ]));
+        F.None_
+      | _ -> outside "%s of values with a user __eq__" fn
     else if fn = "snakehead::iter_view" || fn = "snakehead::reversed_view" then
       match args with
       | [ a ] -> (
@@ -1380,6 +1702,27 @@ and runtime env ctx pre (x : expr) (b : builtin) args order vs =
         push pre (F.Assign (k, int 0));
         push pre (F.ListLoop (it, src, k, [ F.ExprStmt (xp F.PAppend [ F.Local out; xp F.PToFloat [ F.Local it ] ]) ]));
         F.Local out
+      | ("snakehead::time::perf_counter" | "snakehead::time::perf_counter_ns" | "snakehead::time::time" | "snakehead::time::time_ns"), [] ->
+        let g = clock_global env in
+        push pre (F.SetGlobal (g, xp (F.PBin F.Add) [ F.Global g; int 1 ]));
+        let ns = if String.ends_with ~suffix:"::time" fn || String.ends_with ~suffix:"::time_ns" fn
+          then xp (F.PBin F.Add) [ F.Global g; F.Int (Z.of_string "1800000000000000000") ] else F.Global g in
+        if String.ends_with ~suffix:"_ns" fn then ns else xp F.PTrueDiv [ ns; F.X (F.XFloat 1e9, []) ]
+      | "snakehead::time::sleep", [ secs ] ->
+        let secs = spill ctx pre secs in
+        let g = clock_global env in
+        (* CPython's _PyTime_FromSecondsObject first: a NaN, and nanoseconds past a 64-bit count *)
+        let lo = F.Int (Z.neg (Z.shift_left Z.one 63)) and hi = F.Int (Z.shift_left Z.one 63) in
+        let out_of v = F.Or (xp (F.PCmp F.Lt0) [ v; lo ], xp (F.PCmp F.GtE) [ v; hi ]) in
+        push pre (F.If (type_test env TFloat secs,
+                        [ F.If (xp (F.PCmp F.NotEq) [ secs; secs ], [ raise_ (new_exc "ValueError" [ str "Invalid value NaN (not a number)" ]) ], []);
+                          F.If (out_of (xp (F.PBin F.Mult) [ secs; F.X (F.XFloat 1e9, []) ]),
+                                [ raise_ (new_exc "OverflowError" [ str "timestamp out of range for platform time_t" ]) ], []) ],
+                        [ F.If (out_of (xp (F.PBin F.Mult) [ secs; F.Int (Z.of_int 1000000000) ]),
+                                [ raise_ (new_exc "OverflowError" [ str "timestamp too large to convert to C PyTime_t" ]) ], []) ]));
+        push pre (F.If (xp (F.PCmp F.Lt0) [ secs; int 0 ], [ raise_ (new_exc "ValueError" [ str "sleep length must be non-negative" ]) ], []));
+        push pre (F.SetGlobal (g, xp (F.PBin F.Add) [ F.Global g; xp F.PIntOf [ xp (F.PBin F.Mult) [ secs; F.X (F.XFloat 1e9, []) ] ] ]));
+        F.None_
       | "snakehead::percent_spec", [ fl; c; t; w; hp; pr ] ->
         xp (F.PStrOp 25) [ fl; c; t; F.X (F.XShow false, [ w ]); F.X (F.XShow false, [ hp ]); F.X (F.XShow false, [ pr ]) ]
       | "snakehead::str_maketrans", xs ->
@@ -1742,7 +2085,21 @@ and runtime env ctx pre (x : expr) (b : builtin) args order vs =
   | CMethod m -> (
     let xs = vs () in
     let str_op n = xp (F.PStrOp n) xs in
-    if user_eq recv_ty && List.mem m [ "index"; "count"; "remove"; "contains"; "pop"; "get"; "setdefault"; "discard"; "add" ] then
+    let ukeyed = match (ukey recv_ty, xs) with
+      | Some kt, c :: rest when List.mem m [ "get"; "get_or_none"; "setdefault"; "pop"; "add"; "discard"; "remove"; "contains"; "clear" ] ->
+        let is_set = match recv_ty with TDict _ -> false | _ -> true in
+        let op, rest = match m, rest with
+          | "get_or_none", _ -> ("get", rest @ [ F.None_ ])
+          | "setdefault", [ _ ] -> ("setdefault", rest @ [ F.None_ ])
+          | _ -> (m, rest) in
+        (match user_keyed env ctx pre kt ~is_set op c rest with
+         | Some r -> Some r
+         | None -> outside "%s of values with a user __eq__" m)
+      | _ -> None in
+    match ukeyed with
+    | Some r -> r
+    | None ->
+    if user_eq (match recv_ty with TDict (k, _) -> k | t -> t) && List.mem m [ "index"; "count"; "remove"; "contains"; "pop"; "get"; "setdefault"; "discard"; "add" ] then
       outside "%s of values with a user __eq__" m;
     (match recv_ty with
      | TBytes | TByteArray ->
@@ -1861,8 +2218,11 @@ and runtime env ctx pre (x : expr) (b : builtin) args order vs =
       xp (F.PJust side) [ s; w; (match r with [ f ] -> f | _ -> str " ") ]
     | "expandtabs", _, [ _ ] -> str_op 7
     | "expandtabs", TStr, [ s; n ] ->
-      (* a tab size past a million: the result's length (CPython's OverflowError) not modelled *)
+      (* a C int: past its range CPython's OverflowError; a tab size past a million (the result's
+         length, another OverflowError or memory) not modelled *)
       let n = spill ctx pre n in
+      push pre (F.If (F.Or (xp (F.PCmp F.Gt0) [ n; F.Int (Z.of_string "2147483647") ], xp (F.PCmp F.Lt0) [ n; F.Int (Z.of_string "-2147483648") ]),
+                      [ raise_ (new_exc "OverflowError" [ str "Python int too large to convert to C int" ]) ], []));
       push pre (F.If (xp (F.PCmp F.Gt0) [ n; int 1000000 ], [ F.ExprStmt (F.Neg (F.Bool true)) ], []));
       xp (F.PStrOp 7) [ s; F.X (F.XShow false, [ n ]) ]
     | n, TStr, _ -> (
@@ -1961,16 +2321,23 @@ and stmt env ctx (s : stmt) : F.stmt list =
     let elt = match l0.ty with TList t -> t | TDict (_, t) -> t | _ -> TNone in
     let l = spill ctx pre (expr env ctx pre l0) in
     let i = spill ctx pre (expr env ctx pre i) in
-    let cur = spill ctx pre (xp F.PGetItem [ l; i ]) in   (* read before the value, as CPython reads it *)
+    (* a dict whose keys have a user __eq__: looked up for the read and again for the store *)
+    let keyed = match l0.ty with TDict (kt, _) when user_eq kt -> Some kt | _ -> None in
+    let store v = match keyed with
+      | Some kt -> let sub = ref [] in ignore (user_keyed env ctx sub kt ~is_set:false "setitem" l [ i; v ]); List.rev !sub
+      | None -> [ F.ExprStmt (xp F.PSetItem [ l; i; v ]) ] in
+    let cur = spill ctx pre (match keyed with
+        | Some kt -> Option.get (user_keyed env ctx pre kt ~is_set:false "getitem" l [ i ])
+        | None -> xp F.PGetItem [ l; i ]) in   (* read before the value, as CPython reads it *)
     let e = expr env ctx pre x in
     (match elt with
-     | TEnum en when is_flag en -> fin [ F.ExprStmt (xp F.PSetItem [ l; i; flag_arith env ctx pre en op cur e ]) ]
+     | TEnum en when is_flag en -> fin (store (flag_arith env ctx pre en op cur e))
      | TList _ | TSet _ | TDict _ -> (
        let c = spill ctx pre cur in
        match in_place ctx elt op c e with
-       | Some st -> fin (st @ [ F.ExprStmt (xp F.PSetItem [ l; i; c ]) ])   (* stored back *)
-       | None -> fin [ F.ExprStmt (xp F.PSetItem [ l; i; arith op c e ]) ])
-     | _ -> fin [ F.ExprStmt (xp F.PSetItem [ l; i; arith op cur e ]) ])
+       | Some st -> fin (st @ store c)   (* stored back *)
+       | None -> fin (store (arith op c e)))
+     | _ -> fin (store (arith op cur e)))
   | Unpack (vs, x) ->
     let t = spill ctx pre (expr env ctx pre x) in
     let n = List.length vs in
@@ -2917,6 +3284,9 @@ let meta env (c : cls) : F.cmeta =
                @ List.map (fun (f : field) -> if shown f then cps f.fname else []) (layout c)
                @ (if is_typeddict c then [ [] ] else []);
     m_data = data <> None;
+    (* == from the fields: the nearest dataclass's generated __eq__ (where it does not compare
+       them all, or the class has more, data_eq_custom writes it out: KDataEq) *)
+    m_eq = List.exists (fun (k : cls) -> k.dataclass && k.deq) mro;
     m_mro = List.map (cls_index env) mro;
     m_xbase = xbase;
     m_vt = Hashtbl.fold (fun k v acc -> (k, v) :: acc) vt [] }
@@ -3020,7 +3390,7 @@ let run (p : program) : string * outcome =
             let vt = [ (0, (match e.estr with Some f -> fidx env (KFunc f) | None -> fidx env (KEnumStr e)));
                        (1, (match e.erepr with Some f -> fidx env (KFunc f) | None -> fidx env (KEnumRepr e)));
                        (mname env "__eq__", fidx env (KDefault "__eq__")); (mname env "__ne__", fidx env (KDefault "__ne__")) ] in
-            { F.m_name = cps e.ename; m_fields = [ cps "name"; cps "value" ]; m_data = false; m_mro = [ ci ]; m_xbase = None; m_vt = vt })
+            { F.m_name = cps e.ename; m_fields = [ cps "name"; cps "value" ]; m_data = false; m_eq = false; m_mro = [ ci ]; m_xbase = None; m_vt = vt })
             env.enums in
         drain ();
         let enum_inits = List.mapi (fun i (e, _) ->
@@ -3042,7 +3412,8 @@ let run (p : program) : string * outcome =
         env.next <- entry + 1;
         env.funcs <- (entry, { F.fparams = []; fextra = []; fret = F.TNone;
                                fbody = F.SetGlobal (d, int 0) :: List.map (fun (_, g) -> F.SetGlobal (g, F.Bool false)) env.guards
-                                       @ enum_inits @ [ F.SetGlobal (causes_global env, xp F.PDict []); F.SetGlobal (notes_global env, xp F.PDict []) ]
+                                       @ enum_inits @ [ F.SetGlobal (causes_global env, xp F.PDict []); F.SetGlobal (notes_global env, xp F.PDict []); F.SetGlobal (clock_global env, int 0); F.SetGlobal (htab_global env, xp F.PDict []);
+                                               F.SetGlobal (mt_global env, F.ListLit (F.TNone, [])); F.SetGlobal (mti_global env, int (-1)) ]
                                        @ (if !track_context then [ F.SetGlobal (handling_global env, xp F.PList []);
                                                                   F.SetGlobal (contexts_global env, xp F.PDict []) ] else [])
                                        @ [ F.ExprStmt (F.Call (F.Func start, [])) ] }) :: env.funcs;

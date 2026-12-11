@@ -616,7 +616,7 @@ type runtime = { float_repr : (float -> int list);
                  codec : (int -> int list list -> int * int list) }
 
 type cmeta = { m_name : int list; m_fields : int list list; m_data : 
-               bool; m_mro : int list; m_xbase : exc option;
+               bool; m_eq : bool; m_mro : int list; m_xbase : exc option;
                m_vt : (int * int) list }
 
 val m_str : int
@@ -904,6 +904,8 @@ val str_cmp : int list -> int list -> comparison
 val meta_of : program -> int -> cmeta option
 
 val is_data : program -> int -> bool
+
+val is_eqdata : program -> int -> bool
 
 val depth : int
 

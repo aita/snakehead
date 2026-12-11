@@ -379,7 +379,8 @@ Record runtime : Type := {
 Record cmeta : Type := {
   m_name : list nat;
   m_fields : list (list nat);  (** the fields' names *)
-  m_data : bool;  (** a dataclass: [==] and [repr()] from its fields *)
+  m_data : bool;  (** a dataclass's [repr()]: from its fields *)
+  m_eq : bool;  (** a dataclass's generated [==]: its fields, all of them, compared *)
   m_mro : list nat;  (** its user classes, itself first *)
   m_xbase : option exc;  (** an exception class: its nearest built-in base ([args]: field 0) *)
   m_vt : list (nat * nat);  (** each method's name (a number) and function, inherited ones included *)
