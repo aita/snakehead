@@ -740,7 +740,11 @@ let note_ref (v : var) (l : loc) =
   | Some k0 when Stdlib.compare k0 k <= 0 -> ()
   | _ -> Hashtbl.replace first_ref v.vid k
 
-let scan_gen_locals (funcs : func list) (meths : meth list) =
+(* the owned module variables (of the first module, assigned at its top), by where they are
+   first assigned: CPython clears the module's dict in that order at the program's end *)
+let owned_globals : (var * (int * int)) list ref = ref []
+
+let scan_gen_locals ?(root = "") (funcs : func list) (meths : meth list) =
   Hashtbl.reset gen_locals;
   let seen : func list ref = ref [] in   (* by identity: the records are cyclic *)
   let note (v : var) (f : func option) =
@@ -764,17 +768,25 @@ let scan_gen_locals (funcs : func list) (meths : meth list) =
   Hashtbl.reset owned_gens;
   Hashtbl.reset visible_gens;
   Hashtbl.reset first_ref;
-  let bodies = List.map (fun (f : func) -> f.body) !seen @ List.map (fun (m : meth) -> m.mbody) meths in
+  let bodies = List.map (fun (f : func) -> (f.name = "$init" && f.fmod = root && root <> "", f.body)) !seen
+               @ List.map (fun (m : meth) -> (false, m.mbody)) meths in
+  let vars : (int, var) Hashtbl.t = Hashtbl.create 16 and first_assign : (int, int * int) Hashtbl.t = Hashtbl.create 16 in
   let bad (v : var) = Hashtbl.replace owned_gens v.vid false in
   let good (v : var) = if not (Hashtbl.mem owned_gens v.vid) then Hashtbl.replace owned_gens v.vid true in
   let uses : (int, int) Hashtbl.t = Hashtbl.create 16 and allowed : (int, int) Hashtbl.t = Hashtbl.create 16 in
   let bump t (v : var) = Hashtbl.replace t v.vid (1 + Option.value (Hashtbl.find_opt t v.vid) ~default:0) in
-  List.iter (fun b ->
+  List.iter (fun (top, b) ->
       List.iter (iter_stmt (fun (s : stmt) ->
           match[@warning "-4"] s.s with
           | Assign (v, x) ->
             note_ref v s.sloc;
-            if v.vglobal = None && not v.boxed && fresh_gen_call x then begin
+            Hashtbl.replace vars v.vid v;
+            let k = (s.sloc.line, s.sloc.col) in
+            (match Hashtbl.find_opt first_assign v.vid with
+             | Some k0 when Stdlib.compare k0 k <= 0 -> ()
+             | _ -> Hashtbl.replace first_assign v.vid k);
+            let place_ok = match v.vglobal with None -> true | Some m -> top && m = root in
+            if place_ok && not v.boxed && fresh_gen_call x then begin
               good v; if call_closes_visibly x then Hashtbl.replace visible_gens v.vid ()
             end else bad v
           | Unpack (vs, _) -> List.iter bad vs
@@ -787,7 +799,14 @@ let scan_gen_locals (funcs : func list) (meths : meth list) =
           | Closure f -> List.iter bad f.captures
           | _ -> ())) (block_exprs b)) bodies;
   Hashtbl.filter_map_inplace (fun vid ok ->
-      Some (ok && Hashtbl.find_opt uses vid = Hashtbl.find_opt allowed vid)) owned_gens
+      Some (ok && Hashtbl.find_opt uses vid = Hashtbl.find_opt allowed vid)) owned_gens;
+  owned_globals :=
+    List.sort (fun (_, a) (_, b) -> Stdlib.compare a b)
+      (Hashtbl.fold (fun vid ok acc ->
+           match Hashtbl.find_opt vars vid with
+           | Some v when ok && v.vglobal <> None && Hashtbl.mem visible_gens vid ->
+             (v, Option.value (Hashtbl.find_opt first_assign vid) ~default:(0, 0)) :: acc
+           | _ -> acc) owned_gens [])
 
 let gen_store_mark = F.ExprStmt (F.X (F.XPrim F.PTuple, [ F.Str (List.map Char.code [ '\000'; 'g'; 's' ]) ]))
 
@@ -4211,9 +4230,9 @@ and stmt env ctx (s : stmt) : F.stmt list =
   | Assign (v, x) when Hashtbl.find_opt owned_gens v.vid = Some true && Hashtbl.mem visible_gens v.vid ->
     (* the generator it held, if still suspended, closed as the store drops it (CPython's) *)
     let e = expr env ctx pre x in
-    let old = fresh ctx and i = local ctx v in
+    let old = fresh ctx in
     (* (not assigned yet: nothing held) *)
-    fin [ F.Try ([ F.Assign (old, F.Local i) ], [ ([ xb "UnboundLocalError" ], [ F.Assign (old, F.None_) ]) ], [], []); F.Assign (i, e);
+    fin [ F.Try ([ F.Assign (old, read_var env ctx v) ], [ ([ xb "UnboundLocalError" ], [ F.Assign (old, F.None_) ]) ], [], []); assign env ctx v e;
           F.If (F.And (xp (F.PTypeIs 5) [ F.Local old ], xp (F.PCmp F.Gt0) [ xp F.PGetItem [ F.Local old; int 1 ]; int 0 ]),
                 [ F.Try (gen_close ctx (F.Local old), [ ([ xb "BaseException" ], []) ], [], []) ], []) ]
   | Assign (v, x) -> let e = expr env ctx pre x in fin [ assign env ctx v e ]
@@ -5194,6 +5213,33 @@ let boxed_locals (params : var list) (body : stmt list) =
   List.iter in_s body;
   Hashtbl.fold (fun _ v acc -> v :: acc) seen []
 
+(* The owned generator locals a body assigns, the last mentioned first (CPython clears a frame's
+   locals in that order) *)
+let owned_of (body : stmt list) : var list =
+  List.sort_uniq (fun (a : var) b ->
+      let k (v : var) = Option.value (Hashtbl.find_opt first_ref v.vid) ~default:(0, 0) in
+      let c = Stdlib.compare (k b) (k a) in if c <> 0 then c else Int.compare b.vid a.vid)
+    (List.concat_map (fun st -> fold_stmt (fun acc (s : stmt) ->
+         match[@warning "-4"] s.s with
+         | Assign (v, _) when v.vglobal = None && Hashtbl.find_opt owned_gens v.vid = Some true && Hashtbl.mem visible_gens v.vid -> v :: acc
+         | _ -> acc) [] st) body)
+
+let gen_live (g : F.expr) = F.And (xp (F.PTypeIs 5) [ g ], xp (F.PCmp F.Gt0) [ xp F.PGetItem [ g; int 1 ]; int 0 ])
+
+(* Each value read (into a local of its own, None where never assigned), then [act] on each *)
+let on_owned env ctx (vs : var list) (act : F.expr -> F.stmt list) : F.stmt list =
+  let reads = List.map (fun (v : var) -> let t = fresh ctx in
+                         (t, F.Try ([ F.Assign (t, read_var env ctx v) ], [ ([ xb "UnboundLocalError" ], [ F.Assign (t, F.None_) ]) ], [], []))) vs in
+  List.map snd reads @ List.concat_map (fun (t, _) -> act (F.Local t)) reads
+
+(* closed as CPython's frame clearing closes it (what the close raises reported and dropped) *)
+let close_if_live ctx (g : F.expr) =
+  [ F.If (gen_live g, [ F.Try (gen_close ctx g, [ ([ xb "BaseException" ], []) ], [], []) ], []) ]
+
+(* The frames an exception leaves, with the owned generators they still hold: kept by its
+   traceback, freed (the innermost first) when it goes; at the program's end for an uncaught one *)
+let pending_global env = global env { (Semantic.Check.new_var "$pending" TInt) with vglobal = Some "$" }
+
 let func_body env ctx ~(caps : var list) (params : var list) (body : stmt list) =
   List.iter (fun v -> ignore (local ctx v)) caps;
   List.iter (fun v -> ignore (local ctx v)) params;
@@ -5201,31 +5247,20 @@ let func_body env ctx ~(caps : var list) (params : var list) (body : stmt list) 
   let own_boxed = List.filter (fun (v : var) -> v.boxed) params in
   let others = boxed_locals (caps @ params) body in
   List.iter (fun v -> ignore (local ctx v)) others;
-  let owned = List.sort_uniq (fun (a : var) b ->
-      (* the last mentioned first *)
-      let k (v : var) = Option.value (Hashtbl.find_opt first_ref v.vid) ~default:(0, 0) in
-      let c = Stdlib.compare (k b) (k a) in if c <> 0 then c else Int.compare b.vid a.vid)
-      (List.concat_map (fun st -> fold_stmt (fun acc (s : stmt) ->
-           match[@warning "-4"] s.s with
-           | Assign (v, _) when Hashtbl.find_opt owned_gens v.vid = Some true && Hashtbl.mem visible_gens v.vid -> v :: acc
-           | _ -> acc) [] st) body) in
+  let owned = owned_of body in
   let body = block env ctx body in
   let body =
     if owned = [] then body
     else begin
       (* returned normally: each such generator still suspended is closed, as CPython clears the
          frame, its locals the last first; what a close raises is reported and dropped *)
-      let raised = fresh ctx in
-      (* each read into a local of its own, None where the local was never assigned *)
-      let reads = List.map (fun v -> let t = fresh ctx in
-                             (t, F.Try ([ F.Assign (t, F.Local (local ctx v)) ], [ ([ xb "UnboundLocalError" ], [ F.Assign (t, F.None_) ]) ], [], []))) owned in
-      let slots = List.map (fun (t, _) -> F.Local t) reads in
-      let is_live g = F.And (xp (F.PTypeIs 5) [ g ], xp (F.PCmp F.Gt0) [ xp F.PGetItem [ g; int 1 ]; int 0 ]) in
-      let closes = List.map (fun g -> F.If (is_live g, [ F.Try (gen_close ctx g, [ ([ xb "BaseException" ], []) ], [], []) ], [])) slots in
+      let raised = fresh ctx and ex = fresh ctx in
+      (* left by an exception: its traceback keeps the frame, the generators noted with it *)
+      let note g = [ F.If (gen_live g, [ F.ExprStmt (xp F.PAppend [ F.Global (pending_global env); xp F.PTuple [ F.Local ex; g ] ]) ], []) ] in
       [ F.Assign (raised, F.Bool false);
-        F.Try (body, [ ([ xb "BaseException" ], [ F.Assign (raised, F.Bool true); raise_ (F.X (F.XCurExc, [])) ]) ], [],
-               [ F.If (F.Local raised, [],
-                       List.map snd reads @ closes) ]) ]
+        F.Try (body, [ ([ xb "BaseException" ], [ F.Assign (raised, F.Bool true); F.Assign (ex, F.X (F.XCurExc, []));
+                                                  raise_ (F.Local ex) ]) ], [],
+               [ F.If (F.Local raised, on_owned env ctx owned note, on_owned env ctx owned (close_if_live ctx)) ]) ]
     end in
   let wrap = List.map (fun (v : var) -> let i = local ctx v in F.Assign (i, F.ListLit (F.TNone, [ F.Local i ]))) own_boxed
              @ List.map (fun (v : var) -> F.Assign (local ctx v, F.ListLit (F.TNone, [ F.None_ ]))) others in
@@ -5241,7 +5276,21 @@ let gen_func env ctx ~(caps : var list) (params : var list) (body : stmt list) =
   List.iter (fun v -> ignore (local ctx v)) others;
   let wrap = List.map (fun (v : var) -> let i = local ctx v in F.Assign (i, F.ListLit (F.TNone, [ F.Local i ]))) own_boxed
              @ List.map (fun (v : var) -> F.Assign (local ctx v, F.ListLit (F.TNone, [ F.None_ ]))) others in
+  let owned = owned_of body in
   let fbody = gen_body env ctx ~np ~wrap body in
+  let fbody =
+    if owned = [] then fbody
+    else begin
+      (* ended (returned, or closed: GeneratorExit out of it), CPython clears its frame: the
+         generators it alone holds closed, the last mentioned first; ended by another exception,
+         the traceback keeps the frame (not modelled: the run's end finds them suspended) *)
+      let ex = fresh ctx in
+      let ended = F.And (xp (F.PCmp F.Eq0) [ xp F.PGetItem [ F.Local 0; int 1 ]; int (-1) ],
+                         F.Or (xp F.PIs [ F.Local ex; F.None_ ], xp (F.PIsExc [ xb "GeneratorExit" ]) [ F.Local ex ])) in
+      [ F.Assign (ex, F.None_);
+        F.Try (fbody, [ ([ xb "BaseException" ], [ F.Assign (ex, F.X (F.XCurExc, [])); raise_ (F.Local ex) ]) ], [],
+               [ F.If (ended, on_owned env ctx owned (close_if_live ctx), []) ]) ]
+    end in
   { F.fparams = [ F.TNone; F.TNone; F.TNone ]; fextra = List.init (ctx.n - 3) (fun _ -> F.TNone); fret = F.TNone; fbody }
 
 let generated_body env (m : meth) : F.func =
@@ -5877,7 +5926,7 @@ let run (p : program) : string * outcome =
          | BaseInit _ -> List.exists bare (sub_blocks s)) b in
      List.exists (fun (f : func) -> bare f.body) (program_funcs p)
      || List.exists (fun (c : cls) -> List.exists (fun (m : meth) -> bare m.mbody) c.methods) (program_classes p));
-  scan_gen_locals (program_funcs p) (List.concat_map (fun (c : cls) -> c.methods) (program_classes p));
+  scan_gen_locals ~root:p.root.mod_name (program_funcs p) (List.concat_map (fun (c : cls) -> c.methods) (program_classes p));
   let result =
     try
       let entry = match List.find_opt (fun (f : func) -> f.name = "$start") (program_funcs p) with
@@ -5926,7 +5975,31 @@ let run (p : program) : string * outcome =
         let d = depth_global env in
         let entry = env.next in
         env.next <- entry + 1;
-        env.funcs <- (entry, { F.fparams = []; fextra = []; fret = F.TNone;
+        (* the program's end: the frames an uncaught exception's traceback kept (the innermost
+           first), then the first module's variables in the order it first assigned them, each
+           owned generator still suspended closed, as CPython's finalisation clears them *)
+        let ectx = new_ctx None in
+        let any_owned = Hashtbl.fold (fun _ ok a -> a || ok) owned_gens false in
+        let run_start =
+          if not any_owned then [ F.ExprStmt (F.Call (F.Func start, [])) ]
+          else begin
+            let pg = pending_global env in
+            let globals_end = on_owned env ectx (List.map fst !owned_globals) (close_if_live ectx) in
+            let e = fresh ectx and it = fresh ectx and src = fresh ectx and k = fresh ectx in
+            [ F.SetGlobal (pg, F.ListLit (F.TNone, [])) ]
+            @ List.map (fun ((v : var), _) -> F.SetGlobal (global env v, F.None_)) !owned_globals
+            @ [ F.Try ([ F.ExprStmt (F.Call (F.Func start, [])) ],
+                       [ ([ xb "BaseException" ],
+                          [ F.Assign (e, F.X (F.XCurExc, []));
+                            F.Assign (src, xp F.PListOf [ F.Global pg ]);
+                            F.Assign (k, int 0);
+                            F.ListLoop (it, src, k,
+                                        [ F.If (xp F.PIs [ xp F.PGetItem [ F.Local it; int 0 ]; F.Local e ],
+                                                close_if_live ectx (xp F.PGetItem [ F.Local it; int 1 ]), []) ]) ]
+                          @ globals_end @ [ raise_ (F.Local e) ]) ], [], []) ]
+            @ globals_end
+          end in
+        env.funcs <- (entry, { F.fparams = []; fextra = List.init ectx.n (fun _ -> F.TNone); fret = F.TNone;
                                fbody = F.SetGlobal (d, int 0) :: List.map (fun (_, g) -> F.SetGlobal (g, F.Bool false)) env.guards
                                        @ enum_inits @ [ F.SetGlobal (causes_global env, xp F.PDict []); F.SetGlobal (notes_global env, xp F.PDict []); F.SetGlobal (clock_global env, int 0); F.SetGlobal (htab_global env, xp F.PDict []);
                                                F.SetGlobal (mt_global env, F.ListLit (F.TNone, [])); F.SetGlobal (mti_global env, int (-1));
@@ -5935,7 +6008,7 @@ let run (p : program) : string * outcome =
                                        @ (if !sort_watch then [ F.SetGlobal (sorting_global env, F.None_); F.SetGlobal (grown_global env, F.Bool false) ] else [])
                                        @ (if !track_context then [ F.SetGlobal (handling_global env, xp F.PList []);
                                                                   F.SetGlobal (contexts_global env, xp F.PDict []) ] else [])
-                                       @ [ F.ExprStmt (F.Call (F.Func start, [])) ] }) :: env.funcs;
+                                       @ run_start }) :: env.funcs;
         let fp = { F.classes = List.map (fun (c : cls) -> List.init (slots c) (fun _ -> F.TNone)) classes
                                @ List.map (fun _ -> [ F.TNone; F.TNone ]) env.enums;
                    funcs = List.init env.next (fun i -> List.assoc i env.funcs); meta = metas @ enum_metas; rt = Runtime.runtime } in
