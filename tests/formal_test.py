@@ -11,6 +11,7 @@ program the verified interpreter runs must print what CPython prints.
 """
 import argparse
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -22,8 +23,25 @@ def check(snakehead: Path, f: Path) -> subprocess.CompletedProcess:
     return subprocess.run([str(snakehead), "check", "--no-ast-compare", "--formal", str(f)], capture_output=True, text=True)
 
 
+def program_env(f: Path) -> dict[str, str]:
+    """The environment variables a program's leading comment lines set, for both runs, as
+    tests/corpus_test.py (`# env: NAME=VALUE ...`) and tests/expect_test.py (`# expect-env:
+    NAME=VALUE`) run it: SNAKEHEAD_MAX_WORKERS=0 runs jobs at their submit."""
+    out: dict[str, str] = {}
+    for line in f.read_text(encoding="utf-8").splitlines():
+        if not line.startswith("#"):
+            break
+        m = re.match(r"# (?:env|expect-env): (.+)$", line)
+        if m:
+            for item in m.group(1).split():
+                name, _, value = item.partition("=")
+                out[name] = value
+    return out
+
+
 def interp(snakehead: Path, f: Path) -> subprocess.CompletedProcess:
-    return subprocess.run([str(snakehead), "interp", str(f)], capture_output=True, text=True, timeout=120)
+    return subprocess.run([str(snakehead), "interp", str(f)], capture_output=True, text=True, timeout=120,
+                          env={**os.environ, **program_env(f)})
 
 
 def differs(r: subprocess.CompletedProcess, python: str, f: Path) -> str | None:
@@ -31,7 +49,7 @@ def differs(r: subprocess.CompletedProcess, python: str, f: Path) -> str | None:
     if "Fatal error" in r.stderr:
         return r.stderr
     # CPython runs the program with the snakehead shim, as tests/corpus_test.py does
-    env = {**os.environ, "PYTHONPATH": str(ROOT / "cpython-compat"), "PYTHONHASHSEED": "0"}
+    env = {**os.environ, "PYTHONPATH": str(ROOT / "cpython-compat"), "PYTHONHASHSEED": "0", **program_env(f)}
     c = subprocess.run([python, str(f)], capture_output=True, text=True, timeout=120, cwd=f.parent, env=env)
     if (r.stdout, r.returncode) != (c.stdout, c.returncode):
         return (f"interp (exit {r.returncode}):\n{r.stdout}{r.stderr}"

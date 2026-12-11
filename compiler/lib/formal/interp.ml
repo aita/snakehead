@@ -929,6 +929,16 @@ let htab_global env =
 (* CPython's __context__: the exceptions being handled (a stack, innermost last) and the context
    each exception got, by identity; kept only by a program that reads __context__. *)
 let track_context = ref false
+
+(* Jobs (InterpreterPoolExecutor): each run at its submit, as SNAKEHEAD_MAX_WORKERS=0 runs them
+   (a job reaches nothing of the caller's, its arguments are immutable: only what it prints
+   could come otherwise, on worker threads); the jobs under way on such a pool, a global *)
+let uses_jobs = ref false
+let jobs_inline () = Sys.getenv_opt "SNAKEHEAD_MAX_WORKERS" = Some "0"
+(* The depth of calls, a global: CPython's RecursionError past its limit. *)
+let depth_global env = global env { (Semantic.Check.new_var "$depth" TInt) with vglobal = Some "$" }
+let injob_global env =
+  global env { (Semantic.Check.new_var "$injob" TInt) with vglobal = Some "$" }
 let handling_global env =
   global env { (Semantic.Check.new_var "$handling" (TList TNone)) with vglobal = Some "$" }
 let contexts_global env =
@@ -1681,10 +1691,57 @@ and builtin env ctx pre (x : expr) (b : builtin) args order =
                                       :: (if before = [] then [] else [ F.Print [ F.Format (List.rev before) ] ])
                                       @ [ raise_ (F.Local ex) ]) ], [], [])
           :: each (e :: before) rest in
+      (* printed by a job on a worker thread: when, against the caller's lines, is not known *)
+      if !uses_jobs then
+        push pre (F.If (xp (F.PCmp F.Gt0) [ F.Global (injob_global env); int 0 ], [ F.ExprStmt (F.Neg (F.Bool true)) ], []));
       push pre (F.Try ([ check text ], [ (uee, each [] pieces) ], [], []));
       push pre (F.Print [ text ]);
       F.None_
     end
+  | ExecutorNew, [] -> F.ListLit (F.TNone, [ F.Bool (jobs_inline ()); F.Bool false ])
+  | ExecutorNew, [ _ ] ->
+    let n = spill ctx pre (List.hd (vs ())) in
+    push pre (F.If (xp (F.PCmp F.LtE) [ n; int 0 ], [ raise_ (new_exc "ValueError" [ str "max_workers must be greater than 0" ]) ], []));
+    F.ListLit (F.TNone, [ F.Bool false; F.Bool false ])
+  | JobSubmit, _ :: { e = FuncRef fn; _ } :: rest ->
+    if List.length rest <> List.length fn.fsig.params then outside "a job of an inferred function";
+    let vals = List.map (spill ctx pre) (vs ()) in
+    let ex = List.hd vals and xs = List.tl (List.tl vals) in
+    push pre (F.If (xp F.PGetItem [ ex; int 1 ], [ raise_ (new_exc "RuntimeError" [ str "cannot schedule new futures after shutdown" ]) ], []));
+    (* the future: an exception or not, the result or the exception, taken, run inline *)
+    let fut = fresh ctx and d0 = fresh ctx and h0 = fresh ctx and e = fresh ctx in
+    let inline = xp F.PGetItem [ ex; int 0 ] in
+    let dg = depth_global env and ig = injob_global env and hg = handling_global env in
+    let tc = !track_context in
+    push pre (F.Assign (fut, F.ListLit (F.TNone, [ int 0; F.None_; F.Bool false; inline ])));
+    push pre (F.If (inline, [], [ F.SetGlobal (ig, xp (F.PBin F.Add) [ F.Global ig; int 1 ]) ]));
+    (* on a worker thread: its own depth of calls, nothing being handled (run inline, on the
+       caller's thread, the caller's) *)
+    push pre (F.Assign (d0, F.Global dg));
+    push pre (F.If (inline, [], [ F.SetGlobal (dg, int 0) ]));
+    if tc then (push pre (F.Assign (h0, F.Global hg)); push pre (F.If (inline, [], [ F.SetGlobal (hg, xp F.PList []) ])));
+    push pre (F.Try ([ F.ExprStmt (xp F.PSetItem [ F.Local fut; int 1; F.Call (F.Func (fidx env (KFunc fn)), xs) ]) ],
+                     [ ([ xb "BaseException" ], [ F.Assign (e, F.X (F.XCurExc, []));
+                                                  F.ExprStmt (xp F.PSetItem [ F.Local fut; int 0; int 1 ]);
+                                                  F.ExprStmt (xp F.PSetItem [ F.Local fut; int 1; F.Local e ]) ]) ], [],
+                     [ F.SetGlobal (dg, F.Local d0) ]
+                     @ (if tc then [ F.SetGlobal (hg, F.Local h0) ] else [])
+                     @ [ F.If (inline, [], [ F.SetGlobal (ig, xp (F.PBin F.Sub) [ F.Global ig; int 1 ]) ]) ]));
+    F.Local fut
+  | JobOp "result", [ _ ] ->
+    let f = spill ctx pre (List.hd (vs ())) in
+    push pre (F.ExprStmt (xp F.PSetItem [ f; int 2; F.Bool true ]));
+    push pre (F.If (xp (F.PCmp F.Eq0) [ xp F.PGetItem [ f; int 0 ]; int 1 ], [ raise_ (xp F.PGetItem [ f; int 1 ]) ], []));
+    xp F.PGetItem [ f; int 1 ]
+  | JobOp "done", [ _ ] ->
+    (* a job on a worker thread may not have run yet, until its result is taken *)
+    let f = spill ctx pre (List.hd (vs ())) in
+    push pre (F.If (F.Or (xp F.PGetItem [ f; int 3 ], xp F.PGetItem [ f; int 2 ]), [], [ F.ExprStmt (F.Neg (F.Bool true)) ]));
+    F.Bool true
+  | JobOp "shutdown", [ _; _ ] ->
+    let ex = spill ctx pre (List.hd (vs ())) in
+    push pre (F.ExprStmt (xp F.PSetItem [ ex; int 1; F.Bool true ]));
+    F.None_
   | Len, _ -> p F.PLen
   | ParseInt, _ | FloatToInt, _ -> p F.PIntOf
   | ParseIntBase, _ -> p F.PIntOf
@@ -4945,8 +5002,6 @@ let generated_body env (m : meth) : F.func =
 let param_vars (sg : signature) = List.map (fun (p : param) -> p.pvar) sg.params
 let varargs_of (sg : signature) = List.filter_map (fun (p : param) -> if p.pkind = VarArgs then Some p.pvar.vid else None) sg.params
 
-(* The depth of calls, a global: CPython's RecursionError past its limit. *)
-let depth_global env = global env { (Semantic.Check.new_var "$depth" TInt) with vglobal = Some "$" }
 let recursion_limit = 1000
 
 let counted env (f : F.func) : F.func =
@@ -5514,6 +5569,11 @@ let run (p : program) : string * outcome =
   track_order := !Hir.program_reflects;
   (* __context__ (and sys.exception(), the exception being handled) is read only by name: a
      program without them needs no record *)
+  uses_jobs := List.exists (fun (m : module_) ->
+      let n = String.length m.source and w = "InterpreterPoolExecutor" in
+      let k = String.length w in
+      let rec has i = i + k <= n && (String.sub m.source i k = w || has (i + 1)) in
+      has 0) p.modules;
   track_context := List.exists (fun (m : module_) ->
       let n = String.length m.source in
       let rec has w i = let k = String.length w in i + k <= n && (String.sub m.source i k = w || has w (i + 1)) in
@@ -5602,6 +5662,7 @@ let run (p : program) : string * outcome =
                                        @ enum_inits @ [ F.SetGlobal (causes_global env, xp F.PDict []); F.SetGlobal (notes_global env, xp F.PDict []); F.SetGlobal (clock_global env, int 0); F.SetGlobal (htab_global env, xp F.PDict []);
                                                F.SetGlobal (mt_global env, F.ListLit (F.TNone, [])); F.SetGlobal (mti_global env, int (-1));
                                                F.SetGlobal (reprs_global env, F.ListLit (F.TNone, [])) ]
+                                       @ (if !uses_jobs then [ F.SetGlobal (injob_global env, int 0) ] else [])
                                        @ (if !track_context then [ F.SetGlobal (handling_global env, xp F.PList []);
                                                                   F.SetGlobal (contexts_global env, xp F.PDict []) ] else [])
                                        @ [ F.ExprStmt (F.Call (F.Func start, [])) ] }) :: env.funcs;
