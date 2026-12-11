@@ -55,7 +55,7 @@
 // class is not implicitly inline (C++20, [dcl.inline]); and clang 18 does not take `constexpr`
 // as inline there either. A function without it is one definition in the runtime's object, and
 // every use in generated code a call: snakehead::Int's constructor and value() were, which made
-// integer code 3 to 5 times slower with clang 18 (docs/design/xm1-serial-slice.md).
+// integer code 3 to 5 times slower with clang 18.
 // tests/runtime_test.py checks that the interface's object defines no function.
 
 // The runtime's core is split by concern: errors.hpp (faults, the recovery stack, the guards),
@@ -1531,8 +1531,8 @@ SNAKEHEAD_INLINE bool conforms(const U* o, const ProtocolTable& p)
 }
 
 // A pointer field of a heap object; its assignment is where the collector's write barrier
-// goes: the collector's Ref<T> (snakehead/gc/ref.hpp), which the engine core's references are to
-// become too (one heap). Generated classes use it, and so may a host class (specification 5.2
+// goes: the collector's Ref<T> (snakehead/gc/ref.hpp), which a host's own references may
+// be too (one heap). Generated classes use it, and so may a host class (specification 5.2
 // B3): snakehead stubgen generates the host class's trace function from its member<T> and
 // member_vec<T> fields. Built from a pointer, it needs no barrier: its object is new (born grey
 // while a mark is under way).

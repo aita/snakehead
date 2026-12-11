@@ -3,8 +3,8 @@
  *
  * Python and an engine want different things of a class, and share only who it
  * is and what it derives from: a script class derived from an engine class must
- * get the same answer from `isinstance(x, Node2D)` as from the engine's "is this
- * a Node2D". So that much is one type, here, which both build on:
+ * get the same answer from `isinstance(x, Sprite)` as from the host's own "is
+ * this a Sprite". So that much is one type, here, which both build on:
  *
  * - Snakehead's runtime: a `snakehead::Descriptor` (names, the MRO, reflection,
  *   protocol tables) refers to its Class;
@@ -56,8 +56,8 @@
  *    one.
  * 3. One class, one object. A subtype test compares addresses, so every user
  *    of a class (an engine and every script binding) must name the same Class
- *    object. That is why a script class derived from an engine class has the
- *    engine's class as its Class.
+ *    object. That is why a script class derived from a host class has the
+ *    host's own Class object as its Class.
  * 4. Single inheritance costs one load and one compare: is_a(c, b) reads
  *    b.depth and c.display[b.depth]. The secondary list is read only when that
  *    fails, and is empty for every class of single inheritance. Speed-ups for
@@ -83,14 +83,14 @@ struct ClassFlags {
 };
 
 /* A class: constant for the classes a compiler emits and for an engine's
- * built-in ones; made at run time by whoever registers classes then (an
- * engine's registry), which owns its display and keeps it while instances
+ * built-in ones; made at run time by whoever registers classes then (a
+ * host's registry), which owns its display and keeps it while instances
  * point to the class.
  *
  * An aggregate (fields in this order), so that a constant class is a constant
  * initializer and needs no code at start-up. */
 struct Class {
-    const char *name = nullptr;     /* as the class's owner names it ("Node2D", "__main__.Shape") */
+    const char *name = nullptr;     /* as the class's owner names it ("Sprite", "__main__.Shape") */
     std::uint64_t id = 0;           /* class_id(module, name); 0: none */
     const Class *base = nullptr;    /* the primary (layout) base; null: a root */
     std::uint32_t depth = 0;        /* the length of its primary chain above it (0: a root) */
@@ -117,7 +117,7 @@ inline bool is_a(const Class &c, const Class &b) noexcept
 }
 
 /* A class id: FNV-1a (64 bits) of the fully qualified name `module.name`
- * ("__main__.Shape", "engine.Node2D"). Stable across builds and processes
+ * ("__main__.Shape", "host.Sprite"). Stable across builds and processes
  * when the names are (a maker whose class names carry something per process
  * passes their stable part here); the same function as Snakehead's type ids
  * (its runtime's type_id). */

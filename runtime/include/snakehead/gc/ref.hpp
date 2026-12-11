@@ -1,7 +1,7 @@
 /*
  * Ref<T>: a reference field of a heap object, through which the write barrier
  * goes (gc.hpp). Snakehead's `snakehead::member<T>` is this type. A host's
- * own typed reference (an engine core's) may be a type of its own, so that it
+ * own typed reference may be a type of its own, so that it
  * also runs on other hooks, but under the collector it compiles to what this
  * one does: script and host objects refer to each other in one heap with one
  * write barrier.

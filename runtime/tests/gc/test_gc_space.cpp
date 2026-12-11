@@ -1,5 +1,5 @@
 /*
- * The reserved range and its side table (XD-R1'): every page of a heap
+ * The reserved range and its side table: every page of a heap
  * (small cells, the cells of large objects, a run's pages) carries the heap's
  * id in the table, memory outside the heaps carries none, and a destroyed
  * heap's pages carry none again; large objects come zeroed from their size

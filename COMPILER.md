@@ -94,7 +94,7 @@ the optimised build, the one to ship and to time:
     format code) is reported at a line of MSVC's `__msvc_string_view.hpp`, not the program's
     line 55. Link-time code generation inlines across the runtime's units, so the return
     address the report starts from lies in library code.
-  - It is right with `0.2`'s `/O2`. It is not fixed here: the runtime's fault paths are being
+  - It is right with `/O2`. It is not fixed here: the runtime's fault paths are being
     changed by other work, and P1 (frames from constants the compiler writes) takes away
     the dependence on return addresses.
 - **MSVC's dev build must not inline generated code** . `/Od` writes no inline-frame
@@ -137,8 +137,8 @@ the optimised build, the one to ship and to time:
   flags (`<object>.key` beside each, with the runtime's newest file): a runtime built as LLVM
   bitcode is not linked by GNU ld once lld is gone, nor one built without `SNAKEHEAD_DEBUG` with a
   program built with it. `--explain` prints their compiles as `compile (runtime) NAME`.
-- Run times are measured on `release`: `tools/xm1_native/native.py` passes `--release` (with
-  `--no-debug`), as do the build commands of `tools/bench_drafts`.
+- Run times are measured on `release`: the build commands of `tools/bench_drafts` pass `--release`
+  (with `--no-debug`).
 
 Only what is reachable from the roots (`main`, or for a module a host drives its public names)
 is checked and compiled. `tests/hosts/reentry` is a script against a
@@ -356,8 +356,7 @@ constants, Enums, exceptions, generators and generic functions, as in one module
     - The order check counts what the functions a statement of the top calls assign through `global`: a variable such a call assigns is assigned from that statement on, on some paths, so a later read from a function is checked at run time (its flag, which the function sets too; `tests/cases/global_set_by_call.py`). A read in the top itself before the top's own assignment is rejected, saying that such a call is not followed (`tests/rejects/global_set_early.py`; CPython reads the function's value there).
     - A method that reads or assigns a module variable is defined out of line (`Module_order`).
   - `tests/modules/tables` covers these: a diamond, reads during another module's initialisation, a module imported only inside a function, a value class, `Final` tables, a private variable. `tests/modules/initorder` covers a class whose members have the variables' names, a top that raised imported again, a `Final` of a variable and of another module's, a variable holding a function, tables of functions called after the variables they read, keys and a sort whose `__eq__` reads a later variable, a union starting as None, a frozenset, a local annotation naming a later class, and statements after the main guard. `tests/modules/toplevel` covers the statements: loops, tuple and augmented assignments, `if`, `try`/`finally`, `with` and `except` in another module, a main guard with more than a call, and a package's `__init__.py` run before its submodule. `tests/rejects/module_var_*.py`, `module_def_later.py`, `module_class_later.py`, `module_class_isinstance.py`, `module_enum_later.py`, `module_guard_def_later.py`, `module_statement.py`, `module_default_later_const.py`, `module_default_enum_later.py`, `module_decorator_later.py`, `module_class_own_default.py`, `module_stdlib_later.py` and `tests/rejects/modules/var_before_import.py`, `default_before_import.py`, `field_before_import.py`, `final_before_import.py`, `import_assign_top.py`, `import_assign_top_later.py`, `use_before_import.py`, `use_through_import.py`, `assign_other_module.py`, `aug_other_module.py` and `del_other_module.py` cover the rejects.
-- **Import cycles** (PR 4a checks them, 4b compiles them; the maintainer decided
-  that they are accepted in CPython's order, SPEC.md 3.4). The loader accepts an import of a
+- **Import cycles** (they are accepted in CPython's order, SPEC.md 3.4). The loader accepts an import of a
   module still being loaded (CPython finds it partly initialised in `sys.modules`). A name
   of such a module that does not resolve yet (a re-export its top binds after the import that
   closed the cycle) is left out (`Front.Defer`), and every module so left is loaded again once
@@ -604,8 +603,8 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
   reserves for the standard library's modules and Snakehead does not rename.
 - **A fault inside a standard module** is reported at its line in `stdlib/` (CPython's heapq,
   bisect, itertools and functools are C, so its traceback names the caller's line instead);
-  the exception type is CPython's (`tests/expect/stdlib`). The maintainer accepted this as a
-  documented difference (decision 5).
+  the exception type is CPython's (`tests/expect/stdlib`). This is a
+  documented difference.
 - **Licence notices**. The default is Snakehead's own code that
   follows CPython's documented behaviour; CPython's code may be taken where it fits the subset.
   A module that takes or closely adapts it says so at the end of its docstring: the CPython file
@@ -623,7 +622,7 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
   it imports, so it carries their notices: `snakehead build` writes `THIRD-PARTY-NOTICES.txt`
   beside every executable (and beside a WebAssembly build's `.js`), on every build. It is the
   runtime's `runtime/THIRD-PARTY-NOTICES.txt` followed by the project file's `notices(...)`
-  files (a host's own, such as the engine's). `from snakehead import third_party_notices`
+  files (a host's own). `from snakehead import third_party_notices`
   gives a program the same text for a credits screen (compiled: the runtime's part, then what
   each host added with `snakehead::add_third_party_notices`; under CPython: the runtime's part,
   the copy in the `snakehead` package). The files and `runtime/src/notices.cpp` are generated
@@ -804,7 +803,7 @@ What the modules needed of the language, generally available now:
 
 Each function names under "Already partly supported", Tier 1 and Tier 2 was compiled as a
 small program of its own (`snakehead run`, clang, dev profile) and its output compared with CPython
-3.14's; every probe program passes mypy --strict (on `0.2` with the heapq, itertools,
+3.14's; every probe program passes mypy --strict (with the heapq, itertools,
 operator, string and textwrap additions above). **works**: the same output as CPython; **narrower**: works
 for the types given; **stdlib**: can be written in `stdlib/` as the language is; **compiler**:
 waits on the compiler (what for, in brackets). The probes used ordinary values: none gave other
@@ -1152,7 +1151,7 @@ body, then `Mage.combo`'s; before B4 and B4b, so the method rows compiled every 
 
 ## The host API and the project file
 
-Script code meets the host (the engine, or a mock of it) only through the host's API. The rules
+Script code meets the host (an application's C++, or a mock of it) only through the host's API. The rules
 are the specification's (SPEC.md 5.2, the host boundary); this section is how they are
 implemented and tested.
 
@@ -1227,15 +1226,15 @@ implemented and tested.
   are, so stubgen leaves out a virtual method whose types are not generated code's spelling.
   Stubgen also leaves out a static method, one that is not `noexcept` (non-virtual) and one
   marked `@reenters`; the stub reader rejects `@reenters` on a method of a hand-written stub.
-  (A host method never re-enters script code, B19: what an engine call causes a script to be
-  told, such as the engine's `on_killed` after `kill()`, the engine queues and delivers from its
-  frame loop, at script depth 0.)
+  (A host method never re-enters script code, B19: what a host call causes a script to be
+  told, such as a callback after an object is removed, the host queues and delivers from its
+  own loop, at script depth 0.)
   `@noalloc` reports a call of an `@allocates` method, or of a non-virtual one returning `str`.
   `tests/hosts/tables` has a method reporting a ValueError, the host's own virtual `audit`
   reporting one, a script override of it called through the host type, str both ways, and a
   method changing a script dict in place; `tests/expect/allocating_method` a method that
   allocates without `@allocates`.
-- **Host classes' fields, constructors and variables** (G2, for an engine API whose names
+- **Host classes' fields, constructors and variables** (G2, for a host API whose names
   are the Python package's; tested by `tests/hosts/attrs` against its CPython twin, with its
   stub checked by `stubgen --check`, by `tests/rejects/host/host_field_reference.py`, and in a
   whole game by tests/test_ship.py). A stub class may
@@ -1274,7 +1273,7 @@ implemented and tested.
   `function(allocates=True)` names the setter), which mypy reads as a property's setter; it is
   not a method of the stub (`p.set_x(v)` is rejected). `obj.x = v` is a call of the setter on
   the object, a host method call (B17): counted, checked for allocations, and a value the host
-  refuses is the exception it reports, at the line of the assignment (the engine's `z_index`
+  refuses is the exception it reports, at the line of the assignment (a property
   out of range: `ValueError`, `tests/expect/setters/setter_value.py`). `obj.x op= v` is
   `obj.x = obj.x op v` (int, float, bool and str properties). The object and the value are each
   evaluated once, in CPython's order: for `obj.x = v`, v then obj (a v that runs code goes into
@@ -1440,19 +1439,18 @@ implemented and tested.
   ```python
   build(main="core_run.cpp",
         include_dirs=["../../.."],           # -I (/I): where the host's headers are included from
-        defines=["ENGINE_CORE_GC", "LEVEL=2"],   # -D (/D): NAME or NAME=VALUE
-        libraries=["../../build/engine_core.a"]) # linked after the objects (MSVC, clang, gcc, em++)
+        defines=["HOST_USES_GC", "LEVEL=2"],     # -D (/D): NAME or NAME=VALUE
+        libraries=["../../build/host_core.a"])   # linked after the objects (MSVC, clang, gcc, em++)
   ```
 
-  `build(runner="ns::run_program")` makes an engine own main (SPEC.md 9.3 rule 2): the generated
+  `build(runner="ns::run_program")` makes a host own main (SPEC.md 9.3 rule 2): the generated
   main returns `ns::run_program(entry, argc, argv, program)` instead of `snakehead::run_main(entry,
   argc, argv)`; the function comes from a host module the first module imports. `program` is
   `nullptr`, or with `source_path=True` (a development build) the first module's source file
-  (absolute, forward slashes), where the engine finds the game's files as CPython finds them next
+  (absolute, forward slashes), where the host finds the program's files as CPython finds them next
   to the script: a build without it keeps no path of the build machine in the executable. The
-  engine runs the entry (with `snakehead::run_main`), then its frame loop at script depth 0, where the
-  collector may run (engine.cppm; tests/hosts/attrs is a small runner, and
-  the engine's project_options/project_options_test.py checks the generated main and that runner= with main=, and
+  host runs the entry (with `snakehead::run_main`), then its own loop at script depth 0, where the
+  collector may run (tests/hosts/attrs is a small runner; runner= with main=, and
   source_path= without runner=, are rejected).
 
   They apply to the program's own translation units (its modules, the host's sources and the
@@ -1466,8 +1464,7 @@ implemented and tested.
   file (a bare file name is not: write `./libfoo.a`); any other entry (`ws2_32.lib`, `-lm`) is a
   name for the linker and is passed as written (with clang on Windows, write a system library as
   `-luser32`: clang's driver takes `user32.lib` for a file). A library file is for one toolchain, and Snakehead
-  does not build it: a project that builds with several is generated for each, as
-  the engine's `project_options/project_options_test.py` does.
+  does not build it: a project that builds with several is generated for each.
 
   **`snakehead stubgen` with explicit `.snkstub` files reads no project**: `snakehead stubgen
   host.snkstub` takes the files' own `stubgen(...)` calls and none of a `snakehead.build`'s
@@ -1476,15 +1473,11 @@ implemented and tested.
   or with no file named, from the `snakehead.build` found upward (its `stubgen_files(...)` and
   `build(include_dirs=...)`).
 
-  Linking the engine's C++ core is the use this was made for: configure CMake with
-  `-DENGINE_CORE_ONLY=ON` (no SDL3), build the target `engine_core` (`libengine_core.a`, or
-  `engine_core.lib`; with MSVC or clang on Windows also `-DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded`,
-  the static runtime Snakehead's toolchains link), and write `include_dirs=` the checkout's root,
-  `defines=["ENGINE_CORE_GC"]` and `libraries=` that file. `snakehead_gc` is not listed: the collector is
-  in Snakehead's runtime. The host's own code must define `engine::core::fault()` and `engine::core::idle()`
-  (object.hpp), which the library leaves undefined; the engine's
-  `project_options/core_run.cpp` is a small one. The
-  library is a release build, without `SNAKEHEAD_GC_DEBUG` (Snakehead's debug builds define it with
+  Linking a host's C++ library is the use this was made for: build it as a static library (with
+  MSVC or clang on Windows with the static C runtime, `-DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded`
+  in CMake, which Snakehead's toolchains link), and write `include_dirs=` its headers' root,
+  its `defines=` and `libraries=` that file. `snakehead_gc` is not listed: the collector is
+  in Snakehead's runtime. A library that uses the collector is a release build, without `SNAKEHEAD_GC_DEBUG` (Snakehead's debug builds define it with
   `SNAKEHEAD_DEBUG`) and, with MSVC, without `/D_HAS_EXCEPTIONS=0`; neither changes what the
   headers declare.
 
@@ -1696,7 +1689,7 @@ and `runtime/src/gc/gc.cpp` (with `space.inc` and `shared.inc`; namespace `snake
 C++20 on the standard library, including nothing else of the runtime; the driver compiles `gc.cpp`
 beside the runtime, and a host that does not take the runtime builds it alone). Its contract (no
 stack scanning, idle points, roots) is the comment at the top of `gc.hpp`; its own tests are
-`runtime/tests/gc` (`python runtime/tests/gc/build.py`), its benchmarks `runtime/bench/gc`. It follows the engine core's rules (no exceptions, every function `noexcept`): what
+`runtime/tests/gc` (`python runtime/tests/gc/build.py`), its benchmarks `runtime/bench/gc`. It is written for C++ built without exceptions (no exceptions, every function `noexcept`): what
 fails returns a `snakehead::gc::Status`, which the runtime turns into its own error. The runtime's parts:
 
 - `snakehead::Object` derives from `snakehead::gc::Object` (the header: the type; a class of Snakehead's, so that
@@ -1711,7 +1704,7 @@ every heap class
   from `snakehead::gc::Type`: it sits behind the type's extension pointer (`gc_type.extension ==
   &descriptor`), and points back (`descriptor.type == &gc_type`). `snakehead::descriptor_of(o)` reads
   `o->type->extension`; no downcast. A type whose extension pointer is null is one script code
-  cannot see (an engine type no binding exposes): debug builds stop the program when
+  cannot see (a host type no binding exposes): debug builds stop the program when
   `descriptor_of` meets one, or a descriptor that names another type than the object's.
   `make<T>` writes `&T::gc_type` into the cell. Snakehead leaves the `GcType`'s own `id` at 0: the type
   id is the descriptor's.
@@ -1746,9 +1739,9 @@ every heap class
   (`snakehead::gc::take_kept()`: a root until taken). What a handed-over one reaches is traced
   within the finish's budget (what is left of the step's, or a slice's in `collect_until`) before
   the next is considered, so a finish hands over every one whose graph fits (one a finish
-  kept the mark open a step per dropped generator, 10k frames for a scene unload with 10k of
-  them); the rest is traced by the collector's steps, not the finish's pause (a dropped
-  generator over an unloaded scene does not grow the pause by the scene's size), and the next
+  kept the mark open a step per dropped generator, 10k steps for a host dropping 10k of
+  them at once); the rest is traced by the collector's steps, not the finish's pause (a dropped
+  generator over a large dropped structure does not grow the pause by that structure's size), and the next
   finish goes on. A step runs at most one pass over the roots and the rescans. One that another
   dropped generator holds waits for a later mark, after its holder was closed. When the candidates are used up a
   final pass traces the roots and the rescans again (they change without the barrier while the
@@ -1910,7 +1903,7 @@ keep the claim, because a call can dispatch to them. A generator cannot be claim
 
 `@noraise` reads the raise sets (`Effects.raises_and_fails`): no class but `RecursionError` may
 leave the function. `RecursionError` is not covered (decision 4, option (a), the
-recommended reading, pending the owner): every call of the program's code can raise it (C1 part
+recommended reading, not yet decided): every call of the program's code can raise it (C1 part
 4), as the interrupt checks are not covered either. The site search (`Effects.block_raise_site`)
 walks the body in source order with the classes still uncaught: a `try` takes out of its body's
 search the classes its handlers catch; a call names its callee and searches the callee's body for
@@ -2734,7 +2727,7 @@ A field (or a field path, `self.cfg.mode`) of a Literal or Enum type narrows by 
 and `in` a tuple of constants (with its `else`), as a local does (item 3); `not in`
 narrows only in its `else`, as for a local. Nothing reads such a field again: it is held as
 its value, so the narrowing holds only while no code of the program's may have run between the
-test and the read, as the maintainer decided for the item ("no assignment or call between the test
+test and the read, as decided for the item ("no assignment or call between the test
 and the use"). Two rules give that (`Narrow`):
 
 - **Between units.** A unit is a simple statement, or the head of a compound one (an `if`'s
@@ -2871,7 +2864,7 @@ that needs the type expected to be checked (a lambda, an empty literal).
   SPEC.md 8.1 item 20; `tests/expect/raise/int_str_too_big.py`). `int(s, base)` takes CPython's bases 2 to 36, and 0 with
   a `0x`/`0o`/`0b` prefix (a prefix of another base is a digit only where that base has it, as
   in CPython): another base is CPython's ValueError at run time, catchable; a constant one is
-  also warned of when compiling (`always-raises`, owner, as for a constant zero
+  also warned of when compiling (`always-raises`, as for a constant zero
   divisor or negative shift count; `tests/cases/int_base.py`, `tests/cases/constant_raises.py`,
   `tests/warnings/int_base_range.py`).
 - **A constant that always raises** (`W.always_raises`: a division or modulo by a zero int or
@@ -3663,7 +3656,7 @@ their facts in `Builtin_facts` (`tests/cases/builtins_more.py`):
   `def __format__(self, spec: str) -> str`), in frozen value dataclasses too: `print`, `str()`
   and `%s` call `__str__`, f-string `{x}` and `format(x)` call `__format__` (with the spec,
   `""` for none), `repr()`, `!r` and containers `__repr__`.
-- **One virtual family** (the maintainer's option (a)): as in CPython, where `object.__str__`
+- **One virtual family** (option (a)): as in CPython, where `object.__str__`
   calls `__repr__` and `object.__format__` is `str(self)` for an empty spec, the three are
   virtual methods of the class that first defines one of them, whatever the declared type.
   `Decl.text_defaults` gives a class two defaults, kept as method records in no method list
@@ -3703,9 +3696,9 @@ pointer of the `snakehead::gc::Type` every heap object's header points to.
 a type is visible to
 script code exactly when its `snakehead::gc::Type`'s extension pointer is set, to its descriptor. The
 compiler sets it for every generated heap class, the runtime for its own types, and a host class
-through `snakehead::heap_type<T>()`. An engine type keeps a plain `snakehead::gc::Type` with a null extension
-until the Snakehead binding exposes it, by filling the pointer in with the descriptor it makes for
-it; the core never reads the pointer. Debug builds check "extension pointer not null" in
+through `snakehead::heap_type<T>()`. A host type keeps a plain `snakehead::gc::Type` with a null extension
+until a binding exposes it, by filling the pointer in with the descriptor it makes for
+it; the collector never reads the pointer. Debug builds check "extension pointer not null" in
 `snakehead::descriptor_of`, which every RTTI read of an object goes through (`isinstance`, `type(x)`,
 boxing into `Any`, a fault's message). The member table hangs off the descriptor.
 
@@ -3841,8 +3834,8 @@ addresses tell them apart.
   `@runtime_checkable` protocol an `isinstance` tests it can compute the conforming types and
   emit their ids, sorted, as a `snakehead::ProtocolTable`; the test is `snakehead::conforms(x, table)`
   (a binary search of `x`'s type id). A table on the protocol's side, rather than a bit on each
-  descriptor, because host descriptors are written by the host, not generated. A mod's classes
-  (SPEC.md 9.1), loaded later, are in no table: the VM must add them or refuse the test.
+  descriptor, because host descriptors are written by the host, not generated. Classes loaded
+  later would be in no table.
 - *Reflection* (Reflection, SPEC.md 3.6). `members` is where a class's member table attaches
   (names, kinds, fields with types, offsets and tags), one constant table per class, its address in
   the descriptor; nothing fills or reads it before step 1b.
@@ -4033,8 +4026,8 @@ classifies annotations the same way.
   fields, `snakehead.reflect`, `dataclasses.fields()`, `Annotated` constants and `vars()`, as above.
   Not yet: an Enum's table (its members' names and values; step 2 with type values), value
   structs read by name.
-- **1c and later.** The CPython side for engine classes, properties, methods, construction, build
-  options, the engine binding and Reef, in SPEC.md 3.6's order.
+- **1c and later.** The CPython side for host classes, properties, methods, construction, build
+  options and registration output for hosts, in SPEC.md 3.6's order.
 
 ## Fixed-width types
 
@@ -4164,8 +4157,7 @@ handling of the above exception, another exception occurred:", then the second (
 
 ## Warnings
 
-**CPython's SyntaxWarnings are errors** (SPEC.md 7.1, docs/design/pedantic.md
-2.0), always, with CPython 3.14's message and " (a SyntaxWarning in CPython)" after it. The
+**CPython's SyntaxWarnings are errors** (SPEC.md 7.1), always, with CPython 3.14's message and " (a SyntaxWarning in CPython)" after it. The
 lexer (`compiler/lib/syntax/lexer.ml`) rejects an invalid escape sequence in a str, bytes or f-string
 literal (`"\d"`, `b"A"`, `f"\{n}"`), an octal escape above `\377`, and a number followed
 at once by a letter, a digit or `_` (`1if x else 2`, `0x1for x in xs`: "invalid decimal
@@ -4385,8 +4377,8 @@ what they held, as under CPython.
 
 ## Coroutines and tasks
 
-`async def` and `await` (SPEC.md 9.4 C6, 9.5 S4), prototyped against a mock of the core's
-scheduler before the core's own exists (`tests/hosts/tasks`).
+`async def` and `await` (SPEC.md 9.4 C6, 9.5 S4), prototyped against a mock host's
+scheduler (`tests/hosts/tasks`).
 
 - **An `async def` is a generator** (`snakehead::Coroutine<T>`, a `Generator<snakehead::Awaitable*,
   snakehead::NoneType, T>`) that yields what it waits on to the task running it; its result is
@@ -4409,7 +4401,7 @@ scheduler before the core's own exists (`tests/hosts/tasks`).
 - **What the host does** (tests/hosts/tasks/mockcore.cppm): it keeps each task's coroutine in
   a table its root tracer traces, resumes it with `next(w)` under `snakehead::guarded_call`
   (waiting on `w`, done, failed with the exception it took, or stopped by a fatal error, after
-  which the mock ends the run as a host rebuilds the scene), and stores what a waiter gets in
+  which the mock ends the run as a host rebuilds its state), and stores what a waiter gets in
   the Task, which is itself awaitable: the task's own exception, whatever its class (SPEC.md
   9.4 C6, C4: there is no `TaskFailed`), one object that each waiter raises in turn, in
   the scheduler's order, as the CPython twin does. Cancel is deferred to the end of the tasks
@@ -4783,8 +4775,8 @@ python tools/unicode_tables.py --check              # the Unicode tables are wha
   a method or a generic function, or sharing a variable assigned again or `nonlocal`.
 - Coroutines beyond the supported part (each waits on a decision): async generators and `async
   for`, `async with`, script classes with `__await__` (only host awaitables and coroutines are
-  awaited), and awaitables other than host classes deriving from `snakehead::Awaitable` (the
-  core's own Futures, generic `Future[T]`, are SPEC.md 9.5 S2).
+  awaited), and awaitables other than host classes deriving from `snakehead::Awaitable` (a
+  host's generic `Future[T]` is SPEC.md 9.5 S2).
 - dict and set beyond the supported part: dict views' `isdisjoint()` and `.mapping`, and the
   `typing` names of the views (`KeysView`, `ValuesView`, `ItemsView`) as hints, set iteration other than `sorted(s)` and
   printing a set (CPython's set order is its hash order),
@@ -4890,8 +4882,8 @@ Where E1 differs from the text below: a class's own attributes (`StopIteration.v
 and `notes` are kept as their heap objects (`args_`, `notes_`); a `MemoryError` fault has no
 object (making one would allocate; M1 makes exhaustion fatal); the exception's own fields are
 traced by `trace_object` for every subclass, since a class the compiler writes does not call its
-built-in base's `trace_fields`; a fatal error on a pool worker ends the process (v5 step 5
-decides what a waiter gets), and one in a job run on the caller's thread stops the caller's host
+built-in base's `trace_fields`; a fatal error on a pool worker ends the process (what a waiter
+gets is not decided), and one in a job run on the caller's thread stops the caller's host
 entry; script code run inside the caller's state (a job on the caller's thread, a host entry
 entered from a cleanup while a fault unwinds) has the caller's fault, its object, the handled
 exception and, for a job, the depth kept aside and put back (`save_outer`); `Job::result()`
@@ -5085,7 +5077,7 @@ is narrowed), and OSError's `[Errno n]` text.
   (snakehead::raised())` and are not framed (C1 part 3), so their traceback entries wait for E3.
   Dropped generators are G1's.
 - Cost (clang 21 on Linux, release, ns a resumption, a micro-benchmark of 10^7 resumptions,
-  base 0.2 at f2536d77 against this): a loop over a generator call 0.42 against 0.42; through an
+  the code before against this): a loop over a generator call 0.42 against 0.42; through an
   `Iterator[int]` value 2.1 against 2.75 (the running link and the handled-exception test);
   a generator suspended in a try/finally 5.9 against 7.9 (also `region_step`'s handled
   exception); `send()` 3.0 against 3.9 (the None slot and the unstarted test).
@@ -5147,7 +5139,7 @@ The rest is a design note, not a description of what is built. It is task P1,
 for the decisions as SPEC.md sections 3.1, 4, 5.2, 7.4, 7.5 and 8.1 have them in
 (read at 68cfb0b9: no row of 4.3's table stops the program any more except rows 17 and 18
 and the nan sort until Q1, since resolved: CPython's sort, `listsort.hpp`; generators alive at a normal program end are closed; `dict`, `set`,
-`list` and `str` move to the engine; replaced, : they are Snakehead's, in `snakehead/`, SPEC 5). The tasks E1, E3 and C1 to C3 follow it; "What
+`list` and `str` are Snakehead's, SPEC 5). The tasks E1, E3 and C1 to C3 follow it; "What
 each task takes" at the end says how. Section numbers are SPEC.md's. The file names
 `errors.hpp`, `errors.cpp`, `report.cpp` and `generators.hpp` are those task A0 gives
 the parts of `core.hpp` and `core.cpp`.
@@ -5180,8 +5172,8 @@ runtime. The copies were rewritten into the shape the pending model needs (a sta
 call and per operation that can raise) and carry macros that select a mechanism at compile
 time. In the pending variants the operations really return at a failure (`p1.hpp` has returning
 forms of the float and int divisions, `sqrt`, `int()`, the list index and the dict lookup); in
-the others they are the runtime's own, which jump. Built against the runtime of `0.2` at
-96d88da4 with the driver's flags without debug information: `-std=c++20 -O2 -ffp-contract=off
+the others they are the runtime's own, which jump. Built against the runtime as it was then,
+with the driver's flags without debug information: `-std=c++20 -O2 -ffp-contract=off
 -fno-exceptions -fno-rtti -DSNAKEHEAD_NO_MODULES`; MSVC `/std:c++20 /O2 /GL /fp:precise /EHs-c-
 /GR-` with `/LTCG`; Emscripten adds `-sSUPPORT_LONGJMP=wasm`.
 
@@ -5206,8 +5198,8 @@ The variants:
   every user call and every operation that can raise, operations that return at a failure, no
   record in any `try`, `with` or generator region.
 - **pending, leaf rule**: the same, but a function that can start no other activation counts
-  nothing, and a call of such a function that raises nothing has no test (point 2 for the
-  owner).
+  nothing, and a call of such a function that raises nothing has no test (open
+  point 2).
 - **tests only**: the pending model's tests without any count.
 - **(d)**: the copy of each function that option (d) of question 4 runs when the nesting is
   proven: no count, and no test after a call that can raise nothing but `RecursionError`. In
@@ -5229,7 +5221,7 @@ million activations, 29.4 million of them of `Vec`'s five operator methods, whic
 | (d) | +5% | +4% | +3% | +4% | +3% | -9% |
 
 The rewriting into one statement per call alone is -1% to +1%. The -8% and -9% on WebAssembly
-came out the same in two sessions, so they are an effect of the code's shape in the engine,
+came out the same in two sessions, so they are an effect of the code's shape in V8,
 not run-to-run noise.
 
 **"count" and "tests only" do not add up to "pending".** Pending costs 3 to 6 points more than
@@ -5317,16 +5309,16 @@ entry per call that pushes no record, inside one record for the frame, 65.6, 60.
 "The same objects": the exception and one traceback entry (an object of three words) per
 frame, allocated on the collector's heap. (*) the whole iteration, the compiler having folded
 the loop's body; the other columns subtract a loop without the `try`. (**) with the runtime's
-capture of the JavaScript stack taken out of `raise()` and of the fault path; with it, as `0.2`
-is, every raise or fault on WebAssembly costs about 25,000 ns, whatever the mechanism. (***)
+capture of the JavaScript stack taken out of `raise()` and of the fault path; with it, as the runtime
+was, every raise or fault on WebAssembly costs about 25,000 ns, whatever the mechanism. (***)
 with the frame field of the recovery record's `jmp_buf` cleared after `setjmp`, which makes
-`longjmp` a restore of registers. As `0.2` is, a `longjmp` on Windows runs the system's
+`longjmp` a restore of registers. As the runtime was, a `longjmp` on Windows runs the system's
 unwinder and costs 800 ns or more (measured 800 to 1430 with the three Windows compilers);
 5.2 I1 already forbids what that unwinding would be for, so the cost is avoidable, and it is
-not held against the jump model here. (On `0.2` as it is, the one line in `push_recovery` takes
+not held against the jump model here. (In the runtime as it was, the one line in `push_recovery` takes
 nodes from 49.5 to 35.4 microseconds a frame; it writes a field of the C runtime's
-`_JUMP_BUFFER`, which is declared in `<setjmp.h>` but is no documented interface: point 11 for
-the owner.)
+`_JUMP_BUFFER`, which is declared in `<setjmp.h>` but is no documented interface: open
+point 11.)
 
 **The driver's default build** (`-g -DSNAKEHEAD_DEBUG`, tail merging off; clang 18, Windows), where
 the pending model's debug check runs at every function entry and before every operation that
@@ -5469,13 +5461,11 @@ Effects (`effects.ml`, `arith_raises`): `s * n` and `b * n` raise `MemoryError` 
   137 sites in 82 to 94 functions, and a few hundred calls inside the runtime (above). It
   reaches into the lowering, since some raising operations return a reference or are operators
   ("The forms" below). Under (a) none of that work exists. It is several tasks' worth, spread
-  over files that tracks Q and C own, and with the containers moving to the engine (5,
-  decided; replaced, : they are Snakehead's, in `snakehead/`, SPEC 5) the part of it in `list.hpp`, `dict.hpp` and `str.hpp` is no longer a
-  mechanical edit of Snakehead's headers but part of how the core's containers report a failure
-  (plan Q0).
+  over files that tracks Q and C own, and with the containers' design open (SPEC 5) the part of it in `list.hpp`, `dict.hpp` and `str.hpp` is no longer a
+  mechanical edit of Snakehead's headers but part of how the containers report a failure.
 - **A test left out is silent in a release build** (the code runs on with the unused value),
   where a jump cannot be missed. Three rules bound it, and what a release build does beyond
-  them is point 8 for the maintainer:
+  them is open point 8:
   1. **The test follows the operation before any use of its result** (question 6, rule 2),
      and where the operation yields a value, the unused value is the type's zero, never read
      before the test; where it yields a place (an element, a slot), the failure is a null
@@ -5750,8 +5740,8 @@ frames a jump left are missing there, and the report keeps its `in <function> (w
 line for `snakehead run` and `snakehead symbolize` to rewrite. A table from code offsets to
 frames (names, files, lines only) built with the web export could fill them in later; it is
 optional, decided with the export (review, question B). Measured (WSL, clang 21,
-`--release`, 5 runs interleaved, base 0.2 at c7e1eaa4): a `KeyError` taken by a quiet clause 188
-to 237 ns on 0.2, 184 to 222 ns with this; by a clause with `as e`, 886 to 1293 ns and 862 to
+`--release`, 5 runs interleaved, against the code before): a `KeyError` taken by a quiet clause 188
+to 237 ns before, 184 to 222 ns with this; by a clause with `as e`, 886 to 1293 ns and 862 to
 989 ns; a raise whose clause reads `e.__traceback__.tb_lineno`, 2.9 to 3.5 us once the addresses
 are cached. The first read in a process pays for the symboliser: 27 to 32 ms on Linux, where
 `llvm-symbolizer` is started as a process for each batch of new addresses (on Windows, DbgHelp's
@@ -5775,7 +5765,7 @@ only when the first cannot prove the limit is out of reach.
 changes no behaviour, so it needs no word of the specification; after the measurements it is
 no longer an optional extra but what makes question 1's choice cheap, so it belongs in the
 plan (as its own step after C1, which can start with the plain count). It is a compiler pass
-of its own, which emits two copies of each function that qualifies: point 10 for the maintainer.
+of its own, which emits two copies of each function that qualifies: open point 10.
 
 ```cpp
 if (!snakehead::enter()) [[unlikely]]     // ++depth > depth_limit: depth is put back, and
@@ -5835,7 +5825,7 @@ snakehead::activation depth_;             // its line. The destructor is --depth
 **One entry:** `[[noreturn]] SNAKEHEAD_COLD void snakehead::fatal(Fatal kind, const char* text)`, with
 `enum class Fatal { none, memory = 1, native_stack = 2, host_contract = 3, value = 4 }`. It
 replaces `std::abort()` in `unwind()` ("a fault crossed a host function"), `gc_failed`,
-`host_allocated`, `finalizer_misuse`, `object_layout_fatal` and the rest. Since the owner's
+`host_allocated`, `finalizer_misuse`, `object_layout_fatal` and the rest. Since the later
 decisions, `value` is left with the reflective rows 17 and 18 of 4.3's table (the nan
 sort was the other, until CPython's sort was ported: `listsort.hpp`); every other row is an exception.
 
@@ -5868,7 +5858,7 @@ What it does, in order:
 ```cpp
 struct Outcome {
     BaseException* raised = nullptr;   // an exception left the script code; no longer pending
-    Fatal stopped = Fatal::none;       // a fatal error: rebuild the scene or exit
+    Fatal stopped = Fatal::none;       // a fatal error: rebuild the state or exit
     explicit operator bool() const { return raised == nullptr && stopped == Fatal::none; }
 };
 template <class F> Outcome enter(F&& f);                       // guarded_call's successor
@@ -5877,7 +5867,7 @@ template <class B, class E> Fatal enter_each(std::int64_t n, B&& body, E&& on_ra
 
 - **`enter()` pushes a record**, as `guarded_call` does today, because a fatal error must have
   somewhere to land without crossing the host's frames: 4.5 to 5 ns a call. It is what a host
-  function that re-enters script code uses, and an engine that calls `update()` node by node.
+  function that re-enters script code uses, and a host that calls `update()` object by object.
 - **`enter_each`** is `guarded_loop`'s successor: one record for the batch, and
   `on_raised(i, e)` for each element that left an exception, after which the loop goes on.
   Inside it an element costs the count of entries and a test, 1 to 2 ns: this, and not
@@ -5894,12 +5884,11 @@ template <class B, class E> Fatal enter_each(std::int64_t n, B&& body, E&& on_ra
 - **`snakehead::restart()`**, which the host calls at script depth 0 after it dropped what it
   throws away: it clears `stopped`, `raised`, `handling`, the depth and the count of entries.
   It touches neither the heap nor any module's globals. Whether a host may go on with the
-  modules' state as the fatal error left it, or must make them anew, 4.4 does not say (point 9
-  for the maintainer).
+  modules' state as the fatal error left it, or must make them anew, 4.4 does not say (open point 9).
 
 **A raise where nothing can test.** Under the pending model a raise is only as good as the
 test after it, and host C++ has none. The rule: `raise()` is `fatal(host_contract)` when no
-host entry is under way (script depth 0: the engine itself called a raising operation), and
+host entry is under way (script depth 0: the host itself called a raising operation), and
 when a host function called through `host_call` is the innermost thing running (the count of
 host calls differs from the innermost entry's, where `unwind()` checks it today). One case
 escapes it: a virtual method of a host class is called through `host_method_virtual`, which
@@ -5908,7 +5897,7 @@ implementation calls a raising operation there, the exception stays pending, the
 runs on with the unused value, and the generated test after the call raises it at the call's
 line: it is not lost, but the host ran on. Debug builds catch it (`expect_clear()` in the next
 operation). The sound cure is not a count but the containers' own interface: with `dict`,
-`set`, `list` and `str` in the engine (5, they are Snakehead's, in `snakehead/`, SPEC 5), the operations the core offers its own C++ should
+`set`, `list` and `str` usable by a host (SPEC 5), the operations they offer a host's own C++ should
 be the ones that report a failure in their result and never raise (the fused forms above are
 exactly that), with Snakehead's layer turning a miss into the exception; then host code has no
 raising operation to call. That is for the containers' design (Q0), not decided here.
@@ -5917,8 +5906,8 @@ raising operation to call. That is for the containers' design (Q0), not decided 
 nothing. Its report takes its lines from the native stack, with today's code: the return
 addresses (the system's stack walk on Windows and Linux, the JavaScript stack on WebAssembly),
 the symboliser, then the source map. That names every user frame only in a build with debug
-information, and on WebAssembly only after `snakehead run` or `snakehead symbolize` rewrote it. (Point
-1 for the maintainer.)
+information, and on WebAssembly only after `snakehead run` or `snakehead symbolize` rewrote it. (Open
+point 1.)
 
 **Native stack exhaustion is not designed here**: it was not
 prototyped, and 4.3's sentence "the runtime has native stack for that depth on every target"
@@ -6061,16 +6050,16 @@ no exit has more to do than return. The line is the Python line, the constant of
   it already includes there; the header form includes it directly.
 - **The prefix is `SNK_`**, not the runtime's `SNAKEHEAD_`: these names stand on every second
   line of a function that can raise, and `snk` is already Snakehead's short form in file names
-  (`.snkmap`, `.snkstub`, `.snki`). Point 13 for the maintainer.
+  (`.snkmap`, `.snkstub`, `.snki`). Open point 13.
 - **A test is a line of its own, directly under its operation** (rule 2 of question 6: it
-  dominates every use). Point 14 for the maintainer has the other layout.
+  dominates every use). Open point 14 has the other layout.
 - **What the macros do not hide:** the operation, its temporary, the guards and the order
   (question 6, rule 1) stay as written C++. A macro hides only the failure path, which is the
   same few statements everywhere.
 - **Rule 3 of "a test left out"** (question 1) gets easier to check by script: in generated
   text, a call of a `SNAKEHEAD_RAISES` function is followed by a line that starts with `SNK_`.
 
-**Two forms were built: with a `return`, and with a `goto`.** The maintainer allowed a `goto` in
+**Two forms were built: with a `return`, and with a `goto`.** A `goto` is allowed in
 generated code where a macro wraps it (SPEC.md 4.7 has "no `goto`" as decided),
 so both were tried. The `goto` form has the same four test macros, which jump to one exit, and
 instead of `SNK_FRAME` it brackets the body: `SNK_BEGIN` opens a block and `SNK_END(T)` closes
@@ -6214,13 +6203,11 @@ the header and of two lines per function, not of the tests.
 ### Tasks, jobs and asyncio: what they need of this
 
 **[Proposed]** (added after the reviews, which did not see it; nothing was built or
-measured for it.) Two questions of the maintainer: does a pending exception kept in the thread's
-context get in the way of the task system, and can the design be one that does not hold back an
-asyncio implementation later. Read for it: SPEC.md 4.2 and 9.4, and
-`docs/design/execution-model-v5.md` at 5768f3d7. No choice
-of questions 1 to 7 changes; three rules are made explicit, and three points go to the maintainer.
-Point 15 was decided. Points 16 and 17 are deferred until after 0.3: the maintainer
-said asyncio comes after 0.3.
+measured for it.) Two questions: does a pending exception kept in the thread's
+context get in the way of a host's task system, and can the design be one that does not hold back an
+asyncio implementation later. Read for it: SPEC.md 4.2, 5.3 and 9.4. No choice
+of questions 1 to 7 changes; three rules are made explicit, and three points are left open.
+Point 15 was decided. Points 16 and 17 are deferred: asyncio comes later.
 
 **The pending exception is the thread's, and it never survives a suspension.** `raised` is one
 field of the per-thread context (question 2), and any number of tasks, generators and
@@ -6240,42 +6227,40 @@ imply and nowhere state:
   at a resumption before the exception it delivers is thrown in, so a path that suspends with
   something pending stops in the test suites.
 - Since the collector runs at script depth 0 on the main heap and at a worker task's own
-  `await`s (v5, 4.4), `raised` is null whenever a collector looks; it stays a root (question 2)
+  `await`s, `raised` is null whenever a collector looks; it stays a root (question 2)
   because a close (G1) runs script code in an entry of its own.
 
-**Jobs and worker tasks (execution model v5).** v5 keeps the per-thread context ("the
-per-thread context exists already", its section 4) and a job enters the runtime with its own
+**Jobs and worker tasks.** The context is per thread, and a job enters the runtime with its own
 heap as the current one. So a worker's `raised`, `handling` and depth are its own, and a job
 runs on one thread from its entry to its end: nothing here needs a lock or an atomic, and the
 test stays a load of a thread-local.
 
 - **A job is entered through `enter()`** (question 5) like any script code the host runs, and
   what it leaves is the `Outcome`'s exception.
-- **What crosses to the waiter is decided only in part.** v5 keeps XD-Exc (b): "same type,
+- **What crosses to the waiter is decided only in part.** The job model (SPEC.md 5.3) has: "same type,
   `args` copied when sendable, else their `repr()`". The object itself does not cross (a job
-  has a heap of its own), so identity is lost at that boundary, and v5 says nothing of the
-  traceback, the notes, the cause and the context. Decided by the maintainer
+  has a heap of its own), so identity is lost at that boundary, and that rule says nothing of the
+  traceback, the notes, the cause and the context. Decided
   (point 15): the traceback entries and the notes are copied too, and the cause and the
   context are converted by the same rule.
-- **A kernel over `SoA[T]`** has its rule already (v5, 4.3.1): the first block in block order
+- **A kernel over `SoA[T]`** has its rule already: the first block in block order
   with a violation is replayed row by row and raises, the same exception at the same row for
   any number of threads. Where the replay runs is the job runtime's to say; if on a worker,
   the exception crosses as any job's.
 - **The depth count** of a job starts at the worker's own count, which is 0 at a job's entry.
   A job's 1001st activation is then counted from the job, not from the frame that submitted
   it; under CPython a thread has its own recursion depth too.
-- **A worker task need not stay on one worker.** v5 says "place by worker" (4.4) but not
-  whether a worker task resumes on the worker it started on. Nothing here needs that: by rule 1
+- **A worker task need not stay on one worker.** Whether a worker task resumes on the worker
+  it started on is not fixed. Nothing here needs that: by rule 1
   below nothing is pending at a suspension, `handling` is the coroutine's own and swapped in at
   each resumption, and a suspension ends the activations of the step, so a resumption counts
   from the depth of the thread that runs it. A worker task may move between workers at its
   `await`s; its heap moving with it is the job runtime's matter, not this note's.
-- Tasks off the frame are gone since and worker tasks are not built (v5 step 5), so none
-  of this can be tested today.
+- Worker tasks are not built, so none of this can be tested today.
 
 **asyncio.** SPEC.md does not have it (3.4's allowlist stops at `contextlib` and `traceback`),
-and nothing here plans it; the maintainer said that asyncio comes after 0.3. What
-follows is what an asyncio written in Snakehead, or the engine's task system taking its shape,
+and nothing here plans it; asyncio comes later. What
+follows is what an asyncio written in Snakehead, or a host's task system taking its shape,
 needs of exceptions, and where each stands:
 
 | What asyncio needs | What gives it | State |
@@ -6287,8 +6272,8 @@ needs of exceptions, and where each stands:
 | The loop catches everything a callback raises and lets `SystemExit` and `KeyboardInterrupt` through | CPython's hierarchy (E1), `except BaseException` | in the plan |
 | "Task exception was never retrieved": a report of an exception that is **not pending**, from a finalizer | the report's formatter takes an object (E3; G1 uses it for "Exception ignored") | rule 3 below |
 | A coroutine's return value | `StopIteration.value` (4.2) | rule 2 below |
-| `ExceptionGroup` and `except*` (`asyncio.TaskGroup`, since 3.11) | decided "later; rejected until then" (4.2). Nothing of the pending model stands in the way: a group is an object with a tuple of exceptions, and `except*` is one more kind of clause of `try_` that splits the pending object and leaves the rest pending | deferred until after 0.3: point 17 |
-| An exception from `run_in_executor` / `to_thread` is the same object in the awaiting task | under v5 that is a job, and the object does not cross; its type, `args`, traceback and notes do (point 15, decided) | a difference from CPython |
+| `ExceptionGroup` and `except*` (`asyncio.TaskGroup`, since 3.11) | decided "later; rejected until then" (4.2). Nothing of the pending model stands in the way: a group is an object with a tuple of exceptions, and `except*` is one more kind of clause of `try_` that splits the pending object and leaves the rest pending | deferred: point 17 |
+| An exception from `run_in_executor` / `to_thread` is the same object in the awaiting task | that is a job (SPEC.md 5.3), and the object does not cross; its type, `args`, traceback and notes do (point 15, decided) | a difference from CPython |
 
 The rules this makes explicit, for E1, C3 and C4 to keep:
 
@@ -6331,9 +6316,9 @@ Files as gives them.
   `core.hpp` (`Int`'s operators, the narrowing checks), `int.hpp`, `any.hpp`, `builtins.hpp`
   and `modules.hpp`, which it owns for its duration (V1 comes after it on `any.hpp` and the
   narrowing checks; the three sites of `reflect.*` are V2's; the generator operations are
-  C3's). **R2, the containers**, after K5 and C1, as proposes: the about 45 sites
-  that are then in Snakehead's wrappers (`list.hpp`, `dict.hpp`, `str.hpp`), each "the core's
-  operation, which reports in its result, then the raise"; the core is not touched. E3's
+  C3's). **R2, the containers**, after K5 and C1, as proposed: the about 45 sites
+  in Snakehead's containers (`list.hpp`, `dict.hpp`, `str.hpp`), each "the container's
+  operation, which reports in its result, then the raise". E3's
   comparison of whole reports and C3 need both done; C1 and C2 need only step 1's
   `fault_key`.
 - **C1** (the lowering, `effects.ml`, the HIR): one raise set per operation and call, with
@@ -6395,7 +6380,7 @@ Files as gives them.
   exhaustion is `fatal(memory)`, which may come out of any allocation (question 2's I1).
 - **Q1** (user methods that raise inside containers and sorts; after K5, K6, E1 and C1, as 
   has it): rule 5 of question 6. A user `__eq__`, `__hash__`, `__lt__` or `key=` is called
-  through a form whose result says whether it raised (`KeyOps` and `less`); the core's
+  through a form whose result says whether it raised (`KeyOps` and `less`); the container's
   operation stops at the first that did, leaves the container as CPython leaves it and reports
   *failed* in its own result, and Snakehead's wrapper finds the exception pending. Every such call
   can raise at least `RecursionError`, so none is exempt. Measured in a loop at 0.05 to 0.5 ns
@@ -6412,11 +6397,10 @@ Files as gives them.
   `run_main` closes the generators still suspended in a region after `main` returned,
   after a `SystemExit`, and after the report of an uncaught exception; after a fatal error
   `stopped` is set and `_Exit` runs, so none is closed.
-- **v5 step 5** (the job runtime, Sendable types and worker tasks; not a task): a job
+- **Worker tasks** (the job runtime and sendable types; not a task): a job
   is entered through `enter()`, and what crosses to its waiter is point 15's: the type, `args`
-  by XD-Exc (b), the traceback entries and the notes copied, the cause and the context
-  converted by the same rule. XD-Exc (b) in the v5 design gets point 15 when that page lands
-  on `0.2`.
+  by the job rule, the traceback entries and the notes copied, the cause and the context
+  converted by the same rule.
 
 ## Integers (planned)
 
@@ -6434,39 +6418,38 @@ for decision 3 ("Integers") as SPEC.md section 3.3 has it (read at
 tasks I1, I2, C9 and I4 follow it; "What each task takes" at the end says how. An
 integer operation that raises reports as the exception mechanism has it (the pending
 exception; read at 54ac25a3), and the containers are those. Section numbers are SPEC.md's
-after; `int.hpp` is the file task A0 gives `Int`. Today (`0.2` at 96d88da4)
-`snakehead::Int` is one `std::int64_t` whose `+`, `-`, `*` and `<<` check for overflow and fault.
+after; `int.hpp` is the file task A0 gives `Int`. Then
+`snakehead::Int` was one `std::int64_t` whose `+`, `-`, `*` and `<<` check for overflow and fault.
 
 This is the fourth version, after three rounds of independent review (the pull request has
 them). The fourth stops refining section 7: eager freeing is now an open design with its
 holes and its real measurement written down, a task of its own after the collector plan, and
-a point for the maintainer (20); and it corrects four tilts in point 11's table. Before that: the
+an open point (20); and it corrects four tilts in point 11's table. Before that: the
 third version, after two rounds. The third restates section 7 as "at most once on every path, by
 one owner" (the second
 still freed a returned value under a `finally`, and one value twice), measures the `range()`
 loop as designed (the body's counter tagged: the headline for `ints` is +37% to +65%, not +43% to
-+51%), lists what assumes one mutator thread, and lays out the maintainer's alternatives for the
++51%), lists what assumes one mutator thread, and lays out the alternatives for the
 cost and for `@noalloc` (points 11 and 17) without choosing. What the second changed: the
 choices stood. What changed: section 7's rule for what may be freed (the first freed a value
 a `max()` still held) and the interface rules it needs; three rules of section 2 written so
 that they read one way (2.4, 2.6); the rules this note adds to 3.3 are no longer written as
-settled but put to the maintainer (points 14 to 18, and wider points 2, 3, 5, 6, 7); the
+settled but left open (points 14 to 18, and wider points 2, 3, 5, 6, 7); the
 `range()` loop behind the headline figure is designed (section 8) and both of C9a's bounds
 are given; a game-shaped program, code size and what `@noalloc` would accept are measured;
 and the task split is set against file ownership. Decided since the first version and
-taken in: one build of the core, with the collector, under CPython too, and the
-containers as `engine::Array`, `Map`, `Set`, `String` in `the engine's containers/` (the engine's for now, not built on 0.2, folded into Snakehead's containers after 0.2).
+taken in: the containers are Snakehead's (SPEC 5).
 
 The choices, one line each:
 
 | | Question | Choice |
 |---|---|---|
 | 1 | The tagged word | 64 bits on every target, 32-bit WebAssembly too. Bit 0 clear: a small integer, the value times two, -2**62 to 2**62 - 1. Low bits `01`: the address of a big integer plus one. The words 3 and 7: `False` and `True`. The collector is told by the type's trace function, which tests `(word & 3) == 1` |
-| 2 | The range rules | One range per local, from its definitions, found in dependency order (strongly connected components, in rounds), cut where it is read by facts from the conditions in force; a formula per operation (a table, which is the rule); rule 3 as a count over the loops around each `v += e`, stopped by an assignment `v = e` at the top of a loop's body. Much of this fills gaps of 3.3 and is the maintainer's to accept (points 1, 2, 6, 7, 14, 15) |
+| 2 | The range rules | One range per local, from its definitions, found in dependency order (strongly connected components, in rounds), cut where it is read by facts from the conditions in force; a formula per operation (a table, which is the rule); rule 3 as a count over the loops around each `v += e`, stopped by an assignment `v = e` at the top of a loop's body. Much of this fills gaps of 3.3 and is still to be accepted (points 1, 2, 6, 7, 14, 15) |
 | 3 | 128 bits | `snakehead::i128`: `__int128` with clang, g++ and Emscripten, two words and intrinsics with MSVC; 128-bit division is the runtime's own on Windows, with clang too. A proven value is an `int64_t` when its range fits, else an `i128` |
-| 4 | `list[int]`, `dict[int, V]` | They store the word; their trace tests each element's tag (0.26 to 0.42 ns each natively). The engine's API keeps fixed-width integers (decision 4, option (a)), for a reason that does not expire |
+| 4 | `list[int]`, `dict[int, V]` | They store the word; their trace tests each element's tag (0.26 to 0.42 ns each natively). A host's API keeps fixed-width integers (option (a)), for a reason that does not expire |
 | 5 | Conversions | I1's library behind the slow paths: CPython's hash, the 4300 digits counted exactly, correctly rounded `float()` and `/`; the texts are in a table. `+`, `-`, `*` and the bit operations cannot raise an exception |
-| 6 | The host boundary | Converted at the call, after the arguments are evaluated: `OverflowError`, pending. The width comes from the stub; which text is point 9 for the maintainer |
+| 6 | The host boundary | Converted at the call, after the arguments are evaluated: `OverflowError`, pending. The width comes from the stub; which text is open point 9 |
 | 7 | Eager freeing | **Open: not designed here.** Three versions of a rule each failed review; the last halves the heap growth of the simplest loop (111 MB against 207 and 0) and still frees a live value in one case. It becomes a task of its own after the collector plan, with a prototype; I1's `own`, I4 and I5 wait for it, nothing else does. Whether to keep it at all is point 20 |
 | 8 | The cost with no range | Against today's code with its comparisons repaired: programs with no integer work in their loops, under 8% (the spread); code whose hot statements are arithmetic on plain `int`s, +37% to +65% natively (`ints`, with the `range()` loop of section 8 as designed) and +33% to +58% (a game-shaped loop: 2.1 to 3.5 ns more per object per frame natively) |
 
@@ -6475,14 +6458,14 @@ The choices, one line each:
 Prototypes, kept outside the tree (their sources, the scripts that build and run them and the
 raw results are attached to the pull request that added this section):
 
-- **`rt_tag`**: a copy of the runtime of `0.2` in which `class Int` is replaced by the tagged
+- **`rt_tag`**: a copy of the runtime of the time in which `class Int` is replaced by the tagged
   word of section 1 (`int_tagged.hpp`), with the same interface, so that the whole runtime and
   the C++ the compiler writes build against it unchanged; its slow paths (`int_big.cpp`: a big
   integer on the collector's heap; `+`, `-`, `*`, comparison and decimal text, through
   `std::vector`); `trace` of an `Int` tests the tag; a list is indexed by a machine integer
   directly; the collector's copy has the new entry of section 7.
 - **`rt_fix`**: the runtime as it is, plus comparison overloads of `Int` against `int` and
-  `std::int64_t`. On `0.2` those comparisons go through `double` (task I0 below); `rt_tag` has
+  `std::int64_t`. Then those comparisons went through `double` (task I0 below); `rt_tag` has
   the same overloads, so **`rt_fix` is the like-for-like baseline**, called "repaired" below,
   and "today's" is the runtime untouched.
 - **`ints.py`**, written for this: the corpus has no program that does integer work long
@@ -6639,8 +6622,8 @@ a field of plain `int`, 61; a call's result, 55; a `range()` counter whose bound
   bits. What is proven is mostly arithmetic with a constant that narrows (`i % 3`, `x & 1`)
   and on `range()` counters with constant bounds; few locals have a range of their own (57 of
   448 in `tests/cases`).
-- **This is not the expected share for a game.** These are tests, written to exercise the
-  compiler, with literal bounds; `tests/hosts`, the nearest to scripts under an engine, has
+- **This is not the expected share for a real program.** These are tests, written to exercise the
+  compiler, with literal bounds; `tests/hosts`, the nearest to scripts under a host, has
   40%. And it counts sites, not operations executed: in `ints`, 22% of the sites are proven
   and they are not the ones in the inner loops.
 - **Of the `range()` counters, 95 of 151 have a bound** by the rules (the bound is a constant
@@ -6709,7 +6692,7 @@ of its own and its callees' are. Point 17.
 
 **Found on the way:**
 
-- On `0.2`, `Int` against an `int` literal or a `std::int64_t` compares through `double`
+- In the runtime of the time, `Int` against an `int` literal or a `std::int64_t` compares through `double`
   (`operator==(Int, double)`, `compare_exact`): `x != 1`, `x % 2 == 0`, and the bound test of
   every `for i in range(n)`. That is a wrong result above 2**53, not only a slow one: `n ==
   9007199254740993` is true for `n = 2**53`. Task I0 below.
@@ -6762,7 +6745,7 @@ word == 3, word == 7   False, True: a bool held where an int is expected
    on 32-bit WebAssembly too (a wasm `i64`, as today's `Int` is): the address is its low 32 bits
    plus the tag. A word of 32 bits there would send every value above 2**30 to the heap (a
    colour, a time in milliseconds) and would make the points where a program allocates differ
-   between targets. Point 3 for the maintainer says why this range is more than "the
+   between targets. Open point 3 says why this range is more than "the
    implementation's".
 3. **The collector tells a pointer by `(word & 3) == 1`**, in the type's trace function, which
    then marks `word - 1`. The layout needs the two low bits of an address to be clear: cells
@@ -6802,7 +6785,7 @@ word == 3, word == 7   False, True: a bool held where an int is expected
    for every pointer outside the heap today. It is never owned (section 7): a constant is not
    an operation's result, and `release` is never reached with one. That holds for a program
    image that stays loaded as long as the heap does. Where a module can be unloaded or
-   replaced while the heap lives (hot reload in development, a mod), a word in the heap may
+   replaced while the heap lives (hot reload in development), a word in the heap may
    outlive the image's data: such a module's big constants are instead made on the heap when
    the module is loaded and held by a root of the module (one allocation per constant per
    load, none per evaluation). Which modules are of that kind is the reload design's to say
@@ -6859,7 +6842,7 @@ cut, so I2 brings a small exact integer type of its own (point 12).
 operations. The rows on `IntEnum` and `Literal`, on a `bool`, and (in 2.3) on a conditional
 expression and `pow(a, n, m)`, and 2.5's row on a `for` over a container of fixed-width
 elements, are this note's additions: each follows from a type or from another row, and each is
-the maintainer's to accept (point 6).
+still to be accepted (point 6).
 
 | Expression | Range |
 |---|---|
@@ -7050,7 +7033,7 @@ The count is right because between two runs of an assignment that stands at the 
 loop's body, the statement runs at most the product of the bounds of the loops inside that
 one; and a base definition that is not such an assignment only adds its range to the hull.
 
-This is wider than 3.3's sentence in three ways, each the maintainer's to accept (point 7): it
+This is wider than 3.3's sentence in three ways, each still to be accepted (point 7): it
 applies outside any loop (count 1), with several base definitions, and to an `e` that reads
 `v` under a fact.
 
@@ -7184,7 +7167,7 @@ and the other fixed-width lists store the machine integer and are not traced.
 
 **Options for the trace of a `list[int]`.** (a) Test every element's tag at every mark. (b) A
 flag in the list, set by any store of a pointer word (`flag |= word & 1`, no branch), so that
-a list that never held a big integer is skipped; it costs every store one OR and the core's
+a list that never held a big integer is skipped; it costs every store one OR and the
 array a field that only Snakehead's integer uses. (c) Two list types, switched when the first big
 integer arrives.
 
@@ -7203,25 +7186,19 @@ is equality of words unless one side is a big integer or a bool. In terms `KeyOp
 "cannot fail", so the table pays nothing for the mechanism of user keys. The trace tests each
 key's tag (and each value's, for `dict[K, int]`).
 
-**For ** (its decision 4: `int` as an element or key in the core; still the maintainer's to
-confirm). This design supports option (a) there and gives it a reason that does not expire:
+**Host C++ and `int`** (option (a): a host's API takes fixed-width integers). This design supports it and gives it a reason that does not expire:
 
-- The core's containers (`engine::Array`, `Map`, `Set`, `String` in `the engine's containers/`,
-  decided; the engine's for now, not built on 0.2, folded into Snakehead's containers after 0.2) are templates over what they store, and their trace calls a trait of the
-  stored type. They are the same objects under both hosts since the maintainer chose one build of
-  the core, with the collector, under CPython too: a fixed-width array of `int32_t`
-  is what the CPython binding and a script both hand to the engine. Snakehead instantiates
-  `engine::Array<snakehead::Int>` and `engine::Map<snakehead::Int, V>` with its own trait (the tag test); the
-  core's sources never name `snakehead::Int`, and nothing
-  about the integer moves to the engine.
-- Engine C++ never sees a tagged word (3.3, proposed there): an engine function takes
-  `engine::Array<std::int32_t>*`, `engine::Map<const engine::String*, std::int64_t>*` and the like, which
+- Containers are templates over what they store, and their trace calls a trait of the
+  stored type. Snakehead instantiates them for `snakehead::Int` with its own trait (the tag test);
+  a host's sources never name `snakehead::Int`.
+- Host C++ never sees a tagged word (3.3, proposed there): a host function takes
+  `snakehead::list<std::int32_t>`, `snakehead::dict<snakehead::str, std::int64_t>` and the like, which
   a script writes `list[i32]`, `dict[str, i64]`. A script's `list[int]` is another type and
-  does not pass, as has it; this is not "until the integer's move is decided": the tagged
-  word is not a type engine code should read, because every read would need the test and the
+  does not pass: the tagged
+  word is not a type host code should read, because every read would need the test and the
   big-integer library behind it.
-- Option (b) (a 64-bit `engine::Int` slot now, tagged later) would put a type into the
-  engine's API whose meaning changes under it. Not needed.
+- Option (b) (a 64-bit integer slot now, tagged later) would put a type into a
+  host's API whose meaning changes under it. Not needed.
 - Option (c) (copy at the call) remains possible per function, in the binding, where an API
   wants to accept a script's `list[int]`: it allocates and raises `OverflowError` for a big
   element, as section 6 has it for one argument.
@@ -7339,7 +7316,7 @@ that raises has consumed nothing; the object carries its allocated size, which i
   truth test of a local (`if x:`), a local used as `range(x)`.
 - **One statement the third version added was not verified:** that an unassigned slot holds
   the word 0 on every path, when a local declared inside a loop's body is a fresh C++
-  variable in each iteration. (The other one is verified: on `0.2` a generator's frame is a
+  variable in each iteration. (The other one is verified: a generator's frame is a
   rescanned object, `snakehead/lib/lower/decls.ml`, the comment near line 344, so the `range()`
   loop's `next()` / `more()` need no barrier there, as section 8 says.)
 - **Everything about `release` assumes one mutator thread**: it tests `marking` and then
@@ -7502,10 +7479,10 @@ them plain at all (point 17).
 Files as gives them. Against this proposes two small tasks in front (I0, I3), one that
 waits (I5),
 C9 cut in two, and I4 reduced; "The split against " below says what moves and why, and
-point 18 puts it to the maintainer of the plan.
+point 18 leaves it open.
 
 - **I0, new: the comparison overloads of today's `Int`** (S; a bug fix, which deserves an
-  issue of its own). On `0.2`, `x == 0`, `x != 1` and the bound test of every `for i in
+  issue of its own). In the runtime of the time, `x == 0`, `x != 1` and the bound test of every `for i in
   range(n)` (`i < n`, a `std::int64_t` against an `Int`) compile to the `(Int, double)`
   overloads and `compare_exact`, because an `int` or `std::int64_t` converts to `double` by a
   standard conversion and to `Int` only by a user-defined one. **It gives wrong results
@@ -7547,7 +7524,7 @@ point 18 puts it to the maintainer of the plan.
 - **I2** (`ranges.ml`, `snakehead check --ranges`, `compiler/bin/main.ml` for the flag; after I3): section
   2 as written, with exact bounds. The prototype's `ranges.ml` is its starting point; what it
   lacks: exact integers (it uses doubles), 2.7's "held as a machine integer", the conversion
-  sites, and the built-ins of point 6 if the maintainer adds them. It offers the compiler
+  sites, and the built-ins of point 6 if they are added. It offers the compiler
   `Ranges.of_expr` (the range or none, with the reason), `Ranges.held` (64 bits, 128 bits or
   tagged) and `Ranges.conversions` (the sites of 2.7 that may allocate). Tests: the worked
   examples, the three programs of 2.4, and a directory of cases with their expected
@@ -7561,7 +7538,7 @@ point 18 puts it to the maintainer of the plan.
   it does: `Int` becomes the word, with I1 behind its slow paths; `value()` becomes
   `as_index()` through the runtime; `trace` and `shaded` of an `Int`, and the lowering's
   `shaded()` on `int` stores into the heap; the bool tag in `any.hpp`; `KeyOps<Int>` and the
-  element trait for the core's containers; `str`, `repr`, formatting, `hash`, `int()`,
+  element trait for the containers; `str`, `repr`, formatting, `hash`, `int()`,
   `float()` through I1; big constants in the program's data (section 1, rule 7); the
   `range()` loop of section 8; `fault_overflow` and its expect tests go; rows 1 to 4 of 4.3's
   table; the debugger views. **And the `@noalloc` rule of 2.7 in `effects.ml`, from I2's
@@ -7579,7 +7556,7 @@ point 18 puts it to the maintainer of the plan.
   soundness test of I2's rules, run over the corpus and the cases.
 - **I4, eager freeing in the compiler** (`escape.ml`, the lowering). **It waits**, with I5
   and an `own` argument for I1's functions, for the eager-freeing design task after the
-  collector plan (section 7 and point 20); if the maintainer drops eager freeing, the three do
+  collector plan (section 7 and point 20); if eager freeing is dropped, the three do
   not exist.
 
 **The split against .**
@@ -7592,7 +7569,7 @@ point 18 puts it to the maintainer of the plan.
 | C9 after I1, I2, C5 and every other C task | **C9a** (needs I1, I2, I3) then **C9b** | C9a alone makes Snakehead correct; C9b makes it fast and can slip |
 | C9's file list | plus `hir.ml`, the literal's path in `compiler/lib/syntax`, `check.ml`, `effects.ml` | literals and constants of any size; the claim |
 | (no task) | **I3** | I2 and C9a both need exact integers; neither should own the other's dependency |
-| (no task) | **I0** | a wrong result on `0.2` today |
+| (no task) | **I0** | a wrong result in the runtime of the time |
 | R1 converts `Int`'s raising operators | before C9a (R1 is in track C) | C9a rewrites converted code once; I1's sites join R1's list unless E1 is merged first |
 
 ```
@@ -7667,10 +7644,10 @@ for reloadable modules), the debugger views. It needs I3; C9a then needs I3 only
 A design note, not a description of what is built: only S1, S2 and S3 are implemented (task B1,
 "Build profiles" under "Building and running", with its measurements below in S1; task B4, the
 interface and implementation units, under S2 and "The build cache"; task B3, the parallel
-build, under S3). The goal, set
-by the maintainer, is **a snakehead build that is faster than Rust's** on the same game
+build, under S3). The goal
+is **a snakehead build that is faster than Rust's** on the same
 code. This note measures where Snakehead stands, says where the time goes, and proposes the steps
-B0 to B8 with the questions Q1 to Q5 for the maintainer. The maintainer answered Q1 to Q5 on
+B0 to B8 with the questions Q1 to Q5, answered since
 ("Decisions" at the end); SPEC.md 7.6 changes with the tasks that build them.
 
 ### What "faster than Rust" is measured on
@@ -7698,7 +7675,7 @@ change.
 
 ### Where Snakehead stands
 
-Measured on Linux (a 4-core cloud container), clang 18.1.3, Snakehead at 4744cce7 (`0.2`), Rust
+Measured on Linux (a 4-core cloud container), clang 18.1.3, Snakehead of the time, Rust
 1.97.0. The times are wall-clock seconds of a single run each. A Snakehead clean build includes the
 runtime module (about 13 s, once per build directory).
 
@@ -7805,12 +7782,12 @@ the C++ path. Step S7 is a direction, decided only if S1 to S6 fall short.
 - A fault's location does not depend on optimisation: since (P1, "The frames of a
   traceback") the frames come from constants the compiler writes, not from return addresses.
   Until that lands, the check of the fault location runs in both profiles (corpus_test).
-  Run times are measured on `release` (`tools/xm1_native`); the step-0 tool did not go through
+  Run times are measured on `release`; the step-0 tool did not go through
 - Estimate: a module compile drops from 0.70 to 0.43 s, and a link from 0.5 to 0.21 s.
 - **Built (B1).** As above, with a ThinLTO cache beside the executable (a release
   link after an edit generated the whole runtime's code again, about 40% longer than
   with the cache). Measured in WSL2 (16 threads), clang 21.1.8 with ld.lld 21, median of three,
-  seconds; "before" is `0.2` (`-O2 -g`, GNU ld):
+  seconds; "before" is the earlier build (`-O2 -g`, GNU ld):
 
   | program | build | clean, runtime included | program alone | function-body edit |
   |---|---|---|---|---|
@@ -7839,7 +7816,7 @@ the C++ path. Step S7 is a direction, decided only if S1 to S6 fall short.
   objects with `-g` takes lld-link 0.57 s, link.exe 0.23 s (0.12 s incremental, its default
   with `/DEBUG`); without debug information lld-link takes 0.19 s. So a Windows clang dev edit
   is slower than before (1.05 s against 0.78 s) although its compile is faster.
-  The maintainer then chose link.exe (incremental) for Windows clang's dev link, lld-link for its
+  Then link.exe (incremental) was chosen for Windows clang's dev link, lld-link for its
   release link (decision 3 below). Measured again with it (Windows clang, same columns):
   `farm` dev 5.57 / 1.15 / 0.37
   and release 8.24 / 1.54 / 0.87. A dev edit is now faster than before (0.45 s against 0.78 s).
@@ -7897,7 +7874,7 @@ the C++ path. Step S7 is a direction, decided only if S1 to S6 fall short.
     three are one module each, so they did not see what the split costs a call into another
     module. `tests/modules/vecbench` calls `vec.Vec`'s `dot` and `getx` from another module in
     a loop (`vecbench.py 200000000`, `--release --no-debug`, WSL2, best of 5 runs, seconds;
-    "before" is `0.2` at 88be98f4, "split" this branch at 8c29f523, before the rule below,
+    "before" is the code before the split, "split" the split before the rule below,
     "now" with it; "no lld" is clang with `ld.lld` hidden, so `Toolchain.lto` is false):
 
     | toolchain, form | link-time optimisation | before | split | now |
@@ -7932,7 +7909,7 @@ the C++ path. Step S7 is a direction, decided only if S1 to S6 fall short.
     Neither is done.
   - **Measured** with `tools/buildbench.py --no-rust --jobs 3 --repeat 3` in the dev profile,
     in WSL2 (16 threads, clang 21.1.8 with ld.lld 21, a load of 8 to 10 from other work),
-    seconds; "before" is `0.2` at 88be98f4. Clean builds are one run each, so their noise is
+    seconds; "before" is the code before the split. Clean builds are one run each, so their noise is
     large:
 
     | program | build | clean | function body edit | method edit, `mod_0` | method edit, `core` |
@@ -7954,7 +7931,7 @@ the C++ path. Step S7 is a direction, decided only if S1 to S6 fall short.
       critical path is still the 400 `--precompile` jobs, of smaller BMIs.
   - **Measured in the header form** (B4b) with `tools/buildbench.py --no-rust --jobs 2 --repeat
     3 --snakehead-flag=--no-modules`, the same machine (a load of 4 to 8 from other work),
-    seconds; "before" is `0.2` at 88be98f4, "B4b" the branch merged with `0.2` at c6fc8f80.
+    seconds; "before" is the code before the split, "B4b" the change.
     The chain of 400 modules did not build in the header form, before or then: each module's
     header includes the one before it, past clang's include depth (`#include nested too
     deeply`, 200). Since the sources include their import closure first ("The header form")
@@ -8041,7 +8018,7 @@ the C++ path. Step S7 is a direction, decided only if S1 to S6 fall short.
     `-sSTACK_SIZE`, `SNAKEHEAD_LINK_FLAGS`, a new Snakehead's) links again, compiling nothing.
   - **Measured** in WSL2 (16 threads, with other work on the machine: a load of about 3),
     clang 21.1.8 with ld.lld 21, `tools/buildbench.py --no-rust` in the dev profile, one run
-    each, seconds. "before" is `0.2` at 22760322, "-j 1" and "-j 3" this build (3 jobs, as the
+    each, seconds. "before" is the serial build, "-j 1" and "-j 3" this build (3 jobs, as the
     machine was shared; the default is the cores):
 
     | program | build | clean | function body edit | method edit, `mod_0` | method edit, `core` |
@@ -8212,7 +8189,7 @@ the C++ path. Step S7 is a direction, decided only if S1 to S6 fall short.
   if the clean build still loses to Rust.
 
 **Also: the fastest loop needs no compiler.** The same source runs on CPython with the same
-results (SPEC.md 3.1). On the desktop, a game runs under CPython and the engine while it is
+results (SPEC.md 3.1). On the desktop, a program runs under CPython while it is
 being written, with hot reload, and is compiled only to ship it. Snakehead's build speed matters
 for shipping and for testing the compiled build, and S1 to S6 are for those.
 
@@ -8259,7 +8236,7 @@ The questions this note asked, answered one by one:
    `release`** (ThinLTO with clang, `/GL /LTCG` with MSVC) to inline across modules. The cache,
    the source map and the tests have one form. B4 measures aobench and the reentry test with
    ThinLTO against today's form first. If the split is slower than noise, `release` keeps
-   today's form and this decision comes back to the maintainer.
+   today's form and this decision is taken again.
 3. **The linker: lld when it is found** (`ld.lld` on Linux, `lld-link` with clang on Windows),
    falling back to the platform's linker with a one-line note. MSVC builds keep `link.exe`, with
    `/INCREMENTAL` in `dev`. Amended after B1's measurement: clang's `dev` builds
@@ -8272,7 +8249,7 @@ The questions this note asked, answered one by one:
 5. **What "faster than Rust" is held to:** the edit rows of the targets (a function body edit
    and a method body edit under 1 s on the 400-module chain and wide programs, `dev` profile,
    faster than Rust's debug build on the same machine) are a release criterion of the compiled
-   export (the engine's 0.3). The clean build is a goal, not a criterion, until S5 or S7 is
+   export. The clean build is a goal, not a criterion, until S5 or S7 is
    decided.
 
 ### Limits of this note
@@ -8290,7 +8267,7 @@ The questions this note asked, answered one by one:
 
 ## Build speed: the header form by default
 
-The maintainer made the header form the default (SPEC.md 7.3): `--modules` (or
+The header form is the default (SPEC.md 7.3): `--modules` (or
 `build(modules=True)` in snakehead.build) still builds C++20 modules, but `snakehead cpp`, `build`
 and `run` build a header and a source per module unless it is given. Three changes came with it.
 
@@ -8376,4 +8353,4 @@ is compiled once per toolchain and profile, not once per program, which is the b
 of the DLL's benefit; each program still links its own copy of the runtime's code, so there is
 nothing to bundle beside an executable. (On Linux, ELF's unique symbols would let the two
 copies be one, so a shared library there is possible later; it does not help the Windows build
-the owner measured.)
+that was measured.)

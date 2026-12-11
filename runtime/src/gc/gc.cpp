@@ -3,7 +3,7 @@
  * of allocation, marking, finalizers and the lazy sweep.
  *
  * The records use the standard containers: without exceptions, running out of
- * memory for them stops the program, as the engine core's own containers do.
+ * memory for them stops the program.
  * Running out of memory for the heap itself is a Status.
  */
 /* Snakehead's debug builds (-DSNAKEHEAD_DEBUG, which its driver passes for every source it

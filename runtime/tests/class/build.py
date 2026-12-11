@@ -8,7 +8,6 @@ They are built with the compiler setuptools finds (MSVC on Windows, the C++ driv
     python runtime/tests/class/build.py --sanitize      # under AddressSanitizer and UBSan (gcc/clang)
     python runtime/tests/class/build.py -- some_test    # only the named tests
 
-The engine's Python suite runs this file too (the engine's test_core_cpp.py).
 """
 from __future__ import annotations
 

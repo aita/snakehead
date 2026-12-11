@@ -1,8 +1,7 @@
 /*
- * Snakehead's garbage collector, snakehead::gc (Snakehead's library since
- * L4 of docs/design/snakehead-layout.md): one heap of collected objects,
- * which a host's C++ (an engine's) may share with the code Snakehead compiles.
- * Moved here from snakehead's runtime, which now uses it.
+ * Snakehead's garbage collector, snakehead::gc: one heap of collected objects,
+ * which a host's C++ may share with the code Snakehead compiles. Snakehead's
+ * runtime uses it.
  *
  * - **The heap.** Small objects (up to small_max bytes) come from 64 KiB pages
  *   of one cell size each, in steps of `alignment` bytes; larger ones (large
@@ -31,15 +30,15 @@
  *   linked in while it lives) or a root tracer (a function that traces many).
  * - **Time boxes (S2).** At an idle point the host may run the same work
  *   in a time box instead, collect_until(deadline) (below). How long a box is,
- *   what a frame is and how much of it the collector gets, is the host's (the
- *   engine's pacer).
+ *   what a frame is and how much of it the collector gets, is the host's (its
+ *   pacer).
  * - **Heaps (S1).** All of the above belongs to a Heap. Each thread works
  *   on its current heap, the process's default heap until a Heap::Scope
  *   switches it, so a program with one heap never names one. Several heaps
  *   (one per region, each used by one thread at a time) share nothing: an
  *   object of one heap must not refer to an unshared object of another, which
  *   test mode checks (Status::cross_heap).
- * - **One reserved range and its side table (XD-R1').** Every page of every
+ * - **One reserved range and its side table.** Every page of every
  *   heap, the large objects and the shared space come from one reserved range of
  *   address space, and a dense table holds two bytes per 64 KiB page of it: the
  *   id of the heap the page belongs to (0: no heap's; 1: the shared space), and
@@ -47,7 +46,7 @@
  *   object?" is one load from the table, with no search (detail::entry_of()).
  *   Large objects are cells too: up to medium_max bytes in pages of one cell
  *   size (medium classes), larger ones in runs of pages of their own.
- * - **The shared heap, the store entry and promotion (HG5, HG6, HG11).**
+ * - **The shared heap, the store entry and promotion.**
  *   In shared.hpp.
  *
  * Plain C++20 and the standard library, so that a host's C++ can build the
@@ -56,7 +55,7 @@
  * of the rest of the runtime); gc.cpp also reserves, commits and gives back
  * address space, with the system's calls where there are any (VirtualAlloc,
  * mmap), and otherwise (32-bit targets, wasm) takes its pages from the
- * standard allocator. As the engine core: no exceptions, no
+ * standard allocator. Built for C++ without exceptions: no exceptions, no
  * RTTI, every function noexcept, and a failure is a returned Status (the caller
  * turns it into its own error: Snakehead's runtime faults). A heap is used by one
  * thread at a time, and its collector runs on that thread.
@@ -82,8 +81,8 @@
  *
  * **Where it is.** The headers are here (gc.hpp; ref.hpp, Ref<T>, a reference
  * field whose assignment is the write barrier; shared.hpp, the shared heap and
- * promotion of execution model v4, kept as they are until v5 replaces
- * them). The implementation is one translation unit, src/gc/gc.cpp with
+ * promotion, kept as they are until the shared heap is designed again,
+ * SPEC.md 5.3). The implementation is one translation unit, src/gc/gc.cpp with
  * space.inc and shared.inc. Its tests are in tests/gc/ (`python
  * runtime/tests/gc/build.py` from snakehead/; --sanitize for ASan and UBSan,
  * --tsan for ThreadSanitizer); benchmarks and the promotion model are built by
@@ -100,7 +99,7 @@
  * runtime's headers: Snakehead's builds with debug information (the default in
  * both profiles, off with `--no-debug`) have the checks and the poisoning. So a
  * `--release` build poisons too unless it is also given `--no-debug`, the same
- * as it has always had the checks; benchmarks such as xm1 pass both.
+ * as it has always had the checks; benchmarks pass both.
  *   - SNAKEHEAD_GC_DEBUG: the debug checks (a heap destroyed while current,
  *     allocating in a finalizer, ...), and the poisoning of freed cells below.
  *     Implied by SNAKEHEAD_DEBUG.
@@ -149,7 +148,7 @@
  *      - a freed large object, as it becomes a spare;
  *      - the shared cycle's sweep, its cells and its runs;
  *      - a heap's destruction, what was left in it, and the release of an
- *        ended region's pages (execution model v4), the region's own objects.
+ *        ended region's pages, the region's own objects.
  *    Allocation zeroes the bytes it hands out; the rest of the cell, past the
  *    object's size, keeps the pattern. A stale header read through a freed
  *    cell names the free list or the pattern, never the dead object's type.
@@ -250,7 +249,7 @@ inline constexpr std::size_t trace_done = ~std::size_t{0};
 using KeepFn = bool (*)(const Object *) noexcept;
 
 /* What the collector knows of a type: one per type, never freed while an object
- * of it lives. Whoever defines the type (the engine core, or a binding for its
+ * of it lives. Whoever defines the type (a host's own C++, or a binding for its
  * own types) defines its Type, and nothing derives from it. A language binding
  * whose code may see objects of the type fills in `extension` with its own
  * information about it (snakehead: its snakehead::Descriptor, the type's names and
@@ -320,7 +319,7 @@ namespace detail {
  * the side table, an entry per 64 KiB page of it: the id of the page's heap in
  * the low bits (no_id: no heap's; shared_id: the shared space; tomb_id: the
  * tombstones of ended regions, never mapped), and mixed_bit while the page may
- * hold promoted objects (the page filter XD-R1'). */
+ * hold promoted objects (the page filter). */
 #if UINTPTR_MAX > 0xffffffffu
 inline constexpr std::size_t space_pages = std::size_t{1} << 22;  /* 256 GiB of address space */
 #else
@@ -729,7 +728,7 @@ inline bool marking() noexcept { return detail::current->state.marking; }
  *
  * The store itself reads nothing of o: not its page's header, not its mark.
  * (Marking it at once cost a store two cache misses when what it stored was
- * cold:, the XM1 load `factory`.) The append is inline, through two words
+ * cold, gc_barrier.cpp's load.) The append is inline, through two words
  * of the heap's state (detail::log_store()); a binding with a barrier of its
  * own makes that barrier a call of shade(), or marks with a tracer it makes
  * itself (Tracer, above), which is a call out of line. What the log costs
@@ -866,7 +865,7 @@ std::size_t kept_count() noexcept;
  * runs code between two calls (which may record more) sees those too. */
 Object *next_keeper(std::size_t &cursor) noexcept;
 
-/* -- adopting a heap (execution model v5, V5-6) --------------------------------
+/* -- adopting a heap (jobs, SPEC.md 5.3 J2) ------------------------------------
  *
  * A job runs on a heap of its own and delivers its result to the main heap,
  * which adopts the job's heap: every object of `from` becomes an object of the

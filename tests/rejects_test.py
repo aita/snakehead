@@ -8,7 +8,7 @@ message contains the text. Every restriction is decided before the lowering, whi
 does not run: cpp, which lowers what check accepted, must reject the same way.
 
 A reject with a line starting `# cpython: SyntaxWarning` is one of the constructs CPython 3.14 warns of
-when it compiles them, which Snakehead always rejects (docs/design/pedantic.md 2.0): when the
+when it compiles them, which Snakehead always rejects (SPEC.md 7.1): when the
 Python running this test is 3.14 or later, compiling the file must give a SyntaxWarning there
 too, so that the list stays CPython's.
 

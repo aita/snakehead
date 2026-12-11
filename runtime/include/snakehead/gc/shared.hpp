@@ -1,10 +1,7 @@
 /*
- * The shared heap, the store entry and run-time promotion (HG5, HG6,
- * HG11; the decision N1 (b), N2, N3, N5, A5 (a'); XD-R1' as settled
- * under N1 (b); the corrections of the promotion model, models/
- * promotion). The collector's part of "any object may be shared; local is the
+ * The shared heap, the store entry and run-time promotion. The collector's part of "any object may be shared; local is the
  * explicit case". Where Snakehead places an allocation (the shared heap from birth,
- * or a region's heap) is its analysis's business (HG1); these are the entries
+ * or a region's heap) is its analysis's business; these are the entries
  * its code calls, and they are sound whatever it decides.
  *
  * - **Three kinds of object.** *Data* (the default): a region's until a shared
@@ -86,7 +83,7 @@
  * that follow overwrite references with no W1). The container's own stores of
  * new elements still go through the entry, and before_move() is not paired
  * with another region's promotion of the container as store() is: a container
- * that may be promoted under its owner's moves is HG4's (its lock).
+ * that may be promoted under its owner's moves is the caller's (its lock).
  */
 #ifndef SNAKEHEAD_GC_SHARED_HPP
 #define SNAKEHEAD_GC_SHARED_HPP
@@ -100,7 +97,7 @@ namespace snakehead::gc {
 enum class Access : std::uint8_t {
     ok,
     local_escape,  /* store: a local object into a shared holder (N2 (i); test mode: one below the value, A5) */
-    cross_region,  /* store: an unshared object of another region (XD-R1 (a)) */
+    cross_region,  /* store: an unshared object of another region */
     other_region,  /* load: a region-bound or local object of another region (N3, A5) */
     region_ended,  /* load: an object of a region that has ended (N3) */
 };

@@ -1,5 +1,5 @@
 /*
- * The reserved range and its side table (gc.hpp, XD-R1'): part of gc.cpp,
+ * The reserved range and its side table (gc.hpp): part of gc.cpp,
  * which includes it (one translation unit, as Snakehead's build takes the
  * collector).
  *

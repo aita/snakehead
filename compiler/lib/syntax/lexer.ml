@@ -99,7 +99,7 @@ let strip_underscores s = String.concat "" (String.split_on_char '_' s)
 (* A number literal followed at once by a letter, a digit or `_` (`1if x else y`, `0x1for`):
    CPython 3.14 warns "invalid decimal literal" (a SyntaxWarning) before the keywords that may
    follow a number in valid code and rejects the rest; Snakehead always rejects it
-   (docs/design/pedantic.md 2.0, SW3). [kind]: decimal, hexadecimal, octal, binary or imaginary. *)
+   (SPEC.md 7.1). [kind]: decimal, hexadecimal, octal, binary or imaginary. *)
 let end_of_number st start kind =
   let c = peek st 0 in
   if Char.code c < 0x80 && is_ident_char c then
@@ -184,7 +184,7 @@ let at_close st qt =
   peek st 0 = qt.q && ((not qt.triple) || (peek st 1 = qt.q && peek st 2 = qt.q))
 
 (* An escape CPython 3.14 warns of (SyntaxWarning: "invalid escape sequence", or "invalid octal
-   escape sequence" above \377), which Snakehead always rejects (docs/design/pedantic.md 2.0):
+   escape sequence" above \377), which Snakehead always rejects (SPEC.md 7.1):
    CPython's own words, with the error in place of the warning's "will not work in the future".
    [text]: what follows the backslash. *)
 let invalid_escape st start ~octal text =

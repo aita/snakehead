@@ -26,7 +26,7 @@ class T:
 def f(t: T) -> None:
     match t.mode:
         case "walk":
-            # the subject goes into a hidden local; the field is not narrowed (left to the owner)
+            # the subject goes into a hidden local; the field is not narrowed (not decided yet)
             print(label(t.mode))  # use
         case _:
             pass

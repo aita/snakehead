@@ -13,7 +13,7 @@ import snakehead;
 
 export namespace host {
 
-// A node the engine updates every frame.
+// A node the host updates every frame.
 struct Node : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;

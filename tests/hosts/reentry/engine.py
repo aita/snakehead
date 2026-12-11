@@ -1,4 +1,4 @@
-"""The mock engine's side for the driver under CPython (host.cppm's frame,
+"""The mock host's side for the driver under CPython (host.cppm's frame,
 faults and first_fault, which script code does not see)."""
 from __future__ import annotations
 

@@ -1,7 +1,6 @@
 /*
- * The write barrier's slow path and allocation during a mark (S5 follow-up
- * (a)): what a store and an allocation cost while a mark is under way, against
- * the same with no mark, on a heap shaped like XM1's factory (10^6 live nodes of
+ * The write barrier's slow path and allocation during a mark: what a store and an allocation cost while a mark is under way, against
+ * the same with no mark, on a heap of 10^6 live nodes of
  * 32 bytes; stores of a random node into a random node's field, so both the
  * holder and the stored node are cold).
  *

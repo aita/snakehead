@@ -553,7 +553,7 @@ void fault_report(char* out, std::size_t size);
 // The exception is pending; its first raise is remembered (not inlined: the return address
 // is the raise statement in the generated code). Its __context__ becomes the exception being
 // handled, as CPython's _PyErr_SetObject sets it: not to itself, and a cycle the link would
-// close is cut. A raise with no host entry under way (the engine itself called a raising
+// close is cut. A raise with no host entry under way (the host itself called a raising
 // operation), or inside a host function called through host_call, has no test after it to
 // see it: a fatal error (COMPILER.md "Exceptions", question 5, "a raise where nothing can test").
 SNAKEHEAD_NOINLINE void raise(BaseException* e);

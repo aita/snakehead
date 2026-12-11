@@ -1,4 +1,4 @@
-"""The mock engine's API for script code under CPython: what host.pyi describes.
+"""The mock host's API for script code under CPython: what host.pyi describes.
 
 The driver's side (the frame loop, the fault count) is engine.py.
 """
@@ -8,7 +8,7 @@ import engine
 
 
 class Node:
-    """A node the engine updates every frame."""
+    """A node the host updates every frame."""
 
     def update(self, dt: float) -> None:
         pass

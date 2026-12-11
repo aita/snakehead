@@ -5,8 +5,8 @@
 // does not read like the Python.
 //
 // print() evaluates every argument before it converts any to text: a class's __str__
-// runs only after the other arguments are evaluated, as CPython does (remora t91
-// review). The one-argument form and sep=/end= keep their usual output.
+// runs only after the other arguments are evaluated, as CPython does
+// (checked by hand). The one-argument form and sep=/end= keep their usual output.
 module;
 
 #include "snakehead/check.hpp"

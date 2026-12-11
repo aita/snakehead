@@ -23,7 +23,7 @@
 // - A safe point costs one relaxed atomic load and a branch predicted not taken
 //   (snakehead::safepoint()); everything else is out of line.
 // - Generated code reaches these through the macros of check.hpp (SNK_ENTER_POLL, SNK_POLL),
-//   which a shipping build under the engine (SNAKEHEAD_NO_INTERRUPT_CHECKS) turns into the depth
+//   which a shipping build under a host (SNAKEHEAD_NO_INTERRUPT_CHECKS) turns into the depth
 //   count alone and `true`: the runtime itself is the same in every kind of build.
 #pragma once
 

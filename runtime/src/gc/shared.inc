@@ -392,7 +392,7 @@ void settle_ref(const Object *x, std::atomic<std::uint64_t> Counters::*how, cons
 
 void trace_whole(Object *o, Tracer &t) noexcept;
 
-/* Test mode (A5 (a')): whether the graph of unpromoted data objects below
+/* Test mode: whether the graph of unpromoted data objects below
  * `value` holds no local object. If it does, the fault names the chain. */
 bool graph_is_free_of_locals(Heap &h, const Object *value) noexcept
 {
@@ -778,7 +778,7 @@ namespace {
  * shared object is as late as that, which the heap's acknowledgement of the
  * cycle waits for (it is given at a mark's end, after the log); and test
  * mode finds a store of another heap's object at the mark's end, not at the
- * store. The shared heap is stopped (execution model v5): if it returns,
+ * store. The shared heap is not in use (SPEC.md 5.3): if it returns,
  * W2's order against the log is to be gone through again. */
 bool mark_elsewhere(Heap &h, const Object *o, std::uint16_t entry) noexcept
 {

@@ -5,7 +5,7 @@
  * timing; the uncut steps are reported apart; the barrier still holds across
  * boxes (test mode: a white node moved under a black one, which fails without
  * the barrier); overruns; the heap limit; and the settings kept in range. (The
- * frame's pacer, which chooses a box, is the engine's, and so are its tests.)
+ * pacer, which chooses a box, is the host's, and so are its tests.)
  *
  * Each test runs on a heap of its own.
  */

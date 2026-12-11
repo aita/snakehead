@@ -37,7 +37,7 @@ def interface_functions(cxx: str, out: Path) -> list[str] | None:
 
     In a module interface a function defined in its class is not implicitly inline, and clang 18
     does not take `constexpr` as inline there: snakehead::Int's constructor and value() were calls
-    from generated code until they said `inline` (docs/design/xm1-serial-slice.md). The
+    from generated code until they said `inline`. The
     module's initializer (_ZGIW...) is the interface's own by design."""
     ll = out / "snakehead_interface.ll"
     cmd = [cxx, "-std=c++20", "-O2", "-ffp-contract=off", "-fno-exceptions", "-fno-rtti",

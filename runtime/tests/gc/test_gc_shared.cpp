@@ -1,13 +1,11 @@
 /*
- * The shared heap (HG5): objects made in the shared space, the cycle that
+ * The shared heap: objects made in the shared space, the cycle that
  * collects it (its roots, the regions' marks it waits for, its barriers W1 to
  * W4, its sweep and the reuse of what it frees), its time boxes, and the limit
  * L_s with the pacer's debt (N5).
  *
  * One thread plays every region here (a Heap::Scope at a time), so each
- * interleaving is the one written. (A stress test that raced real threads ran
- * under the engine's region pool, and went with it; the shared heap is out of
- * use since execution model v5.)
+ * interleaving is the one written. (The shared heap has no user yet.)
  */
 #include "check.hpp"
 #include "shared_test.hpp"
@@ -263,7 +261,7 @@ TEST(shared_cycle_waits_for_every_region_with_content)
 }
 
 /* W1's deletion half: a value loaded from a shared slot and then overwritten
- * there survives the cycle (the HG5 done line; the model's mutant 18). */
+ * there survives the cycle (the model's mutant 18). */
 TEST(shared_w1_keeps_a_value_loaded_then_overwritten)
 {
     for (int mutant : {0, 18}) {
@@ -329,7 +327,7 @@ void other_store_and_load() noexcept
 /* W1's insertion half: two regions store into one slot, the second's write
  * landing between the first's read of the old value and its write; a third
  * loads the second's value before it is overwritten. Nobody's deletion half
- * saw that value (the HG5 done line; the model's mutant 19). */
+ * saw that value (the model's mutant 19). */
 TEST(shared_w1_keeps_a_value_two_racing_stores_lose)
 {
     for (int mutant : {0, 19}) {

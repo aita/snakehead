@@ -55,7 +55,7 @@
 
 // The safe points of 4.6 (interrupt.hpp): the entry of a function on a cycle of calls
 // (SNK_ENTER_POLL instead of SNK_ENTER) and a loop's back edge (SNK_SAFEPOINT). A shipping build
-// under the engine (SNAKEHEAD_NO_INTERRUPT_CHECKS, which the driver defines for every unit it
+// under a host (SNAKEHEAD_NO_INTERRUPT_CHECKS, which the driver defines for every unit it
 // compiles for the program: its modules, the host's sources and main; the runtime is the same
 // in every kind) has none: SNK_ENTER_POLL counts the depth alone and SNK_POLL() is true. The
 // generated code is the same in every kind of build.
