@@ -1,0 +1,719 @@
+(** * Type inference for locals and list literals
+
+    The compiler infers the types of unannotated locals; this is a proved counterpart on the core
+    HIR, for the first slice: a function's locals after its parameters may be left unannotated,
+    and every list literal's element type is left to inference (Python never writes it).
+
+    The input is an "erased" program ([eprogram]): the same HIR, but a function's other locals
+    have an optional type ([eextra]) and the element types of its list literals ([ListLit]) are
+    ignored. Parameters, return types and class fields stay annotated.
+
+    Inference has three steps:
+    - a flow analysis over partial types ([pty]: types with holes) gives each unannotated local
+      the join of what is assigned to it, through branches (both joined) and loops (repeated to a
+      fixpoint): [x = None] then [x = C()] gives [C | None]; [xs = []] then [xs.append(1)] gives
+      [list[int]]; a [for] variable is an [int] or the list's element type;
+    - elaboration fills the holes: the locals' types, and each list literal's element type from
+      what its context expects (the local it is assigned to, the parameter it is passed to, the
+      list it is appended to, ...) or else from its elements;
+    - the result is handed to the verified checker ([Checker.check_program]), and inference
+      succeeds only if it accepts.
+
+    Soundness ([infer_sound]): when inference succeeds, the program it gives is well typed
+    ([Typing.wt_program], so [Soundness] applies to it) and it is the input with its holes
+    filled ([refines]): elaboration changes nothing but the holes. The flow analysis needs no
+    proof (it is a heuristic whose result is checked), which keeps it free to grow. Completeness
+    (inference succeeds on every program that has a typing) is not claimed. *)
+
+From Stdlib Require Import ZArith List Bool PeanoNat PrimFloat Uint63.
+From Snakehead.Formal Require Import Syntax Semantics Typing Checker.
+Import ListNotations.
+
+#[local] Set Warnings "-register-all".
+
+(** ** Erased programs *)
+
+Record efunc : Type := {
+  eparams : list ty;
+  eextra : list (option ty);  (** the other locals: [None] for one left to inference *)
+  eret : ty;
+  ebody : list stmt;  (** its list literals' element types are ignored *)
+}.
+
+Record eprogram : Type := {
+  eclasses : list cls;
+  efuncs : list efunc;
+  emeta : list cmeta;
+  ert : runtime;
+}.
+
+(** The signatures calls are typed by: the erased program's, which inference keeps. *)
+Definition esigs (ep : eprogram) : list sig := map (fun ef => (eparams ef, eret ef)) (efuncs ep).
+
+(** A program with its holes erased: every list literal's element type made [TNone]. *)
+Fixpoint erase_expr (e : expr) : expr :=
+  match e with
+  | Int _ | Bool _ | None_ | Local _ | Str _ | Global _ => e
+  | Arith op a b => Arith op (erase_expr a) (erase_expr b)
+  | Neg a => Neg (erase_expr a)
+  | Not a => Not (erase_expr a)
+  | Compare op a b => Compare op (erase_expr a) (erase_expr b)
+  | And a b => And (erase_expr a) (erase_expr b)
+  | Or a b => Or (erase_expr a) (erase_expr b)
+  | IfExp c a b => IfExp (erase_expr c) (erase_expr a) (erase_expr b)
+  | Call f args => Call f (map erase_expr args)
+  | Field o c i => Field (erase_expr o) c i
+  | IsNone a is_ => IsNone (erase_expr a) is_
+  | NotNone a => NotNone (erase_expr a)
+  | Concat a b => Concat (erase_expr a) (erase_expr b)
+  | StrCompare op a b => StrCompare op (erase_expr a) (erase_expr b)
+  | Len a => Len (erase_expr a)
+  | Format parts => Format (map erase_expr parts)
+  | ListLit _ es => ListLit TNone (map erase_expr es)
+  | Index a b => Index (erase_expr a) (erase_expr b)
+  | Append a b => Append (erase_expr a) (erase_expr b)
+  | X op args => X op (map erase_expr args)
+  end.
+
+Fixpoint erase_stmt (s : stmt) : stmt :=
+  match s with
+  | Assign x e => Assign x (erase_expr e)
+  | SetField o c i e => SetField (erase_expr o) c i (erase_expr e)
+  | ExprStmt e => ExprStmt (erase_expr e)
+  | If c s1 s2 => If (erase_expr c) (map erase_stmt s1) (map erase_stmt s2)
+  | While c body => While (erase_expr c) (map erase_stmt body)
+  | ForRange x a b step body => ForRange x (erase_expr a) (erase_expr b) step (map erase_stmt body)
+  | SetIndex l i e => SetIndex (erase_expr l) (erase_expr i) (erase_expr e)
+  | ListLoop x tmp k body => ListLoop x tmp k (map erase_stmt body)
+  | SetGlobal g e => SetGlobal g (erase_expr e)
+  | Print args => Print (map erase_expr args)
+  | Return e => Return (option_map erase_expr e)
+  | Raise x => Raise x
+  | Try body hs orelse fin =>
+    Try (map erase_stmt body) (map (fun h => match h with (cs, b) => (cs, map erase_stmt b) end) hs)
+        (map erase_stmt orelse) (map erase_stmt fin)
+  | Break => Break
+  | Continue => Continue
+  | Pass => Pass
+  end.
+
+(** [t] fills the hole or matches the annotation [o]. *)
+Definition fills (o : option ty) (t : ty) : Prop :=
+  match o with Some t' => t = t' | None => True end.
+
+(** [f] is [ef] with its holes filled. *)
+Definition refines_func (f : func) (ef : efunc) : Prop :=
+  fparams f = eparams ef /\ fret f = eret ef /\
+  Forall2 (fun t o => fills o t) (fextra f) (eextra ef) /\
+  map erase_stmt (fbody f) = map erase_stmt (ebody ef).
+
+Definition refines (p : program) (ep : eprogram) : Prop :=
+  classes p = eclasses ep /\ meta p = emeta ep /\ rt p = ert ep /\
+  Forall2 refines_func (funcs p) (efuncs ep).
+
+(** ** Partial types *)
+
+(** A type with holes ([PAny]): what the flow analysis knows of a local so far. *)
+Inductive pty : Type :=
+| PAny
+| PInt
+| PBool
+| PNone
+| PStr
+| PClass (c : nat)
+| POpt (c : nat)
+| PList (a : pty).
+
+Fixpoint of_ty (t : ty) : pty :=
+  match t with
+  | TInt => PInt | TBool => PBool | TNone => PNone | TStr => PStr
+  | TClass c => PClass c | TOptional c => POpt c | TList a => PList (of_ty a)
+  end.
+
+(** The type, if it has no hole. *)
+Fixpoint to_ty (p : pty) : option ty :=
+  match p with
+  | PAny => None
+  | PInt => Some TInt | PBool => Some TBool | PNone => Some TNone | PStr => Some TStr
+  | PClass c => Some (TClass c) | POpt c => Some (TOptional c)
+  | PList a => option_map TList (to_ty a)
+  end.
+
+(** The type, a hole made [int] (a list literal nothing constrains). *)
+Fixpoint default_ty (p : pty) : ty :=
+  match p with
+  | PAny | PInt => TInt | PBool => TBool | PNone => TNone | PStr => TStr
+  | PClass c => TClass c | POpt c => TOptional c
+  | PList a => TList (default_ty a)
+  end.
+
+Fixpoint pty_eqb (a b : pty) : bool :=
+  match a, b with
+  | PAny, PAny | PInt, PInt | PBool, PBool | PNone, PNone | PStr, PStr => true
+  | PClass c, PClass d | POpt c, POpt d => Nat.eqb c d
+  | PList a', PList b' => pty_eqb a' b'
+  | _, _ => false
+  end.
+
+Definition ptys_eqb (a b : list pty) : bool :=
+  (Nat.eqb (length a) (length b) && forallb (fun ab => pty_eqb (fst ab) (snd ab)) (combine a b))%bool.
+
+(** Both, holes filled from the other: list elements are invariant. *)
+Fixpoint punify (a b : pty) : option pty :=
+  match a, b with
+  | PAny, _ => Some b
+  | _, PAny => Some a
+  | PList a', PList b' => option_map PList (punify a' b')
+  | _, _ => if pty_eqb a b then Some a else None
+  end.
+
+(** The least type of both, as [Checker.join], holes filled. *)
+Definition pjoin (a b : pty) : option pty :=
+  match a, b with
+  | PClass c, PNone | PNone, PClass c | PNone, POpt c | POpt c, PNone => Some (POpt c)
+  | PClass c, POpt d | POpt d, PClass c => if Nat.eqb c d then Some (POpt d) else None
+  | _, _ => punify a b
+  end.
+
+Definition set_nth {A} (l : list A) (x : nat) (v : A) : list A :=
+  firstn x l ++ (match skipn x l with [] => [] | _ :: r => v :: r end).
+
+(** ** The flow analysis
+
+    Untrusted: what it computes is checked. An expression it cannot type yet (a hole, or an
+    error the checker will report) adds no constraint. *)
+
+Section Flow.
+
+Variable cl : list cls.
+Variable sg : list sig.
+Variable free : list bool.  (** the locals left to inference *)
+
+Definition is_free (x : nat) : bool := nth x free false.
+
+(** What [x] is known to hold, joined with [t]; an annotated local, or a join that fails, is left
+    as it is (the checker judges it). *)
+Definition constrain (G : list pty) (x : nat) (t : pty) : list pty :=
+  if is_free x then
+    match nth_error G x with
+    | Some p => match pjoin p t with Some p' => set_nth G x p' | None => G end
+    | None => G
+    end
+  else G.
+
+(** [x] is a list whose elements take [t]: fills the element type's holes. *)
+Definition constrain_elem (G : list pty) (x : nat) (t : pty) : list pty :=
+  if is_free x then
+    match nth_error G x with
+    | Some (PList a) => match punify a t with Some a' => set_nth G x (PList a') | None => G end
+    | Some PAny => set_nth G x (PList t)
+    | _ => G
+    end
+  else G.
+
+Fixpoint iexpr (G : list pty) (n : list nat) (e : expr) : option pty :=
+  let fix elems (es : list expr) : option pty :=
+      match es with
+      | [] => Some PAny
+      | e' :: es' =>
+        match iexpr G n e', elems es' with
+        | Some a, Some b => pjoin a b
+        | _, _ => None
+        end
+      end in
+  match e with
+  | Int _ | Arith _ _ _ | Neg _ | Len _ => Some PInt
+  | Bool _ | Not _ | Compare _ _ _ | And _ _ | Or _ _ | IsNone _ _ | StrCompare _ _ _ => Some PBool
+  | None_ | Append _ _ => Some PNone
+  | Str _ | Concat _ _ | Format _ => Some PStr
+  | Local x =>
+    match nth_error G x with
+    | Some (POpt c) => if mem x n then Some (PClass c) else Some (POpt c)
+    | p => p
+    end
+  | IfExp c a b =>
+    match iexpr G (narrow true c ++ n) a, iexpr G (narrow false c ++ n) b with
+    | Some ta, Some tb => pjoin ta tb
+    | _, _ => None
+    end
+  | Call (Func f) _ => match nth_error sg f with Some (_, r) => Some (of_ty r) | None => None end
+  | Call (Ctor c _) _ => Some (PClass c)
+  | Field _ c i => option_map of_ty (field_ty cl c i)
+  | NotNone a =>
+    match iexpr G n a with
+    | Some (POpt c | PClass c) => Some (PClass c)
+    | _ => None
+    end
+  | ListLit _ es => option_map PList (elems es)
+  | Index a _ => match iexpr G n a with Some (PList t) => Some t | _ => None end
+  | Global _ | X _ _ => None
+  end.
+
+Definition passign_narrow (x : nat) (t : pty) (n : list nat) : list nat :=
+  (match t with PClass _ => [x] | _ => [] end) ++ remove Nat.eq_dec x n.
+
+Definition pelem (G : list pty) (x : nat) : pty :=
+  match nth_error G x with Some (PList a) => a | _ => PAny end.
+
+(** One pass over a statement: the locals' knowledge grown, and the narrowing and abruptness
+    after it (as the checker's, for [y = x] after [x is not None]). *)
+Fixpoint istmt (G : list pty) (n : list nat) (s : stmt) : list pty * (list nat * bool) :=
+  let fix go (G : list pty) (n : list nat) (l : list stmt) : list pty * (list nat * bool) :=
+      match l with
+      | [] => (G, (n, false))
+      | x :: l' =>
+        let '(G1, (n1, a1)) := istmt G n x in
+        let '(G2, (n2, a2)) := go G1 n1 l' in
+        (G2, (n2, a1 || a2))
+      end in
+  let fix goh (G : list pty) (l : list (list exc * list stmt))
+      : list pty * list (list nat * bool) :=
+      match l with
+      | [] => (G, [])
+      | (_, b) :: l' =>
+        let '(G1, r) := go G [] b in
+        let '(G2, rs) := goh G1 l' in
+        (G2, r :: rs)
+      end in
+  match s with
+  | Assign x e =>
+    match iexpr G n e with
+    | Some t => (constrain G x t, (passign_narrow x t n, false))
+    | None => (G, (remove Nat.eq_dec x n, false))
+    end
+  | ExprStmt (Append (Local x) e) =>
+    match iexpr G n e with
+    | Some t => (constrain_elem G x t, (n, false))
+    | None => (G, (n, false))
+    end
+  | SetIndex (Local x) _ e =>
+    match iexpr G n e with
+    | Some t => (constrain_elem G x t, (n, false))
+    | None => (G, (n, false))
+    end
+  | If c s1 s2 =>
+    let '(G1, (n1, a1)) := go G (narrow true c ++ n) s1 in
+    let '(G2, (n2, a2)) := go G1 (narrow false c ++ n) s2 in
+    (G2, (join_narrow n1 a1 n2 a2, a1 && a2))
+  | While c body =>
+    let inv := loop_inv n body in
+    let '(G1, _) := go G (narrow true c ++ inv) body in
+    (G1, (inv, false))
+  | ForRange x _ _ _ body =>
+    let inv := range_inv n x body in
+    let '(G1, _) := go (constrain G x PInt) inv body in
+    (G1, (inv, false))
+  | ListLoop x tmp k body =>
+    let inv := list_inv n x k body in
+    let '(G1, _) := go (constrain (constrain G k PInt) x (pelem G tmp)) inv body in
+    (G1, (inv, false))
+  | Return _ | Raise _ | Break | Continue => (G, (n, true))
+  | Try body hs orelse fin =>
+    let '(G1, (nb, ab)) := go G n body in
+    let '(G2, rs) := goh G1 hs in
+    let '(G3, (no, ao)) := go G2 nb orelse in
+    let nj := join_all ((no, ao) :: rs) in
+    let '(G4, (nf, af)) := go G3 nj fin in
+    (G4, (nf, af || ((ab || ao) && forallb snd rs)))
+  | _ => (G, (n, false))
+  end.
+
+Fixpoint istmts (G : list pty) (n : list nat) (l : list stmt) : list pty * (list nat * bool) :=
+  match l with
+  | [] => (G, (n, false))
+  | x :: l' =>
+    let '(G1, (n1, a1)) := istmt G n x in
+    let '(G2, (n2, a2)) := istmts G1 n1 l' in
+    (G2, (n2, a1 || a2))
+  end.
+
+(** Passes until nothing changes: the knowledge only grows, and each local's type can grow only
+    a few times, so a little fuel suffices (running out fails). *)
+Fixpoint iterate (fuel : nat) (body : list stmt) (G : list pty) : option (list pty) :=
+  match fuel with
+  | 0 => None
+  | S k =>
+    let G' := fst (istmts G [] body) in
+    if ptys_eqb G G' then Some G else iterate k body G'
+  end.
+
+End Flow.
+
+(** ** Elaboration
+
+    The holes filled from the locals' types: a list literal's element type is what its context
+    expects, or else what its elements give. Total; the checker judges the result. *)
+
+(** The arguments, each with what its position expects. *)
+Fixpoint elabs (f : option ty -> expr -> expr) (ts : list (option ty)) (es : list expr) : list expr :=
+  match es with
+  | [] => []
+  | e :: es' => f (hd None ts) e :: elabs f (tl ts) es'
+  end.
+
+Section Elab.
+
+Variable cl : list cls.
+Variable sg : list sig.
+Variable locals : list ty.
+
+Definition elem_of (t : option ty) : option ty :=
+  match t with Some (TList a) => Some a | _ => None end.
+
+(** A list literal's element type with nothing expected: what its elements give. *)
+Definition lit_default (es : list expr) : ty :=
+  match iexpr cl sg (map of_ty locals) [] (ListLit TNone es) with
+  | Some (PList a) => default_ty a
+  | _ => TInt
+  end.
+
+Fixpoint elab (ex : option ty) (e : expr) : expr :=
+  match e with
+  | Int _ | Bool _ | None_ | Local _ | Str _ | Global _ | X _ _ => e
+  | Arith op a b => Arith op (elab None a) (elab None b)
+  | Neg a => Neg (elab None a)
+  | Not a => Not (elab None a)
+  | Compare op a b => Compare op (elab None a) (elab None b)
+  | And a b => And (elab None a) (elab None b)
+  | Or a b => Or (elab None a) (elab None b)
+  | IfExp c a b => IfExp (elab None c) (elab ex a) (elab ex b)
+  | Call (Func f) args =>
+    let ps := match nth_error sg f with Some (ps, _) => map Some ps | None => [] end in
+    Call (Func f) (elabs elab ps args)
+  | Call (Ctor c s) args =>
+    let fs := match nth_error cl c with Some k => map Some (cfields k) | None => [] end in
+    Call (Ctor c s) (elabs elab fs args)
+  | Field o c i => Field (elab None o) c i
+  | IsNone a is_ => IsNone (elab None a) is_
+  | NotNone a => NotNone (elab None a)
+  | Concat a b => Concat (elab None a) (elab None b)
+  | StrCompare op a b => StrCompare op (elab None a) (elab None b)
+  | Len a => Len (elab None a)
+  | Format parts => Format (elabs elab [] parts)
+  | ListLit _ es =>
+    let t := match elem_of ex with Some t => t | None => lit_default es end in
+    ListLit t (elabs elab (repeat (Some t) (length es)) es)
+  | Index a b => Index (elab None a) (elab None b)
+  | Append a b =>
+    let a' := elab None a in
+    Append a' (elab (elem_of (check_expr cl sg locals [] a')) b)
+  end.
+
+Variable ret : ty.
+
+Fixpoint elab_stmt (s : stmt) : stmt :=
+  match s with
+  | Assign x e => Assign x (elab (nth_error locals x) e)
+  | SetField o c i e => SetField (elab None o) c i (elab (field_ty cl c i) e)
+  | ExprStmt e => ExprStmt (elab None e)
+  | If c s1 s2 => If (elab None c) (map elab_stmt s1) (map elab_stmt s2)
+  | While c body => While (elab None c) (map elab_stmt body)
+  | ForRange x a b step body => ForRange x (elab None a) (elab None b) step (map elab_stmt body)
+  | SetIndex l i e =>
+    let l' := elab None l in
+    SetIndex l' (elab None i) (elab (elem_of (check_expr cl sg locals [] l')) e)
+  | ListLoop x tmp k body => ListLoop x tmp k (map elab_stmt body)
+  | SetGlobal g e => SetGlobal g (elab None e)
+  | Print args => Print (elabs elab [] args)
+  | Return e => Return (option_map (elab (Some ret)) e)
+  | Raise x => Raise x
+  | Try body hs orelse fin =>
+    Try (map elab_stmt body) (map (fun h => match h with (cs, b) => (cs, map elab_stmt b) end) hs)
+        (map elab_stmt orelse) (map elab_stmt fin)
+  | Break => Break
+  | Continue => Continue
+  | Pass => Pass
+  end.
+
+End Elab.
+
+(** ** Inference *)
+
+(** The other locals' types: an annotation kept, a hole from the analysis (one it left a hole,
+    such as an empty list nothing appends to, fails: Python would need an annotation). *)
+Fixpoint complete (ex : list (option ty)) (G : list pty) : option (list ty) :=
+  match ex with
+  | [] => Some []
+  | o :: ex' =>
+    let t := match o with
+             | Some t => Some t
+             | None => match G with g :: _ => to_ty g | [] => None end
+             end in
+    match t, complete ex' (tl G) with
+    | Some t, Some ts => Some (t :: ts)
+    | _, _ => None
+    end
+  end.
+
+Definition infer_func (cl : list cls) (sg : list sig) (ef : efunc) : option func :=
+  let free := map (fun _ => false) (eparams ef) ++ map (fun o => match o with None => true | Some _ => false end) (eextra ef) in
+  let G0 := map of_ty (eparams ef) ++ map (fun o => match o with Some t => of_ty t | None => PAny end) (eextra ef) in
+  let fuel := 3 * length (eextra ef) + 2 in
+  match iterate cl sg free fuel (ebody ef) G0 with
+  | Some G =>
+    match complete (eextra ef) (skipn (length (eparams ef)) G) with
+    | Some extra =>
+      let locals := eparams ef ++ extra in
+      Some {| fparams := eparams ef; fextra := extra; fret := eret ef;
+              fbody := map (elab_stmt cl sg locals (eret ef)) (ebody ef) |}
+    | None => None
+    end
+  | None => None
+  end.
+
+Fixpoint infer_funcs (cl : list cls) (sg : list sig) (efs : list efunc) : option (list func) :=
+  match efs with
+  | [] => Some []
+  | ef :: efs' =>
+    match infer_func cl sg ef, infer_funcs cl sg efs' with
+    | Some f, Some fs => Some (f :: fs)
+    | _, _ => None
+    end
+  end.
+
+(** Inference: the holes filled, then the verified checker's verdict. *)
+Definition infer (ep : eprogram) : option program :=
+  match infer_funcs (eclasses ep) (esigs ep) (efuncs ep) with
+  | Some fs =>
+    let p := {| classes := eclasses ep; funcs := fs; meta := emeta ep; rt := ert ep |} in
+    if check_program p then Some p else None
+  | None => None
+  end.
+
+(** ** Soundness *)
+
+Lemma elabs_erase (f : option ty -> expr -> expr) es :
+  Forall (fun e => forall o, erase_expr (f o e) = erase_expr e) es ->
+  forall ts, map erase_expr (elabs f ts es) = map erase_expr es.
+Proof.
+  induction 1 as [| e es He _ IH]; intro ts; simpl; [reflexivity |].
+  rewrite He, IH. reflexivity.
+Qed.
+
+(** Elaboration changes nothing but the holes. *)
+Theorem elab_erase cl sg locals e : forall ex, erase_expr (elab cl sg locals ex e) = erase_expr e.
+Proof.
+  induction e using expr_ind'; intro ex; simpl;
+    try reflexivity; try (f_equal; auto; fail).
+  - destruct f; simpl; f_equal; apply elabs_erase; exact H.
+  - f_equal. apply elabs_erase. exact H.
+  - f_equal. apply elabs_erase. exact H.
+Qed.
+
+Lemma map_erase_stmt (f : stmt -> stmt) l :
+  Forall (fun s => erase_stmt (f s) = erase_stmt s) l ->
+  map erase_stmt (map f l) = map erase_stmt l.
+Proof. induction 1; simpl; f_equal; auto. Qed.
+
+Theorem elab_stmt_erase cl sg locals ret s :
+  erase_stmt (elab_stmt cl sg locals ret s) = erase_stmt s.
+Proof.
+  induction s using stmt_ind'; simpl; rewrite ?elab_erase; try reflexivity;
+    f_equal; try (apply map_erase_stmt; assumption).
+  - apply elabs_erase. apply Forall_forall. intros. apply elab_erase.
+  - destruct e; simpl; rewrite ?elab_erase; reflexivity.
+  - match goal with H : Forall (fun hd => Forall _ (snd hd)) hs |- _ =>
+      induction H as [| [cs b] hs Hb _ IH] end; simpl; [reflexivity |].
+    f_equal; [f_equal; apply map_erase_stmt; exact Hb | exact IH].
+Qed.
+
+
+Lemma complete_fills ex G ts :
+  complete ex G = Some ts -> Forall2 (fun t o => fills o t) ts ex.
+Proof.
+  revert G ts. induction ex as [| o ex IH]; intros G ts H; simpl in H.
+  - inversion H. constructor.
+  - destruct (complete ex (tl G)) as [ts' |] eqn:Hr;
+      [| destruct o; [discriminate | destruct G; try discriminate; destruct (to_ty p); discriminate]].
+    destruct o as [t |].
+    + inversion H. subst. constructor; [reflexivity | eauto].
+    + destruct G as [| g G]; [discriminate |].
+      destruct (to_ty g); inversion H. subst. constructor; [exact I | eauto].
+Qed.
+
+Lemma infer_func_refines cl sg ef f : infer_func cl sg ef = Some f -> refines_func f ef.
+Proof.
+  unfold infer_func.
+  destruct (iterate _ _ _ _ _ _) as [G |]; [| discriminate].
+  destruct (complete (eextra ef) _) as [extra |] eqn:Hc; [| discriminate].
+  intro H. inversion H. subst. clear H.
+  unfold refines_func. simpl. repeat split.
+  - eapply complete_fills. exact Hc.
+  - apply map_erase_stmt. apply Forall_forall. intros. apply elab_stmt_erase.
+Qed.
+
+Lemma infer_funcs_refines cl sg efs fs :
+  infer_funcs cl sg efs = Some fs -> Forall2 refines_func fs efs.
+Proof.
+  revert fs. induction efs as [| ef efs IH]; intros fs H; simpl in H.
+  - inversion H. constructor.
+  - destruct (infer_func cl sg ef) as [f |] eqn:Hf; [| discriminate].
+    destruct (infer_funcs cl sg efs) as [fs' |]; [| discriminate].
+    inversion H. subst. constructor; [apply (infer_func_refines cl sg); exact Hf | auto].
+Qed.
+
+(** The headline result: a program inference gives is well typed, and it is the input with its
+    holes filled. *)
+Theorem infer_sound ep p : infer ep = Some p -> wt_program p /\ refines p ep.
+Proof.
+  unfold infer.
+  destruct (infer_funcs _ _ _) as [fs |] eqn:Hfs; [| discriminate].
+  destruct (check_program _) eqn:Hc; [| discriminate].
+  intro H. inversion H. subst. clear H. split.
+  - apply check_program_sound. exact Hc.
+  - unfold refines. simpl. repeat split. eapply infer_funcs_refines. exact Hfs.
+Qed.
+
+(** Calls are typed by the signatures the input declares. *)
+Corollary infer_sigs ep p : infer ep = Some p -> sigs p = esigs ep.
+Proof.
+  intro H. apply infer_sound in H as [_ (_ & _ & _ & Hf)].
+  unfold sigs, esigs. induction Hf as [| f ef fs efs (Hp & Hr & _) _ IH]; simpl; [reflexivity |].
+  rewrite IH. unfold fsig. rewrite Hp, Hr. reflexivity.
+Qed.
+
+(** ** Examples *)
+
+Definition inf_rt : runtime := {|
+  float_repr := fun _ => []; float_of_z := fun _ => PrimFloat.of_uint63 0%uint63;
+  float_parse := fun _ => None; float_trunc := fun _ => None;
+  float_op := fun _ _ => None; str_op := fun _ _ => None; bname := fun _ => [];
+  fmt_int := fun _ _ => None; fmt_float := fun _ _ => None; fmt_str := fun _ _ => None;
+  codec := fun _ _ => (5, []) |}.
+
+Definition one_func (cs : list cls) (ef : efunc) : eprogram :=
+  {| eclasses := cs; efuncs := [ef]; emeta := []; ert := inf_rt |}.
+
+Definition inferred_locals (ep : eprogram) : option (list (list ty)) :=
+  option_map (fun p => map flocals (funcs p)) (infer ep).
+
+(** <<
+    def total(n: int) -> int:
+        acc = 1
+        xs = []
+        for i in range(0, n):
+            xs.append(i)
+            acc = acc * 2
+        return acc + len(xs)
+    >>
+    [acc] is an [int] by its assignments, [xs] a [list[int]] by what is appended to it (and the
+    literal [[]] a [list[int]] by the local it is assigned to), [i] an [int] by the loop. *)
+Definition total : efunc := {|
+  eparams := [TInt];
+  eextra := [None; None; None];
+  eret := TInt;
+  ebody := [
+    Assign 1 (Int 1);
+    Assign 2 (ListLit TNone []);
+    ForRange 3 (Int 0) (Local 0) 1 [
+      ExprStmt (Append (Local 2) (Local 3));
+      Assign 1 (Arith Mult (Local 1) (Int 2))
+    ];
+    Return (Some (Arith Add (Local 1) (Len (Local 2))))
+  ];
+|}.
+
+Example total_inferred :
+  inferred_locals (one_func [] total) = Some [[TInt; TInt; TList TInt; TInt]].
+Proof. vm_compute. reflexivity. Qed.
+
+(** <<
+    @dataclass
+    class Box:
+        v: int
+
+    def pick(b: bool) -> int:
+        x = None
+        if b:
+            x = Box(1)
+        y = 0
+        if x is not None:
+            y = x.v
+        return y
+    >>
+    The branches join: [x] is a [Box | None]. *)
+Definition box : cls := {| cfields := [TInt] |}.
+
+Definition pick : efunc := {|
+  eparams := [TBool];
+  eextra := [None; None];
+  eret := TInt;
+  ebody := [
+    Assign 1 None_;
+    If (Local 0) [Assign 1 (Call (Ctor 0 0) [Int 1])] [];
+    Assign 2 (Int 0);
+    If (IsNone (Local 1) false) [Assign 2 (Field (Local 1) 0 0)] [];
+    Return (Some (Local 2))
+  ];
+|}.
+
+Example pick_inferred :
+  inferred_locals (one_func [box] pick) = Some [[TBool; TOptional 0; TInt]].
+Proof. vm_compute. reflexivity. Qed.
+
+(** <<
+    def last() -> Box | None:
+        cur = None
+        i = 0
+        while i < 3:
+            cur = Box(i)
+            i = i + 1
+        return cur
+    >>
+    A loop: [cur] widens from [None] to [Box | None] across the passes. *)
+Definition last : efunc := {|
+  eparams := [];
+  eextra := [None; None];
+  eret := TOptional 0;
+  ebody := [
+    Assign 0 None_;
+    Assign 1 (Int 0);
+    While (Compare Lt (Local 1) (Int 3)) [
+      Assign 0 (Call (Ctor 0 0) [Local 1]);
+      Assign 1 (Arith Add (Local 1) (Int 1))
+    ];
+    Return (Some (Local 0))
+  ];
+|}.
+
+Example last_inferred :
+  inferred_locals (one_func [box] last) = Some [[TOptional 0; TInt]].
+Proof. vm_compute. reflexivity. Qed.
+
+(** <<
+    def bad() -> int:
+        x = 1
+        x = "a"
+        return x
+    >>
+    No type of [x] takes both: inference fails (the checker rejects what it would give). *)
+Definition bad : efunc := {|
+  eparams := [];
+  eextra := [None];
+  eret := TInt;
+  ebody := [Assign 0 (Int 1); Assign 0 (Str [97]); Return (Some (Local 0))];
+|}.
+
+Example bad_rejected : infer (one_func [] bad) = None.
+Proof. vm_compute. reflexivity. Qed.
+
+(** <<
+    def empty() -> int:
+        xs = []
+        return len(xs)
+    >>
+    Nothing says what [xs] holds: inference fails, as Python asks for an annotation. With one
+    ([xs: list[str] = []]) it succeeds. *)
+Definition empty (o : option ty) : efunc := {|
+  eparams := [];
+  eextra := [o];
+  eret := TInt;
+  ebody := [Assign 0 (ListLit TNone []); Return (Some (Len (Local 0)))];
+|}.
+
+Example empty_rejected : infer (one_func [] (empty None)) = None.
+Proof. vm_compute. reflexivity. Qed.
+
+Example empty_annotated :
+  inferred_locals (one_func [] (empty (Some (TList TStr)))) = Some [[TList TStr]].
+Proof. vm_compute. reflexivity. Qed.
