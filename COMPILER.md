@@ -4721,6 +4721,11 @@ dune test                                           # tests/hir: Hir.children re
 python tests/parser/diff_test.py                    # every corpus file: same tree as CPython's ast; ast_dump.py --batch
                                                     # (snakehead check's one CPython for all of a program's files) as the single dumps
 python tests/parser/diff_test.py --allow-reject DIR # any directory: rejected, or the same tree
+python tests/parser/diff_test.py --stdlib          # the running CPython's standard library (its test suite included, no
+                                                    # site-packages): rejected, or the same tree (about 2 minutes)
+python tests/parser/reject_test.py [--count N] [--seed S]  # mutants of the test inputs (tokens and lines deleted, doubled,
+                                                    # swapped, replaced): what CPython's parser rejects is rejected, and
+                                                    # what both accept gives the same tree; also a list of known invalid cases
 python tests/corpus_test.py                         # corpus, tests/cases and tests/modules, each toolchain, against CPython
                                                     # (a file whose first line is `# python: >= 3.14` is skipped under an older CPython)
 python tests/corpus_test.py --no-modules            # the same in the header form (hosts given as C++ modules must be rejected)
