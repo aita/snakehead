@@ -682,6 +682,7 @@ let rec const_value (x : expr) : F.expr =
   | Str t -> str t
   | None_ -> F.None_
   | Neg a -> xp F.PNeg [ const_value a ]
+  | ToUnion (_, a) | WidenUnion a -> const_value a   (* a union's value is its member's *)
   | Local _
   | Const _
   | Self
@@ -701,8 +702,6 @@ let rec const_value (x : expr) : F.expr =
   | Format _
   | ToFloat _
   | Widen _
-  | ToUnion _
-  | WidenUnion _
   | UnionCast _
   | UnionGet _
   | IsInstance _
@@ -1988,12 +1987,48 @@ and builtin env ctx pre (x : expr) (b : builtin) args order =
                 | TLiteral _ -> set_field k ci v fi f.fname value @ [ F.Assign (r, F.None_) ]) in
         (is_ f.fname, body) in
       let mro = user_mro k in
-      let others = List.concat_map (fun (c : cls) ->
-          List.map (fun (m : meth) -> (is_ m.mname, match op with "hasattr" -> [ F.Assign (r, F.Bool true) ] | _ -> [ stuck ])) c.methods
+      (* every class a slots=True dataclass: the object has no __dict__ *)
+      let slotted = List.for_all (fun (c : cls) -> let g = generic_of c in g.dataclass && g.dslots) mro in
+      let no_dict = raise_ (new_exc "AttributeError" [ F.Format [ str ("'" ^ k.cname ^ "' object has no attribute '"); nm;
+                                                                  str "' and no __dict__ for setting new attributes" ] ]) in
+      let read_only = raise_ (new_exc "AttributeError" [ F.Format [ str ("'" ^ k.cname ^ "' object attribute '"); nm; str "' is read-only" ] ]) in
+      (* an InitVar: no attribute of the object, its class default (if any) a class attribute *)
+      let initvar_default name =
+        let rec up (c : cls option) =
+          match c with
+          | Some c when not c.cbuiltin && c.chost = None -> (
+            let g = generic_of c in
+            match List.find_opt (fun (f : field) -> f.fname = name && f.fopts.finitvar) g.dfields with
+            | Some ({ fdefault = Some d; _ } as f) when g.dataclass && f.fopts.ffactory = None -> Some (Some d)
+            | Some { fdefault = Some _; _ } -> None   (* not modelled *)
+            | Some _ | None -> up g.base)
+          | Some _ | None -> Some None in
+        up (Some k) in
+      let initvars =
+        List.sort_uniq String.compare (List.concat_map (fun (c : cls) ->
+            List.filter_map (fun (f : field) -> if f.fopts.finitvar then Some f.fname else None) (generic_of c).dfields) mro)
+        |> List.filter (fun n -> not (List.exists (fun (f : field) -> f.fname = n) (layout k))) in
+      let initvar_cases = List.map (fun n ->
+          (is_ n, match op, initvar_default n with
+            | _, None -> [ stuck ]
+            | "hasattr", Some d -> [ F.Assign (r, F.Bool (d <> None)) ]
+            | ("getattr" | "getattr_or"), Some (Some d) -> (
+              match const_value d with v -> [ F.Assign (r, v) ] | exception Outside _ -> [ stuck ])
+            | "getattr", Some None -> [ attr_err ]
+            | "getattr_or", Some None -> [ F.Assign (r, List.nth vals 2) ]
+            | "setattr", Some (Some _) when slotted -> [ read_only ]
+            | "setattr", Some None when slotted -> [ no_dict ]
+            | _, Some _ -> [ stuck ])) initvars in
+      let others = initvar_cases @ List.concat_map (fun (c : cls) ->
+          List.map (fun (m : meth) -> (is_ m.mname, match op with
+            | "hasattr" -> [ F.Assign (r, F.Bool true) ]
+            | "setattr" when slotted -> [ read_only ]
+            | _ -> [ stuck ])) c.methods
           @ List.map (fun (q : const) ->
               (is_ q.kname, match (op, q.kint) with
                 | "hasattr", _ -> [ F.Assign (r, F.Bool true) ]
                 | ("getattr" | "getattr_or"), Some n -> [ F.Assign (r, F.Int (Z.of_int64 n)) ]
+                | "setattr", _ when slotted -> [ read_only ]
                 | _, _ -> [ stuck ])) c.classvars) mro in
       let fallback =
         if is_exc_class k then
@@ -2007,6 +2042,7 @@ and builtin env ctx pre (x : expr) (b : builtin) args order =
           | "hasattr" -> [ F.Assign (r, F.Bool false) ]
           | "getattr" -> [ attr_err ]
           | "getattr_or" -> [ F.Assign (r, List.nth vals 2) ]
+          | "setattr" when slotted -> [ no_dict ]
           | _ -> [ stuck ] in
       (* a dunder name: object's own attributes, which this does not list *)
       let dunder = xp (F.PCmp F.Eq0) [ xp F.PSlice [ nm; int 0; int 2; F.None_ ]; str "__" ] in
@@ -2016,7 +2052,14 @@ and builtin env ctx pre (x : expr) (b : builtin) args order =
       (class_test env k v,
        if op = "setattr" && k.dataclass && k.frozen then [ frozen ]
        else if op = "setattr" && List.exists (fun (c : cls) -> c.frozen) (user_mro k) then [ stuck ]
-       else [ F.If (dunder, [ stuck ], chain) ]) in
+       else
+         (* a slotted object's __dict__: absent; other dunder names are object's, not listed *)
+         let dict_case = match op with
+           | "hasattr" when slotted -> [ F.Assign (r, F.Bool false) ]
+           | "getattr" when slotted -> [ attr_err ]
+           | "getattr_or" when slotted -> [ F.Assign (r, List.nth vals 2) ]
+           | _ -> [ stuck ] in
+         [ F.If (dunder, [ F.If (xp (F.PCmp F.Eq0) [ nm; str "__dict__" ], dict_case, [ stuck ]) ], chain) ]) in
     push pre (F.Assign (r, F.None_));
     push pre (List.fold_right (fun (t, body) rest -> F.If (t, body, [ rest ])) (List.map case ks) stuck);
     F.Local r
@@ -2056,6 +2099,19 @@ and builtin env ctx pre (x : expr) (b : builtin) args order =
                                 [ F.If (xp (F.PTypeIs 0) [ value ], store (xp F.PToFloat [ value ]), [ wrong "float" ]) ]) ]
             | TFixed fk when fk <> F32 && fk <> F64 ->
               [ F.If (xp (F.PTypeIs 0) [ value ], store (wrap_fixed fk value), [ wrong (fixed_name fk) ]) ]
+            | TFixed F32 ->
+              (* a float or an int, rounded to f32 (OverflowError past its range) *)
+              [ F.If (F.Or (xp (F.PTypeIs 2) [ value ], xp (F.PTypeIs 0) [ value ]),
+                      store (F.Call (F.Func (fidx env KF32), [ value ])), [ wrong "f32" ]) ]
+            | (TClass c | TOptional (TClass c)) as t
+              when (match (canon c).ckind with CKPlain -> true | CKNamedTuple | CKTypedDict _ | CKProtocol | CKErased _ -> false)
+                   && (canon c).tparams = [] && (canon c).origin = None && (canon c).chost = None
+                   && (try ignore (cls_index env (canon c)); true with Outside _ -> false) ->
+              let c = canon c in
+              let opt = (match[@warning "-4"] t with TOptional _ -> true | _ -> false) in
+              let text = c.cname ^ (if opt then " | None" else "") in
+              [ F.If (xp F.PIs [ value; F.None_ ], (if opt then store value else [ wrong text ]),
+                      [ F.If (class_test env c value, store value, [ wrong text ]) ]) ]
             | TBytes
             | TByteArray
             | TNone
