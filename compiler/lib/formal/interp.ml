@@ -495,13 +495,33 @@ let cmpop (op : Syntax.Ast.cmpop) : F.cmpop option =
   | Syntax.Ast.In
   | Syntax.Ast.NotIn -> None
 
+(* list.sort(key=f) whose key may add to a list: CPython's ValueError where the list's
+   allocation changed while the keys were computed (its allocated size, -1 meanwhile, set by any
+   resize), which is where something was added to it, even if taken out again. The list being
+   sorted so (a global, None otherwise), and whether it grew meanwhile. *)
+let sort_watch = ref false
+let sorting_global env = global env { (Semantic.Check.new_var "$sorting" TInt) with vglobal = Some "$" }
+let grown_global env = global env { (Semantic.Check.new_var "$grown" TBool) with vglobal = Some "$" }
+
+(* What adding [arg] (pure; None: one item) to the list [target] (pure) notes first: a list or
+   tuple added grows it only where not empty; another iterable is not modelled *)
+let grow_note env (target : F.expr) (arg : F.expr option) : F.stmt list =
+  if not !sort_watch then []
+  else
+    let set = F.SetGlobal (grown_global env, F.Bool true) in
+    let on_it = match arg with
+      | None -> [ set ]
+      | Some a -> [ F.If (xp (F.PTypeIs 5) [ a ], [ F.If (xp (F.PCmp F.Gt0) [ xp F.PLen [ a ]; int 0 ], [ set ], []) ],
+                          [ F.ExprStmt (F.Neg (F.Bool true)) ]) ] in
+    [ F.If (xp F.PIs [ target; F.Global (sorting_global env) ], on_it, []) ]
+
 (* x op= e of a list, set or dict: the object itself changes ([cur] a pure expression) *)
-let in_place ctx (t : ty) op (cur : F.expr) (e : F.expr) : F.stmt list option =
+let in_place ?(note = fun _ _ -> []) ctx (t : ty) op (cur : F.expr) (e : F.expr) : F.stmt list option =
   let redo fill =
     let tmp = fresh ctx in
     Some [ F.Assign (tmp, arith op cur e); F.ExprStmt (xp F.PClear [ cur ]); F.ExprStmt (xp fill [ cur; F.Local tmp ]) ] in
   match (t, (op : Syntax.Ast.binop)) with
-  | TList _, Add -> Some [ F.ExprStmt (xp F.PExtend [ cur; e ]) ]
+  | TList _, Add -> let tmp = fresh ctx in Some ((F.Assign (tmp, e) :: note cur (F.Local tmp)) @ [ F.ExprStmt (xp F.PExtend [ cur; F.Local tmp ]) ])
   | TList _, Mult -> redo F.PExtend
   | TByteArray, Add -> Some [ F.ExprStmt (xp F.PExtend [ cur; e ]) ]
   | TByteArray, Mult -> redo F.PExtend
@@ -1747,7 +1767,13 @@ and builtin env ctx pre (x : expr) (b : builtin) args order =
   | ParseIntBase, _ -> p F.PIntOf
   | ParseFloat, _ -> p F.PFloatOf
   | Abs, _ -> p F.PAbs
-  | Append, _ -> p F.PAppend
+  | Append, _ ->
+    if !sort_watch then
+      (match vs () with
+       | [ l; x ] -> let l = spill ctx pre l and x = spill ctx pre x in
+         List.iter (push pre) (grow_note env l None); xp F.PAppend [ l; x ]
+       | _ -> p F.PAppend)
+    else p F.PAppend
   | DictView "keys", _ -> p F.PKeys
   | DictView "values", _ -> p F.PValues
   | DictView "items", _ -> p F.PItems
@@ -3846,6 +3872,9 @@ and runtime env ctx pre (x : expr) (b : builtin) args order vs =
     | "join", _, _ -> xp F.PJoin xs
     | "slice", _, [ s; a; b ] -> xp F.PSlice [ s; a; b; F.None_ ]
     | "slice", _, [ s; a; b; st ] -> xp F.PSlice [ s; a; b; st ]
+    | "set_slice", _, [ s; a; b; v ] when !sort_watch ->
+      let s = spill ctx pre s and a = spill ctx pre a and b = spill ctx pre b and v = spill ctx pre v in
+      List.iter (push pre) (grow_note env s (Some v)); xp F.PSetSlice [ s; a; b; v ]
     | "set_slice", _, [ s; a; b; v ] -> xp F.PSetSlice [ s; a; b; v ]
     | "set_slice", _, [ s; a; b; st; v ] -> xp F.PSetSlice [ s; a; b; st; v ]
     | "erase_slice", _, [ s; a; b ] -> xp F.PDelSlice [ s; a; b; F.None_ ]
@@ -3886,10 +3915,6 @@ and runtime env ctx pre (x : expr) (b : builtin) args order vs =
     | "sort", _, [ l ] -> xp F.PSort [ l; F.Bool false ]
     | "sort", _, [ l; r ] -> xp F.PSort [ l; r ]
     | "sort_by", _, l :: key :: r ->
-      (match[@warning "-4"] args with
-       | _ :: { e = Closure f | FuncRef f; _ } :: _ when may_grow_lists f -> outside "a sort key that may add to a list"
-       | _ :: { e = Closure _ | FuncRef _; _ } :: _ -> ()
-       | _ -> outside "a sort key of another kind");
       (* CPython empties the list while the keys are computed: a key reading it sees it empty;
          what a key leaves in it means the list was changed (ValueError, the list sorted) *)
       let l = spill ctx pre l in
@@ -3898,12 +3923,21 @@ and runtime env ctx pre (x : expr) (b : builtin) args order vs =
       push pre (F.ExprStmt (xp F.PClear [ l ]));
       let ks = fresh ctx in
       let restore = [ F.ExprStmt (xp F.PClear [ l ]); F.ExprStmt (xp F.PExtend [ l; F.Local items ]) ] in
+      let grows = match[@warning "-4"] args with _ :: { e = Closure f | FuncRef f; _ } :: _ -> may_grow_lists f | _ -> true in
+      if grows && not !sort_watch then outside "a sort key that may add to a list";
+      (* the list watched while the keys are computed (an outer sort's after) *)
+      let sg = sorting_global env and gg = grown_global env in
+      let s0 = fresh ctx and g0 = fresh ctx in
+      let watch = if grows then [ F.Assign (s0, F.Global sg); F.Assign (g0, F.Global gg); F.SetGlobal (sg, l); F.SetGlobal (gg, F.Bool false) ] else [] in
+      let unwatch = if grows then [ F.SetGlobal (sg, F.Local s0); F.SetGlobal (gg, F.Local g0) ] else [] in
       let sub = ref [] in
       let kl, _ = keyed env ctx sub key (F.Local items) in
-      push pre (F.Try (stmts_of sub @ [ F.Assign (ks, kl) ],
-                       [ ([ xb "BaseException" ], restore @ [ raise_ (F.X (F.XCurExc, [])) ]) ], [], []));
       let changed = fresh ctx in
-      push pre (F.Assign (changed, xp (F.PCmp F.NotEq) [ xp F.PLen [ l ]; int 0 ]));
+      List.iter (push pre) watch;
+      push pre (F.Try (stmts_of sub @ [ F.Assign (ks, kl) ],
+                       [ ([ xb "BaseException" ], unwatch @ restore @ [ raise_ (F.X (F.XCurExc, [])) ]) ], [], []));
+      push pre (F.Assign (changed, F.Or ((if grows then F.Global gg else F.Bool false), xp (F.PCmp F.NotEq) [ xp F.PLen [ l ]; int 0 ])));
+      List.iter (push pre) unwatch;
       push pre (F.ExprStmt (xp F.PSort [ F.Local items; F.Local ks; (match r with [ r ] -> r | _ -> F.Bool false) ]));
       List.iter (push pre) restore;
       push pre (F.If (F.Local changed, [ raise_ (new_exc "ValueError" [ str "list modified during sort" ]) ], []));
@@ -3924,6 +3958,13 @@ and runtime env ctx pre (x : expr) (b : builtin) args order vs =
       let p = if m = "startswith" || m = "startswith_any" then F.PStartsWith else F.PEndsWith in
       F.IfExp (xp (F.PCmp F.Gt0) [ a'; n ], F.Bool false, xp p [ xp F.PSlice [ s; a; b; F.None_ ]; t ])
     | ("endswith" | "endswith_any"), _, [ s; t ] -> xp F.PEndsWith [ s; t ]
+    | "insert", _, l :: rest when !sort_watch ->
+      let l = spill ctx pre l in
+      let rest = List.map (spill ctx pre) rest in
+      List.iter (push pre) (grow_note env l None); xp F.PInsert (l :: rest)
+    | "extend", _, [ l; a ] when !sort_watch ->
+      let l = spill ctx pre l and a = spill ctx pre a in
+      List.iter (push pre) (grow_note env l (Some a)); xp F.PExtend [ l; a ]
     | "insert", _, _ -> xp F.PInsert xs
     | "extend", _, _ -> xp F.PExtend xs
     | "remove", TSet _, _ -> xp F.PSRemove xs
@@ -3932,6 +3973,9 @@ and runtime env ctx pre (x : expr) (b : builtin) args order vs =
     | "update", _, _ -> xp F.PUpdate xs
     | "setdefault", _, _ -> xp F.PSetDefault xs
     | "reverse", _, _ -> xp F.PReverse xs
+    | "append", _, [ l; x ] when !sort_watch ->
+      let l = spill ctx pre l and x = spill ctx pre x in
+      List.iter (push pre) (grow_note env l None); xp F.PAppend [ l; x ]
     | "append", _, _ -> xp F.PAppend xs
     | "contains", _, [ c; v ] -> xp F.PContains [ v; c ]
     | ("keys_view" | "values_view" | "items_view"), _, [ d ] -> d   (* the view's value: its dict *)
@@ -4097,7 +4141,7 @@ and stmt env ctx (s : stmt) : F.stmt list =
      | TType _
      | TLiteral _ ->
        let cur = if pure cur then cur else spill ctx pre cur in
-       match in_place ctx v.vty op cur e with
+       match in_place ~note:(fun c a -> grow_note env c (Some a)) ctx v.vty op cur e with
        | Some st -> fin (st @ (if v.vglobal <> None || v.boxed then [ assign env ctx v cur ] else []))   (* stored back *)
        | None -> fin [ assign env ctx v (arith op cur e) ])
   | SetField (o, c, f, x) ->
@@ -4147,7 +4191,7 @@ and stmt env ctx (s : stmt) : F.stmt list =
     | TAny
     | TType _
     | TLiteral _ ->
-    match in_place ctx f.fty op cur e with
+    match in_place ~note:(fun c a -> grow_note env c (Some a)) ctx f.fty op cur e with
      | Some st -> fin (st @ set_field c ci o fi f.fname cur)   (* the object updated, stored back *)
      | None ->
        let t = fresh ctx in
@@ -4175,7 +4219,7 @@ and stmt env ctx (s : stmt) : F.stmt list =
      | TEnum en when is_flag en -> fin (store (flag_arith env ctx pre en op cur e))
      | TList _ | TSet _ | TDict _ -> (
        let c = spill ctx pre cur in
-       match in_place ctx elt op c e with
+       match in_place ~note:(fun c a -> grow_note env c (Some a)) ctx elt op c e with
        | Some st -> fin (st @ store c)   (* stored back *)
        | None -> fin (store (arith op c e)))
      | TFixed F32 -> outside "the type f32"
@@ -5632,6 +5676,11 @@ let run (p : program) : string * outcome =
   track_order := !Hir.program_reflects;
   (* __context__ (and sys.exception(), the exception being handled) is read only by name: a
      program without them needs no record *)
+  sort_watch := List.exists (fun (m : module_) ->
+      let n = String.length m.source and w = "key=" in
+      let k = String.length w in
+      let rec has i = i + k <= n && (String.sub m.source i k = w || has (i + 1)) in
+      has 0) p.modules;
   uses_jobs := List.exists (fun (m : module_) ->
       let n = String.length m.source and w = "InterpreterPoolExecutor" in
       let k = String.length w in
@@ -5726,6 +5775,7 @@ let run (p : program) : string * outcome =
                                                F.SetGlobal (mt_global env, F.ListLit (F.TNone, [])); F.SetGlobal (mti_global env, int (-1));
                                                F.SetGlobal (reprs_global env, F.ListLit (F.TNone, [])) ]
                                        @ (if !uses_jobs then [ F.SetGlobal (injob_global env, int 0) ] else [])
+                                       @ (if !sort_watch then [ F.SetGlobal (sorting_global env, F.None_); F.SetGlobal (grown_global env, F.Bool false) ] else [])
                                        @ (if !track_context then [ F.SetGlobal (handling_global env, xp F.PList []);
                                                                   F.SetGlobal (contexts_global env, xp F.PDict []) ] else [])
                                        @ [ F.ExprStmt (F.Call (F.Func start, [])) ] }) :: env.funcs;
