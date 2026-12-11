@@ -65,12 +65,17 @@ def main() -> int:
     print(f"{len(files) - failed} of {len(files)} formal tests pass")
     if args.corpus:
         corpus = sorted((ROOT / "tests" / "cases").glob("*.py")) + sorted((ROOT / "tests" / "expect").glob("*/*.py"))
-        accepted = verified = frames = runs = 0
+        accepted = verified = frames = runs = trusted_r = trusted_f = 0
         for f in corpus:
             r = check(args.snakehead, f)
             accepted += r.stdout.count(": accepted")
-            verified += r.stdout.count("raise set verified")
-            frames += r.stdout.count(": accepted") - r.stdout.count("FRAME OBJECT MAY ESCAPE") - r.stdout.count("placement not checked")
+            # an opaque part's verdicts: verified alone, or given the compiler's summaries of it
+            given = "verified given the compiler's"
+            trusted_r += r.stdout.count("raise set " + given)
+            trusted_f += r.stdout.count("frame placement " + given)
+            verified += r.stdout.count("raise set verified") - r.stdout.count("raise set " + given)
+            frames += (r.stdout.count(": accepted") - r.stdout.count("FRAME OBJECT MAY ESCAPE") - r.stdout.count("placement not checked")
+                       - r.stdout.count("frame placement not verified") - r.stdout.count("frame placement " + given))
             if "Fatal error" in r.stderr or any(w in r.stdout for w in ("REJECTED", "RAISES", "FRAME")):
                 print(f"FAIL {f.relative_to(ROOT)}\n{r.stderr}{r.stdout}")
                 failed += 1
@@ -86,7 +91,8 @@ def main() -> int:
                 print(f"FAIL {f.relative_to(ROOT)}: the verified interpreter and CPython differ\n{d}")
                 failed += 1
         print(f"corpus: {len(corpus)} programs, {accepted} functions accepted by the verified checker, "
-              f"{verified} raise sets verified, {frames} frame placements verified, {runs} programs run by the verified interpreter")
+              f"{verified} raise sets verified (and {trusted_r} given the compiler's for opaque parts), "
+              f"{frames} frame placements verified (and {trusted_f} given the compiler's), {runs} programs run by the verified interpreter")
     return 1 if failed else 0
 
 

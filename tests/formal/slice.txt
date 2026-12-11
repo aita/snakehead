@@ -3,7 +3,7 @@ safe_div: accepted, raise set verified
 first: accepted, raise set verified
 half: outside the slice (the type float)
 uses_half: outside the slice (a call of half, outside the slice)
-main: outside the slice (a call of uses_half, outside the slice)
-$init: outside the slice (a call of main, outside the slice)
-$start: outside the slice (a call of $init, outside the slice)
-formal: 3 accepted (3 raise sets, 3 frame placements verified), 0 rejected, 5 outside the slice
+main: accepted with 1 opaque part, raise set verified given the compiler's for its opaque parts, frame placement verified
+$init: accepted, raise set verified
+$start: accepted, raise set verified
+formal: 6 accepted (5 raise sets, 6 frame placements verified), 0 rejected, 2 outside the slice; 1 of the accepted with opaque parts (raise sets: 0 verified, 1 given the compiler's; frame placements: 1 verified, 0 given the compiler's)

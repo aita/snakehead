@@ -8,7 +8,14 @@
    else, or calls a function outside the slice, is left out with the reason. The translated
    functions are checked together: a function the verified checker rejects is one the
    compiler accepted that the proofs do not cover (the checker is stricter in places, e.g. a
-   handler starts with no narrowing). *)
+   handler starts with no narrowing).
+
+   For `check --formal`, a call the slice cannot express whose arguments it can is taken as an
+   opaque construct (XOpaque, Syntax.v): the proofs take on trust only what the construct
+   promises (what it may raise, which arguments it keeps), and check the rest of the function.
+   Each function with such parts is checked twice: with their worst case (anything raised, every
+   argument that may hold a reference kept), and with the compiler's own raise sets and escape
+   summaries for them; the report says which held. *)
 
 module F = Formal_hir
 open Hir
@@ -73,7 +80,10 @@ let same_unit a b =
 
 (* run: translating for the interpreter, which also takes what the proofs do not cover yet;
    globals: each module variable's number, by its module and name. *)
-type env = { classes : cls list; funcs : unit_ list; run : bool; globals : (string * string, int) Hashtbl.t }
+(* opq: what a construct outside the slice becomes: 0 none (the function is left out), 1 an
+   opaque one with the worst case (any exception, every argument escaping), 2 an opaque one with
+   the compiler's own raise set and escape summary for it (XOpaque, Syntax.v) *)
+type env = { classes : cls list; funcs : unit_ list; run : bool; globals : (string * string, int) Hashtbl.t; opq : int }
 
 (* What only the interpreter takes: outside the slice the proofs cover. *)
 let only_run env what = if not env.run then outside "%s (the interpreter's only, not yet in the proofs)" what
@@ -211,7 +221,47 @@ let printable (t : ty) = match t with TInt | TBool | TNone | TStr -> true | _ ->
 (* The arguments of a call: the slice evaluates them in parameter order. *)
 let in_order order = order = List.init (List.length order) Fun.id
 
+(* The compiler's raise set of a construct the slice takes as opaque: BaseException where it has
+   a class the slice does not model (RecursionError and KeyboardInterrupt the slice never
+   raises, as for a function's claim). *)
+let opaque_raises (x : expr) =
+  let cs = Semantic.Effects.claimed_raises (Semantic.Effects.expr_raises x) in
+  match List.map exc_of cs with
+  | xs -> List.sort_uniq compare xs
+  | exception Outside _ -> [ exc_of Semantic.Exceptions.base_exc ]
+
 let rec expr env ls (x : expr) : F.expr =
+  match expr_in env ls x with
+  | e -> e
+  | exception (Outside _ as out) when env.opq > 0 -> (
+    match opaque env ls x with Some e -> e | None -> raise out)
+
+(* A call outside the slice, its arguments inside: an opaque construct over them (evaluated in
+   their order first, then anything the call may do; Syntax.v's XOpaque). Not an object made
+   at a frame site: the escape proof takes an opaque construct as giving back no frame
+   object. *)
+and opaque env ls (x : expr) : F.expr option =
+  let call = match x.e with
+    | Call (((Func _ | Generic _ | Method _ | GenericMethod _ | Super _ | Builtin _) as c), args, order) -> Some (c, args, order)
+    | Call ((Ctor (_, site) as c), args, order) when not (Semantic.Escape.is_frame site) -> Some (c, args, order)
+    | Operator (_, _, m, a, b) -> Some (Method m, [ a; b ], [ 0; 1 ])
+    | _ -> None in
+  match call with
+  | None -> None
+  | Some (c, args, order) -> (
+    try
+      let t = ty env x.ty in
+      let n = List.length args in
+      let perm = order @ List.filter (fun i -> not (List.mem i order)) (List.init n Fun.id) in
+      let hoisted = List.map (fun i -> let a = List.nth args i in (i, expr env ls a, ty env a.ty)) perm in
+      (* an argument of a type with no references cannot be an object of the frame: lent *)
+      let plain i = match (List.nth args i).ty with TInt | TBool | TNone | TStr | TFloat -> true | _ -> false in
+      let rs, bs = if env.opq = 1 then ([ exc_of Semantic.Exceptions.base_exc ], List.map (fun (i, _, _) -> plain i) hoisted)
+        else (opaque_raises x, List.map (fun (i, _, _) -> plain i || not (Semantic.Escape.arg_escapes c i)) hoisted) in
+      Some (F.X (F.XOpaque (t, List.map (fun (_, _, t) -> t) hoisted, rs, bs), List.map (fun (_, e, _) -> e) hoisted))
+    with Outside _ -> None)
+
+and expr_in env ls (x : expr) : F.expr =
   match x.e with
   | Int n -> F.Int (Big_int_Z.big_int_of_int64 n)
   | Bool b -> F.Bool b
@@ -306,7 +356,12 @@ let rec stmt env ls (s : stmt) : F.stmt =
     List.iter (fun (a : expr) ->
         if not (printable a.ty) then outside "a print of a value other than an int, a bool, None or a str") args;
     F.Print (List.map (expr env ls) args)
-  | ExprStmt x -> F.ExprStmt (expr env ls x)
+  | ExprStmt x -> (
+    (* a value thrown away: an opaque call's may be of any type, taken as None *)
+    match expr env ls x with
+    | e -> F.ExprStmt e
+    | exception (Outside _ as out) when env.opq > 0 -> (
+      match opaque env ls { x with ty = TNone } with Some e -> F.ExprStmt e | None -> raise out))
   | If (c, a, b) -> F.If (expr env ls c, block env ls a, block env ls b)
   | While (c, b) -> F.While (expr env ls c, block env ls b)
   | ForRange (v, a, b, step, body) when v.vty = TInt ->
@@ -461,7 +516,14 @@ let rec sites_s acc (s : F.stmt) =
 type frame = Frame_safe | Frame_escapes | Frame_uncovered
 
 (* An accepted function's raise set and frame placement. *)
-type verdict = Accepted of raises * frame | Rejected | Left_out of string
+type verdict = Accepted of raises * frame | Rejected | Left_out of string | Partial of int * partial * partial
+
+(* A function with constructs outside the slice taken as opaque, accepted by the verified
+   checker: its raise set (and its frame placement) verified with those constructs' worst case,
+   or given the compiler's own raise sets (escape summaries) for them, or not verified. A
+   function with opaque parts the checker rejects is reported as outside: the worst case may be
+   what it cannot type. *)
+and partial = Worst | Trusted | Unverified | Uncovered
 
 (* The program in the slice: the classes and functions inside it, and the translation. *)
 type sliced = { all : unit_ list; env : env; inside : unit_ list; fp : F.program }
@@ -472,11 +534,11 @@ let program_units (p : program) =
   @ List.concat_map (fun (c : cls) ->
       List.map (fun (m : meth) -> if m.mname = "__init__" then UInit m else UMeth m) c.methods) classes
 
-let slice ?(run = false) (p : program) : sliced =
+let slice ?(run = false) ?(opq = 0) (p : program) : sliced =
   let all = program_units p in
   (* the classes whose fields' types are inside the slice, given the classes kept *)
   let rec settle_classes cs =
-    let env = { classes = cs; funcs = []; run; globals = Hashtbl.create 8 } in
+    let env = { classes = cs; funcs = []; run; globals = Hashtbl.create 8; opq } in
     let ok (c : cls) = List.for_all (fun (f : field) -> match ty env f.fty with _ -> true | exception Outside _ -> false) c.fields in
     let cs' = List.filter ok cs in
     if List.length cs' = List.length cs then cs else settle_classes cs'
@@ -484,7 +546,7 @@ let slice ?(run = false) (p : program) : sliced =
   let classes = settle_classes (List.filter class_fits (program_classes p)) in
   (* drop the functions outside the slice until the rest only call each other *)
   let rec settle funcs =
-    let env = { classes; funcs; run; globals = Hashtbl.create 8 } in
+    let env = { classes; funcs; run; globals = Hashtbl.create 8; opq } in
     let bad = List.filter (fun u -> match unit_fn env u with _ -> false | exception Outside _ -> true) funcs in
     if bad = [] then (env, funcs) else settle (List.filter (fun u -> not (List.memq u bad)) funcs)
   in
@@ -514,35 +576,81 @@ let uncovered u =
           | Call (Ctor (c, site), _, _) -> own_method c "__init__" <> None && Semantic.Escape.is_frame site
           | _ -> false)) (Hir.stmt_exprs s))) (unit_body u)
 
-(* Each function of the program with its verdict, in the program's order. *)
+(* The opaque constructs of a translated body. *)
+let rec opaques_e (e : F.expr) =
+  match e with
+  | F.X (F.XOpaque _, args) -> 1 + List.fold_left (fun n a -> n + opaques_e a) 0 args
+  | F.Call (_, args) | F.Format args | F.ListLit (_, args) | F.X (_, args) -> List.fold_left (fun n a -> n + opaques_e a) 0 args
+  | F.Arith (_, a, b) | F.Compare (_, a, b) | F.And (a, b) | F.Or (a, b) | F.Concat (a, b) | F.StrCompare (_, a, b)
+  | F.Index (a, b) | F.Append (a, b) -> opaques_e a + opaques_e b
+  | F.Neg a | F.Not a | F.Field (a, _, _) | F.IsNone (a, _) | F.NotNone a | F.Len a -> opaques_e a
+  | F.IfExp (c, a, b) -> opaques_e c + opaques_e a + opaques_e b
+  | F.Int _ | F.Bool _ | F.None_ | F.Local _ | F.Str _ | F.Global _ -> 0
+
+let rec opaques_s (s : F.stmt) =
+  let block = List.fold_left (fun n s -> n + opaques_s s) 0 in
+  match s with
+  | F.Assign (_, e) | F.ExprStmt e | F.Return (Some e) -> opaques_e e
+  | F.SetField (o, _, _, e) -> opaques_e o + opaques_e e
+  | F.If (c, a, b) -> opaques_e c + block a + block b
+  | F.While (c, b) -> opaques_e c + block b
+  | F.ForRange (_, a, b, _, body) -> opaques_e a + opaques_e b + block body
+  | F.SetIndex (a, b, e) -> opaques_e a + opaques_e b + opaques_e e
+  | F.ListLoop (_, _, _, body) -> block body
+  | F.Print args -> List.fold_left (fun n a -> n + opaques_e a) 0 args
+  | F.Try (b, hs, o, f) -> block b + List.fold_left (fun n (_, h) -> n + block h) 0 hs + block o + block f
+  | F.Return None | F.Raise _ | F.Break | F.Continue | F.Pass -> 0
+
+(* Each function of the program with its verdict, in the program's order: a construct outside
+   the slice is taken as opaque (once with its worst case, once with the compiler's summaries
+   of it), so only what the slice cannot express at all leaves a function out. *)
 let check (p : program) : (unit_ * verdict) list =
-  let { all; env; inside; fp } = slice p in
-  let translated = fp.funcs in
+  let worst = slice ~opq:1 p and trusted = slice ~opq:2 p in
+  let { all; env; inside; fp } = worst in
   let sg = F.sigs fp in
   let claims = List.map (fun u -> List.filter_map exc_opt (unit_raises u)) inside in
-  (* the compiler's placement: the sites it puts in a frame, the parameters it lets borrow *)
-  let frame = List.filter Semantic.Escape.is_frame
-      (List.sort_uniq compare (List.fold_left (fun acc (fn : F.func) -> List.fold_left sites_s acc fn.fbody) [] translated)) in
   let borrowed = List.map unit_borrowed inside in
+  (* the compiler's placement: the sites it puts in a frame, the parameters it lets borrow *)
+  let frame_of (fp : F.program) = List.filter Semantic.Escape.is_frame
+      (List.sort_uniq compare (List.fold_left (fun acc (fn : F.func) -> List.fold_left sites_s acc fn.fbody) [] fp.funcs)) in
+  let frame = frame_of fp in
   let raises i (fn : F.func) =
     if F.func_raises_ok claims i fn then Raises_verified
     else
       let own = snd (F.rss claims (List.init (List.length fn.fparams) Fun.id) fn.fbody) in
       let beyond = List.filter (fun x -> not (F.handles (List.nth claims i) x)) own in
       Raises_beyond (List.sort_uniq compare (List.map exc_name beyond)) in
+  let same = List.length trusted.inside = List.length inside in
   List.map (fun u ->
       match index_of ( == ) u inside with
       | Some i ->
-        let fn = List.nth translated i in
-        let fr = if not (F.func_esc_ok frame borrowed i fn) then Frame_escapes
-          else if uncovered u then Frame_uncovered else Frame_safe in
-        (u, if F.check_func fp.classes sg fn then Accepted (raises i fn, fr) else Rejected)
+        let fn = List.nth fp.funcs i in
+        let k = List.fold_left (fun n s -> n + opaques_s s) 0 fn.fbody in
+        if not (F.check_func fp.classes sg fn) then
+          (u, if k = 0 then Rejected else Left_out "rejected by the verified checker with its opaque parts")
+        else if k = 0 then
+          let fr = if not (F.func_esc_ok frame borrowed i fn) then Frame_escapes
+            else if uncovered u then Frame_uncovered else Frame_safe in
+          (u, Accepted (raises i fn, fr))
+        else
+          let tfn = if same then Some (List.nth trusted.fp.funcs i) else None in
+          let r = if F.func_raises_ok claims i fn then Worst
+            else match tfn with Some t when F.func_raises_ok claims i t -> Trusted | _ -> Unverified in
+          let f = if uncovered u then Uncovered
+            else if F.func_esc_ok frame borrowed i fn then Worst
+            else match tfn with Some t when F.func_esc_ok (frame_of trusted.fp) borrowed i t -> Trusted | _ -> Unverified in
+          (u, Partial (k, r, f))
       | None ->
         let why = match unit_fn env u with _ -> "?" | exception Outside why -> why in
         (u, Left_out why)) all
 
 let report (p : program) : string list * bool =
   let vs = check p in
+  let part what = function
+    | Worst -> ", " ^ what ^ " verified"
+    | Trusted -> ", " ^ what ^ " verified given the compiler's for its opaque parts"
+    | Unverified -> ", " ^ what ^ " not verified"
+    | Uncovered -> " (a frame object an __init__ makes: its placement not checked)" in
   let line (u, v) = match v with
     | Accepted (r, frame) ->
       unit_name u ^ ": accepted"
@@ -553,14 +661,24 @@ let report (p : program) : string list * bool =
           | Frame_safe -> ""
           | Frame_escapes -> ", and a FRAME OBJECT MAY ESCAPE (the compiler's placement)"
           | Frame_uncovered -> " (a frame object an __init__ makes: its placement not checked)")
+    | Partial (k, r, f) ->
+      Printf.sprintf "%s: accepted with %d opaque part%s%s%s" (unit_name u) k (if k = 1 then "" else "s")
+        (part "raise set" r) (part "frame placement" f)
     | Rejected -> unit_name u ^ ": REJECTED by the verified checker"
     | Left_out why -> unit_name u ^ ": outside the slice (" ^ why ^ ")" in
   let n k = List.length (List.filter (fun (_, v) -> k v) vs) in
   let bad = n (function Accepted (Raises_beyond _, _) | Accepted (_, Frame_escapes) | Rejected -> true | _ -> false) in
-  let summary = Printf.sprintf "formal: %d accepted (%d raise sets, %d frame placements verified), %d rejected, %d outside the slice"
-      (n (function Accepted _ -> true | _ -> false)) (n (function Accepted (Raises_verified, _) -> true | _ -> false))
-      (n (function Accepted (_, Frame_safe) -> true | _ -> false))
-      (n (( = ) Rejected)) (n (function Left_out _ -> true | _ -> false)) in
+  let parts = n (function Partial _ -> true | _ -> false) in
+  let summary = Printf.sprintf "formal: %d accepted (%d raise sets, %d frame placements verified), %d rejected, %d outside the slice%s"
+      (n (function Accepted _ | Partial _ -> true | _ -> false))
+      (n (function Accepted (Raises_verified, _) | Partial (_, Worst, _) -> true | _ -> false))
+      (n (function Accepted (_, Frame_safe) | Partial (_, _, Worst) -> true | _ -> false))
+      (n (( = ) Rejected)) (n (function Left_out _ -> true | _ -> false))
+      (if parts = 0 then ""
+       else Printf.sprintf "; %d of the accepted with opaque parts (raise sets: %d verified, %d given the compiler's; frame placements: %d verified, %d given the compiler's)"
+           parts
+           (n (function Partial (_, Worst, _) -> true | _ -> false)) (n (function Partial (_, Trusted, _) -> true | _ -> false))
+           (n (function Partial (_, _, Worst) -> true | _ -> false)) (n (function Partial (_, _, Trusted) -> true | _ -> false))) in
   (List.map line vs @ [ summary ], bad = 0)
 
 (* -- the interpreter ----------------------------------------------------------------- *)
@@ -600,7 +718,7 @@ let run (p : program) : run =
                   (String.concat "" (List.map (fun w -> "
   " ^ w) whys)))
      | Some i ->
-       match F.call sl.fp max_int i [] F.empty_heap with
+       match F.call sl.fp F.no_opq max_int i [] F.empty_heap with
          | F.Ok (_, h) -> Finished (printed h)
          | F.Exn (x, h) -> Raised (printed h, exc_name x)
          | F.Timeout -> Not_run "out of fuel"
