@@ -137,6 +137,12 @@ let hierarchy_unset (c : cls) = List.exists (fun (f : field) -> may_be_unset c f
    they were first assigned on it, as CPython's __dict__ holds them, in a hidden slot after an
    exception's args. *)
 let track_order = ref false
+
+(* dataclasses.fields(): a tuple of (name, init, repr, compare, kw_only) per field, run only where
+   a for loop takes it (these expressions) and the loop's variable is read for those attributes *)
+let fields_ok : expr list ref = ref []
+let dc_attrs = [ ("name", 0); ("init", 1); ("repr", 2); ("compare", 3); ("kw_only", 4) ]
+let is_dc_field (c : cls) = c == Semantic.Reflect_types.dc_field
 let order_slot (c : cls) = if is_exc_class c then 1 else 0
 
 let field_offset (c : cls) = (if is_exc_class c then 1 else 0) + (if !track_order then 1 else 0)
@@ -853,6 +859,14 @@ let canonical_index (e : enum_) =
 
 let rec expr env ctx (pre : pre) (x : expr) : F.expr =
   match[@warning "-4"] x.e with
+  | _ when (match[@warning "-4"] x.ty with TClass c -> is_dc_field c | _ -> false) -> outside "a dataclasses.Field as a value"
+  | _ when (match[@warning "-4"] x.ty with TTupleOf (TClass c) -> is_dc_field c | _ -> false)
+           && not (List.memq x !fields_ok) -> outside "dataclasses.fields() other than in a for loop"
+  | Field ({ e = Local v; _ }, c, f) when is_dc_field c -> (
+    match List.assoc_opt f.fname dc_attrs with
+    | Some i -> xp F.PGetItem [ F.Local (local ctx v); int i ]
+    | None -> outside "dataclasses.Field.%s" f.fname)
+  | Field (_, c, _) when is_dc_field c -> outside "a dataclasses.Field as a value"
   | Int n -> F.Int (int_lit x.ty n)
   | Float (f, _) -> F.X (F.XFloat f, [])
   | Bool b -> F.Bool b
@@ -1850,6 +1864,7 @@ and builtin env ctx pre (x : expr) (b : builtin) args order =
     push pre (F.Assign (r, F.None_));
     push pre (List.fold_right (fun (t, body) rest -> F.If (t, body, [ rest ])) (List.map case ks) stuck);
     F.Local r
+  | Reflect (("dc_fields" | "dc_fields_of"), _), [ a ] -> dc_fields_value env ctx pre a
   | Reflect ("set", _), { ty = TClass c0; _ } :: _ ->
     (* reflect.set(o, name, value) as snakehead.reflect does it on CPython, a field of a plain
        or an integer fixed-width type: by the object's own class, the deepest first *)
@@ -2635,6 +2650,27 @@ and type_text env ctx pre (a : expr) (v : F.expr) : F.expr =
     F.Format [ str "<class '"; xp F.PTypeName [ v ]; str "'>" ]
   | TOptional _ | TIter _ | TGen _ | TCoro _ | TJob _ | TExecutor | TDictView _ | TExcType | TTraceback | TFixed _
   | TFunc _ | TVar _ | TUnion _ | TAny | TType _ -> outside "type() of a %s" (ty_name a.ty)
+
+(* dataclasses.fields() of a class, or of an object by its own class *)
+and dc_fields_value env ctx pre (a : expr) : F.expr =
+  let tuple_of (k : cls) =
+    if not (generic_of k).dataclass then outside "fields() of a class that is not a dataclass itself";
+    xp F.PTuple (List.map (fun (f : field) ->
+        xp F.PTuple [ str f.fname; F.Bool f.fopts.finit; F.Bool f.fopts.frepr; F.Bool f.fopts.fcompare; F.Bool f.fopts.fkw_only ])
+        (dc_fields k)) in
+  match[@warning "-4"] a.e, a.ty with
+  | TypeRef (TClass c), _ -> tuple_of (canon c)
+  | _, TClass c0 ->
+    let v = spill ctx pre (expr env ctx pre a) in
+    let rec below (k : cls) = canon k :: List.concat_map below (canon k).subclasses in
+    let ks = List.filter (fun k -> try ignore (cls_index env k); true with Outside _ -> false) (below (canon c0)) in
+    let ks = List.stable_sort (fun a b -> Int.compare (List.length (user_mro b)) (List.length (user_mro a))) ks in
+    let r = fresh ctx in
+    push pre (F.Assign (r, F.None_));
+    push pre (List.fold_right (fun k rest -> F.If (class_test env k v, [ F.Assign (r, tuple_of k) ], [ rest ]))
+                ks (F.ExprStmt (F.Neg (F.Bool true))));
+    F.Local r
+  | _ -> outside "fields() of this argument"
 
 (* a type value's __name__ or __module__: by the types the program names, else a built-in's *)
 and type_attr env (t : F.expr) ~(name : bool) : F.expr =
@@ -3741,6 +3777,7 @@ and stmt env ctx (s : stmt) : F.stmt list =
                      F.Assign (k, xp (F.PBin F.Add) [ F.Local k; int 1 ]) ]
                    @ block env ctx body) ]
   | ForList (v, x, body) ->
+    fields_ok := x :: !fields_ok;
     let e = expr env ctx pre x in
     let lst = match (x.ty, x.e) with
       | TList _, Local v when not (List.mem v.vid ctx.varargs) && (match v.vty with TList _ -> true | (TInt | TFloat | TBool | TStr | TBytes | TByteArray | TNone | TTuple _ | TTupleOf _ | TClass _ | TOptional _ | TIter _ | TGen _ | TCoro _ | TJob _ | TExecutor | TDict _ | TDictView _ | TSet _ | TFrozenSet _ | TExcType | TTraceback | TEnum _ | TFixed _ | TFunc _ | TVar _ | TUnion _ | TAny | TType _ | TLiteral _) -> false) -> e
@@ -4069,6 +4106,7 @@ and gen_body env ctx ~np ~(wrap : F.stmt list) (body : stmt list) : F.stmt list 
         emit (F.Assign (c, xp (F.PBin F.Add) [ F.Local c; F.Int zstep ]) :: jump lh);
         start lx
       | ForList (v, x, body) ->
+        fields_ok := x :: !fields_ok;
         let sized = sized_source x in
         let tmp = fresh ctx and k = fresh ctx and n0 = fresh ctx in
         let check, elem = match sized with
