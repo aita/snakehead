@@ -601,8 +601,8 @@ type runtime = { float_repr : (float -> int list);
                  fmt_check : (int list -> int -> int * int list) }
 
 type cmeta = { m_name : int list; m_fields : int list list; m_data : 
-               bool; m_eq : bool; m_mro : int list; m_xbase : exc option;
-               m_vt : (int * int) list }
+               bool; m_eq : bool; m_tuple : bool; m_mro : int list;
+               m_xbase : exc option; m_vt : (int * int) list }
 
 val m_str : int
 
@@ -1170,6 +1170,27 @@ val with_h : 'a1 outcome -> heap -> ('a1 -> value) -> (value * heap) outcome
 val floats_of : program -> value list -> float list option
 
 val opt_int : value -> Big_int_Z.big_int -> Big_int_Z.big_int
+
+val eval_prim_raw :
+  program -> prim -> value list -> heap -> (value * heap) outcome
+
+val nan_in : int -> heap -> value -> bool
+
+val nan_box : heap -> value -> bool
+
+val nan_items : heap -> value -> bool
+
+val nan_boxes : heap -> value -> bool
+
+val dict_keys_of : heap -> value -> value list
+
+val eq_risk : program -> int -> heap -> value -> value -> bool
+
+val nan_count : heap -> value list -> int
+
+val is_keyed : heap -> value -> bool
+
+val nan_blocked : program -> heap -> prim -> value list -> bool
 
 val eval_prim :
   program -> prim -> value list -> heap -> (value * heap) outcome

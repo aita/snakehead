@@ -990,7 +990,11 @@ and call env ctx pre (x : expr) callee args order =
 and builtin env ctx pre (x : expr) (b : builtin) args order =
   (* a generator object is a list underneath: a built-in other than these would take it as one *)
   (match b.bk with
-   | GenOp _ | IterOp ("iter" | "map" | "zip" | "enumerate" | "filter" | "filter_true") -> ()
+   | GenOp _ | IterOp ("iter" | "borrow" | "map" | "zip" | "enumerate" | "filter" | "filter_true") -> ()
+   (* stored, not looked at: an element appended, a dict's value *)
+   | Append when not (is_gen (List.hd args).ty) -> ()
+   | DictSet when (match args with [ d; k; _ ] -> not (is_gen d.ty || is_gen k.ty) | _ -> false) -> ()
+   | DictLit when List.for_all (fun (a : expr) -> not (is_gen a.ty)) (List.filteri (fun i _ -> i mod 2 = 0) args) -> ()
    | _ when List.exists (fun (a : expr) -> is_gen a.ty) args -> outside "a built-in of a generator value (%s)" (bk_name b)
    | _ -> ());
   (* a dict or set whose keys have a user __eq__: only what user_keyed models, and what does not
@@ -1106,6 +1110,9 @@ and builtin env ctx pre (x : expr) (b : builtin) args order =
                             xp (F.PBin F.Sub) [ xp F.PLen [ l ]; int 1 ]; l ])
     | t -> outside "reversed() of a %s" (ty_name t))
   | IterOp "iter", [ a ] when is_gen a.ty -> expr env ctx pre a
+  (* a generator held in a variable or a field: the generator itself, which a loop over it
+     leaves open (closers takes only a generator made for the loop) *)
+  | IterOp "borrow", [ a ] when is_gen a.ty -> expr env ctx pre a
   | IterOp "iter", [ a ] -> (
     match a.ty with
     | TList _ | TTupleOf _ | TStr ->
@@ -3422,6 +3429,7 @@ let meta env (c : cls) : F.cmeta =
     (* == from the fields: the nearest dataclass's generated __eq__ (where it does not compare
        them all, or the class has more, data_eq_custom writes it out: KDataEq) *)
     m_eq = List.exists (fun (k : cls) -> k.dataclass && k.deq) mro;
+    m_tuple = is_namedtuple c;
     m_mro = List.map (cls_index env) mro;
     m_xbase = xbase;
     m_vt = Hashtbl.fold (fun k v acc -> (k, v) :: acc) vt [] }
@@ -3525,7 +3533,7 @@ let run (p : program) : string * outcome =
             let vt = [ (0, (match e.estr with Some f -> fidx env (KFunc f) | None -> fidx env (KEnumStr e)));
                        (1, (match e.erepr with Some f -> fidx env (KFunc f) | None -> fidx env (KEnumRepr e)));
                        (mname env "__eq__", fidx env (KDefault "__eq__")); (mname env "__ne__", fidx env (KDefault "__ne__")) ] in
-            { F.m_name = cps e.ename; m_fields = [ cps "name"; cps "value" ]; m_data = false; m_eq = false; m_mro = [ ci ]; m_xbase = None; m_vt = vt })
+            { F.m_name = cps e.ename; m_fields = [ cps "name"; cps "value" ]; m_data = false; m_eq = false; m_tuple = false; m_mro = [ ci ]; m_xbase = None; m_vt = vt })
             env.enums in
         drain ();
         let enum_inits = List.mapi (fun i (e, _) ->

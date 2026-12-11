@@ -2698,8 +2698,8 @@ type runtime = { float_repr : (float -> int list);
                  fmt_check : (int list -> int -> int * int list) }
 
 type cmeta = { m_name : int list; m_fields : int list list; m_data : 
-               bool; m_eq : bool; m_mro : int list; m_xbase : exc option;
-               m_vt : (int * int) list }
+               bool; m_eq : bool; m_tuple : bool; m_mro : int list;
+               m_xbase : exc option; m_vt : (int * int) list }
 
 (** val m_str : int **)
 
@@ -25104,10 +25104,10 @@ let opt_int v dflt =
   | Some n0 -> n0
   | None -> dflt
 
-(** val eval_prim :
+(** val eval_prim_raw :
     program -> prim -> value list -> heap -> (value * heap) outcome **)
 
-let eval_prim p op vs h =
+let eval_prim_raw p op vs h =
   match op with
   | PTuple -> Ok ((VTuple vs), h)
   | PList -> newv h ((OList TNone), vs)
@@ -27427,35 +27427,137 @@ let eval_prim p op vs h =
     (match vs with
      | [] -> Stuck
      | a :: l ->
-       (match l with
-        | [] -> Stuck
-        | b :: l0 ->
-          (match l0 with
-           | [] ->
-             Ok ((VBool
-               (match a with
-                | VInt x -> (match b with
-                             | VInt y -> Z.eqb x y
-                             | _ -> false)
-                | VBool x -> (match b with
-                              | VBool y -> eqb x y
-                              | _ -> false)
-                | VNone -> (match b with
-                            | VNone -> true
-                            | _ -> false)
-                | VStr x -> (match b with
-                             | VStr y -> str_eqb x y
-                             | _ -> false)
-                | VRef l1 -> (match b with
-                              | VRef m -> (=) l1 m
-                              | _ -> false)
-                | VFun (f, _) ->
-                  (match b with
-                   | VFun (g, _) -> (=) f g
-                   | _ -> false)
-                | _ -> false)),
-               h)
-           | _ :: _ -> Stuck)))
+       (match a with
+        | VRef _ ->
+          (match l with
+           | [] -> Stuck
+           | b :: l1 ->
+             (match l1 with
+              | [] ->
+                Ok ((VBool
+                  (match a with
+                   | VInt x -> (match b with
+                                | VInt y -> Z.eqb x y
+                                | _ -> false)
+                   | VBool x -> (match b with
+                                 | VBool y -> eqb x y
+                                 | _ -> false)
+                   | VNone -> (match b with
+                               | VNone -> true
+                               | _ -> false)
+                   | VStr x ->
+                     (match b with
+                      | VStr y -> str_eqb x y
+                      | _ -> false)
+                   | VRef l0 -> (match b with
+                                 | VRef m -> (=) l0 m
+                                 | _ -> false)
+                   | VFun (f, _) ->
+                     (match b with
+                      | VFun (g, _) -> (=) f g
+                      | _ -> false)
+                   | _ -> false)),
+                  h)
+              | _ :: _ -> Stuck))
+        | VFloat _ ->
+          (match l with
+           | [] -> Stuck
+           | b :: l0 ->
+             (match b with
+              | VRef _ ->
+                (match l0 with
+                 | [] ->
+                   Ok ((VBool
+                     (match a with
+                      | VInt x ->
+                        (match b with
+                         | VInt y -> Z.eqb x y
+                         | _ -> false)
+                      | VBool x ->
+                        (match b with
+                         | VBool y -> eqb x y
+                         | _ -> false)
+                      | VNone -> (match b with
+                                  | VNone -> true
+                                  | _ -> false)
+                      | VStr x ->
+                        (match b with
+                         | VStr y -> str_eqb x y
+                         | _ -> false)
+                      | VRef l1 ->
+                        (match b with
+                         | VRef m -> (=) l1 m
+                         | _ -> false)
+                      | VFun (f, _) ->
+                        (match b with
+                         | VFun (g, _) -> (=) f g
+                         | _ -> false)
+                      | _ -> false)),
+                     h)
+                 | _ :: _ -> Stuck)
+              | VFloat _ -> Stuck
+              | _ ->
+                (match l0 with
+                 | [] ->
+                   Ok ((VBool
+                     (match a with
+                      | VInt x ->
+                        (match b with
+                         | VInt y -> Z.eqb x y
+                         | _ -> false)
+                      | VBool x ->
+                        (match b with
+                         | VBool y -> eqb x y
+                         | _ -> false)
+                      | VNone -> (match b with
+                                  | VNone -> true
+                                  | _ -> false)
+                      | VStr x ->
+                        (match b with
+                         | VStr y -> str_eqb x y
+                         | _ -> false)
+                      | VRef l1 ->
+                        (match b with
+                         | VRef m -> (=) l1 m
+                         | _ -> false)
+                      | VFun (f, _) ->
+                        (match b with
+                         | VFun (g, _) -> (=) f g
+                         | _ -> false)
+                      | _ -> false)),
+                     h)
+                 | _ :: _ -> Stuck)))
+        | _ ->
+          (match l with
+           | [] -> Stuck
+           | b :: l0 ->
+             (match l0 with
+              | [] ->
+                Ok ((VBool
+                  (match a with
+                   | VInt x -> (match b with
+                                | VInt y -> Z.eqb x y
+                                | _ -> false)
+                   | VBool x -> (match b with
+                                 | VBool y -> eqb x y
+                                 | _ -> false)
+                   | VNone -> (match b with
+                               | VNone -> true
+                               | _ -> false)
+                   | VStr x ->
+                     (match b with
+                      | VStr y -> str_eqb x y
+                      | _ -> false)
+                   | VRef l1 -> (match b with
+                                 | VRef m -> (=) l1 m
+                                 | _ -> false)
+                   | VFun (f, _) ->
+                     (match b with
+                      | VFun (g, _) -> (=) f g
+                      | _ -> false)
+                   | _ -> false)),
+                  h)
+              | _ :: _ -> Stuck))))
   | PToFloat ->
     (match vs with
      | [] -> Stuck
@@ -27780,34 +27882,34 @@ let eval_prim p op vs h =
                           true, true, false)), (String ((Ascii (false, false,
                           true, false, true, true, true, false)), (String
                           ((Ascii (false, false, false, false, false, true,
-                          false, false)), (String ((Ascii (true, false, false,
-                          true, false, true, true, false)), (String ((Ascii
-                          (false, true, true, true, false, true, true,
-                          false)), (String ((Ascii (false, true, true, false,
+                          false, false)), (String ((Ascii (true, false,
+                          false, true, false, true, true, false)), (String
+                          ((Ascii (false, true, true, true, false, true,
+                          true, false)), (String ((Ascii (false, true, true,
+                          false, false, true, true, false)), (String ((Ascii
+                          (true, false, false, true, false, true, true,
+                          false)), (String ((Ascii (false, true, true, true,
                           false, true, true, false)), (String ((Ascii (true,
                           false, false, true, false, true, true, false)),
-                          (String ((Ascii (false, true, true, true, false,
+                          (String ((Ascii (false, false, true, false, true,
                           true, true, false)), (String ((Ascii (true, false,
-                          false, true, false, true, true, false)), (String
-                          ((Ascii (false, false, true, false, true, true,
-                          true, false)), (String ((Ascii (true, false, false,
-                          true, true, true, true, false)), (String ((Ascii
-                          (false, false, false, false, false, true, false,
-                          false)), (String ((Ascii (false, false, true, false,
-                          true, true, true, false)), (String ((Ascii (true,
-                          true, true, true, false, true, true, false)),
-                          (String ((Ascii (false, false, false, false, false,
-                          true, false, false)), (String ((Ascii (true, false,
-                          false, true, false, true, true, false)), (String
-                          ((Ascii (false, true, true, true, false, true, true,
-                          false)), (String ((Ascii (false, false, true, false,
-                          true, true, true, false)), (String ((Ascii (true,
-                          false, true, false, false, true, true, false)),
-                          (String ((Ascii (true, true, true, false, false,
-                          true, true, false)), (String ((Ascii (true, false,
+                          false, true, true, true, true, false)), (String
+                          ((Ascii (false, false, false, false, false, true,
+                          false, false)), (String ((Ascii (false, false,
+                          true, false, true, true, true, false)), (String
+                          ((Ascii (true, true, true, true, false, true, true,
+                          false)), (String ((Ascii (false, false, false,
+                          false, false, true, false, false)), (String ((Ascii
+                          (true, false, false, true, false, true, true,
+                          false)), (String ((Ascii (false, true, true, true,
+                          false, true, true, false)), (String ((Ascii (false,
+                          false, true, false, true, true, true, false)),
+                          (String ((Ascii (true, false, true, false, false,
+                          true, true, false)), (String ((Ascii (true, true,
                           true, false, false, true, true, false)), (String
-                          ((Ascii (false, true, false, false, true, true,
-                          true, false)),
+                          ((Ascii (true, false, true, false, false, true,
+                          true, false)), (String ((Ascii (false, true, false,
+                          false, true, true, true, false)),
                           EmptyString))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
                           h
                    else err (XB (Stdlib.Int.succ (Stdlib.Int.succ
@@ -32262,6 +32364,428 @@ let eval_prim p op vs h =
        (match l with
         | [] -> Ok ((VBool (truth h a)), h)
         | _ :: _ -> Stuck))
+
+(** val nan_in : int -> heap -> value -> bool **)
+
+let rec nan_in d h v =
+  (fun fO fS n -> if n=0 then fO () else fS (n-1))
+    (fun _ -> true)
+    (fun d' ->
+    match v with
+    | VRef l ->
+      (match oget h l with
+       | Some o ->
+         let (o0, xs) = o in
+         (match o0 with
+          | OExc _ -> false
+          | OBytes -> false
+          | _ -> existsb (nan_in d' h) xs)
+       | None -> false)
+    | VFloat f -> negb (eqb0 f f)
+    | VTuple xs -> existsb (nan_in d' h) xs
+    | _ -> false)
+    d
+
+(** val nan_box : heap -> value -> bool **)
+
+let nan_box h v = match v with
+| VRef l ->
+  (match oget h l with
+   | Some o ->
+     let (o0, _) = o in
+     (match o0 with
+      | OExc _ -> false
+      | OBytes -> false
+      | _ -> nan_in depth h v)
+   | None -> false)
+| VTuple _ -> nan_in depth h v
+| _ -> false
+
+(** val nan_items : heap -> value -> bool **)
+
+let nan_items h c =
+  match items_of h c with
+  | Some xs -> existsb (nan_in depth h) xs
+  | None -> false
+
+(** val nan_boxes : heap -> value -> bool **)
+
+let nan_boxes h c =
+  match items_of h c with
+  | Some xs ->
+    (<=) (Stdlib.Int.succ (Stdlib.Int.succ 0))
+      (length (filter (nan_box h) xs))
+  | None -> false
+
+(** val dict_keys_of : heap -> value -> value list **)
+
+let dict_keys_of h v = match v with
+| VRef l ->
+  (match oget h l with
+   | Some o ->
+     let (o0, xs) = o in
+     (match o0 with
+      | ODict -> map fst (pairs xs)
+      | _ -> (match items_of h v with
+              | Some xs0 -> xs0
+              | None -> []))
+   | None -> (match items_of h v with
+              | Some xs -> xs
+              | None -> []))
+| _ -> (match items_of h v with
+        | Some xs -> xs
+        | None -> [])
+
+(** val eq_risk : program -> int -> heap -> value -> value -> bool **)
+
+let rec eq_risk p d h a b =
+  (fun fO fS n -> if n=0 then fO () else fS (n-1))
+    (fun _ -> true)
+    (fun d' ->
+    match a with
+    | VRef l ->
+      (match b with
+       | VRef m ->
+         (match oget h l with
+          | Some o ->
+            let (o0, xs) = o in
+            (match o0 with
+             | OClass c ->
+               (match oget h m with
+                | Some o1 ->
+                  let (o2, ys) = o1 in
+                  (match o2 with
+                   | OClass _ ->
+                     if match meta_of p c with
+                        | Some k -> k.m_tuple
+                        | None -> true
+                     then (&&) (nan_box h a) (nan_box h b)
+                     else (&&) (negb ((=) l m))
+                            (existsb (fun xy ->
+                              eq_risk p d' h (fst xy) (snd xy))
+                              (combine xs ys))
+                   | _ -> (&&) (nan_box h a) (nan_box h b))
+                | None -> (&&) (nan_box h a) (nan_box h b))
+             | _ -> (&&) (nan_box h a) (nan_box h b))
+          | None -> (&&) (nan_box h a) (nan_box h b))
+       | _ -> (&&) (nan_box h a) (nan_box h b))
+    | _ -> (&&) (nan_box h a) (nan_box h b))
+    d
+
+(** val nan_count : heap -> value list -> int **)
+
+let nan_count h xs =
+  length (filter (nan_in depth h) xs)
+
+(** val is_keyed : heap -> value -> bool **)
+
+let is_keyed h = function
+| VRef l ->
+  (match oget h l with
+   | Some o ->
+     let (o0, _) = o in
+     (match o0 with
+      | ODict -> true
+      | OSet -> true
+      | _ -> false)
+   | None -> false)
+| _ -> false
+
+(** val nan_blocked : program -> heap -> prim -> value list -> bool **)
+
+let nan_blocked p h op vs =
+  match op with
+  | PDict ->
+    (<=) (Stdlib.Int.succ (Stdlib.Int.succ 0))
+      (nan_count h (map fst (pairs vs)))
+  | PSet -> (<=) (Stdlib.Int.succ (Stdlib.Int.succ 0)) (nan_count h vs)
+  | PGetItem ->
+    (match vs with
+     | [] -> false
+     | c :: l ->
+       (match l with
+        | [] -> false
+        | k :: _ ->
+          (&&) ((&&) (is_keyed h c) (nan_in depth h k)) (nan_items h c)))
+  | PSetItem ->
+    (match vs with
+     | [] -> false
+     | c :: l ->
+       (match l with
+        | [] -> false
+        | k :: _ ->
+          (&&) ((&&) (is_keyed h c) (nan_in depth h k)) (nan_items h c)))
+  | PDelItem ->
+    (match vs with
+     | [] -> false
+     | c :: l ->
+       (match l with
+        | [] -> false
+        | k :: _ ->
+          (&&) ((&&) (is_keyed h c) (nan_in depth h k)) (nan_items h c)))
+  | PContains ->
+    (match vs with
+     | [] -> false
+     | x :: l ->
+       (match l with
+        | [] -> false
+        | c :: l0 ->
+          (match l0 with
+           | [] -> (&&) (nan_in depth h x) (nan_items h c)
+           | _ :: _ -> false)))
+  | PBin _ ->
+    (match vs with
+     | [] -> false
+     | a :: l ->
+       (match l with
+        | [] -> false
+        | b :: l0 ->
+          (match l0 with
+           | [] ->
+             (&&) ((&&) (is_keyed h a) (is_keyed h b))
+               ((<=) (Stdlib.Int.succ (Stdlib.Int.succ 0))
+                 (nan_count h (app (dict_keys_of h a) (dict_keys_of h b))))
+           | _ :: _ -> false)))
+  | PCmp op0 ->
+    (match op0 with
+     | Eq0 ->
+       (match vs with
+        | [] -> false
+        | a :: l ->
+          (match l with
+           | [] -> false
+           | b :: l0 ->
+             (match l0 with
+              | [] -> eq_risk p depth h a b
+              | _ :: _ -> false)))
+     | NotEq ->
+       (match vs with
+        | [] -> false
+        | a :: l ->
+          (match l with
+           | [] -> false
+           | b :: l0 ->
+             (match l0 with
+              | [] -> eq_risk p depth h a b
+              | _ :: _ -> false)))
+     | _ ->
+       (match vs with
+        | [] -> false
+        | a :: l ->
+          (match l with
+           | [] -> false
+           | b :: l0 ->
+             (match l0 with
+              | [] -> (&&) (nan_box h a) (nan_box h b)
+              | _ :: _ -> false))))
+  | PSetOf ->
+    (match vs with
+     | [] -> false
+     | a :: l ->
+       (match l with
+        | [] ->
+          (match items_of h a with
+           | Some xs ->
+             (<=) (Stdlib.Int.succ (Stdlib.Int.succ 0)) (nan_count h xs)
+           | None -> false)
+        | _ :: _ -> false))
+  | PSorted -> (match vs with
+                | [] -> false
+                | a :: _ -> nan_boxes h a)
+  | PSortBy -> (match vs with
+                | [] -> false
+                | ks :: _ -> nan_boxes h ks)
+  | PMin ->
+    (match vs with
+     | [] ->
+       (<=) (Stdlib.Int.succ (Stdlib.Int.succ 0))
+         (length (filter (nan_box h) vs))
+     | a :: _ -> nan_boxes h a)
+  | PMax ->
+    (match vs with
+     | [] ->
+       (<=) (Stdlib.Int.succ (Stdlib.Int.succ 0))
+         (length (filter (nan_box h) vs))
+     | a :: _ -> nan_boxes h a)
+  | PMinBy -> (match vs with
+               | [] -> false
+               | ks :: _ -> nan_boxes h ks)
+  | PMaxBy -> (match vs with
+               | [] -> false
+               | ks :: _ -> nan_boxes h ks)
+  | PRemove ->
+    (match vs with
+     | [] -> false
+     | c :: l ->
+       (match l with
+        | [] -> false
+        | x :: _ -> (&&) (nan_in depth h x) (nan_items h c)))
+  | PIndexOf ->
+    (match vs with
+     | [] -> false
+     | c :: l ->
+       (match l with
+        | [] -> false
+        | x :: _ -> (&&) (nan_in depth h x) (nan_items h c)))
+  | PCount ->
+    (match vs with
+     | [] -> false
+     | c :: l ->
+       (match l with
+        | [] -> false
+        | x :: _ -> (&&) (nan_in depth h x) (nan_items h c)))
+  | PSort ->
+    (match vs with
+     | [] -> false
+     | a :: l ->
+       (match l with
+        | [] -> nan_boxes h a
+        | ks :: l0 ->
+          (match l0 with
+           | [] -> nan_boxes h a
+           | _ :: l1 ->
+             (match l1 with
+              | [] -> nan_boxes h ks
+              | _ :: _ -> nan_boxes h a))))
+  | PDGet ->
+    (match vs with
+     | [] -> false
+     | c :: l ->
+       (match l with
+        | [] -> false
+        | k :: _ ->
+          (&&) ((&&) (is_keyed h c) (nan_in depth h k)) (nan_items h c)))
+  | PDPop ->
+    (match vs with
+     | [] -> false
+     | c :: l ->
+       (match l with
+        | [] -> false
+        | k :: _ ->
+          (&&) ((&&) (is_keyed h c) (nan_in depth h k)) (nan_items h c)))
+  | PSetDefault ->
+    (match vs with
+     | [] -> false
+     | c :: l ->
+       (match l with
+        | [] -> false
+        | k :: _ ->
+          (&&) ((&&) (is_keyed h c) (nan_in depth h k)) (nan_items h c)))
+  | PUpdate ->
+    (match vs with
+     | [] -> false
+     | a :: l ->
+       (match l with
+        | [] -> false
+        | b :: l0 ->
+          (match l0 with
+           | [] ->
+             (<=) (Stdlib.Int.succ (Stdlib.Int.succ 0))
+               (nan_count h (app (dict_keys_of h a) (dict_keys_of h b)))
+           | _ :: _ -> false)))
+  | PAdd ->
+    (match vs with
+     | [] -> false
+     | c :: l ->
+       (match l with
+        | [] -> false
+        | k :: _ ->
+          (&&) ((&&) (is_keyed h c) (nan_in depth h k)) (nan_items h c)))
+  | PDiscard ->
+    (match vs with
+     | [] -> false
+     | c :: l ->
+       (match l with
+        | [] -> false
+        | k :: _ ->
+          (&&) ((&&) (is_keyed h c) (nan_in depth h k)) (nan_items h c)))
+  | PSRemove ->
+    (match vs with
+     | [] -> false
+     | c :: l ->
+       (match l with
+        | [] -> false
+        | k :: _ ->
+          (&&) ((&&) (is_keyed h c) (nan_in depth h k)) (nan_items h c)))
+  | PUnion ->
+    (match vs with
+     | [] -> false
+     | a :: l ->
+       (match l with
+        | [] -> false
+        | b :: l0 ->
+          (match l0 with
+           | [] ->
+             (<=) (Stdlib.Int.succ (Stdlib.Int.succ 0))
+               (nan_count h (app (dict_keys_of h a) (dict_keys_of h b)))
+           | _ :: _ -> false)))
+  | PInter ->
+    (match vs with
+     | [] -> false
+     | a :: l ->
+       (match l with
+        | [] -> false
+        | b :: l0 ->
+          (match l0 with
+           | [] ->
+             (<=) (Stdlib.Int.succ (Stdlib.Int.succ 0))
+               (nan_count h (app (dict_keys_of h a) (dict_keys_of h b)))
+           | _ :: _ -> false)))
+  | PDiff ->
+    (match vs with
+     | [] -> false
+     | a :: l ->
+       (match l with
+        | [] -> false
+        | b :: l0 ->
+          (match l0 with
+           | [] ->
+             (<=) (Stdlib.Int.succ (Stdlib.Int.succ 0))
+               (nan_count h (app (dict_keys_of h a) (dict_keys_of h b)))
+           | _ :: _ -> false)))
+  | PSymDiff ->
+    (match vs with
+     | [] -> false
+     | a :: l ->
+       (match l with
+        | [] -> false
+        | b :: l0 ->
+          (match l0 with
+           | [] ->
+             (<=) (Stdlib.Int.succ (Stdlib.Int.succ 0))
+               (nan_count h (app (dict_keys_of h a) (dict_keys_of h b)))
+           | _ :: _ -> false)))
+  | PSubset ->
+    (match vs with
+     | [] -> false
+     | a :: l ->
+       (match l with
+        | [] -> false
+        | b :: l0 ->
+          (match l0 with
+           | [] ->
+             (<=) (Stdlib.Int.succ (Stdlib.Int.succ 0))
+               (nan_count h (app (dict_keys_of h a) (dict_keys_of h b)))
+           | _ :: _ -> false)))
+  | PDisjoint ->
+    (match vs with
+     | [] -> false
+     | a :: l ->
+       (match l with
+        | [] -> false
+        | b :: l0 ->
+          (match l0 with
+           | [] ->
+             (<=) (Stdlib.Int.succ (Stdlib.Int.succ 0))
+               (nan_count h (app (dict_keys_of h a) (dict_keys_of h b)))
+           | _ :: _ -> false)))
+  | _ -> false
+
+(** val eval_prim :
+    program -> prim -> value list -> heap -> (value * heap) outcome **)
+
+let eval_prim p op vs h =
+  if nan_blocked p h op vs then Stuck else eval_prim_raw p op vs h
 
 (** val method_of : program -> int -> int -> int option **)
 
