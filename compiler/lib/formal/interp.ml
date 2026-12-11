@@ -681,6 +681,39 @@ let gen_try_table : (int, int list) Hashtbl.t = Hashtbl.create 8
 let has_yield (s : stmt) = exists_stmt (fun (s : stmt) -> match s.s with Yield _ | YieldFrom _ -> true | (Assign _ | SetField _ | SetIndex _ | AugLocal _ | AugField _ | AugIndex _ | Unpack _ | ExprStmt _ | If _ | While _ | ForRange _ | ForList _ | ForIter _ | Return _ | Break | Continue | Pass | Raise _ | Try _ | With _ | Await _ | SuperInit | BaseInit _) -> false) s
 let body_yields (b : stmt list) = List.exists has_yield b
 
+(* A body whose call makes a generator of its own: it yields, or it returns a call of a
+   generator function (the form of an overridden generator method, or a nested one) *)
+let rec fresh_gen_body (b : stmt list) =
+  body_yields b
+  || (match[@warning "-4"] b with
+      | [ { s = Return (Some { e = Call ((Func f | Generic (f, _)), _, _); _ }); _ } ] -> f.generator <> None || fresh_gen_body f.body
+      | _ -> false)
+
+(* The locals assigned once, to a local def of a generator function (anywhere in the program,
+   its nested functions too): a call of one makes a generator of its own *)
+let gen_locals : (int, func option) Hashtbl.t = Hashtbl.create 16
+
+let scan_gen_locals (funcs : func list) (meths : meth list) =
+  Hashtbl.reset gen_locals;
+  let seen : func list ref = ref [] in   (* by identity: the records are cyclic *)
+  let note (v : var) (f : func option) =
+    match Hashtbl.find_opt gen_locals v.vid with
+    | None -> Hashtbl.replace gen_locals v.vid f
+    | Some _ -> Hashtbl.replace gen_locals v.vid None in
+  let rec body (b : stmt list) =
+    List.iter (iter_stmt (fun (s : stmt) ->
+        match[@warning "-4"] s.s with
+        | Assign (v, { e = Closure f; _ }) when f.generator <> None || fresh_gen_body f.body -> note v (Some f)
+        | Assign (v, _) -> note v None
+        | Unpack (vs, _) -> List.iter (fun v -> note v None) vs
+        | _ -> ())) b;
+    List.iter (iter_expr (fun (x : expr) ->
+        match[@warning "-4"] x.e with
+        | Closure f when not (List.memq f !seen) -> seen := f :: !seen; body f.body
+        | _ -> ())) (block_exprs b) in
+  List.iter (fun (f : func) -> if not (List.memq f !seen) then (seen := f :: !seen; body f.body)) funcs;
+  List.iter (fun (m : meth) -> body m.mbody) meths
+
 let gen_store_mark = F.ExprStmt (F.X (F.XPrim F.PTuple, [ F.Str (List.map Char.code [ '\000'; 'g'; 's' ]) ]))
 
 let spill ctx pre e = if pure e then e else (let t = fresh ctx in push pre (F.Assign (t, e)); F.Local t)
@@ -4353,62 +4386,8 @@ and stmt env ctx (s : stmt) : F.stmt list =
     (* a generator made for the loop alone: CPython closes it as the loop is left (break,
        return, an exception), when nothing holds it any more; one inside an iterator made for
        the loop (map, zip, enumerate) too, as that is dropped (its sources the last first) *)
-    let rec closers (x : expr) (v : F.expr) =
-      match[@warning "-4"] x.e with
-      | Call ((Func f | Generic (f, _)), _, _) when f.generator <> None || body_yields f.body -> [ v ]
-      | Call ((Method m | GenericMethod (m, _) | Super m), _, _) when body_yields m.mbody -> [ v ]
-      | Call (Builtin { bk = IterOp (("map" | "zip" | "enumerate" | "filter" | "filter_true") as k); _ }, args, _) ->
-        let srcs = match k with "map" | "filter" -> List.tl args | "enumerate" -> [ List.hd args ] | _ -> args in
-        List.concat (List.rev (List.mapi (fun i a -> closers a (xp F.PGetItem [ v; int (4 + i) ])) srcs))
-      | Int _
-      | Float _
-      | Bool _
-      | Str _
-      | None_
-      | Local _
-      | Const _
-      | Self
-      | Field _
-      | Call _
-      | Arith _
-      | Neg _
-      | Not _
-      | Compare _
-      | Chain _
-      | And _
-      | Or _
-      | IfExp _
-      | Index _
-      | ListLit _
-      | TupleLit _
-      | Pack _
-      | Format _
-      | ToFloat _
-      | Widen _
-      | ToUnion _
-      | WidenUnion _
-      | UnionCast _
-      | UnionGet _
-      | IsInstance _
-      | InstanceOf _
-      | NarrowedAs _
-      | TypeOf _
-      | TypeRef _
-      | Closure _
-      | FuncRef _
-      | GenericRef _
-      | BoundMethod _
-      | NotNone _
-      | HasField _
-      | CallValue _
-      | Truth _
-      | IsNone _
-      | Operator _
-      | EnumMember _
-      | Comp _
-      | Bytes _ -> [] in
     (* what that close raises is reported as ignored (stderr) and dropped *)
-    (match closers x t with
+    (match loop_closers x t with
      | [] -> fin [ lp ]
      | gs -> fin [ F.Try ([ lp ], [], [], List.map (fun g -> F.Try (gen_close ctx g, [ ([ xb "BaseException" ], []) ], [], [])) gs) ])
   | Return x -> (
@@ -4490,6 +4469,67 @@ and stmt env ctx (s : stmt) : F.stmt list =
     let f = init_fn env (canon m.mcls) in
     let call = ordered env ctx pre (fun xs -> F.Call (F.Func f, self :: xs)) xs order None in
     fin [ F.ExprStmt call ]
+
+and fresh_gen_meth (m : meth) = fresh_gen_body m.mbody
+
+(* The generators a loop over [x] (its iterator [v]) closes as it is left: one made for the loop
+   alone, or inside an iterator made for it (map, zip, enumerate), its sources the last first *)
+and loop_closers (x : expr) (v : F.expr) =
+  match[@warning "-4"] x.e with
+  | Call ((Func f | Generic (f, _)), _, _) when f.generator <> None || body_yields f.body -> [ v ]
+  | Call ((Method m | GenericMethod (m, _)), _, _) when List.for_all fresh_gen_meth (m :: m.moverrides) -> [ v ]
+  | Call (Super m, _, _) when fresh_gen_meth m -> [ v ]
+  | CallValue ({ e = Local f; _ }, _, _) when (match Hashtbl.find_opt gen_locals f.vid with Some (Some _) -> true | _ -> false) -> [ v ]
+  | Call (Builtin { bk = IterOp (("map" | "zip" | "enumerate" | "filter" | "filter_true") as k); _ }, args, _) ->
+    let srcs = match k with "map" | "filter" -> List.tl args | "enumerate" -> [ List.hd args ] | _ -> args in
+    List.concat (List.rev (List.mapi (fun i a -> loop_closers a (xp F.PGetItem [ v; int (4 + i) ])) srcs))
+  | Int _
+  | Float _
+  | Bool _
+  | Str _
+  | None_
+  | Local _
+  | Const _
+  | Self
+  | Field _
+  | Call _
+  | Arith _
+  | Neg _
+  | Not _
+  | Compare _
+  | Chain _
+  | And _
+  | Or _
+  | IfExp _
+  | Index _
+  | ListLit _
+  | TupleLit _
+  | Pack _
+  | Format _
+  | ToFloat _
+  | Widen _
+  | ToUnion _
+  | WidenUnion _
+  | UnionCast _
+  | UnionGet _
+  | IsInstance _
+  | InstanceOf _
+  | NarrowedAs _
+  | TypeOf _
+  | TypeRef _
+  | Closure _
+  | FuncRef _
+  | GenericRef _
+  | BoundMethod _
+  | NotNone _
+  | HasField _
+  | CallValue _
+  | Truth _
+  | IsNone _
+  | Operator _
+  | EnumMember _
+  | Comp _
+  | Bytes _ -> []
 
 and block env ctx (ss : stmt list) : F.stmt list = List.concat_map (stmt env ctx) ss
 
@@ -4773,14 +4813,22 @@ and gen_body env ctx ~np ~(wrap : F.stmt list) (body : stmt list) : F.stmt list 
         let e = expr env ctx pre x in
         emit (stmts_of pre @ [ F.Assign (t, e) ]);
         let lh = label () and lx = label () in
-        emit (jump lh);
-        start lh;
-        emit [ F.Assign (r, resume (F.Local t) F.None_);
-               F.If (xp F.PGetItem [ F.Local r; int 0 ], [], jump lx);
-               assign env ctx v (xp F.PGetItem [ F.Local r; int 1 ]) ];
-        loop lx lh body;
-        emit (jump lh);
-        start lx
+        let run () =
+          start lh;
+          emit [ F.Assign (r, resume (F.Local t) F.None_);
+                 F.If (xp F.PGetItem [ F.Local r; int 0 ], [], jump lx);
+                 assign env ctx v (xp F.PGetItem [ F.Local r; int 1 ]) ];
+          loop lx lh body;
+          emit (jump lh);
+          start lx in
+        (match loop_closers x (F.Local t) with
+         | [] -> emit (jump lh); run ()
+         | gs ->
+           (* a generator made for the loop alone: closed as the loop is left, however (CPython's,
+              as the loop drops it; an ended one runs nothing), what that close raises dropped *)
+           try_region (fun () -> emit (jump lh); run ()) (fun _ -> [])
+             (fun () -> List.map (fun g -> F.Try (gen_close ctx g, [ ([ xb "BaseException" ], []) ], [], [])) gs)
+             (fun () -> []))
       | Try (b, hs, o, f) when f <> [] && (hs <> [] || o <> []) ->
         (* try/except/else/finally: the finally around a try/except/else *)
         comp { st with s = Try ([ { st with s = Try (b, hs, o, []) } ], [], [], f) }
@@ -5721,6 +5769,7 @@ let run (p : program) : string * outcome =
          | BaseInit _ -> List.exists bare (sub_blocks s)) b in
      List.exists (fun (f : func) -> bare f.body) (program_funcs p)
      || List.exists (fun (c : cls) -> List.exists (fun (m : meth) -> bare m.mbody) c.methods) (program_classes p));
+  scan_gen_locals (program_funcs p) (List.concat_map (fun (c : cls) -> c.methods) (program_classes p));
   let result =
     try
       let entry = match List.find_opt (fun (f : func) -> f.name = "$start") (program_funcs p) with
@@ -5792,7 +5841,13 @@ let run (p : program) : string * outcome =
         let left_in_try (h : F.heap) =
           List.exists (fun (o : F.obj) -> match[@warning "-4"] o with
               | F.OList _, F.VFun (f, _) :: F.VInt k :: _ ->
-                (match Hashtbl.find_opt gen_try_table f with Some ks -> List.mem (Z.to_int k) ks | None -> false)
+                (match Hashtbl.find_opt gen_try_table f with
+                 | Some ks ->
+                   let left = List.mem (Z.to_int k) ks in
+                   if left && Sys.getenv_opt "SNAKEHEAD_INTERP_DUMP" <> None then
+                     prerr_endline (Printf.sprintf "left suspended: f%d at %s" f (Z.to_string k));
+                   left
+                 | None -> false)
               | _ -> false) (List.map (fun (t, v) -> (t, F.vlist v)) (F.vlist h.F.ostore)) in
         let closed_late = Not_run "a generator left suspended inside a try (CPython runs its handlers or finally when it is collected)" in
         (match F.call fp F.no_opq max_int entry [] F.empty_heap with
