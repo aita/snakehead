@@ -944,7 +944,9 @@ let note_context env ctx ~over (x : F.expr) : F.stmt list =
   let fresh_one = if over then F.Bool true else xp F.PNot [ xp F.PContains [ x; cs ] ] in
   [ F.If (F.And (xp (F.PCmp F.Gt0) [ n; F.Int Z.zero ], fresh_one),
           [ F.Assign (top, xp F.PGetItem [ st; F.Int Z.minus_one ]);
-            F.If (xp F.PIs [ F.Local top; x ], [], [ F.ExprStmt (xp F.PSetItem [ cs; x; F.Local top ]) ]) ], []) ]
+            (* None: a generator's finally run with no exception, where nothing was handled *)
+            F.If (F.Or (xp F.PIs [ F.Local top; x ], xp F.PIs [ F.Local top; F.None_ ]), [],
+                  [ F.ExprStmt (xp F.PSetItem [ cs; x; F.Local top ]) ]) ], []) ]
 
 (* A handler's body (or a finally run for an exception [x]) with [x] being handled: pushed,
    popped however the body ends; an exception leaving it gets [x] as its context. *)
@@ -4241,8 +4243,10 @@ and stmt env ctx (s : stmt) : F.stmt list =
     | [] when !track_context ->
       (* the innermost exception being handled, from a function a handler called *)
       let st = F.Global (handling_global env) in
-      [ F.If (xp (F.PCmp F.Gt0) [ xp F.PLen [ st ]; int 0 ], [ raise_ (xp F.PGetItem [ st; int (-1) ]) ],
-              [ raise_ (new_exc "RuntimeError" [ str "No active exception to reraise" ]) ]) ]
+      let top = fresh ctx in
+      [ F.Assign (top, F.IfExp (xp (F.PCmp F.Gt0) [ xp F.PLen [ st ]; int 0 ], xp F.PGetItem [ st; int (-1) ], F.None_));
+        F.If (xp F.PIs [ F.Local top; F.None_ ], [ raise_ (new_exc "RuntimeError" [ str "No active exception to reraise" ]) ],
+              [ raise_ (F.Local top) ]) ]
     | [] -> [ raise_ (F.X (F.XCurExc, [])) ])
   | Try (b, hs, o, f) ->
     let handler (h : handler) =
@@ -4345,12 +4349,32 @@ and drain ctx pre (g : F.expr) =
 and gen_body env ctx ~np ~(wrap : F.stmt list) (body : stmt list) : F.stmt list =
   let g = F.Local 0 and mode = F.Local 1 and value = F.Local 2 in
   let pc = fresh ctx and susp = fresh ctx in
+  (* __context__: the generator's frame has its own exceptions being handled (gh, innermost
+     last), on top of the caller's while it runs (from base on), taken off as it suspends; the
+     number of them is known at each point (hdepth: the handlers and finallys that yield
+     around it) *)
+  let tc = !track_context in
+  let gh = if tc then fresh ctx else 0 and base = if tc then fresh ctx else 0 in
+  let hdepth = ref 0 in
+  let hst = F.Global (handling_global env) in
+  let trunc d = if not tc then [] else
+      [ F.ExprStmt (xp F.PDelSlice [ F.Local gh; int d; F.None_; F.None_ ]);
+        F.ExprStmt (xp F.PDelSlice [ hst; xp (F.PBin F.Add) [ F.Local base; int d ]; F.None_; F.None_ ]) ] in
+  let hpush x = if not tc then [] else [ F.ExprStmt (xp F.PAppend [ F.Local gh; x ]); F.ExprStmt (xp F.PAppend [ hst; x ]) ] in
+  let hpop () = if not tc then [] else [ F.ExprStmt (xp F.PPop [ F.Local gh ]); F.ExprStmt (xp F.PPop [ hst ]) ] in
+  (* what throw() raises in the frame gets the frame's own innermost one as its context *)
+  let chain x =
+    if not tc then [] else
+      let t = fresh ctx in
+      [ F.If (xp (F.PCmp F.Gt0) [ xp F.PLen [ F.Local gh ]; int 0 ],
+              [ F.Assign (t, xp F.PGetItem [ F.Local gh; int (-1) ]);
+                F.If (xp F.PIs [ F.Local t; x ], [], [ F.ExprStmt (xp F.PSetItem [ F.Global (contexts_global env); x; F.Local t ]) ]) ], []) ] in
   (* blocks, each in a region: the trys (by number) around it, innermost first *)
   let blocks : (int, F.stmt list * int list) Hashtbl.t = Hashtbl.create 8 in
   let trys : (int, int list * ((F.exc list * F.stmt list) list) * F.stmt list) Hashtbl.t = Hashtbl.create 4 in
   let region = ref [] and ntry = ref 0 in
   let cur = ref (List.rev wrap) and cur_id = ref 0 and cur_region = ref [] and next = ref 0 in
-  let loops = ref [] in
+  let loops = ref [] and loop_depths = ref [] in
   let emit ss = cur := List.rev_append ss !cur in
   let label () = incr next; !next in
   let jump l = [ F.Assign (pc, int l); F.Continue ] in
@@ -4359,11 +4383,13 @@ and gen_body env ctx ~np ~(wrap : F.stmt list) (body : stmt list) : F.stmt list 
     cur_id := l; cur := []; cur_region := !region in
   let finish e = [ F.ExprStmt (xp F.PSetItem [ g; int 1; int (-1) ]);
                    F.Return (Some (xp F.PTuple [ F.Bool false; (match e with Some e -> e | None -> F.None_) ])) ] in
+  (* leaving the handlers that yield inside the loop: they are done *)
+  let to_loop () = match !loop_depths with d :: _ when d < !hdepth -> trunc d | _ -> [] in
   let rec remap depth (st : F.stmt) : F.stmt list =
     let m d = List.concat_map (remap d) in
     match st with
-    | F.Break when depth = 0 -> (match !loops with (x, _) :: _ -> jump x | [] -> [ st ])
-    | F.Continue when depth = 0 -> (match !loops with (_, c) :: _ -> jump c | [] -> [ st ])
+    | F.Break when depth = 0 -> (match !loops with (x, _) :: _ -> to_loop () @ jump x | [] -> [ st ])
+    | F.Continue when depth = 0 -> (match !loops with (_, c) :: _ -> to_loop () @ jump c | [] -> [ st ])
     | F.Return e -> finish e
     | F.If (c, a, b) -> [ F.If (c, m depth a, m depth b) ]
     | F.While (c, b) -> [ F.While (c, m (depth + 1) b) ]
@@ -4389,7 +4415,7 @@ and gen_body env ctx ~np ~(wrap : F.stmt list) (body : stmt list) : F.stmt list 
            F.Return (Some (xp F.PTuple [ F.Bool true; v ])) ];
     start l;
     l in
-  let raise_thrown () = emit [ F.If (xp (F.PCmp F.Eq0) [ mode; int 1 ], [ raise_ value ], []) ] in
+  let raise_thrown () = emit [ F.If (xp (F.PCmp F.Eq0) [ mode; int 1 ], chain value @ [ raise_ value ], []) ] in
   let rec comp (st : stmt) =
     if not (has_yield st) then emit (List.concat_map (remap 0) (stmt env ctx st))
     else
@@ -4410,7 +4436,14 @@ and gen_body env ctx ~np ~(wrap : F.stmt list) (body : stmt list) : F.stmt list 
         let lh = label () and lx = label () in
         emit (jump lh);
         start lh;
-        emit [ F.Assign (r, resume_mode (F.Local t) (F.Local sm) (F.Local sv));
+        let step = F.Assign (r, resume_mode (F.Local t) (F.Local sm) (F.Local sv)) in
+        let step = if not tc then step else
+            (* thrown on, and raised by the generator delegated to: raised in this frame too *)
+            let ex = fresh ctx in
+            F.Try ([ step ], [ ([ xb "BaseException" ], F.Assign (ex, F.X (F.XCurExc, [])) ::
+                                                        [ F.If (xp (F.PCmp F.Eq0) [ F.Local sm; int 1 ], chain (F.Local ex), []);
+                                                          raise_ (F.Local ex) ]) ], [], []) in
+        emit [ step;
                F.If (xp F.PGetItem [ F.Local r; int 0 ], [],
                      (match var with Some x -> [ assign env ctx x (xp F.PGetItem [ F.Local r; int 1 ]) ] | None -> []) @ jump lx) ];
         ignore (suspend (xp F.PGetItem [ F.Local r; int 1 ]));
@@ -4543,7 +4576,13 @@ and gen_body env ctx ~np ~(wrap : F.stmt list) (body : stmt list) : F.stmt list 
           (fun () -> []) (fun () -> [])
           ~extra:(fun lafter ->
               start lfin;
+              (* run for an exception, that one is being handled meanwhile; else what was *)
+              emit (hpush (F.IfExp (xp (F.PCmp F.Eq0) [ F.Local act; int 1 ], F.Local fe,
+                                    F.IfExp (xp (F.PCmp F.Gt0) [ xp F.PLen [ hst ]; int 0 ], xp F.PGetItem [ hst; int (-1) ], F.None_))));
+              incr hdepth;
               List.iter comp f;
+              decr hdepth;
+              emit (hpop ());
               emit [ F.If (xp (F.PCmp F.Eq0) [ F.Local act; int 1 ], [ raise_ (F.Local fe) ], []) ];
               emit (jump lafter))
       | Try (b, hs, o, f) ->
@@ -4572,7 +4611,11 @@ and gen_body env ctx ~np ~(wrap : F.stmt list) (body : stmt list) : F.stmt list 
                   start lh;
                   let saved = ctx.handlers in
                   ctx.handlers <- hid :: saved;
+                  emit (hpush (F.Local hid));
+                  incr hdepth;
                   List.iter comp h.hbody;
+                  decr hdepth;
+                  emit (hpop ());
                   ctx.handlers <- saved;
                   emit (jump lafter)) (List.rev !later))
       | With (m, var, _, exit, body) ->
@@ -4621,7 +4664,12 @@ and gen_body env ctx ~np ~(wrap : F.stmt list) (body : stmt list) : F.stmt list 
     body ();
     emit (jump lend);
     region := List.tl !region;
-    let hs' = handlers lafter in
+    let d = !hdepth in
+    let hs' = List.map (fun (c, h) ->
+        if not tc then (c, h) else
+          (* caught here: what left the handlers inside gets its context, which are done *)
+          let ex = fresh ctx in
+          (c, (F.Assign (ex, F.X (F.XCurExc, [])) :: note_context env ctx ~over:false (F.Local ex)) @ trunc d @ h)) (handlers lafter) in
     let fin = fin () in
     Hashtbl.replace trys t (!region, hs', fin);
     extra lafter;
@@ -4633,8 +4681,10 @@ and gen_body env ctx ~np ~(wrap : F.stmt list) (body : stmt list) : F.stmt list 
     start lafter
   and loop lx lc b =
     loops := (lx, lc) :: !loops;
+    loop_depths := !hdepth :: !loop_depths;
     List.iter comp b;
-    loops := List.tl !loops in
+    loops := List.tl !loops;
+    loop_depths := List.tl !loop_depths in
   List.iter comp body;
   emit (finish None);
   start (-1);
@@ -4682,19 +4732,43 @@ and gen_body env ctx ~np ~(wrap : F.stmt list) (body : stmt list) : F.stmt list 
   gen_try_states := in_try;
   let state = xp F.PGetItem [ g; int 1 ] in
   (* -2 while it runs *)
-  [ F.If (xp (F.PCmp F.Eq0) [ state; int (-2) ], [ raise_ (new_exc "ValueError" [ str "generator already executing" ]) ], []);
+  (if not tc then [] else
+     (* what throw() raises gets a context only from the frame (chain), never as an exception
+        the runtime raised does: its context decided *)
+     let cs = F.Global (contexts_global env) in
+     [ F.If (F.And (xp (F.PCmp F.Eq0) [ mode; int 1 ], xp F.PNot [ xp F.PContains [ value; cs ] ]),
+             [ F.ExprStmt (xp F.PSetItem [ cs; value; F.None_ ]) ], []) ])
+  @ [ F.If (xp (F.PCmp F.Eq0) [ state; int (-2) ], [ raise_ (new_exc "ValueError" [ str "generator already executing" ]) ], []);
     F.If (xp (F.PCmp F.Eq0) [ state; int 0 ],
           [ F.ExprStmt (xp F.PExtend [ g; F.ListLit (F.TNone, List.init (max 0 (n - 3 - np)) (fun _ -> F.None_)) ]) ], []);
     (* thrown into a generator not started or finished: it ends, the exception raised *)
     F.If (F.And (xp (F.PCmp F.Eq0) [ mode; int 1 ], F.Or (xp (F.PCmp F.Eq0) [ state; int 0 ], xp (F.PCmp F.Eq0) [ state; int (-1) ])),
           [ F.ExprStmt (xp F.PSetItem [ g; int 1; int (-1) ]); raise_ value ], []) ]
   @ List.init (n - 3) (fun i -> F.Assign (i + 3, xp F.PGetItem [ g; int (i + 3) ]))
-  @ [ F.If (xp (F.PCmp F.Eq0) [ state; int (-1) ], [ F.Return (Some (xp F.PTuple [ F.Bool false; F.None_ ])) ], []);
-      F.Assign (pc, state);
+  @ [ F.If (xp (F.PCmp F.Eq0) [ state; int (-1) ], [ F.Return (Some (xp F.PTuple [ F.Bool false; F.None_ ])) ], []) ]
+  @ (if not tc then [] else
+       [ F.If (xp (F.PCmp F.Eq0) [ state; int 0 ], [ F.Assign (gh, F.ListLit (F.TNone, [])) ], []);
+         F.Assign (base, xp F.PLen [ hst ]);
+         F.ExprStmt (xp F.PExtend [ hst; F.Local gh ]) ])
+  @ [ F.Assign (pc, state);
       F.Assign (susp, F.Bool false);
       F.ExprStmt (xp F.PSetItem [ g; int 1; int (-2) ]);
-      F.Try ([ F.While (F.Bool true, dispatch [] ~outer:true) ],
-             [ ([ xb "BaseException" ], [ F.ExprStmt (xp F.PSetItem [ g; int 1; int (-1) ]); raise_ (F.X (F.XCurExc, [])) ]) ], [], []) ]
+      (let ex = fresh ctx in
+       let rt = fresh ctx in
+       F.Try ([ F.Try ([ F.While (F.Bool true, dispatch [] ~outer:true) ],
+                       (* PEP 479: a StopIteration leaving the body is a RuntimeError, with it
+                          as its cause and context *)
+                       [ ([ xb "StopIteration" ],
+                          [ F.Assign (ex, F.X (F.XCurExc, []));
+                            F.ExprStmt (xp F.PSetItem [ g; int 1; int (-1) ]);
+                            F.Assign (rt, new_exc "RuntimeError" [ str "generator raised StopIteration" ]);
+                            F.ExprStmt (xp F.PSetItem [ F.Global (causes_global env); F.Local rt; F.Local ex ]) ]
+                          @ (if tc then [ F.ExprStmt (xp F.PSetItem [ F.Global (contexts_global env); F.Local rt; F.Local ex ]) ] else [])
+                          @ [ raise_ (F.Local rt) ]);
+                         ([ xb "BaseException" ],
+                          (F.Assign (ex, F.X (F.XCurExc, [])) :: (if tc then note_context env ctx ~over:false (F.Local ex) else []))
+                          @ [ F.ExprStmt (xp F.PSetItem [ g; int 1; int (-1) ]); raise_ (F.Local ex) ]) ], [], []) ],
+              [], [], if tc then [ F.ExprStmt (xp F.PDelSlice [ hst; F.Local base; F.None_; F.None_ ]) ] else [])) ]
 
 (* The function running a class's __init__ on an object (the object first). *)
 and init_fn ?(targs = []) env (c : cls) =
@@ -4757,9 +4831,6 @@ let func_body env ctx ~(caps : var list) (params : var list) (body : stmt list) 
 
 (* A generator's resume function (gen_body), its locals set out as func_body's. *)
 let gen_func env ctx ~(caps : var list) (params : var list) (body : stmt list) =
-  (* a generator's frame keeps its own exceptions being handled (and throw() sets the
-     context from it): not modelled *)
-  if !track_context then outside "__context__ in a program with generators";
   List.iter (fun v -> ignore (local ctx v)) caps;
   List.iter (fun v -> ignore (local ctx v)) params;
   let np = ctx.n - 3 in
