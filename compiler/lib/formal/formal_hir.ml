@@ -8285,6 +8285,221 @@ let hash_tuple hs =
          Big_int_Z.unit_big_int))))))))))))))))))))))))))))))
   else signed64 acc0
 
+(** val hash_frozenset : Big_int_Z.big_int list -> Big_int_Z.big_int **)
+
+let hash_frozenset hs =
+  let shuffle = fun x ->
+    let x0 = u64 x in
+    u64
+      (Z.mul
+        (Z.coq_lxor
+          (Z.coq_lxor x0
+            ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+            ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+            ((fun p -> Big_int_Z.shift_left_big_int p 1)
+            ((fun p -> Big_int_Z.shift_left_big_int p 1)
+            ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+            ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+            ((fun p -> Big_int_Z.shift_left_big_int p 1)
+            ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+            ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+            ((fun p -> Big_int_Z.shift_left_big_int p 1)
+            ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+            ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+            ((fun p -> Big_int_Z.shift_left_big_int p 1)
+            ((fun p -> Big_int_Z.shift_left_big_int p 1)
+            ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+            ((fun p -> Big_int_Z.shift_left_big_int p 1)
+            ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+            ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+            ((fun p -> Big_int_Z.shift_left_big_int p 1)
+            ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+            ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+            ((fun p -> Big_int_Z.shift_left_big_int p 1)
+            ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+            ((fun p -> Big_int_Z.shift_left_big_int p 1)
+            ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+            ((fun p -> Big_int_Z.shift_left_big_int p 1)
+            Big_int_Z.unit_big_int)))))))))))))))))))))))))))
+          (u64
+            (Z.shiftl x0 ((fun p -> Big_int_Z.shift_left_big_int p 1)
+              ((fun p -> Big_int_Z.shift_left_big_int p 1)
+              ((fun p -> Big_int_Z.shift_left_big_int p 1)
+              ((fun p -> Big_int_Z.shift_left_big_int p 1)
+              Big_int_Z.unit_big_int)))))))
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        Big_int_Z.unit_big_int))))))))))))))))))))))))))))))))
+  in
+  let acc =
+    fold_left (fun acc x -> Z.coq_lxor acc (shuffle x)) hs
+      Big_int_Z.zero_big_int
+  in
+  let acc0 =
+    Z.coq_lxor acc
+      (u64
+        (Z.mul (Z.add (Z.of_nat (length hs)) Big_int_Z.unit_big_int)
+          ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+          ((fun p -> Big_int_Z.shift_left_big_int p 1)
+          ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+          ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+          ((fun p -> Big_int_Z.shift_left_big_int p 1)
+          ((fun p -> Big_int_Z.shift_left_big_int p 1)
+          ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+          ((fun p -> Big_int_Z.shift_left_big_int p 1)
+          ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+          ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+          ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+          ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+          ((fun p -> Big_int_Z.shift_left_big_int p 1)
+          ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+          ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+          ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+          ((fun p -> Big_int_Z.shift_left_big_int p 1)
+          ((fun p -> Big_int_Z.shift_left_big_int p 1)
+          ((fun p -> Big_int_Z.shift_left_big_int p 1)
+          ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+          ((fun p -> Big_int_Z.shift_left_big_int p 1)
+          ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+          ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+          ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+          ((fun p -> Big_int_Z.shift_left_big_int p 1)
+          ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+          ((fun p -> Big_int_Z.shift_left_big_int p 1)
+          ((fun p -> Big_int_Z.shift_left_big_int p 1)
+          ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+          ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+          Big_int_Z.unit_big_int))))))))))))))))))))))))))))))))
+  in
+  let acc1 =
+    Z.coq_lxor acc0
+      (Z.coq_lxor
+        (Z.shiftr acc0
+          ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+          ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+          ((fun p -> Big_int_Z.shift_left_big_int p 1)
+          Big_int_Z.unit_big_int))))
+        (Z.shiftr acc0
+          ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+          ((fun p -> Big_int_Z.shift_left_big_int p 1)
+          ((fun p -> Big_int_Z.shift_left_big_int p 1)
+          ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+          Big_int_Z.unit_big_int))))))
+  in
+  let acc2 =
+    u64
+      (Z.add
+        (Z.mul acc1
+          ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+          ((fun p -> Big_int_Z.shift_left_big_int p 1)
+          ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+          ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+          ((fun p -> Big_int_Z.shift_left_big_int p 1)
+          ((fun p -> Big_int_Z.shift_left_big_int p 1)
+          ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+          ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+          ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+          ((fun p -> Big_int_Z.shift_left_big_int p 1)
+          ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+          ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+          ((fun p -> Big_int_Z.shift_left_big_int p 1)
+          ((fun p -> Big_int_Z.shift_left_big_int p 1)
+          ((fun p -> Big_int_Z.shift_left_big_int p 1)
+          ((fun p -> Big_int_Z.shift_left_big_int p 1)
+          Big_int_Z.unit_big_int)))))))))))))))))
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        Big_int_Z.unit_big_int))))))))))))))))))))))))))))))
+  in
+  if Z.eqb acc2 (Z.sub m64 Big_int_Z.unit_big_int)
+  then ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+         ((fun p -> Big_int_Z.shift_left_big_int p 1)
+         ((fun p -> Big_int_Z.shift_left_big_int p 1)
+         ((fun p -> Big_int_Z.shift_left_big_int p 1)
+         ((fun p -> Big_int_Z.shift_left_big_int p 1)
+         ((fun p -> Big_int_Z.shift_left_big_int p 1)
+         ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+         ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+         ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+         ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+         ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+         ((fun p -> Big_int_Z.shift_left_big_int p 1)
+         ((fun p -> Big_int_Z.shift_left_big_int p 1)
+         ((fun p -> Big_int_Z.shift_left_big_int p 1)
+         ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+         ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+         ((fun p -> Big_int_Z.shift_left_big_int p 1)
+         ((fun p -> Big_int_Z.shift_left_big_int p 1)
+         ((fun p -> Big_int_Z.shift_left_big_int p 1)
+         ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+         ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+         ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+         ((fun p -> Big_int_Z.shift_left_big_int p 1)
+         ((fun p -> Big_int_Z.shift_left_big_int p 1)
+         ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+         ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+         ((fun p -> Big_int_Z.shift_left_big_int p 1)
+         ((fun p -> Big_int_Z.shift_left_big_int p 1)
+         ((fun p -> Big_int_Z.shift_left_big_int p 1)
+         Big_int_Z.unit_big_int)))))))))))))))))))))))))))))
+  else signed64 acc2
+
 (** val hash_val :
     program -> int -> heap -> value -> Big_int_Z.big_int option **)
 
@@ -8297,6 +8512,26 @@ let rec hash_val p d h v =
     | VBool b ->
       Some (if b then Big_int_Z.unit_big_int else Big_int_Z.zero_big_int)
     | VStr s -> Some (hash_str s)
+    | VRef l ->
+      (match oget h l with
+       | Some o ->
+         let (o0, vs) = o in
+         (match o0 with
+          | OSet ->
+            let hs = map (hash_val p d' h) vs in
+            if forallb (fun o1 ->
+                 match o1 with
+                 | Some _ -> true
+                 | None -> false) hs
+            then Some
+                   (hash_frozenset
+                     (flat_map (fun o1 ->
+                       match o1 with
+                       | Some z0 -> z0 :: []
+                       | None -> []) hs))
+            else None
+          | _ -> None)
+       | None -> None)
     | VFloat f -> hash_float p f
     | VTuple vs ->
       let hs = map (hash_val p d' h) vs in

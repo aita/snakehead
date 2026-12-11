@@ -1009,6 +1009,8 @@ val hash_str : int list -> Big_int_Z.big_int
 
 val hash_tuple : Big_int_Z.big_int list -> Big_int_Z.big_int
 
+val hash_frozenset : Big_int_Z.big_int list -> Big_int_Z.big_int
+
 val hash_val : program -> int -> heap -> value -> Big_int_Z.big_int option
 
 val sort_failed : heap -> ('a1 -> value) -> 'a1 list -> 'a2 outcome

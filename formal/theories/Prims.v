@@ -531,6 +531,15 @@ Definition hash_tuple (hs : list Z) : Z :=
   let acc := u64 (acc + Z.lxor (Z.of_nat (length hs)) (Z.lxor p5 3527539)) in
   if Z.eqb acc (m64 - 1) then 1546275796 else signed64 acc.
 
+(** a frozenset's: CPython's frozenset_hash, its items' hashes shuffled and xor-ed (no order) *)
+Definition hash_frozenset (hs : list Z) : Z :=
+  let shuffle (x : Z) := let x := u64 x in u64 (Z.lxor (Z.lxor x 89869747) (u64 (Z.shiftl x 16)) * 3644798167) in
+  let acc := fold_left (fun acc x => Z.lxor acc (shuffle x)) hs 0 in
+  let acc := Z.lxor acc (u64 ((Z.of_nat (length hs) + 1) * 1927868237)) in
+  let acc := Z.lxor acc (Z.lxor (Z.shiftr acc 11) (Z.shiftr acc 25)) in
+  let acc := u64 (acc * 69069 + 907133923) in
+  if Z.eqb acc (m64 - 1) then 590923713 else signed64 acc.
+
 Fixpoint hash_val (p : program) (d : nat) (h : heap) (v : value) {struct d} : option Z :=
   match d with
   | O => None
@@ -546,6 +555,16 @@ Fixpoint hash_val (p : program) (d : nat) (h : heap) (v : value) {struct d} : op
       if forallb (fun o => match o with Some _ => true | None => false end) hs
       then Some (hash_tuple (flat_map (fun o => match o with Some z => [z] | None => [] end) hs))
       else None
+    (* a set here is a frozenset: the checker takes no hash() of a set *)
+    | VRef l =>
+      match oget h l with
+      | Some (OSet, vs) =>
+        let hs := map (hash_val p d' h) vs in
+        if forallb (fun o => match o with Some _ => true | None => false end) hs
+        then Some (hash_frozenset (flat_map (fun o => match o with Some z => [z] | None => [] end) hs))
+        else None
+      | _ => None
+      end
     | _ => None
     end
   end.

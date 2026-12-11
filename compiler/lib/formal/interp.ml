@@ -1095,8 +1095,12 @@ and builtin env ctx pre (x : expr) (b : builtin) args order =
   | Hash t, _ when (let rec plain (t : ty) = match t with
                      | TInt | TBool | TFloat | TStr | TBytes -> true
                      | TTuple ts -> List.for_all plain ts
-                     | TTupleOf t -> plain t
+                     | TTupleOf t | TFrozenSet t -> plain t
                      | _ -> false in plain t) -> p F.PHash   (* CPython's (Prims.hash_val) *)
+  (* an Enum member's: its name's (Enum.__hash__); an int's or a str's value where the member is one *)
+  | Hash (TEnum e), [ _ ] when e.ekind <> EFlag ->
+    let field = match e.ekind with EPlain -> 0 | _ -> 1 in
+    xp F.PHash [ F.Field (List.hd (vs ()), enum_index env e, field) ]
   | AnyBox, [ a ] -> expr env ctx pre a
   | AnyIs TInt, [ a ] -> let v = spill ctx pre (expr env ctx pre a) in F.Or (type_test env TInt v, type_test env TBool v)
   | AnyIs t, [ a ] -> let v = spill ctx pre (expr env ctx pre a) in type_test env t v
@@ -1300,16 +1304,7 @@ and builtin env ctx pre (x : expr) (b : builtin) args order =
     push pre (F.If (test, [], [ raise_ (new_exc "TypeError" [ F.Format [ str ("expected " ^ name ^ ", got "); xp F.PTypeName [ v ] ] ]) ]));
     v
   | FrozenSetOf, [ a ] ->
-    (* a set underneath (its type keeps it from changing; a set is not printed); one that may
-       hold a float is not modelled (compiled code's ValueError of a nan) *)
-    let rec has_float (t : ty) = match t with
-      | TFloat | TAny -> true
-      | TList t | TSet t | TFrozenSet t | TTupleOf t | TOptional t | TIter t -> has_float t
-      | TTuple ts | TUnion ts -> List.exists has_float ts
-      | TDict (k, v) -> has_float k || has_float v
-      | TClass _ -> true
-      | _ -> false in
-    if has_float x.ty then outside "a frozenset that may hold a float";
+    (* a set underneath (its type keeps it from changing; a set is not printed) *)
     xp F.PSetOf [ expr env ctx pre a ]
   | RangeLast, _ -> (
     (* start + (stop - start - sign) // step * step: the last value range(start, stop, step) gives *)
