@@ -3571,7 +3571,7 @@ let run (p : program) : string * outcome =
                 (match Hashtbl.find_opt gen_try_table f with Some ks -> List.mem (Z.to_int k) ks | None -> false)
               | _ -> false) (List.map (fun (t, v) -> (t, F.vlist v)) (F.vlist h.F.ostore)) in
         let closed_late = Not_run "a generator left suspended inside a try (CPython runs its handlers or finally when it is collected)" in
-        (match F.call fp max_int entry [] F.empty_heap with
+        (match F.call fp F.no_opq max_int entry [] F.empty_heap with
          | F.Ok (_, h) when left_in_try h -> closed_late
          | F.Exn (_, h) when left_in_try h -> closed_late
          | F.Ok (_, h) -> printed h; Finished
@@ -3579,7 +3579,7 @@ let run (p : program) : string * outcome =
            printed h;
            let v, h = F.exc_value x h in
            let name = Runtime.utf_8 (F.type_name fp h v) in
-           let text = match F.show fp max_int false v h with F.Ok (s, _) -> Runtime.utf_8 s | _ -> "" in
+           let text = match F.show fp F.no_opq max_int false v h with F.Ok (s, _) -> Runtime.utf_8 s | _ -> "" in
            let mro = F.exc_mro x in
            if List.exists (fun e -> e = xb "KeyboardInterrupt") mro then
              Raised ("Traceback (most recent call last):

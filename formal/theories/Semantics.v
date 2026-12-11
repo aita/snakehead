@@ -29,6 +29,11 @@ Section Interp.
 
 Variable p : program.
 
+(** What a construct outside the checked part ([XOpaque]) does: the theorems hold for every
+    [opq] that keeps their invariants (a value of the type, a well-typed heap, only exceptions
+    its raise set covers, no reference to an object it was only lent). *)
+Variable opq : ty -> list exc -> list bool -> list value -> heap -> outcome (value * heap).
+
 Fixpoint eval_expr (fuel : nat) (st : store) (h : heap) (e : expr) {struct fuel}
   : outcome (value * heap) :=
   match fuel with
@@ -207,6 +212,7 @@ Fixpoint eval_expr (fuel : nat) (st : store) (h : heap) (e : expr) {struct fuel}
         | _ => Stuck
         end
       | XExc b => Ok (new_obj h1 (OExc b, [VTuple vs]))
+      | XOpaque t _ rs bs => opq t rs bs vs h1
       end
     end
   end
@@ -453,3 +459,6 @@ with show (fuel : nat) (r : bool) (v : value) (h : heap) {struct fuel} : outcome
   end.
 
 End Interp.
+
+(** The interpreter's [opq]: a program it runs has no [XOpaque] (were there one, it would end as if out of fuel, which every theorem allows). *)
+Definition no_opq (t : ty) (rs : list exc) (bs : list bool) (vs : list value) (h : heap) : outcome (value * heap) := Timeout.

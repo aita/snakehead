@@ -466,8 +466,8 @@ Proof. destruct o; simpl; try discriminate; eauto. Qed.
 
 (** What a condition's value shows: evaluation leaves the frame alone, so the locals the
     condition tested are still not None. *)
-Lemma cond_facts p : forall fuel st h c b h',
-  eval_expr p fuel st h c = Ok (VBool b, h') -> narrow_ok (narrow b c) st.
+Lemma cond_facts p opq : forall fuel st h c b h',
+  eval_expr p opq fuel st h c = Ok (VBool b, h') -> narrow_ok (narrow b c) st.
 Proof.
   induction fuel as [| fuel IH]; intros st h c b h' E; [discriminate |].
   destruct c; try (apply narrow_ok_nil; fail); simpl in E.
@@ -530,6 +530,7 @@ Proof. intro H. inversion H. subst. eauto. Qed.
 Section Soundness.
 
 Variable p : program.
+Variable opq : ty -> list exc -> list bool -> list value -> heap -> outcome (value * heap).
 Hypothesis Hp : wt_program p.
 
 Abbreviation cl := (classes p).
@@ -545,6 +546,11 @@ Definition vals_ok (h : heap) (ts : list ty) (r : list value * heap) : Prop :=
 
 (** What an exception raised after heap [h0] leaves: a grown, well-typed heap. *)
 Definition raise_ok (h0 h : heap) : Prop := heap_ok cl h /\ extends (tags h0) (tags h).
+
+(** [opq] (a construct outside the checked part) keeps the heap well typed and gives a value
+    of its type. *)
+Hypothesis Hopq : forall t rs bs vs h0 h,
+  extends (tags h0) (tags h) -> heap_ok cl h -> sound (raise_ok h0) (val_ok h t) (opq t rs bs vs h).
 
 (** How a statement may end, given its judgement. *)
 Definition result_ok (tg : list otag) (locals : list ty) (ret : ty) (lp : loop_ctx)
@@ -604,30 +610,30 @@ Qed.
 Definition expr_sound fuel := forall locals n st h0 h e t,
   extends (tags h0) (tags h) ->
   wt_expr cl sg locals n e t -> heap_ok cl h -> store_ok (tags h) locals st -> narrow_ok n st ->
-  sound (raise_ok h0) (val_ok h t) (eval_expr p fuel st h e).
+  sound (raise_ok h0) (val_ok h t) (eval_expr p opq fuel st h e).
 
 Definition args_sound fuel := forall locals n st h0 h es ts,
   extends (tags h0) (tags h) ->
   Forall2 (wt_expr cl sg locals n) es ts -> heap_ok cl h -> store_ok (tags h) locals st ->
   narrow_ok n st ->
-  sound (raise_ok h0) (vals_ok h ts) (eval_args p fuel st h es).
+  sound (raise_ok h0) (vals_ok h ts) (eval_args p opq fuel st h es).
 
 Definition stmt_sound fuel := forall locals ret lp n st h0 h s n' a,
   extends (tags h0) (tags h) ->
   wt_stmt cl sg locals ret lp n s n' a -> heap_ok cl h -> store_ok (tags h) locals st ->
   narrow_ok n st ->
-  sound (raise_ok h0) (result_ok (tags h) locals ret lp n' a) (exec_stmt p fuel st h s).
+  sound (raise_ok h0) (result_ok (tags h) locals ret lp n' a) (exec_stmt p opq fuel st h s).
 
 Definition stmts_sound fuel := forall locals ret lp n st h0 h ss n' a,
   extends (tags h0) (tags h) ->
   wt_stmts cl sg locals ret lp n ss n' a -> heap_ok cl h -> store_ok (tags h) locals st ->
   narrow_ok n st ->
-  sound (raise_ok h0) (result_ok (tags h) locals ret lp n' a) (exec_stmts p fuel st h ss).
+  sound (raise_ok h0) (result_ok (tags h) locals ret lp n' a) (exec_stmts p opq fuel st h ss).
 
 Definition call_sound fuel := forall f ps r vs h0 h,
   extends (tags h0) (tags h) ->
   nth_error sg f = Some (ps, r) -> heap_ok cl h -> Forall2 (has_type (tags h)) vs ps ->
-  sound (raise_ok h0) (val_ok h r) (call p fuel f vs h).
+  sound (raise_ok h0) (val_ok h r) (call p opq fuel f vs h).
 
 Ltac fin :=
   let r := fresh "r" in let Hr := fresh "Hr" in
@@ -756,6 +762,10 @@ Proof.
       simpl. step IHe. step IHe. eauto with ext.
       eapply sound_bind; [eapply list_append_ok; [eassumption | eauto with ext | eassumption] |].
       intros h3 [Hh3 Ht3]. simpl. split; [exact Hh3 | split; [rewrite Ht3; eauto with ext | constructor]].
+    + (* a construct outside the checked part: what [opq] promises *)
+      simpl. step IHa.
+      eapply sound_mono; [eapply Hopq; eauto with ext |].
+      fin. eauto with ext.
   - (* argument lists *)
     intros locals n st h0 h es ts H0 Hts Hh Hst Hn. destruct Hts as [| e t es ts He Hes]; simpl.
     + eauto with ext.
@@ -1009,7 +1019,7 @@ Corollary call_never_stuck fuel f fn vs h :
   nth_error (funcs p) f = Some fn ->
   heap_ok cl h ->
   Forall2 (has_type (tags h)) vs (fparams fn) ->
-  sound (raise_ok h) (val_ok h (fret fn)) (call p fuel f vs h).
+  sound (raise_ok h) (val_ok h (fret fn)) (call p opq fuel f vs h).
 Proof.
   intros Hf Hh Hvs. destruct (soundness fuel) as (_ & _ & _ & _ & Hc).
   eapply Hc; eauto with ext. unfold sigs. rewrite nth_error_map, Hf. reflexivity.

@@ -166,7 +166,10 @@ Inductive wt_expr (n : list nat) : expr -> ty -> Prop :=
     wt_expr n (Index a b) t
 | WT_Append a b t :
     wt_expr n a (TList t) -> wt_expr n b t ->
-    wt_expr n (Append a b) TNone.
+    wt_expr n (Append a b) TNone
+| WT_Opaque t ts rs bs args :
+    Forall2 (wt_expr n) args ts ->
+    wt_expr n (X (XOpaque t ts rs bs) args) t.
 
 (** The enclosing loop, if any: what a [continue] and a [break] must leave narrowed. *)
 Definition loop_ctx : Type := option (list nat * list nat).

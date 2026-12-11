@@ -532,6 +532,7 @@ type xop =
 | XShow of bool
 | XRaise
 | XExc of exc
+| XOpaque of ty * ty list * exc list * bool list
 
 type expr =
 | Int of Big_int_Z.big_int
@@ -1219,10 +1220,17 @@ val basic_text : program -> bool -> value -> int list
 val kv_texts : int list list -> int list list
 
 val call :
-  program -> int -> int -> value list -> heap -> (value * heap) outcome
+  program -> (ty -> exc list -> bool list -> value list -> heap ->
+  (value * heap) outcome) -> int -> int -> value list -> heap ->
+  (value * heap) outcome
 
 val show :
-  program -> int -> bool -> value -> heap -> (int list * heap) outcome
+  program -> (ty -> exc list -> bool list -> value list -> heap ->
+  (value * heap) outcome) -> int -> bool -> value -> heap -> (int list * heap)
+  outcome
+
+val no_opq :
+  ty -> exc list -> bool list -> value list -> heap -> (value * heap) outcome
 
 type sig0 = ty list * ty
 
@@ -1329,6 +1337,8 @@ val sens : int list -> int list -> expr -> bool
 
 val pass_ok :
   int list -> bool list list -> int list -> int -> int -> expr list -> bool
+
+val pass_bs : int list -> int list -> bool list -> int -> expr list -> bool
 
 val eok : int list -> bool list list -> int list -> expr -> bool
 

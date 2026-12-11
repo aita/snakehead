@@ -2626,6 +2626,7 @@ type xop =
 | XShow of bool
 | XRaise
 | XExc of exc
+| XOpaque of ty * ty list * exc list * bool list
 
 type expr =
 | Int of Big_int_Z.big_int
@@ -33588,9 +33589,11 @@ let rec kv_texts = function
          v)) :: (kv_texts r))
 
 (** val call :
-    program -> int -> int -> value list -> heap -> (value * heap) outcome **)
+    program -> (ty -> exc list -> bool list -> value list -> heap ->
+    (value * heap) outcome) -> int -> int -> value list -> heap ->
+    (value * heap) outcome **)
 
-let call p =
+let call p opq =
   let rec eval_expr fuel st h e =
     (fun fO fS n -> if n=0 then fO () else fS (n-1))
       (fun _ -> Timeout)
@@ -34014,7 +34017,8 @@ let call p =
                         EmptyString))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
                         h1)
                  | _ :: _ -> Stuck))
-           | XExc b -> Ok (new_obj h1 ((OExc b), ((VTuple vs) :: []))))))
+           | XExc b -> Ok (new_obj h1 ((OExc b), ((VTuple vs) :: [])))
+           | XOpaque (t0, _, rs0, bs) -> opq t0 rs0 bs vs h1)))
       fuel
   and eval_args fuel st h es =
     (fun fO fS n -> if n=0 then fO () else fS (n-1))
@@ -34615,9 +34619,11 @@ let call p =
   in call0
 
 (** val show :
-    program -> int -> bool -> value -> heap -> (int list * heap) outcome **)
+    program -> (ty -> exc list -> bool list -> value list -> heap ->
+    (value * heap) outcome) -> int -> bool -> value -> heap -> (int
+    list * heap) outcome **)
 
-let show p =
+let show p opq =
   let rec eval_expr fuel st h e =
     (fun fO fS n -> if n=0 then fO () else fS (n-1))
       (fun _ -> Timeout)
@@ -35041,7 +35047,8 @@ let show p =
                         EmptyString))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
                         h1)
                  | _ :: _ -> Stuck))
-           | XExc b -> Ok (new_obj h1 ((OExc b), ((VTuple vs) :: []))))))
+           | XExc b -> Ok (new_obj h1 ((OExc b), ((VTuple vs) :: [])))
+           | XOpaque (t0, _, rs0, bs) -> opq t0 rs0 bs vs h1)))
       fuel
   and eval_args fuel st h es =
     (fun fO fS n -> if n=0 then fO () else fS (n-1))
@@ -35641,6 +35648,13 @@ let show p =
       fuel
   in show0
 
+(** val no_opq :
+    ty -> exc list -> bool list -> value list -> heap -> (value * heap)
+    outcome **)
+
+let no_opq _ _ _ _ _ =
+  Timeout
+
 type sig0 = ty list * ty
 
 (** val fsig : func -> sig0 **)
@@ -36013,7 +36027,11 @@ let rec check_expr cl sg locals n0 e =
             | None -> None)
          | _ -> None)
       | None -> None)
-   | _ -> None)
+   | Global _ -> None
+   | X (op, args) ->
+     (match op with
+      | XOpaque (t0, ts, _, _) -> if args_ok args ts then Some t0 else None
+      | _ -> None))
 
 (** val check_against :
     cls list -> sig0 list -> ty list -> int list -> expr -> ty -> bool **)
@@ -36443,7 +36461,10 @@ let rec er t0 a = function
     (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
     (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
     0))))))))))))))))))))) :: []
-| X (_, _) -> (XB 0) :: []
+| X (op, args) ->
+  (match op with
+   | XOpaque (_, _, rs0, _) -> app (flat_map (er t0 a) args) rs0
+   | _ -> (XB 0) :: [])
 | _ -> []
 
 (** val loop_locals : int list -> int -> int -> exc list **)
@@ -36612,6 +36633,15 @@ let rec pass_ok fS b k f i = function
   (&&) ((||) (negb (sens fS k a)) (borrowed b f i))
     (pass_ok fS b k f (Stdlib.Int.succ i) args')
 
+(** val pass_bs :
+    int list -> int list -> bool list -> int -> expr list -> bool **)
+
+let rec pass_bs fS k bs i = function
+| [] -> true
+| a :: args' ->
+  (&&) ((||) (negb (sens fS k a)) (nth i bs false))
+    (pass_bs fS k bs (Stdlib.Int.succ i) args')
+
 (** val eok : int list -> bool list list -> int list -> expr -> bool **)
 
 let rec eok fS b k = function
@@ -36642,7 +36672,11 @@ let rec eok fS b k = function
 | Append (a, b0) ->
   (&&) ((&&) (eok fS b k a) (eok fS b k b0)) (negb (sens fS k b0))
 | Global _ -> false
-| X (_, _) -> false
+| X (op, args) ->
+  (match op with
+   | XOpaque (_, _, _, bs) ->
+     (&&) (pass_bs fS k bs 0 args) (forallb (eok fS b k) args)
+   | _ -> false)
 | _ -> true
 
 (** val sok : int list -> bool list list -> int list -> stmt -> bool **)

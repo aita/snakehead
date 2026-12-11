@@ -405,6 +405,7 @@ Fixpoint check_expr (n : list nat) (e : expr) : option ty :=
     | _, _ => None
     end
   | Global _ => None  (* the interpreter's only, not yet typed *)
+  | X (XOpaque t ts _ _) args => if args_ok args ts then Some t else None
   | X _ _ => None
   end.
 
@@ -570,7 +571,10 @@ Proof.
     destruct (subb t' et) eqn:Hs; try discriminate. inversion Hc. subst.
     eapply WT_Append; [eauto | eapply WT_Sub; [eauto | apply subb_sound; exact Hs]].
   - discriminate.
-  - discriminate.
+  - destruct op; try discriminate.
+    change (check_expr n (X (XOpaque t0 ts rs bs) args)) with (if check_args n args ts then Some t0 else None) in Hc.
+    destruct (check_args n args ts) eqn:Ha; try discriminate. inversion Hc. subst.
+    constructor. exact (args_sound_of n args H _ Ha).
 Qed.
 
 Lemma check_against_sound n e t : check_against n e t = true -> wt_expr cl sg locals n e t.

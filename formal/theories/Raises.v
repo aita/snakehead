@@ -246,6 +246,7 @@ Qed.
 Section Raises.
 
 Variable p : program.
+Variable opq : ty -> list exc -> list bool -> list value -> heap -> outcome (value * heap).
 
 (** Each function's claimed raise set, by its index. *)
 Variable T : list (list exc).
@@ -262,11 +263,11 @@ Fixpoint nonzero (e : expr) : bool :=
   end.
 
 Lemma nonzero_sound fuel st h e v h' :
-  nonzero e = true -> eval_expr p fuel st h e = Ok (VInt v, h') -> v <> 0%Z.
+  nonzero e = true -> eval_expr p opq fuel st h e = Ok (VInt v, h') -> v <> 0%Z.
 Proof.
   revert fuel v h'. induction e; intros [| fuel] v h' Hn E; simpl in *; try discriminate.
   - inversion E. subst. intro. subst. discriminate.
-  - destruct (eval_expr p fuel st h e) as [[va h1] | | |] eqn:Ea; simpl in E; try discriminate.
+  - destruct (eval_expr p opq fuel st h e) as [[va h1] | | |] eqn:Ea; simpl in E; try discriminate.
     destruct va; try discriminate. inversion E. subst.
     pose proof (IHe _ _ _ Hn Ea). lia.
 Qed.
@@ -276,7 +277,7 @@ Definition nonneg (e : expr) : bool :=
   match e with Int n => Z.leb 0 n | _ => false end.
 
 Lemma nonneg_sound fuel st h e v h' :
-  nonneg e = true -> eval_expr p fuel st h e = Ok (VInt v, h') -> (0 <= v)%Z.
+  nonneg e = true -> eval_expr p opq fuel st h e = Ok (VInt v, h') -> (0 <= v)%Z.
 Proof.
   destruct e; intros Hn E; simpl in Hn; try discriminate. destruct fuel; simpl in E; try discriminate.
   inversion E. subst. apply Z.leb_le. exact Hn.
@@ -313,6 +314,7 @@ Fixpoint er (A : list nat) (e : expr) : list exc :=
   | Index a b => er A a ++ er A b ++ [IndexError]
   | Append a b => er A a ++ er A b
   | Global _ => [NameError]
+  | X (XOpaque _ _ rs _) args => flat_map (er A) args ++ rs
   | X _ _ => [BaseException]  (* the interpreter's only: anything *)
   end.
 
@@ -458,6 +460,9 @@ Qed.
 
 Hypothesis Hok : raises_ok = true.
 
+(** [opq] raises only what the construct's raise set covers. *)
+Hypothesis Hopq : forall t rs bs vs h, ok (covers rs) (fun _ => True) (opq t rs bs vs h).
+
 (** How a statement may end: it raises only [rr] (as [RRaise]: an exception of its expressions
     becomes the statement's ending, so a statement itself never ends with [Exn]); a normal ending leaves the locals [o]
     promised assigned; and no ending unassigns a local. *)
@@ -475,19 +480,19 @@ Definition stmt_ok (o : option (list nat)) (rr : list exc) (st : store) (out : o
   ok (fun _ => False) (fun r => res_ok o st r /\ rraise rr r) out.
 
 Definition expr_sound fuel := forall A st h e,
-  assigned_ok A st -> ok (covers (er A e)) (fun _ => True) (eval_expr p fuel st h e).
+  assigned_ok A st -> ok (covers (er A e)) (fun _ => True) (eval_expr p opq fuel st h e).
 
 Definition args_sound fuel := forall A st h es,
-  assigned_ok A st -> ok (covers (flat_map (er A) es)) (fun _ => True) (eval_args p fuel st h es).
+  assigned_ok A st -> ok (covers (flat_map (er A) es)) (fun _ => True) (eval_args p opq fuel st h es).
 
 Definition stmt_sound fuel := forall A st h s,
-  assigned_ok A st -> stmt_ok (fst (rs A s)) (snd (rs A s)) st (exec_stmt p fuel st h s).
+  assigned_ok A st -> stmt_ok (fst (rs A s)) (snd (rs A s)) st (exec_stmt p opq fuel st h s).
 
 Definition stmts_sound fuel := forall A st h ss,
-  assigned_ok A st -> stmt_ok (fst (rss A ss)) (snd (rss A ss)) st (exec_stmts p fuel st h ss).
+  assigned_ok A st -> stmt_ok (fst (rss A ss)) (snd (rss A ss)) st (exec_stmts p opq fuel st h ss).
 
 Definition call_sound fuel := forall f vs h,
-  ok (covers (claims f)) (fun _ => True) (call p fuel f vs h).
+  ok (covers (claims f)) (fun _ => True) (call p opq fuel f vs h).
 
 (** *** Facts the cases share *)
 
@@ -594,10 +599,10 @@ Proof.
   destruct IH as (IHe & IHa & IHs & IHss & IHc).
   (** an expression's subexpression: its exceptions are among the whole's *)
   assert (Hsub : forall A st h e rr, assigned_ok A st -> incl (er A e) rr ->
-            ok (covers rr) (fun _ => True) (eval_expr p fuel st h e)).
+            ok (covers rr) (fun _ => True) (eval_expr p opq fuel st h e)).
   { intros. eapply ok_mono; [eapply IHe; eauto | | auto]. intros x. apply covers_incl. auto. }
   assert (Hsubs : forall A st h es rr, assigned_ok A st -> incl (flat_map (er A) es) rr ->
-            ok (covers rr) (fun _ => True) (eval_args p fuel st h es)).
+            ok (covers rr) (fun _ => True) (eval_args p opq fuel st h es)).
   { intros. eapply ok_mono; [eapply IHa; eauto | | auto]. intros x. apply covers_incl. auto. }
   repeat split.
   - (* expressions *)
@@ -690,7 +695,9 @@ Proof.
       unfold list_append. destruct va; simpl; auto.
       destruct (vget (ostore h2) l) as [[[c | t | | | ? | ] vs] |]; simpl; exact I.
     + destruct (gget h g); simpl; auto. apply covers_one.
-    + apply ok_top.
+    + destruct op; try apply ok_top.
+      eapply ok_bind; [eapply Hsubs; [eauto | apply incl_appl, incl_refl] |]. intros [vs h1] _ _.
+      eapply ok_mono; [apply Hopq | | auto]. intros x. apply covers_incl. apply incl_appr, incl_refl.
   - (* argument lists *)
     intros A st h es HA. destruct es as [| e es]; simpl; auto.
     eapply ok_bind; [eapply Hsub; eauto; incl_tac |]. intros [v h1] _ _.
@@ -846,7 +853,7 @@ Proof.
       intros r _ (Hg & Hn & Hrr).
       destruct r as [st1 h1 | st1 h1 | st1 h1 | v st1 h1 | x st1 h1]; simpl in Hg, Hrr |- *;
         pose proof (IHss A st1 h1 fin (assigned_grows _ _ _ HA Hg)) as Hf;
-        destruct (exec_stmts p fuel st1 h1 fin) as [rf | xf hf | |] eqn:Ef; simpl in Hf |- *;
+        destruct (exec_stmts p opq fuel st1 h1 fin) as [rf | xf hf | |] eqn:Ef; simpl in Hf |- *;
         try contradiction; auto;
         destruct Hf as [[Hgf Hnf] Hrrf];
         destruct rf as [st2 h2 | st2 h2 | st2 h2 | v2 st2 h2 | x2 st2 h2]; simpl in Hgf, Hrrf |- *;
@@ -865,7 +872,7 @@ Proof.
     + split; [split; [apply grows_refl | eauto] | exact I].
     + destruct (rs A s) as [o r] eqn:Es.
       pose proof (IHs A st h s HA) as Hs. rewrite Es in Hs. simpl in Hs.
-      destruct (exec_stmt p fuel st h s) as [res | x h' | |] eqn:Ex; simpl in *; auto; try contradiction.
+      destruct (exec_stmt p opq fuel st h s) as [res | x h' | |] eqn:Ex; simpl in *; auto; try contradiction.
       * destruct Hs as [[Hg Hn] Hr].
         destruct res; simpl in Hg, Hn, Hr |- *.
         -- destruct Hn as (A' & -> & HA').
@@ -889,14 +896,14 @@ Proof.
     { intros x Hx. eapply covers_trans; [| exact Hx]. intros c Hc. apply handles_covers. auto. }
     pose proof (IHss (seq 0 (length (fparams fn))) (bind_args 0 vs empty_store) h (fbody fn)) as H.
     rewrite <- El in H. specialize (H (assigned_frame vs)). rewrite El in H.
-    destruct (exec_stmts p fuel _ h (fbody fn)) as [r | x h' | |]; simpl in *; auto; try contradiction.
+    destruct (exec_stmts p opq fuel _ h (fbody fn)) as [r | x h' | |]; simpl in *; auto; try contradiction.
     destruct H as [_ Hr]. destruct r; simpl in *; auto.
 Qed.
 
 (** A call ends only with an exception its callee's claim allows: one of its classes, or a
     subclass of one. *)
 Theorem raises_sound fuel f vs h x h' :
-  call p fuel f vs h = Exn x h' -> handles (claims f) x = true.
+  call p opq fuel f vs h = Exn x h' -> handles (claims f) x = true.
 Proof.
   intro E. apply handles_covers.
   destruct (raises_all fuel) as (_ & _ & _ & _ & Hc). specialize (Hc f vs h). rewrite E in Hc. exact Hc.
@@ -905,7 +912,7 @@ Qed.
 (** In particular a function whose claim has no [UnboundLocalError] (nor [NameError], ...) never
     reads a local before assigning it: the read would raise it. *)
 Corollary no_unbound_read fuel f vs h h' :
-  ~ covers (claims f) UnboundLocalError -> call p fuel f vs h <> Exn UnboundLocalError h'.
+  ~ covers (claims f) UnboundLocalError -> call p opq fuel f vs h <> Exn UnboundLocalError h'.
 Proof. intros Hn E. apply Hn. apply handles_covers. eapply raises_sound. exact E. Qed.
 
 End Raises.

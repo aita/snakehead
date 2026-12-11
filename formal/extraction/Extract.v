@@ -56,4 +56,4 @@ Extract Constant Z.to_nat => "(fun z -> if Big_int_Z.sign_big_int z <= 0 then 0 
 Extract Constant BinIntDef.Z.to_nat => "(fun z -> if Big_int_Z.sign_big_int z <= 0 then 0 else if Big_int_Z.is_int_big_int z then Big_int_Z.int_of_big_int z else Stdlib.max_int)".
 Set Warnings "-extraction-default-directory".
 
-Extraction "formal_hir.ml" check_program check_func call empty_heap func_raises_ok rss handles func_esc_ok text show exc_value exc_args type_name vlist.
+Extraction "formal_hir.ml" check_program check_func call no_opq empty_heap func_raises_ok rss handles func_esc_ok text show exc_value exc_args type_name vlist.

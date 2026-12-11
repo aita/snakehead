@@ -53,11 +53,11 @@ Definition main : func := {|
 
 Definition prog : program := {| classes := []; funcs := [fact; main] ; meta := []; rt := ex_rt |}.
 
-Example run_main : call prog 100 1 [] empty_heap = Ok (VInt 81, empty_heap).
+Example run_main : call prog no_opq 100 1 [] empty_heap = Ok (VInt 81, empty_heap).
 Proof. vm_compute. reflexivity. Qed.
 
 Example floor_div_by_zero :
-  eval_expr prog 10 empty_store empty_heap (Arith FloorDiv (Int 1) (Int 0)) = Exn ZeroDivisionError empty_heap.
+  eval_expr prog no_opq 10 empty_store empty_heap (Arith FloorDiv (Int 1) (Int 0)) = Exn ZeroDivisionError empty_heap.
 Proof. vm_compute. reflexivity. Qed.
 
 Example checked : check_program prog = true.
@@ -65,9 +65,9 @@ Proof. vm_compute. reflexivity. Qed.
 
 (** End to end: the checker's verdict and the soundness theorem together. *)
 Example main_never_stuck fuel :
-  sound (raise_ok prog empty_heap) (val_ok prog empty_heap TInt) (call prog fuel 1 [] empty_heap).
+  sound (raise_ok prog empty_heap) (val_ok prog empty_heap TInt) (call prog no_opq fuel 1 [] empty_heap).
 Proof.
-  apply (call_never_stuck prog (check_program_sound prog checked) fuel 1 main [] empty_heap);
+  apply (call_never_stuck prog no_opq (check_program_sound prog checked) (fun _ _ _ _ _ _ _ _ => I) fuel 1 main [] empty_heap);
     [reflexivity | intros l c vs H; destruct l; discriminate | constructor].
 Qed.
 
@@ -134,7 +134,7 @@ Definition main2 : func := {|
 
 Definition prog2 : program := {| classes := [node]; funcs := [total; main2] ; meta := []; rt := ex_rt |}.
 
-Example run_main2 : fst (match call prog2 200 1 [] empty_heap with Ok r => (Some (fst r), 0%nat) | _ => (None, 0%nat) end)
+Example run_main2 : fst (match call prog2 no_opq 200 1 [] empty_heap with Ok r => (Some (fst r), 0%nat) | _ => (None, 0%nat) end)
                     = Some (VInt 15).
 Proof. vm_compute. reflexivity. Qed.
 
@@ -152,7 +152,7 @@ Proof. vm_compute. reflexivity. Qed.
 
 (** A narrowed value found to be None raises TypeError. *)
 Example not_none_raises :
-  eval_expr prog2 10 empty_store empty_heap (NotNone None_) = Exn TypeError empty_heap.
+  eval_expr prog2 no_opq 10 empty_store empty_heap (NotNone None_) = Exn TypeError empty_heap.
 Proof. vm_compute. reflexivity. Qed.
 
 (** Narrowing after a branch that returns, and inside [and]:
@@ -289,28 +289,28 @@ Definition prog3 : program := {|
 Example checked3 : check_program prog3 = true.
 Proof. vm_compute. reflexivity. Qed.
 
-Example run_safe_div : call prog3 100 0 [VInt 7; VInt 2] empty_heap = Ok (VInt 3, empty_heap).
+Example run_safe_div : call prog3 no_opq 100 0 [VInt 7; VInt 2] empty_heap = Ok (VInt 3, empty_heap).
 Proof. vm_compute. reflexivity. Qed.
 
-Example run_safe_div_zero : call prog3 100 0 [VInt 7; VInt 0] empty_heap = Ok (VInt 0, (set_cur empty_heap (ZeroDivisionError))).
+Example run_safe_div_zero : call prog3 no_opq 100 0 [VInt 7; VInt 0] empty_heap = Ok (VInt 0, (set_cur empty_heap (ZeroDivisionError))).
 Proof. vm_compute. reflexivity. Qed.
 
-Example run_seen : call prog3 100 1 [] empty_heap = Ok (VInt 20, (set_cur empty_heap (ZeroDivisionError))).
+Example run_seen : call prog3 no_opq 100 1 [] empty_heap = Ok (VInt 20, (set_cur empty_heap (ZeroDivisionError))).
 Proof. vm_compute. reflexivity. Qed.
 
-Example run_uncaught : call prog3 100 2 [] empty_heap = Exn ZeroDivisionError empty_heap.
+Example run_uncaught : call prog3 no_opq 100 2 [] empty_heap = Exn ZeroDivisionError empty_heap.
 Proof. vm_compute. reflexivity. Qed.
 
-Example run_overrides : call prog3 100 3 [] empty_heap = Ok (VInt 2, empty_heap).
+Example run_overrides : call prog3 no_opq 100 3 [] empty_heap = Ok (VInt 2, empty_heap).
 Proof. vm_compute. reflexivity. Qed.
 
-Example run_swallows : call prog3 100 4 [] empty_heap = Ok (VInt 3, empty_heap).
+Example run_swallows : call prog3 no_opq 100 4 [] empty_heap = Ok (VInt 3, empty_heap).
 Proof. vm_compute. reflexivity. Qed.
 
-Example run_loop : call prog3 200 5 [] empty_heap = Ok (VInt 22, empty_heap).
+Example run_loop : call prog3 no_opq 200 5 [] empty_heap = Ok (VInt 22, empty_heap).
 Proof. vm_compute. reflexivity. Qed.
 
-Example run_orelse : call prog3 100 6 [] empty_heap = Ok (VInt 2, empty_heap).
+Example run_orelse : call prog3 no_opq 100 6 [] empty_heap = Ok (VInt 2, empty_heap).
 Proof. vm_compute. reflexivity. Qed.
 
 (** A handler starts knowing no narrowing, so this is rejected, where mypy accepts it (the body
@@ -435,18 +435,18 @@ Example checked4 : check_program prog4 = true.
 Proof. vm_compute. reflexivity. Qed.
 
 Example run_sum_to :
-  call prog4 200 0 [VInt 5] empty_heap =
+  call prog4 no_opq 200 0 [VInt 5] empty_heap =
   Ok (VInt 10, mkheap vempty [[VInt 10; VBool true; VNone]; [VInt 4; VInt 10]; [VInt 2; VInt 3];
                           [VInt 1; VInt 1]; [VInt 0; VInt 0]] vempty Trie.empty None).
 Proof. vm_compute. reflexivity. Qed.
 
-Example run_last : call prog4 100 1 [] empty_heap = Ok (VInt 2, empty_heap).
+Example run_last : call prog4 no_opq 100 1 [] empty_heap = Ok (VInt 2, empty_heap).
 Proof. vm_compute. reflexivity. Qed.
 
-Example run_down : call prog4 100 2 [] empty_heap = Ok (VInt 321, empty_heap).
+Example run_down : call prog4 no_opq 100 2 [] empty_heap = Ok (VInt 321, empty_heap).
 Proof. vm_compute. reflexivity. Qed.
 
-Example run_zero_step : call prog4 100 3 [] empty_heap = Exn ValueError empty_heap.
+Example run_zero_step : call prog4 no_opq 100 3 [] empty_heap = Exn ValueError empty_heap.
 Proof. vm_compute. reflexivity. Qed.
 
 (** A [print] of an object is outside this slice:
@@ -512,7 +512,7 @@ Definition prog5 : program := {|
 Example checked5 : check_program prog5 = true.
 Proof. vm_compute. reflexivity. Qed.
 
-Example run_maybe : call prog5 100 0 [VBool false] empty_heap = Exn UnboundLocalError empty_heap.
+Example run_maybe : call prog5 no_opq 100 0 [VBool false] empty_heap = Exn UnboundLocalError empty_heap.
 Proof. vm_compute. reflexivity. Qed.
 
 Example raises5 : raises_ok prog5 [[UnboundLocalError]; []; [UnboundLocalError]] = true.
@@ -590,7 +590,7 @@ Proof. vm_compute. reflexivity. Qed.
 
 (** It prints [abc-3 True -120 False]. *)
 Example run_main7 :
-  match call prog7 100 0 [] empty_heap with
+  match call prog7 no_opq 100 0 [] empty_heap with
   | Ok (_, h) => map (map text) (out h)
   | _ => []
   end = [[Some [97; 98; 99; 45; 51]; Some [84; 114; 117; 101]; Some [45; 49; 50; 48];
@@ -624,7 +624,7 @@ Proof. vm_compute. reflexivity. Qed.
 
 (** It prints [33 3 1]. *)
 Example run_main8 :
-  match call prog8 100 0 [] empty_heap with
+  match call prog8 no_opq 100 0 [] empty_heap with
   | Ok (_, h) => out h
   | _ => []
   end = [[VInt 33; VInt 3; VInt 1]].
@@ -639,5 +639,5 @@ Definition prog9 : program := {|
 |}.
 
 Example run_main9 :
-  match call prog9 100 0 [] empty_heap with Exn IndexError _ => True | _ => False end.
+  match call prog9 no_opq 100 0 [] empty_heap with Exn IndexError _ => True | _ => False end.
 Proof. vm_compute. exact I. Qed.

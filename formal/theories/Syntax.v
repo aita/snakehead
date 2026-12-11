@@ -284,7 +284,13 @@ Inductive xop : Type :=
 | XCallV  (** a call of the first argument, a function value, with the others *)
 | XShow (repr : bool)  (** [str()] / [repr()] of a value, a class's [__str__] / [__repr__] included *)
 | XRaise  (** raise the argument, an exception object: its class's [exc] *)
-| XExc (b : exc).  (** a new exception object of the built-in class [b], the arguments its [args] *)
+| XExc (b : exc)  (** a new exception object of the built-in class [b], the arguments its [args] *)
+| XOpaque (t : ty) (ts : list ty) (rs : list exc) (bs : list bool).
+    (** a construct the checker does not look into (a generator call, a built-in, a method that
+        may be overridden): its arguments (of types [ts]) evaluated, then any value of type [t]
+        or any exception [rs] covers; argument [i] lent ([nth i bs]) or free to escape. What it
+        does is the semantics' parameter [opq], which the theorems take with only these
+        constraints. *)
 
 Inductive expr : Type :=
 | Int (n : Z)
