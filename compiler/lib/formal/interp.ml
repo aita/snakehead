@@ -1097,6 +1097,17 @@ and builtin env ctx pre (x : expr) (b : builtin) args order =
     push pre (F.Assign (r, F.None_));
     push pre (List.fold_right (fun (t, body) rest -> F.If (t, body, [ rest ])) (List.map case ks) stuck);
     F.Local r
+  | Narrow t, [ a ] ->
+    (* narrow(cls, x): x when it is a cls, else CPython's TypeError naming both *)
+    let v = spill ctx pre (expr env ctx pre a) in
+    let name = match t with
+      | TInt -> "int" | TFloat -> "float" | TBool -> "bool" | TStr -> "str" | TList _ -> "list" | TDict _ -> "dict"
+      | TClass c -> (canon c).cname
+      | _ -> outside "narrow() to a %s" (ty_name t) in
+    (* isinstance's: a bool is an int *)
+    let test = if t = TInt then F.Or (type_test env TInt v, type_test env TBool v) else type_test env t v in
+    push pre (F.If (test, [], [ raise_ (new_exc "TypeError" [ F.Format [ str ("expected " ^ name ^ ", got "); xp F.PTypeName [ v ] ] ]) ]));
+    v
   | FrozenSetOf, [ a ] ->
     (* a set underneath (its type keeps it from changing; a set is not printed); one that may
        hold a float is not modelled (compiled code's ValueError of a nan) *)
