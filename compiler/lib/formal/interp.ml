@@ -27,6 +27,12 @@ let zint n = Z.of_int n
 (* The program's path as the command line gave it: sys.argv[0]. *)
 let program_path = ref ""
 
+(* snakehead.third_party_notices()'s text: the runtime's, when the project adds none of its own *)
+let notices_text : string option ref = ref None
+
+(* the C library's strerror(ERANGE), the text of a float **'s OverflowError (CPython's, from errno) *)
+let erange_text : string option ref = ref None
+
 let canon (c : cls) = match c.origin with Some o -> o | None -> c
 
 let exc_index name =
@@ -936,6 +942,11 @@ let handling env ctx (x : F.expr) (body : F.stmt list) : F.stmt list =
                              @ [ raise_ (F.Local y) ]) ], [], []) ],
            [], [], [ F.ExprStmt (xp F.PPop [ st ]) ]) ]
 
+(* The objects whose dataclass __repr__ is under way (reprlib's recursive_repr: "..." for one met
+   again inside its own repr), innermost last. *)
+let reprs_global env =
+  global env { (Semantic.Check.new_var "$reprs" (TList TNone)) with vglobal = Some "$" }
+
 let enum_global env i =
   global env { (Semantic.Check.new_var (Printf.sprintf "$enum%d" i) (TList TNone)) with vglobal = Some "$" }
 
@@ -1022,6 +1033,19 @@ let rec expr env ctx (pre : pre) (x : expr) : F.expr =
     | _, TFixed F32, _ | _, _, TFixed F32 -> two env ctx pre (arith op) a b   (* an f32 is a float: arithmetic gives a float *)
     | _, TFixed _, _ | _, _, TFixed _ -> keep_fixed x.ty (two env ctx pre (arith op) a b)
     | Mult, TStr, TInt | Mult, TInt, TStr -> two env ctx pre (fun a b -> xp F.PStrMul [ a; b ]) a b
+    | Pow, TFloat, (TFloat | TInt | TBool) | Pow, (TInt | TBool), TFloat -> (
+      (* a finite float ** past the range: CPython's OverflowError from errno, (34, strerror(ERANGE)) *)
+      match !erange_text with
+      | None -> outside "a float ** without the C library's ERANGE text"
+      | Some why ->
+        two env ctx pre (fun a b ->
+            let a = spill ctx pre a and b = spill ctx pre b in
+            let fl v = xp F.PToFloat [ v ] in
+            let finite v = xp (F.PCmp F.Eq0) [ xp (F.PBin F.Sub) [ fl v; fl v ]; F.X (F.XFloat 0.0, []) ] in
+            let r = xp (F.PFloatOp 60) [ fl a; fl b ] in
+            let inf = xp (F.PCmp F.Eq0) [ xp F.PAbs [ r ]; F.X (F.XFloat Float.infinity, []) ] in
+            push pre (F.If (F.And (finite a, F.And (finite b, inf)), [ raise_ (new_exc "OverflowError" [ int 34; str why ]) ], []));
+            arith op a b) a b)
     | (Syntax.Ast.Add | Syntax.Ast.Sub | Syntax.Ast.Mult | Syntax.Ast.MatMult | Syntax.Ast.Div | Syntax.Ast.Mod | Syntax.Ast.Pow | Syntax.Ast.LShift | Syntax.Ast.RShift | Syntax.Ast.BitOr | Syntax.Ast.BitXor | Syntax.Ast.BitAnd | Syntax.Ast.FloorDiv), (TInt | TFloat | TBool | TStr | TBytes | TByteArray | TNone | TList _ | TTuple _ | TTupleOf _ | TClass _ | TOptional _ | TIter _ | TGen _ | TCoro _ | TJob _ | TExecutor | TDict _ | TDictView _ | TSet _ | TFrozenSet _ | TExcType | TTraceback | TEnum _ | TFunc _ | TVar _ | TUnion _ | TAny | TType _ | TLiteral _), (TInt | TFloat | TBool | TStr | TBytes | TByteArray | TNone | TList _ | TTuple _ | TTupleOf _ | TClass _ | TOptional _ | TIter _ | TGen _ | TCoro _ | TJob _ | TExecutor | TDict _ | TDictView _ | TSet _ | TFrozenSet _ | TExcType | TTraceback | TEnum _ | TFunc _ | TVar _ | TUnion _ | TAny | TType _ | TLiteral _) -> two env ctx pre (arith op) a b)
   | Neg a -> keep_fixed x.ty (xp F.PNeg (exprs env ctx pre [ a ]))
   | Not a -> xp F.PNot (exprs env ctx pre [ a ])
@@ -2248,6 +2272,9 @@ and builtin env ctx pre (x : expr) (b : builtin) args order =
     List.iter (push pre) (mt_next env ctx b2);
     xp F.PTrueDiv [ addi (muli (shr (F.Local a) 5) (zi "67108864")) (shr (F.Local b2) 6); zi "9007199254740992" ]
   | Runtime, _ -> runtime env ctx pre x b args order vs
+  | ThirdPartyNotices, [] -> (
+    (* the runtime's notices, which a program without hosts' notices returns, as CPython's copy *)
+    match !notices_text with Some t -> str t | None -> outside "the built-in notices (no runtime notices given)")
   | ((RandomRandom | RandomSeed | ThirdPartyNotices | DictView _ | DictSet | StrOf | ReprOf | EnumName | EnumValue | EnumOf _ | EnumNamed _ | StoreFixed _ | WrapFixed _ | PowMod | Hash _ | IterOp _ | FrozenSetOf | AnyBox | AnyIs _ | AnyGet _ | Narrow _ | JobSubmit | JobOp _ | ExecutorNew | Reflect _) as k), _ -> outside "the built-in %s" (bk_name { b with bk = k })
 
 and bk_name (b : builtin) =
@@ -4891,7 +4918,17 @@ and translate_plain env (k : key) : F.func =
     let parts = List.concat (List.mapi (fun i (f : field) ->
         let v = if may_be_unset c f then checked_field env ctx pre (F.Local 0) c f else F.Field (F.Local 0, cls_index env c, field_index c f) in
         (if i > 0 then [ str ", " ] else []) @ [ str (f.fname ^ "="); F.X (F.XShow true, [ v ]) ]) shown) in
-    let body = stmts_of pre @ [ F.Return (Some (F.Format ((xp F.PTypeName [ F.Local 0 ] :: str "(" :: parts) @ [ str ")" ]))) ] in
+    let rg = F.Global (reprs_global env) in
+    let i = fresh ctx and r = fresh ctx in
+    let body =
+      [ F.Assign (i, int 0);
+        F.While (xp (F.PCmp F.Lt0) [ F.Local i; xp F.PLen [ rg ] ],
+                 [ F.If (xp F.PIs [ xp F.PGetItem [ rg; F.Local i ]; F.Local 0 ], [ F.Return (Some (str "...")) ], []);
+                   F.Assign (i, xp (F.PBin F.Add) [ F.Local i; int 1 ]) ]);
+        F.ExprStmt (xp F.PAppend [ rg; F.Local 0 ]);
+        F.Try (stmts_of pre @ [ F.Assign (r, F.Format ((xp F.PTypeName [ F.Local 0 ] :: str "(" :: parts) @ [ str ")" ])) ],
+               [], [], [ F.ExprStmt (xp F.PPop [ rg ]) ]);
+        F.Return (Some (F.Local r)) ] in
     { F.fparams = [ F.TNone ]; fextra = List.init (ctx.n - 1) (fun _ -> F.TNone); fret = F.TNone; fbody = body }
   | KDataEq c ->
     let ctx = new_ctx (Some 0) in
@@ -5203,7 +5240,8 @@ let run (p : program) : string * outcome =
         env.funcs <- (entry, { F.fparams = []; fextra = []; fret = F.TNone;
                                fbody = F.SetGlobal (d, int 0) :: List.map (fun (_, g) -> F.SetGlobal (g, F.Bool false)) env.guards
                                        @ enum_inits @ [ F.SetGlobal (causes_global env, xp F.PDict []); F.SetGlobal (notes_global env, xp F.PDict []); F.SetGlobal (clock_global env, int 0); F.SetGlobal (htab_global env, xp F.PDict []);
-                                               F.SetGlobal (mt_global env, F.ListLit (F.TNone, [])); F.SetGlobal (mti_global env, int (-1)) ]
+                                               F.SetGlobal (mt_global env, F.ListLit (F.TNone, [])); F.SetGlobal (mti_global env, int (-1));
+                                               F.SetGlobal (reprs_global env, F.ListLit (F.TNone, [])) ]
                                        @ (if !track_context then [ F.SetGlobal (handling_global env, xp F.PList []);
                                                                   F.SetGlobal (contexts_global env, xp F.PDict []) ] else [])
                                        @ [ F.ExprStmt (F.Call (F.Func start, [])) ] }) :: env.funcs;

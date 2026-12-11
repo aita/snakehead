@@ -346,6 +346,7 @@ let float_op (n : int) (xs : float list) : float option =
     let r = Float.pow x y in
     (* a negative base to a finite non-integer power: CPython's complex result *)
     if Float.is_nan r && x < 0.0 && not (Float.is_nan y) then None else finite_or_none [ x; y ] r
+  | 60, [ x; y ] -> Some (Float.pow x y)   (* x ** y unchecked: the interpreter tests for overflow itself *)
   | 3, [ x ] -> Some (round_even x)
   | 4, [ x; nd ] ->
     let nd = int_of_float nd in

@@ -297,6 +297,16 @@ let () =
           prerr_endline "snakehead interp: out of time (60 s)";
           Unix._exit 2));
       Formal.Interp.program_path := file;
+      Formal.Interp.erange_text := Some (Unix.error_message Unix.ERANGE);
+      (if project.notices = [] then
+         match Driver.Build.find_runtime () with
+         | r ->
+           let f = Filename.concat r "THIRD-PARTY-NOTICES.txt" in
+           if Sys.file_exists f then begin
+             let t = String.concat "" (String.split_on_char '\r' (Syntax.Parse.read_file f)) in
+             Formal.Interp.notices_text := Some (if t = "" || t.[String.length t - 1] = '\n' then t else t ^ "\n")
+           end
+         | exception Failure _ -> ());
       let out, r = Formal.Interp.run p in
       set_binary_mode_out stdout true;
       print_string out;
