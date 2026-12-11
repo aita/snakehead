@@ -1292,6 +1292,61 @@ and builtin env ctx pre (x : expr) (b : builtin) args order =
     push pre (F.Assign (r, F.None_));
     push pre (List.fold_right (fun (t, body) rest -> F.If (t, body, [ rest ])) (List.map case ks) stuck);
     F.Local r
+  | Reflect ((("get" | "get_optional") as op), Some t), { ty = TClass c0; _ } :: _
+    when (match t with TInt | TBool | TFloat | TStr -> true | _ -> false) ->
+    (* reflect.get(o, name, t) of a field of a plain type, as snakehead.reflect answers it on
+       CPython: by the object's own class, the deepest first *)
+    let vals = List.map (spill ctx pre) (vs ()) in
+    let v = List.nth vals 0 and nm = List.nth vals 1 in
+    let r = fresh ctx in
+    let stuck = F.ExprStmt (F.Neg (F.Bool true)) in
+    let rec below (k : cls) = canon k :: List.concat_map below (canon k).subclasses in
+    let ks = List.filter (fun k -> try ignore (cls_index env k); true with Outside _ -> false) (below c0) in
+    let ks = List.stable_sort (fun a b -> Int.compare (List.length (user_mro b)) (List.length (user_mro a))) ks in
+    let is_ n = xp (F.PCmp F.Eq0) [ nm; str n ] in
+    let type_err parts = raise_ (new_exc "TypeError" [ F.Format parts ]) in
+    let case (k : cls) =
+      let ci = cls_index env k in
+      let absent = raise_ (new_exc "AttributeError" [ F.Format [ str ("'" ^ k.cname ^ "' object has no attribute '"); nm; str "'" ] ]) in
+      let unannotated = type_err [ str "'"; nm; str ("' of '" ^ k.cname ^ "' has no class-body annotation: reflect.get() and reflect.set() read annotated fields (M5)") ] in
+      let all_dc = List.for_all (fun (c : cls) -> c.dataclass) (user_mro k) in
+      let field_case (f : field) =
+        let cur = F.Field (v, ci, field_index k f) in
+        let body =
+          if not all_dc then (if may_be_unset k f then [ stuck ] else [ unannotated ])
+          else if may_be_unset k f then [ stuck ]
+          else
+            let kind = match f.fty with TInt -> Some `Int | TFloat -> Some `Float | TBool -> Some `Bool | TStr -> Some `Str | _ -> None in
+            match kind with
+            | None -> [ stuck ]
+            | Some kind ->
+              let x = fresh ctx in
+              let wrong = type_err [ str ("field '" ^ f.fname ^ "' of '" ^ k.cname ^ "' holds a "); xp F.PTypeName [ F.Local x ];
+                                     str ", not the type reflect.get() asked for (only an int converts, to a float: 4.2)" ] in
+              let is_int = xp (F.PTypeIs 0) [ F.Local x ] in
+              let give e = [ F.Assign (r, e) ] in
+              let read = match t with
+                | TInt -> [ F.If ((if kind = `Int then is_int else F.Bool false), give (F.Local x), [ wrong ]) ]
+                | TFloat ->
+                  [ F.If ((if kind = `Float then xp (F.PTypeIs 2) [ F.Local x ] else F.Bool false), give (F.Local x),
+                          [ F.If ((if kind = `Int then is_int else F.Bool false), give (xp F.PFloatOf [ F.Local x ]), [ wrong ]) ]) ]
+                | TBool -> [ F.If (xp (F.PTypeIs 1) [ F.Local x ], give (F.Local x), [ wrong ]) ]
+                | _ -> [ F.If (xp (F.PTypeIs 3) [ F.Local x ], give (F.Local x), [ wrong ]) ] in
+              let none = type_err [ str ("field '" ^ f.fname ^ "' of '" ^ k.cname ^ "' is None: read it with reflect.get_optional()") ] in
+              ignore op;
+              [ F.Assign (x, cur); F.If (xp (F.PTypeIs 4) [ F.Local x ], [ none ], read) ] in
+        (is_ f.fname, body) in
+      let others = List.concat_map (fun (c : cls) ->
+          List.map (fun (m : meth) -> (is_ m.mname, [ unannotated ])) c.methods
+          @ List.map (fun (q : const) -> (is_ q.kname, [ unannotated ])) c.classvars) (user_mro k) in
+      let dunder = F.And (xp (F.PCmp F.Lt0) [ int 4; F.Len nm ],
+                          F.And (xp (F.PCmp F.Eq0) [ xp F.PSlice [ nm; int 0; int 2; F.None_ ]; str "__" ],
+                                 xp (F.PCmp F.Eq0) [ xp F.PSlice [ nm; int (-2); F.None_; F.None_ ]; str "__" ])) in
+      let chain = List.fold_right (fun (t, body) rest -> [ F.If (t, body, rest) ]) (List.map field_case (layout k) @ others) [ absent ] in
+      (class_test env k v, if is_exc_class k || k.chost <> None then [ stuck ] else [ F.If (dunder, [ absent ], chain) ]) in
+    push pre (F.Assign (r, F.None_));
+    push pre (List.fold_right (fun (t, body) rest -> F.If (t, body, [ rest ])) (List.map case ks) stuck);
+    F.Local r
   | Narrow t, [ a ] ->
     (* narrow(cls, x): x when it is a cls, else CPython's TypeError naming both *)
     let v = spill ctx pre (expr env ctx pre a) in
