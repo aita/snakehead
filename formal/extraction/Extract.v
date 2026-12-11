@@ -10,7 +10,7 @@
     operations the bridge supplies are). *)
 
 From Stdlib Require Import Extraction ExtrOcamlBasic ExtrOcamlNatInt ExtrOcamlZBigInt.
-From Snakehead.Formal Require Import Syntax Semantics Typing Checker Raises Escape Prims.
+From Snakehead.Formal Require Import Vec Syntax Semantics Typing Checker Raises Escape Prims.
 
 Extraction Language OCaml.
 
@@ -26,6 +26,9 @@ Extract Constant PrimFloat.eqb => "( fun (a : float) b -> a = b )".
 Extract Constant PrimFloat.ltb => "( fun (a : float) b -> a < b )".
 Extract Constant PrimFloat.leb => "( fun (a : float) b -> a <= b )".
 Extract Constant fzero => "0.0".
+(* An array position's key, [Pos.of_succ_nat i]: [i + 1] (positives are big ints here); the
+   definition counts up from 1, which takes time linear in [i]. *)
+Extract Constant Vec.key => "(fun i -> Big_int_Z.big_int_of_int (i + 1))".
 Set Warnings "-extraction-default-directory".
 
-Extraction "formal_hir.ml" check_program check_func call empty_heap func_raises_ok rss handles func_esc_ok text show exc_value exc_args type_name.
+Extraction "formal_hir.ml" check_program check_func call empty_heap func_raises_ok rss handles func_esc_ok text show exc_value exc_args type_name vlist.

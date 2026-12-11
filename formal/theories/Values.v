@@ -3,8 +3,9 @@
     What [Semantics] evaluates with: the values, a frame's store, the heap of objects, and the
     operations on them the interpreter's cases share. *)
 
-From Stdlib Require Import ZArith List Bool PrimFloat.
+From Stdlib Require Import ZArith List Bool PrimFloat FMapPositive PeanoNat.
 From Snakehead.Formal Require Import Syntax.
+From Snakehead.Formal Require Export Vec.
 Import ListNotations.
 #[local] Set Warnings "-register-all".
 
@@ -19,13 +20,27 @@ Inductive value : Type :=
 | VFun (f : nat) (env : list value)  (** a function value: a function and the values it captured *)
 | VBytes (s : list nat).  (** a [bytes]: its bytes, each 0 to 255 *)
 
-(** A function's frame: each local's value, or [None] while it is unassigned. *)
-Definition store : Type := nat -> option value.
+(** A function's frame: each local's value, or [None] while it is unassigned. A map by [key]
+    (logarithmic time), read as a function: [st x]. *)
+Record store : Type := mkstore { smap : PositiveMap.t value }.
 
-Definition empty_store : store := fun _ => None.
+Definition sget (st : store) (x : nat) : option value := PositiveMap.find (key x) (smap st).
+Coercion sget : store >-> Funclass.
+
+Definition empty_store : store := mkstore (PositiveMap.empty value).
 
 Definition update (st : store) (x : nat) (v : value) : store :=
-  fun y => if Nat.eqb y x then Some v else st y.
+  mkstore (PositiveMap.add (key x) v (smap st)).
+
+Lemma sget_update st x v y : update st x v y = if Nat.eqb y x then Some v else st y.
+Proof.
+  unfold sget, update; simpl. destruct (Nat.eqb y x) eqn:E.
+  - apply Nat.eqb_eq in E; subst. apply PositiveMap.gss.
+  - apply PositiveMap.gso. intros K. apply key_inj in K. apply Nat.eqb_neq in E. auto.
+Qed.
+
+Lemma sget_empty y : empty_store y = None.
+Proof. unfold sget, empty_store; simpl. apply PositiveMap.gempty. Qed.
 
 (** What an object is: an instance of a class, or a list of [t]s. *)
 Inductive otag : Type :=
@@ -42,17 +57,17 @@ Definition obj : Type := (otag * list value)%type.
 (** The objects, what [print] wrote (each call's values, the newest first), and the site each
     object was made at, if it has one (the escape analysis's key: [Escape.v]; a list has none). *)
 Record heap : Type := mkheap {
-  objs : list obj;
+  objs : vec obj;
   out : list (list value);
-  sites : list (option nat);
-  gs : store;  (** the module variables *)
+  sites : vec (option nat);
+  gs : PositiveMap.t value;  (** the module variables, by [key] (a map: logarithmic time) *)
   cur : option exc;  (** the exception the innermost handler entered took *)
 }.
 
-Definition empty_heap : heap := mkheap [] [] [] empty_store None.
+Definition empty_heap : heap := mkheap vempty [] vempty (PositiveMap.empty value) None.
 
 Definition alloc (h : heap) (o : obj) (s : option nat) : heap :=
-  mkheap (objs h ++ [o]) (out h) (sites h ++ [s]) (gs h) (cur h).
+  mkheap (vpush (objs h) o) (out h) (vpush (sites h) s) (gs h) (cur h).
 
 Definition emit (h : heap) (vs : list value) : heap := mkheap (objs h) (vs :: out h) (sites h) (gs h) (cur h).
 
@@ -60,7 +75,10 @@ Definition set_cur (h : heap) (x : exc) : heap :=
   mkheap (objs h) (out h) (sites h) (gs h) (Some x).
 
 Definition set_global (h : heap) (g : nat) (v : value) : heap :=
-  mkheap (objs h) (out h) (sites h) (update (gs h) g v) (cur h).
+  mkheap (objs h) (out h) (sites h) (PositiveMap.add (key g) v (gs h)) (cur h).
+
+(** Module variable [g]'s value, or [None] while it is unassigned. *)
+Definition gget (h : heap) (g : nat) : option value := PositiveMap.find (key g) (gs h).
 
 (** How an evaluation ends: a result, an exception (with the heap it left), fuel run out, or
     stuck. *)
@@ -75,12 +93,7 @@ Arguments Exn {A}.
 Arguments Timeout {A}.
 Arguments Stuck {A}.
 
-Fixpoint set_nth {A : Type} (l : list A) (i : nat) (a : A) : list A :=
-  match l, i with
-  | [], _ => []
-  | _ :: l', O => a :: l'
-  | x :: l', S i' => x :: set_nth l' i' a
-  end.
+
 
 (** How a statement ends. *)
 Inductive result : Type :=
@@ -238,7 +251,7 @@ Fixpoint bind_args (i : nat) (vs : list value) (st : store) : store :=
 Definition read_field (h : heap) (o : value) (i : nat) : outcome value :=
   match o with
   | VRef l =>
-    match nth_error (objs h) l with
+    match vget (objs h) l with
     | Some (_, vs) =>
       match nth_error vs i with
       | Some v => Ok v
@@ -252,9 +265,9 @@ Definition read_field (h : heap) (o : value) (i : nat) : outcome value :=
 Definition write_field (h : heap) (o : value) (i : nat) (v : value) : outcome heap :=
   match o with
   | VRef l =>
-    match nth_error (objs h) l with
+    match vget (objs h) l with
     | Some (c, vs) =>
-      if Nat.ltb i (length vs) then Ok (mkheap (set_nth (objs h) l (c, set_nth vs i v)) (out h) (sites h) (gs h) (cur h))
+      if Nat.ltb i (length vs) then Ok (mkheap (vset (objs h) l (c, set_nth vs i v)) (out h) (sites h) (gs h) (cur h))
       else Stuck
     | None => Stuck
     end
@@ -271,7 +284,7 @@ Definition norm_index (n : Z) (len : nat) : option nat :=
 Definition list_get (h : heap) (o : value) (n : Z) : outcome value :=
   match o with
   | VRef l =>
-    match nth_error (objs h) l with
+    match vget (objs h) l with
     | Some (OList _, vs) =>
       match norm_index n (length vs) with
       | Some i => match nth_error vs i with Some v => Ok v | None => Stuck end
@@ -285,10 +298,10 @@ Definition list_get (h : heap) (o : value) (n : Z) : outcome value :=
 Definition list_set (h : heap) (o : value) (n : Z) (v : value) : outcome heap :=
   match o with
   | VRef l =>
-    match nth_error (objs h) l with
+    match vget (objs h) l with
     | Some (OList t, vs) =>
       match norm_index n (length vs) with
-      | Some i => Ok (mkheap (set_nth (objs h) l (OList t, set_nth vs i v)) (out h) (sites h) (gs h) (cur h))
+      | Some i => Ok (mkheap (vset (objs h) l (OList t, set_nth vs i v)) (out h) (sites h) (gs h) (cur h))
       | None => Exn IndexError h
       end
     | _ => Stuck
@@ -299,8 +312,8 @@ Definition list_set (h : heap) (o : value) (n : Z) (v : value) : outcome heap :=
 Definition list_append (h : heap) (o : value) (v : value) : outcome heap :=
   match o with
   | VRef l =>
-    match nth_error (objs h) l with
-    | Some (OList t, vs) => Ok (mkheap (set_nth (objs h) l (OList t, vs ++ [v])) (out h) (sites h) (gs h) (cur h))
+    match vget (objs h) l with
+    | Some (OList t, vs) => Ok (mkheap (vset (objs h) l (OList t, vs ++ [v])) (out h) (sites h) (gs h) (cur h))
     | _ => Stuck
     end
   | _ => Stuck
@@ -311,7 +324,7 @@ Definition len_of (h : heap) (v : value) : outcome Z :=
   match v with
   | VStr x => Ok (Z.of_nat (length x))
   | VRef l =>
-    match nth_error (objs h) l with
+    match vget (objs h) l with
     | Some (OList _, vs) => Ok (Z.of_nat (length vs))
     | _ => Stuck
     end
@@ -322,7 +335,7 @@ Definition len_of (h : heap) (v : value) : outcome Z :=
 Definition list_next (h : heap) (o : value) (n : Z) : option value :=
   match o with
   | VRef l =>
-    match nth_error (objs h) l with
+    match vget (objs h) l with
     | Some (OList _, vs) => if Z.leb 0 n then nth_error vs (Z.to_nat n) else None
     | _ => None
     end

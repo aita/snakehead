@@ -159,6 +159,8 @@ module Coq_Pos :
 
   val mul : Big_int_Z.big_int -> Big_int_Z.big_int -> Big_int_Z.big_int
 
+  val of_succ_nat : int -> Big_int_Z.big_int
+
   val size : Big_int_Z.big_int -> Big_int_Z.big_int
  end
 
@@ -298,6 +300,60 @@ val filter : ('a1 -> bool) -> 'a1 list -> 'a1 list
 val find : ('a1 -> bool) -> 'a1 list -> 'a1 option
 
 val combine : 'a1 list -> 'a2 list -> ('a1 * 'a2) list
+
+type ascii =
+| Ascii of bool * bool * bool * bool * bool * bool * bool * bool
+
+val n_of_digits : bool list -> Big_int_Z.big_int
+
+val n_of_ascii : ascii -> Big_int_Z.big_int
+
+val nat_of_ascii : ascii -> int
+
+type string =
+| EmptyString
+| String of ascii * string
+
+val append : string -> string -> string
+
+val list_ascii_of_string : string -> ascii list
+
+module PositiveMap :
+ sig
+  type key = Big_int_Z.big_int
+
+  type 'a tree =
+  | Leaf
+  | Node of 'a tree * 'a option * 'a tree
+
+  type 'a t = 'a tree
+
+  val empty : 'a1 t
+
+  val find : key -> 'a1 t -> 'a1 option
+
+  val add : key -> 'a1 -> 'a1 t -> 'a1 t
+ end
+
+val set_nth : 'a1 list -> int -> 'a1 -> 'a1 list
+
+val key0 : int -> Big_int_Z.big_int
+
+type 'a vec = { vlen : int; vmap : 'a PositiveMap.t }
+
+val vget : 'a1 vec -> int -> 'a1 option
+
+val vempty : 'a1 vec
+
+val vpush : 'a1 vec -> 'a1 -> 'a1 vec
+
+val vset_in : 'a1 vec -> int -> 'a1 -> 'a1 vec
+
+val vset : 'a1 vec -> int -> 'a1 -> 'a1 vec
+
+val take_acc : 'a1 PositiveMap.t -> int -> 'a1 list -> 'a1 list
+
+val vlist : 'a1 vec -> 'a1 list
 
 type float = Stdlib.Float.t
 
@@ -562,23 +618,6 @@ val m_repr : int
 type program = { classes : cls list; funcs : func list; meta : cmeta list;
                  rt : runtime }
 
-type ascii =
-| Ascii of bool * bool * bool * bool * bool * bool * bool * bool
-
-val n_of_digits : bool list -> Big_int_Z.big_int
-
-val n_of_ascii : ascii -> Big_int_Z.big_int
-
-val nat_of_ascii : ascii -> int
-
-type string =
-| EmptyString
-| String of ascii * string
-
-val append : string -> string -> string
-
-val list_ascii_of_string : string -> ascii list
-
 type value =
 | VInt of Big_int_Z.big_int
 | VBool of bool
@@ -590,7 +629,11 @@ type value =
 | VFun of int * value list
 | VBytes of int list
 
-type store = int -> value option
+type store =
+  value PositiveMap.t
+  (* singleton inductive, whose constructor was mkstore *)
+
+val sget : store -> int -> value option
 
 val empty_store : store
 
@@ -606,8 +649,8 @@ type otag =
 
 type obj = otag * value list
 
-type heap = { objs : obj list; out : value list list; sites : int option list;
-              gs : store; cur : exc option }
+type heap = { objs : obj vec; out : value list list; sites : int option vec;
+              gs : value PositiveMap.t; cur : exc option }
 
 val empty_heap : heap
 
@@ -619,13 +662,13 @@ val set_cur : heap -> exc -> heap
 
 val set_global : heap -> int -> value -> heap
 
+val gget : heap -> int -> value option
+
 type 'a outcome =
 | Ok of 'a
 | Exn of exc * heap
 | Timeout
 | Stuck
-
-val set_nth : 'a1 list -> int -> 'a1 -> 'a1 list
 
 type result =
 | RNormal of store * heap
@@ -748,6 +791,8 @@ val cmp_holds : cmpop -> comparison -> bool
 val type_name : program -> heap -> value -> int list
 
 val cmpop_text : cmpop -> string
+
+val too_deep : program -> int -> heap -> value -> bool
 
 val cmp_vals : program -> heap -> cmpop -> value -> value -> bool outcome
 

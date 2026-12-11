@@ -18,19 +18,19 @@ Definition msg (s : string) : list nat := map nat_of_ascii (list_ascii_of_string
 (** An exception the runtime raises: a new object of the built-in class [b] with these
     arguments, raised. *)
 Definition err_args {A : Type} (b : exc) (args : list value) (h : heap) : outcome A :=
-  Exn (XObj [] b (length (objs h))) (alloc h (OExc b, [VTuple args]) None).
+  Exn (XObj [] b (vlen (objs h))) (alloc h (OExc b, [VTuple args]) None).
 
 Definition errm {A : Type} (b : exc) (m : list nat) (h : heap) : outcome A := err_args b [VStr m] h.
 
 Definition err {A : Type} (b : exc) (s : string) (h : heap) : outcome A := errm b (msg s) h.
 
 Definition obj_at (h : heap) (v : value) : option obj :=
-  match v with VRef l => nth_error (objs h) l | _ => None end.
+  match v with VRef l => vget (objs h) l | _ => None end.
 
 Definition put (h : heap) (l : nat) (o : obj) : heap :=
-  mkheap (set_nth (objs h) l o) (out h) (sites h) (gs h) (cur h).
+  mkheap (vset (objs h) l o) (out h) (sites h) (gs h) (cur h).
 
-Definition new_obj (h : heap) (o : obj) : value * heap := (VRef (length (objs h)), alloc h o None).
+Definition new_obj (h : heap) (o : obj) : value * heap := (VRef (vlen (objs h)), alloc h o None).
 
 Definition newv (h : heap) (o : obj) : outcome (value * heap) := Ok (new_obj h o).
 
@@ -47,7 +47,7 @@ Definition byte_vals (xs : list value) : option (list nat) :=
 Definition bytes_of (h : heap) (v : value) : option (list nat) :=
   match v with
   | VBytes s => Some s
-  | VRef l => match nth_error (objs h) l with Some (OBytes, xs) => byte_vals xs | _ => None end
+  | VRef l => match vget (objs h) l with Some (OBytes, xs) => byte_vals xs | _ => None end
   | _ => None
   end.
 
@@ -151,7 +151,7 @@ Fixpoint veq (p : program) (d : nat) (h : heap) (a b : value) {struct d} : bool 
     | VFun f xs, VFun g ys => Nat.eqb f g && eqs xs ys
     | VRef l, VRef m =>
       Nat.eqb l m ||
-      match nth_error (objs h) l, nth_error (objs h) m with
+      match vget (objs h) l, vget (objs h) m with
       | Some (OList _, xs), Some (OList _, ys) => eqs xs ys
       | Some (OSet, xs), Some (OSet, ys) =>
         Nat.eqb (length xs) (length ys) && forallb (fun x => existsb (veq p d' h x) ys) xs
@@ -196,7 +196,7 @@ Fixpoint vcmp (p : program) (d : nat) (h : heap) (a b : value) {struct d} : opti
     | VStr x, VStr y => Some (str_cmp x y)
     | VTuple xs, VTuple ys => cmps xs ys
     | VRef l, VRef m =>
-      match nth_error (objs h) l, nth_error (objs h) m with
+      match vget (objs h) l, vget (objs h) m with
       | Some (OList _, xs), Some (OList _, ys) => cmps xs ys
       | _, _ => None
       end
@@ -236,7 +236,7 @@ Definition type_name (p : program) (h : heap) (v : value) : list nat :=
   | VFun _ _ => msg "function"
   | VBytes _ => msg "bytes"
   | VRef l =>
-    match nth_error (objs h) l with
+    match vget (objs h) l with
     | Some (OBytes, _) => msg "bytearray"
     | Some (OClass c, _) => match meta_of p c with Some m => m_name m | None => msg "object" end
     | Some (OList _, _) => msg "list"
@@ -250,7 +250,27 @@ Definition type_name (p : program) (h : heap) (v : value) : list nat :=
 Definition cmpop_text (op : cmpop) : string :=
   match op with Lt => "<" | LtE => "<=" | Gt => ">" | GtE => ">=" | Eq => "==" | NotEq => "!=" end.
 
+(** A value nesting deeper than [d] (through tuples, lists, sets, dicts and dataclass
+    objects): [==] and orderings recurse through it, as CPython's do until its recursion limit
+    (a RecursionError, not modelled). *)
+Fixpoint too_deep (p : program) (d : nat) (h : heap) (v : value) {struct d} : bool :=
+  let inner (v : value) : option (list value) :=
+    match v with
+    | VTuple vs | VFun _ vs => Some vs
+    | VRef l => match vget (objs h) l with
+                | Some (OList _, xs) | Some (OSet, xs) | Some (ODict, xs) => Some xs
+                | Some (OClass c, xs) => if is_data p c then Some xs else None
+                | _ => None
+                end
+    | _ => None
+    end in
+  match inner v with
+  | None => false
+  | Some xs => match d with O => true | S d' => existsb (too_deep p d' h) xs end
+  end.
+
 Definition cmp_vals (p : program) (h : heap) (op : cmpop) (a b : value) : outcome bool :=
+  if (too_deep p depth h a || too_deep p depth h b)%bool then Stuck else
   let fail := errm TypeError (msg (String.append "'" (String.append (cmpop_text op) "' not supported between instances of '")) ++
                                type_name p h a ++ msg "' and '" ++ type_name p h b ++ msg "'") h in
   match op with
@@ -371,7 +391,7 @@ Definition items_of (h : heap) (v : value) : option (list value) :=
   | VStr s => Some (map (fun c => VStr [c]) s)
   | VBytes s => Some (byte_ints s)
   | VRef l =>
-    match nth_error (objs h) l with
+    match vget (objs h) l with
     | Some (OList _, xs) | Some (OSet, xs) | Some (OBytes, xs) => Some xs
     | Some (ODict, xs) => Some (map fst (pairs xs))
     | _ => None
@@ -423,7 +443,7 @@ Fixpoint has_nan (d : nat) (h : heap) (v : value) {struct d} : bool :=
     match v with
     | VFloat f => negb (PrimFloat.eqb f f)
     | VTuple vs => existsb (has_nan d' h) vs
-    | VRef l => match nth_error (objs h) l with
+    | VRef l => match vget (objs h) l with
                 | Some (OList _, xs) => existsb (has_nan d' h) xs
                 | _ => false
                 end
@@ -689,18 +709,18 @@ Definition bin_op (p : program) (h : heap) (op : binop) (a b : value) : outcome 
   | Mult, VTuple x, VInt n => Ok (VTuple (repeat_list x (times n)), h)
   | Mult, VInt n, VTuple x => Ok (VTuple (repeat_list x (times n)), h)
   | Add, VRef l, VRef m =>
-    match nth_error (objs h) l, nth_error (objs h) m with
+    match vget (objs h) l, vget (objs h) m with
     | Some (OList t, xs), Some (OList _, ys) => newv h (OList t, xs ++ ys)
     | _, _ => unsupported p h a b
     end
   | Mult, VRef l, VInt n | Mult, VInt n, VRef l =>
-    match nth_error (objs h) l with
+    match vget (objs h) l with
     | Some (OList t, xs) => newv h (OList t, repeat_list xs (times n))
     | Some (OBytes, xs) => if Z.ltb big_size (Z.of_nat (length xs) * n) then Stuck else newv h (OBytes, repeat_list xs (times n))
     | _ => unsupported p h a b
     end
   | _, VRef l, VRef m =>
-    match nth_error (objs h) l, nth_error (objs h) m with
+    match vget (objs h) l, vget (objs h) m with
     | Some (OSet, xs), Some (OSet, ys) =>
       let inn x zs := existsb (veqd p h x) zs in
       match op with
@@ -732,7 +752,7 @@ Definition truth (h : heap) (v : value) : bool :=
   | VFun _ _ => true
   | VBytes s => match s with [] => false | _ => true end
   | VRef l =>
-    match nth_error (objs h) l with
+    match vget (objs h) l with
     | Some (OList _, xs) | Some (ODict, xs) | Some (OSet, xs) | Some (OBytes, xs) => match xs with [] => false | _ => true end
     | _ => true
     end
@@ -744,7 +764,7 @@ Definition len_val (h : heap) (v : value) : option nat :=
   | VTuple xs => Some (length xs)
   | VBytes s => Some (length s)
   | VRef l =>
-    match nth_error (objs h) l with
+    match vget (objs h) l with
     | Some (OList _, xs) | Some (OSet, xs) | Some (OBytes, xs) => Some (length xs)
     | Some (ODict, xs) => Some (length (pairs xs))
     | _ => None
@@ -782,7 +802,7 @@ Definition get_item (p : program) (h : heap) (c k : value) : outcome (value * he
     | None => err TypeError "byte indices must be integers or slices, not str" h
     end
   | VRef l =>
-    match nth_error (objs h) l with
+    match vget (objs h) l with
     | Some (OBytes, xs) =>
       match as_int k with
       | Some n => match index_in n (length xs) with
@@ -815,7 +835,7 @@ Definition no_assign {A : Type} (p : program) (h : heap) (c : value) : outcome A
 Definition set_item (p : program) (h : heap) (c k v : value) : outcome (value * heap) :=
   match c with
   | VRef l =>
-    match nth_error (objs h) l with
+    match vget (objs h) l with
     | Some (OList t, xs) =>
       match as_int k with
       | Some n => match index_in n (length xs) with
@@ -842,7 +862,7 @@ Definition set_item (p : program) (h : heap) (c k v : value) : outcome (value * 
 Definition del_item (p : program) (h : heap) (c k : value) : outcome (value * heap) :=
   match c with
   | VRef l =>
-    match nth_error (objs h) l with
+    match vget (objs h) l with
     | Some (OList t, xs) =>
       match as_int k with
       | Some n => match index_in n (length xs) with
@@ -890,7 +910,7 @@ Definition contains (p : program) (h : heap) (x c : value) : outcome bool :=
               | _ => err TypeError "'in <string>' requires string as left operand" h
               end
   | VRef l =>
-    match nth_error (objs h) l with
+    match vget (objs h) l with
     | Some (ODict, kvs) => Ok (match dfind p h x kvs 0 with Some _ => true | None => false end)
     | _ => generic
     end
@@ -903,14 +923,14 @@ Definition int_error {A : Type} (p : program) (s : list nat) (base : Z) (h : hea
 
 Definition list_obj (h : heap) (v : value) : option (nat * ty * list value) :=
   match v with
-  | VRef l => match nth_error (objs h) l with Some (OList t, xs) => Some (l, t, xs) | _ => None end
+  | VRef l => match vget (objs h) l with Some (OList t, xs) => Some (l, t, xs) | _ => None end
   | _ => None
   end.
 
 (** A list or a bytearray: its place, its tag and its elements. *)
 Definition seq_obj (h : heap) (v : value) : option (nat * otag * list value) :=
   match v with
-  | VRef l => match nth_error (objs h) l with
+  | VRef l => match vget (objs h) l with
               | Some (OList t, xs) => Some (l, OList t, xs)
               | Some (OBytes, xs) => Some (l, OBytes, xs)
               | _ => None
@@ -929,13 +949,13 @@ Definition seq_name (tg : otag) : string := match tg with OBytes => "bytearray" 
 
 Definition dict_obj (h : heap) (v : value) : option (nat * list value) :=
   match v with
-  | VRef l => match nth_error (objs h) l with Some (ODict, xs) => Some (l, xs) | _ => None end
+  | VRef l => match vget (objs h) l with Some (ODict, xs) => Some (l, xs) | _ => None end
   | _ => None
   end.
 
 Definition set_obj (h : heap) (v : value) : option (nat * list value) :=
   match v with
-  | VRef l => match nth_error (objs h) l with Some (OSet, xs) => Some (l, xs) | _ => None end
+  | VRef l => match vget (objs h) l with Some (OSet, xs) => Some (l, xs) | _ => None end
   | _ => None
   end.
 
@@ -965,7 +985,7 @@ Definition kind_of (h : heap) (v : value) : nat :=
   match v with
   | VInt _ => 0 | VBool _ => 1 | VFloat _ => 2 | VStr _ => 3 | VNone => 4 | VTuple _ => 8
   | VFun _ _ => 9 | VBytes _ => 11
-  | VRef l => match nth_error (objs h) l with
+  | VRef l => match vget (objs h) l with
               | Some (OList _, _) => 5 | Some (ODict, _) => 6 | Some (OSet, _) => 7 | Some (OBytes, _) => 12 | _ => 10
               end
   end.
@@ -1619,7 +1639,7 @@ Definition method_of (p : program) (c : nat) (m : nat) : option nat :=
 Definition raise_of (p : program) (h : heap) (v : value) : option exc :=
   match v with
   | VRef l =>
-    match nth_error (objs h) l with
+    match vget (objs h) l with
     | Some (OExc b, _) => Some (XObj [] b l)
     | Some (OClass c, _) =>
       match meta_of p c with

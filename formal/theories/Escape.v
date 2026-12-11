@@ -150,20 +150,20 @@ Definition frame_site (s : option nat) : bool :=
 (** [v] is no object made at a frame site. *)
 Definition notframe (h : heap) (v : value) : Prop :=
   match v with
-  | VRef l => exists s, nth_error (sites h) l = Some s /\ frame_site s = false
+  | VRef l => exists s, nth_error (vlist (sites h)) l = Some s /\ frame_site s = false
   | _ => True
   end.
 
 (** No field refers to an object made at a frame site. *)
 Definition G (h : heap) : Prop :=
-  length (sites h) = length (objs h) /\
-  forall l c vs, nth_error (objs h) l = Some (c, vs) -> Forall (notframe h) vs.
+  length (vlist (sites h)) = length (vlist (objs h)) /\
+  forall l c vs, nth_error (vlist (objs h)) l = Some (c, vs) -> Forall (notframe h) vs.
 
 Lemma G_empty : G empty_heap.
 Proof. split; [reflexivity | intros [] c vs H; discriminate]. Qed.
 
 (** The sites known only grow. *)
-Definition hgrow (h h' : heap) : Prop := exists r, sites h' = sites h ++ r.
+Definition hgrow (h h' : heap) : Prop := exists r, vlist (sites h') = vlist (sites h) ++ r.
 
 Lemma hgrow_refl h : hgrow h h.
 Proof. exists []. rewrite app_nil_r. reflexivity. Qed.
@@ -208,36 +208,36 @@ Qed.
 Lemma alloc_esc h c vs s :
   G h -> Forall (notframe h) vs ->
   hok h (alloc h (c, vs) s) /\
-  (frame_site s = false -> notframe (alloc h (c, vs) s) (VRef (length (objs h)))).
+  (frame_site s = false -> notframe (alloc h (c, vs) s) (VRef (vlen (objs h)))).
 Proof.
   intros [Hl Ho] Hvs.
-  assert (Hg : hgrow h (alloc h (c, vs) s)) by (exists [s]; reflexivity).
+  assert (Hg : hgrow h (alloc h (c, vs) s)) by (exists [s]; apply vlist_push).
   split; [split; [split |] |].
-  - simpl. rewrite !length_app. simpl. lia.
-  - intros l c' ws Hw. simpl in Hw.
-    destruct (Nat.lt_ge_cases l (length (objs h))) as [Hlt | Hge].
+  - simpl. rewrite !vlist_push, !length_app. simpl. lia.
+  - intros l c' ws Hw. simpl in Hw. rewrite vlist_push in Hw.
+    destruct (Nat.lt_ge_cases l (length (vlist (objs h)))) as [Hlt | Hge].
     + rewrite nth_error_app1 in Hw by exact Hlt. eapply Forall_notframe_grow; eauto.
     + rewrite nth_error_app2 in Hw by exact Hge.
-      destruct (l - length (objs h)) as [| k]; simpl in Hw.
+      destruct (l - length (vlist (objs h))) as [| k]; simpl in Hw.
       * inversion Hw. subst. eapply Forall_notframe_grow; eauto.
       * destruct k; discriminate.
   - exact Hg.
   - intros Hs. simpl. exists s. split; auto.
-    rewrite nth_error_app2 by lia. rewrite Hl, Nat.sub_diag. reflexivity.
+    rewrite vlist_push, <- vlen_spec, nth_error_app2 by lia. rewrite Hl, Nat.sub_diag. reflexivity.
 Qed.
 
 Lemma write_field_esc h vo i v h' :
   G h -> notframe h v -> write_field h vo i v = Ok h' -> hok h h'.
 Proof.
   intros [Hl Ho] Hv E. unfold write_field in E. destruct vo; try discriminate.
-  destruct (nth_error (objs h) l) as [[c ws] |] eqn:El; try discriminate.
+  destruct (vget (objs h) l) as [[c ws] |] eqn:El; try discriminate. rewrite vget_spec in El.
   destruct (Nat.ltb i (length ws)) eqn:Ei; try discriminate. inversion E. subst. clear E.
-  assert (Hl' : l < length (objs h)) by (apply nth_error_Some; congruence).
-  assert (Hg : hgrow h (mkheap (set_nth (objs h) l (c, set_nth ws i v)) (out h) (sites h) (gs h) (cur h))).
+  assert (Hl' : l < length (vlist (objs h))) by (apply nth_error_Some; congruence).
+  assert (Hg : hgrow h (mkheap (vset (objs h) l (c, set_nth ws i v)) (out h) (sites h) (gs h) (cur h))).
   { exists []. simpl. rewrite app_nil_r. reflexivity. }
   split; [split |]; auto.
-  - simpl. rewrite length_set_nth. exact Hl.
-  - intros l' c' ws' Hw. simpl in Hw. rewrite nth_error_set_nth in Hw by exact Hl'.
+  - simpl. rewrite vlist_set, length_set_nth. exact Hl.
+  - intros l' c' ws' Hw. simpl in Hw. rewrite vlist_set in Hw. rewrite nth_error_set_nth in Hw by exact Hl'.
     destruct (Nat.eqb l' l) eqn:E'.
     + injection Hw as <- <-. eapply Forall_notframe_grow; [exact Hg |].
       apply Nat.ltb_lt in Ei. specialize (Ho l c ws El).
@@ -249,35 +249,35 @@ Qed.
 Lemma read_field_esc h vo i v : G h -> read_field h vo i = Ok v -> notframe h v.
 Proof.
   intros [_ Ho] E. unfold read_field in E. destruct vo; try discriminate.
-  destruct (nth_error (objs h) l) as [[c ws] |] eqn:El; try discriminate.
+  destruct (vget (objs h) l) as [[c ws] |] eqn:El; try discriminate. rewrite vget_spec in El.
   destruct (nth_error ws i) eqn:Ew; try discriminate. inversion E. subst.
   specialize (Ho l c ws El). rewrite Forall_forall in Ho. apply Ho. eapply nth_error_In. exact Ew.
 Qed.
 
 (** Replacing an object's values by others that are no frame objects. *)
 Lemma set_obj_esc h l o ws ws' :
-  G h -> nth_error (objs h) l = Some (o, ws) -> Forall (notframe h) ws' ->
-  hok h (mkheap (set_nth (objs h) l (o, ws')) (out h) (sites h) (gs h) (cur h)).
+  G h -> nth_error (vlist (objs h)) l = Some (o, ws) -> Forall (notframe h) ws' ->
+  hok h (mkheap (vset (objs h) l (o, ws')) (out h) (sites h) (gs h) (cur h)).
 Proof.
   intros [Hl Ho] El Hws.
-  assert (Hl' : l < length (objs h)) by (apply nth_error_Some; congruence).
-  assert (Hg : hgrow h (mkheap (set_nth (objs h) l (o, ws')) (out h) (sites h) (gs h) (cur h))).
+  assert (Hl' : l < length (vlist (objs h))) by (apply nth_error_Some; congruence).
+  assert (Hg : hgrow h (mkheap (vset (objs h) l (o, ws')) (out h) (sites h) (gs h) (cur h))).
   { exists []. simpl. rewrite app_nil_r. reflexivity. }
   split; [split |]; auto.
-  - simpl. rewrite length_set_nth. exact Hl.
-  - intros l' c' ws'' Hw. simpl in Hw. rewrite nth_error_set_nth in Hw by exact Hl'.
+  - simpl. rewrite vlist_set, length_set_nth. exact Hl.
+  - intros l' c' ws'' Hw. simpl in Hw. rewrite vlist_set in Hw. rewrite nth_error_set_nth in Hw by exact Hl'.
     destruct (Nat.eqb l' l) eqn:E'.
     + injection Hw as <- <-. eapply Forall_notframe_grow; [exact Hg | exact Hws].
     + eapply Forall_notframe_grow; [exact Hg |]. exact (Ho l' c' ws'' Hw).
 Qed.
 
-Lemma elem_esc h l o vs v : G h -> nth_error (objs h) l = Some (o, vs) -> In v vs -> notframe h v.
+Lemma elem_esc h l o vs v : G h -> nth_error (vlist (objs h)) l = Some (o, vs) -> In v vs -> notframe h v.
 Proof. intros [_ Ho] E Hin. specialize (Ho l o vs E). rewrite Forall_forall in Ho. auto. Qed.
 
 Lemma list_get_esc h vo n v : G h -> list_get h vo n = Ok v -> notframe h v.
 Proof.
   intros HG E. unfold list_get in E. destruct vo; try discriminate.
-  destruct (nth_error (objs h) l) as [[[c | t | | | ? | ] vs] |] eqn:El; try discriminate.
+  destruct (vget (objs h) l) as [[[c | t | | | ? | ] vs] |] eqn:El; try discriminate. rewrite vget_spec in El.
   destruct (norm_index n (length vs)) as [i |]; try discriminate.
   destruct (nth_error vs i) eqn:Ev; try discriminate. inversion E. subst.
   eapply elem_esc; eauto using nth_error_In.
@@ -286,14 +286,14 @@ Qed.
 Lemma list_next_esc h vo n v : G h -> list_next h vo n = Some v -> notframe h v.
 Proof.
   intros HG E. unfold list_next in E. destruct vo; try discriminate.
-  destruct (nth_error (objs h) l) as [[[c | t | | | ? | ] vs] |] eqn:El; try discriminate.
+  destruct (vget (objs h) l) as [[[c | t | | | ? | ] vs] |] eqn:El; try discriminate. rewrite vget_spec in El.
   destruct (Z.leb 0 n); try discriminate. eapply elem_esc; eauto using nth_error_In.
 Qed.
 
 Lemma list_set_esc h vo n v h' : G h -> notframe h v -> list_set h vo n v = Ok h' -> hok h h'.
 Proof.
   intros HG Hv E. unfold list_set in E. destruct vo; try discriminate.
-  destruct (nth_error (objs h) l) as [[[c | t | | | ? | ] ws] |] eqn:El; try discriminate.
+  destruct (vget (objs h) l) as [[[c | t | | | ? | ] ws] |] eqn:El; try discriminate. rewrite vget_spec in El.
   destruct (norm_index n (length ws)); try discriminate. inversion E. subst.
   apply (set_obj_esc h l (OList t) ws); auto.
   apply Forall_set_nth; auto. exact (proj2 HG l _ ws El).
@@ -302,7 +302,7 @@ Qed.
 Lemma list_append_esc h vo v h' : G h -> notframe h v -> list_append h vo v = Ok h' -> hok h h'.
 Proof.
   intros HG Hv E. unfold list_append in E. destruct vo; try discriminate.
-  destruct (nth_error (objs h) l) as [[[c | t | | | ? | ] ws] |] eqn:El; try discriminate. inversion E. subst.
+  destruct (vget (objs h) l) as [[[c | t | | | ? | ] ws] |] eqn:El; try discriminate. rewrite vget_spec in El. inversion E. subst.
   apply (set_obj_esc h l (OList t) ws); auto.
   apply Forall_app. split; [exact (proj2 HG l _ ws El) | constructor; auto].
 Qed.
@@ -319,7 +319,7 @@ Proof. intros Hg H x v Hx Hv. eapply notframe_grow; eauto. Qed.
 Lemma sto_ok_update K h st x v :
   sto_ok K h st -> (mem x K = false -> notframe h v) -> sto_ok K h (update st x v).
 Proof.
-  intros H Hv y w Hy E. unfold update in E. destruct (Nat.eqb y x) eqn:Exy.
+  intros H Hv y w Hy E. rewrite sget_update in E. destruct (Nat.eqb y x) eqn:Exy.
   - apply Nat.eqb_eq in Exy. subst. inversion E. subst. auto.
   - eauto.
 Qed.
@@ -535,7 +535,7 @@ Proof.
       destruct (read_field h1 vo i) as [v | | |] eqn:Er; simpl; auto.
       split; [exact Hk1 | intros _; eapply read_field_esc; [apply Hk1 | exact Er]].
       exfalso. unfold read_field in Er. destruct vo; try discriminate.
-      destruct (nth_error (objs h1) l) as [[]|]; try discriminate. destruct (nth_error _ _); discriminate.
+      destruct (vget (objs h1) l) as [[]|]; try discriminate. destruct (nth_error _ _); discriminate.
     + destruct (eval_expr p fuel st h e) as [[va h1] | x h1 | |] eqn:E1; simpl; auto;
         sub IHe K st h e E1 He; [| exact Hsub].
       destruct Hsub as [Hk1 _]. destruct va; simpl; auto.
@@ -567,7 +567,7 @@ Proof.
       destruct (len_of h1 va) as [z | x2 h2 | |] eqn:El; simpl; auto;
         try (split; [exact Hk1 | intros; exact I]).
       exfalso. unfold len_of in El. destruct va; try discriminate.
-      destruct (nth_error (objs h1) l) as [[[] ?] |]; discriminate.
+      destruct (vget (objs h1) l) as [[[] ?] |]; discriminate.
     + pose proof (IHa K st h parts HG Hst He) as Ha.
       destruct (eval_args p fuel st h parts) as [[vs h1] | x h1 | |]; simpl in Ha |- *; auto.
       destruct Ha as [Hk1 _]. destruct (texts vs); simpl; auto.
@@ -591,7 +591,7 @@ Proof.
       destruct (list_get h2 va n) as [v | x3 h3 | |] eqn:Eg; simpl; auto.
       * split; [eauto using hok_trans | intros _; eapply list_get_esc; [apply Hk2 | exact Eg]].
       * unfold list_get in Eg. destruct va; try discriminate.
-        destruct (nth_error (objs h2) l) as [[[c | t | | | ? | ] vs] |]; try discriminate.
+        destruct (vget (objs h2) l) as [[[c | t | | | ? | ] vs] |]; try discriminate.
         destruct (norm_index _ _); [destruct (nth_error _ _); discriminate |].
         injection Eg as _ <-. eauto using hok_trans.
     + (* append *)
@@ -609,7 +609,7 @@ Proof.
       * pose proof (list_append_esc h2 va vb h3 (proj1 Hk2) Hv' Ea) as Hk3.
         split; [eauto using hok_trans | intros; exact I].
       * exfalso. unfold list_append in Ea. destruct va; try discriminate.
-        destruct (nth_error (objs h2) l) as [[[c | t | | | ? | ] vs] |]; discriminate.
+        destruct (vget (objs h2) l) as [[[c | t | | | ? | ] vs] |]; discriminate.
     + discriminate.
     + discriminate.
   - (* argument lists *)
@@ -652,7 +652,7 @@ Proof.
         assert (Hk : hok h h3) by eauto using hok_trans.
         fin_st Hk.
       * exfalso. unfold write_field in Ew. destruct vo; try discriminate.
-        destruct (nth_error (objs h2) l) as [[]|]; try discriminate. destruct (Nat.ltb _ _); discriminate.
+        destruct (vget (objs h2) l) as [[]|]; try discriminate. destruct (Nat.ltb _ _); discriminate.
     + pose proof (IHe K st h e HG Hst Hs) as H1.
       destruct (eval_expr p fuel st h e) as [[v h1] | x1 h1 | |]; simpl in H1 |- *; auto; [| fin_st H1].
       destruct H1 as [Hk1 _]. fin_st Hk1.
@@ -735,7 +735,7 @@ Proof.
         assert (Hk'' : hok h h4) by eauto using hok_trans. fin_st Hk''.
       * assert (h4 = h3) as ->.
         { unfold list_set in Ew. destruct va; try discriminate.
-          destruct (nth_error (objs h3) l) as [[[c | t | | | ? | ] ws] |]; try discriminate.
+          destruct (vget (objs h3) l) as [[[c | t | | | ? | ] ws] |]; try discriminate.
           destruct (norm_index _ _); [discriminate | injection Ew as _ <-; reflexivity]. }
         fin_st Hk'.
     + (* a list loop *)
@@ -815,7 +815,7 @@ Proof.
     pose proof (funcs_esc_ok_nth 0 (funcs p) f fn Hok Ef) as Hf. simpl in Hf.
     assert (Hst : sto_ok (kept f fn) h (bind_args 0 vs empty_store)).
     { intros x v Hx E. rewrite bind_args_at in E.
-      destruct ((0 <=? x) && (x <? 0 + length vs)) eqn:Er; [| discriminate].
+      destruct ((0 <=? x) && (x <? 0 + length vs)) eqn:Er; [| rewrite sget_empty in E; discriminate].
       apply andb_true_iff in Er as [_ Er]. apply Nat.ltb_lt in Er. rewrite Nat.sub_0_r in E.
       apply (Hb x v E). destruct (borrowed f x) eqn:Ebx; auto.
       rewrite (kept_borrowed f fn x Hf ltac:(lia) Ebx) in Hx. discriminate. }
@@ -844,8 +844,8 @@ Qed.
 Corollary frame_objects_unreferenced fuel f vs h v h' :
   G h -> (forall i w, nth_error vs i = Some w -> borrowed f i = false -> notframe h w) ->
   call p fuel f vs h = Ok (v, h') ->
-  forall l s, nth_error (sites h') l = Some (Some s) -> In s FS ->
-  v <> VRef l /\ forall l' c ws, nth_error (objs h') l' = Some (c, ws) -> ~ In (VRef l) ws.
+  forall l s, nth_error (vlist (sites h')) l = Some (Some s) -> In s FS ->
+  v <> VRef l /\ forall l' c ws, nth_error (vlist (objs h')) l' = Some (c, ws) -> ~ In (VRef l) ws.
 Proof.
   intros HG Hb E l s Hl Hs. destruct (escape_sound fuel f vs h v h' HG Hb E) as [[_ Ho] Hv].
   assert (Hm : mem s FS = true).

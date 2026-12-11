@@ -97,7 +97,7 @@ Fixpoint eval_expr (fuel : nat) (st : store) (h : heap) (e : expr) {struct fuel}
       let* (vs, h1) := eval_args fuel' st h args in
       match nth_error (classes p) c with
       | Some k =>
-        if Nat.eqb (length vs) (length (cfields k)) then Ok (VRef (length (objs h1)), alloc h1 (OClass c, vs) (Some s))
+        if Nat.eqb (length vs) (length (cfields k)) then Ok (VRef (vlen (objs h1)), alloc h1 (OClass c, vs) (Some s))
         else Stuck
       | None => Stuck
       end
@@ -146,7 +146,7 @@ Fixpoint eval_expr (fuel : nat) (st : store) (h : heap) (e : expr) {struct fuel}
       end
     | ListLit t es =>
       let* (vs, h1) := eval_args fuel' st h es in
-      Ok (VRef (length (objs h1)), alloc h1 (OList t, vs) None)
+      Ok (VRef (vlen (objs h1)), alloc h1 (OList t, vs) None)
     | Index a b =>
       let* (va, h1) := eval_expr fuel' st h a in
       let* (vb, h2) := eval_expr fuel' st h1 b in
@@ -160,7 +160,7 @@ Fixpoint eval_expr (fuel : nat) (st : store) (h : heap) (e : expr) {struct fuel}
       let* h3 := list_append h2 va vb in
       Ok (VNone, h3)
     | Global g =>
-      match gs h g with
+      match gget h g with
       | Some v => Ok (v, h)
       | None => Exn NameError h
       end
@@ -172,7 +172,7 @@ Fixpoint eval_expr (fuel : nat) (st : store) (h : heap) (e : expr) {struct fuel}
       | XInvoke m =>
         match vs with
         | VRef l :: _ =>
-          match nth_error (objs h1) l with
+          match vget (objs h1) l with
           | Some (OClass c, _) =>
             match method_of p c m with
             | Some f => call fuel' f vs h1
@@ -401,7 +401,7 @@ with show (fuel : nat) (r : bool) (v : value) (h : heap) {struct fuel} : outcome
       let* (ss, h1) := shows ws h in
       Ok (msg "(" ++ join_with (msg ", ") ss ++ (match ws with [_] => msg "," | _ => [] end) ++ msg ")", h1)
     | VRef l =>
-      match nth_error (objs h) l with
+      match vget (objs h) l with
       | Some (OList _, ws) => let* (ss, h1) := shows ws h in Ok (msg "[" ++ join_with (msg ", ") ss ++ msg "]", h1)
       | Some (OBytes, ws) =>
         match byte_vals ws with

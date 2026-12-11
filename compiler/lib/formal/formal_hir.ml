@@ -1076,6 +1076,14 @@ module Coq_Pos =
 
   let rec mul = Big_int_Z.mult_big_int
 
+  (** val of_succ_nat : int -> Big_int_Z.big_int **)
+
+  let rec of_succ_nat n0 =
+    (fun fO fS n -> if n=0 then fO () else fS (n-1))
+      (fun _ -> Big_int_Z.unit_big_int)
+      (fun x -> succ (of_succ_nat x))
+      n0
+
   (** val size : Big_int_Z.big_int -> Big_int_Z.big_int **)
 
   let rec size p =
@@ -1767,6 +1775,165 @@ let rec combine l l' =
     (match l' with
      | [] -> []
      | y :: tl' -> (x, y) :: (combine tl0 tl'))
+
+type ascii =
+| Ascii of bool * bool * bool * bool * bool * bool * bool * bool
+
+(** val n_of_digits : bool list -> Big_int_Z.big_int **)
+
+let rec n_of_digits = function
+| [] -> Big_int_Z.zero_big_int
+| b :: l' ->
+  Coq_N.add (if b then Big_int_Z.unit_big_int else Big_int_Z.zero_big_int)
+    (Coq_N.mul ((fun p -> Big_int_Z.shift_left_big_int p 1)
+      Big_int_Z.unit_big_int) (n_of_digits l'))
+
+(** val n_of_ascii : ascii -> Big_int_Z.big_int **)
+
+let n_of_ascii = function
+| Ascii (a0, a1, a2, a3, a4, a5, a6, a7) ->
+  n_of_digits
+    (a0 :: (a1 :: (a2 :: (a3 :: (a4 :: (a5 :: (a6 :: (a7 :: []))))))))
+
+(** val nat_of_ascii : ascii -> int **)
+
+let nat_of_ascii a =
+  Coq_N.to_nat (n_of_ascii a)
+
+type string =
+| EmptyString
+| String of ascii * string
+
+(** val append : string -> string -> string **)
+
+let rec append s1 s2 =
+  match s1 with
+  | EmptyString -> s2
+  | String (c, s1') -> String (c, (append s1' s2))
+
+(** val list_ascii_of_string : string -> ascii list **)
+
+let rec list_ascii_of_string = function
+| EmptyString -> []
+| String (ch, s0) -> ch :: (list_ascii_of_string s0)
+
+module PositiveMap =
+ struct
+  type key = Big_int_Z.big_int
+
+  type 'a tree =
+  | Leaf
+  | Node of 'a tree * 'a option * 'a tree
+
+  type 'a t = 'a tree
+
+  (** val empty : 'a1 t **)
+
+  let empty =
+    Leaf
+
+  (** val find : key -> 'a1 t -> 'a1 option **)
+
+  let rec find i = function
+  | Leaf -> None
+  | Node (l, o, r) ->
+    ((fun f2p1 f2p f1 p ->
+  if Big_int_Z.le_big_int p Big_int_Z.unit_big_int then f1 () else
+  let q = Big_int_Z.shift_right_big_int p 1 in
+  if Big_int_Z.eq_big_int (Big_int_Z.and_big_int p Big_int_Z.unit_big_int)
+       Big_int_Z.unit_big_int
+  then f2p1 q else f2p q)
+       (fun ii -> find ii r)
+       (fun ii -> find ii l)
+       (fun _ -> o)
+       i)
+
+  (** val add : key -> 'a1 -> 'a1 t -> 'a1 t **)
+
+  let rec add i v = function
+  | Leaf ->
+    ((fun f2p1 f2p f1 p ->
+  if Big_int_Z.le_big_int p Big_int_Z.unit_big_int then f1 () else
+  let q = Big_int_Z.shift_right_big_int p 1 in
+  if Big_int_Z.eq_big_int (Big_int_Z.and_big_int p Big_int_Z.unit_big_int)
+       Big_int_Z.unit_big_int
+  then f2p1 q else f2p q)
+       (fun ii -> Node (Leaf, None, (add ii v Leaf)))
+       (fun ii -> Node ((add ii v Leaf), None, Leaf))
+       (fun _ -> Node (Leaf, (Some v), Leaf))
+       i)
+  | Node (l, o, r) ->
+    ((fun f2p1 f2p f1 p ->
+  if Big_int_Z.le_big_int p Big_int_Z.unit_big_int then f1 () else
+  let q = Big_int_Z.shift_right_big_int p 1 in
+  if Big_int_Z.eq_big_int (Big_int_Z.and_big_int p Big_int_Z.unit_big_int)
+       Big_int_Z.unit_big_int
+  then f2p1 q else f2p q)
+       (fun ii -> Node (l, o, (add ii v r)))
+       (fun ii -> Node ((add ii v l), o, r))
+       (fun _ -> Node (l, (Some v), r))
+       i)
+ end
+
+(** val set_nth : 'a1 list -> int -> 'a1 -> 'a1 list **)
+
+let rec set_nth l i a =
+  match l with
+  | [] -> []
+  | x :: l' ->
+    ((fun fO fS n -> if n=0 then fO () else fS (n-1))
+       (fun _ -> a :: l')
+       (fun i' -> x :: (set_nth l' i' a))
+       i)
+
+(** val key0 : int -> Big_int_Z.big_int **)
+
+let key0 = (fun i -> Big_int_Z.big_int_of_int (i + 1))
+
+type 'a vec = { vlen : int; vmap : 'a PositiveMap.t }
+
+(** val vget : 'a1 vec -> int -> 'a1 option **)
+
+let vget v i =
+  if Nat.ltb i v.vlen then PositiveMap.find (key0 i) v.vmap else None
+
+(** val vempty : 'a1 vec **)
+
+let vempty =
+  { vlen = 0; vmap = PositiveMap.empty }
+
+(** val vpush : 'a1 vec -> 'a1 -> 'a1 vec **)
+
+let vpush v a =
+  { vlen = (Stdlib.Int.succ v.vlen); vmap =
+    (PositiveMap.add (key0 v.vlen) a v.vmap) }
+
+(** val vset_in : 'a1 vec -> int -> 'a1 -> 'a1 vec **)
+
+let vset_in v i a =
+  { vlen = v.vlen; vmap = (PositiveMap.add (key0 i) a v.vmap) }
+
+(** val vset : 'a1 vec -> int -> 'a1 -> 'a1 vec **)
+
+let vset v i a =
+  if Nat.ltb i v.vlen then vset_in v i a else v
+
+(** val take_acc : 'a1 PositiveMap.t -> int -> 'a1 list -> 'a1 list **)
+
+let rec take_acc m n0 acc =
+  (fun fO fS n -> if n=0 then fO () else fS (n-1))
+    (fun _ -> acc)
+    (fun n' ->
+    take_acc m n'
+      (match PositiveMap.find (key0 n') m with
+       | Some a -> a :: acc
+       | None -> acc))
+    n0
+
+(** val vlist : 'a1 vec -> 'a1 list **)
+
+let vlist v =
+  take_acc v.vmap v.vlen []
 
 type float = Stdlib.Float.t
 
@@ -2612,47 +2779,6 @@ let m_repr =
 type program = { classes : cls list; funcs : func list; meta : cmeta list;
                  rt : runtime }
 
-type ascii =
-| Ascii of bool * bool * bool * bool * bool * bool * bool * bool
-
-(** val n_of_digits : bool list -> Big_int_Z.big_int **)
-
-let rec n_of_digits = function
-| [] -> Big_int_Z.zero_big_int
-| b :: l' ->
-  Coq_N.add (if b then Big_int_Z.unit_big_int else Big_int_Z.zero_big_int)
-    (Coq_N.mul ((fun p -> Big_int_Z.shift_left_big_int p 1)
-      Big_int_Z.unit_big_int) (n_of_digits l'))
-
-(** val n_of_ascii : ascii -> Big_int_Z.big_int **)
-
-let n_of_ascii = function
-| Ascii (a0, a1, a2, a3, a4, a5, a6, a7) ->
-  n_of_digits
-    (a0 :: (a1 :: (a2 :: (a3 :: (a4 :: (a5 :: (a6 :: (a7 :: []))))))))
-
-(** val nat_of_ascii : ascii -> int **)
-
-let nat_of_ascii a =
-  Coq_N.to_nat (n_of_ascii a)
-
-type string =
-| EmptyString
-| String of ascii * string
-
-(** val append : string -> string -> string **)
-
-let rec append s1 s2 =
-  match s1 with
-  | EmptyString -> s2
-  | String (c, s1') -> String (c, (append s1' s2))
-
-(** val list_ascii_of_string : string -> ascii list **)
-
-let rec list_ascii_of_string = function
-| EmptyString -> []
-| String (ch, s0) -> ch :: (list_ascii_of_string s0)
-
 type value =
 | VInt of Big_int_Z.big_int
 | VBool of bool
@@ -2664,17 +2790,24 @@ type value =
 | VFun of int * value list
 | VBytes of int list
 
-type store = int -> value option
+type store =
+  value PositiveMap.t
+  (* singleton inductive, whose constructor was mkstore *)
+
+(** val sget : store -> int -> value option **)
+
+let sget st x =
+  PositiveMap.find (key0 x) st
 
 (** val empty_store : store **)
 
-let empty_store _ =
-  None
+let empty_store =
+  PositiveMap.empty
 
 (** val update : store -> int -> value -> store **)
 
-let update st x v y =
-  if (=) y x then Some v else st y
+let update st x v =
+  PositiveMap.add (key0 x) v st
 
 type otag =
 | OClass of int
@@ -2686,19 +2819,20 @@ type otag =
 
 type obj = otag * value list
 
-type heap = { objs : obj list; out : value list list; sites : int option list;
-              gs : store; cur : exc option }
+type heap = { objs : obj vec; out : value list list; sites : int option vec;
+              gs : value PositiveMap.t; cur : exc option }
 
 (** val empty_heap : heap **)
 
 let empty_heap =
-  { objs = []; out = []; sites = []; gs = empty_store; cur = None }
+  { objs = vempty; out = []; sites = vempty; gs = PositiveMap.empty; cur =
+    None }
 
 (** val alloc : heap -> obj -> int option -> heap **)
 
 let alloc h o s =
-  { objs = (app h.objs (o :: [])); out = h.out; sites =
-    (app h.sites (s :: [])); gs = h.gs; cur = h.cur }
+  { objs = (vpush h.objs o); out = h.out; sites = (vpush h.sites s); gs =
+    h.gs; cur = h.cur }
 
 (** val emit : heap -> value list -> heap **)
 
@@ -2714,25 +2848,19 @@ let set_cur h x =
 (** val set_global : heap -> int -> value -> heap **)
 
 let set_global h g v =
-  { objs = h.objs; out = h.out; sites = h.sites; gs = (update h.gs g v); cur =
-    h.cur }
+  { objs = h.objs; out = h.out; sites = h.sites; gs =
+    (PositiveMap.add (key0 g) v h.gs); cur = h.cur }
+
+(** val gget : heap -> int -> value option **)
+
+let gget h g =
+  PositiveMap.find (key0 g) h.gs
 
 type 'a outcome =
 | Ok of 'a
 | Exn of exc * heap
 | Timeout
 | Stuck
-
-(** val set_nth : 'a1 list -> int -> 'a1 -> 'a1 list **)
-
-let rec set_nth l i a =
-  match l with
-  | [] -> []
-  | x :: l' ->
-    ((fun fO fS n -> if n=0 then fO () else fS (n-1))
-       (fun _ -> a :: l')
-       (fun i' -> x :: (set_nth l' i' a))
-       i)
 
 type result =
 | RNormal of store * heap
@@ -3363,7 +3491,7 @@ let rec bind_args i vs st =
 let read_field h o i =
   match o with
   | VRef l ->
-    (match nth_error h.objs l with
+    (match vget h.objs l with
      | Some o0 ->
        let (_, vs) = o0 in
        (match nth_error vs i with
@@ -3377,11 +3505,11 @@ let read_field h o i =
 let write_field h o i v =
   match o with
   | VRef l ->
-    (match nth_error h.objs l with
+    (match vget h.objs l with
      | Some o0 ->
        let (c, vs) = o0 in
        if Nat.ltb i (length vs)
-       then Ok { objs = (set_nth h.objs l (c, (set_nth vs i v))); out = h.out;
+       then Ok { objs = (vset h.objs l (c, (set_nth vs i v))); out = h.out;
               sites = h.sites; gs = h.gs; cur = h.cur }
        else Stuck
      | None -> Stuck)
@@ -3402,7 +3530,7 @@ let norm_index n0 len =
 let list_get h o n0 =
   match o with
   | VRef l ->
-    (match nth_error h.objs l with
+    (match vget h.objs l with
      | Some o0 ->
        let (o1, vs) = o0 in
        (match o1 with
@@ -3429,15 +3557,15 @@ let list_get h o n0 =
 let list_set h o n0 v =
   match o with
   | VRef l ->
-    (match nth_error h.objs l with
+    (match vget h.objs l with
      | Some o0 ->
        let (o1, vs) = o0 in
        (match o1 with
-        | OList t ->
+        | OList t0 ->
           (match norm_index n0 (length vs) with
            | Some i ->
-             Ok { objs = (set_nth h.objs l ((OList t), (set_nth vs i v)));
-               out = h.out; sites = h.sites; gs = h.gs; cur = h.cur }
+             Ok { objs = (vset h.objs l ((OList t0), (set_nth vs i v))); out =
+               h.out; sites = h.sites; gs = h.gs; cur = h.cur }
            | None ->
              Exn ((XB (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
                (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
@@ -3454,13 +3582,13 @@ let list_set h o n0 v =
 let list_append h o v =
   match o with
   | VRef l ->
-    (match nth_error h.objs l with
+    (match vget h.objs l with
      | Some o0 ->
        let (o1, vs) = o0 in
        (match o1 with
-        | OList t ->
-          Ok { objs = (set_nth h.objs l ((OList t), (app vs (v :: []))));
-            out = h.out; sites = h.sites; gs = h.gs; cur = h.cur }
+        | OList t0 ->
+          Ok { objs = (vset h.objs l ((OList t0), (app vs (v :: [])))); out =
+            h.out; sites = h.sites; gs = h.gs; cur = h.cur }
         | _ -> Stuck)
      | None -> Stuck)
   | _ -> Stuck
@@ -3470,7 +3598,7 @@ let list_append h o v =
 let len_of h = function
 | VStr x -> Ok (Z.of_nat (length x))
 | VRef l ->
-  (match nth_error h.objs l with
+  (match vget h.objs l with
    | Some o ->
      let (o0, vs) = o in
      (match o0 with
@@ -3484,7 +3612,7 @@ let len_of h = function
 let list_next h o n0 =
   match o with
   | VRef l ->
-    (match nth_error h.objs l with
+    (match vget h.objs l with
      | Some o0 ->
        let (o1, vs) = o0 in
        (match o1 with
@@ -3504,7 +3632,7 @@ let msg s =
 (** val err_args : exc -> value list -> heap -> 'a1 outcome **)
 
 let err_args b args h =
-  Exn ((XObj ([], b, (length h.objs))),
+  Exn ((XObj ([], b, h.objs.vlen)),
     (alloc h ((OExc b), ((VTuple args) :: [])) None))
 
 (** val errm : exc -> int list -> heap -> 'a1 outcome **)
@@ -3520,19 +3648,19 @@ let err b s h =
 (** val obj_at : heap -> value -> obj option **)
 
 let obj_at h = function
-| VRef l -> nth_error h.objs l
+| VRef l -> vget h.objs l
 | _ -> None
 
 (** val put : heap -> int -> obj -> heap **)
 
 let put h l o =
-  { objs = (set_nth h.objs l o); out = h.out; sites = h.sites; gs = h.gs;
-    cur = h.cur }
+  { objs = (vset h.objs l o); out = h.out; sites = h.sites; gs = h.gs; cur =
+    h.cur }
 
 (** val new_obj : heap -> obj -> value * heap **)
 
 let new_obj h o =
-  ((VRef (length h.objs)), (alloc h o None))
+  ((VRef h.objs.vlen), (alloc h o None))
 
 (** val newv : heap -> obj -> (value * heap) outcome **)
 
@@ -3566,7 +3694,7 @@ let byte_vals xs =
 
 let bytes_of h = function
 | VRef l ->
-  (match nth_error h.objs l with
+  (match vget h.objs l with
    | Some o ->
      let (o0, xs) = o in (match o0 with
                           | OBytes -> byte_vals xs
@@ -4416,10 +4544,10 @@ let cmp_int_float p n0 f =
   if negb (eqb0 f f)
   then None
   else (match p.rt.float_trunc f with
-        | Some t ->
-          (match Z.compare n0 t with
+        | Some t0 ->
+          (match Z.compare n0 t0 with
            | Eq ->
-             let frac = sub0 f (p.rt.float_of_z t) in
+             let frac = sub0 f (p.rt.float_of_z t0) in
              Some
              (if ltb0 fzero frac
               then Lt
@@ -4547,12 +4675,12 @@ let rec veq p d h a b =
              (match b with
               | VRef m ->
                 (||) ((=) l m)
-                  (match nth_error h.objs l with
+                  (match vget h.objs l with
                    | Some o ->
                      let (o0, xs) = o in
                      (match o0 with
                       | OClass c ->
-                        (match nth_error h.objs m with
+                        (match vget h.objs m with
                          | Some o1 ->
                            let (o2, ys) = o1 in
                            (match o2 with
@@ -4561,7 +4689,7 @@ let rec veq p d h a b =
                             | _ -> false)
                          | None -> false)
                       | OList _ ->
-                        (match nth_error h.objs m with
+                        (match vget h.objs m with
                          | Some o1 ->
                            let (o2, ys) = o1 in
                            (match o2 with
@@ -4569,7 +4697,7 @@ let rec veq p d h a b =
                             | _ -> false)
                          | None -> false)
                       | ODict ->
-                        (match nth_error h.objs m with
+                        (match vget h.objs m with
                          | Some o1 ->
                            let (o2, ys) = o1 in
                            (match o2 with
@@ -4584,7 +4712,7 @@ let rec veq p d h a b =
                             | _ -> false)
                          | None -> false)
                       | OSet ->
-                        (match nth_error h.objs m with
+                        (match vget h.objs m with
                          | Some o1 ->
                            let (o2, ys) = o1 in
                            (match o2 with
@@ -4824,12 +4952,12 @@ let rec veq p d h a b =
           (match b with
            | VRef m ->
              (||) ((=) l m)
-               (match nth_error h.objs l with
+               (match vget h.objs l with
                 | Some o ->
                   let (o0, xs) = o in
                   (match o0 with
                    | OClass c ->
-                     (match nth_error h.objs m with
+                     (match vget h.objs m with
                       | Some o1 ->
                         let (o2, ys) = o1 in
                         (match o2 with
@@ -4838,7 +4966,7 @@ let rec veq p d h a b =
                          | _ -> false)
                       | None -> false)
                    | OList _ ->
-                     (match nth_error h.objs m with
+                     (match vget h.objs m with
                       | Some o1 ->
                         let (o2, ys) = o1 in
                         (match o2 with
@@ -4846,7 +4974,7 @@ let rec veq p d h a b =
                          | _ -> false)
                       | None -> false)
                    | ODict ->
-                     (match nth_error h.objs m with
+                     (match vget h.objs m with
                       | Some o1 ->
                         let (o2, ys) = o1 in
                         (match o2 with
@@ -4861,7 +4989,7 @@ let rec veq p d h a b =
                          | _ -> false)
                       | None -> false)
                    | OSet ->
-                     (match nth_error h.objs m with
+                     (match vget h.objs m with
                       | Some o1 ->
                         let (o2, ys) = o1 in
                         (match o2 with
@@ -5092,12 +5220,12 @@ let rec vcmp p d h a b =
            | VRef l ->
              (match b with
               | VRef m ->
-                (match nth_error h.objs l with
+                (match vget h.objs l with
                  | Some o ->
                    let (o0, xs) = o in
                    (match o0 with
                     | OList _ ->
-                      (match nth_error h.objs m with
+                      (match vget h.objs m with
                        | Some o1 ->
                          let (o2, ys) = o1 in
                          (match o2 with
@@ -5257,12 +5385,12 @@ let rec vcmp p d h a b =
         | VRef l ->
           (match b with
            | VRef m ->
-             (match nth_error h.objs l with
+             (match vget h.objs l with
               | Some o ->
                 let (o0, xs) = o in
                 (match o0 with
                  | OList _ ->
-                   (match nth_error h.objs m with
+                   (match vget h.objs m with
                     | Some o1 ->
                       let (o2, ys) = o1 in
                       (match o2 with
@@ -5434,7 +5562,7 @@ let type_name p h = function
     (String ((Ascii (false, true, false, false, true, true, true, false)),
     EmptyString))))))
 | VRef l ->
-  (match nth_error h.objs l with
+  (match vget h.objs l with
    | Some o ->
      let (o0, _) = o in
      (match o0 with
@@ -5555,121 +5683,160 @@ let cmpop_text = function
     ((Ascii (true, false, true, true, true, true, false, false)),
     EmptyString)))
 
+(** val too_deep : program -> int -> heap -> value -> bool **)
+
+let rec too_deep p d h v =
+  let inner = fun v0 ->
+    match v0 with
+    | VInt _ -> None
+    | VBool _ -> None
+    | VNone -> None
+    | VStr _ -> None
+    | VRef l ->
+      (match vget h.objs l with
+       | Some o ->
+         let (o0, xs) = o in
+         (match o0 with
+          | OClass c -> if is_data p c then Some xs else None
+          | OExc _ -> None
+          | OBytes -> None
+          | _ -> Some xs)
+       | None -> None)
+    | VTuple vs -> Some vs
+    | VFun (_, vs) -> Some vs
+    | _ -> None
+  in
+  (match inner v with
+   | Some xs ->
+     ((fun fO fS n -> if n=0 then fO () else fS (n-1))
+        (fun _ -> true)
+        (fun d' -> existsb (too_deep p d' h) xs)
+        d)
+   | None -> false)
+
 (** val cmp_vals :
     program -> heap -> cmpop -> value -> value -> bool outcome **)
 
 let cmp_vals p h op a b =
-  let fail =
-    errm (XB (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-      (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-      (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-      (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-      (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-      (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-      (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-      (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-      (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-      (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-      (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-      (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-      (Stdlib.Int.succ 0)))))))))))))))))))))))))))))))))))))))))))))))))
-      (app
-        (msg
-          (append (String ((Ascii (true, true, true, false, false, true,
-            false, false)), EmptyString))
-            (append (cmpop_text op) (String ((Ascii (true, true, true, false,
-              false, true, false, false)), (String ((Ascii (false, false,
-              false, false, false, true, false, false)), (String ((Ascii
-              (false, true, true, true, false, true, true, false)), (String
-              ((Ascii (true, true, true, true, false, true, true, false)),
-              (String ((Ascii (false, false, true, false, true, true, true,
-              false)), (String ((Ascii (false, false, false, false, false,
-              true, false, false)), (String ((Ascii (true, true, false, false,
-              true, true, true, false)), (String ((Ascii (true, false, true,
-              false, true, true, true, false)), (String ((Ascii (false, false,
-              false, false, true, true, true, false)), (String ((Ascii (false,
-              false, false, false, true, true, true, false)), (String ((Ascii
-              (true, true, true, true, false, true, true, false)), (String
-              ((Ascii (false, true, false, false, true, true, true, false)),
-              (String ((Ascii (false, false, true, false, true, true, true,
-              false)), (String ((Ascii (true, false, true, false, false, true,
-              true, false)), (String ((Ascii (false, false, true, false,
-              false, true, true, false)), (String ((Ascii (false, false,
-              false, false, false, true, false, false)), (String ((Ascii
-              (false, true, false, false, false, true, true, false)), (String
-              ((Ascii (true, false, true, false, false, true, true, false)),
-              (String ((Ascii (false, false, true, false, true, true, true,
-              false)), (String ((Ascii (true, true, true, false, true, true,
-              true, false)), (String ((Ascii (true, false, true, false, false,
-              true, true, false)), (String ((Ascii (true, false, true, false,
-              false, true, true, false)), (String ((Ascii (false, true, true,
-              true, false, true, true, false)), (String ((Ascii (false, false,
-              false, false, false, true, false, false)), (String ((Ascii
-              (true, false, false, true, false, true, true, false)), (String
-              ((Ascii (false, true, true, true, false, true, true, false)),
-              (String ((Ascii (true, true, false, false, true, true, true,
-              false)), (String ((Ascii (false, false, true, false, true, true,
-              true, false)), (String ((Ascii (true, false, false, false,
-              false, true, true, false)), (String ((Ascii (false, true, true,
-              true, false, true, true, false)), (String ((Ascii (true, true,
-              false, false, false, true, true, false)), (String ((Ascii (true,
-              false, true, false, false, true, true, false)), (String ((Ascii
-              (true, true, false, false, true, true, true, false)), (String
-              ((Ascii (false, false, false, false, false, true, false,
-              false)), (String ((Ascii (true, true, true, true, false, true,
-              true, false)), (String ((Ascii (false, true, true, false, false,
-              true, true, false)), (String ((Ascii (false, false, false,
-              false, false, true, false, false)), (String ((Ascii (true, true,
-              true, false, false, true, false, false)),
-              EmptyString)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
-        (app (type_name p h a)
-          (app
-            (msg (String ((Ascii (true, true, true, false, false, true, false,
-              false)), (String ((Ascii (false, false, false, false, false,
-              true, false, false)), (String ((Ascii (true, false, false,
-              false, false, true, true, false)), (String ((Ascii (false, true,
-              true, true, false, true, true, false)), (String ((Ascii (false,
-              false, true, false, false, true, true, false)), (String ((Ascii
-              (false, false, false, false, false, true, false, false)),
-              (String ((Ascii (true, true, true, false, false, true, false,
-              false)), EmptyString)))))))))))))))
-            (app (type_name p h b)
-              (msg (String ((Ascii (true, true, true, false, false, true,
-                false, false)), EmptyString)))))))
-      h
-  in
-  (match op with
-   | Eq0 -> Ok (veqd p h a b)
-   | NotEq -> Ok (negb (veqd p h a b))
-   | _ ->
-     (match cmp_mixed p a b with
-      | Some c -> Ok (match c with
-                      | Some c0 -> cmp_holds op c0
-                      | None -> false)
-      | None ->
-        if (||) (is_float a) (is_float b)
-        then (match tofl p a with
-              | Some x ->
-                (match tofl p b with
-                 | Some y ->
-                   Ok
-                     (match op with
-                      | Lt0 -> ltb0 x y
-                      | LtE -> leb0 x y
-                      | Gt0 -> ltb0 y x
-                      | GtE -> leb0 y x
-                      | _ -> false)
-                 | None ->
-                   (match vcmp p depth h a b with
-                    | Some c -> Ok (cmp_holds op c)
-                    | None -> fail))
-              | None ->
-                (match vcmp p depth h a b with
-                 | Some c -> Ok (cmp_holds op c)
-                 | None -> fail))
-        else (match vcmp p depth h a b with
-              | Some c -> Ok (cmp_holds op c)
-              | None -> fail)))
+  if (||) (too_deep p depth h a) (too_deep p depth h b)
+  then Stuck
+  else let fail =
+         errm (XB (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+           (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+           (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+           (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+           (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+           (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+           (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+           (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+           (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+           (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+           (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+           (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+           (Stdlib.Int.succ 0)))))))))))))))))))))))))))))))))))))))))))))))))
+           (app
+             (msg
+               (append (String ((Ascii (true, true, true, false, false, true,
+                 false, false)), EmptyString))
+                 (append (cmpop_text op) (String ((Ascii (true, true, true,
+                   false, false, true, false, false)), (String ((Ascii (false,
+                   false, false, false, false, true, false, false)), (String
+                   ((Ascii (false, true, true, true, false, true, true,
+                   false)), (String ((Ascii (true, true, true, true, false,
+                   true, true, false)), (String ((Ascii (false, false, true,
+                   false, true, true, true, false)), (String ((Ascii (false,
+                   false, false, false, false, true, false, false)), (String
+                   ((Ascii (true, true, false, false, true, true, true,
+                   false)), (String ((Ascii (true, false, true, false, true,
+                   true, true, false)), (String ((Ascii (false, false, false,
+                   false, true, true, true, false)), (String ((Ascii (false,
+                   false, false, false, true, true, true, false)), (String
+                   ((Ascii (true, true, true, true, false, true, true,
+                   false)), (String ((Ascii (false, true, false, false, true,
+                   true, true, false)), (String ((Ascii (false, false, true,
+                   false, true, true, true, false)), (String ((Ascii (true,
+                   false, true, false, false, true, true, false)), (String
+                   ((Ascii (false, false, true, false, false, true, true,
+                   false)), (String ((Ascii (false, false, false, false,
+                   false, true, false, false)), (String ((Ascii (false, true,
+                   false, false, false, true, true, false)), (String ((Ascii
+                   (true, false, true, false, false, true, true, false)),
+                   (String ((Ascii (false, false, true, false, true, true,
+                   true, false)), (String ((Ascii (true, true, true, false,
+                   true, true, true, false)), (String ((Ascii (true, false,
+                   true, false, false, true, true, false)), (String ((Ascii
+                   (true, false, true, false, false, true, true, false)),
+                   (String ((Ascii (false, true, true, true, false, true,
+                   true, false)), (String ((Ascii (false, false, false, false,
+                   false, true, false, false)), (String ((Ascii (true, false,
+                   false, true, false, true, true, false)), (String ((Ascii
+                   (false, true, true, true, false, true, true, false)),
+                   (String ((Ascii (true, true, false, false, true, true,
+                   true, false)), (String ((Ascii (false, false, true, false,
+                   true, true, true, false)), (String ((Ascii (true, false,
+                   false, false, false, true, true, false)), (String ((Ascii
+                   (false, true, true, true, false, true, true, false)),
+                   (String ((Ascii (true, true, false, false, false, true,
+                   true, false)), (String ((Ascii (true, false, true, false,
+                   false, true, true, false)), (String ((Ascii (true, true,
+                   false, false, true, true, true, false)), (String ((Ascii
+                   (false, false, false, false, false, true, false, false)),
+                   (String ((Ascii (true, true, true, true, false, true, true,
+                   false)), (String ((Ascii (false, true, true, false, false,
+                   true, true, false)), (String ((Ascii (false, false, false,
+                   false, false, true, false, false)), (String ((Ascii (true,
+                   true, true, false, false, true, false, false)),
+                   EmptyString)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
+             (app (type_name p h a)
+               (app
+                 (msg (String ((Ascii (true, true, true, false, false, true,
+                   false, false)), (String ((Ascii (false, false, false,
+                   false, false, true, false, false)), (String ((Ascii (true,
+                   false, false, false, false, true, true, false)), (String
+                   ((Ascii (false, true, true, true, false, true, true,
+                   false)), (String ((Ascii (false, false, true, false, false,
+                   true, true, false)), (String ((Ascii (false, false, false,
+                   false, false, true, false, false)), (String ((Ascii (true,
+                   true, true, false, false, true, false, false)),
+                   EmptyString)))))))))))))))
+                 (app (type_name p h b)
+                   (msg (String ((Ascii (true, true, true, false, false, true,
+                     false, false)), EmptyString)))))))
+           h
+       in
+       (match op with
+        | Eq0 -> Ok (veqd p h a b)
+        | NotEq -> Ok (negb (veqd p h a b))
+        | _ ->
+          (match cmp_mixed p a b with
+           | Some c ->
+             Ok (match c with
+                 | Some c0 -> cmp_holds op c0
+                 | None -> false)
+           | None ->
+             if (||) (is_float a) (is_float b)
+             then (match tofl p a with
+                   | Some x ->
+                     (match tofl p b with
+                      | Some y ->
+                        Ok
+                          (match op with
+                           | Lt0 -> ltb0 x y
+                           | LtE -> leb0 x y
+                           | Gt0 -> ltb0 y x
+                           | GtE -> leb0 y x
+                           | _ -> false)
+                      | None ->
+                        (match vcmp p depth h a b with
+                         | Some c -> Ok (cmp_holds op c)
+                         | None -> fail))
+                   | None ->
+                     (match vcmp p depth h a b with
+                      | Some c -> Ok (cmp_holds op c)
+                      | None -> fail))
+             else (match vcmp p depth h a b with
+                   | Some c -> Ok (cmp_holds op c)
+                   | None -> fail)))
 
 (** val str_repr : program -> int list -> int list **)
 
@@ -5918,7 +6085,7 @@ let key_error _ k h =
 let items_of h = function
 | VStr s -> Some (map (fun c -> VStr (c :: [])) s)
 | VRef l ->
-  (match nth_error h.objs l with
+  (match vget h.objs l with
    | Some o ->
      let (o0, xs) = o in
      (match o0 with
@@ -6029,7 +6196,7 @@ let rec has_nan d h v =
     (fun d' ->
     match v with
     | VRef l ->
-      (match nth_error h.objs l with
+      (match vget h.objs l with
        | Some o ->
          let (o0, xs) = o in
          (match o0 with
@@ -6043,8 +6210,8 @@ let rec has_nan d h v =
 
 (** val sort_failed : heap -> ('a1 -> value) -> 'a1 list -> 'a2 outcome **)
 
-let sort_failed h key xs =
-  if existsb (fun x -> has_nan depth h (key x)) xs
+let sort_failed h key1 xs =
+  if existsb (fun x -> has_nan depth h (key1 x)) xs
   then Stuck
   else err (XB (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
@@ -6103,9 +6270,9 @@ let sort_failed h key xs =
 (** val sort_vals :
     program -> heap -> ('a1 -> value) -> bool -> 'a1 list -> 'a1 list option **)
 
-let sort_vals p h key rev_ xs =
+let sort_vals p h key1 rev_ xs =
   sort_into (fun a b ->
-    match vcmp p depth h (key a) (key b) with
+    match vcmp p depth h (key1 a) (key1 b) with
     | Some c ->
       Some
         (if rev_
@@ -6859,12 +7026,12 @@ let strip_spaces s =
     int list -> Big_int_Z.big_int -> Big_int_Z.big_int option **)
 
 let parse_int s base =
-  let t = strip_spaces s in
-  (match t with
+  let t0 = strip_spaces s in
+  (match t0 with
    | [] ->
      let neg = false in
-     let pref = fun b t0 ->
-       match t0 with
+     let pref = fun b t1 ->
+       match t1 with
        | [] -> None
        | z0 :: l ->
          (match l with
@@ -7182,12 +7349,12 @@ let parse_int s base =
                    ((fun p -> Big_int_Z.shift_left_big_int p 1)
                    ((fun p -> Big_int_Z.shift_left_big_int p 1)
                    ((fun p -> Big_int_Z.shift_left_big_int p 1)
-                   Big_int_Z.unit_big_int)))) t with
+                   Big_int_Z.unit_big_int)))) t0 with
            | Some p ->
              let (b, r) = p in
              let p0 = (b, true) in
              let (b0, prefixed) = p0 in
-             let t0 =
+             let t1 =
                match r with
                | [] -> r
                | c :: r0 ->
@@ -7230,7 +7397,7 @@ let parse_int s base =
                  else r
              in
              let zeros_only =
-               match t0 with
+               match t1 with
                | [] -> true
                | c :: _ ->
                  if (&&)
@@ -7307,27 +7474,27 @@ let parse_int s base =
                             (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
                             (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
                             0)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
-                        t0
+                        t1
                  else true
              in
-             (match t0 with
+             (match t1 with
               | [] -> None
               | _ :: _ ->
                 if negb zeros_only
                 then None
-                else (match digits_val b0 t0 Big_int_Z.zero_big_int true with
+                else (match digits_val b0 t1 Big_int_Z.zero_big_int true with
                       | Some n0 -> Some (if neg then Z.opp n0 else n0)
                       | None -> None))
            | None ->
              (match pref ((fun p -> Big_int_Z.shift_left_big_int p 1)
                       ((fun p -> Big_int_Z.shift_left_big_int p 1)
                       ((fun p -> Big_int_Z.shift_left_big_int p 1)
-                      Big_int_Z.unit_big_int))) t with
+                      Big_int_Z.unit_big_int))) t0 with
               | Some p ->
                 let (b, r) = p in
                 let p0 = (b, true) in
                 let (b0, prefixed) = p0 in
-                let t0 =
+                let t1 =
                   match r with
                   | [] -> r
                   | c :: r0 ->
@@ -7370,7 +7537,7 @@ let parse_int s base =
                     else r
                 in
                 let zeros_only =
-                  match t0 with
+                  match t1 with
                   | [] -> true
                   | c :: _ ->
                     if (&&)
@@ -7470,25 +7637,25 @@ let parse_int s base =
                                (Stdlib.Int.succ (Stdlib.Int.succ
                                (Stdlib.Int.succ
                                0)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
-                           t0
+                           t1
                     else true
                 in
-                (match t0 with
+                (match t1 with
                  | [] -> None
                  | _ :: _ ->
                    if negb zeros_only
                    then None
-                   else (match digits_val b0 t0 Big_int_Z.zero_big_int true with
+                   else (match digits_val b0 t1 Big_int_Z.zero_big_int true with
                          | Some n0 -> Some (if neg then Z.opp n0 else n0)
                          | None -> None))
               | None ->
                 (match pref ((fun p -> Big_int_Z.shift_left_big_int p 1)
-                         Big_int_Z.unit_big_int) t with
+                         Big_int_Z.unit_big_int) t0 with
                  | Some p ->
                    let (b, r) = p in
                    let p0 = (b, true) in
                    let (b0, prefixed) = p0 in
-                   let t0 =
+                   let t1 =
                      match r with
                      | [] -> r
                      | c :: r0 ->
@@ -7547,7 +7714,7 @@ let parse_int s base =
                        else r
                    in
                    let zeros_only =
-                     match t0 with
+                     match t1 with
                      | [] -> true
                      | c :: _ ->
                        if (&&)
@@ -7654,15 +7821,15 @@ let parse_int s base =
                                   (Stdlib.Int.succ (Stdlib.Int.succ
                                   (Stdlib.Int.succ
                                   0)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
-                              t0
+                              t1
                        else true
                    in
-                   (match t0 with
+                   (match t1 with
                     | [] -> None
                     | _ :: _ ->
                       if negb zeros_only
                       then None
-                      else (match digits_val b0 t0 Big_int_Z.zero_big_int true with
+                      else (match digits_val b0 t1 Big_int_Z.zero_big_int true with
                             | Some n0 -> Some (if neg then Z.opp n0 else n0)
                             | None -> None))
                  | None ->
@@ -7672,9 +7839,9 @@ let parse_int s base =
                      Big_int_Z.unit_big_int))), false)
                    in
                    let (b, prefixed) = p in
-                   let t0 =
-                     match t with
-                     | [] -> t
+                   let t1 =
+                     match t0 with
+                     | [] -> t0
                      | c :: r ->
                        if (&&)
                             ((=) c (Stdlib.Int.succ (Stdlib.Int.succ
@@ -7728,10 +7895,10 @@ let parse_int s base =
                               0))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
                             prefixed
                        then r
-                       else t
+                       else t0
                    in
                    let zeros_only =
-                     match t0 with
+                     match t1 with
                      | [] -> true
                      | c :: _ ->
                        if (&&)
@@ -7838,23 +8005,23 @@ let parse_int s base =
                                   (Stdlib.Int.succ (Stdlib.Int.succ
                                   (Stdlib.Int.succ
                                   0)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
-                              t0
+                              t1
                        else true
                    in
-                   (match t0 with
+                   (match t1 with
                     | [] -> None
                     | _ :: _ ->
                       if negb zeros_only
                       then None
-                      else (match digits_val b t0 Big_int_Z.zero_big_int true with
+                      else (match digits_val b t1 Big_int_Z.zero_big_int true with
                             | Some n0 -> Some (if neg then Z.opp n0 else n0)
                             | None -> None)))))
-     else (match pref base t with
+     else (match pref base t0 with
            | Some p ->
              let (b, r) = p in
              let p0 = (b, true) in
              let (b0, prefixed) = p0 in
-             let t0 =
+             let t1 =
                match r with
                | [] -> r
                | c :: r0 ->
@@ -7897,7 +8064,7 @@ let parse_int s base =
                  else r
              in
              let zeros_only =
-               match t0 with
+               match t1 with
                | [] -> true
                | c :: _ ->
                  if (&&)
@@ -7974,23 +8141,23 @@ let parse_int s base =
                             (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
                             (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
                             0)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
-                        t0
+                        t1
                  else true
              in
-             (match t0 with
+             (match t1 with
               | [] -> None
               | _ :: _ ->
                 if negb zeros_only
                 then None
-                else (match digits_val b0 t0 Big_int_Z.zero_big_int true with
+                else (match digits_val b0 t1 Big_int_Z.zero_big_int true with
                       | Some n0 -> Some (if neg then Z.opp n0 else n0)
                       | None -> None))
            | None ->
              let p = (base, false) in
              let (b, prefixed) = p in
-             let t0 =
-               match t with
-               | [] -> t
+             let t1 =
+               match t0 with
+               | [] -> t0
                | c :: r ->
                  if (&&)
                       ((=) c (Stdlib.Int.succ (Stdlib.Int.succ
@@ -8028,10 +8195,10 @@ let parse_int s base =
                         0))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
                       prefixed
                  then r
-                 else t
+                 else t0
              in
              let zeros_only =
-               match t0 with
+               match t1 with
                | [] -> true
                | c :: _ ->
                  if (&&)
@@ -8108,15 +8275,15 @@ let parse_int s base =
                             (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
                             (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
                             0)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
-                        t0
+                        t1
                  else true
              in
-             (match t0 with
+             (match t1 with
               | [] -> None
               | _ :: _ ->
                 if negb zeros_only
                 then None
-                else (match digits_val b t0 Big_int_Z.zero_big_int true with
+                else (match digits_val b t1 Big_int_Z.zero_big_int true with
                       | Some n0 -> Some (if neg then Z.opp n0 else n0)
                       | None -> None)))
    | c :: r ->
@@ -8134,8 +8301,8 @@ let parse_int s base =
           (Stdlib.Int.succ (Stdlib.Int.succ
           0)))))))))))))))))))))))))))))))))))))))))))))
      then let neg = true in
-          let pref = fun b t0 ->
-            match t0 with
+          let pref = fun b t1 ->
+            match t1 with
             | [] -> None
             | z0 :: l ->
               (match l with
@@ -8496,7 +8663,7 @@ let parse_int s base =
                   let (b, r0) = p in
                   let p0 = (b, true) in
                   let (b0, prefixed) = p0 in
-                  let t0 =
+                  let t1 =
                     match r0 with
                     | [] -> r0
                     | c0 :: r1 ->
@@ -8555,7 +8722,7 @@ let parse_int s base =
                       else r0
                   in
                   let zeros_only =
-                    match t0 with
+                    match t1 with
                     | [] -> true
                     | c0 :: _ ->
                       if (&&)
@@ -8662,15 +8829,15 @@ let parse_int s base =
                                  (Stdlib.Int.succ (Stdlib.Int.succ
                                  (Stdlib.Int.succ
                                  0)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
-                             t0
+                             t1
                       else true
                   in
-                  (match t0 with
+                  (match t1 with
                    | [] -> None
                    | _ :: _ ->
                      if negb zeros_only
                      then None
-                     else (match digits_val b0 t0 Big_int_Z.zero_big_int true with
+                     else (match digits_val b0 t1 Big_int_Z.zero_big_int true with
                            | Some n0 -> Some (if neg then Z.opp n0 else n0)
                            | None -> None))
                 | None ->
@@ -8682,7 +8849,7 @@ let parse_int s base =
                      let (b, r0) = p in
                      let p0 = (b, true) in
                      let (b0, prefixed) = p0 in
-                     let t0 =
+                     let t1 =
                        match r0 with
                        | [] -> r0
                        | c0 :: r1 ->
@@ -8741,7 +8908,7 @@ let parse_int s base =
                          else r0
                      in
                      let zeros_only =
-                       match t0 with
+                       match t1 with
                        | [] -> true
                        | c0 :: _ ->
                          if (&&)
@@ -8848,15 +9015,15 @@ let parse_int s base =
                                     (Stdlib.Int.succ (Stdlib.Int.succ
                                     (Stdlib.Int.succ
                                     0)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
-                                t0
+                                t1
                          else true
                      in
-                     (match t0 with
+                     (match t1 with
                       | [] -> None
                       | _ :: _ ->
                         if negb zeros_only
                         then None
-                        else (match digits_val b0 t0 Big_int_Z.zero_big_int
+                        else (match digits_val b0 t1 Big_int_Z.zero_big_int
                                       true with
                               | Some n0 -> Some (if neg then Z.opp n0 else n0)
                               | None -> None))
@@ -8867,7 +9034,7 @@ let parse_int s base =
                         let (b, r0) = p in
                         let p0 = (b, true) in
                         let (b0, prefixed) = p0 in
-                        let t0 =
+                        let t1 =
                           match r0 with
                           | [] -> r0
                           | c0 :: r1 ->
@@ -8926,7 +9093,7 @@ let parse_int s base =
                             else r0
                         in
                         let zeros_only =
-                          match t0 with
+                          match t1 with
                           | [] -> true
                           | c0 :: _ ->
                             if (&&)
@@ -9033,15 +9200,15 @@ let parse_int s base =
                                        (Stdlib.Int.succ (Stdlib.Int.succ
                                        (Stdlib.Int.succ
                                        0)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
-                                   t0
+                                   t1
                             else true
                         in
-                        (match t0 with
+                        (match t1 with
                          | [] -> None
                          | _ :: _ ->
                            if negb zeros_only
                            then None
-                           else (match digits_val b0 t0 Big_int_Z.zero_big_int
+                           else (match digits_val b0 t1 Big_int_Z.zero_big_int
                                          true with
                                  | Some n0 ->
                                    Some (if neg then Z.opp n0 else n0)
@@ -9053,7 +9220,7 @@ let parse_int s base =
                           Big_int_Z.unit_big_int))), false)
                         in
                         let (b, prefixed) = p in
-                        let t0 =
+                        let t1 =
                           match r with
                           | [] -> r
                           | c0 :: r0 ->
@@ -9112,7 +9279,7 @@ let parse_int s base =
                             else r
                         in
                         let zeros_only =
-                          match t0 with
+                          match t1 with
                           | [] -> true
                           | c0 :: _ ->
                             if (&&)
@@ -9219,15 +9386,15 @@ let parse_int s base =
                                        (Stdlib.Int.succ (Stdlib.Int.succ
                                        (Stdlib.Int.succ
                                        0)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
-                                   t0
+                                   t1
                             else true
                         in
-                        (match t0 with
+                        (match t1 with
                          | [] -> None
                          | _ :: _ ->
                            if negb zeros_only
                            then None
-                           else (match digits_val b t0 Big_int_Z.zero_big_int
+                           else (match digits_val b t1 Big_int_Z.zero_big_int
                                          true with
                                  | Some n0 ->
                                    Some (if neg then Z.opp n0 else n0)
@@ -9237,7 +9404,7 @@ let parse_int s base =
                   let (b, r0) = p in
                   let p0 = (b, true) in
                   let (b0, prefixed) = p0 in
-                  let t0 =
+                  let t1 =
                     match r0 with
                     | [] -> r0
                     | c0 :: r1 ->
@@ -9296,7 +9463,7 @@ let parse_int s base =
                       else r0
                   in
                   let zeros_only =
-                    match t0 with
+                    match t1 with
                     | [] -> true
                     | c0 :: _ ->
                       if (&&)
@@ -9403,21 +9570,21 @@ let parse_int s base =
                                  (Stdlib.Int.succ (Stdlib.Int.succ
                                  (Stdlib.Int.succ
                                  0)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
-                             t0
+                             t1
                       else true
                   in
-                  (match t0 with
+                  (match t1 with
                    | [] -> None
                    | _ :: _ ->
                      if negb zeros_only
                      then None
-                     else (match digits_val b0 t0 Big_int_Z.zero_big_int true with
+                     else (match digits_val b0 t1 Big_int_Z.zero_big_int true with
                            | Some n0 -> Some (if neg then Z.opp n0 else n0)
                            | None -> None))
                 | None ->
                   let p = (base, false) in
                   let (b, prefixed) = p in
-                  let t0 =
+                  let t1 =
                     match r with
                     | [] -> r
                     | c0 :: r0 ->
@@ -9476,7 +9643,7 @@ let parse_int s base =
                       else r
                   in
                   let zeros_only =
-                    match t0 with
+                    match t1 with
                     | [] -> true
                     | c0 :: _ ->
                       if (&&)
@@ -9583,15 +9750,15 @@ let parse_int s base =
                                  (Stdlib.Int.succ (Stdlib.Int.succ
                                  (Stdlib.Int.succ
                                  0)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
-                             t0
+                             t1
                       else true
                   in
-                  (match t0 with
+                  (match t1 with
                    | [] -> None
                    | _ :: _ ->
                      if negb zeros_only
                      then None
-                     else (match digits_val b t0 Big_int_Z.zero_big_int true with
+                     else (match digits_val b t1 Big_int_Z.zero_big_int true with
                            | Some n0 -> Some (if neg then Z.opp n0 else n0)
                            | None -> None)))
      else if (=) c (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
@@ -9610,8 +9777,8 @@ let parse_int s base =
                (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
                (Stdlib.Int.succ 0)))))))))))))))))))))))))))))))))))))))))))
           then let neg = false in
-               let pref = fun b t0 ->
-                 match t0 with
+               let pref = fun b t1 ->
+                 match t1 with
                  | [] -> None
                  | z0 :: l ->
                    (match l with
@@ -10060,7 +10227,7 @@ let parse_int s base =
                        let (b, r0) = p in
                        let p0 = (b, true) in
                        let (b0, prefixed) = p0 in
-                       let t0 =
+                       let t1 =
                          match r0 with
                          | [] -> r0
                          | c0 :: r1 ->
@@ -10119,7 +10286,7 @@ let parse_int s base =
                            else r0
                        in
                        let zeros_only =
-                         match t0 with
+                         match t1 with
                          | [] -> true
                          | c0 :: _ ->
                            if (&&)
@@ -10226,15 +10393,15 @@ let parse_int s base =
                                       (Stdlib.Int.succ (Stdlib.Int.succ
                                       (Stdlib.Int.succ
                                       0)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
-                                  t0
+                                  t1
                            else true
                        in
-                       (match t0 with
+                       (match t1 with
                         | [] -> None
                         | _ :: _ ->
                           if negb zeros_only
                           then None
-                          else (match digits_val b0 t0 Big_int_Z.zero_big_int
+                          else (match digits_val b0 t1 Big_int_Z.zero_big_int
                                         true with
                                 | Some n0 ->
                                   Some (if neg then Z.opp n0 else n0)
@@ -10249,7 +10416,7 @@ let parse_int s base =
                           let (b, r0) = p in
                           let p0 = (b, true) in
                           let (b0, prefixed) = p0 in
-                          let t0 =
+                          let t1 =
                             match r0 with
                             | [] -> r0
                             | c0 :: r1 ->
@@ -10308,7 +10475,7 @@ let parse_int s base =
                               else r0
                           in
                           let zeros_only =
-                            match t0 with
+                            match t1 with
                             | [] -> true
                             | c0 :: _ ->
                               if (&&)
@@ -10416,15 +10583,15 @@ let parse_int s base =
                                          (Stdlib.Int.succ (Stdlib.Int.succ
                                          (Stdlib.Int.succ (Stdlib.Int.succ
                                          0)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
-                                     t0
+                                     t1
                               else true
                           in
-                          (match t0 with
+                          (match t1 with
                            | [] -> None
                            | _ :: _ ->
                              if negb zeros_only
                              then None
-                             else (match digits_val b0 t0
+                             else (match digits_val b0 t1
                                            Big_int_Z.zero_big_int true with
                                    | Some n0 ->
                                      Some (if neg then Z.opp n0 else n0)
@@ -10437,7 +10604,7 @@ let parse_int s base =
                              let (b, r0) = p in
                              let p0 = (b, true) in
                              let (b0, prefixed) = p0 in
-                             let t0 =
+                             let t1 =
                                match r0 with
                                | [] -> r0
                                | c0 :: r1 ->
@@ -10496,7 +10663,7 @@ let parse_int s base =
                                  else r0
                              in
                              let zeros_only =
-                               match t0 with
+                               match t1 with
                                | [] -> true
                                | c0 :: _ ->
                                  if (&&)
@@ -10606,15 +10773,15 @@ let parse_int s base =
                                             (Stdlib.Int.succ (Stdlib.Int.succ
                                             (Stdlib.Int.succ (Stdlib.Int.succ
                                             0)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
-                                        t0
+                                        t1
                                  else true
                              in
-                             (match t0 with
+                             (match t1 with
                               | [] -> None
                               | _ :: _ ->
                                 if negb zeros_only
                                 then None
-                                else (match digits_val b0 t0
+                                else (match digits_val b0 t1
                                               Big_int_Z.zero_big_int true with
                                       | Some n0 ->
                                         Some (if neg then Z.opp n0 else n0)
@@ -10627,7 +10794,7 @@ let parse_int s base =
                                Big_int_Z.unit_big_int))), false)
                              in
                              let (b, prefixed) = p in
-                             let t0 =
+                             let t1 =
                                match r with
                                | [] -> r
                                | c0 :: r0 ->
@@ -10686,7 +10853,7 @@ let parse_int s base =
                                  else r
                              in
                              let zeros_only =
-                               match t0 with
+                               match t1 with
                                | [] -> true
                                | c0 :: _ ->
                                  if (&&)
@@ -10796,15 +10963,15 @@ let parse_int s base =
                                             (Stdlib.Int.succ (Stdlib.Int.succ
                                             (Stdlib.Int.succ (Stdlib.Int.succ
                                             0)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
-                                        t0
+                                        t1
                                  else true
                              in
-                             (match t0 with
+                             (match t1 with
                               | [] -> None
                               | _ :: _ ->
                                 if negb zeros_only
                                 then None
-                                else (match digits_val b t0
+                                else (match digits_val b t1
                                               Big_int_Z.zero_big_int true with
                                       | Some n0 ->
                                         Some (if neg then Z.opp n0 else n0)
@@ -10814,7 +10981,7 @@ let parse_int s base =
                        let (b, r0) = p in
                        let p0 = (b, true) in
                        let (b0, prefixed) = p0 in
-                       let t0 =
+                       let t1 =
                          match r0 with
                          | [] -> r0
                          | c0 :: r1 ->
@@ -10873,7 +11040,7 @@ let parse_int s base =
                            else r0
                        in
                        let zeros_only =
-                         match t0 with
+                         match t1 with
                          | [] -> true
                          | c0 :: _ ->
                            if (&&)
@@ -10980,15 +11147,15 @@ let parse_int s base =
                                       (Stdlib.Int.succ (Stdlib.Int.succ
                                       (Stdlib.Int.succ
                                       0)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
-                                  t0
+                                  t1
                            else true
                        in
-                       (match t0 with
+                       (match t1 with
                         | [] -> None
                         | _ :: _ ->
                           if negb zeros_only
                           then None
-                          else (match digits_val b0 t0 Big_int_Z.zero_big_int
+                          else (match digits_val b0 t1 Big_int_Z.zero_big_int
                                         true with
                                 | Some n0 ->
                                   Some (if neg then Z.opp n0 else n0)
@@ -10996,7 +11163,7 @@ let parse_int s base =
                      | None ->
                        let p = (base, false) in
                        let (b, prefixed) = p in
-                       let t0 =
+                       let t1 =
                          match r with
                          | [] -> r
                          | c0 :: r0 ->
@@ -11055,7 +11222,7 @@ let parse_int s base =
                            else r
                        in
                        let zeros_only =
-                         match t0 with
+                         match t1 with
                          | [] -> true
                          | c0 :: _ ->
                            if (&&)
@@ -11162,22 +11329,22 @@ let parse_int s base =
                                       (Stdlib.Int.succ (Stdlib.Int.succ
                                       (Stdlib.Int.succ
                                       0)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
-                                  t0
+                                  t1
                            else true
                        in
-                       (match t0 with
+                       (match t1 with
                         | [] -> None
                         | _ :: _ ->
                           if negb zeros_only
                           then None
-                          else (match digits_val b t0 Big_int_Z.zero_big_int
+                          else (match digits_val b t1 Big_int_Z.zero_big_int
                                         true with
                                 | Some n0 ->
                                   Some (if neg then Z.opp n0 else n0)
                                 | None -> None)))
           else let neg = false in
-               let pref = fun b t0 ->
-                 match t0 with
+               let pref = fun b t1 ->
+                 match t1 with
                  | [] -> None
                  | z0 :: l ->
                    (match l with
@@ -11621,12 +11788,12 @@ let parse_int s base =
                              ((fun p -> Big_int_Z.shift_left_big_int p 1)
                              ((fun p -> Big_int_Z.shift_left_big_int p 1)
                              ((fun p -> Big_int_Z.shift_left_big_int p 1)
-                             Big_int_Z.unit_big_int)))) t with
+                             Big_int_Z.unit_big_int)))) t0 with
                      | Some p ->
                        let (b, r0) = p in
                        let p0 = (b, true) in
                        let (b0, prefixed) = p0 in
-                       let t0 =
+                       let t1 =
                          match r0 with
                          | [] -> r0
                          | c0 :: r1 ->
@@ -11685,7 +11852,7 @@ let parse_int s base =
                            else r0
                        in
                        let zeros_only =
-                         match t0 with
+                         match t1 with
                          | [] -> true
                          | c0 :: _ ->
                            if (&&)
@@ -11792,15 +11959,15 @@ let parse_int s base =
                                       (Stdlib.Int.succ (Stdlib.Int.succ
                                       (Stdlib.Int.succ
                                       0)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
-                                  t0
+                                  t1
                            else true
                        in
-                       (match t0 with
+                       (match t1 with
                         | [] -> None
                         | _ :: _ ->
                           if negb zeros_only
                           then None
-                          else (match digits_val b0 t0 Big_int_Z.zero_big_int
+                          else (match digits_val b0 t1 Big_int_Z.zero_big_int
                                         true with
                                 | Some n0 ->
                                   Some (if neg then Z.opp n0 else n0)
@@ -11810,12 +11977,12 @@ let parse_int s base =
                                 ((fun p -> Big_int_Z.shift_left_big_int p 1)
                                 ((fun p -> Big_int_Z.shift_left_big_int p 1)
                                 ((fun p -> Big_int_Z.shift_left_big_int p 1)
-                                Big_int_Z.unit_big_int))) t with
+                                Big_int_Z.unit_big_int))) t0 with
                         | Some p ->
                           let (b, r0) = p in
                           let p0 = (b, true) in
                           let (b0, prefixed) = p0 in
-                          let t0 =
+                          let t1 =
                             match r0 with
                             | [] -> r0
                             | c0 :: r1 ->
@@ -11874,7 +12041,7 @@ let parse_int s base =
                               else r0
                           in
                           let zeros_only =
-                            match t0 with
+                            match t1 with
                             | [] -> true
                             | c0 :: _ ->
                               if (&&)
@@ -11982,15 +12149,15 @@ let parse_int s base =
                                          (Stdlib.Int.succ (Stdlib.Int.succ
                                          (Stdlib.Int.succ (Stdlib.Int.succ
                                          0)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
-                                     t0
+                                     t1
                               else true
                           in
-                          (match t0 with
+                          (match t1 with
                            | [] -> None
                            | _ :: _ ->
                              if negb zeros_only
                              then None
-                             else (match digits_val b0 t0
+                             else (match digits_val b0 t1
                                            Big_int_Z.zero_big_int true with
                                    | Some n0 ->
                                      Some (if neg then Z.opp n0 else n0)
@@ -11998,12 +12165,12 @@ let parse_int s base =
                         | None ->
                           (match pref
                                    ((fun p -> Big_int_Z.shift_left_big_int p 1)
-                                   Big_int_Z.unit_big_int) t with
+                                   Big_int_Z.unit_big_int) t0 with
                            | Some p ->
                              let (b, r0) = p in
                              let p0 = (b, true) in
                              let (b0, prefixed) = p0 in
-                             let t0 =
+                             let t1 =
                                match r0 with
                                | [] -> r0
                                | c0 :: r1 ->
@@ -12062,7 +12229,7 @@ let parse_int s base =
                                  else r0
                              in
                              let zeros_only =
-                               match t0 with
+                               match t1 with
                                | [] -> true
                                | c0 :: _ ->
                                  if (&&)
@@ -12172,15 +12339,15 @@ let parse_int s base =
                                             (Stdlib.Int.succ (Stdlib.Int.succ
                                             (Stdlib.Int.succ (Stdlib.Int.succ
                                             0)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
-                                        t0
+                                        t1
                                  else true
                              in
-                             (match t0 with
+                             (match t1 with
                               | [] -> None
                               | _ :: _ ->
                                 if negb zeros_only
                                 then None
-                                else (match digits_val b0 t0
+                                else (match digits_val b0 t1
                                               Big_int_Z.zero_big_int true with
                                       | Some n0 ->
                                         Some (if neg then Z.opp n0 else n0)
@@ -12193,9 +12360,9 @@ let parse_int s base =
                                Big_int_Z.unit_big_int))), false)
                              in
                              let (b, prefixed) = p in
-                             let t0 =
-                               match t with
-                               | [] -> t
+                             let t1 =
+                               match t0 with
+                               | [] -> t0
                                | c0 :: r0 ->
                                  if (&&)
                                       ((=) c0 (Stdlib.Int.succ
@@ -12249,10 +12416,10 @@ let parse_int s base =
                                         0))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
                                       prefixed
                                  then r0
-                                 else t
+                                 else t0
                              in
                              let zeros_only =
-                               match t0 with
+                               match t1 with
                                | [] -> true
                                | c0 :: _ ->
                                  if (&&)
@@ -12362,25 +12529,25 @@ let parse_int s base =
                                             (Stdlib.Int.succ (Stdlib.Int.succ
                                             (Stdlib.Int.succ (Stdlib.Int.succ
                                             0)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
-                                        t0
+                                        t1
                                  else true
                              in
-                             (match t0 with
+                             (match t1 with
                               | [] -> None
                               | _ :: _ ->
                                 if negb zeros_only
                                 then None
-                                else (match digits_val b t0
+                                else (match digits_val b t1
                                               Big_int_Z.zero_big_int true with
                                       | Some n0 ->
                                         Some (if neg then Z.opp n0 else n0)
                                       | None -> None)))))
-               else (match pref base t with
+               else (match pref base t0 with
                      | Some p ->
                        let (b, r0) = p in
                        let p0 = (b, true) in
                        let (b0, prefixed) = p0 in
-                       let t0 =
+                       let t1 =
                          match r0 with
                          | [] -> r0
                          | c0 :: r1 ->
@@ -12439,7 +12606,7 @@ let parse_int s base =
                            else r0
                        in
                        let zeros_only =
-                         match t0 with
+                         match t1 with
                          | [] -> true
                          | c0 :: _ ->
                            if (&&)
@@ -12546,15 +12713,15 @@ let parse_int s base =
                                       (Stdlib.Int.succ (Stdlib.Int.succ
                                       (Stdlib.Int.succ
                                       0)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
-                                  t0
+                                  t1
                            else true
                        in
-                       (match t0 with
+                       (match t1 with
                         | [] -> None
                         | _ :: _ ->
                           if negb zeros_only
                           then None
-                          else (match digits_val b0 t0 Big_int_Z.zero_big_int
+                          else (match digits_val b0 t1 Big_int_Z.zero_big_int
                                         true with
                                 | Some n0 ->
                                   Some (if neg then Z.opp n0 else n0)
@@ -12562,9 +12729,9 @@ let parse_int s base =
                      | None ->
                        let p = (base, false) in
                        let (b, prefixed) = p in
-                       let t0 =
-                         match t with
-                         | [] -> t
+                       let t1 =
+                         match t0 with
+                         | [] -> t0
                          | c0 :: r0 ->
                            if (&&)
                                 ((=) c0 (Stdlib.Int.succ (Stdlib.Int.succ
@@ -12618,10 +12785,10 @@ let parse_int s base =
                                   0))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
                                 prefixed
                            then r0
-                           else t
+                           else t0
                        in
                        let zeros_only =
-                         match t0 with
+                         match t1 with
                          | [] -> true
                          | c0 :: _ ->
                            if (&&)
@@ -12728,15 +12895,15 @@ let parse_int s base =
                                       (Stdlib.Int.succ (Stdlib.Int.succ
                                       (Stdlib.Int.succ
                                       0)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
-                                  t0
+                                  t1
                            else true
                        in
-                       (match t0 with
+                       (match t1 with
                         | [] -> None
                         | _ :: _ ->
                           if negb zeros_only
                           then None
-                          else (match digits_val b t0 Big_int_Z.zero_big_int
+                          else (match digits_val b t1 Big_int_Z.zero_big_int
                                         true with
                                 | Some n0 ->
                                   Some (if neg then Z.opp n0 else n0)
@@ -13599,16 +13766,16 @@ let bin_op p h op a b =
               | VRef l ->
                 (match b with
                  | VRef m ->
-                   (match nth_error h.objs l with
+                   (match vget h.objs l with
                     | Some o ->
                       let (o0, xs) = o in
                       (match o0 with
-                       | OList t ->
-                         (match nth_error h.objs m with
+                       | OList t0 ->
+                         (match vget h.objs m with
                           | Some o1 ->
                             let (o2, ys) = o1 in
                             (match o2 with
-                             | OList _ -> newv h ((OList t), (app xs ys))
+                             | OList _ -> newv h ((OList t0), (app xs ys))
                              | _ -> unsupported p h a b)
                           | None -> unsupported p h a b)
                        | _ -> unsupported p h a b)
@@ -13625,12 +13792,12 @@ let bin_op p h op a b =
                 (match b with
                  | VStr x0 -> Ok ((VStr (repeat_list x0 (times n0))), h)
                  | VRef l ->
-                   (match nth_error h.objs l with
+                   (match vget h.objs l with
                     | Some o ->
                       let (o0, xs) = o in
                       (match o0 with
-                       | OList t ->
-                         newv h ((OList t), (repeat_list xs (times n0)))
+                       | OList t0 ->
+                         newv h ((OList t0), (repeat_list xs (times n0)))
                        | OBytes ->
                          if Z.ltb big_size (Z.mul (Z.of_nat (length xs)) n0)
                          then Stuck
@@ -13650,12 +13817,12 @@ let bin_op p h op a b =
               | VRef l ->
                 (match b with
                  | VInt n0 ->
-                   (match nth_error h.objs l with
+                   (match vget h.objs l with
                     | Some o ->
                       let (o0, xs) = o in
                       (match o0 with
-                       | OList t ->
-                         newv h ((OList t), (repeat_list xs (times n0)))
+                       | OList t0 ->
+                         newv h ((OList t0), (repeat_list xs (times n0)))
                        | OBytes ->
                          if Z.ltb big_size (Z.mul (Z.of_nat (length xs)) n0)
                          then Stuck
@@ -13663,12 +13830,12 @@ let bin_op p h op a b =
                        | _ -> unsupported p h a b)
                     | None -> unsupported p h a b)
                  | VRef m ->
-                   (match nth_error h.objs l with
+                   (match vget h.objs l with
                     | Some o ->
                       let (o0, xs) = o in
                       (match o0 with
                        | ODict ->
-                         (match nth_error h.objs m with
+                         (match vget h.objs m with
                           | Some o1 ->
                             let (o2, ys) = o1 in
                             (match o2 with
@@ -13683,7 +13850,7 @@ let bin_op p h op a b =
                              | _ -> unsupported p h a b)
                           | None -> unsupported p h a b)
                        | OSet ->
-                         (match nth_error h.objs m with
+                         (match vget h.objs m with
                           | Some o1 ->
                             let (o2, ys) = o1 in
                             (match o2 with
@@ -13727,12 +13894,12 @@ let bin_op p h op a b =
               | VRef l ->
                 (match b with
                  | VRef m ->
-                   (match nth_error h.objs l with
+                   (match vget h.objs l with
                     | Some o ->
                       let (o0, xs) = o in
                       (match o0 with
                        | ODict ->
-                         (match nth_error h.objs m with
+                         (match vget h.objs m with
                           | Some o1 ->
                             let (o2, ys) = o1 in
                             (match o2 with
@@ -13747,7 +13914,7 @@ let bin_op p h op a b =
                              | _ -> unsupported p h a b)
                           | None -> unsupported p h a b)
                        | OSet ->
-                         (match nth_error h.objs m with
+                         (match vget h.objs m with
                           | Some o1 ->
                             let (o2, ys) = o1 in
                             (match o2 with
@@ -13786,16 +13953,16 @@ let bin_op p h op a b =
            | VRef l ->
              (match b with
               | VRef m ->
-                (match nth_error h.objs l with
+                (match vget h.objs l with
                  | Some o ->
                    let (o0, xs) = o in
                    (match o0 with
-                    | OList t ->
-                      (match nth_error h.objs m with
+                    | OList t0 ->
+                      (match vget h.objs m with
                        | Some o1 ->
                          let (o2, ys) = o1 in
                          (match o2 with
-                          | OList _ -> newv h ((OList t), (app xs ys))
+                          | OList _ -> newv h ((OList t0), (app xs ys))
                           | _ -> unsupported p h a b)
                        | None -> unsupported p h a b)
                     | _ -> unsupported p h a b)
@@ -13812,12 +13979,12 @@ let bin_op p h op a b =
              (match b with
               | VStr x -> Ok ((VStr (repeat_list x (times n0))), h)
               | VRef l ->
-                (match nth_error h.objs l with
+                (match vget h.objs l with
                  | Some o ->
                    let (o0, xs) = o in
                    (match o0 with
-                    | OList t ->
-                      newv h ((OList t), (repeat_list xs (times n0)))
+                    | OList t0 ->
+                      newv h ((OList t0), (repeat_list xs (times n0)))
                     | OBytes ->
                       if Z.ltb big_size (Z.mul (Z.of_nat (length xs)) n0)
                       then Stuck
@@ -13837,12 +14004,12 @@ let bin_op p h op a b =
            | VRef l ->
              (match b with
               | VInt n0 ->
-                (match nth_error h.objs l with
+                (match vget h.objs l with
                  | Some o ->
                    let (o0, xs) = o in
                    (match o0 with
-                    | OList t ->
-                      newv h ((OList t), (repeat_list xs (times n0)))
+                    | OList t0 ->
+                      newv h ((OList t0), (repeat_list xs (times n0)))
                     | OBytes ->
                       if Z.ltb big_size (Z.mul (Z.of_nat (length xs)) n0)
                       then Stuck
@@ -13850,12 +14017,12 @@ let bin_op p h op a b =
                     | _ -> unsupported p h a b)
                  | None -> unsupported p h a b)
               | VRef m ->
-                (match nth_error h.objs l with
+                (match vget h.objs l with
                  | Some o ->
                    let (o0, xs) = o in
                    (match o0 with
                     | ODict ->
-                      (match nth_error h.objs m with
+                      (match vget h.objs m with
                        | Some o1 ->
                          let (o2, ys) = o1 in
                          (match o2 with
@@ -13870,7 +14037,7 @@ let bin_op p h op a b =
                           | _ -> unsupported p h a b)
                        | None -> unsupported p h a b)
                     | OSet ->
-                      (match nth_error h.objs m with
+                      (match vget h.objs m with
                        | Some o1 ->
                          let (o2, ys) = o1 in
                          (match o2 with
@@ -13911,12 +14078,12 @@ let bin_op p h op a b =
            | VRef l ->
              (match b with
               | VRef m ->
-                (match nth_error h.objs l with
+                (match vget h.objs l with
                  | Some o ->
                    let (o0, xs) = o in
                    (match o0 with
                     | ODict ->
-                      (match nth_error h.objs m with
+                      (match vget h.objs m with
                        | Some o1 ->
                          let (o2, ys) = o1 in
                          (match o2 with
@@ -13931,7 +14098,7 @@ let bin_op p h op a b =
                           | _ -> unsupported p h a b)
                        | None -> unsupported p h a b)
                     | OSet ->
-                      (match nth_error h.objs m with
+                      (match vget h.objs m with
                        | Some o1 ->
                          let (o2, ys) = o1 in
                          (match o2 with
@@ -13967,16 +14134,16 @@ let bin_op p h op a b =
         | VRef l ->
           (match b with
            | VRef m ->
-             (match nth_error h.objs l with
+             (match vget h.objs l with
               | Some o ->
                 let (o0, xs) = o in
                 (match o0 with
-                 | OList t ->
-                   (match nth_error h.objs m with
+                 | OList t0 ->
+                   (match vget h.objs m with
                     | Some o1 ->
                       let (o2, ys) = o1 in
                       (match o2 with
-                       | OList _ -> newv h ((OList t), (app xs ys))
+                       | OList _ -> newv h ((OList t0), (app xs ys))
                        | _ -> unsupported p h a b)
                     | None -> unsupported p h a b)
                  | _ -> unsupported p h a b)
@@ -13993,11 +14160,12 @@ let bin_op p h op a b =
           (match b with
            | VStr x -> Ok ((VStr (repeat_list x (times n0))), h)
            | VRef l ->
-             (match nth_error h.objs l with
+             (match vget h.objs l with
               | Some o ->
                 let (o0, xs) = o in
                 (match o0 with
-                 | OList t -> newv h ((OList t), (repeat_list xs (times n0)))
+                 | OList t0 ->
+                   newv h ((OList t0), (repeat_list xs (times n0)))
                  | OBytes ->
                    if Z.ltb big_size (Z.mul (Z.of_nat (length xs)) n0)
                    then Stuck
@@ -14017,11 +14185,12 @@ let bin_op p h op a b =
         | VRef l ->
           (match b with
            | VInt n0 ->
-             (match nth_error h.objs l with
+             (match vget h.objs l with
               | Some o ->
                 let (o0, xs) = o in
                 (match o0 with
-                 | OList t -> newv h ((OList t), (repeat_list xs (times n0)))
+                 | OList t0 ->
+                   newv h ((OList t0), (repeat_list xs (times n0)))
                  | OBytes ->
                    if Z.ltb big_size (Z.mul (Z.of_nat (length xs)) n0)
                    then Stuck
@@ -14029,12 +14198,12 @@ let bin_op p h op a b =
                  | _ -> unsupported p h a b)
               | None -> unsupported p h a b)
            | VRef m ->
-             (match nth_error h.objs l with
+             (match vget h.objs l with
               | Some o ->
                 let (o0, xs) = o in
                 (match o0 with
                  | ODict ->
-                   (match nth_error h.objs m with
+                   (match vget h.objs m with
                     | Some o1 ->
                       let (o2, ys) = o1 in
                       (match o2 with
@@ -14049,7 +14218,7 @@ let bin_op p h op a b =
                        | _ -> unsupported p h a b)
                     | None -> unsupported p h a b)
                  | OSet ->
-                   (match nth_error h.objs m with
+                   (match vget h.objs m with
                     | Some o1 ->
                       let (o2, ys) = o1 in
                       (match o2 with
@@ -14089,12 +14258,12 @@ let bin_op p h op a b =
         | VRef l ->
           (match b with
            | VRef m ->
-             (match nth_error h.objs l with
+             (match vget h.objs l with
               | Some o ->
                 let (o0, xs) = o in
                 (match o0 with
                  | ODict ->
-                   (match nth_error h.objs m with
+                   (match vget h.objs m with
                     | Some o1 ->
                       let (o2, ys) = o1 in
                       (match o2 with
@@ -14109,7 +14278,7 @@ let bin_op p h op a b =
                        | _ -> unsupported p h a b)
                     | None -> unsupported p h a b)
                  | OSet ->
-                   (match nth_error h.objs m with
+                   (match vget h.objs m with
                     | Some o1 ->
                       let (o2, ys) = o1 in
                       (match o2 with
@@ -14144,7 +14313,7 @@ let truth h = function
              | [] -> false
              | _ :: _ -> true)
 | VRef l ->
-  (match nth_error h.objs l with
+  (match vget h.objs l with
    | Some o ->
      let (o0, xs) = o in
      (match o0 with
@@ -14168,7 +14337,7 @@ let truth h = function
 let len_val h = function
 | VStr s -> Some (length s)
 | VRef l ->
-  (match nth_error h.objs l with
+  (match vget h.objs l with
    | Some o ->
      let (o0, xs) = o in
      (match o0 with
@@ -14346,7 +14515,7 @@ let get_item p h c k =
          EmptyString))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
          h)
   | VRef l ->
-    (match nth_error h.objs l with
+    (match vget h.objs l with
      | Some o ->
        let (o0, kvs) = o in
        (match o0 with
@@ -14887,15 +15056,16 @@ let no_assign p h c =
 let set_item p h c k v =
   match c with
   | VRef l ->
-    (match nth_error h.objs l with
+    (match vget h.objs l with
      | Some o ->
        let (o0, kvs) = o in
        (match o0 with
-        | OList t ->
+        | OList t0 ->
           (match as_int k with
            | Some n0 ->
              (match index_in n0 (length kvs) with
-              | Some i -> Ok (VNone, (put h l ((OList t), (set_nth kvs i v))))
+              | Some i ->
+                Ok (VNone, (put h l ((OList t0), (set_nth kvs i v))))
               | None ->
                 err (XB (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
                   (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
@@ -15216,15 +15386,16 @@ let set_item p h c k v =
 let del_item p h c k =
   match c with
   | VRef l ->
-    (match nth_error h.objs l with
+    (match vget h.objs l with
      | Some o ->
        let (o0, kvs) = o in
        (match o0 with
-        | OList t ->
+        | OList t0 ->
           (match as_int k with
            | Some n0 ->
              (match index_in n0 (length kvs) with
-              | Some i -> Ok (VNone, (put h l ((OList t), (remove_at kvs i))))
+              | Some i ->
+                Ok (VNone, (put h l ((OList t0), (remove_at kvs i))))
               | None ->
                 err (XB (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
                   (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
@@ -15550,8 +15721,8 @@ let contains p h x c =
   (match bytes_of h c with
    | Some s ->
      (match bytes_of h x with
-      | Some t ->
-        Ok (match find_from t s 0 with
+      | Some t0 ->
+        Ok (match find_from t0 s 0 with
             | Some _ -> true
             | None -> false)
       | None ->
@@ -15701,8 +15872,8 @@ let contains p h x c =
      (match c with
       | VStr s ->
         (match x with
-         | VStr t ->
-           Ok (match find_from t s 0 with
+         | VStr t0 ->
+           Ok (match find_from t0 s 0 with
                | Some _ -> true
                | None -> false)
          | _ ->
@@ -15777,7 +15948,7 @@ let contains p h x c =
              EmptyString))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
              h)
       | VRef l ->
-        (match nth_error h.objs l with
+        (match vget h.objs l with
          | Some o ->
            let (o0, kvs) = o in
            (match o0 with
@@ -15858,11 +16029,11 @@ let int_error p s base h =
 
 let list_obj h = function
 | VRef l ->
-  (match nth_error h.objs l with
+  (match vget h.objs l with
    | Some o ->
      let (o0, xs) = o in
      (match o0 with
-      | OList t -> Some ((l, t), xs)
+      | OList t0 -> Some ((l, t0), xs)
       | _ -> None)
    | None -> None)
 | _ -> None
@@ -15871,11 +16042,11 @@ let list_obj h = function
 
 let seq_obj h = function
 | VRef l ->
-  (match nth_error h.objs l with
+  (match vget h.objs l with
    | Some o ->
      let (o0, xs) = o in
      (match o0 with
-      | OList t -> Some ((l, (OList t)), xs)
+      | OList t0 -> Some ((l, (OList t0)), xs)
       | OBytes -> Some ((l, OBytes), xs)
       | _ -> None)
    | None -> None)
@@ -15965,7 +16136,7 @@ let seq_name = function
 
 let dict_obj h = function
 | VRef l ->
-  (match nth_error h.objs l with
+  (match vget h.objs l with
    | Some o ->
      let (o0, xs) = o in (match o0 with
                           | ODict -> Some (l, xs)
@@ -15977,7 +16148,7 @@ let dict_obj h = function
 
 let set_obj h = function
 | VRef l ->
-  (match nth_error h.objs l with
+  (match vget h.objs l with
    | Some o ->
      let (o0, xs) = o in (match o0 with
                           | OSet -> Some (l, xs)
@@ -16026,7 +16197,7 @@ let kind_of h = function
   Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ 0)))
 | VStr _ -> Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ 0))
 | VRef l ->
-  (match nth_error h.objs l with
+  (match vget h.objs l with
    | Some o ->
      let (o0, _) = o in
      (match o0 with
@@ -16112,7 +16283,7 @@ let better want = function
     program -> heap -> comparison -> ('a1 -> value) -> 'a1 list -> string ->
     'a1 outcome **)
 
-let extreme p h want key xs name =
+let extreme p h want key1 xs name =
   match xs with
   | [] ->
     err (XB (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
@@ -16178,11 +16349,11 @@ let extreme p h want key xs name =
       fold_left (fun acc y ->
         match acc with
         | Some best ->
-          (match vcmp p depth h (key y) (key best) with
+          (match vcmp p depth h (key1 y) (key1 best) with
            | Some c -> Some (if better want c then y else best)
            | None ->
-             if (&&) ((&&) (num (key y)) (num (key best)))
-                  ((||) (nanf (key y)) (nanf (key best)))
+             if (&&) ((&&) (num (key1 y)) (num (key1 best)))
+                  ((||) (nanf (key1 y)) (nanf (key1 best)))
              then Some best
              else None)
         | None -> None) r (Some x)
@@ -16190,7 +16361,7 @@ let extreme p h want key xs name =
     (match pick with
      | Some v -> Ok v
      | None ->
-       if existsb (fun y -> has_nan depth h (key y)) xs
+       if existsb (fun y -> has_nan depth h (key1 y)) xs
        then Stuck
        else err (XB (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
               (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
@@ -16703,9 +16874,9 @@ let eval_prim p op vs h =
                       (match seq_obj h c with
                        | Some p0 ->
                          let (p1, xs) = p0 in
-                         let (_, t) = p1 in
+                         let (_, t0) = p1 in
                          (match slice_positions (length xs) a b s with
-                          | Some ps -> newv h (t, (picks xs ps))
+                          | Some ps -> newv h (t0, (picks xs ps))
                           | None ->
                             err (XB (Stdlib.Int.succ (Stdlib.Int.succ
                               (Stdlib.Int.succ (Stdlib.Int.succ
@@ -16795,7 +16966,7 @@ let eval_prim p op vs h =
                    (match seq_obj h c with
                     | Some p0 ->
                       let (p1, xs) = p0 in
-                      let (l3, t) = p1 in
+                      let (l3, t0) = p1 in
                       (match items_of h v with
                        | Some ys ->
                          let n0 = Z.of_nat (length xs) in
@@ -16812,7 +16983,7 @@ let eval_prim p op vs h =
                          in
                          let lo = pos a Big_int_Z.zero_big_int in
                          let hi = Nat.max lo (pos b n0) in
-                         put_seq h l3 t
+                         put_seq h l3 t0
                            (app (firstn lo xs) (app ys (skipn hi xs))) VNone
                        | None ->
                          err (XB (Stdlib.Int.succ (Stdlib.Int.succ
@@ -16952,11 +17123,11 @@ let eval_prim p op vs h =
                    (match seq_obj h c with
                     | Some p0 ->
                       let (p1, xs) = p0 in
-                      let (l3, t) = p1 in
+                      let (l3, t0) = p1 in
                       (match slice_positions (length xs) a b s with
                        | Some ps ->
                          Ok (VNone,
-                           (put h l3 (t,
+                           (put h l3 (t0,
                              (flat_map (fun ix ->
                                if existsb ((=) (fst ix)) ps
                                then []
@@ -19899,7 +20070,7 @@ let eval_prim p op vs h =
              (match seq_obj h c with
               | Some p0 ->
                 let (p1, xs) = p0 in
-                let (l1, t) = p1 in put_seq h l1 t (app xs (x :: [])) VNone
+                let (l1, t0) = p1 in put_seq h l1 t0 (app xs (x :: [])) VNone
               | None -> Stuck)
            | _ :: _ -> Stuck)))
   | PPop ->
@@ -19911,7 +20082,7 @@ let eval_prim p op vs h =
           (match seq_obj h c with
            | Some p0 ->
              let (p1, xs) = p0 in
-             let (l0, t) = p1 in
+             let (l0, t0) = p1 in
              (match rev xs with
               | [] ->
                 err (XB (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
@@ -19940,9 +20111,9 @@ let eval_prim p op vs h =
                     ((Ascii (true, false, false, true, true, true, true,
                     false)), (String ((Ascii (false, false, false, false,
                     false, true, false, false)),
-                    EmptyString)))))))))))))))))))))))))))))) (seq_name t))
+                    EmptyString)))))))))))))))))))))))))))))) (seq_name t0))
                   h
-              | x :: r -> Ok (x, (put h l0 (t, (rev r)))))
+              | x :: r -> Ok (x, (put h l0 (t0, (rev r)))))
            | None ->
              (match set_obj h c with
               | Some p0 ->
@@ -19997,7 +20168,7 @@ let eval_prim p op vs h =
              (match seq_obj h c with
               | Some p0 ->
                 let (p1, xs) = p0 in
-                let (l1, t) = p1 in
+                let (l1, t0) = p1 in
                 (match as_int k with
                  | Some n0 ->
                    (match xs with
@@ -20032,14 +20203,14 @@ let eval_prim p op vs h =
                           false)), (String ((Ascii (false, false, false,
                           false, false, true, false, false)),
                           EmptyString))))))))))))))))))))))))))))))
-                          (seq_name t))
+                          (seq_name t0))
                         h
                     | _ :: _ ->
                       (match index_in n0 (length xs) with
                        | Some i ->
                          (match nth_error xs i with
                           | Some x ->
-                            Ok (x, (put h l1 (t, (remove_at xs i))))
+                            Ok (x, (put h l1 (t0, (remove_at xs i))))
                           | None -> Stuck)
                        | None ->
                          err (XB (Stdlib.Int.succ (Stdlib.Int.succ
@@ -20102,7 +20273,7 @@ let eval_prim p op vs h =
                 (match seq_obj h c with
                  | Some p0 ->
                    let (p1, xs) = p0 in
-                   let (l2, t) = p1 in
+                   let (l2, t0) = p1 in
                    (match as_int k with
                     | Some n0 ->
                       let len = Z.of_nat (length xs) in
@@ -20111,7 +20282,7 @@ let eval_prim p op vs h =
                         then Z.max Big_int_Z.zero_big_int (Z.add n0 len)
                         else Z.min n0 len
                       in
-                      put_seq h l2 t (insert_at xs (Z.to_nat i) x) VNone
+                      put_seq h l2 t0 (insert_at xs (Z.to_nat i) x) VNone
                     | None -> Stuck)
                  | None -> Stuck)
               | _ :: _ -> Stuck))))
@@ -20127,9 +20298,9 @@ let eval_prim p op vs h =
              (match seq_obj h c with
               | Some p0 ->
                 let (p1, xs) = p0 in
-                let (l1, t) = p1 in
+                let (l1, t0) = p1 in
                 (match items_of h v with
-                 | Some ys -> put_seq h l1 t (app xs ys) VNone
+                 | Some ys -> put_seq h l1 t0 (app xs ys) VNone
                  | None -> not_iterable p h v)
               | None -> Stuck)
            | _ :: _ -> Stuck)))
@@ -20145,14 +20316,14 @@ let eval_prim p op vs h =
              (match seq_obj h c with
               | Some p0 ->
                 let (p1, xs) = p0 in
-                let (l1, t) = p1 in
+                let (l1, t0) = p1 in
                 (match find (fun ix -> veqd p h (snd ix) x)
                          (combine (seq 0 (length xs)) xs) with
                  | Some p2 ->
                    let (i, _) = p2 in
-                   Ok (VNone, (put h l1 (t, (remove_at xs i))))
+                   Ok (VNone, (put h l1 (t0, (remove_at xs i))))
                  | None ->
-                   (match t with
+                   (match t0 with
                     | OBytes ->
                       err (XB (Stdlib.Int.succ (Stdlib.Int.succ
                         (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
@@ -20288,8 +20459,8 @@ let eval_prim p op vs h =
           (match c with
            | VStr s ->
              (match x with
-              | VStr t ->
-                (match find_from t s 0 with
+              | VStr t0 ->
+                (match find_from t0 s 0 with
                  | Some i -> Ok ((VInt (Z.of_nat i)), h)
                  | None ->
                    err (XB (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
@@ -20341,7 +20512,7 @@ let eval_prim p op vs h =
                  | Some s0 ->
                    let sub1 =
                      match bytes_of h x with
-                     | Some t -> Some t
+                     | Some t0 -> Some t0
                      | None ->
                        (match as_int x with
                         | Some n0 ->
@@ -20361,8 +20532,8 @@ let eval_prim p op vs h =
                         | None -> None)
                    in
                    (match sub1 with
-                    | Some t ->
-                      (match find_from t s0 0 with
+                    | Some t0 ->
+                      (match find_from t0 s0 0 with
                        | Some i -> Ok ((VInt (Z.of_nat i)), h)
                        | None ->
                          err (XB (Stdlib.Int.succ (Stdlib.Int.succ
@@ -20643,7 +20814,7 @@ let eval_prim p op vs h =
               | Some s ->
                 let sub1 =
                   match bytes_of h x with
-                  | Some t -> Some t
+                  | Some t0 -> Some t0
                   | None ->
                     (match as_int x with
                      | Some n0 ->
@@ -20663,8 +20834,8 @@ let eval_prim p op vs h =
                      | None -> None)
                 in
                 (match sub1 with
-                 | Some t ->
-                   (match find_from t s 0 with
+                 | Some t0 ->
+                   (match find_from t0 s 0 with
                     | Some i -> Ok ((VInt (Z.of_nat i)), h)
                     | None ->
                       err (XB (Stdlib.Int.succ (Stdlib.Int.succ
@@ -20925,13 +21096,13 @@ let eval_prim p op vs h =
              (match c with
               | VStr s ->
                 (match x with
-                 | VStr t ->
+                 | VStr t0 ->
                    Ok ((VInt
                      (Z.of_nat
-                       (match t with
+                       (match t0 with
                         | [] -> Stdlib.Int.succ (length s)
                         | _ :: _ ->
-                          count_sub (Stdlib.Int.succ (length s)) t s))),
+                          count_sub (Stdlib.Int.succ (length s)) t0 s))),
                      h)
                  | _ ->
                    (match items_of h c with
@@ -20977,7 +21148,7 @@ let eval_prim p op vs h =
           (match seq_obj h c with
            | Some p0 ->
              let (p1, xs) = p0 in
-             let (l0, t) = p1 in Ok (VNone, (put h l0 (t, (rev xs))))
+             let (l0, t0) = p1 in Ok (VNone, (put h l0 (t0, (rev xs))))
            | None -> Stuck)
         | _ :: _ -> Stuck))
   | PSort ->
@@ -20992,11 +21163,11 @@ let eval_prim p op vs h =
              (match list_obj h c with
               | Some p0 ->
                 let (p1, xs) = p0 in
-                let (l1, t) = p1 in
+                let (l1, t0) = p1 in
                 if existsb (has_nan depth h) xs
                 then Stuck
                 else (match sort_vals p h (Obj.magic id) (truth h ks) xs with
-                      | Some ys -> Ok (VNone, (put h l1 ((OList t), ys)))
+                      | Some ys -> Ok (VNone, (put h l1 ((OList t0), ys)))
                       | None -> sort_failed h (Obj.magic id) xs)
               | None -> Stuck)
            | r :: l1 ->
@@ -21005,7 +21176,7 @@ let eval_prim p op vs h =
                 (match list_obj h c with
                  | Some p0 ->
                    let (p1, xs) = p0 in
-                   let (l2, t) = p1 in
+                   let (l2, t0) = p1 in
                    (match items_of h ks with
                     | Some ks' ->
                       if existsb (has_nan depth h) ks'
@@ -21014,7 +21185,7 @@ let eval_prim p op vs h =
                                     (combine ks' xs) with
                             | Some ys ->
                               Ok (VNone,
-                                (put h l2 ((OList t), (map snd ys))))
+                                (put h l2 ((OList t0), (map snd ys))))
                             | None -> sort_failed h (Obj.magic id) ks')
                     | None -> Stuck)
                  | None -> Stuck)
@@ -21477,8 +21648,8 @@ let eval_prim p op vs h =
                           (words (Stdlib.Int.succ (length s)) s
                             (opt_int m (Big_int_Z.minus_big_int
                               Big_int_Z.unit_big_int)))))
-                    | VStr t ->
-                      (match t with
+                    | VStr t0 ->
+                      (match t0 with
                        | [] ->
                          err (XB (Stdlib.Int.succ (Stdlib.Int.succ
                            (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
@@ -21525,7 +21696,7 @@ let eval_prim p op vs h =
                        | _ :: _ ->
                          newv h ((OList TStr),
                            (map (fun x -> VStr x)
-                             (split_on (Stdlib.Int.succ (length s)) t s
+                             (split_on (Stdlib.Int.succ (length s)) t0 s
                                (opt_int m (Big_int_Z.minus_big_int
                                  Big_int_Z.unit_big_int))))))
                     | _ -> Stuck)
@@ -21553,8 +21724,8 @@ let eval_prim p op vs h =
                             (words (Stdlib.Int.succ (length s)) (rev s)
                               (opt_int m (Big_int_Z.minus_big_int
                                 Big_int_Z.unit_big_int))))))
-                    | VStr t ->
-                      (match t with
+                    | VStr t0 ->
+                      (match t0 with
                        | [] ->
                          err (XB (Stdlib.Int.succ (Stdlib.Int.succ
                            (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
@@ -21602,8 +21773,8 @@ let eval_prim p op vs h =
                          newv h ((OList TStr),
                            (rev
                              (map (fun w -> VStr (rev w))
-                               (split_on (Stdlib.Int.succ (length s)) 
-                                 (rev t) (rev s)
+                               (split_on (Stdlib.Int.succ (length s))
+                                 (rev t0) (rev s)
                                  (opt_int m (Big_int_Z.minus_big_int
                                    Big_int_Z.unit_big_int)))))))
                     | _ -> Stuck)
@@ -21684,7 +21855,7 @@ let eval_prim p op vs h =
            | [] -> Stuck
            | v0 :: l0 ->
              (match v0 with
-              | VStr t ->
+              | VStr t0 ->
                 (match l0 with
                  | [] -> Stuck
                  | r :: l1 ->
@@ -21692,8 +21863,8 @@ let eval_prim p op vs h =
                     | [] ->
                       Ok ((VInt
                         (match if truth h r
-                               then find_last t s 0 None
-                               else find_from t s 0 with
+                               then find_last t0 s 0 None
+                               else find_from t0 s 0 with
                          | Some i -> Z.of_nat i
                          | None ->
                            Big_int_Z.minus_big_int Big_int_Z.unit_big_int)),
@@ -21709,10 +21880,10 @@ let eval_prim p op vs h =
         | VStr s ->
           (match l with
            | [] -> Stuck
-           | t :: l0 ->
+           | t0 :: l0 ->
              (match l0 with
               | [] ->
-                (match t with
+                (match t0 with
                  | VStr x -> Ok ((VBool (prefix x s)), h)
                  | VTuple xs ->
                    (match strs_of xs with
@@ -21730,10 +21901,10 @@ let eval_prim p op vs h =
         | VStr s ->
           (match l with
            | [] -> Stuck
-           | t :: l0 ->
+           | t0 :: l0 ->
              (match l0 with
               | [] ->
-                (match t with
+                (match t0 with
                  | VStr x -> Ok ((VBool (prefix (rev x) (rev s))), h)
                  | VTuple xs ->
                    (match strs_of xs with
@@ -21783,19 +21954,19 @@ let eval_prim p op vs h =
            | [] -> Stuck
            | v0 :: l0 ->
              (match v0 with
-              | VStr t ->
+              | VStr t0 ->
                 (match l0 with
                  | [] -> Stuck
                  | r :: l1 ->
                    (match l1 with
                     | [] ->
                       (match if truth h r
-                             then find_last t s 0 None
-                             else find_from t s 0 with
+                             then find_last t0 s 0 None
+                             else find_from t0 s 0 with
                        | Some i ->
                          Ok ((VTuple ((VStr (firstn i s)) :: ((VStr
-                           t) :: ((VStr
-                           (skipn (add i (length t)) s)) :: [])))), h)
+                           t0) :: ((VStr
+                           (skipn (add i (length t0)) s)) :: [])))), h)
                        | None ->
                          Ok
                            ((if truth h r
@@ -22382,10 +22553,10 @@ let eval_prim p op vs h =
         match acc with
         | Some r ->
           (match v with
-           | VStr t -> Some (t :: r)
+           | VStr t0 -> Some (t0 :: r)
            | x ->
              (match bytes_of h x with
-              | Some t -> Some (t :: r)
+              | Some t0 -> Some (t0 :: r)
               | None -> None))
         | None -> None) (Some []) vs
     in
@@ -22514,7 +22685,7 @@ let method_of p c m =
 
 let raise_of p h = function
 | VRef l ->
-  (match nth_error h.objs l with
+  (match vget h.objs l with
    | Some o ->
      let (o0, _) = o in
      (match o0 with
@@ -22576,7 +22747,7 @@ let call p =
       | Bool b -> Ok ((VBool b), h)
       | None_ -> Ok (VNone, h)
       | Local x ->
-        (match st x with
+        (match sget st x with
          | Some v -> Ok (v, h)
          | None ->
            Exn ((XB (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
@@ -22654,7 +22825,7 @@ let call p =
              (match nth_error p.classes c with
               | Some k ->
                 if (=) (length vs) (length k)
-                then Ok ((VRef (length h1.objs)),
+                then Ok ((VRef h1.objs.vlen),
                        (alloc h1 ((OClass c), vs) (Some s)))
                 else Stuck
               | None -> Stuck)))
@@ -22726,10 +22897,10 @@ let call p =
           (match texts vs with
            | Some ss -> Ok ((VStr (concat ss)), h1)
            | None -> Stuck))
-      | ListLit (t, es) ->
+      | ListLit (t0, es) ->
         bind (eval_args fuel' st h es) (fun pat ->
           let (vs, h1) = pat in
-          Ok ((VRef (length h1.objs)), (alloc h1 ((OList t), vs) None)))
+          Ok ((VRef h1.objs.vlen), (alloc h1 ((OList t0), vs) None)))
       | Index (a, b) ->
         bind (eval_expr fuel' st h a) (fun pat ->
           let (va, h1) = pat in
@@ -22745,7 +22916,7 @@ let call p =
             let (vb, h2) = pat0 in
             bind (list_append h2 va vb) (fun h3 -> Ok (VNone, h3))))
       | Global g ->
-        (match h.gs g with
+        (match gget h g with
          | Some v -> Ok (v, h)
          | None ->
            Exn ((XB (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
@@ -22767,7 +22938,7 @@ let call p =
               | v :: _ ->
                 (match v with
                  | VRef l ->
-                   (match nth_error h1.objs l with
+                   (match vget h1.objs l with
                     | Some o ->
                       let (o0, _) = o in
                       (match o0 with
@@ -23107,9 +23278,9 @@ let call p =
                    h4)))
                | _ -> Stuck))))
       | ListLoop (x, tmp, k, body) ->
-        (match st tmp with
+        (match sget st tmp with
          | Some vl ->
-           (match st k with
+           (match sget st k with
             | Some v ->
               (match v with
                | VInt n0 ->
@@ -23227,7 +23398,7 @@ let call p =
                 let (ss, h2) = pat0 in Ok ((s :: ss), h2)))
         in shows
       in
-      let exc_text = fun key name args ->
+      let exc_text = fun key1 name args ->
         if r
         then bind (shows args h) (fun pat ->
                let (ss, h1) = pat in
@@ -23250,12 +23421,12 @@ let call p =
               | [] -> Ok ([], h)
               | a :: l ->
                 (match l with
-                 | [] -> show0 fuel' key a h
+                 | [] -> show0 fuel' key1 a h
                  | _ :: _ -> show0 fuel' true (VTuple args) h))
       in
       (match v with
        | VRef l ->
-         (match nth_error h.objs l with
+         (match vget h.objs l with
           | Some o ->
             let (o0, ws) = o in
             (match o0 with
@@ -23280,7 +23451,7 @@ let call p =
                   bind (call0 fuel' f (v :: []) h) (fun pat ->
                     let (s, h1) = pat in
                     (match s with
-                     | VStr t -> Ok (t, h1)
+                     | VStr t0 -> Ok (t0, h1)
                      | _ ->
                        err (XB (Stdlib.Int.succ (Stdlib.Int.succ
                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
@@ -23603,7 +23774,7 @@ let show p =
       | Bool b -> Ok ((VBool b), h)
       | None_ -> Ok (VNone, h)
       | Local x ->
-        (match st x with
+        (match sget st x with
          | Some v -> Ok (v, h)
          | None ->
            Exn ((XB (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
@@ -23681,7 +23852,7 @@ let show p =
              (match nth_error p.classes c with
               | Some k ->
                 if (=) (length vs) (length k)
-                then Ok ((VRef (length h1.objs)),
+                then Ok ((VRef h1.objs.vlen),
                        (alloc h1 ((OClass c), vs) (Some s)))
                 else Stuck
               | None -> Stuck)))
@@ -23753,10 +23924,10 @@ let show p =
           (match texts vs with
            | Some ss -> Ok ((VStr (concat ss)), h1)
            | None -> Stuck))
-      | ListLit (t, es) ->
+      | ListLit (t0, es) ->
         bind (eval_args fuel' st h es) (fun pat ->
           let (vs, h1) = pat in
-          Ok ((VRef (length h1.objs)), (alloc h1 ((OList t), vs) None)))
+          Ok ((VRef h1.objs.vlen), (alloc h1 ((OList t0), vs) None)))
       | Index (a, b) ->
         bind (eval_expr fuel' st h a) (fun pat ->
           let (va, h1) = pat in
@@ -23772,7 +23943,7 @@ let show p =
             let (vb, h2) = pat0 in
             bind (list_append h2 va vb) (fun h3 -> Ok (VNone, h3))))
       | Global g ->
-        (match h.gs g with
+        (match gget h g with
          | Some v -> Ok (v, h)
          | None ->
            Exn ((XB (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
@@ -23794,7 +23965,7 @@ let show p =
               | v :: _ ->
                 (match v with
                  | VRef l ->
-                   (match nth_error h1.objs l with
+                   (match vget h1.objs l with
                     | Some o ->
                       let (o0, _) = o in
                       (match o0 with
@@ -24134,9 +24305,9 @@ let show p =
                    h4)))
                | _ -> Stuck))))
       | ListLoop (x, tmp, k, body) ->
-        (match st tmp with
+        (match sget st tmp with
          | Some vl ->
-           (match st k with
+           (match sget st k with
             | Some v ->
               (match v with
                | VInt n0 ->
@@ -24254,7 +24425,7 @@ let show p =
                 let (ss, h2) = pat0 in Ok ((s :: ss), h2)))
         in shows
       in
-      let exc_text = fun key name args ->
+      let exc_text = fun key1 name args ->
         if r
         then bind (shows args h) (fun pat ->
                let (ss, h1) = pat in
@@ -24277,12 +24448,12 @@ let show p =
               | [] -> Ok ([], h)
               | a :: l ->
                 (match l with
-                 | [] -> show0 fuel' key a h
+                 | [] -> show0 fuel' key1 a h
                  | _ :: _ -> show0 fuel' true (VTuple args) h))
       in
       (match v with
        | VRef l ->
-         (match nth_error h.objs l with
+         (match vget h.objs l with
           | Some o ->
             let (o0, ws) = o in
             (match o0 with
@@ -24307,7 +24478,7 @@ let show p =
                   bind (call0 fuel' f (v :: []) h) (fun pat ->
                     let (s, h1) = pat in
                     (match s with
-                     | VStr t -> Ok (t, h1)
+                     | VStr t0 -> Ok (t0, h1)
                      | _ ->
                        err (XB (Stdlib.Int.succ (Stdlib.Int.succ
                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
@@ -24656,8 +24827,8 @@ let is_class = function
 
 (** val assign_narrow : int -> ty -> int list -> int list **)
 
-let assign_narrow x t n0 =
-  app (if is_class t then x :: [] else []) (remove (=) x n0)
+let assign_narrow x t0 n0 =
+  app (if is_class t0 then x :: [] else []) (remove (=) x n0)
 
 type loop_ctx = (int list * int list) option
 
@@ -24689,9 +24860,9 @@ let rec ty_eqb a b =
 
 (** val subb : ty -> ty -> bool **)
 
-let subb t t' =
-  (||) (ty_eqb t t')
-    (match t with
+let subb t0 t' =
+  (||) (ty_eqb t0 t')
+    (match t0 with
      | TNone -> (match t' with
                  | TOptional _ -> true
                  | _ -> false)
@@ -24796,9 +24967,9 @@ let rec check_expr cl sg locals n0 e =
       | e' :: es' ->
         (match ts with
          | [] -> false
-         | t :: ts' ->
+         | t0 :: ts' ->
            (match check_expr cl sg locals n0 e' with
-            | Some t' -> (&&) (subb t' t) (args_ok es' ts')
+            | Some t' -> (&&) (subb t' t0) (args_ok es' ts')
             | None -> false))
     in args_ok
   in
@@ -24825,11 +24996,11 @@ let rec check_expr cl sg locals n0 e =
       | None -> None)
    | Arith (_, a, b) ->
      (match check_expr cl sg locals n0 a with
-      | Some t ->
-        (match t with
+      | Some t0 ->
+        (match t0 with
          | TInt ->
            (match check_expr cl sg locals n0 b with
-            | Some t0 -> (match t0 with
+            | Some t1 -> (match t1 with
                           | TInt -> Some TInt
                           | _ -> None)
             | None -> None)
@@ -24837,23 +25008,23 @@ let rec check_expr cl sg locals n0 e =
       | None -> None)
    | Neg a ->
      (match check_expr cl sg locals n0 a with
-      | Some t -> (match t with
-                   | TInt -> Some TInt
-                   | _ -> None)
+      | Some t0 -> (match t0 with
+                    | TInt -> Some TInt
+                    | _ -> None)
       | None -> None)
    | Not a ->
      (match check_expr cl sg locals n0 a with
-      | Some t -> (match t with
-                   | TBool -> Some TBool
-                   | _ -> None)
+      | Some t0 -> (match t0 with
+                    | TBool -> Some TBool
+                    | _ -> None)
       | None -> None)
    | Compare (_, a, b) ->
      (match check_expr cl sg locals n0 a with
-      | Some t ->
-        (match t with
+      | Some t0 ->
+        (match t0 with
          | TInt ->
            (match check_expr cl sg locals n0 b with
-            | Some t0 -> (match t0 with
+            | Some t1 -> (match t1 with
                           | TInt -> Some TBool
                           | _ -> None)
             | None -> None)
@@ -24861,11 +25032,11 @@ let rec check_expr cl sg locals n0 e =
       | None -> None)
    | And (a, b) ->
      (match check_expr cl sg locals n0 a with
-      | Some t ->
-        (match t with
+      | Some t0 ->
+        (match t0 with
          | TBool ->
            (match check_expr cl sg locals (app (narrow true a) n0) b with
-            | Some t0 -> (match t0 with
+            | Some t1 -> (match t1 with
                           | TBool -> Some TBool
                           | _ -> None)
             | None -> None)
@@ -24873,11 +25044,11 @@ let rec check_expr cl sg locals n0 e =
       | None -> None)
    | Or (a, b) ->
      (match check_expr cl sg locals n0 a with
-      | Some t ->
-        (match t with
+      | Some t0 ->
+        (match t0 with
          | TBool ->
            (match check_expr cl sg locals (app (narrow false a) n0) b with
-            | Some t0 -> (match t0 with
+            | Some t1 -> (match t1 with
                           | TBool -> Some TBool
                           | _ -> None)
             | None -> None)
@@ -24885,8 +25056,8 @@ let rec check_expr cl sg locals n0 e =
       | None -> None)
    | IfExp (c, a, b) ->
      (match check_expr cl sg locals n0 c with
-      | Some t ->
-        (match t with
+      | Some t0 ->
+        (match t0 with
          | TBool ->
            (match check_expr cl sg locals (app (narrow true c) n0) a with
             | Some ta ->
@@ -24909,15 +25080,15 @@ let rec check_expr cl sg locals n0 e =
          | None -> None))
    | Field (o, c, i) ->
      (match check_expr cl sg locals n0 o with
-      | Some t ->
-        (match t with
+      | Some t0 ->
+        (match t0 with
          | TClass d -> if (=) d c then field_ty cl c i else None
          | _ -> None)
       | None -> None)
    | IsNone (a, _) ->
      (match check_expr cl sg locals n0 a with
-      | Some t ->
-        (match t with
+      | Some t0 ->
+        (match t0 with
          | TNone -> Some TBool
          | TClass _ -> Some TBool
          | TOptional _ -> Some TBool
@@ -24925,8 +25096,8 @@ let rec check_expr cl sg locals n0 e =
       | None -> None)
    | NotNone a ->
      (match check_expr cl sg locals n0 a with
-      | Some t ->
-        (match t with
+      | Some t0 ->
+        (match t0 with
          | TClass c -> Some (TClass c)
          | TOptional c -> Some (TClass c)
          | _ -> None)
@@ -24934,11 +25105,11 @@ let rec check_expr cl sg locals n0 e =
    | Str _ -> Some TStr
    | Concat (a, b) ->
      (match check_expr cl sg locals n0 a with
-      | Some t ->
-        (match t with
+      | Some t0 ->
+        (match t0 with
          | TStr ->
            (match check_expr cl sg locals n0 b with
-            | Some t0 -> (match t0 with
+            | Some t1 -> (match t1 with
                           | TStr -> Some TStr
                           | _ -> None)
             | None -> None)
@@ -24946,11 +25117,11 @@ let rec check_expr cl sg locals n0 e =
       | None -> None)
    | StrCompare (_, a, b) ->
      (match check_expr cl sg locals n0 a with
-      | Some t ->
-        (match t with
+      | Some t0 ->
+        (match t0 with
          | TStr ->
            (match check_expr cl sg locals n0 b with
-            | Some t0 -> (match t0 with
+            | Some t1 -> (match t1 with
                           | TStr -> Some TBool
                           | _ -> None)
             | None -> None)
@@ -24958,23 +25129,23 @@ let rec check_expr cl sg locals n0 e =
       | None -> None)
    | Len a ->
      (match check_expr cl sg locals n0 a with
-      | Some t ->
-        (match t with
+      | Some t0 ->
+        (match t0 with
          | TStr -> Some TInt
          | TList _ -> Some TInt
          | _ -> None)
       | None -> None)
    | Format parts -> if parts_ok parts then Some TStr else None
-   | ListLit (t, es) ->
-     if args_ok es (repeat t (length es)) then Some (TList t) else None
+   | ListLit (t0, es) ->
+     if args_ok es (repeat t0 (length es)) then Some (TList t0) else None
    | Index (a, b) ->
      (match check_expr cl sg locals n0 a with
       | Some t0 ->
         (match t0 with
-         | TList t ->
+         | TList t1 ->
            (match check_expr cl sg locals n0 b with
-            | Some t1 -> (match t1 with
-                          | TInt -> Some t
+            | Some t2 -> (match t2 with
+                          | TInt -> Some t1
                           | _ -> None)
             | None -> None)
          | _ -> None)
@@ -24983,9 +25154,9 @@ let rec check_expr cl sg locals n0 e =
      (match check_expr cl sg locals n0 a with
       | Some t0 ->
         (match t0 with
-         | TList t ->
+         | TList t1 ->
            (match check_expr cl sg locals n0 b with
-            | Some t' -> if subb t' t then Some TNone else None
+            | Some t' -> if subb t' t1 then Some TNone else None
             | None -> None)
          | _ -> None)
       | None -> None)
@@ -24994,9 +25165,9 @@ let rec check_expr cl sg locals n0 e =
 (** val check_against :
     cls list -> sig0 list -> ty list -> int list -> expr -> ty -> bool **)
 
-let check_against cl sg locals n0 e t =
+let check_against cl sg locals n0 e t0 =
   match check_expr cl sg locals n0 e with
-  | Some t' -> subb t' t
+  | Some t' -> subb t' t0
   | None -> false
 
 (** val check_class :
@@ -25004,9 +25175,9 @@ let check_against cl sg locals n0 e t =
 
 let check_class cl sg locals n0 e c =
   match check_expr cl sg locals n0 e with
-  | Some t -> (match t with
-               | TClass d -> (=) d c
-               | _ -> false)
+  | Some t0 -> (match t0 with
+                | TClass d -> (=) d c
+                | _ -> false)
   | None -> false
 
 (** val join_narrow : int list -> bool -> int list -> bool -> int list **)
@@ -25063,7 +25234,7 @@ let handlers_ok nj rs0 =
 let print_ok cl sg locals n0 args =
   forallb (fun a ->
     match check_expr cl sg locals n0 a with
-    | Some t -> printable_b t
+    | Some t0 -> printable_b t0
     | None -> false) args
 
 (** val check_stmt :
@@ -25102,15 +25273,15 @@ let rec check_stmt cl sg locals ret lp n0 s =
      (match nth_error locals x with
       | Some tx ->
         (match check_expr cl sg locals n0 e with
-         | Some t ->
-           if subb t tx then Some ((assign_narrow x t n0), false) else None
+         | Some t0 ->
+           if subb t0 tx then Some ((assign_narrow x t0 n0), false) else None
          | None -> None)
       | None -> None)
    | SetField (o, c, i, e) ->
      (match field_ty cl c i with
-      | Some t ->
+      | Some t0 ->
         if (&&) (check_class cl sg locals n0 o c)
-             (check_against cl sg locals n0 e t)
+             (check_against cl sg locals n0 e t0)
         then Some (n0, false)
         else None
       | None -> None)
@@ -25142,8 +25313,8 @@ let rec check_stmt cl sg locals ret lp n0 s =
    | ForRange (x, a, b, _, body) ->
      let inv = range_inv n0 x body in
      (match nth_error locals x with
-      | Some t ->
-        (match t with
+      | Some t0 ->
+        (match t0 with
          | TInt ->
            if (&&) (check_against cl sg locals n0 a TInt)
                 (check_against cl sg locals n0 b TInt)
@@ -25159,9 +25330,9 @@ let rec check_stmt cl sg locals ret lp n0 s =
      (match check_expr cl sg locals n0 a with
       | Some t0 ->
         (match t0 with
-         | TList t ->
+         | TList t1 ->
            if (&&) (check_against cl sg locals n0 b TInt)
-                (check_against cl sg locals n0 e t)
+                (check_against cl sg locals n0 e t1)
            then Some (n0, false)
            else None
          | _ -> None)
@@ -25171,14 +25342,14 @@ let rec check_stmt cl sg locals ret lp n0 s =
      (match nth_error locals tmp with
       | Some t0 ->
         (match t0 with
-         | TList t ->
+         | TList t1 ->
            (match nth_error locals k with
-            | Some t1 ->
-              (match t1 with
+            | Some t2 ->
+              (match t2 with
                | TInt ->
                  (match nth_error locals x with
                   | Some tx ->
-                    if ty_eqb tx t
+                    if ty_eqb tx t1
                     then (match go (Some (inv, inv)) inv body with
                           | Some p ->
                             let (nb, ab) = p in
@@ -25270,8 +25441,8 @@ let check_program p =
 
 (** val claims : exc list list -> int -> exc list **)
 
-let claims t f =
-  match nth_error t f with
+let claims t0 f =
+  match nth_error t0 f with
   | Some cs -> cs
   | None -> []
 
@@ -25362,7 +25533,7 @@ let div_raises op b =
 
 (** val er : exc list list -> int list -> expr -> exc list **)
 
-let rec er t a = function
+let rec er t0 a = function
 | Local x ->
   if mem x a
   then []
@@ -25372,21 +25543,21 @@ let rec er t a = function
          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
          (Stdlib.Int.succ 0)))))))))))))))))))))) :: []
-| Arith (op, a0, b) -> app (er t a a0) (app (er t a b) (div_raises op b))
-| Neg a0 -> er t a a0
-| Not a0 -> er t a a0
-| Compare (_, a0, b) -> app (er t a a0) (er t a b)
-| And (a0, b) -> app (er t a a0) (er t a b)
-| Or (a0, b) -> app (er t a a0) (er t a b)
-| IfExp (c, a0, b) -> app (er t a c) (app (er t a a0) (er t a b))
+| Arith (op, a0, b) -> app (er t0 a a0) (app (er t0 a b) (div_raises op b))
+| Neg a0 -> er t0 a a0
+| Not a0 -> er t0 a a0
+| Compare (_, a0, b) -> app (er t0 a a0) (er t0 a b)
+| And (a0, b) -> app (er t0 a a0) (er t0 a b)
+| Or (a0, b) -> app (er t0 a a0) (er t0 a b)
+| IfExp (c, a0, b) -> app (er t0 a c) (app (er t0 a a0) (er t0 a b))
 | Call (f0, args) ->
   (match f0 with
-   | Func f -> app (flat_map (er t a) args) (claims t f)
-   | Ctor (_, _) -> flat_map (er t a) args)
-| Field (o, _, _) -> er t a o
-| IsNone (a0, _) -> er t a a0
+   | Func f -> app (flat_map (er t0 a) args) (claims t0 f)
+   | Ctor (_, _) -> flat_map (er t0 a) args)
+| Field (o, _, _) -> er t0 a o
+| IsNone (a0, _) -> er t0 a a0
 | NotNone a0 ->
-  app (er t a a0) ((XB (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+  app (er t0 a a0) ((XB (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
     (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
     (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
     (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
@@ -25399,19 +25570,19 @@ let rec er t a = function
     (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
     (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
     (Stdlib.Int.succ 0))))))))))))))))))))))))))))))))))))))))))))))))) :: [])
-| Concat (a0, b) -> app (er t a a0) (er t a b)
-| StrCompare (_, a0, b) -> app (er t a a0) (er t a b)
-| Len a0 -> er t a a0
-| Format parts -> flat_map (er t a) parts
-| ListLit (_, es) -> flat_map (er t a) es
+| Concat (a0, b) -> app (er t0 a a0) (er t0 a b)
+| StrCompare (_, a0, b) -> app (er t0 a a0) (er t0 a b)
+| Len a0 -> er t0 a a0
+| Format parts -> flat_map (er t0 a) parts
+| ListLit (_, es) -> flat_map (er t0 a) es
 | Index (a0, b) ->
-  app (er t a a0)
-    (app (er t a b) ((XB (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+  app (er t0 a a0)
+    (app (er t0 a b) ((XB (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
       (Stdlib.Int.succ (Stdlib.Int.succ 0)))))))))))))))))) :: []))
-| Append (a0, b) -> app (er t a a0) (er t a b)
+| Append (a0, b) -> app (er t0 a a0) (er t0 a b)
 | Global _ ->
   (XB (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
     (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
@@ -25451,12 +25622,12 @@ let handled hs c =
 (** val rs :
     exc list list -> int list -> stmt -> int list option * exc list **)
 
-let rec rs t a s =
+let rec rs t0 a s =
   let go =
     let rec go a0 = function
     | [] -> ((Some a0), [])
     | x :: l' ->
-      let (o, r) = rs t a0 x in
+      let (o, r) = rs t0 a0 x in
       (match o with
        | Some a' -> let (o', r') = go a' l' in (o', (app r r'))
        | None -> (None, r))
@@ -25472,17 +25643,17 @@ let rec rs t a s =
     in goh
   in
   (match s with
-   | Assign (x, e) -> ((Some (x :: a)), (er t a e))
-   | SetField (o, _, _, e) -> ((Some a), (app (er t a o) (er t a e)))
-   | ExprStmt e -> ((Some a), (er t a e))
+   | Assign (x, e) -> ((Some (x :: a)), (er t0 a e))
+   | SetField (o, _, _, e) -> ((Some a), (app (er t0 a o) (er t0 a e)))
+   | ExprStmt e -> ((Some a), (er t0 a e))
    | If (c, s1, s2) ->
      let (o1, r1) = go a s1 in
-     let (o2, r2) = go a s2 in ((join0 o1 o2), (app (er t a c) (app r1 r2)))
-   | While (c, body) -> ((Some a), (app (er t a c) (snd (go a body))))
+     let (o2, r2) = go a s2 in ((join0 o1 o2), (app (er t0 a c) (app r1 r2)))
+   | While (c, body) -> ((Some a), (app (er t0 a c) (snd (go a body))))
    | ForRange (x, a0, b, step, body) ->
      ((Some a),
-       (app (er t a a0)
-         (app (er t a b)
+       (app (er t0 a a0)
+         (app (er t0 a b)
            (app
              (if Z.eqb step Big_int_Z.zero_big_int
               then (XB (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
@@ -25507,9 +25678,9 @@ let rec rs t a s =
              (snd (go (x :: a) body))))))
    | SetIndex (a0, b, e) ->
      ((Some a),
-       (app (er t a e)
-         (app (er t a a0)
-           (app (er t a b) ((XB (Stdlib.Int.succ (Stdlib.Int.succ
+       (app (er t0 a e)
+         (app (er t0 a a0)
+           (app (er t0 a b) ((XB (Stdlib.Int.succ (Stdlib.Int.succ
              (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
              (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
              (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
@@ -25518,11 +25689,11 @@ let rec rs t a s =
              0)))))))))))))))))) :: [])))))
    | ListLoop (x, tmp, k, body) ->
      ((Some a), (app (loop_locals a tmp k) (snd (go (x :: (k :: a)) body))))
-   | SetGlobal (_, e) -> ((Some a), (er t a e))
-   | Print args -> ((Some a), (flat_map (er t a) args))
+   | SetGlobal (_, e) -> ((Some a), (er t0 a e))
+   | Print args -> ((Some a), (flat_map (er t0 a) args))
    | Return e0 ->
      (match e0 with
-      | Some e -> (None, (er t a e))
+      | Some e -> (None, (er t0 a e))
       | None -> (None, []))
    | Raise x -> (None, (x :: []))
    | Try (body, hs, orelse, fin) ->
@@ -25545,19 +25716,19 @@ let rec rs t a s =
 (** val rss :
     exc list list -> int list -> stmt list -> int list option * exc list **)
 
-let rec rss t a = function
+let rec rss t0 a = function
 | [] -> ((Some a), [])
 | x :: l' ->
-  let (o, r) = rs t a x in
+  let (o, r) = rs t0 a x in
   (match o with
-   | Some a' -> let (o', r') = rss t a' l' in (o', (app r r'))
+   | Some a' -> let (o', r') = rss t0 a' l' in (o', (app r r'))
    | None -> (None, r))
 
 (** val func_raises_ok : exc list list -> int -> func -> bool **)
 
-let func_raises_ok t f fn =
-  forallb (handles (claims t f))
-    (snd (rss t (seq 0 (length fn.fparams)) fn.fbody))
+let func_raises_ok t0 f fn =
+  forallb (handles (claims t0 f))
+    (snd (rss t0 (seq 0 (length fn.fparams)) fn.fbody))
 
 (** val borrowed : bool list list -> int -> int -> bool **)
 
