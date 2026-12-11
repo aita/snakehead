@@ -44,9 +44,41 @@ bind the exception (`except E as e`) and there is no bare `raise` yet.
 | `theories/Raises.v` | what a function may raise, with definite assignment: a function's claimed raise set, checked, is sound |
 | `theories/Escape.v` | escape analysis: a checked placement of objects in their function's frame never lets one outlive it |
 | `theories/Examples.v` | the interpreter against CPython's results; the checker accepting and rejecting programs |
+| `theories/Inference.v` | inference of unannotated locals and list literals' element types, proved sound |
 
 The checker is what makes inference safe to leave unverified: whatever filled in the types,
 a program the checker accepts is sound.
+
+## Type inference
+
+`theories/Inference.v` is a first slice of soundness of type inference: when inference
+succeeds, the program it gives is well typed. Completeness (inference succeeds whenever a
+typing exists) is not claimed.
+
+Its input is the HIR with holes: a function's locals after its parameters may be unannotated,
+and every list literal's element type is left open. Parameters, return types and class fields
+stay annotated. Inference runs in three steps:
+
+- a flow analysis over types with holes gives each unannotated local the join of what is
+  assigned to it, through both branches of an `if` and through loops, repeated until nothing
+  changes: `x = None` and `x = C()` give `C | None`; `xs = []` and `xs.append(1)` give
+  `list[int]`; a `for` variable is an `int` or the list's element type. An empty list nothing
+  fills fails, as mypy asks for an annotation;
+- elaboration fills the holes: the locals' types, and each list literal's element type from
+  what its context expects (the local it is assigned to, the parameter or field it is passed
+  to, the list it is appended to, the return type) or else from its elements;
+- the verified checker judges the result, and inference succeeds only if it accepts.
+
+Theorem `infer_sound`: a program inference gives is well typed (`wt_program`, so type soundness
+applies to it) and refines its input: elaboration changes nothing but the holes (`refines`;
+`infer_sigs`: calls are typed by the declared signatures). The flow analysis itself is not
+proved: its result is checked, so it can grow without new proofs.
+
+Not covered yet: the compiler's call-site inference of unannotated parameters and TypeVar
+generalisation, unannotated return types, element types constrained by anything but `append`
+and `xs[i] = v` on a local, and a link to `compiler/lib/semantic/check.ml` (the compiler's
+inference stays outside the trusted base; this is a proved counterpart on the core, not
+extracted).
 
 ## The checker and the interpreter on the compiler's HIR
 
@@ -176,7 +208,8 @@ cp formal/_build/default/extraction/formal_hir.ml* compiler/lib/formal/
    `Escape.v`; the reuse of a frame object's storage in a loop is not yet modelled).
 4. The other HIR passes: definite assignment and raise sets (done, `Raises.v`), unset fields,
    side-effect levels, realtime / `@noalloc`.
-5. Soundness of type inference: when inference succeeds, the program it annotates is well typed.
+5. Soundness of type inference: when inference succeeds, the program it annotates is well typed
+   (started, `Inference.v`: unannotated locals and list literals).
 6. The checker itself written in Rocq.
 7. The parser through Menhir's Rocq backend.
 
