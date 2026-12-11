@@ -614,6 +614,8 @@ type program = { classes : cls list; funcs : func list; meta : cmeta list;
 type ascii =
 | Ascii of bool * bool * bool * bool * bool * bool * bool * bool
 
+val eqb1 : ascii -> ascii -> bool
+
 val n_of_digits : bool list -> Big_int_Z.big_int
 
 val n_of_ascii : ascii -> Big_int_Z.big_int
@@ -623,6 +625,8 @@ val nat_of_ascii : ascii -> int
 type string =
 | EmptyString
 | String of ascii * string
+
+val eqb2 : string -> string -> bool
 
 val append : string -> string -> string
 
@@ -1063,7 +1067,14 @@ val to_base :
 
 val show_base : string -> Big_int_Z.big_int -> Big_int_Z.big_int -> int list
 
-val unsupported : program -> heap -> value -> value -> 'a1 outcome
+val unsupported_sym :
+  program -> heap -> string -> value -> value -> 'a1 outcome
+
+val binop_sym : binop -> string
+
+val seqop_name : heap -> value -> string option
+
+val unsupported : program -> heap -> binop -> value -> value -> 'a1 outcome
 
 val float_error : program -> int -> float list -> heap -> 'a1 outcome
 

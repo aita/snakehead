@@ -764,9 +764,37 @@ Definition show_base (pfx : string) (b : Z) (n : Z) : list nat :=
 
 (** ** The operations *)
 
-Definition unsupported {A : Type} (p : program) (h : heap) (a b : value) : outcome A :=
-  errm TypeError (msg "unsupported operand type(s): '" ++ type_name p h a ++ msg "' and '" ++
+Definition unsupported_sym {A : Type} (p : program) (h : heap) (sym : string) (a b : value) : outcome A :=
+  errm TypeError (msg (String.append "unsupported operand type(s) for " (String.append sym ": '")) ++ type_name p h a ++ msg "' and '" ++
                   type_name p h b ++ msg "'") h.
+
+Definition binop_sym (op : binop) : string :=
+  match op with
+  | Add => "+"%string | Sub => "-"%string | Mult => "*"%string | FloorDiv => "//"%string | Mod => "%"%string | Pow => "** or pow()"%string
+  | LShift => "<<"%string | RShift => ">>"%string | BitAnd => "&"%string | BitOr => "|"%string | BitXor => "^"%string
+  end.
+
+(** a str's, a tuple's, a list's, a bytes' or a bytearray's: what its + and * are *)
+Definition seqop_name (h : heap) (v : value) : option string :=
+  match v with
+  | VStr _ => Some "str"%string | VTuple _ => Some "tuple"%string | VBytes _ => Some "bytes"%string
+  | VRef l => match oget h l with Some (OList _, _) => Some "list"%string | Some (OBytes, _) => Some "bytearray"%string | _ => None end
+  | _ => None
+  end.
+
+(** CPython's TypeError for an operator its operands do not have: a sequence's concatenation
+    and repetition have their own words *)
+Definition unsupported {A : Type} (p : program) (h : heap) (op : binop) (a b : value) : outcome A :=
+  match op, seqop_name h a, seqop_name h b with
+  | Add, Some k, _ =>
+    if orb (String.eqb k "bytes"%string) (String.eqb k "bytearray"%string)
+    then errm TypeError (msg "can't concat "%string ++ type_name p h b ++ msg (String.append " to "%string k)) h
+    else errm TypeError (msg (String.append "can only concatenate "%string (String.append k " (not """%string)) ++ type_name p h b ++
+                         msg (String.append """) to "%string k)) h
+  | Mult, Some _, _ => errm TypeError (msg "can't multiply sequence by non-int of type '"%string ++ type_name p h b ++ msg "'"%string) h
+  | Mult, None, Some _ => errm TypeError (msg "can't multiply sequence by non-int of type '"%string ++ type_name p h a ++ msg "'"%string) h
+  | _, _, _ => unsupported_sym p h (binop_sym op) a b
+  end.
 
 (** The error of a float operation that has no result *)
 Definition float_error {A : Type} (p : program) (n : nat) (xs : list float) (h : heap) : outcome A :=
@@ -812,9 +840,9 @@ Definition num_arith (p : program) (h : heap) (op : binop) (a b : value) : outco
       (** 0.0 ** -inf is inf (CPython's float_pow takes an infinite exponent first) *)
       | Pow => if andb (PrimFloat.eqb x fzero) (andb (PrimFloat.ltb y fzero) (negb (PrimFloat.eqb y (PrimFloat.opp PrimFloat.infinity))))
                then err ZeroDivisionError "zero to a negative power" h else f 2
-      | _ => unsupported p h a b
+      | _ => unsupported p h op a b
       end
-    | _, _ => unsupported p h a b
+    | _, _ => unsupported p h op a b
     end
   end.
 
@@ -875,7 +903,7 @@ Definition bin_op (p : program) (h : heap) (op : binop) (a b : value) : outcome 
   | Add, VRef l, VRef m =>
     match oget h l, oget h m with
     | Some (OList t, xs), Some (OList _, ys) => newv h (OList t, xs ++ ys)
-    | _, _ => unsupported p h a b
+    | _, _ => unsupported p h op a b
     end
   | Mult, VRef l, VInt n | Mult, VInt n, VRef l =>
     match oget h l with
@@ -883,7 +911,7 @@ Definition bin_op (p : program) (h : heap) (op : binop) (a b : value) : outcome 
       match rep_error KItems (length xs) n h with Some r => r | None => newv h (OList t, repeat_seq xs n) end
     | Some (OBytes, xs) =>
       match rep_error KByteArray (length xs) n h with Some r => r | None => newv h (OBytes, repeat_seq xs n) end
-    | _ => unsupported p h a b
+    | _ => unsupported p h op a b
     end
   | _, VRef l, VRef m =>
     match oget h l, oget h m with
@@ -894,14 +922,14 @@ Definition bin_op (p : program) (h : heap) (op : binop) (a b : value) : outcome 
       | BitAnd => newv h (OSet, filter (fun x => inn x ys) xs)
       | Sub => newv h (OSet, filter (fun x => negb (inn x ys)) xs)
       | BitXor => newv h (OSet, filter (fun x => negb (inn x ys)) xs ++ filter (fun y => negb (inn y xs)) ys)
-      | _ => unsupported p h a b
+      | _ => unsupported p h op a b
       end
     | Some (ODict, xs), Some (ODict, ys) =>
       match op with
       | BitOr => newv h (ODict, fold_left (fun acc kv => dict_put p h acc (fst kv) (snd kv)) (pairs ys) xs)
-      | _ => unsupported p h a b
+      | _ => unsupported p h op a b
       end
-    | _, _ => unsupported p h a b
+    | _, _ => unsupported p h op a b
     end
   | _, _, _ => num_arith p h op a b
   end
@@ -1409,7 +1437,7 @@ Definition eval_prim_raw (p : program) (op : prim) (vs : list value) (h : heap) 
     match tofl p a, tofl p b with
     | Some x, Some y => if PrimFloat.eqb y fzero then err ZeroDivisionError "division by zero" h
                         else Ok (VFloat (PrimFloat.div x y), h)
-    | _, _ => unsupported p h a b
+    | _, _ => unsupported_sym p h "/" a b
     end
     | _, _, Some x, Some y =>
       if Z.eqb y 0 then err ZeroDivisionError "division by zero" h

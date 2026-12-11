@@ -2717,6 +2717,25 @@ type program = { classes : cls list; funcs : func list; meta : cmeta list;
 type ascii =
 | Ascii of bool * bool * bool * bool * bool * bool * bool * bool
 
+(** val eqb1 : ascii -> ascii -> bool **)
+
+let eqb1 a b =
+  let Ascii (a0, a1, a2, a3, a4, a5, a6, a7) = a in
+  let Ascii (b0, b1, b2, b3, b4, b5, b6, b7) = b in
+  if if if if if if if eqb a0 b0 then eqb a1 b1 else false
+                 then eqb a2 b2
+                 else false
+              then eqb a3 b3
+              else false
+           then eqb a4 b4
+           else false
+        then eqb a5 b5
+        else false
+     then eqb a6 b6
+     else false
+  then eqb a7 b7
+  else false
+
 (** val n_of_digits : bool list -> Big_int_Z.big_int **)
 
 let rec n_of_digits = function
@@ -2741,6 +2760,19 @@ let nat_of_ascii a =
 type string =
 | EmptyString
 | String of ascii * string
+
+(** val eqb2 : string -> string -> bool **)
+
+let rec eqb2 s1 s2 =
+  match s1 with
+  | EmptyString ->
+    (match s2 with
+     | EmptyString -> true
+     | String (_, _) -> false)
+  | String (c1, s1') ->
+    (match s2 with
+     | EmptyString -> false
+     | String (c2, s2') -> if eqb1 c1 c2 then eqb2 s1' s2' else false)
 
 (** val append : string -> string -> string **)
 
@@ -15331,9 +15363,10 @@ let show_base pfx b n0 =
      else [])
     (app (msg pfx) ds)
 
-(** val unsupported : program -> heap -> value -> value -> 'a1 outcome **)
+(** val unsupported_sym :
+    program -> heap -> string -> value -> value -> 'a1 outcome **)
 
-let unsupported p h a b =
+let unsupported_sym p h sym a b =
   errm (XB (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
     (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
     (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
@@ -15348,39 +15381,48 @@ let unsupported p h a b =
     (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
     0)))))))))))))))))))))))))))))))))))))))))))))))))
     (app
-      (msg (String ((Ascii (true, false, true, false, true, true, true,
-        false)), (String ((Ascii (false, true, true, true, false, true, true,
-        false)), (String ((Ascii (true, true, false, false, true, true, true,
-        false)), (String ((Ascii (true, false, true, false, true, true, true,
-        false)), (String ((Ascii (false, false, false, false, true, true,
-        true, false)), (String ((Ascii (false, false, false, false, true,
-        true, true, false)), (String ((Ascii (true, true, true, true, false,
-        true, true, false)), (String ((Ascii (false, true, false, false, true,
-        true, true, false)), (String ((Ascii (false, false, true, false, true,
-        true, true, false)), (String ((Ascii (true, false, true, false, false,
-        true, true, false)), (String ((Ascii (false, false, true, false,
-        false, true, true, false)), (String ((Ascii (false, false, false,
-        false, false, true, false, false)), (String ((Ascii (true, true, true,
-        true, false, true, true, false)), (String ((Ascii (false, false,
-        false, false, true, true, true, false)), (String ((Ascii (true, false,
-        true, false, false, true, true, false)), (String ((Ascii (false, true,
-        false, false, true, true, true, false)), (String ((Ascii (true, false,
-        false, false, false, true, true, false)), (String ((Ascii (false,
-        true, true, true, false, true, true, false)), (String ((Ascii (false,
-        false, true, false, false, true, true, false)), (String ((Ascii
-        (false, false, false, false, false, true, false, false)), (String
-        ((Ascii (false, false, true, false, true, true, true, false)), (String
-        ((Ascii (true, false, false, true, true, true, true, false)), (String
-        ((Ascii (false, false, false, false, true, true, true, false)),
-        (String ((Ascii (true, false, true, false, false, true, true, false)),
-        (String ((Ascii (false, false, false, true, false, true, false,
-        false)), (String ((Ascii (true, true, false, false, true, true, true,
-        false)), (String ((Ascii (true, false, false, true, false, true,
-        false, false)), (String ((Ascii (false, true, false, true, true, true,
-        false, false)), (String ((Ascii (false, false, false, false, false,
-        true, false, false)), (String ((Ascii (true, true, true, false, false,
-        true, false, false)),
-        EmptyString)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
+      (msg
+        (append (String ((Ascii (true, false, true, false, true, true, true,
+          false)), (String ((Ascii (false, true, true, true, false, true,
+          true, false)), (String ((Ascii (true, true, false, false, true,
+          true, true, false)), (String ((Ascii (true, false, true, false,
+          true, true, true, false)), (String ((Ascii (false, false, false,
+          false, true, true, true, false)), (String ((Ascii (false, false,
+          false, false, true, true, true, false)), (String ((Ascii (true,
+          true, true, true, false, true, true, false)), (String ((Ascii
+          (false, true, false, false, true, true, true, false)), (String
+          ((Ascii (false, false, true, false, true, true, true, false)),
+          (String ((Ascii (true, false, true, false, false, true, true,
+          false)), (String ((Ascii (false, false, true, false, false, true,
+          true, false)), (String ((Ascii (false, false, false, false, false,
+          true, false, false)), (String ((Ascii (true, true, true, true,
+          false, true, true, false)), (String ((Ascii (false, false, false,
+          false, true, true, true, false)), (String ((Ascii (true, false,
+          true, false, false, true, true, false)), (String ((Ascii (false,
+          true, false, false, true, true, true, false)), (String ((Ascii
+          (true, false, false, false, false, true, true, false)), (String
+          ((Ascii (false, true, true, true, false, true, true, false)),
+          (String ((Ascii (false, false, true, false, false, true, true,
+          false)), (String ((Ascii (false, false, false, false, false, true,
+          false, false)), (String ((Ascii (false, false, true, false, true,
+          true, true, false)), (String ((Ascii (true, false, false, true,
+          true, true, true, false)), (String ((Ascii (false, false, false,
+          false, true, true, true, false)), (String ((Ascii (true, false,
+          true, false, false, true, true, false)), (String ((Ascii (false,
+          false, false, true, false, true, false, false)), (String ((Ascii
+          (true, true, false, false, true, true, true, false)), (String
+          ((Ascii (true, false, false, true, false, true, false, false)),
+          (String ((Ascii (false, false, false, false, false, true, false,
+          false)), (String ((Ascii (false, true, true, false, false, true,
+          true, false)), (String ((Ascii (true, true, true, true, false, true,
+          true, false)), (String ((Ascii (false, true, false, false, true,
+          true, true, false)), (String ((Ascii (false, false, false, false,
+          false, true, false, false)),
+          EmptyString))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
+          (append sym (String ((Ascii (false, true, false, true, true, true,
+            false, false)), (String ((Ascii (false, false, false, false,
+            false, true, false, false)), (String ((Ascii (true, true, true,
+            false, false, true, false, false)), EmptyString)))))))))
       (app (type_name p h a)
         (app
           (msg (String ((Ascii (true, true, true, false, false, true, false,
@@ -15396,6 +15438,399 @@ let unsupported p h a b =
             (msg (String ((Ascii (true, true, true, false, false, true, false,
               false)), EmptyString)))))))
     h
+
+(** val binop_sym : binop -> string **)
+
+let binop_sym = function
+| Add ->
+  String ((Ascii (true, true, false, true, false, true, false, false)),
+    EmptyString)
+| Sub ->
+  String ((Ascii (true, false, true, true, false, true, false, false)),
+    EmptyString)
+| Mult ->
+  String ((Ascii (false, true, false, true, false, true, false, false)),
+    EmptyString)
+| FloorDiv ->
+  String ((Ascii (true, true, true, true, false, true, false, false)), (String
+    ((Ascii (true, true, true, true, false, true, false, false)),
+    EmptyString)))
+| Mod ->
+  String ((Ascii (true, false, true, false, false, true, false, false)),
+    EmptyString)
+| Pow ->
+  String ((Ascii (false, true, false, true, false, true, false, false)),
+    (String ((Ascii (false, true, false, true, false, true, false, false)),
+    (String ((Ascii (false, false, false, false, false, true, false, false)),
+    (String ((Ascii (true, true, true, true, false, true, true, false)),
+    (String ((Ascii (false, true, false, false, true, true, true, false)),
+    (String ((Ascii (false, false, false, false, false, true, false, false)),
+    (String ((Ascii (false, false, false, false, true, true, true, false)),
+    (String ((Ascii (true, true, true, true, false, true, true, false)),
+    (String ((Ascii (true, true, true, false, true, true, true, false)),
+    (String ((Ascii (false, false, false, true, false, true, false, false)),
+    (String ((Ascii (true, false, false, true, false, true, false, false)),
+    EmptyString)))))))))))))))))))))
+| LShift ->
+  String ((Ascii (false, false, true, true, true, true, false, false)),
+    (String ((Ascii (false, false, true, true, true, true, false, false)),
+    EmptyString)))
+| RShift ->
+  String ((Ascii (false, true, true, true, true, true, false, false)), (String
+    ((Ascii (false, true, true, true, true, true, false, false)),
+    EmptyString)))
+| BitAnd ->
+  String ((Ascii (false, true, true, false, false, true, false, false)),
+    EmptyString)
+| BitOr ->
+  String ((Ascii (false, false, true, true, true, true, true, false)),
+    EmptyString)
+| BitXor ->
+  String ((Ascii (false, true, true, true, true, false, true, false)),
+    EmptyString)
+
+(** val seqop_name : heap -> value -> string option **)
+
+let seqop_name h = function
+| VStr _ ->
+  Some (String ((Ascii (true, true, false, false, true, true, true, false)),
+    (String ((Ascii (false, false, true, false, true, true, true, false)),
+    (String ((Ascii (false, true, false, false, true, true, true, false)),
+    EmptyString))))))
+| VRef l ->
+  (match oget h l with
+   | Some o ->
+     let (o0, _) = o in
+     (match o0 with
+      | OList _ ->
+        Some (String ((Ascii (false, false, true, true, false, true, true,
+          false)), (String ((Ascii (true, false, false, true, false, true,
+          true, false)), (String ((Ascii (true, true, false, false, true,
+          true, true, false)), (String ((Ascii (false, false, true, false,
+          true, true, true, false)), EmptyString))))))))
+      | OBytes ->
+        Some (String ((Ascii (false, true, false, false, false, true, true,
+          false)), (String ((Ascii (true, false, false, true, true, true,
+          true, false)), (String ((Ascii (false, false, true, false, true,
+          true, true, false)), (String ((Ascii (true, false, true, false,
+          false, true, true, false)), (String ((Ascii (true, false, false,
+          false, false, true, true, false)), (String ((Ascii (false, true,
+          false, false, true, true, true, false)), (String ((Ascii (false,
+          true, false, false, true, true, true, false)), (String ((Ascii
+          (true, false, false, false, false, true, true, false)), (String
+          ((Ascii (true, false, false, true, true, true, true, false)),
+          EmptyString))))))))))))))))))
+      | _ -> None)
+   | None -> None)
+| VTuple _ ->
+  Some (String ((Ascii (false, false, true, false, true, true, true, false)),
+    (String ((Ascii (true, false, true, false, true, true, true, false)),
+    (String ((Ascii (false, false, false, false, true, true, true, false)),
+    (String ((Ascii (false, false, true, true, false, true, true, false)),
+    (String ((Ascii (true, false, true, false, false, true, true, false)),
+    EmptyString))))))))))
+| VBytes _ ->
+  Some (String ((Ascii (false, true, false, false, false, true, true, false)),
+    (String ((Ascii (true, false, false, true, true, true, true, false)),
+    (String ((Ascii (false, false, true, false, true, true, true, false)),
+    (String ((Ascii (true, false, true, false, false, true, true, false)),
+    (String ((Ascii (true, true, false, false, true, true, true, false)),
+    EmptyString))))))))))
+| _ -> None
+
+(** val unsupported :
+    program -> heap -> binop -> value -> value -> 'a1 outcome **)
+
+let unsupported p h op a b =
+  match op with
+  | Add ->
+    (match seqop_name h a with
+     | Some k ->
+       if (||)
+            (eqb2 k (String ((Ascii (false, true, false, false, false, true,
+              true, false)), (String ((Ascii (true, false, false, true, true,
+              true, true, false)), (String ((Ascii (false, false, true, false,
+              true, true, true, false)), (String ((Ascii (true, false, true,
+              false, false, true, true, false)), (String ((Ascii (true, true,
+              false, false, true, true, true, false)), EmptyString)))))))))))
+            (eqb2 k (String ((Ascii (false, true, false, false, false, true,
+              true, false)), (String ((Ascii (true, false, false, true, true,
+              true, true, false)), (String ((Ascii (false, false, true, false,
+              true, true, true, false)), (String ((Ascii (true, false, true,
+              false, false, true, true, false)), (String ((Ascii (true, false,
+              false, false, false, true, true, false)), (String ((Ascii
+              (false, true, false, false, true, true, true, false)), (String
+              ((Ascii (false, true, false, false, true, true, true, false)),
+              (String ((Ascii (true, false, false, false, false, true, true,
+              false)), (String ((Ascii (true, false, false, true, true, true,
+              true, false)), EmptyString)))))))))))))))))))
+       then errm (XB (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+              (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+              (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+              (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+              (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+              (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+              (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+              (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+              (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+              (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+              (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+              (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+              (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+              (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+              (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+              (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+              0)))))))))))))))))))))))))))))))))))))))))))))))))
+              (app
+                (msg (String ((Ascii (true, true, false, false, false, true,
+                  true, false)), (String ((Ascii (true, false, false, false,
+                  false, true, true, false)), (String ((Ascii (false, true,
+                  true, true, false, true, true, false)), (String ((Ascii
+                  (true, true, true, false, false, true, false, false)),
+                  (String ((Ascii (false, false, true, false, true, true,
+                  true, false)), (String ((Ascii (false, false, false, false,
+                  false, true, false, false)), (String ((Ascii (true, true,
+                  false, false, false, true, true, false)), (String ((Ascii
+                  (true, true, true, true, false, true, true, false)), (String
+                  ((Ascii (false, true, true, true, false, true, true,
+                  false)), (String ((Ascii (true, true, false, false, false,
+                  true, true, false)), (String ((Ascii (true, false, false,
+                  false, false, true, true, false)), (String ((Ascii (false,
+                  false, true, false, true, true, true, false)), (String
+                  ((Ascii (false, false, false, false, false, true, false,
+                  false)), EmptyString)))))))))))))))))))))))))))
+                (app (type_name p h b)
+                  (msg
+                    (append (String ((Ascii (false, false, false, false,
+                      false, true, false, false)), (String ((Ascii (false,
+                      false, true, false, true, true, true, false)), (String
+                      ((Ascii (true, true, true, true, false, true, true,
+                      false)), (String ((Ascii (false, false, false, false,
+                      false, true, false, false)), EmptyString)))))))) k))))
+              h
+       else errm (XB (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+              (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+              (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+              (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+              (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+              (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+              (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+              (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+              (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+              (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+              (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+              (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+              (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+              (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+              (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+              (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+              0)))))))))))))))))))))))))))))))))))))))))))))))))
+              (app
+                (msg
+                  (append (String ((Ascii (true, true, false, false, false,
+                    true, true, false)), (String ((Ascii (true, false, false,
+                    false, false, true, true, false)), (String ((Ascii (false,
+                    true, true, true, false, true, true, false)), (String
+                    ((Ascii (false, false, false, false, false, true, false,
+                    false)), (String ((Ascii (true, true, true, true, false,
+                    true, true, false)), (String ((Ascii (false, true, true,
+                    true, false, true, true, false)), (String ((Ascii (false,
+                    false, true, true, false, true, true, false)), (String
+                    ((Ascii (true, false, false, true, true, true, true,
+                    false)), (String ((Ascii (false, false, false, false,
+                    false, true, false, false)), (String ((Ascii (true, true,
+                    false, false, false, true, true, false)), (String ((Ascii
+                    (true, true, true, true, false, true, true, false)),
+                    (String ((Ascii (false, true, true, true, false, true,
+                    true, false)), (String ((Ascii (true, true, false, false,
+                    false, true, true, false)), (String ((Ascii (true, false,
+                    false, false, false, true, true, false)), (String ((Ascii
+                    (false, false, true, false, true, true, true, false)),
+                    (String ((Ascii (true, false, true, false, false, true,
+                    true, false)), (String ((Ascii (false, true, true, true,
+                    false, true, true, false)), (String ((Ascii (true, false,
+                    false, false, false, true, true, false)), (String ((Ascii
+                    (false, false, true, false, true, true, true, false)),
+                    (String ((Ascii (true, false, true, false, false, true,
+                    true, false)), (String ((Ascii (false, false, false,
+                    false, false, true, false, false)),
+                    EmptyString))))))))))))))))))))))))))))))))))))))))))
+                    (append k (String ((Ascii (false, false, false, false,
+                      false, true, false, false)), (String ((Ascii (false,
+                      false, false, true, false, true, false, false)), (String
+                      ((Ascii (false, true, true, true, false, true, true,
+                      false)), (String ((Ascii (true, true, true, true, false,
+                      true, true, false)), (String ((Ascii (false, false,
+                      true, false, true, true, true, false)), (String ((Ascii
+                      (false, false, false, false, false, true, false,
+                      false)), (String ((Ascii (false, true, false, false,
+                      false, true, false, false)), EmptyString)))))))))))))))))
+                (app (type_name p h b)
+                  (msg
+                    (append (String ((Ascii (false, true, false, false, false,
+                      true, false, false)), (String ((Ascii (true, false,
+                      false, true, false, true, false, false)), (String
+                      ((Ascii (false, false, false, false, false, true, false,
+                      false)), (String ((Ascii (false, false, true, false,
+                      true, true, true, false)), (String ((Ascii (true, true,
+                      true, true, false, true, true, false)), (String ((Ascii
+                      (false, false, false, false, false, true, false,
+                      false)), EmptyString)))))))))))) k))))
+              h
+     | None -> unsupported_sym p h (binop_sym op) a b)
+  | Mult ->
+    (match seqop_name h a with
+     | Some _ ->
+       errm (XB (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+         (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+         (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+         (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+         (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+         (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+         (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+         (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+         (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+         (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+         (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+         (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+         (Stdlib.Int.succ 0)))))))))))))))))))))))))))))))))))))))))))))))))
+         (app
+           (msg (String ((Ascii (true, true, false, false, false, true, true,
+             false)), (String ((Ascii (true, false, false, false, false, true,
+             true, false)), (String ((Ascii (false, true, true, true, false,
+             true, true, false)), (String ((Ascii (true, true, true, false,
+             false, true, false, false)), (String ((Ascii (false, false, true,
+             false, true, true, true, false)), (String ((Ascii (false, false,
+             false, false, false, true, false, false)), (String ((Ascii (true,
+             false, true, true, false, true, true, false)), (String ((Ascii
+             (true, false, true, false, true, true, true, false)), (String
+             ((Ascii (false, false, true, true, false, true, true, false)),
+             (String ((Ascii (false, false, true, false, true, true, true,
+             false)), (String ((Ascii (true, false, false, true, false, true,
+             true, false)), (String ((Ascii (false, false, false, false, true,
+             true, true, false)), (String ((Ascii (false, false, true, true,
+             false, true, true, false)), (String ((Ascii (true, false, false,
+             true, true, true, true, false)), (String ((Ascii (false, false,
+             false, false, false, true, false, false)), (String ((Ascii (true,
+             true, false, false, true, true, true, false)), (String ((Ascii
+             (true, false, true, false, false, true, true, false)), (String
+             ((Ascii (true, false, false, false, true, true, true, false)),
+             (String ((Ascii (true, false, true, false, true, true, true,
+             false)), (String ((Ascii (true, false, true, false, false, true,
+             true, false)), (String ((Ascii (false, true, true, true, false,
+             true, true, false)), (String ((Ascii (true, true, false, false,
+             false, true, true, false)), (String ((Ascii (true, false, true,
+             false, false, true, true, false)), (String ((Ascii (false, false,
+             false, false, false, true, false, false)), (String ((Ascii
+             (false, true, false, false, false, true, true, false)), (String
+             ((Ascii (true, false, false, true, true, true, true, false)),
+             (String ((Ascii (false, false, false, false, false, true, false,
+             false)), (String ((Ascii (false, true, true, true, false, true,
+             true, false)), (String ((Ascii (true, true, true, true, false,
+             true, true, false)), (String ((Ascii (false, true, true, true,
+             false, true, true, false)), (String ((Ascii (true, false, true,
+             true, false, true, false, false)), (String ((Ascii (true, false,
+             false, true, false, true, true, false)), (String ((Ascii (false,
+             true, true, true, false, true, true, false)), (String ((Ascii
+             (false, false, true, false, true, true, true, false)), (String
+             ((Ascii (false, false, false, false, false, true, false, false)),
+             (String ((Ascii (true, true, true, true, false, true, true,
+             false)), (String ((Ascii (false, true, true, false, false, true,
+             true, false)), (String ((Ascii (false, false, false, false,
+             false, true, false, false)), (String ((Ascii (false, false, true,
+             false, true, true, true, false)), (String ((Ascii (true, false,
+             false, true, true, true, true, false)), (String ((Ascii (false,
+             false, false, false, true, true, true, false)), (String ((Ascii
+             (true, false, true, false, false, true, true, false)), (String
+             ((Ascii (false, false, false, false, false, true, false, false)),
+             (String ((Ascii (true, true, true, false, false, true, false,
+             false)),
+             EmptyString)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
+           (app (type_name p h b)
+             (msg (String ((Ascii (true, true, true, false, false, true,
+               false, false)), EmptyString)))))
+         h
+     | None ->
+       (match seqop_name h b with
+        | Some _ ->
+          errm (XB (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+            (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+            (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+            (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+            (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+            (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+            (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+            (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+            (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+            (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+            (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+            (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+            (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+            (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+            (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+            (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+            0)))))))))))))))))))))))))))))))))))))))))))))))))
+            (app
+              (msg (String ((Ascii (true, true, false, false, false, true,
+                true, false)), (String ((Ascii (true, false, false, false,
+                false, true, true, false)), (String ((Ascii (false, true,
+                true, true, false, true, true, false)), (String ((Ascii (true,
+                true, true, false, false, true, false, false)), (String
+                ((Ascii (false, false, true, false, true, true, true, false)),
+                (String ((Ascii (false, false, false, false, false, true,
+                false, false)), (String ((Ascii (true, false, true, true,
+                false, true, true, false)), (String ((Ascii (true, false,
+                true, false, true, true, true, false)), (String ((Ascii
+                (false, false, true, true, false, true, true, false)), (String
+                ((Ascii (false, false, true, false, true, true, true, false)),
+                (String ((Ascii (true, false, false, true, false, true, true,
+                false)), (String ((Ascii (false, false, false, false, true,
+                true, true, false)), (String ((Ascii (false, false, true,
+                true, false, true, true, false)), (String ((Ascii (true,
+                false, false, true, true, true, true, false)), (String ((Ascii
+                (false, false, false, false, false, true, false, false)),
+                (String ((Ascii (true, true, false, false, true, true, true,
+                false)), (String ((Ascii (true, false, true, false, false,
+                true, true, false)), (String ((Ascii (true, false, false,
+                false, true, true, true, false)), (String ((Ascii (true,
+                false, true, false, true, true, true, false)), (String ((Ascii
+                (true, false, true, false, false, true, true, false)), (String
+                ((Ascii (false, true, true, true, false, true, true, false)),
+                (String ((Ascii (true, true, false, false, false, true, true,
+                false)), (String ((Ascii (true, false, true, false, false,
+                true, true, false)), (String ((Ascii (false, false, false,
+                false, false, true, false, false)), (String ((Ascii (false,
+                true, false, false, false, true, true, false)), (String
+                ((Ascii (true, false, false, true, true, true, true, false)),
+                (String ((Ascii (false, false, false, false, false, true,
+                false, false)), (String ((Ascii (false, true, true, true,
+                false, true, true, false)), (String ((Ascii (true, true, true,
+                true, false, true, true, false)), (String ((Ascii (false,
+                true, true, true, false, true, true, false)), (String ((Ascii
+                (true, false, true, true, false, true, false, false)), (String
+                ((Ascii (true, false, false, true, false, true, true, false)),
+                (String ((Ascii (false, true, true, true, false, true, true,
+                false)), (String ((Ascii (false, false, true, false, true,
+                true, true, false)), (String ((Ascii (false, false, false,
+                false, false, true, false, false)), (String ((Ascii (true,
+                true, true, true, false, true, true, false)), (String ((Ascii
+                (false, true, true, false, false, true, true, false)), (String
+                ((Ascii (false, false, false, false, false, true, false,
+                false)), (String ((Ascii (false, false, true, false, true,
+                true, true, false)), (String ((Ascii (true, false, false,
+                true, true, true, true, false)), (String ((Ascii (false,
+                false, false, false, true, true, true, false)), (String
+                ((Ascii (true, false, true, false, false, true, true, false)),
+                (String ((Ascii (false, false, false, false, false, true,
+                false, false)), (String ((Ascii (true, true, true, false,
+                false, true, false, false)),
+                EmptyString)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
+              (app (type_name p h a)
+                (msg (String ((Ascii (true, true, true, false, false, true,
+                  false, false)), EmptyString)))))
+            h
+        | None -> unsupported_sym p h (binop_sym op) a b))
+  | _ -> unsupported_sym p h (binop_sym op) a b
 
 (** val float_error : program -> int -> float list -> heap -> 'a1 outcome **)
 
@@ -15576,9 +16011,9 @@ let num_arith p h op a b =
                             EmptyString))))))))))))))))))))))))))))))))))))))))))))))))
                             h
                      else f (Stdlib.Int.succ (Stdlib.Int.succ 0))
-                   | _ -> unsupported p h a b)
-                | None -> unsupported p h a b)
-             | None -> unsupported p h a b)
+                   | _ -> unsupported p h op a b)
+                | None -> unsupported p h op a b)
+             | None -> unsupported p h op a b)
        else (match eval_arith h op x y with
              | Ok v -> Ok (v, h)
              | Exn (_, h') ->
@@ -15916,9 +16351,9 @@ let num_arith p h op a b =
                        EmptyString))))))))))))))))))))))))))))))))))))))))))))))))
                        h
                 else f (Stdlib.Int.succ (Stdlib.Int.succ 0))
-              | _ -> unsupported p h a b)
-           | None -> unsupported p h a b)
-        | None -> unsupported p h a b))
+              | _ -> unsupported p h op a b)
+           | None -> unsupported p h op a b)
+        | None -> unsupported p h op a b))
   | None ->
     (match tofl p a with
      | Some x ->
@@ -16029,9 +16464,9 @@ let num_arith p h op a b =
                     EmptyString))))))))))))))))))))))))))))))))))))))))))))))))
                     h
              else f (Stdlib.Int.succ (Stdlib.Int.succ 0))
-           | _ -> unsupported p h a b)
-        | None -> unsupported p h a b)
-     | None -> unsupported p h a b)
+           | _ -> unsupported p h op a b)
+        | None -> unsupported p h op a b)
+     | None -> unsupported p h op a b)
 
 (** val repeat_list : 'a1 list -> int -> 'a1 list **)
 
@@ -16510,10 +16945,10 @@ let bin_op p h op a b =
                             let (o2, ys) = o1 in
                             (match o2 with
                              | OList _ -> newv h ((OList t0), (app xs ys))
-                             | _ -> unsupported p h a b)
-                          | None -> unsupported p h a b)
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
+                             | _ -> unsupported p h op a b)
+                          | None -> unsupported p h op a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
                  | _ -> num_arith p h op a b)
               | VTuple x0 ->
                 (match b with
@@ -16541,8 +16976,8 @@ let bin_op p h op a b =
                          (match rep_error KByteArray (length xs) n0 h with
                           | Some r -> r
                           | None -> newv h (OBytes, (repeat_seq xs n0)))
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
                  | VTuple x0 ->
                    (match rep_error KItems (length x0) n0 h with
                     | Some r -> r
@@ -16574,8 +17009,8 @@ let bin_op p h op a b =
                          (match rep_error KByteArray (length xs) n0 h with
                           | Some r -> r
                           | None -> newv h (OBytes, (repeat_seq xs n0)))
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
                  | VRef m ->
                    (match oget h l with
                     | Some o ->
@@ -16593,9 +17028,9 @@ let bin_op p h op a b =
                                     (fold_left (fun acc kv ->
                                       dict_put p h acc (fst kv) (snd kv))
                                       (pairs ys) xs))
-                                | _ -> unsupported p h a b)
-                             | _ -> unsupported p h a b)
-                          | None -> unsupported p h a b)
+                                | _ -> unsupported p h op a b)
+                             | _ -> unsupported p h op a b)
+                          | None -> unsupported p h op a b)
                        | OSet ->
                          (match oget h m with
                           | Some o1 ->
@@ -16618,11 +17053,11 @@ let bin_op p h op a b =
                                     (app
                                       (filter (fun x0 -> negb (inn x0 ys)) xs)
                                       (filter (fun y -> negb (inn y xs)) ys)))
-                                | _ -> unsupported p h a b)
-                             | _ -> unsupported p h a b)
-                          | None -> unsupported p h a b)
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
+                                | _ -> unsupported p h op a b)
+                             | _ -> unsupported p h op a b)
+                          | None -> unsupported p h op a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
                  | _ -> num_arith p h op a b)
               | VTuple x0 ->
                 (match b with
@@ -16664,9 +17099,9 @@ let bin_op p h op a b =
                                     (fold_left (fun acc kv ->
                                       dict_put p h acc (fst kv) (snd kv))
                                       (pairs ys) xs))
-                                | _ -> unsupported p h a b)
-                             | _ -> unsupported p h a b)
-                          | None -> unsupported p h a b)
+                                | _ -> unsupported p h op a b)
+                             | _ -> unsupported p h op a b)
+                          | None -> unsupported p h op a b)
                        | OSet ->
                          (match oget h m with
                           | Some o1 ->
@@ -16689,11 +17124,11 @@ let bin_op p h op a b =
                                     (app
                                       (filter (fun x0 -> negb (inn x0 ys)) xs)
                                       (filter (fun y -> negb (inn y xs)) ys)))
-                                | _ -> unsupported p h a b)
-                             | _ -> unsupported p h a b)
-                          | None -> unsupported p h a b)
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
+                                | _ -> unsupported p h op a b)
+                             | _ -> unsupported p h op a b)
+                          | None -> unsupported p h op a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
                  | _ -> num_arith p h op a b)
               | _ -> num_arith p h op a b)
            | BitOr ->
@@ -16721,9 +17156,9 @@ let bin_op p h op a b =
                                     (fold_left (fun acc kv ->
                                       dict_put p h acc (fst kv) (snd kv))
                                       (pairs ys) xs))
-                                | _ -> unsupported p h a b)
-                             | _ -> unsupported p h a b)
-                          | None -> unsupported p h a b)
+                                | _ -> unsupported p h op a b)
+                             | _ -> unsupported p h op a b)
+                          | None -> unsupported p h op a b)
                        | OSet ->
                          (match oget h m with
                           | Some o1 ->
@@ -16746,11 +17181,11 @@ let bin_op p h op a b =
                                     (app
                                       (filter (fun x0 -> negb (inn x0 ys)) xs)
                                       (filter (fun y -> negb (inn y xs)) ys)))
-                                | _ -> unsupported p h a b)
-                             | _ -> unsupported p h a b)
-                          | None -> unsupported p h a b)
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
+                                | _ -> unsupported p h op a b)
+                             | _ -> unsupported p h op a b)
+                          | None -> unsupported p h op a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
                  | _ -> num_arith p h op a b)
               | _ -> num_arith p h op a b)
            | BitXor ->
@@ -16778,9 +17213,9 @@ let bin_op p h op a b =
                                     (fold_left (fun acc kv ->
                                       dict_put p h acc (fst kv) (snd kv))
                                       (pairs ys) xs))
-                                | _ -> unsupported p h a b)
-                             | _ -> unsupported p h a b)
-                          | None -> unsupported p h a b)
+                                | _ -> unsupported p h op a b)
+                             | _ -> unsupported p h op a b)
+                          | None -> unsupported p h op a b)
                        | OSet ->
                          (match oget h m with
                           | Some o1 ->
@@ -16803,11 +17238,11 @@ let bin_op p h op a b =
                                     (app
                                       (filter (fun x0 -> negb (inn x0 ys)) xs)
                                       (filter (fun y -> negb (inn y xs)) ys)))
-                                | _ -> unsupported p h a b)
-                             | _ -> unsupported p h a b)
-                          | None -> unsupported p h a b)
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
+                                | _ -> unsupported p h op a b)
+                             | _ -> unsupported p h op a b)
+                          | None -> unsupported p h op a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
                  | _ -> num_arith p h op a b)
               | _ -> num_arith p h op a b)
            | _ ->
@@ -16831,9 +17266,9 @@ let bin_op p h op a b =
                                     (fold_left (fun acc kv ->
                                       dict_put p h acc (fst kv) (snd kv))
                                       (pairs ys) xs))
-                                | _ -> unsupported p h a b)
-                             | _ -> unsupported p h a b)
-                          | None -> unsupported p h a b)
+                                | _ -> unsupported p h op a b)
+                             | _ -> unsupported p h op a b)
+                          | None -> unsupported p h op a b)
                        | OSet ->
                          (match oget h m with
                           | Some o1 ->
@@ -16856,11 +17291,11 @@ let bin_op p h op a b =
                                     (app
                                       (filter (fun x0 -> negb (inn x0 ys)) xs)
                                       (filter (fun y -> negb (inn y xs)) ys)))
-                                | _ -> unsupported p h a b)
-                             | _ -> unsupported p h a b)
-                          | None -> unsupported p h a b)
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
+                                | _ -> unsupported p h op a b)
+                             | _ -> unsupported p h op a b)
+                          | None -> unsupported p h op a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
                  | _ -> num_arith p h op a b)
               | _ -> num_arith p h op a b)))
      | None ->
@@ -16884,10 +17319,10 @@ let bin_op p h op a b =
                          let (o2, ys) = o1 in
                          (match o2 with
                           | OList _ -> newv h ((OList t0), (app xs ys))
-                          | _ -> unsupported p h a b)
-                       | None -> unsupported p h a b)
-                    | _ -> unsupported p h a b)
-                 | None -> unsupported p h a b)
+                          | _ -> unsupported p h op a b)
+                       | None -> unsupported p h op a b)
+                    | _ -> unsupported p h op a b)
+                 | None -> unsupported p h op a b)
               | _ -> num_arith p h op a b)
            | VTuple x ->
              (match b with
@@ -16915,8 +17350,8 @@ let bin_op p h op a b =
                       (match rep_error KByteArray (length xs) n0 h with
                        | Some r -> r
                        | None -> newv h (OBytes, (repeat_seq xs n0)))
-                    | _ -> unsupported p h a b)
-                 | None -> unsupported p h a b)
+                    | _ -> unsupported p h op a b)
+                 | None -> unsupported p h op a b)
               | VTuple x ->
                 (match rep_error KItems (length x) n0 h with
                  | Some r -> r
@@ -16948,8 +17383,8 @@ let bin_op p h op a b =
                       (match rep_error KByteArray (length xs) n0 h with
                        | Some r -> r
                        | None -> newv h (OBytes, (repeat_seq xs n0)))
-                    | _ -> unsupported p h a b)
-                 | None -> unsupported p h a b)
+                    | _ -> unsupported p h op a b)
+                 | None -> unsupported p h op a b)
               | VRef m ->
                 (match oget h l with
                  | Some o ->
@@ -16967,9 +17402,9 @@ let bin_op p h op a b =
                                  (fold_left (fun acc kv ->
                                    dict_put p h acc (fst kv) (snd kv))
                                    (pairs ys) xs))
-                             | _ -> unsupported p h a b)
-                          | _ -> unsupported p h a b)
-                       | None -> unsupported p h a b)
+                             | _ -> unsupported p h op a b)
+                          | _ -> unsupported p h op a b)
+                       | None -> unsupported p h op a b)
                     | OSet ->
                       (match oget h m with
                        | Some o1 ->
@@ -16989,11 +17424,11 @@ let bin_op p h op a b =
                                newv h (OSet,
                                  (app (filter (fun x -> negb (inn x ys)) xs)
                                    (filter (fun y -> negb (inn y xs)) ys)))
-                             | _ -> unsupported p h a b)
-                          | _ -> unsupported p h a b)
-                       | None -> unsupported p h a b)
-                    | _ -> unsupported p h a b)
-                 | None -> unsupported p h a b)
+                             | _ -> unsupported p h op a b)
+                          | _ -> unsupported p h op a b)
+                       | None -> unsupported p h op a b)
+                    | _ -> unsupported p h op a b)
+                 | None -> unsupported p h op a b)
               | _ -> num_arith p h op a b)
            | VTuple x ->
              (match b with
@@ -17035,9 +17470,9 @@ let bin_op p h op a b =
                                  (fold_left (fun acc kv ->
                                    dict_put p h acc (fst kv) (snd kv))
                                    (pairs ys) xs))
-                             | _ -> unsupported p h a b)
-                          | _ -> unsupported p h a b)
-                       | None -> unsupported p h a b)
+                             | _ -> unsupported p h op a b)
+                          | _ -> unsupported p h op a b)
+                       | None -> unsupported p h op a b)
                     | OSet ->
                       (match oget h m with
                        | Some o1 ->
@@ -17057,11 +17492,11 @@ let bin_op p h op a b =
                                newv h (OSet,
                                  (app (filter (fun x -> negb (inn x ys)) xs)
                                    (filter (fun y -> negb (inn y xs)) ys)))
-                             | _ -> unsupported p h a b)
-                          | _ -> unsupported p h a b)
-                       | None -> unsupported p h a b)
-                    | _ -> unsupported p h a b)
-                 | None -> unsupported p h a b)
+                             | _ -> unsupported p h op a b)
+                          | _ -> unsupported p h op a b)
+                       | None -> unsupported p h op a b)
+                    | _ -> unsupported p h op a b)
+                 | None -> unsupported p h op a b)
               | _ -> num_arith p h op a b)
            | _ -> num_arith p h op a b)
         | BitOr ->
@@ -17089,9 +17524,9 @@ let bin_op p h op a b =
                                  (fold_left (fun acc kv ->
                                    dict_put p h acc (fst kv) (snd kv))
                                    (pairs ys) xs))
-                             | _ -> unsupported p h a b)
-                          | _ -> unsupported p h a b)
-                       | None -> unsupported p h a b)
+                             | _ -> unsupported p h op a b)
+                          | _ -> unsupported p h op a b)
+                       | None -> unsupported p h op a b)
                     | OSet ->
                       (match oget h m with
                        | Some o1 ->
@@ -17111,11 +17546,11 @@ let bin_op p h op a b =
                                newv h (OSet,
                                  (app (filter (fun x -> negb (inn x ys)) xs)
                                    (filter (fun y -> negb (inn y xs)) ys)))
-                             | _ -> unsupported p h a b)
-                          | _ -> unsupported p h a b)
-                       | None -> unsupported p h a b)
-                    | _ -> unsupported p h a b)
-                 | None -> unsupported p h a b)
+                             | _ -> unsupported p h op a b)
+                          | _ -> unsupported p h op a b)
+                       | None -> unsupported p h op a b)
+                    | _ -> unsupported p h op a b)
+                 | None -> unsupported p h op a b)
               | _ -> num_arith p h op a b)
            | _ -> num_arith p h op a b)
         | BitXor ->
@@ -17143,9 +17578,9 @@ let bin_op p h op a b =
                                  (fold_left (fun acc kv ->
                                    dict_put p h acc (fst kv) (snd kv))
                                    (pairs ys) xs))
-                             | _ -> unsupported p h a b)
-                          | _ -> unsupported p h a b)
-                       | None -> unsupported p h a b)
+                             | _ -> unsupported p h op a b)
+                          | _ -> unsupported p h op a b)
+                       | None -> unsupported p h op a b)
                     | OSet ->
                       (match oget h m with
                        | Some o1 ->
@@ -17165,11 +17600,11 @@ let bin_op p h op a b =
                                newv h (OSet,
                                  (app (filter (fun x -> negb (inn x ys)) xs)
                                    (filter (fun y -> negb (inn y xs)) ys)))
-                             | _ -> unsupported p h a b)
-                          | _ -> unsupported p h a b)
-                       | None -> unsupported p h a b)
-                    | _ -> unsupported p h a b)
-                 | None -> unsupported p h a b)
+                             | _ -> unsupported p h op a b)
+                          | _ -> unsupported p h op a b)
+                       | None -> unsupported p h op a b)
+                    | _ -> unsupported p h op a b)
+                 | None -> unsupported p h op a b)
               | _ -> num_arith p h op a b)
            | _ -> num_arith p h op a b)
         | _ ->
@@ -17193,9 +17628,9 @@ let bin_op p h op a b =
                                  (fold_left (fun acc kv ->
                                    dict_put p h acc (fst kv) (snd kv))
                                    (pairs ys) xs))
-                             | _ -> unsupported p h a b)
-                          | _ -> unsupported p h a b)
-                       | None -> unsupported p h a b)
+                             | _ -> unsupported p h op a b)
+                          | _ -> unsupported p h op a b)
+                       | None -> unsupported p h op a b)
                     | OSet ->
                       (match oget h m with
                        | Some o1 ->
@@ -17215,11 +17650,11 @@ let bin_op p h op a b =
                                newv h (OSet,
                                  (app (filter (fun x -> negb (inn x ys)) xs)
                                    (filter (fun y -> negb (inn y xs)) ys)))
-                             | _ -> unsupported p h a b)
-                          | _ -> unsupported p h a b)
-                       | None -> unsupported p h a b)
-                    | _ -> unsupported p h a b)
-                 | None -> unsupported p h a b)
+                             | _ -> unsupported p h op a b)
+                          | _ -> unsupported p h op a b)
+                       | None -> unsupported p h op a b)
+                    | _ -> unsupported p h op a b)
+                 | None -> unsupported p h op a b)
               | _ -> num_arith p h op a b)
            | _ -> num_arith p h op a b)))
   | Sub ->
@@ -17243,10 +17678,10 @@ let bin_op p h op a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | OList _ -> newv h ((OList t0), (app xs ys))
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
-                 | _ -> unsupported p h a b)
-              | None -> unsupported p h a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
+                 | _ -> unsupported p h op a b)
+              | None -> unsupported p h op a b)
            | _ -> num_arith p h op a b)
         | VTuple x ->
           (match b with
@@ -17274,8 +17709,8 @@ let bin_op p h op a b =
                    (match rep_error KByteArray (length xs) n0 h with
                     | Some r -> r
                     | None -> newv h (OBytes, (repeat_seq xs n0)))
-                 | _ -> unsupported p h a b)
-              | None -> unsupported p h a b)
+                 | _ -> unsupported p h op a b)
+              | None -> unsupported p h op a b)
            | VTuple x ->
              (match rep_error KItems (length x) n0 h with
               | Some r -> r
@@ -17307,8 +17742,8 @@ let bin_op p h op a b =
                    (match rep_error KByteArray (length xs) n0 h with
                     | Some r -> r
                     | None -> newv h (OBytes, (repeat_seq xs n0)))
-                 | _ -> unsupported p h a b)
-              | None -> unsupported p h a b)
+                 | _ -> unsupported p h op a b)
+              | None -> unsupported p h op a b)
            | VRef m ->
              (match oget h l with
               | Some o ->
@@ -17326,9 +17761,9 @@ let bin_op p h op a b =
                               (fold_left (fun acc kv ->
                                 dict_put p h acc (fst kv) (snd kv)) (pairs ys)
                                 xs))
-                          | _ -> unsupported p h a b)
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
+                          | _ -> unsupported p h op a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
                  | OSet ->
                    (match oget h m with
                     | Some o1 ->
@@ -17347,11 +17782,11 @@ let bin_op p h op a b =
                             newv h (OSet,
                               (app (filter (fun x -> negb (inn x ys)) xs)
                                 (filter (fun y -> negb (inn y xs)) ys)))
-                          | _ -> unsupported p h a b)
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
-                 | _ -> unsupported p h a b)
-              | None -> unsupported p h a b)
+                          | _ -> unsupported p h op a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
+                 | _ -> unsupported p h op a b)
+              | None -> unsupported p h op a b)
            | _ -> num_arith p h op a b)
         | VTuple x ->
           (match b with
@@ -17393,9 +17828,9 @@ let bin_op p h op a b =
                               (fold_left (fun acc kv ->
                                 dict_put p h acc (fst kv) (snd kv)) (pairs ys)
                                 xs))
-                          | _ -> unsupported p h a b)
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
+                          | _ -> unsupported p h op a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
                  | OSet ->
                    (match oget h m with
                     | Some o1 ->
@@ -17414,11 +17849,11 @@ let bin_op p h op a b =
                             newv h (OSet,
                               (app (filter (fun x -> negb (inn x ys)) xs)
                                 (filter (fun y -> negb (inn y xs)) ys)))
-                          | _ -> unsupported p h a b)
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
-                 | _ -> unsupported p h a b)
-              | None -> unsupported p h a b)
+                          | _ -> unsupported p h op a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
+                 | _ -> unsupported p h op a b)
+              | None -> unsupported p h op a b)
            | _ -> num_arith p h op a b)
         | _ -> num_arith p h op a b)
      | BitOr ->
@@ -17446,9 +17881,9 @@ let bin_op p h op a b =
                               (fold_left (fun acc kv ->
                                 dict_put p h acc (fst kv) (snd kv)) (pairs ys)
                                 xs))
-                          | _ -> unsupported p h a b)
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
+                          | _ -> unsupported p h op a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
                  | OSet ->
                    (match oget h m with
                     | Some o1 ->
@@ -17467,11 +17902,11 @@ let bin_op p h op a b =
                             newv h (OSet,
                               (app (filter (fun x -> negb (inn x ys)) xs)
                                 (filter (fun y -> negb (inn y xs)) ys)))
-                          | _ -> unsupported p h a b)
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
-                 | _ -> unsupported p h a b)
-              | None -> unsupported p h a b)
+                          | _ -> unsupported p h op a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
+                 | _ -> unsupported p h op a b)
+              | None -> unsupported p h op a b)
            | _ -> num_arith p h op a b)
         | _ -> num_arith p h op a b)
      | BitXor ->
@@ -17499,9 +17934,9 @@ let bin_op p h op a b =
                               (fold_left (fun acc kv ->
                                 dict_put p h acc (fst kv) (snd kv)) (pairs ys)
                                 xs))
-                          | _ -> unsupported p h a b)
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
+                          | _ -> unsupported p h op a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
                  | OSet ->
                    (match oget h m with
                     | Some o1 ->
@@ -17520,11 +17955,11 @@ let bin_op p h op a b =
                             newv h (OSet,
                               (app (filter (fun x -> negb (inn x ys)) xs)
                                 (filter (fun y -> negb (inn y xs)) ys)))
-                          | _ -> unsupported p h a b)
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
-                 | _ -> unsupported p h a b)
-              | None -> unsupported p h a b)
+                          | _ -> unsupported p h op a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
+                 | _ -> unsupported p h op a b)
+              | None -> unsupported p h op a b)
            | _ -> num_arith p h op a b)
         | _ -> num_arith p h op a b)
      | _ ->
@@ -17548,9 +17983,9 @@ let bin_op p h op a b =
                               (fold_left (fun acc kv ->
                                 dict_put p h acc (fst kv) (snd kv)) (pairs ys)
                                 xs))
-                          | _ -> unsupported p h a b)
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
+                          | _ -> unsupported p h op a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
                  | OSet ->
                    (match oget h m with
                     | Some o1 ->
@@ -17569,11 +18004,11 @@ let bin_op p h op a b =
                             newv h (OSet,
                               (app (filter (fun x -> negb (inn x ys)) xs)
                                 (filter (fun y -> negb (inn y xs)) ys)))
-                          | _ -> unsupported p h a b)
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
-                 | _ -> unsupported p h a b)
-              | None -> unsupported p h a b)
+                          | _ -> unsupported p h op a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
+                 | _ -> unsupported p h op a b)
+              | None -> unsupported p h op a b)
            | _ -> num_arith p h op a b)
         | _ -> num_arith p h op a b))
   | Mult ->
@@ -17597,10 +18032,10 @@ let bin_op p h op a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | OList _ -> newv h ((OList t0), (app xs ys))
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
-                 | _ -> unsupported p h a b)
-              | None -> unsupported p h a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
+                 | _ -> unsupported p h op a b)
+              | None -> unsupported p h op a b)
            | _ -> num_arith p h op a b)
         | VTuple x ->
           (match b with
@@ -17628,8 +18063,8 @@ let bin_op p h op a b =
                    (match rep_error KByteArray (length xs) n0 h with
                     | Some r -> r
                     | None -> newv h (OBytes, (repeat_seq xs n0)))
-                 | _ -> unsupported p h a b)
-              | None -> unsupported p h a b)
+                 | _ -> unsupported p h op a b)
+              | None -> unsupported p h op a b)
            | VTuple x ->
              (match rep_error KItems (length x) n0 h with
               | Some r -> r
@@ -17661,8 +18096,8 @@ let bin_op p h op a b =
                    (match rep_error KByteArray (length xs) n0 h with
                     | Some r -> r
                     | None -> newv h (OBytes, (repeat_seq xs n0)))
-                 | _ -> unsupported p h a b)
-              | None -> unsupported p h a b)
+                 | _ -> unsupported p h op a b)
+              | None -> unsupported p h op a b)
            | VRef m ->
              (match oget h l with
               | Some o ->
@@ -17680,9 +18115,9 @@ let bin_op p h op a b =
                               (fold_left (fun acc kv ->
                                 dict_put p h acc (fst kv) (snd kv)) (pairs ys)
                                 xs))
-                          | _ -> unsupported p h a b)
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
+                          | _ -> unsupported p h op a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
                  | OSet ->
                    (match oget h m with
                     | Some o1 ->
@@ -17701,11 +18136,11 @@ let bin_op p h op a b =
                             newv h (OSet,
                               (app (filter (fun x -> negb (inn x ys)) xs)
                                 (filter (fun y -> negb (inn y xs)) ys)))
-                          | _ -> unsupported p h a b)
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
-                 | _ -> unsupported p h a b)
-              | None -> unsupported p h a b)
+                          | _ -> unsupported p h op a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
+                 | _ -> unsupported p h op a b)
+              | None -> unsupported p h op a b)
            | _ -> num_arith p h op a b)
         | VTuple x ->
           (match b with
@@ -17747,9 +18182,9 @@ let bin_op p h op a b =
                               (fold_left (fun acc kv ->
                                 dict_put p h acc (fst kv) (snd kv)) (pairs ys)
                                 xs))
-                          | _ -> unsupported p h a b)
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
+                          | _ -> unsupported p h op a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
                  | OSet ->
                    (match oget h m with
                     | Some o1 ->
@@ -17768,11 +18203,11 @@ let bin_op p h op a b =
                             newv h (OSet,
                               (app (filter (fun x -> negb (inn x ys)) xs)
                                 (filter (fun y -> negb (inn y xs)) ys)))
-                          | _ -> unsupported p h a b)
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
-                 | _ -> unsupported p h a b)
-              | None -> unsupported p h a b)
+                          | _ -> unsupported p h op a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
+                 | _ -> unsupported p h op a b)
+              | None -> unsupported p h op a b)
            | _ -> num_arith p h op a b)
         | _ -> num_arith p h op a b)
      | BitOr ->
@@ -17800,9 +18235,9 @@ let bin_op p h op a b =
                               (fold_left (fun acc kv ->
                                 dict_put p h acc (fst kv) (snd kv)) (pairs ys)
                                 xs))
-                          | _ -> unsupported p h a b)
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
+                          | _ -> unsupported p h op a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
                  | OSet ->
                    (match oget h m with
                     | Some o1 ->
@@ -17821,11 +18256,11 @@ let bin_op p h op a b =
                             newv h (OSet,
                               (app (filter (fun x -> negb (inn x ys)) xs)
                                 (filter (fun y -> negb (inn y xs)) ys)))
-                          | _ -> unsupported p h a b)
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
-                 | _ -> unsupported p h a b)
-              | None -> unsupported p h a b)
+                          | _ -> unsupported p h op a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
+                 | _ -> unsupported p h op a b)
+              | None -> unsupported p h op a b)
            | _ -> num_arith p h op a b)
         | _ -> num_arith p h op a b)
      | BitXor ->
@@ -17853,9 +18288,9 @@ let bin_op p h op a b =
                               (fold_left (fun acc kv ->
                                 dict_put p h acc (fst kv) (snd kv)) (pairs ys)
                                 xs))
-                          | _ -> unsupported p h a b)
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
+                          | _ -> unsupported p h op a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
                  | OSet ->
                    (match oget h m with
                     | Some o1 ->
@@ -17874,11 +18309,11 @@ let bin_op p h op a b =
                             newv h (OSet,
                               (app (filter (fun x -> negb (inn x ys)) xs)
                                 (filter (fun y -> negb (inn y xs)) ys)))
-                          | _ -> unsupported p h a b)
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
-                 | _ -> unsupported p h a b)
-              | None -> unsupported p h a b)
+                          | _ -> unsupported p h op a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
+                 | _ -> unsupported p h op a b)
+              | None -> unsupported p h op a b)
            | _ -> num_arith p h op a b)
         | _ -> num_arith p h op a b)
      | _ ->
@@ -17902,9 +18337,9 @@ let bin_op p h op a b =
                               (fold_left (fun acc kv ->
                                 dict_put p h acc (fst kv) (snd kv)) (pairs ys)
                                 xs))
-                          | _ -> unsupported p h a b)
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
+                          | _ -> unsupported p h op a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
                  | OSet ->
                    (match oget h m with
                     | Some o1 ->
@@ -17923,11 +18358,11 @@ let bin_op p h op a b =
                             newv h (OSet,
                               (app (filter (fun x -> negb (inn x ys)) xs)
                                 (filter (fun y -> negb (inn y xs)) ys)))
-                          | _ -> unsupported p h a b)
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
-                 | _ -> unsupported p h a b)
-              | None -> unsupported p h a b)
+                          | _ -> unsupported p h op a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
+                 | _ -> unsupported p h op a b)
+              | None -> unsupported p h op a b)
            | _ -> num_arith p h op a b)
         | _ -> num_arith p h op a b))
   | FloorDiv ->
@@ -17951,10 +18386,10 @@ let bin_op p h op a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | OList _ -> newv h ((OList t0), (app xs ys))
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
-                 | _ -> unsupported p h a b)
-              | None -> unsupported p h a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
+                 | _ -> unsupported p h op a b)
+              | None -> unsupported p h op a b)
            | _ -> num_arith p h op a b)
         | VTuple x ->
           (match b with
@@ -17982,8 +18417,8 @@ let bin_op p h op a b =
                    (match rep_error KByteArray (length xs) n0 h with
                     | Some r -> r
                     | None -> newv h (OBytes, (repeat_seq xs n0)))
-                 | _ -> unsupported p h a b)
-              | None -> unsupported p h a b)
+                 | _ -> unsupported p h op a b)
+              | None -> unsupported p h op a b)
            | VTuple x ->
              (match rep_error KItems (length x) n0 h with
               | Some r -> r
@@ -18015,8 +18450,8 @@ let bin_op p h op a b =
                    (match rep_error KByteArray (length xs) n0 h with
                     | Some r -> r
                     | None -> newv h (OBytes, (repeat_seq xs n0)))
-                 | _ -> unsupported p h a b)
-              | None -> unsupported p h a b)
+                 | _ -> unsupported p h op a b)
+              | None -> unsupported p h op a b)
            | VRef m ->
              (match oget h l with
               | Some o ->
@@ -18034,9 +18469,9 @@ let bin_op p h op a b =
                               (fold_left (fun acc kv ->
                                 dict_put p h acc (fst kv) (snd kv)) (pairs ys)
                                 xs))
-                          | _ -> unsupported p h a b)
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
+                          | _ -> unsupported p h op a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
                  | OSet ->
                    (match oget h m with
                     | Some o1 ->
@@ -18055,11 +18490,11 @@ let bin_op p h op a b =
                             newv h (OSet,
                               (app (filter (fun x -> negb (inn x ys)) xs)
                                 (filter (fun y -> negb (inn y xs)) ys)))
-                          | _ -> unsupported p h a b)
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
-                 | _ -> unsupported p h a b)
-              | None -> unsupported p h a b)
+                          | _ -> unsupported p h op a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
+                 | _ -> unsupported p h op a b)
+              | None -> unsupported p h op a b)
            | _ -> num_arith p h op a b)
         | VTuple x ->
           (match b with
@@ -18101,9 +18536,9 @@ let bin_op p h op a b =
                               (fold_left (fun acc kv ->
                                 dict_put p h acc (fst kv) (snd kv)) (pairs ys)
                                 xs))
-                          | _ -> unsupported p h a b)
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
+                          | _ -> unsupported p h op a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
                  | OSet ->
                    (match oget h m with
                     | Some o1 ->
@@ -18122,11 +18557,11 @@ let bin_op p h op a b =
                             newv h (OSet,
                               (app (filter (fun x -> negb (inn x ys)) xs)
                                 (filter (fun y -> negb (inn y xs)) ys)))
-                          | _ -> unsupported p h a b)
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
-                 | _ -> unsupported p h a b)
-              | None -> unsupported p h a b)
+                          | _ -> unsupported p h op a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
+                 | _ -> unsupported p h op a b)
+              | None -> unsupported p h op a b)
            | _ -> num_arith p h op a b)
         | _ -> num_arith p h op a b)
      | BitOr ->
@@ -18154,9 +18589,9 @@ let bin_op p h op a b =
                               (fold_left (fun acc kv ->
                                 dict_put p h acc (fst kv) (snd kv)) (pairs ys)
                                 xs))
-                          | _ -> unsupported p h a b)
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
+                          | _ -> unsupported p h op a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
                  | OSet ->
                    (match oget h m with
                     | Some o1 ->
@@ -18175,11 +18610,11 @@ let bin_op p h op a b =
                             newv h (OSet,
                               (app (filter (fun x -> negb (inn x ys)) xs)
                                 (filter (fun y -> negb (inn y xs)) ys)))
-                          | _ -> unsupported p h a b)
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
-                 | _ -> unsupported p h a b)
-              | None -> unsupported p h a b)
+                          | _ -> unsupported p h op a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
+                 | _ -> unsupported p h op a b)
+              | None -> unsupported p h op a b)
            | _ -> num_arith p h op a b)
         | _ -> num_arith p h op a b)
      | BitXor ->
@@ -18207,9 +18642,9 @@ let bin_op p h op a b =
                               (fold_left (fun acc kv ->
                                 dict_put p h acc (fst kv) (snd kv)) (pairs ys)
                                 xs))
-                          | _ -> unsupported p h a b)
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
+                          | _ -> unsupported p h op a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
                  | OSet ->
                    (match oget h m with
                     | Some o1 ->
@@ -18228,11 +18663,11 @@ let bin_op p h op a b =
                             newv h (OSet,
                               (app (filter (fun x -> negb (inn x ys)) xs)
                                 (filter (fun y -> negb (inn y xs)) ys)))
-                          | _ -> unsupported p h a b)
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
-                 | _ -> unsupported p h a b)
-              | None -> unsupported p h a b)
+                          | _ -> unsupported p h op a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
+                 | _ -> unsupported p h op a b)
+              | None -> unsupported p h op a b)
            | _ -> num_arith p h op a b)
         | _ -> num_arith p h op a b)
      | _ ->
@@ -18256,9 +18691,9 @@ let bin_op p h op a b =
                               (fold_left (fun acc kv ->
                                 dict_put p h acc (fst kv) (snd kv)) (pairs ys)
                                 xs))
-                          | _ -> unsupported p h a b)
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
+                          | _ -> unsupported p h op a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
                  | OSet ->
                    (match oget h m with
                     | Some o1 ->
@@ -18277,11 +18712,11 @@ let bin_op p h op a b =
                             newv h (OSet,
                               (app (filter (fun x -> negb (inn x ys)) xs)
                                 (filter (fun y -> negb (inn y xs)) ys)))
-                          | _ -> unsupported p h a b)
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
-                 | _ -> unsupported p h a b)
-              | None -> unsupported p h a b)
+                          | _ -> unsupported p h op a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
+                 | _ -> unsupported p h op a b)
+              | None -> unsupported p h op a b)
            | _ -> num_arith p h op a b)
         | _ -> num_arith p h op a b))
   | Mod ->
@@ -18305,10 +18740,10 @@ let bin_op p h op a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | OList _ -> newv h ((OList t0), (app xs ys))
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
-                 | _ -> unsupported p h a b)
-              | None -> unsupported p h a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
+                 | _ -> unsupported p h op a b)
+              | None -> unsupported p h op a b)
            | _ -> num_arith p h op a b)
         | VTuple x ->
           (match b with
@@ -18336,8 +18771,8 @@ let bin_op p h op a b =
                    (match rep_error KByteArray (length xs) n0 h with
                     | Some r -> r
                     | None -> newv h (OBytes, (repeat_seq xs n0)))
-                 | _ -> unsupported p h a b)
-              | None -> unsupported p h a b)
+                 | _ -> unsupported p h op a b)
+              | None -> unsupported p h op a b)
            | VTuple x ->
              (match rep_error KItems (length x) n0 h with
               | Some r -> r
@@ -18369,8 +18804,8 @@ let bin_op p h op a b =
                    (match rep_error KByteArray (length xs) n0 h with
                     | Some r -> r
                     | None -> newv h (OBytes, (repeat_seq xs n0)))
-                 | _ -> unsupported p h a b)
-              | None -> unsupported p h a b)
+                 | _ -> unsupported p h op a b)
+              | None -> unsupported p h op a b)
            | VRef m ->
              (match oget h l with
               | Some o ->
@@ -18388,9 +18823,9 @@ let bin_op p h op a b =
                               (fold_left (fun acc kv ->
                                 dict_put p h acc (fst kv) (snd kv)) (pairs ys)
                                 xs))
-                          | _ -> unsupported p h a b)
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
+                          | _ -> unsupported p h op a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
                  | OSet ->
                    (match oget h m with
                     | Some o1 ->
@@ -18409,11 +18844,11 @@ let bin_op p h op a b =
                             newv h (OSet,
                               (app (filter (fun x -> negb (inn x ys)) xs)
                                 (filter (fun y -> negb (inn y xs)) ys)))
-                          | _ -> unsupported p h a b)
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
-                 | _ -> unsupported p h a b)
-              | None -> unsupported p h a b)
+                          | _ -> unsupported p h op a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
+                 | _ -> unsupported p h op a b)
+              | None -> unsupported p h op a b)
            | _ -> num_arith p h op a b)
         | VTuple x ->
           (match b with
@@ -18455,9 +18890,9 @@ let bin_op p h op a b =
                               (fold_left (fun acc kv ->
                                 dict_put p h acc (fst kv) (snd kv)) (pairs ys)
                                 xs))
-                          | _ -> unsupported p h a b)
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
+                          | _ -> unsupported p h op a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
                  | OSet ->
                    (match oget h m with
                     | Some o1 ->
@@ -18476,11 +18911,11 @@ let bin_op p h op a b =
                             newv h (OSet,
                               (app (filter (fun x -> negb (inn x ys)) xs)
                                 (filter (fun y -> negb (inn y xs)) ys)))
-                          | _ -> unsupported p h a b)
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
-                 | _ -> unsupported p h a b)
-              | None -> unsupported p h a b)
+                          | _ -> unsupported p h op a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
+                 | _ -> unsupported p h op a b)
+              | None -> unsupported p h op a b)
            | _ -> num_arith p h op a b)
         | _ -> num_arith p h op a b)
      | BitOr ->
@@ -18508,9 +18943,9 @@ let bin_op p h op a b =
                               (fold_left (fun acc kv ->
                                 dict_put p h acc (fst kv) (snd kv)) (pairs ys)
                                 xs))
-                          | _ -> unsupported p h a b)
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
+                          | _ -> unsupported p h op a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
                  | OSet ->
                    (match oget h m with
                     | Some o1 ->
@@ -18529,11 +18964,11 @@ let bin_op p h op a b =
                             newv h (OSet,
                               (app (filter (fun x -> negb (inn x ys)) xs)
                                 (filter (fun y -> negb (inn y xs)) ys)))
-                          | _ -> unsupported p h a b)
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
-                 | _ -> unsupported p h a b)
-              | None -> unsupported p h a b)
+                          | _ -> unsupported p h op a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
+                 | _ -> unsupported p h op a b)
+              | None -> unsupported p h op a b)
            | _ -> num_arith p h op a b)
         | _ -> num_arith p h op a b)
      | BitXor ->
@@ -18561,9 +18996,9 @@ let bin_op p h op a b =
                               (fold_left (fun acc kv ->
                                 dict_put p h acc (fst kv) (snd kv)) (pairs ys)
                                 xs))
-                          | _ -> unsupported p h a b)
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
+                          | _ -> unsupported p h op a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
                  | OSet ->
                    (match oget h m with
                     | Some o1 ->
@@ -18582,11 +19017,11 @@ let bin_op p h op a b =
                             newv h (OSet,
                               (app (filter (fun x -> negb (inn x ys)) xs)
                                 (filter (fun y -> negb (inn y xs)) ys)))
-                          | _ -> unsupported p h a b)
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
-                 | _ -> unsupported p h a b)
-              | None -> unsupported p h a b)
+                          | _ -> unsupported p h op a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
+                 | _ -> unsupported p h op a b)
+              | None -> unsupported p h op a b)
            | _ -> num_arith p h op a b)
         | _ -> num_arith p h op a b)
      | _ ->
@@ -18610,9 +19045,9 @@ let bin_op p h op a b =
                               (fold_left (fun acc kv ->
                                 dict_put p h acc (fst kv) (snd kv)) (pairs ys)
                                 xs))
-                          | _ -> unsupported p h a b)
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
+                          | _ -> unsupported p h op a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
                  | OSet ->
                    (match oget h m with
                     | Some o1 ->
@@ -18631,11 +19066,11 @@ let bin_op p h op a b =
                             newv h (OSet,
                               (app (filter (fun x -> negb (inn x ys)) xs)
                                 (filter (fun y -> negb (inn y xs)) ys)))
-                          | _ -> unsupported p h a b)
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
-                 | _ -> unsupported p h a b)
-              | None -> unsupported p h a b)
+                          | _ -> unsupported p h op a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
+                 | _ -> unsupported p h op a b)
+              | None -> unsupported p h op a b)
            | _ -> num_arith p h op a b)
         | _ -> num_arith p h op a b))
   | Pow ->
@@ -18659,10 +19094,10 @@ let bin_op p h op a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | OList _ -> newv h ((OList t0), (app xs ys))
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
-                 | _ -> unsupported p h a b)
-              | None -> unsupported p h a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
+                 | _ -> unsupported p h op a b)
+              | None -> unsupported p h op a b)
            | _ -> num_arith p h op a b)
         | VTuple x ->
           (match b with
@@ -18690,8 +19125,8 @@ let bin_op p h op a b =
                    (match rep_error KByteArray (length xs) n0 h with
                     | Some r -> r
                     | None -> newv h (OBytes, (repeat_seq xs n0)))
-                 | _ -> unsupported p h a b)
-              | None -> unsupported p h a b)
+                 | _ -> unsupported p h op a b)
+              | None -> unsupported p h op a b)
            | VTuple x ->
              (match rep_error KItems (length x) n0 h with
               | Some r -> r
@@ -18723,8 +19158,8 @@ let bin_op p h op a b =
                    (match rep_error KByteArray (length xs) n0 h with
                     | Some r -> r
                     | None -> newv h (OBytes, (repeat_seq xs n0)))
-                 | _ -> unsupported p h a b)
-              | None -> unsupported p h a b)
+                 | _ -> unsupported p h op a b)
+              | None -> unsupported p h op a b)
            | VRef m ->
              (match oget h l with
               | Some o ->
@@ -18742,9 +19177,9 @@ let bin_op p h op a b =
                               (fold_left (fun acc kv ->
                                 dict_put p h acc (fst kv) (snd kv)) (pairs ys)
                                 xs))
-                          | _ -> unsupported p h a b)
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
+                          | _ -> unsupported p h op a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
                  | OSet ->
                    (match oget h m with
                     | Some o1 ->
@@ -18763,11 +19198,11 @@ let bin_op p h op a b =
                             newv h (OSet,
                               (app (filter (fun x -> negb (inn x ys)) xs)
                                 (filter (fun y -> negb (inn y xs)) ys)))
-                          | _ -> unsupported p h a b)
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
-                 | _ -> unsupported p h a b)
-              | None -> unsupported p h a b)
+                          | _ -> unsupported p h op a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
+                 | _ -> unsupported p h op a b)
+              | None -> unsupported p h op a b)
            | _ -> num_arith p h op a b)
         | VTuple x ->
           (match b with
@@ -18809,9 +19244,9 @@ let bin_op p h op a b =
                               (fold_left (fun acc kv ->
                                 dict_put p h acc (fst kv) (snd kv)) (pairs ys)
                                 xs))
-                          | _ -> unsupported p h a b)
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
+                          | _ -> unsupported p h op a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
                  | OSet ->
                    (match oget h m with
                     | Some o1 ->
@@ -18830,11 +19265,11 @@ let bin_op p h op a b =
                             newv h (OSet,
                               (app (filter (fun x -> negb (inn x ys)) xs)
                                 (filter (fun y -> negb (inn y xs)) ys)))
-                          | _ -> unsupported p h a b)
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
-                 | _ -> unsupported p h a b)
-              | None -> unsupported p h a b)
+                          | _ -> unsupported p h op a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
+                 | _ -> unsupported p h op a b)
+              | None -> unsupported p h op a b)
            | _ -> num_arith p h op a b)
         | _ -> num_arith p h op a b)
      | BitOr ->
@@ -18862,9 +19297,9 @@ let bin_op p h op a b =
                               (fold_left (fun acc kv ->
                                 dict_put p h acc (fst kv) (snd kv)) (pairs ys)
                                 xs))
-                          | _ -> unsupported p h a b)
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
+                          | _ -> unsupported p h op a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
                  | OSet ->
                    (match oget h m with
                     | Some o1 ->
@@ -18883,11 +19318,11 @@ let bin_op p h op a b =
                             newv h (OSet,
                               (app (filter (fun x -> negb (inn x ys)) xs)
                                 (filter (fun y -> negb (inn y xs)) ys)))
-                          | _ -> unsupported p h a b)
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
-                 | _ -> unsupported p h a b)
-              | None -> unsupported p h a b)
+                          | _ -> unsupported p h op a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
+                 | _ -> unsupported p h op a b)
+              | None -> unsupported p h op a b)
            | _ -> num_arith p h op a b)
         | _ -> num_arith p h op a b)
      | BitXor ->
@@ -18915,9 +19350,9 @@ let bin_op p h op a b =
                               (fold_left (fun acc kv ->
                                 dict_put p h acc (fst kv) (snd kv)) (pairs ys)
                                 xs))
-                          | _ -> unsupported p h a b)
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
+                          | _ -> unsupported p h op a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
                  | OSet ->
                    (match oget h m with
                     | Some o1 ->
@@ -18936,11 +19371,11 @@ let bin_op p h op a b =
                             newv h (OSet,
                               (app (filter (fun x -> negb (inn x ys)) xs)
                                 (filter (fun y -> negb (inn y xs)) ys)))
-                          | _ -> unsupported p h a b)
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
-                 | _ -> unsupported p h a b)
-              | None -> unsupported p h a b)
+                          | _ -> unsupported p h op a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
+                 | _ -> unsupported p h op a b)
+              | None -> unsupported p h op a b)
            | _ -> num_arith p h op a b)
         | _ -> num_arith p h op a b)
      | _ ->
@@ -18964,9 +19399,9 @@ let bin_op p h op a b =
                               (fold_left (fun acc kv ->
                                 dict_put p h acc (fst kv) (snd kv)) (pairs ys)
                                 xs))
-                          | _ -> unsupported p h a b)
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
+                          | _ -> unsupported p h op a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
                  | OSet ->
                    (match oget h m with
                     | Some o1 ->
@@ -18985,11 +19420,11 @@ let bin_op p h op a b =
                             newv h (OSet,
                               (app (filter (fun x -> negb (inn x ys)) xs)
                                 (filter (fun y -> negb (inn y xs)) ys)))
-                          | _ -> unsupported p h a b)
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
-                 | _ -> unsupported p h a b)
-              | None -> unsupported p h a b)
+                          | _ -> unsupported p h op a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
+                 | _ -> unsupported p h op a b)
+              | None -> unsupported p h op a b)
            | _ -> num_arith p h op a b)
         | _ -> num_arith p h op a b))
   | LShift ->
@@ -19013,10 +19448,10 @@ let bin_op p h op a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | OList _ -> newv h ((OList t0), (app xs ys))
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
-                 | _ -> unsupported p h a b)
-              | None -> unsupported p h a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
+                 | _ -> unsupported p h op a b)
+              | None -> unsupported p h op a b)
            | _ -> num_arith p h op a b)
         | VTuple x ->
           (match b with
@@ -19044,8 +19479,8 @@ let bin_op p h op a b =
                    (match rep_error KByteArray (length xs) n0 h with
                     | Some r -> r
                     | None -> newv h (OBytes, (repeat_seq xs n0)))
-                 | _ -> unsupported p h a b)
-              | None -> unsupported p h a b)
+                 | _ -> unsupported p h op a b)
+              | None -> unsupported p h op a b)
            | VTuple x ->
              (match rep_error KItems (length x) n0 h with
               | Some r -> r
@@ -19077,8 +19512,8 @@ let bin_op p h op a b =
                    (match rep_error KByteArray (length xs) n0 h with
                     | Some r -> r
                     | None -> newv h (OBytes, (repeat_seq xs n0)))
-                 | _ -> unsupported p h a b)
-              | None -> unsupported p h a b)
+                 | _ -> unsupported p h op a b)
+              | None -> unsupported p h op a b)
            | VRef m ->
              (match oget h l with
               | Some o ->
@@ -19096,9 +19531,9 @@ let bin_op p h op a b =
                               (fold_left (fun acc kv ->
                                 dict_put p h acc (fst kv) (snd kv)) (pairs ys)
                                 xs))
-                          | _ -> unsupported p h a b)
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
+                          | _ -> unsupported p h op a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
                  | OSet ->
                    (match oget h m with
                     | Some o1 ->
@@ -19117,11 +19552,11 @@ let bin_op p h op a b =
                             newv h (OSet,
                               (app (filter (fun x -> negb (inn x ys)) xs)
                                 (filter (fun y -> negb (inn y xs)) ys)))
-                          | _ -> unsupported p h a b)
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
-                 | _ -> unsupported p h a b)
-              | None -> unsupported p h a b)
+                          | _ -> unsupported p h op a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
+                 | _ -> unsupported p h op a b)
+              | None -> unsupported p h op a b)
            | _ -> num_arith p h op a b)
         | VTuple x ->
           (match b with
@@ -19163,9 +19598,9 @@ let bin_op p h op a b =
                               (fold_left (fun acc kv ->
                                 dict_put p h acc (fst kv) (snd kv)) (pairs ys)
                                 xs))
-                          | _ -> unsupported p h a b)
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
+                          | _ -> unsupported p h op a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
                  | OSet ->
                    (match oget h m with
                     | Some o1 ->
@@ -19184,11 +19619,11 @@ let bin_op p h op a b =
                             newv h (OSet,
                               (app (filter (fun x -> negb (inn x ys)) xs)
                                 (filter (fun y -> negb (inn y xs)) ys)))
-                          | _ -> unsupported p h a b)
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
-                 | _ -> unsupported p h a b)
-              | None -> unsupported p h a b)
+                          | _ -> unsupported p h op a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
+                 | _ -> unsupported p h op a b)
+              | None -> unsupported p h op a b)
            | _ -> num_arith p h op a b)
         | _ -> num_arith p h op a b)
      | BitOr ->
@@ -19216,9 +19651,9 @@ let bin_op p h op a b =
                               (fold_left (fun acc kv ->
                                 dict_put p h acc (fst kv) (snd kv)) (pairs ys)
                                 xs))
-                          | _ -> unsupported p h a b)
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
+                          | _ -> unsupported p h op a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
                  | OSet ->
                    (match oget h m with
                     | Some o1 ->
@@ -19237,11 +19672,11 @@ let bin_op p h op a b =
                             newv h (OSet,
                               (app (filter (fun x -> negb (inn x ys)) xs)
                                 (filter (fun y -> negb (inn y xs)) ys)))
-                          | _ -> unsupported p h a b)
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
-                 | _ -> unsupported p h a b)
-              | None -> unsupported p h a b)
+                          | _ -> unsupported p h op a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
+                 | _ -> unsupported p h op a b)
+              | None -> unsupported p h op a b)
            | _ -> num_arith p h op a b)
         | _ -> num_arith p h op a b)
      | BitXor ->
@@ -19269,9 +19704,9 @@ let bin_op p h op a b =
                               (fold_left (fun acc kv ->
                                 dict_put p h acc (fst kv) (snd kv)) (pairs ys)
                                 xs))
-                          | _ -> unsupported p h a b)
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
+                          | _ -> unsupported p h op a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
                  | OSet ->
                    (match oget h m with
                     | Some o1 ->
@@ -19290,11 +19725,11 @@ let bin_op p h op a b =
                             newv h (OSet,
                               (app (filter (fun x -> negb (inn x ys)) xs)
                                 (filter (fun y -> negb (inn y xs)) ys)))
-                          | _ -> unsupported p h a b)
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
-                 | _ -> unsupported p h a b)
-              | None -> unsupported p h a b)
+                          | _ -> unsupported p h op a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
+                 | _ -> unsupported p h op a b)
+              | None -> unsupported p h op a b)
            | _ -> num_arith p h op a b)
         | _ -> num_arith p h op a b)
      | _ ->
@@ -19318,9 +19753,9 @@ let bin_op p h op a b =
                               (fold_left (fun acc kv ->
                                 dict_put p h acc (fst kv) (snd kv)) (pairs ys)
                                 xs))
-                          | _ -> unsupported p h a b)
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
+                          | _ -> unsupported p h op a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
                  | OSet ->
                    (match oget h m with
                     | Some o1 ->
@@ -19339,11 +19774,11 @@ let bin_op p h op a b =
                             newv h (OSet,
                               (app (filter (fun x -> negb (inn x ys)) xs)
                                 (filter (fun y -> negb (inn y xs)) ys)))
-                          | _ -> unsupported p h a b)
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
-                 | _ -> unsupported p h a b)
-              | None -> unsupported p h a b)
+                          | _ -> unsupported p h op a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
+                 | _ -> unsupported p h op a b)
+              | None -> unsupported p h op a b)
            | _ -> num_arith p h op a b)
         | _ -> num_arith p h op a b))
   | RShift ->
@@ -19367,10 +19802,10 @@ let bin_op p h op a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | OList _ -> newv h ((OList t0), (app xs ys))
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
-                 | _ -> unsupported p h a b)
-              | None -> unsupported p h a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
+                 | _ -> unsupported p h op a b)
+              | None -> unsupported p h op a b)
            | _ -> num_arith p h op a b)
         | VTuple x ->
           (match b with
@@ -19398,8 +19833,8 @@ let bin_op p h op a b =
                    (match rep_error KByteArray (length xs) n0 h with
                     | Some r -> r
                     | None -> newv h (OBytes, (repeat_seq xs n0)))
-                 | _ -> unsupported p h a b)
-              | None -> unsupported p h a b)
+                 | _ -> unsupported p h op a b)
+              | None -> unsupported p h op a b)
            | VTuple x ->
              (match rep_error KItems (length x) n0 h with
               | Some r -> r
@@ -19431,8 +19866,8 @@ let bin_op p h op a b =
                    (match rep_error KByteArray (length xs) n0 h with
                     | Some r -> r
                     | None -> newv h (OBytes, (repeat_seq xs n0)))
-                 | _ -> unsupported p h a b)
-              | None -> unsupported p h a b)
+                 | _ -> unsupported p h op a b)
+              | None -> unsupported p h op a b)
            | VRef m ->
              (match oget h l with
               | Some o ->
@@ -19450,9 +19885,9 @@ let bin_op p h op a b =
                               (fold_left (fun acc kv ->
                                 dict_put p h acc (fst kv) (snd kv)) (pairs ys)
                                 xs))
-                          | _ -> unsupported p h a b)
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
+                          | _ -> unsupported p h op a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
                  | OSet ->
                    (match oget h m with
                     | Some o1 ->
@@ -19471,11 +19906,11 @@ let bin_op p h op a b =
                             newv h (OSet,
                               (app (filter (fun x -> negb (inn x ys)) xs)
                                 (filter (fun y -> negb (inn y xs)) ys)))
-                          | _ -> unsupported p h a b)
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
-                 | _ -> unsupported p h a b)
-              | None -> unsupported p h a b)
+                          | _ -> unsupported p h op a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
+                 | _ -> unsupported p h op a b)
+              | None -> unsupported p h op a b)
            | _ -> num_arith p h op a b)
         | VTuple x ->
           (match b with
@@ -19517,9 +19952,9 @@ let bin_op p h op a b =
                               (fold_left (fun acc kv ->
                                 dict_put p h acc (fst kv) (snd kv)) (pairs ys)
                                 xs))
-                          | _ -> unsupported p h a b)
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
+                          | _ -> unsupported p h op a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
                  | OSet ->
                    (match oget h m with
                     | Some o1 ->
@@ -19538,11 +19973,11 @@ let bin_op p h op a b =
                             newv h (OSet,
                               (app (filter (fun x -> negb (inn x ys)) xs)
                                 (filter (fun y -> negb (inn y xs)) ys)))
-                          | _ -> unsupported p h a b)
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
-                 | _ -> unsupported p h a b)
-              | None -> unsupported p h a b)
+                          | _ -> unsupported p h op a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
+                 | _ -> unsupported p h op a b)
+              | None -> unsupported p h op a b)
            | _ -> num_arith p h op a b)
         | _ -> num_arith p h op a b)
      | BitOr ->
@@ -19570,9 +20005,9 @@ let bin_op p h op a b =
                               (fold_left (fun acc kv ->
                                 dict_put p h acc (fst kv) (snd kv)) (pairs ys)
                                 xs))
-                          | _ -> unsupported p h a b)
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
+                          | _ -> unsupported p h op a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
                  | OSet ->
                    (match oget h m with
                     | Some o1 ->
@@ -19591,11 +20026,11 @@ let bin_op p h op a b =
                             newv h (OSet,
                               (app (filter (fun x -> negb (inn x ys)) xs)
                                 (filter (fun y -> negb (inn y xs)) ys)))
-                          | _ -> unsupported p h a b)
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
-                 | _ -> unsupported p h a b)
-              | None -> unsupported p h a b)
+                          | _ -> unsupported p h op a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
+                 | _ -> unsupported p h op a b)
+              | None -> unsupported p h op a b)
            | _ -> num_arith p h op a b)
         | _ -> num_arith p h op a b)
      | BitXor ->
@@ -19623,9 +20058,9 @@ let bin_op p h op a b =
                               (fold_left (fun acc kv ->
                                 dict_put p h acc (fst kv) (snd kv)) (pairs ys)
                                 xs))
-                          | _ -> unsupported p h a b)
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
+                          | _ -> unsupported p h op a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
                  | OSet ->
                    (match oget h m with
                     | Some o1 ->
@@ -19644,11 +20079,11 @@ let bin_op p h op a b =
                             newv h (OSet,
                               (app (filter (fun x -> negb (inn x ys)) xs)
                                 (filter (fun y -> negb (inn y xs)) ys)))
-                          | _ -> unsupported p h a b)
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
-                 | _ -> unsupported p h a b)
-              | None -> unsupported p h a b)
+                          | _ -> unsupported p h op a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
+                 | _ -> unsupported p h op a b)
+              | None -> unsupported p h op a b)
            | _ -> num_arith p h op a b)
         | _ -> num_arith p h op a b)
      | _ ->
@@ -19672,9 +20107,9 @@ let bin_op p h op a b =
                               (fold_left (fun acc kv ->
                                 dict_put p h acc (fst kv) (snd kv)) (pairs ys)
                                 xs))
-                          | _ -> unsupported p h a b)
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
+                          | _ -> unsupported p h op a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
                  | OSet ->
                    (match oget h m with
                     | Some o1 ->
@@ -19693,11 +20128,11 @@ let bin_op p h op a b =
                             newv h (OSet,
                               (app (filter (fun x -> negb (inn x ys)) xs)
                                 (filter (fun y -> negb (inn y xs)) ys)))
-                          | _ -> unsupported p h a b)
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
-                 | _ -> unsupported p h a b)
-              | None -> unsupported p h a b)
+                          | _ -> unsupported p h op a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
+                 | _ -> unsupported p h op a b)
+              | None -> unsupported p h op a b)
            | _ -> num_arith p h op a b)
         | _ -> num_arith p h op a b))
   | BitAnd ->
@@ -19721,10 +20156,10 @@ let bin_op p h op a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | OList _ -> newv h ((OList t0), (app xs ys))
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
-                 | _ -> unsupported p h a b)
-              | None -> unsupported p h a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
+                 | _ -> unsupported p h op a b)
+              | None -> unsupported p h op a b)
            | _ -> num_arith p h op a b)
         | VTuple x ->
           (match b with
@@ -19752,8 +20187,8 @@ let bin_op p h op a b =
                    (match rep_error KByteArray (length xs) n0 h with
                     | Some r -> r
                     | None -> newv h (OBytes, (repeat_seq xs n0)))
-                 | _ -> unsupported p h a b)
-              | None -> unsupported p h a b)
+                 | _ -> unsupported p h op a b)
+              | None -> unsupported p h op a b)
            | VTuple x ->
              (match rep_error KItems (length x) n0 h with
               | Some r -> r
@@ -19785,8 +20220,8 @@ let bin_op p h op a b =
                    (match rep_error KByteArray (length xs) n0 h with
                     | Some r -> r
                     | None -> newv h (OBytes, (repeat_seq xs n0)))
-                 | _ -> unsupported p h a b)
-              | None -> unsupported p h a b)
+                 | _ -> unsupported p h op a b)
+              | None -> unsupported p h op a b)
            | VRef m ->
              (match oget h l with
               | Some o ->
@@ -19804,9 +20239,9 @@ let bin_op p h op a b =
                               (fold_left (fun acc kv ->
                                 dict_put p h acc (fst kv) (snd kv)) (pairs ys)
                                 xs))
-                          | _ -> unsupported p h a b)
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
+                          | _ -> unsupported p h op a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
                  | OSet ->
                    (match oget h m with
                     | Some o1 ->
@@ -19825,11 +20260,11 @@ let bin_op p h op a b =
                             newv h (OSet,
                               (app (filter (fun x -> negb (inn x ys)) xs)
                                 (filter (fun y -> negb (inn y xs)) ys)))
-                          | _ -> unsupported p h a b)
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
-                 | _ -> unsupported p h a b)
-              | None -> unsupported p h a b)
+                          | _ -> unsupported p h op a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
+                 | _ -> unsupported p h op a b)
+              | None -> unsupported p h op a b)
            | _ -> num_arith p h op a b)
         | VTuple x ->
           (match b with
@@ -19871,9 +20306,9 @@ let bin_op p h op a b =
                               (fold_left (fun acc kv ->
                                 dict_put p h acc (fst kv) (snd kv)) (pairs ys)
                                 xs))
-                          | _ -> unsupported p h a b)
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
+                          | _ -> unsupported p h op a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
                  | OSet ->
                    (match oget h m with
                     | Some o1 ->
@@ -19892,11 +20327,11 @@ let bin_op p h op a b =
                             newv h (OSet,
                               (app (filter (fun x -> negb (inn x ys)) xs)
                                 (filter (fun y -> negb (inn y xs)) ys)))
-                          | _ -> unsupported p h a b)
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
-                 | _ -> unsupported p h a b)
-              | None -> unsupported p h a b)
+                          | _ -> unsupported p h op a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
+                 | _ -> unsupported p h op a b)
+              | None -> unsupported p h op a b)
            | _ -> num_arith p h op a b)
         | _ -> num_arith p h op a b)
      | BitOr ->
@@ -19924,9 +20359,9 @@ let bin_op p h op a b =
                               (fold_left (fun acc kv ->
                                 dict_put p h acc (fst kv) (snd kv)) (pairs ys)
                                 xs))
-                          | _ -> unsupported p h a b)
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
+                          | _ -> unsupported p h op a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
                  | OSet ->
                    (match oget h m with
                     | Some o1 ->
@@ -19945,11 +20380,11 @@ let bin_op p h op a b =
                             newv h (OSet,
                               (app (filter (fun x -> negb (inn x ys)) xs)
                                 (filter (fun y -> negb (inn y xs)) ys)))
-                          | _ -> unsupported p h a b)
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
-                 | _ -> unsupported p h a b)
-              | None -> unsupported p h a b)
+                          | _ -> unsupported p h op a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
+                 | _ -> unsupported p h op a b)
+              | None -> unsupported p h op a b)
            | _ -> num_arith p h op a b)
         | _ -> num_arith p h op a b)
      | BitXor ->
@@ -19977,9 +20412,9 @@ let bin_op p h op a b =
                               (fold_left (fun acc kv ->
                                 dict_put p h acc (fst kv) (snd kv)) (pairs ys)
                                 xs))
-                          | _ -> unsupported p h a b)
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
+                          | _ -> unsupported p h op a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
                  | OSet ->
                    (match oget h m with
                     | Some o1 ->
@@ -19998,11 +20433,11 @@ let bin_op p h op a b =
                             newv h (OSet,
                               (app (filter (fun x -> negb (inn x ys)) xs)
                                 (filter (fun y -> negb (inn y xs)) ys)))
-                          | _ -> unsupported p h a b)
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
-                 | _ -> unsupported p h a b)
-              | None -> unsupported p h a b)
+                          | _ -> unsupported p h op a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
+                 | _ -> unsupported p h op a b)
+              | None -> unsupported p h op a b)
            | _ -> num_arith p h op a b)
         | _ -> num_arith p h op a b)
      | _ ->
@@ -20026,9 +20461,9 @@ let bin_op p h op a b =
                               (fold_left (fun acc kv ->
                                 dict_put p h acc (fst kv) (snd kv)) (pairs ys)
                                 xs))
-                          | _ -> unsupported p h a b)
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
+                          | _ -> unsupported p h op a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
                  | OSet ->
                    (match oget h m with
                     | Some o1 ->
@@ -20047,11 +20482,11 @@ let bin_op p h op a b =
                             newv h (OSet,
                               (app (filter (fun x -> negb (inn x ys)) xs)
                                 (filter (fun y -> negb (inn y xs)) ys)))
-                          | _ -> unsupported p h a b)
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
-                 | _ -> unsupported p h a b)
-              | None -> unsupported p h a b)
+                          | _ -> unsupported p h op a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
+                 | _ -> unsupported p h op a b)
+              | None -> unsupported p h op a b)
            | _ -> num_arith p h op a b)
         | _ -> num_arith p h op a b))
   | BitOr ->
@@ -20075,10 +20510,10 @@ let bin_op p h op a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | OList _ -> newv h ((OList t0), (app xs ys))
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
-                 | _ -> unsupported p h a b)
-              | None -> unsupported p h a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
+                 | _ -> unsupported p h op a b)
+              | None -> unsupported p h op a b)
            | _ -> num_arith p h op a b)
         | VTuple x ->
           (match b with
@@ -20106,8 +20541,8 @@ let bin_op p h op a b =
                    (match rep_error KByteArray (length xs) n0 h with
                     | Some r -> r
                     | None -> newv h (OBytes, (repeat_seq xs n0)))
-                 | _ -> unsupported p h a b)
-              | None -> unsupported p h a b)
+                 | _ -> unsupported p h op a b)
+              | None -> unsupported p h op a b)
            | VTuple x ->
              (match rep_error KItems (length x) n0 h with
               | Some r -> r
@@ -20139,8 +20574,8 @@ let bin_op p h op a b =
                    (match rep_error KByteArray (length xs) n0 h with
                     | Some r -> r
                     | None -> newv h (OBytes, (repeat_seq xs n0)))
-                 | _ -> unsupported p h a b)
-              | None -> unsupported p h a b)
+                 | _ -> unsupported p h op a b)
+              | None -> unsupported p h op a b)
            | VRef m ->
              (match oget h l with
               | Some o ->
@@ -20158,9 +20593,9 @@ let bin_op p h op a b =
                               (fold_left (fun acc kv ->
                                 dict_put p h acc (fst kv) (snd kv)) (pairs ys)
                                 xs))
-                          | _ -> unsupported p h a b)
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
+                          | _ -> unsupported p h op a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
                  | OSet ->
                    (match oget h m with
                     | Some o1 ->
@@ -20179,11 +20614,11 @@ let bin_op p h op a b =
                             newv h (OSet,
                               (app (filter (fun x -> negb (inn x ys)) xs)
                                 (filter (fun y -> negb (inn y xs)) ys)))
-                          | _ -> unsupported p h a b)
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
-                 | _ -> unsupported p h a b)
-              | None -> unsupported p h a b)
+                          | _ -> unsupported p h op a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
+                 | _ -> unsupported p h op a b)
+              | None -> unsupported p h op a b)
            | _ -> num_arith p h op a b)
         | VTuple x ->
           (match b with
@@ -20225,9 +20660,9 @@ let bin_op p h op a b =
                               (fold_left (fun acc kv ->
                                 dict_put p h acc (fst kv) (snd kv)) (pairs ys)
                                 xs))
-                          | _ -> unsupported p h a b)
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
+                          | _ -> unsupported p h op a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
                  | OSet ->
                    (match oget h m with
                     | Some o1 ->
@@ -20246,11 +20681,11 @@ let bin_op p h op a b =
                             newv h (OSet,
                               (app (filter (fun x -> negb (inn x ys)) xs)
                                 (filter (fun y -> negb (inn y xs)) ys)))
-                          | _ -> unsupported p h a b)
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
-                 | _ -> unsupported p h a b)
-              | None -> unsupported p h a b)
+                          | _ -> unsupported p h op a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
+                 | _ -> unsupported p h op a b)
+              | None -> unsupported p h op a b)
            | _ -> num_arith p h op a b)
         | _ -> num_arith p h op a b)
      | BitOr ->
@@ -20278,9 +20713,9 @@ let bin_op p h op a b =
                               (fold_left (fun acc kv ->
                                 dict_put p h acc (fst kv) (snd kv)) (pairs ys)
                                 xs))
-                          | _ -> unsupported p h a b)
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
+                          | _ -> unsupported p h op a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
                  | OSet ->
                    (match oget h m with
                     | Some o1 ->
@@ -20299,11 +20734,11 @@ let bin_op p h op a b =
                             newv h (OSet,
                               (app (filter (fun x -> negb (inn x ys)) xs)
                                 (filter (fun y -> negb (inn y xs)) ys)))
-                          | _ -> unsupported p h a b)
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
-                 | _ -> unsupported p h a b)
-              | None -> unsupported p h a b)
+                          | _ -> unsupported p h op a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
+                 | _ -> unsupported p h op a b)
+              | None -> unsupported p h op a b)
            | _ -> num_arith p h op a b)
         | _ -> num_arith p h op a b)
      | BitXor ->
@@ -20331,9 +20766,9 @@ let bin_op p h op a b =
                               (fold_left (fun acc kv ->
                                 dict_put p h acc (fst kv) (snd kv)) (pairs ys)
                                 xs))
-                          | _ -> unsupported p h a b)
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
+                          | _ -> unsupported p h op a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
                  | OSet ->
                    (match oget h m with
                     | Some o1 ->
@@ -20352,11 +20787,11 @@ let bin_op p h op a b =
                             newv h (OSet,
                               (app (filter (fun x -> negb (inn x ys)) xs)
                                 (filter (fun y -> negb (inn y xs)) ys)))
-                          | _ -> unsupported p h a b)
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
-                 | _ -> unsupported p h a b)
-              | None -> unsupported p h a b)
+                          | _ -> unsupported p h op a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
+                 | _ -> unsupported p h op a b)
+              | None -> unsupported p h op a b)
            | _ -> num_arith p h op a b)
         | _ -> num_arith p h op a b)
      | _ ->
@@ -20380,9 +20815,9 @@ let bin_op p h op a b =
                               (fold_left (fun acc kv ->
                                 dict_put p h acc (fst kv) (snd kv)) (pairs ys)
                                 xs))
-                          | _ -> unsupported p h a b)
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
+                          | _ -> unsupported p h op a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
                  | OSet ->
                    (match oget h m with
                     | Some o1 ->
@@ -20401,11 +20836,11 @@ let bin_op p h op a b =
                             newv h (OSet,
                               (app (filter (fun x -> negb (inn x ys)) xs)
                                 (filter (fun y -> negb (inn y xs)) ys)))
-                          | _ -> unsupported p h a b)
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
-                 | _ -> unsupported p h a b)
-              | None -> unsupported p h a b)
+                          | _ -> unsupported p h op a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
+                 | _ -> unsupported p h op a b)
+              | None -> unsupported p h op a b)
            | _ -> num_arith p h op a b)
         | _ -> num_arith p h op a b))
   | BitXor ->
@@ -20429,10 +20864,10 @@ let bin_op p h op a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | OList _ -> newv h ((OList t0), (app xs ys))
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
-                 | _ -> unsupported p h a b)
-              | None -> unsupported p h a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
+                 | _ -> unsupported p h op a b)
+              | None -> unsupported p h op a b)
            | _ -> num_arith p h op a b)
         | VTuple x ->
           (match b with
@@ -20460,8 +20895,8 @@ let bin_op p h op a b =
                    (match rep_error KByteArray (length xs) n0 h with
                     | Some r -> r
                     | None -> newv h (OBytes, (repeat_seq xs n0)))
-                 | _ -> unsupported p h a b)
-              | None -> unsupported p h a b)
+                 | _ -> unsupported p h op a b)
+              | None -> unsupported p h op a b)
            | VTuple x ->
              (match rep_error KItems (length x) n0 h with
               | Some r -> r
@@ -20493,8 +20928,8 @@ let bin_op p h op a b =
                    (match rep_error KByteArray (length xs) n0 h with
                     | Some r -> r
                     | None -> newv h (OBytes, (repeat_seq xs n0)))
-                 | _ -> unsupported p h a b)
-              | None -> unsupported p h a b)
+                 | _ -> unsupported p h op a b)
+              | None -> unsupported p h op a b)
            | VRef m ->
              (match oget h l with
               | Some o ->
@@ -20512,9 +20947,9 @@ let bin_op p h op a b =
                               (fold_left (fun acc kv ->
                                 dict_put p h acc (fst kv) (snd kv)) (pairs ys)
                                 xs))
-                          | _ -> unsupported p h a b)
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
+                          | _ -> unsupported p h op a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
                  | OSet ->
                    (match oget h m with
                     | Some o1 ->
@@ -20533,11 +20968,11 @@ let bin_op p h op a b =
                             newv h (OSet,
                               (app (filter (fun x -> negb (inn x ys)) xs)
                                 (filter (fun y -> negb (inn y xs)) ys)))
-                          | _ -> unsupported p h a b)
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
-                 | _ -> unsupported p h a b)
-              | None -> unsupported p h a b)
+                          | _ -> unsupported p h op a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
+                 | _ -> unsupported p h op a b)
+              | None -> unsupported p h op a b)
            | _ -> num_arith p h op a b)
         | VTuple x ->
           (match b with
@@ -20579,9 +21014,9 @@ let bin_op p h op a b =
                               (fold_left (fun acc kv ->
                                 dict_put p h acc (fst kv) (snd kv)) (pairs ys)
                                 xs))
-                          | _ -> unsupported p h a b)
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
+                          | _ -> unsupported p h op a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
                  | OSet ->
                    (match oget h m with
                     | Some o1 ->
@@ -20600,11 +21035,11 @@ let bin_op p h op a b =
                             newv h (OSet,
                               (app (filter (fun x -> negb (inn x ys)) xs)
                                 (filter (fun y -> negb (inn y xs)) ys)))
-                          | _ -> unsupported p h a b)
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
-                 | _ -> unsupported p h a b)
-              | None -> unsupported p h a b)
+                          | _ -> unsupported p h op a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
+                 | _ -> unsupported p h op a b)
+              | None -> unsupported p h op a b)
            | _ -> num_arith p h op a b)
         | _ -> num_arith p h op a b)
      | BitOr ->
@@ -20632,9 +21067,9 @@ let bin_op p h op a b =
                               (fold_left (fun acc kv ->
                                 dict_put p h acc (fst kv) (snd kv)) (pairs ys)
                                 xs))
-                          | _ -> unsupported p h a b)
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
+                          | _ -> unsupported p h op a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
                  | OSet ->
                    (match oget h m with
                     | Some o1 ->
@@ -20653,11 +21088,11 @@ let bin_op p h op a b =
                             newv h (OSet,
                               (app (filter (fun x -> negb (inn x ys)) xs)
                                 (filter (fun y -> negb (inn y xs)) ys)))
-                          | _ -> unsupported p h a b)
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
-                 | _ -> unsupported p h a b)
-              | None -> unsupported p h a b)
+                          | _ -> unsupported p h op a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
+                 | _ -> unsupported p h op a b)
+              | None -> unsupported p h op a b)
            | _ -> num_arith p h op a b)
         | _ -> num_arith p h op a b)
      | BitXor ->
@@ -20685,9 +21120,9 @@ let bin_op p h op a b =
                               (fold_left (fun acc kv ->
                                 dict_put p h acc (fst kv) (snd kv)) (pairs ys)
                                 xs))
-                          | _ -> unsupported p h a b)
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
+                          | _ -> unsupported p h op a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
                  | OSet ->
                    (match oget h m with
                     | Some o1 ->
@@ -20706,11 +21141,11 @@ let bin_op p h op a b =
                             newv h (OSet,
                               (app (filter (fun x -> negb (inn x ys)) xs)
                                 (filter (fun y -> negb (inn y xs)) ys)))
-                          | _ -> unsupported p h a b)
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
-                 | _ -> unsupported p h a b)
-              | None -> unsupported p h a b)
+                          | _ -> unsupported p h op a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
+                 | _ -> unsupported p h op a b)
+              | None -> unsupported p h op a b)
            | _ -> num_arith p h op a b)
         | _ -> num_arith p h op a b)
      | _ ->
@@ -20734,9 +21169,9 @@ let bin_op p h op a b =
                               (fold_left (fun acc kv ->
                                 dict_put p h acc (fst kv) (snd kv)) (pairs ys)
                                 xs))
-                          | _ -> unsupported p h a b)
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
+                          | _ -> unsupported p h op a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
                  | OSet ->
                    (match oget h m with
                     | Some o1 ->
@@ -20755,11 +21190,11 @@ let bin_op p h op a b =
                             newv h (OSet,
                               (app (filter (fun x -> negb (inn x ys)) xs)
                                 (filter (fun y -> negb (inn y xs)) ys)))
-                          | _ -> unsupported p h a b)
-                       | _ -> unsupported p h a b)
-                    | None -> unsupported p h a b)
-                 | _ -> unsupported p h a b)
-              | None -> unsupported p h a b)
+                          | _ -> unsupported p h op a b)
+                       | _ -> unsupported p h op a b)
+                    | None -> unsupported p h op a b)
+                 | _ -> unsupported p h op a b)
+              | None -> unsupported p h op a b)
            | _ -> num_arith p h op a b)
         | _ -> num_arith p h op a b))
 
@@ -26630,8 +27065,14 @@ let eval_prim_raw p op vs h =
                                       EmptyString))))))))))))))))))))))))))))))))
                                       h
                                else Ok ((VFloat (div0 x0 y)), h)
-                             | None -> unsupported p h a b)
-                          | None -> unsupported p h a b))
+                             | None ->
+                               unsupported_sym p h (String ((Ascii (true,
+                                 true, true, true, false, true, false,
+                                 false)), EmptyString)) a b)
+                          | None ->
+                            unsupported_sym p h (String ((Ascii (true, true,
+                              true, true, false, true, false, false)),
+                              EmptyString)) a b))
                     | None ->
                       (match tofl p a with
                        | Some x ->
@@ -26674,8 +27115,14 @@ let eval_prim_raw p op vs h =
                                    EmptyString))))))))))))))))))))))))))))))))
                                    h
                             else Ok ((VFloat (div0 x y)), h)
-                          | None -> unsupported p h a b)
-                       | None -> unsupported p h a b))
+                          | None ->
+                            unsupported_sym p h (String ((Ascii (true, true,
+                              true, true, false, true, false, false)),
+                              EmptyString)) a b)
+                       | None ->
+                         unsupported_sym p h (String ((Ascii (true, true,
+                           true, true, false, true, false, false)),
+                           EmptyString)) a b))
                  | VFloat _ ->
                    (match tofl p a with
                     | Some x ->
@@ -26715,8 +27162,13 @@ let eval_prim_raw p op vs h =
                                 false)),
                                 EmptyString)))))))))))))))))))))))))))))))) h
                          else Ok ((VFloat (div0 x y)), h)
-                       | None -> unsupported p h a b)
-                    | None -> unsupported p h a b)
+                       | None ->
+                         unsupported_sym p h (String ((Ascii (true, true,
+                           true, true, false, true, false, false)),
+                           EmptyString)) a b)
+                    | None ->
+                      unsupported_sym p h (String ((Ascii (true, true, true,
+                        true, false, true, false, false)), EmptyString)) a b)
                  | x ->
                    (match as_int VNone with
                     | Some x0 ->
@@ -26887,8 +27339,14 @@ let eval_prim_raw p op vs h =
                                       EmptyString))))))))))))))))))))))))))))))))
                                       h
                                else Ok ((VFloat (div0 x1 y)), h)
-                             | None -> unsupported p h a b)
-                          | None -> unsupported p h a b))
+                             | None ->
+                               unsupported_sym p h (String ((Ascii (true,
+                                 true, true, true, false, true, false,
+                                 false)), EmptyString)) a b)
+                          | None ->
+                            unsupported_sym p h (String ((Ascii (true, true,
+                              true, true, false, true, false, false)),
+                              EmptyString)) a b))
                     | None ->
                       (match tofl p a with
                        | Some x0 ->
@@ -26931,8 +27389,14 @@ let eval_prim_raw p op vs h =
                                    EmptyString))))))))))))))))))))))))))))))))
                                    h
                             else Ok ((VFloat (div0 x0 y)), h)
-                          | None -> unsupported p h a b)
-                       | None -> unsupported p h a b)))
+                          | None ->
+                            unsupported_sym p h (String ((Ascii (true, true,
+                              true, true, false, true, false, false)),
+                              EmptyString)) a b)
+                       | None ->
+                         unsupported_sym p h (String ((Ascii (true, true,
+                           true, true, false, true, false, false)),
+                           EmptyString)) a b)))
               | VFloat _ ->
                 (match tofl p a with
                  | Some x ->
@@ -26970,8 +27434,12 @@ let eval_prim_raw p op vs h =
                              true, true, false, true, true, false)),
                              EmptyString)))))))))))))))))))))))))))))))) h
                       else Ok ((VFloat (div0 x y)), h)
-                    | None -> unsupported p h a b)
-                 | None -> unsupported p h a b)
+                    | None ->
+                      unsupported_sym p h (String ((Ascii (true, true, true,
+                        true, false, true, false, false)), EmptyString)) a b)
+                 | None ->
+                   unsupported_sym p h (String ((Ascii (true, true, true,
+                     true, false, true, false, false)), EmptyString)) a b)
               | VFun (f, env) ->
                 (match b with
                  | VFloat _ ->
@@ -27013,8 +27481,13 @@ let eval_prim_raw p op vs h =
                                 false)),
                                 EmptyString)))))))))))))))))))))))))))))))) h
                          else Ok ((VFloat (div0 x y)), h)
-                       | None -> unsupported p h a b)
-                    | None -> unsupported p h a b)
+                       | None ->
+                         unsupported_sym p h (String ((Ascii (true, true,
+                           true, true, false, true, false, false)),
+                           EmptyString)) a b)
+                    | None ->
+                      unsupported_sym p h (String ((Ascii (true, true, true,
+                        true, false, true, false, false)), EmptyString)) a b)
                  | x ->
                    (match as_int (VFun (f, env)) with
                     | Some x0 ->
@@ -27185,8 +27658,14 @@ let eval_prim_raw p op vs h =
                                       EmptyString))))))))))))))))))))))))))))))))
                                       h
                                else Ok ((VFloat (div0 x1 y)), h)
-                             | None -> unsupported p h a b)
-                          | None -> unsupported p h a b))
+                             | None ->
+                               unsupported_sym p h (String ((Ascii (true,
+                                 true, true, true, false, true, false,
+                                 false)), EmptyString)) a b)
+                          | None ->
+                            unsupported_sym p h (String ((Ascii (true, true,
+                              true, true, false, true, false, false)),
+                              EmptyString)) a b))
                     | None ->
                       (match tofl p a with
                        | Some x0 ->
@@ -27229,8 +27708,14 @@ let eval_prim_raw p op vs h =
                                    EmptyString))))))))))))))))))))))))))))))))
                                    h
                             else Ok ((VFloat (div0 x0 y)), h)
-                          | None -> unsupported p h a b)
-                       | None -> unsupported p h a b)))
+                          | None ->
+                            unsupported_sym p h (String ((Ascii (true, true,
+                              true, true, false, true, false, false)),
+                              EmptyString)) a b)
+                       | None ->
+                         unsupported_sym p h (String ((Ascii (true, true,
+                           true, true, false, true, false, false)),
+                           EmptyString)) a b)))
               | x ->
                 (match b with
                  | VFloat _ ->
@@ -27272,8 +27757,13 @@ let eval_prim_raw p op vs h =
                                 false)),
                                 EmptyString)))))))))))))))))))))))))))))))) h
                          else Ok ((VFloat (div0 x0 y)), h)
-                       | None -> unsupported p h a b)
-                    | None -> unsupported p h a b)
+                       | None ->
+                         unsupported_sym p h (String ((Ascii (true, true,
+                           true, true, false, true, false, false)),
+                           EmptyString)) a b)
+                    | None ->
+                      unsupported_sym p h (String ((Ascii (true, true, true,
+                        true, false, true, false, false)), EmptyString)) a b)
                  | x0 ->
                    (match as_int x with
                     | Some x1 ->
@@ -27444,8 +27934,14 @@ let eval_prim_raw p op vs h =
                                       EmptyString))))))))))))))))))))))))))))))))
                                       h
                                else Ok ((VFloat (div0 x2 y)), h)
-                             | None -> unsupported p h a b)
-                          | None -> unsupported p h a b))
+                             | None ->
+                               unsupported_sym p h (String ((Ascii (true,
+                                 true, true, true, false, true, false,
+                                 false)), EmptyString)) a b)
+                          | None ->
+                            unsupported_sym p h (String ((Ascii (true, true,
+                              true, true, false, true, false, false)),
+                              EmptyString)) a b))
                     | None ->
                       (match tofl p a with
                        | Some x1 ->
@@ -27488,8 +27984,14 @@ let eval_prim_raw p op vs h =
                                    EmptyString))))))))))))))))))))))))))))))))
                                    h
                             else Ok ((VFloat (div0 x1 y)), h)
-                          | None -> unsupported p h a b)
-                       | None -> unsupported p h a b))))
+                          | None ->
+                            unsupported_sym p h (String ((Ascii (true, true,
+                              true, true, false, true, false, false)),
+                              EmptyString)) a b)
+                       | None ->
+                         unsupported_sym p h (String ((Ascii (true, true,
+                           true, true, false, true, false, false)),
+                           EmptyString)) a b))))
            | _ :: _ -> Stuck)))
   | PCmp op0 ->
     (match vs with
@@ -28099,52 +28601,52 @@ let eval_prim_raw p op vs h =
                           ((Ascii (false, false, false, false, false, true,
                           false, false)), (String ((Ascii (true, true, false,
                           false, false, true, true, false)), (String ((Ascii
-                          (true, true, true, true, false, true, true, false)),
-                          (String ((Ascii (false, true, true, true, false,
-                          true, true, false)), (String ((Ascii (false, true,
-                          true, false, true, true, true, false)), (String
-                          ((Ascii (true, false, true, false, false, true,
-                          true, false)), (String ((Ascii (false, true, false,
-                          false, true, true, true, false)), (String ((Ascii
-                          (false, false, true, false, true, true, true,
-                          false)), (String ((Ascii (false, false, false,
-                          false, false, true, false, false)), (String ((Ascii
-                          (false, true, true, false, false, true, true,
-                          false)), (String ((Ascii (false, false, true, true,
-                          false, true, true, false)), (String ((Ascii (true,
-                          true, true, true, false, true, true, false)),
-                          (String ((Ascii (true, false, false, false, false,
-                          true, true, false)), (String ((Ascii (false, false,
-                          true, false, true, true, true, false)), (String
-                          ((Ascii (false, false, false, false, false, true,
-                          false, false)), (String ((Ascii (true, false,
-                          false, true, false, true, true, false)), (String
-                          ((Ascii (false, true, true, true, false, true,
-                          true, false)), (String ((Ascii (false, true, true,
-                          false, false, true, true, false)), (String ((Ascii
-                          (true, false, false, true, false, true, true,
+                          (true, true, true, true, false, true, true,
                           false)), (String ((Ascii (false, true, true, true,
-                          false, true, true, false)), (String ((Ascii (true,
-                          false, false, true, false, true, true, false)),
-                          (String ((Ascii (false, false, true, false, true,
-                          true, true, false)), (String ((Ascii (true, false,
-                          false, true, true, true, true, false)), (String
-                          ((Ascii (false, false, false, false, false, true,
-                          false, false)), (String ((Ascii (false, false,
-                          true, false, true, true, true, false)), (String
-                          ((Ascii (true, true, true, true, false, true, true,
+                          false, true, true, false)), (String ((Ascii (false,
+                          true, true, false, true, true, true, false)),
+                          (String ((Ascii (true, false, true, false, false,
+                          true, true, false)), (String ((Ascii (false, true,
+                          false, false, true, true, true, false)), (String
+                          ((Ascii (false, false, true, false, true, true,
+                          true, false)), (String ((Ascii (false, false,
+                          false, false, false, true, false, false)), (String
+                          ((Ascii (false, true, true, false, false, true,
+                          true, false)), (String ((Ascii (false, false, true,
+                          true, false, true, true, false)), (String ((Ascii
+                          (true, true, true, true, false, true, true,
+                          false)), (String ((Ascii (true, false, false,
+                          false, false, true, true, false)), (String ((Ascii
+                          (false, false, true, false, true, true, true,
                           false)), (String ((Ascii (false, false, false,
                           false, false, true, false, false)), (String ((Ascii
                           (true, false, false, true, false, true, true,
                           false)), (String ((Ascii (false, true, true, true,
                           false, true, true, false)), (String ((Ascii (false,
-                          false, true, false, true, true, true, false)),
-                          (String ((Ascii (true, false, true, false, false,
-                          true, true, false)), (String ((Ascii (true, true,
-                          true, false, false, true, true, false)), (String
-                          ((Ascii (true, false, true, false, false, true,
-                          true, false)), (String ((Ascii (false, true, false,
-                          false, true, true, true, false)),
+                          true, true, false, false, true, true, false)),
+                          (String ((Ascii (true, false, false, true, false,
+                          true, true, false)), (String ((Ascii (false, true,
+                          true, true, false, true, true, false)), (String
+                          ((Ascii (true, false, false, true, false, true,
+                          true, false)), (String ((Ascii (false, false, true,
+                          false, true, true, true, false)), (String ((Ascii
+                          (true, false, false, true, true, true, true,
+                          false)), (String ((Ascii (false, false, false,
+                          false, false, true, false, false)), (String ((Ascii
+                          (false, false, true, false, true, true, true,
+                          false)), (String ((Ascii (true, true, true, true,
+                          false, true, true, false)), (String ((Ascii (false,
+                          false, false, false, false, true, false, false)),
+                          (String ((Ascii (true, false, false, true, false,
+                          true, true, false)), (String ((Ascii (false, true,
+                          true, true, false, true, true, false)), (String
+                          ((Ascii (false, false, true, false, true, true,
+                          true, false)), (String ((Ascii (true, false, true,
+                          false, false, true, true, false)), (String ((Ascii
+                          (true, true, true, false, false, true, true,
+                          false)), (String ((Ascii (true, false, true, false,
+                          false, true, true, false)), (String ((Ascii (false,
+                          true, false, false, true, true, true, false)),
                           EmptyString))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
                           h
                    else err (XB (Stdlib.Int.succ (Stdlib.Int.succ
