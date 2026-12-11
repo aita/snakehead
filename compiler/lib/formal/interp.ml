@@ -44,6 +44,8 @@ type key =
   | KGenM of meth  (* a generator method's *)
   | KEnumStr of enum_  (* str() of an Enum's member: Color.RED *)
   | KEnumRepr of enum_  (* repr(): <Color.RED: 1> *)
+  | KTdRepr of cls  (* a TypedDict's repr: a dict's, in the order of its keys *)
+  | KTdEq of cls  (* its ==: a dict's *)
   | KFlagOf of enum_  (* a Flag's value of an int: its member, or the combination's (made once) *)
   | KDataRepr of cls  (* a dataclass's __repr__ where a field may not be set *)
   | KDataEq of cls  (* its __eq__ *)
@@ -61,6 +63,7 @@ let same_key a b =
   | KGenF f, KGenF g -> f == g
   | KGenM m, KGenM n -> m == n
   | KEnumStr a, KEnumStr b | KEnumRepr a, KEnumRepr b | KFlagOf a, KFlagOf b -> a == b
+  | KTdRepr c, KTdRepr d | KTdEq c, KTdEq d -> c == d
   | KDataRepr c, KDataRepr d | KDataEq c, KDataEq d -> c == d
   | _ -> false
 
@@ -93,7 +96,6 @@ let enum_index env (e : enum_) =
 
 let cls_index env (c : cls) =
   let c = canon c in
-  if is_typeddict c then outside "a TypedDict";
   let rec host (k : cls) = k.chost <> None || (match k.base with Some b -> host (canon b) | None -> false) in
   if host c then outside "a class deriving from a host class";
   match index_of ( == ) c env.classes with Some i -> i | None -> outside "the class %s" c.cname
@@ -128,6 +130,11 @@ let track_order = ref false
 let order_slot (c : cls) = if is_exc_class c then 1 else 0
 
 let field_offset (c : cls) = (if is_exc_class c then 1 else 0) + (if !track_order then 1 else 0)
+
+(* A TypedDict's keys present, in the order they were added: a list of their names, in a slot
+   after its fields. *)
+let keys_slot (c : cls) = List.length (layout c) + field_offset c
+let slots (c : cls) = keys_slot c + (if is_typeddict c then 1 else 0)
 
 let field_index (c : cls) (f : field) =
   let c = canon c in
@@ -165,9 +172,9 @@ let rec user_eq ?(seen = []) (t : ty) =
   | TClass c ->
     let c = canon c in
     (not (List.memq c seen))
-    && List.exists (fun (k : cls) -> List.exists (fun (m : meth) -> List.mem m.mname [ "__eq__"; "__ne__" ] && m.mast.body <> []) k.methods
+    && (is_typeddict c || List.exists (fun (k : cls) -> List.exists (fun (m : meth) -> List.mem m.mname [ "__eq__"; "__ne__" ] && m.mast.body <> []) k.methods
                                      || data_eq_custom ~seen:(c :: seen) k)
-         (user_mro c @ subtree c)
+         (user_mro c @ subtree c))
   | TOptional t -> user_eq t
   | TList t | TSet t | TFrozenSet t | TTupleOf t -> user_eq t
   | TDict (k, v) -> user_eq k || user_eq v
@@ -540,6 +547,36 @@ let rec expr env ctx (pre : pre) (x : expr) : F.expr =
                       [ F.Assign (t, if op = Eq then eq else ne) ]));
       F.Local t
     | _ -> outside "== of values with a user __eq__ inside")
+  | Compare (((Lt | LtE | Gt | GtE) as op), ({ ty = TClass ca; _ } as a), ({ ty = TClass cb; _ } as b))
+    when canon ca == canon cb && (is_namedtuple (canon ca) || List.exists (fun (k : cls) -> k.dataclass && k.dorder) (user_mro (canon ca))) ->
+    (* @dataclass(order=True): the compared fields as tuples, as CPython's generated __lt__; a
+       NamedTuple: its fields, as a tuple *)
+    let c = canon ca in
+    if hierarchy_unset c then outside "an ordered dataclass whose field may be unset";
+    let compared =
+      if is_namedtuple c then layout c
+      else
+        let data = List.find (fun (k : cls) -> k.dataclass && k.dorder) (user_mro c) in
+        List.filter (fun (f : field) -> List.exists (fun (g : field) -> g.fname = f.fname && g.fopts.fcompare) data.dfields) (layout c) in
+    let ci = cls_index env c in
+    (* a field as a value Prims orders: plain values, lists of them, NamedTuples as tuples *)
+    let rec plain t = match t with TInt | TFloat | TStr | TBool -> true | TList t | TTupleOf t -> plain t | TTuple ts -> List.for_all plain ts | _ -> false in
+    let rec as_val v (t : ty) = match t with
+      | _ when plain t -> v
+      | TClass k when is_namedtuple (canon k) ->
+        let k = canon k in
+        let o = v in
+        xp F.PTuple (List.map (fun (f : field) -> as_val (F.Field (o, cls_index env k, field_index k f)) f.fty) (layout k))
+      | _ -> outside "an ordered class with a field Prims does not order" in
+    (match exprs env ctx pre [ a; b ] with
+     | [ va; vb ] ->
+       let va = spill ctx pre va in
+       let vb = spill ctx pre vb in
+       let tup v = xp F.PTuple (List.map (fun (f : field) -> as_val (F.Field (v, ci, field_index c f)) f.fty) compared) in
+       (* a subclass's object compared with its base's is not modelled (CPython: NotImplemented) *)
+       push pre (F.If (xp (F.PCmp F.Eq0) [ xp F.PTypeName [ va ]; xp F.PTypeName [ vb ] ], [], [ F.ExprStmt (F.Neg (F.Bool true)) ]));
+       compare op (tup va) (tup vb)
+     | _ -> assert false)
   | Compare (op, a, b) ->
     (* an int the checker promoted (the ToFloat at the int's own place) compares exactly; an
        explicit float(n) (at the call's place) is the rounded float *)
@@ -770,6 +807,13 @@ and call env ctx pre (x : expr) callee args order =
       ordered env ctx pre (fun xs -> F.X (F.XInvoke (mname env m.mname), xs)) args order None
     else direct (KMeth m)
   | Super m -> direct (KMeth m)
+  | Ctor (c, _) when is_typeddict c ->
+    (* the keys given, in the order given, and their values; a missing key's field None *)
+    let c = canon c in
+    let ci = cls_index env c in
+    let names = List.map (fun i -> str (List.nth (layout c) i).fname) order in
+    let lead = if field_offset c = 1 then [ xp F.PList [] ] else [] in
+    ordered env ctx pre (fun xs -> F.Call (F.Ctor (ci, 0), lead @ xs @ [ F.ListLit (F.TNone, names) ])) args order None
   | Ctor (c, site) ->
     let lead = match Hashtbl.find_opt exception_sites site with Some (Leading k) -> Some k | _ -> None in
     direct (KCtor (canon c, List.length args, lead, c.targs))
@@ -1214,6 +1258,33 @@ and runtime env ctx pre (x : expr) (b : builtin) args order vs =
         (* bool.__format__: str(b) for an empty spec, else int's *)
         let v = spill ctx pre v and s = spill ctx pre s in
         F.IfExp (xp (F.PCmp F.Eq0) [ s; str "" ], F.X (F.XShow false, [ v ]), xp F.PFormat [ v; s ])
+      | ("snakehead::has_key" | "snakehead::key_check" | "snakehead::key_add" | "snakehead::del_key"), d :: F.Int i :: _ -> (
+        match args with
+        | { ty = TClass c; _ } :: _ ->
+          let c = canon c in
+          let ci = cls_index env c in
+          let d = spill ctx pre d in
+          let n = str (List.nth (layout c) (Z.to_int i)).fname in
+          let keys = F.Field (d, ci, keys_slot c) in
+          let has = xp F.PContains [ n; keys ] in
+          (match fn with
+           | "snakehead::has_key" -> has
+           | "snakehead::key_check" -> push pre (F.If (has, [], [ raise_ (new_exc "KeyError" [ n ]) ])); d
+           | "snakehead::key_add" -> push pre (F.If (has, [], [ F.ExprStmt (xp F.PAppend [ keys; n ]) ])); d
+           | _ -> push pre (F.If (has, [ F.ExprStmt (xp F.PRemove [ keys; n ]) ], [ raise_ (new_exc "KeyError" [ n ]) ])); F.None_)
+        | _ -> assert false)
+      | "as_tuple_", [ o ] -> (
+        match args with
+        | [ { ty = TClass c; _ } ] ->
+          let c = canon c in
+          let ci = cls_index env c in
+          let o = spill ctx pre o in
+          xp F.PTuple (List.map (fun f -> F.Field (o, ci, field_index c f)) (layout c))
+        | _ -> assert false)
+      | "snakehead::key_count", [ d ] -> (
+        match args with
+        | [ { ty = TClass c; _ } ] -> xp F.PLen [ F.Field (d, cls_index env c, keys_slot (canon c)) ]
+        | _ -> assert false)
       | "enum_invert_", [ a ] -> (
         match x.ty with
         | TEnum e ->
@@ -2197,6 +2268,48 @@ and translate_plain env (k : key) : F.func =
                       name @ [ F.Assign (r, F.Call (F.Ctor (ci, 0), [ made; F.Local 0 ]));
                                F.ExprStmt (xp F.PSetItem [ d; F.Local 0; F.Local r ]) ], []);
                 F.Return (Some (F.Local r)) ] }
+  | KTdRepr c ->
+    let ci = cls_index env c in
+    let parts = 1 and l = 2 and it = 3 and k = 4 in
+    let case (f : field) =
+      F.If (xp (F.PCmp F.Eq0) [ F.Local it; str f.fname ],
+            [ F.ExprStmt (xp F.PAppend [ F.Local parts; F.Format [ str ("'" ^ f.fname ^ "': ");
+                                                                   F.X (F.XShow true, [ F.Field (F.Local 0, ci, field_index c f) ]) ] ]) ], []) in
+    { F.fparams = [ F.TNone ]; fextra = [ F.TNone; F.TNone; F.TNone; F.TNone ]; fret = F.TNone;
+      fbody = [ F.Assign (parts, F.ListLit (F.TNone, [])); F.Assign (l, F.Field (F.Local 0, ci, keys_slot c)); F.Assign (k, int 0);
+                F.ListLoop (it, l, k, List.map case (layout c));
+                F.Return (Some (F.Format [ str "{"; xp F.PJoin [ str ", "; F.Local parts ]; str "}" ])) ] }
+  | KTdEq c ->
+    (* the same keys, each with an equal value *)
+    let ci = cls_index env c in
+    let ka = F.Field (F.Local 0, ci, keys_slot c) and kb = F.Field (F.Local 1, ci, keys_slot c) in
+    let no = [ F.Return (Some (F.Bool false)) ] in
+    let n = ref 2 in
+    let local () = let i = !n in incr n; i in
+    let td_eq x y = xp F.PTruth [ F.X (F.XInvoke (mname env "__eq__"), [ x; y ]) ] in
+    let check (f : field) =
+      let fi = field_index c f in
+      let x = F.Field (F.Local 0, ci, fi) and y = F.Field (F.Local 1, ci, fi) in
+      let same = match f.fty with
+        | TClass k when is_typeddict (canon k) -> [ F.If (td_eq x y, [], no) ]
+        | TList (TClass k) when is_typeddict (canon k) ->
+          (* a list of TypedDicts: element by element *)
+          let lx = local () and ly = local () and i = local () in
+          [ F.Assign (lx, x); F.Assign (ly, y);
+            F.If (xp (F.PCmp F.NotEq) [ xp F.PLen [ F.Local lx ]; xp F.PLen [ F.Local ly ] ], no, []);
+            F.Assign (i, int 0);
+            F.While (xp (F.PCmp F.Lt0) [ F.Local i; xp F.PLen [ F.Local lx ] ],
+                     [ F.If (td_eq (xp F.PGetItem [ F.Local lx; F.Local i ]) (xp F.PGetItem [ F.Local ly; F.Local i ]), [], no);
+                       F.Assign (i, xp (F.PBin F.Add) [ F.Local i; int 1 ]) ]) ]
+        | t when user_eq t -> outside "a TypedDict's value with a user's =="
+        | _ -> [ F.If (xp (F.PCmp F.Eq0) [ x; y ], [], no) ] in
+      F.If (xp F.PContains [ str f.fname; ka ],
+            F.If (xp F.PContains [ str f.fname; kb ], [], no) :: same, []) in
+    let checks = List.map check (layout c) in
+    { F.fparams = [ F.TNone; F.TNone ]; fextra = List.init (!n - 2) (fun _ -> F.TNone); fret = F.TNone;
+      fbody = [ F.If (xp F.PIs [ F.Local 0; F.Local 1 ], [ F.Return (Some (F.Bool true)) ], []);
+                F.If (xp (F.PCmp F.NotEq) [ xp F.PLen [ ka ]; xp F.PLen [ kb ] ], no, []) ]
+              @ checks @ [ F.Return (Some (F.Bool true)) ] }
   | KDataRepr c ->
     let ctx = new_ctx (Some 0) in
     ignore (fresh ctx);
@@ -2308,6 +2421,10 @@ let meta env (c : cls) : F.cmeta =
   if hierarchy_unset c then begin
     if not (Hashtbl.mem vt 1) && List.exists (fun (k : cls) -> k.dataclass && k.drepr) mro then Hashtbl.replace vt 1 (fidx env (KDataRepr c));
   end;
+  if is_typeddict c then begin
+    Hashtbl.replace vt 1 (fidx env (KTdRepr c));
+    Hashtbl.replace vt (mname env "__eq__") (fidx env (KTdEq c))
+  end;
   (let eqn = mname env "__eq__" in
    if not (Hashtbl.mem vt eqn) && data_eq_custom c then Hashtbl.replace vt eqn (fidx env (KDataEq c)));
   List.iter (fun n -> let k = mname env n in if not (Hashtbl.mem vt k) then Hashtbl.replace vt k (fidx env (KDefault n))) [ "__eq__"; "__ne__" ];
@@ -2319,7 +2436,8 @@ let meta env (c : cls) : F.cmeta =
     | None -> false in
   { F.m_name = cps c.cname;
     m_fields = (if !track_order && not (is_exc_class c) then [ [] ] else [])
-               @ List.map (fun (f : field) -> if shown f then cps f.fname else []) (layout c);
+               @ List.map (fun (f : field) -> if shown f then cps f.fname else []) (layout c)
+               @ (if is_typeddict c then [ [] ] else []);
     m_data = data <> None;
     m_mro = List.map (cls_index env) mro;
     m_xbase = xbase;
@@ -2441,7 +2559,7 @@ let run (p : program) : string * outcome =
                                        @ (if !track_context then [ F.SetGlobal (handling_global env, xp F.PList []);
                                                                   F.SetGlobal (contexts_global env, xp F.PDict []) ] else [])
                                        @ [ F.ExprStmt (F.Call (F.Func start, [])) ] }) :: env.funcs;
-        let fp = { F.classes = List.map (fun (c : cls) -> List.init (List.length (layout c) + field_offset c) (fun _ -> F.TNone)) classes
+        let fp = { F.classes = List.map (fun (c : cls) -> List.init (slots c) (fun _ -> F.TNone)) classes
                                @ List.map (fun _ -> [ F.TNone; F.TNone ]) env.enums;
                    funcs = List.init env.next (fun i -> List.assoc i env.funcs); meta = metas @ enum_metas; rt = Runtime.runtime } in
         if Sys.getenv_opt "SNAKEHEAD_INTERP_DUMP" <> None then
