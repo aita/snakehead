@@ -147,8 +147,19 @@ let track_order = ref false
 (* dataclasses.fields(): a tuple of (name, init, repr, compare, kw_only) per field, run only where
    a for loop takes it (these expressions) and the loop's variable is read for those attributes *)
 let fields_ok : expr list ref = ref []
-let dc_attrs = [ ("name", 0); ("init", 1); ("repr", 2); ("compare", 3); ("kw_only", 4) ]
+let dc_attrs = [ ("name", 0); ("init", 1); ("repr", 2); ("compare", 3); ("kw_only", 4); ("metadata", 5) ]
+
+(* A Field's metadata (CPython's mappingproxy, whose repr is not a dict's): run only where len(),
+   get(), in or an index reads it (these expressions) *)
+let meta_ok : expr list ref = ref []
 let is_dc_field (c : cls) = c == Semantic.Reflect_types.dc_field
+
+(* snakehead.reflect.fields(): a list of (name, kind, optional, metadata, tags) per field, a tag
+   (an Annotated extra) a pair of its type's key and its value; run only where a for loop or
+   len() takes the list, and a FieldInfo only where its attributes, tag() or tags() read it *)
+let is_field_info (c : cls) = c == Semantic.Reflect_types.field_info
+let fi_attrs = [ ("name", 0); ("kind", 1); ("optional", 2); ("metadata", 3) ]
+let rf_ok : expr list ref = ref []
 let order_slot (c : cls) = if is_exc_class c then 1 else 0
 
 let field_offset (c : cls) = (if is_exc_class c then 1 else 0) + (if !track_order then 1 else 0)
@@ -660,9 +671,14 @@ let generated (m : meth) = m.mast.body = [] && m.mhost = None
 
 let unset_mark = xp F.PTuple [ str "\000unset" ]
 
+(* A field's name as CPython stores it: a private one (__x) mangled by the class declaring it *)
+let pub (k : cls) name =
+  match Hir.field_owner k name with Some g -> Hir.mangle_private g name | None -> Hir.mangle_private k name
+
 (* A store of field [fi] (named [name]) of [o], a pure expression: its name recorded where the
    object records its assignment order. *)
 let set_field (c : cls) ci (o : F.expr) fi name (v : F.expr) =
+  let name = pub c name in
   F.SetField (o, ci, fi, v)
   :: (if !track_order then
         let order = F.Field (o, ci, order_slot c) in
@@ -737,7 +753,7 @@ let checked_field env ctx (pre : pre) (o : F.expr) (c : cls) (f : field) =
   let o = spill ctx pre o in
   let t = fresh ctx in
   push pre (F.Assign (t, F.Field (o, cls_index env c, field_index c f)));
-  let err = raise_ (new_exc "AttributeError" [ F.Format [ str "'"; xp F.PTypeName [ o ]; str (Printf.sprintf "' object has no attribute '%s'" f.fname) ] ]) in
+  let err = raise_ (new_exc "AttributeError" [ F.Format [ str "'"; xp F.PTypeName [ o ]; str (Printf.sprintf "' object has no attribute '%s'" (pub c f.fname)) ] ]) in
   let ks = List.filter (fun k -> try ignore (cls_index env k); true with Outside _ -> false) (classes_below c) in
   let ks = List.stable_sort (fun a b -> Int.compare (List.length (user_mro b)) (List.length (user_mro a))) ks in
   let absent =
@@ -989,11 +1005,43 @@ let canonical_index (e : enum_) =
   List.filteri (fun _ (_, v) -> match v with EInt k -> k > 0L && Int64.logand k (Int64.sub k 1L) = 0L | EStr _ -> false) e.members
   |> List.map (fun m -> Option.get (index_of ( == ) m e.members))
 
+(* A class the reflection on CPython calls a CLASS: a user's, not generic, frozen, a value struct
+   or a special kind (the cases where its classification could differ are not run) *)
+let plain_class (c : cls) =
+  let c = canon c in
+  let g = generic_of c in
+  not (c.value || g.frozen || c.tparams <> [] || c.origin <> None || c.chost <> None || c.cbuiltin
+       || Semantic.Reflect_types.is_runtime_class c)
+  && (match c.ckind with CKPlain -> true | CKNamedTuple | CKTypedDict _ | CKProtocol | CKErased _ -> false)
+
 let rec expr env ctx (pre : pre) (x : expr) : F.expr =
+  let is_meta (c : expr) = match[@warning "-4"] c.e with Field (_, k, f) -> (is_dc_field k || is_field_info k) && f.fname = "metadata" | _ -> false in
+  (match[@warning "-4"] x.e with
+   | Call (Builtin { bk = Len; _ }, [ c ], _) when (match[@warning "-4"] c.ty with TList (TClass k) -> is_field_info k | _ -> false) ->
+     rf_ok := c :: !rf_ok
+   | _ -> ());
+  (match[@warning "-4"] x.e with
+   | Call (Builtin { bk = Len; _ }, [ c ], _) when is_meta c -> meta_ok := c :: !meta_ok
+   | Call (Builtin { info = { bcall = CMethod ("get" | "__contains__"); _ }; _ }, c :: _, _) when is_meta c -> meta_ok := c :: !meta_ok
+   | Compare ((In | NotIn), _, c) when is_meta c -> meta_ok := c :: !meta_ok
+   | Call (Builtin { bk = Contains _; _ }, [ c; _ ], _) when is_meta c -> meta_ok := c :: !meta_ok   (* container, x *)
+   | Index (c, _) when is_meta c -> meta_ok := c :: !meta_ok
+   | _ -> ());
   match[@warning "-4"] x.e with
   | _ when (match[@warning "-4"] x.ty with TClass c -> is_dc_field c | _ -> false) -> outside "a dataclasses.Field as a value"
+  | _ when (match[@warning "-4"] x.ty with TClass c -> is_field_info c | _ -> false) -> outside "a reflect.FieldInfo as a value"
+  | _ when (match[@warning "-4"] x.ty with TList (TClass c) -> is_field_info c | _ -> false)
+           && not (List.memq x !rf_ok) -> outside "reflect.fields() other than in a for loop or len()"
+  | Field ({ e = Local v; _ }, c, f) when is_field_info c -> (
+    match List.assoc_opt f.fname fi_attrs with
+    | Some 3 when not (List.memq x !meta_ok) -> outside "a FieldInfo's metadata as a value"
+    | Some i -> xp F.PGetItem [ F.Local (local ctx v); int i ]
+    | None -> outside "reflect.FieldInfo.%s" f.fname)
+  | Field (_, c, _) when is_field_info c -> outside "a reflect.FieldInfo as a value"
   | _ when (match[@warning "-4"] x.ty with TTupleOf (TClass c) -> is_dc_field c | _ -> false)
            && not (List.memq x !fields_ok) -> outside "dataclasses.fields() other than in a for loop"
+  | Field (_, c, { fname = "metadata"; _ }) when is_dc_field c && not (List.memq x !meta_ok) ->
+    outside "a dataclasses.Field's metadata as a value"
   | Field ({ e = Local v; _ }, c, f) when is_dc_field c -> (
     match List.assoc_opt f.fname dc_attrs with
     | Some i -> xp F.PGetItem [ F.Local (local ctx v); int i ]
@@ -1888,7 +1936,7 @@ and builtin env ctx pre (x : expr) (b : builtin) args order =
     let case (kc : cls) =
       let ci = cls_index env kc in
       let chain = List.fold_right (fun (f : field) rest ->
-          [ F.If (xp (F.PCmp F.Eq0) [ F.Local nm; str f.fname ],
+          [ F.If (xp (F.PCmp F.Eq0) [ F.Local nm; str (pub kc f.fname) ],
                   [ F.ExprStmt (xp F.PSetItem [ F.Local d; F.Local nm; F.Field (v, ci, field_index kc f) ]) ], rest) ])
           (layout kc) [ stuck ] in
       let body = if kc.dslots || is_exc_class kc then [ stuck ]
@@ -1914,7 +1962,7 @@ and builtin env ctx pre (x : expr) (b : builtin) args order =
       let field_case (f : field) =
         let fi = field_index k f in
         let cur = F.Field (v, ci, fi) in
-        let dflt = default_for k f in
+        let dflt = if may_be_unset k f then default_for k f else None in   (* read only where the field may be unset *)
         let unset = if may_be_unset k f then Some (xp (F.PCmp F.Eq0) [ cur; unset_mark ]) else None in
         let body = match op with
           | "hasattr" -> [ F.Assign (r, match unset with Some u when dflt = None -> xp F.PNot [ u ] | _ -> F.Bool true) ]
@@ -1985,7 +2033,7 @@ and builtin env ctx pre (x : expr) (b : builtin) args order =
                 | TAny
                 | TType _
                 | TLiteral _ -> set_field k ci v fi f.fname value @ [ F.Assign (r, F.None_) ]) in
-        (is_ f.fname, body) in
+        (is_ (pub k f.fname), body) in
       let mro = user_mro k in
       (* every class a slots=True dataclass: the object has no __dict__ *)
       let slotted = List.for_all (fun (c : cls) -> let g = generic_of c in g.dataclass && g.dslots) mro in
@@ -2009,7 +2057,7 @@ and builtin env ctx pre (x : expr) (b : builtin) args order =
             List.filter_map (fun (f : field) -> if f.fopts.finitvar then Some f.fname else None) (generic_of c).dfields) mro)
         |> List.filter (fun n -> not (List.exists (fun (f : field) -> f.fname = n) (layout k))) in
       let initvar_cases = List.map (fun n ->
-          (is_ n, match op, initvar_default n with
+          (is_ (Hir.mangle_private k n), match op, initvar_default n with
             | _, None -> [ stuck ]
             | "hasattr", Some d -> [ F.Assign (r, F.Bool (d <> None)) ]
             | ("getattr" | "getattr_or"), Some (Some d) -> (
@@ -2020,12 +2068,12 @@ and builtin env ctx pre (x : expr) (b : builtin) args order =
             | "setattr", Some None when slotted -> [ no_dict ]
             | _, Some _ -> [ stuck ])) initvars in
       let others = initvar_cases @ List.concat_map (fun (c : cls) ->
-          List.map (fun (m : meth) -> (is_ m.mname, match op with
+          List.map (fun (m : meth) -> (is_ (Hir.mangle_private c m.mname), match op with
             | "hasattr" -> [ F.Assign (r, F.Bool true) ]
             | "setattr" when slotted -> [ read_only ]
             | _ -> [ stuck ])) c.methods
           @ List.map (fun (q : const) ->
-              (is_ q.kname, match (op, q.kint) with
+              (is_ (Hir.mangle_private c q.kname), match (op, q.kint) with
                 | "hasattr", _ -> [ F.Assign (r, F.Bool true) ]
                 | ("getattr" | "getattr_or"), Some n -> [ F.Assign (r, F.Int (Z.of_int64 n)) ]
                 | "setattr", _ when slotted -> [ read_only ]
@@ -2045,7 +2093,9 @@ and builtin env ctx pre (x : expr) (b : builtin) args order =
           | "setattr" when slotted -> [ no_dict ]
           | _ -> [ stuck ] in
       (* a dunder name: object's own attributes, which this does not list *)
-      let dunder = xp (F.PCmp F.Eq0) [ xp F.PSlice [ nm; int 0; int 2; F.None_ ]; str "__" ] in
+      let dunder = F.And (xp (F.PCmp F.Lt0) [ int 4; F.Len nm ],
+                          F.And (xp (F.PCmp F.Eq0) [ xp F.PSlice [ nm; int 0; int 2; F.None_ ]; str "__" ],
+                                 xp (F.PCmp F.Eq0) [ xp F.PSlice [ nm; int (-2); F.None_; F.None_ ]; str "__" ])) in
       let chain = List.fold_right (fun (t, body) rest -> [ F.If (t, body, rest) ]) (List.map field_case (layout k) @ others) fallback in
       (* a frozen dataclass's own __setattr__ refuses every name, before anything else *)
       let frozen = raise_ (new_exc "FrozenInstanceError" [ F.Format [ str "cannot assign to field "; F.X (F.XShow true, [ nm ]) ] ]) in
@@ -2064,6 +2114,21 @@ and builtin env ctx pre (x : expr) (b : builtin) args order =
     push pre (List.fold_right (fun (t, body) rest -> F.If (t, body, [ rest ])) (List.map case ks) stuck);
     F.Local r
   | Reflect (("dc_fields" | "dc_fields_of"), _), [ a ] -> dc_fields_value env ctx pre a
+  | Reflect (("fields" | "fields_of"), _), [ a ] -> rf_fields_value env ctx pre a
+  | Reflect ((("tag" | "tags") as op), Some t), [ { e = Local fv; ty = TClass fc; _ } ] when is_field_info fc ->
+    (* the extras of type t exactly, by their keys *)
+    let key = tag_key env t in
+    let tl = fresh ctx and i = fresh ctx and r = fresh ctx in
+    push pre (F.Assign (tl, xp F.PGetItem [ F.Local (local ctx fv); int 4 ]));
+    push pre (F.Assign (i, int 0));
+    push pre (F.Assign (r, if op = "tag" then F.None_ else F.ListLit (F.TNone, [])));
+    let item k = xp F.PGetItem [ xp F.PGetItem [ F.Local tl; F.Local i ]; int k ] in
+    let hit = xp (F.PCmp F.Eq0) [ item 0; str key ] in
+    push pre (F.While (xp (F.PCmp F.Lt0) [ F.Local i; xp F.PLen [ F.Local tl ] ],
+                       [ F.If (hit, (if op = "tag" then [ F.Assign (r, item 1); F.Break ]
+                                    else [ F.ExprStmt (xp F.PAppend [ F.Local r; item 1 ]) ]), []);
+                         F.Assign (i, xp (F.PBin F.Add) [ F.Local i; int 1 ]) ]));
+    F.Local r
   | Reflect ("set", _), { ty = TClass c0; _ } :: _ ->
     (* reflect.set(o, name, value) as snakehead.reflect does it on CPython, a field of a plain
        or an integer fixed-width type: by the object's own class, the deepest first *)
@@ -2089,7 +2154,7 @@ and builtin env ctx pre (x : expr) (b : builtin) args order =
         let body =
           if not all_dc || may_be_unset k f then [ stuck ]
           else
-            let wrong text = type_err [ str ("field '" ^ f.fname ^ "' of '" ^ k.cname ^ "' takes " ^ text ^ ", not "); xp F.PTypeName [ value ] ] in
+            let wrong text = type_err [ str ("field '" ^ pub k f.fname ^ "' of '" ^ k.cname ^ "' takes " ^ text ^ ", not "); xp F.PTypeName [ value ] ] in
             let store e = set_field k ci v fi f.fname e in
             match f.fty with
             | TInt -> [ F.If (xp (F.PTypeIs 0) [ value ], store value, [ wrong "int" ]) ]
@@ -2139,10 +2204,10 @@ and builtin env ctx pre (x : expr) (b : builtin) args order =
             | TAny
             | TType _
             | TLiteral _ -> [ stuck ] in
-        (is_ f.fname, body) in
+        (is_ (pub k f.fname), body) in
       let others = List.concat_map (fun (c : cls) ->
-          List.map (fun (m : meth) -> (is_ m.mname, [ unannotated ])) c.methods
-          @ List.map (fun (q : const) -> (is_ q.kname, [ unannotated ])) c.classvars) mro in
+          List.map (fun (m : meth) -> (is_ (Hir.mangle_private c m.mname), [ unannotated ])) c.methods
+          @ List.map (fun (q : const) -> (is_ (Hir.mangle_private c q.kname), [ unannotated ])) c.classvars) mro in
       let dunder = F.And (xp (F.PCmp F.Lt0) [ int 4; F.Len nm ],
                           F.And (xp (F.PCmp F.Eq0) [ xp F.PSlice [ nm; int 0; int 2; F.None_ ]; str "__" ],
                                  xp (F.PCmp F.Eq0) [ xp F.PSlice [ nm; int (-2); F.None_; F.None_ ]; str "__" ])) in
@@ -2156,7 +2221,10 @@ and builtin env ctx pre (x : expr) (b : builtin) args order =
     push pre (List.fold_right (fun (t, body) rest -> F.If (t, body, [ rest ])) (List.map case ks) stuck);
     F.None_
   | Reflect ((("get" | "get_optional") as op), Some t), { ty = TClass c0; _ } :: _
-    when (match t with TInt | TBool | TFloat | TStr -> true | (TBytes | TByteArray | TNone | TList _ | TTuple _ | TTupleOf _ | TClass _ | TOptional _ | TIter _ | TGen _ | TCoro _ | TJob _ | TExecutor | TDict _ | TDictView _ | TSet _ | TFrozenSet _ | TExcType | TTraceback | TEnum _ | TFixed _ | TFunc _ | TVar _ | TUnion _ | TAny | TType _ | TLiteral _) -> false) ->
+    when (match t with
+        | TInt | TBool | TFloat | TStr | TEnum _ -> true
+        | TClass c -> plain_class c
+        | (TBytes | TByteArray | TNone | TList _ | TTuple _ | TTupleOf _ | TOptional _ | TIter _ | TGen _ | TCoro _ | TJob _ | TExecutor | TDict _ | TDictView _ | TSet _ | TFrozenSet _ | TExcType | TTraceback | TFixed _ | TFunc _ | TVar _ | TUnion _ | TAny | TType _ | TLiteral _) -> false) ->
     (* reflect.get(o, name, t) of a field of a plain type, as snakehead.reflect answers it on
        CPython: by the object's own class, the deepest first *)
     let vals = List.map (spill ctx pre) (vs ()) in
@@ -2179,56 +2247,47 @@ and builtin env ctx pre (x : expr) (b : builtin) args order =
           if not all_dc then (if may_be_unset k f then [ stuck ] else [ unannotated ])
           else if may_be_unset k f then [ stuck ]
           else
-            let kind = match f.fty with TInt -> Some `Int | TFloat -> Some `Float | TBool -> Some `Bool | TStr -> Some `Str | (TBytes | TByteArray | TNone | TList _ | TTuple _ | TTupleOf _ | TClass _ | TOptional _ | TIter _ | TGen _ | TCoro _ | TJob _ | TExecutor | TDict _ | TDictView _ | TSet _ | TFrozenSet _ | TExcType | TTraceback | TEnum _ | TFixed _ | TFunc _ | TVar _ | TUnion _ | TAny | TType _ | TLiteral _) -> None in
+            (* the field's kind as the CPython module classifies it, and whether it may be None *)
+            let kind, optional = match f.fty with
+              | TInt -> (Some `Int, false) | TFloat -> (Some `Float, false) | TBool -> (Some `Bool, false)
+              | TStr -> (Some `Str, false) | TFixed _ -> (Some `Fixed, false) | TEnum e -> (Some (`Enum e), false)
+              | TClass c when plain_class c -> (Some `Class, false)
+              | TOptional (TClass c) | TUnion [ TClass c; TNone ] | TUnion [ TNone; TClass c ] when plain_class c -> (Some `Class, true)
+              | TClass _ | TOptional _ | TUnion _ | TBytes | TByteArray | TNone | TList _ | TTuple _ | TTupleOf _ | TIter _ | TGen _
+              | TCoro _ | TJob _ | TExecutor | TDict _ | TDictView _ | TSet _ | TFrozenSet _ | TExcType | TTraceback | TFunc _
+              | TVar _ | TAny | TType _ | TLiteral _ -> (None, false) in
             match kind with
             | None -> [ stuck ]
             | Some kind ->
               let x = fresh ctx in
-              let wrong = type_err [ str ("field '" ^ f.fname ^ "' of '" ^ k.cname ^ "' holds a "); xp F.PTypeName [ F.Local x ];
+              let wrong = type_err [ str ("field '" ^ pub k f.fname ^ "' of '" ^ k.cname ^ "' holds a "); xp F.PTypeName [ F.Local x ];
                                      str ", not the type reflect.get() asked for (only an int converts, to a float: 4.2)" ] in
-              let is_int = xp (F.PTypeIs 0) [ F.Local x ] in
+              let is_int = xp (F.PTypeIs 0) [ F.Local x ] and is_float = xp (F.PTypeIs 2) [ F.Local x ] in
               let give e = [ F.Assign (r, e) ] in
               let read = match t with
-                | TInt -> [ F.If ((if kind = `Int then is_int else F.Bool false), give (F.Local x), [ wrong ]) ]
+                | TInt -> [ F.If ((match kind with `Int | `Fixed -> is_int | `Float | `Bool | `Str | `Enum _ | `Class -> F.Bool false),
+                                  give (F.Local x), [ wrong ]) ]
                 | TFloat ->
-                  [ F.If ((if kind = `Float then xp (F.PTypeIs 2) [ F.Local x ] else F.Bool false), give (F.Local x),
-                          [ F.If ((if kind = `Int then is_int else F.Bool false), give (xp F.PFloatOf [ F.Local x ]), [ wrong ]) ]) ]
+                  [ F.If ((match kind with `Float | `Fixed -> is_float | `Int | `Bool | `Str | `Enum _ | `Class -> F.Bool false), give (F.Local x),
+                          [ F.If ((match kind with `Int | `Fixed -> is_int | `Float | `Bool | `Str | `Enum _ | `Class -> F.Bool false),
+                                  give (xp F.PFloatOf [ F.Local x ]), [ wrong ]) ]) ]
                 | TBool -> [ F.If (xp (F.PTypeIs 1) [ F.Local x ], give (F.Local x), [ wrong ]) ]
-                | TStr
-                | TBytes
-                | TByteArray
-                | TNone
-                | TList _
-                | TTuple _
-                | TTupleOf _
-                | TClass _
-                | TOptional _
-                | TIter _
-                | TGen _
-                | TCoro _
-                | TJob _
-                | TExecutor
-                | TDict _
-                | TDictView _
-                | TSet _
-                | TFrozenSet _
-                | TExcType
-                | TTraceback
-                | TEnum _
-                | TFixed _
-                | TFunc _
-                | TVar _
-                | TUnion _
-                | TAny
-                | TType _
-                | TLiteral _ -> [ F.If (xp (F.PTypeIs 3) [ F.Local x ], give (F.Local x), [ wrong ]) ] in
-              let none = type_err [ str ("field '" ^ f.fname ^ "' of '" ^ k.cname ^ "' is None: read it with reflect.get_optional()") ] in
-              ignore op;
-              [ F.Assign (x, cur); F.If (xp (F.PTypeIs 4) [ F.Local x ], [ none ], read) ] in
-        (is_ f.fname, body) in
+                | TStr -> [ F.If (xp (F.PTypeIs 3) [ F.Local x ], give (F.Local x), [ wrong ]) ]
+                | TEnum e -> [ (match kind with `Enum e' when e' == e -> F.Pass | `Enum _ | `Int | `Float | `Bool | `Str | `Fixed | `Class -> wrong) ]
+                              @ (match kind with `Enum e' when e' == e -> give (F.Local x) | `Enum _ | `Int | `Float | `Bool | `Str | `Fixed | `Class -> [])
+                | TClass c -> [ F.If ((match kind with `Class -> class_test env (canon c) (F.Local x) | `Int | `Float | `Bool | `Str | `Fixed | `Enum _ -> F.Bool false),
+                                      give (F.Local x), [ wrong ]) ]
+                | TBytes | TByteArray | TNone | TList _ | TTuple _ | TTupleOf _ | TOptional _ | TIter _ | TGen _ | TCoro _ | TJob _
+                | TExecutor | TDict _ | TDictView _ | TSet _ | TFrozenSet _ | TExcType | TTraceback | TFixed _ | TFunc _ | TVar _
+                | TUnion _ | TAny | TType _ | TLiteral _ -> [ stuck ] in
+              let none = type_err [ str ("field '" ^ pub k f.fname ^ "' of '" ^ k.cname ^ "' is None: read it with reflect.get_optional()") ] in
+              let on_none = if op = "get_optional" && kind = `Class then give F.None_ else [ none ] in
+              ignore optional;
+              [ F.Assign (x, cur); F.If (xp (F.PTypeIs 4) [ F.Local x ], on_none, read) ] in
+        (is_ (pub k f.fname), body) in
       let others = List.concat_map (fun (c : cls) ->
-          List.map (fun (m : meth) -> (is_ m.mname, [ unannotated ])) c.methods
-          @ List.map (fun (q : const) -> (is_ q.kname, [ unannotated ])) c.classvars) (user_mro k) in
+          List.map (fun (m : meth) -> (is_ (Hir.mangle_private c m.mname), [ unannotated ])) c.methods
+          @ List.map (fun (q : const) -> (is_ (Hir.mangle_private c q.kname), [ unannotated ])) c.classvars) (user_mro k) in
       let dunder = F.And (xp (F.PCmp F.Lt0) [ int 4; F.Len nm ],
                           F.And (xp (F.PCmp F.Eq0) [ xp F.PSlice [ nm; int 0; int 2; F.None_ ]; str "__" ],
                                  xp (F.PCmp F.Eq0) [ xp F.PSlice [ nm; int (-2); F.None_; F.None_ ]; str "__" ])) in
@@ -2866,12 +2925,98 @@ and type_text env ctx pre (a : expr) (v : F.expr) : F.expr =
   | TOptional _ | TIter _ | TGen _ | TCoro _ | TJob _ | TExecutor | TDictView _ | TExcType | TTraceback | TFixed _
   | TFunc _ | TVar _ | TUnion _ | TAny | TType _ -> outside "type() of a %s" (ty_name a.ty)
 
+(* A tag's type as a key: a constant's type exactly (type(x) is t) *)
+and tag_key env (t : ty) =
+  match t with
+  | TInt -> "int" | TFloat -> "float" | TBool -> "bool" | TStr -> "str" | TNone -> "None"
+  | TEnum e -> Printf.sprintf "enum %d" (enum_index env e)
+  | TClass c -> Printf.sprintf "class %d" (cls_index env (canon c))
+  | TBytes | TByteArray | TList _ | TTuple _ | TTupleOf _ | TOptional _ | TIter _ | TGen _ | TCoro _ | TJob _ | TExecutor
+  | TDict _ | TDictView _ | TSet _ | TFrozenSet _ | TExcType | TTraceback | TFixed _ | TFunc _ | TVar _ | TUnion _ | TAny
+  | TType _ | TLiteral _ -> outside "a tag of type %s" (ty_name t)
+
+(* snakehead.reflect.fields() of a class, or of an object by its own class, as the CPython
+   module answers it (its _classify): the kinds both sides agree on, others not run *)
+and rf_fields_value env ctx pre (a : expr) : F.expr =
+  let kind_member n = expr env ctx pre { e = EnumMember (Semantic.Reflect_types.kind_enum, Semantic.Reflect_types.kind_index n);
+                                         ty = TEnum Semantic.Reflect_types.kind_enum; loc = a.loc } in
+  let rec kind (t : ty) : string * bool =
+    match t with
+    | TNone -> ("NONE", false) | TBool -> ("BOOL", false) | TInt -> ("INT", false) | TFloat -> ("FLOAT", false)
+    | TStr -> ("STR", false) | TFixed _ -> ("FIXED", false) | TEnum _ -> ("ENUM", false) | TAny -> ("ANY", false)
+    | TList _ -> ("LIST", false) | TDict _ -> ("DICT", false)
+    | TClass c ->
+      let c = canon c and g = generic_of c in
+      if c.value || g.frozen || c.tparams <> [] || c.origin <> None || c.chost <> None || c.cbuiltin
+         || Semantic.Reflect_types.is_runtime_class c
+         || (match c.ckind with CKPlain -> false | CKNamedTuple | CKTypedDict _ | CKProtocol | CKErased _ -> true)
+      then outside "reflect.fields() of a field of class %s" c.cname
+      else ("CLASS", false)
+    | TOptional t | TUnion [ t; TNone ] | TUnion [ TNone; t ] ->
+      (match[@warning "-4"] t with TNone | TOptional _ | TUnion _ -> outside "reflect.fields() of this optional" | _ -> ());
+      (fst (kind t), true)
+    | TBytes | TByteArray | TTuple _ | TTupleOf _ | TIter _ | TGen _ | TCoro _ | TJob _ | TExecutor | TDictView _ | TSet _
+    | TFrozenSet _ | TExcType | TTraceback | TFunc _ | TVar _ | TUnion _ | TType _ | TLiteral _ ->
+      outside "reflect.fields() of a field of type %s" (ty_name t) in
+  let rec tag_val (t : tagv) : string * F.expr =
+    match t with
+    | TagInt n -> ("int", F.Int (Z.of_int64 n))
+    | TagFloat (fl, _) -> ("float", F.X (F.XFloat fl, []))
+    | TagBool b -> ("bool", F.Bool b)
+    | TagStr s -> ("str", str s)
+    | TagNone -> ("None", F.None_)
+    | TagEnum (e, i) -> (tag_key env (TEnum e), expr env ctx pre { e = EnumMember (e, i); ty = TEnum e; loc = a.loc })
+    | TagValue (c, vs) ->
+      let c = canon c in
+      let args = List.map (fun v -> snd (tag_val v)) vs in
+      (tag_key env (TClass c), F.Call (F.Func (fidx env (KCtor (c, List.length args, None, c.targs))), args)) in
+  let tuple_of (k : cls) =
+    if not (generic_of k).dataclass then outside "reflect.fields() of a class that is not a dataclass itself";
+    xp F.PList (List.map (fun (f : field) ->
+        if f.fopts.fmeta_src <> [] && f.fopts.fmeta = [] then outside "a metadata not resolved to constants";
+        if f.fopts.ftags_src <> [] && List.length f.fopts.ftags <> List.length f.fopts.ftags_src then outside "tags not resolved to constants";
+        let kn, opt = kind f.fty in
+        let d = fresh ctx in
+        push pre (F.Assign (d, xp F.PDict []));
+        List.iter (fun (key, t) -> push pre (F.ExprStmt (xp F.PSetItem [ F.Local d; str key; snd (tag_val t) ]))) f.fopts.fmeta;
+        let tags = List.map (fun t -> let key, v = tag_val t in xp F.PTuple [ str key; v ]) f.fopts.ftags in
+        xp F.PTuple [ str (pub k f.fname); kind_member kn; F.Bool opt; F.Local d; F.ListLit (F.TNone, tags) ])
+        (dc_fields k)) in
+  match[@warning "-4"] a.e, a.ty with
+  | TypeRef (TClass c), _ -> tuple_of (canon c)
+  | _, TClass c0 ->
+    let v = spill ctx pre (expr env ctx pre a) in
+    let rec below (k : cls) = canon k :: List.concat_map below (canon k).subclasses in
+    let ks = List.filter (fun k -> try ignore (cls_index env k); true with Outside _ -> false) (below (canon c0)) in
+    let ks = List.stable_sort (fun a b -> Int.compare (List.length (user_mro b)) (List.length (user_mro a))) ks in
+    let r = fresh ctx in
+    push pre (F.Assign (r, F.None_));
+    push pre (List.fold_right (fun k rest -> F.If (class_test env k v, [ F.Assign (r, tuple_of k) ], [ rest ]))
+                ks (F.ExprStmt (F.Neg (F.Bool true))));
+    F.Local r
+  | _ -> outside "reflect.fields() of this argument"
+
 (* dataclasses.fields() of a class, or of an object by its own class *)
 and dc_fields_value env ctx pre (a : expr) : F.expr =
   let tuple_of (k : cls) =
     if not (generic_of k).dataclass then outside "fields() of a class that is not a dataclass itself";
+    let meta (f : field) =
+      if f.fopts.fmeta_src <> [] && f.fopts.fmeta = [] then outside "a metadata not resolved to constants";
+      let d = fresh ctx in
+      push pre (F.Assign (d, xp F.PDict []));
+      List.iter (fun (key, t) ->
+          let v = match t with
+            | TagInt n -> F.Int (Z.of_int64 n)
+            | TagFloat (fl, _) -> F.X (F.XFloat fl, [])
+            | TagBool b -> F.Bool b
+            | TagStr s -> str s
+            | TagNone -> F.None_
+            | TagEnum (e, i) -> expr env ctx pre { e = EnumMember (e, i); ty = TEnum e; loc = f.floc }
+            | TagValue _ -> outside "a value struct in a field's metadata" in
+          push pre (F.ExprStmt (xp F.PSetItem [ F.Local d; str key; v ]))) f.fopts.fmeta;
+      F.Local d in
     xp F.PTuple (List.map (fun (f : field) ->
-        xp F.PTuple [ str f.fname; F.Bool f.fopts.finit; F.Bool f.fopts.frepr; F.Bool f.fopts.fcompare; F.Bool f.fopts.fkw_only ])
+        xp F.PTuple [ str (pub k f.fname); F.Bool f.fopts.finit; F.Bool f.fopts.frepr; F.Bool f.fopts.fcompare; F.Bool f.fopts.fkw_only; meta f ])
         (dc_fields k)) in
   match[@warning "-4"] a.e, a.ty with
   | TypeRef (TClass c), _ -> tuple_of (canon c)
@@ -3993,6 +4138,7 @@ and stmt env ctx (s : stmt) : F.stmt list =
                    @ block env ctx body) ]
   | ForList (v, x, body) ->
     fields_ok := x :: !fields_ok;
+    rf_ok := x :: !rf_ok;
     let e = expr env ctx pre x in
     let lst = match (x.ty, x.e) with
       | TList _, Local v when not (List.mem v.vid ctx.varargs) && (match v.vty with TList _ -> true | (TInt | TFloat | TBool | TStr | TBytes | TByteArray | TNone | TTuple _ | TTupleOf _ | TClass _ | TOptional _ | TIter _ | TGen _ | TCoro _ | TJob _ | TExecutor | TDict _ | TDictView _ | TSet _ | TFrozenSet _ | TExcType | TTraceback | TEnum _ | TFixed _ | TFunc _ | TVar _ | TUnion _ | TAny | TType _ | TLiteral _) -> false) -> e
@@ -4322,6 +4468,7 @@ and gen_body env ctx ~np ~(wrap : F.stmt list) (body : stmt list) : F.stmt list 
         start lx
       | ForList (v, x, body) ->
         fields_ok := x :: !fields_ok;
+        rf_ok := x :: !rf_ok;
         let sized = sized_source x in
         let tmp = fresh ctx and k = fresh ctx and n0 = fresh ctx in
         let check, elem = match sized with
@@ -4973,7 +5120,7 @@ and translate_plain env (k : key) : F.func =
     let shown = List.filter (fun (f : field) -> List.exists (fun (g : field) -> g.fname = f.fname && g.fopts.frepr) data.dfields) (layout c) in
     let parts = List.concat (List.mapi (fun i (f : field) ->
         let v = if may_be_unset c f then checked_field env ctx pre (F.Local 0) c f else F.Field (F.Local 0, cls_index env c, field_index c f) in
-        (if i > 0 then [ str ", " ] else []) @ [ str (f.fname ^ "="); F.X (F.XShow true, [ v ]) ]) shown) in
+        (if i > 0 then [ str ", " ] else []) @ [ str (pub c f.fname ^ "="); F.X (F.XShow true, [ v ]) ]) shown) in
     let rg = F.Global (reprs_global env) in
     let i = fresh ctx and r = fresh ctx in
     let body =
@@ -5130,7 +5277,7 @@ let meta env (c : cls) : F.cmeta =
     | None -> false in
   { F.m_name = cps c.cname;
     m_fields = (if !track_order && not (is_exc_class c) then [ [] ] else [])
-               @ List.map (fun (f : field) -> if shown f then cps f.fname else []) (layout c)
+               @ List.map (fun (f : field) -> if shown f then cps (pub c f.fname) else []) (layout c)
                @ (if is_typeddict c then [ [] ] else []);
     m_data = data <> None;
     (* == from the fields: the nearest dataclass's generated __eq__ (where it does not compare
