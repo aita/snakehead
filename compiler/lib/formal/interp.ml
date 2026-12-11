@@ -1269,6 +1269,17 @@ and runtime env ctx pre (x : expr) (b : builtin) args order vs =
       | _ -> outside "%s of values with a user __eq__" fn
     else if user_eq recv_ty && fn = "snakehead::py_remove" then
       outside "%s of values with a user __eq__" fn
+    else if fn = "snakehead::iter_view" then
+      match args with
+      | [ a ] -> (
+        match sized_source a with
+        | Some (d, kind, msg) ->
+          (* the dict's iterator, as a loop over it steps (sized_step) *)
+          let dv = spill ctx pre (expr env ctx pre d) in
+          F.ListLit (F.TNone, [ F.X (F.XFn (fidx env (KIterGen ("view", 1))), []); int 0; F.None_; int 0;
+                                sized_keys dv; dv; xp F.PLen [ dv ]; str msg; int kind ])
+        | None -> outside "iter() of a dict view held elsewhere (%s)" (match a.e with Call (Builtin { info = { bcall = CFunc m; _ }; _ }, _, _) -> m | Call (Builtin b, _, _) -> bk_name b | Call _ -> "call" | Local _ -> "local" | _ -> "other"))
+      | _ -> outside "iter_view"
     else if fn = "snakehead::type_attr_name" then
       match args with
       | [ { e = TypeOf a; _ } ] -> xp F.PTypeName [ expr env ctx pre a ]
@@ -1772,16 +1783,16 @@ and stmt env ctx (s : stmt) : F.stmt list =
     let i, copy = loop_var env ctx v in
     fin [ F.ForRange (i, a, b, range_step a0 step, copy @ block env ctx body) ]
   | ForList (v, x, body) when sized_source x <> None ->
-    let d, view, msg = Option.get (sized_source x) in
+    let d, kind, msg = Option.get (sized_source x) in
     let d = spill ctx pre (expr env ctx pre d) in
     let n0 = fresh ctx and tmp = fresh ctx and k = fresh ctx in
     push pre (F.Assign (n0, xp F.PLen [ d ]));
-    push pre (F.Assign (tmp, view d));
+    push pre (F.Assign (tmp, sized_keys d));
     push pre (F.Assign (k, int 0));
     fin [ F.While (F.Bool true,
-                   [ F.If (xp (F.PCmp F.NotEq) [ xp F.PLen [ d ]; F.Local n0 ], [ raise_ (new_exc "RuntimeError" [ str msg ]) ], []);
-                     F.If (xp (F.PCmp F.Lt0) [ F.Local k; xp F.PLen [ F.Local tmp ] ], [], [ F.Break ]);
-                     assign env ctx v (xp F.PGetItem [ F.Local tmp; F.Local k ]);
+                   sized_step d (F.Local tmp) (F.Local n0) (str msg)
+                   @ [ F.If (xp (F.PCmp F.Lt0) [ F.Local k; xp F.PLen [ F.Local tmp ] ], [], [ F.Break ]);
+                     assign env ctx v (sized_elem kind d (xp F.PGetItem [ F.Local tmp; F.Local k ]));
                      F.Assign (k, xp (F.PBin F.Add) [ F.Local k; int 1 ]) ]
                    @ block env ctx body) ]
   | ForList (v, x, body) ->
@@ -1899,13 +1910,27 @@ and block env ctx (ss : stmt list) : F.stmt list = List.concat_map (stmt env ctx
    size changes during the loop), the items from it, the error's message. *)
 and sized_source (x : expr) =
   let dmsg = "dictionary changed size during iteration" in
+  let kind w = match w with "keys" | "keys_view" -> 0 | "values" | "values_view" -> 1 | _ -> 2 in
   match (x.ty, x.e) with
-  | _, Call (Builtin { bk = DictView w; _ }, [ d ], _) ->
-    let p = match w with "keys" -> F.PKeys | "values" -> F.PValues | _ -> F.PItems in
-    Some (d, (fun d -> xp F.PListOf [ xp p [ d ] ]), dmsg)
-  | TDict _, _ -> Some (x, (fun d -> xp F.PListOf [ d ]), dmsg)
-  | TSet _, _ -> Some (x, (fun d -> xp F.PListOf [ d ]), "Set changed size during iteration")
+  | _, Call (Builtin { bk = DictView w; _ }, [ d ], _) -> Some (d, kind w, dmsg)
+  | _, Call (Builtin { info = { bcall = CMethod (("keys_view" | "values_view" | "items_view") as w); _ }; _ }, [ d ], _) ->
+    Some (d, kind w, dmsg)
+  | TDict _, _ -> Some (x, 0, dmsg)
+  | TSet _, _ -> Some (x, 0, "Set changed size during iteration")
   | _ -> None
+
+(* A loop over a dict or a set, CPython's iterator: the keys as they were at the start; at each
+   step RuntimeError when the size changed; the same size with other keys (CPython then follows
+   its table's free slots) is not modelled; a value read as the dict holds it then *)
+and sized_keys (d : F.expr) = xp F.PListOf [ d ]
+and sized_step (d : F.expr) (keys0 : F.expr) (n0 : F.expr) (msg : F.expr) =
+  [ F.If (xp (F.PCmp F.NotEq) [ xp F.PLen [ d ]; n0 ], [ raise_ (new_exc "RuntimeError" [ msg ]) ], []);
+    F.If (xp (F.PCmp F.NotEq) [ sized_keys d; keys0 ], [ F.ExprStmt (F.Neg (F.Bool true)) ], []) ]
+and sized_elem (kind : int) (d : F.expr) (key : F.expr) =
+  match kind with
+  | 0 -> key
+  | 1 -> xp F.PGetItem [ d; key ]
+  | _ -> xp F.PTuple [ key; xp F.PGetItem [ d; key ] ]
 
 (* A generator's whole list from a value of one (drained): list(g), sorted(g), ... *)
 and drain ctx pre (g : F.expr) =
@@ -2042,24 +2067,24 @@ and gen_body env ctx ~np ~(wrap : F.stmt list) (body : stmt list) : F.stmt list 
       | ForList (v, x, body) ->
         let sized = sized_source x in
         let tmp = fresh ctx and k = fresh ctx and n0 = fresh ctx in
-        let check = match sized with
-          | Some (d, view, msg) ->
+        let check, elem = match sized with
+          | Some (d, kind, msg) ->
             let dv = fresh ctx in
             let d = expr env ctx pre d in
-            emit (stmts_of pre @ [ F.Assign (dv, d); F.Assign (n0, xp F.PLen [ F.Local dv ]); F.Assign (tmp, view (F.Local dv)) ]);
-            [ F.If (xp (F.PCmp F.NotEq) [ xp F.PLen [ F.Local dv ]; F.Local n0 ], [ raise_ (new_exc "RuntimeError" [ str msg ]) ], []) ]
+            emit (stmts_of pre @ [ F.Assign (dv, d); F.Assign (n0, xp F.PLen [ F.Local dv ]); F.Assign (tmp, sized_keys (F.Local dv)) ]);
+            (sized_step (F.Local dv) (F.Local tmp) (F.Local n0) (str msg), sized_elem kind (F.Local dv))
           | None ->
             let e = expr env ctx pre x in
             let lst = match x.ty with TList _ -> e | _ -> xp F.PListOf [ e ] in
             emit (stmts_of pre @ [ F.Assign (tmp, lst) ]);
-            [] in
+            ([], Fun.id) in
         emit [ F.Assign (k, int 0) ];
         let lh = label () and lx = label () in
         emit (jump lh);
         start lh;
         emit check;
         emit [ F.If (xp (F.PCmp F.Lt0) [ F.Local k; xp F.PLen [ F.Local tmp ] ], [], jump lx);
-               assign env ctx v (xp F.PGetItem [ F.Local tmp; F.Local k ]);
+               assign env ctx v (elem (xp F.PGetItem [ F.Local tmp; F.Local k ]));
                F.Assign (k, xp (F.PBin F.Add) [ F.Local k; int 1 ]) ];
         loop lx lh body;
         emit (jump lh);
@@ -2432,6 +2457,27 @@ and translate_plain env (k : key) : F.func =
                 F.If (xp (F.PCmp F.Lt0) [ F.Local k; xp F.PLen [ F.Local l ] ], [], done_);
                 F.ExprStmt (xp F.PSetItem [ g; int 3; xp (F.PBin F.Add) [ F.Local k; int 1 ] ]);
                 F.Return (Some (xp F.PTuple [ F.Bool true; xp F.PGetItem [ F.Local l; F.Local k ] ])) ] }
+  | KIterGen ("view", _) ->
+    let g = F.Local 0 and k = 3 and l = 4 in
+    let stop = [ F.ExprStmt (xp F.PSetItem [ g; int 1; int (-1) ]) ] in
+    let none = F.Return (Some (xp F.PTuple [ F.Bool false; F.None_ ])) in
+    { F.fparams = [ F.TNone; F.TNone; F.TNone ]; fextra = [ F.TNone; F.TNone ]; fret = F.TNone;
+      fbody = [ F.If (xp (F.PCmp F.Eq0) [ F.Local 1; int 1 ], stop @ [ raise_ (F.Local 2) ], []);
+                F.If (xp (F.PCmp F.Eq0) [ xp F.PGetItem [ g; int 1 ]; int (-1) ], [ none ], []);
+                F.If (xp (F.PCmp F.NotEq) [ xp F.PLen [ xp F.PGetItem [ g; int 5 ] ]; xp F.PGetItem [ g; int 6 ] ],
+                      stop @ [ raise_ (new_exc "RuntimeError" [ xp F.PGetItem [ g; int 7 ] ]) ], []);
+                F.If (xp (F.PCmp F.NotEq) [ sized_keys (xp F.PGetItem [ g; int 5 ]); xp F.PGetItem [ g; int 4 ] ],
+                      [ F.ExprStmt (F.Neg (F.Bool true)) ], []);
+                F.Assign (k, xp F.PGetItem [ g; int 3 ]);
+                F.Assign (l, xp F.PGetItem [ g; int 4 ]);
+                F.If (xp (F.PCmp F.Lt0) [ F.Local k; xp F.PLen [ F.Local l ] ], [], stop @ [ none ]);
+                F.ExprStmt (xp F.PSetItem [ g; int 3; xp (F.PBin F.Add) [ F.Local k; int 1 ] ]);
+                F.Assign (k, xp F.PGetItem [ F.Local l; F.Local k ]);
+                F.If (xp (F.PCmp F.Eq0) [ xp F.PGetItem [ g; int 8 ]; int 0 ],
+                      [ F.Return (Some (xp F.PTuple [ F.Bool true; F.Local k ])) ], []);
+                F.If (xp (F.PCmp F.Eq0) [ xp F.PGetItem [ g; int 8 ]; int 1 ],
+                      [ F.Return (Some (xp F.PTuple [ F.Bool true; sized_elem 1 (xp F.PGetItem [ g; int 5 ]) (F.Local k) ])) ], []);
+                F.Return (Some (xp F.PTuple [ F.Bool true; sized_elem 2 (xp F.PGetItem [ g; int 5 ]) (F.Local k) ])) ] }
   | KIterGen ("rlist", _) ->
     let g = F.Local 0 and k = 3 and l = 4 in
     let done_ = [ F.ExprStmt (xp F.PSetItem [ g; int 1; int (-1) ]); F.Return (Some (xp F.PTuple [ F.Bool false; F.None_ ])) ] in
