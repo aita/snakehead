@@ -617,7 +617,8 @@ type runtime = { float_repr : (float -> int list);
                  fmt_int : (int list -> Big_int_Z.big_int -> int list option);
                  fmt_float : (int list -> float -> int list option);
                  fmt_str : (int list -> int list -> int list option);
-                 codec : (int -> int list list -> int * int list) }
+                 codec : (int -> int list list -> int * int list);
+                 fmt_check : (int list -> int -> int * int list) }
 
 type cmeta = { m_name : int list; m_fields : int list list; m_data : 
                bool; m_eq : bool; m_mro : int list; m_xbase : exc option;
@@ -894,8 +895,6 @@ val byte_vals : value list -> int list option
 
 val bytes_of : heap -> value -> int list option
 
-val big_size : Big_int_Z.big_int
-
 val byte_ints : int list -> value list
 
 val hex_digit : int -> int
@@ -1074,6 +1073,24 @@ val num_arith :
 val repeat_list : 'a1 list -> int -> 'a1 list
 
 val times : Big_int_Z.big_int -> int
+
+val repeat_seq : 'a1 list -> Big_int_Z.big_int -> 'a1 list
+
+val max_ssize : Big_int_Z.big_int
+
+val mem_cap : Big_int_Z.big_int
+
+val rep_cap : Big_int_Z.big_int
+
+type seqk =
+| KStr of Big_int_Z.big_int
+| KBytes
+| KByteArray
+| KItems
+
+val rep_error : seqk -> int -> Big_int_Z.big_int -> heap -> 'a1 outcome option
+
+val str_width : int list -> Big_int_Z.big_int
 
 val bin_op :
   program -> heap -> binop -> value -> value -> (value * heap) outcome

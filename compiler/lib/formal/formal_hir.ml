@@ -2777,7 +2777,8 @@ type runtime = { float_repr : (float -> int list);
                  fmt_int : (int list -> Big_int_Z.big_int -> int list option);
                  fmt_float : (int list -> float -> int list option);
                  fmt_str : (int list -> int list -> int list option);
-                 codec : (int -> int list list -> int * int list) }
+                 codec : (int -> int list list -> int * int list);
+                 fmt_check : (int list -> int -> int * int list) }
 
 type cmeta = { m_name : int list; m_fields : int list list; m_data : 
                bool; m_eq : bool; m_mro : int list; m_xbase : exc option;
@@ -4512,42 +4513,6 @@ let bytes_of h = function
    | None -> None)
 | VBytes s -> Some s
 | _ -> None
-
-(** val big_size : Big_int_Z.big_int **)
-
-let big_size =
-  ((fun p -> Big_int_Z.shift_left_big_int p 1)
-    ((fun p -> Big_int_Z.shift_left_big_int p 1)
-    ((fun p -> Big_int_Z.shift_left_big_int p 1)
-    ((fun p -> Big_int_Z.shift_left_big_int p 1)
-    ((fun p -> Big_int_Z.shift_left_big_int p 1)
-    ((fun p -> Big_int_Z.shift_left_big_int p 1)
-    ((fun p -> Big_int_Z.shift_left_big_int p 1)
-    ((fun p -> Big_int_Z.shift_left_big_int p 1)
-    ((fun p -> Big_int_Z.shift_left_big_int p 1)
-    ((fun p -> Big_int_Z.shift_left_big_int p 1)
-    ((fun p -> Big_int_Z.shift_left_big_int p 1)
-    ((fun p -> Big_int_Z.shift_left_big_int p 1)
-    ((fun p -> Big_int_Z.shift_left_big_int p 1)
-    ((fun p -> Big_int_Z.shift_left_big_int p 1)
-    ((fun p -> Big_int_Z.shift_left_big_int p 1)
-    ((fun p -> Big_int_Z.shift_left_big_int p 1)
-    ((fun p -> Big_int_Z.shift_left_big_int p 1)
-    ((fun p -> Big_int_Z.shift_left_big_int p 1)
-    ((fun p -> Big_int_Z.shift_left_big_int p 1)
-    ((fun p -> Big_int_Z.shift_left_big_int p 1)
-    ((fun p -> Big_int_Z.shift_left_big_int p 1)
-    ((fun p -> Big_int_Z.shift_left_big_int p 1)
-    ((fun p -> Big_int_Z.shift_left_big_int p 1)
-    ((fun p -> Big_int_Z.shift_left_big_int p 1)
-    ((fun p -> Big_int_Z.shift_left_big_int p 1)
-    ((fun p -> Big_int_Z.shift_left_big_int p 1)
-    ((fun p -> Big_int_Z.shift_left_big_int p 1)
-    ((fun p -> Big_int_Z.shift_left_big_int p 1)
-    ((fun p -> Big_int_Z.shift_left_big_int p 1)
-    ((fun p -> Big_int_Z.shift_left_big_int p 1)
-    ((fun p -> Big_int_Z.shift_left_big_int p 1)
-    Big_int_Z.unit_big_int)))))))))))))))))))))))))))))))
 
 (** val byte_ints : int list -> value list **)
 
@@ -15907,6 +15872,436 @@ let rec repeat_list xs n0 =
 let times n0 =
   if Z.ltb n0 Big_int_Z.zero_big_int then 0 else Z.to_nat n0
 
+(** val repeat_seq : 'a1 list -> Big_int_Z.big_int -> 'a1 list **)
+
+let repeat_seq xs n0 =
+  match xs with
+  | [] -> []
+  | _ :: _ -> repeat_list xs (times n0)
+
+(** val max_ssize : Big_int_Z.big_int **)
+
+let max_ssize =
+  ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    Big_int_Z.unit_big_int))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
+
+(** val mem_cap : Big_int_Z.big_int **)
+
+let mem_cap =
+  ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    Big_int_Z.unit_big_int))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
+
+(** val rep_cap : Big_int_Z.big_int **)
+
+let rep_cap =
+  ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    Big_int_Z.unit_big_int))))))))))))))))))))))))
+
+type seqk =
+| KStr of Big_int_Z.big_int
+| KBytes
+| KByteArray
+| KItems
+
+(** val rep_error :
+    seqk -> int -> Big_int_Z.big_int -> heap -> 'a1 outcome option **)
+
+let rep_error k len n0 h =
+  let l = Z.of_nat len in
+  if (||) (Z.ltb max_ssize n0)
+       (Z.ltb n0 (Z.sub (Z.opp max_ssize) Big_int_Z.unit_big_int))
+  then Some
+         (err (XB (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+           (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+           (Stdlib.Int.succ 0))))))))) (String ((Ascii (true, true, false,
+           false, false, true, true, false)), (String ((Ascii (true, false,
+           false, false, false, true, true, false)), (String ((Ascii (false,
+           true, true, true, false, true, true, false)), (String ((Ascii
+           (false, true, true, true, false, true, true, false)), (String
+           ((Ascii (true, true, true, true, false, true, true, false)),
+           (String ((Ascii (false, false, true, false, true, true, true,
+           false)), (String ((Ascii (false, false, false, false, false, true,
+           false, false)), (String ((Ascii (false, true, true, false, false,
+           true, true, false)), (String ((Ascii (true, false, false, true,
+           false, true, true, false)), (String ((Ascii (false, false, true,
+           false, true, true, true, false)), (String ((Ascii (false, false,
+           false, false, false, true, false, false)), (String ((Ascii (true,
+           true, true, false, false, true, false, false)), (String ((Ascii
+           (true, false, false, true, false, true, true, false)), (String
+           ((Ascii (false, true, true, true, false, true, true, false)),
+           (String ((Ascii (false, false, true, false, true, true, true,
+           false)), (String ((Ascii (true, true, true, false, false, true,
+           false, false)), (String ((Ascii (false, false, false, false, false,
+           true, false, false)), (String ((Ascii (true, false, false, true,
+           false, true, true, false)), (String ((Ascii (false, true, true,
+           true, false, true, true, false)), (String ((Ascii (false, false,
+           true, false, true, true, true, false)), (String ((Ascii (true,
+           true, true, true, false, true, true, false)), (String ((Ascii
+           (false, false, false, false, false, true, false, false)), (String
+           ((Ascii (true, false, false, false, false, true, true, false)),
+           (String ((Ascii (false, true, true, true, false, true, true,
+           false)), (String ((Ascii (false, false, false, false, false, true,
+           false, false)), (String ((Ascii (true, false, false, true, false,
+           true, true, false)), (String ((Ascii (false, true, true, true,
+           false, true, true, false)), (String ((Ascii (false, false, true,
+           false, false, true, true, false)), (String ((Ascii (true, false,
+           true, false, false, true, true, false)), (String ((Ascii (false,
+           false, false, true, true, true, true, false)), (String ((Ascii
+           (true, false, true, true, false, true, false, false)), (String
+           ((Ascii (true, true, false, false, true, true, true, false)),
+           (String ((Ascii (true, false, false, true, false, true, true,
+           false)), (String ((Ascii (false, true, false, true, true, true,
+           true, false)), (String ((Ascii (true, false, true, false, false,
+           true, true, false)), (String ((Ascii (false, false, true, false,
+           false, true, true, false)), (String ((Ascii (false, false, false,
+           false, false, true, false, false)), (String ((Ascii (true, false,
+           false, true, false, true, true, false)), (String ((Ascii (false,
+           true, true, true, false, true, true, false)), (String ((Ascii
+           (false, false, true, false, true, true, true, false)), (String
+           ((Ascii (true, false, true, false, false, true, true, false)),
+           (String ((Ascii (true, true, true, false, false, true, true,
+           false)), (String ((Ascii (true, false, true, false, false, true,
+           true, false)), (String ((Ascii (false, true, false, false, true,
+           true, true, false)),
+           EmptyString))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
+           h)
+  else if (||) (Z.leb n0 Big_int_Z.zero_big_int)
+            (Z.eqb l Big_int_Z.zero_big_int)
+       then None
+       else let unit0 =
+              match k with
+              | KStr w -> w
+              | KItems ->
+                ((fun p -> Big_int_Z.shift_left_big_int p 1)
+                  ((fun p -> Big_int_Z.shift_left_big_int p 1)
+                  ((fun p -> Big_int_Z.shift_left_big_int p 1)
+                  Big_int_Z.unit_big_int)))
+              | _ -> Big_int_Z.unit_big_int
+            in
+            if (&&) (match k with
+                     | KStr _ -> true
+                     | KBytes -> true
+                     | _ -> false)
+                 (Z.ltb (Z.div max_ssize l) n0)
+            then Some
+                   (err (XB (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                     (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                     (Stdlib.Int.succ (Stdlib.Int.succ 0)))))))))
+                     (match k with
+                      | KBytes ->
+                        String ((Ascii (false, true, false, false, true, true,
+                          true, false)), (String ((Ascii (true, false, true,
+                          false, false, true, true, false)), (String ((Ascii
+                          (false, false, false, false, true, true, true,
+                          false)), (String ((Ascii (true, false, true, false,
+                          false, true, true, false)), (String ((Ascii (true,
+                          false, false, false, false, true, true, false)),
+                          (String ((Ascii (false, false, true, false, true,
+                          true, true, false)), (String ((Ascii (true, false,
+                          true, false, false, true, true, false)), (String
+                          ((Ascii (false, false, true, false, false, true,
+                          true, false)), (String ((Ascii (false, false, false,
+                          false, false, true, false, false)), (String ((Ascii
+                          (false, true, false, false, false, true, true,
+                          false)), (String ((Ascii (true, false, false, true,
+                          true, true, true, false)), (String ((Ascii (false,
+                          false, true, false, true, true, true, false)),
+                          (String ((Ascii (true, false, true, false, false,
+                          true, true, false)), (String ((Ascii (true, true,
+                          false, false, true, true, true, false)), (String
+                          ((Ascii (false, false, false, false, false, true,
+                          false, false)), (String ((Ascii (true, false, false,
+                          false, false, true, true, false)), (String ((Ascii
+                          (false, true, false, false, true, true, true,
+                          false)), (String ((Ascii (true, false, true, false,
+                          false, true, true, false)), (String ((Ascii (false,
+                          false, false, false, false, true, false, false)),
+                          (String ((Ascii (false, false, true, false, true,
+                          true, true, false)), (String ((Ascii (true, true,
+                          true, true, false, true, true, false)), (String
+                          ((Ascii (true, true, true, true, false, true, true,
+                          false)), (String ((Ascii (false, false, false,
+                          false, false, true, false, false)), (String ((Ascii
+                          (false, false, true, true, false, true, true,
+                          false)), (String ((Ascii (true, true, true, true,
+                          false, true, true, false)), (String ((Ascii (false,
+                          true, true, true, false, true, true, false)),
+                          (String ((Ascii (true, true, true, false, false,
+                          true, true, false)),
+                          EmptyString)))))))))))))))))))))))))))))))))))))))))))))))))))))
+                      | _ ->
+                        String ((Ascii (false, true, false, false, true, true,
+                          true, false)), (String ((Ascii (true, false, true,
+                          false, false, true, true, false)), (String ((Ascii
+                          (false, false, false, false, true, true, true,
+                          false)), (String ((Ascii (true, false, true, false,
+                          false, true, true, false)), (String ((Ascii (true,
+                          false, false, false, false, true, true, false)),
+                          (String ((Ascii (false, false, true, false, true,
+                          true, true, false)), (String ((Ascii (true, false,
+                          true, false, false, true, true, false)), (String
+                          ((Ascii (false, false, true, false, false, true,
+                          true, false)), (String ((Ascii (false, false, false,
+                          false, false, true, false, false)), (String ((Ascii
+                          (true, true, false, false, true, true, true,
+                          false)), (String ((Ascii (false, false, true, false,
+                          true, true, true, false)), (String ((Ascii (false,
+                          true, false, false, true, true, true, false)),
+                          (String ((Ascii (true, false, false, true, false,
+                          true, true, false)), (String ((Ascii (false, true,
+                          true, true, false, true, true, false)), (String
+                          ((Ascii (true, true, true, false, false, true, true,
+                          false)), (String ((Ascii (false, false, false,
+                          false, false, true, false, false)), (String ((Ascii
+                          (true, false, false, true, false, true, true,
+                          false)), (String ((Ascii (true, true, false, false,
+                          true, true, true, false)), (String ((Ascii (false,
+                          false, false, false, false, true, false, false)),
+                          (String ((Ascii (false, false, true, false, true,
+                          true, true, false)), (String ((Ascii (true, true,
+                          true, true, false, true, true, false)), (String
+                          ((Ascii (true, true, true, true, false, true, true,
+                          false)), (String ((Ascii (false, false, false,
+                          false, false, true, false, false)), (String ((Ascii
+                          (false, false, true, true, false, true, true,
+                          false)), (String ((Ascii (true, true, true, true,
+                          false, true, true, false)), (String ((Ascii (false,
+                          true, true, true, false, true, true, false)),
+                          (String ((Ascii (true, true, true, false, false,
+                          true, true, false)),
+                          EmptyString))))))))))))))))))))))))))))))))))))))))))))))))))))))
+                     h)
+            else if Z.ltb mem_cap (Z.mul (Z.mul l n0) unit0)
+                 then Some (Exn ((XB (Stdlib.Int.succ (Stdlib.Int.succ
+                        (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                        (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                        (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                        (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                        (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                        (Stdlib.Int.succ (Stdlib.Int.succ
+                        0)))))))))))))))))))), h))
+                 else if Z.ltb rep_cap (Z.mul l n0) then Some Stuck else None
+
+(** val str_width : int list -> Big_int_Z.big_int **)
+
+let str_width s =
+  let m = fold_left Nat.max s 0 in
+  if (<=) m (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+       0)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
+  then Big_int_Z.unit_big_int
+  else if (<=) m (of_num_uint (UIntDecimal (D6 (D5 (D5 (D3 (D5 Nil)))))))
+       then ((fun p -> Big_int_Z.shift_left_big_int p 1)
+              Big_int_Z.unit_big_int)
+       else ((fun p -> Big_int_Z.shift_left_big_int p 1)
+              ((fun p -> Big_int_Z.shift_left_big_int p 1)
+              Big_int_Z.unit_big_int))
+
 (** val bin_op :
     program -> heap -> binop -> value -> value -> (value * heap) outcome **)
 
@@ -15955,29 +16350,40 @@ let bin_op p h op a b =
              (match a with
               | VInt n0 ->
                 (match b with
-                 | VStr x0 -> Ok ((VStr (repeat_list x0 (times n0))), h)
+                 | VStr x0 ->
+                   (match rep_error (KStr (str_width x0)) (length x0) n0 h with
+                    | Some r -> r
+                    | None -> Ok ((VStr (repeat_seq x0 n0)), h))
                  | VRef l ->
                    (match oget h l with
                     | Some o ->
                       let (o0, xs) = o in
                       (match o0 with
                        | OList t0 ->
-                         newv h ((OList t0), (repeat_list xs (times n0)))
+                         (match rep_error KItems (length xs) n0 h with
+                          | Some r -> r
+                          | None -> newv h ((OList t0), (repeat_seq xs n0)))
                        | OBytes ->
-                         if Z.ltb big_size (Z.mul (Z.of_nat (length xs)) n0)
-                         then Stuck
-                         else newv h (OBytes, (repeat_list xs (times n0)))
+                         (match rep_error KByteArray (length xs) n0 h with
+                          | Some r -> r
+                          | None -> newv h (OBytes, (repeat_seq xs n0)))
                        | _ -> unsupported p h a b)
                     | None -> unsupported p h a b)
-                 | VTuple x0 -> Ok ((VTuple (repeat_list x0 (times n0))), h)
+                 | VTuple x0 ->
+                   (match rep_error KItems (length x0) n0 h with
+                    | Some r -> r
+                    | None -> Ok ((VTuple (repeat_seq x0 n0)), h))
                  | VBytes x0 ->
-                   if Z.ltb big_size (Z.mul (Z.of_nat (length x0)) n0)
-                   then Stuck
-                   else Ok ((VBytes (repeat_list x0 (times n0))), h)
+                   (match rep_error KBytes (length x0) n0 h with
+                    | Some r -> r
+                    | None -> Ok ((VBytes (repeat_seq x0 n0)), h))
                  | _ -> num_arith p h op a b)
               | VStr x0 ->
                 (match b with
-                 | VInt n0 -> Ok ((VStr (repeat_list x0 (times n0))), h)
+                 | VInt n0 ->
+                   (match rep_error (KStr (str_width x0)) (length x0) n0 h with
+                    | Some r -> r
+                    | None -> Ok ((VStr (repeat_seq x0 n0)), h))
                  | _ -> num_arith p h op a b)
               | VRef l ->
                 (match b with
@@ -15987,11 +16393,13 @@ let bin_op p h op a b =
                       let (o0, xs) = o in
                       (match o0 with
                        | OList t0 ->
-                         newv h ((OList t0), (repeat_list xs (times n0)))
+                         (match rep_error KItems (length xs) n0 h with
+                          | Some r -> r
+                          | None -> newv h ((OList t0), (repeat_seq xs n0)))
                        | OBytes ->
-                         if Z.ltb big_size (Z.mul (Z.of_nat (length xs)) n0)
-                         then Stuck
-                         else newv h (OBytes, (repeat_list xs (times n0)))
+                         (match rep_error KByteArray (length xs) n0 h with
+                          | Some r -> r
+                          | None -> newv h (OBytes, (repeat_seq xs n0)))
                        | _ -> unsupported p h a b)
                     | None -> unsupported p h a b)
                  | VRef m ->
@@ -16044,14 +16452,17 @@ let bin_op p h op a b =
                  | _ -> num_arith p h op a b)
               | VTuple x0 ->
                 (match b with
-                 | VInt n0 -> Ok ((VTuple (repeat_list x0 (times n0))), h)
+                 | VInt n0 ->
+                   (match rep_error KItems (length x0) n0 h with
+                    | Some r -> r
+                    | None -> Ok ((VTuple (repeat_seq x0 n0)), h))
                  | _ -> num_arith p h op a b)
               | VBytes x0 ->
                 (match b with
                  | VInt n0 ->
-                   if Z.ltb big_size (Z.mul (Z.of_nat (length x0)) n0)
-                   then Stuck
-                   else Ok ((VBytes (repeat_list x0 (times n0))), h)
+                   (match rep_error KBytes (length x0) n0 h with
+                    | Some r -> r
+                    | None -> Ok ((VBytes (repeat_seq x0 n0)), h))
                  | _ -> num_arith p h op a b)
               | _ -> num_arith p h op a b)
            | BitAnd ->
@@ -16313,29 +16724,40 @@ let bin_op p h op a b =
           (match a with
            | VInt n0 ->
              (match b with
-              | VStr x -> Ok ((VStr (repeat_list x (times n0))), h)
+              | VStr x ->
+                (match rep_error (KStr (str_width x)) (length x) n0 h with
+                 | Some r -> r
+                 | None -> Ok ((VStr (repeat_seq x n0)), h))
               | VRef l ->
                 (match oget h l with
                  | Some o ->
                    let (o0, xs) = o in
                    (match o0 with
                     | OList t0 ->
-                      newv h ((OList t0), (repeat_list xs (times n0)))
+                      (match rep_error KItems (length xs) n0 h with
+                       | Some r -> r
+                       | None -> newv h ((OList t0), (repeat_seq xs n0)))
                     | OBytes ->
-                      if Z.ltb big_size (Z.mul (Z.of_nat (length xs)) n0)
-                      then Stuck
-                      else newv h (OBytes, (repeat_list xs (times n0)))
+                      (match rep_error KByteArray (length xs) n0 h with
+                       | Some r -> r
+                       | None -> newv h (OBytes, (repeat_seq xs n0)))
                     | _ -> unsupported p h a b)
                  | None -> unsupported p h a b)
-              | VTuple x -> Ok ((VTuple (repeat_list x (times n0))), h)
+              | VTuple x ->
+                (match rep_error KItems (length x) n0 h with
+                 | Some r -> r
+                 | None -> Ok ((VTuple (repeat_seq x n0)), h))
               | VBytes x ->
-                if Z.ltb big_size (Z.mul (Z.of_nat (length x)) n0)
-                then Stuck
-                else Ok ((VBytes (repeat_list x (times n0))), h)
+                (match rep_error KBytes (length x) n0 h with
+                 | Some r -> r
+                 | None -> Ok ((VBytes (repeat_seq x n0)), h))
               | _ -> num_arith p h op a b)
            | VStr x ->
              (match b with
-              | VInt n0 -> Ok ((VStr (repeat_list x (times n0))), h)
+              | VInt n0 ->
+                (match rep_error (KStr (str_width x)) (length x) n0 h with
+                 | Some r -> r
+                 | None -> Ok ((VStr (repeat_seq x n0)), h))
               | _ -> num_arith p h op a b)
            | VRef l ->
              (match b with
@@ -16345,11 +16767,13 @@ let bin_op p h op a b =
                    let (o0, xs) = o in
                    (match o0 with
                     | OList t0 ->
-                      newv h ((OList t0), (repeat_list xs (times n0)))
+                      (match rep_error KItems (length xs) n0 h with
+                       | Some r -> r
+                       | None -> newv h ((OList t0), (repeat_seq xs n0)))
                     | OBytes ->
-                      if Z.ltb big_size (Z.mul (Z.of_nat (length xs)) n0)
-                      then Stuck
-                      else newv h (OBytes, (repeat_list xs (times n0)))
+                      (match rep_error KByteArray (length xs) n0 h with
+                       | Some r -> r
+                       | None -> newv h (OBytes, (repeat_seq xs n0)))
                     | _ -> unsupported p h a b)
                  | None -> unsupported p h a b)
               | VRef m ->
@@ -16399,14 +16823,17 @@ let bin_op p h op a b =
               | _ -> num_arith p h op a b)
            | VTuple x ->
              (match b with
-              | VInt n0 -> Ok ((VTuple (repeat_list x (times n0))), h)
+              | VInt n0 ->
+                (match rep_error KItems (length x) n0 h with
+                 | Some r -> r
+                 | None -> Ok ((VTuple (repeat_seq x n0)), h))
               | _ -> num_arith p h op a b)
            | VBytes x ->
              (match b with
               | VInt n0 ->
-                if Z.ltb big_size (Z.mul (Z.of_nat (length x)) n0)
-                then Stuck
-                else Ok ((VBytes (repeat_list x (times n0))), h)
+                (match rep_error KBytes (length x) n0 h with
+                 | Some r -> r
+                 | None -> Ok ((VBytes (repeat_seq x n0)), h))
               | _ -> num_arith p h op a b)
            | _ -> num_arith p h op a b)
         | BitAnd ->
@@ -16621,7 +17048,7 @@ let bin_op p h op a b =
                  | None -> unsupported p h a b)
               | _ -> num_arith p h op a b)
            | _ -> num_arith p h op a b)))
-  | _ ->
+  | Sub ->
     (match op with
      | Add ->
        (match a with
@@ -16656,29 +17083,40 @@ let bin_op p h op a b =
        (match a with
         | VInt n0 ->
           (match b with
-           | VStr x -> Ok ((VStr (repeat_list x (times n0))), h)
+           | VStr x ->
+             (match rep_error (KStr (str_width x)) (length x) n0 h with
+              | Some r -> r
+              | None -> Ok ((VStr (repeat_seq x n0)), h))
            | VRef l ->
              (match oget h l with
               | Some o ->
                 let (o0, xs) = o in
                 (match o0 with
                  | OList t0 ->
-                   newv h ((OList t0), (repeat_list xs (times n0)))
+                   (match rep_error KItems (length xs) n0 h with
+                    | Some r -> r
+                    | None -> newv h ((OList t0), (repeat_seq xs n0)))
                  | OBytes ->
-                   if Z.ltb big_size (Z.mul (Z.of_nat (length xs)) n0)
-                   then Stuck
-                   else newv h (OBytes, (repeat_list xs (times n0)))
+                   (match rep_error KByteArray (length xs) n0 h with
+                    | Some r -> r
+                    | None -> newv h (OBytes, (repeat_seq xs n0)))
                  | _ -> unsupported p h a b)
               | None -> unsupported p h a b)
-           | VTuple x -> Ok ((VTuple (repeat_list x (times n0))), h)
+           | VTuple x ->
+             (match rep_error KItems (length x) n0 h with
+              | Some r -> r
+              | None -> Ok ((VTuple (repeat_seq x n0)), h))
            | VBytes x ->
-             if Z.ltb big_size (Z.mul (Z.of_nat (length x)) n0)
-             then Stuck
-             else Ok ((VBytes (repeat_list x (times n0))), h)
+             (match rep_error KBytes (length x) n0 h with
+              | Some r -> r
+              | None -> Ok ((VBytes (repeat_seq x n0)), h))
            | _ -> num_arith p h op a b)
         | VStr x ->
           (match b with
-           | VInt n0 -> Ok ((VStr (repeat_list x (times n0))), h)
+           | VInt n0 ->
+             (match rep_error (KStr (str_width x)) (length x) n0 h with
+              | Some r -> r
+              | None -> Ok ((VStr (repeat_seq x n0)), h))
            | _ -> num_arith p h op a b)
         | VRef l ->
           (match b with
@@ -16688,11 +17126,13 @@ let bin_op p h op a b =
                 let (o0, xs) = o in
                 (match o0 with
                  | OList t0 ->
-                   newv h ((OList t0), (repeat_list xs (times n0)))
+                   (match rep_error KItems (length xs) n0 h with
+                    | Some r -> r
+                    | None -> newv h ((OList t0), (repeat_seq xs n0)))
                  | OBytes ->
-                   if Z.ltb big_size (Z.mul (Z.of_nat (length xs)) n0)
-                   then Stuck
-                   else newv h (OBytes, (repeat_list xs (times n0)))
+                   (match rep_error KByteArray (length xs) n0 h with
+                    | Some r -> r
+                    | None -> newv h (OBytes, (repeat_seq xs n0)))
                  | _ -> unsupported p h a b)
               | None -> unsupported p h a b)
            | VRef m ->
@@ -16741,14 +17181,3203 @@ let bin_op p h op a b =
            | _ -> num_arith p h op a b)
         | VTuple x ->
           (match b with
-           | VInt n0 -> Ok ((VTuple (repeat_list x (times n0))), h)
+           | VInt n0 ->
+             (match rep_error KItems (length x) n0 h with
+              | Some r -> r
+              | None -> Ok ((VTuple (repeat_seq x n0)), h))
            | _ -> num_arith p h op a b)
         | VBytes x ->
           (match b with
            | VInt n0 ->
-             if Z.ltb big_size (Z.mul (Z.of_nat (length x)) n0)
-             then Stuck
-             else Ok ((VBytes (repeat_list x (times n0))), h)
+             (match rep_error KBytes (length x) n0 h with
+              | Some r -> r
+              | None -> Ok ((VBytes (repeat_seq x n0)), h))
+           | _ -> num_arith p h op a b)
+        | _ -> num_arith p h op a b)
+     | BitAnd ->
+       (match a with
+        | VBool x ->
+          (match b with
+           | VBool y -> Ok ((VBool ((&&) x y)), h)
+           | _ -> num_arith p h op a b)
+        | VRef l ->
+          (match b with
+           | VRef m ->
+             (match oget h l with
+              | Some o ->
+                let (o0, xs) = o in
+                (match o0 with
+                 | ODict ->
+                   (match oget h m with
+                    | Some o1 ->
+                      let (o2, ys) = o1 in
+                      (match o2 with
+                       | ODict ->
+                         (match op with
+                          | BitOr ->
+                            newv h (ODict,
+                              (fold_left (fun acc kv ->
+                                dict_put p h acc (fst kv) (snd kv)) (pairs ys)
+                                xs))
+                          | _ -> unsupported p h a b)
+                       | _ -> unsupported p h a b)
+                    | None -> unsupported p h a b)
+                 | OSet ->
+                   (match oget h m with
+                    | Some o1 ->
+                      let (o2, ys) = o1 in
+                      (match o2 with
+                       | OSet ->
+                         let inn = fun x zs -> existsb (veqd p h x) zs in
+                         (match op with
+                          | Sub ->
+                            newv h (OSet,
+                              (filter (fun x -> negb (inn x ys)) xs))
+                          | BitAnd ->
+                            newv h (OSet, (filter (fun x -> inn x ys) xs))
+                          | BitOr -> newv h (OSet, (dedup p h [] (app xs ys)))
+                          | BitXor ->
+                            newv h (OSet,
+                              (app (filter (fun x -> negb (inn x ys)) xs)
+                                (filter (fun y -> negb (inn y xs)) ys)))
+                          | _ -> unsupported p h a b)
+                       | _ -> unsupported p h a b)
+                    | None -> unsupported p h a b)
+                 | _ -> unsupported p h a b)
+              | None -> unsupported p h a b)
+           | _ -> num_arith p h op a b)
+        | _ -> num_arith p h op a b)
+     | BitOr ->
+       (match a with
+        | VBool x ->
+          (match b with
+           | VBool y -> Ok ((VBool ((||) x y)), h)
+           | _ -> num_arith p h op a b)
+        | VRef l ->
+          (match b with
+           | VRef m ->
+             (match oget h l with
+              | Some o ->
+                let (o0, xs) = o in
+                (match o0 with
+                 | ODict ->
+                   (match oget h m with
+                    | Some o1 ->
+                      let (o2, ys) = o1 in
+                      (match o2 with
+                       | ODict ->
+                         (match op with
+                          | BitOr ->
+                            newv h (ODict,
+                              (fold_left (fun acc kv ->
+                                dict_put p h acc (fst kv) (snd kv)) (pairs ys)
+                                xs))
+                          | _ -> unsupported p h a b)
+                       | _ -> unsupported p h a b)
+                    | None -> unsupported p h a b)
+                 | OSet ->
+                   (match oget h m with
+                    | Some o1 ->
+                      let (o2, ys) = o1 in
+                      (match o2 with
+                       | OSet ->
+                         let inn = fun x zs -> existsb (veqd p h x) zs in
+                         (match op with
+                          | Sub ->
+                            newv h (OSet,
+                              (filter (fun x -> negb (inn x ys)) xs))
+                          | BitAnd ->
+                            newv h (OSet, (filter (fun x -> inn x ys) xs))
+                          | BitOr -> newv h (OSet, (dedup p h [] (app xs ys)))
+                          | BitXor ->
+                            newv h (OSet,
+                              (app (filter (fun x -> negb (inn x ys)) xs)
+                                (filter (fun y -> negb (inn y xs)) ys)))
+                          | _ -> unsupported p h a b)
+                       | _ -> unsupported p h a b)
+                    | None -> unsupported p h a b)
+                 | _ -> unsupported p h a b)
+              | None -> unsupported p h a b)
+           | _ -> num_arith p h op a b)
+        | _ -> num_arith p h op a b)
+     | BitXor ->
+       (match a with
+        | VBool x ->
+          (match b with
+           | VBool y -> Ok ((VBool (xorb x y)), h)
+           | _ -> num_arith p h op a b)
+        | VRef l ->
+          (match b with
+           | VRef m ->
+             (match oget h l with
+              | Some o ->
+                let (o0, xs) = o in
+                (match o0 with
+                 | ODict ->
+                   (match oget h m with
+                    | Some o1 ->
+                      let (o2, ys) = o1 in
+                      (match o2 with
+                       | ODict ->
+                         (match op with
+                          | BitOr ->
+                            newv h (ODict,
+                              (fold_left (fun acc kv ->
+                                dict_put p h acc (fst kv) (snd kv)) (pairs ys)
+                                xs))
+                          | _ -> unsupported p h a b)
+                       | _ -> unsupported p h a b)
+                    | None -> unsupported p h a b)
+                 | OSet ->
+                   (match oget h m with
+                    | Some o1 ->
+                      let (o2, ys) = o1 in
+                      (match o2 with
+                       | OSet ->
+                         let inn = fun x zs -> existsb (veqd p h x) zs in
+                         (match op with
+                          | Sub ->
+                            newv h (OSet,
+                              (filter (fun x -> negb (inn x ys)) xs))
+                          | BitAnd ->
+                            newv h (OSet, (filter (fun x -> inn x ys) xs))
+                          | BitOr -> newv h (OSet, (dedup p h [] (app xs ys)))
+                          | BitXor ->
+                            newv h (OSet,
+                              (app (filter (fun x -> negb (inn x ys)) xs)
+                                (filter (fun y -> negb (inn y xs)) ys)))
+                          | _ -> unsupported p h a b)
+                       | _ -> unsupported p h a b)
+                    | None -> unsupported p h a b)
+                 | _ -> unsupported p h a b)
+              | None -> unsupported p h a b)
+           | _ -> num_arith p h op a b)
+        | _ -> num_arith p h op a b)
+     | _ ->
+       (match a with
+        | VRef l ->
+          (match b with
+           | VRef m ->
+             (match oget h l with
+              | Some o ->
+                let (o0, xs) = o in
+                (match o0 with
+                 | ODict ->
+                   (match oget h m with
+                    | Some o1 ->
+                      let (o2, ys) = o1 in
+                      (match o2 with
+                       | ODict ->
+                         (match op with
+                          | BitOr ->
+                            newv h (ODict,
+                              (fold_left (fun acc kv ->
+                                dict_put p h acc (fst kv) (snd kv)) (pairs ys)
+                                xs))
+                          | _ -> unsupported p h a b)
+                       | _ -> unsupported p h a b)
+                    | None -> unsupported p h a b)
+                 | OSet ->
+                   (match oget h m with
+                    | Some o1 ->
+                      let (o2, ys) = o1 in
+                      (match o2 with
+                       | OSet ->
+                         let inn = fun x zs -> existsb (veqd p h x) zs in
+                         (match op with
+                          | Sub ->
+                            newv h (OSet,
+                              (filter (fun x -> negb (inn x ys)) xs))
+                          | BitAnd ->
+                            newv h (OSet, (filter (fun x -> inn x ys) xs))
+                          | BitOr -> newv h (OSet, (dedup p h [] (app xs ys)))
+                          | BitXor ->
+                            newv h (OSet,
+                              (app (filter (fun x -> negb (inn x ys)) xs)
+                                (filter (fun y -> negb (inn y xs)) ys)))
+                          | _ -> unsupported p h a b)
+                       | _ -> unsupported p h a b)
+                    | None -> unsupported p h a b)
+                 | _ -> unsupported p h a b)
+              | None -> unsupported p h a b)
+           | _ -> num_arith p h op a b)
+        | _ -> num_arith p h op a b))
+  | Mult ->
+    (match op with
+     | Add ->
+       (match a with
+        | VStr x ->
+          (match b with
+           | VStr y -> Ok ((VStr (app x y)), h)
+           | _ -> num_arith p h op a b)
+        | VRef l ->
+          (match b with
+           | VRef m ->
+             (match oget h l with
+              | Some o ->
+                let (o0, xs) = o in
+                (match o0 with
+                 | OList t0 ->
+                   (match oget h m with
+                    | Some o1 ->
+                      let (o2, ys) = o1 in
+                      (match o2 with
+                       | OList _ -> newv h ((OList t0), (app xs ys))
+                       | _ -> unsupported p h a b)
+                    | None -> unsupported p h a b)
+                 | _ -> unsupported p h a b)
+              | None -> unsupported p h a b)
+           | _ -> num_arith p h op a b)
+        | VTuple x ->
+          (match b with
+           | VTuple y -> Ok ((VTuple (app x y)), h)
+           | _ -> num_arith p h op a b)
+        | _ -> num_arith p h op a b)
+     | Mult ->
+       (match a with
+        | VInt n0 ->
+          (match b with
+           | VStr x ->
+             (match rep_error (KStr (str_width x)) (length x) n0 h with
+              | Some r -> r
+              | None -> Ok ((VStr (repeat_seq x n0)), h))
+           | VRef l ->
+             (match oget h l with
+              | Some o ->
+                let (o0, xs) = o in
+                (match o0 with
+                 | OList t0 ->
+                   (match rep_error KItems (length xs) n0 h with
+                    | Some r -> r
+                    | None -> newv h ((OList t0), (repeat_seq xs n0)))
+                 | OBytes ->
+                   (match rep_error KByteArray (length xs) n0 h with
+                    | Some r -> r
+                    | None -> newv h (OBytes, (repeat_seq xs n0)))
+                 | _ -> unsupported p h a b)
+              | None -> unsupported p h a b)
+           | VTuple x ->
+             (match rep_error KItems (length x) n0 h with
+              | Some r -> r
+              | None -> Ok ((VTuple (repeat_seq x n0)), h))
+           | VBytes x ->
+             (match rep_error KBytes (length x) n0 h with
+              | Some r -> r
+              | None -> Ok ((VBytes (repeat_seq x n0)), h))
+           | _ -> num_arith p h op a b)
+        | VStr x ->
+          (match b with
+           | VInt n0 ->
+             (match rep_error (KStr (str_width x)) (length x) n0 h with
+              | Some r -> r
+              | None -> Ok ((VStr (repeat_seq x n0)), h))
+           | _ -> num_arith p h op a b)
+        | VRef l ->
+          (match b with
+           | VInt n0 ->
+             (match oget h l with
+              | Some o ->
+                let (o0, xs) = o in
+                (match o0 with
+                 | OList t0 ->
+                   (match rep_error KItems (length xs) n0 h with
+                    | Some r -> r
+                    | None -> newv h ((OList t0), (repeat_seq xs n0)))
+                 | OBytes ->
+                   (match rep_error KByteArray (length xs) n0 h with
+                    | Some r -> r
+                    | None -> newv h (OBytes, (repeat_seq xs n0)))
+                 | _ -> unsupported p h a b)
+              | None -> unsupported p h a b)
+           | VRef m ->
+             (match oget h l with
+              | Some o ->
+                let (o0, xs) = o in
+                (match o0 with
+                 | ODict ->
+                   (match oget h m with
+                    | Some o1 ->
+                      let (o2, ys) = o1 in
+                      (match o2 with
+                       | ODict ->
+                         (match op with
+                          | BitOr ->
+                            newv h (ODict,
+                              (fold_left (fun acc kv ->
+                                dict_put p h acc (fst kv) (snd kv)) (pairs ys)
+                                xs))
+                          | _ -> unsupported p h a b)
+                       | _ -> unsupported p h a b)
+                    | None -> unsupported p h a b)
+                 | OSet ->
+                   (match oget h m with
+                    | Some o1 ->
+                      let (o2, ys) = o1 in
+                      (match o2 with
+                       | OSet ->
+                         let inn = fun x zs -> existsb (veqd p h x) zs in
+                         (match op with
+                          | Sub ->
+                            newv h (OSet,
+                              (filter (fun x -> negb (inn x ys)) xs))
+                          | BitAnd ->
+                            newv h (OSet, (filter (fun x -> inn x ys) xs))
+                          | BitOr -> newv h (OSet, (dedup p h [] (app xs ys)))
+                          | BitXor ->
+                            newv h (OSet,
+                              (app (filter (fun x -> negb (inn x ys)) xs)
+                                (filter (fun y -> negb (inn y xs)) ys)))
+                          | _ -> unsupported p h a b)
+                       | _ -> unsupported p h a b)
+                    | None -> unsupported p h a b)
+                 | _ -> unsupported p h a b)
+              | None -> unsupported p h a b)
+           | _ -> num_arith p h op a b)
+        | VTuple x ->
+          (match b with
+           | VInt n0 ->
+             (match rep_error KItems (length x) n0 h with
+              | Some r -> r
+              | None -> Ok ((VTuple (repeat_seq x n0)), h))
+           | _ -> num_arith p h op a b)
+        | VBytes x ->
+          (match b with
+           | VInt n0 ->
+             (match rep_error KBytes (length x) n0 h with
+              | Some r -> r
+              | None -> Ok ((VBytes (repeat_seq x n0)), h))
+           | _ -> num_arith p h op a b)
+        | _ -> num_arith p h op a b)
+     | BitAnd ->
+       (match a with
+        | VBool x ->
+          (match b with
+           | VBool y -> Ok ((VBool ((&&) x y)), h)
+           | _ -> num_arith p h op a b)
+        | VRef l ->
+          (match b with
+           | VRef m ->
+             (match oget h l with
+              | Some o ->
+                let (o0, xs) = o in
+                (match o0 with
+                 | ODict ->
+                   (match oget h m with
+                    | Some o1 ->
+                      let (o2, ys) = o1 in
+                      (match o2 with
+                       | ODict ->
+                         (match op with
+                          | BitOr ->
+                            newv h (ODict,
+                              (fold_left (fun acc kv ->
+                                dict_put p h acc (fst kv) (snd kv)) (pairs ys)
+                                xs))
+                          | _ -> unsupported p h a b)
+                       | _ -> unsupported p h a b)
+                    | None -> unsupported p h a b)
+                 | OSet ->
+                   (match oget h m with
+                    | Some o1 ->
+                      let (o2, ys) = o1 in
+                      (match o2 with
+                       | OSet ->
+                         let inn = fun x zs -> existsb (veqd p h x) zs in
+                         (match op with
+                          | Sub ->
+                            newv h (OSet,
+                              (filter (fun x -> negb (inn x ys)) xs))
+                          | BitAnd ->
+                            newv h (OSet, (filter (fun x -> inn x ys) xs))
+                          | BitOr -> newv h (OSet, (dedup p h [] (app xs ys)))
+                          | BitXor ->
+                            newv h (OSet,
+                              (app (filter (fun x -> negb (inn x ys)) xs)
+                                (filter (fun y -> negb (inn y xs)) ys)))
+                          | _ -> unsupported p h a b)
+                       | _ -> unsupported p h a b)
+                    | None -> unsupported p h a b)
+                 | _ -> unsupported p h a b)
+              | None -> unsupported p h a b)
+           | _ -> num_arith p h op a b)
+        | _ -> num_arith p h op a b)
+     | BitOr ->
+       (match a with
+        | VBool x ->
+          (match b with
+           | VBool y -> Ok ((VBool ((||) x y)), h)
+           | _ -> num_arith p h op a b)
+        | VRef l ->
+          (match b with
+           | VRef m ->
+             (match oget h l with
+              | Some o ->
+                let (o0, xs) = o in
+                (match o0 with
+                 | ODict ->
+                   (match oget h m with
+                    | Some o1 ->
+                      let (o2, ys) = o1 in
+                      (match o2 with
+                       | ODict ->
+                         (match op with
+                          | BitOr ->
+                            newv h (ODict,
+                              (fold_left (fun acc kv ->
+                                dict_put p h acc (fst kv) (snd kv)) (pairs ys)
+                                xs))
+                          | _ -> unsupported p h a b)
+                       | _ -> unsupported p h a b)
+                    | None -> unsupported p h a b)
+                 | OSet ->
+                   (match oget h m with
+                    | Some o1 ->
+                      let (o2, ys) = o1 in
+                      (match o2 with
+                       | OSet ->
+                         let inn = fun x zs -> existsb (veqd p h x) zs in
+                         (match op with
+                          | Sub ->
+                            newv h (OSet,
+                              (filter (fun x -> negb (inn x ys)) xs))
+                          | BitAnd ->
+                            newv h (OSet, (filter (fun x -> inn x ys) xs))
+                          | BitOr -> newv h (OSet, (dedup p h [] (app xs ys)))
+                          | BitXor ->
+                            newv h (OSet,
+                              (app (filter (fun x -> negb (inn x ys)) xs)
+                                (filter (fun y -> negb (inn y xs)) ys)))
+                          | _ -> unsupported p h a b)
+                       | _ -> unsupported p h a b)
+                    | None -> unsupported p h a b)
+                 | _ -> unsupported p h a b)
+              | None -> unsupported p h a b)
+           | _ -> num_arith p h op a b)
+        | _ -> num_arith p h op a b)
+     | BitXor ->
+       (match a with
+        | VBool x ->
+          (match b with
+           | VBool y -> Ok ((VBool (xorb x y)), h)
+           | _ -> num_arith p h op a b)
+        | VRef l ->
+          (match b with
+           | VRef m ->
+             (match oget h l with
+              | Some o ->
+                let (o0, xs) = o in
+                (match o0 with
+                 | ODict ->
+                   (match oget h m with
+                    | Some o1 ->
+                      let (o2, ys) = o1 in
+                      (match o2 with
+                       | ODict ->
+                         (match op with
+                          | BitOr ->
+                            newv h (ODict,
+                              (fold_left (fun acc kv ->
+                                dict_put p h acc (fst kv) (snd kv)) (pairs ys)
+                                xs))
+                          | _ -> unsupported p h a b)
+                       | _ -> unsupported p h a b)
+                    | None -> unsupported p h a b)
+                 | OSet ->
+                   (match oget h m with
+                    | Some o1 ->
+                      let (o2, ys) = o1 in
+                      (match o2 with
+                       | OSet ->
+                         let inn = fun x zs -> existsb (veqd p h x) zs in
+                         (match op with
+                          | Sub ->
+                            newv h (OSet,
+                              (filter (fun x -> negb (inn x ys)) xs))
+                          | BitAnd ->
+                            newv h (OSet, (filter (fun x -> inn x ys) xs))
+                          | BitOr -> newv h (OSet, (dedup p h [] (app xs ys)))
+                          | BitXor ->
+                            newv h (OSet,
+                              (app (filter (fun x -> negb (inn x ys)) xs)
+                                (filter (fun y -> negb (inn y xs)) ys)))
+                          | _ -> unsupported p h a b)
+                       | _ -> unsupported p h a b)
+                    | None -> unsupported p h a b)
+                 | _ -> unsupported p h a b)
+              | None -> unsupported p h a b)
+           | _ -> num_arith p h op a b)
+        | _ -> num_arith p h op a b)
+     | _ ->
+       (match a with
+        | VRef l ->
+          (match b with
+           | VRef m ->
+             (match oget h l with
+              | Some o ->
+                let (o0, xs) = o in
+                (match o0 with
+                 | ODict ->
+                   (match oget h m with
+                    | Some o1 ->
+                      let (o2, ys) = o1 in
+                      (match o2 with
+                       | ODict ->
+                         (match op with
+                          | BitOr ->
+                            newv h (ODict,
+                              (fold_left (fun acc kv ->
+                                dict_put p h acc (fst kv) (snd kv)) (pairs ys)
+                                xs))
+                          | _ -> unsupported p h a b)
+                       | _ -> unsupported p h a b)
+                    | None -> unsupported p h a b)
+                 | OSet ->
+                   (match oget h m with
+                    | Some o1 ->
+                      let (o2, ys) = o1 in
+                      (match o2 with
+                       | OSet ->
+                         let inn = fun x zs -> existsb (veqd p h x) zs in
+                         (match op with
+                          | Sub ->
+                            newv h (OSet,
+                              (filter (fun x -> negb (inn x ys)) xs))
+                          | BitAnd ->
+                            newv h (OSet, (filter (fun x -> inn x ys) xs))
+                          | BitOr -> newv h (OSet, (dedup p h [] (app xs ys)))
+                          | BitXor ->
+                            newv h (OSet,
+                              (app (filter (fun x -> negb (inn x ys)) xs)
+                                (filter (fun y -> negb (inn y xs)) ys)))
+                          | _ -> unsupported p h a b)
+                       | _ -> unsupported p h a b)
+                    | None -> unsupported p h a b)
+                 | _ -> unsupported p h a b)
+              | None -> unsupported p h a b)
+           | _ -> num_arith p h op a b)
+        | _ -> num_arith p h op a b))
+  | FloorDiv ->
+    (match op with
+     | Add ->
+       (match a with
+        | VStr x ->
+          (match b with
+           | VStr y -> Ok ((VStr (app x y)), h)
+           | _ -> num_arith p h op a b)
+        | VRef l ->
+          (match b with
+           | VRef m ->
+             (match oget h l with
+              | Some o ->
+                let (o0, xs) = o in
+                (match o0 with
+                 | OList t0 ->
+                   (match oget h m with
+                    | Some o1 ->
+                      let (o2, ys) = o1 in
+                      (match o2 with
+                       | OList _ -> newv h ((OList t0), (app xs ys))
+                       | _ -> unsupported p h a b)
+                    | None -> unsupported p h a b)
+                 | _ -> unsupported p h a b)
+              | None -> unsupported p h a b)
+           | _ -> num_arith p h op a b)
+        | VTuple x ->
+          (match b with
+           | VTuple y -> Ok ((VTuple (app x y)), h)
+           | _ -> num_arith p h op a b)
+        | _ -> num_arith p h op a b)
+     | Mult ->
+       (match a with
+        | VInt n0 ->
+          (match b with
+           | VStr x ->
+             (match rep_error (KStr (str_width x)) (length x) n0 h with
+              | Some r -> r
+              | None -> Ok ((VStr (repeat_seq x n0)), h))
+           | VRef l ->
+             (match oget h l with
+              | Some o ->
+                let (o0, xs) = o in
+                (match o0 with
+                 | OList t0 ->
+                   (match rep_error KItems (length xs) n0 h with
+                    | Some r -> r
+                    | None -> newv h ((OList t0), (repeat_seq xs n0)))
+                 | OBytes ->
+                   (match rep_error KByteArray (length xs) n0 h with
+                    | Some r -> r
+                    | None -> newv h (OBytes, (repeat_seq xs n0)))
+                 | _ -> unsupported p h a b)
+              | None -> unsupported p h a b)
+           | VTuple x ->
+             (match rep_error KItems (length x) n0 h with
+              | Some r -> r
+              | None -> Ok ((VTuple (repeat_seq x n0)), h))
+           | VBytes x ->
+             (match rep_error KBytes (length x) n0 h with
+              | Some r -> r
+              | None -> Ok ((VBytes (repeat_seq x n0)), h))
+           | _ -> num_arith p h op a b)
+        | VStr x ->
+          (match b with
+           | VInt n0 ->
+             (match rep_error (KStr (str_width x)) (length x) n0 h with
+              | Some r -> r
+              | None -> Ok ((VStr (repeat_seq x n0)), h))
+           | _ -> num_arith p h op a b)
+        | VRef l ->
+          (match b with
+           | VInt n0 ->
+             (match oget h l with
+              | Some o ->
+                let (o0, xs) = o in
+                (match o0 with
+                 | OList t0 ->
+                   (match rep_error KItems (length xs) n0 h with
+                    | Some r -> r
+                    | None -> newv h ((OList t0), (repeat_seq xs n0)))
+                 | OBytes ->
+                   (match rep_error KByteArray (length xs) n0 h with
+                    | Some r -> r
+                    | None -> newv h (OBytes, (repeat_seq xs n0)))
+                 | _ -> unsupported p h a b)
+              | None -> unsupported p h a b)
+           | VRef m ->
+             (match oget h l with
+              | Some o ->
+                let (o0, xs) = o in
+                (match o0 with
+                 | ODict ->
+                   (match oget h m with
+                    | Some o1 ->
+                      let (o2, ys) = o1 in
+                      (match o2 with
+                       | ODict ->
+                         (match op with
+                          | BitOr ->
+                            newv h (ODict,
+                              (fold_left (fun acc kv ->
+                                dict_put p h acc (fst kv) (snd kv)) (pairs ys)
+                                xs))
+                          | _ -> unsupported p h a b)
+                       | _ -> unsupported p h a b)
+                    | None -> unsupported p h a b)
+                 | OSet ->
+                   (match oget h m with
+                    | Some o1 ->
+                      let (o2, ys) = o1 in
+                      (match o2 with
+                       | OSet ->
+                         let inn = fun x zs -> existsb (veqd p h x) zs in
+                         (match op with
+                          | Sub ->
+                            newv h (OSet,
+                              (filter (fun x -> negb (inn x ys)) xs))
+                          | BitAnd ->
+                            newv h (OSet, (filter (fun x -> inn x ys) xs))
+                          | BitOr -> newv h (OSet, (dedup p h [] (app xs ys)))
+                          | BitXor ->
+                            newv h (OSet,
+                              (app (filter (fun x -> negb (inn x ys)) xs)
+                                (filter (fun y -> negb (inn y xs)) ys)))
+                          | _ -> unsupported p h a b)
+                       | _ -> unsupported p h a b)
+                    | None -> unsupported p h a b)
+                 | _ -> unsupported p h a b)
+              | None -> unsupported p h a b)
+           | _ -> num_arith p h op a b)
+        | VTuple x ->
+          (match b with
+           | VInt n0 ->
+             (match rep_error KItems (length x) n0 h with
+              | Some r -> r
+              | None -> Ok ((VTuple (repeat_seq x n0)), h))
+           | _ -> num_arith p h op a b)
+        | VBytes x ->
+          (match b with
+           | VInt n0 ->
+             (match rep_error KBytes (length x) n0 h with
+              | Some r -> r
+              | None -> Ok ((VBytes (repeat_seq x n0)), h))
+           | _ -> num_arith p h op a b)
+        | _ -> num_arith p h op a b)
+     | BitAnd ->
+       (match a with
+        | VBool x ->
+          (match b with
+           | VBool y -> Ok ((VBool ((&&) x y)), h)
+           | _ -> num_arith p h op a b)
+        | VRef l ->
+          (match b with
+           | VRef m ->
+             (match oget h l with
+              | Some o ->
+                let (o0, xs) = o in
+                (match o0 with
+                 | ODict ->
+                   (match oget h m with
+                    | Some o1 ->
+                      let (o2, ys) = o1 in
+                      (match o2 with
+                       | ODict ->
+                         (match op with
+                          | BitOr ->
+                            newv h (ODict,
+                              (fold_left (fun acc kv ->
+                                dict_put p h acc (fst kv) (snd kv)) (pairs ys)
+                                xs))
+                          | _ -> unsupported p h a b)
+                       | _ -> unsupported p h a b)
+                    | None -> unsupported p h a b)
+                 | OSet ->
+                   (match oget h m with
+                    | Some o1 ->
+                      let (o2, ys) = o1 in
+                      (match o2 with
+                       | OSet ->
+                         let inn = fun x zs -> existsb (veqd p h x) zs in
+                         (match op with
+                          | Sub ->
+                            newv h (OSet,
+                              (filter (fun x -> negb (inn x ys)) xs))
+                          | BitAnd ->
+                            newv h (OSet, (filter (fun x -> inn x ys) xs))
+                          | BitOr -> newv h (OSet, (dedup p h [] (app xs ys)))
+                          | BitXor ->
+                            newv h (OSet,
+                              (app (filter (fun x -> negb (inn x ys)) xs)
+                                (filter (fun y -> negb (inn y xs)) ys)))
+                          | _ -> unsupported p h a b)
+                       | _ -> unsupported p h a b)
+                    | None -> unsupported p h a b)
+                 | _ -> unsupported p h a b)
+              | None -> unsupported p h a b)
+           | _ -> num_arith p h op a b)
+        | _ -> num_arith p h op a b)
+     | BitOr ->
+       (match a with
+        | VBool x ->
+          (match b with
+           | VBool y -> Ok ((VBool ((||) x y)), h)
+           | _ -> num_arith p h op a b)
+        | VRef l ->
+          (match b with
+           | VRef m ->
+             (match oget h l with
+              | Some o ->
+                let (o0, xs) = o in
+                (match o0 with
+                 | ODict ->
+                   (match oget h m with
+                    | Some o1 ->
+                      let (o2, ys) = o1 in
+                      (match o2 with
+                       | ODict ->
+                         (match op with
+                          | BitOr ->
+                            newv h (ODict,
+                              (fold_left (fun acc kv ->
+                                dict_put p h acc (fst kv) (snd kv)) (pairs ys)
+                                xs))
+                          | _ -> unsupported p h a b)
+                       | _ -> unsupported p h a b)
+                    | None -> unsupported p h a b)
+                 | OSet ->
+                   (match oget h m with
+                    | Some o1 ->
+                      let (o2, ys) = o1 in
+                      (match o2 with
+                       | OSet ->
+                         let inn = fun x zs -> existsb (veqd p h x) zs in
+                         (match op with
+                          | Sub ->
+                            newv h (OSet,
+                              (filter (fun x -> negb (inn x ys)) xs))
+                          | BitAnd ->
+                            newv h (OSet, (filter (fun x -> inn x ys) xs))
+                          | BitOr -> newv h (OSet, (dedup p h [] (app xs ys)))
+                          | BitXor ->
+                            newv h (OSet,
+                              (app (filter (fun x -> negb (inn x ys)) xs)
+                                (filter (fun y -> negb (inn y xs)) ys)))
+                          | _ -> unsupported p h a b)
+                       | _ -> unsupported p h a b)
+                    | None -> unsupported p h a b)
+                 | _ -> unsupported p h a b)
+              | None -> unsupported p h a b)
+           | _ -> num_arith p h op a b)
+        | _ -> num_arith p h op a b)
+     | BitXor ->
+       (match a with
+        | VBool x ->
+          (match b with
+           | VBool y -> Ok ((VBool (xorb x y)), h)
+           | _ -> num_arith p h op a b)
+        | VRef l ->
+          (match b with
+           | VRef m ->
+             (match oget h l with
+              | Some o ->
+                let (o0, xs) = o in
+                (match o0 with
+                 | ODict ->
+                   (match oget h m with
+                    | Some o1 ->
+                      let (o2, ys) = o1 in
+                      (match o2 with
+                       | ODict ->
+                         (match op with
+                          | BitOr ->
+                            newv h (ODict,
+                              (fold_left (fun acc kv ->
+                                dict_put p h acc (fst kv) (snd kv)) (pairs ys)
+                                xs))
+                          | _ -> unsupported p h a b)
+                       | _ -> unsupported p h a b)
+                    | None -> unsupported p h a b)
+                 | OSet ->
+                   (match oget h m with
+                    | Some o1 ->
+                      let (o2, ys) = o1 in
+                      (match o2 with
+                       | OSet ->
+                         let inn = fun x zs -> existsb (veqd p h x) zs in
+                         (match op with
+                          | Sub ->
+                            newv h (OSet,
+                              (filter (fun x -> negb (inn x ys)) xs))
+                          | BitAnd ->
+                            newv h (OSet, (filter (fun x -> inn x ys) xs))
+                          | BitOr -> newv h (OSet, (dedup p h [] (app xs ys)))
+                          | BitXor ->
+                            newv h (OSet,
+                              (app (filter (fun x -> negb (inn x ys)) xs)
+                                (filter (fun y -> negb (inn y xs)) ys)))
+                          | _ -> unsupported p h a b)
+                       | _ -> unsupported p h a b)
+                    | None -> unsupported p h a b)
+                 | _ -> unsupported p h a b)
+              | None -> unsupported p h a b)
+           | _ -> num_arith p h op a b)
+        | _ -> num_arith p h op a b)
+     | _ ->
+       (match a with
+        | VRef l ->
+          (match b with
+           | VRef m ->
+             (match oget h l with
+              | Some o ->
+                let (o0, xs) = o in
+                (match o0 with
+                 | ODict ->
+                   (match oget h m with
+                    | Some o1 ->
+                      let (o2, ys) = o1 in
+                      (match o2 with
+                       | ODict ->
+                         (match op with
+                          | BitOr ->
+                            newv h (ODict,
+                              (fold_left (fun acc kv ->
+                                dict_put p h acc (fst kv) (snd kv)) (pairs ys)
+                                xs))
+                          | _ -> unsupported p h a b)
+                       | _ -> unsupported p h a b)
+                    | None -> unsupported p h a b)
+                 | OSet ->
+                   (match oget h m with
+                    | Some o1 ->
+                      let (o2, ys) = o1 in
+                      (match o2 with
+                       | OSet ->
+                         let inn = fun x zs -> existsb (veqd p h x) zs in
+                         (match op with
+                          | Sub ->
+                            newv h (OSet,
+                              (filter (fun x -> negb (inn x ys)) xs))
+                          | BitAnd ->
+                            newv h (OSet, (filter (fun x -> inn x ys) xs))
+                          | BitOr -> newv h (OSet, (dedup p h [] (app xs ys)))
+                          | BitXor ->
+                            newv h (OSet,
+                              (app (filter (fun x -> negb (inn x ys)) xs)
+                                (filter (fun y -> negb (inn y xs)) ys)))
+                          | _ -> unsupported p h a b)
+                       | _ -> unsupported p h a b)
+                    | None -> unsupported p h a b)
+                 | _ -> unsupported p h a b)
+              | None -> unsupported p h a b)
+           | _ -> num_arith p h op a b)
+        | _ -> num_arith p h op a b))
+  | Mod ->
+    (match op with
+     | Add ->
+       (match a with
+        | VStr x ->
+          (match b with
+           | VStr y -> Ok ((VStr (app x y)), h)
+           | _ -> num_arith p h op a b)
+        | VRef l ->
+          (match b with
+           | VRef m ->
+             (match oget h l with
+              | Some o ->
+                let (o0, xs) = o in
+                (match o0 with
+                 | OList t0 ->
+                   (match oget h m with
+                    | Some o1 ->
+                      let (o2, ys) = o1 in
+                      (match o2 with
+                       | OList _ -> newv h ((OList t0), (app xs ys))
+                       | _ -> unsupported p h a b)
+                    | None -> unsupported p h a b)
+                 | _ -> unsupported p h a b)
+              | None -> unsupported p h a b)
+           | _ -> num_arith p h op a b)
+        | VTuple x ->
+          (match b with
+           | VTuple y -> Ok ((VTuple (app x y)), h)
+           | _ -> num_arith p h op a b)
+        | _ -> num_arith p h op a b)
+     | Mult ->
+       (match a with
+        | VInt n0 ->
+          (match b with
+           | VStr x ->
+             (match rep_error (KStr (str_width x)) (length x) n0 h with
+              | Some r -> r
+              | None -> Ok ((VStr (repeat_seq x n0)), h))
+           | VRef l ->
+             (match oget h l with
+              | Some o ->
+                let (o0, xs) = o in
+                (match o0 with
+                 | OList t0 ->
+                   (match rep_error KItems (length xs) n0 h with
+                    | Some r -> r
+                    | None -> newv h ((OList t0), (repeat_seq xs n0)))
+                 | OBytes ->
+                   (match rep_error KByteArray (length xs) n0 h with
+                    | Some r -> r
+                    | None -> newv h (OBytes, (repeat_seq xs n0)))
+                 | _ -> unsupported p h a b)
+              | None -> unsupported p h a b)
+           | VTuple x ->
+             (match rep_error KItems (length x) n0 h with
+              | Some r -> r
+              | None -> Ok ((VTuple (repeat_seq x n0)), h))
+           | VBytes x ->
+             (match rep_error KBytes (length x) n0 h with
+              | Some r -> r
+              | None -> Ok ((VBytes (repeat_seq x n0)), h))
+           | _ -> num_arith p h op a b)
+        | VStr x ->
+          (match b with
+           | VInt n0 ->
+             (match rep_error (KStr (str_width x)) (length x) n0 h with
+              | Some r -> r
+              | None -> Ok ((VStr (repeat_seq x n0)), h))
+           | _ -> num_arith p h op a b)
+        | VRef l ->
+          (match b with
+           | VInt n0 ->
+             (match oget h l with
+              | Some o ->
+                let (o0, xs) = o in
+                (match o0 with
+                 | OList t0 ->
+                   (match rep_error KItems (length xs) n0 h with
+                    | Some r -> r
+                    | None -> newv h ((OList t0), (repeat_seq xs n0)))
+                 | OBytes ->
+                   (match rep_error KByteArray (length xs) n0 h with
+                    | Some r -> r
+                    | None -> newv h (OBytes, (repeat_seq xs n0)))
+                 | _ -> unsupported p h a b)
+              | None -> unsupported p h a b)
+           | VRef m ->
+             (match oget h l with
+              | Some o ->
+                let (o0, xs) = o in
+                (match o0 with
+                 | ODict ->
+                   (match oget h m with
+                    | Some o1 ->
+                      let (o2, ys) = o1 in
+                      (match o2 with
+                       | ODict ->
+                         (match op with
+                          | BitOr ->
+                            newv h (ODict,
+                              (fold_left (fun acc kv ->
+                                dict_put p h acc (fst kv) (snd kv)) (pairs ys)
+                                xs))
+                          | _ -> unsupported p h a b)
+                       | _ -> unsupported p h a b)
+                    | None -> unsupported p h a b)
+                 | OSet ->
+                   (match oget h m with
+                    | Some o1 ->
+                      let (o2, ys) = o1 in
+                      (match o2 with
+                       | OSet ->
+                         let inn = fun x zs -> existsb (veqd p h x) zs in
+                         (match op with
+                          | Sub ->
+                            newv h (OSet,
+                              (filter (fun x -> negb (inn x ys)) xs))
+                          | BitAnd ->
+                            newv h (OSet, (filter (fun x -> inn x ys) xs))
+                          | BitOr -> newv h (OSet, (dedup p h [] (app xs ys)))
+                          | BitXor ->
+                            newv h (OSet,
+                              (app (filter (fun x -> negb (inn x ys)) xs)
+                                (filter (fun y -> negb (inn y xs)) ys)))
+                          | _ -> unsupported p h a b)
+                       | _ -> unsupported p h a b)
+                    | None -> unsupported p h a b)
+                 | _ -> unsupported p h a b)
+              | None -> unsupported p h a b)
+           | _ -> num_arith p h op a b)
+        | VTuple x ->
+          (match b with
+           | VInt n0 ->
+             (match rep_error KItems (length x) n0 h with
+              | Some r -> r
+              | None -> Ok ((VTuple (repeat_seq x n0)), h))
+           | _ -> num_arith p h op a b)
+        | VBytes x ->
+          (match b with
+           | VInt n0 ->
+             (match rep_error KBytes (length x) n0 h with
+              | Some r -> r
+              | None -> Ok ((VBytes (repeat_seq x n0)), h))
+           | _ -> num_arith p h op a b)
+        | _ -> num_arith p h op a b)
+     | BitAnd ->
+       (match a with
+        | VBool x ->
+          (match b with
+           | VBool y -> Ok ((VBool ((&&) x y)), h)
+           | _ -> num_arith p h op a b)
+        | VRef l ->
+          (match b with
+           | VRef m ->
+             (match oget h l with
+              | Some o ->
+                let (o0, xs) = o in
+                (match o0 with
+                 | ODict ->
+                   (match oget h m with
+                    | Some o1 ->
+                      let (o2, ys) = o1 in
+                      (match o2 with
+                       | ODict ->
+                         (match op with
+                          | BitOr ->
+                            newv h (ODict,
+                              (fold_left (fun acc kv ->
+                                dict_put p h acc (fst kv) (snd kv)) (pairs ys)
+                                xs))
+                          | _ -> unsupported p h a b)
+                       | _ -> unsupported p h a b)
+                    | None -> unsupported p h a b)
+                 | OSet ->
+                   (match oget h m with
+                    | Some o1 ->
+                      let (o2, ys) = o1 in
+                      (match o2 with
+                       | OSet ->
+                         let inn = fun x zs -> existsb (veqd p h x) zs in
+                         (match op with
+                          | Sub ->
+                            newv h (OSet,
+                              (filter (fun x -> negb (inn x ys)) xs))
+                          | BitAnd ->
+                            newv h (OSet, (filter (fun x -> inn x ys) xs))
+                          | BitOr -> newv h (OSet, (dedup p h [] (app xs ys)))
+                          | BitXor ->
+                            newv h (OSet,
+                              (app (filter (fun x -> negb (inn x ys)) xs)
+                                (filter (fun y -> negb (inn y xs)) ys)))
+                          | _ -> unsupported p h a b)
+                       | _ -> unsupported p h a b)
+                    | None -> unsupported p h a b)
+                 | _ -> unsupported p h a b)
+              | None -> unsupported p h a b)
+           | _ -> num_arith p h op a b)
+        | _ -> num_arith p h op a b)
+     | BitOr ->
+       (match a with
+        | VBool x ->
+          (match b with
+           | VBool y -> Ok ((VBool ((||) x y)), h)
+           | _ -> num_arith p h op a b)
+        | VRef l ->
+          (match b with
+           | VRef m ->
+             (match oget h l with
+              | Some o ->
+                let (o0, xs) = o in
+                (match o0 with
+                 | ODict ->
+                   (match oget h m with
+                    | Some o1 ->
+                      let (o2, ys) = o1 in
+                      (match o2 with
+                       | ODict ->
+                         (match op with
+                          | BitOr ->
+                            newv h (ODict,
+                              (fold_left (fun acc kv ->
+                                dict_put p h acc (fst kv) (snd kv)) (pairs ys)
+                                xs))
+                          | _ -> unsupported p h a b)
+                       | _ -> unsupported p h a b)
+                    | None -> unsupported p h a b)
+                 | OSet ->
+                   (match oget h m with
+                    | Some o1 ->
+                      let (o2, ys) = o1 in
+                      (match o2 with
+                       | OSet ->
+                         let inn = fun x zs -> existsb (veqd p h x) zs in
+                         (match op with
+                          | Sub ->
+                            newv h (OSet,
+                              (filter (fun x -> negb (inn x ys)) xs))
+                          | BitAnd ->
+                            newv h (OSet, (filter (fun x -> inn x ys) xs))
+                          | BitOr -> newv h (OSet, (dedup p h [] (app xs ys)))
+                          | BitXor ->
+                            newv h (OSet,
+                              (app (filter (fun x -> negb (inn x ys)) xs)
+                                (filter (fun y -> negb (inn y xs)) ys)))
+                          | _ -> unsupported p h a b)
+                       | _ -> unsupported p h a b)
+                    | None -> unsupported p h a b)
+                 | _ -> unsupported p h a b)
+              | None -> unsupported p h a b)
+           | _ -> num_arith p h op a b)
+        | _ -> num_arith p h op a b)
+     | BitXor ->
+       (match a with
+        | VBool x ->
+          (match b with
+           | VBool y -> Ok ((VBool (xorb x y)), h)
+           | _ -> num_arith p h op a b)
+        | VRef l ->
+          (match b with
+           | VRef m ->
+             (match oget h l with
+              | Some o ->
+                let (o0, xs) = o in
+                (match o0 with
+                 | ODict ->
+                   (match oget h m with
+                    | Some o1 ->
+                      let (o2, ys) = o1 in
+                      (match o2 with
+                       | ODict ->
+                         (match op with
+                          | BitOr ->
+                            newv h (ODict,
+                              (fold_left (fun acc kv ->
+                                dict_put p h acc (fst kv) (snd kv)) (pairs ys)
+                                xs))
+                          | _ -> unsupported p h a b)
+                       | _ -> unsupported p h a b)
+                    | None -> unsupported p h a b)
+                 | OSet ->
+                   (match oget h m with
+                    | Some o1 ->
+                      let (o2, ys) = o1 in
+                      (match o2 with
+                       | OSet ->
+                         let inn = fun x zs -> existsb (veqd p h x) zs in
+                         (match op with
+                          | Sub ->
+                            newv h (OSet,
+                              (filter (fun x -> negb (inn x ys)) xs))
+                          | BitAnd ->
+                            newv h (OSet, (filter (fun x -> inn x ys) xs))
+                          | BitOr -> newv h (OSet, (dedup p h [] (app xs ys)))
+                          | BitXor ->
+                            newv h (OSet,
+                              (app (filter (fun x -> negb (inn x ys)) xs)
+                                (filter (fun y -> negb (inn y xs)) ys)))
+                          | _ -> unsupported p h a b)
+                       | _ -> unsupported p h a b)
+                    | None -> unsupported p h a b)
+                 | _ -> unsupported p h a b)
+              | None -> unsupported p h a b)
+           | _ -> num_arith p h op a b)
+        | _ -> num_arith p h op a b)
+     | _ ->
+       (match a with
+        | VRef l ->
+          (match b with
+           | VRef m ->
+             (match oget h l with
+              | Some o ->
+                let (o0, xs) = o in
+                (match o0 with
+                 | ODict ->
+                   (match oget h m with
+                    | Some o1 ->
+                      let (o2, ys) = o1 in
+                      (match o2 with
+                       | ODict ->
+                         (match op with
+                          | BitOr ->
+                            newv h (ODict,
+                              (fold_left (fun acc kv ->
+                                dict_put p h acc (fst kv) (snd kv)) (pairs ys)
+                                xs))
+                          | _ -> unsupported p h a b)
+                       | _ -> unsupported p h a b)
+                    | None -> unsupported p h a b)
+                 | OSet ->
+                   (match oget h m with
+                    | Some o1 ->
+                      let (o2, ys) = o1 in
+                      (match o2 with
+                       | OSet ->
+                         let inn = fun x zs -> existsb (veqd p h x) zs in
+                         (match op with
+                          | Sub ->
+                            newv h (OSet,
+                              (filter (fun x -> negb (inn x ys)) xs))
+                          | BitAnd ->
+                            newv h (OSet, (filter (fun x -> inn x ys) xs))
+                          | BitOr -> newv h (OSet, (dedup p h [] (app xs ys)))
+                          | BitXor ->
+                            newv h (OSet,
+                              (app (filter (fun x -> negb (inn x ys)) xs)
+                                (filter (fun y -> negb (inn y xs)) ys)))
+                          | _ -> unsupported p h a b)
+                       | _ -> unsupported p h a b)
+                    | None -> unsupported p h a b)
+                 | _ -> unsupported p h a b)
+              | None -> unsupported p h a b)
+           | _ -> num_arith p h op a b)
+        | _ -> num_arith p h op a b))
+  | Pow ->
+    (match op with
+     | Add ->
+       (match a with
+        | VStr x ->
+          (match b with
+           | VStr y -> Ok ((VStr (app x y)), h)
+           | _ -> num_arith p h op a b)
+        | VRef l ->
+          (match b with
+           | VRef m ->
+             (match oget h l with
+              | Some o ->
+                let (o0, xs) = o in
+                (match o0 with
+                 | OList t0 ->
+                   (match oget h m with
+                    | Some o1 ->
+                      let (o2, ys) = o1 in
+                      (match o2 with
+                       | OList _ -> newv h ((OList t0), (app xs ys))
+                       | _ -> unsupported p h a b)
+                    | None -> unsupported p h a b)
+                 | _ -> unsupported p h a b)
+              | None -> unsupported p h a b)
+           | _ -> num_arith p h op a b)
+        | VTuple x ->
+          (match b with
+           | VTuple y -> Ok ((VTuple (app x y)), h)
+           | _ -> num_arith p h op a b)
+        | _ -> num_arith p h op a b)
+     | Mult ->
+       (match a with
+        | VInt n0 ->
+          (match b with
+           | VStr x ->
+             (match rep_error (KStr (str_width x)) (length x) n0 h with
+              | Some r -> r
+              | None -> Ok ((VStr (repeat_seq x n0)), h))
+           | VRef l ->
+             (match oget h l with
+              | Some o ->
+                let (o0, xs) = o in
+                (match o0 with
+                 | OList t0 ->
+                   (match rep_error KItems (length xs) n0 h with
+                    | Some r -> r
+                    | None -> newv h ((OList t0), (repeat_seq xs n0)))
+                 | OBytes ->
+                   (match rep_error KByteArray (length xs) n0 h with
+                    | Some r -> r
+                    | None -> newv h (OBytes, (repeat_seq xs n0)))
+                 | _ -> unsupported p h a b)
+              | None -> unsupported p h a b)
+           | VTuple x ->
+             (match rep_error KItems (length x) n0 h with
+              | Some r -> r
+              | None -> Ok ((VTuple (repeat_seq x n0)), h))
+           | VBytes x ->
+             (match rep_error KBytes (length x) n0 h with
+              | Some r -> r
+              | None -> Ok ((VBytes (repeat_seq x n0)), h))
+           | _ -> num_arith p h op a b)
+        | VStr x ->
+          (match b with
+           | VInt n0 ->
+             (match rep_error (KStr (str_width x)) (length x) n0 h with
+              | Some r -> r
+              | None -> Ok ((VStr (repeat_seq x n0)), h))
+           | _ -> num_arith p h op a b)
+        | VRef l ->
+          (match b with
+           | VInt n0 ->
+             (match oget h l with
+              | Some o ->
+                let (o0, xs) = o in
+                (match o0 with
+                 | OList t0 ->
+                   (match rep_error KItems (length xs) n0 h with
+                    | Some r -> r
+                    | None -> newv h ((OList t0), (repeat_seq xs n0)))
+                 | OBytes ->
+                   (match rep_error KByteArray (length xs) n0 h with
+                    | Some r -> r
+                    | None -> newv h (OBytes, (repeat_seq xs n0)))
+                 | _ -> unsupported p h a b)
+              | None -> unsupported p h a b)
+           | VRef m ->
+             (match oget h l with
+              | Some o ->
+                let (o0, xs) = o in
+                (match o0 with
+                 | ODict ->
+                   (match oget h m with
+                    | Some o1 ->
+                      let (o2, ys) = o1 in
+                      (match o2 with
+                       | ODict ->
+                         (match op with
+                          | BitOr ->
+                            newv h (ODict,
+                              (fold_left (fun acc kv ->
+                                dict_put p h acc (fst kv) (snd kv)) (pairs ys)
+                                xs))
+                          | _ -> unsupported p h a b)
+                       | _ -> unsupported p h a b)
+                    | None -> unsupported p h a b)
+                 | OSet ->
+                   (match oget h m with
+                    | Some o1 ->
+                      let (o2, ys) = o1 in
+                      (match o2 with
+                       | OSet ->
+                         let inn = fun x zs -> existsb (veqd p h x) zs in
+                         (match op with
+                          | Sub ->
+                            newv h (OSet,
+                              (filter (fun x -> negb (inn x ys)) xs))
+                          | BitAnd ->
+                            newv h (OSet, (filter (fun x -> inn x ys) xs))
+                          | BitOr -> newv h (OSet, (dedup p h [] (app xs ys)))
+                          | BitXor ->
+                            newv h (OSet,
+                              (app (filter (fun x -> negb (inn x ys)) xs)
+                                (filter (fun y -> negb (inn y xs)) ys)))
+                          | _ -> unsupported p h a b)
+                       | _ -> unsupported p h a b)
+                    | None -> unsupported p h a b)
+                 | _ -> unsupported p h a b)
+              | None -> unsupported p h a b)
+           | _ -> num_arith p h op a b)
+        | VTuple x ->
+          (match b with
+           | VInt n0 ->
+             (match rep_error KItems (length x) n0 h with
+              | Some r -> r
+              | None -> Ok ((VTuple (repeat_seq x n0)), h))
+           | _ -> num_arith p h op a b)
+        | VBytes x ->
+          (match b with
+           | VInt n0 ->
+             (match rep_error KBytes (length x) n0 h with
+              | Some r -> r
+              | None -> Ok ((VBytes (repeat_seq x n0)), h))
+           | _ -> num_arith p h op a b)
+        | _ -> num_arith p h op a b)
+     | BitAnd ->
+       (match a with
+        | VBool x ->
+          (match b with
+           | VBool y -> Ok ((VBool ((&&) x y)), h)
+           | _ -> num_arith p h op a b)
+        | VRef l ->
+          (match b with
+           | VRef m ->
+             (match oget h l with
+              | Some o ->
+                let (o0, xs) = o in
+                (match o0 with
+                 | ODict ->
+                   (match oget h m with
+                    | Some o1 ->
+                      let (o2, ys) = o1 in
+                      (match o2 with
+                       | ODict ->
+                         (match op with
+                          | BitOr ->
+                            newv h (ODict,
+                              (fold_left (fun acc kv ->
+                                dict_put p h acc (fst kv) (snd kv)) (pairs ys)
+                                xs))
+                          | _ -> unsupported p h a b)
+                       | _ -> unsupported p h a b)
+                    | None -> unsupported p h a b)
+                 | OSet ->
+                   (match oget h m with
+                    | Some o1 ->
+                      let (o2, ys) = o1 in
+                      (match o2 with
+                       | OSet ->
+                         let inn = fun x zs -> existsb (veqd p h x) zs in
+                         (match op with
+                          | Sub ->
+                            newv h (OSet,
+                              (filter (fun x -> negb (inn x ys)) xs))
+                          | BitAnd ->
+                            newv h (OSet, (filter (fun x -> inn x ys) xs))
+                          | BitOr -> newv h (OSet, (dedup p h [] (app xs ys)))
+                          | BitXor ->
+                            newv h (OSet,
+                              (app (filter (fun x -> negb (inn x ys)) xs)
+                                (filter (fun y -> negb (inn y xs)) ys)))
+                          | _ -> unsupported p h a b)
+                       | _ -> unsupported p h a b)
+                    | None -> unsupported p h a b)
+                 | _ -> unsupported p h a b)
+              | None -> unsupported p h a b)
+           | _ -> num_arith p h op a b)
+        | _ -> num_arith p h op a b)
+     | BitOr ->
+       (match a with
+        | VBool x ->
+          (match b with
+           | VBool y -> Ok ((VBool ((||) x y)), h)
+           | _ -> num_arith p h op a b)
+        | VRef l ->
+          (match b with
+           | VRef m ->
+             (match oget h l with
+              | Some o ->
+                let (o0, xs) = o in
+                (match o0 with
+                 | ODict ->
+                   (match oget h m with
+                    | Some o1 ->
+                      let (o2, ys) = o1 in
+                      (match o2 with
+                       | ODict ->
+                         (match op with
+                          | BitOr ->
+                            newv h (ODict,
+                              (fold_left (fun acc kv ->
+                                dict_put p h acc (fst kv) (snd kv)) (pairs ys)
+                                xs))
+                          | _ -> unsupported p h a b)
+                       | _ -> unsupported p h a b)
+                    | None -> unsupported p h a b)
+                 | OSet ->
+                   (match oget h m with
+                    | Some o1 ->
+                      let (o2, ys) = o1 in
+                      (match o2 with
+                       | OSet ->
+                         let inn = fun x zs -> existsb (veqd p h x) zs in
+                         (match op with
+                          | Sub ->
+                            newv h (OSet,
+                              (filter (fun x -> negb (inn x ys)) xs))
+                          | BitAnd ->
+                            newv h (OSet, (filter (fun x -> inn x ys) xs))
+                          | BitOr -> newv h (OSet, (dedup p h [] (app xs ys)))
+                          | BitXor ->
+                            newv h (OSet,
+                              (app (filter (fun x -> negb (inn x ys)) xs)
+                                (filter (fun y -> negb (inn y xs)) ys)))
+                          | _ -> unsupported p h a b)
+                       | _ -> unsupported p h a b)
+                    | None -> unsupported p h a b)
+                 | _ -> unsupported p h a b)
+              | None -> unsupported p h a b)
+           | _ -> num_arith p h op a b)
+        | _ -> num_arith p h op a b)
+     | BitXor ->
+       (match a with
+        | VBool x ->
+          (match b with
+           | VBool y -> Ok ((VBool (xorb x y)), h)
+           | _ -> num_arith p h op a b)
+        | VRef l ->
+          (match b with
+           | VRef m ->
+             (match oget h l with
+              | Some o ->
+                let (o0, xs) = o in
+                (match o0 with
+                 | ODict ->
+                   (match oget h m with
+                    | Some o1 ->
+                      let (o2, ys) = o1 in
+                      (match o2 with
+                       | ODict ->
+                         (match op with
+                          | BitOr ->
+                            newv h (ODict,
+                              (fold_left (fun acc kv ->
+                                dict_put p h acc (fst kv) (snd kv)) (pairs ys)
+                                xs))
+                          | _ -> unsupported p h a b)
+                       | _ -> unsupported p h a b)
+                    | None -> unsupported p h a b)
+                 | OSet ->
+                   (match oget h m with
+                    | Some o1 ->
+                      let (o2, ys) = o1 in
+                      (match o2 with
+                       | OSet ->
+                         let inn = fun x zs -> existsb (veqd p h x) zs in
+                         (match op with
+                          | Sub ->
+                            newv h (OSet,
+                              (filter (fun x -> negb (inn x ys)) xs))
+                          | BitAnd ->
+                            newv h (OSet, (filter (fun x -> inn x ys) xs))
+                          | BitOr -> newv h (OSet, (dedup p h [] (app xs ys)))
+                          | BitXor ->
+                            newv h (OSet,
+                              (app (filter (fun x -> negb (inn x ys)) xs)
+                                (filter (fun y -> negb (inn y xs)) ys)))
+                          | _ -> unsupported p h a b)
+                       | _ -> unsupported p h a b)
+                    | None -> unsupported p h a b)
+                 | _ -> unsupported p h a b)
+              | None -> unsupported p h a b)
+           | _ -> num_arith p h op a b)
+        | _ -> num_arith p h op a b)
+     | _ ->
+       (match a with
+        | VRef l ->
+          (match b with
+           | VRef m ->
+             (match oget h l with
+              | Some o ->
+                let (o0, xs) = o in
+                (match o0 with
+                 | ODict ->
+                   (match oget h m with
+                    | Some o1 ->
+                      let (o2, ys) = o1 in
+                      (match o2 with
+                       | ODict ->
+                         (match op with
+                          | BitOr ->
+                            newv h (ODict,
+                              (fold_left (fun acc kv ->
+                                dict_put p h acc (fst kv) (snd kv)) (pairs ys)
+                                xs))
+                          | _ -> unsupported p h a b)
+                       | _ -> unsupported p h a b)
+                    | None -> unsupported p h a b)
+                 | OSet ->
+                   (match oget h m with
+                    | Some o1 ->
+                      let (o2, ys) = o1 in
+                      (match o2 with
+                       | OSet ->
+                         let inn = fun x zs -> existsb (veqd p h x) zs in
+                         (match op with
+                          | Sub ->
+                            newv h (OSet,
+                              (filter (fun x -> negb (inn x ys)) xs))
+                          | BitAnd ->
+                            newv h (OSet, (filter (fun x -> inn x ys) xs))
+                          | BitOr -> newv h (OSet, (dedup p h [] (app xs ys)))
+                          | BitXor ->
+                            newv h (OSet,
+                              (app (filter (fun x -> negb (inn x ys)) xs)
+                                (filter (fun y -> negb (inn y xs)) ys)))
+                          | _ -> unsupported p h a b)
+                       | _ -> unsupported p h a b)
+                    | None -> unsupported p h a b)
+                 | _ -> unsupported p h a b)
+              | None -> unsupported p h a b)
+           | _ -> num_arith p h op a b)
+        | _ -> num_arith p h op a b))
+  | LShift ->
+    (match op with
+     | Add ->
+       (match a with
+        | VStr x ->
+          (match b with
+           | VStr y -> Ok ((VStr (app x y)), h)
+           | _ -> num_arith p h op a b)
+        | VRef l ->
+          (match b with
+           | VRef m ->
+             (match oget h l with
+              | Some o ->
+                let (o0, xs) = o in
+                (match o0 with
+                 | OList t0 ->
+                   (match oget h m with
+                    | Some o1 ->
+                      let (o2, ys) = o1 in
+                      (match o2 with
+                       | OList _ -> newv h ((OList t0), (app xs ys))
+                       | _ -> unsupported p h a b)
+                    | None -> unsupported p h a b)
+                 | _ -> unsupported p h a b)
+              | None -> unsupported p h a b)
+           | _ -> num_arith p h op a b)
+        | VTuple x ->
+          (match b with
+           | VTuple y -> Ok ((VTuple (app x y)), h)
+           | _ -> num_arith p h op a b)
+        | _ -> num_arith p h op a b)
+     | Mult ->
+       (match a with
+        | VInt n0 ->
+          (match b with
+           | VStr x ->
+             (match rep_error (KStr (str_width x)) (length x) n0 h with
+              | Some r -> r
+              | None -> Ok ((VStr (repeat_seq x n0)), h))
+           | VRef l ->
+             (match oget h l with
+              | Some o ->
+                let (o0, xs) = o in
+                (match o0 with
+                 | OList t0 ->
+                   (match rep_error KItems (length xs) n0 h with
+                    | Some r -> r
+                    | None -> newv h ((OList t0), (repeat_seq xs n0)))
+                 | OBytes ->
+                   (match rep_error KByteArray (length xs) n0 h with
+                    | Some r -> r
+                    | None -> newv h (OBytes, (repeat_seq xs n0)))
+                 | _ -> unsupported p h a b)
+              | None -> unsupported p h a b)
+           | VTuple x ->
+             (match rep_error KItems (length x) n0 h with
+              | Some r -> r
+              | None -> Ok ((VTuple (repeat_seq x n0)), h))
+           | VBytes x ->
+             (match rep_error KBytes (length x) n0 h with
+              | Some r -> r
+              | None -> Ok ((VBytes (repeat_seq x n0)), h))
+           | _ -> num_arith p h op a b)
+        | VStr x ->
+          (match b with
+           | VInt n0 ->
+             (match rep_error (KStr (str_width x)) (length x) n0 h with
+              | Some r -> r
+              | None -> Ok ((VStr (repeat_seq x n0)), h))
+           | _ -> num_arith p h op a b)
+        | VRef l ->
+          (match b with
+           | VInt n0 ->
+             (match oget h l with
+              | Some o ->
+                let (o0, xs) = o in
+                (match o0 with
+                 | OList t0 ->
+                   (match rep_error KItems (length xs) n0 h with
+                    | Some r -> r
+                    | None -> newv h ((OList t0), (repeat_seq xs n0)))
+                 | OBytes ->
+                   (match rep_error KByteArray (length xs) n0 h with
+                    | Some r -> r
+                    | None -> newv h (OBytes, (repeat_seq xs n0)))
+                 | _ -> unsupported p h a b)
+              | None -> unsupported p h a b)
+           | VRef m ->
+             (match oget h l with
+              | Some o ->
+                let (o0, xs) = o in
+                (match o0 with
+                 | ODict ->
+                   (match oget h m with
+                    | Some o1 ->
+                      let (o2, ys) = o1 in
+                      (match o2 with
+                       | ODict ->
+                         (match op with
+                          | BitOr ->
+                            newv h (ODict,
+                              (fold_left (fun acc kv ->
+                                dict_put p h acc (fst kv) (snd kv)) (pairs ys)
+                                xs))
+                          | _ -> unsupported p h a b)
+                       | _ -> unsupported p h a b)
+                    | None -> unsupported p h a b)
+                 | OSet ->
+                   (match oget h m with
+                    | Some o1 ->
+                      let (o2, ys) = o1 in
+                      (match o2 with
+                       | OSet ->
+                         let inn = fun x zs -> existsb (veqd p h x) zs in
+                         (match op with
+                          | Sub ->
+                            newv h (OSet,
+                              (filter (fun x -> negb (inn x ys)) xs))
+                          | BitAnd ->
+                            newv h (OSet, (filter (fun x -> inn x ys) xs))
+                          | BitOr -> newv h (OSet, (dedup p h [] (app xs ys)))
+                          | BitXor ->
+                            newv h (OSet,
+                              (app (filter (fun x -> negb (inn x ys)) xs)
+                                (filter (fun y -> negb (inn y xs)) ys)))
+                          | _ -> unsupported p h a b)
+                       | _ -> unsupported p h a b)
+                    | None -> unsupported p h a b)
+                 | _ -> unsupported p h a b)
+              | None -> unsupported p h a b)
+           | _ -> num_arith p h op a b)
+        | VTuple x ->
+          (match b with
+           | VInt n0 ->
+             (match rep_error KItems (length x) n0 h with
+              | Some r -> r
+              | None -> Ok ((VTuple (repeat_seq x n0)), h))
+           | _ -> num_arith p h op a b)
+        | VBytes x ->
+          (match b with
+           | VInt n0 ->
+             (match rep_error KBytes (length x) n0 h with
+              | Some r -> r
+              | None -> Ok ((VBytes (repeat_seq x n0)), h))
+           | _ -> num_arith p h op a b)
+        | _ -> num_arith p h op a b)
+     | BitAnd ->
+       (match a with
+        | VBool x ->
+          (match b with
+           | VBool y -> Ok ((VBool ((&&) x y)), h)
+           | _ -> num_arith p h op a b)
+        | VRef l ->
+          (match b with
+           | VRef m ->
+             (match oget h l with
+              | Some o ->
+                let (o0, xs) = o in
+                (match o0 with
+                 | ODict ->
+                   (match oget h m with
+                    | Some o1 ->
+                      let (o2, ys) = o1 in
+                      (match o2 with
+                       | ODict ->
+                         (match op with
+                          | BitOr ->
+                            newv h (ODict,
+                              (fold_left (fun acc kv ->
+                                dict_put p h acc (fst kv) (snd kv)) (pairs ys)
+                                xs))
+                          | _ -> unsupported p h a b)
+                       | _ -> unsupported p h a b)
+                    | None -> unsupported p h a b)
+                 | OSet ->
+                   (match oget h m with
+                    | Some o1 ->
+                      let (o2, ys) = o1 in
+                      (match o2 with
+                       | OSet ->
+                         let inn = fun x zs -> existsb (veqd p h x) zs in
+                         (match op with
+                          | Sub ->
+                            newv h (OSet,
+                              (filter (fun x -> negb (inn x ys)) xs))
+                          | BitAnd ->
+                            newv h (OSet, (filter (fun x -> inn x ys) xs))
+                          | BitOr -> newv h (OSet, (dedup p h [] (app xs ys)))
+                          | BitXor ->
+                            newv h (OSet,
+                              (app (filter (fun x -> negb (inn x ys)) xs)
+                                (filter (fun y -> negb (inn y xs)) ys)))
+                          | _ -> unsupported p h a b)
+                       | _ -> unsupported p h a b)
+                    | None -> unsupported p h a b)
+                 | _ -> unsupported p h a b)
+              | None -> unsupported p h a b)
+           | _ -> num_arith p h op a b)
+        | _ -> num_arith p h op a b)
+     | BitOr ->
+       (match a with
+        | VBool x ->
+          (match b with
+           | VBool y -> Ok ((VBool ((||) x y)), h)
+           | _ -> num_arith p h op a b)
+        | VRef l ->
+          (match b with
+           | VRef m ->
+             (match oget h l with
+              | Some o ->
+                let (o0, xs) = o in
+                (match o0 with
+                 | ODict ->
+                   (match oget h m with
+                    | Some o1 ->
+                      let (o2, ys) = o1 in
+                      (match o2 with
+                       | ODict ->
+                         (match op with
+                          | BitOr ->
+                            newv h (ODict,
+                              (fold_left (fun acc kv ->
+                                dict_put p h acc (fst kv) (snd kv)) (pairs ys)
+                                xs))
+                          | _ -> unsupported p h a b)
+                       | _ -> unsupported p h a b)
+                    | None -> unsupported p h a b)
+                 | OSet ->
+                   (match oget h m with
+                    | Some o1 ->
+                      let (o2, ys) = o1 in
+                      (match o2 with
+                       | OSet ->
+                         let inn = fun x zs -> existsb (veqd p h x) zs in
+                         (match op with
+                          | Sub ->
+                            newv h (OSet,
+                              (filter (fun x -> negb (inn x ys)) xs))
+                          | BitAnd ->
+                            newv h (OSet, (filter (fun x -> inn x ys) xs))
+                          | BitOr -> newv h (OSet, (dedup p h [] (app xs ys)))
+                          | BitXor ->
+                            newv h (OSet,
+                              (app (filter (fun x -> negb (inn x ys)) xs)
+                                (filter (fun y -> negb (inn y xs)) ys)))
+                          | _ -> unsupported p h a b)
+                       | _ -> unsupported p h a b)
+                    | None -> unsupported p h a b)
+                 | _ -> unsupported p h a b)
+              | None -> unsupported p h a b)
+           | _ -> num_arith p h op a b)
+        | _ -> num_arith p h op a b)
+     | BitXor ->
+       (match a with
+        | VBool x ->
+          (match b with
+           | VBool y -> Ok ((VBool (xorb x y)), h)
+           | _ -> num_arith p h op a b)
+        | VRef l ->
+          (match b with
+           | VRef m ->
+             (match oget h l with
+              | Some o ->
+                let (o0, xs) = o in
+                (match o0 with
+                 | ODict ->
+                   (match oget h m with
+                    | Some o1 ->
+                      let (o2, ys) = o1 in
+                      (match o2 with
+                       | ODict ->
+                         (match op with
+                          | BitOr ->
+                            newv h (ODict,
+                              (fold_left (fun acc kv ->
+                                dict_put p h acc (fst kv) (snd kv)) (pairs ys)
+                                xs))
+                          | _ -> unsupported p h a b)
+                       | _ -> unsupported p h a b)
+                    | None -> unsupported p h a b)
+                 | OSet ->
+                   (match oget h m with
+                    | Some o1 ->
+                      let (o2, ys) = o1 in
+                      (match o2 with
+                       | OSet ->
+                         let inn = fun x zs -> existsb (veqd p h x) zs in
+                         (match op with
+                          | Sub ->
+                            newv h (OSet,
+                              (filter (fun x -> negb (inn x ys)) xs))
+                          | BitAnd ->
+                            newv h (OSet, (filter (fun x -> inn x ys) xs))
+                          | BitOr -> newv h (OSet, (dedup p h [] (app xs ys)))
+                          | BitXor ->
+                            newv h (OSet,
+                              (app (filter (fun x -> negb (inn x ys)) xs)
+                                (filter (fun y -> negb (inn y xs)) ys)))
+                          | _ -> unsupported p h a b)
+                       | _ -> unsupported p h a b)
+                    | None -> unsupported p h a b)
+                 | _ -> unsupported p h a b)
+              | None -> unsupported p h a b)
+           | _ -> num_arith p h op a b)
+        | _ -> num_arith p h op a b)
+     | _ ->
+       (match a with
+        | VRef l ->
+          (match b with
+           | VRef m ->
+             (match oget h l with
+              | Some o ->
+                let (o0, xs) = o in
+                (match o0 with
+                 | ODict ->
+                   (match oget h m with
+                    | Some o1 ->
+                      let (o2, ys) = o1 in
+                      (match o2 with
+                       | ODict ->
+                         (match op with
+                          | BitOr ->
+                            newv h (ODict,
+                              (fold_left (fun acc kv ->
+                                dict_put p h acc (fst kv) (snd kv)) (pairs ys)
+                                xs))
+                          | _ -> unsupported p h a b)
+                       | _ -> unsupported p h a b)
+                    | None -> unsupported p h a b)
+                 | OSet ->
+                   (match oget h m with
+                    | Some o1 ->
+                      let (o2, ys) = o1 in
+                      (match o2 with
+                       | OSet ->
+                         let inn = fun x zs -> existsb (veqd p h x) zs in
+                         (match op with
+                          | Sub ->
+                            newv h (OSet,
+                              (filter (fun x -> negb (inn x ys)) xs))
+                          | BitAnd ->
+                            newv h (OSet, (filter (fun x -> inn x ys) xs))
+                          | BitOr -> newv h (OSet, (dedup p h [] (app xs ys)))
+                          | BitXor ->
+                            newv h (OSet,
+                              (app (filter (fun x -> negb (inn x ys)) xs)
+                                (filter (fun y -> negb (inn y xs)) ys)))
+                          | _ -> unsupported p h a b)
+                       | _ -> unsupported p h a b)
+                    | None -> unsupported p h a b)
+                 | _ -> unsupported p h a b)
+              | None -> unsupported p h a b)
+           | _ -> num_arith p h op a b)
+        | _ -> num_arith p h op a b))
+  | RShift ->
+    (match op with
+     | Add ->
+       (match a with
+        | VStr x ->
+          (match b with
+           | VStr y -> Ok ((VStr (app x y)), h)
+           | _ -> num_arith p h op a b)
+        | VRef l ->
+          (match b with
+           | VRef m ->
+             (match oget h l with
+              | Some o ->
+                let (o0, xs) = o in
+                (match o0 with
+                 | OList t0 ->
+                   (match oget h m with
+                    | Some o1 ->
+                      let (o2, ys) = o1 in
+                      (match o2 with
+                       | OList _ -> newv h ((OList t0), (app xs ys))
+                       | _ -> unsupported p h a b)
+                    | None -> unsupported p h a b)
+                 | _ -> unsupported p h a b)
+              | None -> unsupported p h a b)
+           | _ -> num_arith p h op a b)
+        | VTuple x ->
+          (match b with
+           | VTuple y -> Ok ((VTuple (app x y)), h)
+           | _ -> num_arith p h op a b)
+        | _ -> num_arith p h op a b)
+     | Mult ->
+       (match a with
+        | VInt n0 ->
+          (match b with
+           | VStr x ->
+             (match rep_error (KStr (str_width x)) (length x) n0 h with
+              | Some r -> r
+              | None -> Ok ((VStr (repeat_seq x n0)), h))
+           | VRef l ->
+             (match oget h l with
+              | Some o ->
+                let (o0, xs) = o in
+                (match o0 with
+                 | OList t0 ->
+                   (match rep_error KItems (length xs) n0 h with
+                    | Some r -> r
+                    | None -> newv h ((OList t0), (repeat_seq xs n0)))
+                 | OBytes ->
+                   (match rep_error KByteArray (length xs) n0 h with
+                    | Some r -> r
+                    | None -> newv h (OBytes, (repeat_seq xs n0)))
+                 | _ -> unsupported p h a b)
+              | None -> unsupported p h a b)
+           | VTuple x ->
+             (match rep_error KItems (length x) n0 h with
+              | Some r -> r
+              | None -> Ok ((VTuple (repeat_seq x n0)), h))
+           | VBytes x ->
+             (match rep_error KBytes (length x) n0 h with
+              | Some r -> r
+              | None -> Ok ((VBytes (repeat_seq x n0)), h))
+           | _ -> num_arith p h op a b)
+        | VStr x ->
+          (match b with
+           | VInt n0 ->
+             (match rep_error (KStr (str_width x)) (length x) n0 h with
+              | Some r -> r
+              | None -> Ok ((VStr (repeat_seq x n0)), h))
+           | _ -> num_arith p h op a b)
+        | VRef l ->
+          (match b with
+           | VInt n0 ->
+             (match oget h l with
+              | Some o ->
+                let (o0, xs) = o in
+                (match o0 with
+                 | OList t0 ->
+                   (match rep_error KItems (length xs) n0 h with
+                    | Some r -> r
+                    | None -> newv h ((OList t0), (repeat_seq xs n0)))
+                 | OBytes ->
+                   (match rep_error KByteArray (length xs) n0 h with
+                    | Some r -> r
+                    | None -> newv h (OBytes, (repeat_seq xs n0)))
+                 | _ -> unsupported p h a b)
+              | None -> unsupported p h a b)
+           | VRef m ->
+             (match oget h l with
+              | Some o ->
+                let (o0, xs) = o in
+                (match o0 with
+                 | ODict ->
+                   (match oget h m with
+                    | Some o1 ->
+                      let (o2, ys) = o1 in
+                      (match o2 with
+                       | ODict ->
+                         (match op with
+                          | BitOr ->
+                            newv h (ODict,
+                              (fold_left (fun acc kv ->
+                                dict_put p h acc (fst kv) (snd kv)) (pairs ys)
+                                xs))
+                          | _ -> unsupported p h a b)
+                       | _ -> unsupported p h a b)
+                    | None -> unsupported p h a b)
+                 | OSet ->
+                   (match oget h m with
+                    | Some o1 ->
+                      let (o2, ys) = o1 in
+                      (match o2 with
+                       | OSet ->
+                         let inn = fun x zs -> existsb (veqd p h x) zs in
+                         (match op with
+                          | Sub ->
+                            newv h (OSet,
+                              (filter (fun x -> negb (inn x ys)) xs))
+                          | BitAnd ->
+                            newv h (OSet, (filter (fun x -> inn x ys) xs))
+                          | BitOr -> newv h (OSet, (dedup p h [] (app xs ys)))
+                          | BitXor ->
+                            newv h (OSet,
+                              (app (filter (fun x -> negb (inn x ys)) xs)
+                                (filter (fun y -> negb (inn y xs)) ys)))
+                          | _ -> unsupported p h a b)
+                       | _ -> unsupported p h a b)
+                    | None -> unsupported p h a b)
+                 | _ -> unsupported p h a b)
+              | None -> unsupported p h a b)
+           | _ -> num_arith p h op a b)
+        | VTuple x ->
+          (match b with
+           | VInt n0 ->
+             (match rep_error KItems (length x) n0 h with
+              | Some r -> r
+              | None -> Ok ((VTuple (repeat_seq x n0)), h))
+           | _ -> num_arith p h op a b)
+        | VBytes x ->
+          (match b with
+           | VInt n0 ->
+             (match rep_error KBytes (length x) n0 h with
+              | Some r -> r
+              | None -> Ok ((VBytes (repeat_seq x n0)), h))
+           | _ -> num_arith p h op a b)
+        | _ -> num_arith p h op a b)
+     | BitAnd ->
+       (match a with
+        | VBool x ->
+          (match b with
+           | VBool y -> Ok ((VBool ((&&) x y)), h)
+           | _ -> num_arith p h op a b)
+        | VRef l ->
+          (match b with
+           | VRef m ->
+             (match oget h l with
+              | Some o ->
+                let (o0, xs) = o in
+                (match o0 with
+                 | ODict ->
+                   (match oget h m with
+                    | Some o1 ->
+                      let (o2, ys) = o1 in
+                      (match o2 with
+                       | ODict ->
+                         (match op with
+                          | BitOr ->
+                            newv h (ODict,
+                              (fold_left (fun acc kv ->
+                                dict_put p h acc (fst kv) (snd kv)) (pairs ys)
+                                xs))
+                          | _ -> unsupported p h a b)
+                       | _ -> unsupported p h a b)
+                    | None -> unsupported p h a b)
+                 | OSet ->
+                   (match oget h m with
+                    | Some o1 ->
+                      let (o2, ys) = o1 in
+                      (match o2 with
+                       | OSet ->
+                         let inn = fun x zs -> existsb (veqd p h x) zs in
+                         (match op with
+                          | Sub ->
+                            newv h (OSet,
+                              (filter (fun x -> negb (inn x ys)) xs))
+                          | BitAnd ->
+                            newv h (OSet, (filter (fun x -> inn x ys) xs))
+                          | BitOr -> newv h (OSet, (dedup p h [] (app xs ys)))
+                          | BitXor ->
+                            newv h (OSet,
+                              (app (filter (fun x -> negb (inn x ys)) xs)
+                                (filter (fun y -> negb (inn y xs)) ys)))
+                          | _ -> unsupported p h a b)
+                       | _ -> unsupported p h a b)
+                    | None -> unsupported p h a b)
+                 | _ -> unsupported p h a b)
+              | None -> unsupported p h a b)
+           | _ -> num_arith p h op a b)
+        | _ -> num_arith p h op a b)
+     | BitOr ->
+       (match a with
+        | VBool x ->
+          (match b with
+           | VBool y -> Ok ((VBool ((||) x y)), h)
+           | _ -> num_arith p h op a b)
+        | VRef l ->
+          (match b with
+           | VRef m ->
+             (match oget h l with
+              | Some o ->
+                let (o0, xs) = o in
+                (match o0 with
+                 | ODict ->
+                   (match oget h m with
+                    | Some o1 ->
+                      let (o2, ys) = o1 in
+                      (match o2 with
+                       | ODict ->
+                         (match op with
+                          | BitOr ->
+                            newv h (ODict,
+                              (fold_left (fun acc kv ->
+                                dict_put p h acc (fst kv) (snd kv)) (pairs ys)
+                                xs))
+                          | _ -> unsupported p h a b)
+                       | _ -> unsupported p h a b)
+                    | None -> unsupported p h a b)
+                 | OSet ->
+                   (match oget h m with
+                    | Some o1 ->
+                      let (o2, ys) = o1 in
+                      (match o2 with
+                       | OSet ->
+                         let inn = fun x zs -> existsb (veqd p h x) zs in
+                         (match op with
+                          | Sub ->
+                            newv h (OSet,
+                              (filter (fun x -> negb (inn x ys)) xs))
+                          | BitAnd ->
+                            newv h (OSet, (filter (fun x -> inn x ys) xs))
+                          | BitOr -> newv h (OSet, (dedup p h [] (app xs ys)))
+                          | BitXor ->
+                            newv h (OSet,
+                              (app (filter (fun x -> negb (inn x ys)) xs)
+                                (filter (fun y -> negb (inn y xs)) ys)))
+                          | _ -> unsupported p h a b)
+                       | _ -> unsupported p h a b)
+                    | None -> unsupported p h a b)
+                 | _ -> unsupported p h a b)
+              | None -> unsupported p h a b)
+           | _ -> num_arith p h op a b)
+        | _ -> num_arith p h op a b)
+     | BitXor ->
+       (match a with
+        | VBool x ->
+          (match b with
+           | VBool y -> Ok ((VBool (xorb x y)), h)
+           | _ -> num_arith p h op a b)
+        | VRef l ->
+          (match b with
+           | VRef m ->
+             (match oget h l with
+              | Some o ->
+                let (o0, xs) = o in
+                (match o0 with
+                 | ODict ->
+                   (match oget h m with
+                    | Some o1 ->
+                      let (o2, ys) = o1 in
+                      (match o2 with
+                       | ODict ->
+                         (match op with
+                          | BitOr ->
+                            newv h (ODict,
+                              (fold_left (fun acc kv ->
+                                dict_put p h acc (fst kv) (snd kv)) (pairs ys)
+                                xs))
+                          | _ -> unsupported p h a b)
+                       | _ -> unsupported p h a b)
+                    | None -> unsupported p h a b)
+                 | OSet ->
+                   (match oget h m with
+                    | Some o1 ->
+                      let (o2, ys) = o1 in
+                      (match o2 with
+                       | OSet ->
+                         let inn = fun x zs -> existsb (veqd p h x) zs in
+                         (match op with
+                          | Sub ->
+                            newv h (OSet,
+                              (filter (fun x -> negb (inn x ys)) xs))
+                          | BitAnd ->
+                            newv h (OSet, (filter (fun x -> inn x ys) xs))
+                          | BitOr -> newv h (OSet, (dedup p h [] (app xs ys)))
+                          | BitXor ->
+                            newv h (OSet,
+                              (app (filter (fun x -> negb (inn x ys)) xs)
+                                (filter (fun y -> negb (inn y xs)) ys)))
+                          | _ -> unsupported p h a b)
+                       | _ -> unsupported p h a b)
+                    | None -> unsupported p h a b)
+                 | _ -> unsupported p h a b)
+              | None -> unsupported p h a b)
+           | _ -> num_arith p h op a b)
+        | _ -> num_arith p h op a b)
+     | _ ->
+       (match a with
+        | VRef l ->
+          (match b with
+           | VRef m ->
+             (match oget h l with
+              | Some o ->
+                let (o0, xs) = o in
+                (match o0 with
+                 | ODict ->
+                   (match oget h m with
+                    | Some o1 ->
+                      let (o2, ys) = o1 in
+                      (match o2 with
+                       | ODict ->
+                         (match op with
+                          | BitOr ->
+                            newv h (ODict,
+                              (fold_left (fun acc kv ->
+                                dict_put p h acc (fst kv) (snd kv)) (pairs ys)
+                                xs))
+                          | _ -> unsupported p h a b)
+                       | _ -> unsupported p h a b)
+                    | None -> unsupported p h a b)
+                 | OSet ->
+                   (match oget h m with
+                    | Some o1 ->
+                      let (o2, ys) = o1 in
+                      (match o2 with
+                       | OSet ->
+                         let inn = fun x zs -> existsb (veqd p h x) zs in
+                         (match op with
+                          | Sub ->
+                            newv h (OSet,
+                              (filter (fun x -> negb (inn x ys)) xs))
+                          | BitAnd ->
+                            newv h (OSet, (filter (fun x -> inn x ys) xs))
+                          | BitOr -> newv h (OSet, (dedup p h [] (app xs ys)))
+                          | BitXor ->
+                            newv h (OSet,
+                              (app (filter (fun x -> negb (inn x ys)) xs)
+                                (filter (fun y -> negb (inn y xs)) ys)))
+                          | _ -> unsupported p h a b)
+                       | _ -> unsupported p h a b)
+                    | None -> unsupported p h a b)
+                 | _ -> unsupported p h a b)
+              | None -> unsupported p h a b)
+           | _ -> num_arith p h op a b)
+        | _ -> num_arith p h op a b))
+  | BitAnd ->
+    (match op with
+     | Add ->
+       (match a with
+        | VStr x ->
+          (match b with
+           | VStr y -> Ok ((VStr (app x y)), h)
+           | _ -> num_arith p h op a b)
+        | VRef l ->
+          (match b with
+           | VRef m ->
+             (match oget h l with
+              | Some o ->
+                let (o0, xs) = o in
+                (match o0 with
+                 | OList t0 ->
+                   (match oget h m with
+                    | Some o1 ->
+                      let (o2, ys) = o1 in
+                      (match o2 with
+                       | OList _ -> newv h ((OList t0), (app xs ys))
+                       | _ -> unsupported p h a b)
+                    | None -> unsupported p h a b)
+                 | _ -> unsupported p h a b)
+              | None -> unsupported p h a b)
+           | _ -> num_arith p h op a b)
+        | VTuple x ->
+          (match b with
+           | VTuple y -> Ok ((VTuple (app x y)), h)
+           | _ -> num_arith p h op a b)
+        | _ -> num_arith p h op a b)
+     | Mult ->
+       (match a with
+        | VInt n0 ->
+          (match b with
+           | VStr x ->
+             (match rep_error (KStr (str_width x)) (length x) n0 h with
+              | Some r -> r
+              | None -> Ok ((VStr (repeat_seq x n0)), h))
+           | VRef l ->
+             (match oget h l with
+              | Some o ->
+                let (o0, xs) = o in
+                (match o0 with
+                 | OList t0 ->
+                   (match rep_error KItems (length xs) n0 h with
+                    | Some r -> r
+                    | None -> newv h ((OList t0), (repeat_seq xs n0)))
+                 | OBytes ->
+                   (match rep_error KByteArray (length xs) n0 h with
+                    | Some r -> r
+                    | None -> newv h (OBytes, (repeat_seq xs n0)))
+                 | _ -> unsupported p h a b)
+              | None -> unsupported p h a b)
+           | VTuple x ->
+             (match rep_error KItems (length x) n0 h with
+              | Some r -> r
+              | None -> Ok ((VTuple (repeat_seq x n0)), h))
+           | VBytes x ->
+             (match rep_error KBytes (length x) n0 h with
+              | Some r -> r
+              | None -> Ok ((VBytes (repeat_seq x n0)), h))
+           | _ -> num_arith p h op a b)
+        | VStr x ->
+          (match b with
+           | VInt n0 ->
+             (match rep_error (KStr (str_width x)) (length x) n0 h with
+              | Some r -> r
+              | None -> Ok ((VStr (repeat_seq x n0)), h))
+           | _ -> num_arith p h op a b)
+        | VRef l ->
+          (match b with
+           | VInt n0 ->
+             (match oget h l with
+              | Some o ->
+                let (o0, xs) = o in
+                (match o0 with
+                 | OList t0 ->
+                   (match rep_error KItems (length xs) n0 h with
+                    | Some r -> r
+                    | None -> newv h ((OList t0), (repeat_seq xs n0)))
+                 | OBytes ->
+                   (match rep_error KByteArray (length xs) n0 h with
+                    | Some r -> r
+                    | None -> newv h (OBytes, (repeat_seq xs n0)))
+                 | _ -> unsupported p h a b)
+              | None -> unsupported p h a b)
+           | VRef m ->
+             (match oget h l with
+              | Some o ->
+                let (o0, xs) = o in
+                (match o0 with
+                 | ODict ->
+                   (match oget h m with
+                    | Some o1 ->
+                      let (o2, ys) = o1 in
+                      (match o2 with
+                       | ODict ->
+                         (match op with
+                          | BitOr ->
+                            newv h (ODict,
+                              (fold_left (fun acc kv ->
+                                dict_put p h acc (fst kv) (snd kv)) (pairs ys)
+                                xs))
+                          | _ -> unsupported p h a b)
+                       | _ -> unsupported p h a b)
+                    | None -> unsupported p h a b)
+                 | OSet ->
+                   (match oget h m with
+                    | Some o1 ->
+                      let (o2, ys) = o1 in
+                      (match o2 with
+                       | OSet ->
+                         let inn = fun x zs -> existsb (veqd p h x) zs in
+                         (match op with
+                          | Sub ->
+                            newv h (OSet,
+                              (filter (fun x -> negb (inn x ys)) xs))
+                          | BitAnd ->
+                            newv h (OSet, (filter (fun x -> inn x ys) xs))
+                          | BitOr -> newv h (OSet, (dedup p h [] (app xs ys)))
+                          | BitXor ->
+                            newv h (OSet,
+                              (app (filter (fun x -> negb (inn x ys)) xs)
+                                (filter (fun y -> negb (inn y xs)) ys)))
+                          | _ -> unsupported p h a b)
+                       | _ -> unsupported p h a b)
+                    | None -> unsupported p h a b)
+                 | _ -> unsupported p h a b)
+              | None -> unsupported p h a b)
+           | _ -> num_arith p h op a b)
+        | VTuple x ->
+          (match b with
+           | VInt n0 ->
+             (match rep_error KItems (length x) n0 h with
+              | Some r -> r
+              | None -> Ok ((VTuple (repeat_seq x n0)), h))
+           | _ -> num_arith p h op a b)
+        | VBytes x ->
+          (match b with
+           | VInt n0 ->
+             (match rep_error KBytes (length x) n0 h with
+              | Some r -> r
+              | None -> Ok ((VBytes (repeat_seq x n0)), h))
+           | _ -> num_arith p h op a b)
+        | _ -> num_arith p h op a b)
+     | BitAnd ->
+       (match a with
+        | VBool x ->
+          (match b with
+           | VBool y -> Ok ((VBool ((&&) x y)), h)
+           | _ -> num_arith p h op a b)
+        | VRef l ->
+          (match b with
+           | VRef m ->
+             (match oget h l with
+              | Some o ->
+                let (o0, xs) = o in
+                (match o0 with
+                 | ODict ->
+                   (match oget h m with
+                    | Some o1 ->
+                      let (o2, ys) = o1 in
+                      (match o2 with
+                       | ODict ->
+                         (match op with
+                          | BitOr ->
+                            newv h (ODict,
+                              (fold_left (fun acc kv ->
+                                dict_put p h acc (fst kv) (snd kv)) (pairs ys)
+                                xs))
+                          | _ -> unsupported p h a b)
+                       | _ -> unsupported p h a b)
+                    | None -> unsupported p h a b)
+                 | OSet ->
+                   (match oget h m with
+                    | Some o1 ->
+                      let (o2, ys) = o1 in
+                      (match o2 with
+                       | OSet ->
+                         let inn = fun x zs -> existsb (veqd p h x) zs in
+                         (match op with
+                          | Sub ->
+                            newv h (OSet,
+                              (filter (fun x -> negb (inn x ys)) xs))
+                          | BitAnd ->
+                            newv h (OSet, (filter (fun x -> inn x ys) xs))
+                          | BitOr -> newv h (OSet, (dedup p h [] (app xs ys)))
+                          | BitXor ->
+                            newv h (OSet,
+                              (app (filter (fun x -> negb (inn x ys)) xs)
+                                (filter (fun y -> negb (inn y xs)) ys)))
+                          | _ -> unsupported p h a b)
+                       | _ -> unsupported p h a b)
+                    | None -> unsupported p h a b)
+                 | _ -> unsupported p h a b)
+              | None -> unsupported p h a b)
+           | _ -> num_arith p h op a b)
+        | _ -> num_arith p h op a b)
+     | BitOr ->
+       (match a with
+        | VBool x ->
+          (match b with
+           | VBool y -> Ok ((VBool ((||) x y)), h)
+           | _ -> num_arith p h op a b)
+        | VRef l ->
+          (match b with
+           | VRef m ->
+             (match oget h l with
+              | Some o ->
+                let (o0, xs) = o in
+                (match o0 with
+                 | ODict ->
+                   (match oget h m with
+                    | Some o1 ->
+                      let (o2, ys) = o1 in
+                      (match o2 with
+                       | ODict ->
+                         (match op with
+                          | BitOr ->
+                            newv h (ODict,
+                              (fold_left (fun acc kv ->
+                                dict_put p h acc (fst kv) (snd kv)) (pairs ys)
+                                xs))
+                          | _ -> unsupported p h a b)
+                       | _ -> unsupported p h a b)
+                    | None -> unsupported p h a b)
+                 | OSet ->
+                   (match oget h m with
+                    | Some o1 ->
+                      let (o2, ys) = o1 in
+                      (match o2 with
+                       | OSet ->
+                         let inn = fun x zs -> existsb (veqd p h x) zs in
+                         (match op with
+                          | Sub ->
+                            newv h (OSet,
+                              (filter (fun x -> negb (inn x ys)) xs))
+                          | BitAnd ->
+                            newv h (OSet, (filter (fun x -> inn x ys) xs))
+                          | BitOr -> newv h (OSet, (dedup p h [] (app xs ys)))
+                          | BitXor ->
+                            newv h (OSet,
+                              (app (filter (fun x -> negb (inn x ys)) xs)
+                                (filter (fun y -> negb (inn y xs)) ys)))
+                          | _ -> unsupported p h a b)
+                       | _ -> unsupported p h a b)
+                    | None -> unsupported p h a b)
+                 | _ -> unsupported p h a b)
+              | None -> unsupported p h a b)
+           | _ -> num_arith p h op a b)
+        | _ -> num_arith p h op a b)
+     | BitXor ->
+       (match a with
+        | VBool x ->
+          (match b with
+           | VBool y -> Ok ((VBool (xorb x y)), h)
+           | _ -> num_arith p h op a b)
+        | VRef l ->
+          (match b with
+           | VRef m ->
+             (match oget h l with
+              | Some o ->
+                let (o0, xs) = o in
+                (match o0 with
+                 | ODict ->
+                   (match oget h m with
+                    | Some o1 ->
+                      let (o2, ys) = o1 in
+                      (match o2 with
+                       | ODict ->
+                         (match op with
+                          | BitOr ->
+                            newv h (ODict,
+                              (fold_left (fun acc kv ->
+                                dict_put p h acc (fst kv) (snd kv)) (pairs ys)
+                                xs))
+                          | _ -> unsupported p h a b)
+                       | _ -> unsupported p h a b)
+                    | None -> unsupported p h a b)
+                 | OSet ->
+                   (match oget h m with
+                    | Some o1 ->
+                      let (o2, ys) = o1 in
+                      (match o2 with
+                       | OSet ->
+                         let inn = fun x zs -> existsb (veqd p h x) zs in
+                         (match op with
+                          | Sub ->
+                            newv h (OSet,
+                              (filter (fun x -> negb (inn x ys)) xs))
+                          | BitAnd ->
+                            newv h (OSet, (filter (fun x -> inn x ys) xs))
+                          | BitOr -> newv h (OSet, (dedup p h [] (app xs ys)))
+                          | BitXor ->
+                            newv h (OSet,
+                              (app (filter (fun x -> negb (inn x ys)) xs)
+                                (filter (fun y -> negb (inn y xs)) ys)))
+                          | _ -> unsupported p h a b)
+                       | _ -> unsupported p h a b)
+                    | None -> unsupported p h a b)
+                 | _ -> unsupported p h a b)
+              | None -> unsupported p h a b)
+           | _ -> num_arith p h op a b)
+        | _ -> num_arith p h op a b)
+     | _ ->
+       (match a with
+        | VRef l ->
+          (match b with
+           | VRef m ->
+             (match oget h l with
+              | Some o ->
+                let (o0, xs) = o in
+                (match o0 with
+                 | ODict ->
+                   (match oget h m with
+                    | Some o1 ->
+                      let (o2, ys) = o1 in
+                      (match o2 with
+                       | ODict ->
+                         (match op with
+                          | BitOr ->
+                            newv h (ODict,
+                              (fold_left (fun acc kv ->
+                                dict_put p h acc (fst kv) (snd kv)) (pairs ys)
+                                xs))
+                          | _ -> unsupported p h a b)
+                       | _ -> unsupported p h a b)
+                    | None -> unsupported p h a b)
+                 | OSet ->
+                   (match oget h m with
+                    | Some o1 ->
+                      let (o2, ys) = o1 in
+                      (match o2 with
+                       | OSet ->
+                         let inn = fun x zs -> existsb (veqd p h x) zs in
+                         (match op with
+                          | Sub ->
+                            newv h (OSet,
+                              (filter (fun x -> negb (inn x ys)) xs))
+                          | BitAnd ->
+                            newv h (OSet, (filter (fun x -> inn x ys) xs))
+                          | BitOr -> newv h (OSet, (dedup p h [] (app xs ys)))
+                          | BitXor ->
+                            newv h (OSet,
+                              (app (filter (fun x -> negb (inn x ys)) xs)
+                                (filter (fun y -> negb (inn y xs)) ys)))
+                          | _ -> unsupported p h a b)
+                       | _ -> unsupported p h a b)
+                    | None -> unsupported p h a b)
+                 | _ -> unsupported p h a b)
+              | None -> unsupported p h a b)
+           | _ -> num_arith p h op a b)
+        | _ -> num_arith p h op a b))
+  | BitOr ->
+    (match op with
+     | Add ->
+       (match a with
+        | VStr x ->
+          (match b with
+           | VStr y -> Ok ((VStr (app x y)), h)
+           | _ -> num_arith p h op a b)
+        | VRef l ->
+          (match b with
+           | VRef m ->
+             (match oget h l with
+              | Some o ->
+                let (o0, xs) = o in
+                (match o0 with
+                 | OList t0 ->
+                   (match oget h m with
+                    | Some o1 ->
+                      let (o2, ys) = o1 in
+                      (match o2 with
+                       | OList _ -> newv h ((OList t0), (app xs ys))
+                       | _ -> unsupported p h a b)
+                    | None -> unsupported p h a b)
+                 | _ -> unsupported p h a b)
+              | None -> unsupported p h a b)
+           | _ -> num_arith p h op a b)
+        | VTuple x ->
+          (match b with
+           | VTuple y -> Ok ((VTuple (app x y)), h)
+           | _ -> num_arith p h op a b)
+        | _ -> num_arith p h op a b)
+     | Mult ->
+       (match a with
+        | VInt n0 ->
+          (match b with
+           | VStr x ->
+             (match rep_error (KStr (str_width x)) (length x) n0 h with
+              | Some r -> r
+              | None -> Ok ((VStr (repeat_seq x n0)), h))
+           | VRef l ->
+             (match oget h l with
+              | Some o ->
+                let (o0, xs) = o in
+                (match o0 with
+                 | OList t0 ->
+                   (match rep_error KItems (length xs) n0 h with
+                    | Some r -> r
+                    | None -> newv h ((OList t0), (repeat_seq xs n0)))
+                 | OBytes ->
+                   (match rep_error KByteArray (length xs) n0 h with
+                    | Some r -> r
+                    | None -> newv h (OBytes, (repeat_seq xs n0)))
+                 | _ -> unsupported p h a b)
+              | None -> unsupported p h a b)
+           | VTuple x ->
+             (match rep_error KItems (length x) n0 h with
+              | Some r -> r
+              | None -> Ok ((VTuple (repeat_seq x n0)), h))
+           | VBytes x ->
+             (match rep_error KBytes (length x) n0 h with
+              | Some r -> r
+              | None -> Ok ((VBytes (repeat_seq x n0)), h))
+           | _ -> num_arith p h op a b)
+        | VStr x ->
+          (match b with
+           | VInt n0 ->
+             (match rep_error (KStr (str_width x)) (length x) n0 h with
+              | Some r -> r
+              | None -> Ok ((VStr (repeat_seq x n0)), h))
+           | _ -> num_arith p h op a b)
+        | VRef l ->
+          (match b with
+           | VInt n0 ->
+             (match oget h l with
+              | Some o ->
+                let (o0, xs) = o in
+                (match o0 with
+                 | OList t0 ->
+                   (match rep_error KItems (length xs) n0 h with
+                    | Some r -> r
+                    | None -> newv h ((OList t0), (repeat_seq xs n0)))
+                 | OBytes ->
+                   (match rep_error KByteArray (length xs) n0 h with
+                    | Some r -> r
+                    | None -> newv h (OBytes, (repeat_seq xs n0)))
+                 | _ -> unsupported p h a b)
+              | None -> unsupported p h a b)
+           | VRef m ->
+             (match oget h l with
+              | Some o ->
+                let (o0, xs) = o in
+                (match o0 with
+                 | ODict ->
+                   (match oget h m with
+                    | Some o1 ->
+                      let (o2, ys) = o1 in
+                      (match o2 with
+                       | ODict ->
+                         (match op with
+                          | BitOr ->
+                            newv h (ODict,
+                              (fold_left (fun acc kv ->
+                                dict_put p h acc (fst kv) (snd kv)) (pairs ys)
+                                xs))
+                          | _ -> unsupported p h a b)
+                       | _ -> unsupported p h a b)
+                    | None -> unsupported p h a b)
+                 | OSet ->
+                   (match oget h m with
+                    | Some o1 ->
+                      let (o2, ys) = o1 in
+                      (match o2 with
+                       | OSet ->
+                         let inn = fun x zs -> existsb (veqd p h x) zs in
+                         (match op with
+                          | Sub ->
+                            newv h (OSet,
+                              (filter (fun x -> negb (inn x ys)) xs))
+                          | BitAnd ->
+                            newv h (OSet, (filter (fun x -> inn x ys) xs))
+                          | BitOr -> newv h (OSet, (dedup p h [] (app xs ys)))
+                          | BitXor ->
+                            newv h (OSet,
+                              (app (filter (fun x -> negb (inn x ys)) xs)
+                                (filter (fun y -> negb (inn y xs)) ys)))
+                          | _ -> unsupported p h a b)
+                       | _ -> unsupported p h a b)
+                    | None -> unsupported p h a b)
+                 | _ -> unsupported p h a b)
+              | None -> unsupported p h a b)
+           | _ -> num_arith p h op a b)
+        | VTuple x ->
+          (match b with
+           | VInt n0 ->
+             (match rep_error KItems (length x) n0 h with
+              | Some r -> r
+              | None -> Ok ((VTuple (repeat_seq x n0)), h))
+           | _ -> num_arith p h op a b)
+        | VBytes x ->
+          (match b with
+           | VInt n0 ->
+             (match rep_error KBytes (length x) n0 h with
+              | Some r -> r
+              | None -> Ok ((VBytes (repeat_seq x n0)), h))
+           | _ -> num_arith p h op a b)
+        | _ -> num_arith p h op a b)
+     | BitAnd ->
+       (match a with
+        | VBool x ->
+          (match b with
+           | VBool y -> Ok ((VBool ((&&) x y)), h)
+           | _ -> num_arith p h op a b)
+        | VRef l ->
+          (match b with
+           | VRef m ->
+             (match oget h l with
+              | Some o ->
+                let (o0, xs) = o in
+                (match o0 with
+                 | ODict ->
+                   (match oget h m with
+                    | Some o1 ->
+                      let (o2, ys) = o1 in
+                      (match o2 with
+                       | ODict ->
+                         (match op with
+                          | BitOr ->
+                            newv h (ODict,
+                              (fold_left (fun acc kv ->
+                                dict_put p h acc (fst kv) (snd kv)) (pairs ys)
+                                xs))
+                          | _ -> unsupported p h a b)
+                       | _ -> unsupported p h a b)
+                    | None -> unsupported p h a b)
+                 | OSet ->
+                   (match oget h m with
+                    | Some o1 ->
+                      let (o2, ys) = o1 in
+                      (match o2 with
+                       | OSet ->
+                         let inn = fun x zs -> existsb (veqd p h x) zs in
+                         (match op with
+                          | Sub ->
+                            newv h (OSet,
+                              (filter (fun x -> negb (inn x ys)) xs))
+                          | BitAnd ->
+                            newv h (OSet, (filter (fun x -> inn x ys) xs))
+                          | BitOr -> newv h (OSet, (dedup p h [] (app xs ys)))
+                          | BitXor ->
+                            newv h (OSet,
+                              (app (filter (fun x -> negb (inn x ys)) xs)
+                                (filter (fun y -> negb (inn y xs)) ys)))
+                          | _ -> unsupported p h a b)
+                       | _ -> unsupported p h a b)
+                    | None -> unsupported p h a b)
+                 | _ -> unsupported p h a b)
+              | None -> unsupported p h a b)
+           | _ -> num_arith p h op a b)
+        | _ -> num_arith p h op a b)
+     | BitOr ->
+       (match a with
+        | VBool x ->
+          (match b with
+           | VBool y -> Ok ((VBool ((||) x y)), h)
+           | _ -> num_arith p h op a b)
+        | VRef l ->
+          (match b with
+           | VRef m ->
+             (match oget h l with
+              | Some o ->
+                let (o0, xs) = o in
+                (match o0 with
+                 | ODict ->
+                   (match oget h m with
+                    | Some o1 ->
+                      let (o2, ys) = o1 in
+                      (match o2 with
+                       | ODict ->
+                         (match op with
+                          | BitOr ->
+                            newv h (ODict,
+                              (fold_left (fun acc kv ->
+                                dict_put p h acc (fst kv) (snd kv)) (pairs ys)
+                                xs))
+                          | _ -> unsupported p h a b)
+                       | _ -> unsupported p h a b)
+                    | None -> unsupported p h a b)
+                 | OSet ->
+                   (match oget h m with
+                    | Some o1 ->
+                      let (o2, ys) = o1 in
+                      (match o2 with
+                       | OSet ->
+                         let inn = fun x zs -> existsb (veqd p h x) zs in
+                         (match op with
+                          | Sub ->
+                            newv h (OSet,
+                              (filter (fun x -> negb (inn x ys)) xs))
+                          | BitAnd ->
+                            newv h (OSet, (filter (fun x -> inn x ys) xs))
+                          | BitOr -> newv h (OSet, (dedup p h [] (app xs ys)))
+                          | BitXor ->
+                            newv h (OSet,
+                              (app (filter (fun x -> negb (inn x ys)) xs)
+                                (filter (fun y -> negb (inn y xs)) ys)))
+                          | _ -> unsupported p h a b)
+                       | _ -> unsupported p h a b)
+                    | None -> unsupported p h a b)
+                 | _ -> unsupported p h a b)
+              | None -> unsupported p h a b)
+           | _ -> num_arith p h op a b)
+        | _ -> num_arith p h op a b)
+     | BitXor ->
+       (match a with
+        | VBool x ->
+          (match b with
+           | VBool y -> Ok ((VBool (xorb x y)), h)
+           | _ -> num_arith p h op a b)
+        | VRef l ->
+          (match b with
+           | VRef m ->
+             (match oget h l with
+              | Some o ->
+                let (o0, xs) = o in
+                (match o0 with
+                 | ODict ->
+                   (match oget h m with
+                    | Some o1 ->
+                      let (o2, ys) = o1 in
+                      (match o2 with
+                       | ODict ->
+                         (match op with
+                          | BitOr ->
+                            newv h (ODict,
+                              (fold_left (fun acc kv ->
+                                dict_put p h acc (fst kv) (snd kv)) (pairs ys)
+                                xs))
+                          | _ -> unsupported p h a b)
+                       | _ -> unsupported p h a b)
+                    | None -> unsupported p h a b)
+                 | OSet ->
+                   (match oget h m with
+                    | Some o1 ->
+                      let (o2, ys) = o1 in
+                      (match o2 with
+                       | OSet ->
+                         let inn = fun x zs -> existsb (veqd p h x) zs in
+                         (match op with
+                          | Sub ->
+                            newv h (OSet,
+                              (filter (fun x -> negb (inn x ys)) xs))
+                          | BitAnd ->
+                            newv h (OSet, (filter (fun x -> inn x ys) xs))
+                          | BitOr -> newv h (OSet, (dedup p h [] (app xs ys)))
+                          | BitXor ->
+                            newv h (OSet,
+                              (app (filter (fun x -> negb (inn x ys)) xs)
+                                (filter (fun y -> negb (inn y xs)) ys)))
+                          | _ -> unsupported p h a b)
+                       | _ -> unsupported p h a b)
+                    | None -> unsupported p h a b)
+                 | _ -> unsupported p h a b)
+              | None -> unsupported p h a b)
+           | _ -> num_arith p h op a b)
+        | _ -> num_arith p h op a b)
+     | _ ->
+       (match a with
+        | VRef l ->
+          (match b with
+           | VRef m ->
+             (match oget h l with
+              | Some o ->
+                let (o0, xs) = o in
+                (match o0 with
+                 | ODict ->
+                   (match oget h m with
+                    | Some o1 ->
+                      let (o2, ys) = o1 in
+                      (match o2 with
+                       | ODict ->
+                         (match op with
+                          | BitOr ->
+                            newv h (ODict,
+                              (fold_left (fun acc kv ->
+                                dict_put p h acc (fst kv) (snd kv)) (pairs ys)
+                                xs))
+                          | _ -> unsupported p h a b)
+                       | _ -> unsupported p h a b)
+                    | None -> unsupported p h a b)
+                 | OSet ->
+                   (match oget h m with
+                    | Some o1 ->
+                      let (o2, ys) = o1 in
+                      (match o2 with
+                       | OSet ->
+                         let inn = fun x zs -> existsb (veqd p h x) zs in
+                         (match op with
+                          | Sub ->
+                            newv h (OSet,
+                              (filter (fun x -> negb (inn x ys)) xs))
+                          | BitAnd ->
+                            newv h (OSet, (filter (fun x -> inn x ys) xs))
+                          | BitOr -> newv h (OSet, (dedup p h [] (app xs ys)))
+                          | BitXor ->
+                            newv h (OSet,
+                              (app (filter (fun x -> negb (inn x ys)) xs)
+                                (filter (fun y -> negb (inn y xs)) ys)))
+                          | _ -> unsupported p h a b)
+                       | _ -> unsupported p h a b)
+                    | None -> unsupported p h a b)
+                 | _ -> unsupported p h a b)
+              | None -> unsupported p h a b)
+           | _ -> num_arith p h op a b)
+        | _ -> num_arith p h op a b))
+  | BitXor ->
+    (match op with
+     | Add ->
+       (match a with
+        | VStr x ->
+          (match b with
+           | VStr y -> Ok ((VStr (app x y)), h)
+           | _ -> num_arith p h op a b)
+        | VRef l ->
+          (match b with
+           | VRef m ->
+             (match oget h l with
+              | Some o ->
+                let (o0, xs) = o in
+                (match o0 with
+                 | OList t0 ->
+                   (match oget h m with
+                    | Some o1 ->
+                      let (o2, ys) = o1 in
+                      (match o2 with
+                       | OList _ -> newv h ((OList t0), (app xs ys))
+                       | _ -> unsupported p h a b)
+                    | None -> unsupported p h a b)
+                 | _ -> unsupported p h a b)
+              | None -> unsupported p h a b)
+           | _ -> num_arith p h op a b)
+        | VTuple x ->
+          (match b with
+           | VTuple y -> Ok ((VTuple (app x y)), h)
+           | _ -> num_arith p h op a b)
+        | _ -> num_arith p h op a b)
+     | Mult ->
+       (match a with
+        | VInt n0 ->
+          (match b with
+           | VStr x ->
+             (match rep_error (KStr (str_width x)) (length x) n0 h with
+              | Some r -> r
+              | None -> Ok ((VStr (repeat_seq x n0)), h))
+           | VRef l ->
+             (match oget h l with
+              | Some o ->
+                let (o0, xs) = o in
+                (match o0 with
+                 | OList t0 ->
+                   (match rep_error KItems (length xs) n0 h with
+                    | Some r -> r
+                    | None -> newv h ((OList t0), (repeat_seq xs n0)))
+                 | OBytes ->
+                   (match rep_error KByteArray (length xs) n0 h with
+                    | Some r -> r
+                    | None -> newv h (OBytes, (repeat_seq xs n0)))
+                 | _ -> unsupported p h a b)
+              | None -> unsupported p h a b)
+           | VTuple x ->
+             (match rep_error KItems (length x) n0 h with
+              | Some r -> r
+              | None -> Ok ((VTuple (repeat_seq x n0)), h))
+           | VBytes x ->
+             (match rep_error KBytes (length x) n0 h with
+              | Some r -> r
+              | None -> Ok ((VBytes (repeat_seq x n0)), h))
+           | _ -> num_arith p h op a b)
+        | VStr x ->
+          (match b with
+           | VInt n0 ->
+             (match rep_error (KStr (str_width x)) (length x) n0 h with
+              | Some r -> r
+              | None -> Ok ((VStr (repeat_seq x n0)), h))
+           | _ -> num_arith p h op a b)
+        | VRef l ->
+          (match b with
+           | VInt n0 ->
+             (match oget h l with
+              | Some o ->
+                let (o0, xs) = o in
+                (match o0 with
+                 | OList t0 ->
+                   (match rep_error KItems (length xs) n0 h with
+                    | Some r -> r
+                    | None -> newv h ((OList t0), (repeat_seq xs n0)))
+                 | OBytes ->
+                   (match rep_error KByteArray (length xs) n0 h with
+                    | Some r -> r
+                    | None -> newv h (OBytes, (repeat_seq xs n0)))
+                 | _ -> unsupported p h a b)
+              | None -> unsupported p h a b)
+           | VRef m ->
+             (match oget h l with
+              | Some o ->
+                let (o0, xs) = o in
+                (match o0 with
+                 | ODict ->
+                   (match oget h m with
+                    | Some o1 ->
+                      let (o2, ys) = o1 in
+                      (match o2 with
+                       | ODict ->
+                         (match op with
+                          | BitOr ->
+                            newv h (ODict,
+                              (fold_left (fun acc kv ->
+                                dict_put p h acc (fst kv) (snd kv)) (pairs ys)
+                                xs))
+                          | _ -> unsupported p h a b)
+                       | _ -> unsupported p h a b)
+                    | None -> unsupported p h a b)
+                 | OSet ->
+                   (match oget h m with
+                    | Some o1 ->
+                      let (o2, ys) = o1 in
+                      (match o2 with
+                       | OSet ->
+                         let inn = fun x zs -> existsb (veqd p h x) zs in
+                         (match op with
+                          | Sub ->
+                            newv h (OSet,
+                              (filter (fun x -> negb (inn x ys)) xs))
+                          | BitAnd ->
+                            newv h (OSet, (filter (fun x -> inn x ys) xs))
+                          | BitOr -> newv h (OSet, (dedup p h [] (app xs ys)))
+                          | BitXor ->
+                            newv h (OSet,
+                              (app (filter (fun x -> negb (inn x ys)) xs)
+                                (filter (fun y -> negb (inn y xs)) ys)))
+                          | _ -> unsupported p h a b)
+                       | _ -> unsupported p h a b)
+                    | None -> unsupported p h a b)
+                 | _ -> unsupported p h a b)
+              | None -> unsupported p h a b)
+           | _ -> num_arith p h op a b)
+        | VTuple x ->
+          (match b with
+           | VInt n0 ->
+             (match rep_error KItems (length x) n0 h with
+              | Some r -> r
+              | None -> Ok ((VTuple (repeat_seq x n0)), h))
+           | _ -> num_arith p h op a b)
+        | VBytes x ->
+          (match b with
+           | VInt n0 ->
+             (match rep_error KBytes (length x) n0 h with
+              | Some r -> r
+              | None -> Ok ((VBytes (repeat_seq x n0)), h))
            | _ -> num_arith p h op a b)
         | _ -> num_arith p h op a b)
      | BitAnd ->
@@ -28175,70 +31804,117 @@ let eval_prim p op vs h =
            | VStr spec ->
              (match l0 with
               | [] ->
-                let r =
+                let kind =
                   match v with
-                  | VStr s -> p.rt.fmt_str spec s
-                  | VFloat f -> p.rt.fmt_float spec f
-                  | _ ->
-                    (match as_int v with
-                     | Some n0 -> p.rt.fmt_int spec n0
-                     | None -> None)
+                  | VStr _ -> 0
+                  | VFloat _ -> Stdlib.Int.succ 0
+                  | _ -> Stdlib.Int.succ (Stdlib.Int.succ 0)
                 in
-                (match r with
-                 | Some s -> Ok ((VStr s), h)
-                 | None ->
-                   err (XB (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-                     (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-                     (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-                     (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-                     (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-                     (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-                     (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-                     (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-                     (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-                     (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-                     (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-                     (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-                     (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-                     (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-                     (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-                     (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-                     (Stdlib.Int.succ
-                     0))))))))))))))))))))))))))))))))))))))))))))))))))
-                     (String ((Ascii (true, false, false, true, false, false,
-                     true, false)), (String ((Ascii (false, true, true, true,
-                     false, true, true, false)), (String ((Ascii (false,
-                     true, true, false, true, true, true, false)), (String
-                     ((Ascii (true, false, false, false, false, true, true,
-                     false)), (String ((Ascii (false, false, true, true,
-                     false, true, true, false)), (String ((Ascii (true,
-                     false, false, true, false, true, true, false)), (String
-                     ((Ascii (false, false, true, false, false, true, true,
-                     false)), (String ((Ascii (false, false, false, false,
-                     false, true, false, false)), (String ((Ascii (false,
-                     true, true, false, false, true, true, false)), (String
-                     ((Ascii (true, true, true, true, false, true, true,
-                     false)), (String ((Ascii (false, true, false, false,
-                     true, true, true, false)), (String ((Ascii (true, false,
-                     true, true, false, true, true, false)), (String ((Ascii
-                     (true, false, false, false, false, true, true, false)),
-                     (String ((Ascii (false, false, true, false, true, true,
-                     true, false)), (String ((Ascii (false, false, false,
-                     false, false, true, false, false)), (String ((Ascii
-                     (true, true, false, false, true, true, true, false)),
-                     (String ((Ascii (false, false, false, false, true, true,
-                     true, false)), (String ((Ascii (true, false, true,
-                     false, false, true, true, false)), (String ((Ascii
-                     (true, true, false, false, false, true, true, false)),
-                     (String ((Ascii (true, false, false, true, false, true,
-                     true, false)), (String ((Ascii (false, true, true,
-                     false, false, true, true, false)), (String ((Ascii
-                     (true, false, false, true, false, true, true, false)),
-                     (String ((Ascii (true, false, true, false, false, true,
-                     true, false)), (String ((Ascii (false, true, false,
-                     false, true, true, true, false)),
-                     EmptyString))))))))))))))))))))))))))))))))))))))))))))))))
-                     h)
+                let (code, m) = p.rt.fmt_check spec kind in
+                ((fun fO fS n -> if n=0 then fO () else fS (n-1))
+                   (fun _ ->
+                   let r =
+                     match v with
+                     | VStr s -> p.rt.fmt_str spec s
+                     | VFloat f -> p.rt.fmt_float spec f
+                     | _ ->
+                       (match as_int v with
+                        | Some n0 -> p.rt.fmt_int spec n0
+                        | None -> None)
+                   in
+                   (match r with
+                    | Some s -> Ok ((VStr s), h)
+                    | None ->
+                      err (XB (Stdlib.Int.succ (Stdlib.Int.succ
+                        (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                        (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                        (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                        (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                        (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                        (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                        (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                        (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                        (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                        (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                        (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                        (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                        (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                        (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                        (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                        (Stdlib.Int.succ (Stdlib.Int.succ
+                        0))))))))))))))))))))))))))))))))))))))))))))))))))
+                        (String ((Ascii (true, false, false, true, false,
+                        false, true, false)), (String ((Ascii (false, true,
+                        true, true, false, true, true, false)), (String
+                        ((Ascii (false, true, true, false, true, true, true,
+                        false)), (String ((Ascii (true, false, false, false,
+                        false, true, true, false)), (String ((Ascii (false,
+                        false, true, true, false, true, true, false)),
+                        (String ((Ascii (true, false, false, true, false,
+                        true, true, false)), (String ((Ascii (false, false,
+                        true, false, false, true, true, false)), (String
+                        ((Ascii (false, false, false, false, false, true,
+                        false, false)), (String ((Ascii (false, true, true,
+                        false, false, true, true, false)), (String ((Ascii
+                        (true, true, true, true, false, true, true, false)),
+                        (String ((Ascii (false, true, false, false, true,
+                        true, true, false)), (String ((Ascii (true, false,
+                        true, true, false, true, true, false)), (String
+                        ((Ascii (true, false, false, false, false, true,
+                        true, false)), (String ((Ascii (false, false, true,
+                        false, true, true, true, false)), (String ((Ascii
+                        (false, false, false, false, false, true, false,
+                        false)), (String ((Ascii (true, true, false, false,
+                        true, true, true, false)), (String ((Ascii (false,
+                        false, false, false, true, true, true, false)),
+                        (String ((Ascii (true, false, true, false, false,
+                        true, true, false)), (String ((Ascii (true, true,
+                        false, false, false, true, true, false)), (String
+                        ((Ascii (true, false, false, true, false, true, true,
+                        false)), (String ((Ascii (false, true, true, false,
+                        false, true, true, false)), (String ((Ascii (true,
+                        false, false, true, false, true, true, false)),
+                        (String ((Ascii (true, false, true, false, false,
+                        true, true, false)), (String ((Ascii (false, true,
+                        false, false, true, true, true, false)),
+                        EmptyString))))))))))))))))))))))))))))))))))))))))))))))))
+                        h))
+                   (fun n0 ->
+                   (fun fO fS n -> if n=0 then fO () else fS (n-1))
+                     (fun _ ->
+                     errm (XB (Stdlib.Int.succ (Stdlib.Int.succ
+                       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                       (Stdlib.Int.succ (Stdlib.Int.succ
+                       0)))))))))))))))))))))))))))))))))))))))))))))))))) m
+                       h)
+                     (fun n1 ->
+                     (fun fO fS n -> if n=0 then fO () else fS (n-1))
+                       (fun _ -> Exn ((XB (Stdlib.Int.succ (Stdlib.Int.succ
+                       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                       (Stdlib.Int.succ (Stdlib.Int.succ
+                       0)))))))))))))))))))), h))
+                       (fun _ -> Stuck)
+                       n1)
+                     n0)
+                   code)
               | _ :: _ -> Stuck)
            | _ -> Stuck)))
   | PBytes ->
@@ -28296,9 +31972,58 @@ let eval_prim p op vs h =
                     true, true, false)), (String ((Ascii (false, false, true,
                     false, true, true, true, false)),
                     EmptyString)))))))))))))))))))))))))))) h
-             else if Z.ltb big_size n0
-                  then Stuck
-                  else Ok ((VBytes (repeat 0 (Z.to_nat n0))), h)
+             else if Z.ltb
+                       (Z.sub max_ssize
+                         ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+                         ((fun p -> Big_int_Z.shift_left_big_int p 1)
+                         ((fun p -> Big_int_Z.shift_left_big_int p 1)
+                         ((fun p -> Big_int_Z.shift_left_big_int p 1)
+                         ((fun p -> Big_int_Z.shift_left_big_int p 1)
+                         Big_int_Z.unit_big_int))))))
+                       n0
+                  then err (XB (Stdlib.Int.succ (Stdlib.Int.succ
+                         (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                         (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                         0))))))))) (String ((Ascii (false, true, false,
+                         false, false, true, true, false)), (String ((Ascii
+                         (true, false, false, true, true, true, true,
+                         false)), (String ((Ascii (false, false, true, false,
+                         true, true, true, false)), (String ((Ascii (true,
+                         false, true, false, false, true, true, false)),
+                         (String ((Ascii (false, false, false, false, false,
+                         true, false, false)), (String ((Ascii (true, true,
+                         false, false, true, true, true, false)), (String
+                         ((Ascii (false, false, true, false, true, true,
+                         true, false)), (String ((Ascii (false, true, false,
+                         false, true, true, true, false)), (String ((Ascii
+                         (true, false, false, true, false, true, true,
+                         false)), (String ((Ascii (false, true, true, true,
+                         false, true, true, false)), (String ((Ascii (true,
+                         true, true, false, false, true, true, false)),
+                         (String ((Ascii (false, false, false, false, false,
+                         true, false, false)), (String ((Ascii (true, false,
+                         false, true, false, true, true, false)), (String
+                         ((Ascii (true, true, false, false, true, true, true,
+                         false)), (String ((Ascii (false, false, false,
+                         false, false, true, false, false)), (String ((Ascii
+                         (false, false, true, false, true, true, true,
+                         false)), (String ((Ascii (true, true, true, true,
+                         false, true, true, false)), (String ((Ascii (true,
+                         true, true, true, false, true, true, false)),
+                         (String ((Ascii (false, false, false, false, false,
+                         true, false, false)), (String ((Ascii (false, false,
+                         true, true, false, true, true, false)), (String
+                         ((Ascii (true, false, false, false, false, true,
+                         true, false)), (String ((Ascii (false, true, false,
+                         false, true, true, true, false)), (String ((Ascii
+                         (true, true, true, false, false, true, true,
+                         false)), (String ((Ascii (true, false, true, false,
+                         false, true, true, false)),
+                         EmptyString))))))))))))))))))))))))))))))))))))))))))))))))
+                         h
+                  else (match rep_error KBytes (Stdlib.Int.succ 0) n0 h with
+                        | Some r -> r
+                        | None -> Ok ((VBytes (repeat 0 (Z.to_nat n0))), h))
            | None ->
              (match bytes_of h v with
               | Some s -> Ok ((VBytes s), h)
@@ -28418,9 +32143,10 @@ let eval_prim p op vs h =
                     true, true, false)), (String ((Ascii (false, false, true,
                     false, true, true, true, false)),
                     EmptyString)))))))))))))))))))))))))))) h
-             else if Z.ltb big_size n0
-                  then Stuck
-                  else newv h (OBytes, (byte_ints (repeat 0 (Z.to_nat n0))))
+             else (match rep_error KByteArray (Stdlib.Int.succ 0) n0 h with
+                   | Some r -> r
+                   | None ->
+                     newv h (OBytes, (byte_ints (repeat 0 (Z.to_nat n0)))))
            | None ->
              (match bytes_of h v with
               | Some s -> newv h (OBytes, (byte_ints s))

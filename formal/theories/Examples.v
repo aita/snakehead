@@ -10,7 +10,8 @@ Definition ex_rt : runtime := {|
   float_repr := fun _ => []; float_of_z := fun _ => PrimFloat.of_uint63 0%uint63;
   float_parse := fun _ => None; float_trunc := fun _ => None;
   float_op := fun _ _ => None; str_op := fun _ _ => None; bname := fun _ => [];
-  fmt_int := fun _ _ => None; fmt_float := fun _ _ => None; fmt_str := fun _ _ => None; codec := fun _ _ => (5%nat, []) |}.
+  fmt_int := fun _ _ => None; fmt_float := fun _ _ => None; fmt_str := fun _ _ => None; codec := fun _ _ => (5%nat, []);
+  fmt_check := fun _ _ => (0%nat, []) |}.
 
 (** <<
     def fact(n: int) -> int:

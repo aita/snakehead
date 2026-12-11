@@ -373,6 +373,10 @@ Record runtime : Type := {
       (** [str.encode], [bytes.decode] and [bytes.fromhex] by number, with the encoding's name and
           the error handler's: 0 and the result, or 1 [UnicodeEncodeError], 2 [UnicodeDecodeError],
           3 [LookupError], 4 [ValueError] with the message; another number where it is not modelled *)
+  fmt_check : list nat -> nat -> nat * list nat;
+      (** a format spec's limits for a [str] (0), a [float] (1) or an [int] (2): 0 where it is
+          within them, 1 [ValueError] with the message, 2 [MemoryError]; another number where it is
+          not modelled (a result too long for the interpreter) *)
 }.
 
 (** What the interpreter knows of a class beyond its fields' types. *)

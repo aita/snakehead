@@ -733,6 +733,39 @@ let fmt_str_s sp (s : string) =
       Some (pad sp ~default_align:'<' ~sign:"" s)
   | _ -> None
 
+(* A spec's limits (CPython's formatter): a width or precision past sys.maxsize, a precision past
+   INT_MAX for a float, a precision for an int's own types; a width past 2**60 asks for more memory
+   than any machine has (MemoryError), one past 10**7 is not run here *)
+let fmt_check (spec : int list) (kind : int) : int * int list =
+  let s = utf_8 spec in
+  let n = String.length s in
+  let digits = ref [] and i = ref 0 in
+  while !i < n do
+    if s.[!i] >= '0' && s.[!i] <= '9' then begin
+      let st = !i in
+      while !i < n && s.[!i] >= '0' && s.[!i] <= '9' do incr i done;
+      digits := (st > 0 && s.[st - 1] = '.', Z.of_string (String.sub s st (!i - st))) :: !digits
+    end else incr i
+  done;
+  let maxsize = Z.of_string "9223372036854775807" in
+  let typ = if n > 0 then Some s.[n - 1] else None in
+  let float_typ = match typ with Some ('e' | 'E' | 'f' | 'F' | 'g' | 'G' | '%') -> true | _ -> false in
+  let int_typ = match typ with Some ('b' | 'c' | 'd' | 'o' | 'x' | 'X' | 'n') -> true | None -> true | _ -> false in
+  if List.exists (fun (_, d) -> Z.gt d maxsize) !digits then (1, cps "Too many decimal digits in format string")
+  else
+    match parse_spec s with
+    | None -> (0, [])
+    | Some sp ->
+      let prec = List.find_map (fun (dot, d) -> if dot then Some d else None) !digits in
+      let width = List.find_map (fun (dot, d) -> if dot then None else Some d) !digits in
+      let wide = match width with Some w -> sp.width > 0 && Z.gt w (Z.of_int 10_000_000) | None -> false in
+      if kind = 2 && int_typ && prec <> None then (1, cps "Precision not allowed in integer format specifier")
+      else if (kind = 1 || (kind = 2 && float_typ)) && (match prec with Some p -> Z.gt p (Z.of_int 2147483647) | None -> false) then
+        (1, cps "precision too big")
+      else if (match width with Some w -> sp.width > 0 && Z.geq w (Z.shift_left Z.one 60) | None -> false) then (2, [])
+      else if wide || (match prec with Some p -> Z.gt p (Z.of_int 10_000_000) && kind <> 0 | None -> false) then (3, [])
+      else (0, [])
+
 let fmt_with f spec x = match parse_spec (utf_8 spec) with Some sp -> Option.map cps (f sp x) | None -> None
 
 let exc_names = Array.of_list (List.map fst Semantic.Exceptions.classes)
@@ -935,4 +968,5 @@ let runtime : F.runtime =
     fmt_int = fmt_with fmt_int_s;
     fmt_float = fmt_with fmt_float_s;
     fmt_str = (fun spec s -> fmt_with fmt_str_s spec (utf_8 s));
-    codec }
+    codec;
+    fmt_check }

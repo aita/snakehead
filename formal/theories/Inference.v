@@ -579,7 +579,7 @@ Definition inf_rt : runtime := {|
   float_parse := fun _ => None; float_trunc := fun _ => None;
   float_op := fun _ _ => None; str_op := fun _ _ => None; bname := fun _ => [];
   fmt_int := fun _ _ => None; fmt_float := fun _ _ => None; fmt_str := fun _ _ => None;
-  codec := fun _ _ => (5, []) |}.
+  codec := fun _ _ => (5, []); fmt_check := fun _ _ => (0, []) |}.
 
 Definition one_func (cs : list cls) (ef : efunc) : eprogram :=
   {| eclasses := cs; efuncs := [ef]; emeta := []; ert := inf_rt |}.

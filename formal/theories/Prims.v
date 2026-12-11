@@ -791,6 +791,37 @@ Fixpoint repeat_list {A : Type} (xs : list A) (n : nat) : list A :=
 
 Definition times (n : Z) : nat := if Z.ltb n 0 then 0 else Z.to_nat n.
 
+(** [xs] repeated [n] times (an empty sequence at once, whatever [n]) *)
+Definition repeat_seq {A : Type} (xs : list A) (n : Z) : list A :=
+  match xs with [] => [] | _ => repeat_list xs (times n) end.
+
+(** The sizes of a repetition (SPEC.md 4.3's memory rule, as 64-bit CPython checks them). *)
+Definition max_ssize : Z := 9223372036854775807.
+Definition mem_cap : Z := 1152921504606846976.   (* 2**60 bytes: past it MemoryError on every machine *)
+Definition rep_cap : Z := 16777216.   (* elements the interpreter builds; past it not run *)
+
+Inductive seqk := KStr (width : Z) | KBytes | KByteArray | KItems.
+
+(** The error of repeating [len] elements of kind [k] [n] times, [Some Stuck] where the result
+    is too long for the interpreter, [None] where it is built. *)
+Definition rep_error {A : Type} (k : seqk) (len : nat) (n : Z) (h : heap) : option (outcome A) :=
+  let l := Z.of_nat len in
+  if orb (Z.ltb max_ssize n) (Z.ltb n (- max_ssize - 1)) then
+    Some (err OverflowError "cannot fit 'int' into an index-sized integer" h)
+  else if orb (Z.leb n 0) (Z.eqb l 0) then None
+  else
+    let unit := match k with KStr w => w | KItems => 8%Z | _ => 1%Z end in
+    if andb (match k with KStr _ | KBytes => true | _ => false end) (Z.ltb (Z.div max_ssize l) n) then
+      Some (err OverflowError (match k with KBytes => "repeated bytes are too long" | _ => "repeated string is too long" end) h)
+    else if Z.ltb mem_cap (l * n * unit) then Some (Exn MemoryError h)
+    else if Z.ltb rep_cap (l * n) then Some Stuck
+    else None.
+
+(** A [str]'s bytes a code point in CPython (its compact form) *)
+Definition str_width (s : list nat) : Z :=
+  let m := fold_left Nat.max s 0 in
+  if Nat.leb m 255 then 1%Z else if Nat.leb m 65535 then 2%Z else 4%Z.
+
 Definition bin_op (p : program) (h : heap) (op : binop) (a b : value) : outcome (value * heap) :=
   match op, bytes_of h a, bytes_of h b with
   | Add, Some x, Some y =>
@@ -798,18 +829,17 @@ Definition bin_op (p : program) (h : heap) (op : binop) (a b : value) : outcome 
   | _, _, _ =>
   match op, a, b with
   | Mult, VBytes x, VInt n | Mult, VInt n, VBytes x =>
-    (** a result too large for the machine: CPython's MemoryError depends on it, not modelled *)
-    if Z.ltb big_size (Z.of_nat (length x) * n) then Stuck else Ok (VBytes (repeat_list x (times n)), h)
+    match rep_error KBytes (length x) n h with Some r => r | None => Ok (VBytes (repeat_seq x n), h) end
   (** bool's own &, | and ^: a bool *)
   | BitAnd, VBool x, VBool y => Ok (VBool (andb x y), h)
   | BitOr, VBool x, VBool y => Ok (VBool (orb x y), h)
   | BitXor, VBool x, VBool y => Ok (VBool (xorb x y), h)
   | Add, VStr x, VStr y => Ok (VStr (x ++ y), h)
   | Add, VTuple x, VTuple y => Ok (VTuple (x ++ y), h)
-  | Mult, VStr x, VInt n => Ok (VStr (repeat_list x (times n)), h)
-  | Mult, VInt n, VStr x => Ok (VStr (repeat_list x (times n)), h)
-  | Mult, VTuple x, VInt n => Ok (VTuple (repeat_list x (times n)), h)
-  | Mult, VInt n, VTuple x => Ok (VTuple (repeat_list x (times n)), h)
+  | Mult, VStr x, VInt n | Mult, VInt n, VStr x =>
+    match rep_error (KStr (str_width x)) (length x) n h with Some r => r | None => Ok (VStr (repeat_seq x n), h) end
+  | Mult, VTuple x, VInt n | Mult, VInt n, VTuple x =>
+    match rep_error KItems (length x) n h with Some r => r | None => Ok (VTuple (repeat_seq x n), h) end
   | Add, VRef l, VRef m =>
     match oget h l, oget h m with
     | Some (OList t, xs), Some (OList _, ys) => newv h (OList t, xs ++ ys)
@@ -817,8 +847,10 @@ Definition bin_op (p : program) (h : heap) (op : binop) (a b : value) : outcome 
     end
   | Mult, VRef l, VInt n | Mult, VInt n, VRef l =>
     match oget h l with
-    | Some (OList t, xs) => newv h (OList t, repeat_list xs (times n))
-    | Some (OBytes, xs) => if Z.ltb big_size (Z.of_nat (length xs) * n) then Stuck else newv h (OBytes, repeat_list xs (times n))
+    | Some (OList t, xs) =>
+      match rep_error KItems (length xs) n h with Some r => r | None => newv h (OList t, repeat_seq xs n) end
+    | Some (OBytes, xs) =>
+      match rep_error KByteArray (length xs) n h with Some r => r | None => newv h (OBytes, repeat_seq xs n) end
     | _ => unsupported p h a b
     end
   | _, VRef l, VRef m =>
@@ -1820,8 +1852,9 @@ Definition eval_prim (p : program) (op : prim) (vs : list value) (h : heap) : ou
   | PBytes, [VStr s] => Ok (VBytes s, h)
   | PBytesOf, [v] =>
     match as_int v, bytes_of h v, items_of h v with
-    | Some n, _, _ => if Z.ltb n 0 then err ValueError "negative count" h else if Z.ltb big_size n then Stuck
-                      else Ok (VBytes (repeat 0 (Z.to_nat n)), h)
+    | Some n, _, _ => if Z.ltb n 0 then err ValueError "negative count" h
+                      else if Z.ltb (max_ssize - 33) n then err OverflowError "byte string is too large" h
+                      else match rep_error KBytes 1 n h with Some r => r | None => Ok (VBytes (repeat 0 (Z.to_nat n)), h) end
     | None, Some s, _ => Ok (VBytes s, h)
     | None, None, Some xs => match byte_vals xs with
                              | Some s => Ok (VBytes s, h)
@@ -1831,8 +1864,8 @@ Definition eval_prim (p : program) (op : prim) (vs : list value) (h : heap) : ou
     end
   | PByteArrayOf, [v] =>
     match as_int v, bytes_of h v, items_of h v with
-    | Some n, _, _ => if Z.ltb n 0 then err ValueError "negative count" h else if Z.ltb big_size n then Stuck
-                      else newv h (OBytes, byte_ints (repeat 0 (Z.to_nat n)))
+    | Some n, _, _ => if Z.ltb n 0 then err ValueError "negative count" h
+                      else match rep_error KByteArray 1 n h with Some r => r | None => newv h (OBytes, byte_ints (repeat 0 (Z.to_nat n))) end
     | None, Some s, _ => newv h (OBytes, byte_ints s)
     | None, None, Some xs => match byte_vals xs with
                              | Some s => newv h (OBytes, byte_ints s)
@@ -1862,6 +1895,10 @@ Definition eval_prim (p : program) (op : prim) (vs : list value) (h : heap) : ou
   | PHash, [v] => match hash_val p depth h v with Some n => Ok (VInt n, h) | None => Stuck end
   | PId, [v] => match v with VRef l => Ok (VInt (Z.of_nat l), h) | _ => Ok (VInt 0, h) end
   | PFormat, [v; VStr spec] =>
+    let kind := match v with VStr _ => 0 | VFloat _ => 1 | _ => 2 end in
+    let '(code, m) := fmt_check (rt p) spec kind in
+    match code with
+    | 0 =>
     let r := match v with
              | VStr s => fmt_str (rt p) spec s
              | VFloat f => fmt_float (rt p) spec f
@@ -1871,6 +1908,10 @@ Definition eval_prim (p : program) (op : prim) (vs : list value) (h : heap) : ou
                     end
              end in
     match r with Some s => Ok (VStr s, h) | None => err ValueError "Invalid format specifier" h end
+    | 1 => errm ValueError m h
+    | 2 => Exn MemoryError h
+    | _ => Stuck
+    end
   | _, _ => Stuck
   end.
 
