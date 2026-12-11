@@ -553,6 +553,19 @@ let rec expr env ctx (pre : pre) (x : expr) : F.expr =
                       [ F.Assign (t, if op = Eq then eq else ne) ]));
       F.Local t
     | _ -> outside "== of values with a user __eq__ inside")
+  | Compare (((Lt | LtE | Gt | GtE) as op), ({ ty = TSet _ | TFrozenSet _; _ } as a), ({ ty = TSet _ | TFrozenSet _; _ } as b)) -> (
+    (* subset and superset: by the differences' sizes *)
+    match exprs env ctx pre [ a; b ] with
+    | [ va; vb ] ->
+      let va = spill ctx pre va and vb = spill ctx pre vb in
+      let within x y = xp (F.PCmp F.Eq0) [ xp F.PLen [ xp (F.PBin F.Sub) [ x; y ] ]; int 0 ] in
+      let fewer x y = xp (F.PCmp F.Lt0) [ xp F.PLen [ x ]; xp F.PLen [ y ] ] in
+      (match op with
+       | LtE -> within va vb
+       | GtE -> within vb va
+       | Lt -> F.And (within va vb, fewer va vb)
+       | _ -> F.And (within vb va, fewer vb va))
+    | _ -> assert false)
   | Compare (((Lt | LtE | Gt | GtE) as op), ({ ty = TClass ca; _ } as a), ({ ty = TClass cb; _ } as b))
     when canon ca == canon cb && (is_namedtuple (canon ca) || List.exists (fun (k : cls) -> k.dataclass && k.dorder) (user_mro (canon ca))) ->
     (* @dataclass(order=True): the compared fields as tuples, as CPython's generated __lt__; a
@@ -839,7 +852,7 @@ and call env ctx pre (x : expr) callee args order =
 and builtin env ctx pre (x : expr) (b : builtin) args order =
   (* a generator object is a list underneath: a built-in other than these would take it as one *)
   (match b.bk with
-   | GenOp _ | IterOp ("iter" | "map" | "zip" | "enumerate") -> ()
+   | GenOp _ | IterOp ("iter" | "map" | "zip" | "enumerate" | "filter" | "filter_true") -> ()
    | _ when List.exists (fun (a : expr) -> is_gen a.ty) args -> outside "a built-in of a generator value (%s)" (bk_name b)
    | _ -> ());
   let vs () = ordered env ctx pre (fun xs -> xp F.PTuple xs) args order None |> (function F.X (_, xs) -> xs | _ -> assert false) in
@@ -900,7 +913,14 @@ and builtin env ctx pre (x : expr) (b : builtin) args order =
   | AnyIs TInt, [ a ] -> let v = spill ctx pre (expr env ctx pre a) in F.Or (type_test env TInt v, type_test env TBool v)
   | AnyIs t, [ a ] -> let v = spill ctx pre (expr env ctx pre a) in type_test env t v
   | AnyGet _, [ a ] -> expr env ctx pre a
-  | IterOp "reversed", [ _ ] -> p F.PReversed
+  | IterOp "reversed", [ a ] -> (
+    match a.ty with
+    | TList _ | TTupleOf _ | TStr ->
+      (* CPython's reversed iterator: an index from the end, read from the sequence as it is then *)
+      let l = spill ctx pre (expr env ctx pre a) in
+      F.ListLit (F.TNone, [ F.X (F.XFn (fidx env (KIterGen ("rlist", 1))), []); int 0; F.None_;
+                            xp (F.PBin F.Sub) [ xp F.PLen [ l ]; int 1 ]; l ])
+    | t -> outside "reversed() of a %s" (ty_name t))
   | IterOp "iter", [ a ] when is_gen a.ty -> expr env ctx pre a
   | IterOp "iter", [ a ] -> (
     match a.ty with
@@ -909,16 +929,17 @@ and builtin env ctx pre (x : expr) (b : builtin) args order =
       let l = expr env ctx pre a in
       F.ListLit (F.TNone, [ F.X (F.XFn (fidx env (KIterGen ("list", 1))), []); int 0; F.None_; int 0; l ])
     | t -> outside "iter() of a %s" (ty_name t))
-  | IterOp (("map" | "zip" | "enumerate") as k), _ ->
+  | IterOp (("map" | "zip" | "enumerate" | "filter" | "filter_true") as k), _ ->
     (* an iterator object over iterator objects, taking their next items as it is resumed (the
        arguments evaluated in their order first) *)
     let xs = List.map (spill ctx pre) (vs ()) in
     let extra, srcs = match k, xs with
-      | "map", f :: srcs -> (f, srcs)
+      | ("map" | "filter"), f :: srcs -> (f, srcs)
+      | "filter_true", [ src ] -> (F.None_, [ src ])
       | "enumerate", [ src; st ] -> (st, [ src ])
       | "zip", srcs -> (F.None_, srcs)
       | _ -> outside "the iterator %s" k in
-    if not (List.for_all (fun (a : expr) -> is_gen a.ty) (match k with "map" -> List.tl args | "enumerate" -> [ List.hd args ] | _ -> args)) then
+    if not (List.for_all (fun (a : expr) -> is_gen a.ty) (match k with "map" | "filter" -> List.tl args | "enumerate" -> [ List.hd args ] | _ -> args)) then
       outside "%s of a source that is not an iterator" k;
     F.ListLit (F.TNone, F.X (F.XFn (fidx env (KIterGen (k, List.length srcs))), []) :: int 0 :: F.None_ :: extra :: srcs)
   | GenOp op, _ -> (
@@ -1076,6 +1097,18 @@ and builtin env ctx pre (x : expr) (b : builtin) args order =
     push pre (F.Assign (r, F.None_));
     push pre (List.fold_right (fun (t, body) rest -> F.If (t, body, [ rest ])) (List.map case ks) stuck);
     F.Local r
+  | FrozenSetOf, [ a ] ->
+    (* a set underneath (its type keeps it from changing; a set is not printed); one that may
+       hold a float is not modelled (compiled code's ValueError of a nan) *)
+    let rec has_float (t : ty) = match t with
+      | TFloat | TAny -> true
+      | TList t | TSet t | TFrozenSet t | TTupleOf t | TOptional t | TIter t -> has_float t
+      | TTuple ts | TUnion ts -> List.exists has_float ts
+      | TDict (k, v) -> has_float k || has_float v
+      | TClass _ -> true
+      | _ -> false in
+    if has_float x.ty then outside "a frozenset that may hold a float";
+    xp F.PSetOf [ expr env ctx pre a ]
   | RangeLast, _ -> (
     (* start + (stop - start - sign) // step * step: the last value range(start, stop, step) gives *)
     match List.map (spill ctx pre) (vs ()) with
@@ -1629,6 +1662,8 @@ and stmt env ctx (s : stmt) : F.stmt list =
   | Assign (v, x) -> let e = expr env ctx pre x in fin [ assign env ctx v e ]
   | AugLocal (v, op, x) ->
     let cur = read_var env ctx v in
+    (* the target read first, as CPython reads it (the value may rebind a global or a cell) *)
+    let cur = if v.vglobal <> None || v.boxed then spill ctx pre cur else cur in
     let e = expr env ctx pre x in
     (match v.vty with
      | TEnum en when is_flag en -> fin [ assign env ctx v (flag_arith env ctx pre en op cur e) ]
@@ -1637,7 +1672,7 @@ and stmt env ctx (s : stmt) : F.stmt list =
      | _ ->
        let cur = if pure cur then cur else spill ctx pre cur in
        match in_place ctx v.vty op cur e with
-       | Some st -> fin st
+       | Some st -> fin (st @ (if v.vglobal <> None || v.boxed then [ assign env ctx v cur ] else []))   (* stored back *)
        | None -> fin [ assign env ctx v (arith op cur e) ])
   | SetField (o, c, f, x) ->
     let ci = cls_index env c and fi = field_index c f in
@@ -1649,14 +1684,15 @@ and stmt env ctx (s : stmt) : F.stmt list =
     let ci = cls_index env c and fi = field_index c f in
     let o = spill ctx pre (expr env ctx pre o) in
     let cur = if may_be_unset c f then checked_field env ctx pre o c f else F.Field (o, ci, fi) in
+    let cur = spill ctx pre cur in   (* read before the value, as CPython reads it *)
     let e = expr env ctx pre x in
     (match f.fty with
     | TEnum en when is_flag en ->
       let t = fresh ctx in
       fin (F.Assign (t, flag_arith env ctx pre en op cur e) :: set_field c ci o fi f.fname (F.Local t))
     | _ ->
-    match in_place ctx f.fty op (spill ctx pre cur) e with
-     | Some st -> fin st
+    match in_place ctx f.fty op cur e with
+     | Some st -> fin (st @ set_field c ci o fi f.fname cur)   (* the object updated, stored back *)
      | None ->
        let t = fresh ctx in
        fin (F.Assign (t, keep_fixed f.fty (arith op cur e)) :: set_field c ci o fi f.fname (F.Local t)))
@@ -1670,14 +1706,14 @@ and stmt env ctx (s : stmt) : F.stmt list =
     let elt = match l0.ty with TList t -> t | TDict (_, t) -> t | _ -> TNone in
     let l = spill ctx pre (expr env ctx pre l0) in
     let i = spill ctx pre (expr env ctx pre i) in
+    let cur = spill ctx pre (xp F.PGetItem [ l; i ]) in   (* read before the value, as CPython reads it *)
     let e = expr env ctx pre x in
-    let cur = xp F.PGetItem [ l; i ] in
     (match elt with
      | TEnum en when is_flag en -> fin [ F.ExprStmt (xp F.PSetItem [ l; i; flag_arith env ctx pre en op cur e ]) ]
      | TList _ | TSet _ | TDict _ -> (
        let c = spill ctx pre cur in
        match in_place ctx elt op c e with
-       | Some st -> fin st
+       | Some st -> fin (st @ [ F.ExprStmt (xp F.PSetItem [ l; i; c ]) ])   (* stored back *)
        | None -> fin [ F.ExprStmt (xp F.PSetItem [ l; i; arith op c e ]) ])
      | _ -> fin [ F.ExprStmt (xp F.PSetItem [ l; i; arith op cur e ]) ])
   | Unpack (vs, x) ->
@@ -1746,8 +1782,8 @@ and stmt env ctx (s : stmt) : F.stmt list =
       match x.e with
       | Call ((Func f | Generic (f, _)), _, _) when f.generator <> None || body_yields f.body -> [ v ]
       | Call ((Method m | GenericMethod (m, _) | Super m), _, _) when body_yields m.mbody -> [ v ]
-      | Call (Builtin { bk = IterOp (("map" | "zip" | "enumerate") as k); _ }, args, _) ->
-        let srcs = match k with "map" -> List.tl args | "enumerate" -> [ List.hd args ] | _ -> args in
+      | Call (Builtin { bk = IterOp (("map" | "zip" | "enumerate" | "filter" | "filter_true") as k); _ }, args, _) ->
+        let srcs = match k with "map" | "filter" -> List.tl args | "enumerate" -> [ List.hd args ] | _ -> args in
         List.concat (List.rev (List.mapi (fun i a -> closers a (xp F.PGetItem [ v; int (4 + i) ])) srcs))
       | _ -> [] in
     (* what that close raises is reported as ignored (stderr) and dropped *)
@@ -2365,6 +2401,17 @@ and translate_plain env (k : key) : F.func =
                 F.If (xp (F.PCmp F.Lt0) [ F.Local k; xp F.PLen [ F.Local l ] ], [], done_);
                 F.ExprStmt (xp F.PSetItem [ g; int 3; xp (F.PBin F.Add) [ F.Local k; int 1 ] ]);
                 F.Return (Some (xp F.PTuple [ F.Bool true; xp F.PGetItem [ F.Local l; F.Local k ] ])) ] }
+  | KIterGen ("rlist", _) ->
+    let g = F.Local 0 and k = 3 and l = 4 in
+    let done_ = [ F.ExprStmt (xp F.PSetItem [ g; int 1; int (-1) ]); F.Return (Some (xp F.PTuple [ F.Bool false; F.None_ ])) ] in
+    { F.fparams = [ F.TNone; F.TNone; F.TNone ]; fextra = [ F.TNone; F.TNone ]; fret = F.TNone;
+      fbody = [ F.If (xp (F.PCmp F.Eq0) [ F.Local 1; int 1 ], [ F.ExprStmt (xp F.PSetItem [ g; int 1; int (-1) ]); raise_ (F.Local 2) ], []);
+                F.If (xp (F.PCmp F.Eq0) [ xp F.PGetItem [ g; int 1 ]; int (-1) ], [ F.Return (Some (xp F.PTuple [ F.Bool false; F.None_ ])) ], []);
+                F.Assign (k, xp F.PGetItem [ g; int 3 ]);
+                F.Assign (l, xp F.PGetItem [ g; int 4 ]);
+                F.If (F.And (xp (F.PCmp F.GtE) [ F.Local k; int 0 ], xp (F.PCmp F.Lt0) [ F.Local k; xp F.PLen [ F.Local l ] ]), [], done_);
+                F.ExprStmt (xp F.PSetItem [ g; int 3; xp (F.PBin F.Sub) [ F.Local k; int 1 ] ]);
+                F.Return (Some (xp F.PTuple [ F.Bool true; xp F.PGetItem [ F.Local l; F.Local k ] ])) ] }
   | KIterGen (kind, n) ->
     let g = F.Local 0 in
     (* not latched, as CPython's map and zip: each step asks the sources again *)
@@ -2382,10 +2429,17 @@ and translate_plain env (k : key) : F.func =
       | "enumerate" -> (xp F.PTuple [ extra; List.hd items ], [ F.ExprStmt (xp F.PSetItem [ g; int 3; xp (F.PBin F.Add) [ extra; int 1 ] ]) ])
       | _ -> (xp F.PTuple items, []) in
     let t = 4 + n in
+    let take_all, result, after =
+      match kind with
+      | "filter" | "filter_true" ->
+        (* the next item the function (or its own truth) finds true *)
+        let test = if kind = "filter" then truth (F.X (F.XCallV, [ extra; F.Local (x 0) ])) else truth (F.Local (x 0)) in
+        ([ F.While (F.Bool true, take 0 @ [ F.If (test, [ F.Break ], []) ]) ], F.Local (x 0), [])
+      | _ -> (List.concat (List.init n take), result, after) in
     { F.fparams = [ F.TNone; F.TNone; F.TNone ]; fextra = List.init (n + 2) (fun _ -> F.TNone); fret = F.TNone;
       fbody = [ F.If (xp (F.PCmp F.Eq0) [ F.Local 1; int 1 ], [ F.ExprStmt (xp F.PSetItem [ g; int 1; int (-1) ]); raise_ (F.Local 2) ], []);
                 F.If (xp (F.PCmp F.Eq0) [ xp F.PGetItem [ g; int 1 ]; int (-1) ], [ F.Return (Some (xp F.PTuple [ F.Bool false; F.None_ ])) ], []) ]
-              @ List.concat (List.init n take)
+              @ take_all
               @ [ F.Assign (t, result) ] @ after
               @ [ F.Return (Some (xp F.PTuple [ F.Bool true; F.Local t ])) ] }
   | KF32 ->
