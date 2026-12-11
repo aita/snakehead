@@ -7,7 +7,7 @@
 
 From Stdlib Require Import String Ascii ZArith List Bool PrimFloat Uint63.
 Open Scope list_scope.
-From Snakehead.Formal Require Import Syntax Values.
+From Snakehead.Formal Require Import Syntax Values Listsort.
 Import ListNotations.
 #[local] Set Warnings "-register-all -abstract-large-number".
 
@@ -269,6 +269,44 @@ Fixpoint too_deep (p : program) (d : nat) (h : heap) (v : value) {struct d} : bo
   | Some xs => match d with O => true | S d' => existsb (too_deep p d' h) xs end
   end.
 
+(** CPython's ordering [a op b]: tuples and lists at their first unequal items (by [op] there),
+    else by their lengths; with a float, a nan makes it false; [None] for values it cannot order
+    (TypeError). Each nan is taken as its own object, as [veq] takes it. *)
+Fixpoint vord (p : program) (d : nat) (h : heap) (op : cmpop) (a b : value) {struct d} : option bool :=
+  match d with
+  | O => None
+  | S d' =>
+    let fix seq (xs ys : list value) : option bool :=
+        match xs, ys with
+        | x :: xs', y :: ys' => if veq p d' h x y then seq xs' ys' else vord p d' h op x y
+        | _, _ => Some (cmp_holds op (Nat.compare (length xs) (length ys)))
+        end in
+    let scalar :=
+        match cmp_mixed p a b with
+        | Some c => Some (match c with Some c => cmp_holds op c | None => false end)
+        | None =>
+          match is_float a || is_float b, tofl p a, tofl p b with
+          | true, Some x, Some y =>
+            Some (match op with
+                  | Lt => PrimFloat.ltb x y | LtE => PrimFloat.leb x y
+                  | Gt => PrimFloat.ltb y x | GtE => PrimFloat.leb y x | _ => false
+                  end)
+          | _, _, _ => match vcmp p d h a b with Some c => Some (cmp_holds op c) | None => None end
+          end
+        end in
+    match a, b with
+    | VTuple xs, VTuple ys => seq xs ys
+    | VRef l, VRef m =>
+      match vget (objs h) l, vget (objs h) m with
+      | Some (OList _, xs), Some (OList _, ys) => seq xs ys
+      | _, _ => scalar
+      end
+    | _, _ => scalar
+    end
+  end.
+
+Definition vlt (p : program) (d : nat) (h : heap) (a b : value) : option bool := vord p d h Lt a b.
+
 Definition cmp_vals (p : program) (h : heap) (op : cmpop) (a b : value) : outcome bool :=
   if (too_deep p depth h a || too_deep p depth h b)%bool then Stuck else
   let fail := errm TypeError (msg (String.append "'" (String.append (cmpop_text op) "' not supported between instances of '")) ++
@@ -276,23 +314,7 @@ Definition cmp_vals (p : program) (h : heap) (op : cmpop) (a b : value) : outcom
   match op with
   | Eq => Ok (veqd p h a b)
   | NotEq => Ok (negb (veqd p h a b))
-  | _ =>
-    (* with a float, a nan makes every ordering false *)
-    match cmp_mixed p a b with
-    | Some c => Ok (match c with Some c => cmp_holds op c | None => false end)
-    | None =>
-    match is_float a || is_float b, tofl p a, tofl p b with
-    | true, Some x, Some y =>
-      Ok (match op with
-          | Lt => PrimFloat.ltb x y | LtE => PrimFloat.leb x y
-          | Gt => PrimFloat.ltb y x | GtE => PrimFloat.leb y x | _ => false
-          end)
-    | _, _, _ =>
-      match vcmp p depth h a b with
-      | Some c => Ok (cmp_holds op c)
-      | None => fail
-      end
-    end end
+  | _ => match vord p depth h op a b with Some r => Ok r | None => fail end
   end.
 
 (** ** Basic texts (the values whose [str()] needs no method) *)
@@ -414,57 +436,19 @@ Definition dict_put (p : program) (h : heap) (kvs : list value) (k v : value) : 
   | None => kvs ++ [k; v]
   end.
 
-(** Insertion sort by an ordering that may fail: [x] goes before the first item it is less
-    than, so equal items keep their order. *)
-Fixpoint insert_by {A : Type} (lt : A -> A -> option bool) (x : A) (ys : list A) : option (list A) :=
-  match ys with
-  | [] => Some [x]
-  | y :: r =>
-    match lt x y with
-    | None => None
-    | Some true => Some (x :: ys)
-    | Some false => match insert_by lt x r with Some r' => Some (y :: r') | None => None end
-    end
-  end.
-
-Fixpoint sort_into {A : Type} (lt : A -> A -> option bool) (acc xs : list A) : option (list A) :=
-  match xs with
-  | [] => Some acc
-  | x :: r => match insert_by lt x acc with Some acc' => sort_into lt acc' r | None => None end
-  end.
-
-(** A nan somewhere in a value (inside tuples and lists too): CPython's sort and [min]/[max]
-    then follow its own algorithms' comparisons (every one with a nan false), which the
-    interpreter does not model for sorting. *)
-Fixpoint has_nan (d : nat) (h : heap) (v : value) {struct d} : bool :=
-  match d with
-  | O => false
-  | S d' =>
-    match v with
-    | VFloat f => negb (PrimFloat.eqb f f)
-    | VTuple vs => existsb (has_nan d' h) vs
-    | VRef l => match vget (objs h) l with
-                | Some (OList _, xs) => existsb (has_nan d' h) xs
-                | _ => false
-                end
-    | _ => false
-    end
-  end.
-
-(** A sort that met items it cannot order: CPython's TypeError, or (a nan among them) not
-    modelled. *)
+(** A sort that met items it cannot order: CPython's TypeError. *)
 Definition sort_failed {A B : Type} (h : heap) (key : A -> value) (xs : list A) : outcome B :=
-  if existsb (fun x => has_nan depth h (key x)) xs then Stuck
-  else err TypeError "'<' not supported between instances" h.
+  err TypeError "'<' not supported between instances" h.
 
-(** CPython's [sorted]: stable, [reverse] too (equal items keep their order). *)
+(** CPython's [sorted] (its timsort, [Listsort.v]): with [reverse], the list reversed, sorted
+    and reversed back, as CPython keeps equal items in their order. *)
 Definition sort_vals {A : Type} (p : program) (h : heap) (key : A -> value) (rev_ : bool) (xs : list A)
   : option (list A) :=
-  sort_into (fun a b => match vcmp p depth h (key a) (key b) with
-                        | Some c => Some (if rev_ then match c with Datatypes.Gt => true | _ => false end
-                                          else match c with Datatypes.Lt => true | _ => false end)
-                        | None => None
-                        end) [] xs.
+  let xs' := if rev_ then rev xs else xs in
+  match listsort (fun a b => vlt p depth h (key a) (key b)) xs' with
+  | Some ys => Some (if rev_ then rev ys else ys)
+  | None => None
+  end.
 
 Fixpoint z_range (lo : Z) (step : Z) (k : nat) : list value :=
   match k with O => [] | S k' => VInt lo :: z_range (lo + step)%Z step k' end.
@@ -1052,31 +1036,28 @@ Definition sum_vals (p : program) (h : heap) (start : value) (xs : list value) :
   | _ => add_all p h start xs
   end.
 
-Definition better (want : comparison) (c : comparison) : bool :=
-  match c, want with Datatypes.Lt, Datatypes.Lt | Datatypes.Gt, Datatypes.Gt => true | _, _ => false end.
-
 Definition extreme {A : Type} (p : program) (h : heap) (want : comparison) (key : A -> value) (xs : list A)
   (name : string) : outcome A :=
   match xs with
   | [] => err ValueError (String.append name "() iterable argument is empty") h
   | x :: r =>
-    (* CPython's linear scan: [y] replaces the best when [key y < key best] ([>] for max); a
-       comparison with a nan float is false *)
-    let nanf v := match v with VFloat f => negb (PrimFloat.eqb f f) | _ => false end in
-    let num v := match v with VFloat _ | VInt _ | VBool _ => true | _ => false end in
+    (* CPython's linear scan: [y] replaces the best when [key y < key best] ([key best <
+       key y] for max, the same first unequal items); a comparison with a nan float is false *)
     let pick := fold_left (fun acc y => match acc with
-                                        | Some best => match vcmp p depth h (key y) (key best) with
-                                                       | Some c => Some (if better want c then y else best)
-                                                       | None => if (num (key y) && num (key best)
-                                                                     && (nanf (key y) || nanf (key best)))%bool
-                                                                 then Some best else None
-                                                       end
+                                        | Some best =>
+                                          match (match want with
+                                                 | Datatypes.Lt => vlt p depth h (key y) (key best)
+                                                 | _ => vlt p depth h (key best) (key y)
+                                                 end) with
+                                          | Some true => Some y
+                                          | Some false => Some best
+                                          | None => None
+                                          end
                                         | None => None
                                         end) r (Some x) in
     match pick with
     | Some v => Ok v
-    | None => if existsb (fun y => has_nan depth h (key y)) xs then Stuck
-              else err TypeError "'<' not supported between instances" h
+    | None => err TypeError "'<' not supported between instances" h
     end
   end.
 
@@ -1290,8 +1271,7 @@ Definition eval_prim (p : program) (op : prim) (vs : list value) (h : heap) : ou
   | PSetOf, [a] => match items_of h a with Some xs => newv h (OSet, dedup p h [] xs) | None => not_iterable p h a end
   | PSorted, [a; r] =>
     match items_of h a with
-    | Some xs => if existsb (has_nan depth h) xs then Stuck else
-                 match sort_vals p h id (truth h r) xs with
+    | Some xs =>                  match sort_vals p h id (truth h r) xs with
                  | Some ys => newv h (OList TNone, ys)
                  | None => sort_failed h id xs
                  end
@@ -1299,8 +1279,7 @@ Definition eval_prim (p : program) (op : prim) (vs : list value) (h : heap) : ou
     end
   | PSortBy, [ks; a; r] =>
     match items_of h ks, items_of h a with
-    | Some ks', Some xs => if existsb (has_nan depth h) ks' then Stuck else
-                           match sort_vals p h fst (truth h r) (combine ks' xs) with
+    | Some ks', Some xs =>                            match sort_vals p h fst (truth h r) (combine ks' xs) with
                            | Some ys => newv h (OList TNone, map snd ys)
                            | None => sort_failed h id ks'
                            end
@@ -1472,8 +1451,7 @@ Definition eval_prim (p : program) (op : prim) (vs : list value) (h : heap) : ou
   | PReverse, [c] => match seq_obj h c with Some (l, t, xs) => Ok (VNone, put h l (t, rev xs)) | None => Stuck end
   | PSort, [c; r] =>
     match list_obj h c with
-    | Some (l, t, xs) => if existsb (has_nan depth h) xs then Stuck else
-                         match sort_vals p h id (truth h r) xs with
+    | Some (l, t, xs) =>                          match sort_vals p h id (truth h r) xs with
                          | Some ys => Ok (VNone, put h l (OList t, ys))
                          | None => sort_failed h id xs
                          end
@@ -1481,8 +1459,7 @@ Definition eval_prim (p : program) (op : prim) (vs : list value) (h : heap) : ou
     end
   | PSort, [c; ks; r] =>
     match list_obj h c, items_of h ks with
-    | Some (l, t, xs), Some ks' => if existsb (has_nan depth h) ks' then Stuck else
-                                   match sort_vals p h fst (truth h r) (combine ks' xs) with
+    | Some (l, t, xs), Some ks' =>                                    match sort_vals p h fst (truth h r) (combine ks' xs) with
                                    | Some ys => Ok (VNone, put h l (OList t, map snd ys))
                                    | None => sort_failed h id ks'
                                    end

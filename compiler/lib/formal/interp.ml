@@ -1505,27 +1505,70 @@ and runtime env ctx pre (x : expr) (b : builtin) args order vs =
           | Some k -> xp (F.PFloatOp k) (List.map (fun a -> xp F.PToFloat [ a ]) xs)
           | None -> outside "math.%s" n))
       | f, _ -> outside "the runtime's %s" f)
+  | CMethod (("upper" | "lower") as m) when (match recv_ty with TBytes | TByteArray -> true | _ -> false) ->
+    (* ASCII letters' case only, byte by byte *)
+    let lo, hi, d = if m = "upper" then (97, 122, -32) else (65, 90, 32) in
+    let src = fresh ctx and out = fresh ctx and it = fresh ctx and k = fresh ctx in
+    push pre (F.Assign (src, xp F.PListOf [ List.hd (vs ()) ]));
+    push pre (F.Assign (out, F.ListLit (F.TNone, [])));
+    push pre (F.Assign (k, int 0));
+    let b = F.Local it in
+    let letter = F.And (xp (F.PCmp F.GtE) [ b; int lo ], xp (F.PCmp F.LtE) [ b; int hi ]) in
+    push pre (F.ListLoop (it, src, k, [ F.ExprStmt (xp F.PAppend [ F.Local out; F.IfExp (letter, xp (F.PBin F.Add) [ b; int d ], b) ]) ]));
+    xp (if recv_ty = TByteArray then F.PByteArrayOf else F.PBytesOf) [ F.Local out ]
   | CMethod m when (match recv_ty with TBytes | TByteArray -> true | _ -> false)
-                  && List.mem m [ "find"; "rfind"; "count"; "startswith"; "endswith"; "replace"; "strip"; "lstrip"; "rstrip" ]
-                  && (not (List.mem m [ "strip"; "lstrip"; "rstrip" ]) || List.length args = 2) ->
+                  && List.mem m [ "find"; "rfind"; "count"; "startswith"; "endswith"; "replace"; "strip"; "lstrip"; "rstrip";
+                                  "split"; "split_whitespace"; "join" ] ->
     (* a bytes method that acts on the bytes as on a str of the same code points (latin-1):
        the receiver and the bytes (or a byte) it is given made strs, the str method run, a bytes
        result made bytes again *)
     let to_s v = xp (F.PCodec 1) [ v; str "latin-1"; str "strict" ] in
+    let map_list f l =
+      let src = fresh ctx and out = fresh ctx and it = fresh ctx and k = fresh ctx in
+      push pre (F.Assign (src, xp F.PListOf [ l ]));
+      push pre (F.Assign (out, F.ListLit (F.TNone, [])));
+      push pre (F.Assign (k, int 0));
+      push pre (F.ListLoop (it, src, k, [ F.ExprStmt (xp F.PAppend [ F.Local out; f (F.Local it) ]) ]));
+      F.Local out in
     let xs = List.map2 (fun (a : expr) v ->
         match a.ty with
         | TBytes | TByteArray -> to_s v
+        | (TList (TBytes | TByteArray) | TTupleOf (TBytes | TByteArray)) when m = "join" -> map_list to_s v
         | TInt when a != List.hd args && List.mem m [ "find"; "rfind"; "count" ] && a == List.nth args 1 -> to_s (xp F.PByteArrayOf [ xp F.PTuple [ v ] ])
         | _ -> v) args (List.map (spill ctx pre) (vs ())) in
-    let args' = List.map (fun (a : expr) -> match a.ty with TBytes | TByteArray -> { a with ty = TStr } | _ -> a) args in
+    let args' = List.map (fun (a : expr) -> match a.ty with
+        | TBytes | TByteArray -> { a with ty = TStr }
+        | TList (TBytes | TByteArray) | TTupleOf (TBytes | TByteArray) -> { a with ty = TList TStr }
+        | _ -> a) args in
     let args' = match (m, args') with
       | ("find" | "rfind" | "count"), r :: k :: rest when k.ty = TInt -> r :: { k with ty = TStr } :: rest
       | _ -> args' in
+    (* bytes' whitespace, case and letters are ASCII's: the same as a str's for ASCII text
+       without \x1c to \x1f (a str's separators); other text is not modelled *)
+    let classed = List.mem m [ "split_whitespace" ]
+                  || (List.mem m [ "strip"; "lstrip"; "rstrip"; "split" ] && List.length args = 1) in
+    if classed then begin
+      let s0 = spill ctx pre (List.hd xs) in
+      let ascii = xp (F.PCmp F.Eq0) [ xp F.PLen [ xp (F.PCodec 0) [ s0; str "ascii"; str "ignore" ] ]; xp F.PLen [ s0 ] ] in
+      let seps = List.map (fun c -> xp F.PContains [ str (String.make 1 (Char.chr c)); s0 ]) [ 0x1c; 0x1d; 0x1e; 0x1f ] in
+      let bad = List.fold_left (fun acc c -> F.Or (acc, c)) (xp F.PNot [ ascii ]) seps in
+      push pre (F.If (bad, [ F.ExprStmt (F.Neg (F.Bool true)) ], []))
+    end;
     let r = runtime env ctx pre x b args' order (fun () -> xs) in
+    let back r =
+      let back = xp (F.PCodec 0) [ r; str "latin-1"; str "strict" ] in
+      if recv_ty = TByteArray then xp F.PByteArrayOf [ back ] else back in
     (match m with
-     | "replace" | "strip" | "lstrip" | "rstrip" ->
-       let back = xp (F.PCodec 0) [ r; str "latin-1"; str "strict" ] in
-       if recv_ty = TByteArray then xp F.PByteArrayOf [ back ] else back
+     | "replace" | "strip" | "lstrip" | "rstrip" | "join" -> back r
+     | "split" | "split_whitespace" ->
+       (* each part made bytes again *)
+       let parts = fresh ctx and out = fresh ctx and it = fresh ctx and k = fresh ctx in
+       push pre (F.Assign (parts, r));
+       push pre (F.Assign (out, F.ListLit (F.TNone, [])));
+       push pre (F.Assign (k, int 0));
+       push pre (F.ListLoop (it, parts, k,
+                             [ F.ExprStmt (xp F.PAppend [ F.Local out; back (F.Local it) ]) ]));
+       F.Local out
      | _ -> r)
   | CMethod m -> (
     let xs = vs () in
@@ -1573,6 +1616,7 @@ and runtime env ctx pre (x : expr) (b : builtin) args order vs =
     | "add", _, _ -> xp F.PAdd xs
     | "splitlines", _, ([ _ ] | [ _; _ ]) -> xp F.PSplitLines xs
     | ("split" | "split_whitespace"), _, [ s ] -> xp F.PSplit [ s; F.None_; int (-1) ]
+    | "split_whitespace", TStr, [ s; n ] -> xp F.PSplit [ s; F.None_; n ]
     | "split_whitespace", TStr, [ s; n; F.Bool r ] -> xp (if r then F.PRSplit else F.PSplit) [ s; F.None_; n ]
     | "split", _, [ s; t ] -> xp F.PSplit [ s; t; int (-1) ]
     | "split", _, [ s; t; n ] -> xp F.PSplit [ s; t; n ]

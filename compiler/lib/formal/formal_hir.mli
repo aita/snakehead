@@ -62,6 +62,8 @@ type uint1 =
 
 val add : int -> int -> int
 
+val mul : int -> int -> int
+
 val sub : int -> int -> int
 
 val tail_add : int -> int -> int
@@ -88,6 +90,8 @@ module Nat :
 
   val ltb : int -> int -> bool
 
+  val compare : int -> int -> comparison
+
   val max : int -> int -> int
 
   val min : int -> int -> int
@@ -101,6 +105,8 @@ module Nat :
   val div : int -> int -> int
 
   val modulo : int -> int -> int
+
+  val div2 : int -> int
  end
 
 module Pos :
@@ -282,6 +288,8 @@ val nth_error : 'a1 list -> int -> 'a1 option
 val remove : ('a1 -> 'a1 -> bool) -> 'a1 -> 'a1 list -> 'a1 list
 
 val rev : 'a1 list -> 'a1 list
+
+val rev_append : 'a1 list -> 'a1 list -> 'a1 list
 
 val concat : 'a1 list list -> 'a1 list
 
@@ -726,6 +734,129 @@ val len_of : heap -> value -> Big_int_Z.big_int outcome
 
 val list_next : heap -> value -> Big_int_Z.big_int -> value option
 
+val bind0 : 'a1 option -> ('a1 -> 'a2 option) -> 'a2 option
+
+val negb_opt : bool option -> bool option
+
+val hd_opt : 'a1 list -> 'a1 option
+
+val rev_range : 'a1 list -> int -> int -> 'a1 list
+
+val lt_at :
+  ('a1 -> 'a1 -> bool option) -> 'a1 list -> int -> int -> bool option
+
+type 'a step =
+| Fin of 'a list
+| Cont of 'a list * 'a list * int * 'a list * int
+
+val doubling :
+  int -> (int -> bool option) -> int -> int -> int -> (int * int) option
+
+val bsearch : int -> (int -> bool option) -> int -> int -> int option
+
+val gallop_left :
+  ('a1 -> 'a1 -> bool option) -> int -> 'a1 -> (int -> 'a1 option) -> int ->
+  int -> int option
+
+val gallop_right :
+  ('a1 -> 'a1 -> bool option) -> int -> 'a1 -> (int -> 'a1 option) -> int ->
+  int -> int option
+
+val binarysort_loop :
+  ('a1 -> 'a1 -> bool option) -> int -> int -> 'a1 list -> int -> int -> 'a1
+  list option
+
+val binarysort :
+  ('a1 -> 'a1 -> bool option) -> int -> 'a1 list -> int -> int -> 'a1 list
+  option
+
+val ascending :
+  ('a1 -> 'a1 -> bool option) -> int -> 'a1 list -> int -> int -> int option
+
+val reverse_last_neq : 'a1 list -> int -> int -> 'a1 list
+
+val descending :
+  ('a1 -> 'a1 -> bool option) -> int -> 'a1 list -> int -> int -> int -> (('a1
+  list * int) * int) option
+
+val count_run :
+  ('a1 -> 'a1 -> bool option) -> int -> 'a1 list -> int -> (int * 'a1 list)
+  option
+
+val lo_succeed : 'a1 list -> 'a1 list -> 'a1 list -> 'a1 list
+
+val lo_copyb : 'a1 list -> 'a1 list -> 'a1 list -> 'a1 list
+
+val lo_one :
+  ('a1 -> 'a1 -> bool option) -> int -> int -> 'a1 list -> 'a1 list -> int ->
+  'a1 list -> int -> int -> int -> 'a1 step option
+
+val lo_gallop :
+  ('a1 -> 'a1 -> bool option) -> int -> int -> int -> 'a1 list -> 'a1 list ->
+  int -> 'a1 list -> int -> ('a1 step * int) option
+
+val lo_outer :
+  ('a1 -> 'a1 -> bool option) -> int -> int -> int -> 'a1 list -> 'a1 list ->
+  int -> 'a1 list -> int -> ('a1 list * int) option
+
+val merge_lo :
+  ('a1 -> 'a1 -> bool option) -> int -> int -> 'a1 list -> int -> 'a1 list ->
+  int -> ('a1 list * int) option
+
+val hi_succeed : 'a1 list -> 'a1 list -> 'a1 list -> 'a1 list
+
+val hi_copya : 'a1 list -> 'a1 list -> 'a1 list -> 'a1 list
+
+val rget : 'a1 list -> int -> int -> 'a1 option
+
+val hi_one :
+  ('a1 -> 'a1 -> bool option) -> int -> int -> 'a1 list -> int -> 'a1 list ->
+  int -> 'a1 list -> int -> int -> 'a1 step option
+
+val hi_gallop :
+  ('a1 -> 'a1 -> bool option) -> int -> int -> int -> 'a1 list -> int -> 'a1
+  list -> int -> 'a1 list -> ('a1 step * int) option
+
+val hi_outer :
+  ('a1 -> 'a1 -> bool option) -> int -> int -> int -> 'a1 list -> int -> 'a1
+  list -> int -> 'a1 list -> ('a1 list * int) option
+
+val merge_hi :
+  ('a1 -> 'a1 -> bool option) -> int -> int -> 'a1 list -> int -> 'a1 list ->
+  int -> ('a1 list * int) option
+
+type run = (int * int) * int
+
+val merge_at :
+  ('a1 -> 'a1 -> bool option) -> int -> 'a1 list -> run list -> int -> int ->
+  (('a1 list * run list) * int) option
+
+val powerloop_go : int -> int -> int -> int -> int -> int option
+
+val powerloop : int -> int -> int -> int -> int -> int option
+
+val merge_greater :
+  ('a1 -> 'a1 -> bool option) -> int -> int -> 'a1 list -> run list -> int ->
+  int -> (('a1 list * run list) * int) option
+
+val set_top_power : run list -> int -> run list
+
+val found_new_run :
+  ('a1 -> 'a1 -> bool option) -> int -> 'a1 list -> run list -> int -> int ->
+  int -> (('a1 list * run list) * int) option
+
+val merge_force_collapse :
+  ('a1 -> 'a1 -> bool option) -> int -> int -> 'a1 list -> run list -> int ->
+  'a1 list option
+
+val compute_minrun_go : int -> int -> int -> int option
+
+val run_loop :
+  ('a1 -> 'a1 -> bool option) -> int -> int -> 'a1 list -> run list -> int ->
+  int -> int -> int -> int -> 'a1 list option
+
+val listsort : ('a1 -> 'a1 -> bool option) -> 'a1 list -> 'a1 list option
+
 val msg : string -> int list
 
 val err_args : exc -> value list -> heap -> 'a1 outcome
@@ -794,6 +925,10 @@ val cmpop_text : cmpop -> string
 
 val too_deep : program -> int -> heap -> value -> bool
 
+val vord : program -> int -> heap -> cmpop -> value -> value -> bool option
+
+val vlt : program -> int -> heap -> value -> value -> bool option
+
 val cmp_vals : program -> heap -> cmpop -> value -> value -> bool outcome
 
 val str_repr : program -> int list -> int list
@@ -821,14 +956,6 @@ val not_iterable : program -> heap -> value -> 'a1 outcome
 val dedup : program -> heap -> value list -> value list -> value list
 
 val dict_put : program -> heap -> value list -> value -> value -> value list
-
-val insert_by :
-  ('a1 -> 'a1 -> bool option) -> 'a1 -> 'a1 list -> 'a1 list option
-
-val sort_into :
-  ('a1 -> 'a1 -> bool option) -> 'a1 list -> 'a1 list -> 'a1 list option
-
-val has_nan : int -> heap -> value -> bool
 
 val sort_failed : heap -> ('a1 -> value) -> 'a1 list -> 'a2 outcome
 
@@ -946,8 +1073,6 @@ val isum :
 
 val sum_vals :
   program -> heap -> value -> value list -> (value * heap) outcome
-
-val better : comparison -> comparison -> bool
 
 val extreme :
   program -> heap -> comparison -> ('a1 -> value) -> 'a1 list -> string -> 'a1

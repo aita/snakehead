@@ -101,6 +101,10 @@ module Coq__1 = struct
 end
 include Coq__1
 
+(** val mul : int -> int -> int **)
+
+let rec mul = ( * )
+
 (** val sub : int -> int -> int **)
 
 let rec sub = fun n m -> Stdlib.max 0 (n-m)
@@ -372,6 +376,10 @@ module Nat =
   let ltb n0 m =
     (<=) (Stdlib.Int.succ n0) m
 
+  (** val compare : int -> int -> comparison **)
+
+  let rec compare = fun n m -> if n=m then Eq else if n<m then Lt else Gt
+
   (** val max : int -> int -> int **)
 
   let rec max n0 m =
@@ -440,6 +448,10 @@ module Nat =
       (fun _ -> x)
       (fun y' -> sub y' (snd (divmod x y' 0 y')))
       y
+
+  (** val div2 : int -> int **)
+
+  let rec div2 = fun n -> n/2
  end
 
 module Pos =
@@ -1716,6 +1728,13 @@ let rec remove eq_dec x = function
 let rec rev = function
 | [] -> []
 | x :: l' -> app (rev l') (x :: [])
+
+(** val rev_append : 'a1 list -> 'a1 list -> 'a1 list **)
+
+let rec rev_append l l' =
+  match l with
+  | [] -> l'
+  | a :: l0 -> rev_append l0 (a :: l')
 
 (** val concat : 'a1 list list -> 'a1 list **)
 
@@ -3623,6 +3642,777 @@ let list_next h o n0 =
         | _ -> None)
      | None -> None)
   | _ -> None
+
+(** val bind0 : 'a1 option -> ('a1 -> 'a2 option) -> 'a2 option **)
+
+let bind0 m f =
+  match m with
+  | Some x -> f x
+  | None -> None
+
+(** val negb_opt : bool option -> bool option **)
+
+let negb_opt c =
+  option_map negb c
+
+(** val hd_opt : 'a1 list -> 'a1 option **)
+
+let hd_opt = function
+| [] -> None
+| x :: _ -> Some x
+
+(** val rev_range : 'a1 list -> int -> int -> 'a1 list **)
+
+let rev_range l i len =
+  app (firstn i l) (app (rev (firstn len (skipn i l))) (skipn (add i len) l))
+
+(** val lt_at :
+    ('a1 -> 'a1 -> bool option) -> 'a1 list -> int -> int -> bool option **)
+
+let lt_at lt l i j =
+  bind0 (nth_error l i) (fun x -> bind0 (nth_error l j) (fun y -> lt x y))
+
+type 'a step =
+| Fin of 'a list
+| Cont of 'a list * 'a list * int * 'a list * int
+
+(** val doubling :
+    int -> (int -> bool option) -> int -> int -> int -> (int * int) option **)
+
+let rec doubling fuel go maxofs lastofs ofs =
+  (fun fO fS n -> if n=0 then fO () else fS (n-1))
+    (fun _ -> None)
+    (fun f ->
+    if Nat.ltb ofs maxofs
+    then bind0 (go ofs) (fun c ->
+           if c
+           then doubling f go maxofs ofs
+                  (add (mul (Stdlib.Int.succ (Stdlib.Int.succ 0)) ofs)
+                    (Stdlib.Int.succ 0))
+           else Some (lastofs, ofs))
+    else Some (lastofs, (Nat.min ofs maxofs)))
+    fuel
+
+(** val bsearch : int -> (int -> bool option) -> int -> int -> int option **)
+
+let rec bsearch fuel right lo hi =
+  (fun fO fS n -> if n=0 then fO () else fS (n-1))
+    (fun _ -> None)
+    (fun f ->
+    if Nat.ltb lo hi
+    then let m = add lo (Nat.div2 (sub hi lo)) in
+         bind0 (right m) (fun c ->
+           if c
+           then bsearch f right (Stdlib.Int.succ m) hi
+           else bsearch f right lo m)
+    else Some hi)
+    fuel
+
+(** val gallop_left :
+    ('a1 -> 'a1 -> bool option) -> int -> 'a1 -> (int -> 'a1 option) -> int ->
+    int -> int option **)
+
+let gallop_left lt f key1 get n0 hint =
+  bind0 (get hint) (fun ah ->
+    bind0 (lt ah key1) (fun c ->
+      bind0
+        (if c
+         then bind0
+                (doubling f (fun ofs ->
+                  bind0 (get (add hint ofs)) (fun x -> lt x key1))
+                  (sub n0 hint) 0 (Stdlib.Int.succ 0))
+                (fun x0 ->
+                let (lastofs, ofs) = x0 in
+                Some ((add (add lastofs hint) (Stdlib.Int.succ 0)),
+                (add ofs hint)))
+         else bind0
+                (doubling f (fun ofs ->
+                  bind0 (get (sub hint ofs)) (fun x -> negb_opt (lt x key1)))
+                  (add hint (Stdlib.Int.succ 0)) 0 (Stdlib.Int.succ 0))
+                (fun x0 ->
+                let (lastofs, ofs) = x0 in
+                Some ((sub (add hint (Stdlib.Int.succ 0)) ofs),
+                (sub hint lastofs))))
+        (fun x0 ->
+        let (lo, hi) = x0 in
+        bsearch f (fun m -> bind0 (get m) (fun x -> lt x key1)) lo hi)))
+
+(** val gallop_right :
+    ('a1 -> 'a1 -> bool option) -> int -> 'a1 -> (int -> 'a1 option) -> int ->
+    int -> int option **)
+
+let gallop_right lt f key1 get n0 hint =
+  bind0 (get hint) (fun ah ->
+    bind0 (lt key1 ah) (fun c ->
+      bind0
+        (if c
+         then bind0
+                (doubling f (fun ofs ->
+                  bind0 (get (sub hint ofs)) (fun x -> lt key1 x))
+                  (add hint (Stdlib.Int.succ 0)) 0 (Stdlib.Int.succ 0))
+                (fun x0 ->
+                let (lastofs, ofs) = x0 in
+                Some ((sub (add hint (Stdlib.Int.succ 0)) ofs),
+                (sub hint lastofs)))
+         else bind0
+                (doubling f (fun ofs ->
+                  bind0 (get (add hint ofs)) (fun x -> negb_opt (lt key1 x)))
+                  (sub n0 hint) 0 (Stdlib.Int.succ 0))
+                (fun x0 ->
+                let (lastofs, ofs) = x0 in
+                Some ((add (add lastofs hint) (Stdlib.Int.succ 0)),
+                (add ofs hint))))
+        (fun x0 ->
+        let (lo, hi) = x0 in
+        bsearch f (fun m -> bind0 (get m) (fun x -> negb_opt (lt key1 x))) lo
+          hi)))
+
+(** val binarysort_loop :
+    ('a1 -> 'a1 -> bool option) -> int -> int -> 'a1 list -> int -> int -> 'a1
+    list option **)
+
+let rec binarysort_loop lt f fuel a n0 ok =
+  (fun fO fS n -> if n=0 then fO () else fS (n-1))
+    (fun _ -> None)
+    (fun f0 ->
+    if Nat.ltb ok n0
+    then bind0 (nth_error a ok) (fun pivot ->
+           bind0
+             (bsearch f (fun m ->
+               bind0 (nth_error a m) (fun x -> negb_opt (lt pivot x))) 0 ok)
+             (fun l ->
+             let a0 =
+               app (firstn l a)
+                 (pivot :: (app (firstn (sub ok l) (skipn l a))
+                             (skipn (Stdlib.Int.succ ok) a)))
+             in
+             binarysort_loop lt f f0 a0 n0 (Stdlib.Int.succ ok)))
+    else Some a)
+    fuel
+
+(** val binarysort :
+    ('a1 -> 'a1 -> bool option) -> int -> 'a1 list -> int -> int -> 'a1 list
+    option **)
+
+let binarysort lt f a n0 ok =
+  binarysort_loop lt f f a n0 (Nat.max (Stdlib.Int.succ 0) ok)
+
+(** val ascending :
+    ('a1 -> 'a1 -> bool option) -> int -> 'a1 list -> int -> int -> int option **)
+
+let rec ascending lt fuel lo n0 nremaining =
+  (fun fO fS n -> if n=0 then fO () else fS (n-1))
+    (fun _ -> None)
+    (fun f ->
+    if Nat.ltb n0 nremaining
+    then bind0 (lt_at lt lo n0 (sub n0 (Stdlib.Int.succ 0))) (fun c ->
+           if c
+           then Some n0
+           else ascending lt f lo (Stdlib.Int.succ n0) nremaining)
+    else Some n0)
+    fuel
+
+(** val reverse_last_neq : 'a1 list -> int -> int -> 'a1 list **)
+
+let reverse_last_neq lo n0 neq =
+  if (=) neq 0
+  then lo
+  else rev_range lo (sub n0 (Stdlib.Int.succ neq)) (Stdlib.Int.succ neq)
+
+(** val descending :
+    ('a1 -> 'a1 -> bool option) -> int -> 'a1 list -> int -> int -> int ->
+    (('a1 list * int) * int) option **)
+
+let rec descending lt fuel lo n0 neq nremaining =
+  (fun fO fS n -> if n=0 then fO () else fS (n-1))
+    (fun _ -> None)
+    (fun f ->
+    if Nat.ltb n0 nremaining
+    then bind0 (lt_at lt lo n0 (sub n0 (Stdlib.Int.succ 0))) (fun smaller ->
+           if smaller
+           then descending lt f (reverse_last_neq lo n0 neq) (Stdlib.Int.succ
+                  n0) 0 nremaining
+           else bind0 (lt_at lt lo (sub n0 (Stdlib.Int.succ 0)) n0)
+                  (fun larger ->
+                  if larger
+                  then Some ((lo, n0), neq)
+                  else descending lt f lo (Stdlib.Int.succ n0)
+                         (Stdlib.Int.succ neq) nremaining))
+    else Some ((lo, n0), neq))
+    fuel
+
+(** val count_run :
+    ('a1 -> 'a1 -> bool option) -> int -> 'a1 list -> int -> (int * 'a1 list)
+    option **)
+
+let count_run lt f lo nremaining =
+  bind0 (ascending lt f lo (Stdlib.Int.succ 0) nremaining) (fun n0 ->
+    if (=) n0 nremaining
+    then Some (n0, lo)
+    else bind0
+           (if Nat.ltb (Stdlib.Int.succ 0) n0
+            then bind0 (lt_at lt lo 0 (sub n0 (Stdlib.Int.succ 0))) (fun c ->
+                   if c then Some None else Some (Some (rev_range lo 0 n0)))
+            else Some (Some lo))
+           (fun pre ->
+           match pre with
+           | Some lo0 ->
+             bind0 (descending lt f lo0 (Stdlib.Int.succ n0) 0 nremaining)
+               (fun x ->
+               let (p, neq) = x in
+               let (lo1, n1) = p in
+               let lo2 = rev_range (reverse_last_neq lo1 n1 neq) 0 n1 in
+               bind0 (ascending lt f lo2 n1 nremaining) (fun n2 -> Some (n2,
+                 lo2)))
+           | None -> Some (n0, lo)))
+
+(** val lo_succeed : 'a1 list -> 'a1 list -> 'a1 list -> 'a1 list **)
+
+let lo_succeed out0 a b =
+  rev_append out0 (app a b)
+
+(** val lo_copyb : 'a1 list -> 'a1 list -> 'a1 list -> 'a1 list **)
+
+let lo_copyb out0 a b =
+  rev_append out0 (app b a)
+
+(** val lo_one :
+    ('a1 -> 'a1 -> bool option) -> int -> int -> 'a1 list -> 'a1 list -> int
+    -> 'a1 list -> int -> int -> int -> 'a1 step option **)
+
+let rec lo_one lt fuel mg out0 a na b nb acount bcount =
+  (fun fO fS n -> if n=0 then fO () else fS (n-1))
+    (fun _ -> None)
+    (fun f ->
+    bind0 (hd_opt a) (fun a0 ->
+      bind0 (hd_opt b) (fun b0 ->
+        bind0 (lt b0 a0) (fun c ->
+          if c
+          then let out1 = b0 :: out0 in
+               let b1 = tl b in
+               let nb0 = sub nb (Stdlib.Int.succ 0) in
+               if (=) nb0 0
+               then Some (Fin (lo_succeed out1 a b1))
+               else if (<=) mg (Stdlib.Int.succ bcount)
+                    then Some (Cont (out1, a, na, b1, nb0))
+                    else lo_one lt f mg out1 a na b1 nb0 0 (Stdlib.Int.succ
+                           bcount)
+          else let out1 = a0 :: out0 in
+               let a1 = tl a in
+               let na0 = sub na (Stdlib.Int.succ 0) in
+               if (=) na0 (Stdlib.Int.succ 0)
+               then Some (Fin (lo_copyb out1 a1 b))
+               else if (<=) mg (Stdlib.Int.succ acount)
+                    then Some (Cont (out1, a1, na0, b, nb))
+                    else lo_one lt f mg out1 a1 na0 b nb (Stdlib.Int.succ
+                           acount) 0))))
+    fuel
+
+(** val lo_gallop :
+    ('a1 -> 'a1 -> bool option) -> int -> int -> int -> 'a1 list -> 'a1 list
+    -> int -> 'a1 list -> int -> ('a1 step * int) option **)
+
+let rec lo_gallop lt f fuel mg out0 a na b nb =
+  (fun fO fS n -> if n=0 then fO () else fS (n-1))
+    (fun _ -> None)
+    (fun f0 ->
+    let mg0 =
+      if Nat.ltb (Stdlib.Int.succ 0) mg
+      then sub mg (Stdlib.Int.succ 0)
+      else mg
+    in
+    bind0 (hd_opt b) (fun b0 ->
+      bind0 (gallop_right lt f b0 (nth_error a) na 0) (fun k ->
+        let out1 = rev_append (firstn k a) out0 in
+        let a0 = skipn k a in
+        let na0 = sub na k in
+        if (&&) (Nat.ltb 0 k) ((=) na0 (Stdlib.Int.succ 0))
+        then Some ((Fin (lo_copyb out1 a0 b)), mg0)
+        else if (&&) (Nat.ltb 0 k) ((=) na0 0)
+             then Some ((Fin (lo_succeed out1 a0 b)), mg0)
+             else let out2 = b0 :: out1 in
+                  let b1 = tl b in
+                  let nb0 = sub nb (Stdlib.Int.succ 0) in
+                  if (=) nb0 0
+                  then Some ((Fin (lo_succeed out2 a0 b1)), mg0)
+                  else bind0 (hd_opt a0) (fun a1 ->
+                         bind0 (gallop_left lt f a1 (nth_error b1) nb0 0)
+                           (fun k2 ->
+                           let out3 = rev_append (firstn k2 b1) out2 in
+                           let b2 = skipn k2 b1 in
+                           let nb1 = sub nb0 k2 in
+                           if (&&) (Nat.ltb 0 k2) ((=) nb1 0)
+                           then Some ((Fin (lo_succeed out3 a0 b2)), mg0)
+                           else let out4 = a1 :: out3 in
+                                let a2 = tl a0 in
+                                let na1 = sub na0 (Stdlib.Int.succ 0) in
+                                if (=) na1 (Stdlib.Int.succ 0)
+                                then Some ((Fin (lo_copyb out4 a2 b2)), mg0)
+                                else if (||)
+                                          ((<=) (Stdlib.Int.succ
+                                            (Stdlib.Int.succ (Stdlib.Int.succ
+                                            (Stdlib.Int.succ (Stdlib.Int.succ
+                                            (Stdlib.Int.succ (Stdlib.Int.succ
+                                            0))))))) k)
+                                          ((<=) (Stdlib.Int.succ
+                                            (Stdlib.Int.succ (Stdlib.Int.succ
+                                            (Stdlib.Int.succ (Stdlib.Int.succ
+                                            (Stdlib.Int.succ (Stdlib.Int.succ
+                                            0))))))) k2)
+                                     then lo_gallop lt f f0 mg0 out4 a2 na1 b2
+                                            nb1
+                                     else Some ((Cont (out4, a2, na1, b2,
+                                            nb1)), (Stdlib.Int.succ mg0)))))))
+    fuel
+
+(** val lo_outer :
+    ('a1 -> 'a1 -> bool option) -> int -> int -> int -> 'a1 list -> 'a1 list
+    -> int -> 'a1 list -> int -> ('a1 list * int) option **)
+
+let rec lo_outer lt f fuel mg out0 a na b nb =
+  (fun fO fS n -> if n=0 then fO () else fS (n-1))
+    (fun _ -> None)
+    (fun f0 ->
+    bind0 (lo_one lt f mg out0 a na b nb 0 0) (fun s ->
+      match s with
+      | Fin r -> Some (r, mg)
+      | Cont (out1, a0, na0, b0, nb0) ->
+        bind0 (lo_gallop lt f f (Stdlib.Int.succ mg) out1 a0 na0 b0 nb0)
+          (fun x ->
+          let (s0, mg0) = x in
+          (match s0 with
+           | Fin r -> Some (r, mg0)
+           | Cont (out2, a1, na1, b1, nb1) ->
+             lo_outer lt f f0 mg0 out2 a1 na1 b1 nb1))))
+    fuel
+
+(** val merge_lo :
+    ('a1 -> 'a1 -> bool option) -> int -> int -> 'a1 list -> int -> 'a1 list
+    -> int -> ('a1 list * int) option **)
+
+let merge_lo lt f mg a na b nb =
+  bind0 (hd_opt b) (fun b0 ->
+    let out0 = b0 :: [] in
+    let b1 = tl b in
+    let nb0 = sub nb (Stdlib.Int.succ 0) in
+    if (=) nb0 0
+    then Some ((lo_succeed out0 a b1), mg)
+    else if (=) na (Stdlib.Int.succ 0)
+         then Some ((lo_copyb out0 a b1), mg)
+         else lo_outer lt f f mg out0 a na b1 nb0)
+
+(** val hi_succeed : 'a1 list -> 'a1 list -> 'a1 list -> 'a1 list **)
+
+let hi_succeed ar br out0 =
+  rev_append ar (rev_append br out0)
+
+(** val hi_copya : 'a1 list -> 'a1 list -> 'a1 list -> 'a1 list **)
+
+let hi_copya ar br out0 =
+  rev_append br (rev_append ar out0)
+
+(** val rget : 'a1 list -> int -> int -> 'a1 option **)
+
+let rget r n0 i =
+  nth_error r (sub (sub n0 (Stdlib.Int.succ 0)) i)
+
+(** val hi_one :
+    ('a1 -> 'a1 -> bool option) -> int -> int -> 'a1 list -> int -> 'a1 list
+    -> int -> 'a1 list -> int -> int -> 'a1 step option **)
+
+let rec hi_one lt fuel mg ar na br nb out0 acount bcount =
+  (fun fO fS n -> if n=0 then fO () else fS (n-1))
+    (fun _ -> None)
+    (fun f ->
+    bind0 (hd_opt ar) (fun al ->
+      bind0 (hd_opt br) (fun bl ->
+        bind0 (lt bl al) (fun c ->
+          if c
+          then let out1 = al :: out0 in
+               let ar0 = tl ar in
+               let na0 = sub na (Stdlib.Int.succ 0) in
+               if (=) na0 0
+               then Some (Fin (hi_succeed ar0 br out1))
+               else if (<=) mg (Stdlib.Int.succ acount)
+                    then Some (Cont (out1, ar0, na0, br, nb))
+                    else hi_one lt f mg ar0 na0 br nb out1 (Stdlib.Int.succ
+                           acount) 0
+          else let out1 = bl :: out0 in
+               let br0 = tl br in
+               let nb0 = sub nb (Stdlib.Int.succ 0) in
+               if (=) nb0 (Stdlib.Int.succ 0)
+               then Some (Fin (hi_copya ar br0 out1))
+               else if (<=) mg (Stdlib.Int.succ bcount)
+                    then Some (Cont (out1, ar, na, br0, nb0))
+                    else hi_one lt f mg ar na br0 nb0 out1 0 (Stdlib.Int.succ
+                           bcount)))))
+    fuel
+
+(** val hi_gallop :
+    ('a1 -> 'a1 -> bool option) -> int -> int -> int -> 'a1 list -> int -> 'a1
+    list -> int -> 'a1 list -> ('a1 step * int) option **)
+
+let rec hi_gallop lt f fuel mg ar na br nb out0 =
+  (fun fO fS n -> if n=0 then fO () else fS (n-1))
+    (fun _ -> None)
+    (fun f0 ->
+    let mg0 =
+      if Nat.ltb (Stdlib.Int.succ 0) mg
+      then sub mg (Stdlib.Int.succ 0)
+      else mg
+    in
+    bind0 (hd_opt br) (fun bl ->
+      bind0
+        (gallop_right lt f bl (rget ar na) na (sub na (Stdlib.Int.succ 0)))
+        (fun k ->
+        let k0 = sub na k in
+        let out1 = rev_append (firstn k0 ar) out0 in
+        let ar0 = skipn k0 ar in
+        let na0 = sub na k0 in
+        if (&&) (Nat.ltb 0 k0) ((=) na0 0)
+        then Some ((Fin (hi_succeed ar0 br out1)), mg0)
+        else let out2 = bl :: out1 in
+             let br0 = tl br in
+             let nb0 = sub nb (Stdlib.Int.succ 0) in
+             if (=) nb0 (Stdlib.Int.succ 0)
+             then Some ((Fin (hi_copya ar0 br0 out2)), mg0)
+             else bind0 (hd_opt ar0) (fun al ->
+                    bind0
+                      (gallop_left lt f al (rget br0 nb0) nb0
+                        (sub nb0 (Stdlib.Int.succ 0)))
+                      (fun k2 ->
+                      let k3 = sub nb0 k2 in
+                      let out3 = rev_append (firstn k3 br0) out2 in
+                      let br1 = skipn k3 br0 in
+                      let nb1 = sub nb0 k3 in
+                      if (&&) (Nat.ltb 0 k3) ((=) nb1 (Stdlib.Int.succ 0))
+                      then Some ((Fin (hi_copya ar0 br1 out3)), mg0)
+                      else if (&&) (Nat.ltb 0 k3) ((=) nb1 0)
+                           then Some ((Fin (hi_succeed ar0 br1 out3)), mg0)
+                           else let out4 = al :: out3 in
+                                let ar1 = tl ar0 in
+                                let na1 = sub na0 (Stdlib.Int.succ 0) in
+                                if (=) na1 0
+                                then Some ((Fin (hi_succeed ar1 br1 out4)),
+                                       mg0)
+                                else if (||)
+                                          ((<=) (Stdlib.Int.succ
+                                            (Stdlib.Int.succ (Stdlib.Int.succ
+                                            (Stdlib.Int.succ (Stdlib.Int.succ
+                                            (Stdlib.Int.succ (Stdlib.Int.succ
+                                            0))))))) k0)
+                                          ((<=) (Stdlib.Int.succ
+                                            (Stdlib.Int.succ (Stdlib.Int.succ
+                                            (Stdlib.Int.succ (Stdlib.Int.succ
+                                            (Stdlib.Int.succ (Stdlib.Int.succ
+                                            0))))))) k3)
+                                     then hi_gallop lt f f0 mg0 ar1 na1 br1
+                                            nb1 out4
+                                     else Some ((Cont (out4, ar1, na1, br1,
+                                            nb1)), (Stdlib.Int.succ mg0)))))))
+    fuel
+
+(** val hi_outer :
+    ('a1 -> 'a1 -> bool option) -> int -> int -> int -> 'a1 list -> int -> 'a1
+    list -> int -> 'a1 list -> ('a1 list * int) option **)
+
+let rec hi_outer lt f fuel mg ar na br nb out0 =
+  (fun fO fS n -> if n=0 then fO () else fS (n-1))
+    (fun _ -> None)
+    (fun f0 ->
+    bind0 (hi_one lt f mg ar na br nb out0 0 0) (fun s ->
+      match s with
+      | Fin r -> Some (r, mg)
+      | Cont (out1, ar0, na0, br0, nb0) ->
+        bind0 (hi_gallop lt f f (Stdlib.Int.succ mg) ar0 na0 br0 nb0 out1)
+          (fun x ->
+          let (s0, mg0) = x in
+          (match s0 with
+           | Fin r -> Some (r, mg0)
+           | Cont (out2, ar1, na1, br1, nb1) ->
+             hi_outer lt f f0 mg0 ar1 na1 br1 nb1 out2))))
+    fuel
+
+(** val merge_hi :
+    ('a1 -> 'a1 -> bool option) -> int -> int -> 'a1 list -> int -> 'a1 list
+    -> int -> ('a1 list * int) option **)
+
+let merge_hi lt f mg a na b nb =
+  let ar = rev a in
+  let br = rev b in
+  bind0 (hd_opt ar) (fun al ->
+    let out0 = al :: [] in
+    let ar0 = tl ar in
+    let na0 = sub na (Stdlib.Int.succ 0) in
+    if (=) na0 0
+    then Some ((hi_succeed ar0 br out0), mg)
+    else if (=) nb (Stdlib.Int.succ 0)
+         then Some ((hi_copya ar0 br out0), mg)
+         else hi_outer lt f f mg ar0 na0 br nb out0)
+
+type run = (int * int) * int
+
+(** val merge_at :
+    ('a1 -> 'a1 -> bool option) -> int -> 'a1 list -> run list -> int -> int
+    -> (('a1 list * run list) * int) option **)
+
+let merge_at lt f arr p mg i =
+  bind0 (nth_error p i) (fun x ->
+    let (p0, pa) = x in
+    let (sa, na) = p0 in
+    bind0 (nth_error p (Stdlib.Int.succ i)) (fun x0 ->
+      let (p1, _) = x0 in
+      let (sb, nb) = p1 in
+      let p2 =
+        app (firstn i p) (((sa, (add na nb)),
+          pa) :: (skipn (Stdlib.Int.succ (Stdlib.Int.succ i)) p))
+      in
+      let a = firstn na (skipn sa arr) in
+      let b = firstn nb (skipn sb arr) in
+      bind0 (hd_opt b) (fun b0 ->
+        bind0 (gallop_right lt f b0 (nth_error a) na 0) (fun k ->
+          let a1 = firstn k a in
+          let a0 = skipn k a in
+          let na0 = sub na k in
+          if (=) na0 0
+          then Some ((arr, p2), mg)
+          else bind0 (nth_error a0 (sub na0 (Stdlib.Int.succ 0)))
+                 (fun alast ->
+                 bind0
+                   (gallop_left lt f alast (nth_error b) nb
+                     (sub nb (Stdlib.Int.succ 0)))
+                   (fun nb0 ->
+                   if (=) nb0 0
+                   then Some ((arr, p2), mg)
+                   else let b2 = skipn nb0 b in
+                        let b1 = firstn nb0 b in
+                        bind0
+                          (if (<=) na0 nb0
+                           then merge_lo lt f mg a0 na0 b1 nb0
+                           else merge_hi lt f mg a0 na0 b1 nb0)
+                          (fun x1 ->
+                          let (m, mg0) = x1 in
+                          Some
+                          (((app (firstn sa arr)
+                              (app a1
+                                (app m
+                                  (app b2
+                                    (skipn
+                                      (add (add sb (length b1)) (length b2))
+                                      arr))))),
+                          p2), mg0))))))))
+
+(** val powerloop_go : int -> int -> int -> int -> int -> int option **)
+
+let rec powerloop_go fuel a b n0 result0 =
+  (fun fO fS n -> if n=0 then fO () else fS (n-1))
+    (fun _ -> None)
+    (fun f ->
+    let result1 = Stdlib.Int.succ result0 in
+    if (<=) n0 a
+    then powerloop_go f (mul (Stdlib.Int.succ (Stdlib.Int.succ 0)) (sub a n0))
+           (mul (Stdlib.Int.succ (Stdlib.Int.succ 0)) (sub b n0)) n0 result1
+    else if (<=) n0 b
+         then Some result1
+         else powerloop_go f (mul (Stdlib.Int.succ (Stdlib.Int.succ 0)) a)
+                (mul (Stdlib.Int.succ (Stdlib.Int.succ 0)) b) n0 result1)
+    fuel
+
+(** val powerloop : int -> int -> int -> int -> int -> int option **)
+
+let powerloop f s1 n1 n2 n0 =
+  let a = add (mul (Stdlib.Int.succ (Stdlib.Int.succ 0)) s1) n1 in
+  powerloop_go f a (add (add a n1) n2) n0 0
+
+(** val merge_greater :
+    ('a1 -> 'a1 -> bool option) -> int -> int -> 'a1 list -> run list -> int
+    -> int -> (('a1 list * run list) * int) option **)
+
+let rec merge_greater lt f fuel arr p mg power =
+  (fun fO fS n -> if n=0 then fO () else fS (n-1))
+    (fun _ -> None)
+    (fun f0 ->
+    let n0 = length p in
+    if Nat.ltb (Stdlib.Int.succ 0) n0
+    then bind0 (nth_error p (sub n0 (Stdlib.Int.succ (Stdlib.Int.succ 0))))
+           (fun x ->
+           let (_, pw) = x in
+           if Nat.ltb power pw
+           then bind0
+                  (merge_at lt f arr p mg
+                    (sub n0 (Stdlib.Int.succ (Stdlib.Int.succ 0))))
+                  (fun x0 ->
+                  let (p0, mg0) = x0 in
+                  let (arr0, p1) = p0 in
+                  merge_greater lt f f0 arr0 p1 mg0 power)
+           else Some ((arr, p), mg))
+    else Some ((arr, p), mg))
+    fuel
+
+(** val set_top_power : run list -> int -> run list **)
+
+let set_top_power p power =
+  match rev p with
+  | [] -> []
+  | r0 :: r -> let (p0, _) = r0 in rev ((p0, power) :: r)
+
+(** val found_new_run :
+    ('a1 -> 'a1 -> bool option) -> int -> 'a1 list -> run list -> int -> int
+    -> int -> (('a1 list * run list) * int) option **)
+
+let found_new_run lt f arr p mg n2 listlen =
+  match rev p with
+  | [] -> Some ((arr, p), mg)
+  | r :: _ ->
+    let (p0, _) = r in
+    let (s1, n1) = p0 in
+    bind0 (powerloop f s1 n1 n2 listlen) (fun power ->
+      bind0 (merge_greater lt f f arr p mg power) (fun x ->
+        let (p1, mg0) = x in
+        let (arr0, p2) = p1 in Some ((arr0, (set_top_power p2 power)), mg0)))
+
+(** val merge_force_collapse :
+    ('a1 -> 'a1 -> bool option) -> int -> int -> 'a1 list -> run list -> int
+    -> 'a1 list option **)
+
+let rec merge_force_collapse lt f fuel arr p mg =
+  (fun fO fS n -> if n=0 then fO () else fS (n-1))
+    (fun _ -> None)
+    (fun f0 ->
+    let len = length p in
+    if Nat.ltb (Stdlib.Int.succ 0) len
+    then let n0 = sub len (Stdlib.Int.succ (Stdlib.Int.succ 0)) in
+         bind0
+           (if Nat.ltb 0 n0
+            then bind0 (nth_error p (sub n0 (Stdlib.Int.succ 0))) (fun x ->
+                   let (p0, _) = x in
+                   let (_, l0) = p0 in
+                   bind0 (nth_error p (Stdlib.Int.succ n0)) (fun x0 ->
+                     let (p1, _) = x0 in
+                     let (_, l2) = p1 in
+                     Some
+                     (if Nat.ltb l0 l2 then sub n0 (Stdlib.Int.succ 0) else n0)))
+            else Some n0)
+           (fun n1 ->
+           bind0 (merge_at lt f arr p mg n1) (fun x ->
+             let (p0, mg0) = x in
+             let (arr0, p1) = p0 in merge_force_collapse lt f f0 arr0 p1 mg0))
+    else Some arr)
+    fuel
+
+(** val compute_minrun_go : int -> int -> int -> int option **)
+
+let rec compute_minrun_go fuel n0 r =
+  (fun fO fS n -> if n=0 then fO () else fS (n-1))
+    (fun _ -> None)
+    (fun f ->
+    if (<=) (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+         (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+         (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+         (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+         (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+         (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+         (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+         (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+         (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+         (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+         (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+         (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+         (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+         (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+         (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+         (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+         (Stdlib.Int.succ
+         0)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))) n0
+    then compute_minrun_go f (Nat.div2 n0)
+           (if (=)
+                 (sub n0
+                   (mul (Stdlib.Int.succ (Stdlib.Int.succ 0)) (Nat.div2 n0)))
+                 (Stdlib.Int.succ 0)
+            then Stdlib.Int.succ 0
+            else r)
+    else Some (add n0 r))
+    fuel
+
+(** val run_loop :
+    ('a1 -> 'a1 -> bool option) -> int -> int -> 'a1 list -> run list -> int
+    -> int -> int -> int -> int -> 'a1 list option **)
+
+let rec run_loop lt f fuel arr p mg minrun listlen lo nremaining =
+  (fun fO fS n -> if n=0 then fO () else fS (n-1))
+    (fun _ -> None)
+    (fun f0 ->
+    bind0 (count_run lt f (skipn lo arr) nremaining) (fun x ->
+      let (n0, rest) = x in
+      bind0
+        (if Nat.ltb n0 minrun
+         then let force =
+                if (<=) nremaining minrun then nremaining else minrun
+              in
+              bind0 (binarysort lt f (firstn force rest) force n0) (fun s ->
+                Some (force, (app s (skipn force rest))))
+         else Some (n0, rest))
+        (fun x0 ->
+        let (n1, rest0) = x0 in
+        let arr0 = app (firstn lo arr) rest0 in
+        bind0 (found_new_run lt f arr0 p mg n1 listlen) (fun x1 ->
+          let (p0, mg0) = x1 in
+          let (arr1, p1) = p0 in
+          let p2 = app p1 (((lo, n1), 0) :: []) in
+          let lo0 = add lo n1 in
+          let nremaining0 = sub nremaining n1 in
+          if (=) nremaining0 0
+          then merge_force_collapse lt f f arr1 p2 mg0
+          else run_loop lt f f0 arr1 p2 mg0 minrun listlen lo0 nremaining0))))
+    fuel
+
+(** val listsort :
+    ('a1 -> 'a1 -> bool option) -> 'a1 list -> 'a1 list option **)
+
+let listsort lt xs =
+  let n0 = length xs in
+  if Nat.ltb n0 (Stdlib.Int.succ (Stdlib.Int.succ 0))
+  then Some xs
+  else let f =
+         add (mul (Stdlib.Int.succ (Stdlib.Int.succ 0)) n0) (Stdlib.Int.succ
+           (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+           (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+           (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+           (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+           (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+           (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+           (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+           (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+           (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+           (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+           (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+           (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+           (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+           (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+           (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+           (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+           (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+           (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+           (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+           (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+           (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+           (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+           (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+           (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+           (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+           (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+           (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+           (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+           (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+           (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+           (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+           (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+           0))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
+       in
+       bind0 (compute_minrun_go f n0 0) (fun minrun ->
+         run_loop lt f f xs [] (Stdlib.Int.succ (Stdlib.Int.succ
+           (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+           (Stdlib.Int.succ 0))))))) minrun n0 0 n0)
 
 (** val msg : string -> int list **)
 
@@ -5714,6 +6504,85 @@ let rec too_deep p d h v =
         d)
    | None -> false)
 
+(** val vord :
+    program -> int -> heap -> cmpop -> value -> value -> bool option **)
+
+let rec vord p d h op a b =
+  (fun fO fS n -> if n=0 then fO () else fS (n-1))
+    (fun _ -> None)
+    (fun d' ->
+    let seq0 =
+      let rec seq0 xs ys =
+        match xs with
+        | [] -> Some (cmp_holds op (Nat.compare (length xs) (length ys)))
+        | x :: xs' ->
+          (match ys with
+           | [] -> Some (cmp_holds op (Nat.compare (length xs) (length ys)))
+           | y :: ys' ->
+             if veq p d' h x y then seq0 xs' ys' else vord p d' h op x y)
+      in seq0
+    in
+    let scalar =
+      match cmp_mixed p a b with
+      | Some c ->
+        Some (match c with
+              | Some c0 -> cmp_holds op c0
+              | None -> false)
+      | None ->
+        if (||) (is_float a) (is_float b)
+        then (match tofl p a with
+              | Some x ->
+                (match tofl p b with
+                 | Some y ->
+                   Some
+                     (match op with
+                      | Lt0 -> ltb0 x y
+                      | LtE -> leb0 x y
+                      | Gt0 -> ltb0 y x
+                      | GtE -> leb0 y x
+                      | _ -> false)
+                 | None ->
+                   (match vcmp p d h a b with
+                    | Some c -> Some (cmp_holds op c)
+                    | None -> None))
+              | None ->
+                (match vcmp p d h a b with
+                 | Some c -> Some (cmp_holds op c)
+                 | None -> None))
+        else (match vcmp p d h a b with
+              | Some c -> Some (cmp_holds op c)
+              | None -> None)
+    in
+    (match a with
+     | VRef l ->
+       (match b with
+        | VRef m ->
+          (match vget h.objs l with
+           | Some o ->
+             let (o0, xs) = o in
+             (match o0 with
+              | OList _ ->
+                (match vget h.objs m with
+                 | Some o1 ->
+                   let (o2, ys) = o1 in
+                   (match o2 with
+                    | OList _ -> seq0 xs ys
+                    | _ -> scalar)
+                 | None -> scalar)
+              | _ -> scalar)
+           | None -> scalar)
+        | _ -> scalar)
+     | VTuple xs -> (match b with
+                     | VTuple ys -> seq0 xs ys
+                     | _ -> scalar)
+     | _ -> scalar))
+    d
+
+(** val vlt : program -> int -> heap -> value -> value -> bool option **)
+
+let vlt p d h a b =
+  vord p d h Lt0 a b
+
 (** val cmp_vals :
     program -> heap -> cmpop -> value -> value -> bool outcome **)
 
@@ -5808,35 +6677,9 @@ let cmp_vals p h op a b =
         | Eq0 -> Ok (veqd p h a b)
         | NotEq -> Ok (negb (veqd p h a b))
         | _ ->
-          (match cmp_mixed p a b with
-           | Some c ->
-             Ok (match c with
-                 | Some c0 -> cmp_holds op c0
-                 | None -> false)
-           | None ->
-             if (||) (is_float a) (is_float b)
-             then (match tofl p a with
-                   | Some x ->
-                     (match tofl p b with
-                      | Some y ->
-                        Ok
-                          (match op with
-                           | Lt0 -> ltb0 x y
-                           | LtE -> leb0 x y
-                           | Gt0 -> ltb0 y x
-                           | GtE -> leb0 y x
-                           | _ -> false)
-                      | None ->
-                        (match vcmp p depth h a b with
-                         | Some c -> Ok (cmp_holds op c)
-                         | None -> fail))
-                   | None ->
-                     (match vcmp p depth h a b with
-                      | Some c -> Ok (cmp_holds op c)
-                      | None -> fail))
-             else (match vcmp p depth h a b with
-                   | Some c -> Ok (cmp_holds op c)
-                   | None -> fail)))
+          (match vord p depth h op a b with
+           | Some r -> Ok r
+           | None -> fail))
 
 (** val str_repr : program -> int list -> int list **)
 
@@ -5955,11 +6798,12 @@ let index_in =
 
 let slice_positions len a b c =
   let n0 = Z.of_nat len in
-  let step = match c with
-             | VNone -> Some Big_int_Z.unit_big_int
-             | _ -> as_int c
+  let step0 =
+    match c with
+    | VNone -> Some Big_int_Z.unit_big_int
+    | _ -> as_int c
   in
-  (match step with
+  (match step0 with
    | Some s ->
      if Z.eqb s Big_int_Z.zero_big_int
      then None
@@ -6163,134 +7007,76 @@ let dict_put p h kvs k v =
   | Some i -> set_nth kvs (Stdlib.Int.succ i) v
   | None -> app kvs (k :: (v :: []))
 
-(** val insert_by :
-    ('a1 -> 'a1 -> bool option) -> 'a1 -> 'a1 list -> 'a1 list option **)
-
-let rec insert_by lt x ys = match ys with
-| [] -> Some (x :: [])
-| y :: r ->
-  (match lt x y with
-   | Some b ->
-     if b
-     then Some (x :: ys)
-     else (match insert_by lt x r with
-           | Some r' -> Some (y :: r')
-           | None -> None)
-   | None -> None)
-
-(** val sort_into :
-    ('a1 -> 'a1 -> bool option) -> 'a1 list -> 'a1 list -> 'a1 list option **)
-
-let rec sort_into lt acc = function
-| [] -> Some acc
-| x :: r ->
-  (match insert_by lt x acc with
-   | Some acc' -> sort_into lt acc' r
-   | None -> None)
-
-(** val has_nan : int -> heap -> value -> bool **)
-
-let rec has_nan d h v =
-  (fun fO fS n -> if n=0 then fO () else fS (n-1))
-    (fun _ -> false)
-    (fun d' ->
-    match v with
-    | VRef l ->
-      (match vget h.objs l with
-       | Some o ->
-         let (o0, xs) = o in
-         (match o0 with
-          | OList _ -> existsb (has_nan d' h) xs
-          | _ -> false)
-       | None -> false)
-    | VFloat f -> negb (eqb0 f f)
-    | VTuple vs -> existsb (has_nan d' h) vs
-    | _ -> false)
-    d
-
 (** val sort_failed : heap -> ('a1 -> value) -> 'a1 list -> 'a2 outcome **)
 
-let sort_failed h key1 xs =
-  if existsb (fun x -> has_nan depth h (key1 x)) xs
-  then Stuck
-  else err (XB (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-         (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-         (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-         (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-         (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-         (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-         (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-         (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-         (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-         (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-         (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-         (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-         (Stdlib.Int.succ 0)))))))))))))))))))))))))))))))))))))))))))))))))
-         (String ((Ascii (true, true, true, false, false, true, false,
-         false)), (String ((Ascii (false, false, true, true, true, true,
-         false, false)), (String ((Ascii (true, true, true, false, false,
-         true, false, false)), (String ((Ascii (false, false, false, false,
-         false, true, false, false)), (String ((Ascii (false, true, true,
-         true, false, true, true, false)), (String ((Ascii (true, true, true,
-         true, false, true, true, false)), (String ((Ascii (false, false,
-         true, false, true, true, true, false)), (String ((Ascii (false,
-         false, false, false, false, true, false, false)), (String ((Ascii
-         (true, true, false, false, true, true, true, false)), (String ((Ascii
-         (true, false, true, false, true, true, true, false)), (String ((Ascii
-         (false, false, false, false, true, true, true, false)), (String
-         ((Ascii (false, false, false, false, true, true, true, false)),
-         (String ((Ascii (true, true, true, true, false, true, true, false)),
-         (String ((Ascii (false, true, false, false, true, true, true,
-         false)), (String ((Ascii (false, false, true, false, true, true,
-         true, false)), (String ((Ascii (true, false, true, false, false,
-         true, true, false)), (String ((Ascii (false, false, true, false,
-         false, true, true, false)), (String ((Ascii (false, false, false,
-         false, false, true, false, false)), (String ((Ascii (false, true,
-         false, false, false, true, true, false)), (String ((Ascii (true,
-         false, true, false, false, true, true, false)), (String ((Ascii
-         (false, false, true, false, true, true, true, false)), (String
-         ((Ascii (true, true, true, false, true, true, true, false)), (String
-         ((Ascii (true, false, true, false, false, true, true, false)),
-         (String ((Ascii (true, false, true, false, false, true, true,
-         false)), (String ((Ascii (false, true, true, true, false, true, true,
-         false)), (String ((Ascii (false, false, false, false, false, true,
-         false, false)), (String ((Ascii (true, false, false, true, false,
-         true, true, false)), (String ((Ascii (false, true, true, true, false,
-         true, true, false)), (String ((Ascii (true, true, false, false, true,
-         true, true, false)), (String ((Ascii (false, false, true, false,
-         true, true, true, false)), (String ((Ascii (true, false, false,
-         false, false, true, true, false)), (String ((Ascii (false, true,
-         true, true, false, true, true, false)), (String ((Ascii (true, true,
-         false, false, false, true, true, false)), (String ((Ascii (true,
-         false, true, false, false, true, true, false)), (String ((Ascii
-         (true, true, false, false, true, true, true, false)),
-         EmptyString))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
-         h
+let sort_failed h _ _ =
+  err (XB (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+    (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+    (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+    (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+    (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+    (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+    (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+    (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+    (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+    (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+    (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+    (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+    0))))))))))))))))))))))))))))))))))))))))))))))))) (String ((Ascii (true,
+    true, true, false, false, true, false, false)), (String ((Ascii (false,
+    false, true, true, true, true, false, false)), (String ((Ascii (true,
+    true, true, false, false, true, false, false)), (String ((Ascii (false,
+    false, false, false, false, true, false, false)), (String ((Ascii (false,
+    true, true, true, false, true, true, false)), (String ((Ascii (true, true,
+    true, true, false, true, true, false)), (String ((Ascii (false, false,
+    true, false, true, true, true, false)), (String ((Ascii (false, false,
+    false, false, false, true, false, false)), (String ((Ascii (true, true,
+    false, false, true, true, true, false)), (String ((Ascii (true, false,
+    true, false, true, true, true, false)), (String ((Ascii (false, false,
+    false, false, true, true, true, false)), (String ((Ascii (false, false,
+    false, false, true, true, true, false)), (String ((Ascii (true, true,
+    true, true, false, true, true, false)), (String ((Ascii (false, true,
+    false, false, true, true, true, false)), (String ((Ascii (false, false,
+    true, false, true, true, true, false)), (String ((Ascii (true, false,
+    true, false, false, true, true, false)), (String ((Ascii (false, false,
+    true, false, false, true, true, false)), (String ((Ascii (false, false,
+    false, false, false, true, false, false)), (String ((Ascii (false, true,
+    false, false, false, true, true, false)), (String ((Ascii (true, false,
+    true, false, false, true, true, false)), (String ((Ascii (false, false,
+    true, false, true, true, true, false)), (String ((Ascii (true, true, true,
+    false, true, true, true, false)), (String ((Ascii (true, false, true,
+    false, false, true, true, false)), (String ((Ascii (true, false, true,
+    false, false, true, true, false)), (String ((Ascii (false, true, true,
+    true, false, true, true, false)), (String ((Ascii (false, false, false,
+    false, false, true, false, false)), (String ((Ascii (true, false, false,
+    true, false, true, true, false)), (String ((Ascii (false, true, true,
+    true, false, true, true, false)), (String ((Ascii (true, true, false,
+    false, true, true, true, false)), (String ((Ascii (false, false, true,
+    false, true, true, true, false)), (String ((Ascii (true, false, false,
+    false, false, true, true, false)), (String ((Ascii (false, true, true,
+    true, false, true, true, false)), (String ((Ascii (true, true, false,
+    false, false, true, true, false)), (String ((Ascii (true, false, true,
+    false, false, true, true, false)), (String ((Ascii (true, true, false,
+    false, true, true, true, false)),
+    EmptyString))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
+    h
 
 (** val sort_vals :
     program -> heap -> ('a1 -> value) -> bool -> 'a1 list -> 'a1 list option **)
 
 let sort_vals p h key1 rev_ xs =
-  sort_into (fun a b ->
-    match vcmp p depth h (key1 a) (key1 b) with
-    | Some c ->
-      Some
-        (if rev_
-         then (match c with
-               | Gt -> true
-               | _ -> false)
-         else (match c with
-               | Lt -> true
-               | _ -> false))
-    | None -> None) [] xs
+  let xs' = if rev_ then rev xs else xs in
+  (match listsort (fun a b -> vlt p depth h (key1 a) (key1 b)) xs' with
+   | Some ys -> Some (if rev_ then rev ys else ys)
+   | None -> None)
 
 (** val z_range :
     Big_int_Z.big_int -> Big_int_Z.big_int -> int -> value list **)
 
-let rec z_range lo step k =
+let rec z_range lo step0 k =
   (fun fO fS n -> if n=0 then fO () else fS (n-1))
     (fun _ -> [])
-    (fun k' -> (VInt lo) :: (z_range (Z.add lo step) step k'))
+    (fun k' -> (VInt lo) :: (z_range (Z.add lo step0) step0 k'))
     k
 
 (** val range_vals :
@@ -16873,17 +17659,6 @@ let sum_vals p h start xs =
   | VFloat f -> fsum p h f xs
   | _ -> add_all p h start xs
 
-(** val better : comparison -> comparison -> bool **)
-
-let better want = function
-| Eq -> false
-| Lt -> (match want with
-         | Lt -> true
-         | _ -> false)
-| Gt -> (match want with
-         | Gt -> true
-         | _ -> false)
-
 (** val extreme :
     program -> heap -> comparison -> ('a1 -> value) -> 'a1 list -> string ->
     'a1 outcome **)
@@ -16939,94 +17714,73 @@ let extreme p h want key1 xs name =
         EmptyString)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
       h
   | x :: r ->
-    let nanf = fun v -> match v with
-                        | VFloat f -> negb (eqb0 f f)
-                        | _ -> false
-    in
-    let num = fun v ->
-      match v with
-      | VInt _ -> true
-      | VBool _ -> true
-      | VFloat _ -> true
-      | _ -> false
-    in
     let pick =
       fold_left (fun acc y ->
         match acc with
         | Some best ->
-          (match vcmp p depth h (key1 y) (key1 best) with
-           | Some c -> Some (if better want c then y else best)
-           | None ->
-             if (&&) ((&&) (num (key1 y)) (num (key1 best)))
-                  ((||) (nanf (key1 y)) (nanf (key1 best)))
-             then Some best
-             else None)
+          (match match want with
+                 | Lt -> vlt p depth h (key1 y) (key1 best)
+                 | _ -> vlt p depth h (key1 best) (key1 y) with
+           | Some b -> if b then Some y else Some best
+           | None -> None)
         | None -> None) r (Some x)
     in
     (match pick with
      | Some v -> Ok v
      | None ->
-       if existsb (fun y -> has_nan depth h (key1 y)) xs
-       then Stuck
-       else err (XB (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-              (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-              (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-              (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-              (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-              (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-              (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-              (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-              (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-              (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-              (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-              (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-              (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-              (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-              (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-              (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-              0))))))))))))))))))))))))))))))))))))))))))))))))) (String
-              ((Ascii (true, true, true, false, false, true, false, false)),
-              (String ((Ascii (false, false, true, true, true, true, false,
-              false)), (String ((Ascii (true, true, true, false, false, true,
-              false, false)), (String ((Ascii (false, false, false, false,
-              false, true, false, false)), (String ((Ascii (false, true, true,
-              true, false, true, true, false)), (String ((Ascii (true, true,
-              true, true, false, true, true, false)), (String ((Ascii (false,
-              false, true, false, true, true, true, false)), (String ((Ascii
-              (false, false, false, false, false, true, false, false)),
-              (String ((Ascii (true, true, false, false, true, true, true,
-              false)), (String ((Ascii (true, false, true, false, true, true,
-              true, false)), (String ((Ascii (false, false, false, false,
-              true, true, true, false)), (String ((Ascii (false, false, false,
-              false, true, true, true, false)), (String ((Ascii (true, true,
-              true, true, false, true, true, false)), (String ((Ascii (false,
-              true, false, false, true, true, true, false)), (String ((Ascii
-              (false, false, true, false, true, true, true, false)), (String
-              ((Ascii (true, false, true, false, false, true, true, false)),
-              (String ((Ascii (false, false, true, false, false, true, true,
-              false)), (String ((Ascii (false, false, false, false, false,
-              true, false, false)), (String ((Ascii (false, true, false,
-              false, false, true, true, false)), (String ((Ascii (true, false,
-              true, false, false, true, true, false)), (String ((Ascii (false,
-              false, true, false, true, true, true, false)), (String ((Ascii
-              (true, true, true, false, true, true, true, false)), (String
-              ((Ascii (true, false, true, false, false, true, true, false)),
-              (String ((Ascii (true, false, true, false, false, true, true,
-              false)), (String ((Ascii (false, true, true, true, false, true,
-              true, false)), (String ((Ascii (false, false, false, false,
-              false, true, false, false)), (String ((Ascii (true, false,
-              false, true, false, true, true, false)), (String ((Ascii (false,
-              true, true, true, false, true, true, false)), (String ((Ascii
-              (true, true, false, false, true, true, true, false)), (String
-              ((Ascii (false, false, true, false, true, true, true, false)),
-              (String ((Ascii (true, false, false, false, false, true, true,
-              false)), (String ((Ascii (false, true, true, true, false, true,
-              true, false)), (String ((Ascii (true, true, false, false, false,
-              true, true, false)), (String ((Ascii (true, false, true, false,
-              false, true, true, false)), (String ((Ascii (true, true, false,
-              false, true, true, true, false)),
-              EmptyString))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
-              h)
+       err (XB (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+         (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+         (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+         (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+         (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+         (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+         (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+         (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+         (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+         (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+         (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+         (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+         (Stdlib.Int.succ 0)))))))))))))))))))))))))))))))))))))))))))))))))
+         (String ((Ascii (true, true, true, false, false, true, false,
+         false)), (String ((Ascii (false, false, true, true, true, true,
+         false, false)), (String ((Ascii (true, true, true, false, false,
+         true, false, false)), (String ((Ascii (false, false, false, false,
+         false, true, false, false)), (String ((Ascii (false, true, true,
+         true, false, true, true, false)), (String ((Ascii (true, true, true,
+         true, false, true, true, false)), (String ((Ascii (false, false,
+         true, false, true, true, true, false)), (String ((Ascii (false,
+         false, false, false, false, true, false, false)), (String ((Ascii
+         (true, true, false, false, true, true, true, false)), (String ((Ascii
+         (true, false, true, false, true, true, true, false)), (String ((Ascii
+         (false, false, false, false, true, true, true, false)), (String
+         ((Ascii (false, false, false, false, true, true, true, false)),
+         (String ((Ascii (true, true, true, true, false, true, true, false)),
+         (String ((Ascii (false, true, false, false, true, true, true,
+         false)), (String ((Ascii (false, false, true, false, true, true,
+         true, false)), (String ((Ascii (true, false, true, false, false,
+         true, true, false)), (String ((Ascii (false, false, true, false,
+         false, true, true, false)), (String ((Ascii (false, false, false,
+         false, false, true, false, false)), (String ((Ascii (false, true,
+         false, false, false, true, true, false)), (String ((Ascii (true,
+         false, true, false, false, true, true, false)), (String ((Ascii
+         (false, false, true, false, true, true, true, false)), (String
+         ((Ascii (true, true, true, false, true, true, true, false)), (String
+         ((Ascii (true, false, true, false, false, true, true, false)),
+         (String ((Ascii (true, false, true, false, false, true, true,
+         false)), (String ((Ascii (false, true, true, true, false, true, true,
+         false)), (String ((Ascii (false, false, false, false, false, true,
+         false, false)), (String ((Ascii (true, false, false, true, false,
+         true, true, false)), (String ((Ascii (false, true, true, true, false,
+         true, true, false)), (String ((Ascii (true, true, false, false, true,
+         true, true, false)), (String ((Ascii (false, false, true, false,
+         true, true, true, false)), (String ((Ascii (true, false, false,
+         false, false, true, true, false)), (String ((Ascii (false, true,
+         true, true, false, true, true, false)), (String ((Ascii (true, true,
+         false, false, false, true, true, false)), (String ((Ascii (true,
+         false, true, false, false, true, true, false)), (String ((Ascii
+         (true, true, false, false, true, true, true, false)),
+         EmptyString))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
+         h)
 
 (** val int_truediv :
     program -> Big_int_Z.big_int -> Big_int_Z.big_int -> float option **)
@@ -20596,11 +21350,9 @@ let eval_prim p op vs h =
            | [] ->
              (match items_of h a with
               | Some xs ->
-                if existsb (has_nan depth h) xs
-                then Stuck
-                else (match sort_vals p h (Obj.magic id) (truth h r) xs with
-                      | Some ys -> newv h ((OList TNone), ys)
-                      | None -> sort_failed h (Obj.magic id) xs)
+                (match sort_vals p h (Obj.magic id) (truth h r) xs with
+                 | Some ys -> newv h ((OList TNone), ys)
+                 | None -> sort_failed h (Obj.magic id) xs)
               | None -> not_iterable p h a)
            | _ :: _ -> Stuck)))
   | PSortBy ->
@@ -20619,12 +21371,9 @@ let eval_prim p op vs h =
                  | Some ks' ->
                    (match items_of h a with
                     | Some xs ->
-                      if existsb (has_nan depth h) ks'
-                      then Stuck
-                      else (match sort_vals p h fst (truth h r)
-                                    (combine ks' xs) with
-                            | Some ys -> newv h ((OList TNone), (map snd ys))
-                            | None -> sort_failed h (Obj.magic id) ks')
+                      (match sort_vals p h fst (truth h r) (combine ks' xs) with
+                       | Some ys -> newv h ((OList TNone), (map snd ys))
+                       | None -> sort_failed h (Obj.magic id) ks')
                     | None -> not_iterable p h a)
                  | None -> not_iterable p h a)
               | _ :: _ -> Stuck))))
@@ -22232,11 +22981,9 @@ let eval_prim p op vs h =
               | Some p0 ->
                 let (p1, xs) = p0 in
                 let (l1, t0) = p1 in
-                if existsb (has_nan depth h) xs
-                then Stuck
-                else (match sort_vals p h (Obj.magic id) (truth h ks) xs with
-                      | Some ys -> Ok (VNone, (put h l1 ((OList t0), ys)))
-                      | None -> sort_failed h (Obj.magic id) xs)
+                (match sort_vals p h (Obj.magic id) (truth h ks) xs with
+                 | Some ys -> Ok (VNone, (put h l1 ((OList t0), ys)))
+                 | None -> sort_failed h (Obj.magic id) xs)
               | None -> Stuck)
            | r :: l1 ->
              (match l1 with
@@ -22247,14 +22994,10 @@ let eval_prim p op vs h =
                    let (l2, t0) = p1 in
                    (match items_of h ks with
                     | Some ks' ->
-                      if existsb (has_nan depth h) ks'
-                      then Stuck
-                      else (match sort_vals p h fst (truth h r)
-                                    (combine ks' xs) with
-                            | Some ys ->
-                              Ok (VNone,
-                                (put h l2 ((OList t0), (map snd ys))))
-                            | None -> sort_failed h (Obj.magic id) ks')
+                      (match sort_vals p h fst (truth h r) (combine ks' xs) with
+                       | Some ys ->
+                         Ok (VNone, (put h l2 ((OList t0), (map snd ys))))
+                       | None -> sort_failed h (Obj.magic id) ks')
                     | None -> Stuck)
                  | None -> Stuck)
               | _ :: _ -> Stuck))))
@@ -24285,7 +25028,7 @@ let call p =
                     | x -> Ok x)
              else Ok (RNormal (st, h1))
            | _ -> Stuck))
-      | ForRange (x, a, b, step, body) ->
+      | ForRange (x, a, b, step0, body) ->
         bind_s st (eval_expr fuel' st h a) (fun pat ->
           let (va, h1) = pat in
           bind_s st (eval_expr fuel' st h1 b) (fun pat0 ->
@@ -24294,7 +25037,7 @@ let call p =
              | VInt i ->
                (match vb with
                 | VInt j ->
-                  if Z.eqb step Big_int_Z.zero_big_int
+                  if Z.eqb step0 Big_int_Z.zero_big_int
                   then Ok (RRaise ((XB (Stdlib.Int.succ (Stdlib.Int.succ
                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
@@ -24314,7 +25057,7 @@ let call p =
                          (Stdlib.Int.succ (Stdlib.Int.succ
                          0)))))))))))))))))))))))))))))))))))))))))))))))))),
                          st, h2))
-                  else if if Z.ltb Big_int_Z.zero_big_int step
+                  else if if Z.ltb Big_int_Z.zero_big_int step0
                           then Z.ltb i j
                           else Z.ltb j i
                        then bind
@@ -24324,11 +25067,11 @@ let call p =
                               match r with
                               | RNormal (st', h') ->
                                 exec_stmt fuel' st' h' (ForRange (x, (Int
-                                  (Z.add i step)), (Int j), step, body))
+                                  (Z.add i step0)), (Int j), step0, body))
                               | RBreak (st', h') -> Ok (RNormal (st', h'))
                               | RContinue (st', h') ->
                                 exec_stmt fuel' st' h' (ForRange (x, (Int
-                                  (Z.add i step)), (Int j), step, body))
+                                  (Z.add i step0)), (Int j), step0, body))
                               | x0 -> Ok x0)
                        else Ok (RNormal (st, h2))
                 | _ -> Stuck)
@@ -25312,7 +26055,7 @@ let show p =
                     | x -> Ok x)
              else Ok (RNormal (st, h1))
            | _ -> Stuck))
-      | ForRange (x, a, b, step, body) ->
+      | ForRange (x, a, b, step0, body) ->
         bind_s st (eval_expr fuel' st h a) (fun pat ->
           let (va, h1) = pat in
           bind_s st (eval_expr fuel' st h1 b) (fun pat0 ->
@@ -25321,7 +26064,7 @@ let show p =
              | VInt i ->
                (match vb with
                 | VInt j ->
-                  if Z.eqb step Big_int_Z.zero_big_int
+                  if Z.eqb step0 Big_int_Z.zero_big_int
                   then Ok (RRaise ((XB (Stdlib.Int.succ (Stdlib.Int.succ
                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
@@ -25341,7 +26084,7 @@ let show p =
                          (Stdlib.Int.succ (Stdlib.Int.succ
                          0)))))))))))))))))))))))))))))))))))))))))))))))))),
                          st, h2))
-                  else if if Z.ltb Big_int_Z.zero_big_int step
+                  else if if Z.ltb Big_int_Z.zero_big_int step0
                           then Z.ltb i j
                           else Z.ltb j i
                        then bind
@@ -25351,11 +26094,11 @@ let show p =
                               match r with
                               | RNormal (st', h') ->
                                 exec_stmt fuel' st' h' (ForRange (x, (Int
-                                  (Z.add i step)), (Int j), step, body))
+                                  (Z.add i step0)), (Int j), step0, body))
                               | RBreak (st', h') -> Ok (RNormal (st', h'))
                               | RContinue (st', h') ->
                                 exec_stmt fuel' st' h' (ForRange (x, (Int
-                                  (Z.add i step)), (Int j), step, body))
+                                  (Z.add i step0)), (Int j), step0, body))
                               | x0 -> Ok x0)
                        else Ok (RNormal (st, h2))
                 | _ -> Stuck)
@@ -26718,12 +27461,12 @@ let rec rs t0 a s =
      let (o1, r1) = go a s1 in
      let (o2, r2) = go a s2 in ((join0 o1 o2), (app (er t0 a c) (app r1 r2)))
    | While (c, body) -> ((Some a), (app (er t0 a c) (snd (go a body))))
-   | ForRange (x, a0, b, step, body) ->
+   | ForRange (x, a0, b, step0, body) ->
      ((Some a),
        (app (er t0 a a0)
          (app (er t0 a b)
            (app
-             (if Z.eqb step Big_int_Z.zero_big_int
+             (if Z.eqb step0 Big_int_Z.zero_big_int
               then (XB (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
                      (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
                      (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ

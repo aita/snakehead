@@ -13,6 +13,9 @@ From Stdlib Require Import Extraction ExtrOcamlBasic ExtrOcamlNatInt ExtrOcamlZB
 From Snakehead.Formal Require Import Vec Syntax Semantics Typing Checker Raises Escape Prims.
 
 Extraction Language OCaml.
+Extract Inlined Constant Nat.leb => "(<=)".
+Extract Inlined Constant Nat.ltb => "(<)".
+Extract Constant Nat.div2 => "fun n -> n/2".
 
 Extract Constant PrimFloat.float => "Stdlib.Float.t".
 Extract Constant PrimFloat.add => "( +. )".
