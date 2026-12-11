@@ -297,6 +297,24 @@ let in_place ctx (t : ty) op (cur : F.expr) (e : F.expr) : F.stmt list option =
   | TSet _, (BitAnd | Sub | BitXor) -> redo F.PUpdate
   | _ -> None
 
+(* A dict view's value is its dict (the view's kind is its type's): read where it is used, as
+   the list of its elements then, which keeps it live as CPython's view is *)
+let view_list (w : dview) (d : F.expr) =
+  match w with VKeys -> xp F.PListOf [ xp F.PKeys [ d ] ] | VValues -> xp F.PValues [ d ] | VItems -> xp F.PItems [ d ]
+let view_val (e : expr) (v : F.expr) = match e.ty with TDictView (w, _, _) -> view_list w v | _ -> v
+let rec nested_view (t : ty) =
+  match t with
+  | TDictView _ -> true
+  | TList t | TTupleOf t | TOptional t | TSet t | TFrozenSet t -> nested_view t
+  | TTuple ts | TUnion ts -> List.exists nested_view ts
+  | TDict (k, v) -> nested_view k || nested_view v
+  | _ -> false
+let view_text (e : expr) (v : F.expr) =
+  match e.ty with
+  | TDictView (w, _, _) -> F.Format [ str (dview_name w ^ "("); F.X (F.XShow true, [ view_list w v ]); str ")" ]
+  | t when nested_view t -> outside "a dict view shown inside a %s" (ty_name t)
+  | _ -> F.X (F.XShow false, [ v ])
+
 let compare op a b =
   match cmpop op with
   | Some o -> xp (F.PCmp o) [ a; b ]
@@ -509,6 +527,7 @@ let rec expr env ctx (pre : pre) (x : expr) : F.expr =
     | Some _ -> outside "the runtime's constant %s" k.kname
     | None -> expr env ctx pre k.kvalue)
   | Self -> (match ctx.self with Some i -> F.Local i | None -> outside "self outside a method")
+  | Field (o, c, _) when (match (canon c).ckind with CKErased _ -> true | _ -> false) -> expr env ctx pre o
   | Field (o, c, f) -> (
     let i = field_index c f in
     match exprs env ctx pre [ o ] with
@@ -604,7 +623,7 @@ let rec expr env ctx (pre : pre) (x : expr) : F.expr =
     (* an int the checker promoted (the ToFloat at the int's own place) compares exactly; an
        explicit float(n) (at the call's place) is the rounded float *)
     let unf (e : expr) = match e.e with ToFloat i when i.loc = e.loc -> i | _ -> e in
-    (match exprs env ctx pre [ unf a; unf b ] with [ a; b ] -> compare op a b | _ -> assert false)
+    (match exprs env ctx pre [ unf a; unf b ] with [ va; vb ] -> compare op (view_val a va) (view_val b vb) | _ -> assert false)
   | Chain (es, ops) ->
     (* a < b < c: each operand evaluated once, the comparisons stopping at the first false *)
     let t = fresh ctx in
@@ -647,10 +666,10 @@ let rec expr env ctx (pre : pre) (x : expr) : F.expr =
     let vs = ref (exprs env ctx pre vals) in
     F.Format (List.map (function
         | FLit s -> str s
-        | FValue _ ->
+        | FValue e ->
           let v = List.hd !vs in
           vs := List.tl !vs;
-          F.X (F.XShow false, [ v ])
+          view_text e v
         | FFixed (_, k) ->
           let v = List.hd !vs in
           vs := List.tl !vs;
@@ -841,6 +860,9 @@ and call env ctx pre (x : expr) callee args order =
       ordered env ctx pre (fun xs -> F.X (F.XInvoke (mname env m.mname), xs)) args order None
     else direct (KMeth m)
   | Super m -> direct (KMeth m)
+  | Ctor (c, _) when (match (canon c).ckind with CKErased _ -> true | _ -> false) -> (
+    (* a Protocol's wrapper of a conforming object: the object itself, as CPython keeps it *)
+    match args with [ a ] -> expr env ctx pre a | _ -> outside "a Protocol wrapper")
   | Ctor (c, _) when is_typeddict c ->
     (* the keys given, in the order given, and their values; a missing key's field None *)
     let c = canon c in
@@ -859,15 +881,18 @@ and builtin env ctx pre (x : expr) (b : builtin) args order =
    | GenOp _ | IterOp ("iter" | "map" | "zip" | "enumerate" | "filter" | "filter_true") -> ()
    | _ when List.exists (fun (a : expr) -> is_gen a.ty) args -> outside "a built-in of a generator value (%s)" (bk_name b)
    | _ -> ());
-  let vs () = ordered env ctx pre (fun xs -> xp F.PTuple xs) args order None |> (function F.X (_, xs) -> xs | _ -> assert false) in
+  let raw_vs () = ordered env ctx pre (fun xs -> xp F.PTuple xs) args order None |> (function F.X (_, xs) -> xs | _ -> assert false) in
+  let vs () = let xs = raw_vs () in if List.length xs = List.length args then List.map2 view_val args xs else xs in
   let p op = xp op (vs ()) in
   match (b.bk, args) with
   | Print (to_err, sepend), _ ->
-    let xs = vs () in
+    let xs = raw_vs () in
     let sep, end_, xs = if sepend then (List.nth xs 0, List.nth xs 1, List.filteri (fun i _ -> i >= 2) xs) else (str " ", str "\n", xs) in
+    let shown_args = if sepend then List.filteri (fun i _ -> i >= 2) args else args in
     (* every argument evaluated before any is shown: print(d, d.pop(k), d) shows d after the pop twice *)
     let xs = List.map (spill ctx pre) xs in
-    let shown = List.map (fun v -> F.X (F.XShow false, [ v ])) xs in
+    let shown = if List.length xs = List.length shown_args then List.map2 view_text shown_args xs
+                else List.map (fun v -> F.X (F.XShow false, [ v ])) xs in
     let rec inter = function [] -> [] | [ a ] -> [ a ] | a :: r -> a :: sep :: inter r in
     let text = F.Format (inter shown @ [ end_ ]) in
     push pre (if to_err then F.ExprStmt text else F.Print [ text ]);
@@ -889,7 +914,7 @@ and builtin env ctx pre (x : expr) (b : builtin) args order =
     (* container, x; x evaluated first *)
     let c, v = match args with [ c; v ] -> (c, v) | _ -> outside "in" in
     (match exprs env ctx pre [ v; c ] with
-     | [ v; c ] -> let t = xp F.PContains [ v; c ] in if neg then xp F.PNot [ t ] else t
+     | [ vv; cv ] -> let t = xp F.PContains [ vv; view_val c cv ] in if neg then xp F.PNot [ t ] else t
      | _ -> assert false)
   | DictLit, _ -> p F.PDict
   | DictMerge, _ -> (
@@ -903,8 +928,11 @@ and builtin env ctx pre (x : expr) (b : builtin) args order =
     | _ -> assert false)
   | DelItem, _ -> p F.PDelItem
   | Sorted, _ -> xp F.PSorted (vs () @ [ F.Bool false ])
+  | StrOf, [ a ] when (match a.ty with TDictView _ -> true | _ -> false) -> view_text a (List.hd (raw_vs ()))
+  | ReprOf, [ a ] when (match a.ty with TDictView _ -> true | _ -> false) -> view_text a (List.hd (raw_vs ()))
   | StrOf, [ _ ] -> F.X (F.XShow false, vs ())
   | ReprOf, [ _ ] -> F.X (F.XShow true, vs ())
+  | DictView _, [ d ] -> expr env ctx pre d   (* the view's value: its dict *)
   | Ord, _ -> p F.POrd
   | Chr, _ -> p F.PChr
   | StrSlice, _ -> (match vs () with [ s; a; b ] -> xp F.PSlice [ s; a; b; F.None_ ] | _ -> outside "a str slice")
@@ -1289,15 +1317,17 @@ and runtime env ctx pre (x : expr) (b : builtin) args order vs =
       | _ -> outside "%s of values with a user __eq__" fn
     else if user_eq recv_ty && fn = "snakehead::py_remove" then
       outside "%s of values with a user __eq__" fn
-    else if fn = "snakehead::iter_view" then
+    else if fn = "snakehead::iter_view" || fn = "snakehead::reversed_view" then
       match args with
       | [ a ] -> (
         match sized_source a with
         | Some (d, kind, msg) ->
-          (* the dict's iterator, as a loop over it steps (sized_step) *)
+          (* the dict's iterator (or its reverse one), as a loop over it steps (sized_step) *)
+          let rev = fn = "snakehead::reversed_view" in
           let dv = spill ctx pre (expr env ctx pre d) in
+          let keys = if rev then xp F.PReversed [ sized_keys dv ] else sized_keys dv in
           F.ListLit (F.TNone, [ F.X (F.XFn (fidx env (KIterGen ("view", 1))), []); int 0; F.None_; int 0;
-                                sized_keys dv; dv; xp F.PLen [ dv ]; str msg; int kind ])
+                                keys; dv; xp F.PLen [ dv ]; str msg; int kind; F.Bool rev ])
         | None -> outside "iter() of a dict view held elsewhere (%s)" (match a.e with Call (Builtin { info = { bcall = CFunc m; _ }; _ }, _, _) -> m | Call (Builtin b, _, _) -> bk_name b | Call _ -> "call" | Local _ -> "local" | _ -> "other"))
       | _ -> outside "iter_view"
     else if fn = "snakehead::type_attr_name" then
@@ -1314,6 +1344,15 @@ and runtime env ctx pre (x : expr) (b : builtin) args order vs =
         let e = spill ctx pre e in
         push pre (F.ExprStmt (xp F.PSetItem [ F.Global (causes_global env); e; c ]));
         e
+      | f, [ v ] when String.starts_with ~prefix:"snakehead::overload_member<" f || f = "snakehead::overload_not_none" ->
+        (* the overload's result type: when the value has it, the value; otherwise compiled code
+           raises a TypeError CPython does not (it goes on with the value): not modelled *)
+        let v = spill ctx pre v in
+        let ok = if f = "snakehead::overload_not_none" then xp F.PNot [ xp F.PIs [ v; F.None_ ] ]
+                 else if x.ty = TInt then F.Or (type_test env TInt v, type_test env TBool v)
+                 else type_test env x.ty v in
+        push pre (F.If (ok, [], [ F.ExprStmt (F.Neg (F.Bool true)) ]));
+        v
       | "snakehead::handling", [] when !track_context ->
         let st = F.Global (handling_global env) in
         F.IfExp (xp (F.PCmp F.Gt0) [ xp F.PLen [ st ]; int 0 ], xp F.PGetItem [ st; int (-1) ], F.None_)
@@ -1341,6 +1380,22 @@ and runtime env ctx pre (x : expr) (b : builtin) args order vs =
         push pre (F.Assign (k, int 0));
         push pre (F.ListLoop (it, src, k, [ F.ExprStmt (xp F.PAppend [ F.Local out; xp F.PToFloat [ F.Local it ] ]) ]));
         F.Local out
+      | "snakehead::view_eq", [ a; b ] ->
+        (* keys and items views as sets of their elements; values views (by identity) not modelled *)
+        let fresh_view (e : expr) = match e.e with
+          | Call (Builtin { bk = DictView _; _ }, _, _)
+          | Call (Builtin { info = { bcall = CMethod ("keys_view" | "values_view" | "items_view"); _ }; _ }, _, _) -> true
+          | _ -> false in
+        if List.exists (fun (e : expr) -> match e.ty with TDictView (VValues, _, _) -> true | _ -> false) args then
+          (* values views by identity: one local with itself, or a view made for this == *)
+          match args with
+          | [ { e = Local v; _ }; { e = Local w; _ } ] when v == w -> F.Bool true
+          | [ x1; x2 ] when fresh_view x1 || fresh_view x2 -> ignore (spill ctx pre a); ignore (spill ctx pre b); F.Bool false
+          | _ -> outside "== of values views held elsewhere"
+        else
+        let sa = spill ctx pre (xp F.PSetOf [ xp F.PListOf [ a ] ]) and sb = spill ctx pre (xp F.PSetOf [ xp F.PListOf [ b ] ]) in
+        let empty x y = xp (F.PCmp F.Eq0) [ xp F.PLen [ xp (F.PBin F.Sub) [ x; y ] ]; int 0 ] in
+        F.And (empty sa sb, empty sb sa)
       | "snakehead::frozenset_isdisjoint", [ a; b ] ->
         xp (F.PCmp F.Eq0) [ xp F.PLen [ xp (F.PBin F.BitAnd) [ a; b ] ]; int 0 ]
       | "snakehead::exception_cause", [ e ] -> xp F.PDGet [ F.Global (causes_global env); e; F.None_ ]
@@ -1748,9 +1803,7 @@ and runtime env ctx pre (x : expr) (b : builtin) args order vs =
     | "reverse", _, _ -> xp F.PReverse xs
     | "append", _, _ -> xp F.PAppend xs
     | "contains", _, [ c; v ] -> xp F.PContains [ v; c ]
-    | "keys_view", _, _ -> xp F.PKeys xs
-    | "values_view", _, _ -> xp F.PValues xs
-    | "items_view", _, _ -> xp F.PItems xs
+    | ("keys_view" | "values_view" | "items_view"), _, [ d ] -> d   (* the view's value: its dict *)
     | "replace", _, [ s; a; b ] -> xp F.PReplace [ s; a; b; F.None_ ]
     | "replace", _, [ s; a; b; n ] -> xp F.PReplace [ s; a; b; n ]
     | "zfill", _, _ -> xp F.PZfill xs
@@ -1773,7 +1826,8 @@ and runtime env ctx pre (x : expr) (b : builtin) args order vs =
       | None -> outside "the str method %s" n)
     (* a dict view is a list of its elements underneath (taken where it is made) *)
     | "list", TDictView _, [ v ] -> xp F.PListOf [ v ]
-    | "mapping", TDictView _, [ v ] -> v
+    | "mapping", TDictView _, [ F.X (F.XPrim F.PListOf, [ F.X (F.XPrim F.PKeys, [ d ]) ]) ] -> d   (* the view's dict *)
+    | "mapping", TDictView _, _ -> outside "a view's mapping"
     | n, _, _ -> outside "the runtime's method %s" n)
   | CForm -> outside "a built-in the lowering writes"
 
@@ -2028,10 +2082,9 @@ and block env ctx (ss : stmt list) : F.stmt list = List.concat_map (stmt env ctx
 and sized_source (x : expr) =
   let dmsg = "dictionary changed size during iteration" in
   let kind w = match w with "keys" | "keys_view" -> 0 | "values" | "values_view" -> 1 | _ -> 2 in
+  ignore kind;
   match (x.ty, x.e) with
-  | _, Call (Builtin { bk = DictView w; _ }, [ d ], _) -> Some (d, kind w, dmsg)
-  | _, Call (Builtin { info = { bcall = CMethod (("keys_view" | "values_view" | "items_view") as w); _ }; _ }, [ d ], _) ->
-    Some (d, kind w, dmsg)
+  | TDictView (w, _, _), _ -> Some (x, (match w with VKeys -> 0 | VValues -> 1 | VItems -> 2), dmsg)   (* its value is its dict *)
   | TDict _, _ -> Some (x, 0, dmsg)
   | TSet _, _ -> Some (x, 0, "Set changed size during iteration")
   | _ -> None
@@ -2583,7 +2636,8 @@ and translate_plain env (k : key) : F.func =
                 F.If (xp (F.PCmp F.Eq0) [ xp F.PGetItem [ g; int 1 ]; int (-1) ], [ none ], []);
                 F.If (xp (F.PCmp F.NotEq) [ xp F.PLen [ xp F.PGetItem [ g; int 5 ] ]; xp F.PGetItem [ g; int 6 ] ],
                       stop @ [ raise_ (new_exc "RuntimeError" [ xp F.PGetItem [ g; int 7 ] ]) ], []);
-                F.If (xp (F.PCmp F.NotEq) [ sized_keys (xp F.PGetItem [ g; int 5 ]); xp F.PGetItem [ g; int 4 ] ],
+                F.If (xp (F.PCmp F.NotEq) [ F.IfExp (xp F.PGetItem [ g; int 9 ], xp F.PReversed [ sized_keys (xp F.PGetItem [ g; int 5 ]) ],
+                                                      sized_keys (xp F.PGetItem [ g; int 5 ])); xp F.PGetItem [ g; int 4 ] ],
                       [ F.ExprStmt (F.Neg (F.Bool true)) ], []);
                 F.Assign (k, xp F.PGetItem [ g; int 3 ]);
                 F.Assign (l, xp F.PGetItem [ g; int 4 ]);
