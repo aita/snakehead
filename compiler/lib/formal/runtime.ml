@@ -217,27 +217,45 @@ let float_ops =
 
 (* -- strs ----------------------------------------------------------------------------- *)
 
-let upper1 c =
-  if (c >= 0x61 && c <= 0x7a) || (c >= 0xe0 && c <= 0xfe && c <> 0xf7) || (c >= 0x3b1 && c <= 0x3c9 && c <> 0x3c2)
-     || (c >= 0x430 && c <= 0x44f) then c - 32
-  else if c >= 0x450 && c <= 0x45f then c - 80
-  else if c = 0x3c2 then 0x3a3
-  else if c = 0xff then 0x178
-  else c
+(* Unicode's properties and case mappings, as CPython's (Unicode_tables, generated from its
+   unicodedata) *)
+let in_ranges (r : int array) c =
+  let rec go lo hi =
+    if lo > hi then false
+    else
+      let mid = (lo + hi) / 2 in
+      if c < r.(2 * mid) then go lo (mid - 1) else if c > r.(2 * mid + 1) then go (mid + 1) hi else true in
+  go 0 (Array.length r / 2 - 1)
 
-let lower1 c =
-  if (c >= 0x41 && c <= 0x5a) || (c >= 0xc0 && c <= 0xde && c <> 0xd7) || (c >= 0x391 && c <= 0x3a9 && c <> 0x3a2)
-     || (c >= 0x410 && c <= 0x42f) then c + 32
-  else if c >= 0x400 && c <= 0x40f then c + 80
-  else if c = 0x178 then 0xff
-  else c
+let table (m : int array) =
+  let t = Hashtbl.create 2048 in
+  let i = ref 0 in
+  while !i < Array.length m do
+    let c = m.(!i) and n = m.(!i + 1) in
+    Hashtbl.replace t c (Array.to_list (Array.sub m (!i + 2) n));
+    i := !i + 2 + n
+  done;
+  t
 
-let is_upper c = lower1 c <> c
-let is_lower c = upper1 c <> c || c = 0xdf
-let is_alpha c = is_upper c || is_lower c || (c >= 0xaa && (c = 0xaa || c = 0xba || (c >= 0x4e00 && c <= 0x9fff) || (c >= 0x3040 && c <= 0x30ff)))
-let is_digit c = (c >= 0x30 && c <= 0x39) || (c >= 0x660 && c <= 0x669) || (c >= 0xff10 && c <= 0xff19)
-let is_numeric c = is_digit c || c = 0xb2 || c = 0xb3 || c = 0xb9 || (c >= 0xbc && c <= 0xbe) || (c >= 0x2160 && c <= 0x2188)
-let is_space c = c = 32 || (c >= 9 && c <= 13) || (c >= 0x1c && c <= 0x1f) || c = 0x85 || c = 0xa0 || c = 0x3000 || (c >= 0x2000 && c <= 0x200a) || c = 0x2028 || c = 0x2029
+let t_upper = lazy (table Unicode_tables.m_upper)
+let t_lower = lazy (table Unicode_tables.m_lower)
+let t_title = lazy (table Unicode_tables.m_title)
+let t_fold = lazy (table Unicode_tables.m_fold)
+let mapped t c = match Hashtbl.find_opt (Lazy.force t) c with Some l -> l | None -> [ c ]
+
+let is_alpha = in_ranges Unicode_tables.r_alpha
+let is_decimal = in_ranges Unicode_tables.r_decimal
+let is_digit = in_ranges Unicode_tables.r_digit
+let is_numeric = in_ranges Unicode_tables.r_numeric
+let is_space = in_ranges Unicode_tables.r_space
+let is_upper = in_ranges Unicode_tables.r_upper   (* CPython's UPPER flag (Uppercase) *)
+let is_lower = in_ranges Unicode_tables.r_lower   (* its LOWER flag (Lowercase) *)
+let is_titlecase = in_ranges Unicode_tables.r_title   (* its TITLE flag (category Lt) *)
+let is_cased c = is_upper c || is_lower c || is_titlecase c
+let is_case_ignorable = in_ranges Unicode_tables.r_case_ignorable
+let is_xid_start = in_ranges Unicode_tables.r_xid_start
+let is_xid_continue = in_ranges Unicode_tables.r_xid_continue
+
 (* str.isprintable() and repr()'s escapes: the code points CPython 3.14 (Unicode 16.0) takes as not
    printable (categories Cc, Cf, Cs, Co, Cn, Zl, Zp and Zs but the space), as ranges; generated
    from unicodedata *)
@@ -415,21 +433,51 @@ let is_printable c =
       if c < a then go lo (mid - 1) else if c > b then go (mid + 1) hi else false in
   go 0 (Array.length not_printable - 1)
 
-let upper s = List.concat_map (fun c -> if c = 0xdf then [ 0x53; 0x53 ] else [ upper1 c ]) s
-let lower s = List.map lower1 s
+let upper_full = mapped t_upper
+let title_full = mapped t_title
+let fold_full = mapped t_fold
 
+(* lower() of the code point at position i of s (CPython's lower_ucs4): the capital sigma by
+   handle_capital_sigma, final where the nearest code point before it that is not
+   case-ignorable is cased and the nearest after it is not cased (or there is none) *)
+let lower_at (a : int array) i =
+  let c = a.(i) in
+  if c <> 0x3a3 then mapped t_lower c
+  else begin
+    let rec back j = if j < 0 then false else if is_case_ignorable a.(j) then back (j - 1) else is_cased a.(j) in
+    let rec fwd j = if j >= Array.length a then true else if is_case_ignorable a.(j) then fwd (j + 1) else not (is_cased a.(j)) in
+    [ (if back (i - 1) && fwd (i + 1) then 0x3c2 else 0x3c3) ]
+  end
+
+let each_at f s = let a = Array.of_list s in List.concat (List.init (Array.length a) (fun i -> f a i))
+
+let upper s = List.concat_map upper_full s
+let lower s = each_at lower_at s
+let casefold s = List.concat_map fold_full s
+
+(* title(): a cased code point after a cased one lowered, any other title-cased *)
 let title s =
-  let _, r = List.fold_left (fun (prev, acc) c ->
-      let c' = if prev then lower1 c else upper1 c in
-      (is_alpha c, List.rev_append (if (not prev) && c = 0xdf then [ 0x53; 0x73 ] else [ c' ]) acc)) (false, []) s in
-  List.rev r
+  each_at (fun a i ->
+      if i > 0 && is_cased a.(i - 1) then lower_at a i else title_full a.(i)) s
+let capitalize s = each_at (fun a i -> if i = 0 then title_full a.(0) else lower_at a i) s
+let swapcase s =
+  each_at (fun a i -> let c = a.(i) in if is_upper c then lower_at a i else if is_lower c then upper_full c else [ c ]) s
 
 let istitle s =
-  let ok, cased, _ = List.fold_left (fun (ok, cased, prev) c ->
-      if is_upper c then (ok && not prev, true, true)
-      else if is_lower c then (ok && prev, true, true)
-      else (ok, cased, false)) (true, false, false) s in
-  ok && cased
+  let rec go cased prev = function
+    | [] -> cased
+    | c :: r ->
+      if is_upper c || is_titlecase c then (if prev then false else go true true r)
+      else if is_lower c then (if not prev then false else go true true r)
+      else go cased false r in
+  go false false s
+
+let isupper s =
+  let rec go cased = function [] -> cased | c :: r -> if is_lower c || is_titlecase c then false else go (cased || is_upper c) r in
+  go false s
+let islower s =
+  let rec go cased = function [] -> cased | c :: r -> if is_upper c || is_titlecase c then false else go (cased || is_lower c) r in
+  go false s
 
 let repr_str (s : int list) =
   let has c = List.mem c s in
@@ -461,8 +509,7 @@ let expandtabs s n =
 let is_ident s =
   match s with
   | [] -> false
-  | c :: r ->
-    (c = 95 || is_alpha c || c > 0x7f) && List.for_all (fun c -> c = 95 || is_alpha c || is_digit c || c > 0x7f) r
+  | c :: r -> (c = 95 || is_xid_start c) && List.for_all is_xid_continue r
 
 (* The str operations by number (Prims.v's [str_op]); the predicates give "" for False and a
    nonempty str for True (the translation takes the truth of it). *)
@@ -471,10 +518,10 @@ let str_op (n : int) (args : int list list) : int list option =
   | 0, [ s ] -> Some (repr_str s)
   | 1, [ s ] -> Some (upper s)
   | 2, [ s ] -> Some (lower s)
-  | 3, [ s ] -> Some (match s with [] -> [] | c :: r -> upper [ c ] @ lower r)
+  | 3, [ s ] -> Some (capitalize s)
   | 4, [ s ] -> Some (title s)
-  | 5, [ s ] -> Some (List.map (fun c -> if is_upper c then lower1 c else upper1 c) s)
-  | 6, [ s ] -> Some (List.concat_map (fun c -> if c = 0xdf then [ 0x73; 0x73 ] else [ lower1 c ]) s)
+  | 5, [ s ] -> Some (swapcase s)
+  | 6, [ s ] -> Some (casefold s)
   | 7, [ s ] -> Some (expandtabs s 8)
   | 7, [ s; k ] -> Some (expandtabs s (int_of_string (utf_8 k)))
   | 8, [ s; p ] -> Some (if starts p s then List.filteri (fun i _ -> i >= List.length p) s else s)
@@ -482,12 +529,12 @@ let str_op (n : int) (args : int list list) : int list option =
     let rs = List.rev s and rp = List.rev p in
     Some (if starts rp rs then List.rev (List.filteri (fun i _ -> i >= List.length p) rs) else s)
   | 12, [ s ] -> Some (flag (nonempty_all is_digit s))
-  | 13, [ s ] -> Some (flag (nonempty_all is_digit s))
+  | 13, [ s ] -> Some (flag (nonempty_all is_decimal s))
   | 14, [ s ] -> Some (flag (nonempty_all is_numeric s))
   | 15, [ s ] -> Some (flag (nonempty_all is_alpha s))
-  | 16, [ s ] -> Some (flag (nonempty_all (fun c -> is_alpha c || is_numeric c) s))
-  | 17, [ s ] -> Some (flag (List.exists is_upper s && not (List.exists (fun c -> is_lower c) s)))
-  | 18, [ s ] -> Some (flag (List.exists is_lower s && not (List.exists is_upper s)))
+  | 16, [ s ] -> Some (flag (nonempty_all (fun c -> is_alpha c || is_decimal c || is_digit c || is_numeric c) s))
+  | 17, [ s ] -> Some (flag (isupper s))
+  | 18, [ s ] -> Some (flag (islower s))
   | 19, [ s ] -> Some (flag (istitle s))
   | 20, [ s ] -> Some (flag (List.for_all is_printable s))
   | 21, [ s ] -> Some (flag (is_ident s))
