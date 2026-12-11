@@ -3196,6 +3196,17 @@ and runtime env ctx pre (x : expr) (b : builtin) args order vs =
                                 F.Local pos; F.Local left; dv; F.Local used0; F.Local ver0; int kind; F.Bool rev ])
         | None -> outside "iter() of a dict view held elsewhere (%s)" (match[@warning "-4"] a.e with Call (Builtin { info = { bcall = CFunc m; _ }; _ }, _, _) -> m | Call (Builtin b, _, _) -> bk_name b | Call _ -> "call" | Local _ -> "local" | (Int _ | Float _ | Bool _ | Str _ | None_ | Const _ | Self | Field _ | Arith _ | Neg _ | Not _ | Compare _ | Chain _ | And _ | Or _ | IfExp _ | Index _ | ListLit _ | TupleLit _ | Pack _ | Format _ | ToFloat _ | Widen _ | ToUnion _ | WidenUnion _ | UnionCast _ | UnionGet _ | IsInstance _ | InstanceOf _ | NarrowedAs _ | TypeOf _ | TypeRef _ | Closure _ | FuncRef _ | GenericRef _ | BoundMethod _ | NotNone _ | HasField _ | CallValue _ | Truth _ | IsNone _ | Operator _ | EnumMember _ | Comp _ | Bytes _) -> "other"))
       | _ -> outside "iter_view"
+    else if fn = "snakehead::free_var" then
+      (* a closure's read of a local its function assigns later: the value once assigned (read
+         only then); before, CPython's NameError *)
+      match args with
+      | [ v; bound; name ] ->
+        let bound = expr env ctx pre bound and name = expr env ctx pre name in
+        (* the flag's box holds None until the assignment sets it *)
+        push pre (F.If (xp F.PIs [ bound; F.Bool true ], [], [ raise_ (new_exc "NameError" [ F.Format [ str "cannot access free variable '"; name;
+                                                                              str "' where it is not associated with a value in enclosing scope" ] ]) ]));
+        expr env ctx pre v
+      | _ -> outside "free_var"
     else if fn = "snakehead::is_subtype" then
       (match vs () with [ c; b ] -> exc_subtype env ctx pre c b | _ -> outside "is_subtype")
     else if fn = "snakehead::type_repr" && (match[@warning "-4"] args with [ { ty = (TType _ | TExcType); _ } ] -> true | _ -> false) then
@@ -3404,6 +3415,16 @@ and runtime env ctx pre (x : expr) (b : builtin) args order vs =
         | [ { e = TypeOf a; _ } ] -> xp F.PTypeName [ expr env ctx pre a ]
         | [ { e = TypeRef (TClass c); _ } ] -> str (canon c).cname
         | _ -> outside "a type's name")
+      | "snakehead::any_is", [ a; b ] ->
+        (* an Any and an object (the checker's restriction): whether the box holds that very
+           object; an Any is its value here *)
+        xp F.PIs [ a; b ]
+      | "snakehead::hash_result", [ r ] ->
+        (* a user __hash__'s result as CPython's slot keeps it: the int where it fits a
+           Py_ssize_t, -1 made -2, else the int's own hash *)
+        let r = spill ctx pre r in
+        let fits = F.And (xp (F.PCmp F.GtE) [ r; F.Int (Z.neg (Z.shift_left Z.one 63)) ], xp (F.PCmp F.Lt0) [ r; F.Int (Z.shift_left Z.one 63) ]) in
+        F.IfExp (fits, F.IfExp (xp (F.PCmp F.Eq0) [ r; int (-1) ], int (-2), r), xp F.PHash [ r ])
       | "snakehead::list_sum", [ a ] -> xp F.PSum [ a; int 0 ]
       | "snakehead::list_sum", [ a; s ] -> xp F.PSum [ a; s ]
       | "snakehead::list_fsum", [ a; s ] -> xp F.PSum [ a; s ]
