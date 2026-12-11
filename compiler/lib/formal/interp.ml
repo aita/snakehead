@@ -647,8 +647,15 @@ let rec expr env ctx (pre : pre) (x : expr) : F.expr =
     | TUnion ts -> let v = spill ctx pre (expr env ctx pre a) in type_test env (List.nth ts k) v
     | _ -> outside "isinstance of a value that is not a union")
   | InstanceOf (a, c) -> class_test env c (expr env ctx pre a)
-  | NarrowedAs (a, c, _, use) -> (
+  | NarrowedAs (a, c, attr, use) -> (
     match use with
+    | Passed when attr <> None ->
+      (* getattr(x, "a") of a field only a subclass has: CPython's AttributeError on another object *)
+      let n = Option.get attr in
+      let v = spill ctx pre (expr env ctx pre a) in
+      let msg = F.Format [ str "'"; xp F.PTypeName [ v ]; str (Printf.sprintf "' object has no attribute '%s'" n) ] in
+      push pre (F.If (xp F.PNot [ class_test env c v ], [ raise_ (new_exc "AttributeError" [ msg ]) ], []));
+      v
     | Passed -> expr env ctx pre a
     | Attr n | AttrStore n ->
       (* None, or another object, has no such attribute: CPython's AttributeError *)
@@ -1005,10 +1012,14 @@ and builtin env ctx pre (x : expr) (b : builtin) args order =
             (match unset with Some u -> [ F.If (u, absent, [ F.Assign (r, cur) ]) ] | None -> [ F.Assign (r, cur) ])
           | _ ->
             let value = List.nth vals 2 in
+            (* CPython stores the value as it is, whatever its type: so does the interpreter, its
+               values carrying their types (a fixed-width field's is not modelled) *)
             if k.frozen then [ stuck ]
-            else (match type_test env f.fty value with
-                | t -> [ F.If (t, set_field k ci v fi f.fname value @ [ F.Assign (r, F.None_) ], [ stuck ]) ]
-                | exception Outside _ -> [ stuck ]) in
+            else (match f.fty with
+                | TFixed _ -> (match type_test env f.fty value with
+                    | t -> [ F.If (t, set_field k ci v fi f.fname value @ [ F.Assign (r, F.None_) ], [ stuck ]) ]
+                    | exception Outside _ -> [ stuck ])
+                | _ -> set_field k ci v fi f.fname value @ [ F.Assign (r, F.None_) ]) in
         (is_ f.fname, body) in
       let mro = user_mro k in
       let others = List.concat_map (fun (c : cls) ->
@@ -1019,7 +1030,13 @@ and builtin env ctx pre (x : expr) (b : builtin) args order =
                 | ("getattr" | "getattr_or"), Some n -> [ F.Assign (r, F.Int (Z.of_int64 n)) ]
                 | _ -> [ stuck ])) c.classvars) mro in
       let fallback =
-        if is_exc_class k then [ stuck ]
+        if is_exc_class k then
+          (* an exception's own attributes *)
+          (match op with
+           | "hasattr" -> [ F.If (xp F.PContains [ nm; F.ListLit (F.TNone, List.map str [ "args"; "add_note"; "with_traceback" ]) ],
+                                  [ F.Assign (r, F.Bool true) ], [ stuck ]) ]
+           | "getattr" | "getattr_or" -> [ F.If (xp (F.PCmp F.Eq0) [ nm; str "args" ], [ F.Assign (r, xp F.PExcArgs [ v ]) ], [ stuck ]) ]
+           | _ -> [ stuck ])
         else match op with
           | "hasattr" -> [ F.Assign (r, F.Bool false) ]
           | "getattr" -> [ attr_err ]
