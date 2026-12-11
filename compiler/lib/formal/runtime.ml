@@ -6,17 +6,38 @@
 module F = Formal_hir
 
 let code_points (s : string) : int list =
+  (* the lexer's generalized UTF-8: a lone surrogate (\udc80) is its own three bytes, kept *)
+  let n = String.length s in
+  let b k = Char.code s.[k] in
   let rec go i acc =
-    if i >= String.length s then List.rev acc
+    if i >= n then List.rev acc
     else
-      let d = String.get_utf_8_uchar s i in
-      go (i + Uchar.utf_decode_length d) (Uchar.to_int (Uchar.utf_decode_uchar d) :: acc) in
+      let c = b i in
+      let len = if c < 0x80 then 1 else if c < 0xE0 then 2 else if c < 0xF0 then 3 else 4 in
+      if i + len > n || (len > 1 && c < 0xC0) then go (i + 1) (0xFFFD :: acc)
+      else
+        let v = match len with
+          | 1 -> c
+          | 2 -> ((c land 0x1F) lsl 6) lor (b (i + 1) land 0x3F)
+          | 3 -> ((c land 0x0F) lsl 12) lor ((b (i + 1) land 0x3F) lsl 6) lor (b (i + 2) land 0x3F)
+          | _ -> ((c land 0x07) lsl 18) lor ((b (i + 1) land 0x3F) lsl 12) lor ((b (i + 2) land 0x3F) lsl 6) lor (b (i + 3) land 0x3F) in
+        go (i + len) (v :: acc) in
   go 0 []
 
 let utf_8 (cps : int list) : string =
+  (* generalized UTF-8: a surrogate as three bytes, as the lexer writes it *)
   let b = Buffer.create 16 in
-  List.iter (fun c -> Buffer.add_utf_8_uchar b (Uchar.of_int c)) cps;
+  let add c = Buffer.add_char b (Char.chr c) in
+  List.iter (fun c ->
+      if c < 0x80 then add c
+      else if c < 0x800 then (add (0xC0 lor (c lsr 6)); add (0x80 lor (c land 0x3F)))
+      else if c < 0x10000 then (add (0xE0 lor (c lsr 12)); add (0x80 lor ((c lsr 6) land 0x3F)); add (0x80 lor (c land 0x3F)))
+      else (add (0xF0 lor (c lsr 18)); add (0x80 lor ((c lsr 12) land 0x3F)); add (0x80 lor ((c lsr 6) land 0x3F)); add (0x80 lor (c land 0x3F)))) cps;
   Buffer.contents b
+
+(* what print writes: a lone surrogate is CPython's UnicodeEncodeError there *)
+let utf_8_out (cps : int list) : string =
+  if List.exists (fun c -> c >= 0xD800 && c <= 0xDFFF) cps then invalid_arg "not a Unicode scalar value" else utf_8 cps
 
 let cps = code_points
 
@@ -1045,13 +1066,26 @@ let encode codec errs (s : int list) =
     end else begin
       let j = ref (!i + 1) in
       while !j < n && bad a.(!j) do incr j done;
-      let fail () =
-        let msg = if !j - !i = 1 then Printf.sprintf "'%s' codec can't encode character '%s' in position %d: %s" (codec_name codec) (char_escape c) !i reason
-          else Printf.sprintf "'%s' codec can't encode characters in position %d-%d: %s" (codec_name codec) !i (!j - 1) reason in
+      let fail_from st =
+        let msg = if !j - st = 1 then Printf.sprintf "'%s' codec can't encode character '%s' in position %d: %s" (codec_name codec) (char_escape a.(st)) st reason
+          else Printf.sprintf "'%s' codec can't encode characters in position %d-%d: %s" (codec_name codec) st (!j - 1) reason in
         raise (Codec_result (1, msg)) in
+      let fail () = fail_from !i in
       let range = Array.to_list (Array.sub a !i (!j - !i)) in
-      let ins = handle errs fail [] (List.map (fun _ -> 63) range)
-          (List.concat_map (fun c -> List.map Char.code (List.of_seq (String.to_seq (char_escape c)))) range) in
+      let text t = List.map Char.code (List.of_seq (String.to_seq t)) in
+      let ins = match errs with
+        (* CPython's encoders: the whole run, or the run's error where a character will not go *)
+        | "xmlcharrefreplace" -> List.concat_map (fun c -> text (Printf.sprintf "&#%d;" c)) range
+        | "surrogateescape" -> (
+          (* the error from the first character that does not escape to the run's end *)
+          let k = ref !i in
+          while !k < !j && a.(!k) >= 0xDC80 && a.(!k) <= 0xDCFF do incr k done;
+          if !k < !j then fail_from !k else List.map (fun c -> c - 0xDC00) range)
+        | "surrogatepass" -> (
+          match codec with
+          | Semantic.Bytes_check.Utf8 -> List.concat_map utf8_bytes range
+          | _ -> fail ())
+        | _ -> handle errs fail [] (List.map (fun _ -> 63) range) (List.concat_map (fun c -> text (char_escape c)) range) in
       out := List.rev_append ins !out;
       i := !j
     end
@@ -1089,7 +1123,11 @@ let decode codec errs (s : int list) =
         else Printf.sprintf "'%s' codec can't decode bytes in position %d-%d: %s" (codec_name codec) !i (!i + k - 1) reason in
       raise (Codec_result (2, msg)) in
     let range = Array.to_list (Array.sub a !i k) in
-    let ins = handle errs fail [] [ 0xFFFD ] (List.concat_map (fun b -> List.map Char.code (List.of_seq (String.to_seq (Printf.sprintf "\\x%02x" b)))) range) in
+    let ins = match errs with
+      (* CPython's: an ASCII byte is not escaped (the error) *)
+      | "surrogateescape" -> if List.for_all (fun b -> b >= 128) range then List.map (fun b -> 0xDC00 + b) range else fail ()
+      | "surrogatepass" when codec <> Semantic.Bytes_check.Utf8 -> fail ()
+      | _ -> handle errs fail [] [ 0xFFFD ] (List.concat_map (fun b -> List.map Char.code (List.of_seq (String.to_seq (Printf.sprintf "\\x%02x" b)))) range) in
     out := List.rev_append ins !out;
     i := !i + k in
   while !i < n do

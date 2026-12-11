@@ -3564,7 +3564,7 @@ let run (p : program) : string * outcome =
 %s" i (List.length f.fparams) (List.length f.fextra)
                               (String.concat "" (List.map (dump_s "  ") f.fbody)))) fp.funcs;
         let printed (h : F.heap) =
-          List.iter (fun vs -> List.iter (fun v -> match F.text v with Some s -> Buffer.add_string buf (Runtime.utf_8 s) | None -> ()) vs) (List.rev h.out) in
+          List.iter (fun vs -> List.iter (fun v -> match F.text v with Some s -> Buffer.add_string buf (Runtime.utf_8_out s) | None -> ()) vs) (List.rev h.out) in
         let left_in_try (h : F.heap) =
           List.exists (fun (o : F.obj) -> match o with
               | F.OList _, F.VFun (f, _) :: F.VInt k :: _ ->
