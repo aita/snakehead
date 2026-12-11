@@ -1006,8 +1006,51 @@ Definition exc_args (h : heap) (v : value) : option (list value) :=
   | _ => None
   end.
 
-Definition sum_vals (p : program) (h : heap) (start : value) (xs : list value) : outcome (value * heap) :=
+Definition add_all (p : program) (h : heap) (start : value) (xs : list value) : outcome (value * heap) :=
   fold_left (fun acc x => match acc with Ok (a, h1) => bin_op p h1 Add a x | o => o end) xs (Ok (start, h)).
+
+(** CPython 3.12's float sum: Neumaier's compensated sum [f], [c] over the floats (an int or a
+    bool is added to [f] plainly); the compensation joins [f] at the first other item or at the
+    end, when it is not zero and finite. The rest of the items, and the sum so far. *)
+Fixpoint fsum_part (p : program) (f c : float) (xs : list value) : float * list value :=
+  let fin := if (negb (PrimFloat.eqb c fzero) && PrimFloat.eqb (PrimFloat.sub c c) fzero)%bool
+             then PrimFloat.add f c else f in
+  match xs with
+  | [] => (fin, [])
+  | VFloat x :: r =>
+    let t := PrimFloat.add f x in
+    let c := if PrimFloat.leb (PrimFloat.abs x) (PrimFloat.abs f)
+             then PrimFloat.add c (PrimFloat.add (PrimFloat.sub f t) x)
+             else PrimFloat.add c (PrimFloat.add (PrimFloat.sub x t) f) in
+    fsum_part p t c r
+  | (VInt _ | VBool _) as v :: r =>
+    match tofl p v with Some x => fsum_part p (PrimFloat.add f x) c r | None => (fin, xs) end
+  | _ => (fin, xs)
+  end.
+
+Definition fsum (p : program) (h : heap) (f : float) (xs : list value) : outcome (value * heap) :=
+  let '(v, r) := fsum_part p f fzero xs in add_all p h (VFloat v) r.
+
+(** sum(xs, start) as CPython adds: ints exactly from an int start, then (once the sum is a
+    float) the float sum, anything else one by one *)
+Fixpoint isum (p : program) (h : heap) (n : Z) (xs : list value) : outcome (value * heap) :=
+  match xs with
+  | [] => Ok (VInt n, h)
+  | VInt m :: r => isum p h (n + m) r
+  | VBool b :: r => isum p h (n + if b then 1 else 0) r
+  | x :: r => match bin_op p h Add (VInt n) x with
+              | Ok (VFloat f, h1) => fsum p h1 f r
+              | Ok (a, h1) => add_all p h1 a r
+              | o => o
+              end
+  end.
+
+Definition sum_vals (p : program) (h : heap) (start : value) (xs : list value) : outcome (value * heap) :=
+  match start with
+  | VInt n => isum p h n xs
+  | VFloat f => fsum p h f xs
+  | _ => add_all p h start xs
+  end.
 
 Definition better (want : comparison) (c : comparison) : bool :=
   match c, want with Datatypes.Lt, Datatypes.Lt | Datatypes.Gt, Datatypes.Gt => true | _, _ => false end.
@@ -1115,6 +1158,41 @@ Definition eval_prim (p : program) (op : prim) (vs : list value) (h : heap) : ou
       let hi := Nat.max lo (pos b n) in
       put_seq h l t (firstn lo xs ++ ys ++ skipn hi xs) VNone
     | _, _ => err TypeError "can only assign an iterable" h
+    end
+  (** xs[a:b] = ys (any length) and xs[a:b:s] = ys (as many as the positions) *)
+  | PSetSlice, [c; a; b; s; v] =>
+    match seq_obj h c, items_of h v with
+    | Some (l, t, xs), Some ys =>
+      let n := Z.of_nat (length xs) in
+      let unit_step := match s with VNone => true | _ => match as_int s with Some 1%Z => true | _ => false end end in
+      if unit_step then
+        let bound (x : value) (d : Z) :=
+            match x with
+            | VNone => Some d
+            | _ => match as_int x with
+                   | Some k => Some (Z.max 0 (Z.min n (if Z.ltb k 0 then k + n else k)))
+                   | None => None
+                   end
+            end in
+        match bound a 0%Z, bound b n with
+        | Some lo, Some hi =>
+          Ok (VNone, put h l (t, firstn (Z.to_nat lo) xs ++ ys ++ skipn (Z.to_nat (Z.max lo hi)) xs))
+        | _, _ => Stuck
+        end
+      else
+        match slice_positions (length xs) a b s with
+        | Some ps =>
+          if Nat.eqb (length ps) (length ys) then
+            Ok (VNone, put h l (t, fold_left (fun acc pv => Vec.set_nth acc (fst pv) (snd pv)) (combine ps ys) xs))
+          else
+            errm ValueError ((match t with OBytes => msg "attempt to assign bytes of size "
+                                         | _ => msg "attempt to assign sequence of size " end) ++
+                             show_int (Z.of_nat (length ys)) ++ msg " to extended slice of size " ++
+                             show_int (Z.of_nat (length ps))) h
+        | None => err ValueError "slice step cannot be zero" h
+        end
+    | None, _ => no_assign p h c
+    | _, None => Stuck
     end
   | PDelSlice, [c; a; b; s] =>
     match seq_obj h c with

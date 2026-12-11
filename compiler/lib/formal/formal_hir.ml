@@ -16797,14 +16797,81 @@ let exc_args h v =
      | _ -> None)
   | None -> None
 
-(** val sum_vals :
+(** val add_all :
     program -> heap -> value -> value list -> (value * heap) outcome **)
 
-let sum_vals p h start xs =
+let add_all p h start xs =
   fold_left (fun acc x ->
     match acc with
     | Ok a0 -> let (a, h1) = a0 in bin_op p h1 Add a x
     | _ -> acc) xs (Ok (start, h))
+
+(** val fsum_part :
+    program -> float -> float -> value list -> float * value list **)
+
+let rec fsum_part p f c xs =
+  let fin =
+    if (&&) (negb (eqb0 c fzero)) (eqb0 (sub0 c c) fzero) then add0 f c else f
+  in
+  (match xs with
+   | [] -> (fin, [])
+   | v :: r ->
+     (match v with
+      | VInt _ ->
+        (match tofl p v with
+         | Some x -> fsum_part p (add0 f x) c r
+         | None -> (fin, xs))
+      | VBool _ ->
+        (match tofl p v with
+         | Some x -> fsum_part p (add0 f x) c r
+         | None -> (fin, xs))
+      | VFloat x ->
+        let t0 = add0 f x in
+        let c0 =
+          if leb0 (abs0 x) (abs0 f)
+          then add0 c (add0 (sub0 f t0) x)
+          else add0 c (add0 (sub0 x t0) f)
+        in
+        fsum_part p t0 c0 r
+      | _ -> (fin, xs)))
+
+(** val fsum :
+    program -> heap -> float -> value list -> (value * heap) outcome **)
+
+let fsum p h f xs =
+  let (v, r) = fsum_part p f fzero xs in add_all p h (VFloat v) r
+
+(** val isum :
+    program -> heap -> Big_int_Z.big_int -> value list -> (value * heap)
+    outcome **)
+
+let rec isum p h n0 = function
+| [] -> Ok ((VInt n0), h)
+| x :: r ->
+  (match x with
+   | VInt m -> isum p h (Z.add n0 m) r
+   | VBool b ->
+     isum p h
+       (Z.add n0
+         (if b then Big_int_Z.unit_big_int else Big_int_Z.zero_big_int))
+       r
+   | _ ->
+     (match bin_op p h Add (VInt n0) x with
+      | Ok a0 ->
+        let (a, h1) = a0 in
+        (match a with
+         | VFloat f -> fsum p h1 f r
+         | _ -> add_all p h1 a r)
+      | x0 -> x0))
+
+(** val sum_vals :
+    program -> heap -> value -> value list -> (value * heap) outcome **)
+
+let sum_vals p h start xs =
+  match start with
+  | VInt n0 -> isum p h n0 xs
+  | VFloat f -> fsum p h f xs
+  | _ -> add_all p h start xs
 
 (** val better : comparison -> comparison -> bool **)
 
@@ -17498,18 +17565,18 @@ let eval_prim p op vs h =
            | b :: l1 ->
              (match l1 with
               | [] -> Stuck
-              | v :: l2 ->
+              | s :: l2 ->
                 (match l2 with
                  | [] ->
                    (match seq_obj h c with
                     | Some p0 ->
                       let (p1, xs) = p0 in
                       let (l3, t0) = p1 in
-                      (match items_of h v with
+                      (match items_of h s with
                        | Some ys ->
                          let n0 = Z.of_nat (length xs) in
-                         let pos = fun v0 dflt ->
-                           match as_int v0 with
+                         let pos = fun v dflt ->
+                           match as_int v with
                            | Some x ->
                              Z.to_nat
                                (Z.max Big_int_Z.zero_big_int
@@ -17642,7 +17709,461 @@ let eval_prim p op vs h =
                         false)),
                         EmptyString))))))))))))))))))))))))))))))))))))))))))))))))))))))
                         h)
-                 | _ :: _ -> Stuck)))))
+                 | v :: l3 ->
+                   (match l3 with
+                    | [] ->
+                      (match seq_obj h c with
+                       | Some p0 ->
+                         let (p1, xs) = p0 in
+                         let (l4, t0) = p1 in
+                         (match items_of h v with
+                          | Some ys ->
+                            let n0 = Z.of_nat (length xs) in
+                            let unit_step =
+                              match s with
+                              | VNone -> true
+                              | _ ->
+                                (match as_int s with
+                                 | Some z0 ->
+                                   ((fun fO fp fn z -> let s = Big_int_Z.sign_big_int z in
+  if s = 0 then fO () else if s > 0 then fp z
+  else fn (Big_int_Z.minus_big_int z))
+                                      (fun _ -> false)
+                                      (fun p2 ->
+                                      (fun f2p1 f2p f1 p ->
+  if Big_int_Z.le_big_int p Big_int_Z.unit_big_int then f1 () else
+  let q = Big_int_Z.shift_right_big_int p 1 in
+  if Big_int_Z.eq_big_int (Big_int_Z.and_big_int p Big_int_Z.unit_big_int)
+       Big_int_Z.unit_big_int
+  then f2p1 q else f2p q)
+                                        (fun _ -> false)
+                                        (fun _ -> false)
+                                        (fun _ -> true)
+                                        p2)
+                                      (fun _ -> false)
+                                      z0)
+                                 | None -> false)
+                            in
+                            if unit_step
+                            then let bound = fun x d ->
+                                   match x with
+                                   | VNone -> Some d
+                                   | _ ->
+                                     (match as_int x with
+                                      | Some k ->
+                                        Some
+                                          (Z.max Big_int_Z.zero_big_int
+                                            (Z.min n0
+                                              (if Z.ltb k
+                                                    Big_int_Z.zero_big_int
+                                               then Z.add k n0
+                                               else k)))
+                                      | None -> None)
+                                 in
+                                 (match bound a Big_int_Z.zero_big_int with
+                                  | Some lo ->
+                                    (match bound b n0 with
+                                     | Some hi ->
+                                       Ok (VNone,
+                                         (put h l4 (t0,
+                                           (app (firstn (Z.to_nat lo) xs)
+                                             (app ys
+                                               (skipn (Z.to_nat (Z.max lo hi))
+                                                 xs))))))
+                                     | None -> Stuck)
+                                  | None -> Stuck)
+                            else (match slice_positions (length xs) a b s with
+                                  | Some ps ->
+                                    if (=) (length ps) (length ys)
+                                    then Ok (VNone,
+                                           (put h l4 (t0,
+                                             (fold_left (fun acc pv ->
+                                               set_nth acc (fst pv) (snd pv))
+                                               (combine ps ys) xs))))
+                                    else errm (XB (Stdlib.Int.succ
+                                           (Stdlib.Int.succ (Stdlib.Int.succ
+                                           (Stdlib.Int.succ (Stdlib.Int.succ
+                                           (Stdlib.Int.succ (Stdlib.Int.succ
+                                           (Stdlib.Int.succ (Stdlib.Int.succ
+                                           (Stdlib.Int.succ (Stdlib.Int.succ
+                                           (Stdlib.Int.succ (Stdlib.Int.succ
+                                           (Stdlib.Int.succ (Stdlib.Int.succ
+                                           (Stdlib.Int.succ (Stdlib.Int.succ
+                                           (Stdlib.Int.succ (Stdlib.Int.succ
+                                           (Stdlib.Int.succ (Stdlib.Int.succ
+                                           (Stdlib.Int.succ (Stdlib.Int.succ
+                                           (Stdlib.Int.succ (Stdlib.Int.succ
+                                           (Stdlib.Int.succ (Stdlib.Int.succ
+                                           (Stdlib.Int.succ (Stdlib.Int.succ
+                                           (Stdlib.Int.succ (Stdlib.Int.succ
+                                           (Stdlib.Int.succ (Stdlib.Int.succ
+                                           (Stdlib.Int.succ (Stdlib.Int.succ
+                                           (Stdlib.Int.succ (Stdlib.Int.succ
+                                           (Stdlib.Int.succ (Stdlib.Int.succ
+                                           (Stdlib.Int.succ (Stdlib.Int.succ
+                                           (Stdlib.Int.succ (Stdlib.Int.succ
+                                           (Stdlib.Int.succ (Stdlib.Int.succ
+                                           (Stdlib.Int.succ (Stdlib.Int.succ
+                                           (Stdlib.Int.succ (Stdlib.Int.succ
+                                           0))))))))))))))))))))))))))))))))))))))))))))))))))
+                                           (app
+                                             (match t0 with
+                                              | OBytes ->
+                                                msg (String ((Ascii (true,
+                                                  false, false, false, false,
+                                                  true, true, false)), (String
+                                                  ((Ascii (false, false, true,
+                                                  false, true, true, true,
+                                                  false)), (String ((Ascii
+                                                  (false, false, true, false,
+                                                  true, true, true, false)),
+                                                  (String ((Ascii (true,
+                                                  false, true, false, false,
+                                                  true, true, false)), (String
+                                                  ((Ascii (true, false, true,
+                                                  true, false, true, true,
+                                                  false)), (String ((Ascii
+                                                  (false, false, false, false,
+                                                  true, true, true, false)),
+                                                  (String ((Ascii (false,
+                                                  false, true, false, true,
+                                                  true, true, false)), (String
+                                                  ((Ascii (false, false,
+                                                  false, false, false, true,
+                                                  false, false)), (String
+                                                  ((Ascii (false, false, true,
+                                                  false, true, true, true,
+                                                  false)), (String ((Ascii
+                                                  (true, true, true, true,
+                                                  false, true, true, false)),
+                                                  (String ((Ascii (false,
+                                                  false, false, false, false,
+                                                  true, false, false)),
+                                                  (String ((Ascii (true,
+                                                  false, false, false, false,
+                                                  true, true, false)), (String
+                                                  ((Ascii (true, true, false,
+                                                  false, true, true, true,
+                                                  false)), (String ((Ascii
+                                                  (true, true, false, false,
+                                                  true, true, true, false)),
+                                                  (String ((Ascii (true,
+                                                  false, false, true, false,
+                                                  true, true, false)), (String
+                                                  ((Ascii (true, true, true,
+                                                  false, false, true, true,
+                                                  false)), (String ((Ascii
+                                                  (false, true, true, true,
+                                                  false, true, true, false)),
+                                                  (String ((Ascii (false,
+                                                  false, false, false, false,
+                                                  true, false, false)),
+                                                  (String ((Ascii (false,
+                                                  true, false, false, false,
+                                                  true, true, false)), (String
+                                                  ((Ascii (true, false, false,
+                                                  true, true, true, true,
+                                                  false)), (String ((Ascii
+                                                  (false, false, true, false,
+                                                  true, true, true, false)),
+                                                  (String ((Ascii (true,
+                                                  false, true, false, false,
+                                                  true, true, false)), (String
+                                                  ((Ascii (true, true, false,
+                                                  false, true, true, true,
+                                                  false)), (String ((Ascii
+                                                  (false, false, false, false,
+                                                  false, true, false, false)),
+                                                  (String ((Ascii (true, true,
+                                                  true, true, false, true,
+                                                  true, false)), (String
+                                                  ((Ascii (false, true, true,
+                                                  false, false, true, true,
+                                                  false)), (String ((Ascii
+                                                  (false, false, false, false,
+                                                  false, true, false, false)),
+                                                  (String ((Ascii (true, true,
+                                                  false, false, true, true,
+                                                  true, false)), (String
+                                                  ((Ascii (true, false, false,
+                                                  true, false, true, true,
+                                                  false)), (String ((Ascii
+                                                  (false, true, false, true,
+                                                  true, true, true, false)),
+                                                  (String ((Ascii (true,
+                                                  false, true, false, false,
+                                                  true, true, false)), (String
+                                                  ((Ascii (false, false,
+                                                  false, false, false, true,
+                                                  false, false)),
+                                                  EmptyString))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
+                                              | _ ->
+                                                msg (String ((Ascii (true,
+                                                  false, false, false, false,
+                                                  true, true, false)), (String
+                                                  ((Ascii (false, false, true,
+                                                  false, true, true, true,
+                                                  false)), (String ((Ascii
+                                                  (false, false, true, false,
+                                                  true, true, true, false)),
+                                                  (String ((Ascii (true,
+                                                  false, true, false, false,
+                                                  true, true, false)), (String
+                                                  ((Ascii (true, false, true,
+                                                  true, false, true, true,
+                                                  false)), (String ((Ascii
+                                                  (false, false, false, false,
+                                                  true, true, true, false)),
+                                                  (String ((Ascii (false,
+                                                  false, true, false, true,
+                                                  true, true, false)), (String
+                                                  ((Ascii (false, false,
+                                                  false, false, false, true,
+                                                  false, false)), (String
+                                                  ((Ascii (false, false, true,
+                                                  false, true, true, true,
+                                                  false)), (String ((Ascii
+                                                  (true, true, true, true,
+                                                  false, true, true, false)),
+                                                  (String ((Ascii (false,
+                                                  false, false, false, false,
+                                                  true, false, false)),
+                                                  (String ((Ascii (true,
+                                                  false, false, false, false,
+                                                  true, true, false)), (String
+                                                  ((Ascii (true, true, false,
+                                                  false, true, true, true,
+                                                  false)), (String ((Ascii
+                                                  (true, true, false, false,
+                                                  true, true, true, false)),
+                                                  (String ((Ascii (true,
+                                                  false, false, true, false,
+                                                  true, true, false)), (String
+                                                  ((Ascii (true, true, true,
+                                                  false, false, true, true,
+                                                  false)), (String ((Ascii
+                                                  (false, true, true, true,
+                                                  false, true, true, false)),
+                                                  (String ((Ascii (false,
+                                                  false, false, false, false,
+                                                  true, false, false)),
+                                                  (String ((Ascii (true, true,
+                                                  false, false, true, true,
+                                                  true, false)), (String
+                                                  ((Ascii (true, false, true,
+                                                  false, false, true, true,
+                                                  false)), (String ((Ascii
+                                                  (true, false, false, false,
+                                                  true, true, true, false)),
+                                                  (String ((Ascii (true,
+                                                  false, true, false, true,
+                                                  true, true, false)), (String
+                                                  ((Ascii (true, false, true,
+                                                  false, false, true, true,
+                                                  false)), (String ((Ascii
+                                                  (false, true, true, true,
+                                                  false, true, true, false)),
+                                                  (String ((Ascii (true, true,
+                                                  false, false, false, true,
+                                                  true, false)), (String
+                                                  ((Ascii (true, false, true,
+                                                  false, false, true, true,
+                                                  false)), (String ((Ascii
+                                                  (false, false, false, false,
+                                                  false, true, false, false)),
+                                                  (String ((Ascii (true, true,
+                                                  true, true, false, true,
+                                                  true, false)), (String
+                                                  ((Ascii (false, true, true,
+                                                  false, false, true, true,
+                                                  false)), (String ((Ascii
+                                                  (false, false, false, false,
+                                                  false, true, false, false)),
+                                                  (String ((Ascii (true, true,
+                                                  false, false, true, true,
+                                                  true, false)), (String
+                                                  ((Ascii (true, false, false,
+                                                  true, false, true, true,
+                                                  false)), (String ((Ascii
+                                                  (false, true, false, true,
+                                                  true, true, true, false)),
+                                                  (String ((Ascii (true,
+                                                  false, true, false, false,
+                                                  true, true, false)), (String
+                                                  ((Ascii (false, false,
+                                                  false, false, false, true,
+                                                  false, false)),
+                                                  EmptyString)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
+                                             (app
+                                               (show_int
+                                                 (Z.of_nat (length ys)))
+                                               (app
+                                                 (msg (String ((Ascii (false,
+                                                   false, false, false, false,
+                                                   true, false, false)),
+                                                   (String ((Ascii (false,
+                                                   false, true, false, true,
+                                                   true, true, false)),
+                                                   (String ((Ascii (true,
+                                                   true, true, true, false,
+                                                   true, true, false)),
+                                                   (String ((Ascii (false,
+                                                   false, false, false, false,
+                                                   true, false, false)),
+                                                   (String ((Ascii (true,
+                                                   false, true, false, false,
+                                                   true, true, false)),
+                                                   (String ((Ascii (false,
+                                                   false, false, true, true,
+                                                   true, true, false)),
+                                                   (String ((Ascii (false,
+                                                   false, true, false, true,
+                                                   true, true, false)),
+                                                   (String ((Ascii (true,
+                                                   false, true, false, false,
+                                                   true, true, false)),
+                                                   (String ((Ascii (false,
+                                                   true, true, true, false,
+                                                   true, true, false)),
+                                                   (String ((Ascii (false,
+                                                   false, true, false, false,
+                                                   true, true, false)),
+                                                   (String ((Ascii (true,
+                                                   false, true, false, false,
+                                                   true, true, false)),
+                                                   (String ((Ascii (false,
+                                                   false, true, false, false,
+                                                   true, true, false)),
+                                                   (String ((Ascii (false,
+                                                   false, false, false, false,
+                                                   true, false, false)),
+                                                   (String ((Ascii (true,
+                                                   true, false, false, true,
+                                                   true, true, false)),
+                                                   (String ((Ascii (false,
+                                                   false, true, true, false,
+                                                   true, true, false)),
+                                                   (String ((Ascii (true,
+                                                   false, false, true, false,
+                                                   true, true, false)),
+                                                   (String ((Ascii (true,
+                                                   true, false, false, false,
+                                                   true, true, false)),
+                                                   (String ((Ascii (true,
+                                                   false, true, false, false,
+                                                   true, true, false)),
+                                                   (String ((Ascii (false,
+                                                   false, false, false, false,
+                                                   true, false, false)),
+                                                   (String ((Ascii (true,
+                                                   true, true, true, false,
+                                                   true, true, false)),
+                                                   (String ((Ascii (false,
+                                                   true, true, false, false,
+                                                   true, true, false)),
+                                                   (String ((Ascii (false,
+                                                   false, false, false, false,
+                                                   true, false, false)),
+                                                   (String ((Ascii (true,
+                                                   true, false, false, true,
+                                                   true, true, false)),
+                                                   (String ((Ascii (true,
+                                                   false, false, true, false,
+                                                   true, true, false)),
+                                                   (String ((Ascii (false,
+                                                   true, false, true, true,
+                                                   true, true, false)),
+                                                   (String ((Ascii (true,
+                                                   false, true, false, false,
+                                                   true, true, false)),
+                                                   (String ((Ascii (false,
+                                                   false, false, false, false,
+                                                   true, false, false)),
+                                                   EmptyString)))))))))))))))))))))))))))))))))))))))))))))))))))))))
+                                                 (show_int
+                                                   (Z.of_nat (length ps))))))
+                                           h
+                                  | None ->
+                                    err (XB (Stdlib.Int.succ (Stdlib.Int.succ
+                                      (Stdlib.Int.succ (Stdlib.Int.succ
+                                      (Stdlib.Int.succ (Stdlib.Int.succ
+                                      (Stdlib.Int.succ (Stdlib.Int.succ
+                                      (Stdlib.Int.succ (Stdlib.Int.succ
+                                      (Stdlib.Int.succ (Stdlib.Int.succ
+                                      (Stdlib.Int.succ (Stdlib.Int.succ
+                                      (Stdlib.Int.succ (Stdlib.Int.succ
+                                      (Stdlib.Int.succ (Stdlib.Int.succ
+                                      (Stdlib.Int.succ (Stdlib.Int.succ
+                                      (Stdlib.Int.succ (Stdlib.Int.succ
+                                      (Stdlib.Int.succ (Stdlib.Int.succ
+                                      (Stdlib.Int.succ (Stdlib.Int.succ
+                                      (Stdlib.Int.succ (Stdlib.Int.succ
+                                      (Stdlib.Int.succ (Stdlib.Int.succ
+                                      (Stdlib.Int.succ (Stdlib.Int.succ
+                                      (Stdlib.Int.succ (Stdlib.Int.succ
+                                      (Stdlib.Int.succ (Stdlib.Int.succ
+                                      (Stdlib.Int.succ (Stdlib.Int.succ
+                                      (Stdlib.Int.succ (Stdlib.Int.succ
+                                      (Stdlib.Int.succ (Stdlib.Int.succ
+                                      (Stdlib.Int.succ (Stdlib.Int.succ
+                                      (Stdlib.Int.succ (Stdlib.Int.succ
+                                      (Stdlib.Int.succ (Stdlib.Int.succ
+                                      (Stdlib.Int.succ
+                                      0))))))))))))))))))))))))))))))))))))))))))))))))))
+                                      (String ((Ascii (true, true, false,
+                                      false, true, true, true, false)),
+                                      (String ((Ascii (false, false, true,
+                                      true, false, true, true, false)),
+                                      (String ((Ascii (true, false, false,
+                                      true, false, true, true, false)),
+                                      (String ((Ascii (true, true, false,
+                                      false, false, true, true, false)),
+                                      (String ((Ascii (true, false, true,
+                                      false, false, true, true, false)),
+                                      (String ((Ascii (false, false, false,
+                                      false, false, true, false, false)),
+                                      (String ((Ascii (true, true, false,
+                                      false, true, true, true, false)),
+                                      (String ((Ascii (false, false, true,
+                                      false, true, true, true, false)),
+                                      (String ((Ascii (true, false, true,
+                                      false, false, true, true, false)),
+                                      (String ((Ascii (false, false, false,
+                                      false, true, true, true, false)),
+                                      (String ((Ascii (false, false, false,
+                                      false, false, true, false, false)),
+                                      (String ((Ascii (true, true, false,
+                                      false, false, true, true, false)),
+                                      (String ((Ascii (true, false, false,
+                                      false, false, true, true, false)),
+                                      (String ((Ascii (false, true, true,
+                                      true, false, true, true, false)),
+                                      (String ((Ascii (false, true, true,
+                                      true, false, true, true, false)),
+                                      (String ((Ascii (true, true, true, true,
+                                      false, true, true, false)), (String
+                                      ((Ascii (false, false, true, false,
+                                      true, true, true, false)), (String
+                                      ((Ascii (false, false, false, false,
+                                      false, true, false, false)), (String
+                                      ((Ascii (false, true, false, false,
+                                      false, true, true, false)), (String
+                                      ((Ascii (true, false, true, false,
+                                      false, true, true, false)), (String
+                                      ((Ascii (false, false, false, false,
+                                      false, true, false, false)), (String
+                                      ((Ascii (false, true, false, true, true,
+                                      true, true, false)), (String ((Ascii
+                                      (true, false, true, false, false, true,
+                                      true, false)), (String ((Ascii (false,
+                                      true, false, false, true, true, true,
+                                      false)), (String ((Ascii (true, true,
+                                      true, true, false, true, true, false)),
+                                      EmptyString))))))))))))))))))))))))))))))))))))))))))))))))))
+                                      h)
+                          | None -> Stuck)
+                       | None -> no_assign p h c)
+                    | _ :: _ -> Stuck))))))
   | PDelSlice ->
     (match vs with
      | [] -> Stuck
@@ -19359,53 +19880,54 @@ let eval_prim p op vs h =
                           (String ((Ascii (true, true, false, false, false,
                           true, true, false)), (String ((Ascii (true, false,
                           false, false, false, true, true, false)), (String
-                          ((Ascii (false, true, true, true, false, true, true,
-                          false)), (String ((Ascii (false, true, true, true,
+                          ((Ascii (false, true, true, true, false, true,
+                          true, false)), (String ((Ascii (false, true, true,
+                          true, false, true, true, false)), (String ((Ascii
+                          (true, true, true, true, false, true, true,
+                          false)), (String ((Ascii (false, false, true,
+                          false, true, true, true, false)), (String ((Ascii
+                          (false, false, false, false, false, true, false,
+                          false)), (String ((Ascii (true, true, false, false,
                           false, true, true, false)), (String ((Ascii (true,
                           true, true, true, false, true, true, false)),
-                          (String ((Ascii (false, false, true, false, true,
-                          true, true, false)), (String ((Ascii (false, false,
-                          false, false, false, true, false, false)), (String
-                          ((Ascii (true, true, false, false, false, true,
-                          true, false)), (String ((Ascii (true, true, true,
-                          true, false, true, true, false)), (String ((Ascii
-                          (false, true, true, true, false, true, true,
-                          false)), (String ((Ascii (false, true, true, false,
-                          true, true, true, false)), (String ((Ascii (true,
-                          false, true, false, false, true, true, false)),
-                          (String ((Ascii (false, true, false, false, true,
+                          (String ((Ascii (false, true, true, true, false,
+                          true, true, false)), (String ((Ascii (false, true,
+                          true, false, true, true, true, false)), (String
+                          ((Ascii (true, false, true, false, false, true,
+                          true, false)), (String ((Ascii (false, true, false,
+                          false, true, true, true, false)), (String ((Ascii
+                          (false, false, true, false, true, true, true,
+                          false)), (String ((Ascii (false, false, false,
+                          false, false, true, false, false)), (String ((Ascii
+                          (false, true, true, false, false, true, true,
+                          false)), (String ((Ascii (false, false, true, true,
+                          false, true, true, false)), (String ((Ascii (true,
+                          true, true, true, false, true, true, false)),
+                          (String ((Ascii (true, false, false, false, false,
                           true, true, false)), (String ((Ascii (false, false,
                           true, false, true, true, true, false)), (String
                           ((Ascii (false, false, false, false, false, true,
                           false, false)), (String ((Ascii (false, true, true,
-                          false, false, true, true, false)), (String ((Ascii
-                          (false, false, true, true, false, true, true,
-                          false)), (String ((Ascii (true, true, true, true,
-                          false, true, true, false)), (String ((Ascii (true,
-                          false, false, false, false, true, true, false)),
-                          (String ((Ascii (false, false, true, false, true,
-                          true, true, false)), (String ((Ascii (false, false,
-                          false, false, false, true, false, false)), (String
-                          ((Ascii (false, true, true, true, false, false,
-                          true, false)), (String ((Ascii (true, false, false,
-                          false, false, true, true, false)), (String ((Ascii
-                          (false, true, true, true, false, false, true,
+                          true, false, false, true, false)), (String ((Ascii
+                          (true, false, false, false, false, true, true,
+                          false)), (String ((Ascii (false, true, true, true,
+                          false, false, true, false)), (String ((Ascii
+                          (false, false, false, false, false, true, false,
+                          false)), (String ((Ascii (false, false, true,
+                          false, true, true, true, false)), (String ((Ascii
+                          (true, true, true, true, false, true, true,
                           false)), (String ((Ascii (false, false, false,
                           false, false, true, false, false)), (String ((Ascii
-                          (false, false, true, false, true, true, true,
-                          false)), (String ((Ascii (true, true, true, true,
+                          (true, false, false, true, false, true, true,
+                          false)), (String ((Ascii (false, true, true, true,
                           false, true, true, false)), (String ((Ascii (false,
-                          false, false, false, false, true, false, false)),
-                          (String ((Ascii (true, false, false, true, false,
-                          true, true, false)), (String ((Ascii (false, true,
-                          true, true, false, true, true, false)), (String
-                          ((Ascii (false, false, true, false, true, true,
-                          true, false)), (String ((Ascii (true, false, true,
-                          false, false, true, true, false)), (String ((Ascii
-                          (true, true, true, false, false, true, true,
-                          false)), (String ((Ascii (true, false, true, false,
-                          false, true, true, false)), (String ((Ascii (false,
-                          true, false, false, true, true, true, false)),
+                          false, true, false, true, true, true, false)),
+                          (String ((Ascii (true, false, true, false, false,
+                          true, true, false)), (String ((Ascii (true, true,
+                          true, false, false, true, true, false)), (String
+                          ((Ascii (true, false, true, false, false, true,
+                          true, false)), (String ((Ascii (false, true, false,
+                          false, true, true, true, false)),
                           EmptyString))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
                           h)
               | _ ->
@@ -19449,52 +19971,52 @@ let eval_prim p op vs h =
                           ((Ascii (false, false, false, false, false, true,
                           false, false)), (String ((Ascii (true, true, false,
                           false, false, true, true, false)), (String ((Ascii
-                          (true, true, true, true, false, true, true, false)),
-                          (String ((Ascii (false, true, true, true, false,
+                          (true, true, true, true, false, true, true,
+                          false)), (String ((Ascii (false, true, true, true,
+                          false, true, true, false)), (String ((Ascii (false,
+                          true, true, false, true, true, true, false)),
+                          (String ((Ascii (true, false, true, false, false,
                           true, true, false)), (String ((Ascii (false, true,
-                          true, false, true, true, true, false)), (String
-                          ((Ascii (true, false, true, false, false, true,
-                          true, false)), (String ((Ascii (false, true, false,
-                          false, true, true, true, false)), (String ((Ascii
+                          false, false, true, true, true, false)), (String
+                          ((Ascii (false, false, true, false, true, true,
+                          true, false)), (String ((Ascii (false, false,
+                          false, false, false, true, false, false)), (String
+                          ((Ascii (false, true, true, false, false, true,
+                          true, false)), (String ((Ascii (false, false, true,
+                          true, false, true, true, false)), (String ((Ascii
+                          (true, true, true, true, false, true, true,
+                          false)), (String ((Ascii (true, false, false,
+                          false, false, true, true, false)), (String ((Ascii
                           (false, false, true, false, true, true, true,
                           false)), (String ((Ascii (false, false, false,
                           false, false, true, false, false)), (String ((Ascii
-                          (false, true, true, false, false, true, true,
-                          false)), (String ((Ascii (false, false, true, true,
-                          false, true, true, false)), (String ((Ascii (true,
-                          true, true, true, false, true, true, false)),
-                          (String ((Ascii (true, false, false, false, false,
-                          true, true, false)), (String ((Ascii (false, false,
-                          true, false, true, true, true, false)), (String
-                          ((Ascii (false, false, false, false, false, true,
-                          false, false)), (String ((Ascii (true, false, false,
-                          true, false, true, true, false)), (String ((Ascii
-                          (false, true, true, true, false, true, true,
-                          false)), (String ((Ascii (false, true, true, false,
-                          false, true, true, false)), (String ((Ascii (true,
-                          false, false, true, false, true, true, false)),
-                          (String ((Ascii (false, true, true, true, false,
-                          true, true, false)), (String ((Ascii (true, false,
-                          false, true, false, true, true, false)), (String
+                          (true, false, false, true, false, true, true,
+                          false)), (String ((Ascii (false, true, true, true,
+                          false, true, true, false)), (String ((Ascii (false,
+                          true, true, false, false, true, true, false)),
+                          (String ((Ascii (true, false, false, true, false,
+                          true, true, false)), (String ((Ascii (false, true,
+                          true, true, false, true, true, false)), (String
+                          ((Ascii (true, false, false, true, false, true,
+                          true, false)), (String ((Ascii (false, false, true,
+                          false, true, true, true, false)), (String ((Ascii
+                          (true, false, false, true, true, true, true,
+                          false)), (String ((Ascii (false, false, false,
+                          false, false, true, false, false)), (String ((Ascii
+                          (false, false, true, false, true, true, true,
+                          false)), (String ((Ascii (true, true, true, true,
+                          false, true, true, false)), (String ((Ascii (false,
+                          false, false, false, false, true, false, false)),
+                          (String ((Ascii (true, false, false, true, false,
+                          true, true, false)), (String ((Ascii (false, true,
+                          true, true, false, true, true, false)), (String
                           ((Ascii (false, false, true, false, true, true,
-                          true, false)), (String ((Ascii (true, false, false,
-                          true, true, true, true, false)), (String ((Ascii
-                          (false, false, false, false, false, true, false,
-                          false)), (String ((Ascii (false, false, true, false,
-                          true, true, true, false)), (String ((Ascii (true,
-                          true, true, true, false, true, true, false)),
-                          (String ((Ascii (false, false, false, false, false,
-                          true, false, false)), (String ((Ascii (true, false,
-                          false, true, false, true, true, false)), (String
-                          ((Ascii (false, true, true, true, false, true, true,
-                          false)), (String ((Ascii (false, false, true, false,
-                          true, true, true, false)), (String ((Ascii (true,
-                          false, true, false, false, true, true, false)),
-                          (String ((Ascii (true, true, true, false, false,
-                          true, true, false)), (String ((Ascii (true, false,
-                          true, false, false, true, true, false)), (String
-                          ((Ascii (false, true, false, false, true, true,
-                          true, false)),
+                          true, false)), (String ((Ascii (true, false, true,
+                          false, false, true, true, false)), (String ((Ascii
+                          (true, true, true, false, false, true, true,
+                          false)), (String ((Ascii (true, false, true, false,
+                          false, true, true, false)), (String ((Ascii (false,
+                          true, false, false, true, true, true, false)),
                           EmptyString))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
                           h
                    else err (XB (Stdlib.Int.succ (Stdlib.Int.succ
@@ -19518,53 +20040,54 @@ let eval_prim p op vs h =
                           (String ((Ascii (true, true, false, false, false,
                           true, true, false)), (String ((Ascii (true, false,
                           false, false, false, true, true, false)), (String
-                          ((Ascii (false, true, true, true, false, true, true,
-                          false)), (String ((Ascii (false, true, true, true,
+                          ((Ascii (false, true, true, true, false, true,
+                          true, false)), (String ((Ascii (false, true, true,
+                          true, false, true, true, false)), (String ((Ascii
+                          (true, true, true, true, false, true, true,
+                          false)), (String ((Ascii (false, false, true,
+                          false, true, true, true, false)), (String ((Ascii
+                          (false, false, false, false, false, true, false,
+                          false)), (String ((Ascii (true, true, false, false,
                           false, true, true, false)), (String ((Ascii (true,
                           true, true, true, false, true, true, false)),
-                          (String ((Ascii (false, false, true, false, true,
-                          true, true, false)), (String ((Ascii (false, false,
-                          false, false, false, true, false, false)), (String
-                          ((Ascii (true, true, false, false, false, true,
-                          true, false)), (String ((Ascii (true, true, true,
-                          true, false, true, true, false)), (String ((Ascii
-                          (false, true, true, true, false, true, true,
-                          false)), (String ((Ascii (false, true, true, false,
-                          true, true, true, false)), (String ((Ascii (true,
-                          false, true, false, false, true, true, false)),
-                          (String ((Ascii (false, true, false, false, true,
+                          (String ((Ascii (false, true, true, true, false,
+                          true, true, false)), (String ((Ascii (false, true,
+                          true, false, true, true, true, false)), (String
+                          ((Ascii (true, false, true, false, false, true,
+                          true, false)), (String ((Ascii (false, true, false,
+                          false, true, true, true, false)), (String ((Ascii
+                          (false, false, true, false, true, true, true,
+                          false)), (String ((Ascii (false, false, false,
+                          false, false, true, false, false)), (String ((Ascii
+                          (false, true, true, false, false, true, true,
+                          false)), (String ((Ascii (false, false, true, true,
+                          false, true, true, false)), (String ((Ascii (true,
+                          true, true, true, false, true, true, false)),
+                          (String ((Ascii (true, false, false, false, false,
                           true, true, false)), (String ((Ascii (false, false,
                           true, false, true, true, true, false)), (String
                           ((Ascii (false, false, false, false, false, true,
                           false, false)), (String ((Ascii (false, true, true,
-                          false, false, true, true, false)), (String ((Ascii
-                          (false, false, true, true, false, true, true,
-                          false)), (String ((Ascii (true, true, true, true,
-                          false, true, true, false)), (String ((Ascii (true,
-                          false, false, false, false, true, true, false)),
-                          (String ((Ascii (false, false, true, false, true,
-                          true, true, false)), (String ((Ascii (false, false,
-                          false, false, false, true, false, false)), (String
-                          ((Ascii (false, true, true, true, false, false,
-                          true, false)), (String ((Ascii (true, false, false,
-                          false, false, true, true, false)), (String ((Ascii
-                          (false, true, true, true, false, false, true,
+                          true, false, false, true, false)), (String ((Ascii
+                          (true, false, false, false, false, true, true,
+                          false)), (String ((Ascii (false, true, true, true,
+                          false, false, true, false)), (String ((Ascii
+                          (false, false, false, false, false, true, false,
+                          false)), (String ((Ascii (false, false, true,
+                          false, true, true, true, false)), (String ((Ascii
+                          (true, true, true, true, false, true, true,
                           false)), (String ((Ascii (false, false, false,
                           false, false, true, false, false)), (String ((Ascii
-                          (false, false, true, false, true, true, true,
-                          false)), (String ((Ascii (true, true, true, true,
+                          (true, false, false, true, false, true, true,
+                          false)), (String ((Ascii (false, true, true, true,
                           false, true, true, false)), (String ((Ascii (false,
-                          false, false, false, false, true, false, false)),
-                          (String ((Ascii (true, false, false, true, false,
-                          true, true, false)), (String ((Ascii (false, true,
-                          true, true, false, true, true, false)), (String
-                          ((Ascii (false, false, true, false, true, true,
-                          true, false)), (String ((Ascii (true, false, true,
-                          false, false, true, true, false)), (String ((Ascii
-                          (true, true, true, false, false, true, true,
-                          false)), (String ((Ascii (true, false, true, false,
-                          false, true, true, false)), (String ((Ascii (false,
-                          true, false, false, true, true, true, false)),
+                          false, true, false, true, true, true, false)),
+                          (String ((Ascii (true, false, true, false, false,
+                          true, true, false)), (String ((Ascii (true, true,
+                          true, false, false, true, true, false)), (String
+                          ((Ascii (true, false, true, false, false, true,
+                          true, false)), (String ((Ascii (false, true, false,
+                          false, true, true, true, false)),
                           EmptyString))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
                           h)
               | _ ->

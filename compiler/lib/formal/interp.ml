@@ -1324,6 +1324,19 @@ and runtime env ctx pre (x : expr) (b : builtin) args order vs =
         xp F.PSortBy [ ks; a; (match r with [ r ] -> r | _ -> F.Bool false) ]
       | "snakehead::list_max_by", [ a; key ] -> let ks, a = keyed env ctx pre key a in xp F.PMaxBy [ ks; a ]
       | "snakehead::list_min_by", [ a; key ] -> let ks, a = keyed env ctx pre key a in xp F.PMinBy [ ks; a ]
+      | ("snakehead::list_max_by" | "snakehead::list_min_by"), [ a; key; d ] ->
+        (* with a default: the default when the list is empty *)
+        let a = spill ctx pre a and key = spill ctx pre key in
+        let d = spill ctx pre d in
+        let ks, a = keyed env ctx pre key a in
+        let r = fresh ctx in
+        let op = if fn = "snakehead::list_max_by" then F.PMaxBy else F.PMinBy in
+        push pre (F.If (xp (F.PCmp F.Eq0) [ xp F.PLen [ a ]; int 0 ], [ F.Assign (r, d) ], [ F.Assign (r, xp op [ ks; a ]) ]));
+        F.Local r
+      | ("snakehead::max_by" | "snakehead::min_by"), key :: (_ :: _ as xs) ->
+        (* max(a, b, ..., key=f): over the arguments *)
+        let ks, a = keyed env ctx pre key (F.ListLit (F.TNone, xs)) in
+        xp (if fn = "snakehead::max_by" then F.PMaxBy else F.PMinBy) [ ks; a ]
       | "snakehead::same_object", [ a; b ] -> xp F.PIs [ a; b ]
       | "snakehead::py_contains", [ c; v ] -> xp F.PContains [ v; c ]
       | "snakehead::abs_int", [ a ] -> (
@@ -1526,6 +1539,8 @@ and runtime env ctx pre (x : expr) (b : builtin) args order vs =
     | "slice", _, [ s; a; b ] -> xp F.PSlice [ s; a; b; F.None_ ]
     | "slice", _, [ s; a; b; st ] -> xp F.PSlice [ s; a; b; st ]
     | "set_slice", _, [ s; a; b; v ] -> xp F.PSetSlice [ s; a; b; v ]
+    | "set_slice", _, [ s; a; b; v ] -> xp F.PSetSlice [ s; a; b; F.None_; v ]
+    | "set_slice", _, [ s; a; b; st; v ] -> xp F.PSetSlice [ s; a; b; st; v ]
     | "erase_slice", _, [ s; a; b ] -> xp F.PDelSlice [ s; a; b; F.None_ ]
     | "erase_slice", _, [ s; a; b; st ] -> xp F.PDelSlice [ s; a; b; st ]
     | "index", _, [ c; v ] -> xp F.PIndexOf [ c; v ]
@@ -1553,6 +1568,11 @@ and runtime env ctx pre (x : expr) (b : builtin) args order vs =
     | "rsplit", _, [ s ] -> xp F.PRSplit [ s; F.None_; int (-1) ]
     | "rsplit", _, [ s; t ] -> xp F.PRSplit [ s; t; int (-1) ]
     | "rsplit", _, [ s; t; n ] -> xp F.PRSplit [ s; t; n ]
+    | "copy", TTupleOf _, [ t ] -> xp F.PListOf [ t ]   (* list(t) of a tuple[T, ...] *)
+    | "copy", TList _, [ l ] ->
+      (* a tuple[T, ...] the type calls a list (args, a sequence view of one): list(t) *)
+      let l = spill ctx pre l in
+      F.IfExp (xp (F.PTypeIs 5) [ l ], xp F.PCopy [ l ], xp F.PListOf [ l ])
     | "copy", _, _ -> xp F.PCopy xs
     | "sort", _, [ l ] -> xp F.PSort [ l; F.Bool false ]
     | "sort", _, [ l; r ] -> xp F.PSort [ l; r ]
@@ -1767,7 +1787,7 @@ and stmt env ctx (s : stmt) : F.stmt list =
   | ForList (v, x, body) ->
     let e = expr env ctx pre x in
     let lst = match (x.ty, x.e) with
-      | TList _, Local v when not (List.mem v.vid ctx.varargs) -> e
+      | TList _, Local v when not (List.mem v.vid ctx.varargs) && (match v.vty with TList _ -> true | _ -> false) -> e
       | TList _, (ListLit _ | Comp _) -> e
       | TList _, _ ->
         (* a list as it is (changes during the loop are seen); a tuple the type calls a list (args) *)

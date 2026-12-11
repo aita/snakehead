@@ -935,6 +935,15 @@ val kind_of : heap -> value -> int
 
 val exc_args : heap -> value -> value list option
 
+val add_all : program -> heap -> value -> value list -> (value * heap) outcome
+
+val fsum_part : program -> float -> float -> value list -> float * value list
+
+val fsum : program -> heap -> float -> value list -> (value * heap) outcome
+
+val isum :
+  program -> heap -> Big_int_Z.big_int -> value list -> (value * heap) outcome
+
 val sum_vals :
   program -> heap -> value -> value list -> (value * heap) outcome
 
