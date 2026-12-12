@@ -9,7 +9,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   keeps the later def, mypy --strict rejects it (`no-redef`), and C++ cannot declare the member
   twice (before this check the generated C++ failed to compile). An Enum's methods had the
   check already. A module's function defined twice at its top level is rejected the same way
-  (`Decl.module_shape`), where the later def used to win as in CPython: mypy --strict rejects
+  (`Decl.module_shape`), where in CPython the later def wins: mypy --strict rejects
   it, and the compiler rejects what mypy --strict rejects (SPEC.md 3.1).
 - `a is b` and `a is not b` of two objects (of script or host classes, either maybe None) test
   that they are the same object (`snakehead::same_object`, the pointers compared; `__eq__` is
@@ -110,8 +110,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
       `complete` (`DescFlags::complete` clear) lists the fields set on that object,
       from their bits (`tests/cases/super_init_skipped_vars.py`), in the order
       they were first set on that object (Reflection, the `vars()` order). So does a class with
-      a late field (`tests/cases/reflect_late_field_vars.py`), where it
-      used to fault (4.4);
+      a late field (`tests/cases/reflect_late_field_vars.py`);
     - bound to a Protocol (stored as one, `P_of[T]`, or passed to a function's Protocol
       parameter, a template of the class), as CPython allows (decision 6;
       `tests/cases/super_init_skipped_protocol.py`, `tests/expect/init/protocol_unset_*.py`):
@@ -543,7 +542,7 @@ says there is one at all), else CPython's AttributeError (row 19); a method `Tru
 `hasattr`; an absent name of a closed class `False`, the default, or CPython's AttributeError
 (`'P' object has no attribute 'z'`). Every other answer the table cannot prove raises an
 ordinary, catchable exception. `hasattr` and a three-argument `getattr` never raise
-`AttributeError`, and a two-argument `getattr` raises it only where CPython does (review):
+`AttributeError`, and a two-argument `getattr` raises it only where CPython does:
 for a name a class that is not closed may have (row 14) and for a dunder name (row 15), where
 CPython would answer, they raise `TypeError: cannot answer for 'n': 'C' is not a closed class
 (SPEC.md 4.3)` (or `... a dunder name is not looked up by name ...`); `__dict__` of a closed

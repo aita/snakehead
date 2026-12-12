@@ -72,8 +72,8 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
 - Three tags: `cpython-diff`, where the behaviour certainly differs, and `cpython-may-diff`
   ("may differ from CPython"), where it depends on the run; and `always-raises` ("always
   raises"), for code that raises whenever it runs, as it does in CPython:
-  a read the order of initialisation of an import cycle shows always fails (D1, Modules
-  above).
+  a read the order of initialisation of an import cycle shows always fails (D1,
+  modules.md).
 - `# snakehead: ignore[cpython-diff]` (or another tag, or several separated by commas) on
   the line silences the warnings of those tags there.
 - `--no-cpython-diff-warnings` / `--cpython-diff-warnings=off|warn|error` for `check`, `cpp`,

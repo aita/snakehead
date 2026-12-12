@@ -117,7 +117,7 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
   (`src/math.cpp`, `modules.hpp`). The public functions and classes of every standard module
   carry CPython 3.14's docstrings (with a "Snakehead:" line where the module is narrower than
   the text says), so abc, operator, statistics and time carry the notice for those alone.
-- **THIRD-PARTY-NOTICES.txt** . A program contains the runtime and the standard modules
+- **THIRD-PARTY-NOTICES.txt**. A program contains the runtime and the standard modules
   it imports, so it carries their notices: `snakehead build` writes `THIRD-PARTY-NOTICES.txt`
   beside every executable (and beside a WebAssembly build's `.js`), on every build. It is the
   runtime's `runtime/THIRD-PARTY-NOTICES.txt` followed by the project file's `notices(...)`
@@ -145,7 +145,7 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
     formulas; `factorial`, `gcd`, `lcm`, `isqrt`, `comb` and `perm` are written in the module
     with CPython's argument checks, their results past 64 bits CPython's wrapped modulo 2**64
     (`comb` by Legendre's formula, no division of a wrapped product; `lcm` exact for two
-    arguments; SPEC.md 8.1 items 11 and 20; Integers below). `fma` is 3.13's (`tests/cases/std_math_fma.py`, `# python: >= 3.13`).
+    arguments; SPEC.md 8.1 items 11 and 20; design/integers.md). `fma` is 3.13's (`tests/cases/std_math_fma.py`, `# python: >= 3.13`).
     Narrower: `dist` and `fsum` take lists, tuples (fixed or `tuple[float, ...]`) or iterators
     of floats; `floor`, `ceil`, `trunc` and `log` (overloaded: `log(x)` and `log(x, base)`)
     cannot be used as values yet (a compile-time error, as for any overloaded function). A fault
@@ -311,7 +311,7 @@ output or fault where CPython does not: heapq's `merge` with a nan that is one o
 inputs, `nsmallest` and `nlargest` with a nan that is one object several times on CPython's heap path, `groupby` of one nan object repeated,
 operator's `contains`, `countOf` and `indexOf` with a nan (all from CPython's identity checks,
 which compiled floats have no twin of), and `dataclasses.replace()`, `asdict()` and `astuple()`
-beyond the supported part (Dataclasses, below), which are rejected at compile time. Catching an exception a standard function raises is not possible yet (a fault),
+beyond the supported part ("Not yet" in differences.md), which are rejected at compile time. Catching an exception a standard function raises is not possible yet (a fault),
 so the exceptions are compared by `tests/expect/stdlib`.
 
 `sys.maxsize`, `operator.setitem`/`delitem` of lists, traceback's

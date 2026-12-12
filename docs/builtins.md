@@ -78,8 +78,8 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   method's default raises in a frame named `<module>`, where CPython names the class body's
   frame by the class. A method's default that reads a name its class body binds (a field, a
   method) is rejected (`Decl.module_shape`, "not supported yet"): CPython reads the class's
-  value there, where Snakehead reads module names only (review;
-  `tests/rejects/default_class_name.py`). `tests/expect/raise/final_divide_zero.py`,
+  value there, where Snakehead reads module names only
+  (`tests/rejects/default_class_name.py`). `tests/expect/raise/final_divide_zero.py`,
   `final_shift_negative.py`, `default_divide_zero.py`.
 - `assert cond` and `assert cond, "message"`: a failed assert is an AssertionError fault; the
   message, a str, is made only then.
@@ -343,11 +343,11 @@ handle). A `bytearray` is a growable buffer held by reference (`snakehead::ByteA
     and one `?` per character for an encode error; "backslashreplace" writes the `\xNN` of each
     byte of a decode error, or each character's code point of an encode error (`\xNN`,
     `\uNNNN` or `\UNNNNNNNN`). A run of code points is one encode error, as in CPython's message.
-  - A literal name the runtime does not have is an error, as is one holding a NUL (
-    on the review): CPython may have that codec (utf-16), and telling its names
+  - A literal name the runtime does not have is an error, as is one holding a NUL:
+    CPython may have that codec (utf-16), and telling its names
     apart would need their list in the compiler (`tests/rejects/bytes_unknown_encoding.py`).
   - A literal `errors` naming a handler the runtime does not have is an error. A computed
-    `errors` gets a `cpython-may-diff` warning (Warnings below):
+    `errors` gets a `cpython-may-diff` warning ("Warnings" in differences.md):
     `tests/warnings/codec_errors.py`.
   - Differences from CPython: CPython's other codecs (utf-16, cp1252, ...) are unknown here, so
     a computed name of one raises LookupError (`unknown encoding`) where CPython encodes, and

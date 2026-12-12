@@ -622,7 +622,7 @@ a union of `Any` with other types is rejected.
 Every program Snakehead accepts passes `mypy --strict` (SPEC.md 3.1; `tests/mypy_test.py` checks
 every test program). What strict mypy rejects for implicit `Any`, Snakehead rejects too:
 
-- unannotated functions and parameters are no longer rejected: inference fills their hints
+- unannotated functions and parameters are not rejected: inference fills their hints
   (Inference, below), and what it cannot decide is rejected (`tests/rejects/infer_*.py`,
   `missing_annotation.py`: a function a host may call);
 - bare generic types, `list`, `dict`, `set`, `tuple`, `Callable`, `Iterator`, `Generator`,
@@ -676,7 +676,7 @@ the hints it found into the syntax tree, and the checker checks that tree as usu
   (`isinstance`); constraints, which the checker checks once per constraint (Generics). A
   function parameter's `Callable` is written in the others' type parameters. Positions share a
   type parameter only where the body links them (`Infer.linked`).
-- **Aliases in hints** . A type with brackets or `|` (`tuple[float, float]`,
+- **Aliases in hints**. A type with brackets or `|` (`tuple[float, float]`,
   `list[...]`, `Ship | None`, `Box[int]`) that one of the module's type aliases stands for
   exactly is written as the alias, at every level (`list[Vec]`), the first such alias in
   source order (`Infer.aliases_in`, `Infer.spelled_compound`). Only the aliases the program

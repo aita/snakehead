@@ -27,7 +27,7 @@ implemented and tested.
   is `std::optional<X>` in the host's C++ signature, X in its host form (`std::int64_t`,
   `double`, `bool`, `std::string_view`), and stubgen writes `std::optional<X>` as `X | None`, a
   `std::nullopt` default as `= None`. Generated code keeps its own union form
-  (`std::variant<X, std::monostate>`, "Unions" below) and converts at the call:
+  (`std::variant<X, std::monostate>`, "Unions" in types.md) and converts at the call:
   `snakehead::host_optional(v)` for an argument (a str's view valid for the call),
   `snakehead::host_unoptional<V>(r)` for a result (a str copied). An object's `T | None` stays a
   pointer that may be null on both sides; a `std::optional` of anything else is refused by

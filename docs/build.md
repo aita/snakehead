@@ -336,8 +336,7 @@ runs, and `Driver.Timings` reports them at the end of the build:
     or outside it (`Tagged<T>::init_`).
 
   Measured: one blank line above `tests/cases/closures.py` changed 16 functions' digests and
-  renamed 30 closure entries (46 of its 50 entries) before; now 0. (COMPILER.md's earlier note
-  said 39, from a smaller closure set.) A copy of
+  renamed 30 closure entries (46 of its 50 entries) before; now 0. A copy of
   `tests/cache/digests` (a closure, a comprehension, a for/else and a generic class) also
   changes no digest when a line is added above it, and `cache_test` checks both.
 - **The facts a lowering reads are recorded (B6, part 3).** Lowering is not a

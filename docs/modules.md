@@ -276,7 +276,7 @@ constants, Enums, exceptions, generators and generic functions, as in one module
       (most likely due to a circular import)" otherwise. The path is the one tracebacks give,
       relative to the project (D3). A read the order shows always fails
       still raises at run time, and is also warned of (D1, below).
-    - **D1's warning** (`always-raises`, Warnings below), where the read is certain to fail on
+    - **D1's warning** (`always-raises`, "Warnings" in differences.md), where the read is certain to fail on
       the path the tops take, never on a maybe. `cycle_guards` notes it while it follows the
       tops from the first module (not a cycle entered from a function, nor a dynamic cycle),
       and only while every top-level statement run so far, in any module, is inert: no call

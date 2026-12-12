@@ -95,7 +95,7 @@ the optimised build, the one to ship and to time:
   - It is right with `/O2`. It is not fixed here: the runtime's fault paths are being
     changed by other work, and P1 (frames from constants the compiler writes) takes away
     the dependence on return addresses.
-- **MSVC's dev build must not inline generated code** . `/Od` writes no inline-frame
+- **MSVC's dev build must not inline generated code**. `/Od` writes no inline-frame
   records (`/Zo` does not change it), so code that `/Ob1` inlined is reported at the line of
   its call. Until B4 a generator's methods were defined in its class, so implicitly
   inline, and `/Ob1` inlined `finally_1` into `next()`: `tests/cases/generator_close_raises.py`'s
@@ -150,8 +150,8 @@ black's style, line length 88, double quotes, magic trailing commas, two blank l
 top-level definitions and one around nested ones. `--check` lists the files that would change
 and exits 1; `--diff` prints the change as a unified diff (and exits 1 when there is one);
 neither writes. A file that does not parse is reported as any user error is and left as it is,
-and the command exits 1. `--no-infer` only formats, the one mode for now: type inference (step 2
-of) will add the hints it finds to the tree and print it through the same printer.
+and the command exits 1. `--no-infer` only formats, as `snakehead fmt` always does: `snakehead annotate` writes the
+hints.
 
 How it works:
 
