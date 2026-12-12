@@ -6108,10 +6108,6 @@ let run (p : program) : string * outcome =
               | [ F.VInt n ] -> Raised ("", Z.to_int n)
               | [ F.VBool b ] -> Raised ("", if b then 1 else 0)
               | _ -> Raised (text, 1))
-           else if name = "ImportError" && contains text "consider renaming" then
-             (* CPython 3.14 looks for the shadowing module while it prints this traceback, which
-                imports it again: its top-level output twice *)
-             Not_run "the traceback of an import cycle's ImportError (CPython imports the module again to print it)"
            else Raised ("Traceback (most recent call last):\n" ^ name ^ (if text = "" then "" else ": " ^ text), 1)
          | F.Halt (m, h) ->
            (* a fatal error: what was printed, its report, status 1, no handler or finally run *)
