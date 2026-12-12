@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT AND PSF-2.0
 """string: the constants (CPython 3.14's values), capwords() and Template.
 
 Template is CPython 3.14's for its default pattern: `$identifier`, `${identifier}` and `$$`,

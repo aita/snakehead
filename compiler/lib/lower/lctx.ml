@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* The lowering's contexts: the function being lowered (fctx) and the place in it (sctx),
    fresh C++ names, and what leaving the function or a loop from here takes. *)
 

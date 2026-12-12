@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT AND PSF-2.0
 // Snakehead runtime, int: snakehead::Int, the fixed-width integers, int and float together,
 // and the slice positions (slice_range, core.cpp). Included by core.hpp after errors.hpp, not on
 // its own. The code is core.hpp's, moved here.

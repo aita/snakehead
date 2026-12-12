@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* snakehead.ffi (tier 1 step 1): Cdef's parse of cffi's cdef grammar, and Ffi's reading of
    a build file, on small inputs: what step 1 reads, and the error (its line and its text) for
    each form it does not. A reject program could only show one build file per project; these

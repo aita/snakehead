@@ -1,56 +1,56 @@
 snakehead-sourcemap 1
 file contextlib.cppm ../../stdlib/contextlib.py
-46 42 class _GeneratorContextManager[T]:
-70 45 def __init__(self, gen: Generator[T, None, None]) -> None:
-74 46 self.gen = gen
-78 48 def __enter__(self) -> T:
-82 49 try:
-86 50 return next(self.gen)
+46 43 class _GeneratorContextManager[T]:
+70 46 def __init__(self, gen: Generator[T, None, None]) -> None:
+74 47 self.gen = gen
+78 49 def __enter__(self) -> T:
+82 50 try:
+86 51 return next(self.gen)
 l 83 89
-93 52 raise RuntimeError("generator didn't yield") from None
+93 53 raise RuntimeError("generator didn't yield") from None
 l 90 95
-96 49 try:
-101 54 def __exit__(self, typ: type[BaseException] | None, value: BaseException | None,
-108 56 if value is None:
-110 57 return self._finish()
-114 58 try:
-117 59 self.gen.throw(value)
+96 50 try:
+101 55 def __exit__(self, typ: type[BaseException] | None, value: BaseException | None,
+108 57 if value is None:
+110 58 return self._finish()
+114 59 try:
+117 60 self.gen.throw(value)
 l 115 119
-121 64 return exc is not value
+121 65 return exc is not value
 l 120 123
-126 67 if exc is value:
-127 68 exc.with_traceback(traceback)
-128 69 return False
-132 73 if isinstance(value, StopIteration) and exc.__cause__ is value:
-134 74 value.with_traceback(traceback)
-135 75 return False
-140 76 raise
+126 68 if exc is value:
+127 69 exc.with_traceback(traceback)
+128 70 return False
+132 74 if isinstance(value, StopIteration) and exc.__cause__ is value:
+134 75 value.with_traceback(traceback)
+135 76 return False
+140 77 raise
 l 124 142
-145 82 if exc is not value:
-147 83 raise
-150 84 exc.with_traceback(traceback)
-151 85 return False
+145 83 if exc is not value:
+147 84 raise
+150 85 exc.with_traceback(traceback)
+151 86 return False
 l 143 153
-154 58 try:
-157 86 try:
-161 87 raise RuntimeError("generator didn't stop after throw()")
+154 59 try:
+157 87 try:
+161 88 raise RuntimeError("generator didn't stop after throw()")
 l 158 163
-166 89 self.gen.close()
+166 90 self.gen.close()
 l 164 168
-169 86 try:
-175 91 def _finish(self) -> bool:
-180 93 try:
-183 94 next(self.gen)
+169 87 try:
+175 92 def _finish(self) -> bool:
+180 94 try:
+183 95 next(self.gen)
 l 181 185
-187 96 return False
+187 97 return False
 l 186 189
-190 93 try:
-193 97 try:
-197 98 raise RuntimeError("generator didn't stop")
+190 94 try:
+193 98 try:
+197 99 raise RuntimeError("generator didn't stop")
 l 194 199
-202 100 self.gen.close()
+202 101 self.gen.close()
 l 200 204
-205 97 try:
+205 98 try:
 file contextlib.impl.cpp ../../stdlib/contextlib.py
 file features_exceptions_generators.cppm features_exceptions_generators.py
 56 12 class AppError(Exception):

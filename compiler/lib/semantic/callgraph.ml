@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* The call graph of a program's functions and methods, its strongly connected components
    (Tarjan) and a worklist over it: the frame of the whole-program analyses (Effects, Escape),
    each built once instead of walking every body again on every round (COMPILER.md "Build

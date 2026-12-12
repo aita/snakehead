@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* snakehead build --timings: the report of what Syntax.Timing recorded during one build. A table
    on stderr (stdout is the build's: --explain's lines and the executable), and the same numbers
    with more detail in <dir>/<program>.timings.json ("version": 1; written whole or not at all,

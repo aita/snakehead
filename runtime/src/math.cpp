@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT AND PSF-2.0
 // Snakehead runtime, math: the functions of snakehead/stdlib/math.py's (@cpp) that cannot fault;
 // those that can are inline in snakehead/modules.hpp, so that a fault is reported at the caller's
 // line. The results are libm's (libm differences are accepted environment differences).

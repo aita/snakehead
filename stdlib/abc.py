@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """abc: abstract base classes.
 
 A class with a method decorated @abstractmethod cannot be instantiated until a subclass

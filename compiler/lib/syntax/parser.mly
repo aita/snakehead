@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 /* The grammar of the subset (and a little more, so that the parser can be
    compared with CPython's over ordinary Python files): statements, expressions,
    comprehensions, decorators, f-strings (already split by the lexer). Anything

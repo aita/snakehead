@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 // snakehead.ffi (tier 1 step 1): what generated code needs to call a C
 // function of a module that cffi generates (a build file's cdef and set_source; COMPILER.md,
 // "snakehead.ffi").

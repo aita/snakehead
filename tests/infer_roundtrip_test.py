@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Inference recovers the hints it was given (COMPILER.md, "Inference"): every program of
 tests/cases and corpus, with its hints taken out, must get them back.
 

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """The range proofs: tests/checks/*.py against their *.txt, the
 expected `snakehead check --checks` output (each list index that keeps its bounds check, and why).
 

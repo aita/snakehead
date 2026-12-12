@@ -37,20 +37,20 @@ import snakehead;
 
 namespace snk::math {
 
-// L375: def fma(x: float, y: float, z: float, /) -> float:
+// L376: def fma(x: float, y: float, z: float, /) -> float:
 // x * y + z, rounded once.
 double fma(double x, double y, double z)
 {
     SNK_LIB_FRAME(double);
-    // L375: def fma(x: float, y: float, z: float, /) -> float:
+    // L376: def fma(x: float, y: float, z: float, /) -> float:
     //           """x * y + z, rounded once."""
     //           ...
     double tmp_1 = snakehead::math::fma(x, y, z);
-    SNK_CHECK(375);
+    SNK_CHECK(376);
     return tmp_1;
 }
 
-// L434: def isnan(x: float, /) -> bool:
+// L435: def isnan(x: float, /) -> bool:
 // Whether x is a nan.
 bool isnan(double x)
 {
@@ -61,16 +61,16 @@ bool isnan(double x)
 void snk_h_top()
 {
     SNK_LIB_FRAME(void);
-    // L44: inf: Final = float("inf")
+    // L45: inf: Final = float("inf")
     double tmp_1 = snakehead::parse_float("inf");
-    SNK_CHECK(44);
+    SNK_CHECK(45);
     ::snk::math::inf = tmp_1;
-    SNK_CHECK(44);
-    // L45: nan: Final = float("nan")
+    SNK_CHECK(45);
+    // L46: nan: Final = float("nan")
     double tmp_2 = snakehead::parse_float("nan");
-    SNK_CHECK(45);
+    SNK_CHECK(46);
     ::snk::math::nan = tmp_2;
-    SNK_CHECK(45);
+    SNK_CHECK(46);
 }
 
 // The module's initialisation (../../stdlib/math.py's top): it runs once, at the first import of the module (again after one that raised).

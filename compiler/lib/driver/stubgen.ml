@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* snakehead stubgen: a host API's Python stub from its C++ (a header or a module
    interface unit), read through clang's JSON AST dump, as a .snkstub file
    directs. The stub tells Snakehead (and mypy) the API's Python types, the C++ name

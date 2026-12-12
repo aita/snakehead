@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 // Micro-benchmark of the subtype test (COMPILER.md, "Runtime type information"): the walk of
 // `base` that is_instance did before, against the display test of snakehead::is_subtype, on a
 // chain of eight classes (depth 0 to 7), for each pair (type, target) in turn.

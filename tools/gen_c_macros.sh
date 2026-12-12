@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: MIT
 # Writes compiler/lib/semantic/c_macros.ml: the names of the preprocessor macros a program's C++ would meet.
 # Every identifier of the generated code that is one of them is escaped (Names.cpp), so a
 # Python `M_PI`, `EINVAL` or `DBL_MAX` builds. The list is the union of the macros defined once the
@@ -67,6 +68,7 @@ fi
 
 LC_ALL=C sort -u $tmp/linux $tmp/windows > $tmp/names
 {
+  echo "(* SPDX-License-Identifier: MIT *)"
   echo "(* The preprocessor macros the generated C++ meets, one name each: written by"
   echo "   tools/gen_c_macros.sh (Linux and the MSVC CRT with the Windows SDK; not macOS); do not edit."
   echo "   Names.cpp escapes a Python name found here. *)"

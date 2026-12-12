@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* The front end as one call: load the program's modules, parse, check, definite
    assignment, effects, escapes and levels (Passes.analyse; specification 7.2).
 

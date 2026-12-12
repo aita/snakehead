@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 // snakehead::Any: an explicit `Any` of the program (specification 3.2). A tagged box of 16 bytes,
 // a value: None, an int, a float, a bool, or a heap object (a str, a list[Any], a dict[str, Any],
 // an object of a class), with the object's type. The tag is the boxed value's own Descriptor,

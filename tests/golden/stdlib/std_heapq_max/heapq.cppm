@@ -38,56 +38,56 @@ template <class T> void _siftup_max(snakehead::list<T> heap, snakehead::Int pos)
 
 export namespace snk::heapq {
 
-// L190: def heappush_max[T: Ordered](heap: list[T], item: T, /) -> None:
+// L191: def heappush_max[T: Ordered](heap: list[T], item: T, /) -> None:
 // Push item onto max heap, maintaining the heap invariant.
 template <class T> void heappush_max(snakehead::list<T> heap, T item)
 {
     SNK_LIB_FRAME(void);
     heap.append(item);
     ::snk::heapq::_siftdown_max<T>(heap, 0, snakehead::len(heap) - 1);
-    SNK_CHECK(193);
+    SNK_CHECK(194);
 }
 
-// L196: def heappop_max[T: Ordered](heap: list[T], /) -> T:
+// L197: def heappop_max[T: Ordered](heap: list[T], /) -> T:
 // Pop the largest item off the max heap, maintaining the heap invariant.
 template <class T> T heappop_max(snakehead::list<T> heap)
 {
     SNK_LIB_FRAME(T);
     if (snakehead::len(heap) == 0) {
-        // L199: raise IndexError("index out of range")  # CPython's _heapq message
+        // L200: raise IndexError("index out of range")  # CPython's _heapq message
         SNK_RAISE(snakehead::exception_with<snakehead::IndexError>(snakehead::box(snakehead::str("index out of range"))),
-                  199);
+                  200);
     }
     T lastelt = heap.pop();
-    SNK_CHECK(200);
+    SNK_CHECK(201);
     if (snakehead::len(heap) != 0) {
         T returnitem = heap[0];
         heap.store(0) = snakehead::shaded(lastelt);
         ::snk::heapq::_siftup_max<T>(heap, 0);
-        SNK_CHECK(204);
+        SNK_CHECK(205);
         return returnitem;
     }
     return lastelt;
 }
 
-// L209: def heapreplace_max[T: Ordered](heap: list[T], item: T, /) -> T:
+// L210: def heapreplace_max[T: Ordered](heap: list[T], item: T, /) -> T:
 // Pop and return the current largest value, and add the new item.
 template <class T> T heapreplace_max(snakehead::list<T> heap, T item)
 {
     SNK_LIB_FRAME(T);
     if (snakehead::len(heap) == 0) {
-        // L212: raise IndexError("index out of range")  # CPython's _heapq message
+        // L213: raise IndexError("index out of range")  # CPython's _heapq message
         SNK_RAISE(snakehead::exception_with<snakehead::IndexError>(snakehead::box(snakehead::str("index out of range"))),
-                  212);
+                  213);
     }
     T returnitem = heap[0];
     heap.store(0) = snakehead::shaded(item);
     ::snk::heapq::_siftup_max<T>(heap, 0);
-    SNK_CHECK(215);
+    SNK_CHECK(216);
     return returnitem;
 }
 
-// L219: def heappushpop_max[T: Ordered](heap: list[T], item: T, /) -> T:
+// L220: def heappushpop_max[T: Ordered](heap: list[T], item: T, /) -> T:
 // Fast version of a heappush_max followed by a heappop_max.
 template <class T> T heappushpop_max(snakehead::list<T> heap, T item)
 {
@@ -96,19 +96,19 @@ template <class T> T heappushpop_max(snakehead::list<T> heap, T item)
         T returnitem = heap[0];
         heap.store(0) = snakehead::shaded(item);
         ::snk::heapq::_siftup_max<T>(heap, 0);
-        SNK_CHECK(224);
+        SNK_CHECK(225);
         return returnitem;
     }
     return item;
 }
 
-// L229: def heapify_max[T: Ordered](heap: list[T], /) -> None:
+// L230: def heapify_max[T: Ordered](heap: list[T], /) -> None:
 // Transform list into a max heap, in-place, in O(len(heap)) time.
 template <class T> void heapify_max(snakehead::list<T> heap)
 {
     SNK_LIB_FRAME(void);
     snakehead::Int n = snakehead::len(heap);
-    // L232: for i in reversed(range(n // 2)):
+    // L233: for i in reversed(range(n // 2)):
     //           _siftup_max(heap, i)
     snakehead::Int i_from_1 = snakehead::Int(0);
     snakehead::Int i_to_1 = snakehead::floordiv(n, snakehead::Int(2));
@@ -117,7 +117,7 @@ template <class T> void heapify_max(snakehead::list<T> heap)
     for (std::int64_t i = snakehead::range_last(i_from_1, i_to_1,
                                                 i_by_1).value(); i_left_1-- != 0; i = snakehead::range_next(i, -1)) {
         ::snk::heapq::_siftup_max<T>(heap, i);
-        SNK_CHECK(233);
+        SNK_CHECK(234);
     }
 }
 
@@ -125,7 +125,7 @@ template <class T> void heapify_max(snakehead::list<T> heap)
 
 namespace snk::heapq {
 
-// L268: def _siftdown_max[T: Ordered](heap: list[T], startpos: int, pos: int) -> None:
+// L269: def _siftdown_max[T: Ordered](heap: list[T], startpos: int, pos: int) -> None:
 template <class T> void _siftdown_max(snakehead::list<T> heap, snakehead::Int startpos,
                                       snakehead::Int pos)
 {
@@ -143,7 +143,7 @@ template <class T> void _siftdown_max(snakehead::list<T> heap, snakehead::Int st
     heap.store(pos) = snakehead::shaded(newitem);
 }
 
-// L281: def _siftup_max[T: Ordered](heap: list[T], pos: int) -> None:
+// L282: def _siftup_max[T: Ordered](heap: list[T], pos: int) -> None:
 template <class T> void _siftup_max(snakehead::list<T> heap, snakehead::Int pos)
 {
     SNK_LIB_FRAME(void);
@@ -162,7 +162,7 @@ template <class T> void _siftup_max(snakehead::list<T> heap, snakehead::Int pos)
     }
     heap.store(pos) = snakehead::shaded(newitem);
     ::snk::heapq::_siftdown_max<T>(heap, startpos, pos);
-    SNK_CHECK(294);
+    SNK_CHECK(295);
 }
 
 }  // namespace snk::heapq

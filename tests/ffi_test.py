@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """snakehead.ffi (tier 1 step 1, cffi's API mode), compiled by Snakehead,
 against CPython's cffi.
 

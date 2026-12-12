@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 /*
  * The store entry, promotion in place, the load check, inbound sets, local
  * objects and a region's end, and the promotion model's scripted cases A to H

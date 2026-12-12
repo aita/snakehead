@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 // The implementation unit of the C++ module `snakehead`: the runtime's sources
 // (runtime/src), compiled as part of the module so that their definitions
 // belong to it. The headers they include for the plain build are skipped

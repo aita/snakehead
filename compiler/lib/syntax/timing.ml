@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* snakehead build --timings (COMPILER.md "Build speed", step 0): wall-clock seconds per stage
    of a build, per module for the stages that work module by module, and per compile job. Off
    unless [enabled]: then [phase] is a call of its function and nothing is recorded.

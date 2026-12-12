@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Reproducible benchmarks behind "Python at native speed.": Snakehead against hand-written C++
 and CPython, on programs that print the same output in every implementation.
 

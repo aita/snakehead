@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """operator: the operators as functions, to pass as values (reduce(operator.add, xs)).
 
 Each is typed for the values Snakehead's operators take: + of ints, floats and strs; - * / // % of

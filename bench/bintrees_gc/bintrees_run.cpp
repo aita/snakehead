@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 // binary-trees with the collector running (hand-written driver; run.py is its CPython twin).
 // The same work and output as tools/bench_drafts/langs: a stretch tree, a long-lived tree held
 // in a Handle, then 2^(max-d+4) trees of each even depth d. Each tree is one call of the script's

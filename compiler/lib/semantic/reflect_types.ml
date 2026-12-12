@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* The types of snakehead.reflect and dataclasses.fields() (step 1; COMPILER.md, Reflection),
    which the runtime defines (runtime/include/snakehead/reflect.hpp): records of the compiler's own,
    as a host class's are, so that their fields are read as any object's.

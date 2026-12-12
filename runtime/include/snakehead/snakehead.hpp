@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 // The Snakehead runtime: include this from generated code.
 #pragma once
 

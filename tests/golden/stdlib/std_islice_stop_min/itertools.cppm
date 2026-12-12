@@ -47,7 +47,7 @@ template <class T> snakehead::list<T> _take(snakehead::Iterator<T>* it);
 
 export namespace snk::itertools {
 
-// L46: def count(start: int = 0, step: int = 1) -> Iterator[int]:
+// L47: def count(start: int = 0, step: int = 1) -> Iterator[int]:
 // start, start + step, start + 2 * step, ...
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct count final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
@@ -77,7 +77,7 @@ struct count final : snakehead::Generator<snakehead::Int, snakehead::NoneType, s
 
 namespace snk::itertools {
 
-// L264: def _islice[T](it: Iterator[T], start: int, stop: int, step: int) -> Iterator[T]:
+// L265: def _islice[T](it: Iterator[T], start: int, stop: int, step: int) -> Iterator[T]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 template <class T>
 struct _islice final : snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType> {
@@ -165,7 +165,7 @@ template <class T> bool _islice<T>::snk_h_step(T& out)
             if (at < old || stop != -1 && at > stop) {
                 at = stop;
             }
-            // L284: yield found[0]
+            // L285: yield found[0]
             out = found[0];
             state = 1;
             return true;
@@ -224,7 +224,7 @@ template <class T> const snakehead::Descriptor _islice<T>::descriptor{"_islice",
 
 export namespace snk::itertools {
 
-// L237: def islice[T](iterable: Iterable[T], /, *args: int | None) -> Iterator[T]:
+// L238: def islice[T](iterable: Iterable[T], /, *args: int | None) -> Iterator[T]:
 // islice(iterable, stop) or islice(iterable, start, stop[, step]): the elements at those
 // positions, as a slice takes them (none of them negative).
 template <class T> snakehead::Iterator<T>* islice(snakehead::Iterator<T>* iterable,
@@ -234,39 +234,39 @@ template <class T> snakehead::Iterator<T>* islice(snakehead::Iterator<T>* iterab
     SNK_LIB_FRAME(snakehead::Iterator<T>*);
     snakehead::Int count = snakehead::len(args);
     if (count < 1) {
-        // L244: raise TypeError(f"islice expected at least 2 arguments, got {count + 1}")
+        // L245: raise TypeError(f"islice expected at least 2 arguments, got {count + 1}")
         SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::format("islice expected at least 2 arguments, got ", count + 1))),
-                  244);
+                  245);
     }
     if (count > 3) {
-        // L246: raise TypeError(f"islice expected at most 4 arguments, got {count + 1}")
+        // L247: raise TypeError(f"islice expected at most 4 arguments, got {count + 1}")
         SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::format("islice expected at most 4 arguments, got ", count + 1))),
-                  246);
+                  247);
     }
     std::variant<snakehead::Int, std::monostate> start = count == 1 ? std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>} : args[0];
     std::variant<snakehead::Int, std::monostate> stop = count == 1 ? args[0] : args[1];
     std::variant<snakehead::Int, std::monostate> step = count < 3 ? std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>} : args[2];
     if (stop.index() != 1 && *std::get_if<0>(&stop) < 0) {
         if (*std::get_if<0>(&stop) == -1) {
-            // L253: raise ValueError("Stop argument for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
+            // L254: raise ValueError("Stop argument for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
             SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("Stop argument for islice() must be None or an integer: 0 <= x <= sys.maxsize."))),
-                      253);
+                      254);
         }
-        // L254: raise ValueError("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
+        // L255: raise ValueError("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize."))),
-                  254);
+                  255);
     }
     snakehead::Int first = start.index() == 1 ? snakehead::Int(0) : *std::get_if<0>(&start);
     snakehead::Int by = step.index() == 1 ? snakehead::Int(1) : *std::get_if<0>(&step);
     if (first < 0) {
-        // L258: raise ValueError("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
+        // L259: raise ValueError("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize."))),
-                  258);
+                  259);
     }
     if (by < 1) {
-        // L260: raise ValueError("Step for islice() must be a positive integer or None.")
+        // L261: raise ValueError("Step for islice() must be a positive integer or None.")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("Step for islice() must be a positive integer or None."))),
-                  260);
+                  261);
     }
     return snakehead::make<::snk::itertools::_islice<T>>(iterable, first,
                                                          stop.index() == 1 ? snakehead::Int(-1) : *std::get_if<0>(&stop),
@@ -277,33 +277,33 @@ template <class T> snakehead::Iterator<T>* islice(snakehead::Iterator<T>* iterab
 
 namespace snk::itertools {
 
-// L287: def _advance[T](it: Iterator[T]) -> bool:
+// L288: def _advance[T](it: Iterator[T]) -> bool:
 template <class T> bool _advance(snakehead::Iterator<T>* it)
 {
     SNK_LIB_FRAME(bool);
     T _;
-    // L288: for _ in it:
+    // L289: for _ in it:
     //           return True
     snakehead::Iterator<T>* generator_1 = it;
     while (generator_1->next(_)) {
         return true;
     }
-    SNK_CHECK(288);
+    SNK_CHECK(289);
     return false;
 }
 
-// L293: def _take[T](it: Iterator[T]) -> list[T]:
+// L294: def _take[T](it: Iterator[T]) -> list[T]:
 template <class T> snakehead::list<T> _take(snakehead::Iterator<T>* it)
 {
     SNK_LIB_FRAME(snakehead::list<T>);
     T x;
-    // L294: for x in it:
+    // L295: for x in it:
     //           return [x]
     snakehead::Iterator<T>* generator_1 = it;
     while (generator_1->next(x)) {
         return snakehead::list<T>{x};
     }
-    SNK_CHECK(294);
+    SNK_CHECK(295);
     return snakehead::list<T>();
 }
 

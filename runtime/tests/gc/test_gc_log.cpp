@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 /*
  * The write barrier's log (snakehead/gc/gc.hpp, "the write barrier"): while a
  * mark is under way a store and a new object are recorded, not marked, and the

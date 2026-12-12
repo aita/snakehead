@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* Private name mangling, as CPython's compiler does it (Python/compile.c, _Py_Mangle): inside a
    class body, and in the functions and classes nested in it, an identifier of the form `__x`
    that does not end in two underscores is `_C__x`, where C is the innermost enclosing class's

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Differential parser test (specification 7.1): Snakehead's tree against CPython's.
 
     python tests/parser/diff_test.py [--snakehead PATH] [FILE_OR_DIR ...]

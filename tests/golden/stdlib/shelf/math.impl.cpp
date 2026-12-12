@@ -37,16 +37,16 @@ import snakehead;
 
 namespace snk::math {
 
-// L52: def sqrt(x: float, /) -> float:
+// L53: def sqrt(x: float, /) -> float:
 // The square root of x.
 double sqrt(double x)
 {
     SNK_LIB_FRAME(double);
-    // L52: def sqrt(x: float, /) -> float:
+    // L53: def sqrt(x: float, /) -> float:
     //          """The square root of x."""
     //          ...
     double tmp_1 = snakehead::math::sqrt(x);
-    SNK_CHECK(52);
+    SNK_CHECK(53);
     return tmp_1;
 }
 
@@ -54,16 +54,16 @@ double sqrt(double x)
 void snk_h_top()
 {
     SNK_LIB_FRAME(void);
-    // L44: inf: Final = float("inf")
+    // L45: inf: Final = float("inf")
     double tmp_1 = snakehead::parse_float("inf");
-    SNK_CHECK(44);
+    SNK_CHECK(45);
     ::snk::math::inf = tmp_1;
-    SNK_CHECK(44);
-    // L45: nan: Final = float("nan")
+    SNK_CHECK(45);
+    // L46: nan: Final = float("nan")
     double tmp_2 = snakehead::parse_float("nan");
-    SNK_CHECK(45);
+    SNK_CHECK(46);
     ::snk::math::nan = tmp_2;
-    SNK_CHECK(45);
+    SNK_CHECK(46);
 }
 
 // The module's initialisation (../../../stdlib/math.py's top): it runs once, at the first import of the module (again after one that raised).

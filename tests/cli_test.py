@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Errors that are not of a place in a program (a missing file, an unknown toolchain) print as
 every user error does: `WHERE: error: MESSAGE`, WHERE "snakehead" when no file is concerned.
 

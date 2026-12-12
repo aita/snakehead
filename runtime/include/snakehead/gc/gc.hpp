@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 /*
  * Snakehead's garbage collector, snakehead::gc: one heap of collected objects,
  * which a host's C++ may share with the code Snakehead compiles. Snakehead's

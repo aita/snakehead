@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* The emitter: prints the C++ tree with its own formatting (4-space indents,
    functions with the brace on its own line, statements K&R style) and records
    which C++ line each statement starts on, for the source map. *)

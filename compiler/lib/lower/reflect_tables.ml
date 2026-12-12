@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* Reflection's member tables (step 1b; COMPILER.md, Reflection): one constant
    snakehead::TypeTable per class once the program reflects at all (R2 = b), which the class's
    descriptor points to (`members`), and the facts the runtime reads from it.

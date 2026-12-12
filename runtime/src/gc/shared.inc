@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 /*
  * The shared heap, the store entry, promotion and a region's end (shared.hpp):
  * part of gc.cpp, which includes it.

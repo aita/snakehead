@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 // Snakehead runtime, reflection step 1 (reflect.hpp): lookup through the member tables,
 // reading and writing fields by name, and the messages of the exceptions the wrappers raise
 // (SPEC.md 4.3, rows 14 to 23). Nothing here raises: every function returns a Status, and the

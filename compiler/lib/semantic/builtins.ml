@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* The builtins' facts: the methods of list, dict, set and
    str, the math functions, the operators classes define, what sort() orders, what print
    shows, what == compares, and str() and repr() of a value. *)

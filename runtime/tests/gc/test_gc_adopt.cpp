@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 /*
  * Adopting a heap (SPEC.md 5.3 J2): a job fills a heap of its own on
  * a worker thread and seals it; the main thread's heap adopts it. The adopted

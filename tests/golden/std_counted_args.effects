@@ -1,12 +1,12 @@
 [../../stdlib/functools.py]
-reduce: may raise TypeError, IndexError, ValueError; may allocate: line 32 calls _take, which allocates a list (line 43)
-_take: may raise IndexError, ValueError; may allocate: line 43 allocates a list
+reduce: may raise TypeError, IndexError, ValueError; may allocate: line 33 calls _take, which allocates a list (line 44)
+_take: may raise IndexError, ValueError; may allocate: line 44 allocates a list
 [../../stdlib/itertools.py]
-count: noraise; may allocate: line 46 is a generator, whose call allocates its frame
-islice: may raise TypeError, IndexError, ValueError; may allocate: line 261 calls _islice, which calls _take, which allocates a list (line 295)
-_islice: may raise ValueError, IndexError; may allocate: line 264 is a generator, whose call allocates its frame
+count: noraise; may allocate: line 47 is a generator, whose call allocates its frame
+islice: may raise TypeError, IndexError, ValueError; may allocate: line 262 calls _islice, which calls _take, which allocates a list (line 296)
+_islice: may raise ValueError, IndexError; may allocate: line 265 is a generator, whose call allocates its frame
 _advance: may raise IndexError, ValueError; noalloc
-_take: may raise IndexError, ValueError; may allocate: line 295 allocates a list
+_take: may raise IndexError, ValueError; may allocate: line 296 allocates a list
 [std_counted_args.py]
 add: noraise; noalloc
 main: may raise TypeError, IndexError, ValueError; may allocate: line 16 allocates a list

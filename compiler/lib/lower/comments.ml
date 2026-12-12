@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* The Python source in the C++ as comments: each statement's lines, a definition's header,
    a docstring. *)
 

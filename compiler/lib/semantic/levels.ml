@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* Side-effect levels (Hir.level) of calls, expressions and bodies, for the lowering's
    evaluation order: a fixed point over the program's functions and methods. *)
 

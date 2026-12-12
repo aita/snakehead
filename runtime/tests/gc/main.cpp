@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 /*
  * Runs the collector's C++ tests: all of them, or those named as arguments. Prints a
  * line per test and exits with 1 if any check failed. A test whose name starts

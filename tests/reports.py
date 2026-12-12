@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """The report of an uncaught exception, compared with CPython's less what SPEC.md 8.1 allows.
 
 normalize() turns a program's stderr into the text the corpus compares (SPEC.md 8, 4.8):

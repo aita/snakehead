@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 // Jobs (jobs.hpp): the executors' pools of worker threads, their queues, the deterministic mode
 // (no threads), and the wait for jobs at exit. SPEC.md 5.3 J1 and J2; COMPILER.md, Jobs.
 //

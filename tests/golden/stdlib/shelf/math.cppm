@@ -40,7 +40,7 @@ export namespace snk::math {
 inline double inf{};
 inline double nan{};
 
-// L52: def sqrt(x: float, /) -> float:
+// L53: def sqrt(x: float, /) -> float:
 // The square root of x.
 double sqrt(double x);
 

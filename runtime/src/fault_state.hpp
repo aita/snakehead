@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 // What errors.cpp and report.cpp share (the runtime's own, not installed). Included after the
 // standard headers (std::string), by those two files only.
 #pragma once

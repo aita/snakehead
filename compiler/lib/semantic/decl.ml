@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* Declarations: what a module's definitions declare before any body is checked. Signatures,
    Enums, classes (bases, decorators, fields, methods, overrides, value structs), constants,
    what may run at import time (module_shape) and what __init__ must do first (init_shape).

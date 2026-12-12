@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 /*
  * The collector (snakehead/gc/gc.hpp): allocation, marking through types, incremental
  * steps with the write barrier, finalizers, roots and root tracers, the idle

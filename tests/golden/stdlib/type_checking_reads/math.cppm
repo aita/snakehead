@@ -42,7 +42,7 @@ inline double nan{};
 
 constexpr double pi = 3.141592653589793;
 
-// L52: def sqrt(x: float, /) -> float:
+// L53: def sqrt(x: float, /) -> float:
 // The square root of x.
 double sqrt(double x);
 

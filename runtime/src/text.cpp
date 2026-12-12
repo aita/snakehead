@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 // Snakehead runtime, text: to_text (float repr in Python's spelling), print.
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, these are in its global module fragment
 #include <algorithm>

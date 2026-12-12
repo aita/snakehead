@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* What the subset does not support yet, decided on the checked HIR so that the lowering never
    has to reject a program the checker accepted: the lowering only asserts these (an
    "internal error" if it meets one). Two passes:

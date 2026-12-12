@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 // Snakehead runtime, snakehead.ffi's loader (ffi.hpp; tier 1 step 1): the one
 // translation unit that sees <windows.h> or <dlfcn.h>, so that generated code never does.
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, these are in its global module fragment

@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* What the formatter reads of the source besides the tree: the text (for literals as written
    and blank lines), the tokens (for the parentheses and trailing commas the tree drops) and
    the comments. A tree with no source (Src.none), or a node made after parsing (no_loc, as

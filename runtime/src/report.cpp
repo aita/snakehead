@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 // Snakehead runtime, report: the location of a fault (debug information, the source map), and the
 // report of the fault being unwound or of an uncaught exception. (core.cpp's code, moved here.)
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, the interface is already imported

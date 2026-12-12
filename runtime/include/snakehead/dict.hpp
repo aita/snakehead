@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 // snakehead::dict<K, V> and snakehead::set<T>: handles to tables on the script heap, as
 // list<T> is to a list. Keys and elements are Int, double, str, bool, an Enum, or a tuple of
 // them (a nan faults: check_key).

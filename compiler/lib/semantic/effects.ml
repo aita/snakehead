@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* Effects (specification 4.1, 4.2, 7.2, 7.3, 7.4): which exceptions a function may raise, by
    class (those of its raise statements and those of the runtime's operations it performs: an
    IndexError of xs[i], a KeyError of d[k], ...), and whether it may allocate, as fixed points

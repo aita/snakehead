@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* Generators (specification 7.4): what a generator does that its lowering depends on, and
    its regions, whose bodies are state machines of their own. *)
 

@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* What the checker knows while it checks a module: the names the module sees, and the
    classes the compiler makes itself. *)
 

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Mutation test of the parser's verdicts (specification 7.1): what CPython rejects, Snakehead rejects.
 
     python tests/parser/reject_test.py [--snakehead PATH] [--count N] [--seed S] [FILE_OR_DIR ...]

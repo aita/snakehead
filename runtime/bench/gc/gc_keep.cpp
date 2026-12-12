@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 /*
  * What the keep test (Type::keep, G1) adds to a mark's uncut finish: the
  * walk of the rescan record for unreached objects whose type keeps them. Before

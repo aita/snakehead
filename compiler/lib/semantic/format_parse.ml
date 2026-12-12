@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* The little languages inside strings: str.format() templates, % conversions and format
    specs. The parsers read the text and hand each field to the checker as they meet it (so
    that errors come in the order CPython would raise them); the checker types the values. *)

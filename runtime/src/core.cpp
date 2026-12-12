@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT AND PSF-2.0
 // Snakehead runtime, core: the descriptors of the built-in types, the heap's entry points, int division, slices.
 // (The faults are errors.cpp's, their report report.cpp's.)
 // slice_range is adapted from CPython 3.14's Objects/sliceobject.c (PySlice_Unpack and

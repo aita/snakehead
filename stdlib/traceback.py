@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT AND PSF-2.0
 # mypy: disable-error-code="empty-body"
 """traceback (E3, SPEC.md 4.2): the supported part of CPython's traceback module.
 

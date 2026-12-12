@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* The normalised dump that tests/parser/ast_dump.py prints for CPython's tree:
    see that file for the format. *)
 

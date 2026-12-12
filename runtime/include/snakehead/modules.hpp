@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT AND PSF-2.0
 // The runtime's part of the standard library: math's libm functions, random (CPython's MT19937,
 // so a seeded program draws the same numbers), time's clocks and sleep, sys.argv.
 #pragma once

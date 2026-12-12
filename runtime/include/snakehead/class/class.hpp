@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 /*
  * snakehead::Class: the identity and the ancestry of a class, and nothing else.
  *

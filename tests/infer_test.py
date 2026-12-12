@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Type inference (COMPILER.md, "Inference"): the programs of tests/infer, written without hints.
 
 For each program P:

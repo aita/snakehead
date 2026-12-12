@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT AND PSF-2.0
 # mypy: disable-error-code="empty-body"
 """math: CPython 3.14's math module on floats and ints.
 

@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* What CPython 3.14's compiler reports as a SyntaxWarning, which Snakehead always rejects
     (SPEC.md 7.1). The lexer rejects the lexical ones (an
    invalid escape sequence, an invalid octal escape, a number followed at once by a keyword:

@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* Jobs.run when a job's [on_success] raises: the job is a failure, so no job listed after
    it starts, but the jobs already running are waited for (their output files are read and
    removed, and no process is left behind) before the exception is raised.

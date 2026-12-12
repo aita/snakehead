@@ -22,28 +22,28 @@ import snakehead;
 
 namespace snk::operator_ {
 
-// L100: def invert(a: int, /) -> int:
+// L101: def invert(a: int, /) -> int:
 // ~a
 snakehead::Int invert(snakehead::Int a)
 {
     return a ^ -1;
 }
 
-// L105: def lshift(a: int, b: int, /) -> int:
+// L106: def lshift(a: int, b: int, /) -> int:
 // a << b
 snakehead::Int lshift(snakehead::Int a, snakehead::Int b)
 {
     return snakehead::lshift(a, b);
 }
 
-// L110: def rshift(a: int, b: int, /) -> int:
+// L111: def rshift(a: int, b: int, /) -> int:
 // a >> b
 snakehead::Int rshift(snakehead::Int a, snakehead::Int b)
 {
     return snakehead::rshift(a, b);
 }
 
-// L115: def index(a: int, /) -> int:
+// L116: def index(a: int, /) -> int:
 // a as an int
 snakehead::Int index(snakehead::Int a)
 {

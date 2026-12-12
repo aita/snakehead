@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* C++ names (specification 7.5): of the module's types, classes, functions and other
    modules' names, and of literals; and the standard headers and helpers the module needs. *)
 

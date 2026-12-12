@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* Definite assignment: every read of a local is preceded by an assignment on
    every path (CPython would raise UnboundLocalError otherwise).
 

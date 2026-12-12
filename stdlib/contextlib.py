@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT AND PSF-2.0
 """contextlib (C7, SPEC.md 4.2): contextmanager, closing, nullcontext and suppress.
 
 @contextmanager is a decorator the compiler knows (Syntax.Ctxmgr): it turns the decorated

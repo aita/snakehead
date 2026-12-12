@@ -40,8 +40,8 @@ bool _is_id_cont(snakehead::str c);
 
 export namespace snk::string {
 
-// L58: @final
-// L59: class Template:
+// L59: @final
+// L60: class Template:
 // $-substitution, as CPython's Template with its default pattern.
 //
 // Narrower than CPython: the pattern is fixed (Template is final, so no subclass overrides
@@ -51,41 +51,41 @@ struct Template : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     snakehead::str template_{};
 
-    // L66: def __init__(self, template: str) -> None:
+    // L67: def __init__(self, template: str) -> None:
     void init_(snakehead::str template_);
 
-    // L69: def _invalid(self, i: int) -> None:
+    // L70: def _invalid(self, i: int) -> None:
     // CPython's ValueError for the invalid placeholder whose (empty) match starts at i.
     void _invalid(snakehead::Int i);
 
-    // L80: def _match(self, i: int) -> tuple[str, str, int]:
+    // L81: def _match(self, i: int) -> tuple[str, str, int]:
     // What the pattern matches after a `$` at i - 1: (kind, id, index after the match).
     // kind is "escaped", "named", "braced" or "invalid" (which matches the empty string).
     std::tuple<snakehead::str, snakehead::str, snakehead::Int> _match(snakehead::Int i);
 
-    // L105: def _substitute(self, mapping: dict[str, str], safe: bool) -> str:
+    // L106: def _substitute(self, mapping: dict[str, str], safe: bool) -> str:
     // The template substituted from mapping; when safe, a missing id and an invalid
     // placeholder stay as written, otherwise they are CPython's KeyError and ValueError.
     snakehead::str _substitute(snakehead::dict<snakehead::str, snakehead::str> mapping, bool safe);
 
-    // L134: def substitute(self, mapping: dict[str, str] | None = None, /) -> str:
+    // L135: def substitute(self, mapping: dict[str, str] | None = None, /) -> str:
     // The template with each $placeholder replaced by mapping[id]: a missing id is a
     // KeyError, an invalid placeholder a ValueError, as in CPython.
     snakehead::str substitute(std::variant<snakehead::dict<snakehead::str, snakehead::str>,
                               std::monostate> mapping = std::variant<snakehead::dict<snakehead::str,
                               snakehead::str>, std::monostate>{std::in_place_index<1>});
 
-    // L141: def safe_substitute(self, mapping: dict[str, str] | None = None, /) -> str:
+    // L142: def safe_substitute(self, mapping: dict[str, str] | None = None, /) -> str:
     // As substitute(), but a missing id and an invalid placeholder stay as written.
     snakehead::str safe_substitute(std::variant<snakehead::dict<snakehead::str, snakehead::str>,
                                    std::monostate> mapping = std::variant<snakehead::dict<snakehead::str,
                                    snakehead::str>, std::monostate>{std::in_place_index<1>});
 
-    // L147: def is_valid(self) -> bool:
+    // L148: def is_valid(self) -> bool:
     // Whether the template has no invalid placeholder.
     bool is_valid();
 
-    // L161: def get_identifiers(self) -> list[str]:
+    // L162: def get_identifiers(self) -> list[str]:
     // The ids the template names, each once, in the order they first appear.
     snakehead::list<snakehead::str> get_identifiers();
 
@@ -96,11 +96,11 @@ struct Template : snakehead::Object {
 
 namespace snk::string {
 
-// L48: def _is_id_start(c: str) -> bool:
+// L49: def _is_id_start(c: str) -> bool:
 // Whether c, one code point, starts an id: an ASCII letter or an underscore.
 bool _is_id_start(snakehead::str c);
 
-// L53: def _is_id_cont(c: str) -> bool:
+// L54: def _is_id_cont(c: str) -> bool:
 // Whether c continues an id: a start's characters or an ASCII digit.
 bool _is_id_cont(snakehead::str c);
 

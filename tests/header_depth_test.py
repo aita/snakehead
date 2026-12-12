@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """The header form's includes do not nest with the chain of imports (COMPILER.md "The header
 form"): a chain of 250 modules, each importing the one before it, is generated with
 `snakehead cpp --no-modules`, and each source's includes are followed as the preprocessor follows

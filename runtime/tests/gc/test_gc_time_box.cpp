@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 /*
  * Time-boxed collection (S2): collect_until() stops at its deadline and
  * traces at most a slice (of objects, and of references marked) between two

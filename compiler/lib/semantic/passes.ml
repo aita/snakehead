@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* The whole-program passes after the checker, in their order. Each reads what the ones
    before it left in the HIR (or in their tables):
 

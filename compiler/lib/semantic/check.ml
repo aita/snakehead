@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* The checker (specification 3, 4.1, 7.2): declares the module's classes,
    functions and constants, checks every body against the annotations with
    inference of locals (one type per variable), and produces the HIR. Only what

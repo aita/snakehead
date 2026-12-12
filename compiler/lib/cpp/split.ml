@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* The header form (snakehead build --no-modules, build(modules=False)): a module's C++ as an
    ordinary header and source instead of a C++20 module.
 

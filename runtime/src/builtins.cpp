@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT AND PSF-2.0
 // Snakehead runtime, built-in functions: round with ndigits, pow with a modulus, hash.
 //
 // hash_double and siphash13 are adapted from CPython 3.14's Python/pyhash.c (_Py_HashDouble,

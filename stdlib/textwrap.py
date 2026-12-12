@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT AND PSF-2.0
 """textwrap (tier 2): dedent and indent, adapted from CPython 3.14's.
 
 Not yet (COMPILER.md, Not yet): wrap, fill, shorten and TextWrapper (CPython splits words with

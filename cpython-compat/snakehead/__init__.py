@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """The Snakehead support package: what user programs and host API stubs import.
 
 Under CPython these are ordinary Python; Snakehead gives them their compiled meaning.

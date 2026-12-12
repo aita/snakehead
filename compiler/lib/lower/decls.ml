@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* Functions, classes, generators and the module: one C++ module per Python
    module (specification 7.5), plus the entry point's translation unit. *)
 

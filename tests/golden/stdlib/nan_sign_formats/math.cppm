@@ -40,7 +40,7 @@ export namespace snk::math {
 inline double inf{};
 inline double nan{};
 
-// L357: def copysign(x: float, y: float, /) -> float:
+// L358: def copysign(x: float, y: float, /) -> float:
 // The magnitude of x with the sign of y.
 double copysign(double x, double y);
 

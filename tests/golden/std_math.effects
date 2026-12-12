@@ -26,8 +26,8 @@ acosh: may raise ValueError, OverflowError; noalloc
 atanh: may raise ValueError, OverflowError; noalloc
 degrees: noraise; noalloc
 radians: noraise; noalloc
-hypot: noraise; may allocate: line 237 allocates a list
-dist: may raise ValueError, OverflowError, IndexError; may allocate: line 251 allocates a list
+hypot: noraise; may allocate: line 238 allocates a list
+dist: may raise ValueError, OverflowError, IndexError; may allocate: line 252 allocates a list
 _vector_norm: noraise; noalloc
 erf: noraise; noalloc
 erfc: noraise; noalloc
@@ -58,13 +58,13 @@ isnan: noraise; noalloc
 isinf: noraise; noalloc
 isfinite: noraise; noalloc
 isclose: may raise ValueError; noalloc
-fsum: may raise ValueError, IndexError, OverflowError; may allocate: line 465 allocates a list
+fsum: may raise ValueError, IndexError, OverflowError; may allocate: line 466 allocates a list
 factorial: may raise ValueError; noalloc
 gcd: may raise ZeroDivisionError; noalloc
-lcm: may raise ZeroDivisionError; may allocate: line 565 allocates the tuple of *args
+lcm: may raise ZeroDivisionError; may allocate: line 566 allocates the tuple of *args
 _bit_length: noraise; noalloc
 isqrt: may raise ValueError, ZeroDivisionError; noalloc
-comb: may raise ValueError, MemoryError, IndexError, ZeroDivisionError; may allocate: line 609 allocates a list
+comb: may raise ValueError, MemoryError, IndexError, ZeroDivisionError; may allocate: line 610 allocates a list
 perm: may raise ValueError; noalloc
 $init: may raise ValueError; noalloc
 [std_math.py]

@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* Walking the syntax tree: the children of every node, and the questions the checker and
    the loader ask of definitions and bodies (what a name is defined by, which names a body
    assigns, which names a definition refers to, the main guard, docstrings). *)

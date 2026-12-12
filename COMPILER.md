@@ -4715,6 +4715,8 @@ python tests/parser/diff_test.py                    # every corpus file: same tr
 python tests/parser/diff_test.py --allow-reject DIR # any directory: rejected, or the same tree
 python tests/parser/diff_test.py --stdlib          # the running CPython's standard library (its test suite included, no
                                                     # site-packages): rejected, or the same tree (about 2 minutes)
+python tests/spdx_test.py [--fix]                   # each source file of Snakehead's own starts with its SPDX licence line
+                                                    # (MIT; MIT AND PSF-2.0 for what THIRD-PARTY-NOTICES lists as from CPython)
 python tests/parser/reject_test.py [--count N] [--seed S]  # mutants of the test inputs (tokens and lines deleted, doubled,
                                                     # swapped, replaced): what CPython's parser rejects is rejected, and
                                                     # what both accept gives the same tree; also a list of known invalid cases

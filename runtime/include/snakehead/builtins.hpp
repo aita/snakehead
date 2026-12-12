@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT AND PSF-2.0
 // Built-in functions of Python's beyond the containers' methods: round, divmod, pow with a
 // modulus, hash (CPython 3.14's values on 64-bit platforms), frozenset, and the iterators of
 // iter(), reversed(), map() and filter().

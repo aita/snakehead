@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 /*
  * The collector's out-of-line part (gc.hpp): a heap's records, the slow path
  * of allocation, marking, finalizers and the lazy sweep.

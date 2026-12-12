@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 /*
  * What the tests of the shared heap and of promotion share (test_gc_shared.cpp,
  * test_gc_promotion.cpp): an object with three

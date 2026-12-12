@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* The run-time checks of reads of a module still initialising (PR 4c): the HIR they are
    made of. Front.cycle_guards decides which reads need one; this module writes them.
 

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 // Snakehead runtime, core: faults, snakehead::Int, objects, exceptions (exceptions.hpp), and the
 // guards that hide setjmp (try_finally, with_, guarded_call, guarded_loop).
 //

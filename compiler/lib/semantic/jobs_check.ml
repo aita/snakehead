@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* What a job may reach (SPEC.md 5.3 J1, J2; COMPILER.md, Jobs): a function submitted
    with InterpreterPoolExecutor.submit() runs on another thread, on a heap of its own, so it and every
    function and method it may call must not touch what the caller's thread owns:

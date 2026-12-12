@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT AND PSF-2.0
 // Snakehead runtime, str: construction, the methods, repr(), float().
 //
 // Adapted from CPython 3.14:

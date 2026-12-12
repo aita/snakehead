@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Build and run snakehead::Class's C++ tests (``snakehead/runtime/tests/class``): one executable of the
 tests on the header alone (``runtime/include/snakehead/class/class.hpp``) and the standard library.
 

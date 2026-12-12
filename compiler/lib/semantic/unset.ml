@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* The fields that may be read before they are set (follow-up; COMPILER.md, Classes).
 
    Every class with an __init__ is made in two phases, so a method a subclass overrides, called

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT AND PSF-2.0
 """itertools: iterator building blocks, with CPython 3.14's results.
 
 Each function takes what CPython's does as an iterable (a list, a tuple, a str or an iterator:

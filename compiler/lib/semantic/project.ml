@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* The project file `snakehead.build` and the stub generator's `.snkstub` files.
    Both are Python syntax restricted to literals and a few known calls; they are
    read by Snakehead's own parser, never executed. Paths are relative to the file

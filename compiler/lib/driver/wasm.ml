@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* Running a WebAssembly build (specification 4.4): node runs the .js beside its .wasm. A
    error there has no return address; the runtime reports the generated function and its
    wasm offset from the JavaScript stack, which this turns into the C++ line (Emscripten's

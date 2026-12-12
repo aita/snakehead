@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """snakehead annotate: type inference writes the hints into the
 source.
 

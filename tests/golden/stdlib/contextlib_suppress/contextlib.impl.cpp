@@ -41,10 +41,10 @@ import snakehead;
 
 namespace snk::contextlib {
 
-// L217: def __enter__(self) -> None:
+// L218: def __enter__(self) -> None:
 void NullContext_::enter_() {}
 
-// L220: def __exit__(self, typ: type[BaseException] | None, value: BaseException | None, traceback: TracebackType | None) -> None:
+// L221: def __exit__(self, typ: type[BaseException] | None, value: BaseException | None, traceback: TracebackType | None) -> None:
 bool NullContext_::exit_(snakehead::BaseException*)
 {
     return false;
@@ -61,16 +61,16 @@ const snakehead::Descriptor NullContext_::descriptor{"contextlib._NullContext", 
                                                      snakehead::Kind::Class, 0,
                                                      snakehead::object_offset_of<NullContext_>};
 
-// L233: def __init__(self, *exceptions: type[BaseException]) -> None:
+// L234: def __init__(self, *exceptions: type[BaseException]) -> None:
 void suppress::init_(snakehead::tuple_of<const snakehead::Descriptor*> exceptions)
 {
     _exceptions = snakehead::shaded(exceptions);
 }
 
-// L236: def __enter__(self) -> None:
+// L237: def __enter__(self) -> None:
 void suppress::enter_() {}
 
-// L239: def __exit__(self, exctype: type[BaseException] | None, excinst: BaseException | None, exctb: TracebackType | None) -> bool:
+// L240: def __exit__(self, exctype: type[BaseException] | None, excinst: BaseException | None, exctb: TracebackType | None) -> bool:
 bool suppress::exit_(const snakehead::Descriptor* exctype, snakehead::BaseException*,
                      snakehead::Traceback*)
 {

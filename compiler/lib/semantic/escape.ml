@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* Escape analysis: an object that never outlives the
    function creating it lives in that function's frame (snakehead::stack<T>) instead of on the
    script heap. It is then not an allocation, so @noalloc code may create it.

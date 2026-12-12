@@ -80,7 +80,7 @@ snakehead::list<snakehead::str> _exception_only(snakehead::BaseException* exc);
 
 export namespace snk::traceback {
 
-// L77: class FrameSummary:
+// L78: class FrameSummary:
 // One frame of a traceback: its file, line number, function name and source line.
 struct FrameSummary : snakehead::Object {
     static const snakehead::GcType gc_type;
@@ -90,18 +90,18 @@ struct FrameSummary : snakehead::Object {
     snakehead::str name{};
     std::variant<snakehead::str, std::monostate> line{};
 
-    // L80: def __init__(self, filename: str, lineno: int | None, name: str, *, line: str | None = None) -> None:
+    // L81: def __init__(self, filename: str, lineno: int | None, name: str, *, line: str | None = None) -> None:
     void init_(snakehead::str filename, std::variant<snakehead::Int, std::monostate> lineno,
                snakehead::str name, std::variant<snakehead::str,
                std::monostate> line = std::variant<snakehead::str,
                std::monostate>{std::in_place_index<1>});
 
-    // L93: def __eq__(self, other: object) -> bool:
+    // L94: def __eq__(self, other: object) -> bool:
     // CPython's: another FrameSummary by filename, lineno, name (and locals, always None
     // here); a tuple as (filename, lineno, name, line). Unhashable, as CPython's.
     bool eq_(FrameSummary* other);
 
-    // L100: def __repr__(self) -> str:
+    // L101: def __repr__(self) -> str:
     snakehead::str repr_();
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -115,23 +115,23 @@ inline snakehead::str CONTEXT_{};
 
 namespace snk::traceback {
 
-// L48: def _tb_name(tb: TracebackType, /) -> str:
+// L49: def _tb_name(tb: TracebackType, /) -> str:
 // The name of the entry's function ("<module>" for a module's top).
 snakehead::str _tb_name(snakehead::Traceback* tb);
 
-// L54: def _tb_filename(tb: TracebackType, /) -> str:
+// L55: def _tb_filename(tb: TracebackType, /) -> str:
 // The entry's file, as tracebacks name it.
 snakehead::str _tb_filename(snakehead::Traceback* tb);
 
-// L60: def _tb_source(tb: TracebackType, /) -> str:
+// L61: def _tb_source(tb: TracebackType, /) -> str:
 // The entry's source line, stripped; "" where the build has no source for it.
 snakehead::str _tb_source(snakehead::Traceback* tb);
 
-// L66: def _type_name(exc: BaseException, /) -> str:
+// L67: def _type_name(exc: BaseException, /) -> str:
 // type(exc)'s name as the report writes it (its module before it outside __main__).
 snakehead::str _type_name(snakehead::BaseException* exc);
 
-// L72: def _safe_str(exc: BaseException, /) -> str:
+// L73: def _safe_str(exc: BaseException, /) -> str:
 // str(exc), or "<exception str() failed>" when its __str__ raises.
 snakehead::str _safe_str(snakehead::BaseException* exc);
 
@@ -139,7 +139,7 @@ snakehead::str _safe_str(snakehead::BaseException* exc);
 
 export namespace snk::traceback {
 
-// L104: def extract_tb(tb: TracebackType | None, limit: int | None = None) -> list[FrameSummary]:
+// L105: def extract_tb(tb: TracebackType | None, limit: int | None = None) -> list[FrameSummary]:
 // The frames of the traceback tb, outermost first: the first limit of them (a negative
 // limit: the last -limit).
 snakehead::list<FrameSummary*> extract_tb(snakehead::Traceback* tb, std::variant<snakehead::Int,
@@ -150,14 +150,14 @@ snakehead::list<FrameSummary*> extract_tb(snakehead::Traceback* tb, std::variant
 
 namespace snk::traceback {
 
-// L116: def _format_frame(frame: FrameSummary) -> str:
+// L117: def _format_frame(frame: FrameSummary) -> str:
 // StackSummary.format_frame_summary, without colours or carets.
 snakehead::str _format_frame(FrameSummary* frame);
 
-// L125: def _repeated(count: int) -> str:
+// L126: def _repeated(count: int) -> str:
 snakehead::str _repeated(snakehead::Int count);
 
-// L130: def _format_frames(frames: list[FrameSummary]) -> list[str]:
+// L131: def _format_frames(frames: list[FrameSummary]) -> list[str]:
 // StackSummary.format: a string per frame; a frame repeated more than three times in a row
 // is shown three times, then counted.
 snakehead::list<snakehead::str> _format_frames(snakehead::list<FrameSummary*> frames);
@@ -166,17 +166,17 @@ snakehead::list<snakehead::str> _format_frames(snakehead::list<FrameSummary*> fr
 
 export namespace snk::traceback {
 
-// L151: def format_tb(tb: TracebackType | None, limit: int | None = None) -> list[str]:
+// L152: def format_tb(tb: TracebackType | None, limit: int | None = None) -> list[str]:
 // The frames of the traceback tb, a string each, as the report shows them.
 snakehead::list<snakehead::str> format_tb(snakehead::Traceback* tb, std::variant<snakehead::Int,
                                           std::monostate> limit = std::variant<snakehead::Int,
                                           std::monostate>{std::in_place_index<1>});
 
-// L156: def format_list(extracted_list: list[FrameSummary], /) -> list[str]:
+// L157: def format_list(extracted_list: list[FrameSummary], /) -> list[str]:
 // The frames of an already extracted list, a string each, as the report shows them.
 snakehead::list<snakehead::str> format_list(snakehead::list<FrameSummary*> extracted_list);
 
-// L161: def format_exception_only(exc: BaseException | None, /) -> list[str]:
+// L162: def format_exception_only(exc: BaseException | None, /) -> list[str]:
 // The last line of exc as the report writes it, then its notes, a line each ("NoneType:
 // None\n" for None). Narrower than CPython's: an exception, not its class.
 snakehead::list<snakehead::str> format_exception_only(snakehead::BaseException* exc);
@@ -185,18 +185,18 @@ snakehead::list<snakehead::str> format_exception_only(snakehead::BaseException* 
 
 namespace snk::traceback {
 
-// L167: def _exception_only(exc: BaseException | None) -> list[str]:
+// L168: def _exception_only(exc: BaseException | None) -> list[str]:
 // TracebackException.format_exception_only: the last line, then the notes, a line each.
 snakehead::list<snakehead::str> _exception_only(snakehead::BaseException* exc);
 
-// L187: def _seen_in(exc: BaseException, seen: list[BaseException]) -> bool:
+// L188: def _seen_in(exc: BaseException, seen: list[BaseException]) -> bool:
 bool _seen_in(snakehead::BaseException* exc, snakehead::list<snakehead::BaseException*> seen);
 
 }  // namespace snk::traceback
 
 export namespace snk::traceback {
 
-// L194: def format_exception(exc: BaseException | None, /, *, limit: int | None = None, chain: bool = True) -> list[str]:
+// L195: def format_exception(exc: BaseException | None, /, *, limit: int | None = None, chain: bool = True) -> list[str]:
 // The report CPython writes for exc uncaught, as a list of strings (each ending in a newline;
 // a frame's with its source line): the chain from the first cause or context, each exception
 // with its traceback, its last line and its notes.
@@ -206,7 +206,7 @@ snakehead::list<snakehead::str> format_exception(snakehead::BaseException* exc,
                                                  std::monostate>{std::in_place_index<1>},
                                                  bool chain = true);
 
-// L230: def format_exc(limit: int | None = None, chain: bool = True) -> str:
+// L231: def format_exc(limit: int | None = None, chain: bool = True) -> str:
 // format_exception of the exception being handled, joined ("NoneType: None\n" for none).
 snakehead::str format_exc(std::variant<snakehead::Int,
                           std::monostate> limit = std::variant<snakehead::Int,

@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* What each built-in is and does (Hir.builtin_info): how C++ calls it, whether it can fail,
    what it allocates, its side effects, whether it writes its receiver and what it does with
    its arguments. The checker attaches the facts to every call of a built-in it makes (through

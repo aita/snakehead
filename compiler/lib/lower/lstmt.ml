@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* Statements (specification 4.2, 7.5): HIR statements to the C++-shaped tree.
 
    - Python's int is snakehead::Int; range()-proven counters and folded constants

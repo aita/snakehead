@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 /*
  * The reserved range and its side table: every page of a heap
  * (small cells, the cells of large objects, a run's pages) carries the heap's

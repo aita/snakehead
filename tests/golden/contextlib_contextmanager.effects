@@ -1,12 +1,12 @@
 [../../stdlib/contextlib.py]
 _GeneratorContextManager.__init__: noraise; noalloc
-_GeneratorContextManager.__enter__: may raise ValueError, KeyError, TypeError, IndexError, RuntimeError, BaseException; may allocate: line 50 resumes a generator, which may do anything
-_GeneratorContextManager.__exit__: may raise ValueError, RuntimeError, BaseException, KeyError, TypeError, IndexError; may allocate: line 57 calls _GeneratorContextManager._finish, which resumes a generator, which may do anything (line 94)
-_GeneratorContextManager._finish: may raise ValueError, KeyError, TypeError, IndexError, RuntimeError, BaseException; may allocate: line 94 resumes a generator, which may do anything
+_GeneratorContextManager.__enter__: may raise ValueError, KeyError, TypeError, IndexError, RuntimeError, BaseException; may allocate: line 51 resumes a generator, which may do anything
+_GeneratorContextManager.__exit__: may raise ValueError, RuntimeError, BaseException, KeyError, TypeError, IndexError; may allocate: line 58 calls _GeneratorContextManager._finish, which resumes a generator, which may do anything (line 95)
+_GeneratorContextManager._finish: may raise ValueError, KeyError, TypeError, IndexError, RuntimeError, BaseException; may allocate: line 95 resumes a generator, which may do anything
 _GeneratorContextManagerNone.__init__: noraise; noalloc
-_GeneratorContextManagerNone.__enter__: may raise ValueError, KeyError, TypeError, IndexError, RuntimeError, BaseException; may allocate: line 112 resumes a generator, which may do anything
-_GeneratorContextManagerNone.__exit__: may raise ValueError, RuntimeError, BaseException, KeyError, TypeError, IndexError; may allocate: line 121 calls _GeneratorContextManagerNone._finish, which resumes a generator, which may do anything (line 158)
-_GeneratorContextManagerNone._finish: may raise ValueError, KeyError, TypeError, IndexError, RuntimeError, BaseException; may allocate: line 158 resumes a generator, which may do anything
+_GeneratorContextManagerNone.__enter__: may raise ValueError, KeyError, TypeError, IndexError, RuntimeError, BaseException; may allocate: line 113 resumes a generator, which may do anything
+_GeneratorContextManagerNone.__exit__: may raise ValueError, RuntimeError, BaseException, KeyError, TypeError, IndexError; may allocate: line 122 calls _GeneratorContextManagerNone._finish, which resumes a generator, which may do anything (line 159)
+_GeneratorContextManagerNone._finish: may raise ValueError, KeyError, TypeError, IndexError, RuntimeError, BaseException; may allocate: line 159 resumes a generator, which may do anything
 [contextlib_contextmanager.py]
 _contextmanager_tag_2: noraise; may allocate: line 13 is a generator, whose call allocates its frame
 tag: noraise; may allocate: line 14 creates a generator, which allocates its frame

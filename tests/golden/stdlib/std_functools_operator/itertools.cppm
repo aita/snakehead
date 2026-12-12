@@ -46,7 +46,7 @@ template <class T> snakehead::list<T> _take(snakehead::Iterator<T>* it);
 
 export namespace snk::itertools {
 
-// L78: def accumulate[T: (int, float, str)](iterable: Iterable[T], func: Callable[[T, T], T] | None = None, *, initial: T | None = None) -> Iterator[T]:
+// L79: def accumulate[T: (int, float, str)](iterable: Iterable[T], func: Callable[[T, T], T] | None = None, *, initial: T | None = None) -> Iterator[T]:
 // Running totals (with +, or func), starting from initial when it is given.
 // A generator: a state machine on the heap; `state` says where next() resumes.
 template <class T>
@@ -76,7 +76,7 @@ struct accumulate final : snakehead::Generator<T, snakehead::NoneType, snakehead
                std::variant<T, std::monostate> initial = std::variant<T,
                std::monostate>{std::in_place_index<1>});
 
-    // L90: for: the body, to its next yield (false when it ends)
+    // L91: for: the body, to its next yield (false when it ends)
     bool body_1(T& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
@@ -103,13 +103,13 @@ template <class T> accumulate<T>::accumulate(snakehead::Iterator<T>* iterable,
 {
 }
 
-// L90: for: the body, to its next yield (false when it ends)
+// L91: for: the body, to its next yield (false when it ends)
 template <class T> bool accumulate<T>::body_1(T& out)
 {
     switch (tstate_1) {
     case 0:
         while (generator_1->next(element)) {
-            // L91: total = total + element if func is None else func(total, element)
+            // L92: total = total + element if func is None else func(total, element)
             if (func == nullptr) {
                 value_1 = total + element;
             } else {
@@ -121,7 +121,7 @@ template <class T> bool accumulate<T>::body_1(T& out)
                 value_1 = result_1;
             }
             total = value_1;
-            // L92: yield total
+            // L93: yield total
             out = total;
             tstate_1 = 1;
             return true;
@@ -164,7 +164,7 @@ template <class T> bool accumulate<T>::snk_h_step(T& out)
             }
             total = first[0];
         }
-        // L89: yield total
+        // L90: yield total
         out = total;
         state = 1;
         return true;
@@ -173,7 +173,7 @@ template <class T> bool accumulate<T>::snk_h_step(T& out)
             state = -1;
             return snakehead::raised_out(this);
         }
-        // L90: for element in it:
+        // L91: for element in it:
         generator_1 = it;
     case 2:;
         if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); }, [] {})) {
@@ -246,18 +246,18 @@ template <class T> const snakehead::Descriptor accumulate<T>::descriptor{"accumu
 
 namespace snk::itertools {
 
-// L293: def _take[T](it: Iterator[T]) -> list[T]:
+// L294: def _take[T](it: Iterator[T]) -> list[T]:
 template <class T> snakehead::list<T> _take(snakehead::Iterator<T>* it)
 {
     SNK_LIB_FRAME(snakehead::list<T>);
     T x;
-    // L294: for x in it:
+    // L295: for x in it:
     //           return [x]
     snakehead::Iterator<T>* generator_1 = it;
     while (generator_1->next(x)) {
         return snakehead::list<T>{x};
     }
-    SNK_CHECK(294);
+    SNK_CHECK(295);
     return snakehead::list<T>();
 }
 

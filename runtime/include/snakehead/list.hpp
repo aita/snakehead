@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 // snakehead::list<T>: a handle to a list on the script heap. Copying the handle copies
 // the reference, as assigning a list does in Python. `xs[i]` takes Python's
 // negative indexes and faults when out of range; where the compiler proves the

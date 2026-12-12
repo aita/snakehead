@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Run at startup when the support package (cpython-compat/) is on PYTHONPATH: a Snakehead
 program's ``concurrent.futures.InterpreterPoolExecutor`` behaves as compiled
 (_snakehead_futures.py, the support package's snakehead.futures), on CPython 3.14 and before it.

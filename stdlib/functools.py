@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT AND PSF-2.0
 """functools: reduce.
 
 Not yet (COMPILER.md, Not yet): partial (its type is the function's minus the arguments given:

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 // snakehead::str and text output: str's methods, print(), repr in Python's spelling,
 // f-string pieces. A str is immutable UTF-8 in a heap object, which also keeps
 // its length in code points: indexes and lengths are in code points, as in

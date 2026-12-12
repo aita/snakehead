@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """statistics (tier 2): median_low, median_high, mode, multimode and fmean.
 
 CPython 3.14's results and messages, with StatisticsError (a ValueError). The functions that

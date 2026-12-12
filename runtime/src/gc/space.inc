@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 /*
  * The reserved range and its side table (gc.hpp): part of gc.cpp,
  * which includes it (one translation unit, as Snakehead's build takes the

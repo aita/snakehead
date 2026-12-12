@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* snakehead.ffi's C++ (Semantic.Ffi; COMPILER.md, "snakehead.ffi"): for each module that cffi
    generates and a module imports, how its C functions are reached and a wrapper per function,
    in the importing module's namespace before its functions.

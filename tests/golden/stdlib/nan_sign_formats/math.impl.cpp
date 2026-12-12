@@ -37,7 +37,7 @@ import snakehead;
 
 namespace snk::math {
 
-// L357: def copysign(x: float, y: float, /) -> float:
+// L358: def copysign(x: float, y: float, /) -> float:
 // The magnitude of x with the sign of y.
 double copysign(double x, double y)
 {
@@ -48,16 +48,16 @@ double copysign(double x, double y)
 void snk_h_top()
 {
     SNK_LIB_FRAME(void);
-    // L44: inf: Final = float("inf")
+    // L45: inf: Final = float("inf")
     double tmp_1 = snakehead::parse_float("inf");
-    SNK_CHECK(44);
+    SNK_CHECK(45);
     ::snk::math::inf = tmp_1;
-    SNK_CHECK(44);
-    // L45: nan: Final = float("nan")
+    SNK_CHECK(45);
+    // L46: nan: Final = float("nan")
     double tmp_2 = snakehead::parse_float("nan");
-    SNK_CHECK(45);
+    SNK_CHECK(46);
     ::snk::math::nan = tmp_2;
-    SNK_CHECK(45);
+    SNK_CHECK(46);
 }
 
 // The module's initialisation (../../stdlib/math.py's top): it runs once, at the first import of the module (again after one that raised).

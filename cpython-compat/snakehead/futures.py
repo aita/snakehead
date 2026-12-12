@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """The jobs of a Snakehead program under CPython (SPEC.md 5.3, J1 and J2):
 ``concurrent.futures.InterpreterPoolExecutor`` as Snakehead runs it, on threads.
 

@@ -31,7 +31,7 @@ import snakehead;
 
 export namespace snk::string {
 
-// L32: def capwords(s: str, sep: str | None = None) -> str:
+// L33: def capwords(s: str, sep: str | None = None) -> str:
 // s split by sep (by runs of whitespace when it is None), each word capitalized, joined by
 // sep (a space when it is None or empty).
 snakehead::str capwords(snakehead::str s, std::variant<snakehead::str,

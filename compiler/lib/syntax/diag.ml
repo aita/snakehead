@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* Located errors, shared by every pass. *)
 
 exception Error of Ast.loc * string

@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* The hand-written lexer: indentation (INDENT, DEDENT, NEWLINE), implicit line
    joining inside brackets, numbers, strings with their escapes, and f-strings,
    whose replacement fields are parsed as expressions by the [parse_expr] Parse gives

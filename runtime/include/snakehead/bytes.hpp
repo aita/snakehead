@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 // snakehead::bytes and snakehead::bytearray. A bytes is immutable, one heap object laid out as a
 // str is: the header with the length, then the bytes and a NUL (a C API may take them as a
 // `const char*`, as snakehead.ffi's `char *` will). A bytearray is a handle to a growable

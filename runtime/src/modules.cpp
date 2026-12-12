@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT AND PSF-2.0
 // Snakehead runtime, modules: random (CPython's MT19937), time's clocks, sys.argv, int().
 //
 // random's generator (struct MT below: init_genrand, init_by_array, the generator step) and

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 /*
  * The shared heap: objects made in the shared space, the cycle that
  * collects it (its roots, the regions' marks it waits for, its barriers W1 to

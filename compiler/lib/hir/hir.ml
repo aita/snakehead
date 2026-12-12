@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* The HIR: the checked program. Names are resolved (locals, fields, methods,
    functions, builtins), calls carry their arguments in parameter order with
    defaults filled in, conversions are explicit, and every statement has a

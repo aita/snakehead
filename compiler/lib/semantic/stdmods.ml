@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* The standard library as Snakehead source: modules shipped with the
    compiler in snakehead/stdlib/, found by the loader as the program's own modules are (their
    directory is the last of the search path, Project) and compiled with the program, so the

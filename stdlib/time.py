@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 # mypy: disable-error-code="empty-body"
 """time: the clocks and sleep(), the runtime's (declared here with @cpp).
 

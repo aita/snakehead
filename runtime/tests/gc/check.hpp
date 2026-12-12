@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 /*
  * A small test runner for the collector's C++ tests (runtime/tests/gc): TEST(name) defines a test, CHECK(e) /
  * CHECK_EQ(a, b) record a failure and go on. main.cpp runs every test, or those

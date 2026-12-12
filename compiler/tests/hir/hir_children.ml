@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* Hir.children, Hir.stmt_exprs and Hir.stmt_blocks reach every operand of every constructor:
    one sample of each constructor, whose operands are distinct leaves, against the operands it
    holds. [expr_tag] and [stmt_tag] match every constructor without a catch-all (warning 8 is an

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 // Snakehead runtime, bytes and bytearray: construction, the methods' work over the bytes,
 // the codecs (UTF-8, ASCII, Latin-1) with CPython's errors, repr() and hash().
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, these are in its global module fragment

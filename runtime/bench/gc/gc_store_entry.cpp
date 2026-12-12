@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 /*
  * The store entry and the load check: what
  * they cost over a plain store and a plain load, in the loop shapes of the

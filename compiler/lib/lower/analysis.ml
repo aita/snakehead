@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* Analyses the lowering needs: side-effect levels (for evaluation order),
    stable expressions, where each local is declared, range()-proven counters,
    and whether a statement always returns. *)

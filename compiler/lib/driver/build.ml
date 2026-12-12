@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* snakehead cpp / build: the generated files, the runtime module (built once per
    toolchain and reused while the runtime is unchanged), the program. *)
 

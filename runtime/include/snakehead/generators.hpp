@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 // Snakehead runtime, generators: the generator and coroutine objects, and the operations on
 // them (close, next, send, throw, yield from, await). Included by core.hpp after the user
 // exceptions, not on its own. The code is core.hpp's, moved here.

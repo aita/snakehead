@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """mypy --strict over the support package, the standard modules Snakehead ships (stdlib/), the
 corpus, the test programs (cases, modules, cycles, expect, escapes, ffi) and the host tests (specification 8,
 3.1: every program Snakehead accepts passes mypy --strict).

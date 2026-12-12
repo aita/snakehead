@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 // Snakehead runtime: interrupts (specification 4.6; interrupt.hpp): the slow path of a safe point,
 // the host's poll callback and the stand-alone program's SIGINT handler.
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, these are in its global module fragment

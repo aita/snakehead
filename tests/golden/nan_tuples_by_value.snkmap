@@ -1,10 +1,10 @@
 snakehead-sourcemap 1
 file math.cppm ../../stdlib/math.py
 file math.impl.cpp ../../stdlib/math.py
-42 52 def sqrt(x: float, /) -> float:
-54 44 inf: Final = float("inf")
-63 45 nan: Final = float("nan")
-70 44 inf: Final = float("inf")
+42 53 def sqrt(x: float, /) -> float:
+54 45 inf: Final = float("inf")
+63 46 nan: Final = float("nan")
+70 45 inf: Final = float("inf")
 file nan_tuples_by_value.cppm nan_tuples_by_value.py
 0 38 main()
 22 8 class Vec(NamedTuple):

@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* The order of a module's definitions in C++ (specification 7.5), which needs a class complete
    before its fields, bases and value uses: Enums and constants first, then classes (a base or a
    value field before its user), then generators (one before a generator that makes it), then

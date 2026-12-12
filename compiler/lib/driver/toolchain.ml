@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* C++ toolchains (specification 7.6): clang++, MSVC, GCC (the header form only) and Emscripten
    (WebAssembly, run by node). The runtime is built once per toolchain as the C++ module `snakehead` (in the header form,
    its sources as ordinary translation units) and reused;

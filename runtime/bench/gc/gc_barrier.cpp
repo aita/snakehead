@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 /*
  * The write barrier's slow path and allocation during a mark: what a store and an allocation cost while a mark is under way, against
  * the same with no mark, on a heap of 10^6 live nodes of

@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* Enums and Flags in C++ (specification 3.4): the enum class and the helpers generated code
    and the runtime call, written out as C++ text. *)
 

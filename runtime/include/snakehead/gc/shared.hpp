@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 /*
  * The shared heap, the store entry and run-time promotion. The collector's part of "any object may be shared; local is the
  * explicit case". Where Snakehead places an allocation (the shared heap from birth,

@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* Types: annotations read into types, unions, type parameters and their bounds, generic
    class instances, what may be a dict key, what a value fits (assignable, expect_ty) and
    matching types with type parameters to infer (unify). *)

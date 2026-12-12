@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """The runtime's own C++ tests (tests/runtime/*.cpp): each built with the runtime's sources and
 the collector (runtime/src/gc) in the header form, then run; a test exits 0 when it passes.
 

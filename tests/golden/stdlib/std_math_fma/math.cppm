@@ -40,11 +40,11 @@ export namespace snk::math {
 inline double inf{};
 inline double nan{};
 
-// L375: def fma(x: float, y: float, z: float, /) -> float:
+// L376: def fma(x: float, y: float, z: float, /) -> float:
 // x * y + z, rounded once.
 double fma(double x, double y, double z);
 
-// L434: def isnan(x: float, /) -> bool:
+// L435: def isnan(x: float, /) -> bool:
 // Whether x is a nan.
 bool isnan(double x);
 

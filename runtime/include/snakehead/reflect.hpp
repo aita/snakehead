@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 // Reflection, step 1 (SPEC.md 3.6, COMPILER.md "Reflection"): fields by name.
 //
 // Once a program reflects at all, every class has a constant member table (TypeTable), which

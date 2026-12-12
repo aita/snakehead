@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 // Snakehead runtime: the test macros of generated code (COMPILER.md "Exceptions (planned)",
 // question 7, decided the return form, the prefix SNK_, a test on a line of its own).
 // Macros only, so a generated module includes this header in its global module fragment (a macro

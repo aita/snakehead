@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* Implicit templates (type inference, COMPILER.md "Inference"; revision 2): the state of
    an inference run of the checker. In such a run an unannotated function is a template the
    checker checks once per tuple of its argument types, from the roots (main, functions whose

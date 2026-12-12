@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 /*
  * Ref<T>: a reference field of a heap object, through which the write barrier
  * goes (gc.hpp). Snakehead's `snakehead::member<T>` is this type. A host's

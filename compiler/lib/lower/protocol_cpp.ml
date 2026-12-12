@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* A Protocol's C++ (COMPILER.md, "Structural types"):
 
    - the Protocol itself, an abstract struct: a pure virtual function per method, and a

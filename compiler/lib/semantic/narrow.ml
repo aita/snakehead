@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* Narrowing: what a test tells of a local or a field where it holds and where it does not
    (`x is not None`, isinstance(x, T) of a union), how a narrowed value is read, and what an
    assignment or a block that may assign undoes. *)

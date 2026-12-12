@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT AND PSF-2.0
 """bisect: bisection on sorted lists, CPython 3.14's algorithm.
 
 The values are compared with < only, as CPython's bisect compares them: the types snakehead.Ordered

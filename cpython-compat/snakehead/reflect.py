@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """snakehead.reflect: fields by name, typed (step 1; specification 3.6).
 
 Under CPython these are ordinary Python. They check what compiled code checks, and raise the

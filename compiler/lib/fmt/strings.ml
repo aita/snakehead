@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* String and number literals as ruff format writes them: double quotes unless that needs more
    escapes, the prefix normalised (u dropped, F and B lowered, R kept), and numbers with lower
    case prefixes and exponents and upper case hex digits. *)

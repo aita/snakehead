@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 // Snakehead runtime, errors: faults, fatal errors, the recovery stack and the context's error
 // state, the depth count, the guards that hide setjmp (try_finally, try_, with_) and the host
 // entries (enter, enter_each, guarded_call, guarded_loop, run_main, run_host). Included by

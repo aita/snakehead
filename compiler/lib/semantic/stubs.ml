@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* Host APIs: the stubs (.pyi) snakehead stubgen writes from a C++ header or module, read into
    the names they define and where their C++ comes from. A definition whose types Snakehead does
    not support yet is left out, with why ([unusable]). *)

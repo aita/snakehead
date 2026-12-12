@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* contextlib's names the compiler knows (C7, SPEC.md 4.2), rewritten on each module right
    after it is parsed, before its imports are resolved:
 

@@ -13,4 +13,4 @@ class _GeneratorContextManagerNone: heap
   def __enter__() -> None: may raise RecursionError, ValueError, KeyError, TypeError, IndexError, RuntimeError, KeyboardInterrupt, BaseException; may allocate
   def __exit__(typ: type[BaseException] | None, value: BaseException | None, traceback: TracebackType | None) -> bool: may raise ValueError, RuntimeError, BaseException, RecursionError, KeyError, TypeError, IndexError, KeyboardInterrupt; may allocate; escapes value, traceback
   def _finish() -> bool: may raise RecursionError, ValueError, KeyError, TypeError, IndexError, RuntimeError, KeyboardInterrupt, BaseException; may allocate
-cpp-interface 6eecdb5af72b0ce3e760bd6d46f04025
+cpp-interface 06002e2f2319c8fffff275a8492ef395

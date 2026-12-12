@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* Interface summaries (specification 7.2, 7.6): what the modules importing a module depend
    on, written beside its .cppm as <module>.snki. Not part of the build cache keys: an object is
    keyed by the interface units (or headers) it reads, Build.deps_of.

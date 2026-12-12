@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 // Jobs (SPEC.md 5.3, J1 and J2), as CPython's concurrent.futures names them:
 // InterpreterPoolExecutor(max_workers).submit(f, *args) runs f(*args) on another thread, on a heap
 // of its own, and gives a snakehead::Future<R>; future.result() waits for it and delivers what f

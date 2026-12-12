@@ -28,36 +28,36 @@ import snakehead;
 
 namespace snk::textwrap {
 
-// L22: def dedent(text: str) -> str:
+// L23: def dedent(text: str) -> str:
 // text without the whitespace every line begins with (tabs and spaces are not equal);
 // lines of whitespace alone become empty.
 snakehead::str dedent(snakehead::str text)
 {
     SNK_LIB_FRAME(snakehead::str);
     snakehead::list<snakehead::str> lines = text.split("\n");
-    SNK_CHECK(25);
-    snakehead::list<snakehead::str> snk_h_comp_28_22;
-    for (snakehead::str snk_h_v_ln_28_22 : lines) {
-        if (snakehead::len(snk_h_v_ln_28_22) != 0 && !snk_h_v_ln_28_22.isspace_()) {
-            snk_h_comp_28_22.append(snk_h_v_ln_28_22);
+    SNK_CHECK(26);
+    snakehead::list<snakehead::str> snk_h_comp_29_22;
+    for (snakehead::str snk_h_v_ln_29_22 : lines) {
+        if (snakehead::len(snk_h_v_ln_29_22) != 0 && !snk_h_v_ln_29_22.isspace_()) {
+            snk_h_comp_29_22.append(snk_h_v_ln_29_22);
         }
     }
-    snakehead::list<snakehead::str> non_blank_lines = snk_h_comp_28_22;
-    // L29: l1 = min(non_blank_lines) if non_blank_lines else ""
+    snakehead::list<snakehead::str> non_blank_lines = snk_h_comp_29_22;
+    // L30: l1 = min(non_blank_lines) if non_blank_lines else ""
     snakehead::str value_1;
     if (snakehead::len(non_blank_lines) != 0) {
         snakehead::str tmp_1 = snakehead::list_min(non_blank_lines);
-        SNK_CHECK(29);
+        SNK_CHECK(30);
         value_1 = tmp_1;
     } else {
         value_1 = "";
     }
     snakehead::str l1 = value_1;
-    // L30: l2 = max(non_blank_lines) if non_blank_lines else ""
+    // L31: l2 = max(non_blank_lines) if non_blank_lines else ""
     snakehead::str value_2;
     if (snakehead::len(non_blank_lines) != 0) {
         snakehead::str tmp_2 = snakehead::list_max(non_blank_lines);
-        SNK_CHECK(30);
+        SNK_CHECK(31);
         value_2 = tmp_2;
     } else {
         value_2 = "";
@@ -67,16 +67,16 @@ snakehead::str dedent(snakehead::str text)
     while (margin < snakehead::len(l1) && l1[margin] == l2[margin] && snakehead::str(" \t").contains(l1[margin])) {
         margin += 1;
     }
-    // L36: return "\n".join([ln[margin:] if not ln.isspace() else "" for ln in lines])
-    snakehead::list<snakehead::str> snk_h_comp_36_21;
-    for (snakehead::str snk_h_v_ln_36_21 : lines) {
-        snk_h_comp_36_21.append(!snk_h_v_ln_36_21.isspace_() ? snk_h_v_ln_36_21.slice(margin,
-                                                                                      snakehead::len(snk_h_v_ln_36_21)) : "");
+    // L37: return "\n".join([ln[margin:] if not ln.isspace() else "" for ln in lines])
+    snakehead::list<snakehead::str> snk_h_comp_37_21;
+    for (snakehead::str snk_h_v_ln_37_21 : lines) {
+        snk_h_comp_37_21.append(!snk_h_v_ln_37_21.isspace_() ? snk_h_v_ln_37_21.slice(margin,
+                                                                                      snakehead::len(snk_h_v_ln_37_21)) : "");
     }
-    return snakehead::str("\n").join(snk_h_comp_36_21);
+    return snakehead::str("\n").join(snk_h_comp_37_21);
 }
 
-// L39: def indent(text: str, prefix: str, predicate: Callable[[str], bool] | None = None) -> str:
+// L40: def indent(text: str, prefix: str, predicate: Callable[[str], bool] | None = None) -> str:
 // prefix added to the lines of text for which predicate is true (by default, the lines
 // that are not whitespace alone).
 snakehead::str indent(snakehead::str text, snakehead::str prefix,
@@ -85,14 +85,14 @@ snakehead::str indent(snakehead::str text, snakehead::str prefix,
     SNK_LIB_FRAME(snakehead::str);
     snakehead::list<snakehead::str> prefixed_lines;
     for (snakehead::str line : text.splitlines(true)) {
-        // L44: if (not line.isspace()) if predicate is None else predicate(line):
+        // L45: if (not line.isspace()) if predicate is None else predicate(line):
         //          prefixed_lines.append(prefix)
         bool value_1;
         if (predicate == nullptr) {
             value_1 = !line.isspace_();
         } else {
             bool result_1 = predicate(line);
-            SNK_CHECK(44);
+            SNK_CHECK(45);
             value_1 = result_1;
         }
         if (value_1) {

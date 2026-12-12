@@ -22,55 +22,55 @@ import snakehead;
 
 namespace snk::time {
 
-// L17: def perf_counter() -> float:
+// L18: def perf_counter() -> float:
 // The monotonic clock, in seconds: for measuring intervals.
 double perf_counter()
 {
     return snakehead::time::perf_counter();
 }
 
-// L23: def perf_counter_ns() -> int:
+// L24: def perf_counter_ns() -> int:
 // perf_counter() in nanoseconds.
 snakehead::Int perf_counter_ns()
 {
     return snakehead::time::perf_counter_ns();
 }
 
-// L29: def monotonic() -> float:
+// L30: def monotonic() -> float:
 // The monotonic clock, in seconds (perf_counter's).
 double monotonic()
 {
     return snakehead::time::perf_counter();
 }
 
-// L35: def monotonic_ns() -> int:
+// L36: def monotonic_ns() -> int:
 // monotonic() in nanoseconds.
 snakehead::Int monotonic_ns()
 {
     return snakehead::time::perf_counter_ns();
 }
 
-// L41: def time() -> float:
+// L42: def time() -> float:
 // The system clock: seconds since the epoch.
 double time()
 {
     return snakehead::time::time();
 }
 
-// L47: def time_ns() -> int:
+// L48: def time_ns() -> int:
 // time() in nanoseconds.
 snakehead::Int time_ns()
 {
     return snakehead::time::time_ns();
 }
 
-// L53: def sleep(secs: int | float, /) -> None:
+// L54: def sleep(secs: int | float, /) -> None:
 // Block for secs seconds.
 void sleep(std::variant<double, snakehead::Int> secs)
 {
     SNK_LIB_FRAME(void);
     snakehead::time::sleep(secs);
-    SNK_CHECK(53);
+    SNK_CHECK(54);
 }
 
 }  // namespace snk::time

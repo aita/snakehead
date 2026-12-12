@@ -1,24 +1,24 @@
 snakehead-sourcemap 1
 file functools.cppm ../../stdlib/functools.py
-39 21 def reduce[T](function: Callable[[T, T], T], iterable: Iterable[T], /, *args: T) -> T:
-43 26 if len(args) > 1:
-45 27 raise TypeError(f"reduce() takes at most 3 arguments ({len(args) + 2} given)")
-48 28 it = iter(iterable)
-50 29 if len(args) == 1:
-51 30 value = args[0]
-53 32 first = _take(it)
-55 33 if len(first) == 0:
-57 34 raise TypeError("reduce() of empty iterable with no initial value")
-60 35 value = first[0]
-65 36 for element in it:
-68 37 value = function(value, element)
-72 36 for element in it:
-73 38 return value
-81 41 def _take[T](it: Iterable[T]) -> list[T]:
-87 42 for x in it:
-89 43 return [x]
-91 42 for x in it:
-92 44 return []
+39 22 def reduce[T](function: Callable[[T, T], T], iterable: Iterable[T], /, *args: T) -> T:
+43 27 if len(args) > 1:
+45 28 raise TypeError(f"reduce() takes at most 3 arguments ({len(args) + 2} given)")
+48 29 it = iter(iterable)
+50 30 if len(args) == 1:
+51 31 value = args[0]
+53 33 first = _take(it)
+55 34 if len(first) == 0:
+57 35 raise TypeError("reduce() of empty iterable with no initial value")
+60 36 value = first[0]
+65 37 for element in it:
+68 38 value = function(value, element)
+72 37 for element in it:
+73 39 return value
+81 42 def _take[T](it: Iterable[T]) -> list[T]:
+87 43 for x in it:
+89 44 return [x]
+91 43 for x in it:
+92 45 return []
 file functools.impl.cpp ../../stdlib/functools.py
 file functools_reduce_initial.cppm functools_reduce_initial.py
 0 34 main()

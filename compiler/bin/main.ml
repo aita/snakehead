@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* The Snakehead command: check, cpp, build, run, symbolize (specification 7.6). *)
 
 let usage =

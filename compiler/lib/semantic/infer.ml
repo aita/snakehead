@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* Type inference (COMPILER.md, "Inference"; the design is, revision 2). It
    fills the hints a program leaves out (parameters, results, locals and fields bound to [],
    {}, set() or None, PEP 695 type parameters of functions called with several types) in the

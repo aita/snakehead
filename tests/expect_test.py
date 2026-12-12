@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Programs that must stop with a given message (runtime checks that CPython has no twin of).
 
 Each tests/expect/*/*.py starts with `# expect: TEXT`: built with Snakehead (its directory's

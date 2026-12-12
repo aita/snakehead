@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 // The Snakehead runtime as the C++ module `snakehead`: generated code writes
 // `import snakehead;` instead of `#include "snakehead/snakehead.hpp"`.
 //

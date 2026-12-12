@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Rejects (specification 8): each file in tests/rejects starts with
 
     # error: LINE:COL: text

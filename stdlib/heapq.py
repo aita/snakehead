@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT AND PSF-2.0
 """heapq: heap queue functions on lists, CPython 3.14's algorithm.
 
 The values are compared with < only, as CPython's heapq compares them: the types snakehead.Ordered

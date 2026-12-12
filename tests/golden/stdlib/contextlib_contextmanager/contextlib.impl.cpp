@@ -41,14 +41,14 @@ import snakehead;
 
 namespace snk::contextlib {
 
-// L107: def __init__(self, gen: Generator[None, None, None]) -> None:
+// L108: def __init__(self, gen: Generator[None, None, None]) -> None:
 void GeneratorContextManagerNone_::init_(snakehead::Generator<snakehead::NoneType,
                                          snakehead::NoneType, snakehead::NoneType>* gen)
 {
     this->gen = snakehead::shaded(gen);
 }
 
-// L110: def __enter__(self) -> None:
+// L111: def __enter__(self) -> None:
 void GeneratorContextManagerNone_::enter_()
 {
     SNK_LIB_FRAME(void);
@@ -56,18 +56,18 @@ void GeneratorContextManagerNone_::enter_()
         [&] {
             SNK_LIB_FRAME(void);
             snakehead::next_or_stop(gen);
-            SNK_CHECK(112);
+            SNK_CHECK(113);
         },
         snakehead::except<snakehead::StopIteration>([&](snakehead::StopIteration*) {
             SNK_LIB_FRAME(void);
-            // L114: raise RuntimeError("generator didn't yield") from None
+            // L115: raise RuntimeError("generator didn't yield") from None
             SNK_RAISE(snakehead::with_cause(snakehead::exception_with<snakehead::RuntimeError>(snakehead::box(snakehead::str("generator didn't yield"))), nullptr),
-                      114);
+                      115);
         }));
     SNK_PASS
 }
 
-// L116: def __exit__(self, typ: type[BaseException] | None, value: BaseException | None, traceback: TracebackType | None) -> bool:
+// L117: def __exit__(self, typ: type[BaseException] | None, value: BaseException | None, traceback: TracebackType | None) -> bool:
 bool GeneratorContextManagerNone_::exit_(const snakehead::Descriptor*,
                                          snakehead::BaseException* value,
                                          snakehead::Traceback* traceback)
@@ -76,16 +76,16 @@ bool GeneratorContextManagerNone_::exit_(const snakehead::Descriptor*,
     bool result = false;
     bool returning = false;
     if (value == nullptr) {
-        // L121: return self._finish()
+        // L122: return self._finish()
         bool _finish_1 = _finish();
-        SNK_CHECK(121);
+        SNK_CHECK(122);
         return _finish_1;
     }
     snakehead::try_(
         [&] {
             SNK_LIB_FRAME(void);
             snakehead::throw_into(gen, value);
-            SNK_CHECK(123);
+            SNK_CHECK(124);
         },
         snakehead::except<snakehead::StopIteration>([&](snakehead::StopIteration* exc) {
             result = !snakehead::same_object(exc, value);
@@ -106,14 +106,14 @@ bool GeneratorContextManagerNone_::exit_(const snakehead::Descriptor*,
                 returning = true;
                 return;
             }
-            // L140: raise
+            // L141: raise
             snakehead::raise(exc);
             SNK_PASS
         }),
         snakehead::except<snakehead::BaseException>([&](snakehead::BaseException* exc) {
             SNK_LIB_FRAME(void);
             if (!snakehead::same_object(exc, value)) {
-                // L147: raise
+                // L148: raise
                 snakehead::raise(exc);
                 SNK_PASS
             }
@@ -127,20 +127,20 @@ bool GeneratorContextManagerNone_::exit_(const snakehead::Descriptor*,
     snakehead::try_(
         [&] {
             SNK_LIB_FRAME(void);
-            // L151: raise RuntimeError("generator didn't stop after throw()")
+            // L152: raise RuntimeError("generator didn't stop after throw()")
             SNK_RAISE(snakehead::exception_with<snakehead::RuntimeError>(snakehead::box(snakehead::str("generator didn't stop after throw()"))),
-                      151);
+                      152);
         },
         snakehead::finally([&] {
             SNK_LIB_FRAME(void);
             snakehead::close_by_hand(gen);
-            SNK_CHECK(153);
+            SNK_CHECK(154);
         }));
     SNK_PASS
     return result;
 }
 
-// L155: def _finish(self) -> bool:
+// L156: def _finish(self) -> bool:
 // __exit__ of a body that raised nothing: the generator must end after its yield.
 bool GeneratorContextManagerNone_::_finish()
 {
@@ -151,7 +151,7 @@ bool GeneratorContextManagerNone_::_finish()
         [&] {
             SNK_LIB_FRAME(void);
             snakehead::next_or_stop(gen);
-            SNK_CHECK(158);
+            SNK_CHECK(159);
         },
         snakehead::quiet(snakehead::except<snakehead::StopIteration>([&](snakehead::StopIteration*) {
             result = false;
@@ -163,14 +163,14 @@ bool GeneratorContextManagerNone_::_finish()
     snakehead::try_(
         [&] {
             SNK_LIB_FRAME(void);
-            // L162: raise RuntimeError("generator didn't stop")
+            // L163: raise RuntimeError("generator didn't stop")
             SNK_RAISE(snakehead::exception_with<snakehead::RuntimeError>(snakehead::box(snakehead::str("generator didn't stop"))),
-                      162);
+                      163);
         },
         snakehead::finally([&] {
             SNK_LIB_FRAME(void);
             snakehead::close_by_hand(gen);
-            SNK_CHECK(164);
+            SNK_CHECK(165);
         }));
     SNK_PASS
     return result;

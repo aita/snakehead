@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """The driver under CPython (bintrees_run.cpp is the compiled one): the same calls and output;
 CPython's own collector runs as it likes.
 

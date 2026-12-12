@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* How the lowering will write a checked program's C++, where a restriction depends on it:
    decided here on the HIR, read by the restrictions (Restrictions.program rejects what the
    lowering cannot write) and by the lowering itself, so that the two cannot disagree. The

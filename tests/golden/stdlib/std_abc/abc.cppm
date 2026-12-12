@@ -18,7 +18,7 @@ import snakehead;
 
 export namespace snk::abc {
 
-// L14: class ABC:
+// L15: class ABC:
 // The base of abstract classes: its subclasses' abstract methods must be implemented
 // before they are instantiated.
 struct ABC : snakehead::Object {
@@ -28,7 +28,7 @@ struct ABC : snakehead::Object {
     void trace_fields(snakehead::Tracer&) const;
 };
 
-// L19: def abstractmethod[F](funcobj: F, /) -> F:
+// L20: def abstractmethod[F](funcobj: F, /) -> F:
 // A decorator marking an abstract method.
 template <class F> F abstractmethod(F funcobj)
 {

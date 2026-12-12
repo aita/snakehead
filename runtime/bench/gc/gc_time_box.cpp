@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 /*
  * The collector in time boxes (S2): collect_until() at frame boundaries,
  * a box of 1 ms, over heaps of 10^4, 10^5 and 10^6 live objects. Reports, per

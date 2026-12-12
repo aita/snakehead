@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* The whole-program facts a function's lowering reads (B6, the disk cache of checked
    state).
 

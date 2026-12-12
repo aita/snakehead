@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Build and run the collector's C++ tests (``snakehead/runtime/tests/gc``): one executable of the
 collector's source (``snakehead/runtime/src/gc/gc.cpp``, with its debug checks and its mutants on), the
 runner (``main.cpp``, ``check.hpp``) and the tests, on the standard library alone.

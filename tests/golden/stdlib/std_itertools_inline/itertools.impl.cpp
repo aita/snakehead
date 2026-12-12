@@ -55,7 +55,7 @@ bool count::snk_h_step(snakehead::Int& out)
     case 0:
         n = start;
         while (true) {
-            // L50: yield n
+            // L51: yield n
             out = n;
             state = 1;
             return true;

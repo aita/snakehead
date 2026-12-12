@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Compile-time warnings: each tests/warnings/NAME.py checked prints, on stderr, exactly what
 tests/warnings/NAME.expected holds (Syntax.Diag's warnings of code that differs, or may differ,
 from CPython, and the checker's other warnings), and so does tests/warnings/DIR/NAME.py, a case

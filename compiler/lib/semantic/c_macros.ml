@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* The preprocessor macros the generated C++ meets, one name each: written by
    tools/gen_c_macros.sh (Linux and the MSVC CRT with the Windows SDK; not macOS); do not edit.
    Names.cpp escapes a Python name found here. *)

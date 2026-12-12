@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 /*
  * The collector's allocation fast path, in ns per object: allocate() and adopt()
  * of a 32-byte object with no finalizer, in batches between whole collections

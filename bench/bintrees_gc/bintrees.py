@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT AND BSD-3-Clause
 """binary-trees driven by a host, so that the collector runs: the driver (bintrees_run.cpp;
 run.py under CPython) calls `one` once per tree and takes a collector step after each call,
 at script depth 0, as an engine does between frames.

@@ -28,12 +28,12 @@ import snakehead;
 
 export namespace snk::textwrap {
 
-// L22: def dedent(text: str) -> str:
+// L23: def dedent(text: str) -> str:
 // text without the whitespace every line begins with (tabs and spaces are not equal);
 // lines of whitespace alone become empty.
 snakehead::str dedent(snakehead::str text);
 
-// L39: def indent(text: str, prefix: str, predicate: Callable[[str], bool] | None = None) -> str:
+// L40: def indent(text: str, prefix: str, predicate: Callable[[str], bool] | None = None) -> str:
 // prefix added to the lines of text for which predicate is true (by default, the lines
 // that are not whitespace alone).
 snakehead::str indent(snakehead::str text, snakehead::str prefix,

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Golden C++ (specification 8): the generated files for small programs that
 each exercise one part of the lowering (tests/cases: integers, evaluation order,
 errors, generators, classes, locals, visibility), the host API tests and the programs

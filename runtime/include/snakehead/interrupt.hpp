@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 // Snakehead runtime, interrupts (specification 4.6, C8): KeyboardInterrupt raised at the
 // next safe point of the running script: a loop's back edge (once per block of steps in a
 // strip-mined range loop) or the entry of a function on a cycle of calls. Included by core.hpp

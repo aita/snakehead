@@ -5,13 +5,13 @@ $init: may raise ValueError; noalloc
 _is_id_start: noraise; noalloc
 _is_id_cont: noraise; noalloc
 Template.__init__: noraise; noalloc
-Template._invalid: may raise ValueError; may allocate: line 71 allocates a str
-Template._match: may raise IndexError; may allocate: line 87 allocates a str
-Template._substitute: may raise IndexError, ValueError, KeyError; may allocate: line 108 allocates a list
-Template.substitute: may raise IndexError, ValueError, KeyError; may allocate: line 138 allocates a dict
-Template.safe_substitute: may raise IndexError, ValueError, KeyError; may allocate: line 144 allocates a dict
-Template.is_valid: may raise IndexError; may allocate: line 155 calls Template._match, which allocates a str (line 87)
-Template.get_identifiers: may raise IndexError; may allocate: line 163 allocates a list
+Template._invalid: may raise ValueError; may allocate: line 72 allocates a str
+Template._match: may raise IndexError; may allocate: line 88 allocates a str
+Template._substitute: may raise IndexError, ValueError, KeyError; may allocate: line 109 allocates a list
+Template.substitute: may raise IndexError, ValueError, KeyError; may allocate: line 139 allocates a dict
+Template.safe_substitute: may raise IndexError, ValueError, KeyError; may allocate: line 145 allocates a dict
+Template.is_valid: may raise IndexError; may allocate: line 156 calls Template._match, which allocates a str (line 88)
+Template.get_identifiers: may raise IndexError; may allocate: line 164 allocates a list
 [type_checking_reads.py]
 root: may raise NameError, ValueError, OverflowError; noalloc
 is_template: may raise NameError; noalloc
