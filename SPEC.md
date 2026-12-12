@@ -955,15 +955,36 @@ Each is tested against a mock host first (`tests/hosts`).
 
 ## 11. Open questions
 
-1. **[Decided]** Automatic big integers: yes, with machine integers where a range is proven (3.3).
-2. **[Decided]** How the fixed-width types are defined in the Python support package: subclasses of `int` and `float`, storing explicit and checked (3.3). The integer ones wrap instead of checking, and their operators keep the type (3.3).
-3. **Done** Symbolising WebAssembly fault reports in the build driver: `snakehead run` and `snakehead symbolize` (4.8); inside a shipped web build, with the web export.
-4. GCC and macOS: revisit when needed.
-5. **[Open]** Code loaded into a shipped program after it is built: whether, and how it is sandboxed.
-6. **[Decided]** `Any`: allowed where written, narrowed before use, mypy `--strict` as the baseline (3.1, 3.2).
-7. **[Decided]** The four rows settled later: CPython 3.14 alone is the reference and N8 is replaced (3.1); row 6 replaces (4.2); row 21 is withdrawn, and the `AttributeError` item 6 is the specification (4.2); row 20's order applies to the reflective faults of 3.6 (4.3). And: `id()` of a value struct joins 8.1; `vars()` lists fields in assignment order (4.2); `dict` and `set` use CPython 3.14's table algorithm (4.2); two new entries in `gc/` (3.3, 5.2 A8); `dict`, `set`, `list` and `str` are Snakehead's and a host may use them (5); the whole of 4.3's table (the rows that are not matched raise an ordinary exception or compute by value; a fatal error is left only in rows 17 and 18, until their step of 3.6).
-8. **[Proposed]** What is left to this text and is still a proposal, each marked where it stands: the size above which a request raises `MemoryError` and the low-memory warning (4.3); the host API that interrupts a script and a script that swallows the interrupt (4.6); where collector-time closes run and what they may call, what "ends normally" covers, and the closes at a host's shutdown (5.2 A8); what "proves" means for `typing.cast` and which types `snakehead.narrow` takes (3.4); the number, order and operands of `__eq__` / `__hash__` / `__lt__` calls in sequences and sorts (4.2; among keys of equal hash it is decided); `break` / `continue` inside a `finally` (4.2); which host virtuals propagate (5.2 B5); section 8's sentence on allowed differences. Also proposed here: `sys.exception()` and the supported part of `traceback` (4.2); the exit status and the report of a fatal error (4.4, 4.8); a big integer as an ordinary object of the one heap (3.3; freeing it at once is decided); the generated C++ line in a report (7.5); the messages of the exceptions 4.3's table adds, and the places beyond the decided rows where a nan is compared by value (4.3, rows 8a and 21); a narrowed read under `@noraise` (4.5); the rules of finding 16 of the first review (3.1, 3.3, 4.2, 4.4, 4.5, 4.8, 5.1). What has since been decided is in item 7: the table of 4.3, the order of `__eq__` calls among equal hashes, the two entries of `gc/`; how one exception object reaches several waiters (9.4 C6, (a): one object raised at each waiter in the scheduler's order).
-9. **[Open]** Threads and jobs (5.3): collecting the shared heap (T5), the collectors' common API (C2) and the code they share (C3), the part of `threading` the subset takes, assignment to a module global in a job (J4), and catching some races (4.4). `@inline` and `@pure` (4.5); what `SystemExit` asks of a host (9.4 C2); the messages of the exceptions 4.3's table adds (proposed there); `RecursionError` under `@noraise` (4.5); an `Any` nobody wrote, for `int ** int` and `args` (3.1, 4.2, against 3.2); how a container a host holds calls a user `__eq__` / `__hash__` (5).
+Every point of this text that is not decided, once each, by where it stands. **[Open]** points have no answer yet; **[Proposed]** points have one that nobody has confirmed. The text at the place named is the statement; a line here only finds it.
+
+**Open**
+
+- 3.1: the type of `x ** n` where the sign of `n` is not known when compiling: an `Any` nobody wrote, against 3.2 (also `BaseException.args`, 4.2).
+- 3.4: `hash()` of a `str`.
+- 4.2, 9.4 C2: what a `SystemExit` that leaves a task, or reaches a host entry, asks of the host.
+- 4.4: catching some data races.
+- 4.5: `RecursionError` under `@noraise`; `@inline` and `@pure`.
+- 5, 5.2 B13 to B16: how a container a host holds calls a user `__eq__` / `__hash__` that may raise; what host-side operations do with a nan key (B15).
+- 5.3: collecting the shared heap (T5); the collectors' common API (C2) and the code they share (C3); the part of `threading` and `concurrent.futures` the subset takes; assignment to a module global in a job (J4).
+- Code loaded into a shipped program after it is built: whether, and how it is sandboxed.
+- GCC and macOS: revisit when needed.
+
+**Proposed**
+
+- 3.1: what "CPython 3.14" means (64-bit, default flags); the type of `int ** int` for a proven sign.
+- 3.3: interval arithmetic in the range rules (rule 2); a big integer as an ordinary object of the one heap.
+- 3.4: what "proves" means for `typing.cast`; which types `snakehead.narrow` takes.
+- 4.2: the `as` name of an `except` clause after the clause; `sys.exception()`; the supported part of `traceback`; `contextlib` as a module written in Snakehead; `break` / `continue` / `return` inside a `finally`; the number, order and operands of `__eq__` / `__hash__` / `__lt__` calls in sequences and sorts (among keys of equal hash it is decided); reading `AttributeError.obj` and `.name` (with 5.1).
+- 4.3: a change by another thread seen after a synchronisation point; how module code and `stdlib/` count towards the recursion depth; the size above which a request raises `MemoryError`, and the low-memory warning; the messages of the exceptions the table adds; the places beyond the decided rows where a nan is compared by value (row 8a); row 11's other uses; a float an `f32` field would round (row 21); the two kinds of reflective fault.
+- 4.4, 4.8: the output before a fatal error; its exit status and report; stdout flushed before a report; a build shipped without its source map.
+- 4.5: an override keeps the claim; a narrowed read under `@noraise`.
+- 4.6: the host API that interrupts a script; a script that swallows the interrupt.
+- 5.1: that the list of escaping operands is complete; the budget and the first scope of the analysis.
+- 5.2: a handle released on a foreign thread, and `request_interrupt()` from any thread (I4); where collector-time closes run and what they may call, what "ends normally" covers, and the closes at a host's shutdown (A8); which host virtuals propagate (B5).
+- 5.3: synchronisation points (T3); what is per thread and what is shared (T4); handles released on any thread (T6); a global of a type that cannot be sent, in a job (J3).
+- 7.5: the generated C++ line in a report.
+- 8.1: a warning at each read of a module global in a job (the table's row 16).
+- 9, 9.2, 9.4 C2, 9.5 S3: descriptors reachable by name through the host API; one description per host function or class; where a host error's message is written; registration output.
 
 ## 12. Not in scope now
 
