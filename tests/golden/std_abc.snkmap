@@ -1,8 +1,8 @@
 snakehead-sourcemap 1
 file abc.cppm ../../stdlib/abc.py
-24 15 class ABC:
-33 20 def abstractmethod[F](funcobj: F, /) -> F:
-35 22 return funcobj
+31 22 class ABC:
+56 30 def abstractmethod[F](funcobj: F, /) -> F:
+58 49 return funcobj
 file abc.impl.cpp ../../stdlib/abc.py
 file std_abc.cppm std_abc.py
 0 62 main()

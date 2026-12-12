@@ -12,6 +12,11 @@
 // itemgetter, attrgetter and methodcaller (their results' types depend on the arguments' values),
 // pow (an int to a negative int is a float), the functions of other types (concat, is_, is_not,
 // not_, truth, the sequence functions of other sequences) and the in-place forms.
+//
+// The functions' docstrings are CPython 3.14's Modules/_operator.c (also Lib/operator.py).
+// Copyright (c) 2001 Python Software Foundation; All Rights Reserved. Used under the PSF License
+// Agreement, with the rest of CPython's LICENSE (stdlib/LICENSE-CPYTHON in this repository).
+// Changes: none.
 module;
 
 #include "snakehead/check.hpp"
@@ -22,29 +27,29 @@ import snakehead;
 
 namespace snk::operator_ {
 
-// L101: def invert(a: int, /) -> int:
-// ~a
+// L106: def invert(a: int, /) -> int:
+// Same as ~a.
 snakehead::Int invert(snakehead::Int a)
 {
     return a ^ -1;
 }
 
-// L106: def lshift(a: int, b: int, /) -> int:
-// a << b
+// L111: def lshift(a: int, b: int, /) -> int:
+// Same as a << b.
 snakehead::Int lshift(snakehead::Int a, snakehead::Int b)
 {
     return snakehead::lshift(a, b);
 }
 
-// L111: def rshift(a: int, b: int, /) -> int:
-// a >> b
+// L116: def rshift(a: int, b: int, /) -> int:
+// Same as a >> b.
 snakehead::Int rshift(snakehead::Int a, snakehead::Int b)
 {
     return snakehead::rshift(a, b);
 }
 
-// L116: def index(a: int, /) -> int:
-// a as an int
+// L121: def index(a: int, /) -> int:
+// Same as a.__index__()
 snakehead::Int index(snakehead::Int a)
 {
     return a;

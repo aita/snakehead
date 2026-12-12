@@ -113,7 +113,10 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
   carries under another licence (MT19937, csiphash, unicodeobject.c's Secret Labs notice) keeps
   that notice verbatim. The canonical texts are in the repository's `licenses/`;
   `tests/licenses` checks the copies. Today: bisect, functools (reduce), heapq, itertools,
-  math and textwrap, and in the runtime math's C++ (`src/math.cpp`, `modules.hpp`).
+  math and textwrap, contextlib, string and traceback, and in the runtime math's C++
+  (`src/math.cpp`, `modules.hpp`). The public functions and classes of every standard module
+  carry CPython 3.14's docstrings (with a "Snakehead:" line where the module is narrower than
+  the text says), so abc, operator, statistics and time carry the notice for those alone.
 - **THIRD-PARTY-NOTICES.txt** . A program contains the runtime and the standard modules
   it imports, so it carries their notices: `snakehead build` writes `THIRD-PARTY-NOTICES.txt`
   beside every executable (and beside a WebAssembly build's `.js`), on every build. It is the

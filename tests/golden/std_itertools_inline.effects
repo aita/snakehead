@@ -1,17 +1,17 @@
 [../../stdlib/itertools.py]
 _as_tuple: noraise; noalloc
-count: noraise; may allocate: line 47 is a generator, whose call allocates its frame
-batched: may raise ValueError; may allocate: line 100 calls _batched, which allocates a list (line 104)
-_batched: may raise ValueError, IndexError, MemoryError, OverflowError; may allocate: line 103 is a generator, whose call allocates its frame
-islice: may raise TypeError, IndexError, ValueError; may allocate: line 262 calls _islice, which calls _take, which allocates a list (line 296)
-_islice: may raise ValueError, IndexError, MemoryError, OverflowError; may allocate: line 265 is a generator, whose call allocates its frame
+count: noraise; may allocate: line 48 is a generator, whose call allocates its frame
+batched: may raise ValueError; may allocate: line 128 calls _batched, which allocates a list (line 132)
+_batched: may raise ValueError, IndexError, MemoryError, OverflowError; may allocate: line 131 is a generator, whose call allocates its frame
+islice: may raise TypeError, IndexError, ValueError; may allocate: line 332 calls _islice, which calls _take, which allocates a list (line 366)
+_islice: may raise ValueError, IndexError, MemoryError, OverflowError; may allocate: line 335 is a generator, whose call allocates its frame
 _advance: may raise ValueError, IndexError, MemoryError, OverflowError; noalloc
-_take: may raise ValueError, IndexError, MemoryError, OverflowError; may allocate: line 296 allocates a list
-permutations: may raise ValueError, IndexError, MemoryError, OverflowError; may allocate: line 388 allocates a list
-_permutations: may raise IndexError; may allocate: line 396 is a generator, whose call allocates its frame
-combinations: may raise ValueError, IndexError, MemoryError, OverflowError; may allocate: line 430 allocates a list
-_combinations: may raise IndexError; may allocate: line 433 is a generator, whose call allocates its frame
-starmap: may raise ValueError, IndexError, MemoryError, OverflowError; may allocate: line 480 is a generator, whose call allocates its frame
+_take: may raise ValueError, IndexError, MemoryError, OverflowError; may allocate: line 366 allocates a list
+permutations: may raise ValueError, IndexError, MemoryError, OverflowError; may allocate: line 477 allocates a list
+_permutations: may raise IndexError; may allocate: line 485 is a generator, whose call allocates its frame
+combinations: may raise ValueError, IndexError, MemoryError, OverflowError; may allocate: line 522 allocates a list
+_combinations: may raise IndexError; may allocate: line 525 is a generator, whose call allocates its frame
+starmap: may raise ValueError, IndexError, MemoryError, OverflowError; may allocate: line 575 is a generator, whose call allocates its frame
 [std_itertools_inline.py]
 add: noraise; noalloc
 label: may raise MemoryError, OverflowError; may allocate: line 13 allocates a str

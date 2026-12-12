@@ -1,137 +1,137 @@
 snakehead-sourcemap 1
 file itertools.cppm ../../stdlib/itertools.py
-56 47 def count(start: int = 0, step: int = 1) -> Iterator[int]:
-85 103 def _batched[T](it: Iterator[T], n: int, strict: bool) -> Iterator[tuple[T, ...]]:
-137 106 batch.append(element)
-138 107 if len(batch) == n:
-140 108 yield _as_tuple(*batch)
-148 109 batch = []
-169 104 batch: list[T] = []
-171 105 for element in it:
-181 110 if batch:
-182 111 if strict:
-184 112 raise ValueError("batched(): incomplete batch")
-189 113 yield _as_tuple(*batch)
-254 265 def _islice[T](it: Iterator[T], start: int, stop: int, step: int) -> Iterator[T]:
-306 267 taken = 0
-307 268 at = start
-308 269 while True:
-309 270 while taken < at:
-310 271 skipped = _advance(it)
-315 272 if not skipped:
-316 273 return
-319 274 taken += 1
-321 275 if stop != -1 and taken >= stop:
-322 276 return
-325 277 found = _take(it)
-330 278 if len(found) == 0:
-331 279 return
-334 280 taken += 1
-335 281 old = at
-336 282 at += step
-337 283 if at < old or (stop != -1 and at > stop):
-338 284 at = stop
-341 285 yield found[0]
-397 396 def _permutations[T](pool: list[T], r: int) -> Iterator[tuple[T, ...]]:
-459 398 n = len(pool)
-460 399 if r > n:
-461 400 return
-464 401 indices = [i for i in range(n)]
-469 402 cycles = [n - i for i in range(r)]
-475 403 yield _as_tuple(*[pool[indices[k]] for k in range(r)])
-487 404 while n:
-488 405 found = False
-505 406 for i in reversed(range(r)):
-511 407 cycles[i] -= 1
-512 408 if cycles[i] == 0:
-513 409 moved = indices[i]
-514 410 for k in range(i, n - 1):
-515 411 indices[k] = indices[k + 1]
-517 412 indices[n - 1] = moved
-518 413 cycles[i] = n - i
-520 415 j = cycles[i]
-521 416 swapped = indices[i]
-522 417 indices[i] = indices[n - j]
-523 418 indices[n - j] = swapped
-525 419 yield _as_tuple(*[pool[indices[k]] for k in range(r)])
-537 420 found = True
-538 421 break
-541 422 if not found:
-542 423 return
-610 433 def _combinations[T](pool: list[T], r: int) -> Iterator[tuple[T, ...]]:
-670 434 n = len(pool)
-671 435 if r > n:
-672 436 return
-675 437 indices = [i for i in range(r)]
-681 438 yield _as_tuple(*[pool[i] for i in indices])
-697 439 while True:
-698 440 found = -1
-703 441 for i in reversed(range(r)):
-709 442 if indices[i] != i + n - r:
-710 443 found = i
-711 444 break
-714 445 if found < 0:
-715 446 return
-718 447 indices[found] += 1
-719 448 for j in range(found + 1, r):
-720 449 indices[j] = indices[j - 1] + 1
-723 450 yield _as_tuple(*[pool[i] for i in indices])
-807 480 def starmap[A, B, R](function: Callable[[A, B], R], iterable: Iterable[tuple[A, B]], /) -> Iterator[R]:
-863 482 for a, b in iterable:
-867 483 yield function(a, b)
-900 482 for a, b in iterable:
-985 40 def _as_tuple[T](*items: T) -> tuple[T, ...]:
-987 41 return items
-996 96 def batched[T](iterable: Iterable[T], n: int, *, strict: bool = False) -> Iterator[tuple[T, ...]]:
-1001 98 if n < 1:
-1003 99 raise ValueError("n must be at least one")
-1006 100 return _batched(iter(iterable), n, strict)
-1012 238 def islice[T](iterable: Iterable[T], /, *args: int | None) -> Iterator[T]:
-1017 243 count = len(args)
-1018 244 if count < 1:
-1020 245 raise TypeError(f"islice expected at least 2 arguments, got {count + 1}")
-1023 246 if count > 3:
-1025 247 raise TypeError(f"islice expected at most 4 arguments, got {count + 1}")
-1028 248 start: int | None = None if count == 1 else args[0]
-1029 249 stop: int | None = args[0] if count == 1 else args[1]
-1030 250 step: int | None = None if count < 3 else args[2]
-1031 251 if stop is not None and stop < 0:
-1032 253 if stop == -1:
-1034 254 raise ValueError("Stop argument for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
-1038 255 raise ValueError("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
-1041 256 first = 0 if start is None else start
-1042 257 by = 1 if step is None else step
-1043 258 if first < 0:
-1045 259 raise ValueError("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
-1048 260 if by < 1:
-1050 261 raise ValueError("Step for islice() must be a positive integer or None.")
-1053 262 return _islice(iter(iterable), first, -1 if stop is None else stop, by)
-1063 288 def _advance[T](it: Iterator[T]) -> bool:
-1069 289 for _ in it:
-1071 290 return True
-1073 289 for _ in it:
-1074 291 return False
-1078 294 def _take[T](it: Iterator[T]) -> list[T]:
-1084 295 for x in it:
-1086 296 return [x]
-1088 295 for x in it:
-1089 297 return []
-1098 386 def permutations[T](iterable: Iterable[T], r: int | None = None) -> Iterator[tuple[T, ...]]:
-1104 388 pool = [x for x in iterable]
-1113 389 n = len(pool)
-1114 390 k = n if r is None else r
-1115 391 if k < 0:
-1117 392 raise ValueError("r must be non-negative")
-1120 393 return _permutations(pool, k)
-1125 426 def combinations[T](iterable: Iterable[T], r: int) -> Iterator[tuple[T, ...]]:
-1129 428 if r < 0:
-1131 429 raise ValueError("r must be non-negative")
-1135 430 return _combinations([x for x in iterable], r)
+64 48 def count(start: int = 0, step: int = 1) -> Iterator[int]:
+93 131 def _batched[T](it: Iterator[T], n: int, strict: bool) -> Iterator[tuple[T, ...]]:
+145 134 batch.append(element)
+146 135 if len(batch) == n:
+148 136 yield _as_tuple(*batch)
+156 137 batch = []
+177 132 batch: list[T] = []
+179 133 for element in it:
+189 138 if batch:
+190 139 if strict:
+192 140 raise ValueError("batched(): incomplete batch")
+197 141 yield _as_tuple(*batch)
+262 335 def _islice[T](it: Iterator[T], start: int, stop: int, step: int) -> Iterator[T]:
+314 337 taken = 0
+315 338 at = start
+316 339 while True:
+317 340 while taken < at:
+318 341 skipped = _advance(it)
+323 342 if not skipped:
+324 343 return
+327 344 taken += 1
+329 345 if stop != -1 and taken >= stop:
+330 346 return
+333 347 found = _take(it)
+338 348 if len(found) == 0:
+339 349 return
+342 350 taken += 1
+343 351 old = at
+344 352 at += step
+345 353 if at < old or (stop != -1 and at > stop):
+346 354 at = stop
+349 355 yield found[0]
+405 485 def _permutations[T](pool: list[T], r: int) -> Iterator[tuple[T, ...]]:
+467 487 n = len(pool)
+468 488 if r > n:
+469 489 return
+472 490 indices = [i for i in range(n)]
+477 491 cycles = [n - i for i in range(r)]
+483 492 yield _as_tuple(*[pool[indices[k]] for k in range(r)])
+495 493 while n:
+496 494 found = False
+513 495 for i in reversed(range(r)):
+519 496 cycles[i] -= 1
+520 497 if cycles[i] == 0:
+521 498 moved = indices[i]
+522 499 for k in range(i, n - 1):
+523 500 indices[k] = indices[k + 1]
+525 501 indices[n - 1] = moved
+526 502 cycles[i] = n - i
+528 504 j = cycles[i]
+529 505 swapped = indices[i]
+530 506 indices[i] = indices[n - j]
+531 507 indices[n - j] = swapped
+533 508 yield _as_tuple(*[pool[indices[k]] for k in range(r)])
+545 509 found = True
+546 510 break
+549 511 if not found:
+550 512 return
+618 525 def _combinations[T](pool: list[T], r: int) -> Iterator[tuple[T, ...]]:
+678 526 n = len(pool)
+679 527 if r > n:
+680 528 return
+683 529 indices = [i for i in range(r)]
+689 530 yield _as_tuple(*[pool[i] for i in indices])
+705 531 while True:
+706 532 found = -1
+711 533 for i in reversed(range(r)):
+717 534 if indices[i] != i + n - r:
+718 535 found = i
+719 536 break
+722 537 if found < 0:
+723 538 return
+726 539 indices[found] += 1
+727 540 for j in range(found + 1, r):
+728 541 indices[j] = indices[j - 1] + 1
+731 542 yield _as_tuple(*[pool[i] for i in indices])
+817 575 def starmap[A, B, R](function: Callable[[A, B], R], iterable: Iterable[tuple[A, B]], /) -> Iterator[R]:
+873 580 for a, b in iterable:
+877 581 yield function(a, b)
+910 580 for a, b in iterable:
+995 41 def _as_tuple[T](*items: T) -> tuple[T, ...]:
+997 42 return items
+1021 108 def batched[T](iterable: Iterable[T], n: int, *, strict: bool = False) -> Iterator[tuple[T, ...]]:
+1026 126 if n < 1:
+1028 127 raise ValueError("n must be at least one")
+1031 128 return _batched(iter(iterable), n, strict)
+1044 298 def islice[T](iterable: Iterable[T], /, *args: int | None) -> Iterator[T]:
+1049 313 count = len(args)
+1050 314 if count < 1:
+1052 315 raise TypeError(f"islice expected at least 2 arguments, got {count + 1}")
+1055 316 if count > 3:
+1057 317 raise TypeError(f"islice expected at most 4 arguments, got {count + 1}")
+1060 318 start: int | None = None if count == 1 else args[0]
+1061 319 stop: int | None = args[0] if count == 1 else args[1]
+1062 320 step: int | None = None if count < 3 else args[2]
+1063 321 if stop is not None and stop < 0:
+1064 323 if stop == -1:
+1066 324 raise ValueError("Stop argument for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
+1070 325 raise ValueError("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
+1073 326 first = 0 if start is None else start
+1074 327 by = 1 if step is None else step
+1075 328 if first < 0:
+1077 329 raise ValueError("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
+1080 330 if by < 1:
+1082 331 raise ValueError("Step for islice() must be a positive integer or None.")
+1085 332 return _islice(iter(iterable), first, -1 if stop is None else stop, by)
+1095 358 def _advance[T](it: Iterator[T]) -> bool:
+1101 359 for _ in it:
+1103 360 return True
+1105 359 for _ in it:
+1106 361 return False
+1110 364 def _take[T](it: Iterator[T]) -> list[T]:
+1116 365 for x in it:
+1118 366 return [x]
+1120 365 for x in it:
+1121 367 return []
+1132 472 def permutations[T](iterable: Iterable[T], r: int | None = None) -> Iterator[tuple[T, ...]]:
+1138 477 pool = [x for x in iterable]
+1147 478 n = len(pool)
+1148 479 k = n if r is None else r
+1149 480 if k < 0:
+1151 481 raise ValueError("r must be non-negative")
+1154 482 return _permutations(pool, k)
+1161 515 def combinations[T](iterable: Iterable[T], r: int) -> Iterator[tuple[T, ...]]:
+1165 520 if r < 0:
+1167 521 raise ValueError("r must be non-negative")
+1171 522 return _combinations([x for x in iterable], r)
 file itertools.impl.cpp ../../stdlib/itertools.py
-56 49 n = start
-57 50 while True:
-59 51 yield n
-67 52 n += step
+57 58 n = start
+58 59 while True:
+60 60 yield n
+68 61 n += step
 file std_itertools_inline.cppm std_itertools_inline.py
 28 26 it = starmap(lambda a, b: a * b, [(2, 3), (4, 5)])
 file std_itertools_inline.impl.cpp std_itertools_inline.py

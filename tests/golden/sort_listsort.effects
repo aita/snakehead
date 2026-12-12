@@ -1,12 +1,12 @@
 [../../stdlib/heapq.py]
-nsmallest: may raise ValueError, IndexError; may allocate: line 81 allocates a list
-nlargest: may raise ValueError, IndexError; may allocate: line 110 allocates a list
-_sorted_entries: may raise IndexError, ValueError; may allocate: line 139 allocates a list
+nsmallest: may raise ValueError, IndexError; may allocate: line 101 allocates a list
+nlargest: may raise ValueError, IndexError; may allocate: line 136 allocates a list
+_sorted_entries: may raise IndexError, ValueError; may allocate: line 165 allocates a list
 _merge_before: may raise IndexError; noalloc
 _merge_siftdown: may raise IndexError; noalloc
 _merge_siftup: may raise IndexError; noalloc
-lambda (line 139): may raise IndexError; noalloc
-lambda (line 144): may raise IndexError; noalloc
+lambda (line 165): may raise IndexError; noalloc
+lambda (line 170): may raise IndexError; noalloc
 [sort_listsort.py]
 Lcg.__init__: noraise; noalloc
 Lcg.next: noraise; noalloc

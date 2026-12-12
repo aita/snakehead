@@ -29,7 +29,7 @@
 // StackSummary.
 //
 // The formatting follows CPython 3.14's Lib/traceback.py (StackSummary.format,
-// TracebackException's chain and format_exception_only). Copyright (c) 2001 Python Software
+// TracebackException's chain and format_exception_only), as do the public docstrings. Copyright (c) 2001 Python Software
 // Foundation; All Rights Reserved. Used under the PSF License Agreement, with the rest of CPython's
 // LICENSE (stdlib/LICENSE-CPYTHON in this repository). Changes: type annotations; the
 // frames read from the traceback's entries through the runtime instead of from frame objects; the
@@ -50,7 +50,17 @@ import snakehead;
 
 namespace snk::traceback {
 
-// L81: def __init__(self, filename: str, lineno: int | None, name: str, *, line: str | None = None) -> None:
+// L92: def __init__(self, filename: str, lineno: int | None, name: str, *, line: str | None = None) -> None:
+// Construct a FrameSummary.
+//
+// :param lookup_line: If True, `linecache` is consulted for the source
+// code line. Otherwise, the line will be looked up when first needed.
+// :param locals: If supplied the frame locals, which will be captured as
+// object representations.
+// :param line: If provided, use this instead of looking up the line in
+// the linecache.
+//
+// Snakehead: only line is taken (keyword-only); no lookup_line or locals.
 void FrameSummary::init_(snakehead::str filename, std::variant<snakehead::Int,
                          std::monostate> lineno, snakehead::str name, std::variant<snakehead::str,
                          std::monostate> line)
@@ -61,9 +71,9 @@ void FrameSummary::init_(snakehead::str filename, std::variant<snakehead::Int,
     this->name = snakehead::shaded(name);
     std::variant<snakehead::str, std::monostate> text = std::variant<snakehead::str, std::monostate>{std::in_place_index<1>};
     if (line.index() != 1) {
-        // L89: text = line.split("\n", 1)[0].strip()
+        // L111: text = line.split("\n", 1)[0].strip()
         snakehead::list<snakehead::str> tmp_1 = (*std::get_if<0>(&line)).split("\n", 1);
-        SNK_CHECK(89);
+        SNK_CHECK(111);
         text = std::variant<snakehead::str, std::monostate>{std::in_place_index<0>,
                                                             tmp_1[0].strip()};
     } else if (lineno.index() != 1) {
@@ -72,7 +82,7 @@ void FrameSummary::init_(snakehead::str filename, std::variant<snakehead::Int,
     this->line = snakehead::shaded(text);
 }
 
-// L94: def __eq__(self, other: object) -> bool:
+// L116: def __eq__(self, other: object) -> bool:
 // CPython's: another FrameSummary by filename, lineno, name (and locals, always None
 // here); a tuple as (filename, lineno, name, line). Unhashable, as CPython's.
 bool FrameSummary::eq_(FrameSummary* other)
@@ -83,7 +93,7 @@ bool FrameSummary::eq_(FrameSummary* other)
     return filename == other->filename && lineno == other->lineno && name == other->name;
 }
 
-// L101: def __repr__(self) -> str:
+// L123: def __repr__(self) -> str:
 snakehead::str FrameSummary::repr_()
 {
     return snakehead::format("<FrameSummary file ", filename, ", line ", union_text_(lineno),
@@ -150,16 +160,26 @@ snakehead::str _safe_str(snakehead::BaseException* exc)
 
 namespace snk::traceback {
 
-// L105: def extract_tb(tb: TracebackType | None, limit: int | None = None) -> list[FrameSummary]:
-// The frames of the traceback tb, outermost first: the first limit of them (a negative
-// limit: the last -limit).
+// L127: def extract_tb(tb: TracebackType | None, limit: int | None = None) -> list[FrameSummary]:
+// Return a StackSummary object representing a list of
+// pre-processed entries from traceback.
+//
+// This is useful for alternate formatting of stack traces.  If
+// 'limit' is omitted or None, all entries are extracted.  A
+// pre-processed stack trace entry is a FrameSummary object
+// containing attributes filename, lineno, name, and line
+// representing the information that is usually printed for a stack
+// trace.  The line is a string with leading and trailing
+// whitespace stripped; if the source is not available it is None.
+//
+// Snakehead: the result is a list[FrameSummary] (no StackSummary yet).
 snakehead::list<FrameSummary*> extract_tb(snakehead::Traceback* tb, std::variant<snakehead::Int,
                                           std::monostate> limit)
 {
     SNK_LIB_FRAME(snakehead::list<FrameSummary*>);
     snakehead::list<FrameSummary*> frames;
     while (tb != nullptr) {
-        // L110: frames.append(FrameSummary(_tb_filename(tb), tb.tb_lineno, _tb_name(tb), line=_tb_source(tb)))
+        // L145: frames.append(FrameSummary(_tb_filename(tb), tb.tb_lineno, _tb_name(tb), line=_tb_source(tb)))
         snakehead::str filename = snakehead::traceback_filename(tb);
         std::variant<snakehead::Int, std::monostate> lineno = std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
                                                                                                            snakehead::traceback_lineno(tb)};
@@ -168,7 +188,7 @@ snakehead::list<FrameSummary*> extract_tb(snakehead::Traceback* tb, std::variant
                                                                                                          snakehead::traceback_source(tb)};
         FrameSummary* framesummary_1 = snakehead::init(snakehead::make<FrameSummary>(), filename,
                                                        lineno, name, line);
-        SNK_CHECK(110);
+        SNK_CHECK(145);
         frames.append(framesummary_1);
         tb = snakehead::traceback_next(tb);
     }
@@ -183,7 +203,7 @@ snakehead::list<FrameSummary*> extract_tb(snakehead::Traceback* tb, std::variant
 
 namespace snk::traceback {
 
-// L117: def _format_frame(frame: FrameSummary) -> str:
+// L152: def _format_frame(frame: FrameSummary) -> str:
 // StackSummary.format_frame_summary, without colours or carets.
 snakehead::str _format_frame(FrameSummary* frame)
 {
@@ -196,7 +216,7 @@ snakehead::str _format_frame(FrameSummary* frame)
     return row;
 }
 
-// L126: def _repeated(count: int) -> str:
+// L161: def _repeated(count: int) -> str:
 snakehead::str _repeated(snakehead::Int count)
 {
     count -= ::snk::traceback::RECURSIVE_CUTOFF_;
@@ -204,7 +224,7 @@ snakehead::str _repeated(snakehead::Int count)
                              count > 1 ? "s" : "", "]\n");
 }
 
-// L131: def _format_frames(frames: list[FrameSummary]) -> list[str]:
+// L166: def _format_frames(frames: list[FrameSummary]) -> list[str]:
 // StackSummary.format: a string per frame; a frame repeated more than three times in a row
 // is shown three times, then counted.
 snakehead::list<snakehead::str> _format_frames(snakehead::list<FrameSummary*> frames)
@@ -236,34 +256,58 @@ snakehead::list<snakehead::str> _format_frames(snakehead::list<FrameSummary*> fr
 
 namespace snk::traceback {
 
-// L152: def format_tb(tb: TracebackType | None, limit: int | None = None) -> list[str]:
-// The frames of the traceback tb, a string each, as the report shows them.
+// L187: def format_tb(tb: TracebackType | None, limit: int | None = None) -> list[str]:
+// A shorthand for 'format_list(extract_tb(tb, limit))'.
 snakehead::list<snakehead::str> format_tb(snakehead::Traceback* tb, std::variant<snakehead::Int,
                                           std::monostate> limit)
 {
     SNK_LIB_FRAME(snakehead::list<snakehead::str>);
-    // L154: return _format_frames(extract_tb(tb, limit))
+    // L189: return _format_frames(extract_tb(tb, limit))
     snakehead::list<FrameSummary*> extract_tb_1 = ::snk::traceback::extract_tb(tb, limit);
-    SNK_CHECK(154);
+    SNK_CHECK(189);
     return ::snk::traceback::_format_frames(extract_tb_1);
 }
 
-// L157: def format_list(extracted_list: list[FrameSummary], /) -> list[str]:
-// The frames of an already extracted list, a string each, as the report shows them.
+// L192: def format_list(extracted_list: list[FrameSummary], /) -> list[str]:
+// Format a list of tuples or FrameSummary objects for printing.
+//
+// Given a list of tuples or FrameSummary objects as returned by
+// extract_tb() or extract_stack(), return a list of strings ready
+// for printing.
+//
+// Each string in the resulting list corresponds to the item with the
+// same index in the argument list.  Each string ends in a newline;
+// the strings may contain internal newlines as well, for those items
+// whose source text line is not None.
+//
+// Snakehead: a list of FrameSummary objects, as extract_tb gives.
 snakehead::list<snakehead::str> format_list(snakehead::list<FrameSummary*> extracted_list)
 {
     return ::snk::traceback::_format_frames(extracted_list);
 }
 
-// L162: def format_exception_only(exc: BaseException | None, /) -> list[str]:
-// The last line of exc as the report writes it, then its notes, a line each ("NoneType:
-// None\n" for None). Narrower than CPython's: an exception, not its class.
+// L209: def format_exception_only(exc: BaseException | None, /) -> list[str]:
+// Format the exception part of a traceback.
+//
+// The return value is a list of strings, each ending in a newline.
+//
+// The list contains the exception's message, which is
+// normally a single string; however, for :exc:`SyntaxError` exceptions, it
+// contains several lines that (when printed) display detailed information
+// about where the syntax error occurred. Following the message, the list
+// contains the exception's ``__notes__``.
+//
+// When *show_group* is ``True``, and the exception is an instance of
+// :exc:`BaseExceptionGroup`, the nested exceptions are included as
+// well, recursively, with indentation relative to their nesting depth.
+//
+// Snakehead: an exception, not its class; no show_group, and no SyntaxError details.
 snakehead::list<snakehead::str> format_exception_only(snakehead::BaseException* exc)
 {
     SNK_LIB_FRAME(snakehead::list<snakehead::str>);
-    // L165: return _exception_only(exc)
+    // L228: return _exception_only(exc)
     snakehead::list<snakehead::str> _exception_only_1 = ::snk::traceback::_exception_only(exc);
-    SNK_CHECK(165);
+    SNK_CHECK(228);
     return _exception_only_1;
 }
 
@@ -271,7 +315,7 @@ snakehead::list<snakehead::str> format_exception_only(snakehead::BaseException* 
 
 namespace snk::traceback {
 
-// L168: def _exception_only(exc: BaseException | None) -> list[str]:
+// L231: def _exception_only(exc: BaseException | None) -> list[str]:
 // TracebackException.format_exception_only: the last line, then the notes, a line each.
 snakehead::list<snakehead::str> _exception_only(snakehead::BaseException* exc)
 {
@@ -288,17 +332,17 @@ snakehead::list<snakehead::str> _exception_only(snakehead::BaseException* exc)
         [&] {
             SNK_LIB_FRAME(void);
             notes = snakehead::exception_notes(exc);
-            SNK_CHECK(175);
+            SNK_CHECK(238);
         },
         snakehead::quiet(snakehead::except<snakehead::AttributeError>([&](snakehead::AttributeError*) {
             notes = snakehead::list<snakehead::str>();
         })));
     snakehead::onward_if_raised();
     for (snakehead::str note : notes) {
-        // L179: for part in note.split("\n"):
+        // L242: for part in note.split("\n"):
         //           lines.append(part + "\n")
         snakehead::list<snakehead::str> tmp_1 = note.split("\n");
-        SNK_CHECK(179);
+        SNK_CHECK(242);
         for (snakehead::str part : tmp_1) {
             lines.append(part + "\n");
         }
@@ -306,7 +350,7 @@ snakehead::list<snakehead::str> _exception_only(snakehead::BaseException* exc)
     return lines;
 }
 
-// L188: def _seen_in(exc: BaseException, seen: list[BaseException]) -> bool:
+// L251: def _seen_in(exc: BaseException, seen: list[BaseException]) -> bool:
 bool _seen_in(snakehead::BaseException* exc, snakehead::list<snakehead::BaseException*> seen)
 {
     for (snakehead::BaseException* s : seen) {
@@ -321,10 +365,14 @@ bool _seen_in(snakehead::BaseException* exc, snakehead::list<snakehead::BaseExce
 
 namespace snk::traceback {
 
-// L195: def format_exception(exc: BaseException | None, /, *, limit: int | None = None, chain: bool = True) -> list[str]:
-// The report CPython writes for exc uncaught, as a list of strings (each ending in a newline;
-// a frame's with its source line): the chain from the first cause or context, each exception
-// with its traceback, its last line and its notes.
+// L258: def format_exception(exc: BaseException | None, /, *, limit: int | None = None, chain: bool = True) -> list[str]:
+// Format a stack trace and the exception information.
+//
+// The arguments have the same meaning as the corresponding arguments
+// to print_exception().  The return value is a list of strings, each
+// ending in a newline and some containing internal newlines.  When
+// these lines are concatenated and printed, exactly the same text is
+// printed as does print_exception().
 snakehead::list<snakehead::str> format_exception(snakehead::BaseException* exc,
                                                  std::variant<snakehead::Int, std::monostate> limit,
                                                  bool chain)
@@ -357,18 +405,18 @@ snakehead::list<snakehead::str> format_exception(snakehead::BaseException* exc,
     snakehead::list<snakehead::str> out_;
     for (std::int64_t k = (snakehead::len(links) - 1).value(); k > -1; k--) {
         snakehead::BaseException* exc_k = std::get<1>(links[k]);
-        // L221: frames = _format_frames(extract_tb(exc_k.__traceback__, limit))
+        // L292: frames = _format_frames(extract_tb(exc_k.__traceback__, limit))
         snakehead::list<FrameSummary*> extract_tb_1 = ::snk::traceback::extract_tb(snakehead::exception_traceback_read(exc_k),
                                                                                    limit);
-        SNK_CHECK(221);
+        SNK_CHECK(292);
         snakehead::list<snakehead::str> frames = ::snk::traceback::_format_frames(extract_tb_1);
         if (snakehead::len(frames) != 0) {
             out_.append("Traceback (most recent call last):\n");
             out_.extend(frames);
         }
-        // L225: out.extend(_exception_only(exc_k))
+        // L296: out.extend(_exception_only(exc_k))
         snakehead::list<snakehead::str> _exception_only_1 = ::snk::traceback::_exception_only(exc_k);
-        SNK_CHECK(225);
+        SNK_CHECK(296);
         out_.extend(_exception_only_1);
         if (k > 0) {
             out_.append(std::get<0>(links[k]));
@@ -377,16 +425,16 @@ snakehead::list<snakehead::str> format_exception(snakehead::BaseException* exc,
     return out_;
 }
 
-// L231: def format_exc(limit: int | None = None, chain: bool = True) -> str:
-// format_exception of the exception being handled, joined ("NoneType: None\n" for none).
+// L302: def format_exc(limit: int | None = None, chain: bool = True) -> str:
+// Like print_exc() but return a string.
 snakehead::str format_exc(std::variant<snakehead::Int, std::monostate> limit, bool chain)
 {
     SNK_LIB_FRAME(snakehead::str);
-    // L233: return "".join(format_exception(sys.exception(), limit=limit, chain=chain))
+    // L304: return "".join(format_exception(sys.exception(), limit=limit, chain=chain))
     snakehead::list<snakehead::str> format_exception_1 = ::snk::traceback::format_exception(snakehead::handling(),
                                                                                             limit,
                                                                                             chain);
-    SNK_CHECK(233);
+    SNK_CHECK(304);
     return snakehead::str("").join(format_exception_1);
 }
 

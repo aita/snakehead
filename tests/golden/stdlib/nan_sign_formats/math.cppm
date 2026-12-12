@@ -21,7 +21,8 @@
 // Adapted from CPython 3.14's Modules/mathmodule.c: fsum() (math_fsum, after Shewchuk and Raymond
 // Hettinger's msum recipe), isqrt() (math_isqrt, Mark Dickinson's algorithm), isclose()
 // (math_isclose_impl), degrees() and radians() (math_degrees_impl, math_radians_impl, with their
-// constants) and the argument checks and messages of the int functions. Copyright (c) 2001 Python
+// constants), the argument checks and messages of the int functions, and the functions'
+// docstrings. Copyright (c) 2001 Python
 // Software Foundation; All Rights Reserved. Used under the PSF License Agreement, with the rest of
 // CPython's LICENSE (stdlib/LICENSE-CPYTHON in this repository). Changes: Snakehead
 // (typed Python) instead of C; fsum's partials in a list and its special values summed as
@@ -40,8 +41,11 @@ export namespace snk::math {
 inline double inf{};
 inline double nan{};
 
-// L358: def copysign(x: float, y: float, /) -> float:
-// The magnitude of x with the sign of y.
+// L409: def copysign(x: float, y: float, /) -> float:
+// Return a float with the magnitude (absolute value) of x but the sign of y.
+//
+// On platforms that support signed zeros, copysign(1.0, -0.0)
+// returns -1.0.
 double copysign(double x, double y);
 
 // ../../stdlib/math.py's top, which the initialisation runs.

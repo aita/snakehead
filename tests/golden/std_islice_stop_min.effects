@@ -1,8 +1,8 @@
 [../../stdlib/itertools.py]
-count: noraise; may allocate: line 47 is a generator, whose call allocates its frame
-islice: may raise TypeError, IndexError, ValueError; may allocate: line 262 calls _islice, which calls _take, which allocates a list (line 296)
-_islice: may raise ValueError, IndexError; may allocate: line 265 is a generator, whose call allocates its frame
+count: noraise; may allocate: line 48 is a generator, whose call allocates its frame
+islice: may raise TypeError, IndexError, ValueError; may allocate: line 332 calls _islice, which calls _take, which allocates a list (line 366)
+_islice: may raise ValueError, IndexError; may allocate: line 335 is a generator, whose call allocates its frame
 _advance: may raise IndexError, ValueError; noalloc
-_take: may raise IndexError, ValueError; may allocate: line 296 allocates a list
+_take: may raise IndexError, ValueError; may allocate: line 366 allocates a list
 [std_islice_stop_min.py]
 main: may raise TypeError, IndexError; may allocate: line 8 allocates a list

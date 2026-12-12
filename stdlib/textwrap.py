@@ -4,7 +4,8 @@
 Not yet (COMPILER.md, Not yet): wrap, fill, shorten and TextWrapper (CPython splits words with
 re, tier 3).
 
-Adapted from CPython 3.14's Lib/textwrap.py (dedent and indent), which says:
+Adapted from CPython 3.14's Lib/textwrap.py (dedent and indent, with
+their docstrings), which says:
 Copyright (C) 1999-2001 Gregory P. Ward.
 Copyright (C) 2002 Python Software Foundation.
 Written by Greg Ward <gward@python.net>
@@ -21,8 +22,20 @@ __all__ = ["dedent", "indent"]
 
 
 def dedent(text: str) -> str:
-    """text without the whitespace every line begins with (tabs and spaces are not equal);
-    lines of whitespace alone become empty."""
+    """Remove any common leading whitespace from every line in `text`.
+
+    This can be used to make triple-quoted strings line up with the left
+    edge of the display, while still presenting them in the source code
+    in indented form.
+
+    Note that tabs and spaces are both treated as whitespace, but they
+    are not equal: the lines "  hello" and "\\thello" are
+    considered to have no common leading whitespace.
+
+    Entirely blank lines are normalized to a newline character.
+    """
+    # text without the whitespace every line begins with (tabs and spaces are not equal);
+    # lines of whitespace alone become empty.
     lines = text.split("\n")
     # the length of the common leading whitespace: CPython's os.path.commonprefix() of the
     # smallest and the largest line that is not blank
@@ -38,8 +51,15 @@ def dedent(text: str) -> str:
 
 
 def indent(text: str, prefix: str, predicate: Callable[[str], bool] | None = None) -> str:
-    """prefix added to the lines of text for which predicate is true (by default, the lines
-    that are not whitespace alone)."""
+    """Adds 'prefix' to the beginning of selected lines in 'text'.
+
+    If 'predicate' is provided, 'prefix' will only be added to the lines
+    where 'predicate(line)' is True. If 'predicate' is not provided,
+    it will default to adding 'prefix' to all non-empty lines that do not
+    consist solely of whitespace characters.
+    """
+    # prefix added to the lines of text for which predicate is true (by default, the lines
+    # that are not whitespace alone).
     prefixed_lines: list[str] = []
     for line in text.splitlines(True):
         if (not line.isspace()) if predicate is None else predicate(line):

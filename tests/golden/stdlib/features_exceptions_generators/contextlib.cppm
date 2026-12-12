@@ -23,9 +23,9 @@
 // AbstractContextManager, ContextDecorator (a context manager as a function decorator), and
 // suppress of an ExceptionGroup's members.
 //
-// _GeneratorContextManager, closing, nullcontext and suppress are adapted from CPython 3.14's
-// Lib/contextlib.py. Copyright (c) 2001 Python Software Foundation; All Rights Reserved. Used
-// under the PSF License Agreement, with the rest of CPython's LICENSE
+// _GeneratorContextManager, closing, nullcontext and suppress, and the public docstrings, are
+// adapted from CPython 3.14's Lib/contextlib.py. Copyright (c) 2001 Python Software Foundation;
+// All Rights Reserved. Used under the PSF License Agreement, with the rest of CPython's LICENSE
 // (stdlib/LICENSE-CPYTHON in this repository). Changes: type annotations; the generator
 // made by the decorated function's caller (Syntax.Ctxmgr) instead of by the class from the
 // function and its arguments, so no _recreate_cm; __exit__ always given the exception object

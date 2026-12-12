@@ -21,7 +21,8 @@
 // Adapted from CPython 3.14's Modules/mathmodule.c: fsum() (math_fsum, after Shewchuk and Raymond
 // Hettinger's msum recipe), isqrt() (math_isqrt, Mark Dickinson's algorithm), isclose()
 // (math_isclose_impl), degrees() and radians() (math_degrees_impl, math_radians_impl, with their
-// constants) and the argument checks and messages of the int functions. Copyright (c) 2001 Python
+// constants), the argument checks and messages of the int functions, and the functions'
+// docstrings. Copyright (c) 2001 Python
 // Software Foundation; All Rights Reserved. Used under the PSF License Agreement, with the rest of
 // CPython's LICENSE (stdlib/LICENSE-CPYTHON in this repository). Changes: Snakehead
 // (typed Python) instead of C; fsum's partials in a list and its special values summed as
@@ -37,8 +38,11 @@ import snakehead;
 
 namespace snk::math {
 
-// L358: def copysign(x: float, y: float, /) -> float:
-// The magnitude of x with the sign of y.
+// L409: def copysign(x: float, y: float, /) -> float:
+// Return a float with the magnitude (absolute value) of x but the sign of y.
+//
+// On platforms that support signed zeros, copysign(1.0, -0.0)
+// returns -1.0.
 double copysign(double x, double y)
 {
     return snakehead::math::copysign(x, y);
@@ -48,16 +52,16 @@ double copysign(double x, double y)
 void snk_h_top()
 {
     SNK_LIB_FRAME(void);
-    // L45: inf: Final = float("inf")
+    // L46: inf: Final = float("inf")
     double tmp_1 = snakehead::parse_float("inf");
-    SNK_CHECK(45);
+    SNK_CHECK(46);
     ::snk::math::inf = tmp_1;
-    SNK_CHECK(45);
-    // L46: nan: Final = float("nan")
+    SNK_CHECK(46);
+    // L47: nan: Final = float("nan")
     double tmp_2 = snakehead::parse_float("nan");
-    SNK_CHECK(46);
+    SNK_CHECK(47);
     ::snk::math::nan = tmp_2;
-    SNK_CHECK(46);
+    SNK_CHECK(47);
 }
 
 // The module's initialisation (../../stdlib/math.py's top): it runs once, at the first import of the module (again after one that raised).

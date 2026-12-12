@@ -17,7 +17,8 @@ with a function of two types, count() of floats.
 Adapted from CPython 3.14: islice() and groupby() follow Modules/itertoolsmodule.c (islice_next,
 groupby_next, _grouper_next), and count(), cycle(), repeat(), accumulate(), dropwhile(),
 pairwise(), product(), permutations(), combinations() and combinations_with_replacement(), among
-others, the equivalents in Doc/library/itertools.rst. Copyright (c) 2001 Python Software
+others, the equivalents in Doc/library/itertools.rst; the functions' docstrings are
+Modules/itertoolsmodule.c's. Copyright (c) 2001 Python Software
 Foundation; All Rights Reserved. Used under the PSF License Agreement, with the rest of
 CPython's LICENSE (stdlib/LICENSE-CPYTHON in this repository). The documentation's code
 is also under the Zero-Clause BSD license. Changes: written in Python (the C functions) in the
@@ -45,7 +46,15 @@ def _as_tuple[T](*items: T) -> tuple[T, ...]:
 
 
 def count(start: int = 0, step: int = 1) -> Iterator[int]:
-    """start, start + step, start + 2 * step, ..."""
+    """Return a count object whose .__next__() method returns consecutive values.
+
+    Equivalent to:
+        def count(firstval=0, step=1):
+            x = firstval
+            while 1:
+                yield x
+                x += step
+    """
     n = start
     while True:
         yield n
@@ -53,7 +62,7 @@ def count(start: int = 0, step: int = 1) -> Iterator[int]:
 
 
 def cycle[T](iterable: Iterable[T], /) -> Iterator[T]:
-    """The elements of iterable, then the same again, endlessly (none if it is empty)."""
+    """Return elements from the iterable until it is exhausted. Then repeat the sequence indefinitely."""
     saved: list[T] = []
     for element in iterable:
         yield element
@@ -64,7 +73,10 @@ def cycle[T](iterable: Iterable[T], /) -> Iterator[T]:
 
 
 def repeat[T](object: T, times: int | None = None) -> Iterator[T]:
-    """object, times times (a negative count is none), or endlessly."""
+    """repeat(object [,times]) -> create an iterator which returns the object
+    for the specified number of times.  If not specified, returns the object
+    endlessly.
+    """
     if times is None:
         while True:
             yield object
@@ -78,7 +90,7 @@ def repeat[T](object: T, times: int | None = None) -> Iterator[T]:
 
 def accumulate[T: (int, float, str)](iterable: Iterable[T], func: Callable[[T, T], T] | None = None, *,
                                      initial: T | None = None) -> Iterator[T]:
-    """Running totals (with +, or func), starting from initial when it is given."""
+    """Return series of accumulated sums (or other binary function results)."""
     it = iter(iterable)
     if initial is not None:
         total = initial
@@ -94,7 +106,23 @@ def accumulate[T: (int, float, str)](iterable: Iterable[T], func: Callable[[T, T
 
 
 def batched[T](iterable: Iterable[T], n: int, *, strict: bool = False) -> Iterator[tuple[T, ...]]:
-    """The elements in tuples of n, the last one shorter (with strict, an error)."""
+    """Batch data into tuples of length n. The last batch may be shorter than n.
+
+    Loops over the input iterable and accumulates data into tuples
+    up to size n.  The input is consumed lazily, just enough to
+    fill a batch.  The result is yielded as soon as a batch is full
+    or when the input iterable is exhausted.
+
+        >>> for batch in batched('ABCDEFG', 3):
+        ...     print(batch)
+        ...
+        ('A', 'B', 'C')
+        ('D', 'E', 'F')
+        ('G',)
+
+    If "strict" is True, raises a ValueError if the final batch is shorter
+    than n.
+    """
     if n < 1:
         raise ValueError("n must be at least one")
     return _batched(iter(iterable), n, strict)
@@ -114,14 +142,21 @@ def _batched[T](it: Iterator[T], n: int, strict: bool) -> Iterator[tuple[T, ...]
 
 
 def chain[T](*iterables: Iterable[T]) -> Iterator[T]:
-    """The elements of each iterable in turn."""
+    """Return a chain object whose .__next__() method returns elements from the
+    first iterable until it is exhausted, then elements from the next
+    iterable, until all of the iterables are exhausted.
+    """
     for it in iterables:
         for element in it:
             yield element
 
 
 def compress[T](data: Iterable[T], selectors: Iterable[bool]) -> Iterator[T]:
-    """The elements of data whose selector is true, until either ends."""
+    """Return data elements corresponding to true selector elements.
+
+    Forms a shorter iterator from selected data elements using the selectors to
+    choose the data elements.
+    """
     flags = iter(selectors)
     for d in data:
         s = next(flags, None)
@@ -132,7 +167,10 @@ def compress[T](data: Iterable[T], selectors: Iterable[bool]) -> Iterator[T]:
 
 
 def dropwhile[T](predicate: Callable[[T], bool], iterable: Iterable[T], /) -> Iterator[T]:
-    """The elements from the first for which predicate is false."""
+    """Drop items from the iterable while predicate(item) is true.
+
+    Afterwards, return every element until the iterable is exhausted.
+    """
     it = iter(iterable)
     for x in it:
         if not predicate(x):
@@ -143,16 +181,30 @@ def dropwhile[T](predicate: Callable[[T], bool], iterable: Iterable[T], /) -> It
 
 
 def filterfalse[T](predicate: Callable[[T], bool], iterable: Iterable[T], /) -> Iterator[T]:
-    """The elements for which predicate is false."""
+    """Return those items of iterable for which function(item) is false.
+
+    If function is None, return the items that are false.
+
+    Snakehead: function cannot be None yet (see the module docstring).
+    """
     for x in iterable:
         if not predicate(x):
             yield x
 
 
 def groupby[T: Ordered](iterable: Iterable[T], key: Callable[[T], T] | None = None) -> Iterator[tuple[T, Iterator[T]]]:
-    """(key, group) for each run of consecutive elements with equal keys (the elements
-    themselves without key). A group is read from the shared iterator: advancing groupby()
-    ends the group before it, as CPython's does."""
+    """make an iterator that returns consecutive keys and groups from the iterable
+
+    iterable
+      Elements to divide into groups according to the key function.
+    key
+      A function for computing the group category for each element.
+      If the key function is not specified or is None, the element itself
+      is used for grouping.
+    """
+    # (key, group) for each run of consecutive elements with equal keys (the elements
+    # themselves without key). A group is read from the shared iterator: advancing groupby()
+    # ends the group before it, as CPython's does.
     return _GroupBy(iter(iterable), key).groups()
 
 
@@ -210,7 +262,15 @@ class _GroupBy[T: Ordered]:
 
 
 def zip_longest[T](a: Iterable[T], b: Iterable[T], /, *, fillvalue: T | None = None) -> Iterator[tuple[T | None, T | None]]:
-    """Pairs of the elements of a and b, until both end; the one ended first gives fillvalue."""
+    """Return a zip_longest object whose .__next__() method returns a tuple where
+    the i-th element comes from the i-th iterable argument.  The .__next__()
+    method continues until the longest iterable in the argument sequence
+    is exhausted and then it raises StopIteration.  When the shorter iterables
+    are exhausted, the fillvalue is substituted in their place.  The fillvalue
+    defaults to None or can be specified by a keyword argument.
+
+    Snakehead: two iterables of one type (see the module docstring).
+    """
     ia = iter(a)
     ib = iter(b)
     adone = False
@@ -236,8 +296,18 @@ def zip_longest[T](a: Iterable[T], b: Iterable[T], /, *, fillvalue: T | None = N
 
 
 def islice[T](iterable: Iterable[T], /, *args: int | None) -> Iterator[T]:
-    """islice(iterable, stop) or islice(iterable, start, stop[, step]): the elements at those
-    positions, as a slice takes them (none of them negative)."""
+    """islice(iterable, stop) --> islice object
+    islice(iterable, start, stop[, step]) --> islice object
+
+    Return an iterator whose next() method returns selected values from an
+    iterable.  If start is specified, will skip all preceding elements;
+    otherwise, start defaults to zero.  Step defaults to one.  If
+    specified as another value, step determines how many values are
+    skipped between successive calls.  Works like a slice() on a list
+    but returns an iterator.
+    """
+    # islice(iterable, stop) or islice(iterable, start, stop[, step]): the elements at those
+    # positions, as a slice takes them (none of them negative).
     # the arity is counted, not carried by a value the argument type can hold: every
     # 64-bit int is a real stop, including -2**63
     count = len(args)
@@ -298,7 +368,10 @@ def _take[T](it: Iterator[T]) -> list[T]:
 
 
 def pairwise[T](iterable: Iterable[T], /) -> Iterator[tuple[T, T]]:
-    """Successive overlapping pairs: (s0, s1), (s1, s2), ..."""
+    """Return an iterator of overlapping pairs taken from the input iterator.
+
+    s -> (s0,s1), (s1,s2), (s2, s3), ...
+    """
     it = iter(iterable)
     first = _take(it)
     if len(first) == 0:
@@ -310,7 +383,7 @@ def pairwise[T](iterable: Iterable[T], /) -> Iterator[tuple[T, T]]:
 
 
 def takewhile[T](predicate: Callable[[T], bool], iterable: Iterable[T], /) -> Iterator[T]:
-    """The elements as long as predicate is true for them."""
+    """Return successive entries from an iterable as long as the predicate evaluates to true for each entry."""
     for x in iterable:
         if predicate(x):
             yield x
@@ -319,7 +392,7 @@ def takewhile[T](predicate: Callable[[T], bool], iterable: Iterable[T], /) -> It
 
 
 def tee[T](iterable: Iterable[T], n: int = 2, /) -> tuple[Iterator[T], ...]:
-    """n independent iterators over the elements of iterable."""
+    """Returns a tuple of n independent iterators."""
     if n < 0:
         raise ValueError("n must be >= 0")
     shared = _TeeData(iter(iterable))
@@ -358,7 +431,20 @@ class _TeeData[T]:
 
 
 def product[T](*iterables: Iterable[T], repeat: int = 1) -> Iterator[tuple[T, ...]]:
-    """The cartesian product of the iterables (each repeated repeat times), as tuples."""
+    """Cartesian product of input iterables.  Equivalent to nested for-loops.
+
+    For example, product(A, B) returns the same as:  ((x,y) for x in A for y in B).
+    The leftmost iterators are in the outermost for-loop, so the output tuples
+    cycle in a manner similar to an odometer (with the rightmost element changing
+    on every iteration).
+
+    To compute the product of an iterable with itself, specify the number
+    of repetitions with the optional repeat keyword argument. For example,
+    product(A, repeat=4) means the same as product(A, A, A, A).
+
+    product('ab', range(3)) --> ('a',0) ('a',1) ('a',2) ('b',0) ('b',1) ('b',2)
+    product((0,1), (0,1), (0,1)) --> (0,0,0) (0,0,1) (0,1,0) (0,1,1) (1,0,0) ...
+    """
     if repeat < 0:
         raise ValueError("repeat argument cannot be negative")
     pools: list[list[T]] = []
@@ -384,7 +470,10 @@ def _product[T](given: list[list[T]], repeat: int) -> Iterator[tuple[T, ...]]:
 
 
 def permutations[T](iterable: Iterable[T], r: int | None = None) -> Iterator[tuple[T, ...]]:
-    """The r-length orderings of the elements (all of them when r is None), as tuples."""
+    """Return successive r-length permutations of elements in the iterable.
+
+    permutations(range(3), 2) --> (0,1), (0,2), (1,0), (1,2), (2,0), (2,1)
+    """
     pool = [x for x in iterable]
     n = len(pool)
     k = n if r is None else r
@@ -424,7 +513,10 @@ def _permutations[T](pool: list[T], r: int) -> Iterator[tuple[T, ...]]:
 
 
 def combinations[T](iterable: Iterable[T], r: int) -> Iterator[tuple[T, ...]]:
-    """The r-length subsequences of the elements, in their order, as tuples."""
+    """Return successive r-length combinations of elements in the iterable.
+
+    combinations(range(4), 3) --> (0,1,2), (0,1,3), (0,2,3), (1,2,3)
+    """
     if r < 0:
         raise ValueError("r must be non-negative")
     return _combinations([x for x in iterable], r)
@@ -451,7 +543,10 @@ def _combinations[T](pool: list[T], r: int) -> Iterator[tuple[T, ...]]:
 
 
 def combinations_with_replacement[T](iterable: Iterable[T], r: int) -> Iterator[tuple[T, ...]]:
-    """The r-length subsequences of the elements, each element repeatable, as tuples."""
+    """Return successive r-length combinations of elements in the iterable allowing individual elements to have successive repeats.
+
+    combinations_with_replacement('ABC', 2) --> ('A','A'), ('A','B'), ('A','C'), ('B','B'), ('B','C'), ('C','C')
+    """
     if r < 0:
         raise ValueError("r must be non-negative")
     return _combinations_with_replacement([x for x in iterable], r)
@@ -478,6 +573,9 @@ def _combinations_with_replacement[T](pool: list[T], r: int) -> Iterator[tuple[T
 
 
 def starmap[A, B, R](function: Callable[[A, B], R], iterable: Iterable[tuple[A, B]], /) -> Iterator[R]:
-    """function(*args) for each pair args of iterable."""
+    """Return an iterator whose values are returned from the function evaluated with an argument tuple taken from the given sequence.
+
+    Snakehead: a function of two arguments (see the module docstring).
+    """
     for a, b in iterable:
         yield function(a, b)

@@ -11,7 +11,8 @@
 // cmp_to_key (sort keys that are objects with __lt__). reduce() with an initial value of another
 // type than the elements needs generic overloads: here the function takes two elements.
 //
-// reduce() is adapted from CPython 3.14's Lib/functools.py (written by Nick Coghlan, Raymond
+// reduce() is adapted from CPython 3.14's Lib/functools.py (its docstring from
+// Modules/_functoolsmodule.c) (written by Nick Coghlan, Raymond
 // Hettinger and Łukasz Langa; Copyright (C) 2006 Python Software Foundation). Copyright (c) 2001
 // Python Software Foundation; All Rights Reserved. Used under the PSF License Agreement, with the
 // rest of CPython's LICENSE (stdlib/LICENSE-CPYTHON in this repository). Changes: type
@@ -33,17 +34,23 @@ template <class T> snakehead::list<T> _take(snakehead::Iterator<T>* it);
 
 export namespace snk::functools {
 
-// L22: def reduce[T](function: Callable[[T, T], T], iterable: Iterable[T], /, *args: T) -> T:
-// function applied cumulatively from the left: reduce(f, [a, b, c]) is f(f(a, b), c); with
-// initial, it starts from it (and gives it for an empty iterable).
+// L23: def reduce[T](function: Callable[[T, T], T], iterable: Iterable[T], /, *args: T) -> T:
+// Apply a function of two arguments cumulatively to the items of an iterable, from left to right.
+//
+// This effectively reduces the iterable to a single value.  If initial is present,
+// it is placed before the items of the iterable in the calculation, and serves as
+// a default when the iterable is empty.
+//
+// For example, reduce(lambda x, y: x+y, [1, 2, 3, 4, 5])
+// calculates ((((1 + 2) + 3) + 4) + 5).
 template <class T> T reduce(snakehead::fn<T(T, T)> function, snakehead::Iterator<T>* iterable,
                             snakehead::tuple_of<T> args)
 {
     SNK_LIB_FRAME(T);
     if (snakehead::len(args) > 1) {
-        // L28: raise TypeError(f"reduce() takes at most 3 arguments ({len(args) + 2} given)")
+        // L38: raise TypeError(f"reduce() takes at most 3 arguments ({len(args) + 2} given)")
         SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::format("reduce() takes at most 3 arguments (", snakehead::len(args) + 2, " given)"))),
-                  28);
+                  38);
     }
     snakehead::Iterator<T>* it = iterable;
     T value;
@@ -51,25 +58,25 @@ template <class T> T reduce(snakehead::fn<T(T, T)> function, snakehead::Iterator
         value = args[0];
     } else {
         snakehead::list<T> first = ::snk::functools::_take<T>(it);
-        SNK_CHECK(33);
+        SNK_CHECK(43);
         if (snakehead::len(first) == 0) {
-            // L35: raise TypeError("reduce() of empty iterable with no initial value")
+            // L45: raise TypeError("reduce() of empty iterable with no initial value")
             SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::str("reduce() of empty iterable with no initial value"))),
-                      35);
+                      45);
         }
         value = first[0];
     }
     T element;
-    // L37: for element in it:
+    // L47: for element in it:
     //          value = function(value, element)
     snakehead::Iterator<T>* generator_1 = it;
     while (generator_1->next(element)) {
-        // L38: value = function(value, element)
+        // L48: value = function(value, element)
         T result_1 = function(value, element);
-        SNK_CHECK(38);
+        SNK_CHECK(48);
         value = result_1;
     }
-    SNK_CHECK(37);
+    SNK_CHECK(47);
     return value;
 }
 
@@ -77,18 +84,18 @@ template <class T> T reduce(snakehead::fn<T(T, T)> function, snakehead::Iterator
 
 namespace snk::functools {
 
-// L42: def _take[T](it: Iterable[T]) -> list[T]:
+// L52: def _take[T](it: Iterable[T]) -> list[T]:
 template <class T> snakehead::list<T> _take(snakehead::Iterator<T>* it)
 {
     SNK_LIB_FRAME(snakehead::list<T>);
     T x;
-    // L43: for x in it:
+    // L53: for x in it:
     //          return [x]
     snakehead::Iterator<T>* generator_1 = it;
     while (generator_1->next(x)) {
         return snakehead::list<T>{x};
     }
-    SNK_CHECK(43);
+    SNK_CHECK(53);
     return snakehead::list<T>();
 }
 

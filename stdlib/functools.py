@@ -6,7 +6,8 @@ ParamSpec), cache, lru_cache, total_ordering and wraps (function and class decor
 cmp_to_key (sort keys that are objects with __lt__). reduce() with an initial value of another
 type than the elements needs generic overloads: here the function takes two elements.
 
-reduce() is adapted from CPython 3.14's Lib/functools.py (written by Nick Coghlan, Raymond
+reduce() is adapted from CPython 3.14's Lib/functools.py (its docstring from
+Modules/_functoolsmodule.c) (written by Nick Coghlan, Raymond
 Hettinger and Łukasz Langa; Copyright (C) 2006 Python Software Foundation). Copyright (c) 2001
 Python Software Foundation; All Rights Reserved. Used under the PSF License Agreement, with the
 rest of CPython's LICENSE (stdlib/LICENSE-CPYTHON in this repository). Changes: type
@@ -20,8 +21,17 @@ __all__ = ["reduce"]
 
 
 def reduce[T](function: Callable[[T, T], T], iterable: Iterable[T], /, *args: T) -> T:
-    """function applied cumulatively from the left: reduce(f, [a, b, c]) is f(f(a, b), c); with
-    initial, it starts from it (and gives it for an empty iterable)."""
+    """Apply a function of two arguments cumulatively to the items of an iterable, from left to right.
+
+    This effectively reduces the iterable to a single value.  If initial is present,
+    it is placed before the items of the iterable in the calculation, and serves as
+    a default when the iterable is empty.
+
+    For example, reduce(lambda x, y: x+y, [1, 2, 3, 4, 5])
+    calculates ((((1 + 2) + 3) + 4) + 5).
+    """
+    # function applied cumulatively from the left: reduce(f, [a, b, c]) is f(f(a, b), c); with
+    # initial, it starts from it (and gives it for an empty iterable).
     # the initial is counted, not carried by None, which is a real initial in CPython;
     # an initial of another type than the elements is not supported, and is a compile-time error
     if len(args) > 1:

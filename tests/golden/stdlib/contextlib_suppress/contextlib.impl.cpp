@@ -23,9 +23,9 @@
 // AbstractContextManager, ContextDecorator (a context manager as a function decorator), and
 // suppress of an ExceptionGroup's members.
 //
-// _GeneratorContextManager, closing, nullcontext and suppress are adapted from CPython 3.14's
-// Lib/contextlib.py. Copyright (c) 2001 Python Software Foundation; All Rights Reserved. Used
-// under the PSF License Agreement, with the rest of CPython's LICENSE
+// _GeneratorContextManager, closing, nullcontext and suppress, and the public docstrings, are
+// adapted from CPython 3.14's Lib/contextlib.py. Copyright (c) 2001 Python Software Foundation;
+// All Rights Reserved. Used under the PSF License Agreement, with the rest of CPython's LICENSE
 // (stdlib/LICENSE-CPYTHON in this repository). Changes: type annotations; the generator
 // made by the decorated function's caller (Syntax.Ctxmgr) instead of by the class from the
 // function and its arguments, so no _recreate_cm; __exit__ always given the exception object
@@ -41,10 +41,10 @@ import snakehead;
 
 namespace snk::contextlib {
 
-// L218: def __enter__(self) -> None:
+// L268: def __enter__(self) -> None:
 void NullContext_::enter_() {}
 
-// L221: def __exit__(self, typ: type[BaseException] | None, value: BaseException | None, traceback: TracebackType | None) -> None:
+// L271: def __exit__(self, typ: type[BaseException] | None, value: BaseException | None, traceback: TracebackType | None) -> None:
 bool NullContext_::exit_(snakehead::BaseException*)
 {
     return false;
@@ -61,16 +61,16 @@ const snakehead::Descriptor NullContext_::descriptor{"contextlib._NullContext", 
                                                      snakehead::Kind::Class, 0,
                                                      snakehead::object_offset_of<NullContext_>};
 
-// L234: def __init__(self, *exceptions: type[BaseException]) -> None:
+// L292: def __init__(self, *exceptions: type[BaseException]) -> None:
 void suppress::init_(snakehead::tuple_of<const snakehead::Descriptor*> exceptions)
 {
     _exceptions = snakehead::shaded(exceptions);
 }
 
-// L237: def __enter__(self) -> None:
+// L295: def __enter__(self) -> None:
 void suppress::enter_() {}
 
-// L240: def __exit__(self, exctype: type[BaseException] | None, excinst: BaseException | None, exctb: TracebackType | None) -> bool:
+// L298: def __exit__(self, exctype: type[BaseException] | None, excinst: BaseException | None, exctb: TracebackType | None) -> bool:
 bool suppress::exit_(const snakehead::Descriptor* exctype, snakehead::BaseException*,
                      snakehead::Traceback*)
 {

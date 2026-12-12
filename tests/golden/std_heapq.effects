@@ -1,21 +1,21 @@
 [../../stdlib/heapq.py]
-heappush: may raise IndexError; may allocate: line 31 appends to a list, which can allocate
+heappush: may raise IndexError; may allocate: line 32 appends to a list, which can allocate
 heappop: may raise IndexError, KeyError, ValueError; noalloc
 heapreplace: may raise IndexError; noalloc
 heappushpop: may raise IndexError; noalloc
 heapify: may raise IndexError; noalloc
-nsmallest: may raise IndexError, KeyError, ValueError; may allocate: line 81 allocates a list
-nlargest: may raise IndexError, KeyError, ValueError; may allocate: line 110 allocates a list
-_sorted_entries: may raise IndexError, ValueError; may allocate: line 139 allocates a list
-merge: may raise ValueError, IndexError, KeyError; may allocate: line 148 is a generator, whose call allocates its frame
+nsmallest: may raise IndexError, KeyError, ValueError; may allocate: line 101 allocates a list
+nlargest: may raise IndexError, KeyError, ValueError; may allocate: line 136 allocates a list
+_sorted_entries: may raise IndexError, ValueError; may allocate: line 165 allocates a list
+merge: may raise ValueError, IndexError, KeyError; may allocate: line 174 is a generator, whose call allocates its frame
 _siftdown: may raise IndexError; noalloc
 _siftup: may raise IndexError; noalloc
 _merge_before: may raise IndexError; noalloc
 _merge_siftdown: may raise IndexError; noalloc
 _merge_siftup: may raise IndexError; noalloc
-_take: may raise IndexError, KeyError, ValueError; may allocate: line 343 allocates a list
-lambda (line 139): may raise IndexError; noalloc
-lambda (line 144): may raise IndexError; noalloc
+_take: may raise IndexError, KeyError, ValueError; may allocate: line 390 allocates a list
+lambda (line 165): may raise IndexError; noalloc
+lambda (line 170): may raise IndexError; noalloc
 [std_heapq.py]
 drain: may raise IndexError, KeyError, ValueError; may allocate: line 9 allocates a list
 main: may raise IndexError, KeyError, ValueError; may allocate: line 16 allocates a list

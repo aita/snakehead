@@ -15,7 +15,8 @@
 // silent difference; the mapping is a `dict[str, str]` passed positionally (CPython also takes
 // keyword arguments, any Mapping, and converts the value with str()).
 //
-// Template's behaviour and messages are CPython 3.14's Lib/string/__init__.py. Copyright (c)
+// Template's behaviour and messages, and the public docstrings, are CPython 3.14's
+// Lib/string/__init__.py. Copyright (c)
 // 2001 Python Software Foundation; All Rights Reserved. Used under the PSF License Agreement,
 // with the rest of CPython's LICENSE (stdlib/LICENSE-CPYTHON in this repository).
 // Changes: a scanner over the default pattern instead of the compiled regular expression, the
@@ -31,9 +32,15 @@ import snakehead;
 
 export namespace snk::string {
 
-// L33: def capwords(s: str, sep: str | None = None) -> str:
-// s split by sep (by runs of whitespace when it is None), each word capitalized, joined by
-// sep (a space when it is None or empty).
+// L34: def capwords(s: str, sep: str | None = None) -> str:
+// capwords(s [,sep]) -> string
+//
+// Split the argument into words using split, capitalize each
+// word using capitalize, and join the capitalized words using
+// join.  If the optional second argument sep is absent or None,
+// runs of whitespace characters are replaced by a single space
+// and leading and trailing whitespace are removed, otherwise
+// sep is used to split and join the words.
 snakehead::str capwords(snakehead::str s, std::variant<snakehead::str,
                         std::monostate> sep = std::variant<snakehead::str,
                         std::monostate>{std::in_place_index<1>});

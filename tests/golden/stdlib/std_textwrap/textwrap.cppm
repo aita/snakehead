@@ -9,7 +9,8 @@
 // Not yet (COMPILER.md, Not yet): wrap, fill, shorten and TextWrapper (CPython splits words with
 // re, tier 3).
 //
-// Adapted from CPython 3.14's Lib/textwrap.py (dedent and indent), which says:
+// Adapted from CPython 3.14's Lib/textwrap.py (dedent and indent, with
+// their docstrings), which says:
 // Copyright (C) 1999-2001 Gregory P. Ward.
 // Copyright (C) 2002 Python Software Foundation.
 // Written by Greg Ward <gward@python.net>
@@ -28,14 +29,27 @@ import snakehead;
 
 export namespace snk::textwrap {
 
-// L23: def dedent(text: str) -> str:
-// text without the whitespace every line begins with (tabs and spaces are not equal);
-// lines of whitespace alone become empty.
+// L24: def dedent(text: str) -> str:
+// Remove any common leading whitespace from every line in `text`.
+//
+// This can be used to make triple-quoted strings line up with the left
+// edge of the display, while still presenting them in the source code
+// in indented form.
+//
+// Note that tabs and spaces are both treated as whitespace, but they
+// are not equal: the lines "  hello" and "\thello" are
+// considered to have no common leading whitespace.
+//
+// Entirely blank lines are normalized to a newline character.
 snakehead::str dedent(snakehead::str text);
 
-// L40: def indent(text: str, prefix: str, predicate: Callable[[str], bool] | None = None) -> str:
-// prefix added to the lines of text for which predicate is true (by default, the lines
-// that are not whitespace alone).
+// L53: def indent(text: str, prefix: str, predicate: Callable[[str], bool] | None = None) -> str:
+// Adds 'prefix' to the beginning of selected lines in 'text'.
+//
+// If 'predicate' is provided, 'prefix' will only be added to the lines
+// where 'predicate(line)' is True. If 'predicate' is not provided,
+// it will default to adding 'prefix' to all non-empty lines that do not
+// consist solely of whitespace characters.
 snakehead::str indent(snakehead::str text, snakehead::str prefix,
                       snakehead::fn<bool(snakehead::str)> predicate = nullptr);
 

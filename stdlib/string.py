@@ -10,7 +10,8 @@ pattern is fixed, so Template is `@final` and subclassing it (to override `delim
 silent difference; the mapping is a `dict[str, str]` passed positionally (CPython also takes
 keyword arguments, any Mapping, and converts the value with str()).
 
-Template's behaviour and messages are CPython 3.14's Lib/string/__init__.py. Copyright (c)
+Template's behaviour and messages, and the public docstrings, are CPython 3.14's
+Lib/string/__init__.py. Copyright (c)
 2001 Python Software Foundation; All Rights Reserved. Used under the PSF License Agreement,
 with the rest of CPython's LICENSE (stdlib/LICENSE-CPYTHON in this repository).
 Changes: a scanner over the default pattern instead of the compiled regular expression, the
@@ -31,8 +32,17 @@ printable: Final = digits + ascii_letters + punctuation + whitespace
 
 
 def capwords(s: str, sep: str | None = None) -> str:
-    """s split by sep (by runs of whitespace when it is None), each word capitalized, joined by
-    sep (a space when it is None or empty)."""
+    """capwords(s [,sep]) -> string
+
+    Split the argument into words using split, capitalize each
+    word using capitalize, and join the capitalized words using
+    join.  If the optional second argument sep is absent or None,
+    runs of whitespace characters are replaced by a single space
+    and leading and trailing whitespace are removed, otherwise
+    sep is used to split and join the words.
+    """
+    # s split by sep (by runs of whitespace when it is None), each word capitalized, joined by
+    # sep (a space when it is None or empty).
     words = s.split() if sep is None else s.split(sep)
     joiner = " " if sep is None or sep == "" else sep
     return joiner.join([w.capitalize() for w in words])
@@ -58,11 +68,11 @@ def _is_id_cont(c: str) -> bool:
 
 @final
 class Template:
-    """$-substitution, as CPython's Template with its default pattern.
-
-    Narrower than CPython: the pattern is fixed (Template is final, so no subclass overrides
-    delimiter/idpattern) and the mapping is a dict[str, str] given positionally (no keywords).
-    """
+    """A string class for supporting $-substitutions."""
+    # $-substitution, as CPython's Template with its default pattern.
+    #
+    # Narrower than CPython: the pattern is fixed (Template is final, so no subclass overrides
+    # delimiter/idpattern) and the mapping is a dict[str, str] given positionally (no keywords).
 
     def __init__(self, template: str) -> None:
         self.template = template

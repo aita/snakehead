@@ -1,10 +1,10 @@
 [../../stdlib/bisect.py]
 bisect_right: may raise ValueError, IndexError; noalloc
 bisect_left: may raise ValueError, IndexError; noalloc
-insort_right: may raise ValueError, IndexError; may allocate: line 50 grows a list, which can allocate
-insort_left: may raise ValueError, IndexError; may allocate: line 55 grows a list, which can allocate
+insort_right: may raise ValueError, IndexError; may allocate: line 85 grows a list, which can allocate
+insort_left: may raise ValueError, IndexError; may allocate: line 100 grows a list, which can allocate
 bisect: may raise ValueError, IndexError; noalloc
-insort: may raise ValueError, IndexError; may allocate: line 65 calls insort_right, which grows a list, which can allocate (line 50)
+insort: may raise ValueError, IndexError; may allocate: line 132 calls insort_right, which grows a list, which can allocate (line 85)
 [std_bisect.py]
 grade: may raise ValueError, IndexError; may allocate: line 9 allocates a list
 main: may raise ValueError, IndexError; may allocate: line 14 allocates a list

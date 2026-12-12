@@ -15,7 +15,8 @@
 // silent difference; the mapping is a `dict[str, str]` passed positionally (CPython also takes
 // keyword arguments, any Mapping, and converts the value with str()).
 //
-// Template's behaviour and messages are CPython 3.14's Lib/string/__init__.py. Copyright (c)
+// Template's behaviour and messages, and the public docstrings, are CPython 3.14's
+// Lib/string/__init__.py. Copyright (c)
 // 2001 Python Software Foundation; All Rights Reserved. Used under the PSF License Agreement,
 // with the rest of CPython's LICENSE (stdlib/LICENSE-CPYTHON in this repository).
 // Changes: a scanner over the default pattern instead of the compiled regular expression, the
@@ -40,52 +41,49 @@ bool _is_id_cont(snakehead::str c);
 
 export namespace snk::string {
 
-// L59: @final
-// L60: class Template:
-// $-substitution, as CPython's Template with its default pattern.
-//
-// Narrower than CPython: the pattern is fixed (Template is final, so no subclass overrides
-// delimiter/idpattern) and the mapping is a dict[str, str] given positionally (no keywords).
+// L69: @final
+// L70: class Template:
+// A string class for supporting $-substitutions.
 struct Template : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::str template_{};
 
-    // L67: def __init__(self, template: str) -> None:
+    // L77: def __init__(self, template: str) -> None:
     void init_(snakehead::str template_);
 
-    // L70: def _invalid(self, i: int) -> None:
+    // L80: def _invalid(self, i: int) -> None:
     // CPython's ValueError for the invalid placeholder whose (empty) match starts at i.
     void _invalid(snakehead::Int i);
 
-    // L81: def _match(self, i: int) -> tuple[str, str, int]:
+    // L91: def _match(self, i: int) -> tuple[str, str, int]:
     // What the pattern matches after a `$` at i - 1: (kind, id, index after the match).
     // kind is "escaped", "named", "braced" or "invalid" (which matches the empty string).
     std::tuple<snakehead::str, snakehead::str, snakehead::Int> _match(snakehead::Int i);
 
-    // L106: def _substitute(self, mapping: dict[str, str], safe: bool) -> str:
+    // L116: def _substitute(self, mapping: dict[str, str], safe: bool) -> str:
     // The template substituted from mapping; when safe, a missing id and an invalid
     // placeholder stay as written, otherwise they are CPython's KeyError and ValueError.
     snakehead::str _substitute(snakehead::dict<snakehead::str, snakehead::str> mapping, bool safe);
 
-    // L135: def substitute(self, mapping: dict[str, str] | None = None, /) -> str:
+    // L145: def substitute(self, mapping: dict[str, str] | None = None, /) -> str:
     // The template with each $placeholder replaced by mapping[id]: a missing id is a
     // KeyError, an invalid placeholder a ValueError, as in CPython.
     snakehead::str substitute(std::variant<snakehead::dict<snakehead::str, snakehead::str>,
                               std::monostate> mapping = std::variant<snakehead::dict<snakehead::str,
                               snakehead::str>, std::monostate>{std::in_place_index<1>});
 
-    // L142: def safe_substitute(self, mapping: dict[str, str] | None = None, /) -> str:
+    // L152: def safe_substitute(self, mapping: dict[str, str] | None = None, /) -> str:
     // As substitute(), but a missing id and an invalid placeholder stay as written.
     snakehead::str safe_substitute(std::variant<snakehead::dict<snakehead::str, snakehead::str>,
                                    std::monostate> mapping = std::variant<snakehead::dict<snakehead::str,
                                    snakehead::str>, std::monostate>{std::in_place_index<1>});
 
-    // L148: def is_valid(self) -> bool:
+    // L158: def is_valid(self) -> bool:
     // Whether the template has no invalid placeholder.
     bool is_valid();
 
-    // L162: def get_identifiers(self) -> list[str]:
+    // L172: def get_identifiers(self) -> list[str]:
     // The ids the template names, each once, in the order they first appear.
     snakehead::list<snakehead::str> get_identifiers();
 
@@ -96,11 +94,11 @@ struct Template : snakehead::Object {
 
 namespace snk::string {
 
-// L49: def _is_id_start(c: str) -> bool:
+// L59: def _is_id_start(c: str) -> bool:
 // Whether c, one code point, starts an id: an ASCII letter or an underscore.
 bool _is_id_start(snakehead::str c);
 
-// L54: def _is_id_cont(c: str) -> bool:
+// L64: def _is_id_cont(c: str) -> bool:
 // Whether c continues an id: a start's characters or an ASCII digit.
 bool _is_id_cont(snakehead::str c);
 

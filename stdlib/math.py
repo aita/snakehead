@@ -17,7 +17,8 @@ depends on the arguments': int or float).
 Adapted from CPython 3.14's Modules/mathmodule.c: fsum() (math_fsum, after Shewchuk and Raymond
 Hettinger's msum recipe), isqrt() (math_isqrt, Mark Dickinson's algorithm), isclose()
 (math_isclose_impl), degrees() and radians() (math_degrees_impl, math_radians_impl, with their
-constants) and the argument checks and messages of the int functions. Copyright (c) 2001 Python
+constants), the argument checks and messages of the int functions, and the functions'
+docstrings. Copyright (c) 2001 Python
 Software Foundation; All Rights Reserved. Used under the PSF License Agreement, with the rest of
 CPython's LICENSE (stdlib/LICENSE-CPYTHON in this repository). Changes: Snakehead
 (typed Python) instead of C; fsum's partials in a list and its special values summed as
@@ -51,31 +52,34 @@ nan: Final = float("nan")
 
 @cpp("snakehead::math::sqrt", pure=True)
 def sqrt(x: float, /) -> float:
-    """The square root of x."""
+    """Return the square root of x."""
     ...
 
 
 @cpp("snakehead::math::cbrt", pure=True)
 def cbrt(x: float, /) -> float:
-    """The cube root of x."""
+    """Return the cube root of x."""
     ...
 
 
 @cpp("snakehead::math::exp", pure=True)
 def exp(x: float, /) -> float:
-    """e raised to the power x."""
+    """Return e raised to the power of x."""
     ...
 
 
 @cpp("snakehead::math::exp2", pure=True)
 def exp2(x: float, /) -> float:
-    """2 raised to the power x."""
+    """Return 2 raised to the power of x."""
     ...
 
 
 @cpp("snakehead::math::expm1", pure=True)
 def expm1(x: float, /) -> float:
-    """exp(x) - 1, accurate for a small x."""
+    """Return exp(x)-1.
+
+    This function avoids the loss of precision involved in the direct evaluation of exp(x)-1 for small x.
+    """
     ...
 
 
@@ -107,7 +111,11 @@ def log(x: float, base: int, /) -> float: ...
 @overload
 def log(x: float, base: float, /) -> float: ...
 def log(x: int | float, base: int | float | None = None, /) -> float:
-    """The natural logarithm of x, or the logarithm of x to the base."""
+    """log(x, [base=math.e])
+    Return the logarithm of x to the given base.
+
+    If the base is not specified, returns the natural logarithm (base e) of x.
+    """
     if base is None:
         return _ln(x)
     return _ln(x) / _ln(base)
@@ -115,25 +123,28 @@ def log(x: int | float, base: int | float | None = None, /) -> float:
 
 @cpp("snakehead::math::log2", pure=True)
 def log2(x: float, /) -> float:
-    """The base 2 logarithm of x."""
+    """Return the base 2 logarithm of x."""
     ...
 
 
 @cpp("snakehead::math::log10", pure=True)
 def log10(x: float, /) -> float:
-    """The base 10 logarithm of x."""
+    """Return the base 10 logarithm of x."""
     ...
 
 
 @cpp("snakehead::math::log1p", pure=True)
 def log1p(x: float, /) -> float:
-    """The natural logarithm of 1 + x, accurate for an x near zero."""
+    """Return the natural logarithm of 1+x (base e).
+
+    The result is computed in a way which is accurate for x near zero.
+    """
     ...
 
 
 @cpp("snakehead::math::pow", pure=True)
 def pow(x: float, y: float, /) -> float:
-    """x raised to the power y, as floats."""
+    """Return x**y (x to the power of y)."""
     ...
 
 
@@ -142,79 +153,91 @@ def pow(x: float, y: float, /) -> float:
 
 @cpp("snakehead::math::sin", pure=True)
 def sin(x: float, /) -> float:
-    """The sine of x radians."""
+    """Return the sine of x (measured in radians)."""
     ...
 
 
 @cpp("snakehead::math::cos", pure=True)
 def cos(x: float, /) -> float:
-    """The cosine of x radians."""
+    """Return the cosine of x (measured in radians)."""
     ...
 
 
 @cpp("snakehead::math::tan", pure=True)
 def tan(x: float, /) -> float:
-    """The tangent of x radians."""
+    """Return the tangent of x (measured in radians)."""
     ...
 
 
 @cpp("snakehead::math::asin", pure=True)
 def asin(x: float, /) -> float:
-    """The arc sine of x, in radians."""
+    """Return the arc sine (measured in radians) of x.
+
+    The result is between -pi/2 and pi/2.
+    """
     ...
 
 
 @cpp("snakehead::math::acos", pure=True)
 def acos(x: float, /) -> float:
-    """The arc cosine of x, in radians."""
+    """Return the arc cosine (measured in radians) of x.
+
+    The result is between 0 and pi.
+    """
     ...
 
 
 @cpp("snakehead::math::atan", pure=True)
 def atan(x: float, /) -> float:
-    """The arc tangent of x, in radians."""
+    """Return the arc tangent (measured in radians) of x.
+
+    The result is between -pi/2 and pi/2.
+    """
     ...
 
 
 @cpp("snakehead::math::atan2", raises=False, pure=True)
 def atan2(y: float, x: float, /) -> float:
-    """The arc tangent of y / x, in radians, in the quadrant of the point (x, y)."""
+    """Return the arc tangent (measured in radians) of y/x.
+
+    Unlike atan(y/x), the signs of both x and y are considered.
+    """
     ...
 
 
 @cpp("snakehead::math::sinh", pure=True)
 def sinh(x: float, /) -> float:
-    """The hyperbolic sine of x."""
+    """Return the hyperbolic sine of x."""
     ...
 
 
 @cpp("snakehead::math::cosh", pure=True)
 def cosh(x: float, /) -> float:
-    """The hyperbolic cosine of x."""
+    """Return the hyperbolic cosine of x."""
     ...
 
 
 @cpp("snakehead::math::tanh", pure=True)
 def tanh(x: float, /) -> float:
-    """The hyperbolic tangent of x."""
+    """Return the hyperbolic tangent of x."""
     ...
 
 
 @cpp("snakehead::math::asinh", pure=True)
 def asinh(x: float, /) -> float:
-    """The inverse hyperbolic sine of x."""
+    """Return the inverse hyperbolic sine of x."""
     ...
 
 
 @cpp("snakehead::math::acosh", pure=True)
 def acosh(x: float, /) -> float:
-    """The inverse hyperbolic cosine of x."""
+    """Return the inverse hyperbolic cosine of x."""
     ...
 
 
 @cpp("snakehead::math::atanh", pure=True)
 def atanh(x: float, /) -> float:
-    """The inverse hyperbolic tangent of x."""
+    """Return the inverse hyperbolic tangent of x."""
     ...
 
 
@@ -224,17 +247,29 @@ _RAD_TO_DEG: Final = 180.0 / pi
 
 
 def degrees(x: float, /) -> float:
-    """x radians in degrees."""
+    """Convert angle x from radians to degrees."""
     return x * _RAD_TO_DEG
 
 
 def radians(x: float, /) -> float:
-    """x degrees in radians."""
+    """Convert angle x from degrees to radians."""
     return x * _DEG_TO_RAD
 
 
 def hypot(*coordinates: float) -> float:
-    """The Euclidean distance of the point from the origin."""
+    """Multidimensional Euclidean distance from the origin to a point.
+
+    Roughly equivalent to:
+        sqrt(sum(x**2 for x in coordinates))
+
+    For a two dimensional point (x, y), gives the hypotenuse
+    using the Pythagorean theorem:  sqrt(x*x + y*y).
+
+    For example, the hypotenuse of a 3/4/5 right triangle is:
+
+        >>> hypot(3.0, 4.0)
+        5.0
+    """
     vec: list[float] = []
     biggest = 0.0
     found_nan = False
@@ -248,7 +283,14 @@ def hypot(*coordinates: float) -> float:
 
 
 def dist(p: Iterable[float], q: Iterable[float], /) -> float:
-    """The Euclidean distance between the points p and q, of one dimension each."""
+    """Return the Euclidean distance between two points p and q.
+
+    The points should be specified as sequences (or iterables) of
+    coordinates.  Both inputs must have the same dimension.
+
+    Roughly equivalent to:
+        sqrt(sum((px - qx) ** 2.0 for px, qx in zip(p, q)))
+    """
     ps = list(p)
     qs = list(q)
     if len(ps) != len(qs):
@@ -274,25 +316,25 @@ def _vector_norm(vec: list[float], biggest: float, found_nan: bool, /) -> float:
 
 @cpp("snakehead::math::erf", raises=False, pure=True)
 def erf(x: float, /) -> float:
-    """The error function at x."""
+    """Error function at x."""
     ...
 
 
 @cpp("snakehead::math::erfc", raises=False, pure=True)
 def erfc(x: float, /) -> float:
-    """The complementary error function at x."""
+    """Complementary error function at x."""
     ...
 
 
 @cpp("snakehead::math::gamma", pure=True)
 def gamma(x: float, /) -> float:
-    """The gamma function at x."""
+    """Gamma function at x."""
     ...
 
 
 @cpp("snakehead::math::lgamma", pure=True)
 def lgamma(x: float, /) -> float:
-    """The natural logarithm of the absolute value of the gamma function at x."""
+    """Natural logarithm of absolute value of Gamma function at x."""
     ...
 
 
@@ -320,7 +362,10 @@ def floor(x: int, /) -> int: ...
 @overload
 def floor(x: float, /) -> int: ...
 def floor(x: int | float, /) -> int:
-    """The largest int not above x."""
+    """Return the floor of x as an Integral.
+
+    This is the largest integer <= x.
+    """
     if isinstance(x, int):
         return x
     return _floor(x)
@@ -331,7 +376,10 @@ def ceil(x: int, /) -> int: ...
 @overload
 def ceil(x: float, /) -> int: ...
 def ceil(x: int | float, /) -> int:
-    """The smallest int not below x."""
+    """Return the ceiling of x as an Integral.
+
+    This is the smallest integer >= x.
+    """
     if isinstance(x, int):
         return x
     return _ceil(x)
@@ -342,7 +390,10 @@ def trunc(x: int, /) -> int: ...
 @overload
 def trunc(x: float, /) -> int: ...
 def trunc(x: int | float, /) -> int:
-    """x without its fractional part, toward zero."""
+    """Truncates the Real x to the nearest Integral toward 0.
+
+    Uses the __trunc__ magic method.
+    """
     if isinstance(x, int):
         return x
     return _trunc(x)
@@ -350,37 +401,55 @@ def trunc(x: int | float, /) -> int:
 
 @cpp("snakehead::math::fabs", raises=False, pure=True)
 def fabs(x: float, /) -> float:
-    """The absolute value of x, a float."""
+    """Return the absolute value of the float x."""
     ...
 
 
 @cpp("snakehead::math::copysign", raises=False, pure=True)
 def copysign(x: float, y: float, /) -> float:
-    """The magnitude of x with the sign of y."""
+    """Return a float with the magnitude (absolute value) of x but the sign of y.
+
+    On platforms that support signed zeros, copysign(1.0, -0.0)
+    returns -1.0.
+    """
     ...
 
 
 @cpp("snakehead::math::fmod", pure=True)
 def fmod(x: float, y: float, /) -> float:
-    """C's fmod(x, y): the remainder of x / y with the sign of x."""
+    """Return fmod(x, y), according to platform C.
+
+    x % y may differ.
+    """
     ...
 
 
 @cpp("snakehead::math::remainder", pure=True)
 def remainder(x: float, y: float, /) -> float:
-    """IEEE 754's remainder of x / y: x - n * y, n the integer nearest x / y."""
+    """Difference between x and the closest integer multiple of y.
+
+    Return x - n*y where n*y is the closest integer multiple of y.
+    In the case where x is exactly halfway between two multiples of
+    y, the nearest even value of n is used. The result is always exact.
+    """
     ...
 
 
 @cpp("snakehead::math::fma", pure=True)
 def fma(x: float, y: float, z: float, /) -> float:
-    """x * y + z, rounded once."""
+    """Fused multiply-add operation.
+
+    Compute (x * y) + z with a single round.
+    """
     ...
 
 
 @cpp("snakehead::math::ldexp", pure=True)
 def ldexp(x: float, i: int, /) -> float:
-    """x * (2 ** i)."""
+    """Return x * (2**i).
+
+    This is essentially the inverse of frexp().
+    """
     ...
 
 
@@ -393,7 +462,11 @@ def _frexp_exponent(x: float, /) -> int: ...
 
 
 def frexp(x: float, /) -> tuple[float, int]:
-    """(m, e) with x == m * 2 ** e and 0.5 <= abs(m) < 1; (x, 0) for a zero, an infinity, a nan."""
+    """Return the mantissa and exponent of x, as pair (m, e).
+
+    m is a float and e is an int, such that x = m * 2.**e.
+    If x is 0, m and e are both 0.  Else 0.5 <= abs(m) < 1.0.
+    """
     return (_frexp_mantissa(x), _frexp_exponent(x))
 
 
@@ -406,7 +479,10 @@ def _modf_integer(x: float, /) -> float: ...
 
 
 def modf(x: float, /) -> tuple[float, float]:
-    """The fractional and the integer part of x, both with the sign of x."""
+    """Return the fractional and integer parts of x.
+
+    Both results carry the sign of x and are floats.
+    """
     return (_modf_fraction(x), _modf_integer(x))
 
 
@@ -419,7 +495,13 @@ def _nextafter_steps(x: float, y: float, steps: int, /) -> float: ...
 
 
 def nextafter(x: float, y: float, /, *, steps: int | None = None) -> float:
-    """The float after x toward y (steps of them)."""
+    """Return the floating-point value the given number of steps after x towards y.
+
+    If steps is not specified or is None, it defaults to 1.
+
+    Raises a TypeError, if x or y is not a double, or if steps is not an integer.
+    Raises ValueError if steps is negative.
+    """
     if steps is None:
         return _nextafter(x, y)
     return _nextafter_steps(x, y, steps)
@@ -427,30 +509,47 @@ def nextafter(x: float, y: float, /, *, steps: int | None = None) -> float:
 
 @cpp("snakehead::math::ulp", raises=False, pure=True)
 def ulp(x: float, /) -> float:
-    """The value of the least significant bit of x."""
+    """Return the value of the least significant bit of the float x."""
     ...
 
 
 @cpp("snakehead::math::isnan", raises=False, pure=True)
 def isnan(x: float, /) -> bool:
-    """Whether x is a nan."""
+    """Return True if x is a NaN (not a number), and False otherwise."""
     ...
 
 
 @cpp("snakehead::math::isinf", raises=False, pure=True)
 def isinf(x: float, /) -> bool:
-    """Whether x is an infinity."""
+    """Return True if x is a positive or negative infinity, and False otherwise."""
     ...
 
 
 @cpp("snakehead::math::isfinite", raises=False, pure=True)
 def isfinite(x: float, /) -> bool:
-    """Whether x is neither an infinity nor a nan."""
+    """Return True if x is neither an infinity nor a NaN, and False otherwise."""
     ...
 
 
 def isclose(a: float, b: float, *, rel_tol: float = 1e-09, abs_tol: float = 0.0) -> bool:
-    """Whether a and b are close: within rel_tol of the larger, or within abs_tol."""
+    """Determine whether two floating-point numbers are close in value.
+
+      rel_tol
+        maximum difference for being considered "close", relative to the
+        magnitude of the input values
+      abs_tol
+        maximum difference for being considered "close", regardless of the
+        magnitude of the input values
+
+    Return True if a is close in value to b, and False otherwise.
+
+    For the values to be considered close, the difference between them
+    must be smaller than at least one of the tolerances.
+
+    -inf, inf and NaN behave similarly to the IEEE 754 Standard.  That
+    is, NaN is not close to anything, even itself.  inf and -inf are
+    only close to themselves.
+    """
     if rel_tol < 0.0 or abs_tol < 0.0:
         raise ValueError("tolerances must be non-negative")
     if a == b:
@@ -462,7 +561,10 @@ def isclose(a: float, b: float, *, rel_tol: float = 1e-09, abs_tol: float = 0.0)
 
 
 def fsum(seq: Iterable[float], /) -> float:
-    """The sum of the floats, exact until its one rounding (CPython's math_fsum)."""
+    """Return an accurate floating-point sum of values in the iterable seq.
+
+    Assumes IEEE-754 floating-point arithmetic.
+    """
     partials: list[float] = []
     special_sum = 0.0
     inf_sum = 0.0
@@ -532,7 +634,7 @@ def fsum(seq: Iterable[float], /) -> float:
 
 
 def factorial(n: int, /) -> int:
-    """n!: 1 * 2 * ... * n."""
+    """Find n!."""
     if n < 0:
         raise ValueError("factorial() not defined for negative values")
     r = 1
@@ -542,7 +644,7 @@ def factorial(n: int, /) -> int:
 
 
 def gcd(*integers: int) -> int:
-    """The greatest common divisor of the integers (0 for none, or all zero)."""
+    """Greatest Common Divisor."""
     # Euclid's steps on the signed values (Python's % keeps them in range), abs() at the end
     # only: abs(-2**63) passes 64 bits (it wraps), gcd(-2**63, 6) does not
     g = 0
@@ -553,7 +655,7 @@ def gcd(*integers: int) -> int:
 
 
 def lcm(*integers: int) -> int:
-    """The least common multiple of the integers (1 for none, 0 if one is zero)."""
+    """Least Common Multiple."""
     # a zero anywhere gives 0 before any abs(): lcm(-2**63, 0) is 0, not a wrapped value
     for a in integers:
         if a == 0:
@@ -578,7 +680,7 @@ def _bit_length(n: int) -> int:
 
 
 def isqrt(n: int, /) -> int:
-    """The integer square root of n: the largest a with a * a <= n."""
+    """Return the integer part of the square root of the input."""
     if n < 0:
         raise ValueError("isqrt() argument must be nonnegative")
     if n == 0:
@@ -595,7 +697,18 @@ def isqrt(n: int, /) -> int:
 
 
 def comb(n: int, k: int, /) -> int:
-    """The number of ways to choose k items of n, without order: n! / (k! * (n - k)!)."""
+    """Number of ways to choose k items from n items without repetition and without order.
+
+    Evaluates to n! / (k! * (n - k)!) when k <= n and evaluates
+    to zero when k > n.
+
+    Also called the binomial coefficient because it is equivalent
+    to the coefficient of k-th term in polynomial expansion of the
+    expression (1 + x)**n.
+
+    Raises TypeError if either of the arguments are not integers.
+    Raises ValueError if either of the arguments are negative.
+    """
     if n < 0:
         raise ValueError("n must be a non-negative integer")
     if k < 0:
@@ -635,7 +748,17 @@ def comb(n: int, k: int, /) -> int:
 
 
 def perm(n: int, k: int | None = None, /) -> int:
-    """The number of ways to choose k items of n, in order: n! / (n - k)! (n! without k)."""
+    """Number of ways to choose k items from n items without repetition and with order.
+
+    Evaluates to n! / (n - k)! when k <= n and evaluates
+    to zero when k > n.
+
+    If k is not specified or is None, then k defaults to n
+    and the function returns n!.
+
+    Raises TypeError if either of the arguments are not integers.
+    Raises ValueError if either of the arguments are negative.
+    """
     if k is None:
         return factorial(n)
     if n < 0:

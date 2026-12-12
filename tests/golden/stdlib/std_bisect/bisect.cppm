@@ -11,7 +11,8 @@
 // of the key's type, not the elements': generic overloads), and sequences other than lists.
 //
 // Adapted from CPython 3.14's Lib/bisect.py (the loops, their order and message) and
-// Modules/_bisectmodule.c (hi == -1 standing for "not given", converted to C by Dmitry Vasiliev).
+// Modules/_bisectmodule.c (hi == -1 standing for "not given", converted to C by Dmitry Vasiliev), and
+// the functions' docstrings, from Modules/_bisectmodule.c.
 // Copyright (c) 2001 Python Software Foundation; All Rights Reserved. Used under the PSF License
 // Agreement, with the rest of CPython's LICENSE (snakehead/stdlib/LICENSE-CPYTHON in
 // this repository). Changes: type annotations; no key=; lists only; hi of None or -1.
@@ -26,8 +27,19 @@ import snakehead;
 
 export namespace snk::bisect {
 
-// L20: def bisect_right[T: Ordered](a: list[T], x: T, lo: int = 0, hi: int | None = None) -> int:
-// The index where to insert x in the sorted list a, after the items equal to x.
+// L21: def bisect_right[T: Ordered](a: list[T], x: T, lo: int = 0, hi: int | None = None) -> int:
+// Return the index where to insert item x in list a, assuming a is sorted.
+//
+// The return value i is such that all e in a[:i] have e <= x, and all e in
+// a[i:] have e > x.  So if x already appears in the list, a.insert(i, x) will
+// insert just after the rightmost x already there.
+//
+// Optional args lo (default 0) and hi (default len(a)) bound the
+// slice of a to be searched.
+//
+// A custom key function can be supplied to customize the sort order.
+//
+// Snakehead: no key function yet, and a is a list (see the module docstring).
 template <class T> snakehead::Int bisect_right(snakehead::list<T> a, T x, snakehead::Int lo = 0,
                                                std::variant<snakehead::Int,
                                                std::monostate> hi = std::variant<snakehead::Int,
@@ -35,9 +47,9 @@ template <class T> snakehead::Int bisect_right(snakehead::list<T> a, T x, snakeh
 {
     SNK_LIB_FRAME(snakehead::Int);
     if (lo < 0) {
-        // L23: raise ValueError("lo must be non-negative")
+        // L36: raise ValueError("lo must be non-negative")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("lo must be non-negative"))),
-                  23);
+                  36);
     }
     snakehead::Int end = hi.index() == 1 ||
                          *std::get_if<0>(&hi) == -1 ? snakehead::len(a) : *std::get_if<0>(&hi);
@@ -52,8 +64,19 @@ template <class T> snakehead::Int bisect_right(snakehead::list<T> a, T x, snakeh
     return lo;
 }
 
-// L34: def bisect_left[T: Ordered](a: list[T], x: T, lo: int = 0, hi: int | None = None) -> int:
-// The index where to insert x in the sorted list a, before the items equal to x.
+// L47: def bisect_left[T: Ordered](a: list[T], x: T, lo: int = 0, hi: int | None = None) -> int:
+// Return the index where to insert item x in list a, assuming a is sorted.
+//
+// The return value i is such that all e in a[:i] have e < x, and all e in
+// a[i:] have e >= x.  So if x already appears in the list, a.insert(i, x) will
+// insert just before the leftmost x already there.
+//
+// Optional args lo (default 0) and hi (default len(a)) bound the
+// slice of a to be searched.
+//
+// A custom key function can be supplied to customize the sort order.
+//
+// Snakehead: no key function yet, and a is a list (see the module docstring).
 template <class T> snakehead::Int bisect_left(snakehead::list<T> a, T x, snakehead::Int lo = 0,
                                               std::variant<snakehead::Int,
                                               std::monostate> hi = std::variant<snakehead::Int,
@@ -61,9 +84,9 @@ template <class T> snakehead::Int bisect_left(snakehead::list<T> a, T x, snakehe
 {
     SNK_LIB_FRAME(snakehead::Int);
     if (lo < 0) {
-        // L37: raise ValueError("lo must be non-negative")
+        // L62: raise ValueError("lo must be non-negative")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("lo must be non-negative"))),
-                  37);
+                  62);
     }
     snakehead::Int end = hi.index() == 1 ||
                          *std::get_if<0>(&hi) == -1 ? snakehead::len(a) : *std::get_if<0>(&hi);
@@ -78,50 +101,88 @@ template <class T> snakehead::Int bisect_left(snakehead::list<T> a, T x, snakehe
     return lo;
 }
 
-// L48: def insort_right[T: Ordered](a: list[T], x: T, lo: int = 0, hi: int | None = None) -> None:
-// Insert x in the sorted list a, after the items equal to x.
+// L73: def insort_right[T: Ordered](a: list[T], x: T, lo: int = 0, hi: int | None = None) -> None:
+// Insert item x in list a, and keep it sorted assuming a is sorted.
+//
+// If x is already in a, insert it to the right of the rightmost x.
+//
+// Optional args lo (default 0) and hi (default len(a)) bound the
+// slice of a to be searched.
+//
+// A custom key function can be supplied to customize the sort order.
+//
+// Snakehead: no key function yet, and a is a list (see the module docstring).
 template <class T> void insort_right(snakehead::list<T> a, T x, snakehead::Int lo = 0,
                                      std::variant<snakehead::Int,
                                      std::monostate> hi = std::variant<snakehead::Int,
                                      std::monostate>{std::in_place_index<1>})
 {
     SNK_LIB_FRAME(void);
-    // L50: a.insert(bisect_right(a, x, lo, hi), x)
+    // L85: a.insert(bisect_right(a, x, lo, hi), x)
     snakehead::Int bisect_right_1 = ::snk::bisect::bisect_right<T>(a, x, lo, hi);
-    SNK_CHECK(50);
+    SNK_CHECK(85);
     a.insert(bisect_right_1, x);
 }
 
-// L53: def insort_left[T: Ordered](a: list[T], x: T, lo: int = 0, hi: int | None = None) -> None:
-// Insert x in the sorted list a, before the items equal to x.
+// L88: def insort_left[T: Ordered](a: list[T], x: T, lo: int = 0, hi: int | None = None) -> None:
+// Insert item x in list a, and keep it sorted assuming a is sorted.
+//
+// If x is already in a, insert it to the left of the leftmost x.
+//
+// Optional args lo (default 0) and hi (default len(a)) bound the
+// slice of a to be searched.
+//
+// A custom key function can be supplied to customize the sort order.
+//
+// Snakehead: no key function yet, and a is a list (see the module docstring).
 template <class T> void insort_left(snakehead::list<T> a, T x, snakehead::Int lo = 0,
                                     std::variant<snakehead::Int,
                                     std::monostate> hi = std::variant<snakehead::Int,
                                     std::monostate>{std::in_place_index<1>})
 {
     SNK_LIB_FRAME(void);
-    // L55: a.insert(bisect_left(a, x, lo, hi), x)
+    // L100: a.insert(bisect_left(a, x, lo, hi), x)
     snakehead::Int bisect_left_1 = ::snk::bisect::bisect_left<T>(a, x, lo, hi);
-    SNK_CHECK(55);
+    SNK_CHECK(100);
     a.insert(bisect_left_1, x);
 }
 
-// L58: def bisect[T: Ordered](a: list[T], x: T, lo: int = 0, hi: int | None = None) -> int:
-// bisect_right.
+// L103: def bisect[T: Ordered](a: list[T], x: T, lo: int = 0, hi: int | None = None) -> int:
+// Return the index where to insert item x in list a, assuming a is sorted.
+//
+// The return value i is such that all e in a[:i] have e <= x, and all e in
+// a[i:] have e > x.  So if x already appears in the list, a.insert(i, x) will
+// insert just after the rightmost x already there.
+//
+// Optional args lo (default 0) and hi (default len(a)) bound the
+// slice of a to be searched.
+//
+// A custom key function can be supplied to customize the sort order.
+//
+// Snakehead: no key function yet, and a is a list (see the module docstring).
 template <class T> snakehead::Int bisect(snakehead::list<T> a, T x, snakehead::Int lo = 0,
                                          std::variant<snakehead::Int,
                                          std::monostate> hi = std::variant<snakehead::Int,
                                          std::monostate>{std::in_place_index<1>})
 {
     SNK_LIB_FRAME(snakehead::Int);
-    // L60: return bisect_right(a, x, lo, hi)
+    // L117: return bisect_right(a, x, lo, hi)
     snakehead::Int bisect_right_1 = ::snk::bisect::bisect_right<T>(a, x, lo, hi);
-    SNK_CHECK(60);
+    SNK_CHECK(117);
     return bisect_right_1;
 }
 
-// L63: def insort[T: Ordered](a: list[T], x: T, lo: int = 0, hi: int | None = None) -> None:
-// insort_right.
+// L120: def insort[T: Ordered](a: list[T], x: T, lo: int = 0, hi: int | None = None) -> None:
+// Insert item x in list a, and keep it sorted assuming a is sorted.
+//
+// If x is already in a, insert it to the right of the rightmost x.
+//
+// Optional args lo (default 0) and hi (default len(a)) bound the
+// slice of a to be searched.
+//
+// A custom key function can be supplied to customize the sort order.
+//
+// Snakehead: no key function yet, and a is a list (see the module docstring).
 template <class T> void insort(snakehead::list<T> a, T x, snakehead::Int lo = 0,
                                std::variant<snakehead::Int,
                                std::monostate> hi = std::variant<snakehead::Int,
@@ -129,7 +190,7 @@ template <class T> void insort(snakehead::list<T> a, T x, snakehead::Int lo = 0,
 {
     SNK_LIB_FRAME(void);
     ::snk::bisect::insort_right<T>(a, x, lo, hi);
-    SNK_CHECK(65);
+    SNK_CHECK(132);
 }
 
 }  // namespace snk::bisect

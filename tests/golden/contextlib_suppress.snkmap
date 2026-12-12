@@ -1,33 +1,33 @@
 snakehead-sourcemap 1
 file contextlib.cppm ../../stdlib/contextlib.py
-101 181 class closing[T: _SupportsClose]:
-120 189 def __init__(self, thing: T) -> None:
-122 190 self.thing = thing
-126 192 def __enter__(self) -> T:
-128 193 return self.thing
-132 195 def __exit__(self, typ: type[BaseException] | None, value: BaseException | None,
-135 197 self.thing.close()
-159 200 class nullcontext[T]:
-178 204 def __init__(self, enter_result: T) -> None:
-180 205 self.enter_result = enter_result
-184 207 def __enter__(self) -> T:
-186 208 return self.enter_result
-190 210 def __exit__(self, typ: type[BaseException] | None, value: BaseException | None,
-214 215 class _NullContext:
-233 226 class suppress:
+109 207 class closing[T: _SupportsClose]:
+128 230 def __init__(self, thing: T) -> None:
+130 231 self.thing = thing
+134 233 def __enter__(self) -> T:
+136 234 return self.thing
+140 236 def __exit__(self, typ: type[BaseException] | None, value: BaseException | None,
+143 238 self.thing.close()
+173 241 class nullcontext[T]:
+192 254 def __init__(self, enter_result: T) -> None:
+194 255 self.enter_result = enter_result
+198 257 def __enter__(self) -> T:
+200 258 return self.enter_result
+204 260 def __exit__(self, typ: type[BaseException] | None, value: BaseException | None,
+228 265 class _NullContext:
+250 276 class suppress:
 file contextlib.impl.cpp ../../stdlib/contextlib.py
-45 218 def __enter__(self) -> None:
-48 221 def __exit__(self, typ: type[BaseException] | None, value: BaseException | None,
-65 234 def __init__(self, *exceptions: type[BaseException]) -> None:
-67 235 self._exceptions = exceptions
-71 237 def __enter__(self) -> None:
-74 240 def __exit__(self, exctype: type[BaseException] | None, excinst: BaseException | None,
-77 242 if exctype is None:
-78 243 return False
-80 244 for e in self._exceptions:
-81 245 if issubclass(exctype, e):
-82 246 return True
-85 247 return False
+45 268 def __enter__(self) -> None:
+48 271 def __exit__(self, typ: type[BaseException] | None, value: BaseException | None,
+65 292 def __init__(self, *exceptions: type[BaseException]) -> None:
+67 293 self._exceptions = exceptions
+71 295 def __enter__(self) -> None:
+74 298 def __exit__(self, exctype: type[BaseException] | None, excinst: BaseException | None,
+77 300 if exctype is None:
+78 301 return False
+80 302 for e in self._exceptions:
+81 303 if issubclass(exctype, e):
+82 304 return True
+85 305 return False
 file contextlib_suppress.cppm contextlib_suppress.py
 24 11 class AppError(Exception):
 32 15 class DiskError(AppError):

@@ -4,4 +4,4 @@ imports
 const pi: float
 def sqrt(x: float) -> float: may raise ValueError, OverflowError; noalloc
 def $init() -> None: may raise ValueError; noalloc
-cpp-interface f00d869f76486ff62cdf01070df56ad4
+cpp-interface bebc3e13e353613691c4d4d480844e0f

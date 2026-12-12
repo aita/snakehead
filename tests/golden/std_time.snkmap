@@ -1,13 +1,13 @@
 snakehead-sourcemap 1
 file time.cppm ../../stdlib/time.py
 file time.impl.cpp ../../stdlib/time.py
-27 18 def perf_counter() -> float:
-34 24 def perf_counter_ns() -> int:
-41 30 def monotonic() -> float:
-48 36 def monotonic_ns() -> int:
-55 42 def time() -> float:
-62 48 def time_ns() -> int:
-69 54 def sleep(secs: int | float, /) -> None:
+34 23 def perf_counter() -> float:
+43 32 def perf_counter_ns() -> int:
+52 41 def monotonic() -> float:
+61 50 def monotonic_ns() -> int:
+71 59 def time() -> float:
+80 69 def time_ns() -> int:
+90 78 def sleep(secs: int | float, /) -> None:
 file std_time.cppm std_time.py
 0 25 main()
 file std_time.impl.cpp std_time.py
