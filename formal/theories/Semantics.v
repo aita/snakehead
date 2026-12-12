@@ -211,7 +211,7 @@ Fixpoint eval_expr (fuel : nat) (st : store) (h : heap) (e : expr) {struct fuel}
                  end
         | _ => Stuck
         end
-      | XExc b => Ok (new_obj h1 (OExc b, [VTuple vs]))
+      | XExc b => Ok (new_obj h1 (OExc b, [VTuple vs; VNone]))
       | XOpaque t _ rs bs => opq t rs bs vs h1
       end
     end

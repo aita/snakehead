@@ -18,7 +18,7 @@ Definition msg (s : string) : list nat := map nat_of_ascii (list_ascii_of_string
 (** An exception the runtime raises: a new object of the built-in class [b] with these
     arguments, raised. *)
 Definition err_args {A : Type} (b : exc) (args : list value) (h : heap) : outcome A :=
-  Exn (XObj [] b (olen h)) (alloc h (OExc b, [VTuple args]) None).
+  Exn (XObj [] b (olen h)) (alloc h (OExc b, [VTuple args; VNone]) None).
 
 Definition errm {A : Type} (b : exc) (m : list nat) (h : heap) : outcome A := err_args b [VStr m] h.
 
@@ -2210,8 +2210,8 @@ Definition raise_of (p : program) (h : heap) (v : value) : option exc :=
 Definition exc_value (x : exc) (h : heap) : value * heap :=
   match x with
   | XObj _ _ l => (VRef l, h)
-  | XMsg b m => new_obj h (OExc b, [VTuple (match m with [] => [] | _ => [VStr m] end)])
-  | _ => new_obj h (OExc x, [VTuple []])
+  | XMsg b m => new_obj h (OExc b, [VTuple (match m with [] => [] | _ => [VStr m] end); VNone])
+  | _ => new_obj h (OExc x, [VTuple []; VNone])
   end.
 
 (** [str()] / [repr()] of the values that need no method. *)

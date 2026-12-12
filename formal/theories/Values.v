@@ -56,8 +56,8 @@ Inductive otag : Type :=
 | OList (t : ty)
 | ODict (m : dmeta)  (** a [dict]: its keys and values, alternating, in insertion order *)
 | OSet  (** a [set]: its elements, in insertion order *)
-| OExc (b : exc)
-| OBytes.  (** a [bytearray]: its bytes, each an int 0 to 255 *)  (** an object of the built-in exception class [b]: its fields, [args] *)
+| OExc (b : exc)  (** an object of the built-in exception class [b]: its fields, [args] and its traceback ([None] as made) *)
+| OBytes.  (** a [bytearray]: its bytes, each an int 0 to 255 *)
 
 (** An object: what it is, and its fields' values or its elements. *)
 Definition obj : Type := (otag * list value)%type.

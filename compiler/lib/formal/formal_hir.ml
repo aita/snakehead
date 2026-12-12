@@ -4454,7 +4454,7 @@ let msg s =
 
 let err_args b args h =
   Exn ((XObj ([], b, (olen h))),
-    (alloc h ((OExc b), ((VTuple args) :: [])) None))
+    (alloc h ((OExc b), ((VTuple args) :: (VNone :: []))) None))
 
 (** val errm : exc -> int list -> heap -> 'a1 outcome **)
 
@@ -34881,8 +34881,8 @@ let exc_value x h =
     new_obj h ((OExc b), ((VTuple
       (match m with
        | [] -> []
-       | _ :: _ -> (VStr m) :: [])) :: []))
-  | _ -> new_obj h ((OExc x), ((VTuple []) :: []))
+       | _ :: _ -> (VStr m) :: [])) :: (VNone :: [])))
+  | _ -> new_obj h ((OExc x), ((VTuple []) :: (VNone :: [])))
 
 (** val basic_text : program -> bool -> value -> int list **)
 
@@ -35334,7 +35334,8 @@ let call p opq =
                         EmptyString))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
                         h1)
                  | _ :: _ -> Stuck))
-           | XExc b -> Ok (new_obj h1 ((OExc b), ((VTuple vs) :: [])))
+           | XExc b ->
+             Ok (new_obj h1 ((OExc b), ((VTuple vs) :: (VNone :: []))))
            | XOpaque (t0, _, rs0, bs) -> opq t0 rs0 bs vs h1)))
       fuel
   and eval_args fuel st h es =
@@ -36364,7 +36365,8 @@ let show p opq =
                         EmptyString))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
                         h1)
                  | _ :: _ -> Stuck))
-           | XExc b -> Ok (new_obj h1 ((OExc b), ((VTuple vs) :: [])))
+           | XExc b ->
+             Ok (new_obj h1 ((OExc b), ((VTuple vs) :: (VNone :: []))))
            | XOpaque (t0, _, rs0, bs) -> opq t0 rs0 bs vs h1)))
       fuel
   and eval_args fuel st h es =

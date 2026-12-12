@@ -160,9 +160,12 @@ let is_dc_field (c : cls) = c == Semantic.Reflect_types.dc_field
 let is_field_info (c : cls) = c == Semantic.Reflect_types.field_info
 let fi_attrs = [ ("name", 0); ("kind", 1); ("optional", 2); ("metadata", 3) ]
 let rf_ok : expr list ref = ref []
-let order_slot (c : cls) = if is_exc_class c then 1 else 0
+(* An exception's slots first: its args (0) and its traceback (1, as a built-in exception's,
+   Values.OExc), then the order its attributes were set in (track_order), then its fields. *)
+let tb_slot = 1
+let order_slot (c : cls) = if is_exc_class c then 2 else 0
 
-let field_offset (c : cls) = (if is_exc_class c then 1 else 0) + (if !track_order then 1 else 0)
+let field_offset (c : cls) = (if is_exc_class c then 2 else 0) + (if !track_order then 1 else 0)
 
 (* A TypedDict's keys present, in the order they were added: a list of their names, in a slot
    after its fields. *)
@@ -447,6 +450,11 @@ type fctx = {
   self : int option;
   mutable handlers : int list;  (* the hidden locals of the handlers we are in: the exception *)
   mutable varargs : int list;  (* the vids of *args parameters: tuples, whatever their type says *)
+  mutable frame : (string * string * string array) option;
+    (* where tracebacks are read (tb_watch): the frame's entry, its function's name, its file and
+       its module's source lines; None in a standard module's code and the compiler's own *)
+  mutable tb_last : int option;  (* the hidden local: the exception this frame's entry was last added to *)
+  mutable tb_line : int option;  (* a generator's: the line it runs (its frame's f_lineno) *)
 }
 
 let fresh ctx = let i = ctx.n in ctx.n <- i + 1; i
@@ -832,6 +840,10 @@ let scan_gen_locals ?(root = "") (funcs : func list) (meths : meth list) =
            | _ -> acc) owned_gens [])
 
 let gen_store_mark = F.ExprStmt (F.X (F.XPrim F.PTuple, [ F.Str (List.map Char.code [ '\000'; 'g'; 's' ]) ]))
+(* where a generator's handler adds the frame's entry to the exception [x] it caught: written
+   out once the lines the frame may run are known (gen_body) *)
+let tb_mark_text = List.map Char.code [ '\000'; 't'; 'b' ]
+let tb_mark (x : F.expr) = F.ExprStmt (F.X (F.XPrim F.PTuple, [ F.Str tb_mark_text; x ]))
 
 let spill ctx pre e = if pure e then e else (let t = fresh ctx in push pre (F.Assign (t, e)); F.Local t)
 
@@ -1005,8 +1017,19 @@ let range_step (start : expr) step =
 
 (* The causes `raise X from Y` gave: a dict from the exception (by identity) to its cause, a
    hidden global the start sets. *)
+(* Tracebacks (e.__traceback__, the traceback module, an __exit__'s third argument): kept only
+   by a program that reads them. As the runtime (tb_here, SNK_HERE_), each frame of the program's
+   own an exception passes adds its entry, outermost first: a statement's line where it raised or
+   a call in it did, a compound statement's (its test, its iterable) where its header did; a bare
+   raise adds none. An entry is a tuple (function, file, line, source line, next entry or None);
+   an exception's traceback is in a global dict, by identity. *)
+let tb_watch = ref false
+let mod_files : (string, string * string array) Hashtbl.t = Hashtbl.create 8
+
 let causes_global env =
   global env { (Semantic.Check.new_var "$causes" (TDict (TNone, TNone))) with vglobal = Some "$" }
+(* e.__traceback__ ([e] pure): None where no frame added an entry; a stand-in where not kept *)
+let tb_value (e : F.expr) = if !tb_watch then F.Field (e, 0, tb_slot) else str "<traceback>"
 
 (* a virtual clock, in nanoseconds: each reading moves it on by one, sleep() by the time asked;
    time() counts from a fixed moment (2027-01-15) *)
@@ -1099,6 +1122,7 @@ let htab_global env =
 (* CPython's __context__: the exceptions being handled (a stack, innermost last) and the context
    each exception got, by identity; kept only by a program that reads __context__. *)
 let track_context = ref false
+
 
 (* Jobs (InterpreterPoolExecutor): each run at its submit, as SNAKEHEAD_MAX_WORKERS=0 runs them
    (a job reaches nothing of the caller's, its arguments are immutable: only what it prints
@@ -3459,6 +3483,34 @@ and runtime env ctx pre (x : expr) (b : builtin) args order vs =
         push pre (F.If (xp F.PContains [ e; notes ], [],
                         [ raise_ (new_exc "AttributeError" [ F.Format [ str "'"; xp F.PTypeName [ e ]; str "' object has no attribute '__notes__'" ] ]) ]));
         xp F.PGetItem [ notes; e ]
+      | "snakehead::with_traceback", [ e; tb ] when !tb_watch ->
+        let e = spill ctx pre e in
+        push pre (F.SetField (e, 0, tb_slot, tb));
+        e
+      | "snakehead::exception_traceback_read", [ e ] when !tb_watch -> tb_value e
+      | ("snakehead::traceback_name" | "snakehead::traceback_filename" | "snakehead::traceback_lineno"
+        | "snakehead::traceback_source" | "snakehead::traceback_next"), [ tb ] when !tb_watch ->
+        let k = match fn with
+          | "snakehead::traceback_name" -> 0 | "snakehead::traceback_filename" -> 1 | "snakehead::traceback_lineno" -> 2
+          | "snakehead::traceback_source" -> 3 | _ -> 4 in
+        xp F.PGetItem [ tb; int k ]
+      | "snakehead::exception_type_name", [ e ] ->
+        (* the report's name: the module before it outside __main__ *)
+        let e = spill ctx pre e in
+        let k = exc_class_text env ctx pre e in
+        let r = fresh ctx in
+        push pre (F.Assign (r, F.None_));
+        push pre (List.fold_right (fun (_, t, _) rest ->
+            let n = String.sub t 8 (String.length t - 10) in
+            let n = if String.starts_with ~prefix:"__main__." n then String.sub n 9 (String.length n - 9) else n in
+            F.If (xp (F.PCmp F.Eq0) [ k; str t ], [ F.Assign (r, str n) ], [ rest ])) (exc_classes env) (F.ExprStmt (F.Neg (F.Bool true))));
+        F.Local r
+      | "snakehead::exception_report_str", [ e ] ->
+        (* str(e), or "<exception str() failed>" when its __str__ raises (a fatal error stops) *)
+        let e = spill ctx pre e in
+        let r = fresh ctx in
+        push pre (F.Try ([ F.Assign (r, F.X (F.XShow false, [ e ])) ], [ ([ xb "Exception" ], [ F.Assign (r, str "<exception str() failed>") ]) ], [], []));
+        F.Local r
       | "snakehead::with_traceback", [ e; tb ] ->
         (* with None, or __exit__'s stand-in for the traceback it was given: e itself (what a
            traceback holds reaches only the text of an uncaught one, on stderr, and reads of it,
@@ -4198,7 +4250,7 @@ and runtime env ctx pre (x : expr) (b : builtin) args order vs =
 and exit_args_only_tested (m : meth) =
   match m.msig.params with
   | [ t; _; tb ] ->
-    let watched (v : var) = v.vid = t.pvar.vid || v.vid = tb.pvar.vid in
+    let watched (v : var) = v.vid = t.pvar.vid || (v.vid = tb.pvar.vid && not !tb_watch) in
     let all = ref 0 and tested = ref 0 in
     let tvar (a : expr) = match[@warning "-4"] a.e with
       | Local v | NotNone ({ e = Local v; _ }, _) -> v.vid = t.pvar.vid | _ -> false in
@@ -4209,7 +4261,7 @@ and exit_args_only_tested (m : meth) =
           List.iter (fun a -> if tvar a then incr tested) xs
         | Call (Builtin { info = { bcall = CFunc "snakehead::with_traceback"; _ }; _ }, [ _; a ], _) ->
           (match[@warning "-4"] a.e with
-           | Local v | NotNone ({ e = Local v; _ }, _) when v.vid = tb.pvar.vid -> incr tested
+           | Local v | NotNone ({ e = Local v; _ }, _) when v.vid = tb.pvar.vid && not !tb_watch -> incr tested
            | _ -> ())
         | Local v when watched v -> incr all
         | IsNone ({ e = Local v; _ }, _) when watched v -> incr tested
@@ -4275,10 +4327,28 @@ and loop_var env ctx (v : var) =
   else let t = fresh ctx in (t, [ assign env ctx v (F.Local t) ])
 
 and stmt env ctx (s : stmt) : F.stmt list =
+  let r = stmt_ env ctx s in
+  match ctx.frame, ctx.tb_last with
+  | Some (name, file, lines), Some last when !tb_watch && r <> [] && not (has_yield s) ->
+    let line = s.sloc.line in
+    let src = if line >= 1 && line <= Array.length lines then String.trim lines.(line - 1) else "" in
+    let x = fresh ctx in
+    let add = [ F.SetField (F.Local x, 0, tb_slot, xp F.PTuple [ str name; str file; int line; str src; F.Field (F.Local x, 0, tb_slot) ]);
+                F.Assign (last, F.Local x) ] in
+    let caught = F.Assign (x, F.X (F.XCurExc, [])) in
+    (match[@warning "-4"] s.s with
+     | Raise (None, _) | Break | Continue | Pass | SuperInit -> r
+     | If _ | While _ | ForRange _ | ForList _ | ForIter _ | Try _ | With _ ->
+       (* its header's exception alone: what its body raised has this frame's entry already *)
+       [ F.Try (r, [ ([ xb "BaseException" ], [ caught; F.If (xp F.PIs [ F.Local x; F.Local last ], [], add); raise_ (F.Local x) ]) ], [], []) ]
+     | _ -> [ F.Try (r, [ ([ xb "BaseException" ], (caught :: add) @ [ raise_ (F.Local x) ]) ], [], []) ])
+  | _ -> r
+
+and stmt_ env ctx (s : stmt) : F.stmt list =
   let pre = ref [] in
   let fin st = stmts_of pre @ st in
   match[@warning "-4"] s.s with
-  | ForList (v, x, body) when is_gen x.ty -> stmt env ctx { s with s = ForIter (v, x, body) }   (* an iterator object *)
+  | ForList (v, x, body) when is_gen x.ty -> stmt_ env ctx { s with s = ForIter (v, x, body) }   (* an iterator object *)
   | Assign (v, ({ e = Widen ({ ty = TFixed U64; _ } as y); _ } as x)) when x.ty = TInt ->
     (* a u64 stored as an int (int(x), widen_u64): one above 2**63 - 1 does not fit *)
     let e = expr env ctx pre { x with e = Widen { x with e = Widen y } } in
@@ -4614,7 +4684,7 @@ and stmt env ctx (s : stmt) : F.stmt list =
                          [ ([ xb "BaseException" ],
                             [ F.Assign (hit, F.Bool true); F.Assign (e, F.X (F.XCurExc, [])) ]
                             @ (let ex = [ (let sub = ref [] in let k = exc_class_text env ctx sub (F.Local e) in
-                               F.If (F.Bool true, stmts_of sub @ [ F.Assign (r, call_exit [ k; F.Local e; str "<traceback>" ]) ], []));
+                               F.If (F.Bool true, stmts_of sub @ [ F.Assign (r, call_exit [ k; F.Local e; tb_value (F.Local e) ]) ], []));
                                           F.If (xp F.PTruth [ F.Local r ], [], [ raise_ (F.Local e) ]) ] in
                                (* __exit__ runs with the body's exception being handled *)
                                if !track_context then handling env ctx (F.Local e) ex else ex)) ],
@@ -4802,10 +4872,25 @@ and gen_body env ctx ~np ~(wrap : F.stmt list) (body : stmt list) : F.stmt list 
   let loops = ref [] and loop_depths = ref [] in
   let emit ss = cur := List.rev_append ss !cur in
   let label () = incr next; !next in
+  (* tracebacks: the line the frame runs, set by each statement that yields (the others add
+     their entries as a function's do, Interp.stmt) and at each block it starts with *)
+  let lines = ref [] and lstack = ref [] in
+  let set_line l = match ctx.tb_line with
+    | Some v when !tb_watch -> if not (List.mem l !lines) then lines := l :: !lines; [ F.Assign (v, int l) ]
+    | _ -> [] in
+  (* the frame's entry, at the line it runs, added to [x] unless it has it already *)
+  let tb_add_dyn (x : F.expr) = match ctx.frame, ctx.tb_line, ctx.tb_last with
+    | Some (name, file, src), Some v, Some last when !tb_watch ->
+      let text l = if l >= 1 && l <= Array.length src then String.trim src.(l - 1) else "" in
+      let srcx = List.fold_left (fun rest l -> F.IfExp (xp (F.PCmp F.Eq0) [ F.Local v; int l ], str (text l), rest)) (str "") !lines in
+      [ F.If (xp F.PIs [ x; F.Local last ], [],
+              [ F.SetField (x, 0, tb_slot, xp F.PTuple [ str name; str file; F.Local v; srcx; F.Field (x, 0, tb_slot) ]); F.Assign (last, x) ]) ]
+    | _ -> [] in
   let jump l = [ F.Assign (pc, int l); F.Continue ] in
   let start l =
     Hashtbl.replace blocks !cur_id (List.rev !cur, !cur_region);
-    cur_id := l; cur := []; cur_region := !region in
+    cur_id := l; cur := []; cur_region := !region;
+    (match !lstack with t :: _ when l >= 0 -> emit (set_line t) | _ -> ()) in
   let finish e = [ F.ExprStmt (xp F.PSetItem [ g; int 1; int (-1) ]);
                    F.Return (Some (xp F.PTuple [ F.Bool false; (match e with Some e -> e | None -> F.None_) ])) ] in
   (* leaving the handlers that yield inside the loop: they are done *)
@@ -4843,10 +4928,16 @@ and gen_body env ctx ~np ~(wrap : F.stmt list) (body : stmt list) : F.stmt list 
   let raise_thrown () = emit [ F.If (xp (F.PCmp F.Eq0) [ mode; int 1 ], chain value @ [ raise_ value ], []) ] in
   let rec comp (st : stmt) =
     if not (has_yield st) then emit (List.concat_map (remap 0) (stmt env ctx st))
-    else
+    else begin
+      lstack := st.sloc.line :: !lstack;
+      emit (set_line st.sloc.line);
+      comp_y st;
+      lstack := List.tl !lstack
+    end
+  and comp_y (st : stmt) =
       let pre = ref [] in
       match st.s with
-      | ForList (v, x, body) when is_gen x.ty -> comp { st with s = ForIter (v, x, body) }
+      | ForList (v, x, body) when is_gen x.ty -> comp_y { st with s = ForIter (v, x, body) }
       | Yield (e, var) ->
         let v = expr env ctx pre e in
         emit (stmts_of pre);
@@ -5081,7 +5172,7 @@ and gen_body env ctx ~np ~(wrap : F.stmt list) (body : stmt list) : F.stmt list 
           (fun lafter -> [ ([ xb "BaseException" ],
                             [ F.Assign (hit, F.Bool true); F.Assign (e, F.X (F.XCurExc, []));
                               (let sub = ref [] in let k = exc_class_text env ctx sub (F.Local e) in
-                               F.If (F.Bool true, stmts_of sub @ [ F.Assign (r, call_exit [ k; F.Local e; str "<traceback>" ]) ], []));
+                               F.If (F.Bool true, stmts_of sub @ [ F.Assign (r, call_exit [ k; F.Local e; tb_value (F.Local e) ]) ], []));
                               F.If (xp F.PTruth [ F.Local r ], [], [ raise_ (F.Local e) ]) ] @ jump lafter) ])
           (fun () -> [ F.If (F.Local hit, [], [ F.ExprStmt (call_exit [ F.None_; F.None_; F.None_ ]) ]) ])
           (fun () -> [])
@@ -5118,6 +5209,9 @@ and gen_body env ctx ~np ~(wrap : F.stmt list) (body : stmt list) : F.stmt list 
     region := List.tl !region;
     let d = !hdepth in
     let hs' = List.map (fun (c, h) ->
+        let h = match ctx.tb_line with
+          | Some _ when !tb_watch -> let x = fresh ctx in F.Assign (x, F.X (F.XCurExc, [])) :: tb_mark (F.Local x) :: h
+          | _ -> h in
         if not tc then (c, h) else
           (* caught here: what left the handlers inside gets its context, which are done *)
           let ex = fresh ctx in
@@ -5144,7 +5238,9 @@ and gen_body env ctx ~np ~(wrap : F.stmt list) (body : stmt list) : F.stmt list 
   let rec fill (st : F.stmt) : F.stmt list =
     let m = List.concat_map fill in
     if st = gen_store_mark then List.init (n - 3) (fun i -> F.ExprStmt (xp F.PSetItem [ g; int (i + 3); F.Local (i + 3) ]))
-    else match st with
+    else match (match[@warning "-4"] st with F.ExprStmt (F.X (F.XPrim F.PTuple, [ F.Str m; x ])) when m = tb_mark_text -> Some x | _ -> None) with
+    | Some x -> tb_add_dyn x
+    | None -> match st with
       | F.If (c, a, b) -> [ F.If (c, m a, m b) ]
       | F.While (c, b) -> [ F.While (c, m b) ]
       | F.ForRange (i, a, b, s', body) -> [ F.ForRange (i, a, b, s', m body) ]
@@ -5173,7 +5269,7 @@ and gen_body env ctx ~np ~(wrap : F.stmt list) (body : stmt list) : F.stmt list 
         let _, hs, fin = Hashtbl.find trys t in
         let ks = within t in
         [ F.If (xp F.PContains [ F.Local pc; xp F.PTuple (List.map int ks) ],
-                [ F.Try ([ F.While (F.Bool true, dispatch (t :: rg) ~outer:false) ], hs, [],
+                [ F.Try ([ F.While (F.Bool true, dispatch (t :: rg) ~outer:false) ], List.map (fun (c, h) -> (c, List.concat_map fill h)) hs, [],
                          if fin = [] then [] else [ F.If (F.Local susp, [], fin) ]);
                   F.Continue ],
                 rest) ]) inner rest in
@@ -5207,7 +5303,11 @@ and gen_body env ctx ~np ~(wrap : F.stmt list) (body : stmt list) : F.stmt list 
       F.ExprStmt (xp F.PSetItem [ g; int 1; int (-2) ]);
       (let ex = fresh ctx in
        let rt = fresh ctx in
-       F.Try ([ F.Try ([ F.While (F.Bool true, dispatch [] ~outer:true) ],
+       let run = [ F.While (F.Bool true, dispatch [] ~outer:true) ] in
+       let run = match ctx.tb_line with
+         | Some _ when !tb_watch -> let x = fresh ctx in [ F.Try (run, [ ([ xb "BaseException" ], [ F.Assign (x, F.X (F.XCurExc, [])) ] @ tb_add_dyn (F.Local x) @ [ raise_ (F.Local x) ]) ], [], []) ]
+         | _ -> run in
+       F.Try ([ F.Try (run,
                        (* PEP 479: a StopIteration leaving the body is a RuntimeError, with it
                           as its cause and context *)
                        [ ([ xb "StopIteration" ],
@@ -5234,7 +5334,12 @@ and init_fn ?(targs = []) env (c : cls) =
 
 (* -- functions -------------------------------------------------------------------------- *)
 
-let new_ctx self = { tbl = Hashtbl.create 16; n = 0; self; handlers = []; varargs = [] }
+(* A function's traceback entry (ctx.frame): none in a standard module or the compiler's own *)
+let frame_of (md : string) name hidden =
+  if hidden || Semantic.Stdmods.is_std_module md then None
+  else match Hashtbl.find_opt mod_files md with Some (file, lines) -> Some (name, file, lines) | None -> None
+
+let new_ctx self = { tbl = Hashtbl.create 16; n = 0; self; handlers = []; varargs = []; frame = None; tb_last = None; tb_line = None }
 
 (* The boxed locals a body assigns that are not parameters: their cells are made on entry. *)
 let boxed_locals (params : var list) (body : stmt list) =
@@ -5304,7 +5409,8 @@ let func_body env ctx ~(caps : var list) (params : var list) (body : stmt list) 
   let others = boxed_locals (caps @ params) body in
   List.iter (fun v -> ignore (local ctx v)) others;
   let owned = owned_of body in
-  let body = block env ctx body in
+  let tb_init = if ctx.frame <> None && !tb_watch then (let l = fresh ctx in ctx.tb_last <- Some l; [ F.Assign (l, F.None_) ]) else [] in
+  let body = tb_init @ block env ctx body in
   let body =
     if owned = [] then body
     else begin
@@ -5332,6 +5438,11 @@ let gen_func env ctx ~(caps : var list) (params : var list) (body : stmt list) =
   List.iter (fun v -> ignore (local ctx v)) others;
   let wrap = List.map (fun (v : var) -> let i = local ctx v in F.Assign (i, F.ListLit (F.TNone, [ F.Local i ]))) own_boxed
              @ List.map (fun (v : var) -> F.Assign (local ctx v, F.ListLit (F.TNone, [ F.None_ ]))) others in
+  let wrap = if ctx.frame <> None && !tb_watch then begin
+      let last = fresh ctx and line = fresh ctx in
+      ctx.tb_last <- Some last; ctx.tb_line <- Some line;
+      wrap @ [ F.Assign (last, F.None_); F.Assign (line, int 0) ]
+    end else wrap in
   let owned = owned_of body in
   let fbody = gen_body env ctx ~np ~wrap body in
   let fbody =
@@ -5424,6 +5535,7 @@ and translate_plain env (k : key) : F.func =
     ignore (fresh ctx); ignore (fresh ctx); ignore (fresh ctx);
     if f.captures_self <> None then ignore (fresh ctx);
     ctx.varargs <- varargs_of f.fsig;
+    ctx.frame <- frame_of f.fmod f.name (Semantic.Names.is_hidden f.name);
     let r = gen_func env ctx ~caps:f.captures (param_vars f.fsig) f.body in
     Hashtbl.replace gen_try_table (fidx env k) !gen_try_states;
     r
@@ -5438,6 +5550,7 @@ and translate_plain env (k : key) : F.func =
     let ctx = new_ctx (Some 3) in
     ignore (fresh ctx); ignore (fresh ctx); ignore (fresh ctx); ignore (fresh ctx);
     ctx.varargs <- varargs_of m.msig;
+    ctx.frame <- frame_of m.mcls.cmod m.mname false;
     let r = gen_func env ctx ~caps:[] (param_vars m.msig) m.mbody in
     Hashtbl.replace gen_try_table (fidx env k) !gen_try_states;
     r
@@ -5449,6 +5562,8 @@ and translate_plain env (k : key) : F.func =
     let ctx = new_ctx (if f.captures_self <> None then Some 0 else None) in
     if f.captures_self <> None then ignore (fresh ctx);
     ctx.varargs <- varargs_of f.fsig;
+    ctx.frame <- frame_of f.fmod (if f.name = "$init" then "<module>" else if f.name = "lambda" then "<lambda>" else f.name)
+                   (Semantic.Names.is_hidden f.name && f.name <> "$init");
     func_body env ctx ~caps:f.captures (param_vars f.fsig) f.body
   | KMeth m when generated m -> generated_body env m
   | KMeth m when List.mem_assq m !inst_binds && !cur_binds == [] ->
@@ -5459,6 +5574,7 @@ and translate_plain env (k : key) : F.func =
     let ctx = new_ctx (Some 0) in
     ignore (fresh ctx);
     ctx.varargs <- varargs_of m.msig;
+    ctx.frame <- frame_of m.mcls.cmod m.mname (Semantic.Decl.trampoline_of_name m.mname);
     func_body env ctx ~caps:[] (param_vars m.msig) m.mbody
   | KInvoke m ->
     let n = List.length m.msig.params + 1 in
@@ -5783,7 +5899,7 @@ and translate_plain env (k : key) : F.func =
     let off = field_offset c in
     let lay = Array.of_list (layout c) in
     let fields = List.init nf (fun i ->
-        if i < off then (if is_exc_class c && i = 0 then xp F.PTuple [] else xp F.PList [])
+        if i < off then (if is_exc_class c && i = 0 then xp F.PTuple [] else if is_exc_class c && i = tb_slot then F.None_ else xp F.PList [])
         else if may_be_unset c lay.(i - off) then unset_mark else F.None_) in
     let self = n in
     let args = List.init n (fun i -> F.Local i) in
@@ -5947,6 +6063,13 @@ let run (p : program) : string * outcome =
       let k = String.length w in
       let rec has i = i + k <= n && (String.sub m.source i k = w || has (i + 1)) in
       has 0) p.modules;
+  Hashtbl.reset mod_files;
+  List.iter (fun (m : module_) -> Hashtbl.replace mod_files m.mod_name (m.file, Array.of_list (String.split_on_char '\n' m.source))) p.modules;
+  tb_watch := List.exists (fun (m : module_) ->
+      let src = String.lowercase_ascii m.source and w = "traceback" in
+      let n = String.length src and k = String.length w in
+      let rec has i = i + k <= n && (String.sub src i k = w || has (i + 1)) in
+      not (Semantic.Stdmods.is_std_module m.mod_name) && has 0) p.modules;
   track_context := List.exists (fun (m : module_) ->
       let n = String.length m.source in
       let rec has w i = let k = String.length w in i + k <= n && (String.sub m.source i k = w || has w (i + 1)) in
