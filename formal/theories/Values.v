@@ -145,16 +145,18 @@ Definition set_global (h : heap) (g : nat) (v : value) : heap :=
 (** Module variable [g]'s value, or [None] while it is unassigned. *)
 Definition gget (h : heap) (g : nat) : option value := Trie.find (key g) (gs h).
 
-(** How an evaluation ends: a result, an exception (with the heap it left), fuel run out, or
-    stuck. *)
+(** How an evaluation ends: a result, an exception (with the heap it left), a fatal error (its
+    report, and the heap: SPEC.md 4.4, no handler or finally runs), fuel run out, or stuck. *)
 Inductive outcome (A : Type) : Type :=
 | Ok (a : A)
 | Exn (x : exc) (h : heap)
+| Halt (m : list nat) (h : heap)
 | Timeout
 | Stuck.
 
 Arguments Ok {A}.
 Arguments Exn {A}.
+Arguments Halt {A}.
 Arguments Timeout {A}.
 Arguments Stuck {A}.
 
@@ -198,6 +200,7 @@ Definition bind {A B : Type} (o : outcome A) (k : A -> outcome B) : outcome B :=
   match o with
   | Ok a => k a
   | Exn x h => Exn x h
+  | Halt m h => Halt m h
   | Timeout => Timeout
   | Stuck => Stuck
   end.
@@ -208,6 +211,7 @@ Definition bind_s {A : Type} (st : store) (o : outcome A) (k : A -> outcome resu
   match o with
   | Ok a => k a
   | Exn x h => Ok (RRaise x st h)
+  | Halt m h => Halt m h
   | Timeout => Timeout
   | Stuck => Stuck
   end.

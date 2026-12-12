@@ -157,7 +157,7 @@ tuple, or given to `hash()`, raises `ValueError`.
 
 Where the compiled program stops and CPython does not (SPEC.md 4.3's rows), `tests/formal_test.py`
 holds the interpreter to the program's `# expect:` line, as `tests/expect_test.py` holds the
-compiled program, with what it printed before the stop CPython's.
+compiled program, and to the compiled program's output and exit status.
 
 Floats are Rocq's primitive floats (IEEE 754 binary64, as CPython's `float`); their text
 (`repr`, `str`, format specs) is computed exactly from the binary value in

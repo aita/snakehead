@@ -1045,5 +1045,6 @@ let run (p : program) : run =
        match F.call sl.fp F.no_opq max_int i [] F.empty_heap with
          | F.Ok (_, h) -> Finished (printed h)
          | F.Exn (x, h) -> Raised (printed h, exc_name x)
+         | F.Halt (_, _) -> Not_run "a fatal error"
          | F.Timeout -> Not_run "out of fuel"
          | F.Stuck -> Not_run "stuck: the interpreter met a value it cannot use here")

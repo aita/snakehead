@@ -266,7 +266,7 @@ Inductive prim : Type :=
 | PJoin | PSplit | PRSplit | PStrip | PReplace | PFind | PStartsWith | PEndsWith | PSplitLines
 | PStrOp (n : nat) | PPartition | PZfill | PJust (side : nat) | PStrMul
 (* exceptions and classes *)
-| PExcArgs | PTypeName | PIsInst (cs : list nat) | PIsExc (bs : list exc) | PTypeIs (k : nat)
+| PExcArgs | PTypeName | PFatal | PIsInst (cs : list nat) | PIsExc (bs : list exc) | PTypeIs (k : nat)
 | PSetArgs
 (* floats: the runtime's operations by number *)
 | PFloatOp (n : nat)

@@ -515,6 +515,25 @@ let grow_note env (target : F.expr) (arg : F.expr option) : F.stmt list =
                           [ F.ExprStmt (F.Neg (F.Bool true)) ]) ] in
     [ F.If (xp F.PIs [ target; F.Global (sorting_global env) ], on_it, []) ]
 
+(* [xs] * [n] of a list of [elem]s (both pure): the runtime's fatal error where the list's own
+   bytes are past the heap's range and CPython's 8 bytes an item are not past 2**60 (which is the
+   MemoryError Prims.rep_error gives). A slot's bytes are a lower bound: a bool's 1, a
+   fixed-width integer's its width, an int's, a float's or a reference's 8, any other's 1. *)
+let list_repeat_check (elem : ty) (xs : F.expr) (n : F.expr) : F.stmt list =
+  let slot = match elem with
+    | TBool -> 1
+    | TFixed (I8 | U8) -> 1 | TFixed (I16 | U16) -> 2 | TFixed (I32 | U32 | F32) -> 4 | TFixed (I64 | U64 | F64) -> 8
+    | TInt | TFloat | TStr | TList _ | TDict _ | TSet _ | TFrozenSet _ | TBytes | TByteArray -> 8
+    | TClass c when not c.value -> 8
+    | TClass _ | TNone | TTuple _ | TTupleOf _ | TOptional _ | TIter _ | TGen _ | TCoro _ | TJob _ | TExecutor | TDictView _
+    | TExcType | TTraceback | TEnum _ | TFunc _ | TVar _ | TUnion _ | TAny | TType _ | TLiteral _ -> 1 in
+  let count = xp (F.PBin F.Mult) [ xp F.PLen [ xs ]; n ] in
+  let mem_cap = F.Int (Z.shift_left Z.one 60) and own_cap = F.Int (Z.shift_left Z.one 38) in
+  [ F.If (F.And (xp (F.PCmp F.Gt0) [ n; int 0 ],
+                 F.And (xp F.PNot [ xp (F.PCmp F.Lt0) [ mem_cap; xp (F.PBin F.Mult) [ count; int 8 ] ] ],
+                        xp (F.PCmp F.Lt0) [ own_cap; xp (F.PBin F.Mult) [ count; int slot ] ])),
+          [ F.ExprStmt (xp F.PFatal [ str "Fatal error: memory exhaustion\nout of memory: a request larger than the heap can ever hold" ]) ], []) ]
+
 (* x op= e of a list, set or dict: the object itself changes ([cur] a pure expression) *)
 let in_place ?(note = fun _ _ -> []) ctx (t : ty) op (cur : F.expr) (e : F.expr) : F.stmt list option =
   let redo fill =
@@ -522,7 +541,11 @@ let in_place ?(note = fun _ _ -> []) ctx (t : ty) op (cur : F.expr) (e : F.expr)
     Some [ F.Assign (tmp, arith op cur e); F.ExprStmt (xp F.PClear [ cur ]); F.ExprStmt (xp fill [ cur; F.Local tmp ]) ] in
   match (t, (op : Syntax.Ast.binop)) with
   | TList _, Add -> let tmp = fresh ctx in Some ((F.Assign (tmp, e) :: note cur (F.Local tmp)) @ [ F.ExprStmt (xp F.PExtend [ cur; F.Local tmp ]) ])
-  | TList _, Mult -> redo F.PExtend
+  | TList elem, Mult ->
+    let n = fresh ctx in
+    Option.map (fun r -> (F.Assign (n, e) :: list_repeat_check elem cur (F.Local n)) @ r)
+      (let tmp = fresh ctx in
+       Some [ F.Assign (tmp, arith op cur (F.Local n)); F.ExprStmt (xp F.PClear [ cur ]); F.ExprStmt (xp F.PExtend [ cur; F.Local tmp ]) ])
   | TByteArray, Add -> Some [ F.ExprStmt (xp F.PExtend [ cur; e ]) ]
   | TByteArray, Mult -> redo F.PExtend
   | (TSet _ | TDict _), BitOr -> Some [ F.ExprStmt (xp F.PUpdate [ cur; e ]) ]
@@ -1164,6 +1187,22 @@ let canonical_index (e : enum_) =
   List.filteri (fun _ (_, v) -> match v with EInt k -> k > 0L && Int64.logand k (Int64.sub k 1L) = 0L | EStr _ -> false) e.members
   |> List.map (fun m -> Option.get (index_of ( == ) m e.members))
 
+(* A type's name as the runtime's TypeErrors give it (Lower.Lexpr.py_type_name) *)
+let rec py_type_name (t : ty) =
+  match[@warning "-4"] t with
+  | TInt -> "int" | TFloat -> "float" | TBool -> "bool" | TStr -> "str" | TNone -> "NoneType"
+  | TBytes -> "bytes" | TByteArray -> "bytearray"
+  | TList _ -> "list" | TDict _ -> "dict" | TSet _ -> "set" | TFrozenSet _ -> "frozenset"
+  | TTuple _ | TTupleOf _ -> "tuple"
+  | TFixed k -> if fixed_is_float k then "float" else "int"
+  | TLiteral (b, _) -> py_type_name b
+  | TFunc _ -> "function"
+  | TClass c -> c.cname
+  | TOptional t -> py_type_name t ^ " | NoneType"
+  | TEnum en -> en.ename
+  | TUnion ts -> String.concat " | " (List.map py_type_name ts)
+  | t -> ty_name t
+
 (* A class the reflection on CPython calls a CLASS: a user's, not generic, frozen, a value struct
    or a special kind (the cases where its classification could differ are not run) *)
 let plain_class (c : cls) =
@@ -1239,6 +1278,12 @@ let rec expr env ctx (pre : pre) (x : expr) : F.expr =
     | _, TFixed F32, _ | _, _, TFixed F32 -> two env ctx pre (arith op) a b   (* an f32 is a float: arithmetic gives a float *)
     | _, TFixed _, _ | _, _, TFixed _ -> keep_fixed x.ty (two env ctx pre (arith op) a b)
     | Mult, TStr, TInt | Mult, TInt, TStr -> two env ctx pre (fun a b -> xp F.PStrMul [ a; b ]) a b
+    | Mult, TList elem, TInt | Mult, TInt, TList elem ->
+      two env ctx pre (fun a' b' ->
+          let a' = spill ctx pre a' and b' = spill ctx pre b' in
+          let xs, n = (match[@warning "-4"] a.ty with TList _ -> (a', b') | _ -> (b', a')) in
+          List.iter (push pre) (list_repeat_check elem xs n);
+          arith op a' b') a b
     | Pow, TFloat, (TFloat | TInt | TBool) | Pow, (TInt | TBool), TFloat -> (
       (* a finite float ** past the range: CPython's OverflowError from errno, (34, strerror(ERANGE)) *)
       match !erange_text with
@@ -2168,26 +2213,58 @@ and builtin env ctx pre (x : expr) (b : builtin) args order =
           [ F.If (xp (F.PCmp F.Eq0) [ F.Local nm; str (pub kc f.fname) ],
                   [ F.ExprStmt (xp F.PSetItem [ F.Local d; F.Local nm; F.Field (v, ci, field_index kc f) ]) ], rest) ])
           (layout kc) [ stuck ] in
-      let body = if kc.dslots || is_exc_class kc then [ stuck ]
+      (* a class with slots (or a slots=True base), or one that is not closed (an exception's):
+         CPython's TypeError, as compiled code raises it (row 22) *)
+      let no_vars = raise_ (new_exc "TypeError" [ str "vars() argument must have __dict__ attribute" ]) in
+      let body = if List.exists (fun (c : cls) -> (generic_of c).dslots) (user_mro kc) || is_exc_class kc then [ no_vars ]
         else [ F.Assign (ord, F.Field (v, ci, order_slot kc)); F.Assign (k, int 0); F.ListLoop (nm, ord, k, chain) ] in
       (class_test env kc v, body) in
     push pre (F.Assign (d, xp F.PDict []));
     push pre (List.fold_right (fun (t, body) rest -> F.If (t, body, [ rest ])) (List.map case ks) stuck);
     F.Local d
   | Reflect ((("hasattr" | "getattr" | "getattr_or" | "setattr") as op), _), { ty = TClass c0; _ } :: _ ->
-    (* by the object's own class: a test of each class below the static one, the deepest first *)
+    (* as compiled code answers (runtime/src/reflect.cpp, SPEC.md 4.3 rows 14 to 22), by the
+       object's own class: a test of each class below the static one, the deepest first *)
     let vals = List.map (spill ctx pre) (vs ()) in
     let v = List.nth vals 0 and nm = List.nth vals 1 in
     let r = fresh ctx in
-    (* what CPython answers but this does not model: the run stops here, not run *)
+    (* what this does not model: the run stops here, not run *)
     let stuck = F.ExprStmt (F.Neg (F.Bool true)) in
     let rec below (k : cls) = canon k :: List.concat_map below (canon k).subclasses in
     let ks = List.filter (fun k -> try ignore (cls_index env k); true with Outside _ -> false) (below c0) in
     let ks = List.stable_sort (fun a b -> Int.compare (List.length (user_mro b)) (List.length (user_mro a))) ks in
     let is_ n = xp (F.PCmp F.Eq0) [ nm; str n ] in
+    let q = [ str "'"; nm; str "'" ] in
+    let type_err parts = raise_ (new_exc "TypeError" [ F.Format parts ]) in
+    (* the fatal error of a reflective call the runtime does not support yet (Fatal::value) *)
+    let fatal parts = F.ExprStmt (xp F.PFatal [ F.Format (str "Fatal error: a value the subset cannot represent\n" :: parts) ]) in
+    let dunder_name = type_err ([ str "cannot answer for " ] @ q @ [ str ": a dunder name is not looked up by name (SPEC.md 4.3)" ]) in
+    let rec closed (c : cls) =
+      c.ckind = CKPlain && c.chost = None && not c.cbuiltin && (match c.base with None -> true | Some b -> closed (canon b)) in
+    (* a field's type as the runtime's FieldType reads (and strictly writes) it by name: `Yes, a
+       fatal error (`No: opaque, a Literal's write, an Enum), or not modelled (`Unsure) *)
+    let table_class (c : cls) =
+      let c = canon c in
+      not (c.value || is_typeddict c || is_protocol c || c.chost <> None || c.origin <> None || c.cbuiltin
+           || Semantic.Reflect_types.is_runtime_class c) in
+    let rec readable (t : ty) = match t with
+      | TNone | TBool | TInt | TFloat | TStr | TAny -> `Yes
+      | TFixed U64 -> `Unsure
+      | TFixed _ -> `Yes
+      | TLiteral (b, _) -> readable b
+      | TList TAny | TDict (TStr, TAny) -> `Yes
+      | TClass c | TOptional (TClass c) -> if table_class c then `Yes else `No
+      | TEnum _ | TList _ | TDict _ | TSet _ | TFrozenSet _ | TTuple _ | TTupleOf _ | TFunc _ | TType _ | TBytes | TByteArray
+      | TUnion _ | TIter _ | TGen _ | TCoro _ | TJob _ | TExecutor | TDictView _ | TExcType | TTraceback -> `No
+      | TOptional _ | TVar _ -> `Unsure in
     let case (k : cls) =
       let ci = cls_index env k in
       let attr_err = raise_ (new_exc "AttributeError" [ F.Format [ str ("'" ^ k.cname ^ "' object has no attribute '"); nm; str "'" ] ]) in
+      let mro = user_mro k in
+      let some_slotted = List.exists (fun (c : cls) -> let g = generic_of c in g.dataclass && g.dslots) mro in
+      let no_dict = raise_ (new_exc "AttributeError" [ F.Format [ str ("'" ^ k.cname ^ "' object has no attribute '"); nm;
+                                                                  str "' and no __dict__ for setting new attributes" ] ]) in
+      let read_only = raise_ (new_exc "AttributeError" [ F.Format [ str ("'" ^ k.cname ^ "' object attribute '"); nm; str "' is read-only" ] ]) in
       let field_case (f : field) =
         let fi = field_index k f in
         let cur = F.Field (v, ci, fi) in
@@ -2197,78 +2274,49 @@ and builtin env ctx pre (x : expr) (b : builtin) args order =
           | "hasattr" -> [ F.Assign (r, match unset with Some u when dflt = None -> xp F.PNot [ u ] | _ -> F.Bool true) ]
           | "getattr" | "getattr_or" ->
             let absent = match dflt with Some d -> [ F.Assign (r, d) ] | None -> if op = "getattr" then [ attr_err ] else [ F.Assign (r, List.nth vals 2) ] in
-            (match unset with Some u -> [ F.If (u, absent, [ F.Assign (r, cur) ]) ] | None -> [ F.Assign (r, cur) ])
+            let read = match readable f.fty with
+              | `Yes -> [ F.Assign (r, cur) ]
+              | `No -> [ fatal ([ str "field " ] @ q @ [ str (" of '" ^ k.cname ^ "' is of a type reflection does not read by name yet (reflection's step 2)") ]) ]
+              | `Unsure -> [ stuck ] in
+            (match unset with Some u -> [ F.If (u, absent, read) ] | None -> read)
           | _ ->
+            (* a strict store: the value must be of the field's type (row 21) *)
             let value = List.nth vals 2 in
-            (* CPython stores the value as it is, whatever its type: so does the interpreter, its
-               values carrying their types (a fixed-width field's is not modelled) *)
+            let store e = set_field k ci v fi f.fname e @ [ F.Assign (r, F.None_) ] in
+            let wrong text = type_err ([ str "field " ] @ q @ [ str (" of '" ^ k.cname ^ "' takes " ^ text ^ ", not "); xp F.PTypeName [ value ] ]) in
+            let unwritable = fatal ([ str "field " ] @ q @ [ str (" of '" ^ k.cname ^ "' is of a type reflection does not write by name yet (reflection's step 2)") ]) in
             if k.frozen then [ stuck ]
             else (match f.fty with
-                | TFixed fk when fk <> F32 && fk <> F64 -> (match type_test env f.fty value with
-                    | ( F.Int _
-                      | F.Bool _
-                      | F.None_
-                      | F.Local _
-                      | F.Arith _
-                      | F.Neg _
-                      | F.Not _
-                      | F.Compare _
-                      | F.And _
-                      | F.Or _
-                      | F.IfExp _
-                      | F.Call _
-                      | F.Field _
-                      | F.IsNone _
-                      | F.NotNone _
-                      | F.Str _
-                      | F.Concat _
-                      | F.StrCompare _
-                      | F.Len _
-                      | F.Format _
-                      | F.ListLit _
-                      | F.Index _
-                      | F.Append _
-                      | F.Global _
-                      | F.X _ ) as t -> [ F.If (t, set_field k ci v fi f.fname value @ [ F.Assign (r, F.None_) ], [ stuck ]) ]
-                    | exception Outside _ -> [ stuck ])
-                | TInt
-                | TFloat
-                | TBool
-                | TStr
-                | TBytes
-                | TByteArray
-                | TNone
-                | TList _
-                | TTuple _
-                | TTupleOf _
-                | TClass _
-                | TOptional _
-                | TIter _
-                | TGen _
-                | TCoro _
-                | TJob _
-                | TExecutor
-                | TDict _
-                | TDictView _
-                | TSet _
-                | TFrozenSet _
-                | TExcType
-                | TTraceback
-                | TEnum _
-                | TFixed _
-                | TFunc _
-                | TVar _
-                | TUnion _
-                | TAny
-                | TType _
-                | TLiteral _ -> set_field k ci v fi f.fname value @ [ F.Assign (r, F.None_) ]) in
+                | TInt -> [ F.If (xp (F.PTypeIs 0) [ value ], store value, [ wrong "int" ]) ]
+                | TBool -> [ F.If (xp (F.PTypeIs 1) [ value ], store value, [ wrong "bool" ]) ]
+                | TStr -> [ F.If (xp (F.PTypeIs 3) [ value ], store value, [ wrong "str" ]) ]
+                | TFloat -> [ F.If (xp (F.PTypeIs 2) [ value ], store value, [ wrong "float" ]) ]
+                | TNone -> [ F.If (xp F.PIs [ value; F.None_ ], store value, [ wrong "None" ]) ]
+                | TAny -> store value
+                | TFixed F64 -> [ F.If (xp (F.PTypeIs 2) [ value ], store value, [ wrong "f64" ]) ]
+                | TFixed F32 ->
+                  (* f32(x)'s OverflowError first, then a float the store would round *)
+                  let r32 = fresh ctx in
+                  [ F.If (xp (F.PTypeIs 2) [ value ],
+                          [ F.Assign (r32, F.Call (F.Func (fidx env KF32), [ value ]));
+                            F.If (F.And (xp (F.PCmp F.NotEq) [ F.Local r32; value ], xp (F.PCmp F.Eq0) [ value; value ]),
+                                  [ type_err ([ str "field " ] @ q @ [ str (" of '" ^ k.cname ^ "' takes f32, not float: storing would round it (reflect.set() rounds, on both sides)") ]) ],
+                                  store (F.Local r32)) ],
+                          [ wrong "f32" ]) ]
+                | TFixed fk -> [ F.If (xp (F.PTypeIs 0) [ value ], store (wrap_fixed fk value), [ wrong (fixed_name fk) ]) ]
+                | (TClass c | TOptional (TClass c)) as t when table_class c ->
+                  let c = canon c in
+                  let opt = (match[@warning "-4"] t with TOptional _ -> true | _ -> false) in
+                  let text = c.cname ^ (if opt then " | None" else "") in
+                  [ F.If (xp F.PIs [ value; F.None_ ], (if opt then store value else [ wrong text ]),
+                          [ F.If (class_test env c value, store value, [ wrong text ]) ]) ]
+                | TLiteral _ | TClass _ | TEnum _ | TList _ | TDict _ | TSet _ | TFrozenSet _ | TTuple _ | TTupleOf _ | TFunc _ | TType _
+                | TBytes | TByteArray | TUnion _ | TIter _ | TGen _ | TCoro _ | TJob _ | TExecutor | TDictView _ | TExcType | TTraceback ->
+                  (match f.fty with
+                   | TList TAny | TDict (TStr, TAny) -> [ stuck ]   (* the object's own list[Any] or dict[str, Any] *)
+                   | _ -> [ unwritable ])
+                | TOptional _ | TVar _ -> [ stuck ]) in
         (is_ (pub k f.fname), body) in
-      let mro = user_mro k in
-      (* every class a slots=True dataclass: the object has no __dict__ *)
-      let slotted = List.for_all (fun (c : cls) -> let g = generic_of c in g.dataclass && g.dslots) mro in
-      let no_dict = raise_ (new_exc "AttributeError" [ F.Format [ str ("'" ^ k.cname ^ "' object has no attribute '"); nm;
-                                                                  str "' and no __dict__ for setting new attributes" ] ]) in
-      let read_only = raise_ (new_exc "AttributeError" [ F.Format [ str ("'" ^ k.cname ^ "' object attribute '"); nm; str "' is read-only" ] ]) in
       (* an InitVar: no attribute of the object, its class default (if any) a class attribute *)
       let initvar_default name =
         let rec up (c : cls option) =
@@ -2287,58 +2335,59 @@ and builtin env ctx pre (x : expr) (b : builtin) args order =
         |> List.filter (fun n -> not (List.exists (fun (f : field) -> f.fname = n) (layout k))) in
       let initvar_cases = List.map (fun n ->
           (is_ (Hir.mangle_private k n), match op, initvar_default n with
+            | "setattr", Some (Some _) -> [ read_only ]
+            | "setattr", Some None -> [ no_dict ]
             | _, None -> [ stuck ]
             | "hasattr", Some d -> [ F.Assign (r, F.Bool (d <> None)) ]
             | ("getattr" | "getattr_or"), Some (Some d) -> (
               match const_value d with v -> [ F.Assign (r, v) ] | exception Outside _ -> [ stuck ])
             | "getattr", Some None -> [ attr_err ]
             | "getattr_or", Some None -> [ F.Assign (r, List.nth vals 2) ]
-            | "setattr", Some (Some _) when slotted -> [ read_only ]
-            | "setattr", Some None when slotted -> [ no_dict ]
             | _, Some _ -> [ stuck ])) initvars in
+      let method_fatal = fatal (q @ [ str (" is a method of '" ^ k.cname ^ "': getattr() of a method, the bound method, is not supported yet (reflection's step 3)") ]) in
       let others = initvar_cases @ List.concat_map (fun (c : cls) ->
           List.map (fun (m : meth) -> (is_ (Hir.mangle_private c m.mname), match op with
             | "hasattr" -> [ F.Assign (r, F.Bool true) ]
-            | "setattr" when slotted -> [ read_only ]
-            | _ -> [ stuck ])) c.methods
+            | "setattr" -> [ read_only ]
+            | _ -> [ method_fatal ])) c.methods
           @ List.map (fun (q : const) ->
               (is_ (Hir.mangle_private c q.kname), match (op, q.kint) with
                 | "hasattr", _ -> [ F.Assign (r, F.Bool true) ]
                 | ("getattr" | "getattr_or"), Some n -> [ F.Assign (r, F.Int (Z.of_int64 n)) ]
-                | "setattr", _ when slotted -> [ read_only ]
+                | "setattr", _ -> [ read_only ]
                 | _, _ -> [ stuck ])) c.classvars) mro in
-      let fallback =
-        if is_exc_class k then
-          (* an exception's own attributes *)
-          (match op with
-           | "hasattr" -> [ F.If (xp F.PContains [ nm; F.ListLit (F.TNone, List.map str [ "args"; "add_note"; "with_traceback" ]) ],
-                                  [ F.Assign (r, F.Bool true) ], [ stuck ]) ]
-           | "getattr" | "getattr_or" -> [ F.If (xp (F.PCmp F.Eq0) [ nm; str "args" ], [ F.Assign (r, xp F.PExcArgs [ v ]) ], [ stuck ]) ]
-           | _ -> [ stuck ])
-        else match op with
-          | "hasattr" -> [ F.Assign (r, F.Bool false) ]
-          | "getattr" -> [ attr_err ]
-          | "getattr_or" -> [ F.Assign (r, List.nth vals 2) ]
-          | "setattr" when slotted -> [ no_dict ]
-          | _ -> [ stuck ] in
-      (* a dunder name: object's own attributes, which this does not list *)
+      (* a name the tables lack: absent from a closed class; a class that is not closed (an
+         exception's: CPython gives it args, add_note...) may have it, a TypeError (row 14) *)
+      let open_class = type_err ([ str "cannot answer for " ] @ q @ [ str (": '" ^ k.cname ^ "' is not a closed class (SPEC.md 4.3)") ]) in
+      let fallback = match op with
+        | "setattr" -> [ no_dict ]
+        | _ when not (closed k) -> [ open_class ]
+        | "hasattr" -> [ F.Assign (r, F.Bool false) ]
+        | "getattr" -> [ attr_err ]
+        | _ -> [ F.Assign (r, List.nth vals 2) ] in
       let dunder = F.And (xp (F.PCmp F.Lt0) [ int 4; F.Len nm ],
                           F.And (xp (F.PCmp F.Eq0) [ xp F.PSlice [ nm; int 0; int 2; F.None_ ]; str "__" ],
                                  xp (F.PCmp F.Eq0) [ xp F.PSlice [ nm; int (-2); F.None_; F.None_ ]; str "__" ])) in
       let chain = List.fold_right (fun (t, body) rest -> [ F.If (t, body, rest) ]) (List.map field_case (layout k) @ others) fallback in
       (* a frozen dataclass's own __setattr__ refuses every name, before anything else *)
       let frozen = raise_ (new_exc "FrozenInstanceError" [ F.Format [ str "cannot assign to field "; F.X (F.XShow true, [ nm ]) ] ]) in
+      (* a dunder name: `__dict__` answered from the class (absent where it has slots), any other
+         a TypeError of Snakehead's (row 15); setattr's, CPython's AttributeError *)
+      let dunder_case = match op with
+        | "setattr" -> [ attr_err ]
+        | _ ->
+          let dict_case = match op with
+            | _ when not (closed k) -> [ dunder_name ]
+            (* the table's slots flag: the class or a base slots=True *)
+            | _ when some_slotted -> (match op with "hasattr" -> [ F.Assign (r, F.Bool false) ] | "getattr" -> [ attr_err ] | _ -> [ F.Assign (r, List.nth vals 2) ])
+            | "hasattr" -> [ F.Assign (r, F.Bool true) ]
+            | _ -> [ dunder_name ] in
+          [ F.If (xp (F.PCmp F.Eq0) [ nm; str "__dict__" ], dict_case, [ dunder_name ]) ] in
       (class_test env k v,
-       if op = "setattr" && k.dataclass && k.frozen then [ frozen ]
-       else if op = "setattr" && List.exists (fun (c : cls) -> c.frozen) (user_mro k) then [ stuck ]
-       else
-         (* a slotted object's __dict__: absent; other dunder names are object's, not listed *)
-         let dict_case = match op with
-           | "hasattr" when slotted -> [ F.Assign (r, F.Bool false) ]
-           | "getattr" when slotted -> [ attr_err ]
-           | "getattr_or" when slotted -> [ F.Assign (r, List.nth vals 2) ]
-           | _ -> [ stuck ] in
-         [ F.If (dunder, [ F.If (xp (F.PCmp F.Eq0) [ nm; str "__dict__" ], dict_case, [ stuck ]) ], chain) ]) in
+       if not (closed k || (is_exc_class k && k.chost = None)) then [ stuck ]
+       else if op = "setattr" && k.dataclass && k.frozen then [ frozen ]
+       else if op = "setattr" && List.exists (fun (c : cls) -> c.frozen) mro then [ stuck ]
+       else [ F.If (dunder, dunder_case, chain) ]) in
     push pre (F.Assign (r, F.None_));
     push pre (List.fold_right (fun (t, body) rest -> F.If (t, body, [ rest ])) (List.map case ks) stuck);
     F.Local r
@@ -3380,13 +3429,20 @@ and runtime env ctx pre (x : expr) (b : builtin) args order vs =
         push pre (F.ExprStmt (xp F.PSetItem [ F.Global (causes_global env); e; c ]));
         e
       | f, [ v ] when String.starts_with ~prefix:"snakehead::overload_member<" f || f = "snakehead::overload_not_none" ->
-        (* the overload's result type: when the value has it, the value; otherwise compiled code
-           raises a TypeError CPython does not (it goes on with the value): not modelled *)
+        (* the overload's result type: when the value has it, the value; otherwise the TypeError
+           compiled code raises (SPEC.md 4.3 row 12; CPython goes on with the value):
+           "f() returned U, but the overload chosen for this call gives T" *)
         let v = spill ctx pre v in
         let ok = if f = "snakehead::overload_not_none" then xp F.PNot [ xp F.PIs [ v; F.None_ ] ]
                  else if x.ty = TInt then F.Or (type_test env TInt v, type_test env TBool v)
                  else type_test env x.ty v in
-        push pre (F.If (ok, [], [ F.ExprStmt (F.Neg (F.Bool true)) ]));
+        let fname = match[@warning "-4"] args with { e = Call (Func fn, _, _); _ } :: _ -> Some fn.name | _ -> None in
+        (match fname with
+         | Some fname ->
+           let got = F.IfExp (xp F.PIs [ v; F.None_ ], str "None", xp F.PTypeName [ v ]) in
+           push pre (F.If (ok, [], [ raise_ (new_exc "TypeError" [ F.Format [ str (fname ^ "() returned "); got;
+                                                                              str (", but the overload chosen for this call gives " ^ py_type_name x.ty) ] ]) ]))
+         | None -> push pre (F.If (ok, [], [ F.ExprStmt (F.Neg (F.Bool true)) ])));
         v
       | "snakehead::handling", [] when !track_context ->
         let st = F.Global (handling_global env) in
@@ -6057,6 +6113,10 @@ let run (p : program) : string * outcome =
                 imports it again: its top-level output twice *)
              Not_run "the traceback of an import cycle's ImportError (CPython imports the module again to print it)"
            else Raised ("Traceback (most recent call last):\n" ^ name ^ (if text = "" then "" else ": " ^ text), 1)
+         | F.Halt (m, h) ->
+           (* a fatal error: what was printed, its report, status 1, no handler or finally run *)
+           printed h;
+           Raised ((match F.text (F.VStr m) with Some t -> Runtime.utf_8 t | None -> "Fatal error"), 1)
          | F.Timeout -> Not_run "out of fuel"
          | F.Stuck -> Not_run "stuck: the interpreter met a value it cannot use here")
     with

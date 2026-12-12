@@ -161,7 +161,7 @@ Definition ok {A : Type} (R : exc -> Prop) (P : A -> Prop) (o : outcome A) : Pro
   match o with
   | Ok a => P a
   | Exn x _ => R x
-  | Timeout | Stuck => True
+  | Halt _ _ | Timeout | Stuck => True
   end.
 
 (** What the interpreter's only constructs raise: anything, every class being a [BaseException]. *)
@@ -267,7 +267,7 @@ Lemma nonzero_sound fuel st h e v h' :
 Proof.
   revert fuel v h'. induction e; intros [| fuel] v h' Hn E; simpl in *; try discriminate.
   - inversion E. subst. intro. subst. discriminate.
-  - destruct (eval_expr p opq fuel st h e) as [[va h1] | | |] eqn:Ea; simpl in E; try discriminate.
+  - destruct (eval_expr p opq fuel st h e) as [[va h1] | | | |] eqn:Ea; simpl in E; try discriminate.
     destruct va; try discriminate. inversion E. subst.
     pose proof (IHe _ _ _ Hn Ea). lia.
 Qed.
@@ -853,7 +853,7 @@ Proof.
       intros r _ (Hg & Hn & Hrr).
       destruct r as [st1 h1 | st1 h1 | st1 h1 | v st1 h1 | x st1 h1]; simpl in Hg, Hrr |- *;
         pose proof (IHss A st1 h1 fin (assigned_grows _ _ _ HA Hg)) as Hf;
-        destruct (exec_stmts p opq fuel st1 h1 fin) as [rf | xf hf | |] eqn:Ef; simpl in Hf |- *;
+        destruct (exec_stmts p opq fuel st1 h1 fin) as [rf | xf hf | ?hm ?hh | |] eqn:Ef; simpl in Hf |- *;
         try contradiction; auto;
         destruct Hf as [[Hgf Hnf] Hrrf];
         destruct rf as [st2 h2 | st2 h2 | st2 h2 | v2 st2 h2 | x2 st2 h2]; simpl in Hgf, Hrrf |- *;
@@ -872,7 +872,7 @@ Proof.
     + split; [split; [apply grows_refl | eauto] | exact I].
     + destruct (rs A s) as [o r] eqn:Es.
       pose proof (IHs A st h s HA) as Hs. rewrite Es in Hs. simpl in Hs.
-      destruct (exec_stmt p opq fuel st h s) as [res | x h' | |] eqn:Ex; simpl in *; auto; try contradiction.
+      destruct (exec_stmt p opq fuel st h s) as [res | x h' | ?hm ?hh | |] eqn:Ex; simpl in *; auto; try contradiction.
       * destruct Hs as [[Hg Hn] Hr].
         destruct res; simpl in Hg, Hn, Hr |- *.
         -- destruct Hn as (A' & -> & HA').
@@ -896,7 +896,7 @@ Proof.
     { intros x Hx. eapply covers_trans; [| exact Hx]. intros c Hc. apply handles_covers. auto. }
     pose proof (IHss (seq 0 (length (fparams fn))) (bind_args 0 vs empty_store) h (fbody fn)) as H.
     rewrite <- El in H. specialize (H (assigned_frame vs)). rewrite El in H.
-    destruct (exec_stmts p opq fuel _ h (fbody fn)) as [r | x h' | |]; simpl in *; auto; try contradiction.
+    destruct (exec_stmts p opq fuel _ h (fbody fn)) as [r | x h' | ?hm ?hh | |]; simpl in *; auto; try contradiction.
     destruct H as [_ Hr]. destruct r; simpl in *; auto.
 Qed.
 

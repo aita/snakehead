@@ -513,6 +513,7 @@ type prim =
 | PStrMul
 | PExcArgs
 | PTypeName
+| PFatal
 | PIsInst of int list
 | PIsExc of exc list
 | PTypeIs of int
@@ -701,6 +702,7 @@ val gget : heap -> int -> value option
 type 'a outcome =
 | Ok of 'a
 | Exn of exc * heap
+| Halt of int list * heap
 | Timeout
 | Stuck
 
@@ -1133,8 +1135,14 @@ val mem_cap : Big_int_Z.big_int
 
 val rep_cap : Big_int_Z.big_int
 
+val own_cap : Big_int_Z.big_int
+
+val memory_fatal : int list
+
+val utf8_len : int list -> Big_int_Z.big_int
+
 type seqk =
-| KStr of Big_int_Z.big_int
+| KStr of Big_int_Z.big_int * Big_int_Z.big_int
 | KBytes
 | KByteArray
 | KItems

@@ -8,8 +8,8 @@ the compiler places in a frame may escape by the verified escape analysis, and e
 program the verified interpreter runs must print what CPython prints. A tests/expect program where
 Snakehead stops and CPython does not (SPEC.md 4.3's rows, 8.1's machine-dependent limits) is held
 to its `# expect:` line instead, as tests/expect_test.py holds the compiled program: the
-interpreter stops with that text (and not its `# expect-not:`), having printed what CPython
-printed up to there.
+interpreter stops with that text (and not its `# expect-not:`), with the compiled program's
+output and exit status (built with `snakehead build`).
 
     python tests/formal_test.py [--update] [--corpus] [--snakehead PATH] [--python PATH]
 """
@@ -18,6 +18,7 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -58,19 +59,28 @@ def expect_header(f: Path, key: str) -> str | None:
     return None
 
 
-def stops_as_expected(r: subprocess.CompletedProcess, f: Path, cpython_stdout: str) -> bool:
-    """The interpreter's run r stops as f's `# expect:` line says the compiled program stops."""
+def stops_as_expected(r: subprocess.CompletedProcess, f: Path, snakehead: Path) -> bool:
+    """The interpreter's run r stops as f's `# expect:` line says the compiled program stops, and
+    as the compiled program (`snakehead run`): its output and exit status."""
     if f.parent.parent != ROOT / "tests" / "expect":
         return False
     expected, expected_not = expect_header(f, "expect"), expect_header(f, "expect-not")
-    return (expected is not None and r.returncode != 0 and expected in r.stderr
-            and (expected_not is None or expected_not not in r.stderr) and cpython_stdout.startswith(r.stdout))
+    if expected is None or r.returncode == 0 or expected not in r.stderr or (expected_not is not None and expected_not in r.stderr):
+        return False
+    with tempfile.TemporaryDirectory() as out:
+        b = subprocess.run([str(snakehead), "build", str(f), "-o", out], capture_output=True, text=True, timeout=600)
+        if b.returncode != 0:
+            return False
+        exe = b.stdout.strip().splitlines()[-1]
+        c = subprocess.run([exe], capture_output=True, text=True, timeout=120, cwd=f.parent,
+                           env={**os.environ, **program_env(f)}, encoding="utf-8", errors="replace")
+    return (c.stdout.replace("\r\n", "\n"), c.returncode) == (r.stdout, r.returncode)
 
 
-def oracle(r: subprocess.CompletedProcess, python: str, f: Path) -> tuple[str, str | None]:
+def oracle(r: subprocess.CompletedProcess, python: str, f: Path, snakehead: Path) -> tuple[str, str | None]:
     """("cpython" or "expect", None) when the verified interpreter (its run r) agrees with CPython
     on f, or stops as f's `# expect:` line says; else ("", how they differ)."""
-    if "Fatal error" in r.stderr:
+    if "Fatal error: exception" in r.stderr:
         return ("", r.stderr)
     # CPython runs the program with the snakehead shim, as tests/corpus_test.py does
     env = {**os.environ, "PYTHONPATH": str(ROOT / "cpython-compat"), "PYTHONHASHSEED": "0", **program_env(f)}
@@ -78,16 +88,16 @@ def oracle(r: subprocess.CompletedProcess, python: str, f: Path) -> tuple[str, s
                        encoding="utf-8", errors="replace")
     if (r.stdout, r.returncode) == (c.stdout, c.returncode):
         return ("cpython", None)
-    if stops_as_expected(r, f, c.stdout):
+    if stops_as_expected(r, f, snakehead):
         return ("expect", None)
     return ("", f"interp (exit {r.returncode}):\n{r.stdout}{r.stderr}"
                 f"CPython (exit {c.returncode}):\n{c.stdout}{c.stderr}")
 
 
-def differs(r: subprocess.CompletedProcess, python: str, f: Path) -> str | None:
+def differs(r: subprocess.CompletedProcess, python: str, f: Path, snakehead: Path) -> str | None:
     """None when the verified interpreter (its run r) agrees with CPython on f, or with its
     `# expect:` line; else how they differ."""
-    return oracle(r, python, f)[1]
+    return oracle(r, python, f, snakehead)[1]
 
 
 def main() -> int:
@@ -105,11 +115,11 @@ def main() -> int:
         expected = f.with_suffix(".txt")
         if args.update:
             expected.write_text(got, encoding="utf-8", newline="\n")
-        elif "Fatal error" in r.stderr or got != expected.read_text(encoding="utf-8"):
+        elif "Fatal error: exception" in r.stderr or got != expected.read_text(encoding="utf-8"):
             print(f"FAIL {f.name}\n{r.stderr}{got}")
             failed += 1
         i = interp(args.snakehead, f)
-        d = differs(i, args.python, f) if i.returncode != 2 else None
+        d = differs(i, args.python, f, args.snakehead) if i.returncode != 2 else None
         if d is not None:
             print(f"FAIL {f.name}: the verified interpreter and CPython differ\n{d}")
             failed += 1
@@ -127,7 +137,7 @@ def main() -> int:
             verified += r.stdout.count("raise set verified") - r.stdout.count("raise set " + given)
             frames += (r.stdout.count(": accepted") - r.stdout.count("FRAME OBJECT MAY ESCAPE") - r.stdout.count("placement not checked")
                        - r.stdout.count("frame placement not verified") - r.stdout.count("frame placement " + given))
-            if "Fatal error" in r.stderr or any(w in r.stdout for w in ("REJECTED", "RAISES", "FRAME")):
+            if "Fatal error: exception" in r.stderr or any(w in r.stdout for w in ("REJECTED", "RAISES", "FRAME")):
                 print(f"FAIL {f.relative_to(ROOT)}\n{r.stderr}{r.stdout}")
                 failed += 1
                 continue
@@ -137,7 +147,7 @@ def main() -> int:
             if i.returncode == 2:
                 continue
             runs += 1
-            how, d = oracle(i, args.python, f)
+            how, d = oracle(i, args.python, f, args.snakehead)
             by_expect += how == "expect"
             if d is not None:
                 print(f"FAIL {f.relative_to(ROOT)}: the verified interpreter and CPython differ\n{d}")

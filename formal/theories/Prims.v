@@ -900,6 +900,7 @@ Definition num_arith (p : program) (h : heap) (op : binop) (a b : value) : outco
       | LShift | RShift => err ValueError "negative shift count" h'
       | _ => err ZeroDivisionError "division by zero" h'
       end
+    | Halt m h' => Halt m h'
     | Timeout => Timeout
     | Stuck => Stuck
     end
@@ -938,8 +939,21 @@ Definition repeat_seq {A : Type} (xs : list A) (n : Z) : list A :=
 Definition max_ssize : Z := 9223372036854775807.
 Definition mem_cap : Z := 1152921504606846976.   (* 2**60 bytes: past it MemoryError on every machine *)
 Definition rep_cap : Z := 16777216.   (* elements the interpreter builds; past it not run *)
+(** The most bytes the runtime asks for in one request on a 64-bit target, its collector's
+    reserved range (max_own_bytes, 256 GiB): past it the fatal error, before anything is
+    allocated (SPEC.md 4.3). *)
+Definition own_cap : Z := 274877906944.
+Definition memory_fatal : list nat :=
+  msg "Fatal error: memory exhaustion
+out of memory: a request larger than the heap can ever hold".
 
-Inductive seqk := KStr (width : Z) | KBytes | KByteArray | KItems.
+(** a [str]'s bytes in the runtime: UTF-8 *)
+Definition utf8_len (s : list nat) : Z :=
+  fold_left (fun n c => n + (if Nat.ltb c 128 then 1 else if Nat.ltb c 2048 then 2 else if Nat.ltb c 65536 then 3 else 4))%Z s 0%Z.
+
+(** a [str] (its bytes a code point in CPython, and its UTF-8 length), a [bytes], a
+    [bytearray], the items of a tuple or a list *)
+Inductive seqk := KStr (width utf8 : Z) | KBytes | KByteArray | KItems.
 
 (** The error of repeating [len] elements of kind [k] [n] times, [Some Stuck] where the result
     is too long for the interpreter, [None] where it is built. *)
@@ -949,10 +963,14 @@ Definition rep_error {A : Type} (k : seqk) (len : nat) (n : Z) (h : heap) : opti
     Some (err OverflowError "cannot fit 'int' into an index-sized integer" h)
   else if orb (Z.leb n 0) (Z.eqb l 0) then None
   else
-    let unit := match k with KStr w => w | KItems => 8%Z | _ => 1%Z end in
-    if andb (match k with KStr _ | KBytes => true | _ => false end) (Z.ltb (Z.div max_ssize l) n) then
+    let unit := match k with KStr w _ => w | KItems => 8%Z | _ => 1%Z end in
+    if andb (match k with KStr _ _ | KBytes => true | _ => false end) (Z.ltb (Z.div max_ssize l) n) then
       Some (err OverflowError (match k with KBytes => "repeated bytes are too long" | _ => "repeated string is too long" end) h)
     else if Z.ltb mem_cap (l * n * unit) then Some (Exn MemoryError h)
+    (* the runtime's own bytes: a str's UTF-8, a bytes' or bytearray's own; a list's are
+       checked where its element type is known (the interpreter's translation) *)
+    else if Z.ltb own_cap (match k with KStr _ u => u * n | KBytes | KByteArray => l * n | KItems => 0 end)%Z then
+      Some (Halt memory_fatal h)
     else if Z.ltb rep_cap (l * n) then Some Stuck
     else None.
 
@@ -976,7 +994,7 @@ Definition bin_op (p : program) (h : heap) (op : binop) (a b : value) : outcome 
   | Add, VStr x, VStr y => Ok (VStr (x ++ y), h)
   | Add, VTuple x, VTuple y => Ok (VTuple (x ++ y), h)
   | Mult, VStr x, VInt n | Mult, VInt n, VStr x =>
-    match rep_error (KStr (str_width x)) (length x) n h with Some r => r | None => Ok (VStr (repeat_seq x n), h) end
+    match rep_error (KStr (str_width x) (utf8_len x)) (length x) n h with Some r => r | None => Ok (VStr (repeat_seq x n), h) end
   | Mult, VTuple x, VInt n | Mult, VInt n, VTuple x =>
     match rep_error KItems (length x) n h with Some r => r | None => Ok (VTuple (repeat_seq x n), h) end
   | Add, VRef l, VRef m =>
@@ -1414,7 +1432,7 @@ Definition fl (p : program) (n : nat) (xs : list float) (h : heap) : outcome (va
   end.
 
 Definition with_h {A : Type} (o : outcome A) (h : heap) (k : A -> value) : outcome (value * heap) :=
-  match o with Ok a => Ok (k a, h) | Exn x h' => Exn x h' | Timeout => Timeout | Stuck => Stuck end.
+  match o with Ok a => Ok (k a, h) | Exn x h' => Exn x h' | Halt m h' => Halt m h' | Timeout => Timeout | Stuck => Stuck end.
 
 Definition floats_of (p : program) (vs : list value) : option (list float) :=
   fold_right (fun v acc => match tofl p v, acc with Some f, Some r => Some (f :: r) | _, _ => None end) (Some []) vs.
@@ -2021,6 +2039,8 @@ Definition eval_prim_raw (p : program) (op : prim) (vs : list value) (h : heap) 
     | _, _ => Stuck
     end
   | PTypeName, [v] => Ok (VStr (type_name p h v), h)
+  (* a fatal error (SPEC.md 4.4): its report, and the program ends *)
+  | PFatal, [VStr m] => Halt m h
   | PIsInst cs, [v] => Ok (VBool (existsb (fun c => existsb (Nat.eqb c) (class_ids p h v)) cs), h)
   | PIsExc bs, [v] => Ok (VBool (existsb (fun b => existsb (exc_beq b) (exc_mro_of p h v)) bs), h)
   | PTypeIs k, [v] => Ok (VBool (Nat.eqb (kind_of h v) k), h)

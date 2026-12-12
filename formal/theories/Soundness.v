@@ -15,7 +15,7 @@ Definition sound {A : Type} (R : heap -> Prop) (P : A -> Prop) (o : outcome A) :
   match o with
   | Ok a => P a
   | Exn _ h => R h
-  | Timeout => True
+  | Halt _ _ | Timeout => True
   | Stuck => False
   end.
 
