@@ -39,10 +39,14 @@ flowchart LR
 ```
 snakehead/
   dune-project, snakehead.opam, compiler/   the compiler (OCaml): bin/, lib/ and its unit tests
-  runtime/include/snakehead/, runtime/src/   the runtime, written as headers and sources
+  runtime/include/snakehead/, runtime/src/   the runtime, written as headers and sources; the collector is `gc/` in each
   runtime/modules/                       snakehead.cppm, snakehead_impl.cpp: the runtime as the module `snakehead`
+  stdlib/                                the standard modules Snakehead ships, written in Snakehead
   tests/corpus/                          Python programs: compiler input and test oracle
+  tests/                                 the other test suites (section 8)
   cpython-compat/snakehead/              the small Python support package user programs import
+  bench/, tools/                         benchmarks; scripts that generate tables and measure builds
+  docs/                                  how the compiler implements this text (`COMPILER.md` is its index)
 ```
 
 ## 3. The language
@@ -618,7 +622,7 @@ What is built today, against what is specified:
 ## 6. Runtime
 
 - **[Decided]** C++20 headers for templates (`snakehead::list<T>`, `snakehead::dict<K, V>`, `snakehead::member<T>`) and operations that must inline (`snakehead::Int`, indexing, the barrier, the checks that raise), plus a static library `libsnakehead` for strings, formatting (Python's float `repr` and format specs), MT19937, error reporting. Built once per target and cached.
-- **[Decided]** The collector is Snakehead's (`gc/`, section 5): its headers are included by the runtime's (as the module `snakehead`, in its global module fragment, so they are not attached to the module), and its one source, `gc.cpp`, is built beside the runtime's. The driver finds it in the runtime's tree (the directory holding `gc` is an include directory of every build).
+- **[Decided]** The collector is Snakehead's (`runtime/include/snakehead/gc/` and `runtime/src/gc/`, section 5): its headers are included by the runtime's (as the module `snakehead`, in its global module fragment, so they are not attached to the module), and its one source, `gc.cpp`, is built beside the runtime's. The driver finds it in the runtime's tree (the runtime's `include` directory, which holds `snakehead/gc`, is an include directory of every build).
 - **[Decided]** The runtime is used as the C++ module `snakehead` (`runtime/modules/snakehead.cppm` includes the headers with `SNAKEHEAD_EXPORT` set to `export`; `snakehead_impl.cpp` is the implementation unit). The headers stay the one source: the header form (7.3) includes them directly and compiles `runtime/src` as ordinary sources.
 - All runtime state is one context owned by one module, so several compiled modules share one heap, one pending exception and one recovery stack. (Per thread and per job, as 5.3 says: a job has a context and a heap of its own; threads share the heap and keep the pending exception and the recovery records per thread.)
 - No C++ exceptions; C only at the host boundary (`bc_*` table).
@@ -901,9 +905,9 @@ Each is tested against a mock host first (`tests/hosts`).
 
 - **Step 1:** front end and checker (`snakehead check`), rejects, parser differential tests.
 - **Step 2:** HIR, effects, error lowering, generators, emission for the first slice; `libsnakehead` with the collector; the corpus green on every target.
-- **Step 3:** `dict`, `set`, `str`, `enum`, the `@realtime` claim (4.5).
+- **Step 3:** `dict`, `set`, `str`, `enum`, the `@realtime` claim (since replaced by `@noalloc` and `@noraise`, 4.5).
 - **Step 4:** written unions, generics, closures, fixed-width storage, `match`.
-- **Step 5 (nothing of it is implemented yet):** errors as CPython's exceptions (section 4), the built-in exception classes and objects, tracebacks, arbitrary-precision `int` with the range rules (3.3, after Snakehead 0.1), `@noalloc` and `@noraise`, dropped generators closed at collection, `contextlib`, the interrupt checks.
+- **Step 5 (implemented, except arbitrary-precision `int`):** errors as CPython's exceptions (section 4), the built-in exception classes and objects, tracebacks, arbitrary-precision `int` with the range rules (3.3, after Snakehead 0.1), `@noalloc` and `@noraise`, dropped generators closed at collection, `contextlib`, the interrupt checks.
 - **Then:** registration output for hosts (9.5 S3), generic host classes, and the web and Android exports.
 
 ## 11. Open questions
@@ -920,4 +924,4 @@ Each is tested against a mock host first (`tests/hosts`).
 
 ## 12. Not in scope now
 
-`ParamSpec`; an SSA form and optimiser beyond the C++ compiler's; proofs of loop and stack bounds; a bytecode VM, for instance to run programs on devices; dynamic typing beyond explicit, narrowed `Any` (3.2); console toolchains (planned later); loading code into a shipped program.
+`ParamSpec`; an SSA form and optimiser beyond the C++ compiler's; proofs of loop and stack bounds; a bytecode VM (planned later, for dynamically typed code); dynamic typing beyond explicit, narrowed `Any` (3.2); console toolchains (planned later); loading code into a shipped program.
