@@ -5,7 +5,11 @@ of them that `snakehead interp` runs against CPython (stdout and exit status). W
 also every program of tests/cases and tests/expect: none of its functions may be rejected by the
 verified checker, no compiler raise set may miss a class the verified analysis finds, no object
 the compiler places in a frame may escape by the verified escape analysis, and each
-program the verified interpreter runs must print what CPython prints.
+program the verified interpreter runs must print what CPython prints. A tests/expect program where
+Snakehead stops and CPython does not (SPEC.md 4.3's rows, 8.1's machine-dependent limits) is held
+to its `# expect:` line instead, as tests/expect_test.py holds the compiled program: the
+interpreter stops with that text (and not its `# expect-not:`), having printed what CPython
+printed up to there.
 
     python tests/formal_test.py [--update] [--corpus] [--snakehead PATH] [--python PATH]
 """
@@ -44,17 +48,46 @@ def interp(snakehead: Path, f: Path) -> subprocess.CompletedProcess:
                           env={**os.environ, **program_env(f)})
 
 
-def differs(r: subprocess.CompletedProcess, python: str, f: Path) -> str | None:
-    """None when the verified interpreter (its run r) agrees with CPython on f; else how they differ."""
+def expect_header(f: Path, key: str) -> str | None:
+    """A tests/expect program's `# KEY: TEXT` header line (tests/expect_test.py's)."""
+    for line in f.read_text(encoding="utf-8").splitlines():
+        if not line.startswith("#"):
+            break
+        if line.startswith(f"# {key}: "):
+            return line[len(key) + 4:]
+    return None
+
+
+def stops_as_expected(r: subprocess.CompletedProcess, f: Path, cpython_stdout: str) -> bool:
+    """The interpreter's run r stops as f's `# expect:` line says the compiled program stops."""
+    if f.parent.parent != ROOT / "tests" / "expect":
+        return False
+    expected, expected_not = expect_header(f, "expect"), expect_header(f, "expect-not")
+    return (expected is not None and r.returncode != 0 and expected in r.stderr
+            and (expected_not is None or expected_not not in r.stderr) and cpython_stdout.startswith(r.stdout))
+
+
+def oracle(r: subprocess.CompletedProcess, python: str, f: Path) -> tuple[str, str | None]:
+    """("cpython" or "expect", None) when the verified interpreter (its run r) agrees with CPython
+    on f, or stops as f's `# expect:` line says; else ("", how they differ)."""
     if "Fatal error" in r.stderr:
-        return r.stderr
+        return ("", r.stderr)
     # CPython runs the program with the snakehead shim, as tests/corpus_test.py does
     env = {**os.environ, "PYTHONPATH": str(ROOT / "cpython-compat"), "PYTHONHASHSEED": "0", **program_env(f)}
-    c = subprocess.run([python, str(f)], capture_output=True, text=True, timeout=120, cwd=f.parent, env=env)
-    if (r.stdout, r.returncode) != (c.stdout, c.returncode):
-        return (f"interp (exit {r.returncode}):\n{r.stdout}{r.stderr}"
+    c = subprocess.run([python, str(f)], capture_output=True, text=True, timeout=120, cwd=f.parent, env=env,
+                       encoding="utf-8", errors="replace")
+    if (r.stdout, r.returncode) == (c.stdout, c.returncode):
+        return ("cpython", None)
+    if stops_as_expected(r, f, c.stdout):
+        return ("expect", None)
+    return ("", f"interp (exit {r.returncode}):\n{r.stdout}{r.stderr}"
                 f"CPython (exit {c.returncode}):\n{c.stdout}{c.stderr}")
-    return None
+
+
+def differs(r: subprocess.CompletedProcess, python: str, f: Path) -> str | None:
+    """None when the verified interpreter (its run r) agrees with CPython on f, or with its
+    `# expect:` line; else how they differ."""
+    return oracle(r, python, f)[1]
 
 
 def main() -> int:
@@ -83,7 +116,7 @@ def main() -> int:
     print(f"{len(files) - failed} of {len(files)} formal tests pass")
     if args.corpus:
         corpus = sorted((ROOT / "tests" / "cases").glob("*.py")) + sorted((ROOT / "tests" / "expect").glob("*/*.py"))
-        accepted = verified = frames = runs = trusted_r = trusted_f = 0
+        accepted = verified = frames = runs = trusted_r = trusted_f = by_expect = 0
         for f in corpus:
             r = check(args.snakehead, f)
             accepted += r.stdout.count(": accepted")
@@ -104,13 +137,15 @@ def main() -> int:
             if i.returncode == 2:
                 continue
             runs += 1
-            d = differs(i, args.python, f)
+            how, d = oracle(i, args.python, f)
+            by_expect += how == "expect"
             if d is not None:
                 print(f"FAIL {f.relative_to(ROOT)}: the verified interpreter and CPython differ\n{d}")
                 failed += 1
         print(f"corpus: {len(corpus)} programs, {accepted} functions accepted by the verified checker, "
               f"{verified} raise sets verified (and {trusted_r} given the compiler's for opaque parts), "
-              f"{frames} frame placements verified (and {trusted_f} given the compiler's), {runs} programs run by the verified interpreter")
+              f"{frames} frame placements verified (and {trusted_f} given the compiler's), {runs} programs run by the verified interpreter "
+              f"({by_expect} of them held to their `# expect:` line)")
     return 1 if failed else 0
 
 

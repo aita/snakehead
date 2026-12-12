@@ -2096,44 +2096,23 @@ Definition eval_prim_raw (p : program) (op : prim) (vs : list value) (h : heap) 
   | _, _ => Stuck
   end.
 
-(** A nan inside containers: CPython compares their items the same object first, so a nan equals
-    itself there (and in a set or a dict's keys), which values without identity cannot tell. An
-    operation that may compare two nans as items is not modelled: a comparison of two containers
-    holding a nan each, a search for an item holding a nan in a collection holding one (a set's
-    or a dict's keys included), a sort or min/max over two or more containers holding nans, and
-    building a set or dict, or combining two, where two keys hold nans. *)
-Fixpoint nan_in (d : nat) (h : heap) (v : value) {struct d} : bool :=
+(** A nan, Snakehead's way where CPython's answer hangs on which floats are the same object
+    (SPEC.md 4.3): compared inside containers by value, a nan equal to nothing, itself included
+    (rows 8 and 8a), which [eval_prim_raw] does already; a nan as a dict key or a set element,
+    alone or in a tuple (the runtime's check_key), and [hash()] of one, a [ValueError] (row 7). *)
+Fixpoint key_nan (d : nat) (v : value) {struct d} : bool :=
   match d with
-  | O => true
+  | O => false
   | S d' =>
     match v with
     | VFloat f => negb (PrimFloat.eqb f f)
-    | VTuple xs => existsb (nan_in d' h) xs
-    | VRef l =>
-      match oget h l with
-      | Some (OList _, xs) | Some (OSet, xs) | Some (ODict _, xs) | Some (OClass _, xs) => existsb (nan_in d' h) xs
-      | _ => false
-      end
+    | VTuple xs => existsb (key_nan d') xs
     | _ => false
     end
   end.
 
-Definition nan_box (h : heap) (v : value) : bool :=
-  match v with
-  | VTuple _ => nan_in depth h v
-  | VRef l => match oget h l with
-              | Some (OList _, _) | Some (OSet, _) | Some (ODict _, _) | Some (OClass _, _) => nan_in depth h v
-              | _ => false
-              end
-  | _ => false
-  end.
-
-Definition nan_items (h : heap) (c : value) : bool :=
-  match items_of h c with Some xs => existsb (nan_in depth h) xs | None => false end.
-
-(** two or more items holding a nan inside a container *)
-Definition nan_boxes (h : heap) (c : value) : bool :=
-  match items_of h c with Some xs => Nat.leb 2 (length (filter (nan_box h) xs)) | None => false end.
+Definition is_keyed (h : heap) (v : value) : bool :=
+  match v with VRef l => match oget h l with Some (ODict _, _) | Some (OSet, _) => true | _ => false end | _ => false end.
 
 Definition dict_keys_of (h : heap) (v : value) : list value :=
   match v with
@@ -2141,54 +2120,45 @@ Definition dict_keys_of (h : heap) (v : value) : list value :=
   | _ => match items_of h v with Some xs => xs | None => [] end
   end.
 
-(** [a == b]'s: a dataclass's __eq__ (CPython 3.13 on) is true for the same object and else
-    compares the fields with [==], so a nan field is no risk there, only what a field compares
-    as items *)
-Fixpoint eq_risk (p : program) (d : nat) (h : heap) (a b : value) {struct d} : bool :=
-  match d with
-  | O => true
-  | S d' =>
-    match a, b with
-    | VRef l, VRef m =>
-      match oget h l, oget h m with
-      | Some (OClass c, xs), Some (OClass _, ys) =>
-        if match meta_of p c with Some k => m_tuple k | None => true end then nan_box h a && nan_box h b else
-        negb (Nat.eqb l m) && existsb (fun xy => eq_risk p d' h (fst xy) (snd xy)) (combine xs ys)
-      | _, _ => nan_box h a && nan_box h b
-      end
-    | _, _ => nan_box h a && nan_box h b
-    end
-  end.
+Definition any_key_nan (xs : list value) : bool := existsb (key_nan depth) xs.
 
-Definition nan_count (h : heap) (xs : list value) : nat := length (filter (nan_in depth h) xs).
-
-Definition is_keyed (h : heap) (v : value) : bool :=
-  match v with VRef l => match oget h l with Some (ODict _, _) | Some (OSet, _) => true | _ => false end | _ => false end.
-
-Definition nan_blocked (p : program) (h : heap) (op : prim) (vs : list value) : bool :=
+(** the keys an operation looks up or stores, when one of them is a nan *)
+Definition nan_key (h : heap) (op : prim) (vs : list value) : bool :=
   match op, vs with
-  | PCmp (Eq | NotEq), [a; b] => eq_risk p depth h a b
-  | PCmp _, [a; b] => nan_box h a && nan_box h b
-  | PContains, [x; c] => nan_in depth h x && nan_items h c
-  | (PRemove | PIndexOf | PCount), c :: x :: _ => nan_in depth h x && nan_items h c
-  | PSort, [_; ks; _] => nan_boxes h ks
-  | (PSorted | PMin | PMax | PSort), a :: _ => nan_boxes h a
-  | (PMin | PMax), _ => Nat.leb 2 (length (filter (nan_box h) vs))
-  | (PSortBy | PMinBy | PMaxBy), ks :: _ => nan_boxes h ks
-  (* keys: two holding a nan meet *)
-  | PDict, _ => Nat.leb 2 (nan_count h (map fst (pairs vs)))
-  | PSet, _ => Nat.leb 2 (nan_count h vs)
-  | PSetOf, [a] => match items_of h a with Some xs => Nat.leb 2 (nan_count h xs) | None => false end
+  | PDict, _ => any_key_nan (map fst (pairs vs))
+  | PSet, _ => any_key_nan vs
+  | PSetOf, [a] => match items_of h a with Some xs => any_key_nan xs | None => false end
+  | PContains, [x; c] => is_keyed h c && key_nan depth x
   | (PAdd | PSetItem | PSetDefault | PGetItem | PDGet | PDPop | PDelItem | PDiscard | PSRemove), c :: k :: _ =>
-    is_keyed h c && nan_in depth h k && nan_items h c
-  | (PUpdate | PUnion | PInter | PDiff | PSymDiff | PSubset | PDisjoint), [a; b] =>
-    Nat.leb 2 (nan_count h (dict_keys_of h a ++ dict_keys_of h b))
-  | PBin _, [a; b] => is_keyed h a && is_keyed h b && Nat.leb 2 (nan_count h (dict_keys_of h a ++ dict_keys_of h b))
+    is_keyed h c && key_nan depth k
+  | (PUnion | PInter | PDiff | PSymDiff | PSubset | PDisjoint), [a; b] =>
+    is_keyed h a && any_key_nan (dict_keys_of h b)
   | _, _ => false
   end.
 
+Definition nan_key_error {A : Type} (h : heap) : outcome A :=
+  err ValueError "cannot use a nan as a dict key or a set element" h.
+
+(** the items before the first nan: what [s.update(xs)] adds before it raises *)
+Fixpoint before_nan (xs : list value) : list value :=
+  match xs with
+  | [] => []
+  | x :: rest => if key_nan depth x then [] else x :: before_nan rest
+  end.
+
 Definition eval_prim (p : program) (op : prim) (vs : list value) (h : heap) : outcome (value * heap) :=
-  if nan_blocked p h op vs then Stuck else eval_prim_raw p op vs h.
+  match op, vs with
+  | PHash, [v] => if key_nan depth v then err ValueError "cannot hash a nan" h else eval_prim_raw p op vs h
+  | PUpdate, [d; e] =>
+    (* a set updated from items holding a nan: those before it added, then the error *)
+    match set_obj h d, items_of h e with
+    | Some (l, xs), Some ys =>
+      if any_key_nan ys then nan_key_error (put h l (OSet, dedup p h [] (xs ++ before_nan ys)))
+      else eval_prim_raw p op vs h
+    | _, _ => eval_prim_raw p op vs h
+    end
+  | _, _ => if nan_key h op vs then nan_key_error h else eval_prim_raw p op vs h
+  end.
 
 (** ** What the interpreter's [X] cases use *)
 

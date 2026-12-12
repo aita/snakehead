@@ -150,8 +150,14 @@ makes every object record the names of its fields in the order they were first a
 CPython's `__dict__` holds them. Fixed-width integers (`i8` ... `u64`) are ints wrapped modulo
 their width after each operation. `__context__` is kept by a program that reads it: the
 exceptions being handled form a stack, and each exception records the one it was raised
-under (generators keep their own and are not modelled with it). A sort that meets a nan is not
-modelled (CPython's order then follows its timsort's comparisons).
+under (generators keep their own and are not modelled with it). A nan follows Snakehead's
+rules where CPython's answer hangs on which floats are the same object (SPEC.md 4.3 rows 7, 8,
+8a): containers compare it by value, and a nan as a dict key or a set element, alone or in a
+tuple, or given to `hash()`, raises `ValueError`.
+
+Where the compiled program stops and CPython does not (SPEC.md 4.3's rows), `tests/formal_test.py`
+holds the interpreter to the program's `# expect:` line, as `tests/expect_test.py` holds the
+compiled program, with what it printed before the stop CPython's.
 
 Floats are Rocq's primitive floats (IEEE 754 binary64, as CPython's `float`); their text
 (`repr`, `str`, format specs) is computed exactly from the binary value in

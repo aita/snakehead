@@ -1229,23 +1229,19 @@ val opt_int : value -> Big_int_Z.big_int -> Big_int_Z.big_int
 val eval_prim_raw :
   program -> prim -> value list -> heap -> (value * heap) outcome
 
-val nan_in : int -> heap -> value -> bool
-
-val nan_box : heap -> value -> bool
-
-val nan_items : heap -> value -> bool
-
-val nan_boxes : heap -> value -> bool
-
-val dict_keys_of : heap -> value -> value list
-
-val eq_risk : program -> int -> heap -> value -> value -> bool
-
-val nan_count : heap -> value list -> int
+val key_nan : int -> value -> bool
 
 val is_keyed : heap -> value -> bool
 
-val nan_blocked : program -> heap -> prim -> value list -> bool
+val dict_keys_of : heap -> value -> value list
+
+val any_key_nan : value list -> bool
+
+val nan_key : heap -> prim -> value list -> bool
+
+val nan_key_error : heap -> 'a1 outcome
+
+val before_nan : value list -> value list
 
 val eval_prim :
   program -> prim -> value list -> heap -> (value * heap) outcome
