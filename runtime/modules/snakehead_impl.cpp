@@ -29,6 +29,7 @@ module;
 #include <string_view>
 #include <thread>
 #include <tuple>
+#include <unordered_map>
 #include <unordered_set>
 #include <variant>
 #include <vector>
@@ -85,4 +86,5 @@ module snakehead;
 #include "../src/report.cpp"
 #include "../src/str.cpp"
 #include "../src/text.cpp"
+#include "../src/trace.cpp"
 #include "../src/unicode_data.cpp"

@@ -224,12 +224,16 @@ let host_args (params : param list) (args : expr list) (kargs : (C.expr * ik) li
       | TInt, _ when k = KInt -> C.Call (C.Dot (a, "value"), [])   (* snakehead::Int -> std::int64_t *)
       | _ -> a) (List.combine params args) kargs
 
+(* host_call or host_call_allocating, traced (--host-trace): snakehead::trace's, the name first *)
+let traced_via via = if via = "snakehead::host_call_allocating" then "snakehead::host_trace::host_call<true>" else "snakehead::host_trace::host_call<false>"
+
 let host_call (f : func) (x : extern) (args : expr list) (kargs : (C.expr * ik) list) =
   let cargs = host_args f.fsig.params args kargs in
   (* through snakehead::host_call: an error in script code the host function calls must not
      jump over the host's frames, which unwind() checks (specification 4.3) *)
   let via = if x.reenters || x.allocates then "snakehead::host_call_allocating" else "snakehead::host_call" in
-  let call = C.Call (C.Id via, C.Id x.cpp :: cargs) in
+  let call = if !Lctx.host_trace then C.Call (C.Id (traced_via via), C.Id (c_string x.cpp) :: C.Id x.cpp :: cargs)
+    else C.Call (C.Id via, C.Id x.cpp :: cargs) in
   if f.fsig.ret = TStr && not x.reenters then C.Call (C.Id "snakehead::str", [ call ])
   else if host_optional_value f.fsig.ret && not x.reenters then
     C.Call (C.Id ("snakehead::host_unoptional<" ^ cty f.fsig.ret ^ ">"), [ call ])
@@ -247,11 +251,14 @@ let host_call (f : func) (x : extern) (args : expr list) (kargs : (C.expr * ik) 
 let host_method_call (m : meth) (x : extern) recv (args : expr list) (kargs : (C.expr * ik) list) =
   let target = C.Id (Printf.sprintf "[](const auto& o, auto... a) { return o->%s(a...); }" m.mname) in
   let target = if m.mnoraise <> None then C.Call (C.Id "snakehead::host_noraise", [ target ]) else target in
-  if m.mvirtual then C.Call (C.Id "snakehead::host_method_virtual", target :: recv :: List.map fst kargs)
+  if m.mvirtual then
+    if !Lctx.host_trace then C.Call (C.Id "snakehead::host_trace::host_method_virtual", C.Id (c_string x.cpp) :: target :: recv :: List.map fst kargs)
+    else C.Call (C.Id "snakehead::host_method_virtual", target :: recv :: List.map fst kargs)
   else begin
     let cargs = host_args m.msig.params args kargs in
     let via = if x.allocates then "snakehead::host_call_allocating" else "snakehead::host_call" in
-    let call = C.Call (C.Id via, target :: recv :: cargs) in
+    let call = if !Lctx.host_trace then C.Call (C.Id (traced_via via), C.Id (c_string x.cpp) :: target :: recv :: cargs)
+      else C.Call (C.Id via, target :: recv :: cargs) in
     if m.msig.ret = TStr then C.Call (C.Id "snakehead::str", [ call ])
     else if host_optional_value m.msig.ret then
       C.Call (C.Id ("snakehead::host_unoptional<" ^ cty m.msig.ret ^ ">"), [ call ])

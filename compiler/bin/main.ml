@@ -45,6 +45,8 @@ options:
   --modules          cpp, build, run: each module as a C++20 module (m.cppm, m.impl.cpp) instead
                      of (the default) a header and a source; also build(modules=True) in snakehead.build
   --no-modules       cpp, build, run: the header form explicitly (the default)
+  --host-trace       cpp, build, run: the program writes what crosses the host boundary to the file
+                     SNAKEHEAD_HOST_TRACE names, for `interp` to replay (SNAKEHEAD_INTERP_REPLAY)
   --no-ast-compare   check without comparing with CPython's ast
   --no-cpython-diff-warnings, --cpython-diff-warnings=error|warn|off
                      check, cpp, build, run: the warnings of code that differs from CPython
@@ -133,6 +135,7 @@ let parse_opts args =
     | ("-j" | "--jobs") :: n :: rest -> o.jobs <- Some (jobs_count n); go rest
     | x :: rest when String.length x > 2 && String.sub x 0 2 = "-j" -> o.jobs <- Some (jobs_count (String.sub x 2 (String.length x - 2))); go rest
     | "--modules" :: rest -> o.modules <- Some true; go rest
+    | "--host-trace" :: rest -> Lowering.Lctx.host_trace := true; go rest
     | "--no-modules" :: rest -> o.modules <- Some false; go rest
     | x :: rest when Syntax.Diag.warning_option x -> go rest
     | "--show-inferred" :: rest -> o.show_inferred <- true; go rest
@@ -297,6 +300,12 @@ let () =
           prerr_endline "snakehead interp: out of time (60 s)";
           Unix._exit 2));
       Formal.Interp.program_path := file;
+      (* --replay: the host's part, from the trace the compiled program wrote (--host-trace) *)
+      (match Sys.getenv_opt "SNAKEHEAD_INTERP_REPLAY" with
+       | Some t when t <> "" ->
+         Formal.Interp.host_on := true;
+         Formal.Interp.host_events := Formal.Interp.parse_host_trace (if Sys.file_exists t then Syntax.Parse.read_file t else "")
+       | _ -> ());
       Formal.Interp.erange_text := Some (Unix.error_message Unix.ERANGE);
       (if project.notices = [] then
          match Driver.Build.find_runtime () with

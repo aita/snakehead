@@ -12,3 +12,4 @@
 #include "modules.hpp"
 #include "reflect.hpp"
 #include "str.hpp"
+#include "trace.hpp"

@@ -3,6 +3,8 @@
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, the interface is already imported
 #include "snakehead/core.hpp"
 #include "snakehead/any.hpp"
+#include "snakehead/str.hpp"
+#include "snakehead/trace.hpp"
 #endif
 
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, these are in its global module fragment
@@ -1448,6 +1450,7 @@ int run_main(void (*body)(), int argc, char** argv, const Function* top, std::in
 {
     init_argv(argc, argv);
     catch_sigint();   // Ctrl+C: KeyboardInterrupt at the next safe point (SPEC.md 4.6)
+    host_trace::in_host() = false;   // the stand-alone program: script code from its start
     auto run = [&] { body(); };
     const bool faulted = !detail::enter_as(RecoveryRole::main, run);
     std::fflush(stdout);
