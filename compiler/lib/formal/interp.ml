@@ -42,6 +42,9 @@ let exc_index name =
 let exc_no name = match exc_index name with Some i -> i | None -> outside "the built-in exception %s" name
 let xb name = F.XB (exc_no name)
 
+(* The host replayed from a trace (snakehead interp with SNAKEHEAD_INTERP_REPLAY): see host_event *)
+let host_on = ref false
+
 (* What a function of the Rocq program is made from. *)
 type key =
   | KFunc of func
@@ -63,6 +66,12 @@ type key =
   | KFlagOf of enum_  (* a Flag's value of an int: its member, or the combination's (made once) *)
   | KDataRepr of cls  (* a dataclass's __repr__ where a field may not be set *)
   | KDataEq of cls  (* its __eq__ *)
+  (* the host replayed from its trace (host_trace): *)
+  | KHostCall  (* (name, args): a call of host code, checked against the trace's next event *)
+  | KHostLoop of bool  (* what host code does until it returns (or, top: until the trace ends) *)
+  | KHostRender  (* a value as the trace writes it *)
+  | KHostDecode  (* a value of the trace as the program's *)
+  | KHostSafe  (* a safe point: KeyboardInterrupt where the trace's I event is *)
 
 let same_tys a b = List.length a = List.length b && List.for_all2 equal_ty a b
 
@@ -81,7 +90,9 @@ let same_key a b =
   | KF32, KF32 -> true
   | KIterGen (a, n), KIterGen (b, m) -> a = b && n = m
   | KDataRepr c, KDataRepr d | KDataEq c, KDataEq d -> c == d
-  | (KFunc _ | KMeth _ | KCtor _ | KDcInit _ | KInvoke _ | KPerm _ | KDefault _ | KGenF _ | KGenM _ | KEnumStr _ | KEnumRepr _ | KTdRepr _ | KTdEq _ | KIterGen _ | KF32 | KFlagOf _ | KDataRepr _ | KDataEq _), (KFunc _ | KMeth _ | KCtor _ | KDcInit _ | KInvoke _ | KPerm _ | KDefault _ | KGenF _ | KGenM _ | KEnumStr _ | KEnumRepr _ | KTdRepr _ | KTdEq _ | KIterGen _ | KF32 | KFlagOf _ | KDataRepr _ | KDataEq _) -> false
+  | KHostCall, KHostCall | KHostRender, KHostRender | KHostDecode, KHostDecode | KHostSafe, KHostSafe -> true
+  | KHostLoop a, KHostLoop b -> a = b
+  | (KFunc _ | KMeth _ | KCtor _ | KDcInit _ | KInvoke _ | KPerm _ | KDefault _ | KGenF _ | KGenM _ | KEnumStr _ | KEnumRepr _ | KTdRepr _ | KTdEq _ | KIterGen _ | KF32 | KFlagOf _ | KDataRepr _ | KDataEq _ | KHostCall | KHostLoop _ | KHostRender | KHostDecode | KHostSafe), (KFunc _ | KMeth _ | KCtor _ | KDcInit _ | KInvoke _ | KPerm _ | KDefault _ | KGenF _ | KGenM _ | KEnumStr _ | KEnumRepr _ | KTdRepr _ | KTdEq _ | KIterGen _ | KF32 | KFlagOf _ | KDataRepr _ | KDataEq _ | KHostCall | KHostLoop _ | KHostRender | KHostDecode | KHostSafe) -> false
 
 type env = {
   classes : cls list;  (* the user classes, by index *)
@@ -113,7 +124,7 @@ let enum_index env (e : enum_) =
 let cls_index env (c : cls) =
   let c = canon c in
   let rec host (k : cls) = k.chost <> None || (match k.base with Some b -> host (canon b) | None -> false) in
-  if host c then outside "a class deriving from a host class";
+  if host c && not !host_on then outside "a class deriving from a host class";
   match index_of ( == ) c env.classes with Some i -> i | None -> outside "the class %s" c.cname
 
 let rec user_mro (c : cls) = match c.base with Some b when not b.cbuiltin && b.chost = None -> c :: user_mro (canon b) | _ -> [ c ]
@@ -455,6 +466,7 @@ type fctx = {
        its module's source lines; None in a standard module's code and the compiler's own *)
   mutable tb_last : int option;  (* the hidden local: the exception this frame's entry was last added to *)
   mutable tb_line : int option;  (* a generator's: the line it runs (its frame's f_lineno) *)
+  mutable in_gen : bool;  (* a generator's resume function: its loops are not strip-mined *)
 }
 
 let fresh ctx = let i = ctx.n in ctx.n <- i + 1; i
@@ -1026,6 +1038,63 @@ let range_step (start : expr) step =
 let tb_watch = ref false
 let mod_files : (string, string * string array) Hashtbl.t = Hashtbl.create 8
 
+(* The host replayed (snakehead interp --replay TRACE): the events of the trace the compiled
+   program wrote (runtime trace.hpp), each (kind, name, its fields as written, its values
+   decoded); host code's calls, returns, raises, its calls of script code and its lines are
+   taken from them in order, each call checked against the one the program makes. *)
+type host_event = { hkind : string; hname : string; hraw : string list }
+let host_events : host_event list ref = ref []
+let host_funcs_of : func list ref = ref []
+let host_classes_of : cls list ref = ref []
+let rec host_rooted (c : cls) = c.chost <> None || (match c.base with Some b -> host_rooted (canon b) | None -> false)
+
+let unescape_field (t : string) =
+  let b = Buffer.create (String.length t) in
+  let n = String.length t in
+  let rec go i =
+    if i < n then
+      if t.[i] = '\\' && i + 1 < n then begin
+        Buffer.add_char b (match t.[i + 1] with 'n' -> '\n' | 't' -> '\t' | c -> c);
+        go (i + 2)
+      end else (Buffer.add_char b t.[i]; go (i + 1)) in
+  go 0;
+  Buffer.contents b
+
+let parse_host_trace (text : string) : host_event list =
+  List.filter_map (fun line ->
+      let line = if String.length line > 0 && line.[String.length line - 1] = '\r' then String.sub line 0 (String.length line - 1) else line in
+      if line = "" then None
+      else match String.split_on_char '\t' line with
+        | k :: rest ->
+          let rest = List.map unescape_field rest in
+          (match k, rest with
+           | ("C" | "B"), name :: args -> Some { hkind = k; hname = name; hraw = args }
+           | ("R" | "O" | "F" | "X" | "I"), v :: more -> Some { hkind = k; hname = v; hraw = more }
+           | "E", [ c; m ] -> Some { hkind = k; hname = c; hraw = [ m ] }
+           | "Q", [] -> Some { hkind = k; hname = ""; hraw = [] }
+           | _ -> failwith ("an event of the host trace: " ^ line))
+        | [] -> None) (String.split_on_char '\n' text)
+
+(* the markers of safe points (safe_marked): no statement of the program has a negative id *)
+let safe_id = -1
+let block_safe_id = -2
+let rec breaks_out (b : stmt list) =
+  List.exists (fun (s : stmt) -> match[@warning "-4"] s.s with
+      | Break -> true
+      | If (_, a, c) -> breaks_out a || breaks_out c
+      | Try (a, hs, c, d) -> breaks_out a || List.exists (fun (h : handler) -> breaks_out h.hbody) hs || breaks_out c || breaks_out d
+      | With (_, _, _, _, a) -> breaks_out a
+      | _ -> false) b
+let sp_global env = global env { (Semantic.Check.new_var "$hsp" TInt) with vglobal = Some "$" }   (* safe points since the last event *)
+
+let hglobal env name = global env { (Semantic.Check.new_var name (TList TNone)) with vglobal = Some "$" }
+let trace_global env = hglobal env "$htrace"   (* the events: (kind, name, fields, values) *)
+let tpos_global env = hglobal env "$htpos"     (* the next event's index *)
+let objs_global env = hglobal env "$hobjs"     (* the objects numbered: [object, "h" or "o", n] *)
+let count_global env = hglobal env "$hcount"   (* the objects numbered so far *)
+let unseen_global env = hglobal env "$hunseen" (* the objects whose type script code cannot see *)
+let cbexc_global env = hglobal env "$hcbexc"   (* what the script code host code called raised *)
+
 let causes_global env =
   global env { (Semantic.Check.new_var "$causes" (TDict (TNone, TNone))) with vglobal = Some "$" }
 (* e.__traceback__ ([e] pure): None where no frame added an entry; a stand-in where not kept *)
@@ -1566,6 +1635,10 @@ let rec expr env ctx (pre : pre) (x : expr) : F.expr =
         | Attr _ -> msg in
       push pre (F.If (xp F.PNot [ class_test env c v ], [ raise_ (new_exc "AttributeError" [ msg ]) ], []));
       v)
+  | TypeOf a when !host_on ->
+    let v = spill ctx pre (expr env ctx pre a) in
+    unseen_check env ctx pre a v;
+    type_text env ctx pre a v
   | TypeOf a -> type_text env ctx pre a (spill ctx pre (expr env ctx pre a))
   | TypeRef t -> (match static_type_text t with Some x -> str x | None -> outside "the type %s as a value" (ty_name t))
   | Closure f ->
@@ -1709,6 +1782,34 @@ and andor_stmts env ctx pre is_and l =
 
 (* A call with its arguments in parameter order, evaluated in the order given (the defaults
    left out of it after). *)
+(* replayed: a loop's safe point (SPEC.md 4.6, as the lowering places it: Effects.polls), the
+   first statement of its body, a marker; a range loop's outside a generator without a break,
+   strip-mined, once per block *)
+and safe_marked ctx (s : stmt) =
+  let mark (b : stmt list) id = match b with { id = i; _ } :: _ when i = safe_id || i = block_safe_id -> b | _ -> { s = Pass; id; sloc = s.sloc } :: b in
+  if not (!host_on && Semantic.Effects.polls s) then s
+  else match[@warning "-4"] s.s with
+    | While (c, b) -> { s with s = While (c, mark b safe_id) }
+    | ForRange (v, a, z, k, b) ->
+      { s with s = ForRange (v, a, z, k, mark b (if ctx.in_gen || breaks_out b then safe_id else block_safe_id)) }
+    | ForList (v, x, b) -> { s with s = ForList (v, x, mark b safe_id) }
+    | ForIter (v, x, b) -> { s with s = ForIter (v, x, mark b safe_id) }
+    | _ -> s
+
+(* replayed: an object host code made whose type script code cannot see, its type read: the
+   trace's fatal error (the next event) *)
+and unseen_check env ctx pre (a : expr) v =
+  if !host_on && (match[@warning "-4"] a.ty with TClass c -> host_rooted (canon c) | _ -> false) then begin
+    let e = fresh ctx and k = fresh ctx and src = fresh ctx in
+    push pre (F.Assign (k, int 0));
+    push pre (F.Assign (src, F.Global (unseen_global env)));
+    push pre (F.ListLoop (e, src, k, [ F.If (xp F.PIs [ F.Local e; v ], [ F.ExprStmt (F.Call (F.Func (fidx env (KHostLoop false)), [])) ], []) ]))
+  end
+
+(* a host function's or method's call, replayed: checked against the trace, its result the trace's *)
+and host_called env (h : extern) (xs : F.expr list) =
+  F.Call (F.Func (fidx env KHostCall), [ str h.cpp; F.ListLit (F.TNone, xs) ])
+
 and ordered env ctx pre (mk : F.expr list -> F.expr) (args : expr list) (order : int list) (target : int option) =
   let n = List.length args in
   let rest = List.filter (fun i -> not (List.mem i order)) (List.init n Fun.id) in
@@ -1746,6 +1847,8 @@ and call env ctx pre (x : expr) callee args order =
     if m.moverrides <> [] then outside "an overridden constrained method";
     direct (KMeth m)
   | Method m when constrained_method m && m.mmono = [] -> outside "a constrained method's type arguments"
+  | Func ({ extern = Some h; _ }) when !host_on -> ordered env ctx pre (host_called env h) args order None
+  | Method ({ mhost = Some h; _ }) when !host_on -> ordered env ctx pre (host_called env h) args order None
   | Func f ->
     if f.extern <> None then outside "a host function (%s)" f.name;
     direct (KFunc f)
@@ -2408,7 +2511,7 @@ and builtin env ctx pre (x : expr) (b : builtin) args order =
             | _ -> [ dunder_name ] in
           [ F.If (xp (F.PCmp F.Eq0) [ nm; str "__dict__" ], dict_case, [ dunder_name ]) ] in
       (class_test env k v,
-       if not (closed k || (is_exc_class k && k.chost = None)) then [ stuck ]
+       if not (closed k || (is_exc_class k && k.chost = None) || (!host_on && k.chost = None && host_rooted k)) then [ stuck ]
        else if op = "setattr" && k.dataclass && k.frozen then [ frozen ]
        else if op = "setattr" && List.exists (fun (c : cls) -> c.frozen) mro then [ stuck ]
        else [ F.If (dunder, dunder_case, chain) ]) in
@@ -3439,7 +3542,10 @@ and runtime env ctx pre (x : expr) (b : builtin) args order vs =
       List.hd (vs ())   (* a type value is its text *)
     else if fn = "snakehead::type_attr_name" || fn = "snakehead::type_attr_module" then
       match[@warning "-4"] args with
-      | [ { e = TypeOf a; _ } ] when fn = "snakehead::type_attr_name" -> xp F.PTypeName [ expr env ctx pre a ]
+      | [ { e = TypeOf a; _ } ] when fn = "snakehead::type_attr_name" ->
+        let v = spill ctx pre (expr env ctx pre a) in
+        unseen_check env ctx pre a v;
+        xp F.PTypeName [ v ]
       | [ { e = TypeRef (TClass c); _ } ] when fn = "snakehead::type_attr_name" -> str (canon c).cname
       | [ a ] -> type_attr env (spill ctx pre (expr env ctx pre a)) ~name:(fn = "snakehead::type_attr_name")
       | _ -> outside "a type's name"
@@ -4347,7 +4453,8 @@ and stmt env ctx (s : stmt) : F.stmt list =
 and stmt_ env ctx (s : stmt) : F.stmt list =
   let pre = ref [] in
   let fin st = stmts_of pre @ st in
-  match[@warning "-4"] s.s with
+  match[@warning "-4"] (safe_marked ctx s).s with
+  | Pass when s.id = safe_id -> [ F.ExprStmt (F.Call (F.Func (fidx env KHostSafe), [])) ]
   | ForList (v, x, body) when is_gen x.ty -> stmt_ env ctx { s with s = ForIter (v, x, body) }   (* an iterator object *)
   | Assign (v, ({ e = Widen ({ ty = TFixed U64; _ } as y); _ } as x)) when x.ty = TInt ->
     (* a u64 stored as an int (int(x), widen_u64): one above 2**63 - 1 does not fit *)
@@ -4559,6 +4666,15 @@ and stmt_ env ctx (s : stmt) : F.stmt list =
     let c' = cond env ctx sub c in
     if !sub = [] then [ F.While (c', block env ctx b) ]
     else [ F.While (F.Bool true, stmts_of sub @ [ F.If (c', [], [ F.Break ]) ] @ block env ctx b) ]
+  | ForRange (v, a0, b, step, ({ id; _ } :: body)) when id = block_safe_id ->
+    (* strip-mined (replayed): the safe point once per block of poll_block_steps steps *)
+    let a = expr env ctx pre a0 in
+    let a = spill ctx pre a in
+    let b = spill ctx pre (expr env ctx pre b) in
+    let i, copy = loop_var env ctx v in
+    let zs = range_step a0 step in
+    let first = xp (F.PCmp F.Eq0) [ xp (F.PBin F.Mod) [ xp (F.PBin F.Sub) [ F.Local i; a ]; F.Int (Z.mul zs (Z.of_int64 Semantic.Effects.short_range_steps)) ]; int 0 ] in
+    fin [ F.ForRange (i, a, b, zs, F.If (first, [ F.ExprStmt (F.Call (F.Func (fidx env KHostSafe), [])) ], []) :: copy @ block env ctx body) ]
   | ForRange (v, a0, b, step, body) ->
     let a = expr env ctx pre a0 in
     let a = spill ctx pre a in
@@ -4842,6 +4958,7 @@ and drain ctx pre (g : F.expr) =
    the block the state names. A yield inside a try or a with is outside the translation (close()
    and throw() at such a yield would run handlers). *)
 and gen_body env ctx ~np ~(wrap : F.stmt list) (body : stmt list) : F.stmt list =
+  ctx.in_gen <- true;
   let g = F.Local 0 and mode = F.Local 1 and value = F.Local 2 in
   let pc = fresh ctx and susp = fresh ctx in
   (* __context__: the generator's frame has its own exceptions being handled (gh, innermost
@@ -4927,6 +5044,7 @@ and gen_body env ctx ~np ~(wrap : F.stmt list) (body : stmt list) : F.stmt list 
     l in
   let raise_thrown () = emit [ F.If (xp (F.PCmp F.Eq0) [ mode; int 1 ], chain value @ [ raise_ value ], []) ] in
   let rec comp (st : stmt) =
+    let st = safe_marked ctx st in
     if not (has_yield st) then emit (List.concat_map (remap 0) (stmt env ctx st))
     else begin
       lstack := st.sloc.line :: !lstack;
@@ -5339,7 +5457,7 @@ let frame_of (md : string) name hidden =
   if hidden || Semantic.Stdmods.is_std_module md then None
   else match Hashtbl.find_opt mod_files md with Some (file, lines) -> Some (name, file, lines) | None -> None
 
-let new_ctx self = { tbl = Hashtbl.create 16; n = 0; self; handlers = []; varargs = []; frame = None; tb_last = None; tb_line = None }
+let new_ctx self = { tbl = Hashtbl.create 16; n = 0; self; handlers = []; varargs = []; frame = None; tb_last = None; tb_line = None; in_gen = false }
 
 (* The boxed locals a body assigns that are not parameters: their cells are made on entry. *)
 let boxed_locals (params : var list) (body : stmt list) =
@@ -5501,10 +5619,159 @@ let guarded env (fn : func) (f : F.func) : F.func =
     env.guards <- (fn.fmod, g) :: env.guards;
     { f with fbody = F.If (F.Global g, [ F.Return None ], []) :: F.SetGlobal (g, F.Bool true) :: f.fbody }
 
+(* -- the host replayed (host_on) ----------------------------------------------------------- *)
+
+(* A value of the trace, decoded at translation: ("v", the value), ("o", n) for an object seen
+   before, ("h", n, its class's name) for one host code made, ("?",) for one not written out. *)
+let host_value (t : string) : F.expr =
+  let tup xs = xp F.PTuple xs in
+  let after = if String.length t >= 2 then String.sub t 2 (String.length t - 2) else "" in
+  match String.split_on_char ':' t with
+  | [ "n" ] -> tup [ str "v"; F.None_ ]
+  | "b" :: _ -> tup [ str "v"; F.Bool (after = "1") ]
+  | "i" :: _ -> tup [ str "v"; F.Int (Z.of_string after) ]
+  | "f" :: _ -> tup [ str "v"; F.X (F.XFloat (float_of_string after), []) ]
+  | "s" :: _ -> tup [ str "v"; str after ]
+  | [ ("o" | "h"); n ] -> tup [ str "o"; F.Int (Z.of_string n) ]
+  | "h" :: n :: name -> tup [ str "h"; F.Int (Z.of_string n); str (String.concat ":" name) ]
+  | _ -> tup [ str "?" ]
+
+let host_event_expr (e : host_event) =
+  let values = match e.hkind with
+    | "C" -> []
+    | "B" -> List.map host_value e.hraw
+    | "R" -> [ host_value e.hname ]
+    | _ -> [] in
+  xp F.PTuple [ str e.hkind; str e.hname; xp F.PTuple (List.map str e.hraw); xp F.PTuple values ]
+
+(* the script functions and methods host code calls (the trace's B events), by their names *)
+let host_callee env (name : string) (args : F.expr list) : F.expr option =
+  match String.index_opt name ':' with
+  | None -> None
+  | Some i ->
+    let md = String.sub name 0 i and rest = String.sub name (i + 1) (String.length name - i - 1) in
+    match String.index_opt rest '.' with
+    | None ->
+      List.find_opt (fun (f : func) -> f.fmod = md && f.name = rest) !host_funcs_of
+      |> Option.map (fun f -> F.Call (F.Func (fidx env (KFunc f)), args))
+    | Some j ->
+      let cn = String.sub rest 0 j and mn = String.sub rest (j + 1) (String.length rest - j - 1) in
+      if List.exists (fun (c : cls) -> c.cmod = md && c.cname = cn) !host_classes_of then Some (F.X (F.XInvoke (mname env mn), args))
+      else None
+
+let host_func env (k : key) : F.func =
+  let mk np nl body = { F.fparams = List.init np (fun _ -> F.TNone); fextra = List.init nl (fun _ -> F.TNone); fret = F.TNone; fbody = body } in
+  let g f = F.Global (f env) in
+  let ix e i = xp F.PGetItem [ e; int i ] in
+  let eq a b = xp (F.PCmp F.Eq0) [ a; b ] in
+  let incr_g gl =
+    let st = F.SetGlobal (gl env, xp (F.PBin F.Add) [ g gl; int 1 ]) in
+    (* the next event: the safe points are counted from here *)
+    if gl == tpos_global then F.If (F.Bool true, [ st; F.SetGlobal (sp_global env, int 0) ], []) else st in
+  let disagree at = F.ExprStmt (xp F.PFatal [ F.Format [ str "snakehead interp: the program and its host trace disagree at event "; at ] ]) in
+  let stuck = F.ExprStmt (F.Neg (F.Bool true)) in
+  match[@warning "-4"] k with
+  | KHostRender ->
+    let v = F.Local 0 and e = 1 and kk = 2 and src = 3 in
+    let repl s a b = xp F.PReplace [ s; str a; str b; F.None_ ] in
+    mk 1 3
+      [ F.If (xp F.PIs [ v; F.None_ ], [ F.Return (Some (str "n")) ], []);
+        F.If (xp (F.PTypeIs 1) [ v ], [ F.Return (Some (F.IfExp (v, str "b:1", str "b:0"))) ], []);
+        F.If (xp (F.PTypeIs 0) [ v ], [ F.Return (Some (F.Format [ str "i:"; v ])) ], []);
+        F.If (xp (F.PTypeIs 2) [ v ], [ F.Return (Some (F.Format [ str "f:"; F.X (F.XShow false, [ v ]) ])) ], []);
+        F.If (xp (F.PTypeIs 3) [ v ], [ F.Return (Some (F.Format [ str "s:"; repl (repl (repl v "\\" "\\\\") "\t" "\\t") "\n" "\\n" ])) ], []);
+        F.Assign (kk, int 0); F.Assign (src, g objs_global);
+        F.ListLoop (e, src, kk,
+                    [ F.If (xp F.PIs [ ix (F.Local e) 0; v ], [ F.Return (Some (F.Format [ ix (F.Local e) 1; str ":"; ix (F.Local e) 2 ])) ], []) ]);
+        incr_g count_global;
+        F.ExprStmt (xp F.PAppend [ g objs_global; F.ListLit (F.TNone, [ v; str "o"; g count_global ]) ]);
+        F.Return (Some (F.Format [ str "o:"; g count_global ])) ]
+  | KHostDecode ->
+    let d = F.Local 0 and e = 1 and kk = 2 and o = 3 and src = 4 in
+    let make =
+      List.fold_right (fun (c : cls) rest ->
+          F.If (eq (ix d 2) (str c.cname), [ F.Assign (o, F.Call (F.Ctor (cls_index env c, 0), List.init (slots c) (fun _ -> F.None_))) ], [ rest ]))
+        (List.filter (fun (c : cls) -> c.chost <> None) !host_classes_of)
+        (F.If (eq (ix d 2) (str "?"), [ F.Assign (o, F.ListLit (F.TNone, [])); F.ExprStmt (xp F.PAppend [ g unseen_global; F.Local o ]) ], [ stuck ])) in
+    mk 1 4
+      [ F.If (eq (ix d 0) (str "v"), [ F.Return (Some (ix d 1)) ], []);
+        F.If (eq (ix d 0) (str "?"), [ stuck ], []);
+        F.Assign (kk, int 0); F.Assign (src, g objs_global);
+        F.ListLoop (e, src, kk, [ F.If (eq (ix (F.Local e) 2) (ix d 1), [ F.Return (Some (ix (F.Local e) 0)) ], []) ]);
+        F.If (eq (ix d 0) (str "o"), [ stuck ], []);
+        make;
+        incr_g count_global;
+        F.ExprStmt (xp F.PAppend [ g objs_global; F.ListLit (F.TNone, [ F.Local o; str "h"; ix d 1 ]) ]);
+        F.Return (Some (F.Local o)) ]
+  | KHostCall ->
+    (* (name, args) *)
+    let name = F.Local 0 and args = F.Local 1 and pos = 2 and ev = 3 and a = 4 and kk = 5 and j = 6 in
+    let render x = F.Call (F.Func (fidx env KHostRender), [ x ]) in
+    mk 2 5
+      [ F.Assign (pos, g tpos_global);
+        F.If (xp (F.PCmp F.GtE) [ F.Local pos; xp F.PLen [ g trace_global ] ], [ disagree (F.Local pos) ], []);
+        F.Assign (ev, xp F.PGetItem [ g trace_global; F.Local pos ]);
+        incr_g tpos_global;
+        F.If (F.And (eq (ix (F.Local ev) 0) (str "C"), F.And (eq (ix (F.Local ev) 1) name, eq (xp F.PLen [ ix (F.Local ev) 2 ]) (xp F.PLen [ args ]))),
+              [], [ F.ExprStmt (xp F.PFatal [ F.Format [ str "snakehead interp: the program and its host trace disagree at event "; F.Local pos; str ": the program calls "; name ] ]) ]);
+        F.Assign (kk, int 0); F.Assign (j, int 0);
+        F.ListLoop (a, 1, kk,
+                    [ F.If (eq (render (F.Local a)) (xp F.PGetItem [ ix (F.Local ev) 2; F.Local j ]), [],
+                            [ F.ExprStmt (xp F.PFatal [ F.Format [ str "snakehead interp: the program and its host trace disagree at event "; F.Local pos; str ": "; name; str " given "; render (F.Local a) ] ]) ]);
+                      F.Assign (j, xp (F.PBin F.Add) [ F.Local j; int 1 ]) ]);
+        F.Return (Some (F.Call (F.Func (fidx env (KHostLoop false)), []))) ]
+  | KHostLoop top ->
+    let ev = 0 and kind = 1 and x = 2 and nx = 3 in
+    let decode v = F.Call (F.Func (fidx env KHostDecode), [ v ]) in
+    let names = List.sort_uniq Stdlib.compare (List.filter_map (fun e -> if e.hkind = "B" then Some (e.hname, List.length e.hraw) else None) !host_events) in
+    let dispatch =
+      List.fold_right (fun (n, arity) rest ->
+          match host_callee env n (List.init arity (fun i -> decode (ix (ix (F.Local ev) 3) i))) with
+          | Some call -> F.If (F.And (eq (ix (F.Local ev) 1) (str n), eq (xp F.PLen [ ix (F.Local ev) 3 ]) (int arity)), [ F.ExprStmt call ], [ rest ])
+          | None -> rest) names (disagree (g tpos_global)) in
+    let raise_named =
+      List.fold_right (fun (_, (c : cls)) rest -> F.If (eq (ix (F.Local ev) 1) (str c.cname), [ raise_ (new_exc c.cname [ ix (ix (F.Local ev) 2) 0 ]) ], [ rest ]))
+        Semantic.Exceptions.classes (disagree (g tpos_global)) in
+    let next_is kd = F.And (xp (F.PCmp F.Lt0) [ g tpos_global; xp F.PLen [ g trace_global ] ], eq (ix (xp F.PGetItem [ g trace_global; g tpos_global ]) 0) (str kd)) in
+    mk 0 4
+      [ F.While (F.Bool true,
+                 (if top then [ F.If (xp (F.PCmp F.GtE) [ g tpos_global; xp F.PLen [ g trace_global ] ], [ F.Return (Some F.None_) ], []) ] else [])
+                 @ [ F.If (xp (F.PCmp F.GtE) [ g tpos_global; xp F.PLen [ g trace_global ] ], [ disagree (g tpos_global) ], []);
+                     F.Assign (ev, xp F.PGetItem [ g trace_global; g tpos_global ]);
+                     incr_g tpos_global;
+                     F.Assign (kind, ix (F.Local ev) 0);
+                     F.If (eq (F.Local kind) (str "R"), [ F.Return (Some (decode (ix (ix (F.Local ev) 3) 0))) ], []);
+                     F.If (eq (F.Local kind) (str "E"),
+                           [ F.If (xp F.PIs [ g cbexc_global; F.None_ ], [ raise_named ],
+                                   [ F.Assign (x, g cbexc_global); F.SetGlobal (cbexc_global env, F.None_); raise_ (F.Local x) ]) ], []);
+                     F.If (eq (F.Local kind) (str "F"), [ F.ExprStmt (xp F.PFatal [ ix (F.Local ev) 1 ]) ], []);
+                     F.If (eq (F.Local kind) (str "O"), [ F.Print [ ix (F.Local ev) 1 ] ], []);
+                     F.If (eq (F.Local kind) (str "B"),
+                           [ F.Assign (nx, F.None_);
+                             F.Try ([ dispatch ], [ ([ xb "BaseException" ], [ F.Assign (nx, F.X (F.XCurExc, [])) ]) ], [], []);
+                             F.If (next_is "Q", [ F.If (xp F.PIs [ F.Local nx; F.None_ ], [], [ disagree (g tpos_global) ]); incr_g tpos_global ], []);
+                             F.If (next_is "X", [ F.If (xp F.PIs [ F.Local nx; F.None_ ], [ disagree (g tpos_global) ], []); incr_g tpos_global ], []);
+                             F.SetGlobal (cbexc_global env, F.Local nx) ], []);
+                     F.If (F.Or (eq (F.Local kind) (str "C"), F.Or (eq (F.Local kind) (str "Q"), eq (F.Local kind) (str "X"))), [ disagree (g tpos_global) ], []) ]) ]
+  | KHostSafe ->
+    let ev = 0 in
+    mk 0 1
+      [ F.SetGlobal (sp_global env, xp (F.PBin F.Add) [ F.Global (sp_global env); int 1 ]);
+        F.If (xp (F.PCmp F.Lt0) [ g tpos_global; xp F.PLen [ g trace_global ] ],
+              [ F.Assign (ev, xp F.PGetItem [ g trace_global; g tpos_global ]);
+                F.If (F.And (eq (ix (F.Local ev) 0) (str "I"), eq (ix (F.Local ev) 1) (F.Format [ F.Global (sp_global env) ])),
+                      [ incr_g tpos_global; raise_ (new_exc "KeyboardInterrupt" []) ], []) ], []) ]
+  | _ -> invalid_arg "host_func"
+
+(* replayed: a function's entry, a safe point where it is on a cycle of calls (Effects.polls_at_entry) *)
+let entry_safe env (f : F.func) : F.func = { f with fbody = F.ExprStmt (F.Call (F.Func (fidx env KHostSafe), [])) :: f.fbody }
+
 let rec translate env (k : key) : F.func =
   match k with
   | KFunc f when f.name = "$start" -> guarded env f (translate_plain env k)   (* not a frame of CPython's: it runs the modules *)
+  | KFunc f when !host_on && Semantic.Effects.polls_at_entry_func f -> counted env (entry_safe env (guarded env f (translate_plain env k)))
   | KFunc f -> counted env (guarded env f (translate_plain env k))
+  | KMeth m when !host_on && Semantic.Effects.polls_at_entry_meth m -> counted env (entry_safe env (translate_plain env k))
   | KMeth _ | KDcInit _ | KGenF _ | KGenM _ | KDataEq _ -> counted env (translate_plain env k)
   (* a dataclass's generated __repr__ is two frames in CPython (reprlib's recursive_repr wrapper) *)
   | KDataRepr _ -> counted env (counted env (translate_plain env k))
@@ -5518,10 +5785,12 @@ let rec translate env (k : key) : F.func =
   | KTdEq _
   | KIterGen _
   | KF32
-  | KFlagOf _ -> translate_plain env k
+  | KFlagOf _
+  | KHostCall | KHostLoop _ | KHostRender | KHostDecode | KHostSafe -> translate_plain env k
 
 and translate_plain env (k : key) : F.func =
   match k with
+  | KHostCall | KHostLoop _ | KHostRender | KHostDecode | KHostSafe -> host_func env k
   | KFunc f when f.generator <> None || body_yields f.body ->
     (* making the generator: its resume function, state 0, the arguments *)
     let np = (if f.captures_self <> None then 1 else 0) + List.length f.captures + List.length f.fsig.params in
@@ -5557,6 +5826,15 @@ and translate_plain env (k : key) : F.func =
   | KFunc f when List.mem_assq f !func_binds && !cur_binds == [] ->
     cur_binds := List.assq f !func_binds;
     Fun.protect ~finally:(fun () -> cur_binds := []) (fun () -> translate_plain env k)
+  | KFunc ({ extern = Some h; _ } as f) when !host_on ->
+    let n = List.length f.fsig.params in
+    { F.fparams = List.init n (fun _ -> F.TNone); fextra = []; fret = F.TNone; fbody = [ F.Return (Some (host_called env h (List.init n (fun i -> F.Local i)))) ] }
+  | KMeth ({ mhost = Some _; _ } as m) when !host_on && m.mname = "__init__" ->
+    (* a host class's constructor: the object, a proxy; not traced (the compiled program's C++ constructor) *)
+    { F.fparams = List.init (1 + List.length m.msig.params) (fun _ -> F.TNone); fextra = []; fret = F.TNone; fbody = [ F.Return None ] }
+  | KMeth ({ mhost = Some h; _ } as m) when !host_on ->
+    let n = 1 + List.length m.msig.params in
+    { F.fparams = List.init n (fun _ -> F.TNone); fextra = []; fret = F.TNone; fbody = [ F.Return (Some (host_called env h (List.init n (fun i -> F.Local i)))) ] }
   | KFunc f ->
     if f.extern <> None then outside "a host function";
     let ctx = new_ctx (if f.captures_self <> None then Some 0 else None) in
@@ -6112,13 +6390,19 @@ let run (p : program) : string * outcome =
         | Some f -> Some f
         | None -> p.root.main in
       match entry with
-      | None -> Not_run "the program has nothing to run"
-      | Some main ->
-        let classes = List.filter (fun (c : cls) -> not c.cbuiltin && c.chost = None && c.origin = None) (program_classes p) in
+      | None when not !host_on -> Not_run "the program has nothing to run"
+      | main ->
+        let classes = List.filter (fun (c : cls) -> not c.cbuiltin && (c.chost = None || !host_on) && c.origin = None) (program_classes p) in
+        (* replayed, the stubs' classes too: their objects are proxies, numbered as the trace's *)
+        let classes = if not !host_on then classes
+          else List.rev (List.filter (fun (c : cls) -> c.chost <> None && not (is_exc_class c) && not (List.memq c classes)) !all_classes) @ classes in
+        host_funcs_of := program_funcs p;
+        host_classes_of := classes;
         let env = { classes; guards = []; keys = []; funcs = []; todo = []; next = 0; globals = Hashtbl.create 16; mnames = Hashtbl.create 16; enums = [] } in
         ignore (mname env "__str__");
         ignore (mname env "__repr__");
-        let start = fidx env (KFunc main) in
+        (* a program whose main is the host's (replayed): the host from the start *)
+        let start = match main with Some main -> fidx env (KFunc main) | None -> fidx env (KHostLoop true) in
         let metas = List.map (meta env) classes in
         let rec drain () =
           match env.todo with
@@ -6159,8 +6443,15 @@ let run (p : program) : string * outcome =
            owned generator still suspended closed, as CPython's finalisation clears them *)
         let ectx = new_ctx None in
         let any_owned = Hashtbl.fold (fun _ ok a -> a || ok) owned_gens false in
+        let host_inits =
+          if not !host_on then []
+          else [ F.SetGlobal (trace_global env, F.ListLit (F.TNone, List.map host_event_expr !host_events));
+                 F.SetGlobal (tpos_global env, int 0); F.SetGlobal (objs_global env, F.ListLit (F.TNone, []));
+                 F.SetGlobal (count_global env, int 0); F.SetGlobal (unseen_global env, F.ListLit (F.TNone, []));
+                 F.SetGlobal (cbexc_global env, F.None_); F.SetGlobal (sp_global env, int 0) ] in
+        let host_rest = if !host_on then [ F.ExprStmt (F.Call (F.Func (fidx env (KHostLoop true)), [])) ] else [] in
         let run_start =
-          if not any_owned then [ F.ExprStmt (F.Call (F.Func start, [])) ]
+          if not any_owned then [ F.ExprStmt (F.Call (F.Func start, [])) ] @ host_rest
           else begin
             let pg = pending_global env in
             let globals_end = on_owned env ectx (List.map fst !owned_globals) (close_if_live ectx) in
@@ -6187,7 +6478,8 @@ let run (p : program) : string * outcome =
                                        @ (if !sort_watch then [ F.SetGlobal (sorting_global env, F.None_); F.SetGlobal (grown_global env, F.Bool false) ] else [])
                                        @ (if !track_context then [ F.SetGlobal (handling_global env, xp F.PList []);
                                                                   F.SetGlobal (contexts_global env, xp F.PDict []) ] else [])
-                                       @ run_start }) :: env.funcs;
+                                       @ host_inits @ run_start }) :: env.funcs;
+        drain ();
         let fp = { F.classes = List.map (fun (c : cls) -> List.init (slots c) (fun _ -> F.TNone)) classes
                                @ List.map (fun _ -> [ F.TNone; F.TNone ]) env.enums;
                    funcs = List.init env.next (fun i -> List.assoc i env.funcs); meta = metas @ enum_metas; rt = Runtime.runtime } in

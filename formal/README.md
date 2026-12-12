@@ -159,6 +159,20 @@ Where the compiled program stops and CPython does not (SPEC.md 4.3's rows), `tes
 holds the interpreter to the program's `# expect:` line, as `tests/expect_test.py` holds the
 compiled program, and to the compiled program's output and exit status.
 
+A program that calls a host's C++ (SPEC.md 5.2) runs replaying the host. Built with
+`snakehead build --host-trace`, the compiled program writes what crosses the host boundary to the
+file `SNAKEHEAD_HOST_TRACE` names (`runtime/include/snakehead/trace.hpp`): each host call with
+its arguments, what it returned or raised, each call of script code host code makes and how it
+ended, host code's lines on stdout, a fatal error's report, and each KeyboardInterrupt with the
+number of safe points taken since the previous event. `snakehead interp`, given that file in
+`SNAKEHEAD_INTERP_REPLAY`, embeds the events in the program as data: a host call checks that the
+next event is the same call with the same arguments, then does what the trace says host code did
+(it calls script functions and methods by name, prints, raises, stops with the fatal error) and
+returns the trace's value. Host objects are proxies numbered as the trace numbers them; a loop's
+back edge and a recursive function's entry are safe points as the lowering places them. A
+program and trace that disagree stop with a fatal error. `tests/formal_test.py` replays a
+program beside a stub that the interpreter does not run alone.
+
 Floats are Rocq's primitive floats (IEEE 754 binary64, as CPython's `float`); their text
 (`repr`, `str`, format specs) is computed exactly from the binary value in
 `compiler/lib/formal/runtime.ml` (shortest round-trip digits, round-half-even), not by C's
@@ -173,9 +187,10 @@ reference counting).
 
 `tests/formal_test.py --corpus` runs every test program under both and compares their output and
 exit code. CPython runs each program with `cpython-compat/` on its path (the `snakehead`
-module as plain Python), as `tests/corpus_test.py` does. The corpus (527 programs) gives: 358
-identical to CPython, 151 not run, 18 rejected by the compiler's checker (programs the compiler
-refuses, exit 1), none different.
+module as plain Python), as `tests/corpus_test.py` does. The corpus (530 programs) gives: 482
+identical to CPython, 30 stopping as their `# expect:` line and the compiled program do (9 of
+them replaying a host), 18 rejected by the compiler's checker (programs the compiler refuses,
+exit 1), none different and none not run.
 The interpreter is the reference semantics, not a fast one: its frames and heap are lists, so a
 program building a million-element list is not run (out of time).
 

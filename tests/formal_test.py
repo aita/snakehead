@@ -45,8 +45,32 @@ def program_env(f: Path) -> dict[str, str]:
 
 
 def interp(snakehead: Path, f: Path) -> subprocess.CompletedProcess:
-    return subprocess.run([str(snakehead), "interp", str(f)], capture_output=True, text=True, timeout=120,
-                          env={**os.environ, **program_env(f)})
+    """snakehead interp's run of f. A program the interpreter does not run alone that calls a
+    host's C++ (a stub beside it) runs replaying the host: the compiled program, built with
+    --host-trace, writes what crosses the host boundary, and the interpreter takes the host's
+    part from it (its run then carries the compiled program's output and exit status)."""
+    r = subprocess.run([str(snakehead), "interp", str(f)], capture_output=True, text=True, timeout=120,
+                       env={**os.environ, **program_env(f)}, encoding="utf-8", errors="replace")
+    if r.returncode == 2 and any(f.parent.glob("*.snkstub")):
+        return replayed(snakehead, f) or r
+    return r
+
+
+def replayed(snakehead: Path, f: Path) -> subprocess.CompletedProcess | None:
+    env = {**os.environ, **program_env(f)}
+    with tempfile.TemporaryDirectory() as out:
+        b = subprocess.run([str(snakehead), "build", str(f), "--modules", "--host-trace", "-o", out],
+                           capture_output=True, text=True, timeout=600, cwd=f.parent)
+        if b.returncode != 0:
+            return None
+        exe = b.stdout.strip().splitlines()[-1]
+        trace = str(Path(out) / "host.trace")
+        c = subprocess.run([exe], capture_output=True, text=True, timeout=120, cwd=f.parent,
+                           env={**env, "SNAKEHEAD_HOST_TRACE": trace}, encoding="utf-8", errors="replace")
+        r = subprocess.run([str(snakehead), "interp", str(f)], capture_output=True, text=True, timeout=120,
+                           env={**env, "SNAKEHEAD_INTERP_REPLAY": trace}, encoding="utf-8", errors="replace")
+    r.compiled = (c.stdout.replace("\r\n", "\n"), c.returncode)  # type: ignore[attr-defined]
+    return r
 
 
 def expect_header(f: Path, key: str) -> str | None:
@@ -67,6 +91,8 @@ def stops_as_expected(r: subprocess.CompletedProcess, f: Path, snakehead: Path) 
     expected, expected_not = expect_header(f, "expect"), expect_header(f, "expect-not")
     if expected is None or r.returncode == 0 or expected not in r.stderr or (expected_not is not None and expected_not in r.stderr):
         return False
+    if hasattr(r, "compiled"):   # replayed: the compiled program has run
+        return r.compiled == (r.stdout, r.returncode)
     with tempfile.TemporaryDirectory() as out:
         b = subprocess.run([str(snakehead), "build", str(f), "-o", out], capture_output=True, text=True, timeout=600)
         if b.returncode != 0:
