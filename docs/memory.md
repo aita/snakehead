@@ -1,0 +1,187 @@
+# Memory
+
+Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md).
+
+## The collector
+
+A non-moving, incremental mark-and-sweep collector (SPEC.md 5; finalizers, SPEC.md 5.2 A3 and A4). It runs only when the
+host calls `snakehead::collect_step()` (or `snakehead::collect()`, a whole collection) at script depth
+0: an idle point, where no compiled frame is live, so the C++ stack is never scanned.
+
+The collector is Snakehead's `snakehead::gc`, in the runtime's tree (it was a directory of its
+own, `gc/`, until): `runtime/include/snakehead/gc/gc.hpp`, `ref.hpp` and `shared.hpp`,
+and `runtime/src/gc/gc.cpp` (with `space.inc` and `shared.inc`; namespace `snakehead::gc`, plain
+C++20 on the standard library, including nothing else of the runtime; the driver compiles `gc.cpp`
+beside the runtime, and a host that does not take the runtime builds it alone). Its contract (no
+stack scanning, idle points, roots) is the comment at the top of `gc.hpp`; its own tests are
+`runtime/tests/gc` (`python runtime/tests/gc/build.py`), its benchmarks `runtime/bench/gc`. It is written for C++ built without exceptions (no exceptions, every function `noexcept`): what
+fails returns a `snakehead::gc::Status`, which the runtime turns into its own error. The runtime's parts:
+
+- `snakehead::Object` derives from `snakehead::gc::Object` (the header: the type; a class of Snakehead's, so that
+  generated code finds the runtime's functions by argument-dependent lookup), `snakehead::Tracer` is `snakehead::gc::Tracer`,
+  `snakehead::member<T>` is `snakehead::gc::Ref<T>`, and `snakehead::GcType` is `snakehead::gc::Type` (size, trace,
+  finalize, rescan, id: what the collector reads, and the extension pointer it never reads).
+- **The collector's type and the descriptor are two objects**:
+every heap class
+  has `static const snakehead::GcType gc_type`, which an object's header points to, and `static const
+  snakehead::Descriptor descriptor`, Snakehead's runtime type information (the names, the module, the
+  type id, the depth and display, the reserved members table). `snakehead::Descriptor` does not derive
+  from `snakehead::gc::Type`: it sits behind the type's extension pointer (`gc_type.extension ==
+  &descriptor`), and points back (`descriptor.type == &gc_type`). `snakehead::descriptor_of(o)` reads
+  `o->type->extension`; no downcast. A type whose extension pointer is null is one script code
+  cannot see (a host type no binding exposes): debug builds stop the program when
+  `descriptor_of` meets one, or a descriptor that names another type than the object's.
+  `make<T>` writes `&T::gc_type` into the cell. Snakehead leaves the `GcType`'s own `id` at 0: the type
+  id is the descriptor's.
+- A finalizer stays on the collector's type: a host class names its `finalize` (which takes a
+  `snakehead::Object*`) as `snakehead::heap_type<T, &T::finalize>()`, and the type's `finalize` is the
+  trampoline `snakehead::finalize_with<&T::finalize>`. A script class deriving from a host class
+  takes its base's (`gc_type{..., Base::gc_type.finalize, ...}`).
+- `snakehead::allocate` and `make<T>` call `snakehead::gc::allocate` and `snakehead::gc::adopt` (an
+  out-of-memory status is the fatal error "out of memory" (SPEC.md 4.3, M1); a finalizer's allocation, a header out of place
+  and a mark test mode found incomplete stop the program, as before); `Handle<T>` is a
+  `snakehead::gc::Root`; the pending exception is a root tracer of the runtime's.
+- Script depth is the collector's unrooted frames (`snakehead::gc::unrooted_frames()`): host entries
+  count them, and a fault's unwind puts the count back.
+- The debug checks of the collector's inline code (`SNAKEHEAD_GC_DEBUG`) are on with `SNAKEHEAD_DEBUG`.
+
+- A mark starts once as much was allocated as is live (at least 1 MiB) and advances a part
+  per step, paced by what was allocated since the last one. Meanwhile the script runs between
+  steps: a reference stored into the heap is shaded (Dijkstra's insertion barrier: generated
+  stores write `snakehead::shaded(x)`, `member<T>` fields and the containers' own stores shade
+  inside), and new objects start grey. At the mark's end the roots and the generators still
+  alive (their fields change without the barrier) are traced again and the finalizers run;
+  what was made during the mark waits for the next one.
+- The sweep is lazy: large objects at once, then the pages a few per step (about one per 4 KiB
+  allocated since the last step, at least 16). A cell taken from a page the sweep has not
+  reached is marked, so that page's sweep keeps it; pages made meanwhile count as swept. With
+  2,000,000 live objects (9,000 pages) the longest step went from 28 ms to 0.3-0.4 ms.
+- Dropped generators (SPEC.md 5.2 A8, G1): a generator that closes has a keep test in its
+  `gc_type` (`snakehead::keep_suspended<G>`: suspended, not before its start, finished or
+  running). At a mark's finish, after the rescans, the collector takes one reachability snapshot
+  (its rescan record is every generator, in the order they were made) and then hands over, in
+  turn, each unreached one the test answers true for and no earlier one reaches, marked grey
+  (`snakehead::gc::take_kept()`: a root until taken). What a handed-over one reaches is traced
+  within the finish's budget (what is left of the step's, or a slice's in `collect_until`) before
+  the next is considered, so a finish hands over every one whose graph fits (one a finish
+  kept the mark open a step per dropped generator, 10k steps for a host dropping 10k of
+  them at once); the rest is traced by the collector's steps, not the finish's pause (a dropped
+  generator over a large dropped structure does not grow the pause by that structure's size), and the next
+  finish goes on. A step runs at most one pass over the roots and the rescans. One that another
+  dropped generator holds waits for a later mark, after its holder was closed. When the candidates are used up a
+  final pass traces the roots and the rescans again (they change without the barrier while the
+  mark is open) and ends the mark. The runtime
+  then closes them, the last made first, each under a host entry
+  (`snakehead::close_dropped_generators()`, which `collect_step()` and `collect()` call after the
+  collector returns; a host that calls `snakehead::gc::collect_until` itself calls it). After a
+  close the generator is finished and the next mark frees it. At a stand-alone program's end
+  `run_main` calls `snakehead::close_suspended_generators()` (after the report of an uncaught
+  exception, and on SystemExit; not after a fatal error, which exits at once): when any generator
+  is suspended in a cleanup (`snakehead::gc::next_keeper()`), whole collections close the dropped
+  ones until one finds none, then the ones still reached are closed in the order they were made,
+  at most twice as many closes as there were suspended generators then; a fatal error in a close
+  makes the status 1. An operation's error in a close's cleanup lands in the close's host entry,
+  which reports it as ignored, as close_generator reports a raise (`generator_dropped_fault.py`).
+  `tests/cases/generator_dropped*.py` check it against CPython; `tests/hosts/regions` drops two
+  generators (closed after a whole collection, and by the step that finishes a mark while its
+  sweep is under way) whose finally clauses save payloads only they held; `tests/hosts/churn`
+  drops one per step, holding a host Resource, and counts closes and finalizers.
+- Test mode (`snakehead::gc_test_mode(true)`): one object marked per step, and each mark checked
+  against a stop-the-world mark before the sweep. `tests/hosts/churn` runs in it while its
+  script moves references between long-lived objects, `tests/hosts/tree` while its script
+  re-links host nodes (traced host fields), and `tests/hosts/regions` while generators are
+  suspended inside try, finally and with regions.
+
+- Pages of one cell size, aligned to their size, start with bitmaps: allocated cells, cells the
+  mark reached, and cells whose object keeps its `Object` part after a vtable pointer
+  (`make<T>` notes it). The sweep frees unreached cells into their class's free list, which
+  the inline allocation takes first. Large objects (over 256 bytes) come from malloc.
+- An object has its type before its constructor runs (SPEC.md 5.2 A1): cells come zeroed
+  (large objects from calloc), `make<T>` writes the type (`&T::gc_type`) into the cell and records the
+  object before placement-new, and `Object`'s constructor takes the type from the
+  collector (`snakehead::gc::constructing()`) rather than clearing it. A constructor that faults part-way
+  leaves a typed object with zero in its unset fields; `tests/hosts/churn` makes such objects
+  while a mark is under way and checks they are traced and finalized.
+- No member may rely on that zeroing, nor on the zeroing value-initialisation (`T()`) itself
+  requires: storage before a constructor runs is not the object's value in C++, and GCC
+  (`-flifetime-dse`) takes it as indeterminate once a constructor starts. GCC 15 dropped both
+  for a frame object (`snakehead::stack`) whose class has no user-provided constructor of its own
+  but a base with one (a class giving a class default), and read a default bit no class had set.
+  On the heap the cell has escaped into `adopt()` (which may call out-of-line code)
+  before placement new, so the compiler keeps its zeroing today, not by C++'s rules. So every
+  member the program or the collector reads zeroes itself with its own initializer (`{}`): a
+  class's set and default bits (`fields_set_`), the order of first assignments (`FieldOrder`),
+  and every field of a script class (a pointer to a builtin object included, which
+  `trace_fields` reads even where an `__init__` that raised left it unset).
+  `corpus_test.py --poison-frames` (SNAKEHEAD_POISON_FRAMES) builds frame objects
+  default-initialised in storage of ones, so that clang and GCC show such a read.
+- Every heap type's `gc_type` has a trace function: generated classes, closures, value
+  structs and generators get a `trace_fields` that passes each field to `snakehead::trace`
+  (handles mark the object they point to; numbers and enums nothing). A finalizer frees what an
+  object owns outside the heap (only host classes need one).
+- Roots: a `snakehead::Handle<T>` in the host's own memory, root tracers
+  (`snakehead::add_root_tracer`), `sys.argv`, and a pending exception. A host program that collects
+  starts through `snakehead::run_host` (script depth 0), not `run_main`.
+- `tests/hosts/churn`: 300 steps of garbage with some kept, a collection after each; the report
+  must match CPython's and the live objects stay bounded.
+- The runtime's objects keep their storage in the heap: list, dict and set hold their elements
+  in blocks that are heap objects of their own (`detail::HeapVec`; growing allocates the new
+  block first, so a failed allocation leaves the container as it was), and a str is one
+  immutable heap object, its UTF-8 bytes and a NUL after the header. The collector counts it
+  all for pacing, and none of them needs a finalizer: only host classes may have one.
+- Finalizers (host classes only: their `gc_type`'s `finalize`). An object whose type has one
+  is recorded when made; after a mark, at depth 0 and before the sweep, the unreached ones are
+  finalized once and dropped from the record, so the sweep never visits a dead object's type.
+  A script class deriving from a host class inherits its finalizer. A
+  finalizer may only free what its object owns outside the heap: in debug builds
+  (`SNAKEHEAD_DEBUG`, defined with debug information) allocating, faulting, making a Handle or
+  running script code there stops the program (`tests/expect/finalizer`). `tests/hosts/churn`
+  counts the releases of its host's `pool::Resource` and of a script subclass.
+
+### Threads and jobs (SPEC.md 5.3)
+
+SPEC.md 5.3 specifies two models side by side: threads on one shared heap,
+with no GIL-like lock and data races as in Go (T1, T2), and jobs on private heaps that behave
+like sub-interpreters (J1 to J3). **What is built is the second only.** Every heap is used by one
+thread at a time: the main thread's default heap, or a job's `Heap` (Jobs, below). `threading`
+is rejected (`compiler/lib/semantic/stdmods.ml`), and nothing below exists yet. What the shared heap will
+ask of the compiler and the runtime, for the design:
+
+- **Synchronisation points for the analyses** (SPEC.md 5.3 T3, proposed). The compiler may
+  assume a race-free program, so between two synchronisation points no other thread changes an
+  object this thread uses. A call that may synchronise (a `threading` primitive, a host call not
+  known to do none, and under CPython every call into Python) is treated as a call that may
+  re-enter script code is today: `body_keeps_lengths` (Lists, below) already refuses any call
+  but pure builtins in a loop's body, so the counter bounds it proves need nothing new. Any other
+  fact kept across a call (a length alias, a narrowing) is kept no further than a
+  synchronisation point, for objects other threads may reach.
+- **Proofs about objects that have not escaped stand across those calls.** An object made in
+  the frame that escape analysis (SPEC.md 5.1) shows has not escaped is reachable by no other
+  thread, so a range proof about a list the function made and still owns alone survives a
+  synchronisation point. This needs the escape result for lists, which v1 of 5.1 does not
+  compute (user classes only): designed with the shared heap.
+- **The collector on the shared heap** is open (SPEC.md 5.3 T5). Under (a), the global idle
+  point, nothing changes in generated code. Under (b) with a shadow stack, every function that
+  holds a heap reference across a safe point pushes it into a per-thread frame record: a
+  codegen decision, with its cost measured against the conservative stack scan, which needs
+  nothing from generated code but cannot work on WebAssembly.
+- **Per-thread allocation buffers and a release queue** (SPEC.md 5.3 T4, T6). Allocation from a
+  buffer the thread owns takes no lock; a handle released on another thread goes on a lock-free
+  queue with many producers, drained where the collector runs. Both are the collector's
+  (`runtime/include/snakehead/gc/gc.hpp` lists them as not built).
+- **Several collectors** (SPEC.md 5.3 C1, decided): the shared heap's, the job heaps' (today's
+  collector) and the bare-metal one, behind a common API where that helps. Which API and
+  how much code they share are open (C2, C3).
+
+## Objects in their function's frame (escape analysis)
+
+The rules are SPEC.md 5.1. The pass is `compiler/lib/semantic/escape.ml`; it runs after the effects pass
+and before the @noalloc classification, which uses its result. Generated code declares the
+storage first in the body, `snakehead::stack<Hit> hit_obj;`, and builds it in place,
+`Hit* h = hit_obj.make(...)` where it would write `snakehead::make<Hit>(...)`; locals stay pointers.
+A local that escapes takes every value assigned to it along.
+
+- `snakehead check --escapes FILE` prints every site with its placement and the reason; a `@noalloc`
+  rejection names the escaping use ("allocates a Vec object (it escapes: returned at line 14)").
+- `SNAKEHEAD_CLANG_FLAGS="-fsanitize=address"` builds with AddressSanitizer; every case and corpus
+  program runs clean with `detect_stack_use_after_return=1` (Linux clang).

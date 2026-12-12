@@ -1,0 +1,946 @@
+# The language: types and functions
+
+Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md).
+
+## Effects and the claims `@noalloc` and `@noraise`
+
+`snakehead check --effects FILE` prints, for each function and method, what the two claims of
+SPEC.md 4.5 would find: `noraise`, or the exception classes it may raise (the errors of its
+operations among them, since C1; `RecursionError` left out), and `noalloc`, or
+`may allocate:` with the first site that does (`f: may raise KeyError; noalloc`). The golden
+tests keep this report for every case (`tests/golden/*.effects`).
+
+`@noalloc` code (C5; it replaced `@realtime`, which meant the same since C1) does not
+allocate, so it never triggers collector work (SPEC.md 5), and calls no host function marked
+`@reenters` (the script code it runs may allocate). What a path that raises allocates does not
+count: neither an operation that can raise nor a `raise` (its exception and arguments) breaks
+the claim. An `int` operation not proven to fit does not break it yet: that part comes with the
+integers' integration (C9). These count as allocating:
+
+- list, dict and set literals and comprehensions; f-strings, `%` formatting and
+  `str.format()`; `str()`, `repr()`, `chr()`; str concatenation, repetition, indexing and
+  slicing; str methods returning a str, a list or a tuple; list slices; set `| & -`;
+- `list.append`, `d[k] = v`, `dict.setdefault`, `set.add`, `sorted()`, `sort(key=...)` (the
+  keys), assigning to a list slice;
+- constructing an object other than a value dataclass, unless it lives in its function's frame
+  (below), and calling a generator (its frame); a dataclass's `default_factory` (where a call
+  leaves the argument out, and in the constructor for a field outside `__init__`, even of an
+  object in the frame).
+
+`any()` and `all()` of a generator expression do not allocate (a loop); `sum`, `min`, `max`
+and the others of a generator expression build its list first. `min`, `max` and `sorted` with
+`key=` say they call a function value.
+
+`print` and the dict views do not count, and neither do other host calls: those are the host's
+own C++. A host function marked `@allocates` in its stub does count (it allocates on the script
+heap), and so does one returning a `str`, which is copied into a new `snakehead::str`.
+
+`from snakehead import noalloc, noraise` and `@noalloc` / `@noraise` on a function or method
+claim it (either, or both, in any order). The build fails at the first site that breaks a claim,
+naming the call path down to the cause (`total is claimed @noraise (line 9), but this calls
+lookup, which may raise KeyError (line 6)`). Every override of a claimed method, and theirs, must
+keep the claim, because a call can dispatch to them. A generator cannot be claimed `@noalloc`; a
+`@noraise` generator claims it of its body.
+
+`@noraise` reads the raise sets (`Effects.raises_and_fails`): no class but `RecursionError` may
+leave the function. `RecursionError` is not covered (decision 4, option (a), the
+recommended reading, not yet decided): every call of the program's code can raise it (C1 part
+4), as the interrupt checks are not covered either. The site search (`Effects.block_raise_site`)
+walks the body in source order with the classes still uncaught: a `try` takes out of its body's
+search the classes its handlers catch; a call names its callee and searches the callee's body for
+the classes the call lets through. Int arithmetic wraps (SPEC.md 3.3) and raises nothing; a
+conversion to int past 64 bits (`int(1e300)`) is a fault no except clause catches until C9, not
+covered. What the raise sets prove cannot raise, and so what `@noraise` accepts without a `try`:
+
+- arithmetic: `+ - *` of ints and floats, unary minus, comparisons, `/ // %` by a non-zero
+  constant, a shift by a non-negative constant, `int ** n` with a constant `n >= 0`, a constant
+  expression (folded), `(x << n) & mask` with a constant non-negative `n`;
+- field reads the definite-assignment pass proves set; a local narrowed by a test (`n =
+  p.name; if n is not None: len(n)`);
+- calls of functions and methods whose raise sets are empty (but for `RecursionError`), and of
+  the built-ins whose facts say they cannot fail (`len`, `abs` and `max` of floats, ...);
+- a loop over a list; `in` on a dict or set keyed by a type that cannot be a float (a nan key is
+  a `ValueError`).
+
+Not proven, so under `@noraise` they need a `try`: any index (`xs[i]` is an `IndexError` even
+under `for i in range(len(xs))`: the bounds proof of `--checks` lives in the lowering, which runs
+after the claims), a dict lookup after `k in d`, a field narrowed by a test (read through a check,
+`TypeError`, SPEC.md 4.3 row 10: read it into a local), a division by a variable, any call of a host function or method
+(the host may report an error), resuming a generator, and a call of a function value whose type's
+values may raise.
+
+A loop over a dict may fault when its body writes a dict or calls user code: a dict that gains
+or loses a key during the loop faults, as CPython raises RuntimeError.
+
+The whole-program analyses (the raise sets and fault flags, the recursive functions, the
+escaping parameters, the unsafe sites, the side-effect levels) run on
+`compiler/lib/semantic/callgraph.ml`, which keeps them linear in the program (task B2 of "Build speed"):
+
+- The edges are collected once per function: what its body calls, or what its effects read
+  of other functions. A method call is a node of its own, a virtual call, whose edges go to
+  the method and its overrides, so a base method with many overrides called from as many
+  functions costs their sum, not their product.
+- The recursive functions are those on a cycle: one pass of Tarjan's strongly connected
+  components (without recursion, so a deep call chain does not grow the stack). The graph has
+  every call the runtime can make: a virtual call goes to every override, directly or
+  not; a `with` calls `__enter__` and `__exit__`; what the runtime prints, formats, compares
+  or hashes calls the classes' `__str__`, `__repr__`, `__format__`, `__eq__` and `__hash__` (a
+  default `__str__` its `__repr__`, a default `__format__` its `__str__`). A callee that is not
+  one function is a synthetic node (`Callgraph.S`): a call of a function value, or one passed
+  to a built-in (a key function, map()'s), goes to the node of its type, whose edges go to
+  every function value of a matching type; next() or send() of a generator known only by its
+  type goes to every generator; a host function that re-enters script code goes to every
+  override of a host class's method and every function value passed to the host. A loop or
+  `yield from` over an iterator known only by its type goes to the functions of map() and
+  filter() iterators, but not to the generators, as CPython 3.14 does not count a generator
+  resumed that way (100,000 nested ones run). CPython 3.12 does count it (RecursionError at
+  5,000 nested, SIGSEGV at 100,000): the depth is a listed difference (SPEC.md 8.1 item 3). A
+  known gap: generators nested 1,000,000 deep through `for` loops crash Snakehead with SIGSEGV (a
+  native-stack question, not the call graph).
+- The fixed points evaluate again only the functions whose inputs changed (their callees'
+  results, or the program's shared sets of what generators and function values raise), in
+  the order rounds over every function would. They therefore find exactly what those rounds
+  found, in the same order: a raise set keeps the order its exceptions were found in, which
+  the error checks after a call and the diagnostics follow.
+- The components, in callee-first order (`Callgraph.sccs`), are for a fact that is a union
+  over the callees, such as what a call may resize (P4): final for a component once the
+  ones it calls are. The side-effect levels (`Levels.compute`) are such a fact: their fixed
+  point evaluates the bodies in that order, again only where a level they read rose,
+  so a call chain takes one pass whatever order its functions are written in.
+
+## Enums
+
+`class State(Enum):` (from `enum import Enum, auto`) with members `NAME = value`. The values are
+int literals, str literals or `auto()` (the previous int plus one, starting at 1). Supported:
+
+- `State.IDLE`, and `s.name` and `s.value`;
+- `==`, `!=`, `is` and `is not` between members of one Enum;
+- `for s in State`, in definition order, and `len(State)`;
+- `State(value)`: a value no member has is a ValueError fault, as CPython raises;
+- `State["NAME"]`: a literal name is checked when compiling; another str is looked up when the
+  program runs, and a name no member has is a KeyError fault, as CPython raises;
+- methods taking `self` first (not generators). A method becomes the function
+  `State_name(State self, ...)`, emitted after the module's other definitions, so it may use
+  any of them. `@staticmethod` and `@classmethod` ones are functions without the member, called
+  `State.make(...)` (or through a member); in a class method `cls` is the Enum (`cls.IDLE`,
+  `cls(1)`, `for s in cls`, `len(cls)`). A `@property` is read as `s.label`. `__str__` and
+  `__repr__` of one's own (`def __str__(self) -> str`) are what `print`, `str()`, f-strings,
+  `repr()` and containers show (the functions `State_str_`, `State_repr_`); other dunder
+  methods are rejected.
+- aliases: a name with an earlier member's value is that member (`State.OFF is State.IDLE`),
+  not counted by `len()` or iterated, and found by `State["OFF"]`.
+- members as dict keys and set elements;
+- members as fields, including in frozen value dataclasses, and as parameter defaults and
+  `Final` constants;
+- `print`, `str()`, `repr()` and f-strings, with CPython's text (`State.IDLE`, `<State.IDLE: 1>`).
+
+`class Level(IntEnum):` and `class Color(StrEnum):` (int values, and str values) work the same
+way, and their members are also their values where an int or a str is expected: as arguments,
+in arithmetic, unary `-`, `+` and `~`, and comparisons (`Level.HIGH + 1`, `Level.LOW < Level.HIGH`,
+`Color.RED == "red"`),
+for the value's methods (`Color.RED.upper()`), for `len()`, `int()`, `abs()` and the like, and
+with format specs. `str()`, `print` and f-strings show the value, as CPython 3.11 and later do;
+`repr()` shows `<Level.MID: 2>`. In a StrEnum `auto()` is the member's name in lower case.
+
+`class Perm(Flag):` and `class Mode(IntFlag):`: `auto()` is the next power of two, and a member
+may combine earlier ones (`RW = R | W`). Values combine with `|`, `&`, `^` and `~` into values of
+the Flag that need not be members; `a in b` tests the bits, a value is false when it has none
+(`if flags:`, `bool()`); `for p in Perm` and `len(Perm)` go over the members of one bit, and
+`for p in value` over the value's members of one bit in definition order (`enum_value_members_`),
+as CPython 3.11 and later iterate it; `len(value)` counts its bits (`enum_bit_count_`; an
+IntFlag's bits no member has too, as CPython counts them). A value's
+`.name` (a `str | None`, as typeshed has it) is a member's name, or its members' joined by `|` in
+bit order (`R|X`), None for 0; `str()` and `repr()` show what CPython 3.12 does (`Perm.R|X`,
+`<Perm.R|X: 5>`, `Perm(0)`). `Perm(v)` faults with ValueError for bits no member has. An IntFlag's
+values are ints too, as an IntEnum's, `| & ^` with an int give the IntFlag (keeping bits no member
+has: `<Mode.A|4: 5>`), `~` flips the bits up to its highest, and `str()` shows the int. Members
+are value patterns of a `match` (`case Color.RED | Color.GREEN:`), and a match over every member
+needs no `case _` (see match statements).
+
+An Enum becomes a C++ `enum class` of its members, emitted before everything else in the module.
+Next to it come:
+
+- the helpers generated code calls: `enum_members_`, `enum_name_`, `enum_value_`, `enum_index_`,
+  `enum_missing_`, `enum_name_index_` and `enum_missing_name_`. They take the enum type, so
+  `State{}` picks the overload.
+- the functions the runtime finds by argument-dependent lookup: `to_text`, `repr_text`,
+  `hash_key` and `key_equal`.
+
+`State(value)` and `State[name]` check at the call site, so a fault is reported at that Python
+line. A Flag's enum class has the flags themselves as its values (`enum class Perm :
+std::int64_t { R = 1, W = 2, X = 4, RW = 3 }`), with `operator|`, `&`, `^`, `enum_invert_`,
+`enum_contains_` and `enum_flag_name_` beside it (names through the runtime's
+`snakehead::flag_name`).
+
+## Parameters and calls
+
+A call's arguments are bound to the parameters by the checker (`Check.bind_args`): by position,
+then by keyword, then defaults; the HIR call carries every parameter's value, in parameter
+order, with the order Python evaluates them in.
+
+- `*args: T` collects the positional arguments past the parameters taken by position as a
+  `tuple[T, ...]`, homogeneous: in C++ one parameter `snakehead::tuple_of<T>`, a `snakehead::list<T>`
+  no code changes, so the list's functions read it. A call builds it in place
+  (`snakehead::tuple_of<snakehead::Int>{1, 2}`, `snakehead::tuple_of<snakehead::Int>()` for none).
+- A `tuple[T, ...]` (written, or a `*args`) is read as a list is: an index (`tuple index out of
+  range`), a slice (a `tuple[T, ...]` again), `in`, `len()`, a loop or comprehension, a
+  condition, `count()` and `index()`, `list()`, `sorted()`, `sum()`, `min()`, `max()`; printed
+  as CPython prints a tuple (`()`, `(1,)`, `(1, 2)`). `t + u`, `t * n` and `n * t` make a new
+  `tuple[T, ...]` (`t += u` and `t *= n` store a new one: another name for the old tuple keeps
+  it), and `==`, `!=`, `<`, `<=`, `>`, `>=` compare item by item as a list's do (above); the
+  other operand may be a fixed tuple of `T`s of any length, converted, as mypy types it
+  (`tests/cases/tuple_of_ops.py`). It cannot be changed (no store, no method that writes,
+  rejected), unpacked into names (its length is known only when the program runs), or be a dict
+  key yet. A written tuple of `T`s, `(1, 2)`, converts where a `tuple[int, ...]` is expected.
+- `f(*xs)`: a list, a `tuple[T, ...]` or a tuple of `T`s spreads into `*args`
+  (`snakehead::tuple_of<T>::of(1, snakehead::spread(xs))`), its elements of exactly the item type.
+  `*t` of a `tuple[T, ...]` alone is `t` itself, as in CPython (a tuple is never changed); a
+  literal spread out, `f(*(1, 2))`, is its items given one by one. A tuple variable of known
+  length also fills parameters taken by position (`point(*xy)` is
+  `point(std::get<0>(xy), std::get<1>(xy))`); a list there is rejected (its length is known only
+  when the program runs), as is a tuple that is not a variable.
+- Parameters after `*` or `*args` are keyword-only, those before `/` positional-only, with
+  CPython's errors at compile time (a missing keyword-only argument, a positional-only one
+  passed by keyword, too many positional arguments). C++ default arguments are written only
+  where every later parameter has one too.
+- Functions, methods (an override keeps its base's kinds and keyword-only names; its default
+  values are its own, SPEC.md 3.4), constructors, generators and generator methods, nested functions and generic functions take
+  them (a generic call infers its type parameters from the items of `*args` too; a spread
+  there goes only to `*args`). A function with `*args` or keyword-only parameters is not a
+  value yet (a `Callable[[...], R]` takes every parameter by position): call it, or wrap it in
+  a lambda. A lambda takes plain parameters only. Host functions take plain parameters (C++
+  has no `*args`): a stub's function with others is left out with why.
+- `**kwargs` and `f(**d)` are out (SPEC.md 3.4).
+- An override's defaults: a call that leaves an argument out takes the
+  default of the receiver's class. Where the methods of an override family (the top method and
+  every override below it, in one module) disagree on a default, another value or none, each
+  method gets a trampoline `snk_h_dflt_<name>(mask, params...)` (a hidden name), virtual as the method is
+  (`Decl.add_default_trampolines`): it fills the parameters the mask names with its own class's
+  defaults, raises CPython's `TypeError` for those it has none for (positional ones reported
+  first, as `missing_arguments` in Python/ceval.c does), and calls its method. A call through a
+  method that leaves out a parameter whose default an override below gives otherwise calls the
+  trampoline with that mask (`Check.object_method_call`); any other call is the method's own, so
+  a family that agrees costs nothing. The trampoline's frame is hidden from tracebacks (a library
+  frame, `Decls.with_frame ~hidden`): CPython's `TypeError` comes from the call's frame. An
+  override in another module than the family's top that changes a default is rejected (that
+  module's calls were checked without the trampoline), as are unannotated methods and host
+  virtuals with other defaults (`tests/cases/override_defaults.py`,
+  `tests/cases/override_default_dropped.py`).
+
+## Closures
+
+Nested `def`s and `lambda`s, and module functions used as values (SPEC.md 3.4: read-only
+closures). Their type is `Callable[[A, B], R]` (from `collections.abc` or `typing`): parameters,
+results, locals, fields and list elements may hold one, and calling it calls the function.
+
+- A closure reads the outer variables it uses. One assigned once in its function (a parameter,
+  or one assignment outside loops) is copied when the closure is made: that is the value
+  CPython reads when it runs.
+- A variable a closure assigns (`nonlocal`), or one its function assigns again after the
+  closure is made, is shared: it lives in a heap cell (`snakehead::Cell<T>`) made when the function
+  starts (one per call, as CPython's cell), which the function and its closures both read and
+  write, so a closure sees the variable as it is when it runs. A loop variable, a with or
+  except target and an unpacking target take their value through a hidden local
+  (`for (std::int64_t i_value = 0; ...) { i->value = i_value; ... }`), so every closure made in
+  the loop reads the one cell, as CPython's do (`[lambda: i for ...]`-style lists see the last
+  value). A parameter that is shared is passed as `<name>_arg` and put in its cell when the
+  function starts. The `nonlocal` names the nested functions declare are found in a pre-pass
+  over the body before it is checked, so a read written before the nested `def` in source
+  order is through the cell too (and a narrowed read there is checked). An except
+  clause's `as` name is one of the function's bindings for that pre-pass too, so a nested
+  function's `nonlocal` of it makes it a cell from the handler's start. A variable of a
+  generator cannot be shared yet. `nonlocal` is part of the subset (SPEC.md 3.4).
+- A nested function may call itself: its name is declared before its body and shared (its cell
+  is set once the function is made).
+- A nested function may have default values. CPython evaluates them once, when the `def` runs:
+  a constant is written at each call; any other default goes into a hidden local
+  (`g_m_default`) assigned just before the closure is made, and a call by the function's name
+  that leaves the argument out passes that local (a closure making the call captures it). A
+  call by its name takes keywords in any order; the arguments are evaluated as written, then
+  passed by parameter.
+- A lambda takes its parameter types from where it goes: an annotated variable, a parameter, a
+  result.
+- Closures in `__init__` (the class's struct then follows the closure's) and in methods of frozen
+  value dataclasses (a closure keeps a copy of the object; its struct follows the class, whose
+  methods are defined after it).
+- `obj.method` as a value: the object read then, the method called through its pointer (so a
+  subclass's override runs, as in Python): `snakehead::bind_method`, a frozen value dataclass by copy.
+- What a call of a function value may raise flows through its type: each function type the
+  program makes values of (closures, functions, generic functions and bound methods of that
+  type) has the user exceptions those values may raise, a fixed point with the other effects,
+  and a call of a value of type `t` may raise what any value of `t` may (the type is all the
+  call knows); a type parameter matches any type. The call is checked after, as any raising call.
+  Faulting is allowed. Making a function value counts as allocating for `@noalloc`, and calling
+  one breaks `@noalloc`, since it may do anything.
+
+A closure becomes a C++ struct of the captured values whose `operator()` is the body, emitted
+before the function it is in. A `Callable` is a `snakehead::fn`: one pointer to a heap object
+holding the closure's struct or the function's address, with no destructor, so a fault may
+skip a local holding one; making one allocates. In a method a closure may read
+`self` (and assign its fields): it captures the object as the field `self_`. The class and the
+closure need each other there, so the struct comes before the class with `operator()` declared,
+and its body after the class.
+
+## Generics
+
+Generic functions, methods and classes in PEP 695's syntax, `def first[T](xs: list[T]) -> T`,
+`class Box[T]:` (SPEC.md 3.2: generics as templates). In a generic function a type parameter's
+values can be stored, passed, returned and put in lists, dicts, sets, tuples and `Callable`s;
+nothing else is assumed of them, so operators, printing and comparisons on an unbounded one
+are rejected.
+
+- Each call infers the type parameters from the arguments, in source order (keywords too). A
+  lambda argument takes its parameter types from the arguments before it:
+  `map_list(xs, lambda x: x * 2)`; one whose parameter types only later arguments give is
+  checked after them (`takewhile(lambda x: x < 5, xs)`), as is a generic function given as a
+  value. Parameters whose type has no type parameter may have default values, and an `X | None`
+  one may default to None.
+- Every type parameter must appear in a parameter's type, so that a call can infer it.
+- A type parameter used as a dict key or set element must be hashable where it is called.
+- Bounds and constraints: with `T: Shape` (a class, or `int`, `float`, `str`, `bool`) a value of
+  `T` is used as the bound (its methods and fields, an int's operators), and a call must bind
+  `T` to a subclass of the bound (to exactly `int` for `T: int`: a bool would be a C++ bool where
+  the body computes with ints). With `T: (int, str)` a call must bind one of them, and two values
+  of `T` take `+`, `-`, `*` (when each type keeps its type under the operator), comparisons
+  (when each type is ordered) and printing. Where the constraints are `int` and `float`, two
+  values of `T` also take `/` (a float: `snakehead::param_truediv`, an overload for each), `//` and
+  `%` (a `T`, with CPython's floor semantics for each type), and one takes unary `-`.
+- A function whose type parameters are all constrained and whose body does not check with them
+  left as they are (an operator with a constant, `x * 2` on `T: (int, float)`; a built-in or
+  method of each type) is checked once per combination of its constraints, as mypy checks it
+   (D4): each combination is a function of those concrete types
+  (`Hir.func.mono`), written as an explicit specialisation of the declared function template
+  (`template <> inline snakehead::Int double_<snakehead::Int>(snakehead::Int x)`), so that calls and
+  references name their type arguments as for any generic function. The passes after the
+  checker see the instances' bodies in turn. A body that checks with the type parameters as they
+  are stays one template. A method of a non-generic class works the same way: its
+  combinations are explicit specialisations of the member template
+  (`template <> inline snakehead::Int Calc::twice<snakehead::Int>(snakehead::Int x)`,
+  `Hir.meth.mmono`). A generator or an async def works the same way when all its type
+  parameters are constrained: each combination is an explicit specialisation of the
+  generator's class template (`template <> struct doubles<snakehead::Int>`, with its own
+  `gc_type` and `descriptor`), and calls are as for any generic generator
+  (`snakehead::make<doubles<snakehead::Int>>`); a generator method of a non-generic class is
+  the generator function the checker makes of it (Decl.generator_method_functions). A closure
+  inside such a function or method (a lambda, or a nested def) is checked per
+  combination too, and each combination's closure struct has its own name
+  (`tests/cases/generic_constrained_closure.py`, `tests/cases/generic_constrained_generator.py`).
+  An unannotated lambda whose type the constrained parameter changes needs a hint
+  (`f: Callable[[T], T] = lambda ...`): inference cannot write one signature for both
+  combinations (`tests/rejects/constrained_mono_closure_hint.py`).
+- A generic class whose own type parameters are all constrained works the same way: a
+  method or constructor that needs an operator of a class parameter with a constant
+  (`self.x = x * 2`) is checked once per combination of the class's constraints, each
+  combination an explicit specialisation of the member template with the class's type
+  arguments (`template <> inline snakehead::Int Box<snakehead::Int>::twice()`; in the module
+  form declared in the interface and defined once, without `inline`, in the implementation unit,
+  as a method of a class that is not a template: MSVC emits no definition of such a
+  specialisation defined inline in a module interface, and the link failed); the class
+  template's fields, written in its type parameters, give each instantiation its own field
+  layout and its own `gc_type` and `descriptor`, so `type(Box(3))` is
+  `Box<snakehead::Int>`'s descriptor and `type(Box(1.5))` `Box<double>`'s: two combinations
+  are different classes to `type()` and `is` (CPython's generic class is one class at run
+  time; recorded). The class's fields are found with the type parameters
+  as they are (an operator of a constrained one with a constant keeps it there), and a body
+  that needs no such operator stays one template. A method that calls a specialised one
+  instantiates it for the combination's types
+  (`tests/cases/generic_class_constrained.py`).
+- With only some type parameters constrained the function is written as overloads, one
+  per combination of the constrained ones, with the unconstrained ones still template
+  parameters (`template <class U> snakehead::Int snk_h_twice_mono(snakehead::Int x, U y)`);
+  the function template forwards to the overload the constrained types pick
+  (`template <class T, class U> T twice(T x, U y) { return snk_h_twice_mono(x, y); }`), so
+  calls and function values still name all the type arguments. A body that checks with the
+  type parameters as they are stays one template
+  (`tests/cases/generic_partial_constrained.py`).
+- The shapes that leave template parameters in a combination, where C++ has no partial
+  specialisation of a function or member template; calls stay as they are (no extra type
+  arguments) in each:
+  - A method's own constrained type parameters on a generic class none of whose parameters is
+    constrained (`class Holder[A]` with `def twice[U: (int, float)]`), or a method with only
+    some of its own constrained (on such a class or a non-generic one): each combination is an
+    overload of a hidden member, the constrained types concrete and the rest still template
+    parameters, declared in the class and defined after it
+    (`template <class A> inline snakehead::Int Holder<A>::snk_h_twice_mono(snakehead::Int x)`);
+    the method is a member template defined in the class that forwards to it
+    (`template <class U> U twice(U x) { return snk_h_twice_mono(x); }`).
+  - A plain generic method on a class whose type parameters are all constrained
+    (`class Box[T: (int, float)]` with `def bump[U]`): each combination of the class's is an
+    overload of a hidden member template, told apart by a first argument that names the
+    class's type arguments
+    (`template <class T> template <class U> inline snakehead::Int Box<T>::snk_h_bump_mono(snakehead::type_args<snakehead::Int>, U u)`),
+    and the method, defined in the struct, passes its class's
+    (`template <class U> T bump(U u) { return snk_h_bump_mono(snakehead::type_args<T>{}, u); }`).
+    It was an explicit specialisation of the member template for that class
+    (`template <> template <class U> inline snakehead::Int Box<snakehead::Int>::bump(U u)`),
+    which MSVC (19.43) does not instantiate when it is defined in a module interface, for an
+    importer or for the module's own implementation unit: the module form did not link (
+    clang and the header form did).
+    A method with only some of its own parameters constrained on such a class is not supported
+    yet (it would need both).
+  - A generator or async def with only some type parameters constrained: each combination is a
+    partial specialisation of the generator's class template
+    (`template <class U> struct doubles<snakehead::Int, U>`), with its `gc_type` and
+    `descriptor` templates of the kept parameters; calls are as for any generic generator
+    (`snakehead::make<doubles<snakehead::Int, snakehead::str>>`).
+
+  A generic class with only some of its own parameters constrained stays one template
+  (`tests/cases/generic_constrained_shapes.py`).
+- A generic function as a value where a function type is expected
+  (`f: Callable[[list[int]], int] = first`): its type arguments from that type.
+- Closures in a generic function: their structs are templates of its type parameters; in one
+  checked once per constraint, each combination's is an ordinary struct of that combination's
+  types.
+- Generic methods (`def tag[T](self, x: T)`): C++ member templates, which cannot be virtual, so
+  one cannot be overridden.
+- Generic classes: the type parameters are in scope in the fields and methods; an instance is
+  written `Box[int]` or inferred from the constructor's arguments (`Box(3)`; or the type
+  expected, `b: Box[float] = Box(1.5)`), and its fields and methods are the class's in its type
+  arguments. A generic dataclass prints as CPython does, and `==` compares its fields (its
+  template's `eq_`, a field of a type parameter through `snakehead::py_eq`). A class's type
+  parameters may have bounds and constraints, as a function's: its methods use a value of `T` as
+  the bound, and `Box[X]` (written, or inferred from the constructor) must meet them. A frozen
+  generic dataclass is a heap object, as is any frozen dataclass that cannot be a value struct
+  (reference fields, a base class): the checker rejects assignments to its fields. A closure
+  in a method of a generic class, or in a generic method, is a struct template whose
+  `operator()` is defined after the class (`template <class T> T same_closure<T>::operator()()`).
+  Not yet: deriving from a generic class (`class IntBox(Box[int])`).
+
+A generic function becomes a C++ function template; a call names its type arguments
+(`first<snakehead::Int>(xs)`), since deduction would take an int literal as `int`. A generic class
+becomes a class template, `template <class T> struct Box : snakehead::Object`, its descriptor a
+templated static member, and an instance `Box<snakehead::Int>*`; a field of a type parameter is a
+plain `T`, stored through `snakehead::shaded` (the write barrier) like the other fields.
+
+## Unions
+
+`A | B | ...` in annotations (SPEC.md 3.2). `T | None` of an object type stays a pointer
+that may be null; any other union, `int | str`, `int | None`, `list[int] | None`, becomes a
+`std::variant` of its members in a canonical order (by name, None last), so `int | str` and
+`str | int` are one type.
+
+At a host function's boundary `X | None` of a value type is `std::optional<X>` in the host's C++
+instead, converted at the call ("The host API and the project file").
+
+`Optional[T]` and `Union[A, B]` (from typing) are other spellings of `T | None` and `A | B`.
+
+- A value of a member's type (or of a subclass of a member) is stored as that member; a union
+  of some of the members converts to a larger one.
+- `isinstance(x, T)` with a member `T`, and `x is None` / `x is not None`, test which member it
+  holds. For a local they narrow it, as mypy does: in an `if` and its `else`, in a `while`, after
+  `and`, after `or` (where the earlier operands were false: `x is None or x.n > 0`), and after
+  an `if` whose body returns, raises, breaks or continues. Narrowed to one
+  member, the local reads as that member; narrowed to several, it is still the union, and later
+  tests narrow further.
+- A field (of self or of a local) narrows as a local does, `if self.next is not None:
+  self.next.name`; so does a field path through more objects, `if self.mid.leaf is not None:
+  self.mid.leaf.v`, `isinstance(m.body.shape, Circle)` (item 3). An assignment to a field
+  of any name on the path (of any object: `m.leaf = None` may be `self.mid.leaf`, `self.mid =
+  m` changes what `self.mid.leaf` is), or to the local it starts from, ends it. A call in
+  between may change the field without Python's typing seeing it, so each read of a narrowed
+  field checks it again (the whole path read again), as SPEC.md 4.3 rows 10 and 11 decide: None
+  by then is CPython's AttributeError where an attribute or a method of it is read
+  (`snakehead::not_none_attr`; `not_none_store` with CPython's text for a store), and a TypeError
+  where it is only passed on or stored (`snakehead::not_none`: `field 'n' of 'C': expected T, got
+  NoneType`); another member is a TypeError (`snakehead::narrowed_member`: `field 'n' of 'C':
+  expected int, got str`). The HIR's `NotNone` carries the use (`Hir.none_use`), which
+  `Check.attribute_read` sets where an attribute is read; the lowering writes the field's name,
+  its class and the members' names (CPython's `__name__`) into the call, and the runtime picks
+  the member held (an object's own class), the text built by one cold function
+  (`detail::narrowed_type_fault`) at the caller's line.
+- An assignment to a field narrows it to the value's type, as mypy does: after `self.kids = []`
+  (a `list[Node] | None` field) or `if self.kids is None: self.kids = []`, `self.kids.append(k)`
+  is accepted, each read checked again as above. The narrowing ends where a test's would: at an
+  assignment to a field of that name, of the local, or in a loop over its back edge. Where paths
+  meet (after an `if`, a `try`), what every path that runs on ends with holds on; an `except`
+  handler and a `finally` start with only what the `try` body cannot have undone.
+- A value narrowed already may be tested again (`a.next = b`, then `if a.next is not None`).
+- An assignment to a field reads its value under what holds before it, so `self.head =
+  self.head.next` after `if self.head is not None` is accepted. An augmented assignment to a
+  narrowed field, `self.count += 1` after `if self.count is None: self.count = 0`, is
+  `self.count = self.count + 1` (the object is a local or self, read once either way), which
+  narrows the field to the result's member; a list narrowed from a union is rejected, since
+  `+=` extends it in place.
+- `==` and `!=` on a union before narrowing, for the unions that may be dict keys (int, str,
+  bool, None and plain Enum members): the other operand converts to the union, and the
+  variants compare the member first, then its value, as CPython finds values of those types
+  equal (`k == 0 or k == "zero"`). A union with members whose values compare equal across
+  types (int and float) is rejected.
+- A local narrowed to some of its members converts to the union of those where it is expected
+  (`snakehead::union_cast`): `x: int | str | None`, after `if x is not None:`, passed as an
+  `int | str`. A field so narrowed is checked again there: another member by then is a TypeError
+  (`field 'v' of 'Box': expected int | str, got NoneType`).
+- `isinstance(x, (A, B))` tests each type and narrows to those members.
+- `print`, `str()`, `repr()` and f-strings show the member it holds, as CPython does; so do
+  containers of unions (`[1, 'two']`).
+- Unions of ints, strs, bools, plain Enum members and None are dict keys and set elements.
+  Members whose values compare equal across types (an int and a float, an IntEnum member and an
+  int) are rejected: the runtime compares the member first.
+- A conditional expression whose branches have different types is a union where one is
+  expected: `n - 1 if n > 0 else None`.
+- Members isinstance could not tell apart are rejected: a class and its subclass, `int` and
+  `bool`, two list types.
+
+## Type aliases
+
+A module-level `Name: TypeAlias = T` (from typing), or an unannotated `Name = T` whose value
+reads as a type by its spelling, names the type `T` in annotations, as mypy reads it
+(`Decl.type_alias`): a subscript of a typing form (`Vec = tuple[float, float]`,
+`Mode = Literal["a", "b"]`, `MaybeShip = Optional[Ship]`) or of a generic class of the module, a
+union of such types, None and names of the builtin types and of the module's classes and
+aliases, or one such name alone (`Target = Ship`). Anything else is a module variable; to make
+an alias of a class another module defines, annotate it with `TypeAlias`. An alias is not a
+value: `Target()` is a compile-time error (call the class itself). Another module imports one
+as any name (`from shapes import Vec`). The statement `type Name = T` (Python 3.12) is not
+parsed yet.
+
+## match statements
+
+`match` (PEP 634) is checked as the if statements it is, so it narrows as mypy narrows and the
+C++ is an `if` chain. `match` and `case` stay ordinary names elsewhere (soft keywords: the lexer
+makes them keywords only where they head a match statement or a case clause); the parser takes
+the whole grammar (tests/parser/cases/match_syntax.py and CPython's own test_patma.py give the
+same tree as CPython's `ast`).
+
+- The subject is evaluated once: a local not bound by any pattern is used as it is (and is what
+  the cases narrow), anything else goes into a hidden local (`snk_h_subject_12_4`). `match a, b:`
+  evaluates each element once and matches the sequence patterns element by element; a tuple
+  subject is taken apart once where a case matches its elements.
+- Patterns, each as its test: a literal (`==`, with `isinstance` first on a union: `case 0` of an
+  `int | str` is `isinstance(v, int) and v == 0`, and an int literal matches a float member as
+  CPython's `==` does); None, True and False (`is`: True and False only of a bool); a capture and
+  the wildcard; a value (`Color.RED`, `module.CONST`); a class pattern (`isinstance` where the
+  subject's type does not decide it, then its fields: positional sub-patterns through a
+  dataclass's `__match_args__`, its fields with its bases' first, or a NamedTuple's, its fields,
+  and keyword ones by field name;
+  `int(x)`, `str()`, `Color(c)` and the other built-in types match the subject itself); a sequence
+  pattern over a list (`len(xs) == n`, or `>= n - 1` with `*rest`, which is a slice) or a tuple
+  (its length is its type's: another length never matches and is rejected); a mapping pattern
+  over a dict (`k in d` for each key, then `d[k]`; `**rest` is a dict comprehension of the other
+  items, in order); `|` alternatives (names bound in them take the value of the first alternative
+  that matched); `as`.
+- A case whose tests need a part of the subject as a local (a nested class pattern, an element
+  tested further) takes it into a hidden one first, named after it (`_start_92_18`).
+- Captures are bound once every test passed, and before the guard runs (CPython binds them
+  first: a name stays bound where the guard then fails). Cases made of tests alone are an
+  `if`/`else if` chain; a case that binds names and has a guard, or takes parts out before
+  testing them, sets a flag (`_matched_12_4`) that the cases after it test (`if (!_matched)`).
+  Where no case before has matched, the subject is narrowed by what the cases before took in
+  full. Definite assignment follows the flag through the paths, so a match whose every case
+  returns needs nothing after it (the C++ gets `snakehead::unreachable()` there).
+- A match whose last case covers what the cases before left of the subject's type (the members
+  of an Enum or a union, True and False) makes that case the chain's `else`, as mypy's
+  exhaustiveness check finds it: no `case _` is needed.
+- Rejected, each with its own message: an irrefutable pattern before other cases, a name bound
+  twice, alternatives binding different names, an alternative that takes parts out (a nested
+  class, sequence or mapping pattern under `|`), a pattern that can never match the subject's
+  type (a sequence pattern of a str or of a tuple of another length, True of an int, a value of
+  another type), positional sub-patterns of a class with no `__match_args__` (only dataclasses
+  and NamedTuples have one here), more of them than it has, an unknown field, two starred names, a built-in
+  type other than those `isinstance` narrows an `Any` to (`tuple()` of an `Any`).
+- A class pattern of a subclass where the subject's type is its base class (`case Circle():` of
+  a `Shape`) is the descriptor's subtype test of "Runtime type information", as `isinstance`;
+  of an `Any` (`tests/cases/match_classes.py`), each class pattern tests the box's tag as
+  `isinstance` does and narrows the subject the same way: `int()` (a bool matches it too, as in
+  CPython, but reading one as an int is a TypeError fault, see Any), `float()`, `bool()`,
+  `str()`, `list()` (a `list[Any]`), `dict()` (a `dict[str, Any]`) and a class; `None`, `True`
+  and `False` test it by identity. Value patterns of an `Any` (`case 0:`) are rejected as `==`
+  on it is: narrow it first.
+
+## Any
+
+`Any` only where it is written (SPEC.md 3.2): `x: Any`, `list[Any]`, `dict[str, Any]`,
+`-> Any`, a field or a parameter of type `Any`. `Any | None` is `Any` (a box holds None too);
+a union of `Any` with other types is rejected.
+
+- **The box.** An `Any` is a `snakehead::Any` (`runtime/include/snakehead/any.hpp`), a value of 16
+  bytes: a tag and a payload. The tag is a `snakehead::Descriptor`, the type identity the collector
+  and `isinstance` already use: null for None, `snakehead::int_type`, `float_type` or `bool_type`
+  for a number (the descriptors `type(x)` gives for one, which no object has), or the heap
+  object's own: `StrObject`'s for a str, `ListObject<Any>`'s for a `list[Any]`,
+  `DictObject<str, Any>`'s for a `dict[str, Any]`, the class's for an object (a subclass's where
+  it is one): the boxed value's own descriptor. The payload is the int64, the double, the bool
+  or the object pointer. The box has
+  a `trace_fields`, so a field, a container element or a cell of type `Any` is traced like any
+  other value; the write barrier shades it as it shades a pointer.
+- **Storing** a value where an `Any` is expected boxes it (`snakehead::box`): None, a bool, an int,
+  a float, a str, a `list[Any]`, a `dict[str, Any]`, an object of a script class (not generic,
+  not a value struct), `T | None` of one, a union of those (the member it holds), a value of a
+  Literal type of ints, strs or bools (as its type's value). A dataclass, a heap NamedTuple and
+  an exception are objects of their class. Other types are rejected, since `isinstance` could
+  not give them back: a `list[int]` (isinstance narrows to `list[Any]`; build the list as a
+  `list[Any]`), a tuple, a set, an Enum member, a function, a generator, a type object, an
+  instance of a generic class, a host class's object, a value struct (a frozen dataclass or a
+  NamedTuple whose fields are all values: a C++ value with no header; its type's descriptor
+  exists, and a box of one, a heap copy tagged with it, is step 2), a Protocol value (an
+  erased `P_of<T>` wrapper, whose descriptor is not the object's class) and a TypedDict (a dict
+  in CPython, where `isinstance(x, dict)` holds, but an object of its own type here). A list or dict
+  literal where an `Any` is expected is a `list[Any]` or `dict[str, Any]`. Boxing allocates
+  nothing: the box is a value, so `@noalloc` code may box, and an object in its function's frame
+  stays there unless the box escapes (the escape analysis follows the object through it).
+- **Narrowing.** `isinstance(x, T)` of an `Any` tests the tag (`snakehead::any_is_int` ...: of a
+  built-in type, the tag's `kind`, so `isinstance(x, list)` holds for a box of any list, as in
+  CPython; `any_is_object<C>` is the descriptor subtype test of "Runtime type information",
+  through the tag's display of ancestors, so a subclass's object narrows to its base) and
+  narrows a local,
+  or a field of a local or self, to `T` where it holds, as for a union: `int`, `float`, `bool`,
+  `str`, `list` (to `list[Any]`), `dict` (to `dict[str, Any]`) or a class. A Protocol or a
+  TypedDict as `T` is rejected, as for any value, and an `Any` where one is expected is
+  rejected too (narrow it to a class first). Where the test fails the value stays an `Any`. A
+  narrowed `Any` reads as its `T` (`snakehead::unbox_int` ...), the tag itself checked again (a
+  `list[Any]` only, by `ListObject<Any>`'s descriptor): a field may
+  have changed since its test (a TypeError, as for unions: `field 'v' of 'Box': expected int,
+  got str`, SPEC.md 4.3 row 10), and `isinstance(True, int)`
+  holds, as in CPython, but a bool read as an int would print as 1 where CPython prints True,
+  so it is a TypeError fault (`tests/expect/any`); test `isinstance(x, bool)` first.
+  `isinstance(x, (A, B))` of an `Any` tests without narrowing.
+- **Using** an `Any` that is not narrowed is an error saying to narrow it: arithmetic,
+  attributes, methods, indexing, calls, iteration, unpacking, truth, `print`, `str()`, f-strings,
+  `==` and `<`, `in`, builtins such as `len()`, `type()`, `hasattr()`, `getattr()` and
+  `setattr()`; and passing it where a concrete type is expected
+  (an argument, a return, an annotated variable, a field): `Any` never flows into a typed place
+  unchecked. mypy accepts all of these; Snakehead is stricter here by design, as if the value were an
+  `object`. Allowed without narrowing: storing it (in a variable, a field, a `list[Any]`, a
+  `dict[str, Any]`), passing it where an `Any` is expected, returning it as `Any`, `x is None`,
+  and `x is obj` with an object (whether the box holds that very object; `is` between two `Any`
+  values is rejected, since CPython's answer for ints and strs depends on its caches).
+- Containers of `Any`: a `list[Any]` appends, indexes, pops, iterates and slices as any list,
+  and a `dict[str, Any]` as any dict; what compares elements (`in`, `index()`, `count()`,
+  `remove()`, `sort()`, `==`) or prints them is rejected until they are narrowed. A
+  `list[int]` is not a `list[Any]` (mypy accepts it there): the elements of a `list[Any]` are
+  boxes.
+- **Overloads.** An implementation may return `Any` under overloads that give an `int`, a
+  `float`, a `bool`, a `str`, a `list[Any]`, a `dict[str, Any]`, a class or `Any`: a call reads
+  the box as the overload's type (`snakehead::unbox_int` ...), its tag checked, so an implementation
+  returning another type than its overload says is a TypeError, as for a union result (with
+  row 10's text here, `expected int, got str`).
+  An overload giving another type (a tuple, `None`...) under an `Any` result is rejected.
+  An `Any` argument picks no overload until it is narrowed: it fits no concrete parameter.
+
+## mypy --strict
+
+Every program Snakehead accepts passes `mypy --strict` (SPEC.md 3.1; `tests/mypy_test.py` checks
+every test program). What strict mypy rejects for implicit `Any`, Snakehead rejects too:
+
+- unannotated functions and parameters are no longer rejected: inference fills their hints
+  (Inference, below), and what it cannot decide is rejected (`tests/rejects/infer_*.py`,
+  `missing_annotation.py`: a function a host may call);
+- bare generic types, `list`, `dict`, `set`, `tuple`, `Callable`, `Iterator`, `Generator`,
+  `Coroutine` and a generic class without arguments (`strict_bare_*.py`);
+- decorators other than the typed ones Snakehead knows (`strict_untyped_decorator.py`);
+- names from modules without types: only the program's own modules, the standard modules Snakehead
+  types and host API stubs can be imported (`strict_untyped_import.py`, `bad_import.py`).
+
+Two gaps were closed with it:
+
+- `# type: ignore` and type comments are rejected: mypy reports an ignore it does not need
+  (`warn_unused_ignores`) and checks a type comment Snakehead never reads (`strict_type_ignore.py`,
+  `strict_type_comment.py`);
+- no implicit re-export (`no_implicit_reexport`): a name a module imports is another module's
+  only when imported as itself (`from m import x as x`, `import m as m`), by `from m import *`,
+  or listed in `__all__` (`tests/rejects/modules/implicit_reexport*.py`).
+
+One more after runtime type information: Snakehead types `getattr(x, "a")` by the attribute, where
+mypy's `getattr` gives `Any`, so returning it (or arithmetic, an attribute, an index or a method
+call on it) from a function whose result is not `Any` is rejected, as `warn_return_any` does
+(`strict_return_getattr.py`); assign it to an annotated variable first.
+
+## Inference
+
+Code written without hints is compiled as if the hints were written (SPEC.md 3.5,
+revision 2). `Infer` runs the checker in an *inference run* (`Implicit.active`), then writes
+the hints it found into the syntax tree, and the checker checks that tree as usual.
+
+- **Implicit templates.** In an inference run an unannotated parameter is a placeholder type and
+  an unannotated function is a template: each call checks its body once for the call's
+  argument types (`Check.template_instance`, memoised on `function(types)`), with a placeholder
+  result that its returns bind (`Types.expect_placeholder`: `T | None` and a nominal base join;
+  int and float do not). Methods (with their override family), constructors (an implicit
+  `__init__` declares the fields), `super().__init__`, function values (a placeholder type per
+  function, a lambda or a nested `def`, each call an instance) and generators (their yields)
+  go the same way. The roots are the templates whose parameters are all written (`main`).
+  A call is typed by its instance's own result, narrower than the signature that joins every
+  call's (`to_base(Sub())` is a `Sub` where `to_base(None)` makes the result `Sub | None`), so
+  an inference run does not reject `x is None` of a value that is never None: the final check,
+  on the written hints, does.
+- **Runs start over.** What a run cannot settle at once it records in `Implicit` and starts
+  again: a recursive call before any return is known (`Implicit.Pending`: the statement is left
+  out, and the next run uses the returns that did not wait), a partial type settled by its first
+  use (`x = None`, `xs = []`, `{}`, `set()`, a parameter whose default is None, an empty container
+  passed where another call gives the type). While a partial type is unsettled, a statement
+  that fails is left out (and its blocks still checked); the first such error is reported if
+  the run ends without settling it.
+- **Hints.** Each function's distinct instances become its forms, tried in order where the final
+  check rejects one inside the function: the join; bare type parameters where the body never
+  inspects the values (`Infer.parametric`); a union where the body narrows the parameter
+  (`isinstance`); constraints, which the checker checks once per constraint (Generics). A
+  function parameter's `Callable` is written in the others' type parameters. Positions share a
+  type parameter only where the body links them (`Infer.linked`).
+- **Aliases in hints** . A type with brackets or `|` (`tuple[float, float]`,
+  `list[...]`, `Ship | None`, `Box[int]`) that one of the module's type aliases stands for
+  exactly is written as the alias, at every level (`list[Vec]`), the first such alias in
+  source order (`Infer.aliases_in`, `Infer.spelled_compound`). Only the aliases the program
+  reaches are declared, so an alias that only a stripped hint used is not written. A type
+  named by one word (`int`, a class, an Enum) is written as that word even where an alias
+  stands for it (`Score: TypeAlias = int`, `Target = Ship`): that alias would otherwise rename
+  every hint of that type in the module.
+- **Before the run**, hints that need no inference are filled: `__eq__(self, other: object) -> bool`,
+  `__str__ -> str`, `__init__ -> None`, and an override's parameters and result from the written
+  (or host stub) method it overrides.
+- **Not compiled:** an unannotated function never called (a warning, D7). An error instead for
+  one in a module without a main guard, which a host may call (R1).
+- `snakehead check --show-inferred` prints each filled signature and hint; `--emit-annotated` prints
+  the source with them written in as text (a test aid);
+  `--write-record FILE` writes the record of them and `--record FILE` reads it (D6: a recorded
+  hint unchanged in the source is inferred again). `tests/infer_test.py` checks the programs of
+  `tests/infer` (written without hints): the `--show-inferred` lines, mypy `--strict` over the
+  annotated source, the same C++ for P and annotated(P) (comments and place-named temporaries
+  aside), the record and the warning; `corpus_test.py` runs them against CPython.
+- A program that leaves no hint out has no inference run: it is checked exactly as before.
+- **`snakehead annotate FILE...`** (`compiler/lib/driver/annotate.ml`) writes the hints: for each def whose
+  header gets one it prints the filled header with the formatter (`Pyfmt.def_header`, the
+  defaults and written hints quoted from the source) in place of the header's lines, and each
+  assignment that gets one with `Pyfmt.simple_stmt`; a comment inside such a header (which the
+  printer would move) makes it insert the hints as text instead. The imports the hints need go
+  after the docstring and the `__future__` imports; where a parameter's, a result's or a type
+  parameter bound's hint names a class of the module's top before that class statement ends
+  (`Infer.needs_future`), `from __future__ import annotations` goes right after the docstring,
+  and the name stays unquoted (CPython before 3.14 evaluates a def's annotations with it); no
+  other line changes. It then writes
+  `snakehead.hints` (the record, beside the project file, else beside the program: the entries of
+  the program's modules made anew, keyed `file::qualname(param)` / `->` / `[]` / `::target`
+  from the record's directory). A second annotate changes nothing: the recorded hints are taken
+  out before the run, inferred again and printed the same. `tests/annotate_test.py`: the round
+  trip on `tests/infer` (mypy `--strict`, the same C++, a second annotate, only hint lines
+  changed), `--check` and `--diff`, and the record (a new call re-infers an unedited recorded
+  hint; an edited hint is fixed).
+- **The build cache.** A module without hints is keyed on the signatures inferred for it, which
+  its callers decide: they are in its C++ and its interface summary, so a call with a new type
+  recompiles it and its importers, and an edit that infers the same signature recompiles it
+  alone (`tests/cache_test.py`). `snakehead.hints` is one of the build's inputs.
+- **Instances reused across runs**. A run is a
+  deterministic function of the records, so run n+1 does what run n did until it first reads a
+  record run n wrote (it diverges there). Each instance records the records it read (the
+  `Implicit.find_*` accessors; with those of the instances checked or reused inside it) and what
+  it left for the code after it: the instances it made, the functions it called, the fields it
+  declared, the classes it finished, and the checker's counters (`Check.record_instance`). Run
+  n+1 replays such an instance instead of checking its body (`Check.reuse_instance`), unless it
+  read a record run n wrote or the run has diverged; its types are carried over by name, as each
+  run declares the classes again. An instance that changed anything else (a generic class's
+  instance, a closure, a function value, a class's flags: `Implicit.touch`, `Check.reuse_mark`)
+  is not recorded. A run that reused anything and ends, or stops at an error, runs once more
+  reusing nothing: the hints and the errors come from a run that checked every instance.
+  `SNAKEHEAD_INFER_RESTART=1` checks the whole program in every run (the mode before), and
+  `tests/reuse_test.py` compares the two over `tests/infer` (with annotate and the record), the
+  hint-stripped corpus and `tests/cases`, and generated programs.
+- **Cost** (`SNAKEHEAD_INFER_STATS=1` prints the runs and the instances reused). A
+  program with R records still takes about R runs; what a run no longer does is check the
+  instances before its divergence point again. Each run still declares the program again and
+  checks the path down to that point (`main`'s body, for one). On a generated program of 80
+  groups (3370 lines; 321 runs: a partial list field, a None field, a partial local and a
+  recursion per group) inference takes 0.74 s against 1.93 s with restarts and 0.08 s for the
+  annotated program checked with its hints fixed (40 groups: 0.17 s against 0.38 s; 20 groups:
+  0.06 s against 0.11 s). The hint-free versions of `tests/corpus/aobench.py` and
+  `tests/corpus/paths.py` take 1 or 2 runs, as long as their annotated originals.
+
+## Structural types
+
+Protocols, NamedTuples, TypedDicts, Literal types and overloads (SPEC.md 3.2).
+Each type-checks as mypy does (`tests/mypy_test.py`) and gives CPython's results
+(`tests/cases/protocols.py`, `named_tuples.py`, `typed_dicts.py`, `literals.py`,
+`overloads.py`). The class kinds are `Hir.ckind`; their C++ is `lower/structural.ml` and
+`lower/protocol_cpp.ml`.
+
+### Protocols
+
+`class Shape(Protocol)` declares attributes (`name: str`) and methods (bodies `...`). A class
+conforms by its members alone, with no inheritance: every attribute is one of its fields of
+the same type (invariant, as mypy has it), every method one of its methods with the same
+parameter types and the same result (or a subclass of a class result). Conformance is checked
+at each use (`Types.conform_error`), and an error names what differs (`its method area is ()
+-> int, where Shape's is () -> float`).
+
+Two C++ shapes, by where the value is:
+
+- **A parameter of a module function** makes the function a template: `def describe(s:
+  Shape)` is declared as if it were `def describe[Shape_s: Shape](s: Shape_s)` (`Decl.
+  protocol_params`), and the C++ is `template <Shape_protocol Shape_s> snakehead::str
+  describe(Shape_s s)`. A call instantiates it with the argument's class (`describe<Square*>`):
+  `s->area()` calls `Square::area` directly, with no allocation and no virtual call, which the
+  C++ compiler can inline. The concept `Shape_protocol` (`requires(T x, double a1) {
+  x->area(); x->scale(a1); x->name; }`) documents the members and gives a readable C++ error
+  if the checker and the C++ ever disagree. Cost: one instance per class the function is
+  called with (code size), as for any generic function.
+- **A stored value** (a local or a field declared as the Protocol, a list element, a return
+  value, a method's parameter, a parameter with a default, a generator's) is type-erased: the
+  Protocol is an abstract struct `Shape : snakehead::Object` with a pure virtual function per
+  method and a reference per attribute; `Shape_of<T> final : Shape` holds the object (`T
+  obj`, traced) and forwards each function (`double area() override { return obj->area();
+  }`), its attribute references bound to the object's own fields in its constructor, so a
+  read or an assignment through the Protocol reads or writes the object's field. Converting
+  to the Protocol is `snakehead::make<Shape_of<Square*>>(sq)` (`Types.erase`), an ordinary
+  constructor call to the analyses: an allocation (the effects report and `@noalloc` see
+  it), and an allocation site the escape analysis may put in the frame when the wrapper does
+  not leave its function (the object it holds is taken as escaping, conservatively). Cost:
+  one small heap object per conversion (8 bytes of vtable, 8 per attribute, 8 for the object)
+  and a virtual call per method call.
+
+A template's parameter stored as the Protocol is wrapped too (`Shape_of<Shape_s>`); an erased
+value passed to a template instantiates it with `Shape*`. A Protocol whose members another
+has conforms to it (an erased value converts by wrapping again). Every class a conformance
+check accepts becomes an implementation of the Protocol's methods (`moverrides`), so a call
+through the Protocol may raise what any of them raises, may fault where one may, may
+allocate where one may, and its arguments escape where one keeps them; an implementation
+may raise what the Protocol method does not declare (a Protocol declares nothing).
+
+Not yet: generic Protocols (`class SupportsLess[T](Protocol)`), Protocol dunder methods,
+methods with defaults, properties; a value struct (a frozen dataclass or NamedTuple of
+values) or a host class as a conformer; explicit inheritance from a Protocol. `isinstance(x,
+P)` and `@runtime_checkable` are rejected: conformance is static. A closed-world runtime check
+(the classes that conform to P, which `conform_error` decides, as a membership on
+`snakehead::Descriptor`) is the hook the RTTI work can fill.
+
+### NamedTuple
+
+`class Point(NamedTuple)` is a frozen dataclass (`cls.dataclass`, `frozen`): a value struct
+when every field is a value, an immutable heap object otherwise. It adds a tuple's behaviour:
+
+- `p[0]`, `p[-1]` by a constant index read the field; `a, b = p` and `for a, b in points`
+  unpack it through `as_tuple_(p)`, a free function next to it giving a `std::pair` or
+  `std::tuple`; `len(p)` is its number of fields.
+- `==` is the dataclass `eq_`; `<`, `<=`, `>`, `>=` are the methods `lt_`, `le_`, `gt_`,
+  `ge_` (generated only where used): the first field that differs decides, as in tuple
+  comparison. For fields of ints, floats, strs and bools: a float compares by value (SPEC.md 4.3
+  row 8; CPython takes the same nan object as equal to itself first).
+- It is a dict key and a set element when its fields are ints, strs, bools or Enums:
+  `hash_key` and `key_equal` of its `as_tuple_`.
+- Its repr is the dataclass's, `Point(x=1, y=2)`, which is CPython's; `p._replace(y=3)` makes
+  a new one of `p`'s other fields.
+- Of the @dataclass options it keeps the defaults (`eq`, `repr`), never `order` or the
+  generated `__hash__` (`dorder`, `dhash` false): its tuple order and tuple hash above stand
+  in for them, also where it is a field of an ordered or hashed dataclass. A field takes a
+  plain default only (no `field()`, `InitVar`, `KW_ONLY` or `ClassVar`), and
+  `dataclasses.replace()` and the other module functions reject it, as CPython does.
+
+A NamedTuple where a plain tuple is expected is rejected although mypy allows it: CPython
+keeps the object a NamedTuple, which prints as one, where a compiled `std::pair` would print
+as `(1, 2)`. Not yet: `_asdict`, `_make`, `_fields`, iteration, slicing, sorting a list of
+them, inheritance.
+
+### TypedDict
+
+`class Movie(TypedDict)` with `total=False`, `Required[T]` and `NotRequired[T]` is a heap
+object (a dict is shared: `alias = m; alias["k"] = v` changes `m`), its keys fields, plus
+`snakehead::KeyOrder<N> keys_`: the keys it has, in the order they were added, which is what
+CPython's dict keeps and prints.
+
+- It is made from a dict literal where a `Movie` is expected (`m: Movie = {"title": "x"}`, an
+  argument, a return value, a `==` operand) or from keyword arguments, every required key
+  given: `snakehead::make<Movie>(snakehead::KeyOrder<2>{0}, title, snakehead::Int{})`, the keys in the
+  order the literal evaluates them, a missing key's field empty.
+- `d["k"]` of a required key is the field; of a key that is not required it is
+  `snakehead::key_check(d, 1, "'year'")->year`, a KeyError fault where the key is missing (at the
+  caller's line). `d["k"] = v` adds a missing key last (`snakehead::key_add`); `"k" in d`,
+  `d.get("k")`, `d.get("k", default)`, `len(d)` and `del d["k"]` (a key that is not required)
+  as CPython's. Keys are str literals: each has its own type.
+- Printing shows the dict, `{'title': 'x', 'year': 1}`, in the order of its keys; `==`
+  compares as dicts (the same keys, equal values).
+
+Not yet: other dict methods (`keys()`, `items()`, `update()`...), iteration, a TypedDict where
+a `dict` or `Mapping` is expected (mypy rejects the first), the functional syntax,
+inheritance.
+
+### Literal
+
+`Literal["a", "b"]`, `Literal[1, 2]`, `Literal[True]`, `Literal[Color.RED]` (one type each)
+are storage types, as fixed-width types are (`TLiteral`): C++ holds the underlying type, and a
+value of a Literal type reads as it (`Widen`). A constant, or a value of a Literal type of some
+of the values, fits; `Literal['a'] | Literal['b']` is one Literal; `Mode = Literal[...]` is a
+type alias.
+
+A local of a Literal type, or of an Enum type (an Enum is the Literal of its members, as mypy
+reads it), narrows by `x == v`, `x is Member`, `x in (a, b)` (a tuple of constants, which
+compiles as `x == a or x == b`) and, where it does not hold, `x not in (a, b)`. `assert_never(x)`
+accepts a value with nothing left and is an AssertionError fault if it ever runs; the
+definite-return check takes it as the end of the path. `match` is not in the subset yet.
+
+A field (or a field path, `self.cfg.mode`) of a Literal or Enum type narrows by `==`, `!=`
+and `in` a tuple of constants (with its `else`), as a local does (item 3); `not in`
+narrows only in its `else`, as for a local. Nothing reads such a field again: it is held as
+its value, so the narrowing holds only while no code of the program's may have run between the
+test and the read, as decided for the item ("no assignment or call between the test
+and the use"). Two rules give that (`Narrow`):
+
+- **Between units.** A unit is a simple statement, or the head of a compound one (an `if`'s
+  or `while`'s test, a `with`'s manager, a `for`'s iterable, a `match`'s subject). Once a
+  unit is checked, its whole HIR is searched (through `Hir.children`, whatever wraps a node)
+  for what may run code of the program's: a call of a function, a method or a function value;
+  a built-in that writes shared state (`xs.append(n)`) or is given an object (`print(obj)` runs
+  `__str__`, `d[k]` runs `__hash__`); an operator, comparison, truth test, index or f-string
+  on an object; a comprehension; a `yield`, `await`, `raise`, `super().__init__`. If it holds
+  any, `Narrow.code_ran` counts one. Every statement kind is named too (`stmt_own_code`):
+  `v += h` with a written `__add__` has no operator node, but its statement counts. A
+  narrowing remembers the count when it is made, and a read finds it only while the count is
+  still that. In a test `a and b`, a narrowing from `a` does not hold past a later operand that
+  may run code.
+- **Along paths.** The count only goes up along a path of execution, and where paths meet it
+  is the largest of theirs. A compound statement's blocks are met after its head; an `if`'s
+  else branch starts from the count before its body; after the `if`, the count is the
+  branch's that runs on (the larger, if both do). That is sound because an exit is an edge to
+  its targets, not a dead end: each enclosing `try` (and `with`, whose `__exit__` may swallow an
+  exception) keeps the largest count that reached its handlers and its `finally`, each enclosing
+  loop the largest that reached its exit and its next pass (`Narrow.frames`). A `raise`, and
+  any code that may raise (whatever counts), reaches every enclosing `try`'s handlers and
+  `finally`; a `return` every `finally`; a `break` or `continue` the `finally` clauses up to its
+  loop, then the loop. A handler starts from the largest of the `try` body's start, its end and
+  what reached the handlers; a `finally` from everything that reaches it; the code after a `try`
+  from the paths that fall out of it (after a `finally`, from the `finally`'s end, which is
+  checked once for every way in). A `with` counts once before its body (`__enter__`), joins
+  what left the body, and counts once after it (`__exit__`). A loop's body, and a `while`'s
+  test, start from "anything may have run" (a count above any before), and after the loop the
+  count joins its exits and next passes.
+- **Within the read's own unit.** The checker does not take a unit in the order it runs (a
+  binary operator's right operand first, an assignment's target before its value), so a read is
+  narrowed only if nothing in its unit's source may run code, except an operation the read is
+  an operand of whose own code runs after its operands: a call of a function or method, an
+  operator, an index, one comparison, a display, a formatted value, a built-in whose other
+  arguments are plain values (`print(label(t.mode))`). This looks at the source, so the order
+  the checker takes it in does not matter. Plain values are those whose operations run no code
+  of the program's: ints, floats, bools, strs, Literals, Enum members, containers of them, and
+  what a built-in makes of them (`len(xs)`, `str(n)`).
+
+So `print("text")` and `n = len(xs)` (a list of ints) end nothing. A loop ends these
+narrowings: its body starts without those from outside it (a call in one pass runs before the
+next pass's reads), and none from before the loop holds after it, even if the loop runs no
+code. An assignment to a field of that name ends them as for any field.
+
+Why nothing else can run code between the test and the read: code runs only where the HIR
+has a node for it (the expression constructors `runs_code` names, one by one) or where a
+statement runs it by itself (the statement constructors `stmt_own_code` names: `__enter__`
+and `__exit__`, a generator resumed by a `for`, an augmented assignment's operator, a raise,
+a yield); `__del__` is not supported, and a finalizer runs only host code. Between units the
+count sees every such node, and carries it along every path, exits included, to wherever
+execution may continue; within a unit the source rule refuses every node that may run before
+the read.
+
+Not yet: a Literal in a union with other types (`Literal["a"] | None`), `Literal[None]`,
+mixed types, a `match` on a field (its subject is a hidden local, which narrows; the field does
+not), a read after an `if`/`elif` chain whose branches that leave narrow it to one value (a
+local's narrowing does not get there either).
+
+### Overloads
+
+`@overload` defs before an implementation (`Context.overloads`, by the implementation's key).
+Each overload's parameters are the implementation's by name, of types it accepts (an overload's
+`...` default means the implementation's default), and its result is the implementation's or
+part of it. A call checks its arguments once, then takes the first overload that accepts them,
+as mypy does, which gives the call's type. The call is the implementation's: the arguments are
+converted to its parameters (`int` to `int | str`), and the result from its type to the
+overload's: `snakehead::overload_member<0>(double_(...))` for a member of its union,
+`snakehead::overload_not_none(find(...))` for an object that may be None, `snakehead::overload_cast` for a
+smaller union, each given the function's name and the types' names. An implementation returning
+another member than its overload says is a TypeError, which CPython would not notice (SPEC.md 4.3
+row 12): `pick() returned str, but the overload chosen for this call gives int`.
+
+Not yet: overloaded methods, generic overloads, an overloaded function as a value, an argument
+that needs the type expected to be checked (a lambda, an empty literal).

@@ -1,0 +1,636 @@
+# The language: classes
+
+Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md).
+
+## Classes
+
+- A method defined twice in one class body (two `def m` with no `@overload`) is a compile
+  error at the second, which names the first's line (`Decl`, as the class is declared): CPython
+  keeps the later def, mypy --strict rejects it (`no-redef`), and C++ cannot declare the member
+  twice (before this check the generated C++ failed to compile). An Enum's methods had the
+  check already. A module's function defined twice at its top level is rejected the same way
+  (`Decl.module_shape`), where the later def used to win as in CPython: mypy --strict rejects
+  it, and the compiler rejects what mypy --strict rejects (SPEC.md 3.1).
+- `a is b` and `a is not b` of two objects (of script or host classes, either maybe None) test
+  that they are the same object (`snakehead::same_object`, the pointers compared; `__eq__` is
+  not called), as CPython does. Between classes neither of which derives from the other it is
+  rejected (always False; mypy --strict rejects it too); on a frozen dataclass of values (a
+  value struct, which has no identity of its own) too, and between lists, dicts, sets, a
+  TypedDict or a Protocol value it is not supported yet.
+- Two-phase construction (SPEC.md 4.2): every class with an `__init__`, its own or the one
+  a dataclass generates (`__post_init__` included), is allocated whole and its `__init__` then
+  runs as the member `init_` on the finished object (`snakehead::init(snakehead::make<Grid>(), w, h)`;
+  `snakehead::init(grid_obj.make(), w, h)` for one in its function's frame). There is no C++
+  constructor and no member or base initialiser: the fields are assigned in `init_`, in the
+  order `__init__` assigns them. The caller checks `init_` as any call that can raise; the
+  object a raising `__init__` leaves is garbage. A class without an `__init__` of its own
+  inherits its base's `init_`; one with none anywhere is `snakehead::make<T>()` alone.
+  - The object has its own class's C++ dynamic type (and its type, SPEC.md 5.2 A1) before any
+    `__init__` runs, so a method a subclass overrides, called while a base's `__init__` runs,
+    runs the override as CPython runs it: on `self`, through a function `self` is passed to, a
+    closure capturing `self`, an implicit dunder call (`str(self)`) or `__post_init__`
+    (`tests/cases/init_dispatch.py`). In a C++ constructor the object would have the base's
+    dynamic type and every virtual call the base's version.
+  - The rule has no exception and no trigger analysis: a class whose `__init__` only sets
+    fields is made the same way (one more inlined call per object).
+  - A field may then be read before it is set: one a subclass's `__init__` assigns after
+    `super().__init__()`, where the base's construction lets `self` be seen (a method called on
+    it, `self` passed on or stored, a dataclass's `__post_init__`), can be read by an override
+    the base's `__init__` calls, or, when the base's `__init__` raised after storing `self`, by
+    the code that caught the exception; one assigned after a `return` may never be set. Within
+    one class the checker rules it out (`Decl.init_shape`). Such a field is in its class's
+    `maybe_unset` (`Unset.classes`, `compiler/lib/semantic/unset.ml`) and has a bit in the class's
+    `fields_set_`: a write sets it (`snakehead::set_field(this, &Child::late, &Child::fields_set_,
+    0) = 1`, and a reflective `setattr` too), a read checks it (`snakehead::get_field(o,
+    &Child::late, &Child::fields_set_, 0, "late")`: CPython's AttributeError, `'Child' object
+    has no attribute 'late'`, as a fault at the read), and the effects count that read as a
+    possible fault (`tests/cases/init_late_fields.py`, `tests/expect/init/`). Every other field
+    is read and written directly. Past 64 such fields in one class, `fields_set_` is an array
+    of 64-bit words, `std::uint64_t fields_set_[W]`, bit i being word i / 64's bit i % 64
+    (decision 4; `Hir.set_words`, `tests/cases/super_init_skipped_wide.py` with 130
+    and 70 of them): the runtime's `get_field`, `field_is_set` and `set_field` are generic over
+    the member's type, so the call sites are the same, and `<f>_set_bit_()` and the reflection
+    tables name the word that holds the bit. A class with 64 or fewer has one `std::uint64_t`.
+  - Two such reads in one expression are evaluated in Python's order, left to right (item
+    6, decision t12a; `tests/expect/init/checked_order.py`, `checked_order_args.py`): an
+    operand that reads through a bit, with a later operand that does too, becomes a temporary
+    (`Lexpr.seq_k`, `Cpp_shape.seq_needs_pre`, `Effects.has_checked_read`), and so does a
+    method's receiver before such arguments and an augmented assignment's target before such a
+    value. So the AttributeError names the field CPython names. This is for checked reads only:
+    other faults keep the general rule (an operand that can fault is ordered against operands
+    with effects, not against other faults), so of two other faults in one expression either
+    may be the one reported.
+  - Value structs (frozen dataclasses of value fields, value NamedTuples) are aggregates built
+    with braces: no class derives from one, it has no virtual methods, and `__post_init__` in a
+    frozen dataclass is not supported yet (it would run as an `init_` of its own then). Host
+    code making an object of a script class makes it in two phases too
+    (`tests/hosts/reentry/reentry_run.cpp`): `snakehead::make<T>()` of a class with an `init_` gives a
+    `snakehead::unbuilt<T>`, which converts to nothing and which only `snakehead::init` takes, so host
+    code cannot skip the `__init__` (`T* x = snakehead::make<T>();` does not compile). A script
+    class deriving from a host class is allocated with the host class's default constructor
+    (its `super().__init__()` takes no arguments) and runs its own `__init__` as `init_`.
+- `super().m(args)` in a method (a generator method too) calls the method `m` the base classes
+  give (the nearest above the class), on `self`, as itself: the C++ call names the class that
+  defines it (`Entity::update(dt)`, the callee `Hir.Super`), so no override is called, as
+  CPython's `super()` looks past the class; the analyses take that one method, not its
+  overrides. A dunder method of the base's own works too (`super().__str__()`). Rejected:
+  `super()` in a nested function or a lambda (CPython raises `RuntimeError`), a method no base
+  defines (CPython's `AttributeError`), and, not yet, a host class's method or property, a
+  generic method, and a method without hints.
+- `super().__init__(args)` calls the base class's `__init__`: the base's `init_` on `self`,
+  where the call is (`Grid::init_(side, side)`), so statements and fields may come before it
+  and its arguments may use `self`. Called once at the top level of a subclass's `__init__`, it
+  gives every object the base's fields; twice at the top level is rejected.
+  - Under an `if`, a loop, a `with`, a `try` or a `match`, after a `return` that may run
+    first, or not at all (item 6; `tests/cases/super_init_skipped.py`,
+    `super_init_branches.py`, `super_init_skipped_reads.py`, `tests/expect/init/`), the base's
+    `__init__` may not run: the base and the classes above it are `init_skipped`
+    (`Decl.base_init_shape`). Every field of such a class may be read before it is set, so all
+    of them are in its `maybe_unset` and go through the same bits as a late field (above):
+    default-initialised (zero, as the cell is), set by a write
+    (`snakehead::set_field(this, &Base::n, &Base::fields_set_, 0) = n`), checked by a read
+    (`'Never' object has no attribute 'n'`). The bits are each object's own, so an object whose
+    `__init__` ran reads as any other:
+    - `hasattr(x, "n")` is the bit (`HasField`, `snakehead::field_is_set`), and `getattr(x, "n", d)`
+      the default where it is not set. Where the field is always set, those tests are left out
+      of the C++;
+    - a class pattern on the field (`case Base(n=0)`, `case Base(n=m)`) tests the bit before the
+      sub-pattern and does not match where it is not set, so matching goes on with the next case,
+      as CPython's missing attribute (`tests/cases/super_init_skipped_pattern.py`).
+      The narrowing stays sound: such a pattern covers no member of the subject's type, so the
+      cases after it do not take its class test as failed (`case Say(n=m)` then `case int()` on a
+      `Say | int`: a Say without n is still a Say there), and it is never the last case that
+      becomes the match's `else`. The checker decides where it checks the match
+      (`Check.pattern_field_may_be_unset`: the class that declares the field is `init_skipped`,
+      or the field is a late one, from the `__init__`s of its chain); a subclass in a module
+      checked after it that makes the field possibly unset after all is rejected
+      (`Unset.pattern_reads`);
+    - reflection answers from the bit too: `hasattr` False, `getattr` CPython's AttributeError
+      (or the default), `setattr` sets it. `vars()` of an object of a class that is not
+      `complete` (`DescFlags::complete` clear) lists the fields set on that object,
+      from their bits (`tests/cases/super_init_skipped_vars.py`), in the order
+      they were first set on that object (Reflection, the `vars()` order). So does a class with
+      a late field (`tests/cases/reflect_late_field_vars.py`), where it
+      used to fault (4.4);
+    - bound to a Protocol (stored as one, `P_of[T]`, or passed to a function's Protocol
+      parameter, a template of the class), as CPython allows (decision 6;
+      `tests/cases/super_init_skipped_protocol.py`, `tests/expect/init/protocol_unset_*.py`):
+      the Protocol's attribute that names such a field is read through the bit. Which
+      attributes are is `Unset.protocol_bindings` (`Hir.proto_checked`): a binding of a class
+      whose field may not be set, or of a Protocol value whose attribute is checked, to a fixed
+      point. Only those Protocols pay. For each such attribute the Protocol's C++ has a function
+      `P_n_(o)`, a template over the conforming type, that gives the field with its
+      `snakehead::SetBit` (the word, the bit, the object): a class gives its own (`n_set_bit_()`, a
+      member only of the class that declares a field a Protocol reads, `Hir.bits_exposed`), an
+      erased value the one it holds, any other type none (a null word, so the test folds away).
+      The erased Protocol struct holds that `SetBit` beside the attribute's reference, filled in
+      by `P_of<T>`'s constructor. A read is `snakehead::proto_get(P_n_(o), "n")` (CPython's
+      AttributeError, `'Lazy' object has no attribute 'n'`, at the read), a write
+      `snakehead::proto_set(P_n_(o)) = v` (sets the bit). An ordinary Protocol, and an attribute no
+      such class is bound to, is read as before (the reference, or the plain member in the
+      template). A late field seen through a Protocol is read the same way.
+    - a dataclass above such a subclass (decision 3;
+      `tests/cases/super_init_skipped_dataclass.py`, `super_init_skipped_class_default.py`,
+      `tests/expect/init/dataclass_*_unset.py`): its fields have bits, which its generated
+      `__init__` sets (`snakehead::set_field`), and its generated `__repr__` and `__eq__` test them
+      first (`snakehead::require_set`) in CPython's order of reads: `__repr__` its fields in order,
+      `__eq__` field by field on both objects after `self is other`, as CPython 3.14 (the
+      reference: the decision) compares. (3.12 built both tuples
+      first, with no identity test: it named another field where both objects lack fields, and
+      raised for `x == x` with a field not set, which is True on 3.14 and here.) A field an
+      object has not set reads as the class attribute CPython 3.14 finds on the object's own
+      class and then its bases, whatever the static type (`tests/cases/super_init_skipped_class_default_mro.py`
+      probes each shape): a dataclass that declares the field in its own body with a constant
+      default (`init=False` with `default=` too) gives that default; a slots=True dataclass that
+      lists the field gives none (its slot descriptor takes the name, inherited fields included);
+      a redeclaration without a default or with a `default_factory`, an inherited field and a
+      plain class give nothing of their own, so the class above decides (`Hir.default_decision`,
+      `Hir.class_default_of`); a `ClassVar` of a field's name is rejected. A field some class of
+      the program gives a default (`Hir.defaultable`) has, beside its set bit, a default bit in
+      the same array (`fields_set_`, its words after the set words, `Hir.default_words`). The
+      C++ constructor of each class whose answer differs from its base's stores its default in
+      the member and sets the bit, or clears it (a slots class), and runs after its bases', so
+      an object holds its own class's answer from allocation: the object's class decides, at no
+      cost on the read of a set field (the set bit is tested first; the default word is read only
+      where it is clear) (`snakehead::get_field_d`,
+      `field_is_readable`, `touch_field` for `+=`, `require_readable` in the generated methods,
+      a Protocol's `SetBit::defaults`, reflection's `Member::default_words`). `hasattr` is the
+      two bits, a class pattern tests them, and `vars()` reads only the set bit. A class with no
+      such field, and a field no class gives a default, are as before. A field outside
+      `__init__` with a constant default (`field(init=False, default=...)`) is not assigned by
+      CPython's generated `__init__`, so neither does the compiled one where it has a bit
+      (`Unset.class_attribute_only`): it is in `vars()` once `__post_init__` or a later write sets
+      it. Such fields get bits in every dataclass of a chain that keeps an order record (Reflection,
+      the `vars()` order); a dataclass in a chain without set bits still lists them from the
+      start, as before.
+      A `default_factory` field has no class attribute and is tested as any other.
+      The fault of such a test is reported at the program's line that called the method, as
+      CPython's traceback ends there, its generated methods having no line of the program:
+      `snakehead::detail::unset_fault_in_caller` walks the stack (glibc `backtrace`,
+      `CaptureStackBackTrace`) to the first frame, inline frames included, that the source map
+      places in the program's code (`program_line`): runtime templates (`to_text`), object's
+      `__str__` and `__format__` (`print(x)`, `str(x)`, f-strings) and other generated methods (a
+      field's `__repr__` or `__eq__` inside a dataclass's) are passed. Generated methods are
+      marked by a `g <C++ line>` record in the source map (`Decls.generated_method`), which reads
+      as the record before it (the class's line) for any other report. On WebAssembly, where the
+      runtime cannot read return addresses, the fault's location lists the offset of every frame
+      outside the runtime (`wasm_all_frames`), and the driver's rewriting (`Driver.Wasm`,
+      `snakehead run` and `snakehead symbolize`) takes the first frame, inline frames included, that is
+      not in a `g` region (`compiler/tests/wasm/symbolize_test.ml`). Checked with clang 18 (modules and
+      the header form) and GCC 13 on Linux, clang 18 and MSVC on Windows, and Emscripten 7. Ordering and hashing of a dataclass with subclasses are
+      not supported, so they need no check.
+- `__post_init__` of a dataclass runs after the fields are set, as the generated `__init__`
+  calls it.
+- `==` and `!=` between instances of one dataclass compare their fields, as the generated
+  `__eq__` does (the same object first, so a nan field equals itself): numbers, bools, strs,
+  Enums, other dataclasses, lists, dicts and tuples element by element, sets by
+  their elements, `T | None`, unions
+  (the member held; a union whose members' values can equal across members, such as
+  `int | float`, is rejected), and other objects by identity (their default `__eq__`), through
+  the runtime's `snakehead::py_eq`. The C++ is an `eq_` member. `in`, `index()`, `count()` and
+  `remove()` on a list of dataclasses compare the same way (`snakehead::py_contains` and the like).
+- Dataclasses (`tests/cases/dataclass_fields.py`, `dataclass_inheritance.py`,
+  `dataclass_compare.py`, `dataclass_phases.py`):
+  - `dataclasses.field()` with `default=`, `default_factory=`, `init=`, `repr=`, `compare=`,
+    `hash=` and `kw_only=`. A factory is `list`, `dict`, `set`, a class, a function or a
+    lambda without parameters; it makes a new value for each object. For a field in
+    `__init__`, the value is made where a call leaves the argument out, after the arguments
+    given (`snakehead::make<Inventory>(snakehead::list<Item*>(), ...)`), as CPython's
+    `__init__` calls it after taking them; a field outside `__init__` (`init=False`) is set by
+    the constructor, from its default or from a factory that builds a literal only (an empty
+    `list`, `dict` or `set`, a lambda giving a literal). The effects and escape analyses see
+    the factory's value where it is made: a factory allocates. A mutable default
+    (`xs: list[int] = []`) is CPython's ValueError, rejected; so are `default=` with
+    `default_factory=` and a field with `init=False` and no default. `metadata=` is a dict
+    literal of constants (Reflection).
+  - `@dataclass(eq=, order=, frozen=, unsafe_hash=, repr=, kw_only=)`. `slots=True` and
+    `match_args=` are accepted and change nothing: `__slots__` only stops attributes outside
+    the fields from being added, which the subset never does, and there is no `match`.
+    `init=False` generates no `__init__`; the class writes its own, which the checker and the
+    lowering handle as any class's (`cls.dnoinit`; no `dinit`), and the generated `repr`/`eq`/
+    ordering and `fields()` still see the fields. Without its own `__init__` it is rejected
+    (CPython would give object's constructor, which leaves every field unset).
+    `order=True` gives `< <= > >=` (members `lt_`, `le_`, `gt_`,
+    `ge_`), the fields compared as a tuple: the first that differs by `==` decides, all equal
+    gives `<=` and `>=`; fields of ints, floats, bools, strs, fixed-width numbers, IntEnums and
+    other ordered dataclasses. `eq=False` keeps object identity for `==`.
+  - Keyword-only fields (`kw_only=True` on the class or the field, or after `_: KW_ONLY`)
+    come last in `__init__` and take no positional argument; CPython's rule that a field
+    without a default may not follow one with a default holds for the others, inherited
+    fields included.
+  - `InitVar[T]` fields are parameters of `__init__` passed to
+    `__post_init__(self, x: T) -> None` in order, and are not stored; `ClassVar[T] = constant`
+    (int, float, bool, Enum, fixed-width; in ordinary classes too) is a `static constexpr`
+    member, read as `C.X`, `self.X` or `obj.X`, never assigned.
+  - Inheritance: a dataclass deriving from a dataclass has its base's fields first; a field
+    redefined (of the same type) keeps its place with its new default and options. Between
+    them, or above them, may be ordinary classes without an `__init__` (the generated
+    `__init__` would not call one: rejected). An ordinary class deriving from a dataclass
+    inherits its `__init__` (its `init_`), or calls it with `super().__init__(...)` from its
+    own. A dataclass's `init_` sets every field, its bases' too, and then calls
+    `__post_init__`, so `__post_init__` runs once, the object's own class's.
+    `repr_` and `eq_` are virtual there and go by the object's class: the name printed is the
+    object's own class's (`type->name`), and `==` holds only between objects of one class, as
+    CPython compares classes first. A frozen dataclass (a value struct) neither derives nor is
+    derived from yet.
+  - Hashing: a dataclass with `eq` and `frozen` (or `unsafe_hash=True`) and no `__hash__` of
+    its own hashes the fields `__eq__` compares (or those with `hash=True`) as CPython's tuple
+    of them would agree: it is a dict key and set element (`hash_key` beside the class calls
+    `snakehead::hash_fields`), and `in` on such a set or dict works. Its fields must be ints, strs,
+    bools, Enums or objects hashable themselves; a float field is rejected yet (CPython finds
+    a nan only as the same object). An explicit `__hash__` with `unsafe_hash=True` is
+    CPython's TypeError.
+  - `replace(obj, **changes)` checks the keywords against the fields in `__init__` (a field
+    with `init=False` is CPython's ValueError, as is a missing InitVar without a default) and
+    makes a new object of the static type; the object must be a variable, of a class without
+    subclasses. `astuple(obj)` gives a typed tuple of the fields (a nested dataclass a nested
+    tuple); fields that `astuple` would copy deeply (lists, dicts, other objects) are
+    rejected yet. `asdict(obj)` is supported only where every field has one type (int, float,
+    bool, str, an Enum): its result is a `dict[str, T]`; a dataclass of fields of several
+    types would need a dict of mixed values, which the subset has no type for, and is
+    rejected with that reason. `fields()` reads the class's member table (Reflection).
+- `__eq__` and `__hash__` of one's own: `def __eq__(self, other: object) -> bool` (mypy wants
+  `object`; `==` only compares the class with itself, so `other` is of the class there,
+  `isinstance(other, C)` is true and `NotImplemented` reads as False) and
+  `def __hash__(self) -> int`. With `__hash__` objects are dict keys and set elements
+  (`hash_key` and `key_equal` beside the class). Neither may raise.
+- A frozen dataclass without a `__hash__` of its own is a dict key and a set element by its
+  fields, as the `__hash__` `@dataclass(frozen=True)` makes: `hash_key`, `key_equal` (its
+  `eq_`) and `check_key` (a nan field faults, as a nan key does) beside the class, written for
+  the classes some key or element type reaches (`cls.hashed`).
+- `__str__`, `__repr__` and `__format__` of one's own (`def __str__(self) -> str`,
+  `def __format__(self, spec: str) -> str`), in frozen value dataclasses too: `print`, `str()`
+  and `%s` call `__str__`, f-string `{x}` and `format(x)` call `__format__` (with the spec,
+  `""` for none), `repr()`, `!r` and containers `__repr__`.
+- **One virtual family** (option (a)): as in CPython, where `object.__str__`
+  calls `__repr__` and `object.__format__` is `str(self)` for an empty spec, the three are
+  virtual methods of the class that first defines one of them, whatever the declared type.
+  `Decl.text_defaults` gives a class two defaults, kept as method records in no method list
+  (`Hir.cls.dstr`, `dfmt`, like a dataclass's `dinit`): the default `__str__` on the class
+  that first defines `__repr__` (or generates one) with no `__str__` above, and the default
+  `__format__` on the topmost class that defines any of the three without `__format__`. A
+  subclass's `__str__` or `__format__` overrides them (`Decl.overrides` makes them virtual),
+  and `Hir.str_method` / `format_method` give what a call reaches: the class's own or
+  inherited method, else the default. `print(x)`, `str(x)`, f-strings and `format()` call
+  them (`Builtins.via_str`, `via_format`); their C++ (`str_() { return repr_(); }`,
+  `format_(snakehead::str) { return str_(); }`) is written once something calls them
+  (`dstr_used`, `dfmt_used`; a dataclass's `repr_` is then generated too). A default
+  `__str__` counts as `repr()` for the evaluation order, a default `__format__` as its
+  `__str__`; a virtual call as any override. A class deriving from a built-in (an exception,
+  whose `__str__` is `BaseException`'s) or a host class, a frozen dataclass (a value struct,
+  with no virtual methods), a NamedTuple and a TypedDict get no defaults; an Enum with
+  members has no subclasses, so its own `__str__` and `__repr__` are all there is.
+- A `T | None` of an object type prints as `None` or as the object's `__str__`, alone (`print`,
+  `str()`, f-strings), and as its repr as a dataclass's field
+  (`@dataclass class T: parent: "T | None" = None` shows `T(v=2, parent=T(v=1, parent=None))`)
+  and in containers. A union holding objects prints them by `__str__` too. The runtime
+  makes that text (`snakehead::str_text`, which `print`, `snakehead::format` and the generated
+  `union_text_` call: the object's `str_()` where its class has one, else its repr), so no
+  check for a user exception follows it: an `__str__` that may raise there (one of a subclass
+  too) is rejected, and so is formatting such a value whose class (or a subclass) has a
+  `__format__` of its own, which the runtime does not call (`Effects.runtime_text`, checked
+  over the whole program).
+- Tuples print as CPython prints them (`(1, 'a')`, `(7,)`), and so do frozen value dataclasses.
+
+## Runtime type information
+
+C++ RTTI is off (`-fno-rtti`, `/GR-`; SPEC.md 6). Snakehead's runtime type information is the
+`snakehead::Descriptor` of an object's type (`runtime/include/snakehead/core.hpp`), behind the extension
+pointer of the `snakehead::gc::Type` every heap object's header points to.
+
+**Which types script code sees**:
+a type is visible to
+script code exactly when its `snakehead::gc::Type`'s extension pointer is set, to its descriptor. The
+compiler sets it for every generated heap class, the runtime for its own types, and a host class
+through `snakehead::heap_type<T>()`. A host type keeps a plain `snakehead::gc::Type` with a null extension
+until a binding exposes it, by filling the pointer in with the descriptor it makes for
+it; the collector never reads the pointer. Debug builds check "extension pointer not null" in
+`snakehead::descriptor_of`, which every RTTI read of an object goes through (`isinstance`, `type(x)`,
+boxing into `Any`, a fault's message). The member table hangs off the descriptor.
+
+**The descriptor.** An aggregate of `name` and `base`, then:
+
+| field | what |
+|---|---|
+| `type` | its collector type (`&C::gc_type`); null for a type no heap object has (`int`, a value struct) |
+| `module` | `__module__`: `"__main__"` for the program's first module, the module's Python name otherwise, `"builtins"` for the runtime's types, the stub's module for a host class |
+| `id` | the type id: FNV-1a (64 bits) of `module.name`, `snakehead::type_id("shapes", "Circle")` (a `constexpr` function, so the descriptor stays a constant) |
+| `kind` | a `snakehead::Kind`: `Class` for a heap class, `Value` for a value struct, `Enum` for an Enum (printed `<enum 'Color'>`), `Int`, `Str`, `List`... for the runtime's types; what `isinstance(x, list)` of an `Any` reads |
+| `flags` | `snakehead::DescFlags`: `host` for a host class and one deriving from one; `closed` and `complete`, which reflection computes once the program reflects (Reflection; unset, the answer that is never wrong, otherwise) |
+| `object_offset` | where the `snakehead::Object` part sits in the C++ object, `snakehead::object_offset_of<C>`: after the vtable pointer in a class with virtual functions, 0 otherwise |
+| `depth` | the number of ancestors (0 for a root) |
+| `display` | the ancestors, root first: `display[i]` is the one of depth `i`; `snakehead::ancestors<Shape, Square>` |
+| `members` | reflection's member table once the program reflects (Reflection); null otherwise |
+
+`name` stays what an uncaught exception prints (`inventory.StockError`; the first module's
+classes unqualified, as CPython prints them); `__name__` is its part after the last dot. A
+generated class's collector type and descriptor are written by the compiler, each pointing at the
+other:
+
+    const snakehead::GcType Cube::gc_type{sizeof(Cube), &snakehead::trace_object<Cube>, Square::gc_type.finalize,
+        false, 0, &Cube::descriptor};
+    const snakehead::Descriptor Cube::descriptor{"Cube", &Square::descriptor, &Cube::gc_type, "__main__",
+        snakehead::type_id("__main__", "Cube"), snakehead::Kind::Class, 0, snakehead::object_offset_of<Cube>, 2,
+        snakehead::ancestors<Shape, Square>};
+
+A host class's by `snakehead::heap_type<T>()` (`snakehead::heap_type<T, &T::finalize>()` with a finalizer)
+and `snakehead::describe<T, Ancestors...>("Name", "module")`: the ancestors given as
+C++ types (a `static_assert` checks that `T` derives from each) give its base, depth and display
+at compile time, so a host descriptor needs no initialisation order between translation units.
+A descriptor written as an aggregate without them is a root (debug builds stop the program if it
+names a base without a display).
+
+**The subtype test.** `snakehead::is_subtype(d, c)` is `d == c || (c->depth < d->depth &&
+d->display[c->depth] == c)`: two comparisons and a load, whatever the depth, across modules and
+for host classes (which the base walk it replaces was not: it was linear in the depth). On a
+chain of eight classes (`tools/rtti_bench.cpp`, clang 18 -O2, Windows), per test:
+
+| | random pairs of depth 0-7 | one pair, depth 7 against depth 1 |
+|---|---|---|
+| the loop alone | 1.6 ns | 1.6 ns |
+| the base walk | 12.0 ns | 2.9 ns |
+| the display | 6.5 ns | 2.2 ns |
+
+(A fixed pair lets the branch predictor learn the walk's loop; random pairs are its worst case.)
+
+**Narrowing to a subclass.** `isinstance(x, C)` on a value of class type `B` (or `B | None`), `C`
+a subclass of `B`, is `snakehead::is<C>(x)` (not None, and the descriptor test); `isinstance(x,
+(C, D))` tests each; `type(x) is C` (`==`, `is not`, `!=`) compares descriptors,
+`snakehead::type_of(x) == &C::descriptor`. They narrow `x` as mypy does (in an `if` and its `else`,
+after `and`, `or` and `not`, after a body that leaves): a local reads as `static_cast<C*>(x)`, a
+field is read again through `snakehead::narrowed_as<C, B>(x, where)`, which checks it once more (a
+call since the test may have stored another object: a TypeError, `field 'item' of 'Holder':
+expected Circle, got Shape`, as `snakehead::narrowed_member` for unions; a field that is None
+by then and has an attribute read or stored is CPython's AttributeError, the attribute's name
+passed as a third argument). A local a nested function assigns (`nonlocal`, a cell) is read the
+same way as a field: `narrowed_as`, `not_none`, `narrowed_member` and `union_cast` with their
+checks, since any call may have stored another value in it. `isinstance(x, (C, D))` narrows to the nearest class both derive from when that is
+below `B`. This covers host classes and script subclasses of host classes (the host's class is a
+`B` like any other). `isinstance(x, B)` of a `B` is true (of a `B | None`, `x is not None`);
+`isinstance(x, D)` of an unrelated class is false (single inheritance), rejected when `x` is not
+a plain read. No `dynamic_cast` anywhere.
+
+**type(x).** `type(x)` is a type object, `type[B]` in the checker (`TType`), a `const
+snakehead::Descriptor*` in C++: an object's descriptor (`snakehead::type_of`, `&snakehead::none_type` for
+None); for another value one known when compiling (`&snakehead::int_type`, `&snakehead::list_type`,
+`&snakehead::StrObject::descriptor`...), so the argument must then be a plain read (a name, a field,
+a literal). It has `__name__`, `__qualname__` (the same: classes do not nest) and `__module__`
+(`snakehead::type_attr_name`, `snakehead::type_attr_module`), prints as CPython prints it (`<class
+'int'>`, `<class '__main__.Shape'>`, `<enum 'Color'>`: `snakehead::type_repr`) in `print`, `str()`,
+`repr()` and f-strings, may be held in a local, and compares with `is`, `==` (the same: no
+metaclasses) with a class, a built-in type name or another type object. `C.__name__`,
+`C.__qualname__` and `C.__module__` of a class are constants.
+
+**Value structs and Enums.** Their values carry no descriptor (decided here): they are never
+behind a base-class type, so `isinstance` on them is answered by their static type, and adding a
+header to every value would change their layout and cost. Their types have one (N10), a
+constant the compiler generates, with a null `type`: a value struct's static member
+(`const snakehead::Descriptor Point::descriptor{"Point", nullptr, nullptr, "__main__",
+snakehead::type_id("__main__", "Point"), snakehead::Kind::Value};`, beside the struct), an Enum's a
+constant next to it (`inline constexpr snakehead::Descriptor Color_type_{..., snakehead::Kind::Enum};`).
+`type()` of one is its address (`&Point::descriptor`, `&Color_type_`), for its names, identity and
+text.
+
+**hasattr, getattr, setattr** with a constant name (a computed one is reflection's: SPEC.md 3.6,
+Reflection).
+Where the declared class has the attribute (a field or a method, its own or inherited) the call
+is answered when compiling: `hasattr` is true (of a `B | None`, `x is not None`), `getattr(x,
+"a")` is `x.a`, `setattr(x, "a", v)` (a statement) is `x.a = v`. Where only subclasses have it,
+the compiler finds them among every class of the program (closed world: the program's modules
+and its host stubs; a subclass deriving from another that has it is covered by that one):
+`hasattr` is `isinstance(x, (S1, S2...))`, which narrows `x` as above; `getattr` (one such
+subclass) reads `snakehead::attr_as<S, B>(x, "a")->a`, CPython's AttributeError (`'Shape' object has
+no attribute 'r'`) as a fault when `x` is not one; `getattr(x, "a", default)` tests first;
+`setattr` stores through it. The modules are checked one at a time, in import order, so the
+subclasses are found among those checked so far and checked again once all are
+(`Check.recheck_attributes`): a subclass with the attribute in a later module (one importing
+this one) is an error that says to test `isinstance` instead. `x` and a default must be plain
+reads. A ClassVar counts as an attribute.
+
+**Structural types and dataclasses** ("Structural types", "Dataclasses"). A NamedTuple and a
+dataclass are classes like any other: a heap one has its descriptor and narrows, a value one is
+a value struct. A dataclass hierarchy's generated `__eq__` compares the two objects' descriptor
+pointers first (CPython compares classes), and its `__repr__` names the object's own class by
+`snakehead::type_short_name` (its `__qualname__`, without the module an imported class's descriptor
+name carries). A TypedDict is a dict at run time: `type()` of one is `&snakehead::dict_type`;
+`isinstance` of one or with one, and `hasattr`/`getattr`/`setattr` of one (its keys are no
+attributes), are errors. A Protocol value is stored behind its erased wrapper (`P_of<T>`),
+whose descriptor is the wrapper's, not the object's: `type()` and `isinstance` of a Protocol
+value are errors until the wrapper forwards the object's descriptor, and `hasattr`/`getattr`/
+`setattr` answer only the Protocol's own members.
+
+**Type ids.** Stable across builds and processes (they depend only on the name). Once every
+module is checked, the compiler hashes the program's classes, host classes and the runtime's
+types and rejects two different names with one id (`Check.check_type_ids`). The instances of a
+generic class share their generic's id and name (they are one Python class); their descriptors'
+addresses tell them apart.
+
+**For the other features** (their sessions call these):
+
+- *`Any`.* A box holding an object can narrow it with the same
+  test: `snakehead::is_subtype(snakehead::descriptor_of(o), &C::descriptor)` or `snakehead::is<C>(o)`, then `static_cast`; a
+  box tag for a value of another type can be the runtime descriptor of its type (`&snakehead::int_type`,
+  `&snakehead::float_type`, `&P::descriptor`...), so one comparison of descriptor pointers
+  (or of `id`s, where a stable number is wanted, as in a serialised box) answers `isinstance` for
+  every type. The checker side: `InstanceOf (x, c)` is the HIR test, `Narrow.narrowings` its
+  narrowing.
+- *`match`.* A class pattern `case C(...)` on a class-typed
+  subject is `InstanceOf (subject, C)` and binds the narrowed subject as above.
+- *Runtime-checkable Protocols.* The compiler sees every class (and host class), so for each
+  `@runtime_checkable` protocol an `isinstance` tests it can compute the conforming types and
+  emit their ids, sorted, as a `snakehead::ProtocolTable`; the test is `snakehead::conforms(x, table)`
+  (a binary search of `x`'s type id). A table on the protocol's side, rather than a bit on each
+  descriptor, because host descriptors are written by the host, not generated. Classes loaded
+  later would be in no table.
+- *Reflection* (Reflection, SPEC.md 3.6). `members` is where a class's member table attaches
+  (names, kinds, fields with types, offsets and tags), one constant table per class, its address in
+  the descriptor; nothing fills or reads it before step 1b.
+
+**Not yet:** `isinstance` with a generic class; `isinstance` of a union with a subclass of a
+member; `type()` of a union, a function or a generator; `type[C]` in annotations (a type object
+as a parameter or a field); `__qualname__` of nested classes (none are supported); `getattr` and
+`setattr` of an attribute several unrelated subclasses have; `hasattr` and `getattr` on values
+that are not objects.
+
+## Reflection
+
+Decided (revision 2, decisions
+N1–N10); the rules, the decisions and the steps are in SPEC.md 3.6, the design. **Steps
+1a and 1b are implemented**: descriptors for every script-visible type, and fields by name
+(`tests/cases/reflect_fields.py`, `tests/expect/reflect`, `tests/hosts/reflect_gc`). Properties,
+methods, construction by name and build options are later steps; constant names are answered
+when compiling, as "Runtime type information" describes.
+
+**Where it hangs.** Every heap object's header points to its `snakehead::gc::Type` (the collector's
+`gc_type`), whose `extension` pointer points to the type's `snakehead::Descriptor`. The
+descriptor is a plain struct reached through that pointer; it does not derive from
+`snakehead::gc::Type`, and the collector never reads it. `snakehead::descriptor_of(o)` reads
+`o->type->extension`, and debug builds stop the program when it is null (a type script code
+cannot see) or names another collector type. Every reflective read of an object goes through it.
+Values of the types no heap object has (`int`, a value struct, an Enum) have descriptors with a
+null `type`.
+
+**The member tables** (`compiler/lib/lower/reflect_tables.ml`, `runtime/include/snakehead/reflect.hpp`). Once a
+program reflects at all (a computed name, a `snakehead.reflect` call, `dataclasses.fields()` or
+`vars()` anywhere: R2 = b), every class that is not generic gets a constant `snakehead::TypeTable`,
+emitted after its struct and before its descriptor, whose `members` points to it; a program that
+does not reflect is generated as before. A table lists its own class's members in declaration
+order (fields, a dataclass's InitVars, ClassVars, methods; dunder names are left out, since
+every operation faults on one), with their indexes sorted by name for a binary search; lookup
+walks the bases. A field has its type (`snakehead::FieldType`: kind, width, `T | None`, class or
+Enum, and whether step 1 reads it), its offset from the object's `snakehead::Object` part
+(`offsetof (field) - snakehead::object_offset_of<Owner>`, which holds in every subclass: the
+GCC/clang warning on `offsetof` of a non-standard-layout class is silenced around the tables),
+its flags (`annotated` for a dataclass field, `init`, `repr`, `compare`, `hash`, `kw_only`,
+`frozen`, `maybe_unset`), its tags and its metadata. Names, str tags and metadata keys are offsets
+into the module's string pool, `reflect_pool_` (N6); a value struct among the tags is a constant
+of its own beside the table. A private `__x` is listed as CPython stores it, `_C__x`. The table
+also holds the order of `fields()` (the nearest dataclass's fields) and of `vars()`, as (depth,
+index) pairs into the classes of the object's display.
+
+**The flags** (3.4, 4.4):
+
+- `closed`: a generated class or dataclass whose bases are all closed; not an exception class, a
+  NamedTuple, a generic class or a script class deriving from a host class (CPython gives those
+  attributes no table lists). Only a closed class answers "absent".
+- `maybe_unset` and `complete`: the checker already makes `__init__` assign every new field at
+  its top level before `self` is used (`Decl.init_shape`). So a field may be unset where
+  reflection reads it only when it is assigned after `super().__init__()` and the base's
+  construction lets `self` be seen (a method called on it, `self` passed on, a dataclass's
+  `__post_init__`), or after a `return` in `__init__` (`Unset.classes`; such a field's direct
+  reads are checked too, see Classes). Such a field is `maybe_unset`, and its member carries
+  its bit in `fields_set_` (`set_offset`, `set_bit`: past 64 fields, the word that holds it),
+  which `setattr` sets; a class without one, nor one above it, is `complete`. A dataclass's
+  field is unset where a subclass's `__init__` skipped the dataclass's (decision 3), or
+  for a field outside `__init__` with a constant default, which CPython's `__init__` does not
+  assign; where some class gives such a field a class default, its member carries
+  `default_words` too, and a read finds it where the object's own class gives one (Classes; a
+  field with `init=False` and no default is rejected).
+- The `vars()` order is the order `__init__` first assigns the fields, a base's at its
+  `super().__init__()`, a dataclass's in its fields' order: CPython's `__dict__` order, for an
+  object of a `complete` class. An object that is not complete
+  lists the fields set on it, from their bits, in the order they were first assigned on that
+  object, which it records (`Unset.order_root`, `snakehead::FieldOrder`): in a program that
+  reflects, the topmost class of its chain that has set bits (the order root) holds
+  `fields_order_`, a counter and a 16-bit stamp for each field of the layout (its size the
+  largest layout among the root and the classes below it), and the first write of a field
+  stamps it with the next count; a later write leaves the stamp. A field's index there is its
+  place in the layout counted from the topmost class (`Unset.layout_index`, the member's
+  `order`; the table's `order_offset` says where the record is). The writes that stamp: every
+  write of a field with a bit (`snakehead::set_field`, a Protocol's `snakehead::proto_set`, a reflective
+  `setattr`); a write of `self`'s field in an `__init__` of a class at or below the root
+  (`snakehead::stamp_field`: a subclass may assign a base's field before `super().__init__()`);
+  a dataclass's generated `__init__`, in its fields' order (not a field outside `__init__` with
+  a constant default, which it does not assign: Classes); and the fields of the classes above
+  the root, at once in their construction's order (`Unset.above_root_order`), where the root's
+  `__init__` calls `super().__init__()`: those classes have no bits, so all their fields are
+  assigned before anything can see the object. `vars()` lists the set fields by their stamps,
+  then any set field without one in the order above; it allocates nothing (a fault's jump runs
+  no destructor). The record's stamps are 16-bit, so a layout has at most 65534 fields (a
+  larger one is rejected; no class table could list it anyway). Classes without bits and
+  programs that do not reflect keep no record. A class whose construction may skip a base's
+  `__init__` (item 6) counts its `super().__init__()` and its writes of a base's fields
+  under an `if`, a loop and the like in the order above, where they first come, and a field no
+  path sets comes last; the record overrides that order for its objects.
+
+**What a computed name gives** (`getattr(o, name)`, `getattr(o, name, default)`, `hasattr`,
+`setattr`): `o` must be an object of a class (not None, not a value struct, not a str or a number,
+not an `Any` that is not narrowed: rejected), looked up through its dynamic descriptor. The
+answers are SPEC.md 4.3's table, rows 14 to 23 (V2): a set field gives its value boxed as
+`Any`; a ClassVar its value; an InitVar its class default where that is a literal int, float,
+bool or str, or None (the table's member points to it as a `Tag`; `MemberFlags::has_default`
+says there is one at all), else CPython's AttributeError (row 19); a method `True` for
+`hasattr`; an absent name of a closed class `False`, the default, or CPython's AttributeError
+(`'P' object has no attribute 'z'`). Every other answer the table cannot prove raises an
+ordinary, catchable exception. `hasattr` and a three-argument `getattr` never raise
+`AttributeError`, and a two-argument `getattr` raises it only where CPython does (review):
+for a name a class that is not closed may have (row 14) and for a dunder name (row 15), where
+CPython would answer, they raise `TypeError: cannot answer for 'n': 'C' is not a closed class
+(SPEC.md 4.3)` (or `... a dunder name is not looked up by name ...`); `__dict__` of a closed
+class is answered from its table (absent for a `slots=True` dataclass). `setattr` of such a
+name is CPython's `AttributeError` text. The steps of 3.6 not built yet are the fatal error "a value the subset cannot represent"
+(`Fatal::value`, rows 17 and 18): `getattr` of a method (the bound method, step 3), a property by
+name, and a field kind step 1 does not read or write (a typed container, a union, a value
+struct, an Enum in an `Any`, an InitVar whose default is not a literal). A `maybe_unset` field
+answers from the object's own bit in `fields_set_` (item 6): not set, `hasattr` is False
+and `getattr` CPython's AttributeError (or the default). `setattr` is a strict store (R4)
+through the field's own store (the write barrier); every class is answered as CPython answers
+for a `slots=True` dataclass (row 20): a name that is no field is `AttributeError: 'C' object
+has no attribute 'n' and no __dict__ for setting new attributes`, a ClassVar, a method or an
+InitVar with a class default `AttributeError: 'C' object attribute 'n' is read-only`. A frozen
+dataclass (the object's own class: `TypeTable::frozen`) refuses every name, and a field of one
+above it is refused, with CPython's `dataclasses.FrozenInstanceError: cannot assign to field
+'n'` (an AttributeError; `from dataclasses import FrozenInstanceError` names it), before the
+value is looked at. A value of another type than the field's is `TypeError: field 'n' of 'C'
+takes T, not U` (a bool is not an int, an int not a float), a float an `f32` field would round
+`TypeError: field 'n' of 'C' takes f32, not float: storing would round it`, and a finite float
+beyond float32's range `OverflowError: 1e+300 does not fit in f32` (row 21).
+
+**`snakehead.reflect`** (`cpython-compat/snakehead/reflect.py` under CPython, `Reflect_types` and the runtime
+compiled): `fields(x)` of a class or an object lists `reflect.FieldInfo`s (`name`, `kind`, a
+`reflect.Kind`, `optional`, `metadata`; `cls` is a type value, step 2); `get(o, name, T)`,
+`get_optional(o, name, T)` read an annotated field as `T` (int, float, bool, str, a class, an
+Enum, a fixed-width type: a `type[T]` form; an int field read as a float converts); `set(o,
+name, v)` converts (an int into a float field, a float into `f32` by rounding, a range check
+for fixed-width ints); `tag(f, T)` and `tags(f, T)` give the field's
+`Annotated[...]` extras of type `T` exactly. Under CPython each checks what compiled code checks
+and raises the exception compiled code raises (P3), with the same text for row 21 (`takes T, not
+U`) and for a frozen dataclass: `tests/expect` files marked `# expect-cpython:` check that CPython
+stops with it at the same line, and `tests/cases/reflect_errors.py` catches them on both sides.
+Where compiled code stops with the fatal error for a raw `getattr` (a field kind not read by
+name yet), `reflect.get` and `reflect.set` raise TypeError, as they do under CPython.
+
+**`dataclasses.fields()`** of a dataclass or an object of one gives a tuple of `Field`s with
+`name`, `init`, `repr`, `compare`, `hash` (None unless given), `kw_only` and `metadata`. A class
+that is no dataclass, with none above or below it, is CPython's TypeError, rejected.
+`field(metadata={...})` takes a dict literal of str keys and literal values (an Enum member or a
+value struct would be boxed as `Any`: step 2). An `Annotated[T, ...]` field is a `T`; its extras
+are constants (N5): literals, Enum members, frozen value dataclasses whose arguments have their
+fields' types exactly (CPython keeps `Range(0, 1)`'s ints, compiled code would hold floats).
+
+**`vars(o)`** only as what a `for` loop iterates at once (`for k, v in vars(o).items()`, `.keys()`,
+`.values()`, or `vars(o)` itself), whose body changes no field (no field assignment, no write by
+name, no call of script code): CPython iterates the live `__dict__`, compiled code a new
+`dict[str, Any]` made when the loop starts (R6). Of an object that is not complete (a late
+field, or a construction that may skip a base's `__init__`) it lists the fields set, in the
+order they were first set (above). For a class that is not closed, or a slots dataclass known
+only at run time, it raises CPython's `TypeError: vars() argument must have __dict__ attribute`
+(row 22); a field step 1 does not read is the fatal error (row 18); `vars()` of a `slots=True`
+dataclass is rejected.
+
+**Accessors and errors** (4.6, P6). The runtime's status functions (`runtime/src/reflect.cpp`)
+look names up and read and write fields without raising; the force-inlined wrappers
+(`snakehead::reflect::getattr` ...) raise on a bad status in the generated function (or stop with
+the fatal error), so the report names the Python line of the reflective call (`# expect-line:`
+in `tests/expect/reflect`).
+
+**Effects and escape** (4.5). Every reflective call is a `Reflect` builtin: it counts as
+allocating, so `@noalloc` code that reaches one fails the build naming it; it may raise
+AttributeError and TypeError, and `getattr`, `setattr` and snakehead.reflect's `get` and `set`
+OverflowError too; every object it takes escapes, the receiver too (B2: steps 2 and 3 run code on
+it), and so does a value `setattr` stores (`tests/escapes/reflect.py`, run under
+AddressSanitizer). A reflective write ends the narrowing of fields as a call does: a narrowed
+field is read again where it is used (`tests/expect/reflect/narrowing_ended.py`), and a
+`range()` loop whose body writes by name keeps its index checks.
+
+**Kinds.** A field's kind is its type's (`Kind.INT`, `Kind.CLASS` ...); a Literal's is its
+values' type's; `T | None` is `T`'s with `optional`; a union of several types is `Kind.ANY`.
+The support package
+classifies annotations the same way.
+
+**What each step adds** (SPEC.md 3.6):
+
+- **1a (done).** To the descriptor: `kind` (a `snakehead::Kind`: `None`, `Bool`, `Int`, `Float`, `Str`,
+  `Fixed`, `Enum`, `Class`, `Value`, `List`, `Dict`, `Set`, `Tuple`, `Type`, `Function`, `Any`),
+  `flags` (`closed`, `host`, `complete`) and `object_offset`, where the `snakehead::Object` part sits
+  in the C++ object. A constant descriptor per value struct and Enum replaces
+  `snakehead::value_type<P>`. A box's tag is the boxed value's own descriptor, so `isinstance(v, list)`
+  on an `Any` reads `kind`. `snakehead stubgen` writes host classes' descriptors (`descriptors=True`,
+  "The host API and the project file"). Debug builds stop where script code reads the type of an
+  object whose collector type has no extension pointer (`tests/expect/unseen`).
+- **1b (done).** The member tables, `closed`, `complete` and `maybe_unset`, computed names on
+  fields, `snakehead.reflect`, `dataclasses.fields()`, `Annotated` constants and `vars()`, as above.
+  Not yet: an Enum's table (its members' names and values; step 2 with type values), value
+  structs read by name.
+- **1c and later.** The CPython side for host classes, properties, methods, construction, build
+  options and registration output for hosts, in SPEC.md 3.6's order.

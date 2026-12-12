@@ -1,0 +1,1238 @@
+# Integers (planned)
+
+Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
+
+After Snakehead 0.1: in Snakehead 0.1 `int` stays a 64-bit integer whose
+arithmetic wraps modulo 2**64, as `i64`'s does, with no OverflowError (SPEC.md 3.3, 8.1 item 20;
+`snakehead::Int`'s `+ - *` are unsigned 64-bit operations, `<<` keeps the low bits, `//` and
+`%` define the most negative int `// -1` as itself and `% -1` as 0; a constant expression folds
+the same way, `Types.fold_int`, with a cpython-diff warning where its value is not CPython's);
+this note and its tasks I1, I2, I4 and C9 come after that release. Below, "today"
+predates that: `Int` then checked for overflow and faulted.
+
+A design note, not a description of what is built: nothing of it is implemented. It is task P2,
+for decision 3 ("Integers") as SPEC.md section 3.3 has it (read at
+68cfb0b9), with 4.3 (its table's rows 1 to 4, the memory rule), 4.5 (`@noalloc`) and 5. The
+tasks I1, I2, C9 and I4 follow it; "What each task takes" at the end says how. An
+integer operation that raises reports as the exception mechanism has it (the pending
+exception; read at 54ac25a3), and the containers are those. Section numbers are SPEC.md's
+after; `int.hpp` is the file task A0 gives `Int`. Then
+`snakehead::Int` was one `std::int64_t` whose `+`, `-`, `*` and `<<` check for overflow and fault.
+
+This is the fourth version, after three rounds of independent review (the pull request has
+them). The fourth stops refining section 7: eager freeing is now an open design with its
+holes and its real measurement written down, a task of its own after the collector plan, and
+an open point (20); and it corrects four tilts in point 11's table. Before that: the
+third version, after two rounds. The third restates section 7 as "at most once on every path, by
+one owner" (the second
+still freed a returned value under a `finally`, and one value twice), measures the `range()`
+loop as designed (the body's counter tagged: the headline for `ints` is +37% to +65%, not +43% to
++51%), lists what assumes one mutator thread, and lays out the alternatives for the
+cost and for `@noalloc` (points 11 and 17) without choosing. What the second changed: the
+choices stood. What changed: section 7's rule for what may be freed (the first freed a value
+a `max()` still held) and the interface rules it needs; three rules of section 2 written so
+that they read one way (2.4, 2.6); the rules this note adds to 3.3 are no longer written as
+settled but left open (points 14 to 18, and wider points 2, 3, 5, 6, 7); the
+`range()` loop behind the headline figure is designed (section 8) and both of C9a's bounds
+are given; a game-shaped program, code size and what `@noalloc` would accept are measured;
+and the task split is set against file ownership. Decided since the first version and
+taken in: the containers are Snakehead's (SPEC 5).
+
+The choices, one line each:
+
+| | Question | Choice |
+|---|---|---|
+| 1 | The tagged word | 64 bits on every target, 32-bit WebAssembly too. Bit 0 clear: a small integer, the value times two, -2**62 to 2**62 - 1. Low bits `01`: the address of a big integer plus one. The words 3 and 7: `False` and `True`. The collector is told by the type's trace function, which tests `(word & 3) == 1` |
+| 2 | The range rules | One range per local, from its definitions, found in dependency order (strongly connected components, in rounds), cut where it is read by facts from the conditions in force; a formula per operation (a table, which is the rule); rule 3 as a count over the loops around each `v += e`, stopped by an assignment `v = e` at the top of a loop's body. Much of this fills gaps of 3.3 and is still to be accepted (points 1, 2, 6, 7, 14, 15) |
+| 3 | 128 bits | `snakehead::i128`: `__int128` with clang, g++ and Emscripten, two words and intrinsics with MSVC; 128-bit division is the runtime's own on Windows, with clang too. A proven value is an `int64_t` when its range fits, else an `i128` |
+| 4 | `list[int]`, `dict[int, V]` | They store the word; their trace tests each element's tag (0.26 to 0.42 ns each natively). A host's API keeps fixed-width integers (option (a)), for a reason that does not expire |
+| 5 | Conversions | I1's library behind the slow paths: CPython's hash, the 4300 digits counted exactly, correctly rounded `float()` and `/`; the texts are in a table. `+`, `-`, `*` and the bit operations cannot raise an exception |
+| 6 | The host boundary | Converted at the call, after the arguments are evaluated: `OverflowError`, pending. The width comes from the stub; which text is open point 9 |
+| 7 | Eager freeing | **Open: not designed here.** Three versions of a rule each failed review; the last halves the heap growth of the simplest loop (111 MB against 207 and 0) and still frees a live value in one case. It becomes a task of its own after the collector plan, with a prototype; I1's `own`, I4 and I5 wait for it, nothing else does. Whether to keep it at all is point 20 |
+| 8 | The cost with no range | Against today's code with its comparisons repaired: programs with no integer work in their loops, under 8% (the spread); code whose hot statements are arithmetic on plain `int`s, +37% to +65% natively (`ints`, with the `range()` loop of section 8 as designed) and +33% to +58% (a game-shaped loop: 2.1 to 3.5 ns more per object per frame natively) |
+
+## What was measured
+
+Prototypes, kept outside the tree (their sources, the scripts that build and run them and the
+raw results are attached to the pull request that added this section):
+
+- **`rt_tag`**: a copy of the runtime of the time in which `class Int` is replaced by the tagged
+  word of section 1 (`int_tagged.hpp`), with the same interface, so that the whole runtime and
+  the C++ the compiler writes build against it unchanged; its slow paths (`int_big.cpp`: a big
+  integer on the collector's heap; `+`, `-`, `*`, comparison and decimal text, through
+  `std::vector`); `trace` of an `Int` tests the tag; a list is indexed by a machine integer
+  directly; the collector's copy has the new entry of section 7.
+- **`rt_fix`**: the runtime as it is, plus comparison overloads of `Int` against `int` and
+  `std::int64_t`. Then those comparisons went through `double` (task I0 below); `rt_tag` has
+  the same overloads, so **`rt_fix` is the like-for-like baseline**, called "repaired" below,
+  and "today's" is the runtime untouched.
+- **`ints.py`**, written for this: the corpus has no program that does integer work long
+  enough to time (`paths.py` and `app.py` run for microseconds). Eight parts, each timed:
+  `sum_squares` (`total += i * i % 7` under `range(n)`), `sieve` (a `list[int]` read and
+  written, an inner `while`), `collatz` (a `while` of `//`, `%`, `3 * x + 1`), `lcg` (masked
+  multiply-add), `gcd_sum` (calls with `int` arguments, `%` in a `while`), `matmul`
+  (`list[list[int]]`), `histogram` (a `dict[int, int]`), `units` (10,000 objects with three
+  `int` fields, a method of three integer statements called 6 million times). Its output is
+  the same under CPython 3.14.4 and in every variant. Compiled by `snakehead cpp --no-modules`
+  once; every toolchain builds that C++.
+- **The corpus**: `aobench.py` (128 x 128, 2 x 2 subsamples)
+  and `tests/hosts/reentry` in a one-file form (10,000 objects, 600 frames; its driver
+  printing five digits instead of three), each against the three runtimes.
+- **`micro.cpp`**, hand-written against the runtime and built against `rt_fix` and `rt_tag`:
+  four kernels in the form the compiler writes today and in the form C9b would write once the
+  program states its widths ("machine"); 128-bit sums and `(a * b) % m`; a collection of a
+  heap that is one list of 4 million ints, and of a million objects; one cell taken and given
+  back.
+- **`ranges.ml`**: the algorithm of section 2 in a scratch copy of the compiler, which prints
+  each `int` operation's range and counts, per program and per function with what it calls.
+
+Flags: the driver's without debug information, `-std=c++20 -O2 -ffp-contract=off
+-fno-exceptions -fno-rtti -DSNAKEHEAD_NO_MODULES`; MSVC `/std:c++20 /O2 /fp:precise /EHs-c- /GR-`
+(no `/GL`: the driver has none); Emscripten adds `-sSUPPORT_LONGJMP=wasm`.
+
+Toolchains: on Windows 11, clang 18.1.7 and MSVC 19.43; under WSL2 on the same machine, clang
+18.1.3, g++ 13.3.0 and Emscripten 7.0.1 run by node 24.4. Each number is the best of 9 runs
+(WebAssembly 7; nodes 21, on WebAssembly 11), the variants run in turn, each toolchain alone
+on the machine. An earlier session, with other work running beside it, gave totals up to 20%
+higher for every variant and the same order between them; percentages below 5% are inside the
+spread.
+
+**The variants** of `ints`: *today's* and *repaired* as above; **tagged**: `rt_tag`, with
+`range()` counters still machine integers, as the compiler writes them today (under the design
+that takes one test of the bound per loop, section 8); **tagged, no machine counters**: the
+same with every counter tagged, which is what the rules alone give when the bound is a
+parameter; **the other layout**: `rt_tag` with a small integer as the value times two plus one
+and a pointer as it is.
+
+| | clang 18 (Windows) | MSVC | clang 18 (Linux) | g++ 13 | wasm |
+|---|---|---|---|---|---|
+| `ints`, today's code, total | 334 ms | 520 ms | 374 ms | 521 ms | 1024 ms |
+| repaired, against today's | -14% | -29% | -14% | -27% | -17% |
+| tagged, against today's | +27% | +6% | +27% | +5% | +25% |
+| tagged with a machine counter in the body of `range()` loops (not the design: section 8), against repaired: total | +48% | +49% | +47% | +43% | +51% |
+| sum_squares | +25% | +86% | +27% | +27% | +33% |
+| sieve | +14% | +13% | +14% | +18% | +16% |
+| collatz | +116% | +72% | +121% | +75% | +54% |
+| lcg | +82% | +41% | +76% | +41% | +805% |
+| gcd_sum | +15% | +6% | +12% | +13% | +3% |
+| matmul | +71% | +48% | +82% | +68% | +34% |
+| histogram | +70% | +141% | +76% | +84% | +64% |
+| units | +144% | +63% | +113% | +377% | +63% |
+| tagged, no machine counters, against repaired: total | +58% | +65% | +61% | +55% | +73% |
+| its matmul | +207% | +125% | +235% | +158% | +99% |
+| the other layout, against the chosen one: total | +10% | +2% | +9% | +10% | +5% |
+| aobench, tagged against repaired | +1% | 0% | -1% | -7% | -2% |
+| nodes, tagged against repaired | +8% | -4% | +3% | +1% | 0% |
+| nodes, tagged against today's | +3% | 0% | +2% | -2% | -2% |
+
+Reading it:
+
+- **Today's code is not the baseline it looks like**: repairing the comparisons alone takes
+  14% to 29% off `ints`. Against today's code as it is, this table's tagged runtime is +5% to
+  +27%, and against the repaired runtime +43% to +51%. **Neither is the design's cost**: this
+  table's "tagged" keeps a machine counter inside the body of every `range()` loop, which the
+  designed loop does not; with the designed loop `ints` is +37% to +65% natively (the table under
+  "The `range()` loop" below, and section 8).
+- **Per part, the cost is where integer arithmetic on plain `int`s is all there is**:
+  `collatz`, `lcg`, `histogram` and `units` are 1.4 to 2.4 times slower natively (`units` 4.8
+  times with g++, `lcg` 9 times on WebAssembly: both below); `sieve` and `gcd_sum`, whose time
+  is memory and division, +3% to +18%.
+- **`units` is slower by what is no longer inlined**: the method `update()` (three integer
+  statements) stops being inlined into its loop when its fast paths grow. With `noinline` on
+  both sides (`micro.cpp`), the same method is -2% to +31% natively and +50% on WebAssembly.
+- **`lcg` on WebAssembly** is a multiply by a constant inside a mask. In today's code the C++
+  compiler sees that it cannot overflow and drops the check; with the tag it cannot see it,
+  and a checked 64-bit multiply is a library call there (no instruction gives the high half
+  of a product; today's `sum_squares`, whose `i * i` is checked, already pays it: 5.9 ns an
+  iteration). A test that both values fit 32 bits before the multiply would avoid the call;
+  not tried.
+- **The programs with no integer work in their loops stay under 8%**: aobench is -7% to +1%
+  against the repaired runtime. It has no
+  integer operation in its loops, so 5% to 7% is the spread of this method for programs of
+  this size. "Under 8%" is what is shown, not "free".
+- **The other layout is slower in total on every toolchain** (+2% to +10%).
+
+**The pieces** (`micro.cpp`):
+
+| | clang 18 (Windows) | MSVC | clang 18 (Linux) | g++ 13 | wasm |
+|---|---|---|---|---|---|
+| sum_squares: checked / tagged / machine (ms) | 31.4 / 36.4 / 14.5 | 30.6 / 56.7 / 18.8 | 30.2 / 36.4 / 13.8 | 36.5 / 54.0 / 25.8 | 77.6 / 99.3 / 25.9 |
+| lcg: checked / tagged / machine | 29.8 / 53.6 / 29.8 | 47.1 / 67.1 / 28.1 | 31.1 / 54.5 / 31.1 | 42.6 / 57.1 / 41.2 | 16.6 / 119.5 / 16.8 |
+| collatz: checked / tagged / machine, `i64` stores | 39.4 / 85.8 / 48.6 | 102.6 / 119.9 / 54.2 | 42.9 / 86.2 / 46.6 | 67.0 / 87.4 / 83.5 | 59.8 / 113.9 / 70.7 |
+| units, not inlined: checked / tagged / machine, `i32` fields | 8.3 / 10.9 / 11.3 | 12.8 / 16.0 / 10.5 | 9.6 / 9.4 / 10.7 | 12.5 / 14.3 / 12.9 | 16.3 / 24.5 / 11.9 |
+| a sum of products: 64 bits / 128 bits (ns per element) | 0.47 / 0.59 | 0.42 / 0.55 | 0.55 / 0.63 | 0.88 / 0.85 | 0.75 / 3.13 |
+| `(a * b) % m` through 128 bits (ns) | 3.0 | 4.5 | 3.2 | 4.8 | 17.5 |
+| a mark of one `list[int]` of 4 million: today / tagged (ms) | 0.001 / 1.03 | 0.000 / 1.47 | 0.001 / 1.33 | 0.001 / 1.67 | 0.003 / 1.85 |
+| a mark of a million objects, tagged build: three `i32` fields / three `int` fields (ms) | 10.2 / 12.5 | 11.9 / 12.7 | 7.6 / 7.6 | 20.4 / 19.5 | 12.3 / 13.9 |
+| the same in the checked build, where neither is traced | 12.7 / 11.6 | 12.6 / 12.2 | 7.4 / 7.2 | 18.6 / 18.7 | 14.4 / 13.0 |
+| a 32-byte cell: taken and given back / taken / its share of the collection after (ns) | 4.0 / 2.5 / 2.8 | 6.1 / 5.2 / 4.9 | 5.3 / 17.7 / 3.1 | 6.7 / 3.4 / 3.5 | (*) |
+| a sum in big integers, 4 million steps, MB allocated: nothing freed / both values freed by hand / under section 7's rule as written (the product freed, the running total not) | 207 / 0 / 111 | 207 / 0 / 111 | 207 / 0 / 111 | 207 / 0 / 111 | (*) |
+
+"Checked" is the kernel as the compiler writes it today, against `rt_fix`; "tagged" the same
+source against `rt_tag`; "machine" what C9b would write (the program has `i32` parameters,
+`i64` for what the `while` carries, `i32` fields): the same source in both builds, and the
+figure is the `rt_fix` build's. (The other build's figure for identical code differs by up to
+25% with g++, 65.7 against 83.5 ms for collatz: code placement, which is the size of the
+spread for single kernels.) (*) On WebAssembly the sum without giving back ran out of memory:
+1.4 GB of garbage in 7 runs with no collection between them (the micro program never reaches
+an idle point); the rows after it did not run.
+
+- **A proven operation is faster than today's**, having no check: `sum_squares` in machine
+  integers takes 33% to 71% of the checked form's time.
+- **A value carried round a `while`, declared `i64` and stored with `i64(...)`**, is computed
+  in 128 bits and tested at the store (`collatz`, machine): -47% (MSVC) to +25% against the
+  checked form. So stating widths gives back about today's speed, not more, where every step
+  is a store.
+- **128 bits**: a sum of products in an `i128` costs 1.0 to 1.3 times the 64-bit loop natively,
+  with MSVC's two-word struct as with `__int128`, and 4.2 times on 32-bit WebAssembly.
+- **The collector**: a `list[int]` costs 0.26 to 0.46 ns per element to mark where it costs
+  nothing today (the loop compiles away). A million objects with three `int` fields against
+  three `i32` fields: -1 to +2 ms on 8 to 20, and the same two classes differ by as much in
+  the build where neither is traced, so nothing is shown either way.
+- **Giving a cell back**: 4.0 to 6.7 ns for a cell taken and given back, against 2.5 to 5.2 ns
+  to take one (17.7 with clang on Linux, where the 320 MB it takes are fresh pages) and 2.8 to
+  4.9 ns more for its share of the collection that frees it later. About the same; what is
+  gained is the memory, and how much depends on the rule: 207 MB with nothing freed, 0 with
+  everything freed by hand, 111 under the rule section 7 got to (the review's count; the
+  prototype itself only has the first two).
+
+**How much the rules prove.** Counted by `ranges.ml` over every program of the corpus and the
+tests that `snakehead check` accepts on its own: static sites, every reachable function, the
+`stdlib/` modules a program imports included. An operation is an `int`-typed `+ - * // % ** <<
+>> & | ^ ~`, unary minus or `abs()`, or an augmented assignment of an `int`.
+
+| | programs | `int` operations | proven: 64 bits | proven: 128 bits | no range | `int` locals with a range | `range()` counters with a bound |
+|---|---|---|---|---|---|---|---|
+| `corpus` (`reentry.py` is in `tests/hosts`) | 4 | 27 | 13 (48%) | 0 | 14 (52%) | 0 of 12 | 2 of 12 |
+| `tests/cases` | 109 | 790 | 400 (51%) | 16 (2%) | 374 (47%) | 57 of 448 | 71 of 114 |
+| `tests/hosts` | 14 | 121 | 46 (38%) | 2 (2%) | 73 (60%) | 5 of 36 | 21 of 24 |
+| `tests/modules` | 12 | 29 | 7 (24%) | 0 | 22 (76%) | 1 of 7 | 1 of 1 |
+| `ints.py` | 1 | 49 | 11 (22%) | 0 | 38 (78%) | 1 of 24 | 0 of 16 |
+
+Why an operation has no range, by its first operand without one (the first four rows
+together, 483 operations): a local without a range, 167 (a `while` loop's variable, an
+accumulation the rules do not cover, a copy of a parameter); a parameter of plain `int`, 149;
+a field of plain `int`, 61; a call's result, 55; a `range()` counter whose bound has no range,
+18; an element of a `list[int]` or a dict value, 15; the operation itself (its result leaves
+128 bits, or the operation has no rule), 18.
+
+- **About half of the integer operations are proven as the programs stand**, almost all in 64
+  bits. What is proven is mostly arithmetic with a constant that narrows (`i % 3`, `x & 1`)
+  and on `range()` counters with constant bounds; few locals have a range of their own (57 of
+  448 in `tests/cases`).
+- **This is not the expected share for a real program.** These are tests, written to exercise the
+  compiler, with literal bounds; `tests/hosts`, the nearest to scripts under a host, has
+  40%. And it counts sites, not operations executed: in `ints`, 22% of the sites are proven
+  and they are not the ones in the inner loops.
+- **Of the `range()` counters, 95 of 151 have a bound** by the rules (the bound is a constant
+  or has a range). Today all of them are machine integers; under the design the others are
+  too, by one run-time test per loop (section 8), which is why the "tagged" row and not the
+  "no machine counters" row is the design's cost.
+
+**A game-shaped program** (`game.py`, written for the second version: 10,000 objects with
+float positions and five plain `int` fields, hit points, a cooldown, a state, two counters;
+one method per object per frame, 600 frames; a tile count indexed from the positions; the
+same output under CPython 3.14.4 and in every variant). Milliseconds per frame; two sessions,
+the second on a busier machine (its absolute times are higher), each row compared inside its
+session:
+
+| | clang 18 (Windows) | MSVC | clang 18 (Linux) | g++ 13 | wasm |
+|---|---|---|---|---|---|
+| today's code | 0.057 | 0.095 | 0.067 | 0.071 | 0.196 |
+| repaired, against today's | -4% | -18% | -3% | -20% | -4% |
+| **tagged, against repaired** (first session / second) | **+40% / +36%** | **+45% / +52%** | **+33% / +50%** | **+58% / +52%** | **+43% / +36%** |
+| tagged, against today's as it is | +35% | +18% | +28% | +27% | +37% |
+| the five fields declared `i32`, today's compiler, repaired runtime, against plain `int` repaired | +7% | +15% | +8% | +10% | +3% |
+| the same on the tagged runtime (today's lowering: no C9b) | +41% | +58% | +38% | +45% | +16% |
+
+In absolute terms (first session): 5.5 / 7.7 / 6.5 / 5.7 / 18.8 ns per object per frame
+repaired, 7.7 / 11.2 / 8.6 / 9.0 / 26.8 ns tagged: 2.1 to 3.5 ns more per object natively, 8.0
+on WebAssembly; for 10,000 objects 0.02 to 0.04 ms of a frame natively. So the shape of a game
+script's update loop costs +33% to +58% after C9a. Declaring the
+fields `i32` brings it to +3% to +15% of the plain-`int` version (what is left is today's
+checked store, a call that is not inlined), but only where the arithmetic is then done in
+machine integers, which is C9b: on the tagged runtime with today's lowering the `i32` version
+is hardly better than the plain one.
+
+**The `range()` loop** (section 8 has the design and the table). With the designed fast path
+(`mk_rloop.py`: the bound read once, the body's `i` a tagged word made by a shift), `ints` is
++65% (clang, Windows), +50% (MSVC), +56% (clang, Linux), +37% (g++) and +44% (wasm) against
+the repaired runtime; with a machine counter in the body, +47 / +60 / +41 / +37% / +46% in
+the same session; with the counter tagged too, +69 / +88 / +67 / +49% / +65%. The second
+version measured a patch that read the bound once but left the body's counter a machine
+integer, and called it the design; the review built the designed one and found the
+difference.
+
+**Code size**, the `.text` of the program's own object file (bytes; repaired / tagged):
+`ints` 19002 / 22705 with clang on Windows (+19%), 16542 / 21288 with clang on Linux (+29%),
+16178 / 23354 with g++ (+44%); `game` 8306 / 10568 (+27%), 6951 / 9257 (+33%), 7343 / 9894
+(+35%). Before `own` arguments, before a real library, and not measured with MSVC or
+Emscripten.
+
+**What `@noalloc` would accept.** The prototype, following direct calls and constructors
+(not overrides, not calls through values; without 2.7's conversion sites), over the programs
+the compiler accepts on their own; `@realtime` is today's claim:
+
+| | claimed functions | of them reaching an integer operation | of those, rejected | all functions | reaching an integer operation | of those, reaching one without a range |
+|---|---|---|---|---|---|---|
+| `corpus` | 0 | 0 | 0 | 30 | 10 | 9 |
+| `tests/cases` | 7 | 4 | 4 | 1190 | 415 | 339 |
+| `tests/hosts` | 0 | 0 | 0 | 116 | 46 | 39 |
+| `tests/modules` | 3 | 1 | 1 | 94 | 29 | 25 |
+
+All five claimed functions that do integer work would be rejected (`Body.step`: `self.steps
++= 1` on a plain field; `count_in`, `total`: an element of a `list[int]` summed; `fib`;
+`capped`), and 412 of the 500 that reach an integer operation (82%) reach one without a
+range. The counts are of (program, function) pairs: a function of a module that several test
+programs import, a `stdlib/` one included, is counted once per program. Half of the operations are
+proven, but a function is accepted only if all
+of its own and its callees' are. Point 17.
+
+**Found on the way:**
+
+- In the runtime of the time, `Int` against an `int` literal or a `std::int64_t` compares through `double`
+  (`operator==(Int, double)`, `compare_exact`): `x != 1`, `x % 2 == 0`, and the bound test of
+  every `for i in range(n)`. That is a wrong result above 2**53, not only a slow one: `n ==
+  9007199254740993` is true for `n = 2**53`. Task I0 below.
+- clang for Windows has `__int128` but links no 128-bit division (section 3).
+- MSVC's two-word integer written through a pointer cast is 12 times slower than through a
+  local (section 3).
+
+## 1. The tagged word
+
+**Options.**
+
+- **(a) One 64-bit word, a small integer when bit 0 is clear** (the value times two), a
+  pointer plus one otherwise. Arithmetic on two small integers needs no untagging for `+`, `-`,
+  `&`, `|`, `%` and the comparisons; a zeroed word is the integer 0.
+- **(b) The same with the tag the other way round** (small: the value times two plus one; a
+  pointer as it is), which is what most Lisp and Ruby systems use. A zeroed word is then a null
+  pointer, which is no integer, so every cell the collector hands out zeroed, every `Int()` and
+  every `memset` of a new list needs a second step.
+- **(c) A wider value** (16 bytes: a 64-bit integer and a tag or a pointer beside it), so that
+  every 64-bit integer stays inline. Lists of `int` double in size, an `int` no longer travels
+  in one register, and `Any` (16 bytes today) grows to 24.
+- **(d) A float-style box** (NaN boxing): nothing to gain, `int` and `float` are told apart by
+  the type system already.
+
+**Choice: (a).**
+
+```
+bit 0 == 0             a small integer: the word is the value * 2      -2**62 ... 2**62 - 1
+(word & 3) == 1        a big integer: the word is its address + 1
+word == 3, word == 7   False, True: a bool held where an int is expected
+```
+
+**Why.**
+
+- (a) against (b), measured with both layouts in the same prototype (`ints`, "the other
+  layout" above): (b) is slower in total on every toolchain here, by 2% to 10%, and (a) needs
+  no initialisation: `snakehead::gc::allocate` hands out
+  zeroed cells, and a zeroed `int` field or list slot is already 0.
+- (c) keeps what today's `Int` has (64 bits inline) but pays for it in every list, field and
+  argument; the values between 2**62 and 2**63 that (a) sends to the heap are hashes and bit
+  masks, which a program holds in `u64` or `i64` fields (fixed-width, never tagged).
+
+**The rules of the representation.**
+
+1. **One form per value.** A big integer is never in the small range: an operation whose
+   result fits gives the small word. So equal words are equal integers, two unequal small words
+   are unequal integers, and only a comparison with a big integer or a bool on one side
+   looks inside. (`True == 1` is the one case of two different words that are equal.)
+2. **The range held in the word is -2**62 to 2**62 - 1, on every target.** The word is 64 bits
+   on 32-bit WebAssembly too (a wasm `i64`, as today's `Int` is): the address is its low 32 bits
+   plus the tag. A word of 32 bits there would send every value above 2**30 to the heap (a
+   colour, a time in milliseconds) and would make the points where a program allocates differ
+   between targets. Open point 3 says why this range is more than "the
+   implementation's".
+3. **The collector tells a pointer by `(word & 3) == 1`**, in the type's trace function, which
+   then marks `word - 1`. The layout needs the two low bits of an address to be clear: cells
+   from the collector's pages are aligned to 16 bytes (`snakehead::gc::alignment`), large ones come
+   from `calloc` (16 bytes on the 64-bit targets, 8 on 32-bit WebAssembly), and a constant
+   outside the heap (rule 7) is declared with that alignment. The collector itself learns
+   nothing: `Tracer::mark` takes an object pointer as today. The test must be made before `mark`:
+   `mark` accepts any
+   address inside a page and would take an odd small integer that happens to point into the
+   heap for the cell around it.
+4. **Every place that holds an `int` and can be reached from the heap is traced and has the
+   write barrier**: a field (a class that has only `int` and `float` fields gets a trace
+   function, where today it has none to run), a list element, a dict key or value, a tuple
+   item, a union's alternative, an `Any`'s payload, a closure's cell, a generator's frame.
+   The runtime already calls `trace(Tracer&, const Int&)` for each of these (it does nothing
+   today), and `snakehead::shaded(v)` is the barrier of every store of a traced value, so the
+   change is that one function's body and that the lowering writes `shaded()` for `int`
+   stores into the heap (`self.n = shaded(e)`, `xs.assign(i, shaded(e))`), where today it does
+   for references only. A store of a value the compiler holds as a machine integer needs
+   neither (it is encoded small or freshly allocated; a new object is grey already).
+5. **A bool in an `int`** (4.3's table, row 1) comes from two places only: an `Any` narrowed
+   by `isinstance(x, int)` while it holds a bool, and a `bool` assigned or passed where an
+   `int` is declared. Arithmetic takes it as 0 or 1 and gives an int, on the slow path (the
+   fast path's test `((a | b) & 1) == 0` already fails for it), unary plus included (the
+   checker drops `+x` today). `&`, `|` and `^` of two bools give a bool, as in CPython.
+   `str()`, `repr()`, `print`, formatting without a number presentation, `type()` and
+   `isinstance(x, bool)` read the tag. A value the compiler holds as a machine integer is
+   never a bool: see "Held as a machine integer" in section 2.
+6. **`Any`** keeps its 16 bytes: its `int` alternative holds the word (and is traced by rule
+   4); its `bool` alternative stays, and narrowing it to `int` gives the word 3 or 7.
+7. **A constant outside the small range** (a literal, a `Final`, a folded expression such as
+   `2**100`) is an object the compiler writes into the program's data: the same header and
+   limbs as a heap one, immortal, outside the heap. Reading it is loading a word: no
+   allocation at any evaluation, so it is neither of 2.7's two kinds of site, whatever its
+   size (a literal beyond 128 bits has no range and still allocates nothing). It needs no
+   root: `Tracer::mark` ignores an address that is in no page and no large cell, as it does
+   for every pointer outside the heap today. It is never owned (section 7): a constant is not
+   an operation's result, and `release` is never reached with one. That holds for a program
+   image that stays loaded as long as the heap does. Where a module can be unloaded or
+   replaced while the heap lives (hot reload in development), a word in the heap may
+   outlive the image's data: such a module's big constants are instead made on the heap when
+   the module is loaded and held by a root of the module (one allocation per constant per
+   load, none per evaluation). Which modules are of that kind is the reload design's to say
+   (point 19).
+8. **What a person sees.** A fatal report and every text the runtime prints go through the
+   decimal conversion, so they show the number. A debugger shows the raw word unless told
+   otherwise: C9a ships a `snakehead.natvis` entry and a gdb / lldb summary for `snakehead::Int`
+   (small: the word shifted; `False` / `True`; big: sign, limb count and the first limbs).
+   Not designed further than that.
+
+**The operations** (the prototype's `int_tagged.hpp` has them all). The fast path of `a + b`
+is `((a | b) & 1) == 0`, the 64-bit add, and its overflow flag; of `a * b`, the same test and
+`(a >> 1) * b` with its flag; `a % b` and the comparisons work on the words as they are;
+`a // b` shifts both down and the quotient up. Everything else is one call of a function of
+`bigint.cpp` that is marked cold, takes the two words and returns a word. An index, a count, a
+shift amount and the like are read by `Int::as_index()`: the value of a small word, 0 or 1
+for the words of `False` and `True` (`xs[True]` is `xs[1]` in CPython); a big one raises what
+CPython raises for it there (`IndexError: cannot fit 'int' into an index-sized
+integer`, `OverflowError` of the same text for `[0] * n`, and so on; I1 lists them against
+CPython). `Int::value()` goes (counts about 310 uses of `Int` and 490 of `int64_t` in
+the runtime to look at).
+
+## 2. The range rules as an algorithm
+
+3.3 gives four rules. This section makes them an algorithm over the HIR (`Hir.stmt`,
+`Hir.expr`: one `var` per Python variable, structured statements, no SSA), with every choice
+the four rules leave open written down, so that two implementations give each expression the
+same range. `ranges.ml` of the prototype implements it (with doubles for bounds, which I2
+replaces: 2.1).
+
+**What the rules are for, and what they are not.** They define, for every `int` expression of
+a function, a *range* or none. The claims of 4.5 and the report of `--effects` and `--ranges`
+read exactly that. The code generator reads it too, and may also do what no program can see
+(keep the counter of `for i in range(n)` in a machine integer after one test that `n` is
+small, test a tag once for a whole expression): that is not a range, changes no report and
+makes nothing acceptable under `@noalloc`.
+
+### 2.1 Bounds
+
+A range is a pair of bounds `[lo, hi]`, `lo <= hi`, each a mathematical integer. While it is
+computed, a bound may also be missing (`-inf` for `lo`, `+inf` for `hi`): `min(x, 100)` of an
+`x` without a range is `[-inf, 100]`, and `max(0, min(x, 100))` is `[0, 100]`. **An expression
+has a range when both bounds are present.** A bound below -2**127 becomes `-inf` and one
+above 2**127 - 1 becomes `+inf`, as soon as it is computed: nothing is tracked beyond 128
+bits (so `(a * b * c) % m` has the range `%` gives it, and the product in it has none; and
+`(a * b) // c` has no range when the product leaves 128 bits, though the quotient may fit:
+point 15). The
+compiler computes bounds exactly: products of two 128-bit bounds need 256 bits before they are
+cut, so I2 brings a small exact integer type of its own (point 12).
+
+### 2.2 What has a range by itself (rule 1)
+
+3.3's rule 1 names a constant, a fixed-width type, `range()`, `len()` and the narrowing
+operations. The rows on `IntEnum` and `Literal`, on a `bool`, and (in 2.3) on a conditional
+expression and `pow(a, n, m)`, and 2.5's row on a `for` over a container of fixed-width
+elements, are this note's additions: each follows from a type or from another row, and each is
+still to be accepted (point 6).
+
+| Expression | Range |
+|---|---|
+| an integer literal; a module constant (`Final`) folded to an int; an `IntEnum` member; a value of a `Literal[...]` of ints | the value; for a `Literal` type, from its smallest to its largest value |
+| a read of anything whose type is fixed-width: a field, an element, a parameter, a local, a call's result, a host function's result (`Widen`) | the type's: `i8` ... `i64`, `u8` ... `u64` (`u64`: 0 to 2**64 - 1) |
+| a `bool` used as an int | `[0, 1]` |
+| `len(x)` of a list, tuple, str, dict, set or frozenset | `[0, 2**60]` (point 5). These are the only things `len()` takes today; `len(range(...))` (up to 2**63 - 1 in CPython) and a user `__len__` are not in the subset and would need rows of their own |
+| the variable of `for v in range(a, b, s)`, `s` a constant | for `s > 0`: `[lo(a), hi(b) - 1]`; for `s < 0`: `[lo(b) + 1, hi(a)]` |
+| a local | its range (2.5), cut by the facts in force (2.4) |
+| a parameter, a field, an element, a dict value, a call's result of plain `int`; an `int` out of an `Any` or a union; `int()`, `round()`, `sum()`, `hash()`, `ord()`, `divmod()`, `list.index()` and every other built-in not in this table | none (rule 4; point 6 lists the built-ins that could have one) |
+
+### 2.3 Operations (rule 2)
+
+3.3 says an operation gives "the exact interval of its result". For `+`, `-`, `*`, `//`,
+`<<`, `>>`, unary minus, `abs` and `**` that is what the table below computes. For `%`, `&`,
+`|` and `^` the exact interval of two intervals has no closed form (the smallest `x % y` over
+two intervals is a number-theory question), so **the formulas here are the rule**, not their
+exactness (point 1). `a`, `b` are the operands' bounds; arithmetic with a missing bound gives
+a missing bound, except that 0 times anything is 0.
+
+| Operation | Result |
+|---|---|
+| `a + b`, `a - b` | `[lo(a) + lo(b), hi(a) + hi(b)]`, `[lo(a) - hi(b), hi(a) - lo(b)]` |
+| `a * b` | the smallest and the largest of the four products of bounds |
+| `-a`, `abs(a)` | `[-hi(a), -lo(a)]`; `a` when `lo(a) >= 0`, `-a` when `hi(a) <= 0`, else `[0, max(-lo(a), hi(a))]` |
+| `a // b` | `b` is split into its part below 0 and its part above 0 (0 itself raises); for each part, the smallest and largest of the four floor quotients of bounds (a quotient by a missing bound is 0, or -1 when the signs differ); the hull of the parts. No part: none |
+| `a % b`, `b` one constant `m != 0`, `a` with a range and `lo(a) // m == hi(a) // m` | `[lo(a) % m, hi(a) % m]` |
+| `a % b`, `lo(b) > 0` otherwise | `a` itself when `lo(a) >= 0` and `hi(a) < lo(b)`; else `[0, hi(b) - 1]`, and `[0, min(hi(a), hi(b) - 1)]` when `lo(a) >= 0` |
+| `a % b`, `hi(b) < 0` | the mirror image: `a` itself when `hi(a) <= 0` and `lo(a) > hi(b)`; else `[lo(b) + 1, 0]`, and `[max(lo(a), lo(b) + 1), 0]` when `hi(a) <= 0` |
+| `a % b`, `b` of either sign | `[min(0, lo(b) + 1), max(0, hi(b) - 1)]` |
+| `a & b` | both `lo >= 0`: `[0, min(hi(a), hi(b))]`; one `lo >= 0`: `[0, that operand's hi]`, whatever the other is (a range for an operand that has none: this is `x & 0xFF`); else, both with ranges, `[-P, P - 1]` |
+| `a \| b`, `a ^ b` | both `lo >= 0`: `[max(lo(a), lo(b)), P - 1]` for `\|`, `[0, P - 1]` for `^`; else, both with ranges, `[-P, P - 1]`. `~a` is `a ^ -1` in the HIR and comes out as `[-P, P - 1]` |
+| `a << n` | with `k = max(lo(n), 0)`: the smallest and largest of `lo(a) * 2**k`, `lo(a) * 2**hi(n)`, `hi(a) * 2**k`, `hi(a) * 2**hi(n)` |
+| `a >> n` | the same four with floor division by the power; by a missing `hi(n)` a bound becomes 0, or -1 if negative |
+| `a ** n`, `n` one constant `>= 0` | `n` odd: `[lo(a)**n, hi(a)**n]`; `n` even: `[0, max(...)]` when `a` spans 0, else the smaller and the larger of the two powers; `n == 0`: `[1, 1]`. Any other exponent: none |
+| `min(a, b, ...)`, `max(a, b, ...)` | `[min of the los, min of the his]`, `[max of the los, max of the his]` |
+| `x if c else y` | the hull of `x` under the facts of `c` and `y` under those of `not c` |
+| `pow(a, n, m)` | as `a % m` of an `a` without a range |
+
+`P` is the smallest power of two with `-P <= min(lo(a), lo(b), 0)` and `max(hi(a), hi(b), 0)
+<= P - 1`. A division or shift that would raise (`ZeroDivisionError`, a negative count) has
+the range of the cases that do not.
+
+### 2.4 Facts: a comparison on the branch taken
+
+A *fact* is `v op e`: a local `v` of type `int` that no closure assigns, one of `<`, `<=`,
+`>`, `>=`, `==`, and an `int` expression `e`. It cuts the range of each read of `v` where it
+is in force, by the bounds of `e` computed where the comparison stands (`v < e` gives `hi(v)
+<= hi(e) - 1`, `v >= e` gives `lo(v) >= lo(e)`, `v == e` both). Facts are about locals only: a
+field compared and read again may have changed in between; read it into a local.
+
+Where facts come from, with `c` a condition:
+
+- `v op e` and `e op v` (turned round) give that fact where `c` holds, and the opposite one
+  (`<` for `>=`; none for `==`) where it does not; `!=` gives `==` where it does not hold.
+- `a < v < b` (a chain) and `c1 and c2` give the facts of each part where they hold, and
+  nothing where they do not; `c1 or c2` gives the opposite facts of both where it does not
+  hold; `not c` swaps the two.
+- `if c: A else: B`: `A` has the facts of `c` holding, `B` those of it not holding. After the
+  statement: if `A` always leaves (its last statement is `return`, `raise`, `break`,
+  `continue`, a failed `assert`, or an `if` both of whose blocks do), what holds at the end of
+  `B`; the same the other way round; otherwise what held before, less the facts dropped below.
+  `assert c` is an `if not c` whose block always leaves.
+- `while c: B`: `B` has the facts of `c` holding; after the loop, if `B` has no `break` of
+  this loop, those of `c` not holding.
+- the second operand of `and` / `or` and the branches of a conditional expression, likewise.
+
+**When a fact is dropped.** A fact `v op e` is dropped where `v`, or any local that occurs in
+`e`, is *defined*: by any row of 2.5's table, not by `=` alone. So it is dropped at an
+assignment and an augmented assignment, at a `for` whose target it is, at an unpacking, at
+`with ... as v`, at `v = yield`, from there on. And because a loop's body may run before what
+stands above it runs again, at the head of a `while` or a `for` every fact on a local that
+the loop defines anywhere in its body (its own target included) is dropped, for the body and
+for what follows the loop.
+
+**What holds after a statement.**
+
+- After an `if`: as above (the end of the block that does not leave, or what held before
+  less the facts on what either block defines).
+- After a `while`: what held at its head (after the drops above), plus `c` not holding when
+  the body has no `break` of this loop.
+- After a `for`: what held at its head after the drops above. Nothing gained in the body.
+- After a `try` or a `with`: what held before the statement, less the facts on every local
+  the statement defines anywhere in it. **Nothing gained inside it survives**: a fact from an
+  early exit in the `try` body is not true on the path through a handler. The handlers, the
+  `else` and the `finally` start from the same state.
+
+Three programs that pin these down (the prototype prints the ranges on the right; the literal
+reading of "an assignment to `v`" or of "any definition is a reset" would print the wrong
+ones):
+
+```python
+def f(k: int) -> int:                # f(0) returns 10000
+    s = 0
+    for i in range(1000):
+        for s in range(min(k, 5)):   # defines s, but may run zero times: it stops no count (2.6)
+            pass
+        for j in range(10):
+            s += 1                   # [1, 10004]; not [0, 14]
+    return s
+
+def g() -> int:                      # returns 198
+    i = 0
+    if i < 1:
+        for i in range(100):         # a for target is a definition: the fact i < 1 is dropped
+            pass
+        return i * 2                 # [0, 198]; not [0, 0]
+    return 0
+
+def h(n: int) -> int:
+    try:
+        if n > 100:
+            raise Bad()              # an early exit: n <= 100 holds in the rest of the try body
+        check(n)                     # may raise too
+    except Bad:
+        pass
+    return n * 2                     # no range: h(500) gets here with n == 500
+```
+
+All of 2.4 is this note's reading of five words of 3.3 ("a comparison on the branch taken"):
+point 14.
+
+### 2.5 The range of a local
+
+A local has **one range for the whole function**: the hull of what its definitions give.
+(3.3 does not say whether a range belongs to a variable or to a point of the program; a range
+per point needs a fixed point over loops, whose widening would have to be part of the
+language. Point 2.) Facts are what makes a read narrower than that.
+
+The definitions of an `int` local `v`:
+
+| Definition | Gives |
+|---|---|
+| `v = e`; `v: T = e` | the range of `e` under the facts in force there |
+| `for v in range(a, b, s)` | 2.2's row |
+| `for v in xs`, over a list, tuple, set, dict or str | the element type's range (2.2: fixed-width, `bool`, `Literal`), else none |
+| the variable of a comprehension's `for` (`[e for v in ...]`): a local of the comprehension's own scope, in the HIR a hidden loop | as the `for` rows above; the comprehension's loop counts as a loop for 2.6 |
+| `v += e`, `v -= e`, `v *= e` and every other augmented assignment | the operation on `v`'s own range and `e` (so it depends on `v`) |
+| a parameter; a target of an unpacking; `x = yield`; `with ... as v`; a `for` over a generator; a local shared with a closure that assigns it or reads it after it changes (`Hir.var.boxed`) | none for plain `int`, the type's for a fixed-width type |
+
+A local's range is found from the ranges of the locals its definitions mention, so the locals
+are taken in dependency order:
+
+1. **The graph.** `v` depends on `w` when `w` occurs in an expression of a definition of `v`
+   (for a `range()` loop its bounds), in the `e` of a fact in force at a definition of `v` or
+   as that fact's variable, or, for `v += e` / `v -= e`, in the bounds of a `range()` loop
+   around it; and `v` depends on itself when it has an augmented assignment.
+2. **Components.** The strongly connected components of that graph are taken dependencies
+   first. A local alone in its component and not depending on itself gets the hull of its
+   definitions. The others are settled by rounds:
+3. **A round.** Every local of the component not settled yet is evaluated with the unsettled
+   locals of the component having no range (all at once, from the state at the start of the
+   round). Those whose definitions all have a range are settled with the hull. (This is `x =
+   (x * 1103515245 + 12345) & 0x7FFFFFFF`: the `&` has a range whatever `x` is.) If a round
+   settles none, rule 3 is tried on each unsettled local (2.6) and those it gives a range are
+   settled. Rounds repeat until one settles nothing; what is left has no range (rule 4: the
+   variable of a `while` loop, `v *= e` in a loop, `a, b = b, a + b`).
+
+The rounds only ever settle, never revise, and each depends on the state at its start alone,
+so the result does not depend on the order locals are visited in.
+
+### 2.6 Rule 3: `v += e` and `v -= e` under bounded loops
+
+It applies to an unsettled local `v` when:
+
+- every definition of `v` is either a *base* definition (any row of 2.5's table but an
+  augmented assignment) that has a range with `v` and the other unsettled locals having none,
+  or `v += e` / `v -= e` (the augmented statements, not `v = v + e`: point 7) whose `e` has a
+  range under the same condition; and there is at least one base definition;
+- each `v += e` has a finite *count*: walk outward from the statement through the loops around
+  it. At each loop, first look at that loop's body: if an **assignment statement `v = e`**
+  stands there as a statement of the body itself (not inside an `if`, a `try`, a `with` or an
+  inner loop) before the statement that holds the `v += e`, stop: the count is the product so
+  far. Only `v = e` stops a count: it always runs when control passes it. A `for` whose target
+  is `v` is a base definition and stops nothing, because it may run zero times (the first
+  program of 2.4). Otherwise
+  multiply by the loop's bound and go on. Past the outermost loop, stop. The bound of `for x
+  in range(a, b, s)` is `max(0, ceil((hi(b) - lo(a)) / s))` for `s > 0` and `max(0,
+  ceil((hi(a) - lo(b)) / -s))` for `s < 0`, when those bounds are present; of a `for` over a
+  list, tuple, set, dict or str, `2**60` (2.2's bound for `len`); a `while` and a `for` over a
+  generator have none, and the count is then not finite.
+
+Then the range of `v` is the hull of its base definitions, widened at each end by the sum, over its
+augmented assignments, of `count * e` (for `-=`, of `-e`), each term taken as `[min(0, count *
+lo), max(0, count * hi)]` (a statement under an `if` may run fewer times, down to none).
+
+The count is right because between two runs of an assignment that stands at the top of a
+loop's body, the statement runs at most the product of the bounds of the loops inside that
+one; and a base definition that is not such an assignment only adds its range to the hull.
+
+This is wider than 3.3's sentence in three ways, each still to be accepted (point 7): it
+applies outside any loop (count 1), with several base definitions, and to an `e` that reads
+`v` under a fact.
+
+### 2.7 Held as a machine integer; the small range
+
+For the generated code, an `int` expression with a range is held in a machine integer:
+`std::int64_t` when the range fits it, else `snakehead::i128` (section 3); without a range it is
+the tagged word. Three refinements:
+
+- **A selection keeps what it selects.** `min`, `max`, a conditional expression, a plain
+  read and a `bool` passed where an `int` is declared give one of their operands back. They
+  have the range of 2.2 and 2.3 (the claims read it), but they are held as a machine integer
+  only if every operand they can give back is. Otherwise the result is the tagged word it
+  selected, which may be a bool (section 1, rule 5): `max(0, min(x, 1))` of `x == True`
+  prints `True` in CPython. A local is held as a machine integer
+  when it has a range and every one of its definitions is; this is settled after the ranges,
+  by clearing locals until nothing changes.
+- **An operation is done in the width of its result**: operands are widened to it (a tagged
+  operand of `x & 0xFF` or `x % 10` goes to a runtime function that takes the word and returns
+  a machine integer; neither allocates).
+- **A machine integer that goes where a plain `int` is** (an assignment to a local without a
+  range, a store into a field or an element, an argument of a plain `int` parameter, a result,
+  an `Any`, a `print`) is encoded: shifted, when its range is inside the small range; else by
+  a test and, outside the small range, an allocation. **That conversion is an allocation
+  site**, which 4.5 does not name: `self.n = h & 0xFFFFFFFFFFFFFFFF` on a plain `int` field
+  allocates for half of the possible values. So the small range, -2**62 to 2**62 - 1, has to
+  be part of the rules, and the same on every target (point 3).
+
+What `@noalloc` then rejects in the `int` domain: (1) an operation of 2.3's table, or an
+`int()`, `round()`, `sum()`, `divmod()`, that has no range (not `min`, `max`, a conditional
+expression, a copy or a comparison: they make no new integer); (2) a machine integer whose
+range is not inside the small range, converted to a plain `int`. `--effects` lists each with
+its line, and `--ranges` prints one line per `int` expression: the range, or the operand that
+has none (as the prototype does: "a parameter of plain int", "a field of plain int", ...).
+
+### 2.8 Worked examples
+
+Run through the prototype (`bench/examples.py`, `SNAKEHEAD_RANGES=lines`); ranges as it prints
+them.
+
+```python
+total = 0
+for i in range(100):
+    total += i                # 3.3's own: i is [0, 99]; total has a reset [0, 0] and one
+                              # `+=` with count 100 and e in [0, 99]: [0, 9900]. 64 bits.
+
+self.score += 1               # 3.3's own: a field of plain int has no range: none.
+                              # With `score: i32`: self.score = i32(self.score + 1), whose
+                              # sum is [-2**31 + 1, 2**31], and the store checks the width.
+
+def bounded(xs: list[int], n: int, m: i32) -> int:
+    count = 0
+    for x in xs:
+        if x > 0:
+            count += 1        # count 2**60 (a loop over a list), under an if: [0, 2**60]
+    low = n & 0xFF            # [0, 255] whatever n is
+    k = n % 10                # [0, 9]
+    c = max(0, min(n, 100))   # [0, 100]; held tagged: it gives n back, which may be a bool
+    area = m * m              # [-2**62, 2**62]: 64 bits
+    cube = area * m * m * 2   # [-2**125, 2**125]: 128 bits
+    seventh = cube * cube     # leaves 128 bits: none
+
+def narrowed(n: int) -> int:
+    if n < 0 or n > 1000:
+        return 0              # the if always leaves: after it n >= 0 and n <= 1000
+    total = 0
+    for i in range(n):        # i is [0, 999], the loop's bound 1000
+        total += i * 3        # [0, 2997000]
+
+x = n                         # no range (n is a parameter)
+while x != 1:
+    x = x // 2 if x % 2 == 0 else 3 * x + 1    # x depends on itself through `=`: none.
+    steps += 1                                 # `+=` under a while: no count: none.
+                                               # x % 2 alone is [0, 1].
+for i in range(1, 20):
+    f *= i                    # accumulation by multiplying: none, though the loop is bounded
+
+for row in rows:              # rows: list[list[i32]]
+    s = 0                     # a reset at the top of the outer loop's body
+    for v in row:
+        s += v                # the count stops at the outer loop: 2**60 times an i32,
+                              # [-2**91, 2**91]: 128 bits
+    if s > best:
+        best = s              # best: the hull of 0 and s: 128 bits
+
+x = 12345
+for _ in range(n):
+    x = (x * 1103515245 + 12345) & 0x7FFFFFFF  # round 1 settles x at [0, 2**31 - 1]; the
+                                               # product is then [0, 2**61.04]: 64 bits
+    acc ^= x                                   # `^=` is no rule: none (point 7)
+```
+
+## 3. 128-bit machine integers
+
+**Options for a value proven to fit 128 bits but not 64.** (a) `__int128` where the compiler
+has it and a struct of two words elsewhere; (b) the struct everywhere; (c) proofs up to 64
+bits on MSVC and 128 elsewhere; (d) such values tagged after all, with the allocation left
+out of `@noalloc`'s count.
+
+**Choice: (a)**, behind one type `snakehead::i128` in `int.hpp`, with no operation that checks
+for overflow (the proof is the check). (c) and (d) are not open: the rules are the language's
+and a program accepted on one toolchain is accepted on all (3.3).
+
+- **clang, g++, em++:** `__int128` (Emscripten has it on 32-bit WebAssembly, with its
+  library's division).
+- **MSVC:** `struct { std::uint64_t lo; std::int64_t hi; }` with `_addcarry_u64`,
+  `_subborrow_u64`, `_mul128`, `_umul128` and `_udiv128` on x64; on arm64 `__mulh` /
+  `__umulh` and plain carries. Measured on x64: a sum of 64 by 64 products is as fast as
+  clang's (the sum of products above); written through a pointer cast into the struct instead of
+  a local it was 12 times slower, so the form matters. Without intrinsics the same sum is 4
+  times slower and the division 40 times: the portable form is for a toolchain nobody has
+  tried, not a fallback to accept.
+- **Division on Windows is the runtime's own on every toolchain.** clang for Windows compiles
+  `__int128` division into a call of `__modti3` / `__divti3`, which live in compiler-rt, and a
+  link against the MSVC libraries does not have them (the prototype's first build failed
+  there). So `floordiv`, `mod` and `divmod` of `i128` are functions of the runtime: by a
+  64-bit divisor two machine divisions (`_udiv128`; a `divq` for clang), by a 128-bit divisor
+  a shift-subtract loop (rare: the divisor has to be proven above 64 bits).
+- **What uses it:** a product of two 64-bit values, sums under long loops, `u64` (0 to 2**64
+  - 1 does not fit `int64_t`: a read of a `u64` field is an `i128`, or the machine `uint64_t`
+  where it is only compared, masked or stored back), and the store into a fixed-width type,
+  which is a range test of the wide value (`i64(3 * x + 1)`: the product in 128 bits, then
+  the test; measured as collatz's machine form).
+- A local, a parameter of a generated helper and a temporary may be an `i128` (16 bytes); a
+  field, an element and a host value never are (they are plain `int`, tagged, or fixed-width).
+
+## 4. `list[int]`, `dict[int, V]` and the collector
+
+**What they store.** The word: 8 bytes per element or key, as today. `list[i32]`, `list[u8]`
+and the other fixed-width lists store the machine integer and are not traced.
+
+**Options for the trace of a `list[int]`.** (a) Test every element's tag at every mark. (b) A
+flag in the list, set by any store of a pointer word (`flag |= word & 1`, no branch), so that
+a list that never held a big integer is skipped; it costs every store one OR and the
+array a field that only Snakehead's integer uses. (c) Two list types, switched when the first big
+integer arrives.
+
+**Choice: (a) now.** Measured: 0.26 to 0.46 ns per element (1.0 to 1.9 ms for 4 million
+elements, against nothing today, where the loop compiles away); an object with three `int`
+fields costs nothing measurable more to mark than one with three `i32` fields (the difference
+is inside the spread of the 7 to 20 ms that marking a million objects takes). A mark's work
+is counted in objects, and a list is one object, so a list of 10 million plain ints is a step
+of 2.6 to 4.6 ms that cannot be split today; that is true of a list of 10 million
+references too, and worse there. (b) is the way out if it shows in a game; `list[i64]` is the
+program's own way out.
+
+**A `dict[int, V]` or `set[int]`** stores the word as the key. Its hash is CPython's (section
+5): for a small word the value itself reduced modulo 2**61 - 1, with -1 becoming -2; equality
+is equality of words unless one side is a big integer or a bool. In terms `KeyOps<Int>`
+"cannot fail", so the table pays nothing for the mechanism of user keys. The trace tests each
+key's tag (and each value's, for `dict[K, int]`).
+
+**Host C++ and `int`** (option (a): a host's API takes fixed-width integers). This design supports it and gives it a reason that does not expire:
+
+- Containers are templates over what they store, and their trace calls a trait of the
+  stored type. Snakehead instantiates them for `snakehead::Int` with its own trait (the tag test);
+  a host's sources never name `snakehead::Int`.
+- Host C++ never sees a tagged word (3.3, proposed there): a host function takes
+  `snakehead::list<std::int32_t>`, `snakehead::dict<snakehead::str, std::int64_t>` and the like, which
+  a script writes `list[i32]`, `dict[str, i64]`. A script's `list[int]` is another type and
+  does not pass: the tagged
+  word is not a type host code should read, because every read would need the test and the
+  big-integer library behind it.
+- Option (b) (a 64-bit integer slot now, tagged later) would put a type into a
+  host's API whose meaning changes under it. Not needed.
+- Option (c) (copy at the call) remains possible per function, in the binding, where an API
+  wants to accept a script's `list[int]`: it allocates and raises `OverflowError` for a big
+  element, as section 6 has it for one argument.
+
+## 5. `hash()`, `str()`, `int()`, formatting, `float` and the 4300 digits
+
+All of it is I1's library (`bigint.hpp`), called by the slow paths; a small word takes
+today's code. The behaviours below were read off CPython 3.14.4 (`probe.py`).
+
+| | Rule |
+|---|---|
+| `hash(n)` | the value modulo 2**61 - 1 with the sign of `n`, and -1 becomes -2 (`hash(2**61 - 1) == 0`, `hash(-(2**61)) == -2`, `hash(2**200 + 5) == 131077`); `hash(True) == 1`. Computed limb by limb |
+| `str(n)`, `repr(n)`, `print`, `f"{n}"`, `format(n, "d")`, `"%d" % n`, the `,` and `_` groupings | `ValueError: Exceeds the limit (4300 digits) for integer string conversion; use sys.set_int_max_str_digits() to increase the limit` above 4300 digits (the sign not counted). The digits are counted, not estimated: 10**4299 converts and 10**4300 does not |
+| `hex`, `oct`, `bin`, `format(n, "x")` and the other power-of-two bases | no limit |
+| `format(n, "e")`, `"f"`, `"g"`, `"%"` | through `float(n)`: its `OverflowError` |
+| `int(s)`, `int(s, base)` | bases that are powers of two: no limit; else `ValueError: Exceeds the limit (4300 digits) for integer string conversion: value has N digits; use sys.set_int_max_str_digits() to increase the limit`, `N` counting digits only (not the sign, underscores or blanks), checked before the digits are converted |
+| `float(n)`, and an `int` operand of float arithmetic (`n * 1.5`, `n + 1.5`, `math.sqrt(n)`) | correctly rounded, ties to even (`float(2**53 + 1) == 9007199254740992.0`); `OverflowError: int too large to convert to float` from 2**1024 - 2**970 on |
+| `a / b` | the quotient correctly rounded, also when `float(a)` alone would overflow (`10**400 / 10**399 == 10.0`); `OverflowError: integer division result too large for a float` |
+| `int(x)`, `round(x)`, `math.floor`, `math.ceil`, `math.trunc` of a float | exact for every finite float (`int(1e300)` has 301 digits); `OverflowError: cannot convert float infinity to integer`, `ValueError: cannot convert float NaN to integer` |
+| `n < x`, `n == x` with a float | exact, as today (`compare_exact`), extended to big integers: `10**400 < 1e308` is false and `10**400 == inf` is false |
+| `a // b`, `a % b`, `divmod` | floor rule; `ZeroDivisionError: division by zero` (CPython 3.14's text for all three) |
+| `a << n`, `a >> n` | `ValueError: negative shift count`; `a << n` whose result cannot exist is the memory rule of 4.3 (I1 probes CPython's own `OverflowError: too many digits in integer`, raised for `1 << 2**70`) |
+| `a ** n`, `pow(a, n, m)` | `n >= 0`: exact; `pow` with a modulus: `ValueError: pow() 3rd argument cannot be 0`; a negative exponent with a modulus is the modular inverse (3.8 and later) or `ValueError: base is not invertible for the given modulus` |
+| an index, a repeat count, a slice bound, `range()`'s arguments, `chr()` | a big integer where CPython wants a machine size: `IndexError: cannot fit 'int' into an index-sized integer` for `xs[n]`, `OverflowError` of the same text for `[0] * n` and `"a" * n`; a slice bound is clamped (`"abc"[:2**70]` is `"abc"`); `chr(2**70)` is `ValueError: chr() arg not in range(0x110000)`; `range(2**70)` iterates |
+
+**The limit is not configurable.** `sys.set_int_max_str_digits` is not in the subset, so the
+limit is always 4300 (CPython's default, which 3.1 names as the reference configuration).
+
+**How an operation that raises reports** : by the pending exception. Every function of
+`bigint.hpp` that can raise is marked `SNAKEHEAD_RAISES`, makes the exception object, leaves it
+pending and returns a value nobody reads (a zero word); generated code tests after it, as
+after any operation that can raise (question 1; one such operation per C++ statement,
+question 6). Which integer operations can raise: `//`, `%`, `divmod` (`ZeroDivisionError`),
+the shifts (`ValueError`; the memory rule), `pow` with a modulus, `**` (the memory rule; a
+negative exponent is a float by type, 3.1), the conversions of the table, an index or count
+too big, a store into a fixed-width type (`OverflowError`). **`+`, `-`, `*`, the bit
+operations, unary minus, `abs` and the comparisons cannot raise an exception**: their one way
+to fail is the heap running out while a big integer is made, which is the fatal error (4.4), a
+`longjmp` from inside the allocation, not a pending exception. So they stay operators with no
+test after them, and the expression `a * b + c` stays one C++ expression. A proven operation
+on machine integers raises nothing except by a zero divisor, a negative shift, or its store.
+
+## 6. The host boundary
+
+A host function's `int` parameters and results and a host class's integer fields are machine
+integers of a declared width (3.3). The stub declares it: `def scale(n: i32) -> i64`. What a
+stub's plain `int` means is not decided here (point 16): if it is `i64`, a host result
+declared `-> int` (19 of them in the stubs under `tests/hosts`) has a range outside the small
+one, and storing it in a plain `int` field is an allocation site that `@noalloc` rejects.
+
+- **Into the host:** the call's argument is converted where the call stands, after all the
+  arguments are evaluated and before the host function is entered, in parameter order: an
+  argument held as a machine integer by its range test (none, when the range fits the width);
+  a tagged one by its tag and then the range. Outside the width, big integer or not:
+  `OverflowError`, pending, with this call's traceback entry. It is one ordered
+  checks.
+- **Out of the host:** a result or a field read has the type's range (2.2) and no check. A
+  `u64` above 2**63 - 1 is that integer (4.3's row 4).
+- **The message** cannot be "the one the desktop CPython binding gives" as 3.3 words it,
+  because the binding gives several: its hand-written C++ converts with `PyLong_AsLong` (11
+  of its 29 `PyLong_As...` calls; `Python int too large to convert to C long`, and a C `long`
+  is 32 bits on Windows and 64 on Linux), `PyLong_AsLongLong` (`int too big to convert`),
+  `PyLong_AsSsize_t` and the `"i"`, `"n"`, `"K"` formats of `PyArg_ParseTuple`, each with its
+  own text and width. Point 9.
+- **A callback into script code** (a virtual a script overrides, an entry) passes machine
+  integers the other way: encoded as 2.7's third item says (an `i64` argument into a plain
+  `int` parameter is a test and, above the small range, an allocation, so such an override is
+  not `@noalloc` unless its parameter is declared `i64`).
+
+## 7. Eager freeing: an open design
+
+**Not designed here.** Three versions of this section each gave a rule for what may be freed
+at once, and three rounds of review each found a program on which the rule freed a value
+that was still held, or freed nothing where it mattered. The rule is unimplemented, and it
+rests on a collector with one mutator thread that runs only at idle points, which is being
+redesigned (the plan for a collector with several mutator threads). So this section records
+what is asked, how far the rule got, what is still wrong with it and what was measured, and
+leaves the design to a task of its own, after the collector plan, **with a prototype that
+runs the examples below** (point 20).
+
+**What asks** (3.3): a big integer that escape analysis shows is kept nowhere (an
+intermediate result, the old value of a local that is overwritten) is freed at once; and it
+already lists the limit as a difference (8.1): the collector does not run inside a call, so a
+long calculation whose big integers are stored and dropped can exhaust the heap where
+CPython would not.
+
+**The rule as far as it got** (the third version's): each value has one owner, decided when
+compiling. A temporary (the result of an operation that makes a new integer, standing
+directly as an operand of another such operation, a comparison or a conversion that keeps
+nothing) is owned by the operation that takes it. An *exclusive* local (tagged, in an
+ordinary function, not shared with a closure, every definition an operation's result, every
+use a consuming one or a `return`) owns its value, which is freed at the local's next
+definition and where the function returns; a statement that is exactly `v = v op e` may
+build the result in `v`'s cell. Each operation is told by a constant which operands it owns,
+read on its slow path only. Four interface rules for the library: a function never returns
+an operand's own cell unless it owns it; two owned operands may be one cell; an operation
+that raises has consumed nothing; the object carries its allocated size, which is what
+`release` is given.
+
+**What is wrong with it, found and not closed:**
+
+- **The free at a `return` is placed before the clean-up.** `try: return 0` / `finally: x =
+  x + 1; print(x)`: `x` is dropped at the `return`, then the `finally` builds in place in the
+  cell just dropped. The free belongs where control leaves the function, after every
+  `finally` and `__exit__`; and "at a `return`" must mean after its result is evaluated
+  (`return v + w`).
+- **A temporary can have two uses.** The middle operand of a chained comparison (`0 < a * b
+  < 10`) is read twice, so "owned by the one operation that takes it" frees it once too
+  often or leaves it undefined; the key of `d[a * b] += 1` (a read and a store of one value)
+  is not covered by either list. `divmod`'s result is a tuple, and its two integers are not
+  owned by anything.
+- **It does not free in the loop it is for.** An accumulator starts from a literal (`s = 0`,
+  `f = 1`), which is not an operation's result, so the local is not exclusive and nothing of
+  it is freed. Also given up without being said: a definition by a conditional expression, a
+  truth test of a local (`if x:`), a local used as `range(x)`.
+- **One statement the third version added was not verified:** that an unassigned slot holds
+  the word 0 on every path, when a local declared inside a loop's body is a fresh C++
+  variable in each iteration. (The other one is verified: a generator's frame is a
+  rescanned object, `snakehead/lib/lower/decls.ml`, the comment near line 344, so the `range()`
+  loop's `next()` / `more()` need no barrier there, as section 8 says.)
+- **Everything about `release` assumes one mutator thread**: it tests `marking` and then
+  frees; it rewrites a page's bitmaps and a size class's free list with no synchronisation;
+  it assumes no sweep runs beside it; the pacing count is a plain subtraction of globals.
+  More of the note assumes the same, and waits on the collector plan where that changes: no
+  stack is scanned, which is why a tagged word in a local, in a `RangeLoop` on the stack or
+  inside one of I1's functions needs no root; the `shaded()` of an `int` store is priced at
+  today's barrier; and the trace reads a 64-bit word whose write is two stores on a 32-bit
+  target, which a concurrent marker could see torn.
+
+**What was measured** (the micro program and the review's rerun of it; a sum over 4 million
+steps, each step a product that is a big integer added to a running big total):
+
+| | allocated per run |
+|---|---|
+| nothing freed eagerly (C9a without this section) | 206.9 MB |
+| both the product and the old total freed by hand at each step (the best any rule could do) | 0 MB |
+| **the rule as written**: the product is a temporary and is freed, the total starts from the literal 0 and is not | **111 MB** |
+
+So in the simplest loop the rule halves the growth and does not remove it. In time, a cell of
+32 bytes taken and given back costs 4.0 to 6.7 ns natively, against 2.5 to 5.2 ns to take one
+and 2.8 to 4.9 ns more for its share of the collection that frees it later: giving back buys
+memory, not time. On WebAssembly the loop with nothing freed ran out of memory after 1.4 GB,
+with no idle point in between: 8.1's difference at work. What freeing does to the time of
+big-integer arithmetic was not measured (the prototype's arithmetic hides it).
+
+**The collector's entry as prototyped** (in the copy of `gc.cpp` that `mk_rt.py` makes; such
+an entry is accepted): `void release(void *cell, std::size_t bytes)
+noexcept`, for an object with no finalizer and no rescan. A small cell's bit in the page's
+`alloc` map is cleared and the cell goes to its size class's free list; a large one is
+removed from the table of large objects and `free`d; during a mark it does nothing (the
+object may be on the mark's work list); the pacing count goes back, never below what the
+last step recorded. Exercised outside a mark and a sweep only. It is part of the same open
+design, not a settled interface.
+
+**What follows for the tasks.** The big integer keeps a capacity field so that a later
+design can build in place. I1 has no `own` argument for now; I4 and I5 (`release`) wait for
+the design task. I0, I3, I1 without `own`, I2, C9a, C9c and C9b do not depend on any of this:
+without eager freeing every big integer is the collector's, which is correct and is the
+first row of the table.
+
+## 8. The cost where no range is proven
+
+The numbers are in "What was measured". Against today's `Int` with its comparison overloads
+repaired (the like-for-like baseline), for the state after C9a (everything tagged but
+`range()` counters):
+
+- **Programs with no integer work in their loops stay under 8%**: aobench is -7% to +1%,
+  with no integer operation in its loops, so 5% to 7% is the spread of the method; that is
+  not a claim that it is free.
+- **Code whose hot statements are integer arithmetic on plain `int`s is 1.3 to 1.7 times
+  slower**: `ints` +37% to +65% in total with the loop below, and the game-shaped loop `game` +33%
+  to
+  +58% (2.1 to 3.5 ns more per object per frame natively, on 5.5 to 7.7; 0.02 to 0.04 ms a
+  frame for 10,000 objects). `game`
+  is the evidence for game scripts, and it is not "near the corpus": objects with plain `int`
+  fields and a method per object per frame are exactly what the tag costs most (`units`, the
+  same shape with nothing else in it: +63% to +377%, of which most is a method that is no
+  longer inlined).
+- **Where it comes from**: two more branches per operation (the tag test and the overflow
+  flag; today's code has the flag alone), the tag test repeated for each use of a value
+  because the slow path's result joins the fast path's, and more code per operation: the
+  programs' own code is 19% to 44% larger, which is what pushes small methods over the C++
+  compiler's inlining limit. On WebAssembly a checked multiply that the C++ compiler can no
+  longer prove safe is a library call (lcg: 9 times slower).
+
+**The `range()` loop when the bound has no range.** The counter of `for i in range(a, b, s)`
+can stay a machine integer although `i` has no range by the rules. The design, which 3.3
+neither asks for nor forbids (point 8):
+
+```cpp
+snakehead::RangeLoop r(a, b, s);      // reads the bounds once: one test of each tag
+snakehead::Int i;
+while (r.next(i)) {               // the body is written once
+    ...
+}
+
+SNAKEHEAD_INLINE bool RangeLoop::next(Int& i)
+{
+    if (cur < stop) [[likely]] {  // both machine integers; s > 0 shown
+        i = Int::small(cur);      // a shift: cur is inside the small range
+        cur += step;
+        return true;
+    }
+    return more(i);               // cold, not inlined
+}
+```
+
+`stop` is the loop's stop cut to the small range, and when the start is not small it is set
+so that the fast test fails at once. `more()` ends the loop when the true stop is reached;
+otherwise (a bound that is a big integer, or the counter leaving the small range) it makes
+the next value with big-integer arithmetic and hands it to the same body. So there is one
+body, no second copy and nothing out of line but `more()`; `range(2**70, 2**70 + 3)` runs
+three times through `more()`. **The body gets `i` as a tagged word**: by the rules it has no
+range, so what the body does with it (an index, `i * j`) is tagged.
+
+What the first two versions left out:
+
+- **The bounds are read once and kept.** `range(a, b)` evaluates its arguments once, so the
+  loop holds copies of the two words (and of a big current value on the cold path); the loop
+  itself keeps them alive, whatever the body assigns.
+- **In a generator or a coroutine the `RangeLoop` is part of the frame**, a heap object: its
+  words are traced with the frame. A frame is a rescanned type (traced again at the end of
+  each mark), so a write to them by `next()` or `more()` needs no barrier; a counter shared
+  with a closure is a store into a cell and takes `shaded()`, like any `int` store.
+- **The step is a constant** in today's HIR (`ForRange`), so its sign selects the loop's form
+  when compiling. If a variable step enters the subset, `next()` gains one branch on the
+  sign, and a zero step raises `ValueError: range() arg 3 must not be zero` where the loop is
+  set up, tested before the first iteration like any operation that can raise.
+
+**Measured** (`mk_rloop.py`: the designed fast path, the bound read once and the body's `i`
+made by a shift; `more()` does not exist). `ints` against the repaired runtime, one session on
+a busier machine than the first (absolute times 20% to 40% higher; rows compare inside it):
+
+| | clang 18 (Windows) | MSVC | clang 18 (Linux) | g++ 13 | wasm |
+|---|---|---|---|---|---|
+| tagged, the body's counter a machine integer (the first version's "tagged" row) | +47% | +60% | +41% | +37% | +46% |
+| **tagged, the designed loop** | **+65%** | **+50%** | **+56%** | **+37%** | **+44%** |
+| tagged, the counter tagged too | +69% | +88% | +67% | +49% | +65% |
+| matmul alone, the three forms | +83 / +197 / +247% | +51 / +62 / +169% | +42 / +204 / +242% | +49 / +87 / +132% | +20 / +25 / +65% |
+
+**So C9a's cost on `ints` is the middle row, +37% to +65% natively, not the first version's +43% to
++51%.** That figure was the cost of a loop whose body keeps a machine counter, which the
+design does not give: a machine `i` in the body needs either a range for `i` (the bound is
+an `i32`, or the function tests it: `if n > LIMIT: return`), or a second copy of the body
+for the cold path, which point 8 would allow a later optimisation to make and which is not
+designed here. Where the counter indexes lists (matmul) the designed loop is close to the
+fully tagged one; where it is only a counter it is close to the machine one.
+
+**What takes the cost back**, in the order of what it costs to build:
+
+1. **The range rules as they are.** About half of the static integer operations of the corpus
+   and the tests are proven, and a proven operation is faster than today's, having no check
+   at all (`sum_squares` in machine integers takes 33% to 71% of the checked form's time). But
+   the operations that are proven are not the ones this cost is about: fields and parameters
+   of plain `int` are never proven.
+2. **The program states widths**, and C9b uses them. `game` with its five fields declared
+   `i32`, compiled by today's compiler against the repaired runtime, is +3% to +15% against
+   the plain-`int` version on the same runtime (a checked store per update, which today's
+   lowering does not inline); that is close to what C9b would emit. **Without C9b, declaring
+   widths does not help**: the same program on the tagged runtime, with today's lowering, is
+   +16% to +58%, because the arithmetic between the read and the store still goes through the
+   word. For a value carried round a `while`, declared `i64`: -47% to +25% against today's
+   checked code (collatz, hand-written).
+3. **Later, in the code generator alone**: one tag test per expression instead of per
+   operation, and a 32-bit test before a multiply on WebAssembly. Neither built.
+
+**Not the expected case, and no claim about what is.** `ints` is the worst case by
+construction (every hot statement is integer arithmetic on plain `int`s, with bounds that are
+parameters, so the rules prove 22% of its operations and none of its loop counters). aobench
+is the best case: no integer work. Which of the two a game script is nearer to
+depends on how much of a frame is integer bookkeeping on fields; `game`, written to look like
+one, is nearer `ints`. No game script exists to measure, and this note does not predict one.
+What can be said: after C9a and before C9b a script pays for every operation on a plain `int`
+field; after C9b it pays where fields are left plain, and a claimed function may not leave
+them plain at all (point 17).
+## What each task takes
+
+Files as gives them. Against this proposes two small tasks in front (I0, I3), one that
+waits (I5),
+C9 cut in two, and I4 reduced; "The split against " below says what moves and why, and
+point 18 leaves it open.
+
+- **I0, new: the comparison overloads of today's `Int`** (S; a bug fix, which deserves an
+  issue of its own). In the runtime of the time, `x == 0`, `x != 1` and the bound test of every `for i in
+  range(n)` (`i < n`, a `std::int64_t` against an `Int`) compile to the `(Int, double)`
+  overloads and `compare_exact`, because an `int` or `std::int64_t` converts to `double` by a
+  standard conversion and to `Int` only by a user-defined one. **It gives wrong results
+  today**, not only slow ones: `n == 9007199254740993` is true for `n = 2**53` (CPython:
+  false), and a `range()` loop that counts `i < n` near 2**53 counts one too many (the
+  review of this note ran both). Twenty-four one-line overloads (six comparisons, `int` and
+  `std::int64_t`, either side) repair it and make `ints` 14% to 29% faster in total. `Int` is
+  in `core.hpp` today and in `int.hpp` once A0 is merged; A0 moves text without editing it,
+  so I0 does not wait: it edits whichever file holds the class when it starts, and the one of
+  A0 and I0 that lands second rebases a move. Every number of this note that says "repaired"
+  has these overloads.
+- **I3, new: exact integers for the compiler** (S; one new file, `compiler/lib/syntax/bigint.ml`, and
+  its tests; nothing else; can start now). Sign and magnitude; add, subtract, multiply,
+  floor-divide, compare, shifts, powers, decimal text in and out. I2 needs it for bounds (128
+  bits, and their 256-bit products), C9a for literals and constant folding. Point 12 is
+  whether it is ours or zarith.
+- **I5, new: the collector's entry** (S; `gc/gc.hpp`, `gc.cpp` and the collector's
+  tests). **It waits**: `snakehead::gc::release` belongs to the eager-freeing design task, which
+  comes after the collector plan (section 7). Nothing starts on it from this note. had
+  it in I4; when it is built it is a task of its own, so that I4 stays out of
+  `gc/`, where G1 works.
+- **I1** (`bigint.hpp`, `bigint.cpp`, their unit tests; parallel with everything, as 
+  has it). It defines the word's layout as constants (section 1), so that it can be tested
+  before `Int` changes: its functions take and return `std::int64_t` words. One function per
+  operation of section 5 (`add`, `sub`, `mul`, `floordiv`, `mod`, `divmod`, `pow`, `pow_mod`,
+  `lshift`, `rshift`, `and_`, `or_`, `xor_`, `neg`, `abs`, `compare` with a word and with a
+  double, `hash`, `to_double`, `truediv`, `from_double`, `to_str` with a base, `parse`,
+  `bit_length`, `from_i128`, `to_i64` and `to_i128` saying whether it fits, `as_index`), each
+  one written **without an `own` argument**: eager freeing is an open design (section 7),
+  and a session taking I1 from this bullet does not build `own`, `release` or building in
+  place. Every big integer I1 makes is the collector's. The object: header,
+  capacity, signed limb count, limbs; the limb width is I1's to choose and measure. The
+  functions that can raise are marked `SNAKEHEAD_RAISES`: written returning form if E1
+  is merged when I1 starts; otherwise with today's `fault()`, and then `bigint.cpp` joins the
+  list conversion task R1. The 4300 digits bound the decimal conversions, so the
+  quadratic algorithms are enough there; multiplication and division are not bounded. Tested
+  against CPython 3.14 with generated cases: bools, the boundaries of the small range, the
+  results that equal an operand (`a + 0`, `a * 1`, `abs`, `a << 0`: a new object each time).
+- **I2** (`ranges.ml`, `snakehead check --ranges`, `compiler/bin/main.ml` for the flag; after I3): section
+  2 as written, with exact bounds. The prototype's `ranges.ml` is its starting point; what it
+  lacks: exact integers (it uses doubles), 2.7's "held as a machine integer", the conversion
+  sites, and the built-ins of point 6 if they are added. It offers the compiler
+  `Ranges.of_expr` (the range or none, with the reason), `Ranges.held` (64 bits, 128 bits or
+  tagged) and `Ranges.conversions` (the sites of 2.7 that may allocate). Tests: the worked
+  examples, the three programs of 2.4, and a directory of cases with their expected
+  `--ranges` output.
+- **C9a, the word** (after I1, **I2**, V1, K5 and the end of track C, which includes
+  conversion R1 and R2: `Int`'s operators are then already in the returning form, and
+  C9a rewrites them once). C9's files, **plus** `compiler/lib/hir/hir.ml` (`Int of int64`
+  becomes an exact integer), the literal's path through `compiler/lib/syntax` and `check.ml`
+  (constant folding of any size), and `effects.ml`. `check.ml`, `hir.ml` and `effects.ml`
+  are the chain's files and C9a is the chain's last task, so it owns them in its turn. What
+  it does: `Int` becomes the word, with I1 behind its slow paths; `value()` becomes
+  `as_index()` through the runtime; `trace` and `shaded` of an `Int`, and the lowering's
+  `shaded()` on `int` stores into the heap; the bool tag in `any.hpp`; `KeyOps<Int>` and the
+  element trait for the containers; `str`, `repr`, formatting, `hash`, `int()`,
+  `float()` through I1; big constants in the program's data (section 1, rule 7); the
+  `range()` loop of section 8; `fault_overflow` and its expect tests go; rows 1 to 4 of 4.3's
+  table; the debugger views. **And the `@noalloc` rule of 2.7 in `effects.ml`, from I2's
+  ranges**: had that check arrive with C9, and it must, or between C9a and a later task
+  `@noalloc` would accept functions that allocate. Everything else in the lowering is
+  unchanged: what is not a `range()` counter is tagged. After C9a every program has CPython's
+  results; it is the slowest state (the "tagged" rows). Measure the corpus, `ints`, `game`
+  and nodes before and after, on the toolchains of this note.
+- **C9b, machine integers** (the same files, after C9a): `snakehead::i128` (section 3); the
+  lowering's kinds by I2's `held` (`cpp_shape.ml`, `lexpr.ml`: today's `KRaw` becomes two
+  widths); operations in the width of their result; the conversions of 2.7; a store into a
+  fixed-width type as a range test of the wide value; the host call's conversions (section
+  6); `--ranges` in the build's header comment. And a build mode for the tests that asserts
+  every proven range at run time (`lo <= value <= hi` after each proven operation): the
+  soundness test of I2's rules, run over the corpus and the cases.
+- **I4, eager freeing in the compiler** (`escape.ml`, the lowering). **It waits**, with I5
+  and an `own` argument for I1's functions, for the eager-freeing design task after the
+  collector plan (section 7 and point 20); if eager freeing is dropped, the three do
+  not exist.
+
+**The split against .**
+
+| | Here | Why |
+|---|---|---|
+| I4 owns `gc/` (give one cell back) | **I5**, a task of its own (not "G0": that name is the collector plan's), which waits for the eager-freeing design | G1 owns those files later; nothing needs the entry before that design exists |
+| I4 owns `effects.ml` (the promotion counts as an allocation) | in **C9a** | no window in which `@noalloc` accepts what allocates |
+| I1 "nothing else" than its two files | unchanged; written without `own`, keeping the capacity field | nothing in I1 depends on eager freeing |
+| C9 after I1, I2, C5 and every other C task | **C9a** (needs I1, I2, I3) then **C9b** | C9a alone makes Snakehead correct; C9b makes it fast and can slip |
+| C9's file list | plus `hir.ml`, the literal's path in `compiler/lib/syntax`, `check.ml`, `effects.ml` | literals and constants of any size; the claim |
+| (no task) | **I3** | I2 and C9a both need exact integers; neither should own the other's dependency |
+| (no task) | **I0** | a wrong result in the runtime of the time |
+| R1 converts `Int`'s raising operators | before C9a (R1 is in track C) | C9a rewrites converted code once; I1's sites join R1's list unless E1 is merged first |
+
+```
+now:  I0   I3   I1, without `own` (after this note is accepted)
+      I3 ─ I2
+C9a after I1, I2, V1, K5 and the end of track C (R1, R2 included)
+C9a ─ C9c ─ C9b ─ I4
+waiting for the eager-freeing design task (after the collector plan): I5, `own` in I1, I4
+```
+
+**Eager freeing is out of this split**, as the bullets say: I1 has no `own` argument, and
+I5 (the `release` entry) and I4 (the analysis) are not started. Section 7 is an
+open design; a design task of its own comes after the collector plan, with a prototype that
+runs section 7's examples, and I1's `own`, I5 and I4 wait for it. I1 is written without
+`own` (the object keeps a capacity field). I0, I3, I1, I2, C9a, C9c and C9b depend on none
+of it.
+
+**C9a is larger than L**, by what the reviews and added to it (literals and
+constants of any size, the claim's rule, the `range()` loop, the debugger views). Cut in two,
+both in C9's place in the chain: **C9a** as described but without big literals and constants
+(a literal outside 64 bits stays a compile error, as today) and without the debugger views:
+the runtime, the trace, the containers' trait, the conversions, the `range()` loop, the
+claim's rule. That is the part that must land whole. **C9c** (M, after C9a): `hir.ml`'s exact
+literals, constant folding of any size, big constants in the program's data (and on the heap
+for reloadable modules), the debugger views. It needs I3; C9a then needs I3 only through I2.
+
+## Not measured, not verified
+
+- **A real big-integer library.** The prototype's slow paths (`int_big.cpp`) do `+`, `-`, `*`,
+  comparison and decimal text only, through `std::vector`, 180 to 450 ns an operation. No
+  figure here says what arithmetic on big integers will cost; I1 measures it.
+- **Eager freeing** (section 7) is an open design: no rule was built, the prototype frees by
+  explicit calls, and the 111 MB figure is the review's count of what the last rule would
+  free, not a run of an implementation.
+- **The `range()` loop of section 8**: its fast path as designed was measured in one session
+  on a busy machine; the cold function for a big bound does not exist, and the prototype
+  stops there. In a generator's frame, with a closure's cell: not built.
+- **Several mutator threads, a concurrent marker**: nothing here was designed or measured
+  for them; section 7 lists what assumes their absence.
+- **The design's own lowering.** No compiler emits machine integers by range: the "machine"
+  rows are hand-written C++ of what C9b would emit, for four kernels, and `game_i32` is
+  today's compiler on `i32` fields (64-bit checked arithmetic and a checked store, which is
+  close to, not the same as, C9b's code). The prototype's runtime keeps `Int::value()` (it
+  stops on a big integer where the design raises) and has no `shaded()` on `int` stores into
+  fields; the review added that barrier to every such store of `ints` and measured +47%
+  against +48%.
+- **The counts** (operations proven, claimed functions rejected) are of static sites, in
+  programs that are tests and not games; the prototype's bounds are doubles (a bound within
+  one part in 2**52 of 2**63 or 2**127 may be put on the wrong side); it has neither "held as
+  a machine integer" nor the conversion sites of 2.7 (so the claims count misses that kind of
+  rejection), follows direct calls and constructors only (not overrides, not calls through
+  values), and no soundness test was run on it (C9b's assertion mode is that test).
+- **Code size** was measured for two programs' own object files with clang and g++, not for
+  a runtime with a real library, not with `own` arguments, not with MSVC or Emscripten.
+- **Toolchains:** Windows 11 on x64 and WSL2 on the same machine; node for WebAssembly. No
+  arm64, no Android, no browser, no MSVC for arm64 (section 3's `__mulh` form is unbuilt). The
+  MSVC builds are without `/GL`, as the driver builds.
+- **The collector's entry** was exercised by the micro program only: given back outside a
+  mark and a sweep. "Does nothing during a mark" and "works during the lazy sweep" are read
+  from `gc.cpp`, not tested.
+- **No game script exists to measure.** `game.py` is this note's guess at one (60 lines).
+- **CPython's own limits for integers too big to exist** (`1 << 2**70` is `OverflowError: too
+  many digits in integer`; where that turns into `MemoryError`) were probed at one point
+  only. I1 probes the boundary.
+- **Whether `n: int = flag`, a bool assigned to an `int`, prints `True` today** (it must
+  after C9a, by the bool tag): not run.
+- No test suite was run: the change is documentation only. CI: not run (the runner is
+  offline).

@@ -1,0 +1,345 @@
+# Standard modules
+
+Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md).
+
+Which parts of CPython's standard library Snakehead supports is decided. A
+supported module is Snakehead source shipped with the compiler in `stdlib/` (`Stdmods`):
+
+- **Found as the program's own modules are.** `stdlib/` is the last directory of the search
+  path (after the program's directory, snakehead.build's `paths=` and `SNAKEHEADPATH`), found upward
+  from the executable (or the current directory) as the runtime is, or given by
+  `SNAKEHEAD_STDLIB`. A module of the program named like a standard module comes first, as it does
+  for CPython (its script directory is first on `sys.path`). Its C++ is generated and compiled
+  with the program's, only what the program reaches; the build cache keys it as any module's
+  (its file is among the inputs, its directory among the search path's).
+- **Typed for mypy --strict** (`tests/mypy_test.py` checks `stdlib/` as a package of its own:
+  mypy refuses a top-level `abc`), and the same signatures as CPython's or narrower, never
+  `Any`. They raise CPython's C code's exceptions and messages as any module may (Raising a
+  built-in fault, below). A standard module may write one thing user code may not yet
+  (`Stdmods.in_std_module`): `Iterable[T]` parameters, which are iterators: a call passes a
+  list's, a tuple's or a str's iterator, as CPython's C code calls `iter()` on what it is given.
+  A call of a standard module's function also passes an int (or a bool) where it takes a
+  float, and a bool where it takes an int, converted (`math.sqrt(2)`, `math.floor(True)`,
+  `math.nextafter(1, 2, steps=True)`), as CPython's C code converts it, and without a warning:
+  CPython converts there too, so nothing differs. A user function's float parameter takes an
+  int too since (mypy's promotion), but with a cpython-diff warning (CPython keeps the int,
+  which prints as `2`, not `2.0`; `tests/warnings/std_float.py`). A list literal for an
+  `Iterable[T]` parameter of ints or floats has each item converted as above
+  (`math.fsum([1, 2.5])`, `math.fsum([True, 2])`, `math.dist([1, 2], [4, 6])`), a list of ints
+  or bools (`math.fsum(ints)`) is passed as a copy of its items as floats, and a fixed tuple (a
+  literal or a local: `math.dist((0.0, 1.0), p)`) as a list of its items, each converted. Still
+  compile-time errors, where CPython iterates: a set or a frozenset for an `Iterable` parameter
+  (`math.fsum({1.0, 2.0})`: a set's order is CPython's hash order, which compiled code does not
+  reproduce), a dict, and a generator expression. Known gap: a standard function
+  called through a value (`f = math.sqrt; f(2)`) converts its int with the warning a user
+  function's gets, as the value no longer says where the function is from.
+  **Overloads are tried in order** (as mypy does) and an int is accepted where a float is, so
+  an overloaded standard function (`floor`, `ceil`, `trunc`, `log`) declares its
+  int overload before the float one (`stdlib/math.py` says so where the first is): the other
+  way round every int would take the float one.
+- **Functions of the runtime's** (`Stdmods.externs`). A standard module declares a function
+  whose body is C++ of the runtime's with `@cpp` (`from snakehead import cpp`, the decorator of
+  host stubs) and a body of `...` (mypy's `empty-body` is disabled in such a module):
+
+  ```python
+  @cpp("snakehead::math::erf", raises=False, pure=True)
+  def erf(x: float, /) -> float: ...
+  ```
+
+  Its signature is checked as any function's; a call of it is the C++ function's call itself,
+  with the arguments in parameter order (a `Builtin Runtime` with the facts the decorator gives:
+  `raises`, default True: whether it may raise; `pure`, default False, otherwise its calls keep their order among
+  themselves, as the clocks' do), and the function as a value is a function whose body is that
+  call. It is neither generic, a generator nor async, and takes no `*args`. A runtime function
+  that can fault is inline (`SNAKEHEAD_INLINE`, in `runtime/include/snakehead/modules.hpp`), so
+  the fault is reported at the caller's line as for a built-in; the others are in
+  `runtime/src/math.cpp` and `modules.cpp`. Only a standard module may write `@cpp` on a
+  function; user code meets C++ through host APIs.
+- **`@contextmanager`** (C7, `Syntax.Ctxmgr`) is rewritten right after the module is
+  parsed, before its imports are resolved: the decorated function (found by the module's own
+  `from contextlib import contextmanager` or `import contextlib`) becomes its generator
+  `_contextmanager_f` (with a number after it where the module spells that name already), with
+  the same parameters and no defaults, annotated `Generator[Y, None, None]` for `Iterator[Y]`
+  or `Generator[Y]`, placed first and at the decorator's place (the generator of a nested
+  function is a closure the wrapper calls; warnings are keyed by place), and a function `f` of
+  the same parameters that returns `_GeneratorContextManager[Y](_contextmanager_f(...))` (a
+  method: `self._contextmanager_f(...)`), the class imported under a hidden name (`$...`) and
+  `Generator` under its own. A `Generator[Y, S, R]` whose S or R is not None is a compile-time
+  error naming it (typeshed takes any `Iterator[T]`; CPython sends None and drops the return
+  value, but the class takes a `Generator[T, None, None]` until None can be a class's type
+  argument). `Iterator[None]` gives
+  `_GeneratorContextManagerNone`, a copy of the class for None (None as a type argument is not
+  supported yet), and `nullcontext()` with no argument is `_NullContext()` for the same reason.
+  stdlib/contextlib.py's `__exit__` is CPython's: the body's exception is thrown into the
+  generator (`throw()`) and what comes back is compared by identity. Those classes are in its
+  `__all__`, which CPython's does not list, since only names in `__all__` are exported from a
+  C++ module. `contextmanager` used otherwise than as a decorator, on an async def, with other
+  decorators, on a function without a yield (CPython fails when it is entered) or without its
+  result annotated (inference would need the yield type before the rewrite) is a compile-time
+  error. The generator is never dropped unfinished once entered (its `__exit__` finishes or
+  closes it), so the warning of 8.1 item 1 is not given for it (the rewrite records it,
+  `Ctxmgr.is_generated`). An exception class used as a
+  value (`suppress(KeyError)`) is its type object, a `type[BaseException]`, and `issubclass()`
+  of such values compares them at run time (`snakehead::is_subtype`).
+- **Module constants** may be `float("inf")`, `float("-inf")`, `float("nan")` (`math.inf`,
+  `math.nan`), in any module (`INF: Final = float("inf")`).
+- **A module's namespace** is its dotted C++ module name under the program's root namespace
+  `snk` (`Hir.namespace_of`: `::snk::geometry::vec::Vec`), so that a namespace at global
+  scope cannot meet the C library's names (`dup2` in `<unistd.h>`, a macro such as `errno`).
+  `snk` holds no `__` (C++ reserves those names) and is not the runtime's `snakehead` (a module
+  named `str` would be `snakehead::str`, the runtime's class). The standard module `time`
+  (`::snk::time`) and a module of the program named `time_.py` (`::snk::time_`) are two
+  namespaces. The C++ module and its files keep the module's Python name (`dup2.cppm`,
+  `export module dup2;`), but for `main.py`, the C++ module is `snk_u_main` (the entry point's
+  file), and for `snakehead_impl.py`, `snk_u_snakehead_impl` (the runtime's implementation unit
+  is built to `snakehead_impl.o`, and the module's object was the same file before); their
+  namespaces are `snk::snk_u_main` and `snk::snk_u_snakehead_impl` (`Names.escape`, which
+  reserves nothing since; before, the module name was `__snk_u_main`). clang keeps
+  `-Wno-reserved-module-identifier` for a module named `std` and digits (`std2.py`), which clang
+  reserves for the standard library's modules and Snakehead does not rename.
+- **A fault inside a standard module** is reported at its line in `stdlib/` (CPython's heapq,
+  bisect, itertools and functools are C, so its traceback names the caller's line instead);
+  the exception type is CPython's (`tests/expect/stdlib`). This is a
+  documented difference.
+- **Licence notices**. The default is Snakehead's own code that
+  follows CPython's documented behaviour; CPython's code may be taken where it fits the subset.
+  A module that takes or closely adapts it says so at the end of its docstring: the CPython file
+  and version, the copyright lines of that file, "Copyright (c) 2001 Python Software Foundation;
+  All Rights Reserved", the licence by its repository path (`snakehead/stdlib/LICENSE-CPYTHON`,
+  CPython's whole LICENSE) and a short list of the changes. The docstring travels into the
+  generated C++, so the notice does too (hence a path, not "beside this file"). The runtime
+  does the same in comments (`runtime/LICENSE-CPYTHON`, and `runtime/LICENSE-UNICODE` for the
+  Unicode tables, which `tools/unicode_tables.py` writes with the notice); code CPython itself
+  carries under another licence (MT19937, csiphash, unicodeobject.c's Secret Labs notice) keeps
+  that notice verbatim. The canonical texts are in the repository's `licenses/`;
+  `tests/licenses` checks the copies. Today: bisect, functools (reduce), heapq, itertools,
+  math and textwrap, and in the runtime math's C++ (`src/math.cpp`, `modules.hpp`).
+- **THIRD-PARTY-NOTICES.txt** . A program contains the runtime and the standard modules
+  it imports, so it carries their notices: `snakehead build` writes `THIRD-PARTY-NOTICES.txt`
+  beside every executable (and beside a WebAssembly build's `.js`), on every build. It is the
+  runtime's `runtime/THIRD-PARTY-NOTICES.txt` followed by the project file's `notices(...)`
+  files (a host's own). `from snakehead import third_party_notices`
+  gives a program the same text for a credits screen (compiled: the runtime's part, then what
+  each host added with `snakehead::add_third_party_notices`; under CPython: the runtime's part,
+  the copy in the `snakehead` package). The files and `runtime/src/notices.cpp` are generated
+  by the repository's `tools/notices.py` from one manifest, `licenses/notices.toml`, which
+  names every adapted piece with its source and changes; `tests/licenses/test_notices.py`
+  checks that they are current and that every file bearing a notice is listed. Whoever ships
+  a program keeps the file with it (the licences ask for the notices in binary
+  distributions).
+- **The modules** (`tests/cases/std_*.py` against CPython):
+  - `math`: all of CPython 3.14's `math` but `prod` and `sumprod`. The float functions are
+    libm's through the runtime (`snakehead::math`; : libm differences are accepted
+    environment differences; `gamma` and `lgamma` differ from CPython by an ulp on every
+    platform, since CPython computes them itself: SPEC.md 8.1 item 11), with mathmodule.c's errors and 3.14's messages: a ValueError for
+    a domain error (`expected a nonnegative input, got -1.0`, `math domain error`), an
+    OverflowError for a result too large (`math range error`); the special values as CPython
+    handles them itself (`pow`, `fmod`, `ldexp`, `frexp`, `modf`, `gamma` and `lgamma` at
+    their poles). `floor`, `ceil` and `trunc` of an int give the int itself (overloads), of a
+    float an int (CPython's errors for an infinity and a nan; past 64 bits an OverflowError, as
+    any conversion to int). `hypot` and `dist` are CPython's `vector_norm`, `fsum` its exact sum (Shewchuk's
+    partials and its round-half-even correction), `isclose`, `degrees` and `radians` CPython's
+    formulas; `factorial`, `gcd`, `lcm`, `isqrt`, `comb` and `perm` are written in the module
+    with CPython's argument checks, their results past 64 bits CPython's wrapped modulo 2**64
+    (`comb` by Legendre's formula, no division of a wrapped product; `lcm` exact for two
+    arguments; SPEC.md 8.1 items 11 and 20; Integers below). `fma` is 3.13's (`tests/cases/std_math_fma.py`, `# python: >= 3.13`).
+    Narrower: `dist` and `fsum` take lists, tuples (fixed or `tuple[float, ...]`) or iterators
+    of floats; `floor`, `ceil`, `trunc` and `log` (overloaded: `log(x)` and `log(x, base)`)
+    cannot be used as values yet (a compile-time error, as for any overloaded function). A fault
+    of a function written in the module (`fsum`, `factorial`, `floor` of a float) is reported at
+    its line in `stdlib/`, as for heapq; so is a fault of an `@cpp` function used as a value
+    (`f = math.sqrt; f(-1.0)`), at its `def` line in `stdlib/math.py`, where called directly
+    it is reported at the caller's line. `log`, `log2` and `log10` of a number not above zero
+    name it as of a float (`expected a positive input, got 0.0`), also for an int, where
+    CPython's text of an int has no value (`math.log(0)`: the int is converted at the call).
+  - `time`: `perf_counter`, `perf_counter_ns`, `monotonic`, `monotonic_ns` (one monotonic
+    clock, C++'s steady_clock, as CPython's on Linux), `time`, `time_ns` (the system clock) and
+    `sleep` (blocking, with CPython's errors: a ValueError for a nan or negative length, an
+    OverflowError for one whose nanoseconds pass 64 bits, about 292 years, infinities included;
+    CPython's texts, the same on Linux and Windows: `timestamp out of range for platform time_t`
+    for a float, `timestamp too large to convert to C PyTime_t` for an int, which is checked as
+    one, not through a float: `sleep` is one `@cpp` function taking `int | float`, so a fault
+    is reported at the caller's line). **For when WebAssembly builds of programs land** (
+    not implemented): `time.sleep` in a web build is to be a
+    compile-time error with a neutral message (naming no host), not a wait that a host provides.
+  - `traceback` (E3, SPEC.md 4.2): `format_exception`, `format_exc`, `print_exception`,
+    `print_exc`, `format_tb` and `extract_tb`, with `FrameSummary` (`filename`, `lineno`, `name`,
+    `line`), written in the module after CPython 3.14's `StackSummary.format` and
+    `TracebackException` (the chain from the first cause or context, `_seen`, the notes a line
+    each, `[Previous line repeated N more times]`). The entries are the exception's
+    `__traceback__`; a frame's name, file and source line come from the runtime (`@cpp`:
+    `traceback_name`, `traceback_filename`, `traceback_source`), as a script cannot read
+    `tb_frame`, and `str(e)` is `exception_report_str` (the class's own `__str__`,
+    `<exception str() failed>` when it raises). The text is CPython's less SPEC.md 8.1 item 4 (no
+    caret lines, the paths the build names, one line of a statement over several), with a
+    `cpython-may-diff` warning once per module at the first call (`tests/warnings/traceback_text`).
+    Narrower than typeshed: `format_exception(exc, /, *, limit, chain)` and `print_exception`
+    take the exception (or None) alone, not `(type, value, tb)`; no `file=` (they write to
+    stderr; `print_exc`'s `chain` is keyword-only so that a positional `file` is not taken for
+    it); `extract_tb` gives a `list[FrameSummary]`; `sys.tracebacklimit` is not read; a
+    `FrameSummary` a script makes without a line has `""` (no linecache; None without a
+    lineno), a given line is its first line stripped, as CPython's `line`; two compare equal by
+    filename, lineno and name (CPython's `__eq__`, the locals always None) and are unhashable.
+    Each part left out is a compile-time error "... is not supported by Snakehead yet (SPEC.md
+    4.2)": the module's other names (`print_stack`, `StackSummary`, ...; `Front.no_name`),
+    `file=`, the `(type, value, tb)` form, `StackSummary.format` on `extract_tb`'s list,
+    `end_lineno`, `colno`, `end_colno` and `locals`, unpacking or indexing a `FrameSummary`, and
+    comparing one with a tuple (Snakehead's `__eq__` takes its own class). Tests:
+    `tests/cases/std_traceback.py`, `tests/rejects/traceback_*.py`,
+    `tests/reports/rep_traceback_module.py`, `rep_tb_reread.py` and `rep_tb_shared.py` (dev and
+    release; print_exc's stderr compared by the report normaliser).
+  - `heapq`: `heappush`, `heappop`, `heapify`, `heapreplace`, `heappushpop`, `nsmallest`,
+    `nlargest` (of any iterable, without `key=`), `merge` (without `key=`; CPython's heap of
+    `[value, order, ...]` entries, so equal values keep their iterables' order), and 3.14's
+    `heappush_max`, `heappop_max`, `heapify_max`, `heapreplace_max`, `heappushpop_max`
+    (`tests/cases/std_heapq_max.py`, which `corpus_test.py` skips under an older CPython: its
+    first line `# python: >= 3.14`), CPython's sift algorithms. `nsmallest` and `nlargest` take
+    CPython's paths: `min()` (`max()`) for `n == 1`, `sorted()` for `n` at least the length,
+    else CPython's heap of `(element, order)` entries (indices on `merge`'s sifts), compared by
+    value as SPEC.md 4.3 row 8 decides: the elements unless they are equal (`==`), then the
+    orders; the entries are sorted at the end through float ranks (an entry whose element is
+    not equal to itself, a nan, keyed by a nan), which makes the comparisons CPython's
+    `result.sort()` makes, with the same outcomes. Known gaps, with a nan: on the heap path
+    CPython takes the same nan object in two entries as equal (identity first) and compiled code
+    takes it as unequal, so a nan that is one object several times in the input (one `nan`
+    variable appended twice) may come out elsewhere; distinct nan objects come out as CPython
+    puts them (SPEC.md 8.1 item 13, row 8); an
+    iterable with no `len()` (a generator) takes `sorted()` where `n` is at least its length,
+    where CPython takes the heap path, so with a nan the order may differ; `merge` compares its entries'
+    values with `==` and then their order, where CPython compares `[value, order, ...]` lists,
+    which take the same nan object as equal (identity first) and a different nan as unequal,
+    so a nan that is one object in several inputs may come out in another order (compiled
+    code has no identity of floats).
+  - `bisect`: `bisect_left`, `bisect_right`, `bisect`, `insort_left`, `insort_right`,
+    `insort` (lists, without `key=`).
+  - `itertools`: `count` (ints), `cycle`, `repeat`, `chain`, `islice`, `accumulate`,
+    `pairwise`, `batched`, `takewhile`, `dropwhile`, `filterfalse`, `compress`, `tee`,
+    `product`, `permutations`, `combinations`, `combinations_with_replacement`, with CPython's
+    argument checks when the function is called. The combinatoric ones give `tuple[T, ...]`.
+    `groupby` (of `snakehead.Ordered` elements, a key giving their type; a group ends when
+    groupby advances, CPython's id check), `zip_longest` (two iterables of one type) and
+    `starmap` (a function of two arguments, over pairs): narrower than CPython's, which
+    `### What names, and where it stands` lists. A call of one written where all its elements
+    are taken at once (`list(itertools.islice(xs, 2))`, `sorted(permutations(xs))`) takes them as
+    a call through a variable does: a function giving an iterator is an iterator argument
+    (`Check.iterator_arg`; `tests/cases/std_itertools_inline.py`).
+    `groupby` compares keys as CPython does, the same object first and then `==`: a key is
+    the same object as the group's only while no element was read since the group began, so
+    a nan key ends its group as in CPython. Known gap: a list holding one nan object several
+    times in a row is one group in CPython (identity) and one group per element compiled; the
+    same holds when the key function returns one shared nan object (`key=lambda x: nan`).
+  - `functools`: `reduce` (`initial` by position or, as in CPython 3.14, by keyword).
+  - `reduce` and `islice` count their optional arguments with `*args` (no value
+    of the argument type stands for "not given"). typeshed gives them overloads, so mypy
+    rejects a call of the wrong arity; `Check.std_counted_args` rejects it too when the call
+    writes every argument out, with CPython's TypeError text. With a `*` argument the count is
+    known only when the call runs, and the function raises CPython's TypeError (mypy accepts
+    such a call). `tests/cases/std_counted_args.py`, `tests/rejects/reduce_arity*.py`,
+    `islice_arity_*.py`.
+  - `operator`: `lt`, `le`, `eq`, `ne`, `ge`, `gt`, `add`, `sub`, `mul`, `truediv`, `floordiv`,
+    `mod`, `neg`, `pos`, `abs`, `and_`, `or_`, `xor`, `invert`, `lshift`, `rshift`, `index`,
+    typed for the values snakehead's operators take; `contains`, `countOf`, `indexOf` (CPython's
+    ValueError), and `getitem`, `setitem` and `delitem` of lists. Known gap: `contains`,
+    `countOf` and `indexOf` compare
+    with `==` alone, where CPython also matches the object itself, which only a nan shows
+    (`operator.contains([x], x)` of a nan `x` is True in CPython and False compiled).
+  - `abc`: `ABC` and `@abstractmethod` (the compiler knows the decorator). Instantiating a
+    class that leaves an abstract method unimplemented is CPython's TypeError at compile time,
+    with its message (the names sorted); as mypy, whether or not the class derives from ABC.
+    An abstract method's body may only say that it is abstract (`...`, `pass`, a docstring,
+    `raise NotImplementedError`); compiled, it is a NotImplementedError fault.
+  - `string`: the constants, `capwords` and `Template` (the default pattern; Standard modules).
+  - `statistics`: `median_low`, `median_high`, `mode`, `multimode`, `fmean` and
+    `StatisticsError` (a `stdlib/` module; Standard modules).
+  - `textwrap`: `dedent` and `indent`, CPython 3.14's code.
+- **Unsupported modules** : importing `os`, `io`, `pathlib`, `subprocess`, `socket`,
+  `shutil`, `tempfile`, `signal`, `asyncio`, `threading`, `multiprocessing` or `concurrent`
+  but `concurrent.futures` (at the top or inside a function), or calling `open()`, is an error
+  that says what to use instead: what Snakehead offers (`concurrent.futures.InterpreterPoolExecutor`
+  (Jobs), `async def` and `await` of a host API's
+  awaitables), or a host API, a stub named in snakehead.build, for files, storage and the
+  network. It names no host: Snakehead depends on none. The loader and the checker know nothing of these modules; the driver replaces their
+  error at such an import with that one (`Stdmods.explain`). A module of the program named like
+  one of them is an error too (CPython imports its own os and io before the program runs).
+
+What the modules needed of the language, generally available now:
+
+- `snakehead.Ordered`, a type parameter bound (`def smallest[T: Ordered](xs: list[T]) -> T`): the
+  types `sorted()` orders (int, float, str, bool, fixed-width numbers, tuples of int, float,
+  str and bool), compared with `< <= > >= == !=` (C++'s operators, which order them as CPython
+  does); `sorted()`, `sort()`, `min()`, `max()` and sort keys take such a parameter. Under
+  CPython and mypy it is a Protocol with `__lt__`, `__le__`, `__gt__`, `__ge__`.
+- A generic call reads its type parameters' bounds in the callee's module (a bound the caller
+  does not import was an unknown type).
+- `X | None` parameters of generic functions may default to None (typed at each call); `T |
+  None` of a type parameter is a union; `Callable[...] | None` is a null `snakehead::fn`, and a
+  lambda or a generic function may go where one is expected.
+- A generic parameter that is a union with None (`T | None`, `list[T] | None`, `C[T] | None`)
+  binds its type parameter from the argument's member that is not None; a None argument binds
+  nothing, and an argument that is itself a union with None binds its other members (`int |
+  str | None` gives T = `int | str`). A type parameter bound to a union, an optional or
+  an object makes `T | None` one flat union, as Python's is (`int | str | None`, `Node | None`);
+  the C++ template's parameter is `std::variant<T, std::monostate>`, so the call passes the
+  argument nested (`snakehead::nest_union`) and takes a `T | None` result back flat
+  (`snakehead::flat_union`). This is done for a parameter or result that is `T | None` itself,
+  of a generic function (not a method). Elsewhere, with T bound to a union, an optional or an
+  object, `T | None` is a compile-time error at the call (`Check.none_of_flat_unions`;
+  CPython runs it): nested in another type (`tuple[T | None, int]`, `list[T | None]`,
+  `Callable[[T | None], int]`), and anywhere in a generic method's parameters or result
+  (`tests/rejects/generic_none_union_nested.py`, `generic_method_none_union.py`,
+  `generic_method_none_object.py`).
+- A lambda whose parameter types are still open, and a generic function given as a value, are
+  checked after a generic call's other arguments, which may fix them
+  (`takewhile(lambda x: x < 5, xs)`, `reduce(operator.add, xs)`); evaluation order is
+  unchanged.
+- str module constants (`NAME: Final = "..."`, literals and str constants joined by `+`): read
+  as the literal where they are used, so they need no C++ object.
+
+## What names, and where it stands
+
+Each function names under "Already partly supported", Tier 1 and Tier 2 was compiled as a
+small program of its own (`snakehead run`, clang, dev profile) and its output compared with CPython
+3.14's; every probe program passes mypy --strict (with the heapq, itertools,
+operator, string and textwrap additions above). **works**: the same output as CPython; **narrower**: works
+for the types given; **stdlib**: can be written in `stdlib/` as the language is; **compiler**:
+waits on the compiler (what for, in brackets). The probes used ordinary values: none gave other
+output than CPython's, but that does not make every row exact. The known gaps above give other
+output or fault where CPython does not: heapq's `merge` with a nan that is one object in several
+inputs, `nsmallest` and `nlargest` with a nan that is one object several times on CPython's heap path, `groupby` of one nan object repeated,
+operator's `contains`, `countOf` and `indexOf` with a nan (all from CPython's identity checks,
+which compiled floats have no twin of), and `dataclasses.replace()`, `asdict()` and `astuple()`
+beyond the supported part (Dataclasses, below), which are rejected at compile time. Catching an exception a standard function raises is not possible yet (a fault),
+so the exceptions are compared by `tests/expect/stdlib`.
+
+`sys.maxsize`, `operator.setitem`/`delitem` of lists, traceback's
+`format_exception_only`/`format_list`/`print_tb`/`print_list`, `closing` keeping its argument's
+type (a type parameter bounded by a Protocol), and a `stdlib/statistics.py` with `median_low`,
+`median_high`, `mode`, `multimode`, `fmean` and `StatisticsError` are in. The statistics
+functions that wait for generic overloads, ints past 64 bits or the arguments' types (`mean`,
+`variance`, `median`, `quantiles`) are the table's compiler column; mode and multimode take the
+values a dict keys on, not every hashable value. A type parameter's bound is now walked by
+reachability (`W.names_in_stmt`), so a class named only as a bound is declared; before, an
+imported module's generic function or class with such a bound was "unknown type" unless its
+module was the root.
+
+| Module | Works | Narrower | Missing: compiler (what for) | Missing: stdlib |
+|---|---|---|---|---|
+| `typing`, `dataclasses`, `enum`, `collections.abc` | the language-support parts (their own sections), `Flag` | `replace`, `asdict`, `astuple` (of a variable, of a class without subclasses; `asdict` of fields of one type, `astuple` of no lists, dicts or other objects: Dataclasses, beyond the supported part) | `types.SimpleNamespace` (no class for it) | |
+| `math` | every function and constant but `prod` and `sumprod` (a `stdlib/` module, libm through `@cpp`) | `dist`, `fsum` (floats); `factorial`, `comb`, `perm`, `gcd`, `lcm` (64-bit results) | `prod`, `sumprod` (an int or a float result by the arguments' types: generic overloads); `floor`, `ceil`, `trunc`, `log` as values (an overloaded function as a value) | |
+| `random` | `seed(int)`, `random()` (CPython's MT19937, seeding and conversion: bit-identical) | | `getrandbits`, `randint`, `randrange`, `choice`, `choices`, `shuffle`, `sample`, `uniform`, `triangular`, `gauss`, `normalvariate`, `lognormvariate`, `expovariate`, `vonmisesvariate`, `gammavariate`, `betavariate`, `paretovariate`, `weibullvariate`, `binomialvariate`, `getstate`/`setstate`, `Random`, `seed(str)` (the checker's module still: it moves to `stdlib/` as `math` did, its Mersenne Twister core through `@cpp`; `getrandbits` past 64 bits and `seed()` of a str or a large int need ints past 64 bits) | |
+| `time` | `perf_counter`, `perf_counter_ns`, `monotonic`, `monotonic_ns`, `time`, `time_ns`, `sleep` | | | |
+| `sys` | `argv`, `maxsize`, `print(file=sys.stderr)`, `print(file=sys.stdout)` | `maxsize` is `2**63 - 1` (an int is 64 bits) | `exit` as a value (a statement is supported: it raises SystemExit), `float_info` (the checker's module still; `float_info` needs a struct) | |
+| `collections` | | | `deque`, `defaultdict`, `Counter`, `OrderedDict` (the loader takes `collections` as the compiler's own for `collections.abc`; dunder methods of user classes: `__len__`, `__iter__`, `__getitem__`, `__contains__`) | |
+| `heapq` | `heappush`, `heappop`, `heapify`, `heapreplace`, `heappushpop`, `nsmallest`, `nlargest`, `merge`, the max-heap functions | | `key=` of `nsmallest`, `nlargest`, `merge` (generic overloads) | |
+| `bisect` | `bisect_left`, `bisect_right`, `bisect`, `insort_left`, `insort_right`, `insort` | lists of `snakehead.Ordered` | `key=` (generic overloads); tuples and other sequences (a `Sequence[T]` parameter) | |
+| `itertools` | `count`, `cycle`, `repeat`, `chain`, `islice`, `accumulate`, `pairwise`, `batched`, `takewhile`, `dropwhile`, `filterfalse`, `compress`, `tee` (indexed: unpacking `tuple[Iterator[T], ...]` waits on the compiler), `permutations`, `combinations`, `combinations_with_replacement`, `product` (one element type) | `groupby` (key of the elements' type), `zip_longest` (two iterables of one type), `starmap` (a function of two arguments) | `chain.from_iterable` (an attribute of a function), `starmap` and `zip_longest` of other arities (variadic types), `product` of several element types, `groupby` with a key of another type (generic overloads), `filterfalse(None, ...)` (truth of a type parameter), `count` of floats | |
+| `functools` | `reduce` | | `reduce` with an initial value of another type (generic overloads), `partial` (ParamSpec), `cache`, `lru_cache`, `wraps` (function decorators), `total_ordering` (class decorators), `cmp_to_key` (a sort key that is an object with `__lt__`) | |
+| `abc` | `ABC`, `abstractmethod` | | abstract properties (method decorators), `ABCMeta`, `register()` | |
+| `operator` | the operator functions above | `contains`, `countOf`, `indexOf`, `getitem`, `setitem`, `delitem` (lists) | `itemgetter`, `attrgetter`, `methodcaller` (types from argument values), `pow` (an int to a negative int is a float: a result type of its own), `not_`, `truth` (truth of a type parameter), `is_`, `is_not` (identity), `concat` and the functions of other sequences (overloads), the in-place forms | |
+| `string` | the constants, `capwords`, `Template` (the default pattern) | `Template`'s pattern is fixed (it is `@final`, so a subclass overriding `delimiter`, `idpattern`, `braceidpattern`, `flags` or `pattern` is a compile-time error) and its mapping a positional `dict[str, str]` (no `**kws`) | | |
+| `contextlib` | `contextmanager` (a decorator the compiler knows, below), `suppress`, `nullcontext`, `closing` (C7) | `closing` takes a `_SupportsClose` (a Protocol whose `close()` returns None, where typeshed's returns object) and keeps its argument's type; a list of exception classes (`[KeyError, ValueError]`) has no type (mypy: `list[type[Exception]]`); `with m as x` where `__enter__` gives None (`suppress`, `nullcontext()`, `Iterator[None]`); a @contextmanager function without its result annotated | `nullcontext[None]` as a type (None as a type argument); `AbstractContextManager`, `ContextDecorator` (function decorators); the decorator's ParamSpec | `ExitStack`, the async forms, `redirect_stdout`, `redirect_stderr`, `chdir`; `suppress` of an ExceptionGroup's members |
+| `traceback` | `format_exception`, `format_exc`, `format_exception_only`, `format_tb`, `format_list`, `print_exception`, `print_exc`, `print_tb`, `print_list`, `extract_tb`, `FrameSummary` (E3) | the forms taking the exception alone; no `file=` (stderr), `chain` of `print_exc` keyword-only; `format_exception_only` takes an exception, not its class; `format_list` and `print_list` take `extract_tb`'s list; `extract_tb` gives a `list[FrameSummary]` | `StackSummary` (a list subclass), unpacking or indexing a `FrameSummary` | `print_last` (it reads `sys.last_exc`), the stack functions, `clear_frames`, `TracebackException` |
+| `copy` | | | `copy` (a function of every container type: overloads), `deepcopy` (reflection) | |
+| `textwrap` | `dedent`, `indent` | | `wrap`, `fill`, `shorten` (CPython splits words with `re`, tier 3) | |
+| `statistics` | `median_low`, `median_high`, `mode`, `multimode`, `fmean`, `StatisticsError` (a `stdlib/` module) | `mode` and `multimode` take the values a dict keys on (ints, floats, strs, bools), not every hashable value; `fmean` has no weights | `mean`, `variance`, `stdev`, `pvariance`, `pstdev` (CPython's exact sums of fractions: ints past 64 bits), `median` (an int or a float result: overloads), `quantiles` (a type by the arguments) | |
+| `json` | | | `loads`, `dumps` (values as `Any`) | |

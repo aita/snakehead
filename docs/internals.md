@@ -1,0 +1,146 @@
+# The compiler's source
+
+Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md).
+
+## Layout
+
+| Path | What |
+|---|---|
+| `compiler/lib/syntax/` | hand-written lexer (indentation, f-strings), Menhir grammar, syntax tree, normalised dump; `ast_walk.ml`: the children of every node and the walkers on them (names a body assigns, what a definition refers to, the main guard, `__all__`, docstrings) |
+| `compiler/lib/semantic/` | the loader (`front.ml`: modules, imports, reachability), the checker, definite assignment, effects (raises, faults, allocation), escapes, side-effect levels (`levels.ml`), `snakehead.build` (`project.ml`) |
+| `compiler/lib/semantic/passes.ml` | the passes after the checker, over the whole program in a stated order (`Passes.analyse`): definite assignment, the fields that may be read before they are set (`unset.ml`), raises and faults, escapes, the claims and the effect rules, side-effect levels, then the restrictions that depend on how the lowering writes C++ |
+| `compiler/lib/semantic/restrictions.ml` | everything not supported yet, decided on the checked HIR before the lowering (below), so the lowering never rejects what the checker accepted and `snakehead check` need not lower |
+| `compiler/lib/semantic/cpp_shape.ml` | how the lowering writes C++, where a restriction depends on it, decided on the HIR and read by both the restrictions and the lowering: stable expressions, whether an expression needs statements before it (`needs_pre`), where locals are declared, a generator's regions and the generator a call makes, the order of a module's definitions and their C++ names, another module's private names |
+| `compiler/lib/semantic/check.ml` | the checker's core: expressions, calls, statements, closures, comprehensions, and the module driver (`check_module`) |
+| `compiler/lib/semantic/context.ml` | what the checker knows while it checks: a module's names, a function's scope, the checker's state (the body, the module and the program being checked), the names of the locals it makes |
+| `compiler/lib/semantic/types.ml` | annotations, unions, type parameters and bounds, generic class instances, hashability, `assignable`, `expect_ty`, the unifier, constant folding |
+| `compiler/lib/semantic/narrow.ml` | narrowing: what a test tells of a local or a field, how a narrowed value is read, what an assignment undoes |
+| `compiler/lib/semantic/builtins.ml` | the builtins: container methods, math, operators, printing, `==`, `str()`/`repr()`, casts, Flag operators; it includes `builtin_facts.ml` and `exceptions.ml` |
+| `compiler/lib/semantic/builtin_facts.ml` | each built-in's facts (`Builtins.info_of`, a `Hir.builtin_info`): how C++ calls it (a function, a method of the first argument, a form of the lowering's), whether it faults, what it allocates, its effect level, whether it writes its receiver, what it does with its arguments; the checker attaches them to every call and every later pass reads them there |
+| `compiler/lib/semantic/exceptions.ml` | the built-in exception classes (one record each for the program) |
+| `compiler/lib/semantic/format_parse.ml` | the `%`, `str.format()` and format-spec parsers |
+| `compiler/lib/semantic/decl.ml` | declarations: signatures, Enums, classes (members, overrides, value structs), constants, `module_shape`, `init_shape` |
+| `compiler/lib/semantic/stubs.ml` | reading host API stubs (`.pyi`) |
+| `compiler/lib/semantic/stdmods.ml` | the standard modules (`stdlib/`): their directory, what a standard module may write, the built-in exceptions `raise` gives as faults, abc's abstract methods, the unsupported modules' errors |
+| `compiler/lib/hir/` | the checked program (`Hir.program`: its modules, the first last): resolved calls, explicit conversions, statement ids, allocation sites' ids (the escape analysis's keys), the built-ins with their facts, the runtime's constants (`sys.argv`) as `runtime_const`; `Hir.children` and the statement walkers every HIR pass is written over (special cases, then the default over the children) |
+| `compiler/lib/lower/` | HIR to the C++ tree, one module per concern (below) |
+| `compiler/lib/lower/analysis.ml` | the side-effect levels (`Semantic.Levels`, computed by `Passes.analyse`), stable expressions and where locals are declared (`Semantic.Cpp_shape`), the list indexes proven in range (`prove_indices`, `--checks`) |
+| `compiler/lib/lower/cnames.ml` | C++ names of types, classes, functions and other modules' names; literals; the headers a module needs |
+| `compiler/lib/lower/comments.ml` | the Python source as comments: statements' lines, definitions' headers, docstrings |
+| `compiler/lib/lower/lctx.ml` | the lowering's contexts (the function, the place in it), fresh names, leaving a function or a loop |
+| `compiler/lib/lower/temps.ml` | temporaries: fresh ones, renumbered in order of appearance |
+| `compiler/lib/lower/lexpr.ml` | expressions and calls: operands in Python's order, host calls, the built-ins in C++, the check after a call that can raise |
+| `compiler/lib/lower/genregions.ml` | generators: what their lowering depends on, regions (try, with, for) as state machines of their own |
+| `compiler/lib/lower/lstmt.ml` | statements: assignments, loops, returns, guards for try and with, suspending a generator |
+| `compiler/lib/lower/enum_cpp.ml` | Enums and Flags as C++ text |
+| `compiler/lib/lower/module_order.ml` | the order of a module's definitions in C++, prototypes, forward declarations |
+| `compiler/lib/lower/decls.ml` | functions, closures, generators' structs, classes, constants, the module and its entry point |
+| `compiler/lib/cpp/` | the C++ tree, its emitter, line records for the source map; `split.ml`: a module's tree as a header and a source (the header form) |
+| `compiler/lib/driver/` | clang, MSVC, GCC (the header form) and Emscripten, the runtime (module or sources) built once per toolchain, the build, running a wasm build |
+| `compiler/lib/fmt/` | `snakehead fmt`: the layout IR and printer (`doc.ml`), what the formatter reads of the source besides the tree (`src.ml`), literals (`strings.ml`), the AST printer (`pyfmt.ml`), `--diff` (`udiff.ml`) |
+| `bin/` | the `snakehead` command |
+| `runtime/` | the runtime: headers (`include/snakehead/`), sources (`src/`, with the generated Unicode tables), the C++ module (`modules/`) |
+| `tools/unicode_tables.py` | writes the Unicode tables of str's case and class methods from CPython 3.14 |
+| `tools/buildbench.py` | build speed: generates the chain and wide programs and their Rust twin, times clean builds and edits ("Build speed") |
+| `cpython-compat/snakehead/` | the support package user code and stubs import: `cpp`, `reenters`, `virtual`, `noalloc`, `noraise`, the fixed-width types, `wrap_*`, `Ordered` |
+| `stdlib/` | the standard modules Snakehead ships, in Snakehead (Standard modules) |
+| `tests/` | the HIR walkers' unit test (`tests/hir`), parser differential test, corpus and feature cases (`tests/cases`) against CPython, rejects, golden C++ of the cases, host API tests, mypy, the support package |
+
+## Restrictions
+
+What the subset does not support yet is rejected before the lowering, on the checked HIR
+(`compiler/lib/semantic/restrictions.ml`), with the message and place a user error has; `snakehead check`
+runs every restriction and does not lower. The lowering only asserts them: one it meets anyway
+is the compiler's bug, `snakehead: error: internal error: ...`.
+
+- `Restrictions.check`, at the end of each module's check: constants of a type C++ cannot make
+  constexpr, value classes that contain each other.
+- `Restrictions.program`, the last pass of `Passes.analyse` (it reads what the analyses
+  found): generators that make each other, two definitions with one C++ name, another module's
+  private names, a re-entering host call or a call that can raise and returns nothing inside an
+  expression, statements before a comparison chain's later operand or a constant, `yield from`
+  or `await` in a finally clause a generator runs without suspending, a with target used after
+  the block, a closure in a generic method, a generator local named as a member of its struct,
+  `__exit__` parameters other than `(exc_type, exc, tb)` or using more than `exc`.
+- `Restrictions.entry_point`, by the driver before it lowers a program with a generated main:
+  the entry point (`snakehead check` accepts a module without one).
+
+Where a restriction depends on how the lowering writes C++, both read the decision from
+`compiler/lib/semantic/cpp_shape.ml`, so they cannot disagree: the order of a module's definitions and
+their C++ names, where each local is declared (whether a with target can be the guard's
+parameter), which try, with and for statements of a generator are regions, and whether an expression's C++ needs statements before it
+(`Cpp_shape.needs_pre`: temporaries for Python's order, a call that can raise checked in a
+temporary, `Color(v)` or `i32(x)` checked where they are, a comprehension's loops). The
+lowering checks that last one against what it writes for every expression (`Lexpr.lexpr_k`),
+so a disagreement is an internal error on the first program that shows it. The statement
+contexts the restrictions walk (in a generator's state machine, in a finally run without
+suspending, inside a guard's lambda; which outermost call is a statement of its own) mirror
+`Lstmt` and `Genregions`. `tests/rejects_test.py` runs every reject through both `snakehead check`
+and `snakehead cpp`.
+
+## Global state
+
+Every user error prints as `WHERE: error: MESSAGE`: `file:line:col` for a place in a program,
+the file alone for an error of a whole file without a place, `snakehead` for an error of no file
+(a missing toolchain or file, a bad option).
+
+The passes keep these tables outside the HIR; each lives as long as said here (a process
+compiles one program, or `snakehead build` one program per run):
+
+| Global | What | Lifetime |
+|---|---|---|
+| `Hir.cur_mod`, `Syntax.Diag.file` | the module being checked, analysed or lowered, and its file (errors) | until the next `Hir.enter_mod` |
+| `Hir.mod_files`, `mod_private`, `mod_pynames` | each module's file, private names, Python name | one program: reset by `Front.load_program` |
+| `Hir.next_id`, `Hir.next_site` | statement ids (the source map) and allocation site ids | the process: unique across programs |
+| `Context.fctx`, `mctx`, `pctx` | the checker's body, module and program state | as `context.ml` says: a body, a module (`reset_module`), the program |
+| `Context.cffi_funcs` | the C functions of the generated modules a module imports (snakehead.ffi) | one module: `reset_module` |
+| `Narrow.path_ids`, `path_info` | field narrowings' ids | the program, as variable ids |
+| `Stubs.cache`, `Stubs.unusable` | stubs read, definitions left out | one program: `Front.load_program` resets the cache |
+| `Ffi.modules`, `Ffi.imports`, `Ffi.library_of`, `Ffi.web` | the modules the project's cffi build files generate, which of them each module imports, the library keys for the build's target (snakehead.ffi) | one program: `Front.load_program` sets them (`Ffi.web`: `Build.build`, before it) |
+| `Effects.recursive`, `any_generator_raises`, `fn_raises` | the recursive functions, what generators and function values raise | one program: set by `Effects.raises_and_faults` |
+| `Escape.summaries`, `frame_sites`, `heap_reasons`, `reports` | parameter summaries, where each allocation site's object lives | one program: set by `Escape.run` |
+| `Levels.func_levels` | side-effect levels of functions and methods | one program: set by `Levels.compute` |
+| `Cnames.includes`, `used_modules`, `fixed_helper`, `union_helper` | what the module being lowered needs | one module: reset by `Decls.lower_module` |
+| `Lctx.var_table` | the function being lowered | one function |
+| `Analysis.verdicts` | each list index's range proof, by its list operand (the node) | one program: added to by `Decls.make_fctx` for each function |
+| `Lctx.lblock_ref` | the statements' lowering, for an expression holding statements (a comprehension) | set once by `Lstmt` (the lowering of statements and expressions call each other across modules) |
+
+## Tests
+
+```
+dune test                                           # tests/hir: Hir.children reaches every HIR constructor;
+                                                    # tests/wasm: a wasm fault report rewritten with the source map;
+                                                    # tests/cdef: snakehead.ffi's cdef grammar and build files
+python tests/parser/diff_test.py                    # every corpus file: same tree as CPython's ast; ast_dump.py --batch
+                                                    # (snakehead check's one CPython for all of a program's files) as the single dumps
+python tests/parser/diff_test.py --allow-reject DIR # any directory: rejected, or the same tree
+python tests/parser/diff_test.py --stdlib          # the running CPython's standard library (its test suite included, no
+                                                    # site-packages): rejected, or the same tree (about 2 minutes)
+python tests/spdx_test.py [--fix]                   # each source file of Snakehead's own starts with its SPDX licence line
+                                                    # (MIT; MIT AND PSF-2.0 for what THIRD-PARTY-NOTICES lists as from CPython)
+python tests/parser/reject_test.py [--count N] [--seed S]  # mutants of the test inputs (tokens and lines deleted, doubled,
+                                                    # swapped, replaced): what CPython's parser rejects is rejected, and
+                                                    # what both accept gives the same tree; also a list of known invalid cases
+python tests/corpus_test.py                         # corpus, tests/cases and tests/modules, each toolchain, against CPython
+                                                    # (a file whose first line is `# python: >= 3.14` is skipped under an older CPython)
+python tests/corpus_test.py --no-modules            # the same in the header form (hosts given as C++ modules must be rejected)
+python3 tests/corpus_test.py --cc gcc [--cc gcc=PATH]  # GCC (Linux; the header form)
+python3 tests/corpus_test.py --cc wasm              # the same under node (where emsdk is: WSL here)
+python tests/rejects_test.py                        # tests/rejects: the expected error at the expected place, by check and by cpp
+python tests/ffi_test.py [--cc msvc] [--cc wasm] [--no-modules]  # snakehead.ffi: tests/ffi against CPython's cffi (or tests/ffi/expected.json), with a library built from tests/ffi/tiny.c
+python tests/expect_test.py [--cc msvc] [--no-modules] [--python EXE]  # tests/expect: runtime checks that stop a program, at their line; CPython stops alike where marked
+                                                    # (`# python: >= 3.14` among the header lines: an older CPython skips that check)
+python tests/escapes_test.py [--update]             # tests/escapes: where each object lives (--escapes)
+python tests/checks_test.py [--update]              # tests/checks: the list indexes that keep their bounds check, and why (--checks)
+python tests/golden_test.py [--update]              # tests/golden: generated C++ of tests/cases, tests/modules and the host tests (headers/: the header form)
+python tests/fmt_test.py                            # snakehead fmt --no-infer writes what ruff format writes (cases, corpus, tests/fmt); idempotent
+python tests/infer_test.py [--update]               # tests/infer (no hints): --show-inferred, mypy over the hints, the same C++, the record, D7
+python tests/annotate_test.py                       # snakehead annotate on tests/infer: mypy, the same C++, idempotent, only hint lines; --check, --diff, the record
+python tests/reuse_test.py                          # inference reusing instances across runs gives what whole-program restarts give
+python tests/cli_test.py                            # errors of no place (a missing file, an unknown toolchain, no entry point) in the one format
+python tests/notices_test.py [--cc clang] [--cc wasm]  # THIRD-PARTY-NOTICES.txt beside a built program: the runtime's, then notices(...) files
+python tests/cache_test.py [--cc msvc] [--no-modules]  # the build cache recompiles exactly what each edit concerns
+python tests/mypy_test.py                           # mypy --strict: support package, stdlib/, corpus, cases, modules, expect, host tests
+python -m unittest discover -s tests/cpython-compat         # the support package
+python tools/unicode_tables.py --check              # the Unicode tables are what CPython 3.14 gives
+```

@@ -1,0 +1,196 @@
+# Building and running
+
+Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md).
+
+## Building and running
+
+Needs OCaml 5.1 or later, dune and Menhir (opam), and clang++, MSVC, Emscripten or (Linux, the
+header form) g++ 13 or later for `build`.
+
+```
+dune build                                          # _build/default/compiler/bin/main.exe is `snakehead`
+snakehead check app.py                        # parse, check (every restriction; no lowering), compare the tree with CPython's ast
+snakehead cpp app.py -o out                   # app.hpp, app.cpp, app_main.cpp, app.snkmap
+snakehead cpp app.py -o out --modules         # the module form: app.cppm, app.impl.cpp, ...
+snakehead build app.py --cc msvc              # build/msvc-dev/app.exe (clang++ by default)
+snakehead build app.py --release              # build/clang-18-release/app.exe: optimised (below)
+snakehead stubgen tests/hosts/reentry/host.snkstub         # host.pyi from host.cppm
+snakehead build tests/hosts/reentry/reentry.py              # as tests/hosts/reentry/snakehead.build says
+snakehead stubgen --check --project tests/hosts/counter/snakehead.build
+snakehead run tests/corpus/paths.py --cc wasm                 # Emscripten (after emsdk_env.sh), run by node
+node build/wasm-dev/paths.js 2>&1 | snakehead symbolize build/wasm-dev/paths.js   # the same report, run elsewhere
+snakehead run tests/modules/zoo/zoo.py                  # a program of several modules: a .hpp and a .cpp each
+snakehead run tests/modules/zoo/zoo.py --modules        # ... or a .cppm and a .impl.cpp each
+snakehead run tests/modules/arcade/arcade               # a whole package, as `python -m arcade` runs it
+snakehead run tests/modules/zoo/zoo.py --no-modules     # the header form explicitly (the default; below)
+snakehead run app.py --cc gcc                 # g++ on PATH (Linux): always the header form
+```
+
+`--cc gcc` builds with g++ on PATH (`--cc gcc=PATH` another, as GCC 14 in
+`~/bc314/gcc14` here) into `build/gcc-<major>-linux-dev/`. GCC builds only the header form:
+`--cc gcc` chooses it (Snakehead's module build passes Clang's and MSVC's
+module flags, and GCC 13 crashed on the runtime module). Its flags are clang's (`-std=c++20
+-ffp-contract=off -fno-exceptions -fno-rtti` and the profile's `-O0` or `-O2`, without
+link-time optimisation); with debug information it adds
+`-fno-tree-tail-merge -fno-crossjumping`, GCC's tail merging, which as clang's would merge the
+fault calls of several lines into one call and report them all at one line (clang's
+`-mllvm -enable-tail-merge=false`). The runtime checks that a fault is located by are
+`SNAKEHEAD_INLINE` (always inline): GCC inlines less than clang on its own, and a check left out of
+line has only the runtime's own lines (`list.pop()` was one). Faults are reported through
+llvm-symbolizer, or addr2line, as with clang on Linux. `snakehead stubgen` still needs clang.
+MinGW-w64 GCC on Windows builds too (the fault report's inline-frame walk is MSVC's DbgHelp
+API; GCC links dbghelp and uses `SymGetLineFromAddr64`). Its fault reports have no C++ line,
+though: DbgHelp reads PDB, not GCC's DWARF, so the Python frames are missing, and some libm
+results differ from CPython's (`std_math`). The supported GCC target is Linux (the CI job).
+
+`--cc wasm` builds with em++ (WebAssembly's own setjmp/longjmp) into
+`build/wasm-<profile>/<program>.js` and `.wasm`, which node runs (`-O0` or `-O2`, without
+link-time optimisation). WebAssembly has no return address, so
+the runtime reports a fault's generated function and wasm offset; `snakehead run` turns the
+offset into the C++ line with Emscripten's `emsymbolizer` and that into the Python line with
+the source map, so the report reads as on the native toolchains (SPEC.md 4.4); it rewrites
+the program's stderr line by line as it passes, so a long-running program's report is not held
+back. A report printed where `snakehead run` did not run the program (node directly, a browser, a
+host embedding it) goes through `snakehead symbolize PROG.js [REPORT]` (stdin by default), which
+reads the `.wasm` and `.snkmap` beside the `.js`. Without `emsymbolizer` beside em++, or without a
+source map, a line is left as the runtime wrote it. Under
+node the runtime writes its output with `fs.writeSync`: Emscripten's own stdout would end a
+line at a NUL byte.
+
+### Build profiles
+
+`snakehead build` and `snakehead run` build one of two profiles (decision under
+"Build speed (planned)", step S1). **`dev`**, the default, is the build to edit and test with;
+**`release`** (`--release`, or `build(release=True)` in snakehead.build, which `--dev` overrides) is
+the optimised build, the one to ship and to time:
+
+| toolchain | dev | release |
+|---|---|---|
+| clang (Linux) | `-O0`; linked by ld.lld (`-fuse-ld=lld`) when found | `-O2 -flto=thin`, linked by lld with ThinLTO (`-O2`, a ThinLTO cache beside the executable) |
+| clang (Windows) | `-O0`; linked by link.exe, incremental (`-Wl,/INCREMENTAL`) | as on Linux, with lld-link |
+| clang, no lld | `-O0`; the platform's linker, with a note (not on Windows, where dev does not use lld) | `-O2` without link-time optimisation, with a note |
+| MSVC | `/Od /Ob1`; `link.exe /INCREMENTAL` | `/O2 /GL`; `link.exe /LTCG` |
+| GCC | `-O0`; lld when found | `-O2`; lld when found (no link-time optimisation) |
+| Emscripten | `-O0` | `-O2`, and `-O2` in the link (wasm-opt; no link-time optimisation) |
+
+- **A Windows executable reserves 8 MiB of stack** in both profiles and with every toolchain
+  (`/STACK:8388608`; `-Wl,/STACK:8388608` with clang; `-Wl,--stack,8388608` with MinGW's GCC),
+  Linux's default, instead of the linkers' 1 MiB: 4.3's depth limit of 1000 activations
+  needs more than 1 KiB each in an MSVC dev build through a runtime call such as
+  `sorted(key=f)`. The reserve is address space; pages are committed as the stack grows. A thread
+  created with a stack size of 0 (`std::thread`, `CreateThread(..., 0, ...)`) takes the same
+  8 MiB reserve, from the executable's header. The link options are part of the executable's cache key, so one
+  linked without them is linked again.
+- Debug information is a separate choice, `--no-debug`, in both profiles: `-g -DSNAKEHEAD_DEBUG`
+  (and on Windows `-gcodeview`) by default, as before.
+- **The runtime's fault checks stay inlined at `-O0`**: they are `SNAKEHEAD_INLINE`, which clang
+  honours without optimisation; MSVC's `/Od` alone ignores `__forceinline`, so dev adds `/Ob1`
+  (without it every fault was reported at a line of `list.hpp`, not the program's).
+- **Known difference (MSVC, one corpus program in the release profile; clang has none). Accepted**
+  until P1:
+  - release, `/GL /LTCG`: `tests/cases/formatting.py`'s fault (`f"{n:{code}}"` with an unknown
+    format code) is reported at a line of MSVC's `__msvc_string_view.hpp`, not the program's
+    line 55. Link-time code generation inlines across the runtime's units, so the return
+    address the report starts from lies in library code.
+  - It is right with `/O2`. It is not fixed here: the runtime's fault paths are being
+    changed by other work, and P1 (frames from constants the compiler writes) takes away
+    the dependence on return addresses.
+- **MSVC's dev build must not inline generated code** . `/Od` writes no inline-frame
+  records (`/Zo` does not change it), so code that `/Ob1` inlined is reported at the line of
+  its call. Until B4 a generator's methods were defined in its class, so implicitly
+  inline, and `/Ob1` inlined `finally_1` into `next()`: `tests/cases/generator_close_raises.py`'s
+  `raise Oops()` in the generator's `finally` (line 21) was reported at its `try:` (line 16),
+  in both forms. A dev build now defines member functions outside their classes in both forms
+  (B4, B4b: `split_members`), and `/Ob1` inlines none of them. A generic class's stayed inside
+  it until, and so did a generic generator's `finally_1`, reported at its `try:` the same
+  way; they are now defined after the class, beside it (`template <class T> R C<T>::f(...)`, in
+  the header or the interface, which an importer instantiates), wherever a class that is not a
+  template is split. The MSVC corpus checks both lines (`generator_close_raises.py`,
+  `generator_generic_close_raises.py`). Putting generated bodies back in their classes in
+  MSVC's dev profile would bring the difference back; inline and constexpr functions, and
+  member templates (a generic method), still stay in their classes.
+- **Windows clang's dev link is link.exe** (after B1's measurement): lld-link
+  writing a PDB took 0.57 s for a program's five objects, link.exe 0.23 s and 0.12 s incremental,
+  so lld-link made a dev edit slower than before. lld-link links Windows release builds, for
+  ThinLTO.
+- **lld is found** as the compiler driver finds it for `-fuse-ld=lld`: beside the compiler (an
+  LLVM install has its own; beside its real path too, as `/usr/bin/clang++` is a link into
+  `/usr/lib/llvm-N/bin`), then on PATH; `ld.lld` on Linux, `lld-link` with clang on Windows.
+  Without it the build links with the platform's linker (GNU ld, or `link.exe` through clang on
+  Windows) and prints one line, `note: ld.lld not found: linking with the platform's linker`
+  (in release with clang: `, without link-time optimisation`, as those linkers do not read LLVM
+  bitcode). The note is printed at each link, not when nothing is linked.
+- **ThinLTO generates the code in the link**, so the options that keep a fault's line apart from
+  another's go to lld as well: with debug information, `-enable-tail-merge=false`
+  (`-Wl,-mllvm,...`, or `/mllvm:` for lld-link; clang's driver does not pass `-mllvm` on to
+  lld-link). `tests/corpus_test.py --release` checks the fault lines of every program in the
+  release profile, as the plain run checks them in dev, until a traceback's frames come from
+  constants the compiler writes (P1). The ThinLTO cache (`thinlto-cache/` beside the
+  executable) keeps a link after a body edit from generating the runtime's code again.
+- **Each profile builds in its own directory**, `<toolchain>-dev` or `<toolchain>-release` under
+  `-o` (`build/clang-18-dev`, `build/msvc-release`), with its own runtime objects and cache, so
+  switching profiles throws neither cache away. The profile, its optimisation flags, whether the
+  build uses link-time optimisation and the lld found are also among the options every object's key and
+  `<program>.inputs` hold ("The build cache"). The runtime's objects are keyed by the same
+  flags (`<object>.key` beside each, with the runtime's newest file): a runtime built as LLVM
+  bitcode is not linked by GNU ld once lld is gone, nor one built without `SNAKEHEAD_DEBUG` with a
+  program built with it. `--explain` prints their compiles as `compile (runtime) NAME`.
+- Run times are measured on `release`: the build commands of `tools/bench_drafts` pass `--release`
+  (with `--no-debug`).
+
+Only what is reachable from the roots (`main`, or for a module a host drives its public names)
+is checked and compiled. `tests/hosts/reentry` is a script against a
+host module (a script class deriving from `host::Node`, a host call that re-enters script code,
+a hand-written driver as `main`); `tests/hosts/counter` is a program against a host header.
+
+## The formatter
+
+`snakehead fmt FILE...` (`compiler/lib/fmt/`) formats each file in place as `ruff format` does:
+black's style, line length 88, double quotes, magic trailing commas, two blank lines around
+top-level definitions and one around nested ones. `--check` lists the files that would change
+and exits 1; `--diff` prints the change as a unified diff (and exits 1 when there is one);
+neither writes. A file that does not parse is reported as any user error is and left as it is,
+and the command exits 1. `--no-infer` only formats, the one mode for now: type inference (step 2
+of) will add the hints it finds to the tree and print it through the same printer.
+
+How it works:
+
+- The lexer keeps the comments as trivia (`Lexer.tokenize_with_trivia`,
+  `Parse.module_with_trivia`); the parser never sees them, so what it accepts and every
+  compiler output stay as they were.
+- `Src` holds what the tree drops: the text (blank lines, literals as written), the tokens (the
+  parentheses written around an expression, trailing commas, the second colon of `a[::]`) and
+  the comments, each marked when printed. An f-string's fields are lexed again when printed,
+  for the parentheses inside them.
+- `Doc` is the layout IR and printer of ruff's formatter (itself Prettier's): text, soft and hard
+  line breaks, groups printed flat when they fit on the rest of the line (measured up to the next
+  possible break after them), `if_breaks` on a group's mode, line suffixes for trailing comments
+  (their width counted), best-fitting variants, and `fits_expanded` (brackets measured broken
+  while the optional parentheses around them stay flat).
+- `Pyfmt` prints the tree: `Pyfmt.format_module ?source m` takes the tree (an API on the tree,
+  not text, so a pass can fill in annotations first). A node with no location, as a pass makes
+  them, is printed from the tree alone; the source only adds comments, blank lines and the
+  literals' spelling. It follows ruff's rules: optional parentheses at a statement (added only
+  when the expression breaks, omitted when it can split at its own last or first brackets,
+  best-fitting for names and strings), binary chains split at the lowest precedence first, call
+  arguments in a group of their own inside the brackets (`f(\n    a, b\n)`) but collections
+  one item per line, fluent call chains, docstrings (quotes, first line stripped, re-indented),
+  implicit concatenations joined when they fit, quotes chosen by the number of escapes, numbers
+  normalised, comments kept as leading, trailing or dangling ones by ruff's placement (own line
+  or end of line, indentation after a block, before `else`/`except`/`case`).
+- A comment the printer finds no place for is an error: the file is left as it is rather than
+  written without it.
+
+`tests/fmt_test.py` compares `snakehead fmt --no-infer` with `ruff format` on every test case, every
+corpus program and the formatter's own inputs (`tests/fmt/`: spacing, long calls, comments in
+odd places, nested brackets, decorators, strings and f-strings, match statements, PEP 695 type
+parameters), checks that formatting the output again changes nothing, and checks the command's
+`--check`, `--diff` and parse-error behaviour. Known differences from ruff (v1):
+
+- A split PEP 695 type parameter list gets no trailing comma: the subset's grammar has none
+  there, and the output must parse again (`tests/fmt/generics.py`, the test's one known gap).
+- A long `for` target with a long iterable: ruff splits the target
+  (`for (\n    a,\n    b,\n) in f(x):`), snakehead fmt the iterable.
+- A comment inside an expression outside brackets, a parenthesized operand or a parenthesized
+  expression's first line (`(a +  # c` inside a subscript, say) moves to the end of its
+  statement.
