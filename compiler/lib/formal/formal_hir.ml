@@ -1678,6 +1678,12 @@ let rec skipn n0 l =
                | _ :: l0 -> skipn n1 l0)
     n0
 
+(** val hd : 'a1 -> 'a1 list -> 'a1 **)
+
+let hd default = function
+| [] -> default
+| x :: _ -> x
+
 (** val tl : 'a1 list -> 'a1 list **)
 
 let tl = function
@@ -37107,7 +37113,7 @@ let rec assigned_stmt s =
    | ListLoop (x, _, k, body) -> x :: (k :: (go body))
    | Try (body, hs, orelse, fin) ->
      app (go body)
-       (app (concat (map (fun hd -> go (snd hd)) hs))
+       (app (concat (map (fun hd0 -> go (snd hd0)) hs))
          (app (go orelse) (go fin)))
    | _ -> [])
 
@@ -37810,7 +37816,7 @@ let join0 a b =
 (** val handled : (exc list * stmt list) list -> exc -> bool **)
 
 let handled hs c =
-  existsb (fun hd -> handles (fst hd) c) hs
+  existsb (fun hd0 -> handles (fst hd0) c) hs
 
 (** val rs :
     exc list list -> int list -> stmt -> int list option * exc list **)
@@ -38025,7 +38031,7 @@ let rec sok fS b k = function
   (&&)
     ((&&)
       ((&&) (forallb (sok fS b k) body)
-        (forallb (fun hd -> forallb (sok fS b k) (snd hd)) hs))
+        (forallb (fun hd0 -> forallb (sok fS b k) (snd hd0)) hs))
       (forallb (sok fS b k) orelse))
     (forallb (sok fS b k) fin)
 | _ -> true
@@ -38040,7 +38046,7 @@ let rec assigns = function
 | ListLoop (_, _, _, body) -> flat_map assigns body
 | Try (body, hs, orelse, fin) ->
   app (flat_map assigns body)
-    (app (flat_map (fun hd -> flat_map assigns (snd hd)) hs)
+    (app (flat_map (fun hd0 -> flat_map assigns (snd hd0)) hs)
       (app (flat_map assigns orelse) (flat_map assigns fin)))
 | _ -> []
 
@@ -38073,3 +38079,526 @@ let func_esc_ok fS b f fn =
     (forallb (fun i -> (||) (negb (borrowed b f i)) (mem i k))
       (seq 0 (length fn.fparams)))
     (forallb (sok fS b k) fn.fbody)
+
+type efunc = { eparams : ty list; eextra : ty option list; eret : ty;
+               ebody : stmt list }
+
+type pty =
+| PAny0
+| PInt
+| PBool
+| PNone
+| PStr
+| PClass of int
+| POpt of int
+| PList0 of pty
+
+(** val of_ty : ty -> pty **)
+
+let rec of_ty = function
+| TInt -> PInt
+| TBool -> PBool
+| TNone -> PNone
+| TStr -> PStr
+| TClass c -> PClass c
+| TOptional c -> POpt c
+| TList a -> PList0 (of_ty a)
+
+(** val to_ty : pty -> ty option **)
+
+let rec to_ty = function
+| PAny0 -> None
+| PInt -> Some TInt
+| PBool -> Some TBool
+| PNone -> Some TNone
+| PStr -> Some TStr
+| PClass c -> Some (TClass c)
+| POpt c -> Some (TOptional c)
+| PList0 a -> option_map (fun x -> TList x) (to_ty a)
+
+(** val default_ty : pty -> ty **)
+
+let rec default_ty = function
+| PBool -> TBool
+| PNone -> TNone
+| PStr -> TStr
+| PClass c -> TClass c
+| POpt c -> TOptional c
+| PList0 a -> TList (default_ty a)
+| _ -> TInt
+
+(** val pty_eqb : pty -> pty -> bool **)
+
+let rec pty_eqb a b =
+  match a with
+  | PAny0 -> (match b with
+              | PAny0 -> true
+              | _ -> false)
+  | PInt -> (match b with
+             | PInt -> true
+             | _ -> false)
+  | PBool -> (match b with
+              | PBool -> true
+              | _ -> false)
+  | PNone -> (match b with
+              | PNone -> true
+              | _ -> false)
+  | PStr -> (match b with
+             | PStr -> true
+             | _ -> false)
+  | PClass c -> (match b with
+                 | PClass d -> (=) c d
+                 | _ -> false)
+  | POpt c -> (match b with
+               | POpt d -> (=) c d
+               | _ -> false)
+  | PList0 a' -> (match b with
+                  | PList0 b' -> pty_eqb a' b'
+                  | _ -> false)
+
+(** val ptys_eqb : pty list -> pty list -> bool **)
+
+let ptys_eqb a b =
+  (&&) ((=) (length a) (length b))
+    (forallb (fun ab -> pty_eqb (fst ab) (snd ab)) (combine a b))
+
+(** val punify : pty -> pty -> pty option **)
+
+let rec punify a b =
+  match a with
+  | PAny0 -> Some b
+  | PList0 a' ->
+    (match b with
+     | PAny0 -> Some a
+     | PList0 b' -> option_map (fun x -> PList0 x) (punify a' b')
+     | _ -> if pty_eqb a b then Some a else None)
+  | _ ->
+    (match b with
+     | PAny0 -> Some a
+     | _ -> if pty_eqb a b then Some a else None)
+
+(** val pjoin : pty -> pty -> pty option **)
+
+let pjoin a b =
+  match a with
+  | PNone ->
+    (match b with
+     | PClass c -> Some (POpt c)
+     | POpt c -> Some (POpt c)
+     | _ -> punify a b)
+  | PClass c ->
+    (match b with
+     | PNone -> Some (POpt c)
+     | POpt d -> if (=) c d then Some (POpt d) else None
+     | _ -> punify a b)
+  | POpt d ->
+    (match b with
+     | PNone -> Some (POpt d)
+     | PClass c -> if (=) c d then Some (POpt d) else None
+     | _ -> punify a b)
+  | _ -> punify a b
+
+(** val set_nth0 : 'a1 list -> int -> 'a1 -> 'a1 list **)
+
+let set_nth0 l x v =
+  app (firstn x l) (match skipn x l with
+                    | [] -> []
+                    | _ :: r -> v :: r)
+
+(** val is_free : bool list -> int -> bool **)
+
+let is_free free x =
+  nth x free false
+
+(** val constrain : bool list -> pty list -> int -> pty -> pty list **)
+
+let constrain free g x t0 =
+  if is_free free x
+  then (match nth_error g x with
+        | Some p ->
+          (match pjoin p t0 with
+           | Some p' -> set_nth0 g x p'
+           | None -> g)
+        | None -> g)
+  else g
+
+(** val constrain_elem : bool list -> pty list -> int -> pty -> pty list **)
+
+let constrain_elem free g x t0 =
+  if is_free free x
+  then (match nth_error g x with
+        | Some p ->
+          (match p with
+           | PAny0 -> set_nth0 g x (PList0 t0)
+           | PList0 a ->
+             (match punify a t0 with
+              | Some a' -> set_nth0 g x (PList0 a')
+              | None -> g)
+           | _ -> g)
+        | None -> g)
+  else g
+
+(** val iexpr :
+    cls list -> sig0 list -> pty list -> int list -> expr -> pty option **)
+
+let rec iexpr cl sg g n0 e =
+  let elems =
+    let rec elems = function
+    | [] -> Some PAny0
+    | e' :: es' ->
+      (match iexpr cl sg g n0 e' with
+       | Some a -> (match elems es' with
+                    | Some b -> pjoin a b
+                    | None -> None)
+       | None -> None)
+    in elems
+  in
+  (match e with
+   | Int _ -> Some PInt
+   | None_ -> Some PNone
+   | Local x ->
+     (match nth_error g x with
+      | Some p0 ->
+        (match p0 with
+         | POpt c -> if mem x n0 then Some (PClass c) else Some (POpt c)
+         | x0 -> Some x0)
+      | None -> None)
+   | Arith (_, _, _) -> Some PInt
+   | Neg _ -> Some PInt
+   | IfExp (c, a, b) ->
+     (match iexpr cl sg g (app (narrow true c) n0) a with
+      | Some ta ->
+        (match iexpr cl sg g (app (narrow false c) n0) b with
+         | Some tb -> pjoin ta tb
+         | None -> None)
+      | None -> None)
+   | Call (f0, _) ->
+     (match f0 with
+      | Func f ->
+        (match nth_error sg f with
+         | Some s -> let (_, r) = s in Some (of_ty r)
+         | None -> None)
+      | Ctor (c, _) -> Some (PClass c))
+   | Field (_, c, i) -> option_map of_ty (field_ty cl c i)
+   | NotNone a ->
+     (match iexpr cl sg g n0 a with
+      | Some p ->
+        (match p with
+         | PClass c -> Some (PClass c)
+         | POpt c -> Some (PClass c)
+         | _ -> None)
+      | None -> None)
+   | Str _ -> Some PStr
+   | Concat (_, _) -> Some PStr
+   | Len _ -> Some PInt
+   | Format _ -> Some PStr
+   | ListLit (_, es) -> option_map (fun x -> PList0 x) (elems es)
+   | Index (a, _) ->
+     (match iexpr cl sg g n0 a with
+      | Some p -> (match p with
+                   | PList0 t0 -> Some t0
+                   | _ -> None)
+      | None -> None)
+   | Append (_, _) -> Some PNone
+   | Global _ -> None
+   | X (op, _) ->
+     (match op with
+      | XOpaque (t0, _, _, _) -> Some (of_ty t0)
+      | _ -> None)
+   | _ -> Some PBool)
+
+(** val passign_narrow : int -> pty -> int list -> int list **)
+
+let passign_narrow x t0 n0 =
+  app (match t0 with
+       | PClass _ -> x :: []
+       | _ -> []) (remove (=) x n0)
+
+(** val pelem : pty list -> int -> pty **)
+
+let pelem g x =
+  match nth_error g x with
+  | Some p -> (match p with
+               | PList0 a -> a
+               | _ -> PAny0)
+  | None -> PAny0
+
+(** val istmt :
+    cls list -> sig0 list -> bool list -> pty list -> int list -> stmt -> pty
+    list * (int list * bool) **)
+
+let rec istmt cl sg free g n0 s =
+  let go =
+    let rec go g0 n1 = function
+    | [] -> (g0, (n1, false))
+    | x :: l' ->
+      let (g1, p) = istmt cl sg free g0 n1 x in
+      let (n2, a1) = p in
+      let (g2, p0) = go g1 n2 l' in
+      let (n3, a2) = p0 in (g2, (n3, ((||) a1 a2)))
+    in go
+  in
+  let goh =
+    let rec goh g0 = function
+    | [] -> (g0, [])
+    | p :: l' ->
+      let (_, b) = p in
+      let (g1, r) = go g0 [] b in
+      let (g2, rs0) = goh g1 l' in (g2, (r :: rs0))
+    in goh
+  in
+  (match s with
+   | Assign (x, e) ->
+     (match iexpr cl sg g n0 e with
+      | Some t0 ->
+        ((constrain free g x t0), ((passign_narrow x t0 n0), false))
+      | None -> (g, ((remove (=) x n0), false)))
+   | SetField (_, _, _, _) -> (g, (n0, false))
+   | ExprStmt e0 ->
+     (match e0 with
+      | Append (l, e) ->
+        (match l with
+         | Local x ->
+           (match iexpr cl sg g n0 e with
+            | Some t0 -> ((constrain_elem free g x t0), (n0, false))
+            | None -> (g, (n0, false)))
+         | _ -> (g, (n0, false)))
+      | _ -> (g, (n0, false)))
+   | If (c, s1, s2) ->
+     let (g1, p) = go g (app (narrow true c) n0) s1 in
+     let (n1, a1) = p in
+     let (g2, p0) = go g1 (app (narrow false c) n0) s2 in
+     let (n2, a2) = p0 in (g2, ((join_narrow n1 a1 n2 a2), ((&&) a1 a2)))
+   | While (c, body) ->
+     let inv = loop_inv n0 body in
+     let (g1, _) = go g (app (narrow true c) inv) body in (g1, (inv, false))
+   | ForRange (x, _, _, _, body) ->
+     let inv = range_inv n0 x body in
+     let (g1, _) = go (constrain free g x PInt) inv body in (g1, (inv, false))
+   | SetIndex (l, _, e) ->
+     (match l with
+      | Local x ->
+        (match iexpr cl sg g n0 e with
+         | Some t0 -> ((constrain_elem free g x t0), (n0, false))
+         | None -> (g, (n0, false)))
+      | _ -> (g, (n0, false)))
+   | ListLoop (x, tmp, k, body) ->
+     let inv = list_inv n0 x k body in
+     let (g1, _) =
+       go (constrain free (constrain free g k PInt) x (pelem g tmp)) inv body
+     in
+     (g1, (inv, false))
+   | SetGlobal (_, _) -> (g, (n0, false))
+   | Print _ -> (g, (n0, false))
+   | Try (body, hs, orelse, fin) ->
+     let (g1, p) = go g n0 body in
+     let (nb, ab) = p in
+     let (g2, rs0) = goh g1 hs in
+     let (g3, p0) = go g2 nb orelse in
+     let (no, ao) = p0 in
+     let nj = join_all ((no, ao) :: rs0) in
+     let (g4, p1) = go g3 nj fin in
+     let (nf, af) = p1 in
+     (g4, (nf, ((||) af ((&&) ((||) ab ao) (forallb snd rs0)))))
+   | Pass -> (g, (n0, false))
+   | _ -> (g, (n0, true)))
+
+(** val istmts :
+    cls list -> sig0 list -> bool list -> pty list -> int list -> stmt list ->
+    pty list * (int list * bool) **)
+
+let rec istmts cl sg free g n0 = function
+| [] -> (g, (n0, false))
+| x :: l' ->
+  let (g1, p) = istmt cl sg free g n0 x in
+  let (n1, a1) = p in
+  let (g2, p0) = istmts cl sg free g1 n1 l' in
+  let (n2, a2) = p0 in (g2, (n2, ((||) a1 a2)))
+
+(** val iterate :
+    cls list -> sig0 list -> bool list -> int -> stmt list -> pty list -> pty
+    list option **)
+
+let rec iterate cl sg free fuel body g =
+  (fun fO fS n -> if n=0 then fO () else fS (n-1))
+    (fun _ -> None)
+    (fun k ->
+    let g' = fst (istmts cl sg free g [] body) in
+    if ptys_eqb g g' then Some g else iterate cl sg free k body g')
+    fuel
+
+(** val elabs :
+    (ty option -> expr -> expr) -> ty option list -> expr list -> expr list **)
+
+let rec elabs f ts = function
+| [] -> []
+| e :: es' -> (f (hd None ts) e) :: (elabs f (tl ts) es')
+
+(** val elem_of : ty option -> ty option **)
+
+let elem_of = function
+| Some t1 -> (match t1 with
+              | TList a -> Some a
+              | _ -> None)
+| None -> None
+
+(** val lit_default : cls list -> sig0 list -> ty list -> expr list -> ty **)
+
+let lit_default cl sg locals es =
+  match iexpr cl sg (map of_ty locals) [] (ListLit (TNone, es)) with
+  | Some p -> (match p with
+               | PList0 a -> default_ty a
+               | _ -> TInt)
+  | None -> TInt
+
+(** val elab :
+    cls list -> sig0 list -> ty list -> ty option -> expr -> expr **)
+
+let rec elab cl sg locals ex e = match e with
+| Arith (op, a, b) ->
+  Arith (op, (elab cl sg locals None a), (elab cl sg locals None b))
+| Neg a -> Neg (elab cl sg locals None a)
+| Not a -> Not (elab cl sg locals None a)
+| Compare (op, a, b) ->
+  Compare (op, (elab cl sg locals None a), (elab cl sg locals None b))
+| And (a, b) -> And ((elab cl sg locals None a), (elab cl sg locals None b))
+| Or (a, b) -> Or ((elab cl sg locals None a), (elab cl sg locals None b))
+| IfExp (c, a, b) ->
+  IfExp ((elab cl sg locals None c), (elab cl sg locals ex a),
+    (elab cl sg locals ex b))
+| Call (f0, args) ->
+  (match f0 with
+   | Func f ->
+     let ps =
+       match nth_error sg f with
+       | Some s -> let (ps, _) = s in map (fun x -> Some x) ps
+       | None -> []
+     in
+     Call ((Func f), (elabs (elab cl sg locals) ps args))
+   | Ctor (c, s) ->
+     let fs =
+       match nth_error cl c with
+       | Some k -> map (fun x -> Some x) k
+       | None -> []
+     in
+     Call ((Ctor (c, s)), (elabs (elab cl sg locals) fs args)))
+| Field (o, c, i) -> Field ((elab cl sg locals None o), c, i)
+| IsNone (a, is_) -> IsNone ((elab cl sg locals None a), is_)
+| NotNone a -> NotNone (elab cl sg locals None a)
+| Concat (a, b) ->
+  Concat ((elab cl sg locals None a), (elab cl sg locals None b))
+| StrCompare (op, a, b) ->
+  StrCompare (op, (elab cl sg locals None a), (elab cl sg locals None b))
+| Len a -> Len (elab cl sg locals None a)
+| Format parts -> Format (elabs (elab cl sg locals) [] parts)
+| ListLit (_, es) ->
+  let t0 =
+    match elem_of ex with
+    | Some t0 -> t0
+    | None -> lit_default cl sg locals es
+  in
+  ListLit (t0, (elabs (elab cl sg locals) (repeat (Some t0) (length es)) es))
+| Index (a, b) ->
+  Index ((elab cl sg locals None a), (elab cl sg locals None b))
+| Append (a, b) ->
+  let a' = elab cl sg locals None a in
+  Append (a', (elab cl sg locals (elem_of (check_expr cl sg locals [] a')) b))
+| X (op, args) ->
+  (match op with
+   | XOpaque (t0, ts, rs0, bs) ->
+     X ((XOpaque (t0, ts, rs0, bs)),
+       (elabs (elab cl sg locals) (map (fun x -> Some x) ts) args))
+   | _ -> e)
+| _ -> e
+
+(** val elab_stmt : cls list -> sig0 list -> ty list -> ty -> stmt -> stmt **)
+
+let rec elab_stmt cl sg locals ret = function
+| Assign (x, e) -> Assign (x, (elab cl sg locals (nth_error locals x) e))
+| SetField (o, c, i, e) ->
+  SetField ((elab cl sg locals None o), c, i,
+    (elab cl sg locals (field_ty cl c i) e))
+| ExprStmt e -> ExprStmt (elab cl sg locals None e)
+| If (c, s1, s2) ->
+  If ((elab cl sg locals None c), (map (elab_stmt cl sg locals ret) s1),
+    (map (elab_stmt cl sg locals ret) s2))
+| While (c, body) ->
+  While ((elab cl sg locals None c), (map (elab_stmt cl sg locals ret) body))
+| ForRange (x, a, b, step0, body) ->
+  ForRange (x, (elab cl sg locals None a), (elab cl sg locals None b), step0,
+    (map (elab_stmt cl sg locals ret) body))
+| SetIndex (l, i, e) ->
+  let l' = elab cl sg locals None l in
+  SetIndex (l', (elab cl sg locals None i),
+  (elab cl sg locals (elem_of (check_expr cl sg locals [] l')) e))
+| ListLoop (x, tmp, k, body) ->
+  ListLoop (x, tmp, k, (map (elab_stmt cl sg locals ret) body))
+| SetGlobal (g, e) -> SetGlobal (g, (elab cl sg locals None e))
+| Print args -> Print (elabs (elab cl sg locals) [] args)
+| Return e -> Return (option_map (elab cl sg locals (Some ret)) e)
+| Try (body, hs, orelse, fin) ->
+  Try ((map (elab_stmt cl sg locals ret) body),
+    (map (fun h ->
+      let (cs, b) = h in (cs, (map (elab_stmt cl sg locals ret) b))) hs),
+    (map (elab_stmt cl sg locals ret) orelse),
+    (map (elab_stmt cl sg locals ret) fin))
+| x -> x
+
+(** val complete : ty option list -> pty list -> ty list option **)
+
+let rec complete ex g =
+  match ex with
+  | [] -> Some []
+  | o :: ex' ->
+    let t0 =
+      match o with
+      | Some t0 -> Some t0
+      | None -> (match g with
+                 | [] -> None
+                 | g0 :: _ -> to_ty g0)
+    in
+    (match t0 with
+     | Some t1 ->
+       (match complete ex' (tl g) with
+        | Some ts -> Some (t1 :: ts)
+        | None -> None)
+     | None -> None)
+
+(** val infer_func : cls list -> sig0 list -> efunc -> func option **)
+
+let infer_func cl sg ef =
+  let free =
+    app (map (fun _ -> false) ef.eparams)
+      (map (fun o -> match o with
+                     | Some _ -> false
+                     | None -> true) ef.eextra)
+  in
+  let g0 =
+    app (map of_ty ef.eparams)
+      (map (fun o -> match o with
+                     | Some t0 -> of_ty t0
+                     | None -> PAny0)
+        ef.eextra)
+  in
+  let fuel =
+    add
+      (mul (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ 0)))
+        (length ef.eextra))
+      (Stdlib.Int.succ (Stdlib.Int.succ 0))
+  in
+  (match iterate cl sg free fuel ef.ebody g0 with
+   | Some g ->
+     (match complete ef.eextra (skipn (length ef.eparams) g) with
+      | Some extra ->
+        let locals = app ef.eparams extra in
+        Some { fparams = ef.eparams; fextra = extra; fret = ef.eret; fbody =
+        (map (elab_stmt cl sg locals ef.eret) ef.ebody) }
+      | None -> None)
+   | None -> None)
+
+(** val infer_check_func : cls list -> sig0 list -> efunc -> func option **)
+
+let infer_check_func cl sg ef =
+  match infer_func cl sg ef with
+  | Some f -> if check_func cl sg f then Some f else None
+  | None -> None

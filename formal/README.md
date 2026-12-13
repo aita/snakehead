@@ -74,11 +74,22 @@ applies to it) and refines its input: elaboration changes nothing but the holes 
 `infer_sigs`: calls are typed by the declared signatures). The flow analysis itself is not
 proved: its result is checked, so it can grow without new proofs.
 
+A part the slice leaves out (`XOpaque`) gives the flow analysis its type, and its arguments
+are elaborated against the types it takes.
+
+`snakehead check --formal-infer FILE` runs this inference on the compiler's HIR
+(`infer_check_func`, extracted; `infer_check_func_sound`: what it gives is well typed and is
+the input with its holes filled). Each function of the slice the verified checker accepts gets
+as holes its locals the source leaves unannotated (a hint the compiler's inference wrote in
+counts as unannotated) and its list literals' element types; the inferred types are then
+compared with the compiler's. `tests/formal_test.py --corpus` fails on a function they differ on.
+The corpus gives 819 functions typed the same (124 with locals to infer), none different, none
+the verified inference fails on.
+
 Not covered yet: the compiler's call-site inference of unannotated parameters and TypeVar
-generalisation, unannotated return types, element types constrained by anything but `append`
-and `xs[i] = v` on a local, and a link to `compiler/lib/semantic/check.ml` (the compiler's
-inference stays outside the trusted base; this is a proved counterpart on the core, not
-extracted).
+generalisation, unannotated return types, and element types constrained by anything but
+`append` and `xs[i] = v` on a local (the compiler's inference stays outside the trusted base:
+the gate compares, the checker judges).
 
 ## The checker and the interpreter on the compiler's HIR
 

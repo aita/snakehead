@@ -61,6 +61,8 @@ options:
   --escapes          check: print each object made, and whether it lives in its function's frame
   --formal           check: run the checker proved sound in Rocq (formal/) on each function inside
                      its HIR slice; exit 1 if it rejects one the compiler accepted
+  --formal-infer     check: infer each function's unannotated locals with the inference proved sound
+                     in Rocq (formal/) and compare with the compiler's types; exit 1 if one differs
   --checks           check: print each list index that keeps its bounds check, and why (the others
                      are proven in range and compile unchecked)
   --show-inferred    check: print each signature and annotation type inference filled in, with its line
@@ -95,6 +97,7 @@ type opts = {
   mutable effects : bool;
   mutable escapes : bool;
   mutable formal : bool;
+  mutable formal_infer : bool;
   mutable checks : bool;
   mutable args : string list;
   mutable project : string option;
@@ -112,7 +115,7 @@ let jobs_count n =
   | _ -> prerr_endline ("-j takes a number of jobs, not " ^ n); exit 2
 
 let parse_opts args =
-  let o = { file = None; out = None; cc = "clang"; runtime = None; debug = true; release = None; shipping = false; ast_compare = true; effects = false; escapes = false; formal = false; checks = false; args = []; project = None; explain = false;
+  let o = { file = None; out = None; cc = "clang"; runtime = None; debug = true; release = None; shipping = false; ast_compare = true; effects = false; escapes = false; formal = false; formal_infer = false; checks = false; args = []; project = None; explain = false;
             modules = None; show_inferred = false; emit_annotated = false; write_record = None; jobs = None } in
   let rec go = function
     | [] -> ()
@@ -129,6 +132,7 @@ let parse_opts args =
     | "--effects" :: rest -> o.effects <- true; go rest
     | "--escapes" :: rest -> o.escapes <- true; go rest
     | "--formal" :: rest -> o.formal <- true; go rest
+    | "--formal-infer" :: rest -> o.formal_infer <- true; go rest
     | "--checks" :: rest -> o.checks <- true; go rest
     | "--explain" :: rest -> o.explain <- true; go rest
     | "--timings" :: rest -> Syntax.Timing.enabled := true; go rest
@@ -355,6 +359,11 @@ let () =
           (Semantic.Escape.report (List.map (fun (m : Hir.module_) -> (m.mod_name, if m == p.root then Filename.basename file else m.file)) p.modules))));
       if o.formal then begin
         let lines, ok = Formal.Bridge.report p in
+        List.iter print_endline lines;
+        if not ok then exit 1
+      end;
+      if o.formal_infer then begin
+        let lines, ok = Formal.Bridge.inference_report p in
         List.iter print_endline lines;
         if not ok then exit 1
       end;

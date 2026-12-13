@@ -246,6 +246,7 @@ Fixpoint iexpr (G : list pty) (n : list nat) (e : expr) : option pty :=
     end
   | ListLit _ es => option_map PList (elems es)
   | Index a _ => match iexpr G n a with Some (PList t) => Some t | _ => None end
+  | X (XOpaque t _ _ _) _ => Some (of_ty t)  (** a part the slice leaves out: its type *)
   | Global _ | X _ _ => None
   end.
 
@@ -369,6 +370,7 @@ Definition lit_default (es : list expr) : ty :=
 
 Fixpoint elab (ex : option ty) (e : expr) : expr :=
   match e with
+  | X (XOpaque t ts rs bs) args => X (XOpaque t ts rs bs) (elabs elab (map Some ts) args)
   | Int _ | Bool _ | None_ | Local _ | Str _ | Global _ | X _ _ => e
   | Arith op a b => Arith op (elab None a) (elab None b)
   | Neg a => Neg (elab None a)
@@ -495,9 +497,10 @@ Theorem elab_erase cl sg locals e : forall ex, erase_expr (elab cl sg locals ex 
 Proof.
   induction e using expr_ind'; intro ex; simpl;
     try reflexivity; try (f_equal; auto; fail).
-  - destruct f; simpl; f_equal; apply elabs_erase; exact H.
-  - f_equal. apply elabs_erase. exact H.
-  - f_equal. apply elabs_erase. exact H.
+  all: first
+    [ solve [ destruct f; simpl; f_equal; apply elabs_erase; exact H ]
+    | solve [ f_equal; apply elabs_erase; exact H ]
+    | solve [ destruct op; simpl; try reflexivity; f_equal; apply elabs_erase; exact H ] ].
 Qed.
 
 Lemma map_erase_stmt (f : stmt -> stmt) l :
@@ -570,6 +573,26 @@ Proof.
   intro H. apply infer_sound in H as [_ (_ & _ & _ & Hf)].
   unfold sigs, esigs. induction Hf as [| f ef fs efs (Hp & Hr & _) _ IH]; simpl; [reflexivity |].
   rewrite IH. unfold fsig. rewrite Hp, Hr. reflexivity.
+Qed.
+
+(** One function, as the compiler's HIR gives them (the bridge, compiler/lib/formal): its holes
+    filled, then the verified checker's verdict on it alone, the other functions typed by their
+    signatures. *)
+Definition infer_check_func (cl : list cls) (sg : list sig) (ef : efunc) : option func :=
+  match infer_func cl sg ef with
+  | Some f => if check_func cl sg f then Some f else None
+  | None => None
+  end.
+
+Theorem infer_check_func_sound cl sg ef f :
+  infer_check_func cl sg ef = Some f -> wt_func cl sg f /\ refines_func f ef.
+Proof.
+  unfold infer_check_func.
+  destruct (infer_func cl sg ef) as [g |] eqn:Hg; [| discriminate].
+  destruct (check_func cl sg g) eqn:Hc; [| discriminate].
+  intro H. inversion H. subst. split.
+  - apply check_func_sound. exact Hc.
+  - eapply infer_func_refines. exact Hg.
 Qed.
 
 (** ** Examples *)

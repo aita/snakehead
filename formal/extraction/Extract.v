@@ -1,4 +1,5 @@
-(** Extraction of the verified HIR to OCaml: the typed-HIR checker, the interpreter, and the
+(** Extraction of the verified HIR to OCaml: the typed-HIR checker, type inference of locals
+    (Inference.v, checked against the compiler's), the interpreter, and the
     analyses of what a function may raise (with definite assignment) and of the objects placed in
     a frame (the escape analysis).
 
@@ -10,7 +11,7 @@
     operations the bridge supplies are). *)
 
 From Stdlib Require Import ZArith Extraction ExtrOcamlBasic ExtrOcamlNatInt ExtrOcamlZBigInt.
-From Snakehead.Formal Require Import Vec Syntax Semantics Typing Checker Raises Escape Prims.
+From Snakehead.Formal Require Import Vec Syntax Semantics Typing Checker Raises Escape Prims Inference.
 
 Extraction Language OCaml.
 Extract Inlined Constant Nat.leb => "(<=)".
@@ -56,4 +57,4 @@ Extract Constant Z.to_nat => "(fun z -> if Big_int_Z.sign_big_int z <= 0 then 0 
 Extract Constant BinIntDef.Z.to_nat => "(fun z -> if Big_int_Z.sign_big_int z <= 0 then 0 else if Big_int_Z.is_int_big_int z then Big_int_Z.int_of_big_int z else Stdlib.max_int)".
 Set Warnings "-extraction-default-directory".
 
-Extraction "formal_hir.ml" check_program check_func call no_opq empty_heap func_raises_ok rss handles func_esc_ok text show exc_value exc_args type_name vlist.
+Extraction "formal_hir.ml" check_program check_func call no_opq empty_heap func_raises_ok rss handles func_esc_ok text show exc_value exc_args type_name vlist infer_check_func.

@@ -205,7 +205,11 @@ type locals = {
   mutable tys : ty list;  (* reversed *)
   mutable self : int option;
   init : bool;  (* an __init__: its `return` returns the object *)
+  mutable names : (int * string) list;  (* the program's locals: their index and name *)
 }
+
+(* The last function translated: its locals' names (inference reads them) *)
+let last_names : (int * string) list ref = ref []
 
 (* A new local of type t (not one of the HIR's: `self`). *)
 let fresh_local ls t =
@@ -222,6 +226,7 @@ let local env (ls : locals) (v : var) =
     ignore (ty env v.vty);
     let i = fresh_local ls v.vty in
     Hashtbl.add ls.tbl v.vid i;
+    ls.names <- (i, v.vname) :: ls.names;
     i
 
 let binop (op : Syntax.Ast.binop) : F.binop =
@@ -699,6 +704,7 @@ let params env ls (sg : signature) =
       ty env p.pty) sg.params
 
 let finish env ls params ret body =
+  last_names := ls.names;
   let extra = List.filteri (fun i _ -> i >= List.length params) (List.rev ls.tys) in
   { F.fparams = params; fextra = List.map (ty env) extra; fret = ret; fbody = body }
 
@@ -718,7 +724,7 @@ let rec field_inits (fields : field list) (body : stmt list) =
 let init_site (_ : cls) = -1
 
 let unit_fn env (u : unit_) : F.func =
-  let new_locals init = { tbl = Hashtbl.create 8; tys = []; self = None; init } in
+  let new_locals init = { tbl = Hashtbl.create 8; tys = []; self = None; init; names = [] } in
   match u with
   | UFunc f ->
     if f.generator <> None then outside "a generator";
@@ -1003,6 +1009,100 @@ let report (p : program) : string list * bool =
            parts
            (n (function[@warning "-4"] Partial (_, Worst, _) -> true | (Accepted _ | Rejected | Left_out _ | Partial _) -> false)) (n (function[@warning "-4"] Partial (_, Trusted, _) -> true | (Accepted _ | Rejected | Left_out _ | Partial _) -> false))
            (n (function[@warning "-4"] Partial (_, _, Worst) -> true | (Accepted _ | Rejected | Left_out _ | Partial _) -> false)) (n (function[@warning "-4"] Partial (_, _, Trusted) -> true | (Accepted _ | Rejected | Left_out _ | Partial _) -> false))) in
+  (List.map line vs @ [ summary ], bad = 0)
+
+(* -- type inference ------------------------------------------------------------------ *)
+
+(* Inference proved sound (Inference.v, infer_check_func) against the compiler's: each function
+   of the slice with the locals its source leaves unannotated as holes (an annotation the
+   compiler's inference wrote in is a hole too) and its list literals' element types erased,
+   inferred, then compared with the types the compiler gave them. *)
+type inferred =
+  | Infer_same of int  (* the same types; how many holes *)
+  | Infer_failed of string list  (* the verified inference finds no typing the checker accepts (not
+                                    in its slice): the locals it fails on, each the only hole *)
+  | Infer_different of string  (* which local or list literal, and both types *)
+  | Infer_outside of string
+
+let rec ty_text (cs : cls list) (t : F.ty) =
+  let cname c = match List.nth_opt cs c with Some (k : cls) -> k.cname | None -> "?" in
+  match t with
+  | F.TInt -> "int" | F.TBool -> "bool" | F.TNone -> "None" | F.TStr -> "str"
+  | F.TClass c -> cname c | F.TOptional c -> cname c ^ " | None" | F.TList a -> "list[" ^ ty_text cs a ^ "]"
+
+(* The names a function's source annotates (x: T = ..., x: T), not in its nested functions or
+   classes, without those the compiler's inference wrote in (Infer.last) *)
+let annotated (fd : Syntax.Ast.funcdef) =
+  let filled = match !Semantic.Infer.last with
+    | Some r -> List.concat_map (fun (ff : Semantic.Infer.fn_fill) -> match ff.forms with fm :: _ -> List.map fst fm.locals | [] -> []) r.fns
+    | None -> [] in
+  let names = ref [] in
+  let rec go (l : Syntax.Ast.stmt list) =
+    List.iter (fun (st : Syntax.Ast.stmt) -> match[@warning "-4"] st.s with
+        | AnnAssign ({ desc = Name n; _ }, _, _, _) when not (List.mem st.sloc filled) -> names := n :: !names
+        | For (_, _, a, b) | While (_, a, b) | If (_, a, b) -> go a; go b
+        | With (_, a) -> go a
+        | Try (a, hs, b, c) -> go a; List.iter (fun (h : Syntax.Ast.handler) -> go h.hbody) hs; go b; go c
+        | Match (_, cases) -> List.iter (fun (c : Syntax.Ast.match_case) -> go c.mbody) cases
+        | _ -> ()) l in
+  go fd.body;
+  !names
+
+let unit_ast = function UFunc f -> f.fast | UMeth m | UInit m -> m.mast
+
+let inference (p : program) : (unit_ * inferred) list =
+  let { all; env; inside; fp } = slice ~opq:1 p in
+  let sg = F.sigs fp in
+  List.map (fun u ->
+      match index_of ( == ) u inside with
+      | None -> (u, Infer_outside (match unit_fn env u with _ -> "?" | exception Outside why -> why))
+      | Some i when not (F.check_func fp.classes sg (List.nth fp.funcs i)) ->
+        (* the compiler's own types rejected (--formal's verdict): nothing to compare *)
+        (u, Infer_outside "rejected by the verified checker with its opaque parts")
+      | Some i ->
+        let fn = List.nth fp.funcs i in
+        ignore (unit_fn env u);
+        let names = !last_names and written = annotated (unit_ast u) in
+        let np = List.length fn.fparams in
+        let hole k = match List.assoc_opt (np + k) names with Some n -> not (List.mem n written) | None -> false in
+        let eextra = List.mapi (fun k t -> if hole k then None else Some t) fn.fextra in
+        let ef = { F.eparams = fn.fparams; eextra; eret = fn.fret; ebody = fn.fbody } in
+        let holes = List.length (List.filter Option.is_none eextra) in
+        match F.infer_check_func fp.classes sg ef with
+        | None ->
+          let alone k = { ef with eextra = List.mapi (fun j t -> if j = k then None else Some t) fn.fextra } in
+          let culprits = List.filter_map (fun (k, o) ->
+              if o = None && F.infer_check_func fp.classes sg (alone k) = None then List.assoc_opt (np + k) names else None)
+              (List.mapi (fun k o -> (k, o)) eextra) in
+          (u, Infer_failed culprits)
+        | Some g ->
+          let diff = List.find_map (fun (k, (a, b)) ->
+              if a = b then None
+              else Some (Printf.sprintf "%s: %s, the compiler's %s"
+                           (Option.value (List.assoc_opt (np + k) names) ~default:"a hidden local") (ty_text env.classes a) (ty_text env.classes b)))
+              (List.mapi (fun k ab -> (k, ab)) (List.combine g.fextra fn.fextra)) in
+          match diff with
+          | Some d -> (u, Infer_different d)
+          | None when g.fbody <> fn.fbody -> (u, Infer_different "a list literal's element type")
+          | None -> (u, Infer_same holes)) all
+
+let inference_report (p : program) : string list * bool =
+  let vs = inference p in
+  let line (u, v) = unit_name u ^ ": " ^ match v with
+    | Infer_same 0 -> "nothing to infer"
+    | Infer_same n -> Printf.sprintf "inferred the same (%d local%s)" n (if n = 1 then "" else "s")
+    | Infer_failed [] -> "not inferred (outside the verified inference)"
+    | Infer_failed xs -> "not inferred (outside the verified inference: " ^ String.concat ", " xs ^ ")"
+    | Infer_different d -> "DIFFERENT: " ^ d
+    | Infer_outside why -> "outside the slice (" ^ why ^ ")" in
+  let n k = List.length (List.filter (fun (_, v) -> k v) vs) in
+  let summary = Printf.sprintf "formal inference: %d the same (%d with locals inferred), %d not inferred, %d different, %d outside the slice"
+      (n (function Infer_same _ -> true | (Infer_failed _ | Infer_different _ | Infer_outside _) -> false))
+      (n (function Infer_same k -> k > 0 | (Infer_failed _ | Infer_different _ | Infer_outside _) -> false))
+      (n (function Infer_failed _ -> true | (Infer_same _ | Infer_different _ | Infer_outside _) -> false))
+      (n (function Infer_different _ -> true | (Infer_same _ | Infer_failed _ | Infer_outside _) -> false))
+      (n (function Infer_outside _ -> true | (Infer_same _ | Infer_failed _ | Infer_different _) -> false)) in
+  let bad = n (function Infer_different _ -> true | (Infer_same _ | Infer_failed _ | Infer_outside _) -> false) in
   (List.map line vs @ [ summary ], bad = 0)
 
 (* -- the interpreter ----------------------------------------------------------------- *)

@@ -3,7 +3,8 @@
 tests/formal/*.py against their *.txt, the expected `snakehead check --formal` output, and each
 of them that `snakehead interp` runs against CPython (stdout and exit status). With --corpus,
 also every program of tests/cases and tests/expect: none of its functions may be rejected by the
-verified checker, no compiler raise set may miss a class the verified analysis finds, no object
+verified checker, none typed otherwise by the inference proved sound (its unannotated locals
+inferred again, --formal-infer), no compiler raise set may miss a class the verified analysis finds, no object
 the compiler places in a frame may escape by the verified escape analysis, and each
 program the verified interpreter runs must print what CPython prints. A tests/expect program where
 Snakehead stops and CPython does not (SPEC.md 4.3's rows, 8.1's machine-dependent limits) is held
@@ -26,6 +27,17 @@ ROOT = Path(__file__).resolve().parent.parent
 
 def check(snakehead: Path, f: Path) -> subprocess.CompletedProcess:
     return subprocess.run([str(snakehead), "check", "--no-ast-compare", "--formal", str(f)], capture_output=True, text=True)
+
+
+def infer_check(snakehead: Path, f: Path) -> subprocess.CompletedProcess:
+    """Inference proved sound in Rocq against the compiler's types (--formal-infer)."""
+    return subprocess.run([str(snakehead), "check", "--no-ast-compare", "--formal-infer", str(f)], capture_output=True, text=True)
+
+
+def inferred_counts(r: subprocess.CompletedProcess) -> tuple[int, int]:
+    """(functions inferred the same, of them with locals to infer) of a --formal-infer run."""
+    m = re.search(r"formal inference: (\d+) the same \((\d+) with locals inferred\)", r.stdout)
+    return (int(m.group(1)), int(m.group(2))) if m else (0, 0)
 
 
 def program_env(f: Path) -> dict[str, str]:
@@ -144,6 +156,10 @@ def main() -> int:
         elif "Fatal error: exception" in r.stderr or got != expected.read_text(encoding="utf-8"):
             print(f"FAIL {f.name}\n{r.stderr}{got}")
             failed += 1
+        n = infer_check(args.snakehead, f)
+        if "Fatal error: exception" in n.stderr or "DIFFERENT" in n.stdout:
+            print(f"FAIL {f.name}: the verified inference and the compiler's types differ\n{n.stderr}{n.stdout}")
+            failed += 1
         i = interp(args.snakehead, f)
         d = differs(i, args.python, f, args.snakehead) if i.returncode != 2 else None
         if d is not None:
@@ -152,7 +168,7 @@ def main() -> int:
     print(f"{len(files) - failed} of {len(files)} formal tests pass")
     if args.corpus:
         corpus = sorted((ROOT / "tests" / "cases").glob("*.py")) + sorted((ROOT / "tests" / "expect").glob("*/*.py"))
-        accepted = verified = frames = runs = trusted_r = trusted_f = by_expect = 0
+        accepted = verified = frames = runs = trusted_r = trusted_f = by_expect = same = holes = 0
         for f in corpus:
             r = check(args.snakehead, f)
             accepted += r.stdout.count(": accepted")
@@ -169,6 +185,13 @@ def main() -> int:
                 continue
             if r.returncode != 0:  # a program the compiler rejects (run as a module of another)
                 continue
+            n = infer_check(args.snakehead, f)
+            if "Fatal error: exception" in n.stderr or "DIFFERENT" in n.stdout:
+                print(f"FAIL {f.relative_to(ROOT)}: the verified inference and the compiler's types differ\n{n.stderr}{n.stdout}")
+                failed += 1
+            a, b = inferred_counts(n)
+            same += a
+            holes += b
             i = interp(args.snakehead, f)
             if i.returncode == 2:
                 continue
@@ -181,7 +204,8 @@ def main() -> int:
         print(f"corpus: {len(corpus)} programs, {accepted} functions accepted by the verified checker, "
               f"{verified} raise sets verified (and {trusted_r} given the compiler's for opaque parts), "
               f"{frames} frame placements verified (and {trusted_f} given the compiler's), {runs} programs run by the verified interpreter "
-              f"({by_expect} of them held to their `# expect:` line)")
+              f"({by_expect} of them held to their `# expect:` line), {same} functions typed the same by the verified "
+              f"inference ({holes} with locals to infer)")
     return 1 if failed else 0
 
 

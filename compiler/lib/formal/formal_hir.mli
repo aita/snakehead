@@ -279,6 +279,8 @@ val firstn : int -> 'a1 list -> 'a1 list
 
 val skipn : int -> 'a1 list -> 'a1 list
 
+val hd : 'a1 -> 'a1 list -> 'a1
+
 val tl : 'a1 list -> 'a1 list
 
 val nth_error : 'a1 list -> int -> 'a1 option
@@ -1396,3 +1398,74 @@ val close : int list -> int -> (int * expr) list -> int list -> int list
 val kept : int list -> bool list list -> int -> func -> int list
 
 val func_esc_ok : int list -> bool list list -> int -> func -> bool
+
+type efunc = { eparams : ty list; eextra : ty option list; eret : ty;
+               ebody : stmt list }
+
+type pty =
+| PAny0
+| PInt
+| PBool
+| PNone
+| PStr
+| PClass of int
+| POpt of int
+| PList0 of pty
+
+val of_ty : ty -> pty
+
+val to_ty : pty -> ty option
+
+val default_ty : pty -> ty
+
+val pty_eqb : pty -> pty -> bool
+
+val ptys_eqb : pty list -> pty list -> bool
+
+val punify : pty -> pty -> pty option
+
+val pjoin : pty -> pty -> pty option
+
+val set_nth0 : 'a1 list -> int -> 'a1 -> 'a1 list
+
+val is_free : bool list -> int -> bool
+
+val constrain : bool list -> pty list -> int -> pty -> pty list
+
+val constrain_elem : bool list -> pty list -> int -> pty -> pty list
+
+val iexpr :
+  cls list -> sig0 list -> pty list -> int list -> expr -> pty option
+
+val passign_narrow : int -> pty -> int list -> int list
+
+val pelem : pty list -> int -> pty
+
+val istmt :
+  cls list -> sig0 list -> bool list -> pty list -> int list -> stmt -> pty
+  list * (int list * bool)
+
+val istmts :
+  cls list -> sig0 list -> bool list -> pty list -> int list -> stmt list ->
+  pty list * (int list * bool)
+
+val iterate :
+  cls list -> sig0 list -> bool list -> int -> stmt list -> pty list -> pty
+  list option
+
+val elabs :
+  (ty option -> expr -> expr) -> ty option list -> expr list -> expr list
+
+val elem_of : ty option -> ty option
+
+val lit_default : cls list -> sig0 list -> ty list -> expr list -> ty
+
+val elab : cls list -> sig0 list -> ty list -> ty option -> expr -> expr
+
+val elab_stmt : cls list -> sig0 list -> ty list -> ty -> stmt -> stmt
+
+val complete : ty option list -> pty list -> ty list option
+
+val infer_func : cls list -> sig0 list -> efunc -> func option
+
+val infer_check_func : cls list -> sig0 list -> efunc -> func option
