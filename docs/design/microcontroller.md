@@ -234,11 +234,15 @@ We do **not** split the registers physically into separate banks for ints, float
 
 ### 4.4 Dynamic values
 
-- **An `Any` takes two consecutive slots**: the runtime's tag word and its payload.
-- **Generic opcodes** (`ADD`, `GETATTR`, `CALL` on an `Any`) dispatch on the tag through the
-  runtime's existing `Any` operations.
-- **Typed code gains nothing until it meets an `Any`.** `UNBOX` checks a value's type and can
-  raise `TypeError`.
+- **An `Any` is one word** (revised from two slots, section 9.7): NaN-boxed so that pointers stay
+  as they are, as JavaScriptCore boxes its values. None (0) and an object's address are the word
+  itself, as in typed registers; False and True are 6 and 7; an int of 48 bits has 0xFFFF in its
+  top 16 bits (a larger one is boxed); every other word is a float, its bits plus 2**49.
+- **Typed code pays nothing until it meets an `Any`.** `BOX` makes one from a typed register;
+  `ANYIS` tests it (isinstance); `UNBOX` checks its type and reads it back, or raises
+  `TypeError`.
+- **Generic opcodes** (`ADD`, `GETATTR`, `CALL` on an `Any`) call the shared runtime's dynamic
+  operations, which take the runtime's 16-byte `snakehead::Any`; the VM converts at the call.
 
 ### 4.5 NaN-boxing: not for typed registers, a candidate for `Any`
 
@@ -250,7 +254,9 @@ We do **not** split the registers physically into separate banks for ints, float
   - `int` would need a separate boxed form outside about ±2**50;
   - on a 64-bit host, the conservative scan would have to strip the box bits before looking a word
     up.
-- **To decide:** measure on the RP2040 when dynamic typing is built (open point 1).
+- **Decided for the VM** (section 9.7): pointer-favouring NaN-boxing, which keeps pointers raw, so
+  the conservative scan needs no change; ints of 48 bits inline, larger ones boxed. The C++ path
+  keeps its 16-byte box (open point 1).
 
 ## 5. int64 and double
 
@@ -430,7 +436,7 @@ still open point 2.
 
 | Part | Where | Size |
 |---|---|---|
-| Opcode list (142 opcodes) | `runtime/vm/opcodes.def`; the compiler's copy is checked against it by `tests/vm_test.py` | |
+| Opcode list (145 opcodes) | `runtime/vm/opcodes.def`; the compiler's copy is checked against it by `tests/vm_test.py` | |
 | VM: loader, linker, dispatch loop, natives | `runtime/vm/vm.cpp`, `vm.hpp` | ~2,000 lines |
 | Desktop runner | `runtime/vm/shvm_main.cpp`, built by `runtime/vm/build.py` | |
 | Backend: HIR to images | `compiler/lib/vm/vmgen.ml` | ~1,400 lines |
@@ -742,15 +748,50 @@ so that is to be measured on hardware (open point 4). Text: Pico 361,168 B (+824
 POSIX simulator; the corpus as in section 9.5 (58 compiled, 55 as CPython); the `switch` build
 still compiles.
 
+### 9.7 Explicit `Any` in the VM
+
+**What is built.** An `Any` (SPEC.md 3.2) is one word (section 4.4):
+
+| What it holds | The word |
+|---|---|
+| None | 0 |
+| False, True | 6, 7 |
+| an object (str, list[Any], dict[str, Any], an instance) | its address |
+| an int in [-2**47, 2**47) | 0xFFFF in the top 16 bits, the int in the low 48 |
+| a larger int | the address of an `IntBox` (one int64) |
+| a float | its bits plus 2**49; every NaN made the canonical one first |
+
+- **Why one word:** registers, fields, list elements and generator frames all hold one word, so
+  an `Any` goes everywhere a typed value goes with no change to calls, frames or containers.
+  `list[Any]` is a list of the word kind (W), which the collector scans conservatively; pointers
+  are not tagged, so the scan finds them. A float needs no allocation, unlike boxing it.
+- **Opcodes:** `BOX` (a typed int, float or bool into an `Any`; an object is already one),
+  `ANYIS` (isinstance of an int, float, bool, str, list, dict or a class: `isinstance(True, int)`
+  holds, as in CPython) and `UNBOX` (the read after a test, or `snakehead.narrow()`): the runtime's
+  own `TypeError` texts, the field named for a field read again, and a bool read as an int
+  refused as on the C++ path. `x is obj` compares the words.
+- **The runtime's `Any`:** `to_any` and `from_any` convert a word to the 16-byte
+  `snakehead::Any` and back, for the runtime's errors now and its dynamic operations next.
+- **Image version 5** (the opcodes and a type tag for `Any`).
+
+**Checks.** `tests/vm/cases/any_values.py`: ints on both sides of 48 bits and of 64-bit ones,
+floats (inf, nan, -0.0), bools, None, strs, lists, dicts and objects in `list[Any]` and
+`dict[str, Any]`, a field of type `Any` and `snakehead.narrow()`'s `TypeError`, on shvm, a debug
+build with a 128 KiB arena, QEMU's Cortex-M3 and the POSIX simulator. The corpus's
+`any_values.py` now compiles: 59 programs, all as CPython. Programs whose classes define
+`__eq__(self, other: object)` now reach the backend; `==` calling a user `__eq__` is not built,
+so the VM refuses them. Text: Pico 367,328 B (+4.8 KB).
+
 ## 10. Open points
 
-1. Whether `Any` should be NaN-boxed or keep its two words, measured on the RP2040 (section 4.5).
+1. Whether the C++ path's `Any` should be NaN-boxed as the VM's is (section 9.7), measured on the
+   RP2040 (section 4.5).
 2. The object header on 32-bit targets: its size per object, and what can be packed.
 3. 32-bit atomics on the M0+ (no `ldrex`/`strex`): pico-sdk's `pico_atomic`, or interrupts
    masked through PRIMASK on other boards.
 4. The Pico build is done (section 9.2) but not run on hardware: the next step is a Pico with
    the Debug Probe's UART, `snakehead repl --device "socat - /dev/ttyACM0,raw,echo=0"`.
-5. The VM's coverage: coroutines, `with`, sets, `Any` and dynamic typing (section 4.4), several
+5. The VM's coverage: coroutines, `with`, sets, dynamic typing (section 4.4), `==` calling a user `__eq__`, several
    modules, the fixed-width types, fields that may be read before they are set (the C++ path's
    set bits), a field narrowed by `isinstance()` read again, tuple keys for `key=`, and
    `sys.argv`.

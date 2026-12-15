@@ -146,7 +146,7 @@ enum Op : std::uint8_t {
     op_count
 };
 
-enum TypeTag : std::uint8_t { T_INT, T_FLOAT, T_BOOL, T_NONE, T_STR, T_LIST, T_DICT, T_CLASS, T_OPT, T_TUPLE, T_EXC, T_GEN, T_FUNC };
+enum TypeTag : std::uint8_t { T_INT, T_FLOAT, T_BOOL, T_NONE, T_STR, T_LIST, T_DICT, T_CLASS, T_OPT, T_TUPLE, T_EXC, T_GEN, T_FUNC, T_ANY };
 
 struct TypeDesc {
     TypeTag tag;
@@ -614,6 +614,11 @@ std::string gen_text(Object* o);
 std::string fn_text(Object* o);
 bool equal(Word a, Word b, const Image* im, std::uint32_t t);
 Word call_function(const Func* f, Word* args, std::uint32_t n);
+std::string any_text(Word w, bool as_str);
+bool any_equal(Word a, Word b);
+bool any_truth(Word w);
+const snakehead::gc::Type& gen_class_gctype();
+const snakehead::gc::Type& fn_class_gctype();
 
 std::string exc_repr(BaseException* e)
 {
@@ -715,8 +720,28 @@ std::string text_of(Word w, const Image* im, std::uint32_t t, bool as_str_)
         return object_text(w.p, as_str_);
     case T_GEN: return gen_text(w.p);
     case T_FUNC: return fn_text(w.p);
+    case T_ANY: return any_text(w, as_str_);
     }
     return "?";
+}
+
+// two objects of script classes (or None): the same one, or dataclasses of one class with equal
+// fields
+bool object_equal(Object* a, Object* b)
+{
+    if (a == nullptr || b == nullptr || a == b)
+        return a == b;
+    if (a->type != b->type || a->type->extension == nullptr)
+        return false;
+    const VClass* c = class_of(a);
+    if (!c->dataclass_repr || c->exception)
+        return false;
+    Word* x = fields_of(a);
+    Word* y = fields_of(b);
+    for (std::size_t i = 0; i < c->fields.size(); i++)
+        if (!equal(x[i], y[i], c->image, c->field_types[i]))
+            return false;
+    return true;
 }
 
 bool equal(Word a, Word b, const Image* im, std::uint32_t t)
@@ -749,19 +774,8 @@ bool equal(Word a, Word b, const Image* im, std::uint32_t t)
                 return false;
         return true;
     }
-    case T_CLASS: {
-        if (a.p == nullptr || b.p == nullptr || a.p == b.p)
-            return a.p == b.p;
-        const VClass* c = class_of(a.p);
-        if (!c->dataclass_repr || class_of(b.p) != c)
-            return false;
-        Word* x = fields_of(a.p);
-        Word* y = fields_of(b.p);
-        for (std::size_t i = 0; i < c->fields.size(); i++)
-            if (!equal(x[i], y[i], c->image, c->field_types[i]))
-                return false;
-        return true;
-    }
+    case T_CLASS: return object_equal(a.p, b.p);
+    case T_ANY: return any_equal(a, b);
     default: return a.p == b.p;
     }
 }
@@ -780,6 +794,7 @@ bool truth(Word w, const Image* im, std::uint32_t t)
         return is_dict_s(w.p) ? dict<str, Word>::of_object(static_cast<VDictS*>(w.p)).size() != 0
                               : dict<Int, Word>::of_object(static_cast<VDictI*>(w.p)).size() != 0;
     case T_OPT: return w.p != nullptr && (im->types[d.a].tag == T_CLASS || truth(w, im, d.a));
+    case T_ANY: return any_truth(w);
     default: return w.p != nullptr;
     }
 }
@@ -809,6 +824,369 @@ Object* new_tuple(std::uint32_t n)
     std::memcpy(p, &t, sizeof t);
     static_cast<VObj*>(p)->nfields = n;
     return static_cast<Object*>(p);
+}
+
+// -- Any: one word (docs/design/microcontroller.md, 4.4) ---------------------------------------
+// An Any (an explicit `Any`, and later every value of dynamic code) is one 8-byte word, boxed
+// by NaN-boxing that favours pointers, as JavaScriptCore boxes its values:
+//   - None (0) and a heap object's address are the word itself, as in typed registers, so the
+//     collector's conservative scan sees them and boxing an object costs nothing;
+//   - False and True are 6 and 7 (no object is there);
+//   - an int of 48 bits has 0xFFFF in the top 16 bits; a larger one is boxed (an IntBox);
+//   - any other word is a float: its bits plus 2**49 (every NaN made the canonical one first).
+// The shared runtime's dynamic operations take a snakehead::Any (a 16-byte box); to_any and
+// from_any convert, allocating only for an int beyond 48 bits.
+namespace anyw {
+constexpr std::uint64_t none = 0, false_ = 6, true_ = 7;
+constexpr std::uint64_t int_tag = 0xFFFFull << 48;
+constexpr std::uint64_t payload = (1ull << 48) - 1;
+constexpr std::uint64_t float_offset = 1ull << 49;
+constexpr std::int64_t int_min = -(std::int64_t{1} << 47), int_max = (std::int64_t{1} << 47) - 1;
+inline bool is_int48(Word w) { return (w.u >> 48) == 0xFFFF; }
+inline bool is_ref(Word w) { return w.u > true_ && w.u < (1ull << 48); }
+inline bool is_float(Word w) { return w.u >= float_offset && !is_int48(w); }
+}  // namespace anyw
+
+VClass intbox_class;   // an int beyond 48 bits in an Any: one field, the int64
+
+void init_intbox_class()
+{
+    if (intbox_class.gctype.trace != nullptr)
+        return;
+    intbox_class.name = "int";
+    intbox_class.module = "builtins";
+    intbox_class.field_offset = align8(sizeof(VObj));
+    intbox_class.gctype.trace = [](snakehead::gc::Object*, Tracer&) noexcept {};
+    intbox_class.gctype.extension = &intbox_class.desc;
+    intbox_class.desc = Descriptor{"int", nullptr, &intbox_class.gctype, "builtins", 0, Kind::Int, 0, 0, 0, nullptr};
+}
+
+inline bool is_intbox(Word w) { return anyw::is_ref(w) && w.p->type == &intbox_class.gctype; }
+
+enum AnyKind : std::uint8_t { A_NONE, A_BOOL, A_INT, A_FLOAT, A_OBJ };
+
+inline AnyKind any_kind(Word w)
+{
+    if (w.u == anyw::none)
+        return A_NONE;
+    if (w.u == anyw::false_ || w.u == anyw::true_)
+        return A_BOOL;
+    if (anyw::is_int48(w))
+        return A_INT;
+    if (anyw::is_ref(w))
+        return w.p->type == &intbox_class.gctype ? A_INT : A_OBJ;
+    return A_FLOAT;
+}
+
+Word box_int(std::int64_t v)
+{
+    Word w;
+    if (v >= anyw::int_min && v <= anyw::int_max) {
+        w.u = anyw::int_tag | (static_cast<std::uint64_t>(v) & anyw::payload);
+        return w;
+    }
+    init_intbox_class();
+    void* p = snakehead::allocate(intbox_class.field_offset + sizeof(Word));
+    const snakehead::gc::Type* t = &intbox_class.gctype;
+    std::memcpy(p, &t, sizeof t);
+    static_cast<VObj*>(p)->nfields = 1;
+    fields_of(static_cast<Object*>(p))[0].i = v;
+    return wp(static_cast<Object*>(p));
+}
+inline Word box_float(double d)
+{
+    if (d != d)
+        d = std::numeric_limits<double>::quiet_NaN();
+    Word w;
+    std::memcpy(&w.u, &d, sizeof d);
+    if (d != d)
+        w.u = 0x7ff8000000000000ull;
+    w.u += anyw::float_offset;
+    return w;
+}
+inline Word box_bool(bool b)
+{
+    Word w;
+    w.u = b ? anyw::true_ : anyw::false_;
+    return w;
+}
+inline std::int64_t any_int(Word w)   // an A_INT word's value
+{
+    if (anyw::is_int48(w))
+        return static_cast<std::int64_t>(w.u << 16) >> 16;
+    return fields_of(w.p)[0].i;
+}
+inline double any_float(Word w)   // an A_FLOAT word's value
+{
+    const std::uint64_t u = w.u - anyw::float_offset;
+    double d;
+    std::memcpy(&d, &u, sizeof d);
+    return d;
+}
+
+// type(x).__name__ of what an Any holds
+const char* any_type_name(Word w)
+{
+    switch (any_kind(w)) {
+    case A_NONE: return "NoneType";
+    case A_BOOL: return "bool";
+    case A_INT: return "int";
+    case A_FLOAT: return "float";
+    case A_OBJ: return type_short_name(descriptor_of(w.p));
+    }
+    return "?";
+}
+
+snakehead::Any to_any(Word w)
+{
+    switch (any_kind(w)) {
+    case A_NONE: return snakehead::Any();
+    case A_BOOL: return snakehead::Any::of_bool(w.u == anyw::true_);
+    case A_INT: return snakehead::Any::of_int(any_int(w));
+    case A_FLOAT: return snakehead::Any::of_float(any_float(w));
+    case A_OBJ: return snakehead::Any::of_object(descriptor_of(w.p), w.p);
+    }
+    return snakehead::Any();
+}
+
+Word from_any(const snakehead::Any& a)
+{
+    switch (a.kind()) {
+    case Kind::None: return wp(nullptr);
+    case Kind::Bool: return box_bool(a.bool_value());
+    case Kind::Int: return box_int(a.int_value());
+    case Kind::Float: return box_float(a.float_value());
+    default: return wp(a.object());
+    }
+}
+
+inline bool is_list_object(const Object* o)
+{
+    const auto* t = o->type;
+    return t == &ListObject<Word>::gc_type || t == &ListObject<Int>::gc_type || t == &ListObject<double>::gc_type
+        || t == &ListObject<bool>::gc_type || t == &ListObject<Object*>::gc_type;
+}
+inline bool is_dict_object(const Object* o) { return o->type == &VDictS::gc_type || o->type == &VDictI::gc_type; }
+
+// a list's element i as an Any
+Word any_of_element(Object* o, std::int64_t i)
+{
+    return visit_list(o, [&](auto l) -> Word {
+        using T = std::remove_cvref_t<decltype(l.pop())>;
+        const auto x = l[Int(i)];
+        if constexpr (std::is_same_v<T, Word>)
+            return x;
+        else if constexpr (std::is_same_v<T, Int>)
+            return box_int(x.value());
+        else if constexpr (std::is_same_v<T, double>)
+            return box_float(x);
+        else if constexpr (std::is_same_v<T, bool>)
+            return box_bool(x);
+        else
+            return wp(x);
+    });
+}
+
+// The text of what an Any holds: its str() (as_str) or its repr(). A list's elements are read
+// by its kind; a list of words (list[Any]) holds Anys.
+std::string any_text(Word w, bool as_str_)
+{
+    switch (any_kind(w)) {
+    case A_NONE: return "None";
+    case A_BOOL: return w.u == anyw::true_ ? "True" : "False";
+    case A_INT: return to_text(Int(any_int(w)));
+    case A_FLOAT: return to_text(any_float(w));
+    case A_OBJ: break;
+    }
+    Object* o = w.p;
+    if (o->type == &StrObject::gc_type)
+        return as_str_ ? as_str_text(w) : repr(as_str(w)).text();
+    if (is_list_object(o)) {
+        std::string s = "[";
+        bool first = true;
+        visit_list(o, [&](auto l) {
+            using T = std::remove_cvref_t<decltype(l.pop())>;
+            for (const auto& x : l) {
+                if (!first)
+                    s += ", ";
+                first = false;
+                if constexpr (std::is_same_v<T, Word>)
+                    s += any_text(x, false);
+                else if constexpr (std::is_same_v<T, Int>)
+                    s += to_text(x);
+                else if constexpr (std::is_same_v<T, double>)
+                    s += to_text(x);
+                else if constexpr (std::is_same_v<T, bool>)
+                    s += x ? "True" : "False";
+                else
+                    s += any_text(wp(x), false);
+            }
+        });
+        return s + "]";
+    }
+    if (o->type == &VDictS::gc_type) {
+        std::string s = "{";
+        bool first = true;
+        for (auto [k, v] : dict<str, Word>::of_object(static_cast<VDictS*>(o)).items()) {
+            if (!first)
+                s += ", ";
+            first = false;
+            s += repr(k).text() + ": " + any_text(v, false);
+        }
+        return s + "}";
+    }
+    if (o->type == &gen_class_gctype())
+        return gen_text(o);
+    if (o->type == &fn_class_gctype())
+        return fn_text(o);
+    return object_text(o, as_str_);
+}
+
+// x == y of two Anys, as CPython compares them: numbers by value (a bool is an int), strs by
+// their text, lists element by element, objects by identity (a dataclass by its fields).
+bool any_equal(Word a, Word b)
+{
+    const AnyKind ka = any_kind(a), kb = any_kind(b);
+    auto number = [](Word w, AnyKind k, double* f, std::int64_t* i) {
+        if (k == A_BOOL) {
+            *i = w.u == anyw::true_;
+            return 1;
+        }
+        if (k == A_INT) {
+            *i = any_int(w);
+            return 1;
+        }
+        if (k == A_FLOAT) {
+            *f = any_float(w);
+            return 2;
+        }
+        return 0;
+    };
+    double fa = 0, fb = 0;
+    std::int64_t ia = 0, ib = 0;
+    const int na = number(a, ka, &fa, &ia), nb = number(b, kb, &fb, &ib);
+    if (na != 0 || nb != 0) {
+        if (na == 0 || nb == 0)
+            return false;
+        if (na == 1 && nb == 1)
+            return ia == ib;
+        if (na == 2 && nb == 2)
+            return fa == fb;
+        return na == 1 ? Int(ia) == fb : Int(ib) == fa;
+    }
+    if (ka == A_NONE || kb == A_NONE)
+        return ka == kb;
+    if (a.p == b.p)
+        return true;
+    if (a.p->type == &StrObject::gc_type)
+        return b.p->type == &StrObject::gc_type && as_str(a) == as_str(b);
+    if (is_list_object(a.p) && is_list_object(b.p)) {
+        const std::int64_t n = list_size(a.p);
+        if (n != list_size(b.p))
+            return false;
+        for (std::int64_t i = 0; i < n; i++)
+            if (!any_equal(any_of_element(a.p, i), any_of_element(b.p, i)))
+                return false;
+        return true;
+    }
+    return object_equal(a.p, b.p);
+}
+
+bool any_truth(Word w)
+{
+    switch (any_kind(w)) {
+    case A_NONE: return false;
+    case A_BOOL: return w.u == anyw::true_;
+    case A_INT: return any_int(w) != 0;
+    case A_FLOAT: return any_float(w) != 0.0;
+    case A_OBJ: break;
+    }
+    if (w.p->type == &StrObject::gc_type)
+        return as_str(w).size() != 0;
+    if (is_list_object(w.p))
+        return list_size(w.p) != 0;
+    if (w.p->type == &VDictS::gc_type)
+        return dict<str, Word>::of_object(static_cast<VDictS*>(w.p)).size() != 0;
+    if (w.p->type == &VDictI::gc_type)
+        return dict<Int, Word>::of_object(static_cast<VDictI*>(w.p)).size() != 0;
+    return true;
+}
+
+// isinstance(w, what) of an Any: a type of the image's table, or (cls) a classref
+bool any_isinstance(Word w, const Image* im, bool cls, std::uint32_t what)
+{
+    const AnyKind k = any_kind(w);
+    if (cls)
+        return k == A_OBJ && is_instance(w.p, im->classrefs[what].desc);
+    switch (im->types[what].tag) {
+    case T_INT: return k == A_INT || k == A_BOOL;
+    case T_FLOAT: return k == A_FLOAT;
+    case T_BOOL: return k == A_BOOL;
+    case T_NONE: return k == A_NONE;
+    case T_STR: return k == A_OBJ && w.p->type == &StrObject::gc_type;
+    case T_LIST: return k == A_OBJ && is_list_object(w.p);
+    case T_DICT: return k == A_OBJ && is_dict_object(w.p);
+    case T_ANY: return true;
+    default: return false;
+    }
+}
+
+// what an UNBOX names, as a TypeError's text says it
+const char* any_expected(const Image* im, bool cls, std::uint32_t what)
+{
+    if (cls)
+        return type_short_name(im->classrefs[what].desc);
+    switch (im->types[what].tag) {
+    case T_INT: return "int";
+    case T_FLOAT: return "float";
+    case T_BOOL: return "bool";
+    case T_STR: return "str";
+    case T_LIST: return "list";
+    case T_DICT: return "dict";
+    default: return "object";
+    }
+}
+
+// R[A] = an Any read as `what` (UNBOX): true with the value in *out; false with TypeError
+// pending (snakehead.narrow()'s text when `narrow`), as the C++ path's unbox_* and narrow_any_*
+bool any_unbox(Word w, const Image* im, bool cls, std::uint32_t what, bool narrow, const char* where, Word* out)
+{
+    const AnyKind k = any_kind(w);
+    bool ok = false;
+    if (cls) {
+        ok = k == A_OBJ && is_instance(w.p, im->classrefs[what].desc);
+        *out = w;
+    } else {
+        switch (im->types[what].tag) {
+        case T_INT:
+            ok = k == A_INT;
+            if (ok)
+                *out = wi(any_int(w));
+            break;
+        case T_FLOAT:
+            ok = k == A_FLOAT;
+            if (ok)
+                *out = wf(any_float(w));
+            break;
+        case T_BOOL:
+            ok = k == A_BOOL;
+            *out = wi(w.u == anyw::true_ ? 1 : 0);
+            break;
+        case T_STR: ok = k == A_OBJ && w.p->type == &StrObject::gc_type; *out = w; break;
+        case T_LIST: ok = k == A_OBJ && w.p->type == &ListObject<Word>::gc_type; *out = w; break;
+        case T_DICT: ok = k == A_OBJ && w.p->type == &VDictS::gc_type; *out = w; break;
+        case T_ANY: ok = true; *out = w; break;
+        default: break;
+        }
+    }
+    if (ok)
+        return true;
+    const char* expected = any_expected(im, cls, what);
+    if (narrow)
+        snakehead::detail::narrow_any_failed(expected, to_any(w));
+    else
+        snakehead::detail::unbox_fault(to_any(w), expected, where);
+    return false;
 }
 
 // -- generators ------------------------------------------------------------------------------
@@ -852,6 +1230,7 @@ bool gen_keep(const snakehead::gc::Object* o) noexcept
 }
 
 VClass gen_class;
+const snakehead::gc::Type& gen_class_gctype() { return gen_class.gctype; }
 
 void init_gen_class()
 {
@@ -919,6 +1298,7 @@ void trace_fn(snakehead::gc::Object* g, Tracer& t) noexcept
 }
 
 VClass fn_class;
+const snakehead::gc::Type& fn_class_gctype() { return fn_class.gctype; }
 
 FnObj* new_fn(const Func* f, Object* self, std::uint32_t ncap)
 {
@@ -1017,7 +1397,7 @@ const char* load(const std::uint8_t* bytes, std::size_t size, Image** out)
     Reader r{bytes, bytes + size};
     if (r.u32() != magic)
         return "not an image (no SHBC header)";
-    if (r.u16() != 4)
+    if (r.u16() != 5)
         return "an image of another version";
     r.u16();
     auto* im = new Image;
@@ -1829,6 +2209,28 @@ LoopEnd dispatch(int stop)
         case PARSEF: L_PARSEF: R[a] = wf(parse_float(as_str(R[opB(ins)]))); break;
         case ABSI: L_ABSI: R[a] = wi(abs_int(Int(R[opB(ins)].i)).value()); break;
         case ABSF: L_ABSF: R[a] = wf(std::fabs(R[opB(ins)].f)); break;
+        case BOX: L_BOX: {
+            const TypeDesc& d = im->types[*ip++];
+            const Word v = R[opB(ins)];
+            R[a] = d.tag == T_INT ? box_int(v.i) : d.tag == T_FLOAT ? box_float(v.f) : d.tag == T_BOOL ? box_bool(v.i != 0) : v;
+            break;
+        }
+        case ANYIS: L_ANYIS: {
+            const std::uint32_t what = *ip++;
+            R[a] = wi(any_isinstance(R[opB(ins)], im, (opC(ins) & 1) != 0, what) ? 1 : 0);
+            break;
+        }
+        case UNBOX: L_UNBOX: {
+            const std::uint32_t what = *ip++;
+            const std::uint32_t where = *ip++;
+            Word out;
+            const std::string field_text = where != 0 ? as_str_text(im->consts[where - 1]) : std::string();
+            if (!any_unbox(R[opB(ins)], im, (opC(ins) & 1) != 0, what, (opC(ins) & 2) != 0,
+                           where != 0 ? field_text.c_str() : nullptr, &out))
+                return {false, {}};
+            R[a] = out;
+            break;
+        }
         case ISINST: L_ISINST: {
             const ClassRef& c = im->classrefs[*ip++];
             Object* o = R[opB(ins)].p;
