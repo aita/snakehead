@@ -3,6 +3,10 @@
 
     python runtime/mcu/build.py PROGRAM.py --board qemu-mps2 [-o DIR] [--run] [--arena BYTES]
     python runtime/mcu/build.py PROGRAM.py --board posix [-o DIR] [--run]
+    python runtime/mcu/build.py --vm --board qemu-mps2 [-o DIR] [--run]
+
+--vm builds the register VM (runtime/vm) instead of a program: the tethered REPL's device side on
+the board's serial line (runtime/mcu/vm_main.cpp), which `snakehead repl --device CMD` drives.
 
 `snakehead cpp` writes the program's C++; this compiles it with the runtime (runtime/src,
 SNAKEHEAD_MCU on a microcontroller), the mini collector (src/gc/mini.cpp), FreeRTOS
@@ -81,7 +85,8 @@ def compile_one(args: tuple[list[str], pathlib.Path, pathlib.Path]) -> str:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("program")
+    ap.add_argument("program", nargs="?")
+    ap.add_argument("--vm", action="store_true", help="build the register VM's REPL, not a program")
     ap.add_argument("--board", default="qemu-mps2")
     ap.add_argument("-o", "--out", default=None)
     ap.add_argument("--run", action="store_true")
@@ -92,17 +97,20 @@ def main() -> int:
     if not a.freertos:
         raise SystemExit("build.py: give FreeRTOS's kernel (FREERTOS_KERNEL_PATH or --freertos)")
     freertos = pathlib.Path(a.freertos).resolve()
-    program = pathlib.Path(a.program).resolve()
-    out = pathlib.Path(a.out or f"build-mcu-{a.board}").resolve()
+    if (a.program is None) != a.vm:
+        raise SystemExit("build.py: give a PROGRAM, or --vm")
+    out = pathlib.Path(a.out or f"build-mcu-{a.board}{'-vm' if a.vm else ''}").resolve()
     gen = out / "gen"
     objdir = out / "obj"
     gen.mkdir(parents=True, exist_ok=True)
     objdir.mkdir(parents=True, exist_ok=True)
 
-    r = subprocess.run([a.snakehead, "cpp", str(program), "-o", str(gen)], capture_output=True, text=True)
-    if r.returncode != 0:
-        sys.stderr.write(r.stderr)
-        return 1
+    if not a.vm:
+        program = pathlib.Path(a.program).resolve()
+        r = subprocess.run([a.snakehead, "cpp", str(program), "-o", str(gen)], capture_output=True, text=True)
+        if r.returncode != 0:
+            sys.stderr.write(r.stderr)
+            return 1
 
     b = board_setup(a.board, freertos, a.arena)
     cflags: list[str] = b["cflags"]  # type: ignore[assignment]
@@ -113,7 +121,10 @@ def main() -> int:
     rt = sorted((RUNTIME / "src").glob("*.cpp")) + [RUNTIME / "src" / "gc" / "mini.cpp", HERE / "freertos" / "snakehead_freertos.cpp"]
     for src in rt:
         jobs.append((cxx + ["-Wno-psabi"], src, objdir / (src.stem + ".rt.o")))
-    for src in sorted(gen.glob("*.cpp")):
+    if a.vm:
+        for src in (RUNTIME / "vm" / "vm.cpp", HERE / "vm_main.cpp"):
+            jobs.append((cxx + [f"-I{RUNTIME / 'vm'}", "-Wno-psabi"], src, objdir / (src.stem + ".vm.o")))
+    for src in sorted(gen.glob("*.cpp")) if not a.vm else []:
         extra = ["-Dmain=snakehead_program_main"] if src.name.endswith("_main.cpp") else []
         jobs.append((cxx + extra, src, objdir / (src.stem + ".gen.o")))
     with concurrent.futures.ThreadPoolExecutor(os.cpu_count()) as ex:

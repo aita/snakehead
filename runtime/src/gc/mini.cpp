@@ -558,6 +558,8 @@ bool set_arena(void *mem, std::size_t bytes) noexcept
     return true;
 }
 
+void mark_maybe(std::uintptr_t word) noexcept { mark_word(word); }
+
 Figures figures() noexcept
 {
     ensure_arena();

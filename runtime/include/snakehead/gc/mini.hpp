@@ -66,6 +66,11 @@ struct Figures {
 };
 Figures figures() noexcept;
 
+/* From a type's trace function, while a collection marks: marks the object that
+   `word` points into, if it points into an allocated block (an untyped slot that
+   may hold an integer or a reference: the register VM's lists, dicts and objects). */
+void mark_maybe(std::uintptr_t word) noexcept;
+
 }  // namespace snakehead::gc::mini
 
 #endif

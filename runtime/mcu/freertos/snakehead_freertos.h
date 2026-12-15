@@ -29,6 +29,9 @@ void snakehead_board_ranges(void (*add)(const void *lo, const void *hi));
 uint64_t snakehead_board_micros(void);
 /* Raw output, for the collector's and FreeRTOS's fatal errors (stderr's device). */
 void snakehead_board_write(const char *text, size_t n);
+/* Raw input, for the VM's REPL (runtime/mcu/vm_main.cpp): n bytes into buf, waiting for
+   them; 0 at the end of the input. Only the VM's build calls it. */
+size_t snakehead_board_read(char *buf, size_t n);
 /* The program ended with this status (QEMU: semihosting's exit; a board: a reset or
    a loop). */
 void snakehead_board_exit(int status);
