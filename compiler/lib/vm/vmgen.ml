@@ -107,7 +107,7 @@ let dyn_ops =
     [ "add"; "sub"; "mul"; "matmul"; "truediv"; "floordiv"; "mod"; "pow"; "lshift"; "rshift"; "and"; "or"; "xor";
       "eq"; "ne"; "lt"; "le"; "gt"; "ge"; "contains"; "notcontains"; "is"; "isnot";
       "neg"; "pos"; "invert"; "abs"; "truth"; "len"; "str"; "repr"; "int"; "float";
-      "format"; "getattr"; "setattr"; "callmethod"; "call"; "getitem"; "setitem"; "aslist"; "boxlist"; "next"; "iter" ]
+      "format"; "getattr"; "setattr"; "callmethod"; "call"; "getitem"; "setitem"; "aslist"; "boxlist"; "next"; "iter"; "getslice"; "setslice"; "delitem"; "delslice"; "unpack" ]
 
 let natives_known =
   [
@@ -592,6 +592,10 @@ and arith fc loc ty o (a : expr) (b : expr) d =
   | t, _ -> unsupported loc "%s arithmetic in the VM" (ty_name t)
 
 and compare fc loc (o : A.cmpop) (a : expr) (b : expr) d =
+  if a.ty = TAny && b.ty = TAny then
+    (* a pair of a chain of dynamic code (a < b < c of Anys) *)
+    into fc (Semantic.Builtin_facts.call (Dyn (Semantic.Types.dyn_cmpop o)) TBool loc [ a; b ]) d
+  else
   match o with
   | A.In | A.NotIn ->
     let rx = expr fc a in
@@ -756,7 +760,7 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
   | AnyBox -> (
     let x = arg 0 in
     match base_ty x.ty with
-    | TInt | TFloat | TBool -> let r = expr fc x in abc fc "BOX" d r 0; word fc (type_index loc x.ty)
+    | TInt | TFloat | TBool | TTuple _ -> let r = expr fc x in abc fc "BOX" d r 0; word fc (type_index loc x.ty)
     | TNone -> abc fc "LOADNIL" d 0 0
     | TUnion _ | TVar _ -> unsupported loc "a %s boxed as an Any in the VM" (ty_name x.ty)
     | TOptional e when kind_of e <> KR -> unsupported loc "a %s boxed as an Any in the VM" (ty_name x.ty)

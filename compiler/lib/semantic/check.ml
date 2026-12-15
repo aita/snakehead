@@ -439,12 +439,19 @@ and enum_subscript fs loc (en : enum_) (i : A.expr) =
     if x.ty <> TStr then error i.loc "%s[...] takes a member's name (a str)" en.ename;
     call_builtin (EnumNamed en) (TEnum en) loc [ x ]
 
+(* The bounds and step of a slice of an Any: None where omitted *)
+and dyn_slice_bounds fs loc lo hi st =
+  List.map (function
+      | None -> mk None_ TNone loc
+      | Some (b : A.expr) -> as_bound (check_expr fs b)) [ lo; hi; st ]
+
 (* v[i] and slices *)
 and check_subscript fs loc (v : A.expr) (i : A.expr) =
   let v = check_expr fs v in
   if dyn_any [ v ] then begin
-    (match i.desc with A.Slice _ -> error loc "slicing an Any is not supported yet" | _ -> ());
-    dyn "getitem" TAny loc [ v; as_bound (check_expr fs i) ]
+    match i.desc with
+    | A.Slice (lo, hi, st) -> dyn "getslice" TAny loc (v :: dyn_slice_bounds fs loc lo hi st)
+    | _ -> dyn "getitem" TAny loc [ v; as_bound (check_expr fs i) ]
   end else
   let () = no_any v "indexing it" in
   match (v.ty, i.desc) with
@@ -1230,7 +1237,8 @@ and tuple_of_operand loc target (x : expr) =
   | _ -> error loc "unsupported operand types %s and %s: a tuple[T, ...] combines with a tuple of Ts here" (ty_name target) (ty_name x.ty)
 
 and check_binop fs loc op (a : expr) (b : expr) =
-  if dyn_any [ a; b ] then dyn (dyn_binop op) TAny loc [ a; b ] else begin
+  let is_tuple (x : expr) = match x.ty with TTuple _ -> true | _ -> false in
+  if dyn_any [ a; b ] || ((is_tuple a || is_tuple b) && dyn_boxable [ a; b ]) then dyn (dyn_binop op) TAny loc [ a; b ] else begin
   no_any a "arithmetic";
   no_any b "arithmetic";
   match fixed_binop loc op a b with
@@ -1359,6 +1367,8 @@ and check_binop fs loc op (a : expr) (b : expr) =
     (* mypy accepts int | float arithmetic; compiled code keeps an int and a float apart (SPEC.md 8.1 item 23) *)
     error loc "unsupported operand types %s and %s: arithmetic on a union of int and float is not supported by Snakehead (a compile-time difference, SPEC.md 8.1; mypy accepts it): narrow it first (isinstance(x, int)), or make it a float (float(x))"
       (ty_name a.ty) (ty_name b.ty)
+  (* 1 + "a" in dynamic code: CPython's TypeError, when it runs *)
+  | _ when dyn_boxable [ a; b ] -> dyn (dyn_binop op) TAny loc [ a; b ]
   | _ -> error loc "unsupported operand types %s and %s%s" (ty_name a.ty) (ty_name b.ty) (nonlocal_note fs [ a; b ])
 
 (* Why an operand that a test or an assignment narrowed is read as its whole union: a nested
@@ -1577,9 +1587,15 @@ and check_chain fs loc (a : A.expr) ops (cs : A.expr list) =
     let same = call_rt (runtime (CFunc "snakehead::any_is")) TBool loc [ to_any x.loc x; to_any y.loc y ] in
     if op = A.IsNot then mk (Not same) TBool loc else same
   | [ op ], [ x; y ] when dyn_any xs -> dyn (dyn_cmpop op) TBool loc [ x; y ]
+  (* lists and tuples of Anys in dynamic code ([1] < [2], (a, b) == t): compared as Anys *)
+  | _ when dynamic_now () && dyn_boxable xs
+           && List.exists (fun (x : expr) -> match x.ty with TList TAny | TDict (TStr, TAny) | TTuple _ -> true | _ -> false) xs ->
+    mk (Chain (List.map (fun (x : expr) -> to_any x.loc x) xs, ops)) TBool loc
   | _ when List.exists (fun (x : expr) -> x.ty = TAny) xs ->
-    if dynamic_now () then error loc "a chain of comparisons of Any values is not supported yet: write them one by one, with and";
-    any_use loc "comparing it"
+    (* a < b < c in dynamic code: each pair compared as Anys (the VM's Chain runs a dynamic
+       comparison for operands of type Any) *)
+    if dynamic_now () then mk (Chain (List.map (fun (x : expr) -> to_any x.loc x) xs, ops)) TBool loc
+    else any_use loc "comparing it"
   | [ (A.Is | A.IsNot) as op ], [ x; y ] when identity_class x.ty <> None && identity_class y.ty <> None ->
     (* a is b of objects: the same object (pointers compared; __eq__ is not called) *)
     let a = Option.get (identity_class x.ty) and b = Option.get (identity_class y.ty) in
@@ -1702,7 +1718,7 @@ and check_chain fs loc (a : A.expr) ops (cs : A.expr list) =
      | _ -> ());
     (* bools among ints and floats, or ordered (5 > 3 == True, True < 2, False < True): their ints,
        as CPython compares them *)
-    let xs =
+    match (let xs =
       if List.for_all (fun (x : expr) -> x.ty = TInt || x.ty = TFloat || x.ty = TBool) xs
          && List.exists (fun (x : expr) -> x.ty = TBool) xs
          && (List.exists (fun (x : expr) -> x.ty <> TBool) xs || List.exists (fun o -> o <> A.Eq && o <> A.NotEq) ops)
@@ -1725,12 +1741,15 @@ and check_chain fs loc (a : A.expr) ops (cs : A.expr list) =
       else if List.for_all (fun (x : expr) -> Bytes_check.is_byte_seq x.ty) xs then xs   (* byte order, bytes and bytearray alike *)
       else if List.for_all (fun (x : expr) -> match x.ty with TFrozenSet _ -> equal_ty x.ty (List.hd xs).ty | _ -> false) xs then xs
         (* frozensets: == and != by their elements, < <= > >= as subsets *)
+      else if dyn_boxable xs then raise Exit   (* 3 < "a" in dynamic code: a TypeError when it runs *)
       else error loc "comparing %s is not supported yet"
           (String.concat " and " (List.sort_uniq compare (List.map (fun (x : expr) -> ty_name x.ty) xs)))
     in
     (match (xs, ops) with
      | [ x; y ], [ op ] -> mk (Compare (op, x, y)) TBool loc
-     | _ -> mk (Chain (xs, ops)) TBool loc)
+     | _ -> mk (Chain (xs, ops)) TBool loc)) with
+    | r -> r
+    | exception Exit -> mk (Chain (List.map (fun (x : expr) -> to_any x.loc x) xs, ops)) TBool loc
 
 (* < <= > >= of @dataclass(order=True): the fields compared as a tuple, of types C++ orders as
    CPython does; the methods generated for it and for the dataclasses it holds. *)
@@ -7057,6 +7076,7 @@ and del_slice fs loc (v : A.expr) lo hi st =
   let one s = [ mk_stmt s loc ] in
   let l = check_expr fs v in
   match l.ty with
+  | TAny when dynamic_now () -> one (ExprStmt (dyn "delslice" TNone loc (l :: dyn_slice_bounds fs loc lo hi st)))
   | TList _ ->
     let lo = slice_bound fs lo and hi = slice_bound fs hi in
     let st = Option.map (fun (s : A.expr) -> let x = check_expr fs s in if x.ty <> TInt then error s.loc "a slice step must be an int"; x) st in
@@ -7073,6 +7093,8 @@ and del_slice fs loc (v : A.expr) lo hi st =
 and del_item fs loc (t : A.expr) =
   let one s = [ mk_stmt s loc ] in
   match t.desc with
+  | A.Subscript (dv, kx) when dynamic_now () && (check_expr fs dv).ty = TAny ->
+    one (ExprStmt (dyn "delitem" TNone loc [ check_expr fs dv; as_bound (check_expr fs kx) ]))
   | A.Subscript (dv, kx) when (match (check_expr fs dv).ty with TClass c -> is_typeddict c | _ -> false) ->
     let d = check_expr fs dv in
     let c = match d.ty with TClass c -> c | _ -> assert false in
@@ -7614,6 +7636,9 @@ and assign_slice fs loc (v : A.expr) lo hi st (value : A.expr) =
   (* xs[a:b] = ys, xs[a:b:c] = ys: ys first, then xs and the bounds, as CPython evaluates them *)
   let l = check_expr fs v in
   match l.ty with
+  | TAny when dynamic_now () ->
+    let x = as_bound (check_expr fs value) in
+    one (ExprStmt (dyn_ordered "setslice" TNone loc ((l :: dyn_slice_bounds fs loc lo hi st) @ [ x ]) [ 4; 0; 1; 2; 3 ]))
   | TList _ ->
     let lo = slice_bound fs lo and hi = slice_bound fs hi in
     let st = Option.map (fun (s : A.expr) -> let x = check_expr fs s in if x.ty <> TInt then error s.loc "a slice step must be an int"; x) st in
@@ -7717,6 +7742,12 @@ and assign_chained fs loc (targets : A.expr list) (value : A.expr) =
 and assign_unpack_names fs loc (names : A.expr list) (value : A.expr) =
   let one s = [ mk_stmt s loc ] in
   let x = check_expr fs value in
+  (* a, b = v of dynamic code: v's values as a tuple of Anys, counted when it runs *)
+  let typed_fit = match x.ty with TTuple ts -> List.length ts = List.length names | TClass c -> is_namedtuple c | _ -> false in
+  let x = if dynamic_now () && not typed_fit && (x.ty = TAny || dyn_boxable [ x ]) then
+      let n = List.length names in
+      dyn (Printf.sprintf "unpack:%d" n) (TTuple (List.init n (fun _ -> TAny))) loc [ x ]
+    else x in
   no_any x "unpacking it";
   let x = match x.ty with TClass c when is_namedtuple c -> as_tuple x | _ -> x in   (* a, b = point *)
   match x.ty with

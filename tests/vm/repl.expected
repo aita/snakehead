@@ -5,7 +5,7 @@ hi 5
 ZeroDivisionError: division by zero
 4
 64
-<stdin>:1:1: error: unsupported operand types str and int
+TypeError: can only concatenate str (not "int") to str
 13
 0
 10
