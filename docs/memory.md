@@ -156,7 +156,7 @@ SPEC.md 5.3 specifies two models side by side: threads on one shared heap,
 with no GIL-like lock and data races as in Go (T1, T2), and jobs on private heaps that behave
 like sub-interpreters (J1 to J3). **What is built is the second only.** Every heap is used by one
 thread at a time: the main thread's default heap, or a job's `Heap` (Jobs, concurrency.md). `threading`
-is rejected (`compiler/lib/semantic/stdmods.ml`), and nothing below exists yet. What the shared heap will
+is rejected (`compiler/lib/semantic/stdmods.ml`) until Snakehead 0.3, and nothing below exists yet. What the shared heap will
 ask of the compiler and the runtime, for the design:
 
 - **Synchronisation points for the analyses** (SPEC.md 5.3 T3, proposed). The compiler may
@@ -172,16 +172,16 @@ ask of the compiler and the runtime, for the design:
   thread, so a range proof about a list the function made and still owns alone survives a
   synchronisation point. This needs the escape result for lists, which v1 of 5.1 does not
   compute (user classes only): designed with the shared heap.
-- **The collector on the shared heap** is open (SPEC.md 5.3 T5). Under (a), the global idle
-  point, nothing changes in generated code. Under (b) with a shadow stack, every function that
-  holds a heap reference across a safe point pushes it into a per-thread frame record: a
-  codegen decision, with its cost measured against the conservative stack scan, which needs
+- **The collector on the shared heap** collects at the global idle point (SPEC.md 5.3 T5,
+  decided for Snakehead 0.3): nothing changes in generated code. The later stop at safe points,
+  with a shadow stack, would have every function that holds a heap reference across a safe
+  point push it into a per-thread frame record: a codegen decision, with its cost measured against the conservative stack scan, which needs
   nothing from generated code but cannot work on WebAssembly.
 - **Per-thread allocation buffers and a release queue** (SPEC.md 5.3 T4, T6). Allocation from a
   buffer the thread owns takes no lock; a handle released on another thread goes on a lock-free
   queue with many producers, drained where the collector runs. Both are the collector's
   (`runtime/include/snakehead/gc/gc.hpp` lists them as not built).
-- **A mode where each operation is atomic** (SPEC.md 5.3 T7, open). Only promoted objects
+- **A mode where each operation is atomic** (SPEC.md 5.3 T7, decided: the default for a program that starts threads). Only promoted objects
   (`shared.hpp`) lock: a byte-sized lock per object for container changes and wide fields,
   relaxed atomics for one-word fields, and lock-free container reads checked by a version, safe
   because the acknowledgement frees nothing a mutator may still read. Generated code changes
