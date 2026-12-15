@@ -27,7 +27,7 @@ snakehead::dict<snakehead::str, snakehead::Int> word_counts(snakehead::list<snak
     for (snakehead::str w : words) {
         SNK_SAFEPOINT(7);
         if (counts.contains(w)) {
-            counts.set(w, counts[w] + 1);
+            counts.update(w, snakehead::aug_add{}, 1);
         } else {
             counts.set(w, 1);
         }

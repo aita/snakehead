@@ -168,6 +168,32 @@ class dict_values;
 template <class K, class V>
 class dict_items;
 
+// The operators of dict::update: each gives the value's own type.
+struct aug_add {
+    template <class A, class B>
+    A operator()(const A& a, const B& b) const { return A(a + b); }
+};
+struct aug_sub {
+    template <class A, class B>
+    A operator()(const A& a, const B& b) const { return A(a - b); }
+};
+struct aug_mul {
+    template <class A, class B>
+    A operator()(const A& a, const B& b) const { return A(a * b); }
+};
+struct aug_and {
+    template <class A, class B>
+    A operator()(const A& a, const B& b) const { return A(a & A(b)); }
+};
+struct aug_or {
+    template <class A, class B>
+    A operator()(const A& a, const B& b) const { return A(a | A(b)); }
+};
+struct aug_xor {
+    template <class A, class B>
+    A operator()(const A& a, const B& b) const { return A(a ^ A(b)); }
+};
+
 template <class K, class V>
 class dict {
 public:
@@ -198,6 +224,21 @@ public:
     {
         check_key(key);
         o_->table.insert(key, std::move(value));
+    }
+
+    // d[key] op= x in one lookup, for an operator (aug_add and the others below) that combines
+    // the value with x without user code and without an error: an int's, a float's, a str's.
+    // What runs here is what may run under the dict's lock (SPEC.md 5.3 T7); any other
+    // augmented assignment reads d[key] and stores back with set(), as CPython does.
+    template <class Op, class X>
+    SNAKEHEAD_INLINE void update(const K& key, Op op, const X& x) const
+    {
+        check_key(key);
+        const std::int64_t at = o_->table.find(key);
+        if (at < 0) [[unlikely]]
+            detail::fault_key(key);
+        V& slot = o_->table.entries[static_cast<std::size_t>(at)].value;
+        slot = shaded(op(static_cast<const V&>(slot), x));
     }
     SNAKEHEAD_INLINE bool contains(const K& key) const
     {

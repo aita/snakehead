@@ -306,9 +306,29 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
         (p1 @ p2, cl, ci)
       end else ([], cl, ci)
     in
+    (* d[k] op= v in one lookup (dict::update), where the combination runs no user code and
+       raises nothing (an int's, a float's, a str's) and v is a name or a constant, so that
+       evaluating it after the lookup is the same as before *)
+    let one_lookup =
+      let simple = match x.e with Int _ | Float _ | Bool _ | Str _ -> true | Local _ -> An.stable x | _ -> false in
+      let name = match (l.ty, op) with
+        | TDict (_, TInt), Syntax.Ast.Add | TDict (_, TFloat), Syntax.Ast.Add | TDict (_, TStr), Syntax.Ast.Add -> Some "add"
+        | TDict (_, (TInt | TFloat)), Sub -> Some "sub"
+        | TDict (_, (TInt | TFloat)), Mult -> Some "mul"
+        | TDict (_, TInt), BitAnd -> Some "and"
+        | TDict (_, TInt), BitOr -> Some "or"
+        | TDict (_, TInt), BitXor -> Some "xor"
+        | _ -> None in
+      if key = None && simple && x.ty = elem then name else None in
     let unchecked = (match l.ty with TList _ -> unchecked_index l i | _ -> false) in
     let read = if key <> None then C.Call (C.Id "snakehead::getitem_u64", [ cl; ci ])
       else if unchecked then unchecked_at cl ci ki else C.Index (cl, ci) in
+    begin match one_lookup with
+    | Some f ->
+      let pre_v, cx = lexpr fx sx x in
+      split (pre @ pre' @ pre_v)
+        [ C.s (C.ExprS (C.Call (C.Dot (cl, "update"), [ ci; C.Id ("snakehead::aug_" ^ f ^ "{}"); cx ]))) ]
+    | None ->
     if by_value then begin
       let write v =
         if key <> None then C.ExprS (C.Call (C.Id "snakehead::setitem_u64", [ cl; ci; v ]))
@@ -316,6 +336,7 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
         else set_at cl ci v in
       aug fx sx s ~read ~write read target_h op x (pre @ pre') split
     end else aug fx sx s read target_h op x (pre @ pre') split
+    end
   | Unpack (vs, x) ->
     let all_init = List.for_all (fun v -> Hashtbl.find_opt fx.place.decisions v.vid = Some (An.Init s.id)) vs && fx.gen = None in
     let pre, cx = match x.e with Call (c, a, o) -> lcall fx sx ~top:true x c a o | _ -> lexpr fx sx x in

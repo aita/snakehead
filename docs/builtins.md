@@ -200,8 +200,12 @@ dict's `d[k]` (and `getitem_u64`) and a list's iterator give the element by valu
 reference into the storage, which a resize or a `pop` would leave pointing at a stale slot.
 `xs[i] = v` is `xs.set(i, v)` (`set_unchecked(i, v)` for a proven index), which runs the write
 barrier itself; `xs[i] op= v` reads, combines and stores back with `set()`, as CPython's
-`__getitem__` and `__setitem__` do (`d[k] op= v` looks the key up twice, as CPython does), the
-container and the index evaluated once (`Lstmt`, `AugIndex`).
+`__getitem__` and `__setitem__` do, the container and the index evaluated once (`Lstmt`,
+`AugIndex`); an element that changes in place (a list's `+=`, a set's `|=`) is changed and then
+stored back. `d[k] op= v` looks the key up twice, as CPython does, except where the combination
+runs no user code and raises nothing (`+ - *` of an int or a float, `& | ^` of an int, `+` of a
+str) and `v` is a name or a constant: there `d.update(k, snakehead::aug_add{}, v)` looks it up
+once, which is what may run under the dict's lock (SPEC.md 5.3 T7).
 
 **Range proofs** (R1, R2, `Analysis.prove_indices`). `xs[e]` on a local list (or str)
 compiles to `xs.unchecked(e)`, without the bounds check and the negative wrap, where `e >= 0`

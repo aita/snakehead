@@ -52,7 +52,7 @@ void main()
     fs.set(1, fs[1] / 4.0);
     snakehead::dict<snakehead::str, snakehead::Int> d = snakehead::dict<snakehead::str, snakehead::Int>{{"a",
                                                                                                          1}};
-    d.set("a", d["a"] + 41);
+    d.update("a", snakehead::aug_add{}, 41);
     d.set("b", 2);
     snakehead::dict<snakehead::str, snakehead::list<snakehead::Int>> runs = snakehead::dict<snakehead::str, snakehead::list<snakehead::Int>>{{"r",
                                                                                                                                               inner}};
@@ -100,7 +100,7 @@ void main()
     snakehead::onward_if_raised();
     snakehead::try_(
         [&] {
-            d.set("zz", d["zz"] + 1);
+            d.update("zz", snakehead::aug_add{}, 1);
         },
         snakehead::except<snakehead::KeyError>([&](snakehead::KeyError* e) {
             snakehead::print("KeyError", snakehead::exception_str(e));
