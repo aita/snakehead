@@ -251,6 +251,22 @@ std::uint8_t *carve(FreeBlock *b, std::uint32_t m, std::uint32_t n) noexcept
     return reinterpret_cast<std::uint8_t *>(b);
 }
 
+/* A large block from the free block's end, the rest staying at its start: small blocks are
+   carved from the starts and large ones from the ends, so that a small one made after a large
+   one does not sit next to it and split the space the large one leaves when it dies (a 64 KiB
+   list freed in a 128 KiB arena gave back a 64 KiB hole, not the whole arena). */
+constexpr std::uint32_t large_gran = 1024 / gran;
+
+std::uint8_t *carve_high(FreeBlock *b, std::uint32_t m, std::uint32_t n) noexcept
+{
+    const std::uint32_t g = gidx(b);
+    if (m - n < min_gran)
+        return reinterpret_cast<std::uint8_t *>(b);
+    bset(A.start, g + (m - n));
+    free_push(g, m - n);
+    return gptr(g + (m - n));
+}
+
 std::uint8_t *take(std::uint32_t n) noexcept
 {
     if (n <= 16) {
@@ -270,7 +286,7 @@ std::uint8_t *take(std::uint32_t n) noexcept
         const std::uint32_t m = b->n;
         if (m == n || m >= n + min_gran) {
             *pp = b->next;
-            return carve(b, m, n);
+            return n >= large_gran ? carve_high(b, m, n) : carve(b, m, n);
         }
     }
     return nullptr;
@@ -605,6 +621,12 @@ Status mini_allocate(Heap &h, std::size_t bytes, void **out) noexcept
         p = take(n);
     }
     if (p == nullptr) {
+        // what a small board's user needs to tell a full arena from a fragmented one
+        // (%lu: newlib-nano's printf has no %zu)
+        std::fprintf(stderr, "gc-mini: %lu bytes asked for: live %lu, free %lu, largest free block %lu (arena %lu)\n",
+                     static_cast<unsigned long>(bytes), static_cast<unsigned long>(fig.live_bytes),
+                     static_cast<unsigned long>(fig.free_bytes), static_cast<unsigned long>(fig.largest_free),
+                     static_cast<unsigned long>(fig.arena_bytes));
         unlock();
         return Status::out_of_memory;
     }
