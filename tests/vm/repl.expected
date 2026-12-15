@@ -13,3 +13,6 @@ ZeroDivisionError: division by zero
 729
 {'a': 1, 'b': 2}
 KeyError: 'zz'
+0
+2
+[4, 6]

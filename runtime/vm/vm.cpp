@@ -146,7 +146,7 @@ enum Op : std::uint8_t {
     op_count
 };
 
-enum TypeTag : std::uint8_t { T_INT, T_FLOAT, T_BOOL, T_NONE, T_STR, T_LIST, T_DICT, T_CLASS, T_OPT, T_TUPLE, T_EXC };
+enum TypeTag : std::uint8_t { T_INT, T_FLOAT, T_BOOL, T_NONE, T_STR, T_LIST, T_DICT, T_CLASS, T_OPT, T_TUPLE, T_EXC, T_GEN };
 
 struct TypeDesc {
     TypeTag tag;
@@ -290,11 +290,27 @@ Word regs[SNAKEHEAD_VM_REGISTERS];   // in bss: scanned conservatively
 // all of bss is a root), across a REPL session's chunks.
 Word* regs_used = regs;
 
+struct GenObj;
+
+// How a generator was resumed (RESUME's mode word): what its yield, its end or an exception
+// leaving it gives the resumer.
+enum ResumeMode : std::uint8_t {
+    M_NEXT,    // next(g): the value; at the end StopIteration
+    M_FOR,     // a for loop, next(g, d), yield from: the value and R[A+1] = 0; at the end
+               // R[A] = the return value and R[A+1] = 1
+    M_SEND,    // g.send(v): as next
+    M_THROW,   // g.throw(e): e raised where it is suspended, then as next
+    M_CLOSE,   // g.close(): GeneratorExit raised there; its end or GeneratorExit: None;
+               // a yield: RuntimeError
+};
+
 struct Frame {
     const Func* fn;
     const std::uint32_t* ip;   // the instruction under way (stored before each runs)
     Word* base;
     std::uint16_t ret;         // the caller's register (relative to its base) for the result
+    ResumeMode mode = M_NEXT;
+    GenObj* gen = nullptr;     // a generator's frame: the generator
 };
 Frame frames[SNAKEHEAD_VM_FRAMES];
 int nframes = 0;
@@ -331,7 +347,7 @@ const BuiltinExc builtin_excs[] = {
     SH_EXC(ZeroDivisionError) SH_EXC(AssertionError) SH_EXC(AttributeError) SH_EXC(LookupError)
     SH_EXC(IndexError) SH_EXC(KeyError) SH_EXC(NameError) SH_EXC(OSError) SH_EXC(RuntimeError)
     SH_EXC(NotImplementedError) SH_EXC(RecursionError) SH_EXC(StopIteration) SH_EXC(TypeError)
-    SH_EXC(ValueError) SH_EXC(MemoryError) SH_EXC(KeyboardInterrupt) SH_EXC(SystemExit)
+    SH_EXC(ValueError) SH_EXC(MemoryError) SH_EXC(GeneratorExit) SH_EXC(KeyboardInterrupt) SH_EXC(SystemExit)
 };
 #undef SH_EXC
 
@@ -402,6 +418,7 @@ struct NativeEntry {
 #define NE }
 
 const NativeEntry native_table[] = {
+    {"str.chars", NV(x) *r = list_of_strs(as_str(a[0]).chars()); NE},
     {"str.upper", NV(x) *r = of_str(as_str(a[0]).upper()); NE},
     {"str.lower", NV(x) *r = of_str(as_str(a[0]).lower()); NE},
     {"str.strip", NV(x) *r = of_str(n > 1 ? as_str(a[0]).strip(as_str(a[1])) : as_str(a[0]).strip()); NE},
@@ -526,6 +543,7 @@ Native native_named(const std::string& n)
 
 struct Vm;
 std::string text_of(Word w, const Image* im, std::uint32_t t, bool as_str);
+std::string gen_text(Object* o);
 bool equal(Word a, Word b, const Image* im, std::uint32_t t);
 Word call_function(const Func* f, Word* args, std::uint32_t n);
 
@@ -627,6 +645,7 @@ std::string text_of(Word w, const Image* im, std::uint32_t t, bool as_str_)
         if (w.p == nullptr)
             return "None";
         return object_text(w.p, as_str_);
+    case T_GEN: return gen_text(w.p);
     }
     return "?";
 }
@@ -723,6 +742,72 @@ Object* new_tuple(std::uint32_t n)
     return static_cast<Object*>(p);
 }
 
+// -- generators ------------------------------------------------------------------------------
+
+// A generator: its function's frame while it is suspended (docs/design/microcontroller.md,
+// 9.4). A Python generator suspends only its own frame, so it needs no stack of its own: a
+// YIELD copies the frame's registers here, and a RESUME copies them back into a window at the
+// top of the register file. Its registers are untyped Words, marked conservatively.
+enum GenState : std::uint8_t { G_CREATED, G_SUSPENDED, G_RUNNING, G_FINISHED };
+
+struct GenObj : Object {
+    const Func* fn;
+    std::uint32_t pc;         // where it resumes: after its GEN, or after the YIELD it is at
+    std::uint16_t nregs;
+    std::uint16_t send_reg;   // the register the value sent goes into (0xffff: none)
+    GenState state;
+    Word* regs() { return reinterpret_cast<Word*>(reinterpret_cast<char*>(this) + align8(sizeof(GenObj))); }
+};
+
+void trace_gen(snakehead::gc::Object* g, Tracer& t) noexcept
+{
+    auto* o = static_cast<GenObj*>(static_cast<Object*>(g));
+    Word* r = o->regs();
+    for (std::uint32_t i = 0; i < o->nregs; i++)
+        r[i].trace_fields(t);
+}
+
+VClass gen_class;
+
+void init_gen_class()
+{
+    if (gen_class.gctype.trace != nullptr)
+        return;
+    gen_class.name = "generator";
+    gen_class.module = "builtins";
+    gen_class.gctype.trace = trace_gen;
+    gen_class.gctype.extension = &gen_class.desc;
+    gen_class.desc = Descriptor{"generator", nullptr, &gen_class.gctype, "builtins", 0, Kind::Class, 0, 0, 0, nullptr};
+}
+
+GenObj* new_gen(const Func* f)
+{
+    init_gen_class();
+    void* p = snakehead::allocate(align8(sizeof(GenObj)) + f->nregs * sizeof(Word));
+    const snakehead::gc::Type* t = &gen_class.gctype;
+    std::memcpy(p, &t, sizeof t);
+    auto* g = static_cast<GenObj*>(static_cast<Object*>(p));
+    g->fn = f;
+    g->nregs = f->nregs;
+    g->send_reg = 0xffff;
+    g->state = G_CREATED;
+    return g;
+}
+
+// a finished generator keeps nothing alive
+void finish_gen(GenObj* g)
+{
+    g->state = G_FINISHED;
+    std::memset(static_cast<void*>(g->regs()), 0, g->nregs * sizeof(Word));
+}
+
+std::string gen_text(Object* o)
+{
+    char addr[32];
+    std::snprintf(addr, sizeof addr, "%p", static_cast<void*>(o));
+    return "<generator object " + static_cast<GenObj*>(o)->fn->shown + " at " + addr + ">";
+}
+
 // -- the loader ------------------------------------------------------------------------------
 
 struct Reader {
@@ -793,7 +878,7 @@ const char* load(const std::uint8_t* bytes, std::size_t size, Image** out)
     Reader r{bytes, bytes + size};
     if (r.u32() != magic)
         return "not an image (no SHBC header)";
-    if (r.u16() != 2)
+    if (r.u16() != 3)
         return "an image of another version";
     r.u16();
     auto* im = new Image;
@@ -1015,7 +1100,7 @@ bool push_frame(const Func* f, Word* base, std::uint16_t ret)
         base[i].u = 0;
     if (base + f->nregs > regs_used)
         regs_used = base + f->nregs;
-    frames[nframes++] = Frame{f, f->code, base, ret};
+    frames[nframes++] = Frame{f, f->code, base, ret, M_NEXT, nullptr};
     return true;
 }
 
@@ -1135,6 +1220,10 @@ LoopEnd dispatch(int stop)
             if ((ins & 0xff) == RET)
                 v = R[a];
             const int done = nframes - 1;
+            GenObj* const g = frames[done].gen;
+            const ResumeMode mode = frames[done].mode;
+            if (g != nullptr)
+                finish_gen(g);
             nframes -= 1;
             if (done == stop)
                 return {true, v};
@@ -1143,7 +1232,116 @@ LoopEnd dispatch(int stop)
             ip = fr->ip;
             R = fr->base;
             im = fr->fn->image;
+            if (g == nullptr || mode == M_FOR) {
+                R[ret] = v;
+                if (g != nullptr)
+                    R[ret + 1] = wi(1);
+            } else if (mode == M_CLOSE) {
+                R[ret].u = 0;
+            } else {
+                // a generator's end, to next(), send() or throw(): StopIteration (its value, the
+                // generator's return value, is not kept: only yield from reads it, by M_FOR)
+                fr->ip = ip - 2;   // the RESUME
+                snakehead::raise(make<StopIteration>());
+                return {false, {}};
+            }
+            break;
+        }
+        case GEN: {
+            // a generator function's call: its frame (the arguments) into a new generator, the
+            // call's result; the body runs when it is resumed
+            GenObj* g = new_gen(fr->fn);
+            std::memcpy(static_cast<void*>(g->regs()), R, fr->fn->nregs * sizeof(Word));
+            g->pc = static_cast<std::uint32_t>(ip - fr->fn->code);
+            const int done = nframes - 1;
+            nframes -= 1;
+            if (done == stop)
+                return {true, wp(g)};
+            const std::uint16_t ret = frames[done].ret;
+            fr = &frames[nframes - 1];
+            ip = fr->ip;
+            R = fr->base;
+            im = fr->fn->image;
+            R[ret] = wp(g);
+            break;
+        }
+        case YIELD: {
+            GenObj* g = fr->gen;
+            if (g == nullptr)
+                vm_fatal("the register VM met a yield outside a generator");
+            const Word v = R[a];
+            std::memcpy(static_cast<void*>(g->regs()), R, g->nregs * sizeof(Word));
+            g->pc = static_cast<std::uint32_t>(ip - fr->fn->code);
+            g->send_reg = opC(ins) != 0 ? static_cast<std::uint16_t>(opB(ins)) : 0xffff;
+            g->state = G_SUSPENDED;
+            const ResumeMode mode = fr->mode;
+            const std::uint16_t ret = fr->ret;
+            const int done = nframes - 1;
+            nframes -= 1;
+            if (done == stop)
+                return {true, v};
+            fr = &frames[nframes - 1];
+            ip = fr->ip;
+            R = fr->base;
+            im = fr->fn->image;
+            if (mode == M_CLOSE) {
+                fr->ip = ip - 2;   // the RESUME
+                raise_text<RuntimeError>("generator ignored GeneratorExit");
+                return {false, {}};
+            }
             R[ret] = v;
+            if (mode == M_FOR)
+                R[ret + 1] = wi(0);
+            break;
+        }
+        case RESUME: {
+            const auto mode = static_cast<ResumeMode>(*ip++);
+            auto* g = static_cast<GenObj*>(R[opB(ins)].p);
+            const Word sent = R[opC(ins)];
+            if (g->state == G_RUNNING) {
+                snakehead::detail::already_executing();
+                return {false, {}};
+            }
+            if (g->state == G_FINISHED || (g->state == G_CREATED && (mode == M_THROW || mode == M_CLOSE))) {
+                if (g->state != G_FINISHED)
+                    finish_gen(g);
+                if (mode == M_FOR) {
+                    R[a].u = 0;
+                    R[a + 1] = wi(1);
+                } else if (mode == M_CLOSE) {
+                    R[a].u = 0;
+                } else {
+                    snakehead::raise(mode == M_THROW ? static_cast<BaseException*>(sent.p) : make<StopIteration>());
+                    return {false, {}};
+                }
+                break;
+            }
+            if (g->state == G_CREATED && mode == M_SEND && sent.u != 0) {
+                raise_text<TypeError>("can't send non-None value to a just-started generator");
+                return {false, {}};
+            }
+            Word* base = R + fr->fn->nregs;   // above the resumer's registers
+            if (nframes >= SNAKEHEAD_VM_FRAMES || base + g->nregs > regs + SNAKEHEAD_VM_REGISTERS) {
+                raise_recursion();
+                return {false, {}};
+            }
+            std::memcpy(static_cast<void*>(base), g->regs(), g->nregs * sizeof(Word));
+            if (g->state == G_SUSPENDED && g->send_reg != 0xffff)
+                base[g->send_reg] = sent;   // x = yield v: what send() passed (None for next())
+            if (base + g->nregs > regs_used)
+                regs_used = base + g->nregs;
+            g->state = G_RUNNING;
+            fr->ip = ip;
+            frames[nframes++] = Frame{g->fn, g->fn->code + g->pc, base, static_cast<std::uint16_t>(a), mode, g};
+            fr = &frames[nframes - 1];
+            ip = fr->ip;
+            R = base;
+            im = g->fn->image;
+            if (mode == M_THROW || mode == M_CLOSE) {
+                fr->ip = ip - 1;   // its YIELD: the handlers around the yield see the exception
+                snakehead::raise(mode == M_THROW ? static_cast<BaseException*>(sent.p) : make<GeneratorExit>());
+                return {false, {}};
+            }
             break;
         }
         case NEW: {
@@ -1381,9 +1579,13 @@ LoopEnd dispatch(int stop)
 bool unwind(int stop)
 {
     BaseException* e = ctx().raised;
+    bool top = true;
     while (nframes > stop) {
         Frame& f = frames[nframes - 1];
-        const std::uint32_t pc = static_cast<std::uint32_t>(f.ip - f.fn->code);
+        std::uint32_t pc = static_cast<std::uint32_t>(f.ip - f.fn->code);
+        if (!top && pc > 0)
+            pc -= 1;   // a caller's ip is past its call: the call's last word
+        top = false;
         for (const Handler& h : f.fn->handlers) {
             if (pc < h.start || pc >= h.end)
                 continue;
@@ -1399,6 +1601,24 @@ bool unwind(int stop)
             return true;
         }
         snakehead::tb_here(&f.fn->tb, static_cast<std::int32_t>(f.fn->line_at(pc)));
+        if (f.gen != nullptr) {
+            // an exception leaving a generator finishes it; a StopIteration becomes
+            // RuntimeError (PEP 479), a GeneratorExit close() raised ends close()
+            finish_gen(f.gen);
+            const ResumeMode mode = f.mode;
+            const std::uint16_t ret = f.ret;
+            nframes -= 1;
+            if (e != nullptr) {
+                snakehead::detail::stop_iteration_left(false);
+                e = ctx().raised;
+            }
+            if (mode == M_CLOSE && e != nullptr && is_instance(e, &GeneratorExit::descriptor) && nframes > stop) {
+                take_raised();
+                frames[nframes - 1].base[ret].u = 0;
+                return true;
+            }
+            continue;
+        }
         nframes -= 1;
     }
     return false;

@@ -87,4 +87,12 @@ OP(ABSI) OP(ABSF)
 OP(ISINST)   /* W class: R[A] = isinstance(R[B], class) */
 OP(ECHO)     /* W type: the REPL's echo of an expression's value (repr; nothing for None) */
 OP(CHECK)    /* an assert: if not R[A], AssertionError(R[B] if C) */
+/* Generators (docs/design/microcontroller.md, 9.4): a generator keeps its frame's registers
+   while it is suspended; resuming it copies them into a window above the resumer's. */
+OP(GEN)      /* a generator function's first instruction: the call's result is a new generator
+                holding this frame (its arguments); the frame returns */
+OP(YIELD)    /* yield R[A] to the resumer; if C, R[B] takes the value sent when it resumes */
+OP(RESUME)   /* W mode: resume the generator R[B], sending R[C]; the value it yields into R[A].
+                Mode 0 next (its end: StopIteration), 1 a for loop (R[A+1] = 1 at its end,
+                R[A] its return value), 2 send, 3 throw (R[C] raised at its yield), 4 close */
 OP(HALT)

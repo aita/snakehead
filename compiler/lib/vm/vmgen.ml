@@ -27,7 +27,7 @@ let ops =
      "LSLICE"; "NEWDICT"; "DGET"; "DSET"; "DIN"; "DLEN"; "DDEL"; "DKEYS"; "DVALUES"; "DITEMS"; "NEWTUP"; "TGET";
      "STRLEN"; "SGET"; "CONCAT"; "STRMUL"; "SLICE"; "SIN"; "JOIN"; "TOSTR"; "REPR"; "FIXED"; "PRINT"; "TRUTH";
      "RAISE"; "RERAISE"; "NEWEXC"; "EXCSTR"; "F2I"; "PARSEI"; "PARSEF"; "ABSI"; "ABSF"; "ISINST"; "ECHO"; "CHECK";
-     "HALT" |]
+     "GEN"; "YIELD"; "RESUME"; "HALT" |]
 
 let op_table = Hashtbl.create 128
 let () = Array.iteri (fun i n -> Hashtbl.replace op_table n i) ops
@@ -55,7 +55,7 @@ let items t = List.rev t.items
 type const = KInt of int64 | KFloat of float | KStr of string
 
 type tdesc = DInt | DFloat | DBool | DNone | DStr | DList of int | DDict of int * int | DClass of int | DOpt of int
-           | DTuple of int list | DExc
+           | DTuple of int list | DExc | DGen
 
 type img = {
   consts : const table;
@@ -119,7 +119,7 @@ let list_kind t =
   | TInt -> 1
   | TFloat -> 2
   | TBool -> 3
-  | TStr | TList _ | TDict _ | TTuple _ | TClass _ | TDictView _ -> 4
+  | TStr | TList _ | TDict _ | TTuple _ | TClass _ | TDictView _ | TIter _ | TGen _ -> 4
   | TOptional e when kind_of e = KR -> 4
   | _ -> 0
 
@@ -155,9 +155,10 @@ let rec type_index loc (t : ty) : int =
     | TDictView (VKeys, k, _) -> DList (type_index loc k)
     | TDictView (VValues, _, v) -> DList (type_index loc v)
     | TDictView (VItems, k, v) -> DList (type_index loc (TTuple [ k; v ]))
+    | TIter _ | TGen _ -> DGen
     | t -> unsupported loc "values of type %s in the VM" (ty_name t) in
   let key = match d with
-    | DInt -> "i" | DFloat -> "f" | DBool -> "b" | DNone -> "n" | DStr -> "s" | DExc -> "e"
+    | DInt -> "i" | DFloat -> "f" | DBool -> "b" | DNone -> "n" | DStr -> "s" | DExc -> "e" | DGen -> "g"
     | DList e -> Printf.sprintf "l%d" e
     | DDict (k, v) -> Printf.sprintf "d%d,%d" k v
     | DClass c -> Printf.sprintf "c%d" c
@@ -206,6 +207,10 @@ type loop = {
   finally_depth : int;  (* how many finally bodies are open outside it *)
 }
 
+(* What a return, break or continue leaving a region runs first: a finally body, or the close()
+   of the generator a for loop runs over (in that register). *)
+type cleanup = Fin of stmt list | Close of int
+
 type fc = {
   mutable code : int array;
   mutable pc : int;
@@ -216,7 +221,7 @@ type fc = {
   mutable line : int;
   mutable handlers : handler list;  (* in order *)
   mutable loops : loop list;
-  mutable finallies : stmt list list;  (* the finally bodies of the try statements around *)
+  mutable finallies : cleanup list;  (* the cleanups of the statements around, innermost first *)
   echo : bool;  (* the REPL's chunk: echo an expression statement's value *)
 }
 
@@ -299,6 +304,7 @@ and vars_of_stmt acc (s : stmt) =
   | Unpack (xs, ex) -> e (List.fold_left v acc xs) ex
   | ForRange (x, a, b, _, body) -> vars_of_stmts (e (e (v acc x) a) b) body
   | ForList (x, ex, body) | ForIter (x, ex, body) -> vars_of_stmts (e (v acc x) ex) body
+  | Yield (ex, x) | YieldFrom (ex, x) -> e (match x with Some x -> v acc x | None -> acc) ex
   | If (c, a, b) -> vars_of_stmts (vars_of_stmts (e acc c) a) b
   | While (c, body) -> vars_of_stmts (e acc c) body
   | Try (body, hs, orelse, fin) ->
@@ -710,8 +716,30 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
       native_call ((if n = "snakehead::min" then "min2" else "max2") ^ suffix ty)
     | CFunc ("snakehead::sorted" | "snakehead::sorted_list") ->
       native_call ("sorted" ^ suffix (match base_ty (arg 0).ty with TList t -> t | t -> t))
+    | CFunc n when String.starts_with ~prefix:"snakehead::exception_with<" n -> (
+      (* a built-in exception made from its arguments, ValueError("bad") *)
+      match base_ty ty with TClass c -> ctor fc loc c args order d | _ -> unsupported loc "this exception in the VM")
     | CFunc n -> unsupported loc "the runtime function %s in the VM" n
     | CForm -> unsupported loc "this built-in in the VM")
+  | GenOp o -> (
+    let g = expr fc (arg 0) in
+    let base = temps loc fc 2 in
+    let sent = temp loc fc in
+    let resume mode = abc fc "RESUME" base g sent; word fc mode in
+    (match o with
+     | "next" -> abc fc "LOADNIL" sent 0 0; resume 0
+     | "next_or" ->
+       abc fc "LOADNIL" sent 0 0;
+       resume 1;
+       let j = jump fc "JF" (base + 1) in
+       into fc (arg 1) base;
+       patch fc j (here fc)
+     | "send" -> into fc (arg 1) sent; resume 2
+     | "throw" -> into fc (arg 1) sent; resume 3
+     | "close" -> resume 4
+     | o -> unsupported loc "the generator operation %s in the VM" o);
+    if base <> d then abc fc "MOV" d base 0)
+  | IterOp "borrow" -> into fc (arg 0) d
   | _ -> unsupported loc "this built-in in the VM"
 
 (* -- statements ------------------------------------------------------------------------ *)
@@ -845,7 +873,27 @@ and stmt fc (s : stmt) =
      loop_body fc body ~cont:(fun () -> abc fc "ADDI" i i one) ~top;
      patch fc jf (here fc);
      patch_breaks fc)
-   | ForIter _ -> unsupported loc "generators in the VM"
+   | ForIter (v, e, body) ->
+     (* over a generator: a generator call (closed when the loop is left early, as CPython
+        closes the one the loop held), or one held elsewhere (left open) *)
+     let e, owned = match e.e with Call (Builtin { bk = IterOp "borrow"; _ }, [ g ], _) -> (g, false) | _ -> (e, true) in
+     let g = temp loc fc in
+     into fc e g;
+     let sent = temp loc fc in
+     abc fc "LOADNIL" sent 0 0;
+     let t = temps loc fc 2 in
+     if owned then fc.finallies <- Close g :: fc.finallies;
+     let top = here fc in
+     abc fc "RESUME" t g sent;
+     word fc 1;
+     let jt = jump fc "JT" (t + 1) in
+     (match v.vglobal with None -> abc fc "MOV" (reg_of loc fc v) t 0 | Some _ -> abx fc "SETG" t (global_index loc v));
+     loop_body fc body ~cont:(fun () -> ()) ~top;
+     patch fc jt (here fc);
+     if owned then fc.finallies <- List.tl fc.finallies;
+     patch_breaks fc;
+     (* a break lands here too: close it (nothing to do when it ended) *)
+     if owned then (abc fc "RESUME" t g sent; word fc 4)
    | Return e ->
      let r = match e with Some e -> Some (expr fc e) | None -> None in
      (* the finally bodies around run first; the value is kept in its register *)
@@ -875,7 +923,32 @@ and stmt fc (s : stmt) =
      abc fc "CALL" base (1 + List.length args) 0;
      word fc (funcref link)
    | With _ -> unsupported loc "with statements in the VM"
-   | Yield _ | YieldFrom _ | Await _ -> unsupported loc "generators and coroutines in the VM");
+   | Yield (e, x) -> (
+     let r = expr fc e in
+     match x with
+     | Some x when x.vglobal = None -> abc fc "YIELD" r (reg_of loc fc x) 1
+     | Some _ -> unsupported loc "a global taking a yield's value in the VM"
+     | None -> abc fc "YIELD" r 0 0)
+   | YieldFrom (e, x) ->
+     (* each value the generator yields is yielded on, what is sent passed on; its return
+        value is x's *)
+     let g = temp loc fc in
+     into fc e g;
+     let sent = temp loc fc in
+     abc fc "LOADNIL" sent 0 0;
+     let t = temps loc fc 2 in
+     let top = here fc in
+     abc fc "RESUME" t g sent;
+     word fc 1;
+     let jt = jump fc "JT" (t + 1) in
+     abc fc "YIELD" t sent 1;
+     jump_to fc "LOOP" 0 top;
+     patch fc jt (here fc);
+     (match x with
+      | Some x when x.vglobal = None -> abc fc "MOV" (reg_of loc fc x) t 0
+      | Some _ -> unsupported loc "a global taking a yield from's value in the VM"
+      | None -> ())
+   | Await _ -> unsupported loc "coroutines in the VM");
   fc.top <- saved
 
 (* A loop's body, its continue point (cont, then the back edge to top). *)
@@ -899,10 +972,15 @@ and patch_breaks fc =
 and run_finallies fc n =
   let rec go k fs =
     if k > 0 then match fs with
-      | f :: rest ->
+      | c :: rest ->
         let saved = fc.finallies in
         fc.finallies <- rest;
-        stmts fc f;
+        (match c with
+         | Fin f -> stmts fc f
+         | Close g ->
+           let t = temps A.no_loc fc 2 in
+           abc fc "RESUME" t g g;
+           word fc 4);
         fc.finallies <- saved;
         go (k - 1) rest
       | [] -> () in
@@ -910,7 +988,7 @@ and run_finallies fc n =
 
 and try_ fc loc body hs orelse fin =
   let start = here fc in
-  if fin <> [] then fc.finallies <- fin :: fc.finallies;
+  if fin <> [] then fc.finallies <- Fin fin :: fc.finallies;
   let inner_start = here fc in
   stmts fc body;
   let inner_end = here fc in
@@ -968,8 +1046,19 @@ let emit_func ~link ~shown ~file ~(defloc : loc) ~nparams fc =
   !img.nfuncs <- !img.nfuncs + 1
 
 (* A function body: its parameters in registers 0.. (self first for a method). *)
+let rec has_yield (ss : stmt list) =
+  List.exists (fun (s : stmt) ->
+      match s.s with
+      | Yield _ | YieldFrom _ -> true
+      | If (_, a, b) -> has_yield a || has_yield b
+      | While (_, b) | ForRange (_, _, _, _, b) | ForList (_, _, b) | ForIter (_, _, b) | With (_, _, _, _, b) -> has_yield b
+      | Try (b, hs, o, f) -> has_yield b || List.exists (fun h -> has_yield h.hbody) hs || has_yield o || has_yield f
+      | _ -> false) ss
+
 let compile_body ?(echo = false) ~self ~(params : param list) (body : stmt list) =
   let fc = new_fc ~echo in
+  (* a generator's call makes the generator, its arguments in its registers *)
+  if has_yield body then abc fc "GEN" 0 0 0;
   let n0 = if self then 1 else 0 in
   if self then ignore (temp A.no_loc fc);
   List.iter (fun (p : param) ->
@@ -986,7 +1075,6 @@ let shown_name (f : func) =
 let compile_func file (f : func) =
   if f.extern <> None then ()
   else begin
-    if f.generator <> None then unsupported f.floc_ "generators in the VM";
     if f.captures <> [] then unsupported f.floc_ "closures in the VM";
     let fc, n = compile_body ~self:false ~params:f.fsig.params f.body in
     emit_func ~link:(func_link f) ~shown:(shown_name f) ~file ~defloc:f.floc_ ~nparams:n fc
@@ -1051,7 +1139,7 @@ let write_image ~entry =
   let im = !img in
   let b = Buffer.create 4096 in
   u32 b 0x43424853;
-  u16 b 2;
+  u16 b 3;
   u16 b 0;
   let consts = items im.consts in
   u32 b (List.length consts);
@@ -1070,7 +1158,7 @@ let write_image ~entry =
       | DClass c -> Buffer.add_uint8 b 7; u32 b c
       | DOpt e -> Buffer.add_uint8 b 8; u32 b e
       | DTuple ts -> Buffer.add_uint8 b 9; u32 b (List.length ts); List.iter (u32 b) ts
-      | DExc -> Buffer.add_uint8 b 10) types;
+      | DExc -> Buffer.add_uint8 b 10 | DGen -> Buffer.add_uint8 b 11) types;
   u32 b im.nfuncs;
   List.iter (Buffer.add_buffer b) (List.rev im.funcs);
   u32 b im.nclasses;
