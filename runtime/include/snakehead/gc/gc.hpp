@@ -78,7 +78,8 @@
  *     bare-metal collector may each have one, behind a common API where
  *     that helps (C1); the API and the code they share are open (C2, C3).
  * shared.hpp's shared space is region model (promotion between regions'
- * heaps), which jobs do not use; it is not the shared heap of threads.
+ * heaps), which jobs do not use; threads, not built yet, are to be its
+ * regions (SPEC.md 5.3 T1).
  *
  * **Where it is.** The headers are here (gc.hpp; ref.hpp, Ref<T>, a reference
  * field whose assignment is the write barrier; shared.hpp, the shared heap and

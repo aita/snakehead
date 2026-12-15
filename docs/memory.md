@@ -159,7 +159,8 @@ thread at a time: the main thread's default heap, or a job's `Heap` (Jobs, concu
 is rejected (`compiler/lib/semantic/stdmods.ml`) until Snakehead 0.3, and nothing below exists yet. What the shared heap will
 ask of the compiler and the runtime, for the design:
 
-- **Synchronisation points for the analyses** (SPEC.md 5.3 T3, proposed). The compiler may
+- **Synchronisation points for the analyses** (SPEC.md 5.3 T3, proposed; under `--threads=racy`
+  only, T7's rule below holds otherwise). The compiler may
   assume a race-free program, so between two synchronisation points no other thread changes an
   object this thread uses. A call that may synchronise (a `threading` primitive, a host call not
   known to do none, and under CPython every call into Python) is treated as a call that may
@@ -181,12 +182,19 @@ ask of the compiler and the runtime, for the design:
   buffer the thread owns takes no lock; a handle released on another thread goes on a lock-free
   queue with many producers, drained where the collector runs. Both are the collector's
   (`runtime/include/snakehead/gc/gc.hpp` lists them as not built).
-- **A mode where each operation is atomic** (SPEC.md 5.3 T7, decided: the default for a program that starts threads). Only promoted objects
-  (`shared.hpp`) lock: a byte-sized lock per object for container changes and wide fields,
-  relaxed atomics for one-word fields, and lock-free container reads checked by a version, safe
-  because the acknowledgement frees nothing a mutator may still read. Generated code changes
-  only for promoted holders, and the analyses keep a proof across a synchronisation point only
-  for objects no other thread can reach.
+- **A mode where each operation is atomic** (SPEC.md 5.3 T7, decided: the default for a program
+  that starts threads). A thread is a region of `shared.hpp` (T1), and a program with threads
+  promotes transitively at a store into a shared holder, so an unpromoted object is one no other
+  thread can reach and takes no lock. Promoted objects lock: one byte beside the page's promotion
+  bits; under it no user code, no raise or fault (a jump would leave it taken) and no other lock
+  but the second of a two-object operation, in address order. Reads take it too in 0.3. The
+  containers and iterators give values instead of references into their storage (today
+  `list::operator[]`, `store`, `unchecked`, the iterators' `operator*` and `dict::operator[]`
+  return `T&`, and `lstmt.ml` stores through them), and generated code stores fields, globals and
+  elements through the store entry and loads through the load check (today it assigns them
+  directly). A bounds proof holds only for an object that has not escaped, or that is unpromoted
+  when the loop starts and not published by it; a narrowed field is loaded once into a local.
+  Generators stay on the thread that made them.
 - **Several collectors** (SPEC.md 5.3 C1, decided): the shared heap's, the job heaps' (today's
   collector) and the bare-metal one, behind a common API where that helps. Which API and
   how much code they share are open (C2, C3).
