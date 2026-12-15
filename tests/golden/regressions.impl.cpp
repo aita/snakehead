@@ -511,7 +511,7 @@ void aug_target_once(snakehead::list<snakehead::Int> xs)
     snakehead::Int trace_1 = ::snk::regressions::trace("index", 1);
     SNK_CHECK(76);
     snakehead::Int target_1 = trace_1;
-    xs[target_1] = snakehead::floordiv(xs[target_1], snakehead::Int(3));
+    xs.set(target_1, snakehead::floordiv(xs[target_1], snakehead::Int(3)));
     snakehead::print(xs[0], xs[1], xs[2]);
 }
 

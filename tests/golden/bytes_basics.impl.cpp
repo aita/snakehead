@@ -151,8 +151,8 @@ void main()
     ba.extend(snakehead::bytes(std::string_view("ef", 2)));
     ba.extend(snakehead::list<snakehead::Int>{103, 104});
     SNK_CHECK(46);
-    ba.store(0) = 65;
-    ba.store(1) = ba[1] + 1;
+    ba.set(0, 65);
+    ba.set(1, ba[1] + 1);
     snakehead::print(ba);
     // L50: print(ba.pop(), ba.pop(0), ba)
     snakehead::Int tmp_15 = ba.pop();

@@ -203,7 +203,7 @@ void bytearray_ops()
     ba.insert(0, 65);
     SNK_CHECK(44);
     snakehead::print(ba, snakehead::len(ba), ba[0], ba[-1]);
-    ba.store(0) = 90;
+    ba.set(0, 90);
     ba.set_slice(1, 3, snakehead::bytes(std::string_view("XY", 2)));
     SNK_CHECK(47);
     snakehead::print(ba);

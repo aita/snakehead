@@ -349,8 +349,9 @@ void smooth(snakehead::list<snakehead::Int> xs)
         const std::int64_t i_end_1 = snakehead::range_block_end(i, snakehead::len(xs).value() - 1,
                                                                 1);
         for (; i < i_end_1; i++) {
-            xs.unchecked(i) = snakehead::shaded(xs.unchecked(i) * 2);
-            xs.unchecked(i + 1) += 1;
+            xs.set_unchecked(i, xs.unchecked(i) * 2);
+            xs.set_unchecked((snakehead::Int(i) + 1).value(),
+                             xs.unchecked((snakehead::Int(i) + 1).value()) + 1);
         }
     }
 }

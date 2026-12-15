@@ -986,7 +986,7 @@ double fsum(snakehead::Iterator<double>* seq)
             yr = hi - x;
             lo = y - yr;
             if (lo != 0.0) {
-                partials.store(i) = lo;
+                partials.set(i, lo);
                 i += 1;
             }
             x = hi;
@@ -1006,7 +1006,7 @@ double fsum(snakehead::Iterator<double>* seq)
                 n = 0;
             } else {
                 if (n < snakehead::len(partials)) {
-                    partials.store(n) = x;
+                    partials.set(n, x);
                 } else {
                     partials.append(x);
                 }
@@ -1270,7 +1270,7 @@ snakehead::Int comb(snakehead::Int n, snakehead::Int k)
         }
         snakehead::Int m = snakehead::Int(2) * snakehead::Int(p);
         while (m <= k) {
-            composite.store(m) = true;
+            composite.set(m, true);
             m += p;
         }
         snakehead::replace(e, snakehead::Int(0));
@@ -1289,22 +1289,9 @@ snakehead::Int comb(snakehead::Int n, snakehead::Int k)
                     738);
         snakehead::Int j = mod_2;
         while (e > 0) {
-            // L740: while e > 0 and factors[j] % p == 0:
-            //           factors[j] //= p
-            //           e -= 1
-            while (true) {
-                bool and_1 = e > 0;
-                if (and_1) {
-                    snakehead::Int mod_3{};
-                    SNK_REQUIRE(snakehead::mod(factors[j], p, mod_3), 740);
-                    and_1 = mod_3 == 0;
-                }
-                if (!and_1)
-                    break;
-                snakehead::Int r_2{};
-                SNK_REQUIRE(snakehead::floordiv(factors[j], snakehead::Int(p), r_2), 741);
-                factors[j] = r_2;
-                e = snakehead::own::sub<1>(e, snakehead::Int(1));
+            while (e > 0 && factors[j] % p == 0) {
+                factors.set(j, snakehead::floordiv(factors[j], snakehead::Int(p)));
+                e -= 1;
             }
             j += p;
         }

@@ -103,7 +103,7 @@ void snk_h_top()
     snakehead::Int old_3 = target_2[0];
     snakehead::Int rebind_list_1 = ::snk::global_aug_order::rebind_list();
     SNK_CHECK(43);
-    target_2[0] = old_3 + rebind_list_1;
+    target_2.set(0, old_3 + rebind_list_1);
     snakehead::print(::snk::global_aug_order::gl[0]);
 }
 

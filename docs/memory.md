@@ -188,9 +188,8 @@ ask of the compiler and the runtime, for the design:
   thread can reach and takes no lock. Promoted objects lock: one byte beside the page's promotion
   bits; under it no user code, no raise or fault (a jump would leave it taken) and no other lock
   but the second of a two-object operation, in address order. Reads take it too in 0.3. The
-  containers and iterators give values instead of references into their storage (today
-  `list::operator[]`, `store`, `unchecked`, the iterators' `operator*` and `dict::operator[]`
-  return `T&`, and `lstmt.ml` stores through them), and generated code stores fields, globals and
+  containers and iterators give values instead of references into their storage (built: Lists,
+  builtins.md; host code still has `dict::find()`'s pointer, 5.2 B15), and generated code stores fields, globals and
   elements through the store entry and loads through the load check (today it assigns them
   directly). A bounds proof holds only for an object that has not escaped, or that is unpromoted
   when the loop starts and not published by it; a narrowed field is loaded once into a local.

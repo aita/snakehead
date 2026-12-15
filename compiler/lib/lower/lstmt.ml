@@ -257,14 +257,16 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
   | SetIndex (l, i, x) ->
     let pre, xks = seq_k fx sx [ (x, "", false); (l, "", false); (i, "", false) ] in
     let xs = List.map fst xks and ki = snd (List.nth xks 2) in
-    let cx = shaded_store x.ty (List.nth xs 0) in
-    (* a list's slot through store(): CPython's message for a store out of range *)
-    let target = match l.ty with
-      | TList _ when not (unchecked_index l i) -> C.Call (C.Dot (List.nth xs 1, "store"), [ List.nth xs 2 ])
-      | TList _ -> unchecked_at (List.nth xs 1) (List.nth xs 2) ki
-      | TByteArray -> C.Call (C.Dot (List.nth xs 1, "store"), [ List.nth xs 2 ])   (* range-checks the byte *)
-      | _ -> C.Index (List.nth xs 1, List.nth xs 2) in
-    split pre [ C.s (C.ExprS (C.Bin ("=", target, cx))) ]
+    let cv, cl, ci = (List.nth xs 0, List.nth xs 1, List.nth xs 2) in
+    (* a list's set(): CPython's message for a store out of range; a bytearray's checks the byte *)
+    let store = match l.ty with
+      | TList _ when not (unchecked_index l i) -> set_at cl ci cv
+      | TList _ -> set_unchecked_at cl ci ki cv
+      | TByteArray -> set_at cl ci cv
+      | _ ->
+        let cv = if holds_references x.ty then C.Call (C.Id "snakehead::shaded", [ cv ]) else cv in
+        C.ExprS (C.Bin ("=", C.Index (cl, ci), cv)) in
+    split pre [ C.s store ]
   | AugLocal (v, op, x) when v.vglobal <> None && holds_references v.vty ->
     (* a module variable holding references: the new value goes through the barrier, as a store does *)
     let reshade = C.s (C.ExprS (C.Bin ("=", C.Id (var_id v), C.Call (C.Id "snakehead::shaded", [ C.Id (var_id v) ])))) in
@@ -286,26 +288,34 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
        recorded as set (snakehead::touch_field) *)
     aug fx sx s (field_cpp ~update:true fx co obj f) target_h op x (pre @ pre' @ test) split
   | AugIndex (l, i, op, x) ->
-    let target_h = mk (Index (l, i)) x.ty s.sloc in
+    (* the target's type is the element's (a list element's `*=` is the list's own, in place),
+       not the value's *)
+    let elem = match l.ty with TList t -> t | TDict (_, v) -> v | TByteArray -> TInt | _ -> x.ty in
+    let target_h = mk (Index (l, i)) elem s.sloc in
     let key = u64_key l i in
     let i = Option.value key ~default:i in
     let pre, xs = seq_k fx sx [ (l, "", false); (i, "", false) ] in
     let (cl, kl), (ci, ki) = (List.nth xs 0, List.nth xs 1) in
-    let bytearray = l.ty = TByteArray in
+    (* a list's, a dict's and a bytearray's element is read, combined and stored back with
+       set(), as CPython's getitem and setitem: they name the container and the index twice *)
+    let by_value = key <> None || (match l.ty with TList _ | TDict _ | TByteArray -> true | _ -> false) in
     let pre', cl, ci =
-      if bytearray || aug_twice op target_h x then begin
+      if by_value || aug_twice op target_h x then begin
         let p1, cl = once fx l kl cl in
         let p2, ci = once fx i ki ci in
         (p1 @ p2, cl, ci)
       end else ([], cl, ci)
     in
-    let target =
-      if key <> None then C.Call (C.Id "snakehead::getitem_u64", [ cl; ci ])
-      else if bytearray then C.Call (C.Dot (cl, "store"), [ ci ])
-      else if unchecked_index l i then unchecked_at cl ci ki else C.Index (cl, ci) in
-    (* a bytearray's byte: read as an int, written back through store(), which checks the range *)
-    let read = if bytearray then Some (C.Index (cl, ci)) else None in
-    aug fx sx s ?read target target_h op x (pre @ pre') split
+    let unchecked = (match l.ty with TList _ -> unchecked_index l i | _ -> false) in
+    let read = if key <> None then C.Call (C.Id "snakehead::getitem_u64", [ cl; ci ])
+      else if unchecked then unchecked_at cl ci ki else C.Index (cl, ci) in
+    if by_value then begin
+      let write v =
+        if key <> None then C.ExprS (C.Call (C.Id "snakehead::setitem_u64", [ cl; ci; v ]))
+        else if unchecked then set_unchecked_at cl ci ki v
+        else set_at cl ci v in
+      aug fx sx s ~read ~write read target_h op x (pre @ pre') split
+    end else aug fx sx s read target_h op x (pre @ pre') split
   | Unpack (vs, x) ->
     let all_init = List.for_all (fun v -> Hashtbl.find_opt fx.place.decisions v.vid = Some (An.Init s.id)) vs && fx.gen = None in
     let pre, cx = match x.e with Call (c, a, o) -> lcall fx sx ~top:true x c a o | _ -> lexpr fx sx x in
@@ -551,8 +561,10 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
 
 (* x op= v, keeping Python's order: the target is read before the value is
    evaluated, which matters when the value writes the heap. *)
-and aug fx sx ?read (s : stmt) (target : C.expr) (target_h : expr) op (x : expr) pre_target split =
+and aug fx sx ?read ?write (s : stmt) (target : C.expr) (target_h : expr) op (x : expr) pre_target split =
   let source = Option.value read ~default:target in
+  (* the store of the new value: an assignment to the target, or a container's set() *)
+  let assign v = match write with Some w -> C.s (w v) | None -> C.s (C.ExprS (C.Bin ("=", target, v))) in
   let pre_v, cx =
     match x.e with
     | Call (c, args, order) when raises_call x ->
@@ -598,12 +610,14 @@ and aug fx sx ?read (s : stmt) (target : C.expr) (target_h : expr) op (x : expr)
   in
   if in_place then begin
     let update a = C.s (C.ExprS (C.Bin (binop_text op ^ "=", a, cx))) in
-    if reorder then begin
+    (* a container's element is stored back after it changes in place, as CPython's
+       __setitem__ follows __iadd__ *)
+    if reorder || write <> None then begin
       (* CPython: old = t; v; old.__ior__(v); t = old: the target, read first, updated, and stored back
          (the value's evaluation may have rebound it) *)
       let old = fresh fx "old" in
       split (pre_target @ [ C.s (C.Decl (cty target_h.ty, old, C.Eq source)) ] @ pre_v)
-        [ update (C.Id old); C.s (C.ExprS (C.Bin ("=", target, C.Id old))) ]
+        [ update (C.Id old); assign (C.Id old) ]
     end else split (pre_target @ pre_v) [ update source ]
   end else
   (* target = c, c an operation that may raise (Effects.arith_raises): the runtime function that
@@ -623,16 +637,16 @@ and aug fx sx ?read (s : stmt) (target : C.expr) (target_h : expr) op (x : expr)
   if reorder then begin
     let old = fresh fx "old" in
     split (pre_target @ [ C.s (C.Decl (cty target_h.ty, old, C.Eq source)) ] @ pre_v)
-      (store (combine (C.Id old) cx))
+      [ assign (combine (C.Id old) cx) ]
   end else begin
     match op with
-    | _ when fixed <> None -> split (pre_target @ pre_v) (store (combine source cx))
-    | _ when read <> None -> split (pre_target @ pre_v) (store (combine source cx))
+    | _ when fixed <> None -> split (pre_target @ pre_v) [ assign (combine source cx) ]
     | Syntax.Ast.Div when not (Semantic.Effects.nonzero x) ->
-      split (pre_target @ pre_v) (store (C.Call (C.Id "snakehead::div", [ target; cx ])))
+      split (pre_target @ pre_v) [ assign (C.Call (C.Id "snakehead::div", [ source; cx ])) ]
+    | _ when read <> None -> split (pre_target @ pre_v) [ assign (combine source cx) ]
     | Syntax.Ast.Add | Sub | Mult | Div when not (op = Div && target_h.ty = TInt) && not frozen ->
       split (pre_target @ pre_v) [ C.s (C.ExprS (C.Bin (binop_text op ^ "=", target, cx))) ]
-    | _ -> split (pre_target @ pre_v) (store (combine source cx))
+    | _ -> split (pre_target @ pre_v) [ assign (combine source cx) ]
   end
 
 and lblock fx sx (b : stmt list) = List.concat_map (lstmt fx sx) b

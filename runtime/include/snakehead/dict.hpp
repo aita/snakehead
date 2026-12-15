@@ -182,9 +182,9 @@ public:
 
     Int size() const { return o_->table.used; }
 
-    // d[key]: a KeyError fault when absent. The reference lasts until the next
-    // insertion of a new key.
-    SNAKEHEAD_INLINE V& operator[](const K& key) const
+    // d[key]: a KeyError fault when absent. A value, not a reference into the table, which an
+    // insertion (another thread's too, SPEC.md 5.3 T7) may move.
+    SNAKEHEAD_INLINE V operator[](const K& key) const
     {
         check_key(key);
         const std::int64_t at = o_->table.find(key);
@@ -1283,11 +1283,19 @@ SNAKEHEAD_INLINE void discard_u64(const set<T>& s, std::uint64_t m)
         s.discard(static_cast<std::int64_t>(m));
 }
 template <class K, class V>
-SNAKEHEAD_INLINE V& getitem_u64(const dict<K, V>& d, std::uint64_t m)
+SNAKEHEAD_INLINE V getitem_u64(const dict<K, V>& d, std::uint64_t m)
 {
     if (m > detail::int_max_u64) [[unlikely]]
         detail::fault_key_u64(m);
     return d[static_cast<std::int64_t>(m)];
+}
+// d[m] = v of a key read as a u64 that d[m] found (an augmented assignment's store)
+template <class K, class V>
+SNAKEHEAD_INLINE void setitem_u64(const dict<K, V>& d, std::uint64_t m, std::type_identity_t<V> value)
+{
+    if (m > detail::int_max_u64) [[unlikely]]
+        detail::fault_key_u64(m);
+    d.set(static_cast<std::int64_t>(m), std::move(value));
 }
 template <class K, class V>
 SNAKEHEAD_INLINE void delitem_u64(const dict<K, V>& d, std::uint64_t m)

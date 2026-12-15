@@ -172,7 +172,10 @@ void snk_h_top()
     snakehead::print(::snk::set_aug_in_place::al.sorted());
     ::snk::set_aug_in_place::ls = snakehead::shaded(snakehead::list<snakehead::set<snakehead::Int>>{snakehead::set<snakehead::Int>{1},
                                                                                                     snakehead::set<snakehead::Int>{2}});
-    ::snk::set_aug_in_place::ls[0] |= snakehead::set<snakehead::Int>{7};
+    // L39: ls[0] |= {7}
+    snakehead::set<snakehead::Int> old_1 = ::snk::set_aug_in_place::ls[0];
+    old_1 |= snakehead::set<snakehead::Int>{7};
+    ::snk::set_aug_in_place::ls.set(0, old_1);
     snakehead::print(::snk::set_aug_in_place::ls[0].sorted());
     // L43: f: frozenset[int] = frozenset({1, 2})
     snakehead::frozenset<snakehead::Int> tmp_1 = snakehead::frozenset_of(snakehead::set<snakehead::Int>{1,
@@ -240,49 +243,61 @@ void snk_h_top()
     SNK_CHECK(105);
     ::snk::set_aug_in_place::old_s = snakehead::shaded(::snk::set_aug_in_place::box->s);
     // L124: box.s |= rebind_set(box)
-    snakehead::set<snakehead::Int> old_1 = ::snk::set_aug_in_place::box->s;
+    snakehead::set<snakehead::Int> old_2 = ::snk::set_aug_in_place::box->s;
     snakehead::set<snakehead::Int> rebind_set_1 = ::snk::set_aug_in_place::rebind_set(::snk::set_aug_in_place::box);
     SNK_CHECK(124);
-    old_1 |= rebind_set_1;
-    ::snk::set_aug_in_place::box->s = old_1;
+    old_2 |= rebind_set_1;
+    ::snk::set_aug_in_place::box->s = old_2;
     snakehead::print(::snk::set_aug_in_place::box->s.sorted(),
                      ::snk::set_aug_in_place::old_s.sorted());
     ::snk::set_aug_in_place::old_items = snakehead::shaded(::snk::set_aug_in_place::box->items);
     // L127: box.items += rebind_list(box)
-    snakehead::list<snakehead::Int> old_2 = ::snk::set_aug_in_place::box->items;
+    snakehead::list<snakehead::Int> old_3 = ::snk::set_aug_in_place::box->items;
     snakehead::list<snakehead::Int> rebind_list_1 = ::snk::set_aug_in_place::rebind_list(::snk::set_aug_in_place::box);
     SNK_CHECK(127);
-    old_2 += rebind_list_1;
-    ::snk::set_aug_in_place::box->items = old_2;
+    old_3 += rebind_list_1;
+    ::snk::set_aug_in_place::box->items = old_3;
     snakehead::print(::snk::set_aug_in_place::box->items, ::snk::set_aug_in_place::old_items);
     ::snk::set_aug_in_place::old_items = snakehead::shaded(::snk::set_aug_in_place::box->items);
     // L130: box.items *= len(rebind_list(box))
-    snakehead::list<snakehead::Int> old_3 = ::snk::set_aug_in_place::box->items;
+    snakehead::list<snakehead::Int> old_4 = ::snk::set_aug_in_place::box->items;
     snakehead::list<snakehead::Int> rebind_list_2 = ::snk::set_aug_in_place::rebind_list(::snk::set_aug_in_place::box);
     SNK_CHECK(130);
-    old_3 *= snakehead::len(rebind_list_2);
-    ::snk::set_aug_in_place::box->items = old_3;
+    old_4 *= snakehead::len(rebind_list_2);
+    ::snk::set_aug_in_place::box->items = old_4;
     snakehead::print(::snk::set_aug_in_place::box->items, ::snk::set_aug_in_place::old_items);
     ::snk::set_aug_in_place::old_d = snakehead::shaded(::snk::set_aug_in_place::box->d);
     // L133: box.d |= rebind_dict(box)
-    snakehead::dict<snakehead::str, snakehead::Int> old_4 = ::snk::set_aug_in_place::box->d;
+    snakehead::dict<snakehead::str, snakehead::Int> old_5 = ::snk::set_aug_in_place::box->d;
     snakehead::dict<snakehead::str, snakehead::Int> rebind_dict_1 = ::snk::set_aug_in_place::rebind_dict(::snk::set_aug_in_place::box);
     SNK_CHECK(133);
-    old_4 |= rebind_dict_1;
-    ::snk::set_aug_in_place::box->d = old_4;
+    old_5 |= rebind_dict_1;
+    ::snk::set_aug_in_place::box->d = old_5;
     snakehead::print(snakehead::sorted(::snk::set_aug_in_place::box->d.items_view().list(), false),
                      snakehead::sorted(::snk::set_aug_in_place::old_d.items_view().list(), false));
     ::snk::set_aug_in_place::rows = snakehead::shaded(snakehead::list<snakehead::list<snakehead::Int>>{snakehead::list<snakehead::Int>{1},
                                                                                                        snakehead::list<snakehead::Int>{2}});
     ::snk::set_aug_in_place::row0 = snakehead::shaded(::snk::set_aug_in_place::rows[0]);
-    ::snk::set_aug_in_place::rows[0] += snakehead::list<snakehead::Int>{9};
-    ::snk::set_aug_in_place::rows[1] *= 2;
+    // L139: rows[0] += [9]
+    snakehead::list<snakehead::Int> old_6 = ::snk::set_aug_in_place::rows[0];
+    old_6 += snakehead::list<snakehead::Int>{9};
+    ::snk::set_aug_in_place::rows.set(0, old_6);
+    // L140: rows[1] *= 2
+    snakehead::list<snakehead::Int> old_7 = ::snk::set_aug_in_place::rows[1];
+    old_7 *= 2;
+    ::snk::set_aug_in_place::rows.set(1, old_7);
     snakehead::print(::snk::set_aug_in_place::rows, ::snk::set_aug_in_place::row0);
     ::snk::set_aug_in_place::dd = snakehead::shaded(snakehead::dict<snakehead::str,
                                                     snakehead::set<snakehead::Int>>{{"k", snakehead::set<snakehead::Int>{1}}});
     ::snk::set_aug_in_place::ks = snakehead::shaded(::snk::set_aug_in_place::dd["k"]);
-    ::snk::set_aug_in_place::dd["k"] |= snakehead::set<snakehead::Int>{2};
-    ::snk::set_aug_in_place::dd["k"] -= snakehead::set<snakehead::Int>{1};
+    // L144: dd["k"] |= {2}
+    snakehead::set<snakehead::Int> old_8 = ::snk::set_aug_in_place::dd["k"];
+    old_8 |= snakehead::set<snakehead::Int>{2};
+    ::snk::set_aug_in_place::dd.set("k", old_8);
+    // L145: dd["k"] -= {1}
+    snakehead::set<snakehead::Int> old_9 = ::snk::set_aug_in_place::dd["k"];
+    old_9 -= snakehead::set<snakehead::Int>{1};
+    ::snk::set_aug_in_place::dd.set("k", old_9);
     snakehead::print(::snk::set_aug_in_place::ks.sorted(),
                      ::snk::set_aug_in_place::dd["k"].sorted());
     ::snk::set_aug_in_place::base = snakehead::shaded(snakehead::dict<snakehead::str,

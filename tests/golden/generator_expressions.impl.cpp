@@ -252,7 +252,7 @@ bool summer::snk_h_step(snakehead::Int& out)
             return snakehead::raised_out(this);
         }
         current_2 += sent_7;
-        operand_3.store(0) = snakehead::shaded(current_2);
+        operand_3.set(0, current_2);
         snakehead::print("box", box->n, box->items);
         // L57: yield 8)}"
         out = 8;
@@ -918,7 +918,7 @@ void main()
     snakehead::Int tmp_8 = snakehead::send(g, 3);
     SNK_CHECK(118);
     snakehead::print(tmp_8);
-    box->items.store(0) = 500;
+    box->items.set(0, 500);
     // L120: print(g.send(9))
     snakehead::Int tmp_9 = snakehead::send(g, 9);
     SNK_CHECK(120);

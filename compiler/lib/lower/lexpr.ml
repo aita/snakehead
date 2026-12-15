@@ -253,8 +253,14 @@ let u64_key (l : expr) (i : expr) =
 let unchecked_index (l : expr) (_ : expr) = An.unchecked l
 
 (* xs.unchecked(i) takes a std::int64_t: a snakehead::Int index (i + 1) gives its value. *)
-let unchecked_at (cl : C.expr) (ci : C.expr) k =
-  C.Call (C.Dot (cl, "unchecked"), [ (if k = KInt then C.Call (C.Dot (ci, "value"), []) else ci) ])
+let unchecked_arg (ci : C.expr) k = if k = KInt then C.Call (C.Dot (ci, "value"), []) else ci
+let unchecked_at (cl : C.expr) (ci : C.expr) k = C.Call (C.Dot (cl, "unchecked"), [ unchecked_arg ci k ])
+
+(* xs[i] = v as a call: containers take values, never give references into their storage
+   (SPEC.md 5.3 T7). set() and set_unchecked() run the write barrier themselves. *)
+let set_at (cl : C.expr) (ci : C.expr) (cv : C.expr) = C.ExprS (C.Call (C.Dot (cl, "set"), [ ci; cv ]))
+let set_unchecked_at (cl : C.expr) (ci : C.expr) k (cv : C.expr) =
+  C.ExprS (C.Call (C.Dot (cl, "set_unchecked"), [ unchecked_arg ci k; cv ]))
 
 (* A temporary's name for a call's value. *)
 let callee_name = function

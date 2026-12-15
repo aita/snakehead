@@ -140,9 +140,11 @@ void keys()
              snakehead::str>{std::pair<snakehead::Int, snakehead::Int>{1, 2}, "a"}, 5);
     grid.set(std::pair<std::pair<snakehead::Int, snakehead::Int>,
              snakehead::str>{std::pair<snakehead::Int, snakehead::Int>{1, 2}, "b"}, 6);
-    grid[std::pair<std::pair<snakehead::Int, snakehead::Int>, snakehead::str>{std::pair<snakehead::Int,
-                                                                              snakehead::Int>{1, 2},
-                                                                              "a"}] += 10;
+    // L75: grid[((1, 2), "a")] += 10
+    std::pair<std::pair<snakehead::Int, snakehead::Int>, snakehead::str> target_1 = std::pair<std::pair<snakehead::Int, snakehead::Int>, snakehead::str>{std::pair<snakehead::Int,
+                                                                                                                                                         snakehead::Int>{1, 2},
+                                                                                                                                                         "a"};
+    grid.set(target_1, grid[target_1] + 10);
     snakehead::print(grid,
                      grid.contains(std::pair<std::pair<snakehead::Int, snakehead::Int>, snakehead::str>{std::pair<snakehead::Int, snakehead::Int>{1, 2}, "a"}),
                      grid.contains(std::pair<std::pair<snakehead::Int, snakehead::Int>, snakehead::str>{std::pair<snakehead::Int, snakehead::Int>{2, 1}, "a"}));

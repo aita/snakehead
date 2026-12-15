@@ -175,7 +175,7 @@ snakehead::str anything(snakehead::list<snakehead::Int> xs)
     bool returning = false;
     snakehead::try_(
         [&] {
-            xs.store(10) = 1;
+            xs.set(10, 1);
         },
         snakehead::quiet(snakehead::except<snakehead::BaseException>([&](snakehead::BaseException*) {
             result = "bare";

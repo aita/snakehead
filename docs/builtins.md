@@ -195,6 +195,14 @@ strs and bools sorts in CPython's order. `remove`, `index` and `count` on datacl
 A list of bools keeps its elements in a struct of one bool: `std::vector<bool>` packs them into
 bits that no `bool&` can refer to.
 
+**Elements are values** (SPEC.md 5.3 T7): `xs[i]`, `xs.unchecked(i)`, a tuple's `t[i]`, a
+dict's `d[k]` (and `getitem_u64`) and a list's iterator give the element by value, never a
+reference into the storage, which a resize or a `pop` would leave pointing at a stale slot.
+`xs[i] = v` is `xs.set(i, v)` (`set_unchecked(i, v)` for a proven index), which runs the write
+barrier itself; `xs[i] op= v` reads, combines and stores back with `set()`, as CPython's
+`__getitem__` and `__setitem__` do (`d[k] op= v` looks the key up twice, as CPython does), the
+container and the index evaluated once (`Lstmt`, `AugIndex`).
+
 **Range proofs** (R1, R2, `Analysis.prove_indices`). `xs[e]` on a local list (or str)
 compiles to `xs.unchecked(e)`, without the bounds check and the negative wrap, where `e >= 0`
 and `e <= len(xs) - 1` are proven wherever it runs; every other index keeps its check, and its
@@ -311,9 +319,9 @@ handle). A `bytearray` is a growable buffer held by reference (`snakehead::ByteA
   SipHash13 of the bytes, so `hash(b"abc")` equals CPython's under `PYTHONHASHSEED=0`; a bytearray
   is unhashable, an error), `repr`, `str` and `print` (`b'...'`, `bytearray(b'...')`, quotes
   chosen as CPython chooses them), `!r` and `{}` in f-strings, `list(b)`.
-- **bytearray changes**: item assignment (`store()`: an int outside `range(256)` is the ValueError
+- **bytearray changes**: item assignment (`set()`: an int outside `range(256)` is the ValueError
   `byte must be in range(0, 256)`, the index CPython's IndexError), `ba[i] += n` (read as an int,
-  written back through the same check: a byte does not wrap), slice assignment with or without a
+  written back through the same `set()`: a byte does not wrap), slice assignment with or without a
   step (an extended slice of another length is CPython's ValueError), `del ba[i]`, `del ba[a:b:c]`,
   `append`, `extend` (a bytes, a bytearray or a list of ints), `pop`, `insert` (clamped, as
   CPython clamps it), `remove`, `clear`, `reverse`, `copy`, `+=` and `*=` in place. On a `bytes`
@@ -644,7 +652,7 @@ checks it. A value of one is stored in its width:
   `pop_u64`, `count_u64`, `index_u64`, `remove_u64`, `discard_u64`): above 2**63 - 1 no int
   of a list, set or dict equals it, so `m in xs` is False, `d.get(m, v)` is v and `d[m]` a
   KeyError, as in CPython. `d[m]` stays an `Index` in the HIR, so `d[m] op= v` and `del d[m]`
-  take a u64 key too (`Lexpr.u64_key` lowers it to `getitem_u64`, `del` to `delitem_u64`);
+  take a u64 key too (`Lexpr.u64_key` lowers it to `getitem_u64`, the store of `d[m] op= v` to `setitem_u64`, `del` to `delitem_u64`);
   `d[m] = v` stores the key and asks for `int(m)`. Taken as an index (`xs.pop(m)`, `xs.insert(m, v)`, `xs[m]`,
   `s.zfill(m)`), one above 2**63 - 1 is an OverflowError fault, where CPython raises
   IndexError or OverflowError;

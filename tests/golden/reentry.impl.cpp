@@ -63,7 +63,10 @@ void Mover::on_bounce()
     SNK_FRAME(void);
     SNK_ENTER();
     hits += 1;
-    slots[hits] += 1;
+    // L32: self.slots[self.hits] += 1
+    snakehead::list<snakehead::Int> target_1 = slots;
+    snakehead::Int target_2 = hits;
+    target_1.set(target_2, target_1[target_2] + 1);
 }
 
 void Mover::trace_fields(snakehead::Tracer& t) const

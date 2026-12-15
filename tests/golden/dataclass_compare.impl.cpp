@@ -435,7 +435,7 @@ void main()
     snakehead::print(snakehead::len(seen), seen[Cell{0, 0, 0}], seen.contains(Cell{1, 2, 9}), seen);
     snakehead::dict<Move, snakehead::Int> moves = snakehead::dict<Move, snakehead::Int>{{Move{Cell{0, 0, 0}, Cell{0, 1, 0}},
                                                                                          1}};
-    moves[Move{Cell{0, 0, 5}, Cell{0, 1, 0}}] += 1;
+    moves.set(Move{Cell{0, 0, 5}, Cell{0, 1, 0}}, moves[Move{Cell{0, 0, 5}, Cell{0, 1, 0}}] + 1);
     snakehead::print(moves, moves.contains(Move{Cell{1, 1, 0}, Cell{0, 0, 0}}));
     snakehead::set<Tag*> tags = snakehead::set<Tag*>{snakehead::init(snakehead::make<Tag>(), "a", "red", 0),
                                                      snakehead::init(snakehead::make<Tag>(), "a", "blue", 0),

@@ -418,7 +418,7 @@ void main()
     a->add(snakehead::init(snakehead::make<Item>(), "rope", Kind::TOOL, 1.0));
     SNK_CHECK(112);
     a->items[0]->weight = 2.5;
-    a->slots.store(0) = 5;
+    a->slots.set(0, 5);
     a->tags.add("red");
     a->counts.set("rope", 1);
     snakehead::print(a->items, b->items, a->slots, b->slots, a->tags.sorted(), b->tags.sorted(),

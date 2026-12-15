@@ -137,7 +137,7 @@ void main()
     snakehead::print(m->x + 0.0, m->y * 1.0, m->vx * 1.0);
     snakehead::list<double> xs{1.0, 2.5, 3.0};
     xs.append(4.0);
-    xs.store(0) = 7.0;
+    xs.set(0, 7.0);
     // L49: print(sum(xs, 0.0), [v * 1.0 for v in xs])
     double snk_u = snakehead::list_fsum(xs, 0.0);
     snakehead::list<double> snk_h_comp_49_24;

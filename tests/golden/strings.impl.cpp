@@ -102,7 +102,7 @@ void main()
     acc *= 2;
     snakehead::dict<snakehead::str, snakehead::str> tags = snakehead::dict<snakehead::str, snakehead::str>{{"k",
                                                                                                             "x"}};
-    tags["k"] += "y";
+    tags.set("k", tags["k"] + "y");
     snakehead::print(acc, tags);
     snakehead::print(nullptr, "None", "None", snakehead::format("<", nullptr, ">"),
                      snakehead::str(repr_text(snakehead::list<snakehead::Int>{1, 2})),

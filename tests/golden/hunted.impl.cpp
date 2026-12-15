@@ -528,7 +528,7 @@ void flag_updates()
     o->p = o->p | Perm::W;
     // L115: o.all[1] ^= Perm.W | Perm.X
     snakehead::list<Perm> target_1 = o->all;
-    target_1[1] = target_1[1] ^ (Perm::W | Perm::X);
+    target_1.set(1, target_1[1] ^ (Perm::W | Perm::X));
     Bits g = Bits::ONE;
     g = g | Bits::TWO;
     // L118: g |= 4
