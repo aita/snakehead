@@ -27,7 +27,7 @@ get_filename_component(RUNTIME ${MCU}/.. ABSOLUTE)
 set(SNAKEHEAD_GEN "" CACHE PATH "the C++ of a program (snakehead cpp); empty: the register VM")
 set(SNAKEHEAD_ARENA "" CACHE STRING "the collector's arena in bytes (empty: the default)")
 
-file(GLOB runtime_sources ${RUNTIME}/src/*.cpp)
+file(GLOB runtime_sources CONFIGURE_DEPENDS ${RUNTIME}/src/*.cpp)
 set(sources ${runtime_sources} ${RUNTIME}/src/gc/mini.cpp ${MCU}/freertos/snakehead_freertos.cpp board.c)
 if (SNAKEHEAD_GEN)
     file(GLOB gen_sources ${SNAKEHEAD_GEN}/*.cpp)

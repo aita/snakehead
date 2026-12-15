@@ -1,0 +1,303 @@
+(* SPDX-License-Identifier: MIT *)
+(* Dynamic code (docs/design/microcontroller.md, 9.8). A module that says `# snakehead: dynamic`
+   on a line of its own near its top, or the REPL's program, is rewritten before it is checked so
+   that every name it leaves unannotated is an Any; the checker then lets an Any of such a module
+   be used without narrowing, each use a dynamic operation (Hir.Dyn) that only the register VM
+   runs. Annotated names keep their types and stay as checked as in any module.
+
+   The rewrite:
+   - a parameter without an annotation: `: Any` (a method's self excepted); a function without a
+     return annotation: `-> Any`, or `-> None` for __init__ and the protocol's type for the
+     dunders whose result Snakehead types (__str__, __repr__: str; __len__, __hash__: int;
+     __bool__ and the comparisons: bool);
+   - each local a function assigns (not a parameter, a global, a nonlocal, a name it annotates,
+     a function, a class or an import): `x: Any = None` first thing in its body;
+   - each global the module's top level assigns without an annotation: `x: Any = None` before the
+     module's first statement that is not a docstring or an import;
+   - a for loop's targets: a hidden name each, the variables assigned from them first thing in
+     the body, so that a typed iterable (a range) still runs typed;
+   - in a class's __init__, `self.x = v`, the first for each x the class does not annotate:
+     `self.x: Any = v`.
+   A variable read before it is assigned holds None, where CPython raises UnboundLocalError or
+   NameError. *)
+open Syntax
+module A = Ast
+
+let marker = "# snakehead: dynamic"
+
+(* Files that are dynamic code without the marker: the REPL's program (compiler/bin/vm_cmd.ml) *)
+let forced : string list ref = ref []
+
+(* The marker on a line of its own among the first ten. *)
+let is_dynamic_source (src : string) =
+  let rec scan n = function
+    | [] -> false
+    | _ when n >= 10 -> false
+    | l :: rest -> String.trim l = marker || scan (n + 1) rest in
+  scan 0 (String.split_on_char '\n' src)
+
+let any_ann loc = A.mk (A.Name "Any") loc
+let none loc = A.mk (A.Constant A.None_) loc
+
+(* The names a target binds (x, a.b no, (x, y), [x, *y]). *)
+let rec target_names (e : A.expr) =
+  match e.desc with
+  | A.Name n -> [ n ]
+  | A.Tuple xs | A.List xs -> List.concat_map target_names xs
+  | A.Starred x -> target_names x
+  | _ -> []
+
+(* The names an expression binds with `:=` outside comprehensions' own scopes (a walrus inside a
+   comprehension binds in the function, as in Python). *)
+let rec walrus_names (e : A.expr) =
+  let sub = List.concat_map walrus_names in
+  match e.desc with
+  | A.NamedExpr (t, v) -> target_names t @ walrus_names v
+  | A.Lambda _ -> []
+  | A.BoolOp (_, xs) | A.List xs | A.Tuple xs | A.Set xs | A.JoinedStr xs -> sub xs
+  | A.BinOp (a, _, b) -> sub [ a; b ]
+  | A.UnaryOp (_, a) | A.Starred a | A.Await a | A.YieldFrom a | A.Attribute (a, _) -> walrus_names a
+  | A.Yield a -> (match a with Some a -> walrus_names a | None -> [])
+  | A.IfExp (a, b, c) -> sub [ a; b; c ]
+  | A.Dict (ks, vs) -> sub (List.filter_map Fun.id ks @ vs)
+  | A.ListComp (x, cs) | A.SetComp (x, cs) | A.GeneratorExp (x, cs) ->
+    walrus_names x @ List.concat_map (fun (c : A.comprehension) -> sub (c.iter :: c.ifs)) cs
+  | A.DictComp (k, v, cs) -> sub [ k; v ] @ List.concat_map (fun (c : A.comprehension) -> sub (c.iter :: c.ifs)) cs
+  | A.Compare (a, _, bs) -> sub (a :: bs)
+  | A.Call (f, args, kws) -> sub (f :: args @ List.map (fun (k : A.keyword) -> k.value) kws)
+  | A.FormattedValue (a, _, s) -> walrus_names a @ (match s with Some s -> walrus_names s | None -> [])
+  | A.Subscript (a, b) -> sub [ a; b ]
+  | A.Slice (a, b, c) -> sub (List.filter_map Fun.id [ a; b; c ])
+  | A.Constant _ | A.Name _ -> []
+
+(* What a block assigns, what it annotates, and what it declares global or nonlocal or binds
+   otherwise (def, class, import, except ... as): not entering nested functions or classes. *)
+type scan = { mutable assigned : string list; mutable kept : string list }
+
+let rec scan_block (sc : scan) (body : A.stmt list) = List.iter (scan_stmt sc) body
+
+and scan_stmt sc (s : A.stmt) =
+  let assign ns = sc.assigned <- sc.assigned @ List.filter (fun n -> not (List.mem n sc.assigned)) ns in
+  let keep ns = sc.kept <- ns @ sc.kept in
+  let exprs es = List.iter (fun e -> assign (walrus_names e)) es in
+  match s.s with
+  | A.FunctionDef f -> keep [ f.fname ]
+  | A.ClassDef c -> keep [ c.cname ]
+  | A.Assign (ts, v) -> List.iter (fun t -> assign (target_names t)) ts; exprs [ v ]
+  | A.AugAssign (t, _, v) -> assign (target_names t); exprs [ v ]
+  | A.AnnAssign (t, _, v, _) -> keep (target_names t); exprs (Option.to_list v)
+  | A.For (t, it, body, orelse) -> assign (target_names t); exprs [ it ]; scan_block sc body; scan_block sc orelse
+  | A.While (c, body, orelse) -> exprs [ c ]; scan_block sc body; scan_block sc orelse
+  | A.If (c, a, b) -> exprs [ c ]; scan_block sc a; scan_block sc b
+  | A.With (items, body) ->
+    List.iter (fun (w : A.withitem) ->
+        exprs [ w.context_expr ];
+        Option.iter (fun t -> assign (target_names t)) w.optional_vars) items;
+    scan_block sc body
+  | A.Try (body, handlers, orelse, final) ->
+    scan_block sc body;
+    List.iter (fun (h : A.handler) -> Option.iter (fun n -> keep [ n ]) h.hname; scan_block sc h.hbody) handlers;
+    scan_block sc orelse;
+    scan_block sc final
+  | A.Import aliases ->
+    keep (List.map (fun (a : A.alias) ->
+        match a.asname with Some n -> n | None -> List.hd (String.split_on_char '.' a.aname)) aliases)
+  | A.ImportFrom (_, aliases, _) -> keep (List.map (fun (a : A.alias) -> Option.value a.asname ~default:a.aname) aliases)
+  | A.Global ns | A.Nonlocal ns -> keep ns
+  | A.Match (subject, cases) ->
+    exprs [ subject ];
+    List.iter (fun (c : A.match_case) -> scan_block sc c.mbody) cases
+  | A.Return e -> exprs (Option.to_list e)
+  | A.Expr e -> exprs [ e ]
+  | A.Raise (a, b) -> exprs (Option.to_list a @ Option.to_list b)
+  | A.Assert (a, b) -> exprs (a :: Option.to_list b)
+  | A.Delete _ | A.Pass | A.Break | A.Continue -> ()
+
+(* The variables to declare as Any: assigned, and not kept otherwise. *)
+let to_declare ~params body =
+  let sc = { assigned = []; kept = params } in
+  scan_block sc body;
+  List.filter (fun n -> not (List.mem n sc.kept)) sc.assigned
+
+let declaration loc n = { A.s = A.AnnAssign (A.mk (A.Name n) loc, any_ann loc, Some (none loc), true); sloc = loc }
+
+(* A for loop's targets through hidden names: `for x in it` is `for _dyn_x_L_C in it: x =
+   _dyn_x_L_C; ...`, when x is one of [declared]. *)
+let rec loops declared (body : A.stmt list) : A.stmt list = List.map (loop_stmt declared) body
+
+and loop_stmt declared (s : A.stmt) : A.stmt =
+  let sub = loops declared in
+  match s.s with
+  | A.For (t, it, body, orelse) ->
+    let names = target_names t in
+    let body = sub body and orelse = sub orelse in
+    if not (List.exists (fun n -> List.mem n declared) names) then { s with s = A.For (t, it, body, orelse) }
+    else begin
+      let hidden n = Printf.sprintf "_dyn_%s_%d_%d" n s.sloc.line s.sloc.col in
+      let rec rename (e : A.expr) =
+        match e.desc with
+        | A.Name n when List.mem n declared -> { e with desc = A.Name (hidden n) }
+        | A.Tuple xs -> { e with desc = A.Tuple (List.map rename xs) }
+        | A.List xs -> { e with desc = A.List (List.map rename xs) }
+        | A.Starred x -> { e with desc = A.Starred (rename x) }
+        | _ -> e in
+      let sets = List.filter_map (fun n ->
+          if List.mem n declared then
+            Some { A.s = A.Assign ([ A.mk (A.Name n) t.loc ], A.mk (A.Name (hidden n)) t.loc); sloc = t.loc }
+          else None) names in
+      { s with s = A.For (rename t, it, sets @ body, orelse) }
+    end
+  | A.While (c, body, orelse) -> { s with s = A.While (c, sub body, sub orelse) }
+  | A.If (c, a, b) -> { s with s = A.If (c, sub a, sub b) }
+  | A.With (items, body) -> { s with s = A.With (items, sub body) }
+  | A.Try (body, handlers, orelse, final) ->
+    { s with s = A.Try (sub body, List.map (fun (h : A.handler) -> { h with hbody = sub h.hbody }) handlers, sub orelse, sub final) }
+  | A.Match (subject, cases) -> { s with s = A.Match (subject, List.map (fun (c : A.match_case) -> { c with mbody = sub c.mbody }) cases) }
+  | _ -> s
+
+let dunder_ret = function
+  | "__init__" | "__post_init__" | "__setattr__" | "__delattr__" | "__setitem__" | "__delitem__" -> Some "None"
+  | "__str__" | "__repr__" | "__format__" -> Some "str"
+  | "__len__" | "__hash__" | "__index__" | "__int__" -> Some "int"
+  | "__bool__" | "__eq__" | "__ne__" | "__lt__" | "__le__" | "__gt__" | "__ge__" | "__contains__" -> Some "bool"
+  | "__float__" -> Some "float"
+  | _ -> None
+
+(* `self.x = v` in __init__: `self.x: Any = v`, the first for each x not in [annotated]. *)
+let fields annotated (body : A.stmt list) =
+  let seen = ref annotated in
+  let rec block b = List.map stmt b
+  and stmt (s : A.stmt) =
+    match s.s with
+    | A.Assign ([ ({ desc = A.Attribute ({ desc = A.Name "self"; _ }, x); _ } as t) ], v) when not (List.mem x !seen) ->
+      seen := x :: !seen;
+      { s with s = A.AnnAssign (t, any_ann t.loc, Some v, false) }
+    | A.If (c, a, b) -> { s with s = A.If (c, block a, block b) }
+    | A.For (t, it, a, b) -> { s with s = A.For (t, it, block a, block b) }
+    | A.While (c, a, b) -> { s with s = A.While (c, block a, block b) }
+    | A.With (items, a) -> { s with s = A.With (items, block a) }
+    | A.Try (a, hs, b, c) -> { s with s = A.Try (block a, List.map (fun (h : A.handler) -> { h with hbody = block h.hbody }) hs, block b, block c) }
+    | _ -> s in
+  block body
+
+(* Whether a body returns a value or yields (not looking into nested functions and classes);
+   with [~only_yield], whether it yields *)
+let rec returns_value ?(only_yield = false) (body : A.stmt list) = List.exists (stmt_returns ~only_yield) body
+
+and stmt_returns ~only_yield (s : A.stmt) =
+  let returns_value = returns_value ~only_yield in
+  let rec yields (e : A.expr) =
+    match e.desc with
+    | A.Yield _ | A.YieldFrom _ | A.Await _ -> true
+    | A.Lambda _ | A.ListComp _ | A.SetComp _ | A.DictComp _ | A.GeneratorExp _ -> false
+    | A.BinOp (a, _, b) -> yields a || yields b
+    | A.Call (f, args, kws) -> List.exists yields (f :: args @ List.map (fun (k : A.keyword) -> k.value) kws)
+    | A.NamedExpr (_, v) | A.UnaryOp (_, v) | A.Attribute (v, _) | A.Starred v -> yields v
+    | A.Tuple xs | A.List xs | A.BoolOp (_, xs) -> List.exists yields xs
+    | A.Compare (a, _, bs) -> List.exists yields (a :: bs)
+    | A.IfExp (a, b, c) -> List.exists yields [ a; b; c ]
+    | A.Subscript (a, b) -> yields a || yields b
+    | _ -> false in
+  match s.s with
+  | A.Return (Some _) -> not only_yield
+  | A.Expr e | A.Assign (_, e) | A.AugAssign (_, _, e) -> yields e
+  | A.AnnAssign (_, _, Some e, _) -> yields e
+  | A.For (_, it, a, b) -> yields it || returns_value a || returns_value b
+  | A.While (c, a, b) -> yields c || returns_value a || returns_value b
+  | A.If (c, a, b) -> yields c || returns_value a || returns_value b
+  | A.With (_, a) -> returns_value a
+  | A.Try (a, hs, b, c) -> returns_value a || List.exists (fun (h : A.handler) -> returns_value h.hbody) hs || returns_value b || returns_value c
+  | A.Match (_, cases) -> List.exists (fun (c : A.match_case) -> returns_value c.mbody) cases
+  | _ -> false
+
+let rec func ~is_method ~class_fields (f : A.funcdef) : A.funcdef =
+  let ann (x : A.arg) = match x.annotation with Some _ -> x | None -> { x with annotation = Some (any_ann x.aloc) } in
+  let a = f.fargs in
+  let posonly, args =
+    match (is_method, a.posonlyargs, a.args) with
+    | true, self :: rest, args -> (self :: List.map ann rest, List.map ann args)
+    | true, [], self :: rest -> ([], self :: List.map ann rest)
+    | _ -> (List.map ann a.posonlyargs, List.map ann a.args) in
+  let fargs = { a with posonlyargs = posonly; args; vararg = Option.map ann a.vararg; kwonlyargs = List.map ann a.kwonlyargs;
+                       kwarg = Option.map ann a.kwarg } in
+  let returns = match f.returns with
+    | Some r -> Some r
+    | None ->
+      let loc = { A.no_loc with line = 0 } in
+      let t = match (if is_method then dunder_ret f.fname else None) with
+        | Some t -> t
+        | None -> if returns_value ~only_yield:true f.body then "Iterator" else if returns_value f.body then "Any" else "None" in
+      Some (match t with
+          | "None" -> none loc
+          | "Iterator" -> A.mk (A.Subscript (A.mk (A.Name "Iterator") loc, any_ann loc)) loc   (* a generator *)
+          | t -> A.mk (A.Name t) loc) in
+  let params = List.map (fun (x : A.arg) -> x.name) (fargs.posonlyargs @ fargs.args @ fargs.kwonlyargs)
+               @ List.map (fun (x : A.arg) -> x.name) (Option.to_list fargs.vararg @ Option.to_list fargs.kwarg) in
+  let declared = to_declare ~params f.body in
+  let body = loops declared (nested f.body) in
+  let body = if is_method && f.fname = "__init__" then fields class_fields body else body in
+  let decls = List.map (fun n ->
+      let loc = match f.body with s :: _ -> s.sloc | [] -> A.no_loc in
+      declaration loc n) declared in
+  { f with fargs; returns; body = decls @ body }
+
+(* the functions and classes inside a block *)
+and nested (body : A.stmt list) = List.map nested_stmt body
+
+and nested_stmt (s : A.stmt) =
+  match s.s with
+  | A.FunctionDef f -> { s with s = A.FunctionDef (func ~is_method:false ~class_fields:[] f) }
+  | A.ClassDef c -> { s with s = A.ClassDef (cls c) }
+  | A.If (c, a, b) -> { s with s = A.If (c, nested a, nested b) }
+  | A.For (t, it, a, b) -> { s with s = A.For (t, it, nested a, nested b) }
+  | A.While (c, a, b) -> { s with s = A.While (c, nested a, nested b) }
+  | A.With (items, a) -> { s with s = A.With (items, nested a) }
+  | A.Try (a, hs, b, c) -> { s with s = A.Try (nested a, List.map (fun (h : A.handler) -> { h with hbody = nested h.hbody }) hs, nested b, nested c) }
+  | _ -> s
+
+and cls (c : A.classdef) : A.classdef =
+  let annotated = List.concat_map (fun (s : A.stmt) ->
+      match s.s with A.AnnAssign ({ desc = A.Name n; _ }, _, _, _) -> [ n ] | _ -> []) c.cbody in
+  let cbody = List.map (fun (s : A.stmt) ->
+      match s.s with
+      | A.FunctionDef f ->
+        let static = List.exists (fun (d : A.expr) -> match d.desc with A.Name "staticmethod" -> true | _ -> false) f.decorators in
+        { s with s = A.FunctionDef (func ~is_method:(not static) ~class_fields:annotated f) }
+      | A.ClassDef k -> { s with s = A.ClassDef (cls k) }
+      | _ -> s) c.cbody in
+  { c with cbody }
+
+(* Whether the module imports [name] from [modname] already. *)
+let imports ~modname name (body : A.stmt list) =
+  List.exists (fun (s : A.stmt) ->
+      match s.s with
+      | A.ImportFrom (Some m, aliases, 0) when m = modname -> List.exists (fun (a : A.alias) -> a.aname = name && a.asname = None) aliases
+      | _ -> false) body
+
+(* Whether a function of the module (a method, a nested one) is a generator the rewrite
+   annotates -> Iterator[Any] *)
+let rec has_generator (body : A.stmt list) =
+  List.exists (fun (s : A.stmt) ->
+      match s.s with
+      | A.FunctionDef f -> (f.returns = None && returns_value ~only_yield:true f.body) || has_generator f.body
+      | A.ClassDef c -> has_generator c.cbody
+      | A.If (_, a, b) | A.While (_, a, b) | A.For (_, _, a, b) -> has_generator a || has_generator b
+      | A.Try (a, hs, b, c) -> has_generator a || List.exists (fun (h : A.handler) -> has_generator h.hbody) hs || has_generator b || has_generator c
+      | A.With (_, a) -> has_generator a
+      | _ -> false) body
+
+let module_ (m : A.module_) : A.module_ =
+  let declared = to_declare ~params:[] m.body in
+  let body = loops declared (nested m.body) in
+  (* the declarations after the docstring and the imports at the top *)
+  let rec split acc = function
+    | ({ A.s = A.Expr { desc = A.Constant (A.Str _); _ }; _ } as s) :: rest when acc = [] -> split [ s ] rest
+    | ({ A.s = A.Import _ | A.ImportFrom _; _ } as s) :: rest -> split (acc @ [ s ]) rest
+    | rest -> (acc, rest) in
+  let head, rest = split [] body in
+  (* at line 0: the REPL compiles a chunk's lines only, and must not set a global again *)
+  let loc = { (match rest with s :: _ -> s.sloc | [] -> A.no_loc) with line = 0; end_line = 0 } in
+  let import modname name =
+    if imports ~modname name m.body then [] else [ { A.s = A.ImportFrom (Some modname, [ { A.aname = name; asname = None; alias_loc = loc } ], 0); sloc = loc } ] in
+  let import = import "typing" "Any" @ (if has_generator m.body then import "collections.abc" "Iterator" else []) in
+  { A.body = head @ import @ List.map (declaration loc) declared @ rest }

@@ -23,7 +23,9 @@ let usage =
   vm FILE            compile to an image for the register VM (FILE.shbc, -o PATH); with --run,
                      run it with shvm (docs/design/microcontroller.md)
   repl               the tethered REPL: each chunk is compiled here and runs on the device
-                     (shvm --repl, or --device CMD: a command speaking its protocol on stdin/stdout)
+                     (shvm --repl, or --device CMD: a command speaking its protocol on stdin/stdout);
+                     what is typed is dynamic code (unannotated names are Any), --typed: checked
+                     as a typed module
   stubgen [FILE.snkstub ...] [--check]
                      generate host API stubs (.pyi) from C++ (default: snakehead.build's stubgen_files)
 
@@ -106,6 +108,7 @@ type opts = {
   mutable jobs : int option;
   mutable vm_run : bool;  (** vm --run *)
   mutable device : string option;  (** repl --device CMD *)
+  mutable typed_repl : bool;  (** repl --typed *)
 }
 
 let jobs_count n =
@@ -116,7 +119,7 @@ let jobs_count n =
 let parse_opts args =
   let o = { file = None; out = None; cc = "clang"; runtime = None; debug = true; release = None; shipping = false; ast_compare = true; effects = false; escapes = false; checks = false; args = []; project = None; explain = false;
             modules = None; show_inferred = false; emit_annotated = false; write_record = None; jobs = None;
-            vm_run = false; device = None } in
+            vm_run = false; device = None; typed_repl = false } in
   let rec go = function
     | [] -> ()
     | "--" :: rest -> o.args <- rest
@@ -127,6 +130,7 @@ let parse_opts args =
     | "--no-debug" :: rest -> o.debug <- false; go rest
     | "--run" :: rest -> o.vm_run <- true; go rest
     | "--device" :: d :: rest -> o.device <- Some d; go rest
+    | "--typed" :: rest -> o.typed_repl <- true; go rest
     | "--release" :: rest -> o.release <- Some true; go rest
     | "--dev" :: rest -> o.release <- Some false; go rest
     | "--shipping" :: rest -> o.shipping <- true; go rest
@@ -294,7 +298,7 @@ let () =
     let o = parse_opts rest in
     try
       let project = Semantic.Project.load ?project:o.project (Filename.concat (Sys.getcwd ()) "repl.py") in
-      Vm_cmd.repl ~project ?runtime:o.runtime ~device:o.device ()
+      Vm_cmd.repl ~project ?runtime:o.runtime ~device:o.device ~dynamic:(not o.typed_repl) ()
     with Failure msg | Sys_error msg -> prerr_endline (Syntax.Diag.format ~file:"snakehead" Syntax.Ast.no_loc msg); exit 1
   end;
   let o = parse_opts rest in

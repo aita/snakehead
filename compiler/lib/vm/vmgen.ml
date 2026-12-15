@@ -29,7 +29,7 @@ let ops =
      "RAISE"; "RERAISE"; "NEWEXC"; "EXCSTR"; "F2I"; "PARSEI"; "PARSEF"; "ABSI"; "ABSF"; "ISINST"; "ECHO"; "CHECK"; "NOTNONE";
      "GEN"; "YIELD"; "RESUME"; "FUNC"; "BIND"; "BINDV"; "CALLF";
      "JFEQI"; "JFNEI"; "JFLTI"; "JFLEI"; "JFGTI"; "JFGEI"; "JFEQF"; "JFNEF"; "JFLTF"; "JFLEF"; "JFGTF"; "JFGEF";
-     "FORLT"; "FORGT"; "BOX"; "ANYIS"; "UNBOX"; "HALT" |]
+     "FORLT"; "FORGT"; "BOX"; "ANYIS"; "UNBOX"; "DYN"; "DYNTO"; "HALT" |]
 
 let op_table = Hashtbl.create 128
 let () = Array.iteri (fun i n -> Hashtbl.replace op_table n i) ops
@@ -100,6 +100,15 @@ let fn_link (f : func) = if is_closure f then Printf.sprintf "%s@%d:%d" (func_li
 
 (* The natives runtime/vm/vm.cpp has (its native_table; tests/vm_test.py checks the two lists
    are the same): a call of another is refused here, not when the image is loaded. *)
+(* The dynamic operations (Hir.Dyn), numbered as snakehead::dyn::Op
+   (runtime/include/snakehead/dynamic.hpp): keep the two in the same order. *)
+let dyn_ops =
+  List.mapi (fun i n -> (n, i))
+    [ "add"; "sub"; "mul"; "matmul"; "truediv"; "floordiv"; "mod"; "pow"; "lshift"; "rshift"; "and"; "or"; "xor";
+      "eq"; "ne"; "lt"; "le"; "gt"; "ge"; "contains"; "notcontains"; "is"; "isnot";
+      "neg"; "pos"; "invert"; "abs"; "truth"; "len"; "str"; "repr"; "int"; "float";
+      "format"; "getattr"; "setattr"; "callmethod"; "call"; "getitem"; "setitem"; "aslist"; "boxlist"; "next" ]
+
 let natives_known =
   [
     "chr"; "dict.clear"; "dict.get"; "dict.pop"; "list.clear"; "list.copy"; "list.extend";
@@ -764,6 +773,19 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
       | _ -> 0 in
     let r = expr fc x in
     abc fc "UNBOX" d r c; word fc w; word fc where
+  | Dyn op ->
+    (* a dynamic operation (runtime/vm/dynamic.inc): its arguments (Anys) in a window *)
+    let name, rest = match String.index_opt op ':' with
+      | Some i -> (String.sub op 0 i, Some (String.sub op (i + 1) (String.length op - i - 1)))
+      | None -> (op, None) in
+    let id = match List.assoc_opt name dyn_ops with Some id -> id | None -> unsupported loc "the dynamic operation %s in the VM" name in
+    let k = match rest with Some s -> 1 + const_index (KStr s) | None -> 0 in
+    let base = window fc loc args order in
+    abc fc "DYN" d base (List.length args);
+    word fc (id lor (k lsl 8))
+  | DynTo t ->
+    let r = expr fc (arg 0) in
+    abc fc "DYNTO" d r 0; word fc (type_index loc t)
   | Narrow t when base_ty (arg 0).ty = TAny ->
     let c, w = any_what t in
     let r = expr fc (arg 0) in
@@ -1229,7 +1251,7 @@ let u16 b n = Buffer.add_uint16_le b (n land 0xffff)
 let str b s = u32 b (String.length s); Buffer.add_string b s
 
 (* A function's record in the image: its code and tables. *)
-let emit_func ~link ~shown ~file ~(defloc : loc) ~nparams fc =
+let emit_func ~link ~shown ~file ~(defloc : loc) ~nparams ?(ptys = []) ?ret fc =
   let b = Buffer.create 256 in
   str b link;
   str b shown;
@@ -1237,6 +1259,17 @@ let emit_func ~link ~shown ~file ~(defloc : loc) ~nparams fc =
   u32 b (max 0 (defloc.line - !line_base));
   u16 b nparams;
   u16 b (max fc.maxreg (max nparams 1));
+  (* the parameters' and the result's types, for dynamic code's calls (each 1 + its index; 0:
+     none, a method's self or a type dynamic code cannot pass) *)
+  let ty_word = function
+    | None -> 0
+    | Some t -> (try 1 + type_index defloc t with Unsupported _ -> 0) in
+  let ptys = List.map Option.some ptys in
+  let ptys = List.init (nparams - List.length ptys) (fun _ -> None) @ ptys in
+  List.iter (fun t -> u32 b (ty_word t)) ptys;
+  u32 b (ty_word ret);
+  (* a generator function's: what it yields *)
+  u32 b (ty_word (match ret with Some (TIter t | TGen (t, _, _)) -> Some t | _ -> None));
   u32 b fc.pc;
   for i = 0 to fc.pc - 1 do u32 b fc.code.(i) done;
   let lines = List.rev fc.lines in
@@ -1291,14 +1324,16 @@ let compile_func file (f : func) =
   if f.extern <> None then ()
   else begin
     let fc, n = compile_body ~captures:f.captures ~captures_self:(f.captures_self <> None) ~self:false ~params:f.fsig.params f.body in
-    emit_func ~link:(fn_link f) ~shown:(shown_name f) ~file ~defloc:f.floc_ ~nparams:n fc
+    emit_func ~link:(fn_link f) ~shown:(shown_name f) ~file ~defloc:f.floc_ ~nparams:n
+      ~ptys:(List.map (fun (p : param) -> p.pvar.vty) f.fsig.params) ~ret:f.fsig.ret fc
   end
 
 let compile_meth file (m : meth) =
   if m.mhost <> None then ()
   else begin
     let fc, n = compile_body ~self:true ~params:m.msig.params m.mbody in
-    emit_func ~link:(meth_link m) ~shown:m.mname ~file ~defloc:m.mloc ~nparams:n fc
+    emit_func ~link:(meth_link m) ~shown:m.mname ~file ~defloc:m.mloc ~nparams:n
+      ~ptys:(List.map (fun (p : param) -> p.pvar.vty) m.msig.params) ~ret:m.msig.ret fc
   end
 
 (* The __init__ a dataclass generates: its fields from the parameters, the others from their
@@ -1323,7 +1358,8 @@ let compile_dc_init file (c : cls) =
      word fc (funcref (meth_link m))
    | None -> ());
   abc fc "RET0" 0 0 0;
-  emit_func ~link:(dc_init_link c) ~shown:"__init__" ~file ~defloc:c.cloc ~nparams:(1 + List.length inits) fc
+  emit_func ~link:(dc_init_link c) ~shown:"__init__" ~file ~defloc:c.cloc ~nparams:(1 + List.length inits)
+    ~ptys:(List.map (fun (f : field) -> f.fty) inits) ~ret:TNone fc
 
 let emit_class (c : cls) =
   let g = generic_of c in
@@ -1355,7 +1391,7 @@ let write_image ~entry =
   let im = !img in
   let b = Buffer.create 4096 in
   u32 b 0x43424853;
-  u16 b 5;
+  u16 b 6;
   u16 b 0;
   let consts = items im.consts in
   u32 b (List.length consts);

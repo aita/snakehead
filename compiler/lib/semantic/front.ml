@@ -525,7 +525,8 @@ and load_unit ?(again = false) st (u : unit_) =
       st.stack <- u.pyname :: st.stack;
       u.stack_at <- st.stack;
       Hashtbl.replace st.provisional u.pyname ();
-      let parsed = Syntax.Parse.module_ (Syntax.Parse.read_file u.path) in
+      let src = Syntax.Parse.read_file u.path in
+      let parsed = Syntax.Parse.module_ src in
       (* what CPython 3.14 warns of when it compiles the tree: always an error here *)
       Syntax.Cpython_warnings.check parsed;
       let ast = Syntax.Suspend.module_ parsed in
@@ -536,6 +537,14 @@ and load_unit ?(again = false) st (u : unit_) =
       (* private names in class bodies: `self.__x` in class C is `self._C__x`, as CPython
          compiles it (Syntax.Mangle) *)
       let ast = Syntax.Mangle.module_ ast in
+      (* dynamic code (Dynamic): a module marked `# snakehead: dynamic` has its unannotated
+         names declared as Any, and its Any values used without narrowing *)
+      let ast =
+        if Dynamic.is_dynamic_source src || List.mem u.path !Dynamic.forced then begin
+          Hashtbl.replace Types.dynamic_mods u.cname ();
+          Dynamic.module_ ast
+        end
+        else ast in
       (* the modules of snakehead.ffi it imports (Ffi): the checker sees their lib as a module of
          host functions *)
       Ffi.scan ~cname:u.cname ast.body;

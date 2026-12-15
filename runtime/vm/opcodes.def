@@ -119,4 +119,9 @@ OP(ANYIS)    /* W what: R[A] = isinstance(R[B], what) of an Any: C = 0, a type o
 OP(UNBOX)    /* W what, W where: R[A] = R[B] (an Any) as what (C bit 0 as ANYIS's), or TypeError
                 ("expected T, got U"); C bit 1: snakehead.narrow()'s text; where: K[where - 1]
                 names the field read (0: none) */
+/* dynamic code (docs/design/microcontroller.md, 9.8; vm.cpp's dynamic.inc) */
+OP(DYN)      /* W op | (name << 8): R[A] = the dynamic operation op (snakehead::dyn::Op) of the Anys
+                R[B], ..., R[B+C-1]; name: K[name - 1] (an attribute's, a format spec), 0: none */
+OP(DYNTO)    /* W type: R[A] = the Any R[B] as a value of that type (a float takes an int, an
+                Optional None), or TypeError */
 OP(HALT)
