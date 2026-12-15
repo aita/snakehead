@@ -20,6 +20,28 @@ template <class E>
     snakehead::raise_onward();
 }
 
+// raise KeyError(key): its args the key itself, as CPython's
+// a key as the runtime's Any (a tuple as the runtime's tuple, which its repr knows)
+snakehead::Any key_any(Word key)
+{
+    if (any_kind(key) != A_OBJ || key.p == nullptr || !is_tuple_object(key.p))
+        return to_any(key);
+    snakehead::tuple_of<snakehead::Any> t;
+    for (std::int64_t i = 0; i < tuple_size(key.p); i++)
+        t.append(key_any(fields_of(key.p)[i]));
+    return snakehead::Any::of_object(&snakehead::tuple_type, t.object());
+}
+
+[[noreturn]] void throw_key(Word key)
+{
+    KeyError* e = make<KeyError>();
+    snakehead::tuple_of<snakehead::Any> args;
+    args.append(key_any(key));
+    e->args_ = snakehead::shaded(static_cast<Object*>(args.object()));
+    snakehead::raise(e);
+    snakehead::raise_onward();
+}
+
 // a native called from here: an exception it leaves pending goes on by a jump
 void call_native(Image::Native fn, Word* args, std::uint32_t n, Word* out)
 {
@@ -117,6 +139,101 @@ int range_truth(Object* o)
     return o->type != &range_class.gctype ? -1 : range_len(static_cast<const DynIter*>(o)) != 0;
 }
 
+// -- dicts of dynamic code: any hashable key (AnyKey) ----------------------------------------
+
+bool is_dict_a(Word w) { return any_kind(w) == A_OBJ && w.p->type == &VDictA::gc_type; }
+dict<AnyKey, Word> dict_a(Word w) { return dict<AnyKey, Word>::of_object(static_cast<VDictA*>(w.p)); }
+
+std::uint64_t hash_key(const AnyKey& k)
+{
+    const Word w = k.w;
+    switch (any_kind(w)) {
+    case A_NONE: return 0x5bd1e995ULL;
+    case A_BOOL: return snakehead::hash_key(Int(w.u == anyw::true_ ? 1 : 0));
+    case A_INT: return snakehead::hash_key(Int(any_int(w)));
+    case A_FLOAT: {
+        const double f = any_float(w);
+        // an integral float hashes as its int, so that 1.0 and 1 are one key
+        if (f == std::floor(f) && f >= -9.2e18 && f <= 9.2e18)
+            return snakehead::hash_key(Int(static_cast<std::int64_t>(f)));
+        std::uint64_t bits;
+        std::memcpy(&bits, &f, sizeof bits);
+        return snakehead::hash_key(Int(static_cast<std::int64_t>(bits)));
+    }
+    case A_OBJ: break;
+    }
+    Object* o = w.p;
+    if (o->type == &StrObject::gc_type)
+        return snakehead::hash_key(as_str(w));
+    if (is_tuple_object(o)) {
+        std::uint64_t h = 0x345678ULL;
+        for (std::int64_t i = 0; i < tuple_size(o); i++)
+            h = (h ^ hash_key(AnyKey{fields_of(o)[i]})) * 1000003ULL;
+        return h;
+    }
+    if (is_list_object(o) || is_dict_object(o))
+        throw_text<TypeError>(std::string("cannot use '") + any_type_name(w) + "' as a dict key (unhashable type: '" +
+                              any_type_name(w) + "')");
+    return snakehead::hash_key(Int(static_cast<std::int64_t>(reinterpret_cast<std::uintptr_t>(o))));   // by identity
+}
+
+bool key_equal(const AnyKey& a, const AnyKey& b) { return a.w.u == b.w.u || any_equal(a.w, b.w); }
+
+std::string repr_text(const AnyKey& k) { return any_text(k.w, false); }
+
+int dicts_equal(Object* a, Object* b)
+{
+    auto is_dyn_dict = [](Object* o) { return o->type == &VDictA::gc_type || o->type == &VDictS::gc_type; };
+    if (!is_dyn_dict(a) || !is_dyn_dict(b))
+        return -1;
+    // both as AnyKey dicts' (key, value) pairs
+    auto pairs = [](Object* o) {
+        std::vector<std::pair<Word, Word>> out;
+        if (o->type == &VDictA::gc_type)
+            for (auto [k, v] : dict<AnyKey, Word>::of_object(static_cast<VDictA*>(o)).items())
+                out.emplace_back(k.w, v);
+        else
+            for (auto [k, v] : dict<str, Word>::of_object(static_cast<VDictS*>(o)).items())
+                out.emplace_back(of_str(k), v);
+        return out;
+    };
+    const auto pa = pairs(a), pb = pairs(b);
+    if (pa.size() != pb.size())
+        return 0;
+    for (const auto& [k, v] : pa) {
+        bool found = false;
+        for (const auto& [k2, v2] : pb)
+            if (any_equal(k, k2)) {
+                if (!any_equal(v, v2))
+                    return 0;
+                found = true;
+                break;
+            }
+        if (!found)
+            return 0;
+    }
+    return 1;
+}
+
+// a dict of dynamic code's keys, values or (key, value) tuples, as a list
+Word dict_a_list(Word d, int what)
+{
+    list<Word> out;
+    for (auto [k, v] : dict_a(d).items()) {
+        if (what == 0)
+            out.append(k.w);
+        else if (what == 1)
+            out.append(v);
+        else {
+            Object* t = new_tuple(2);
+            fields_of(t)[0] = k.w;
+            fields_of(t)[1] = v;
+            out.append(wp(t));
+        }
+    }
+    return wp(out.object());
+}
+
 // what type t is called in a TypeError
 std::string type_text(const Image* im, std::uint32_t t)
 {
@@ -199,7 +316,23 @@ bool dyn_to(Word w, const Image* im, std::uint32_t t, Word* out)
         *out = wp(l);
         return true;
     }
-    case T_DICT: return k == A_OBJ && is_dict_s(w.p) && im->types[d.a].tag == T_STR && im->types[d.b].tag == T_ANY;
+    case T_DICT: {
+        if (im->types[d.a].tag != T_STR || im->types[d.b].tag != T_ANY)
+            return false;
+        if (k == A_OBJ && is_dict_s(w.p))
+            return true;
+        if (!is_dict_a(w))
+            return false;
+        // a dict of dynamic code where a dict[str, Any] is expected: a copy, its keys strs
+        dict<str, Word> out_d;
+        for (auto [key, x] : dict_a(w).items()) {
+            if (any_kind(key.w) != A_OBJ || key.w.p->type != &StrObject::gc_type)
+                return false;
+            out_d.set(as_str(key.w), x);
+        }
+        *out = wp(out_d.object());
+        return true;
+    }
     case T_CLASS: return k == A_OBJ && is_instance(w.p, im->classrefs[d.a].desc);
     case T_EXC: return k == A_OBJ && is_instance(w.p, &BaseException::descriptor);
     case T_FUNC: return k == A_OBJ && w.p->type == &fn_class_gctype();
@@ -497,6 +630,8 @@ bool dyn_contains(Word c, Word x)
         list_each(l, [&](Word w) { if (!found && dyn_compare(DOp::Eq, w, x)) found = true; });
         return found;
     }
+    if (is_dict_a(c))
+        return dict_a(c).contains(AnyKey{x});
     if (any_kind(c) == A_OBJ && is_dict_s(c.p)) {
         if (any_kind(x) != A_OBJ || x.p->type != &StrObject::gc_type)
             return false;
@@ -545,9 +680,11 @@ Word dyn_getitem(Word v, Word key)
             throw_text<IndexError>("tuple index out of range");
         return fields_of(v.p)[i];
     }
+    if (is_dict_a(v))
+        return dict_a(v)[AnyKey{key}];
     if (any_kind(v) == A_OBJ && is_dict_s(v.p)) {
         if (any_kind(key) != A_OBJ || key.p->type != &StrObject::gc_type)
-            throw_text<KeyError>(any_text(key, false));
+            throw_key(key);
         return dict<str, Word>::of_object(static_cast<VDictS*>(v.p))[as_str(key)];
     }
     Word out;
@@ -569,9 +706,13 @@ void dyn_setitem(Word v, Word key, Word x)
         l.store(Int(i)) = x;
         return;
     }
+    if (is_dict_a(v)) {
+        dict_a(v).set(AnyKey{key}, x);
+        return;
+    }
     if (any_kind(v) == A_OBJ && is_dict_s(v.p)) {
         if (any_kind(key) != A_OBJ || key.p->type != &StrObject::gc_type)
-            throw_text<TypeError>(std::string("a dict of dynamic code takes str keys (Snakehead), not ") + any_type_name(key));
+            throw_text<TypeError>(std::string("a dict[str, Any] takes str keys, not ") + any_type_name(key));
         dict<str, Word>::of_object(static_cast<VDictS*>(v.p)).set(as_str(key), x);
         return;
     }
@@ -639,9 +780,13 @@ void dyn_delitem(Word v, Word key)
         visit_list(v.p, [&](auto l) { l.erase(Int(i)); });
         return;
     }
+    if (is_dict_a(v)) {
+        dict_a(v).pop(AnyKey{key});
+        return;
+    }
     if (any_kind(v) == A_OBJ && is_dict_s(v.p)) {
         if (any_kind(key) != A_OBJ || key.p->type != &StrObject::gc_type)
-            throw_text<KeyError>(any_text(key, false));
+            throw_key(key);
         dict<str, Word>::of_object(static_cast<VDictS*>(v.p)).pop(as_str(key));
         return;
     }
@@ -675,6 +820,8 @@ std::int64_t dyn_len(Word v)
         return range_len(static_cast<const DynIter*>(v.p));
     if (any_kind(v) == A_OBJ && is_dict_s(v.p))
         return dict<str, Word>::of_object(static_cast<VDictS*>(v.p)).size().value();
+    if (is_dict_a(v))
+        return dict_a(v).size().value();
     Word out;
     if (dunder(v, "__len__", nullptr, 0, &out))
         return index_of(out);
@@ -793,6 +940,7 @@ Word raw_arg(Word w)
 
 // v.name(args...) of dynamic code; args[0] is v
 void dyn_sort(Object* xs, Word key, bool reverse);
+Word dyn_unpack(Word v, std::string_view count);
 
 // v.name(args...): spec is the method's name, then "/" and the keyword arguments' names when
 // there are any (their values last in args)
@@ -924,6 +1072,53 @@ Word dyn_callmethod(Word* args, std::uint32_t n, std::string_view spec)
         if (name == "pop" || name == "reverse" || name == "clear" || name == "copy") {
             call_native(find_native("list." + std::string(name)), raw, n, &out);
             return name == "pop" ? out : name == "copy" ? out : wp(nullptr);
+        }
+        no_method(v, name);
+    }
+    if (is_dict_a(v)) {
+        auto d = dict_a(v);
+        if (name == "get" && (n == 2 || n == 3)) {
+            Word* x = d.find(AnyKey{args[1]});
+            return x != nullptr ? *x : (n == 3 ? args[2] : wp(nullptr));
+        }
+        if (name == "pop" && (n == 2 || n == 3))
+            return n == 3 ? d.pop(AnyKey{args[1]}, args[2]) : d.pop(AnyKey{args[1]});
+        if (name == "setdefault" && (n == 2 || n == 3))
+            return d.setdefault(AnyKey{args[1]}, n == 3 ? args[2] : wp(nullptr));
+        if (name == "keys" && n == 1)
+            return dict_a_list(v, 0);
+        if (name == "values" && n == 1)
+            return dict_a_list(v, 1);
+        if (name == "items" && n == 1)
+            return dict_a_list(v, 2);
+        if (name == "clear" && n == 1) {
+            d.clear();
+            return wp(nullptr);
+        }
+        if (name == "copy" && n == 1)
+            return wp(d.copy().object());
+        if (name == "update" && n == 2) {   // another dict, or (key, value) pairs
+            const Word other = args[1];
+            Object* pairs = is_dict_a(other) ? dict_a_list(other, 2).p
+                          : any_kind(other) == A_OBJ && is_dict_s(other.p) ? nullptr : dyn_aslist(other).p;
+            if (pairs == nullptr) {
+                for (auto [k, x] : dict<str, Word>::of_object(static_cast<VDictS*>(other.p)).items())
+                    d.set(AnyKey{of_str(k)}, x);
+            } else {
+                for (std::int64_t i = 0; i < list_size(pairs); i++) {
+                    const Word kv = dyn_unpack(any_of_element(pairs, i), "2");
+                    d.set(AnyKey{fields_of(kv.p)[0]}, fields_of(kv.p)[1]);
+                }
+            }
+            return wp(nullptr);
+        }
+        if (name == "popitem" && n == 1) {
+            if (d.size().value() == 0)
+                throw_text<KeyError>("'popitem(): dictionary is empty'");
+            const Word items = dict_a_list(v, 2);
+            const Word last = any_of_element(items.p, list_size(items.p) - 1);
+            d.pop(AnyKey{fields_of(last.p)[0]});
+            return last;
         }
         no_method(v, name);
     }
@@ -1097,6 +1292,8 @@ Word dyn_aslist(Word v)
             out.append(of_str(s[Int(i)]));
         return wp(out.object());
     }
+    if (is_dict_a(v))
+        return dict_a_list(v, 0);
     if (k == A_OBJ && is_dict_s(v.p)) {
         list<Word> out;
         for (const str& key : dict<str, Word>::of_object(static_cast<VDictS*>(v.p)).keys())
@@ -1122,7 +1319,7 @@ Word dyn_unpack(Word v, std::string_view count)
         return v;
     const AnyKind k = any_kind(v);
     const bool iterable = k == A_OBJ && (is_list_object(v.p) || is_tuple_object(v.p) || is_gen(v) || is_dyniter(v) || is_range(v)
-                                         || v.p->type == &StrObject::gc_type || is_dict_s(v.p));
+                                         || v.p->type == &StrObject::gc_type || is_dict_s(v.p) || is_dict_a(v));
     if (!iterable)
         throw_text<TypeError>(std::string("cannot unpack non-iterable ") + any_type_name(v) + " object");
     Object* o = new_tuple(static_cast<std::uint32_t>(n));
@@ -1478,6 +1675,25 @@ Word dyn_builtin(std::string_view spec, Word* x, std::uint32_t n)
         if (npos == 3)
             return x[2];
         snakehead::dyn::attribute_error(to_any(x[0]), attr);
+    }
+    if (name == "dict_of") {   // {k: v, ...}: the keys and values in turn
+        dict<AnyKey, Word> d;
+        for (std::uint32_t i = 0; i + 1 < n; i += 2)
+            d.set(AnyKey{x[i]}, x[i + 1]);
+        return wp(d.object());
+    }
+    if (name == "dict") {   // dict(), dict(mapping or pairs), dict(k=v, ...)
+        if (npos > 1)
+            throw_text<TypeError>("dict expected at most 1 argument, got " + std::to_string(npos));
+        dict<AnyKey, Word> d;
+        if (npos == 1) {
+            Word self = wp(d.object());
+            Word arg[2] = {self, x[0]};
+            (void)dyn_callmethod(arg, 2, "update");
+        }
+        for (std::size_t i = 0; i < kws.size(); i++)
+            d.set(AnyKey{of_str(str(kws[i]))}, x[npos + i]);
+        return wp(d.object());
     }
     if (name == "typename")   // type(x).__name__
         return of_str(str(std::string_view(any_type_name(x[0]))));

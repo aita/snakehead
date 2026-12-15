@@ -60,6 +60,13 @@ let comp_form (e : A.expr) =
   | A.DictComp (k, v, gens) -> Some (`Dict, [ k; v ], gens)
   | _ -> None
 
+(* comp_form for a comprehension a statement lowers to loops: not a dict comprehension of dynamic
+   code, which is the VM's dict of any keys (check_expr's A.DictComp case) *)
+let comp_form_stmt (e : A.expr) =
+  match e.desc with
+  | A.DictComp _ when dynamic_now () -> None
+  | _ -> comp_form e
+
 (* Whether mypy types [e] as Any where Snakehead does not: getattr(x, "a") without a default (Snakehead
    knows the attribute's type, mypy's getattr gives Any), and what operates on one, which mypy
    types Any in turn (arithmetic, an attribute, an index, a method call). *)
@@ -298,7 +305,16 @@ and check_expr_ fs ?expected (e : A.expr) : expr =
     List.iter (fun (x : expr) -> if x.ty = TNone then error x.loc "None in a tuple is not supported") es;
     mk (TupleLit es) (TTuple (List.map (fun (x : expr) -> x.ty) es)) loc
   | A.JoinedStr parts -> fstring fs loc parts
+  (* a dict comprehension of dynamic code: dict() of its (key, value) pairs *)
+  | A.DictComp (k, v, gens) when (expected = None || expected = Some TAny) && dynamic_now () ->
+    let pairs = A.mk (A.ListComp (A.mk (A.Tuple [ k; v ]) loc, gens)) loc in
+    dyn "builtin:dict" TAny loc [ as_bound (check_expr fs ~expected:(TList TAny) pairs) ]
   | A.ListComp _ | A.SetComp _ | A.DictComp _ -> comp_expr fs ?expected e
+  (* a dict display of dynamic code with nothing expected: the VM's dict of any keys, each key
+     and then its value evaluated in order *)
+  | A.Dict (ks, vs) when (expected = None || expected = Some TAny) && dynamic_now () && List.for_all Option.is_some ks ->
+    let kvs = List.concat (List.map2 (fun k v -> [ as_bound (check_expr fs (Option.get k)); as_bound (check_expr fs v) ]) ks vs) in
+    dyn "builtin:dict_of" TAny loc kvs
   | A.Dict (ks, vs) when expected = None && dynamic_now () -> dict_expr fs ~expected:(TDict (TStr, TAny)) loc ks vs
   | A.Dict (ks, vs) -> dict_expr fs ?expected loc ks vs
   | A.Set elts -> set_lit fs ?expected loc elts
@@ -442,6 +458,9 @@ and check_ifexp fs ?expected loc (t : A.expr) (b : A.expr) (o : A.expr) =
     (* `"b" if c else None`: a str | None, as mypy infers it; each branch as a member *)
     let u = Types.union_ty loc [ (b.loc, b.ty); (o.loc, o.ty) ] in
     mk (IfExp (t, expect_ty b.loc ~target:u b, expect_ty o.loc ~target:u o)) u loc
+  | _ when dynamic_now () && not (equal_ty b.ty o.ty) && dyn_boxable [ b; o ] ->
+    (* dynamic code: `x if c else 0` with branches of different types is an Any *)
+    mk (IfExp (t, to_any b.loc b, to_any o.loc o)) TAny loc
   | _ ->
     let ty =
       if equal_ty b.ty o.ty then b.ty
@@ -2284,13 +2303,13 @@ and call_builtin_fn fs loc n args kws =
      the VM's built-in over Anys (its keyword arguments' names after a "/") *)
   let dyn_seq_builtin = match n with
     | "sorted" | "sum" | "min" | "max" | "enumerate" | "zip" | "list" | "tuple" | "any" | "all" | "reversed" | "iter"
-    | "round" | "divmod" | "pow" | "hex" | "oct" | "bin" | "chr" | "ord" | "getattr" | "hasattr" | "setattr"
+    | "round" | "divmod" | "pow" | "hex" | "oct" | "bin" | "chr" | "ord" | "getattr" | "hasattr" | "setattr" | "dict"
       when dynamic_now ()
            && List.for_all (fun (a : A.expr) -> match a.desc with A.Starred _ -> false | _ -> true) args
            && List.for_all (fun (k : A.keyword) -> k.arg <> None) kws ->
       (* a generator expression that the built-in consumes whole: a list comprehension (the
          values and their effects are the same, in the same order) *)
-      let eager = List.mem n [ "sorted"; "sum"; "min"; "max"; "list"; "tuple" ] in
+      let eager = List.mem n [ "sorted"; "sum"; "min"; "max"; "list"; "tuple"; "dict" ] in
       let genexp = List.exists (fun (a : A.expr) -> match a.desc with A.GeneratorExp _ -> true | _ -> false) args in
       if genexp && not eager then None else
       let args = List.map (fun (a : A.expr) -> match a.desc with A.GeneratorExp (e, cs) -> { a with desc = A.ListComp (e, cs) } | _ -> a) args in
@@ -2298,7 +2317,7 @@ and call_builtin_fn fs loc n args kws =
       let ks = List.map (fun (k : A.keyword) -> (Option.get k.arg, as_bound (check_expr fs k.value))) kws in
       let all = xs @ List.map snd ks in
       if genexp && not (dyn_boxable all) then error loc "%s() of a generator expression with these arguments is not supported in dynamic code yet" n;
-      if (all <> [] || n = "list" || n = "tuple") && dyn_boxable all then
+      if (all <> [] || n = "list" || n = "tuple" || n = "dict") && dyn_boxable all then
         Some (dyn ("builtin:" ^ n ^ (if ks = [] then "" else "/" ^ String.concat "," (List.map fst ks))) TAny loc all)
       else None
     | _ -> None in
@@ -5892,7 +5911,7 @@ and check_stmt_ fs (st : A.stmt) : stmt list =
    comprehension's loops first, then the statement with its result; None for another. *)
 and comp_statement fs (st : A.stmt) =
   let comp_value (v : A.expr) expected rebuild =
-    match comp_form v with
+    match (if expected = None || expected = Some TAny then comp_form_stmt v else comp_form v) with
     | Some (kind, elts, gens) ->
       let pre, name = desugar_comp fs ~expected v.loc kind elts gens in
       Some (pre @ check_stmt fs { st with s = rebuild (A.mk (A.Name name) v.loc) })
@@ -5933,7 +5952,7 @@ and comp_append fs (cs : comp_state) loc =
   let elts = cs.cs_elts in
   (* an element that is itself a comprehension: its loops first *)
   let element (e : A.expr) expected =
-    let pre, e = match comp_form e with
+    let pre, e = match comp_form_stmt e with
       | Some (kind, inner, gens) ->
         let pre, name = desugar_comp fs ~expected e.loc kind inner gens in
         (pre, A.mk (A.Name name) e.loc)
