@@ -6305,8 +6305,10 @@ and for_iterate (iter : A.expr) loop (it : expr) =
     let ms = call_rt (runtime ~allocates:"allocates a list" ~escape:ArgsPrinted (CFunc "enum_value_members_")) (TList it.ty) iter.loc [ it ] in
     loop it.ty (fun var b -> ForList (var, ms, b))
   | TAny when dynamic_now () ->
-    let xs = dyn "aslist" (TList TAny) iter.loc [ it ] in
-    loop TAny (fun var b -> ForList (var, xs, b))
+    (* walked one value at a time (a generator resumed for each), not closed when the loop is
+       left: what holds it lets go of it *)
+    let xs = call_builtin (IterOp "borrow") (TIter TAny) iter.loc [ dyn "iter" (TIter TAny) iter.loc [ it ] ] in
+    loop TAny (fun var b -> ForIter (var, xs, b))
   | TAny -> any_use iter.loc "iterating it"
   | TIter t | TGen (t, _, _) -> loop t (fun var b -> ForIter (var, it, b))   (* a generator value, or a generator method's *)
   | t -> error iter.loc "iterating a %s is not supported yet" (ty_name t)

@@ -639,7 +639,41 @@ bool gen_next(GenObj* g, Word* out)
 
 bool is_gen(Word w) { return any_kind(w) == A_OBJ && w.p->type == &gen_class_gctype(); }
 
-// for x in v (the list a for loop of dynamic code walks)
+// for x in v of dynamic code: a DynIter, which RESUME steps (vm.cpp): a list walked by index
+// as it is now (as CPython walks it), a snapshot of a str's characters or a dict's keys, or a
+// generator, resumed one value at a time
+struct DynIter : Object {
+    Word src;
+    std::int64_t index;
+};
+VClass dyniter_class;
+
+void trace_dyniter(snakehead::gc::Object* g, Tracer&) noexcept
+{
+    snakehead::gc::mini::mark_maybe(static_cast<std::uintptr_t>(static_cast<DynIter*>(static_cast<Object*>(g))->src.u));
+}
+
+Word dyn_aslist(Word v);
+Word dyn_iter(Word v)
+{
+    if (dyniter_class.gctype.trace == nullptr) {
+        dyniter_class.name = "iterator";
+        dyniter_class.module = "builtins";
+        dyniter_class.gctype.trace = trace_dyniter;
+        dyniter_class.gctype.extension = &dyniter_class.desc;
+        dyniter_class.desc = Descriptor{"iterator", nullptr, &dyniter_class.gctype, "builtins", 0, Kind::Class, 0, 0, 0, nullptr};
+    }
+    const Word src = is_gen(v) || (any_kind(v) == A_OBJ && is_list_object(v.p)) ? v : dyn_aslist(v);
+    void* p = snakehead::allocate(sizeof(DynIter));
+    const snakehead::gc::Type* t = &dyniter_class.gctype;
+    std::memcpy(p, &t, sizeof t);
+    auto* it = static_cast<DynIter*>(static_cast<Object*>(p));
+    it->src = src;
+    it->index = 0;
+    return wp(it);
+}
+
+// the list a for loop of dynamic code walked before DynIter, and list(x)
 Word dyn_aslist(Word v)
 {
     const AnyKind k = any_kind(v);
@@ -738,6 +772,7 @@ Word dyn_exec(DOp op, std::string_view name, Word* x, std::uint32_t n)
         snakehead::raise(make<StopIteration>());
         snakehead::raise_onward();
     }
+    case DOp::Iter: return dyn_iter(x[0]);
     case DOp::BoxList: return wp(any_list_of(x[0].p));   // a typed list (not an Any): its copy of Anys
     case DOp::CallMethod: return dyn_callmethod(x, n, name);
     case DOp::Call:

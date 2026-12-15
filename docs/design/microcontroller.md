@@ -828,15 +828,23 @@ a typed module instead). Other modules keep today's checks.
   `DYNTO A B + W type` converts. A function's record now carries its parameters', its result's
   and its yields' types, so a dynamic call converts the arguments and boxes the result.
 - **Calls from dynamic code** run in a nested dispatch loop (`call_function`), as a key function
-  of `sorted()` does: a call nests the C stack. A generator is walked the same way.
+  of `sorted()` does: a call nests the C stack. `next()` on a generator `Any` is walked the same
+  way.
+- **`for` over an `Any` is lazy.** The operation `iter` wraps the value in a small iterator
+  object (`DynIter`: the source and an index). The loop is the typed loop's `RESUME`: on a
+  `DynIter` over a list it reads the element at the index (so items appended during the loop are
+  seen, as in CPython); over a generator it resumes the generator in the loop's own dispatch loop,
+  with no nested C stack, in a mode (`M_FORANY`) where `YIELD` boxes the value by the function's
+  yield type. A str or a dict is snapshotted into a list first (its chars, its keys). An endless
+  generator can be left with `break`; the loop borrows the generator, so `next()` after the loop
+  goes on from where it stopped.
 
 **Differences from CPython**, besides the typed modules' (SPEC.md 8.1):
 
 - Ints are 64-bit and wrap, as in typed code.
 - A value of dynamic code crossing into an annotated parameter or field is checked there
   (CPython would not check). A list crossing either way is copied.
-- `for x in gen()` over an `Any` runs the generator to its end first, then walks the values;
-  `next()` is lazy. A dict's `keys()` and `values()` are lists.
+- A dict's `keys()` and `values()` are lists; a `for` over a str or a dict walks a snapshot.
 - An attribute that `__init__` does not set cannot be added later (`AttributeError`).
 - Keyword arguments in a call of an `Any`, slicing an `Any`, `str % x`, chained comparisons of
   `Any`s and a dict with keys other than strs are refused or not built yet.
@@ -846,10 +854,12 @@ a typed module instead). Other modules keep today's checks.
 **Checks.** `tests/vm/cases/dynamic_basics.py` (arithmetic, strs, lists, dicts, a class,
 isinstance, exceptions caught by class, f-strings), `dynamic_objects.py` (dunder methods,
 inheritance, bound methods, generators, function values, annotated functions in the same file),
-`dynamic_uncaught.py` (the traceback and exit status), and the REPL's transcript
+`dynamic_uncaught.py` (the traceback and exit status), `dynamic_generators.py` (an endless
+generator left with `break`, a generator over a generator, `next()` after a `for`, a list grown
+inside its own loop, strs, dicts, `for ... else`), and the REPL's transcript
 (`tests/vm/repl.txt`, now run as dynamic code), all as CPython 3.14 on shvm, a debug build with a
 128 KiB arena, QEMU's Cortex-M3 and the POSIX simulator. The corpus is unchanged (59 programs,
-all as CPython). Text: Pico 391,672 B (+24 KB).
+all as CPython). Text: Pico 392,504 B (+25 KB; the lazy `for` added 0.8 KB).
 
 ## 10. Open points
 
@@ -860,8 +870,8 @@ all as CPython). Text: Pico 391,672 B (+24 KB).
    masked through PRIMASK on other boards.
 4. The Pico build is done (section 9.2) but not run on hardware: the next step is a Pico with
    the Debug Probe's UART, `snakehead repl --device "socat - /dev/ttyACM0,raw,echo=0"`.
-5. The VM's coverage: coroutines, `with`, sets, the rest of dynamic code (section 9.8: lazy
-   `for` over a generator, keyword arguments, slices, inline caches for `DYN`), `==` calling a user `__eq__`, several
+5. The VM's coverage: coroutines, `with`, sets, the rest of dynamic code (section 9.8: keyword
+   arguments, slices, inline caches for `DYN`), `==` calling a user `__eq__`, several
    modules, the fixed-width types, fields that may be read before they are set (the C++ path's
    set bits), a field narrowed by `isinstance()` read again, tuple keys for `key=`, and
    `sys.argv`.

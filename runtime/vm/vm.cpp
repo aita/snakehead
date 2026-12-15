@@ -311,6 +311,8 @@ enum ResumeMode : std::uint8_t {
                // a yield: RuntimeError
     M_DROP,    // a for loop letting go of it (break, return, an exception): as close, but an
                // exception or a yield is reported as ignored and dropped, as CPython does
+    M_FORANY,  // a for loop of dynamic code (dynamic.inc, DynIter): as M_FOR, the value yielded
+               // boxed as an Any by what the generator function yields
 };
 
 struct Frame {
@@ -1897,7 +1899,7 @@ LoopEnd dispatch(int stop)
             ip = fr->ip;
             R = fr->base;
             im = fr->fn->image;
-            if (g == nullptr || mode == M_FOR) {
+            if (g == nullptr || mode == M_FOR || mode == M_FORANY) {
                 R[ret] = v;
                 if (g != nullptr)
                     R[ret + 1] = wi(1);
@@ -1970,14 +1972,37 @@ LoopEnd dispatch(int stop)
                 R[ret].u = 0;
                 break;
             }
-            R[ret] = v;
-            if (mode == M_FOR)
+            R[ret] = mode == M_FORANY && g->fn->ytype != 0 ? box_as(v, g->fn->image, g->fn->ytype - 1) : v;
+            if (mode == M_FOR || mode == M_FORANY)
                 R[ret + 1] = wi(0);
             break;
         }
         case RESUME: L_RESUME: {
-            const auto mode = static_cast<ResumeMode>(*ip++);
-            auto* g = static_cast<GenObj*>(R[opB(ins)].p);
+            auto mode = static_cast<ResumeMode>(*ip++);
+            Object* const resumed = R[opB(ins)].p;
+            if (resumed->type == &dyniter_class.gctype) {
+                // a for loop of dynamic code: a list, str or dict walked by index here, or a
+                // generator resumed below with its values boxed
+                auto* it = static_cast<DynIter*>(resumed);
+                if (mode == M_DROP || mode == M_CLOSE) {
+                    if (!is_gen(it->src)) {
+                        R[a].u = 0;
+                        break;
+                    }
+                } else if (!is_gen(it->src)) {
+                    if (it->index < list_size(it->src.p)) {
+                        R[a] = any_of_element(it->src.p, it->index++);
+                        R[a + 1] = wi(0);
+                    } else {
+                        R[a].u = 0;
+                        R[a + 1] = wi(1);
+                    }
+                    break;
+                } else {
+                    mode = M_FORANY;
+                }
+            }
+            auto* g = static_cast<GenObj*>(resumed->type == &dyniter_class.gctype ? static_cast<DynIter*>(resumed)->src.p : resumed);
             const Word sent = R[opC(ins)];
             if (g->state == G_RUNNING) {
                 if (mode == M_DROP) {   // a loop over it inside itself: left alone
@@ -1991,7 +2016,7 @@ LoopEnd dispatch(int stop)
             if (g->state == G_FINISHED || (g->state == G_CREATED && (mode == M_THROW || closing))) {
                 if (g->state != G_FINISHED)
                     finish_gen(g);
-                if (mode == M_FOR) {
+                if (mode == M_FOR || mode == M_FORANY) {
                     R[a].u = 0;
                     R[a + 1] = wi(1);
                 } else if (closing) {

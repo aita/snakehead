@@ -22,7 +22,7 @@ enum class Op : std::uint8_t {
     Add, Sub, Mul, MatMul, TrueDiv, FloorDiv, Mod, Pow, LShift, RShift, And, Or, Xor,   // binary
     Eq, Ne, Lt, Le, Gt, Ge, Contains, NotContains, Is, IsNot,                             // comparisons
     Neg, Pos, Invert, Abs, Truth, Len, Str, Repr, Int, Float,                             // unary
-    Format, GetAttr, SetAttr, CallMethod, Call, GetItem, SetItem, AsList, BoxList, Next,  // the rest
+    Format, GetAttr, SetAttr, CallMethod, Call, GetItem, SetItem, AsList, BoxList, Next, Iter,   // the rest
     Count
 };
 
