@@ -774,11 +774,16 @@ and check_lambda fs ?expected loc (args : A.arguments) (body : A.expr) =
   | Some (TOptional (TFunc _ as f)) -> check_lambda fs ~expected:f loc args body   (* a `Callable[...] | None` *)
   | Some (TFunc (pts, r) as ty) ->
     let a = args in
-    if a.posonlyargs <> [] || a.vararg <> None || a.kwonlyargs <> [] || a.kwarg <> None || a.defaults <> [] then
+    if a.posonlyargs <> [] || a.vararg <> None || a.kwonlyargs <> [] || a.kwarg <> None || (a.defaults <> [] && not (dynamic_now ())) then
       error loc "a lambda with only plain parameters is supported";
     if List.length a.args <> List.length pts then
       error loc "this lambda takes %d argument(s), where a %s is expected" (List.length a.args) (ty_name ty);
-    let params = List.map2 (fun (x : A.arg) t -> { pname = x.name; pty = t; pdefault = None; pvar = new_var x.name t; pkind = Positional }) a.args pts in
+    (* dynamic code's `lambda x, y=1: ...`: the defaults of the last parameters, for a call that
+       leaves them out (the image keeps a constant one) *)
+    let nd = List.length a.defaults and np = List.length a.args in
+    let default i = if i < np - nd then None else Some (to_any loc (as_bound (check_expr fs (List.nth a.defaults (i - (np - nd)))))) in
+    let params = List.mapi (fun i ((x : A.arg), t) -> { pname = x.name; pty = t; pdefault = default i; pvar = new_var x.name t; pkind = Positional })
+        (List.combine a.args pts) in
     (* a generic call's type parameters not inferred yet (T'1); the enclosing generic
        function's own (T) are known *)
     let rec open_ = function TVar n -> String.contains n '\'' | t -> has_type_var t && List.exists open_ (match t with
@@ -2055,8 +2060,11 @@ and check_call fs ?expected loc (f : A.expr) args kws : expr =
     match c.ty with
     | TFunc _ -> call_value fs loc c args kws
     | TAny when dynamic_now () ->
-      if kws <> [] then error loc "keyword arguments in a call of an Any are not supported yet";
-      dyn "call" TAny loc (c :: List.map (fun a -> as_bound (check_expr fs a)) args)
+      if List.exists (fun (k : A.keyword) -> k.arg = None) kws then error loc "** in a call of an Any is not supported yet";
+      (* keyword arguments: their names after a "/", their values after the positional ones *)
+      let spec = if kws = [] then "call" else "call:/" ^ String.concat "," (List.map (fun (k : A.keyword) -> Option.get k.arg) kws) in
+      dyn spec TAny loc (c :: List.map (fun a -> as_bound (check_expr fs a)) args
+                         @ List.map (fun (k : A.keyword) -> as_bound (check_expr fs k.value)) kws)
     | TAny -> any_use loc "calling it"
     | t when !Implicit.active && Implicit.is_placeholder t -> placeholder_call fs loc c args kws
     | _ -> error loc "this call is not supported")

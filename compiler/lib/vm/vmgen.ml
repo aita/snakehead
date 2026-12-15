@@ -66,7 +66,7 @@ type img = {
   classrefs : string table;
   globals : (string * int) table;
   natives : string table;
-  mutable funcs : Buffer.t list;  (* reversed *)
+  mutable funcs : (Buffer.t * Buffer.t) list;  (* reversed: each record's head, then its code and tables *)
   mutable nfuncs : int;
   mutable classes : Buffer.t list;  (* reversed *)
   mutable nclasses : int;
@@ -1255,7 +1255,23 @@ let u16 b n = Buffer.add_uint16_le b (n land 0xffff)
 let str b s = u32 b (String.length s); Buffer.add_string b s
 
 (* A function's record in the image: its code and tables. *)
-let emit_func ~link ~shown ~file ~(defloc : loc) ~nparams ?(ptys = []) ?ret fc =
+(* A parameter's default as the image keeps it, for a call of a function value from dynamic code:
+   0 none (required), 1 None, 2 False, 3 True, 4 an int, 5 a float, 6 a str, 7 another expression
+   (such a call that leaves it out is refused). *)
+let rec default_word b (d : expr option) =
+  match d with
+  | None -> Buffer.add_uint8 b 0
+  | Some { e = Call (Builtin { bk = AnyBox; _ }, [ x ], _); _ } -> default_word b (Some x)
+  | Some { e = None_; _ } -> Buffer.add_uint8 b 1
+  | Some { e = Bool v; _ } -> Buffer.add_uint8 b (if v then 3 else 2)
+  | Some { e = Int n; _ } -> Buffer.add_uint8 b 4; Buffer.add_int64_le b n
+  | Some { e = Neg { e = Int n; _ }; _ } -> Buffer.add_uint8 b 4; Buffer.add_int64_le b (Int64.neg n)
+  | Some { e = Float (f, _); _ } -> Buffer.add_uint8 b 5; Buffer.add_int64_le b (Int64.bits_of_float f)
+  | Some { e = Neg { e = Float (f, _); _ }; _ } -> Buffer.add_uint8 b 5; Buffer.add_int64_le b (Int64.bits_of_float (-.f))
+  | Some { e = Str x; _ } -> Buffer.add_uint8 b 6; u32 b (String.length x); Buffer.add_string b x
+  | Some _ -> Buffer.add_uint8 b 7
+
+let emit_func ~link ~shown ~file ~(defloc : loc) ~nparams ?(ptys = []) ?(params = []) ?ret fc =
   let b = Buffer.create 256 in
   str b link;
   str b shown;
@@ -1274,14 +1290,28 @@ let emit_func ~link ~shown ~file ~(defloc : loc) ~nparams ?(ptys = []) ?ret fc =
   u32 b (ty_word ret);
   (* a generator function's: what it yields *)
   u32 b (ty_word (match ret with Some (TIter t | TGen (t, _, _)) -> Some t | _ -> None));
+  (* the parameters' names, kinds (0 by position or keyword, 1 by position only, 2 by keyword
+     only, 3 *args) and defaults, for dynamic code's calls with keywords; a method's self first *)
+  let params = List.map Option.some params in
+  let params = List.init (nparams - List.length params) (fun _ -> None) @ params in
+  List.iter (function
+      | None -> u32 b 0; Buffer.add_uint8 b 1; Buffer.add_uint8 b 0
+      | Some (p : param) ->
+        u32 b (String.length p.pname); Buffer.add_string b p.pname;
+        Buffer.add_uint8 b (match p.pkind with Positional -> 0 | PosOnly -> 1 | KwOnly -> 2 | VarArgs -> 3);
+        default_word b p.pdefault) params;
   u32 b fc.pc;
+  (* the code starts on a 4-byte boundary of the image (write_image pads before it): the VM reads
+     it in place, and a Cortex-M0+ has no unaligned loads *)
+  let hd = b in
+  let b = Buffer.create 256 in
   for i = 0 to fc.pc - 1 do u32 b fc.code.(i) done;
   let lines = List.rev fc.lines in
   u32 b (List.length lines);
   List.iter (fun (pc, l) -> u32 b pc; u32 b l) lines;
   u32 b (List.length fc.handlers);
   List.iter (fun h -> u32 b h.hstart; u32 b h.hend; u32 b h.htarget; u32 b h.hcls; u16 b h.hreg; u16 b 0) fc.handlers;
-  !img.funcs <- b :: !img.funcs;
+  !img.funcs <- (hd, b) :: !img.funcs;
   !img.nfuncs <- !img.nfuncs + 1
 
 (* A function body: its parameters in registers 0.. (self first for a method). *)
@@ -1329,7 +1359,7 @@ let compile_func file (f : func) =
   else begin
     let fc, n = compile_body ~captures:f.captures ~captures_self:(f.captures_self <> None) ~self:false ~params:f.fsig.params f.body in
     emit_func ~link:(fn_link f) ~shown:(shown_name f) ~file ~defloc:f.floc_ ~nparams:n
-      ~ptys:(List.map (fun (p : param) -> p.pvar.vty) f.fsig.params) ~ret:f.fsig.ret fc
+      ~ptys:(List.map (fun (p : param) -> p.pvar.vty) f.fsig.params) ~params:f.fsig.params ~ret:f.fsig.ret fc
   end
 
 let compile_meth file (m : meth) =
@@ -1337,7 +1367,7 @@ let compile_meth file (m : meth) =
   else begin
     let fc, n = compile_body ~self:true ~params:m.msig.params m.mbody in
     emit_func ~link:(meth_link m) ~shown:m.mname ~file ~defloc:m.mloc ~nparams:n
-      ~ptys:(List.map (fun (p : param) -> p.pvar.vty) m.msig.params) ~ret:m.msig.ret fc
+      ~ptys:(List.map (fun (p : param) -> p.pvar.vty) m.msig.params) ~params:m.msig.params ~ret:m.msig.ret fc
   end
 
 (* The __init__ a dataclass generates: its fields from the parameters, the others from their
@@ -1365,6 +1395,13 @@ let compile_dc_init file (c : cls) =
   emit_func ~link:(dc_init_link c) ~shown:"__init__" ~file ~defloc:c.cloc ~nparams:(1 + List.length inits)
     ~ptys:(List.map (fun (f : field) -> f.fty) inits) ~ret:TNone fc
 
+(* An object of a plain class of dynamic code carries the attributes set after __init__ (`p.y = 5`)
+   in one more field, "<attrs>": an Any, a dict of them once one is set. *)
+let rec carries_attrs (c : cls) =
+  let rec plain (c : cls) = match c.base with None -> true | Some b -> not b.cbuiltin && plain b in
+  (match c.base with Some b when not b.cbuiltin -> carries_attrs b | _ -> false)
+  || (Hashtbl.mem Semantic.Types.dynamic_mods c.cmod && plain c && not (generic_of c).dataclass)
+
 let emit_class (c : cls) =
   let g = generic_of c in
   if g.maybe_unset <> [] || g.init_skipped then
@@ -1377,9 +1414,10 @@ let emit_class (c : cls) =
   str b (match Hashtbl.find_opt mod_pynames c.cmod with Some p -> p | None -> "__main__");
   str b (exc_type_name c);
   str b (match c.base with Some bc -> class_link bc | None -> "");
-  let fields = all_fields c in
+  let fields = List.map (fun (f : field) -> (f.fname, type_index f.floc f.fty)) (all_fields c)
+               @ (if carries_attrs c then [ ("<attrs>", type_index c.cloc TAny) ] else []) in
   u32 b (List.length fields);
-  List.iter (fun (f : field) -> str b f.fname; u32 b (type_index f.floc f.fty)) fields;
+  List.iter (fun (n, t) -> str b n; u32 b t) fields;
   Buffer.add_uint8 b (if g.dataclass && g.drepr && find_method c "__repr__" = None then 1 else 0);
   let names = vtable_names c in
   u32 b (List.length names);
@@ -1395,7 +1433,7 @@ let write_image ~entry =
   let im = !img in
   let b = Buffer.create 4096 in
   u32 b 0x43424853;
-  u16 b 6;
+  u16 b 7;
   u16 b 0;
   let consts = items im.consts in
   u32 b (List.length consts);
@@ -1417,7 +1455,10 @@ let write_image ~entry =
       | DExc -> Buffer.add_uint8 b 10 | DGen -> Buffer.add_uint8 b 11 | DFn -> Buffer.add_uint8 b 12
       | DAny -> Buffer.add_uint8 b 13) types;
   u32 b im.nfuncs;
-  List.iter (Buffer.add_buffer b) (List.rev im.funcs);
+  List.iter (fun (hd, rest) ->
+      Buffer.add_buffer b hd;
+      while Buffer.length b land 3 <> 0 do Buffer.add_uint8 b 0 done;
+      Buffer.add_buffer b rest) (List.rev im.funcs);
   u32 b im.nclasses;
   List.iter (Buffer.add_buffer b) (List.rev im.classes);
   let refs t = let xs = items t in u32 b (List.length xs); List.iter (str b) xs in

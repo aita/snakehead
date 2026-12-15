@@ -197,6 +197,16 @@ struct Func {
     std::vector<std::uint32_t> ptypes;
     std::uint32_t rtype = 0;
     std::uint32_t ytype = 0;   // a generator function's: what it yields (the same encoding)
+    // its parameters as dynamic code's calls with keywords see them (a method's self first)
+    struct Param {
+        std::string name;
+        std::uint8_t kind = 0;   // 0 by position or keyword, 1 by position only, 2 by keyword only, 3 *args
+        std::uint8_t dflt = 0;   // its default: 0 none, 1 None, 2 False, 3 True, 4 int, 5 float, 6 str, 7 not kept
+        std::int64_t i = 0;
+        double f = 0;
+        std::string s;
+    };
+    std::vector<Param> params;
     const std::uint32_t* code = nullptr;   // in the image's bytes (flash)
     std::uint32_t ncode = 0;
     std::vector<std::pair<std::uint32_t, std::uint32_t>> lines;   // (pc, line), pc ascending
@@ -1482,7 +1492,7 @@ const char* load(const std::uint8_t* bytes, std::size_t size, Image** out)
     Reader r{bytes, bytes + size};
     if (r.u32() != magic)
         return "not an image (no SHBC header)";
-    if (r.u16() != 6)
+    if (r.u16() != 7)
         return "an image of another version";
     r.u16();
     auto* im = new Image;
@@ -1535,7 +1545,25 @@ const char* load(const std::uint8_t* bytes, std::size_t size, Image** out)
             f->ptypes.push_back(r.u32());
         f->rtype = r.u32();
         f->ytype = r.u32();
+        for (std::uint32_t j = 0; j < f->nparams; j++) {
+            Func::Param p;
+            p.name = r.text();
+            p.kind = r.u8();
+            p.dflt = r.u8();
+            if (p.dflt == 4)
+                p.i = static_cast<std::int64_t>(r.u64());
+            else if (p.dflt == 5) {
+                const std::uint64_t bits = r.u64();
+                std::memcpy(&p.f, &bits, sizeof p.f);
+            } else if (p.dflt == 6)
+                p.s = r.text();
+            f->params.push_back(std::move(p));
+        }
         f->ncode = r.u32();
+        // the code on a 4-byte boundary (the writer pads): read in place, and a Cortex-M0+ has
+        // no unaligned loads
+        while ((reinterpret_cast<std::uintptr_t>(r.p) & 3) != 0 && r.need(1))
+            r.p++;
         if (!r.need(std::size_t{f->ncode} * 4))
             break;
         f->code = reinterpret_cast<const std::uint32_t*>(r.p);
