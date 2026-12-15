@@ -10,6 +10,7 @@ source is newer (or a header is: any header change rebuilds everything).
 from __future__ import annotations
 
 import argparse
+import hashlib
 import concurrent.futures
 import os
 import pathlib
@@ -34,16 +35,18 @@ def main() -> int:
     ap.add_argument("--cxx", default=os.environ.get("CXX", "clang++"))
     a = ap.parse_args()
     out = pathlib.Path(a.out)
-    (out / "obj").mkdir(parents=True, exist_ok=True)
     flags = ["-std=c++20", "-ffp-contract=off", "-fno-exceptions", "-fno-rtti", "-DSNAKEHEAD_NO_MODULES",
-             "-DSNAKEHEAD_GC_MINI", f"-I{RUNTIME / 'include'}", "-g"]
+             "-DSNAKEHEAD_GC_MINI", "-DSNAKEHEAD_GC_MINI_ARENA=(64u<<20)", f"-I{RUNTIME / 'include'}", "-g"]
     flags += ["-O0", "-DSNAKEHEAD_DEBUG"] if a.debug else ["-O2"]
     sources = sorted((RUNTIME / "src").glob("*.cpp")) + [RUNTIME / "src" / "gc" / "mini.cpp", HERE / "vm.cpp",
                                                           HERE / "shvm_main.cpp"]
     headers = newest_header()
+    # the objects of each set of flags in their own directory: a changed flag rebuilds them
+    objdir = out / ("obj-" + hashlib.sha1(" ".join([a.cxx, *flags]).encode()).hexdigest()[:10])
+    objdir.mkdir(parents=True, exist_ok=True)
 
     def compile_one(src: pathlib.Path) -> tuple[pathlib.Path, str]:
-        obj = out / "obj" / (src.stem + ".o")
+        obj = objdir / (src.stem + ".o")
         if obj.exists() and obj.stat().st_mtime > max(src.stat().st_mtime, headers):
             return obj, ""
         r = subprocess.run([a.cxx, *flags, "-c", str(src), "-o", str(obj)], capture_output=True, text=True)

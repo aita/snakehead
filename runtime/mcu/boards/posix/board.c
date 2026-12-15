@@ -5,6 +5,7 @@
  * scans the host's ranges itself (data and bss, the C heap as far as it is used, the
  * task's thread stack), so snakehead_board_ranges adds nothing.
  */
+#include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
@@ -34,6 +35,8 @@ size_t snakehead_board_read(char *buf, size_t n)
     size_t got = 0;
     while (got < n) {
         ssize_t r = read(0, buf + got, n - got);
+        if (r < 0 && errno == EINTR)
+            continue; /* the port's tick is a signal */
         if (r <= 0)
             break;
         got += (size_t)r;

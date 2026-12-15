@@ -426,6 +426,14 @@ and arith fc loc ty o (a : expr) (b : expr) d =
     abx fc "CALLN" base 2;
     word fc (native "list.extend");
     abc fc "MOV" d t 0
+  | TList _, A.Mult ->
+    let l, n = match base_ty a.ty with TList _ -> (a, b) | _ -> (b, a) in
+    let base = temps loc fc 2 in
+    into fc l base;
+    into fc n (base + 1);
+    abx fc "CALLN" base 2;
+    word fc (native "list.repeat");
+    if base <> d then abc fc "MOV" d base 0
   | TFloat, _ when kind_of a.ty = KI && kind_of b.ty = KI && o = A.Div ->
     let ra = expr fc a in let rb = expr fc b in abc fc "DIVI" d ra rb
   | (TInt | TBool | TFloat), _ ->
