@@ -418,8 +418,19 @@ let arith_op loc k (o : A.binop) =
 let cmp_suffix (o : A.cmpop) = match o with
   | A.Eq -> "EQ" | A.NotEq -> "NE" | A.Lt -> "LT" | A.LtE -> "LE" | A.Gt -> "GT" | A.GtE -> "GE" | _ -> ""
 
+(* A read of a local of dynamic code that may come before its first assignment (Defassign): the
+   value checked, UnboundLocalError where it is still "unbound". The read inside is placed on
+   line -1, a place no read is recorded at. *)
+let unbound_check (x : expr) (v : var) =
+  match x.e with
+  | Local _ when Hashtbl.mem Semantic.Defassign.maybe_unbound (v.vid, x.loc) ->
+    Some (Semantic.Builtin_facts.call (Dyn "builtin:bound") TAny x.loc
+            [ { x with loc = { x.loc with line = -1 } }; { e = Str v.vname; ty = TStr; loc = x.loc } ])
+  | _ -> None
+
 let rec expr fc (x : expr) : int =
   match x.e with
+  | Local v when unbound_check x v <> None -> let t = temp x.loc fc in into fc (Option.get (unbound_check x v)) t; t
   | Local v when v.vglobal = None && not v.boxed -> reg_of x.loc fc v
   | Self -> fc.self_reg
   | _ ->
@@ -437,6 +448,7 @@ and into fc (x : expr) d =
    | Bool b -> abc fc "LOADB" d (if b then 1 else 0) 0
    | Str s -> abx fc "LOADK" d (const_index (KStr s))
    | None_ -> abc fc "LOADNIL" d 0 0
+   | Local v when unbound_check x v <> None -> into fc (Option.get (unbound_check x v)) d
    | Local v when v.vglobal = None && v.boxed -> abc fc "GETF" d (reg_of loc fc v) 0   (* its cell *)
    | Local v when v.vglobal = None -> let r = reg_of loc fc v in if r <> d then abc fc "MOV" d r 0
    | Local v -> abx fc "GETG" d (global_index loc v)
