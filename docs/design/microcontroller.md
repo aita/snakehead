@@ -823,7 +823,9 @@ a typed module instead). Other modules keep today's checks.
   name, methods found up the base chain, bound methods, the dunder methods for operators,
   `len`, indexing and `in`), function values, generators (`next`, `for`), and str methods
   through the VM's natives. Then the shared runtime's error texts.
-- **Two opcodes** (image version 6): `DYN A B C + W` runs operation `W & 0xff` on the `Any`s in
+- **Two opcodes** (image version 6; version 7 adds each parameter's name, kind and constant
+  default, for calls with keywords, and starts each function's code on a 4-byte boundary, as a
+  Cortex-M0+ needs: it has no unaligned loads, which QEMU's Cortex-M3 has): `DYN A B C + W` runs operation `W & 0xff` on the `Any`s in
   registers `B .. B+C-1`, with `W >> 8` naming a constant (an attribute's name, a format spec);
   `DYNTO A B + W type` converts. A function's record now carries its parameters', its result's
   and its yields' types, so a dynamic call converts the arguments and boxes the result.
@@ -845,9 +847,9 @@ a typed module instead). Other modules keep today's checks.
 - A value of dynamic code crossing into an annotated parameter or field is checked there
   (CPython would not check). A list crossing either way is copied.
 - A dict's `keys()` and `values()` are lists; a `for` over a str or a dict walks a snapshot.
-- An attribute that `__init__` does not set cannot be added later (`AttributeError`).
-- Keyword arguments in a call of a function value, and a function with keyword-only parameters
-  as a value, are refused.
+- A function with keyword-only parameters or `*args` is refused as a value, and `f(*xs)` and
+  `f(**kw)` are refused. A call of a function value that leaves out a parameter whose default is
+  not a constant (`def f(x=[])`) is a `TypeError`: the image keeps constant defaults only.
 - A set of strs iterates in another order than CPython's (whose str hashes are random per run,
   so its order is not fixed either). Sets of None, bools, ints, floats and tuples iterate, print
   and `pop()` in CPython's order: the VM keeps CPython's table (`Objects/setobject.c`'s probing,
@@ -865,7 +867,9 @@ value, `round`, `divmod`, `pow`, `hex`, `oct`, `bin`, `chr`, `ord`, `hash`, `get
 built-ins as values; `and`/`or` giving an operand; class attributes; `+=` on any target; a
 conditional expression whose branches differ in type; dicts of any hashable keys (`1`, `1.0` and
 `True` one key, tuples as keys, CPython's `TypeError` for a list, a `KeyError` holding the key);
-and sets.
+sets; calls of function values and methods with keyword arguments and defaults (CPython's
+`TypeError`s for a missing, extra or repeated argument); and attributes added after `__init__`
+(an object of a class of dynamic code keeps them in one more field, a dict once one is set).
 
 **Checks.** `tests/vm/cases/dynamic_basics.py` (arithmetic, strs, lists, dicts, a class,
 isinstance, exceptions caught by class, f-strings), `dynamic_objects.py` (dunder methods,
@@ -875,11 +879,12 @@ generator left with `break`, a generator over a generator, `next()` after a `for
 inside its own loop, strs, dicts, `for ... else`), `dynamic_sequences.py` (slices, tuples,
 chained comparisons), `dynamic_builtins.py`, `dynamic_classes.py` (`and`/`or`, class attributes),
 `dynamic_dicts.py`, `dynamic_sets.py` (CPython's orders, and a run of 400 random set operations
-as CPython 3.14 runs them), and the REPL's transcript
+as CPython 3.14 runs them), `dynamic_calls.py` (keywords, defaults, their errors, attributes
+added later), and the REPL's transcript
 (`tests/vm/repl.txt`, now run as dynamic code), all as CPython 3.14 on shvm, a debug build with a
 128 KiB arena, QEMU's Cortex-M3 and the POSIX simulator. The corpus is unchanged (59 programs,
-all as CPython). Text: Pico 432,752 B (+65 KB; the lazy `for` added 0.8 KB, the built-ins, dicts
-of any keys and sets about 40 KB).
+all as CPython). Text: Pico 435,640 B (+68 KB; the lazy `for` added 0.8 KB, the built-ins, dicts
+of any keys, sets and keyword calls about 43 KB).
 
 ## 10. Open points
 

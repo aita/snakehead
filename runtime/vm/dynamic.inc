@@ -923,45 +923,131 @@ int field_of(const VClass* c, std::string_view name)
     return -1;
 }
 
-// f(args...) from dynamic code: each argument (from the first, after `skip` passed as they are)
-// converted to its parameter's type, the result boxed by f's return type
-Word dyn_call(const Func* f, Word* args, std::uint32_t n, std::uint32_t skip)
+// The arguments of a call of f from dynamic code bound to its parameters as CPython binds them:
+// npos by position (from parameter `skip` on), then nkw by keyword (their names in kws, their
+// values after the positional ones), the rest from their defaults; CPython's TypeErrors. The
+// result has f->nparams - skip words.
+std::vector<Word> bind_args(const Func* f, std::uint32_t skip, const Word* args, std::uint32_t npos,
+                            const std::vector<std::string_view>& kws)
 {
-    if (n != f->nparams)
-        throw_text<TypeError>(f->shown + "() takes " + std::to_string(f->nparams - skip) + " positional argument"
-                              + (f->nparams - skip == 1 ? "" : "s") + " but " + std::to_string(n - skip)
-                              + (n - skip == 1 ? " was" : " were") + " given");
-    for (std::uint32_t i = skip; i < n; i++) {
+    const std::uint32_t np = f->nparams - skip;
+    // as CPython names it in its errors: a method as Class.name (its link is "mod.Class.name")
+    std::string shown = f->shown;
+    if (skip == 1) {
+        const auto last = f->name.rfind('.');
+        const auto prev = last == std::string::npos || last == 0 ? std::string::npos : f->name.rfind('.', last - 1);
+        if (prev != std::string::npos)
+            shown = f->name.substr(prev + 1);
+    }
+    auto param = [&](std::uint32_t i) -> const Func::Param* {
+        return skip + i < f->params.size() ? &f->params[skip + i] : nullptr;
+    };
+    std::uint32_t npositional = 0, nrequired = 0;
+    for (std::uint32_t i = 0; i < np; i++) {
+        const Func::Param* p = param(i);
+        if (p == nullptr || p->kind <= 1) {
+            npositional++;
+            if (p == nullptr || p->dflt == 0)
+                nrequired++;
+        }
+    }
+    if (npos > npositional) {
+        const std::string takes = nrequired == npositional ? std::to_string(npositional)
+                                                           : "from " + std::to_string(nrequired) + " to " + std::to_string(npositional);
+        throw_text<TypeError>(shown + "() takes " + takes + " positional argument" + (npositional == 1 ? "" : "s") + " but "
+                              + std::to_string(npos) + (npos == 1 ? " was" : " were") + " given");
+    }
+    std::vector<Word> out(np);
+    std::vector<bool> set(np, false);
+    for (std::uint32_t i = 0; i < npos; i++) {
+        out[i] = args[i];
+        set[i] = true;
+    }
+    for (std::size_t k = 0; k < kws.size(); k++) {
+        std::uint32_t i = 0;
+        while (i < np && !(param(i) != nullptr && param(i)->kind != 1 && param(i)->name == kws[k]))
+            i++;
+        if (i == np)
+            throw_text<TypeError>(shown + "() got an unexpected keyword argument '" + std::string(kws[k]) + "'");
+        if (set[i])
+            throw_text<TypeError>(shown + "() got multiple values for argument '" + std::string(kws[k]) + "'");
+        out[i] = args[npos + k];
+        set[i] = true;
+    }
+    std::vector<std::string> missing;
+    bool kwonly_missing = false;
+    for (std::uint32_t i = 0; i < np; i++) {
+        if (set[i])
+            continue;
+        const Func::Param* p = param(i);
+        switch (p == nullptr ? 0 : p->dflt) {
+        case 0:
+            if (p != nullptr && p->kind == 2)
+                kwonly_missing = true;
+            missing.push_back(p != nullptr ? "'" + p->name + "'" : "?");
+            break;
+        case 1: out[i] = wp(nullptr); break;
+        case 2: out[i] = box_bool(false); break;
+        case 3: out[i] = box_bool(true); break;
+        case 4: out[i] = box_int(p->i); break;
+        case 5: out[i] = box_float(p->f); break;
+        case 6: out[i] = of_str(str(std::string_view(p->s))); break;
+        default:
+            throw_text<TypeError>(shown + "(): the default of '" + p->name
+                                  + "' is not a constant, which Snakehead passes in a direct call only");
+        }
+    }
+    if (!missing.empty()) {   // CPython's "'a', 'b' and 'c'"
+        std::string names;
+        for (std::size_t i = 0; i < missing.size(); i++) {
+            if (i != 0)
+                names += missing.size() == 2 ? " and " : i + 1 == missing.size() ? ", and " : ", ";
+            names += missing[i];
+        }
+        throw_text<TypeError>(shown + "() missing " + std::to_string(missing.size()) + " required "
+                              + (kwonly_missing ? "keyword-only" : "positional") + " argument" + (missing.size() == 1 ? "" : "s")
+                              + ": " + names);
+    }
+    return out;
+}
+
+// f(args...) from dynamic code: each argument (from the first, after `skip` passed as they are)
+// converted to its parameter's type, the result boxed by f's return type; kws the names of the
+// last arguments, passed by keyword
+Word dyn_call(const Func* f, Word* args, std::uint32_t n, std::uint32_t skip, const std::vector<std::string_view>& kws = {})
+{
+    std::vector<Word> bound = bind_args(f, skip, args + skip, n - skip - static_cast<std::uint32_t>(kws.size()), kws);
+    std::vector<Word> all(args, args + skip);
+    all.insert(all.end(), bound.begin(), bound.end());
+    for (std::uint32_t i = skip; i < f->nparams; i++) {
         const std::uint32_t t = i < f->ptypes.size() ? f->ptypes[i] : 0;
         if (t == 0)
             throw_text<TypeError>(f->shown + "() has a parameter dynamic code cannot pass");
-        args[i] = dyn_convert(args[i], f->image, t - 1, nullptr);
+        all[i] = dyn_convert(all[i], f->image, t - 1, nullptr);
     }
-    const Word r = call_function(f, args, n);
+    const Word r = call_function(f, all.data(), f->nparams);
     return f->rtype == 0 ? r : box_as(r, f->image, f->rtype - 1);
 }
 
 // a function value (a FnObj) called from dynamic code
-Word dyn_call_value(Word fn, Word* args, std::uint32_t n)
+Word dyn_call_value(Word fn, Word* args, std::uint32_t n, const std::vector<std::string_view>& kws = {})
 {
     auto* o = static_cast<FnObj*>(fn.p);
     const Func* f = o->fn;
     if (o->ncap != 0 || o->self_ != nullptr) {
-        // a closure or a bound method: its own arguments converted, then call_value
+        // a closure or a bound method: its own arguments bound and converted, then call_value
         const std::uint32_t skip = o->self_ != nullptr ? 1 : 0;
-        if (n + skip != f->nparams)
-            throw_text<TypeError>(f->shown + "() takes " + std::to_string(f->nparams - skip) + " positional arguments but "
-                                  + std::to_string(n) + " were given");
-        for (std::uint32_t i = 0; i < n; i++) {
+        std::vector<Word> bound = bind_args(f, skip, args, n - static_cast<std::uint32_t>(kws.size()), kws);
+        for (std::uint32_t i = 0; i < bound.size(); i++) {
             const std::uint32_t t = skip + i < f->ptypes.size() ? f->ptypes[skip + i] : 0;
             if (t == 0)
                 throw_text<TypeError>(f->shown + "() has a parameter dynamic code cannot pass");
-            args[i] = dyn_convert(args[i], f->image, t - 1, nullptr);
+            bound[i] = dyn_convert(bound[i], f->image, t - 1, nullptr);
         }
-        const Word r = call_value(fn, args, n);
+        const Word r = call_value(fn, bound.data(), static_cast<std::uint32_t>(bound.size()));
         return f->rtype == 0 ? r : box_as(r, f->image, f->rtype - 1);
     }
-    return dyn_call(f, args, n, 0);
+    return dyn_call(f, args, n, 0, kws);
 }
 
 // a dunder method of an object's class, called with the other operands, or false
@@ -1407,6 +1493,16 @@ Word* class_attr(const VClass* c, std::string_view name)
     return nullptr;
 }
 
+// the attributes an object of dynamic code was given after __init__ (its "<attrs>" field, a dict
+// once one is set): the one named, or null
+Word* extra_attr(const VClass* c, Object* o, std::string_view name)
+{
+    const int a = field_of(c, "<attrs>");
+    if (a < 0 || fields_of(o)[a].p == nullptr)
+        return nullptr;
+    return dict<str, Word>::of_object(static_cast<VDictS*>(fields_of(o)[a].p)).find(str(name));
+}
+
 // v.name where it exists (getattr with a default, hasattr): an object's field, method or class
 // attribute, or a method of a str, list or dict
 bool try_getattr(Word v, std::string_view name, Word* out)
@@ -1415,6 +1511,10 @@ bool try_getattr(Word v, std::string_view name, Word* out)
         const int i = field_of(c, name);
         if (i >= 0) {
             *out = box_as(fields_of(v.p)[i], c->image, c->field_types[static_cast<std::size_t>(i)]);
+            return true;
+        }
+        if (Word* x = extra_attr(c, v.p, name)) {
+            *out = *x;
             return true;
         }
         if (const Func* f = find_method(c, name)) {
@@ -1436,6 +1536,8 @@ Word dyn_getattr(Word v, std::string_view name)
         const int i = field_of(c, name);
         if (i >= 0)
             return box_as(fields_of(v.p)[i], c->image, c->field_types[static_cast<std::size_t>(i)]);
+        if (Word* x = extra_attr(c, v.p, name))
+            return *x;
         if (const Func* f = find_method(c, name))
             return wp(new_fn(f, v.p, 0));
         if (Word* slot = class_attr(c, name))
@@ -1451,6 +1553,14 @@ void dyn_setattr(Word v, std::string_view name, Word x)
         if (i >= 0) {
             const std::string where = "field '" + std::string(name) + "' of '" + c->name + "'";
             fields_of(v.p)[i] = dyn_convert(x, c->image, c->field_types[static_cast<std::size_t>(i)], where.c_str());
+            return;
+        }
+        if (const int a = field_of(c, "<attrs>"); a >= 0) {   // a new attribute (CPython's instance dict)
+            if (fields_of(v.p)[a].p == nullptr) {
+                dict<str, Word> d;
+                fields_of(v.p)[a] = wp(d.object());
+            }
+            dict<str, Word>::of_object(static_cast<VDictS*>(fields_of(v.p)[a].p)).set(str(name), x);
             return;
         }
     }
@@ -1515,6 +1625,23 @@ Word dyn_callmethod(Word* args, std::uint32_t n, std::string_view spec)
         kwtext = comma == std::string_view::npos ? std::string_view() : kwtext.substr(comma + 1);
     }
     const Word v = args[0];
+    if (const VClass* c = script_class(v)) {
+        if (const Func* f = find_method(c, name))
+            return dyn_call(f, args, n, 1, kws);
+        Word fn = wp(nullptr);
+        const int i = field_of(c, name);
+        if (i >= 0)   // a field holding a function
+            fn = box_as(fields_of(v.p)[i], c->image, c->field_types[static_cast<std::size_t>(i)]);
+        else if (Word* x = extra_attr(c, v.p, name))
+            fn = *x;
+        else if (Word* slot = class_attr(c, name))
+            fn = *slot;
+        else
+            no_method(v, name);
+        if (any_kind(fn) == A_OBJ && fn.p->type == &fn_class_gctype())
+            return dyn_call_value(fn, args + 1, n - 1, kws);
+        snakehead::dyn::not_callable(to_any(fn));
+    }
     if (!kws.empty()) {
         // list.sort(key=, reverse=), the one method with keyword arguments here yet
         if (name == "sort" && any_kind(v) == A_OBJ && v.p->type == &ListObject<Word>::gc_type
@@ -1533,18 +1660,6 @@ Word dyn_callmethod(Word* args, std::uint32_t n, std::string_view spec)
         }
         throw_text<TypeError>(std::string(any_type_name(v)) + "." + std::string(name)
                               + "() with keyword arguments is not supported by Snakehead's dynamic code yet");
-    }
-    if (const VClass* c = script_class(v)) {
-        if (const Func* f = find_method(c, name))
-            return dyn_call(f, args, n, 1);
-        const int i = field_of(c, name);
-        if (i >= 0) {   // a field holding a function
-            const Word fn = box_as(fields_of(v.p)[i], c->image, c->field_types[static_cast<std::size_t>(i)]);
-            if (any_kind(fn) == A_OBJ && fn.p->type == &fn_class_gctype())
-                return dyn_call_value(fn, args + 1, n - 1);
-            snakehead::dyn::not_callable(to_any(fn));
-        }
-        no_method(v, name);
     }
     if (any_kind(v) != A_OBJ)
         no_method(v, name);
@@ -2458,8 +2573,17 @@ Word dyn_exec(DOp op, std::string_view name, Word* x, std::uint32_t n)
     case DOp::BoxList: return wp(any_list_of(x[0].p));   // a typed list (not an Any): its copy of Anys
     case DOp::CallMethod: return dyn_callmethod(x, n, name);
     case DOp::Call:
-        if (any_kind(x[0]) == A_OBJ && x[0].p->type == &fn_class_gctype())
-            return dyn_call_value(x[0], x + 1, n - 1);
+        if (any_kind(x[0]) == A_OBJ && x[0].p->type == &fn_class_gctype()) {
+            // "call:/k1,k2": the last arguments passed by those keywords
+            std::vector<std::string_view> kws;
+            if (const auto slash = name.find('/'); slash != std::string_view::npos)
+                for (std::string_view rest = name.substr(slash + 1); !rest.empty();) {
+                    const auto comma = rest.find(',');
+                    kws.push_back(rest.substr(0, comma));
+                    rest = comma == std::string_view::npos ? std::string_view{} : rest.substr(comma + 1);
+                }
+            return dyn_call_value(x[0], x + 1, n - 1, kws);
+        }
         snakehead::dyn::not_callable(to_any(x[0]));
     default: vm_fatal("the register VM met an unknown dynamic operation");
     }
