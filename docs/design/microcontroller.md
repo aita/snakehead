@@ -1,4 +1,4 @@
-# Microcontrollers: FreeRTOS, a mini collector and a register VM (planned, in part built)
+# Microcontrollers: FreeRTOS, a mini collector and a register VM (prototype built)
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
@@ -21,9 +21,12 @@ Built so far (section 9 has the measurements):
 - The FreeRTOS glue, and two boards: QEMU's `mps2-an385` (Cortex-M3) and FreeRTOS's POSIX
   simulator.
 - `snakehead run --gc mini`.
+- The register VM (`runtime/vm`), its bytecode backend in the OCaml compiler (`compiler/lib/vm`,
+  `snakehead vm`), and the tethered REPL (`snakehead repl`). The VM runs on desktops (`shvm`), on
+  QEMU's Cortex-M3 under FreeRTOS with the REPL on the serial line, and builds for the Pico.
+- The Pico (RP2040) build: `runtime/mcu/boards/pico`, for the VM's REPL or a compiled program.
 
-Not built yet: the VM, its bytecode backend, the REPL and the Pico build. Sections 3 to 8 are the
-design for those.
+Sections 3 to 8 are the design; section 9.2 says where the prototype differs from it so far.
 
 ## 1. Decisions taken
 
@@ -339,6 +342,13 @@ The bytecode leaves room for a JIT later:
 
 ## 8. The REPL (tethered)
 
+As built (section 9.2 has the details): `snakehead repl [--device CMD]`. The host keeps the
+chunks typed so far as a Python module, definitions first and statements after, so that a
+definition typed again replaces the old one in place. Each chunk is checked against that module
+and compiled to an image of only what it adds. The device is any command that speaks the
+protocol on its stdin and stdout: `shvm --repl` by default, QEMU with the board's serial line on
+stdio, or a serial port through `socat`. The design as first written:
+
 - **The host side.** `snakehead repl --device PORT` compiles each chunk on the host, with the
   OCaml compiler, into a small image.
 - **The wire.** Images go over the USB serial port to the device.
@@ -351,6 +361,8 @@ The bytecode leaves room for a JIT later:
 - **Later.** An on-device compiler, after self-hosting.
 
 ## 9. What is built, and measurements
+
+### 9.1 The runtime and the collector
 
 **The runtime on a 32-bit core.** Every `runtime/src/*.cpp` builds for `-mcpu=cortex-m0plus`
 (arm-none-eabi-gcc 13.2) with `-DSNAKEHEAD_MCU -DSNAKEHEAD_GC_MINI`. The changes:
@@ -408,17 +420,93 @@ roughly 45 bytes per node, but that is an upper bound, not a measurement: it als
 the dict and fragmentation. Measuring the object header on 32-bit targets, and then shrinking it, is
 open point 2.
 
+### 9.2 The register VM, its backend and the REPL
+
+**What is built.**
+
+| Part | Where | Size |
+|---|---|---|
+| Opcode list (107 opcodes) | `runtime/vm/opcodes.def`; the compiler's copy is checked against it by `tests/vm_test.py` | |
+| VM: loader, linker, dispatch loop, natives | `runtime/vm/vm.cpp`, `vm.hpp` | ~1,400 lines |
+| Desktop runner | `runtime/vm/shvm_main.cpp`, built by `runtime/vm/build.py` | |
+| Backend: HIR to images | `compiler/lib/vm/vmgen.ml` | ~1,100 lines |
+| Commands | `snakehead vm FILE [-o IMG] [--run]`, `snakehead repl [--device CMD]` (`compiler/bin/vm_cmd.ml`) | |
+| Board firmware | `runtime/mcu/vm_main.cpp`; `runtime/mcu/build.py --vm`; `runtime/mcu/boards/pico` | |
+| Tests | `tests/vm_test.py`: `tests/vm/cases/*.py` against CPython, and a REPL transcript | |
+
+**What the VM covers.** Typed code of the subset that small programs use: int, float, bool, str,
+None, `list`, `dict` with int or str keys, tuples, classes with single inheritance, virtual
+methods and `super()`, dataclasses (`__init__`, `__eq__`, `__repr__`), user exceptions derived
+from the built-in ones, `try`/`except`/`else`/`finally` (with `break`, `continue` and `return`
+through `finally`), comprehensions, f-strings, `isinstance`, and 54 built-in functions and
+methods as natives. A construct outside it is refused at compile time with "not supported by
+the VM yet", never miscompiled. Not yet: generators, closures, sets, `Any`, modules other than
+the one being compiled, and the fixed-width types.
+
+**Where the prototype differs from sections 3 to 7.**
+
+- **Dispatch** is a `switch`, not computed goto. **Conditions** are a compare into a register
+  then `JT`/`JF`; the fused `JLTI`-style jumps are not there yet. Both are the next speed-ups,
+  measured below.
+- **The image** is parsed into RAM structures at load (its functions' code is copied), rather
+  than run in place from flash. Links between images are by name: functions, classes, globals and
+  natives. That is what lets each REPL chunk use the definitions of earlier chunks.
+- **Registers** are untyped 8-byte words, as section 4.1 says. The register types are not yet
+  written into the image or verified at load (section 4.2): the compiler is trusted. The collector
+  scans the register file conservatively, so no stack maps are needed yet.
+- **Lists and dicts** hold 8-byte words: `list[bool]` takes 8 bytes per element against 1 in the
+  C++ path. On a 128 KiB arena, `[True] * 8001` (64 KiB) fits only because `list * n` reserves the
+  exact size. Element-typed lists for the VM are open point 9.
+- **Register file**: 65,536 slots and 1,000 frames on 64-bit; 512 slots (4 KiB) and 64 frames on
+  32-bit. Running past either raises `RecursionError`.
+
+**Results.**
+
+| Check | Result |
+|---|---|
+| `tests/vm_test.py`, shvm | 5 programs match CPython (stdout, exit status, the uncaught exception); the REPL transcript matches (15 results: redefinition, an exception, a compile error, a class, a loop, a KeyError) |
+| the same transcript, device = QEMU mps2 (Cortex-M3), FreeRTOS, the VM over UART0 | the same output; the whole session takes 4.3 s, including QEMU's start |
+| the same transcript, device = FreeRTOS's POSIX simulator (`build.py --vm --board posix`) | the same output |
+| VM firmware, QEMU mps2 (`build.py --vm`) | text 300,384 B, data 908 B, bss 188,568 B |
+| VM firmware, Pico (`boards/pico`, -Os) | text 339,036 B (flash), data 97 B, bss 182,960 B (arena 128 KiB, FreeRTOS heap 40 KiB); links, not run here (no RP2040 emulator) |
+| a program compiled to C++ (`tests/vm/cases/classes.py`), Pico | text 293,468 B, bss 177,792 B |
+| images of the test programs | 0.8 to 3.3 KB each |
+
+The VM's code is about 50 KB more than a C++ program's runtime. A program's image is several
+times smaller than its compiled code: the benchmark below is a 1,175-byte image against about
+4.5 KB more text when compiled to C++.
+
+**Speed.** The benchmark: `fib(30)`, a float loop of 5,000,000 iterations, a sieve of
+2,000,000, and 300,000 dict updates with string keys. Desktop, x86-64, clang 18 -O2:
+
+| | total | fib(30) | loop | sieve | words |
+|---|---|---|---|---|---|
+| CPython 3.14 | 0.37 s | 0.07 s | 0.17 s | 0.18 s | 0.05 s |
+| the VM (shvm) | 0.37–0.44 s | 0.09 s | 0.12 s | 0.17 s | 0.05 s |
+| C++, release profile | 0.06 s | | | | |
+
+On QEMU's Cortex-M3, with a smaller size (`fib(22)`, 200,000 iterations, sieve 8,000, 20,000
+updates), the same program took about 0.5 s on the VM and 0.25 s compiled to C++ (-Os). That is
+QEMU wall time with the start subtracted, which gives a ratio, not a cycle count. The VM is near
+CPython's speed and a few times slower than the C++ path. Calls are the weakest point (fib is
+slower than CPython's). Computed goto, fused compare-and-jump and cheaper frames are the
+expected gains (open point 8).
+
 ## 10. Open points
 
 1. Whether `Any` should be NaN-boxed or keep its two words, measured on the RP2040 (section 4.5).
 2. The object header on 32-bit targets: its size per object, and what can be packed.
 3. 32-bit atomics on the M0+ (no `ldrex`/`strex`): pico-sdk's `pico_atomic`, or interrupts
    masked through PRIMASK on other boards.
-4. The Pico build: pico-sdk with FreeRTOS's RP2040 SMP port, the program's tasks pinned to one core,
-   and a size report.
-5. The VM itself (sections 3 to 7), the OCaml backend that emits its images (`snakehead vm`), and
-   the tethered REPL (section 8).
+4. The Pico build is done (section 9.2) but not run on hardware: the next step is a Pico with
+   the Debug Probe's UART, `snakehead repl --device "socat - /dev/ttyACM0,raw,echo=0"`.
+5. The VM's coverage: generators, closures, sets, `Any` and dynamic typing (section 4.4), several
+   modules, the fixed-width types. Register types in the image, verified at load (section 4.2).
 6. Testing: the corpus with the mini collector in a small arena, and the runtime's GC stress tests
    under it.
 7. The `generator_dropped` order under the mini collector (section 9): one fix would be to clear
    the callee-saved registers between the collections of `close_suspended_generators`'s loop.
+8. The VM's speed: computed-goto dispatch, fused compare-and-jump (`JLTI A B off`), and storing
+   the pc only before an instruction that can raise or call.
+9. Element-typed lists in the VM (`list[bool]` and `list[int]` of a fixed width), for RAM.
+10. Images run in place from flash (section 3.3): today the loader copies them into RAM.

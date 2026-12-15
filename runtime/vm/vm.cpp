@@ -332,6 +332,7 @@ const NativeEntry native_table[] = {
     {"list.extend", NV(x) as_list(a[0]).extend(as_list(a[1])); *r = wi(0); NE},
     {"list.reverse", NV(x) as_list(a[0]).reverse(); *r = wi(0); NE},
     {"list.clear", NV(x) as_list(a[0]).clear(); *r = wi(0); NE},
+    {"list.repeat", NV(x) *r = wp((as_list(a[0]) * Int(a[1].i)).object()); NE},
     {"list.copy", NV(x) *r = wp(as_list(a[0]).copy().object()); NE},
     {"list.sort_i", NV(x) sort_with(as_list(a[0]), less_i, n > 1 && a[1].i != 0); *r = wi(0); NE},
     {"list.sort_f", NV(x) sort_with(as_list(a[0]), less_f, n > 1 && a[1].i != 0); *r = wi(0); NE},
