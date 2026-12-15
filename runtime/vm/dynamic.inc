@@ -144,38 +144,10 @@ int range_truth(Object* o)
 bool is_dict_a(Word w) { return any_kind(w) == A_OBJ && w.p->type == &VDictA::gc_type; }
 dict<AnyKey, Word> dict_a(Word w) { return dict<AnyKey, Word>::of_object(static_cast<VDictA*>(w.p)); }
 
-std::uint64_t hash_key(const AnyKey& k)
-{
-    const Word w = k.w;
-    switch (any_kind(w)) {
-    case A_NONE: return 0x5bd1e995ULL;
-    case A_BOOL: return snakehead::hash_key(Int(w.u == anyw::true_ ? 1 : 0));
-    case A_INT: return snakehead::hash_key(Int(any_int(w)));
-    case A_FLOAT: {
-        const double f = any_float(w);
-        // an integral float hashes as its int, so that 1.0 and 1 are one key
-        if (f == std::floor(f) && f >= -9.2e18 && f <= 9.2e18)
-            return snakehead::hash_key(Int(static_cast<std::int64_t>(f)));
-        std::uint64_t bits;
-        std::memcpy(&bits, &f, sizeof bits);
-        return snakehead::hash_key(Int(static_cast<std::int64_t>(bits)));
-    }
-    case A_OBJ: break;
-    }
-    Object* o = w.p;
-    if (o->type == &StrObject::gc_type)
-        return snakehead::hash_key(as_str(w));
-    if (is_tuple_object(o)) {
-        std::uint64_t h = 0x345678ULL;
-        for (std::int64_t i = 0; i < tuple_size(o); i++)
-            h = (h ^ hash_key(AnyKey{fields_of(o)[i]})) * 1000003ULL;
-        return h;
-    }
-    if (is_list_object(o) || is_dict_object(o))
-        throw_text<TypeError>(std::string("cannot use '") + any_type_name(w) + "' as a dict key (unhashable type: '" +
-                              any_type_name(w) + "')");
-    return snakehead::hash_key(Int(static_cast<std::int64_t>(reinterpret_cast<std::uintptr_t>(o))));   // by identity
-}
+std::int64_t py_hash(Word w, const char* as);
+
+// CPython's hash (the set code below)
+std::uint64_t hash_key(const AnyKey& k) { return static_cast<std::uint64_t>(py_hash(k.w, "dict key")); }
 
 bool key_equal(const AnyKey& a, const AnyKey& b) { return a.w.u == b.w.u || any_equal(a.w, b.w); }
 
@@ -232,6 +204,566 @@ Word dict_a_list(Word d, int what)
         }
     }
     return wp(out.object());
+}
+
+// -- sets of dynamic code: CPython's table (Objects/setobject.c) -----------------------------
+// A set keeps CPython's open-addressed table of (key, hash) slots, probed, resized and merged
+// as setobject.c does, with CPython's hashes of None, bool, int, float and tuple: so a set of
+// them iterates and prints in CPython's order (a str's hash is a random one in CPython, so its
+// order is not fixed there either). A set is an object of five words (its table, fill, used,
+// mask and pop's finger), its table an object of two words a slot (the key, then its hash).
+
+constexpr std::uint64_t SLOT_EMPTY = 2, SLOT_DUMMY = 3;   // words no Any is (None 0, bools 6 and 7)
+constexpr std::uint64_t LINEAR_PROBES = 9;
+enum : int { SF_TABLE, SF_FILL, SF_USED, SF_MASK, SF_FINGER, SF_N };
+VClass set_class, settable_class;
+
+void trace_words(snakehead::gc::Object* g, Tracer& t) noexcept
+{
+    auto* o = static_cast<Object*>(g);
+    Word* f = fields_of(o);
+    for (std::uint32_t i = 0; i < static_cast<VObj*>(o)->nfields; i++)
+        f[i].trace_fields(t);
+}
+
+// an object of n words, each `fill`
+Object* new_words(VClass& c, const char* name, std::uint32_t n, std::uint64_t fill)
+{
+    if (c.gctype.trace == nullptr) {
+        c.name = name;
+        c.module = "builtins";
+        c.field_offset = align8(sizeof(VObj));
+        c.gctype.trace = trace_words;
+        c.gctype.extension = &c.desc;
+        c.desc = Descriptor{name, nullptr, &c.gctype, "builtins", 0, Kind::Class, 0, 0, 0, nullptr};
+    }
+    void* p = snakehead::allocate(c.field_offset + n * sizeof(Word));
+    const snakehead::gc::Type* t = &c.gctype;
+    std::memcpy(p, &t, sizeof t);
+    static_cast<VObj*>(p)->nfields = n;
+    Word* f = fields_of(static_cast<Object*>(p));
+    for (std::uint32_t i = 0; i < n; i++)
+        f[i].u = fill;
+    return static_cast<Object*>(p);
+}
+
+bool is_set_object(const Object* o) { return o->type == &set_class.gctype; }
+bool is_set(Word w) { return any_kind(w) == A_OBJ && is_set_object(w.p); }
+inline Word* sf(Object* s) { return fields_of(s); }
+inline Word* st(Object* s) { return fields_of(sf(s)[SF_TABLE].p); }
+std::int64_t set_used(Object* s) { return sf(s)[SF_USED].i; }
+
+Object* new_set_table(std::uint64_t size)
+{
+    Object* t = new_words(settable_class, "settable", static_cast<std::uint32_t>(2 * size), 0);
+    Word* f = fields_of(t);
+    for (std::uint64_t i = 0; i < size; i++)
+        f[2 * i].u = SLOT_EMPTY;
+    return t;
+}
+
+Object* new_set()
+{
+    Object* table = new_set_table(8);
+    Object* s = new_words(set_class, "set", SF_N, 0);
+    sf(s)[SF_TABLE] = wp(table);
+    sf(s)[SF_MASK].u = 7;
+    return s;
+}
+
+// -- CPython's hashes (Python/pyhash.c, Objects/tupleobject.c) --
+
+constexpr std::uint64_t HASH_MOD = (1ull << 61) - 1;
+inline std::int64_t hash_fix(std::int64_t h) { return h == -1 ? -2 : h; }
+
+std::int64_t int_hash(std::int64_t v)
+{
+    const std::uint64_t a = v < 0 ? 0 - static_cast<std::uint64_t>(v) : static_cast<std::uint64_t>(v);
+    const auto x = static_cast<std::int64_t>(a % HASH_MOD);
+    return hash_fix(v < 0 ? -x : x);
+}
+
+std::int64_t float_hash(double v)
+{
+    if (std::isinf(v))
+        return v > 0 ? 314159 : -314159;
+    if (std::isnan(v))
+        return 0;
+    int e;
+    double m = std::frexp(v, &e);
+    std::uint64_t sign = 1;
+    if (m < 0) {
+        sign = ~0ull;   // -1
+        m = -m;
+    }
+    std::uint64_t x = 0;
+    while (m != 0.0) {
+        x = ((x << 28) & HASH_MOD) | x >> (61 - 28);
+        m *= 268435456.0;
+        e -= 28;
+        const auto y = static_cast<std::uint64_t>(m);
+        m -= static_cast<double>(y);
+        x += y;
+        if (x >= HASH_MOD)
+            x -= HASH_MOD;
+    }
+    e = e >= 0 ? e % 61 : 61 - 1 - ((-1 - e) % 61);
+    x = ((x << e) & HASH_MOD) | x >> (61 - e);
+    return hash_fix(static_cast<std::int64_t>(x * sign));
+}
+
+// hash(w), false (and the type in *bad) for an unhashable one
+bool hash_of(Word w, std::int64_t* out, const char** bad)
+{
+    switch (any_kind(w)) {
+    case A_NONE: *out = 0xFCA86420; return true;
+    case A_BOOL: *out = w.u == anyw::true_ ? 1 : 0; return true;
+    case A_INT: *out = int_hash(any_int(w)); return true;
+    case A_FLOAT: *out = float_hash(any_float(w)); return true;
+    case A_OBJ: break;
+    }
+    Object* o = w.p;
+    if (o->type == &StrObject::gc_type) {
+        *out = hash_fix(static_cast<std::int64_t>(snakehead::hash_key(as_str(w)) & 0x7fffffffffffffffull));
+        return true;
+    }
+    if (is_tuple_object(o)) {
+        constexpr std::uint64_t P1 = 11400714785074694791ull, P2 = 14029467366897019727ull, P5 = 2870177450012600261ull;
+        std::uint64_t acc = P5;
+        const std::int64_t n = tuple_size(o);
+        for (std::int64_t i = 0; i < n; i++) {
+            std::int64_t lane;
+            if (!hash_of(fields_of(o)[i], &lane, bad))
+                return false;
+            acc += static_cast<std::uint64_t>(lane) * P2;
+            acc = (acc << 31) | (acc >> 33);
+            acc *= P1;
+        }
+        acc += static_cast<std::uint64_t>(n) ^ (P5 ^ 3527539ull);
+        *out = acc == ~0ull ? 1546275796 : static_cast<std::int64_t>(acc);
+        return true;
+    }
+    if (is_list_object(o) || is_dict_object(o) || is_set_object(o)) {
+        *bad = any_type_name(w);
+        return false;
+    }
+    // object.__hash__: the address rotated right by 4 bits
+    std::uint64_t y = static_cast<std::uint64_t>(reinterpret_cast<std::uintptr_t>(o));
+    y = (y >> 4) | (y << (8 * sizeof(void*) - 4));
+    *out = hash_fix(static_cast<std::int64_t>(y));
+    return true;
+}
+
+// hash(w) as a dict key or set element (`as`): CPython's TypeError for an unhashable one
+std::int64_t py_hash(Word w, const char* as)
+{
+    std::int64_t h;
+    const char* bad = nullptr;
+    if (!hash_of(w, &h, &bad))
+        throw_text<TypeError>(std::string("cannot use '") + any_type_name(w) + "' as a " + as + " (unhashable type: '" + bad + "')");
+    return h;
+}
+
+// -- the table --
+
+// the slot of key (hash h): its own, or the empty slot that ends the search
+std::uint64_t set_lookkey(Object* s, Word key, std::int64_t h)
+{
+    const std::uint64_t mask = sf(s)[SF_MASK].u;
+    std::uint64_t perturb = static_cast<std::uint64_t>(h), i = perturb & mask;
+    for (;;) {
+        Word* t = st(s);
+        std::uint64_t probes = i + LINEAR_PROBES <= mask ? LINEAR_PROBES : 0, j = i;
+        for (;;) {
+            const Word k = t[2 * j];
+            if (k.u == SLOT_EMPTY)
+                return j;
+            if (t[2 * j + 1].i == h && k.u != SLOT_DUMMY && (k.u == key.u || any_equal(k, key)))
+                return j;
+            if (probes-- == 0)
+                break;
+            j++;
+        }
+        perturb >>= 5;
+        i = (i * 5 + 1 + perturb) & mask;
+    }
+}
+
+bool set_has_h(Object* s, Word key, std::int64_t h) { return st(s)[2 * set_lookkey(s, key, h)].u != SLOT_EMPTY; }
+bool set_has(Object* s, Word key) { return set_has_h(s, key, py_hash(key, "set element")); }
+
+void set_insert_clean(Word* t, std::uint64_t mask, Word key, std::int64_t h)
+{
+    std::uint64_t perturb = static_cast<std::uint64_t>(h), i = perturb & mask;
+    for (;;) {
+        std::uint64_t e = i;
+        if (t[2 * e].u == SLOT_EMPTY) {
+            t[2 * e] = key;
+            t[2 * e + 1].i = h;
+            return;
+        }
+        if (i + LINEAR_PROBES <= mask)
+            for (std::uint64_t j = 0; j < LINEAR_PROBES; j++) {
+                e++;
+                if (t[2 * e].u == SLOT_EMPTY) {
+                    t[2 * e] = key;
+                    t[2 * e + 1].i = h;
+                    return;
+                }
+            }
+        perturb >>= 5;
+        i = (i * 5 + 1 + perturb) & mask;
+    }
+}
+
+void set_resize(Object* s, std::int64_t minused)
+{
+    std::uint64_t size = 8;
+    while (size <= static_cast<std::uint64_t>(minused))
+        size <<= 1;
+    const std::uint64_t oldmask = sf(s)[SF_MASK].u;
+    if (size == 8 && oldmask == 7 && sf(s)[SF_FILL].i == set_used(s))
+        return;   // no dummies, so nothing to do
+    Object* old = sf(s)[SF_TABLE].p;
+    Object* table = new_set_table(size);
+    const Word* ot = fields_of(old);
+    Word* nt = fields_of(table);
+    for (std::uint64_t i = 0; i <= oldmask; i++)
+        if (ot[2 * i].u != SLOT_EMPTY && ot[2 * i].u != SLOT_DUMMY)
+            set_insert_clean(nt, size - 1, ot[2 * i], ot[2 * i + 1].i);
+    sf(s)[SF_TABLE] = wp(table);
+    sf(s)[SF_MASK].u = size - 1;
+    sf(s)[SF_FILL].i = set_used(s);
+}
+
+void set_add_h(Object* s, Word key, std::int64_t h)
+{
+    const std::uint64_t mask = sf(s)[SF_MASK].u;
+    std::uint64_t perturb = static_cast<std::uint64_t>(h), i = perturb & mask;
+    std::int64_t freeslot = -1;
+    std::uint64_t at = 0;
+    for (bool found = false; !found;) {
+        Word* t = st(s);
+        std::uint64_t probes = i + LINEAR_PROBES <= mask ? LINEAR_PROBES : 0, j = i;
+        for (;;) {
+            const Word k = t[2 * j];
+            if (k.u == SLOT_EMPTY) {
+                at = j;
+                found = true;
+                break;
+            }
+            if (t[2 * j + 1].i == h) {
+                if (k.u == key.u || any_equal(k, key))
+                    return;   // there already
+            } else if (k.u == SLOT_DUMMY) {
+                freeslot = static_cast<std::int64_t>(j);
+            }
+            if (probes-- == 0)
+                break;
+            j++;
+        }
+        perturb >>= 5;
+        i = (i * 5 + 1 + perturb) & mask;
+    }
+    Word* f = sf(s);
+    Word* t = st(s);
+    if (freeslot >= 0) {   // a dummy's slot
+        t[2 * freeslot] = key;
+        t[2 * freeslot + 1].i = h;
+        f[SF_USED].i++;
+        return;
+    }
+    t[2 * at] = key;
+    t[2 * at + 1].i = h;
+    f[SF_FILL].i++;
+    f[SF_USED].i++;
+    if (static_cast<std::uint64_t>(f[SF_FILL].i) * 5 < mask * 3)
+        return;
+    set_resize(s, f[SF_USED].i > 50000 ? f[SF_USED].i * 2 : f[SF_USED].i * 4);
+}
+
+void set_add(Object* s, Word key) { set_add_h(s, key, py_hash(key, "set element")); }
+
+bool set_discard_h(Object* s, Word key, std::int64_t h)
+{
+    const std::uint64_t j = set_lookkey(s, key, h);
+    Word* t = st(s);
+    if (t[2 * j].u == SLOT_EMPTY)
+        return false;
+    t[2 * j].u = SLOT_DUMMY;
+    t[2 * j + 1].i = -1;
+    sf(s)[SF_USED].i--;
+    return true;
+}
+
+bool set_discard(Object* s, Word key) { return set_discard_h(s, key, py_hash(key, "set element")); }
+
+// fn(key, hash) of each element, in the table's order (of the table as it is when the walk starts)
+template <class F>
+void set_each(Object* s, F fn)
+{
+    Object* table = sf(s)[SF_TABLE].p;
+    const std::uint64_t mask = sf(s)[SF_MASK].u;
+    for (std::uint64_t i = 0; i <= mask; i++) {
+        const Word k = fields_of(table)[2 * i];
+        if (k.u != SLOT_EMPTY && k.u != SLOT_DUMMY)
+            fn(k, fields_of(table)[2 * i + 1].i);
+    }
+}
+
+void set_clear(Object* s)
+{
+    Object* table = new_set_table(8);
+    sf(s)[SF_TABLE] = wp(table);
+    sf(s)[SF_MASK].u = 7;
+    sf(s)[SF_FILL].i = 0;
+    sf(s)[SF_USED].i = 0;
+}
+
+void set_merge(Object* so, Object* other)
+{
+    if (so == other || set_used(other) == 0)
+        return;
+    if ((sf(so)[SF_FILL].i + set_used(other)) * 5 >= static_cast<std::int64_t>(sf(so)[SF_MASK].u) * 3)
+        set_resize(so, (set_used(so) + set_used(other)) * 2);
+    const std::uint64_t omask = sf(other)[SF_MASK].u;
+    const Word* ot = st(other);
+    if (sf(so)[SF_FILL].i == 0 && sf(so)[SF_MASK].u == omask && sf(other)[SF_FILL].i == set_used(other)) {
+        Word* t = st(so);   // the same size and no dummies: the slots copied
+        for (std::uint64_t i = 0; i <= omask; i++)
+            if (ot[2 * i].u != SLOT_EMPTY) {
+                t[2 * i] = ot[2 * i];
+                t[2 * i + 1] = ot[2 * i + 1];
+            }
+        sf(so)[SF_FILL] = sf(other)[SF_FILL];
+        sf(so)[SF_USED] = sf(other)[SF_USED];
+        return;
+    }
+    if (sf(so)[SF_FILL].i == 0) {
+        Word* t = st(so);
+        const std::uint64_t mask = sf(so)[SF_MASK].u;
+        sf(so)[SF_FILL] = sf(other)[SF_USED];
+        sf(so)[SF_USED] = sf(other)[SF_USED];
+        for (std::uint64_t i = 0; i <= omask; i++)
+            if (ot[2 * i].u != SLOT_EMPTY && ot[2 * i].u != SLOT_DUMMY)
+                set_insert_clean(t, mask, ot[2 * i], ot[2 * i + 1].i);
+        return;
+    }
+    set_each(other, [&](Word k, std::int64_t h) { set_add_h(so, k, h); });
+}
+
+Object* set_copy(Object* s)
+{
+    Object* r = new_set();
+    set_merge(r, s);
+    return r;
+}
+
+Word dyn_aslist(Word v);
+
+// s.update(other): another set's table merged, a dict's keys, or an iterable's values
+void set_update(Object* s, Word other)
+{
+    if (is_set(other)) {
+        set_merge(s, other.p);
+        return;
+    }
+    if (any_kind(other) == A_OBJ && (is_dict_a(other) || is_dict_s(other.p))) {
+        const Word keys = dyn_aslist(other);
+        const std::int64_t n = list_size(keys.p);
+        if ((sf(s)[SF_FILL].i + n) * 5 >= static_cast<std::int64_t>(sf(s)[SF_MASK].u) * 3)
+            set_resize(s, (set_used(s) + n) * 2);
+        for (std::int64_t i = 0; i < n; i++)
+            set_add(s, any_of_element(keys.p, i));
+        return;
+    }
+    const Word items = dyn_aslist(other);
+    for (std::int64_t i = 0; i < list_size(items.p); i++)
+        set_add(s, any_of_element(items.p, i));
+}
+
+Object* set_of(Word iterable)
+{
+    Object* s = new_set();
+    set_update(s, iterable);
+    return s;
+}
+
+Word set_list(Object* s)
+{
+    list<Word> out;
+    set_each(s, [&](Word k, std::int64_t) { out.append(k); });
+    return wp(out.object());
+}
+
+Word set_pop(Object* s)
+{
+    if (set_used(s) == 0)
+        throw_text<KeyError>("pop from an empty set");
+    Word* t = st(s);
+    const std::uint64_t mask = sf(s)[SF_MASK].u;
+    std::uint64_t e = sf(s)[SF_FINGER].u & mask;
+    while (t[2 * e].u == SLOT_EMPTY || t[2 * e].u == SLOT_DUMMY)
+        e = e + 1 > mask ? 0 : e + 1;
+    const Word key = t[2 * e];
+    t[2 * e].u = SLOT_DUMMY;
+    t[2 * e + 1].i = -1;
+    sf(s)[SF_USED].i--;
+    sf(s)[SF_FINGER].u = e + 1;
+    return key;
+}
+
+bool dyn_contains(Word c, Word x);
+
+Object* set_intersection(Object* so, Word other)
+{
+    if (is_set(other) && other.p == so)
+        return set_copy(so);
+    Object* r = new_set();
+    if (is_set(other)) {
+        Object* a = so;
+        Object* b = other.p;
+        if (set_used(b) > set_used(a))
+            std::swap(a, b);
+        set_each(b, [&](Word k, std::int64_t h) {
+            if (set_has_h(a, k, h))
+                set_add_h(r, k, h);
+        });
+        return r;
+    }
+    const Word items = dyn_aslist(other);
+    for (std::int64_t i = 0; i < list_size(items.p); i++) {
+        const Word k = any_of_element(items.p, i);
+        const std::int64_t h = py_hash(k, "set element");
+        if (set_has_h(so, k, h)) {
+            set_add_h(r, k, h);
+            if (set_used(r) >= set_used(so))
+                break;
+        }
+    }
+    return r;
+}
+
+void set_difference_update(Object* so, Word other)
+{
+    if (is_set(other) && other.p == so) {
+        set_clear(so);
+        return;
+    }
+    if (is_set(other)) {
+        Object* o = other.p;
+        if ((set_used(o) >> 3) > set_used(so))
+            o = set_intersection(so, other);
+        set_each(o, [&](Word k, std::int64_t h) { set_discard_h(so, k, h); });
+    } else {
+        const Word items = dyn_aslist(other);
+        for (std::int64_t i = 0; i < list_size(items.p); i++)
+            set_discard(so, any_of_element(items.p, i));
+    }
+    if (static_cast<std::uint64_t>(sf(so)[SF_FILL].i - set_used(so)) <= sf(so)[SF_MASK].u / 4)
+        return;
+    set_resize(so, set_used(so) > 50000 ? set_used(so) * 2 : set_used(so) * 4);
+}
+
+Object* set_difference(Object* so, Word other)
+{
+    std::int64_t other_size;
+    if (is_set(other))
+        other_size = set_used(other.p);
+    else if (any_kind(other) == A_OBJ && (is_dict_a(other) || is_dict_s(other.p)))
+        other_size = list_size(dyn_aslist(other).p);
+    else
+        other_size = -1;
+    if (other_size < 0 || (set_used(so) >> 2) > other_size) {
+        Object* r = set_copy(so);
+        set_difference_update(r, other);
+        return r;
+    }
+    Object* r = new_set();
+    set_each(so, [&](Word k, std::int64_t h) {
+        const bool in = is_set(other) ? set_has_h(other.p, k, h) : dyn_contains(other, k);
+        if (!in)
+            set_add_h(r, k, h);
+    });
+    return r;
+}
+
+void set_symmetric_difference_update(Object* so, Word other)
+{
+    if (is_set(other) && other.p == so) {
+        set_clear(so);
+        return;
+    }
+    Object* o = is_set(other) || is_dict_a(other) || (any_kind(other) == A_OBJ && is_dict_s(other.p)) ? nullptr : set_of(other);
+    if (o == nullptr && !is_set(other)) {   // a dict: its keys in its order
+        const Word keys = dyn_aslist(other);
+        for (std::int64_t i = 0; i < list_size(keys.p); i++) {
+            const Word k = any_of_element(keys.p, i);
+            const std::int64_t h = py_hash(k, "set element");
+            if (!set_discard_h(so, k, h))
+                set_add_h(so, k, h);
+        }
+        return;
+    }
+    if (o == nullptr)
+        o = other.p;
+    set_each(o, [&](Word k, std::int64_t h) {
+        if (!set_discard_h(so, k, h))
+            set_add_h(so, k, h);
+    });
+}
+
+Object* set_symmetric_difference(Object* so, Word other)
+{
+    Object* r = new_set();
+    set_update(r, other);
+    set_symmetric_difference_update(r, wp(so));
+    return r;
+}
+
+bool set_issubset(Object* so, Word other)
+{
+    if (!is_set(other))
+        return set_used(set_intersection(so, other)) == set_used(so);
+    if (set_used(so) > set_used(other.p))
+        return false;
+    bool all = true;
+    set_each(so, [&](Word k, std::int64_t h) {
+        if (all && !set_has_h(other.p, k, h))
+            all = false;
+    });
+    return all;
+}
+
+bool set_issuperset(Object* so, Word other)
+{
+    if (is_set(other))
+        return set_issubset(other.p, wp(so));
+    const Word items = dyn_aslist(other);
+    for (std::int64_t i = 0; i < list_size(items.p); i++)
+        if (!set_has(so, any_of_element(items.p, i)))
+            return false;
+    return true;
+}
+
+bool sets_equal(Object* a, Object* b)
+{
+    return set_used(a) == set_used(b) && set_issubset(a, wp(b));
+}
+
+std::string set_text(Object* s)
+{
+    if (set_used(s) == 0)
+        return "set()";
+    std::string out = "{";
+    bool first = true;
+    set_each(s, [&](Word k, std::int64_t) {
+        if (!first)
+            out += ", ";
+        first = false;
+        out += any_text(k, false);
+    });
+    return out + "}";
 }
 
 // what type t is called in a TypeError
@@ -538,6 +1070,19 @@ Word dyn_binary(DOp op, Word a, Word b)
     Word out;
     if (dunder(a, binary_dunder(op, false), &b, 1, &out) || dunder(b, binary_dunder(op, true), &a, 1, &out))
         return out;
+    if (is_set(a) && is_set(b)) {   // CPython's set_or, set_and, set_sub, set_xor
+        switch (op) {
+        case DOp::Or: {
+            Object* r = set_copy(a.p);
+            set_update(r, b);
+            return wp(r);
+        }
+        case DOp::And: return wp(set_intersection(a.p, b));
+        case DOp::Sub: return wp(set_difference(a.p, b));
+        case DOp::Xor: return wp(set_symmetric_difference(a.p, b));
+        default: break;
+        }
+    }
     const bool la = any_kind(a) == A_OBJ && is_list_object(a.p), lb = any_kind(b) == A_OBJ && is_list_object(b.p);
     if (op == DOp::Add && la && lb) {
         list<Word> l;
@@ -599,6 +1144,14 @@ bool dyn_compare(DOp op, Word a, Word b)
     if (any_kind(a) == A_OBJ && any_kind(b) == A_OBJ
         && ((is_list_object(a.p) && is_list_object(b.p)) || (is_tuple_object(a.p) && is_tuple_object(b.p))))
         return seq_compare(op, a.p, b.p);
+    if (is_set(a) && is_set(b)) {   // subset and superset (CPython's set_richcompare)
+        switch (op) {
+        case DOp::Le: return set_issubset(a.p, b);
+        case DOp::Ge: return set_issuperset(a.p, b);
+        case DOp::Lt: return set_used(a.p) < set_used(b.p) && set_issubset(a.p, b);
+        default: return set_used(a.p) > set_used(b.p) && set_issuperset(a.p, b);
+        }
+    }
     snakehead::dyn::compare_error(op, x, y);
 }
 
@@ -632,6 +1185,8 @@ bool dyn_contains(Word c, Word x)
     }
     if (is_dict_a(c))
         return dict_a(c).contains(AnyKey{x});
+    if (is_set(c))
+        return set_has(c.p, x);
     if (any_kind(c) == A_OBJ && is_dict_s(c.p)) {
         if (any_kind(x) != A_OBJ || x.p->type != &StrObject::gc_type)
             return false;
@@ -822,6 +1377,8 @@ std::int64_t dyn_len(Word v)
         return dict<str, Word>::of_object(static_cast<VDictS*>(v.p)).size().value();
     if (is_dict_a(v))
         return dict_a(v).size().value();
+    if (is_set(v))
+        return set_used(v.p);
     Word out;
     if (dunder(v, "__len__", nullptr, 0, &out))
         return index_of(out);
@@ -1075,6 +1632,85 @@ Word dyn_callmethod(Word* args, std::uint32_t n, std::string_view spec)
         }
         no_method(v, name);
     }
+    if (is_set(v)) {   // CPython's set methods (setobject.c), their orders its
+        Object* so = v.p;
+        if (name == "add" && n == 2) {
+            set_add(so, args[1]);
+            return wp(nullptr);
+        }
+        if (name == "discard" && n == 2) {
+            set_discard(so, args[1]);
+            return wp(nullptr);
+        }
+        if (name == "remove" && n == 2) {
+            if (!set_discard(so, args[1]))
+                throw_key(args[1]);
+            return wp(nullptr);
+        }
+        if (name == "pop" && n == 1)
+            return set_pop(so);
+        if (name == "clear" && n == 1) {
+            set_clear(so);
+            return wp(nullptr);
+        }
+        if (name == "copy" && n == 1)
+            return wp(set_copy(so));
+        if (name == "update") {
+            for (std::uint32_t i = 1; i < n; i++)
+                set_update(so, args[i]);
+            return wp(nullptr);
+        }
+        if (name == "union") {
+            Object* r = set_copy(so);
+            for (std::uint32_t i = 1; i < n; i++)
+                if (!(is_set(args[i]) && args[i].p == so))
+                    set_update(r, args[i]);
+            return wp(r);
+        }
+        if (name == "intersection") {
+            Object* r = so;
+            for (std::uint32_t i = 1; i < n; i++)
+                r = set_intersection(r, args[i]);
+            return wp(n == 1 ? set_copy(so) : r);
+        }
+        if (name == "difference") {
+            if (n == 1)
+                return wp(set_copy(so));
+            Object* r = set_difference(so, args[1]);
+            for (std::uint32_t i = 2; i < n; i++)
+                set_difference_update(r, args[i]);
+            return wp(r);
+        }
+        if (name == "symmetric_difference" && n == 2) {
+            const Word other = is_set(args[1]) ? args[1] : wp(set_of(args[1]));
+            return wp(set_symmetric_difference(so, other));
+        }
+        if (name == "intersection_update") {
+            Object* r = so;
+            for (std::uint32_t i = 1; i < n; i++)
+                r = set_intersection(r, args[i]);
+            if (r != so)   // its table becomes the result's (set_swap_bodies)
+                for (int f : {SF_TABLE, SF_FILL, SF_USED, SF_MASK})
+                    sf(so)[f] = sf(r)[f];
+            return wp(nullptr);
+        }
+        if (name == "difference_update") {
+            for (std::uint32_t i = 1; i < n; i++)
+                set_difference_update(so, args[i]);
+            return wp(nullptr);
+        }
+        if (name == "symmetric_difference_update" && n == 2) {
+            set_symmetric_difference_update(so, args[1]);
+            return wp(nullptr);
+        }
+        if (name == "issubset" && n == 2)
+            return box_bool(set_issubset(so, args[1]));
+        if (name == "issuperset" && n == 2)
+            return box_bool(set_issuperset(so, args[1]));
+        if (name == "isdisjoint" && n == 2)
+            return box_bool(set_used(set_intersection(so, args[1])) == 0);
+        no_method(v, name);
+    }
     if (is_dict_a(v)) {
         auto d = dict_a(v);
         if (name == "get" && (n == 2 || n == 3)) {
@@ -1114,7 +1750,7 @@ Word dyn_callmethod(Word* args, std::uint32_t n, std::string_view spec)
         }
         if (name == "popitem" && n == 1) {
             if (d.size().value() == 0)
-                throw_text<KeyError>("'popitem(): dictionary is empty'");
+                throw_text<KeyError>("popitem(): dictionary is empty");
             const Word items = dict_a_list(v, 2);
             const Word last = any_of_element(items.p, list_size(items.p) - 1);
             d.pop(AnyKey{fields_of(last.p)[0]});
@@ -1294,6 +1930,8 @@ Word dyn_aslist(Word v)
     }
     if (is_dict_a(v))
         return dict_a_list(v, 0);
+    if (is_set(v))
+        return set_list(v.p);
     if (k == A_OBJ && is_dict_s(v.p)) {
         list<Word> out;
         for (const str& key : dict<str, Word>::of_object(static_cast<VDictS*>(v.p)).keys())
@@ -1319,7 +1957,7 @@ Word dyn_unpack(Word v, std::string_view count)
         return v;
     const AnyKind k = any_kind(v);
     const bool iterable = k == A_OBJ && (is_list_object(v.p) || is_tuple_object(v.p) || is_gen(v) || is_dyniter(v) || is_range(v)
-                                         || v.p->type == &StrObject::gc_type || is_dict_s(v.p) || is_dict_a(v));
+                                         || v.p->type == &StrObject::gc_type || is_dict_s(v.p) || is_dict_a(v) || is_set(v));
     if (!iterable)
         throw_text<TypeError>(std::string("cannot unpack non-iterable ") + any_type_name(v) + " object");
     Object* o = new_tuple(static_cast<std::uint32_t>(n));
@@ -1676,6 +2314,29 @@ Word dyn_builtin(std::string_view spec, Word* x, std::uint32_t n)
             return x[2];
         snakehead::dyn::attribute_error(to_any(x[0]), attr);
     }
+    if (name == "set_of" || name == "set_ofc") {   // {a, b, ...}: each added in turn
+        Object* s = new_set();
+        for (std::uint32_t i = 0; i < n; i++)
+            set_add(s, x[i]);
+        if (name == "set_of")
+            return wp(s);
+        // of constants only: CPython makes them a frozenset constant and merges it into set()
+        Object* r = new_set();
+        set_merge(r, s);
+        return wp(r);
+    }
+    if (name == "set") {   // set(), set(iterable)
+        if (n > 1)
+            throw_text<TypeError>("set expected at most 1 argument, got " + std::to_string(n));
+        return wp(n == 0 ? new_set() : set_of(x[0]));
+    }
+    if (name == "hash") {
+        std::int64_t h;
+        const char* bad = nullptr;
+        if (!hash_of(x[0], &h, &bad))
+            throw_text<TypeError>(std::string("unhashable type: '") + bad + "'");
+        return box_int(h);
+    }
     if (name == "dict_of") {   // {k: v, ...}: the keys and values in turn
         dict<AnyKey, Word> d;
         for (std::uint32_t i = 0; i + 1 < n; i += 2)
@@ -1701,7 +2362,8 @@ Word dyn_builtin(std::string_view spec, Word* x, std::uint32_t n)
         return wi(std::string_view(any_type_name(x[0])) == as_str(x[1]).view() ? 1 : 0);   // (a typed bool)
     if (name == "isinstance_builtin") {   // isinstance(x, tuple / object / range / type): a typed bool
         const std::string_view t = as_str(x[1]).view();
-        return wi(t == "object" || (t == "tuple" && is_tuple_w(x[0])) || (t == "range" && is_range(x[0])) ? 1 : 0);
+        return wi(t == "object" || (t == "tuple" && is_tuple_w(x[0])) || (t == "range" && is_range(x[0]))
+                          || (t == "set" && is_set(x[0])) ? 1 : 0);
     }
     throw_text<TypeError>("the built-in " + std::string(name) + "() of dynamic code is not supported by Snakehead yet");
 }

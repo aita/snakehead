@@ -846,20 +846,40 @@ a typed module instead). Other modules keep today's checks.
   (CPython would not check). A list crossing either way is copied.
 - A dict's `keys()` and `values()` are lists; a `for` over a str or a dict walks a snapshot.
 - An attribute that `__init__` does not set cannot be added later (`AttributeError`).
-- Keyword arguments in a call of an `Any`, slicing an `Any`, `str % x`, chained comparisons of
-  `Any`s and a dict with keys other than strs are refused or not built yet.
+- Keyword arguments in a call of a function value, and a function with keyword-only parameters
+  as a value, are refused.
+- A set of strs iterates in another order than CPython's (whose str hashes are random per run,
+  so its order is not fixed either). Sets of None, bools, ints, floats and tuples iterate, print
+  and `pop()` in CPython's order: the VM keeps CPython's table (`Objects/setobject.c`'s probing,
+  resizing and merging, and CPython's hashes; a display of three or more constants merged as
+  CPython's frozenset constant is).
 - An operation on two literals of the wrong types (`1 + "a"`) is still a compile-time error.
 - A variable read before it is assigned holds None (CPython: `UnboundLocalError`).
+
+Since the first version, these behave as CPython: chained comparisons of `Any`s; slicing, slice
+assignment and `del`; tuples (displays, unpacking, `+`, `*`, comparisons); `str % x` (all of
+printf's conversions); the built-ins `sorted` (stable, `key=`, `reverse=`), `sum`, `min`, `max`,
+`enumerate`, `zip`, `list`, `tuple`, `dict`, `set`, `any`, `all`, `reversed`, `iter`, `range` as a
+value, `round`, `divmod`, `pow`, `hex`, `oct`, `bin`, `chr`, `ord`, `hash`, `getattr`, `hasattr`,
+`setattr`, `isinstance` with a tuple of types, `type(x).__name__` and `type(x) is T`; lambdas and
+built-ins as values; `and`/`or` giving an operand; class attributes; `+=` on any target; a
+conditional expression whose branches differ in type; dicts of any hashable keys (`1`, `1.0` and
+`True` one key, tuples as keys, CPython's `TypeError` for a list, a `KeyError` holding the key);
+and sets.
 
 **Checks.** `tests/vm/cases/dynamic_basics.py` (arithmetic, strs, lists, dicts, a class,
 isinstance, exceptions caught by class, f-strings), `dynamic_objects.py` (dunder methods,
 inheritance, bound methods, generators, function values, annotated functions in the same file),
 `dynamic_uncaught.py` (the traceback and exit status), `dynamic_generators.py` (an endless
 generator left with `break`, a generator over a generator, `next()` after a `for`, a list grown
-inside its own loop, strs, dicts, `for ... else`), and the REPL's transcript
+inside its own loop, strs, dicts, `for ... else`), `dynamic_sequences.py` (slices, tuples,
+chained comparisons), `dynamic_builtins.py`, `dynamic_classes.py` (`and`/`or`, class attributes),
+`dynamic_dicts.py`, `dynamic_sets.py` (CPython's orders, and a run of 400 random set operations
+as CPython 3.14 runs them), and the REPL's transcript
 (`tests/vm/repl.txt`, now run as dynamic code), all as CPython 3.14 on shvm, a debug build with a
 128 KiB arena, QEMU's Cortex-M3 and the POSIX simulator. The corpus is unchanged (59 programs,
-all as CPython). Text: Pico 392,504 B (+25 KB; the lazy `for` added 0.8 KB).
+all as CPython). Text: Pico 432,752 B (+65 KB; the lazy `for` added 0.8 KB, the built-ins, dicts
+of any keys and sets about 40 KB).
 
 ## 10. Open points
 
