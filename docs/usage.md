@@ -83,6 +83,9 @@ the optimised build, the one to ship and to time:
   linked without them is linked again.
 - Debug information is a separate choice, `--no-debug`, in both profiles: `-g -DSNAKEHEAD_DEBUG`
   (and on Windows `-gcodeview`) by default, as before.
+- `--gc mini` builds with the mini conservative collector, the microcontroller's, instead of the
+  precise one (`-DSNAKEHEAD_GC_MINI`; `--gc default` goes back). It is for testing that collector
+  on a desktop: see [design/microcontroller.md](design/microcontroller.md).
 - **The runtime's fault checks stay inlined at `-O0`**: they are `SNAKEHEAD_INLINE`, which clang
   honours without optimisation; MSVC's `/Od` alone ignores `__forceinline`, so dev adds `/Ob1`
   (without it every fault was reported at a line of `list.hpp`, not the program's).
