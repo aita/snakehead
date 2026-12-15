@@ -200,6 +200,7 @@ struct VClass {
     Descriptor desc{};
     snakehead::gc::Type gctype{};
     std::string name, module, qualname;
+    std::string link;   // as the image names it ("mod.C"): its class attributes' globals are mod._dyncls_C__attr
     std::vector<const Descriptor*> display;
     std::vector<std::string> fields;
     std::vector<std::uint32_t> field_types;   // in the defining image's type table
@@ -1538,6 +1539,7 @@ const char* load(const std::uint8_t* bytes, std::size_t size, Image** out)
             vt.push_back(r.text());
         const std::string reprf = r.text();
         const std::string strf = r.text();
+        c->link = link;
         // its own methods: the image's functions named link.m
         for (const Func* f : im->funcs)
             if (f->name.size() > link.size() + 1 && f->name.compare(0, link.size(), link) == 0 && f->name[link.size()] == '.'
