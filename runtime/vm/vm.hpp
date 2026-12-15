@@ -17,7 +17,8 @@ struct Image;
 // chunks): functions, classes and globals by name. Null on success, else what is wrong.
 const char* load(const std::uint8_t* bytes, std::size_t size, Image** out);
 
-// Runs the image's entry function. 0: it ended; 1: an exception left it (reported on
+// Runs the image's entry function. 0: it ended (or an uncaught SystemExit of status 0 left it);
+// 1: an exception left it (reported on
 // stderr, as CPython's traceback); 2: a fatal error stopped it.
 int run(Image* image);
 

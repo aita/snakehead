@@ -430,23 +430,24 @@ still open point 2.
 
 | Part | Where | Size |
 |---|---|---|
-| Opcode list (122 opcodes) | `runtime/vm/opcodes.def`; the compiler's copy is checked against it by `tests/vm_test.py` | |
-| VM: loader, linker, dispatch loop, natives | `runtime/vm/vm.cpp`, `vm.hpp` | ~1,750 lines |
+| Opcode list (128 opcodes) | `runtime/vm/opcodes.def`; the compiler's copy is checked against it by `tests/vm_test.py` | |
+| VM: loader, linker, dispatch loop, natives | `runtime/vm/vm.cpp`, `vm.hpp` | ~2,000 lines |
 | Desktop runner | `runtime/vm/shvm_main.cpp`, built by `runtime/vm/build.py` | |
-| Backend: HIR to images | `compiler/lib/vm/vmgen.ml` | ~1,200 lines |
+| Backend: HIR to images | `compiler/lib/vm/vmgen.ml` | ~1,400 lines |
 | Commands | `snakehead vm FILE [-o IMG] [--run]`, `snakehead repl [--device CMD]` (`compiler/bin/vm_cmd.ml`) | |
 | Board firmware | `runtime/mcu/vm_main.cpp`; `runtime/mcu/build.py --vm`; `runtime/mcu/boards/pico` | |
-| Tests | `tests/vm_test.py`: `tests/vm/cases/*.py` against CPython, and a REPL transcript | |
+| Tests | `tests/vm_test.py`: `tests/vm/cases/*.py` against CPython, a REPL transcript, and with `--corpus` every program of `tests/cases` the VM compiles (section 9.5) | |
 
 **What the VM covers.** Typed code of the subset that small programs use: int, float, bool, str,
 None, `list`, `dict` with int or str keys, tuples, classes with single inheritance, virtual
 methods and `super()`, dataclasses (`__init__`, `__eq__`, `__repr__`), user exceptions derived
 from the built-in ones, `try`/`except`/`else`/`finally` (with `break`, `continue` and `return`
-through `finally`), comprehensions, f-strings, `isinstance`, generators (section 9.4), and 55
-built-in functions and methods as natives. A construct outside it is refused at compile time
-with "not supported by the VM yet", never miscompiled. Not yet: closures (so generator
-expressions only where the checker inlines them: `sum`, `list`, `min`...), coroutines, `with`,
-sets, `Any`, modules other than the one being compiled, and the fixed-width types.
+through `finally`), comprehensions, f-strings, `isinstance`, generators (section 9.4),
+closures, lambdas and function values (section 9.5), and 67 built-in functions and methods as
+natives. A construct outside it is refused at compile time with "not supported by the VM yet";
+`tests/vm_test.py --corpus` checks that what it does compile runs as CPython runs it. Not yet:
+coroutines, `with`, sets, `Any`, modules other than the one being compiled (`sys.argv`
+included), the fixed-width types, and fields that may be read before they are set.
 
 **Where the prototype differs from sections 3 to 7.**
 
@@ -608,6 +609,76 @@ generator's return value is not kept in `StopIteration.value` (the VM's exceptio
 only); `yield from` gets it through the loop mode. `throw()` and `close()` on a generator
 delegating with `yield from` act on the outer one and are not passed to the inner one.
 
+### 9.5 Closures and function values
+
+**A function value** is a heap object: the function, and what it captured. The compiler already
+decides how a closure shares each outer local (Check.make_closure): a local assigned once is
+read by value when the closure is made; one assigned again, or written by the closure
+(`nonlocal`), lives in a cell the function makes when it starts, which the closure captures
+instead. The VM keeps that decision: a capture is a value or a cell, and a cell is a 1-tuple
+(`GETF r 0`, `SETF r 0`).
+
+| Instruction | What it does |
+|---|---|
+| `FUNC A B C f` | `R[A]` = the function f as a value, with the captures `R[B]`, ..., `R[B+C-1]` (none for a module function used as a value) |
+| `BIND A B f`, `BINDV A B slot` | `R[A]` = `R[B].m` as a value: the method, or its override from the object's vtable, bound to the object |
+| `CALLF A B` | calls the value `R[A]` with `R[A+1]`, ..., `R[A+B]`; the result into `R[A]` |
+
+A closure's frame is its parameters, then its captures (then `self`, for a closure in a method
+that reads it), so `CALLF` copies the captures after the arguments and the body reads them as
+registers. A bound method's object goes where the value was, as the first argument. A closure
+that is a generator works with no more: `GEN` copies the captures with the rest of the frame.
+
+On a 32-bit target a function value is 24 bytes and 8 per capture: a lambda with one capture
+is 32 bytes.
+
+**`key=`.** `sorted`, `list.sort`, `min` and `max` with a key are natives that call the function
+value back (`call_value`, a nested run of the dispatch loop, as a `__repr__` is called). The
+keys are kept in lists on the collector's heap, so an exception the key raises leaves nothing
+behind; the sort is stable, as CPython's.
+
+**REPL.** A later chunk may define a subclass that overrides a method, so in a chunk every
+method call goes through the vtable (`CALLV`); a compiled program calls a method no subclass
+overrides directly. Before, a method defined in one chunk kept calling the base's method after
+a later chunk overrode it.
+
+**The corpus.** `tests/vm_test.py --corpus` compiles each of the 305 programs of `tests/cases`
+for the VM and runs those it accepts against CPython (stdout and exit status). The first run
+accepted 69 and 18 ran as CPython. The differences were bugs, now fixed:
+
+- A module whose only top-level code is `if __name__ == "__main__": main()` has no start
+  function: its image had no entry and ran nothing. The entry is now the function the guard
+  calls.
+- Arguments given by keyword out of order with a default left out were evaluated in parameter
+  order, not as written.
+- `0 < f() < 20` evaluated `f()` twice.
+- An int compared with a float was compared as two ints' bits. It is now `CMPIF`, CPython's
+  exact comparison (`9007199254740993 == 9007199254740992.0` is false).
+- `x << 64` was `x << 0`: the runtime's `lshift` and `rshift` are used now.
+- A field narrowed by `is not None` and None again by its next use crashed. `NOTNONE` raises
+  CPython's AttributeError (or the TypeError when it is passed on), as the C++ path does.
+- An uncaught `SystemExit()` printed a traceback.
+- A `for` loop letting go of a generator (break, return, an exception) now closes it as CPython
+  does when it drops it: what the close raises, or a `yield` answering it, is reported as
+  "Exception ignored" and dropped. Only a loop over a call closes it; a loop over a generator
+  held in a variable leaves it open.
+- Now refused when compiling, where they were run wrong or failed at load: `sys.argv` (read as
+  None), a built-in method the VM has no native for (it failed when the image was loaded; the
+  compiler now has the VM's list of natives, which `tests/vm_test.py` compares with vm.cpp's),
+  a field narrowed by `isinstance()` read again, and a class whose fields may be read before
+  they are set.
+
+Now 58 programs compile and 55 run as CPython. The other 3 close a dropped generator when the
+collector reclaims it or at the program's end (SPEC.md 5.2 A8), which the VM does not do yet
+(section 9.4). The same results with a debug build and a 1 MiB arena.
+
+**Checks.** `tests/vm/cases/closures.py` and `closure_edges.py` (closures by value and by cell,
+`nonlocal`, a cell for a parameter, closures in closures, in methods reading `self`, in
+generators, lambdas in lists, bound methods with an override, recursive inner functions,
+`key=`, an exception from a key and from a closure) match CPython on shvm, on QEMU's Cortex-M3
+and on the POSIX simulator; the REPL transcript keeps a closure across chunks. Text grew by
+6.7 KB on QEMU (320,416 B) and on the Pico (360,344 B), most of it for the `key=` natives.
+
 ## 10. Open points
 
 1. Whether `Any` should be NaN-boxed or keep its two words, measured on the RP2040 (section 4.5).
@@ -616,8 +687,10 @@ delegating with `yield from` act on the outer one and are not passed to the inne
    masked through PRIMASK on other boards.
 4. The Pico build is done (section 9.2) but not run on hardware: the next step is a Pico with
    the Debug Probe's UART, `snakehead repl --device "socat - /dev/ttyACM0,raw,echo=0"`.
-5. The VM's coverage: closures (and with them generator expressions everywhere), coroutines,
-   `with`, sets, `Any` and dynamic typing (section 4.4), several modules, the fixed-width types.
+5. The VM's coverage: coroutines, `with`, sets, `Any` and dynamic typing (section 4.4), several
+   modules, the fixed-width types, fields that may be read before they are set (the C++ path's
+   set bits), a field narrowed by `isinstance()` read again, tuple keys for `key=`, and
+   `sys.argv`.
    For generators (section 9.4): closing dropped ones from the collector (SPEC.md 5.2 A8),
    `StopIteration.value`, and `throw()`/`close()` through `yield from`. Register types in the image, verified at load (section 4.2).
 6. Testing: the corpus with the mini collector in a small arena, and the runtime's GC stress tests
