@@ -21,7 +21,9 @@ let ops =
      "POWI"; "BAND"; "BOR"; "BXOR"; "SHL"; "SHR"; "NEGI"; "INVI"; "ADDF"; "SUBF"; "MULF"; "DIVF"; "FDIVF"; "MODF";
      "POWF"; "NEGF"; "I2F"; "DIVI"; "EQI"; "NEI"; "LTI"; "LEI"; "GTI"; "GEI"; "EQF"; "NEF"; "LTF"; "LEF"; "GTF";
      "GEF"; "EQS"; "NES"; "LTS"; "LES"; "GTS"; "GES"; "EQT"; "IS"; "NOT"; "JMP"; "JT"; "JF"; "LOOP"; "CALL";
-     "CALLV"; "CALLN"; "RET"; "RET0"; "NEW"; "GETF"; "SETF"; "NEWLIST"; "LGET"; "LSET"; "LAPPEND"; "LLEN"; "LIN";
+     "CALLV"; "CALLN"; "RET"; "RET0"; "NEW"; "GETF"; "SETF"; "NEWLIST"; "LGET"; "LSET"; "LAPPEND";
+     "LGETI"; "LGETF"; "LGETB"; "LGETR"; "LSETI"; "LSETF"; "LSETB"; "LSETR"; "LAPPENDI"; "LAPPENDF"; "LAPPENDB";
+     "LAPPENDR"; "LLEN"; "LIN";
      "LSLICE"; "NEWDICT"; "DGET"; "DSET"; "DIN"; "DLEN"; "DDEL"; "DKEYS"; "DVALUES"; "DITEMS"; "NEWTUP"; "TGET";
      "STRLEN"; "SGET"; "CONCAT"; "STRMUL"; "SLICE"; "SIN"; "JOIN"; "TOSTR"; "REPR"; "FIXED"; "PRINT"; "TRUTH";
      "RAISE"; "RERAISE"; "NEWEXC"; "EXCSTR"; "F2I"; "PARSEI"; "PARSEF"; "ABSI"; "ABSF"; "ISINST"; "ECHO"; "CHECK";
@@ -109,6 +111,32 @@ let rec base_ty (t : ty) =
   | t -> t
 
 let kind_of t = match base_ty t with TInt | TBool -> KI | TFloat -> KF | _ -> KR
+
+(* How a list keeps elements of type t (runtime/vm/opcodes.def): 0 W (an 8-byte word), 1 I (int),
+   2 F (float), 3 B (bool, a byte), 4 R (a reference, pointer-wide). *)
+let list_kind t =
+  match base_ty t with
+  | TInt -> 1
+  | TFloat -> 2
+  | TBool -> 3
+  | TStr | TList _ | TDict _ | TTuple _ | TClass _ | TDictView _ -> 4
+  | TOptional e when kind_of e = KR -> 4
+  | _ -> 0
+
+let dict_kind loc which t =
+  match base_ty t with
+  | TDict (k, v) -> list_kind (match which with `Key -> k | `Value -> v)
+  | t -> unsupported loc "the keys or values of a %s in the VM" (ty_name t)
+
+(* get, set and append for a list of elements of type t *)
+let list_op name t = name ^ [| ""; "I"; "F"; "B"; "R" |].(list_kind t)
+let elt_of loc t =
+  match base_ty t with
+  | TList e -> e
+  | TDictView (VKeys, k, _) -> k
+  | TDictView (VValues, _, v) -> v
+  | TDictView (VItems, k, v) -> TTuple [ k; v ]
+  | t -> unsupported loc "elements of a %s in the VM" (ty_name t)
 
 let rec type_index loc (t : ty) : int =
   let t = base_ty t in
@@ -379,7 +407,8 @@ and into fc (x : expr) d =
    | ListLit xs ->
      let base = temps loc fc (List.length xs) in
      List.iteri (fun i e -> into fc e (base + i)) xs;
-     abc fc "NEWLIST" d base (List.length xs)
+     abc fc "NEWLIST" d base (List.length xs);
+     word fc (list_kind (elt_of loc x.ty))
    | TupleLit xs ->
      let base = temps loc fc (List.length xs) in
      List.iteri (fun i e -> into fc e (base + i)) xs;
@@ -490,7 +519,7 @@ and to_str fc (e : expr) d =
 
 and index fc loc (a : expr) (i : expr) d =
   match base_ty a.ty with
-  | TList _ -> let ra = expr fc a in let ri = expr fc i in abc fc "LGET" d ra ri
+  | TList e -> let ra = expr fc a in let ri = expr fc i in abc fc (list_op "LGET" e) d ra ri
   | TStr -> let ra = expr fc a in let ri = expr fc i in abc fc "SGET" d ra ri
   | TDict _ -> let ra = expr fc a in let ri = expr fc i in abc fc "DGET" d ra ri
   | TTuple _ -> (
@@ -580,7 +609,10 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
     let values = if sep_end then List.tl (List.tl args) else args in
     let n = List.length values in
     let base = temps loc fc (n + if sep_end then 2 else 0) in
-    List.iteri (fun i e -> to_str fc e (base + i)) values;
+    (* all the arguments first, then their text: print(xs, xs.pop()) shows xs after the pop *)
+    List.iteri (fun i e -> into fc e (base + i)) values;
+    List.iteri (fun i (e : expr) ->
+        if base_ty e.ty <> TStr then (abc fc "TOSTR" (base + i) (base + i) 0; word fc (type_index e.loc e.ty))) values;
     if sep_end then begin
       into fc (arg 0) (base + n);
       into fc (arg 1) (base + n + 1)
@@ -600,7 +632,7 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
   | Round -> native_call "round"
   | Ord -> native_call "ord"
   | Chr -> native_call "chr"
-  | Append -> let rl = expr fc (arg 0) in let rx = expr fc (arg 1) in abc fc "LAPPEND" rl rx 0
+  | Append -> let rl = expr fc (arg 0) in let rx = expr fc (arg 1) in abc fc (list_op "LAPPEND" (elt_of loc (arg 0).ty)) rl rx 0
   | Contains neg -> compare fc loc (if neg then A.NotIn else A.In) (arg 1) (arg 0) d
   | DictLit ->
     let key_kind = match base_ty ty with TDict (k, _) when base_ty k = TStr -> 1 | TDict (k, _) when kind_of k = KI -> 0
@@ -644,8 +676,8 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
   | DictView view -> (
     let r = expr fc (arg 0) in
     match view with
-    | "keys" | "keys_view" -> abc fc "DKEYS" d r 0
-    | "values" | "values_view" -> abc fc "DVALUES" d r 0
+    | "keys" | "keys_view" -> abc fc "DKEYS" d r (dict_kind loc `Key (arg 0).ty)
+    | "values" | "values_view" -> abc fc "DVALUES" d r (dict_kind loc `Value (arg 0).ty)
     | _ -> abc fc "DITEMS" d r 0)
   | Runtime -> (
     match b.info.bcall with
@@ -663,15 +695,15 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
       | TDictView _, "list" -> native_call "list.copy"
       | TList _, n -> native_call ("list." ^ n)
       | TDict _, ("get_or_none" | "get") -> native_call "dict.get"
-      | TDict _, ("keys" | "keys_view") -> let r = expr fc (arg 0) in abc fc "DKEYS" d r 0
-      | TDict _, ("values" | "values_view") -> let r = expr fc (arg 0) in abc fc "DVALUES" d r 0
+      | TDict _, ("keys" | "keys_view") -> let r = expr fc (arg 0) in abc fc "DKEYS" d r (dict_kind loc `Key (arg 0).ty)
+      | TDict _, ("values" | "values_view") -> let r = expr fc (arg 0) in abc fc "DVALUES" d r (dict_kind loc `Value (arg 0).ty)
       | TDict _, ("items" | "items_view") -> let r = expr fc (arg 0) in abc fc "DITEMS" d r 0
       | TDict _, n -> native_call ("dict." ^ n)
       | t, n -> unsupported loc "the method %s of %s in the VM" n (ty_name t))
     | CFunc "snakehead::Int" -> into fc (arg 0) d
     | CFunc "snakehead::abs_int" -> one "ABSI"
     | CFunc "snakehead::exception_str" -> one "EXCSTR"
-    | CFunc ("snakehead::sum" | "snakehead::sum_list" | "snakehead::list_sum") when List.length args = 1 -> native_call ("sum" ^ suffix (match base_ty (arg 0).ty with TList t -> t | t -> t))
+    | CFunc ("snakehead::sum" | "snakehead::sum_list" | "snakehead::list_sum" | "snakehead::list_fsum") -> native_call ("sum" ^ suffix (match base_ty (arg 0).ty with TList t -> t | t -> t))
     | CFunc (("snakehead::min" | "snakehead::max" | "snakehead::list_min" | "snakehead::list_max") as n) when List.length args = 1 ->
       native_call ((if n = "snakehead::min" || n = "snakehead::list_min" then "min" else "max") ^ suffix (match base_ty (arg 0).ty with TList t -> t | t -> t))
     | CFunc (("snakehead::min" | "snakehead::max") as n) when List.length args = 2 ->
@@ -717,7 +749,7 @@ and stmt fc (s : stmt) =
      let rc = expr fc c in
      let ri = expr fc i in
      match base_ty c.ty with
-     | TList _ -> abc fc "LSET" rc ri rv
+     | TList e -> abc fc (list_op "LSET" e) rc ri rv
      | TDict _ -> abc fc "DSET" rc ri rv
      | t -> unsupported loc "storing into a %s in the VM" (ty_name t))
    | AugIndex (c, i, op, v) ->
@@ -725,12 +757,12 @@ and stmt fc (s : stmt) =
      let ri = expr fc i in
      let elt = match base_ty c.ty with TList t -> t | TDict (_, t) -> t | t -> unsupported loc "%s[...] op= in the VM" (ty_name t) in
      let t = temp loc fc in
-     abc fc (match base_ty c.ty with TList _ -> "LGET" | _ -> "DGET") t rc ri;
+     abc fc (match base_ty c.ty with TList e -> list_op "LGET" e | _ -> "DGET") t rc ri;
      let tv = { vname = "$t"; vty = elt; vid = -1000 - t; raw = false; boxed = false; cname_ = ""; vglobal = None; vmaybe = false; vforward = None } in
      Hashtbl.replace fc.vars tv.vid t;
      let r = temp loc fc in
      into fc { e = Arith (op, { e = Local tv; ty = elt; loc }, v); ty = elt; loc } r;
-     abc fc (match base_ty c.ty with TList _ -> "LSET" | _ -> "DSET") rc ri r
+     abc fc (match base_ty c.ty with TList e -> list_op "LSET" e | _ -> "DSET") rc ri r
    | Unpack (vs, e) ->
      let r = expr fc e in
      let tmp = temp loc fc in
@@ -739,7 +771,7 @@ and stmt fc (s : stmt) =
          let t = temp loc fc in
          (match base_ty e.ty with
           | TTuple _ -> abc fc "TGET" t tmp i
-          | TList _ -> let k = temp loc fc in abx fc "LOADI" k (i + 32768); abc fc "LGET" t tmp k
+          | TList el -> let k = temp loc fc in abx fc "LOADI" k (i + 32768); abc fc (list_op "LGET" el) t tmp k
           | ty -> unsupported loc "unpacking a %s in the VM" (ty_name ty));
          match v.vglobal with
          | None -> abc fc "MOV" (reg_of loc fc v) t 0
@@ -792,10 +824,12 @@ and stmt fc (s : stmt) =
      let seq = temp loc fc in
      (match base_ty e.ty with
       | TList _ | TStr -> into fc e seq
-      | TDict _ -> let r = expr fc e in abc fc "DKEYS" seq r 0
+      | TDict _ -> let r = expr fc e in abc fc "DKEYS" seq r (dict_kind loc `Key e.ty)
       | TDictView _ -> into fc e seq
       | ty -> unsupported loc "a for loop over a %s in the VM" (ty_name ty));
      let is_str = base_ty e.ty = TStr in
+     let get = if is_str then "SGET"
+       else match base_ty e.ty with TDict (k, _) -> list_op "LGET" k | _ -> list_op "LGET" (elt_of loc e.ty) in
      let i = temp loc fc in
      abx fc "LOADI" i 32768;
      let one = temp loc fc in
@@ -806,8 +840,8 @@ and stmt fc (s : stmt) =
      abc fc "LTI" t i n;
      let jf = jump fc "JF" t in
      (match v.vglobal with
-      | None -> abc fc (if is_str then "SGET" else "LGET") (reg_of loc fc v) seq i
-      | Some _ -> abc fc (if is_str then "SGET" else "LGET") t seq i; abx fc "SETG" t (global_index loc v));
+      | None -> abc fc get (reg_of loc fc v) seq i
+      | Some _ -> abc fc get t seq i; abx fc "SETG" t (global_index loc v));
      loop_body fc body ~cont:(fun () -> abc fc "ADDI" i i one) ~top;
      patch fc jf (here fc);
      patch_breaks fc)
@@ -1017,7 +1051,7 @@ let write_image ~entry =
   let im = !img in
   let b = Buffer.create 4096 in
   u32 b 0x43424853;
-  u16 b 1;
+  u16 b 2;
   u16 b 0;
   let consts = items im.consts in
   u32 b (List.length consts);

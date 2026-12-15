@@ -50,11 +50,88 @@ inline Word wi(std::int64_t v) { Word w; w.u = 0; w.i = v; return w; }
 inline Word wf(double v) { Word w; w.f = v; return w; }
 inline Word wp(const void* p) { Word w; w.u = 0; w.p = static_cast<Object*>(const_cast<void*>(p)); return w; }
 
-using VList = ListObject<Word>;
 using VDictI = DictObject<Int, Word>;
 using VDictS = DictObject<str, Word>;
 
-inline list<Word> as_list(Word w) { return list<Word>::of_object(static_cast<VList*>(w.p)); }
+// -- lists ----------------------------------------------------------------------------------
+// A list keeps its elements at their type's own width, as the C++ path does (opcodes.def): the
+// runtime's ListObject<T> of one of five element types. One of bool, Int or double has nothing
+// for the collector to scan; one of Object* is traced precisely; one of Word (a value the
+// compiler gives no narrower type, Optional[int] say) is scanned conservatively.
+enum ListKind : std::uint8_t { K_W, K_I, K_F, K_B, K_R };
+
+inline Word to_w(const Word& w) { return w; }
+inline Word to_w(Int x) { return wi(x.value()); }
+inline Word to_w(double x) { return wf(x); }
+inline Word to_w(bool b) { return wi(b ? 1 : 0); }
+inline Word to_w(Object* p) { return wp(p); }
+template <class T>
+T from_w(Word w);
+template <>
+inline Word from_w<Word>(Word w) { return w; }
+template <>
+inline Int from_w<Int>(Word w) { return Int(w.i); }
+template <>
+inline double from_w<double>(Word w) { return w.f; }
+template <>
+inline bool from_w<bool>(Word w) { return w.i != 0; }
+template <>
+inline Object* from_w<Object*>(Word w) { return w.p; }
+
+template <class T>
+inline list<T> list_at(Object* o) { return list<T>::of_object(static_cast<ListObject<T>*>(o)); }
+
+// f(list<T>) for the list's element type
+template <class F>
+decltype(auto) visit_list(Object* o, F&& f)
+{
+    const auto* t = o->type;
+    if (t == &ListObject<Int>::gc_type)
+        return f(list_at<Int>(o));
+    if (t == &ListObject<double>::gc_type)
+        return f(list_at<double>(o));
+    if (t == &ListObject<bool>::gc_type)
+        return f(list_at<bool>(o));
+    if (t == &ListObject<Object*>::gc_type)
+        return f(list_at<Object*>(o));
+    return f(list_at<Word>(o));
+}
+
+inline Object* new_list(std::uint32_t kind)
+{
+    switch (kind) {
+    case K_I: return list<Int>().object();
+    case K_F: return list<double>().object();
+    case K_B: return list<bool>().object();
+    case K_R: return list<Object*>().object();
+    default: return list<Word>().object();
+    }
+}
+
+inline std::int64_t list_size(Object* o)
+{
+    return visit_list(o, [](auto l) { return l.size().value(); });
+}
+inline Word list_get(Object* o, std::int64_t i)
+{
+    return visit_list(o, [&](auto l) { return to_w(l[Int(i)]); });
+}
+inline void list_append(Object* o, Word w)
+{
+    visit_list(o, [&](auto l) {
+        using T = std::remove_cvref_t<decltype(l.pop())>;
+        l.append(from_w<T>(w));
+    });
+}
+// The elements, each as a Word.
+template <class F>
+void list_each(Object* o, F&& f)
+{
+    visit_list(o, [&](auto l) {
+        for (const auto& x : l)
+            f(to_w(x));
+    });
+}
 inline str as_str(Word w) { return str::of_object(static_cast<StrObject*>(w.p)); }
 inline Word of_str(const str& s) { return wp(s.object()); }
 inline bool is_dict_s(const Object* o) { return o->type == &VDictS::gc_type; }
@@ -208,6 +285,10 @@ Object* new_object(VClass* c)
 #endif
 
 Word regs[SNAKEHEAD_VM_REGISTERS];   // in bss: scanned conservatively
+// How far the registers have been used since the last run ended: run() clears them up to it,
+// as a register left holding a dead list keeps it from the collector (scanned conservatively,
+// all of bss is a root), across a REPL session's chunks.
+Word* regs_used = regs;
 
 struct Frame {
     const Func* fn;
@@ -266,30 +347,47 @@ const BuiltinExc* builtin_exc(const std::string& n)
 
 using Native = Image::Native;
 
-list<Word> list_of_strs(const list<str>& xs)
+Word list_of_strs(const list<str>& xs)
 {
-    list<Word> out;
+    list<Object*> out;
     for (const str& s : xs)
-        out.append(of_str(s));
-    return out;
+        out.append(s.object());
+    return wp(out.object());
 }
-list<str> strs_of(const list<Word>& xs)
+list<str> strs_of(Word xs)
 {
     list<str> out;
-    for (const Word& w : xs)
-        out.append(as_str(w));
+    list_each(xs.p, [&](Word w) { out.append(as_str(w)); });
     return out;
 }
 
-void sort_with(list<Word> l, bool (*less)(const Word&, const Word&), bool reverse)
+void sort_with(Object* o, bool (*less)(const Word&, const Word&), bool reverse)
 {
-    // a stable insertion merge: the runtime's listsort needs a comparable element type
+    // stable, as list.sort: the elements as words, sorted, stored back
     std::vector<Word> v;
-    for (const Word& w : l)
-        v.push_back(w);
+    list_each(o, [&](Word w) { v.push_back(w); });
     std::stable_sort(v.begin(), v.end(), [&](const Word& x, const Word& y) { return reverse ? less(y, x) : less(x, y); });
-    for (std::size_t i = 0; i < v.size(); i++)
-        l.unchecked(static_cast<std::int64_t>(i)) = v[i];
+    visit_list(o, [&](auto l) {
+        using T = std::remove_cvref_t<decltype(l.pop())>;
+        for (std::size_t i = 0; i < v.size(); i++)
+            l.unchecked(static_cast<std::int64_t>(i)) = from_w<T>(v[i]);
+    });
+}
+Object* list_copy(Object* o)
+{
+    return visit_list(o, [](auto l) -> Object* { return l.copy().object(); });
+}
+// the minimum (or the maximum) of a non-empty list, by less
+Word list_extreme(Object* o, bool (*less)(const Word&, const Word&), bool max, const char* what)
+{
+    if (list_size(o) == 0)
+        raise_text<ValueError>(what);
+    Word m = list_get(o, 0);
+    list_each(o, [&](Word w) {
+        if (max ? less(m, w) : less(w, m))
+            m = w;
+    });
+    return m;
 }
 bool less_i(const Word& a, const Word& b) { return a.i < b.i; }
 bool less_f(const Word& a, const Word& b) { return a.f < b.f; }
@@ -309,8 +407,8 @@ const NativeEntry native_table[] = {
     {"str.strip", NV(x) *r = of_str(n > 1 ? as_str(a[0]).strip(as_str(a[1])) : as_str(a[0]).strip()); NE},
     {"str.lstrip", NV(x) *r = of_str(n > 1 ? as_str(a[0]).lstrip(as_str(a[1])) : as_str(a[0]).lstrip()); NE},
     {"str.rstrip", NV(x) *r = of_str(n > 1 ? as_str(a[0]).rstrip(as_str(a[1])) : as_str(a[0]).rstrip()); NE},
-    {"str.split", NV(x) *r = wp(list_of_strs(n > 1 ? as_str(a[0]).split(as_str(a[1])) : as_str(a[0]).split()).object()); NE},
-    {"str.join", NV(x) *r = of_str(as_str(a[0]).join(strs_of(as_list(a[1])))); NE},
+    {"str.split", NV(x) *r = list_of_strs(n > 1 ? as_str(a[0]).split(as_str(a[1])) : as_str(a[0]).split()); NE},
+    {"str.join", NV(x) *r = of_str(as_str(a[0]).join(strs_of(a[1]))); NE},
     {"str.startswith", NV(x) *r = wi(as_str(a[0]).startswith(as_str(a[1]))); NE},
     {"str.endswith", NV(x) *r = wi(as_str(a[0]).endswith(as_str(a[1]))); NE},
     {"str.find", NV(x) *r = wi(as_str(a[0]).find(as_str(a[1])).value()); NE},
@@ -327,29 +425,61 @@ const NativeEntry native_table[] = {
     {"str.center", NV(x) *r = of_str(as_str(a[0]).center(Int(a[1].i))); NE},
     {"str.title", NV(x) *r = of_str(as_str(a[0]).title()); NE},
     {"str.capitalize", NV(x) *r = of_str(as_str(a[0]).capitalize()); NE},
-    {"list.pop", NV(x) *r = n > 1 ? as_list(a[0]).pop(Int(a[1].i)) : as_list(a[0]).pop(); NE},
-    {"list.insert", NV(x) as_list(a[0]).insert(Int(a[1].i), a[2]); *r = wi(0); NE},
-    {"list.extend", NV(x) as_list(a[0]).extend(as_list(a[1])); *r = wi(0); NE},
-    {"list.reverse", NV(x) as_list(a[0]).reverse(); *r = wi(0); NE},
-    {"list.clear", NV(x) as_list(a[0]).clear(); *r = wi(0); NE},
-    {"list.repeat", NV(x) *r = wp((as_list(a[0]) * Int(a[1].i)).object()); NE},
-    {"list.copy", NV(x) *r = wp(as_list(a[0]).copy().object()); NE},
-    {"list.sort_i", NV(x) sort_with(as_list(a[0]), less_i, n > 1 && a[1].i != 0); *r = wi(0); NE},
-    {"list.sort_f", NV(x) sort_with(as_list(a[0]), less_f, n > 1 && a[1].i != 0); *r = wi(0); NE},
-    {"list.sort_s", NV(x) sort_with(as_list(a[0]), less_s, n > 1 && a[1].i != 0); *r = wi(0); NE},
-    {"sorted_i", NV(x) list<Word> c = as_list(a[0]).copy(); sort_with(c, less_i, n > 1 && a[1].i != 0); *r = wp(c.object()); NE},
-    {"sorted_f", NV(x) list<Word> c = as_list(a[0]).copy(); sort_with(c, less_f, n > 1 && a[1].i != 0); *r = wp(c.object()); NE},
-    {"sorted_s", NV(x) list<Word> c = as_list(a[0]).copy(); sort_with(c, less_s, n > 1 && a[1].i != 0); *r = wp(c.object()); NE},
-    {"sum_i", NV(x) Int s = 0; for (const Word& w : as_list(a[0])) s = s + Int(w.i); *r = wi(s.value()); NE},
-    {"sum_f", NV(x) double s = 0; for (const Word& w : as_list(a[0])) s += w.f; *r = wf(s); NE},
-    {"min_i", NV(x) list<Word> l = as_list(a[0]); if (l.size() == 0) raise_text<ValueError>("min() iterable argument is empty");
-         else { std::int64_t m = l.unchecked(0).i; for (const Word& w : l) m = w.i < m ? w.i : m; *r = wi(m); } NE},
-    {"max_i", NV(x) list<Word> l = as_list(a[0]); if (l.size() == 0) raise_text<ValueError>("max() iterable argument is empty");
-         else { std::int64_t m = l.unchecked(0).i; for (const Word& w : l) m = w.i > m ? w.i : m; *r = wi(m); } NE},
-    {"min_f", NV(x) list<Word> l = as_list(a[0]); if (l.size() == 0) raise_text<ValueError>("min() iterable argument is empty");
-         else { double m = l.unchecked(0).f; for (const Word& w : l) m = w.f < m ? w.f : m; *r = wf(m); } NE},
-    {"max_f", NV(x) list<Word> l = as_list(a[0]); if (l.size() == 0) raise_text<ValueError>("max() iterable argument is empty");
-         else { double m = l.unchecked(0).f; for (const Word& w : l) m = w.f > m ? w.f : m; *r = wf(m); } NE},
+    {"list.pop", NV(x) *r = visit_list(a[0].p, [&](auto l) { return to_w(n > 1 ? l.pop(Int(a[1].i)) : l.pop()); }); NE},
+    {"list.insert", NV(x)
+        visit_list(a[0].p, [&](auto l) {
+            using T = std::remove_cvref_t<decltype(l.pop())>;
+            l.insert(Int(a[1].i), from_w<T>(a[2]));
+        });
+        *r = wi(0); NE},
+    {"list.extend", NV(x)
+        visit_list(a[0].p, [&](auto l) {
+            using T = std::remove_cvref_t<decltype(l.pop())>;
+            if (a[1].p->type == &ListObject<T>::gc_type)
+                l.extend(list_at<T>(a[1].p));
+            else {   // (another kind: element by element)
+                std::vector<Word> v;
+                list_each(a[1].p, [&](Word w) { v.push_back(w); });
+                for (const Word& w : v)
+                    l.append(from_w<T>(w));
+            }
+        });
+        *r = wi(0); NE},
+    {"list.reverse", NV(x) visit_list(a[0].p, [](auto l) { l.reverse(); }); *r = wi(0); NE},
+    {"list.clear", NV(x) visit_list(a[0].p, [](auto l) { l.clear(); }); *r = wi(0); NE},
+    {"list.repeat", NV(x) *r = wp(visit_list(a[0].p, [&](auto l) -> Object* { return (l * Int(a[1].i)).object(); })); NE},
+    {"list.copy", NV(x) *r = wp(list_copy(a[0].p)); NE},
+    {"list.sort_i", NV(x) sort_with(a[0].p, less_i, n > 1 && a[1].i != 0); *r = wi(0); NE},
+    {"list.sort_f", NV(x) sort_with(a[0].p, less_f, n > 1 && a[1].i != 0); *r = wi(0); NE},
+    {"list.sort_s", NV(x) sort_with(a[0].p, less_s, n > 1 && a[1].i != 0); *r = wi(0); NE},
+    {"sorted_i", NV(x) Object* c = list_copy(a[0].p); sort_with(c, less_i, n > 1 && a[1].i != 0); *r = wp(c); NE},
+    {"sorted_f", NV(x) Object* c = list_copy(a[0].p); sort_with(c, less_f, n > 1 && a[1].i != 0); *r = wp(c); NE},
+    {"sorted_s", NV(x) Object* c = list_copy(a[0].p); sort_with(c, less_s, n > 1 && a[1].i != 0); *r = wp(c); NE},
+    // a list of ints or floats is the runtime's own list<Int> or list<double>: its sum is the C++
+    // path's (list_fsum adds as CPython does, with compensation)
+    {"sum_i", NV(x)
+        Int start = n > 1 ? Int(a[1].i) : Int(0);
+        if (a[0].p->type == &ListObject<Int>::gc_type)
+            *r = wi(list_sum(list_at<Int>(a[0].p), start).value());
+        else {
+            list_each(a[0].p, [&](Word w) { start = start + Int(w.i); });
+            *r = wi(start.value());
+        }
+        NE},
+    {"sum_f", NV(x)
+        const double start = n > 1 ? a[1].f : 0.0;
+        if (a[0].p->type == &ListObject<double>::gc_type)
+            *r = wf(list_fsum(list_at<double>(a[0].p), start));
+        else {
+            double s = start;
+            list_each(a[0].p, [&](Word w) { s += w.f; });
+            *r = wf(s);
+        }
+        NE},
+    {"min_i", NV(x) *r = list_extreme(a[0].p, less_i, false, "min() iterable argument is empty"); NE},
+    {"max_i", NV(x) *r = list_extreme(a[0].p, less_i, true, "max() iterable argument is empty"); NE},
+    {"min_f", NV(x) *r = list_extreme(a[0].p, less_f, false, "min() iterable argument is empty"); NE},
+    {"max_f", NV(x) *r = list_extreme(a[0].p, less_f, true, "max() iterable argument is empty"); NE},
     {"min2_i", NV(x) *r = a[0].i <= a[1].i ? a[0] : a[1]; NE},
     {"max2_i", NV(x) *r = a[0].i >= a[1].i ? a[0] : a[1]; NE},
     {"min2_f", NV(x) *r = a[0].f <= a[1].f ? a[0] : a[1]; NE},
@@ -453,12 +583,12 @@ std::string text_of(Word w, const Image* im, std::uint32_t t, bool as_str_)
     case T_LIST: {
         std::string s = "[";
         bool first = true;
-        for (const Word& x : as_list(w)) {
+        list_each(w.p, [&](Word x) {
             if (!first)
                 s += ", ";
             first = false;
             s += text_of(x, im, d.a, false);
-        }
+        });
         return s + "]";
     }
     case T_DICT: {
@@ -515,11 +645,11 @@ bool equal(Word a, Word b, const Image* im, std::uint32_t t)
             return a.p == b.p;
         return equal(a, b, im, d.a);
     case T_LIST: {
-        list<Word> x = as_list(a), y = as_list(b);
-        if (x.size() != y.size())
+        const std::int64_t n = list_size(a.p);
+        if (n != list_size(b.p))
             return false;
-        for (std::int64_t i = 0; i < x.size().value(); i++)
-            if (!equal(x.unchecked(i), y.unchecked(i), im, d.a))
+        for (std::int64_t i = 0; i < n; i++)
+            if (!equal(list_get(a.p, i), list_get(b.p, i), im, d.a))
                 return false;
         return true;
     }
@@ -557,7 +687,7 @@ bool truth(Word w, const Image* im, std::uint32_t t)
     case T_FLOAT: return w.f != 0.0;
     case T_NONE: return false;
     case T_STR: return w.p != nullptr && as_str(w).size() != 0;
-    case T_LIST: return as_list(w).size() != 0;
+    case T_LIST: return list_size(w.p) != 0;
     case T_DICT:
         return is_dict_s(w.p) ? dict<str, Word>::of_object(static_cast<VDictS*>(w.p)).size() != 0
                               : dict<Int, Word>::of_object(static_cast<VDictI*>(w.p)).size() != 0;
@@ -663,7 +793,7 @@ const char* load(const std::uint8_t* bytes, std::size_t size, Image** out)
     Reader r{bytes, bytes + size};
     if (r.u32() != magic)
         return "not an image (no SHBC header)";
-    if (r.u16() != 1)
+    if (r.u16() != 2)
         return "an image of another version";
     r.u16();
     auto* im = new Image;
@@ -883,6 +1013,8 @@ bool push_frame(const Func* f, Word* base, std::uint16_t ret)
     }
     for (std::uint32_t i = f->nparams; i < f->nregs; i++)
         base[i].u = 0;
+    if (base + f->nregs > regs_used)
+        regs_used = base + f->nregs;
     frames[nframes++] = Frame{f, f->code, base, ret};
     return true;
 }
@@ -1022,30 +1154,40 @@ LoopEnd dispatch(int stop)
         case GETF: R[a] = fields_of(R[opB(ins)].p)[opC(ins)]; break;
         case SETF: fields_of(R[a].p)[opB(ins)] = R[opC(ins)]; break;
         case NEWLIST: {
-            list<Word> l;
+            Object* l = new_list(*ip++);
             const std::uint32_t b = opB(ins), n = opC(ins);
             for (std::uint32_t i = 0; i < n; i++)
-                l.append(R[b + i]);
-            R[a] = wp(l.object());
+                list_append(l, R[b + i]);
+            R[a] = wp(l);
             break;
         }
-        case LGET: R[a] = as_list(R[opB(ins)])[Int(R[opC(ins)].i)]; break;
-        case LSET: as_list(R[a]).store(Int(R[opB(ins)].i)) = R[opC(ins)]; break;
-        case LAPPEND: as_list(R[a]).append(R[opB(ins)]); break;
-        case LLEN: R[a] = wi(as_list(R[opB(ins)]).size().value()); break;
+#define SH_LIST_OPS(SUFFIX, T)                                                                         \
+    case LGET##SUFFIX: R[a] = to_w(list_at<T>(R[opB(ins)].p)[Int(R[opC(ins)].i)]); break;            \
+    case LSET##SUFFIX: list_at<T>(R[a].p).store(Int(R[opB(ins)].i)) = from_w<T>(R[opC(ins)]); break; \
+    case LAPPEND##SUFFIX: list_at<T>(R[a].p).append(from_w<T>(R[opB(ins)])); break;
+        SH_LIST_OPS(, Word)
+        SH_LIST_OPS(I, Int)
+        SH_LIST_OPS(F, double)
+        SH_LIST_OPS(B, bool)
+        SH_LIST_OPS(R, Object*)
+#undef SH_LIST_OPS
+        case LLEN: R[a] = wi(list_size(R[opB(ins)].p)); break;
         case LIN: {
             const std::uint32_t t = *ip++;
             const Word x = R[opB(ins)];
-            bool found = false;
-            for (const Word& y : as_list(R[opC(ins)]))
-                if (equal(x, y, im, t)) {
-                    found = true;
-                    break;
-                }
-            R[a] = wi(found);
+            R[a] = wi(visit_list(R[opC(ins)].p, [&](auto l) {
+                for (const auto& y : l)
+                    if (equal(x, to_w(y), im, t))
+                        return true;
+                return false;
+            }));
             break;
         }
-        case LSLICE: R[a] = wp(as_list(R[opB(ins)]).slice(Int(R[opC(ins)].i), Int(R[opC(ins) + 1].i)).object()); break;
+        case LSLICE:
+            R[a] = wp(visit_list(R[opB(ins)].p, [&](auto l) -> Object* {
+                return l.slice(Int(R[opC(ins)].i), Int(R[opC(ins) + 1].i)).object();
+            }));
+            break;
         case NEWDICT:
             R[a] = opB(ins) == 1 ? wp(dict<str, Word>().object()) : wp(dict<Int, Word>().object());
             break;
@@ -1088,17 +1230,18 @@ LoopEnd dispatch(int stop)
         case DITEMS: {
             Object* d = R[opB(ins)].p;
             const Op op = static_cast<Op>(ins & 0xff);
-            list<Word> l;
+            Object* l = new_list(op == DITEMS ? K_R : opC(ins));
+            R[a] = wp(l);   // (a root while the elements are made)
             auto add = [&](Word k, Word v) {
                 if (op == DKEYS)
-                    l.append(k);
+                    list_append(l, k);
                 else if (op == DVALUES)
-                    l.append(v);
+                    list_append(l, v);
                 else {
                     Object* t = new_tuple(2);
                     fields_of(t)[0] = k;
                     fields_of(t)[1] = v;
-                    l.append(wp(t));
+                    list_append(l, wp(t));
                 }
             };
             if (is_dict_s(d)) {
@@ -1108,7 +1251,6 @@ LoopEnd dispatch(int stop)
                 for (auto [k, v] : dict<Int, Word>::of_object(static_cast<VDictI*>(d)).items())
                     add(wi(k.value()), v);
             }
-            R[a] = wp(l.object());
             break;
         }
         case NEWTUP: {
@@ -1326,6 +1468,9 @@ int run(Image* image)
         return 1;
     }
     execute(0);
+    for (Word* w = regs; w < regs_used; w++)
+        w->u = 0;
+    regs_used = regs;
     if (stopped() != Fatal::none) {
         restart();
         return 2;

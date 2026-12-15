@@ -38,10 +38,18 @@ OP(RET0)     /* return None */
 OP(NEW)      /* R[A] = a new object of class Bx (its fields None/0) */
 OP(GETF)     /* R[A] = R[B].field[C] */
 OP(SETF)     /* R[A].field[B] = R[C] */
-OP(NEWLIST)  /* R[A] = [R[B], ..., R[B+C-1]] */
-OP(LGET)     /* R[A] = R[B][R[C]] */
-OP(LSET)     /* R[A][R[B]] = R[C] */
-OP(LAPPEND)  /* R[A].append(R[B]) */
+/* Lists keep their elements at the element type's own width (docs/design/microcontroller.md,
+   9.3): a kind, W (an 8-byte word, scanned conservatively: Optional[int] and the like), I (int),
+   F (float), B (bool, 1 byte) or R (a reference, pointer-wide). The compiler knows each list's
+   element type, so get, set and append have an instruction per kind; the rarer operations find
+   the kind from the list's object. */
+OP(NEWLIST)  /* W kind: R[A] = [R[B], ..., R[B+C-1]] */
+OP(LGET)     /* R[A] = R[B][R[C]], kind W */
+OP(LSET)     /* R[A][R[B]] = R[C], kind W */
+OP(LAPPEND)  /* R[A].append(R[B]), kind W */
+OP(LGETI) OP(LGETF) OP(LGETB) OP(LGETR)
+OP(LSETI) OP(LSETF) OP(LSETB) OP(LSETR)
+OP(LAPPENDI) OP(LAPPENDF) OP(LAPPENDB) OP(LAPPENDR)
 OP(LLEN)     /* R[A] = len(R[B]) */
 OP(LIN)      /* W type: R[A] = R[B] in R[C] (a list) */
 OP(LSLICE)   /* R[A] = R[B][R[C]:R[C+1]] */
@@ -51,8 +59,8 @@ OP(DSET)     /* R[A][R[B]] = R[C] */
 OP(DIN)      /* R[A] = R[B] in R[C] (a dict) */
 OP(DLEN)     /* R[A] = len(R[B]) */
 OP(DDEL)     /* del R[A][R[B]] */
-OP(DKEYS)    /* R[A] = list(R[B]) (the keys) */
-OP(DVALUES)  /* R[A] = list(R[B].values()) */
+OP(DKEYS)    /* R[A] = list(R[B]) (the keys), a list of kind C */
+OP(DVALUES)  /* R[A] = list(R[B].values()), a list of kind C */
 OP(DITEMS)   /* R[A] = list(R[B].items()) (2-tuples) */
 OP(NEWTUP)   /* R[A] = (R[B], ..., R[B+C-1]) */
 OP(TGET)     /* R[A] = R[B][C] (a tuple) */

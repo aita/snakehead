@@ -387,7 +387,7 @@ the runtime, the collector, FreeRTOS and the board, links them and runs the resu
 | Check | Result |
 |---|---|
 | `hello.py` (fib, str churn, dict, f-string), QEMU mps2 | right output. text 250,720 B, data 640 B, bss 183,392 B (of which arena 128 KiB, FreeRTOS heap 48 KiB) |
-| `churn.py` (300 rounds of 500-node lists, joins, dicts; 6 lists kept), QEMU, arena 128 KiB / 160 KiB | out of memory: the live set does not fit |
+| `churn.py` (300 rounds of 500-node lists, joins, dicts; 6 lists kept), QEMU, arena 128 KiB / 160 KiB | out of memory: the arena fragments (below) |
 | same, arena 184 KiB (bss 240,736 B) | right output (`37566500 6 748500`, as CPython) |
 | both, POSIX simulator, arena 256 KiB | right output |
 | `churn.py`, Linux host, 256 KiB arena | right output, 127 collections, pauses 107–189 µs |
@@ -415,10 +415,14 @@ and once with the default collector for comparison.
     reclaims it, a listed difference from CPython (8.1). It is still worth fixing (open point 7).
 
 `churn.py` keeps about 3,500 nodes alive at its peak (6 kept lists and the current one), plus each
-round's strings and dict. On a 32-bit core that needs more than 160 KiB of arena. Dividing gives
-roughly 45 bytes per node, but that is an upper bound, not a measurement: it also counts the strings,
-the dict and fragmentation. Measuring the object header on 32-bit targets, and then shrinking it, is
-open point 2.
+round's strings and dict. On a 32-bit core it needs an arena of 176 KiB (172 KiB fails). The
+collector now says why an allocation fails (`gc-mini: N bytes asked for: live, free, largest free
+block`), and for churn it is fragmentation, not the live set: at 168 KiB, 97 KiB is live and 63
+KiB free, but no free block is larger than 1.2 KiB, and a list's buffer of 1.5 KiB does not fit.
+Placing large blocks at the end of a free block (section 9.3) does not change churn's threshold:
+its large blocks are list buffers that grow and move among small nodes. A compacting or
+size-segregated arena for the buffers is open point 11. The object header on 32-bit targets is
+still open point 2.
 
 ### 9.2 The register VM, its backend and the REPL
 
@@ -454,9 +458,8 @@ the one being compiled, and the fixed-width types.
 - **Registers** are untyped 8-byte words, as section 4.1 says. The register types are not yet
   written into the image or verified at load (section 4.2): the compiler is trusted. The collector
   scans the register file conservatively, so no stack maps are needed yet.
-- **Lists and dicts** hold 8-byte words: `list[bool]` takes 8 bytes per element against 1 in the
-  C++ path. On a 128 KiB arena, `[True] * 8001` (64 KiB) fits only because `list * n` reserves the
-  exact size. Element-typed lists for the VM are open point 9.
+- **Lists** keep their elements at their own width (section 9.3). **Dicts** still hold 8-byte
+  words as values.
 - **Register file**: 65,536 slots and 1,000 frames on 64-bit; 512 slots (4 KiB) and 64 frames on
   32-bit. Running past either raises `RecursionError`.
 
@@ -467,12 +470,12 @@ the one being compiled, and the fixed-width types.
 | `tests/vm_test.py`, shvm | 5 programs match CPython (stdout, exit status, the uncaught exception); the REPL transcript matches (15 results: redefinition, an exception, a compile error, a class, a loop, a KeyError) |
 | the same transcript, device = QEMU mps2 (Cortex-M3), FreeRTOS, the VM over UART0 | the same output; the whole session takes 4.3 s, including QEMU's start |
 | the same transcript, device = FreeRTOS's POSIX simulator (`build.py --vm --board posix`) | the same output |
-| VM firmware, QEMU mps2 (`build.py --vm`) | text 300,384 B, data 908 B, bss 188,568 B |
-| VM firmware, Pico (`boards/pico`, -Os) | text 339,036 B (flash), data 97 B, bss 182,960 B (arena 128 KiB, FreeRTOS heap 40 KiB); links, not run here (no RP2040 emulator) |
+| VM firmware, QEMU mps2 (`build.py --vm`) | text 311,040 B, data 916 B, bss 188,568 B (300,384 B of text before typed lists) |
+| VM firmware, Pico (`boards/pico`, -Os) | text 350,916 B (flash), data 97 B, bss 182,960 B (arena 128 KiB, FreeRTOS heap 40 KiB); links, not run here (no RP2040 emulator). Before typed lists: 339,036 B |
 | a program compiled to C++ (`tests/vm/cases/classes.py`), Pico | text 293,468 B, bss 177,792 B |
 | images of the test programs | 0.8 to 3.3 KB each |
 
-The VM's code is about 50 KB more than a C++ program's runtime. A program's image is several
+The VM's code is about 60 KB more than a C++ program's runtime. A program's image is several
 times smaller than its compiled code: the benchmark below is a 1,175-byte image against about
 4.5 KB more text when compiled to C++.
 
@@ -492,6 +495,51 @@ CPython's speed and a few times slower than the C++ path. Calls are the weakest 
 slower than CPython's). Computed goto, fused compare-and-jump and cheaper frames are the
 expected gains (open point 8).
 
+### 9.3 Lists at their elements' width
+
+A list in the VM is the runtime's own `ListObject<T>`, with T the element type's: `bool` (1 byte),
+`Int` and `double` (8 bytes), `Object*` (a pointer: 4 bytes on the RP2040), or, for an element
+the compiler has no narrower type for, an 8-byte word. It is the same object the C++ path makes,
+so a list passed between the two needs no conversion, and the runtime's own operations work on
+it: `sum()` of a `list[float]` is `list_fsum`, CPython's compensated sum.
+
+- **The instructions.** Get, set and append have one instruction per kind (`LGETI`, `LSETB`,
+  `LAPPENDR`, ...): the compiler knows the element type, as with typed registers (section 4.2),
+  and the hot path has no test. `NEWLIST`, `DKEYS` and `DVALUES` name the kind of the list they
+  make. The rest (length, slices, `in`, the list methods, printing, equality) finds the kind
+  from the list's object and goes through `visit_list`.
+- **The collector.** A list of bools, ints or floats has nothing to scan. A list of references is
+  traced precisely (each element marked as a pointer), no longer scanned as words that might be
+  pointers. Only the word kind is still scanned conservatively.
+- **Registers cleared after each run.** The register file is in bss, a conservative root as a
+  whole. `run()` now clears the registers used, so that a REPL chunk's temporaries do not keep a
+  dead list alive into the next chunk.
+- **Large blocks at the end of a free block.** The mini collector took every block from the start
+  of the first free block that fits, so the small object made next sat right after a large one,
+  and freeing the large one left a hole fenced off from the rest. Blocks of 1 KiB and more now
+  come from the end of the free block. That is the difference between the two REPL sessions
+  below.
+
+**On QEMU's Cortex-M3 (32-bit), a 128 KiB arena, the VM's REPL:**
+
+| Chunk | Before | After |
+|---|---|---|
+| `xs = [True] * N` | 8,000 works, 16,000 is out of memory | 100,000 works (of 8, 16, 32, 64 and 100 thousand, one after another) |
+| `ys = ["ab"] * N`, each session fresh | 14,000 works, 16,000 is out of memory | 24,000 works |
+| `ys = ["ab"] * N`, then `ys = [""]`, for 16, 20, 24, 28 thousand in one session | 16,000, then out of memory | all four (28,000 references: 112 KiB of a 121 KiB arena) |
+
+Before the change to placement, the second chunk of the last row failed with 376 bytes live and
+121 KiB free, but a largest free block of 64 KiB.
+
+**Checks.** `tests/vm_test.py`, with the new `tests/vm/cases/typed_lists.py`, passes on shvm,
+on shvm with a 256 KiB arena (12 collections during `typed_lists.py`), on QEMU and on the POSIX
+simulator. The corpus with the mini collector gives the same results as before. The cost is
+code: 10.5 KB more text on QEMU, 11.9 KB on the Pico, for five instantiations of the list
+operations.
+
+Fixed on the way: `print(xs, xs.pop())` printed `xs` before the pop. CPython turns each argument
+into text only once all are evaluated, and the VM now does too.
+
 ## 10. Open points
 
 1. Whether `Any` should be NaN-boxed or keep its two words, measured on the RP2040 (section 4.5).
@@ -508,5 +556,9 @@ expected gains (open point 8).
    the callee-saved registers between the collections of `close_suspended_generators`'s loop.
 8. The VM's speed: computed-goto dispatch, fused compare-and-jump (`JLTI A B off`), and storing
    the pc only before an instruction that can raise or call.
-9. Element-typed lists in the VM (`list[bool]` and `list[int]` of a fixed width), for RAM.
+9. Lists of the fixed-width types (`list[u8]`, `list[i16]`, `list[f32]`): the same scheme as
+   section 9.3, with a kind per width, once the VM has the fixed-width types. Dicts with typed
+   values.
 10. Images run in place from flash (section 3.3): today the loader copies them into RAM.
+11. Fragmentation of the mini collector's arena by growing list buffers (`churn.py`, section 9.1):
+    a separate region for buffers, or compacting them (they have one owner, the list).

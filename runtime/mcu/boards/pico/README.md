@@ -54,7 +54,7 @@ The program's output goes to UART0; at its end the board prints `[exit STATUS]` 
 
 | build | flash (text) | RAM (data + bss) |
 |---|---|---|
-| the VM's REPL | 339 KB | 183 KB: the collector's arena 128 KB, FreeRTOS's heap 40 KB |
+| the VM's REPL | 351 KB | 183 KB: the collector's arena 128 KB, FreeRTOS's heap 40 KB |
 | tests/vm/cases/classes.py compiled to C++ | 293 KB | 178 KB |
 
 Of the RP2040's 264 KB of RAM about 80 KB stays free for the main stack, the C heap and the SDK.
