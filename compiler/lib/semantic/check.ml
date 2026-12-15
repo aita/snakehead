@@ -64,7 +64,7 @@ let comp_form (e : A.expr) =
    code, which is the VM's dict of any keys (check_expr's A.DictComp case) *)
 let comp_form_stmt (e : A.expr) =
   match e.desc with
-  | A.DictComp _ when dynamic_now () -> None
+  | A.DictComp _ | A.SetComp _ when dynamic_now () -> None
   | _ -> comp_form e
 
 (* Whether mypy types [e] as Any where Snakehead does not: getattr(x, "a") without a default (Snakehead
@@ -239,7 +239,7 @@ and check_expr_ fs ?expected (e : A.expr) : expr =
     call_builtin_ DictLit (Option.get expected) loc [] []
   | A.Call ({ desc = A.Name "frozenset"; _ }, args, kws) when builtin_name fs "frozenset" ->
     builtin_frozenset fs ?expected loc args kws
-  | A.Call ({ desc = A.Name ("set" | "dict"); _ }, [], []) when expected = None ->
+  | A.Call ({ desc = A.Name ("set" | "dict"); _ }, [], []) when expected = None && not (dynamic_now ()) ->
     error loc "an empty set or dict needs a type: annotate the variable (s: set[int] = set())"
   | A.Call (f, args, kws) -> check_call fs ?expected loc f args kws
   | A.BinOp (a, op, b) -> check_binop_expr fs loc a op b
@@ -309,6 +309,20 @@ and check_expr_ fs ?expected (e : A.expr) : expr =
   | A.DictComp (k, v, gens) when (expected = None || expected = Some TAny) && dynamic_now () ->
     let pairs = A.mk (A.ListComp (A.mk (A.Tuple [ k; v ]) loc, gens)) loc in
     dyn "builtin:dict" TAny loc [ as_bound (check_expr fs ~expected:(TList TAny) pairs) ]
+  (* a set comprehension or display of dynamic code: the VM's set of Anys, CPython's table *)
+  | A.SetComp (x, gens) when (expected = None || expected = Some TAny) && dynamic_now () ->
+    let items = A.mk (A.ListComp (x, gens)) loc in
+    dyn "builtin:set" TAny loc [ as_bound (check_expr fs ~expected:(TList TAny) items) ]
+  | A.Set elts when (expected = None || expected = Some TAny) && dynamic_now ()
+                    && not (List.exists (fun (x : A.expr) -> match x.desc with A.Starred _ -> true | _ -> false) elts) ->
+    (* of constants only, CPython merges a frozenset constant into set(): its own order *)
+    let rec const (x : A.expr) = match x.desc with
+      | A.Constant _ -> true
+      | A.UnaryOp ((A.USub | A.UAdd), { desc = A.Constant _; _ }) -> true
+      | A.Tuple xs -> List.for_all const xs
+      | _ -> false in
+    let spec = if List.length elts >= 3 && List.for_all const elts then "builtin:set_ofc" else "builtin:set_of" in
+    dyn spec TAny loc (List.map (fun x -> as_bound (check_expr fs ~expected:TAny x)) elts)
   | A.ListComp _ | A.SetComp _ | A.DictComp _ -> comp_expr fs ?expected e
   (* a dict display of dynamic code with nothing expected: the VM's dict of any keys, each key
      and then its value evaluated in order *)
@@ -2304,12 +2318,13 @@ and call_builtin_fn fs loc n args kws =
   let dyn_seq_builtin = match n with
     | "sorted" | "sum" | "min" | "max" | "enumerate" | "zip" | "list" | "tuple" | "any" | "all" | "reversed" | "iter"
     | "round" | "divmod" | "pow" | "hex" | "oct" | "bin" | "chr" | "ord" | "getattr" | "hasattr" | "setattr" | "dict"
+    | "set" | "hash"
       when dynamic_now ()
            && List.for_all (fun (a : A.expr) -> match a.desc with A.Starred _ -> false | _ -> true) args
            && List.for_all (fun (k : A.keyword) -> k.arg <> None) kws ->
       (* a generator expression that the built-in consumes whole: a list comprehension (the
          values and their effects are the same, in the same order) *)
-      let eager = List.mem n [ "sorted"; "sum"; "min"; "max"; "list"; "tuple"; "dict" ] in
+      let eager = List.mem n [ "sorted"; "sum"; "min"; "max"; "list"; "tuple"; "dict"; "set" ] in
       let genexp = List.exists (fun (a : A.expr) -> match a.desc with A.GeneratorExp _ -> true | _ -> false) args in
       if genexp && not eager then None else
       let args = List.map (fun (a : A.expr) -> match a.desc with A.GeneratorExp (e, cs) -> { a with desc = A.ListComp (e, cs) } | _ -> a) args in
@@ -2317,7 +2332,7 @@ and call_builtin_fn fs loc n args kws =
       let ks = List.map (fun (k : A.keyword) -> (Option.get k.arg, as_bound (check_expr fs k.value))) kws in
       let all = xs @ List.map snd ks in
       if genexp && not (dyn_boxable all) then error loc "%s() of a generator expression with these arguments is not supported in dynamic code yet" n;
-      if (all <> [] || n = "list" || n = "tuple" || n = "dict") && dyn_boxable all then
+      if (all <> [] || n = "list" || n = "tuple" || n = "dict" || n = "set") && dyn_boxable all then
         Some (dyn ("builtin:" ^ n ^ (if ks = [] then "" else "/" ^ String.concat "," (List.map fst ks))) TAny loc all)
       else None
     | _ -> None in
@@ -3138,7 +3153,7 @@ and isinstance_one fs loc (a : A.expr) (t : A.expr) =
           match unboxable (TClass c) with
           | Some why -> error t.A.loc "isinstance() of an Any with %s: %s" n why
           | None -> TClass c)
-        | A.Name (("tuple" | "object" | "range" | "type") as n) when dynamic_now () && builtin_name fs n -> TNone
+        | A.Name (("tuple" | "object" | "range" | "type" | "set") as n) when dynamic_now () && builtin_name fs n -> TNone
         | _ -> error t.A.loc "isinstance() of an Any takes int, float, bool, str, list, dict or a class here" in
       match t.A.desc with
       | A.Name n when nt = TNone -> dyn "builtin:isinstance_builtin" TBool loc [ x; mk (Str n) TStr loc ]
@@ -5764,6 +5779,7 @@ and partial_value fs (value : A.expr) ~key ~(stmt : A.loc) ~target : expr option
 and mixed_literal fs (value : A.expr) ~(stmt : A.loc) ~target : expr option =
   match value.desc with
   | (A.List (_ :: _ :: _ as xs) | A.Set (_ :: _ :: _ as xs)) when !Implicit.active
+                                                                   && not (dynamic_now () && (match value.desc with A.Set _ -> true | _ -> false))
                                                                    && not (List.exists (fun (x : A.expr) -> match x.desc with A.Starred _ -> true | _ -> false) xs) -> (
     let tys = List.map (fun x -> (unwiden (check_expr fs x)).ty) xs in
     match tys with

@@ -67,6 +67,11 @@ std::string repr_text(const AnyKey& k);
 snakehead::Any key_any(Word w);
 // a KeyError's args hold the key itself (dict.hpp's key_args), as CPython's
 inline snakehead::Any box(const AnyKey& k) { return key_any(k.w); }
+// sets of dynamic code (dynamic.inc)
+bool is_set_object(const Object* o);
+std::string set_text(Object* s);
+bool sets_equal(Object* a, Object* b);
+std::int64_t set_used(Object* s);
 }  // namespace
 using VDictA = DictObject<AnyKey, Word>;
 
@@ -1061,6 +1066,8 @@ std::string any_text(Word w, bool as_str_)
         });
         return s + "]";
     }
+    if (is_set_object(o))
+        return set_text(o);
     if (o->type == &VDictA::gc_type) {
         std::string s = "{";
         bool first = true;
@@ -1157,6 +1164,8 @@ bool any_equal(Word a, Word b)
     }
     if (int r = dicts_equal(a.p, b.p); r >= 0)
         return r != 0;
+    if (is_set_object(a.p) || is_set_object(b.p))
+        return is_set_object(a.p) && is_set_object(b.p) && sets_equal(a.p, b.p);
     return object_equal(a.p, b.p);
 }
 
@@ -1181,6 +1190,8 @@ bool any_truth(Word w)
         return dict<str, Word>::of_object(static_cast<VDictS*>(w.p)).size() != 0;
     if (w.p->type == &VDictA::gc_type)
         return dict<AnyKey, Word>::of_object(static_cast<VDictA*>(w.p)).size() != 0;
+    if (is_set_object(w.p))
+        return set_used(w.p) != 0;
     if (w.p->type == &VDictI::gc_type)
         return dict<Int, Word>::of_object(static_cast<VDictI*>(w.p)).size() != 0;
     return true;
