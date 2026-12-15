@@ -54,6 +54,22 @@ inline Word wp(const void* p) { Word w; w.u = 0; w.p = static_cast<Object*>(cons
 using VDictI = DictObject<Int, Word>;
 using VDictS = DictObject<str, Word>;
 
+// A key of a dict of dynamic code (dynamic.inc): an Any, hashed and compared as CPython does
+// (1, 1.0 and True are one key; a list is unhashable). Its functions are in dynamic.inc.
+namespace {
+struct AnyKey {
+    Word w;
+    void trace_fields(Tracer&) const { snakehead::gc::mini::mark_maybe(static_cast<std::uintptr_t>(w.u)); }
+};
+std::uint64_t hash_key(const AnyKey& k);
+bool key_equal(const AnyKey& a, const AnyKey& b);
+std::string repr_text(const AnyKey& k);
+snakehead::Any key_any(Word w);
+// a KeyError's args hold the key itself (dict.hpp's key_args), as CPython's
+inline snakehead::Any box(const AnyKey& k) { return key_any(k.w); }
+}  // namespace
+using VDictA = DictObject<AnyKey, Word>;
+
 // -- lists ----------------------------------------------------------------------------------
 // A list keeps its elements at their type's own width, as the C++ path does (opcodes.def): the
 // runtime's ListObject<T> of one of five element types. One of bool, Int or double has nothing
@@ -981,7 +997,7 @@ inline bool is_list_object(const Object* o)
     return t == &ListObject<Word>::gc_type || t == &ListObject<Int>::gc_type || t == &ListObject<double>::gc_type
         || t == &ListObject<bool>::gc_type || t == &ListObject<Object*>::gc_type;
 }
-inline bool is_dict_object(const Object* o) { return o->type == &VDictS::gc_type || o->type == &VDictI::gc_type; }
+inline bool is_dict_object(const Object* o) { return o->type == &VDictS::gc_type || o->type == &VDictI::gc_type || o->type == &VDictA::gc_type; }
 
 // a list's element i as an Any
 Word any_of_element(Object* o, std::int64_t i)
@@ -1004,6 +1020,8 @@ Word any_of_element(Object* o, std::int64_t i)
 
 // The text of what an Any holds: its str() (as_str) or its repr(). A list's elements are read
 // by its kind; a list of words (list[Any]) holds Anys.
+// two dicts of dynamic code (dynamic.inc): equal (1), not (0), or not two dicts (-1)
+int dicts_equal(Object* a, Object* b);
 // a range of dynamic code (dynamic.inc): its text, and whether it is empty (-1: not a range)
 bool range_text(Object* o, std::string* out);
 int range_truth(Object* o);
@@ -1042,6 +1060,17 @@ std::string any_text(Word w, bool as_str_)
             }
         });
         return s + "]";
+    }
+    if (o->type == &VDictA::gc_type) {
+        std::string s = "{";
+        bool first = true;
+        for (auto [k, v] : dict<AnyKey, Word>::of_object(static_cast<VDictA*>(o)).items()) {
+            if (!first)
+                s += ", ";
+            first = false;
+            s += any_text(k.w, false) + ": " + any_text(v, false);
+        }
+        return s + "}";
     }
     if (o->type == &VDictS::gc_type) {
         std::string s = "{";
@@ -1126,6 +1155,8 @@ bool any_equal(Word a, Word b)
                 return false;
         return true;
     }
+    if (int r = dicts_equal(a.p, b.p); r >= 0)
+        return r != 0;
     return object_equal(a.p, b.p);
 }
 
@@ -1148,6 +1179,8 @@ bool any_truth(Word w)
         return r != 0;
     if (w.p->type == &VDictS::gc_type)
         return dict<str, Word>::of_object(static_cast<VDictS*>(w.p)).size() != 0;
+    if (w.p->type == &VDictA::gc_type)
+        return dict<AnyKey, Word>::of_object(static_cast<VDictA*>(w.p)).size() != 0;
     if (w.p->type == &VDictI::gc_type)
         return dict<Int, Word>::of_object(static_cast<VDictI*>(w.p)).size() != 0;
     return true;
