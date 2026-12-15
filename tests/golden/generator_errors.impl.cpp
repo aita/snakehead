@@ -876,7 +876,7 @@ void snk_h_start()
     ::snk::generator_errors::snk_h_init();
     SNK_CHECK(92);
     ::snk::generator_errors::main();
-    SNK_CHECK(92);
+    SNK_CHECK(161);
 }
 
 }  // namespace snk::generator_errors

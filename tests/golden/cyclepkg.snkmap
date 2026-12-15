@@ -42,6 +42,7 @@ f 22 37 5 main
 f 41 47 1 <module>
 50 1 """Makes a world of units: world imports units, which imports world back."""
 64 5 def main() -> None:
+69 13 main()
 file cyclepkg.units.cycle_.cppm cyclepkg/units.py
 30 6 class Unit:
 file cyclepkg.units.cycle_.cppm cyclepkg/world.py

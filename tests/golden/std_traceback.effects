@@ -32,4 +32,4 @@ Watch.__enter__: noraise; noalloc
 Watch.__exit__: noraise; may allocate: line 65 calls lines, which allocates a list (line 20)
 main: may raise ValueError, IndexError, BaseException, KeyError; may allocate: line 73 resolves the traceback's entries at its first read, which allocates
 $init: noraise; noalloc
-$start: may raise ValueError, IndexError, BaseException, KeyError; may allocate: line 69 calls main, which resolves the traceback's entries at its first read, which allocates (line 73)
+$start: may raise ValueError, IndexError, BaseException, KeyError; may allocate: line 125 calls main, which resolves the traceback's entries at its first read, which allocates (line 73)

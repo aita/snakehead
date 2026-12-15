@@ -26,5 +26,6 @@ f 24 32 8 main
 f 36 44 1 <module>
 47 4 import counter_a
 61 8 def main() -> None:
+66 13 main()
 file counter_b.cycle_.cppm counter_b.py
 file counter_b.cycle_.cppm counter_a.py

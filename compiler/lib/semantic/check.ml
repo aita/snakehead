@@ -8770,12 +8770,15 @@ let check_def_time ~mod_name (body : A.stmt list) =
    initialisation (the module's top, `if __name__ == "__main__":` blocks included), then the
    function the main guard calls, if it has one (unless the initialisation calls it, where the
    guard is: [main] None). The generated main runs it. *)
-let module_start mod_name ~(loc : A.loc) (init : func) (main : func option) =
+let module_start mod_name ~(loc : A.loc) ?(main_loc = loc) (init : func) (main : func option) =
   let name = Names.hidden "start" in
   let args = { A.posonlyargs = []; args = []; vararg = None; kwonlyargs = []; kw_defaults = []; kwarg = None; defaults = [] } in
   let fast = { A.fname = name; fargs = args; body = []; decorators = []; returns = None; type_params = []; is_async = false } in
-  let call (f : func) = mk_stmt (ExprStmt (mk (Call (Func f, [], [])) TNone loc)) loc in
-  make_func ~fmod:mod_name ~name ~fsig:{ params = []; ret = TNone } ~floc:loc ~body:(call init :: List.map call (Option.to_list main)) fast
+  let call loc (f : func) = mk_stmt (ExprStmt (mk (Call (Func f, [], [])) TNone loc)) loc in
+  (* main's call at the guard's line: a frame of the start (the register VM shows one as
+     <module>) is at the guard's call, as CPython's module frame is *)
+  make_func ~fmod:mod_name ~name ~fsig:{ params = []; ret = TNone } ~floc:loc
+    ~body:(call loc init :: List.map (call main_loc) (Option.to_list main)) fast
 
 (* The function the main guard calls: `def main() -> None`. *)
 let main_function menv main =
@@ -9007,7 +9010,12 @@ let module_phases ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) 
     let main = main_function menv main in
     let start = match init_fn with
       | Some i when root ->
-        Some (module_start mod_name ~loc:(match main with Some mf -> mf.floc_ | None -> i.floc_) i (if !guard_in_init = None then main else None))
+        (* the guard's call statement, `main()` inside the `if` *)
+        let main_loc = List.fold_left (fun acc (s : A.stmt) ->
+            match (W.is_main_guard s, s.s) with
+            | Some _, A.If (_, [ call ], _) -> Some call.sloc
+            | _ -> acc) None m.body in
+        Some (module_start mod_name ~loc:(match main with Some mf -> mf.floc_ | None -> i.floc_) ?main_loc i (if !guard_in_init = None then main else None))
       | _ -> None in
     let items = module_items menv !ordered !enum_methods !gen_method_funcs @ List.map (fun f -> IFunc f) mctx.lifted
                 @ List.map (fun f -> IFunc f) (Option.to_list init_fn @ Option.to_list start) in

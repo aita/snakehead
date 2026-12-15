@@ -84,7 +84,7 @@ void snk_h_start()
     ::snk::tcheck_main::snk_h_init();
     SNK_CHECK(10);
     ::snk::tcheck_main::main();
-    SNK_CHECK(10);
+    SNK_CHECK(17);
 }
 
 }  // namespace snk::tcheck_main

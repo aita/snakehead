@@ -483,7 +483,7 @@ void snk_h_start()
     ::snk::std_traceback::snk_h_init();
     SNK_CHECK(69);
     ::snk::std_traceback::main();
-    SNK_CHECK(69);
+    SNK_CHECK(125);
 }
 
 }  // namespace snk::std_traceback

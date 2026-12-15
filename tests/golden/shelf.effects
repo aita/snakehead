@@ -22,5 +22,5 @@ lazy_module: noraise; noalloc
 nested: noraise; may allocate: line 49 makes a function value, which allocates
 main: may raise ValueError, OverflowError, KeyError; may allocate: line 58 allocates a list
 $init: may raise ValueError; noalloc
-$start: may raise ValueError, OverflowError, KeyError; may allocate: line 55 calls main, which allocates a list (line 58)
+$start: may raise ValueError, OverflowError, KeyError; may allocate: line 65 calls main, which allocates a list (line 58)
 inner (line 49): noraise; noalloc

@@ -25,3 +25,4 @@ f 47 78 17 main
 81 5 BUFFER = bytearray(2)
 f 82 91 1 <module>
 113 17 def main() -> None:
+118 30 main()

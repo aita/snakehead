@@ -192,7 +192,7 @@ void snk_h_start()
     ::snk::c_macro_names::snk_h_init();
     SNK_CHECK(39);
     ::snk::c_macro_names::main();
-    SNK_CHECK(39);
+    SNK_CHECK(54);
 }
 
 }  // namespace snk::c_macro_names

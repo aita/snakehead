@@ -82,7 +82,7 @@ void snk_h_start()
     ::snk::global_set_by_call::snk_h_init();
     SNK_CHECK(20);
     ::snk::global_set_by_call::main();
-    SNK_CHECK(20);
+    SNK_CHECK(25);
 }
 
 }  // namespace snk::global_set_by_call

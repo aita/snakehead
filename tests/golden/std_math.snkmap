@@ -359,3 +359,4 @@ f 696 716 97 main
 719 5 import math
 f 720 726 1 <module>
 743 97 def main() -> None:
+748 109 main()

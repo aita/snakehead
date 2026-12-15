@@ -836,6 +836,21 @@ void trace_gen(snakehead::gc::Object* g, Tracer& t) noexcept
         r[i].trace_fields(t);
 }
 
+// The collector's keep test (SPEC.md 5.2 A8): a generator suspended inside a handler's region
+// (a try with a finally or an except, a with) is handed over when nothing reaches it, and the
+// VM closes it (close_handed_over), as the C++ path's keep_suspended does.
+bool gen_keep(const snakehead::gc::Object* o) noexcept
+{
+    const auto* g = static_cast<const GenObj*>(static_cast<const Object*>(o));
+    if (g->state != G_SUSPENDED)
+        return false;
+    const std::uint32_t at = g->pc - 1;   // its YIELD
+    for (const Handler& h : g->fn->handlers)
+        if (at >= h.start && at < h.end)
+            return true;
+    return false;
+}
+
 VClass gen_class;
 
 void init_gen_class()
@@ -845,6 +860,8 @@ void init_gen_class()
     gen_class.name = "generator";
     gen_class.module = "builtins";
     gen_class.gctype.trace = trace_gen;
+    gen_class.gctype.rescan = true;   // a yield copies its registers in without the barrier
+    gen_class.gctype.keep = gen_keep;
     gen_class.gctype.extension = &gen_class.desc;
     gen_class.desc = Descriptor{"generator", nullptr, &gen_class.gctype, "builtins", 0, Kind::Class, 0, 0, 0, nullptr};
 }
@@ -856,6 +873,8 @@ GenObj* new_gen(const Func* f)
     const snakehead::gc::Type* t = &gen_class.gctype;
     std::memcpy(p, &t, sizeof t);
     auto* g = static_cast<GenObj*>(static_cast<Object*>(p));
+    if (snakehead::gc::adopt(snakehead::gc::current_heap(), p, g) != snakehead::gc::Status::ok)
+        fatal(Fatal::memory, "out of memory");
     g->fn = f;
     g->nregs = f->nregs;
     g->send_reg = 0xffff;
@@ -1234,6 +1253,9 @@ bool push_frame(const Func* f, Word* base, std::uint16_t ret)
 
 // The dispatch loop, from the top frame until the frame at `stop` returns (then its result) or
 // an exception is pending (then null in *exc's place: the caller unwinds).
+void close_dropped_now();
+std::uint32_t return_count = 0;
+
 struct LoopEnd {
     bool returned;
     Word value;
@@ -1481,6 +1503,16 @@ LoopEnd dispatch(int stop)
                 R[ret] = v;
                 if (g != nullptr)
                     R[ret + 1] = wi(1);
+                // between frames, as the C++ path (every 64th return, to keep calls cheap): a
+                // collection once a quarter of the arena was allocated (with room left to
+                // close what it hands over), and the dropped generators handed over closed here
+                if ((++return_count & 63) == 0) [[unlikely]] {
+                    (void)snakehead::gc::collect_step();
+                    if (snakehead::gc::kept_count() != 0) {
+                        fr->ip = ip;
+                        close_dropped_now();
+                    }
+                }
             } else if (mode == M_CLOSE || mode == M_DROP) {
                 R[ret].u = 0;
             } else {
@@ -1961,7 +1993,122 @@ Word call_value(Word fn, const Word* args, std::uint32_t n)
 }
 }  // namespace
 
-int run(Image* image)
+// -- dropped generators (SPEC.md 5.2 A8; docs/design/microcontroller.md 9.4) ---------------
+
+namespace {
+// Closes a generator nothing reaches any more, as CPython does when it drops one: GeneratorExit
+// at its yield, its cleanups run above the top frame; what they raise, or a yield answering the
+// close, is reported as ignored ("Exception ignored while closing generator ...") and dropped.
+void close_dropped_gen(GenObj* g)
+{
+    if (g->state != G_SUSPENDED || stopped() != Fatal::none) {
+        finish_gen(g);
+        return;
+    }
+    Word* base = nframes > 0 ? frames[nframes - 1].base + frames[nframes - 1].fn->nregs : regs;
+    if (nframes >= SNAKEHEAD_VM_FRAMES || base + g->nregs > regs + SNAKEHEAD_VM_REGISTERS) {
+        finish_gen(g);   // no room to run its cleanups
+        return;
+    }
+    BaseException* const pending = ctx().raised;   // (none at the safe points that call this)
+    ctx().raised = nullptr;
+    std::memcpy(static_cast<void*>(base), g->regs(), g->nregs * sizeof(Word));
+    if (base + g->nregs > regs_used)
+        regs_used = base + g->nregs;
+    g->state = G_RUNNING;
+    const int stop = nframes;
+    frames[nframes++] = Frame{g->fn, g->fn->code + g->pc - 1, base, 0, M_DROP, g};
+    const Outcome out = enter([&] {
+        snakehead::raise(make<GeneratorExit>());
+        if (unwind(stop))
+            (void)execute(stop);   // a handler took it: its cleanups run
+    });
+    if (stopped() == Fatal::none) {
+        BaseException* e = !out && out.raised != nullptr ? out.raised : raised() ? take_raised() : nullptr;
+        if (e != nullptr) {
+            if (!is_instance(e, &GeneratorExit::descriptor))
+                snakehead::detail::close_ignored(g->fn->shown.c_str(), e);
+        } else if (g->state == G_SUSPENDED) {
+            snakehead::detail::close_ignored(g->fn->shown.c_str(), nullptr);   // it yielded
+        }
+    }
+    nframes = stop;
+    finish_gen(g);
+    ctx().raised = pending;
+}
+
+// The generators a collection handed over, each closed while `budget` lasts (counted down),
+// then only finished so that they are freed. How many were taken.
+std::size_t close_handed_over(std::size_t& budget)
+{
+    std::size_t n = 0;
+    while (snakehead::gc::Object* o = snakehead::gc::take_kept()) {
+        auto* g = static_cast<GenObj*>(static_cast<Object*>(o));
+        if (budget > 0) {
+            budget -= 1;
+            close_dropped_gen(g);
+        } else {
+            finish_gen(g);
+        }
+        n += 1;
+    }
+    return n;
+}
+
+// At a function's return (RET): what the collections since handed over.
+SNAKEHEAD_COLD void close_dropped_now()
+{
+    std::size_t unbounded = ~std::size_t{0};
+    (void)close_handed_over(unbounded);
+}
+
+// Clears the C stack below the caller, where the dispatch loop's dead frames may still hold a
+// generator's address that the collector scans conservatively (a dropped generator would then
+// be closed a collection late, out of CPython's order).
+[[gnu::noinline]] void scrub_stack()
+{
+#if defined(SNAKEHEAD_MCU)
+    volatile std::uint8_t pad[1024];
+#else
+    volatile std::uint8_t pad[16384];
+#endif
+    for (auto& b : pad)
+        b = 0;
+}
+
+// The end of a program, as the C++ path's close_suspended_generators: first what nothing reaches
+// (a whole collection finds it; again until none is left), then what is still reached (module
+// globals) in the order they were made; at most twice as many closes as were suspended.
+void close_suspended_at_end()
+{
+    if (stopped() != Fatal::none)
+        return;
+    std::size_t suspended = 0;
+    for (std::size_t i = 0; snakehead::gc::next_keeper(i) != nullptr;)
+        suspended += 1;
+    if (suspended == 0)
+        return;
+    std::size_t budget = 2 * suspended;
+    while (budget > 0 && stopped() == Fatal::none) {
+        const std::uint64_t before = snakehead::gc::stats().collections;
+        scrub_stack();
+        (void)snakehead::gc::collect();
+        if (snakehead::gc::stats().collections == before || close_handed_over(budget) == 0)
+            break;
+    }
+    snakehead::detail::finalizing_globals = true;
+    for (std::size_t i = 0; budget > 0 && stopped() == Fatal::none;) {
+        snakehead::gc::Object* o = snakehead::gc::next_keeper(i);
+        if (o == nullptr)
+            break;
+        budget -= 1;
+        close_dropped_gen(static_cast<GenObj*>(static_cast<Object*>(o)));
+    }
+    snakehead::detail::finalizing_globals = false;
+}
+}  // namespace
+
+int run(Image* image, bool program)
 {
     if (image->entry == nullptr)
         return 0;
@@ -1974,23 +2121,48 @@ int run(Image* image)
     for (Word* w = regs; w < regs_used; w++)
         w->u = 0;
     regs_used = regs;
+    // the frames' records too: a generator's frame there would keep it from the collector
+    std::memset(static_cast<void*>(frames), 0, sizeof frames);
     if (stopped() != Fatal::none) {
         restart();
         return 2;
     }
+    int status = 0;
     if (raised()) {
         BaseException* e = take_raised();
         std::fflush(stdout);
         // an uncaught SystemExit (sys.exit()): its status, with no report, as CPython ends
-        if (is_instance(e, &SystemExit::descriptor))
-            return system_exit_status(e) == 0 ? 0 : 1;
-        const std::string text = format_exception(e).text();
-        std::fputs(text.c_str(), stderr);
-        std::fflush(stderr);
-        return 1;
+        if (is_instance(e, &SystemExit::descriptor)) {
+            status = system_exit_status(e) == 0 ? 0 : 1;
+        } else {
+            const std::string text = format_exception(e).text();
+            std::fputs(text.c_str(), stderr);
+            std::fflush(stderr);
+            status = 1;
+        }
     }
+    // the generators left suspended where a cleanup waits: at a program's end all of them (after
+    // the report, as CPython closes them once the traceback lets go of the frames); after a
+    // REPL chunk the ones nothing reaches any more
+    if (program) {
+        close_suspended_at_end();
+    } else {
+        std::size_t cursor = 0;
+        if (snakehead::gc::next_keeper(cursor) != nullptr) {
+            (void)snakehead::gc::collect();
+            close_dropped_now();
+        }
+    }
+    for (Word* w = regs; w < regs_used; w++)
+        w->u = 0;
+    regs_used = regs;
     std::fflush(stdout);
-    return 0;
+    std::fflush(stderr);
+    if (stopped() != Fatal::none) {
+        restart();
+        return 2;
+    }
+    return status;
 }
 
 void repl(bool (*read)(void* data, std::uint8_t* buf, std::size_t n), void* data)
@@ -2017,7 +2189,7 @@ void repl(bool (*read)(void* data, std::uint8_t* buf, std::size_t n), void* data
             std::fprintf(stderr, "vm: %s\n", err);
             status = 3;
         } else {
-            status = run(im);
+            status = run(im, false);
         }
         std::fflush(stderr);
         std::printf("\x1e%d\n", status);

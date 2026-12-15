@@ -85,3 +85,4 @@ f 83 121 47 main
 f 125 149 1 <module>
 152 9 import registry
 171 47 def main() -> None:
+176 61 main()

@@ -118,7 +118,7 @@ void snk_h_start()
     ::snk::type_checking_annotations::snk_h_init();
     SNK_CHECK(35);
     ::snk::type_checking_annotations::main();
-    SNK_CHECK(35);
+    SNK_CHECK(42);
 }
 
 }  // namespace snk::type_checking_annotations

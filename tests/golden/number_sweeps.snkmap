@@ -38,3 +38,4 @@ f 61 103 35 main
 f 107 155 1 <module>
 158 6 TOP = 9223372036854775807   # 2**63 - 1: 2**63 itself does not fit an int
 177 35 def main() -> None:
+182 50 main()

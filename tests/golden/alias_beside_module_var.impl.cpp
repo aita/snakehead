@@ -98,7 +98,7 @@ void snk_h_start()
     ::snk::alias_beside_module_var::snk_h_init();
     SNK_CHECK(24);
     ::snk::alias_beside_module_var::main();
-    SNK_CHECK(24);
+    SNK_CHECK(30);
 }
 
 }  // namespace snk::alias_beside_module_var

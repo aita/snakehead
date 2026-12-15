@@ -12,4 +12,4 @@ $init: noraise; noalloc
 [cyclepkg/__main__.py]
 main: noraise; may allocate: line 6 calls World.__init__, which allocates a list (line 8)
 $init: noraise; noalloc
-$start: noraise; may allocate: line 5 calls main, which calls World.__init__, which allocates a list (line 8)
+$start: noraise; may allocate: line 13 calls main, which calls World.__init__, which allocates a list (line 8)

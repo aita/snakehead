@@ -69,7 +69,7 @@ void snk_h_start()
     ::snk::plain::snk_h_init();
     SNK_CHECK(7);
     ::snk::plain::main();
-    SNK_CHECK(7);
+    SNK_CHECK(14);
 }
 
 }  // namespace snk::plain

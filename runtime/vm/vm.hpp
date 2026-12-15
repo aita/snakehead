@@ -18,9 +18,10 @@ struct Image;
 const char* load(const std::uint8_t* bytes, std::size_t size, Image** out);
 
 // Runs the image's entry function. 0: it ended (or an uncaught SystemExit of status 0 left it);
-// 1: an exception left it (reported on
-// stderr, as CPython's traceback); 2: a fatal error stopped it.
-int run(Image* image);
+// 1: an exception left it (reported on stderr, as CPython's traceback); 2: a fatal error
+// stopped it. Then closes the generators left suspended where a cleanup waits (SPEC.md 5.2 A8):
+// all of them when `program` (a program's end), else (a REPL chunk) those nothing reaches.
+int run(Image* image, bool program = true);
 
 // The REPL's device side: reads framed images ("SHRP", a u32 length, the image) with
 // read(data, buf, n) (all n bytes, or false at the end), runs each, and after each writes
