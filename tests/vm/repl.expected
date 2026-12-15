@@ -1,0 +1,15 @@
+7
+9
+[0, 1, 4, 9, 16]
+hi 5
+ZeroDivisionError: division by zero
+4
+64
+<stdin>:1:1: error: unsupported operand types str and int
+13
+0
+10
+20
+729
+{'a': 1, 'b': 2}
+KeyError: 'zz'

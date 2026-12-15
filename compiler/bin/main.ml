@@ -20,6 +20,10 @@ let usage =
   fmt FILE...        format each file in place as ruff format does; --check lists the files
                      that would change (exit 1), --diff prints the change; --no-infer only
                      formats (the one mode for now)
+  vm FILE            compile to an image for the register VM (FILE.shbc, -o PATH); with --run,
+                     run it with shvm (docs/design/microcontroller.md)
+  repl               the tethered REPL: each chunk is compiled here and runs on the device
+                     (shvm --repl, or --device CMD: a command speaking its protocol on stdin/stdout)
   stubgen [FILE.snkstub ...] [--check]
                      generate host API stubs (.pyi) from C++ (default: snakehead.build's stubgen_files)
 
@@ -100,6 +104,8 @@ type opts = {
   mutable emit_annotated : bool;
   mutable write_record : string option;
   mutable jobs : int option;
+  mutable vm_run : bool;  (** vm --run *)
+  mutable device : string option;  (** repl --device CMD *)
 }
 
 let jobs_count n =
@@ -109,7 +115,8 @@ let jobs_count n =
 
 let parse_opts args =
   let o = { file = None; out = None; cc = "clang"; runtime = None; debug = true; release = None; shipping = false; ast_compare = true; effects = false; escapes = false; checks = false; args = []; project = None; explain = false;
-            modules = None; show_inferred = false; emit_annotated = false; write_record = None; jobs = None } in
+            modules = None; show_inferred = false; emit_annotated = false; write_record = None; jobs = None;
+            vm_run = false; device = None } in
   let rec go = function
     | [] -> ()
     | "--" :: rest -> o.args <- rest
@@ -118,6 +125,8 @@ let parse_opts args =
     | "--cc" :: c :: rest -> o.cc <- c; go rest
     | "--runtime" :: r :: rest -> o.runtime <- Some r; go rest
     | "--no-debug" :: rest -> o.debug <- false; go rest
+    | "--run" :: rest -> o.vm_run <- true; go rest
+    | "--device" :: d :: rest -> o.device <- Some d; go rest
     | "--release" :: rest -> o.release <- Some true; go rest
     | "--dev" :: rest -> o.release <- Some false; go rest
     | "--shipping" :: rest -> o.shipping <- true; go rest
@@ -281,6 +290,13 @@ let () =
     | Syntax.Diag.Error (l, msg) -> prerr_endline (Syntax.Diag.format ~file:"(stub)" l msg); exit 1
     | Failure msg | Sys_error msg -> prerr_endline (Syntax.Diag.format ~file:"snakehead" Syntax.Ast.no_loc msg); exit 1
   end;
+  if cmd = "repl" then begin
+    let o = parse_opts rest in
+    try
+      let project = Semantic.Project.load ?project:o.project (Filename.concat (Sys.getcwd ()) "repl.py") in
+      Vm_cmd.repl ~project ?runtime:o.runtime ~device:o.device ()
+    with Failure msg | Sys_error msg -> prerr_endline (Syntax.Diag.format ~file:"snakehead" Syntax.Ast.no_loc msg); exit 1
+  end;
   let o = parse_opts rest in
   let file = match o.file with Some f -> f | None -> prerr_string usage; exit 2 in
   if !Syntax.Timing.enabled && cmd <> "build" && cmd <> "run" then begin
@@ -340,6 +356,8 @@ let () =
            in
            go (List.combine files dumps));
       print_endline (file ^ ": ok")
+    | "vm" ->
+      Vm_cmd.vm ~project ?runtime:o.runtime ~out:o.out ~run:o.vm_run ~args:o.args file
     | "cpp" ->
       let modules = Option.value o.modules ~default:project.modules in
       let g = Driver.Build.generate ~project ~modules file in

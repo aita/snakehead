@@ -29,6 +29,18 @@ uint64_t snakehead_board_micros(void)
 
 void snakehead_board_write(const char *text, size_t n) { (void)!write(2, text, n); }
 
+size_t snakehead_board_read(char *buf, size_t n)
+{
+    size_t got = 0;
+    while (got < n) {
+        ssize_t r = read(0, buf + got, n - got);
+        if (r <= 0)
+            break;
+        got += (size_t)r;
+    }
+    return got;
+}
+
 void snakehead_board_exit(int status)
 {
     fflush(stdout);

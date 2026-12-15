@@ -45,6 +45,20 @@ void snakehead_board_write(const char *text, size_t n)
         uart_put(text[i]);
 }
 
+/* Input: polled, the task giving up the core while nothing has come (QEMU's UART has no
+   FIFO: a byte waits in DATA until it is read). */
+size_t snakehead_board_read(char *buf, size_t n)
+{
+    for (size_t i = 0; i < n; i++) {
+        while ((UART0_STATE & 2u) == 0u) {
+            if (xTaskGetSchedulerState() == taskSCHEDULER_RUNNING)
+                vTaskDelay(1);
+        }
+        buf[i] = (char)UART0_DATA;
+    }
+    return n;
+}
+
 /* -- semihosting: the exit status ------------------------------------------------ */
 void snakehead_board_exit(int status)
 {
@@ -142,7 +156,7 @@ void Reset_Handler(void)
         *dst++ = 0;
     tls_init();
     UART0_BAUDDIV = 16;
-    UART0_CTRL = 1; /* TX on */
+    UART0_CTRL = 3; /* TX and RX on */
     __libc_init_array();
     main();
     snakehead_board_exit(0);
