@@ -618,7 +618,7 @@ What is built today, against what is specified:
 
 | | Specified | Built |
 |---|---|---|
-| Threads on a shared heap (T1 to T6) | decided, below | **not implemented.** `import threading` is rejected (3.4); a heap is used by one thread at a time (`runtime/include/snakehead/gc/gc.hpp`); there is no release queue for handles (5.2 I4) |
+| Threads on a shared heap (T1 to T6) | decided, below; planned for Snakehead 0.3 (10) | **not implemented.** `import threading` is rejected (3.4); a heap is used by one thread at a time (`runtime/include/snakehead/gc/gc.hpp`); there is no release queue for handles (5.2 I4) |
 | Jobs on private heaps (J1, J2) | decided, below | **implemented** under CPython's names, a subset of `concurrent.futures` (`InterpreterPoolExecutor`, `Future`; COMPILER.md, Jobs): a heap per job, sendable arguments copied in, the result's heap adopted (a small sendable result copied), the heap freed once the result is taken or the Future dropped |
 | Module globals in a job (J3) | decided, below | **not implemented.** A job may read no module variable except constants of sendable types (`Final`, `ClassVar`), and assigns none; any other read is a compile error |
 | Atomic operations on shared objects (T7) | open, below | **not implemented** (there is no shared heap) |
@@ -966,6 +966,7 @@ Each is tested against a mock host first (`tests/hosts`).
   - **Loose ends of the mini collector and the VM** (built): a test that allocates from a free block one granule larger than the request; no compaction in a Linux build without the host allocator (`SNAKEHEAD_GC_MINI_NO_HOST_MALLOC`), whose C heap is not scanned; the VM's register types verified when an image loads, as well as at each collection; the VM's table of tuple types shared by equal shapes, so that it does not grow with each REPL chunk.
 - **After 0.2:** the VM's coverage (docs/design/microcontroller.md, open point 5) and its speed (point 8); lists of the fixed-width types (point 9); stack maps for the VM's temporary registers; the object header on 32-bit targets (point 2); the compiler and the VM written in Snakehead.
 - **Then:** registration output for hosts (9.5 S3), generic host classes, and the web and Android exports.
+- **Snakehead 0.3 (planned): threads on the shared heap** (5.3). `import threading` accepted, with `Thread` (`start`, `join`), `Lock`, `RLock`, `Event` and `Condition`, each a synchronisation point (T3); the per-thread state of T4 and the release queue of T6; the atomic mode of T7, the default for a program that starts threads, and `--threads=racy`; the collector on the shared heap; the CPython twin's tests, run under ThreadSanitizer too, and the benchmarks on one thread and on several. To decide before it is built: T5 (recommended: (a), the global idle point), the part of `threading` taken (recommended: (a), the list above), T7 (recommended: (b)), and C2 and C3 as far as the shared heap's collector needs them.
 
 ## 11. Open questions
 
