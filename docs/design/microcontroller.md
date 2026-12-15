@@ -430,10 +430,10 @@ still open point 2.
 
 | Part | Where | Size |
 |---|---|---|
-| Opcode list (107 opcodes) | `runtime/vm/opcodes.def`; the compiler's copy is checked against it by `tests/vm_test.py` | |
-| VM: loader, linker, dispatch loop, natives | `runtime/vm/vm.cpp`, `vm.hpp` | ~1,400 lines |
+| Opcode list (122 opcodes) | `runtime/vm/opcodes.def`; the compiler's copy is checked against it by `tests/vm_test.py` | |
+| VM: loader, linker, dispatch loop, natives | `runtime/vm/vm.cpp`, `vm.hpp` | ~1,750 lines |
 | Desktop runner | `runtime/vm/shvm_main.cpp`, built by `runtime/vm/build.py` | |
-| Backend: HIR to images | `compiler/lib/vm/vmgen.ml` | ~1,100 lines |
+| Backend: HIR to images | `compiler/lib/vm/vmgen.ml` | ~1,200 lines |
 | Commands | `snakehead vm FILE [-o IMG] [--run]`, `snakehead repl [--device CMD]` (`compiler/bin/vm_cmd.ml`) | |
 | Board firmware | `runtime/mcu/vm_main.cpp`; `runtime/mcu/build.py --vm`; `runtime/mcu/boards/pico` | |
 | Tests | `tests/vm_test.py`: `tests/vm/cases/*.py` against CPython, and a REPL transcript | |
@@ -442,10 +442,11 @@ still open point 2.
 None, `list`, `dict` with int or str keys, tuples, classes with single inheritance, virtual
 methods and `super()`, dataclasses (`__init__`, `__eq__`, `__repr__`), user exceptions derived
 from the built-in ones, `try`/`except`/`else`/`finally` (with `break`, `continue` and `return`
-through `finally`), comprehensions, f-strings, `isinstance`, and 54 built-in functions and
-methods as natives. A construct outside it is refused at compile time with "not supported by
-the VM yet", never miscompiled. Not yet: generators, closures, sets, `Any`, modules other than
-the one being compiled, and the fixed-width types.
+through `finally`), comprehensions, f-strings, `isinstance`, generators (section 9.4), and 55
+built-in functions and methods as natives. A construct outside it is refused at compile time
+with "not supported by the VM yet", never miscompiled. Not yet: closures (so generator
+expressions only where the checker inlines them: `sum`, `list`, `min`...), coroutines, `with`,
+sets, `Any`, modules other than the one being compiled, and the fixed-width types.
 
 **Where the prototype differs from sections 3 to 7.**
 
@@ -467,7 +468,7 @@ the one being compiled, and the fixed-width types.
 
 | Check | Result |
 |---|---|
-| `tests/vm_test.py`, shvm | 5 programs match CPython (stdout, exit status, the uncaught exception); the REPL transcript matches (15 results: redefinition, an exception, a compile error, a class, a loop, a KeyError) |
+| `tests/vm_test.py`, shvm | 8 programs match CPython (stdout, exit status, the uncaught exception); the REPL transcript matches (18 results: redefinition, an exception, a compile error, a class, a loop, a KeyError, a generator kept across chunks) |
 | the same transcript, device = QEMU mps2 (Cortex-M3), FreeRTOS, the VM over UART0 | the same output; the whole session takes 4.3 s, including QEMU's start |
 | the same transcript, device = FreeRTOS's POSIX simulator (`build.py --vm --board posix`) | the same output |
 | VM firmware, QEMU mps2 (`build.py --vm`) | text 311,040 B, data 916 B, bss 188,568 B (300,384 B of text before typed lists) |
@@ -540,6 +541,73 @@ operations.
 Fixed on the way: `print(xs, xs.pop())` printed `xs` before the pop. CPython turns each argument
 into text only once all are evaluated, and the VM now does too.
 
+### 9.4 Generators
+
+A Python generator suspends only its own frame: a `yield` can only be in the generator's body,
+not in a function it calls. So a generator needs no stack of its own, and none of FreeRTOS's
+tasks (a task's stack is 1 to 4 KiB on the RP2040). It is a heap object holding its frame's
+registers while it is suspended:
+
+| Field | 32-bit size |
+|---|---|
+| the object header | 8 B |
+| its function, where it resumes, its state, the register a sent value goes to | 16 B |
+| its registers, copied | 8 B each |
+
+`count_up` of `tests/vm/cases/generators.py` (3 registers) is 48 bytes on the Pico; the largest
+generator there (`nested`, two nested loops over generators, 14 registers) is 136 bytes.
+
+**Three instructions.**
+
+- `GEN` is a generator function's first instruction. The call itself is an ordinary `CALL`
+  (the caller does not need to know it calls a generator function): `GEN` copies the frame, which
+  holds the arguments, into a new generator, and returns it as the call's result.
+- `RESUME A B C mode` copies the generator `R[B]`'s registers into a window just above the
+  resumer's registers and pushes a frame there, as a call does. The window moves: a generator
+  resumed from two places runs at two addresses, which is fine because registers are addressed
+  relative to the frame's base. The mode says what the resumer wants: `next`, `send` (`R[C]` is
+  the value sent), `throw` and `close` (the exception is raised at the `yield` the generator is
+  suspended at, so the handlers around it see it), or a for loop.
+- `YIELD A B C` copies the registers back into the generator, keeps where it resumes, pops the
+  frame and gives `R[A]` to the resumer. With C set, `R[B]` receives the value sent at the next
+  resumption (`x = yield v`).
+
+**The end of a loop is a flag, not an exception.** In the for-loop mode, the generator's end
+writes 1 into `R[A+1]` (and its return value into `R[A]`, which `yield from` reads); the loop
+tests it with `JT`. `next()` gets `StopIteration` instead, as in CPython. `yield from` is a loop
+of `RESUME` and `YIELD` passing each value up and each sent value down. A for loop over a
+generator call that is left early (`break`, `return`) closes the generator, as CPython does when
+the loop drops it, so its `finally` clauses run then; one over a generator held in a variable
+leaves it open.
+
+**Exceptions.** An exception leaving a generator's frame finishes the generator; a
+`StopIteration` becomes `RuntimeError` (PEP 479, the runtime's own `stop_iteration_left`); a
+`GeneratorExit` that `close()` raised ends `close()`. Resuming a running generator is
+`ValueError: generator already executing`, sending a value to one not started is `TypeError`,
+and a `yield` answering `close()` is `RuntimeError: generator ignored GeneratorExit`, all as
+CPython words them. The unwinder now looks up a caller's handlers at its call, not at the
+instruction after it: before, a call that was the last instruction of a `try` body was outside
+the handler's range (the code generator rarely emits one).
+
+**The collector.** A suspended generator's registers are traced conservatively, as the register
+file is. A finished generator clears its registers, so it keeps nothing alive.
+
+**Checks.** `tests/vm/cases/generators.py` and `generator_edges.py` (for loops, `next` with and
+without a default, `send`, `throw`, `close`, `try`/`finally` in a generator, `yield from` with a
+return value, recursion through `yield from`, generator methods, the errors above, and 60
+suspended generators holding lists while the collector runs) match CPython on shvm, on shvm with
+a 128 KiB arena (39 collections in `generator_edges.py`), on QEMU's Cortex-M3 (the programs fed
+through the REPL) and on the POSIX simulator. A REPL session can keep a generator in a global
+and resume it from later chunks. A loop over a generator of 3,000,000 values takes 0.09 s on
+shvm and 0.12 s on CPython 3.14. The firmware grew by 2.7 KB of text on QEMU (313,712 B) and on
+the Pico (353,640 B).
+
+**Not done.** A generator suspended inside `try`/`finally` and dropped unfinished is not closed
+when the collector reclaims it (SPEC.md 5.2 A8): the VM has no finalizer hook for it yet. A
+generator's return value is not kept in `StopIteration.value` (the VM's exceptions hold text
+only); `yield from` gets it through the loop mode. `throw()` and `close()` on a generator
+delegating with `yield from` act on the outer one and are not passed to the inner one.
+
 ## 10. Open points
 
 1. Whether `Any` should be NaN-boxed or keep its two words, measured on the RP2040 (section 4.5).
@@ -548,8 +616,10 @@ into text only once all are evaluated, and the VM now does too.
    masked through PRIMASK on other boards.
 4. The Pico build is done (section 9.2) but not run on hardware: the next step is a Pico with
    the Debug Probe's UART, `snakehead repl --device "socat - /dev/ttyACM0,raw,echo=0"`.
-5. The VM's coverage: generators, closures, sets, `Any` and dynamic typing (section 4.4), several
-   modules, the fixed-width types. Register types in the image, verified at load (section 4.2).
+5. The VM's coverage: closures (and with them generator expressions everywhere), coroutines,
+   `with`, sets, `Any` and dynamic typing (section 4.4), several modules, the fixed-width types.
+   For generators (section 9.4): closing dropped ones from the collector (SPEC.md 5.2 A8),
+   `StopIteration.value`, and `throw()`/`close()` through `yield from`. Register types in the image, verified at load (section 4.2).
 6. Testing: the corpus with the mini collector in a small arena, and the runtime's GC stress tests
    under it.
 7. The `generator_dropped` order under the mini collector (section 9): one fix would be to clear

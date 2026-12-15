@@ -30,3 +30,13 @@ d = {"a": 1}
 d["b"] = 2
 d
 d["zz"]
+from collections.abc import Iterator
+def evens(n: int) -> Iterator[int]:
+    for i in range(n):
+        if i % 2 == 0:
+            yield i
+
+g = evens(7)
+next(g)
+next(g)
+[x for x in g]
