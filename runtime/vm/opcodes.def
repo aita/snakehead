@@ -106,4 +106,10 @@ OP(FUNC)     /* W func: R[A] = the function as a value, capturing R[B], ..., R[B
 OP(BIND)     /* W func: R[A] = the method bound to R[B] */
 OP(BINDV)    /* W slot: R[A] = R[B]'s method of that vtable slot, bound to it */
 OP(CALLF)    /* R[A] = R[A](R[A+1], ..., R[A+B]) (a function value) */
+/* Compare and jump (docs/design/microcontroller.md, 9.6): W off: if not (R[A] op R[B]), pc +=
+   off (from the instruction after the word). A loop's or an if's condition in one instruction. */
+OP(JFEQI) OP(JFNEI) OP(JFLTI) OP(JFLEI) OP(JFGTI) OP(JFGEI)
+OP(JFEQF) OP(JFNEF) OP(JFLTF) OP(JFLEF) OP(JFGTF) OP(JFGEF)
+OP(FORLT)    /* W off: R[A] += R[C]; if R[A] < R[B], pc += off (a range() loop's step and back edge) */
+OP(FORGT)    /* W off: R[A] += R[C]; if R[A] > R[B], pc += off (a range() with a negative step) */
 OP(HALT)

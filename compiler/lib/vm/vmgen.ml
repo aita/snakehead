@@ -27,7 +27,9 @@ let ops =
      "LSLICE"; "NEWDICT"; "DGET"; "DSET"; "DIN"; "DLEN"; "DDEL"; "DKEYS"; "DVALUES"; "DITEMS"; "NEWTUP"; "TGET";
      "STRLEN"; "SGET"; "CONCAT"; "STRMUL"; "SLICE"; "SIN"; "JOIN"; "TOSTR"; "REPR"; "FIXED"; "PRINT"; "TRUTH";
      "RAISE"; "RERAISE"; "NEWEXC"; "EXCSTR"; "F2I"; "PARSEI"; "PARSEF"; "ABSI"; "ABSF"; "ISINST"; "ECHO"; "CHECK"; "NOTNONE";
-     "GEN"; "YIELD"; "RESUME"; "FUNC"; "BIND"; "BINDV"; "CALLF"; "HALT" |]
+     "GEN"; "YIELD"; "RESUME"; "FUNC"; "BIND"; "BINDV"; "CALLF";
+     "JFEQI"; "JFNEI"; "JFLTI"; "JFLEI"; "JFGTI"; "JFGEI"; "JFEQF"; "JFNEF"; "JFLTF"; "JFLEF"; "JFGTF"; "JFGEF";
+     "FORLT"; "FORGT"; "HALT" |]
 
 let op_table = Hashtbl.create 128
 let () = Array.iteri (fun i n -> Hashtbl.replace op_table n i) ops
@@ -287,7 +289,12 @@ let jump fc o a =
   abx fc o a 0;
   at
 
+(* the jumps whose offset is the word after them (32 bits, from the instruction after it) *)
+let wide_jump o = String.length o > 2 && (String.sub o 0 2 = "JF" && String.length o = 5 || o = "FORLT" || o = "FORGT")
+
 let patch fc at target =
+  if wide_jump ops.(fc.code.(at) land 0xff) then fc.code.(at + 1) <- (target - (at + 2)) land 0xffffffff
+  else
   let off = target - (at + 1) in
   if off < -32768 || off > 32767 then failwith "vmgen: a jump too long";
   fc.code.(at) <- (fc.code.(at) land 0xffff) lor (((off + 32768) land 0xffff) lsl 16)
@@ -499,8 +506,7 @@ and into fc (x : expr) d =
          end) xs;
      List.iter (fun j -> patch fc j (here fc)) !ends
    | IfExp (c, a, b) ->
-     let r = cond fc c in
-     let jf = jump fc "JF" r in
+     let jf = jump_unless fc c in
      into fc a d;
      let j = jump fc "JMP" 0 in
      patch fc jf (here fc);
@@ -621,6 +627,20 @@ and cond fc (c : expr) =
     word fc (type_index c.loc c.ty);
     t
   end
+
+(* A jump taken when the condition is false, to patch: for a comparison of two ints or two
+   floats, one instruction (JFLTI a b: compare and jump); otherwise the condition's bool, then JF. *)
+and jump_unless fc (c : expr) =
+  match c.e with
+  | Compare (((A.Eq | A.NotEq | A.Lt | A.LtE | A.Gt | A.GtE) as o), a, b)
+    when (kind_of a.ty = KI && kind_of b.ty = KI) || (kind_of a.ty = KF && kind_of b.ty = KF) ->
+    let ra = expr fc a in
+    let rb = expr fc b in
+    let at = here fc in
+    abc fc ("JF" ^ cmp_suffix o ^ (if kind_of a.ty = KF then "F" else "I")) ra rb 0;
+    word fc 0;
+    at
+  | _ -> let r = cond fc c in jump fc "JF" r
 
 and to_str fc (e : expr) d =
   let r = expr fc e in
@@ -928,9 +948,8 @@ and stmt fc (s : stmt) =
      into fc e r;
      if fc.echo && base_ty e.ty <> TNone then (abc fc "ECHO" r 0 0; word fc (type_index loc e.ty))
    | If (c, a, b) ->
-     let r = cond fc c in
+     let jf = jump_unless fc c in
      fc.top <- saved;
-     let jf = jump fc "JF" r in
      stmts fc a;
      if b = [] then patch fc jf (here fc)
      else begin
@@ -941,9 +960,8 @@ and stmt fc (s : stmt) =
      end
    | While (c, body) ->
      let top = here fc in
-     let r = cond fc c in
+     let jf = jump_unless fc c in
      fc.top <- saved;
-     let jf = jump fc "JF" r in
      let lp = { breaks = []; conts = []; finally_depth = List.length fc.finallies } in
      fc.loops <- lp :: fc.loops;
      stmts fc body;
@@ -959,14 +977,25 @@ and stmt fc (s : stmt) =
      into fc stop n;
      let k = temp loc fc in
      if fits16 step then abx fc "LOADI" k (Int64.to_int step + 32768) else abx fc "LOADK" k (const_index (KInt step));
-     let t = temp loc fc in
+     (* tested once before the loop; then FORLT steps the counter and jumps back while it is
+        below the stop: one instruction an iteration *)
+     let up = Int64.compare step 0L > 0 in
+     let jf = here fc in
+     abc fc (if up then "JFLTI" else "JFGTI") i n 0;
+     word fc 0;
      let top = here fc in
-     abc fc (if Int64.compare step 0L > 0 then "LTI" else "GTI") t i n;
-     let jf = jump fc "JF" t in
      (match v.vglobal with None -> abc fc "MOV" (reg_of loc fc v) i 0 | Some _ -> abx fc "SETG" i (global_index loc v));
-     loop_body fc body ~cont:(fun () -> abc fc "ADDI" i i k) ~top;
+     let lp = { breaks = []; conts = []; finally_depth = List.length fc.finallies } in
+     fc.loops <- lp :: fc.loops;
+     stmts fc body;
+     List.iter (fun j -> patch fc j (here fc)) lp.conts;
+     let back = here fc in
+     abc fc (if up then "FORLT" else "FORGT") i n k;
+     word fc 0;
+     patch fc back top;
+     fc.loops <- List.tl fc.loops;
      patch fc jf (here fc);
-     patch_breaks fc
+     List.iter (fun j -> patch fc j (here fc)) lp.breaks
    | ForList (v, e, body) -> (
      let seq = temp loc fc in
      (match base_ty e.ty with
@@ -984,8 +1013,9 @@ and stmt fc (s : stmt) =
      let n = temp loc fc and t = temp loc fc in
      let top = here fc in
      abc fc (if is_str then "STRLEN" else "LLEN") n seq 0;
-     abc fc "LTI" t i n;
-     let jf = jump fc "JF" t in
+     let jf = here fc in
+     abc fc "JFLTI" i n 0;
+     word fc 0;
      (match v.vglobal with
       | None -> abc fc get (reg_of loc fc v) seq i
       | Some _ -> abc fc get t seq i; abx fc "SETG" t (global_index loc v));
