@@ -452,6 +452,14 @@ and bkind =
           which closing the iterator leaves alone *)
   | FrozenSetOf  (** frozenset(xs) of a list or a set *)
   | RangeLast  (** the first value of reversed(range(start, stop, step)): start, stop, step *)
+  | Dyn of string
+      (** an operation of dynamic code on Anys (docs/design/microcontroller.md, 9.8): "add",
+          "lt", "truth", "getattr:NAME", "callmethod:NAME", "call", "getitem", "str", ... Its
+          arguments are Anys; its result an Any, or a bool, int or str where the name says so.
+          Only the register VM runs it. *)
+  | DynTo of ty
+      (** an Any of dynamic code where a T is expected: read as a T, or TypeError("expected T,
+          got U"); a float takes an int, an Optional None *)
   | AnyBox  (** a value stored as Any (a snakehead::Any): no allocation, the box is a value *)
   | AnyIs of ty  (** isinstance(x, T) of an Any x (T an int, float, bool, str, list[Any], dict[str, Any] or a class) *)
   | AnyGet of ty

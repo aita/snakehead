@@ -1,0 +1,61 @@
+// SPDX-License-Identifier: MIT
+// Dynamic code's operations on Any (docs/design/microcontroller.md, 9.8): what `a + b`, `a < b`,
+// `len(a)`, `str(a)`, `a[i]`... do when the compiler does not know the operands' types, with
+// CPython's results and CPython's error texts. They know the values every engine shares: None,
+// bool, int, float and str. A value they do not know (an engine's list, dict or object) makes
+// them answer false; the engine (the register VM) then does what its own values do, and calls
+// the *_error functions here when they do nothing either, so that the texts stay CPython's.
+#pragma once
+
+#ifndef SNAKEHEAD_IN_MODULE
+#include <cstdint>
+#endif
+
+#include "any.hpp"
+#include "str.hpp"
+
+SNAKEHEAD_EXPORT namespace snakehead::dyn {
+
+// The operations, numbered as the compiler numbers them (compiler/lib/vm/vmgen.ml, dyn_ops):
+// keep the two in the same order.
+enum class Op : std::uint8_t {
+    Add, Sub, Mul, MatMul, TrueDiv, FloorDiv, Mod, Pow, LShift, RShift, And, Or, Xor,   // binary
+    Eq, Ne, Lt, Le, Gt, Ge, Contains, NotContains, Is, IsNot,                             // comparisons
+    Neg, Pos, Invert, Abs, Truth, Len, Str, Repr, Int, Float,                             // unary
+    Format, GetAttr, SetAttr, CallMethod, Call, GetItem, SetItem, AsList, BoxList, Next,  // the rest
+    Count
+};
+
+// "+", "<", "unary -" ...: as CPython's messages spell them
+const char* op_symbol(Op op);
+// type(a).__name__
+const char* type_name(const Any& a);
+// None, bool, int, float or str: a value these operations know
+bool known(const Any& a);
+
+// a op b of two values they know (false otherwise: an operand is the engine's). Raises
+// CPython's error where CPython raises one (1 + "a", 1 / 0).
+bool binary(Op op, const Any& a, const Any& b, Any& out);
+// a == b, a < b...: the same (Eq and Ne of values of different types are an answer, not an error)
+bool compare(Op op, const Any& a, const Any& b, bool& out);
+// -a, +a, ~a, abs(a), bool(a), len(a), str(a), repr(a), int(a), float(a)
+bool unary(Op op, const Any& a, Any& out);
+// format(a, spec), f"{a:spec}"
+bool format(const Any& a, std::string_view spec, Any& out);
+// a[key] of a str
+bool getitem(const Any& a, const Any& key, Any& out);
+// x in a, a a str
+bool contains(const Any& a, const Any& x, bool& out);
+
+// CPython's errors, for the engine's values too
+[[noreturn]] SNAKEHEAD_COLD void binary_error(Op op, const Any& a, const Any& b);
+[[noreturn]] SNAKEHEAD_COLD void compare_error(Op op, const Any& a, const Any& b);
+[[noreturn]] SNAKEHEAD_COLD void unary_error(Op op, const Any& a);
+[[noreturn]] SNAKEHEAD_COLD void attribute_error(const Any& a, std::string_view name);
+[[noreturn]] SNAKEHEAD_COLD void not_callable(const Any& a);
+[[noreturn]] SNAKEHEAD_COLD void not_subscriptable(const Any& a);
+[[noreturn]] SNAKEHEAD_COLD void no_item_assignment(const Any& a);
+[[noreturn]] SNAKEHEAD_COLD void not_iterable(const Any& a);
+[[noreturn]] SNAKEHEAD_COLD void not_container(const Any& a);
+
+}  // namespace snakehead::dyn

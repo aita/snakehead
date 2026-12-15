@@ -73,9 +73,20 @@ def kernel_sources(freertos: pathlib.Path) -> list[pathlib.Path]:
     return [freertos / f for f in ("tasks.c", "list.c", "queue.c")]
 
 
+def newest_header() -> float:
+    """The newest of the files a source may include: the runtime's headers, the VM's opcode
+    list and its dynamic operations (an object older than one is compiled again)."""
+    files = list((RUNTIME / "include").rglob("*.hpp")) + list((RUNTIME / "include").rglob("*.h"))
+    files += [RUNTIME / "vm" / "vm.hpp", RUNTIME / "vm" / "opcodes.def", RUNTIME / "vm" / "dynamic.inc"]
+    return max(f.stat().st_mtime for f in files if f.exists())
+
+
+HEADERS = newest_header()
+
+
 def compile_one(args: tuple[list[str], pathlib.Path, pathlib.Path]) -> str:
     cmd, src, obj = args
-    if obj.exists() and obj.stat().st_mtime > src.stat().st_mtime:
+    if obj.exists() and obj.stat().st_mtime > max(src.stat().st_mtime, HEADERS):
         return ""
     r = subprocess.run(cmd + ["-c", str(src), "-o", str(obj)], capture_output=True, text=True)
     if r.returncode != 0:

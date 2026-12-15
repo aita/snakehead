@@ -458,6 +458,7 @@ let builtin_call (e : expr) (b : builtin) (args : expr list) (cargs : C.expr lis
     | _ -> internal "line %d: submit() of no module function (Check rejects it)" e.loc.line)
   | CForm, JobOp op -> C.Call (C.Arrow (List.hd cargs, op), List.tl cargs)
   | CForm, ExecutorNew -> C.Call (C.Id "snakehead::make_executor", cargs)
+  | CForm, (Dyn _ | DynTo _) -> failwith "dynamic code runs on the register VM only"   (* refused by Build.generate *)
   | CForm, _ -> failwith "builtin_call: a built-in without a form of its own"
 
 (* A call's C++ [ce] where it is used, after the statements [pre]: a host call that can

@@ -98,10 +98,12 @@ let drop_definitions names (lines : string list) =
       else go (l :: acc) false rest in
   go [] false lines
 
-let repl ~project ?runtime ~device () =
+let repl ~project ?runtime ~device ~dynamic () =
   let dir = Filename.concat (Filename.get_temp_dir_name ()) (Printf.sprintf "snakehead-repl-%d" (Unix.getpid ())) in
   (try Unix.mkdir dir 0o700 with Unix.Unix_error (Unix.EEXIST, _, _) -> ());
   let file = Filename.concat dir "repl.py" in
+  (* dynamic code (docs/design/microcontroller.md, 9.8) unless --typed *)
+  if dynamic then Semantic.Dynamic.forced := [ file ];
   let cmd = match device with Some d -> "exec " ^ d | None -> Filename.quote_command (shvm ?runtime ()) [ "--repl" ] in
   let dev_out, dev_in = Unix.open_process cmd in
   set_binary_mode_out dev_in true;

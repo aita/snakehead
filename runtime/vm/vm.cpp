@@ -25,6 +25,7 @@
 #include <vector>
 
 #include "snakehead/snakehead.hpp"
+#include "snakehead/dynamic.hpp"
 #include "snakehead/gc/mini.hpp"
 
 #if !defined(SNAKEHEAD_GC_MINI)
@@ -170,6 +171,11 @@ struct Func {
     std::string shown;  // as a traceback shows it
     std::string file;
     std::uint16_t nparams = 0, nregs = 0;
+    // its parameters' and its result's types in the image's table, plus 1 (0: none that dynamic
+    // code can pass, or a method's self): a dynamic call converts and boxes by them
+    std::vector<std::uint32_t> ptypes;
+    std::uint32_t rtype = 0;
+    std::uint32_t ytype = 0;   // a generator function's: what it yields (the same encoding)
     const std::uint32_t* code = nullptr;   // in the image's bytes (flash)
     std::uint32_t ncode = 0;
     std::vector<std::pair<std::uint32_t, std::uint32_t>> lines;   // (pc, line), pc ascending
@@ -197,6 +203,7 @@ struct VClass {
     std::vector<const Descriptor*> display;
     std::vector<std::string> fields;
     std::vector<std::uint32_t> field_types;   // in the defining image's type table
+    std::vector<std::pair<std::string, const Func*>> methods;   // its own, by name (dynamic code's lookups)
     struct Image* image = nullptr;
     std::vector<Func*> vtable;
     Func* repr = nullptr;
@@ -1397,7 +1404,7 @@ const char* load(const std::uint8_t* bytes, std::size_t size, Image** out)
     Reader r{bytes, bytes + size};
     if (r.u32() != magic)
         return "not an image (no SHBC header)";
-    if (r.u16() != 5)
+    if (r.u16() != 6)
         return "an image of another version";
     r.u16();
     auto* im = new Image;
@@ -1446,6 +1453,10 @@ const char* load(const std::uint8_t* bytes, std::size_t size, Image** out)
         const std::uint32_t defline = r.u32();
         f->nparams = r.u16();
         f->nregs = r.u16();
+        for (std::uint32_t j = 0; j < f->nparams; j++)
+            f->ptypes.push_back(r.u32());
+        f->rtype = r.u32();
+        f->ytype = r.u32();
         f->ncode = r.u32();
         if (!r.need(std::size_t{f->ncode} * 4))
             break;
@@ -1494,6 +1505,11 @@ const char* load(const std::uint8_t* bytes, std::size_t size, Image** out)
             vt.push_back(r.text());
         const std::string reprf = r.text();
         const std::string strf = r.text();
+        // its own methods: the image's functions named link.m
+        for (const Func* f : im->funcs)
+            if (f->name.size() > link.size() + 1 && f->name.compare(0, link.size(), link) == 0 && f->name[link.size()] == '.'
+                && f->name.find_first_of(".@", link.size() + 1) == std::string::npos)
+                c->methods.emplace_back(f->name.substr(link.size() + 1), f);
         // the base: a built-in exception class, or a script class loaded before
         const Descriptor* base_desc = nullptr;
         if (!base.empty()) {
@@ -1614,6 +1630,8 @@ inline std::uint32_t opB(std::uint32_t i) { return (i >> 16) & 0xff; }
 inline std::uint32_t opC(std::uint32_t i) { return i >> 24; }
 inline std::uint32_t opBx(std::uint32_t i) { return i >> 16; }
 inline std::int32_t opsBx(std::uint32_t i) { return static_cast<std::int32_t>(i >> 16) - 32768; }
+
+#include "dynamic.inc"
 
 // Pushes a frame for f with its arguments already at base. False (RecursionError pending,
 // as raised) when there is no room.
@@ -2220,6 +2238,16 @@ LoopEnd dispatch(int stop)
             R[a] = wi(any_isinstance(R[opB(ins)], im, (opC(ins) & 1) != 0, what) ? 1 : 0);
             break;
         }
+        case DYN: L_DYN: {
+            const std::uint32_t w = *ip++;
+            R[a] = dyn_exec(static_cast<DOp>(w & 0xff), const_name(im, w >> 8), R + opB(ins), opC(ins));
+            break;
+        }
+        case DYNTO: L_DYNTO: {
+            const std::uint32_t t = *ip++;
+            R[a] = dyn_convert(R[opB(ins)], im, t, nullptr);
+            break;
+        }
         case UNBOX: L_UNBOX: {
             const std::uint32_t what = *ip++;
             const std::uint32_t where = *ip++;
@@ -2240,7 +2268,7 @@ LoopEnd dispatch(int stop)
         case ECHO: L_ECHO: {
             const std::uint32_t t = *ip++;
             const TypeDesc& d = im->types[t];
-            if (d.tag == T_NONE || ((d.tag == T_OPT || d.tag == T_CLASS) && R[a].p == nullptr))
+            if (d.tag == T_NONE || ((d.tag == T_OPT || d.tag == T_CLASS || d.tag == T_ANY) && R[a].u == 0))
                 break;
             const std::string text = text_of(R[a], im, t, false);
             write_line(stdout, text);

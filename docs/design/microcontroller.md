@@ -241,8 +241,9 @@ We do **not** split the registers physically into separate banks for ints, float
 - **Typed code pays nothing until it meets an `Any`.** `BOX` makes one from a typed register;
   `ANYIS` tests it (isinstance); `UNBOX` checks its type and reads it back, or raises
   `TypeError`.
-- **Generic opcodes** (`ADD`, `GETATTR`, `CALL` on an `Any`) call the shared runtime's dynamic
-  operations, which take the runtime's 16-byte `snakehead::Any`; the VM converts at the call.
+- **Dynamic code's operations** (`a + b`, `a.x`, `a.m()` on an `Any`) are one opcode, `DYN`,
+  which calls the shared runtime's dynamic operations on the runtime's 16-byte `snakehead::Any`
+  (the VM converts at the call) and does what the VM's own values do (section 9.8).
 
 ### 4.5 NaN-boxing: not for typed registers, a candidate for `Any`
 
@@ -348,7 +349,8 @@ The bytecode leaves room for a JIT later:
 
 ## 8. The REPL (tethered)
 
-As built (section 9.2 has the details): `snakehead repl [--device CMD]`. The host keeps the
+As built (section 9.2 has the details): `snakehead repl [--device CMD] [--typed]`. What is
+typed is dynamic code (section 9.8: `x = 5` then `x = "s"` is fine), unless `--typed`. The host keeps the
 chunks typed so far as a Python module, definitions first and statements after, so that a
 definition typed again replaces the old one in place. Each chunk is checked against that module
 and compiled to an image of only what it adds. The device is any command that speaks the
@@ -436,7 +438,7 @@ still open point 2.
 
 | Part | Where | Size |
 |---|---|---|
-| Opcode list (145 opcodes) | `runtime/vm/opcodes.def`; the compiler's copy is checked against it by `tests/vm_test.py` | |
+| Opcode list (147 opcodes) | `runtime/vm/opcodes.def`; the compiler's copy is checked against it by `tests/vm_test.py` | |
 | VM: loader, linker, dispatch loop, natives | `runtime/vm/vm.cpp`, `vm.hpp` | ~2,000 lines |
 | Desktop runner | `runtime/vm/shvm_main.cpp`, built by `runtime/vm/build.py` | |
 | Backend: HIR to images | `compiler/lib/vm/vmgen.ml` | ~1,400 lines |
@@ -782,6 +784,73 @@ build with a 128 KiB arena, QEMU's Cortex-M3 and the POSIX simulator. The corpus
 `__eq__(self, other: object)` now reach the backend; `==` calling a user `__eq__` is not built,
 so the VM refuses them. Text: Pico 367,328 B (+4.8 KB).
 
+### 9.8 Dynamic code
+
+**How it is written.** Dynamic typing is opt-in, per module: a file with the line
+`# snakehead: dynamic` near its top, and the REPL's input (`snakehead repl`; `--typed` checks it as
+a typed module instead). Other modules keep today's checks.
+
+- **The rewrite** (`compiler/lib/semantic/dynamic.ml`, before the checker): every name the module
+  leaves unannotated becomes an `Any`:
+  - parameters get `: Any` (a method's `self` excepted);
+  - a function without a return annotation gets `-> Any`, `-> None` where it returns no value,
+    `-> Iterator[Any]` where it yields, and the protocol's type for `__str__`, `__len__`,
+    `__eq__` and the other dunders whose result Snakehead types;
+  - locals, globals and `self.x = v` in `__init__` are declared `Any`;
+  - a `for` loop assigns its variables from hidden ones, so that a typed iterable (a `range`)
+    still runs typed.
+  Annotated names keep their types and are checked as in any module.
+- **The checker** builds a dynamic operation (`Hir.Dyn`) where an `Any` of such a module is used
+  without narrowing: arithmetic, comparisons, `in`, truth, attributes, method calls, calls,
+  indexing, `len`, `str`, `repr`, `int`, `float`, `abs`, `next`, f-strings, `print` and `for`.
+  Where an `Any` flows into a typed place (an annotated parameter, a field, `range(n)`), it is
+  converted when it runs (`Hir.DynTo`): an int where a float is expected, None where an
+  `Optional` is, a list copied into a `list[T]` element by element; otherwise `TypeError`
+  ("expected int, got str"). A display (`[1, "a"]`, `{"k": v}`) with nothing expected holds
+  `Any`s; a typed list flowing into an `Any` (`s.split()`) is copied into a `list[Any]`.
+- **The C++ path refuses dynamic code**: it runs on the register VM only.
+
+**Where the operations are.** As the user chose, in the shared runtime:
+
+- `runtime/include/snakehead/dynamic.hpp` and `runtime/src/dynamic.cpp`: the operations on the
+  values every engine shares (None, bool, int, float, str) over `snakehead::Any`, with CPython's
+  results (`7 / 2` is 3.5, `True & False` is a bool, `2 ** -1` a float) and CPython's texts
+  (`unsupported operand type(s) for +: 'int' and 'str'`, `can only concatenate str (not "int")
+  to str`, `'<' not supported between instances of 'str' and 'int'`, `object of type 'int' has
+  no len()`). An operand they do not know makes them answer false.
+- `runtime/vm/dynamic.inc` (part of `vm.cpp`): the VM's own values. Lists and `dict[str, Any]`
+  (indexing, `+`, `*`, `in`, `len`, their common methods), objects of script classes (fields by
+  name, methods found up the base chain, bound methods, the dunder methods for operators,
+  `len`, indexing and `in`), function values, generators (`next`, `for`), and str methods
+  through the VM's natives. Then the shared runtime's error texts.
+- **Two opcodes** (image version 6): `DYN A B C + W` runs operation `W & 0xff` on the `Any`s in
+  registers `B .. B+C-1`, with `W >> 8` naming a constant (an attribute's name, a format spec);
+  `DYNTO A B + W type` converts. A function's record now carries its parameters', its result's
+  and its yields' types, so a dynamic call converts the arguments and boxes the result.
+- **Calls from dynamic code** run in a nested dispatch loop (`call_function`), as a key function
+  of `sorted()` does: a call nests the C stack. A generator is walked the same way.
+
+**Differences from CPython**, besides the typed modules' (SPEC.md 8.1):
+
+- Ints are 64-bit and wrap, as in typed code.
+- A value of dynamic code crossing into an annotated parameter or field is checked there
+  (CPython would not check). A list crossing either way is copied.
+- `for x in gen()` over an `Any` runs the generator to its end first, then walks the values;
+  `next()` is lazy. A dict's `keys()` and `values()` are lists.
+- An attribute that `__init__` does not set cannot be added later (`AttributeError`).
+- Keyword arguments in a call of an `Any`, slicing an `Any`, `str % x`, chained comparisons of
+  `Any`s and a dict with keys other than strs are refused or not built yet.
+- An operation on two literals of the wrong types (`1 + "a"`) is still a compile-time error.
+- A variable read before it is assigned holds None (CPython: `UnboundLocalError`).
+
+**Checks.** `tests/vm/cases/dynamic_basics.py` (arithmetic, strs, lists, dicts, a class,
+isinstance, exceptions caught by class, f-strings), `dynamic_objects.py` (dunder methods,
+inheritance, bound methods, generators, function values, annotated functions in the same file),
+`dynamic_uncaught.py` (the traceback and exit status), and the REPL's transcript
+(`tests/vm/repl.txt`, now run as dynamic code), all as CPython 3.14 on shvm, a debug build with a
+128 KiB arena, QEMU's Cortex-M3 and the POSIX simulator. The corpus is unchanged (59 programs,
+all as CPython). Text: Pico 391,672 B (+24 KB).
+
 ## 10. Open points
 
 1. Whether the C++ path's `Any` should be NaN-boxed as the VM's is (section 9.7), measured on the
@@ -791,7 +860,8 @@ so the VM refuses them. Text: Pico 367,328 B (+4.8 KB).
    masked through PRIMASK on other boards.
 4. The Pico build is done (section 9.2) but not run on hardware: the next step is a Pico with
    the Debug Probe's UART, `snakehead repl --device "socat - /dev/ttyACM0,raw,echo=0"`.
-5. The VM's coverage: coroutines, `with`, sets, dynamic typing (section 4.4), `==` calling a user `__eq__`, several
+5. The VM's coverage: coroutines, `with`, sets, the rest of dynamic code (section 9.8: lazy
+   `for` over a generator, keyword arguments, slices, inline caches for `DYN`), `==` calling a user `__eq__`, several
    modules, the fixed-width types, fields that may be read before they are set (the C++ path's
    set bits), a field narrowed by `isinstance()` read again, tuple keys for `key=`, and
    `sys.argv`.
