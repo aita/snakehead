@@ -260,6 +260,8 @@ and check_expr_ fs ?expected (e : A.expr) : expr =
     (* where a tuple with Any items is expected, those items boxed *)
     let slots = match expected with
       | Some (TTuple ts) when List.length ts = List.length elts -> List.map (fun t -> if t = TAny then Some t else None) ts
+      (* a display of dynamic code with nothing expected: a tuple of Anys *)
+      | None when dynamic_now () -> List.map (fun _ -> Some TAny) elts
       | _ -> List.map (fun _ -> None) elts in
     let es = List.map2 (fun x slot ->
         match slot with
@@ -728,6 +730,9 @@ and check_lambda fs ?expected loc (args : A.arguments) (body : A.expr) =
     let r = if open_ r then x.ty else r in
     let s = mk_stmt (if r = TNone then ExprStmt x else Return (Some x)) body.loc in
     mk (Closure (make_closure fs inner "lambda" loc params r [ s ])) (TFunc (pts, r)) loc
+  (* a lambda of dynamic code: its parameters and result are Anys *)
+  | _ when dynamic_now () ->
+    check_lambda fs ~expected:(TFunc (List.map (fun _ -> TAny) args.args, TAny)) loc args body
   | _ when !Implicit.active ->
     let key = "lambda@" ^ place_key loc in
     let names = List.map (fun (x : A.arg) -> x.name) args.args in
@@ -853,6 +858,12 @@ and check_name fs loc n =
         | "NotImplemented" when fs.ret = TBool ->
           (* __eq__'s answer for another type: never reached, `other` is of this class *)
           mk (Bool false) TBool loc
+        (* a built-in as a value in dynamic code (key=len): a lambda calling it *)
+        | "len" | "int" | "float" | "str" | "repr" | "abs" | "bool" | "sorted" | "list" | "tuple" | "sum"
+          | "min" | "max" | "ord" | "chr" | "reversed" | "iter" | "next" | "any" | "all" when dynamic_now () ->
+          let p = { A.name = "_value"; annotation = None; aloc = loc } in
+          let body = A.mk (A.Call (A.mk (A.Name n) loc, [ A.mk (A.Name "_value") loc ], [])) loc in
+          check_lambda fs loc { A.posonlyargs = []; args = [ p ]; vararg = None; kwonlyargs = []; kw_defaults = []; kwarg = None; defaults = [] } body
         | "print" | "len" | "int" | "float" | "range" | "abs" | "super" ->
           error loc "%s can only be called here" n
         | "str" | "bool" | "list" | "dict" | "set" | "tuple" ->
@@ -1326,7 +1337,8 @@ and check_binop fs loc op (a : expr) (b : expr) =
   | TStr, TStr when op = A.Add -> mk (Arith (A.Add, a, b)) TStr loc
   | TStr, _ when op = A.Mod -> (
     match a.e with
-    | Str s -> percent_format loc s b
+    | Str s when not (dyn_boxable [ a; b ]) -> percent_format loc s b
+    | _ when dyn_boxable [ a; b ] -> dyn "mod" TAny loc [ a; b ]   (* dynamic code: formatted when it runs *)
     | _ -> error loc "%% formatting needs a literal format string here")
   | TList x, TList y when op = A.Add && equal_ty x y -> mk (Arith (A.Add, a, b)) a.ty loc
   | TTuple xs, TTuple ys when op = A.Add -> mk (Arith (A.Add, a, b)) (TTuple (xs @ ys)) loc
@@ -2235,6 +2247,27 @@ and call_builtin_fn fs loc n args kws =
     | [ { desc = A.List [] | A.Tuple [] | A.Dict ([], []); _ } ] -> kws = []
     | [ { desc = A.Call ({ desc = A.Name (("list" | "set" | "dict" | "tuple") as c); _ }, [], []); _ } ] -> kws = [] && builtin_name fs c
     | _ -> false in
+  (* sorted(), sum(), min() ... of dynamic code given an Any, a container of Anys or a tuple:
+     the VM's built-in over Anys (its keyword arguments' names after a "/") *)
+  let dyn_seq_builtin = match n with
+    | "sorted" | "sum" | "min" | "max" | "enumerate" | "zip" | "list" | "tuple" | "any" | "all" | "reversed" | "iter"
+      when dynamic_now ()
+           && List.for_all (fun (a : A.expr) -> match a.desc with A.Starred _ -> false | _ -> true) args
+           && List.for_all (fun (k : A.keyword) -> k.arg <> None) kws ->
+      (* a generator expression that the built-in consumes whole: a list comprehension (the
+         values and their effects are the same, in the same order) *)
+      let eager = List.mem n [ "sorted"; "sum"; "min"; "max"; "list"; "tuple" ] in
+      let genexp = List.exists (fun (a : A.expr) -> match a.desc with A.GeneratorExp _ -> true | _ -> false) args in
+      if genexp && not eager then None else
+      let args = List.map (fun (a : A.expr) -> match a.desc with A.GeneratorExp (e, cs) -> { a with desc = A.ListComp (e, cs) } | _ -> a) args in
+      let xs = List.map (fun a -> as_bound (check_expr fs a)) args in
+      let ks = List.map (fun (k : A.keyword) -> (Option.get k.arg, as_bound (check_expr fs k.value))) kws in
+      let all = xs @ List.map snd ks in
+      if genexp && not (dyn_boxable all) then error loc "%s() of a generator expression with these arguments is not supported in dynamic code yet" n;
+      if (all <> [] || n = "list" || n = "tuple") && dyn_boxable all then
+        Some (dyn ("builtin:" ^ n ^ (if ks = [] then "" else "/" ^ String.concat "," (List.map fst ks))) TAny loc all)
+      else None
+    | _ -> None in
   (* of one Any of dynamic code: a dynamic operation *)
   let dyn_one = match (n, args, kws) with
     | ("len" | "int" | "float" | "str" | "repr" | "abs" | "bool"), [ a ], [] when dynamic_now () && (match a.desc with A.Starred _ -> false | _ -> true) ->
@@ -2250,6 +2283,7 @@ and call_builtin_fn fs loc n args kws =
         | _ -> dyn "abs" TAny loc [ x ])
     | _ -> None in
   match n with
+  | _ when dyn_seq_builtin <> None -> Option.get dyn_seq_builtin
   | _ when dyn_one <> None -> Option.get dyn_one
   (* of an empty literal, whose element type nothing gives: CPython's answer *)
   | "any" when empty_literal -> mk (Bool false) TBool loc
@@ -2362,6 +2396,9 @@ and call_builtin_fn fs loc n args kws =
     match x.ty with
     | TDict _ -> call_rt (container_method_info x.ty "copy" ~nargs:0 ~ret:x.ty ~writes:false ~fails:false) x.ty loc [ x ]
     | t -> error loc "dict() of a %s is not supported yet" (ty_name t))
+  (* a range object in dynamic code (r = range(5), zip(range(3), xs)): the VM's, over Anys *)
+  | "range" when dynamic_now () && kws = [] && List.for_all (fun (a : A.expr) -> match a.desc with A.Starred _ -> false | _ -> true) args ->
+    dyn "builtin:range" TAny loc (List.map (fun a -> as_bound (check_expr fs a)) args)
   | "range" -> error loc "range() is supported only in a for loop"
   | "super" -> error loc "super() is supported only as super().__init__() in __init__ and super().m(...) in a method"
   | "type" -> error loc "type() takes one argument here (type(x)); making a class with it is not supported"
@@ -2446,6 +2483,8 @@ and builtin_print fs loc args (kws : A.keyword list) =
      has one) *)
   let vals = List.map (fun a ->
       let x = as_bound (check_expr fs a) in
+      (* a list[Any] or a tuple of Anys of dynamic code: printed as an Any *)
+      let x = if dynamic_now () && x.ty <> TAny && mentions_any x.ty && dyn_boxable [ x ] then to_any x.loc x else x in
       (* an Any of dynamic code: its text made by print, after every argument, as for a value *)
       if not (dyn_any [ x ]) then (no_any x "printing it"; printable_check a.A.loc x.ty);
       x) args in
@@ -3911,8 +3950,11 @@ and method_call fs loc (f : A.expr) (b : expr) attr args kws =
     error loc "\"%s\" has no attribute \"%s\"" (ty_name b.ty) attr
   | TOptional _ -> error loc "this value may be None: test `is not None` first"
   | TAny when dynamic_now () ->
-    if kws <> [] then error loc "keyword arguments in a call of an Any's method are not supported yet";
-    dyn ("callmethod:" ^ attr) TAny loc (b :: List.map (fun a -> as_bound (check_expr fs a)) args)
+    if List.exists (fun (k : A.keyword) -> k.arg = None) kws then error loc "** arguments in a call of an Any's method are not supported yet";
+    let kw_names = List.map (fun (k : A.keyword) -> Option.get k.arg) kws in
+    let spec = attr ^ (if kws = [] then "" else "/" ^ String.concat "," kw_names) in
+    dyn ("callmethod:" ^ spec) TAny loc
+      ((b :: List.map (fun a -> as_bound (check_expr fs a)) args) @ List.map (fun (k : A.keyword) -> as_bound (check_expr fs k.value)) kws)
   | TAny -> any_use loc ("calling its method " ^ attr)
   | t -> error loc "%s has no method %s" (ty_name t) attr
 
@@ -5993,6 +6035,19 @@ and check_aug_assign fs loc (target : A.expr) op (value : A.expr) =
     match r.e with Arith (_, _, v') -> v' | Operator (_, _, _, _, v') -> v' | _ -> v
   in
   match target.desc with
+  | A.Name n when dynamic_now () && (match lookup_local fs n with Some var -> var.vty = TAny | None -> false) ->
+    (* x += v of an Any: x = x op v, a list extended in place as CPython's += does *)
+    let var = Option.get (lookup_local fs n) in
+    if List.mem n fs.nonlocals then box fs loc var;
+    let t = local_expr fs var target.loc in
+    let r = if op = A.Add then dyn "iadd" TAny loc [ t; v ] else check_binop fs loc op t v in
+    one (Assign (var, r))
+  | A.Attribute (_, f) when dynamic_now () && (check_expr_ fs target).ty = TAny ->
+    (* obj.f += v of an Any field: obj.f = obj.f op v *)
+    assign_field fs loc target f (A.mk (A.BinOp (target, op, value)) loc)
+  | A.Subscript (b, _) when dynamic_now () && (check_expr_ fs b).ty = TAny ->
+    (* v[k] += x of an Any: v[k] = v[k] op x *)
+    check_stmt fs { A.s = A.Assign ([ target ], A.mk (A.BinOp (target, op, value)) loc); sloc = loc }
   | A.Name n ->
     let var = match lookup_local fs n with Some v -> v | None -> error loc "%s is used before it is assigned" n in
     if List.mem n fs.nonlocals then box fs loc var;

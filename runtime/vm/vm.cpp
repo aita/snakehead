@@ -1003,6 +1003,10 @@ Word any_of_element(Object* o, std::int64_t i)
 
 // The text of what an Any holds: its str() (as_str) or its repr(). A list's elements are read
 // by its kind; a list of words (list[Any]) holds Anys.
+// a range of dynamic code (dynamic.inc): its text, and whether it is empty (-1: not a range)
+bool range_text(Object* o, std::string* out);
+int range_truth(Object* o);
+
 std::string any_text(Word w, bool as_str_)
 {
     switch (any_kind(w)) {
@@ -1049,6 +1053,8 @@ std::string any_text(Word w, bool as_str_)
         }
         return s + "}";
     }
+    if (std::string r; range_text(o, &r))
+        return r;
     if (is_tuple_object(o)) {
         std::string s = "(";
         const std::int64_t n = tuple_size(o);
@@ -1137,6 +1143,8 @@ bool any_truth(Word w)
         return list_size(w.p) != 0;
     if (is_tuple_object(w.p))
         return tuple_size(w.p) != 0;
+    if (const int r = range_truth(w.p); r >= 0)
+        return r != 0;
     if (w.p->type == &VDictS::gc_type)
         return dict<str, Word>::of_object(static_cast<VDictS*>(w.p)).size() != 0;
     if (w.p->type == &VDictI::gc_type)
@@ -2008,13 +2016,14 @@ LoopEnd dispatch(int stop)
                 // generator resumed below with its values boxed
                 auto* it = static_cast<DynIter*>(resumed);
                 if (mode == M_DROP || mode == M_CLOSE) {
-                    if (!is_gen(it->src)) {
+                    if (it->kind != DI_GEN) {
                         R[a].u = 0;
                         break;
                     }
-                } else if (!is_gen(it->src)) {
-                    if (it->index < list_size(it->src.p)) {
-                        R[a] = any_of_element(it->src.p, it->index++);
+                } else if (it->kind != DI_GEN) {   // a list by index, or enumerate's and zip's iterators
+                    Word x;
+                    if (dyn_step(it, &x)) {
+                        R[a] = x;
                         R[a + 1] = wi(0);
                     } else {
                         R[a].u = 0;

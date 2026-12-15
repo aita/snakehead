@@ -3,6 +3,8 @@
 #include "snakehead/dynamic.hpp"
 
 #include <cmath>
+#include <cstdio>
+#include <cstring>
 #include <string>
 
 #include "snakehead/builtins.hpp"
@@ -175,8 +177,13 @@ bool binary(Op op, const Any& a, const Any& b, Any& out)
         type_error(std::string("can't multiply sequence by non-int of type '") + type_name(sa ? b : a) + "'");
     if (sa && op == Op::Add)
         type_error(std::string("can only concatenate str (not \"") + type_name(b) + "\") to str");
-    if (sa && op == Op::Mod)
-        fault(FaultKind::TypeError, "str % values of dynamic code is not supported by Snakehead yet: use an f-string");
+    if (sa && op == Op::Mod) {
+        if (!known(b))
+            return false;   // a tuple of the engine's: it calls percent() with its values
+        out = of_str(percent(str_of(a).view(), 1, [&](std::size_t) { return b; },
+                             [](std::size_t, bool) { return std::string(); }));
+        return true;
+    }
     if (!known(a) || !known(b))
         return false;
     binary_error(op, a, b);
@@ -299,6 +306,177 @@ bool format(const Any& a, std::string_view spec, Any& out)
         fault(FaultKind::TypeError, "unsupported format string passed to NoneType.__format__");
     default: return false;
     }
+}
+
+str percent(std::string_view fmt, std::size_t n, const std::function<Any(std::size_t)>& arg,
+            const std::function<std::string(std::size_t, bool)>& text)
+{
+    std::string out;
+    std::size_t next = 0;
+    auto take = [&]() -> std::size_t {
+        if (next >= n)
+            type_error("not enough arguments for format string");
+        return next++;
+    };
+    auto incomplete = [] { fault(FaultKind::ValueError, "incomplete format"); };
+    const std::size_t size = fmt.size();
+    for (std::size_t i = 0; i < size;) {
+        if (fmt[i] != '%') {
+            out += fmt[i++];
+            continue;
+        }
+        const std::size_t start = i++;
+        if (i >= size)
+            incomplete();
+        if (fmt[i] == '(')
+            type_error("format requires a mapping");
+        std::string flags;
+        while (i < size && std::string_view("-+ #0").find(fmt[i]) != std::string_view::npos)
+            flags += fmt[i++];
+        bool left = flags.find('-') != std::string::npos;
+        auto number = [&](const char* what) -> std::int64_t {
+            if (i < size && fmt[i] == '*') {
+                i++;
+                const Any w = arg(take());
+                if (!is_intlike(w))
+                    type_error("* wants int");
+                (void)what;
+                return int_of(w);
+            }
+            std::int64_t v = 0;
+            bool any = false;
+            while (i < size && fmt[i] >= '0' && fmt[i] <= '9') {
+                v = v * 10 + (fmt[i++] - '0');
+                any = true;
+            }
+            return any ? v : -1;
+        };
+        std::int64_t width = number("width");
+        if (width < -1 || (width < 0 && i > 0 && fmt[i - 1] == '*')) {
+            left = true;
+            width = -width;
+        }
+        std::int64_t prec = -1;
+        if (i < size && fmt[i] == '.') {
+            i++;
+            prec = number("precision");
+            if (prec < 0)
+                prec = 0;
+        }
+        while (i < size && (fmt[i] == 'h' || fmt[i] == 'l' || fmt[i] == 'L'))
+            i++;
+        if (i >= size)
+            incomplete();
+        const char conv = fmt[i++];
+        if (conv == '%') {
+            out += '%';
+            continue;
+        }
+        const std::size_t k = take();
+        const Any v = arg(k);
+        std::string body;
+        const auto pad = [&](std::string s) {
+            const std::int64_t len = str(std::string_view(s)).size().value();
+            if (width > len) {
+                const std::string fill(static_cast<std::size_t>(width - len), ' ');
+                s = left ? s + fill : fill + s;
+            }
+            return s;
+        };
+        auto numeric_spec = [&](char type) {
+            std::string spec;
+            if (left)
+                spec += '<';
+            if (flags.find('+') != std::string::npos)
+                spec += '+';
+            else if (flags.find(' ') != std::string::npos)
+                spec += ' ';
+            if (flags.find('#') != std::string::npos)
+                spec += '#';
+            if (!left && flags.find('0') != std::string::npos)
+                spec += '0';
+            if (width >= 0)
+                spec += std::to_string(width);
+            if (prec >= 0 && std::string_view("eEfFgG").find(type) != std::string_view::npos)
+                spec += "." + std::to_string(prec);
+            spec += type;
+            return spec;
+        };
+        switch (conv) {
+        case 's':
+        case 'r':
+        case 'a': {
+            std::string t;
+            if (known(v)) {
+                Any r;
+                unary(conv == 's' ? Op::Str : Op::Repr, v, r);
+                t = std::string(str_of(r).view());
+            } else {
+                t = text(k, conv != 's');
+            }
+            if (prec >= 0)
+                t = std::string(str(std::string_view(t)).slice(nullptr, Bound(prec), Int(1)).view());
+            out += pad(t);
+            break;
+        }
+        case 'd':
+        case 'i':
+        case 'u': {
+            std::int64_t x = 0;
+            if (is_intlike(v))
+                x = int_of(v);
+            else if (v.kind() == Kind::Float) {
+                const double f = v.float_value();
+                if (std::isnan(f))
+                    fault(FaultKind::ValueError, "cannot convert float NaN to integer");
+                if (std::isinf(f))
+                    fault(FaultKind::OverflowError, "cannot convert float infinity to integer");
+                x = static_cast<std::int64_t>(f);
+            } else
+                type_error(std::string("%") + conv + " format: a real number is required, not " + type_name(v));
+            out += std::string(format_int(Int(x), numeric_spec('d')).view());
+            break;
+        }
+        case 'x':
+        case 'X':
+        case 'o':
+            if (!is_intlike(v))
+                type_error(std::string("%") + conv + " format: an integer is required, not " + type_name(v));
+            out += std::string(format_int(Int(int_of(v)), numeric_spec(conv)).view());
+            break;
+        case 'e':
+        case 'E':
+        case 'f':
+        case 'F':
+        case 'g':
+        case 'G':
+            if (!is_intlike(v) && v.kind() != Kind::Float)
+                type_error(std::string("%") + conv + " format: a real number is required, not " + type_name(v));
+            out += std::string(format_float(float_of(v), numeric_spec(conv)).view());
+            break;
+        case 'c':
+            if (is_intlike(v)) {
+                const std::int64_t c = int_of(v);
+                if (c < 0 || c > 0x10FFFF)
+                    fault(FaultKind::OverflowError, "%c arg not in range(0x110000)");
+                out += pad(std::string(chr(Int(c)).view()));
+            } else if (v.kind() == Kind::Str && str_of(v).size().value() == 1)
+                out += pad(std::string(str_of(v).view()));
+            else
+                type_error(std::string("%c requires an int or a unicode character, not ") + type_name(v));
+            break;
+        default: {
+            char buf[96];
+            std::snprintf(buf, sizeof buf, "unsupported format character '%c' (0x%x) at index %zu", conv,
+                          static_cast<unsigned>(static_cast<unsigned char>(conv)), i - 1);
+            (void)start;
+            fault_message(FaultKind::ValueError, buf, std::strlen(buf));
+        }
+        }
+    }
+    if (next < n)
+        type_error("not all arguments converted during string formatting");
+    return str(std::string_view(out));
 }
 
 bool getitem(const Any& a, const Any& key, Any& out)

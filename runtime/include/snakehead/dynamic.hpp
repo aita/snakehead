@@ -9,6 +9,8 @@
 
 #ifndef SNAKEHEAD_IN_MODULE
 #include <cstdint>
+#include <functional>
+#include <string>
 #endif
 
 #include "any.hpp"
@@ -22,7 +24,7 @@ enum class Op : std::uint8_t {
     Add, Sub, Mul, MatMul, TrueDiv, FloorDiv, Mod, Pow, LShift, RShift, And, Or, Xor,   // binary
     Eq, Ne, Lt, Le, Gt, Ge, Contains, NotContains, Is, IsNot,                             // comparisons
     Neg, Pos, Invert, Abs, Truth, Len, Str, Repr, Int, Float,                             // unary
-    Format, GetAttr, SetAttr, CallMethod, Call, GetItem, SetItem, AsList, BoxList, Next, Iter, GetSlice, SetSlice, DelItem, DelSlice, Unpack,   // the rest
+    Format, GetAttr, SetAttr, CallMethod, Call, GetItem, SetItem, AsList, BoxList, Next, Iter, GetSlice, SetSlice, DelItem, DelSlice, Unpack, Builtin, IAdd,   // the rest
     Count
 };
 
@@ -46,6 +48,11 @@ bool format(const Any& a, std::string_view spec, Any& out);
 bool getitem(const Any& a, const Any& key, Any& out);
 // x in a, a a str
 bool contains(const Any& a, const Any& x, bool& out);
+
+// fmt % args: CPython's printf-style formatting of n values. arg(i) is the i-th; text(i, repr)
+// the str() (or repr()) of one these operations do not know (the engine's list, object...).
+str percent(std::string_view fmt, std::size_t n, const std::function<Any(std::size_t)>& arg,
+            const std::function<std::string(std::size_t, bool)>& text);
 
 // CPython's errors, for the engine's values too
 [[noreturn]] SNAKEHEAD_COLD void binary_error(Op op, const Any& a, const Any& b);
