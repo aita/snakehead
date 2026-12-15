@@ -286,7 +286,28 @@ let rec has_generator (body : A.stmt list) =
       | A.With (_, a) -> has_generator a
       | _ -> false) body
 
+(* The class attributes of a module's classes (class C: x = 1): module variables
+   _dyncls_C__x, assigned after the class, which the VM finds by the object's class and its bases
+   (dynamic.inc, class_attr), so that a subclass's own value is read. *)
+let class_attr_global cls n = Printf.sprintf "_dyncls_%s__%s" cls n
+
+let class_attrs (body : A.stmt list) =
+  List.concat_map (fun (s : A.stmt) ->
+      match s.s with
+      | A.ClassDef c ->
+        let attrs, rest = List.partition_map (fun (b : A.stmt) ->
+            match b.s with
+            | A.Assign ([ { desc = A.Name n; _ } ], v) -> Left (n, v, b.sloc)
+            | _ -> Right b) c.cbody in
+        if attrs = [] then [ s ]
+        else
+          let cbody = if rest = [] then [ { A.s = A.Pass; sloc = s.sloc } ] else rest in
+          { s with s = A.ClassDef { c with cbody } }
+          :: List.map (fun (n, v, sloc) -> { A.s = A.Assign ([ A.mk (A.Name (class_attr_global c.cname n)) sloc ], v); sloc }) attrs
+      | _ -> [ s ]) body
+
 let module_ (m : A.module_) : A.module_ =
+  let m = { A.body = class_attrs m.body } in
   let declared = to_declare ~params:[] m.body in
   let body = loops declared (nested m.body) in
   (* the declarations after the docstring and the imports at the top *)

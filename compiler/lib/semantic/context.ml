@@ -109,6 +109,11 @@ module Hidden = struct
   (* the text "...".format(...) gives when its arguments were evaluated first *)
   let formatted = h "formatted"
 
+  (* the value of `a and b` / `a or b` of dynamic code: an operand, as CPython gives it *)
+  let boolop = h "boolop"
+
+  let boolop_cpp (loc : A.loc) = Names.cpp (h (Printf.sprintf "boolop_%d_%d" loc.line loc.col))
+
   let formatted_cpp (loc : A.loc) = Names.cpp (h (Printf.sprintf "formatted_%d_%d" loc.line loc.col))
 
   (* start of reversed(range(start, ...)) in a for loop, read twice *)

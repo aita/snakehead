@@ -686,6 +686,46 @@ std::string_view const_name(const Image* im, std::uint32_t name)
     return name == 0 ? std::string_view() : as_str(im->consts[name - 1]).view();
 }
 
+// a class attribute of dynamic code (class C: x = 1), of c or a base: the module global
+// mod._dyncls_C__x the compiler made of it
+Word* class_attr(const VClass* c, std::string_view name)
+{
+    while (c != nullptr) {
+        const std::size_t dot = c->link.rfind('.');
+        if (dot != std::string::npos) {
+            const std::string g = c->link.substr(0, dot) + "._dyncls_" + c->link.substr(dot + 1) + "__" + std::string(name);
+            if (Word* slot = find_named(linker.globals, g))
+                return slot;
+        }
+        const Descriptor* b = c->desc.base;
+        c = b != nullptr && b->type != nullptr && b->type->trace == trace_vobj ? reinterpret_cast<const VClass*>(b) : nullptr;
+    }
+    return nullptr;
+}
+
+// v.name where it exists (getattr with a default, hasattr): an object's field, method or class
+// attribute, or a method of a str, list or dict
+bool try_getattr(Word v, std::string_view name, Word* out)
+{
+    if (const VClass* c = script_class(v)) {
+        const int i = field_of(c, name);
+        if (i >= 0) {
+            *out = box_as(fields_of(v.p)[i], c->image, c->field_types[static_cast<std::size_t>(i)]);
+            return true;
+        }
+        if (const Func* f = find_method(c, name)) {
+            *out = wp(new_fn(f, v.p, 0));
+            return true;
+        }
+        if (Word* slot = class_attr(c, name)) {
+            *out = *slot;
+            return true;
+        }
+        return false;
+    }
+    return false;
+}
+
 Word dyn_getattr(Word v, std::string_view name)
 {
     if (const VClass* c = script_class(v)) {
@@ -694,6 +734,8 @@ Word dyn_getattr(Word v, std::string_view name)
             return box_as(fields_of(v.p)[i], c->image, c->field_types[static_cast<std::size_t>(i)]);
         if (const Func* f = find_method(c, name))
             return wp(new_fn(f, v.p, 0));
+        if (Word* slot = class_attr(c, name))
+            return *slot;
     }
     snakehead::dyn::attribute_error(to_any(v), name);
 }
@@ -1334,6 +1376,116 @@ Word dyn_builtin(std::string_view spec, Word* x, std::uint32_t n)
         for (std::int64_t i = list_size(l) - 1; i >= 0; i--)
             r.append(any_of_element(l, i));
         return new_dyniter(wp(r.object()), DI_SEQ, 0);
+    }
+    auto need_int = [&](Word w) {
+        if (any_kind(w) != A_INT && any_kind(w) != A_BOOL)
+            throw_text<TypeError>(std::string("'") + any_type_name(w) + "' object cannot be interpreted as an integer");
+        return index_of(w);
+    };
+    if (name == "round") {
+        only({"ndigits"});
+        arity(1, 2);
+        bool given = npos == 2;
+        const Word nd = npos == 2 ? x[1] : kw("ndigits", wp(nullptr), &given);
+        const bool digits = given && any_kind(nd) != A_NONE;
+        const AnyKind k = any_kind(x[0]);
+        if (k == A_INT || k == A_BOOL) {
+            const std::int64_t v = index_of(x[0]);
+            return box_int(digits ? snakehead::round_int_digits(Int(v), Int(need_int(nd))).value() : v);
+        }
+        if (k == A_FLOAT) {
+            const double f = any_float(x[0]);
+            if (!digits)
+                return box_int(snakehead::round_float(f).value());
+            return box_float(snakehead::round_float_digits(f, Int(need_int(nd))));
+        }
+        throw_text<TypeError>(std::string("type ") + any_type_name(x[0]) + " doesn't define __round__ method");
+    }
+    if (name == "divmod") {
+        only({});
+        arity(2, 2);
+        Object* t = new_tuple(2);
+        fields_of(t)[0] = dyn_binary(DOp::FloorDiv, x[0], x[1]);
+        fields_of(t)[1] = dyn_binary(DOp::Mod, x[0], x[1]);
+        return wp(t);
+    }
+    if (name == "pow") {
+        only({});
+        arity(2, 3);
+        if (npos == 2 || any_kind(x[2]) == A_NONE)
+            return dyn_binary(DOp::Pow, x[0], x[1]);
+        std::int64_t b = need_int(x[0]), e = need_int(x[1]), m = need_int(x[2]);
+        if (m == 0)
+            throw_text<ValueError>("pow() 3rd argument cannot be 0");
+        if (e < 0)
+            throw_text<ValueError>("pow() 2nd argument cannot be negative when 3rd argument specified");
+        // a * b mod mm without a 128-bit type (32-bit targets): by doubling
+        const std::uint64_t mm = m < 0 ? 0 - static_cast<std::uint64_t>(m) : static_cast<std::uint64_t>(m);
+        auto mulmod = [mm](std::uint64_t a, std::uint64_t c) {
+            std::uint64_t r = 0;
+            for (a %= mm; c > 0; c >>= 1) {
+                if (c & 1)
+                    r = r >= mm - a ? r - (mm - a) : r + a;
+                a = a >= mm - a ? a - (mm - a) : a + a;
+            }
+            return r;
+        };
+        const std::int64_t bm = b % static_cast<std::int64_t>(mm == 0 ? 1 : mm);
+        std::uint64_t r = 1 % mm, base = static_cast<std::uint64_t>(bm < 0 ? bm + static_cast<std::int64_t>(mm) : bm);
+        for (; e > 0; e >>= 1) {
+            if (e & 1)
+                r = mulmod(r, base);
+            base = mulmod(base, base);
+        }
+        std::int64_t out = static_cast<std::int64_t>(r);
+        if (m < 0 && out != 0)
+            out += m;   // the sign of the modulus, as CPython's
+        return box_int(out);
+    }
+    if (name == "hex" || name == "oct" || name == "bin") {
+        only({});
+        arity(1, 1);
+        const std::int64_t v = need_int(x[0]);
+        return of_str(snakehead::format_int(Int(v), name == "hex" ? "#x" : name == "oct" ? "#o" : "#b"));
+    }
+    if (name == "chr") {
+        only({});
+        arity(1, 1);
+        return of_str(snakehead::chr(Int(need_int(x[0]))));
+    }
+    if (name == "ord") {
+        only({});
+        arity(1, 1);
+        if (any_kind(x[0]) != A_OBJ || x[0].p->type != &StrObject::gc_type)
+            throw_text<TypeError>(std::string("ord() expected string of length 1, but ") + any_type_name(x[0]) + " found");
+        return box_int(snakehead::ord(as_str(x[0])).value());
+    }
+    if (name == "getattr" || name == "hasattr" || name == "setattr") {
+        only({});
+        arity(name == "getattr" ? 2 : name == "hasattr" ? 2 : 3, name == "getattr" ? 3 : name == "hasattr" ? 2 : 3);
+        if (any_kind(x[1]) != A_OBJ || x[1].p->type != &StrObject::gc_type)
+            throw_text<TypeError>(std::string("attribute name must be string, not '") + any_type_name(x[1]) + "'");
+        const std::string attr(as_str(x[1]).view());
+        if (name == "setattr") {
+            dyn_setattr(x[0], attr, x[2]);
+            return wp(nullptr);
+        }
+        Word out;
+        if (try_getattr(x[0], attr, &out))
+            return name == "hasattr" ? box_bool(true) : out;
+        if (name == "hasattr")
+            return box_bool(false);
+        if (npos == 3)
+            return x[2];
+        snakehead::dyn::attribute_error(to_any(x[0]), attr);
+    }
+    if (name == "typename")   // type(x).__name__
+        return of_str(str(std::string_view(any_type_name(x[0]))));
+    if (name == "typeis")   // type(x) is T: by the type's name
+        return wi(std::string_view(any_type_name(x[0])) == as_str(x[1]).view() ? 1 : 0);   // (a typed bool)
+    if (name == "isinstance_builtin") {   // isinstance(x, tuple / object / range / type): a typed bool
+        const std::string_view t = as_str(x[1]).view();
+        return wi(t == "object" || (t == "tuple" && is_tuple_w(x[0])) || (t == "range" && is_range(x[0])) ? 1 : 0);
     }
     throw_text<TypeError>("the built-in " + std::string(name) + "() of dynamic code is not supported by Snakehead yet");
 }
