@@ -181,6 +181,12 @@ ask of the compiler and the runtime, for the design:
   buffer the thread owns takes no lock; a handle released on another thread goes on a lock-free
   queue with many producers, drained where the collector runs. Both are the collector's
   (`runtime/include/snakehead/gc/gc.hpp` lists them as not built).
+- **A mode where each operation is atomic** (SPEC.md 5.3 T7, open). Only promoted objects
+  (`shared.hpp`) lock: a byte-sized lock per object for container changes and wide fields,
+  relaxed atomics for one-word fields, and lock-free container reads checked by a version, safe
+  because the acknowledgement frees nothing a mutator may still read. Generated code changes
+  only for promoted holders, and the analyses keep a proof across a synchronisation point only
+  for objects no other thread can reach.
 - **Several collectors** (SPEC.md 5.3 C1, decided): the shared heap's, the job heaps' (today's
   collector) and the bare-metal one, behind a common API where that helps. Which API and
   how much code they share are open (C2, C3).
