@@ -1,0 +1,424 @@
+# Microcontrollers: FreeRTOS, a mini collector and a register VM (planned, in part built)
+
+Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
+
+This note covers running Snakehead programs on a microcontroller. The first target is the RP2040
+(Raspberry Pi Pico: two Cortex-M0+ cores, 264 KiB of SRAM, 2 MiB of flash run in place). The plan
+has three parts:
+
+- **The C++ runtime on FreeRTOS.** The same runtime as on a desktop, built for a 32-bit core with
+  no OS of its own.
+- **A mini conservative collector.** It is a second implementation of `snakehead::gc`'s API
+  (`gc.hpp`), small enough for that RAM.
+- **A register VM.** It runs bytecode that the OCaml compiler emits. It serves a tethered REPL
+  first and dynamic typing later.
+
+Built so far (section 9 has the measurements):
+
+- The mini collector.
+- The runtime port: `os.hpp`, plus the `SNAKEHEAD_MCU` guards in `jobs.cpp`, `interrupt.cpp` and
+  `ffi.cpp`.
+- The FreeRTOS glue, and two boards: QEMU's `mps2-an385` (Cortex-M3) and FreeRTOS's POSIX
+  simulator.
+- `snakehead run --gc mini`.
+
+Not built yet: the VM, its bytecode backend, the REPL and the Pico build. Sections 3 to 8 are the
+design for those.
+
+## 1. Decisions taken
+
+| Question | Decision |
+|---|---|
+| Ahead-of-time C++ or a VM? | Both, sharing one heap and one runtime. The VM comes first, because a REPL and dynamic typing need code that arrives at run time. The C++ path stays for code that has to be fast. |
+| Share the C++ runtime? | Yes. The VM is C++. Its values are the runtime's (`snakehead::Any`, `Str`, `List`, `Dict`, formatting, exceptions). The collector is selected by a build flag behind the same `gc.hpp`. |
+| Which compiler front end? | The OCaml compiler, for the experiments. The compiler and the VM are self-hosted later. |
+| The REPL | Tethered at first: the host compiles each chunk and the device runs it. The device keeps the globals. An on-device compiler comes later. |
+| Dynamic typing | Later. The bytecode leaves room for it now (section 4.4). |
+| Microcontroller VM and desktop VM | One VM. Section 6 lists what differs by build. |
+
+## 2. The mini collector (built)
+
+Source files: `runtime/include/snakehead/gc/mini.hpp`, `runtime/src/gc/mini.cpp`, and
+`runtime/src/gc/mini_host_malloc.inc` (Linux test hosts only). Build with
+`-DSNAKEHEAD_GC_MINI`, or `snakehead run --gc mini`. That build compiles `mini.cpp` instead of
+`gc.cpp`.
+
+### Layout
+
+- **One arena** in 8-byte granules, with four bitmaps: start, allocated, marked and "shifted".
+  `SNAKEHEAD_GC_MINI_ARENA` sets its size; the default is 128 KiB on a 32-bit target and 8 MiB on
+  a 64-bit one. A board can give the arena itself with `set_arena`.
+- **Free lists** are segregated: one per exact size up to 16 granules, then a first-fit list for
+  larger blocks.
+- **The sweep** joins adjacent free and dead blocks into one block.
+
+### Marking
+
+- **Conservative roots.** It scans:
+  - data and bss;
+  - the C heap, only as far as it is used;
+  - every task's stack (on FreeRTOS they lie in its heap, inside bss);
+  - the registers, spilled with `__builtin_unwind_init` and `setjmp`.
+
+  A word is a pointer if it falls inside the arena on an allocated block. The start bitmap finds a
+  block from an interior pointer.
+- **Its own tables are invisible to the scan.** The tables of finalizable, rescanned and kept
+  objects store each pointer bitwise-complemented, so the scan does not find them there.
+- **The mark stack** is bounded. When it overflows, the collector rescans the arena for marked
+  objects whose children are unmarked.
+- **Objects are still traced precisely.** An object's fields are traced through its `Type`
+  (`Tracer::slot` and `Tracer::other`). Only the roots are conservative.
+
+### How it differs from the precise collector's contract
+
+- **It can collect inside an allocation.** `mini_allocate` collects and retries when the arena is
+  full. That relaxes the precise collector's rule that allocation never collects. It is safe here
+  because every root is found by scanning.
+- **No idle points are needed.** `Root`, root tracers and `unrooted_frames` are still accepted, so
+  code written for the precise collector builds unchanged. Registered roots are marked as well.
+- **Objects never move.** `before_move` does nothing.
+- **Jobs run at once on the caller's thread.** This build has one heap and cannot stop another
+  thread, so `SNAKEHEAD_JOBS_INLINE` in `jobs.cpp` runs every job as Emscripten does. On a
+  microcontroller, jobs are not built at all.
+- **There is one heap.** `current` is not thread-local. `seal_heap` and `adopt_heap` are no-ops.
+
+### When it collects, and stopping the world
+
+- **Trigger.** `collect_step` collects once the bytes allocated since the last collection reach
+  the larger of a quarter of the arena and the live size.
+- **Port hooks.** A port (`mini::Port`) gives:
+  - `lock`/`unlock`, around allocation;
+  - `stop_world`/`start_world`, around a collection;
+  - `add_ranges`, the root ranges;
+  - `micros`, a clock to time pauses.
+
+  On FreeRTOS:
+  - `lock`/`unlock` take a recursive mutex;
+  - `stop_world`/`start_world` are `vTaskSuspendAll`/`xTaskResumeAll`;
+  - `add_ranges` is the board's `snakehead_board_ranges`.
+
+### Limits
+
+- **One core at a time.** `vTaskSuspendAll` stops the other tasks on this core only. On the RP2040
+  SMP port, all the tasks that touch the heap are pinned to one core. The other core runs only
+  code that does not allocate (drivers, DMA).
+- **Other tasks' registers.** The scan reads a suspended task's registers from its stack, where
+  FreeRTOS saved them when it switched tasks. The POSIX simulator is the exception: there a blocked
+  thread's callee-saved registers may still be held by the kernel. With more than one program task
+  in the simulator, a pointer that is only in such a register can be missed. Today a program runs
+  in one task.
+- **False retention.** Any word that looks like a pointer keeps a block alive. With a 128 KiB arena
+  in a 264 KiB RAM, a stray integer that happens to equal an arena address is rare but possible.
+
+## 3. Bytecode
+
+### 3.1 Instruction format
+
+Instructions are fixed 32-bit words, in two forms:
+
+```
+ 31      24 23      16 15       8 7        0
++----------+----------+----------+----------+
+|    C     |    B     |    A     |    op    |   op A B C    (three register or constant operands)
++----------+----------+----------+----------+
+|        Bx (16 bits) |    A     |    op    |   op A Bx     (a constant, global or jump offset)
++---------------------+----------+----------+
+```
+
+- Up to 256 registers per frame.
+- Dispatch is a computed goto (`&&label`).
+- The opcode decides how its operands are read; there is no per-operand tag.
+
+### 3.2 Opcode families
+
+| Family | Examples | Notes |
+|---|---|---|
+| Moves and constants | `MOV`, `LOADK`, `LOADI` (small int in Bx), `LOADNONE` | |
+| int64 | `ADDI SUBI MULI FLOORDIVI MODI ... LTI LEI EQI`, `ADDIK` (constant operand) | `snakehead::Int`'s semantics: wraps modulo 2**64 (SPEC.md 3.3) |
+| float | `ADDF SUBF MULF DIVF ... LTF`, `I2F`, `F2I` | IEEE double |
+| Fixed widths | `WRAP A width` (i8 … u32), `ROUND32 A` (f32) | the result is narrowed after each operation |
+| Objects | `NEWOBJ`, `GETF A B idx`, `SETF` | a field *index*, not a byte offset (section 6) |
+| Containers | `GETIDX`, `SETIDX`, `GETIDXU` (unchecked, when the compiler proves the bounds), `LEN` | |
+| Control flow | `JMP`, `JT`, `JF`, fused `JLTI A B off`/`JLEI`/`JEQI`, `LOOP` (section 7) | |
+| Calls | `CALL A nargs nret`, `RET`, `CALLN` (native) | |
+| Dynamic values (later) | `BOX`, `UNBOX`, generic `ADD`, `GETATTR`, ... over `Any` | section 4.4 |
+
+`CALLN` calls a native thunk `void (*)(Slot *args, Slot *ret)`. The image names the thunk, and the
+loader resolves the name when it loads the image. Through these thunks the VM reaches the runtime's
+builtins and the C++ code compiled ahead of time.
+
+### 3.3 The image
+
+- **Position independent.** Every reference inside the image is a u32 offset, so one image runs
+  from flash (in place, XIP) or from RAM.
+- **Contents:** a header, the function table, the code, a constant pool, a table of native names, a
+  table of global names, exception handler tables, and the debug information (line table, register
+  types).
+- **Constants.** Strings and other heap constants are built in RAM the first time they are used,
+  then cached in a per-image table. The image itself stays read-only.
+- **Exceptions.** Each function has a table of handlers, each covering a pc range. A raise sets the
+  runtime's pending exception, as compiled code does. The VM then unwinds to the innermost handler
+  whose range contains the pc.
+
+## 4. Registers
+
+### 4.1 Each register is an 8-byte slot with no tag
+
+```cpp
+union Slot {
+    std::int64_t i;     // int, bool and the fixed-width integers
+    double       f;     // float
+    Object      *p;     // any heap reference (str, list, an instance, None as nullptr ...)
+};
+```
+
+A register holds raw bits only: no type tag, and no type check when it is read. The instruction
+says how to read them. `ADDI` reads `.i`, `ADDF` reads `.f`, and `GETF` reads `.p`. This works
+because the compiler knows every register's type, the same way a CPU's `add` and `fadd` read their
+registers differently.
+
+Example: `def f(n: int, x: float) -> float: return x * (n + 1)` becomes
+
+```
+; r0 = n (int)   r1 = x (float)
+ADDIK  r2, r0, K1      ; r2.i = r0.i + 1
+I2F    r2, r2          ; r2.f = (double) r2.i        (r2 now holds a float; same slot, new type)
+MULF   r2, r1, r2      ; r2.f = r1.f * r2.f
+RET    r2
+```
+
+The interpreter never asks what a register holds. Types are needed in only three places:
+
+1. **The collector.** Our collector scans the register file conservatively, as it scans a stack.
+   An `int` that looks like an arena address keeps a block alive by mistake; it does no other
+   harm. An exact scan is possible later from the declared types (section 4.2).
+2. **The boundary with dynamic code.** `BOX` turns a typed slot into an `Any`, and `UNBOX`
+   checks and turns it back.
+3. **Debugging and tracebacks.** The function's register-type table says how to print a
+   register.
+
+### 4.2 Typed registers in the style of C#'s CIL: declared types, one register file
+
+In CIL each local and argument has a declared type (the method's local signature), and the
+verifier checks every instruction against it. We do the same:
+
+- **The table is required.** The per-function register-type table is part of the function, not
+  only debug information.
+- **The loader verifies.** For example, `ADDF` must not read a register declared `int`. Bytecode
+  sent by a REPL over the wire therefore cannot break the VM.
+- **One type per register in a function.** The compiler does not reuse a register for another
+  type. For that to work, the `I2F` example above writes a fresh `float` register instead of
+  reusing `r2`.
+- **Exact roots become possible.** Only `ref`-typed registers would need scanning.
+
+We do **not** split the registers physically into separate banks for ints, floats and references:
+
+- `Any` is a tag and a payload that need to be next to each other.
+- Calls would have to pass arguments in several banks, and frames and unwinding would have to
+  track each bank.
+- A JIT allocates machine registers by itself in any case; the CLR JIT ignores IL's local layout
+  too.
+- The cost of one file is RAM: a reference takes 8 bytes on a 32-bit core instead of 4. With at
+  most 512 slots per task, that is no more than 2 KiB.
+
+### 4.3 Register file size
+
+- **On the RP2040:** each task has one register file of 512 slots (4 KiB). A call's frame is a
+  window into it: the callee's `r0` is the caller's first argument register, as in Lua.
+- **Overflow:** a call that does not fit raises `RecursionError`, as the C++ path's depth limit
+  does (SPEC.md 4.3).
+- **On a desktop:** the file grows.
+
+### 4.4 Dynamic values
+
+- **An `Any` takes two consecutive slots**: the runtime's tag word and its payload.
+- **Generic opcodes** (`ADD`, `GETATTR`, `CALL` on an `Any`) dispatch on the tag through the
+  runtime's existing `Any` operations.
+- **Typed code gains nothing until it meets an `Any`.** `UNBOX` checks a value's type and can
+  raise `TypeError`.
+
+### 4.5 NaN-boxing: not for typed registers, a candidate for `Any`
+
+- **Not for typed registers.** An `int` must hold the full 64-bit range, and a NaN box has at most
+  about 51 bits of payload. Typed registers also need no tag in the first place.
+- **A candidate for `Any`.** NaN-boxing would make an `Any` 8 bytes instead of 16, which saves RAM
+  in dynamic containers and the register file.
+- **The costs:**
+  - `int` would need a separate boxed form outside about ±2**50;
+  - on a 64-bit host, the conservative scan would have to strip the box bits before looking a word
+    up.
+- **To decide:** measure on the RP2040 when dynamic typing is built (open point 1).
+
+## 5. int64 and double
+
+- **int.** Same semantics as the C++ path: `snakehead::Int`, a 64-bit integer that wraps
+  (SPEC.md 3.3).
+  - The VM's integer opcodes call `Int`'s own operations, so the two paths agree bit for bit.
+  - On a Cortex-M0+, a 64-bit add is two instructions; multiply and divide are library calls
+    (`__aeabi_lmul`, `__aeabi_ldivmod`).
+- **float.** IEEE double, compiled with `-ffp-contract=off` so that no fused multiply-add changes
+  a result.
+  - The RP2040 has no FPU. pico-sdk replaces the soft-float routines with the ones in its boot ROM,
+    which are fast and correctly rounded.
+  - Formatting and parsing are the runtime's own (`repr` and `float()` agree with CPython).
+- **Fixed widths** (`i8` … `u32`, `f32`). The register stays a 64-bit or double slot. `WRAP` or
+  `ROUND32` narrows the result after each operation, which keeps the number of opcodes small.
+
+## 6. One VM for microcontrollers and desktops; one bytecode for every target
+
+The bytecode is the same everywhere, so the same image runs on a desktop, in the simulator and on
+the Pico. Nothing in it depends on the target:
+
+- **Field operands.** `GETF`/`SETF` name a field by its index, because byte offsets differ between
+  32-bit and 64-bit pointers. The VM turns an index into an offset through the class's `Type`.
+- **Slots** are 8 bytes everywhere. On a 32-bit core a pointer takes the low half.
+- **Natives** are named, and resolved when the image is loaded. A name the target does not have is
+  a load error.
+- **Byte order** is fixed little-endian.
+- **Target facts** go in a profile in the image header: pointer width, whether there is an FPU, and
+  the register file limit. The compiler checks against the profile; the bytecode does not change.
+
+Inline caches and quickening cannot rewrite instructions in flash. Instead, an instruction that
+caches carries an operand that indexes a per-image table of caches in RAM. The bytecode stays the
+same whether it runs from flash or from RAM.
+
+The VM's source is also shared. The interpreter, the loader and the runtime are one code base.
+What differs is chosen at build time:
+
+| | Desktop | Microcontroller |
+|---|---|---|
+| Collector | the precise collector, or `--gc mini` | the mini collector |
+| Locks and threads | `std::mutex`, pthreads | FreeRTOS (`os.hpp` hooks, `snakehead_freertos.cpp`) |
+| The image | loaded into RAM | run in place from flash |
+| Floating point | hardware | the boot ROM's routines |
+
+## 7. What changes from Lua's VM, and JIT
+
+### Changes from Lua 5.x
+
+Lua has the register window, the 32-bit instruction words, `ADDK` and fused compare-and-jump. We
+keep those and change these:
+
+- **Typed opcodes.** Lua's `ADD` checks the tags of both operands every time; `ADDI` and `ADDF`
+  check nothing.
+- **Untagged registers.** A slot is 8 bytes; Lua's `TValue` is 16 with its tag.
+- **Unchecked indexing.** Where the compiler proves the bounds, it emits `GETIDXU`.
+- **Objects with fixed layouts.** A field is read at a known index, not looked up in a hash table.
+- **Natives without a separate stack.** `CALLN` calls C++ functions on the register file directly,
+  without Lua's C API stack.
+- **Read-only images in flash.** Lua builds its prototypes in RAM.
+- **Inline caches and quickening for the dynamic opcodes,** in the style of CPython 3.11, kept in
+  RAM side tables (section 6).
+
+### JIT
+
+No tracing JIT for now. A trace recorder, its traces and their side exits need tens of KiB of RAM,
+and the RP2040 has 264 KiB in all. Typed opcodes already do most of what a JIT would gain on typed
+code.
+
+The bytecode leaves room for a JIT later:
+
+- **`LOOP` at each loop header** keeps a counter, the place where hot code is noticed.
+- **Frames are plain register windows,** so a side exit can rebuild an interpreter frame.
+- **Type feedback** for dynamic opcodes is collected in their cache slots.
+
+### One bytecode for the interpreter and a JIT
+
+- **A JIT, if one is built, reads the interpreter's bytecode** together with its side tables
+  (register types, caches, type feedback).
+- **Its own SSA IR is built in memory** and never stored.
+- **Deoptimization stays simple.** Returning to the interpreter lands at the same pc with the same
+  register layout, so no translation table is needed. LuaJIT also uses one bytecode for its
+  interpreter and its trace recorder.
+- **Quickened opcodes** are variants of the base opcodes, with the same width and meaning, and a JIT
+  reads them too.
+- **Shared slow paths.** Each opcode's slow path (a failed type check, the `Any` operation, a raise)
+  is one C++ function. The interpreter and JIT code both call it, so the two cannot disagree.
+- **Where a JIT would run.** A method JIT is more likely than tracing on the RP2350 (520 KiB of RAM,
+  Cortex-M33 with an FPU). On a desktop, the ahead-of-time C++ path fills that role.
+
+## 8. The REPL (tethered)
+
+- **The host side.** `snakehead repl --device PORT` compiles each chunk on the host, with the
+  OCaml compiler, into a small image.
+- **The wire.** Images go over the USB serial port to the device.
+- **The device side.**
+  - Loads each image into RAM.
+  - Resolves its global names against a table from names to slots that lives for the session.
+  - Runs the image and prints the value of an expression.
+- **Earlier chunks' state.** The host keeps the types of the earlier chunks' globals, so a later
+  chunk compiles against them.
+- **Later.** An on-device compiler, after self-hosting.
+
+## 9. What is built, and measurements
+
+**The runtime on a 32-bit core.** Every `runtime/src/*.cpp` builds for `-mcpu=cortex-m0plus`
+(arm-none-eabi-gcc 13.2) with `-DSNAKEHEAD_MCU -DSNAKEHEAD_GC_MINI`. The changes:
+
+- **`os.hpp`**: `snakehead::os::mutex`. With `SNAKEHEAD_MCU` it uses hooks that FreeRTOS gives;
+  otherwise it is `std::mutex`.
+- **`Int`** takes `long`, because `int32_t` is `long` on arm-none-eabi.
+- **No lock-free check.** The `is_always_lock_free` assertion is left out on the M0+, which has no
+  64-bit atomics.
+- **Jobs** (threads) are not built.
+- **Signals and dynamic loading** are treated as on Emscripten: none.
+
+**Boards.** In `runtime/mcu/`:
+
+- `boards/qemu-mps2`: QEMU's mps2-an385 (Cortex-M3).
+- `boards/posix`: FreeRTOS on Linux threads.
+
+`runtime/mcu/build.py PROGRAM.py --board B --run` compiles the program with `snakehead cpp`, builds
+the runtime, the collector, FreeRTOS and the board, links them and runs the result. The program's
+`main` runs in a FreeRTOS task.
+
+| Check | Result |
+|---|---|
+| `hello.py` (fib, str churn, dict, f-string), QEMU mps2 | right output. text 250,720 B, data 640 B, bss 183,392 B (of which arena 128 KiB, FreeRTOS heap 48 KiB) |
+| `churn.py` (300 rounds of 500-node lists, joins, dicts; 6 lists kept), QEMU, arena 128 KiB / 160 KiB | out of memory: the live set does not fit |
+| same, arena 184 KiB (bss 240,736 B) | right output (`37566500 6 748500`, as CPython) |
+| both, POSIX simulator, arena 256 KiB | right output |
+| `churn.py`, Linux host, 256 KiB arena | right output, 127 collections, pauses 107–189 µs |
+| `snakehead run --gc mini` (8 MiB arena) | right output |
+
+**The corpus** (`tests/corpus_test.py`, clang, header form) was run twice: once with
+`SNAKEHEAD_CLANG_FLAGS="-DSNAKEHEAD_GC_MINI -DSNAKEHEAD_GC_MINI_ARENA=524288"` (a 512 KiB arena),
+and once with the default collector for comparison.
+
+- **The default collector** matches CPython in 398 programs. The 8 others differ there before any
+  of this work: `shadow_math` (this machine's CPython) and seven host programs rejected in the
+  module form.
+- **The mini collector** matches CPython in 397 programs, plus the three that use jobs
+  (`jobs_basic`, `jobs_many`, `mandel_jobs`) once jobs run inline; those three were checked against
+  the default collector's output. The three programs that still differ:
+  - `reflect_gc` checks how many collections the incremental collector makes in its test mode. The
+    mini collector has no incremental mode.
+  - `poison` keeps a raw pointer without a root and expects the object to be freed and poisoned. A
+    conservative collector keeps it, which is the opposite outcome by design.
+  - `generator_dropped`: the generator that a dropped generator holds (`holder.held`) is closed at
+    the end of the program instead of right after its holder. The likely cause is a stale pointer
+    to the holder in a callee-saved register of `close_suspended_generators`, which keeps the holder
+    alive for one more collection. This is false retention, the known cost of scanning roots
+    conservatively. SPEC.md 5.2 A8 allows it: a dropped generator is closed when the collector
+    reclaims it, a listed difference from CPython (8.1). It is still worth fixing (open point 7).
+
+`churn.py` keeps about 3,500 nodes alive at its peak (6 kept lists and the current one), plus each
+round's strings and dict. On a 32-bit core that needs more than 160 KiB of arena. Dividing gives
+roughly 45 bytes per node, but that is an upper bound, not a measurement: it also counts the strings,
+the dict and fragmentation. Measuring the object header on 32-bit targets, and then shrinking it, is
+open point 2.
+
+## 10. Open points
+
+1. Whether `Any` should be NaN-boxed or keep its two words, measured on the RP2040 (section 4.5).
+2. The object header on 32-bit targets: its size per object, and what can be packed.
+3. 32-bit atomics on the M0+ (no `ldrex`/`strex`): pico-sdk's `pico_atomic`, or interrupts
+   masked through PRIMASK on other boards.
+4. The Pico build: pico-sdk with FreeRTOS's RP2040 SMP port, the program's tasks pinned to one core,
+   and a size report.
+5. The VM itself (sections 3 to 7), the OCaml backend that emits its images (`snakehead vm`), and
+   the tethered REPL (section 8).
+6. Testing: the corpus with the mini collector in a small arena, and the runtime's GC stress tests
+   under it.
+7. The `generator_dropped` order under the mini collector (section 9): one fix would be to clear
+   the callee-saved registers between the collections of `close_suspended_generators`'s loop.

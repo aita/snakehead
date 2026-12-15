@@ -94,6 +94,14 @@
  * driver compiles src/gc/gc.cpp itself, with the program's flags, beside the
  * runtime.
  *
+ * **The mini collector.** With SNAKEHEAD_GC_MINI defined, the same API is
+ * implemented by src/gc/mini.cpp instead (gc.cpp is not built): a small
+ * stop-the-world collector for microcontrollers, over one arena, that scans the
+ * stacks and the rest of RAM conservatively, so that it may collect inside an
+ * allocation (contract rule 2 and 3 are relaxed: a raw pointer anywhere in RAM
+ * keeps its object). snakehead/gc/mini.hpp has what is its own (the arena, the
+ * ranges it scans, the port's hooks). docs/design/microcontroller.md.
+ *
  * **Macros.** The collector's debug checks are on with SNAKEHEAD_GC_DEBUG; it
  * changes nothing the headers declare, so a library built either way links
  * with code built either way. SNAKEHEAD_DEBUG implies it, in gc.cpp as in the
@@ -481,7 +489,14 @@ extern DefaultHeap the_default_heap;
  * thread-local load, with no guard. (On a shared heap, SPEC.md 5.3, several
  * threads would have the same current heap, and what is per thread, the
  * allocation buffer and the unrooted frames, would move out of State.) */
+#if defined(SNAKEHEAD_GC_MINI)
+/* The mini collector (src/gc/mini.cpp) has one heap, which the program's threads
+ * share (they stop for its collections): a plain global. */
+inline constinit Heap *current = &the_default_heap.heap;
+Status mini_allocate(Heap &h, std::size_t bytes, void **out) noexcept;
+#else
 inline constinit thread_local Heap *current = &the_default_heap.heap;
+#endif
 
 Status allocate_slow(Heap &h, std::size_t bytes, void **out) noexcept;
 void taken_while_sweeping(Heap &h, PageHeader *page, std::size_t cell) noexcept;
@@ -634,6 +649,9 @@ bool contains(Heap &h, const void *p) noexcept;
  * cell or bumps a pointer. The object built in it is then given to adopt(). */
 [[nodiscard]] SNAKEHEAD_GC_INLINE Status allocate(Heap &heap, std::size_t bytes, void **out) noexcept
 {
+#if defined(SNAKEHEAD_GC_MINI)
+    return detail::mini_allocate(heap, bytes, out);
+#else
     detail::State &s = heap.state;
 #if defined(SNAKEHEAD_GC_DEBUG)
     if (s.in_finalizer) [[unlikely]]
@@ -665,6 +683,7 @@ bool contains(Heap &h, const void *p) noexcept;
     s.allocated_bytes += bytes;
     *out = p;
     return Status::ok;
+#endif
 }
 
 /* The type of the object being constructed: Object's constructor takes it. The
@@ -775,6 +794,10 @@ inline void shade(const Object *o) noexcept
  * thread whose current heap it is). */
 inline void before_move(const Object *o) noexcept
 {
+#if defined(SNAKEHEAD_GC_MINI)
+    (void)o; /* the mini collector stops the world and traces whole objects */
+    return;
+#endif
     Heap &heap = *detail::current;
     if (heap.state.partial == o) [[unlikely]]
         detail::finish_partial(heap);

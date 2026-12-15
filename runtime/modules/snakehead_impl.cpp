@@ -71,6 +71,7 @@ module;
 #include "snakehead/gc/gc.hpp"
 #include "../include/snakehead/host.h"   // the C entries core.cpp defines
 #include "snakehead/gc/ref.hpp"
+#include "snakehead/os.hpp"   // the runtime's mutex (text.cpp, report.cpp)
 
 module snakehead;
 

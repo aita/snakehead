@@ -40,6 +40,9 @@ options:
                      running script (SPEC.md 4.6); the default, the development kind, has them,
                      as a stand-alone program always does
   --no-debug         build without debug information (error reports then lack the Python line)
+  --gc mini          build, run (clang): the mini collector, the microcontrollers' (stop-the-world,
+                     scans RAM conservatively; docs/design/microcontroller.md) instead of the
+                     default one; the same as SNAKEHEAD_CLANG_FLAGS=-DSNAKEHEAD_GC_MINI
   --modules          cpp, build, run: each module as a C++20 module (m.cppm, m.impl.cpp) instead
                      of (the default) a header and a source; also build(modules=True) in snakehead.build
   --no-modules       cpp, build, run: the header form explicitly (the default)
@@ -118,6 +121,14 @@ let parse_opts args =
     | "--release" :: rest -> o.release <- Some true; go rest
     | "--dev" :: rest -> o.release <- Some false; go rest
     | "--shipping" :: rest -> o.shipping <- true; go rest
+    | "--gc" :: "mini" :: rest ->
+      (* the mini collector (docs/design/microcontroller.md): every unit is built with
+         SNAKEHEAD_GC_MINI, through the flags that key the build's objects *)
+      let flags = Option.value (Sys.getenv_opt "SNAKEHEAD_CLANG_FLAGS") ~default:"" in
+      if not (List.mem "-DSNAKEHEAD_GC_MINI" (String.split_on_char ' ' flags)) then
+        Unix.putenv "SNAKEHEAD_CLANG_FLAGS" (String.trim (flags ^ " -DSNAKEHEAD_GC_MINI"));
+      go rest
+    | "--gc" :: "default" :: rest -> go rest
     | "--no-ast-compare" :: rest -> o.ast_compare <- false; go rest
     | "--effects" :: rest -> o.effects <- true; go rest
     | "--escapes" :: rest -> o.escapes <- true; go rest

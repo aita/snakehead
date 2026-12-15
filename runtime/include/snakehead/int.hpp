@@ -41,6 +41,11 @@ public:
         requires std::is_floating_point_v<F>
     Int(F) = delete;
     inline constexpr Int(int v) : v_(v) {}
+    // long and unsigned long where they are neither int nor std::int64_t (arm-none-eabi, whose
+    // int32_t is a long; Windows): exact, so not ambiguous between the two above.
+    template <class L>
+        requires((std::is_same_v<L, long> || std::is_same_v<L, unsigned long>) && !std::is_same_v<long, std::int64_t>)
+    inline constexpr Int(L v) : v_(static_cast<std::int64_t>(v)) {}
     inline constexpr std::int64_t value() const { return v_; }
 
     // + - * wrap modulo 2**64, as i64 does (specification 3.3): computed on
