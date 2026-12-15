@@ -171,6 +171,8 @@ bool binary(Op op, const Any& a, const Any& b, Any& out)
         out = of_str(sa ? str_of(a) * Int(int_of(b)) : str_of(b) * Int(int_of(a)));
         return true;
     }
+    if (op == Op::Mul && (sa || sb) && known(sa ? b : a))
+        type_error(std::string("can't multiply sequence by non-int of type '") + type_name(sa ? b : a) + "'");
     if (sa && op == Op::Add)
         type_error(std::string("can only concatenate str (not \"") + type_name(b) + "\") to str");
     if (sa && op == Op::Mod)

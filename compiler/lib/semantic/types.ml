@@ -633,6 +633,14 @@ let dynamic_mods : (string, unit) Hashtbl.t = Hashtbl.create 4
 
 let dynamic_now () = Hashtbl.length dynamic_mods > 0 && Hashtbl.mem dynamic_mods !cur_mod
 
+(* A field of a typed tuple that dynamic code boxes (the VM's box_as) *)
+let rec dyn_tuple_item (t : ty) =
+  match t with
+  | TTuple ts -> List.for_all dyn_tuple_item ts
+  | TList e -> unboxable e = None
+  | TOptional e -> dyn_tuple_item e
+  | t -> unboxable t = None
+
 (* [e] stored where an Any is expected: boxed. *)
 let to_any loc (e : expr) =
   match (e.e, e.ty) with
@@ -642,6 +650,8 @@ let to_any loc (e : expr) =
   | Call (Builtin { bk = AnyGet _; _ }, [ y ], _), _ -> y
   (* a typed list in dynamic code (str.split()'s): a list[Any] of its elements, a copy *)
   | _, TList t when dynamic_now () && unboxable t = None -> Builtin_facts.call (Dyn "boxlist") TAny loc [ e ]
+  (* a typed tuple in dynamic code: a tuple of Anys, each field boxed (box_as) *)
+  | _, TTuple ts when dynamic_now () && List.for_all dyn_tuple_item ts -> Builtin_facts.call_ AnyBox TAny e.loc [ e ] [ 0 ]
   (* a function or a generator in dynamic code: an object, as it is *)
   | _, (TFunc _ | TGen _ | TIter _) when dynamic_now () -> Builtin_facts.call_ AnyBox TAny e.loc [ e ] [ 0 ]
   | _, t -> (
@@ -670,6 +680,11 @@ let dyn_cmpop : Syntax.Ast.cmpop -> string = function
 (* Whether dynamic code uses one of these values: an Any among them, in a dynamic module *)
 let dyn_any (xs : expr list) = dynamic_now () && List.exists (fun (x : expr) -> x.ty = TAny) xs
 
+(* Whether dynamic code can run an operation on these typed values as Anys (one the types
+   refuse, as CPython's TypeError when it runs): each can be boxed. *)
+let dyn_boxable (xs : expr list) =
+  dynamic_now () && List.for_all (fun (x : expr) -> match x.ty with TList _ | TTuple _ -> dyn_tuple_item x.ty | TFunc _ | TGen _ | TIter _ -> true | t -> unboxable t = None) xs
+
 (* An Any of dynamic code where a [target] is expected: read as one, checked when it runs. *)
 let rec dyn_reads_as (t : ty) =
   match t with
@@ -678,6 +693,7 @@ let rec dyn_reads_as (t : ty) =
   | TList e -> dyn_reads_as e && (match e with TList _ | TDict _ | TOptional _ -> false | _ -> true)   (* a copy *)
   | TFunc _ | TGen _ | TIter _ -> true   (* its type arguments not checked *)
   | TClass _ -> unboxable t = None
+  | TTuple ts -> List.for_all dyn_reads_as ts   (* a copy *)
   | _ -> false
 
 let dyn_to loc ~target (e : expr) =

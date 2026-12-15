@@ -835,6 +835,11 @@ Object* new_tuple(std::uint32_t n)
     return static_cast<Object*>(p);
 }
 
+// A tuple held in an Any (dynamic code): its fields are Anys too (a typed tuple is boxed field
+// by field, box_as)
+inline bool is_tuple_object(const Object* o) { return o->type == &tuple_class.gctype; }
+inline std::int64_t tuple_size(const Object* o) { return static_cast<const VObj*>(o)->nfields; }
+
 // -- Any: one word (docs/design/microcontroller.md, 4.4) ---------------------------------------
 // An Any (an explicit `Any`, and later every value of dynamic code) is one 8-byte word, boxed
 // by NaN-boxing that favours pointers, as JavaScriptCore boxes its values:
@@ -1044,6 +1049,13 @@ std::string any_text(Word w, bool as_str_)
         }
         return s + "}";
     }
+    if (is_tuple_object(o)) {
+        std::string s = "(";
+        const std::int64_t n = tuple_size(o);
+        for (std::int64_t i = 0; i < n; i++)
+            s += (i > 0 ? ", " : "") + any_text(fields_of(o)[i], false);
+        return s + (n == 1 ? ",)" : ")");
+    }
     if (o->type == &gen_class_gctype())
         return gen_text(o);
     if (o->type == &fn_class_gctype())
@@ -1098,6 +1110,15 @@ bool any_equal(Word a, Word b)
                 return false;
         return true;
     }
+    if (is_tuple_object(a.p) && is_tuple_object(b.p)) {
+        const std::int64_t n = tuple_size(a.p);
+        if (n != tuple_size(b.p))
+            return false;
+        for (std::int64_t i = 0; i < n; i++)
+            if (!any_equal(fields_of(a.p)[i], fields_of(b.p)[i]))
+                return false;
+        return true;
+    }
     return object_equal(a.p, b.p);
 }
 
@@ -1114,6 +1135,8 @@ bool any_truth(Word w)
         return as_str(w).size() != 0;
     if (is_list_object(w.p))
         return list_size(w.p) != 0;
+    if (is_tuple_object(w.p))
+        return tuple_size(w.p) != 0;
     if (w.p->type == &VDictS::gc_type)
         return dict<str, Word>::of_object(static_cast<VDictS*>(w.p)).size() != 0;
     if (w.p->type == &VDictI::gc_type)
@@ -2253,9 +2276,8 @@ LoopEnd dispatch(int stop)
         case ABSI: L_ABSI: R[a] = wi(abs_int(Int(R[opB(ins)].i)).value()); break;
         case ABSF: L_ABSF: R[a] = wf(std::fabs(R[opB(ins)].f)); break;
         case BOX: L_BOX: {
-            const TypeDesc& d = im->types[*ip++];
-            const Word v = R[opB(ins)];
-            R[a] = d.tag == T_INT ? box_int(v.i) : d.tag == T_FLOAT ? box_float(v.f) : d.tag == T_BOOL ? box_bool(v.i != 0) : v;
+            const std::uint32_t t = *ip++;
+            R[a] = box_as(R[opB(ins)], im, t);
             break;
         }
         case ANYIS: L_ANYIS: {
