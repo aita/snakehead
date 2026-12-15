@@ -126,7 +126,8 @@ def main() -> int:
         image = out / (case.stem + ".shbc")
         vm = subprocess.run([str(args.snakehead), "vm", str(case), "-o", str(image), "--run"],
                             capture_output=True, text=True, cwd=CASES, env=env, timeout=300)
-        py = subprocess.run([sys.executable, str(case)], capture_output=True, text=True, cwd=CASES, timeout=300)
+        py = subprocess.run([sys.executable, str(case)], capture_output=True, text=True, cwd=CASES, timeout=300,
+                            env=dict(os.environ, PYTHONPATH=str(ROOT / "cpython-compat")))
         problems = []
         if vm.stdout != py.stdout:
             problems.append("stdout differs")

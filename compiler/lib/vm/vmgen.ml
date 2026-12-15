@@ -29,7 +29,7 @@ let ops =
      "RAISE"; "RERAISE"; "NEWEXC"; "EXCSTR"; "F2I"; "PARSEI"; "PARSEF"; "ABSI"; "ABSF"; "ISINST"; "ECHO"; "CHECK"; "NOTNONE";
      "GEN"; "YIELD"; "RESUME"; "FUNC"; "BIND"; "BINDV"; "CALLF";
      "JFEQI"; "JFNEI"; "JFLTI"; "JFLEI"; "JFGTI"; "JFGEI"; "JFEQF"; "JFNEF"; "JFLTF"; "JFLEF"; "JFGTF"; "JFGEF";
-     "FORLT"; "FORGT"; "HALT" |]
+     "FORLT"; "FORGT"; "BOX"; "ANYIS"; "UNBOX"; "HALT" |]
 
 let op_table = Hashtbl.create 128
 let () = Array.iteri (fun i n -> Hashtbl.replace op_table n i) ops
@@ -57,7 +57,7 @@ let items t = List.rev t.items
 type const = KInt of int64 | KFloat of float | KStr of string
 
 type tdesc = DInt | DFloat | DBool | DNone | DStr | DList of int | DDict of int * int | DClass of int | DOpt of int
-           | DTuple of int list | DExc | DGen | DFn
+           | DTuple of int list | DExc | DGen | DFn | DAny
 
 type img = {
   consts : const table;
@@ -189,9 +189,10 @@ let rec type_index loc (t : ty) : int =
     | TDictView (VItems, k, v) -> DList (type_index loc (TTuple [ k; v ]))
     | TIter _ | TGen _ -> DGen
     | TFunc _ -> DFn
+    | TAny -> DAny
     | t -> unsupported loc "values of type %s in the VM" (ty_name t) in
   let key = match d with
-    | DInt -> "i" | DFloat -> "f" | DBool -> "b" | DNone -> "n" | DStr -> "s" | DExc -> "e" | DGen -> "g" | DFn -> "F"
+    | DInt -> "i" | DFloat -> "f" | DBool -> "b" | DNone -> "n" | DStr -> "s" | DExc -> "e" | DGen -> "g" | DFn -> "F" | DAny -> "a"
     | DList e -> Printf.sprintf "l%d" e
     | DDict (k, v) -> Printf.sprintf "d%d,%d" k v
     | DClass c -> Printf.sprintf "c%d" c
@@ -611,6 +612,8 @@ and compare fc loc (o : A.cmpop) (a : expr) (b : expr) d =
     | TInt | TBool -> abc fc (cmp_suffix o ^ "I") d ra rb
     | TFloat -> abc fc (cmp_suffix o ^ "F") d ra rb
     | TStr -> abc fc (cmp_suffix o ^ "S") d ra rb
+    | TClass c when not (generic_of c).dataclass && (find_method c "__eq__" <> None || find_method c "__ne__" <> None) ->
+      unsupported loc "== of a class with its own __eq__ or __ne__ in the VM"
     | _ when o = A.Eq || o = A.NotEq ->
       abc fc "EQT" d ra rb;
       word fc (type_index loc a.ty);
@@ -735,7 +738,36 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
     word fc (native name);
     if base <> d then abc fc "MOV" d base 0 in
   let suffix t = match kind_of t with KI -> "_i" | KF -> "_f" | KR -> if base_ty t = TStr then "_s" else unsupported loc "this element type" in
+  (* an Any's test or read: a type of the table (C = 0) or a classref (C = 1) *)
+  let any_what t = match base_ty t with
+    | TClass c -> (1, classref c)
+    | TInt | TFloat | TBool | TStr | TList _ | TDict _ | TNone -> (0, type_index loc t)
+    | t -> unsupported loc "an Any narrowed to a %s in the VM" (ty_name t) in
   match b.bk with
+  | AnyBox -> (
+    let x = arg 0 in
+    match base_ty x.ty with
+    | TInt | TFloat | TBool -> let r = expr fc x in abc fc "BOX" d r 0; word fc (type_index loc x.ty)
+    | TNone -> abc fc "LOADNIL" d 0 0
+    | TUnion _ | TVar _ -> unsupported loc "a %s boxed as an Any in the VM" (ty_name x.ty)
+    | TOptional e when kind_of e <> KR -> unsupported loc "a %s boxed as an Any in the VM" (ty_name x.ty)
+    | _ -> into fc x d)
+  | AnyIs t ->
+    let c, w = any_what t in
+    let r = expr fc (arg 0) in
+    abc fc "ANYIS" d r c; word fc w
+  | AnyGet t ->
+    let c, w = any_what t in
+    let x = arg 0 in
+    let where = match x.e with
+      | Field (_, cl, f) -> 1 + const_index (KStr (Printf.sprintf "field '%s' of '%s'" f.fname cl.cname))
+      | _ -> 0 in
+    let r = expr fc x in
+    abc fc "UNBOX" d r c; word fc w; word fc where
+  | Narrow t when base_ty (arg 0).ty = TAny ->
+    let c, w = any_what t in
+    let r = expr fc (arg 0) in
+    abc fc "UNBOX" d r (c lor 2); word fc w; word fc 0
   | Print (to_err, sep_end) ->
     let values = if sep_end then List.tl (List.tl args) else args in
     let n = List.length values in
@@ -846,6 +878,11 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
       | t, n -> unsupported loc "the method %s of %s in the VM" n (ty_name t))
     | CFunc "snakehead::Int" -> into fc (arg 0) d
     | CFunc "snakehead::abs_int" -> one "ABSI"
+    | CFunc "snakehead::any_is" ->
+      (* x is obj of an Any (one word) and an object or None: the same word *)
+      let ra = expr fc (arg 0) in
+      let rb = expr fc (arg 1) in
+      abc fc "IS" d ra rb
     | CFunc "snakehead::exception_str" -> one "EXCSTR"
     | CFunc ("snakehead::sum" | "snakehead::sum_list" | "snakehead::list_sum" | "snakehead::list_fsum") -> native_call ("sum" ^ suffix (match base_ty (arg 0).ty with TList t -> t | t -> t))
     | CFunc (("snakehead::min" | "snakehead::max" | "snakehead::list_min" | "snakehead::list_max") as n) when List.length args = 1 ->
@@ -1318,7 +1355,7 @@ let write_image ~entry =
   let im = !img in
   let b = Buffer.create 4096 in
   u32 b 0x43424853;
-  u16 b 4;
+  u16 b 5;
   u16 b 0;
   let consts = items im.consts in
   u32 b (List.length consts);
@@ -1337,7 +1374,8 @@ let write_image ~entry =
       | DClass c -> Buffer.add_uint8 b 7; u32 b c
       | DOpt e -> Buffer.add_uint8 b 8; u32 b e
       | DTuple ts -> Buffer.add_uint8 b 9; u32 b (List.length ts); List.iter (u32 b) ts
-      | DExc -> Buffer.add_uint8 b 10 | DGen -> Buffer.add_uint8 b 11 | DFn -> Buffer.add_uint8 b 12) types;
+      | DExc -> Buffer.add_uint8 b 10 | DGen -> Buffer.add_uint8 b 11 | DFn -> Buffer.add_uint8 b 12
+      | DAny -> Buffer.add_uint8 b 13) types;
   u32 b im.nfuncs;
   List.iter (Buffer.add_buffer b) (List.rev im.funcs);
   u32 b im.nclasses;
