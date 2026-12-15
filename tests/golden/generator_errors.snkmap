@@ -165,3 +165,4 @@ f 673 838 92 main
 841 50 holder = Holder()
 f 842 851 1 <module>
 873 92 def main() -> None:
+878 161 main()

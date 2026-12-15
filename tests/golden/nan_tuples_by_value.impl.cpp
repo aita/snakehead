@@ -266,7 +266,7 @@ void snk_h_start()
     ::snk::nan_tuples_by_value::snk_h_init();
     SNK_CHECK(17);
     ::snk::nan_tuples_by_value::main();
-    SNK_CHECK(17);
+    SNK_CHECK(38);
 }
 
 }  // namespace snk::nan_tuples_by_value

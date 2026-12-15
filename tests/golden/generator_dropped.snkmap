@@ -108,3 +108,4 @@ f 909 986 88 main
 f 990 996 1 <module>
 999 84 first = counted("global first")
 1018 88 def main() -> None:
+1023 120 main()

@@ -68,7 +68,7 @@ void snk_h_start()
     ::snk::pkgcycle::snk_h_init();
     SNK_CHECK(9);
     ::snk::pkgcycle::main();
-    SNK_CHECK(9);
+    SNK_CHECK(14);
 }
 
 }  // namespace snk::pkgcycle

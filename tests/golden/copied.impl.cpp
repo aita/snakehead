@@ -64,7 +64,7 @@ void snk_h_start()
     ::snk::copied::snk_h_init();
     SNK_CHECK(8);
     ::snk::copied::main();
-    SNK_CHECK(8);
+    SNK_CHECK(13);
 }
 
 }  // namespace snk::copied

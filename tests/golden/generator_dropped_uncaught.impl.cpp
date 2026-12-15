@@ -333,7 +333,7 @@ void snk_h_start()
     ::snk::generator_dropped_uncaught::snk_h_init();
     SNK_CHECK(33);
     ::snk::generator_dropped_uncaught::main();
-    SNK_CHECK(33);
+    SNK_CHECK(43);
 }
 
 }  // namespace snk::generator_dropped_uncaught

@@ -16,4 +16,4 @@ shifted: noraise; noalloc
 squares: noraise; may allocate: line 32 allocates a list
 main: noraise; may allocate: line 36 allocates a list
 $init: noraise; noalloc
-$start: noraise; may allocate: line 35 calls main, which allocates a list (line 36)
+$start: noraise; may allocate: line 42 calls main, which allocates a list (line 36)

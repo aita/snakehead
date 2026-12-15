@@ -119,3 +119,4 @@ f 69 84 35 main
 87 13 shown: Template | None = None
 f 88 93 1 <module>
 115 35 def main() -> None:
+120 42 main()

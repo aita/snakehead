@@ -52,6 +52,7 @@ f 19 39 7 main
 42 4 import shapes_a
 f 43 49 1 <module>
 66 7 def main() -> None:
+71 14 main()
 file shapes_b.cycle_.hpp shapes_b.py
 65 9 class Square(Shape):
 file shapes_b.cycle_.hpp shapes_a.py

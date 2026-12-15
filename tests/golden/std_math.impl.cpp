@@ -746,7 +746,7 @@ void snk_h_start()
     ::snk::std_math::snk_h_init();
     SNK_CHECK(97);
     ::snk::std_math::main();
-    SNK_CHECK(97);
+    SNK_CHECK(109);
 }
 
 }  // namespace snk::std_math

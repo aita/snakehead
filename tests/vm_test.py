@@ -21,6 +21,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+from corpus_test import KNOWN_STDOUT
 from oracle import require_oracle
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -50,10 +51,10 @@ def last_line(text: str) -> str:
     return lines[-1] if lines else ""
 
 
-# Programs of tests/cases the VM runs differently, for a reason the design note gives: a dropped
-# generator is not closed when the collector reclaims it, nor at the program's end (SPEC.md
-# 5.2 A8; docs/design/microcontroller.md, 9.4).
-CORPUS_KNOWN = {"generator_dropped_fault", "generator_dropped_uncaught", "generator_scope_exit"}
+# Programs of tests/cases the VM runs differently, for a reason the design note gives (none now).
+# The C++ path's pinned differences (corpus_test.KNOWN_STDOUT: a generator a variable holds is
+# closed at the program's end, SPEC.md 8.1 item 1) hold for the VM too.
+CORPUS_KNOWN: set[str] = set()
 
 
 def corpus(snakehead: Path, shvm: Path, out: Path) -> int:
@@ -75,7 +76,8 @@ def corpus(snakehead: Path, shvm: Path, out: Path) -> int:
         except subprocess.TimeoutExpired:
             vm_out, vm_rc = "", "timeout"
         py = subprocess.run([sys.executable, case.name], capture_output=True, text=True, cwd=cases, env=env, timeout=300)
-        if vm_out == py.stdout and vm_rc == py.returncode:
+        pinned = KNOWN_STDOUT.get(case.stem)
+        if (vm_out == py.stdout or (pinned is not None and (vm_out, py.stdout) == pinned)) and vm_rc == py.returncode:
             same += 1
             if case.stem in CORPUS_KNOWN:
                 print(f"note corpus {case.name}: now the same as CPython (drop it from CORPUS_KNOWN)")

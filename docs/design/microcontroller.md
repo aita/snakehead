@@ -603,9 +603,36 @@ and resume it from later chunks. A loop over a generator of 3,000,000 values tak
 shvm and 0.12 s on CPython 3.14. The firmware grew by 2.7 KB of text on QEMU (313,712 B) and on
 the Pico (353,640 B).
 
-**Not done.** A generator suspended inside `try`/`finally` and dropped unfinished is not closed
-when the collector reclaims it (SPEC.md 5.2 A8): the VM has no finalizer hook for it yet. A
-generator's return value is not kept in `StopIteration.value` (the VM's exceptions hold text
+**Dropped generators (SPEC.md 5.2 A8), built since.** A generator suspended inside a handler's
+region (`try`/`finally`, `try`/`except`, `with`) and dropped unfinished is closed as the C++ path
+closes it, through the same collector hook:
+
+- **The keep test.** The VM's generator type is recorded for rescans (a `YIELD` copies registers
+  into it without the barrier) and has a `keep` test: suspended, with its `YIELD` inside a
+  handler's region. A collection that does not reach such a generator hands it over instead of
+  freeing it.
+- **When it is closed.** Every 64th return calls `collect_step()`, as the C++ path collects between
+  frames: a collection once a quarter of the arena was allocated, so there is room left to run
+  the cleanups. The generators handed over are closed there: `GeneratorExit` at the `YIELD`, the
+  cleanups run above the top frame, and what they raise, or a `yield` in answer, is reported as
+  "Exception ignored" and dropped. Closing them only when an allocation fails would not work: what
+  they hold is live until they are closed, so a full arena stays full.
+- **At the end.** A program's end closes the rest as `close_suspended_generators` does: the
+  unreached ones first (a whole collection, again until none is left, the last made first), then
+  the ones globals still hold, in the order they were made; after the report of an uncaught
+  exception, as CPython closes them once the traceback lets go. A REPL chunk's end closes the
+  unreached ones only.
+- **False retention.** Before those collections the VM clears its frame records and the dead part of
+  the C stack, where the dispatch loop's dead frames hold the last generator's address. Without
+  that, a dropped generator was closed one collection late, out of CPython's order (open point 7).
+
+`tests/vm/cases/generator_gc.py` drops 300 generators: with a 128 KiB arena about 250 are closed
+during the run and the rest at the end, with the default arena all at the end. The corpus's three
+generator programs now match CPython (the one pinned difference, SPEC.md 8.1 item 1, as on the
+C++ path). Also fixed: a traceback's `<module>` line is the main guard's `main()` call, not
+`def main`, on the VM and in the C++ path's source map. Text: Pico 362,528 B (+1.4 KB).
+
+**Not done.** A generator's return value is not kept in `StopIteration.value` (the VM's exceptions hold text
 only); `yield from` gets it through the loop mode. `throw()` and `close()` on a generator
 delegating with `yield from` act on the outer one and are not passed to the inner one.
 
@@ -669,8 +696,8 @@ accepted 69 and 18 ran as CPython. The differences were bugs, now fixed:
   they are set.
 
 Now 58 programs compile and 55 run as CPython. The other 3 close a dropped generator when the
-collector reclaims it or at the program's end (SPEC.md 5.2 A8), which the VM does not do yet
-(section 9.4). The same results with a debug build and a 1 MiB arena.
+collector reclaims it or at the program's end (SPEC.md 5.2 A8), which the VM did not do yet; it
+does now, and all 58 run as CPython (section 9.4). The same results with a debug build and a 1 MiB arena.
 
 **Checks.** `tests/vm/cases/closures.py` and `closure_edges.py` (closures by value and by cell,
 `nonlocal`, a cell for a parameter, closures in closures, in methods reading `self`, in
@@ -727,12 +754,12 @@ still compiles.
    modules, the fixed-width types, fields that may be read before they are set (the C++ path's
    set bits), a field narrowed by `isinstance()` read again, tuple keys for `key=`, and
    `sys.argv`.
-   For generators (section 9.4): closing dropped ones from the collector (SPEC.md 5.2 A8),
-   `StopIteration.value`, and `throw()`/`close()` through `yield from`. Register types in the image, verified at load (section 4.2).
+   For generators (section 9.4): `StopIteration.value`, and `throw()`/`close()` through `yield from`. Register types in the image, verified at load (section 4.2).
 6. Testing: the corpus with the mini collector in a small arena, and the runtime's GC stress tests
    under it.
-7. The `generator_dropped` order under the mini collector (section 9): one fix would be to clear
-   the callee-saved registers between the collections of `close_suspended_generators`'s loop.
+7. The `generator_dropped` order under the mini collector on the C++ path (section 9): the VM's fix
+   (section 9.4: clearing the dead stack before each collection of the end's loop) would work
+   there too.
 8. The VM's speed (section 9.6): measuring on the RP2040, storing the pc only before an
    instruction that can raise or call, and keeping hot registers in locals across the loop.
 9. Lists of the fixed-width types (`list[u8]`, `list[i16]`, `list[f32]`): the same scheme as
