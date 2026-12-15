@@ -40,3 +40,10 @@ g = evens(7)
 next(g)
 next(g)
 [x for x in g]
+from collections.abc import Callable
+def mul(k: int) -> Callable[[int], int]:
+    return lambda x: x * k
+
+triple = mul(3)
+triple(14)
+sorted(["ccc", "a", "bb"], key=len)

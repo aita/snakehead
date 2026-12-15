@@ -20,14 +20,14 @@ let ops =
   [| "NOP"; "MOV"; "LOADK"; "LOADI"; "LOADNIL"; "LOADB"; "GETG"; "SETG"; "ADDI"; "SUBI"; "MULI"; "FDIVI"; "MODI";
      "POWI"; "BAND"; "BOR"; "BXOR"; "SHL"; "SHR"; "NEGI"; "INVI"; "ADDF"; "SUBF"; "MULF"; "DIVF"; "FDIVF"; "MODF";
      "POWF"; "NEGF"; "I2F"; "DIVI"; "EQI"; "NEI"; "LTI"; "LEI"; "GTI"; "GEI"; "EQF"; "NEF"; "LTF"; "LEF"; "GTF";
-     "GEF"; "EQS"; "NES"; "LTS"; "LES"; "GTS"; "GES"; "EQT"; "IS"; "NOT"; "JMP"; "JT"; "JF"; "LOOP"; "CALL";
+     "GEF"; "EQS"; "NES"; "LTS"; "LES"; "GTS"; "GES"; "CMPIF"; "EQT"; "IS"; "NOT"; "JMP"; "JT"; "JF"; "LOOP"; "CALL";
      "CALLV"; "CALLN"; "RET"; "RET0"; "NEW"; "GETF"; "SETF"; "NEWLIST"; "LGET"; "LSET"; "LAPPEND";
      "LGETI"; "LGETF"; "LGETB"; "LGETR"; "LSETI"; "LSETF"; "LSETB"; "LSETR"; "LAPPENDI"; "LAPPENDF"; "LAPPENDB";
      "LAPPENDR"; "LLEN"; "LIN";
      "LSLICE"; "NEWDICT"; "DGET"; "DSET"; "DIN"; "DLEN"; "DDEL"; "DKEYS"; "DVALUES"; "DITEMS"; "NEWTUP"; "TGET";
      "STRLEN"; "SGET"; "CONCAT"; "STRMUL"; "SLICE"; "SIN"; "JOIN"; "TOSTR"; "REPR"; "FIXED"; "PRINT"; "TRUTH";
-     "RAISE"; "RERAISE"; "NEWEXC"; "EXCSTR"; "F2I"; "PARSEI"; "PARSEF"; "ABSI"; "ABSF"; "ISINST"; "ECHO"; "CHECK";
-     "GEN"; "YIELD"; "RESUME"; "HALT" |]
+     "RAISE"; "RERAISE"; "NEWEXC"; "EXCSTR"; "F2I"; "PARSEI"; "PARSEF"; "ABSI"; "ABSF"; "ISINST"; "ECHO"; "CHECK"; "NOTNONE";
+     "GEN"; "YIELD"; "RESUME"; "FUNC"; "BIND"; "BINDV"; "CALLF"; "HALT" |]
 
 let op_table = Hashtbl.create 128
 let () = Array.iteri (fun i n -> Hashtbl.replace op_table n i) ops
@@ -55,7 +55,7 @@ let items t = List.rev t.items
 type const = KInt of int64 | KFloat of float | KStr of string
 
 type tdesc = DInt | DFloat | DBool | DNone | DStr | DList of int | DDict of int * int | DClass of int | DOpt of int
-           | DTuple of int list | DExc | DGen
+           | DTuple of int list | DExc | DGen | DFn
 
 type img = {
   consts : const table;
@@ -91,6 +91,27 @@ let class_link (c : cls) = if c.cbuiltin then c.cname else c.cmod ^ "." ^ (gener
 let global_link (v : var) = (match v.vglobal with Some m -> m | None -> "") ^ "." ^ v.vname
 let dc_init_link (c : cls) = class_link c ^ ".__init__"
 
+(* Closures may share a name (two functions may each have a helper): theirs has their place. *)
+let closure_keys : (string, unit) Hashtbl.t = Hashtbl.create 16
+let is_closure (f : func) = Hashtbl.mem closure_keys (func_key f)
+let fn_link (f : func) = if is_closure f then Printf.sprintf "%s@%d:%d" (func_link f) f.floc_.line f.floc_.col else func_link f
+
+(* The natives runtime/vm/vm.cpp has (its native_table; tests/vm_test.py checks the two lists
+   are the same): a call of another is refused here, not when the image is loaded. *)
+let natives_known =
+  [
+    "chr"; "dict.clear"; "dict.get"; "dict.pop"; "list.clear"; "list.copy"; "list.extend";
+    "list.insert"; "list.pop"; "list.repeat"; "list.reverse"; "list.sort_by_f"; "list.sort_by_i";
+    "list.sort_by_s"; "list.sort_f"; "list.sort_i"; "list.sort_s"; "max2_f"; "max2_i"; "max_by_f";
+    "max_by_i"; "max_by_s"; "max_f"; "max_i"; "min2_f"; "min2_i"; "min_by_f"; "min_by_i"; "min_by_s";
+    "min_f"; "min_i"; "ord"; "round"; "sorted_by_f"; "sorted_by_i"; "sorted_by_s"; "sorted_f";
+    "sorted_i"; "sorted_s"; "str.capitalize"; "str.center"; "str.chars"; "str.count"; "str.endswith";
+    "str.find"; "str.isalpha"; "str.isdigit"; "str.islower"; "str.isspace"; "str.isupper"; "str.join";
+    "str.ljust"; "str.lower"; "str.lstrip"; "str.replace"; "str.rjust"; "str.rstrip"; "str.split";
+    "str.startswith"; "str.strip"; "str.title"; "str.upper"; "str.zfill"; "sum_f"; "sum_i";
+    "vm.collect"; "vm.live_bytes"
+  ]
+
 let classref (c : cls) = intern !img.classrefs (class_link c) (fun () -> class_link c)
 let funcref name = intern !img.funcrefs name (fun () -> name)
 let native name = intern !img.natives name (fun () -> name)
@@ -119,7 +140,7 @@ let list_kind t =
   | TInt -> 1
   | TFloat -> 2
   | TBool -> 3
-  | TStr | TList _ | TDict _ | TTuple _ | TClass _ | TDictView _ | TIter _ | TGen _ -> 4
+  | TStr | TList _ | TDict _ | TTuple _ | TClass _ | TDictView _ | TIter _ | TGen _ | TFunc _ -> 4
   | TOptional e when kind_of e = KR -> 4
   | _ -> 0
 
@@ -137,6 +158,15 @@ let elt_of loc t =
   | TDictView (VValues, _, v) -> v
   | TDictView (VItems, k, v) -> TTuple [ k; v ]
   | t -> unsupported loc "elements of a %s in the VM" (ty_name t)
+
+(* a type's name as CPython names it *)
+let rec py_name (t : ty) =
+  match base_ty t with
+  | TInt -> "int" | TFloat -> "float" | TBool -> "bool" | TStr -> "str" | TNone -> "NoneType"
+  | TList _ -> "list" | TDict _ -> "dict" | TTuple _ -> "tuple" | TFunc _ -> "function"
+  | TClass c -> c.cname
+  | TOptional t -> py_name t ^ " | NoneType"
+  | t -> ty_name t
 
 let rec type_index loc (t : ty) : int =
   let t = base_ty t in
@@ -156,9 +186,10 @@ let rec type_index loc (t : ty) : int =
     | TDictView (VValues, _, v) -> DList (type_index loc v)
     | TDictView (VItems, k, v) -> DList (type_index loc (TTuple [ k; v ]))
     | TIter _ | TGen _ -> DGen
+    | TFunc _ -> DFn
     | t -> unsupported loc "values of type %s in the VM" (ty_name t) in
   let key = match d with
-    | DInt -> "i" | DFloat -> "f" | DBool -> "b" | DNone -> "n" | DStr -> "s" | DExc -> "e" | DGen -> "g"
+    | DInt -> "i" | DFloat -> "f" | DBool -> "b" | DNone -> "n" | DStr -> "s" | DExc -> "e" | DGen -> "g" | DFn -> "F"
     | DList e -> Printf.sprintf "l%d" e
     | DDict (k, v) -> Printf.sprintf "d%d,%d" k v
     | DClass c -> Printf.sprintf "c%d" c
@@ -166,7 +197,14 @@ let rec type_index loc (t : ty) : int =
     | DTuple ts -> "t" ^ String.concat "," (List.map string_of_int ts) in
   intern !img.types key (fun () -> d)
 
+(* the modules the image is compiled from: a global of any other (sys.argv) is not in the VM *)
+let own_modules : (string, unit) Hashtbl.t = Hashtbl.create 4
+
 let global_index loc (v : var) =
+  (match v.vglobal with
+   | Some m when Hashtbl.length own_modules > 0 && not (Hashtbl.mem own_modules m) ->
+     unsupported loc "%s of the module %s in the VM" v.vname m
+   | _ -> ());
   let ty = type_index loc v.vty in
   intern !img.globals (global_link v) (fun () -> (global_link v, ty))
 
@@ -223,10 +261,11 @@ type fc = {
   mutable loops : loop list;
   mutable finallies : cleanup list;  (* the cleanups of the statements around, innermost first *)
   echo : bool;  (* the REPL's chunk: echo an expression statement's value *)
+  mutable self_reg : int;  (* where self is: 0 in a method, after the captures in a closure *)
 }
 
 let new_fc ~echo = { code = Array.make 64 0; pc = 0; vars = Hashtbl.create 16; top = 0; maxreg = 0; lines = []; line = 0;
-                     handlers = []; loops = []; finallies = []; echo }
+                     handlers = []; loops = []; finallies = []; echo; self_reg = 0 }
 
 let word fc w =
   if fc.pc >= Array.length fc.code then begin
@@ -273,6 +312,10 @@ let temps loc fc n =
   if fc.top > fc.maxreg then fc.maxreg <- fc.top;
   r
 
+(* a REPL chunk: a later chunk may override any method in a subclass, so every method call
+   goes through the vtable *)
+let late_bind = ref false
+
 (* what the line numbers the image records start from: a REPL chunk's are its own *)
 let line_base = ref 0
 
@@ -286,7 +329,7 @@ let reg_of loc fc (v : var) =
   match Hashtbl.find_opt fc.vars v.vid with
   | Some r -> r
   | None ->
-    if v.boxed then unsupported loc "a variable a closure assigns (nonlocal)";
+    if v.vforward <> None then unsupported loc "a closure reading %s before it is assigned in the VM" v.vname;
     let r = temp loc fc in
     Hashtbl.replace fc.vars v.vid r;
     r
@@ -328,6 +371,8 @@ and vars_of_expr acc (x : expr) =
   | Field (a, _, _) | Neg a | Not a | ToFloat a | Widen a | Truth a | IsNone (a, _) | NotNone (a, _)
   | InstanceOf (a, _) | NarrowedAs (a, _, _, _) | TypeOf a -> e acc a
   | Call (_, xs, _) | ListLit xs | TupleLit xs | And xs | Or xs -> es acc xs
+  | CallValue (c, xs, _) -> es acc (c :: xs)
+  | BoundMethod (a, _) -> e acc a
   | Arith (_, a, b) | Compare (_, a, b) | Index (a, b) -> e (e acc a) b
   | Chain (xs, _) -> es acc xs
   | IfExp (a, b, c) -> e (e (e acc a) b) c
@@ -335,6 +380,12 @@ and vars_of_expr acc (x : expr) =
   | _ -> acc
 
 (* -- expressions ----------------------------------------------------------------------- *)
+
+(* The order a call's n arguments are evaluated in: as written (the indices given), then the
+   defaults the call leaves out. *)
+let full_order n order =
+  let order = List.filter (fun i -> i < n) order in
+  order @ List.filter (fun i -> not (List.mem i order)) (List.init n Fun.id)
 
 let fits16 n = Int64.compare n (-32768L) >= 0 && Int64.compare n 32767L <= 0
 
@@ -352,8 +403,8 @@ let cmp_suffix (o : A.cmpop) = match o with
 
 let rec expr fc (x : expr) : int =
   match x.e with
-  | Local v when v.vglobal = None -> reg_of x.loc fc v
-  | Self -> 0
+  | Local v when v.vglobal = None && not v.boxed -> reg_of x.loc fc v
+  | Self -> fc.self_reg
   | _ ->
     let t = temp x.loc fc in
     into fc x t;
@@ -369,12 +420,49 @@ and into fc (x : expr) d =
    | Bool b -> abc fc "LOADB" d (if b then 1 else 0) 0
    | Str s -> abx fc "LOADK" d (const_index (KStr s))
    | None_ -> abc fc "LOADNIL" d 0 0
+   | Local v when v.vglobal = None && v.boxed -> abc fc "GETF" d (reg_of loc fc v) 0   (* its cell *)
    | Local v when v.vglobal = None -> let r = reg_of loc fc v in if r <> d then abc fc "MOV" d r 0
    | Local v -> abx fc "GETG" d (global_index loc v)
+   | Const { kruntime = Some SysArgv; _ } -> unsupported loc "sys.argv in the VM"
+   | Const { kruntime = Some (HostValue n); _ } -> unsupported loc "the host value %s in the VM" n
    | Const k -> into fc k.kvalue d
-   | Self -> if d <> 0 then abc fc "MOV" d 0 0
+   | Self -> if d <> fc.self_reg then abc fc "MOV" d fc.self_reg 0
+   | Closure f ->
+     (* its captures: the values of the outer locals it reads, the cells of those that change *)
+     let caps = List.length f.captures + (if f.captures_self <> None then 1 else 0) in
+     let base = temps loc fc caps in
+     List.iteri (fun i (v : var) -> abc fc "MOV" (base + i) (reg_of loc fc v) 0) f.captures;
+     if f.captures_self <> None then abc fc "MOV" (base + caps - 1) fc.self_reg 0;
+     abc fc "FUNC" d base caps;
+     word fc (funcref (fn_link f))
+   | FuncRef f ->
+     if f.extern <> None then unsupported loc "a host function as a value in the VM";
+     abc fc "FUNC" d 0 0; word fc (funcref (fn_link f))
+   | BoundMethod (o, m) ->
+     let r = expr fc o in
+     if m.mvirtual || !late_bind then (abc fc "BINDV" d r 0; word fc (vslot loc m))
+     else (abc fc "BIND" d r 0; word fc (funcref (meth_link m)))
+   | CallValue (c, args, order) ->
+     let base = temps loc fc (1 + List.length args) in
+     into fc c base;
+     let arr = Array.of_list args in
+     let order = full_order (Array.length arr) order in
+     List.iter (fun i -> into fc arr.(i) (base + 1 + i)) order;
+     abc fc "CALLF" base (List.length args) 0;
+     if base <> d then abc fc "MOV" d base 0
    | Field (o, c, f) -> let r = expr fc o in abc fc "GETF" d r (field_index loc c f.fname)
-   | NotNone (a, _) | NarrowedAs (a, _, _, _) | Widen a | WidenUnion a | UnionCast a -> into fc a d
+   | NotNone (a, use) ->
+     into fc a d;
+     let kind, text = match use with
+       | Attr n -> (1, n)
+       | AttrStore n -> (2, n)
+       | Passed ->
+         let where = match a.e with Field (_, c, f) -> Printf.sprintf "field '%s' of '%s'" f.fname c.cname | _ -> "a value" in
+         (0, where ^ "|" ^ py_name x.ty) in
+     abc fc "NOTNONE" d kind 0;
+     word fc (const_index (KStr text))
+   | NarrowedAs _ -> unsupported loc "a field narrowed by isinstance() read again in the VM"
+   | Widen a | WidenUnion a | UnionCast a -> into fc a d
    | Arith (o, a, b) -> arith fc loc x.ty o a b d
    | Neg a -> let r = expr fc a in abc fc (if kind_of x.ty = KF then "NEGF" else "NEGI") d r 0
    | Not a -> let r = cond fc a in abc fc "NOT" d r 0
@@ -382,14 +470,23 @@ and into fc (x : expr) d =
    | Truth a -> let r = expr fc a in abc fc "TRUTH" d r 0; word fc (type_index loc a.ty)
    | Compare (o, a, b) -> compare fc loc o a b d
    | Chain (xs, os) ->
+     (* a < b < c: each operand evaluated once, the next only while the comparisons hold *)
      let ends = ref [] in
-     let rec go xs os =
+     let held (e : expr) =
+       let r = temp loc fc in
+       into fc e r;
+       let v = { vname = "$c"; vty = e.ty; vid = -100000 - r; raw = false; boxed = false; cname_ = ""; vglobal = None;
+                 vmaybe = false; vforward = None } in
+       Hashtbl.replace fc.vars v.vid r;
+       { e with e = Local v } in
+     let rec go (a : expr) xs os =
        match (xs, os) with
-       | a :: (b :: _ as rest), o :: os' ->
-         compare fc loc o a b d;
-         if os' <> [] then (ends := jump fc "JF" d :: !ends; go rest os')
+       | b :: rest, o :: os' ->
+         let b' = held b in
+         compare fc loc o a b' d;
+         if os' <> [] then (ends := jump fc "JF" d :: !ends; go b' rest os')
        | _ -> () in
-     go xs os;
+     (match xs with a :: rest -> go (held a) rest os | [] -> ());
      List.iter (fun j -> patch fc j (here fc)) !ends
    | And xs | Or xs ->
      let is_and = match x.e with And _ -> true | _ -> false in
@@ -494,6 +591,13 @@ and compare fc loc (o : A.cmpop) (a : expr) (b : expr) d =
     let rb = expr fc b in
     abc fc "IS" d ra rb;
     if o = A.IsNot then abc fc "NOT" d d 0
+  | _ when (kind_of a.ty = KF) <> (kind_of b.ty = KF) && kind_of a.ty <> KR && kind_of b.ty <> KR ->
+    (* an int (or a bool) against a float: compared exactly, as CPython does *)
+    let ra = expr fc a in
+    let rb = expr fc b in
+    let code = match o with A.Eq -> 0 | A.NotEq -> 1 | A.Lt -> 2 | A.LtE -> 3 | A.Gt -> 4 | _ -> 5 in
+    abc fc "CMPIF" d ra rb;
+    word fc (code lor if kind_of a.ty = KF then 8 else 0)
   | _ -> (
     let ra = expr fc a in
     let rb = expr fc b in
@@ -539,7 +643,7 @@ and window fc loc (args : expr list) (order : int list) =
   let n = List.length args in
   let base = temps loc fc n in
   let arr = Array.of_list args in
-  let order = if List.length order = n then order else List.init n Fun.id in
+  let order = full_order n order in
   List.iter (fun i -> into fc arr.(i) (base + i)) order;
   base
 
@@ -559,7 +663,7 @@ and call fc loc ty callee args order d =
   | Method m | Super m ->
     let base = window fc loc args order in
     (match callee with
-     | Method m when m.mvirtual -> abc fc "CALLV" base (List.length args) 0; word fc (vslot loc m)
+     | Method m when m.mvirtual || (!late_bind && not m.mcls.cbuiltin) -> abc fc "CALLV" base (List.length args) 0; word fc (vslot loc m)
      | _ -> abc fc "CALL" base (List.length args) 0; word fc (funcref (meth_link m)));
     if base <> d then abc fc "MOV" d base 0
   | Ctor (c, _) -> ctor fc loc c args order d
@@ -590,7 +694,7 @@ and ctor fc loc (c : cls) args order d =
       let base = temps loc fc (1 + List.length args) in
       abc fc "MOV" base o 0;
       let arr = Array.of_list args in
-      let order = if List.length order = Array.length arr then order else List.init (Array.length arr) Fun.id in
+      let order = full_order (Array.length arr) order in
       List.iter (fun i -> into fc arr.(i) (base + 1 + i)) order;
       abc fc "CALL" base (1 + List.length args) 0;
       word fc (funcref link) in
@@ -605,6 +709,7 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
   let arg i = List.nth args i in
   let one name = let r = expr fc (arg 0) in abc fc name d r 0 in
   let native_call name =
+    if not (List.mem name natives_known) then unsupported loc "the built-in %s in the VM" name;
     let base = window fc loc args order in
     abx fc "CALLN" base (List.length args);
     word fc (native name);
@@ -685,6 +790,19 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
     | "keys" | "keys_view" -> abc fc "DKEYS" d r (dict_kind loc `Key (arg 0).ty)
     | "values" | "values_view" -> abc fc "DVALUES" d r (dict_kind loc `Value (arg 0).ty)
     | _ -> abc fc "DITEMS" d r 0)
+  | Runtime when (match b.info.bcall with CFunc ("snakehead::sorted_by" | "snakehead::list_min_by" | "snakehead::list_max_by") | CMethod "sort_by" -> true | _ -> false) ->
+    (* key=: the native calls the function value; it compares the keys by their type *)
+    let key_suffix = match base_ty (arg 1).ty with
+      | TFunc (_, r) when base_ty r = TBool -> "_i"
+      | TFunc (_, r) -> suffix r
+      | t -> unsupported loc "a key of type %s in the VM" (ty_name t) in
+    native_call ((match b.info.bcall with
+        | CFunc "snakehead::sorted_by" -> "sorted_by"
+        | CFunc "snakehead::list_min_by" -> "min_by"
+        | CFunc "snakehead::list_max_by" -> "max_by"
+        | _ -> "list.sort_by") ^ key_suffix)
+  | Runtime when List.exists (fun (a : expr) -> match base_ty a.ty with TFunc _ -> true | _ -> false) args ->
+    unsupported loc "a built-in taking a function (key=...) in the VM"
   | Runtime -> (
     match b.info.bcall with
     | CMethod name -> (
@@ -748,6 +866,7 @@ and stmts fc ss = List.iter (stmt fc) ss
 
 and assign fc loc (v : var) (e : expr) =
   match v.vglobal with
+  | None when v.boxed -> let r = expr fc e in abc fc "SETF" (reg_of loc fc v) 0 r
   | None -> into fc e (reg_of loc fc v)
   | Some _ -> let r = expr fc e in abx fc "SETG" r (global_index loc v)
 
@@ -876,7 +995,10 @@ and stmt fc (s : stmt) =
    | ForIter (v, e, body) ->
      (* over a generator: a generator call (closed when the loop is left early, as CPython
         closes the one the loop held), or one held elsewhere (left open) *)
-     let e, owned = match e.e with Call (Builtin { bk = IterOp "borrow"; _ }, [ g ], _) -> (g, false) | _ -> (e, true) in
+     let e, owned = match e.e with
+       | Call (Builtin { bk = IterOp "borrow"; _ }, [ g ], _) -> (g, false)
+       | Call _ | CallValue _ -> (e, true)
+       | _ -> (e, false) in
      let g = temp loc fc in
      into fc e g;
      let sent = temp loc fc in
@@ -890,10 +1012,23 @@ and stmt fc (s : stmt) =
      (match v.vglobal with None -> abc fc "MOV" (reg_of loc fc v) t 0 | Some _ -> abx fc "SETG" t (global_index loc v));
      loop_body fc body ~cont:(fun () -> ()) ~top;
      patch fc jt (here fc);
+     let region_end = here fc in
      if owned then fc.finallies <- List.tl fc.finallies;
      patch_breaks fc;
-     (* a break lands here too: close it (nothing to do when it ended) *)
-     if owned then (abc fc "RESUME" t g sent; word fc 4)
+     (* a break lands here too: let go of it (nothing to do when it ended); what its close
+        raises is reported as ignored, as CPython reports it *)
+     if owned then begin
+       abc fc "RESUME" t g sent;
+       word fc 5;
+       (* an exception leaving the loop lets go of it too, then goes on *)
+       let over = jump fc "JMP" 0 in
+       let e = temp loc fc in
+       fc.handlers <- fc.handlers @ [ { hstart = top; hend = region_end; htarget = here fc; hcls = -1; hreg = e } ];
+       abc fc "RESUME" t g sent;
+       word fc 5;
+       abc fc "RERAISE" e 0 0;
+       patch fc over (here fc)
+     end
    | Return e ->
      let r = match e with Some e -> Some (expr fc e) | None -> None in
      (* the finally bodies around run first; the value is kept in its register *)
@@ -918,7 +1053,7 @@ and stmt fc (s : stmt) =
      let base = temps loc fc (1 + List.length args) in
      abc fc "MOV" base 0 0;
      let arr = Array.of_list args in
-     let order = if List.length order = Array.length arr then order else List.init (Array.length arr) Fun.id in
+     let order = full_order (Array.length arr) order in
      List.iter (fun i -> into fc arr.(i) (base + 1 + i)) order;
      abc fc "CALL" base (1 + List.length args) 0;
      word fc (funcref link)
@@ -926,7 +1061,7 @@ and stmt fc (s : stmt) =
    | Yield (e, x) -> (
      let r = expr fc e in
      match x with
-     | Some x when x.vglobal = None -> abc fc "YIELD" r (reg_of loc fc x) 1
+     | Some x when x.vglobal = None && not x.boxed -> abc fc "YIELD" r (reg_of loc fc x) 1
      | Some _ -> unsupported loc "a global taking a yield's value in the VM"
      | None -> abc fc "YIELD" r 0 0)
    | YieldFrom (e, x) ->
@@ -980,7 +1115,7 @@ and run_finallies fc n =
          | Close g ->
            let t = temps A.no_loc fc 2 in
            abc fc "RESUME" t g g;
-           word fc 4);
+           word fc 5);
         fc.finallies <- saved;
         go (k - 1) rest
       | [] -> () in
@@ -1055,7 +1190,7 @@ let rec has_yield (ss : stmt list) =
       | Try (b, hs, o, f) -> has_yield b || List.exists (fun h -> has_yield h.hbody) hs || has_yield o || has_yield f
       | _ -> false) ss
 
-let compile_body ?(echo = false) ~self ~(params : param list) (body : stmt list) =
+let compile_body ?(echo = false) ?(captures = []) ?(captures_self = false) ~self ~(params : param list) (body : stmt list) =
   let fc = new_fc ~echo in
   (* a generator's call makes the generator, its arguments in its registers *)
   if has_yield body then abc fc "GEN" 0 0 0;
@@ -1064,20 +1199,32 @@ let compile_body ?(echo = false) ~self ~(params : param list) (body : stmt list)
   List.iter (fun (p : param) ->
       let r = temp A.no_loc fc in
       Hashtbl.replace fc.vars p.pvar.vid r) params;
-  List.iter (fun v -> ignore (reg_of A.no_loc fc v)) (List.rev (vars_of_stmts [] body));
+  (* a closure's captures, then self if it reads it: copied there by the call *)
+  List.iter (fun (v : var) -> Hashtbl.replace fc.vars v.vid (temp A.no_loc fc)) captures;
+  if captures_self then fc.self_reg <- temp A.no_loc fc;
+  let own = List.filter (fun (v : var) -> not (List.memq v captures)) (List.rev (vars_of_stmts [] body)) in
+  List.iter (fun v -> ignore (reg_of A.no_loc fc v)) own;
+  (* the variables a closure shares and that change live in cells (1-tuples), made here *)
+  List.iter (fun (p : param) ->
+      if p.pvar.boxed then (let r = Hashtbl.find fc.vars p.pvar.vid in abc fc "NEWTUP" r r 1)) params;
+  List.iter (fun (v : var) ->
+      if v.boxed && not (List.exists (fun (p : param) -> p.pvar == v) params) then begin
+        let r = reg_of A.no_loc fc v in
+        abc fc "LOADNIL" r 0 0;
+        abc fc "NEWTUP" r r 1
+      end) own;
   stmts fc body;
   abc fc "RET0" 0 0 0;
   (fc, n0 + List.length params)
 
 let shown_name (f : func) =
-  if f.name = "$init" || f.name = "$start" then "<module>" else f.name
+  if f.name = "$init" || f.name = "$start" then "<module>" else if f.name = "lambda" then "<lambda>" else f.name
 
 let compile_func file (f : func) =
   if f.extern <> None then ()
   else begin
-    if f.captures <> [] then unsupported f.floc_ "closures in the VM";
-    let fc, n = compile_body ~self:false ~params:f.fsig.params f.body in
-    emit_func ~link:(func_link f) ~shown:(shown_name f) ~file ~defloc:f.floc_ ~nparams:n fc
+    let fc, n = compile_body ~captures:f.captures ~captures_self:(f.captures_self <> None) ~self:false ~params:f.fsig.params f.body in
+    emit_func ~link:(fn_link f) ~shown:(shown_name f) ~file ~defloc:f.floc_ ~nparams:n fc
   end
 
 let compile_meth file (m : meth) =
@@ -1113,6 +1260,8 @@ let compile_dc_init file (c : cls) =
 
 let emit_class (c : cls) =
   let g = generic_of c in
+  if g.maybe_unset <> [] || g.init_skipped then
+    unsupported c.cloc "fields of %s that may be read before they are set (CPython's AttributeError) in the VM" c.cname;
   (* a method the C++ path writes itself (a dataclass's __str__) is not in the image *)
   let find_method c n = match find_method c n with Some m when m.mhost = None && not (is_default_text m) -> Some m | _ -> None in
   let b = Buffer.create 128 in
@@ -1139,7 +1288,7 @@ let write_image ~entry =
   let im = !img in
   let b = Buffer.create 4096 in
   u32 b 0x43424853;
-  u16 b 3;
+  u16 b 4;
   u16 b 0;
   let consts = items im.consts in
   u32 b (List.length consts);
@@ -1158,7 +1307,7 @@ let write_image ~entry =
       | DClass c -> Buffer.add_uint8 b 7; u32 b c
       | DOpt e -> Buffer.add_uint8 b 8; u32 b e
       | DTuple ts -> Buffer.add_uint8 b 9; u32 b (List.length ts); List.iter (u32 b) ts
-      | DExc -> Buffer.add_uint8 b 10 | DGen -> Buffer.add_uint8 b 11) types;
+      | DExc -> Buffer.add_uint8 b 10 | DGen -> Buffer.add_uint8 b 11 | DFn -> Buffer.add_uint8 b 12) types;
   u32 b im.nfuncs;
   List.iter (Buffer.add_buffer b) (List.rev im.funcs);
   u32 b im.nclasses;
@@ -1185,8 +1334,17 @@ let ordered_classes (cs : cls list) =
   List.rev !seen
 
 (* The whole program as an image whose entry is the first module's start. *)
+let register_closures (p : program) =
+  Hashtbl.reset own_modules;
+  List.iter (fun (m : module_) -> Hashtbl.replace own_modules m.mod_name ()) p.modules;
+  Hashtbl.reset closure_keys;
+  List.iter (fun (m : module_) ->
+      List.iter (fun ((f : func), _) -> Hashtbl.replace closure_keys (func_key f) ()) m.closures;
+      List.iter (fun ((f : func), _) -> Hashtbl.replace closure_keys (func_key f) ()) m.method_closures) p.modules
+
 let compile (p : program) : string =
   img := new_img ();
+  register_closures p;
   let file_of (m : module_) = if m == p.root then Filename.basename m.file else m.file in
   let classes = List.concat_map (fun (m : module_) -> List.filter_map (function IClass c when c.chost = None -> Some (m, c) | _ -> None) m.items) p.modules in
   List.iter (fun (m, c) ->
@@ -1195,25 +1353,34 @@ let compile (p : program) : string =
       if (generic_of c).dataclass && (generic_of c).dinit <> None then compile_dc_init file c) classes;
   List.iter (fun (m : module_) ->
       List.iter (function IFunc f -> compile_func (file_of m) f | _ -> ()) m.items;
-      List.iter (fun ((f : func), _) -> compile_func (file_of m) f) m.closures) p.modules;
+      List.iter (fun ((f : func), _) -> compile_func (file_of m) f) m.closures;
+      List.iter (fun ((f : func), _) -> compile_func (file_of m) f) m.method_closures) p.modules;
   List.iter (fun (_, c) -> emit_class c) (List.map (fun c -> (c, c)) (ordered_classes (List.map snd classes)));
-  write_image ~entry:(p.root.mod_name ^ ".$start")
+  (* the first module's start, or with no initialisation the function its main guard calls *)
+  let has_start = List.exists (function IFunc f -> f.name = "$start" | _ -> false) p.root.items in
+  let entry = match p.root.main with
+    | Some f when not has_start -> fn_link f
+    | _ -> p.root.mod_name ^ ".$start" in
+  write_image ~entry
 
 (* A REPL chunk: what the program's last [from_line..] lines define and do. The definitions
    before them are on the device already (linked by name); the chunk's top-level statements
    become its entry, which echoes an expression statement's value. *)
 let compile_chunk (p : program) ~from_line ~to_line ~chunk : string =
   img := new_img ();
+  register_closures p;
   let m = p.root in
   let file = "<stdin>" in
   let fresh (l : loc) = l.line >= from_line && l.line <= to_line in
   line_base := from_line - 1;
-  Fun.protect ~finally:(fun () -> line_base := 0) @@ fun () ->
+  late_bind := true;
+  Fun.protect ~finally:(fun () -> line_base := 0; late_bind := false) @@ fun () ->
   let classes = List.filter_map (function IClass c when c.chost = None && fresh c.cloc -> Some c | _ -> None) m.items in
   List.iter (fun c ->
       List.iter (compile_meth file) (generic_of c).methods;
       if (generic_of c).dataclass && (generic_of c).dinit <> None then compile_dc_init file c) classes;
   List.iter (function IFunc f when fresh f.floc_ && f.name <> "$init" && f.name <> "$start" -> compile_func file f | _ -> ()) m.items;
+  List.iter (fun ((f : func), _) -> if fresh f.floc_ then compile_func file f) (m.closures @ List.map (fun (f, _) -> (f, f)) m.method_closures);
   List.iter (fun c -> emit_class c) (ordered_classes classes);
   let top = List.find_map (function IFunc f when f.name = "$init" -> Some f | _ -> None) m.items in
   let body = match top with Some f -> List.filter (fun (s : stmt) -> fresh s.sloc) f.body | None -> [] in

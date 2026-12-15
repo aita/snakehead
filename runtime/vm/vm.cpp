@@ -146,7 +146,7 @@ enum Op : std::uint8_t {
     op_count
 };
 
-enum TypeTag : std::uint8_t { T_INT, T_FLOAT, T_BOOL, T_NONE, T_STR, T_LIST, T_DICT, T_CLASS, T_OPT, T_TUPLE, T_EXC, T_GEN };
+enum TypeTag : std::uint8_t { T_INT, T_FLOAT, T_BOOL, T_NONE, T_STR, T_LIST, T_DICT, T_CLASS, T_OPT, T_TUPLE, T_EXC, T_GEN, T_FUNC };
 
 struct TypeDesc {
     TypeTag tag;
@@ -302,6 +302,8 @@ enum ResumeMode : std::uint8_t {
     M_THROW,   // g.throw(e): e raised where it is suspended, then as next
     M_CLOSE,   // g.close(): GeneratorExit raised there; its end or GeneratorExit: None;
                // a yield: RuntimeError
+    M_DROP,    // a for loop letting go of it (break, return, an exception): as close, but an
+               // exception or a yield is reported as ignored and dropped, as CPython does
 };
 
 struct Frame {
@@ -409,6 +411,59 @@ bool less_i(const Word& a, const Word& b) { return a.i < b.i; }
 bool less_f(const Word& a, const Word& b) { return a.f < b.f; }
 bool less_s(const Word& a, const Word& b) { return as_str(a) < as_str(b); }
 
+// Calls a function value (a FnObj) from a native; an exception leaving it goes on as a fault.
+Word call_value(Word fn, const Word* args, std::uint32_t n);
+
+// The keys of a list's elements, key(x) for each: the elements and the keys in lists on the
+// collector's heap, so that an exception in key() (which leaves by a jump) leaks nothing.
+void keys_of(Object* o, Word key, list<Word>& elems, list<Word>& keys)
+{
+    list_each(o, [&](Word w) { elems.append(w); });
+    const std::int64_t n = elems.size().value();
+    for (std::int64_t i = 0; i < n; i++) {
+        Word x = elems.unchecked(i);
+        keys.append(call_value(key, &x, 1));
+    }
+}
+
+// sort(key=..., reverse=...): stable, by the keys (compared by less)
+void sort_by(Object* o, Word key, bool (*less)(const Word&, const Word&), bool reverse)
+{
+    list<Word> elems, keys;
+    keys_of(o, key, elems, keys);
+    const std::size_t n = static_cast<std::size_t>(elems.size().value());
+    std::vector<std::uint32_t> idx(n);
+    for (std::size_t i = 0; i < n; i++)
+        idx[i] = static_cast<std::uint32_t>(i);
+    std::stable_sort(idx.begin(), idx.end(), [&](std::uint32_t x, std::uint32_t y) {
+        return reverse ? less(keys.unchecked(y), keys.unchecked(x)) : less(keys.unchecked(x), keys.unchecked(y));
+    });
+    visit_list(o, [&](auto l) {
+        using T = std::remove_cvref_t<decltype(l.pop())>;
+        for (std::size_t i = 0; i < n; i++)
+            l.unchecked(static_cast<std::int64_t>(i)) = from_w<T>(elems.unchecked(idx[i]));
+    });
+}
+
+// min(xs, key=...) or max: the first element whose key is least (greatest); with no element,
+// the default when there is one
+Word extreme_by(Object* o, Word key, bool (*less)(const Word&, const Word&), bool max, const Word* dflt)
+{
+    list<Word> elems, keys;
+    keys_of(o, key, elems, keys);
+    const std::int64_t n = elems.size().value();
+    if (n == 0) {
+        if (dflt != nullptr)
+            return *dflt;
+        raise_text<ValueError>(max ? "max() iterable argument is empty" : "min() iterable argument is empty");
+    }
+    std::int64_t m = 0;
+    for (std::int64_t i = 1; i < n; i++)
+        if (max ? less(keys.unchecked(m), keys.unchecked(i)) : less(keys.unchecked(i), keys.unchecked(m)))
+            m = i;
+    return elems.unchecked(m);
+}
+
 struct NativeEntry {
     const char* name;
     Native fn;
@@ -469,6 +524,18 @@ const NativeEntry native_table[] = {
     {"list.sort_i", NV(x) sort_with(a[0].p, less_i, n > 1 && a[1].i != 0); *r = wi(0); NE},
     {"list.sort_f", NV(x) sort_with(a[0].p, less_f, n > 1 && a[1].i != 0); *r = wi(0); NE},
     {"list.sort_s", NV(x) sort_with(a[0].p, less_s, n > 1 && a[1].i != 0); *r = wi(0); NE},
+    {"sorted_by_i", NV(x) Object* c = list_copy(a[0].p); sort_by(c, a[1], less_i, n > 2 && a[2].i != 0); *r = wp(c); NE},
+    {"list.sort_by_i", NV(x) sort_by(a[0].p, a[1], less_i, n > 2 && a[2].i != 0); *r = wi(0); NE},
+    {"min_by_i", NV(x) *r = extreme_by(a[0].p, a[1], less_i, false, n > 2 ? &a[2] : nullptr); NE},
+    {"max_by_i", NV(x) *r = extreme_by(a[0].p, a[1], less_i, true, n > 2 ? &a[2] : nullptr); NE},
+    {"sorted_by_f", NV(x) Object* c = list_copy(a[0].p); sort_by(c, a[1], less_f, n > 2 && a[2].i != 0); *r = wp(c); NE},
+    {"list.sort_by_f", NV(x) sort_by(a[0].p, a[1], less_f, n > 2 && a[2].i != 0); *r = wi(0); NE},
+    {"min_by_f", NV(x) *r = extreme_by(a[0].p, a[1], less_f, false, n > 2 ? &a[2] : nullptr); NE},
+    {"max_by_f", NV(x) *r = extreme_by(a[0].p, a[1], less_f, true, n > 2 ? &a[2] : nullptr); NE},
+    {"sorted_by_s", NV(x) Object* c = list_copy(a[0].p); sort_by(c, a[1], less_s, n > 2 && a[2].i != 0); *r = wp(c); NE},
+    {"list.sort_by_s", NV(x) sort_by(a[0].p, a[1], less_s, n > 2 && a[2].i != 0); *r = wi(0); NE},
+    {"min_by_s", NV(x) *r = extreme_by(a[0].p, a[1], less_s, false, n > 2 ? &a[2] : nullptr); NE},
+    {"max_by_s", NV(x) *r = extreme_by(a[0].p, a[1], less_s, true, n > 2 ? &a[2] : nullptr); NE},
     {"sorted_i", NV(x) Object* c = list_copy(a[0].p); sort_with(c, less_i, n > 1 && a[1].i != 0); *r = wp(c); NE},
     {"sorted_f", NV(x) Object* c = list_copy(a[0].p); sort_with(c, less_f, n > 1 && a[1].i != 0); *r = wp(c); NE},
     {"sorted_s", NV(x) Object* c = list_copy(a[0].p); sort_with(c, less_s, n > 1 && a[1].i != 0); *r = wp(c); NE},
@@ -544,6 +611,7 @@ Native native_named(const std::string& n)
 struct Vm;
 std::string text_of(Word w, const Image* im, std::uint32_t t, bool as_str);
 std::string gen_text(Object* o);
+std::string fn_text(Object* o);
 bool equal(Word a, Word b, const Image* im, std::uint32_t t);
 Word call_function(const Func* f, Word* args, std::uint32_t n);
 
@@ -646,6 +714,7 @@ std::string text_of(Word w, const Image* im, std::uint32_t t, bool as_str_)
             return "None";
         return object_text(w.p, as_str_);
     case T_GEN: return gen_text(w.p);
+    case T_FUNC: return fn_text(w.p);
     }
     return "?";
 }
@@ -808,6 +877,57 @@ std::string gen_text(Object* o)
     return "<generator object " + static_cast<GenObj*>(o)->fn->shown + " at " + addr + ">";
 }
 
+// -- function values -------------------------------------------------------------------------
+
+// A function as a value (docs/design/microcontroller.md, 9.5): a function of the image and what
+// it captured. A closure's captures are the values of the outer locals it reads, or the cells
+// (1-tuples) of those that change; a call copies them into the registers after its parameters.
+// A bound method (obj.m as a value) has the object instead, passed as the first argument.
+struct FnObj : Object {
+    const Func* fn;
+    Object* self_;   // a bound method's object, else null
+    std::uint32_t ncap;
+    Word* caps() { return reinterpret_cast<Word*>(reinterpret_cast<char*>(this) + align8(sizeof(FnObj))); }
+};
+
+void trace_fn(snakehead::gc::Object* g, Tracer& t) noexcept
+{
+    auto* o = static_cast<FnObj*>(static_cast<Object*>(g));
+    snakehead::gc::mini::mark_maybe(reinterpret_cast<std::uintptr_t>(o->self_));
+    Word* c = o->caps();
+    for (std::uint32_t i = 0; i < o->ncap; i++)
+        c[i].trace_fields(t);
+}
+
+VClass fn_class;
+
+FnObj* new_fn(const Func* f, Object* self, std::uint32_t ncap)
+{
+    if (fn_class.gctype.trace == nullptr) {
+        fn_class.name = "function";
+        fn_class.module = "builtins";
+        fn_class.gctype.trace = trace_fn;
+        fn_class.gctype.extension = &fn_class.desc;
+        fn_class.desc = Descriptor{"function", nullptr, &fn_class.gctype, "builtins", 0, Kind::Class, 0, 0, 0, nullptr};
+    }
+    void* p = snakehead::allocate(align8(sizeof(FnObj)) + ncap * sizeof(Word));
+    const snakehead::gc::Type* t = &fn_class.gctype;
+    std::memcpy(p, &t, sizeof t);
+    auto* o = static_cast<FnObj*>(static_cast<Object*>(p));
+    o->fn = f;
+    o->self_ = self;
+    o->ncap = ncap;
+    return o;
+}
+
+std::string fn_text(Object* o)
+{
+    char addr[32];
+    std::snprintf(addr, sizeof addr, "%p", static_cast<void*>(o));
+    auto* f = static_cast<FnObj*>(o);
+    return std::string(f->self_ != nullptr ? "<bound method " : "<function ") + f->fn->shown + " at " + addr + ">";
+}
+
 // -- the loader ------------------------------------------------------------------------------
 
 struct Reader {
@@ -878,7 +998,7 @@ const char* load(const std::uint8_t* bytes, std::size_t size, Image** out)
     Reader r{bytes, bytes + size};
     if (r.u32() != magic)
         return "not an image (no SHBC header)";
-    if (r.u16() != 3)
+    if (r.u16() != 4)
         return "an image of another version";
     r.u16();
     auto* im = new Image;
@@ -1139,8 +1259,8 @@ LoopEnd dispatch(int stop)
         case BAND: R[a] = wi(R[opB(ins)].i & R[opC(ins)].i); break;
         case BOR: R[a] = wi(R[opB(ins)].i | R[opC(ins)].i); break;
         case BXOR: R[a] = wi(R[opB(ins)].i ^ R[opC(ins)].i); break;
-        case SHL: R[a] = wi(static_cast<std::int64_t>(static_cast<std::uint64_t>(R[opB(ins)].i) << (R[opC(ins)].i & 63))); break;
-        case SHR: R[a] = wi(R[opB(ins)].i >> (R[opC(ins)].i > 63 ? 63 : R[opC(ins)].i)); break;
+        case SHL: R[a] = wi(lshift(Int(R[opB(ins)].i), Int(R[opC(ins)].i)).value()); break;
+        case SHR: R[a] = wi(rshift(Int(R[opB(ins)].i), Int(R[opC(ins)].i)).value()); break;
         case NEGI: R[a] = wi((-Int(R[opB(ins)].i)).value()); break;
         case INVI: R[a] = wi(~R[opB(ins)].i); break;
         case ADDF: R[a] = wf(R[opB(ins)].f + R[opC(ins)].f); break;
@@ -1203,6 +1323,82 @@ LoopEnd dispatch(int stop)
             im = f->image;
             break;
         }
+        case CMPIF: {
+            // an int R[B] against a float R[C], exactly (C swapped: the float first): W is
+            // 0 ==, 1 !=, 2 <, 3 <=, 4 >, 5 >= as written; bit 3: the float is on the left
+            const std::uint32_t w = *ip++;
+            const bool swapped = (w & 8) != 0;
+            int c = snakehead::detail::compare_exact(R[swapped ? opC(ins) : opB(ins)].i, R[swapped ? opB(ins) : opC(ins)].f);
+            if (swapped && c != 2)
+                c = -c;
+            bool r;
+            switch (w & 7) {
+            case 0: r = c == 0; break;
+            case 1: r = c != 0; break;
+            case 2: r = c == -1; break;
+            case 3: r = c == -1 || c == 0; break;
+            case 4: r = c == 1; break;
+            default: r = c == 1 || c == 0; break;
+            }
+            R[a] = wi(r);
+            break;
+        }
+        case NOTNONE:
+            // a field narrowed by `is not None`, None again by now: CPython's error for the use
+            if (R[a].p == nullptr) {
+                static std::string text;   // (a fault leaves by a jump: nothing to destroy)
+                text = as_str(im->consts[*ip]).text();
+                const std::size_t bar = text.find('|');
+                switch (opB(ins)) {
+                case 1: snakehead::detail::narrowed_fault(nullptr, nullptr, text.c_str()); break;
+                case 2: snakehead::detail::none_store_fault(text.c_str()); break;
+                default:
+                    text[bar] = '\0';
+                    snakehead::detail::narrowed_type_fault(snakehead::detail::NarrowForm::narrowed, text.c_str(),
+                                                           text.c_str() + bar + 1, nullptr, 0, "NoneType");
+                }
+            }
+            ip++;
+            break;
+        case FUNC: {
+            // R[A] = the function W with the captures R[B], ..., R[B+C-1]
+            const Func* f = im->funcrefs[*ip++];
+            const std::uint32_t b = opB(ins), n = opC(ins);
+            FnObj* o = new_fn(f, nullptr, n);
+            for (std::uint32_t i = 0; i < n; i++)
+                o->caps()[i] = R[b + i];
+            R[a] = wp(o);
+            break;
+        }
+        case BIND:
+        case BINDV: {
+            // R[A] = R[B].m: the method W (BINDV: its vtable slot W) bound to the object
+            const std::uint32_t w = *ip++;
+            Object* self = R[opB(ins)].p;
+            const Func* f = (ins & 0xff) == BIND ? im->funcrefs[w] : class_of(self)->vtable[w];
+            R[a] = wp(new_fn(f, self, 0));
+            break;
+        }
+        case CALLF: {
+            // R[A] = R[A](R[A+1], ..., R[A+B])
+            auto* o = static_cast<FnObj*>(R[a].p);
+            const Func* f = o->fn;
+            Word* base = R + a + 1;
+            if (o->self_ != nullptr) {   // the object is the first argument, where the value was
+                base = R + a;
+                R[a] = wp(o->self_);
+            }
+            fr->ip = ip;
+            if (!push_frame(f, base, static_cast<std::uint16_t>(a)))
+                return {false, {}};
+            for (std::uint32_t i = 0; i < o->ncap; i++)
+                base[f->nparams + i] = o->caps()[i];
+            fr = &frames[nframes - 1];
+            ip = fr->ip;
+            R = fr->base;
+            im = f->image;
+            break;
+        }
         case CALLN: {
             const std::uint32_t w = *ip++;
             Word out;
@@ -1236,7 +1432,7 @@ LoopEnd dispatch(int stop)
                 R[ret] = v;
                 if (g != nullptr)
                     R[ret + 1] = wi(1);
-            } else if (mode == M_CLOSE) {
+            } else if (mode == M_CLOSE || mode == M_DROP) {
                 R[ret].u = 0;
             } else {
                 // a generator's end, to next(), send() or throw(): StopIteration (its value, the
@@ -1289,6 +1485,12 @@ LoopEnd dispatch(int stop)
                 raise_text<RuntimeError>("generator ignored GeneratorExit");
                 return {false, {}};
             }
+            if (mode == M_DROP) {
+                finish_gen(g);
+                snakehead::detail::close_ignored(g->fn->shown.c_str(), nullptr);
+                R[ret].u = 0;
+                break;
+            }
             R[ret] = v;
             if (mode == M_FOR)
                 R[ret + 1] = wi(0);
@@ -1299,16 +1501,21 @@ LoopEnd dispatch(int stop)
             auto* g = static_cast<GenObj*>(R[opB(ins)].p);
             const Word sent = R[opC(ins)];
             if (g->state == G_RUNNING) {
+                if (mode == M_DROP) {   // a loop over it inside itself: left alone
+                    R[a].u = 0;
+                    break;
+                }
                 snakehead::detail::already_executing();
                 return {false, {}};
             }
-            if (g->state == G_FINISHED || (g->state == G_CREATED && (mode == M_THROW || mode == M_CLOSE))) {
+            const bool closing = mode == M_CLOSE || mode == M_DROP;
+            if (g->state == G_FINISHED || (g->state == G_CREATED && (mode == M_THROW || closing))) {
                 if (g->state != G_FINISHED)
                     finish_gen(g);
                 if (mode == M_FOR) {
                     R[a].u = 0;
                     R[a + 1] = wi(1);
-                } else if (mode == M_CLOSE) {
+                } else if (closing) {
                     R[a].u = 0;
                 } else {
                     snakehead::raise(mode == M_THROW ? static_cast<BaseException*>(sent.p) : make<StopIteration>());
@@ -1337,7 +1544,7 @@ LoopEnd dispatch(int stop)
             ip = fr->ip;
             R = base;
             im = g->fn->image;
-            if (mode == M_THROW || mode == M_CLOSE) {
+            if (mode == M_THROW || closing) {
                 fr->ip = ip - 1;   // its YIELD: the handlers around the yield see the exception
                 snakehead::raise(mode == M_THROW ? static_cast<BaseException*>(sent.p) : make<GeneratorExit>());
                 return {false, {}};
@@ -1612,8 +1819,11 @@ bool unwind(int stop)
                 snakehead::detail::stop_iteration_left(false);
                 e = ctx().raised;
             }
-            if (mode == M_CLOSE && e != nullptr && is_instance(e, &GeneratorExit::descriptor) && nframes > stop) {
+            if ((mode == M_CLOSE || mode == M_DROP) && e != nullptr && nframes > stop
+                && (mode == M_DROP || is_instance(e, &GeneratorExit::descriptor))) {
                 take_raised();
+                if (!is_instance(e, &GeneratorExit::descriptor))
+                    snakehead::detail::close_ignored(f.gen->fn->shown.c_str(), e);
                 frames[nframes - 1].base[ret].u = 0;
                 return true;
             }
@@ -1678,6 +1888,30 @@ Word call_function(const Func* f, Word* args, std::uint32_t n)
 }
 }  // namespace
 
+namespace {
+Word call_value(Word fn, const Word* args, std::uint32_t n)
+{
+    auto* o = static_cast<FnObj*>(fn.p);
+    Word* base = nframes > 0 ? frames[nframes - 1].base + frames[nframes - 1].fn->nregs : regs;
+    std::uint32_t k = 0;
+    if (o->self_ != nullptr)
+        base[k++].p = o->self_;
+    for (std::uint32_t i = 0; i < n; i++)
+        base[k + i] = args[i];
+    const int stop = nframes;
+    Word w;
+    w.u = 0;
+    if (push_frame(o->fn, base, 0)) {
+        for (std::uint32_t i = 0; i < o->ncap; i++)
+            base[o->fn->nparams + i] = o->caps()[i];
+        w = execute(stop);
+    }
+    if (raised())
+        raise_onward();
+    return w;
+}
+}  // namespace
+
 int run(Image* image)
 {
     if (image->entry == nullptr)
@@ -1698,6 +1932,9 @@ int run(Image* image)
     if (raised()) {
         BaseException* e = take_raised();
         std::fflush(stdout);
+        // an uncaught SystemExit (sys.exit()): its status, with no report, as CPython ends
+        if (is_instance(e, &SystemExit::descriptor))
+            return system_exit_status(e) == 0 ? 0 : 1;
         const std::string text = format_exception(e).text();
         std::fputs(text.c_str(), stderr);
         std::fflush(stderr);

@@ -23,6 +23,8 @@ OP(DIVI)     /* R[A] = R[B] / R[C] as a float */
 OP(EQI) OP(NEI) OP(LTI) OP(LEI) OP(GTI) OP(GEI)
 OP(EQF) OP(NEF) OP(LTF) OP(LEF) OP(GTF) OP(GEF)
 OP(EQS) OP(NES) OP(LTS) OP(LES) OP(GTS) OP(GES)
+OP(CMPIF)    /* W op: R[A] = R[B] op R[C], an int and a float compared exactly (as CPython does);
+                op: 0 ==, 1 !=, 2 <, 3 <=, 4 >, 5 >=; bit 3: B is the float, C the int */
 OP(EQT)      /* W type: R[A] = R[B] == R[C] by the type's equality */
 OP(IS)       /* R[A] = R[B] is R[C] */
 OP(NOT)      /* R[A] = not R[B] (a bool) */
@@ -87,6 +89,8 @@ OP(ABSI) OP(ABSF)
 OP(ISINST)   /* W class: R[A] = isinstance(R[B], class) */
 OP(ECHO)     /* W type: the REPL's echo of an expression's value (repr; nothing for None) */
 OP(CHECK)    /* an assert: if not R[A], AssertionError(R[B] if C) */
+OP(NOTNONE)  /* W const: a narrowed field read again, None by now: B = 1 its attribute K[W] read
+                (AttributeError), 2 stored, 0 passed on (TypeError; K[W] is "where|expected") */
 /* Generators (docs/design/microcontroller.md, 9.4): a generator keeps its frame's registers
    while it is suspended; resuming it copies them into a window above the resumer's. */
 OP(GEN)      /* a generator function's first instruction: the call's result is a new generator
@@ -94,5 +98,12 @@ OP(GEN)      /* a generator function's first instruction: the call's result is a
 OP(YIELD)    /* yield R[A] to the resumer; if C, R[B] takes the value sent when it resumes */
 OP(RESUME)   /* W mode: resume the generator R[B], sending R[C]; the value it yields into R[A].
                 Mode 0 next (its end: StopIteration), 1 a for loop (R[A+1] = 1 at its end,
-                R[A] its return value), 2 send, 3 throw (R[C] raised at its yield), 4 close */
+                R[A] its return value), 2 send, 3 throw (R[C] raised at its yield), 4 close,
+                5 a for loop letting go of it (close; what it raises is reported as ignored) */
+/* Function values (docs/design/microcontroller.md, 9.5) */
+OP(FUNC)     /* W func: R[A] = the function as a value, capturing R[B], ..., R[B+C-1] (each copied
+                after its parameters when it is called) */
+OP(BIND)     /* W func: R[A] = the method bound to R[B] */
+OP(BINDV)    /* W slot: R[A] = R[B]'s method of that vtable slot, bound to it */
+OP(CALLF)    /* R[A] = R[A](R[A+1], ..., R[A+B]) (a function value) */
 OP(HALT)
