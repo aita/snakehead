@@ -228,6 +228,7 @@ and check_expr_ fs ?expected (e : A.expr) : expr =
     let first = mk_stmt (Assign (fv, f)) loc in
     let second = mk_stmt (Assign (cv, c)) loc in
     mk (Comp ([ first; second ], cv)) c.ty loc
+  | A.Name n when n = Dynamic.unbound_name -> dyn "builtin:unbound" TAny loc []
   | A.Name n -> check_name fs loc n
   | A.Attribute ({ desc = A.Call ({ desc = A.Name "type"; _ }, [ a ], []); _ }, ("__name__" | "__qualname__"))
     when dynamic_now () && builtin_name fs "type" && (check_expr fs a).ty = TAny ->
@@ -849,7 +850,8 @@ and check_cond fs (e : A.expr) : expr =
 (* A function as a value (a snakehead::fn, called with every parameter by position): only one
    whose parameters a Callable[[...], R] describes. *)
 and plain_params loc what (ps : param list) =
-  if List.exists (fun p -> p.pkind = VarArgs || p.pkind = KwOnly) ps then
+  (* dynamic code calls a function value by its parameters' names (the image keeps them) *)
+  if List.exists (fun p -> p.pkind = VarArgs || (p.pkind = KwOnly && not (dynamic_now ()))) ps then
     error loc "%s has *args or keyword-only parameters: as a value it is not supported yet (call it, or wrap it in a lambda)" what
 
 and check_name fs loc n =

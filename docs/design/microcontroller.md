@@ -846,9 +846,9 @@ a typed module instead). Other modules keep today's checks.
 - Ints are 64-bit and wrap, as in typed code.
 - A value of dynamic code crossing into an annotated parameter or field is checked there
   (CPython would not check). A list crossing either way is copied.
-- A dict's `keys()` and `values()` are lists; a `for` over a str or a dict walks a snapshot.
-- A function with keyword-only parameters or `*args` is refused as a value, and `f(*xs)` and
-  `f(**kw)` are refused. A call of a function value that leaves out a parameter whose default is
+- A `for` over a str, a dict or a dict's view walks a snapshot (CPython raises RuntimeError
+  when the dict changes size during the loop).
+- A function with `*args` is refused as a value, and `f(*xs)` and `f(**kw)` are refused. A call of a function value that leaves out a parameter whose default is
   not a constant (`def f(x=[])`) is a `TypeError`: the image keeps constant defaults only.
 - A set of strs iterates in another order than CPython's (whose str hashes are random per run,
   so its order is not fixed either). Sets of None, bools, ints, floats and tuples iterate, print
@@ -856,7 +856,9 @@ a typed module instead). Other modules keep today's checks.
   resizing and merging, and CPython's hashes; a display of three or more constants merged as
   CPython's frozenset constant is).
 - An operation on two literals of the wrong types (`1 + "a"`) is still a compile-time error.
-- A variable read before it is assigned holds None (CPython: `UnboundLocalError`).
+- A module variable read before it is assigned holds None (CPython: `NameError`). A local
+  raises `UnboundLocalError` as in CPython: it starts as a word no `Any` is, and the reads that
+  Defassign finds may come before an assignment are checked (the others cost nothing).
 
 Since the first version, these behave as CPython: chained comparisons of `Any`s; slicing, slice
 assignment and `del`; tuples (displays, unpacking, `+`, `*`, comparisons); `str % x` (all of
@@ -869,7 +871,8 @@ conditional expression whose branches differ in type; dicts of any hashable keys
 `True` one key, tuples as keys, CPython's `TypeError` for a list, a `KeyError` holding the key);
 sets; calls of function values and methods with keyword arguments and defaults (CPython's
 `TypeError`s for a missing, extra or repeated argument); and attributes added after `__init__`
-(an object of a class of dynamic code keeps them in one more field, a dict once one is set).
+(an object of a class of dynamic code keeps them in one more field, a dict once one is set);
+dict views (`dict_keys(['a'])`, live `len` and `in`); and `UnboundLocalError`.
 
 **Checks.** `tests/vm/cases/dynamic_basics.py` (arithmetic, strs, lists, dicts, a class,
 isinstance, exceptions caught by class, f-strings), `dynamic_objects.py` (dunder methods,
@@ -880,11 +883,11 @@ inside its own loop, strs, dicts, `for ... else`), `dynamic_sequences.py` (slice
 chained comparisons), `dynamic_builtins.py`, `dynamic_classes.py` (`and`/`or`, class attributes),
 `dynamic_dicts.py`, `dynamic_sets.py` (CPython's orders, and a run of 400 random set operations
 as CPython 3.14 runs them), `dynamic_calls.py` (keywords, defaults, their errors, attributes
-added later), and the REPL's transcript
+added later, `UnboundLocalError`), and the REPL's transcript
 (`tests/vm/repl.txt`, now run as dynamic code), all as CPython 3.14 on shvm, a debug build with a
 128 KiB arena, QEMU's Cortex-M3 and the POSIX simulator. The corpus is unchanged (59 programs,
-all as CPython). Text: Pico 435,640 B (+68 KB; the lazy `for` added 0.8 KB, the built-ins, dicts
-of any keys, sets and keyword calls about 43 KB).
+all as CPython). Text: Pico 436,840 B (+69 KB; the lazy `for` added 0.8 KB, the built-ins, dicts
+of any keys, sets, views and keyword calls about 44 KB).
 
 ## 10. Open points
 

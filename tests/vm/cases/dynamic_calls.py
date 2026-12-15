@@ -63,3 +63,36 @@ def attrs():
     except AttributeError as e:
         print("AE", e)
 attrs()
+
+# a function with keyword-only parameters as a value
+def fk(a, b=2, *, c=3):
+    return a + b * c
+def kwonly():
+    g = fk
+    print(g(1), g(1, c=10), g(a=1, b=1))
+kwonly()
+
+# a local read before its assignment: UnboundLocalError
+def fu(flag):
+    if flag:
+        x = 1
+    return x
+def unbound():
+    print(fu(True))
+    try:
+        print(fu(False))
+    except UnboundLocalError as e:
+        print("ULE", e)
+    except NameError as e:
+        print("NE", e)
+unbound()
+
+def unbound2():
+    try:
+        print(y)
+    except UnboundLocalError as e:
+        print("UB", e)
+    y = 1
+    print(y)
+
+unbound2()

@@ -213,7 +213,8 @@ Word dict_a_list(Word d, int what)
 // order is not fixed there either). A set is an object of five words (its table, fill, used,
 // mask and pop's finger), its table an object of two words a slot (the key, then its hash).
 
-constexpr std::uint64_t SLOT_EMPTY = 2, SLOT_DUMMY = 3;   // words no Any is (None 0, bools 6 and 7)
+constexpr std::uint64_t SLOT_EMPTY = 2, SLOT_DUMMY = 3;
+constexpr std::uint64_t UNBOUND = 4;   // a local of dynamic code before its first assignment   // words no Any is (None 0, bools 6 and 7)
 constexpr std::uint64_t LINEAR_PROBES = 9;
 enum : int { SF_TABLE, SF_FILL, SF_USED, SF_MASK, SF_FINGER, SF_N };
 VClass set_class, settable_class;
@@ -312,6 +313,8 @@ std::int64_t float_hash(double v)
     return hash_fix(static_cast<std::int64_t>(x * sign));
 }
 
+int dview_kind(const Object* o);
+
 // hash(w), false (and the type in *bad) for an unhashable one
 bool hash_of(Word w, std::int64_t* out, const char** bad)
 {
@@ -343,7 +346,7 @@ bool hash_of(Word w, std::int64_t* out, const char** bad)
         *out = acc == ~0ull ? 1546275796 : static_cast<std::int64_t>(acc);
         return true;
     }
-    if (is_list_object(o) || is_dict_object(o) || is_set_object(o)) {
+    if (is_list_object(o) || is_dict_object(o) || is_set_object(o) || dview_kind(o) >= 0) {
         *bad = any_type_name(w);
         return false;
     }
@@ -765,6 +768,54 @@ std::string set_text(Object* s)
     });
     return out + "}";
 }
+
+// -- dict views: keys(), values() and items() of a dict of dynamic code --------------------
+// An object of one word, the dict: its len, `in` and repr (dict_keys(['a'])) read the dict as it
+// is now; a `for` over it walks a snapshot, as one over the dict does.
+
+VClass dview_class[3];
+const char* const dview_names[3] = {"dict_keys", "dict_values", "dict_items"};
+
+int dview_kind(const Object* o)
+{
+    for (int k = 0; k < 3; k++)
+        if (o->type == &dview_class[k].gctype)
+            return k;
+    return -1;
+}
+bool is_dview(Word w) { return any_kind(w) == A_OBJ && dview_kind(w.p) >= 0; }
+
+Word new_dview(Word dict, int kind)
+{
+    Object* o = new_words(dview_class[kind], dview_names[kind], 1, 0);
+    fields_of(o)[0] = dict;
+    return wp(o);
+}
+
+// the view's keys, values or (key, value) tuples, as a list
+Word dview_list(Object* v)
+{
+    const Word d = fields_of(v)[0];
+    const int kind = dview_kind(v);
+    if (is_dict_a(d))
+        return dict_a_list(d, kind);
+    list<Word> out;
+    for (auto [k, x] : dict<str, Word>::of_object(static_cast<VDictS*>(d.p)).items()) {
+        if (kind == 0)
+            out.append(of_str(k));
+        else if (kind == 1)
+            out.append(x);
+        else {
+            Object* t = new_tuple(2);
+            fields_of(t)[0] = of_str(k);
+            fields_of(t)[1] = x;
+            out.append(wp(t));
+        }
+    }
+    return wp(out.object());
+}
+
+std::string dview_text(Object* v) { return std::string(dview_names[dview_kind(v)]) + "(" + any_text(dview_list(v), false) + ")"; }
 
 // what type t is called in a TypeError
 std::string type_text(const Image* im, std::uint32_t t)
@@ -1241,6 +1292,8 @@ bool dyn_compare(DOp op, Word a, Word b)
     snakehead::dyn::compare_error(op, x, y);
 }
 
+Word dyn_getitem(Word v, Word key);
+
 bool dyn_contains(Word c, Word x)
 {
     snakehead::Any cc = to_any(c), xx = to_any(x);
@@ -1273,6 +1326,17 @@ bool dyn_contains(Word c, Word x)
         return dict_a(c).contains(AnyKey{x});
     if (is_set(c))
         return set_has(c.p, x);
+    if (is_dview(c)) {   // a key; a value; a (key, value) pair
+        const Word d = fields_of(c.p)[0];
+        switch (dview_kind(c.p)) {
+        case 0: return dyn_contains(d, x);
+        case 1: return dyn_contains(dview_list(c.p), x);
+        default:
+            if (!is_tuple_w(x) || tuple_size(x.p) != 2 || !dyn_contains(d, fields_of(x.p)[0]))
+                return false;
+            return any_equal(dyn_getitem(d, fields_of(x.p)[0]), fields_of(x.p)[1]);
+        }
+    }
     if (any_kind(c) == A_OBJ && is_dict_s(c.p)) {
         if (any_kind(x) != A_OBJ || x.p->type != &StrObject::gc_type)
             return false;
@@ -1465,6 +1529,8 @@ std::int64_t dyn_len(Word v)
         return dict_a(v).size().value();
     if (is_set(v))
         return set_used(v.p);
+    if (is_dview(v))
+        return dyn_len(fields_of(v.p)[0]);
     Word out;
     if (dunder(v, "__len__", nullptr, 0, &out))
         return index_of(out);
@@ -1837,11 +1903,11 @@ Word dyn_callmethod(Word* args, std::uint32_t n, std::string_view spec)
         if (name == "setdefault" && (n == 2 || n == 3))
             return d.setdefault(AnyKey{args[1]}, n == 3 ? args[2] : wp(nullptr));
         if (name == "keys" && n == 1)
-            return dict_a_list(v, 0);
+            return new_dview(v, 0);
         if (name == "values" && n == 1)
-            return dict_a_list(v, 1);
+            return new_dview(v, 1);
         if (name == "items" && n == 1)
-            return dict_a_list(v, 2);
+            return new_dview(v, 2);
         if (name == "clear" && n == 1) {
             d.clear();
             return wp(nullptr);
@@ -1890,25 +1956,10 @@ Word dyn_callmethod(Word* args, std::uint32_t n, std::string_view spec)
             return n == 3 ? d.pop(key_of(args[1]), args[2]) : d.pop(key_of(args[1]));
         if (name == "setdefault" && (n == 2 || n == 3))
             return d.setdefault(key_of(args[1]), n == 3 ? args[2] : wp(nullptr));
-        if ((name == "keys" || name == "values") && n == 1) {
-            list<Word> out_l;
-            if (name == "keys")
-                for (const str& k : d.keys())
-                    out_l.append(of_str(k));
-            else
-                for (const Word& x : d.values())
-                    out_l.append(x);
-            return wp(out_l.object());
-        }
-        if (name == "items" && n == 1) {   // a list of (key, value) tuples
-            list<Word> out_l;
-            for (auto [k, x] : d.items()) {
-                Object* t = new_tuple(2);
-                fields_of(t)[0] = of_str(k);
-                fields_of(t)[1] = x;
-                out_l.append(wp(t));
-            }
-            return wp(out_l.object());
+        if (name == "keys" || name == "values" || name == "items") {
+            if (n != 1)
+                throw_text<TypeError>("dict." + std::string(name) + "() takes no arguments (" + std::to_string(n - 1) + " given)");
+            return new_dview(v, name == "keys" ? 0 : name == "values" ? 1 : 2);
         }
         if (name == "clear" && n == 1) {
             d.clear();
@@ -2047,6 +2098,8 @@ Word dyn_aslist(Word v)
         return dict_a_list(v, 0);
     if (is_set(v))
         return set_list(v.p);
+    if (is_dview(v))
+        return dview_list(v.p);
     if (k == A_OBJ && is_dict_s(v.p)) {
         list<Word> out;
         for (const str& key : dict<str, Word>::of_object(static_cast<VDictS*>(v.p)).keys())
@@ -2072,7 +2125,7 @@ Word dyn_unpack(Word v, std::string_view count)
         return v;
     const AnyKind k = any_kind(v);
     const bool iterable = k == A_OBJ && (is_list_object(v.p) || is_tuple_object(v.p) || is_gen(v) || is_dyniter(v) || is_range(v)
-                                         || v.p->type == &StrObject::gc_type || is_dict_s(v.p) || is_dict_a(v) || is_set(v));
+                                         || v.p->type == &StrObject::gc_type || is_dict_s(v.p) || is_dict_a(v) || is_set(v) || is_dview(v));
     if (!iterable)
         throw_text<TypeError>(std::string("cannot unpack non-iterable ") + any_type_name(v) + " object");
     Object* o = new_tuple(static_cast<std::uint32_t>(n));
@@ -2428,6 +2481,18 @@ Word dyn_builtin(std::string_view spec, Word* x, std::uint32_t n)
         if (npos == 3)
             return x[2];
         snakehead::dyn::attribute_error(to_any(x[0]), attr);
+    }
+    // a local of dynamic code before its first assignment: a word no Any is (Dynamic.local_declaration)
+    if (name == "unbound") {
+        Word w;
+        w.u = UNBOUND;
+        return w;
+    }
+    if (name == "bound") {   // a read that may come before the assignment
+        if (x[0].u == UNBOUND)
+            throw_text<UnboundLocalError>("cannot access local variable '" + std::string(as_str(x[1]).view())
+                                          + "' where it is not associated with a value");
+        return x[0];
     }
     if (name == "set_of" || name == "set_ofc") {   // {a, b, ...}: each added in turn
         Object* s = new_set();

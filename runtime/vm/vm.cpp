@@ -72,6 +72,8 @@ bool is_set_object(const Object* o);
 std::string set_text(Object* s);
 bool sets_equal(Object* a, Object* b);
 std::int64_t set_used(Object* s);
+int dview_kind(const Object* o);
+std::string dview_text(Object* v);
 }  // namespace
 using VDictA = DictObject<AnyKey, Word>;
 
@@ -388,7 +390,7 @@ struct BuiltinExc {
 const BuiltinExc builtin_excs[] = {
     SH_EXC(BaseException) SH_EXC(Exception) SH_EXC(ArithmeticError) SH_EXC(OverflowError)
     SH_EXC(ZeroDivisionError) SH_EXC(AssertionError) SH_EXC(AttributeError) SH_EXC(LookupError)
-    SH_EXC(IndexError) SH_EXC(KeyError) SH_EXC(NameError) SH_EXC(OSError) SH_EXC(RuntimeError)
+    SH_EXC(IndexError) SH_EXC(KeyError) SH_EXC(NameError) SH_EXC(UnboundLocalError) SH_EXC(OSError) SH_EXC(RuntimeError)
     SH_EXC(NotImplementedError) SH_EXC(RecursionError) SH_EXC(StopIteration) SH_EXC(TypeError)
     SH_EXC(ValueError) SH_EXC(MemoryError) SH_EXC(GeneratorExit) SH_EXC(KeyboardInterrupt) SH_EXC(SystemExit)
 };
@@ -1078,6 +1080,8 @@ std::string any_text(Word w, bool as_str_)
     }
     if (is_set_object(o))
         return set_text(o);
+    if (dview_kind(o) >= 0)
+        return dview_text(o);
     if (o->type == &VDictA::gc_type) {
         std::string s = "{";
         bool first = true;
@@ -1202,6 +1206,8 @@ bool any_truth(Word w)
         return dict<AnyKey, Word>::of_object(static_cast<VDictA*>(w.p)).size() != 0;
     if (is_set_object(w.p))
         return set_used(w.p) != 0;
+    if (dview_kind(w.p) >= 0)
+        return any_truth(fields_of(w.p)[0]);
     if (w.p->type == &VDictI::gc_type)
         return dict<Int, Word>::of_object(static_cast<VDictI*>(w.p)).size() != 0;
     return true;

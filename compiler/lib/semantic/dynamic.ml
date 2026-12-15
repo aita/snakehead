@@ -18,8 +18,8 @@
      the body, so that a typed iterable (a range) still runs typed;
    - in a class's __init__, `self.x = v`, the first for each x the class does not annotate:
      `self.x: Any = v`.
-   A variable read before it is assigned holds None, where CPython raises UnboundLocalError or
-   NameError. *)
+   A local read before it is assigned raises UnboundLocalError, as in CPython (local_declaration);
+   a module variable read before it is assigned holds None, where CPython raises NameError. *)
 open Syntax
 module A = Ast
 
@@ -120,6 +120,13 @@ let to_declare ~params body =
   List.filter (fun n -> not (List.mem n sc.kept)) sc.assigned
 
 let declaration loc n = { A.s = A.AnnAssign (A.mk (A.Name n) loc, any_ann loc, Some (none loc), true); sloc = loc }
+
+(* A local's: its value "unbound" (a word no Any is), so that a read before an assignment raises
+   UnboundLocalError as in CPython: Defassign finds the reads that may come first, and the VM
+   checks those *)
+let unbound_name = "<unbound>"
+let local_declaration loc n =
+  { A.s = A.AnnAssign (A.mk (A.Name n) loc, any_ann loc, Some (A.mk (A.Name unbound_name) loc), true); sloc = loc }
 
 (* A for loop's targets through hidden names: `for x in it` is `for _dyn_x_L_C in it: x =
    _dyn_x_L_C; ...`, when x is one of [declared]. *)
@@ -238,7 +245,7 @@ let rec func ~is_method ~class_fields (f : A.funcdef) : A.funcdef =
   let body = if is_method && f.fname = "__init__" then fields class_fields body else body in
   let decls = List.map (fun n ->
       let loc = match f.body with s :: _ -> s.sloc | [] -> A.no_loc in
-      declaration loc n) declared in
+      local_declaration loc n) declared in
   { f with fargs; returns; body = decls @ body }
 
 (* the functions and classes inside a block *)
