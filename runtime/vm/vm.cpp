@@ -1198,6 +1198,14 @@ std::size_t register_slots() { return SNAKEHEAD_VM_REGISTERS; }
 
 // -- the interpreter -------------------------------------------------------------------------
 
+// Dispatch by computed goto (GCC's and Clang's labels as values) unless SNAKEHEAD_VM_SWITCH asks
+// for the plain switch.
+#if !defined(SNAKEHEAD_VM_SWITCH) && defined(__GNUC__)
+#define SNAKEHEAD_VM_GOTO 1
+#else
+#define SNAKEHEAD_VM_GOTO 0
+#endif
+
 namespace {
 
 [[noreturn]] void vm_fatal(const char* what) { fatal(Fatal::host_contract, what); }
@@ -1237,81 +1245,122 @@ LoopEnd dispatch(int stop)
     const std::uint32_t* ip = fr->ip;
     Word* R = fr->base;
     const Image* im = fr->fn->image;
+#if SNAKEHEAD_VM_GOTO
+    static void* const jump_table[] = {
+#define OP(name) &&L_##name,
+#include "opcodes.def"
+#undef OP
+    };
+#endif
     for (;;) {
         fr->ip = ip;
         const std::uint32_t ins = *ip++;
         const std::uint32_t a = opA(ins);
+#if SNAKEHEAD_VM_GOTO
+        // each instruction's code by its address, not by the switch (on the RP2040 GCC compiles
+        // the switch to a call of a helper, __gnu_thumb1_case_si, at every instruction)
+        if ((ins & 0xff) >= op_count) [[unlikely]]
+            goto L_bad;
+        goto *jump_table[ins & 0xff];
+#endif
         switch (static_cast<Op>(ins & 0xff)) {
-        case NOP: break;
-        case MOV: R[a] = R[opB(ins)]; break;
-        case LOADK: R[a] = im->consts[opBx(ins)]; break;
-        case LOADI: R[a] = wi(opsBx(ins)); break;
-        case LOADNIL: R[a].u = 0; break;
-        case LOADB: R[a] = wi(opB(ins)); break;
-        case GETG: R[a] = *im->globals[opBx(ins)]; break;
-        case SETG: *im->globals[opBx(ins)] = R[a]; break;
-        case ADDI: R[a] = wi((Int(R[opB(ins)].i) + Int(R[opC(ins)].i)).value()); break;
-        case SUBI: R[a] = wi((Int(R[opB(ins)].i) - Int(R[opC(ins)].i)).value()); break;
-        case MULI: R[a] = wi((Int(R[opB(ins)].i) * Int(R[opC(ins)].i)).value()); break;
-        case FDIVI: R[a] = wi(floordiv(Int(R[opB(ins)].i), Int(R[opC(ins)].i)).value()); break;
-        case MODI: R[a] = wi((Int(R[opB(ins)].i) % Int(R[opC(ins)].i)).value()); break;
-        case POWI: R[a] = wi(ipow(Int(R[opB(ins)].i), Int(R[opC(ins)].i)).value()); break;
-        case BAND: R[a] = wi(R[opB(ins)].i & R[opC(ins)].i); break;
-        case BOR: R[a] = wi(R[opB(ins)].i | R[opC(ins)].i); break;
-        case BXOR: R[a] = wi(R[opB(ins)].i ^ R[opC(ins)].i); break;
-        case SHL: R[a] = wi(lshift(Int(R[opB(ins)].i), Int(R[opC(ins)].i)).value()); break;
-        case SHR: R[a] = wi(rshift(Int(R[opB(ins)].i), Int(R[opC(ins)].i)).value()); break;
-        case NEGI: R[a] = wi((-Int(R[opB(ins)].i)).value()); break;
-        case INVI: R[a] = wi(~R[opB(ins)].i); break;
-        case ADDF: R[a] = wf(R[opB(ins)].f + R[opC(ins)].f); break;
-        case SUBF: R[a] = wf(R[opB(ins)].f - R[opC(ins)].f); break;
-        case MULF: R[a] = wf(R[opB(ins)].f * R[opC(ins)].f); break;
-        case DIVF: R[a] = wf(div(R[opB(ins)].f, R[opC(ins)].f)); break;
-        case FDIVF: R[a] = wf(floordiv(R[opB(ins)].f, R[opC(ins)].f)); break;
-        case MODF: R[a] = wf(mod(R[opB(ins)].f, R[opC(ins)].f)); break;
-        case POWF: R[a] = wf(fpow(R[opB(ins)].f, R[opC(ins)].f)); break;
-        case NEGF: R[a] = wf(-R[opB(ins)].f); break;
-        case I2F: R[a] = wf(static_cast<double>(R[opB(ins)].i)); break;
-        case DIVI: R[a] = wf(truediv(Int(R[opB(ins)].i), Int(R[opC(ins)].i))); break;
-        case EQI: R[a] = wi(R[opB(ins)].i == R[opC(ins)].i); break;
-        case NEI: R[a] = wi(R[opB(ins)].i != R[opC(ins)].i); break;
-        case LTI: R[a] = wi(R[opB(ins)].i < R[opC(ins)].i); break;
-        case LEI: R[a] = wi(R[opB(ins)].i <= R[opC(ins)].i); break;
-        case GTI: R[a] = wi(R[opB(ins)].i > R[opC(ins)].i); break;
-        case GEI: R[a] = wi(R[opB(ins)].i >= R[opC(ins)].i); break;
-        case EQF: R[a] = wi(R[opB(ins)].f == R[opC(ins)].f); break;
-        case NEF: R[a] = wi(R[opB(ins)].f != R[opC(ins)].f); break;
-        case LTF: R[a] = wi(R[opB(ins)].f < R[opC(ins)].f); break;
-        case LEF: R[a] = wi(R[opB(ins)].f <= R[opC(ins)].f); break;
-        case GTF: R[a] = wi(R[opB(ins)].f > R[opC(ins)].f); break;
-        case GEF: R[a] = wi(R[opB(ins)].f >= R[opC(ins)].f); break;
-        case EQS: R[a] = wi(as_str(R[opB(ins)]) == as_str(R[opC(ins)])); break;
-        case NES: R[a] = wi(!(as_str(R[opB(ins)]) == as_str(R[opC(ins)]))); break;
-        case LTS: R[a] = wi(as_str(R[opB(ins)]) < as_str(R[opC(ins)])); break;
-        case LES: R[a] = wi(as_str(R[opB(ins)]) <= as_str(R[opC(ins)])); break;
-        case GTS: R[a] = wi(as_str(R[opC(ins)]) < as_str(R[opB(ins)])); break;
-        case GES: R[a] = wi(as_str(R[opC(ins)]) <= as_str(R[opB(ins)])); break;
-        case EQT: R[a] = wi(equal(R[opB(ins)], R[opC(ins)], im, *ip++)); break;
-        case IS: R[a] = wi(R[opB(ins)].u == R[opC(ins)].u); break;
-        case NOT: R[a] = wi(R[opB(ins)].i == 0); break;
-        case JMP: ip += opsBx(ins); break;
-        case LOOP:
+        case NOP: L_NOP: break;
+        case MOV: L_MOV: R[a] = R[opB(ins)]; break;
+        case LOADK: L_LOADK: R[a] = im->consts[opBx(ins)]; break;
+        case LOADI: L_LOADI: R[a] = wi(opsBx(ins)); break;
+        case LOADNIL: L_LOADNIL: R[a].u = 0; break;
+        case LOADB: L_LOADB: R[a] = wi(opB(ins)); break;
+        case GETG: L_GETG: R[a] = *im->globals[opBx(ins)]; break;
+        case SETG: L_SETG: *im->globals[opBx(ins)] = R[a]; break;
+        case ADDI: L_ADDI: R[a] = wi((Int(R[opB(ins)].i) + Int(R[opC(ins)].i)).value()); break;
+        case SUBI: L_SUBI: R[a] = wi((Int(R[opB(ins)].i) - Int(R[opC(ins)].i)).value()); break;
+        case MULI: L_MULI: R[a] = wi((Int(R[opB(ins)].i) * Int(R[opC(ins)].i)).value()); break;
+        case FDIVI: L_FDIVI: R[a] = wi(floordiv(Int(R[opB(ins)].i), Int(R[opC(ins)].i)).value()); break;
+        case MODI: L_MODI: R[a] = wi((Int(R[opB(ins)].i) % Int(R[opC(ins)].i)).value()); break;
+        case POWI: L_POWI: R[a] = wi(ipow(Int(R[opB(ins)].i), Int(R[opC(ins)].i)).value()); break;
+        case BAND: L_BAND: R[a] = wi(R[opB(ins)].i & R[opC(ins)].i); break;
+        case BOR: L_BOR: R[a] = wi(R[opB(ins)].i | R[opC(ins)].i); break;
+        case BXOR: L_BXOR: R[a] = wi(R[opB(ins)].i ^ R[opC(ins)].i); break;
+        case SHL: L_SHL: R[a] = wi(lshift(Int(R[opB(ins)].i), Int(R[opC(ins)].i)).value()); break;
+        case SHR: L_SHR: R[a] = wi(rshift(Int(R[opB(ins)].i), Int(R[opC(ins)].i)).value()); break;
+        case NEGI: L_NEGI: R[a] = wi((-Int(R[opB(ins)].i)).value()); break;
+        case INVI: L_INVI: R[a] = wi(~R[opB(ins)].i); break;
+        case ADDF: L_ADDF: R[a] = wf(R[opB(ins)].f + R[opC(ins)].f); break;
+        case SUBF: L_SUBF: R[a] = wf(R[opB(ins)].f - R[opC(ins)].f); break;
+        case MULF: L_MULF: R[a] = wf(R[opB(ins)].f * R[opC(ins)].f); break;
+        case DIVF: L_DIVF: R[a] = wf(div(R[opB(ins)].f, R[opC(ins)].f)); break;
+        case FDIVF: L_FDIVF: R[a] = wf(floordiv(R[opB(ins)].f, R[opC(ins)].f)); break;
+        case MODF: L_MODF: R[a] = wf(mod(R[opB(ins)].f, R[opC(ins)].f)); break;
+        case POWF: L_POWF: R[a] = wf(fpow(R[opB(ins)].f, R[opC(ins)].f)); break;
+        case NEGF: L_NEGF: R[a] = wf(-R[opB(ins)].f); break;
+        case I2F: L_I2F: R[a] = wf(static_cast<double>(R[opB(ins)].i)); break;
+        case DIVI: L_DIVI: R[a] = wf(truediv(Int(R[opB(ins)].i), Int(R[opC(ins)].i))); break;
+        case EQI: L_EQI: R[a] = wi(R[opB(ins)].i == R[opC(ins)].i); break;
+        case NEI: L_NEI: R[a] = wi(R[opB(ins)].i != R[opC(ins)].i); break;
+        case LTI: L_LTI: R[a] = wi(R[opB(ins)].i < R[opC(ins)].i); break;
+        case LEI: L_LEI: R[a] = wi(R[opB(ins)].i <= R[opC(ins)].i); break;
+        case GTI: L_GTI: R[a] = wi(R[opB(ins)].i > R[opC(ins)].i); break;
+        case GEI: L_GEI: R[a] = wi(R[opB(ins)].i >= R[opC(ins)].i); break;
+        case EQF: L_EQF: R[a] = wi(R[opB(ins)].f == R[opC(ins)].f); break;
+        case NEF: L_NEF: R[a] = wi(R[opB(ins)].f != R[opC(ins)].f); break;
+        case LTF: L_LTF: R[a] = wi(R[opB(ins)].f < R[opC(ins)].f); break;
+        case LEF: L_LEF: R[a] = wi(R[opB(ins)].f <= R[opC(ins)].f); break;
+        case GTF: L_GTF: R[a] = wi(R[opB(ins)].f > R[opC(ins)].f); break;
+        case GEF: L_GEF: R[a] = wi(R[opB(ins)].f >= R[opC(ins)].f); break;
+        case EQS: L_EQS: R[a] = wi(as_str(R[opB(ins)]) == as_str(R[opC(ins)])); break;
+        case NES: L_NES: R[a] = wi(!(as_str(R[opB(ins)]) == as_str(R[opC(ins)]))); break;
+        case LTS: L_LTS: R[a] = wi(as_str(R[opB(ins)]) < as_str(R[opC(ins)])); break;
+        case LES: L_LES: R[a] = wi(as_str(R[opB(ins)]) <= as_str(R[opC(ins)])); break;
+        case GTS: L_GTS: R[a] = wi(as_str(R[opC(ins)]) < as_str(R[opB(ins)])); break;
+        case GES: L_GES: R[a] = wi(as_str(R[opC(ins)]) <= as_str(R[opB(ins)])); break;
+        case EQT: L_EQT: R[a] = wi(equal(R[opB(ins)], R[opC(ins)], im, *ip++)); break;
+        case IS: L_IS: R[a] = wi(R[opB(ins)].u == R[opC(ins)].u); break;
+        case NOT: L_NOT: R[a] = wi(R[opB(ins)].i == 0); break;
+        case JMP: L_JMP: ip += opsBx(ins); break;
+        case JFEQI: L_JFEQI: { const std::int32_t off = static_cast<std::int32_t>(*ip++); if (!(R[a].i == R[opB(ins)].i)) ip += off; break; }
+        case JFEQF: L_JFEQF: { const std::int32_t off = static_cast<std::int32_t>(*ip++); if (!(R[a].f == R[opB(ins)].f)) ip += off; break; }
+        case JFNEI: L_JFNEI: { const std::int32_t off = static_cast<std::int32_t>(*ip++); if (!(R[a].i != R[opB(ins)].i)) ip += off; break; }
+        case JFNEF: L_JFNEF: { const std::int32_t off = static_cast<std::int32_t>(*ip++); if (!(R[a].f != R[opB(ins)].f)) ip += off; break; }
+        case JFLTI: L_JFLTI: { const std::int32_t off = static_cast<std::int32_t>(*ip++); if (!(R[a].i < R[opB(ins)].i)) ip += off; break; }
+        case JFLTF: L_JFLTF: { const std::int32_t off = static_cast<std::int32_t>(*ip++); if (!(R[a].f < R[opB(ins)].f)) ip += off; break; }
+        case JFLEI: L_JFLEI: { const std::int32_t off = static_cast<std::int32_t>(*ip++); if (!(R[a].i <= R[opB(ins)].i)) ip += off; break; }
+        case JFLEF: L_JFLEF: { const std::int32_t off = static_cast<std::int32_t>(*ip++); if (!(R[a].f <= R[opB(ins)].f)) ip += off; break; }
+        case JFGTI: L_JFGTI: { const std::int32_t off = static_cast<std::int32_t>(*ip++); if (!(R[a].i > R[opB(ins)].i)) ip += off; break; }
+        case JFGTF: L_JFGTF: { const std::int32_t off = static_cast<std::int32_t>(*ip++); if (!(R[a].f > R[opB(ins)].f)) ip += off; break; }
+        case JFGEI: L_JFGEI: { const std::int32_t off = static_cast<std::int32_t>(*ip++); if (!(R[a].i >= R[opB(ins)].i)) ip += off; break; }
+        case JFGEF: L_JFGEF: { const std::int32_t off = static_cast<std::int32_t>(*ip++); if (!(R[a].f >= R[opB(ins)].f)) ip += off; break; }
+        case FORLT: L_FORLT:
+        case FORGT: L_FORGT: {
+            // a range() loop's step and back edge (with LOOP's check for an interrupt)
+            const std::int32_t off = static_cast<std::int32_t>(*ip++);
+            const std::int64_t i = (Int(R[a].i) + Int(R[opC(ins)].i)).value();
+            R[a] = wi(i);
+            if ((ins & 0xff) == FORLT ? i < R[opB(ins)].i : i > R[opB(ins)].i) {
+                ++loop_count;
+                ip += off;
+                if (snakehead::detail::interrupt_state.load(std::memory_order_relaxed) != 0) [[unlikely]]
+                    if (!snakehead::detail::safepoint_slow())
+                        return {false, {}};
+            }
+            break;
+        }
+        case LOOP: L_LOOP:
             ++loop_count;
             ip += opsBx(ins);
             if (snakehead::detail::interrupt_state.load(std::memory_order_relaxed) != 0) [[unlikely]]
                 if (!snakehead::detail::safepoint_slow())
                     return {false, {}};
             break;
-        case JT:
+        case JT: L_JT:
             if (R[a].i != 0)
                 ip += opsBx(ins);
             break;
-        case JF:
+        case JF: L_JF:
             if (R[a].i == 0)
                 ip += opsBx(ins);
             break;
-        case CALL:
-        case CALLV: {
+        case CALL: L_CALL:
+        case CALLV: L_CALLV: {
             const std::uint32_t w = *ip++;
             const Func* f = (ins & 0xff) == CALL ? im->funcrefs[w] : class_of(R[a].p)->vtable[w];
             fr->ip = ip;
@@ -1323,7 +1372,7 @@ LoopEnd dispatch(int stop)
             im = f->image;
             break;
         }
-        case CMPIF: {
+        case CMPIF: L_CMPIF: {
             // an int R[B] against a float R[C], exactly (C swapped: the float first): W is
             // 0 ==, 1 !=, 2 <, 3 <=, 4 >, 5 >= as written; bit 3: the float is on the left
             const std::uint32_t w = *ip++;
@@ -1343,7 +1392,7 @@ LoopEnd dispatch(int stop)
             R[a] = wi(r);
             break;
         }
-        case NOTNONE:
+        case NOTNONE: L_NOTNONE:
             // a field narrowed by `is not None`, None again by now: CPython's error for the use
             if (R[a].p == nullptr) {
                 static std::string text;   // (a fault leaves by a jump: nothing to destroy)
@@ -1360,7 +1409,7 @@ LoopEnd dispatch(int stop)
             }
             ip++;
             break;
-        case FUNC: {
+        case FUNC: L_FUNC: {
             // R[A] = the function W with the captures R[B], ..., R[B+C-1]
             const Func* f = im->funcrefs[*ip++];
             const std::uint32_t b = opB(ins), n = opC(ins);
@@ -1370,8 +1419,8 @@ LoopEnd dispatch(int stop)
             R[a] = wp(o);
             break;
         }
-        case BIND:
-        case BINDV: {
+        case BIND: L_BIND:
+        case BINDV: L_BINDV: {
             // R[A] = R[B].m: the method W (BINDV: its vtable slot W) bound to the object
             const std::uint32_t w = *ip++;
             Object* self = R[opB(ins)].p;
@@ -1379,7 +1428,7 @@ LoopEnd dispatch(int stop)
             R[a] = wp(new_fn(f, self, 0));
             break;
         }
-        case CALLF: {
+        case CALLF: L_CALLF: {
             // R[A] = R[A](R[A+1], ..., R[A+B])
             auto* o = static_cast<FnObj*>(R[a].p);
             const Func* f = o->fn;
@@ -1399,7 +1448,7 @@ LoopEnd dispatch(int stop)
             im = f->image;
             break;
         }
-        case CALLN: {
+        case CALLN: L_CALLN: {
             const std::uint32_t w = *ip++;
             Word out;
             out.u = 0;
@@ -1409,8 +1458,8 @@ LoopEnd dispatch(int stop)
             R[a] = out;
             break;
         }
-        case RET:
-        case RET0: {
+        case RET: L_RET:
+        case RET0: L_RET0: {
             Word v;
             v.u = 0;
             if ((ins & 0xff) == RET)
@@ -1443,7 +1492,7 @@ LoopEnd dispatch(int stop)
             }
             break;
         }
-        case GEN: {
+        case GEN: L_GEN: {
             // a generator function's call: its frame (the arguments) into a new generator, the
             // call's result; the body runs when it is resumed
             GenObj* g = new_gen(fr->fn);
@@ -1461,7 +1510,7 @@ LoopEnd dispatch(int stop)
             R[ret] = wp(g);
             break;
         }
-        case YIELD: {
+        case YIELD: L_YIELD: {
             GenObj* g = fr->gen;
             if (g == nullptr)
                 vm_fatal("the register VM met a yield outside a generator");
@@ -1496,7 +1545,7 @@ LoopEnd dispatch(int stop)
                 R[ret + 1] = wi(0);
             break;
         }
-        case RESUME: {
+        case RESUME: L_RESUME: {
             const auto mode = static_cast<ResumeMode>(*ip++);
             auto* g = static_cast<GenObj*>(R[opB(ins)].p);
             const Word sent = R[opC(ins)];
@@ -1551,14 +1600,14 @@ LoopEnd dispatch(int stop)
             }
             break;
         }
-        case NEW: {
+        case NEW: L_NEW: {
             const ClassRef& c = im->classrefs[opBx(ins)];
             R[a] = wp(new_object(c.vc));
             break;
         }
-        case GETF: R[a] = fields_of(R[opB(ins)].p)[opC(ins)]; break;
-        case SETF: fields_of(R[a].p)[opB(ins)] = R[opC(ins)]; break;
-        case NEWLIST: {
+        case GETF: L_GETF: R[a] = fields_of(R[opB(ins)].p)[opC(ins)]; break;
+        case SETF: L_SETF: fields_of(R[a].p)[opB(ins)] = R[opC(ins)]; break;
+        case NEWLIST: L_NEWLIST: {
             Object* l = new_list(*ip++);
             const std::uint32_t b = opB(ins), n = opC(ins);
             for (std::uint32_t i = 0; i < n; i++)
@@ -1567,17 +1616,17 @@ LoopEnd dispatch(int stop)
             break;
         }
 #define SH_LIST_OPS(SUFFIX, T)                                                                         \
-    case LGET##SUFFIX: R[a] = to_w(list_at<T>(R[opB(ins)].p)[Int(R[opC(ins)].i)]); break;            \
-    case LSET##SUFFIX: list_at<T>(R[a].p).store(Int(R[opB(ins)].i)) = from_w<T>(R[opC(ins)]); break; \
-    case LAPPEND##SUFFIX: list_at<T>(R[a].p).append(from_w<T>(R[opB(ins)])); break;
+    case LGET##SUFFIX: L_LGET##SUFFIX: R[a] = to_w(list_at<T>(R[opB(ins)].p)[Int(R[opC(ins)].i)]); break; \
+    case LSET##SUFFIX: L_LSET##SUFFIX: list_at<T>(R[a].p).store(Int(R[opB(ins)].i)) = from_w<T>(R[opC(ins)]); break; \
+    case LAPPEND##SUFFIX: L_LAPPEND##SUFFIX: list_at<T>(R[a].p).append(from_w<T>(R[opB(ins)])); break;
         SH_LIST_OPS(, Word)
         SH_LIST_OPS(I, Int)
         SH_LIST_OPS(F, double)
         SH_LIST_OPS(B, bool)
         SH_LIST_OPS(R, Object*)
 #undef SH_LIST_OPS
-        case LLEN: R[a] = wi(list_size(R[opB(ins)].p)); break;
-        case LIN: {
+        case LLEN: L_LLEN: R[a] = wi(list_size(R[opB(ins)].p)); break;
+        case LIN: L_LIN: {
             const std::uint32_t t = *ip++;
             const Word x = R[opB(ins)];
             R[a] = wi(visit_list(R[opC(ins)].p, [&](auto l) {
@@ -1588,21 +1637,21 @@ LoopEnd dispatch(int stop)
             }));
             break;
         }
-        case LSLICE:
+        case LSLICE: L_LSLICE:
             R[a] = wp(visit_list(R[opB(ins)].p, [&](auto l) -> Object* {
                 return l.slice(Int(R[opC(ins)].i), Int(R[opC(ins) + 1].i)).object();
             }));
             break;
-        case NEWDICT:
+        case NEWDICT: L_NEWDICT:
             R[a] = opB(ins) == 1 ? wp(dict<str, Word>().object()) : wp(dict<Int, Word>().object());
             break;
-        case DGET: {
+        case DGET: L_DGET: {
             Object* d = R[opB(ins)].p;
             R[a] = is_dict_s(d) ? dict<str, Word>::of_object(static_cast<VDictS*>(d))[as_str(R[opC(ins)])]
                                 : dict<Int, Word>::of_object(static_cast<VDictI*>(d))[Int(R[opC(ins)].i)];
             break;
         }
-        case DSET: {
+        case DSET: L_DSET: {
             Object* d = R[a].p;
             if (is_dict_s(d))
                 dict<str, Word>::of_object(static_cast<VDictS*>(d)).set(as_str(R[opB(ins)]), R[opC(ins)]);
@@ -1610,19 +1659,19 @@ LoopEnd dispatch(int stop)
                 dict<Int, Word>::of_object(static_cast<VDictI*>(d)).set(Int(R[opB(ins)].i), R[opC(ins)]);
             break;
         }
-        case DIN: {
+        case DIN: L_DIN: {
             Object* d = R[opC(ins)].p;
             R[a] = wi(is_dict_s(d) ? dict<str, Word>::of_object(static_cast<VDictS*>(d)).contains(as_str(R[opB(ins)]))
                                    : dict<Int, Word>::of_object(static_cast<VDictI*>(d)).contains(Int(R[opB(ins)].i)));
             break;
         }
-        case DLEN: {
+        case DLEN: L_DLEN: {
             Object* d = R[opB(ins)].p;
             R[a] = wi(is_dict_s(d) ? dict<str, Word>::of_object(static_cast<VDictS*>(d)).size().value()
                                    : dict<Int, Word>::of_object(static_cast<VDictI*>(d)).size().value());
             break;
         }
-        case DDEL: {
+        case DDEL: L_DDEL: {
             Object* d = R[a].p;
             if (is_dict_s(d))
                 dict<str, Word>::of_object(static_cast<VDictS*>(d)).erase(as_str(R[opB(ins)]));
@@ -1630,9 +1679,9 @@ LoopEnd dispatch(int stop)
                 dict<Int, Word>::of_object(static_cast<VDictI*>(d)).erase(Int(R[opB(ins)].i));
             break;
         }
-        case DKEYS:
-        case DVALUES:
-        case DITEMS: {
+        case DKEYS: L_DKEYS:
+        case DVALUES: L_DVALUES:
+        case DITEMS: L_DITEMS: {
             Object* d = R[opB(ins)].p;
             const Op op = static_cast<Op>(ins & 0xff);
             Object* l = new_list(op == DITEMS ? K_R : opC(ins));
@@ -1658,7 +1707,7 @@ LoopEnd dispatch(int stop)
             }
             break;
         }
-        case NEWTUP: {
+        case NEWTUP: L_NEWTUP: {
             const std::uint32_t b = opB(ins), n = opC(ins);
             Object* t = new_tuple(n);
             for (std::uint32_t i = 0; i < n; i++)
@@ -1666,14 +1715,14 @@ LoopEnd dispatch(int stop)
             R[a] = wp(t);
             break;
         }
-        case TGET: R[a] = fields_of(R[opB(ins)].p)[opC(ins)]; break;
-        case STRLEN: R[a] = wi(as_str(R[opB(ins)]).size().value()); break;
-        case SGET: R[a] = of_str(as_str(R[opB(ins)])[Int(R[opC(ins)].i)]); break;
-        case CONCAT: R[a] = of_str(as_str(R[opB(ins)]) + as_str(R[opC(ins)])); break;
-        case STRMUL: R[a] = of_str(as_str(R[opB(ins)]) * Int(R[opC(ins)].i)); break;
-        case SLICE: R[a] = of_str(as_str(R[opB(ins)]).slice(Int(R[opC(ins)].i), Int(R[opC(ins) + 1].i))); break;
-        case SIN: R[a] = wi(as_str(R[opC(ins)]).contains(as_str(R[opB(ins)]))); break;
-        case JOIN: {
+        case TGET: L_TGET: R[a] = fields_of(R[opB(ins)].p)[opC(ins)]; break;
+        case STRLEN: L_STRLEN: R[a] = wi(as_str(R[opB(ins)]).size().value()); break;
+        case SGET: L_SGET: R[a] = of_str(as_str(R[opB(ins)])[Int(R[opC(ins)].i)]); break;
+        case CONCAT: L_CONCAT: R[a] = of_str(as_str(R[opB(ins)]) + as_str(R[opC(ins)])); break;
+        case STRMUL: L_STRMUL: R[a] = of_str(as_str(R[opB(ins)]) * Int(R[opC(ins)].i)); break;
+        case SLICE: L_SLICE: R[a] = of_str(as_str(R[opB(ins)]).slice(Int(R[opC(ins)].i), Int(R[opC(ins) + 1].i))); break;
+        case SIN: L_SIN: R[a] = wi(as_str(R[opC(ins)]).contains(as_str(R[opB(ins)]))); break;
+        case JOIN: L_JOIN: {
             std::string s;
             const std::uint32_t b = opB(ins), n = opC(ins);
             for (std::uint32_t i = 0; i < n; i++)
@@ -1681,8 +1730,8 @@ LoopEnd dispatch(int stop)
             R[a] = of_str(str(std::string_view(s)));
             break;
         }
-        case TOSTR:
-        case REPR: {
+        case TOSTR: L_TOSTR:
+        case REPR: L_REPR: {
             const std::uint32_t t = *ip++;
             const bool s = (ins & 0xff) == TOSTR;
             if (s && im->types[t].tag == T_STR) {
@@ -1695,8 +1744,8 @@ LoopEnd dispatch(int stop)
             R[a] = of_str(str(std::string_view(text)));
             break;
         }
-        case FIXED: R[a] = of_str(str(std::string_view(fixed(R[opB(ins)].f, static_cast<int>(opC(ins)))))); break;
-        case PRINT: {
+        case FIXED: L_FIXED: R[a] = of_str(str(std::string_view(fixed(R[opB(ins)].f, static_cast<int>(opC(ins)))))); break;
+        case PRINT: L_PRINT: {
             const std::uint32_t n = opB(ins), flags = opC(ins);
             std::FILE* stream = (flags & 1) != 0 ? stderr : stdout;
             const std::string sep = (flags & 2) != 0 ? as_str_text(R[a + n]) : std::string(" ");
@@ -1715,9 +1764,9 @@ LoopEnd dispatch(int stop)
             }
             break;
         }
-        case TRUTH: R[a] = wi(truth(R[opB(ins)], im, *ip++)); break;
-        case RAISE:
-        case RERAISE: {
+        case TRUTH: L_TRUTH: R[a] = wi(truth(R[opB(ins)], im, *ip++)); break;
+        case RAISE: L_RAISE:
+        case RERAISE: L_RERAISE: {
             auto* e = static_cast<BaseException*>(R[a].p);
             if ((ins & 0xff) == RAISE)
                 snakehead::raise(e);
@@ -1725,7 +1774,7 @@ LoopEnd dispatch(int stop)
                 snakehead::detail::repend(e);
             return {false, {}};
         }
-        case NEWEXC: {
+        case NEWEXC: L_NEWEXC: {
             const ClassRef& c = im->classrefs[*ip++];
             BaseException* e = nullptr;
             if (c.vc != nullptr)
@@ -1742,19 +1791,19 @@ LoopEnd dispatch(int stop)
             R[a] = wp(e);
             break;
         }
-        case EXCSTR: R[a] = of_str(exception_str(static_cast<BaseException*>(R[opB(ins)].p))); break;
-        case F2I: R[a] = wi(to_int(R[opB(ins)].f).value()); break;
-        case PARSEI: R[a] = wi(parse_int(as_str(R[opB(ins)])).value()); break;
-        case PARSEF: R[a] = wf(parse_float(as_str(R[opB(ins)]))); break;
-        case ABSI: R[a] = wi(abs_int(Int(R[opB(ins)].i)).value()); break;
-        case ABSF: R[a] = wf(std::fabs(R[opB(ins)].f)); break;
-        case ISINST: {
+        case EXCSTR: L_EXCSTR: R[a] = of_str(exception_str(static_cast<BaseException*>(R[opB(ins)].p))); break;
+        case F2I: L_F2I: R[a] = wi(to_int(R[opB(ins)].f).value()); break;
+        case PARSEI: L_PARSEI: R[a] = wi(parse_int(as_str(R[opB(ins)])).value()); break;
+        case PARSEF: L_PARSEF: R[a] = wf(parse_float(as_str(R[opB(ins)]))); break;
+        case ABSI: L_ABSI: R[a] = wi(abs_int(Int(R[opB(ins)].i)).value()); break;
+        case ABSF: L_ABSF: R[a] = wf(std::fabs(R[opB(ins)].f)); break;
+        case ISINST: L_ISINST: {
             const ClassRef& c = im->classrefs[*ip++];
             Object* o = R[opB(ins)].p;
             R[a] = wi(o != nullptr && is_instance(o, c.desc));
             break;
         }
-        case ECHO: {
+        case ECHO: L_ECHO: {
             const std::uint32_t t = *ip++;
             const TypeDesc& d = im->types[t];
             if (d.tag == T_NONE || ((d.tag == T_OPT || d.tag == T_CLASS) && R[a].p == nullptr))
@@ -1763,7 +1812,7 @@ LoopEnd dispatch(int stop)
             write_line(stdout, text);
             break;
         }
-        case CHECK:
+        case CHECK: L_CHECK:
             if (R[a].i == 0) {
                 AssertionError* e = make<AssertionError>();
                 if (opC(ins) != 0) {
@@ -1774,8 +1823,8 @@ LoopEnd dispatch(int stop)
                 return {false, {}};
             }
             break;
-        case HALT: return {true, {}};
-        default: vm_fatal("the register VM met an unknown opcode");
+        case HALT: L_HALT: return {true, {}};
+        default: L_bad: vm_fatal("the register VM met an unknown opcode");
         }
     }
 }

@@ -430,7 +430,7 @@ still open point 2.
 
 | Part | Where | Size |
 |---|---|---|
-| Opcode list (128 opcodes) | `runtime/vm/opcodes.def`; the compiler's copy is checked against it by `tests/vm_test.py` | |
+| Opcode list (142 opcodes) | `runtime/vm/opcodes.def`; the compiler's copy is checked against it by `tests/vm_test.py` | |
 | VM: loader, linker, dispatch loop, natives | `runtime/vm/vm.cpp`, `vm.hpp` | ~2,000 lines |
 | Desktop runner | `runtime/vm/shvm_main.cpp`, built by `runtime/vm/build.py` | |
 | Backend: HIR to images | `compiler/lib/vm/vmgen.ml` | ~1,400 lines |
@@ -679,6 +679,42 @@ generators, lambdas in lists, bound methods with an override, recursive inner fu
 and on the POSIX simulator; the REPL transcript keeps a closure across chunks. Text grew by
 6.7 KB on QEMU (320,416 B) and on the Pico (360,344 B), most of it for the `key=` natives.
 
+### 9.6 Speed: fused jumps, counted loops, computed goto
+
+**What is built.**
+
+- **Compare and jump.** `JFLTI A B` + a 32-bit offset word (and `JFEQI`..`JFGEI`, `JFEQF`..`JFGEF`)
+  compares two registers and jumps if the comparison is false. `vmgen`'s `jump_unless` emits one
+  for an `if` or `while` whose test is a comparison of two ints or two floats, in place of a
+  compare into a register followed by `JMPF`.
+- **Counted loops.** `for i in range(a, b, k)` with a constant step tests once before the loop;
+  then `FORLT A B C` (or `FORGT` for a negative step) adds `R[C]` to `R[A]` and jumps back while
+  `R[A] < R[B]`. The backward jump keeps the interrupt check (Ctrl-C) that `JMP` does.
+- **Computed goto.** With GCC or Clang the dispatch loop jumps through a table of label addresses
+  built from `opcodes.def`; `-DSNAKEHEAD_VM_SWITCH` keeps the `switch`. On the Cortex-M0+, GCC
+  compiled the `switch` into a call of `__gnu_thumb1_case_si` at every instruction; the table is
+  now a load and a `mov pc`. An opcode out of range goes to the same "bad opcode" error as before.
+
+**Measurements.** Best of three runs on the desktop (`shvm`, seconds):
+
+| Benchmark | Before | Fused jumps + FORLT | + computed goto | CPython 3.14 |
+|---|---|---|---|---|
+| fib (recursive calls) | 0.061 | 0.059 | 0.056 | 0.074 |
+| gen (generators) | 0.114 | 0.099 | 0.100 | 0.170 |
+| loop (int loops) | 0.072 | 0.064 | 0.069 | 0.153 |
+| sieve (lists) | 0.076 | 0.068 | 0.066 | 0.155 |
+| words (str, dict) | 0.046 | 0.045 | 0.050 | 0.061 |
+
+The fused jumps and `FORLT` save 10 to 15 % on loops. On a desktop x86 the computed goto is
+within noise: its branch predictor already handles the `switch`. Its gain is expected on the
+M0+, which has no branch predictor and no table-branch instruction; QEMU is not cycle-accurate,
+so that is to be measured on hardware (open point 4). Text: Pico 361,168 B (+824 B), QEMU
+321,448 B (+1,032 B).
+
+**Checks.** `tests/vm_test.py` all OK on shvm, on a debug build, on QEMU's Cortex-M3 and on the
+POSIX simulator; the corpus as in section 9.5 (58 compiled, 55 as CPython); the `switch` build
+still compiles.
+
 ## 10. Open points
 
 1. Whether `Any` should be NaN-boxed or keep its two words, measured on the RP2040 (section 4.5).
@@ -697,8 +733,8 @@ and on the POSIX simulator; the REPL transcript keeps a closure across chunks. T
    under it.
 7. The `generator_dropped` order under the mini collector (section 9): one fix would be to clear
    the callee-saved registers between the collections of `close_suspended_generators`'s loop.
-8. The VM's speed: computed-goto dispatch, fused compare-and-jump (`JLTI A B off`), and storing
-   the pc only before an instruction that can raise or call.
+8. The VM's speed (section 9.6): measuring on the RP2040, storing the pc only before an
+   instruction that can raise or call, and keeping hot registers in locals across the loop.
 9. Lists of the fixed-width types (`list[u8]`, `list[i16]`, `list[f32]`): the same scheme as
    section 9.3, with a kind per width, once the VM has the fixed-width types. Dicts with typed
    values.
