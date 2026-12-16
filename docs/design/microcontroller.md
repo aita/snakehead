@@ -808,7 +808,7 @@ a typed module instead). Other modules keep today's checks.
   `Optional` is, a list copied into a `list[T]` element by element; otherwise `TypeError`
   ("expected int, got str"). A display (`[1, "a"]`, `{"k": v}`) with nothing expected holds
   `Any`s; a typed list flowing into an `Any` (`s.split()`) is copied into a `list[Any]`.
-- **The C++ path** (stages 1 and 2 of 5) lowers each `Dyn` to `snakehead::dyn::eval(Op, name,
+- **The C++ path** (stages 1 to 3 of 5) lowers each `Dyn` to `snakehead::dyn::eval(Op, name,
   {operands})` in the shared runtime, its operands boxed (a typed list copied into a
   `list[Any]`, as the VM copies it) and a typed result read back (`as_bool`, `as_int`, ...; an
   unpacking's tuple as the `std::pair` or `std::tuple` the C++ holds), and each `DynTo` to
@@ -828,19 +828,45 @@ a typed module instead). Other modules keep today's checks.
     resizing, merging and pop finger, so they print and iterate in CPython's order; every set
     method and operator), ranges, and `iter`, `next`, `enumerate`, `zip` and `reversed`;
     `sorted(reverse=)`, `min`/`max(default=)`, `sum(start=)`, `divmod`, `round`, `hash`,
-    `tuple`, `set`, `dict`, `isinstance(x, tuple/set/range)`.
+    `tuple`, `set`, `dict`, `isinstance(x, tuple/set/range)`;
+  - stage 3, classes: the compiler writes one `snakehead::dyn::ClassTable` for each class of a
+    dynamic module (`compiler/lib/lower/dyn_tables.ml`), filed when the program starts by an
+    inline variable's initialiser (`register_class`, as `register_exception_str` files an
+    exception's `__str__`): its own fields (each read boxed, written through `to_int` and the
+    rest), its own methods (a function that takes the arguments the runtime bound, converts
+    them, fills an omitted one from its default, calls the member and boxes the result) with
+    their parameters' names, kinds and defaults, its class attributes (the `_dyncls_C__x`
+    module variables), and, on the root of a chain of plain classes, the member `dyn_attrs_`
+    that holds the attributes set after `__init__` (a dict, made at the first). The runtime
+    finds a table by the object's descriptor and walks the bases: `o.x` reads a field, an
+    extra attribute, a method (a bound method object, `<bound method C.m of ...>`) or a class
+    attribute, in CPython's order; `o.x = v` a field or an extra attribute; `o.m(...)` binds the
+    arguments as CPython does (keywords, keyword-only parameters, defaults, and its TypeErrors:
+    `C.m() missing 1 required positional argument: 'k'`, `takes 2 positional arguments but 3
+    were given`, `got an unexpected keyword argument`, `got multiple values for argument`).
+    The operators call the dunder methods: `__add__` ... `__xor__` and their reflected forms,
+    `__iadd__`, `__eq__` ... `__ge__` (with the swapped one, `!=` as `__eq__` negated),
+    `__neg__`, `__pos__`, `__invert__`, `__abs__`, `__len__`, `__bool__`, `__contains__`,
+    `__getitem__`, `__setitem__`, `__delitem__`, `__call__`, `__hash__` (a class with `__eq__`
+    and no `__hash__` is unhashable), `__repr__` and `__str__` (print of a list of objects
+    included: `register_class` sets the repr hook); and `getattr`, `hasattr`, `setattr`,
+    `callable` and `pow` are built in.
   The rest stops: when it compiles, with "... does not compile to C++ yet (snakehead vm runs
   it)" (a function value as an `Any`), else when it runs, with a TypeError "... does not run on
-  the C++ path yet" (a method of a script class, `key=`). Differences from the VM: an iterator
+  the C++ path yet" (`key=`, a method taking a parameter of a class type or `*args`). Differences from the VM: an iterator
   (and a `for` over a list) walks the values its source had when it was made, not the live
   source, and `enumerate`, `zip` and the like build their pairs then. The set table is the
   VM's algorithm written again over `Any` (the VM's is over its own words); the hashes are the
   same functions. A value only dynamic code makes reaches errors.cpp's report of an exception's
   args through a hook its first operation sets, so the VM's image does not link this engine
-  (Pico text +184 B). Stages 3 to 5: classes (name tables of fields and methods, an extras
-  dict); function values and generators; then `tests/vm/cases/dynamic_*.py` through the C++
-  path against CPython (`dynamic_dicts.py` and `dynamic_sets.py` pass there now). Its tests:
-  `tests/cases/dynamic_cpp.py` and `dynamic_cpp_containers.py`, in the corpus test.
+  (Pico text +184 B; the class tables are only in programs that have dynamic classes, so the
+  VM's image is unchanged by stage 3). Stages 4 and 5: function values and generators; then
+  every `tests/vm/cases/dynamic_*.py` through the C++ path against CPython
+  (`dynamic_basics.py`, `dynamic_classes.py`, `dynamic_dicts.py` and `dynamic_sets.py` pass
+  there now; `dynamic_objects.py`, `dynamic_calls.py`, `dynamic_builtins.py`,
+  `dynamic_sequences.py` and `dynamic_generators.py` wait for stage 4). Its tests:
+  `tests/cases/dynamic_cpp.py`, `dynamic_cpp_containers.py` and `dynamic_cpp_classes.py`, in the
+  corpus test.
 
 **Where the operations are.** As the user chose, in the shared runtime:
 
