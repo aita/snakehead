@@ -254,9 +254,9 @@ void tables()
     //          print(k, v, end="; ")
     snakehead::Any tmp_15 = snakehead::dyn::eval(snakehead::dyn::Op(36), "items", {d});
     SNK_CHECK(33);
-    snakehead::Iterator<snakehead::Any>* tmp_16 = snakehead::iter_list(snakehead::dyn::to_list(snakehead::dyn::eval(snakehead::dyn::Op(40),
-                                                                                                                    "",
-                                                                                                                    {tmp_15})));
+    snakehead::Iterator<snakehead::Any>* tmp_16 = snakehead::dyn::iterate(snakehead::dyn::eval(snakehead::dyn::Op(43),
+                                                                                               "",
+                                                                                               {tmp_15}));
     SNK_CHECK(33);
     snakehead::Iterator<snakehead::Any>* generator_1 = tmp_16;
     while (generator_1->next(snk_h_item33_8)) {
@@ -313,9 +313,9 @@ void tables()
     // L42: {w: n for w, n in counts.items() if n > 1}, dict(zip("xy", [1, 2])), counts == {"a": 3, "b": 2, "c": 1})
     snakehead::Any tmp_24 = snakehead::dyn::eval(snakehead::dyn::Op(36), "items", {counts});
     SNK_CHECK(42);
-    snakehead::Iterator<snakehead::Any>* tmp_25 = snakehead::iter_list(snakehead::dyn::to_list(snakehead::dyn::eval(snakehead::dyn::Op(40),
-                                                                                                                    "",
-                                                                                                                    {tmp_24})));
+    snakehead::Iterator<snakehead::Any>* tmp_25 = snakehead::dyn::iterate(snakehead::dyn::eval(snakehead::dyn::Op(43),
+                                                                                               "",
+                                                                                               {tmp_24}));
     SNK_CHECK(42);
     snakehead::Iterator<snakehead::Any>* generator_2 = tmp_25;
     while (generator_2->next(snk_h_item42_28_42_18)) {
@@ -612,9 +612,9 @@ void walks()
     snakehead::Any tmp_12 = snakehead::dyn::eval(snakehead::dyn::Op(49), "zip",
                                                  {tmp_11, snakehead::box(snakehead::str("xy"))});
     SNK_CHECK(76);
-    snakehead::Iterator<snakehead::Any>* tmp_13 = snakehead::iter_list(snakehead::dyn::to_list(snakehead::dyn::eval(snakehead::dyn::Op(40),
-                                                                                                                    "",
-                                                                                                                    {tmp_12})));
+    snakehead::Iterator<snakehead::Any>* tmp_13 = snakehead::dyn::iterate(snakehead::dyn::eval(snakehead::dyn::Op(43),
+                                                                                               "",
+                                                                                               {tmp_12}));
     SNK_CHECK(76);
     snakehead::Iterator<snakehead::Any>* generator_1 = tmp_13;
     while (generator_1->next(snk_h_item76_8)) {
@@ -703,9 +703,9 @@ void walks()
     snakehead::list<snakehead::str> snk_h_comp_89_35;
     snakehead::Any snk_h_v_w_89_35;
     // L89: (w.upper() for w in words), [w for w in words if len(w) == 2])
-    snakehead::Iterator<snakehead::Any>* tmp_32 = snakehead::iter_list(snakehead::dyn::to_list(snakehead::dyn::eval(snakehead::dyn::Op(40),
-                                                                                                                    "",
-                                                                                                                    {words})));
+    snakehead::Iterator<snakehead::Any>* tmp_32 = snakehead::dyn::iterate(snakehead::dyn::eval(snakehead::dyn::Op(43),
+                                                                                               "",
+                                                                                               {words}));
     SNK_CHECK(89);
     snakehead::Iterator<snakehead::Any>* generator_2 = tmp_32;
     while (generator_2->next(snk_h_v_w_89_35)) {
@@ -723,9 +723,9 @@ void walks()
     snakehead::list<snakehead::Any> snk_h_comp_89_63;
     snakehead::Any snk_h_v_w_89_63;
     // L89: [w for w in words if len(w) == 2])
-    snakehead::Iterator<snakehead::Any>* tmp_35 = snakehead::iter_list(snakehead::dyn::to_list(snakehead::dyn::eval(snakehead::dyn::Op(40),
-                                                                                                                    "",
-                                                                                                                    {words})));
+    snakehead::Iterator<snakehead::Any>* tmp_35 = snakehead::dyn::iterate(snakehead::dyn::eval(snakehead::dyn::Op(43),
+                                                                                               "",
+                                                                                               {words}));
     SNK_CHECK(89);
     snakehead::Iterator<snakehead::Any>* generator_3 = tmp_35;
     while (generator_3->next(snk_h_v_w_89_63)) {

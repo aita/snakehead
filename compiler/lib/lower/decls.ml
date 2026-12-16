@@ -141,6 +141,9 @@ let const_fctx () =
     need_result = false; need_returning = false; result_name = ""; returning_name = ""; tail_guard = None;
     self_via = None; frames = Hashtbl.create 1; frame_decls = ref []; framed = false; entries = false }
 
+(* a function value's defaults, boxed into dynamic code (Lexpr.box_value) *)
+let () = Lexpr.lower_default := (fun d -> let _, e = lexpr (const_fctx ()) top_sx d in Some (Cppgen.Emit.expr e))
+
 let default_text (p : param) =
   match p.pdefault with
   | None -> ""
@@ -1431,6 +1434,18 @@ let lower_module ?entry ?runner ?(program_file = "") ?(hand_written_main = false
         seen := (f, name) :: !seen;
         Some (f, name)
       end) closure_funcs);
+  (* the names CPython gives the closures as function values (outer.<locals>.inner) *)
+  let own (f : func) = if f.name = "lambda" then "<lambda>" else f.name in
+  Lexpr.closure_names :=
+    List.map (fun ((c : func), (o : func)) -> (c, o.name ^ ".<locals>." ^ own c)) m.closures
+    @ List.filter_map (fun ((c : func), (k : cls)) ->
+        (* the method it is in: the one whose body holds it *)
+        List.find_map (fun (me : meth) ->
+            let found = ref false in
+            List.iter (iter_stmt (fun (s : stmt) ->
+                if List.exists (exists_expr (fun (x : expr) -> match x.e with Closure g -> g == c | _ -> false)) (stmt_exprs s) then found := true)) me.mbody;
+            if !found then Some (c, k.cname ^ "." ^ me.mname ^ ".<locals>." ^ own c) else None) k.methods)
+      m.method_closures;
   let src = source_of m in
   let ns = namespace_of m.mod_name in
   let order = Module_order.plan m in

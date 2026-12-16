@@ -638,17 +638,74 @@ struct RangeObj : Object {
 const GcType RangeObj::gc_type = heap_type<RangeObj>();
 const Descriptor RangeObj::descriptor = detail::runtime_descriptor<RangeObj>("range");
 
-// iter(), enumerate(), zip() and reversed() of dynamic code: over the values their source has
-// when it is made (a list of them), as a for loop here walks them
-struct IterObj : Object {
+// The iterators of dynamic code (dynamic.hpp's DynIterator), each a step at a time: a list's or a
+// tuple's items read live (a list appended to is read to its current end), or a list of values
+// taken when it was made (a str's, a dict's, a set's, reversed()); a range's; enumerate() and
+// zip() over other iterators.
+template <class T>
+constexpr Descriptor iter_descriptor(const char* name)
+{
+    return Descriptor{name, nullptr, &T::gc_type, "builtins", 0, Kind::Class, DescFlags::dyn_iterator, object_offset_of<T>};
+}
+
+bool next_of(const Any& it, Any& out);
+
+struct SeqIter final : DynIterator {
     static const GcType gc_type;
     static const Descriptor descriptor;
-    Any items;   // a list[Any]
+    Any items;   // a list or a tuple (a list of Anys)
     std::int64_t index = 0;
+    bool next(Any& out) override
+    {
+        const list<Any> l = list<Any>::of_object(static_cast<ListObject<Any>*>(items.object()));
+        if (index >= l.size().value())
+            return false;
+        out = l[Int(index++)];
+        return true;
+    }
     void trace_fields(Tracer& t) const { trace(t, items); }
 };
-const GcType IterObj::gc_type = heap_type<IterObj>();
-const Descriptor IterObj::descriptor = detail::runtime_descriptor<IterObj>("iterator");
+const GcType SeqIter::gc_type = heap_type<SeqIter>();
+const Descriptor SeqIter::descriptor = iter_descriptor<SeqIter>("iterator");
+
+struct RangeIter final : DynIterator {
+    static const GcType gc_type;
+    static const Descriptor descriptor;
+    std::int64_t cur = 0, left = 0, step = 1;
+    bool next(Any& out) override
+    {
+        if (left <= 0)
+            return false;
+        out = Any::of_int(cur);
+        cur += step;
+        left--;
+        return true;
+    }
+    void trace_fields(Tracer&) const {}
+};
+const GcType RangeIter::gc_type = heap_type<RangeIter>();
+const Descriptor RangeIter::descriptor = iter_descriptor<RangeIter>("range_iterator");
+
+struct EnumIter final : DynIterator {
+    static const GcType gc_type;
+    static const Descriptor descriptor;
+    Any it;
+    std::int64_t n = 0;
+    bool next(Any& out) override;
+    void trace_fields(Tracer& t) const { trace(t, it); }
+};
+const GcType EnumIter::gc_type = heap_type<EnumIter>();
+const Descriptor EnumIter::descriptor = iter_descriptor<EnumIter>("enumerate");
+
+struct ZipIter final : DynIterator {
+    static const GcType gc_type;
+    static const Descriptor descriptor;
+    Any its;   // a list of iterators
+    bool next(Any& out) override;
+    void trace_fields(Tracer& t) const { trace(t, its); }
+};
+const GcType ZipIter::gc_type = heap_type<ZipIter>();
+const Descriptor ZipIter::descriptor = iter_descriptor<ZipIter>("zip");
 
 // a local before its first assignment (Dynamic.local_declaration): no value a script makes
 const Descriptor unbound_desc{"<unbound>", nullptr, nullptr, nullptr, 0, Kind::Class, 0, 0};
@@ -662,7 +719,8 @@ bool is_seq(const Any& a) { return is_list(a) || is_tuple(a); }
 bool is_sdict(const Any& a) { return a.type() == &DictObject<str, Any>::descriptor; }
 bool is_set(const Any& a) { return a.type() == &SetObj::descriptor; }
 bool is_range(const Any& a) { return a.type() == &RangeObj::descriptor; }
-bool is_iter(const Any& a) { return a.type() == &IterObj::descriptor; }
+bool is_iter(const Any& a) { return a.object() != nullptr && (a.type()->flags & DescFlags::dyn_iterator) != 0; }
+bool is_func(const Any& a) { return a.object() != nullptr && (a.type()->flags & DescFlags::dyn_function) != 0; }
 int view_kind(const Any& a)
 {
     return a.type() == &ViewObj<0>::descriptor ? 0 : a.type() == &ViewObj<1>::descriptor ? 1 : a.type() == &ViewObj<2>::descriptor ? 2 : -1;
@@ -672,7 +730,8 @@ list<Any> list_of(const Any& a) { return list<Any>::of_object(static_cast<ListOb
 dict<str, Any> sdict_of(const Any& a) { return dict<str, Any>::of_object(static_cast<DictObject<str, Any>*>(a.object())); }
 SetObj* set_obj(const Any& a) { return static_cast<SetObj*>(a.object()); }
 RangeObj* range_obj(const Any& a) { return static_cast<RangeObj*>(a.object()); }
-IterObj* iter_obj(const Any& a) { return static_cast<IterObj*>(a.object()); }
+DynIterator* dyn_iter(const Any& a) { return static_cast<DynIterator*>(a.object()); }
+FuncObj* func_obj(const Any& a) { return static_cast<FuncObj*>(a.object()); }
 Any view_dict(const Any& a) { return static_cast<ViewObj<0>*>(a.object())->dict; }
 
 Any list_any(const list<Any>& l) { return box(l); }
@@ -794,31 +853,29 @@ const char* method_class(const Any& self, const Method* m)
     return type_name(self);
 }
 
-// self.m(args...): the arguments bound to m's parameters as CPython binds them (npos by
-// position, then those named in kw by keyword, the rest left missing for their defaults), with
-// CPython's TypeErrors, then m called
-Any call_bound(const Any& self, const Method* m, const Any* args, std::size_t npos, const std::string_view* kw, std::size_t nkw)
+constexpr std::size_t max_params = 16;
+
+// The arguments of a call bound to the parameters as CPython binds them (npos by position, then
+// those named in kw by keyword, the rest left missing() for their defaults), with CPython's
+// TypeErrors; `shown` names the function there, and `self` is 1 for a method (CPython counts it)
+void bind_args(const std::string& shown, const Param* params, std::uint16_t nparams, std::size_t self, const Any* args,
+               std::size_t npos, const std::string_view* kw, std::size_t nkw, Any* bound)
 {
-    const std::string shown = std::string(method_class(self, m)) + "." + m->name;
-    if (m->call == nullptr)
-        not_yet("the method " + shown + "()");
-    constexpr std::size_t max_params = 16;
-    if (m->nparams > max_params)
-        not_yet("a method of more than 16 parameters");
-    Any bound[max_params];
+    if (nparams > max_params)
+        not_yet("a function of more than 16 parameters");
     bool set[max_params] = {};
     std::size_t npositional = 0, nrequired = 0;
-    for (std::uint16_t i = 0; i < m->nparams; i++)
-        if (m->params[i].kind != 2) {
+    for (std::uint16_t i = 0; i < nparams; i++)
+        if (params[i].kind != 2) {
             npositional++;
-            if (!m->params[i].has_default)
+            if (!params[i].has_default)
                 nrequired++;
         }
-    if (npos > npositional) {   // CPython counts self
-        const std::string takes = nrequired == npositional ? std::to_string(npositional + 1)
-                                                           : "from " + std::to_string(nrequired + 1) + " to " + std::to_string(npositional + 1);
-        type_error(shown + "() takes " + takes + " positional argument" + (npositional == 0 && nrequired == npositional ? "" : "s") + " but "
-                   + std::to_string(npos + 1) + " were given");
+    if (npos > npositional) {
+        const std::size_t hi = npositional + self, lo = nrequired + self, given = npos + self;
+        const std::string takes = lo == hi ? std::to_string(hi) : "from " + std::to_string(lo) + " to " + std::to_string(hi);
+        type_error(shown + "() takes " + takes + " positional argument" + (lo == hi && hi == 1 ? "" : "s") + " but "
+                   + std::to_string(given) + (given == 1 ? " was" : " were") + " given");
     }
     for (std::size_t i = 0; i < npos; i++) {
         bound[i] = args[i];
@@ -826,39 +883,61 @@ Any call_bound(const Any& self, const Method* m, const Any* args, std::size_t np
     }
     for (std::size_t k = 0; k < nkw; k++) {
         std::uint16_t i = 0;
-        while (i < m->nparams && !(m->params[i].kind != 1 && kw[k] == m->params[i].name))
+        while (i < nparams && !(params[i].kind != 1 && kw[k] == params[i].name))
             i++;
-        if (i == m->nparams)
+        if (i == nparams)
             type_error(shown + "() got an unexpected keyword argument '" + std::string(kw[k]) + "'");
         if (set[i])
             type_error(shown + "() got multiple values for argument '" + std::string(kw[k]) + "'");
         bound[i] = args[npos + k];
         set[i] = true;
     }
+    // CPython names the missing positional ones first; the keyword-only ones only when none is
+    bool positional_missing = false;
+    for (std::uint16_t i = 0; i < nparams; i++)
+        if (!set[i] && !params[i].has_default && params[i].kind != 2)
+            positional_missing = true;
     std::string names;
     std::size_t nmissing = 0, nmissing_all = 0;
-    bool kwonly = false;
-    for (std::uint16_t i = 0; i < m->nparams; i++)
-        if (!set[i] && !m->params[i].has_default)
+    for (std::uint16_t i = 0; i < nparams; i++)
+        if (!set[i] && !params[i].has_default && (params[i].kind != 2) == positional_missing)
             nmissing_all++;
-    for (std::uint16_t i = 0; i < m->nparams; i++) {
+    for (std::uint16_t i = 0; i < nparams; i++) {
         if (set[i])
             continue;
-        if (m->params[i].has_default) {
+        if (params[i].has_default) {
             bound[i] = Any::of_object(&missing_desc, nullptr);
             continue;
         }
-        if (m->params[i].kind == 2)
-            kwonly = true;
+        if ((params[i].kind != 2) != positional_missing)
+            continue;
         if (nmissing != 0)   // CPython's "'a', 'b' and 'c'"
             names += nmissing_all == 2 ? " and " : nmissing + 1 == nmissing_all ? ", and " : ", ";
-        names += "'" + std::string(m->params[i].name) + "'";
+        names += "'" + std::string(params[i].name) + "'";
         nmissing++;
     }
     if (nmissing != 0)
-        type_error(shown + "() missing " + std::to_string(nmissing) + " required " + (kwonly ? "keyword-only" : "positional")
+        type_error(shown + "() missing " + std::to_string(nmissing) + " required " + (positional_missing ? "positional" : "keyword-only")
                    + " argument" + (nmissing == 1 ? "" : "s") + ": " + names);
+}
+
+// self.m(args...): the arguments bound to m's parameters, then m called
+Any call_bound(const Any& self, const Method* m, const Any* args, std::size_t npos, const std::string_view* kw, std::size_t nkw)
+{
+    const std::string shown = std::string(method_class(self, m)) + "." + m->name;
+    if (m->call == nullptr)
+        not_yet("the method " + shown + "()");
+    Any bound[max_params];
+    bind_args(shown, m->params, m->nparams, 1, args, npos, kw, nkw, bound);
     return m->call(self.object(), bound);
+}
+
+// f(args...) of a function value of dynamic code
+Any call_function(FuncObj* f, const Any* args, std::size_t npos, const std::string_view* kw, std::size_t nkw)
+{
+    Any bound[max_params];
+    bind_args(f->info->name, f->info->params, f->info->nparams, 0, args, npos, kw, nkw, bound);
+    return f->invoke(f, bound);
 }
 
 // v.__name__(rest...) of v's class, if it has that dunder method
@@ -1470,11 +1549,73 @@ std::int64_t range_len(const RangeObj* r)
     return r->start > r->stop ? (r->start - r->stop - 1) / -r->step + 1 : 0;
 }
 
-Any new_iter(const list<Any>& items)
+// an iterator over the values of a list (or a tuple: its list of Anys), read live
+Any seq_iter(const Any& items)
 {
-    IterObj* it = make<IterObj>();
-    it->items = shaded(list_any(items));
-    return Any::of_object(&IterObj::descriptor, it);
+    SeqIter* it = make<SeqIter>();
+    it->items = shaded(items);
+    return Any::of_object(&SeqIter::descriptor, static_cast<Object*>(static_cast<DynIterator*>(it)));
+}
+
+Any new_iter(const list<Any>& items) { return seq_iter(list_any(items)); }
+
+// the next value of an iterator: false at its end, or with an exception pending (a generator's)
+bool next_of(const Any& it, Any& out) { return dyn_iter(it)->next(out); }
+
+bool EnumIter::next(Any& out)
+{
+    Any v;
+    if (!next_of(it, v))
+        return false;
+    out = tuple_any(list<Any>{Any::of_int(n++), v});
+    return true;
+}
+
+bool ZipIter::next(Any& out)
+{
+    const list<Any> l = list<Any>::of_object(static_cast<ListObject<Any>*>(its.object()));
+    if (l.size().value() == 0)
+        return false;
+    list<Any> t;
+    for (const Any& i : l) {
+        Any v;
+        if (!next_of(i, v))
+            return false;
+        t.append(v);
+    }
+    out = tuple_any(t);
+    return true;
+}
+
+Any call_value(const Any& f, std::string_view spec, const Any* args, std::size_t n);
+
+list<Any> values_of(const Any& v);
+
+// iter(v): an iterator itself; a list's or a tuple's items live; a range's; the values of a str, a
+// dict, a set or a view taken now; an object's __iter__
+Any make_iter(const Any& v)
+{
+    if (is_iter(v))
+        return v;
+    if (is_seq(v))
+        return seq_iter(Any::of_object(list_desc(), v.object()));
+    if (is_range(v)) {
+        const RangeObj* r = range_obj(v);
+        RangeIter* it = make<RangeIter>();
+        it->cur = r->start;
+        it->step = r->step;
+        it->left = range_len(r);
+        return Any::of_object(&RangeIter::descriptor, static_cast<Object*>(static_cast<DynIterator*>(it)));
+    }
+    if (Any r; has_table(v) && find_member(v, "__iter__").method != nullptr) {
+        r = call_bound(v, find_member(v, "__iter__").method, nullptr, 0, nullptr, 0);
+        if (raised())
+            return Any();
+        if (!is_iter(r))
+            type_error(std::string("iter() returned non-iterator of type '") + type_name(r) + "'");
+        return r;
+    }
+    return new_iter(values_of(v));
 }
 
 // -- values, equality, order, text --
@@ -1503,10 +1644,12 @@ list<Any> values_of(const Any& v)
         for (std::int64_t i = 0; i < n; i++)
             out.append(Any::of_int(r->start + i * r->step));
     } else if (is_iter(v)) {
-        IterObj* it = iter_obj(v);
-        const list<Any> items = list_of(it->items);
-        for (; it->index < items.size().value(); it->index++)
-            out.append(items[Int(it->index)]);
+        for (Any x; next_of(v, x);)
+            out.append(x);
+    } else if (has_table(v) && find_member(v, "__iter__").method != nullptr) {
+        const Any it = make_iter(v);
+        if (!raised())
+            return values_of(it);
     } else if (known(v)) {
         not_iterable(v);
     } else {
@@ -1658,6 +1801,14 @@ void repr_into(std::string& out, const Any& a, int depth)
     } else if (Any r; has_table(a) && dunder(a, "__repr__", nullptr, 0, r)) {
         if (!raised())
             out += str_of(r).view();
+    } else if (is_func(a)) {
+        char address[32];
+        std::snprintf(address, sizeof address, "%p", static_cast<const void*>(a.object()));
+        out += "<function ";
+        out += func_obj(a)->info->name;
+        out += " at ";
+        out += address;
+        out += '>';
     } else if (is_bound(a)) {
         const BoundObj* b = bound_obj(a);
         out += "<bound method ";
@@ -1766,8 +1917,12 @@ bool contains_any(const Any& c, const Any& x)
         const Any* v = dict_find(d, list_of(x)[Int(0)]);
         return v != nullptr && equal(*v, list_of(x)[Int(1)]);
     }
-    if (is_iter(c))
-        return contains_any(list_any(values_of(c)), x);
+    if (is_iter(c)) {   // consumed up to the value
+        for (Any v; next_of(c, v);)
+            if (equal(v, x))
+                return true;
+        return false;
+    }
     if (Any r; dunder(c, "__contains__", &x, 1, r))
         return !raised() && truth(r);
     not_container(c);
@@ -1803,13 +1958,18 @@ Any unpack(const Any& v, std::int64_t n)
     if (v.kind() != Kind::Str && known(v))
         type_error(std::string("cannot unpack non-iterable ") + type_name(v) + " object");
     if (is_iter(v)) {   // n values, and one more is too many (not drained)
-        IterObj* it = iter_obj(v);
-        const list<Any> items = list_of(it->items);
-        const std::int64_t left = items.size().value() - it->index;
-        if (left < n)
-            fault_built(FaultKind::ValueError, [&] { return "not enough values to unpack (expected " + std::to_string(n) + ", got " + std::to_string(left) + ")"; });
-        if (left > n)
+        list<Any> got;
+        Any x;
+        while (got.size().value() < n && next_of(v, x))
+            got.append(x);
+        if (raised())
+            return Any();
+        const std::int64_t k = got.size().value();
+        if (k < n)
+            fault_built(FaultKind::ValueError, [&] { return "not enough values to unpack (expected " + std::to_string(n) + ", got " + std::to_string(k) + ")"; });
+        if (next_of(v, x))
             fault_built(FaultKind::ValueError, [&] { return "too many values to unpack (expected " + std::to_string(n) + ")"; });
+        return tuple_any(got);
     }
     const list<Any> items = values_of(v);
     const std::int64_t m = items.size().value();
@@ -1821,19 +1981,26 @@ Any unpack(const Any& v, std::int64_t n)
 }
 
 // a stable merge sort by < (CPython's order), from runs of one up, of l in place
-void sort_list(list<Any> l, bool reverse)
+// key(x) for sorted(), min(), max(), list.sort(): x itself without a key
+Any key_of(const Any& key, const Any& x) { return key.is_none() ? x : call_value(key, "", &x, 1); }
+
+void sort_list(list<Any> l, bool reverse, const Any& key = Any())
 {
-    list<Any> a, b;
+    list<Any> a, b, ka, kb;   // the values and their keys, in step
     for (const Any& x : l) {
         a.append(x);
         b.append(x);
+        const Any k = key_of(key, x);
+        if (raised())
+            return;
+        ka.append(k);
+        kb.append(k);
     }
     const std::int64_t m = a.size().value();
     if (reverse) {   // CPython reverses, sorts stably, and reverses back
         for (std::int64_t i = 0; i < m / 2; i++) {
-            const Any t = a[Int(i)];
-            a[Int(i)] = a[Int(m - 1 - i)];
-            a[Int(m - 1 - i)] = t;
+            std::swap(a[Int(i)], a[Int(m - 1 - i)]);
+            std::swap(ka[Int(i)], ka[Int(m - 1 - i)]);
         }
     }
     for (std::int64_t width = 1; width < m; width *= 2) {
@@ -1843,11 +2010,16 @@ void sort_list(list<Any> l, bool reverse)
             while (i < mid || j < hi) {
                 bool take_right = i >= mid;
                 if (i < mid && j < hi)   // right before left only when strictly less
-                    take_right = order(Op::Lt, a[Int(j)], a[Int(i)]);
-                b[Int(k++)] = take_right ? a[Int(j++)] : a[Int(i++)];
+                    take_right = order(Op::Lt, ka[Int(j)], ka[Int(i)]);
+                if (raised())
+                    return;
+                const std::int64_t from = take_right ? j++ : i++;
+                b[Int(k)] = a[Int(from)];
+                kb[Int(k++)] = ka[Int(from)];
             }
         }
         std::swap(a, b);
+        std::swap(ka, kb);
     }
     for (std::int64_t i = 0; i < m; i++)
         l[Int(i)] = reverse ? a[Int(m - 1 - i)] : a[Int(i)];
@@ -2161,6 +2333,8 @@ Any set_method(const Any& self, std::string_view name, const Any* args, std::siz
 // f(args...) of a value: a bound method, an object whose class has __call__
 Any call_spec(const Any& f, const Spec& s, const Any* args)
 {
+    if (is_func(f))
+        return call_function(func_obj(f), args, s.npos, s.kw, s.nkw);
     if (is_bound(f)) {
         const BoundObj* b = bound_obj(f);
         return call_bound(b->self, b->method, args, s.npos, s.kw, s.nkw);
@@ -2199,8 +2373,17 @@ Any call_method(const Any& self, std::string_view spec, const Any* args, std::si
     }
     if (s.nkw != 0) {
         // list.sort(reverse=), the one method with keyword arguments here yet
-        if (name == "sort" && is_list(self) && s.npos == 0 && s.nkw == 1 && s.kw[0] == "reverse") {
-            sort_list(list_of(self), truth(args[0]));
+        if (name == "sort" && is_list(self) && s.npos == 0) {   // sort(key=, reverse=)
+            Any key, reverse = Any::of_bool(false);
+            for (std::size_t i = 0; i < s.nkw; i++) {
+                if (s.kw[i] == "key")
+                    key = args[i];
+                else if (s.kw[i] == "reverse")
+                    reverse = args[i];
+                else
+                    type_error("sort() got an unexpected keyword argument '" + std::string(s.kw[i]) + "'");
+            }
+            sort_list(list_of(self), truth(reverse), key);
             return Any();
         }
         not_yet(std::string(type_name(self)) + "." + std::string(name) + "() with keyword arguments");
@@ -2305,7 +2488,7 @@ Any builtin(std::string_view spec, const Any* x, std::size_t n)
         attribute_error(x[0], str_of(x[1]).view());
     }
     if (name == "callable")
-        return Any::of_bool(is_bound(x[0]) || (has_table(x[0]) && find_member(x[0], "__call__").method != nullptr));
+        return Any::of_bool(is_func(x[0]) || is_bound(x[0]) || (has_table(x[0]) && find_member(x[0], "__call__").method != nullptr));
     if (name == "typename")   // type(x).__name__
         return of_str(str(std::string_view(type_name(x[0]))));
     if (name == "typeis")   // type(x) is T: by the type's name
@@ -2365,10 +2548,10 @@ Any builtin(std::string_view spec, const Any* x, std::size_t n)
         return name == "tuple" ? tuple_any(items) : list_any(items);
     }
     if (name == "sorted") {
-        only({"reverse"});
+        only({"reverse", "key"});
         arity(1, 1);
         const list<Any> l = values_of(x[0]);
-        sort_list(l, truth(kw("reverse", Any::of_bool(false))));
+        sort_list(l, truth(kw("reverse", Any::of_bool(false))), kw("key", Any()));
         return list_any(l);
     }
     if (name == "sum") {
@@ -2382,7 +2565,7 @@ Any builtin(std::string_view spec, const Any* x, std::size_t n)
         return acc;
     }
     if (name == "min" || name == "max") {
-        only({"default"});
+        only({"default", "key"});
         if (npos == 0)
             type_error(std::string(name) + " expected at least 1 argument, got 0");
         bool has_default = false;
@@ -2400,10 +2583,15 @@ Any builtin(std::string_view spec, const Any* x, std::size_t n)
                 return dflt;
             fault_built(FaultKind::ValueError, [&] { return std::string(name) + "() iterable argument is empty"; });
         }
-        Any best = l[Int(0)];
-        for (std::int64_t i = 1; i < l.size().value(); i++)
-            if (order(name == "min" ? Op::Lt : Op::Gt, l[Int(i)], best))
+        const Any key = kw("key", Any());
+        Any best = l[Int(0)], best_key = key_of(key, best);
+        for (std::int64_t i = 1; i < l.size().value() && !raised(); i++) {
+            const Any k = key_of(key, l[Int(i)]);
+            if (!raised() && order(name == "min" ? Op::Lt : Op::Gt, k, best_key)) {
                 best = l[Int(i)];
+                best_key = k;
+            }
+        }
         return best;
     }
     if (name == "any" || name == "all") {
@@ -2435,35 +2623,26 @@ Any builtin(std::string_view spec, const Any* x, std::size_t n)
     if (name == "iter") {
         only({});
         arity(1, 1);
-        return is_iter(x[0]) ? x[0] : new_iter(values_of(x[0]));
+        return make_iter(x[0]);
     }
     if (name == "enumerate") {
         only({"start"});
         arity(1, 2);
-        std::int64_t i = need_int(npos == 2 ? x[1] : kw("start", Any::of_int(0)));
-        list<Any> out;
-        for (const Any& v : values_of(x[0]))
-            out.append(tuple_any(list<Any>{Any::of_int(i++), v}));
-        return new_iter(out);
+        const std::int64_t i = need_int(npos == 2 ? x[1] : kw("start", Any::of_int(0)));
+        const Any src = make_iter(x[0]);
+        EnumIter* e = make<EnumIter>();
+        e->it = shaded(src);
+        e->n = i;
+        return Any::of_object(&EnumIter::descriptor, static_cast<Object*>(static_cast<DynIterator*>(e)));
     }
     if (name == "zip") {
         only({});
-        list<Any> sources;
-        std::int64_t m = -1;
-        for (std::size_t i = 0; i < npos; i++) {
-            const list<Any> l = values_of(x[i]);
-            sources.append(list_any(l));
-            if (m < 0 || l.size().value() < m)
-                m = l.size().value();
-        }
-        list<Any> out;
-        for (std::int64_t j = 0; j < m; j++) {
-            list<Any> t;
-            for (const Any& l : sources)
-                t.append(list_of(l)[Int(j)]);
-            out.append(tuple_any(t));
-        }
-        return new_iter(out);
+        list<Any> its;
+        for (std::size_t i = 0; i < npos; i++)
+            its.append(make_iter(x[i]));
+        ZipIter* z = make<ZipIter>();
+        z->its = shaded(list_any(its));
+        return Any::of_object(&ZipIter::descriptor, static_cast<Object*>(static_cast<DynIterator*>(z)));
     }
     if (name == "reversed") {
         only({});
@@ -2576,11 +2755,18 @@ bool register_class(const ClassTable* t)
 
 bool missing(const Any& a) { return a.type() == &missing_desc; }
 
+Iterator<Any>* iterate(const Any& it)
+{
+    if (!is_iter(it))   // an exception pending from making it
+        return iter_list(list<Any>());
+    return dyn_iter(it);
+}
+
 void not_supported(const char* what) { not_yet(what); }
 
 bool repr_dynamic(std::string& out, const Any& a)
 {
-    if (!is_adict(a) && !is_set(a) && view_kind(a) < 0 && !is_range(a) && !is_bound(a) && !has_table(a))
+    if (!is_adict(a) && !is_set(a) && view_kind(a) < 0 && !is_range(a) && !is_bound(a) && !is_func(a) && !has_table(a))
         return false;
     repr_into(out, a, 0);
     return true;
@@ -2786,17 +2972,17 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
             return Any();
         type_error(quoted(x[0]) + " object doesn't support item deletion");
     case Op::AsList: case Op::BoxList: return list_any(values_of(x[0]));
-    case Op::Iter: return is_iter(x[0]) ? x[0] : new_iter(values_of(x[0]));
+    case Op::Iter: return make_iter(x[0]);
     case Op::Next: {
         if (!is_iter(x[0])) {
-            if (known(x[0]) || is_seq(x[0]) || is_dict(x[0]) || is_set(x[0]))
+            if (known(x[0]) || is_seq(x[0]) || is_dict(x[0]) || is_set(x[0]) || has_table(x[0]))
                 type_error(quoted(x[0]) + " object is not an iterator");
             not_yet(std::string("next() of a '") + type_name(x[0]) + "'");
         }
-        IterObj* it = iter_obj(x[0]);
-        const list<Any> items = list_of(it->items);
-        if (it->index < items.size().value())
-            return items[Int(it->index++)];
+        if (next_of(x[0], r))
+            return r;
+        if (raised())
+            return Any();
         if (n == 2)
             return x[1];
         raise_text<StopIteration>("", 0);
