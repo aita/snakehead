@@ -110,6 +110,8 @@ and store_needs_pre k (x : expr) =
 and needs_pre (x : expr) =
   match x.e with
   | Comp _ -> true
+  (* a local of dynamic code that may not be assigned yet: read through a checked call *)
+  | Local v when Hashtbl.mem Defassign.maybe_unbound (v.vid, x.loc) -> true
   | Int _ | Float _ | Bool _ | Str _ | Bytes _ | None_ | Local _ | Const _ | Self | EnumMember _ | FuncRef _ | GenericRef _ | Closure _
   | TypeRef _ -> false
   | InstanceOf (a, _) | NarrowedAs (a, _, _, _) | TypeOf a | HasField (a, _, _) -> needs_pre a

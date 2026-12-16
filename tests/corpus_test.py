@@ -113,6 +113,10 @@ PROGRAMS += [(p.stem, f"tests/cases/{p.name}", f"tests/cases/{p.name}", [])
 PROGRAMS += [(p.stem, f"tests/reports/{p.name}", f"tests/reports/{p.name}", [])
              for p in sorted((ROOT / "tests" / "reports").glob("*.py"))]
 
+# the register VM's programs of dynamic code that the C++ path runs too (docs/design/
+# microcontroller.md 9.8: its stages add the others)
+CPP_DYNAMIC = ["dynamic_dicts", "dynamic_sets"]
+PROGRAMS += [(f"vm_{n}", f"tests/vm/cases/{n}.py", f"tests/vm/cases/{n}.py", []) for n in CPP_DYNAMIC]
 # the programs written without hints, whose hints inference fills (tests/infer_test.py)
 PROGRAMS += [(f"infer_{p.stem}", f"tests/infer/{p.name}", f"tests/infer/{p.name}", [])
              for p in sorted((ROOT / "tests" / "infer").glob("*.py"))]

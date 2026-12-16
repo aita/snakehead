@@ -562,6 +562,10 @@ BaseException* fault_exception() { return ctx().fault_object; }
 
 // -- str(e), repr(e) and the other attributes scripts read (C2) -----------------------
 
+// repr() of a value only dynamic code makes (dynamic.cpp): set by its first operation, so that a
+// program without dynamic code (the VM's image among them) does not link that code in
+bool (*dyn_repr_hook)(std::string& out, const Any& a) = nullptr;
+
 namespace {
 
 void exception_repr_into(std::string& out, const BaseException* e);
@@ -619,6 +623,8 @@ void any_repr_into(std::string& out, const Any& a, int depth)
         out += ')';
     } else if (a.object() != nullptr && is_instance(a.object(), &BaseException::descriptor)) {
         exception_repr_into(out, static_cast<const BaseException*>(a.object()));
+    } else if (dyn_repr_hook != nullptr && dyn_repr_hook(out, a)) {
+        // a value of dynamic code (dynamic.cpp): a dict of any key, a set, a view, a range
     } else {
         // object.__repr__: <module.Name object at 0x...>
         const Descriptor* d = a.type();
