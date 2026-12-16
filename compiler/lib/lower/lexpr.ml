@@ -141,6 +141,14 @@ let as_str_object (h : expr) (c : C.expr) =
 (* An int compared with a float: as a snakehead::Int, which the runtime compares with a
    double exactly (C++ would convert a std::int64_t to double, inexactly past 2^53);
    a small literal converts exactly and stays as it is. *)
+(* a < b in a chain: of two Anys (dynamic code), their dynamic comparison, as the VM's *)
+let chain_cmp op (a : expr) (b : expr) ca cb =
+  if a.ty = TAny && b.ty = TAny then
+    let id = List.assoc (Semantic.Types.dyn_cmpop op) Semantic.Dynamic.ops in
+    C.Call (C.Id "snakehead::dyn::as_bool",
+            [ C.Call (C.Id "snakehead::dyn::eval", [ C.Id (Printf.sprintf "snakehead::dyn::Op(%d)" id); C.Id "\"\""; C.Braced (None, [ ca; cb ]) ]) ])
+  else C.Bin (cmp_text op, ca, cb)
+
 let exact_cmp (x : expr) k (other : expr) (c : C.expr) =
   if x.ty = TInt && other.ty = TFloat && k <> KInt then
     match x.e with
@@ -470,7 +478,11 @@ let builtin_call (e : expr) (b : builtin) (args : expr list) (cargs : C.expr lis
     let id = match List.assoc_opt op Semantic.Dynamic.ops with
       | Some id -> id
       | None -> failwith (Printf.sprintf "line %d: the dynamic operation %s" e.loc.line op) in
-    let operands = List.map2 (fun (x : expr) ((c, _) as ck) -> if x.ty = TAny then c else box_value x ck) args kargs in
+    let operands = List.map2 (fun (x : expr) ((c, _) as ck) ->
+        match x.ty with
+        | TAny -> c
+        | TList t when t <> TAny -> C.Call (C.Id "snakehead::dyn::box_copy", [ c ])
+        | _ -> box_value x ck) args kargs in
     let call = C.Call (C.Id "snakehead::dyn::eval",
                        [ C.Id (Printf.sprintf "snakehead::dyn::Op(%d)" id); C.Id (c_string rest); C.Braced (None, operands) ]) in
     let aslist = List.assoc "aslist" Semantic.Dynamic.ops in
@@ -486,11 +498,17 @@ let builtin_call (e : expr) (b : builtin) (args : expr list) (cargs : C.expr lis
      | TInt -> C.Call (C.Id "snakehead::dyn::as_int", [ call ])
      | TFloat -> C.Call (C.Id "snakehead::dyn::as_float", [ call ])
      | TStr -> C.Call (C.Id "snakehead::dyn::as_str", [ call ])
+     (* a, b = v: the tuple of the targets' values, as the C++ holds it (a std::pair, a std::tuple) *)
+     | TTuple [ TAny; TAny ] -> C.Call (C.Id "snakehead::dyn::as_pair", [ call ])
+     | TTuple ts when List.for_all (fun t -> t = TAny) ts ->
+       let items = List.mapi (fun i _ -> Printf.sprintf "snakehead::dyn::item(t, %d)" i) ts in
+       C.Call (C.Id (Printf.sprintf "[](const snakehead::Any& t) { return %s{%s}; }" (cty e.ty) (String.concat ", " items)), [ call ])
      | t -> failwith (Printf.sprintf "line %d: dynamic code's %s() giving a %s does not compile to C++ yet (snakehead vm runs it)" e.loc.line op (ty_name t)))
   | CForm, DynTo t ->
     let f = match t with
       | TInt -> "to_int" | TFloat -> "to_float" | TBool -> "to_bool" | TStr -> "to_str"
       | TList TAny -> "to_list"
+      | TList TInt -> "to_list_int" | TList TFloat -> "to_list_float" | TList TBool -> "to_list_bool" | TList TStr -> "to_list_str"
       | TDict (TStr, TAny) -> "to_dict"
       | t -> failwith (Printf.sprintf "line %d: dynamic code's Any used as a %s does not compile to C++ yet (snakehead vm runs it)" e.loc.line (ty_name t)) in
     (match t with TAny -> List.hd cargs | _ -> C.Call (C.Id ("snakehead::dyn::" ^ f), cargs))
@@ -588,6 +606,11 @@ and lexpr_shape fx sx ?(text = false) (e : expr) : C.stmt list * C.expr * ik =
   | Str s -> ignore text; ([], C.Id (c_string s), KNone)
   | Bytes s -> ([], bytes_literal s, KNone)
   | None_ -> ([], C.Id "nullptr", KNone)
+  (* a local of dynamic code read where it may not be assigned yet: UnboundLocalError then (the
+     read itself placed at line -1, so that it is not checked again) *)
+  | Local v when e.loc.line >= 0 && Hashtbl.mem Semantic.Defassign.maybe_unbound (v.vid, e.loc) ->
+    lexpr_k fx sx (Semantic.Builtin_facts.call (Dyn "builtin:bound") TAny e.loc
+                     [ { e with loc = { e.loc with line = -1 } }; { e = Str v.vname; ty = TStr; loc = e.loc } ])
   | Local v when narrowed_class v.vty e.ty <> None ->
     (* narrowed to a subclass by isinstance() or `type(x) is C`, which tested it: a static_cast *)
     let d = Option.get (narrowed_class v.vty e.ty) in
@@ -857,6 +880,9 @@ and lexpr_shape fx sx ?(text = false) (e : expr) : C.stmt list * C.expr * ik =
   | Not a ->
     let pre, x = lexpr fx sx a in
     (pre, C.Un ("!", x), KNone)
+  (* a pair of a chain of dynamic code (a < b < c of Anys): its dynamic comparison, as the VM's *)
+  | Compare (op, ({ ty = TAny; _ } as a), ({ ty = TAny; _ } as b)) ->
+    lexpr_k fx sx (Semantic.Builtin_facts.call (Dyn (Semantic.Types.dyn_cmpop op)) TBool e.loc [ a; b ])
   | Compare ((Lt | LtE | Gt | GtE) as op, ({ ty = TClass c; _ } as a), b) when c.dataclass ->
     (* the order methods: lt_, le_, gt_, ge_ of @dataclass(order=True), or a NamedTuple's tuple
        order next to it (Structural.nt_order_methods) *)
@@ -954,7 +980,7 @@ and lexpr_shape fx sx ?(text = false) (e : expr) : C.stmt list * C.expr * ik =
             (C.Id t, pre @ [ C.s (C.Decl (temp_ty x kx, t, C.Eq cx)) ])
           end else (cx, pre) in
         let prev_c' = match (prev_h.e, x.e) with Str _, Str _ -> as_str_object prev_h prev_c | _ -> prev_c in
-        let cmp = C.Bin (cmp_text op, exact_cmp prev_h prev_k x prev_c', exact_cmp x kx prev_h cx) in
+        let cmp = chain_cmp op prev_h x (exact_cmp prev_h prev_k x prev_c') (exact_cmp x kx prev_h cx) in
         let tail = steps x kx cx rest' ops' in
         pre @ [ C.s (C.ExprS (C.Bin ("=", C.Id r, cmp))) ] @ (if tail = [] then [] else [ C.s (C.If (C.Id r, tail, [])) ])
     in
@@ -987,7 +1013,7 @@ and lexpr_shape fx sx ?(text = false) (e : expr) : C.stmt list * C.expr * ik =
         (* two str literals would be compared as pointers: one as a snakehead::str, as in Compare *)
         let prev_c' = match (prev_h.e, x.e) with Str _, Str _ -> as_str_object prev_h prev_c | _ -> prev_c in
         go x kx cx rest' ops' (acc_pre @ pre)
-          (C.Bin (cmp_text op, exact_cmp prev_h prev_k x prev_c', exact_cmp x kx prev_h cx) :: conds)
+          (chain_cmp op prev_h x (exact_cmp prev_h prev_k x prev_c') (exact_cmp x kx prev_h cx) :: conds)
     in
     let pre, conds = go h first_k first (List.tl xs) ops first_pre [] in
     (pre, List.fold_left (fun acc c -> C.Bin ("&&", acc, c)) (List.hd conds) (List.tl conds), KNone)

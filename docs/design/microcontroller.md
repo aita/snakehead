@@ -808,21 +808,39 @@ a typed module instead). Other modules keep today's checks.
   `Optional` is, a list copied into a `list[T]` element by element; otherwise `TypeError`
   ("expected int, got str"). A display (`[1, "a"]`, `{"k": v}`) with nothing expected holds
   `Any`s; a typed list flowing into an `Any` (`s.split()`) is copied into a `list[Any]`.
-- **The C++ path** (stage 1 of 5) lowers each `Dyn` to `snakehead::dyn::eval(Op, name, {operands})`
-  in the shared runtime, its operands boxed and a typed result read back (`as_bool`, `as_int`,
-  ...), and each `DynTo` to `snakehead::dyn::to_int` and the rest. What it runs: None, bool,
-  int, float and str with CPython's results and errors; `list[Any]` and `dict[str, Any]`
-  (indexing, slices, `del`, `+`, `*`, `+=`, `in`, `==`, `len`, their common methods); str
-  methods; `for` over a list, a str or a dict (over its values when the loop starts: the VM's
-  iterator is live); `sorted`, `sum`, `min`, `max`, `any`, `all`, `list`, `dict`, `chr`,
-  `ord`, `hex`, `oct`, `bin`; `print` and f-strings of an `Any`. The rest stops: when it
-  compiles, with "... does not compile to C++ yet (snakehead vm runs it)" (a function value as
-  an `Any`, tuple unpacking, an `Any` into a typed list), else when it runs, with a TypeError
-  "... does not run on the C++ path yet". A local read before its first assignment is None
-  there, not UnboundLocalError. Stages 2 to 5: dicts of any key, sets, views and tuples over
-  `Any` in the shared runtime; classes (name tables of fields and methods, an extras dict);
-  function values and generators; then `tests/vm/cases/dynamic_*.py` through the C++ path
-  against CPython. `tests/cases/dynamic_cpp.py` is stage 1's test.
+- **The C++ path** (stages 1 and 2 of 5) lowers each `Dyn` to `snakehead::dyn::eval(Op, name,
+  {operands})` in the shared runtime, its operands boxed (a typed list copied into a
+  `list[Any]`, as the VM copies it) and a typed result read back (`as_bool`, `as_int`, ...; an
+  unpacking's tuple as the `std::pair` or `std::tuple` the C++ holds), and each `DynTo` to
+  `snakehead::dyn::to_int` and the rest (`to_list_int` and the others for a typed list, a copy;
+  `to_dict` copies a dict of any key whose keys are strs). A comparison of two `Any`s in a chain
+  is the dynamic one, as on the VM, and a local read where it may not be assigned yet goes
+  through `builtin:bound` (UnboundLocalError). What it runs:
+  - stage 1: None, bool, int, float and str with CPython's results and errors; `list[Any]` and
+    `dict[str, Any]` (indexing, slices, `del`, `+`, `*`, `+=`, `in`, `==`, `len`, their common
+    methods); str methods; `for`; `print` and f-strings of an `Any`;
+  - stage 2, in `runtime/src/dynamic.cpp` over `snakehead::Any`: tuples (`tuple_type` over a
+    list of `Any`s: indexing, slices, `+`, `*`, order, `count`, `index`, unpacking with CPython's
+    ValueErrors, `%` formatting), dicts of any hashable key (`DictObject<AnyKey, Any>`, with
+    CPython's hashes of None, bool, int, float, str and tuple, so 1, 1.0 and True are one key,
+    and its methods: `get`, `pop`, `setdefault`, `update`, `popitem`, `copy`, `clear`), dict
+    views (live `len`, `in` and repr), sets with CPython's table (`setobject.c`'s probing,
+    resizing, merging and pop finger, so they print and iterate in CPython's order; every set
+    method and operator), ranges, and `iter`, `next`, `enumerate`, `zip` and `reversed`;
+    `sorted(reverse=)`, `min`/`max(default=)`, `sum(start=)`, `divmod`, `round`, `hash`,
+    `tuple`, `set`, `dict`, `isinstance(x, tuple/set/range)`.
+  The rest stops: when it compiles, with "... does not compile to C++ yet (snakehead vm runs
+  it)" (a function value as an `Any`), else when it runs, with a TypeError "... does not run on
+  the C++ path yet" (a method of a script class, `key=`). Differences from the VM: an iterator
+  (and a `for` over a list) walks the values its source had when it was made, not the live
+  source, and `enumerate`, `zip` and the like build their pairs then. The set table is the
+  VM's algorithm written again over `Any` (the VM's is over its own words); the hashes are the
+  same functions. A value only dynamic code makes reaches errors.cpp's report of an exception's
+  args through a hook its first operation sets, so the VM's image does not link this engine
+  (Pico text +184 B). Stages 3 to 5: classes (name tables of fields and methods, an extras
+  dict); function values and generators; then `tests/vm/cases/dynamic_*.py` through the C++
+  path against CPython (`dynamic_dicts.py` and `dynamic_sets.py` pass there now). Its tests:
+  `tests/cases/dynamic_cpp.py` and `dynamic_cpp_containers.py`, in the corpus test.
 
 **Where the operations are.** As the user chose, in the shared runtime:
 

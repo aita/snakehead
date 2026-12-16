@@ -12,6 +12,7 @@
 #include <functional>
 #include <initializer_list>
 #include <string>
+#include <utility>
 #endif
 
 #include "any.hpp"
@@ -73,9 +74,28 @@ double to_float(const Any& a);
 bool to_bool(const Any& a);
 str to_str(const Any& a);
 list<Any> to_list(const Any& a);
+list<Int> to_list_int(const Any& a);
+list<double> to_list_float(const Any& a);
+list<bool> to_list_bool(const Any& a);
+list<str> to_list_str(const Any& a);
 dict<str, Any> to_dict(const Any& a);
 // str(a) and repr(a)
 std::string text(const Any& a, bool as_str);
+// a typed list where dynamic code takes an Any (s.split()): a copy into a list[Any], as the VM's
+template <class T>
+Any box_copy(const list<T>& xs)
+{
+    list<Any> out;
+    for (const T& x : xs)
+        out.append(box(x));
+    return box(out);
+}
+// repr(a) of a dict of any key, a set, a dict view or a range into out (errors.cpp's report of an
+// exception's args); false for any other value
+bool repr_dynamic(std::string& out, const Any& a);
+// a, b = v: the tuple eval(Op::Unpack) gives, as the pair or the items the C++ holds
+std::pair<Any, Any> as_pair(const Any& a);
+Any item(const Any& a, std::int64_t i);
 
 // CPython's errors, for the engine's values too
 [[noreturn]] SNAKEHEAD_COLD void binary_error(Op op, const Any& a, const Any& b);
