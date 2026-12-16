@@ -1435,17 +1435,7 @@ let lower_module ?entry ?runner ?(program_file = "") ?(hand_written_main = false
         Some (f, name)
       end) closure_funcs);
   (* the names CPython gives the closures as function values (outer.<locals>.inner) *)
-  let own (f : func) = if f.name = "lambda" then "<lambda>" else f.name in
-  Lexpr.closure_names :=
-    List.map (fun ((c : func), (o : func)) -> (c, o.name ^ ".<locals>." ^ own c)) m.closures
-    @ List.filter_map (fun ((c : func), (k : cls)) ->
-        (* the method it is in: the one whose body holds it *)
-        List.find_map (fun (me : meth) ->
-            let found = ref false in
-            List.iter (iter_stmt (fun (s : stmt) ->
-                if List.exists (exists_expr (fun (x : expr) -> match x.e with Closure g -> g == c | _ -> false)) (stmt_exprs s) then found := true)) me.mbody;
-            if !found then Some (c, k.cname ^ "." ^ me.mname ^ ".<locals>." ^ own c) else None) k.methods)
-      m.method_closures;
+  Lexpr.closure_names := closure_qualnames m;
   let src = source_of m in
   let ns = namespace_of m.mod_name in
   let order = Module_order.plan m in

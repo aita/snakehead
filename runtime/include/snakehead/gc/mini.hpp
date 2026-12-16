@@ -71,6 +71,11 @@ Figures figures() noexcept;
    may hold an integer or a reference: the register VM's lists, dicts and objects). */
 void mark_maybe(std::uintptr_t word) noexcept;
 
+/* From a type's trace function, while a collection marks: every word of the block that p is
+   in marked as mark_maybe marks it (a block whose owner traces it, held for a while by no owner:
+   the runtime's container buffers). */
+void scan_block(const void *p) noexcept;
+
 }  // namespace snakehead::gc::mini
 
 #endif

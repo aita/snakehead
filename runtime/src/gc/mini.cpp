@@ -116,6 +116,11 @@ bool collecting = false;
 std::uint64_t live_objects = 0;
 
 alignas(16) std::uint8_t default_arena[SNAKEHEAD_GC_MINI_ARENA];
+#if defined(SNAKEHEAD_GC_MINI_LINUX)
+/* SNAKEHEAD_GC_MINI_STRESS=N (tests): a collection before every N-th allocation, so that an
+   object reached only from where the scan does not look is freed while it is still used */
+std::uint64_t stress_every = 0, stress_count = 0;
+#endif
 
 inline void bset(std::uint32_t *bm, std::uint32_t g) noexcept { bm[g >> 5] |= 1u << (g & 31); }
 inline void bclr(std::uint32_t *bm, std::uint32_t g) noexcept { bm[g >> 5] &= ~(1u << (g & 31)); }
@@ -237,6 +242,8 @@ void ensure_arena() noexcept
 #if defined(SNAKEHEAD_GC_MINI_LINUX)
     if (std::getenv("SNAKEHEAD_GC_MINI_REPORT") != nullptr)
         std::atexit([] { report_at_exit(); });
+    if (const char *n = std::getenv("SNAKEHEAD_GC_MINI_STRESS"); n != nullptr)
+        stress_every = std::strtoull(n, nullptr, 10);
 #endif
 }
 
@@ -576,6 +583,19 @@ bool set_arena(void *mem, std::size_t bytes) noexcept
 
 void mark_maybe(std::uintptr_t word) noexcept { mark_word(word); }
 
+void scan_block(const void *p) noexcept
+{
+    const std::uint32_t s = find_block(reinterpret_cast<std::uintptr_t>(p));
+    if (s == A.ngran)
+        return;
+    const std::uint32_t e = next_start(s + 1);
+    for (std::uint8_t *w = gptr(s); w + sizeof(void *) <= gptr(e); w += sizeof(void *)) {
+        std::uintptr_t x;
+        std::memcpy(&x, w, sizeof x);
+        mark_word(x);
+    }
+}
+
 Figures figures() noexcept
 {
     ensure_arena();
@@ -615,6 +635,10 @@ Status mini_allocate(Heap &h, std::size_t bytes, void **out) noexcept
         unlock();
         return Status::out_of_memory;
     }
+#if defined(SNAKEHEAD_GC_MINI_LINUX)
+    if (stress_every != 0 && ++stress_count % stress_every == 0 && !collecting)
+        collect_locked();
+#endif
     std::uint8_t *p = take(n);
     if (p == nullptr) {
         collect_locked();

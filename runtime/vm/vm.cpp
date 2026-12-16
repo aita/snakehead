@@ -192,6 +192,7 @@ struct Handler {
 struct Func {
     std::string name;   // qualified: "mod.f", "mod.C.m"
     std::string shown;  // as a traceback shows it
+    std::string qualname;   // as a value's repr and the errors of a call name it (outer.<locals>.f, C.m)
     std::string file;
     std::uint16_t nparams = 0, nregs = 0;
     // its parameters' and its result's types in the image's table, plus 1 (0: none that dynamic
@@ -507,6 +508,71 @@ Word extreme_by(Object* o, Word key, bool (*less)(const Word&, const Word&), boo
     return elems.unchecked(m);
 }
 
+// i8(x) ... u32(x) and their arithmetic, which wraps modulo the width (snakehead::fixed_add<T>
+// and the rest, as the C++ path has them): a register holds the value sign- or zero-extended.
+// code is the operation times 16 plus the width (vmgen.ml's fixed_code); a shift's count, y, is
+// an int, another operand converts to the width first.
+template <class T>
+std::int64_t fixed_apply(std::int64_t op, std::int64_t x, std::int64_t y)
+{
+    const T a = static_cast<T>(x);
+    const T b = static_cast<T>(y);
+    T v{};
+    switch (op) {
+    case 0: v = fixed_add<T>(a, b); break;
+    case 1: v = fixed_sub<T>(a, b); break;
+    case 2: v = fixed_mul<T>(a, b); break;
+    case 3: v = fixed_floordiv<T>(a, b); break;
+    case 4: v = fixed_mod<T>(a, b); break;
+    case 5: v = fixed_and<T>(a, b); break;
+    case 6: v = fixed_or<T>(a, b); break;
+    case 7: v = fixed_xor<T>(a, b); break;
+    case 8: v = fixed_lshift<T>(a, y); break;
+    case 9: v = fixed_rshift<T>(a, y); break;
+    case 10: v = fixed_neg<T>(a); break;
+    default: v = a; break;   // 11: the value wrapped
+    }
+    return static_cast<std::int64_t>(v);
+}
+
+std::int64_t fixed_op(std::int64_t x, std::int64_t y, std::int64_t code)
+{
+    const std::int64_t op = code >> 4;
+    switch (code & 15) {
+    case 0: return fixed_apply<std::int8_t>(op, x, y);
+    case 1: return fixed_apply<std::int16_t>(op, x, y);
+    case 2: return fixed_apply<std::int32_t>(op, x, y);
+    case 3: return fixed_apply<std::int64_t>(op, x, y);
+    case 4: return fixed_apply<std::uint8_t>(op, x, y);
+    case 5: return fixed_apply<std::uint16_t>(op, x, y);
+    default: return fixed_apply<std::uint32_t>(op, x, y);
+    }
+}
+
+// f32(x): x rounded to the nearest float; a finite x beyond float's range is an OverflowError,
+// as CPython raises
+double fixed_f32(double x)
+{
+    const float r = static_cast<float>(x);
+    if (std::isinf(r) && !std::isinf(x)) {
+        const std::string text = to_text(x) + " does not fit in f32";
+        raise_text<OverflowError>(text.c_str(), text.size());
+    }
+    return r;
+}
+
+Word dyn_callmethod(Word* args, std::uint32_t n, std::string_view spec);   // dynamic.inc
+
+// s |= t, s &= t, s -= t and s ^= t of a set[T] (a set of dynamic code): s changed in place
+Word set_inplace(Word s, Word t, std::int64_t code)
+{
+    static const char* const names[] = {"update", "intersection_update", "difference_update",
+                                        "symmetric_difference_update"};
+    Word args[2] = {s, t};
+    (void)dyn_callmethod(args, 2, names[code & 3]);
+    return s;
+}
+
 struct NativeEntry {
     const char* name;
     Native fn;
@@ -635,6 +701,11 @@ const NativeEntry native_table[] = {
         if (is_dict_s(a[0].p)) dict<str, Word>::of_object(static_cast<VDictS*>(a[0].p)).clear();
         else dict<Int, Word>::of_object(static_cast<VDictI*>(a[0].p)).clear();
         *r = wi(0); NE},
+    // type(x).__name__ of an object (a class's instance or an exception)
+    {"set.inplace", NV(x) *r = set_inplace(a[0], a[1], a[2].i); NE},
+    {"fixed.op", NV(x) *r = wi(fixed_op(a[0].i, a[1].i, a[2].i)); NE},
+    {"fixed.f32", NV(x) *r = wf(fixed_f32(a[0].f)); NE},
+    {"type.name", NV(x) *r = of_str(str(type_short_name(descriptor_of(a[0].p)))); NE},
     {"vm.collect", NV(x) (void)snakehead::gc::collect(); *r = wi(0); NE},
     {"vm.live_bytes", NV(x) *r = wi(static_cast<std::int64_t>(snakehead::gc::mini::figures().live_bytes)); NE},
 };
@@ -660,6 +731,8 @@ Word call_function(const Func* f, Word* args, std::uint32_t n);
 std::string any_text(Word w, bool as_str);
 bool any_equal(Word a, Word b);
 bool any_truth(Word w);
+int dunder_equal(Word a, Word b);
+int dunder_truth(Word w);
 const snakehead::gc::Type& gen_class_gctype();
 const snakehead::gc::Type& fn_class_gctype();
 
@@ -1180,6 +1253,8 @@ bool any_equal(Word a, Word b)
         return r != 0;
     if (is_set_object(a.p) || is_set_object(b.p))
         return is_set_object(a.p) && is_set_object(b.p) && sets_equal(a.p, b.p);
+    if (const int r = dunder_equal(a, b); r >= 0)   // a class's __eq__ (dynamic.inc)
+        return r != 0;
     return object_equal(a.p, b.p);
 }
 
@@ -1210,6 +1285,8 @@ bool any_truth(Word w)
         return any_truth(fields_of(w.p)[0]);
     if (w.p->type == &VDictI::gc_type)
         return dict<Int, Word>::of_object(static_cast<VDictI*>(w.p)).size() != 0;
+    if (const int r = dunder_truth(w); r >= 0)   // a class's __bool__ or __len__ (dynamic.inc)
+        return r != 0;
     return true;
 }
 
@@ -1373,7 +1450,7 @@ std::string gen_text(Object* o)
 {
     char addr[32];
     std::snprintf(addr, sizeof addr, "%p", static_cast<void*>(o));
-    return "<generator object " + static_cast<GenObj*>(o)->fn->shown + " at " + addr + ">";
+    return "<generator object " + static_cast<GenObj*>(o)->fn->qualname + " at " + addr + ">";
 }
 
 // -- function values -------------------------------------------------------------------------
@@ -1425,7 +1502,9 @@ std::string fn_text(Object* o)
     char addr[32];
     std::snprintf(addr, sizeof addr, "%p", static_cast<void*>(o));
     auto* f = static_cast<FnObj*>(o);
-    return std::string(f->self_ != nullptr ? "<bound method " : "<function ") + f->fn->shown + " at " + addr + ">";
+    if (f->self_ != nullptr)   // as CPython shows it: the object's repr
+        return "<bound method " + f->fn->qualname + " of " + any_text(wp(f->self_), false) + ">";
+    return "<function " + f->fn->qualname + " at " + addr + ">";
 }
 
 // -- the loader ------------------------------------------------------------------------------
@@ -1498,7 +1577,7 @@ const char* load(const std::uint8_t* bytes, std::size_t size, Image** out)
     Reader r{bytes, bytes + size};
     if (r.u32() != magic)
         return "not an image (no SHBC header)";
-    if (r.u16() != 7)
+    if (r.u16() != 8)
         return "an image of another version";
     r.u16();
     auto* im = new Image;
@@ -1543,6 +1622,7 @@ const char* load(const std::uint8_t* bytes, std::size_t size, Image** out)
         f->image = im;
         f->name = r.text();
         f->shown = r.text();
+        f->qualname = r.text();
         f->file = r.text();
         const std::uint32_t defline = r.u32();
         f->nparams = r.u16();
@@ -2079,7 +2159,7 @@ LoopEnd dispatch(int stop)
             }
             if (mode == M_DROP) {
                 finish_gen(g);
-                snakehead::detail::close_ignored(g->fn->shown.c_str(), nullptr);
+                snakehead::detail::close_ignored(g->fn->qualname.c_str(), nullptr);
                 R[ret].u = 0;
                 break;
             }
@@ -2470,7 +2550,7 @@ bool unwind(int stop)
                 && (mode == M_DROP || is_instance(e, &GeneratorExit::descriptor))) {
                 take_raised();
                 if (!is_instance(e, &GeneratorExit::descriptor))
-                    snakehead::detail::close_ignored(f.gen->fn->shown.c_str(), e);
+                    snakehead::detail::close_ignored(f.gen->fn->qualname.c_str(), e);
                 frames[nframes - 1].base[ret].u = 0;
                 return true;
             }
@@ -2593,13 +2673,18 @@ void close_dropped_gen(GenObj* g)
         BaseException* e = !out && out.raised != nullptr ? out.raised : raised() ? take_raised() : nullptr;
         if (e != nullptr) {
             if (!is_instance(e, &GeneratorExit::descriptor))
-                snakehead::detail::close_ignored(g->fn->shown.c_str(), e);
+                snakehead::detail::close_ignored(g->fn->qualname.c_str(), e);
         } else if (g->state == G_SUSPENDED) {
-            snakehead::detail::close_ignored(g->fn->shown.c_str(), nullptr);   // it yielded
+            snakehead::detail::close_ignored(g->fn->qualname.c_str(), nullptr);   // it yielded
         }
     }
     nframes = stop;
     finish_gen(g);
+    // its registers' copy too, and those of what it called (above the top frame nothing is
+    // live): what it held (a generator it made) is dropped with it, as CPython drops a closed
+    // generator's locals, and handed over at the next collection
+    if (regs_used > base)
+        std::memset(static_cast<void*>(base), 0, static_cast<std::size_t>(regs_used - base) * sizeof(Word));
     ctx().raised = pending;
 }
 

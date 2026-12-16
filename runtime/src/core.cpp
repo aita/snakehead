@@ -16,6 +16,9 @@
 
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, these are in its global module fragment
 #include "snakehead/host.h"   // (its C entries are defined at the end)
+#if defined(SNAKEHEAD_GC_MINI)
+#include "snakehead/gc/mini.hpp"   // (a buffer's trace: scan_block)
+#endif
 #include <cctype>
 #include <cmath>
 #include <cstdint>
@@ -85,7 +88,24 @@ void detail::unseen_type(const snakehead::gc::Type* t)
 }
 
 
+#if defined(SNAKEHEAD_GC_MINI)
+// The mini collector collects inside an allocation, so a buffer may be marked while no owner
+// holds it (list.sort(key=...) sets a list's elements and its keys aside in buffers of its own
+// frame, and a key allocates): its words are scanned as the roots are, conservatively.
+static void trace_buffer_words(snakehead::gc::Object* o, snakehead::gc::Tracer&) noexcept
+{
+    snakehead::gc::mini::scan_block(o);
+}
+static constexpr GcType buffer_type()
+{
+    GcType t = heap_type<detail::Buffer>();
+    t.trace = trace_buffer_words;
+    return t;
+}
+const GcType detail::Buffer::gc_type = buffer_type();
+#else
 const GcType detail::Buffer::gc_type = heap_type<detail::Buffer>();
+#endif
 const Descriptor detail::Buffer::descriptor = detail::runtime_descriptor<detail::Buffer>("buffer");
 
 void* detail::new_buffer(std::size_t bytes)
@@ -189,6 +209,22 @@ std::size_t close_dropped_generators()
     return close_handed_over(unbounded);
 }
 
+#if defined(SNAKEHEAD_GC_MINI)
+// Clears the C stack below the caller, where the program's dead frames may still hold a
+// generator's address that the mini collector scans conservatively (a dropped generator would
+// then be closed a collection late, out of CPython's order).
+[[gnu::noinline]] static void scrub_stack()
+{
+#if defined(SNAKEHEAD_MCU)
+    volatile unsigned char pad[1024];
+#else
+    volatile unsigned char pad[16384];
+#endif
+    for (auto& b : pad)
+        b = 0;
+}
+#endif
+
 void close_suspended_generators()
 {
     if (snakehead::gc::unrooted_frames() != 0 || stopped() != Fatal::none)
@@ -207,6 +243,9 @@ void close_suspended_generators()
     // generator holds waits for the next collection, after its holder was closed.
     while (budget > 0 && stopped() == Fatal::none) {
         const std::uint64_t before = snakehead::gc::stats().collections;
+#if defined(SNAKEHEAD_GC_MINI)
+        scrub_stack();
+#endif
         const snakehead::gc::Status status = snakehead::gc::collect();
         if (status != snakehead::gc::Status::ok)
             gc_failed(status);

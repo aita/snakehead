@@ -1213,3 +1213,34 @@ let rec fold_stmt f acc (s : stmt) = List.fold_left (List.fold_left (fold_stmt f
 (* Every expression a block holds, its nested blocks' included. *)
 let rec block_exprs (b : stmt list) =
   List.concat_map (fun (s : stmt) -> stmt_exprs s @ List.concat_map block_exprs (sub_blocks s)) b
+
+(* The names CPython gives a module's closures as values (their __qualname__): the function, the
+   method (Class.m) or the closure whose body holds each, then ".<locals>." and its own name
+   (<lambda> for a lambda). *)
+let closure_qualnames (m : module_) : (func * string) list =
+  let own (f : func) = if f.name = "lambda" then "<lambda>" else f.name in
+  let holds body (c : func) =
+    List.exists (exists_stmt (fun s ->
+        List.exists (exists_expr (fun (x : expr) -> match x.e with Closure g -> g == c | _ -> false)) (stmt_exprs s))) body in
+  let inner = List.map fst m.closures @ List.map fst m.method_closures in
+  let outers =
+    List.concat_map (function
+        | IFunc f -> [ (f.body, fun () -> f.name) ]
+        | IClass k -> List.map (fun (me : meth) -> (me.mbody, fun () -> k.cname ^ "." ^ me.mname)) k.methods
+        | _ -> []) m.items in
+  let memo = ref [] in
+  let rec qual (c : func) =
+    match List.assq_opt c !memo with
+    | Some q -> q
+    | None ->
+        let parent =
+          match List.find_opt (fun (g : func) -> g != c && holds g.body c) inner with
+          | Some g -> Some (qual g)
+          | None -> (
+              match List.find_opt (fun (body, _) -> holds body c) outers with
+              | Some (_, name) -> Some (name ())
+              | None -> Option.map (fun (o : func) -> o.name) (List.assq_opt c m.closures)) in
+        let q = match parent with Some p -> p ^ ".<locals>." ^ own c | None -> own c in
+        memo := (c, q) :: !memo;
+        q in
+  List.map (fun c -> (c, qual c)) inner

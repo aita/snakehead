@@ -149,7 +149,9 @@ std::int64_t py_hash(Word w, const char* as);
 // CPython's hash (the set code below)
 std::uint64_t hash_key(const AnyKey& k) { return static_cast<std::uint64_t>(py_hash(k.w, "dict key")); }
 
-bool key_equal(const AnyKey& a, const AnyKey& b) { return a.w.u == b.w.u || any_equal(a.w, b.w); }
+bool dyn_compare(DOp op, Word a, Word b);
+// keys equal as CPython's dict compares them: the same object, or == (a class's __eq__)
+bool key_equal(const AnyKey& a, const AnyKey& b) { return a.w.u == b.w.u || dyn_compare(DOp::Eq, a.w, b.w); }
 
 std::string repr_text(const AnyKey& k) { return any_text(k.w, false); }
 
@@ -315,6 +317,10 @@ std::int64_t float_hash(double v)
 
 int dview_kind(const Object* o);
 
+const VClass* script_class(Word w);
+const Func* find_method(const VClass* c, std::string_view name);
+Word dyn_call(const Func* f, Word* args, std::uint32_t n, std::uint32_t skip, const std::vector<std::string_view>& kws);
+
 // hash(w), false (and the type in *bad) for an unhashable one
 bool hash_of(Word w, std::int64_t* out, const char** bad)
 {
@@ -349,6 +355,22 @@ bool hash_of(Word w, std::int64_t* out, const char** bad)
     if (is_list_object(o) || is_dict_object(o) || is_set_object(o) || dview_kind(o) >= 0) {
         *bad = any_type_name(w);
         return false;
+    }
+    // a class's own __hash__; one with __eq__ and no __hash__ is unhashable (CPython sets its
+    // __hash__ to None)
+    if (const VClass* c = script_class(w); c != nullptr) {
+        if (const Func* f = find_method(c, "__hash__")) {
+            Word self = w;
+            const Word r = dyn_call(f, &self, 1, 1, {});
+            if (any_kind(r) != A_INT && any_kind(r) != A_BOOL)
+                throw_text<TypeError>("__hash__ method should return an integer");
+            *out = hash_fix(any_kind(r) == A_BOOL ? (r.u == anyw::true_ ? 1 : 0) : any_int(r));
+            return true;
+        }
+        if (find_method(c, "__eq__") != nullptr) {
+            *bad = any_type_name(w);
+            return false;
+        }
     }
     // object.__hash__: the address rotated right by 4 bits
     std::uint64_t y = static_cast<std::uint64_t>(reinterpret_cast<std::uintptr_t>(o));
@@ -982,14 +1004,8 @@ std::vector<Word> bind_args(const Func* f, std::uint32_t skip, const Word* args,
                             const std::vector<std::string_view>& kws)
 {
     const std::uint32_t np = f->nparams - skip;
-    // as CPython names it in its errors: a method as Class.name (its link is "mod.Class.name")
-    std::string shown = f->shown;
-    if (skip == 1) {
-        const auto last = f->name.rfind('.');
-        const auto prev = last == std::string::npos || last == 0 ? std::string::npos : f->name.rfind('.', last - 1);
-        if (prev != std::string::npos)
-            shown = f->name.substr(prev + 1);
-    }
+    // as CPython names it in its errors: its qualified name (Class.name, outer.<locals>.f)
+    const std::string& shown = f->qualname;
     auto param = [&](std::uint32_t i) -> const Func::Param* {
         return skip + i < f->params.size() ? &f->params[skip + i] : nullptr;
     };
@@ -1003,10 +1019,11 @@ std::vector<Word> bind_args(const Func* f, std::uint32_t skip, const Word* args,
         }
     }
     if (npos > npositional) {
-        const std::string takes = nrequired == npositional ? std::to_string(npositional)
-                                                           : "from " + std::to_string(nrequired) + " to " + std::to_string(npositional);
-        throw_text<TypeError>(shown + "() takes " + takes + " positional argument" + (npositional == 1 ? "" : "s") + " but "
-                              + std::to_string(npos) + (npos == 1 ? " was" : " were") + " given");
+        // a method's self counted, as CPython counts it
+        const std::uint32_t all = npositional + skip, req = nrequired + skip, given = npos + skip;
+        const std::string takes = req == all ? std::to_string(all) : "from " + std::to_string(req) + " to " + std::to_string(all);
+        throw_text<TypeError>(shown + "() takes " + takes + " positional argument" + (all == 1 ? "" : "s") + " but "
+                              + std::to_string(given) + (given == 1 ? " was" : " were") + " given");
     }
     std::vector<Word> out(np);
     std::vector<bool> set(np, false);
@@ -1073,7 +1090,7 @@ Word dyn_call(const Func* f, Word* args, std::uint32_t n, std::uint32_t skip, co
     for (std::uint32_t i = skip; i < f->nparams; i++) {
         const std::uint32_t t = i < f->ptypes.size() ? f->ptypes[i] : 0;
         if (t == 0)
-            throw_text<TypeError>(f->shown + "() has a parameter dynamic code cannot pass");
+            throw_text<TypeError>(f->qualname + "() has a parameter dynamic code cannot pass");
         all[i] = dyn_convert(all[i], f->image, t - 1, nullptr);
     }
     const Word r = call_function(f, all.data(), f->nparams);
@@ -1092,7 +1109,7 @@ Word dyn_call_value(Word fn, Word* args, std::uint32_t n, const std::vector<std:
         for (std::uint32_t i = 0; i < bound.size(); i++) {
             const std::uint32_t t = skip + i < f->ptypes.size() ? f->ptypes[skip + i] : 0;
             if (t == 0)
-                throw_text<TypeError>(f->shown + "() has a parameter dynamic code cannot pass");
+                throw_text<TypeError>(f->qualname + "() has a parameter dynamic code cannot pass");
             bound[i] = dyn_convert(bound[i], f->image, t - 1, nullptr);
         }
         const Word r = call_value(fn, bound.data(), static_cast<std::uint32_t>(bound.size()));
@@ -1116,6 +1133,31 @@ bool dunder(Word self, const char* name, Word* rest, std::uint32_t n, Word* out)
         args[1 + i] = rest[i];
     *out = dyn_call(f, args, n + 1, 1);
     return true;
+}
+
+// a == b of objects where either's class has __eq__ (CPython's: a's, then b's reflected): 1 or
+// 0, or -1 where neither has one
+int dunder_equal(Word a, Word b)
+{
+    Word out;
+    if (dunder(a, "__eq__", &b, 1, &out) || dunder(b, "__eq__", &a, 1, &out))
+        return any_truth(out) ? 1 : 0;
+    return -1;
+}
+
+// the truth of an object whose class has __bool__ (which must give a bool) or else __len__: 1
+// or 0, or -1 where it has neither
+int dunder_truth(Word w)
+{
+    Word out;
+    if (dunder(w, "__bool__", nullptr, 0, &out)) {
+        if (any_kind(out) != A_BOOL)
+            throw_text<TypeError>(std::string("__bool__ should return bool, returned ") + any_type_name(out));
+        return out.u == anyw::true_ ? 1 : 0;
+    }
+    if (dunder(w, "__len__", nullptr, 0, &out))
+        return any_truth(out) ? 1 : 0;
+    return -1;
 }
 
 const char* binary_dunder(DOp op, bool reflected)
@@ -1276,6 +1318,9 @@ bool dyn_compare(DOp op, Word a, Word b)
     Word out;
     if (dunder(a, names[i], &b, 1, &out) || dunder(b, swapped[i], &a, 1, &out))
         return any_truth(out);
+    // object.__ne__: the negation of __eq__
+    if (op == DOp::Ne && (dunder(a, "__eq__", &b, 1, &out) || dunder(b, "__eq__", &a, 1, &out)))
+        return !any_truth(out);
     if (op == DOp::Eq || op == DOp::Ne)
         return any_equal(a, b) == (op == DOp::Eq);
     if (any_kind(a) == A_OBJ && any_kind(b) == A_OBJ
@@ -1293,6 +1338,9 @@ bool dyn_compare(DOp op, Word a, Word b)
 }
 
 Word dyn_getitem(Word v, Word key);
+bool is_gen(Word w);
+Word dyn_iter(Word v);
+bool dyn_step(DynIter* it, Word* out);
 
 bool dyn_contains(Word c, Word x)
 {
@@ -1341,6 +1389,13 @@ bool dyn_contains(Word c, Word x)
         if (any_kind(x) != A_OBJ || x.p->type != &StrObject::gc_type)
             return false;
         return dict<str, Word>::of_object(static_cast<VDictS*>(c.p)).contains(as_str(x));
+    }
+    if (is_gen(c) || is_dyniter(c)) {   // consumed up to the value
+        auto* it = static_cast<DynIter*>(static_cast<Object*>(dyn_iter(c).p));
+        for (Word v; dyn_step(it, &v);)
+            if (dyn_compare(DOp::Eq, v, x))
+                return true;
+        return false;
     }
     Word out;
     if (dunder(c, "__contains__", &x, 1, &out))
@@ -2637,19 +2692,23 @@ Word dyn_exec(DOp op, std::string_view name, Word* x, std::uint32_t n)
     case DOp::DelSlice: dyn_delslice(x[0], x[1], x[2], x[3]); return wp(nullptr);
     case DOp::BoxList: return wp(any_list_of(x[0].p));   // a typed list (not an Any): its copy of Anys
     case DOp::CallMethod: return dyn_callmethod(x, n, name);
-    case DOp::Call:
-        if (any_kind(x[0]) == A_OBJ && x[0].p->type == &fn_class_gctype()) {
-            // "call:/k1,k2": the last arguments passed by those keywords
-            std::vector<std::string_view> kws;
-            if (const auto slash = name.find('/'); slash != std::string_view::npos)
-                for (std::string_view rest = name.substr(slash + 1); !rest.empty();) {
-                    const auto comma = rest.find(',');
-                    kws.push_back(rest.substr(0, comma));
-                    rest = comma == std::string_view::npos ? std::string_view{} : rest.substr(comma + 1);
-                }
+    case DOp::Call: {
+        // "call:/k1,k2": the last arguments passed by those keywords
+        std::vector<std::string_view> kws;
+        if (const auto slash = name.find('/'); slash != std::string_view::npos)
+            for (std::string_view rest = name.substr(slash + 1); !rest.empty();) {
+                const auto comma = rest.find(',');
+                kws.push_back(rest.substr(0, comma));
+                rest = comma == std::string_view::npos ? std::string_view{} : rest.substr(comma + 1);
+            }
+        if (any_kind(x[0]) == A_OBJ && x[0].p->type == &fn_class_gctype())
             return dyn_call_value(x[0], x + 1, n - 1, kws);
-        }
+        // an object of a class with __call__: that method, the object as self
+        if (const VClass* c = script_class(x[0]); c != nullptr)
+            if (const Func* f = find_method(c, "__call__"))
+                return dyn_call(f, x, n, 1, kws);
         snakehead::dyn::not_callable(to_any(x[0]));
+    }
     default: vm_fatal("the register VM met an unknown dynamic operation");
     }
 }
