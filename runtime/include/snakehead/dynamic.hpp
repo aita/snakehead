@@ -97,6 +97,59 @@ bool repr_dynamic(std::string& out, const Any& a);
 std::pair<Any, Any> as_pair(const Any& a);
 Any item(const Any& a, std::int64_t i);
 
+// -- the classes of dynamic code on the C++ path ---------------------------------------------
+//
+// The compiler writes one ClassTable for each class of a dynamic module: its own fields, methods
+// and class attributes (class C: x = 1, the module variable _dyncls_C__x) by name, each reached
+// through a function it writes, and, on the root of a chain of plain classes, where an object
+// keeps the attributes set after __init__ (`p.y = 5`: CPython's instance dict). register_class
+// files it when the program starts; getattr, setattr, a method call and the operators' dunder
+// methods find it by the object's class and its bases, as the VM finds its image's classes.
+
+// A field (get and set the object's member) or a class attribute (the object is not read). A
+// null set: a field of a type dynamic code does not write yet.
+struct Field {
+    const char* name;
+    Any (*get)(Object* self);
+    void (*set)(Object* self, const Any& v);
+};
+
+// A method's parameter, after self: how a call passes it (0 by position or keyword, 1 only by
+// position, 2 only by keyword) and whether it has a default.
+struct Param {
+    const char* name;
+    std::uint8_t kind;
+    bool has_default;
+};
+
+// A method: its parameters, and the function that converts the arguments bound to them (one an
+// omitted default left as missing()) and calls it. A null call: a method whose parameters or
+// result dynamic code does not pass yet.
+struct Method {
+    const char* name;
+    const Param* params;
+    std::uint16_t nparams;
+    Any (*call)(Object* self, const Any* args);
+};
+
+struct ClassTable {
+    const Descriptor* type;
+    const Field* fields;
+    std::uint16_t nfields;
+    const Method* methods;
+    std::uint16_t nmethods;
+    const Field* attrs;
+    std::uint16_t nattrs;
+    Any* (*extras)(Object* self);   // the attributes set after __init__ (None, or a dict); null: none
+};
+
+// Files a class's table (the value is for a static initialiser).
+bool register_class(const ClassTable* t);
+// Whether an argument was omitted: its parameter's default is taken.
+bool missing(const Any& a);
+// What a table's function cannot do yet: the TypeError "... does not run on the C++ path yet".
+[[noreturn]] SNAKEHEAD_COLD void not_supported(const char* what);
+
 // CPython's errors, for the engine's values too
 [[noreturn]] SNAKEHEAD_COLD void binary_error(Op op, const Any& a, const Any& b);
 [[noreturn]] SNAKEHEAD_COLD void compare_error(Op op, const Any& a, const Any& b);

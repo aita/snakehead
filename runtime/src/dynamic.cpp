@@ -690,6 +690,274 @@ Any tuple_any(const list<Any>& l) { return Any::of_object(&tuple_type, l.object(
 
 bool equal(const Any& a, const Any& b);
 
+// -- the classes of dynamic code (dynamic.hpp's ClassTable) --
+
+// the tables register_class filed: a few, one for each class of the program's dynamic modules
+constexpr std::size_t max_class_tables = 256;
+const ClassTable* class_tables[max_class_tables];
+std::size_t nclass_tables = 0;
+
+// an argument left out (its parameter's default is taken): no value a script makes
+const Descriptor missing_desc{"<missing>", nullptr, nullptr, nullptr, 0, Kind::Class, 0, 0};
+
+const ClassTable* table_of(const Descriptor* d)
+{
+    for (std::size_t i = 0; i < nclass_tables; i++)
+        if (class_tables[i]->type == d)
+            return class_tables[i];
+    return nullptr;
+}
+
+// whether v is an object of a class of dynamic code (its class or a base has a table)
+bool has_table(const Any& v)
+{
+    if (v.object() == nullptr || known(v))
+        return false;
+    for (const Descriptor* d = v.type(); d != nullptr; d = d->base)
+        if (table_of(d) != nullptr)
+            return true;
+    return false;
+}
+
+// v's field `name`, from its class up
+const Field* find_field(const Any& v, std::string_view name)
+{
+    for (const Descriptor* d = v.type(); d != nullptr; d = d->base)
+        if (const ClassTable* t = table_of(d))
+            for (std::uint16_t i = 0; i < t->nfields; i++)
+                if (name == t->fields[i].name)
+                    return &t->fields[i];
+    return nullptr;
+}
+
+// where v keeps the attributes set after __init__, or null
+Any* extras_of(const Any& v)
+{
+    for (const Descriptor* d = v.type(); d != nullptr; d = d->base)
+        if (const ClassTable* t = table_of(d); t != nullptr && t->extras != nullptr)
+            return t->extras(v.object());
+    return nullptr;
+}
+
+// the method or class attribute `name` of v's class or of the first base that has it, as
+// CPython's MRO finds it (a subclass's attribute hides its base's method)
+struct ClassMember {
+    const ClassTable* table = nullptr;
+    const Method* method = nullptr;
+    const Field* attr = nullptr;
+};
+ClassMember find_member(const Any& v, std::string_view name)
+{
+    for (const Descriptor* d = v.type(); d != nullptr; d = d->base) {
+        const ClassTable* t = table_of(d);
+        if (t == nullptr)
+            continue;
+        for (std::uint16_t i = 0; i < t->nmethods; i++)
+            if (name == t->methods[i].name)
+                return {t, &t->methods[i], nullptr};
+        for (std::uint16_t i = 0; i < t->nattrs; i++)
+            if (name == t->attrs[i].name)
+                return {t, nullptr, &t->attrs[i]};
+    }
+    return {};
+}
+
+// the value of an attribute an extras dict holds, or null
+Any* extra_attr(const Any& v, std::string_view name)
+{
+    Any* x = extras_of(v);
+    if (x == nullptr || x->is_none())
+        return nullptr;
+    return dict<str, Any>::of_object(static_cast<DictObject<str, Any>*>(x->object())).find(str(name));
+}
+
+// a method of an object: what o.m gives (CPython's bound method)
+struct BoundObj : Object {
+    static const GcType gc_type;
+    static const Descriptor descriptor;
+    Any self;
+    const Method* method = nullptr;
+    void trace_fields(Tracer& t) const { trace(t, self); }
+};
+const GcType BoundObj::gc_type = heap_type<BoundObj>();
+const Descriptor BoundObj::descriptor = detail::runtime_descriptor<BoundObj>("method");
+
+bool is_bound(const Any& a) { return a.type() == &BoundObj::descriptor; }
+BoundObj* bound_obj(const Any& a) { return static_cast<BoundObj*>(a.object()); }
+
+// The class a method is in, by its table: for its name in CPython's errors (Point.moved())
+const char* method_class(const Any& self, const Method* m)
+{
+    for (const Descriptor* d = self.type(); d != nullptr; d = d->base)
+        if (const ClassTable* t = table_of(d); t != nullptr && m >= t->methods && m < t->methods + t->nmethods)
+            return d->name;
+    return type_name(self);
+}
+
+// self.m(args...): the arguments bound to m's parameters as CPython binds them (npos by
+// position, then those named in kw by keyword, the rest left missing for their defaults), with
+// CPython's TypeErrors, then m called
+Any call_bound(const Any& self, const Method* m, const Any* args, std::size_t npos, const std::string_view* kw, std::size_t nkw)
+{
+    const std::string shown = std::string(method_class(self, m)) + "." + m->name;
+    if (m->call == nullptr)
+        not_yet("the method " + shown + "()");
+    constexpr std::size_t max_params = 16;
+    if (m->nparams > max_params)
+        not_yet("a method of more than 16 parameters");
+    Any bound[max_params];
+    bool set[max_params] = {};
+    std::size_t npositional = 0, nrequired = 0;
+    for (std::uint16_t i = 0; i < m->nparams; i++)
+        if (m->params[i].kind != 2) {
+            npositional++;
+            if (!m->params[i].has_default)
+                nrequired++;
+        }
+    if (npos > npositional) {   // CPython counts self
+        const std::string takes = nrequired == npositional ? std::to_string(npositional + 1)
+                                                           : "from " + std::to_string(nrequired + 1) + " to " + std::to_string(npositional + 1);
+        type_error(shown + "() takes " + takes + " positional argument" + (npositional == 0 && nrequired == npositional ? "" : "s") + " but "
+                   + std::to_string(npos + 1) + " were given");
+    }
+    for (std::size_t i = 0; i < npos; i++) {
+        bound[i] = args[i];
+        set[i] = true;
+    }
+    for (std::size_t k = 0; k < nkw; k++) {
+        std::uint16_t i = 0;
+        while (i < m->nparams && !(m->params[i].kind != 1 && kw[k] == m->params[i].name))
+            i++;
+        if (i == m->nparams)
+            type_error(shown + "() got an unexpected keyword argument '" + std::string(kw[k]) + "'");
+        if (set[i])
+            type_error(shown + "() got multiple values for argument '" + std::string(kw[k]) + "'");
+        bound[i] = args[npos + k];
+        set[i] = true;
+    }
+    std::string names;
+    std::size_t nmissing = 0, nmissing_all = 0;
+    bool kwonly = false;
+    for (std::uint16_t i = 0; i < m->nparams; i++)
+        if (!set[i] && !m->params[i].has_default)
+            nmissing_all++;
+    for (std::uint16_t i = 0; i < m->nparams; i++) {
+        if (set[i])
+            continue;
+        if (m->params[i].has_default) {
+            bound[i] = Any::of_object(&missing_desc, nullptr);
+            continue;
+        }
+        if (m->params[i].kind == 2)
+            kwonly = true;
+        if (nmissing != 0)   // CPython's "'a', 'b' and 'c'"
+            names += nmissing_all == 2 ? " and " : nmissing + 1 == nmissing_all ? ", and " : ", ";
+        names += "'" + std::string(m->params[i].name) + "'";
+        nmissing++;
+    }
+    if (nmissing != 0)
+        type_error(shown + "() missing " + std::to_string(nmissing) + " required " + (kwonly ? "keyword-only" : "positional")
+                   + " argument" + (nmissing == 1 ? "" : "s") + ": " + names);
+    return m->call(self.object(), bound);
+}
+
+// v.__name__(rest...) of v's class, if it has that dunder method
+bool dunder(const Any& v, const char* name, const Any* rest, std::size_t n, Any& out)
+{
+    if (!has_table(v))
+        return false;
+    const ClassMember c = find_member(v, name);
+    if (c.method == nullptr)
+        return false;
+    out = call_bound(v, c.method, rest, n, nullptr, 0);
+    return true;
+}
+
+const char* binary_dunder(Op op, bool reflected)
+{
+    static const char* const names[] = {"add", "sub", "mul", "matmul", "truediv", "floordiv", "mod", "pow",
+                                        "lshift", "rshift", "and", "or", "xor"};
+    static char buf[24];
+    std::snprintf(buf, sizeof buf, "__%s%s__", reflected ? "r" : "", names[static_cast<int>(op)]);
+    return buf;
+}
+
+// a op b by a dunder method of either operand's class (a.__add__(b), then b.__radd__(a))
+bool binary_dunder_call(Op op, const Any& a, const Any& b, Any& out)
+{
+    return dunder(a, binary_dunder(op, false), &b, 1, out) || dunder(b, binary_dunder(op, true), &a, 1, out);
+}
+
+// a op b by __eq__ ... __ge__ (the reflected one of b: __eq__, __ne__, __gt__ ...); != by __eq__
+// negated where the class has no __ne__ (object.__ne__)
+bool compare_dunder_call(Op op, const Any& a, const Any& b, bool& out)
+{
+    static const char* const names[] = {"__eq__", "__ne__", "__lt__", "__le__", "__gt__", "__ge__"};
+    static const char* const swapped[] = {"__eq__", "__ne__", "__gt__", "__ge__", "__lt__", "__le__"};
+    const int i = static_cast<int>(op) - static_cast<int>(Op::Eq);
+    if (!has_table(a) && !has_table(b))
+        return false;
+    Any r;
+    if (dunder(a, names[i], &b, 1, r) || dunder(b, swapped[i], &a, 1, r)) {
+        out = raised() ? false : r.kind() == Kind::Bool ? r.bool_value() : !r.is_none();
+        return true;
+    }
+    if (op == Op::Ne && (dunder(a, "__eq__", &b, 1, r) || dunder(b, "__eq__", &a, 1, r))) {
+        out = raised() ? false : !(r.kind() == Kind::Bool ? r.bool_value() : !r.is_none());
+        return true;
+    }
+    return false;
+}
+
+// getattr(v, name) where v has it: a field, an attribute set after __init__, a method (bound to
+// v) or a class attribute
+bool object_getattr(const Any& v, std::string_view name, Any& out)
+{
+    if (!has_table(v))
+        return false;
+    if (const Field* f = find_field(v, name)) {
+        out = f->get(v.object());
+        return true;
+    }
+    if (const Any* x = extra_attr(v, name)) {
+        out = *x;
+        return true;
+    }
+    const ClassMember c = find_member(v, name);
+    if (c.method != nullptr) {
+        BoundObj* b = make<BoundObj>();
+        b->self = shaded(v);
+        b->method = c.method;
+        out = Any::of_object(&BoundObj::descriptor, b);
+        return true;
+    }
+    if (c.attr != nullptr) {
+        out = c.attr->get(v.object());
+        return true;
+    }
+    return false;
+}
+
+// setattr(v, name, x): a field, or an attribute after __init__ (where v's class keeps them)
+bool object_setattr(const Any& v, std::string_view name, const Any& x)
+{
+    if (!has_table(v))
+        return false;
+    if (const Field* f = find_field(v, name)) {
+        if (f->set == nullptr)
+            not_yet("setting the field '" + std::string(name) + "' of a '" + type_name(v) + "'");
+        f->set(v.object(), x);
+        return true;
+    }
+    Any* slot = extras_of(v);
+    if (slot == nullptr)
+        return false;
+    if (slot->is_none())
+        *slot = shaded(box(dict<str, Any>()));
+    dict<str, Any>::of_object(static_cast<DictObject<str, Any>*>(slot->object())).set(str(name), x);
+    return true;
+}
+
 // hash(a): false, and *bad the type's name, for an unhashable one
 bool hash_of(const Any& a, std::int64_t* out, const char** bad)
 {
@@ -721,6 +989,17 @@ bool hash_of(const Any& a, std::int64_t* out, const char** bad)
     if (k == Kind::List || k == Kind::Dict || k == Kind::Set || view_kind(a) >= 0) {
         *bad = type_name(a);
         return false;
+    }
+    if (has_table(a)) {   // __hash__; a class with __eq__ and no __hash__ is unhashable
+        Any h;
+        if (dunder(a, "__hash__", nullptr, 0, h)) {
+            *out = raised() ? 0 : hash_fix(int_of(h));
+            return true;
+        }
+        if (find_member(a, "__eq__").method != nullptr) {
+            *bad = type_name(a);
+            return false;
+        }
     }
     // object.__hash__: the address rotated right by 4 bits
     std::uint64_t y = static_cast<std::uint64_t>(reinterpret_cast<std::uintptr_t>(a.object()));
@@ -1271,6 +1550,10 @@ bool equal(const Any& a, const Any& b)
     }
     if (a.type() == &unbound_desc || b.type() == &unbound_desc)
         return false;
+    if (compare_dunder_call(Op::Eq, a, b, r))
+        return r;
+    if (is_bound(a) && is_bound(b))   // the same method of the same object
+        return bound_obj(a)->method == bound_obj(b)->method && equal(bound_obj(a)->self, bound_obj(b)->self);
     return a.type() == b.type() && a.object() == b.object();   // by identity
 }
 
@@ -1292,6 +1575,8 @@ bool order(Op op, const Any& a, const Any& b)
         default: return x->used > y->used && set_issuperset(x, b);
         }
     }
+    if (compare_dunder_call(op, a, b, r))
+        return r;
     compare_error(op, a, b);
 }
 
@@ -1320,6 +1605,8 @@ void items_into(std::string& out, const list<Any>& items, int depth)
             out += ", ";
         first = false;
         repr_into(out, x, depth + 1);
+        if (raised())   // a __repr__ raised
+            return;
     }
 }
 
@@ -1368,6 +1655,18 @@ void repr_into(std::string& out, const Any& a, int depth)
         const RangeObj* r = range_obj(a);
         out += "range(" + std::to_string(r->start) + ", " + std::to_string(r->stop);
         out += r->step == 1 ? ")" : ", " + std::to_string(r->step) + ")";
+    } else if (Any r; has_table(a) && dunder(a, "__repr__", nullptr, 0, r)) {
+        if (!raised())
+            out += str_of(r).view();
+    } else if (is_bound(a)) {
+        const BoundObj* b = bound_obj(a);
+        out += "<bound method ";
+        out += method_class(b->self, b->method);
+        out += '.';
+        out += b->method->name;
+        out += " of ";
+        repr_into(out, b->self, depth + 1);
+        out += '>';
     } else {
         out += any_repr_text(a);
     }
@@ -1388,6 +1687,12 @@ bool truth(const Any& a)
         return dict_len(view_dict(a)) != 0;
     if (is_range(a))
         return range_len(range_obj(a)) != 0;
+    if (has_table(a)) {   // __bool__, then __len__
+        if (dunder(a, "__bool__", nullptr, 0, r))
+            return !raised() && r.kind() == Kind::Bool && r.bool_value();
+        if (dunder(a, "__len__", nullptr, 0, r))
+            return !raised() && int_of(r) != 0;
+    }
     return true;
 }
 
@@ -1463,6 +1768,8 @@ bool contains_any(const Any& c, const Any& x)
     }
     if (is_iter(c))
         return contains_any(list_any(values_of(c)), x);
+    if (Any r; dunder(c, "__contains__", &x, 1, r))
+        return !raised() && truth(r);
     not_container(c);
 }
 
@@ -1481,6 +1788,8 @@ std::int64_t length(const Any& a)
     Any r;
     if (unary(Op::Len, a, r))
         return r.int_value();
+    if (dunder(a, "__len__", nullptr, 0, r))
+        return raised() ? 0 : int_of(r);
     type_error(std::string("object of type '") + type_name(a) + "' has no len()");
 }
 
@@ -1849,10 +2158,45 @@ Any set_method(const Any& self, std::string_view name, const Any* args, std::siz
     attribute_error(self, name);
 }
 
+// f(args...) of a value: a bound method, an object whose class has __call__
+Any call_spec(const Any& f, const Spec& s, const Any* args)
+{
+    if (is_bound(f)) {
+        const BoundObj* b = bound_obj(f);
+        return call_bound(b->self, b->method, args, s.npos, s.kw, s.nkw);
+    }
+    if (has_table(f)) {
+        const ClassMember c = find_member(f, "__call__");
+        if (c.method != nullptr)
+            return call_bound(f, c.method, args, s.npos, s.kw, s.nkw);
+        not_callable(f);
+    }
+    if (known(f) || is_seq(f) || is_dict(f) || is_set(f) || is_range(f) || view_kind(f) >= 0 || is_iter(f))
+        not_callable(f);
+    not_yet(std::string("a call of a '") + type_name(f) + "'");
+}
+
+Any call_value(const Any& f, std::string_view spec, const Any* args, std::size_t n)
+{
+    return call_spec(f, parse_spec(spec, n), args);
+}
+
 Any call_method(const Any& self, std::string_view spec, const Any* args, std::size_t n)
 {
     const Spec s = parse_spec(spec, n);
     const std::string_view name = s.name;
+    if (has_table(self)) {   // an attribute of the object holding a callable, then its class's method
+        if (const Field* f = find_field(self, name))
+            return call_spec(f->get(self.object()), s, args);
+        if (const Any* x = extra_attr(self, name))
+            return call_spec(*x, s, args);
+        const ClassMember c = find_member(self, name);
+        if (c.method != nullptr)
+            return call_bound(self, c.method, args, s.npos, s.kw, s.nkw);
+        if (c.attr != nullptr)
+            return call_spec(c.attr->get(self.object()), s, args);
+        attribute_error(self, name);
+    }
     if (s.nkw != 0) {
         // list.sort(reverse=), the one method with keyword arguments here yet
         if (name == "sort" && is_list(self) && s.npos == 0 && s.nkw == 1 && s.kw[0] == "reverse") {
@@ -1929,6 +2273,39 @@ Any builtin(std::string_view spec, const Any* x, std::size_t n)
         }
         return x[0];
     }
+    if (name == "getattr" || name == "hasattr") {   // an object's attribute by name
+        only({});
+        if (name == "getattr")
+            arity(2, 3);
+        else
+            arity(2, 2);
+        if (x[1].kind() != Kind::Str)
+            type_error(std::string("attribute name must be string, not '") + type_name(x[1]) + "'");
+        Any out;
+        const std::string_view attr = str_of(x[1]).view();
+        if (object_getattr(x[0], attr, out))
+            return name == "hasattr" ? Any::of_bool(true) : out;
+        if (!has_table(x[0]))
+            not_yet(std::string(name) + "() of a '" + type_name(x[0]) + "'");
+        if (name == "hasattr")
+            return Any::of_bool(false);
+        if (npos == 3)
+            return x[2];
+        attribute_error(x[0], attr);
+    }
+    if (name == "setattr") {
+        only({});
+        arity(3, 3);
+        if (x[1].kind() != Kind::Str)
+            type_error(std::string("attribute name must be string, not '") + type_name(x[1]) + "'");
+        if (object_setattr(x[0], str_of(x[1]).view(), x[2]))
+            return Any();
+        if (!has_table(x[0]))
+            not_yet(std::string("setattr() of a '") + type_name(x[0]) + "'");
+        attribute_error(x[0], str_of(x[1]).view());
+    }
+    if (name == "callable")
+        return Any::of_bool(is_bound(x[0]) || (has_table(x[0]) && find_member(x[0], "__call__").method != nullptr));
     if (name == "typename")   // type(x).__name__
         return of_str(str(std::string_view(type_name(x[0]))));
     if (name == "typeis")   // type(x) is T: by the type's name
@@ -2099,6 +2476,44 @@ Any builtin(std::string_view spec, const Any* x, std::size_t n)
             r.append(l[Int(i)]);
         return new_iter(r);
     }
+    if (name == "pow") {   // pow(b, e) is b ** e; pow(b, e, m) of ints, as CPython's
+        only({});
+        arity(2, 3);
+        Any r;
+        if (npos == 2 || x[2].is_none()) {
+            if (binary(Op::Pow, x[0], x[1], r))
+                return r;
+            binary_error(Op::Pow, x[0], x[1]);
+        }
+        const std::int64_t b = need_int(x[0]), m = need_int(x[2]);
+        std::int64_t e = need_int(x[1]);
+        if (m == 0)
+            fault(FaultKind::ValueError, "pow() 3rd argument cannot be 0");
+        if (e < 0)
+            fault(FaultKind::ValueError, "pow() 2nd argument cannot be negative when 3rd argument specified");
+        // a * c mod mm without a 128-bit type (32-bit targets): by doubling
+        const std::uint64_t mm = m < 0 ? 0 - static_cast<std::uint64_t>(m) : static_cast<std::uint64_t>(m);
+        auto mulmod = [mm](std::uint64_t a, std::uint64_t c) {
+            std::uint64_t acc = 0;
+            for (a %= mm; c > 0; c >>= 1) {
+                if (c & 1)
+                    acc = acc >= mm - a ? acc - (mm - a) : acc + a;
+                a = a >= mm - a ? a - (mm - a) : a + a;
+            }
+            return acc;
+        };
+        const std::int64_t bm = mm > static_cast<std::uint64_t>(INT64_MAX) ? b : b % static_cast<std::int64_t>(mm);
+        std::uint64_t acc = 1 % mm, base = static_cast<std::uint64_t>(bm < 0 ? bm + static_cast<std::int64_t>(mm) : bm);
+        for (; e > 0; e >>= 1) {
+            if (e & 1)
+                acc = mulmod(acc, base);
+            base = mulmod(base, base);
+        }
+        std::int64_t out = static_cast<std::int64_t>(acc);
+        if (m < 0 && out != 0)
+            out += m;   // the sign of the modulus, as CPython's
+        return Any::of_int(out);
+    }
     if (name == "divmod") {
         only({});
         arity(2, 2);
@@ -2143,14 +2558,29 @@ std::string text(const Any& a, bool as_str)
 {
     if (as_str && a.kind() == Kind::Str)
         return std::string(str_of(a).view());
+    if (Any r; as_str && dunder(a, "__str__", nullptr, 0, r))
+        return raised() ? std::string() : std::string(str_of(r).view());
     std::string out;
     repr_into(out, a, 0);
     return out;
 }
 
+bool register_class(const ClassTable* t)
+{
+    if (nclass_tables == max_class_tables)
+        fatal(Fatal::value, "more classes of dynamic code than the C++ path's table of them holds");
+    class_tables[nclass_tables++] = t;
+    dyn_repr_hook = repr_dynamic;   // print() of a list holding its objects
+    return true;
+}
+
+bool missing(const Any& a) { return a.type() == &missing_desc; }
+
+void not_supported(const char* what) { not_yet(what); }
+
 bool repr_dynamic(std::string& out, const Any& a)
 {
-    if (!is_adict(a) && !is_set(a) && view_kind(a) < 0 && !is_range(a))
+    if (!is_adict(a) && !is_set(a) && view_kind(a) < 0 && !is_range(a) && !is_bound(a) && !has_table(a))
         return false;
     repr_into(out, a, 0);
     return true;
@@ -2180,6 +2610,12 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
         }
         if (binary(o, x[0], x[1], r))
             return r;
+        if (has_table(x[0]) || has_table(x[1])) {   // x += v: __iadd__ first; then __add__, __radd__
+            if (op == Op::IAdd && dunder(x[0], "__iadd__", x + 1, 1, r))
+                return r;
+            if (binary_dunder_call(o, x[0], x[1], r))
+                return r;
+        }
         if (is_set(x[0]) && is_set(x[1])) {   // CPython's set_or, set_and, set_sub, set_xor
             SetObj* a = set_obj(x[0]);
             switch (o) {
@@ -2223,16 +2659,24 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
                               : x[0].kind() == Kind::None || equal(x[0], x[1]));
         return Any::of_bool(same == (op == Op::Is));
     }
-    case Op::Eq: case Op::Ne:
+    case Op::Eq: case Op::Ne: {
+        bool same = false;
+        if (op == Op::Ne && compare_dunder_call(op, x[0], x[1], same))
+            return Any::of_bool(same);
         return Any::of_bool(equal(x[0], x[1]) == (op == Op::Eq));
+    }
     case Op::Lt: case Op::Le: case Op::Gt: case Op::Ge:
         return Any::of_bool(order(op, x[0], x[1]));
     case Op::Contains: case Op::NotContains:
         return Any::of_bool(contains_any(x[1], x[0]) == (op == Op::Contains));
-    case Op::Neg: case Op::Pos: case Op::Invert: case Op::Abs:
+    case Op::Neg: case Op::Pos: case Op::Invert: case Op::Abs: {
         if (unary(op, x[0], r))
             return r;
+        static const char* const names[] = {"__neg__", "__pos__", "__invert__", "__abs__"};
+        if (dunder(x[0], names[static_cast<int>(op) - static_cast<int>(Op::Neg)], nullptr, 0, r))
+            return r;
         unary_error(op, x[0]);
+    }
     case Op::Truth: return Any::of_bool(truth(x[0]));
     case Op::Len: return Any::of_int(length(x[0]));
     case Op::Str: return of_str(str(std::string_view(text(x[0], true))));
@@ -2268,6 +2712,8 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
             const RangeObj* rg = range_obj(x[0]);
             return Any::of_int(rg->start + index_in(x[1], range_len(rg), "range object") * rg->step);
         }
+        if (dunder(x[0], "__getitem__", x + 1, 1, r))
+            return r;
         not_subscriptable(x[0]);
     case Op::SetItem:
         if (is_list(x[0])) {
@@ -2285,6 +2731,8 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
             dict_set(x[0], x[1], x[2]);
             return Any();
         }
+        if (dunder(x[0], "__setitem__", x + 1, 2, r))
+            return Any();
         no_item_assignment(x[0]);
     case Op::GetSlice: {
         const Int step = slice_step(x[3]);
@@ -2334,6 +2782,8 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
                 key_error(x[1]);
             return Any();
         }
+        if (dunder(x[0], "__delitem__", x + 1, 1, r))
+            return Any();
         type_error(quoted(x[0]) + " object doesn't support item deletion");
     case Op::AsList: case Op::BoxList: return list_any(values_of(x[0]));
     case Op::Iter: return is_iter(x[0]) ? x[0] : new_iter(values_of(x[0]));
@@ -2355,10 +2805,19 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
     case Op::Unpack: return unpack(x[0], static_cast<std::int64_t>(std::stoll(std::string(name))));
     case Op::CallMethod: return call_method(x[0], name, x + 1, n - 1);
     case Op::Builtin: return builtin(name, x, n);
-    case Op::GetAttr: case Op::SetAttr:
-        if (known(x[0]) || is_seq(x[0]) || is_dict(x[0]) || is_set(x[0]))
+    case Op::GetAttr:
+        if (object_getattr(x[0], name, r))
+            return r;
+        if (has_table(x[0]) || known(x[0]) || is_seq(x[0]) || is_dict(x[0]) || is_set(x[0]))
             attribute_error(x[0], name);
         not_yet(std::string("an attribute of a '") + type_name(x[0]) + "'");
+    case Op::SetAttr:
+        if (object_setattr(x[0], name, x[1]))
+            return Any();
+        if (has_table(x[0]) || known(x[0]) || is_seq(x[0]) || is_dict(x[0]) || is_set(x[0]))
+            attribute_error(x[0], name);
+        not_yet(std::string("an attribute of a '") + type_name(x[0]) + "'");
+    case Op::Call: return call_value(x[0], name, x + 1, n - 1);
     default: not_yet(std::string("the dynamic operation ") + op_symbol(op));
     }
 }

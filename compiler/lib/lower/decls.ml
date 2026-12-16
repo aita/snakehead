@@ -1078,6 +1078,8 @@ and lower_class_ ?(out_of_line = false) (m : module_) src (c : cls) : C.decl lis
         | _ when c.value -> C.NoInit
         | _ -> C.Brace [] in
       C.MField (field_ty f.fty, Semantic.Names.cpp f.fname, init)) c.fields in
+  (* dynamic code's attributes set after __init__ (Dyn_tables), on the root of the chain *)
+  let fields = fields @ (if Dyn_tables.carries_extras c then [ C.MField ("snakehead::Any", Dyn_tables.extras_member, C.Brace []) ] else []) in
   (* the fields that may be read before they are set (Semantic.Unset): a bit each, set where the
      field is written and tested where it is read (Lexpr.field_cpp) *)
   let set_bits =
@@ -1584,6 +1586,16 @@ let lower_module ?entry ?runner ?(program_file = "") ?(hand_written_main = false
   let pre = List.map (fun d -> (false, d)) (Reflect_tables.pool_decls ()) @ pre in
   let pieces = if last_class = None then var_pieces @ pieces else pieces in
   let pieces = enum_pieces @ (if pre <> [] then List.map (fun (e, d) -> (e, [ d ])) pre @ [ (fst (List.hd pre), [ C.DBlank ]) ] else []) @ pieces in
+  (* the names of a dynamic module's classes (Dyn_tables), after everything they reach *)
+  let pieces =
+    let default_of (p : param) = match p.pdefault with
+      | None | Some { e = Local _; _ } -> None
+      | Some d -> let _, e = lexpr (const_fctx ()) top_sx d in Some (Cppgen.Emit.expr e) in
+    match List.concat_map (function
+        | IClass c -> Dyn_tables.class_decls ~cpp_name:method_cpp_name ~default_of mod_vars c
+        | _ -> []) m.items with
+    | [] -> pieces
+    | ts -> pieces @ [ (true, C.DBlank :: List.concat_map (fun t -> [ C.DText t; C.DBlank ]) ts) ] in
   (* consecutive pieces of the same visibility share one namespace block *)
   let rec group = function
     | [] -> []
