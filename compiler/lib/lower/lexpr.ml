@@ -346,6 +346,7 @@ let box_value (x : expr) ((c : C.expr), k) =
   | TNone -> C.Call (C.Id "snakehead::Any", [])
   | TInt -> C.Call (C.Id "snakehead::box", [ (if k = KInt then c else C.Call (C.Id "snakehead::Int", [ c ])) ])
   | TStr -> C.Call (C.Id "snakehead::box", [ as_str_object x c ])
+  | TFunc _ -> failwith (Printf.sprintf "line %d: a function value as an Any does not compile to C++ yet (snakehead vm runs it)" x.loc.line)
   | TUnion _ ->
     (* the member it holds, boxed (std::monostate is None) *)
     C.Call (C.Id "std::visit", [ C.Id "[](const auto& v) { return snakehead::box(v); }"; c ])
@@ -363,6 +364,8 @@ let builtin_call (e : expr) (b : builtin) (args : expr list) (cargs : C.expr lis
     let fname = match args with { e = Call (Func fn, _, _); _ } :: _ -> fn.name | _ -> internal "%s of no call" n in
     let names = if n = "snakehead::overload_not_none" then [] else [ union_names first_ty ] in
     C.Call (C.Id n, cargs @ [ C.Id (c_string fname); narrow_expected e.ty ] @ names)
+  (* a dynamic loop's iterator is its own (made for the loop): nothing to borrow *)
+  | _, IterOp "borrow" when (match args with [ { e = Call (Builtin { bk = Dyn _; _ }, _, _); _ } ] -> true | _ -> false) -> List.hd cargs
   | CFunc n, _ -> C.Call (C.Id n, cargs)
   | CMethod n, _ -> C.Call (C.Dot (List.hd cargs, n), List.tl cargs)
   (* a union printed: its text is chosen by the member it holds *)
@@ -458,7 +461,39 @@ let builtin_call (e : expr) (b : builtin) (args : expr list) (cargs : C.expr lis
     | _ -> internal "line %d: submit() of no module function (Check rejects it)" e.loc.line)
   | CForm, JobOp op -> C.Call (C.Arrow (List.hd cargs, op), List.tl cargs)
   | CForm, ExecutorNew -> C.Call (C.Id "snakehead::make_executor", cargs)
-  | CForm, (Dyn _ | DynTo _) -> failwith "dynamic code runs on the register VM only"   (* refused by Build.generate *)
+  (* dynamic code (docs/design/microcontroller.md 9.8): snakehead::dyn::eval of the operation's
+     number, its name part and the operands boxed; a typed result read back *)
+  | CForm, Dyn spec ->
+    let op, rest = match String.index_opt spec ':' with
+      | Some i -> (String.sub spec 0 i, String.sub spec (i + 1) (String.length spec - i - 1))
+      | None -> (spec, "") in
+    let id = match List.assoc_opt op Semantic.Dynamic.ops with
+      | Some id -> id
+      | None -> failwith (Printf.sprintf "line %d: the dynamic operation %s" e.loc.line op) in
+    let operands = List.map2 (fun (x : expr) ((c, _) as ck) -> if x.ty = TAny then c else box_value x ck) args kargs in
+    let call = C.Call (C.Id "snakehead::dyn::eval",
+                       [ C.Id (Printf.sprintf "snakehead::dyn::Op(%d)" id); C.Id (c_string rest); C.Braced (None, operands) ]) in
+    let aslist = List.assoc "aslist" Semantic.Dynamic.ops in
+    (match e.ty with
+     | TAny | TNone -> call
+     | TIter TAny when op = "iter" ->
+       (* for x in v: over the values v has when the loop starts (the VM's iterator is live) *)
+       C.Call (C.Id "snakehead::iter_list",
+               [ C.Call (C.Id "snakehead::dyn::to_list",
+                         [ C.Call (C.Id "snakehead::dyn::eval",
+                                   [ C.Id (Printf.sprintf "snakehead::dyn::Op(%d)" aslist); C.Id "\"\""; C.Braced (None, operands) ]) ]) ])
+     | TBool -> C.Call (C.Id "snakehead::dyn::as_bool", [ call ])
+     | TInt -> C.Call (C.Id "snakehead::dyn::as_int", [ call ])
+     | TFloat -> C.Call (C.Id "snakehead::dyn::as_float", [ call ])
+     | TStr -> C.Call (C.Id "snakehead::dyn::as_str", [ call ])
+     | t -> failwith (Printf.sprintf "line %d: dynamic code's %s() giving a %s does not compile to C++ yet (snakehead vm runs it)" e.loc.line op (ty_name t)))
+  | CForm, DynTo t ->
+    let f = match t with
+      | TInt -> "to_int" | TFloat -> "to_float" | TBool -> "to_bool" | TStr -> "to_str"
+      | TList TAny -> "to_list"
+      | TDict (TStr, TAny) -> "to_dict"
+      | t -> failwith (Printf.sprintf "line %d: dynamic code's Any used as a %s does not compile to C++ yet (snakehead vm runs it)" e.loc.line (ty_name t)) in
+    (match t with TAny -> List.hd cargs | _ -> C.Call (C.Id ("snakehead::dyn::" ^ f), cargs))
   | CForm, _ -> failwith "builtin_call: a built-in without a form of its own"
 
 (* A call's C++ [ce] where it is used, after the statements [pre]: a host call that can

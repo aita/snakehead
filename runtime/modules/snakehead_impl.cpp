@@ -22,6 +22,8 @@ module;
 #include <cstdlib>
 #include <bit>
 #include <cstring>
+#include <functional>
+#include <initializer_list>
 #include <limits>
 #include <map>
 #include <memory>
@@ -79,6 +81,7 @@ module snakehead;
 #include "../src/builtins.cpp"
 #include "../src/bytes.cpp"
 #include "../src/core.cpp"
+#include "../src/dynamic.cpp"
 #include "../src/errors.cpp"
 #include "../src/interrupt.cpp"
 #include "../src/math.cpp"

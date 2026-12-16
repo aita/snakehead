@@ -98,16 +98,11 @@ let closure_keys : (string, unit) Hashtbl.t = Hashtbl.create 16
 let is_closure (f : func) = Hashtbl.mem closure_keys (func_key f)
 let fn_link (f : func) = if is_closure f then Printf.sprintf "%s@%d:%d" (func_link f) f.floc_.line f.floc_.col else func_link f
 
+(* The dynamic operations (Hir.Dyn), numbered as snakehead::dyn::Op *)
+let dyn_ops = Semantic.Dynamic.ops
+
 (* The natives runtime/vm/vm.cpp has (its native_table; tests/vm_test.py checks the two lists
    are the same): a call of another is refused here, not when the image is loaded. *)
-(* The dynamic operations (Hir.Dyn), numbered as snakehead::dyn::Op
-   (runtime/include/snakehead/dynamic.hpp): keep the two in the same order. *)
-let dyn_ops =
-  List.mapi (fun i n -> (n, i))
-    [ "add"; "sub"; "mul"; "matmul"; "truediv"; "floordiv"; "mod"; "pow"; "lshift"; "rshift"; "and"; "or"; "xor";
-      "eq"; "ne"; "lt"; "le"; "gt"; "ge"; "contains"; "notcontains"; "is"; "isnot";
-      "neg"; "pos"; "invert"; "abs"; "truth"; "len"; "str"; "repr"; "int"; "float";
-      "format"; "getattr"; "setattr"; "callmethod"; "call"; "getitem"; "setitem"; "aslist"; "boxlist"; "next"; "iter"; "getslice"; "setslice"; "delitem"; "delslice"; "unpack"; "builtin"; "iadd" ]
 
 let natives_known =
   [

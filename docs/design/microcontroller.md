@@ -808,7 +808,21 @@ a typed module instead). Other modules keep today's checks.
   `Optional` is, a list copied into a `list[T]` element by element; otherwise `TypeError`
   ("expected int, got str"). A display (`[1, "a"]`, `{"k": v}`) with nothing expected holds
   `Any`s; a typed list flowing into an `Any` (`s.split()`) is copied into a `list[Any]`.
-- **The C++ path refuses dynamic code**: it runs on the register VM only.
+- **The C++ path** (stage 1 of 5) lowers each `Dyn` to `snakehead::dyn::eval(Op, name, {operands})`
+  in the shared runtime, its operands boxed and a typed result read back (`as_bool`, `as_int`,
+  ...), and each `DynTo` to `snakehead::dyn::to_int` and the rest. What it runs: None, bool,
+  int, float and str with CPython's results and errors; `list[Any]` and `dict[str, Any]`
+  (indexing, slices, `del`, `+`, `*`, `+=`, `in`, `==`, `len`, their common methods); str
+  methods; `for` over a list, a str or a dict (over its values when the loop starts: the VM's
+  iterator is live); `sorted`, `sum`, `min`, `max`, `any`, `all`, `list`, `dict`, `chr`,
+  `ord`, `hex`, `oct`, `bin`; `print` and f-strings of an `Any`. The rest stops: when it
+  compiles, with "... does not compile to C++ yet (snakehead vm runs it)" (a function value as
+  an `Any`, tuple unpacking, an `Any` into a typed list), else when it runs, with a TypeError
+  "... does not run on the C++ path yet". A local read before its first assignment is None
+  there, not UnboundLocalError. Stages 2 to 5: dicts of any key, sets, views and tuples over
+  `Any` in the shared runtime; classes (name tables of fields and methods, an extras dict);
+  function values and generators; then `tests/vm/cases/dynamic_*.py` through the C++ path
+  against CPython. `tests/cases/dynamic_cpp.py` is stage 1's test.
 
 **Where the operations are.** As the user chose, in the shared runtime:
 

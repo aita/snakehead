@@ -329,3 +329,12 @@ let module_ (m : A.module_) : A.module_ =
     if imports ~modname name m.body then [] else [ { A.s = A.ImportFrom (Some modname, [ { A.aname = name; asname = None; alias_loc = loc } ], 0); sloc = loc } ] in
   let import = import "typing" "Any" @ (if has_generator m.body then import "collections.abc" "Iterator" else []) in
   { A.body = head @ import @ List.map (declaration loc) declared @ rest }
+
+(* The dynamic operations (Hir.Dyn), numbered as snakehead::dyn::Op
+   (runtime/include/snakehead/dynamic.hpp): keep the two in the same order. *)
+let ops =
+  List.mapi (fun i n -> (n, i))
+    [ "add"; "sub"; "mul"; "matmul"; "truediv"; "floordiv"; "mod"; "pow"; "lshift"; "rshift"; "and"; "or"; "xor";
+      "eq"; "ne"; "lt"; "le"; "gt"; "ge"; "contains"; "notcontains"; "is"; "isnot";
+      "neg"; "pos"; "invert"; "abs"; "truth"; "len"; "str"; "repr"; "int"; "float";
+      "format"; "getattr"; "setattr"; "callmethod"; "call"; "getitem"; "setitem"; "aslist"; "boxlist"; "next"; "iter"; "getslice"; "setslice"; "delitem"; "delslice"; "unpack"; "builtin"; "iadd" ]

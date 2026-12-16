@@ -10,6 +10,7 @@
 #ifndef SNAKEHEAD_IN_MODULE
 #include <cstdint>
 #include <functional>
+#include <initializer_list>
 #include <string>
 #endif
 
@@ -54,6 +55,28 @@ bool contains(const Any& a, const Any& x, bool& out);
 str percent(std::string_view fmt, std::size_t n, const std::function<Any(std::size_t)>& arg,
             const std::function<std::string(std::size_t, bool)>& text);
 
+// -- the C++ path's engine (the register VM has its own: runtime/vm/dynamic.inc) -----------
+// Lowered dynamic code calls these: op on the arguments, `name` the operation's text after its
+// ':' in the compiler's spelling ("upper" of "callmethod:upper", "" for none). The values the
+// operations above know, and lists of Anys and dict[str, Any] in part, are handled; another
+// operand raises CPython's error, or a TypeError naming what the C++ path does not run yet.
+Any eval(Op op, std::string_view name, std::initializer_list<Any> args);
+// An operation's typed result (a comparison's bool, len()'s int, str()'s str)
+bool as_bool(const Any& a);
+Int as_int(const Any& a);
+double as_float(const Any& a);
+str as_str(const Any& a);
+// An Any where a T is expected (Hir.DynTo): an int where a float is, None where an Optional is;
+// another type a TypeError ("expected int, got str")
+Int to_int(const Any& a);
+double to_float(const Any& a);
+bool to_bool(const Any& a);
+str to_str(const Any& a);
+list<Any> to_list(const Any& a);
+dict<str, Any> to_dict(const Any& a);
+// str(a) and repr(a)
+std::string text(const Any& a, bool as_str);
+
 // CPython's errors, for the engine's values too
 [[noreturn]] SNAKEHEAD_COLD void binary_error(Op op, const Any& a, const Any& b);
 [[noreturn]] SNAKEHEAD_COLD void compare_error(Op op, const Any& a, const Any& b);
@@ -66,3 +89,12 @@ str percent(std::string_view fmt, std::size_t n, const std::function<Any(std::si
 [[noreturn]] SNAKEHEAD_COLD void not_container(const Any& a);
 
 }  // namespace snakehead::dyn
+
+SNAKEHEAD_EXPORT namespace snakehead {
+
+// print(), str() and repr() of an Any in generated code (dynamic code's print(x)): found by
+// argument-dependent lookup from str.hpp's str_text and repr_text
+inline std::string to_text(const Any& a) { return dyn::text(a, true); }
+inline std::string repr_text(const Any& a) { return dyn::text(a, false); }
+
+}  // namespace snakehead
