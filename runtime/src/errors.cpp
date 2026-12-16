@@ -1593,6 +1593,14 @@ std::string detail::uncaught_message(const BaseException* e)
     return text + ": " + arg;
 }
 
+// repr(a), as any_repr_into writes it (dynamic code's repr() and str() on the C++ path)
+std::string any_repr_text(const Any& a)
+{
+    std::string out;
+    any_repr_into(out, a, 0);
+    return out;
+}
+
 }  // namespace snakehead
 
 // The host's C API (snakehead/host.h).

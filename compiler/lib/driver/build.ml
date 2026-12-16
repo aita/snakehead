@@ -101,12 +101,6 @@ let closure_headers ~order ~imports name =
    another member's class a method uses may be defined after its own. *)
 let generate ?(project = Semantic.Project.empty) ?(modules = false) ?(split_members = true) file : generated =
   let p = Semantic.Front.load_program ~project file in
-  (* dynamic code (docs/design/microcontroller.md, 9.8) runs on the register VM only *)
-  (match Hashtbl.fold (fun m () acc -> m :: acc) Semantic.Types.dynamic_mods [] with
-   | [] -> ()
-   | ms ->
-     failwith (Printf.sprintf "%s: dynamic code (`# snakehead: dynamic`) runs on the register VM only (snakehead vm, snakehead repl), not as C++"
-                 (String.concat ", " (List.sort compare ms))));
   check_cycle_reads ();
   if not modules then check_no_module_hosts project p;
   let names = List.map (fun (m : Hir.module_) -> m.mod_name) p.modules in
