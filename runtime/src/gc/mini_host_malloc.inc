@@ -86,6 +86,8 @@ void give(void *p) noexcept
         return;
     std::uint8_t *b = block_of(p, nullptr);
     const unsigned k = static_cast<unsigned>(reinterpret_cast<std::size_t *>(b)[0]);
+    /* cleared: a freed block's old words would keep what they pointed at from the collector */
+    std::memset(b, 0, std::size_t{1} << k);
     Hold h;
     *reinterpret_cast<void **>(b) = free_lists[k];
     free_lists[k] = b;

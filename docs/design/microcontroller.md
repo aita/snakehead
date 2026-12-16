@@ -420,7 +420,7 @@ and once with the default collector for comparison.
     to the holder in a callee-saved register of `close_suspended_generators`, which keeps the holder
     alive for one more collection. This is false retention, the known cost of scanning roots
     conservatively. SPEC.md 5.2 A8 allows it: a dropped generator is closed when the collector
-    reclaims it, a listed difference from CPython (8.1). It is still worth fixing (open point 7).
+    reclaims it, a listed difference from CPython (8.1). Fixed since (section 9.9).
 
 `churn.py` keeps about 3,500 nodes alive at its peak (6 kept lists and the current one), plus each
 round's strings and dict. On a 32-bit core it needs an arena of 176 KiB (172 KiB fails). The
@@ -451,11 +451,13 @@ None, `list`, `dict` with int or str keys, tuples, classes with single inheritan
 methods and `super()`, dataclasses (`__init__`, `__eq__`, `__repr__`), user exceptions derived
 from the built-in ones, `try`/`except`/`else`/`finally` (with `break`, `continue` and `return`
 through `finally`), comprehensions, f-strings, `isinstance`, generators (section 9.4),
-closures, lambdas and function values (section 9.5), and 67 built-in functions and methods as
+closures, lambdas and function values (section 9.5), and 71 built-in functions and methods as
 natives. A construct outside it is refused at compile time with "not supported by the VM yet";
-`tests/vm_test.py --corpus` checks that what it does compile runs as CPython runs it. Not yet:
-coroutines, `with`, sets, `Any`, modules other than the one being compiled (`sys.argv`
-included), the fixed-width types, and fields that may be read before they are set.
+`tests/vm_test.py --corpus` checks that what it does compile runs as CPython runs it. Since
+added: `Any` and dynamic code (sections 9.7, 9.8), `with`, typed sets and the fixed-width
+types (section 9.9). Not yet: coroutines, modules other than the one being compiled
+(`sys.argv` included), `u64`, frozensets, value classes (frozen dataclasses, named tuples), and
+fields that may be read before they are set.
 
 **Where the prototype differs from sections 3 to 7.**
 
@@ -959,6 +961,63 @@ added later, `UnboundLocalError`), and the REPL's transcript
 all as CPython). Text: Pico 436,840 B (+69 KB; the lazy `for` added 0.8 KB, the built-ins, dicts
 of any keys, sets, views and keyword calls about 44 KB).
 
+### 9.9 The corpus on the mini collector; `with`, sets and fixed widths in the VM
+
+**The corpus in a small arena.** `tests/corpus_test.py --gc-mini[=BYTES]` builds every program
+with the mini collector in an arena of BYTES (default 256 KiB, which leaves 242,688 B usable)
+into its own build directory. Two programs are not run: `poison` (it reads a freed object
+through a pointer with no root, which a conservative collector keeps by design) and
+`reflect_gc` (it counts the precise collector's collections). Two need a larger arena, and their
+row says so when the collector reports that an allocation failed: `jobs_many` (512 KiB) and
+`vm_dynamic_sets` (384 KiB; 157 KiB live, the free space in blocks under 4 KiB: the
+fragmentation of open point 11). On Linux, `SNAKEHEAD_GC_MINI_STRESS=N` collects before every
+N-th allocation, and `SNAKEHEAD_GC_MINI_REPORT` prints the collector's figures at exit. With
+stress 1 the corpus costs only a few times its run time (aobench: 5 ms to 11 ms).
+
+The runs found four bugs, now fixed:
+
+- **`list.sort(key=)` lost its keys** under stress: the sort's buffers of keys (`Buffer`s set
+  aside in a `HeapVec` no object owns) were not traced. With the mini collector a `Buffer` is
+  now traced word by word (`mini::scan_block`), as a conservative root is.
+- **False retention by a traceback's frame.** `report.cpp` read a frame's pcs past the end of
+  its object (`this + 1`) when the frame had none, which is the next block of the arena: a
+  generator stayed alive through it.
+- **Stale words in freed C heap blocks.** The C heap is a root (hostmalloc on Linux); a block it
+  frees is now cleared, so an old pointer in it keeps nothing alive.
+- **`generator_dropped` on the C++ path** (the old open point 7): the stack below the current
+  frame is cleared (`scrub_stack`, 16 KiB; 1 KiB on a microcontroller) before each collection of
+  `close_suspended_generators`, as the VM does. The VM also clears a dropped generator's
+  registers once it is closed.
+
+With these, the C++ corpus at 256 KiB, with and without stress 1, matches CPython except
+`shadow_math` (this machine's CPython, as with the default collector). The VM's tests and
+corpus run the same with a 256 KiB arena and stress 1.
+
+**`with` in the VM.** `__enter__`, the `as` target, and `__exit__(None, None, None)` on the way
+out by the end of the body, `return`, `break` or `continue` (the exits go through the same
+cleanup list as `finally`). An exception calls `__exit__(e, e, e)` and re-raises unless a
+`bool` result is true. An `__exit__` that reads its type or traceback parameter other than
+comparing it with None is refused (the VM passes the exception for all three). Also added: a
+bare `raise` in an `except` clause, `close()` through `yield from` (the delegate is closed
+first), and functions' qualified names (`f.<locals>.g`, `C.m`) in reprs and errors: image
+version 8 carries a function's qualname after its shown name.
+
+**Typed sets.** A `set[T]` is a set of dynamic code (section 9.8): its elements are boxed on
+the way in, and come out through `sorted()`, which converts the list back to `list[T]`
+(`DYNTO`). Displays, `set()`, `set(xs)`, `len`, `in`, `|` `&` `-` `^`, `==`, the methods, and
+`s op= t` in place (the native `set.inplace`, so an alias sees the change) map to the dynamic
+operations. Frozensets are not done.
+
+**Fixed-width types.** `i8` ... `u32` and `i64` live in int registers, sign- or zero-extended;
+`f32` and `f64` in float registers, `f32(x)` rounded through a float (an `OverflowError` beyond
+its range, checked when the program runs). Arithmetic on a fixed-width integer, unary `-`
+and `~`, and `wrap_*()` go through one native, `fixed.op` (operation and width in its third
+argument), which calls the C++ path's `snakehead::fixed_add<T>` and the rest: the same wrapping,
+floor division and shifts. `u64` is refused: above 2**63 - 1 it needs its own reads, prints and
+comparisons. `tests/vm/cases/fixed_width.py` and `typed_sets.py` run as CPython runs them;
+the VM corpus is 73 programs (from 62), all as CPython, also on a 256 KiB arena with stress 1
+and with the REPL's transcript on QEMU's Cortex-M3. Text: Pico 440,112 B (+3 KB).
+
 ## 10. Open points
 
 1. Whether the C++ path's `Any` should be NaN-boxed as the VM's is (section 9.7), measured on the
@@ -968,22 +1027,21 @@ of any keys, sets, views and keyword calls about 44 KB).
    masked through PRIMASK on other boards.
 4. The Pico build is done (section 9.2) but not run on hardware: the next step is a Pico with
    the Debug Probe's UART, `snakehead repl --device "socat - /dev/ttyACM0,raw,echo=0"`.
-5. The VM's coverage: coroutines, `with`, sets, the rest of dynamic code (section 9.8: keyword
-   arguments, slices, inline caches for `DYN`), `==` calling a user `__eq__`, several
-   modules, the fixed-width types, fields that may be read before they are set (the C++ path's
-   set bits), a field narrowed by `isinstance()` read again, tuple keys for `key=`, and
-   `sys.argv`.
-   For generators (section 9.4): `StopIteration.value`, and `throw()`/`close()` through `yield from`. Register types in the image, verified at load (section 4.2).
-6. Testing: the corpus with the mini collector in a small arena, and the runtime's GC stress tests
-   under it.
-7. The `generator_dropped` order under the mini collector on the C++ path (section 9): the VM's fix
-   (section 9.4: clearing the dead stack before each collection of the end's loop) would work
-   there too.
+5. The VM's coverage: coroutines, inline caches for `DYN` (section 9.8), several modules,
+   `u64`, frozensets, value classes, fields that may be read before they are set (the C++
+   path's set bits), a field narrowed by `isinstance()` read again, tuple keys for `key=`,
+   `sys.argv`, and `SystemExit` from `__exit__`. For generators (section 9.4):
+   `StopIteration.value`, and `throw()` through `yield from`. Register types in the image,
+   verified at load (section 4.2).
+6. Testing: done for the corpus (section 9.9). The runtime's own GC stress tests under the mini
+   collector are not.
+7. Done (section 9.9).
 8. The VM's speed (section 9.6): measuring on the RP2040, storing the pc only before an
    instruction that can raise or call, and keeping hot registers in locals across the loop.
 9. Lists of the fixed-width types (`list[u8]`, `list[i16]`, `list[f32]`): the same scheme as
-   section 9.3, with a kind per width, once the VM has the fixed-width types. Dicts with typed
+   section 9.3, with a kind per width; today they are lists of int64 or double. Dicts with typed
    values.
 10. Images run in place from flash (section 3.3): today the loader copies them into RAM.
 11. Fragmentation of the mini collector's arena by growing list buffers (`churn.py`, section 9.1):
     a separate region for buffers, or compacting them (they have one owner, the list).
+    `vm_dynamic_sets` shows it too: at 256 KiB its set tables do not fit (section 9.9).

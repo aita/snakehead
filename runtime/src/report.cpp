@@ -1313,7 +1313,10 @@ std::vector<RawEntry> raw_entries(const Traceback* tb)
     std::vector<RawEntry> entries;
     for (const Traceback* t = tb; t != nullptr; t = t->next)
         if (t->function != nullptr || t->native != 0)
-            entries.push_back({t->function, t->line, t->pcs(), t->function != nullptr ? 0 : t->native, true,
+            // (a native entry's return addresses: t->pcs() of an entry without them points past
+            // the object, at the next one, which a conservative scan would then keep alive)
+            entries.push_back({t->function, t->line, t->function == nullptr && t->native != 0 ? t->pcs() : nullptr,
+                               t->function != nullptr ? 0 : t->native, true,
                                const_cast<Traceback*>(t)});
     return entries;
 }
