@@ -104,6 +104,10 @@ struct DescFlags {
     static constexpr std::uint16_t host = 1 << 1;
     // every field is assigned before self can be seen
     static constexpr std::uint16_t complete = 1 << 2;
+    // a function value of dynamic code (snakehead::dyn::FuncObj, dynamic.hpp)
+    static constexpr std::uint16_t dyn_function = 1 << 3;
+    // an iterator of dynamic code (snakehead::dyn::DynIterator, dynamic.hpp)
+    static constexpr std::uint16_t dyn_iterator = 1 << 4;
 };
 
 // Every heap object derives from Object: the collector's header (its type: snakehead::gc::Object), in

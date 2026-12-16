@@ -12,10 +12,12 @@
 #include <functional>
 #include <initializer_list>
 #include <string>
+#include <type_traits>
 #include <utility>
 #endif
 
 #include "any.hpp"
+#include "generators.hpp"
 #include "str.hpp"
 
 SNAKEHEAD_EXPORT namespace snakehead::dyn {
@@ -149,6 +151,102 @@ bool register_class(const ClassTable* t);
 bool missing(const Any& a);
 // What a table's function cannot do yet: the TypeError "... does not run on the C++ path yet".
 [[noreturn]] SNAKEHEAD_COLD void not_supported(const char* what);
+
+// -- function values and iterators of dynamic code on the C++ path ---------------------------
+
+// A function as a value (g = f, a lambda, a nested def): its name as CPython's errors show it,
+// its parameters, and `invoke`, which converts the arguments bound to them (an omitted one
+// missing()) and calls it. The compiler writes the conversion where it boxes the function
+// (Lexpr.box_value): FnBox<Sig> keeps the snakehead::fn it boxed.
+struct FuncInfo {
+    const char* name;
+    const Param* params;
+    std::uint16_t nparams;
+};
+
+struct FuncObj : Object {
+    const FuncInfo* info = nullptr;
+    Any (*invoke)(FuncObj* self, const Any* args) = nullptr;
+};
+
+template <class Sig>
+struct FnBox final : FuncObj {
+    static const GcType gc_type;
+    static const Descriptor descriptor;
+    using Thunk = Any (*)(const fn<Sig>& f, const Any* args);
+    fn<Sig> f;
+    Thunk thunk;
+    FnBox(fn<Sig> f_, const FuncInfo* info_, Thunk thunk_) : f(shaded(f_)), thunk(thunk_)
+    {
+        info = info_;
+        invoke = [](FuncObj* self, const Any* args) -> Any {
+            FnBox* b = static_cast<FnBox*>(self);
+            if (b->thunk == nullptr)
+                not_supported("calling this function from dynamic code");
+            return b->thunk(b->f, args);
+        };
+    }
+    void trace_fields(Tracer& t) const { f.trace_fields(t); }
+};
+template <class Sig>
+const GcType FnBox<Sig>::gc_type = heap_type<FnBox<Sig>>();
+template <class Sig>
+const Descriptor FnBox<Sig>::descriptor{"function", nullptr, &FnBox<Sig>::gc_type, "builtins", 0, Kind::Function,
+                                        DescFlags::dyn_function, object_offset_of<FnBox<Sig>>};
+
+// f as an Any: thunk converts the arguments and calls it (null: its parameters or result are of a
+// type dynamic code does not pass yet)
+template <class Sig>
+Any function(fn<Sig> f, const FuncInfo* info, typename FnBox<Sig>::Thunk thunk)
+{
+    FnBox<Sig>* b = make<FnBox<Sig>>(f, info, thunk);
+    return Any::of_object(&FnBox<Sig>::descriptor, b);
+}
+
+// An iterator of dynamic code: iter(), enumerate(), zip(), reversed() of an Any, and a generator
+// boxed into an Any (GenAdapter). next() gives the next value, or false at the end (or with an
+// exception pending, a generator's). A for over an Any walks one (iterate), a step at a time, as
+// CPython does: an endless generator can be left with break, a list appended to is read up to its
+// current end.
+struct DynIterator : Iterator<Any> {};
+
+template <class T>
+struct GenAdapter final : DynIterator {
+    static const GcType gc_type;
+    static const Descriptor descriptor;
+    Iterator<T>* it;
+    explicit GenAdapter(Iterator<T>* i) : it(shaded(i)) {}
+    bool next(Any& out) override
+    {
+        T v{};
+        if (!it->next(v))
+            return false;
+        if constexpr (std::is_same_v<T, Any>)
+            out = v;
+        else
+            out = box(v);
+        return true;
+    }
+    void trace_fields(Tracer& t) const { t.mark(it); }
+};
+template <class T>
+const GcType GenAdapter<T>::gc_type = heap_type<GenAdapter<T>>();
+template <class T>
+const Descriptor GenAdapter<T>::descriptor{"generator", nullptr, &GenAdapter<T>::gc_type, "builtins", 0, Kind::Class,
+                                           DescFlags::dyn_iterator, object_offset_of<GenAdapter<T>>};
+
+// a generator (an Iterator[T]) as an Any
+template <class T>
+Any from_iterator(Iterator<T>* it)
+{
+    if (it == nullptr)
+        return Any();
+    GenAdapter<T>* g = make<GenAdapter<T>>(it);
+    return Any::of_object(&GenAdapter<T>::descriptor, static_cast<Object*>(static_cast<DynIterator*>(g)));
+}
+
+// The iterator eval(Op::Iter) gave, for a for loop
+Iterator<Any>* iterate(const Any& it);
 
 // CPython's errors, for the engine's values too
 [[noreturn]] SNAKEHEAD_COLD void binary_error(Op op, const Any& a, const Any& b);

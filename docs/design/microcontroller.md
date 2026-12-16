@@ -808,7 +808,7 @@ a typed module instead). Other modules keep today's checks.
   `Optional` is, a list copied into a `list[T]` element by element; otherwise `TypeError`
   ("expected int, got str"). A display (`[1, "a"]`, `{"k": v}`) with nothing expected holds
   `Any`s; a typed list flowing into an `Any` (`s.split()`) is copied into a `list[Any]`.
-- **The C++ path** (stages 1 to 3 of 5) lowers each `Dyn` to `snakehead::dyn::eval(Op, name,
+- **The C++ path** (all five stages) lowers each `Dyn` to `snakehead::dyn::eval(Op, name,
   {operands})` in the shared runtime, its operands boxed (a typed list copied into a
   `list[Any]`, as the VM copies it) and a typed result read back (`as_bool`, `as_int`, ...; an
   unpacking's tuple as the `std::pair` or `std::tuple` the C++ holds), and each `DynTo` to
@@ -850,23 +850,35 @@ a typed module instead). Other modules keep today's checks.
     `__getitem__`, `__setitem__`, `__delitem__`, `__call__`, `__hash__` (a class with `__eq__`
     and no `__hash__` is unhashable), `__repr__` and `__str__` (print of a list of objects
     included: `register_class` sets the repr hook); and `getattr`, `hasattr`, `setattr`,
-    `callable` and `pow` are built in.
-  The rest stops: when it compiles, with "... does not compile to C++ yet (snakehead vm runs
-  it)" (a function value as an `Any`), else when it runs, with a TypeError "... does not run on
-  the C++ path yet" (`key=`, a method taking a parameter of a class type or `*args`). Differences from the VM: an iterator
-  (and a `for` over a list) walks the values its source had when it was made, not the live
-  source, and `enumerate`, `zip` and the like build their pairs then. The set table is the
-  VM's algorithm written again over `Any` (the VM's is over its own words); the hashes are the
-  same functions. A value only dynamic code makes reaches errors.cpp's report of an exception's
-  args through a hook its first operation sets, so the VM's image does not link this engine
-  (Pico text +184 B; the class tables are only in programs that have dynamic classes, so the
-  VM's image is unchanged by stage 3). Stages 4 and 5: function values and generators; then
-  every `tests/vm/cases/dynamic_*.py` through the C++ path against CPython
-  (`dynamic_basics.py`, `dynamic_classes.py`, `dynamic_dicts.py` and `dynamic_sets.py` pass
-  there now; `dynamic_objects.py`, `dynamic_calls.py`, `dynamic_builtins.py`,
-  `dynamic_sequences.py` and `dynamic_generators.py` wait for stage 4). Its tests:
-  `tests/cases/dynamic_cpp.py`, `dynamic_cpp_containers.py` and `dynamic_cpp_classes.py`, in the
-  corpus test.
+    `callable` and `pow` are built in;
+  - stage 4, function values and generators: a function boxed into an `Any` (`g = f`, a lambda,
+    a nested def) is a `snakehead::dyn::FnBox<Sig>` holding its `snakehead::fn` with a
+    `FuncInfo` (its name as CPython's errors give it, `values.<locals>.<lambda>` for a closure,
+    and its parameters' names, kinds and defaults) and a function the compiler writes where it
+    boxes it (`Dyn_conv.function_text`) that converts the bound arguments, fills an omitted one
+    from its default and boxes the result; a call binds the arguments as a method's are
+    (keywords, defaults, CPython's TypeErrors). `sorted`, `min`, `max` and `list.sort` take
+    `key=`. A generator boxed into an `Any` is a `GenAdapter<T>` over it, an iterator of
+    dynamic code (`DynIterator`, an `Iterator<Any>`): `iter()`, `enumerate()`, `zip()` and a
+    `for` over an `Any` (`snakehead::dyn::iterate`) step one value at a time, as the VM's do, so
+    an endless generator can be left with `break`, `zip` stops at its shortest source without
+    reading the others further, `in` and unpacking consume only what they need, and a list
+    appended to inside its loop is read to its current end;
+  - stage 5: every `tests/vm/cases/dynamic_*.py` runs through the C++ path in the corpus test
+    and gives CPython's output, exit status and report.
+  What is left stops: when it compiles, with "... does not compile to C++ yet (snakehead vm
+  runs it)" (an `Any` converted to a type the runtime has no conversion for), else when it runs,
+  with a TypeError "... does not run on the C++ path yet" (a parameter of a class type or
+  `*args` of a function or method called from dynamic code, a default that is a nested def's
+  local). Differences from the VM: a str, a dict, a set or a view is iterated over the values
+  it had when the iterator was made (CPython raises RuntimeError when a dict or a set changes
+  size during its loop; neither engine does). The set table is the VM's algorithm written
+  again over `Any` (the VM's is over its own words); the hashes are the same functions. A value
+  only dynamic code makes reaches errors.cpp's report of an exception's args through a hook its
+  first operation (or a class table) sets, so the VM's image does not link this engine (Pico
+  text 437,040 B, +184 B in all since stage 1). Its tests: `tests/cases/dynamic_cpp.py`,
+  `dynamic_cpp_containers.py`, `dynamic_cpp_classes.py` and `dynamic_cpp_functions.py`, and the
+  VM's `dynamic_*.py` cases, in the corpus test.
 
 **Where the operations are.** As the user chose, in the shared runtime:
 

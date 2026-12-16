@@ -29,33 +29,8 @@ let dynamic (c : cls) = Hashtbl.mem Semantic.Types.dynamic_mods c.cmod && not c.
    of a chain of plain classes (no dataclass, no exception), as Vmgen.carries_attrs. *)
 let carries_extras (c : cls) = dynamic c && c.base = None && not c.dataclass && c.tparams = []
 
-(* [c] (an expression of C++ type [ty]) as an Any, or None for a type dynamic code does not box
-   here yet *)
-let rec box_text ?(field = false) (t : ty) (c : string) =
-  match t with
-  | TAny -> Some c
-  | TInt | TFloat | TBool | TStr | TList _ | TDict _ | TTuple _ -> Some ("snakehead::box(" ^ c ^ ")")
-  (* a field of an object type is a snakehead::member *)
-  | (TClass k | TOptional (TClass k)) when not k.value && not field -> Some ("snakehead::box(" ^ c ^ ")")
-  | TLiteral (b, _) -> box_text ~field b c
-  | _ -> None
-
-(* An Any [v] as a [t] (Hir.DynTo's conversions), or None *)
-let to_text (t : ty) (v : string) =
-  let f n = Some (Printf.sprintf "snakehead::dyn::%s(%s)" n v) in
-  match t with
-  | TAny -> Some v
-  | TInt -> f "to_int"
-  | TFloat -> f "to_float"
-  | TBool -> f "to_bool"
-  | TStr -> f "to_str"
-  | TList TAny -> f "to_list"
-  | TList TInt -> f "to_list_int"
-  | TList TFloat -> f "to_list_float"
-  | TList TBool -> f "to_list_bool"
-  | TList TStr -> f "to_list_str"
-  | TDict (TStr, TAny) -> f "to_dict"
-  | _ -> None
+let box_text = Dyn_conv.box_text
+let to_text = Dyn_conv.to_text
 
 let not_yet what =
   Printf.sprintf "snakehead::dyn::not_supported(%s)" (c_string what)

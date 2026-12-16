@@ -348,13 +348,33 @@ let field_where (x : expr) =
   | Field (_, c, f) -> C.Id (c_string (Printf.sprintf "field '%s' of '%s'" f.fname c.cname))
   | _ -> C.Id "nullptr"
 
+(* The closures of the module being lowered with the name CPython's errors give them
+   (outer.<locals>.<lambda>), which Decls.lower_module sets *)
+let closure_names : (func * string) list ref = ref []
+
+(* A parameter's default as C++ in a constant context (Decls sets it: Decls.default_text's) *)
+let lower_default : (expr -> string option) ref = ref (fun _ -> None)
+
 (* A value boxed as an Any (snakehead::box): its C++ [c] of int kind [k] *)
 let box_value (x : expr) ((c : C.expr), k) =
   match x.ty with
   | TNone -> C.Call (C.Id "snakehead::Any", [])
   | TInt -> C.Call (C.Id "snakehead::box", [ (if k = KInt then c else C.Call (C.Id "snakehead::Int", [ c ])) ])
   | TStr -> C.Call (C.Id "snakehead::box", [ as_str_object x c ])
-  | TFunc _ -> failwith (Printf.sprintf "line %d: a function value as an Any does not compile to C++ yet (snakehead vm runs it)" x.loc.line)
+  | TFunc _ ->
+    (* a function value of dynamic code: its name and parameters, for a call by keyword, its
+       defaults, and CPython's errors (Dyn_conv.function_text) *)
+    let name, params = match x.e with
+      | FuncRef f -> (f.name, Some f.fsig.params)
+      | Closure f ->
+        let own = if f.name = "lambda" then "<lambda>" else f.name in
+        ((match List.assq_opt f !closure_names with Some n -> n | None -> own), Some f.fsig.params)
+      | _ -> ("function", None) in
+    let default_of (p : param) = match p.pdefault with
+      | None | Some { e = Local _; _ } -> None
+      | Some d -> !lower_default d in
+    C.Id (Dyn_conv.function_text ~fty:x.ty ~name ~params ~default_of (Cppgen.Emit.expr c))
+  | TIter _ -> C.Call (C.Id "snakehead::dyn::from_iterator", [ c ])
   | TUnion _ ->
     (* the member it holds, boxed (std::monostate is None) *)
     C.Call (C.Id "std::visit", [ C.Id "[](const auto& v) { return snakehead::box(v); }"; c ])
@@ -485,15 +505,12 @@ let builtin_call (e : expr) (b : builtin) (args : expr list) (cargs : C.expr lis
         | _ -> box_value x ck) args kargs in
     let call = C.Call (C.Id "snakehead::dyn::eval",
                        [ C.Id (Printf.sprintf "snakehead::dyn::Op(%d)" id); C.Id (c_string rest); C.Braced (None, operands) ]) in
-    let aslist = List.assoc "aslist" Semantic.Dynamic.ops in
     (match e.ty with
      | TAny | TNone -> call
      | TIter TAny when op = "iter" ->
-       (* for x in v: over the values v has when the loop starts (the VM's iterator is live) *)
-       C.Call (C.Id "snakehead::iter_list",
-               [ C.Call (C.Id "snakehead::dyn::to_list",
-                         [ C.Call (C.Id "snakehead::dyn::eval",
-                                   [ C.Id (Printf.sprintf "snakehead::dyn::Op(%d)" aslist); C.Id "\"\""; C.Braced (None, operands) ]) ]) ])
+       (* for x in v: iter(v), walked a step at a time as the VM's (a list read live, a generator
+          lazily) *)
+       C.Call (C.Id "snakehead::dyn::iterate", [ call ])
      | TBool -> C.Call (C.Id "snakehead::dyn::as_bool", [ call ])
      | TInt -> C.Call (C.Id "snakehead::dyn::as_int", [ call ])
      | TFloat -> C.Call (C.Id "snakehead::dyn::as_float", [ call ])
