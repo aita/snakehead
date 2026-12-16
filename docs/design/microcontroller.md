@@ -1045,3 +1045,15 @@ and with the REPL's transcript on QEMU's Cortex-M3. Text: Pico 440,112 B (+3 KB)
 11. Fragmentation of the mini collector's arena by growing list buffers (`churn.py`, section 9.1):
     a separate region for buffers, or compacting them (they have one owner, the list).
     `vm_dynamic_sets` shows it too: at 256 KiB its set tables do not fit (section 9.9).
+    Two changes of the allocation policy alone were tried on `churn.py` (QEMU, 32-bit) and
+    dropped. Before: 172 KiB fails (live 111,216 B, free 52,624 B, largest free block 1,152 B,
+    for a 1,514 B string), 176 KiB runs. (a) Free lists in address order, small blocks from the
+    lowest block that fits and large ones from the highest: 172 KiB runs, 160 KiB fails. (b)
+    Pages of 512 B, each of one cell size, for blocks of 128 B or less: 168 KiB runs but 172 KiB
+    fails. Pages that are 30–40% live then hold the free space, in cells of their own size. The
+    threshold moves by a few KiB with when the collections fall, which is as much as either
+    change gained. About 70% of the arena is live when churn fails, and at that share a
+    collector that never moves an object keeps leaving holes too small for a 1.5 KiB string.
+    What would help is moving objects that only precise traces reach (mostly-copying: an object
+    a conservative root points at stays where it is). That needs every reference to such an
+    object to go through `Tracer::slot`, including a `HeapVec`'s pointer into its `Buffer`.
