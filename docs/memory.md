@@ -208,7 +208,7 @@ ask of the compiler and the runtime, for the design:
   referring to an unshared one, which its region's collection does not trace through: freed
   under it. So a program built with the macro runs a whole shared cycle at its end and stops
   with the fatal error if the cycle counted one (`SharedStats::violations`); the corpus is run
-  that way (`SNAKEHEAD_CLANG_FLAGS=-DSNAKEHEAD_GC_STORE_ENTRY tests/corpus_test.py`), and
+  that way (`tests/corpus_test.py --store-entry`), and
   `tests/runtime_test.py --store-entry` builds the runtime's tests with it
   (`tests/runtime/store_entry.cpp`: the containers, and a raw store the cycle counts).
 - **Several collectors** (SPEC.md 5.3 C1, decided): the shared heap's, the job heaps' (today's

@@ -2,7 +2,7 @@
 """The corpus, compiled by Snakehead, against CPython (specification 8).
 
     python tests/corpus_test.py [--cc clang] [--cc clang=PATH] [--cc msvc] [--cc wasm] [--cc gcc[=PATH]] [--snakehead PATH] [--no-modules]
-                                [--poison-frames] [--poison-freed] [--assert-ranges] [--release [--require-lld]]
+                                [--poison-frames] [--store-entry] [--release [--require-lld]]
 
 Builds every corpus program, tests/cases/* and tests/infer/* (written without hints) with `snakehead build` for each toolchain (default:
 clang++ on PATH, the clang 23 install if present, MSVC if found, Emscripten if em++ is on PATH,
@@ -45,15 +45,10 @@ in storage of ones, default-initialised, instead of zeroed and value-initialised
 (-flifetime-dse) drops the zeroing past a base class's constructor. Its
 builds go to their own directories.
 
-With --poison-freed (clang or GCC) the collector fills every cell it frees with a pattern
-(SNAKEHEAD_GC_POISON=1), the cells eager freeing gives back included (docs/design/integers.md
-section 7): a value read after it was given back prints as garbage or faults. Its builds go to
-their own directories.
-
-With --assert-ranges every operation the compiler computes as a machine integer because the range
-rules (docs/design/integers.md section 2) proved its range is computed as an int and checked
-against that range where it runs (snakehead build --assert-ranges, snakehead::proven): a wrong
-proof is a fatal error naming its line. The soundness test of the range rules (C9b).
+With --store-entry (clang or GCC) the runtime and the programs are built with SNAKEHEAD_GC_STORE_ENTRY
+(SPEC.md 5.3 T7's store entry): every store into a shared holder publishes its value, and each
+program runs a whole shared cycle at its end, a fatal error if a store passed the entry by
+(docs/memory.md). Its builds go to their own directories too.
 
 The programs are built in Snakehead's default profile, dev (no optimisation). With --release they are
 built in the release profile (`snakehead build --release`: -O2 with link-time optimisation), whose
@@ -481,8 +476,8 @@ def main() -> int:
     ap.add_argument("--no-modules", action="store_true", help="the header form explicitly (the default)")
     ap.add_argument("--poison-frames", action="store_true",
                     help="build frame objects in storage of ones (SNAKEHEAD_POISON_FRAMES; clang and GCC)")
-    ap.add_argument("--poison-freed", action="store_true",
-                    help="fill every freed cell with a pattern (SNAKEHEAD_GC_POISON=1; clang and GCC)")
+    ap.add_argument("--store-entry", action="store_true",
+                    help="build with T7's store entry on (SNAKEHEAD_GC_STORE_ENTRY; clang and GCC)")
     ap.add_argument("--release", action="store_true", help="build in the release profile (snakehead build --release)")
     ap.add_argument("--gc-mini", type=int, nargs="?", const=MINI_ARENA, metavar="BYTES",
                     help="build with the mini collector (--gc mini) in an arena of BYTES (default "
@@ -496,17 +491,11 @@ def main() -> int:
     toolchains = args.cc or default_toolchains()
     form = (["--modules"] if args.modules else []) + (["--release"] if args.release else []) + (["--assert-ranges"] if args.assert_ranges else [])
     build_env = None
-    extra = (["-DSNAKEHEAD_POISON_FRAMES"] if args.poison_frames else []) + (["-DSNAKEHEAD_GC_POISON=1"] if args.poison_freed else [])
-    if extra:
+    defines = (["-DSNAKEHEAD_POISON_FRAMES"] if args.poison_frames else []) + (["-DSNAKEHEAD_GC_STORE_ENTRY"] if args.store_entry else [])
+    if defines:
         if any(cc.split("=")[0] not in ("clang", "gcc") for cc in toolchains):
-            ap.error("--poison-frames and --poison-freed take clang and GCC toolchains only (SNAKEHEAD_CLANG_FLAGS)")
-        build_env = {**os.environ, "SNAKEHEAD_CLANG_FLAGS": " ".join([os.environ.get("SNAKEHEAD_CLANG_FLAGS", ""), *extra]).strip()}
-    if args.gc_mini is not None:
-        if any(cc.split("=")[0] not in ("clang", "gcc") for cc in toolchains):
-            ap.error("--gc-mini takes clang and GCC toolchains only (SNAKEHEAD_CLANG_FLAGS)")
-        base = build_env if build_env is not None else dict(os.environ)
-        build_env = {**base, "SNAKEHEAD_CLANG_FLAGS": (base.get("SNAKEHEAD_CLANG_FLAGS", "")
-                     + f" -DSNAKEHEAD_GC_MINI -DSNAKEHEAD_GC_MINI_ARENA={args.gc_mini}u").strip()}
+            ap.error("--poison-frames and --store-entry take clang and GCC toolchains only (SNAKEHEAD_CLANG_FLAGS)")
+        build_env = {**os.environ, "SNAKEHEAD_CLANG_FLAGS": " ".join([os.environ.get("SNAKEHEAD_CLANG_FLAGS", ""), *defines]).strip()}
     rows = ["| program | toolchain | stdout | exit status | exception | report |", "|---|---|---|---|---|---|"]
     ok = True
     # stubgen reads C++ with clang: checked when a clang toolchain is tested
@@ -541,9 +530,7 @@ def main() -> int:
             if release and not args.release:
                 label += " release"
             headers = not args.modules or cc.split("=")[0] == "gcc"
-            out = BUILD / (label.replace(" ", "-") + ("-headers" if headers else "") + ("-poison" if args.poison_frames else "") + ("-freed" if args.poison_freed else "")
-                         + (f"-mini{args.gc_mini}" if args.gc_mini is not None else "")
-                         + ("-asserted" if args.assert_ranges else ""))
+            out = BUILD / (label.replace(" ", "-") + ("-headers" if headers else "") + ("-poison" if args.poison_frames else "") + ("-store" if args.store_entry else ""))
             cmd = [str(args.snakehead), "build", str(ROOT / snakehead_file), "--cc", cc, "-o", str(out), *form,
                    *(["--release"] if release and not args.release else [])]
             cc_env = reserved_env(cc, build_env)
@@ -634,12 +621,8 @@ def main() -> int:
         rows.insert(0, "Built in the release profile (--release).\n")
     if args.poison_frames:
         rows.insert(0, "Frame objects built in storage of ones (--poison-frames).\n")
-    if args.gc_mini is not None:
-        rows.insert(0, f"Built with the mini collector in an arena of {args.gc_mini} bytes (--gc-mini).\n")
-    if args.poison_freed:
-        rows.insert(0, "Freed cells filled with a pattern (--poison-freed).\n")
-    if args.assert_ranges:
-        rows.insert(0, "Every proven range checked where it runs (--assert-ranges).\n")
+    if args.store_entry:
+        rows.insert(0, "Built with T7's store entry on (--store-entry).\n")
     print("\n".join(rows))
     print("\nAll equal." if ok else "\n**Differences found.**")
     return 0 if ok else 1

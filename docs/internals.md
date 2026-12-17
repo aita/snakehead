@@ -140,7 +140,11 @@ python tests/corpus_test.py --poison-freed          # the same with every freed 
                                                     # freeing's test: a value read after it was given back shows)
 python tests/debug_test.py                          # runtime/debug: gdb's and lldb's views of snakehead::Int on tests/debug/ints.py
 python3 tests/corpus_test.py --cc gcc [--cc gcc=PATH]  # GCC (Linux; the header form)
+python tests/corpus_test.py --store-entry           # with T7's store entry on (SNAKEHEAD_GC_STORE_ENTRY): a store that passes it
+                                                    # by is the fatal error at the program's end (docs/memory.md)
 python3 tests/corpus_test.py --cc wasm              # the same under node (where emsdk is: WSL here)
+python tests/runtime_test.py [--sanitize | --tsan] [--store-entry]  # the runtime's C++ tests (tests/runtime); --store-entry
+                                                    # also runs store_entry.cpp's containers and its raw-store control
 python tests/rejects_test.py                        # tests/rejects: the expected error at the expected place, by check and by cpp
 python tests/ffi_test.py [--cc msvc] [--cc wasm] [--no-modules]  # snakehead.ffi: tests/ffi against CPython's cffi (or tests/ffi/expected.json), with a library built from tests/ffi/tiny.c
 python tests/expect_test.py [--cc msvc] [--no-modules] [--python EXE]  # tests/expect: runtime checks that stop a program, at their line; CPython stops alike where marked
