@@ -1,1 +1,1 @@
-main: noraise; may allocate: line 9 allocates a str
+main: noraise; may allocate: line 9 may make an int outside the small range ([2**63, 2**63]), a big int, which allocates

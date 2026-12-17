@@ -5,7 +5,8 @@
 // does not read like the Python.
 //
 // int() and abs() of fixed-width integers at the extremes, as compiled code has them:
-// a u64 above 2**63 - 1 does not fit an int, and a signed minimum's abs wraps.
+// a u64 above 2**63 - 1 is the int, and a signed minimum's abs is its magnitude (with big
+// integers off, --no-bigint, the first is an OverflowError and the second wraps).
 module;
 
 #include <cstdint>
@@ -25,7 +26,7 @@ void snk_h_top();
 // The module's initialisation (fixed_abs_int.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
-// L6: print(abs(i8(-128)), abs(i32(-2147483647 - 1)), abs(u8(200))) print(abs(i64(-9223372036854775807 - 1))) big = u64(0) - u64(1) try:
+// L7: print(abs(i8(-128)), abs(i32(-2147483647 - 1)), abs(u8(200))) print(abs(i64(-9223372036854775807 - 1))) big = u64(0) - u64(1) try:
 void snk_h_start();
 
 }  // namespace snk::fixed_abs_int

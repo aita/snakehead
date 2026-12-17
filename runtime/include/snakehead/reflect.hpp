@@ -302,7 +302,7 @@ SNAKEHEAD_INLINE T unbox_as(const Any& v)
     else if constexpr (std::is_same_v<T, double>) return v.float_value();
     else if constexpr (std::is_same_v<T, bool>) return v.bool_value();
     else if constexpr (std::is_same_v<T, str>) return str::of_object(static_cast<StrObject*>(v.object()));
-    else if constexpr (std::is_enum_v<T>) return static_cast<T>(v.int_value());
+    else if constexpr (std::is_enum_v<T>) return static_cast<T>(v.int_value().value());
     else if constexpr (std::is_floating_point_v<T>) return static_cast<T>(v.float_value());
     else if constexpr (std::is_integral_v<T>) return static_cast<T>(v.int_value());
     else return static_cast<T>(v.object());   // T* of a class: from its Object part

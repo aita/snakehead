@@ -1,3 +1,3 @@
 show: noraise; noalloc
-total: noraise; noalloc
+total: noraise; may allocate: line 11 makes an int that has no range (`s` has no range), which may be a big int, which allocates
 main: may raise IndexError, ValueError, MemoryError, OverflowError, TypeError, UnicodeEncodeError, KeyError, UnicodeDecodeError; may allocate: line 18 allocates a bytes

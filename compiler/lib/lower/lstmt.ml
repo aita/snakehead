@@ -113,12 +113,12 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
   | Assign (v, x) when v.boxed ->
     (* into the cell the function and its closures share *)
     let pre, cx = lexpr fx sx x in
-    let cx = if holds_references v.vty then C.Call (C.Id "snakehead::shaded", [ cx ]) else cx in
+    let cx = shaded_store v.vty (cx) in
     split pre (C.s (C.ExprS (C.Bin ("=", C.Arrow (C.Id (var_id v), "value"), cx))) :: (if raises_call x then [ check_stmt fx sx ] else []))
   | Assign (v, x) when v.vglobal <> None ->
     (* a module variable, at namespace scope: a root of the collector, stored through the barrier *)
     let pre, cx = lexpr fx sx x in
-    let cx = if holds_references v.vty then C.Call (C.Id "snakehead::shaded", [ cx ]) else cx in
+    let cx = shaded_store v.vty (cx) in
     split pre (C.s (C.ExprS (C.Bin ("=", C.Id (var_id v), cx))) :: (if raises_call x then [ check_stmt fx sx ] else []))
   | Assign (v, x) when raises_call x && x.ty <> TNone && (sx.in_lambda || fx.gen <> None)
                       && not ((Hashtbl.find_opt fx.place.decisions v.vid = Some (An.Init s.id)) && fx.gen = None) ->
@@ -142,7 +142,7 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
     let pre, xs = seq fx sx [ (x, "", false); (obj, "", false) ] in
     let cx, co = (List.nth xs 0, List.nth xs 1) in
     (* the write barrier for a reference not in a member<T> (which shades by itself) *)
-    let cx = if (not (is_member_field f.fty)) && holds_references f.fty then C.Call (C.Id "snakehead::shaded", [ cx ]) else cx in
+    let cx = if is_member_field f.fty then cx else shaded_store f.fty cx in
     let target = field_cpp ~write:true fx co obj f in
     (* in an __init__, a field of self without a set bit: its first write stamps it in the
        object's order of first assignments, where the class keeps one (Semantic.Unset) *)
@@ -156,7 +156,7 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
   | SetIndex (l, i, x) ->
     let pre, xks = seq_k fx sx [ (x, "", false); (l, "", false); (i, "", false) ] in
     let xs = List.map fst xks and ki = snd (List.nth xks 2) in
-    let cx = if holds_references x.ty then C.Call (C.Id "snakehead::shaded", [ List.nth xs 0 ]) else List.nth xs 0 in
+    let cx = shaded_store x.ty (List.nth xs 0) in
     (* a list's slot through store(): CPython's message for a store out of range *)
     let target = match l.ty with
       | TList _ when not (unchecked_index l i) -> C.Call (C.Dot (List.nth xs 1, "store"), [ List.nth xs 2 ])
@@ -567,11 +567,35 @@ and lfor_range fx sx (s : stmt) v start stop step b =
       (pre @ decls @ [ C.s (C.Decl ("std::uint64_t", left, C.Eq (C.Call (C.Id "snakehead::range_count", args)))) ],
        C.Call (C.Id "snakehead::range_last", args), KInt)
     | _ -> lexpr_k fx sx start in
+  (* with big integers, an int bound may be past 64 bits: both are read once, in Python's order,
+     and given to the counter by snakehead::range_bounds, which cuts a stop past 64 bits where
+     that is exact and stops at a start past them (Lexpr's bound faults otherwise) *)
+  let pre_b, cb, kb = if reversed <> None then ([], C.Id "0", KLit) else lexpr_k fx sx stop in
+  let base_name = fresh fx (v.cname_ ^ "_base") in
+  let big_bounds = !Syntax.Int_mode.bigint && reversed = None && (ka = KInt || kb = KInt) in
+  let pre_a, ca, ka, pre_b, cb, kb, bounds =
+    if not big_bounds then (pre_a, ca, ka, pre_b, cb, kb, false)
+    else begin
+      let from = fresh fx (v.cname_ ^ "_from") and upto = fresh fx (v.cname_ ^ "_to") in
+      let lo = fresh fx (v.cname_ ^ "_a") and hi = fresh fx (v.cname_ ^ "_b") in
+      let as_int c k = if k = KInt then c else C.Call (C.Id "snakehead::Int", [ c ]) in
+      (* a counter that is not the variable itself counts from a base, which a range past 64
+         bits sets (the value is base + counter); a raw one is the value *)
+      let base_decl, base_arg =
+        if raw then ([], C.Id "nullptr")
+        else ([ C.s (C.Decl ("snakehead::Int", base_name, C.Eq (C.Id "0"))) ], C.Un ("&", C.Id base_name)) in
+      (* the start is evaluated first: held while the stop is *)
+      (pre_a @ [ C.s (C.Decl ("snakehead::Int", from, C.Eq (as_int ca ka))) ] @ pre_b
+       @ [ C.s (C.Decl ("snakehead::Int", upto, C.Eq (as_int cb kb)));
+           C.s (C.Decl ("std::int64_t", lo, C.Eq (C.Id "0")));
+           C.s (C.Decl ("std::int64_t", hi, C.Eq (C.Id "0"))) ] @ base_decl
+       @ [ C.s (C.ExprS (C.Call (C.Id "snakehead::range_bounds", [ C.Id from; C.Id upto; C.Id (int_literal step); C.Id lo; C.Id hi; base_arg ]))) ],
+       C.Id lo, KRaw, [], C.Id hi, KRaw, true)
+    end in
   (* the counter is a std::int64_t: a snakehead::Int start gives its value (no implicit conversion back) *)
   let ca = if ka = KInt then C.Call (C.Dot (ca, "value"), []) else ca in
-  let pre_b, cb, kb = if reversed <> None then ([], C.Id "0", KLit) else lexpr_k fx sx stop in
   let stop_pre, ca, cb =
-    if reversed <> None || An.stop_is_stable stop b then ([], ca, cb)
+    if reversed <> None || bounds || An.stop_is_stable stop b then ([], ca, cb)
     else begin
       (* in a generator these temporaries become fields *)
       (* the stop is evaluated once, before the loop; so is the start, which Python evaluates first *)
@@ -653,10 +677,11 @@ and lfor_range fx sx (s : stmt) v start stop step b =
     @ with_src s.id (pre @ out)
   end else begin
     let counter = fresh fx (v.cname_ ^ "_i") in
+    let value = if bounds then C.Bin ("+", C.Id base_name, C.Call (C.Id "snakehead::Int", [ C.Id counter ])) else C.Id counter in
     let set =
       if Hashtbl.find_opt fx.place.decisions v.vid = Some (An.Header s.id) && fx.gen = None
-      then C.s (C.Decl ("snakehead::Int", v.cname_, C.Eq (C.Id counter)))
-      else C.s (C.ExprS (C.Bin ("=", C.Id (var_id v), C.Id counter)))
+      then C.s (C.Decl ("snakehead::Int", v.cname_, C.Eq value))
+      else C.s (C.ExprS (C.Bin ("=", C.Id (var_id v), value)))
     in
     (* a generator's counter is a field (declared here, hoisted) *)
     let counter_decl, ty =
@@ -782,7 +807,7 @@ and lguard fx sx (s : stmt) =
         | Some v when v.vglobal <> None ->
           (* a module variable: the guard's parameter is stored into it first *)
           let p = fresh fx v.cname_ in
-          let cx = if holds_references v.vty then C.Call (C.Id "snakehead::shaded", [ C.Id p ]) else C.Id p in
+          let cx = shaded_store v.vty (C.Id p) in
           (Some p, [ C.s (C.ExprS (C.Bin ("=", C.Id (var_id v), cx))) ])
         | Some v -> (match Hashtbl.find_opt fx.place.decisions v.vid with
             | Some (An.Param id) when id = s.id -> (Some v.cname_, [])
@@ -791,7 +816,7 @@ and lguard fx sx (s : stmt) =
                  into it first, as a module variable's is *)
               let p = fresh fx v.cname_ in
               if v.boxed then
-                let cx = if holds_references v.vty then C.Call (C.Id "snakehead::shaded", [ C.Id p ]) else C.Id p in
+                let cx = shaded_store v.vty (C.Id p) in
                 (Some p, [ C.s (C.ExprS (C.Bin ("=", C.Arrow (C.Id (var_id v), "value"), cx))) ])
               else (Some p, [ C.s (C.ExprS (C.Bin ("=", C.Id (var_id v), C.Id p))) ]))
         | None -> (None, [])

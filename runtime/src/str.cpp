@@ -62,6 +62,7 @@ OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, the interface is already imported
 #include "snakehead/str.hpp"
+#include "snakehead/bigint.hpp"
 #endif
 #include "unicode_data.hpp"
 
@@ -1435,15 +1436,26 @@ namespace {
 
 // The digits of an integer by its magnitude, with its sign and the spec's prefix, padding and
 // grouping (format_int and format_u64).
+int spec_base(const Spec& p) { return p.type == 'x' || p.type == 'X' ? 16 : p.type == 'o' ? 8 : p.type == 'b' ? 2 : 10; }
+
+str format_digits(const Spec& p, bool negative, std::string digits);
+
 str format_magnitude(const Spec& p, bool negative, std::uint64_t m)
 {
-    const int base = p.type == 'x' || p.type == 'X' ? 16 : p.type == 'o' ? 8 : p.type == 'b' ? 2 : 10;
+    const int base = spec_base(p);
     std::string digits;
     do {
         const int d = static_cast<int>(m % static_cast<std::uint64_t>(base));
         digits.insert(digits.begin(), static_cast<char>(d < 10 ? '0' + d : (p.type == 'X' ? 'A' : 'a') + d - 10));
         m /= static_cast<std::uint64_t>(base);
     } while (m != 0);
+    return format_digits(p, negative, std::move(digits));
+}
+
+// the magnitude's digits in the spec's base laid out: sign, prefix, grouping, padding
+str format_digits(const Spec& p, bool negative, std::string digits)
+{
+    const int base = spec_base(p);
     std::string prefix;
     if (p.alt && base != 10)
         prefix = std::string("0") + (p.type == 'X' ? 'X' : p.type);
@@ -1460,15 +1472,27 @@ str format_int(Int v, std::string_view spec_text)
     const Spec p = parse_spec(spec_text);
     switch (p.type) {
     case 'e': case 'E': case 'f': case 'F': case 'g': case 'G': case '%':
-        return format_float(static_cast<double>(v.value()), spec_text);   // CPython takes float(v)
+        return format_float(to_float(v), spec_text);   // CPython takes float(v)
     case 'c':
-        if (v.value() < 0 || v.value() > 0x10FFFF)
+        if (v < 0 || v > 0x10FFFF)
             fault_message(FaultKind::OverflowError, "%c arg not in range(0x110000)",
                           sizeof "%c arg not in range(0x110000)" - 1);
         return str(padded(p, "", chr_unchecked(v.value()).text(), '>'));
     default:
         break;
     }
+#if SNAKEHEAD_BIGINT
+    if (!v.is_small()) {
+        const bool negative = v.sign() < 0;
+        const Int m = negative ? -v : v;
+        const int base = spec_base(p);
+        std::string digits = base == 10 ? bigint::to_decimal(m.word()) : bigint::to_base(m.word(), base, false);
+        if (p.type == 'X')
+            for (char& c : digits)
+                c = static_cast<char>(std::toupper(static_cast<unsigned char>(c)));
+        return format_digits(p, negative, std::move(digits));
+    }
+#endif
     const bool negative = v.value() < 0;
     return format_magnitude(p, negative,
                             negative ? std::uint64_t(0) - static_cast<std::uint64_t>(v.value()) : static_cast<std::uint64_t>(v.value()));
@@ -1666,6 +1690,34 @@ int parse_int(std::string_view text, std::int64_t& out)
     out = negative ? static_cast<std::int64_t>(0 - magnitude) : static_cast<std::int64_t>(magnitude);
     return 0;
 }
+
+#if SNAKEHEAD_BIGINT
+// (str.hpp) the text is well-formed: only its sign, prefix, underscores and spaces to take off
+Int parse_big(std::string_view text, int base)
+{
+    const std::string ascii = all_ascii(text) ? std::string(text) : ascii_digits(text);
+    const std::string_view t = strip_view(ascii, true, true, is_space);
+    std::size_t at = 0;
+    bool negative = false;
+    if (at < t.size() && (t[at] == '+' || t[at] == '-'))
+        negative = t[at++] == '-';
+    int effective = base == 0 ? 10 : base;
+    if (at + 1 < t.size() && t[at] == '0') {
+        const char p = static_cast<char>(std::tolower(static_cast<unsigned char>(t[at + 1])));
+        const int named = p == 'x' ? 16 : p == 'o' ? 8 : p == 'b' ? 2 : 0;
+        if (named != 0 && (base == 0 || base == named)) {
+            effective = named;
+            at += 2;
+        }
+    }
+    std::string digits;
+    digits.reserve(t.size() - at);
+    for (std::size_t i = at; i < t.size(); ++i)
+        if (t[i] != '_')
+            digits += t[i];
+    return Int::of_word(bigint::from_digits(digits, effective, negative));
+}
+#endif
 
 // The value of a digit c in a base up to 36, or -1 when c is not one.
 int digit_value(char c)

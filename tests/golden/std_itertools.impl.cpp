@@ -1187,10 +1187,18 @@ snakehead::list<snakehead::Int> range_list(snakehead::Int n)
     SNK_FRAME(snakehead::list<snakehead::Int>);
     SNK_ENTER();
     snakehead::list<snakehead::Int> snk_h_comp_79_11;
-    for (std::int64_t snk_h_v_i_79_11 = 0; snk_h_v_i_79_11 < n; ) {
+    // L79: [i for i in range(n)]
+    snakehead::Int snk_h_v_i_79_11_from_1 = snakehead::Int(0);
+    snakehead::Int snk_h_v_i_79_11_to_1 = n;
+    std::int64_t snk_h_v_i_79_11_a_1 = 0;
+    std::int64_t snk_h_v_i_79_11_b_1 = 0;
+    snakehead::range_bounds(snk_h_v_i_79_11_from_1, snk_h_v_i_79_11_to_1, 1, snk_h_v_i_79_11_a_1,
+                            snk_h_v_i_79_11_b_1, nullptr);
+    for (std::int64_t snk_h_v_i_79_11 = snk_h_v_i_79_11_a_1; snk_h_v_i_79_11 < snk_h_v_i_79_11_b_1; ) {
         SNK_SAFEPOINT(79);
         const std::int64_t snk_h_v_i_79_11_end_1 = snakehead::range_block_end(snk_h_v_i_79_11,
-                                                                              n.value(), 1);
+                                                                              snk_h_v_i_79_11_b_1,
+                                                                              1);
         for (; snk_h_v_i_79_11 < snk_h_v_i_79_11_end_1; snk_h_v_i_79_11++) {
             snk_h_comp_79_11.append(snk_h_v_i_79_11);
         }

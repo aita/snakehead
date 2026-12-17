@@ -5,6 +5,6 @@ Square.area: noraise; noalloc
 Slot.__init__: noraise; noalloc
 describe: may raise TypeError, AttributeError, RuntimeError, KeyError; may allocate: line 32 allocates a str
 first: may raise IndexError; noalloc
-total: may raise TypeError, AttributeError; noalloc
-bump: may raise TypeError, AttributeError; noalloc
+total: may raise TypeError, AttributeError; may allocate: line 56 makes an int that has no range (`n` has no range), which may be a big int, which allocates
+bump: may raise TypeError, AttributeError; may allocate: line 62 makes an int that has no range (`v` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
 main: may raise TypeError, AttributeError, RuntimeError, KeyError, IndexError; may allocate: line 67 allocates a Square object (it escapes: stored in a literal at line 68)

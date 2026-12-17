@@ -1,8 +1,8 @@
 Tree.__init__: noraise; noalloc
-Tree.size: noraise; noalloc
+Tree.size: noraise; may allocate: line 15 calls Tree.size, which makes an int that has no range (`n` has no range), which may be a big int, which allocates (line 15)
 build: noraise; may allocate: line 23 allocates a Tree object (it escapes: returned at line 27)
-fib: noraise; noalloc
-is_even: noraise; noalloc
-is_odd: noraise; noalloc
-square: noraise; noalloc
-main: noraise; may allocate: line 54 calls build, which allocates a Tree object (it escapes: returned at line 27) (line 23)
+fib: noraise; may allocate: line 33 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+is_even: noraise; may allocate: line 39 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+is_odd: noraise; may allocate: line 45 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+square: noraise; may allocate: line 49 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+main: noraise; may allocate: line 53 calls fib, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 33)

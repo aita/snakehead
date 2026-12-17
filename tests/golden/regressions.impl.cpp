@@ -77,7 +77,7 @@ void Later::init_(snakehead::Int v)
     static constexpr snakehead::Function fn_{"__init__", "regressions.py", 28};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->v = v;
+    this->v = snakehead::shaded(v);
 }
 
 // L31: def twice(self) -> int:
@@ -147,7 +147,7 @@ void Link::init_(snakehead::Int n, Link* prev)
     static constexpr snakehead::Function fn_{"__init__", "regressions.py", 125};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->n = n;
+    this->n = snakehead::shaded(n);
     this->prev = prev;
 }
 
@@ -170,7 +170,7 @@ void Bag::init_(snakehead::Int n)
     static constexpr snakehead::Function fn_{"__init__", "regressions.py", 174};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->n = n;
+    this->n = snakehead::shaded(n);
 }
 
 // L177: def items(self) -> list[int]:
@@ -240,11 +240,11 @@ void Relay::init_(snakehead::fn<snakehead::Int(snakehead::Int)> cb, snakehead::I
     SNK_CHECK(215);
     snakehead::Int result_1 = cb(tmp_1);
     SNK_CHECK(215);
-    y = result_1;
+    y = snakehead::shaded(result_1);
     // L216: self.z = self.cb(3)
     snakehead::Int result_2 = this->cb(snakehead::Int(3));
     SNK_CHECK(216);
-    z = result_2;
+    z = snakehead::shaded(result_2);
 }
 
 void Relay::trace_fields(snakehead::Tracer& t) const
@@ -287,7 +287,15 @@ bool generator_with_check::snk_h_step(snakehead::Int& out)
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
-        for (i = 0; i < n; i++) {
+        // L88: for i in range(n):
+        //          if trace("check", i) >= 1:   # a temporary before a yield
+        //              yield i
+        i_from_1 = snakehead::Int(0);
+        i_to_1 = n;
+        i_a_1 = 0;
+        i_b_1 = 0;
+        snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr);
+        for (i = i_a_1; i < i_b_1; i++) {
             if (!SNK_POLL()) {
                 state = -1;
                 return snakehead::raised_out(this);
@@ -346,6 +354,10 @@ void generator_with_check::trace_fields(snakehead::Tracer& t) const
     snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
     snakehead::trace(t, this->n);
     snakehead::trace(t, this->i);
+    snakehead::trace(t, this->i_from_1);
+    snakehead::trace(t, this->i_to_1);
+    snakehead::trace(t, this->i_a_1);
+    snakehead::trace(t, this->i_b_1);
     snakehead::trace(t, this->trace_1);
 }
 
@@ -507,18 +519,21 @@ snakehead::Int range_bounds()
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Int s = 0;
-    // L82: for k in range(trace("start", 0), trace("stop", 3)):   # start before stop
-    //          s += k
     snakehead::Int trace_1 = ::snk::regressions::trace("start", 0);
     SNK_CHECK(82);
+    snakehead::Int k_from_1 = trace_1;
     snakehead::Int trace_2 = ::snk::regressions::trace("stop", 3);
     SNK_CHECK(82);
-    std::int64_t k_start_1 = trace_1.value();
-    snakehead::Int k_stop_1 = trace_2;
-    for (std::int64_t k = k_start_1; k < k_stop_1; ) {
+    snakehead::Int k_to_1 = trace_2;
+    std::int64_t k_a_1 = 0;
+    std::int64_t k_b_1 = 0;
+    snakehead::Int k_base_1 = 0;
+    snakehead::range_bounds(k_from_1, k_to_1, 1, k_a_1, k_b_1, &k_base_1);
+    for (std::int64_t k_i_1 = k_a_1; k_i_1 < k_b_1; ) {
         SNK_SAFEPOINT(82);
-        const std::int64_t k_end_1 = snakehead::range_block_end(k, k_stop_1.value(), 1);
-        for (; k < k_end_1; k++) {
+        const std::int64_t k_i_1_end_1 = snakehead::range_block_end(k_i_1, k_b_1, 1);
+        for (; k_i_1 < k_i_1_end_1; k_i_1++) {
+            snakehead::Int k = k_base_1 + snakehead::Int(k_i_1);
             s += k;
         }
     }

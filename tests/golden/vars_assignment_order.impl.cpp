@@ -114,7 +114,8 @@ void Point::init_(snakehead::Int x)
     static constexpr snakehead::Function fn_{"__init__", "vars_assignment_order.py", 36};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::set_field(this, &Point::x, &Point::fields_set_, 0, &Point::fields_order_, 0) = x;
+    snakehead::set_field(this, &Point::x, &Point::fields_set_, 0, &Point::fields_order_,
+                         0) = snakehead::shaded(x);
     snakehead::set_field(this, &Point::label, &Point::fields_set_, 1, &Point::fields_order_,
                          1) = snakehead::shaded("p");
     snakehead::set_field(this, &Point::y, &Point::fields_set_, 2, &Point::fields_order_, 2) = 0;
@@ -169,7 +170,7 @@ void Twice::init_(snakehead::Int k)
     static constexpr snakehead::Function fn_{"__init__", "vars_assignment_order.py", 50};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::stamp_field(this->k, this->fields_order_, 3) = k;
+    snakehead::stamp_field(this->k, this->fields_order_, 3) = snakehead::shaded(k);
     if (k == 0) {
         snakehead::set_field(this, &Point::y, &Point::fields_set_, 2, &Point::fields_order_, 2) = 0;
         Point::init_(5);

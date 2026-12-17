@@ -6,7 +6,7 @@ formatted: noraise; may allocate: line 52 allocates a list
 reversed_start: noraise; may allocate: line 59 allocates a list
 any_all: noraise; noalloc
 sort_key: may raise ValueError; may allocate: line 74 makes a function value, which allocates
-subject_and_parts: may raise KeyError, RuntimeError; may allocate: line 102 allocates a dict
+subject_and_parts: may raise KeyError, RuntimeError; may allocate: line 89 makes an int that has no range (`p.x` is a field of plain int), which may be a big int, which allocates
 _key_value: noraise; may allocate: line 113 allocates a str
 new_spellings: noraise; may allocate: line 118 allocates a list
 two: noraise; may allocate: line 124 is a generator, whose call allocates its frame

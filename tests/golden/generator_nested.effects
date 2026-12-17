@@ -1,4 +1,4 @@
-scaled: may raise ZeroDivisionError, TypeError, ValueError; may allocate: line 11 makes a function value, which allocates
+scaled: may raise ZeroDivisionError, TypeError, ValueError; may allocate: line 9 makes an int that has no range (`k` is a parameter of plain int), which may be a big int, which allocates
 first_two: may raise ZeroDivisionError, TypeError, ValueError; may allocate: line 21 makes a function value, which allocates
 make_counter: noraise; may allocate: line 37 makes a function value, which allocates
 outer: may raise ZeroDivisionError, TypeError, ValueError; may allocate: line 47 makes a function value, which allocates

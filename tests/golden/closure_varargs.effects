@@ -1,3 +1,3 @@
-outer: noraise; may allocate: line 8 makes a function value, which allocates
-main: noraise; may allocate: line 19 calls outer, which makes a function value, which allocates (line 8)
-f (line 8): noraise; may allocate: line 9 allocates a str
+outer: noraise; may allocate: line 6 makes an int that has no range (`base` is a parameter of plain int), which may be a big int, which allocates
+main: noraise; may allocate: line 19 calls outer, which makes an int that has no range (`base` is a parameter of plain int), which may be a big int, which allocates (line 6)
+f (line 8): noraise; may allocate: line 9 makes an int that has no range (`sum(rest)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates

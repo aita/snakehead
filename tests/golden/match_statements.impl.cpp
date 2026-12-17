@@ -27,8 +27,8 @@ namespace snk::match_statements {
 // (the __init__ @dataclass generates)
 void Point::init_(snakehead::Int x, snakehead::Int y)
 {
-    this->x = x;
-    this->y = y;
+    this->x = snakehead::shaded(x);
+    this->y = snakehead::shaded(y);
 }
 
 void Point::trace_fields(snakehead::Tracer& t) const
@@ -90,8 +90,8 @@ void Box::init_(snakehead::Int w, snakehead::Int h)
     static constexpr snakehead::Function fn_{"__init__", "match_statements.py", 35};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->w = w;
-    this->h = h;
+    this->w = snakehead::shaded(w);
+    this->h = snakehead::shaded(h);
 }
 
 void Box::trace_fields(snakehead::Tracer& t) const

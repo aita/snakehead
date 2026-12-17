@@ -46,6 +46,7 @@ snakehead::Any h(snakehead::Any a);
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
     snakehead::trace(snk_h_tracer, y);
+    snakehead::trace(snk_h_tracer, n);
 }
 
 // object_annotation.py's top, which the initialisation runs.

@@ -278,9 +278,16 @@ template <class T> snakehead::list<T> map_with(snakehead::list<T> xs, snakehead:
         SNK_SAFEPOINT(86);
         snakehead::fn<T(T)> step = lambda_closure_1<T>{f};
         T y = x;
-        for (std::int64_t _ = 0; _ < times; ) {
+        // L89: for _ in range(times):
+        //          y = step(y)
+        snakehead::Int _from_1 = snakehead::Int(0);
+        snakehead::Int _to_1 = times;
+        std::int64_t _a_1 = 0;
+        std::int64_t _b_1 = 0;
+        snakehead::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr);
+        for (std::int64_t _ = _a_1; _ < _b_1; ) {
             SNK_SAFEPOINT(89);
-            const std::int64_t _end_1 = snakehead::range_block_end(_, times.value(), 1);
+            const std::int64_t _end_1 = snakehead::range_block_end(_, _b_1, 1);
             for (; _ < _end_1; _++) {
                 // L90: y = step(y)
                 T result_1 = step(y);

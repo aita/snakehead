@@ -1,2 +1,2 @@
-_square: noraise; noalloc
-main: may raise Exception, OverflowError; may allocate: line 15 calls the host function label, whose str result is copied into a new str
+_square: noraise; may allocate: line 8 makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates
+main: may raise Exception, OverflowError; may allocate: line 13 calls _square, which makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates (line 8)

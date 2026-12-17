@@ -27,7 +27,7 @@ void Stop::init_(snakehead::Int code)
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::set_exception_args(this);
-    this->code = code;
+    this->code = snakehead::shaded(code);
 }
 
 void Stop::trace_fields(snakehead::Tracer& t) const
@@ -98,7 +98,14 @@ bool squares::snk_h_step(snakehead::Int& out)
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
-        for (i = 0; i < n; i++) {
+        // L29: for i in range(n):
+        //          yield i * i
+        i_from_1 = snakehead::Int(0);
+        i_to_1 = n;
+        i_a_1 = 0;
+        i_b_1 = 0;
+        snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr);
+        for (i = i_a_1; i < i_b_1; i++) {
             if (!SNK_POLL()) {
                 state = -1;
                 return snakehead::raised_out(this);
@@ -147,6 +154,10 @@ void squares::trace_fields(snakehead::Tracer& t) const
     snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
     snakehead::trace(t, this->n);
     snakehead::trace(t, this->i);
+    snakehead::trace(t, this->i_from_1);
+    snakehead::trace(t, this->i_to_1);
+    snakehead::trace(t, this->i_a_1);
+    snakehead::trace(t, this->i_b_1);
 }
 
 const snakehead::GcType squares::gc_type{sizeof(squares), &snakehead::trace_object<squares>,
@@ -260,7 +271,16 @@ bool framed::snk_h_step(snakehead::Int& out)
             state = -1;
             return snakehead::raised_out(this);
         }
-        for (i = 0; i < n; i++) {
+        // L45: for i in range(n):
+        //          if i % 2 == 1:
+        //              continue
+        //          yield i
+        i_from_1 = snakehead::Int(0);
+        i_to_1 = n;
+        i_a_1 = 0;
+        i_b_1 = 0;
+        snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr);
+        for (i = i_a_1; i < i_b_1; i++) {
             if (!SNK_POLL()) {
                 state = -1;
                 return snakehead::raised_out(this);
@@ -322,6 +342,10 @@ void framed::trace_fields(snakehead::Tracer& t) const
     snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
     snakehead::trace(t, this->n);
     snakehead::trace(t, this->i);
+    snakehead::trace(t, this->i_from_1);
+    snakehead::trace(t, this->i_to_1);
+    snakehead::trace(t, this->i_a_1);
+    snakehead::trace(t, this->i_b_1);
 }
 
 const snakehead::GcType framed::gc_type{sizeof(framed), &snakehead::trace_object<framed>, nullptr,
@@ -1132,7 +1156,17 @@ bool scoped::snk_h_step(snakehead::Int& out)
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
-        for (i = 0; i < n; i++) {
+        // L130: for i in range(n):
+        //           with Scope("step") as sc:
+        //               v = i * 3
+        //               print("in", sc.name, v)
+        //           yield v
+        i_from_1 = snakehead::Int(0);
+        i_to_1 = n;
+        i_a_1 = 0;
+        i_b_1 = 0;
+        snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr);
+        for (i = i_a_1; i < i_b_1; i++) {
             if (!SNK_POLL()) {
                 state = -1;
                 return snakehead::raised_out(this);
@@ -1200,6 +1234,10 @@ void scoped::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->i);
     snakehead::trace(t, this->sc);
     snakehead::trace(t, this->v);
+    snakehead::trace(t, this->i_from_1);
+    snakehead::trace(t, this->i_to_1);
+    snakehead::trace(t, this->i_a_1);
+    snakehead::trace(t, this->i_b_1);
     snakehead::trace(t, this->scope_1);
 }
 
@@ -1224,8 +1262,12 @@ bool indexed::snk_h_step(snakehead::Int& out)
         // L138: for i in range(len(xs)):
         //           xs.append(i)
         //           yield xs[i]
-        i_stop_1 = snakehead::len(xs);
-        for (i = 0; i < i_stop_1; i++) {
+        i_from_1 = snakehead::Int(0);
+        i_to_1 = snakehead::len(xs);
+        i_a_1 = 0;
+        i_b_1 = 0;
+        snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr);
+        for (i = i_a_1; i < i_b_1; i++) {
             if (!SNK_POLL()) {
                 state = -1;
                 return snakehead::raised_out(this);
@@ -1303,7 +1345,10 @@ void indexed::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->i);
     snakehead::trace(t, this->last);
     snakehead::trace(t, this->j);
-    snakehead::trace(t, this->i_stop_1);
+    snakehead::trace(t, this->i_from_1);
+    snakehead::trace(t, this->i_to_1);
+    snakehead::trace(t, this->i_a_1);
+    snakehead::trace(t, this->i_b_1);
     snakehead::trace(t, this->j_i_1);
 }
 

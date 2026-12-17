@@ -760,7 +760,7 @@ int system_exit_status(const BaseException* e)
         if (a.is_none())
             return 0;
         if (a.type() == &int_type)
-            return static_cast<int>(a.int_value());
+            return static_cast<int>(a.int_value().clamped());
         if (a.type() == &bool_type)
             return a.bool_value() ? 1 : 0;
     }

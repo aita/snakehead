@@ -27,7 +27,8 @@ void Base::init_(snakehead::Int n)
     static constexpr snakehead::Function fn_{"__init__", "super_init_skipped_vars.py", 9};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::set_field(this, &Base::n, &Base::fields_set_, 0, &Base::fields_order_, 0) = n;
+    snakehead::set_field(this, &Base::n, &Base::fields_set_, 0, &Base::fields_order_,
+                         0) = snakehead::shaded(n);
     snakehead::set_field(this, &Base::label, &Base::fields_set_, 1, &Base::fields_order_,
                          1) = snakehead::shaded("b");
 }
@@ -80,7 +81,7 @@ void Patch::init_(snakehead::Int k)
     static constexpr snakehead::Function fn_{"__init__", "super_init_skipped_vars.py", 22};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::stamp_field(this->k, this->fields_order_, 2) = k;
+    snakehead::stamp_field(this->k, this->fields_order_, 2) = snakehead::shaded(k);
     if (k == 1) {
         snakehead::set_field(this, &Base::n, &Base::fields_set_, 0, &Base::fields_order_, 0) = 8;
     }

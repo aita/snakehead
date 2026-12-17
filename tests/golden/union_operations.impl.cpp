@@ -78,7 +78,7 @@ void Counter::init_()
     static constexpr snakehead::Function fn_{"__init__", "union_operations.py", 26};
     SNK_FRAME(void);
     SNK_ENTER();
-    count = std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>};
+    count = snakehead::shaded(std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
     label = snakehead::shaded(std::variant<snakehead::Int,
                               snakehead::str>{std::in_place_index<0>, 0});
     head = nullptr;
@@ -91,18 +91,19 @@ void Counter::bump()
     SNK_FRAME(void);
     SNK_ENTER();
     if (count.index() == 1) {
-        count = std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 0};
+        count = snakehead::shaded(std::variant<snakehead::Int,
+                                  std::monostate>{std::in_place_index<0>, 0});
     }
     // L34: self.count += 1
     SNK_REQUIRE(snakehead::holds_member<0>(count, "field 'count' of 'Counter'", "int", "int|NoneType"),
                 34);
-    count = std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
-                                                         *std::get_if<0>(&count) + 1};
+    count = snakehead::shaded(std::variant<snakehead::Int,
+                              std::monostate>{std::in_place_index<0>, *std::get_if<0>(&count) + 1});
     // L35: self.count *= 2
     SNK_REQUIRE(snakehead::holds_member<0>(count, "field 'count' of 'Counter'", "int", "int|NoneType"),
                 35);
-    count = std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
-                                                         *std::get_if<0>(&count) * 2};
+    count = snakehead::shaded(std::variant<snakehead::Int,
+                              std::monostate>{std::in_place_index<0>, *std::get_if<0>(&count) * 2});
 }
 
 // L37: def relabel(self) -> None:

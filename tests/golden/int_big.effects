@@ -1,0 +1,18 @@
+[../../stdlib/math.py]
+factorial: may raise ValueError; may allocate: line 641 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+gcd: may raise ZeroDivisionError; may allocate: line 653 makes an int that has no range (`a` has no range), which may be a big int, which allocates
+lcm: may raise ZeroDivisionError; may allocate: line 668 allocates the tuple of *args
+_bit_length: noraise; may allocate: line 677 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+isqrt: may raise ValueError, ZeroDivisionError; may allocate: line 688 calls _bit_length, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 677)
+comb: may raise ValueError, MemoryError, IndexError, ZeroDivisionError; may allocate: line 718 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+$init: may raise ValueError; noalloc
+[int_big.py]
+factorial: noraise; may allocate: line 22 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+fib: noraise; may allocate: line 30 makes an int that has no range (`a` has no range), which may be a big int, which allocates
+churn: noraise; may allocate: line 35 allocates a list
+first: noraise; may allocate: line 42 allocates a list
+counted: noraise; may allocate: line 56 is a generator, whose call allocates its frame
+ranges: noraise; may allocate: line 62 may make an int outside the small range ([2**70, 2**70]), a big int, which allocates
+main: may raise ZeroDivisionError, ValueError, OverflowError, IndexError, KeyError, MemoryError; may allocate: line 77 may make an int outside the small range ([2**64, 2**64]), a big int, which allocates
+$init: may raise ValueError; noalloc
+$start: may raise ValueError, ZeroDivisionError, OverflowError, IndexError, KeyError, MemoryError; may allocate: line 75 calls main, which may make an int outside the small range ([2**64, 2**64]), a big int, which allocates (line 77)

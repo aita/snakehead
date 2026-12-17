@@ -1,0 +1,4 @@
+"""Programs of 64-bit int arithmetic (SPEC.md 3.3 with big integers off): what wraps, and the
+OverflowError and ValueError faults past 64 bits. With big integers on (the default) each of
+them gives CPython's int instead (tests/cases/int_big.py)."""
+build(bigint=False)

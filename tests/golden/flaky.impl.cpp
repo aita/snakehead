@@ -42,7 +42,7 @@ void snk_h_top()
     // L13: VALUE = check()
     snakehead::Int check_1 = ::snk::flaky::check();
     SNK_CHECK(13);
-    ::snk::flaky::VALUE = check_1;
+    ::snk::flaky::VALUE = snakehead::shaded(check_1);
     SNK_CHECK(13);
 }
 
@@ -54,6 +54,11 @@ void snk_h_init()
         return;
     }
     snk_h_done = true;
+    static bool snk_h_rooted = false;
+    if (!snk_h_rooted) {
+        snk_h_rooted = true;
+        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    }
     snk_h_top();
     if (snakehead::raised()) {
         snk_h_done = false;

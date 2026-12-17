@@ -1,23 +1,23 @@
 noisy: noraise; noalloc
-double: noraise; noalloc
+double: noraise; may allocate: line 36 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
 is_even: noraise; noalloc
 numbers: noraise; may allocate: line 43 is a generator, whose call allocates its frame
 Feed.__init__: noraise; noalloc
 Feed.drain: may raise ValueError; may allocate: line 56 allocates a list
 generator_values: may raise ValueError, StopIteration; may allocate: line 61 creates a generator, which allocates its frame
-rounding: may raise ValueError, OverflowError, ZeroDivisionError; noalloc
-arithmetic: may raise ZeroDivisionError, OverflowError, ValueError; noalloc
+rounding: may raise ValueError, OverflowError, ZeroDivisionError; may allocate: line 73 makes an int that has no range (`round(0.5)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+arithmetic: may raise ZeroDivisionError, OverflowError, ValueError; may allocate: line 82 makes an int that has no range (no rule gives it one), which may be a big int, which allocates
 text: may raise ValueError; may allocate: line 92 allocates a str
-hashing: may raise ValueError, OverflowError, ZeroDivisionError; may allocate: line 104 allocates a list
+hashing: may raise ValueError, OverflowError, ZeroDivisionError; may allocate: line 100 may make an int outside the small range ([-2**63 + 1, -2**63 + 1]), a big int, which allocates
 classes: noraise; noalloc
 iterators: may raise ValueError, StopIteration, IndexError, KeyError; may allocate: line 114 allocates a list
 frozensets: may raise ValueError, KeyError; may allocate: line 172 allocates a list
-main: may raise ValueError, OverflowError, ZeroDivisionError, StopIteration, IndexError, KeyError; may allocate: line 191 calls text, which allocates a str (line 92)
+main: may raise ValueError, OverflowError, ZeroDivisionError, StopIteration, IndexError, KeyError; may allocate: line 189 calls rounding, which makes an int that has no range (`round(0.5)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 73)
 lambda (line 65): noraise; may allocate: line 65 allocates a str
 lambda (line 132): noraise; may allocate: line 132 allocates a str
-lambda (line 132): noraise; noalloc
+lambda (line 132): noraise; may allocate: line 132 makes an int that has no range (`a` is a parameter of plain int), which may be a big int, which allocates
 lambda (line 133): noraise; noalloc
-lambda (line 134): noraise; noalloc
+lambda (line 134): noraise; may allocate: line 134 makes an int that has no range (`$key` is a parameter of plain int), which may be a big int, which allocates
 lambda (line 135): noraise; may allocate: line 135 allocates a str
 lambda (line 135): noraise; may allocate: line 135 allocates a str
 lambda (line 136): noraise; noalloc

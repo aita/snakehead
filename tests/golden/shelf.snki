@@ -1,11 +1,11 @@
 snakehead-interface 1
 module shelf (shelf.py)
 imports math measures tools colors
-def count_items(tools: list[int]) -> int: may raise KeyboardInterrupt, RecursionError; noalloc
+def count_items(tools: list[int]) -> int: may raise KeyboardInterrupt, RecursionError; may allocate
 def shadowed() -> int: may raise RecursionError; may allocate
 def lazy_area(w: float, h: float) -> float: may raise RecursionError; noalloc
 def lazy_root(x: float) -> float: may raise ValueError, OverflowError, RecursionError; noalloc
-def lazy_module(n: int) -> int: may raise RecursionError; noalloc
+def lazy_module(n: int) -> int: may raise RecursionError; may allocate
 def nested(n: int) -> int: may raise RecursionError; may allocate; escapes n
 def main() -> None: may raise RecursionError, KeyboardInterrupt, ValueError, OverflowError, KeyError; may allocate
 def $init() -> None: may raise ValueError, RecursionError; noalloc

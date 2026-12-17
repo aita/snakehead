@@ -210,7 +210,7 @@ std::pair<snakehead::fn<snakehead::Int()>, snakehead::fn<snakehead::Int()>> make
     SNK_FRAME(std::pair<snakehead::fn<snakehead::Int()>, snakehead::fn<snakehead::Int()>>);
     SNK_ENTER();
     snakehead::Cell<snakehead::Int>* count = snakehead::make<snakehead::Cell<snakehead::Int>>();
-    count->value = start;
+    count->value = snakehead::shaded(start);
     snakehead::fn<snakehead::Int()> bump = bump_closure_0{count};
     snakehead::fn<snakehead::Int()> peek = peek_closure_1{count};
     return {bump, peek};
@@ -557,7 +557,7 @@ void setk_closure_9::operator()(snakehead::Int v)
     static constexpr snakehead::Function fn_{"setk", "closure_cells.py", 169};
     SNK_FRAME(void);
     SNK_ENTER();
-    k->value = v;
+    k->value = snakehead::shaded(v);
 }
 
 void setk_closure_9::trace_fields(snakehead::Tracer& t) const

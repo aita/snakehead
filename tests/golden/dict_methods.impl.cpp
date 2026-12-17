@@ -44,7 +44,7 @@ void Box::init_(snakehead::Int n)
     static constexpr snakehead::Function fn_{"__init__", "dict_methods.py", 18};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->n = n;
+    this->n = snakehead::shaded(n);
 }
 
 void Box::trace_fields(snakehead::Tracer& t) const

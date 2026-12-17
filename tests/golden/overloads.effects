@@ -1,5 +1,5 @@
-double: noraise; may allocate: line 22 allocates a str
+double: noraise; may allocate: line 21 makes an int that has no range (`x` is an int out of a union), which may be a big int, which allocates
 find: noraise; may allocate: line 32 allocates a str
-scale: noraise; noalloc
-parse: may raise ValueError; noalloc
-main: may raise TypeError, ValueError; may allocate: line 58 calls double, which allocates a str (line 22)
+scale: noraise; may allocate: line 41 makes an int that has no range (`x` is an int out of a union), which may be a big int, which allocates
+parse: may raise ValueError; may allocate: line 53 makes an int that has no range (`int(text)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+main: may raise TypeError, ValueError; may allocate: line 58 calls double, which makes an int that has no range (`x` is an int out of a union), which may be a big int, which allocates (line 21)

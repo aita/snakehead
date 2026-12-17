@@ -2,7 +2,7 @@ Node.__init__: noraise; noalloc
 tick: noraise; noalloc
 make: noraise; may allocate: line 32 allocates a Item object (it escapes: returned at line 32)
 chain: noraise; may allocate: line 36 allocates a Node object (it escapes: returned at line 42)
-length: noraise; noalloc
+length: noraise; may allocate: line 48 makes an int that has no range (`k` has no range), which may be a big int, which allocates
 minmax: may raise IndexError; noalloc
 evens: noraise; may allocate: line 64 is a generator, whose call allocates its frame
 main: may raise IndexError; may allocate: line 73 calls make, which allocates a Item object (it escapes: returned at line 32) (line 32)

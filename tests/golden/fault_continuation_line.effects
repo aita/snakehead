@@ -1,2 +1,2 @@
-pick: may raise IndexError; noalloc
+pick: may raise IndexError; may allocate: line 7 makes an int that has no range (`xs[0]` is an element of plain int), which may be a big int, which allocates
 main: may raise IndexError, ZeroDivisionError; may allocate: line 13 allocates a list

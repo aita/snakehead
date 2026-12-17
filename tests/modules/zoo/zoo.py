@@ -28,7 +28,9 @@ class Circle(Shape):
 
 @noalloc
 def capped(n: int) -> int:
-    return clamp(n) + inventory.clamp(n - 1)
+    if n < 1 or n > 1000:
+        return 0
+    return max(clamp(n), inventory.clamp(n - 1))
 
 
 def take_all(stocks: list[Stock], n: int) -> int:

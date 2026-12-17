@@ -26,8 +26,8 @@ namespace snk::unions {
 // (the __init__ @dataclass generates)
 void Point::init_(snakehead::Int x, snakehead::Int y)
 {
-    this->x = x;
-    this->y = y;
+    this->x = snakehead::shaded(x);
+    this->y = snakehead::shaded(y);
 }
 
 void Point::trace_fields(snakehead::Tracer& t) const
@@ -79,7 +79,8 @@ void Slot::init_()
     static constexpr snakehead::Function fn_{"__init__", "unions.py", 57};
     SNK_FRAME(void);
     SNK_ENTER();
-    held = std::variant<double, snakehead::Int, std::monostate>{std::in_place_index<2>};
+    held = snakehead::shaded(std::variant<double, snakehead::Int,
+                             std::monostate>{std::in_place_index<2>});
 }
 
 // L60: def put(self, v: int | float) -> None:
@@ -88,8 +89,8 @@ void Slot::put(std::variant<double, snakehead::Int> v)
     static constexpr snakehead::Function fn_{"put", "unions.py", 60};
     SNK_FRAME(void);
     SNK_ENTER();
-    held = std::visit([](const auto& x) { return std::variant<double, snakehead::Int, std::monostate>{std::in_place_type<std::decay_t<decltype(x)>>, x}; },
-                      v);
+    held = snakehead::shaded(std::visit([](const auto& x) { return std::variant<double, snakehead::Int, std::monostate>{std::in_place_type<std::decay_t<decltype(x)>>, x}; },
+                                        v));
 }
 
 void Slot::trace_fields(snakehead::Tracer& t) const

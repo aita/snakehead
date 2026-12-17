@@ -140,6 +140,15 @@ type ik =
 
 let int_k (e : expr) = match e.ty with TInt | TLiteral (TInt, _) -> KInt | _ -> KNone
 
+(* An int past 64 bits (big integers on): a constant with a Big's layout in the program's data
+   (bigint.hpp, Constant), read as a word; its digits are the compiler's limbs, 30 bits each
+   as the runtime's. *)
+let big_literal (b : Syntax.Bigint.t) =
+  let n = Array.length b.mag in
+  let digits = String.concat ", " (Array.to_list (Array.map (fun d -> Printf.sprintf "%du" d) b.mag)) in
+  Printf.sprintf "([]() noexcept { static constexpr snakehead::bigint::Constant<%d> k{&snakehead::bigint::Big::gc_type, %d, %d, {%s}}; return snakehead::bigint::constant_int(k); }())"
+    n n (if b.sign < 0 then -n else n) digits
+
 let small_int v = Int64.compare v 2147483647L <= 0 && Int64.compare v (-2147483647L) >= 0
 
 let masked_shift = Semantic.Types.masked_shift
@@ -244,9 +253,12 @@ let host_optional_value = function
   | TUnion [ (TInt | TFloat | TBool | TStr | TFixed _); TNone ] -> true
   | _ -> false
 
-let host_args (params : param list) (args : expr list) (kargs : (C.expr * ik) list) =
+let host_args ?(ffi = false) (params : param list) (args : expr list) (kargs : (C.expr * ik) list) =
   List.map2 (fun ((p : param), (h : expr)) (a, k) ->
       match (p.pty, h.e) with
+      (* an ffi wrapper takes the snakehead::Int, which it checks against the C type as cffi
+         does: made here, before the host call, which may not allocate (a big int) *)
+      | TInt, _ when ffi -> if k = KInt then a else C.Call (C.Id "snakehead::Int", [ a ])
       | t, _ when host_optional_value t -> C.Call (C.Id "snakehead::host_optional", [ a ])
       | TStr, Str s when String.contains s '\000' -> text_with_nul s
       (* a function made into a snakehead::fn here, before the host call: making it allocates *)
@@ -258,7 +270,7 @@ let host_args (params : param list) (args : expr list) (kargs : (C.expr * ik) li
       | _ -> a) (List.combine params args) kargs
 
 let host_call (f : func) (x : extern) (args : expr list) (kargs : (C.expr * ik) list) =
-  let cargs = host_args f.fsig.params args kargs in
+  let cargs = host_args ~ffi:(Semantic.Ffi.is_wrapper_cpp x.cpp) f.fsig.params args kargs in
   (* through snakehead::host_call: an error in script code the host function calls must not
      jump over the host's frames, which unwind() checks (specification 4.3) *)
   let via = if x.reenters || x.allocates then "snakehead::host_call_allocating" else "snakehead::host_call" in
@@ -567,6 +579,8 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
        int has (Cpp_shape.needs_pre) *)
     let pre, c = lexpr fx sx x in
     need "cstdint";
+    if !Syntax.Int_mode.bigint then (pre, c, KNone)   (* not tested: the u64 itself *)
+    else
     let t = fresh_temp fx "value" in
     (pre @ [ C.s (C.Decl ("std::uint64_t", t, C.Eq c)) ], C.Id t, KNone)
   | Arith _ when (not raw) && Semantic.Effects.arith_tested e -> tested_arith fx sx e (lexpr_shape fx sx ~text ~raw:true e)
@@ -575,6 +589,14 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
     (* its loops come first, in Python's order with the operands around it (seq_k); its
        variables are declared in them *)
     (!lblock_ref fx sx b, C.Id v.cname_, KNone)
+  | BigInt b -> ([], C.Id (big_literal b), KInt)
+  | (Arith _ | Neg _) when !Syntax.Int_mode.bigint && e.ty = TInt && Semantic.Types.const_value e = None
+                           && Semantic.Types.const_big e <> None -> (
+    (* a constant expression past 64 bits (2**100), or one whose steps pass it: its value,
+       written into the program's data as a literal's is *)
+    match Semantic.Types.exact_int_const e with
+    | Some ({ e = Int _ | BigInt _; _ } as x) -> lexpr_shape fx sx ~text ~raw x
+    | _ -> assert false)
   | Int n when e.ty = TFixed U64 ->
     (* u64(0xFFFF_FFFF_FFFF_FFFF): a literal above 2**63 - 1, held in its bits *)
     need "cstdint"; ([], C.Id (Printf.sprintf "std::uint64_t{%LuULL}" n), KNone)
@@ -619,6 +641,7 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
   | Const { kcls = Some c; kname; _ } ->
     (* a ClassVar: a static constant of the struct *)
     ([], C.Id (cls_cpp c ^ "::" ^ Semantic.Names.cpp kname), if e.ty = TInt then KRaw else KNone)
+  | Const { kvalue = { e = BigInt b; _ }; _ } -> ([], C.Id (big_literal b), KInt)   (* past 64 bits: the literal again *)
   | Const k -> ([], C.Id (qualify k.kmod (Semantic.Names.cpp k.kname)), if e.ty = TInt then KRaw else KNone)   (* constexpr std::int64_t *)
   | Self -> ([], self_expr fx, KNone)
   | Field (obj, _, f) ->
@@ -722,6 +745,7 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
     | TFixed (I64) -> (pre, c, KRaw)
     | TFixed F64 -> (pre, c, KNone)
     | TFixed F32 -> (pre, C.Call (C.Id "static_cast<double>", [ c ]), KNone)
+    | TFixed U64 when !Syntax.Int_mode.bigint -> (pre, C.Call (C.Id "snakehead::Int::from_u64", [ c ]), KInt)   (* above 2**63 - 1 too *)
     | TFixed U64 -> internal "line %d: a u64 read as an int is tested (tested_read)" e.loc.line
     | _ -> need "cstdint"; (pre, C.Call (C.Id "static_cast<std::int64_t>", [ c ]), KRaw))
   | Call (callee, args, order) -> lcall_k fx sx ~top:false e callee args order

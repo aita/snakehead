@@ -24,7 +24,14 @@ snakehead run tests/modules/zoo/zoo.py --modules        # ... or a .cppm and a .
 snakehead run tests/modules/arcade/arcade               # a whole package, as `python -m arcade` runs it
 snakehead run tests/modules/zoo/zoo.py --no-modules     # the header form explicitly (the default; below)
 snakehead run app.py --cc gcc                 # g++ on PATH (Linux): always the header form
+snakehead run app.py --no-bigint              # int as 64 bits that wrap: no big integers (below)
 ```
+
+`--no-bigint` (or `build(bigint=False)` in `snakehead.build`) builds the whole program, its
+modules and the runtime, with `int` as Snakehead 0.1's 64-bit integer that wraps
+(`SNAKEHEAD_BIGINT=0`): no tag test, no promotion and no allocation, so `@noalloc` accepts
+int arithmetic it would otherwise reject; results past 64 bits are not CPython's (SPEC.md 3.3,
+8.1 item 20). Arbitrary precision is the default (docs/design/integers.md).
 
 `--cc gcc` builds with g++ on PATH (`--cc gcc=PATH` another, as GCC 14 in
 `~/bc314/gcc14` here) into `build/gcc-<major>-linux-dev/`. GCC builds only the header form:

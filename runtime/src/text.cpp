@@ -19,6 +19,7 @@
 
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, the interface is already imported
 #include "snakehead/str.hpp"
+#include "snakehead/bigint.hpp"
 #endif
 
 namespace snakehead {
@@ -27,7 +28,12 @@ std::string to_text(const str& s) { return s.text(); }
 std::string to_text(const char* s) { return s; }
 std::string to_text(bool v) { return v ? "True" : "False"; }
 std::string to_text(int v) { return to_text(static_cast<std::int64_t>(v)); }
+#if SNAKEHEAD_BIGINT
+// a big one: its decimal digits, CPython's ValueError past 4300 (pending, the text empty)
+std::string to_text(Int v) { return v.is_small() ? to_text(v.value()) : bigint::to_decimal(v.word()); }
+#else
 std::string to_text(Int v) { return to_text(v.value()); }
+#endif
 std::string to_text(std::uint64_t v) { return std::to_string(v); }
 
 std::string to_text(std::int64_t v)

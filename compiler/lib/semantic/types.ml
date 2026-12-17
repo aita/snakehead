@@ -934,12 +934,77 @@ let rec const_value (e : expr) : int64 option =
   | _ when (match e.ty with TFixed _ -> true | _ -> false) -> None   (* wraps: not an int's value *)
   | Int n -> Some n
   | Const k -> k.kint
+  | Neg x when !Syntax.Int_mode.bigint -> (match const_value x with Some v when v <> Int64.min_int -> Some (Int64.neg v) | _ -> None)
   | Neg x -> Option.map Int64.neg (const_value x)   (* -(min_int) wraps to itself *)
   | Arith (op, a, b) -> (
     match (const_value a, const_value b) with
+    | Some x, Some y when !Syntax.Int_mode.bigint -> (
+      (* with big integers a value past 64 bits is not folded: computed when the program runs *)
+      match fold_int_wrapped e.loc op x y with Some (v, false) -> Some v | _ -> None)
     | Some x, Some y -> fold_int e.loc op x y
     | _ -> None)
   | _ -> None
+
+(* A constant int expression's exact value, of any size (big integers on: docs/design/integers.md
+   section 1, rule 7; C9c): None where it is not a constant, a zero divides, a shift count or
+   exponent is negative, or the value would pass [big_fold_bits] (computed when the program
+   runs instead). *)
+let big_fold_bits = 1_000_000
+
+let rec const_big (e : expr) : Syntax.Bigint.t option =
+  let module B = Syntax.Bigint in
+  match e.e with
+  | _ when (match e.ty with TFixed _ -> true | _ -> false) -> None
+  | BigInt b -> Some b
+  | Int n -> Some (B.of_int64 n)
+  | Const k -> (match (k.kint, k.kvalue.e) with Some n, _ -> Some (B.of_int64 n) | None, BigInt b -> Some b | _ -> None)
+  | Neg x -> Option.map B.neg (const_big x)
+  | Arith (op, a, b) -> (
+    match (const_big a, const_big b) with
+    | Some x, Some y -> (
+      let small_count y = match B.to_int y with Some k when k >= 0 -> Some k | _ -> None in
+      match op with
+      | A.Add -> Some (B.add x y)
+      | A.Sub -> Some (B.sub x y)
+      | A.Mult -> if B.bit_length x + B.bit_length y > big_fold_bits then None else Some (B.mul x y)
+      | A.FloorDiv -> if B.is_zero y then None else Some (B.fdiv x y)
+      | A.Mod -> if B.is_zero y then None else Some (B.fmod x y)
+      | A.BitAnd -> Some (B.logand x y)
+      | A.BitOr -> Some (B.logor x y)
+      | A.BitXor -> Some (B.logxor x y)
+      | A.LShift -> (
+        match small_count y with
+        | Some k when B.is_zero x -> ignore k; Some B.zero
+        | Some k when B.bit_length x + k <= big_fold_bits -> Some (B.shift_left x k)
+        | _ -> None)
+      | A.RShift -> (
+        match small_count y with
+        | Some k -> Some (B.shift_right x (min k (B.bit_length x + 1)))
+        | None when B.sign y > 0 -> Some (if B.sign x < 0 then B.minus_one else B.zero)
+        | None -> None)
+      | A.Pow -> (
+        match small_count y with
+        | Some k when B.is_zero x || B.equal (B.abs x) B.one || B.bit_length x * k <= big_fold_bits -> Some (B.pow x k)
+        | _ -> None)
+      | _ -> None)
+    | _ -> None)
+  | _ -> Option.map B.of_int64 (const_value e)
+
+(* A constant int expression as the value it folds to: an Int where it fits 64 bits, else a
+   BigInt (big integers on); None where it does not fold. *)
+let exact_int_const (x : expr) : expr option =
+  match const_big x with
+  | Some b -> (
+    match Syntax.Bigint.to_int64 b with
+    | Some n -> Some { x with e = Int n }
+    | None -> Some { x with e = BigInt b })
+  | None -> None
+
+(* Whether an int expression is a constant the compiler folds: a 64-bit value, or with big
+   integers one of any size (the lowering writes it as a literal, Lexpr's BigInt case), so it
+   cannot raise where the program runs. *)
+let int_folded (e : expr) =
+  e.ty = TInt && (const_value e <> None || (!Syntax.Int_mode.bigint && const_big e <> None))
 
 (* Whether a constant int expression's folding wrapped nowhere: its value is CPython's, and
    C++ can compute it as written (std::int64_t arithmetic, whose overflow is undefined). *)
@@ -998,6 +1063,7 @@ let wrapped_what = "this constant does not fit in 64 bits"
    warnings this one replaces (`2**63 - 1` is exact, though 2**63 wraps): only the outermost
    operation of a constant expression keeps one. *)
 let warn_wrapped (e : expr) (xs : expr list) =
+  if not !Syntax.Int_mode.bigint then begin
   let prefix = String.length wrapped_what in
   let mine (w : Syntax.Diag.warning) =
     w.wtag = Syntax.Diag.Diff && String.length w.what >= prefix && String.sub w.what 0 prefix = wrapped_what
@@ -1010,6 +1076,7 @@ let warn_wrapped (e : expr) (xs : expr list) =
     Syntax.Diag.warn Syntax.Diag.Diff e.loc ~hint:"keep the value within 64 bits, or write the wrapped value itself"
       "%s: int arithmetic wraps it to %Ld, where CPython gives another int" wrapped_what k.w
   | _ -> ()
+  end
 
 (* `(x << n) & mask` or `mask & (x << n)` on ints, the mask a constant that is not negative and
    the shift not a constant itself: x, n and the mask. Lexpr lowers it unchecked

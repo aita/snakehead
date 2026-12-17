@@ -89,11 +89,11 @@ f 273 278 60 clamp
 286 17 return self.name.lower()
 f 282 287 16 Kind_label
 file zoo.cppm zoo.py
-0 77 main()
+0 79 main()
 29 20 class Circle(Shape):
-45 69 def guarded(stocks: list[Stock]) -> Iterator[int]:
+45 71 def guarded(stocks: list[Stock]) -> Iterator[int]:
 file zoo.impl.cpp zoo.py
-0 77 main()
+0 79 main()
 29 21 def __init__(self, at: Vec, radius: float) -> None:
 34 22 super().__init__("circle", at)
 36 23 self.radius = radius
@@ -101,54 +101,56 @@ f 30 37 21 __init__
 40 25 def area(self) -> float:
 45 26 return 3.0 * self.radius * self.radius
 f 41 46 25 area
-74 72 for c in inventory.guarded(stocks):
-79 73 yield c * 10
-c 69 97 69 guarded
-110 72 for c in inventory.guarded(stocks):
-c 101 125 69 guarded
+74 74 for c in inventory.guarded(stocks):
+79 75 yield c * 10
+c 69 97 71 guarded
+110 74 for c in inventory.guarded(stocks):
+c 101 125 71 guarded
 176 30 def capped(n: int) -> int:
-182 31 return clamp(n) + inventory.clamp(n - 1)
-f 177 187 30 capped
-190 34 def take_all(stocks: list[Stock], n: int) -> int:
-195 35 failures = 0
-196 36 for s in stocks:
-198 37 try:
-201 38 s.take(n)
-l 199 203
-205 40 failures += 1
-l 204 206
-207 37 try:
-209 41 return failures
-f 191 210 34 take_all
-213 44 def main() -> None:
-219 45 a = Vec(1.0, 2.0)
-221 46 b = unit_x() + a.scaled(2.0)
-227 47 print(b.x, b.y, geometry.shapes.dot(a, b), vec_module.is_zero(Vec(0.0, 0.0)), vec_module.DIMENSIONS)
-233 48 shapes: list[Shape] = [Square(a, 2.0), Circle(b, 1.0), geometry.shapes.Square(Vec(0.0, 0.0), 0.5)]
-243 49 for s in shapes:
-246 50 print(s.describe())
-251 51 print(total_area(shapes), geometry.shapes.spread(shapes))
-257 52 stocks = [Stock(Kind.FOOD, 3), Stock(inventory.Kind.TOY, 1)]
-264 53 left = [c for c in inventory.counts(stocks)]
-274 54 print(take_all(stocks, 2), left)
-278 55 print(Kind.FOOD.label(), Kind(2), inventory.Priority.HIGH + 1, Priority.LOW < Priority.HIGH)
-290 56 print(inventory.pick([10, 20, 30], 4), inventory.pick(["a", "b"], 3), LIMIT, inventory.LIMIT)
-298 57 print(capped(9), capped(2))
-304 58 for c in inventory.guarded(stocks):
-310 59 print("first", c)
-311 60 break
-l 306 314
-l 315 317
-318 58 for c in inventory.guarded(stocks):
-319 61 seen = [c for c in inventory.guarded(stocks)]
-l 323 330
-l 331 333
-336 62 print(sum(seen))
-337 63 for c in guarded(stocks):
-343 64 print("wrapped", c)
-344 65 break
-l 339 347
-l 348 350
-351 63 for c in guarded(stocks):
-353 66 inventory.Stock(Kind.TOY, 0).take(1)
-f 214 358 44 main
+181 31 if n < 1 or n > 1000:
+182 32 return 0
+185 33 return max(clamp(n), inventory.clamp(n - 1))
+f 177 190 30 capped
+193 36 def take_all(stocks: list[Stock], n: int) -> int:
+198 37 failures = 0
+199 38 for s in stocks:
+201 39 try:
+204 40 s.take(n)
+l 202 206
+208 42 failures += 1
+l 207 209
+210 39 try:
+212 43 return failures
+f 194 213 36 take_all
+216 46 def main() -> None:
+222 47 a = Vec(1.0, 2.0)
+224 48 b = unit_x() + a.scaled(2.0)
+230 49 print(b.x, b.y, geometry.shapes.dot(a, b), vec_module.is_zero(Vec(0.0, 0.0)), vec_module.DIMENSIONS)
+236 50 shapes: list[Shape] = [Square(a, 2.0), Circle(b, 1.0), geometry.shapes.Square(Vec(0.0, 0.0), 0.5)]
+246 51 for s in shapes:
+249 52 print(s.describe())
+254 53 print(total_area(shapes), geometry.shapes.spread(shapes))
+260 54 stocks = [Stock(Kind.FOOD, 3), Stock(inventory.Kind.TOY, 1)]
+267 55 left = [c for c in inventory.counts(stocks)]
+277 56 print(take_all(stocks, 2), left)
+281 57 print(Kind.FOOD.label(), Kind(2), inventory.Priority.HIGH + 1, Priority.LOW < Priority.HIGH)
+293 58 print(inventory.pick([10, 20, 30], 4), inventory.pick(["a", "b"], 3), LIMIT, inventory.LIMIT)
+301 59 print(capped(9), capped(2))
+307 60 for c in inventory.guarded(stocks):
+313 61 print("first", c)
+314 62 break
+l 309 317
+l 318 320
+321 60 for c in inventory.guarded(stocks):
+322 63 seen = [c for c in inventory.guarded(stocks)]
+l 326 333
+l 334 336
+339 64 print(sum(seen))
+340 65 for c in guarded(stocks):
+346 66 print("wrapped", c)
+347 67 break
+l 342 350
+l 351 353
+354 65 for c in guarded(stocks):
+356 68 inventory.Stock(Kind.TOY, 0).take(1)
+f 217 361 46 main

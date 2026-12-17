@@ -23,7 +23,7 @@ void Part::init_(snakehead::Int n)
     static constexpr snakehead::Function fn_{"__init__", "parts.py", 6};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::set_field(this, &Part::n, &Part::fields_set_, 0) = n;
+    snakehead::set_field(this, &Part::n, &Part::fields_set_, 0) = snakehead::shaded(n);
     snakehead::set_field(this, &Part::label, &Part::fields_set_, 1) = snakehead::shaded("");
     // L9: self.label = self.describe()
     snakehead::str describe_1 = describe();

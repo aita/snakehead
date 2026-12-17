@@ -198,7 +198,7 @@ Status read_value(const FieldType* t, const char* p, bool enum_value, Any* out)
     switch (t->kind) {
     case snakehead::Kind::None: *out = Any(); return Status::ok;
     case snakehead::Kind::Bool: *out = Any::of_bool(*reinterpret_cast<const bool*>(p)); return Status::ok;
-    case snakehead::Kind::Int: *out = Any::of_int(reinterpret_cast<const Int*>(p)->value()); return Status::ok;
+    case snakehead::Kind::Int: *out = Any::of_int(*reinterpret_cast<const Int*>(p)); return Status::ok;
     case snakehead::Kind::Float: *out = Any::of_float(*reinterpret_cast<const double*>(p)); return Status::ok;
     case snakehead::Kind::Str: *out = box(*reinterpret_cast<const str*>(p)); return Status::ok;
     case snakehead::Kind::Fixed:
@@ -209,7 +209,7 @@ Status read_value(const FieldType* t, const char* p, bool enum_value, Any* out)
         case 3: *out = Any::of_int(*reinterpret_cast<const std::int64_t*>(p)); return Status::ok;
         case 4: *out = Any::of_int(*reinterpret_cast<const std::uint8_t*>(p)); return Status::ok;
         case 5: *out = Any::of_int(*reinterpret_cast<const std::uint16_t*>(p)); return Status::ok;
-        case 6: *out = Any::of_int(*reinterpret_cast<const std::uint32_t*>(p)); return Status::ok;
+        case 6: *out = Any::of_int(static_cast<std::int64_t>(*reinterpret_cast<const std::uint32_t*>(p))); return Status::ok;
         case 7: {
             const std::uint64_t v = *reinterpret_cast<const std::uint64_t*>(p);
             if (v > static_cast<std::uint64_t>(INT64_MAX)) {
@@ -278,7 +278,7 @@ Status write_value(const FieldType* t, char* p, const Any& v, bool convert)
         if (is_float(v))
             *reinterpret_cast<double*>(p) = v.float_value();
         else if (convert && is_int(v))
-            *reinterpret_cast<double*>(p) = static_cast<double>(v.int_value());
+            *reinterpret_cast<double*>(p) = to_float(v.int_value());
         else
             return Status::wrong_type;
         return Status::ok;
@@ -293,7 +293,7 @@ Status write_value(const FieldType* t, char* p, const Any& v, bool convert)
             if (is_float(v))
                 x = v.float_value();
             else if (convert && is_int(v))
-                x = static_cast<double>(v.int_value());
+                x = to_float(v.int_value());
             else
                 return Status::wrong_type;
             if (t->width == 9) {
@@ -313,7 +313,7 @@ Status write_value(const FieldType* t, char* p, const Any& v, bool convert)
         }
         if (!is_int(v))
             return Status::wrong_type;
-        const std::int64_t x = v.int_value();   // stored modulo the width, as i32(x) is
+        const auto x = static_cast<std::int64_t>(v.int_value().low_bits());   // stored modulo the width, as i32(x) is
         switch (t->width) {
         case 0: *reinterpret_cast<std::int8_t*>(p) = static_cast<std::int8_t>(x); break;
         case 1: *reinterpret_cast<std::int16_t*>(p) = static_cast<std::int16_t>(x); break;
@@ -545,7 +545,7 @@ Status get_status(const Object* o, const str& name, Want want, bool optional, An
         if (is_float(v) && (any || t->kind == snakehead::Kind::Float || t->kind == snakehead::Kind::Fixed))
             *out = v;
         else if (is_int(v) && (any || t->kind == snakehead::Kind::Int || t->kind == snakehead::Kind::Fixed))
-            *out = Any::of_float(static_cast<double>(v.int_value()));   // float(x), on both sides
+            *out = Any::of_float(to_float(v.int_value()));   // float(x), on both sides
         else
             return Status::not_wanted;
         return Status::ok;
@@ -570,7 +570,7 @@ Status get_status(const Object* o, const str& name, Want want, bool optional, An
             if (is_float(v))
                 x = v.float_value();
             else if (is_int(v) && t->kind != snakehead::Kind::Bool)
-                x = static_cast<double>(v.int_value());
+                x = to_float(v.int_value());
             else
                 return Status::not_wanted;
             if (want.width == 8) {
@@ -589,7 +589,7 @@ Status get_status(const Object* o, const str& name, Want want, bool optional, An
             return Status::not_wanted;
         {
             std::int64_t x;
-            if (!wrapped_int(v.int_value(), want.width, &x)) {
+            if (!wrapped_int(static_cast<std::int64_t>(v.int_value().low_bits()), want.width, &x)) {
                 last_value_type = nullptr;
                 return Status::overflow;
             }   // a u64 above 2**63 - 1, which no int holds

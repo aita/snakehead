@@ -24,7 +24,7 @@ namespace snk::enums {
 // (the __init__ @dataclass generates)
 void Order::init_(snakehead::Int target, Mode mode)
 {
-    this->target = target;
+    this->target = snakehead::shaded(target);
     this->mode = mode;
 }
 

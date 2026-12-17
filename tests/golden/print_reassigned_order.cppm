@@ -46,6 +46,7 @@ void main();
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
     snakehead::trace(snk_h_tracer, p);
+    snakehead::trace(snk_h_tracer, n);
 }
 
 // print_reassigned_order.py's top, which the initialisation runs.

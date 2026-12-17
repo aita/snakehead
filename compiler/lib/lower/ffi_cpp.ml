@@ -37,7 +37,7 @@ let wrapper (m : F.cmod) (f : D.fn) : C.decl =
     | KFloat -> Printf.sprintf "double a%d" i
     | KBool -> Printf.sprintf "bool a%d" i in
   let conv i (t : D.ctype) = match t.kind with
-    | KInt -> Printf.sprintf "static_cast<%s>(a%d.value())" t.cpp i
+    | KInt -> Printf.sprintf "static_cast<%s>(a%d.low_bits())" t.cpp i   (* checked by fits() *)
     | KFloat when t.cpp = "float" -> Printf.sprintf "static_cast<float>(a%d)" i
     | KFloat | KBool -> Printf.sprintf "a%d" i in
   (* what host_call gives back, as a host function returns it *)

@@ -100,6 +100,10 @@ struct count_gen final : snakehead::Generator<snakehead::Int, snakehead::NoneTyp
     snakehead::Int start;
     snakehead::Int n;
     std::int64_t i = 0;
+    snakehead::Int i_from_1;
+    snakehead::Int i_to_1;
+    std::int64_t i_a_1;
+    std::int64_t i_b_1;
 
     count_gen(snakehead::Int start, snakehead::Int n);
 

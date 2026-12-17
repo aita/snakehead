@@ -1,4 +1,4 @@
-# Integers (planned)
+# Integers
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
@@ -10,11 +10,13 @@ the same way, `Types.fold_int`, with a cpython-diff warning where its value is n
 this note and its tasks I1, I2, I4 and C9 come after that release. Below, "today"
 predates that: `Int` then checked for overflow and faulted.
 
-A design note, not a description of what is built. Built so far: I0 (the comparisons of `Int`
-with a C++ integer, `int.hpp`), I3 (`compiler/lib/syntax/bigint.ml`, our own module, not
-zarith: point 12) and I1 (`runtime/include/snakehead/bigint.hpp`, `runtime/src/bigint.cpp`,
-adapted from CPython's `longobject.c`; nothing calls it yet) and I2 (`compiler/lib/semantic/ranges.ml`,
-`snakehead check --ranges`; only the report reads it yet). Nothing else of it is implemented.
+A design note; "What C9a and C9c built" near the end says what of it is implemented. Built:
+I0 (the comparisons of `Int` with a C++ integer, `int.hpp`), I3
+(`compiler/lib/syntax/bigint.ml`, our own module, not zarith: point 12), I1
+(`runtime/include/snakehead/bigint.hpp`, `runtime/src/bigint.cpp`, adapted from CPython's
+`longobject.c`), I2 (`compiler/lib/semantic/ranges.ml`, `snakehead check --ranges`), C9a (the
+word, the default) and C9c (literals and constants past 64 bits). Not built: C9b (machine
+integers), I4 and section 7 (eager freeing).
 Decided since: big integers can be turned off by a build option ("Turning big integers off"
 below; SPEC.md 3.3). It is task P2,
 for decision 3 ("Integers") as SPEC.md section 3.3 has it (read at
@@ -1267,7 +1269,7 @@ for reloadable modules), the debugger views. It needs I3; C9a then needs I3 only
 
 Decided after this note (SPEC.md 3.3): a build option keeps Snakehead 0.1's `int`, 64 bits that
 wrap, for a program that wants no tag test and no allocation in its integer arithmetic. Its
-name is proposed (`--no-bigint`, and the same key in the project file). What it means for the
+name is `--no-bigint`, and `build(bigint=False)` in the project file. What it means for the
 tasks:
 
 - **The runtime** chooses `Int` by a macro (`SNAKEHEAD_BIGINT`, 1 by default): 1 is the word
@@ -1282,8 +1284,42 @@ tasks:
   integers are the only form there is.
 - **Tests**: the corpus runs both ways; a program whose output differs between them is one
   that overflows 64 bits, and the `cpython-diff` warning of 8.1 item 20 is what says so.
-- **Who does it**: C9a, which makes the word, adds the macro and the flag; until then the
-  option has nothing to turn off.
+- **Who does it**: C9a, which made the word, added the macro and the flag. The tests whose
+  expected output is the wrapped one live in `tests/expect/no_bigint/` (its `snakehead.build`
+  turns the option off); `tests/warnings_test.py` and `tests/runtime_test.py` take a
+  `no-bigint` mark in a test's docstring.
+
+## What C9a and C9c built
+
+- **The word** (section 1) is `snakehead::Int` with `SNAKEHEAD_BIGINT` 1: a small int held
+  as twice its value (±2**62), a big one as the address of its `Big` plus one; I1's functions
+  behind the slow paths; `hash`, `str`, `format`, `float`, `int()` of text and of a float, and
+  `math`'s int functions (`factorial`, `comb`, `perm`, `gcd`, `lcm`, `isqrt`) exact. A `Big`
+  is a collector object; `shaded()` guards an `int` store as any reference's, and the
+  collector ignores an address outside its heaps, so a constant's `Big` in the program's
+  data needs no root.
+- **Literals and constants** (C9c): a literal past 64 bits is the HIR's `BigInt`; a
+  constant expression is folded exactly (`Types.const_big`, up to a million bits) and written
+  into the program's data (`bigint::Constant<N>`, `bigint::constant_int`), as is a `Final` or
+  `ClassVar` whose value passes 64 bits. A decimal literal over 4300 digits is CPython's
+  error at compile time. A folded constant cannot raise, so it is not tested
+  (`Types.int_folded`).
+- **`@noalloc`** (`effects.ml`): an `int` operation whose result I2 does not prove to be in
+  the small range breaks the claim, with the reason (the range found, or why there is none).
+- **`range()` loops** (section 8, simplified): the counter stays a machine integer. Where a
+  bound may be big, the bounds are read once and `snakehead::range_bounds` gives the counter's
+  64-bit span, or a big base plus a 64-bit offset when the values pass 64 bits; a raw counter
+  (one the body reads as a machine integer) needs a start that I2 proves 64-bit, and a range
+  whose values would pass 64 bits there is an `OverflowError` fault.
+- **The host boundary** (section 6): a generated FFI wrapper's `int` arguments are made into
+  `Int` before the host call and converted with `fits<T>` (`OverflowError: int too big to
+  convert`), so no `Big` is made inside a host call.
+
+Not yet: a `u64` FFI result above `2**63 - 1` is still an `OverflowError`, and a big integer
+passed to a host function's `int` parameter (not a generated wrapper) is a fault rather than
+the binding's `OverflowError` (both wait for C9b's conversions); eager freeing (section 7),
+so a long calculation's dropped big integers stay until the next collection (SPEC.md 8.1
+item 2).
 
 ## Not measured, not verified
 

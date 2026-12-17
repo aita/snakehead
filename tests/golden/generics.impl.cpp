@@ -24,7 +24,7 @@ namespace snk::generics {
 void Unit::init_(snakehead::str name, snakehead::Int hp)
 {
     this->name = snakehead::shaded(name);
-    this->hp = hp;
+    this->hp = snakehead::shaded(hp);
 }
 
 void Unit::trace_fields(snakehead::Tracer& t) const

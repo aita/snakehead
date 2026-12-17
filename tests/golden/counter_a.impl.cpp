@@ -25,7 +25,7 @@ void snk_h_top()
     ::snk::counter_b::snk_h_init();
     SNK_CHECK(4);
     ::snk::counter_a::count = 5;
-    ::snk::counter_a::seen = ::snk::counter_b::first;
+    ::snk::counter_a::seen = snakehead::shaded(::snk::counter_b::first);
 }
 
 // The module's initialisation (counter_a.py's top): it runs once, at the first import of the module (again after one that raised).
@@ -36,6 +36,11 @@ void snk_h_init()
         return;
     }
     snk_h_done = true;
+    static bool snk_h_rooted = false;
+    if (!snk_h_rooted) {
+        snk_h_rooted = true;
+        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    }
     snk_h_top();
     if (snakehead::raised()) {
         snk_h_done = false;

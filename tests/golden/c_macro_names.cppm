@@ -69,6 +69,14 @@ snakehead::Int errno_(snakehead::Int stdin_);
 // L39: def main() -> None:
 void main();
 
+// The module variables that hold references: roots of the collector.
+inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+{
+    snakehead::trace(snk_h_tracer, EINVAL_);
+    snakehead::trace(snk_h_tracer, SEEK_SET_);
+    snakehead::trace(snk_h_tracer, PATH_MAX_);
+}
+
 // c_macro_names.py's top, which the initialisation runs.
 void snk_h_top();
 

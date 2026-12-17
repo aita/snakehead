@@ -33,7 +33,7 @@ void Counter::init_(snakehead::Int n)
     static constexpr snakehead::Function fn_{"__init__", "generic_constrained_methods.py", 28};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->n = n;
+    this->n = snakehead::shaded(n);
 }
 
 void Counter::trace_fields(snakehead::Tracer& t) const

@@ -9,5 +9,5 @@ iterators: may raise ValueError, StopIteration; may allocate: line 100 allocates
 main: may raise ValueError, KeyError, IndexError, MemoryError, StopIteration; may allocate: line 113 calls lists, which allocates a list (line 14)
 $init: may raise ValueError, KeyError, IndexError, MemoryError, StopIteration; may allocate: line 122 calls main, which calls lists, which allocates a list (line 14)
 $start: may raise ValueError, KeyError, IndexError, MemoryError, StopIteration; may allocate: line 122 calls $init, which calls main, which calls lists, which allocates a list (line 14)
-lambda (line 102): noraise; noalloc
+lambda (line 102): noraise; may allocate: line 102 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
 lambda (line 103): noraise; noalloc

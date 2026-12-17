@@ -31,7 +31,7 @@ void Lcg::init_(snakehead::Int seed)
     static constexpr snakehead::Function fn_{"__init__", "sort_listsort.py", 16};
     SNK_FRAME(void);
     SNK_ENTER();
-    state_ = seed;
+    state_ = snakehead::shaded(seed);
 }
 
 // L19: def next(self) -> int:
@@ -40,7 +40,7 @@ snakehead::Int Lcg::next()
     static constexpr snakehead::Function fn_{"next", "sort_listsort.py", 19};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    state_ = (state_ * 1103515245 + 12345) % std::int64_t{2147483648};
+    state_ = snakehead::shaded((state_ * 1103515245 + 12345) % std::int64_t{2147483648});
     return snakehead::floordiv(state_, snakehead::Int(65536));
 }
 
@@ -107,9 +107,30 @@ snakehead::list<double> make(snakehead::str kind, snakehead::Int n, snakehead::I
     double nan = snakehead::parse_float("nan");
     SNK_CHECK(42);
     snakehead::list<double> out_;
-    for (std::int64_t i = 0; i < n; ) {
+    // L44: for i in range(n):
+    //          r = rng.next()
+    //          if kind == "random":
+    //              out.append(float(r % 100000))
+    //          elif kind == "dups":
+    //              out.append(float(r % 8))
+    //          elif kind == "sorted":
+    //              out.append(float(i))
+    //          elif kind == "reversed":
+    //              out.append(float(n - i))
+    //          elif kind == "sawtooth":
+    //              out.append(float(i % 23))
+    //          elif kind == "nan":
+    //              out.append(nan if r % 9 == 0 else float(r % 1000))
+    //          else:  # nan_dups
+    //              out.append(nan if r % 3 == 0 else float(r % 4))
+    snakehead::Int i_from_1 = snakehead::Int(0);
+    snakehead::Int i_to_1 = n;
+    std::int64_t i_a_1 = 0;
+    std::int64_t i_b_1 = 0;
+    snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr);
+    for (std::int64_t i = i_a_1; i < i_b_1; ) {
         SNK_SAFEPOINT(44);
-        const std::int64_t i_end_1 = snakehead::range_block_end(i, n.value(), 1);
+        const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
         for (; i < i_end_1; i++) {
             snakehead::Int r = rng->next();
             SNK_CHECK(45);
@@ -398,10 +419,17 @@ void big_cases()
             SNK_CHECK(111);
             row.append(signature_2);
             snakehead::list<snakehead::Int> snk_h_comp_112_18;
-            for (std::int64_t snk_h_v_i_112_18 = 0; snk_h_v_i_112_18 < n; ) {
+            // L112: [i for i in range(n)]
+            snakehead::Int snk_h_v_i_112_18_from_1 = snakehead::Int(0);
+            snakehead::Int snk_h_v_i_112_18_to_1 = n;
+            std::int64_t snk_h_v_i_112_18_a_1 = 0;
+            std::int64_t snk_h_v_i_112_18_b_1 = 0;
+            snakehead::range_bounds(snk_h_v_i_112_18_from_1, snk_h_v_i_112_18_to_1, 1,
+                                    snk_h_v_i_112_18_a_1, snk_h_v_i_112_18_b_1, nullptr);
+            for (std::int64_t snk_h_v_i_112_18 = snk_h_v_i_112_18_a_1; snk_h_v_i_112_18 < snk_h_v_i_112_18_b_1; ) {
                 SNK_SAFEPOINT(112);
                 const std::int64_t snk_h_v_i_112_18_end_1 = snakehead::range_block_end(snk_h_v_i_112_18,
-                                                                                       n.value(),
+                                                                                       snk_h_v_i_112_18_b_1,
                                                                                        1);
                 for (; snk_h_v_i_112_18 < snk_h_v_i_112_18_end_1; snk_h_v_i_112_18++) {
                     snk_h_comp_112_18.append(snk_h_v_i_112_18);
@@ -415,10 +443,17 @@ void big_cases()
             SNK_CHECK(114);
             row.append(index_signature_1);
             snakehead::list<snakehead::Int> snk_h_comp_115_18;
-            for (std::int64_t snk_h_v_i_115_18 = 0; snk_h_v_i_115_18 < n; ) {
+            // L115: [i for i in range(n)]
+            snakehead::Int snk_h_v_i_115_18_from_1 = snakehead::Int(0);
+            snakehead::Int snk_h_v_i_115_18_to_1 = n;
+            std::int64_t snk_h_v_i_115_18_a_1 = 0;
+            std::int64_t snk_h_v_i_115_18_b_1 = 0;
+            snakehead::range_bounds(snk_h_v_i_115_18_from_1, snk_h_v_i_115_18_to_1, 1,
+                                    snk_h_v_i_115_18_a_1, snk_h_v_i_115_18_b_1, nullptr);
+            for (std::int64_t snk_h_v_i_115_18 = snk_h_v_i_115_18_a_1; snk_h_v_i_115_18 < snk_h_v_i_115_18_b_1; ) {
                 SNK_SAFEPOINT(115);
                 const std::int64_t snk_h_v_i_115_18_end_1 = snakehead::range_block_end(snk_h_v_i_115_18,
-                                                                                       n.value(),
+                                                                                       snk_h_v_i_115_18_b_1,
                                                                                        1);
                 for (; snk_h_v_i_115_18 < snk_h_v_i_115_18_end_1; snk_h_v_i_115_18++) {
                     snk_h_comp_115_18.append(snk_h_v_i_115_18);
@@ -505,11 +540,17 @@ void heapq_cases()
             SNK_CHECK(136);
             snakehead::Int size = 2 + next_1 % 90;
             snakehead::list<double> zs;
-            for (std::int64_t _i_1 = 0; _i_1 < size; ) {
+            snakehead::Int _from_1 = snakehead::Int(0);
+            snakehead::Int _to_1 = size;
+            std::int64_t _a_1 = 0;
+            std::int64_t _b_1 = 0;
+            snakehead::Int _base_1 = 0;
+            snakehead::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, &_base_1);
+            for (std::int64_t _i_1 = _a_1; _i_1 < _b_1; ) {
                 SNK_SAFEPOINT(138);
-                const std::int64_t _i_1_end_1 = snakehead::range_block_end(_i_1, size.value(), 1);
+                const std::int64_t _i_1_end_1 = snakehead::range_block_end(_i_1, _b_1, 1);
                 for (; _i_1 < _i_1_end_1; _i_1++) {
-                    _ = _i_1;
+                    _ = _base_1 + snakehead::Int(_i_1);
                     // L139: zs.append(float("nan") if g.next() % 10 == 0 else float(g.next() % 7))
                     snakehead::Int next_2 = g->next();
                     SNK_CHECK(139);

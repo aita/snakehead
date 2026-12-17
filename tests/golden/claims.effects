@@ -6,9 +6,9 @@ Body.speed: noraise; noalloc
 Body.label: noraise; noalloc
 Rock.label: noraise; noalloc
 clamp: noraise; noalloc
-total: may raise IndexError; noalloc
-fib: noraise; noalloc
+peak: may raise IndexError; noalloc
+fib: noraise; may allocate: line 76 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
 count_in: may raise KeyError; noalloc
-count_safe: noraise; noalloc
+count_safe: noraise; may allocate: line 94 makes an int that has no range (`found` has no range), which may be a big int, which allocates
 at: noraise; noalloc
-main: may raise KeyError, IndexError; may allocate: line 112 allocates a dict
+main: may raise KeyError, IndexError; may allocate: line 114 calls fib, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 76)

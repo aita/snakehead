@@ -22,7 +22,7 @@ void Counter::init_(snakehead::Int n)
     static constexpr snakehead::Function fn_{"__init__", "zero_products.py", 6};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->n = n;
+    this->n = snakehead::shaded(n);
 }
 
 void Counter::trace_fields(snakehead::Tracer& t) const

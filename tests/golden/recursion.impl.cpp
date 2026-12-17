@@ -22,7 +22,7 @@ void Tree::init_(snakehead::Int depth)
     static constexpr snakehead::Function fn_{"__init__", "recursion.py", 6};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->depth = depth;
+    this->depth = snakehead::shaded(depth);
     left = nullptr;
     right = nullptr;
 }

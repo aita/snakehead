@@ -2,37 +2,37 @@ snakehead-sourcemap 1
 file score.cppm score.py
 20 37 class Board:
 36 21 def ticker(n: int) -> Iterator[int]:
-65 29 def bump() -> None:
+69 29 def bump() -> None:
 file score.impl.cpp score.py
 29 38 def reset(self) -> None:
 34 40 SCORE = 0
 35 41 HISTORY = [0]
 f 30 36 38 reset
-50 23 for _ in range(n):
-55 24 TICKS += 1
-57 25 yield TICKS
-c 42 70 21 ticker
-109 10 def add(n: int) -> None:
-114 12 SCORE += n
-115 13 HISTORY.append(SCORE)
-f 110 116 10 add
-119 16 def rename(s: str) -> None:
-124 18 NAME = s
-f 120 125 16 rename
-127 29 def bump() -> None:
-132 31 TICKS += 10
-f 128 133 29 bump
-138 28 def counter() -> int:
-143 29 def bump() -> None:
-144 33 bump()
-146 34 return TICKS
-f 139 147 28 counter
-150 4 SCORE = 0
-156 5 HISTORY: list[int] = []
-157 6 NAME = "none"
-158 7 TICKS = 0
-f 151 159 1 <module>
-162 4 SCORE = 0
+53 23 for _ in range(n):
+63 24 TICKS += 1
+66 25 yield TICKS
+c 42 79 21 ticker
+122 10 def add(n: int) -> None:
+127 12 SCORE += n
+129 13 HISTORY.append(SCORE)
+f 123 130 10 add
+133 16 def rename(s: str) -> None:
+138 18 NAME = s
+f 134 139 16 rename
+141 29 def bump() -> None:
+146 31 TICKS += 10
+f 142 148 29 bump
+153 28 def counter() -> int:
+158 29 def bump() -> None:
+159 33 bump()
+161 34 return TICKS
+f 154 162 28 counter
+165 4 SCORE = 0
+171 5 HISTORY: list[int] = []
+172 6 NAME = "none"
+173 7 TICKS = 0
+f 166 174 1 <module>
+177 4 SCORE = 0
 file globals.cppm globals.py
 0 28 main()
 file globals.impl.cpp globals.py

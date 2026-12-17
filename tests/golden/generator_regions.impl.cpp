@@ -26,7 +26,7 @@ void Stop::init_(snakehead::Int code)
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::set_exception_args(this);
-    this->code = code;
+    this->code = snakehead::shaded(code);
 }
 
 void Stop::trace_fields(snakehead::Tracer& t) const

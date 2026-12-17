@@ -1,11 +1,11 @@
 trace: noraise; noalloc
-computed_defaults: noraise; may allocate: line 15 makes a function value, which allocates
+computed_defaults: noraise; may allocate: line 15 may make an int outside the small range ([0, 2**63 + 2**61]), a big int, which allocates
 defaults_per_def: noraise; may allocate: line 23 allocates a list
-default_read_in_closure: noraise; may allocate: line 32 makes a function value, which allocates
+default_read_in_closure: noraise; may allocate: line 32 makes an int that has no range (`base` is a parameter of plain int), which may be a big int, which allocates
 keywords_in_order_written: noraise; may allocate: line 42 makes a function value, which allocates
 main: noraise; may allocate: line 51 allocates a list
-g (line 15): noraise; noalloc
-scaled (line 25): noraise; noalloc
-add (line 32): noraise; noalloc
+g (line 15): noraise; may allocate: line 16 makes an int that has no range (`k` is a parameter of plain int), which may be a big int, which allocates
+scaled (line 25): noraise; may allocate: line 26 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
+add (line 32): noraise; may allocate: line 33 makes an int that has no range (`k` is a parameter of plain int), which may be a big int, which allocates
 later (line 35): noraise; may allocate: line 36 calls a function value, which may do anything
-three (line 42): noraise; noalloc
+three (line 42): noraise; may allocate: line 43 makes an int that has no range (`a` is a parameter of plain int), which may be a big int, which allocates

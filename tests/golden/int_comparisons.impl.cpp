@@ -34,10 +34,17 @@ snakehead::Int count_below(snakehead::Int lo, snakehead::Int hi, snakehead::Int 
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Int c = 0;
-    for (std::int64_t i = lo.value(); i < hi; ) {
+    snakehead::Int i_from_1 = lo;
+    snakehead::Int i_to_1 = hi;
+    std::int64_t i_a_1 = 0;
+    std::int64_t i_b_1 = 0;
+    snakehead::Int i_base_1 = 0;
+    snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, &i_base_1);
+    for (std::int64_t i_i_1 = i_a_1; i_i_1 < i_b_1; ) {
         SNK_SAFEPOINT(18);
-        const std::int64_t i_end_1 = snakehead::range_block_end(i, hi.value(), 1);
-        for (; i < i_end_1; i++) {
+        const std::int64_t i_i_1_end_1 = snakehead::range_block_end(i_i_1, i_b_1, 1);
+        for (; i_i_1 < i_i_1_end_1; i_i_1++) {
+            snakehead::Int i = i_base_1 + snakehead::Int(i_i_1);
             if (i < n) {
                 c += 1;
             }
@@ -53,10 +60,17 @@ snakehead::Int count_range(snakehead::Int n)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Int c = 0;
-    for (std::int64_t i = (n - 3).value(); i < n; ) {
+    snakehead::Int i_from_1 = n - 3;
+    snakehead::Int i_to_1 = n;
+    std::int64_t i_a_1 = 0;
+    std::int64_t i_b_1 = 0;
+    snakehead::Int i_base_1 = 0;
+    snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, &i_base_1);
+    for (std::int64_t i_i_1 = i_a_1; i_i_1 < i_b_1; ) {
         SNK_SAFEPOINT(27);
-        const std::int64_t i_end_1 = snakehead::range_block_end(i, n.value(), 1);
-        for (; i < i_end_1; i++) {
+        const std::int64_t i_i_1_end_1 = snakehead::range_block_end(i_i_1, i_b_1, 1);
+        for (; i_i_1 < i_i_1_end_1; i_i_1++) {
+            snakehead::Int i = i_base_1 + snakehead::Int(i_i_1);
             if (i != std::int64_t{9007199254740993}) {
                 c += 1;
             }

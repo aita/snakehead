@@ -464,6 +464,8 @@ and ev_ st facts (x : expr) : info =
   in
   match x.e with
   | Int n -> fixed (point (B.of_int64 n))
+  | BigInt n -> fixed (point n)
+  | Const { kvalue = { e = BigInt n; _ }; _ } -> fixed (point n)
   | Bool b -> fixed (point (if b then B.one else B.zero))
   | Const k when is_int_ty x.ty && k.kint <> None && k.kruntime = None ->
     (* a module constant folded to an int: its value, computed exactly *)
@@ -1028,6 +1030,9 @@ let local (r : result) (v : var) : info option =
 
 let conversions (r : result) = r.conversions
 
+(* the range of an augmented assignment's value, by its statement *)
+let aug (r : result) (s : stmt) : range option = Option.map (fun (_, i) -> i.range) (Hashtbl.find_opt r.augs s.id)
+
 (* -- snakehead check --ranges ----------------------------------------------------------- *)
 
 (* a bound as written: in decimal below a million, else as a power of two give or take a
@@ -1101,9 +1106,10 @@ let func_lines ~text name ~params body =
       add x.loc 2 (Printf.sprintf "%s: converted to a plain int, which may allocate: [%s, %s] is not inside the small range" (text x.loc) (show_bound rg.lo) (show_bound rg.hi))) r.conversions;
   List.map snd (List.sort_uniq compare !lines)
 
-let report (m : module_) : string list =
-  let src = Array.of_list (String.split_on_char '\n' m.source) in
-  let text (l : loc) =
+(* the text of an expression of a module's source, as the reasons quote it *)
+let source_text (source : string) =
+  let src = Array.of_list (String.split_on_char '\n' source) in
+  fun (l : loc) ->
     if l.line >= 1 && l.line = l.end_line && l.line <= Array.length src then
       let s = src.(l.line - 1) in
       if l.col >= 0 && l.end_col <= String.length s && l.col < l.end_col then String.sub s l.col (l.end_col - l.col)
@@ -1114,7 +1120,9 @@ let report (m : module_) : string list =
       let s = String.trim s in
       if String.ends_with ~suffix:":" s then String.sub s 0 (String.length s - 1) else s
     else Printf.sprintf "the expression on line %d" l.line
-  in
+
+let report (m : module_) : string list =
+  let text = source_text m.source in
   let funcs =
     List.concat_map (function
         | IFunc f -> [ (f.name, f.fsig.params, f.body) ]

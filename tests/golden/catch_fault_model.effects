@@ -2,7 +2,7 @@ A.__init__: noraise; noalloc
 A.val: noraise; noalloc
 B.val: may raise E; noalloc
 first: noraise; noalloc
-double: noraise; may allocate: line 40 stores into a dict, which can allocate
+double: noraise; may allocate: line 40 makes an int that has no range (`k` is an element of plain int), which may be a big int, which allocates
 third: noraise; noalloc
 ratio: noraise; noalloc
 check: may raise ValueError; noalloc

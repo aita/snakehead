@@ -7,7 +7,7 @@ Body.__init__: noraise; noalloc
 Config.__init__: noraise; noalloc
 Top.__init__: noraise; may allocate: line 50 allocates a Mid object (its field tag is a int | str)
 Top.leaf_value: may raise AttributeError; noalloc
-Top.leaf_or_zero: may raise AttributeError; noalloc
+Top.leaf_or_zero: may raise AttributeError; may allocate: line 63 makes an int that has no range (`self.mid.leaf.v` is a field of plain int), which may be a big int, which allocates
 Top.radius: may raise TypeError, AttributeError; noalloc
 Top.tag_length: may raise TypeError; noalloc
 Top.speed: may raise AssertionError; noalloc
@@ -30,6 +30,6 @@ survives_plain_code: noraise; may allocate: line 174 allocates a str
 one_constant: noraise; noalloc
 leaving_branch_runs_code: may raise AttributeError; may allocate: line 190 calls land_name, which allocates a str (line 114)
 elif_after_call: may raise AttributeError; noalloc
-show: may raise AttributeError, TypeError, AssertionError; may allocate: line 206 calls Top.gear_name, which calls low_name, which allocates a str (line 110)
+show: may raise AttributeError, TypeError, AssertionError; may allocate: line 205 calls Top.leaf_or_zero, which makes an int that has no range (`self.mid.leaf.v` is a field of plain int), which may be a big int, which allocates (line 63)
 more: may raise AttributeError; may allocate: line 214 allocates a list
 main: may raise AttributeError, TypeError, AssertionError; may allocate: line 219 allocates a Leaf object (it escapes: passed to Top(), which keeps it at line 219)

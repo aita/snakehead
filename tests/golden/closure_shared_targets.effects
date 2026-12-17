@@ -14,15 +14,15 @@ fail: may raise Oops; noalloc
 except_targets: may raise NameError; may allocate: line 91 allocates a list
 counted: noraise; may allocate: line 103 makes a function value, which allocates
 main: may raise NameError; may allocate: line 114 allocates a list
-lambda (line 11): noraise; noalloc
+lambda (line 11): noraise; may allocate: line 11 makes an int that has no range (`i` is shared with a closure that assigns it), which may be a big int, which allocates
 lambda (line 18): noraise; may allocate: line 18 allocates a str
 lambda (line 23): noraise; noalloc
 lambda (line 25): noraise; may allocate: line 25 allocates a str
 peek (line 32): noraise; noalloc
-bump (line 39): noraise; noalloc
-lambda (line 47): noraise; noalloc
-lambda (line 54): noraise; noalloc
+bump (line 39): noraise; may allocate: line 41 makes an int that has no range (`n` is shared with a closure that assigns it), which may be a big int, which allocates
+lambda (line 47): noraise; may allocate: line 47 makes an int that has no range (`n` is shared with a closure that assigns it), which may be a big int, which allocates
+lambda (line 54): noraise; may allocate: line 54 makes an int that has no range (`a` is shared with a closure that assigns it), which may be a big int, which allocates
 lambda (line 73): noraise; noalloc
 lambda (line 76): noraise; noalloc
 lambda (line 96): may raise NameError; noalloc
-add (line 103): noraise; noalloc
+add (line 103): noraise; may allocate: line 105 makes an int that has no range (`total` is shared with a closure that assigns it), which may be a big int, which allocates

@@ -158,7 +158,11 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
     snakehead::trace(snk_h_tracer, name);
     snakehead::trace(snk_h_tracer, count);
+    snakehead::trace(snk_h_tracer, BASE);
+    snakehead::trace(snk_h_tracer, NEXT);
     snakehead::trace(snk_h_tracer, PICK);
+    snakehead::trace(snk_h_tracer, DOUBLE);
+    snakehead::trace(snk_h_tracer, TRIPLE);
     snakehead::trace(snk_h_tracer, NOTHING);
     snakehead::trace(snk_h_tracer, KINDS);
     snakehead::trace(snk_h_tracer, HANDLERS);
@@ -169,6 +173,10 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
     snakehead::trace(snk_h_tracer, STATE);
     snakehead::trace(snk_h_tracer, LATE);
     snakehead::trace(snk_h_tracer, ORIGIN);
+    snakehead::trace(snk_h_tracer, FROM_HANDLER);
+    snakehead::trace(snk_h_tracer, FROM_CALLBACK);
+    snakehead::trace(snk_h_tracer, NO_LATER);
+    snakehead::trace(snk_h_tracer, AFTER);
 }
 
 // initorder.py's top, which the initialisation runs.

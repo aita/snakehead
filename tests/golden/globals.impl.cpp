@@ -23,7 +23,7 @@ void double_()
     static constexpr snakehead::Function fn_{"double", "globals.py", 9};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::snk::globals::LOCAL = ::snk::globals::LOCAL * 2;
+    ::snk::globals::LOCAL = snakehead::shaded(::snk::globals::LOCAL * 2);
 }
 
 // L14: def main() -> None:
@@ -74,7 +74,7 @@ void snk_h_top()
     SNK_CHECK(3);
     ::snk::globals::HISTORY = snakehead::shaded(::snk::score::HISTORY);
     ::snk::globals::NAME = snakehead::shaded(::snk::score::NAME);
-    ::snk::globals::SCORE = ::snk::score::SCORE;
+    ::snk::globals::SCORE = snakehead::shaded(::snk::score::SCORE);
     ::snk::globals::LOCAL = 1;
 }
 

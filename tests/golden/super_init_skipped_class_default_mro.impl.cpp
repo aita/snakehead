@@ -48,7 +48,7 @@ B::B()
 void B::init_(snakehead::Int x, snakehead::str y)
 {
     this->fields_order_.mark_each({0, 1});
-    snakehead::set_field(this, &B::x, &B::fields_set_, 0) = x;
+    snakehead::set_field(this, &B::x, &B::fields_set_, 0) = snakehead::shaded(x);
     snakehead::set_field(this, &B::y, &B::fields_set_, 1) = snakehead::shaded(y);
 }
 
@@ -77,7 +77,7 @@ OverrideT::OverrideT()
 void OverrideT::init_(snakehead::Int x, snakehead::str y)
 {
     this->fields_order_.mark_each({0, 1});
-    snakehead::set_field(this, &B::x, &B::fields_set_, 0) = x;
+    snakehead::set_field(this, &B::x, &B::fields_set_, 0) = snakehead::shaded(x);
     snakehead::set_field(this, &B::y, &B::fields_set_, 1) = snakehead::shaded(y);
 }
 
@@ -138,7 +138,7 @@ const snakehead::Descriptor SkipOverride::descriptor{"SkipOverride", &OverrideT:
 void NoDefault::init_(snakehead::Int x)
 {
     this->fields_order_.mark_each({0});
-    snakehead::set_field(this, &NoDefault::x, &NoDefault::fields_set_, 0) = x;
+    snakehead::set_field(this, &NoDefault::x, &NoDefault::fields_set_, 0) = snakehead::shaded(x);
 }
 
 void NoDefault::trace_fields(snakehead::Tracer& t) const
@@ -167,7 +167,7 @@ AddT::AddT()
 void AddT::init_(snakehead::Int x)
 {
     this->fields_order_.mark_each({0});
-    snakehead::set_field(this, &NoDefault::x, &NoDefault::fields_set_, 0) = x;
+    snakehead::set_field(this, &NoDefault::x, &NoDefault::fields_set_, 0) = snakehead::shaded(x);
 }
 
 void AddT::trace_fields(snakehead::Tracer& t) const
@@ -215,7 +215,7 @@ const snakehead::Descriptor SkipAdd::descriptor{"SkipAdd", &AddT::descriptor, &S
 void Redeclare::init_(snakehead::Int x, snakehead::str y)
 {
     this->fields_order_.mark_each({0, 1});
-    snakehead::set_field(this, &B::x, &B::fields_set_, 0) = x;
+    snakehead::set_field(this, &B::x, &B::fields_set_, 0) = snakehead::shaded(x);
     snakehead::set_field(this, &B::y, &B::fields_set_, 1) = snakehead::shaded(y);
 }
 
@@ -267,7 +267,7 @@ const snakehead::Descriptor SkipRedeclare::descriptor{"SkipRedeclare", &Redeclar
 void Factory::init_(snakehead::Int x, snakehead::str y)
 {
     this->fields_order_.mark_each({0, 1});
-    snakehead::set_field(this, &B::x, &B::fields_set_, 0) = x;
+    snakehead::set_field(this, &B::x, &B::fields_set_, 0) = snakehead::shaded(x);
     snakehead::set_field(this, &B::y, &B::fields_set_, 1) = snakehead::shaded(y);
 }
 
@@ -326,7 +326,7 @@ InitFalse::InitFalse()
 void InitFalse::init_(snakehead::Int x)
 {
     this->fields_order_.mark_each({0});
-    snakehead::set_field(this, &B::x, &B::fields_set_, 0) = x;
+    snakehead::set_field(this, &B::x, &B::fields_set_, 0) = snakehead::shaded(x);
 }
 
 void InitFalse::trace_fields(snakehead::Tracer& t) const
@@ -384,9 +384,9 @@ Level2::Level2()
 void Level2::init_(snakehead::Int x, snakehead::str y, snakehead::Int z)
 {
     this->fields_order_.mark_each({0, 1, 2});
-    snakehead::set_field(this, &B::x, &B::fields_set_, 0) = x;
+    snakehead::set_field(this, &B::x, &B::fields_set_, 0) = snakehead::shaded(x);
     snakehead::set_field(this, &B::y, &B::fields_set_, 1) = snakehead::shaded(y);
-    snakehead::set_field(this, &Level2::z, &Level2::fields_set_, 0) = z;
+    snakehead::set_field(this, &Level2::z, &Level2::fields_set_, 0) = snakehead::shaded(z);
 }
 
 // (the __repr__ @dataclass generates)
@@ -425,9 +425,9 @@ Level3::Level3()
 void Level3::init_(snakehead::Int x, snakehead::str y, snakehead::Int z)
 {
     this->fields_order_.mark_each({0, 1, 2});
-    snakehead::set_field(this, &B::x, &B::fields_set_, 0) = x;
+    snakehead::set_field(this, &B::x, &B::fields_set_, 0) = snakehead::shaded(x);
     snakehead::set_field(this, &B::y, &B::fields_set_, 1) = snakehead::shaded(y);
-    snakehead::set_field(this, &Level2::z, &Level2::fields_set_, 0) = z;
+    snakehead::set_field(this, &Level2::z, &Level2::fields_set_, 0) = snakehead::shaded(z);
 }
 
 // (the __repr__ @dataclass generates)
@@ -538,7 +538,7 @@ OverPlain::OverPlain()
 void OverPlain::init_(snakehead::Int x, snakehead::str y)
 {
     this->fields_order_.mark_each({0, 1});
-    snakehead::set_field(this, &B::x, &B::fields_set_, 0) = x;
+    snakehead::set_field(this, &B::x, &B::fields_set_, 0) = snakehead::shaded(x);
     snakehead::set_field(this, &B::y, &B::fields_set_, 1) = snakehead::shaded(y);
 }
 
@@ -620,7 +620,7 @@ const snakehead::Descriptor SkipOverPlain::descriptor{"SkipOverPlain", &OverPlai
 void Slots::init_(snakehead::Int x, snakehead::str y)
 {
     this->fields_order_.mark_each({0, 1});
-    snakehead::set_field(this, &Slots::x, &Slots::fields_set_, 0) = x;
+    snakehead::set_field(this, &Slots::x, &Slots::fields_set_, 0) = snakehead::shaded(x);
     snakehead::set_field(this, &Slots::y, &Slots::fields_set_, 1) = snakehead::shaded(y);
 }
 
@@ -676,9 +676,9 @@ SlotsOverB::SlotsOverB()
 void SlotsOverB::init_(snakehead::Int x, snakehead::str y, snakehead::Int z)
 {
     this->fields_order_.mark_each({0, 1, 2});
-    snakehead::set_field(this, &B::x, &B::fields_set_, 0) = x;
+    snakehead::set_field(this, &B::x, &B::fields_set_, 0) = snakehead::shaded(x);
     snakehead::set_field(this, &B::y, &B::fields_set_, 1) = snakehead::shaded(y);
-    snakehead::set_field(this, &SlotsOverB::z, &SlotsOverB::fields_set_, 0) = z;
+    snakehead::set_field(this, &SlotsOverB::z, &SlotsOverB::fields_set_, 0) = snakehead::shaded(z);
 }
 
 void SlotsOverB::trace_fields(snakehead::Tracer& t) const
@@ -738,9 +738,9 @@ OverSlots::OverSlots()
 void OverSlots::init_(snakehead::Int x, snakehead::str y, snakehead::Int z)
 {
     this->fields_order_.mark_each({0, 1, 2});
-    snakehead::set_field(this, &Slots::x, &Slots::fields_set_, 0) = x;
+    snakehead::set_field(this, &Slots::x, &Slots::fields_set_, 0) = snakehead::shaded(x);
     snakehead::set_field(this, &Slots::y, &Slots::fields_set_, 1) = snakehead::shaded(y);
-    snakehead::set_field(this, &OverSlots::z, &OverSlots::fields_set_, 0) = z;
+    snakehead::set_field(this, &OverSlots::z, &OverSlots::fields_set_, 0) = snakehead::shaded(z);
 }
 
 void OverSlots::trace_fields(snakehead::Tracer& t) const
@@ -771,7 +771,7 @@ OverSlotsAgain::OverSlotsAgain()
 void OverSlotsAgain::init_(snakehead::Int x, snakehead::str y)
 {
     this->fields_order_.mark_each({0, 1});
-    snakehead::set_field(this, &Slots::x, &Slots::fields_set_, 0) = x;
+    snakehead::set_field(this, &Slots::x, &Slots::fields_set_, 0) = snakehead::shaded(x);
     snakehead::set_field(this, &Slots::y, &Slots::fields_set_, 1) = snakehead::shaded(y);
 }
 

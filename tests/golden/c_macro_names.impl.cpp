@@ -24,7 +24,7 @@ void CLOCK_REALTIME_::init_(snakehead::Int EPERM_)
     static constexpr snakehead::Function fn_{"__init__", "c_macro_names.py", 22};
     SNK_FRAME(void);
     SNK_ENTER();
-    EACCES_ = EPERM_ + 1;
+    EACCES_ = snakehead::shaded(EPERM_ + 1);
     M_E_ = 2.71;
 }
 
@@ -179,6 +179,11 @@ void snk_h_init()
         return;
     }
     snk_h_done = true;
+    static bool snk_h_rooted = false;
+    if (!snk_h_rooted) {
+        snk_h_rooted = true;
+        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    }
     snk_h_top();
     if (snakehead::raised()) {
         snk_h_done = false;

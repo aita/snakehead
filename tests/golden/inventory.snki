@@ -10,7 +10,7 @@ class Stock: heap
   field kind: Kind
   field count: int
   def __init__(kind: Kind, count: int) -> None: may raise RecursionError; noalloc; escapes kind, count
-  def take(n: int) -> int: may raise inventory.StockError, RecursionError; noalloc; escapes n
+  def take(n: int) -> int: may raise inventory.StockError, RecursionError; may allocate; escapes n
 def counts(stocks: list[Stock]) -> Iterator[int]: generator; may raise KeyboardInterrupt, RecursionError; noalloc; escapes stocks
 def guarded(stocks: list[Stock]) -> Iterator[int]: generator; may raise KeyboardInterrupt, RecursionError; noalloc; escapes stocks
 def pick[T](xs: list[T], i: int) -> T: may raise IndexError, ZeroDivisionError, RecursionError; noalloc

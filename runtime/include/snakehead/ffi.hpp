@@ -44,6 +44,8 @@ void result_overflow();
 // An int argument that does not fit its C type: cffi's OverflowError, reported the same way.
 void overflow(std::int64_t v, int bits, bool is_unsigned);
 void negative_unsigned();
+// one past 64 bits (big integers): CPython's OverflowError of the conversion
+void too_big();
 
 // The first of two symbols that is there (a function looked up in set_source's libraries, in
 // order).
@@ -58,6 +60,24 @@ template <class T>
     requires std::is_integral_v<T>
 SNAKEHEAD_INLINE bool fits(Int v)
 {
+#if SNAKEHEAD_BIGINT
+    if (!v.is_small()) [[unlikely]] {
+        // past the small range (no Int is made here: the host call may not allocate): the
+        // value when it fits 64 bits, else no C integer type holds it
+        std::int64_t w = 0;
+        std::uint64_t u = 0;
+        if (v.sign() < 0 && std::is_unsigned_v<T>) {
+            negative_unsigned();
+            return false;
+        }
+        if (!bigint::to_i64(v.word(), w)) {
+            if (std::is_unsigned_v<T> && sizeof(T) == 8 && bigint::to_u64(v.word(), u))
+                return true;
+            too_big();
+            return false;
+        }
+    }
+#endif
     const std::int64_t x = v.value();
     constexpr int bits = static_cast<int>(sizeof(T) * 8);
     if constexpr (std::is_unsigned_v<T>) {

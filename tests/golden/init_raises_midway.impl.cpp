@@ -61,7 +61,7 @@ void Part::init_(snakehead::str name, snakehead::Int size, snakehead::list<Part*
     // L22: self.size = self.check(size)
     snakehead::Int check_1 = check(size);
     SNK_CHECK(22);
-    this->size = check_1;
+    this->size = snakehead::shaded(check_1);
     this->name = snakehead::shaded(name + "!");
 }
 

@@ -107,7 +107,7 @@ void Child::grow(snakehead::Int k)
     static constexpr snakehead::Function fn_{"grow", "init_late_fields.py", 41};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::set_field(this, &Child::late, &Child::fields_set_, 0) = k;
+    snakehead::set_field(this, &Child::late, &Child::fields_set_, 0) = snakehead::shaded(k);
     snakehead::set_field(this, &Child::items, &Child::fields_set_,
                          1) = snakehead::shaded(snakehead::list<snakehead::Int>{k});
 }

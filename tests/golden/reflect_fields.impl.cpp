@@ -39,7 +39,7 @@ void Drone::init_(double speed, snakehead::str label, snakehead::Int hp, Team te
 {
     this->speed = speed;
     this->label = snakehead::shaded(label);
-    this->hp = hp;
+    this->hp = snakehead::shaded(hp);
     this->team = team;
     this->armour = armour;
     this->cargo = snakehead::shaded(cargo);
@@ -80,7 +80,7 @@ void Scout::init_(double speed, snakehead::str label, snakehead::Int hp, Team te
 {
     this->speed = speed;
     this->label = snakehead::shaded(label);
-    this->hp = hp;
+    this->hp = snakehead::shaded(hp);
     this->team = team;
     this->armour = armour;
     this->cargo = snakehead::shaded(cargo);
@@ -110,8 +110,8 @@ void Point::init_(snakehead::Int x, snakehead::Int y)
     static constexpr snakehead::Function fn_{"__init__", "reflect_fields.py", 43};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->x = x;
-    this->y = y;
+    this->x = snakehead::shaded(x);
+    this->y = snakehead::shaded(y);
     note = snakehead::shaded("p");
 }
 
@@ -137,7 +137,7 @@ void Point3::init_(snakehead::Int x, snakehead::Int y, snakehead::Int z)
     static constexpr snakehead::Function fn_{"__init__", "reflect_fields.py", 50};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->z = z;
+    this->z = snakehead::shaded(z);
     Point::init_(x, y);
     SNK_CHECK(52);
     tag = snakehead::shaded("p3");
@@ -498,10 +498,14 @@ void main()
     // L162: for i in range(len(xs)):
     //           setattr(d, key, xs[i])
     //           total += xs[i] + d.hp
-    snakehead::Int i_stop_1 = snakehead::len(xs);
-    for (std::int64_t i = 0; i < i_stop_1; ) {
+    snakehead::Int i_from_1 = snakehead::Int(0);
+    snakehead::Int i_to_1 = snakehead::len(xs);
+    std::int64_t i_a_1 = 0;
+    std::int64_t i_b_1 = 0;
+    snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr);
+    for (std::int64_t i = i_a_1; i < i_b_1; ) {
         SNK_SAFEPOINT(162);
-        const std::int64_t i_end_1 = snakehead::range_block_end(i, i_stop_1.value(), 1);
+        const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
         for (; i < i_end_1; i++) {
             snakehead::reflect::setattr(d, key, snakehead::box(xs[i]));
             SNK_CHECK(163);

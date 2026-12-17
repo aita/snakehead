@@ -1,5 +1,5 @@
 outer: may raise NameError, TypeError; may allocate: line 5 makes a function value, which allocates
-outer2: may raise NameError, TypeError, IndexError; may allocate: line 16 allocates a list
+outer2: may raise NameError, TypeError, IndexError; may allocate: line 15 makes an int that has no range (`base` is shared with a closure that assigns it), which may be a big int, which allocates
 outer4: may raise NameError, TypeError; may allocate: line 23 makes a function value, which allocates
 outer5: may raise NameError, TypeError, IndexError; may allocate: line 34 allocates a list
 annotated: may raise NameError; may allocate: line 43 makes a function value, which allocates
@@ -17,19 +17,19 @@ narrowed: may raise TypeError, NameError; may allocate: line 165 makes a functio
 $init: may raise TypeError, NameError, IndexError; may allocate: line 117 allocates a list
 $start: may raise TypeError, NameError, IndexError; may allocate: line 117 calls $init, which allocates a list (line 117)
 g (line 5): may raise NameError; noalloc
-lambda (line 17): may raise NameError; noalloc
+lambda (line 17): may raise NameError; may allocate: line 17 makes an int that has no range (`base` is shared with a closure that assigns it), which may be a big int, which allocates
 a (line 23): may raise NameError, TypeError; may allocate: line 24 calls a function value, which may do anything
 b (line 26): may raise NameError; noalloc
-lambda (line 37): may raise NameError; noalloc
+lambda (line 37): may raise NameError; may allocate: line 37 makes an int that has no range (`k` is shared with a closure that assigns it), which may be a big int, which allocates
 greet (line 43): may raise NameError; may allocate: line 44 allocates a str
-is_even (line 52): may raise NameError; may allocate: line 53 calls a function value, which may do anything
-is_odd (line 55): may raise NameError; may allocate: line 56 calls a function value, which may do anything
-inner_fn (line 63): may raise NameError; noalloc
+is_even (line 52): may raise NameError; may allocate: line 53 makes an int that has no range (`k` is a parameter of plain int), which may be a big int, which allocates
+is_odd (line 55): may raise NameError; may allocate: line 56 makes an int that has no range (`k` is a parameter of plain int), which may be a big int, which allocates
+inner_fn (line 63): may raise NameError; may allocate: line 64 makes an int that has no range (`limit` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
 outer_fn (line 62): may raise NameError, TypeError; may allocate: line 63 makes a function value, which allocates
 get (line 73): may raise NameError; noalloc
 g (line 83): may raise NameError; noalloc
 h (line 86): may raise NameError; noalloc
-lambda (line 103): may raise NameError; noalloc
+lambda (line 103): may raise NameError; may allocate: line 103 makes an int that has no range (`k` is shared with a closure that assigns it), which may be a big int, which allocates
 early (line 121): may raise NameError; noalloc
 lambda (line 136): may raise NameError; noalloc
 get (line 147): may raise NameError; noalloc

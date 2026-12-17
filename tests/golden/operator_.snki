@@ -17,12 +17,12 @@ def neg[T](a: T) -> T: noalloc
 def and_[T](a: T, b: T) -> T: noalloc
 def or_[T](a: T, b: T) -> T: noalloc
 def xor[T](a: T, b: T) -> T: noalloc
-def invert(a: int) -> int: noalloc
-def lshift(a: int, b: int) -> int: may raise ValueError; noalloc
-def rshift(a: int, b: int) -> int: may raise ValueError; noalloc
+def invert(a: int) -> int: may allocate
+def lshift(a: int, b: int) -> int: may raise ValueError; may allocate
+def rshift(a: int, b: int) -> int: may raise ValueError; may allocate
 def index(a: int) -> int: noalloc; escapes a
 def pos[T](a: T) -> T: noalloc; escapes a
-def abs[T](a: T) -> T: noalloc; escapes a
+def abs[T](a: T) -> T: may allocate; escapes a
 def contains[T](a: list[T], b: T) -> bool: noalloc
 def countOf[T](a: list[T], b: T) -> int: noalloc
 def indexOf[T](a: list[T], b: T) -> int: may raise ValueError; noalloc

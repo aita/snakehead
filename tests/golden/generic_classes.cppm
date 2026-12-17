@@ -228,7 +228,7 @@ template <class K, class V> void Pair<K, V>::init_(K key, V value, snakehead::In
 {
     this->key = snakehead::shaded(key);
     this->value = snakehead::shaded(value);
-    this->count = count;
+    this->count = snakehead::shaded(count);
 }
 
 // (the __repr__ @dataclass generates)

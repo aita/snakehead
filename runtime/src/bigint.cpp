@@ -1296,3 +1296,15 @@ std::string to_base(word w, int base, bool prefix)
 }
 
 }  // namespace snakehead::bigint
+
+namespace snakehead::detail {
+
+std::int64_t big_to_i64(bigint::word w)
+{
+    std::int64_t v = 0;
+    if (bigint::to_i64(w, v))
+        return v;
+    fault(FaultKind::OverflowError, "Python int too large to convert to C ssize_t");
+}
+
+}  // namespace snakehead::detail

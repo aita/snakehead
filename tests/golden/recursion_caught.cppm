@@ -188,6 +188,12 @@ void close_runs_code();
 // L156: def main() -> None:
 void main();
 
+// The module variables that hold references: roots of the collector.
+inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+{
+    snakehead::trace(snk_h_tracer, reached);
+}
+
 // recursion_caught.py's top, which the initialisation runs.
 void snk_h_top();
 
