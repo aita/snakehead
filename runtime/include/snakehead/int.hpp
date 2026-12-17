@@ -130,6 +130,15 @@ int sign(word w);
 word add(word a, word b);
 word sub(word a, word b);
 word mul(word a, word b);
+// The same, built in a's cell where a is the caller's to overwrite (eager freeing: an owned
+// operand, docs/design/integers.md section 7), a big int of the current heap with the capacity
+// for the result; otherwise a new one, as add, sub and mul.
+word add_into(word a, word b);
+// A new big int of the current heap with a's value (a big int, maybe of another heap or a
+// constant): jobs' send().
+word copy(word a);
+word sub_into(word a, word b);
+word mul_into(word a, word b);
 word neg(word a);
 word abs(word a);
 word invert(word a);
@@ -397,9 +406,29 @@ SNAKEHEAD_INLINE Int settle(Int r, Int a, Int b) noexcept
         drop(b, r);
     return r;
 }
-template <unsigned M> SNAKEHEAD_INLINE Int add(Int a, Int b) { return settle<M>(a + b, a, b); }
-template <unsigned M> SNAKEHEAD_INLINE Int sub(Int a, Int b) { return settle<M>(a - b, a, b); }
-template <unsigned M> SNAKEHEAD_INLINE Int mul(Int a, Int b) { return settle<M>(a * b, a, b); }
+// An owned first operand that is big: the result built in its cell where it fits (bigint.hpp
+// add_into), which settle() then keeps, as the result's own.
+template <unsigned M> SNAKEHEAD_INLINE Int add(Int a, Int b)
+{
+    if constexpr ((M & 1) != 0)
+        if (bigint::is_big(a.word())) [[unlikely]]
+            return settle<M>(Int::of_word(bigint::add_into(a.word(), b.word())), a, b);
+    return settle<M>(a + b, a, b);
+}
+template <unsigned M> SNAKEHEAD_INLINE Int sub(Int a, Int b)
+{
+    if constexpr ((M & 1) != 0)
+        if (bigint::is_big(a.word())) [[unlikely]]
+            return settle<M>(Int::of_word(bigint::sub_into(a.word(), b.word())), a, b);
+    return settle<M>(a - b, a, b);
+}
+template <unsigned M> SNAKEHEAD_INLINE Int mul(Int a, Int b)
+{
+    if constexpr ((M & 1) != 0)
+        if (bigint::is_big(a.word())) [[unlikely]]
+            return settle<M>(Int::of_word(bigint::mul_into(a.word(), b.word())), a, b);
+    return settle<M>(a * b, a, b);
+}
 template <unsigned M> SNAKEHEAD_INLINE Int and_(Int a, Int b) { return settle<M>(a & b, a, b); }
 template <unsigned M> SNAKEHEAD_INLINE Int or_(Int a, Int b) { return settle<M>(a | b, a, b); }
 template <unsigned M> SNAKEHEAD_INLINE Int xor_(Int a, Int b) { return settle<M>(a ^ b, a, b); }

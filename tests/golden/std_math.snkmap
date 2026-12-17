@@ -241,31 +241,31 @@ file math.impl.cpp ../../stdlib/math.py
 1270 736 q //= p
 1273 737 e += q
 1276 738 j = (p - first % p) % p   # the first factor p divides; then every p-th
-1281 739 while e > 0:
-1285 740 while e > 0 and factors[j] % p == 0:
-1294 741 factors[j] //= p
-1297 742 e -= 1
-1299 743 j += p
-1302 744 r = 1
-1303 745 for f in factors:
-1304 746 r *= f
-1306 747 return r
-1320 750 def perm(n: int, k: int | None = None, /) -> int:
-1323 762 if k is None:
-1325 763 return factorial(n)
-1329 764 if n < 0:
-1331 765 raise ValueError("n must be a non-negative integer")
-1334 766 if k < 0:
-1336 767 raise ValueError("k must be a non-negative integer")
-1339 768 if k > n:
-1340 769 return 0
-1342 771 r = 1
-1345 772 for i in range(k):
-1351 773 r *= n - i
-1353 774 return r
-1357 46 inf: Final = float("inf")
-1366 47 nan: Final = float("nan")
-1373 46 inf: Final = float("inf")
+1282 739 while e > 0:
+1286 740 while e > 0 and factors[j] % p == 0:
+1295 741 factors[j] //= p
+1298 742 e -= 1
+1300 743 j += p
+1303 744 r = 1
+1304 745 for f in factors:
+1305 746 r *= f
+1307 747 return r
+1321 750 def perm(n: int, k: int | None = None, /) -> int:
+1324 762 if k is None:
+1326 763 return factorial(n)
+1330 764 if n < 0:
+1332 765 raise ValueError("n must be a non-negative integer")
+1335 766 if k < 0:
+1337 767 raise ValueError("k must be a non-negative integer")
+1340 768 if k > n:
+1341 769 return 0
+1343 771 r = 1
+1346 772 for i in range(k):
+1352 773 r *= n - i
+1354 774 return r
+1358 46 inf: Final = float("inf")
+1367 47 nan: Final = float("nan")
+1374 46 inf: Final = float("inf")
 file std_math.cppm std_math.py
 0 109 main()
 file std_math.impl.cpp std_math.py

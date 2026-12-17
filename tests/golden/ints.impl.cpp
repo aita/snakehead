@@ -156,7 +156,7 @@ snakehead::Int countdown(snakehead::Int n)
         const std::int64_t k_i_1_end_1 = snakehead::range_block_end(k_i_1, k_b_1, -1);
         for (; k_i_1 > k_i_1_end_1; k_i_1--) {
             snakehead::Int k = k_base_1 + snakehead::Int(k_i_1);
-            steps = snakehead::own::add<1>(steps, k % STEP);
+            steps = snakehead::own::add<3>(steps, k % STEP);
         }
     }
     return steps;

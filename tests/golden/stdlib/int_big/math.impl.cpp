@@ -169,7 +169,7 @@ snakehead::Int isqrt(snakehead::Int n)
                     694);
         snakehead::Int floordiv_1{};
         SNK_REQUIRE(snakehead::floordiv(rshift_2, a, floordiv_1), 694);
-        a = lshift_1 + floordiv_1;
+        a = snakehead::own::add<3>(lshift_1, floordiv_1);
     }
     // L696: return a - 1 if a > n // a else a
     snakehead::Int floordiv_2{};
@@ -264,7 +264,8 @@ snakehead::Int comb(snakehead::Int n, snakehead::Int k)
         snakehead::Int mod_1{};
         SNK_REQUIRE(snakehead::mod(first, p, mod_1), 738);
         snakehead::Int mod_2{};
-        SNK_REQUIRE(snakehead::mod(p - mod_1, p, mod_2), 738);
+        SNK_REQUIRE(snakehead::mod(snakehead::own::sub<2>(snakehead::Int(p), mod_1), p, mod_2),
+                    738);
         snakehead::Int j = mod_2;
         while (e > 0) {
             // L740: while e > 0 and factors[j] % p == 0:

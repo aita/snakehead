@@ -890,6 +890,58 @@ word sub(word a, word b)
     return make(num_add(x.sign, x.m, -y.sign, y.m));
 }
 
+// sign * the n digits at d, in a's cell where it is big, of the current heap and holds them
+// (add_into and the others: a is the caller's to overwrite); else as make().
+static word make_into(word a, int sign, const digit* d, std::size_t n)
+{
+    while (n > 0 && d[n - 1] == 0)
+        --n;
+    if (n > 3 && is_big(a)) {
+        Big* b = big_of(a);
+        if (b->capacity >= n && snakehead::gc::contains(snakehead::gc::current_heap(), b)) {
+            std::memmove(b->digits(), d, n * sizeof(digit));
+            b->size = sign < 0 ? -static_cast<std::int32_t>(n) : static_cast<std::int32_t>(n);
+            return a;
+        }
+    }
+    return make(sign, d, n);
+}
+
+word copy(word a)
+{
+    const View x(a);
+    return make(x.sign, x.m.d, x.m.n);
+}
+
+word add_into(word a, word b)
+{
+    if (!is_big(a))
+        return add(a, b);
+    const View x(a), y(b);
+    const Num r = num_add(x.sign, x.m, y.sign, y.m);
+    return make_into(a, r.sign, r.m.data(), r.m.size());
+}
+
+word sub_into(word a, word b)
+{
+    if (!is_big(a))
+        return sub(a, b);
+    const View x(a), y(b);
+    const Num r = num_add(x.sign, x.m, -y.sign, y.m);
+    return make_into(a, r.sign, r.m.data(), r.m.size());
+}
+
+word mul_into(word a, word b)
+{
+    if (!is_big(a))
+        return mul(a, b);
+    const View x(a), y(b);
+    if (y.sign == 0)
+        return from_small(0);
+    const Mag m = mul_mag(x.m, y.m);
+    return make_into(a, x.sign * y.sign, m.data(), m.size());
+}
+
 word mul(word a, word b)
 {
     const View x(a), y(b);

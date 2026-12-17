@@ -17,8 +17,9 @@ I0 (the comparisons of `Int` with a C++ integer, `int.hpp`), I3
 `longobject.c`), I2 (`compiler/lib/semantic/ranges.ml`, `snakehead check --ranges`), C9a (the
 word, the default), C9c (literals and constants past 64 bits, the debugger views) and C9b
 (machine integers where I2 proves a range, the host boundary, `--assert-ranges`). Built as a
-prototype, on by default: I4 and I5, section 7's eager freeing (`compiler/lib/lower/eager.ml`,
-`snakehead::gc::release`); what stays open of it waits for the collector plan (point 20).
+on by default: I4 and I5, section 7's eager freeing (`compiler/lib/lower/eager.ml`,
+`snakehead::gc::release`, building in place); what a redesigned collector would change of it is
+point 20.
 Decided since: big integers can be turned off by a build option ("Turning big integers off"
 below; SPEC.md 3.3). It is task P2,
 for decision 3 ("Integers") as SPEC.md section 3.3 has it (read at
@@ -58,7 +59,7 @@ The choices, one line each:
 | 4 | `list[int]`, `dict[int, V]` | They store the word; their trace tests each element's tag (0.26 to 0.42 ns each natively). A host's API keeps fixed-width integers (option (a)), for a reason that does not expire |
 | 5 | Conversions | I1's library behind the slow paths: CPython's hash, the 4300 digits counted exactly, correctly rounded `float()` and `/`; the texts are in a table. `+`, `-`, `*` and the bit operations cannot raise an exception |
 | 6 | The host boundary | Converted at the call, after the arguments are evaluated: `OverflowError`, pending. The width comes from the stub; which text is open point 9 |
-| 7 | Eager freeing | **A prototype, built and on by default.** Three reviewed versions of a rule each failed; the prototype narrows the rule until the examples they failed on hold (an owned temporary is only an operand of `+ - * & \| ^` or `-`; an exclusive local's old value is given back at its next assignment, never at a `return`, and a returned local needs a function with no `finally` and no `with`), and the loop that grew 510 MB stays at 13 MB, as CPython's does. Open: it assumes one mutator thread per heap (point 20) |
+| 7 | Eager freeing | **Built, on by default.** Three reviewed versions of a rule each failed; the built rule narrows until the examples they failed on hold (an owned temporary is an int operation's result used as an operand of `+ - * & \| ^` or `-`; an exclusive local's old value is given back at its next assignment, never at a `return`, and a returned local needs a function with no `finally` and no `with`), builds `v = v op e` in `v`'s cell where it fits, and the loop that grew 510 MB stays at 13 MB, as CPython's does. A heap shared by threads, if the collector plan brings one, changes `release` only (point 20) |
 | 8 | The cost with no range | Against today's code with its comparisons repaired: programs with no integer work in their loops, under 8% (the spread); code whose hot statements are arithmetic on plain `int`s, +37% to +65% natively (`ints`, with the `range()` loop of section 8 as designed) and +33% to +58% (a game-shaped loop: 2.1 to 3.5 ns more per object per frame natively) |
 
 ## What was measured
@@ -883,44 +884,55 @@ one, and storing it in a plain `int` field is an allocation site that `@noalloc`
   `int` parameter is a test and, above the small range, an allocation, so such an override is
   not `@noalloc` unless its parameter is declared `i64`).
 
-## 7. Eager freeing: the prototype's rule
+## 7. Eager freeing
 
-**Built as a prototype, on by default** (`--no-eager-free` turns it off): the rule below, in
-`compiler/lib/lower/eager.ml`, the lowering's two uses of it, the runtime's helpers in
-`int.hpp` (`drop`, `replace`, `own::add` and the others) and the collector's entry
-`snakehead::gc::release` (I5). It runs the examples the three reviewed versions failed on
-(`tests/cases/int_eager.py`, against CPython, also with freed cells filled with a pattern), and
-it removes the heap growth of the loop it is for. It still rests on a collector with one
-mutator thread that runs only at idle points, which is being redesigned (the collector plan):
-that is what stays open (point 20). The earlier versions, their holes and the review's
-measurement follow the rule, since the rule is shaped by them.
+**Built, on by default** (`--no-eager-free` turns it off): the rule below, in
+`compiler/lib/lower/eager.ml`, the lowering's uses of it, the runtime's helpers in `int.hpp`
+(`drop`, `replace`, `own::add` and the others), building in place (`bigint::add_into`,
+`sub_into`, `mul_into`) and the collector's entry `snakehead::gc::release` (I5). It runs the
+examples the three reviewed versions failed on (`tests/cases/int_eager.py`, and in jobs
+`tests/cases/int_eager_jobs.py`, against CPython, also with freed cells filled with a
+pattern), and it removes the heap growth of the loop it is for. The earlier versions, their
+holes and the review's measurement follow the rule, since the rule is shaped by them.
 
 **The rule as built.** Two kinds of value, and nothing else, are given back:
 
-- **An owned temporary**: the result of `+ - * & | ^` or unary `-` on ints (each makes a new
-  integer and never returns an operand's own cell: `bigint.cpp`'s `add`, `sub`, `mul`,
-  `bitwise` and `neg` all end in `make`), standing directly as an operand of another of these
-  operations. That operation is `snakehead::own::add<M>(a, b)` (and `sub`, `mul`, `and_`,
-  `or_`, `xor_`, `neg`), M naming the owned operands; it gives them back once its result is
-  made. A comparison, an index key, a call's argument or `divmod` own nothing.
+- **An owned temporary**: the result of an int operation (`+ - * // % ** << >> & | ^` or
+  unary `-`; none keeps an operand or returns an operand's own cell: `bigint.cpp`'s functions
+  all end in `make` or a small word, and `int.hpp`'s fast paths return small words only),
+  standing directly as an operand of `+ - * & | ^` or unary `-` (the operations that cannot
+  raise). That operation is `snakehead::own::add<M>(a, b)` (and `sub`, `mul`, `and_`, `or_`,
+  `xor_`, `neg`), M naming the owned operands; it gives them back once its result is made. A
+  comparison, an index key, a call's argument, `divmod` and an operation that can raise own
+  nothing (its operands are the collector's).
 - **The old value of an exclusive local**, given back where the local is assigned again,
-  after the new value is stored (`snakehead::replace(v, x)`; `v op= x` is
-  `v = own::op<1 or 3>(v, x)`). A local is exclusive when it is a tagged `int` local of an
+  after the new value is stored (`snakehead::replace(v, x)`; `v = v op x` and `v op= x` with
+  `op` one of `+ - * & | ^` are `v = own::op<1 or 3>(v, x)`; `v //= x`, `%=`, `**=`, `<<=`
+  and `>>=` keep the old value, store the new one and then `drop` the old, which a failure
+  in between leaves in `v`). A local is exclusive when it is a tagged `int` local of an
   ordinary function (not a generator, not read by a closure, not boxed, not a parameter or a
-  module variable, not a `range()` counter), every definition is `=` of an owned temporary's
-  kind of expression or of a literal (a small word, or a constant outside the heap, which
-  `release` leaves alone), or `v op= x` with op one of `+ - * & | ^`, and every read is an
-  operand of those operations, of a comparison or of a truth test (an `if` or `while`
-  condition), or `return v` in a function with no `finally` and no `with`.
+  module variable, not a `range()` counter), every definition is `=` of an owned
+  temporary's kind of expression or of a literal (a small word, or a constant outside the
+  heap, which `release` leaves alone), or `v op= x` of an int operation, and every read is an
+  operand of an int operation (or of `/`, or of one whose result is a float), of a
+  comparison or of a truth test (an `if` or `while` condition), or `return v` in a function
+  with no `finally` and no `with`.
+
+**Building in place.** Where the first operand of `own::add`, `sub` or `mul` is owned and
+big, the result is written into its cell when the cell has the capacity and is of the current
+heap (`bigint::add_into`: the result is computed into a separate buffer first, so an operand
+that is the same cell, `s = s + s`, is read whole); the result is then the operand's own word,
+which `drop` keeps. So `s = s + p * i` in a loop takes no cell at all once `s`'s cell is
+large enough: the product's cell is the only one taken and it is given back.
 
 Nothing is given back at a `return`, nor where the local is declared (a fresh C++ variable
 holds nothing), nor for a value whose word is the result's own (`drop(old, now)` compares the
-words, so an operation that returned its operand would keep it). `release` gives a small cell
-(256 bytes or less) of the current heap back to its size class's free list, its bits in the
-page cleared and the pacing count lowered (never below what the last step or the last mark's
-end recorded); a large object, a promoted page, a cell of another heap or of none, and every
-cell while a mark or a sweep is under way, are left to the collector. The caller's whole
-promise is that nothing reads the object again; giving back is never needed for correctness.
+words). `release` gives a small cell (256 bytes or less) of the current heap back to its size
+class's free list, its bits in the page cleared and the pacing count lowered (never below
+what the last step or the last mark's end recorded); a large object, a promoted page, a cell
+of another heap or of none, and every cell while a mark or a sweep is under way, are left to
+the collector. The caller's whole promise is that nothing reads the object again; giving back
+is never needed for correctness.
 
 **The holes of the earlier versions, closed by narrowing:**
 
@@ -937,11 +949,18 @@ promise is that nothing reads the object again; giving back is never needed for 
   `w_ = 0`), on every path and for a fresh variable in each iteration of a loop; `drop` of 0
   does nothing.
 
+**Threads.** Every heap is one thread's (S1: a job runs on a heap of its own), and `release`
+acts only on a cell of the calling thread's current heap (`gc::contains`), so a big integer
+made by another thread, or promoted to the shared heap, is never given back by this one; a
+job's arguments and its result cross heaps by copy (`send`, which copies a big integer's
+digits into the receiving heap: before this, a job's big result pointed into the job's freed
+heap, which `int_eager_jobs.py` found). With the collector as it is, the rule is complete.
+
 **What it does not free** (each the collector's, which is correct): a local that is printed,
-passed to a function, stored, indexed with, or read by `%`, `//`, `**` or a shift (which may
-return an operand's cell: not verified, so not an owner); the value of a local declared inside a
-loop when the next iteration declares it again; anything in a generator; a big integer over
-256 bytes (about 1,900 digits: a large object); anything during a mark or a sweep.
+passed to a function, stored or indexed with; an operand of an operation that can raise (`//`,
+`%`, `**`, the shifts) when it is a temporary; the value of a local declared inside a loop
+when the next iteration declares it again; anything in a generator; a big integer over 256
+bytes (about 1,900 digits: a large object); anything during a mark or a sweep.
 
 **What was measured** (release profile, clang 18, on a shared machine; peak resident memory of
 the whole process, and processor time, least and median of seven runs; the loop of 4 million
@@ -950,20 +969,21 @@ twice (`s = s + p * (i + 1)` and `s += p * (i + 1); s -= p`), then `3000!`):
 
 | | peak memory | time (least / median) |
 |---|---|---|
-| `--no-eager-free` | 510.7 MB | 1.10 / 1.23 s |
-| eager freeing | 13.0 MB | 0.88 / 1.15 s |
-| CPython 3.14 | 13.0 MB | 0.58 / 0.63 s |
+| `--no-eager-free` | 510.6 MB | 0.82 / 0.94 s |
+| eager freeing, building in place | 12.5 MB | 0.61 / 0.66 s |
+| CPython 3.14 | 13.0 MB | 0.47 / 0.52 s |
 
-Every product and every old total is given back, so the heap does not grow inside the call,
-where the collector cannot run (8.1's difference), and giving back costs no time: it saves
-the collection of what it gave back. (CPython's lead is its arithmetic, not its memory.)
+Every product and every old total is given back (the total is built in its own cell), so the
+heap does not grow inside the call, where the collector cannot run (8.1's difference), and it
+is a quarter faster than leaving them to the collector. (CPython's lead is its arithmetic, not
+its memory.) The prototype without building in place measured 13.0 MB, and 0.88 / 1.15 s
+against 1.10 / 1.23 s on a busier machine.
 
-**What stays open** (point 20): everything about `release` assumes one mutator thread per
-heap: it tests `marking` and then frees, rewrites a page's bitmaps and a size class's free
-list with no synchronisation, and lowers a plain count; the collector plan decides whether a
-heap stays one thread's, and `release` follows it. Whether `%`, `//`, `**` and the shifts can
-own operands (and be owners), and whether a local read by `print` or a conversion can stay
-exclusive, is a widening the prototype leaves out.
+**What depends on the collector plan** (point 20): if a heap stops being one thread's (a
+concurrent marker, mutators sharing a heap), `release`'s test of `marking` and its unlocked
+rewrite of a page's bitmaps and a size class's free list must follow the plan's
+synchronisation. Nothing of the rule changes then: which values nothing holds is decided
+when compiling.
 
 **Before the prototype.** Three versions of this section each gave a rule, and three rounds
 of review each found a program on which it freed a value that was still held, or freed
@@ -1041,9 +1061,9 @@ is passed, and large objects are left to the collector (a big integer of more th
 digits; the large-object table and its spares are the collector plan's to change).
 
 **What follows for the tasks.** I4 (the compiler's rule: `eager.ml` and the lowering) and I5
-(`release`) are built as the prototype; I1's functions still take no `own` argument (the
-helpers in `int.hpp` wrap them), and building in place (`v = v op e` in `v`'s cell, which the
-capacity field allows) is not done.
+(`release`) are built; I1's functions take no `own` argument (the helpers in `int.hpp` wrap
+them), and building in place uses the capacity field through `add_into`, `sub_into` and
+`mul_into`.
 
 ## 8. The cost where no range is proven
 
@@ -1192,7 +1212,7 @@ point 18 leaves it open.
   `compiler/tests/bigint` (cases written by its `gen_cases.py`, and division checked by
   `q * b + r` over divisors made to hit the rare correction step).
 - **I5, new: the collector's entry** (S; `gc/gc.hpp`, `gc.cpp` and the collector's
-  tests). **Built as section 7's prototype**: `snakehead::gc::release(p)` gives a small cell
+  tests). **Built** (section 7): `snakehead::gc::release(p)` gives a small cell
   back (`tests/runtime/int_release.cpp`). A task of its own, so that I4 stays out of `gc/`,
   where G1 works; the collector plan decides what it becomes with several mutator threads.
 - **I1** (`bigint.hpp`, `bigint.cpp`, their unit tests; parallel with everything, as 
@@ -1297,8 +1317,8 @@ point 18 leaves it open.
   every proven range at run time (`lo <= value <= hi` after each proven operation): the
   soundness test of I2's rules, run over the corpus and the cases.
 - **I4, eager freeing in the compiler** (`compiler/lib/lower/eager.ml`, the lowering).
-  **Built as section 7's prototype**, with the helpers in `int.hpp` in place of an `own`
-  argument for I1's functions; `--no-eager-free` turns it off. What stays open is point 20.
+  **Built** (section 7), with the helpers in `int.hpp` in place of an `own` argument for
+  I1's functions, and building in place; `--no-eager-free` turns it off.
 
 **The split against .**
 
@@ -1317,13 +1337,13 @@ point 18 leaves it open.
 done: I0   I3   I1 (without `own`)   I2
 C9a after I1, I2, V1, K5 and the end of track C (R1, R2 included)
 C9a ─ C9c ─ C9b ─ I4
-built as section 7's prototype: I5, I4 (the helpers in int.hpp in place of `own` in I1)
+built (section 7): I5, I4 (the helpers in int.hpp in place of `own` in I1)
 ```
 
-**Eager freeing came last**, as a prototype that runs section 7's examples: I5 (the
+**Eager freeing came last**, built from a prototype that runs section 7's examples: I5 (the
 `release` entry) and I4 (the analysis), with I1 left without an `own` argument (the helpers
-in `int.hpp` give operands back around I1's calls; the object keeps its capacity field for
-building in place, not done). I0, I3, I1, I2, C9a, C9c and C9b depend on none of it, and
+in `int.hpp` give operands back around I1's calls, and build in place through the capacity
+field). I0, I3, I1, I2, C9a, C9c and C9b depend on none of it, and
 `--no-eager-free` builds without it.
 
 **C9a is larger than L**, by what the reviews and added to it (literals and
@@ -1411,8 +1431,8 @@ tasks:
   result above `2**63 - 1` is that int, made after the call (`ffi::int_result`), so no `Big` is
   made inside a host call.
 
-Eager freeing (section 7) is built as a prototype after these: a temporary of `+ - * & | ^`
-and the old value of an exclusive local are given back at once, so the loop that adds
+Eager freeing (section 7) is built after these: an owned temporary and the old value of an
+exclusive local are given back at once, `v = v op e` built in `v`'s cell where it fits, so the loop that adds
 products to a total no longer grows the heap inside a call; other dropped big integers stay
 until the next collection (SPEC.md 8.1 item 2). Not yet: the message of a host's `int` conversion is one text
 for every width (point 9); a host class's virtual method passes its arguments as they are.
