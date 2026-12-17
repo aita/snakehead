@@ -96,6 +96,7 @@ struct summer final : snakehead::Generator<snakehead::Int, snakehead::Int, snake
     snakehead::Int sent_11;
     std::int64_t v = 0;
     snakehead::Int sent_12;
+    snakehead::str show_1;
 
     explicit summer(Box* box);
 

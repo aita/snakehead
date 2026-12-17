@@ -158,12 +158,14 @@ bool summer::snk_h_step(snakehead::Int& out)
             state = -1;
             return snakehead::raised_out(this);
         }
-        s = ::snk::generator_expressions::show(operand_1, sent_2, box->n);
+        // L46: s = show(box.n, (yield 2), box.n)
+        show_1 = ::snk::generator_expressions::show(operand_1, sent_2, box->n);
         if (snakehead::raised()) {
             snakehead::tb_here(&fn_, 46);
             state = -1;
             return snakehead::raised_out(this);
         }
+        s = show_1;
         snakehead::print(s);
         operand_2 = box->n;
         // L49: yield 3), 10]
@@ -410,6 +412,7 @@ void summer::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->sent_11);
     snakehead::trace(t, this->v);
     snakehead::trace(t, this->sent_12);
+    snakehead::trace(t, this->show_1);
 }
 
 const snakehead::GcType summer::gc_type{sizeof(summer), &snakehead::trace_object<summer>, nullptr,

@@ -283,8 +283,10 @@ tree::TreeNode* build(snakehead::Int count)
         for (; i < i_end_1; i++) {
             Item* it = snakehead::init(snakehead::make<Item>(), snakehead::format("n", i), i);
             SNK_CHECK(95);
-            snakehead::host_call_allocating(tree::link,
-                                            made[snakehead::Int(i) * 7 % snakehead::len(made)], it);
+            // L96: link(made[(i * 7) % len(made)], it)
+            snakehead::Int mod_1{};
+            SNK_REQUIRE(snakehead::mod(snakehead::Int(i) * 7, snakehead::len(made), mod_1), 96);
+            snakehead::host_call_allocating(tree::link, made[mod_1], it);
             SNK_CHECK(96);
             made.append(it);
         }
@@ -314,7 +316,9 @@ tree::TreeNode* pick(tree::TreeNode* root, snakehead::Int seed)
         // L107: n = child(n, s % child_count(n))
         std::int64_t child_count_2 = snakehead::host_call(tree::child_count, n);
         SNK_CHECK(107);
-        n = snakehead::host_call(tree::child, n, (s % child_count_2).value());
+        snakehead::Int mod_1{};
+        SNK_REQUIRE(snakehead::mod(s, child_count_2, mod_1), 107);
+        n = snakehead::host_call(tree::child, n, mod_1.value());
         SNK_CHECK(107);
         s = snakehead::floordiv(s, snakehead::Int(2));
     }

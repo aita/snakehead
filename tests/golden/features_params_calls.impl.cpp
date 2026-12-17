@@ -140,7 +140,10 @@ snakehead::str divide(snakehead::Int a, snakehead::Int b, snakehead::str mode)
     if (mode == "text") {
         return snakehead::to_str(q) + "r" + snakehead::to_str(r);
     }
-    return snakehead::to_str(snakehead::truediv(a, b));
+    // L38: return str(a / b)
+    double truediv_1{};
+    SNK_REQUIRE(snakehead::truediv(a, b, truediv_1), 38);
+    return snakehead::to_str(truediv_1);
 }
 
 snakehead::Int step_closure_0::operator()(snakehead::Int by)

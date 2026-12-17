@@ -38,14 +38,22 @@ snakehead::Int invert(snakehead::Int a)
 // Same as a << b.
 snakehead::Int lshift(snakehead::Int a, snakehead::Int b)
 {
-    return snakehead::lshift(a, b);
+    SNK_LIB_FRAME(snakehead::Int);
+    // L113: return a << b
+    snakehead::Int lshift_1{};
+    SNK_REQUIRE(snakehead::lshift(a, b, lshift_1), 113);
+    return lshift_1;
 }
 
 // L116: def rshift(a: int, b: int, /) -> int:
 // Same as a >> b.
 snakehead::Int rshift(snakehead::Int a, snakehead::Int b)
 {
-    return snakehead::rshift(a, b);
+    SNK_LIB_FRAME(snakehead::Int);
+    // L118: return a >> b
+    snakehead::Int rshift_1{};
+    SNK_REQUIRE(snakehead::rshift(a, b, rshift_1), 118);
+    return rshift_1;
 }
 
 // L121: def index(a: int, /) -> int:

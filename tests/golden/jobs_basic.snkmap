@@ -64,23 +64,23 @@ l 248 250
 272 83 e.result()
 274 84 print("nothing", e.done())
 276 85 print(a.done(), b.done())
-279 86 f = ex.submit(collatz, 27, 10)
-283 87 for _ in range(2):
-284 88 try:
-287 89 f.result()
-l 285 289
-291 91 print("again", err.limit)
-l 290 292
-293 88 try:
-l 191 295
-297 62 with InterpreterPoolExecutor(max_workers=3) as ex:
-l 296 298
-300 92 try:
-303 93 ex.submit(collatz, 6, LIMIT)
-l 301 307
-309 95 print("after shutdown:", err)
-l 308 310
-311 92 try:
-312 96 kept: Future[int] = f
-313 97 print(kept.done())
-f 182 314 61 main
+280 86 f = ex.submit(collatz, 27, 10)
+285 87 for _ in range(2):
+286 88 try:
+289 89 f.result()
+l 287 291
+293 91 print("again", err.limit)
+l 292 294
+295 88 try:
+l 191 297
+299 62 with InterpreterPoolExecutor(max_workers=3) as ex:
+l 298 300
+302 92 try:
+305 93 ex.submit(collatz, 6, LIMIT)
+l 303 309
+311 95 print("after shutdown:", err)
+l 310 312
+313 92 try:
+314 96 kept: Future[int] = f
+315 97 print(kept.done())
+f 182 316 61 main

@@ -32,13 +32,15 @@ SNAKEHEAD_EXPORT namespace snakehead {
 // -- round ---------------------------------------------------------------------------------
 
 // round(x) of a float: the nearest int, a half to the even one; nan is a ValueError and an
-// infinity an OverflowError, as CPython raises them.
-SNAKEHEAD_INLINE Int round_float(double x)
+// infinity an OverflowError, as CPython raises them (pending, the result 0); a result beyond 64
+// bits is an int's overflow (a fault until C9).
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int round_float(double x)
 {
+    expect_clear();
     if (std::isnan(x)) [[unlikely]]
-        fault(FaultKind::ValueError, "cannot convert float NaN to integer");
+        return raise_kind(FaultKind::ValueError, "cannot convert float NaN to integer"), Int{};
     if (std::isinf(x)) [[unlikely]]
-        fault(FaultKind::OverflowError, "cannot convert float infinity to integer");
+        return raise_kind(FaultKind::OverflowError, "cannot convert float infinity to integer"), Int{};
     // the default rounding mode rounds a half to even, as CPython's round_half_even does
     const double r = std::nearbyint(x);
     if (!(r >= -9223372036854775808.0 && r < 9223372036854775808.0)) [[unlikely]]
@@ -46,8 +48,7 @@ SNAKEHEAD_INLINE Int round_float(double x)
     return static_cast<std::int64_t>(r);
 }
 
-// The work of the functions below, out of line; the checks that fault stay inline, so that a
-// fault is located in the generated function (as every check's is).
+// The work of the functions below, out of line; the checks stay inline.
 namespace detail {
 double round_digits(double x, std::int64_t ndigits);   // an infinity where it is beyond double
 std::int64_t round_int_digits(std::int64_t v, std::int64_t ndigits);   // wrapped modulo 2**64
@@ -57,12 +58,13 @@ std::int64_t hash_double(double v);   // not a nan
 
 // round(x, ndigits) of a float: x correctly rounded to ndigits decimal places (a half to
 // even, on x's exact binary value), as CPython's double_round gives it; a result beyond
-// double is an OverflowError.
-SNAKEHEAD_INLINE double round_float_digits(double x, Int ndigits)
+// double is an OverflowError (pending, the result 0).
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE double round_float_digits(double x, Int ndigits)
 {
+    expect_clear();
     const double r = detail::round_digits(x, ndigits.value());
     if (std::isinf(r) && !std::isinf(x)) [[unlikely]]
-        fault(FaultKind::OverflowError, "rounded value too large to represent");
+        return raise_kind(FaultKind::OverflowError, "rounded value too large to represent"), 0.0;
     return r;
 }
 
@@ -73,20 +75,34 @@ SNAKEHEAD_INLINE Int round_int_digits(Int n, Int ndigits) { return detail::round
 
 // -- divmod and pow ------------------------------------------------------------------------
 
-// divmod(a, b): (a // b, a % b), as CPython's int and float divmod compute them.
-SNAKEHEAD_INLINE std::pair<Int, Int> divmod_int(Int a, Int b) { return {floordiv(a, b), a % b}; }
-SNAKEHEAD_INLINE std::pair<double, double> divmod_float(double a, double b) { return {floordiv(a, b), mod(a, b)}; }
+// divmod(a, b): (a // b, a % b), as CPython's int and float divmod compute them; a zero b is a
+// ZeroDivisionError (pending, the result (0, 0)).
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE std::pair<Int, Int> divmod_int(Int a, Int b)
+{
+    Int q;
+    if (!floordiv(a, b, q)) [[unlikely]]
+        return {};
+    return {q, a % b};
+}
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE std::pair<double, double> divmod_float(double a, double b)
+{
+    double q = 0.0;
+    if (!floordiv(a, b, q)) [[unlikely]]
+        return {};
+    return {q, mod(a, b)};
+}
 
 // pow(base, exp, mod) of ints: base ** exp % mod without the power's size, a negative exp
 // through base's inverse modulo mod (CPython 3.8's); mod 0 and a base with no inverse are
-// ValueErrors.
-SNAKEHEAD_INLINE Int pow_mod(Int base, Int exp, Int mod)
+// ValueErrors (pending, the result 0).
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int pow_mod(Int base, Int exp, Int mod)
 {
+    expect_clear();
     if (mod.value() == 0) [[unlikely]]
-        fault(FaultKind::ValueError, "pow() 3rd argument cannot be 0");
+        return raise_kind(FaultKind::ValueError, "pow() 3rd argument cannot be 0"), Int{};
     std::int64_t out;
     if (!detail::pow_mod(base.value(), exp.value(), mod.value(), out)) [[unlikely]]
-        fault(FaultKind::ValueError, "base is not invertible for the given modulus");
+        return raise_kind(FaultKind::ValueError, "base is not invertible for the given modulus"), Int{};
     return out;
 }
 
@@ -131,10 +147,11 @@ inline Int hash_int(Int v)
 }
 // hash(x) of a u64: its value modulo 2 ** 61 - 1, above 2**63 - 1 too (never -1)
 inline Int hash_u64(std::uint64_t v) { return static_cast<std::int64_t>(v % ((std::uint64_t(1) << 61) - 1)); }
-SNAKEHEAD_INLINE Int hash_float(double v)
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int hash_float(double v)
 {
+    expect_clear();
     if (std::isnan(v)) [[unlikely]]
-        fault(FaultKind::ValueError, "cannot hash a nan");
+        return raise_kind(FaultKind::ValueError, "cannot hash a nan"), Int{};
     return detail::hash_double(v);
 }
 Int hash_str(const str& s);

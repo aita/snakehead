@@ -230,6 +230,7 @@ struct walker final : snakehead::Generator<snakehead::Awaitable*, snakehead::Non
     std::int64_t frame_2;
     std::int64_t frame_3;
     Span* span_1 = nullptr;
+    Counter* counter_1 = nullptr;
     std::int64_t frame_4;
     mockcore::Sleep* sleep_1 = nullptr;
     ::snk::tasks::nap* awaited_1 = nullptr;
@@ -614,6 +615,7 @@ struct spawner final : snakehead::Generator<snakehead::Awaitable*, snakehead::No
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
     mockcore::Task* t = nullptr;
+    mockcore::Task* spawn_1 = nullptr;
     mockcore::Sleep* sleep_1 = nullptr;
     std::int64_t frame_1;
     mockcore::Sleep* awaiting_1 = nullptr;
@@ -1040,6 +1042,7 @@ struct scorer final : snakehead::Generator<snakehead::Awaitable*, snakehead::Non
     std::int64_t frame_9;
     std::int64_t frame_10;
     std::int64_t frame_11;
+    Counter* counter_1 = nullptr;
     snakehead::list<snakehead::Int> snk_u_3;
     std::int64_t frame_12;
     snakehead::Int snk_u_2;

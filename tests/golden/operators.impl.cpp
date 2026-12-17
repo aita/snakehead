@@ -62,8 +62,11 @@ snakehead::list<snakehead::Int> flags(snakehead::Int bits)
     SNK_ENTER();
     snakehead::list<snakehead::Int> snk_h_comp_18_11;
     for (std::int64_t snk_h_v_i_18_11 = 0; snk_h_v_i_18_11 < 8; snk_h_v_i_18_11++) {
-        snk_h_comp_18_11.append((bits & snakehead::lshift(snakehead::Int(1),
-                                                          snakehead::Int(snk_h_v_i_18_11))) != 0 ? snakehead::Int(1) : snakehead::Int(0));
+        // L18: [1 if bits & (1 << i) else 0 for i in range(8)]
+        snakehead::Int lshift_1{};
+        SNK_REQUIRE(snakehead::lshift(snakehead::Int(1), snakehead::Int(snk_h_v_i_18_11), lshift_1),
+                    18);
+        snk_h_comp_18_11.append((bits & lshift_1) != 0 ? snakehead::Int(1) : snakehead::Int(0));
     }
     return snk_h_comp_18_11;
 }
@@ -74,9 +77,16 @@ void main()
     static constexpr snakehead::Function fn_{"main", "operators.py", 21};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::print(1024, -27, 1, snakehead::fpow(2.0, static_cast<double>(-2)),
-                     snakehead::fpow(2.0, 0.5), snakehead::fpow(9.0, 0.5),
-                     snakehead::fpow(-8.0, 3.0));
+    // L22: print(2 ** 10, (-3) ** 3, 7 ** 0, 2 ** -2, 2.0 ** 0.5, 9 ** 0.5, (-8.0) ** 3)
+    double fpow_1{};
+    SNK_REQUIRE(snakehead::fpow(2.0, static_cast<double>(-2), fpow_1), 22);
+    double fpow_2{};
+    SNK_REQUIRE(snakehead::fpow(2.0, 0.5, fpow_2), 22);
+    double fpow_3{};
+    SNK_REQUIRE(snakehead::fpow(9.0, 0.5, fpow_3), 22);
+    double fpow_4{};
+    SNK_REQUIRE(snakehead::fpow(-8.0, 3.0, fpow_4), 22);
+    snakehead::print(1024, -27, 1, fpow_1, fpow_2, fpow_3, fpow_4);
     snakehead::print(6 & 3, 6 | 3, 6 ^ 3, 5 ^ -1, -1 ^ -1, std::int64_t{1099511627776}, -128, 0,
                      -1);
     snakehead::print(snakehead::mod(7.5, 2.0), snakehead::mod(-7.5, 2.0), snakehead::mod(7.5, -2.0),
@@ -92,7 +102,9 @@ void main()
     double f = 10.0;
     f = snakehead::mod(f, 3.0);
     f = snakehead::floordiv(f, 0.25);
-    f = snakehead::fpow(f, 2.0);
+    double r_1{};
+    SNK_REQUIRE(snakehead::fpow(f, 2.0, r_1), 35);
+    f = r_1;
     snakehead::print(x, f);
     // L37: print(squares(5), evens_of([1, 2, 3, 4, 6]), flags(0b10110001))
     snakehead::list<snakehead::Int> squares_1 = ::snk::operators::squares(5);

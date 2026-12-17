@@ -405,7 +405,18 @@ bool avg_gen::snk_h_step(double& out)
                 return snakehead::raised_out(this);
             }
             // L65: x = yield total / n * scale if n > 0 else 0.0
-            out = n > 0 ? snakehead::div(total, snakehead::to_float(n)) * scale : 0.0;
+            if (n > 0) {
+                div_1 = double{};
+                if (!snakehead::div(total, snakehead::to_float(n), div_1)) {
+                    snakehead::tb_here(&fn_, 65);
+                    state = -1;
+                    return snakehead::raised_out(this);
+                }
+                value_1 = div_1 * scale;
+            } else {
+                value_1 = 0.0;
+            }
+            out = value_1;
             state = 1;
             return true;
         case 1:;
@@ -457,6 +468,8 @@ void avg_gen::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->total);
     snakehead::trace(t, this->n);
     snakehead::trace(t, this->x);
+    snakehead::trace(t, this->value_1);
+    snakehead::trace(t, this->div_1);
 }
 
 const snakehead::GcType avg_gen::gc_type{sizeof(avg_gen), &snakehead::trace_object<avg_gen>,

@@ -7,24 +7,24 @@ file cleanups.impl.cpp cleanups.py
 26 7 try:
 29 8 inner(xs)
 l 27 31
-33 10 print("outer cleanup", 10 // zero)
-l 32 34
-35 7 try:
-f 22 36 6 outer
-39 13 def inner(xs: list[int]) -> None:
-44 14 try:
-46 15 print(xs[5])
-l 45 47
-49 17 print("inner cleanup", len(xs))
-l 48 50
-51 14 try:
-f 40 52 13 inner
-55 20 def main() -> None:
-60 21 try:
-62 22 print("calm", 7 // 1)
-l 61 63
-65 24 print("calm cleanup")
-l 64 66
-67 21 try:
-68 25 outer([1, 2], 0)
-f 56 70 20 main
+35 10 print("outer cleanup", 10 // zero)
+l 32 38
+39 7 try:
+f 22 40 6 outer
+43 13 def inner(xs: list[int]) -> None:
+48 14 try:
+50 15 print(xs[5])
+l 49 51
+53 17 print("inner cleanup", len(xs))
+l 52 54
+55 14 try:
+f 44 56 13 inner
+59 20 def main() -> None:
+64 21 try:
+66 22 print("calm", 7 // 1)
+l 65 67
+69 24 print("calm cleanup")
+l 68 70
+71 21 try:
+72 25 outer([1, 2], 0)
+f 60 74 20 main

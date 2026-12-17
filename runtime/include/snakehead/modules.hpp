@@ -14,9 +14,8 @@
 #include "str.hpp"
 
 // math (snakehead/stdlib/math.py declares these with @cpp, Stdmods.externs): libm's results,
-// with CPython 3.14's mathmodule.c errors (a ValueError or OverflowError fault, its message).
-// Those that can fault are inline, so the fault is reported at the caller's line; src/math.cpp
-// has the rest.
+// with CPython 3.14's mathmodule.c errors (a ValueError or OverflowError left pending, with its
+// message, and the result 0). Those that can raise are inline; src/math.cpp has the rest.
 //
 // Adapted from CPython 3.14's Modules/mathmodule.c: math_1 and its domain error's text
 // (math_1, is_error), log_of (loghelper's check of a float), gamma's and lgamma's errors
@@ -26,19 +25,17 @@
 // Objects/longobject.c's PyLong_FromDouble.
 // Copyright (c) 2001 Python Software Foundation; All Rights Reserved. Used under the PSF License
 // Agreement, with the rest of CPython's LICENSE (snakehead/runtime/LICENSE-CPYTHON). Changes: C++
-// on doubles and 64-bit ints, an error as a fault (FaultKind and its message) instead of a set
-// exception; the results of the platform's libm (std::tgamma and std::lgamma, not CPython's own
+// on doubles and 64-bit ints, an error raised by kind (FaultKind and its message); the results of the platform's libm (std::tgamma and std::lgamma, not CPython's own
 // m_tgamma and m_lgamma; std::remainder); frexp and modf as two functions each; ldexp's
 // exponent a 64-bit int.
 SNAKEHEAD_EXPORT namespace snakehead::math {
 
 namespace detail {
 
-// math_1's domain error naming the argument ("expected a nonnegative input, got -1.0")
-template <class Text>
-[[noreturn]] SNAKEHEAD_INLINE void domain_error_of(Text before, double x)
+// math_1's domain error naming the argument ("expected a nonnegative input, got -1.0"), pending
+SNAKEHEAD_RAISES SNAKEHEAD_COLD inline void domain_error_of(const char* before, double x)
 {
-    fault_built(FaultKind::ValueError, [&] {
+    raise_built(FaultKind::ValueError, [&] {
         std::string message = before;
         message += ", got ";
         message += to_text(x);
@@ -49,35 +46,41 @@ template <class Text>
 // CPython's math_1: [r] = f([x]); a nan from a number is a domain error, an infinity from a
 // finite number an overflow ([can_overflow]) or a domain error (a pole); [message] the domain
 // error's text before the argument, or none ("math domain error")
-SNAKEHEAD_INLINE double math_1(double x, double r, bool can_overflow, const char* message = nullptr)
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE double math_1(double x, double r, bool can_overflow, const char* message = nullptr)
 {
+    expect_clear();
     if ((std::isnan(r) && !std::isnan(x)) || (std::isinf(r) && std::isfinite(x))) [[unlikely]] {
         if (std::isinf(r) && can_overflow)
-            fault(FaultKind::OverflowError, "math range error");
-        if (message)
+            raise_kind(FaultKind::OverflowError, "math range error");
+        else if (message)
             domain_error_of(message, x);
-        fault(FaultKind::ValueError, "math domain error");
+        else
+            raise_kind(FaultKind::ValueError, "math domain error");
+        return 0.0;
     }
     return r;
 }
 
 // CPython's loghelper of a float: a number not above zero (-inf too) is a domain error naming it
 // (an int converted to a float is named too, where CPython's text of an int has no value)
-SNAKEHEAD_INLINE double log_of(double x, double r)
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE double log_of(double x, double r)
 {
+    expect_clear();
     if (!std::isnan(x) && !(x > 0.0)) [[unlikely]]
-        domain_error_of("expected a positive input", x);   // "..., got 0.0", as of a float
+        return domain_error_of("expected a positive input", x), 0.0;   // "..., got 0.0", as of a float
     return r;
 }
 
-// CPython's PyLong_FromDouble of a whole float; past 64 bits an OverflowError, as for any int
-SNAKEHEAD_INLINE Int whole(double r)
+// CPython's PyLong_FromDouble of a whole float: an infinity or a nan pending (the result 0); past
+// 64 bits an int's overflow (a fault until C9)
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int whole(double r)
 {
+    expect_clear();
     if (!(r >= -9223372036854775808.0 && r < 9223372036854775808.0)) [[unlikely]] {
         if (std::isinf(r))
-            fault(FaultKind::OverflowError, "cannot convert float infinity to integer");
+            return raise_kind(FaultKind::OverflowError, "cannot convert float infinity to integer"), Int{};
         if (std::isnan(r))
-            fault(FaultKind::ValueError, "cannot convert float NaN to integer");
+            return raise_kind(FaultKind::ValueError, "cannot convert float NaN to integer"), Int{};
         fault_overflow();
     }
     return static_cast<std::int64_t>(r);
@@ -87,27 +90,27 @@ double nextafter_steps(double x, double y, std::uint64_t steps);
 
 }  // namespace detail
 
-SNAKEHEAD_INLINE double sqrt(double x) { return detail::math_1(x, std::sqrt(x), false, "expected a nonnegative input"); }
-SNAKEHEAD_INLINE double exp(double x) { return detail::math_1(x, std::exp(x), true); }
-SNAKEHEAD_INLINE double exp2(double x) { return detail::math_1(x, std::exp2(x), true); }
-SNAKEHEAD_INLINE double expm1(double x) { return detail::math_1(x, std::expm1(x), true); }
-SNAKEHEAD_INLINE double log(double x) { return detail::log_of(x, std::log(x)); }
-SNAKEHEAD_INLINE double log2(double x) { return detail::log_of(x, std::log2(x)); }
-SNAKEHEAD_INLINE double log10(double x) { return detail::log_of(x, std::log10(x)); }
-SNAKEHEAD_INLINE double log1p(double x) { return detail::math_1(x, std::log1p(x), false, "expected argument value > -1"); }
-SNAKEHEAD_INLINE double sin(double x) { return detail::math_1(x, std::sin(x), false, "expected a finite input"); }
-SNAKEHEAD_INLINE double cos(double x) { return detail::math_1(x, std::cos(x), false, "expected a finite input"); }
-SNAKEHEAD_INLINE double tan(double x) { return detail::math_1(x, std::tan(x), false, "expected a finite input"); }
-SNAKEHEAD_INLINE double asin(double x) { return detail::math_1(x, std::asin(x), false, "expected a number in range from -1 up to 1"); }
-SNAKEHEAD_INLINE double acos(double x) { return detail::math_1(x, std::acos(x), false, "expected a number in range from -1 up to 1"); }
-SNAKEHEAD_INLINE double atan(double x) { return detail::math_1(x, std::atan(x), false); }
-SNAKEHEAD_INLINE double sinh(double x) { return detail::math_1(x, std::sinh(x), true); }
-SNAKEHEAD_INLINE double cosh(double x) { return detail::math_1(x, std::cosh(x), true); }
-SNAKEHEAD_INLINE double tanh(double x) { return detail::math_1(x, std::tanh(x), false); }
-SNAKEHEAD_INLINE double asinh(double x) { return detail::math_1(x, std::asinh(x), false); }
-SNAKEHEAD_INLINE double acosh(double x) { return detail::math_1(x, std::acosh(x), false, "expected argument value not less than 1"); }
-SNAKEHEAD_INLINE double atanh(double x) { return detail::math_1(x, std::atanh(x), false, "expected a number between -1 and 1"); }
-SNAKEHEAD_INLINE double cbrt(double x) { return detail::math_1(x, std::cbrt(x), false); }
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE double sqrt(double x) { return detail::math_1(x, std::sqrt(x), false, "expected a nonnegative input"); }
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE double exp(double x) { return detail::math_1(x, std::exp(x), true); }
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE double exp2(double x) { return detail::math_1(x, std::exp2(x), true); }
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE double expm1(double x) { return detail::math_1(x, std::expm1(x), true); }
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE double log(double x) { return detail::log_of(x, std::log(x)); }
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE double log2(double x) { return detail::log_of(x, std::log2(x)); }
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE double log10(double x) { return detail::log_of(x, std::log10(x)); }
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE double log1p(double x) { return detail::math_1(x, std::log1p(x), false, "expected argument value > -1"); }
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE double sin(double x) { return detail::math_1(x, std::sin(x), false, "expected a finite input"); }
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE double cos(double x) { return detail::math_1(x, std::cos(x), false, "expected a finite input"); }
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE double tan(double x) { return detail::math_1(x, std::tan(x), false, "expected a finite input"); }
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE double asin(double x) { return detail::math_1(x, std::asin(x), false, "expected a number in range from -1 up to 1"); }
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE double acos(double x) { return detail::math_1(x, std::acos(x), false, "expected a number in range from -1 up to 1"); }
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE double atan(double x) { return detail::math_1(x, std::atan(x), false); }
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE double sinh(double x) { return detail::math_1(x, std::sinh(x), true); }
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE double cosh(double x) { return detail::math_1(x, std::cosh(x), true); }
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE double tanh(double x) { return detail::math_1(x, std::tanh(x), false); }
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE double asinh(double x) { return detail::math_1(x, std::asinh(x), false); }
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE double acosh(double x) { return detail::math_1(x, std::acosh(x), false, "expected argument value not less than 1"); }
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE double atanh(double x) { return detail::math_1(x, std::atanh(x), false, "expected a number between -1 and 1"); }
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE double cbrt(double x) { return detail::math_1(x, std::cbrt(x), false); }
 inline double erf(double x) { return std::erf(x); }
 inline double erfc(double x) { return std::erfc(x); }
 inline double fabs(double x) { return std::fabs(x); }
@@ -116,56 +119,61 @@ inline double copysign(double x, double y) { return std::copysign(x, y); }
 
 // CPython's m_tgamma's errors: a pole (zero, a negative integer) or -inf is a domain error, a
 // finite argument whose result is infinite an overflow
-SNAKEHEAD_INLINE double gamma(double x)
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE double gamma(double x)
 {
+    expect_clear();
     if (std::isnan(x) || x == HUGE_VAL)
         return x;
     if (x == -HUGE_VAL || x == 0.0 || (x < 0.0 && x == std::floor(x))) [[unlikely]]
-        detail::domain_error_of("expected a noninteger or positive integer", x);
+        return detail::domain_error_of("expected a noninteger or positive integer", x), 0.0;
     const double r = std::tgamma(x);
     if (std::isinf(r)) [[unlikely]]
-        fault(FaultKind::OverflowError, "math range error");
+        return raise_kind(FaultKind::OverflowError, "math range error"), 0.0;
     return r;
 }
 
 // CPython's m_lgamma's errors: a pole is a domain error (an infinity gives inf), a finite
 // argument whose result is infinite an overflow
-SNAKEHEAD_INLINE double lgamma(double x)
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE double lgamma(double x)
 {
+    expect_clear();
     if (std::isnan(x))
         return x;
     if (std::isinf(x))
         return HUGE_VAL;
     if (x <= 0.0 && x == std::floor(x)) [[unlikely]]
-        detail::domain_error_of("expected a noninteger or positive integer", x);
+        return detail::domain_error_of("expected a noninteger or positive integer", x), 0.0;
     const double r = std::lgamma(x);
     if (std::isinf(r)) [[unlikely]]
-        fault(FaultKind::OverflowError, "math range error");
+        return raise_kind(FaultKind::OverflowError, "math range error"), 0.0;
     return r;
 }
 
-SNAKEHEAD_INLINE double fmod(double x, double y)
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE double fmod(double x, double y)
 {
+    expect_clear();
     if (std::isinf(y) && std::isfinite(x))   // fmod(x, ±inf) is x for a finite x
         return x;
     const double r = std::fmod(x, y);
     if (std::isnan(r) && !std::isnan(x) && !std::isnan(y)) [[unlikely]]
-        fault(FaultKind::ValueError, "math domain error");
+        return raise_kind(FaultKind::ValueError, "math domain error"), 0.0;
     return r;
 }
 
 // CPython's math_2 with m_remainder: a nan from numbers is a domain error
-SNAKEHEAD_INLINE double remainder(double x, double y)
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE double remainder(double x, double y)
 {
+    expect_clear();
     const double r = std::remainder(x, y);
     if (std::isnan(r) && !std::isnan(x) && !std::isnan(y)) [[unlikely]]
-        fault(FaultKind::ValueError, "math domain error");
+        return raise_kind(FaultKind::ValueError, "math domain error"), 0.0;
     return r;
 }
 
 // CPython's math_pow: IEEE's special values directly, finite ** finite through libm
-SNAKEHEAD_INLINE double pow(double x, double y)
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE double pow(double x, double y)
 {
+    expect_clear();
     if (!std::isfinite(x) || !std::isfinite(y)) {
         if (std::isnan(x))
             return y == 0.0 ? 1.0 : x;   // nan ** 0 is 1
@@ -193,28 +201,30 @@ SNAKEHEAD_INLINE double pow(double x, double y)
         // a nan: a negative number to a non-integer power; an infinity: zero to a negative power
         // (a domain error), or an overflow
         if (std::isnan(r) || x == 0.0)
-            fault(FaultKind::ValueError, "math domain error");
-        fault(FaultKind::OverflowError, "math range error");
+            return raise_kind(FaultKind::ValueError, "math domain error"), 0.0;
+        return raise_kind(FaultKind::OverflowError, "math range error"), 0.0;
     }
     return r;
 }
 
-SNAKEHEAD_INLINE double fma(double x, double y, double z)
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE double fma(double x, double y, double z)
 {
+    expect_clear();
     const double r = std::fma(x, y, z);
     if (!std::isfinite(r)) [[unlikely]] {
         if (std::isnan(r)) {
             if (!std::isnan(x) && !std::isnan(y) && !std::isnan(z))
-                fault(FaultKind::ValueError, "invalid operation in fma");
+                return raise_kind(FaultKind::ValueError, "invalid operation in fma"), 0.0;
         }
         else if (std::isfinite(x) && std::isfinite(y) && std::isfinite(z))
-            fault(FaultKind::OverflowError, "overflow in fma");
+            return raise_kind(FaultKind::OverflowError, "overflow in fma"), 0.0;
     }
     return r;
 }
 
-SNAKEHEAD_INLINE double ldexp(double x, Int i)
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE double ldexp(double x, Int i)
 {
+    expect_clear();
     const std::int64_t e = i.value();
     if (x == 0.0 || !std::isfinite(x))   // nans, zeros and infinities are themselves
         return x;
@@ -235,7 +245,7 @@ SNAKEHEAD_INLINE double ldexp(double x, Int i)
     }
 #endif
     if (std::isinf(r)) [[unlikely]]
-        fault(FaultKind::OverflowError, "math range error");
+        return raise_kind(FaultKind::OverflowError, "math range error"), 0.0;
     return r;
 }
 
@@ -275,9 +285,9 @@ inline double modf_integer(double x)
 }
 
 // floor(), ceil() and trunc() of a float: an int
-SNAKEHEAD_INLINE Int floor(double x) { return detail::whole(std::floor(x)); }
-SNAKEHEAD_INLINE Int ceil(double x) { return detail::whole(std::ceil(x)); }
-SNAKEHEAD_INLINE Int trunc(double x) { return detail::whole(std::trunc(x)); }
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int floor(double x) { return detail::whole(std::floor(x)); }
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int ceil(double x) { return detail::whole(std::ceil(x)); }
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int trunc(double x) { return detail::whole(std::trunc(x)); }
 
 inline bool isnan(double x) { return std::isnan(x); }
 inline bool isinf(double x) { return std::isinf(x); }
@@ -286,10 +296,11 @@ inline bool isfinite(double x) { return std::isfinite(x); }
 inline double nextafter(double x, double y) { return std::nextafter(x, y); }
 
 // nextafter(x, y, steps=n): CPython's, on the floats' bits
-SNAKEHEAD_INLINE double nextafter_steps(double x, double y, Int steps)
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE double nextafter_steps(double x, double y, Int steps)
 {
+    expect_clear();
     if (steps.value() < 0) [[unlikely]]
-        fault(FaultKind::ValueError, "steps must be a non-negative integer");
+        return raise_kind(FaultKind::ValueError, "steps must be a non-negative integer"), 0.0;
     return detail::nextafter_steps(x, y, static_cast<std::uint64_t>(steps.value()));
 }
 
@@ -320,35 +331,36 @@ void sleep_seconds(double seconds);
 
 // time.sleep(secs) of a float: CPython's errors, in its order: a nan length, a length whose
 // nanoseconds pass a 64-bit int (CPython's PyTime_t: about 292 years either way, infinities too),
-// a negative length. The OverflowError's text is CPython's (3.14, Linux and Windows alike).
-SNAKEHEAD_INLINE void sleep_float(double seconds)
+// a negative length, pending. The OverflowError's text is CPython's (3.14, Linux and Windows alike).
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE void sleep_float(double seconds)
 {
+    expect_clear();
     if (std::isnan(seconds)) [[unlikely]]
-        fault(FaultKind::ValueError, "Invalid value NaN (not a number)");
+        return raise_kind(FaultKind::ValueError, "Invalid value NaN (not a number)");
     const double ns = seconds * 1e9;
     if (!(ns >= -9223372036854775808.0 && ns < 9223372036854775808.0)) [[unlikely]]
-        fault(FaultKind::OverflowError, "timestamp out of range for platform time_t");
+        return raise_kind(FaultKind::OverflowError, "timestamp out of range for platform time_t");
     if (seconds < 0.0) [[unlikely]]
-        fault(FaultKind::ValueError, "sleep length must be non-negative");
+        return raise_kind(FaultKind::ValueError, "sleep length must be non-negative");
     sleep_seconds(seconds);
 }
 
 // time.sleep(secs) of an int: not through a float, whose text for an overflow differs. A count
 // of seconds whose nanoseconds pass a 64-bit int (past 9223372036 either way) is CPython's
 // OverflowError for an int, then a negative length is its ValueError.
-SNAKEHEAD_INLINE void sleep_int(Int seconds)
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE void sleep_int(Int seconds)
 {
+    expect_clear();
     const std::int64_t s = seconds.value();
     if (s > 9223372036 || s < -9223372036) [[unlikely]]
-        fault(FaultKind::OverflowError, "timestamp too large to convert to C PyTime_t");
+        return raise_kind(FaultKind::OverflowError, "timestamp too large to convert to C PyTime_t");
     if (s < 0) [[unlikely]]
-        fault(FaultKind::ValueError, "sleep length must be non-negative");
+        return raise_kind(FaultKind::ValueError, "sleep length must be non-negative");
     sleep_seconds(static_cast<double>(s));
 }
 
-// time.sleep(secs), declared `secs: int | float`, which lowers to std::variant<double, Int>: one function, so
-// a fault is reported at the caller's line
-SNAKEHEAD_INLINE void sleep(const std::variant<double, Int>& seconds)
+// time.sleep(secs), declared `secs: int | float`, which lowers to std::variant<double, Int>
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE void sleep(const std::variant<double, Int>& seconds)
 {
     if (std::holds_alternative<Int>(seconds))
         sleep_int(std::get<Int>(seconds));
@@ -379,14 +391,13 @@ SNAKEHEAD_EXPORT namespace snakehead {
 
 // int(s): Python's syntax (surrounding whitespace, a sign, underscores between digits);
 // ValueError otherwise, as CPython raises. A value beyond 64 bits is a ValueError too
-// (SPEC.md 8.1 item 20): CPython gives the larger int.
-// Inline: the fault is then reported at the caller's line.
+// (SPEC.md 8.1 item 20): CPython gives the larger int. The errors are pending, the result 0.
 namespace detail {
 // int(s) of a value beyond 64 bits: a catchable ValueError, worded as CPython's conversion
 // errors are (CPython gives the larger int; SPEC.md 8.1 item 20)
-[[noreturn]] SNAKEHEAD_INLINE void fault_int_too_big(const str& s)
+SNAKEHEAD_RAISES SNAKEHEAD_COLD inline void raise_int_too_big(const str& s)
 {
-    fault_built(FaultKind::ValueError, [&] {
+    raise_built(FaultKind::ValueError, [&] {
         std::string message = "int() result does not fit in 64 bits (Snakehead's int is 64-bit, SPEC.md 8.1): ";
         message += repr(s).view();
         return message;
@@ -394,53 +405,59 @@ namespace detail {
 }
 }  // namespace detail
 
-SNAKEHEAD_INLINE Int parse_int(const str& s)
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int parse_int(const str& s)
 {
+    expect_clear();
     std::int64_t value = 0;
     const int status = detail::parse_int(s.view(), value);
     if (status == 1) [[unlikely]] {
-        fault_built(FaultKind::ValueError, [&] {
+        raise_built(FaultKind::ValueError, [&] {
             std::string message = "invalid literal for int() with base 10: ";
             message += repr(s).view();
             return message;
         });
+        return 0;
     }
     if (status == 2) [[unlikely]]
-        detail::fault_int_too_big(s);
+        return detail::raise_int_too_big(s), Int{};
     return value;
 }
 
 // int(s, base): CPython's syntax for a base in 2..36, or 0 with a 0x/0o/0b prefix; ValueError
 // otherwise, with CPython's messages; a value beyond 64 bits a ValueError, as for int(s).
-SNAKEHEAD_INLINE Int parse_int_base(const str& s, Int base)
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int parse_int_base(const str& s, Int base)
 {
+    expect_clear();
     std::int64_t value = 0;
     const int status = detail::parse_int_base(s.view(), static_cast<int>(base.value()), value);
     if (status == 1) [[unlikely]] {
-        fault_built(FaultKind::ValueError, [&] {
+        raise_built(FaultKind::ValueError, [&] {
             std::string message = "invalid literal for int() with base ";
             message += std::to_string(base.value());
             message += ": ";
             message += repr(s).view();
             return message;
         });
+        return 0;
     }
     if (status == 2) [[unlikely]]
-        detail::fault_int_too_big(s);
+        return detail::raise_int_too_big(s), Int{};
     if (status == 3) [[unlikely]]
-        fault(FaultKind::ValueError, "int() base must be >= 2 and <= 36, or 0");
+        return raise_kind(FaultKind::ValueError, "int() base must be >= 2 and <= 36, or 0"), Int{};
     return value;
 }
 
 // int(f) for a float: toward zero; nan is a ValueError and an infinity an OverflowError, as
-// CPython raises them; a value beyond 64 bits is an int's overflow (a fault until C9).
-SNAKEHEAD_INLINE Int to_int(double f)
+// CPython raises them (pending, the result 0); a value beyond 64 bits is an int's overflow (a
+// fault until C9).
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int to_int(double f)
 {
+    expect_clear();
     if (!(f >= -9223372036854775808.0 && f < 9223372036854775808.0)) [[unlikely]] {
         if (std::isnan(f))
-            fault(FaultKind::ValueError, "cannot convert float NaN to integer");
+            return raise_kind(FaultKind::ValueError, "cannot convert float NaN to integer"), Int{};
         if (std::isinf(f))
-            fault(FaultKind::OverflowError, "cannot convert float infinity to integer");
+            return raise_kind(FaultKind::OverflowError, "cannot convert float infinity to integer"), Int{};
         fault_overflow();
     }
     return static_cast<std::int64_t>(f);

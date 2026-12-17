@@ -63,22 +63,22 @@ l 176 182
 188 56 try:
 191 57 classify(-1)
 l 189 193
-196 59 code = e.code
-198 60 if isinstance(code, str):
-199 61 print(code.upper())
-l 194 201
-202 56 try:
-203 62 flag = True
-204 63 try:
-208 64 sys.exit(flag)
-l 205 209
-211 66 print(len(e.args))
-l 210 212
-213 63 try:
-214 67 print("leaving")
-216 68 sys.exit(3)
-f 70 217 25 main
-220 72 main()
-227 73 print("not reached")
-f 221 228 1 <module>
-231 72 main()
+197 59 code = e.code
+200 60 if isinstance(code, str):
+201 61 print(code.upper())
+l 194 203
+204 56 try:
+205 62 flag = True
+206 63 try:
+210 64 sys.exit(flag)
+l 207 211
+213 66 print(len(e.args))
+l 212 214
+215 63 try:
+216 67 print("leaving")
+218 68 sys.exit(3)
+f 70 219 25 main
+222 72 main()
+229 73 print("not reached")
+f 223 230 1 <module>
+233 72 main()

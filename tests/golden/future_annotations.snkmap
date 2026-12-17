@@ -24,38 +24,38 @@ f 56 61 39 grew
 f 65 80 42 deepest
 108 26 todo: list[Node] = [self]
 109 27 while todo:
-114 28 n = todo.pop(0)
-120 29 todo = n.children + todo
-122 30 yield n
-c 99 135 25 Node_walk
-175 18 def add(self, value: int) -> Node:
-180 19 child = Node(value, self.tree)
-181 20 self.children.append(child)
-182 21 if self.tree is not None:
-183 22 self.tree.grew()
-186 23 return child
-f 176 187 18 add
-190 25 def walk(self) -> Iterator[Node]:
-f 191 196 25 walk
-199 50 def build(values: list[int]) -> Tree:
-204 51 tree = Tree(0)
-206 52 node: Node = tree.root
-207 53 for v in values:
-210 54 node = node.add(v) if v % 2 == 0 else tree.root.add(v)
-222 55 return tree
-f 200 223 50 build
-226 58 def total(tree: Tree) -> int:
-232 59 return sum(n.value for n in tree.root.walk())
-f 227 241 58 total
-244 62 def depth(node: "Node") -> int:
-249 63 d = 1
-250 64 for c in node.children:
-253 65 d = max(d, 1 + depth(c))
-257 66 return d
-f 245 258 62 depth
-261 69 def main() -> None:
-266 70 tree = build([4, 1, 6, 3, 8])
-269 71 print(tree.count, total(tree))
-274 72 print(tree.deepest().value, depth(tree.root))
-281 73 print([n.value for n in tree.root.walk()])
-f 262 290 69 main
+115 28 n = todo.pop(0)
+122 29 todo = n.children + todo
+124 30 yield n
+c 99 137 25 Node_walk
+178 18 def add(self, value: int) -> Node:
+183 19 child = Node(value, self.tree)
+184 20 self.children.append(child)
+185 21 if self.tree is not None:
+186 22 self.tree.grew()
+189 23 return child
+f 179 190 18 add
+193 25 def walk(self) -> Iterator[Node]:
+f 194 199 25 walk
+202 50 def build(values: list[int]) -> Tree:
+207 51 tree = Tree(0)
+209 52 node: Node = tree.root
+210 53 for v in values:
+213 54 node = node.add(v) if v % 2 == 0 else tree.root.add(v)
+225 55 return tree
+f 203 226 50 build
+229 58 def total(tree: Tree) -> int:
+235 59 return sum(n.value for n in tree.root.walk())
+f 230 244 58 total
+247 62 def depth(node: "Node") -> int:
+252 63 d = 1
+253 64 for c in node.children:
+256 65 d = max(d, 1 + depth(c))
+260 66 return d
+f 248 261 62 depth
+264 69 def main() -> None:
+269 70 tree = build([4, 1, 6, 3, 8])
+272 71 print(tree.count, total(tree))
+277 72 print(tree.deepest().value, depth(tree.root))
+284 73 print([n.value for n in tree.root.walk()])
+f 265 293 69 main

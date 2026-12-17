@@ -167,8 +167,10 @@ void main()
         snakehead::try_(
             [&] {
                 SNK_FRAME(void);
-                p = ::snk::init_raises_midway::build(name, size, seen);
+                // L53: p = build(name, size, seen)
+                Part* build_1 = ::snk::init_raises_midway::build(name, size, seen);
                 SNK_CHECK(53);
+                p = build_1;
                 snakehead::print("made", p->name, p->size, p->parts);
             },
             snakehead::except<Refused>([&](Refused* e) {

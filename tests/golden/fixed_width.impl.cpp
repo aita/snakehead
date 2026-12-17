@@ -147,7 +147,11 @@ std::uint16_t halve(std::uint16_t v)
     static constexpr snakehead::Function fn_{"halve", "fixed_width.py", 56};
     SNK_FRAME(std::uint16_t);
     SNK_ENTER();
-    return snakehead::fixed_floordiv<std::uint16_t>(v, static_cast<std::uint16_t>(2));
+    // L57: return u16(v // 2)
+    std::uint16_t fixed_floordiv_1{};
+    SNK_REQUIRE(snakehead::fixed_floordiv<std::uint16_t>(v, static_cast<std::uint16_t>(2), fixed_floordiv_1),
+                57);
+    return fixed_floordiv_1;
 }
 
 // L60: def big(n: int) -> i64:

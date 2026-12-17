@@ -459,11 +459,15 @@ void churn(snakehead::Int count)
             snakehead::try_(
                 [&] {
                     SNK_FRAME(void);
-                    p = snakehead::init(snakehead::make<Picky>(), i);
+                    // L144: p: Checked = Picky(i)
+                    Picky* picky_1 = snakehead::init(snakehead::make<Picky>(), i);
                     SNK_CHECK(144);
+                    p = picky_1;
                     if (snakehead::Int(i) % 5 == 0) {
-                        p = snakehead::init(snakehead::make<Lazy>(), i);
+                        // L146: p = Lazy(i)
+                        Lazy* lazy_1 = snakehead::init(snakehead::make<Lazy>(), i);
                         SNK_CHECK(146);
+                        p = lazy_1;
                     }
                     made += 1;
                     if (snakehead::Int(i) % 997 == 0) {

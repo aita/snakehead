@@ -242,6 +242,15 @@ SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_index_error();          // list index
 SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_zero_division();        // division by zero
 SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_recursion();            // maximum recursion depth exceeded
 SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_kind(FaultKind kind, const char* text);   // fault_class(kind)(text)
+SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_kind(FaultKind kind, const char* text, std::size_t size);
+// The same with a text built as a std::string (or anything with data() and size()) by build(),
+// on the cold path only: fault_built's returning form.
+template <class Build>
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE void raise_built(FaultKind kind, Build build)
+{
+    const auto text = build();
+    raise_kind(kind, text.data(), text.size());
+}
 // KeyError(key): args = (key,), the key itself (any.hpp boxes it: raise_key_error(box(k)))
 SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_key_error(const Any& key);
 

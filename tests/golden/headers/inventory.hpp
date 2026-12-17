@@ -251,7 +251,10 @@ template <class T> T pick(snakehead::list<T> xs, snakehead::Int i)
     static constexpr snakehead::Function fn_{"pick", "inventory.py", 55};
     SNK_FRAME(T);
     SNK_ENTER();
-    return xs[i % snakehead::len(xs)];
+    // L56: return xs[i % len(xs)]
+    snakehead::Int mod_1{};
+    SNK_REQUIRE(snakehead::mod(i, snakehead::len(xs), mod_1), 56);
+    return xs[mod_1];
 }
 
 // L59: @noalloc

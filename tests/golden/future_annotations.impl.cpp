@@ -111,12 +111,14 @@ bool Node_walk::snk_h_step(Node*& out)
                 state = -1;
                 return snakehead::raised_out(this);
             }
-            n = todo.pop(0);
+            // L28: n = todo.pop(0)
+            tmp_1 = todo.pop(0);
             if (snakehead::raised()) {
                 snakehead::tb_here(&fn_, 28);
                 state = -1;
                 return snakehead::raised_out(this);
             }
+            n = tmp_1;
             todo = n->children + todo;
             // L30: yield n
             out = n;
@@ -163,6 +165,7 @@ void Node_walk::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->self);
     snakehead::trace(t, this->todo);
     snakehead::trace(t, this->n);
+    snakehead::trace(t, this->tmp_1);
 }
 
 const snakehead::GcType Node_walk::gc_type{sizeof(Node_walk), &snakehead::trace_object<Node_walk>,

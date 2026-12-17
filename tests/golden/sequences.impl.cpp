@@ -373,17 +373,34 @@ void main()
     double snk_u_8 = snakehead::list_fsum(snk_h_comp_66_91, 0.0);
     snakehead::print(snk_u_6, snk_u_7, snk_u_8,
                      snakehead::list_sum(snakehead::list<snakehead::Int>{1, 2}, 10));
-    snakehead::print(snakehead::list_fsum(snakehead::list<double>{1e308, 1e308, -1e308}, 0.0),
-                     snakehead::list_fsum(snakehead::list<double>{snakehead::fpow(2.0, 53.0), 1.0, 1.0}, 0.0),
-                     snakehead::list_fsum(snakehead::list<double>{1.0, snakehead::fpow(2.0, 53.0), 1.0}, 0.0));
+    // L67: print(sum([1e308, 1e308, -1e308], 0.0), sum([2.0 ** 53, 1.0, 1.0], 0.0), sum([1.0, 2.0 ** 53, 1.0], 0.0))
+    double snk_u_9 = snakehead::list_fsum(snakehead::list<double>{1e308, 1e308, -1e308}, 0.0);
+    double fpow_1{};
+    SNK_REQUIRE(snakehead::fpow(2.0, 53.0, fpow_1), 67);
+    double snk_u_10 = snakehead::list_fsum(snakehead::list<double>{fpow_1, 1.0, 1.0}, 0.0);
+    double fpow_2{};
+    SNK_REQUIRE(snakehead::fpow(2.0, 53.0, fpow_2), 67);
+    snakehead::print(snk_u_9, snk_u_10,
+                     snakehead::list_fsum(snakehead::list<double>{1.0, fpow_2, 1.0}, 0.0));
     snakehead::Int k = 3;
-    snakehead::print(snakehead::ipow(snakehead::Int(2), k), snakehead::ipow(snakehead::Int(-3), k),
-                     snakehead::ipow(snakehead::Int(0), k),
-                     snakehead::ipow(snakehead::Int(7), k - 3),
-                     snakehead::ipow(snakehead::Int(1), k - 3));
+    // L69: print(2 ** k, (-3) ** k, 0 ** k, 7 ** (k - 3), 1 ** (k - 3))
+    snakehead::Int ipow_1{};
+    SNK_REQUIRE(snakehead::ipow(snakehead::Int(2), k, ipow_1), 69);
+    snakehead::Int ipow_2{};
+    SNK_REQUIRE(snakehead::ipow(snakehead::Int(-3), k, ipow_2), 69);
+    snakehead::Int ipow_3{};
+    SNK_REQUIRE(snakehead::ipow(snakehead::Int(0), k, ipow_3), 69);
+    snakehead::Int ipow_4{};
+    SNK_REQUIRE(snakehead::ipow(snakehead::Int(7), k - 3, ipow_4), 69);
+    snakehead::Int ipow_5{};
+    SNK_REQUIRE(snakehead::ipow(snakehead::Int(1), k - 3, ipow_5), 69);
+    snakehead::print(ipow_1, ipow_2, ipow_3, ipow_4, ipow_5);
     for (std::int64_t i = -1; i < 2; i++) {
         if (i >= 0) {
-            snakehead::print(snakehead::ipow(snakehead::Int(2), snakehead::Int(i)));
+            // L72: print(2 ** i)
+            snakehead::Int ipow_6{};
+            SNK_REQUIRE(snakehead::ipow(snakehead::Int(2), snakehead::Int(i), ipow_6), 72);
+            snakehead::print(ipow_6);
         }
     }
     snakehead::list<snakehead::Int> zs{5, 3};

@@ -532,8 +532,9 @@ and lexpr_checked fx sx ?text (e : expr) : C.stmt list * C.expr * ik =
       e.loc.line (pre = []) (if pre = [] then "no" else "some");
   r
 
-and lexpr_shape fx sx ?(text = false) (e : expr) : C.stmt list * C.expr * ik =
+and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * C.expr * ik =
   match e.e with
+  | Arith _ when (not raw) && Semantic.Effects.arith_tested e -> tested_arith fx sx e (lexpr_shape fx sx ~text ~raw:true e)
   | Comp (b, v) ->
     (* its loops come first, in Python's order with the operands around it (seq_k); its
        variables are declared in them *)
@@ -1137,6 +1138,32 @@ and lstore_fixed fx sx k (x : expr) =
       (pre @ pv @ [ C.s (C.Decl ("float", r, C.Eq (cast v))); C.s (C.If (beyond, overflow v, [])) ], C.Id r, KNone))
   | I8 | I16 | I32 | I64 | U8 | U16 | U32 | U64 ->
     internal "line %d: StoreFixed of %s (an integer width wraps: Builtins.fixed_cast gives WrapFixed)" x.loc.line (fixed_name k)
+
+(* An operation that may raise (Effects.arith_tested), as lowered plainly ([c], an operator or
+   a runtime function of two values): the runtime function that takes the result's place as its
+   last argument and says whether it failed (COMPILER.md "Exceptions", question 1, "The
+   forms"), into a temporary, tested at once (SNK_REQUIRE). *)
+and tested_arith fx sx (e : expr) ((pre, c, k) : C.stmt list * C.expr * ik) =
+  let f, args =
+    match c with
+    | C.Call (C.Id f, args) -> (f, args)
+    | C.Bin ("%", a, b) -> ("snakehead::mod", [ a; b ])   (* Int's operator% *)
+    | _ -> internal "line %d: an operation that may raise lowered as %s" e.loc.line (Cppgen.Emit.expr c) in
+  let base = match String.index_opt f '<' with Some i -> String.sub f 0 i | None -> f in   (* fixed_mod<T> *)
+  let base = match String.rindex_opt base ':' with Some i -> String.sub base (i + 1) (String.length base - i - 1) | None -> base in
+  let ty, k =
+    match base with
+    | "fixed_floordiv" | "fixed_mod" | "fixed_lshift" | "fixed_rshift" -> (cty e.ty, KNone)
+    | "ipow" | "lshift" | "rshift" | "lshift_masked" -> ("snakehead::Int", KInt)
+    | "truediv" | "div" | "fpow" | "param_truediv" -> ("double", KNone)
+    | "floordiv" | "mod" -> (
+      match e.ty with
+      | TInt -> ("snakehead::Int", KInt)
+      | TFloat | TFixed (F64 | F32) -> ("double", KNone)
+      | _ -> (cty e.ty, KNone))
+    | _ -> internal "line %d: %s, which says nothing of its failure" e.loc.line f in
+  let t = fresh_temp fx base in
+  (pre @ [ C.s (C.Decl (ty, t, C.Brace [])); require_stmt fx sx (C.Call (C.Id f, args @ [ C.Id t ])) ], C.Id t, k)
 
 and lexpr fx sx ?text (e : expr) : C.stmt list * C.expr =
   let pre, c, _ = lexpr_k fx sx ?text e in

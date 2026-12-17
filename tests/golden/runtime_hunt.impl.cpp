@@ -147,7 +147,11 @@ void float_pow()
     auto [b, two, half] = std::tuple<double, double, double>{10.0, 2.0, 0.5};
     snakehead::try_(
         [&] {
-            snakehead::print(snakehead::fpow(b, 10000.0));
+            SNK_FRAME(void);
+            // L16: print(b**10000.0)
+            double fpow_1{};
+            SNK_REQUIRE(snakehead::fpow(b, 10000.0, fpow_1), 16);
+            snakehead::print(fpow_1);
         },
         snakehead::except<snakehead::OverflowError>([&](snakehead::OverflowError* e) {
             snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)));
@@ -155,7 +159,11 @@ void float_pow()
     SNK_PASS
     snakehead::try_(
         [&] {
-            snakehead::print(snakehead::fpow(two, 1024.0));
+            SNK_FRAME(void);
+            // L20: print(two**1024.0)
+            double fpow_2{};
+            SNK_REQUIRE(snakehead::fpow(two, 1024.0, fpow_2), 20);
+            snakehead::print(fpow_2);
         },
         snakehead::except<snakehead::OverflowError>([&](snakehead::OverflowError* e) {
             snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)));
@@ -163,7 +171,11 @@ void float_pow()
     SNK_PASS
     snakehead::try_(
         [&] {
-            snakehead::print(snakehead::fpow(half, -2000.0));
+            SNK_FRAME(void);
+            // L24: print(half**-2000.0)
+            double fpow_3{};
+            SNK_REQUIRE(snakehead::fpow(half, -2000.0, fpow_3), 24);
+            snakehead::print(fpow_3);
         },
         snakehead::except<snakehead::OverflowError>([&](snakehead::OverflowError* e) {
             snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)));
@@ -172,13 +184,22 @@ void float_pow()
     snakehead::Int n = 10;
     snakehead::try_(
         [&] {
-            snakehead::print(snakehead::fpow(snakehead::to_float(n), 400.0));
+            SNK_FRAME(void);
+            // L29: print(n**400.0)
+            double fpow_4{};
+            SNK_REQUIRE(snakehead::fpow(snakehead::to_float(n), 400.0, fpow_4), 29);
+            snakehead::print(fpow_4);
         },
         snakehead::quiet(snakehead::except<snakehead::OverflowError>([&](snakehead::OverflowError*) {
             snakehead::print("OverflowError");
         })));
     SNK_PASS
-    snakehead::print(snakehead::fpow(two, 1023.0), snakehead::fpow(half, 1074.0));
+    // L32: print(two**1023.0, half**1074.0)
+    double fpow_5{};
+    SNK_REQUIRE(snakehead::fpow(two, 1023.0, fpow_5), 32);
+    double fpow_6{};
+    SNK_REQUIRE(snakehead::fpow(half, 1074.0, fpow_6), 32);
+    snakehead::print(fpow_5, fpow_6);
 }
 
 // L35: def dict_iteration() -> None:

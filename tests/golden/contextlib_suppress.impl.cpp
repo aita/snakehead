@@ -341,7 +341,11 @@ void main()
     snakehead::Int zero = snakehead::len(snakehead::sys::argv) - 1;
     snakehead::with_(snk_fn_, 81, snakehead::init(suppress_obj_7.make(),
                                                   snakehead::tuple_of<const snakehead::Descriptor*>{&snakehead::ZeroDivisionError::descriptor}), [&](void) {
-        snakehead::print(snakehead::floordiv(snakehead::Int(1), zero));
+        SNK_FRAME(void);
+        // L82: print(1 // zero)
+        snakehead::Int floordiv_1{};
+        SNK_REQUIRE(snakehead::floordiv(snakehead::Int(1), zero, floordiv_1), 82);
+        snakehead::print(floordiv_1);
     });
     SNK_PASS
     snakehead::with_(snakehead::init(suppress_obj_8.make(),

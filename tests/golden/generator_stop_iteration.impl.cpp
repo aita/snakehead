@@ -305,10 +305,14 @@ bool kept::snk_h_step(snakehead::Int& out)
             }
             snakehead::try_(
                 [&] {
-                    v = snakehead::next_or_stop(it);
-                    if (snakehead::raised()) {
-                        snakehead::tb_here(&fn_, 44);
-                        return;
+                    {
+                        // L44: v = next(it)
+                        snakehead::Int tmp_1 = snakehead::next_or_stop(it);
+                        if (snakehead::raised()) {
+                            snakehead::tb_here(&fn_, 44);
+                            return;
+                        }
+                        v = tmp_1;
                     }
                 },
                 snakehead::quiet(snakehead::except<snakehead::StopIteration>([&](snakehead::StopIteration*) {
@@ -396,10 +400,14 @@ bool counting::snk_h_step(snakehead::Int& out)
             }
             snakehead::try_(
                 [&] {
-                    v = c->step();
-                    if (snakehead::raised()) {
-                        snakehead::tb_here(&fn_, 54);
-                        return;
+                    {
+                        // L54: v = c.step()
+                        snakehead::Int step_1 = c->step();
+                        if (snakehead::raised()) {
+                            snakehead::tb_here(&fn_, 54);
+                            return;
+                        }
+                        v = step_1;
                     }
                 },
                 snakehead::quiet(snakehead::except<snakehead::StopIteration>([&](snakehead::StopIteration*) {

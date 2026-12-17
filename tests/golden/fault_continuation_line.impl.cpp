@@ -33,9 +33,15 @@ void main()
     snakehead::list<snakehead::Int> xs{1, 2, 3};
     snakehead::Int a = 1;
     snakehead::Int b = 2;
-    snakehead::print("start",
-            xs[2],
-            snakehead::floordiv(a, b));
+    // L16: print("start",
+    //            xs[2],
+    //            a // b)
+    snakehead::Int snk_u =
+            xs[2];
+    snakehead::Int floordiv_1{};
+    SNK_REQUIRE(snakehead::floordiv(a, b, floordiv_1), 18);
+    snakehead::print("start", snk_u,
+            floordiv_1);
     // L19: print(pick(xs,
     //                 2))
     snakehead::Int pick_1 = ::snk::fault_continuation_line::pick(xs, 2);

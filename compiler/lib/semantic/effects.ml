@@ -526,9 +526,24 @@ let small_repeat (a : expr) (b : expr) =
 
 let repeated_ty (t : ty) = match t with TStr | TBytes | TByteArray | TList _ -> true | _ -> false
 
+(* An arithmetic operation the lowering writes as a function whose own result says whether it
+   failed, tested where it is (SNK_REQUIRE, in a temporary): / // % ** << >> that may raise
+   (arith_raises), and (x << n) & mask with a count that may be negative; not one folded at
+   compile time. A divisor that is a constant other than zero keeps the operator, which has no
+   test to make (COMPILER.md "Exceptions", question 1, "The forms"). Lexpr and Cpp_shape.needs_pre
+   both read it. *)
+let arith_tested (e : expr) =
+  match e.e with
+  | Arith _ when e.ty = TInt && Types.const_value e <> None -> false   (* folded *)
+  | Arith (Syntax.Ast.BitAnd, a, b) when Types.masked_shift e a b <> None ->
+    let _, n, _ = Option.get (Types.masked_shift e a b) in
+    (match Types.const_value n with Some c -> Int64.compare c 0L < 0 | None -> true)
+  | Arith ((Syntax.Ast.Div | FloorDiv | Mod | Pow | LShift | RShift) as op, a, b) -> arith_raises op a.ty (Some b) <> []
+  | _ -> false
+
 (* What an expression's own operation raises (not its operands'): the classes of the runtime's
-   errors (SPEC.md 4.3), which jump to the innermost guard until the conversion (COMPILER.md
-   "Exceptions", question 1, step 3) and are caught there by class. *)
+   errors (SPEC.md 4.3), left pending where the operation is converted (COMPILER.md "Exceptions",
+   question 1, step 3), else jumping to the innermost guard, and caught there by class. *)
 let op_raises (e : expr) =
   let open Exceptions in
   match e.e with

@@ -331,8 +331,10 @@ snakehead::list<snakehead::str> _exception_only(snakehead::BaseException* exc)
     snakehead::try_(
         [&] {
             SNK_LIB_FRAME(void);
-            notes = snakehead::exception_notes(exc);
+            // L238: notes = exc.__notes__
+            snakehead::list<snakehead::str> tmp_1 = snakehead::exception_notes(exc);
             SNK_CHECK(238);
+            notes = tmp_1;
         },
         snakehead::quiet(snakehead::except<snakehead::AttributeError>([&](snakehead::AttributeError*) {
             notes = snakehead::list<snakehead::str>();
@@ -341,9 +343,9 @@ snakehead::list<snakehead::str> _exception_only(snakehead::BaseException* exc)
     for (snakehead::str note : notes) {
         // L242: for part in note.split("\n"):
         //           lines.append(part + "\n")
-        snakehead::list<snakehead::str> tmp_1 = note.split("\n");
+        snakehead::list<snakehead::str> tmp_2 = note.split("\n");
         SNK_CHECK(242);
-        for (snakehead::str part : tmp_1) {
+        for (snakehead::str part : tmp_2) {
             lines.append(part + "\n");
         }
     }

@@ -104,7 +104,8 @@ and store_needs_pre k (x : expr) =
 
 (* Whether the C++ of an expression inside another (the lowering's Lexpr.lexpr_k, which asserts
    that the two agree) needs statements before it: a comprehension's loops, a call that can
-   raise checked in a temporary, Color(v) and i32(x) checked where they are, operands that
+   raise checked in a temporary, an operation that may raise tested in one (Effects.arith_tested),
+   Color(v) and i32(x) checked where they are, operands that
    become temporaries to keep Python's order, a conditional or `and` whose later operands
    have statements of their own. *)
 and needs_pre (x : expr) =
@@ -124,6 +125,7 @@ and needs_pre (x : expr) =
   | Call (callee, args, order) ->
     args_need_pre callee args order || (Effects.callee_raises callee <> [] && x.ty <> TNone && not (Effects.call_cannot_raise callee args))
   | Arith _ when x.ty = TInt && Types.const_value x <> None -> false   (* folded, or literal operands *)
+  | Arith _ when Effects.arith_tested x -> true   (* tested in a temporary *)
   | Compare (op, a, _) when Effects.compare_raises op a <> [] -> true   (* tested in a temporary *)
   | Arith (_, a, b) | Compare (_, a, b) | Index (a, b) | Operator (_, _, _, a, b) -> seq_needs_pre [ a; b ]
   | Chain (xs, _) ->

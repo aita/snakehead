@@ -142,11 +142,16 @@ void floats(snakehead::Int n, snakehead::Int m)
     static constexpr snakehead::Function fn_{"floats", "int_comparisons.py", 62};
     SNK_FRAME(void);
     SNK_ENTER();
+    // L63: print(m == float(n), m > float(n), float(n) < m, float(n) == n, m != 2.0**53)
+    double fpow_1{};
+    SNK_REQUIRE(snakehead::fpow(2.0, 53.0, fpow_1), 63);
     snakehead::print(m == snakehead::to_float(n), m > snakehead::to_float(n),
-                     snakehead::to_float(n) < m, snakehead::to_float(n) == n,
-                     m != snakehead::fpow(2.0, 53.0));
-    snakehead::print(m >= 9007199254740992.0, 9007199254740992.0 >= m,
-                     n == snakehead::fpow(2.0, 53.0), -m < -9007199254740992.0);
+                     snakehead::to_float(n) < m, snakehead::to_float(n) == n, m != fpow_1);
+    // L64: print(m >= 9007199254740992.0, 9007199254740992.0 >= m, n == 2.0**53, -m < -9007199254740992.0)
+    double fpow_2{};
+    SNK_REQUIRE(snakehead::fpow(2.0, 53.0, fpow_2), 64);
+    snakehead::print(m >= 9007199254740992.0, 9007199254740992.0 >= m, n == fpow_2,
+                     -m < -9007199254740992.0);
     snakehead::Int big = std::int64_t{9223372036854775807};
     snakehead::print(big == 9.223372036854775807e18, big < 9.223372036854775807e18, big > 9.2e18);
     snakehead::print(snakehead::to_float(big) > big, big != snakehead::to_float(big),

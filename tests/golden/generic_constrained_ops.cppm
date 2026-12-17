@@ -26,7 +26,10 @@ template <class N> double ratio(N a, N b)
     static constexpr snakehead::Function fn_{"ratio", "generic_constrained_ops.py", 5};
     SNK_FRAME(double);
     SNK_ENTER();
-    return snakehead::param_truediv(a, b);
+    // L6: return a / b
+    double param_truediv_1{};
+    SNK_REQUIRE(snakehead::param_truediv(a, b, param_truediv_1), 6);
+    return param_truediv_1;
 }
 
 // L9: def split[N: (int, float)](a: N, b: N) -> tuple[N, N]:
@@ -35,7 +38,12 @@ template <class N> std::pair<N, N> split(N a, N b)
     static constexpr snakehead::Function fn_{"split", "generic_constrained_ops.py", 9};
     SNK_FRAME(std::pair<N, N>);
     SNK_ENTER();
-    return {snakehead::floordiv(a, b), snakehead::mod(a, b)};
+    // L10: return (a // b, a % b)
+    N floordiv_1{};
+    SNK_REQUIRE(snakehead::floordiv(a, b, floordiv_1), 10);
+    N mod_1{};
+    SNK_REQUIRE(snakehead::mod(a, b, mod_1), 10);
+    return {floordiv_1, mod_1};
 }
 
 // L13: def negated[N: (int, float)](a: N) -> N:
@@ -70,12 +78,21 @@ template <class N> double sum_ratio(N total, snakehead::list<N> xs)
     static constexpr snakehead::Function fn_{"sum_ratio", "generic_constrained_ops.py", 24};
     SNK_FRAME(double);
     SNK_ENTER();
-    N count = snakehead::floordiv(xs[0], xs[0]);
+    // L25: count = xs[0] // xs[0]
+    N floordiv_1{};
+    SNK_REQUIRE(snakehead::floordiv(xs[0], xs[0], floordiv_1), 25);
+    N count = floordiv_1;
     for (N _ : xs.slice(1, std::int64_t{9223372036854775807})) {
         SNK_SAFEPOINT(26);
-        count = count + snakehead::floordiv(xs[0], xs[0]);
+        // L27: count = count + xs[0] // xs[0]
+        N floordiv_2{};
+        SNK_REQUIRE(snakehead::floordiv(xs[0], xs[0], floordiv_2), 27);
+        count = count + floordiv_2;
     }
-    return snakehead::param_truediv(total, count);
+    // L28: return total / count
+    double param_truediv_1{};
+    SNK_REQUIRE(snakehead::param_truediv(total, count, param_truediv_1), 28);
+    return param_truediv_1;
 }
 
 // L31: def main() -> None:
