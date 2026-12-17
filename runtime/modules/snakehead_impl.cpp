@@ -75,6 +75,7 @@ module;
 module snakehead;
 
 #define SNAKEHEAD_IN_MODULE
+#include "../src/bigint.cpp"
 #include "../src/builtins.cpp"
 #include "../src/bytes.cpp"
 #include "../src/core.cpp"
