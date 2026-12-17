@@ -55,7 +55,7 @@ struct Packed : snakehead::Object {
 #endif
 inline constexpr snakehead::FieldType Packed_types_[] = {{snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
                                                          {snakehead::Kind::Float, 0, false, 0, nullptr, nullptr},
-                                                         {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr}};
+                                                         {snakehead::Kind::Fixed, 3, false, 0, nullptr, nullptr}};
 inline constexpr snakehead::Tag Packed_tags_[] = {{&snakehead::float_type, 0, 2.0, nullptr, 0}};
 inline constexpr snakehead::Member Packed_members_[] = {{0, snakehead::MemberKind::Field, 1039, &Packed_types_[0], static_cast<std::uint32_t>(offsetof(Packed, n) - snakehead::object_offset_of<Packed>), 0, 0, 0, 0, nullptr},
                                                         {2, snakehead::MemberKind::InitVar, 2048, &Packed_types_[1], 0, 0, 0, 0, 0, &Packed_tags_[0]},

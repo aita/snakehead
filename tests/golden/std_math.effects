@@ -59,13 +59,13 @@ isinf: noraise; noalloc
 isfinite: noraise; noalloc
 isclose: may raise ValueError; noalloc
 fsum: may raise ValueError, IndexError, OverflowError; may allocate: line 568 allocates a list
-factorial: may raise ValueError; noalloc
-gcd: may raise ZeroDivisionError; noalloc
+factorial: may raise ValueError; may allocate: line 641 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+gcd: may raise ZeroDivisionError; may allocate: line 653 makes an int that has no range (`a` has no range), which may be a big int, which allocates
 lcm: may raise ZeroDivisionError; may allocate: line 668 allocates the tuple of *args
-_bit_length: noraise; noalloc
-isqrt: may raise ValueError, ZeroDivisionError; noalloc
-comb: may raise ValueError, MemoryError, IndexError, ZeroDivisionError; may allocate: line 723 allocates a list
-perm: may raise ValueError; noalloc
+_bit_length: noraise; may allocate: line 677 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+isqrt: may raise ValueError, ZeroDivisionError; may allocate: line 688 calls _bit_length, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 677)
+comb: may raise ValueError, MemoryError, IndexError, ZeroDivisionError; may allocate: line 718 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+perm: may raise ValueError; may allocate: line 763 calls factorial, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 641)
 $init: may raise ValueError; noalloc
 [std_math.py]
 show: noraise; may allocate: line 10 allocates a str
@@ -74,7 +74,7 @@ trigonometry: may raise ValueError, OverflowError, IndexError; may allocate: lin
 special: may raise ValueError, OverflowError; may allocate: line 35 calls show, which allocates a str (line 10)
 parts: may raise ValueError, OverflowError; noalloc
 sums: may raise ValueError, IndexError, OverflowError, ZeroDivisionError; may allocate: line 58 allocates a list
-integers: may raise ValueError, ZeroDivisionError, MemoryError, IndexError; may allocate: line 67 allocates the tuple of *args
+integers: may raise ValueError, ZeroDivisionError, MemoryError, IndexError; may allocate: line 66 calls factorial, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 641)
 arguments: may raise ValueError, IndexError, OverflowError, MemoryError, ZeroDivisionError; may allocate: line 76 allocates a list
 values: may raise ValueError, OverflowError; may allocate: line 93 makes a function value, which allocates
 main: may raise ValueError, OverflowError, ZeroDivisionError, IndexError, MemoryError; may allocate: line 98 calls powers, which calls show, which allocates a str (line 10)

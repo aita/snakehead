@@ -187,6 +187,7 @@ struct lambda_closure_2 {
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
     snakehead::trace(snk_h_tracer, late);
+    snakehead::trace(snk_h_tracer, n);
     snakehead::trace(snk_h_tracer, shapes);
     snakehead::trace(snk_h_tracer, maybe);
     snakehead::trace(snk_h_tracer, none_first);

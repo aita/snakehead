@@ -5,24 +5,24 @@ factorial: may raise KeyError; may allocate: line 45 makes a function value, whi
 fib_memo: may raise KeyError; may allocate: line 53 allocates a dict
 greet_all: may raise MemoryError, OverflowError; may allocate: line 67 makes a function value, which allocates
 Button.__init__: noraise; may allocate: line 82 makes a function value, which allocates
-Button.click: noraise; may allocate: line 86 calls a function value, which may do anything
+Button.click: noraise; may allocate: line 85 makes an int that has no range (`self.clicks` is a field of plain int), which may be a big int, which allocates
 Vec.scaler: noraise; may allocate: line 95 makes a function value, which allocates
 Vec.dot: noraise; noalloc
 Account.__init__: noraise; noalloc
-Account.deposit: noraise; noalloc
-Savings.deposit: noraise; noalloc
+Account.deposit: noraise; may allocate: line 107 makes an int that has no range (`self.balance` is a field of plain int), which may be a big int, which allocates
+Savings.deposit: noraise; may allocate: line 113 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
 apply_twice: may raise KeyError; may allocate: line 118 calls a function value, which may do anything
 main: may raise KeyError, MemoryError, OverflowError, IndexError; may allocate: line 123 calls make_counter, which makes a function value, which allocates (line 13)
 assigned_inside: noraise; may allocate: line 169 makes a function value, which allocates
-bump (line 13): noraise; noalloc
+bump (line 13): noraise; may allocate: line 15 makes an int that has no range (`count` is shared with a closure that assigns it), which may be a big int, which allocates
 peek (line 18): noraise; noalloc
 add (line 26): noraise; may allocate: line 29 allocates a str
-lambda (line 38): noraise; noalloc
-fact (line 45): may raise KeyError; may allocate: line 48 calls a function value, which may do anything
-fib (line 55): may raise KeyError; may allocate: line 60 calls a function value, which may do anything
+lambda (line 38): noraise; may allocate: line 38 makes an int that has no range (`x` is shared with a closure that assigns it), which may be a big int, which allocates
+fact (line 45): may raise KeyError; may allocate: line 48 makes an int that has no range (`k` is a parameter of plain int), which may be a big int, which allocates
+fib (line 55): may raise KeyError; may allocate: line 60 makes an int that has no range (`k` is a parameter of plain int), which may be a big int, which allocates
 greet (line 67): may raise MemoryError, OverflowError; may allocate: line 68 allocates a str
 remember (line 148): noraise; may allocate: line 149 appends to a list, which can allocate
-add_seen (line 154): noraise; noalloc
+add_seen (line 154): noraise; may allocate: line 157 makes an int that has no range (`total` is shared with a closure that assigns it), which may be a big int, which allocates
 setk (line 169): noraise; noalloc
 deep (line 174): noraise; noalloc
 outer (line 173): noraise; may allocate: line 174 makes a function value, which allocates

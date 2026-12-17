@@ -91,7 +91,7 @@ void Tag::init_(snakehead::str name, snakehead::str color, snakehead::Int uses)
 {
     this->name = snakehead::shaded(name);
     this->color = snakehead::shaded(color);
-    this->uses = uses;
+    this->uses = snakehead::shaded(uses);
 }
 
 // (the __repr__ @dataclass generates)
@@ -124,8 +124,8 @@ const snakehead::Descriptor Tag::descriptor{"Tag", nullptr, &Tag::gc_type, "__ma
 // (the __init__ @dataclass generates)
 void Version::init_(snakehead::Int major, snakehead::Int minor, snakehead::str label)
 {
-    this->major = major;
-    this->minor = minor;
+    this->major = snakehead::shaded(major);
+    this->minor = snakehead::shaded(minor);
     this->label = snakehead::shaded(label);
 }
 
@@ -361,7 +361,7 @@ const snakehead::Descriptor Stamp::descriptor{"Stamp", nullptr, nullptr, "__main
 // (the __init__ @dataclass generates)
 void Handle::init_(snakehead::Int n)
 {
-    this->n = n;
+    this->n = snakehead::shaded(n);
 }
 
 void Handle::trace_fields(snakehead::Tracer& t) const

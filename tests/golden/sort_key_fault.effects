@@ -1,9 +1,9 @@
 k: may raise E; noalloc
-k2: may raise ZeroDivisionError; noalloc
+k2: may raise ZeroDivisionError; may allocate: line 16 makes an int that has no range (`v` is a parameter of plain int), which may be a big int, which allocates
 main: may raise ZeroDivisionError, IndexError, ValueError, E; may allocate: line 20 allocates a list
 $init: may raise ZeroDivisionError, IndexError, ValueError, E; may allocate: line 57 calls main, which allocates a list (line 20)
 $start: may raise ZeroDivisionError, IndexError, ValueError, E; may allocate: line 57 calls $init, which calls main, which allocates a list (line 20)
 lambda (line 32): may raise IndexError; may allocate: line 32 allocates a list
 lambda (line 37): may raise ZeroDivisionError; may allocate: line 37 allocates a str
-lambda (line 44): noraise; noalloc
-lambda (line 46): noraise; noalloc
+lambda (line 44): noraise; may allocate: line 44 makes an int that has no range (`v` is a parameter of plain int), which may be a big int, which allocates
+lambda (line 46): noraise; may allocate: line 46 makes an int that has no range (`v` is a parameter of plain int), which may be a big int, which allocates

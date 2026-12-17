@@ -41,15 +41,19 @@ public:
     {
         if (holds_object())
             t.mark(p_);
+        else if (kind() == Kind::Int)
+            trace(t, i_);   // a big int's Big
     }
 
-    static inline Any of_int(std::int64_t v)
+    static inline Any of_int(Int v)
     {
         Any a;
         a.type_ = &int_type;
         a.i_ = v;
         return a;
     }
+    static inline Any of_int(std::int64_t v) { return of_int(Int(v)); }
+    static inline Any of_int(int v) { return of_int(Int(v)); }
     static inline Any of_float(double v)
     {
         Any a;
@@ -73,7 +77,7 @@ public:
         return a;
     }
 
-    inline std::int64_t int_value() const { return i_; }
+    inline Int int_value() const { return i_; }
     inline double float_value() const { return f_; }
     inline bool bool_value() const { return b_; }
 
@@ -86,7 +90,7 @@ private:
 
     const Descriptor* type_ = nullptr;
     union {
-        std::int64_t i_ = 0;
+        Int i_ = Int();
         double f_;
         bool b_;
         Object* p_;
@@ -95,7 +99,7 @@ private:
 
 // -- boxing -----------------------------------------------------------------------------
 
-inline Any box(Int v) { return Any::of_int(v.value()); }
+inline Any box(Int v) { return Any::of_int(v); }
 inline Any box(double v) { return Any::of_float(v); }
 inline Any box(bool v) { return Any::of_bool(v); }
 inline Any box(std::monostate) { return Any(); }   // a union's None

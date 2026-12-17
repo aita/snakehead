@@ -1,6 +1,6 @@
-Packed.__post_init__: may raise ValueError, OverflowError; noalloc
-Packed.bump: noraise; noalloc
-Plain.__post_init__: noraise; noalloc
+Packed.__post_init__: may raise ValueError, OverflowError; may allocate: line 19 makes an int that has no range (`int(scale)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+Packed.bump: noraise; may allocate: line 22 makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates
+Plain.__post_init__: noraise; may allocate: line 33 makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates
 Label.show: noraise; noalloc
 report: noraise; may allocate: line 54 allocates a str
 text: may raise TypeError, AttributeError; may allocate: line 59 allocates a str

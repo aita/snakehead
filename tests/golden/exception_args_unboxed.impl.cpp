@@ -42,7 +42,7 @@ void ParseError::init_(const Pos& pos, snakehead::list<snakehead::str> expected)
     static constexpr snakehead::Function fn_{"__init__", "exception_args_unboxed.py", 20};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->pos = pos;
+    this->pos = snakehead::shaded(pos);
     this->expected = snakehead::shaded(expected);
 }
 

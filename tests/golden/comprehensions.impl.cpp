@@ -32,7 +32,7 @@ const snakehead::Descriptor Bad::descriptor{"Bad", &snakehead::Exception::descri
 // (the __init__ @dataclass generates)
 void P::init_(snakehead::Int x)
 {
-    this->x = x;
+    this->x = snakehead::shaded(x);
 }
 
 void P::trace_fields(snakehead::Tracer& t) const

@@ -1,6 +1,8 @@
 """The claims @noalloc and @noraise (SPEC.md 4.5), and typing's @final and @override.
 @noalloc code allocates nothing on the paths that do not raise: an operation that
-raises is allowed, and the last call indexes past the end of a list (IndexError).
+raises is allowed, and the last call indexes past the end of a list (IndexError). An int
+operation is allowed where its range is inside the small range (docs/design/integers.md 2.7):
+a plain int's sum may be a big int, which allocates.
 @noraise code lets no exception out but RecursionError: what may raise is caught."""
 from dataclasses import dataclass
 from typing import final, override
@@ -30,7 +32,9 @@ class Body:
     @noraise
     def step(self, dt: float) -> None:
         self.pos = self.pos + self.vel.scaled(dt)
-        self.steps += 1
+        n = self.steps
+        if 0 <= n < 1000000:
+            self.steps = n + 1
 
     @final
     def speed(self) -> float:
@@ -58,14 +62,13 @@ def clamp(v: float, lo: float, hi: float) -> float:
 
 
 @noalloc
-def total(xs: list[int], n: int) -> int:
+def peak(xs: list[int], n: int) -> int:
     s = 0
     for i in range(n):
-        s += xs[i]
+        s = max(s, xs[i])
     return s
 
 
-@noalloc
 @noraise
 def fib(n: int) -> int:
     if n < 2:
@@ -77,8 +80,8 @@ def fib(n: int) -> int:
 def count_in(d: dict[str, int], keys: list[str]) -> int:
     found = 0
     for k in keys:
-        if k in d:
-            found += d[k]
+        if k in d and d[k] > 0:
+            found += 1
     return found
 
 
@@ -97,7 +100,7 @@ def count_safe(d: dict[str, int], keys: list[str]) -> int:
 @noraise
 def at(xs: list[int], i: int) -> int:
     try:
-        return total(xs, i)
+        return peak(xs, i)
     except IndexError:
         return -1
 
@@ -115,8 +118,8 @@ def main() -> None:
     r = Rock(Vec(1.0, 1.0), Vec(-2.0, 0.5))
     print(r.label(), r.speed(), b.label())
     xs = [1, 2, 3]
-    print(total(xs, 3))
-    print(total(xs, 4))
+    print(peak(xs, 3))
+    print(peak(xs, 4))
 
 
 if __name__ == "__main__":

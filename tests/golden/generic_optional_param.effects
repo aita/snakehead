@@ -1,6 +1,6 @@
 Box.__init__: noraise; noalloc
 Node.__init__: noraise; noalloc
-Node.total: noraise; noalloc
+Node.total: noraise; may allocate: line 19 makes an int that has no range (`n` has no range), which may be a big int, which allocates
 Holder.__init__: noraise; noalloc
 get: noraise; noalloc
 main: may raise AttributeError; may allocate: line 37 allocates a Node object (it escapes: passed to Node(), which keeps it at line 37)

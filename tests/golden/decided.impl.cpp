@@ -24,7 +24,7 @@ namespace snk::decided {
 // (the __init__ @dataclass generates)
 void Leaf::init_(snakehead::Int v)
 {
-    this->v = v;
+    this->v = snakehead::shaded(v);
 }
 
 void Leaf::trace_fields(snakehead::Tracer& t) const
@@ -89,9 +89,16 @@ snakehead::Int Box::fill(snakehead::Int n)
                     35);
         (*std::get_if<0>(&kids)).append(-1);
     }
-    for (std::int64_t i = 0; i < n; ) {
+    // L36: for i in range(n):
+    //          self.kids.append(i)
+    snakehead::Int i_from_1 = snakehead::Int(0);
+    snakehead::Int i_to_1 = n;
+    std::int64_t i_a_1 = 0;
+    std::int64_t i_b_1 = 0;
+    snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr);
+    for (std::int64_t i = i_a_1; i < i_b_1; ) {
         SNK_SAFEPOINT(36);
-        const std::int64_t i_end_1 = snakehead::range_block_end(i, n.value(), 1);
+        const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
         for (; i < i_end_1; i++) {
             // L37: self.kids.append(i)
             SNK_REQUIRE(snakehead::holds_member<0>(kids, "field 'kids' of 'Box'", "list", "list|NoneType"),
@@ -183,7 +190,7 @@ const snakehead::Descriptor Box::descriptor{"Box", nullptr, &Box::gc_type, "__ma
 // (the __init__ @dataclass generates)
 void Tree::init_(snakehead::Int v, Tree* parent)
 {
-    this->v = v;
+    this->v = snakehead::shaded(v);
     this->parent = parent;
 }
 

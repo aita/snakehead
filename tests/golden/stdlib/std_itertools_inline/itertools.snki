@@ -2,7 +2,7 @@ snakehead-interface 1
 module itertools (../../stdlib/itertools.py)
 imports 
 def _as_tuple[T](items: tuple[T, ...]) -> tuple[T, ...]: noalloc; escapes items
-def count(start: int, step: int) -> Iterator[int]: generator; noalloc; escapes start, step
+def count(start: int, step: int) -> Iterator[int]: generator; may allocate; escapes start, step
 def batched[T](iterable: Iterator[T], n: int, strict: bool) -> Iterator[tuple[T, ...]]: may raise ValueError; may allocate; escapes iterable, n, strict
 def _batched[T](it: Iterator[T], n: int, strict: bool) -> Iterator[tuple[T, ...]]: generator; may raise ValueError, IndexError, RecursionError, MemoryError, OverflowError; may allocate; escapes it, n, strict
 def islice[T](iterable: Iterator[T], args: tuple[int | None, ...]) -> Iterator[T]: may raise TypeError, IndexError, ValueError; may allocate; escapes iterable
@@ -14,4 +14,4 @@ def _permutations[T](pool: list[T], r: int) -> Iterator[tuple[T, ...]]: generato
 def combinations[T](iterable: Iterator[T], r: int) -> Iterator[tuple[T, ...]]: may raise ValueError, IndexError, RecursionError, MemoryError, OverflowError; may allocate; escapes r
 def _combinations[T](pool: list[T], r: int) -> Iterator[tuple[T, ...]]: generator; may raise IndexError; may allocate; escapes pool, r
 def starmap[A, B, R](function: Callable[[A, B], R], iterable: Iterator[tuple[A, B]]) -> Iterator[R]: generator; may raise ValueError, IndexError, RecursionError, MemoryError, OverflowError; may allocate; escapes function, iterable
-cpp-interface 7defe8a8eecd053770292b9a9651fa41
+cpp-interface abdf8c9812582b7bc5aeff87aff7031e

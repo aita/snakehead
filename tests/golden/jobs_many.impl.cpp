@@ -27,7 +27,7 @@ void Odd::init_(snakehead::Int n)
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::set_exception_args(this, snakehead::box(snakehead::format("odd ", n)));
-    this->n = n;
+    this->n = snakehead::shaded(n);
 }
 
 void Odd::trace_fields(snakehead::Tracer& t) const
@@ -74,10 +74,18 @@ snakehead::list<snakehead::list<snakehead::str>> grid(snakehead::Int n)
     SNK_FRAME(snakehead::list<snakehead::list<snakehead::str>>);
     SNK_ENTER();
     snakehead::list<snakehead::list<snakehead::str>> snk_h_comp_24_11;
-    for (std::int64_t snk_h_v_i_24_11 = 0; snk_h_v_i_24_11 < n; ) {
+    // L24: [[str(i), str(i * i)] for i in range(n)]
+    snakehead::Int snk_h_v_i_24_11_from_1 = snakehead::Int(0);
+    snakehead::Int snk_h_v_i_24_11_to_1 = n;
+    std::int64_t snk_h_v_i_24_11_a_1 = 0;
+    std::int64_t snk_h_v_i_24_11_b_1 = 0;
+    snakehead::range_bounds(snk_h_v_i_24_11_from_1, snk_h_v_i_24_11_to_1, 1, snk_h_v_i_24_11_a_1,
+                            snk_h_v_i_24_11_b_1, nullptr);
+    for (std::int64_t snk_h_v_i_24_11 = snk_h_v_i_24_11_a_1; snk_h_v_i_24_11 < snk_h_v_i_24_11_b_1; ) {
         SNK_SAFEPOINT(24);
         const std::int64_t snk_h_v_i_24_11_end_1 = snakehead::range_block_end(snk_h_v_i_24_11,
-                                                                              n.value(), 1);
+                                                                              snk_h_v_i_24_11_b_1,
+                                                                              1);
         for (; snk_h_v_i_24_11 < snk_h_v_i_24_11_end_1; snk_h_v_i_24_11++) {
             snk_h_comp_24_11.append(snakehead::list<snakehead::str>{snakehead::to_str(snakehead::Int(snk_h_v_i_24_11)),
                                                                     snakehead::to_str(snakehead::Int(snk_h_v_i_24_11) * snakehead::Int(snk_h_v_i_24_11))});

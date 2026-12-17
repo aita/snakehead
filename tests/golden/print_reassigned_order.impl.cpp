@@ -24,7 +24,7 @@ void P::init_(snakehead::Int n)
     static constexpr snakehead::Function fn_{"__init__", "print_reassigned_order.py", 8};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->n = n;
+    this->n = snakehead::shaded(n);
 }
 
 // L11: def __str__(self) -> str:
@@ -60,7 +60,7 @@ P* bump()
     SNK_CHECK(21);
     ::snk::print_reassigned_order::p = snakehead::shaded(p_1);
     SNK_CHECK(21);
-    ::snk::print_reassigned_order::n = ::snk::print_reassigned_order::n + 1;
+    ::snk::print_reassigned_order::n = snakehead::shaded(::snk::print_reassigned_order::n + 1);
     return ::snk::print_reassigned_order::p;
 }
 

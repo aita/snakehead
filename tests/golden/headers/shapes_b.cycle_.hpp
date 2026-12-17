@@ -49,6 +49,7 @@ snakehead::Int total_area();
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
     snakehead::trace(snk_h_tracer, registry);
+    snakehead::trace(snk_h_tracer, count);
 }
 
 // shapes_a.py's top, which the initialisation runs.

@@ -1,6 +1,6 @@
 opt: noraise; noalloc
 lst: may raise IndexError; noalloc
-maybe: noraise; noalloc
+maybe: noraise; may allocate: line 22 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
 first: noraise; noalloc
 later: noraise; noalloc
 is_or_s: noraise; noalloc
@@ -8,4 +8,4 @@ is_s_or_none: noraise; noalloc
 Node.__init__: noraise; noalloc
 maybe_node: noraise; may allocate: line 57 allocates a Node object (it escapes: returned at line 57)
 node_text: noraise; may allocate: line 64 allocates a str
-main: may raise IndexError; may allocate: line 72 allocates a list
+main: may raise IndexError; may allocate: line 71 calls maybe, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 22)

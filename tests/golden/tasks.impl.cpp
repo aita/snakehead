@@ -37,7 +37,7 @@ void Oops::init_(snakehead::Int code)
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::set_exception_args(this);
-    this->code = code;
+    this->code = snakehead::shaded(code);
 }
 
 void Oops::trace_fields(snakehead::Tracer& t) const
@@ -145,7 +145,7 @@ void Lost::init_(snakehead::Int code)
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::set_exception_args(this);
-    this->code = code;
+    this->code = snakehead::shaded(code);
 }
 
 void Lost::trace_fields(snakehead::Tracer& t) const
@@ -454,7 +454,15 @@ bool Counter_tick::snk_h_step(snakehead::Awaitable*& out)
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
-        for (_ = 0; _ < n; _++) {
+        // L43: for _ in range(n):
+        //          woke = await sleep(1)
+        //          self.ticks.append(woke)
+        _from_1 = snakehead::Int(0);
+        _to_1 = n;
+        _a_1 = 0;
+        _b_1 = 0;
+        snakehead::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr);
+        for (_ = _a_1; _ < _b_1; _++) {
             if (!SNK_POLL()) {
                 state = -1;
                 return snakehead::raised_out(this);
@@ -524,6 +532,10 @@ void Counter_tick::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->n);
     snakehead::trace(t, this->_);
     snakehead::trace(t, this->woke);
+    snakehead::trace(t, this->_from_1);
+    snakehead::trace(t, this->_to_1);
+    snakehead::trace(t, this->_a_1);
+    snakehead::trace(t, this->_b_1);
     snakehead::trace(t, this->sleep_1);
     snakehead::trace(t, this->awaiting_1);
 }
@@ -2461,7 +2473,7 @@ bool scorer::snk_h_step(snakehead::Awaitable*& out)
         }
         awaited_4 = awaiting_2->result();
         current_1 += awaited_4;
-        sc->points = current_1;
+        sc->points = snakehead::shaded(current_1);
         // L211: print("scorer points", sc.points, sc.log, frame())
         snk_u = sc->points;
         snk_u_1 = sc->log;

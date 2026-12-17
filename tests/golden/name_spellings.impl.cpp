@@ -27,8 +27,8 @@ namespace snk::name_spellings {
 // (the __init__ @dataclass generates)
 void Shape_::init_(snakehead::Int type_, snakehead::Int _side)
 {
-    this->type_ = type_;
-    this->_side = _side;
+    this->type_ = snakehead::shaded(type_);
+    this->_side = snakehead::shaded(_side);
 }
 
 // (the __repr__ @dataclass generates)

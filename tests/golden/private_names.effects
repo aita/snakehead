@@ -1,15 +1,15 @@
 P.__init__: noraise; noalloc
-P.get: noraise; noalloc
+P.get: noraise; may allocate: line 15 makes an int that has no range (`self.__priv` is a field of plain int), which may be a big int, which allocates
 P._P__helper: noraise; noalloc
 P.__repr__: noraise; may allocate: line 21 allocates a str
 P.count: noraise; noalloc
 Q.__init__: noraise; noalloc
 Q.get2: noraise; noalloc
 Q._Q__helper: noraise; noalloc
-Q.peek: noraise; noalloc
+Q.peek: noraise; may allocate: line 40 makes an int that has no range (`other.__priv` is a field of plain int), which may be a big int, which allocates
 _Under.__init__: noraise; noalloc
 _Under.x: noraise; noalloc
-D.total: noraise; noalloc
-run: noraise; may allocate: line 63 allocates a str
+D.total: noraise; may allocate: line 57 makes an int that has no range (`self.__a` is a field of plain int), which may be a big int, which allocates
+run: noraise; may allocate: line 62 calls P.get, which makes an int that has no range (`self.__priv` is a field of plain int), which may be a big int, which allocates (line 15)
 $init: noraise; may allocate: line 70 calls run, which allocates a str (line 63)
 $start: noraise; may allocate: line 70 calls $init, which calls run, which allocates a str (line 63)

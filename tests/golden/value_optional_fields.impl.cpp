@@ -44,8 +44,8 @@ const snakehead::Descriptor Reg::descriptor{"Reg", nullptr, nullptr, "__main__",
 // (the __init__ @dataclass generates)
 void Mem::init_(std::variant<Reg, std::monostate> base, snakehead::Int disp)
 {
-    this->base = base;
-    this->disp = disp;
+    this->base = snakehead::shaded(base);
+    this->disp = snakehead::shaded(disp);
 }
 
 // (the __repr__ @dataclass generates)
@@ -86,7 +86,7 @@ const snakehead::Descriptor Mem::descriptor{"Mem", nullptr, &Mem::gc_type, "__ma
 // (the __init__ @dataclass generates)
 void Slot::init_(std::variant<Reg, std::monostate> reg)
 {
-    this->reg = reg;
+    this->reg = snakehead::shaded(reg);
 }
 
 // (the __repr__ @dataclass generates)
@@ -165,7 +165,7 @@ void main()
     bool snk_h_print_arg1_45_4 = s->reg.index() == 1;
     snakehead::str snk_h_print_text0_45_4 = s->str_();
     snakehead::print(snk_h_print_text0_45_4, snk_h_print_arg1_45_4);
-    s->reg = std::variant<Reg, std::monostate>{std::in_place_index<0>, Reg{7}};
+    s->reg = snakehead::shaded(std::variant<Reg, std::monostate>{std::in_place_index<0>, Reg{7}});
     snakehead::print(s->str_());
 }
 

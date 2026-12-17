@@ -35,7 +35,7 @@ Pair::Pair()
 void Pair::init_(snakehead::Int x, snakehead::str y)
 {
     this->fields_order_.mark_each({0, 1});
-    snakehead::set_field(this, &Pair::x, &Pair::fields_set_, 0) = x;
+    snakehead::set_field(this, &Pair::x, &Pair::fields_set_, 0) = snakehead::shaded(x);
     snakehead::set_field(this, &Pair::y, &Pair::fields_set_, 1) = snakehead::shaded(y);
 }
 
@@ -111,9 +111,9 @@ Point::Point()
 void Point::init_(snakehead::Int x, snakehead::Int y, snakehead::Int tags)
 {
     this->fields_order_.mark_each({0, 2, 3});
-    snakehead::set_field(this, &Point::x, &Point::fields_set_, 0) = x;
-    snakehead::set_field(this, &Point::y, &Point::fields_set_, 2) = y;
-    snakehead::set_field(this, &Point::tags, &Point::fields_set_, 3) = tags;
+    snakehead::set_field(this, &Point::x, &Point::fields_set_, 0) = snakehead::shaded(x);
+    snakehead::set_field(this, &Point::y, &Point::fields_set_, 2) = snakehead::shaded(y);
+    snakehead::set_field(this, &Point::tags, &Point::fields_set_, 3) = snakehead::shaded(tags);
     post_init_();
 }
 

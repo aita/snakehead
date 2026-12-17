@@ -727,17 +727,23 @@ let declare_constants menv ~const mod_name (ordered : A.stmt list) =
           | TStr, Some s -> mk (Str s) TStr x.loc
           | TStr, None -> error x.loc "a str constant must be a literal, or literals and str constants joined by +"
           | _ -> x in
+        (* with big integers, a constant folds exactly: one past 64 bits is a BigInt, which the
+           lowering writes into the program's data (Types.exact_int_const) *)
+        let x =
+          if x.ty = TInt && !Syntax.Int_mode.bigint && const_value x = None then
+            Option.value (exact_int_const x) ~default:x
+          else x in
         let kint = if x.ty = TInt then const_value x else None in
         (* an int constant is a constexpr std::int64_t: its value must fold (one past 64 bits
-           wraps, Types.fold_int, with a warning). A fixed-width value read as an int is
-           written as its C++ expression. *)
+           wraps, Types.fold_int, with a warning; with big integers it is a BigInt). A
+           fixed-width value read as an int is written as its C++ expression. *)
         let rec widens (e : expr) = match e.e with
           | Widen _ -> true
           | Arith (_, a, b) -> widens a || widens b
           | Neg a -> widens a
           | _ -> false in
-        if x.ty = TInt && kint = None && not (widens x) then
-          error x.loc "constant expression does not fold to a 64-bit int";
+        if x.ty = TInt && kint = None && not (widens x) && (match x.e with BigInt _ -> false | _ -> true) then
+          error x.loc (if !Syntax.Int_mode.bigint then "constant expression does not fold to an int" else "constant expression does not fold to a 64-bit int");
         let k = { kname = n; kty = x.ty; kvalue = x; kint; kmod = mod_name; kruntime = None; kcls = None } in
         Hashtbl.replace menv.globals n (GConst k)
       in
@@ -1132,6 +1138,10 @@ let class_members menv ~const (cls, (c : A.classdef), (_ : A.stmt)) =
         let v = match d with Some v -> v | None -> error s.sloc "a ClassVar needs its value here (ClassVar[int] = 3)" in
         if cls.tparams <> [] then error s.sloc "a ClassVar in a generic class is not supported yet";
         let x = at_def_time (fun () -> expect_ty v.loc ~target:ty (const menv v)) in
+        let x =
+          if x.ty = TInt && !Syntax.Int_mode.bigint && const_value x = None then
+            Option.value (exact_int_const x) ~default:x
+          else x in
         if List.exists (fun (k : const) -> k.kname = f) cls.classvars then error loc "%s is defined twice" f;
         cls.classvars <- cls.classvars @ [ { kname = f; kty = ty; kvalue = x; kint = (if ty = TInt then const_value x else None);
                                               kmod = cls.cmod; kruntime = None; kcls = Some cls } ];

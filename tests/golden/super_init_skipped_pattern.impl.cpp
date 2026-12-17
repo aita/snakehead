@@ -39,7 +39,7 @@ void Say::init_(snakehead::Int n)
     static constexpr snakehead::Function fn_{"__init__", "super_init_skipped_pattern.py", 22};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::set_field(this, &Say::n, &Say::fields_set_, 0) = n;
+    snakehead::set_field(this, &Say::n, &Say::fields_set_, 0) = snakehead::shaded(n);
 }
 
 void Say::trace_fields(snakehead::Tracer& t) const
@@ -60,7 +60,7 @@ void Quiet::init_(snakehead::Int k)
     static constexpr snakehead::Function fn_{"__init__", "super_init_skipped_pattern.py", 27};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->k = k;
+    this->k = snakehead::shaded(k);
     if (k > 0) {
         Say::init_(k * 10);
         SNK_CHECK(30);

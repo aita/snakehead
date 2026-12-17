@@ -48,7 +48,7 @@ void Polygon::init_(snakehead::str name, snakehead::Int sides)
     SNK_ENTER();
     Shape::init_(name);
     SNK_CHECK(16);
-    this->sides = sides;
+    this->sides = snakehead::shaded(sides);
 }
 
 void Polygon::trace_fields(snakehead::Tracer& t) const
@@ -93,8 +93,8 @@ const snakehead::Descriptor Square::descriptor{"Square", &Polygon::descriptor, &
 void Version::init_(snakehead::Int major, snakehead::Int minor,
                     snakehead::list<snakehead::str> tags)
 {
-    this->major = major;
-    this->minor = minor;
+    this->major = snakehead::shaded(major);
+    this->minor = snakehead::shaded(minor);
     this->tags = snakehead::shaded(tags);
 }
 
@@ -123,8 +123,8 @@ const snakehead::Descriptor Version::descriptor{"Version", nullptr, &Version::gc
 void Release::init_(snakehead::Int major, snakehead::Int minor,
                     snakehead::list<snakehead::str> tags, snakehead::str title)
 {
-    this->major = major;
-    this->minor = minor;
+    this->major = snakehead::shaded(major);
+    this->minor = snakehead::shaded(minor);
     this->tags = snakehead::shaded(tags);
     this->title = snakehead::shaded(title);
 }

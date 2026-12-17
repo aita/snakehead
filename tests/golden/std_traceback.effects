@@ -9,7 +9,7 @@ FrameSummary.__eq__: noraise; noalloc
 FrameSummary.__repr__: noraise; may allocate: line 124 allocates a str
 extract_tb: may raise IndexError, ValueError; may allocate: line 143 allocates a list
 _format_frame: noraise; may allocate: line 154 allocates a str
-_repeated: noraise; may allocate: line 163 allocates a str
+_repeated: noraise; may allocate: line 162 makes an int that has no range (`count` is a parameter of plain int), which may be a big int, which allocates
 _format_frames: noraise; may allocate: line 169 allocates a list
 format_tb: may raise IndexError, ValueError; may allocate: line 189 calls extract_tb, which allocates a list (line 143)
 format_list: noraise; may allocate: line 206 calls _format_frames, which allocates a list (line 169)
@@ -24,7 +24,7 @@ Tagged.__init__: noraise; noalloc
 Tagged.__str__: noraise; may allocate: line 16 allocates a str
 lines: noraise; may allocate: line 20 allocates a list
 lookup: may raise KeyError; noalloc
-through: may raise KeyError; noalloc
+through: may raise KeyError; may allocate: line 33 makes an int that has no range (`lookup(d, k)` is a call's result of plain int), which may be a big int, which allocates
 reraise: may raise BaseException; may allocate: line 38 allocates a dict
 raise_again: may raise KeyError; noalloc
 no_paths: may raise ValueError; may allocate: line 48 allocates a list

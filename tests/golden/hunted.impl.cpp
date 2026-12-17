@@ -25,7 +25,7 @@ namespace snk::hunted {
 // (the __init__ @dataclass generates)
 void Item::init_(snakehead::Int v)
 {
-    this->v = v;
+    this->v = snakehead::shaded(v);
 }
 
 // (the __eq__ @dataclass generates)
@@ -72,7 +72,7 @@ const snakehead::Descriptor Perms::descriptor{"Perms", nullptr, &Perms::gc_type,
 // (the __init__ @dataclass generates)
 void Link::init_(snakehead::Int v, Link* nxt)
 {
-    this->v = v;
+    this->v = snakehead::shaded(v);
     this->nxt = nxt;
 }
 
@@ -184,7 +184,7 @@ const snakehead::Descriptor Tree::descriptor{"Tree", nullptr, &Tree::gc_type, "_
 // (the __init__ @dataclass generates)
 void Twig::init_(snakehead::Int v, snakehead::list<Twig*> kids)
 {
-    this->v = v;
+    this->v = snakehead::shaded(v);
     this->kids = snakehead::shaded(kids);
 }
 
@@ -815,18 +815,33 @@ snakehead::list<snakehead::list<snakehead::Int>> triangle(snakehead::Int n)
     SNK_FRAME(snakehead::list<snakehead::list<snakehead::Int>>);
     SNK_ENTER();
     snakehead::list<snakehead::list<snakehead::Int>> rows{snakehead::list<snakehead::Int>{1}};
-    for (std::int64_t _ = 0; _ < n - 1; ) {
+    // L266: for _ in range(n - 1):
+    //           prev = rows[-1]
+    //           rows.append([1] + [prev[i] + prev[i + 1] for i in range(len(prev) - 1)] + [1])
+    snakehead::Int _from_1 = snakehead::Int(0);
+    snakehead::Int _to_1 = n - 1;
+    std::int64_t _a_1 = 0;
+    std::int64_t _b_1 = 0;
+    snakehead::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr);
+    for (std::int64_t _ = _a_1; _ < _b_1; ) {
         SNK_SAFEPOINT(266);
-        const std::int64_t _end_1 = snakehead::range_block_end(_, (n - 1).value(), 1);
+        const std::int64_t _end_1 = snakehead::range_block_end(_, _b_1, 1);
         for (; _ < _end_1; _++) {
             snakehead::list<snakehead::Int> prev = rows[-1];
             // L268: rows.append([1] + [prev[i] + prev[i + 1] for i in range(len(prev) - 1)] + [1])
             snakehead::list<snakehead::Int> tmp_1 = snakehead::list<snakehead::Int>{1};
             snakehead::list<snakehead::Int> snk_h_comp_268_26;
-            for (std::int64_t snk_h_v_i_268_26 = 0; snk_h_v_i_268_26 < snakehead::len(prev) - 1; ) {
+            // L268: [prev[i] + prev[i + 1] for i in range(len(prev) - 1)] + [1])
+            snakehead::Int snk_h_v_i_268_26_from_1 = snakehead::Int(0);
+            snakehead::Int snk_h_v_i_268_26_to_1 = snakehead::len(prev) - 1;
+            std::int64_t snk_h_v_i_268_26_a_1 = 0;
+            std::int64_t snk_h_v_i_268_26_b_1 = 0;
+            snakehead::range_bounds(snk_h_v_i_268_26_from_1, snk_h_v_i_268_26_to_1, 1,
+                                    snk_h_v_i_268_26_a_1, snk_h_v_i_268_26_b_1, nullptr);
+            for (std::int64_t snk_h_v_i_268_26 = snk_h_v_i_268_26_a_1; snk_h_v_i_268_26 < snk_h_v_i_268_26_b_1; ) {
                 SNK_SAFEPOINT(268);
                 const std::int64_t snk_h_v_i_268_26_end_1 = snakehead::range_block_end(snk_h_v_i_268_26,
-                                                                                       (snakehead::len(prev) - 1).value(),
+                                                                                       snk_h_v_i_268_26_b_1,
                                                                                        1);
                 for (; snk_h_v_i_268_26 < snk_h_v_i_268_26_end_1; snk_h_v_i_268_26++) {
                     snk_h_comp_268_26.append(prev.unchecked(snk_h_v_i_268_26) + prev.unchecked((snakehead::Int(snk_h_v_i_268_26) + 1).value()));

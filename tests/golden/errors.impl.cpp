@@ -24,7 +24,7 @@ void Oops::init_(snakehead::Int code)
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::set_exception_args(this);
-    this->code = code;
+    this->code = snakehead::shaded(code);
 }
 
 void Oops::trace_fields(snakehead::Tracer& t) const
@@ -128,7 +128,26 @@ snakehead::Int total(snakehead::Int limit)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Int s = 0;
-    for (std::int64_t i = 0; i < limit; i++) {
+    // L41: for i in range(limit):
+    //          try:
+    //              s += check(i)
+    //          except Worse as e:
+    //              print("worse", e.code)
+    //              if e.code > 10:
+    //                  break
+    //              continue
+    //          except Oops as e:
+    //              print("oops", e.code)
+    //          else:
+    //              print("fine", i)
+    //          finally:
+    //              s += 1
+    snakehead::Int i_from_1 = snakehead::Int(0);
+    snakehead::Int i_to_1 = limit;
+    std::int64_t i_a_1 = 0;
+    std::int64_t i_b_1 = 0;
+    snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr);
+    for (std::int64_t i = i_a_1; i < i_b_1; i++) {
         bool breaking = false;
         bool continuing = false;
         SNK_SAFEPOINT(41);

@@ -1,10 +1,10 @@
 [registry.py]
 Player.__init__: noraise; may allocate: line 7 appends to a list, which can allocate
 log: noraise; may allocate: line 11 appends to a list, which can allocate
-bump: may raise IndexError; may allocate: line 24 appends to a list, which can allocate
+bump: may raise IndexError; may allocate: line 24 makes an int that has no range (`LEVELS[2]` is an element of plain int), which may be a big int, which allocates
 $init: noraise; may allocate: line 15 allocates a list
 [rules.py]
-rule_count: noraise; noalloc
+rule_count: noraise; may allocate: line 9 makes an int that has no range (`DONE` is a module variable), which may be a big int, which allocates
 $init: noraise; may allocate: line 2 calls $init, which allocates a list (line 15)
 [lazy.py]
 made: noraise; may allocate: line 6 calls log, which appends to a list, which can allocate (line 11)
@@ -12,7 +12,7 @@ $init: noraise; may allocate: line 2 calls $init, which allocates a list (line 1
 [tables.py]
 Walker.__init__: noraise; noalloc
 Walker.where: may raise IndexError; may allocate: line 34 allocates a str
-area: may raise IndexError; noalloc
+area: may raise IndexError; may allocate: line 38 makes an int that has no range (`SIZES[0]` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
 counted: noraise; may allocate: line 42 calls $init, which calls $init, which allocates a list (line 15)
 main: may raise IndexError; may allocate: line 49 appends to a list, which can allocate
 $init: noraise; may allocate: line 9 calls $init, which allocates a list (line 15)

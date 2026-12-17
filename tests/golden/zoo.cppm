@@ -40,7 +40,7 @@ struct Circle : ::snk::geometry::shapes::Shape {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L69: def guarded(stocks: list[Stock]) -> Iterator[int]:
+// L71: def guarded(stocks: list[Stock]) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct guarded final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
@@ -56,7 +56,7 @@ struct guarded final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
 
     explicit guarded(snakehead::list<::snk::inventory::Stock*> stocks);
 
-    // L72: for: the body, to its next yield (false when it ends)
+    // L74: for: the body, to its next yield (false when it ends)
     bool body_1(snakehead::Int& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
@@ -78,10 +78,10 @@ struct guarded final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
 // L30: def capped(n: int) -> int:
 snakehead::Int capped(snakehead::Int n);
 
-// L34: def take_all(stocks: list[Stock], n: int) -> int:
+// L36: def take_all(stocks: list[Stock], n: int) -> int:
 snakehead::Int take_all(snakehead::list<::snk::inventory::Stock*> stocks, snakehead::Int n);
 
-// L44: def main() -> None:
+// L46: def main() -> None:
 void main();
 
 }  // namespace snk::zoo

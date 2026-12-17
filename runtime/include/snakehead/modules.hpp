@@ -72,7 +72,7 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE double log_of(double x, double r)
 }
 
 // CPython's PyLong_FromDouble of a whole float: an infinity or a nan pending (the result 0); past
-// 64 bits an int's overflow (a fault until C9)
+// 64 bits a big int (with --no-bigint an int's overflow, a fault)
 SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int whole(double r)
 {
     expect_clear();
@@ -81,7 +81,11 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int whole(double r)
             return raise_kind(FaultKind::OverflowError, "cannot convert float infinity to integer"), Int{};
         if (std::isnan(r))
             return raise_kind(FaultKind::ValueError, "cannot convert float NaN to integer"), Int{};
+#if SNAKEHEAD_BIGINT
+        return Int::of_word(bigint::from_double(r));
+#else
         fault_overflow();
+#endif
     }
     return static_cast<std::int64_t>(r);
 }
@@ -225,7 +229,7 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE double fma(double x, double y, double z)
 SNAKEHEAD_RAISES SNAKEHEAD_INLINE double ldexp(double x, Int i)
 {
     expect_clear();
-    const std::int64_t e = i.value();
+    const std::int64_t e = i.clamped();
     if (x == 0.0 || !std::isfinite(x))   // nans, zeros and infinities are themselves
         return x;
     if (e < -2147483647 - 1)
@@ -299,9 +303,9 @@ inline double nextafter(double x, double y) { return std::nextafter(x, y); }
 SNAKEHEAD_RAISES SNAKEHEAD_INLINE double nextafter_steps(double x, double y, Int steps)
 {
     expect_clear();
-    if (steps.value() < 0) [[unlikely]]
+    if (steps.sign() < 0) [[unlikely]]
         return raise_kind(FaultKind::ValueError, "steps must be a non-negative integer"), 0.0;
-    return detail::nextafter_steps(x, y, static_cast<std::uint64_t>(steps.value()));
+    return detail::nextafter_steps(x, y, static_cast<std::uint64_t>(steps.clamped()));
 }
 
 double ulp(double x);
@@ -419,7 +423,11 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int parse_int(const str& s)
         return 0;
     }
     if (status == 2) [[unlikely]]
+#if SNAKEHEAD_BIGINT
+        return detail::parse_big(s.view(), 10);
+#else
         return detail::raise_int_too_big(s), Int{};
+#endif
     return value;
 }
 
@@ -441,15 +449,19 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int parse_int_base(const str& s, Int base)
         return 0;
     }
     if (status == 2) [[unlikely]]
+#if SNAKEHEAD_BIGINT
+        return detail::parse_big(s.view(), static_cast<int>(base.value()));
+#else
         return detail::raise_int_too_big(s), Int{};
+#endif
     if (status == 3) [[unlikely]]
         return raise_kind(FaultKind::ValueError, "int() base must be >= 2 and <= 36, or 0"), Int{};
     return value;
 }
 
 // int(f) for a float: toward zero; nan is a ValueError and an infinity an OverflowError, as
-// CPython raises them (pending, the result 0); a value beyond 64 bits is an int's overflow (a
-// fault until C9).
+// CPython raises them (pending, the result 0); a value beyond 64 bits is a big int (with
+// --no-bigint an int's overflow, a fault).
 SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int to_int(double f)
 {
     expect_clear();
@@ -458,7 +470,11 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int to_int(double f)
             return raise_kind(FaultKind::ValueError, "cannot convert float NaN to integer"), Int{};
         if (std::isinf(f))
             return raise_kind(FaultKind::OverflowError, "cannot convert float infinity to integer"), Int{};
+#if SNAKEHEAD_BIGINT
+        return Int::of_word(bigint::from_double(f));
+#else
         fault_overflow();
+#endif
     }
     return static_cast<std::int64_t>(f);
 }
@@ -466,7 +482,8 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int to_int(double f)
 // abs(x) for a float
 inline double abs(double x) { return std::fabs(x); }
 
-// abs(x) for an int: the most negative int, whose negation does not fit, wraps to itself
-SNAKEHEAD_INLINE Int abs_int(Int x) { return x.value() < 0 ? -x : x; }
+// abs(x) for an int (with --no-bigint the most negative int, whose negation does not fit, wraps
+// to itself)
+SNAKEHEAD_INLINE Int abs_int(Int x) { return x.sign() < 0 ? -x : x; }
 
 }  // namespace snakehead

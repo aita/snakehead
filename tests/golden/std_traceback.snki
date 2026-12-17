@@ -7,7 +7,7 @@ class Tagged(Exception): heap
   def __str__() -> str: may raise RecursionError; may allocate
 def lines(tb: TracebackType | None) -> list[int]: may raise KeyboardInterrupt, RecursionError; may allocate
 def lookup(d: dict[str, int], k: str) -> int: may raise KeyError, RecursionError; noalloc
-def through(d: dict[str, int], k: str) -> int: may raise KeyError, RecursionError; noalloc
+def through(d: dict[str, int], k: str) -> int: may raise KeyError, RecursionError; may allocate
 def reraise() -> None: may raise RecursionError, BaseException; may allocate
 def raise_again(e: KeyError) -> None: may raise KeyError, RecursionError; noalloc; escapes e
 def no_paths(parts: list[str]) -> list[str]: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate

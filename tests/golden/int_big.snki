@@ -1,0 +1,19 @@
+snakehead-interface 1
+module int_big (int_big.py)
+imports math
+const BIG: int
+const NEG: int
+const BACK: int = 7
+const TOP: int = 9223372036854775807
+class Limits: heap
+  classvar HUGE: int = <int>
+def factorial(n: int) -> int: may raise KeyboardInterrupt, RecursionError; may allocate
+def fib(n: int) -> int: may raise KeyboardInterrupt, RecursionError; may allocate
+def churn(n: int) -> list[int]: may raise KeyboardInterrupt, RecursionError; may allocate
+def first(a: int, b: int, step: int) -> list[int]: may raise KeyboardInterrupt, RecursionError; may allocate
+def counted(a: int, b: int) -> Iterator[int]: generator; may raise KeyboardInterrupt, RecursionError; noalloc; escapes a, b
+def ranges() -> None: may raise KeyboardInterrupt, RecursionError; may allocate
+def main() -> None: may raise KeyboardInterrupt, RecursionError, ZeroDivisionError, ValueError, OverflowError, IndexError, KeyError, MemoryError; may allocate
+def $init() -> None: may raise ValueError, RecursionError; noalloc
+def $start() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, ZeroDivisionError, OverflowError, IndexError, KeyError, MemoryError; may allocate
+cpp-interface cf04c49133b501d382242cae9538ccd7

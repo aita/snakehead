@@ -1,3 +1,3 @@
-Point.norm1: noraise; noalloc
-shift: noraise; noalloc
-main: noraise; may allocate: line 48 allocates a list
+Point.norm1: noraise; may allocate: line 15 makes an int that has no range (`self.x` is a field of plain int), which may be a big int, which allocates
+shift: noraise; may allocate: line 36 makes an int that has no range (`p.x` is a field of plain int), which may be a big int, which allocates
+main: noraise; may allocate: line 42 calls Point.norm1, which makes an int that has no range (`self.x` is a field of plain int), which may be a big int, which allocates (line 15)

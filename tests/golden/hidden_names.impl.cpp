@@ -25,8 +25,8 @@ namespace snk::hidden_names {
 // (the __init__ @dataclass generates)
 void Point::init_(snakehead::Int x, snakehead::Int y)
 {
-    this->x = x;
-    this->y = y;
+    this->x = snakehead::shaded(x);
+    this->y = snakehead::shaded(y);
 }
 
 void Point::trace_fields(snakehead::Tracer& t) const
@@ -54,7 +54,14 @@ bool two::snk_h_step(std::pair<snakehead::Int, snakehead::Int>& out)
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
-        for (k = 0; k < n; k++) {
+        // L125: for k in range(n):
+        //           yield (k, k * k)
+        k_from_1 = snakehead::Int(0);
+        k_to_1 = n;
+        k_a_1 = 0;
+        k_b_1 = 0;
+        snakehead::range_bounds(k_from_1, k_to_1, 1, k_a_1, k_b_1, nullptr);
+        for (k = k_a_1; k < k_b_1; k++) {
             if (!SNK_POLL()) {
                 state = -1;
                 return snakehead::raised_out(this);
@@ -104,6 +111,10 @@ void two::trace_fields(snakehead::Tracer& t) const
     snakehead::Generator<std::pair<snakehead::Int, snakehead::Int>, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
     snakehead::trace(t, this->n);
     snakehead::trace(t, this->k);
+    snakehead::trace(t, this->k_from_1);
+    snakehead::trace(t, this->k_to_1);
+    snakehead::trace(t, this->k_a_1);
+    snakehead::trace(t, this->k_b_1);
 }
 
 const snakehead::GcType two::gc_type{sizeof(two), &snakehead::trace_object<two>, nullptr, true, 0,
@@ -261,10 +272,18 @@ void comp_nested()
     snakehead::Int k = 1;
     if (k > 0) {
         snakehead::list<snakehead::Int> snk_h_comp_17_12;
-        for (std::int64_t snk_h_v_j_17_12 = 0; snk_h_v_j_17_12 < n; ) {
+        // L17: [_comp_17_12[j] for j in range(n)]
+        snakehead::Int snk_h_v_j_17_12_from_1 = snakehead::Int(0);
+        snakehead::Int snk_h_v_j_17_12_to_1 = n;
+        std::int64_t snk_h_v_j_17_12_a_1 = 0;
+        std::int64_t snk_h_v_j_17_12_b_1 = 0;
+        snakehead::range_bounds(snk_h_v_j_17_12_from_1, snk_h_v_j_17_12_to_1, 1,
+                                snk_h_v_j_17_12_a_1, snk_h_v_j_17_12_b_1, nullptr);
+        for (std::int64_t snk_h_v_j_17_12 = snk_h_v_j_17_12_a_1; snk_h_v_j_17_12 < snk_h_v_j_17_12_b_1; ) {
             SNK_SAFEPOINT(17);
             const std::int64_t snk_h_v_j_17_12_end_1 = snakehead::range_block_end(snk_h_v_j_17_12,
-                                                                                  n.value(), 1);
+                                                                                  snk_h_v_j_17_12_b_1,
+                                                                                  1);
             for (; snk_h_v_j_17_12 < snk_h_v_j_17_12_end_1; snk_h_v_j_17_12++) {
                 snk_h_comp_17_12.append(_comp_17_12.unchecked(snk_h_v_j_17_12));
             }
@@ -283,10 +302,17 @@ void comp_same_block()
     snakehead::list<snakehead::Int> _comp_24_8{10, 20, 30, 40};
     snakehead::Int n = snakehead::len(_comp_24_8);
     snakehead::list<snakehead::Int> snk_h_comp_24_8;
-    for (std::int64_t snk_h_v_j_24_8 = 0; snk_h_v_j_24_8 < n; ) {
+    // L24: [_comp_24_8[j] for j in range(n)]
+    snakehead::Int snk_h_v_j_24_8_from_1 = snakehead::Int(0);
+    snakehead::Int snk_h_v_j_24_8_to_1 = n;
+    std::int64_t snk_h_v_j_24_8_a_1 = 0;
+    std::int64_t snk_h_v_j_24_8_b_1 = 0;
+    snakehead::range_bounds(snk_h_v_j_24_8_from_1, snk_h_v_j_24_8_to_1, 1, snk_h_v_j_24_8_a_1,
+                            snk_h_v_j_24_8_b_1, nullptr);
+    for (std::int64_t snk_h_v_j_24_8 = snk_h_v_j_24_8_a_1; snk_h_v_j_24_8 < snk_h_v_j_24_8_b_1; ) {
         SNK_SAFEPOINT(24);
         const std::int64_t snk_h_v_j_24_8_end_1 = snakehead::range_block_end(snk_h_v_j_24_8,
-                                                                             n.value(), 1);
+                                                                             snk_h_v_j_24_8_b_1, 1);
         for (; snk_h_v_j_24_8 < snk_h_v_j_24_8_end_1; snk_h_v_j_24_8++) {
             snk_h_comp_24_8.append(_comp_24_8.unchecked(snk_h_v_j_24_8));
         }

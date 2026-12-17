@@ -1,5 +1,5 @@
 Counter.__init__: noraise; noalloc
-Counter.step: may raise StopIteration; noalloc
+Counter.step: may raise StopIteration; may allocate: line 16 makes an int that has no range (`self.i` is a field of plain int), which may be a big int, which allocates
 helper: may raise ValueError, RuntimeError, StopIteration; may allocate: line 21 resumes a generator, which may do anything
 through_a_call: may raise ValueError, RuntimeError; may allocate: line 24 is a generator, whose call allocates its frame
 explicit: may raise RuntimeError; may allocate: line 30 is a generator, whose call allocates its frame

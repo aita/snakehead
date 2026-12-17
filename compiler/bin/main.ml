@@ -40,6 +40,8 @@ options:
                      running script (SPEC.md 4.6); the default, the development kind, has them,
                      as a stand-alone program always does
   --no-debug         build without debug information (error reports then lack the Python line)
+  --no-bigint        int is 64 bits that wrap (SPEC.md 3.3), not Python's int of any size; the
+                     project file's build(bigint=False) is the same
   --modules          cpp, build, run: each module as a C++20 module (m.cppm, m.impl.cpp) instead
                      of (the default) a header and a source; also build(modules=True) in snakehead.build
   --no-modules       cpp, build, run: the header form explicitly (the default)
@@ -101,6 +103,7 @@ type opts = {
   mutable emit_annotated : bool;
   mutable write_record : string option;
   mutable jobs : int option;
+  mutable bigint : bool option;  (** --no-bigint; the project's build(bigint=...) otherwise *)
 }
 
 let jobs_count n =
@@ -110,7 +113,7 @@ let jobs_count n =
 
 let parse_opts args =
   let o = { file = None; out = None; cc = "clang"; runtime = None; debug = true; release = None; shipping = false; ast_compare = true; effects = false; escapes = false; checks = false; ranges = false; args = []; project = None; explain = false;
-            modules = None; show_inferred = false; emit_annotated = false; write_record = None; jobs = None } in
+            modules = None; show_inferred = false; emit_annotated = false; write_record = None; jobs = None; bigint = None } in
   let rec go = function
     | [] -> ()
     | "--" :: rest -> o.args <- rest
@@ -119,6 +122,7 @@ let parse_opts args =
     | "--cc" :: c :: rest -> o.cc <- c; go rest
     | "--runtime" :: r :: rest -> o.runtime <- Some r; go rest
     | "--no-debug" :: rest -> o.debug <- false; go rest
+    | "--no-bigint" :: rest -> o.bigint <- Some false; go rest
     | "--release" :: rest -> o.release <- Some true; go rest
     | "--dev" :: rest -> o.release <- Some false; go rest
     | "--shipping" :: rest -> o.shipping <- true; go rest
@@ -287,6 +291,7 @@ let () =
   end;
   try
     let project = Semantic.Project.load ?project:o.project file in
+    Syntax.Int_mode.bigint := Option.value o.bigint ~default:project.bigint;
     match cmd with
     | "check" ->
       (* every restriction is decided before the lowering (Semantic.Restrictions): check does

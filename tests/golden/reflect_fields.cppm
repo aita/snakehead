@@ -155,7 +155,7 @@ inline constexpr snakehead::FieldType Drone_types_[] = {{snakehead::Kind::Float,
                                                         {snakehead::Kind::Enum, 4, false, 0, &Team_type_, nullptr},
                                                         {snakehead::Kind::Fixed, 2, false, 0, nullptr, nullptr},
                                                         {snakehead::Kind::List, 0, false, 1, nullptr, nullptr},
-                                                        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr}};
+                                                        {snakehead::Kind::Fixed, 3, false, 0, nullptr, nullptr}};
 inline constexpr snakehead::Tag Drone_tags_[] = {{&Range::descriptor, 0, 0.0, &Drone_tag0_, 0},
                                                  {&snakehead::StrObject::descriptor, 0, 0.0, reflect_pool_ + 6, 4},
                                                  {&Team_type_, 1, 0.0, nullptr, 0}};

@@ -96,7 +96,14 @@ bool numbers::body_1(snakehead::Int& out)
     [[maybe_unused]] static constexpr snakehead::Function fn_{"numbers", "builtins_more.py", 43};
     switch (tstate_1) {
     case 0:
-        for (i = 0; i < n; i++) {
+        // L45: for i in range(n):
+        //          yield i
+        i_from_1 = snakehead::Int(0);
+        i_to_1 = n;
+        i_a_1 = 0;
+        i_b_1 = 0;
+        snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr);
+        for (i = i_a_1; i < i_b_1; i++) {
             if (!SNK_POLL()) {
                 tstate_1 = 0;
                 return false;
@@ -191,6 +198,10 @@ void numbers::trace_fields(snakehead::Tracer& t) const
     snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
     snakehead::trace(t, this->n);
     snakehead::trace(t, this->i);
+    snakehead::trace(t, this->i_from_1);
+    snakehead::trace(t, this->i_to_1);
+    snakehead::trace(t, this->i_a_1);
+    snakehead::trace(t, this->i_b_1);
     snakehead::trace(t, this->tstate_1);
     snakehead::trace(t, this->hexc_1);
     snakehead::trace(t, this->held_1);

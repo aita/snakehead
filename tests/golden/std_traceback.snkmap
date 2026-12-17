@@ -101,22 +101,22 @@ l 339 341
 403 287 break
 405 288 seen.append(e)
 407 289 out: list[str] = []
-408 290 for k in range(len(links) - 1, -1, -1):
-409 291 exc_k = links[k][1]
-411 292 frames = _format_frames(extract_tb(exc_k.__traceback__, limit))
-415 293 if frames:
-416 294 out.append("Traceback (most recent call last):\n")
-417 295 out.extend(frames)
-420 296 out.extend(_exception_only(exc_k))
-423 297 if k > 0:
-424 298 out.append(links[k][0])   # the sentence between it and the exception it led to
-427 299 return out
-432 302 def format_exc(limit: int | None = None, chain: bool = True) -> str:
-436 304 return "".join(format_exception(sys.exception(), limit=limit, chain=chain))
-444 45 _RECURSIVE_CUTOFF = 3
-447 247 _CAUSE = "\nThe above exception was the direct cause of the following exception:\n\n"
-448 248 _CONTEXT = "\nDuring handling of the above exception, another exception occurred:\n\n"
-452 45 _RECURSIVE_CUTOFF = 3
+417 290 for k in range(len(links) - 1, -1, -1):
+423 291 exc_k = links[k][1]
+425 292 frames = _format_frames(extract_tb(exc_k.__traceback__, limit))
+429 293 if frames:
+430 294 out.append("Traceback (most recent call last):\n")
+431 295 out.extend(frames)
+434 296 out.extend(_exception_only(exc_k))
+437 297 if k > 0:
+438 298 out.append(links[k][0])   # the sentence between it and the exception it led to
+441 299 return out
+446 302 def format_exc(limit: int | None = None, chain: bool = True) -> str:
+450 304 return "".join(format_exception(sys.exception(), limit=limit, chain=chain))
+458 45 _RECURSIVE_CUTOFF = 3
+461 247 _CAUSE = "\nThe above exception was the direct cause of the following exception:\n\n"
+462 248 _CONTEXT = "\nDuring handling of the above exception, another exception occurred:\n\n"
+466 45 _RECURSIVE_CUTOFF = 3
 file std_traceback.cppm std_traceback.py
 0 125 main()
 60 10 class Tagged(Exception):

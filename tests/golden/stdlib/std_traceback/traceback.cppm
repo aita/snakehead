@@ -273,6 +273,7 @@ snakehead::str format_exc(std::variant<snakehead::Int,
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
+    snakehead::trace(snk_h_tracer, RECURSIVE_CUTOFF_);
     snakehead::trace(snk_h_tracer, CAUSE_);
     snakehead::trace(snk_h_tracer, CONTEXT_);
 }

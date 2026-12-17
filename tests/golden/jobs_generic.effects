@@ -2,6 +2,6 @@ Holder.__init__: noraise; noalloc
 Holder.get: may raise RuntimeError; may allocate: line 13 waits for a job and takes in its heap
 gather: may raise RuntimeError; may allocate: line 17 allocates a list
 one: may raise RuntimeError; may allocate: line 21 waits for a job and takes in its heap
-sq: noraise; noalloc
+sq: noraise; may allocate: line 25 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
 label: noraise; may allocate: line 29 allocates a str
 main: may raise ValueError, RuntimeError; may allocate: line 33 makes an executor, which allocates

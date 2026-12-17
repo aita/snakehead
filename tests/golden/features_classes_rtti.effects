@@ -11,7 +11,7 @@ Counter.__hash__: noraise; noalloc
 Counter.__repr__: noraise; may allocate: line 52 allocates a str
 Counter.__format__: may raise ValueError; may allocate: line 55 allocates a str
 Point.__post_init__: noraise; noalloc
-WithInitVar.__post_init__: noraise; noalloc
+WithInitVar.__post_init__: noraise; may allocate: line 93 makes an int that has no range (`self.x` is a field of plain int), which may be a big int, which allocates
 main: may raise KeyError, ValueError, AttributeError, TypeError; may allocate: line 121 calls Shape.describe, which allocates a str (line 21)
 $init: may raise KeyError, ValueError, AttributeError, TypeError; may allocate: line 162 calls main, which allocates a Counter object (it escapes: passed to a built-in at line 127) (line 124)
 $start: may raise KeyError, ValueError, AttributeError, TypeError; may allocate: line 162 calls $init, which calls main, which allocates a Counter object (it escapes: passed to a built-in at line 127) (line 124)

@@ -44,6 +44,7 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
     snakehead::trace(snk_h_tracer, LEVELS);
     snakehead::trace(snk_h_tracer, items);
     snakehead::trace(snk_h_tracer, HERO);
+    snakehead::trace(snk_h_tracer, FIRST);
 }
 
 // registry.py's top, which the initialisation runs.

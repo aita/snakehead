@@ -1,30 +1,30 @@
-bump: noraise; noalloc
+bump: noraise; may allocate: line 13 makes an int that has no range (`COUNTER` is a module variable), which may be a big int, which allocates
 set_label: noraise; noalloc
-sum_all: noraise; noalloc
+sum_all: noraise; may allocate: line 26 makes an int that has no range (`total` has no range), which may be a big int, which allocates
 tag: noraise; may allocate: line 31 allocates a str
-divide: may raise ZeroDivisionError; may allocate: line 37 allocates a str
+divide: may raise ZeroDivisionError; may allocate: line 35 makes an int that has no range (no rule gives it one), which may be a big int, which allocates
 make_counter: noraise; may allocate: line 44 makes a function value, which allocates
 make_adder: noraise; may allocate: line 53 makes a function value, which allocates
 compose: noraise; may allocate: line 57 makes a function value, which allocates
 outer: noraise; may allocate: line 63 makes a function value, which allocates
 fact: noraise; may allocate: line 74 makes a function value, which allocates
-defaults: noraise; noalloc
+defaults: noraise; may allocate: line 82 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
 Greeter.__init__: noraise; noalloc
 Greeter.greet: noraise; may allocate: line 90 allocates a str
 Plain.__init__: noraise; noalloc
-Plain.add: noraise; noalloc
+Plain.add: noraise; may allocate: line 99 makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates
 apply: noraise; may allocate: line 103 allocates a list
 order: noraise; noalloc
-main: may raise ZeroDivisionError; may allocate: line 114 allocates the tuple of *args
-$init: may raise ZeroDivisionError; may allocate: line 143 calls main, which allocates the tuple of *args (line 114)
-$start: may raise ZeroDivisionError; may allocate: line 7 calls $init, which calls main, which allocates the tuple of *args (line 114)
-step (line 44): noraise; noalloc
-lambda (line 53): noraise; noalloc
+main: may raise ZeroDivisionError; may allocate: line 112 calls bump, which makes an int that has no range (`COUNTER` is a module variable), which may be a big int, which allocates (line 13)
+$init: may raise ZeroDivisionError; may allocate: line 143 calls main, which calls bump, which makes an int that has no range (`COUNTER` is a module variable), which may be a big int, which allocates (line 13)
+$start: may raise ZeroDivisionError; may allocate: line 7 calls $init, which calls main, which calls bump, which makes an int that has no range (`COUNTER` is a module variable), which may be a big int, which allocates (line 13)
+step (line 44): noraise; may allocate: line 46 makes an int that has no range (`count` is shared with a closure that assigns it), which may be a big int, which allocates
+lambda (line 53): noraise; may allocate: line 53 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
 lambda (line 57): noraise; may allocate: line 57 calls a function value, which may do anything
-inner (line 63): noraise; noalloc
-go (line 74): noraise; may allocate: line 77 calls a function value, which may do anything
-lambda (line 127): noraise; noalloc
-deep (line 133): noraise; noalloc
+inner (line 63): noraise; may allocate: line 65 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
+go (line 74): noraise; may allocate: line 77 makes an int that has no range (`k` is a parameter of plain int), which may be a big int, which allocates
+lambda (line 127): noraise; may allocate: line 127 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
+deep (line 133): noraise; may allocate: line 134 makes an int that has no range (`y` is a parameter of plain int), which may be a big int, which allocates
 nested (line 132): noraise; may allocate: line 133 makes a function value, which allocates
-lambda (line 138): noraise; noalloc
-lambda (line 139): noraise; noalloc
+lambda (line 138): noraise; may allocate: line 138 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
+lambda (line 139): noraise; may allocate: line 139 makes an int that has no range (`a` is a parameter of plain int), which may be a big int, which allocates

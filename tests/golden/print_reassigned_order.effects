@@ -1,6 +1,6 @@
 P.__init__: noraise; noalloc
 P.__str__: noraise; may allocate: line 12 allocates a str
-bump: noraise; may allocate: line 21 allocates a P object (it escapes: stored in a module variable at line 21)
-main: noraise; may allocate: line 27 calls bump, which allocates a P object (it escapes: stored in a module variable at line 21) (line 21)
+bump: noraise; may allocate: line 21 makes an int that has no range (`p.n` is a field of plain int), which may be a big int, which allocates
+main: noraise; may allocate: line 27 calls bump, which makes an int that has no range (`p.n` is a field of plain int), which may be a big int, which allocates (line 21)
 $init: noraise; may allocate: line 15 allocates a P object (it escapes: stored in a module variable at line 15)
 $start: noraise; may allocate: line 26 calls $init, which allocates a P object (it escapes: stored in a module variable at line 15) (line 15)

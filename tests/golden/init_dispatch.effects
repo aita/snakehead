@@ -25,4 +25,4 @@ Counted.__init__: noraise; noalloc
 FromOrder.__init__: may raise IndexError; may allocate: line 134 calls grow_list, which appends to a list, which can allocate (line 118)
 FromComprehension.__init__: noraise; may allocate: line 139 allocates a list
 main: may raise IndexError; may allocate: line 144 allocates a BigWidget object (its __init__ keeps self)
-grow (line 35): noraise; noalloc
+grow (line 35): noraise; may allocate: line 36 makes an int that has no range (`self.scale()` is a call's result of plain int), which may be a big int, which allocates

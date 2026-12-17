@@ -11,7 +11,7 @@ Within.__init__: may raise AttributeError; may allocate: line 74 allocates a Qui
 Holder.__init__: may raise AttributeError; may allocate: line 80 allocates a list
 A.__init__: noraise; noalloc
 C.__init__: noraise; noalloc
-D.__init__: may raise AttributeError; noalloc
+D.__init__: may raise AttributeError; may allocate: line 106 makes an int that has no range (`self.a` is a field of plain int), which may be a big int, which allocates
 Checked.__init__: may raise AttributeError, Bad; may allocate: line 112 allocates a str
 Checked.check: may raise AttributeError, Bad; noalloc
 Picky.check: may raise AttributeError, Bad; noalloc

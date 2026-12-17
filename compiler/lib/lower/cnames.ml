@@ -318,8 +318,22 @@ let float_literal f text =
 
 (* A value that can refer to a heap object: storing it into the heap needs the write barrier. *)
 let rec holds_references = function
-  | TInt | TFloat | TBool | TNone | TEnum _ | TFixed _ | TExcType | TTraceback | TType _ -> false
+  | TInt -> !Syntax.Int_mode.bigint   (* a big int is a Big on the heap *)
+  | TFloat | TBool | TNone | TEnum _ | TFixed _ | TExcType | TTraceback | TType _ -> false
   | TClass c when c.value -> List.exists (fun (f : field) -> holds_references f.fty) c.fields
   | TTuple ts | TUnion ts -> List.exists holds_references ts
   | TLiteral (b, _) -> holds_references b
   | _ -> true
+
+(* A value stored into the heap or a root, through the write barrier when its type holds
+   references (snakehead::shaded); a literal of C++ int or bool is a small int or no
+   reference, and needs none. *)
+let shaded_store ty (c : C.expr) =
+  let literal = match c with
+    | C.Id s ->
+      (* at most 18 digits: inside the small range *)
+      s = "true" || s = "false"
+      || (s <> "" && String.length s <= 19 && String.for_all (fun ch -> (ch >= '0' && ch <= '9') || ch = '-') s
+          && String.length (if s.[0] = '-' then String.sub s 1 (String.length s - 1) else s) <= 18)
+    | _ -> false in
+  if holds_references ty && not literal then C.Call (C.Id "snakehead::shaded", [ c ]) else c

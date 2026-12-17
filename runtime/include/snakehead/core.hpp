@@ -423,7 +423,16 @@ template <std::size_t N>
 void trace(Tracer&, const char (&)[N])
 {
 }
+#if SNAKEHEAD_BIGINT
+// a big int's Big (a small one refers to nothing)
+SNAKEHEAD_INLINE void trace(Tracer& t, const Int& v)
+{
+    if (!v.is_small()) [[unlikely]]
+        t.mark(reinterpret_cast<Object*>(static_cast<std::uintptr_t>(static_cast<std::uint64_t>(v.word() - 1))));
+}
+#else
 inline void trace(Tracer&, const Int&) {}
+#endif
 inline void trace(Tracer&, const std::monostate&) {}
 
 // None where C++ needs a type: a generator's send or return type when it is None.

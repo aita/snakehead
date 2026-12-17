@@ -1,4 +1,4 @@
-double: noraise; noalloc
+double: noraise; may allocate: line 17 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
 apply_all: may raise IndexError; may allocate: line 21 allocates a list
 make_adder: noraise; may allocate: line 28 makes a function value, which allocates
 make_scaler: noraise; may allocate: line 34 makes a function value, which allocates
@@ -14,18 +14,18 @@ Counter.label: noraise; may allocate: line 87 makes a function value, which allo
 say_hello: noraise; noalloc
 pick: noraise; may allocate: line 98 makes a function value, which allocates
 main: may raise IndexError; may allocate: line 102 calls make_adder, which makes a function value, which allocates (line 28)
-add (line 28): noraise; noalloc
+add (line 28): noraise; may allocate: line 29 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
 lambda (line 34): noraise; noalloc
 lambda (line 38): may raise IndexError; may allocate: line 38 calls a function value, which may do anything
 inner (line 53): noraise; may allocate: line 54 allocates a str
 text (line 52): noraise; may allocate: line 53 makes a function value, which allocates
 lambda (line 98): may raise IndexError; noalloc
-lambda (line 104): noraise; noalloc
+lambda (line 104): noraise; may allocate: line 104 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
 lambda (line 111): noraise; noalloc
 lambda (line 111): noraise; noalloc
 lambda (line 117): noraise; noalloc
-lambda (line 119): noraise; noalloc
-lambda (line 76): noraise; noalloc
-bump (line 79): noraise; noalloc
+lambda (line 119): noraise; may allocate: line 119 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
+lambda (line 76): noraise; may allocate: line 76 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
+bump (line 79): noraise; may allocate: line 80 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
 lambda (line 88): noraise; may allocate: line 88 allocates a str
 show (line 87): noraise; may allocate: line 88 makes a function value, which allocates

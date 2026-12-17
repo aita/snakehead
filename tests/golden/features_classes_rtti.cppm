@@ -360,7 +360,7 @@ struct Shape : snakehead::Object {
 #pragma GCC diagnostic ignored "-Winvalid-offsetof"
 #endif
 inline constexpr snakehead::FieldType Shape_types_[] = {{snakehead::Kind::Str, 0, false, 0, nullptr, nullptr},
-                                                        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr}};
+                                                        {snakehead::Kind::Fixed, 3, false, 0, nullptr, nullptr}};
 inline constexpr snakehead::Member Shape_members_[] = {{0, snakehead::MemberKind::Field, 1038, &Shape_types_[0], static_cast<std::uint32_t>(offsetof(Shape, name) - snakehead::object_offset_of<Shape>), 0, 0, 0, 0, nullptr},
                                                        {5, snakehead::MemberKind::ClassVar, 0, &Shape_types_[1], 0, 0, 0, 0, 0, &Shape::parts},
                                                        {11, snakehead::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},

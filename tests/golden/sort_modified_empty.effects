@@ -2,7 +2,7 @@ add_pop: may raise IndexError, KeyError, ValueError; may allocate: line 11 appen
 add_clear: noraise; may allocate: line 17 grows a list, which can allocate
 add_keep: noraise; may allocate: line 24 appends to a list, which can allocate
 clear_only: noraise; noalloc
-reads: noraise; noalloc
+reads: noraise; may allocate: line 34 makes an int that has no range (`v` is a parameter of plain int), which may be a big int, which allocates
 sort_inside: noraise; may allocate: line 38 sorts a list, which can allocate (the merge area)
 main: may raise ValueError, IndexError, KeyError; may allocate: line 43 makes a function value, which allocates
 $init: may raise ValueError, IndexError, KeyError; may allocate: line 7 allocates a list

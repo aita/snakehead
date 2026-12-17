@@ -181,6 +181,7 @@ type t = {
   defines : string list;  (** more macros it is compiled with: NAME or NAME=VALUE, as -D (/D) *)
   libraries : string list;  (** more libraries it is linked with: a path, or a name the linker finds *)
   release : bool;  (** the release profile by default: build(release=True) (--dev overrides it) *)
+  bigint : bool;  (** Python's int of any size, or with build(bigint=False) (--no-bigint) 64 bits that wrap *)
   notices : string list;
       (** the hosts' third-party notices (text files): snakehead build appends them to the
           runtime's in the THIRD-PARTY-NOTICES.txt it writes beside the program *)
@@ -193,7 +194,7 @@ type t = {
 }
 
 let empty = { pfile = None; entry = None; runner = None; source_path = false; main = None; sources = []; stubs = []; paths = Stdmods.search_dirs (); modules = false;
-          include_dirs = []; defines = []; libraries = []; release = false; notices = []; ffi_libraries = []; cffi_modules = [] }
+          include_dirs = []; defines = []; libraries = []; release = false; bigint = true; notices = []; ffi_libraries = []; cffi_modules = [] }
 
 let read path : t =
   let dir = Filename.dirname path in
@@ -214,6 +215,7 @@ let read path : t =
             | "paths" -> p := { !p with paths = List.map (resolve dir) (strs loc "paths" v) @ Stdmods.search_dirs () }
             | "modules" -> p := { !p with modules = bool_ loc "modules" v }
             | "release" -> p := { !p with release = bool_ loc "release" v }
+            | "bigint" -> p := { !p with bigint = bool_ loc "bigint" v }
             | "include_dirs" -> p := { !p with include_dirs = List.map (resolve dir) (strs loc "include_dirs" v) }
             | "defines" ->
               let ds = strs loc "defines" v in

@@ -1,4 +1,4 @@
-f: may raise AssertionError; noalloc
+f: may raise AssertionError; may allocate: line 6 makes an int that has no range (`x` is an int out of a union), which may be a big int, which allocates
 g: may raise AssertionError; may allocate: line 11 allocates a str
-$init: may raise AssertionError; may allocate: line 14 calls g, which allocates a str (line 11)
-$start: may raise AssertionError; may allocate: line 14 calls $init, which calls g, which allocates a str (line 11)
+$init: may raise AssertionError; may allocate: line 14 calls f, which makes an int that has no range (`x` is an int out of a union), which may be a big int, which allocates (line 6)
+$start: may raise AssertionError; may allocate: line 14 calls $init, which calls f, which makes an int that has no range (`x` is an int out of a union), which may be a big int, which allocates (line 6)

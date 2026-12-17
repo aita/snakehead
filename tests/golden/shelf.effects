@@ -5,22 +5,22 @@ $init: may raise ValueError; noalloc
 area: noraise; noalloc
 Box.volume: noraise; noalloc
 [tools.py]
-double: noraise; noalloc
-triple: noraise; noalloc
-helper: noraise; noalloc
+double: noraise; may allocate: line 6 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+triple: noraise; may allocate: line 10 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+helper: noraise; may allocate: line 14 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
 Counter.__init__: noraise; noalloc
-Counter.bump: noraise; noalloc
+Counter.bump: noraise; may allocate: line 22 calls helper, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 14)
 lookup: may raise KeyError; may allocate: line 27 allocates a dict
 [colors.py]
-mix: noraise; noalloc
+mix: noraise; may allocate: line 16 makes an int that has no range (`a` is a parameter of plain int), which may be a big int, which allocates
 [shelf.py]
-count_items: noraise; noalloc
+count_items: noraise; may allocate: line 17 makes an int that has no range (`total` has no range), which may be a big int, which allocates
 shadowed: noraise; may allocate: line 23 allocates a list
 lazy_area: noraise; noalloc
 lazy_root: may raise ValueError, OverflowError; noalloc
-lazy_module: noraise; noalloc
+lazy_module: noraise; may allocate: line 43 calls double, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 6)
 nested: noraise; may allocate: line 49 makes a function value, which allocates
-main: may raise ValueError, OverflowError, KeyError; may allocate: line 58 allocates a list
+main: may raise ValueError, OverflowError, KeyError; may allocate: line 56 calls mix, which makes an int that has no range (`a` is a parameter of plain int), which may be a big int, which allocates (line 16)
 $init: may raise ValueError; noalloc
-$start: may raise ValueError, OverflowError, KeyError; may allocate: line 55 calls main, which allocates a list (line 58)
-inner (line 49): noraise; noalloc
+$start: may raise ValueError, OverflowError, KeyError; may allocate: line 55 calls main, which calls mix, which makes an int that has no range (`a` is a parameter of plain int), which may be a big int, which allocates (line 16)
+inner (line 49): noraise; may allocate: line 50 calls mix, which makes an int that has no range (`a` is a parameter of plain int), which may be a big int, which allocates (line 16)

@@ -3,6 +3,6 @@ sign: noraise; noalloc
 bounds: may raise IndexError; noalloc
 last_even: noraise; noalloc
 chain: noraise; may allocate: line 47 allocates a Node object (it escapes: returned at line 53)
-total: noraise; noalloc
+total: noraise; may allocate: line 59 makes an int that has no range (`s` has no range), which may be a big int, which allocates
 first_value: noraise; noalloc
 main: may raise IndexError; may allocate: line 72 allocates a list

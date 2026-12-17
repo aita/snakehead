@@ -1,4 +1,4 @@
 describe: may raise ValueError, StopIteration; may allocate: line 6 allocates a list
 main: may raise ValueError, StopIteration; may allocate: line 14 allocates the tuple of *args
-lambda (line 9): noraise; noalloc
+lambda (line 9): noraise; may allocate: line 9 makes an int that has no range (`$key` is a parameter of plain int), which may be a big int, which allocates
 lambda (line 9): noraise; noalloc

@@ -19,7 +19,7 @@ void Box::init_(snakehead::Int a)
     static constexpr snakehead::Function fn_{"__init__", "fault_raise_end_of_if.py", 6};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->a = a;
+    this->a = snakehead::shaded(a);
 }
 
 // L9: def get(self, limit: int) -> int:

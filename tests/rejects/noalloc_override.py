@@ -9,7 +9,7 @@ class Node:
 
     @noalloc
     def update(self) -> None:
-        self.ticks += 1
+        self.ticks = 1
 
 
 class Logger(Node):

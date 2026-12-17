@@ -78,7 +78,7 @@ void Leaf::init_(snakehead::Int v)
     static constexpr snakehead::Function fn_{"__init__", "attr_narrowing.py", 27};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->v = v;
+    this->v = snakehead::shaded(v);
 }
 
 void Leaf::trace_fields(snakehead::Tracer& t) const
@@ -332,7 +332,7 @@ void Node::init_(snakehead::Int v, Node* next)
     static constexpr snakehead::Function fn_{"__init__", "attr_narrowing.py", 140};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->v = v;
+    this->v = snakehead::shaded(v);
     this->next = next;
 }
 

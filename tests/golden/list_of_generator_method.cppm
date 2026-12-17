@@ -92,7 +92,10 @@ struct C_it final : snakehead::Generator<snakehead::str, snakehead::NoneType, sn
     static constexpr bool holds_exc = false;
     C* self = nullptr;
     std::int64_t i = 0;
-    snakehead::Int i_stop_1;
+    snakehead::Int i_from_1;
+    snakehead::Int i_to_1;
+    std::int64_t i_a_1;
+    std::int64_t i_b_1;
 
     explicit C_it(C* self);
 

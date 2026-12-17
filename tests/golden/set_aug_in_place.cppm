@@ -102,6 +102,7 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
     snakehead::trace(snk_h_tracer, l);
     snakehead::trace(snk_h_tracer, m);
     snakehead::trace(snk_h_tracer, sl);
+    snakehead::trace(snk_h_tracer, n);
     snakehead::trace(snk_h_tracer, box);
     snakehead::trace(snk_h_tracer, old_s);
     snakehead::trace(snk_h_tracer, old_items);

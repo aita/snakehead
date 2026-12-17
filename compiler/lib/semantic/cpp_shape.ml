@@ -27,7 +27,7 @@ open Hir
 let rec stable (e : expr) =
   match e.e with
   | Local v -> not v.boxed && not (is_rebound v)   (* a call may write either *)
-  | Int _ | Float _ | Bool _ | Str _ | None_ | Const _ | Self | TypeRef _ -> true
+  | Int _ | BigInt _ | Float _ | Bool _ | Str _ | None_ | Const _ | Self | TypeRef _ -> true
   | InstanceOf (x, _) | TypeOf x -> stable x
   | HasField (x, f, opt) -> has_field_static x f && ((not opt) || stable x)   (* else a bit a write may set: as a field *)
   | Field (x, c, _) -> c.value && stable x
@@ -127,7 +127,7 @@ and needs_pre (x : expr) =
   | Index (({ ty = TDict _; _ } as l), ({ e = Widen ({ ty = TFixed U64; _ } as m); ty = TInt; _ })) ->
     seq_needs_pre [ l; m ]   (* d[m]: looked up by the u64's value (Lexpr.u64_key) *)
   | _ when Effects.op_tested x -> true   (* tested where it is (Lexpr.tested_read) *)
-  | Int _ | Float _ | Bool _ | Str _ | Bytes _ | None_ | Local _ | Const _ | Self | EnumMember _ | FuncRef _ | GenericRef _ | Closure _
+  | Int _ | BigInt _ | Float _ | Bool _ | Str _ | Bytes _ | None_ | Local _ | Const _ | Self | EnumMember _ | FuncRef _ | GenericRef _ | Closure _
   | TypeRef _ -> false
   | InstanceOf (a, _) | NarrowedAs (a, _, _, _) | TypeOf a | HasField (a, _, _) -> needs_pre a
   | Field (o, _, _) | BoundMethod (o, _) -> needs_pre o
@@ -140,7 +140,7 @@ and needs_pre (x : expr) =
   | Truth a | IsNone (a, _) | ToFloat a -> needs_pre a
   | Call (callee, args, order) ->
     args_need_pre callee args order || (Effects.callee_raises callee <> [] && x.ty <> TNone && not (Effects.call_cannot_raise callee args))
-  | Arith _ when x.ty = TInt && Types.const_value x <> None -> false   (* folded, or literal operands *)
+  | Arith _ when Types.int_folded x -> false   (* folded, or literal operands *)
   | Arith _ when Effects.arith_tested x -> true   (* tested in a temporary *)
   | Compare (op, a, _) when Effects.compare_raises op a <> [] -> true   (* tested in a temporary *)
   | Arith (_, a, b) | Compare (_, a, b) | Index (a, b) | Operator (_, _, _, a, b) -> seq_needs_pre [ a; b ]
@@ -255,6 +255,7 @@ let place ?(raw = true) (body : stmt list) ~(params : var list) : placement =
   in
   walk [] 0 body;
   let decisions = Hashtbl.create 32 and raw_loops = Hashtbl.create 8 in
+  let ranges = lazy (Ranges.analyse ~params body) in
   Hashtbl.iter (fun vid occs ->
       let v = Hashtbl.find vars vid in
       let paths = List.map snd occs in
@@ -302,7 +303,19 @@ let place ?(raw = true) (body : stmt list) ~(params : var list) : placement =
             List.length (List.filter (fun (id, _) -> match (Hashtbl.find stmts id).s with
                 | ForRange (v', _, _, _, _) -> v'.vid = vid | _ -> false) p) > 1) paths
       in
-      if raw && v.vty = TInt && List.for_all in_own_loop paths && not written_elsewhere && not nested_same then begin
+      (* with big integers, a counter is the variable itself only where its values are 64-bit:
+         a start that I2's ranges prove 64-bit, or reversed()'s last value (which faults
+         otherwise); a stop past 64 bits is cut where that is exact (snakehead::range_bounds).
+         Elsewhere the loop counts from a base. *)
+      let start_64 =
+        (not !Syntax.Int_mode.bigint)
+        || Hashtbl.fold (fun _ (s : stmt) ok -> ok && match s.s with
+            | ForRange (v', start, _, _, _) when v'.vid = vid -> (
+              match start.e with
+              | Call (Builtin { bk = RangeLast; _ }, _, _) -> true
+              | _ -> Ranges.within Ranges.i64_lo Ranges.i64_hi (Ranges.of_expr (Lazy.force ranges) start))
+            | _ -> true) stmts true in
+      if raw && v.vty = TInt && start_64 && List.for_all in_own_loop paths && not written_elsewhere && not nested_same then begin
         v.raw <- true;
         Hashtbl.iter (fun id (s : stmt) -> match s.s with
             | ForRange (v', _, _, _, _) when v'.vid = vid -> Hashtbl.replace raw_loops id ()
@@ -506,7 +519,7 @@ let cpp_name_clash (ordered : item list) =
 
 let rec constant_init (x : expr) =
   match x.e with
-  | Int _ | Float _ | Bool _ | Str _ | None_ | Const _ -> true
+  | Int _ | BigInt _ | Float _ | Bool _ | Str _ | None_ | Const _ -> true
   | Neg a -> constant_init a
   | ListLit xs -> List.for_all constant_init xs
   | Call (Ctor (c, _), xs, _) -> c.value && List.for_all constant_init xs

@@ -1,2 +1,2 @@
-mix: noraise; noalloc
-main: noraise; noalloc
+mix: noraise; may allocate: line 13 makes an int that has no range (`seed` is a parameter of plain int), which may be a big int, which allocates
+main: noraise; may allocate: line 20 calls mix, which makes an int that has no range (`seed` is a parameter of plain int), which may be a big int, which allocates (line 13)

@@ -23,7 +23,7 @@ void Node::init_(snakehead::Int n)
     static constexpr snakehead::Function fn_{"__init__", "id_identity.py", 6};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->n = n;
+    this->n = snakehead::shaded(n);
 }
 
 void Node::trace_fields(snakehead::Tracer& t) const

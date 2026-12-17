@@ -2,9 +2,9 @@
 // Snakehead runtime, bigint: Python's int of any size (docs/design/integers.md, task I1), as the
 // library behind the slow paths of the tagged int word. Included by snakehead.hpp after core.hpp.
 //
-// Nothing calls it yet: snakehead::Int is still 64 bits that wrap (SPEC.md 3.3, 8.1 item 20)
-// until task C9a makes it the word below, and a build option keeps that 64-bit int (the design
-// note, "Turning big integers off"). The library builds either way.
+// snakehead::Int is the word below (int.hpp, SNAKEHEAD_BIGINT 1, the default), whose slow paths
+// call it; with SNAKEHEAD_BIGINT 0 (--no-bigint) Int is 64 bits that wrap (SPEC.md 3.3, 8.1 item
+// 20) and nothing calls it. The library builds either way.
 //
 // The word (design note, section 1): 64 bits on every target.
 //
@@ -39,20 +39,8 @@ inline constexpr int shift = 30;
 inline constexpr digit digit_base = digit{1} << shift;
 inline constexpr digit digit_mask = digit_base - 1;
 
-inline constexpr std::int64_t small_min = -(std::int64_t{1} << 62);
-inline constexpr std::int64_t small_max = (std::int64_t{1} << 62) - 1;
-inline constexpr word false_word = 3;
-inline constexpr word true_word = 7;
-
-inline constexpr bool is_small(word w) { return (w & 1) == 0; }
-inline constexpr bool is_big(word w) { return (w & 3) == 1; }
-inline constexpr bool is_bool(word w) { return w == false_word || w == true_word; }
-inline constexpr bool fits_small(std::int64_t v) { return v >= small_min && v <= small_max; }
-// the word of a value in the small range
-inline constexpr word from_small(std::int64_t v) { return static_cast<word>(static_cast<std::uint64_t>(v) << 1); }
-// the value of a small word (C++20 shifts a negative value arithmetically)
-inline constexpr std::int64_t small_value(word w) { return w >> 1; }
-inline constexpr word from_bool(bool b) { return b ? true_word : false_word; }
+// The word's constants and tests (small_min, is_small, from_small, ...) are int.hpp's, which
+// snakehead::Int is built on.
 
 // A big integer: the collector's header, the digits it has room for, the signed digit count
 // (negative for a negative value; never zero), then the digits, least significant first.
@@ -68,6 +56,28 @@ static_assert(sizeof(Big) % alignof(digit) == 0);
 
 inline Big* big_of(word w) { return reinterpret_cast<Big*>(static_cast<std::uintptr_t>(static_cast<std::uint64_t>(w - 1))); }
 inline word word_of(const Big* b) { return static_cast<word>(reinterpret_cast<std::uintptr_t>(b)) + 1; }
+
+// A constant outside the small range (design note section 1, rule 7: a literal, a Final, a
+// folded expression such as 2**100): the compiler writes it into the program's data with a
+// Big's layout (the header's type, then capacity, size and digits), aligned as a heap cell, so
+// that reading it is loading a word. It is outside every heap: the collector's mark ignores
+// it (no root, never freed), and no operation writes into a Big it did not make.
+template <std::size_t N>
+struct alignas(16) Constant {
+    alignas(8) const snakehead::gc::Type* type;
+    alignas(8) std::uint32_t capacity;
+    std::int32_t size;
+    digit digits[N];
+};
+
+#if SNAKEHEAD_BIGINT
+template <std::size_t N>
+inline snakehead::Int constant_int(const Constant<N>& k)
+{
+    static_assert(sizeof(Big) == 16 && alignof(Big) <= 16, "a Constant has a Big's layout");
+    return snakehead::Int::of_word(word_of(reinterpret_cast<const Big*>(&k)));
+}
+#endif
 
 // -- making words -------------------------------------------------------------------------
 

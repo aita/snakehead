@@ -8,6 +8,6 @@ Box.pair_with: noraise; may allocate: line 59 makes a function value, which allo
 main: noraise; may allocate: line 67 allocates a list
 same (line 37): noraise; noalloc
 lambda (line 42): noraise; may allocate: line 42 allocates a list
-bump (line 45): noraise; noalloc
+bump (line 45): noraise; may allocate: line 46 makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates
 lambda (line 56): noraise; noalloc
 both (line 59): noraise; noalloc

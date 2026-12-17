@@ -1,7 +1,7 @@
 [a__b.py]
-twice: noraise; noalloc
+twice: noraise; may allocate: line 2 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
 [_Up.py]
-thrice: noraise; noalloc
+thrice: noraise; may allocate: line 2 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
 [default.py]
 pick: noraise; noalloc
 [template.py]
@@ -10,5 +10,5 @@ number: noraise; noalloc
 [delete/errno.py]
 code: noraise; noalloc
 [reservednames.py]
-$init: noraise; noalloc
-$start: noraise; noalloc
+$init: noraise; may allocate: line 12 calls twice, which makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates (line 2)
+$start: noraise; may allocate: line 4 calls $init, which calls twice, which makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates (line 2)

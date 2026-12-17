@@ -319,6 +319,10 @@ bool parse_float(std::string_view text, double& out);
 int parse_int(std::string_view text, std::int64_t& out);
 // int(s, base): as CPython's for a base in 2..36 or 0 (a prefix); 3 for a base it rejects
 int parse_int_base(std::string_view text, int base, std::int64_t& out);
+// int(text, base) of a text the two above found well-formed but past 64 bits (status 2): the big
+// int, or CPython's ValueError past 4300 decimal digits (pending, the result 0). Base 0 reads the
+// prefix, as parse_int_base does.
+SNAKEHEAD_RAISES Int parse_big(std::string_view text, int base);
 }  // namespace detail
 
 // ord(c)
@@ -427,7 +431,12 @@ SNAKEHEAD_INLINE double parse_float(const str& s)
 // with equality.
 inline std::uint64_t hash_key(Int v)
 {
-    auto x = static_cast<std::uint64_t>(v.value());   // splitmix64's finaliser
+    // splitmix64's finaliser, of the value (of a big one, of its hash: equal values, equal keys)
+#if SNAKEHEAD_BIGINT
+    auto x = static_cast<std::uint64_t>(v.is_small() ? v.value() : bigint::hash(v.word()));
+#else
+    auto x = static_cast<std::uint64_t>(v.value());
+#endif
     x = (x ^ (x >> 30)) * 0xbf58476d1ce4e5b9ULL;
     x = (x ^ (x >> 27)) * 0x94d049bb133111ebULL;
     return x ^ (x >> 31);

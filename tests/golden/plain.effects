@@ -1,15 +1,15 @@
 [shapes_b.py]
 Square.__init__: noraise; noalloc
-Square.area: noraise; noalloc
+Square.area: noraise; may allocate: line 14 makes an int that has no range (`self.side` is a field of plain int), which may be a big int, which allocates
 label: noraise; may allocate: line 18 allocates a str
 $init: noraise; may allocate: line 3 calls $init, which allocates a list (line 13)
 [shapes_a.py]
 Shape.area: noraise; noalloc
-make_square: noraise; may allocate: line 20 allocates a Square object (it escapes: stored in a list at line 21)
+make_square: noraise; may allocate: line 19 makes an int that has no range (`count` is a module variable), which may be a big int, which allocates
 describe: noraise; may allocate: line 26 calls label, which allocates a str (line 18)
-total_area: noraise; noalloc
+total_area: noraise; may allocate: line 32 calls Square.area, which makes an int that has no range (`self.side` is a field of plain int), which may be a big int, which allocates (line 14)
 $init: noraise; may allocate: line 11 calls $init, which calls $init, which allocates a list (line 13)
 [plain.py]
-main: noraise; may allocate: line 8 calls make_square, which allocates a Square object (it escapes: stored in a list at line 21) (line 20)
+main: noraise; may allocate: line 8 calls make_square, which makes an int that has no range (`count` is a module variable), which may be a big int, which allocates (line 19)
 $init: noraise; may allocate: line 4 calls $init, which allocates a list (line 13)
 $start: noraise; may allocate: line 7 calls $init, which calls $init, which allocates a list (line 13)

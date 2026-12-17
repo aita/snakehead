@@ -1,6 +1,6 @@
-key: may raise ValueError; noalloc
-deep: noraise; noalloc
-deep_key: noraise; noalloc
+key: may raise ValueError; may allocate: line 10 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+deep: noraise; may allocate: line 14 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+deep_key: noraise; may allocate: line 18 calls deep, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 14)
 sorts: may raise ValueError; may allocate: line 22 allocates a list
 note: noraise; noalloc
 Quiet.__enter__: noraise; noalloc
@@ -9,4 +9,4 @@ exits: noraise; noalloc
 main: may raise ValueError; may allocate: line 70 calls sorts, which allocates a list (line 22)
 $init: may raise ValueError; may allocate: line 74 calls main, which calls sorts, which allocates a list (line 22)
 $start: may raise ValueError; may allocate: line 74 calls $init, which calls main, which calls sorts, which allocates a list (line 22)
-lambda (line 47): noraise; noalloc
+lambda (line 47): noraise; may allocate: line 47 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates

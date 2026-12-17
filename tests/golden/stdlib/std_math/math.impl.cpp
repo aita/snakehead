@@ -503,8 +503,12 @@ double dist(snakehead::Iterator<double>* p, snakehead::Iterator<double>* q)
     //           found_nan = found_nan or isnan(x)
     //           if x > biggest:
     //               biggest = x
-    snakehead::Int i_stop_1 = snakehead::len(ps);
-    for (std::int64_t i = 0; i < i_stop_1; i++) {
+    snakehead::Int i_from_1 = snakehead::Int(0);
+    snakehead::Int i_to_1 = snakehead::len(ps);
+    std::int64_t i_a_1 = 0;
+    std::int64_t i_b_1 = 0;
+    snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr);
+    for (std::int64_t i = i_a_1; i < i_b_1; i++) {
         double x = snakehead::math::fabs(ps[i] - qs[i]);
         vec.append(x);
         found_nan = found_nan || snakehead::math::isnan(x);
@@ -952,7 +956,23 @@ double fsum(snakehead::Iterator<double>* seq)
         x = item;
         double xsave = x;
         snakehead::Int i = 0;
-        for (std::int64_t j = 0; j < snakehead::len(partials); j++) {
+        // L575: for j in range(len(partials)):
+        //           y = partials[j]
+        //           if fabs(x) < fabs(y):
+        //               x, y = y, x
+        //           hi = x + y
+        //           yr = hi - x
+        //           lo = y - yr
+        //           if lo != 0.0:
+        //               partials[i] = lo
+        //               i += 1
+        //           x = hi
+        snakehead::Int j_from_1 = snakehead::Int(0);
+        snakehead::Int j_to_1 = snakehead::len(partials);
+        std::int64_t j_a_1 = 0;
+        std::int64_t j_b_1 = 0;
+        snakehead::range_bounds(j_from_1, j_to_1, 1, j_a_1, j_b_1, nullptr);
+        for (std::int64_t j = j_a_1; j < j_b_1; j++) {
             y = partials.unchecked(j);
             if (snakehead::math::fabs(x) < snakehead::math::fabs(y)) {
                 // L578: x, y = y, x
@@ -1043,7 +1063,14 @@ snakehead::Int factorial(snakehead::Int n)
                   639);
     }
     snakehead::Int r = 1;
-    for (std::int64_t i = 2; i < n + 1; i++) {
+    // L641: for i in range(2, n + 1):
+    //           r *= i
+    snakehead::Int i_from_1 = snakehead::Int(2);
+    snakehead::Int i_to_1 = n + 1;
+    std::int64_t i_a_1 = 0;
+    std::int64_t i_b_1 = 0;
+    snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr);
+    for (std::int64_t i = i_a_1; i < i_b_1; i++) {
         r *= i;
     }
     return r;
@@ -1190,13 +1217,43 @@ snakehead::Int comb(snakehead::Int n, snakehead::Int k)
     }
     k = snakehead::min_of<snakehead::Int>(k, n - k);
     snakehead::list<snakehead::Int> snk_h_comp_723_14;
-    for (std::int64_t snk_h_v_j_723_14 = 1; snk_h_v_j_723_14 < k + 1; snk_h_v_j_723_14++) {
+    // L723: [n - k + j for j in range(1, k + 1)]
+    snakehead::Int snk_h_v_j_723_14_from_1 = snakehead::Int(1);
+    snakehead::Int snk_h_v_j_723_14_to_1 = k + 1;
+    std::int64_t snk_h_v_j_723_14_a_1 = 0;
+    std::int64_t snk_h_v_j_723_14_b_1 = 0;
+    snakehead::range_bounds(snk_h_v_j_723_14_from_1, snk_h_v_j_723_14_to_1, 1, snk_h_v_j_723_14_a_1,
+                            snk_h_v_j_723_14_b_1, nullptr);
+    for (std::int64_t snk_h_v_j_723_14 = snk_h_v_j_723_14_a_1; snk_h_v_j_723_14 < snk_h_v_j_723_14_b_1; snk_h_v_j_723_14++) {
         snk_h_comp_723_14.append(n - k + snk_h_v_j_723_14);
     }
     snakehead::list<snakehead::Int> factors = snk_h_comp_723_14;
     snakehead::list<bool> composite = snakehead::list<bool>{false} * (k + 1);
     snakehead::Int first = n - k + 1;
-    for (std::int64_t p = 2; p < k + 1; p++) {
+    // L726: for p in range(2, k + 1):
+    //           if composite[p]:
+    //               continue
+    //           m = 2 * p
+    //           while m <= k:
+    //               composite[m] = True
+    //               m += p
+    //           e = 0
+    //           q = k
+    //           while q > 0:
+    //               q //= p
+    //               e += q
+    //           j = (p - first % p) % p   # the first factor p divides; then every p-th
+    //           while e > 0:
+    //               while e > 0 and factors[j] % p == 0:
+    //                   factors[j] //= p
+    //                   e -= 1
+    //               j += p
+    snakehead::Int p_from_1 = snakehead::Int(2);
+    snakehead::Int p_to_1 = k + 1;
+    std::int64_t p_a_1 = 0;
+    std::int64_t p_b_1 = 0;
+    snakehead::range_bounds(p_from_1, p_to_1, 1, p_a_1, p_b_1, nullptr);
+    for (std::int64_t p = p_a_1; p < p_b_1; p++) {
         if (composite[p]) {
             continue;
         }
@@ -1281,7 +1338,14 @@ snakehead::Int perm(snakehead::Int n, std::variant<snakehead::Int, std::monostat
         return 0;
     }
     snakehead::Int r = 1;
-    for (std::int64_t i = 0; i < *std::get_if<0>(&k); i++) {
+    // L772: for i in range(k):
+    //           r *= n - i
+    snakehead::Int i_from_1 = snakehead::Int(0);
+    snakehead::Int i_to_1 = *std::get_if<0>(&k);
+    std::int64_t i_a_1 = 0;
+    std::int64_t i_b_1 = 0;
+    snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr);
+    for (std::int64_t i = i_a_1; i < i_b_1; i++) {
         r *= n - i;
     }
     return r;

@@ -22,9 +22,9 @@ namespace snk::mixed {
 // (the __init__ @dataclass generates)
 void Item::init_(snakehead::Int name_len, double weight, snakehead::Int tag)
 {
-    this->name_len = name_len;
+    this->name_len = snakehead::shaded(name_len);
     this->weight = weight;
-    this->tag = tag;
+    this->tag = snakehead::shaded(tag);
 }
 
 // (the __repr__ @dataclass generates)
@@ -59,7 +59,7 @@ void Node::init_(snakehead::Int value)
     static constexpr snakehead::Function fn_{"__init__", "mixed.py", 21};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->value = value;
+    this->value = snakehead::shaded(value);
     next = nullptr;
 }
 
@@ -177,9 +177,18 @@ Node* chain(snakehead::Int n)
     Node* head = snakehead::init(snakehead::make<Node>(), 0);
     SNK_CHECK(36);
     Node* cur = head;
-    for (std::int64_t i = 1; i < n; ) {
+    // L38: for i in range(1, n):
+    //          nxt = Node(i * i)
+    //          cur.next = nxt
+    //          cur = nxt
+    snakehead::Int i_from_1 = snakehead::Int(1);
+    snakehead::Int i_to_1 = n;
+    std::int64_t i_a_1 = 0;
+    std::int64_t i_b_1 = 0;
+    snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr);
+    for (std::int64_t i = i_a_1; i < i_b_1; ) {
         SNK_SAFEPOINT(38);
-        const std::int64_t i_end_1 = snakehead::range_block_end(i, n.value(), 1);
+        const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
         for (; i < i_end_1; i++) {
             Node* nxt = snakehead::init(snakehead::make<Node>(),
                                         snakehead::Int(i) * snakehead::Int(i));

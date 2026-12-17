@@ -19,6 +19,13 @@ inline snakehead::Int first{};
 // L7: def current() -> int:
 snakehead::Int current();
 
+// The module variables that hold references: roots of the collector.
+inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+{
+    snakehead::trace(snk_h_tracer, count);
+    snakehead::trace(snk_h_tracer, first);
+}
+
 // counter_b.py's top, which the initialisation runs.
 void snk_h_top();
 
@@ -31,6 +38,13 @@ export namespace snk::counter_a {
 
 inline snakehead::Int count{};
 inline snakehead::Int seen{};
+
+// The module variables that hold references: roots of the collector.
+inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+{
+    snakehead::trace(snk_h_tracer, count);
+    snakehead::trace(snk_h_tracer, seen);
+}
 
 // counter_a.py's top, which the initialisation runs.
 void snk_h_top();

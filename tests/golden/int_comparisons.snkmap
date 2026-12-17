@@ -9,69 +9,69 @@ f 23 28 12 same
 31 16 def count_below(lo: int, hi: int, n: int) -> int:
 36 17 c = 0
 37 18 for i in range(lo, hi):
-41 19 if i < n:
-42 20 c += 1
-46 21 return c
-f 32 47 16 count_below
-50 24 def count_range(n: int) -> int:
-55 26 c = 0
-56 27 for i in range(n - 3, n):
-60 28 if i != 9007199254740993:
-61 29 c += 1
-65 30 return c
-f 51 66 24 count_range
-69 33 def literals(n: int) -> None:
-74 34 print(n == 9007199254740993, n != 9007199254740993, n < 9007199254740993, n <= 9007199254740993)
-76 35 print(n > 9007199254740991, n >= 9007199254740993, 9007199254740993 > n, 9007199254740993 == n)
-78 36 print(9007199254740993 != n, 9007199254740993 <= n, 9007199254740991 < n, 9007199254740993 >= n)
-80 37 print(n - 1 < 9007199254740993 < n + 2, n < 9007199254740993 <= n + 1)
-f 70 82 33 literals
-85 40 def limits(top: int, bottom: int) -> None:
-90 41 print(top > 9223372036854775806, top == 9223372036854775806, top != 9223372036854775806)
-93 42 print(9223372036854775806 < top, top >= 9223372036854775807, top <= 9223372036854775806)
-96 43 print(bottom == -9223372036854775807, bottom < -9223372036854775807, -9223372036854775807 > bottom)
-99 44 print(bottom <= -9223372036854775807, -9223372036854775807 == bottom)
-f 86 101 40 limits
-104 47 def negatives(n: int) -> None:
-109 48 print(n == -9007199254740993, n > -9007199254740993, -9007199254740993 < n, n != -9007199254740993)
-111 49 print(n < -1, n == -9007199254740992, -1 > n, 0 != n)
-f 105 112 47 negatives
-115 52 def counters(n: int) -> None:
-120 53 for i in range(TWO53 - 1, TWO53 + 3):
-121 54 print(i, i == n, i < n, n > i, i >= n, n != i)
-f 116 123 52 counters
-126 57 def constants(n: int) -> None:
-131 58 print(n == ODD, n < ODD, ODD > n, n != ODD, ODD == float(TWO53), ODD > float(TWO53))
-134 59 print(TWO53 == float(TWO53), float(ODD) < ODD, float(ODD) == TWO53)
-f 127 137 57 constants
-140 62 def floats(n: int, m: int) -> None:
-146 63 print(m == float(n), m > float(n), float(n) < m, float(n) == n, m != 2.0**53)
-151 64 print(m >= 9007199254740992.0, 9007199254740992.0 >= m, n == 2.0**53, -m < -9007199254740992.0)
-155 65 big = 2**62 - 1 + 2**62
-156 66 print(big == 9.223372036854775807e18, big < 9.223372036854775807e18, big > 9.2e18)
-157 67 print(float(big) > big, big != float(big), -big - 1 == -9.223372036854775808e18)
-f 141 159 62 floats
-162 70 def fixed(top: int) -> None:
-167 71 big = u64(9223372036854775807)
-168 72 small = u64(9007199254740993)
-169 73 w = i32(-5)
-170 74 print(big == top, big > top - 1, top - 1 < big, big != 9223372036854775806)
-173 75 print(small == 9007199254740993, small > TWO53, small == float(TWO53), small > float(TWO53))
-177 76 print(big == float(top), big < 9.223372036854775807e18, small != 9007199254740992)
-180 77 print(w == -5, w < 0, -6 < w, w > -2147483648, w == -5.0, w < -4.5)
-f 163 185 70 fixed
-188 80 def main() -> None:
-193 81 n = 2**53
-195 82 print(same(n), same(n + 1), count_below(n - 2, n + 4, n + 1), count_range(n + 2))
-204 83 literals(n)
-206 84 literals(n + 2)
-208 85 top = 2**62 - 1 + 2**62
-209 86 limits(top, -top - 1)
-211 87 negatives(-n)
-213 88 negatives(-n - 1)
-215 89 counters(n + 1)
-217 90 constants(n)
-219 91 constants(n + 1)
-221 92 floats(n, n + 1)
-223 93 fixed(top)
-f 189 225 80 main
+48 19 if i < n:
+49 20 c += 1
+53 21 return c
+f 32 54 16 count_below
+57 24 def count_range(n: int) -> int:
+62 26 c = 0
+63 27 for i in range(n - 3, n):
+74 28 if i != 9007199254740993:
+75 29 c += 1
+79 30 return c
+f 58 80 24 count_range
+83 33 def literals(n: int) -> None:
+88 34 print(n == 9007199254740993, n != 9007199254740993, n < 9007199254740993, n <= 9007199254740993)
+90 35 print(n > 9007199254740991, n >= 9007199254740993, 9007199254740993 > n, 9007199254740993 == n)
+92 36 print(9007199254740993 != n, 9007199254740993 <= n, 9007199254740991 < n, 9007199254740993 >= n)
+94 37 print(n - 1 < 9007199254740993 < n + 2, n < 9007199254740993 <= n + 1)
+f 84 96 33 literals
+99 40 def limits(top: int, bottom: int) -> None:
+104 41 print(top > 9223372036854775806, top == 9223372036854775806, top != 9223372036854775806)
+107 42 print(9223372036854775806 < top, top >= 9223372036854775807, top <= 9223372036854775806)
+110 43 print(bottom == -9223372036854775807, bottom < -9223372036854775807, -9223372036854775807 > bottom)
+113 44 print(bottom <= -9223372036854775807, -9223372036854775807 == bottom)
+f 100 115 40 limits
+118 47 def negatives(n: int) -> None:
+123 48 print(n == -9007199254740993, n > -9007199254740993, -9007199254740993 < n, n != -9007199254740993)
+125 49 print(n < -1, n == -9007199254740992, -1 > n, 0 != n)
+f 119 126 47 negatives
+129 52 def counters(n: int) -> None:
+134 53 for i in range(TWO53 - 1, TWO53 + 3):
+135 54 print(i, i == n, i < n, n > i, i >= n, n != i)
+f 130 137 52 counters
+140 57 def constants(n: int) -> None:
+145 58 print(n == ODD, n < ODD, ODD > n, n != ODD, ODD == float(TWO53), ODD > float(TWO53))
+148 59 print(TWO53 == float(TWO53), float(ODD) < ODD, float(ODD) == TWO53)
+f 141 151 57 constants
+154 62 def floats(n: int, m: int) -> None:
+160 63 print(m == float(n), m > float(n), float(n) < m, float(n) == n, m != 2.0**53)
+165 64 print(m >= 9007199254740992.0, 9007199254740992.0 >= m, n == 2.0**53, -m < -9007199254740992.0)
+169 65 big = 2**62 - 1 + 2**62
+170 66 print(big == 9.223372036854775807e18, big < 9.223372036854775807e18, big > 9.2e18)
+171 67 print(float(big) > big, big != float(big), -big - 1 == -9.223372036854775808e18)
+f 155 173 62 floats
+176 70 def fixed(top: int) -> None:
+181 71 big = u64(9223372036854775807)
+182 72 small = u64(9007199254740993)
+183 73 w = i32(-5)
+184 74 print(big == top, big > top - 1, top - 1 < big, big != 9223372036854775806)
+187 75 print(small == 9007199254740993, small > TWO53, small == float(TWO53), small > float(TWO53))
+191 76 print(big == float(top), big < 9.223372036854775807e18, small != 9007199254740992)
+194 77 print(w == -5, w < 0, -6 < w, w > -2147483648, w == -5.0, w < -4.5)
+f 177 199 70 fixed
+202 80 def main() -> None:
+207 81 n = 2**53
+209 82 print(same(n), same(n + 1), count_below(n - 2, n + 4, n + 1), count_range(n + 2))
+218 83 literals(n)
+220 84 literals(n + 2)
+222 85 top = 2**62 - 1 + 2**62
+223 86 limits(top, -top - 1)
+225 87 negatives(-n)
+227 88 negatives(-n - 1)
+229 89 counters(n + 1)
+231 90 constants(n)
+233 91 constants(n + 1)
+235 92 floats(n, n + 1)
+237 93 fixed(top)
+f 203 239 80 main

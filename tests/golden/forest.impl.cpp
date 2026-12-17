@@ -257,9 +257,16 @@ snakehead::list<tree::TreeNode*> nodes(tree::TreeNode* root)
         snakehead::list<tree::TreeNode*> kids = snakehead::host_call_allocating(tree::children_of,
                                                                                 n);
         SNK_CHECK(85);
-        for (std::int64_t k = (snakehead::len(kids) - 1).value(); k > -1; ) {
+        // L86: for k in range(len(kids) - 1, -1, -1):
+        //          stack.append(kids[k])
+        snakehead::Int k_from_1 = snakehead::len(kids) - 1;
+        snakehead::Int k_to_1 = snakehead::Int(-1);
+        std::int64_t k_a_1 = 0;
+        std::int64_t k_b_1 = 0;
+        snakehead::range_bounds(k_from_1, k_to_1, -1, k_a_1, k_b_1, nullptr);
+        for (std::int64_t k = k_a_1; k > k_b_1; ) {
             SNK_SAFEPOINT(86);
-            const std::int64_t k_end_1 = snakehead::range_block_end(k, -1, -1);
+            const std::int64_t k_end_1 = snakehead::range_block_end(k, k_b_1, -1);
             for (; k > k_end_1; k--) {
                 stack.append(kids[k]);
             }
@@ -277,9 +284,18 @@ tree::TreeNode* build(snakehead::Int count)
     Item* root = snakehead::init(snakehead::make<Item>(), "root", 0);
     SNK_CHECK(92);
     snakehead::list<tree::TreeNode*> made{root};
-    for (std::int64_t i = 1; i < count; ) {
+    // L94: for i in range(1, count):
+    //          it = Item(f"n{i}", i)
+    //          link(made[(i * 7) % len(made)], it)
+    //          made.append(it)
+    snakehead::Int i_from_1 = snakehead::Int(1);
+    snakehead::Int i_to_1 = count;
+    std::int64_t i_a_1 = 0;
+    std::int64_t i_b_1 = 0;
+    snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr);
+    for (std::int64_t i = i_a_1; i < i_b_1; ) {
         SNK_SAFEPOINT(94);
-        const std::int64_t i_end_1 = snakehead::range_block_end(i, count.value(), 1);
+        const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
         for (; i < i_end_1; i++) {
             Item* it = snakehead::init(snakehead::make<Item>(), snakehead::format("n", i), i);
             SNK_CHECK(95);
@@ -375,9 +391,16 @@ void step(tree::TreeNode* root, snakehead::Int i)
         }
     }
     snakehead::list<tree::TreeNode*> fresh;
-    for (std::int64_t k = 0; k < 2 + i % 3; ) {
+    // L127: for k in range(2 + i % 3):
+    //           fresh.append(Item(f"s{i}.{k}", i * 3 + k))
+    snakehead::Int k_from_1 = snakehead::Int(0);
+    snakehead::Int k_to_1 = 2 + i % 3;
+    std::int64_t k_a_1 = 0;
+    std::int64_t k_b_1 = 0;
+    snakehead::range_bounds(k_from_1, k_to_1, 1, k_a_1, k_b_1, nullptr);
+    for (std::int64_t k = k_a_1; k < k_b_1; ) {
         SNK_SAFEPOINT(127);
-        const std::int64_t k_end_2 = snakehead::range_block_end(k, (2 + i % 3).value(), 1);
+        const std::int64_t k_end_2 = snakehead::range_block_end(k, k_b_1, 1);
         for (; k < k_end_2; k++) {
             // L128: fresh.append(Item(f"s{i}.{k}", i * 3 + k))
             Item* item_1 = snakehead::init(snakehead::make<Item>(),
@@ -586,10 +609,14 @@ snakehead::Int shrinking()
     // L199: for i in range(len(xs)):
     //           total += xs[i]
     //           take_last(xs)
-    snakehead::Int i_stop_1 = snakehead::len(xs);
-    for (std::int64_t i = 0; i < i_stop_1; ) {
+    snakehead::Int i_from_1 = snakehead::Int(0);
+    snakehead::Int i_to_1 = snakehead::len(xs);
+    std::int64_t i_a_1 = 0;
+    std::int64_t i_b_1 = 0;
+    snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr);
+    for (std::int64_t i = i_a_1; i < i_b_1; ) {
         SNK_SAFEPOINT(199);
-        const std::int64_t i_end_1 = snakehead::range_block_end(i, i_stop_1.value(), 1);
+        const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
         for (; i < i_end_1; i++) {
             total += xs[i];
             snakehead::host_call(tree::take_last, xs);

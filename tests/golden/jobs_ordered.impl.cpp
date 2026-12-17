@@ -26,7 +26,7 @@ void Odd::init_(snakehead::Int n)
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::set_exception_args(this);
-    this->n = n;
+    this->n = snakehead::shaded(n);
 }
 
 void Odd::trace_fields(snakehead::Tracer& t) const
@@ -51,9 +51,17 @@ snakehead::list<snakehead::Int> count(snakehead::str name, snakehead::Int n)
     SNK_ENTER();
     snakehead::print_with(" ", "; ", name, "starts");
     snakehead::list<snakehead::Int> out_;
-    for (std::int64_t i = 0; i < n; ) {
+    // L18: for i in range(n):
+    //          print(i, end=" " if i < n - 1 else "\n")
+    //          out.append(i * i)
+    snakehead::Int i_from_1 = snakehead::Int(0);
+    snakehead::Int i_to_1 = n;
+    std::int64_t i_a_1 = 0;
+    std::int64_t i_b_1 = 0;
+    snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr);
+    for (std::int64_t i = i_a_1; i < i_b_1; ) {
         SNK_SAFEPOINT(18);
-        const std::int64_t i_end_1 = snakehead::range_block_end(i, n.value(), 1);
+        const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
         for (; i < i_end_1; i++) {
             snakehead::print_with(" ", i < n - 1 ? " " : "\n", i);
             out_.append(snakehead::Int(i) * snakehead::Int(i));

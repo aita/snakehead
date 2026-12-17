@@ -26,7 +26,7 @@ void Base::init_(snakehead::Int n)
     static constexpr snakehead::Function fn_{"__init__", "super_init_skipped.py", 9};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::set_field(this, &Base::n, &Base::fields_set_, 0) = n;
+    snakehead::set_field(this, &Base::n, &Base::fields_set_, 0) = snakehead::shaded(n);
     snakehead::set_field(this, &Base::label, &Base::fields_set_, 1) = snakehead::shaded("");
     // L12: self.label = self.describe()
     snakehead::str describe_1 = describe();
@@ -104,10 +104,17 @@ void Retry::init_(snakehead::Int tries)
     static constexpr snakehead::Function fn_{"__init__", "super_init_skipped.py", 29};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->tries = tries;
-    for (std::int64_t i = 0; i < tries; ) {
+    this->tries = snakehead::shaded(tries);
+    // L31: for i in range(tries):
+    //          super().__init__(i * 10)
+    snakehead::Int i_from_1 = snakehead::Int(0);
+    snakehead::Int i_to_1 = tries;
+    std::int64_t i_a_1 = 0;
+    std::int64_t i_b_1 = 0;
+    snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr);
+    for (std::int64_t i = i_a_1; i < i_b_1; ) {
         SNK_SAFEPOINT(31);
-        const std::int64_t i_end_1 = snakehead::range_block_end(i, tries.value(), 1);
+        const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
         for (; i < i_end_1; i++) {
             Base::init_(snakehead::Int(i) * 10);
             SNK_CHECK(32);

@@ -11,6 +11,6 @@ pair: noraise; may allocate: line 157 allocates a str
 nested: may raise IndexError; may allocate: line 166 allocates a list
 grid: noraise; noalloc
 settings: may raise KeyError, RuntimeError; may allocate: line 192 allocates a dict
-maybe: noraise; noalloc
+maybe: noraise; may allocate: line 207 makes an int that has no range (`int(k)` is an int out of a union), which may be a big int, which allocates
 rows: noraise; may allocate: line 211 allocates a list
 main: may raise IndexError, KeyError, RuntimeError; may allocate: line 225 allocates a list

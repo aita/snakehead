@@ -1,12 +1,12 @@
-total: noraise; noalloc
+total: noraise; may allocate: line 14 makes an int that has no range (`t` has no range), which may be a big int, which allocates
 describe: noraise; may allocate: line 19 allocates a str
 show: may raise IndexError; may allocate: line 23 allocates a str
 clamp: noraise; noalloc
-window: noraise; noalloc
-stats: may raise ValueError; noalloc
+window: noraise; may allocate: line 35 makes an int that has no range (`width` is a parameter of plain int), which may be a big int, which allocates
+stats: may raise ValueError; may allocate: line 39 makes an int that has no range (`sum(xs)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
 rest: noraise; may allocate: line 43 allocates a list
 every_other: may raise ValueError; may allocate: line 47 allocates a list
-forward: noraise; may allocate: line 52 allocates the tuple of *args
+forward: noraise; may allocate: line 52 calls total, which makes an int that has no range (`t` has no range), which may be a big int, which allocates (line 14)
 counts: may raise ValueError; may allocate: line 56 allocates a list
 pick: may raise IndexError; noalloc
 Part.__init__: noraise; noalloc
@@ -19,9 +19,9 @@ count_all: noraise; noalloc
 point: noraise; may allocate: line 99 allocates a str
 head_tail: noraise; may allocate: line 103 allocates a str
 Base.area: noraise; noalloc
-Child.area: noraise; noalloc
+Child.area: noraise; may allocate: line 113 makes an int that has no range (`scale` is a parameter of plain int), which may be a big int, which allocates
 order: noraise; noalloc
 nested: noraise; may allocate: line 124 makes a function value, which allocates
 main: may raise IndexError, ValueError; may allocate: line 131 allocates the tuple of *args
 Logger_numbers: noraise; may allocate: line 76 is a generator, whose call allocates its frame
-add (line 124): noraise; noalloc
+add (line 124): noraise; may allocate: line 125 makes an int that has no range (`sum(xs)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates

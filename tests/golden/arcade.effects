@@ -1,10 +1,10 @@
 [arcade/__init__.py]
 [arcade/board.py]
 Board.__init__: noraise; may allocate: line 7 allocates a list
-Board.put: may raise IndexError; noalloc
-Board.get: may raise IndexError; noalloc
-Board.score: noraise; noalloc
+Board.put: may raise IndexError; may allocate: line 12 makes an int that has no range (`row` is a parameter of plain int), which may be a big int, which allocates
+Board.get: may raise IndexError; may allocate: line 15 makes an int that has no range (`row` is a parameter of plain int), which may be a big int, which allocates
+Board.score: noraise; may allocate: line 18 makes an int that has no range (`sum(self.cells)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
 [arcade/rules.py]
-walk: may raise IndexError; noalloc
+walk: may raise IndexError; may allocate: line 23 calls Board.put, which makes an int that has no range (`row` is a parameter of plain int), which may be a big int, which allocates (line 12)
 [arcade/__main__.py]
 main: may raise IndexError; may allocate: line 10 calls Board.__init__, which allocates a list (line 7)

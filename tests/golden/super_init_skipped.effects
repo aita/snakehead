@@ -2,7 +2,7 @@ Base.__init__: may raise AttributeError; may allocate: line 12 calls Base.descri
 Base.describe: may raise AttributeError; may allocate: line 15 allocates a str
 Maybe.__init__: may raise AttributeError; may allocate: line 22 calls Base.__init__, which calls Base.describe, which allocates a str (line 15)
 Maybe.describe: may raise AttributeError; may allocate: line 25 allocates a str
-Retry.__init__: may raise AttributeError; may allocate: line 32 calls Base.__init__, which calls Base.describe, which allocates a str (line 15)
+Retry.__init__: may raise AttributeError; may allocate: line 32 makes an int that has no range (`tries` is a parameter of plain int), which may be a big int, which allocates
 Retry.describe: may raise AttributeError; may allocate: line 35 allocates a str
 Bare.__init__: noraise; noalloc
 Never.__init__: noraise; noalloc
