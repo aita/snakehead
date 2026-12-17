@@ -431,6 +431,9 @@ MINI_ARENA_NEEDS = {
     # the dev build's fuzz() has a 53 KB frame whose stale slots pin blocks all over the arena,
     # so even a compaction leaves no 4 KiB block (its release build runs in 256 KiB)
     "vm_dynamic_sets": 384 << 10,
+    # churn(5000) holds 2500 distinct big ints (2**100 + i) and the list of 5000 at once; the
+    # dev build runs out of 256 KiB (its release build fits)
+    "int_big": 384 << 10,
 }
 
 RESERVED_FLAGS = "-Wreserved-identifier -Werror=reserved-identifier -Werror=return-type -Werror=tautological-compare"

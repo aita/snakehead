@@ -63,7 +63,41 @@ static_assert(sizeof(Word) == 8);
 // what it points at.
 inline void mark_raw(const Word& w) { snakehead::gc::mini::mark_maybe(static_cast<std::uintptr_t>(w.u)); }
 
-inline Word wi(std::int64_t v) { Word w; w.u = 0; w.i = v; return w; }
+// A raw 64-bit value: a count or a hash a table keeps for itself, never an int of the program.
+inline Word wraw(std::int64_t v) { Word w; w.u = 0; w.i = v; return w; }
+// The int word (docs/design/integers.md, section 1; microcontroller.md, open point 12): a
+// register, a field, a tuple's item or a list[int]'s element that holds an int, a bool or a
+// fixed-width integer holds the word of its snakehead::Int: with big integers (SNAKEHEAD_BIGINT,
+// the default) twice a small value, or a Big's address + 1; a bool is the int 0 or 1. Without
+// them, the 64-bit value itself.
+#if SNAKEHEAD_BIGINT
+inline Int iv(Word w) { return Int::of_word(w.i); }
+inline Word wI(Int v) { return wraw(v.word()); }
+#else
+inline Int iv(Word w) { return iv(w); }
+inline Word wI(Int v) { return wraw(v.value()); }
+#endif
+// the word of an int (a bool: 0 or 1) given as a machine integer
+inline Word wi(std::int64_t v) { return wI(Int(v)); }
+// A word that holds an int, traced where it is: a big int's word is an edge to its Big, which a
+// moving collector rewrites (Tracer::tagged_edge, docs/design/moving_gc.md 4.2a).
+inline void trace_int_word(snakehead::gc::Tracer& t, const Word& w) noexcept
+{
+#if SNAKEHEAD_BIGINT
+    t.tagged_edge(const_cast<std::int64_t&>(w.i), 3, 1);
+#else
+    (void)t, (void)w;
+#endif
+}
+// an int against a float, exactly: -1, 0, 1, or 2 when they are unordered (a nan)
+inline int compare_int_float(Int i, double d)
+{
+#if SNAKEHEAD_BIGINT
+    return snakehead::detail::compare_exact(i, d);
+#else
+    return snakehead::detail::compare_exact(i.value(), d);
+#endif
+}
 inline Word wf(double v) { Word w; w.f = v; return w; }
 inline Word wp(const void* p) { Word w; w.u = 0; w.p = static_cast<Object*>(const_cast<void*>(p)); return w; }
 
@@ -100,28 +134,32 @@ inline void DictObject<Int, vm::Word>::trace_fields(Tracer& t) const
 
 namespace snakehead::vm {
 
-// The variant types of VDictS and VDictI: values that are Anys or references (traced as Anys:
-// a raw reference is an Any), or ints, floats or bools (not traced). An object's type is
-// rewritten to one after it is made; it keeps the plain type's descriptor.
-template <class K, bool Refs>
+// The variant types of VDictS and VDictI by what the values are (V): Anys or references (traced
+// as Anys: a raw reference is an Any; v_refs), ints (their words: a big one's Big; v_ints), or
+// floats or bools (not traced; v_none). An object's type is rewritten to one after it is made; it
+// keeps the plain type's descriptor.
+enum : int { v_none, v_refs, v_ints };
+template <class K, int V>
 void trace_dict_variant(snakehead::gc::Object* g, Tracer& t) noexcept
 {
     const auto* o = static_cast<const DictObject<K, Word>*>(static_cast<Object*>(g));
     for (const auto& e : o->table.entries)
         if (e.live) {
             trace(t, e.key);
-            if constexpr (Refs)
+            if constexpr (V == v_refs)
                 e.value.trace_fields(t);
+            else if constexpr (V == v_ints)
+                trace_int_word(t, e.value);
         }
     o->table.entries.trace_buffer(t);
     o->table.index.trace_buffer(t);
 }
-template <class K, bool Refs>
+template <class K, int V>
 const snakehead::gc::Type* dict_variant()
 {
     static snakehead::gc::Type v = [] {
         snakehead::gc::Type x = DictObject<K, Word>::gc_type;
-        x.trace = &trace_dict_variant<K, Refs>;
+        x.trace = &trace_dict_variant<K, V>;
         x.trace_range = nullptr;
         return x;
     }();
@@ -129,21 +167,25 @@ const snakehead::gc::Type* dict_variant()
 }
 inline bool is_dict_type_s(const snakehead::gc::Type* t)
 {
-    return t == &VDictS::gc_type || t == dict_variant<str, true>() || t == dict_variant<str, false>();
+    return t == &VDictS::gc_type || t == dict_variant<str, v_refs>() || t == dict_variant<str, v_none>()
+           || t == dict_variant<str, v_ints>();
 }
 inline bool is_dict_type_i(const snakehead::gc::Type* t)
 {
-    return t == &VDictI::gc_type || t == dict_variant<Int, true>() || t == dict_variant<Int, false>();
+    return t == &VDictI::gc_type || t == dict_variant<Int, v_refs>() || t == dict_variant<Int, v_none>()
+           || t == dict_variant<Int, v_ints>();
 }
 // A dict for values of list kind `kind` (K_W ... K_R; -1: not known), by NEWDICT's C - 1
 template <class K>
 Object* new_dict_of(int kind)
 {
     Object* o = dict<K, Word>().object();
-    if (kind == 1 || kind == 2 || kind == 3)   // K_I, K_F, K_B
-        o->type = dict_variant<K, false>();
-    else if (kind == 0 || kind == 4)           // K_W, K_R
-        o->type = dict_variant<K, true>();
+    if (kind == 1)                       // K_I
+        o->type = dict_variant<K, v_ints>();
+    else if (kind == 2 || kind == 3)     // K_F, K_B
+        o->type = dict_variant<K, v_none>();
+    else if (kind == 0 || kind == 4)     // K_W, K_R
+        o->type = dict_variant<K, v_refs>();
     return o;
 }
 
@@ -178,7 +220,7 @@ using VDictA = DictObject<AnyKey, Word>;
 enum ListKind : std::uint8_t { K_W, K_I, K_F, K_B, K_R };
 
 inline Word to_w(const Word& w) { return w; }
-inline Word to_w(Int x) { return wi(x.value()); }
+inline Word to_w(Int x) { return wI(x); }
 inline Word to_w(double x) { return wf(x); }
 inline Word to_w(bool b) { return wi(b ? 1 : 0); }
 inline Word to_w(Object* p) { return wp(p); }
@@ -187,7 +229,7 @@ T from_w(Word w);
 template <>
 inline Word from_w<Word>(Word w) { return w; }
 template <>
-inline Int from_w<Int>(Word w) { return Int(w.i); }
+inline Int from_w<Int>(Word w) { return iv(w); }
 template <>
 inline double from_w<double>(Word w) { return w.f; }
 template <>
@@ -441,6 +483,8 @@ void trace_typed(Tracer& t, const Word& w, const Image* im, std::uint32_t ty) no
     }
     switch (d->tag) {
     case T_INT:
+        trace_int_word(t, w);
+        return;
     case T_FLOAT:
     case T_BOOL:
     case T_NONE:
@@ -469,7 +513,10 @@ void trace_register(Tracer& t, const Word& w, const Image* im, std::uint32_t ty)
             tag = im->types[im->types[ty].a].tag;
         const bool ref = tag == T_ANY ? w.u > 7 && w.u < (std::uint64_t{1} << 48)
                                       : !(tag == T_INT || tag == T_FLOAT || tag == T_BOOL || tag == T_NONE);
-        if (ref && !snakehead::gc::mini::is_reference(w.p)) {   // (inside a collection: no unwinding)
+        // an int register: a big int's word must be a Big's address + 1
+        const bool big = SNAKEHEAD_BIGINT && tag == T_INT && (w.u & 3) == 1;
+        if ((ref && !snakehead::gc::mini::is_reference(w.p))
+            || (big && !snakehead::gc::mini::is_reference(reinterpret_cast<const void*>(static_cast<std::uintptr_t>(w.u - 1))))) {   // (inside a collection: no unwinding)
             std::fputs("fatal: a register of the VM holds a value of another type than its variable's\n", stderr);
             std::abort();
         }
@@ -722,7 +769,7 @@ Word list_extreme(Object* o, bool (*less)(const Word&, const Word&), bool max, c
     });
     return m;
 }
-bool less_i(const Word& a, const Word& b) { return a.i < b.i; }
+bool less_i(const Word& a, const Word& b) { return iv(a) < iv(b); }
 bool less_f(const Word& a, const Word& b) { return a.f < b.f; }
 bool less_s(const Word& a, const Word& b) { return as_str(a) < as_str(b); }
 
@@ -867,25 +914,25 @@ const NativeEntry native_table[] = {
     {"str.join", NV(x) *r = of_str(as_str(a[0]).join(strs_of(a[1]))); NE},
     {"str.startswith", NV(x) *r = wi(as_str(a[0]).startswith(as_str(a[1]))); NE},
     {"str.endswith", NV(x) *r = wi(as_str(a[0]).endswith(as_str(a[1]))); NE},
-    {"str.find", NV(x) *r = wi(as_str(a[0]).find(as_str(a[1])).value()); NE},
-    {"str.count", NV(x) *r = wi(as_str(a[0]).count(as_str(a[1])).value()); NE},
+    {"str.find", NV(x) *r = wI(as_str(a[0]).find(as_str(a[1]))); NE},
+    {"str.count", NV(x) *r = wI(as_str(a[0]).count(as_str(a[1]))); NE},
     {"str.replace", NV(x) *r = of_str(as_str(a[0]).replace(as_str(a[1]), as_str(a[2]))); NE},
     {"str.isdigit", NV(x) *r = wi(as_str(a[0]).isdigit_()); NE},
     {"str.isalpha", NV(x) *r = wi(as_str(a[0]).isalpha_()); NE},
     {"str.isspace", NV(x) *r = wi(as_str(a[0]).isspace_()); NE},
     {"str.isupper", NV(x) *r = wi(as_str(a[0]).isupper_()); NE},
     {"str.islower", NV(x) *r = wi(as_str(a[0]).islower_()); NE},
-    {"str.zfill", NV(x) *r = of_str(as_str(a[0]).zfill(Int(a[1].i))); NE},
-    {"str.ljust", NV(x) *r = of_str(as_str(a[0]).ljust(Int(a[1].i))); NE},
-    {"str.rjust", NV(x) *r = of_str(as_str(a[0]).rjust(Int(a[1].i))); NE},
-    {"str.center", NV(x) *r = of_str(as_str(a[0]).center(Int(a[1].i))); NE},
+    {"str.zfill", NV(x) *r = of_str(as_str(a[0]).zfill(iv(a[1]))); NE},
+    {"str.ljust", NV(x) *r = of_str(as_str(a[0]).ljust(iv(a[1]))); NE},
+    {"str.rjust", NV(x) *r = of_str(as_str(a[0]).rjust(iv(a[1]))); NE},
+    {"str.center", NV(x) *r = of_str(as_str(a[0]).center(iv(a[1]))); NE},
     {"str.title", NV(x) *r = of_str(as_str(a[0]).title()); NE},
     {"str.capitalize", NV(x) *r = of_str(as_str(a[0]).capitalize()); NE},
-    {"list.pop", NV(x) *r = visit_list(a[0].p, [&](auto l) { return to_w(n > 1 ? l.pop(Int(a[1].i)) : l.pop()); }); NE},
+    {"list.pop", NV(x) *r = visit_list(a[0].p, [&](auto l) { return to_w(n > 1 ? l.pop(iv(a[1])) : l.pop()); }); NE},
     {"list.insert", NV(x)
         visit_list(a[0].p, [&](auto l) {
             using T = std::remove_cvref_t<decltype(l.pop())>;
-            l.insert(Int(a[1].i), from_w<T>(a[2]));
+            l.insert(iv(a[1]), from_w<T>(a[2]));
         });
         *r = wi(0); NE},
     {"list.extend", NV(x)
@@ -903,7 +950,7 @@ const NativeEntry native_table[] = {
         *r = wi(0); NE},
     {"list.reverse", NV(x) visit_list(a[0].p, [](auto l) { l.reverse(); }); *r = wi(0); NE},
     {"list.clear", NV(x) visit_list(a[0].p, [](auto l) { l.clear(); }); *r = wi(0); NE},
-    {"list.repeat", NV(x) *r = wp(visit_list(a[0].p, [&](auto l) -> Object* { return (l * Int(a[1].i)).object(); })); NE},
+    {"list.repeat", NV(x) *r = wp(visit_list(a[0].p, [&](auto l) -> Object* { return (l * iv(a[1])).object(); })); NE},
     {"list.copy", NV(x) *r = wp(list_copy(a[0].p)); NE},
     {"list.sort_i", NV(x) sort_with(a[0].p, less_i, n > 1 && a[1].i != 0); *r = wi(0); NE},
     {"list.sort_f", NV(x) sort_with(a[0].p, less_f, n > 1 && a[1].i != 0); *r = wi(0); NE},
@@ -926,12 +973,12 @@ const NativeEntry native_table[] = {
     // a list of ints or floats is the runtime's own list<Int> or list<double>: its sum is the C++
     // path's (list_fsum adds as CPython does, with compensation)
     {"sum_i", NV(x)
-        Int start = n > 1 ? Int(a[1].i) : Int(0);
+        Int start = n > 1 ? iv(a[1]) : Int(0);
         if (a[0].p->type == &ListObject<Int>::gc_type)
-            *r = wi(list_sum(list_at<Int>(a[0].p), start).value());
+            *r = wI(list_sum(list_at<Int>(a[0].p), start));
         else {
-            list_each(a[0].p, [&](Word w) { start = start + Int(w.i); });
-            *r = wi(start.value());
+            list_each(a[0].p, [&](Word w) { start = start + iv(w); });
+            *r = wI(start);
         }
         NE},
     {"sum_f", NV(x)
@@ -948,13 +995,13 @@ const NativeEntry native_table[] = {
     {"max_i", NV(x) *r = list_extreme(a[0].p, less_i, true, "max() iterable argument is empty"); NE},
     {"min_f", NV(x) *r = list_extreme(a[0].p, less_f, false, "min() iterable argument is empty"); NE},
     {"max_f", NV(x) *r = list_extreme(a[0].p, less_f, true, "max() iterable argument is empty"); NE},
-    {"min2_i", NV(x) *r = a[0].i <= a[1].i ? a[0] : a[1]; NE},
-    {"max2_i", NV(x) *r = a[0].i >= a[1].i ? a[0] : a[1]; NE},
+    {"min2_i", NV(x) *r = iv(a[0]) <= iv(a[1]) ? a[0] : a[1]; NE},
+    {"max2_i", NV(x) *r = iv(a[0]) >= iv(a[1]) ? a[0] : a[1]; NE},
     {"min2_f", NV(x) *r = a[0].f <= a[1].f ? a[0] : a[1]; NE},
     {"max2_f", NV(x) *r = a[0].f >= a[1].f ? a[0] : a[1]; NE},
-    {"chr", NV(x) *r = of_str(chr(Int(a[0].i))); NE},
-    {"ord", NV(x) *r = wi(ord(as_str(a[0])).value()); NE},
-    {"round", NV(x) *r = wi(round_float(a[0].f).value()); NE},
+    {"chr", NV(x) *r = of_str(chr(iv(a[0]))); NE},
+    {"ord", NV(x) *r = wI(ord(as_str(a[0]))); NE},
+    {"round", NV(x) *r = wI(round_float(a[0].f)); NE},
     {"dict.get", NV(x)
         if (is_dict_s(a[0].p)) {
             auto d = dict<str, Word>::of_object(static_cast<VDictS*>(a[0].p));
@@ -962,7 +1009,7 @@ const NativeEntry native_table[] = {
             *r = v != nullptr ? *v : (n > 2 ? a[2] : wi(0));
         } else {
             auto d = dict<Int, Word>::of_object(static_cast<VDictI*>(a[0].p));
-            Word* v = d.find(Int(a[1].i));
+            Word* v = d.find(iv(a[1]));
             *r = v != nullptr ? *v : (n > 2 ? a[2] : wi(0));
         } NE},
     {"dict.pop", NV(x)
@@ -970,15 +1017,15 @@ const NativeEntry native_table[] = {
             *r = n > 2 ? dict<str, Word>::of_object(static_cast<VDictS*>(a[0].p)).pop(as_str(a[1]), a[2])
                        : dict<str, Word>::of_object(static_cast<VDictS*>(a[0].p)).pop(as_str(a[1]));
         else
-            *r = n > 2 ? dict<Int, Word>::of_object(static_cast<VDictI*>(a[0].p)).pop(Int(a[1].i), a[2])
-                       : dict<Int, Word>::of_object(static_cast<VDictI*>(a[0].p)).pop(Int(a[1].i)); NE},
+            *r = n > 2 ? dict<Int, Word>::of_object(static_cast<VDictI*>(a[0].p)).pop(iv(a[1]), a[2])
+                       : dict<Int, Word>::of_object(static_cast<VDictI*>(a[0].p)).pop(iv(a[1])); NE},
     {"dict.clear", NV(x)
         if (is_dict_s(a[0].p)) dict<str, Word>::of_object(static_cast<VDictS*>(a[0].p)).clear();
         else dict<Int, Word>::of_object(static_cast<VDictI*>(a[0].p)).clear();
         *r = wi(0); NE},
     // type(x).__name__ of an object (a class's instance or an exception)
-    {"set.inplace", NV(x) *r = set_inplace(a[0], a[1], a[2].i); NE},
-    {"fixed.op", NV(x) *r = wi(fixed_op(a[0].i, a[1].i, a[2].i)); NE},
+    {"set.inplace", NV(x) *r = set_inplace(a[0], a[1], iv(a[2]).value()); NE},
+    {"fixed.op", NV(x) *r = wi(fixed_op(static_cast<std::int64_t>(iv(a[0]).low_bits()), static_cast<std::int64_t>(iv(a[1]).low_bits()), iv(a[2]).value())); NE},
     {"fixed.f32", NV(x) *r = wf(fixed_f32(a[0].f)); NE},
     {"type.name", NV(x) *r = of_str(str(type_short_name(descriptor_of(a[0].p)))); NE},
     {"vm.collect", NV(x) (void)snakehead::gc::collect(); *r = wi(0); NE},
@@ -1056,7 +1103,7 @@ std::string text_of(Word w, const Image* im, std::uint32_t t, bool as_str_)
 {
     const TypeDesc& d = im->types[t];
     switch (d.tag) {
-    case T_INT: return to_text(Int(w.i));
+    case T_INT: return to_text(iv(w));
     case T_FLOAT: return to_text(w.f);
     case T_BOOL: return w.i != 0 ? "True" : "False";
     case T_NONE: return "None";
@@ -1087,7 +1134,7 @@ std::string text_of(Word w, const Image* im, std::uint32_t t, bool as_str_)
                 item(repr(k).text(), v);
         } else {
             for (auto [k, v] : dict<Int, Word>::of_object(static_cast<VDictI*>(w.p)).items())
-                item(text_of(wi(k.value()), im, d.a, false), v);
+                item(text_of(wI(k), im, d.a, false), v);
         }
         return s + "}";
     }
@@ -1139,7 +1186,7 @@ bool equal(Word a, Word b, const Image* im, std::uint32_t t)
 {
     const TypeDesc& d = im->types[t];
     switch (d.tag) {
-    case T_INT:
+    case T_INT: return iv(a) == iv(b);   // (two Bigs of one value: one form per value is the library's)
     case T_BOOL:
     case T_NONE: return a.i == b.i;
     case T_FLOAT: return a.f == b.f;
@@ -1244,7 +1291,7 @@ inline bool is_ref(Word w) { return w.u > true_ && w.u < (1ull << 48); }
 inline bool is_float(Word w) { return w.u >= float_offset && !is_int48(w); }
 }  // namespace anyw
 
-VClass intbox_class;   // an int beyond 48 bits in an Any: one field, the int64
+VClass intbox_class;   // an int beyond 48 bits in an Any: one field, the int's word (iv)
 
 void init_intbox_class()
 {
@@ -1253,7 +1300,8 @@ void init_intbox_class()
     intbox_class.name = "int";
     intbox_class.module = "builtins";
     intbox_class.field_offset = align8(sizeof(VObj));
-    intbox_class.gctype.trace = [](snakehead::gc::Object*, Tracer&) noexcept {};
+    // the word of a big int is the Big's address + 1: an edge the collector may move
+    intbox_class.gctype.trace = [](snakehead::gc::Object* o, Tracer& t) noexcept { trace_int_word(t, fields_of(static_cast<Object*>(o))[0]); };
     intbox_class.gctype.extension = &intbox_class.desc;
     intbox_class.desc = Descriptor{"int", nullptr, &intbox_class.gctype, "builtins", 0, Kind::Int, 0, 0, 0, nullptr};
 }
@@ -1275,11 +1323,11 @@ inline AnyKind any_kind(Word w)
     return A_FLOAT;
 }
 
-Word box_int(std::int64_t v)
+Word box_int(Int x)
 {
     Word w;
-    if (v >= anyw::int_min && v <= anyw::int_max) {
-        w.u = anyw::int_tag | (static_cast<std::uint64_t>(v) & anyw::payload);
+    if (x.is_small() && x.value() >= anyw::int_min && x.value() <= anyw::int_max) {
+        w.u = anyw::int_tag | (static_cast<std::uint64_t>(x.value()) & anyw::payload);
         return w;
     }
     init_intbox_class();
@@ -1287,9 +1335,10 @@ Word box_int(std::int64_t v)
     const snakehead::gc::Type* t = &intbox_class.gctype;
     std::memcpy(p, &t, sizeof t);
     static_cast<VObj*>(p)->nfields = 1;
-    fields_of(static_cast<Object*>(p))[0].i = v;
+    fields_of(static_cast<Object*>(p))[0] = wI(x);
     return wp(static_cast<Object*>(p));
 }
+Word box_int(std::int64_t v) { return box_int(Int(v)); }
 inline Word box_float(double d)
 {
     if (d != d)
@@ -1307,12 +1356,14 @@ inline Word box_bool(bool b)
     w.u = b ? anyw::true_ : anyw::false_;
     return w;
 }
-inline std::int64_t any_int(Word w)   // an A_INT word's value
+inline Int any_Int(Word w)   // an A_INT word's int
 {
     if (anyw::is_int48(w))
-        return static_cast<std::int64_t>(w.u << 16) >> 16;
-    return fields_of(w.p)[0].i;
+        return Int(static_cast<std::int64_t>(w.u << 16) >> 16);
+    return iv(fields_of(w.p)[0]);
 }
+// an A_INT word's value as a machine integer (a big one: the OverflowError fault of Int::value)
+inline std::int64_t any_int(Word w) { return any_Int(w).value(); }
 inline double any_float(Word w)   // an A_FLOAT word's value
 {
     const std::uint64_t u = w.u - anyw::float_offset;
@@ -1339,7 +1390,7 @@ snakehead::Any to_any(Word w)
     switch (any_kind(w)) {
     case A_NONE: return snakehead::Any();
     case A_BOOL: return snakehead::Any::of_bool(w.u == anyw::true_);
-    case A_INT: return snakehead::Any::of_int(any_int(w));
+    case A_INT: return snakehead::Any::of_int(any_Int(w));
     case A_FLOAT: return snakehead::Any::of_float(any_float(w));
     case A_OBJ: return snakehead::Any::of_object(descriptor_of(w.p), w.p);
     }
@@ -1351,7 +1402,7 @@ Word from_any(const snakehead::Any& a)
     switch (a.kind()) {
     case Kind::None: return wp(nullptr);
     case Kind::Bool: return box_bool(a.bool_value());
-    case Kind::Int: return box_int(a.int_value().value());
+    case Kind::Int: return box_int(a.int_value());
     case Kind::Float: return box_float(a.float_value());
     default: return wp(a.object());
     }
@@ -1397,7 +1448,7 @@ std::string any_text(Word w, bool as_str_)
     switch (any_kind(w)) {
     case A_NONE: return "None";
     case A_BOOL: return w.u == anyw::true_ ? "True" : "False";
-    case A_INT: return to_text(Int(any_int(w)));
+    case A_INT: return to_text(any_Int(w));
     case A_FLOAT: return to_text(any_float(w));
     case A_OBJ: break;
     }
@@ -1539,7 +1590,7 @@ bool any_truth(Word w)
     switch (any_kind(w)) {
     case A_NONE: return false;
     case A_BOOL: return w.u == anyw::true_;
-    case A_INT: return any_int(w) != 0;
+    case A_INT: return any_Int(w) != 0;
     case A_FLOAT: return any_float(w) != 0.0;
     case A_OBJ: break;
     }
@@ -1615,7 +1666,7 @@ bool any_unbox(Word w, const Image* im, bool cls, std::uint32_t what, bool narro
         case T_INT:
             ok = k == A_INT;
             if (ok)
-                *out = wi(any_int(w));
+                *out = wI(any_Int(w));
             break;
         case T_FLOAT:
             ok = k == A_FLOAT;
@@ -1872,7 +1923,7 @@ const char* load(const std::uint8_t* bytes, std::size_t size, Image** out)
         Word w;
         w.u = 0;
         if (tag == 0)
-            w.i = static_cast<std::int64_t>(r.u64());
+            w = wi(static_cast<std::int64_t>(r.u64()));
         else if (tag == 1) {
             const std::uint64_t b = r.u64();
             std::memcpy(&w.f, &b, 8);
@@ -2188,19 +2239,19 @@ LoopEnd dispatch(int stop)
         case LOADB: L_LOADB: R[a] = wi(opB(ins)); break;
         case GETG: L_GETG: R[a] = *im->globals[opBx(ins)]; break;
         case SETG: L_SETG: *im->globals[opBx(ins)] = R[a]; break;
-        case ADDI: L_ADDI: { const Word v_ = wi((Int(R[opB(ins)].i) + Int(R[opC(ins)].i)).value()); VM_RAISED(); R[a] = v_; } break;
-        case SUBI: L_SUBI: { const Word v_ = wi((Int(R[opB(ins)].i) - Int(R[opC(ins)].i)).value()); VM_RAISED(); R[a] = v_; } break;
-        case MULI: L_MULI: { const Word v_ = wi((Int(R[opB(ins)].i) * Int(R[opC(ins)].i)).value()); VM_RAISED(); R[a] = v_; } break;
-        case FDIVI: L_FDIVI: { const Word v_ = wi(floordiv(Int(R[opB(ins)].i), Int(R[opC(ins)].i)).value()); VM_RAISED(); R[a] = v_; } break;
-        case MODI: L_MODI: { const Word v_ = wi((Int(R[opB(ins)].i) % Int(R[opC(ins)].i)).value()); VM_RAISED(); R[a] = v_; } break;
-        case POWI: L_POWI: { const Word v_ = wi(ipow(Int(R[opB(ins)].i), Int(R[opC(ins)].i)).value()); VM_RAISED(); R[a] = v_; } break;
-        case BAND: L_BAND: R[a] = wi(R[opB(ins)].i & R[opC(ins)].i); break;
-        case BOR: L_BOR: R[a] = wi(R[opB(ins)].i | R[opC(ins)].i); break;
-        case BXOR: L_BXOR: R[a] = wi(R[opB(ins)].i ^ R[opC(ins)].i); break;
-        case SHL: L_SHL: { const Word v_ = wi(lshift(Int(R[opB(ins)].i), Int(R[opC(ins)].i)).value()); VM_RAISED(); R[a] = v_; } break;
-        case SHR: L_SHR: { const Word v_ = wi(rshift(Int(R[opB(ins)].i), Int(R[opC(ins)].i)).value()); VM_RAISED(); R[a] = v_; } break;
-        case NEGI: L_NEGI: { const Word v_ = wi((-Int(R[opB(ins)].i)).value()); VM_RAISED(); R[a] = v_; } break;
-        case INVI: L_INVI: R[a] = wi(~R[opB(ins)].i); break;
+        case ADDI: L_ADDI: { const Word v_ = wI(iv(R[opB(ins)]) + iv(R[opC(ins)])); VM_RAISED(); R[a] = v_; } break;
+        case SUBI: L_SUBI: { const Word v_ = wI(iv(R[opB(ins)]) - iv(R[opC(ins)])); VM_RAISED(); R[a] = v_; } break;
+        case MULI: L_MULI: { const Word v_ = wI(iv(R[opB(ins)]) * iv(R[opC(ins)])); VM_RAISED(); R[a] = v_; } break;
+        case FDIVI: L_FDIVI: { const Word v_ = wI(floordiv(iv(R[opB(ins)]), iv(R[opC(ins)]))); VM_RAISED(); R[a] = v_; } break;
+        case MODI: L_MODI: { const Word v_ = wI(iv(R[opB(ins)]) % iv(R[opC(ins)])); VM_RAISED(); R[a] = v_; } break;
+        case POWI: L_POWI: { const Word v_ = wI(ipow(iv(R[opB(ins)]), iv(R[opC(ins)]))); VM_RAISED(); R[a] = v_; } break;
+        case BAND: L_BAND: R[a] = wI(iv(R[opB(ins)]) & iv(R[opC(ins)])); break;
+        case BOR: L_BOR: R[a] = wI(iv(R[opB(ins)]) | iv(R[opC(ins)])); break;
+        case BXOR: L_BXOR: R[a] = wI(iv(R[opB(ins)]) ^ iv(R[opC(ins)])); break;
+        case SHL: L_SHL: { const Word v_ = wI(lshift(iv(R[opB(ins)]), iv(R[opC(ins)]))); VM_RAISED(); R[a] = v_; } break;
+        case SHR: L_SHR: { const Word v_ = wI(rshift(iv(R[opB(ins)]), iv(R[opC(ins)]))); VM_RAISED(); R[a] = v_; } break;
+        case NEGI: L_NEGI: { const Word v_ = wI(-iv(R[opB(ins)])); VM_RAISED(); R[a] = v_; } break;
+        case INVI: L_INVI: R[a] = wI(~iv(R[opB(ins)])); break;
         case ADDF: L_ADDF: R[a] = wf(R[opB(ins)].f + R[opC(ins)].f); break;
         case SUBF: L_SUBF: R[a] = wf(R[opB(ins)].f - R[opC(ins)].f); break;
         case MULF: L_MULF: R[a] = wf(R[opB(ins)].f * R[opC(ins)].f); break;
@@ -2209,14 +2260,14 @@ LoopEnd dispatch(int stop)
         case MODF: L_MODF: R[a] = wf(mod(R[opB(ins)].f, R[opC(ins)].f)); break;
         case POWF: L_POWF: R[a] = wf(fpow(R[opB(ins)].f, R[opC(ins)].f)); break;
         case NEGF: L_NEGF: R[a] = wf(-R[opB(ins)].f); break;
-        case I2F: L_I2F: R[a] = wf(static_cast<double>(R[opB(ins)].i)); break;
-        case DIVI: L_DIVI: { const Word v_ = wf(truediv(Int(R[opB(ins)].i), Int(R[opC(ins)].i))); VM_RAISED(); R[a] = v_; } break;
-        case EQI: L_EQI: R[a] = wi(R[opB(ins)].i == R[opC(ins)].i); break;
-        case NEI: L_NEI: R[a] = wi(R[opB(ins)].i != R[opC(ins)].i); break;
-        case LTI: L_LTI: R[a] = wi(R[opB(ins)].i < R[opC(ins)].i); break;
-        case LEI: L_LEI: R[a] = wi(R[opB(ins)].i <= R[opC(ins)].i); break;
-        case GTI: L_GTI: R[a] = wi(R[opB(ins)].i > R[opC(ins)].i); break;
-        case GEI: L_GEI: R[a] = wi(R[opB(ins)].i >= R[opC(ins)].i); break;
+        case I2F: L_I2F: { const Word v_ = wf(to_float(iv(R[opB(ins)]))); VM_RAISED(); R[a] = v_; } break;
+        case DIVI: L_DIVI: { const Word v_ = wf(truediv(iv(R[opB(ins)]), iv(R[opC(ins)]))); VM_RAISED(); R[a] = v_; } break;
+        case EQI: L_EQI: R[a] = wi(iv(R[opB(ins)]) == iv(R[opC(ins)])); break;
+        case NEI: L_NEI: R[a] = wi(iv(R[opB(ins)]) != iv(R[opC(ins)])); break;
+        case LTI: L_LTI: R[a] = wi(iv(R[opB(ins)]) < iv(R[opC(ins)])); break;
+        case LEI: L_LEI: R[a] = wi(iv(R[opB(ins)]) <= iv(R[opC(ins)])); break;
+        case GTI: L_GTI: R[a] = wi(iv(R[opB(ins)]) > iv(R[opC(ins)])); break;
+        case GEI: L_GEI: R[a] = wi(iv(R[opB(ins)]) >= iv(R[opC(ins)])); break;
         case EQF: L_EQF: R[a] = wi(R[opB(ins)].f == R[opC(ins)].f); break;
         case NEF: L_NEF: R[a] = wi(R[opB(ins)].f != R[opC(ins)].f); break;
         case LTF: L_LTF: R[a] = wi(R[opB(ins)].f < R[opC(ins)].f); break;
@@ -2233,25 +2284,25 @@ LoopEnd dispatch(int stop)
         case IS: L_IS: R[a] = wi(R[opB(ins)].u == R[opC(ins)].u); break;
         case NOT: L_NOT: R[a] = wi(R[opB(ins)].i == 0); break;
         case JMP: L_JMP: ip += opsBx(ins); break;
-        case JFEQI: L_JFEQI: { const std::int32_t off = static_cast<std::int32_t>(*ip++); if (!(R[a].i == R[opB(ins)].i)) ip += off; break; }
+        case JFEQI: L_JFEQI: { const std::int32_t off = static_cast<std::int32_t>(*ip++); if (!(iv(R[a]) == iv(R[opB(ins)]))) ip += off; break; }
         case JFEQF: L_JFEQF: { const std::int32_t off = static_cast<std::int32_t>(*ip++); if (!(R[a].f == R[opB(ins)].f)) ip += off; break; }
-        case JFNEI: L_JFNEI: { const std::int32_t off = static_cast<std::int32_t>(*ip++); if (!(R[a].i != R[opB(ins)].i)) ip += off; break; }
+        case JFNEI: L_JFNEI: { const std::int32_t off = static_cast<std::int32_t>(*ip++); if (!(iv(R[a]) != iv(R[opB(ins)]))) ip += off; break; }
         case JFNEF: L_JFNEF: { const std::int32_t off = static_cast<std::int32_t>(*ip++); if (!(R[a].f != R[opB(ins)].f)) ip += off; break; }
-        case JFLTI: L_JFLTI: { const std::int32_t off = static_cast<std::int32_t>(*ip++); if (!(R[a].i < R[opB(ins)].i)) ip += off; break; }
+        case JFLTI: L_JFLTI: { const std::int32_t off = static_cast<std::int32_t>(*ip++); if (!(iv(R[a]) < iv(R[opB(ins)]))) ip += off; break; }
         case JFLTF: L_JFLTF: { const std::int32_t off = static_cast<std::int32_t>(*ip++); if (!(R[a].f < R[opB(ins)].f)) ip += off; break; }
-        case JFLEI: L_JFLEI: { const std::int32_t off = static_cast<std::int32_t>(*ip++); if (!(R[a].i <= R[opB(ins)].i)) ip += off; break; }
+        case JFLEI: L_JFLEI: { const std::int32_t off = static_cast<std::int32_t>(*ip++); if (!(iv(R[a]) <= iv(R[opB(ins)]))) ip += off; break; }
         case JFLEF: L_JFLEF: { const std::int32_t off = static_cast<std::int32_t>(*ip++); if (!(R[a].f <= R[opB(ins)].f)) ip += off; break; }
-        case JFGTI: L_JFGTI: { const std::int32_t off = static_cast<std::int32_t>(*ip++); if (!(R[a].i > R[opB(ins)].i)) ip += off; break; }
+        case JFGTI: L_JFGTI: { const std::int32_t off = static_cast<std::int32_t>(*ip++); if (!(iv(R[a]) > iv(R[opB(ins)]))) ip += off; break; }
         case JFGTF: L_JFGTF: { const std::int32_t off = static_cast<std::int32_t>(*ip++); if (!(R[a].f > R[opB(ins)].f)) ip += off; break; }
-        case JFGEI: L_JFGEI: { const std::int32_t off = static_cast<std::int32_t>(*ip++); if (!(R[a].i >= R[opB(ins)].i)) ip += off; break; }
+        case JFGEI: L_JFGEI: { const std::int32_t off = static_cast<std::int32_t>(*ip++); if (!(iv(R[a]) >= iv(R[opB(ins)]))) ip += off; break; }
         case JFGEF: L_JFGEF: { const std::int32_t off = static_cast<std::int32_t>(*ip++); if (!(R[a].f >= R[opB(ins)].f)) ip += off; break; }
         case FORLT: L_FORLT:
         case FORGT: L_FORGT: {
             // a range() loop's step and back edge (with LOOP's check for an interrupt)
             const std::int32_t off = static_cast<std::int32_t>(*ip++);
-            const std::int64_t i = (Int(R[a].i) + Int(R[opC(ins)].i)).value();
-            R[a] = wi(i);
-            if ((ins & 0xff) == FORLT ? i < R[opB(ins)].i : i > R[opB(ins)].i) {
+            const Int i = iv(R[a]) + iv(R[opC(ins)]);
+            R[a] = wI(i);
+            if ((ins & 0xff) == FORLT ? i < iv(R[opB(ins)]) : i > iv(R[opB(ins)])) {
                 ++loop_count;
                 ip += off;
                 if (snakehead::detail::interrupt_state.load(std::memory_order_relaxed) != 0) [[unlikely]]
@@ -2293,7 +2344,7 @@ LoopEnd dispatch(int stop)
             // 0 ==, 1 !=, 2 <, 3 <=, 4 >, 5 >= as written; bit 3: the float is on the left
             const std::uint32_t w = *ip++;
             const bool swapped = (w & 8) != 0;
-            int c = snakehead::detail::compare_exact(R[swapped ? opC(ins) : opB(ins)].i, R[swapped ? opB(ins) : opC(ins)].f);
+            int c = compare_int_float(iv(R[swapped ? opC(ins) : opB(ins)]), R[swapped ? opB(ins) : opC(ins)].f);
             if (swapped && c != 2)
                 c = -c;
             bool r;
@@ -2567,8 +2618,8 @@ LoopEnd dispatch(int stop)
             break;
         }
 #define SH_LIST_OPS(SUFFIX, T)                                                                         \
-    case LGET##SUFFIX: L_LGET##SUFFIX: R[a] = to_w(list_at<T>(R[opB(ins)].p)[Int(R[opC(ins)].i)]); break; \
-    case LSET##SUFFIX: L_LSET##SUFFIX: list_at<T>(R[a].p).store(Int(R[opB(ins)].i)) = from_w<T>(R[opC(ins)]); break; \
+    case LGET##SUFFIX: L_LGET##SUFFIX: R[a] = to_w(list_at<T>(R[opB(ins)].p)[iv(R[opC(ins)])]); break; \
+    case LSET##SUFFIX: L_LSET##SUFFIX: list_at<T>(R[a].p).store(iv(R[opB(ins)])) = from_w<T>(R[opC(ins)]); break; \
     case LAPPEND##SUFFIX: L_LAPPEND##SUFFIX: list_at<T>(R[a].p).append(from_w<T>(R[opB(ins)])); break;
         SH_LIST_OPS(, Word)
         SH_LIST_OPS(I, Int)
@@ -2590,7 +2641,7 @@ LoopEnd dispatch(int stop)
         }
         case LSLICE: L_LSLICE:
             R[a] = wp(visit_list(R[opB(ins)].p, [&](auto l) -> Object* {
-                return l.slice(Int(R[opC(ins)].i), Int(R[opC(ins) + 1].i)).object();
+                return l.slice(iv(R[opC(ins)]), iv(R[opC(ins) + 1])).object();
             }));
             break;
         case NEWDICT: L_NEWDICT:
@@ -2600,7 +2651,7 @@ LoopEnd dispatch(int stop)
         case DGET: L_DGET: {
             Object* d = R[opB(ins)].p;
             R[a] = is_dict_s(d) ? dict<str, Word>::of_object(static_cast<VDictS*>(d))[as_str(R[opC(ins)])]
-                                : dict<Int, Word>::of_object(static_cast<VDictI*>(d))[Int(R[opC(ins)].i)];
+                                : dict<Int, Word>::of_object(static_cast<VDictI*>(d))[iv(R[opC(ins)])];
             break;
         }
         case DSET: L_DSET: {
@@ -2608,13 +2659,13 @@ LoopEnd dispatch(int stop)
             if (is_dict_s(d))
                 dict<str, Word>::of_object(static_cast<VDictS*>(d)).set(as_str(R[opB(ins)]), R[opC(ins)]);
             else
-                dict<Int, Word>::of_object(static_cast<VDictI*>(d)).set(Int(R[opB(ins)].i), R[opC(ins)]);
+                dict<Int, Word>::of_object(static_cast<VDictI*>(d)).set(iv(R[opB(ins)]), R[opC(ins)]);
             break;
         }
         case DIN: L_DIN: {
             Object* d = R[opC(ins)].p;
             R[a] = wi(is_dict_s(d) ? dict<str, Word>::of_object(static_cast<VDictS*>(d)).contains(as_str(R[opB(ins)]))
-                                   : dict<Int, Word>::of_object(static_cast<VDictI*>(d)).contains(Int(R[opB(ins)].i)));
+                                   : dict<Int, Word>::of_object(static_cast<VDictI*>(d)).contains(iv(R[opB(ins)])));
             break;
         }
         case DLEN: L_DLEN: {
@@ -2628,7 +2679,7 @@ LoopEnd dispatch(int stop)
             if (is_dict_s(d))
                 dict<str, Word>::of_object(static_cast<VDictS*>(d)).erase(as_str(R[opB(ins)]));
             else
-                dict<Int, Word>::of_object(static_cast<VDictI*>(d)).erase(Int(R[opB(ins)].i));
+                dict<Int, Word>::of_object(static_cast<VDictI*>(d)).erase(iv(R[opB(ins)]));
             break;
         }
         case DKEYS: L_DKEYS:
@@ -2656,7 +2707,7 @@ LoopEnd dispatch(int stop)
                     add(of_str(k), v);
             } else {
                 for (auto [k, v] : dict<Int, Word>::of_object(static_cast<VDictI*>(d)).items())
-                    add(wi(k.value()), v);
+                    add(wI(k), v);
             }
             break;
         }
@@ -2670,10 +2721,10 @@ LoopEnd dispatch(int stop)
         }
         case TGET: L_TGET: R[a] = fields_of(R[opB(ins)].p)[opC(ins)]; break;
         case STRLEN: L_STRLEN: R[a] = wi(as_str(R[opB(ins)]).size().value()); break;
-        case SGET: L_SGET: R[a] = of_str(as_str(R[opB(ins)])[Int(R[opC(ins)].i)]); break;
+        case SGET: L_SGET: R[a] = of_str(as_str(R[opB(ins)])[iv(R[opC(ins)])]); break;
         case CONCAT: L_CONCAT: R[a] = of_str(as_str(R[opB(ins)]) + as_str(R[opC(ins)])); break;
-        case STRMUL: L_STRMUL: R[a] = of_str(as_str(R[opB(ins)]) * Int(R[opC(ins)].i)); break;
-        case SLICE: L_SLICE: R[a] = of_str(as_str(R[opB(ins)]).slice(Int(R[opC(ins)].i), Int(R[opC(ins) + 1].i))); break;
+        case STRMUL: L_STRMUL: R[a] = of_str(as_str(R[opB(ins)]) * iv(R[opC(ins)])); break;
+        case SLICE: L_SLICE: R[a] = of_str(as_str(R[opB(ins)]).slice(iv(R[opC(ins)]), iv(R[opC(ins) + 1]))); break;
         case SIN: L_SIN: R[a] = wi(as_str(R[opC(ins)]).contains(as_str(R[opB(ins)]))); break;
         case JOIN: L_JOIN: {
             std::string s;
@@ -2745,10 +2796,10 @@ LoopEnd dispatch(int stop)
             break;
         }
         case EXCSTR: L_EXCSTR: R[a] = of_str(exception_str(static_cast<BaseException*>(R[opB(ins)].p))); break;
-        case F2I: L_F2I: { const Word v_ = wi(to_int(R[opB(ins)].f).value()); VM_RAISED(); R[a] = v_; } break;
-        case PARSEI: L_PARSEI: { const Word v_ = wi(parse_int(as_str(R[opB(ins)])).value()); VM_RAISED(); R[a] = v_; } break;
+        case F2I: L_F2I: { const Word v_ = wI(to_int(R[opB(ins)].f)); VM_RAISED(); R[a] = v_; } break;
+        case PARSEI: L_PARSEI: { const Word v_ = wI(parse_int(as_str(R[opB(ins)]))); VM_RAISED(); R[a] = v_; } break;
         case PARSEF: L_PARSEF: R[a] = wf(parse_float(as_str(R[opB(ins)]))); break;
-        case ABSI: L_ABSI: { const Word v_ = wi(abs_int(Int(R[opB(ins)].i)).value()); VM_RAISED(); R[a] = v_; } break;
+        case ABSI: L_ABSI: { const Word v_ = wI(abs_int(iv(R[opB(ins)]))); VM_RAISED(); R[a] = v_; } break;
         case ABSF: L_ABSF: R[a] = wf(std::fabs(R[opB(ins)].f)); break;
         case BOX: L_BOX: {
             const std::uint32_t t = *ip++;
