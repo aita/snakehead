@@ -541,9 +541,6 @@ let lower_generator ?(deferred = false) ?(specialise : string list option = None
                       C.s (C.Return (Some (C.Id "false"))) ], []));
          C.s (C.Decl ("snakehead::activation", "depth_", C.NoInit)) ]
      else [])
-    (* the body is not rooted yet (no frame of its own): what it calls collects nothing while
-       it runs, as a frame of the runtime that called it may hold what it made (list(g)) *)
-    @ (if Shadow.enabled () then [ C.s (C.Decl ("snakehead::Unrooted", "unrooted_", C.NoInit)) ] else [])
     @ [ C.s (C.ExprS (C.Call (C.Id "snakehead::resuming", [ C.Id "this" ])));
         C.s (C.Return (Some (C.Call (C.Id "snakehead::suspending", [ C.Id "this"; C.Call (C.Id step, [ C.Id "out" ]) ])))) ] in
   let next_fn = { C.comment = [ "next() without the running link: for a loop over the generator call, which nothing else holds." ];
@@ -551,15 +548,32 @@ let lower_generator ?(deferred = false) ?(specialise : string list option = None
                   body = start; fsrc = None; prefix = "SNK_ALWAYS_INLINE " } in
   let next = { C.comment = [ "The next value into `out`, or false when the generator is finished." ];
                ret = "bool"; name = "next"; params = [ targ elt ^ "& out" ]; qual = " override"; inits = [];
-               body = [ C.s (C.Decl ("snakehead::RunningLink", "running_", C.NoInit));
+               (* next_ is called by compiled code alone, from a loop that holds the generator in
+                  its frame, and the body's frame roots the rest (step_ below). next() is the
+                  runtime's way in too (list(g), a key function's generator), whose frame may hold
+                  what it made in no root: an unrooted frame while the body runs, so that what
+                  the body calls collects nothing. *)
+               body = (if Shadow.enabled () then [ C.s (C.Decl ("snakehead::Unrooted", "unrooted_", C.NoInit)) ] else [])
+                      @ [ C.s (C.Decl ("snakehead::RunningLink", "running_", C.NoInit));
                         C.s (C.ExprS (C.Call (C.Id "snakehead::link_running", [ C.Id "this"; C.Id "running_" ])));
                         C.s (C.Decl ("const bool", "yielded_", C.Eq (C.Call (C.Id next_, [ C.Id "out" ]))));
                         C.s (C.ExprS (C.Call (C.Id "snakehead::unlink_running", [ C.Id "running_" ])));
                         C.s (C.Return (Some (C.Id "yielded_"))) ];
                fsrc = None; prefix = "" } in
+  (* the machine's frame on the shadow stack: `this` (the body names its fields, its locals,
+     without it), `out` (a yield's value, which the caller's slot keeps only once next_ has
+     returned: a safe point comes after the yield's assignment) and the locals of the C++ body,
+     pushed before the switch (a case label may not jump past it); its safe points where the
+     generator counts its depth *)
+  let step_frame body =
+    if not (Shadow.enabled ()) then body
+    else
+      let () = uses_tests := true in
+      Shadow.frame ~context:"snakehead::ctx()" ~always:[ "this"; "out" ] ~allocates:(f.unsafe <> None)
+        ~enter:(Semantic.Effects.counts_func f) ~params:[ ("this", "decltype(this)"); ("out", "decltype(out)") ] body in
   let step_fn = { C.comment = [ "The machine: runs to the next yield (true) or to the end (false)." ];
                   ret = "bool"; name = step; params = [ targ elt ^ "& out" ]; qual = ""; inits = [];
-                  body = gfn @ [
+                  body = gfn @ step_frame [
                            C.s (C.Decl ("const int", resume, C.Eq (C.Id "state")));
                            C.s (C.ExprS (C.Bin ("=", C.Id "state", C.Id "snakehead::running_state")));
                            C.s (C.Switch (C.Id resume,

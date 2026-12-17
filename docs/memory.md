@@ -341,7 +341,7 @@ WebAssembly alone, since the object model would change with it.
 #### The shadow stack (Snakehead 0.2, being built)
 
 SPEC.md 10 puts collection while compiled code runs in Snakehead 0.2, with the frames measured
-above. Built so far (steps 1 and 2 of its order), still behind `SNAKEHEAD_SHADOW_STACK` (`live`,
+above. Built so far (steps 1 to 3 of its order), still behind `SNAKEHEAD_SHADOW_STACK` (`live`,
 which `ctx` now names too):
 
 - **Typed slots** (`runtime/include/snakehead/gc/shadow.hpp`). `SNK_ROOTS(context, T0, T1, ...)`
@@ -362,7 +362,7 @@ which `ctx` now names too):
   (`JobState::shadow_base`): below it, on the caller's thread, they are the caller's heap's.
 - **Safe points** (`compiler/lib/lower/shadow.ml`, `with_safe_points`): `snakehead::shadow::
   safe_point()` after each statement whose own expressions call something, at every level of a
-  function that may allocate, after the tests that follow the call (an exception the call left
+  function that may allocate and counts its depth (below), after the tests that follow the call (an exception the call left
   pending is tested first), none after a return or a raise. They are put in before the liveness,
   which counts each as a call, so a reference live across one is in a slot. A safe point is two
   loads and a compare: `snakehead::gc::step_wanted()`, the bytes allocated against the mark
@@ -373,6 +373,15 @@ which `ctx` now names too):
   `RecoveryRole::main` and puts back after it). Under a host's entry, or outside any entry, it
   does nothing. It closes no dropped generator and calls no low-memory callback, which run
   script or host code: those wait for an idle point or the program's end.
+- **No reference only in a C++ expression across a safe point.** A function with safe points
+  counts its depth, so every call of it may raise RecursionError: the lowering makes each such
+  call its own statement, with its test after it, and binds what the expression evaluated
+  before it to a temporary of its own (`f_1`, `tmp_1`), which the liveness then puts in a slot
+  (`g(f(), h())`). A function of `stdlib/` that is not on a cycle counts nothing and may be
+  called inside an expression; it gets no safe point (what it calls of the program's code is a
+  call that may raise, its own statement in its body). An audit of the generated C++ of every
+  case and corpus program found no call of the program's code inside a larger expression but
+  those.
 - **A mark ends.** A step traces about one object per 16 bytes allocated since the last; a
   program that allocates at every statement (bintrees) makes new grey objects and barrier
   entries faster than that, and the first mark never ended (one collection in 540 MB). The
@@ -384,20 +393,32 @@ which `ctx` now names too):
   it (a generator's `next(out)`: stored again after the call, at a loop's head and after it), a
   compound assignment (`s += t` makes a new `str`). A range-for over an expression that makes
   the range, a `with` whose manager a call makes, and a structured binding's whole are bound to
-  a local of the pass's own first (`snk_held_N`), which always has a slot. A name an except
-  clause's or a with's lambda binds shadows the local of the same name inside it.
+  a local of the pass's own first (`snk_held_N`), which always has a slot. A with's `as` value,
+  the parameter of its body's lambda, has a slot of its own (`snk_as_N`), stored first in the
+  body. A name an except clause's or a with's lambda binds shadows the local of the same name
+  inside it.
+- **A generator's body** (its machine, `step_`) has a frame of its own, pushed before its
+  switch: `this` (its locals are its fields, traced through it, rescanned at a mark's end),
+  `out` (the yield's value: the caller's slot keeps it only once the call has returned, and a
+  safe point follows the yield's assignment) and the C++ locals of the body. `next_`, which
+  compiled code calls from a loop that holds the generator in its frame, runs the body rooted;
+  `next()`, the runtime's way in (`list(g)`, `sum(...)`, `yield from`), counts as an unrooted
+  frame, as a frame of the runtime may hold what it made in no root.
 - **The runtime's calls into script code** (`snakehead::Unrooted`, `errors.hpp`): a frame that
   runs script code while it holds references in no root counts as an unrooted frame while it
   lives, so the safe points under it do nothing; a jump past it puts the count back, as for a
   host entry. On: `sort(key=)`, `sorted(key=)`, `min`/`max(key=)`, the iterators of `map`,
-  `zip` and `filter`, a generator's close and `yield from`'s close, a cleanup or an except
-  clause run while an outer handled exception is set aside, `__exit__` with an exception; and,
-  written by the compiler, a generator's resumption (its body has no frame yet) and a method the
+  `zip` and `filter`, a generator's close and `yield from`'s close, a generator resumed by
+  `next()`; and, written by the compiler, a method the
   runtime calls by name that may allocate (`__eq__`, `__hash__`, `__repr__`, `__str__`,
   `__format__`, `__lt__`, the arithmetic operators, `__enter__`, `__exit__`). A generator now
   traces `caller_exc_`, the caller's handled exception, which nothing else holds while it runs.
   `snakehead::init_rooted` keeps a new object in a slot while an `__init__` that may allocate
-  runs (only `init`'s frame holds it, and returns it).
+  runs (only `init`'s frame holds it, and returns it). The guards that set the handled exception
+  aside while an except clause's body, a cleanup or an `__exit__` runs keep it in a frame of
+  the runtime's own on the shadow stack (`shadow::HeldException`, `errors.hpp`) instead of
+  counting as unrooted: their bodies collect. (An exception raised there has the set-aside one
+  as its `__context__` too, so the frame is seldom the only root.)
 - **The stress mode**: `SNAKEHEAD_GC_STRESS` makes a safe point take a whole collection, at every
   one while less than 4 MiB is live and, past that, once a quarter of what is live was allocated
   since the last (a program that builds a chain of a million objects stays linear); the
@@ -406,8 +427,13 @@ which `ctx` now names too):
   in this order, and what fixed each: the locals above (a default `list`, a generator's `out`,
   `+=`), a range-for over a list display, a structured binding's tuple (`auto [a, b] = f()`), a
   new object during its `__init__`, an except clause's name shadowing a local of another type
-  (a compile error). The corpus, the cases and the modules then gave CPython's results.
-- **Tested** by `tests/runtime/shadow_frames.cpp`: each kind of slot alone keeps an 800 KB list
+  (a compile error). The corpus, the cases and the modules then gave CPython's results. Step 3,
+  with generators' bodies and the guards rooted: a with's `as` value, a yield's value between its
+  assignment and the caller's store (`tests/cases/shadow_roots.py` has each, and fails
+  without its fix).
+- **Tested** by `tests/cases/shadow_roots.py` under the stress mode (a generator's body, a with's
+  `as` value, nested except clauses and a finally, calls' arguments) and by
+  `tests/runtime/shadow_frames.cpp`: each kind of slot alone keeps an 800 KB list
   across a whole collection, and the list goes once the frame has returned; inside the main
   entry, safe points' steps finish marks that keep what a slot holds and free it after; under
   `Unrooted`, a host entry or outside any entry they do nothing. With the tracer not
@@ -433,14 +459,15 @@ which `ctx` now names too):
   about +6% time at depth 18. Fewer safe points (none after a call of compiled code, whose own
   safe points ran; one at a loop's back edge) are step 4's.
 
-Not built yet (step 3, the gaps, and step 4): a generator's body has no frame (it runs as an
-unrooted frame); an except clause's body, a cleanup and `__exit__` with an outer handled
-exception run unrooted too, where a frame could keep that exception instead; a with's `as`
-value is in no slot of its own; a reference that lives only in a C++ expression across a call
-(an argument made by one call while another runs, `g(f(), h())`) is found only where the stress
-mode reaches it; jobs' heaps collect only at their seal (their entries are not the main one);
-the stress mode in the module form, under GCC and on WebAssembly; on by default, with the
-benchmarks against Snakehead 0.1.
+Stress-tested (step 3): the corpus, the cases and the modules under clang and GCC in the header
+form and under clang in the module form, the expect cases under clang: CPython's results, but
+for `ledger`, whose host is a C++ module that clang 18 does not link in the module form, with
+the shadow stack off too and on main as well (`vtable for tables::Shelf` undefined).
+
+Not built yet (step 4, and what step 3 left): jobs' heaps collect only at their seal (their
+entries are not the main one); the stress mode on WebAssembly (no Emscripten here); fewer safe
+points (none after a call of compiled code, whose own safe points ran; one at a loop's back
+edge), on by default, with the benchmarks against Snakehead 0.1.
 
 ## Objects in their function's frame (escape analysis)
 

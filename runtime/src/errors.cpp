@@ -521,6 +521,15 @@ BaseException* make_of_kind(FaultKind kind)
     return make<RuntimeError>();
 }
 
+}  // namespace
+
+void shadow::HeldException::trace_held(const Frame* f, Tracer& t) noexcept
+{
+    t.mark(static_cast<const HeldException*>(f)->e_);
+}
+
+namespace {
+
 // The exceptions a thread holds outside the heap are roots: the one being handled and a fault's
 // object (the pending one is core.cpp's root).
 void trace_exceptions(Tracer& t, void*) noexcept

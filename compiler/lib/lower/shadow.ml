@@ -63,6 +63,11 @@ let is_stack t =
 let held_prefix = "snk_held_"
 let is_held n = String.length n > String.length held_prefix && String.sub n 0 (String.length held_prefix) = held_prefix
 
+(* the slot of a with's `as` value (the parameter of its body's lambda, which nothing of the
+   frame names otherwise): a key of its own, as the name may be a local's too *)
+let as_prefix = "snk_as_"
+let is_as n = String.length n > String.length as_prefix && String.sub n 0 (String.length as_prefix) = as_prefix
+
 (* The slot's C++ type for a local declared as [t]: [t] itself (the frame drops cv and
    references), or Erased where the compiler did not spell it. *)
 let slot_type t =
@@ -261,12 +266,20 @@ and after_tests = function
 
 (* [params]: the parameters (and `this`) that are references, by C++ name, with their C++
    types. [allocates]: the function may allocate. [enter]: it counts its depth (its
-   snakehead::activation is depth_). *)
-let frame ~allocates ~enter ~(params : (string * string) list) (body : C.stmt list) : C.stmt list =
+   snakehead::activation is depth_, unless [context] names the runtime context otherwise).
+   [always]: names that have a slot whatever the liveness says (a generator's `this`, whose fields
+   its body names without it). *)
+let frame ?(context = "") ?(always = []) ~allocates ~enter ~(params : (string * string) list) (body : C.stmt list) : C.stmt list =
   let m = Lazy.force mode in
   if m = Off || (m <> All && not allocates) then body
   else begin
-    let body = if allocates then with_safe_points body else body in
+    (* Safe points only where the function counts its depth: every call of such a function may
+       raise RecursionError, so the lowering makes each its own statement, tested after it, and
+       no temporary of the caller's lives only in a C++ expression across it (Lexpr). A function
+       of stdlib/ that counts nothing may be called inside an expression, beside such a
+       temporary; it has no safe point of its own, and what it calls of the program's code is a
+       call that may raise, hoisted in its body as in any other. *)
+    let body = if allocates && enter then with_safe_points body else body in
     (* each slot: its index in order of first sight, and its C++ type *)
     let slots : (string, int * string) Hashtbl.t = Hashtbl.create 16 and n = ref 0 in
     let stacks = Hashtbl.create 4 in
@@ -276,6 +289,8 @@ let frame ~allocates ~enter ~(params : (string * string) list) (body : C.stmt li
       | Some (k, t') -> if t' <> t then Hashtbl.replace slots name (k, "snakehead::shadow::Erased")
       | None -> Hashtbl.replace slots name (!n, t); incr n in
     List.iter (fun (p, t) -> slot p t) params;
+    (* each with's `as` value, in the order of the walks below: its key, or "" for none *)
+    let as_keys = Queue.create () in
     (* the declared locals first, so that an assignment finds its slot *)
     let rec decls (xs : C.stmt list) =
       List.iter (fun (x : C.stmt) ->
@@ -290,7 +305,13 @@ let frame ~allocates ~enter ~(params : (string * string) list) (body : C.stmt li
           | C.While (_, a) | C.For (_, a) | C.Block a | C.Switch (_, a) -> decls a
           | C.TryGuard (a, hs, o, fin) ->
             decls a; List.iter (fun (_, _, _, h) -> decls h) hs; Option.iter decls o; Option.iter decls fin
-          | C.WithGuard (_, _, _, a, c, _) -> decls a; decls c
+          | C.WithGuard (_, t, v, a, c, _) ->
+            (match v with
+             | Some _ when not (scalar t) ->
+               let k = Printf.sprintf "%s%d" as_prefix (Queue.length as_keys) in
+               Queue.add k as_keys; slot k t
+             | _ -> Queue.add "" as_keys);
+            decls a; decls c
           | _ -> ()) xs in
     decls body;
     let slots, n =
@@ -301,7 +322,7 @@ let frame ~allocates ~enter ~(params : (string * string) list) (body : C.stmt li
         let names = Hashtbl.fold (fun name (k, t) acc -> (k, name, t) :: acc) slots [] |> List.sort compare in
         List.iter (fun (_, name, t) ->
             (* a bound value: what the names bound to its parts read, or the range a loop runs over *)
-            if Hashtbl.mem need name || Hashtbl.mem stacks name || is_held name then (Hashtbl.replace kept name (!n', t); incr n')) names;
+            if Hashtbl.mem need name || Hashtbl.mem stacks name || is_held name || is_as name || List.mem name always then (Hashtbl.replace kept name (!n', t); incr n')) names;
         (kept, !n')
       end in
     let params = List.filter (fun (p, _) -> Hashtbl.mem slots p) params in
@@ -374,12 +395,18 @@ let frame ~allocates ~enter ~(params : (string * string) list) (body : C.stmt li
         | C.Switch (c, a) -> [ { x with st = C.Switch (ex c, blk a) } ]
         | C.TryGuard (a, hs, o, fin) ->
           [ { x with st = C.TryGuard (blk a, List.map (fun (t, v, q, h) -> (t, v, q, hiding v (fun () -> blk h))) hs, Option.map blk o, Option.map blk fin) } ]
-        | C.WithGuard (mg, t, v, a, c, l) -> [ { x with st = C.WithGuard (ex mg, t, v, hiding v (fun () -> blk a), blk c, l) } ]
+        | C.WithGuard (mg, t, v, a, c, l) ->
+          (* the `as` value, stored first in the body *)
+          let k = Queue.pop as_keys in
+          let first = match v with
+            | Some v when k <> "" && Hashtbl.mem slots k -> [ C.s (C.ExprS (root (index k) (C.Id v))) ]
+            | _ -> [] in
+          [ { x with st = C.WithGuard (ex mg, t, v, hiding v (fun () -> first @ blk a), blk c, l) } ]
         | _ -> [ x ] in
       let body = blk body in
       let types = Hashtbl.fold (fun _ (k, t) acc -> (k, t) :: acc) slots [] |> List.sort compare |> List.map snd in
       let decl =
-        C.s (C.ExprS (C.Call (C.Id "SNK_ROOTS", C.Id (if enter then "depth_.context()" else "snakehead::ctx()") :: List.map (fun t -> C.Id t) types))) in
+        C.s (C.ExprS (C.Call (C.Id "SNK_ROOTS", C.Id (if context <> "" then context else if enter then "depth_.context()" else "snakehead::ctx()") :: List.map (fun t -> C.Id t) types))) in
       let head = decl :: List.map (fun (p, _) -> store p) params in
       if m <> Live then head @ body
       else begin

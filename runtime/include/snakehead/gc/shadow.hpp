@@ -15,11 +15,8 @@
 
 SNAKEHEAD_EXPORT namespace snakehead::shadow {
 
-// A frame's head: the next frame out, and how to trace this one.
-struct Frame {
-    Frame* prev;
-    void (*trace)(const Frame* f, Tracer& t) noexcept;
-};
+// A frame's head (struct Frame) is in errors.hpp, before the guards, whose frame of the
+// exception they set aside (HeldException) is one too.
 
 // Whether a value of T can refer to a heap object: what the collector traces, but numbers.
 template <class T>

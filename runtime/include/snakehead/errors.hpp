@@ -673,9 +673,8 @@ SNAKEHEAD_INLINE void onward_unless_closing()
 }
 
 // A frame that runs script code while it holds references in no root (SPEC.md 10, Snakehead
-// 0.2): a frame of the runtime (a key function's caller, a cleanup with the outer handled
-// exception set aside), or one of compiled code not kept in the shadow stack yet (a generator's
-// body, a method the runtime calls). Counted as an unrooted frame while it lives, so that the
+// 0.2): a frame of the runtime (a key function's caller, map()'s iterator, a generator resumed by
+// next()), or one of compiled code the runtime calls by name (a method such as __eq__). Counted as an unrooted frame while it lives, so that the
 // safe points of the script code it runs take no step (snakehead::shadow::safe_point); `on`
 // false counts nothing. A jump past it puts the count back, as for a host entry.
 class Unrooted {
@@ -696,6 +695,38 @@ public:
 private:
     bool on_;
 };
+
+namespace shadow {
+
+// A frame's head on the shadow stack (gc/shadow.hpp): the next frame out, and how to trace this
+// one. Here, before the guards, for the runtime's own frame below.
+struct Frame {
+    Frame* prev;
+    void (*trace)(const Frame* f, gc::Tracer& t) noexcept;
+};
+
+// A frame of the runtime's own: the handled exception a guard sets aside (`handling` before it)
+// while an except clause's body, a cleanup or an __exit__ runs, which nothing else holds then.
+// Linked in from its declaration to its end; a fault's jump past it puts the head back
+// (Recovery::shadow_frames).
+class HeldException : public Frame {
+public:
+    SNAKEHEAD_INLINE HeldException(Context& c, BaseException* e) noexcept
+        : Frame{static_cast<Frame*>(c.shadow_frames), &trace_held}, c_(c), e_(e)
+    {
+        c.shadow_frames = static_cast<Frame*>(this);
+    }
+    SNAKEHEAD_INLINE ~HeldException() { c_.shadow_frames = prev; }
+    HeldException(const HeldException&) = delete;
+    HeldException& operator=(const HeldException&) = delete;
+
+private:
+    static void trace_held(const Frame* f, gc::Tracer& t) noexcept;   // errors.cpp
+    Context& c_;
+    BaseException* e_;
+};
+
+}  // namespace shadow
 
 // Until Q1 the runtime calls some of the program's methods without a test after them:
 // a class's __eq__, __hash__, __repr__, __str__, __format__, __lt__ and arithmetic operators (dict
@@ -767,7 +798,7 @@ template <class Cleanup>
     BaseException* const outer = c.handling;
     c.handling = c.fault_object;
     {
-        const Unrooted held(outer != nullptr);   // (outer is in no root while the cleanup runs)
+        const shadow::HeldException held(c, outer);   // (outer is in no other root while the cleanup runs)
         cleanup();
     }
     c.handling = outer;
@@ -783,7 +814,7 @@ SNAKEHEAD_NOINLINE void cleanup_or_replace(Cleanup& cleanup)
     BaseException* const outer = c.handling;
     c.handling = c.fault_object;
     {
-        const Unrooted held(outer != nullptr);
+        const shadow::HeldException held(c, outer);
         cleanup();
     }
     c.handling = outer;
@@ -803,7 +834,7 @@ SNAKEHEAD_INLINE void cleanup_with(BaseException* pending, Cleanup& cleanup)
     BaseException* const outer = c.handling;
     c.handling = pending;
     {
-        const Unrooted held(outer != nullptr);
+        const shadow::HeldException held(c, outer);
         cleanup();
     }
     c.handling = outer;
@@ -910,7 +941,7 @@ SNAKEHEAD_INLINE void run_handler(F& handler, BaseException* e)
     c.handling = e;
     c.raised = nullptr;
     {
-        const Unrooted held(outer != nullptr);
+        const shadow::HeldException held(c, outer);
         handler(static_cast<E*>(e));
     }
     c.handling = outer;
@@ -1080,7 +1111,7 @@ bool call_exit(Manager* manager, BaseException* e)
     BaseException* const outer = c.handling;
     if (e != nullptr)
         c.handling = e;
-    const Unrooted held(outer != nullptr && e != nullptr);
+    const shadow::HeldException held(c, outer);
     bool suppress = false;
     if constexpr (requires { manager->exit_(static_cast<const Descriptor*>(nullptr), e, static_cast<Traceback*>(nullptr)); }) {
         const Descriptor* type = exception_type(e);
