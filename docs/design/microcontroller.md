@@ -1034,7 +1034,8 @@ and with the REPL's transcript on QEMU's Cortex-M3. Text: Pico 440,112 B (+3 KB)
    path's set bits), a field narrowed by `isinstance()` read again, tuple keys for `key=`,
    `sys.argv`, and `SystemExit` from `__exit__`. For generators (section 9.4):
    `StopIteration.value`, and `throw()` through `yield from`. Register types in the image,
-   verified at load (section 4.2).
+   verified at load (section 4.2): the variables' registers carry their types since image
+   version 10 (moving_gc.md, 4.5), checked at each collection, not at load.
 6. Testing: done for the corpus (section 9.9). The runtime's own GC stress tests under the mini
    collector are not.
 7. Done (section 9.9).

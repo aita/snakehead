@@ -287,10 +287,13 @@ type fc = {
   echo : bool;  (* the REPL's chunk: echo an expression statement's value *)
   mutable self_reg : int;  (* where self is: 0 in a method, after the captures in a closure *)
   mutable caught : int list;  (* the registers of the exceptions the except clauses around handle, innermost first *)
+  mutable rtypes : (int * ty) list;
+      (** the registers that only ever hold one variable's values (given before the code), with
+          its type: the collector traces them by it (docs/design/moving_gc.md, 4.5) *)
 }
 
 let new_fc ~echo = { code = Array.make 64 0; pc = 0; vars = Hashtbl.create 16; top = 0; maxreg = 0; lines = []; line = 0;
-                     handlers = []; loops = []; finallies = []; echo; self_reg = 0; caught = [] }
+                     handlers = []; loops = []; finallies = []; echo; self_reg = 0; caught = []; rtypes = [] }
 
 let word fc w =
   if fc.pc >= Array.length fc.code then begin
@@ -1509,6 +1512,13 @@ let emit_func ~link ~shown ?qual ~file ~(defloc : loc) ~nparams ?(ptys = []) ?(p
   List.iter (fun (pc, l) -> u32 b pc; u32 b l) lines;
   u32 b (List.length fc.handlers);
   List.iter (fun h -> u32 b h.hstart; u32 b h.hend; u32 b h.htarget; u32 b h.hcls; u16 b h.hreg; u16 b 0) fc.handlers;
+  (* the typed registers: each its number and 1 + its type's index (a type the table cannot
+     hold: left out, the register traced conservatively) *)
+  let typed = List.filter_map (fun (r, t) -> match type_index defloc t with
+      | i -> Some (r, i + 1)
+      | exception Unsupported _ -> None) (List.sort (fun (a, _) (b, _) -> Int.compare a b) fc.rtypes) in
+  u32 b (List.length typed);
+  List.iter (fun (r, i) -> u16 b r; u16 b 0; u32 b i) typed;
   !img.funcs <- (hd, b) :: !img.funcs;
   !img.nfuncs <- !img.nfuncs + 1
 
@@ -1522,7 +1532,7 @@ let rec has_yield (ss : stmt list) =
       | Try (b, hs, o, f) -> has_yield b || List.exists (fun h -> has_yield h.hbody) hs || has_yield o || has_yield f
       | _ -> false) ss
 
-let compile_body ?(echo = false) ?(captures = []) ?(captures_self = false) ~self ~(params : param list) (body : stmt list) =
+let compile_body ?(echo = false) ?(captures = []) ?(captures_self = false) ?self_ty ~self ~(params : param list) (body : stmt list) =
   let fc = new_fc ~echo in
   (* a generator's call makes the generator, its arguments in its registers *)
   if has_yield body then abc fc "GEN" 0 0 0;
@@ -1536,6 +1546,18 @@ let compile_body ?(echo = false) ?(captures = []) ?(captures_self = false) ~self
   if captures_self then fc.self_reg <- temp A.no_loc fc;
   let own = List.filter (fun (v : var) -> not (List.memq v captures)) (List.rev (vars_of_stmts [] body)) in
   List.iter (fun v -> ignore (reg_of A.no_loc fc v)) own;
+  (* the registers given so far are the variables' for the whole call (a temporary is above
+     them): each holds its variable's values (a cell, a 1-tuple, for one a closure shares and
+     changes), or the 0 the call clears it to *)
+  let var_ty (v : var) = if v.boxed then TTuple [ v.vty ] else v.vty in
+  fc.rtypes <- Hashtbl.fold (fun vid r acc -> if vid >= 0 then r :: acc else acc) fc.vars []
+               |> List.filter_map (fun r ->
+                   let vs = List.filter (fun (v : var) -> v.vglobal = None && Hashtbl.find_opt fc.vars v.vid = Some r)
+                       (List.map (fun (p : param) -> p.pvar) params @ captures @ own) in
+                   match vs with
+                   | [ v ] -> Some (r, var_ty v)
+                   | _ -> None);
+  (match (self, self_ty) with true, Some t -> fc.rtypes <- (0, t) :: fc.rtypes | _ -> ());
   (* the variables a closure shares and that change live in cells (1-tuples), made here *)
   List.iter (fun (p : param) ->
       if p.pvar.boxed then (let r = Hashtbl.find fc.vars p.pvar.vid in abc fc "NEWTUP" r r 1; word fc (type_index A.no_loc (TTuple [ p.pvar.vty ])))) params;
@@ -1567,7 +1589,7 @@ let compile_func file (f : func) =
 let compile_meth file (m : meth) =
   if m.mhost <> None then ()
   else begin
-    let fc, n = compile_body ~self:true ~params:m.msig.params m.mbody in
+    let fc, n = compile_body ~self:true ~self_ty:(TClass m.mcls) ~params:m.msig.params m.mbody in
     emit_func ~link:(meth_link m) ~shown:m.mname ~qual:((generic_of m.mcls).cname ^ "." ^ m.mname) ~file ~defloc:m.mloc ~nparams:n
       ~ptys:(List.map (fun (p : param) -> p.pvar.vty) m.msig.params) ~params:m.msig.params ~ret:m.msig.ret fc
   end
@@ -1635,7 +1657,7 @@ let write_image ~entry =
   let im = !img in
   let b = Buffer.create 4096 in
   u32 b 0x43424853;
-  u16 b 9;
+  u16 b 10;
   u16 b 0;
   let consts = items im.consts in
   u32 b (List.length consts);

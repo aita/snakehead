@@ -271,9 +271,8 @@ pinned. The image has the types to do better:
 - **Dicts.** Their keys are ints or strs (precise already), or `Any`s of dynamic code (by their
   tags). Their values are raw Words of the dict's value type, and the dict does not record that
   type today: it gets a value kind, given when the dict is made, as a list has its kind.
-- **Registers.** The register file and a suspended generator's registers stay conservative, as a
-  stack is, until the image carries register types (microcontroller.md, open point 5). They pin
-  only what the live registers point at.
+- **Registers.** The register file and a suspended generator's registers were conservative, as a
+  stack is. Done in stage 4 for the registers of variables (below); temporaries stay so.
 
 **Done in stage 4: the objects.** `trace_vobj` (`vm.cpp`) traces a script class's fields by
 their declared types (`trace_typed`): no reference in an int, float, bool or None field; an `edge`
@@ -311,9 +310,8 @@ kind where the object is made:
   the keys of its table (not the hashes), a view's dict, an iterator's source and a function
   value's `self` are traced as `Any`s or references.
 
-Still conservative: a closure's captured Words and a generator's saved registers (both are
-registers, typed per function in the image only when open point 5 of microcontroller.md is
-done), an `Optional` of an int, float or bool, and the dicts natives make. On a program whose
+Still conservative: an `Optional` of an int, float or bool, the dicts natives make, and the
+registers below. On a program whose
 live data is dicts of records, tuples and lists of `Any`s (records of 600 steps, keyed by int and
 str, with 20 short-lived lists per step), the smallest arena went from 192 KiB to **112 KiB**
 (steps of 8 to 16 KiB); churn's from 192 KiB to **176 KiB**.
@@ -323,6 +321,42 @@ str, with 20 short-lived lists per step), the smallest arena went from 192 KiB t
 field marked but not rewritten), `typed_lists.py` fails and churn crashes, so the suites see a
 missed field. Likewise for the containers: with `Word::trace_fields` marking without rewriting,
 six of the VM's tests (the dynamic ones and `typed_sets.py`) and seven corpus programs fail.
+
+**Done in stage 4: the registers.** A function's variables get their registers before its code
+(`compile_body`), and a temporary is always above them, so such a register only ever holds its
+variable's values, or the 0 a call clears it to (`push_frame`). The image (version 10) lists
+these registers with their variables' types (a cell, a 1-tuple, for a variable a closure shares
+and changes; a method's `self` as its class), after a function's handlers (`Func::rtypes`). They
+are traced by those types in three places:
+
+- **A generator's saved registers** (`trace_gen`) and **a closure's captures** (`trace_fn`: a
+  capture goes to the register after the parameters, so it has that register's type).
+- **The register file.** It is left out of the conservative scan (`gc::mini::exclude_range`) and
+  traced by a root tracer of the VM (`trace_register_file`): each frame's typed registers by their
+  types, and every other register up to the highest one used conservatively (the temporaries, a
+  native's arguments, what an ended frame left). A register in two frames' windows (a caller's
+  argument, the callee's parameter) is then pinned by the first, so its update changes nothing.
+
+A temporary register stays conservative: one register holds values of several types over a
+function. Typing temporaries needs a type per register per instruction that can collect (a stack
+map), which costs flash for little: a temporary is live only within a statement.
+
+**A check.** While marking, a typed register that should hold a reference must be null, outside
+the arena, or an object's start (`gc::mini::is_reference`); otherwise the VM stops with "a register
+of the VM holds a value of another type than its variable's", rather than let a compaction rewrite
+an integer. The suites never hit it; with the registers' update removed they fail in 20 of the
+VM's tests and most corpus programs, several of them on this check (a stale value of a moved
+object).
+
+| On the VM (`shvm`, 64-bit host), at the failing allocation | Pinned before | Pinned after | Scanned per collection |
+|---|---|---|---|
+| `churn.py`, 160 KiB arena | 2,440 B | 2,176 B | 752 KB → 240 KB |
+| dicts and tuples (above), 104 KiB arena | 944 B | 616 B | 747 KB → 229 KB |
+
+The arena thresholds did not move (176 and 112 KiB): there, the live data fills the arena. What
+did is the conservative scan: on the desktop the register file is 512 KiB of bss, now read only up
+to the registers in use, which shortened churn's last pause from 505 to 331 µs. On the RP2040 the
+register file is 4 KiB.
 
 ### 4.6 What stays as it is
 
@@ -357,7 +391,8 @@ six of the VM's tests (the dynamic ones and `typed_sets.py`) and seven corpus pr
    (section 6.1).
 4. **The VM's precise traces.** Done for script-class objects, lists, dicts, tuples and the
    dynamic code's objects (section 4.5), with the VM's suites and corpus in the moving stress
-   mode. Closures' captures and generators' registers remain, with the registers.
+   mode, and the variables' registers (in frames, generators and closures' captures); the
+   temporaries stay conservative.
 5. **On the board.** The pause on the RP2040, and the Pico's arena for the REPL.
 
 ### 6.1 Stage 3, measured
