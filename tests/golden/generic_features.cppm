@@ -144,7 +144,7 @@ template <class N> snakehead::Int total(snakehead::list<N> xs)
     snakehead::Int t = 0;
     for (N x : xs) {
         SNK_SAFEPOINT(48);
-        t += x;
+        t = snakehead::own::add<1>(t, x);
     }
     return t;
 }

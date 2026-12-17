@@ -132,7 +132,7 @@ snakehead::Int factorial(snakehead::Int n)
         SNK_SAFEPOINT(22);
         const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
         for (; i < i_end_1; i++) {
-            r *= i;
+            r = snakehead::own::mul<1>(r, snakehead::Int(i));
         }
     }
     return r;
@@ -377,7 +377,7 @@ void main()
     snakehead::print(y,
                      y + ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 16u}}; return snakehead::bigint::constant_int(k); }()),
                      y * ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 16u}}; return snakehead::bigint::constant_int(k); }()),
-                     y - ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 16u}}; return snakehead::bigint::constant_int(k); }()) - TOP);
+                     snakehead::own::sub<1>(y - ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 16u}}; return snakehead::bigint::constant_int(k); }()), snakehead::Int(TOP)));
     // L83: print(factorial(30), fib(100), factorial(25) // factorial(23))
     snakehead::Int factorial_1 = ::snk::int_big::factorial(30);
     SNK_CHECK(83);
@@ -438,10 +438,8 @@ void main()
         for (; _ < _end_1; _++) {
             snakehead::list<snakehead::Int> ys = ::snk::int_big::churn(5000);
             SNK_CHECK(92);
-            total += ys[-1] - ([]() noexcept { static constexpr snakehead::bigint::Constant<4> k{&snakehead::bigint::Big::gc_type,
-                                                                                                 4,
-                                                                                                 4,
-                                                                                                 {0u, 0u, 0u, 1024u}}; return snakehead::bigint::constant_int(k); }()) + snakehead::len(ys);
+            total += snakehead::own::add<1>(ys[-1] - ([]() noexcept { static constexpr snakehead::bigint::Constant<4> k{&snakehead::bigint::Big::gc_type, 4, 4, {0u, 0u, 0u, 1024u}}; return snakehead::bigint::constant_int(k); }()),
+                                            snakehead::len(ys));
         }
     }
     snakehead::dict<snakehead::Int, snakehead::str> d = snakehead::dict<snakehead::Int, snakehead::str>{{([]() noexcept { static constexpr snakehead::bigint::Constant<4> k{&snakehead::bigint::Big::gc_type, 4, 4, {0u, 0u, 0u, 1024u}}; return snakehead::bigint::constant_int(k); }()), "a"},

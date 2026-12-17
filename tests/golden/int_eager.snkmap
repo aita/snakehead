@@ -1,0 +1,127 @@
+snakehead-sourcemap 1
+file int_eager.cppm int_eager.py
+24 48 class Manager:
+41 119 def gen(k: int) -> Iterator[int]:
+95 102 f = lambda: x + 1
+file int_eager.impl.cpp int_eager.py
+24 49 def __enter__(self) -> None:
+f 25 29 49 __enter__
+32 52 def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None,
+37 54 print("exit")
+f 33 39 52 __exit__
+62 120 x = BIG * k
+63 121 for _ in range(3):
+65 122 yield x
+74 123 x = x + BIG
+c 54 79 119 gen
+119 13 def accumulate(n: int) -> int:
+124 15 p = 3**40
+127 16 s = 0
+130 17 for i in range(n):
+139 18 s = s + p * (i + 1)
+143 19 return s
+f 120 144 13 accumulate
+147 22 def accumulate_aug(n: int) -> int:
+152 23 p = 3**40
+155 24 s = 0
+159 25 for i in range(n):
+168 26 s += p * (i + 1)
+169 27 s -= p
+172 28 return s
+f 148 173 22 accumulate_aug
+176 31 def doubled(n: int) -> int:
+181 32 s = BIG
+184 33 for _ in range(n):
+193 34 s += s  # both operands one cell: given back once
+196 35 return s
+f 177 197 31 doubled
+200 38 def finally_after_return(k: int) -> int:
+206 40 x = BIG * k
+207 41 try:
+209 42 return x
+l 208 210
+212 44 x = x + 1
+213 45 print("finally", x)
+l 211 214
+215 41 try:
+f 201 217 38 finally_after_return
+220 57 def with_after_return(k: int) -> int:
+227 58 x = BIG * k
+228 59 with Manager():
+229 60 x = x * 2
+230 61 return x
+l 228 231
+232 59 with Manager():
+f 221 234 57 with_after_return
+237 64 def chained(a: int, b: int) -> bool:
+242 66 return 0 < a * b < BIG * BIG
+f 238 243 64 chained
+246 69 def keyed(a: int, b: int) -> dict[int, int]:
+251 70 d: dict[int, int] = {}
+252 71 d[a * b] = 1
+253 72 d[a * b] += 1
+254 73 return d
+f 247 255 69 keyed
+258 76 def tupled(a: int, b: int) -> tuple[int, int]:
+263 77 q, r = divmod(a * b, BIG + 1)
+265 78 return q, r
+f 259 266 76 tupled
+269 81 def aliased(k: int) -> list[int]:
+274 82 x = BIG * k
+275 83 y = x  # x's value is y's too: x is not exclusive
+276 84 keep = [x]
+277 85 x = x + 1
+278 86 keep.append(y)
+279 87 keep.append(x)
+280 88 return keep
+f 270 281 81 aliased
+284 91 def stored(k: int) -> list[int]:
+289 92 out: list[int] = []
+290 93 x = BIG * k
+291 94 for _ in range(3):
+292 95 out.append(x)  # held by the list: x is not exclusive
+293 96 x = x * 3
+295 97 return out
+f 285 296 91 stored
+298 102 f = lambda: x + 1
+f 299 304 102 <lambda>
+312 100 def captured(k: int) -> int:
+317 101 x = BIG * k
+318 102 f = lambda: x + 1
+320 103 return f()
+f 313 323 100 captured
+326 106 def counts(k: int) -> list[int]:
+331 107 out: list[int] = []
+332 108 for i in range(3):
+333 109 t = BIG * (i + k)  # a fresh variable each time round
+334 110 t = t * t
+335 111 out.append(t % 1000003)
+337 112 return out
+f 327 338 106 counts
+341 115 def squares(a: int, b: int) -> int:
+346 116 return (a * b) * (a * b) - (a * b + 1) * (a * b - 1)
+f 342 348 115 squares
+351 126 def main() -> None:
+357 127 print(accumulate(1000))
+361 128 print(accumulate_aug(1000))
+365 129 print(doubled(100))
+369 130 print(finally_after_return(3))
+373 131 print(with_after_return(5))
+377 132 print(chained(BIG, 7), chained(-BIG, 7))
+383 133 print(keyed(BIG, 3))
+388 134 print(tupled(BIG * 7, BIG))
+393 135 print(aliased(2))
+397 136 print(stored(2))
+401 137 print(captured(4))
+405 138 print(counts(1))
+409 139 print(squares(BIG, 5))
+413 140 print(list(gen(2)))
+422 141 big = BIG * 9
+423 142 small = big - big
+424 143 big = big * big
+425 144 print(big, small, -big + big * 2)
+f 352 426 126 main
+429 10 BIG = 2**80
+438 147 main()
+f 430 440 1 <module>
+443 10 BIG = 2**80

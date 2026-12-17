@@ -236,7 +236,7 @@ template <class T> template <class V> inline snakehead::Int Point<T>::snk_h_tagg
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::print(snakehead::len(snakehead::list<V>{v, v, v}));
-    return x * 3 + n;
+    return snakehead::own::add<1>(x * 3, n);
 }
 template <class T> template <class V> inline double Point<T>::snk_h_tagged_mono(snakehead::type_args<double>,
                                                                                 V v, double x) const

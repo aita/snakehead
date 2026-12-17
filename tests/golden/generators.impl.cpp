@@ -196,7 +196,7 @@ bool collatz::snk_h_step(snakehead::Int& out)
             if (n % 2 == 0) {
                 n = snakehead::floordiv(n, snakehead::Int(2));
             } else {
-                n = 3 * n + 1;
+                n = snakehead::own::add<1>(3 * n, snakehead::Int(1));
             }
         }
         // L40: yield 1

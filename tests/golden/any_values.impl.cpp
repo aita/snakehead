@@ -207,7 +207,7 @@ snakehead::Int total(snakehead::list<snakehead::Any> xs)
             // L56: n += x
             snakehead::Int tmp_1 = snakehead::unbox_int(x, nullptr);
             SNK_CHECK(56);
-            n += tmp_1;
+            n = snakehead::own::add<1>(n, tmp_1);
         }
     }
     return n;

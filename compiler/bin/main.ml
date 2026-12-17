@@ -44,6 +44,8 @@ options:
                      project file's build(bigint=False) is the same
   --assert-ranges    cpp, build, run: check each range the compiler proved and computes on as a
                      machine integer when the program runs (a fault where one does not hold)
+  --no-eager-free    cpp, build, run: leave every big integer to the collector, none given back
+                     at once (docs/design/integers.md section 7)
   --modules          cpp, build, run: each module as a C++20 module (m.cppm, m.impl.cpp) instead
                      of (the default) a header and a source; also build(modules=True) in snakehead.build
   --no-modules       cpp, build, run: the header form explicitly (the default)
@@ -126,6 +128,7 @@ let parse_opts args =
     | "--no-debug" :: rest -> o.debug <- false; go rest
     | "--no-bigint" :: rest -> o.bigint <- Some false; go rest
     | "--assert-ranges" :: rest -> Syntax.Int_mode.assert_ranges := true; go rest
+    | "--no-eager-free" :: rest -> Syntax.Int_mode.eager_free := false; go rest
     | "--release" :: rest -> o.release <- Some true; go rest
     | "--dev" :: rest -> o.release <- Some false; go rest
     | "--shipping" :: rest -> o.shipping <- true; go rest

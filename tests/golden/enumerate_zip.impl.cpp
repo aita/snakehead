@@ -51,7 +51,7 @@ snakehead::Int Grid::total()
             auto [x, v] = std::pair<snakehead::Int, snakehead::Int>{snk_h_count22_24,
                                                                     snk_h_counted22_24};
             snk_h_count22_24 += 1;
-            t += x * y * v;
+            t = snakehead::own::add<3>(t, snakehead::own::mul<1>(x * y, v));
         }
     }
     return t;

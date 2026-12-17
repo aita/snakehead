@@ -856,7 +856,7 @@ template <class U> bool tagged<snakehead::Int, U>::snk_h_step(snakehead::Awaitab
         return snakehead::detail::already_running();
     case 0:
         // L201: return x * 2 + len([tag, tag])
-        returned = x_1 * 2 + snakehead::len(snakehead::list<U>{tag, tag});
+        returned = snakehead::own::add<1>(x_1 * 2, snakehead::len(snakehead::list<U>{tag, tag}));
         state = -1;
         return false;
     }

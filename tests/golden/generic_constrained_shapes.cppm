@@ -140,7 +140,7 @@ template <class A> template <class V> inline snakehead::Int Holder<A>::snk_h_pai
     SNK_ENTER();
     snakehead::print(snakehead::len(snakehead::list<A>{a, a}),
                      snakehead::len(snakehead::list<V>{v}));
-    return x * 2 + n;
+    return snakehead::own::add<1>(x * 2, n);
 }
 template <class A> template <class V> inline double Holder<A>::snk_h_pair_mono(double x, V v,
                                                                                snakehead::Int n)

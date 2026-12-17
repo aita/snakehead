@@ -81,7 +81,7 @@ snakehead::Int pair(snakehead::Int first, snakehead::Int second)
     static constexpr snakehead::Function fn_{"pair", "order.py", 30};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    return first * 10 + second;
+    return snakehead::own::add<1>(first * 10, second);
 }
 
 // L34: def must(v: int) -> int:
@@ -127,7 +127,7 @@ void main()
     SNK_CHECK(43);
     snakehead::Int trace_7 = ::snk::order::trace("g", 7);
     SNK_CHECK(43);
-    snakehead::print(trace_5 - trace_6 * trace_7);
+    snakehead::print(snakehead::own::sub<2>(trace_5, trace_6 * trace_7));
     Counter* c = snakehead::init(counter_obj.make());
     SNK_CHECK(44);
     // L45: c.n += c.bump(5)

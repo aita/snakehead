@@ -51,7 +51,7 @@ template <class U> inline snakehead::Int snk_h_total_mono(snakehead::list<snakeh
     snakehead::Int t = xs[0] * 2;
     for (snakehead::Int x : xs) {
         SNK_SAFEPOINT(16);
-        t = t + x;
+        snakehead::replace(t, t + x);
     }
     return t;
 }
@@ -153,7 +153,7 @@ template <class U> inline snakehead::Int snk_h_bumped_mono(snakehead::Int x, U e
     static constexpr snakehead::Function fn_{"bumped", "generic_partial_constrained.py", 31};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    return x * 2 + base;
+    return snakehead::own::add<1>(x * 2, base);
 }
 
 template <class U> inline double snk_h_bumped_mono(double x, U extra, snakehead::Int base = 10)
@@ -175,7 +175,7 @@ template <> inline snakehead::Int withargs<snakehead::Int>(snakehead::Int x,
     static constexpr snakehead::Function fn_{"withargs", "generic_partial_constrained.py", 35};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    return x * 2 + rest[0];
+    return snakehead::own::add<1>(x * 2, rest[0]);
 }
 
 template <> inline double withargs<double>(double x, snakehead::tuple_of<snakehead::Int> rest)

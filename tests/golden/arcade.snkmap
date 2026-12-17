@@ -11,13 +11,13 @@ file arcade.board.impl.cpp arcade/board.py
 f 22 30 6 __init__
 33 11 def put(self, row: int, col: int, value: int) -> None:
 38 12 self.cells[row * SIZE + col] = value
-f 34 39 11 put
-42 14 def get(self, row: int, col: int) -> int:
-47 15 return self.cells[row * SIZE + col]
-f 43 48 14 get
-51 17 def score(self) -> int:
-56 18 return sum(self.cells)
-f 52 57 17 score
+f 34 40 11 put
+43 14 def get(self, row: int, col: int) -> int:
+48 15 return self.cells[row * SIZE + col]
+f 44 49 14 get
+52 17 def score(self) -> int:
+57 18 return sum(self.cells)
+f 53 58 17 score
 file arcade.rules.cppm arcade/rules.py
 file arcade.rules.impl.cpp arcade/rules.py
 24 14 def walk(b: Board, moves: list[Move]) -> int:

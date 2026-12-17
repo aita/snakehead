@@ -164,7 +164,7 @@ snakehead::Int total(snakehead::list<Shape*> shapes)
         // L49: n += s.area()
         snakehead::Int area_1 = s->area();
         SNK_CHECK(49);
-        n += area_1;
+        n = snakehead::own::add<1>(n, area_1);
     }
     return n;
 }

@@ -374,7 +374,7 @@ template <class T> void _merge_siftup(snakehead::list<snakehead::Int> h, snakehe
     std::int64_t endpos = snakehead::len(h).value();
     snakehead::Int startpos = pos;
     snakehead::Int newitem = h[pos];
-    snakehead::Int childpos = 2 * pos + 1;
+    snakehead::Int childpos = snakehead::own::add<1>(2 * pos, snakehead::Int(1));
     while (childpos < endpos) {
         snakehead::Int rightpos = childpos + 1;
         // L379: if rightpos < endpos and not _merge_before(values, orders, h[childpos], h[rightpos], reverse):
@@ -391,7 +391,7 @@ template <class T> void _merge_siftup(snakehead::list<snakehead::Int> h, snakehe
         }
         h.store(pos) = snakehead::shaded(h[childpos]);
         pos = childpos;
-        childpos = 2 * pos + 1;
+        childpos = snakehead::own::add<1>(2 * pos, snakehead::Int(1));
     }
     h.store(pos) = snakehead::shaded(newitem);
     ::snk::heapq::_merge_siftdown<T>(h, startpos, pos, values, orders, reverse);

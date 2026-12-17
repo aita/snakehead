@@ -55,7 +55,7 @@ snakehead::Int work(snakehead::Int n)
                 SNK_RAISE(snakehead::exception_with<Stop>(snakehead::box(snakehead::str("at")), snakehead::box(snakehead::Int(i))),
                           14);
             }
-            total += i;
+            total = snakehead::own::add<1>(total, snakehead::Int(i));
         }
     }
     return total;

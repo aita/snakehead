@@ -343,7 +343,7 @@ snakehead::Int B::total()
             SNK_FRAME(void);
             while (generator_1->next(x)) {
                 SNK_SAFEPOINT(25);
-                t += x;
+                t = snakehead::own::add<1>(t, x);
             }
         },
         snakehead::finally([&] {

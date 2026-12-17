@@ -140,7 +140,7 @@ snakehead::Int total(Node* node)
     snakehead::Int s = 0;
     while (node != nullptr) {
         SNK_SAFEPOINT(58);
-        s += node->value;
+        s = snakehead::own::add<1>(s, node->value);
         node = node->next;
     }
     return s;

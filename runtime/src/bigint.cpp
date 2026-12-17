@@ -1338,4 +1338,9 @@ void range_unsound(Int v, std::int64_t lo, std::int64_t hi, int line)
     fatal(Fatal::host_contract, text.c_str());   // the runtime's (the compiler's) invariant broke
 }
 
+#if SNAKEHEAD_BIGINT
+// A big integer nothing holds any more, given back to the collector at once (int.hpp drop()).
+void release_big(bigint::word w) noexcept { snakehead::gc::release(bigint::big_of(w)); }
+#endif
+
 }  // namespace snakehead::detail

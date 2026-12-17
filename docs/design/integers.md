@@ -16,9 +16,9 @@ I0 (the comparisons of `Int` with a C++ integer, `int.hpp`), I3
 (`runtime/include/snakehead/bigint.hpp`, `runtime/src/bigint.cpp`, adapted from CPython's
 `longobject.c`), I2 (`compiler/lib/semantic/ranges.ml`, `snakehead check --ranges`), C9a (the
 word, the default), C9c (literals and constants past 64 bits, the debugger views) and C9b
-(machine integers where I2 proves a range, the host boundary, `--assert-ranges`). Not built: I4,
-I5 and section 7 (eager freeing), which wait for their own design task after the collector
-plan ("What each task takes").
+(machine integers where I2 proves a range, the host boundary, `--assert-ranges`). Built as a
+prototype, on by default: I4 and I5, section 7's eager freeing (`compiler/lib/lower/eager.ml`,
+`snakehead::gc::release`); what stays open of it waits for the collector plan (point 20).
 Decided since: big integers can be turned off by a build option ("Turning big integers off"
 below; SPEC.md 3.3). It is task P2,
 for decision 3 ("Integers") as SPEC.md section 3.3 has it (read at
@@ -58,7 +58,7 @@ The choices, one line each:
 | 4 | `list[int]`, `dict[int, V]` | They store the word; their trace tests each element's tag (0.26 to 0.42 ns each natively). A host's API keeps fixed-width integers (option (a)), for a reason that does not expire |
 | 5 | Conversions | I1's library behind the slow paths: CPython's hash, the 4300 digits counted exactly, correctly rounded `float()` and `/`; the texts are in a table. `+`, `-`, `*` and the bit operations cannot raise an exception |
 | 6 | The host boundary | Converted at the call, after the arguments are evaluated: `OverflowError`, pending. The width comes from the stub; which text is open point 9 |
-| 7 | Eager freeing | **Open: not designed here.** Three versions of a rule each failed review; the last halves the heap growth of the simplest loop (111 MB against 207 and 0) and still frees a live value in one case. It becomes a task of its own after the collector plan, with a prototype; I1's `own`, I4 and I5 wait for it, nothing else does. Whether to keep it at all is point 20 |
+| 7 | Eager freeing | **A prototype, built and on by default.** Three reviewed versions of a rule each failed; the prototype narrows the rule until the examples they failed on hold (an owned temporary is only an operand of `+ - * & \| ^` or `-`; an exclusive local's old value is given back at its next assignment, never at a `return`, and a returned local needs a function with no `finally` and no `with`), and the loop that grew 510 MB stays at 13 MB, as CPython's does. Open: it assumes one mutator thread per heap (point 20) |
 | 8 | The cost with no range | Against today's code with its comparisons repaired: programs with no integer work in their loops, under 8% (the spread); code whose hot statements are arithmetic on plain `int`s, +37% to +65% natively (`ints`, with the `range()` loop of section 8 as designed) and +33% to +58% (a game-shaped loop: 2.1 to 3.5 ns more per object per frame natively) |
 
 ## What was measured
@@ -883,16 +883,91 @@ one, and storing it in a plain `int` field is an allocation site that `@noalloc`
   `int` parameter is a test and, above the small range, an allocation, so such an override is
   not `@noalloc` unless its parameter is declared `i64`).
 
-## 7. Eager freeing: an open design
+## 7. Eager freeing: the prototype's rule
 
-**Not designed here.** Three versions of this section each gave a rule for what may be freed
-at once, and three rounds of review each found a program on which the rule freed a value
-that was still held, or freed nothing where it mattered. The rule is unimplemented, and it
-rests on a collector with one mutator thread that runs only at idle points, which is being
-redesigned (the plan for a collector with several mutator threads). So this section records
-what is asked, how far the rule got, what is still wrong with it and what was measured, and
-leaves the design to a task of its own, after the collector plan, **with a prototype that
-runs the examples below** (point 20).
+**Built as a prototype, on by default** (`--no-eager-free` turns it off): the rule below, in
+`compiler/lib/lower/eager.ml`, the lowering's two uses of it, the runtime's helpers in
+`int.hpp` (`drop`, `replace`, `own::add` and the others) and the collector's entry
+`snakehead::gc::release` (I5). It runs the examples the three reviewed versions failed on
+(`tests/cases/int_eager.py`, against CPython, also with freed cells filled with a pattern), and
+it removes the heap growth of the loop it is for. It still rests on a collector with one
+mutator thread that runs only at idle points, which is being redesigned (the collector plan):
+that is what stays open (point 20). The earlier versions, their holes and the review's
+measurement follow the rule, since the rule is shaped by them.
+
+**The rule as built.** Two kinds of value, and nothing else, are given back:
+
+- **An owned temporary**: the result of `+ - * & | ^` or unary `-` on ints (each makes a new
+  integer and never returns an operand's own cell: `bigint.cpp`'s `add`, `sub`, `mul`,
+  `bitwise` and `neg` all end in `make`), standing directly as an operand of another of these
+  operations. That operation is `snakehead::own::add<M>(a, b)` (and `sub`, `mul`, `and_`,
+  `or_`, `xor_`, `neg`), M naming the owned operands; it gives them back once its result is
+  made. A comparison, an index key, a call's argument or `divmod` own nothing.
+- **The old value of an exclusive local**, given back where the local is assigned again,
+  after the new value is stored (`snakehead::replace(v, x)`; `v op= x` is
+  `v = own::op<1 or 3>(v, x)`). A local is exclusive when it is a tagged `int` local of an
+  ordinary function (not a generator, not read by a closure, not boxed, not a parameter or a
+  module variable, not a `range()` counter), every definition is `=` of an owned temporary's
+  kind of expression or of a literal (a small word, or a constant outside the heap, which
+  `release` leaves alone), or `v op= x` with op one of `+ - * & | ^`, and every read is an
+  operand of those operations, of a comparison or of a truth test (an `if` or `while`
+  condition), or `return v` in a function with no `finally` and no `with`.
+
+Nothing is given back at a `return`, nor where the local is declared (a fresh C++ variable
+holds nothing), nor for a value whose word is the result's own (`drop(old, now)` compares the
+words, so an operation that returned its operand would keep it). `release` gives a small cell
+(256 bytes or less) of the current heap back to its size class's free list, its bits in the
+page cleared and the pacing count lowered (never below what the last step or the last mark's
+end recorded); a large object, a promoted page, a cell of another heap or of none, and every
+cell while a mark or a sweep is under way, are left to the collector. The caller's whole
+promise is that nothing reads the object again; giving back is never needed for correctness.
+
+**The holes of the earlier versions, closed by narrowing:**
+
+- *The free at a `return` before the clean-up* (`try: return x` / `finally: x = x + 1`): no
+  free happens at a `return`; and a local read by `return` is exclusive only in a function
+  with no `finally` and no `with`, so no clean-up can give back the returned value by
+  assigning the local. Both functions are in `int_eager.py`.
+- *A temporary with two uses* (`0 < a * b < 10`, `d[a * b] += 1`, `divmod`): only an operand
+  of `+ - * & | ^` or unary `-` is owned; the middle of a chain, an index key and a call's
+  argument are not, so each is the collector's.
+- *The accumulator from a literal* (`s = 0`): a literal is a definition like an operation's
+  result (releasing a small word or a constant does nothing), so `s` is exclusive.
+- *The unassigned slot*: a declared `snakehead::Int` holds the word 0 (its member's default,
+  `w_ = 0`), on every path and for a fresh variable in each iteration of a loop; `drop` of 0
+  does nothing.
+
+**What it does not free** (each the collector's, which is correct): a local that is printed,
+passed to a function, stored, indexed with, or read by `%`, `//`, `**` or a shift (which may
+return an operand's cell: not verified, so not an owner); the value of a local declared inside a
+loop when the next iteration declares it again; anything in a generator; a big integer over
+256 bytes (about 1,900 digits: a large object); anything during a mark or a sweep.
+
+**What was measured** (release profile, clang 18, on a shared machine; peak resident memory of
+the whole process, and processor time, least and median of seven runs; the loop of 4 million
+steps that adds a product of a 64-digit big integer and the counter to a running total, run
+twice (`s = s + p * (i + 1)` and `s += p * (i + 1); s -= p`), then `3000!`):
+
+| | peak memory | time (least / median) |
+|---|---|---|
+| `--no-eager-free` | 510.7 MB | 1.10 / 1.23 s |
+| eager freeing | 13.0 MB | 0.88 / 1.15 s |
+| CPython 3.14 | 13.0 MB | 0.58 / 0.63 s |
+
+Every product and every old total is given back, so the heap does not grow inside the call,
+where the collector cannot run (8.1's difference), and giving back costs no time: it saves
+the collection of what it gave back. (CPython's lead is its arithmetic, not its memory.)
+
+**What stays open** (point 20): everything about `release` assumes one mutator thread per
+heap: it tests `marking` and then frees, rewrites a page's bitmaps and a size class's free
+list with no synchronisation, and lowers a plain count; the collector plan decides whether a
+heap stays one thread's, and `release` follows it. Whether `%`, `//`, `**` and the shifts can
+own operands (and be owners), and whether a local read by `print` or a conversion can stay
+exclusive, is a widening the prototype leaves out.
+
+**Before the prototype.** Three versions of this section each gave a rule, and three rounds
+of review each found a program on which it freed a value that was still held, or freed
+nothing where it mattered. What follows is that record.
 
 **What asks** (3.3): a big integer that escape analysis shows is kept nowhere (an
 intermediate result, the old value of a local that is overwritten) is freed at once; and it
@@ -900,7 +975,7 @@ already lists the limit as a difference (8.1): the collector does not run inside
 long calculation whose big integers are stored and dropped can exhaust the heap where
 CPython would not.
 
-**The rule as far as it got** (the third version's): each value has one owner, decided when
+**The rule as far as it got before the prototype** (the third version's): each value has one owner, decided when
 compiling. A temporary (the result of an operation that makes a new integer, standing
 directly as an operand of another such operation, a comparison or a conversion that keeps
 nothing) is owned by the operation that takes it. An *exclusive* local (tagged, in an
@@ -913,7 +988,7 @@ an operand's own cell unless it owns it; two owned operands may be one cell; an 
 that raises has consumed nothing; the object carries its allocated size, which is what
 `release` is given.
 
-**What is wrong with it, found and not closed:**
+**What was wrong with it** (closed by the prototype's narrowing, above, except the last item):
 
 - **The free at a `return` is placed before the clean-up.** `try: return 0` / `finally: x =
   x + 1; print(x)`: `x` is dropped at the `return`, then the `finally` builds in place in the
@@ -943,7 +1018,7 @@ that raises has consumed nothing; the object carries its allocated size, which i
   today's barrier; and the trace reads a 64-bit word whose write is two stores on a 32-bit
   target, which a concurrent marker could see torn.
 
-**What was measured** (the micro program and the review's rerun of it; a sum over 4 million
+**What the review measured** (the micro program and the review's rerun of it; a sum over 4 million
 steps, each step a product that is a big integer added to a running big total):
 
 | | allocated per run |
@@ -959,20 +1034,16 @@ memory, not time. On WebAssembly the loop with nothing freed ran out of memory a
 with no idle point in between: 8.1's difference at work. What freeing does to the time of
 big-integer arithmetic was not measured (the prototype's arithmetic hides it).
 
-**The collector's entry as prototyped** (in the copy of `gc.cpp` that `mk_rt.py` makes; such
-an entry is accepted): `void release(void *cell, std::size_t bytes)
-noexcept`, for an object with no finalizer and no rescan. A small cell's bit in the page's
-`alloc` map is cleared and the cell goes to its size class's free list; a large one is
-removed from the table of large objects and `free`d; during a mark it does nothing (the
-object may be on the mark's work list); the pacing count goes back, never below what the
-last step recorded. Exercised outside a mark and a sweep only. It is part of the same open
-design, not a settled interface.
+**The collector's entry as the review prototyped it** (in a copy of `gc.cpp`): `void
+release(void *cell, std::size_t bytes) noexcept`, which also freed large objects. The one
+built is `void release(const void *p) noexcept`: the object's size is its cell's, so no size
+is passed, and large objects are left to the collector (a big integer of more than about 1,900
+digits; the large-object table and its spares are the collector plan's to change).
 
-**What follows for the tasks.** The big integer keeps a capacity field so that a later
-design can build in place. I1 has no `own` argument for now; I4 and I5 (`release`) wait for
-the design task. I0, I3, I1 without `own`, I2, C9a, C9c and C9b do not depend on any of this:
-without eager freeing every big integer is the collector's, which is correct and is the
-first row of the table.
+**What follows for the tasks.** I4 (the compiler's rule: `eager.ml` and the lowering) and I5
+(`release`) are built as the prototype; I1's functions still take no `own` argument (the
+helpers in `int.hpp` wrap them), and building in place (`v = v op e` in `v`'s cell, which the
+capacity field allows) is not done.
 
 ## 8. The cost where no range is proven
 
@@ -1121,10 +1192,9 @@ point 18 leaves it open.
   `compiler/tests/bigint` (cases written by its `gen_cases.py`, and division checked by
   `q * b + r` over divisors made to hit the rare correction step).
 - **I5, new: the collector's entry** (S; `gc/gc.hpp`, `gc.cpp` and the collector's
-  tests). **It waits**: `snakehead::gc::release` belongs to the eager-freeing design task, which
-  comes after the collector plan (section 7). Nothing starts on it from this note. had
-  it in I4; when it is built it is a task of its own, so that I4 stays out of
-  `gc/`, where G1 works.
+  tests). **Built as section 7's prototype**: `snakehead::gc::release(p)` gives a small cell
+  back (`tests/runtime/int_release.cpp`). A task of its own, so that I4 stays out of `gc/`,
+  where G1 works; the collector plan decides what it becomes with several mutator threads.
 - **I1** (`bigint.hpp`, `bigint.cpp`, their unit tests; parallel with everything, as 
   has it). It defines the word's layout as constants (section 1), so that it can be tested
   before `Int` changes: its functions take and return `std::int64_t` words. One function per
@@ -1226,10 +1296,9 @@ point 18 leaves it open.
   6); `--ranges` in the build's header comment. And a build mode for the tests that asserts
   every proven range at run time (`lo <= value <= hi` after each proven operation): the
   soundness test of I2's rules, run over the corpus and the cases.
-- **I4, eager freeing in the compiler** (`escape.ml`, the lowering). **It waits**, with I5
-  and an `own` argument for I1's functions, for the eager-freeing design task after the
-  collector plan (section 7 and point 20); if eager freeing is dropped, the three do
-  not exist.
+- **I4, eager freeing in the compiler** (`compiler/lib/lower/eager.ml`, the lowering).
+  **Built as section 7's prototype**, with the helpers in `int.hpp` in place of an `own`
+  argument for I1's functions; `--no-eager-free` turns it off. What stays open is point 20.
 
 **The split against .**
 
@@ -1248,15 +1317,14 @@ point 18 leaves it open.
 done: I0   I3   I1 (without `own`)   I2
 C9a after I1, I2, V1, K5 and the end of track C (R1, R2 included)
 C9a ─ C9c ─ C9b ─ I4
-waiting for the eager-freeing design task (after the collector plan): I5, `own` in I1, I4
+built as section 7's prototype: I5, I4 (the helpers in int.hpp in place of `own` in I1)
 ```
 
-**Eager freeing is out of this split**, as the bullets say: I1 has no `own` argument, and
-I5 (the `release` entry) and I4 (the analysis) are not started. Section 7 is an
-open design; a design task of its own comes after the collector plan, with a prototype that
-runs section 7's examples, and I1's `own`, I5 and I4 wait for it. I1 is written without
-`own` (the object keeps a capacity field). I0, I3, I1, I2, C9a, C9c and C9b depend on none
-of it.
+**Eager freeing came last**, as a prototype that runs section 7's examples: I5 (the
+`release` entry) and I4 (the analysis), with I1 left without an `own` argument (the helpers
+in `int.hpp` give operands back around I1's calls; the object keeps its capacity field for
+building in place, not done). I0, I3, I1, I2, C9a, C9c and C9b depend on none of it, and
+`--no-eager-free` builds without it.
 
 **C9a is larger than L**, by what the reviews and added to it (literals and
 constants of any size, the claim's rule, the `range()` loop, the debugger views). Cut in two,
@@ -1343,8 +1411,10 @@ tasks:
   result above `2**63 - 1` is that int, made after the call (`ffi::int_result`), so no `Big` is
   made inside a host call.
 
-Not yet: eager freeing (section 7), so a long calculation's dropped big integers stay until
-the next collection (SPEC.md 8.1 item 2); the message of a host's `int` conversion is one text
+Eager freeing (section 7) is built as a prototype after these: a temporary of `+ - * & | ^`
+and the old value of an exclusive local are given back at once, so the loop that adds
+products to a total no longer grows the heap inside a call; other dropped big integers stay
+until the next collection (SPEC.md 8.1 item 2). Not yet: the message of a host's `int` conversion is one text
 for every width (point 9); a host class's virtual method passes its arguments as they are.
 
 ## Not measured, not verified
@@ -1352,9 +1422,10 @@ for every width (point 9); a host class's virtual method passes its arguments as
 - **A real big-integer library.** The prototype's slow paths (`int_big.cpp`) do `+`, `-`, `*`,
   comparison and decimal text only, through `std::vector`, 180 to 450 ns an operation. No
   figure here says what arithmetic on big integers will cost; I1 measures it.
-- **Eager freeing** (section 7) is an open design: no rule was built, the prototype frees by
-  explicit calls, and the 111 MB figure is the review's count of what the last rule would
-  free, not a run of an implementation.
+- **Eager freeing** (section 7): measured on one loop (peak memory and time, release
+  profile); not on WebAssembly, not with several heaps, and not what giving back does to a
+  program whose big integers are mostly large objects (over 256 bytes), which it leaves to
+  the collector.
 - **The `range()` loop of section 8**: its fast path as designed was measured in one session
   on a busy machine; the cold function for a big bound does not exist, and the prototype
   stops there. In a generator's frame, with a closure's cell: not built.

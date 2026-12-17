@@ -10,3 +10,8 @@ let bigint = ref true
    its range is computed as an int and checked against that range when the program runs
    (snakehead::proven; docs/design/integers.md, C9b): the soundness test of the range rules. *)
 let assert_ranges = ref false
+
+(* Eager freeing (docs/design/integers.md section 7): a big integer the compiler shows nothing
+   holds any more (a temporary operand of + - * & | ^, the old value of an exclusive local) is
+   given back to the collector at once (snakehead::gc::release). --no-eager-free turns it off. *)
+let eager_free = ref true

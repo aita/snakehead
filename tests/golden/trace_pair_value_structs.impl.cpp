@@ -115,8 +115,8 @@ void main()
             std::get<1>(*std::get_if<0>(&p)).index;
         }
         total += std::get<1>(std::get<0>(m->nested)).index + std::get<1>(m->nested);
-        total += std::get<0>(std::get<0>(m->wide)).kind + std::get<1>(m->wide) +
-        std::get<2>(m->wide);
+        total += snakehead::own::add<1>(std::get<0>(std::get<0>(m->wide)).kind + std::get<1>(m->wide),
+                                        std::get<2>(m->wide));
         std::variant<std::tuple<Reg, Reg, Reg>, std::monostate> t = m->triple;
         if (t.index() != 1) {
             total += std::get<2>(*std::get_if<0>(&t)).kind;

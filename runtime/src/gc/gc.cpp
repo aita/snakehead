@@ -920,6 +920,33 @@ bool contains(Heap &h, const void *p) noexcept
     return id >= detail::first_heap_id && id == h.state.id;
 }
 
+void release(const void *p) noexcept
+{
+    Heap &h = *detail::current;
+    detail::State &s = h.state;
+    if (s.marking || s.sweeping || !contains(h, p))
+        return;
+    PageHeader *pg = detail::page_of(p);
+    if (pg->kind != detail::PageKind::small || bits_of(pg) != nullptr)
+        return;
+    const Cell c = cell_of(p);
+    if ((pg->alloc[c.word()] & c.bit()) == 0) [[unlikely]]
+        return;
+    Records &r = records(h);
+    char *cell = reinterpret_cast<char *>(pg) + page_header + c.index * pg->cell;
+    pg->alloc[c.word()] &= ~c.bit();
+    pg->mark[c.word()] &= ~c.bit();
+    pg->shifted[c.word()] &= ~c.bit();
+    detail::SizeClass &k = s.classes[pg->cell / alignment - 1];
+    *reinterpret_cast<void **>(cell) = k.free;
+    k.free = cell;
+    fill_freed(cell + sizeof(void *), pg->cell - sizeof(void *));
+    r.sealed = false;
+    /* the pacing count goes back, never below what the last step or mark's end recorded */
+    const std::uint64_t floor = std::max(r.allocated_at_step, r.allocated_at_cycle);
+    s.allocated_bytes = s.allocated_bytes - floor > pg->cell ? s.allocated_bytes - pg->cell : floor;
+}
+
 namespace {
 
 /* One page: its unreached cells into its class's free list, its marks cleared. */

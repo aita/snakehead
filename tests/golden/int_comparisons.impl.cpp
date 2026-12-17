@@ -46,7 +46,7 @@ snakehead::Int count_below(snakehead::Int lo, snakehead::Int hi, snakehead::Int 
         for (; i_i_1 < i_i_1_end_1; i_i_1++) {
             snakehead::Int i = i_base_1 + snakehead::Int(i_i_1);
             if (i < n) {
-                c += 1;
+                c = snakehead::own::add<1>(c, snakehead::Int(1));
             }
         }
     }
@@ -72,7 +72,7 @@ snakehead::Int count_range(snakehead::Int n)
         for (; i_i_1 < i_i_1_end_1; i_i_1++) {
             snakehead::Int i = i_base_1 + snakehead::Int(i_i_1);
             if (i != std::int64_t{9007199254740993}) {
-                c += 1;
+                c = snakehead::own::add<1>(c, snakehead::Int(1));
             }
         }
     }

@@ -54,7 +54,7 @@ template <> inline snakehead::Int shift<snakehead::Int>(snakehead::Int x, snakeh
     static constexpr snakehead::Function fn_{"shift", "constrained_default.py", 9};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    return (x + by) * scale;
+    return snakehead::own::mul<1>(x + by, scale);
 }
 
 template <> inline double shift<double>(double x, double by, snakehead::Int scale,
