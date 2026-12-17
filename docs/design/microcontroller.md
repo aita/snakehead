@@ -1001,7 +1001,8 @@ cleanup list as `finally`). An exception calls `__exit__(e, e, e)` and re-raises
 comparing it with None is refused (the VM passes the exception for all three). Also added: a
 bare `raise` in an `except` clause, `close()` through `yield from` (the delegate is closed
 first), and functions' qualified names (`f.<locals>.g`, `C.m`) in reprs and errors: image
-version 8 carries a function's qualname after its shown name.
+version 8 carries a function's qualname after its shown name. Version 9 adds the type of the
+tuples `NEWTUP` and `DITEMS` make, for the collector (moving_gc.md, 4.5).
 
 **Typed sets.** A `set[T]` is a set of dynamic code (section 9.8): its elements are boxed on
 the way in, and come out through `sorted()`, which converts the list back to `list[T]`
@@ -1061,4 +1062,5 @@ and with the REPL's transcript on QEMU's Cortex-M3. Text: Pico 440,112 B (+3 KB)
     a 17–28 KB free block where churn fails today. Done on the C++ path (moving_gc.md, stages 2
     and 3): the mini collector compacts when an allocation would fail for want of a large enough
     block, and churn now runs in 124 KiB on QEMU. On the VM, script-class objects are traced by
-    their fields' types (stage 4), and churn runs in 192 KiB instead of 224 KiB.
+    their fields' types and its containers by their recorded kinds (stage 4), and churn runs in
+    176 KiB instead of 224 KiB.

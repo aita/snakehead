@@ -209,6 +209,12 @@ let rec type_index loc (t : ty) : int =
     | DTuple ts -> "t" ^ String.concat "," (List.map string_of_int ts) in
   intern !img.types key (fun () -> d)
 
+(* the type of a dict's items: DITEMS gives it to the tuples it makes, so that the collector traces them *)
+let items_type loc t =
+  match base_ty t with
+  | TDict (k, v) -> type_index loc (TTuple [ k; v ])
+  | t -> unsupported loc "the items of a %s in the VM" (ty_name t)
+
 (* the modules the image is compiled from: a global of any other (sys.argv) is not in the VM *)
 let own_modules : (string, unit) Hashtbl.t = Hashtbl.create 4
 
@@ -568,7 +574,8 @@ and into fc (x : expr) d =
    | TupleLit xs ->
      let base = temps loc fc (List.length xs) in
      List.iteri (fun i e -> into fc e (base + i)) xs;
-     abc fc "NEWTUP" d base (List.length xs)
+     abc fc "NEWTUP" d base (List.length xs);
+     word fc (type_index loc x.ty)
    | Format parts ->
      let base = temps loc fc (List.length parts) in
      List.iteri (fun i p ->
@@ -907,7 +914,9 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
     let key_kind = match base_ty ty with TDict (k, _) when base_ty k = TStr -> 1 | TDict (k, _) when kind_of k = KI -> 0
                                          | _ -> unsupported loc "a dict whose keys are not ints or strs in the VM" in
     let t = temp loc fc in
-    abc fc "NEWDICT" t key_kind 0;
+    (* C: the values' kind plus 1, so that the collector traces them by it *)
+    let value_kind = match base_ty ty with TDict (_, v) -> list_kind v + 1 | _ -> 0 in
+    abc fc "NEWDICT" t key_kind value_kind;
     let rec go = function
       | k :: v :: rest -> let rk = expr fc k in let rv = expr fc v in abc fc "DSET" t rk rv; go rest
       | _ -> () in
@@ -947,7 +956,7 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
     match view with
     | "keys" | "keys_view" -> abc fc "DKEYS" d r (dict_kind loc `Key (arg 0).ty)
     | "values" | "values_view" -> abc fc "DVALUES" d r (dict_kind loc `Value (arg 0).ty)
-    | _ -> abc fc "DITEMS" d r 0)
+    | _ -> abc fc "DITEMS" d r 0; word fc (items_type loc (arg 0).ty))
   | Runtime when (match b.info.bcall with CFunc ("snakehead::sorted_by" | "snakehead::list_min_by" | "snakehead::list_max_by") | CMethod "sort_by" -> true | _ -> false) ->
     (* key=: the native calls the function value; it compares the keys by their type *)
     let key_suffix = match base_ty (arg 1).ty with
@@ -979,7 +988,7 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
       | TDict _, ("get_or_none" | "get") -> native_call "dict.get"
       | TDict _, ("keys" | "keys_view") -> let r = expr fc (arg 0) in abc fc "DKEYS" d r (dict_kind loc `Key (arg 0).ty)
       | TDict _, ("values" | "values_view") -> let r = expr fc (arg 0) in abc fc "DVALUES" d r (dict_kind loc `Value (arg 0).ty)
-      | TDict _, ("items" | "items_view") -> let r = expr fc (arg 0) in abc fc "DITEMS" d r 0
+      | TDict _, ("items" | "items_view") -> let r = expr fc (arg 0) in abc fc "DITEMS" d r 0; word fc (items_type loc (arg 0).ty)
       | TDict _, n -> native_call ("dict." ^ n)
       | t, n -> unsupported loc "the method %s of %s in the VM" n (ty_name t))
     | CFunc "snakehead::Int" -> into fc (arg 0) d
@@ -1529,12 +1538,13 @@ let compile_body ?(echo = false) ?(captures = []) ?(captures_self = false) ~self
   List.iter (fun v -> ignore (reg_of A.no_loc fc v)) own;
   (* the variables a closure shares and that change live in cells (1-tuples), made here *)
   List.iter (fun (p : param) ->
-      if p.pvar.boxed then (let r = Hashtbl.find fc.vars p.pvar.vid in abc fc "NEWTUP" r r 1)) params;
+      if p.pvar.boxed then (let r = Hashtbl.find fc.vars p.pvar.vid in abc fc "NEWTUP" r r 1; word fc (type_index A.no_loc (TTuple [ p.pvar.vty ])))) params;
   List.iter (fun (v : var) ->
       if v.boxed && not (List.exists (fun (p : param) -> p.pvar == v) params) then begin
         let r = reg_of A.no_loc fc v in
         abc fc "LOADNIL" r 0 0;
-        abc fc "NEWTUP" r r 1
+        abc fc "NEWTUP" r r 1;
+        word fc (type_index A.no_loc (TTuple [ v.vty ]))
       end) own;
   stmts fc body;
   abc fc "RET0" 0 0 0;
@@ -1625,7 +1635,7 @@ let write_image ~entry =
   let im = !img in
   let b = Buffer.create 4096 in
   u32 b 0x43424853;
-  u16 b 8;
+  u16 b 9;
   u16 b 0;
   let consts = items im.consts in
   u32 b (List.length consts);

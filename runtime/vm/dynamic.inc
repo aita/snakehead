@@ -62,7 +62,7 @@ Word box_as(Word v, const Image* im, std::uint32_t t)
     case T_OPT: return v.p == nullptr ? v : box_as(v, im, d.a);
     case T_TUPLE: {   // a typed tuple: a tuple of Anys, field by field
         const std::uint32_t n = static_cast<std::uint32_t>(d.items.size());
-        Object* o = new_tuple(n);
+        Object* o = new_tuple(n, TREF_ANY);
         for (std::uint32_t i = 0; i < n; i++)
             fields_of(o)[i] = box_as(fields_of(v.p)[i], im, d.items[i]);
         return wp(o);
@@ -88,9 +88,9 @@ VClass dyniter_class;
 // iter() makes a DI_RANGE iterator of it, so that it can be walked again.
 VClass range_class;
 
-void trace_dyniter(snakehead::gc::Object* g, Tracer&) noexcept
+void trace_dyniter(snakehead::gc::Object* g, Tracer& t) noexcept
 {
-    snakehead::gc::mini::mark_maybe(static_cast<std::uintptr_t>(static_cast<DynIter*>(static_cast<Object*>(g))->src.u));
+    static_cast<DynIter*>(static_cast<Object*>(g))->src.trace_fields(t);   // (an Any)
 }
 
 bool is_dyniter(Word w) { return any_kind(w) == A_OBJ && w.p->type == &dyniter_class.gctype; }
@@ -157,7 +157,7 @@ std::string repr_text(const AnyKey& k) { return any_text(k.w, false); }
 
 int dicts_equal(Object* a, Object* b)
 {
-    auto is_dyn_dict = [](Object* o) { return o->type == &VDictA::gc_type || o->type == &VDictS::gc_type; };
+    auto is_dyn_dict = [](Object* o) { return o->type == &VDictA::gc_type || is_dict_s(o); };
     if (!is_dyn_dict(a) || !is_dyn_dict(b))
         return -1;
     // both as AnyKey dicts' (key, value) pairs
@@ -199,7 +199,7 @@ Word dict_a_list(Word d, int what)
         else if (what == 1)
             out.append(v);
         else {
-            Object* t = new_tuple(2);
+            Object* t = new_tuple(2, TREF_ANY);
             fields_of(t)[0] = k.w;
             fields_of(t)[1] = v;
             out.append(wp(t));
@@ -221,12 +221,21 @@ constexpr std::uint64_t LINEAR_PROBES = 9;
 enum : int { SF_TABLE, SF_FILL, SF_USED, SF_MASK, SF_FINGER, SF_N };
 VClass set_class, settable_class;
 
+// An object of Words: a set (its table, then counts), a set's table (an Any key, or
+// SLOT_EMPTY or SLOT_DUMMY, then its hash, in each pair) or a dict view (its dict, an Any)
 void trace_words(snakehead::gc::Object* g, Tracer& t) noexcept
 {
     auto* o = static_cast<Object*>(g);
     Word* f = fields_of(o);
-    for (std::uint32_t i = 0; i < static_cast<VObj*>(o)->nfields; i++)
-        f[i].trace_fields(t);
+    const std::uint32_t n = static_cast<VObj*>(o)->nfields;
+    if (o->type == &set_class.gctype)
+        f[SF_TABLE].trace_fields(t);
+    else if (o->type == &settable_class.gctype)
+        for (std::uint32_t i = 0; i < n; i += 2)
+            f[i].trace_fields(t);
+    else
+        for (std::uint32_t i = 0; i < n; i++)
+            f[i].trace_fields(t);
 }
 
 // an object of n words, each `fill`
@@ -829,7 +838,7 @@ Word dview_list(Object* v)
         else if (kind == 1)
             out.append(x);
         else {
-            Object* t = new_tuple(2);
+            Object* t = new_tuple(2, TREF_ANY);
             fields_of(t)[0] = of_str(k);
             fields_of(t)[1] = x;
             out.append(wp(t));
@@ -931,6 +940,7 @@ bool dyn_to(Word w, const Image* im, std::uint32_t t, Word* out)
             return false;
         // a dict of dynamic code where a dict[str, Any] is expected: a copy, its keys strs
         dict<str, Word> out_d;
+        out_d.object()->type = dict_variant<str, true>();   // (its values Anys)
         for (auto [key, x] : dict_a(w).items()) {
             if (any_kind(key.w) != A_OBJ || key.w.p->type != &StrObject::gc_type)
                 return false;
@@ -946,7 +956,7 @@ bool dyn_to(Word w, const Image* im, std::uint32_t t, Word* out)
     case T_TUPLE: {   // a tuple of Anys of the same length: each field converted, a copy
         if (k != A_OBJ || !is_tuple_object(w.p) || tuple_size(w.p) != static_cast<std::int64_t>(d.items.size()))
             return false;
-        Object* o = new_tuple(static_cast<std::uint32_t>(d.items.size()));
+        Object* o = new_tuple(static_cast<std::uint32_t>(d.items.size()), im->trefs[t]);
         for (std::size_t i = 0; i < d.items.size(); i++)
             if (!dyn_to(fields_of(w.p)[i], im, d.items[i], &fields_of(o)[i]))
                 return false;
@@ -1198,7 +1208,7 @@ bool is_tuple_w(Word w) { return any_kind(w) == A_OBJ && is_tuple_object(w.p); }
 Word tuple_of_list(Object* l)
 {
     const std::int64_t n = list_size(l);
-    Object* o = new_tuple(static_cast<std::uint32_t>(n));
+    Object* o = new_tuple(static_cast<std::uint32_t>(n), TREF_ANY);
     for (std::int64_t i = 0; i < n; i++)
         fields_of(o)[i] = any_of_element(l, i);
     return wp(o);
@@ -1275,7 +1285,7 @@ Word dyn_binary(DOp op, Word a, Word b)
     const bool ta = is_tuple_w(a), tb = is_tuple_w(b);
     if (op == DOp::Add && ta && tb) {
         const std::int64_t n = tuple_size(a.p), m = tuple_size(b.p);
-        Object* o = new_tuple(static_cast<std::uint32_t>(n + m));
+        Object* o = new_tuple(static_cast<std::uint32_t>(n + m), TREF_ANY);
         for (std::int64_t i = 0; i < n; i++)
             fields_of(o)[i] = fields_of(a.p)[i];
         for (std::int64_t i = 0; i < m; i++)
@@ -1680,6 +1690,7 @@ void dyn_setattr(Word v, std::string_view name, Word x)
         if (const int a = field_of(c, "<attrs>"); a >= 0) {   // a new attribute (CPython's instance dict)
             if (fields_of(v.p)[a].p == nullptr) {
                 dict<str, Word> d;
+                d.object()->type = dict_variant<str, true>();   // (its values Anys)
                 fields_of(v.p)[a] = wp(d.object());
             }
             dict<str, Word>::of_object(static_cast<VDictS*>(fields_of(v.p)[a].p)).set(str(name), x);
@@ -2111,7 +2122,7 @@ bool dyn_step(DynIter* it, Word* out)
         Word x;
         if (!dyn_step(static_cast<DynIter*>(it->src.p), &x))
             return false;
-        Object* t = new_tuple(2);
+        Object* t = new_tuple(2, TREF_ANY);
         fields_of(t)[0] = box_int(it->index++);
         fields_of(t)[1] = x;
         *out = wp(t);
@@ -2121,7 +2132,7 @@ bool dyn_step(DynIter* it, Word* out)
         if (it->index < 0)   // one of them ended
             return false;
         const std::int64_t n = tuple_size(it->src.p);
-        Object* t = new_tuple(static_cast<std::uint32_t>(n));
+        Object* t = new_tuple(static_cast<std::uint32_t>(n), TREF_ANY);
         for (std::int64_t i = 0; i < n; i++)
             if (!dyn_step(static_cast<DynIter*>(fields_of(it->src.p)[i].p), &fields_of(t)[i])) {
                 it->index = -1;
@@ -2184,7 +2195,7 @@ Word dyn_unpack(Word v, std::string_view count)
                                          || v.p->type == &StrObject::gc_type || is_dict_s(v.p) || is_dict_a(v) || is_set(v) || is_dview(v));
     if (!iterable)
         throw_text<TypeError>(std::string("cannot unpack non-iterable ") + any_type_name(v) + " object");
-    Object* o = new_tuple(static_cast<std::uint32_t>(n));
+    Object* o = new_tuple(static_cast<std::uint32_t>(n), TREF_ANY);
     if (is_gen(v) || is_dyniter(v) || is_range(v)) {   // n values, and one more is too many (not drained)
         auto* g = static_cast<DynIter*>(dyn_iter(v).p);
         Word x;
@@ -2238,6 +2249,8 @@ void sort_by_keys(Object* xs, Object* keys, bool reverse)
 {
     const std::int64_t n = list_size(xs);
     list<Word> idx, tmp;
+    hold_raw(idx);
+    hold_raw(tmp);
     for (std::int64_t i = 0; i < n; i++) {
         idx.append(wi(i));
         tmp.append(wi(0));
@@ -2319,7 +2332,7 @@ Word dyn_builtin(std::string_view spec, Word* x, std::uint32_t n)
         arity(0, 1);
         if (npos == 0) {
             if (name == "tuple")
-                return wp(new_tuple(0));
+                return wp(new_tuple(0, TREF_ANY));
             list<Word> l;
             return wp(l.object());
         }
@@ -2385,7 +2398,7 @@ Word dyn_builtin(std::string_view spec, Word* x, std::uint32_t n)
     }
     if (name == "zip") {
         only({});
-        Object* t = new_tuple(npos);
+        Object* t = new_tuple(npos, TREF_ANY);
         for (std::uint32_t i = 0; i < npos; i++)
             fields_of(t)[i] = dyn_iter(x[i]);
         return new_dyniter(wp(t), DI_ZIP, 0);
@@ -2463,7 +2476,7 @@ Word dyn_builtin(std::string_view spec, Word* x, std::uint32_t n)
     if (name == "divmod") {
         only({});
         arity(2, 2);
-        Object* t = new_tuple(2);
+        Object* t = new_tuple(2, TREF_ANY);
         fields_of(t)[0] = dyn_binary(DOp::FloorDiv, x[0], x[1]);
         fields_of(t)[1] = dyn_binary(DOp::Mod, x[0], x[1]);
         return wp(t);

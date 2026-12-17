@@ -288,14 +288,41 @@ types recorded), stay conservative. This was enough for churn, whose pins were i
 
 At 176 KiB the arena is 90% live (148 KB) and the roots' pins alone leave no 2 KB block.
 
-**Not done yet** (each stays conservative, and pins what it points at): `K_W` lists, dict values
-(the dict needs a value kind), tuples' fields, a closure's captured Words and a generator's saved
-registers. Each needs its type recorded where the object is made.
+**Done in stage 4: the containers.** The rest of the heap's Words, each by what records its
+kind where the object is made:
+
+- **`K_W` lists, dynamic code's dict values, `AnyKey`s.** These hold `Any`s only (the compiler
+  refuses a `list[int]` where a `list[Any]` is expected), so `Word::trace_fields`, the element
+  trace the runtime's containers call, decodes the NaN-box: an `edge` for a reference, nothing
+  for an int, float, bool or None. The two lists that hold raw Words for a while (a sort's
+  elements and keys, and dynamic code's merge positions) get a variant type that marks them
+  conservatively (`hold_raw`).
+- **Typed code's dicts.** `NEWDICT`'s C operand now carries the values' list kind plus 1. The
+  dict gets a variant of `VDictS`'s or `VDictI`'s collector type (`dict_variant`): values traced
+  as `Any`s (a raw reference is a valid `Any`) for `K_W` and `K_R`, or not at all for `K_I`,
+  `K_F` and `K_B`. The variant keeps the plain type's descriptor, and the type tests accept it
+  (`is_dict_s`, `is_dict_type_i`). A dict made without a kind (a native's copy) keeps the plain
+  type, whose values are marked conservatively.
+- **Tuples.** A tuple records its type (`VObj::tref`, in the 4 bytes after `nfields`): an entry
+  in `type_refs`, an image and a tuple type of its type table. `NEWTUP` and `DITEMS` carry the
+  type index in a word after the instruction (image version 9), and dynamic code's tuples are
+  marked as tuples of `Any`s. The fields are traced by `trace_typed`.
+- **Sets of dynamic code, dict views, dynamic iterators, bound methods.** A set's table field,
+  the keys of its table (not the hashes), a view's dict, an iterator's source and a function
+  value's `self` are traced as `Any`s or references.
+
+Still conservative: a closure's captured Words and a generator's saved registers (both are
+registers, typed per function in the image only when open point 5 of microcontroller.md is
+done), an `Optional` of an int, float or bool, and the dicts natives make. On a program whose
+live data is dicts of records, tuples and lists of `Any`s (records of 600 steps, keyed by int and
+str, with 20 short-lived lists per step), the smallest arena went from 192 KiB to **112 KiB**
+(steps of 8 to 16 KiB); churn's from 192 KiB to **176 KiB**.
 
 **Verification.** `tests/vm_test.py --corpus` with `SNAKEHEAD_GC_MINI_MOVE=1` and
 `SNAKEHEAD_GC_MINI_STRESS=1` and `=7`: all pass. With the update of reference fields removed (the
 field marked but not rewritten), `typed_lists.py` fails and churn crashes, so the suites see a
-missed field.
+missed field. Likewise for the containers: with `Word::trace_fields` marking without rewriting,
+six of the VM's tests (the dynamic ones and `typed_sets.py`) and seven corpus programs fail.
 
 ### 4.6 What stays as it is
 
@@ -328,9 +355,9 @@ missed field.
 3. **Compaction on the C++ path.** Done: sections 3.2 to 3.5, `gc::pin` for `id()`, the moving
    stress mode (`SNAKEHEAD_GC_MINI_MOVE=1`), the corpus with it, and churn's threshold on QEMU
    (section 6.1).
-4. **The VM's precise traces.** Done for script-class objects (section 4.5), with the VM's suites
-   and corpus in the moving stress mode. Lists of untyped Words, dict values, tuples, closures
-   and generators remain.
+4. **The VM's precise traces.** Done for script-class objects, lists, dicts, tuples and the
+   dynamic code's objects (section 4.5), with the VM's suites and corpus in the moving stress
+   mode. Closures' captures and generators' registers remain, with the registers.
 5. **On the board.** The pause on the RP2040, and the Pico's arena for the REPL.
 
 ### 6.1 Stage 3, measured
@@ -340,7 +367,7 @@ missed field.
 | Program | Before (non-moving) | With compaction |
 |---|---|---|
 | `churn.py`, C++ path, QEMU (32-bit) | 172 KiB (176 before stage 2) | **124 KiB** (120 KiB: the live data fills it) |
-| `churn.py`, VM, `shvm` (64-bit host) | 256 KiB before stage 2, 224 KiB after | 224 KiB; **192 KiB** after stage 4 (section 4.5) |
+| `churn.py`, VM, `shvm` (64-bit host) | 256 KiB before stage 2, 224 KiB after | 224 KiB; 192 KiB after stage 4's objects, **176 KiB** after its containers (section 4.5) |
 
 On churn's C++ path the arena went down by 28%, as section 2's simulation predicted (about 128
 KiB). The peak live data is 108 KB, so the arena now needs the live data plus 15%.
