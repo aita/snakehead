@@ -209,10 +209,14 @@ let rec type_index loc (t : ty) : int =
     | DTuple ts -> "t" ^ String.concat "," (List.map string_of_int ts) in
   intern !img.types key (fun () -> d)
 
-(* the type of a dict's items: DITEMS gives it to the tuples it makes, so that the collector traces them *)
+(* a tuple's type, for the collector (NEWTUP, DITEMS): none (all ones, its fields traced
+   conservatively) for one the table cannot hold *)
+let tuple_type loc t = try type_index loc t with Unsupported _ -> 0xffffffff
+
+(* the type of a dict's items: DITEMS gives it to the tuples it makes *)
 let items_type loc t =
   match base_ty t with
-  | TDict (k, v) -> type_index loc (TTuple [ k; v ])
+  | TDict (k, v) -> tuple_type loc (TTuple [ k; v ])
   | t -> unsupported loc "the items of a %s in the VM" (ty_name t)
 
 (* the modules the image is compiled from: a global of any other (sys.argv) is not in the VM *)
@@ -578,7 +582,7 @@ and into fc (x : expr) d =
      let base = temps loc fc (List.length xs) in
      List.iteri (fun i e -> into fc e (base + i)) xs;
      abc fc "NEWTUP" d base (List.length xs);
-     word fc (type_index loc x.ty)
+     word fc (tuple_type loc x.ty)
    | Format parts ->
      let base = temps loc fc (List.length parts) in
      List.iteri (fun i p ->
@@ -1549,24 +1553,28 @@ let compile_body ?(echo = false) ?(captures = []) ?(captures_self = false) ?self
   (* the registers given so far are the variables' for the whole call (a temporary is above
      them): each holds its variable's values (a cell, a 1-tuple, for one a closure shares and
      changes), or the 0 the call clears it to *)
+  (* (a parameter a closure shares and changes holds the argument until its cell is made, below:
+     left untyped) *)
   let var_ty (v : var) = if v.boxed then TTuple [ v.vty ] else v.vty in
+  let pvars = List.map (fun (p : param) -> p.pvar) params in
+  let vars = List.fold_left (fun acc (v : var) -> if List.memq v acc then acc else v :: acc) [] (pvars @ captures @ own) in
   fc.rtypes <- Hashtbl.fold (fun vid r acc -> if vid >= 0 then r :: acc else acc) fc.vars []
+               |> List.sort_uniq Int.compare
                |> List.filter_map (fun r ->
-                   let vs = List.filter (fun (v : var) -> v.vglobal = None && Hashtbl.find_opt fc.vars v.vid = Some r)
-                       (List.map (fun (p : param) -> p.pvar) params @ captures @ own) in
-                   match vs with
+                   match List.filter (fun (v : var) -> v.vglobal = None && Hashtbl.find_opt fc.vars v.vid = Some r) vars with
+                   | [ v ] when v.boxed && List.memq v pvars -> None
                    | [ v ] -> Some (r, var_ty v)
                    | _ -> None);
   (match (self, self_ty) with true, Some t -> fc.rtypes <- (0, t) :: fc.rtypes | _ -> ());
   (* the variables a closure shares and that change live in cells (1-tuples), made here *)
   List.iter (fun (p : param) ->
-      if p.pvar.boxed then (let r = Hashtbl.find fc.vars p.pvar.vid in abc fc "NEWTUP" r r 1; word fc (type_index A.no_loc (TTuple [ p.pvar.vty ])))) params;
+      if p.pvar.boxed then (let r = Hashtbl.find fc.vars p.pvar.vid in abc fc "NEWTUP" r r 1; word fc (tuple_type A.no_loc (TTuple [ p.pvar.vty ])))) params;
   List.iter (fun (v : var) ->
       if v.boxed && not (List.exists (fun (p : param) -> p.pvar == v) params) then begin
         let r = reg_of A.no_loc fc v in
         abc fc "LOADNIL" r 0 0;
         abc fc "NEWTUP" r r 1;
-        word fc (type_index A.no_loc (TTuple [ v.vty ]))
+        word fc (tuple_type A.no_loc (TTuple [ v.vty ]))
       end) own;
   stmts fc body;
   abc fc "RET0" 0 0 0;
