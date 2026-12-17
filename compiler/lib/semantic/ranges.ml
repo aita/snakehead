@@ -393,6 +393,7 @@ type def = {
   dheld : bool;  (** what it stores is a machine integer *)
   ddeps : int list;  (** 2.5's graph: the locals it depends on *)
   dvars : int list;  (** the locals its own expressions read *)
+  dopaque : bool;  (** a row of 2.5's table that gives none whatever it reads (an unpacking, a with) *)
 }
 
 (* a loop around the statement being walked: its body, the position in it of the statement
@@ -623,17 +624,17 @@ and pair_facts op (a : expr) ia (b : expr) ib =
 
 (* -- statements ---------------------------------------------------------------------- *)
 
-and define st facts (v : var) (s : stmt) kind (r : range) held deps =
+and define ?(opaque = false) st facts (v : var) (s : stmt) kind (r : range) held deps =
   if Hashtbl.mem st.locals v.vid then begin
     let fdeps = List.concat_map (fun f -> f.fvars) facts in
-    let d = { dline = s.sloc.line; dtext = st.text s.sloc; dkind = kind; drange = r; dheld = held; ddeps = deps @ fdeps; dvars = deps } in
+    let d = { dline = s.sloc.line; dtext = st.text s.sloc; dkind = kind; drange = r; dheld = held; ddeps = deps @ fdeps; dvars = deps; dopaque = opaque } in
     Hashtbl.replace st.defs v.vid (d :: Option.value (Hashtbl.find_opt st.defs v.vid) ~default:[])
   end
 
 (* a definition that gives none for a plain int, the type's range for a fixed-width one *)
-and define_opaque st facts (v : var) s why =
+and define_opaque ?(deps = []) st facts (v : var) s why =
   let r = match type_range v.vty with Some r -> r | None -> none ("`" ^ v.vname ^ "` is " ^ why) in
-  define st facts v s Base r false []
+  define ~opaque:true st facts v s Base r false deps
 
 (* 2.6: walk outward from the statement through the loops around it *)
 and count_of st (v : var) =
@@ -653,7 +654,8 @@ and walk_block st facts (b : stmt list) = List.fold_left (walk_stmt st) facts b
 
 and walk_loop st facts frame (b : stmt list) =
   st.frames <- frame :: st.frames;
-  List.iteri (fun i s -> frame.fpos <- i; ignore (walk_stmt st facts s)) b;
+  (* the facts flow from statement to statement, as in any block *)
+  ignore (List.fold_left (fun (i, facts) s -> frame.fpos <- i; (i + 1, walk_stmt st facts s)) (0, facts) b);
   st.frames <- List.tl st.frames
 
 and walk_stmt st facts (s : stmt) : fact list =
@@ -693,7 +695,7 @@ and walk_stmt st facts (s : stmt) : fact list =
     drop v.vid facts
   | Unpack (vs, e) ->
     ignore (ev st facts e);
-    List.iter (fun v -> define_opaque st facts v s "a target of an unpacking") vs;
+    List.iter (fun v -> define_opaque ~deps:(locals_in e) st facts v s "a target of an unpacking") vs;
     drop_all (List.map (fun v -> v.vid) vs) facts
   | ExprStmt e ->
     ignore (ev st facts e);
@@ -743,14 +745,14 @@ and walk_stmt st facts (s : stmt) : fact list =
       | _ -> (None, false)
     in
     (match Option.bind elt type_range with
-     | Some r -> define st facts v s Base r true []
-     | None -> define_opaque st facts v s "an element of plain int");
+     | Some r -> define st facts v s Base r true (locals_in xs)
+     | None -> define_opaque ~deps:(locals_in xs) st facts v s "an element of plain int");
     let f0 = drop_all (defined_ids [ s ]) facts in
     walk_loop st f0 { fbody = Array.of_list body; fpos = 0; fcount = (if bounded then Some len_bound else None); fbvars = [] } body;
     f0
   | ForIter (v, g, body) ->
     ignore (ev st facts g);
-    define_opaque st facts v s "the variable of a for over a generator";
+    define_opaque ~deps:(locals_in g) st facts v s "the variable of a for over a generator";
     let f0 = drop_all (defined_ids [ s ]) facts in
     walk_loop st f0 { fbody = Array.of_list body; fpos = 0; fcount = None; fbvars = [] } body;
     f0
@@ -770,14 +772,14 @@ and walk_stmt st facts (s : stmt) : fact list =
   | With (m, v, _, _, body) ->
     ignore (ev st facts m);
     let facts' = match v with
-      | Some v -> define_opaque st facts v s "the target of a with"; drop v.vid facts
+      | Some v -> define_opaque ~deps:(locals_in m) st facts v s "the target of a with"; drop v.vid facts
       | None -> facts in
     ignore (walk_block st facts' body);
     drop_all (defined_ids [ s ]) facts
   | Yield (e, v) | YieldFrom (e, v) | Await (e, v) ->
     ignore ((match s.s with Yield _ -> ev_conv | _ -> ev) st facts e);
     (match v with
-     | Some v -> define_opaque st facts v s "what a yield or an await gives"; drop v.vid facts
+     | Some v -> define_opaque ~deps:(locals_in e) st facts v s "what a yield or an await gives"; drop v.vid facts
      | None -> facts)
   | SetField (o, _, _, e) ->
     ignore (ev st facts o);
@@ -961,7 +963,7 @@ let analyse ?(text = fun _ -> "the expression") ~(params : var list) (body : stm
             let ds = defs_of st v in
             let why =
               match List.find_opt (fun d -> d.dkind = Base && not (is_full d.drange)) ds with
-              | Some d when List.mem v d.dvars -> Printf.sprintf "`%s` on line %d depends on itself through `=`" d.dtext d.dline
+              | Some d when List.mem v d.dvars && not d.dopaque -> Printf.sprintf "`%s` on line %d depends on itself through `=`" d.dtext d.dline
               | _ -> (match rule3 ds with Error why -> why | Ok _ -> "it depends on locals that have none")
             in
             Hashtbl.replace how v (No_range why)) !unsettled;

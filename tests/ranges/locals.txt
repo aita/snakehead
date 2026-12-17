@@ -33,14 +33,14 @@ line 48, in unbounded: s + t: none; `s` has no range
 line 52, in mutual: local a: none; `a, b = b, a + b` on line 55 has none: `a` is a target of an unpacking
 line 53, in mutual: local b: none; `a, b = b, a + b` on line 55 has none: `b` is a target of an unpacking
 line 54, in mutual: local _: [0, 9]; 64 bits
-line 55, in mutual: a + b: none; `a` is a target of an unpacking
+line 55, in mutual: a + b: none; `a` has no range
 line 56, in mutual: local p: [0, 15]; 64 bits
 line 57, in mutual: local q: [1, 16]; 64 bits
 line 59, in mutual: q & 0xF: [0, 15]; 64 bits
 line 60, in mutual: p + 1: [1, 16]; 64 bits
-line 61, in mutual: a + b + p + q: none; `a` is a target of an unpacking
-line 61, in mutual: a + b + p: none; `a` is a target of an unpacking
-line 61, in mutual: a + b: none; `a` is a target of an unpacking
+line 61, in mutual: a + b + p + q: none; `a` has no range
+line 61, in mutual: a + b + p: none; `a` has no range
+line 61, in mutual: a + b: none; `a` has no range
 line 65, in held: local big: [0, 2**78 - 2**70]; 128 bits
 line 65, in held: (n & 0xFF) << 70: [0, 2**78 - 2**70]; 128 bits
 line 65, in held: n & 0xFF: [0, 255]; 64 bits
