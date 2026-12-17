@@ -272,7 +272,7 @@ struct Future final : Object {
                 // and the copy is made once, so result() still gives the same value every time.
                 if (s->raised == nullptr && !s->faulted && s->result && detail::copy_out(s)) {
                     value = send(*s->result);
-                    shaded(*value);
+                    (void)stored(this, *value);
                     copied = true;
                 }
             }
@@ -280,15 +280,15 @@ struct Future final : Object {
                 detail::adopt_job(s);
                 value = s->result;
                 if (value)
-                    shaded(*value);
-                error = shaded(s->raised);
-                fault_error = shaded(s->fault_object);
+                    (void)stored(this, *value);
+                error = stored(this, s->raised);
+                fault_error = stored(this, s->fault_object);
             }
             if (s->faulted) [[unlikely]] {
                 faulted = true;
                 fault_kind = s->fault_kind;
                 fault_uncatchable = s->fault_uncatchable;
-                fault_message = shaded(str(std::string_view(s->fault_message)));
+                fault_message = stored(this, str(std::string_view(s->fault_message)));
             }
             taken = true;
             state = nullptr;

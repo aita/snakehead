@@ -849,8 +849,8 @@ void native_leg(BaseException* e, const void* stop)
     Traceback* tb = detail::construct_typed<Traceback>(heap, p);
     tb->native = static_cast<std::uint32_t>(n);
     std::memcpy(tb->pcs(), walk_buffer.data(), n * sizeof(void*));
-    tb->next = shaded(e->traceback);
-    e->traceback = shaded(tb);
+    tb->next = stored(tb, e->traceback);
+    e->traceback = stored(e, tb);
 }
 
 namespace {
@@ -1475,8 +1475,8 @@ void materialize(Traceback* head)
             const TracebackFrame& frame = *of_entry[i][j];
             if (j > 0) {
                 Traceback* t = make<Traceback>();
-                t->next = shaded(at->next);
-                at->next = shaded(t);
+                t->next = stored(t, at->next);
+                at->next = stored(at, t);
                 at = t;
             }
             at->function = frame_function(frame);
@@ -1782,10 +1782,10 @@ int run_main(void (*body)(), int argc, char** argv, const Function* top, std::in
     // exception came from there, stands for it: traceback_frames)
     if (BaseException* e = faulted ? ctx().fault_object : ctx().raised; e != nullptr && top != nullptr) {
         Traceback* tb = make<Traceback>();
-        tb->next = shaded(e->traceback);
+        tb->next = stored(tb, e->traceback);
         tb->function = top;
         tb->line = line;
-        e->traceback = shaded(tb);
+        e->traceback = stored(e, tb);
     }
     if (stopped() != Fatal::none)   // a host entry inside the program (a driver) was stopped
         return 1;   // (status 1 for every kind, as an uncaught exception)
@@ -1800,6 +1800,9 @@ int run_main(void (*body)(), int argc, char** argv, const Function* top, std::in
     std::fflush(stdout);
     if (stopped() != Fatal::none)   // a fatal error inside a close: status 1, as every fatal error
         return 1;
+#if defined(SNAKEHEAD_GC_STORE_ENTRY)
+    detail::check_store_entry();
+#endif
     if (interrupted)   // as CPython ends after an uncaught KeyboardInterrupt
         status = detail::interrupted_exit();
     return status;

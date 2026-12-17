@@ -24,9 +24,9 @@ namespace snk::jobs_basic {
 // (the __init__ @dataclass generates)
 void Tally::init_(snakehead::str name, snakehead::Int total, snakehead::list<snakehead::Int> parts)
 {
-    this->name = snakehead::shaded(name);
-    this->total = snakehead::shaded(total);
-    this->parts = snakehead::shaded(parts);
+    this->name = snakehead::stored<snakehead::str>(this, name);
+    this->total = total;
+    this->parts = snakehead::stored<snakehead::list<snakehead::Int>>(this, parts);
 }
 
 void Tally::trace_fields(snakehead::Tracer& t) const

@@ -55,9 +55,10 @@ void Grid::init_(snakehead::Int w, snakehead::Int h)
         SNK_CHECK(17);
         SNK_RAISE(badsize_1, 17);
     }
-    this->w = snakehead::shaded(w);
-    this->h = snakehead::shaded(h);
-    cells = snakehead::shaded(snakehead::list<snakehead::Int>{0} * (w * h));
+    this->w = w;
+    this->h = h;
+    cells = snakehead::stored<snakehead::list<snakehead::Int>>(this,
+                                                               snakehead::list<snakehead::Int>{0} * (w * h));
 }
 
 // L22: def area(self) -> int:
@@ -89,10 +90,10 @@ void LabelledGrid::init_(snakehead::str label, snakehead::Int side)
     static constexpr snakehead::Function fn_{"__init__", "two_phase.py", 27};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->label = snakehead::shaded(label.upper());
+    this->label = snakehead::stored<snakehead::str>(this, label.upper());
     Grid::init_(side, side);
     SNK_CHECK(29);
-    title = snakehead::shaded(this->label + " " + snakehead::to_str(w * h));
+    title = snakehead::stored<snakehead::str>(this, this->label + " " + snakehead::to_str(w * h));
 }
 
 void LabelledGrid::trace_fields(snakehead::Tracer& t) const
@@ -119,8 +120,8 @@ void Shape::init_(snakehead::str name, snakehead::Int sides)
     static constexpr snakehead::Function fn_{"__init__", "two_phase.py", 34};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->name = snakehead::shaded(name);
-    this->sides = snakehead::shaded(sides);
+    this->name = snakehead::stored<snakehead::str>(this, name);
+    this->sides = sides;
 }
 
 void Shape::trace_fields(snakehead::Tracer& t) const

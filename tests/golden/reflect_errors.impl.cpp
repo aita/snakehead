@@ -99,8 +99,8 @@ const snakehead::Descriptor Plain::descriptor{"Plain", nullptr, &Plain::gc_type,
 // (the __init__ @dataclass generates)
 void Label::init_(snakehead::str name, snakehead::Int size)
 {
-    this->name = snakehead::shaded(name);
-    this->size = snakehead::shaded(size);
+    this->name = snakehead::stored<snakehead::str>(this, name);
+    this->size = size;
 }
 
 // L41: def show(self) -> str:

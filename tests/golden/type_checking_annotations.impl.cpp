@@ -26,7 +26,7 @@ namespace snk::type_checking_annotations {
 void Page::init_(::snk::string::Template* title, snakehead::list<::snk::string::Template*> parts)
 {
     this->title = title;
-    this->parts = snakehead::shaded(parts);
+    this->parts = snakehead::stored<snakehead::list<::snk::string::Template*>>(this, parts);
 }
 
 void Page::trace_fields(snakehead::Tracer& t) const
@@ -89,7 +89,7 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "type_checking_annotations.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::snk::type_checking_annotations::shown = snakehead::shaded(nullptr);
+    ::snk::type_checking_annotations::shown = snakehead::stored_global<::snk::string::Template*>(nullptr);
 }
 
 // The module's initialisation (type_checking_annotations.py's top): it runs once, at the first import of the module (again after one that raised).

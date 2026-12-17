@@ -127,7 +127,7 @@ struct closing : snakehead::Object {
 // L230: def __init__(self, thing: T) -> None:
 template <class T> void closing<T>::init_(T thing)
 {
-    this->thing = snakehead::shaded(thing);
+    this->thing = snakehead::stored<T>(this, thing);
 }
 
 // L233: def __enter__(self) -> T:
@@ -191,7 +191,7 @@ struct nullcontext : snakehead::Object {
 // L254: def __init__(self, enter_result: T) -> None:
 template <class T> void nullcontext<T>::init_(T enter_result)
 {
-    this->enter_result = snakehead::shaded(enter_result);
+    this->enter_result = snakehead::stored<T>(this, enter_result);
 }
 
 // L257: def __enter__(self) -> T:

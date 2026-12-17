@@ -189,11 +189,28 @@ ask of the compiler and the runtime, for the design:
   bits; under it no user code, no raise or fault (a jump would leave it taken) and no other lock
   but the second of a two-object operation, in address order. Reads take it too in 0.3. The
   containers and iterators give values instead of references into their storage (built: Lists,
-  builtins.md; host code still has `dict::find()`'s pointer, 5.2 B15), and generated code stores fields, globals and
-  elements through the store entry and loads through the load check (today it assigns them
-  directly). A bounds proof holds only for an object that has not escaped, or that is unpromoted
+  builtins.md; host code still has `dict::find()`'s pointer, 5.2 B15), and every store of a
+  reference goes through the store entry (built, below), so no load needs the load check. A bounds proof holds only for an object that has not escaped, or that is unpromoted
   when the loop starts and not published by it; a narrowed field is loaded once into a local.
   Generators stay on the thread that made them.
+- **The store entry** (built for T7; on in a build with `SNAKEHEAD_GC_STORE_ENTRY`, which nothing
+  uses until threads do). `snakehead::stored(holder, v)` (`core.hpp`) is the write barrier and,
+  when the holder is shared (`snakehead::gc::shared_at`, which takes any address inside the
+  object: a field's, a container's member), publishes each object `v` refers to with
+  `snakehead::gc::promote_graph`: that object and every unpromoted data object it reaches are
+  promoted and marked scanned, a generator it reaches goes into the inbound set, and a local
+  object is refused (the fatal error). `stored_global(v)` is for a module variable, which every
+  thread can read. Generated code stores fields, globals and closure cells through them
+  (`Lexpr.stored`, naming the target's type, so that a conversion that makes an object, a
+  function to a `snakehead::fn`, runs before the publication and not after); the containers' own stores (`list::set`, `Table::insert`, `dict::update`,
+  `HeapVec`'s insertions and new blocks), `member<T>` (`gc::Ref`, `publish_at`) and the
+  runtime's field stores do too. A store that passes the entry by leaves a shared object
+  referring to an unshared one, which its region's collection does not trace through: freed
+  under it. So a program built with the macro runs a whole shared cycle at its end and stops
+  with the fatal error if the cycle counted one (`SharedStats::violations`); the corpus is run
+  that way (`SNAKEHEAD_CLANG_FLAGS=-DSNAKEHEAD_GC_STORE_ENTRY tests/corpus_test.py`), and
+  `tests/runtime_test.py --store-entry` builds the runtime's tests with it
+  (`tests/runtime/store_entry.cpp`: the containers, and a raw store the cycle counts).
 - **Several collectors** (SPEC.md 5.3 C1, decided): the shared heap's, the job heaps' (today's
   collector) and the bare-metal one, behind a common API where that helps. Which API and
   how much code they share are open (C2, C3).

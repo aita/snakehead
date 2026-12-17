@@ -409,7 +409,7 @@ void big_cases()
             snakehead::list<double> make_1 = ::snk::sort_listsort::make(kind, n,
                                                                         snakehead::own::add<1>(7 * n, snakehead::len(kind)));
             SNK_CHECK(109);
-            xs->value = snakehead::shaded(make_1);
+            xs->value = snakehead::stored<snakehead::list<double>>(xs, make_1);
             SNK_CHECK(109);
             // L110: row.append(signature(sorted(xs)))
             snakehead::Int signature_1 = ::snk::sort_listsort::signature(snakehead::sorted(xs->value,

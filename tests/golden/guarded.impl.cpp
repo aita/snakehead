@@ -20,7 +20,7 @@ void Oops::init_(snakehead::str why)
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::set_exception_args(this);
-    this->why = snakehead::shaded(why);
+    this->why = snakehead::stored<snakehead::str>(this, why);
 }
 
 void Oops::trace_fields(snakehead::Tracer& t) const
@@ -44,7 +44,7 @@ void Box::init_(snakehead::str tag)
     static constexpr snakehead::Function fn_{"__init__", "guarded.py", 11};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->tag = snakehead::shaded(tag);
+    this->tag = snakehead::stored<snakehead::str>(this, tag);
 }
 
 // L14: def __enter__(self) -> "Box":
@@ -91,9 +91,9 @@ void snk_h_top()
     Box* box_1 = snakehead::init(snakehead::make<Box>(), "b");
     SNK_CHECK(23);
     snakehead::with_(snk_fn_, 23, box_1, [&](Box* OPENED_1) {
-        ::snk::guarded::OPENED = snakehead::shaded(OPENED_1);
+        ::snk::guarded::OPENED = snakehead::stored_global<Box*>(OPENED_1);
         snakehead::print("inside", ::snk::guarded::OPENED->tag);
-        ::snk::guarded::TAG = snakehead::shaded(::snk::guarded::OPENED->tag);
+        ::snk::guarded::TAG = snakehead::stored_global<snakehead::str>(::snk::guarded::OPENED->tag);
     });
     SNK_PASS
     snakehead::try_(
@@ -108,7 +108,7 @@ void snk_h_top()
             snakehead::print("caught", err->why);
         }));
     SNK_PASS
-    ::snk::guarded::LAST = snakehead::shaded(::snk::guarded::OPENED->tag + "!");
+    ::snk::guarded::LAST = snakehead::stored_global<snakehead::str>(::snk::guarded::OPENED->tag + "!");
 }
 
 // The module's initialisation (guarded.py's top): it runs once, at the first import of the module (again after one that raised).

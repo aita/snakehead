@@ -39,11 +39,11 @@ void Shown::init_()
     static constexpr snakehead::Function fn_{"__init__", "str_repr_family.py", 10};
     SNK_FRAME(void);
     SNK_ENTER();
-    s = snakehead::shaded("");
+    s = snakehead::stored<snakehead::str>(this, "");
     // L12: self.s = str(self)
     snakehead::str _str_1 = str_();
     SNK_CHECK(12);
-    s = snakehead::shaded(_str_1);
+    s = snakehead::stored<snakehead::str>(this, _str_1);
 }
 
 // L14: def __repr__(self) -> str:

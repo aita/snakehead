@@ -88,7 +88,7 @@ void snk_h_top()
     snakehead::print("shapes_a: start");
     ::snk::shapes_b::snk_h_init();
     SNK_CHECK(11);
-    ::snk::shapes_a::registry = snakehead::shaded(snakehead::list<Shape*>());
+    ::snk::shapes_a::registry = snakehead::stored_global<snakehead::list<Shape*>>(snakehead::list<Shape*>());
     ::snk::shapes_a::count = 0;
     snakehead::print("shapes_a: end");
 }

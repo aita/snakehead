@@ -20,14 +20,14 @@ file contextlib.impl.cpp ../../stdlib/contextlib.py
 48 271 def __exit__(self, typ: type[BaseException] | None, value: BaseException | None,
 65 292 def __init__(self, *exceptions: type[BaseException]) -> None:
 67 293 self._exceptions = exceptions
-71 295 def __enter__(self) -> None:
-74 298 def __exit__(self, exctype: type[BaseException] | None, excinst: BaseException | None,
-77 300 if exctype is None:
-78 301 return False
-80 302 for e in self._exceptions:
-81 303 if issubclass(exctype, e):
-82 304 return True
-85 305 return False
+72 295 def __enter__(self) -> None:
+75 298 def __exit__(self, exctype: type[BaseException] | None, excinst: BaseException | None,
+78 300 if exctype is None:
+79 301 return False
+81 302 for e in self._exceptions:
+82 303 if issubclass(exctype, e):
+83 304 return True
+86 305 return False
 file contextlib_suppress.cppm contextlib_suppress.py
 24 11 class AppError(Exception):
 32 15 class DiskError(AppError):

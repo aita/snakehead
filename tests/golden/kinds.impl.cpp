@@ -85,9 +85,9 @@ const snakehead::Descriptor Lion::descriptor{"Lion", &Cat::descriptor, &Lion::gc
 // (the __init__ @dataclass generates)
 void Medal::init_(snakehead::str label, snakehead::Int level, snakehead::str metal)
 {
-    this->label = snakehead::shaded(label);
-    this->level = snakehead::shaded(level);
-    this->metal = snakehead::shaded(metal);
+    this->label = snakehead::stored<snakehead::str>(this, label);
+    this->level = level;
+    this->metal = snakehead::stored<snakehead::str>(this, metal);
 }
 
 // (the __repr__ @dataclass generates)
@@ -173,7 +173,7 @@ void attributes(::snk::creatures::Animal* a)
         static_cast<Cat*>(a)->lives = snakehead::shaded(static_cast<Cat*>(a)->lives - 1);
         snakehead::print("now", static_cast<Cat*>(a)->lives);
     }
-    a->name = snakehead::shaded(a->name.upper());
+    a->name = snakehead::stored<snakehead::str>(a, a->name.upper());
 }
 
 // L58: def tags() -> None:

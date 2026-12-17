@@ -37,7 +37,7 @@ namespace snk::string {
 // L77: def __init__(self, template: str) -> None:
 void Template::init_(snakehead::str template_)
 {
-    this->template_ = snakehead::shaded(template_);
+    this->template_ = snakehead::stored<snakehead::str>(this, template_);
 }
 
 // L80: def _invalid(self, i: int) -> None:

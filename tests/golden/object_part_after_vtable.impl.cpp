@@ -71,7 +71,7 @@ void Labelled::init_(snakehead::Int x, double y, snakehead::str label)
     snakehead::set_field(this, &Point::x, &Point::fields_set_, 0) = snakehead::shaded(x);
     snakehead::set_field(this, &Point::y, &Point::fields_set_, 1) = y;
     snakehead::set_field(this, &Labelled::label, &Labelled::fields_set_,
-                         0) = snakehead::shaded(label);
+                         0) = snakehead::stored<snakehead::str>(this, label);
 }
 
 // (the __repr__ @dataclass generates)
@@ -107,8 +107,8 @@ void Tagged::init_(snakehead::Int x, double y, snakehead::str label, snakehead::
     snakehead::set_field(this, &Point::x, &Point::fields_set_, 0) = snakehead::shaded(x);
     snakehead::set_field(this, &Point::y, &Point::fields_set_, 1) = y;
     snakehead::set_field(this, &Labelled::label, &Labelled::fields_set_,
-                         0) = snakehead::shaded(label);
-    this->tag = snakehead::shaded(tag);
+                         0) = snakehead::stored<snakehead::str>(this, label);
+    this->tag = tag;
 }
 
 // (the __repr__ @dataclass generates)

@@ -71,7 +71,8 @@ template <class T> void GeneratorContextManager_<T>::init_(snakehead::Generator<
                                                            snakehead::NoneType,
                                                            snakehead::NoneType>* gen)
 {
-    this->gen = snakehead::shaded(gen);
+    this->gen = snakehead::stored<snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>*>(this,
+                                                                                                      gen);
 }
 
 // L49: def __enter__(self) -> T:

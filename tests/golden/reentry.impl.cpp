@@ -33,7 +33,8 @@ void Mover::init_(snakehead::Int i)
     vx = snakehead::to_float(i % 13) * 6.0 - 36.0;
     vy = snakehead::to_float(i % 11) * 3.0 - 15.0;
     hits = 0;
-    slots = snakehead::shaded(snakehead::list<snakehead::Int>{0, 0, 0});
+    slots = snakehead::stored<snakehead::list<snakehead::Int>>(this,
+                                                               snakehead::list<snakehead::Int>{0, 0, 0});
 }
 
 // L21: def update(self, dt: float) -> None:

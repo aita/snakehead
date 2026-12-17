@@ -33,7 +33,7 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "state.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::snk::state_::TRIES = snakehead::shaded(snakehead::list<snakehead::Int>());
+    ::snk::state_::TRIES = snakehead::stored_global<snakehead::list<snakehead::Int>>(snakehead::list<snakehead::Int>());
 }
 
 // The module's initialisation (state.py's top): it runs once, at the first import of the module (again after one that raised).

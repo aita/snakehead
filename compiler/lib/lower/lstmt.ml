@@ -113,12 +113,13 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
   | Assign (v, x) when v.boxed ->
     (* into the cell the function and its closures share *)
     let pre, cx = lexpr fx sx x in
-    let cx = shaded_store v.vty (cx) in
+    let cx = if holds_references v.vty then stored v.vty (C.Id (var_id v)) cx else cx in
     split pre (C.s (C.ExprS (C.Bin ("=", C.Arrow (C.Id (var_id v), "value"), cx))) :: (if raises_call x then [ check_stmt fx sx ] else []))
   | Assign (v, x) when v.vglobal <> None ->
-    (* a module variable, at namespace scope: a root of the collector, stored through the barrier *)
+    (* a module variable, at namespace scope: a root of the collector, stored through the barrier
+       (and T7's store entry: every thread can read it) *)
     let pre, cx = lexpr fx sx x in
-    let cx = shaded_store v.vty (cx) in
+    let cx = if holds_references v.vty then stored_global v.vty cx else cx in
     split pre (C.s (C.ExprS (C.Bin ("=", C.Id (var_id v), cx))) :: (if raises_call x then [ check_stmt fx sx ] else []))
   | Assign (v, x) when v.raw ->
     (* a local held as a std::int64_t (C9b): the value, proven 64-bit; a call that may raise is
@@ -242,9 +243,10 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
   | SetField (obj, _, f, x) ->
     let pre, xs = seq fx sx [ (x, "", false); (obj, "", false) ] in
     let cx, co = (List.nth xs 0, List.nth xs 1) in
-    (* the write barrier for a reference not in a member<T> (which shades by itself) *)
-    let cx = if is_member_field f.fty then cx else shaded_store f.fty cx in
     let target = field_cpp ~write:true fx co obj f in
+    (* the write barrier for a reference not in a member<T> (which shades by itself), and T7's
+       store entry (snakehead::stored): the holder, an object's address or the field's *)
+    let cx = if (not (is_member_field f.fty)) && holds_references f.fty then stored (stored_field_ty obj f) (field_holder obj co target) cx else cx in
     (* in an __init__, a field of self without a set bit: its first write stamps it in the
        object's order of first assignments, where the class keeps one (Semantic.Unset) *)
     let target = match (obj.e, fx.self_cls) with
@@ -269,8 +271,13 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
     split pre [ C.s store ]
   | AugLocal (v, op, x) when v.vglobal <> None && holds_references v.vty ->
     (* a module variable holding references: the new value goes through the barrier, as a store does *)
-    let reshade = C.s (C.ExprS (C.Bin ("=", C.Id (var_id v), C.Call (C.Id "snakehead::shaded", [ C.Id (var_id v) ])))) in
+    let reshade = C.s (C.ExprS (C.Bin ("=", C.Id (var_id v), stored_global v.vty (C.Id (var_id v))))) in
     aug fx sx s (C.Id (var_id v)) (mk (Local v) v.vty s.sloc) op x [] (fun pre main -> split pre (main @ [ reshade ]))
+  | AugLocal (v, op, x) when v.boxed && holds_references v.vty && new_object_aug v.vty ->
+    (* a cell's new value through T7's store entry (a closure may share the cell) *)
+    let target = C.Arrow (C.Id (var_id v), "value") in
+    let write cv = C.ExprS (C.Bin ("=", target, stored v.vty (C.Id (var_id v)) cv)) in
+    aug fx sx s ~write target (mk (Local v) v.vty s.sloc) op x [] split
   | AugLocal (v, op, x) ->
     aug fx sx s (if v.boxed then C.Arrow (C.Id (var_id v), "value") else C.Id (var_id v)) (mk (Local v) v.vty s.sloc) op x [] split
   | AugField (obj, c, f, op, x) ->
@@ -286,7 +293,11 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
         (pre' @ pre'', co, [ require_stmt fx sx (field_test co obj f) ]) in
     (* a field some class gives a class default: read (the default where it is not set), then
        recorded as set (snakehead::touch_field) *)
-    aug fx sx s (field_cpp ~update:true fx co obj f) target_h op x (pre @ pre' @ test) split
+    let target = field_cpp ~update:true fx co obj f in
+    let write = if (not (is_member_field f.fty)) && holds_references f.fty && new_object_aug f.fty then
+        Some (fun cv -> C.ExprS (C.Bin ("=", target, stored (stored_field_ty obj f) (field_holder obj co target) cv)))
+      else None in
+    aug fx sx s ?write target target_h op x (pre @ pre') split
   | AugIndex (l, i, op, x) ->
     (* the target's type is the element's (a list element's `*=` is the list's own, in place),
        not the value's *)
@@ -355,7 +366,7 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
              if Hashtbl.find_opt fx.place.decisions v.vid = Some (An.Init s.id) && fx.gen = None
              then C.s (C.Decl (var_ty v, v.cname_, C.Eq (get k)))
              else if v.vglobal <> None && holds_references v.vty then
-               C.s (C.ExprS (C.Bin ("=", C.Id (var_id v), C.Call (C.Id "snakehead::shaded", [ get k ]))))   (* a root: the barrier *)
+               C.s (C.ExprS (C.Bin ("=", C.Id (var_id v), stored_global v.vty (get k))))   (* a root: the barrier *)
              else C.s (C.ExprS (C.Bin ("=", C.Id (var_id v), get k)))) vs)
     end
   | ExprStmt x -> (
@@ -665,7 +676,7 @@ and aug fx sx ?read ?write (s : stmt) (target : C.expr) (target_h : expr) op (x 
     | Syntax.Ast.Div when not (Semantic.Effects.nonzero x) ->
       split (pre_target @ pre_v) [ assign (C.Call (C.Id "snakehead::div", [ source; cx ])) ]
     | _ when read <> None -> split (pre_target @ pre_v) [ assign (combine source cx) ]
-    | Syntax.Ast.Add | Sub | Mult | Div when not (op = Div && target_h.ty = TInt) && not frozen ->
+    | Syntax.Ast.Add | Sub | Mult | Div when not (op = Div && target_h.ty = TInt) && not frozen && write = None ->
       split (pre_target @ pre_v) [ C.s (C.ExprS (C.Bin (binop_text op ^ "=", target, cx))) ]
     | _ -> split (pre_target @ pre_v) [ assign (combine source cx) ]
   end
@@ -974,7 +985,7 @@ and lguard fx sx (s : stmt) =
         | Some v when v.vglobal <> None ->
           (* a module variable: the guard's parameter is stored into it first *)
           let p = fresh fx v.cname_ in
-          let cx = shaded_store v.vty (C.Id p) in
+          let cx = if holds_references v.vty then stored_global v.vty (C.Id p) else C.Id p in
           (Some p, [ C.s (C.ExprS (C.Bin ("=", C.Id (var_id v), cx))) ])
         | Some v -> (match Hashtbl.find_opt fx.place.decisions v.vid with
             | Some (An.Param id) when id = s.id -> (Some v.cname_, [])
@@ -983,7 +994,7 @@ and lguard fx sx (s : stmt) =
                  into it first, as a module variable's is *)
               let p = fresh fx v.cname_ in
               if v.boxed then
-                let cx = shaded_store v.vty (C.Id p) in
+                let cx = if holds_references v.vty then stored v.vty (C.Id (var_id v)) (C.Id p) else C.Id p in
                 (Some p, [ C.s (C.ExprS (C.Bin ("=", C.Arrow (C.Id (var_id v), "value"), cx))) ])
               else (Some p, [ C.s (C.ExprS (C.Bin ("=", C.Id (var_id v), C.Id p))) ]))
         | None -> (None, [])

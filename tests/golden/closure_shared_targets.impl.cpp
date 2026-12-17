@@ -24,7 +24,7 @@ void Box::init_(snakehead::str label)
     static constexpr snakehead::Function fn_{"__init__", "closure_shared_targets.py", 60};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->label = snakehead::shaded(label);
+    this->label = snakehead::stored<snakehead::str>(this, label);
 }
 
 // L63: def __enter__(self) -> "Box":
@@ -135,7 +135,7 @@ snakehead::list<snakehead::fn<snakehead::str()>> loop_over_list(snakehead::list<
     snakehead::list<snakehead::fn<snakehead::str()>> out_;
     for (snakehead::str w_value : words) {
         SNK_SAFEPOINT(17);
-        w->value = snakehead::shaded(w_value);
+        w->value = snakehead::stored<snakehead::str>(w, w_value);
         out_.append(lambda_closure_1{w});
     }
     return out_;
@@ -177,8 +177,8 @@ snakehead::fn<snakehead::str()> loop_pairs(snakehead::list<std::pair<snakehead::
     snakehead::fn<snakehead::str()> last = lambda_closure_2{};
     for (auto [name_value, n_value] : pairs) {
         SNK_SAFEPOINT(24);
-        name->value = snakehead::shaded(name_value);
-        n->value = snakehead::shaded(n_value);
+        name->value = snakehead::stored<snakehead::str>(name, name_value);
+        n->value = n_value;
         last = lambda_closure_3{name, n};
     }
     return last;
@@ -345,7 +345,7 @@ snakehead::fn<snakehead::str()> with_targets()
         Box* box_1 = snakehead::init(snakehead::make<Box>(), label);
         SNK_CHECK(75);
         snakehead::with_(snk_fn_, 75, box_1, [&](Box* b_value) {
-            b->value = snakehead::shaded(b_value);
+            b->value = snakehead::stored<Box*>(b, b_value);
             get = lambda_closure_9{b};
         });
         SNK_PASS
@@ -403,7 +403,7 @@ snakehead::list<snakehead::Int> except_targets()
                 },
                 snakehead::except<Oops>([&](Oops* e_value) {
                     SNK_FRAME(void);
-                    e->value = snakehead::shaded(e_value);
+                    e->value = snakehead::stored<Oops*>(e, e_value);
                     snk_h_clause_e->value = true;
                     snakehead::try_(
                         [&] {

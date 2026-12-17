@@ -98,7 +98,7 @@ void Two::init_(snakehead::Int a, snakehead::str b)
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::set_exception_args(this, snakehead::box(a));
-    this->b = snakehead::shaded(b);
+    this->b = snakehead::stored<snakehead::str>(this, b);
 }
 
 void Two::trace_fields(snakehead::Tracer& t) const
@@ -121,7 +121,7 @@ void Keep::init_(snakehead::Int a, snakehead::str b)
     static constexpr snakehead::Function fn_{"__init__", "exception_objects.py", 32};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->b = snakehead::shaded(b);
+    this->b = snakehead::stored<snakehead::str>(this, b);
 }
 
 void Keep::trace_fields(snakehead::Tracer& t) const

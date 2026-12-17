@@ -22,7 +22,7 @@ namespace snk::generic_classes {
 // (the __init__ @dataclass generates)
 void Unit::init_(snakehead::str name)
 {
-    this->name = snakehead::shaded(name);
+    this->name = snakehead::stored<snakehead::str>(this, name);
 }
 
 // (the __repr__ @dataclass generates)
@@ -55,7 +55,7 @@ void Tag::init_(snakehead::str s)
     static constexpr snakehead::Function fn_{"__init__", "generic_classes.py", 106};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->s = snakehead::shaded(s);
+    this->s = snakehead::stored<snakehead::str>(this, s);
 }
 
 void Tag::trace_fields(snakehead::Tracer& t) const

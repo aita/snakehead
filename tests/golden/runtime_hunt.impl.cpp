@@ -59,7 +59,7 @@ void N::init_(snakehead::Int v, N* nxt, snakehead::list<N*> kids, Boom* boom)
 {
     this->v = snakehead::shaded(v);
     this->nxt = nxt;
-    this->kids = snakehead::shaded(kids);
+    this->kids = snakehead::stored<snakehead::list<N*>>(this, kids);
     this->boom = boom;
 }
 

@@ -22,7 +22,7 @@ namespace snk::match_classes {
 // (the __init__ @dataclass generates)
 void Shape::init_(snakehead::str name)
 {
-    this->name = snakehead::shaded(name);
+    this->name = snakehead::stored<snakehead::str>(this, name);
 }
 
 void Shape::trace_fields(snakehead::Tracer& t) const
@@ -64,7 +64,7 @@ const snakehead::Descriptor Circle::descriptor{"Circle", &Shape::descriptor, &Ci
 // (the __init__ @dataclass generates)
 void Rect::init_(snakehead::str name, double w, double h)
 {
-    this->name = snakehead::shaded(name);
+    this->name = snakehead::stored<snakehead::str>(this, name);
     this->w = w;
     this->h = h;
 }
@@ -109,8 +109,8 @@ const snakehead::Descriptor Square::descriptor{"Square", &Rect::descriptor, &Squ
 // (the __init__ @dataclass generates)
 void Pair::init_(snakehead::Int left, snakehead::str right)
 {
-    this->left = snakehead::shaded(left);
-    this->right = snakehead::shaded(right);
+    this->left = left;
+    this->right = snakehead::stored<snakehead::str>(this, right);
 }
 
 void Pair::trace_fields(snakehead::Tracer& t) const

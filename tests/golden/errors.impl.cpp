@@ -62,7 +62,7 @@ void Scope::init_(snakehead::str name)
     static constexpr snakehead::Function fn_{"__init__", "errors.py", 17};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->name = snakehead::shaded(name);
+    this->name = snakehead::stored<snakehead::str>(this, name);
     depth = 0;
 }
 

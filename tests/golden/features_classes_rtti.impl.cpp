@@ -31,7 +31,7 @@ void Shape::init_(snakehead::str name)
     static constexpr snakehead::Function fn_{"__init__", "features_classes_rtti.py", 14};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->name = snakehead::shaded(name);
+    this->name = snakehead::stored<snakehead::str>(this, name);
 }
 
 // L17: def area(self) -> float:
@@ -252,8 +252,8 @@ const snakehead::Descriptor Point::descriptor{"Point", nullptr, &Point::gc_type,
 // (the __init__ @dataclass generates)
 void Bag::init_(snakehead::list<snakehead::Int> items, snakehead::str label)
 {
-    this->items = snakehead::shaded(items);
-    this->label = snakehead::shaded(label);
+    this->items = snakehead::stored<snakehead::list<snakehead::Int>>(this, items);
+    this->label = snakehead::stored<snakehead::str>(this, label);
     this->total = 0;
 }
 
@@ -289,8 +289,8 @@ const snakehead::Descriptor Bag::descriptor{"Bag", nullptr, &Bag::gc_type, "__ma
 // (the __init__ @dataclass generates)
 void Rank::init_(snakehead::Int score, snakehead::str name)
 {
-    this->score = snakehead::shaded(score);
-    this->name = snakehead::shaded(name);
+    this->score = score;
+    this->name = snakehead::stored<snakehead::str>(this, name);
 }
 
 // (the __repr__ @dataclass generates)

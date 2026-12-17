@@ -54,7 +54,7 @@ void Resource::init_(snakehead::str name)
     static constexpr snakehead::Function fn_{"__init__", "contextlib_suppress.py", 20};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->name = snakehead::shaded(name);
+    this->name = snakehead::stored<snakehead::str>(this, name);
     closed = false;
 }
 

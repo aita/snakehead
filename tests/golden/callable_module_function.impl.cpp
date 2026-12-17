@@ -23,7 +23,7 @@ void Cell::init_()
     static constexpr snakehead::Function fn_{"__init__", "callable_module_function.py", 20};
     SNK_FRAME(void);
     SNK_ENTER();
-    f = snakehead::shaded(::snk::callable_module_function::no);
+    f = snakehead::stored<snakehead::fn<bool()>>(this, ::snk::callable_module_function::no);
 }
 
 // L23: def flip(self) -> bool:
@@ -53,8 +53,8 @@ const snakehead::Descriptor Cell::descriptor{"Cell", nullptr, &Cell::gc_type, "_
 // (the __init__ @dataclass generates)
 void Opts::init_(snakehead::fn<bool()> check, snakehead::str name)
 {
-    this->check = snakehead::shaded(check);
-    this->name = snakehead::shaded(name);
+    this->check = snakehead::stored<snakehead::fn<bool()>>(this, check);
+    this->name = snakehead::stored<snakehead::str>(this, name);
 }
 
 void Opts::trace_fields(snakehead::Tracer& t) const
@@ -129,21 +129,22 @@ void snk_h_top()
     // L42: c = Cell()
     Cell* cell_1 = snakehead::init(snakehead::make<Cell>());
     SNK_CHECK(42);
-    ::snk::callable_module_function::c = snakehead::shaded(cell_1);
+    ::snk::callable_module_function::c = snakehead::stored_global<Cell*>(cell_1);
     SNK_CHECK(42);
     // L43: print(c.f())
     bool result_1 = ::snk::callable_module_function::c->f();
     SNK_CHECK(43);
     snakehead::print(result_1);
-    ::snk::callable_module_function::c->f = snakehead::shaded(::snk::callable_module_function::yes);
+    ::snk::callable_module_function::c->f = snakehead::stored<snakehead::fn<bool()>>(::snk::callable_module_function::c,
+                                                                                     ::snk::callable_module_function::yes);
     // L45: print(c.f(), c.flip())
     bool result_2 = ::snk::callable_module_function::c->f();
     SNK_CHECK(45);
     bool flip_1 = ::snk::callable_module_function::c->flip();
     SNK_CHECK(45);
     snakehead::print(result_2, flip_1);
-    ::snk::callable_module_function::fs = snakehead::shaded(snakehead::list<snakehead::fn<bool()>>{::snk::callable_module_function::yes,
-                                                                                                   ::snk::callable_module_function::no});
+    ::snk::callable_module_function::fs = snakehead::stored_global<snakehead::list<snakehead::fn<bool()>>>(snakehead::list<snakehead::fn<bool()>>{::snk::callable_module_function::yes,
+                                                                                                                                                  ::snk::callable_module_function::no});
     ::snk::callable_module_function::fs.append(::snk::callable_module_function::yes);
     // L49: print([f() for f in fs])
     snakehead::list<bool> snk_h_comp_49_6;
@@ -155,8 +156,8 @@ void snk_h_top()
         snk_h_comp_49_6.append(result_3);
     }
     snakehead::print(snk_h_comp_49_6);
-    ::snk::callable_module_function::table = snakehead::shaded(snakehead::dict<snakehead::str,
-                                                               snakehead::fn<bool()>>{{"y", ::snk::callable_module_function::yes}, {"n", ::snk::callable_module_function::no}});
+    ::snk::callable_module_function::table = snakehead::stored_global<snakehead::dict<snakehead::str, snakehead::fn<bool()>>>(snakehead::dict<snakehead::str,
+                                                                                                                              snakehead::fn<bool()>>{{"y", ::snk::callable_module_function::yes}, {"n", ::snk::callable_module_function::no}});
     ::snk::callable_module_function::table.set("z", ::snk::callable_module_function::yes);
     // L53: print(sorted((k, v()) for k, v in table.items()))
     snakehead::list<std::pair<snakehead::str, bool>> snk_h_comp_53_12;
@@ -168,9 +169,9 @@ void snk_h_top()
         snk_h_comp_53_12.append(std::pair<snakehead::str, bool>{snk_h_v_k_53_12, result_4});
     }
     snakehead::print(snakehead::sorted(snk_h_comp_53_12, false));
-    ::snk::callable_module_function::o = snakehead::shaded(snakehead::init(snakehead::make<Opts>(),
-                                                                           ::snk::callable_module_function::yes,
-                                                                           "o"));
+    ::snk::callable_module_function::o = snakehead::stored_global<Opts*>(snakehead::init(snakehead::make<Opts>(),
+                                                                                         ::snk::callable_module_function::yes,
+                                                                                         "o"));
     // L56: print(o.check(), Opts(no).check())
     bool result_5 = ::snk::callable_module_function::o->check();
     SNK_CHECK(56);
@@ -181,23 +182,23 @@ void snk_h_top()
     // L58: k = Counter()
     Counter* counter_1 = snakehead::init(snakehead::make<Counter>());
     SNK_CHECK(58);
-    ::snk::callable_module_function::k = snakehead::shaded(counter_1);
+    ::snk::callable_module_function::k = snakehead::stored_global<Counter*>(counter_1);
     SNK_CHECK(58);
-    ::snk::callable_module_function::c->f = snakehead::shaded(snakehead::bind_method(::snk::callable_module_function::k,
-                                                                                     &Counter::bump));
+    ::snk::callable_module_function::c->f = snakehead::stored<snakehead::fn<bool()>>(::snk::callable_module_function::c,
+                                                                                     snakehead::bind_method(::snk::callable_module_function::k, &Counter::bump));
     // L60: print(c.f(), c.f(), k.n)
     bool result_7 = ::snk::callable_module_function::c->f();
     SNK_CHECK(60);
     bool result_8 = ::snk::callable_module_function::c->f();
     SNK_CHECK(60);
     snakehead::print(result_7, result_8, ::snk::callable_module_function::k->n);
-    ::snk::callable_module_function::g = snakehead::shaded(::snk::callable_module_function::ident<snakehead::Int>);
+    ::snk::callable_module_function::g = snakehead::stored_global<snakehead::fn<snakehead::Int(snakehead::Int)>>(::snk::callable_module_function::ident<snakehead::Int>);
     // L63: print(g(4))
     snakehead::Int result_9 = ::snk::callable_module_function::g(snakehead::Int(4));
     SNK_CHECK(63);
     snakehead::print(result_9);
-    ::snk::callable_module_function::h = snakehead::shaded(snakehead::list<snakehead::fn<snakehead::str(snakehead::str)>>{::snk::callable_module_function::ident<snakehead::str>,
-                                                                                                                          ::snk::callable_module_function::ident<snakehead::str>});
+    ::snk::callable_module_function::h = snakehead::stored_global<snakehead::list<snakehead::fn<snakehead::str(snakehead::str)>>>(snakehead::list<snakehead::fn<snakehead::str(snakehead::str)>>{::snk::callable_module_function::ident<snakehead::str>,
+                                                                                                                                                                                                 ::snk::callable_module_function::ident<snakehead::str>});
     // L65: print(h[1]("s"))
     snakehead::str result_10 = ::snk::callable_module_function::h[1]("s");
     SNK_CHECK(65);

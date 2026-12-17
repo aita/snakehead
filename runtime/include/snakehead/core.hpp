@@ -32,6 +32,9 @@
 #endif
 #include "snakehead/gc/gc.hpp"
 #include "snakehead/gc/ref.hpp"
+#if defined(SNAKEHEAD_GC_STORE_ENTRY)
+#include "snakehead/gc/shared.hpp"
+#endif
 #endif
 
 // The runtime can also be used as the C++ module `snakehead` (runtime/modules/
@@ -586,6 +589,50 @@ SNAKEHEAD_INLINE const T& shaded(const T& v)
     return v;
 }
 
+// T7's store entry (SPEC.md 5.3), built with SNAKEHEAD_GC_STORE_ENTRY (otherwise shaded(v)): v,
+// stored into `holder` (the address of the holder object or of anything inside it: a field, a
+// container's member), has each object it refers to published (snakehead::gc::promote_graph:
+// with everything it reaches) when the holder is shared, so that no shared object refers to an
+// unshared one and no load needs a check. stored_global: a module-level variable, which every
+// thread can read, is always a shared holder. A refusal is the fatal error.
+#if defined(SNAKEHEAD_GC_STORE_ENTRY)
+namespace detail {
+// At a program's end (run_main): a whole shared cycle, then the fatal error if it found a shared
+// object that refers to an unshared one (snakehead::gc::SharedStats::violations).
+void check_store_entry();
+template <class T>
+SNAKEHEAD_NOINLINE void publish(const T& v)
+{
+    Tracer t(&snakehead::gc::detail::publish_visit, nullptr);
+    trace(t, v);
+}
+}  // namespace detail
+template <class T>
+SNAKEHEAD_INLINE const T& stored(const void* holder, const T& v)
+{
+    if (snakehead::gc::shared_at(holder)) [[unlikely]]
+        detail::publish(v);
+    return shaded(v);
+}
+template <class T>
+SNAKEHEAD_INLINE const T& stored_global(const T& v)
+{
+    detail::publish(v);
+    return shaded(v);
+}
+#else
+template <class T>
+SNAKEHEAD_INLINE const T& stored(const void*, const T& v)
+{
+    return shaded(v);
+}
+template <class T>
+SNAKEHEAD_INLINE const T& stored_global(const T& v)
+{
+    return shaded(v);
+}
+#endif
+
 // A step of the collector's work, when no script code runs (script_depth() == 0; false, and
 // nothing done, otherwise): snakehead::gc::collect_step(). Called between frames.
 bool collect_step();
@@ -698,6 +745,7 @@ public:
         const T copy = v;   // v may be an element: copied before a grow moves them
         if (size_ == capacity_)
             grow(size_ + 1);
+        publish(&copy, &copy + 1);
         ::new (static_cast<void*>(data_ + size_)) T(copy);
         ++size_;
     }
@@ -724,6 +772,7 @@ public:
             return;
         if (size_ + n > capacity_)
             grow(size_ + n);
+        publish(first, last);
         // from the top down: slots past the old end are made, the others assigned
         for (std::size_t k = size_ + n; k-- > at;) {
             const T& from = k >= at + n ? data_[k - n] : first[static_cast<std::ptrdiff_t>(k - at)];
@@ -764,6 +813,7 @@ public:
         }
         size_ = 0;
         reserve(static_cast<std::size_t>(std::distance(first, last)));
+        publish(first, last);
         for (It x = first; x != last; ++x)
             ::new (static_cast<void*>(data_ + size_++)) T(*x);
     }
@@ -772,6 +822,8 @@ public:
         const T copy = v;
         size_ = 0;
         reserve(n);
+        if (n != 0)
+            publish(&copy, &copy + 1);
         for (std::size_t k = 0; k < n; k++)
             ::new (static_cast<void*>(data_ + size_++)) T(copy);
     }
@@ -795,9 +847,38 @@ public:
         std::swap(data_, other.data_);
         std::swap(size_, other.size_);
         std::swap(capacity_, other.capacity_);
+        publish_all();
+        other.publish_all();
     }
 
 private:
+    // T7's store entry (stored()): when the holder is shared, the elements [first, last) about
+    // to be stored, before they are; publish_block, a block about to be the holder's. Each
+    // operation that brings elements in calls them; one that only moves them (erase, sort's
+    // permutation) need not. A HeapVec is a member of its holder: its own address is inside it.
+    template <class It>
+    void publish([[maybe_unused]] It first, [[maybe_unused]] It last)
+    {
+#if defined(SNAKEHEAD_GC_STORE_ENTRY)
+        // (an element with no trace of its own, a table's entry, its owner publishes: Table::insert)
+        if constexpr (requires(Tracer& t, const T& v) { trace(t, v); })
+            if (snakehead::gc::shared_at(this)) [[unlikely]]
+                for (It x = first; x != last; ++x)
+                    detail::publish(*x);
+#endif
+    }
+    void publish_block([[maybe_unused]] Object* block)
+    {
+#if defined(SNAKEHEAD_GC_STORE_ENTRY)
+        snakehead::gc::publish_at(this, block);
+#endif
+    }
+    void publish_all()
+    {
+        publish_block(buffer_);
+        publish(data_, data_ + size_);
+    }
+
     // a range of this one's own elements (they move as it grows or shifts)
     template <class It>
     bool overlaps(It first, It last) const
@@ -816,6 +897,7 @@ private:
             gc_failed(snakehead::gc::Status::out_of_memory);
         auto* block = static_cast<char*>(new_buffer(capacity * sizeof(T)));
         auto* data = reinterpret_cast<T*>(block + buffer_header);
+        publish_block(reinterpret_cast<Object*>(block));  // (its elements are published already)
         for (std::size_t k = 0; k < size_; k++)
             ::new (static_cast<void*>(data + k)) T(data_[k]);
         buffer_ = reinterpret_cast<Object*>(block);
@@ -1782,11 +1864,7 @@ public:
     T* const* begin() const { return items_.begin(); }
     T* const* end() const { return items_.end(); }
 
-    void set(std::size_t i, T* p)
-    {
-        items_[i] = p;
-        shaded(p);
-    }
+    void set(std::size_t i, T* p) { items_[i] = stored(this, p); }
     void push_back(T* p) { items_.push_back(shaded(p)); }
     void insert(std::size_t i, T* p) { items_.insert(items_.begin() + i, shaded(p)); }
     void erase(std::size_t i) { items_.erase(items_.begin() + i); }

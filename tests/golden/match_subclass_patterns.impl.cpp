@@ -108,8 +108,8 @@ const snakehead::Descriptor Q::descriptor{"Q", &P::descriptor, &Q::gc_type, "__m
 // (the __init__ @dataclass generates)
 void K::init_(snakehead::Int p, snakehead::str q)
 {
-    this->p = snakehead::shaded(p);
-    this->q = snakehead::shaded(q);
+    this->p = p;
+    this->q = snakehead::stored<snakehead::str>(this, q);
 }
 
 void K::trace_fields(snakehead::Tracer& t) const

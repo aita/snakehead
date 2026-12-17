@@ -69,7 +69,7 @@ void Box::init_(snakehead::str name)
     static constexpr snakehead::Function fn_{"__init__", "initorder.py", 29};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->name = snakehead::shaded(name);
+    this->name = snakehead::stored<snakehead::str>(this, name);
 }
 
 // L32: def show(self) -> str:
@@ -249,31 +249,33 @@ void snk_h_top()
     SNK_CHECK(13);
     ::snk::state_::snk_h_init();
     SNK_CHECK(15);
-    ::snk::initorder::name = snakehead::shaded("module");
-    ::snk::initorder::count = snakehead::shaded(snakehead::list<snakehead::Int>{1, 2, 3});
+    ::snk::initorder::name = snakehead::stored_global<snakehead::str>("module");
+    ::snk::initorder::count = snakehead::stored_global<snakehead::list<snakehead::Int>>(snakehead::list<snakehead::Int>{1,
+                                                                                                                        2,
+                                                                                                                        3});
     ::snk::initorder::BASE = 3;
-    ::snk::initorder::NEXT = snakehead::shaded(::snk::initorder::BASE + 1);
-    ::snk::initorder::PICK = snakehead::shaded(lambda_closure_0{});
-    ::snk::initorder::DOUBLE = snakehead::shaded(::snk::sizes::SIZE * 2);
-    ::snk::initorder::TRIPLE = snakehead::shaded(::snk::sizes::SIZE * 3);
-    ::snk::initorder::NOTHING = snakehead::shaded(std::variant<snakehead::list<snakehead::Int>,
-                                                  std::monostate>{std::in_place_index<1>});
+    ::snk::initorder::NEXT = ::snk::initorder::BASE + 1;
+    ::snk::initorder::PICK = snakehead::stored_global<snakehead::fn<snakehead::Int(snakehead::Int)>>(lambda_closure_0{});
+    ::snk::initorder::DOUBLE = ::snk::sizes::SIZE * 2;
+    ::snk::initorder::TRIPLE = ::snk::sizes::SIZE * 3;
+    ::snk::initorder::NOTHING = snakehead::stored_global<std::variant<snakehead::list<snakehead::Int>, std::monostate>>(std::variant<snakehead::list<snakehead::Int>,
+                                                                                                                        std::monostate>{std::in_place_index<1>});
     // L25: KINDS: frozenset[str] = frozenset(["a", "b"])
     snakehead::frozenset<snakehead::str> tmp_1 = snakehead::frozenset_of(snakehead::list<snakehead::str>{"a",
                                                                                                          "b"});
     SNK_CHECK(25);
-    ::snk::initorder::KINDS = snakehead::shaded(tmp_1);
+    ::snk::initorder::KINDS = snakehead::stored_global<snakehead::frozenset<snakehead::str>>(tmp_1);
     SNK_CHECK(25);
-    ::snk::initorder::HANDLERS = snakehead::shaded(snakehead::dict<snakehead::str,
-                                                   snakehead::fn<snakehead::Int()>>{{"a", lambda_closure_1{}}});
-    ::snk::initorder::CALLBACKS = snakehead::shaded(snakehead::list<snakehead::fn<snakehead::Int()>>{::snk::initorder::helper});
+    ::snk::initorder::HANDLERS = snakehead::stored_global<snakehead::dict<snakehead::str, snakehead::fn<snakehead::Int()>>>(snakehead::dict<snakehead::str,
+                                                                                                                            snakehead::fn<snakehead::Int()>>{{"a", lambda_closure_1{}}});
+    ::snk::initorder::CALLBACKS = snakehead::stored_global<snakehead::list<snakehead::fn<snakehead::Int()>>>(snakehead::list<snakehead::fn<snakehead::Int()>>{::snk::initorder::helper});
     // L56: ONE = Point(1)
     Point* point_1 = snakehead::init(snakehead::make<Point>(), 1);
     SNK_CHECK(56);
-    ::snk::initorder::ONE = snakehead::shaded(point_1);
+    ::snk::initorder::ONE = snakehead::stored_global<Point*>(point_1);
     SNK_CHECK(56);
-    ::snk::initorder::BY_NAME = snakehead::shaded(snakehead::dict<snakehead::str,
-                                                  Point*>{{"one", ::snk::initorder::ONE}});
+    ::snk::initorder::BY_NAME = snakehead::stored_global<snakehead::dict<snakehead::str, Point*>>(snakehead::dict<snakehead::str,
+                                                                                                  Point*>{{"one", ::snk::initorder::ONE}});
     // L58: SORTED = sorted([Point(2), ONE], key=lambda p: p.v)
     Point* point_2 = snakehead::init(snakehead::make<Point>(), 2);
     SNK_CHECK(58);
@@ -281,11 +283,14 @@ void snk_h_top()
     snakehead::fn<snakehead::Int(Point*)> snk_u_1 = lambda_closure_2{};
     snakehead::list<Point*> tmp_2 = snakehead::sorted_by(snk_u, snk_u_1, false);
     SNK_CHECK(58);
-    ::snk::initorder::SORTED = snakehead::shaded(tmp_2);
+    ::snk::initorder::SORTED = snakehead::stored_global<snakehead::list<Point*>>(tmp_2);
     SNK_CHECK(58);
-    ::snk::initorder::STATE = snakehead::shaded(snakehead::list<snakehead::Int>{1, 2});
-    ::snk::initorder::LATE = snakehead::shaded(snakehead::list<snakehead::Int>{3, 4, 5});
-    ::snk::initorder::ORIGIN = snakehead::shaded(snakehead::list<snakehead::Int>{0});
+    ::snk::initorder::STATE = snakehead::stored_global<snakehead::list<snakehead::Int>>(snakehead::list<snakehead::Int>{1,
+                                                                                                                        2});
+    ::snk::initorder::LATE = snakehead::stored_global<snakehead::list<snakehead::Int>>(snakehead::list<snakehead::Int>{3,
+                                                                                                                       4,
+                                                                                                                       5});
+    ::snk::initorder::ORIGIN = snakehead::stored_global<snakehead::list<snakehead::Int>>(snakehead::list<snakehead::Int>{0});
     // L62: FROM_HANDLER: int = HANDLERS["a"]()
     snakehead::Int result_1 = ::snk::initorder::HANDLERS["a"]();
     SNK_CHECK(62);

@@ -72,9 +72,9 @@ void snk_h_top()
     SNK_ENTER();
     ::snk::score::snk_h_init();
     SNK_CHECK(3);
-    ::snk::globals::HISTORY = snakehead::shaded(::snk::score::HISTORY);
-    ::snk::globals::NAME = snakehead::shaded(::snk::score::NAME);
-    ::snk::globals::SCORE = snakehead::shaded(::snk::score::SCORE);
+    ::snk::globals::HISTORY = snakehead::stored_global<snakehead::list<snakehead::Int>>(::snk::score::HISTORY);
+    ::snk::globals::NAME = snakehead::stored_global<snakehead::str>(::snk::score::NAME);
+    ::snk::globals::SCORE = ::snk::score::SCORE;
     ::snk::globals::LOCAL = 1;
 }
 

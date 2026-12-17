@@ -3,54 +3,54 @@ file contextlib.cppm ../../stdlib/contextlib.py
 46 43 class _GeneratorContextManager[T]:
 70 46 def __init__(self, gen: Generator[T, None, None]) -> None:
 74 47 self.gen = gen
-78 49 def __enter__(self) -> T:
-82 50 try:
-86 51 return next(self.gen)
-l 83 89
-93 53 raise RuntimeError("generator didn't yield") from None
-l 90 95
-96 50 try:
-101 55 def __exit__(self, typ: type[BaseException] | None, value: BaseException | None,
-108 57 if value is None:
-110 58 return self._finish()
-114 59 try:
-117 60 self.gen.throw(value)
-l 115 119
-121 65 return exc is not value
-l 120 123
-126 68 if exc is value:
-127 69 exc.with_traceback(traceback)
-128 70 return False
-132 74 if isinstance(value, StopIteration) and exc.__cause__ is value:
-134 75 value.with_traceback(traceback)
-135 76 return False
-140 77 raise
-l 124 142
-145 83 if exc is not value:
-147 84 raise
-150 85 exc.with_traceback(traceback)
-151 86 return False
-l 143 153
-154 59 try:
-157 87 try:
-161 88 raise RuntimeError("generator didn't stop after throw()")
-l 158 163
-166 90 self.gen.close()
-l 164 168
-169 87 try:
-175 92 def _finish(self) -> bool:
-180 94 try:
-183 95 next(self.gen)
-l 181 185
-187 97 return False
-l 186 189
-190 94 try:
-193 98 try:
-197 99 raise RuntimeError("generator didn't stop")
-l 194 199
-202 101 self.gen.close()
-l 200 204
-205 98 try:
+79 49 def __enter__(self) -> T:
+83 50 try:
+87 51 return next(self.gen)
+l 84 90
+94 53 raise RuntimeError("generator didn't yield") from None
+l 91 96
+97 50 try:
+102 55 def __exit__(self, typ: type[BaseException] | None, value: BaseException | None,
+109 57 if value is None:
+111 58 return self._finish()
+115 59 try:
+118 60 self.gen.throw(value)
+l 116 120
+122 65 return exc is not value
+l 121 124
+127 68 if exc is value:
+128 69 exc.with_traceback(traceback)
+129 70 return False
+133 74 if isinstance(value, StopIteration) and exc.__cause__ is value:
+135 75 value.with_traceback(traceback)
+136 76 return False
+141 77 raise
+l 125 143
+146 83 if exc is not value:
+148 84 raise
+151 85 exc.with_traceback(traceback)
+152 86 return False
+l 144 154
+155 59 try:
+158 87 try:
+162 88 raise RuntimeError("generator didn't stop after throw()")
+l 159 164
+167 90 self.gen.close()
+l 165 169
+170 87 try:
+176 92 def _finish(self) -> bool:
+181 94 try:
+184 95 next(self.gen)
+l 182 186
+188 97 return False
+l 187 190
+191 94 try:
+194 98 try:
+198 99 raise RuntimeError("generator didn't stop")
+l 195 200
+203 101 self.gen.close()
+l 201 205
+206 98 try:
 file contextlib.impl.cpp ../../stdlib/contextlib.py
 file features_exceptions_generators.cppm features_exceptions_generators.py
 56 12 class AppError(Exception):

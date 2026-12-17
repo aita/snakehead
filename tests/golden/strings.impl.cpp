@@ -20,8 +20,8 @@ namespace snk::strings {
 // (the __init__ @dataclass generates)
 void Named::init_(snakehead::str name, snakehead::Int size)
 {
-    this->name = snakehead::shaded(name);
-    this->size = snakehead::shaded(size);
+    this->name = snakehead::stored<snakehead::str>(this, name);
+    this->size = size;
 }
 
 // (the __repr__ @dataclass generates)

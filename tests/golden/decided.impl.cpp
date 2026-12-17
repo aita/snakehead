@@ -57,10 +57,13 @@ void Box::init_()
     static constexpr snakehead::Function fn_{"__init__", "decided.py", 22};
     SNK_FRAME(void);
     SNK_ENTER();
-    kids = snakehead::shaded(std::variant<snakehead::list<snakehead::Int>,
-                             std::monostate>{std::in_place_index<1>});
-    val = snakehead::shaded(std::variant<snakehead::Int, snakehead::str,
-                            std::monostate>{std::in_place_index<2>});
+    kids = snakehead::stored<std::variant<snakehead::list<snakehead::Int>, std::monostate>>(this,
+                                                                                            std::variant<snakehead::list<snakehead::Int>,
+                                                                                            std::monostate>{std::in_place_index<1>});
+    val = snakehead::stored<std::variant<snakehead::Int, snakehead::str, std::monostate>>(this,
+                                                                                          std::variant<snakehead::Int,
+                                                                                          snakehead::str,
+                                                                                          std::monostate>{std::in_place_index<2>});
     leaf = nullptr;
 }
 
@@ -70,8 +73,9 @@ void Box::reset()
     static constexpr snakehead::Function fn_{"reset", "decided.py", 27};
     SNK_FRAME(void);
     SNK_ENTER();
-    kids = snakehead::shaded(std::variant<snakehead::list<snakehead::Int>,
-                             std::monostate>{std::in_place_index<1>});
+    kids = snakehead::stored<std::variant<snakehead::list<snakehead::Int>, std::monostate>>(this,
+                                                                                            std::variant<snakehead::list<snakehead::Int>,
+                                                                                            std::monostate>{std::in_place_index<1>});
 }
 
 // L30: def fill(self, n: int) -> int:
@@ -81,8 +85,9 @@ snakehead::Int Box::fill(snakehead::Int n)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     if (kids.index() == 1) {
-        kids = snakehead::shaded(std::variant<snakehead::list<snakehead::Int>,
-                                 std::monostate>{std::in_place_index<0>, snakehead::list<snakehead::Int>()});
+        kids = snakehead::stored<std::variant<snakehead::list<snakehead::Int>, std::monostate>>(this,
+                                                                                                std::variant<snakehead::list<snakehead::Int>,
+                                                                                                std::monostate>{std::in_place_index<0>, snakehead::list<snakehead::Int>()});
     } else {
         // L35: self.kids.append(-1)
         SNK_REQUIRE(snakehead::holds_member<0>(kids, "field 'kids' of 'Box'", "list", "list|NoneType"),
@@ -120,19 +125,19 @@ snakehead::str Box::pick(bool s)
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     if (s) {
-        val = snakehead::shaded(std::variant<snakehead::Int, snakehead::str,
-                                std::monostate>{std::in_place_index<1>, "s"});
-        // L44: return self.val + "!"
-        SNK_REQUIRE(snakehead::holds_member<1>(val, "field 'val' of 'Box'", "str", "int|str|NoneType"),
-                    44);
-        return *std::get_if<1>(&val) + "!";
+        val = snakehead::stored<std::variant<snakehead::Int, snakehead::str, std::monostate>>(this,
+                                                                                              std::variant<snakehead::Int,
+                                                                                              snakehead::str,
+                                                                                              std::monostate>{std::in_place_index<1>, "s"});
+        return snakehead::narrowed_member<1>(val, "field 'val' of 'Box'", "str",
+                                             "int|str|NoneType") + "!";
     }
-    val = snakehead::shaded(std::variant<snakehead::Int, snakehead::str,
-                            std::monostate>{std::in_place_index<0>, 3});
-    // L46: return str(self.val + 1)
-    SNK_REQUIRE(snakehead::holds_member<0>(val, "field 'val' of 'Box'", "int", "int|str|NoneType"),
-                46);
-    return snakehead::to_str(*std::get_if<0>(&val) + 1);
+    val = snakehead::stored<std::variant<snakehead::Int, snakehead::str, std::monostate>>(this,
+                                                                                          std::variant<snakehead::Int,
+                                                                                          snakehead::str,
+                                                                                          std::monostate>{std::in_place_index<0>, 3});
+    return snakehead::to_str(snakehead::narrowed_member<0>(val, "field 'val' of 'Box'", "int",
+                                                           "int|str|NoneType") + 1);
 }
 
 // L48: def refill(self) -> int:
@@ -237,7 +242,7 @@ void Pair::init_(Tree* left, Pair* right, snakehead::list<Tree*> kids)
 {
     this->left = left;
     this->right = right;
-    this->kids = snakehead::shaded(kids);
+    this->kids = snakehead::stored<snakehead::list<Tree*>>(this, kids);
 }
 
 // (the __repr__ @dataclass generates)
@@ -279,7 +284,7 @@ void Named::init_(snakehead::str n)
     static constexpr snakehead::Function fn_{"__init__", "decided.py", 124};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->n = snakehead::shaded(n);
+    this->n = snakehead::stored<snakehead::str>(this, n);
 }
 
 // L127: def __repr__(self) -> str:

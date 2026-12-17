@@ -40,7 +40,7 @@ void Bag::init_(snakehead::list<snakehead::Int> items)
     static constexpr snakehead::Function fn_{"__init__", "range_proofs.py", 110};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->items = snakehead::shaded(items);
+    this->items = snakehead::stored<snakehead::list<snakehead::Int>>(this, items);
 }
 
 // L113: def total(self) -> int:

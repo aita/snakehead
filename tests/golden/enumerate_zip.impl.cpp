@@ -27,9 +27,8 @@ void Grid::init_()
     static constexpr snakehead::Function fn_{"__init__", "enumerate_zip.py", 16};
     SNK_FRAME(void);
     SNK_ENTER();
-    rows = snakehead::shaded(snakehead::list<snakehead::list<snakehead::Int>>{snakehead::list<snakehead::Int>{1, 2},
-                                                                              snakehead::list<snakehead::Int>{3, 4},
-                                                                              snakehead::list<snakehead::Int>{5, 6}});
+    rows = snakehead::stored<snakehead::list<snakehead::list<snakehead::Int>>>(this,
+                                                                               snakehead::list<snakehead::list<snakehead::Int>>{snakehead::list<snakehead::Int>{1, 2}, snakehead::list<snakehead::Int>{3, 4}, snakehead::list<snakehead::Int>{5, 6}});
 }
 
 // L19: def total(self) -> int:

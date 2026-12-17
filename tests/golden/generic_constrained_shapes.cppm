@@ -57,7 +57,7 @@ template <class A> void Holder<A>::init_(A a)
     static constexpr snakehead::Function fn_{"__init__", "generic_constrained_shapes.py", 21};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->a = snakehead::shaded(a);
+    this->a = snakehead::stored<A>(this, a);
 }
 
 template <class A> void Holder<A>::trace_fields(snakehead::Tracer& t) const
@@ -178,7 +178,7 @@ template <class T> template <class U> inline snakehead::Int Box<T>::snk_h_bump_m
     static constexpr snakehead::Function fn_{"bump", "generic_constrained_shapes.py", 42};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    x = snakehead::shaded(x + 1);
+    x = snakehead::stored<snakehead::Int>(this, x + 1);
     snakehead::print(snakehead::len(snakehead::list<U>{u}));
     return x * 2;
 }
@@ -188,7 +188,7 @@ template <class T> template <class U> inline double Box<T>::snk_h_bump_mono(snak
     static constexpr snakehead::Function fn_{"bump", "generic_constrained_shapes.py", 42};
     SNK_FRAME(double);
     SNK_ENTER();
-    x = snakehead::shaded(x + 1.0);
+    x = snakehead::stored<double>(this, x + 1.0);
     snakehead::print(snakehead::len(snakehead::list<U>{u}));
     return x * 2.0;
 }

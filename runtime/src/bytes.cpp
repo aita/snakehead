@@ -397,10 +397,10 @@ void fill_unicode_error(UnicodeError* e)
         return;
     staged_unicode.staged = false;
     const bool decode = is_instance(e, &UnicodeDecodeError::descriptor);
-    e->encoding_ = shaded(static_cast<Object*>(str(std::string_view(staged_unicode.encoding)).object()));
-    e->object_ = decode ? shaded(static_cast<Object*>(bytes(std::string_view(staged_unicode.object)).object()))
-                        : shaded(static_cast<Object*>(str(std::string_view(staged_unicode.object)).object()));
-    e->reason_ = shaded(static_cast<Object*>(str(std::string_view(staged_unicode.reason)).object()));
+    e->encoding_ = stored(e, static_cast<Object*>(str(std::string_view(staged_unicode.encoding)).object()));
+    e->object_ = decode ? stored(e, static_cast<Object*>(bytes(std::string_view(staged_unicode.object)).object()))
+                        : stored(e, static_cast<Object*>(str(std::string_view(staged_unicode.object)).object()));
+    e->reason_ = stored(e, static_cast<Object*>(str(std::string_view(staged_unicode.reason)).object()));
     e->start_ = static_cast<std::int64_t>(staged_unicode.start);
     e->end_ = static_cast<std::int64_t>(staged_unicode.end);
     e->filled_ = true;

@@ -30,7 +30,7 @@ void Base::init_(snakehead::Int n)
     snakehead::set_field(this, &Base::n, &Base::fields_set_, 0, &Base::fields_order_,
                          0) = snakehead::shaded(n);
     snakehead::set_field(this, &Base::label, &Base::fields_set_, 1, &Base::fields_order_,
-                         1) = snakehead::shaded("b");
+                         1) = snakehead::stored<snakehead::str>(this, "b");
 }
 
 void Base::trace_fields(snakehead::Tracer& t) const
@@ -164,7 +164,7 @@ void main()
     Lazy* c = snakehead::init(snakehead::make<Lazy>(), false);
     SNK_CHECK(48);
     snakehead::set_field(c, &Base::label, &Base::fields_set_, 1, &Base::fields_order_,
-                         1) = snakehead::shaded("direct");
+                         1) = snakehead::stored<snakehead::str>(c, "direct");
     ::snk::super_init_skipped_vars::show(c);
     SNK_CHECK(50);
     // L51: show(Patch(1))

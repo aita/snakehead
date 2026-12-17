@@ -286,7 +286,7 @@ Status write_value(const FieldType* t, char* p, const Any& v, bool convert)
     case snakehead::Kind::Str:
         if (v.type() != &StrObject::descriptor)
             return Status::wrong_type;
-        *reinterpret_cast<str*>(p) = shaded(str::of_object(static_cast<StrObject*>(v.object())));
+        *reinterpret_cast<str*>(p) = stored(p, str::of_object(static_cast<StrObject*>(v.object())));
         return Status::ok;
     case snakehead::Kind::Fixed: {
         if (t->width >= 8) {
@@ -337,8 +337,8 @@ Status write_value(const FieldType* t, char* p, const Any& v, bool convert)
         }
         if (o == nullptr || v.kind() != snakehead::Kind::Class || !is_subtype(v.type(), t->cls))
             return Status::wrong_type;
+        (void)stored(p, o);
         *reinterpret_cast<char**>(p) = reinterpret_cast<char*>(o) - t->cls->object_offset;
-        shaded(o);
         return Status::ok;
     }
     case snakehead::Kind::List:
@@ -346,17 +346,17 @@ Status write_value(const FieldType* t, char* p, const Any& v, bool convert)
             return Status::unwritable;
         if (v.type() != &ListObject<Any>::descriptor)
             return Status::wrong_type;
-        *reinterpret_cast<list<Any>*>(p) = shaded(list<Any>::of_object(static_cast<ListObject<Any>*>(v.object())));
+        *reinterpret_cast<list<Any>*>(p) = stored(p, list<Any>::of_object(static_cast<ListObject<Any>*>(v.object())));
         return Status::ok;
     case snakehead::Kind::Dict:
         if ((t->flags & FieldType::any_elems) == 0)
             return Status::unwritable;
         if (v.type() != &DictObject<str, Any>::descriptor)
             return Status::wrong_type;
-        *reinterpret_cast<dict<str, Any>*>(p) = shaded(dict<str, Any>::of_object(static_cast<DictObject<str, Any>*>(v.object())));
+        *reinterpret_cast<dict<str, Any>*>(p) = stored(p, dict<str, Any>::of_object(static_cast<DictObject<str, Any>*>(v.object())));
         return Status::ok;
     case snakehead::Kind::Any:
-        *reinterpret_cast<Any*>(p) = shaded(v);
+        *reinterpret_cast<Any*>(p) = stored(p, v);
         return Status::ok;
     default:
         return Status::unwritable;
@@ -733,12 +733,10 @@ list<FieldInfo*> fields_list(const Descriptor* d)
     for (std::uint16_t i = 0; i < t->nfields; ++i) {
         const Found f = deref(d, t->fields[i]);
         FieldInfo* fi = make<FieldInfo>();
-        fi->name = shaded(str(name_of(f.table, *f.m)));
+        fi->name = stored(fi, str(name_of(f.table, *f.m)));
         fi->kind = kind_of(f.m->type);
         fi->optional = f.m->type->optional;
-        if (const snakehead::Kind k = f.m->type->kind; k == snakehead::Kind::Class || k == snakehead::Kind::Value || k == snakehead::Kind::Enum)
-            fi->cls = f.m->type->cls;
-        fi->metadata = shaded(metadata_of(f.table, *f.m));
+        fi->metadata = stored(fi, metadata_of(f.table, *f.m));
         fi->table = f.table;
         fi->member = f.m;
         out.append(fi);
@@ -767,7 +765,7 @@ Status dc_fields_status(const Descriptor* d, tuple_of<DcField*>* out)
         const Found f = deref(d, t->fields[i]);
         const std::uint16_t fl = f.m->flags;
         DcField* x = make<DcField>();
-        x->name = shaded(str(name_of(f.table, *f.m)));
+        x->name = stored(x, str(name_of(f.table, *f.m)));
         x->init = (fl & MemberFlags::init) != 0;
         x->repr = (fl & MemberFlags::repr) != 0;
         x->compare = (fl & MemberFlags::compare) != 0;
@@ -776,7 +774,7 @@ Status dc_fields_status(const Descriptor* d, tuple_of<DcField*>* out)
         else
             x->hash = (fl & MemberFlags::hash) != 0;
         x->kw_only = (fl & MemberFlags::kw_only) != 0;
-        x->metadata = shaded(metadata_of(f.table, *f.m));
+        x->metadata = stored(x, metadata_of(f.table, *f.m));
         out->append(x);
     }
     return Status::ok;

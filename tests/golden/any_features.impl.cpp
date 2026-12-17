@@ -23,8 +23,8 @@ namespace snk::any_features {
 // (the __init__ @dataclass generates)
 void Event::init_(snakehead::str kind, snakehead::Any payload)
 {
-    this->kind = snakehead::shaded(kind);
-    this->payload = snakehead::shaded(payload);
+    this->kind = snakehead::stored<snakehead::str>(this, kind);
+    this->payload = snakehead::stored<snakehead::Any>(this, payload);
 }
 
 void Event::trace_fields(snakehead::Tracer& t) const
@@ -46,8 +46,8 @@ void Node::init_(snakehead::str label)
     static constexpr snakehead::Function fn_{"__init__", "any_features.py", 18};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->label = snakehead::shaded(label);
-    data = snakehead::shaded(snakehead::Any());
+    this->label = snakehead::stored<snakehead::str>(this, label);
+    data = snakehead::stored<snakehead::Any>(this, snakehead::Any());
 }
 
 // L22: def take(self, v: Any) -> None:
@@ -56,7 +56,7 @@ void Node::take(snakehead::Any v)
     static constexpr snakehead::Function fn_{"take", "any_features.py", 22};
     SNK_FRAME(void);
     SNK_ENTER();
-    data = snakehead::shaded(v);
+    data = snakehead::stored<snakehead::Any>(this, v);
 }
 
 // L25: def data_or(self, default: int) -> int:

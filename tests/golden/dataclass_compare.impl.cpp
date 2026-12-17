@@ -89,9 +89,9 @@ const snakehead::Descriptor Move::descriptor{"Move", nullptr, nullptr, "__main__
 // (the __init__ @dataclass generates)
 void Tag::init_(snakehead::str name, snakehead::str color, snakehead::Int uses)
 {
-    this->name = snakehead::shaded(name);
-    this->color = snakehead::shaded(color);
-    this->uses = snakehead::shaded(uses);
+    this->name = snakehead::stored<snakehead::str>(this, name);
+    this->color = snakehead::stored<snakehead::str>(this, color);
+    this->uses = uses;
 }
 
 // (the __repr__ @dataclass generates)
@@ -124,9 +124,9 @@ const snakehead::Descriptor Tag::descriptor{"Tag", nullptr, &Tag::gc_type, "__ma
 // (the __init__ @dataclass generates)
 void Version::init_(snakehead::Int major, snakehead::Int minor, snakehead::str label)
 {
-    this->major = snakehead::shaded(major);
-    this->minor = snakehead::shaded(minor);
-    this->label = snakehead::shaded(label);
+    this->major = major;
+    this->minor = minor;
+    this->label = snakehead::stored<snakehead::str>(this, label);
 }
 
 // (the __eq__ @dataclass generates)
@@ -380,8 +380,8 @@ const snakehead::Descriptor Handle::descriptor{"Handle", nullptr, &Handle::gc_ty
 void Group::init_(snakehead::set<snakehead::str> members, std::variant<snakehead::Int,
                   snakehead::str> owner, Group* parent)
 {
-    this->members = snakehead::shaded(members);
-    this->owner = snakehead::shaded(owner);
+    this->members = snakehead::stored<snakehead::set<snakehead::str>>(this, members);
+    this->owner = snakehead::stored<std::variant<snakehead::Int, snakehead::str>>(this, owner);
     this->parent = parent;
 }
 

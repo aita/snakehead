@@ -29,7 +29,7 @@ void Refused::init_(snakehead::str why)
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::set_exception_args(this);
-    this->why = snakehead::shaded(why);
+    this->why = snakehead::stored<snakehead::str>(this, why);
 }
 
 void Refused::trace_fields(snakehead::Tracer& t) const
@@ -53,16 +53,17 @@ void Part::init_(snakehead::str name, snakehead::Int size, snakehead::list<Part*
     static constexpr snakehead::Function fn_{"__init__", "init_raises_midway.py", 16};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->name = snakehead::shaded(name);
+    this->name = snakehead::stored<snakehead::str>(this, name);
     this->size = 0;
-    parts = snakehead::shaded(snakehead::list<snakehead::Int>());
+    parts = snakehead::stored<snakehead::list<snakehead::Int>>(this,
+                                                               snakehead::list<snakehead::Int>());
     seen.append(this);
     parts.append(size);
     // L22: self.size = self.check(size)
     snakehead::Int check_1 = check(size);
     SNK_CHECK(22);
-    this->size = snakehead::shaded(check_1);
-    this->name = snakehead::shaded(name + "!");
+    this->size = check_1;
+    this->name = snakehead::stored<snakehead::str>(this, name + "!");
 }
 
 // L25: def check(self, size: int) -> int:

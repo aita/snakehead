@@ -91,8 +91,8 @@ void Box::init_(snakehead::Int size)
     static constexpr snakehead::Function fn_{"__init__", "classes.py", 34};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->size = snakehead::shaded(size);
-    items = snakehead::shaded(snakehead::list<Item*>());
+    this->size = size;
+    items = snakehead::stored<snakehead::list<Item*>>(this, snakehead::list<Item*>());
     opened = false;
 }
 
@@ -116,16 +116,8 @@ void Shelf::init_(snakehead::Int n)
     static constexpr snakehead::Function fn_{"__init__", "classes.py", 41};
     SNK_FRAME(void);
     SNK_ENTER();
-    boxes = snakehead::shaded(snakehead::list<Box*>());
-    // L43: for i in range(n):
-    //          self.boxes.append(Box(i + 1))
-    snakehead::Int i_from_1 = snakehead::Int(0);
-    snakehead::Int i_to_1 = n;
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    for (std::int64_t i = i_a_1; i < i_b_1 || snakehead::range_cut(i_cut_1); ) {
+    boxes = snakehead::stored<snakehead::list<Box*>>(this, snakehead::list<Box*>());
+    for (std::int64_t i = 0; i < n; ) {
         SNK_SAFEPOINT(43);
         const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
         for (; i < i_end_1; i++) {

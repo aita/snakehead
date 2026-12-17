@@ -58,7 +58,7 @@ void describe_all(snakehead::list<std::variant<snakehead::Int, snakehead::str>> 
             n->value = snakehead::shaded(*std::get_if<0>(&x));
             fs.append(lambda_closure_0{n});
         } else {
-            s->value = snakehead::shaded(*std::get_if<1>(&x));
+            s->value = snakehead::stored<snakehead::str>(s, *std::get_if<1>(&x));
             fs.append(lambda_closure_1{s});
         }
     }

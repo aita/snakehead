@@ -61,7 +61,7 @@ void Span::init_(snakehead::str name)
     static constexpr snakehead::Function fn_{"__init__", "tasks.py", 27};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->name = snakehead::shaded(name);
+    this->name = snakehead::stored<snakehead::str>(this, name);
 }
 
 // L30: def __enter__(self) -> None:
@@ -122,7 +122,8 @@ void Score::init_()
     SNK_FRAME(void);
     SNK_ENTER();
     points = 0;
-    log = snakehead::shaded(snakehead::list<snakehead::str>());
+    log = snakehead::stored<snakehead::list<snakehead::str>>(this,
+                                                             snakehead::list<snakehead::str>());
 }
 
 void Score::trace_fields(snakehead::Tracer& t) const
@@ -3134,7 +3135,8 @@ void Counter::init_()
     static constexpr snakehead::Function fn_{"__init__", "tasks.py", 39};
     SNK_FRAME(void);
     SNK_ENTER();
-    ticks = snakehead::shaded(snakehead::list<snakehead::Int>());
+    ticks = snakehead::stored<snakehead::list<snakehead::Int>>(this,
+                                                               snakehead::list<snakehead::Int>());
 }
 
 // L42: async def tick(self, n: int) -> int:

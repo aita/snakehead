@@ -22,7 +22,7 @@ void Shape::init_(snakehead::str name)
     static constexpr snakehead::Function fn_{"__init__", "any_values.py", 7};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->name = snakehead::shaded(name);
+    this->name = snakehead::stored<snakehead::str>(this, name);
 }
 
 // L10: def area(self) -> float:
@@ -86,7 +86,7 @@ void Slot::init_(snakehead::Any value)
     static constexpr snakehead::Function fn_{"__init__", "any_values.py", 24};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->value = snakehead::shaded(value);
+    this->value = snakehead::stored<snakehead::Any>(this, value);
 }
 
 void Slot::trace_fields(snakehead::Tracer& t) const
@@ -298,14 +298,14 @@ void main()
         SNK_CHECK(90);
         snakehead::print("slot", tmp_3 + 1);
     }
-    s->value = snakehead::shaded(snakehead::box(snakehead::str("text")));
+    s->value = snakehead::stored<snakehead::Any>(s, snakehead::box(snakehead::str("text")));
     if (snakehead::any_is_str(s->value)) {
         // L93: print("slot", s.value)
         snakehead::str tmp_4 = snakehead::unbox_str(s->value, "field 'value' of 'Slot'");
         SNK_CHECK(93);
         snakehead::print("slot", tmp_4);
     }
-    s->value = snakehead::shaded(snakehead::box(sq));
+    s->value = snakehead::stored<snakehead::Any>(s, snakehead::box(sq));
     snakehead::print("same object", snakehead::any_is(s->value, snakehead::box(sq)),
                      !snakehead::any_is(s->value, snakehead::box(sq)));
     if (snakehead::any_is_object<Square>(s->value)) {

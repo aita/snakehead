@@ -32,7 +32,7 @@ void snk_h_top()
     // L10: calls = made()
     snakehead::list<snakehead::Int> made_1 = ::snk::lazy::made();
     SNK_CHECK(10);
-    ::snk::lazy::calls = snakehead::shaded(made_1);
+    ::snk::lazy::calls = snakehead::stored_global<snakehead::list<snakehead::Int>>(made_1);
     SNK_CHECK(10);
 }
 

@@ -136,7 +136,7 @@ template <class T> void Holder<T>::init_(T item, bool ready)
     static constexpr snakehead::Function fn_{"__init__", "super_init_branches.py", 79};
     SNK_FRAME(void);
     SNK_ENTER();
-    items = snakehead::shaded(snakehead::list<T>{item});
+    items = snakehead::stored<snakehead::list<T>>(this, snakehead::list<T>{item});
     if (ready) {
         Base::init_(snakehead::len(items));
         SNK_CHECK(82);

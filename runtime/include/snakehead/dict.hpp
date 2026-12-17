@@ -73,8 +73,8 @@ struct Table {
     // Insert or replace (a replaced key keeps its position); the entry's position.
     std::int64_t insert(const K& key, V value)
     {
-        shaded(key);   // the write barrier
-        shaded(value);
+        (void)stored(this, key);   // the write barrier (and T7's store entry: the table is its dict's member)
+        (void)stored(this, value);
         const std::int64_t at = find(key);
         if (at >= 0) {
             entries[static_cast<std::size_t>(at)].value = std::move(value);
@@ -238,7 +238,7 @@ public:
         if (at < 0) [[unlikely]]
             detail::fault_key(key);
         V& slot = o_->table.entries[static_cast<std::size_t>(at)].value;
-        slot = shaded(op(static_cast<const V&>(slot), x));
+        slot = stored(o_, op(static_cast<const V&>(slot), x));
     }
     SNAKEHEAD_INLINE bool contains(const K& key) const
     {

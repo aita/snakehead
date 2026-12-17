@@ -61,7 +61,7 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "list_display_compare.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::snk::list_display_compare::b = snakehead::shaded(snakehead::make<B>());
+    ::snk::list_display_compare::b = snakehead::stored_global<B*>(snakehead::make<B>());
     // L20: print(f([b], b), f([A()], b), g([b], b), g([b, b], b))
     bool f_1 = ::snk::list_display_compare::f(snakehead::list<A*>{::snk::list_display_compare::b},
                                               ::snk::list_display_compare::b);

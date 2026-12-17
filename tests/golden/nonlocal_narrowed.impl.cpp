@@ -128,7 +128,7 @@ void clear_closure_0::operator()()
     static constexpr snakehead::Function fn_{"clear", "nonlocal_narrowed.py", 35};
     SNK_FRAME(void);
     SNK_ENTER();
-    n->value = snakehead::shaded(nullptr);
+    n->value = snakehead::stored<Node*>(n, nullptr);
 }
 
 void clear_closure_0::trace_fields(snakehead::Tracer& t) const
@@ -146,7 +146,7 @@ void none_again()
     // L33: n: Node | None = Node(1)
     Node* node_1 = snakehead::init(snakehead::make<Node>(), 1);
     SNK_CHECK(33);
-    n->value = snakehead::shaded(node_1);
+    n->value = snakehead::stored<Node*>(n, node_1);
     SNK_CHECK(33);
     snakehead::fn<void()> clear = clear_closure_0{n};
     if (n->value != nullptr) {
@@ -174,7 +174,7 @@ void clear_closure_1::operator()()
     static constexpr snakehead::Function fn_{"clear", "nonlocal_narrowed.py", 51};
     SNK_FRAME(void);
     SNK_ENTER();
-    m->value = snakehead::shaded(nullptr);
+    m->value = snakehead::stored<Node*>(m, nullptr);
 }
 
 void clear_closure_1::trace_fields(snakehead::Tracer& t) const
@@ -192,7 +192,7 @@ void subclass_again()
     // L49: m: Node | None = Big(2)
     Big* big_1 = snakehead::init(snakehead::make<Big>(), 2);
     SNK_CHECK(49);
-    m->value = snakehead::shaded(big_1);
+    m->value = snakehead::stored<Node*>(m, big_1);
     SNK_CHECK(49);
     snakehead::fn<void()> clear = clear_closure_1{m};
     if (snakehead::is<Big>(m->value)) {
@@ -220,8 +220,9 @@ void change_closure_2::operator()()
     static constexpr snakehead::Function fn_{"change", "nonlocal_narrowed.py", 67};
     SNK_FRAME(void);
     SNK_ENTER();
-    u->value = snakehead::shaded(std::variant<snakehead::Int,
-                                 snakehead::str>{std::in_place_index<1>, "three"});
+    u->value = snakehead::stored<std::variant<snakehead::Int, snakehead::str>>(u,
+                                                                               std::variant<snakehead::Int,
+                                                                               snakehead::str>{std::in_place_index<1>, "three"});
 }
 
 void change_closure_2::trace_fields(snakehead::Tracer& t) const
@@ -236,8 +237,9 @@ void union_again()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::Cell<std::variant<snakehead::Int, snakehead::str>>* u = snakehead::make<snakehead::Cell<std::variant<snakehead::Int, snakehead::str>>>();
-    u->value = snakehead::shaded(std::variant<snakehead::Int,
-                                 snakehead::str>{std::in_place_index<0>, 3});
+    u->value = snakehead::stored<std::variant<snakehead::Int, snakehead::str>>(u,
+                                                                               std::variant<snakehead::Int,
+                                                                               snakehead::str>{std::in_place_index<0>, 3});
     snakehead::fn<void()> change = change_closure_2{u};
     if (u->value.index() == 0) {
         // L72: print(u + 1)
@@ -254,7 +256,7 @@ void clear_closure_3::operator()()
     static constexpr snakehead::Function fn_{"clear", "nonlocal_narrowed.py", 86};
     SNK_FRAME(void);
     SNK_ENTER();
-    n->value = snakehead::shaded(nullptr);
+    n->value = snakehead::stored<Node*>(n, nullptr);
 }
 
 void clear_closure_3::trace_fields(snakehead::Tracer& t) const
@@ -272,7 +274,7 @@ void loop_before_def()
     // L78: n: Node | None = Node(3)
     Node* node_1 = snakehead::init(snakehead::make<Node>(), 3);
     SNK_CHECK(78);
-    n->value = snakehead::shaded(node_1);
+    n->value = snakehead::stored<Node*>(n, node_1);
     SNK_CHECK(78);
     if (n->value != nullptr) {
         snakehead::Int i = 0;
@@ -302,7 +304,7 @@ void clear_closure_4::operator()()
     static constexpr snakehead::Function fn_{"clear", "nonlocal_narrowed.py", 102};
     SNK_FRAME(void);
     SNK_ENTER();
-    m->value = snakehead::shaded(nullptr);
+    m->value = snakehead::stored<Node*>(m, nullptr);
 }
 
 void clear_closure_4::trace_fields(snakehead::Tracer& t) const
@@ -321,7 +323,7 @@ void loop_before_def_subclass()
     // L94: m: Node | None = Big(4)
     Big* big_1 = snakehead::init(snakehead::make<Big>(), 4);
     SNK_CHECK(94);
-    m->value = snakehead::shaded(big_1);
+    m->value = snakehead::stored<Node*>(m, big_1);
     SNK_CHECK(94);
     if (snakehead::is<Big>(m->value)) {
         snakehead::Int i = 0;
@@ -355,7 +357,7 @@ void clear_closure_5::operator()()
     // L118: e = AppError(2)
     AppError* apperror_1 = snakehead::init(snakehead::make<AppError>(), 2);
     SNK_CHECK(118);
-    e->value = snakehead::shaded(apperror_1);
+    e->value = snakehead::stored<AppError*>(e, apperror_1);
     SNK_CHECK(118);
 }
 
@@ -381,7 +383,7 @@ void handler_before_def()
         },
         snakehead::except<AppError>([&](AppError* e_value) {
             SNK_FRAME(void);
-            e->value = snakehead::shaded(e_value);
+            e->value = snakehead::stored<AppError*>(e, e_value);
             if (snakehead::is<BigError>(e->value)) {
                 // L114: print(e.w)
                 SNK_REQUIRE((snakehead::narrowed_ok<BigError, AppError>(e->value, nullptr, "w", false)),
@@ -422,7 +424,7 @@ void clear_closure_6::operator()()
     // L142: e = AppError(4)
     AppError* apperror_1 = snakehead::init(snakehead::make<AppError>(), 4);
     SNK_CHECK(142);
-    e->value = snakehead::shaded(apperror_1);
+    e->value = snakehead::stored<AppError*>(e, apperror_1);
     SNK_CHECK(142);
 }
 
@@ -449,7 +451,7 @@ void handler_loop_before_def()
         },
         snakehead::except<AppError>([&](AppError* e_value) {
             SNK_FRAME(void);
-            e->value = snakehead::shaded(e_value);
+            e->value = snakehead::stored<AppError*>(e, e_value);
             if (snakehead::is<BigError>(e->value)) {
                 snakehead::Int i = 0;
                 while (i < 2) {

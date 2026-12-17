@@ -48,8 +48,9 @@ B::B()
 void B::init_(snakehead::Int x, snakehead::str y)
 {
     this->fields_order_.mark_each({0, 1});
-    snakehead::set_field(this, &B::x, &B::fields_set_, 0) = snakehead::shaded(x);
-    snakehead::set_field(this, &B::y, &B::fields_set_, 1) = snakehead::shaded(y);
+    snakehead::set_field(this, &B::x, &B::fields_set_, 0) = x;
+    snakehead::set_field(this, &B::y, &B::fields_set_,
+                         1) = snakehead::stored<snakehead::str>(this, y);
 }
 
 void B::trace_fields(snakehead::Tracer& t) const
@@ -77,8 +78,9 @@ OverrideT::OverrideT()
 void OverrideT::init_(snakehead::Int x, snakehead::str y)
 {
     this->fields_order_.mark_each({0, 1});
-    snakehead::set_field(this, &B::x, &B::fields_set_, 0) = snakehead::shaded(x);
-    snakehead::set_field(this, &B::y, &B::fields_set_, 1) = snakehead::shaded(y);
+    snakehead::set_field(this, &B::x, &B::fields_set_, 0) = x;
+    snakehead::set_field(this, &B::y, &B::fields_set_,
+                         1) = snakehead::stored<snakehead::str>(this, y);
 }
 
 // (the __repr__ @dataclass generates)
@@ -215,8 +217,9 @@ const snakehead::Descriptor SkipAdd::descriptor{"SkipAdd", &AddT::descriptor, &S
 void Redeclare::init_(snakehead::Int x, snakehead::str y)
 {
     this->fields_order_.mark_each({0, 1});
-    snakehead::set_field(this, &B::x, &B::fields_set_, 0) = snakehead::shaded(x);
-    snakehead::set_field(this, &B::y, &B::fields_set_, 1) = snakehead::shaded(y);
+    snakehead::set_field(this, &B::x, &B::fields_set_, 0) = x;
+    snakehead::set_field(this, &B::y, &B::fields_set_,
+                         1) = snakehead::stored<snakehead::str>(this, y);
 }
 
 void Redeclare::trace_fields(snakehead::Tracer& t) const
@@ -267,8 +270,9 @@ const snakehead::Descriptor SkipRedeclare::descriptor{"SkipRedeclare", &Redeclar
 void Factory::init_(snakehead::Int x, snakehead::str y)
 {
     this->fields_order_.mark_each({0, 1});
-    snakehead::set_field(this, &B::x, &B::fields_set_, 0) = snakehead::shaded(x);
-    snakehead::set_field(this, &B::y, &B::fields_set_, 1) = snakehead::shaded(y);
+    snakehead::set_field(this, &B::x, &B::fields_set_, 0) = x;
+    snakehead::set_field(this, &B::y, &B::fields_set_,
+                         1) = snakehead::stored<snakehead::str>(this, y);
 }
 
 void Factory::trace_fields(snakehead::Tracer& t) const
@@ -384,9 +388,10 @@ Level2::Level2()
 void Level2::init_(snakehead::Int x, snakehead::str y, snakehead::Int z)
 {
     this->fields_order_.mark_each({0, 1, 2});
-    snakehead::set_field(this, &B::x, &B::fields_set_, 0) = snakehead::shaded(x);
-    snakehead::set_field(this, &B::y, &B::fields_set_, 1) = snakehead::shaded(y);
-    snakehead::set_field(this, &Level2::z, &Level2::fields_set_, 0) = snakehead::shaded(z);
+    snakehead::set_field(this, &B::x, &B::fields_set_, 0) = x;
+    snakehead::set_field(this, &B::y, &B::fields_set_,
+                         1) = snakehead::stored<snakehead::str>(this, y);
+    snakehead::set_field(this, &Level2::z, &Level2::fields_set_, 0) = z;
 }
 
 // (the __repr__ @dataclass generates)
@@ -425,9 +430,10 @@ Level3::Level3()
 void Level3::init_(snakehead::Int x, snakehead::str y, snakehead::Int z)
 {
     this->fields_order_.mark_each({0, 1, 2});
-    snakehead::set_field(this, &B::x, &B::fields_set_, 0) = snakehead::shaded(x);
-    snakehead::set_field(this, &B::y, &B::fields_set_, 1) = snakehead::shaded(y);
-    snakehead::set_field(this, &Level2::z, &Level2::fields_set_, 0) = snakehead::shaded(z);
+    snakehead::set_field(this, &B::x, &B::fields_set_, 0) = x;
+    snakehead::set_field(this, &B::y, &B::fields_set_,
+                         1) = snakehead::stored<snakehead::str>(this, y);
+    snakehead::set_field(this, &Level2::z, &Level2::fields_set_, 0) = z;
 }
 
 // (the __repr__ @dataclass generates)
@@ -538,8 +544,9 @@ OverPlain::OverPlain()
 void OverPlain::init_(snakehead::Int x, snakehead::str y)
 {
     this->fields_order_.mark_each({0, 1});
-    snakehead::set_field(this, &B::x, &B::fields_set_, 0) = snakehead::shaded(x);
-    snakehead::set_field(this, &B::y, &B::fields_set_, 1) = snakehead::shaded(y);
+    snakehead::set_field(this, &B::x, &B::fields_set_, 0) = x;
+    snakehead::set_field(this, &B::y, &B::fields_set_,
+                         1) = snakehead::stored<snakehead::str>(this, y);
 }
 
 void OverPlain::trace_fields(snakehead::Tracer& t) const
@@ -620,8 +627,9 @@ const snakehead::Descriptor SkipOverPlain::descriptor{"SkipOverPlain", &OverPlai
 void Slots::init_(snakehead::Int x, snakehead::str y)
 {
     this->fields_order_.mark_each({0, 1});
-    snakehead::set_field(this, &Slots::x, &Slots::fields_set_, 0) = snakehead::shaded(x);
-    snakehead::set_field(this, &Slots::y, &Slots::fields_set_, 1) = snakehead::shaded(y);
+    snakehead::set_field(this, &Slots::x, &Slots::fields_set_, 0) = x;
+    snakehead::set_field(this, &Slots::y, &Slots::fields_set_,
+                         1) = snakehead::stored<snakehead::str>(this, y);
 }
 
 void Slots::trace_fields(snakehead::Tracer& t) const
@@ -676,9 +684,10 @@ SlotsOverB::SlotsOverB()
 void SlotsOverB::init_(snakehead::Int x, snakehead::str y, snakehead::Int z)
 {
     this->fields_order_.mark_each({0, 1, 2});
-    snakehead::set_field(this, &B::x, &B::fields_set_, 0) = snakehead::shaded(x);
-    snakehead::set_field(this, &B::y, &B::fields_set_, 1) = snakehead::shaded(y);
-    snakehead::set_field(this, &SlotsOverB::z, &SlotsOverB::fields_set_, 0) = snakehead::shaded(z);
+    snakehead::set_field(this, &B::x, &B::fields_set_, 0) = x;
+    snakehead::set_field(this, &B::y, &B::fields_set_,
+                         1) = snakehead::stored<snakehead::str>(this, y);
+    snakehead::set_field(this, &SlotsOverB::z, &SlotsOverB::fields_set_, 0) = z;
 }
 
 void SlotsOverB::trace_fields(snakehead::Tracer& t) const
@@ -738,9 +747,10 @@ OverSlots::OverSlots()
 void OverSlots::init_(snakehead::Int x, snakehead::str y, snakehead::Int z)
 {
     this->fields_order_.mark_each({0, 1, 2});
-    snakehead::set_field(this, &Slots::x, &Slots::fields_set_, 0) = snakehead::shaded(x);
-    snakehead::set_field(this, &Slots::y, &Slots::fields_set_, 1) = snakehead::shaded(y);
-    snakehead::set_field(this, &OverSlots::z, &OverSlots::fields_set_, 0) = snakehead::shaded(z);
+    snakehead::set_field(this, &Slots::x, &Slots::fields_set_, 0) = x;
+    snakehead::set_field(this, &Slots::y, &Slots::fields_set_,
+                         1) = snakehead::stored<snakehead::str>(this, y);
+    snakehead::set_field(this, &OverSlots::z, &OverSlots::fields_set_, 0) = z;
 }
 
 void OverSlots::trace_fields(snakehead::Tracer& t) const
@@ -771,8 +781,9 @@ OverSlotsAgain::OverSlotsAgain()
 void OverSlotsAgain::init_(snakehead::Int x, snakehead::str y)
 {
     this->fields_order_.mark_each({0, 1});
-    snakehead::set_field(this, &Slots::x, &Slots::fields_set_, 0) = snakehead::shaded(x);
-    snakehead::set_field(this, &Slots::y, &Slots::fields_set_, 1) = snakehead::shaded(y);
+    snakehead::set_field(this, &Slots::x, &Slots::fields_set_, 0) = x;
+    snakehead::set_field(this, &Slots::y, &Slots::fields_set_,
+                         1) = snakehead::stored<snakehead::str>(this, y);
 }
 
 void OverSlotsAgain::trace_fields(snakehead::Tracer& t) const
@@ -1081,10 +1092,9 @@ void main()
     snakehead::str snk_u_5 = snakehead::str(repr_text(r));
     snakehead::list<snakehead::str> names_b_1 = ::snk::super_init_skipped_class_default_mro::names_b(r);
     SNK_CHECK(217);
-    snakehead::print(snk_u_5, names_b_1);
-    // L218: r.y += "!"
-    SNK_REQUIRE(snakehead::field_readable_ok(r, &B::fields_set_, 1, 1, "y"), 218);
-    snakehead::touch_field(r, &B::y, &B::fields_set_, 1, 1, "y", &B::fields_order_, 1) += "!";
+    snakehead::print(snk_u_3, names_b_1);
+    snakehead::touch_field(r, &B::y, &B::fields_set_, 1, 1, "y", &B::fields_order_,
+                           1) = snakehead::stored<snakehead::str>(r, snakehead::touch_field(r, &B::y, &B::fields_set_, 1, 1, "y", &B::fields_order_, 1) + "!");
     // L219: print(repr(r), names_b(r))
     snakehead::str snk_u_6 = snakehead::str(repr_text(r));
     snakehead::list<snakehead::str> names_b_2 = ::snk::super_init_skipped_class_default_mro::names_b(r);

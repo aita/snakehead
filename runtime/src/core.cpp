@@ -118,6 +118,46 @@ void add_root_tracer(RootTracerFn fn, void* data)
         gc_failed(status);
 }
 
+#if defined(SNAKEHEAD_GC_STORE_ENTRY)
+namespace {
+// T7's store entry (SPEC.md 5.3): a refused publication (a value that may not be shared) is the
+// runtime's broken invariant.
+[[noreturn]] void publish_fault(snakehead::gc::Access, const snakehead::gc::Object*)
+{
+    fatal(Fatal::host_contract, "a store into a shared object refused its value (the store entry)");
+}
+[[maybe_unused]] const bool publish_fault_set = (snakehead::gc::set_publish_fault(&publish_fault), true);
+
+// The shared heap's work at a boundary where the program's one region is idle: a cycle begun if
+// one is due (or `force`), run to its end, then its sweep.
+void shared_boundary(bool force)
+{
+    namespace gc = snakehead::gc;
+    gc::shared_boundary_begin(force);
+    for (int round = 0; round < 8 && gc::shared_marking(); ++round) {
+        if (gc::owes_shared_mark()) {
+            const gc::Status status = gc::collect();
+            if (status != gc::Status::ok)
+                gc_failed(status);
+        }
+        gc::shared_collect_until(INT64_MAX);
+        gc::shared_boundary_end();
+    }
+    gc::SharedBoxReport rep;
+    do {
+        gc::shared_collect_until(INT64_MAX, &rep);
+    } while (rep.sweeping);
+}
+}  // namespace
+
+void detail::check_store_entry()
+{
+    shared_boundary(true);
+    if (snakehead::gc::shared_stats().violations != 0)
+        fatal(Fatal::host_contract, "a shared object refers to an unshared one: a store passed the store entry by");
+}
+#endif
+
 bool collect_step()
 {
     const snakehead::gc::Status status = snakehead::gc::collect_step();
@@ -137,6 +177,9 @@ bool collect()
         return false;
     if (status != snakehead::gc::Status::ok)
         gc_failed(status);
+#if defined(SNAKEHEAD_GC_STORE_ENTRY)
+    shared_boundary(false);
+#endif
     close_dropped_generators();
     check_low_memory();
     return true;

@@ -34,7 +34,7 @@ void Base::init_(snakehead::Int n)
     snakehead::set_field(this, &Base::n, &Base::fields_set_, 0, &Base::fields_order_,
                          0) = snakehead::shaded(n);
     snakehead::set_field(this, &Base::label, &Base::fields_set_, 1, &Base::fields_order_,
-                         1) = snakehead::shaded("b");
+                         1) = snakehead::stored<snakehead::str>(this, "b");
 }
 
 void Base::trace_fields(snakehead::Tracer& t) const
@@ -148,17 +148,9 @@ void main()
     }
     snakehead::print(value_1, value_2, value_3);
     snakehead::set_field(b, &Base::label, &Base::fields_set_, 1, &Base::fields_order_,
-                         1) = snakehead::shaded("direct");
-    // L39: print(hasattr(b, "label"), getattr(b, "label", "none"))
-    bool snk_u = snakehead::field_is_set(b, &Base::fields_set_, 1);
-    snakehead::str value_4;
-    if (snakehead::field_is_set(b, &Base::fields_set_, 1)) {
-        SNK_REQUIRE(snakehead::field_set_ok(b, &Base::fields_set_, 1, "label"), 39);
-        value_4 = snakehead::get_field(b, &Base::label, &Base::fields_set_, 1, "label");
-    } else {
-        value_4 = "none";
-    }
-    snakehead::print(snk_u, value_4);
+                         1) = snakehead::stored<snakehead::str>(b, "direct");
+    snakehead::print(snakehead::field_is_set(b, &Base::fields_set_, 1),
+                     snakehead::field_is_set(b, &Base::fields_set_, 1) ? snakehead::get_field(b, &Base::label, &Base::fields_set_, 1, "label") : "none");
     Base* x = snakehead::init(late_obj.make(), 1);
     SNK_CHECK(40);
     Base* y = snakehead::init(late_obj_1.make(), 0);

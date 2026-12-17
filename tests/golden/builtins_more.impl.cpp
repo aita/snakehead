@@ -54,7 +54,7 @@ void Feed::init_(snakehead::Iterator<snakehead::Int>* items)
     static constexpr snakehead::Function fn_{"__init__", "builtins_more.py", 52};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->items = snakehead::shaded(items);
+    this->items = snakehead::stored<snakehead::Iterator<snakehead::Int>*>(this, items);
 }
 
 // L55: def drain(self) -> list[int]:

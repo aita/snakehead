@@ -41,8 +41,8 @@ const snakehead::Descriptor Named::descriptor{"Named", nullptr, &Named::gc_type,
 // (the __init__ @dataclass generates)
 void Shape::init_(snakehead::str name, snakehead::Int sides)
 {
-    this->name = snakehead::shaded(name);
-    this->sides = snakehead::shaded(sides);
+    this->name = snakehead::stored<snakehead::str>(this, name);
+    this->sides = sides;
     post_init_();
 }
 
@@ -102,9 +102,9 @@ const snakehead::Descriptor Shape::descriptor{"Shape", &Named::descriptor, &Shap
 // (the __init__ @dataclass generates)
 void Polygon::init_(snakehead::str name, snakehead::Int sides, snakehead::str color)
 {
-    this->name = snakehead::shaded(name);
-    this->sides = snakehead::shaded(sides);
-    this->color = snakehead::shaded(color);
+    this->name = snakehead::stored<snakehead::str>(this, name);
+    this->sides = sides;
+    this->color = snakehead::stored<snakehead::str>(this, color);
     post_init_();
 }
 
@@ -142,9 +142,9 @@ const snakehead::Descriptor Polygon::descriptor{"Polygon", &Shape::descriptor, &
 void Square::init_(snakehead::str name, snakehead::Int sides, snakehead::str color, double size,
                    double scale)
 {
-    this->name = snakehead::shaded(name);
-    this->sides = snakehead::shaded(sides);
-    this->color = snakehead::shaded(color);
+    this->name = snakehead::stored<snakehead::str>(this, name);
+    this->sides = sides;
+    this->color = snakehead::stored<snakehead::str>(this, color);
     this->size = size;
     post_init_(scale);
 }
@@ -194,10 +194,10 @@ const snakehead::Descriptor Square::descriptor{"Square", &Polygon::descriptor, &
 void Tagged::init_(snakehead::str name, snakehead::Int sides, snakehead::list<snakehead::str> tags,
                    snakehead::Int hidden)
 {
-    this->name = snakehead::shaded(name);
-    this->sides = snakehead::shaded(sides);
-    this->tags = snakehead::shaded(tags);
-    this->hidden = snakehead::shaded(hidden);
+    this->name = snakehead::stored<snakehead::str>(this, name);
+    this->sides = sides;
+    this->tags = snakehead::stored<snakehead::list<snakehead::str>>(this, tags);
+    this->hidden = hidden;
     post_init_();
 }
 
@@ -234,9 +234,9 @@ const snakehead::Descriptor Tagged::descriptor{"Tagged", &Shape::descriptor, &Ta
 // (the __init__ @dataclass generates)
 void Labeled::init_(snakehead::str name, snakehead::Int sides, snakehead::str label)
 {
-    this->name = snakehead::shaded(name);
-    this->sides = snakehead::shaded(sides);
-    this->label = snakehead::shaded(label);
+    this->name = snakehead::stored<snakehead::str>(this, name);
+    this->sides = sides;
+    this->label = snakehead::stored<snakehead::str>(this, label);
     post_init_();
 }
 

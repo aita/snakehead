@@ -89,7 +89,7 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "exception_context_narrowing.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::snk::exception_context_narrowing::e = snakehead::shaded(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("a"))));
+    ::snk::exception_context_narrowing::e = snakehead::stored_global<snakehead::BaseException*>(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("a"))));
     if (snakehead::exception_context(::snk::exception_context_narrowing::e) != nullptr) {
         // L24: print(repr(e.__context__.__context__))
         snakehead::BaseException* value_1 = snakehead::exception_context(::snk::exception_context_narrowing::e);

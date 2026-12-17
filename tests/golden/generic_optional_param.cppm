@@ -32,7 +32,7 @@ template <class T> void Box<T>::init_(T v)
     static constexpr snakehead::Function fn_{"__init__", "generic_optional_param.py", 6};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->v = snakehead::shaded(v);
+    this->v = snakehead::stored<T>(this, v);
 }
 
 template <class T> void Box<T>::trace_fields(snakehead::Tracer& t) const
@@ -72,7 +72,7 @@ template <class T> void Node<T>::init_(T v, Node<T>* nxt)
     static constexpr snakehead::Function fn_{"__init__", "generic_optional_param.py", 11};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->v = snakehead::shaded(v);
+    this->v = snakehead::stored<T>(this, v);
     this->nxt = nxt;
 }
 

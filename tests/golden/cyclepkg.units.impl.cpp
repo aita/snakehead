@@ -23,7 +23,7 @@ void Unit::init_(snakehead::str name)
     static constexpr snakehead::Function fn_{"__init__", "cyclepkg/units.py", 7};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->name = snakehead::shaded(name);
+    this->name = snakehead::stored<snakehead::str>(this, name);
 }
 
 // L10: def place(self, w: world.World) -> None:

@@ -68,8 +68,8 @@ void snk_h_top()
     SNK_ENTER();
     ::snk::alias_beside_module_var::scale = 2.0;
     ::snk::alias_beside_module_var::scale = ::snk::alias_beside_module_var::scale * 1.5;
-    ::snk::alias_beside_module_var::history = snakehead::shaded(snakehead::list<std::pair<double,
-                                                                double>>());
+    ::snk::alias_beside_module_var::history = snakehead::stored_global<snakehead::list<std::pair<double, double>>>(snakehead::list<std::pair<double,
+                                                                                                                   double>>());
 }
 
 // The module's initialisation (alias_beside_module_var.py's top): it runs once, at the first import of the module (again after one that raised).

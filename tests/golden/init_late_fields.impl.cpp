@@ -44,7 +44,7 @@ void Base::init_(snakehead::list<Base*> seen, bool fail)
     static constexpr snakehead::Function fn_{"__init__", "init_late_fields.py", 19};
     SNK_FRAME(void);
     SNK_ENTER();
-    name = snakehead::shaded("base");
+    name = snakehead::stored<snakehead::str>(this, "base");
     seen.append(this);
     describe();
     SNK_CHECK(22);
@@ -88,7 +88,7 @@ void Child::init_(snakehead::list<Base*> seen, bool fail)
     // L35: self.items: list[int] = [self.late]
     SNK_REQUIRE(snakehead::field_set_ok(this, &Child::fields_set_, 0, "late"), 35);
     snakehead::set_field(this, &Child::items, &Child::fields_set_,
-                         1) = snakehead::shaded(snakehead::list<snakehead::Int>{snakehead::get_field(this, &Child::late, &Child::fields_set_, 0, "late")});
+                         1) = snakehead::stored<snakehead::list<snakehead::Int>>(this, snakehead::list<snakehead::Int>{snakehead::get_field(this, &Child::late, &Child::fields_set_, 0, "late")});
 }
 
 // L37: def describe(self) -> None:
@@ -109,7 +109,7 @@ void Child::grow(snakehead::Int k)
     SNK_ENTER();
     snakehead::set_field(this, &Child::late, &Child::fields_set_, 0) = snakehead::shaded(k);
     snakehead::set_field(this, &Child::items, &Child::fields_set_,
-                         1) = snakehead::shaded(snakehead::list<snakehead::Int>{k});
+                         1) = snakehead::stored<snakehead::list<snakehead::Int>>(this, snakehead::list<snakehead::Int>{k});
 }
 
 void Child::trace_fields(snakehead::Tracer& t) const
@@ -276,12 +276,9 @@ void main()
     Base* q = seen[2];
     if (snakehead::is<Child>(q)) {
         snakehead::set_field(static_cast<Child*>(q), &Child::items, &Child::fields_set_,
-                             1) = snakehead::shaded(snakehead::list<snakehead::Int>{4, 2});
-        // L91: print(q.items)
-        Child* value_5 = static_cast<Child*>(q);
-        SNK_REQUIRE(snakehead::field_set_ok(value_5, &Child::fields_set_, 1, "items"), 91);
-        snakehead::print(snakehead::get_field(value_5, &Child::items, &Child::fields_set_, 1,
-                                              "items"));
+                             1) = snakehead::stored<snakehead::list<snakehead::Int>>(static_cast<Child*>(q), snakehead::list<snakehead::Int>{4, 2});
+        snakehead::print(snakehead::get_field(static_cast<Child*>(q), &Child::items,
+                                              &Child::fields_set_, 1, "items"));
     }
     Shortened* o = snakehead::init(snakehead::make<Shortened>(), seen, false);
     SNK_CHECK(92);

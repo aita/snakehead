@@ -28,7 +28,7 @@ void Shape::init_(snakehead::str name)
     static constexpr snakehead::Function fn_{"__init__", "rtti.py", 12};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->name = snakehead::shaded(name);
+    this->name = snakehead::stored<snakehead::str>(this, name);
 }
 
 // L15: def area(self) -> float:
@@ -197,7 +197,7 @@ const snakehead::Descriptor Movie::descriptor{"Movie", nullptr, &Movie::gc_type,
 // (the __init__ @dataclass generates)
 void Unit::init_(snakehead::str name)
 {
-    this->name = snakehead::shaded(name);
+    this->name = snakehead::stored<snakehead::str>(this, name);
 }
 
 // (the __repr__ @dataclass generates)
@@ -234,8 +234,8 @@ const snakehead::Descriptor Unit::descriptor{"Unit", nullptr, &Unit::gc_type, "_
 // (the __init__ @dataclass generates)
 void Tank::init_(snakehead::str name, snakehead::Int armor)
 {
-    this->name = snakehead::shaded(name);
-    this->armor = snakehead::shaded(armor);
+    this->name = snakehead::stored<snakehead::str>(this, name);
+    this->armor = armor;
 }
 
 // (the __repr__ @dataclass generates)

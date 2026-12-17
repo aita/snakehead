@@ -23,7 +23,7 @@ void Node::init_(snakehead::Int value, Tree* tree, snakehead::list<Node*> childr
 {
     this->value = snakehead::shaded(value);
     this->tree = tree;
-    this->children = snakehead::shaded(children);
+    this->children = snakehead::stored<snakehead::list<Node*>>(this, children);
 }
 
 void Node::trace_fields(snakehead::Tracer& t) const

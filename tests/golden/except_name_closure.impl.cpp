@@ -53,7 +53,7 @@ snakehead::fn<snakehead::str()> ret_closure()
         },
         snakehead::except<snakehead::KeyError>([&](snakehead::KeyError* e_value) {
             SNK_FRAME(void);
-            e->value = snakehead::shaded(e_value);
+            e->value = snakehead::stored<snakehead::KeyError*>(e, e_value);
             snk_h_clause_e->value = true;
             snakehead::try_(
                 [&] {
@@ -117,7 +117,7 @@ snakehead::list<snakehead::str> lam()
                 },
                 snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e_value) {
                     SNK_FRAME(void);
-                    e->value = snakehead::shaded(e_value);
+                    e->value = snakehead::stored<snakehead::ValueError*>(e, e_value);
                     snk_h_clause_e->value = true;
                     snakehead::try_(
                         [&] {
@@ -190,7 +190,7 @@ snakehead::str direct()
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e_value) {
             SNK_FRAME(void);
-            e->value = snakehead::shaded(e_value);
+            e->value = snakehead::stored<snakehead::ValueError*>(e, e_value);
             snk_h_clause_e->value = true;
             snakehead::try_(
                 [&] {
@@ -220,7 +220,7 @@ void snk_h_top()
     // L44: g = ret_closure()
     snakehead::fn<snakehead::str()> ret_closure_1 = ::snk::except_name_closure::ret_closure();
     SNK_CHECK(44);
-    ::snk::except_name_closure::g = snakehead::shaded(ret_closure_1);
+    ::snk::except_name_closure::g = snakehead::stored_global<snakehead::fn<snakehead::str()>>(ret_closure_1);
     SNK_CHECK(44);
     snakehead::try_(
         [&] {

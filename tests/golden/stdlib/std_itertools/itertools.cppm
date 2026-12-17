@@ -3197,7 +3197,8 @@ template <class T> bool GroupBy_Zugroups<T>::snk_h_step(std::pair<T, snakehead::
                     return false;
                 }
             }
-            self->tgtkey = snakehead::shaded(snakehead::list<T>{self->currkey[0]});
+            self->tgtkey = snakehead::stored<snakehead::list<T>>(self,
+                                                                 snakehead::list<T>{self->currkey[0]});
             self->same = true;
             // L250: yield (self.currkey[0], self.grouper(self.id))
             tmp_1 = self->currkey[0];
@@ -3334,7 +3335,7 @@ template <class T> bool GroupBy_Zugrouper<T>::snk_h_step(T& out)
                 return false;
             }
             v = self->value[0];
-            self->value = snakehead::shaded(snakehead::list<T>());
+            self->value = snakehead::stored<snakehead::list<T>>(self, snakehead::list<T>());
             // L261: yield v
             out = v;
             state = 1;
@@ -3502,11 +3503,11 @@ namespace snk::itertools {
 // L216: def __init__(self, it: Iterator[T], key: Callable[[T], T] | None) -> None:
 template <class T> void GroupBy_<T>::init_(snakehead::Iterator<T>* it, snakehead::fn<T(T)> key)
 {
-    this->it = snakehead::shaded(it);
-    this->key = snakehead::shaded(key);
-    value = snakehead::shaded(snakehead::list<T>());
-    currkey = snakehead::shaded(snakehead::list<T>());
-    tgtkey = snakehead::shaded(snakehead::list<T>());
+    this->it = snakehead::stored<snakehead::Iterator<T>*>(this, it);
+    this->key = snakehead::stored<snakehead::fn<T(T)>>(this, key);
+    value = snakehead::stored<snakehead::list<T>>(this, snakehead::list<T>());
+    currkey = snakehead::stored<snakehead::list<T>>(this, snakehead::list<T>());
+    tgtkey = snakehead::stored<snakehead::list<T>>(this, snakehead::list<T>());
     same = false;
     id = 0;
 }
@@ -3520,7 +3521,7 @@ template <class T> bool GroupBy_<T>::advance()
     if (snakehead::len(got) == 0) {
         return false;
     }
-    value = snakehead::shaded(got);
+    value = snakehead::stored<snakehead::list<T>>(this, got);
     snakehead::fn<T(T)> k = key;
     // L233: self.currkey = [got[0] if k is None else k(got[0])]
     T value_1;
@@ -3531,7 +3532,7 @@ template <class T> bool GroupBy_<T>::advance()
         SNK_CHECK(233);
         value_1 = result_1;
     }
-    currkey = snakehead::shaded(snakehead::list<T>{value_1});
+    currkey = snakehead::stored<snakehead::list<T>>(this, snakehead::list<T>{value_1});
     same = false;
     return true;
 }
@@ -3559,8 +3560,8 @@ template <class T> snakehead::Iterator<T>* GroupBy_<T>::grouper(snakehead::Int i
 // L409: def __init__(self, it: Iterator[T]) -> None:
 template <class T> void TeeData_<T>::init_(snakehead::Iterator<T>* it)
 {
-    this->it = snakehead::shaded(it);
-    values = snakehead::shaded(snakehead::list<T>());
+    this->it = snakehead::stored<snakehead::Iterator<T>*>(this, it);
+    values = snakehead::stored<snakehead::list<T>>(this, snakehead::list<T>());
     done = false;
 }
 

@@ -113,12 +113,12 @@ template <class T> void Box<T>::init_(T item)
     static constexpr snakehead::Function fn_{"__init__", "init_dispatch_more.py", 45};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->item = snakehead::shaded(item);
-    text = snakehead::shaded("");
+    this->item = snakehead::stored<T>(this, item);
+    text = snakehead::stored<snakehead::str>(this, "");
     // L48: self.text = self.show()
     snakehead::str show_1 = show();
     SNK_CHECK(48);
-    text = snakehead::shaded(show_1);
+    text = snakehead::stored<snakehead::str>(this, show_1);
 }
 
 // L50: def show(self) -> str:
@@ -182,7 +182,7 @@ template <class T> void GBox<T>::init_(T item)
     static constexpr snakehead::Function fn_{"__init__", "init_dispatch_more.py", 64};
     SNK_FRAME(void);
     SNK_ENTER();
-    items = snakehead::shaded(snakehead::list<T>{item, item});
+    items = snakehead::stored<snakehead::list<T>>(this, snakehead::list<T>{item, item});
     Labelled::init_();
     SNK_CHECK(66);
 }

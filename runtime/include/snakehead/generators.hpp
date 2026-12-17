@@ -411,7 +411,7 @@ namespace detail {
 inline StopIteration* stop_iteration(Object* args)
 {
     StopIteration* s = make<StopIteration>();
-    s->args_ = shaded(args);
+    s->args_ = stored(s, args);
     return s;
 }
 }  // namespace detail

@@ -32,7 +32,7 @@ void Board::reset()
     SNK_FRAME(void);
     SNK_ENTER();
     ::snk::score::SCORE = 0;
-    ::snk::score::HISTORY = snakehead::shaded(snakehead::list<snakehead::Int>{0});
+    ::snk::score::HISTORY = snakehead::stored_global<snakehead::list<snakehead::Int>>(snakehead::list<snakehead::Int>{0});
 }
 
 ticker::ticker(snakehead::Int n) : n(n) {}
@@ -137,7 +137,7 @@ void rename(snakehead::str s)
     static constexpr snakehead::Function fn_{"rename", "score.py", 16};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::snk::score::NAME = snakehead::shaded(s);
+    ::snk::score::NAME = snakehead::stored_global<snakehead::str>(s);
 }
 
 void bump_closure_0::operator()()
@@ -170,8 +170,8 @@ void snk_h_top()
     SNK_FRAME(void);
     SNK_ENTER();
     ::snk::score::SCORE = 0;
-    ::snk::score::HISTORY = snakehead::shaded(snakehead::list<snakehead::Int>());
-    ::snk::score::NAME = snakehead::shaded("none");
+    ::snk::score::HISTORY = snakehead::stored_global<snakehead::list<snakehead::Int>>(snakehead::list<snakehead::Int>());
+    ::snk::score::NAME = snakehead::stored_global<snakehead::str>("none");
     ::snk::score::TICKS = 0;
 }
 

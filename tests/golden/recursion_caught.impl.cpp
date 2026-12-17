@@ -500,7 +500,8 @@ void cleanup()
     SNK_ENTER();
     snakehead::Cell<snakehead::fn<snakehead::Int(snakehead::Int)>>* deep = snakehead::make<snakehead::Cell<snakehead::fn<snakehead::Int(snakehead::Int)>>>();
     snakehead::list<snakehead::str> log;
-    deep->value = snakehead::shaded(deep_closure_1{deep, log});
+    deep->value = snakehead::stored<snakehead::fn<snakehead::Int(snakehead::Int)>>(deep,
+                                                                                   deep_closure_1{deep, log});
     snakehead::try_(
         [&] {
             SNK_FRAME(void);

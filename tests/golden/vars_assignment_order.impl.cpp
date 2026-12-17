@@ -117,7 +117,7 @@ void Point::init_(snakehead::Int x)
     snakehead::set_field(this, &Point::x, &Point::fields_set_, 0, &Point::fields_order_,
                          0) = snakehead::shaded(x);
     snakehead::set_field(this, &Point::label, &Point::fields_set_, 1, &Point::fields_order_,
-                         1) = snakehead::shaded("p");
+                         1) = snakehead::stored<snakehead::str>(this, "p");
     snakehead::set_field(this, &Point::y, &Point::fields_set_, 2, &Point::fields_order_, 2) = 0;
 }
 
@@ -388,7 +388,7 @@ void main()
     SNK_CHECK(107);
     snakehead::set_field(b, &Point::y, &Point::fields_set_, 2, &Point::fields_order_, 2) = 7;
     snakehead::set_field(b, &Point::label, &Point::fields_set_, 1, &Point::fields_order_,
-                         1) = snakehead::shaded("late");
+                         1) = snakehead::stored<snakehead::str>(b, "late");
     ::snk::vars_assignment_order::show("Lazy", std::variant<Base*, Point*,
                                        Root*>{std::in_place_index<1>, b});
     SNK_CHECK(110);

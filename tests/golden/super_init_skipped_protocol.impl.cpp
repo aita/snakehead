@@ -42,7 +42,8 @@ void Base::init_(snakehead::str name)
     static constexpr snakehead::Function fn_{"__init__", "super_init_skipped_protocol.py", 21};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::set_field(this, &Base::name, &Base::fields_set_, 0) = snakehead::shaded(name);
+    snakehead::set_field(this, &Base::name, &Base::fields_set_,
+                         0) = snakehead::stored<snakehead::str>(this, name);
     snakehead::set_field(this, &Base::size, &Base::fields_set_, 1) = 3;
 }
 
@@ -92,7 +93,7 @@ void Plain::init_()
     static constexpr snakehead::Function fn_{"__init__", "super_init_skipped_protocol.py", 34};
     SNK_FRAME(void);
     SNK_ENTER();
-    name = snakehead::shaded("plain");
+    name = snakehead::stored<snakehead::str>(this, "plain");
     size = 1;
 }
 
@@ -148,7 +149,8 @@ void Later::init_()
     SNK_ENTER();
     Shown::init_();
     SNK_CHECK(50);
-    snakehead::set_field(this, &Later::name, &Later::fields_set_, 0) = snakehead::shaded("later");
+    snakehead::set_field(this, &Later::name, &Later::fields_set_,
+                         0) = snakehead::stored<snakehead::str>(this, "later");
 }
 
 // L53: def show(self) -> None:
@@ -253,9 +255,7 @@ void main()
     Lazy* lazy_4 = snakehead::init(snakehead::make<Lazy>(), false);
     SNK_CHECK(85);
     Named* b = named_of_obj_2.make(lazy_4);
-    snakehead::proto_set(Named_name_(b)) = snakehead::shaded("via the protocol");
-    // L87: print(b.name, hasattr(late, "size"))
-    SNK_REQUIRE(snakehead::proto_ready(Named_name_(b), "name"), 87);
+    snakehead::proto_set(Named_name_(b)) = snakehead::stored<snakehead::str>(b, "via the protocol");
     snakehead::print(snakehead::proto_get(Named_name_(b), "name"),
                      snakehead::field_is_set(late, &Base::fields_set_, 1));
 }

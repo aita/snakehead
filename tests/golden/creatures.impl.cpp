@@ -24,7 +24,7 @@ void Animal::init_(snakehead::str name)
     static constexpr snakehead::Function fn_{"__init__", "creatures.py", 8};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->name = snakehead::shaded(name);
+    this->name = snakehead::stored<snakehead::str>(this, name);
 }
 
 // L11: def sound(self) -> str:
@@ -111,7 +111,7 @@ const snakehead::Descriptor Puppy::descriptor{"creatures.Puppy", &Dog::descripto
 // (the __init__ @dataclass generates)
 void Tag::init_(snakehead::str label)
 {
-    this->label = snakehead::shaded(label);
+    this->label = snakehead::stored<snakehead::str>(this, label);
 }
 
 // (the __repr__ @dataclass generates)
@@ -148,8 +148,8 @@ const snakehead::Descriptor Tag::descriptor{"creatures.Tag", nullptr, &Tag::gc_t
 // (the __init__ @dataclass generates)
 void Badge::init_(snakehead::str label, snakehead::Int level)
 {
-    this->label = snakehead::shaded(label);
-    this->level = snakehead::shaded(level);
+    this->label = snakehead::stored<snakehead::str>(this, label);
+    this->level = level;
 }
 
 // (the __repr__ @dataclass generates)

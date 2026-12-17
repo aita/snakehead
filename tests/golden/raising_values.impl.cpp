@@ -26,7 +26,7 @@ void Stop::init_(snakehead::str why)
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::set_exception_args(this);
-    this->why = snakehead::shaded(why);
+    this->why = snakehead::stored<snakehead::str>(this, why);
 }
 
 void Stop::trace_fields(snakehead::Tracer& t) const

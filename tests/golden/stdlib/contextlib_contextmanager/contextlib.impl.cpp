@@ -45,7 +45,8 @@ namespace snk::contextlib {
 void GeneratorContextManagerNone_::init_(snakehead::Generator<snakehead::NoneType,
                                          snakehead::NoneType, snakehead::NoneType>* gen)
 {
-    this->gen = snakehead::shaded(gen);
+    this->gen = snakehead::stored<snakehead::Generator<snakehead::NoneType, snakehead::NoneType, snakehead::NoneType>*>(this,
+                                                                                                                        gen);
 }
 
 // L111: def __enter__(self) -> None:

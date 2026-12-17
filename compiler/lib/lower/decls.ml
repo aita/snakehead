@@ -839,7 +839,7 @@ let dc_init_method (c : cls) =
   let set (f : field) =
     let n = Semantic.Names.cpp f.fname in
     let v = dc_value c f.fname in
-    let v = if is_member_field f.fty then v else shaded_store f.fty v in
+    let v = if (not (is_member_field f.fty)) && holds_references f.fty then C.Call (C.Id ("snakehead::stored<" ^ cty f.fty ^ ">"), [ C.Id "this"; v ]) else v in
     (* a field that may be read before it is set (a subclass's __init__ may skip this one):
        its bit set, as every write of it does (Lexpr.field_cpp) *)
     let target = match bit_field c f.fname with

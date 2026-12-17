@@ -64,7 +64,8 @@ const snakehead::Descriptor NullContext_::descriptor{"contextlib._NullContext", 
 // L292: def __init__(self, *exceptions: type[BaseException]) -> None:
 void suppress::init_(snakehead::tuple_of<const snakehead::Descriptor*> exceptions)
 {
-    _exceptions = snakehead::shaded(exceptions);
+    _exceptions = snakehead::stored<snakehead::tuple_of<const snakehead::Descriptor*>>(this,
+                                                                                       exceptions);
 }
 
 // L295: def __enter__(self) -> None:

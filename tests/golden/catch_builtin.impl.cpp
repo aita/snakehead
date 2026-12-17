@@ -36,7 +36,7 @@ void Manager::init_(snakehead::str name, bool swallow)
     static constexpr snakehead::Function fn_{"__init__", "catch_builtin.py", 13};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->name = snakehead::shaded(name);
+    this->name = snakehead::stored<snakehead::str>(this, name);
     this->swallow = swallow;
 }
 

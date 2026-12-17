@@ -46,7 +46,7 @@ const snakehead::Descriptor Move::descriptor{"Move", nullptr, &Move::gc_type, "_
 // (the __init__ @dataclass generates)
 void Say::init_(snakehead::str text)
 {
-    this->text = snakehead::shaded(text);
+    this->text = snakehead::stored<snakehead::str>(this, text);
 }
 
 void Say::trace_fields(snakehead::Tracer& t) const

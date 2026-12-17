@@ -30,10 +30,12 @@ void Node::init_(snakehead::str name)
     static constexpr snakehead::Function fn_{"__init__", "union_features.py", 16};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->name = snakehead::shaded(name);
+    this->name = snakehead::stored<snakehead::str>(this, name);
     next = nullptr;
-    value = snakehead::shaded(std::variant<snakehead::Int, snakehead::str,
-                              std::monostate>{std::in_place_index<2>});
+    value = snakehead::stored<std::variant<snakehead::Int, snakehead::str, std::monostate>>(this,
+                                                                                            std::variant<snakehead::Int,
+                                                                                            snakehead::str,
+                                                                                            std::monostate>{std::in_place_index<2>});
 }
 
 // L21: def describe(self) -> str:
@@ -214,10 +216,14 @@ void main()
     snakehead::str describe_3 = a->describe();
     SNK_CHECK(71);
     snakehead::print(describe_3);
-    a->value = snakehead::shaded(std::variant<snakehead::Int, snakehead::str,
-                                 std::monostate>{std::in_place_index<0>, 41});
-    b->value = snakehead::shaded(std::variant<snakehead::Int, snakehead::str,
-                                 std::monostate>{std::in_place_index<1>, "hi"});
+    a->value = snakehead::stored<std::variant<snakehead::Int, snakehead::str, std::monostate>>(a,
+                                                                                               std::variant<snakehead::Int,
+                                                                                               snakehead::str,
+                                                                                               std::monostate>{std::in_place_index<0>, 41});
+    b->value = snakehead::stored<std::variant<snakehead::Int, snakehead::str, std::monostate>>(b,
+                                                                                               std::variant<snakehead::Int,
+                                                                                               snakehead::str,
+                                                                                               std::monostate>{std::in_place_index<1>, "hi"});
     // L74: print(a.value_text(), b.value_text(), Node("c").value_text())
     snakehead::str value_text_1 = a->value_text();
     SNK_CHECK(74);

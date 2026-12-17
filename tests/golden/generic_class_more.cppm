@@ -39,8 +39,8 @@ struct Pair : snakehead::Object {
 // (the __init__ @dataclass generates)
 template <class A, class B> void Pair<A, B>::init_(A first, B second)
 {
-    this->first = snakehead::shaded(first);
-    this->second = snakehead::shaded(second);
+    this->first = snakehead::stored<A>(this, first);
+    this->second = snakehead::stored<B>(this, second);
 }
 
 // (the __eq__ @dataclass generates)
@@ -93,8 +93,8 @@ struct Point : snakehead::Object {
 // (the __init__ @dataclass generates)
 template <class T> void Point<T>::init_(T x, T y)
 {
-    this->x = snakehead::shaded(x);
-    this->y = snakehead::shaded(y);
+    this->x = snakehead::stored<T>(this, x);
+    this->y = snakehead::stored<T>(this, y);
 }
 
 // (the __repr__ @dataclass generates)
@@ -317,7 +317,7 @@ template <class T> void Box<T>::init_(T item)
     static constexpr snakehead::Function fn_{"__init__", "generic_class_more.py", 52};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->item = snakehead::shaded(item);
+    this->item = snakehead::stored<T>(this, item);
 }
 
 // L55: def getter(self) -> Callable[[], T]:

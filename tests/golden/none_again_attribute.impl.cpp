@@ -23,7 +23,7 @@ void Item::init_(snakehead::str name)
     static constexpr snakehead::Function fn_{"__init__", "none_again_attribute.py", 7};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->name = snakehead::shaded(name);
+    this->name = snakehead::stored<snakehead::str>(this, name);
 }
 
 // L10: def describe(self) -> str:
@@ -142,10 +142,8 @@ void main()
         SNK_CHECK(41);
         snakehead::try_(
             [&] {
-                SNK_FRAME(void);
-                // L43: h.item.name = "d"
-                SNK_REQUIRE(snakehead::not_none_store_ok(h->item, "name"), 43);
-                snakehead::not_none(h->item)->name = snakehead::shaded("d");
+                snakehead::not_none_store(h->item,
+                                          "name")->name = snakehead::stored<snakehead::str>(snakehead::not_none_store(h->item, "name"), "d");
             },
             snakehead::except<snakehead::AttributeError>([&](snakehead::AttributeError* e) {
                 snakehead::print("AttributeError:", snakehead::exception_str(e));

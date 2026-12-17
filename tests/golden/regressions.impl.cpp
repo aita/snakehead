@@ -227,7 +227,7 @@ void Relay::init_(snakehead::fn<snakehead::Int(snakehead::Int)> cb, snakehead::I
     static constexpr snakehead::Function fn_{"__init__", "regressions.py", 212};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->cb = snakehead::shaded(cb);
+    this->cb = snakehead::stored<snakehead::fn<snakehead::Int(snakehead::Int)>>(this, cb);
     // L215: self.y = cb(int(f32(v)))
     double value_1 = snakehead::to_float(v);
     float rounded_1 = static_cast<float>(value_1);

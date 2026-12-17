@@ -25,7 +25,7 @@ namespace snk::overloads {
 // (the __init__ @dataclass generates)
 void Box::init_(snakehead::str label)
 {
-    this->label = snakehead::shaded(label);
+    this->label = snakehead::stored<snakehead::str>(this, label);
 }
 
 // (the __repr__ @dataclass generates)

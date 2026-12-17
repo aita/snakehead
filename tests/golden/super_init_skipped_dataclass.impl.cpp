@@ -28,8 +28,9 @@ namespace snk::super_init_skipped_dataclass {
 void Pair::init_(snakehead::Int x, snakehead::str y)
 {
     this->fields_order_.mark_each({0, 1});
-    snakehead::set_field(this, &Pair::x, &Pair::fields_set_, 0) = snakehead::shaded(x);
-    snakehead::set_field(this, &Pair::y, &Pair::fields_set_, 1) = snakehead::shaded(y);
+    snakehead::set_field(this, &Pair::x, &Pair::fields_set_, 0) = x;
+    snakehead::set_field(this, &Pair::y, &Pair::fields_set_,
+                         1) = snakehead::stored<snakehead::str>(this, y);
 }
 
 // (the __repr__ @dataclass generates)
@@ -149,7 +150,7 @@ void main()
     SNK_CHECK(40);
     snakehead::print(snk_u, snk_u_1, names_1);
     snakehead::set_field(c, &Pair::y, &Pair::fields_set_, 1, &Pair::fields_order_,
-                         1) = snakehead::shaded("b");
+                         1) = snakehead::stored<snakehead::str>(c, "b");
     snakehead::set_field(c, &Pair::x, &Pair::fields_set_, 0, &Pair::fields_order_, 0) = 1;
     // L43: print(c, c == a, names(c))
     bool snk_h_print_arg1_43_4 = c->eq_(a);
@@ -160,7 +161,7 @@ void main()
     Pair* d = snakehead::init(snakehead::make<Maybe>(), false);
     SNK_CHECK(44);
     snakehead::set_field(d, &Pair::y, &Pair::fields_set_, 1, &Pair::fields_order_,
-                         1) = snakehead::shaded("z");
+                         1) = snakehead::stored<snakehead::str>(d, "z");
     // L46: print(names(d))
     snakehead::list<snakehead::str> names_2 = ::snk::super_init_skipped_dataclass::names(d);
     SNK_CHECK(46);

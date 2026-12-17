@@ -246,15 +246,15 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "hunt_accepts.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::snk::hunt_accepts::late = snakehead::shaded(snakehead::list<snakehead::fn<snakehead::Int()>>());
+    ::snk::hunt_accepts::late = snakehead::stored_global<snakehead::list<snakehead::fn<snakehead::Int()>>>(snakehead::list<snakehead::fn<snakehead::Int()>>());
     for (std::int64_t n_value = 0; n_value < 3; n_value++) {
         ::snk::hunt_accepts::n = snakehead::shaded(n_value);
         ::snk::hunt_accepts::snk_h_set_n = true;
         ::snk::hunt_accepts::late.append(lambda_closure_0{});
     }
-    ::snk::hunt_accepts::shapes = snakehead::shaded(snakehead::list<Shape*>{snakehead::make<Square>(),
-                                                                            snakehead::make<Circle>(),
-                                                                            snakehead::make<Square>()});
+    ::snk::hunt_accepts::shapes = snakehead::stored_global<snakehead::list<Shape*>>(snakehead::list<Shape*>{snakehead::make<Square>(),
+                                                                                                            snakehead::make<Circle>(),
+                                                                                                            snakehead::make<Square>()});
     // L73: print([s.area() for s in shapes])
     snakehead::list<double> snk_h_comp_73_6;
     for (Shape* snk_h_v_s_73_6 : ::snk::hunt_accepts::shapes) {
@@ -265,27 +265,29 @@ void snk_h_top()
         snk_h_comp_73_6.append(area_1);
     }
     snakehead::print(snk_h_comp_73_6);
-    ::snk::hunt_accepts::maybe = snakehead::shaded(snakehead::list<Shape*>{snakehead::make<Square>(),
-                                                                           nullptr,
-                                                                           snakehead::make<Circle>()});
+    ::snk::hunt_accepts::maybe = snakehead::stored_global<snakehead::list<Shape*>>(snakehead::list<Shape*>{snakehead::make<Square>(),
+                                                                                                           nullptr,
+                                                                                                           snakehead::make<Circle>()});
     snakehead::print(snakehead::len(::snk::hunt_accepts::maybe),
                      ::snk::hunt_accepts::maybe[1] == nullptr);
-    ::snk::hunt_accepts::none_first = snakehead::shaded(snakehead::list<Square*>{nullptr,
-                                                                                 snakehead::make<Square>()});
+    ::snk::hunt_accepts::none_first = snakehead::stored_global<snakehead::list<Square*>>(snakehead::list<Square*>{nullptr,
+                                                                                                                  snakehead::make<Square>()});
     snakehead::print(snakehead::len(::snk::hunt_accepts::none_first),
                      ::snk::hunt_accepts::none_first[0] == nullptr);
-    ::snk::hunt_accepts::mixed = snakehead::shaded(snakehead::list<double>{1.0, 2.5, 3.0});
+    ::snk::hunt_accepts::mixed = snakehead::stored_global<snakehead::list<double>>(snakehead::list<double>{1.0,
+                                                                                                           2.5,
+                                                                                                           3.0});
     snakehead::print(snakehead::list_fsum(::snk::hunt_accepts::mixed, 0.0),
                      ::snk::hunt_accepts::mixed[1]);
     // L80: g: Callable[[], int] = scaled
     snakehead::fn<snakehead::Int(snakehead::Int)> snk_h_shorter_fn_80_23 = ::snk::hunt_accepts::scaled;
     snakehead::fn<snakehead::Int()> snk_h_shorter_value_80_23 = lambda_closure_1{snk_h_shorter_fn_80_23};
-    ::snk::hunt_accepts::g = snakehead::shaded(snk_h_shorter_value_80_23);
+    ::snk::hunt_accepts::g = snakehead::stored_global<snakehead::fn<snakehead::Int()>>(snk_h_shorter_value_80_23);
     // L81: h: Callable[[int], int] = add
     snakehead::fn<snakehead::Int(snakehead::Int,
                                  snakehead::Int)> snk_h_shorter_fn_81_26 = ::snk::hunt_accepts::add;
     snakehead::fn<snakehead::Int(snakehead::Int)> snk_h_shorter_value_81_26 = lambda_closure_2{snk_h_shorter_fn_81_26};
-    ::snk::hunt_accepts::h = snakehead::shaded(snk_h_shorter_value_81_26);
+    ::snk::hunt_accepts::h = snakehead::stored_global<snakehead::fn<snakehead::Int(snakehead::Int)>>(snk_h_shorter_value_81_26);
     // L82: print(g(), h(1), [f() for f in makers()])
     snakehead::Int result_1 = ::snk::hunt_accepts::g();
     SNK_CHECK(82);

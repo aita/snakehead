@@ -139,9 +139,9 @@ const snakehead::Descriptor NoInit::descriptor{"NoInit", nullptr, &NoInit::gc_ty
 // (the __init__ @dataclass generates)
 void P::init_(snakehead::Int snk_u_eq_, snakehead::Int snk_u_hash_, snakehead::str snk_u_lt_)
 {
-    this->snk_u_eq_ = snakehead::shaded(snk_u_eq_);
-    this->snk_u_hash_ = snakehead::shaded(snk_u_hash_);
-    this->snk_u_lt_ = snakehead::shaded(snk_u_lt_);
+    this->snk_u_eq_ = snk_u_eq_;
+    this->snk_u_hash_ = snk_u_hash_;
+    this->snk_u_lt_ = snakehead::stored<snakehead::str>(this, snk_u_lt_);
 }
 
 // (the __repr__ @dataclass generates)

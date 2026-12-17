@@ -25,7 +25,7 @@ void Shape::init_(snakehead::str name)
     static constexpr snakehead::Function fn_{"__init__", "any_structural.py", 10};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->name = snakehead::shaded(name);
+    this->name = snakehead::stored<snakehead::str>(this, name);
 }
 
 void Shape::trace_fields(snakehead::Tracer& t) const
@@ -93,9 +93,9 @@ const snakehead::Descriptor Square::descriptor{"Square", &Polygon::descriptor, &
 void Version::init_(snakehead::Int major, snakehead::Int minor,
                     snakehead::list<snakehead::str> tags)
 {
-    this->major = snakehead::shaded(major);
-    this->minor = snakehead::shaded(minor);
-    this->tags = snakehead::shaded(tags);
+    this->major = major;
+    this->minor = minor;
+    this->tags = snakehead::stored<snakehead::list<snakehead::str>>(this, tags);
 }
 
 // (the __eq__ @dataclass generates)
@@ -123,10 +123,10 @@ const snakehead::Descriptor Version::descriptor{"Version", nullptr, &Version::gc
 void Release::init_(snakehead::Int major, snakehead::Int minor,
                     snakehead::list<snakehead::str> tags, snakehead::str title)
 {
-    this->major = snakehead::shaded(major);
-    this->minor = snakehead::shaded(minor);
-    this->tags = snakehead::shaded(tags);
-    this->title = snakehead::shaded(title);
+    this->major = major;
+    this->minor = minor;
+    this->tags = snakehead::stored<snakehead::list<snakehead::str>>(this, tags);
+    this->title = snakehead::stored<snakehead::str>(this, title);
 }
 
 // (the __eq__ @dataclass generates)
@@ -155,8 +155,8 @@ const snakehead::Descriptor Release::descriptor{"Release", &Version::descriptor,
 // (the __init__ @dataclass generates)
 void Span::init_(snakehead::str label, snakehead::list<snakehead::Int> parts)
 {
-    this->label = snakehead::shaded(label);
-    this->parts = snakehead::shaded(parts);
+    this->label = snakehead::stored<snakehead::str>(this, label);
+    this->parts = snakehead::stored<snakehead::list<snakehead::Int>>(this, parts);
 }
 
 void Span::trace_fields(snakehead::Tracer& t) const

@@ -6,66 +6,66 @@ file union_operations.cppm union_operations.py
 148 25 class Counter:
 file union_operations.impl.cpp union_operations.py
 0 90 main()
-g 33
-53 20 def __init__(self, name: str, next: "Node | None") -> None:
-58 21 self.name = name
-59 22 self.next = next
-f 54 60 20 __init__
-76 26 def __init__(self) -> None:
-81 27 self.count: int | None = None
-82 28 self.label: int | str = 0
-84 29 self.head: Node | None = None
-f 77 85 26 __init__
-88 31 def bump(self) -> None:
-93 32 if self.count is None:
-94 33 self.count = 0
-98 34 self.count += 1
-103 35 self.count *= 2
-f 89 107 31 bump
-110 37 def relabel(self) -> None:
-115 38 if isinstance(self.label, str):
-117 39 self.label += "!"
-123 41 self.label += 10
-f 111 128 37 relabel
-131 43 def drop_first(self) -> str:
-136 44 if self.head is not None:
-138 45 name = self.head.name
-141 46 self.head = self.head.next
-143 47 return name
-145 48 return "-"
-f 132 146 43 drop_first
-163 51 def same(a: int | str, b: int | str) -> bool:
-169 52 return a == b
-f 165 170 51 same
-173 55 def describe(k: int | str | None) -> str:
-178 56 if k == None:   # noqa: E711
-179 57 return "none"
-181 58 if k == 0 or k == "zero":
-184 59 return "zero"
-186 60 if k != 1:
-188 61 return "other"
-190 62 return "one"
-f 174 191 55 describe
-194 65 def main() -> None:
-200 66 print(same(1, 1), same(1, "1"), same("a", "a"), same("a", "b"), same(2, 3))
-226 67 keys: list[int | str | None] = [None, 0, "zero", 1, "1", 5]
-245 68 print([describe(k) for k in keys])
-254 69 shade: Color | int = Color.RED
-256 70 print(shade == Color.RED, shade == Color.BLUE, shade == 1)
-261 71 flag: bool | str = True
-263 72 print(flag == True, flag == "True", flag != "x")   # noqa: E712
-266 73 c = Counter()
-268 74 c.bump()
-270 75 c.bump()
-272 76 print(c.count)
-273 77 c.relabel()
-275 78 print(c.label)
-276 79 c.label = "x"
-278 80 c.relabel()
-280 81 c.relabel()
-283 82 print(c.label)
-287 83 c.head = Node("a", Node("b", None))
-293 84 print(c.drop_first(), c.drop_first(), c.drop_first())
-300 85 a = Tagged(1, [1, "x"])
-304 86 print(a == Tagged(1, [1, "x"]), a == Tagged("1", [1, "x"]), a == Tagged(1, ["1", "x"]), a != Tagged(None, []))
-f 195 308 65 main
+g 35
+55 20 def __init__(self, name: str, next: "Node | None") -> None:
+60 21 self.name = name
+61 22 self.next = next
+f 56 62 20 __init__
+78 26 def __init__(self) -> None:
+83 27 self.count: int | None = None
+84 28 self.label: int | str = 0
+87 29 self.head: Node | None = None
+f 79 88 26 __init__
+91 31 def bump(self) -> None:
+96 32 if self.count is None:
+97 33 self.count = 0
+99 34 self.count += 1
+101 35 self.count *= 2
+f 92 103 31 bump
+106 37 def relabel(self) -> None:
+111 38 if isinstance(self.label, str):
+112 39 self.label += "!"
+116 41 self.label += 10
+f 107 120 37 relabel
+123 43 def drop_first(self) -> str:
+128 44 if self.head is not None:
+129 45 name = self.head.name
+130 46 self.head = self.head.next
+131 47 return name
+133 48 return "-"
+f 124 134 43 drop_first
+151 51 def same(a: int | str, b: int | str) -> bool:
+157 52 return a == b
+f 153 158 51 same
+161 55 def describe(k: int | str | None) -> str:
+166 56 if k == None:   # noqa: E711
+167 57 return "none"
+169 58 if k == 0 or k == "zero":
+172 59 return "zero"
+174 60 if k != 1:
+176 61 return "other"
+178 62 return "one"
+f 162 179 55 describe
+182 65 def main() -> None:
+188 66 print(same(1, 1), same(1, "1"), same("a", "a"), same("a", "b"), same(2, 3))
+214 67 keys: list[int | str | None] = [None, 0, "zero", 1, "1", 5]
+233 68 print([describe(k) for k in keys])
+242 69 shade: Color | int = Color.RED
+244 70 print(shade == Color.RED, shade == Color.BLUE, shade == 1)
+249 71 flag: bool | str = True
+251 72 print(flag == True, flag == "True", flag != "x")   # noqa: E712
+254 73 c = Counter()
+256 74 c.bump()
+258 75 c.bump()
+260 76 print(c.count)
+261 77 c.relabel()
+263 78 print(c.label)
+264 79 c.label = "x"
+267 80 c.relabel()
+269 81 c.relabel()
+271 82 print(c.label)
+274 83 c.head = Node("a", Node("b", None))
+280 84 print(c.drop_first(), c.drop_first(), c.drop_first())
+287 85 a = Tagged(1, [1, "x"])
+291 86 print(a == Tagged(1, [1, "x"]), a == Tagged("1", [1, "x"]), a == Tagged(1, ["1", "x"]), a != Tagged(None, []))
+f 183 295 65 main

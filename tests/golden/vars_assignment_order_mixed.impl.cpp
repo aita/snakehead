@@ -32,7 +32,7 @@ void Root::init_()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::set_field(this, &Root::tag, &Root::fields_set_, 0, &Root::fields_order_,
-                         0) = snakehead::shaded("r");
+                         0) = snakehead::stored<snakehead::str>(this, "r");
     ping();
     SNK_CHECK(18);
 }

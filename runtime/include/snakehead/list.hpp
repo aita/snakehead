@@ -167,12 +167,12 @@ public:
             i += n;
         if (static_cast<std::uint64_t>(i) >= static_cast<std::uint64_t>(n)) [[unlikely]]
             fault_store_index(index.value(), n);
-        Slot::get(o_->items[static_cast<std::size_t>(i)]) = shaded(std::move(value));
+        Slot::get(o_->items[static_cast<std::size_t>(i)]) = stored(o_, std::move(value));
     }
 
     T unchecked(std::int64_t i) const { return Slot::get(o_->items[static_cast<std::size_t>(i)]); }
     // xs[i] = v for an index proven in range
-    void set_unchecked(std::int64_t i, T value) const { Slot::get(o_->items[static_cast<std::size_t>(i)]) = shaded(std::move(value)); }
+    void set_unchecked(std::int64_t i, T value) const { Slot::get(o_->items[static_cast<std::size_t>(i)]) = stored(o_, std::move(value)); }
     void append(T value) const { o_->items.push_back(shaded(value)); }
 
     // x in xs (heap objects by identity, which is what a class without __eq__ has)

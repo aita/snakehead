@@ -15,6 +15,9 @@
 #define SNAKEHEAD_GC_REF_HPP
 
 #include "gc.hpp"
+#if defined(SNAKEHEAD_GC_STORE_ENTRY)
+#include "shared.hpp"
+#endif
 
 namespace snakehead::gc {
 
@@ -28,6 +31,9 @@ public:
 
     Ref &operator=(T *p) noexcept
     {
+#if defined(SNAKEHEAD_GC_STORE_ENTRY)
+        publish_at(this, p);  /* T7's store entry (shared.hpp) */
+#endif
         p_ = p;
         shade(p);
         return *this;

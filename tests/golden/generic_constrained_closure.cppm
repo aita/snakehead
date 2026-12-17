@@ -122,7 +122,7 @@ template <class T> void Box<T>::init_(T x)
     static constexpr snakehead::Function fn_{"__init__", "generic_constrained_closure.py", 34};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->x = snakehead::shaded(x);
+    this->x = snakehead::stored<T>(this, x);
 }
 
 template <class T> void Box<T>::trace_fields(snakehead::Tracer& t) const

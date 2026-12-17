@@ -26,8 +26,8 @@ void Shape::init_(snakehead::str name, snakehead::Int sides)
     static constexpr snakehead::Function fn_{"__init__", "objects.py", 10};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->name = snakehead::shaded(name);
-    this->sides = snakehead::shaded(sides);
+    this->name = snakehead::stored<snakehead::str>(this, name);
+    this->sides = sides;
 }
 
 // L14: def describe(self) -> str:
@@ -100,7 +100,7 @@ void Labelled::init_(double size, snakehead::str label)
     SNK_ENTER();
     Square::init_(size);
     SNK_CHECK(29);
-    this->label = snakehead::shaded(label);
+    this->label = snakehead::stored<snakehead::str>(this, label);
 }
 
 // L32: def __str__(self) -> str:
@@ -226,8 +226,8 @@ const snakehead::Descriptor Segment::descriptor{"Segment", nullptr, &Segment::gc
 // (the __init__ @dataclass generates)
 void Team::init_(snakehead::list<Point*> members, std::pair<snakehead::Int, snakehead::str> tag)
 {
-    this->members = snakehead::shaded(members);
-    this->tag = snakehead::shaded(tag);
+    this->members = snakehead::stored<snakehead::list<Point*>>(this, members);
+    this->tag = snakehead::stored<std::pair<snakehead::Int, snakehead::str>>(this, tag);
 }
 
 // (the __repr__ @dataclass generates)

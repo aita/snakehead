@@ -22,9 +22,9 @@ namespace snk::class_features {
 // (the __init__ @dataclass generates)
 void Item::init_(snakehead::str name, snakehead::list<snakehead::str> tags, snakehead::Int qty)
 {
-    this->name = snakehead::shaded(name);
-    this->tags = snakehead::shaded(tags);
-    this->qty = snakehead::shaded(qty);
+    this->name = snakehead::stored<snakehead::str>(this, name);
+    this->tags = snakehead::stored<snakehead::list<snakehead::str>>(this, tags);
+    this->qty = qty;
     post_init_();
 }
 
@@ -54,7 +54,7 @@ void Item::post_init_()
     static constexpr snakehead::Function fn_{"__post_init__", "class_features.py", 14};
     SNK_FRAME(void);
     SNK_ENTER();
-    name = snakehead::shaded(name.strip().lower());
+    name = snakehead::stored<snakehead::str>(this, name.strip().lower());
     if (qty < 1) {
         qty = 1;
     }
@@ -78,8 +78,8 @@ const snakehead::Descriptor Item::descriptor{"Item", nullptr, &Item::gc_type, "_
 void Bag::init_(snakehead::list<Item*> items, snakehead::dict<snakehead::str,
                 snakehead::Int> counts, Item* owner)
 {
-    this->items = snakehead::shaded(items);
-    this->counts = snakehead::shaded(counts);
+    this->items = snakehead::stored<snakehead::list<Item*>>(this, items);
+    this->counts = snakehead::stored<snakehead::dict<snakehead::str, snakehead::Int>>(this, counts);
     this->owner = owner;
 }
 
@@ -110,8 +110,8 @@ void Key::init_(snakehead::Int a, snakehead::str b)
     static constexpr snakehead::Function fn_{"__init__", "class_features.py", 28};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->a = snakehead::shaded(a);
-    this->b = snakehead::shaded(b);
+    this->a = a;
+    this->b = snakehead::stored<snakehead::str>(this, b);
 }
 
 // L32: def __eq__(self, other: object) -> bool:

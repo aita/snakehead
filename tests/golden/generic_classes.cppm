@@ -62,8 +62,8 @@ template <class T> void Box<T>::init_(T item)
     static constexpr snakehead::Function fn_{"__init__", "generic_classes.py", 10};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->item = snakehead::shaded(item);
-    history = snakehead::shaded(snakehead::list<T>{item});
+    this->item = snakehead::stored<T>(this, item);
+    history = snakehead::stored<snakehead::list<T>>(this, snakehead::list<T>{item});
 }
 
 // L14: def get(self) -> T:
@@ -81,7 +81,7 @@ template <class T> void Box<T>::put(T item)
     static constexpr snakehead::Function fn_{"put", "generic_classes.py", 17};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->item = snakehead::shaded(item);
+    this->item = snakehead::stored<T>(this, item);
     history.append(item);
 }
 
@@ -153,7 +153,7 @@ template <class T> void Stack<T>::init_()
     static constexpr snakehead::Function fn_{"__init__", "generic_classes.py", 32};
     SNK_FRAME(void);
     SNK_ENTER();
-    items = snakehead::shaded(snakehead::list<T>());
+    items = snakehead::stored<snakehead::list<T>>(this, snakehead::list<T>());
 }
 
 // L35: def push(self, x: T) -> None:
@@ -226,9 +226,9 @@ struct Pair : snakehead::Object {
 // (the __init__ @dataclass generates)
 template <class K, class V> void Pair<K, V>::init_(K key, V value, snakehead::Int count)
 {
-    this->key = snakehead::shaded(key);
-    this->value = snakehead::shaded(value);
-    this->count = snakehead::shaded(count);
+    this->key = snakehead::stored<K>(this, key);
+    this->value = snakehead::stored<V>(this, value);
+    this->count = count;
 }
 
 // (the __repr__ @dataclass generates)
@@ -377,7 +377,7 @@ template <class T> void Tagged<T>::init_(T v)
     Tag* tag_1 = snakehead::init(snakehead::make<Tag>(), "x");
     SNK_CHECK(101);
     tag = tag_1;
-    this->v = snakehead::shaded(v);
+    this->v = snakehead::stored<T>(this, v);
 }
 
 // L57: def unbox[T](b: Box[T]) -> T:

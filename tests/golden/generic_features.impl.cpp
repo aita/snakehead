@@ -26,7 +26,7 @@ void Shape::init_(snakehead::str name)
     static constexpr snakehead::Function fn_{"__init__", "generic_features.py", 9};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->name = snakehead::shaded(name);
+    this->name = snakehead::stored<snakehead::str>(this, name);
 }
 
 // L12: def area(self) -> float:
@@ -124,7 +124,7 @@ void Labeler::init_(snakehead::str prefix)
     static constexpr snakehead::Function fn_{"__init__", "generic_features.py", 96};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->prefix = snakehead::shaded(prefix);
+    this->prefix = snakehead::stored<snakehead::str>(this, prefix);
     count = 0;
 }
 
