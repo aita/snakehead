@@ -445,14 +445,18 @@ which `ctx` now names too):
   the program runs and `off` never does, so the time and the instructions include the
   collector's work, and the peak resident memory shows what it frees:
 
-  | program | instructions | time | peak, off → live |
+  | program | instructions (step 2 → 3) | time (step 3) | peak, off → live |
   |---|---|---|---|
-  | aobench | +0.3% | −3.2% | 12 → 12 MB |
-  | nbody | +0.8% | −0.4% | 12 → 12 MB |
-  | bintrees | +74.9% | +16.6% | 2141 → 204 MB |
-  | pixels | +10.5% | −20.7% | 1472 → 222 MB |
-  | words | +9.0% | +4.5% | 429 → 429 MB |
-  | interp | +12.2% | −35.9% | 1957 → 12 MB |
+  | aobench | +0.3% → +0.4% | (noise) | 12 → 12 MB |
+  | nbody | +0.8% → +0.6% | (noise) | 12 → 12 MB |
+  | bintrees | +74.9% → +84.5% | +24.3% | 2141 → 204 MB |
+  | pixels | +10.5% → +14.9% | −17.0% | 1472 → 222 MB |
+  | words | +9.0% → +9.5% | +4.1% | 466 → 466 MB |
+  | interp | +12.2% → +16.3% | −38.1% | 1957 → 12 MB |
+
+  Step 3 (merged with 0.2's big integers, against `off` of the same build) adds the slots of
+  `int` locals, which a big int needs, and the generators' frames; the times of this run are
+  less steady than step 2's (aobench's `off` ran slower than its `live`).
 
   A program that makes garbage runs in a small heap, and where it reuses that heap's cells it is
   faster than one that keeps taking new pages (interp, pixels). bintrees pays for its marks of
