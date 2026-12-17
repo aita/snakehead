@@ -342,7 +342,7 @@ public:
             return *this;
         }
 
-        void trace_fields(Tracer& t) const { t.mark(o_); }
+        void trace_fields(Tracer& t) const { t.edge(o_); }
 
     private:
         DictObject<K, V>* o_ = nullptr;
@@ -365,7 +365,7 @@ public:
     template <class Project>
     struct view {
         DictObject<K, V>* o;
-        void trace_fields(Tracer& t) const { t.mark(o); }
+        void trace_fields(Tracer& t) const { t.edge(o); }
         iterator<Project> begin() const { return {o}; }
         iterator<Project> end() const { return {o}; }
     };
@@ -378,7 +378,7 @@ public:
     view<Item> items() const { return {o_}; }
 
 public:
-    void trace_fields(Tracer& t) const { t.mark(o_); }
+    void trace_fields(Tracer& t) const { t.edge(o_); }
 
     // d.keys(), d.values(), d.items() as values (outside a for loop): live views
     dict_keys<K, V> keys_view() const;
@@ -453,7 +453,7 @@ public:
                 out.append(e.key);
         return out;
     }
-    void trace_fields(Tracer& t) const { t.mark(o_); }
+    void trace_fields(Tracer& t) const { t.edge(o_); }
     DictObject<K, V>* object() const { return o_; }
     using key_type = K;
     using mapped_type = V;
@@ -489,7 +489,7 @@ public:
                 out.append(e.value);
         return out;
     }
-    void trace_fields(Tracer& t) const { t.mark(o_); }
+    void trace_fields(Tracer& t) const { t.edge(o_); }
     DictObject<K, V>* object() const { return o_; }
     using key_type = K;
     using mapped_type = V;
@@ -518,7 +518,7 @@ public:
                 out.append(std::pair<K, V>{e.key, e.value});
         return out;
     }
-    void trace_fields(Tracer& t) const { t.mark(o_); }
+    void trace_fields(Tracer& t) const { t.edge(o_); }
     DictObject<K, V>* object() const { return o_; }
     using key_type = K;
     using mapped_type = V;
@@ -854,7 +854,7 @@ public:
         return *this;
     }
 
-    void trace_fields(Tracer& t) const { t.mark(o_); }
+    void trace_fields(Tracer& t) const { t.edge(o_); }
 
     // Its heap object, and a set of one (a global before its initialisation is null)
     SetObject<T>* object() const { return o_; }

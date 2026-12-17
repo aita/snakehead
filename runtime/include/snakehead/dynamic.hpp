@@ -227,7 +227,7 @@ struct GenAdapter final : DynIterator {
             out = box(v);
         return true;
     }
-    void trace_fields(Tracer& t) const { t.mark(it); }
+    void trace_fields(Tracer& t) const { t.edge(it); }
 };
 template <class T>
 const GcType GenAdapter<T>::gc_type = heap_type<GenAdapter<T>>();

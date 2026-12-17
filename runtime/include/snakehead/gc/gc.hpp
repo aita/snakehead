@@ -623,6 +623,27 @@ public:
      * read as an atomic), and one the shared cycle may overwrite with a
      * tombstone when it refers into an ended region (shared.hpp). */
     void slot(Object **slot) noexcept;
+    /* mark() of the object a reference field refers to, given the field itself:
+     * what a trace function calls for each field it holds a reference in. A
+     * collector that moves objects (the mini collector's compaction,
+     * docs/design/moving_gc.md) rewrites the field when the object moves; the
+     * others only mark. The field holds a pointer to the object or into it (a
+     * T* of a type with a vtable points before the header). A trace calls
+     * mark() for a reference held anywhere else (a value computed on the way),
+     * and the mini collector then leaves the object in place. */
+    template <class T>
+    void edge(T *const &field) noexcept
+    {
+        edge_at(const_cast<void *>(static_cast<const void *>(&field)), field);
+    }
+    /* not a field: mark() */
+    template <class T>
+    void edge(T *&&) = delete;
+#if defined(SNAKEHEAD_GC_MINI)
+    void edge_at(void *field, const Object *o) noexcept;
+#else
+    void edge_at(void *, const Object *o) noexcept { mark(o); }
+#endif
     /* The calls of mark() and slot() so far: the work a time box counts. */
     std::uint64_t marks() const noexcept { return marks_; }
 

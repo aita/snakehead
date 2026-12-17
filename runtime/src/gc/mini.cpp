@@ -319,12 +319,15 @@ std::uint32_t find_block(std::uintptr_t p) noexcept
 #if defined(SNAKEHEAD_GC_MINI_MEASURE)
 /* SNAKEHEAD_GC_MINI_MEASURE (a measurement, docs/design/moving_gc.md): which blocks a moving
    collector would have to leave in place. A block is pinned by a root when a word of the RAM
-   scanned conservatively points into it, and by a slot when an untyped slot of a heap object
-   does (mark_maybe, scan_block); a precise reference (Tracer::mark) pins nothing. */
-enum class Source : std::uint8_t { root, slot, precise };
+   scanned conservatively points into it, by a slot when an untyped slot of a heap object
+   does (mark_maybe, scan_block), and by a value when a trace marks a reference it does not
+   give the field of (Tracer::mark), which a move could not update; a field (Tracer::edge) and
+   the collector's own tables pin nothing. */
+enum class Source : std::uint8_t { root, slot, value, precise };
 Source source = Source::root;
 std::uint32_t pin_root[(SNAKEHEAD_GC_MINI_ARENA / gran + 31) / 32];
 std::uint32_t pin_slot[(SNAKEHEAD_GC_MINI_ARENA / gran + 31) / 32];
+std::uint32_t pin_value[(SNAKEHEAD_GC_MINI_ARENA / gran + 31) / 32];
 
 struct SourceScope {
     Source saved;
@@ -341,7 +344,7 @@ void mark_word(std::uintptr_t p) noexcept
     const std::uint32_t s = find_block(p);
 #if defined(SNAKEHEAD_GC_MINI_MEASURE)
     if (s != A.ngran && source != Source::precise)
-        bset(source == Source::root ? pin_root : pin_slot, s);
+        bset(source == Source::root ? pin_root : source == Source::slot ? pin_slot : pin_value, s);
 #endif
     if (s == A.ngran || btest(A.mark, s))
         return;
@@ -509,14 +512,16 @@ void sweep() noexcept
 #if defined(SNAKEHEAD_GC_MINI_MEASURE)
 /* What a sliding compaction (every movable live block slid down in address order, over the
    pinned ones) would leave as the largest free block, with the given pins */
-std::size_t largest_after_slide(bool slots_pin, std::size_t *pinned_bytes) noexcept
+std::size_t largest_after_slide(bool slots_pin, std::size_t *pinned_bytes, std::size_t *by_values = nullptr) noexcept
 {
     std::size_t largest = 0, pinned = 0;
     std::uint32_t cursor = 0;
     for (std::uint32_t g = 0; g < A.ngran;) {
         const std::uint32_t end = next_start(g + 1);
         if (btest(A.alloc, g) && btest(A.mark, g)) {
-            if (btest(pin_root, g) || (slots_pin && btest(pin_slot, g))) {
+            if (by_values != nullptr && btest(pin_value, g) && !btest(pin_root, g) && !btest(pin_slot, g))
+                *by_values += std::size_t{end - g} * gran;
+            if (btest(pin_root, g) || (slots_pin && (btest(pin_slot, g) || btest(pin_value, g)))) {
                 pinned += std::size_t{end - g} * gran;
                 if (std::size_t{g - cursor} * gran > largest)
                     largest = std::size_t{g - cursor} * gran;
@@ -536,10 +541,12 @@ std::size_t largest_after_slide(bool slots_pin, std::size_t *pinned_bytes) noexc
 void measure_moves() noexcept
 {
     mini::Measure &m = measured;
-    m.largest_after_slide = largest_after_slide(true, &m.pinned_bytes);
+    m.pinned_by_values = 0;
+    m.largest_after_slide = largest_after_slide(true, &m.pinned_bytes, &m.pinned_by_values);
     m.largest_after_slide_roots = largest_after_slide(false, &m.pinned_by_roots);
     std::memset(pin_root, 0, sizeof pin_root);
     std::memset(pin_slot, 0, sizeof pin_slot);
+    std::memset(pin_value, 0, sizeof pin_value);
 }
 #endif
 
@@ -737,8 +744,9 @@ Status mini_allocate(Heap &h, std::size_t bytes, void **out) noexcept
                      static_cast<unsigned long>(fig.free_bytes), static_cast<unsigned long>(fig.largest_free),
                      static_cast<unsigned long>(fig.arena_bytes));
 #if defined(SNAKEHEAD_GC_MINI_MEASURE)
-        std::fprintf(stderr, "gc-mini measure: pinned %lu (by roots %lu); largest free block after a sliding compaction %lu, %lu with only the roots' pins\n",
+        std::fprintf(stderr, "gc-mini measure: pinned %lu (by roots %lu, by values only %lu); largest free block after a sliding compaction %lu, %lu with only the roots' pins\n",
                      static_cast<unsigned long>(measured.pinned_bytes), static_cast<unsigned long>(measured.pinned_by_roots),
+                     static_cast<unsigned long>(measured.pinned_by_values),
                      static_cast<unsigned long>(measured.largest_after_slide),
                      static_cast<unsigned long>(measured.largest_after_slide_roots));
 #endif
@@ -799,14 +807,27 @@ void Tracer::mark(const Object *o) noexcept
     if (o == nullptr)
         return;
     if (mode_ == Mode::mark) {
-        SNAKEHEAD_MINI_SOURCE(precise);
+        SNAKEHEAD_MINI_SOURCE(value);
         mark_word(reinterpret_cast<std::uintptr_t>(o));
     }
     else if (mode_ == Mode::visit)
         visit_(o, context_);
 }
 
-void Tracer::slot(Object **slot) noexcept { mark(*slot); }
+void Tracer::edge_at(void *, const Object *o) noexcept
+{
+    marks_ += 1;
+    if (o == nullptr)
+        return;
+    if (mode_ == Mode::mark) {
+        SNAKEHEAD_MINI_SOURCE(precise);   /* a field: a move would update it */
+        mark_word(reinterpret_cast<std::uintptr_t>(o));
+    } else if (mode_ == Mode::visit) {
+        visit_(o, context_);
+    }
+}
+
+void Tracer::slot(Object **slot) noexcept { edge_at(slot, *slot); }
 void Tracer::other(const Object *) noexcept {}
 
 bool contains(Heap &, const void *p) noexcept

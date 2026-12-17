@@ -33,9 +33,10 @@ leaving holes that are too small.
   - A block is pinned by a root when a word of the RAM scanned conservatively points into it:
     data, bss, the stacks, the C heap.
   - A block is pinned by a slot when an untyped slot of a heap object points into it.
-    `mini::mark_maybe` marks the VM's Words, and `mini::scan_block` marks the words of a list's
-    buffer.
-  - A precise reference (`Tracer::mark`) pins nothing.
+    `mini::mark_maybe` marks the VM's Words, and `mini::scan_block` marks the words of a block.
+  - A block is pinned by a value when a trace marks a reference without its field
+    (`Tracer::mark`): a move could not update it. Since stage 2 the measurement counts these too.
+  - A field (`Tracer::edge`) pins nothing.
 - **The largest free block a sliding compaction would leave.** The compaction slides every
   unpinned live block down, in address order, over the pinned ones. It is computed twice: once
   with all the pins, and once with only the roots' pins.
@@ -81,6 +82,22 @@ What the figures say:
 
 So the plan is worth doing only with precise traces of heap objects, on both paths. Root
 scanning can stay conservative.
+
+**After stage 2 (precise heap traces on the C++ path), `churn.py`, QEMU, at the failing
+allocation:**
+
+| Arena | Live | Largest free block now | Pinned (by roots; by values) | Largest after compaction |
+|---|---|---|---|---|
+| 144 KiB | 84,488 B | 1,264 B | 3,112 B (3,112 B; 0 B) | 16,736 B |
+| 160 KiB | 92,240 B | 1,424 B | 3,112 B (3,112 B; 0 B) | 21,360 B |
+| 164 KiB | 93,464 B | 1,312 B | 3,136 B (3,136 B; 0 B) | 35,432 B |
+| 168 KiB | 97,808 B | 1,224 B | 3,112 B (3,112 B; 0 B) | 24,432 B |
+
+- **Only the roots pin now:** about 3.1 KB, and no slot or value pins. With all pins, compaction
+  would leave 17–35 KB in one block, as the roots-only simulation before predicted.
+- **The non-moving collector gains a little by itself.** Churn now runs in 172 KiB (176 KiB
+  before): the conservative trace of buffers kept dead objects alive through stale words in a
+  list's spare capacity.
 
 ## 3. The design
 
@@ -166,8 +183,10 @@ collector needs the field's address.
   change.
 - **The runtime's own traces.** About 57 places in `runtime/include` and `runtime/src` call
   `t.mark(x)` on a field, and `t.slot(&x)` exists for one of them. They change to
-  `t.edge(&x)` (a new name; `mark` stays for values that are not fields). In marking mode
-  `edge(&x)` does what `mark(x)` does; in updating mode it stores `forward(x)` into `x`.
+  `t.edge(x)` (a new name, which takes the field by reference: `edge(T* const&)`, its rvalue
+  overload deleted, so a computed value does not compile; `mark` stays for values that are not
+  fields). In marking mode `edge(x)` does what `mark(x)` does; in updating mode it stores
+  `forward(x)` into `x`. The precise collector's `edge` is `mark`. Stage 2 moved 42 calls.
 - **Fields declared `const`.** `trace_fields` is a `const` member, so `edge` takes a
   `const_cast` of the field's address. This is legal only for fields of a heap object, which is
   never a `const` object.
@@ -195,9 +214,12 @@ key function runs (microcontroller.md, section 9.9). Today every `Buffer` is tra
 conservatively to cover that case, and so every list's elements are pinned: most of the pins
 measured on the C++ path.
 
-Instead, the sort registers its two buffers as a root while it runs: a `Root` whose trace knows
-their element type. `Buffer` then has no trace function of its own again, and its elements are
-traced precisely by the owning list.
+Instead, the sort keeps its two buffers in a small heap object of its own,
+`detail::SortScratch<T, K>` (`list.hpp`), whose `trace_fields` traces the elements and the keys
+precisely. The frame refers to it, so the conservative stack scan keeps it (and pins it, 3 words
+plus header); after a jump over the frame it is garbage, so no root can go stale. `Buffer` has no
+trace function of its own again (stage 2, done). A key of a host type with no `trace` is not
+traced, as before under the precise collector.
 
 ### 4.4 Identity
 
@@ -256,9 +278,9 @@ pinned. The image has the types to do better:
 ## 6. Stages
 
 1. **The measurement.** Done: `SNAKEHEAD_GC_MINI_MEASURE` and the figures above.
-2. **Precise heap traces.** `Tracer::edge`, the runtime's traces moved to it, `HeapVec`'s derived
-   pointer, and the sort buffers as a root (sections 4.1 to 4.3). Measured again: the C++ path's
-   slot pins should go to zero.
+2. **Precise heap traces.** Done: `Tracer::edge`, the runtime's traces moved to it, `HeapVec`'s
+   derived pointer, and the sort's scratch object (sections 4.1 to 4.3). Measured again (section
+   2): the C++ path's slot and value pins are zero.
 3. **Compaction on the C++ path.** Sections 3.2 to 3.5, `gc::pin` for `id()`, the moving stress
    mode, the corpus with it, and churn's threshold on QEMU.
 4. **The VM's precise traces.** Section 4.5, then the VM's suites and corpus in the moving stress

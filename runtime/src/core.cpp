@@ -17,7 +17,6 @@
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, these are in its global module fragment
 #include "snakehead/host.h"   // (its C entries are defined at the end)
 #if defined(SNAKEHEAD_GC_MINI)
-#include "snakehead/gc/mini.hpp"   // (a buffer's trace: scan_block)
 #endif
 #include <cctype>
 #include <cmath>
@@ -88,24 +87,7 @@ void detail::unseen_type(const snakehead::gc::Type* t)
 }
 
 
-#if defined(SNAKEHEAD_GC_MINI)
-// The mini collector collects inside an allocation, so a buffer may be marked while no owner
-// holds it (list.sort(key=...) sets a list's elements and its keys aside in buffers of its own
-// frame, and a key allocates): its words are scanned as the roots are, conservatively.
-static void trace_buffer_words(snakehead::gc::Object* o, snakehead::gc::Tracer&) noexcept
-{
-    snakehead::gc::mini::scan_block(o);
-}
-static constexpr GcType buffer_type()
-{
-    GcType t = heap_type<detail::Buffer>();
-    t.trace = trace_buffer_words;
-    return t;
-}
-const GcType detail::Buffer::gc_type = buffer_type();
-#else
 const GcType detail::Buffer::gc_type = heap_type<detail::Buffer>();
-#endif
 const Descriptor detail::Buffer::descriptor = detail::runtime_descriptor<detail::Buffer>("buffer");
 
 void* detail::new_buffer(std::size_t bytes)
@@ -123,7 +105,7 @@ namespace {
 // The pending user exception is a root of the collector.
 void trace_raised(Tracer& t, void*) noexcept
 {
-    t.mark(ctx().raised);
+    t.edge(ctx().raised);
 }
 [[maybe_unused]] const bool raised_rooted = (snakehead::add_root_tracer(&trace_raised, nullptr), true);
 }  // namespace
