@@ -262,7 +262,8 @@ are the firmer figure.
 **Measured in the compiler.** The compiler emits the frames itself when its environment sets
 `SNAKEHEAD_SHADOW_STACK` (`compiler/lib/lower/shadow.ml`, `runtime/include/snakehead/gc/shadow.hpp`;
 for measuring only, off otherwise, and the default output is unchanged). A slot is one word,
-written where its local is declared or assigned; nothing reads the slots yet. Three modes:
+written where its local is declared or assigned; nothing reads the slots yet. Three modes, and
+a fourth, `ctx`, below:
 
 - **all**: a frame in every function that has a reference to keep;
 - **alloc**: (2), a frame only in a function that may allocate, by the effects pass's
@@ -304,16 +305,26 @@ The corpus gives the same results in every mode (`tests/corpus_test.py`, "All eq
   function whose frame is pushed once.
 - **What it leaves out**, so the cost is a little under the real one: a value held in a C++
   expression across a call (`f(g(), h())`), a local assigned through a compound operator, and
-  a structured binding. And with (1) not done, each frame reads the head through its own
-  thread-local address.
+  a structured binding.
+- **(1), the head in the runtime context** (`ctx`, measured after the others: off, live and ctx
+  only, 15 runs). The head is a field of the thread's `Context` (`shadow_frames`), reached
+  through the `snakehead::activation` that a function counting its depth already holds
+  (`SNK_ROOTS(N, depth_.context())`), and the frame's link is kept in a local whose address
+  does not escape, so unlinking is one store. bintrees' `make` then keeps one callee-saved
+  register fewer, and a frame costs 13 instructions instead of 16, its two slot stores
+  included (334,510 frames at depth 12: +5.36M instructions live, +4.36M ctx). Instructions
+  +4.6% instead of +5.7%; the time does not move (+2.7% against +2.8% in that run): the
+  program waits on memory, not on these instructions. The other programs stay at +0.6% or
+  less. A real implementation also has a fault's jump put the head back (a record keeps it,
+  as it keeps the depth), which this measurement leaves out.
 - **The price of (2)**: a thread stops for a collection only where it allocates (or at a point
   with its frame pushed). A long loop that allocates nothing, in a function with no frame,
   delays a stop-the-world collection by its length, as Go's loops without calls did before Go
   1.14. Under SPEC.md 5.3 T5's global idle point this does not arise; for the later step it is
   measured when threads are built.
 
-So exact roots by a shadow stack cost a few per cent in the worst case measured (2.3% time,
-5.7% instructions) and nothing elsewhere. They are the way taken (SPEC.md 5.3 T5): exact
+So exact roots by a shadow stack cost a few per cent in the worst case measured (about 2.5%
+time, 4.6% instructions with (1) to (3)) and nothing elsewhere. They are the way taken (SPEC.md 5.3 T5): exact
 roots, no conservative scan, no LLVM.
 
 **Why not the others.** A conservative scan of the stacks with a precise heap (as JavaScriptCore

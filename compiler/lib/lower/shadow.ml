@@ -9,6 +9,9 @@
      run while it is the innermost frame;
    - "live": as "alloc", with a slot only for a local that may be used after a call made
      while it holds its value (Live below), and no frame without one;
+   - "ctx": as "live", with the list's head in the thread's runtime context, reached through
+     the function's snakehead::activation where it has one (SNK_ROOTS), and the frame unlinked
+     by one store;
    - "all": a frame in each function that has a reference to keep, allocating or not.
 
    The frame has a slot for each local (a parameter, a variable, a temporary) whose C++ type
@@ -20,12 +23,13 @@
 
 module C = Cppgen.Cpp
 
-type mode = Off | Alloc | Live | All
+type mode = Off | Alloc | Live | Ctx | All
 
 let mode =
   lazy (match Sys.getenv_opt "SNAKEHEAD_SHADOW_STACK" with
       | Some "alloc" -> Alloc
       | Some "live" -> Live
+      | Some "ctx" -> Ctx
       | Some "all" -> All
       | _ -> Off)
 
@@ -175,8 +179,10 @@ let root k x = C.Call (C.Id "snakehead::shadow::root", [ C.Id frame_name; C.Id (
 
 (* [params]: the parameters (and `this`) that are references, by C++ name. [allocates]: the
    function may allocate. *)
-let frame ~allocates ~(params : string list) (body : C.stmt list) : C.stmt list =
+let frame ~allocates ~enter ~(params : string list) (body : C.stmt list) : C.stmt list =
   let m = Lazy.force mode in
+  let ctx = m = Ctx in
+  let m = if ctx then Live else m in
   if m = Off || (m <> All && not allocates) then body
   else begin
     let slots = Hashtbl.create 16 and n = ref 0 in
@@ -251,8 +257,11 @@ let frame ~allocates ~(params : string list) (body : C.stmt list) : C.stmt list 
         | C.WithGuard (mg, t, v, a, c, l) -> [ { x with st = C.WithGuard (ex mg, t, v, blk a, blk c, l) } ]
         | _ -> [ x ] in
       let body = blk body in
-      let head = C.s (C.Decl (Printf.sprintf "snakehead::shadow::Roots<%d>" !n, frame_name, C.NoInit))
-                 :: List.map (fun p -> store p) params in
+      let decl =
+        if ctx then
+          C.s (C.ExprS (C.Call (C.Id "SNK_ROOTS", [ C.Id (string_of_int !n); C.Id (if enter then "depth_.context()" else "snakehead::ctx()") ])))
+        else C.s (C.Decl (Printf.sprintf "snakehead::shadow::Roots<%d>" !n, frame_name, C.NoInit)) in
+      let head = decl :: List.map (fun p -> store p) params in
       if m <> Live then head @ body
       else begin
         (* "live": the frame is pushed where it is first needed, at the outermost level: before

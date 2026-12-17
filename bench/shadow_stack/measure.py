@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 """The cost of a shadow stack (docs/memory.md, "A shadow stack, measured"): each program built
-four times, with SNAKEHEAD_SHADOW_STACK unset, "live", "alloc" and "all"
+in each mode of MODES (default "off live alloc all"; "ctx" too), SNAKEHEAD_SHADOW_STACK unset for "off"
 (compiler/lib/lower/shadow.ml), its outputs checked equal, its time measured (the median of
 RUNS runs, the modes interleaved) and its instructions counted under valgrind at a small size.
 
@@ -33,7 +33,7 @@ PROGS = [
     ("words", S / "words.py", None, ["40"], ["2"]),
     ("interp", S / "interp.py", None, ["4000"], ["100"]),
 ]
-MODES = ["off", "live", "alloc", "all"]
+MODES = os.environ.get("MODES", "off live alloc all").split()
 RUNS = int(os.environ.get("RUNS", "7"))
 
 def build(name, src, proj, mode):
@@ -51,7 +51,7 @@ def build(name, src, proj, mode):
     exe = sorted(out.glob(f"*-release/{src.stem}.exe")) or sorted(out.glob(f"*-release/{src.stem}"))
     if not exe:
         exe = sorted(p for p in out.rglob("*") if p.is_file() and os.access(p, os.X_OK) and p.suffix == "")
-    frames = sum(f.read_text().count("Roots<") for f in out.rglob("*.cpp"))
+    frames = sum(f.read_text().count("Roots<") + f.read_text().count("SNK_ROOTS(") for f in out.rglob("*.cpp"))
     return exe[0], frames
 
 def run(exe, args):

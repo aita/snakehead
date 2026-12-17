@@ -261,6 +261,9 @@ struct Context {
     // A jump puts it back to its record's.
     std::uint32_t holders;
 #endif
+    // The innermost frame of the shadow stack (snakehead/gc/shadow.hpp: measured only, under
+    // SNAKEHEAD_SHADOW_STACK=ctx); a fault's jump does not put it back yet.
+    void* shadow_frames;
 };
 // The heap's state is the collector's (snakehead::gc): the host entries under way are its unrooted
 // frames (script_depth(): 0 at an idle point, where it may run, specification 5), whether a
@@ -306,6 +309,7 @@ inline constinit thread_local Context context = {
 #if defined(__EMSCRIPTEN__)
     .holders = 0,
 #endif
+    .shadow_frames = nullptr,
 };
 SNAKEHEAD_INLINE Context& ctx() { return context; }
 
@@ -596,6 +600,7 @@ public:
     // the context kept, as recursion_guard keeps it: the destructor looks up no thread-local
     SNAKEHEAD_INLINE activation() : c_(ctx()) {}
     SNAKEHEAD_INLINE ~activation() { --c_.depth; }
+    SNAKEHEAD_INLINE Context& context() const { return c_; }
     activation(const activation&) = delete;
     activation& operator=(const activation&) = delete;
 

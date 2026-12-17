@@ -7,12 +7,10 @@
 // Objects do not move, so a slot is only written, never read back.
 #pragma once
 
-#include <cstdint>
-#include <cstring>
-#include <type_traits>
-#include <utility>
+// Included at the end of core.hpp, which has included what it uses (<cstdint>, <cstring>,
+// <type_traits>, <utility>).
 
-namespace snakehead::shadow {
+SNAKEHEAD_EXPORT namespace snakehead::shadow {
 
 struct Frame {
     Frame* prev;
@@ -47,6 +45,37 @@ template <unsigned N, class T>
     } else if constexpr (rooted<V>) {
         std::memcpy(&f.slots[k], static_cast<const void*>(&v), sizeof(void*));
     }
+    return std::forward<T>(v);
+}
+
+// The same, its list's head in the thread's runtime context (Context::shadow_frames), which a
+// function that counts its depth already holds (snakehead::activation): SNK_ROOTS(N, context).
+// The frame's link is kept in a local of its own as well, whose address does not escape, so
+// that unlinking is one store and reads nothing back.
+template <unsigned N>
+struct CRoots {
+    Frame head;
+    void* slots[N] = {};
+    explicit CRoots(Context& c) : head{static_cast<Frame*>(c.shadow_frames), N} { c.shadow_frames = &head; }
+    CRoots(const CRoots&) = delete;
+    CRoots& operator=(const CRoots&) = delete;
+};
+struct Unlink {
+    Context& c;
+    Frame* prev;
+    SNAKEHEAD_INLINE ~Unlink() { c.shadow_frames = prev; }
+};
+#define SNK_ROOTS(N, C)                                                                            \
+    snakehead::Context& snk_roots_ctx_ = (C);                                                      \
+    snakehead::shadow::CRoots<N> snk_roots_{snk_roots_ctx_};                                       \
+    snakehead::shadow::Unlink snk_unlink_{snk_roots_ctx_, snk_roots_.head.prev}
+
+template <unsigned N, class T>
+[[gnu::always_inline]] inline T&& root(CRoots<N>& f, unsigned k, T&& v) noexcept
+{
+    using V = std::remove_cvref_t<T>;
+    if constexpr (rooted<V>)
+        std::memcpy(&f.slots[k], static_cast<const void*>(&v), sizeof(V) < sizeof(void*) ? sizeof(V) : sizeof(void*));
     return std::forward<T>(v);
 }
 
