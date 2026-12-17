@@ -227,6 +227,31 @@ its object moves.
   list's elements) are conservative roots, and they pin the block they point into. This is the
   case `find_block` was written for.
 
+### 4.2a Tagged references: the int word
+
+Python's int of any size (SPEC.md 10, Snakehead 0.2; docs/design/integers.md) keeps an int in a
+64-bit word: a small one as its value times two, a big one as its `Big`'s address plus 1 (the
+low bits `01`). Once `Int` is that word, an int field, an `int` element of a list, dict or tuple,
+and an `int` register can hold a reference, and a trace that skips them would let a `Big` be
+freed or leave its old address behind a move.
+
+`Tracer::tagged_edge(field, mask, tag)` is the edge of such a word: when `(field & mask) == tag`,
+the object at `field - tag` is marked, and on a compaction the whole 64-bit word is moved by as
+much as its block moved (the tag stays, and so do the high bits on a 32-bit target); any other
+word (a small integer, a bool's 3 or 7) is no reference and is left alone. The precise collector
+marks; the mini collector also rewrites. Tested by `runtime/tests/gc_mini/test_tagged.cpp`
+(`tests/gc_mini_test.py`): a `Big`-like payload reached only through a tagged word survives the
+collections and moves, and the word follows it.
+
+The conservative scan already finds a `Big` from such a word on a stack (an address plus 1 is a
+pointer into its block), and pins it there.
+
+What is left for when `Int` becomes the word (integers.md, task C9a): `trace(Tracer&, Int&)`
+calls `tagged_edge(word, 3, 1)`; the C++ path's traces of int fields, `list[int]`, dict values and
+tuple elements call it in place of skipping them; and the VM's int registers (`rtypes`), its
+`K_I` lists and dict values, and its tuples' int fields (`type_refs`) do the same, with the VM's
+Any keeping a `Big` where it keeps an `intbox` today.
+
 ### 4.3 The buffers that `list.sort` sets aside
 
 `list.sort(key=...)` keeps a list's elements and its keys in buffers that no owner traces while a
@@ -360,7 +385,8 @@ register file is 4 KiB.
 
 ### 4.6 What stays as it is
 
-- **Conservative roots.** Data, bss, the stacks and the C heap stay conservative, and they pin.
+- **Conservative roots.** Data, bss, the stacks and the C heap stay conservative, and they pin
+  (all but the collector's own state, whose `lo` pointer used to pin the arena's first block).
   That is the "mostly" in mostly-copying, and the measured cost is 2–3 KB.
 - **The precise default collector.** `gc.cpp` on desktops does not change.
 - **The API.** `gc.hpp` keeps its API; `edge` is an addition to `Tracer`.

@@ -440,8 +440,9 @@ void scan_range(const void *lo, const void *hi) noexcept
 {
     auto a = (reinterpret_cast<std::uintptr_t>(lo) + sizeof(void *) - 1) & ~std::uintptr_t{sizeof(void *) - 1};
     auto e = reinterpret_cast<std::uintptr_t>(hi);
-    /* the arena is never a root, nor the range a root tracer traces itself */
-    const void *const left_out[2][2] = {{A.region_lo, A.region_hi}, {excluded_lo, excluded_hi}};
+    /* the arena is never a root, nor the range a root tracer traces itself, nor the collector's
+       own state (A.lo would pin the arena's first block for good) */
+    const void *const left_out[3][2] = {{A.region_lo, A.region_hi}, {excluded_lo, excluded_hi}, {&A, &A + 1}};
     for (const auto &x : left_out) {
         const auto rlo = reinterpret_cast<std::uintptr_t>(x[0]), rhi = reinterpret_cast<std::uintptr_t>(x[1]);
         if (rlo < rhi && a < rhi && e > rlo) {
@@ -1112,6 +1113,24 @@ void Tracer::edge_at(void *field, const Object *o) noexcept
         }
     } else if (mode_ == Mode::visit) {
         visit_(o, context_);
+    }
+}
+
+void Tracer::tagged_edge_at(std::uint64_t &field, std::uint64_t tag) noexcept
+{
+    marks_ += 1;
+    const auto from = static_cast<std::uintptr_t>(field - tag);
+    if (mode_ == Mode::mark) {
+        SNAKEHEAD_MINI_SOURCE(precise);   /* a field: a move would update it */
+        mark_word(from);
+    } else if (mode_ == Mode::update) {
+        /* the whole word, not the pointer's bytes of it: the same on a 32-bit target, whatever
+           its byte order */
+        const std::uintptr_t to = forward(from);
+        if (to != from)
+            field -= static_cast<std::uint64_t>(from - to);
+    } else if (mode_ == Mode::visit) {
+        visit_(reinterpret_cast<const Object *>(from), context_);
     }
 }
 

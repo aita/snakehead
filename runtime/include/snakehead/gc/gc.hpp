@@ -647,6 +647,30 @@ public:
 #else
     void edge_at(void *, const Object *o) noexcept { mark(o); }
 #endif
+    /* edge() of a 64-bit field that holds a reference with a tag in its low bits:
+     * when (field & mask) == tag, the field is an object's address plus tag
+     * (snakehead's int word: a big integer's Big at its address + 1,
+     * docs/design/integers.md), and the object is marked, and rewritten when it
+     * moves, as edge() does; otherwise the field holds no reference (a small
+     * integer) and nothing happens. The address fits the field's low bits on a
+     * 32-bit target too; the high bits stay as they are. */
+    void tagged_edge(std::uint64_t &field, std::uint64_t mask, std::uint64_t tag) noexcept
+    {
+        if ((field & mask) == tag)
+            tagged_edge_at(field, tag);
+    }
+    void tagged_edge(std::int64_t &field, std::uint64_t mask, std::uint64_t tag) noexcept
+    {
+        tagged_edge(reinterpret_cast<std::uint64_t &>(field), mask, tag);
+    }
+#if defined(SNAKEHEAD_GC_MINI)
+    void tagged_edge_at(std::uint64_t &field, std::uint64_t tag) noexcept;
+#else
+    void tagged_edge_at(std::uint64_t &field, std::uint64_t tag) noexcept
+    {
+        mark(reinterpret_cast<const Object *>(static_cast<std::uintptr_t>(field - tag)));
+    }
+#endif
     /* The calls of mark() and slot() so far: the work a time box counts. */
     std::uint64_t marks() const noexcept { return marks_; }
 
