@@ -13,7 +13,7 @@ line 22, in counted: i: [6, 9]; 64 bits (by a fact)
 line 23, in counted: local x: none; `for x in xs` on line 23 has none: `x` is an element of plain int
 line 24, in counted: up += 1: [1, 2**60 + 90]; 64 bits
 line 25, in counted: up + down: [-80, 2**60 + 190]; 64 bits
-line 29, in reset_in_loop: local best: none; `best = max(best, run)` on line 34 depends on itself through `=`
+line 29, in reset_in_loop: local best: none (at least 0); `best = max(best, run)` on line 34 depends on itself through `=`
 line 30, in reset_in_loop: local i: [0, 999]; 64 bits
 line 31, in reset_in_loop: local run: [0, 50]; 64 bits (rule 3)
 line 32, in reset_in_loop: local j: [0, 49]; 64 bits

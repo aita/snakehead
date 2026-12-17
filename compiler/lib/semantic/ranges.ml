@@ -966,7 +966,12 @@ let analyse ?(text = fun _ -> "the expression") ~(params : var list) (body : stm
               | Some d when List.mem v d.dvars && not d.dopaque -> Printf.sprintf "`%s` on line %d depends on itself through `=`" d.dtext d.dline
               | _ -> (match rule3 ds with Error why -> why | Ok _ -> "it depends on locals that have none")
             in
-            Hashtbl.replace how v (No_range why)) !unsettled;
+            Hashtbl.replace how v (No_range why);
+            (* it keeps what the last round's walk gives its definitions, where it and the
+               other unsettled locals had none: sound, and possibly one bound (`while k < 10:
+               k += 1` leaves k at most 10) *)
+            let h = hull_of ds in
+            if h.lo <> NegInf || h.hi <> PosInf then Hashtbl.replace st.env v { h with why = Some ("`" ^ (Hashtbl.find st.locals v).vname ^ "` has no range") }) !unsettled;
         List.iter finish comp) comps;
   (* 2.7: a local is held as a machine integer when it has a range and every definition is;
      clear locals until nothing changes *)

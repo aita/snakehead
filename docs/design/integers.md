@@ -604,6 +604,13 @@ are taken in dependency order:
    settles none, rule 3 is tried on each unsettled local (2.6) and those it gives a range are
    settled. Rounds repeat until one settles nothing; what is left has no range (rule 4: the
    variable of a `while` loop, `v *= e` in a loop, `a, b = b, a + b`).
+4. **One bound.** A local that has no range may still have one bound: every local, settled
+   or left, keeps the hull of its definitions (a local left by the rounds, as the last round
+   evaluates them, with it and the other unsettled locals having none). So `y = min(n, 100)`
+   is `[-inf, 100]` and `max(y, 0)` is `[0, 100]`; `k = 0; while k < 10: k += 1` leaves `k` at
+   most 10, and after the loop the fact `k >= 10` makes a read of it `[10, 10]`. A bound only
+   ever narrows what an expression gives; it is not a range, and nothing is held as a machine
+   integer by it.
 
 The rounds only ever settle, never revise, and each depends on the state at its start alone,
 so the result does not depend on the order locals are visited in.
@@ -1165,10 +1172,10 @@ point 18 leaves it open.
   - a lower bound that leaves 128 bits upwards goes missing as `-inf`, an upper one leaving
     downwards as `+inf`: the range has none either way, and a missing bound is then always
     the side it bounds;
-  - a local alone in its component and not depending on itself keeps the hull of its
-    definitions even with one bound missing (`y = min(n, 100)` is `[-inf, 100]`, so
-    `max(y, 0)` is `[0, 100]`); a local that rounds settle needs both bounds of every
-    definition, as 2.5 says;
+  - every local keeps the hull of its definitions even with one bound missing, those the
+    rounds leave included (2.5's step 4, added after review: `y = min(n, 100)` is
+    `[-inf, 100]`, so `max(y, 0)` is `[0, 100]`); a local that rounds settle still needs
+    both bounds of every definition;
   - a cut by facts that leaves nothing (the read cannot run) leaves the range as it was;
     a `range()` loop that cannot run gives its variable its lower bound;
   - the value `--ranges` prints for `v += e` is the operation's range within `v`'s own (2.4's
@@ -1177,7 +1184,15 @@ point 18 leaves it open.
     a module variable (`vglobal`) has none, as a field has; `u64` is `[0, 2**64 - 1]`
     exactly (`Hir.fixed_range` stops at what an `int64_t` holds);
   - one walk of the function serves every component whose dependencies were finished before
-    it, which gives the same ranges as one walk per component.
+    it, which gives the same ranges as one walk per component;
+  - in a chain (`a < v < b`) every operand is read under the facts in force before it, not
+    under those of the comparisons to its left; facts apply to parameters too (2.8's
+    `narrowed` needs them); `--ranges` prints every int expression but literals, constants,
+    `int()` of a fixed-width value and reads that no fact cuts.
+  The review after it found that the statements of a loop's body each started from the facts
+  at the loop's head, so a fact one statement's definition dropped still held in the next
+  (unsound: `while i < 10: i = i + 5` then read `i` as at most 9); fixed, with a case in
+  `tests/ranges/facts.py`.
   Not in it: point 6's built-ins, and the readers: `effects.ml`'s `@noalloc` rule (C9a) and
   the lowering's kinds by `held` (C9b). Its cost is not measured on large programs (the largest
   files of the corpus and `tests/cases` check in about the same time with `--ranges`); it
