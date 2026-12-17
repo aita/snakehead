@@ -173,7 +173,9 @@ double log(std::variant<double, snakehead::Int> x, std::variant<double, snakehea
     double _ln_3 = ::snk::math::_ln(snakehead::union_cast<std::variant<double,
                                     snakehead::Int>>(base));
     SNK_CHECK(121);
-    return snakehead::div(_ln_2, _ln_3);
+    double div_1{};
+    SNK_REQUIRE(snakehead::div(_ln_2, _ln_3, div_1), 121);
+    return div_1;
 }
 
 // L125: def log2(x: float, /) -> float:
@@ -1051,11 +1053,14 @@ snakehead::Int factorial(snakehead::Int n)
 // Greatest Common Divisor.
 snakehead::Int gcd(snakehead::tuple_of<snakehead::Int> integers)
 {
+    SNK_LIB_FRAME(snakehead::Int);
     snakehead::Int g = 0;
     for (snakehead::Int a : integers) {
         while (a != 0) {
             // L653: g, a = a, g % a
-            auto values_1 = std::pair<snakehead::Int, snakehead::Int>{a, g % a};
+            snakehead::Int mod_1{};
+            SNK_REQUIRE(snakehead::mod(g, a, mod_1), 653);
+            auto values_1 = std::pair<snakehead::Int, snakehead::Int>{a, mod_1};
             g = values_1.first;
             a = values_1.second;
         }
@@ -1081,7 +1086,9 @@ snakehead::Int lcm(snakehead::tuple_of<snakehead::Int> integers)
         // L668: q = r // gcd(r, a)
         snakehead::Int gcd_1 = ::snk::math::gcd(snakehead::tuple_of<snakehead::Int>{r, a});
         SNK_CHECK(668);
-        snakehead::Int q = snakehead::floordiv(r, gcd_1);
+        snakehead::Int floordiv_1{};
+        SNK_REQUIRE(snakehead::floordiv(r, gcd_1, floordiv_1), 668);
+        snakehead::Int q = floordiv_1;
         r = (q < 0 ? -q : q) * snakehead::abs_int(a);
     }
     return r;
@@ -1134,11 +1141,23 @@ snakehead::Int isqrt(snakehead::Int n)
     for (std::int64_t s = snakehead::range_last(s_from_1, s_to_1,
                                                 s_by_1).value(); s_left_1-- != 0; s = snakehead::range_next(s, -1)) {
         snakehead::Int prev = d;
-        d = snakehead::rshift(c, snakehead::Int(s));
-        a = snakehead::lshift(a,
-                              d - prev - 1) + snakehead::floordiv(snakehead::rshift(n, 2 * c - prev - d + 1), a);
+        // L693: d = c >> s
+        snakehead::Int rshift_1{};
+        SNK_REQUIRE(snakehead::rshift(c, snakehead::Int(s), rshift_1), 693);
+        d = rshift_1;
+        // L694: a = (a << d - prev - 1) + (n >> 2 * c - prev - d + 1) // a
+        snakehead::Int lshift_1{};
+        SNK_REQUIRE(snakehead::lshift(a, d - prev - 1, lshift_1), 694);
+        snakehead::Int rshift_2{};
+        SNK_REQUIRE(snakehead::rshift(n, 2 * c - prev - d + 1, rshift_2), 694);
+        snakehead::Int floordiv_1{};
+        SNK_REQUIRE(snakehead::floordiv(rshift_2, a, floordiv_1), 694);
+        a = lshift_1 + floordiv_1;
     }
-    return a > snakehead::floordiv(n, a) ? a - 1 : a;
+    // L696: return a - 1 if a > n // a else a
+    snakehead::Int floordiv_2{};
+    SNK_REQUIRE(snakehead::floordiv(n, a, floordiv_2), 696);
+    return a > floordiv_2 ? a - 1 : a;
 }
 
 // L699: def comb(n: int, k: int, /) -> int:
@@ -1189,13 +1208,33 @@ snakehead::Int comb(snakehead::Int n, snakehead::Int k)
         snakehead::Int e = 0;
         snakehead::Int q = k;
         while (q > 0) {
-            q = snakehead::floordiv(q, snakehead::Int(p));
+            snakehead::Int r_1{};
+            SNK_REQUIRE(snakehead::floordiv(q, snakehead::Int(p), r_1), 736);
+            q = r_1;
             e += q;
         }
-        snakehead::Int j = (p - first % p) % p;
+        // L738: j = (p - first % p) % p   # the first factor p divides; then every p-th
+        snakehead::Int mod_1{};
+        SNK_REQUIRE(snakehead::mod(first, p, mod_1), 738);
+        snakehead::Int mod_2{};
+        SNK_REQUIRE(snakehead::mod(p - mod_1, p, mod_2), 738);
+        snakehead::Int j = mod_2;
         while (e > 0) {
-            while (e > 0 && factors[j] % p == 0) {
-                factors[j] = snakehead::floordiv(factors[j], snakehead::Int(p));
+            // L740: while e > 0 and factors[j] % p == 0:
+            //           factors[j] //= p
+            //           e -= 1
+            while (true) {
+                bool and_1 = e > 0;
+                if (and_1) {
+                    snakehead::Int mod_3{};
+                    SNK_REQUIRE(snakehead::mod(factors[j], p, mod_3), 740);
+                    and_1 = mod_3 == 0;
+                }
+                if (!and_1)
+                    break;
+                snakehead::Int r_2{};
+                SNK_REQUIRE(snakehead::floordiv(factors[j], snakehead::Int(p), r_2), 741);
+                factors[j] = r_2;
                 e -= 1;
             }
             j += p;

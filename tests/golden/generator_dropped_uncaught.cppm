@@ -43,6 +43,7 @@ struct keeper final : snakehead::Generator<snakehead::Int, snakehead::NoneType, 
     void close_dropped() override { snakehead::close_generator(this); }
     snakehead::Int n;
     Box* box = nullptr;
+    Box* box_1 = nullptr;
     int tstate_1 = 0;
     snakehead::BaseException* hexc_1 = nullptr;
     snakehead::BaseException* held_1 = nullptr;

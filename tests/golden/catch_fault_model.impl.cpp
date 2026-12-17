@@ -157,7 +157,11 @@ double ratio(double a, double b)
     double result = 0.0;
     snakehead::try_(
         [&] {
-            result = snakehead::div(a, b);
+            SNK_FRAME(void);
+            // L54: return a / b
+            double div_1{};
+            SNK_REQUIRE(snakehead::div(a, b, div_1), 54);
+            result = div_1;
         },
         snakehead::quiet(snakehead::except<snakehead::Exception>([&](snakehead::Exception*) {
             result = 0.0;
@@ -344,8 +348,10 @@ void attribute(A* a, snakehead::str name)
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            v = snakehead::reflect::getattr(a, name);
+            // L118: v: Any = getattr(a, name)
+            snakehead::Any tmp_1 = snakehead::reflect::getattr(a, name);
             SNK_CHECK(118);
+            v = tmp_1;
         },
         snakehead::quiet(snakehead::except<snakehead::AttributeError>([&](snakehead::AttributeError*) {
             v = snakehead::Any();

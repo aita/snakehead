@@ -442,7 +442,11 @@ void main()
     snakehead::Int zero = snakehead::len(snakehead::exception_args(e)) - 2;
     snakehead::try_(
         [&] {
-            snakehead::print(snakehead::floordiv(snakehead::Int(1), zero));
+            SNK_FRAME(void);
+            // L100: print(1 // zero)
+            snakehead::Int floordiv_1{};
+            SNK_REQUIRE(snakehead::floordiv(snakehead::Int(1), zero, floordiv_1), 100);
+            snakehead::print(floordiv_1);
         },
         snakehead::except<snakehead::ZeroDivisionError>([&](snakehead::ZeroDivisionError* z) {
             // L102: print(z, repr(z))

@@ -29,7 +29,10 @@ void quotient(snakehead::Int a, snakehead::Int b)
     if (b == 0) {
         snakehead::print(a, b, "ZeroDivisionError");
     } else {
-        snakehead::print(a, b, snakehead::truediv(a, b));
+        // L21: print(a, b, a / b)
+        double truediv_1{};
+        SNK_REQUIRE(snakehead::truediv(a, b, truediv_1), 21);
+        snakehead::print(a, b, truediv_1);
     }
 }
 
@@ -42,7 +45,10 @@ void float_quotient(double x, double y)
     if (y == 0.0) {
         snakehead::print(x, y, "ZeroDivisionError");
     } else {
-        snakehead::print(x, y, snakehead::div(x, y));
+        // L28: print(x, y, x / y)
+        double div_1{};
+        SNK_REQUIRE(snakehead::div(x, y, div_1), 28);
+        snakehead::print(x, y, div_1);
     }
 }
 
@@ -86,14 +92,22 @@ void main()
         a = a_item_2;
         SNK_SAFEPOINT(42);
         double f = snakehead::to_float(a);
-        for (double x_item_2 : snakehead::list<double>{f,
-                                                       f * (1.0 + snakehead::fpow(2.0, static_cast<double>(-52))),
-                                                       f * (1.0 - snakehead::fpow(2.0, static_cast<double>(-53))),
+        // L44: for x in [f, f * (1.0 + 2.0**-52), f * (1.0 - 2.0**-53), f + 0.5,
+        //                INF, -INF, NAN, 2.0**63, -(2.0**63), 0.0, -0.0]:
+        //          compare(a, x)
+        double fpow_1{};
+        SNK_REQUIRE(snakehead::fpow(2.0, static_cast<double>(-52), fpow_1), 44);
+        double fpow_2{};
+        SNK_REQUIRE(snakehead::fpow(2.0, static_cast<double>(-53), fpow_2), 44);
+        double fpow_3{};
+        SNK_REQUIRE(snakehead::fpow(2.0, 63.0, fpow_3), 44);
+        double fpow_4{};
+        SNK_REQUIRE(snakehead::fpow(2.0, 63.0, fpow_4), 44);
+        for (double x_item_2 : snakehead::list<double>{f, f * (1.0 + fpow_1), f * (1.0 - fpow_2),
                                                        f + 0.5, ::snk::number_sweeps::INF,
                                                        -::snk::number_sweeps::INF,
-                                                       ::snk::number_sweeps::NAN_,
-                                                       snakehead::fpow(2.0, 63.0),
-                                                       -snakehead::fpow(2.0, 63.0), 0.0, -0.0}) {
+                                                       ::snk::number_sweeps::NAN_, fpow_3, -fpow_4,
+                                                       0.0, -0.0}) {
             x = x_item_2;
             SNK_SAFEPOINT(44);
             ::snk::number_sweeps::compare(a, x);

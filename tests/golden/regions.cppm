@@ -183,6 +183,7 @@ struct inner final : snakehead::Generator<snakehead::Int, snakehead::NoneType, s
     snakehead::Int seed;
     Payload* p = nullptr;
     snakehead::Int v;
+    Payload* payload_1 = nullptr;
     snakehead::list<snakehead::Int> v_seq_1;
     snakehead::iterator_of<snakehead::list<snakehead::Int>> v_it_1;
     int tstate_1 = 0;
@@ -274,6 +275,7 @@ struct dropped final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
     Saved* sink = nullptr;
     Payload* p = nullptr;
     std::int64_t k = 0;
+    Payload* payload_1 = nullptr;
     Scope* scope_1 = nullptr;
     int tstate_1 = 0;
     snakehead::BaseException* hexc_1 = nullptr;

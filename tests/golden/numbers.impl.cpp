@@ -24,7 +24,10 @@ double ratio(snakehead::Int a, snakehead::Int b)
     static constexpr snakehead::Function fn_{"ratio", "numbers.py", 9};
     SNK_FRAME(double);
     SNK_ENTER();
-    return snakehead::truediv(a, b);
+    // L10: return a / b
+    double truediv_1{};
+    SNK_REQUIRE(snakehead::truediv(a, b, truediv_1), 10);
+    return truediv_1;
 }
 
 // L13: def main() -> None:
@@ -48,7 +51,10 @@ void main()
     snakehead::print(x / 4.0, x * HALF, x / HALF);
     double zero = 0.0;
     snakehead::print("before");
-    snakehead::print(snakehead::div(x, zero));
+    // L21: print(x / zero)
+    double div_1{};
+    SNK_REQUIRE(snakehead::div(x, zero, div_1), 21);
+    snakehead::print(div_1);
 }
 
 }  // namespace snk::numbers

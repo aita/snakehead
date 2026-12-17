@@ -94,10 +94,13 @@ struct merge final : snakehead::Generator<T, snakehead::NoneType, snakehead::Non
     T x;
     snakehead::list<snakehead::Iterator<T>*> iterable_seq_1;
     snakehead::iterator_of<snakehead::list<snakehead::Iterator<T>*>> iterable_it_1;
+    snakehead::list<T> _take_1;
     snakehead::Int i_from_1;
     snakehead::Int i_to_1;
     snakehead::Int i_by_1;
     std::uint64_t i_left_1;
+    snakehead::list<T> _take_2;
+    snakehead::Int tmp_1;
     snakehead::Iterator<T>* generator_1 = nullptr;
     int tstate_1 = 0;
     snakehead::BaseException* hexc_1 = nullptr;
@@ -175,11 +178,13 @@ template <class T> bool merge<T>::snk_h_step(T& out)
             iterable = *iterable_it_1;
             ++iterable_it_1;
             it = iterable;
-            first = ::snk::heapq::_take<T>(it);
+            // L203: first = _take(it)
+            _take_1 = ::snk::heapq::_take<T>(it);
             if (snakehead::raised()) {
                 state = -1;
                 return snakehead::raised_out(this);
             }
+            first = _take_1;
             if (snakehead::len(first) == 1) {
                 h.append(snakehead::len(values));
                 values.append(first[0]);
@@ -213,11 +218,13 @@ template <class T> bool merge<T>::snk_h_step(T& out)
                 state = -1;
                 return snakehead::raised_out(this);
             }
-            got = ::snk::heapq::_take<T>(sources[s]);
+            // L215: got = _take(sources[s])
+            _take_2 = ::snk::heapq::_take<T>(sources[s]);
             if (snakehead::raised()) {
                 state = -1;
                 return snakehead::raised_out(this);
             }
+            got = _take_2;
             if (snakehead::len(got) == 1) {
                 values.store(s) = snakehead::shaded(got[0]);
                 ::snk::heapq::_merge_siftup<T>(h, 0, values, orders, reverse);
@@ -226,11 +233,13 @@ template <class T> bool merge<T>::snk_h_step(T& out)
                     return snakehead::raised_out(this);
                 }
             } else {
-                last = h.pop();
+                // L220: last = h.pop()
+                tmp_1 = h.pop();
                 if (snakehead::raised()) {
                     state = -1;
                     return snakehead::raised_out(this);
                 }
+                last = tmp_1;
                 if (snakehead::len(h) != 0) {
                     h.store(0) = last;
                     ::snk::heapq::_merge_siftup<T>(h, 0, values, orders, reverse);
@@ -316,10 +325,13 @@ template <class T> void merge<T>::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->x);
     snakehead::trace(t, this->iterable_seq_1);
     snakehead::trace(t, this->iterable_it_1);
+    snakehead::trace(t, this->_take_1);
     snakehead::trace(t, this->i_from_1);
     snakehead::trace(t, this->i_to_1);
     snakehead::trace(t, this->i_by_1);
     snakehead::trace(t, this->i_left_1);
+    snakehead::trace(t, this->_take_2);
+    snakehead::trace(t, this->tmp_1);
     snakehead::trace(t, this->generator_1);
     snakehead::trace(t, this->tstate_1);
     snakehead::trace(t, this->hexc_1);

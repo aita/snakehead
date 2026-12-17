@@ -131,7 +131,11 @@ snakehead::Int divide(snakehead::Int a, snakehead::Int b)
     snakehead::Int result = 0;
     snakehead::try_(
         [&] {
-            result = snakehead::floordiv(a, b);
+            SNK_FRAME(void);
+            // L48: return a // b
+            snakehead::Int floordiv_1{};
+            SNK_REQUIRE(snakehead::floordiv(a, b, floordiv_1), 48);
+            result = floordiv_1;
         },
         snakehead::quiet(snakehead::except<snakehead::ArithmeticError>([&](snakehead::ArithmeticError*) {
             snakehead::print("arithmetic");

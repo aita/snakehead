@@ -836,10 +836,11 @@ void tb_here(const Function* f, std::int32_t line)
     e->traceback = shaded(tb);
 }
 
-void raise_kind(FaultKind kind, const char* text)
+void raise_kind(FaultKind kind, const char* text) { raise_kind(kind, text, std::strlen(text)); }
+void raise_kind(FaultKind kind, const char* text, std::size_t size)
 {
     BaseException* e = make_of_kind(kind);
-    set_text_args(e, text, std::strlen(text));
+    set_text_args(e, text, size);
     raise(e);
 }
 void raise_index_error() { raise_kind(FaultKind::IndexError, "list index out of range"); }
@@ -1530,6 +1531,19 @@ void fault_float_range()
     char text[128];
     const int n = std::snprintf(text, sizeof text, "(%d, '%s')", ERANGE, why);
     fault_at_sized(FaultKind::OverflowError, text, static_cast<std::size_t>(n), SNAKEHEAD_RETURN_ADDRESS(), true);
+}
+
+void raise_float_range()
+{
+#if defined(_WIN32)
+    char why[96];
+    strerror_s(why, sizeof why, ERANGE);
+#else
+    const char* why = std::strerror(ERANGE);
+#endif
+    char text[128];
+    const int n = std::snprintf(text, sizeof text, "(%d, '%s')", ERANGE, why);
+    raise_kind(FaultKind::OverflowError, text, static_cast<std::size_t>(n));
 }
 
 void fault_recursion()

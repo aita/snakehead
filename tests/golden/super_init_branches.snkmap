@@ -115,33 +115,33 @@ f 435 443 134 show
 453 141 kept: list[Checked] = []
 455 142 for i in range(count):
 459 143 try:
-462 144 p: Checked = Picky(i)
-464 145 if i % 5 == 0:
-465 146 p = Lazy(i)
-468 147 made += 1
-469 148 if i % 997 == 0:
-470 149 kept.append(p)
-l 460 472
-474 151 bad += e.code % 7
-l 473 475
-476 143 try:
-479 152 t = 0
-480 153 for p in kept:
-483 154 if isinstance(p, Lazy):
-484 155 t += len(p.mine)
-487 157 t += len(p.names) + len(p.tail)
-494 158 print(made, bad, len(kept), t)
-f 447 495 138 churn
-498 161 def main() -> None:
-521 162 h = Half(True)
-523 163 print(h.n, h.on)
-524 164 h.label = "late"
-526 165 print(show(h), Half(False).label)
-533 166 print(show(Matched("one")), Matched("two").n)
-541 167 print(show(Tried(4)), Tried(4).ok, Tried(-3).n, Tried(-3).ok)
-556 168 print(show(Within(3)), Within(3).extra)
-564 169 print(Holder("a", True).n, len(Holder(1, False).items), Holder[int](2, True).label)
-576 170 print(C(True).a, C(False).a, D().d, B().a)
-589 171 churn(30000)
-592 172 print(Half(True).label)
-f 499 595 161 main
+463 144 p: Checked = Picky(i)
+466 145 if i % 5 == 0:
+468 146 p = Lazy(i)
+472 147 made += 1
+473 148 if i % 997 == 0:
+474 149 kept.append(p)
+l 460 476
+478 151 bad += e.code % 7
+l 477 479
+480 143 try:
+483 152 t = 0
+484 153 for p in kept:
+487 154 if isinstance(p, Lazy):
+488 155 t += len(p.mine)
+491 157 t += len(p.names) + len(p.tail)
+498 158 print(made, bad, len(kept), t)
+f 447 499 138 churn
+502 161 def main() -> None:
+525 162 h = Half(True)
+527 163 print(h.n, h.on)
+528 164 h.label = "late"
+530 165 print(show(h), Half(False).label)
+537 166 print(show(Matched("one")), Matched("two").n)
+545 167 print(show(Tried(4)), Tried(4).ok, Tried(-3).n, Tried(-3).ok)
+560 168 print(show(Within(3)), Within(3).extra)
+568 169 print(Holder("a", True).n, len(Holder(1, False).items), Holder[int](2, True).label)
+580 170 print(C(True).a, C(False).a, D().d, B().a)
+593 171 churn(30000)
+596 172 print(Half(True).label)
+f 503 599 161 main

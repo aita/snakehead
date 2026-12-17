@@ -9,7 +9,8 @@
 // Hugunin and Chris Chase): Copyright (c) 2001 Python Software Foundation; All Rights Reserved.
 // Used under the PSF License Agreement, with the rest of CPython's LICENSE
 // (snakehead/runtime/LICENSE-CPYTHON). Changes: two C++ functions instead of one with two
-// results, and a zero divisor a fault; a slice's bounds given or not, its step already checked.
+// results, and a zero divisor a ZeroDivisionError left pending; a slice's bounds given or not,
+// its step already checked.
 #pragma once
 
 SNAKEHEAD_EXPORT namespace snakehead {
@@ -54,11 +55,13 @@ public:
     friend SNAKEHEAD_INLINE Int operator*(Int a, int b) { return a * Int(b); }
     friend SNAKEHEAD_INLINE Int operator*(int a, Int b) { return Int(a) * b; }
     friend SNAKEHEAD_INLINE constexpr Int operator-(Int a) { return Int(0) - a; }
-    // Python's %: the sign of the divisor.
+    // Python's %: the sign of the divisor. The compiler writes the operator for a constant
+    // divisor other than zero; a zero one leaves ZeroDivisionError pending and gives 0 (the
+    // generated code's form for a divisor that may be zero is mod(a, b, out), below).
     friend SNAKEHEAD_INLINE Int operator%(Int a, Int b)
     {
         if (b.v_ == 0) [[unlikely]]
-            fault_zero_division();
+            return raise_zero_division(), Int{};
         // neither negative (most of them: an index, a counter, a generator's state): the
         // unsigned remainder is Python's, with no sign to put right
         if ((a.v_ | b.v_) >= 0) [[likely]]
@@ -140,15 +143,38 @@ private:
     std::int64_t v_ = 0;
 };
 
+// The operations that can raise have two forms (COMPILER.md "Exceptions", question 1, "The
+// forms"): f(a, b, out), which the generated code tests where it is (SNK_REQUIRE): false when
+// the error is pending, out untouched; and f(a, b), the value, 0 with the error pending (the
+// compiler's form for a constant operand that cannot fail, and the runtime's own).
+
 // a // b (no C++ operator spells it); the most negative int // -1 wraps to itself.
-SNAKEHEAD_INLINE Int floordiv(Int a, Int b)
+SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool floordiv(Int a, Int b, Int& out)
 {
     if (b.value() == 0) [[unlikely]]
-        fault_zero_division();
-    if (b.value() == -1)
-        return -a;
+        return raise_zero_division(), false;
+    if (b.value() == -1) {
+        out = -a;
+        return true;
+    }
     std::int64_t q = a.value() / b.value();
-    return ((a.value() % b.value() != 0) && ((a.value() < 0) != (b.value() < 0))) ? q - 1 : q;
+    out = ((a.value() % b.value() != 0) && ((a.value() < 0) != (b.value() < 0))) ? q - 1 : q;
+    return true;
+}
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int floordiv(Int a, Int b)
+{
+    Int r;
+    (void)floordiv(a, b, r);
+    return r;
+}
+
+// a % b
+SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool mod(Int a, Int b, Int& out)
+{
+    if (b.value() == 0) [[unlikely]]
+        return raise_zero_division(), false;
+    out = a % b;
+    return true;
 }
 
 // a ** n for a constant n >= 0 (the only int power the compiler allows: CPython's result
@@ -168,16 +194,23 @@ SNAKEHEAD_INLINE Int ipow(Int a, std::int64_t n)
 }
 
 // a ** n for an exponent known only when it runs. A negative n gives a float in CPython,
-// which an int expression cannot hold: a ValueError fault (0 ** -n is CPython's own
+// which an int expression cannot hold: a ValueError (0 ** -n is CPython's own
 // ZeroDivisionError). It wraps as ipow's does.
-SNAKEHEAD_INLINE Int ipow(Int a, Int n)
+SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool ipow(Int a, Int n, Int& out)
 {
     if (n.value() < 0) [[unlikely]] {
         if (a.value() == 0)
-            fault(FaultKind::ZeroDivisionError, "zero to a negative power");
-        fault(FaultKind::ValueError, "an int to a negative power (CPython gives a float)");
+            return raise_kind(FaultKind::ZeroDivisionError, "zero to a negative power"), false;
+        return raise_kind(FaultKind::ValueError, "an int to a negative power (CPython gives a float)"), false;
     }
-    return ipow(a, n.value());
+    out = ipow(a, n.value());
+    return true;
+}
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int ipow(Int a, Int n)
+{
+    Int r;
+    (void)ipow(a, n, r);
+    return r;
 }
 
 // A bound of a slice: an int, or omitted (None, written nullptr), whose meaning depends on
@@ -208,13 +241,18 @@ SNAKEHEAD_INLINE void check_step(Int step)
 // a << n and a >> n: a negative count is a ValueError, as CPython raises (not an overflow);
 // << keeps the low 64 bits, so a count of 64 or more leaves none; >> by 63 or more leaves the
 // sign.
-SNAKEHEAD_INLINE Int lshift(Int a, Int n)
+SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool lshift(Int a, Int n, Int& out)
 {
     if (n.value() < 0) [[unlikely]]
-        fault(FaultKind::ValueError, "negative shift count");
-    if (n.value() >= 64) [[unlikely]]
-        return 0;
-    return static_cast<std::int64_t>(static_cast<std::uint64_t>(a.value()) << n.value());
+        return raise_kind(FaultKind::ValueError, "negative shift count"), false;
+    out = n.value() >= 64 ? std::int64_t(0) : static_cast<std::int64_t>(static_cast<std::uint64_t>(a.value()) << n.value());
+    return true;
+}
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int lshift(Int a, Int n)
+{
+    Int r;
+    (void)lshift(a, n, r);
+    return r;
 }
 
 // (a << n) & mask where the mask is not negative (the compiler writes it for a constant mask:
@@ -222,23 +260,34 @@ SNAKEHEAD_INLINE Int lshift(Int a, Int n)
 // among the low 63, and those of a << n are the same whether or not the whole of it fits 64
 // bits, so this is CPython's value for every a (where the wrapped lshift would differ from
 // CPython's unbounded one, the mask hides it); a count of 63 or more leaves none of them set.
-SNAKEHEAD_INLINE Int lshift_masked(Int a, Int n, std::int64_t mask)
+SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool lshift_masked(Int a, Int n, std::int64_t mask, Int& out)
 {
     if (n.value() < 0) [[unlikely]]
-        fault(FaultKind::ValueError, "negative shift count");
-    if (n.value() >= 63)
-        return 0;
-    return static_cast<std::int64_t>((static_cast<std::uint64_t>(a.value()) << n.value())
-                                     & static_cast<std::uint64_t>(mask));
+        return raise_kind(FaultKind::ValueError, "negative shift count"), false;
+    out = n.value() >= 63 ? std::int64_t(0)
+                          : static_cast<std::int64_t>((static_cast<std::uint64_t>(a.value()) << n.value())
+                                                      & static_cast<std::uint64_t>(mask));
+    return true;
+}
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int lshift_masked(Int a, Int n, std::int64_t mask)
+{
+    Int r;
+    (void)lshift_masked(a, n, mask, r);
+    return r;
 }
 
-SNAKEHEAD_INLINE Int rshift(Int a, Int n)
+SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool rshift(Int a, Int n, Int& out)
 {
     if (n.value() < 0) [[unlikely]]
-        fault(FaultKind::ValueError, "negative shift count");
-    if (n.value() >= 63)
-        return a.value() < 0 ? -1 : 0;
-    return a.value() >> n.value();
+        return raise_kind(FaultKind::ValueError, "negative shift count"), false;
+    out = n.value() >= 63 ? (a.value() < 0 ? std::int64_t(-1) : std::int64_t(0)) : a.value() >> n.value();
+    return true;
+}
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int rshift(Int a, Int n)
+{
+    Int r;
+    (void)rshift(a, n, r);
+    return r;
 }
 
 // -- fixed-width integers ----------------------------------------------------------------
@@ -270,52 +319,84 @@ SNAKEHEAD_INLINE constexpr T fixed_invert(T a) { return static_cast<T>(~fixed_bi
 // the low bits, so a count of 64 or more leaves none; >> of an unsigned value shifts zeros in,
 // of a signed one the sign (Python's floor).
 template <class T>
-SNAKEHEAD_INLINE T fixed_lshift(T a, std::int64_t n)
+SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool fixed_lshift(T a, std::int64_t n, T& out)
 {
     if (n < 0) [[unlikely]]
-        fault(FaultKind::ValueError, "negative shift count");
-    return n >= 64 ? T{0} : static_cast<T>(fixed_bits_(a) << n);
+        return raise_kind(FaultKind::ValueError, "negative shift count"), false;
+    out = n >= 64 ? T{0} : static_cast<T>(fixed_bits_(a) << n);
+    return true;
 }
 template <class T>
-SNAKEHEAD_INLINE T fixed_rshift(T a, std::int64_t n)
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE T fixed_lshift(T a, std::int64_t n)
+{
+    T r{};
+    (void)fixed_lshift<T>(a, n, r);
+    return r;
+}
+template <class T>
+SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool fixed_rshift(T a, std::int64_t n, T& out)
 {
     if (n < 0) [[unlikely]]
-        fault(FaultKind::ValueError, "negative shift count");
+        return raise_kind(FaultKind::ValueError, "negative shift count"), false;
     if constexpr (std::is_unsigned_v<T>)
-        return n >= 64 ? T{0} : static_cast<T>(fixed_bits_(a) >> n);
+        out = n >= 64 ? T{0} : static_cast<T>(fixed_bits_(a) >> n);
     else
-        return static_cast<T>(static_cast<std::int64_t>(a) >> (n >= 63 ? 63 : n));
+        out = static_cast<T>(static_cast<std::int64_t>(a) >> (n >= 63 ? 63 : n));
+    return true;
+}
+template <class T>
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE T fixed_rshift(T a, std::int64_t n)
+{
+    T r{};
+    (void)fixed_rshift<T>(a, n, r);
+    return r;
 }
 
 // a // b and a % b: Python's floor, wrapped (i64's minimum // -1 is itself); a zero divisor
 // is a ZeroDivisionError, as CPython raises.
 template <class T>
-SNAKEHEAD_INLINE T fixed_floordiv(T a, T b)
+SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool fixed_floordiv(T a, T b, T& out)
 {
     if (b == 0) [[unlikely]]
-        fault_zero_division();
+        return raise_zero_division(), false;
     if constexpr (std::is_unsigned_v<T>) {
-        return static_cast<T>(a / b);
+        out = static_cast<T>(a / b);
+    } else if (b == -1) {
+        out = fixed_neg(a);
     } else {
-        if (b == -1)
-            return fixed_neg(a);
         const std::int64_t x = a, y = b, q = x / y;
-        return static_cast<T>((x % y != 0 && ((x < 0) != (y < 0))) ? q - 1 : q);
+        out = static_cast<T>((x % y != 0 && ((x < 0) != (y < 0))) ? q - 1 : q);
     }
+    return true;
 }
 template <class T>
-SNAKEHEAD_INLINE T fixed_mod(T a, T b)
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE T fixed_floordiv(T a, T b)
+{
+    T r{};
+    (void)fixed_floordiv<T>(a, b, r);
+    return r;
+}
+template <class T>
+SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool fixed_mod(T a, T b, T& out)
 {
     if (b == 0) [[unlikely]]
-        fault_zero_division();
+        return raise_zero_division(), false;
     if constexpr (std::is_unsigned_v<T>) {
-        return static_cast<T>(a % b);
+        out = static_cast<T>(a % b);
+    } else if (b == -1) {
+        out = T{0};
     } else {
-        if (b == -1)
-            return T{0};
         const std::int64_t x = a, y = b, m = x % y;
-        return static_cast<T>((m != 0 && ((m < 0) != (y < 0))) ? m + y : m);
+        out = static_cast<T>((m != 0 && ((m < 0) != (y < 0))) ? m + y : m);
     }
+    return true;
+}
+template <class T>
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE T fixed_mod(T a, T b)
+{
+    T r{};
+    (void)fixed_mod<T>(a, b, r);
+    return r;
 }
 
 // A u64 compared with an int, another u64 or a float, by value as CPython compares them: an
@@ -382,49 +463,65 @@ inline std::uint64_t magnitude_(std::int64_t v) { return v < 0 ? std::uint64_t(0
 
 // a / b for ints: the quotient correctly rounded, as CPython gives it. Converting
 // both to double first would round twice once |a| or |b| exceeds 2^53.
-SNAKEHEAD_INLINE double truediv(Int a, Int b)
+SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool truediv(Int a, Int b, double& out)
 {
     if (b.value() == 0) [[unlikely]]
-        fault_zero_division();
+        return raise_zero_division(), false;
     if (detail::exact(a.value()) && detail::exact(b.value()))
-        return static_cast<double>(a.value()) / static_cast<double>(b.value());
-    return detail::truediv_rounded(a.value(), b.value());
+        out = static_cast<double>(a.value()) / static_cast<double>(b.value());
+    else
+        out = detail::truediv_rounded(a.value(), b.value());
+    return true;
+}
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE double truediv(Int a, Int b)
+{
+    double r = 0.0;
+    (void)truediv(a, b, r);
+    return r;
 }
 
 // a / b with a u64 operand (Check.fixed_binop): the u64 itself, above 2**63 - 1 too. Named
 // apart, so that an int literal never converts to std::uint64_t
-SNAKEHEAD_INLINE double truediv_u64_int(std::uint64_t a, Int b)
+// (calls: the flag form, 0 with the error pending)
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE double truediv_u64_int(std::uint64_t a, Int b)
 {
     if (b.value() == 0) [[unlikely]]
-        fault_zero_division();
+        return raise_zero_division(), 0.0;
     return detail::truediv_magnitudes(a, detail::magnitude_(b.value()), b.value() < 0);
 }
-SNAKEHEAD_INLINE double truediv_int_u64(Int a, std::uint64_t b)
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE double truediv_int_u64(Int a, std::uint64_t b)
 {
     if (b == 0) [[unlikely]]
-        fault_zero_division();
+        return raise_zero_division(), 0.0;
     return detail::truediv_magnitudes(detail::magnitude_(a.value()), b, a.value() < 0);
 }
-SNAKEHEAD_INLINE double truediv_u64(std::uint64_t a, std::uint64_t b)
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE double truediv_u64(std::uint64_t a, std::uint64_t b)
 {
     if (b == 0) [[unlikely]]
-        fault_zero_division();
+        return raise_zero_division(), 0.0;
     return detail::truediv_magnitudes(a, b, false);
 }
 
-// a / b for floats: a zero divisor faults instead of giving inf or nan.
-SNAKEHEAD_INLINE double div(double a, double b)
+// a / b for floats: a zero divisor is a ZeroDivisionError instead of giving inf or nan.
+SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool div(double a, double b, double& out)
 {
     if (b == 0.0) [[unlikely]]
-        fault_float_division();
-    return a / b;
+        return raise_zero_division(), false;
+    out = a / b;
+    return true;
+}
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE double div(double a, double b)
+{
+    double r = 0.0;
+    (void)div(a, b, r);
+    return r;
 }
 
 // a % b and a // b for floats, as CPython's float_rem and float_divmod compute them.
-SNAKEHEAD_INLINE double mod(double a, double b)
+SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool mod(double a, double b, double& out)
 {
     if (b == 0.0) [[unlikely]]
-        fault_float_division();
+        return raise_zero_division(), false;
     double m = std::fmod(a, b);
     if (m != 0.0) {
         if ((b < 0.0) != (m < 0.0))
@@ -432,13 +529,20 @@ SNAKEHEAD_INLINE double mod(double a, double b)
     } else {
         m = std::copysign(0.0, b);
     }
-    return m;
+    out = m;
+    return true;
+}
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE double mod(double a, double b)
+{
+    double r = 0.0;
+    (void)mod(a, b, r);
+    return r;
 }
 
-SNAKEHEAD_INLINE double floordiv(double a, double b)
+SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool floordiv(double a, double b, double& out)
 {
     if (b == 0.0) [[unlikely]]
-        fault_float_division();
+        return raise_zero_division(), false;
     double m = std::fmod(a, b);
     double d = (a - m) / b;
     if (m != 0.0 && (b < 0.0) != (m < 0.0))
@@ -447,28 +551,45 @@ SNAKEHEAD_INLINE double floordiv(double a, double b)
         double f = std::floor(d);
         if (d - f > 0.5)
             f += 1.0;
-        return f;
+        out = f;
+    } else {
+        out = std::copysign(0.0, a / b);
     }
-    return std::copysign(0.0, a / b);
+    return true;
+}
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE double floordiv(double a, double b)
+{
+    double r = 0.0;
+    (void)floordiv(a, b, r);
+    return r;
 }
 
 // a / b and a % b of a type parameter constrained to int and float: one name for both (not
 // truediv itself, which a raw std::int64_t operand must not take as a double).
-SNAKEHEAD_INLINE double param_truediv(Int a, Int b) { return truediv(a, b); }
-SNAKEHEAD_INLINE double param_truediv(double a, double b) { return div(a, b); }
-SNAKEHEAD_INLINE Int mod(Int a, Int b) { return a % b; }
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE double param_truediv(Int a, Int b) { return truediv(a, b); }
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE double param_truediv(double a, double b) { return div(a, b); }
+SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool param_truediv(Int a, Int b, double& out) { return truediv(a, b, out); }
+SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool param_truediv(double a, double b, double& out) { return div(a, b, out); }
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int mod(Int a, Int b) { return a % b; }
 
 // a ** b for floats. 0.0 to a negative power is a ZeroDivisionError and a finite result
 // beyond double a catchable OverflowError (SPEC.md 4.3), as CPython raises. A negative base
 // to a fractional power is a nan, with no error (SPEC.md 4.3 row 5: CPython gives a complex number there; math.pow and
 // math.sqrt keep CPython's ValueError).
-SNAKEHEAD_INLINE double fpow(double a, double b)
+SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool fpow(double a, double b, double& out)
 {
     if (a == 0.0 && b < 0.0) [[unlikely]]
-        fault(FaultKind::ZeroDivisionError, "zero to a negative power");
+        return raise_kind(FaultKind::ZeroDivisionError, "zero to a negative power"), false;
     const double r = std::pow(a, b);
     if (std::isinf(r) && std::isfinite(a) && std::isfinite(b)) [[unlikely]]
-        fault_float_range();
+        return raise_float_range(), false;
+    out = r;
+    return true;
+}
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE double fpow(double a, double b)
+{
+    double r = 0.0;
+    (void)fpow(a, b, r);
     return r;
 }
 

@@ -51,8 +51,10 @@ double mixed(snakehead::Int n)
         SNK_SAFEPOINT(25);
         const std::int64_t i_end_1 = snakehead::range_block_end(i, n.value(), 2);
         for (; i < i_end_1; i = snakehead::range_step(i, 2, i_end_1)) {
-            acc += snakehead::truediv(i,
-                                      n) + snakehead::to_float(snakehead::Int(i) * snakehead::Int(STEP));
+            // L26: acc += i / n + float(i * STEP)
+            double truediv_1{};
+            SNK_REQUIRE(snakehead::truediv(i, n, truediv_1), 26);
+            acc += truediv_1 + snakehead::to_float(snakehead::Int(i) * snakehead::Int(STEP));
         }
     }
     return acc;

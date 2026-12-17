@@ -757,7 +757,10 @@ snakehead::Int risky(snakehead::Int n)
         SNK_CHECK(50);
         SNK_RAISE(notfound_1, 50);
     }
-    return snakehead::floordiv(snakehead::Int(100), n);
+    // L51: return 100 // n
+    snakehead::Int floordiv_1{};
+    SNK_REQUIRE(snakehead::floordiv(snakehead::Int(100), n, floordiv_1), 51);
+    return floordiv_1;
 }
 
 // L54: def catch(n: int) -> str:
@@ -772,8 +775,10 @@ snakehead::str catch_(snakehead::Int n)
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            r = ::snk::features_exceptions_generators::risky(n);
+            // L56: r = risky(n)
+            snakehead::Int risky_1 = ::snk::features_exceptions_generators::risky(n);
             SNK_CHECK(56);
+            r = risky_1;
         },
         snakehead::except<NotFound>([&](NotFound* e) {
             result = "notfound " + e->key + " " + snakehead::exception_str(e);

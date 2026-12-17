@@ -616,10 +616,14 @@ bool positives::snk_h_step(snakehead::Int& out)
             }
             snakehead::try_(
                 [&] {
-                    y = ::snk::generators::check(x);
-                    if (snakehead::raised()) {
-                        snakehead::tb_here(&fn_, 83);
-                        return;
+                    {
+                        // L83: y = check(x)
+                        snakehead::Int check_1 = ::snk::generators::check(x);
+                        if (snakehead::raised()) {
+                            snakehead::tb_here(&fn_, 83);
+                            return;
+                        }
+                        y = check_1;
                     }
                 },
                 snakehead::except<Stop>([&](Stop* e) {

@@ -124,6 +124,12 @@ template <class Build>
 // OverflowError for a float result out of range (x ** y), CPython's errno form: (34, strerror(ERANGE))
 [[noreturn]] SNAKEHEAD_COLD void fault_float_range();
 [[noreturn]] SNAKEHEAD_COLD void fault_recursion();
+// The returning raises int.hpp's operations use (exceptions.hpp declares them with the rest of
+// the family; errors.cpp): ZeroDivisionError("division by zero"), E(text) of a kind, and a float
+// result out of range (OverflowError, CPython's errno form, as fault_float_range's).
+SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_zero_division();
+SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_kind(FaultKind kind, const char* text);
+SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_float_range();
 [[noreturn]] void refault();   // go on outward after a cleanup
 namespace detail {
 // A fault landed on a try_'s record or a cleanup record: its object becomes the pending exception

@@ -128,8 +128,10 @@ snakehead::Int parse(snakehead::str s)
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            v = snakehead::parse_int(s);
+            // L51: v = int(s)
+            snakehead::Int tmp_1 = snakehead::parse_int(s);
             SNK_CHECK(51);
+            v = tmp_1;
         },
         snakehead::quiet(snakehead::except<snakehead::ValueError>([&](snakehead::ValueError*) {
             result = -1;

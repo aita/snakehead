@@ -471,6 +471,7 @@ struct accumulate final : snakehead::Generator<T, snakehead::NoneType, snakehead
     T total;
     snakehead::list<T> first;
     T element;
+    snakehead::list<T> _take_1;
     T value_1;
     T result_1;
     snakehead::Iterator<T>* generator_1 = nullptr;
@@ -558,11 +559,13 @@ template <class T> bool accumulate<T>::snk_h_step(T& out)
         if (initial.index() != 1) {
             total = *std::get_if<0>(&initial);
         } else {
-            first = ::snk::itertools::_take<T>(it);
+            // L98: first = _take(it)
+            _take_1 = ::snk::itertools::_take<T>(it);
             if (snakehead::raised()) {
                 state = -1;
                 return snakehead::raised_out(this);
             }
+            first = _take_1;
             if (snakehead::len(first) == 0) {
                 state = -1;
                 return false;
@@ -628,6 +631,7 @@ template <class T> void accumulate<T>::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->total);
     snakehead::trace(t, this->first);
     snakehead::trace(t, this->element);
+    snakehead::trace(t, this->_take_1);
     snakehead::trace(t, this->value_1);
     snakehead::trace(t, this->result_1);
     snakehead::trace(t, this->generator_1);
@@ -999,6 +1003,7 @@ struct compress final : snakehead::Generator<T, snakehead::NoneType, snakehead::
     snakehead::Iterator<bool>* flags = nullptr;
     T d;
     std::variant<bool, std::monostate> s;
+    std::variant<bool, std::monostate> tmp_1;
     bool returning = false;
     snakehead::Iterator<T>* generator_1 = nullptr;
     int tstate_1 = 0;
@@ -1041,12 +1046,14 @@ template <class T> bool compress<T>::body_1(T& out)
                 tstate_1 = 0;
                 return false;
             }
-            s = snakehead::next_or(flags, std::variant<bool,
-                                   std::monostate>{std::in_place_index<1>});
+            // L162: s = next(flags, None)
+            tmp_1 = snakehead::next_or(flags, std::variant<bool,
+                                       std::monostate>{std::in_place_index<1>});
             if (snakehead::raised()) {
                 tstate_1 = 0;
                 return false;
             }
+            s = tmp_1;
             if (s.index() == 1) {
                 returning = true;
                 tstate_1 = 0;
@@ -1141,6 +1148,7 @@ template <class T> void compress<T>::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->flags);
     snakehead::trace(t, this->d);
     snakehead::trace(t, this->s);
+    snakehead::trace(t, this->tmp_1);
     snakehead::trace(t, this->returning);
     snakehead::trace(t, this->generator_1);
     snakehead::trace(t, this->tstate_1);
@@ -1555,6 +1563,8 @@ struct zip_longest final : snakehead::Generator<std::pair<std::variant<T, std::m
     std::variant<T, std::monostate> x;
     std::variant<T, std::monostate> y;
     snakehead::list<T> got;
+    snakehead::list<T> _take_1;
+    snakehead::list<T> _take_2;
 
     zip_longest(snakehead::Iterator<T>* a, snakehead::Iterator<T>* b, std::variant<T,
                 std::monostate> fillvalue = std::variant<T,
@@ -1601,11 +1611,13 @@ template <class T> bool zip_longest<T>::snk_h_step(std::pair<std::variant<T, std
             x = fillvalue;
             y = fillvalue;
             if (!adone) {
-                got = ::snk::itertools::_take<T>(ia);
+                // L282: got = _take(ia)
+                _take_1 = ::snk::itertools::_take<T>(ia);
                 if (snakehead::raised()) {
                     state = -1;
                     return snakehead::raised_out(this);
                 }
+                got = _take_1;
                 if (snakehead::len(got) == 0) {
                     adone = true;
                 } else {
@@ -1613,11 +1625,13 @@ template <class T> bool zip_longest<T>::snk_h_step(std::pair<std::variant<T, std
                 }
             }
             if (!bdone) {
-                got = ::snk::itertools::_take<T>(ib);
+                // L288: got = _take(ib)
+                _take_2 = ::snk::itertools::_take<T>(ib);
                 if (snakehead::raised()) {
                     state = -1;
                     return snakehead::raised_out(this);
                 }
+                got = _take_2;
                 if (snakehead::len(got) == 0) {
                     bdone = true;
                 } else {
@@ -1677,6 +1691,8 @@ template <class T> void zip_longest<T>::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->x);
     snakehead::trace(t, this->y);
     snakehead::trace(t, this->got);
+    snakehead::trace(t, this->_take_1);
+    snakehead::trace(t, this->_take_2);
 }
 
 template <class T> const snakehead::GcType zip_longest<T>::gc_type{sizeof(zip_longest<T>),
@@ -1713,6 +1729,8 @@ struct _islice final : snakehead::Generator<T, snakehead::NoneType, snakehead::N
     bool skipped;
     snakehead::list<T> found;
     snakehead::Int old;
+    bool _advance_1;
+    snakehead::list<T> _take_1;
 
     _islice(snakehead::Iterator<T>* it, snakehead::Int start, snakehead::Int stop,
             snakehead::Int step);
@@ -1751,11 +1769,13 @@ template <class T> bool _islice<T>::snk_h_step(T& out)
         at = start;
         while (true) {
             while (taken < at) {
-                skipped = ::snk::itertools::_advance<T>(it);
+                // L341: skipped = _advance(it)
+                _advance_1 = ::snk::itertools::_advance<T>(it);
                 if (snakehead::raised()) {
                     state = -1;
                     return snakehead::raised_out(this);
                 }
+                skipped = _advance_1;
                 if (!skipped) {
                     state = -1;
                     return false;
@@ -1766,11 +1786,13 @@ template <class T> bool _islice<T>::snk_h_step(T& out)
                 state = -1;
                 return false;
             }
-            found = ::snk::itertools::_take<T>(it);
+            // L347: found = _take(it)
+            _take_1 = ::snk::itertools::_take<T>(it);
             if (snakehead::raised()) {
                 state = -1;
                 return snakehead::raised_out(this);
             }
+            found = _take_1;
             if (snakehead::len(found) == 0) {
                 state = -1;
                 return false;
@@ -1825,6 +1847,8 @@ template <class T> void _islice<T>::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->skipped);
     snakehead::trace(t, this->found);
     snakehead::trace(t, this->old);
+    snakehead::trace(t, this->_advance_1);
+    snakehead::trace(t, this->_take_1);
 }
 
 template <class T> const snakehead::GcType _islice<T>::gc_type{sizeof(_islice<T>),
@@ -1860,6 +1884,7 @@ struct pairwise final : snakehead::Generator<std::pair<T, T>, snakehead::NoneTyp
     snakehead::list<T> first;
     T a;
     T b;
+    snakehead::list<T> _take_1;
     snakehead::Iterator<T>* generator_1 = nullptr;
     int tstate_1 = 0;
     snakehead::BaseException* hexc_1 = nullptr;
@@ -1922,11 +1947,13 @@ template <class T> bool pairwise<T>::snk_h_step(std::pair<T, T>& out)
         return snakehead::detail::already_running();
     case 0:
         it = iterable;
-        first = ::snk::itertools::_take<T>(it);
+        // L376: first = _take(it)
+        _take_1 = ::snk::itertools::_take<T>(it);
         if (snakehead::raised()) {
             state = -1;
             return snakehead::raised_out(this);
         }
+        first = _take_1;
         if (snakehead::len(first) == 0) {
             state = -1;
             return false;
@@ -1980,6 +2007,7 @@ template <class T> void pairwise<T>::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->first);
     snakehead::trace(t, this->a);
     snakehead::trace(t, this->b);
+    snakehead::trace(t, this->_take_1);
     snakehead::trace(t, this->generator_1);
     snakehead::trace(t, this->tstate_1);
     snakehead::trace(t, this->hexc_1);

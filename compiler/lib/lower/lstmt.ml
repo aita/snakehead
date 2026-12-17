@@ -120,6 +120,13 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
     let pre, cx = lexpr fx sx x in
     let cx = if holds_references v.vty then C.Call (C.Id "snakehead::shaded", [ cx ]) else cx in
     split pre (C.s (C.ExprS (C.Bin ("=", C.Id (var_id v), cx))) :: (if raises_call x then [ check_stmt fx sx ] else []))
+  | Assign (v, x) when raises_call x && x.ty <> TNone && (sx.in_lambda || fx.gen <> None)
+                      && not ((Hashtbl.find_opt fx.place.decisions v.vid = Some (An.Init s.id)) && fx.gen = None) ->
+    (* a local that outlives a failure here (one a guard's body assigns, a generator's field):
+       the call's result in a temporary, tested before the store, so that a failed call leaves
+       the local as it was, as CPython does (Lexpr.checked_call) *)
+    let pre, cx = lexpr fx sx x in
+    split pre [ C.s (C.ExprS (C.Bin ("=", C.Id (var_id v), cx))) ]
   | Assign (v, x) ->
     let decl = (Hashtbl.find_opt fx.place.decisions v.vid = Some (An.Init s.id)) && fx.gen = None in
     let pre, init = lvalue_init fx sx x ~decl in
@@ -492,19 +499,33 @@ and aug fx sx ?read (s : stmt) (target : C.expr) (target_h : expr) op (x : expr)
         [ update (C.Id old); C.s (C.ExprS (C.Bin ("=", target, C.Id old))) ]
     end else split (pre_target @ pre_v) [ update source ]
   end else
+  (* target = c, c an operation that may raise (Effects.arith_raises): the runtime function that
+     says whether it failed, into a temporary tested at once, then the store (as Lexpr.tested_arith) *)
+  let tested = List.mem op Syntax.Ast.[ Div; FloorDiv; Mod; Pow; LShift; RShift ] && Semantic.Effects.arith_raises op target_h.ty (Some x) <> [] in
+  let store c =
+    if not tested then [ C.s (C.ExprS (C.Bin ("=", target, c))) ]
+    else
+      let f, args = match c with
+        | C.Call (C.Id f, args) -> (f, args)
+        | C.Bin ("%", a, b) -> ("snakehead::mod", [ a; b ])
+        | C.Bin ("/", a, b) -> ("snakehead::div", [ a; b ])
+        | _ -> internal "line %d: an operation that may raise lowered as %s" s.sloc.line (Cppgen.Emit.expr c) in
+      let t = fresh_temp fx "r" in
+      [ C.s (C.Decl (cty target_h.ty, t, C.Brace [])); require_stmt fx sx (C.Call (C.Id f, args @ [ C.Id t ]));
+        C.s (C.ExprS (C.Bin ("=", target, C.Id t))) ] in
   if reorder then begin
     let old = fresh fx "old" in
     split (pre_target @ [ C.s (C.Decl (cty target_h.ty, old, C.Eq source)) ] @ pre_v)
-      [ C.s (C.ExprS (C.Bin ("=", target, combine (C.Id old) cx))) ]
+      (store (combine (C.Id old) cx))
   end else begin
     match op with
-    | _ when fixed <> None -> split (pre_target @ pre_v) [ C.s (C.ExprS (C.Bin ("=", target, combine source cx))) ]
-    | _ when read <> None -> split (pre_target @ pre_v) [ C.s (C.ExprS (C.Bin ("=", target, combine source cx))) ]
+    | _ when fixed <> None -> split (pre_target @ pre_v) (store (combine source cx))
+    | _ when read <> None -> split (pre_target @ pre_v) (store (combine source cx))
     | Syntax.Ast.Div when not (Semantic.Effects.nonzero x) ->
-      split (pre_target @ pre_v) [ C.s (C.ExprS (C.Bin ("=", target, C.Call (C.Id "snakehead::div", [ target; cx ])))) ]
+      split (pre_target @ pre_v) (store (C.Call (C.Id "snakehead::div", [ target; cx ])))
     | Syntax.Ast.Add | Sub | Mult | Div when not (op = Div && target_h.ty = TInt) && not frozen ->
       split (pre_target @ pre_v) [ C.s (C.ExprS (C.Bin (binop_text op ^ "=", target, cx))) ]
-    | _ -> split (pre_target @ pre_v) [ C.s (C.ExprS (C.Bin ("=", target, combine source cx))) ]
+    | _ -> split (pre_target @ pre_v) (store (combine source cx))
   end
 
 and lblock fx sx (b : stmt list) = List.concat_map (lstmt fx sx) b

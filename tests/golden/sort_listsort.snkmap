@@ -225,13 +225,13 @@ f 370 443 103 big_cases
 508 138 for _ in range(size):
 514 139 zs.append(float("nan") if g.next() % 10 == 0 else float(g.next() % 7))
 530 140 n = 2 + g.next() % size
-534 141 small = signature(heapq.nsmallest(n, zs))
-540 142 large = signature(heapq.nlargest(n, zs))
-545 143 total = (total * 31 + small * 7 + large) % 1000000007
-548 144 print("heap paths", total)
-f 447 549 124 heapq_cases
-552 147 def main() -> None:
-557 148 small_cases()
-559 149 heapq_cases()
-561 150 big_cases()
-f 553 563 147 main
+536 141 small = signature(heapq.nsmallest(n, zs))
+542 142 large = signature(heapq.nlargest(n, zs))
+547 143 total = (total * 31 + small * 7 + large) % 1000000007
+550 144 print("heap paths", total)
+f 447 551 124 heapq_cases
+554 147 def main() -> None:
+559 148 small_cases()
+561 149 heapq_cases()
+563 150 big_cases()
+f 555 565 147 main

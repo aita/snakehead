@@ -276,10 +276,12 @@ void main()
             bool snk_u_2 = a->done();
             bool snk_u_3 = b->done();
             snakehead::print(snk_u_2, snk_u_3);
-            f = snakehead::submit_job(ex,
-                                      +[](snakehead::Int a0, snakehead::Int a1) -> snakehead::Int { return ::snk::jobs_basic::collatz(a0, a1); },
-                                      27, 10);
+            // L86: f = ex.submit(collatz, 27, 10)
+            snakehead::Future<snakehead::Int>* tmp_7 = snakehead::submit_job(ex,
+                                                                             +[](snakehead::Int a0, snakehead::Int a1) -> snakehead::Int { return ::snk::jobs_basic::collatz(a0, a1); },
+                                                                             27, 10);
             SNK_CHECK(86);
+            f = tmp_7;
             for (std::int64_t _ = 0; _ < 2; _++) {
                 snakehead::try_(
                     [&] {
