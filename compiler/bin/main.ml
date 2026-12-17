@@ -49,6 +49,10 @@ options:
   --gc mini          build, run (clang): the mini collector, the microcontrollers' (stop-the-world,
                      scans RAM conservatively; docs/design/microcontroller.md) instead of the
                      default one; the same as SNAKEHEAD_CLANG_FLAGS=-DSNAKEHEAD_GC_MINI
+  --no-bigint        int is 64 bits that wrap (SPEC.md 3.3), not Python's int of any size; the
+                     project file's build(bigint=False) is the same
+  --assert-ranges    cpp, build, run: check each range the compiler proved and computes on as a
+                     machine integer when the program runs (a fault where one does not hold)
   --modules          cpp, build, run: each module as a C++20 module (m.cppm, m.impl.cpp) instead
                      of (the default) a header and a source; also build(modules=True) in snakehead.build
   --no-modules       cpp, build, run: the header form explicitly (the default)
@@ -63,6 +67,9 @@ options:
                      them: "noraise" or what it may raise (not RecursionError or KeyboardInterrupt,
                      which every call of the program's functions may raise), "noalloc" or where
                      it may allocate
+  --ranges           check: print each int local's range and each int expression's, or why it has
+                     none (SPEC.md 3.3; docs/design/integers.md section 2), whether it is held in
+                     64 bits, 128 bits or tagged, and the conversions to a plain int that may allocate
   --escapes          check: print each object made, and whether it lives in its function's frame
   --checks           check: print each list index that keeps its bounds check, and why (the others
                      are proven in range and compile unchecked)
@@ -98,6 +105,7 @@ type opts = {
   mutable effects : bool;
   mutable escapes : bool;
   mutable checks : bool;
+  mutable ranges : bool;
   mutable args : string list;
   mutable project : string option;
   mutable explain : bool;
@@ -109,6 +117,7 @@ type opts = {
   mutable vm_run : bool;  (** vm --run *)
   mutable device : string option;  (** repl --device CMD *)
   mutable typed_repl : bool;  (** repl --typed *)
+  mutable bigint : bool option;  (** --no-bigint; the project's build(bigint=...) otherwise *)
 }
 
 let jobs_count n =
@@ -117,8 +126,8 @@ let jobs_count n =
   | _ -> prerr_endline ("-j takes a number of jobs, not " ^ n); exit 2
 
 let parse_opts args =
-  let o = { file = None; out = None; cc = "clang"; runtime = None; debug = true; release = None; shipping = false; ast_compare = true; effects = false; escapes = false; checks = false; args = []; project = None; explain = false;
-            modules = None; show_inferred = false; emit_annotated = false; write_record = None; jobs = None;
+  let o = { file = None; out = None; cc = "clang"; runtime = None; debug = true; release = None; shipping = false; ast_compare = true; effects = false; escapes = false; checks = false; ranges = false; args = []; project = None; explain = false;
+            modules = None; show_inferred = false; emit_annotated = false; write_record = None; jobs = None; bigint = None;
             vm_run = false; device = None; typed_repl = false } in
   let rec go = function
     | [] -> ()
@@ -131,6 +140,8 @@ let parse_opts args =
     | "--run" :: rest -> o.vm_run <- true; go rest
     | "--device" :: d :: rest -> o.device <- Some d; go rest
     | "--typed" :: rest -> o.typed_repl <- true; go rest
+    | "--no-bigint" :: rest -> o.bigint <- Some false; go rest
+    | "--assert-ranges" :: rest -> Syntax.Int_mode.assert_ranges := true; go rest
     | "--release" :: rest -> o.release <- Some true; go rest
     | "--dev" :: rest -> o.release <- Some false; go rest
     | "--shipping" :: rest -> o.shipping <- true; go rest
@@ -146,6 +157,7 @@ let parse_opts args =
     | "--effects" :: rest -> o.effects <- true; go rest
     | "--escapes" :: rest -> o.escapes <- true; go rest
     | "--checks" :: rest -> o.checks <- true; go rest
+    | "--ranges" :: rest -> o.ranges <- true; go rest
     | "--explain" :: rest -> o.explain <- true; go rest
     | "--timings" :: rest -> Syntax.Timing.enabled := true; go rest
     | ("-j" | "--jobs") :: n :: rest -> o.jobs <- Some (jobs_count n); go rest
@@ -313,6 +325,7 @@ let () =
   end;
   try
     let project = Semantic.Project.load ?project:o.project file in
+    Syntax.Int_mode.bigint := Option.value o.bigint ~default:project.bigint;
     match cmd with
     | "check" ->
       (* every restriction is decided before the lowering (Semantic.Restrictions): check does
@@ -338,6 +351,10 @@ let () =
         List.iter (fun (m : Hir.module_) ->
             if several then print_endline ("[" ^ m.file ^ "]");
             List.iter print_endline (Lowering.Analysis.checks_report m)) p.modules;
+      if o.ranges then
+        List.iter (fun (m : Hir.module_) ->
+            if several then print_endline ("[" ^ m.file ^ "]");
+            List.iter print_endline (Semantic.Ranges.report m)) p.modules;
       if o.escapes then
         print_string (String.concat "" (List.map (fun l -> l ^ "\n")
           (Semantic.Escape.report (List.map (fun (m : Hir.module_) -> (m.mod_name, if m == p.root then Filename.basename file else m.file)) p.modules))));

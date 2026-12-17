@@ -6,13 +6,14 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 
 | Path | What |
 |---|---|
-| `compiler/lib/syntax/` | hand-written lexer (indentation, f-strings), Menhir grammar, syntax tree, normalised dump; `ast_walk.ml`: the children of every node and the walkers on them (names a body assigns, what a definition refers to, the main guard, `__all__`, docstrings) |
+| `compiler/lib/syntax/` | hand-written lexer (indentation, f-strings), Menhir grammar, syntax tree, normalised dump; `ast_walk.ml`: the children of every node and the walkers on them (names a body assigns, what a definition refers to, the main guard, `__all__`, docstrings); `bigint.ml`: exact integers of any size, Python's rules (design note "Integers", task I3) |
 | `compiler/lib/semantic/` | the loader (`front.ml`: modules, imports, reachability), the checker, definite assignment, effects (raises, faults, allocation), escapes, side-effect levels (`levels.ml`), `snakehead.build` (`project.ml`) |
 | `compiler/lib/semantic/passes.ml` | the passes after the checker, over the whole program in a stated order (`Passes.analyse`): definite assignment, the fields that may be read before they are set (`unset.ml`), raises and faults, escapes, the claims and the effect rules, side-effect levels, then the restrictions that depend on how the lowering writes C++ |
 | `compiler/lib/semantic/restrictions.ml` | everything not supported yet, decided on the checked HIR before the lowering (below), so the lowering never rejects what the checker accepted and `snakehead check` need not lower |
 | `compiler/lib/semantic/cpp_shape.ml` | how the lowering writes C++, where a restriction depends on it, decided on the HIR and read by both the restrictions and the lowering: stable expressions, whether an expression needs statements before it (`needs_pre`), where locals are declared, a generator's regions and the generator a call makes, the order of a module's definitions and their C++ names, another module's private names |
 | `compiler/lib/semantic/check.ml` | the checker's core: expressions, calls, statements, closures, comprehensions, and the module driver (`check_module`) |
 | `compiler/lib/semantic/context.ml` | what the checker knows while it checks: a module's names, a function's scope, the checker's state (the body, the module and the program being checked), the names of the locals it makes |
+| `compiler/lib/semantic/ranges.ml` | the range rules of SPEC.md 3.3 as `docs/design/integers.md` section 2 makes them an algorithm: each int expression's range or why it has none (`of_expr`), each int local's, whether a value is held in 64 bits, 128 bits or tagged (`held`), the conversions to a plain int that may allocate (`conversions`); `snakehead check --ranges` prints them (`report`). Nothing reads them yet but the report: C9a's `@noalloc` rule and C9b's lowering will |
 | `compiler/lib/semantic/types.ml` | annotations, unions, type parameters and bounds, generic class instances, hashability, `assignable`, `expect_ty`, the unifier, constant folding |
 | `compiler/lib/semantic/narrow.ml` | narrowing: what a test tells of a local or a field, how a narrowed value is read, what an assignment undoes |
 | `compiler/lib/semantic/builtins.ml` | the builtins: container methods, math, operators, printing, `==`, `str()`/`repr()`, casts, Flag operators; it includes `builtin_facts.ml` and `exceptions.ml` |
@@ -110,12 +111,18 @@ compiles one program, or `snakehead build` one program per run):
 ```
 dune test                                           # tests/hir: Hir.children reaches every HIR constructor;
                                                     # tests/wasm: a wasm fault report rewritten with the source map;
-                                                    # tests/cdef: snakehead.ffi's cdef grammar and build files
+                                                    # tests/cdef: snakehead.ffi's cdef grammar and build files;
+                                                    # tests/bigint: Syntax.Bigint against CPython's results
+                                                    # (cases.txt; python3 gen_cases.py there writes it);
+                                                    # tests/ranges: Semantic.Ranges' operations against every pair of
+                                                    # values of small ranges (exact, or sound where the rule is a formula)
 python tests/parser/diff_test.py                    # every corpus file: same tree as CPython's ast; ast_dump.py --batch
                                                     # (snakehead check's one CPython for all of a program's files) as the single dumps
 python tests/parser/diff_test.py --allow-reject DIR # any directory: rejected, or the same tree
 python tests/parser/diff_test.py --stdlib          # the running CPython's standard library (its test suite included, no
                                                     # site-packages): rejected, or the same tree (about 2 minutes)
+python tests/runtime_test.py [--sanitize]           # the runtime's own C++ tests (tests/runtime); int_big.cpp: snakehead::bigint
+                                                    # against CPython's results (int_big_cases.txt; int_big_cases.py writes it)
 python tests/spdx_test.py [--fix]                   # each source file of Snakehead's own starts with its SPDX licence line
                                                     # (MIT; MIT AND PSF-2.0 for what THIRD-PARTY-NOTICES lists as from CPython)
 python tests/parser/reject_test.py [--count N] [--seed S]  # mutants of the test inputs (tokens and lines deleted, doubled,
@@ -124,6 +131,9 @@ python tests/parser/reject_test.py [--count N] [--seed S]  # mutants of the test
 python tests/corpus_test.py                         # corpus, tests/cases and tests/modules, each toolchain, against CPython
                                                     # (a file whose first line is `# python: >= 3.14` is skipped under an older CPython)
 python tests/corpus_test.py --no-modules            # the same in the header form (hosts given as C++ modules must be rejected)
+python tests/corpus_test.py --assert-ranges         # the same with every range the compiler proved checked where it runs
+                                                    # (snakehead build --assert-ranges): the range rules' soundness test
+python tests/debug_test.py                          # runtime/debug: gdb's and lldb's views of snakehead::Int on tests/debug/ints.py
 python3 tests/corpus_test.py --cc gcc [--cc gcc=PATH]  # GCC (Linux; the header form)
 python3 tests/corpus_test.py --cc wasm              # the same under node (where emsdk is: WSL here)
 python tests/rejects_test.py                        # tests/rejects: the expected error at the expected place, by check and by cpp
@@ -132,6 +142,7 @@ python tests/expect_test.py [--cc msvc] [--no-modules] [--python EXE]  # tests/e
                                                     # (`# python: >= 3.14` among the header lines: an older CPython skips that check)
 python tests/escapes_test.py [--update]             # tests/escapes: where each object lives (--escapes)
 python tests/checks_test.py [--update]              # tests/checks: the list indexes that keep their bounds check, and why (--checks)
+python tests/ranges_test.py [--update]              # tests/ranges: each int local's and expression's range, or why it has none (--ranges)
 python tests/golden_test.py [--update]              # tests/golden: generated C++ of tests/cases, tests/modules and the host tests (headers/: the header form)
 python tests/fmt_test.py                            # snakehead fmt --no-infer writes what ruff format writes (cases, corpus, tests/fmt); idempotent
 python tests/infer_test.py [--update]               # tests/infer (no hints): --show-inferred, mypy over the hints, the same C++, the record, D7

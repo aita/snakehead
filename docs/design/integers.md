@@ -1,4 +1,4 @@
-# Integers (planned)
+# Integers
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
@@ -10,7 +10,17 @@ the same way, `Types.fold_int`, with a cpython-diff warning where its value is n
 this note and its tasks I1, I2, I4 and C9 come after that release. Below, "today"
 predates that: `Int` then checked for overflow and faulted.
 
-A design note, not a description of what is built: nothing of it is implemented. It is task P2,
+A design note; "What C9a, C9c and C9b built" near the end says what of it is implemented. Built:
+I0 (the comparisons of `Int` with a C++ integer, `int.hpp`), I3
+(`compiler/lib/syntax/bigint.ml`, our own module, not zarith: point 12), I1
+(`runtime/include/snakehead/bigint.hpp`, `runtime/src/bigint.cpp`, adapted from CPython's
+`longobject.c`), I2 (`compiler/lib/semantic/ranges.ml`, `snakehead check --ranges`), C9a (the
+word, the default), C9c (literals and constants past 64 bits, the debugger views) and C9b
+(machine integers where I2 proves a range, the host boundary, `--assert-ranges`). Not built: I4,
+I5 and section 7 (eager freeing), which wait for their own design task after the collector
+plan ("What each task takes").
+Decided since: big integers can be turned off by a build option ("Turning big integers off"
+below; SPEC.md 3.3). It is task P2,
 for decision 3 ("Integers") as SPEC.md section 3.3 has it (read at
 68cfb0b9), with 4.3 (its table's rows 1 to 4, the memory rule), 4.5 (`@noalloc`) and 5. The
 tasks I1, I2, C9 and I4 follow it; "What each task takes" at the end says how. An
@@ -598,6 +608,13 @@ are taken in dependency order:
    settles none, rule 3 is tried on each unsettled local (2.6) and those it gives a range are
    settled. Rounds repeat until one settles nothing; what is left has no range (rule 4: the
    variable of a `while` loop, `v *= e` in a loop, `a, b = b, a + b`).
+4. **One bound.** A local that has no range may still have one bound: every local, settled
+   or left, keeps the hull of its definitions (a local left by the rounds, as the last round
+   evaluates them, with it and the other unsettled locals having none). So `y = min(n, 100)`
+   is `[-inf, 100]` and `max(y, 0)` is `[0, 100]`; `k = 0; while k < 10: k += 1` leaves `k` at
+   most 10, and after the loop the fact `k >= 10` makes a read of it `[10, 10]`. A bound only
+   ever narrows what an expression gives; it is not a range, and nothing is held as a machine
+   integer by it.
 
 The rounds only ever settle, never revise, and each depends on the state at its start alone,
 so the result does not depend on the order locals are visited in.
@@ -1096,7 +1113,13 @@ point 18 leaves it open.
   its tests; nothing else; can start now). Sign and magnitude; add, subtract, multiply,
   floor-divide, compare, shifts, powers, decimal text in and out. I2 needs it for bounds (128
   bits, and their 256-bit products), C9a for literals and constant folding. Point 12 is
-  whether it is ours or zarith.
+  whether it is ours or zarith. **Built**: ours (no new opam dependency: the module needs the
+  standard library alone), limbs of 30 bits; besides the
+  list above it has Python's bit operations on negative values, `hex`/`oct`/`bin` text, the
+  literals with their prefixes and underscores, the nearest float (ties to even) and the
+  int64 views, exact and wrapped. Division is Knuth's algorithm D. Tested against CPython by
+  `compiler/tests/bigint` (cases written by its `gen_cases.py`, and division checked by
+  `q * b + r` over divisors made to hit the rare correction step).
 - **I5, new: the collector's entry** (S; `gc/gc.hpp`, `gc.cpp` and the collector's
   tests). **It waits**: `snakehead::gc::release` belongs to the eager-freeing design task, which
   comes after the collector plan (section 7). Nothing starts on it from this note. had
@@ -1119,6 +1142,20 @@ point 18 leaves it open.
   quadratic algorithms are enough there; multiplication and division are not bounded. Tested
   against CPython 3.14 with generated cases: bools, the boundaries of the small range, the
   results that equal an operand (`a + 0`, `a * 1`, `abs`, `a << 0`: a new object each time).
+  **Built** (`runtime/include/snakehead/bigint.hpp`, `runtime/src/bigint.cpp`; tested by
+  `tests/runtime/int_big.cpp` against 27,453 results CPython wrote, `int_big_cases.py`). The
+  algorithms are CPython 3.14's `longobject.c`, ported to C++ (THIRD-PARTY-NOTICES lists
+  them): 30-bit digits, Karatsuba above 70 digits, Knuth's division, CPython's hash, correctly
+  rounded `float()` and `/`, the 4300-digit checks with CPython's texts, `pow` with a
+  modulus and the inverse. The object is `bigint::Big`: the collector's header, `capacity`, a
+  signed digit count, the digits; the functions take and return words (`std::int64_t`), and
+  the ones that raise use the returning form (E1 was merged). Not in it: `from_i128` and
+  `to_i128` (they wait for C9b's `snakehead::i128`), `own` (section 7), interrupt checks
+  inside long operations (CPython's SIGCHECK), CPython's sub-quadratic decimal conversion
+  (the 4300 digits bound it) and its windowed `pow`; the string syntax (sign, prefix,
+  underscores, spaces) stays the callers' (`str.cpp`), which hand `from_digits` the digits. Its
+  speed is not measured yet: a result is computed into a `std::vector` and then copied into
+  its `Big`.
 - **I2** (`ranges.ml`, `snakehead check --ranges`, `compiler/bin/main.ml` for the flag; after I3): section
   2 as written, with exact bounds. The prototype's `ranges.ml` is its starting point; what it
   lacks: exact integers (it uses doubles), 2.7's "held as a machine integer", the conversion
@@ -1127,6 +1164,43 @@ point 18 leaves it open.
   tagged) and `Ranges.conversions` (the sites of 2.7 that may allocate). Tests: the worked
   examples, the three programs of 2.4, and a directory of cases with their expected
   `--ranges` output.
+  **Built** (`compiler/lib/semantic/ranges.ml`; `snakehead check --ranges`; tested by
+  `compiler/tests/ranges`, every operation of 2.3 against every pair of values of the ranges
+  of [-7, 7] and of ranges missing a bound, exact where 2.3 says the result is, sound for `%`,
+  `&`, `|`, `^`, and by `tests/ranges_test.py`, four programs with their expected output: 2.8's
+  examples and 2.4's three programs (`examples.py`), facts, locals and operations). The
+  prototype was not at hand, so it is written from this section alone; 2.8's ranges come out as
+  printed there, except where the note rounds (`area` is `[-2**62 + 2**31, 2**62]`, and the
+  example reads `m` through `int(m)`, since an `i32` times an `i32` is an `i32` that wraps).
+  What it had to choose, where the section is silent:
+  - a lower bound that leaves 128 bits upwards goes missing as `-inf`, an upper one leaving
+    downwards as `+inf`: the range has none either way, and a missing bound is then always
+    the side it bounds;
+  - every local keeps the hull of its definitions even with one bound missing, those the
+    rounds leave included (2.5's step 4, added after review: `y = min(n, 100)` is
+    `[-inf, 100]`, so `max(y, 0)` is `[0, 100]`); a local that rounds settle still needs
+    both bounds of every definition;
+  - a cut by facts that leaves nothing (the read cannot run) leaves the range as it was;
+    a `range()` loop that cannot run gives its variable its lower bound;
+  - the value `--ranges` prints for `v += e` is the operation's range within `v`'s own (2.4's
+    `s += 1` prints `[1, 10004]`, as the prototype did);
+  - an `IntEnum` value that is not a member named has none (2.2 names the member only);
+    a module variable (`vglobal`) has none, as a field has; `u64` is `[0, 2**64 - 1]`
+    exactly (`Hir.fixed_range` stops at what an `int64_t` holds);
+  - one walk of the function serves every component whose dependencies were finished before
+    it, which gives the same ranges as one walk per component;
+  - in a chain (`a < v < b`) every operand is read under the facts in force before it, not
+    under those of the comparisons to its left; facts apply to parameters too (2.8's
+    `narrowed` needs them); `--ranges` prints every int expression but literals, constants,
+    `int()` of a fixed-width value and reads that no fact cuts.
+  The review after it found that the statements of a loop's body each started from the facts
+  at the loop's head, so a fact one statement's definition dropped still held in the next
+  (unsound: `while i < 10: i = i + 5` then read `i` as at most 9); fixed, with a case in
+  `tests/ranges/facts.py`.
+  Not in it: point 6's built-ins, and the readers: `effects.ml`'s `@noalloc` rule (C9a) and
+  the lowering's kinds by `held` (C9b). Its cost is not measured on large programs (the largest
+  files of the corpus and `tests/cases` check in about the same time with `--ranges`); it
+  runs over all of them without failing.
 - **C9a, the word** (after I1, **I2**, V1, K5 and the end of track C, which includes
   conversion R1 and R2: `Int`'s operators are then already in the returning form, and
   C9a rewrites them once). C9's files, **plus** `compiler/lib/hir/hir.ml` (`Int of int64`
@@ -1171,8 +1245,7 @@ point 18 leaves it open.
 | R1 converts `Int`'s raising operators | before C9a (R1 is in track C) | C9a rewrites converted code once; I1's sites join R1's list unless E1 is merged first |
 
 ```
-now:  I0   I3   I1, without `own` (after this note is accepted)
-      I3 ─ I2
+done: I0   I3   I1 (without `own`)   I2
 C9a after I1, I2, V1, K5 and the end of track C (R1, R2 included)
 C9a ─ C9c ─ C9b ─ I4
 waiting for the eager-freeing design task (after the collector plan): I5, `own` in I1, I4
@@ -1193,6 +1266,86 @@ the runtime, the trace, the containers' trait, the conversions, the `range()` lo
 claim's rule. That is the part that must land whole. **C9c** (M, after C9a): `hir.ml`'s exact
 literals, constant folding of any size, big constants in the program's data (and on the heap
 for reloadable modules), the debugger views. It needs I3; C9a then needs I3 only through I2.
+
+## Turning big integers off
+
+Decided after this note (SPEC.md 3.3): a build option keeps Snakehead 0.1's `int`, 64 bits that
+wrap, for a program that wants no tag test and no allocation in its integer arithmetic. Its
+name is `--no-bigint`, and `build(bigint=False)` in the project file. What it means for the
+tasks:
+
+- **The runtime** chooses `Int` by a macro (`SNAKEHEAD_BIGINT`, 1 by default): 1 is the word
+  of section 1 with I1 behind its slow paths, 0 is today's `Int`, unchanged. `bigint.hpp` and
+  `bigint.cpp` build either way (I1 does not read the macro), so the runtime's sources stay one
+  list; with 0 nothing calls them. The driver builds the runtime with the program's setting,
+  and the build cache keys it, so the two never mix in one program.
+- **The compiler** keeps both lowerings: with the option, `int` is lowered as today (no
+  `shaded()` on `int` stores, no `range()` loop of section 8, literals limited to 64 bits,
+  constants folded wrapped with their warnings), and `effects.ml` does not count an `int`
+  operation as an allocation. The range rules (I2) still run for `--ranges`, and C9b's machine
+  integers are the only form there is.
+- **Tests**: the corpus runs both ways; a program whose output differs between them is one
+  that overflows 64 bits, and the `cpython-diff` warning of 8.1 item 20 is what says so.
+- **Who does it**: C9a, which made the word, added the macro and the flag. The tests whose
+  expected output is the wrapped one live in `tests/expect/no_bigint/` (its `snakehead.build`
+  turns the option off); `tests/warnings_test.py` and `tests/runtime_test.py` take a
+  `no-bigint` mark in a test's docstring.
+
+## What C9a, C9c and C9b built
+
+- **The word** (section 1) is `snakehead::Int` with `SNAKEHEAD_BIGINT` 1: a small int held
+  as twice its value (±2**62), a big one as the address of its `Big` plus one; I1's functions
+  behind the slow paths; `hash`, `str`, `format`, `float`, `int()` of text and of a float, and
+  `math`'s int functions (`factorial`, `comb`, `perm`, `gcd`, `lcm`, `isqrt`) exact. A `Big`
+  is a collector object; `shaded()` guards an `int` store as any reference's, and the
+  collector ignores an address outside its heaps, so a constant's `Big` in the program's
+  data needs no root.
+- **Literals and constants** (C9c): a literal past 64 bits is the HIR's `BigInt`; a
+  constant expression is folded exactly (`Types.const_big`, up to a million bits) and written
+  into the program's data (`bigint::Constant<N>`, `bigint::constant_int`), as is a `Final` or
+  `ClassVar` whose value passes 64 bits. A decimal literal over 4300 digits is CPython's
+  error at compile time. A folded constant cannot raise, so it is not tested
+  (`Types.int_folded`).
+- **`@noalloc`** (`effects.ml`): an `int` operation whose result I2 does not prove to be in
+  the small range breaks the claim, with the reason (the range found, or why there is none).
+- **`range()` loops** (section 8, simplified): the counter stays a machine integer. Where a
+  bound may be big, the bounds are read once and `snakehead::range_bounds` gives the counter's
+  64-bit span, or a big base plus a 64-bit offset when the values pass 64 bits; a raw counter
+  (one the body reads as a machine integer) needs a start that I2 proves 64-bit, and a range
+  whose values would pass 64 bits there is an `OverflowError` fault.
+- **The debugger views** (section 1, item 8; C9c): `runtime/debug/snakehead.natvis` for
+  Visual Studio, `snakehead_gdb.py` (a pretty-printer) and `snakehead_lldb.py` (a summary),
+  which show a big int's whole value, read from its digits; `tests/debug_test.py` runs gdb and
+  lldb on `tests/debug/ints.py`.
+- **Machine integers** (2.7, C9b): a local that I2 holds as a 64-bit machine integer (a range
+  inside int64, every definition held), assigned only by `=` and updated only by `+= -= *= &=
+  |= ^=`, is a `std::int64_t` (`Cpp_shape.place`, `Hir.var.raw`, as a `range()` counter is);
+  `+ - * & | ^` and unary minus whose result and operands I2 proves 64-bit are the machine
+  operations on `std::int64_t`; `+ - *` of two 64-bit values whose result I2 proves to fit 128
+  bits are computed on `snakehead::i128` (section 3: `__int128`, or a struct of two words where
+  the compiler lacks it, `SNAKEHEAD_I128_STRUCT`) and made an int once (`Int::from_i128`).
+  Not yet in the width of their result: `//`, `%`, the shifts and `**` (they stay on
+  `snakehead::Int`), a parameter or a field (plain `int`, tagged, as 2.7 says), and an `i128`
+  local.
+  Measured once (clang 18, `--release`, Linux x86-64): a loop of `a = i * 3 + 1`,
+  `b = a ^ (i & 255)`, `c = b - i`, `total += c & 1023` over `range(n)` with `n` bounded by a
+  fact, 5e7 iterations, took 0.16 s with every local tagged (C9a) and 0.024 s with C9b, whose
+  loop body is `std::int64_t` arithmetic alone.
+- **`--assert-ranges`** (C9b's test mode): each machine operation and each store into such a
+  local is computed on `snakehead::Int` and checked against the range I2 proved
+  (`snakehead::proven`, a fatal error naming the line where one does not hold).
+  `tests/corpus_test.py --assert-ranges` runs the corpus and `tests/cases` so.
+- **The host boundary** (section 6): a host function's `int` argument is converted where the
+  call stands, before the function is entered (`snakehead::host_int`): one past 64 bits is the
+  binding's `OverflowError: int too big to convert`, as a host's own error, and the function is
+  not called (`host_call`). A generated FFI wrapper's `int` arguments are made into `Int`
+  before the call and converted with `fits<T>` (cffi's messages), and its unsigned 64-bit
+  result above `2**63 - 1` is that int, made after the call (`ffi::int_result`), so no `Big` is
+  made inside a host call.
+
+Not yet: eager freeing (section 7), so a long calculation's dropped big integers stay until
+the next collection (SPEC.md 8.1 item 2); the message of a host's `int` conversion is one text
+for every width (point 9); a host class's virtual method passes its arguments as they are.
 
 ## Not measured, not verified
 

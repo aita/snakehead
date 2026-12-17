@@ -23,7 +23,7 @@ namespace snk::str_tables {
 // (the __init__ @dataclass generates)
 void Point::init_(snakehead::Int x, double y, snakehead::str name)
 {
-    this->x = x;
+    this->x = snakehead::shaded(x);
     this->y = y;
     this->name = snakehead::shaded(name);
 }
@@ -166,7 +166,7 @@ void mapping()
                                                                                            snakehead::init(snakehead::make<Point>(), 3, 1.5, "pt")}};
     snakehead::print(snakehead::format(pts["p"]->x, " ", snakehead::fixed(pts["p"]->y, 2), " ",
                                        snakehead::repr(pts["p"]->name)));
-    snakehead::Int w = 3;
+    std::int64_t w = 3;
     // L53: print(f"[{7:{'>':^1}{w}}]")
     snakehead::str tmp_1 = snakehead::format_int(7,
                                                  snakehead::format(snakehead::format_str(">", "^1"), w));
@@ -219,7 +219,7 @@ void percent()
                                        snakehead::format_str(snakehead::to_str(d["w"]), "<6"),
                                        "|"));
     // L74: print("%*d|%-*d|%0*d|" % (5, 3, 4, 7, 6, -42))
-    snakehead::Int snk_h_arg6_74_10 = -42;
+    std::int64_t snk_h_arg6_74_10 = -42;
     // L74: "%*d|%-*d|%0*d|" % (5, 3, 4, 7, 6, -42))
     snakehead::str tmp_1 = snakehead::format_int(3,
                                                  snakehead::format(snakehead::percent_spec("", "d", "d", 5, false, 0)));
@@ -233,7 +233,7 @@ void percent()
     snakehead::str snk_h_formatted_74_10 = snakehead::format(tmp_1, "|", tmp_2, "|", tmp_3, "|");
     snakehead::print(snk_h_formatted_74_10);
     // L75: print("%*d|" % (-5, 3))
-    snakehead::Int snk_h_arg1_75_10 = -5;
+    std::int64_t snk_h_arg1_75_10 = -5;
     // L75: "%*d|" % (-5, 3))
     snakehead::str tmp_4 = snakehead::format_int(3,
                                                  snakehead::format(snakehead::percent_spec("", "d", "d", snk_h_arg1_75_10, false, 0)));
@@ -249,7 +249,7 @@ void percent()
     SNK_CHECK(76);
     snakehead::print(snakehead::format(tmp_5, "|", tmp_6, "|"));
     // L77: print("%.*f|" % (-1, 1.5))
-    snakehead::Int snk_h_arg1_77_10 = -1;
+    std::int64_t snk_h_arg1_77_10 = -1;
     // L77: "%.*f|" % (-1, 1.5))
     snakehead::str tmp_7 = snakehead::format_float(1.5,
                                                    snakehead::format(snakehead::percent_spec("", "f", "f", 0, true, snk_h_arg1_77_10)));
@@ -267,7 +267,7 @@ void percent()
                                                   snakehead::format(snakehead::percent_spec("-", "s", "", 4, false, 0)));
     SNK_CHECK(78);
     snakehead::print(snakehead::format(tmp_8, "|", tmp_9, "|", tmp_10, "|"));
-    snakehead::Int width = 7;
+    std::int64_t width = 7;
     // L80: print("[%*s]" % (width, label(1)))
     snakehead::str snk_h_arg2_80_10 = ::snk::str_tables::label(1);
     SNK_CHECK(80);
@@ -369,7 +369,7 @@ void indexing()
     std::pair<double, snakehead::Int> best = snakehead::list_max_by(ps, lambda_closure_2{});
     SNK_CHECK(100);
     snakehead::print(std::get<0>(best) + snakehead::to_float(std::get<1>(best)));
-    snakehead::Int k = 2;
+    std::int64_t k = 2;
     // L103: print(u[k] + u[k - 3])
     snakehead::Int tmp_5 = snakehead::tuple_index(u, k);
     SNK_CHECK(103);

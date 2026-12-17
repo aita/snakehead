@@ -10,6 +10,7 @@
 // program's is used wherever the exception is shown, chosen by the object's class.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module exception_objects;
@@ -145,7 +146,7 @@ void Reset::init_(snakehead::Int code)
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::set_exception_args(this);
-    this->code = code;
+    this->code = snakehead::shaded(code);
 }
 
 void Reset::trace_fields(snakehead::Tracer& t) const
@@ -196,8 +197,8 @@ void show(snakehead::BaseException* e)
     // L48: print(str(e), "|", repr(e), "|", len(e.args))
     snakehead::str value_1;
     if (snakehead::is<Loud>(e)) {
-        snakehead::str _str_1 = snakehead::narrowed_as<Loud, snakehead::BaseException>(e,
-                                                                                       nullptr)->str_();
+        SNK_REQUIRE((snakehead::narrowed_ok<Loud, snakehead::BaseException>(e, nullptr)), 48);
+        snakehead::str _str_1 = snakehead::narrowed_cast<Loud, snakehead::BaseException>(e)->str_();
         SNK_CHECK(48);
         value_1 = _str_1;
     } else {
@@ -205,8 +206,8 @@ void show(snakehead::BaseException* e)
     }
     snakehead::str value_2;
     if (snakehead::is<Shown>(e)) {
-        snakehead::str _repr_1 = snakehead::narrowed_as<Shown, snakehead::BaseException>(e,
-                                                                                         nullptr)->repr_();
+        SNK_REQUIRE((snakehead::narrowed_ok<Shown, snakehead::BaseException>(e, nullptr)), 48);
+        snakehead::str _repr_1 = snakehead::narrowed_cast<Shown, snakehead::BaseException>(e)->repr_();
         SNK_CHECK(48);
         value_2 = _repr_1;
     } else {
@@ -216,8 +217,8 @@ void show(snakehead::BaseException* e)
     // L49: print(e)
     snakehead::str value_3;
     if (snakehead::is<Loud>(e)) {
-        snakehead::str _str_2 = snakehead::narrowed_as<Loud, snakehead::BaseException>(e,
-                                                                                       nullptr)->str_();
+        SNK_REQUIRE((snakehead::narrowed_ok<Loud, snakehead::BaseException>(e, nullptr)), 49);
+        snakehead::str _str_2 = snakehead::narrowed_cast<Loud, snakehead::BaseException>(e)->str_();
         SNK_CHECK(49);
         value_3 = _str_2;
     } else {
@@ -227,8 +228,8 @@ void show(snakehead::BaseException* e)
     // L50: print(f"{e} {e!r} {e!s:>12}|")
     snakehead::str value_4;
     if (snakehead::is<Loud>(e)) {
-        snakehead::str _str_3 = snakehead::narrowed_as<Loud, snakehead::BaseException>(e,
-                                                                                       nullptr)->str_();
+        SNK_REQUIRE((snakehead::narrowed_ok<Loud, snakehead::BaseException>(e, nullptr)), 50);
+        snakehead::str _str_3 = snakehead::narrowed_cast<Loud, snakehead::BaseException>(e)->str_();
         SNK_CHECK(50);
         value_4 = _str_3;
     } else {
@@ -236,8 +237,8 @@ void show(snakehead::BaseException* e)
     }
     snakehead::str value_5;
     if (snakehead::is<Shown>(e)) {
-        snakehead::str _repr_2 = snakehead::narrowed_as<Shown, snakehead::BaseException>(e,
-                                                                                         nullptr)->repr_();
+        SNK_REQUIRE((snakehead::narrowed_ok<Shown, snakehead::BaseException>(e, nullptr)), 50);
+        snakehead::str _repr_2 = snakehead::narrowed_cast<Shown, snakehead::BaseException>(e)->repr_();
         SNK_CHECK(50);
         value_5 = _repr_2;
     } else {
@@ -245,8 +246,8 @@ void show(snakehead::BaseException* e)
     }
     snakehead::str value_6;
     if (snakehead::is<Loud>(e)) {
-        snakehead::str _str_4 = snakehead::narrowed_as<Loud, snakehead::BaseException>(e,
-                                                                                       nullptr)->str_();
+        SNK_REQUIRE((snakehead::narrowed_ok<Loud, snakehead::BaseException>(e, nullptr)), 50);
+        snakehead::str _str_4 = snakehead::narrowed_cast<Loud, snakehead::BaseException>(e)->str_();
         SNK_CHECK(50);
         value_6 = _str_4;
     } else {
@@ -257,8 +258,8 @@ void show(snakehead::BaseException* e)
     // L51: print("%s / %r" % (e, e))
     snakehead::str value_7;
     if (snakehead::is<Loud>(e)) {
-        snakehead::str _str_5 = snakehead::narrowed_as<Loud, snakehead::BaseException>(e,
-                                                                                       nullptr)->str_();
+        SNK_REQUIRE((snakehead::narrowed_ok<Loud, snakehead::BaseException>(e, nullptr)), 51);
+        snakehead::str _str_5 = snakehead::narrowed_cast<Loud, snakehead::BaseException>(e)->str_();
         SNK_CHECK(51);
         value_7 = _str_5;
     } else {
@@ -266,8 +267,8 @@ void show(snakehead::BaseException* e)
     }
     snakehead::str value_8;
     if (snakehead::is<Shown>(e)) {
-        snakehead::str _repr_3 = snakehead::narrowed_as<Shown, snakehead::BaseException>(e,
-                                                                                         nullptr)->repr_();
+        SNK_REQUIRE((snakehead::narrowed_ok<Shown, snakehead::BaseException>(e, nullptr)), 51);
+        snakehead::str _repr_3 = snakehead::narrowed_cast<Shown, snakehead::BaseException>(e)->repr_();
         SNK_CHECK(51);
         value_8 = _repr_3;
     } else {
@@ -390,8 +391,9 @@ void main()
             // L87: print(type(caught).__name__, caught, repr(caught))
             snakehead::str value_1;
             if (snakehead::is<Shown>(caught)) {
-                snakehead::str _repr_1 = snakehead::narrowed_as<Shown, snakehead::Exception>(caught,
-                                                                                             nullptr)->repr_();
+                SNK_REQUIRE((snakehead::narrowed_ok<Shown, snakehead::Exception>(caught, nullptr)),
+                            87);
+                snakehead::str _repr_1 = snakehead::narrowed_cast<Shown, snakehead::Exception>(caught)->repr_();
                 SNK_CHECK(87);
                 value_1 = _repr_1;
             } else {
@@ -401,8 +403,9 @@ void main()
             // L87: print(type(caught).__name__, caught, repr(caught))
             snakehead::str value_2;
             if (snakehead::is<Loud>(caught)) {
-                snakehead::str _str_1 = snakehead::narrowed_as<Loud, snakehead::Exception>(caught,
-                                                                                           nullptr)->str_();
+                SNK_REQUIRE((snakehead::narrowed_ok<Loud, snakehead::Exception>(caught, nullptr)),
+                            87);
+                snakehead::str _str_1 = snakehead::narrowed_cast<Loud, snakehead::Exception>(caught)->str_();
                 SNK_CHECK(87);
                 value_2 = _str_1;
             } else {
@@ -423,7 +426,7 @@ void main()
         snakehead::except<snakehead::KeyError>([&](snakehead::KeyError* k) {
             // L93: print(k, repr(k), len(k.args))
             snakehead::str snk_h_print_arg1_93_8 = snakehead::exception_repr(k);
-            snakehead::Int snk_h_print_arg2_93_8 = snakehead::len(snakehead::exception_args(k));
+            std::int64_t snk_h_print_arg2_93_8 = snakehead::len(snakehead::exception_args(k)).value();
             snakehead::str snk_h_print_text0_93_8 = snakehead::exception_str(k);
             snakehead::print(snk_h_print_text0_93_8, snk_h_print_arg1_93_8, snk_h_print_arg2_93_8);
         }));
@@ -439,10 +442,15 @@ void main()
             snakehead::print(snk_h_print_text0_97_8, snk_h_print_arg1_97_8);
         }));
     snakehead::onward_if_raised();
-    snakehead::Int zero = snakehead::len(snakehead::exception_args(e)) - 2;
+    std::int64_t zero = snakehead::len(snakehead::exception_args(e)).value() - 2;
     snakehead::try_(
         [&] {
-            snakehead::print(snakehead::floordiv(snakehead::Int(1), zero));
+            SNK_FRAME(void);
+            // L100: print(1 // zero)
+            snakehead::Int floordiv_1{};
+            SNK_REQUIRE(snakehead::floordiv(snakehead::Int(1), snakehead::Int(zero), floordiv_1),
+                        100);
+            snakehead::print(floordiv_1);
         },
         snakehead::except<snakehead::ZeroDivisionError>([&](snakehead::ZeroDivisionError* z) {
             // L102: print(z, repr(z))

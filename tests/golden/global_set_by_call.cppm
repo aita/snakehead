@@ -29,6 +29,12 @@ void show();
 // L20: def main() -> None:
 void main();
 
+// The module variables that hold references: roots of the collector.
+inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+{
+    snakehead::trace(snk_h_tracer, X);
+}
+
 // global_set_by_call.py's top, which the initialisation runs.
 void snk_h_top();
 

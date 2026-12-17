@@ -25,7 +25,7 @@ namespace snk::hunted {
 // (the __init__ @dataclass generates)
 void Item::init_(snakehead::Int v)
 {
-    this->v = v;
+    this->v = snakehead::shaded(v);
 }
 
 // (the __eq__ @dataclass generates)
@@ -72,7 +72,7 @@ const snakehead::Descriptor Perms::descriptor{"Perms", nullptr, &Perms::gc_type,
 // (the __init__ @dataclass generates)
 void Link::init_(snakehead::Int v, Link* nxt)
 {
-    this->v = v;
+    this->v = snakehead::shaded(v);
     this->nxt = nxt;
 }
 
@@ -184,7 +184,7 @@ const snakehead::Descriptor Tree::descriptor{"Tree", nullptr, &Tree::gc_type, "_
 // (the __init__ @dataclass generates)
 void Twig::init_(snakehead::Int v, snakehead::list<Twig*> kids)
 {
-    this->v = v;
+    this->v = snakehead::shaded(v);
     this->kids = snakehead::shaded(kids);
 }
 
@@ -461,8 +461,8 @@ void repeated_text()
         snakehead::str a = snakehead::str("é") * i;
         snakehead::str b = i * snakehead::str("ab");
         snakehead::print(a, b, snakehead::format(snakehead::str("x") * i, "|"),
-                         snakehead::len(snakehead::str("z") * i),
-                         snakehead::str("-") * (snakehead::Int(i) + 1), 2 * snakehead::str("="));
+                         snakehead::len(snakehead::str("z") * i), snakehead::str("-") * (i + 1),
+                         2 * snakehead::str("="));
     }
 }
 
@@ -473,7 +473,7 @@ void zero_padding()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::str s = "é";
-    snakehead::Int n = -5;
+    std::int64_t n = -5;
     double x = 2.5;
     snakehead::print(snakehead::format("[", snakehead::format_str(s, "010"), "] [",
                                        snakehead::format_str(s, ">05"), "] [",
@@ -501,7 +501,7 @@ void smallest_int()
     static constexpr snakehead::Function fn_{"smallest_int", "hunted.py", 90};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::Int best = (-std::int64_t{9223372036854775807} - 1);
+    std::int64_t best = (-std::int64_t{9223372036854775807} - 1);
     snakehead::list<snakehead::Int> xs{LOWEST, best, std::int64_t{-4611686018427387904}};
     snakehead::print(best, xs, best + 1, snakehead::format(snakehead::format_int(LOWEST, "x")),
                      LOWEST == best);
@@ -532,7 +532,8 @@ void flag_updates()
     // L118: g |= 4
     std::int64_t member_1 = enum_index_(Bits{}, 4);
     if (member_1 < 0) {
-        snakehead::fault(snakehead::FaultKind::ValueError, enum_missing_(Bits{}, 4, 118));
+        snakehead::raise_kind(snakehead::FaultKind::ValueError, enum_missing_(Bits{}, 4, 118));
+        SNK_CHECK(118);
     }
     Bits tmp_1 = static_cast<Bits>(member_1);
     SNK_CHECK(118);
@@ -548,11 +549,23 @@ void narrowed_in_values()
     SNK_ENTER();
     Link* lst = snakehead::init(snakehead::make<Link>(), 1,
                                 snakehead::init(snakehead::make<Link>(), 2, snakehead::init(snakehead::make<Link>(), 3, nullptr)));
-    bool a = lst->nxt != nullptr && snakehead::not_none_attr(lst->nxt, "v")->v == 2;
+    // L132: a = lst.nxt is not None and lst.nxt.v == 2
+    bool and_1 = lst->nxt != nullptr;
+    if (and_1) {
+        SNK_REQUIRE(snakehead::not_none_attr_ok(lst->nxt, "v"), 132);
+        and_1 = snakehead::not_none(lst->nxt)->v == 2;
+    }
+    bool a = and_1;
     std::variant<snakehead::Int, snakehead::str> m = std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>,
                                                                                                   "x"};
     bool b = m.index() == 1 && (*std::get_if<1>(&m)).upper() == "X";
-    bool c = lst->nxt == nullptr || snakehead::not_none_attr(lst->nxt, "v")->v > 5;
+    // L135: c = lst.nxt is None or lst.nxt.v > 5
+    bool or_1 = lst->nxt == nullptr;
+    if (!or_1) {
+        SNK_REQUIRE(snakehead::not_none_attr_ok(lst->nxt, "v"), 135);
+        or_1 = snakehead::not_none(lst->nxt)->v > 5;
+    }
+    bool c = or_1;
     snakehead::list<Link*> ns{lst, lst->nxt, nullptr};
     // L137: print(a, b, c, [n is not None and n.v > 1 for n in ns], isinstance(m, int) or len(m) == 1)
     snakehead::list<bool> snk_h_comp_137_19;
@@ -670,8 +683,14 @@ void empty_into_unions()
                                                                                                                                      snakehead::list<snakehead::Int>()};
     std::variant<snakehead::Int, snakehead::list<snakehead::str>> ys = std::variant<snakehead::Int, snakehead::list<snakehead::str>>{std::in_place_index<1>,
                                                                                                                                      snakehead::list<snakehead::str>{"q"}};
-    snakehead::print(t->kids.index() != 1 && snakehead::len(snakehead::narrowed_member<0>(t->kids, "field 'kids' of 'Tree'", "list", "list|NoneType")) == 0,
-                     union_text_(t->tags), union_text_(xs), union_text_(ys));
+    // L205: print(t.kids is not None and len(t.kids) == 0, t.tags, xs, ys)
+    bool and_1 = t->kids.index() != 1;
+    if (and_1) {
+        SNK_REQUIRE(snakehead::holds_member<0>(t->kids, "field 'kids' of 'Tree'", "list", "list|NoneType"),
+                    205);
+        and_1 = snakehead::len(*std::get_if<0>(&t->kids)) == 0;
+    }
+    snakehead::print(and_1, union_text_(t->tags), union_text_(xs), union_text_(ys));
 }
 
 // L208: def unicode_decimals() -> None:
@@ -707,14 +726,14 @@ void converted_with_spec()
     SNK_FRAME(void);
     SNK_ENTER();
     bool t = true;
-    snakehead::Int n = 5;
+    std::int64_t n = 5;
     double x = 2.5;
-    snakehead::Int w = 6;
+    std::int64_t w = 6;
     // L223: print(f"[{t!s:>5}] [{t!r:^7}] [{n!r:3}] [{n!s:>4}] [{x!s:<6}] [{x!r:>{w}}] [{Perm.W!s:>8}] [{'é'!r:>5}]")
     snakehead::str tmp_1 = snakehead::format_str(snakehead::to_str(t), ">5");
     snakehead::str tmp_2 = snakehead::format_str(snakehead::to_str(t), "^7");
-    snakehead::str tmp_3 = snakehead::format_str(snakehead::to_str(n), "3");
-    snakehead::str tmp_4 = snakehead::format_str(snakehead::to_str(n), ">4");
+    snakehead::str tmp_3 = snakehead::format_str(snakehead::to_str(snakehead::Int(n)), "3");
+    snakehead::str tmp_4 = snakehead::format_str(snakehead::to_str(snakehead::Int(n)), ">4");
     snakehead::str tmp_5 = snakehead::format_str(snakehead::to_str(x), "<6");
     snakehead::str tmp_6 = snakehead::format_str(snakehead::to_str(x), snakehead::format(">", w));
     SNK_CHECK(223);
@@ -796,21 +815,29 @@ snakehead::list<snakehead::list<snakehead::Int>> triangle(snakehead::Int n)
     SNK_FRAME(snakehead::list<snakehead::list<snakehead::Int>>);
     SNK_ENTER();
     snakehead::list<snakehead::list<snakehead::Int>> rows{snakehead::list<snakehead::Int>{1}};
-    for (std::int64_t _ = 0; _ < n - 1; ) {
+    // L266: for _ in range(n - 1):
+    //           prev = rows[-1]
+    //           rows.append([1] + [prev[i] + prev[i + 1] for i in range(len(prev) - 1)] + [1])
+    snakehead::Int _from_1 = snakehead::Int(0);
+    snakehead::Int _to_1 = n - 1;
+    std::int64_t _a_1 = 0;
+    std::int64_t _b_1 = 0;
+    snakehead::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr);
+    for (std::int64_t _ = _a_1; _ < _b_1; ) {
         SNK_SAFEPOINT(266);
-        const std::int64_t _end_1 = snakehead::range_block_end(_, (n - 1).value(), 1);
+        const std::int64_t _end_1 = snakehead::range_block_end(_, _b_1, 1);
         for (; _ < _end_1; _++) {
             snakehead::list<snakehead::Int> prev = rows[-1];
             // L268: rows.append([1] + [prev[i] + prev[i + 1] for i in range(len(prev) - 1)] + [1])
             snakehead::list<snakehead::Int> tmp_1 = snakehead::list<snakehead::Int>{1};
             snakehead::list<snakehead::Int> snk_h_comp_268_26;
-            for (std::int64_t snk_h_v_i_268_26 = 0; snk_h_v_i_268_26 < snakehead::len(prev) - 1; ) {
+            for (std::int64_t snk_h_v_i_268_26 = 0; snk_h_v_i_268_26 < snakehead::len(prev).value() - 1; ) {
                 SNK_SAFEPOINT(268);
                 const std::int64_t snk_h_v_i_268_26_end_1 = snakehead::range_block_end(snk_h_v_i_268_26,
-                                                                                       (snakehead::len(prev) - 1).value(),
+                                                                                       snakehead::len(prev).value() - 1,
                                                                                        1);
                 for (; snk_h_v_i_268_26 < snk_h_v_i_268_26_end_1; snk_h_v_i_268_26++) {
-                    snk_h_comp_268_26.append(prev.unchecked(snk_h_v_i_268_26) + prev.unchecked((snakehead::Int(snk_h_v_i_268_26) + 1).value()));
+                    snk_h_comp_268_26.append(prev.unchecked(snk_h_v_i_268_26) + prev.unchecked(snk_h_v_i_268_26 + 1));
                 }
             }
             snakehead::list<snakehead::Int> tmp_2 = tmp_1 + snk_h_comp_268_26;

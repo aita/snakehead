@@ -1,5 +1,5 @@
 counter: noraise; may allocate: line 7 is a generator, whose call allocates its frame
 watcher: noraise; may allocate: line 19 is a generator, whose call allocates its frame
 main: noraise; may allocate: line 29 creates a generator, which allocates its frame
-add (line 10): noraise; noalloc
-lambda (line 21): noraise; noalloc
+add (line 10): noraise; may allocate: line 12 makes an int that has no range (`total` is shared with a closure that assigns it), which may be a big int, which allocates
+lambda (line 21): noraise; may allocate: line 21 makes an int that has no range (`seen` is shared with a closure that assigns it), which may be a big int, which allocates

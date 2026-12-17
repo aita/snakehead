@@ -1,10 +1,10 @@
 snakehead-sourcemap 1
 file container_rest.cppm container_rest.py
 0 145 main()
-263 16 class Cell:
-282 22 class Tag:
-302 41 class Oops(Exception):
-331 121 print("a" < words[0] + "b" <= "ab" < max(words, key=len))
+249 16 class Cell:
+268 22 class Tag:
+288 41 class Oops(Exception):
+317 121 print("a" < words[0] + "b" <= "ab" < max(words, key=len))
 file container_rest.impl.cpp container_rest.py
 0 145 main()
 g 27
@@ -89,18 +89,18 @@ f 241 385 110 chains
 388 124 def flags() -> None:
 393 125 v = Color.BLUE | Color.RED
 395 126 print(len(v), len(Color(0)), len(Color.PURPLE), len(Color.GREEN))
-402 127 for c in v:
-404 128 print(c)
-407 129 print([c for c in Color.PURPLE | Color.GREEN])
-414 130 p = Perm.R | Perm.X | 8
-421 131 print(len(p), [m for m in p])
-f 389 428 124 flags
-431 134 def main() -> None:
-436 135 equality()
-438 136 keys()
-440 137 fixed()
-442 138 no_key()
-444 139 empty()
-446 140 chains()
-448 141 flags()
-f 432 450 134 main
+403 127 for c in v:
+405 128 print(c)
+408 129 print([c for c in Color.PURPLE | Color.GREEN])
+415 130 p = Perm.R | Perm.X | 8
+423 131 print(len(p), [m for m in p])
+f 389 430 124 flags
+433 134 def main() -> None:
+438 135 equality()
+440 136 keys()
+442 137 fixed()
+444 138 no_key()
+446 139 empty()
+448 140 chains()
+450 141 flags()
+f 434 452 134 main

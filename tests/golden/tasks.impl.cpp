@@ -37,7 +37,7 @@ void Oops::init_(snakehead::Int code)
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::set_exception_args(this);
-    this->code = code;
+    this->code = snakehead::shaded(code);
 }
 
 void Oops::trace_fields(snakehead::Tracer& t) const
@@ -145,7 +145,7 @@ void Lost::init_(snakehead::Int code)
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::set_exception_args(this);
-    this->code = code;
+    this->code = snakehead::shaded(code);
 }
 
 void Lost::trace_fields(snakehead::Tracer& t) const
@@ -178,7 +178,7 @@ bool nap::snk_h_step(snakehead::Awaitable*& out)
         return snakehead::detail::already_running();
     case 0:
         // L56: woke = await sleep(n)
-        sleep_1 = snakehead::host_call_allocating(mockcore::sleep, n.value());
+        sleep_1 = snakehead::host_call_allocating(mockcore::sleep, snakehead::host_int(n));
         if (snakehead::raised()) {
             snakehead::tb_here(&fn_, 56);
             state = -1;
@@ -454,7 +454,15 @@ bool Counter_tick::snk_h_step(snakehead::Awaitable*& out)
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
-        for (_ = 0; _ < n; _++) {
+        // L43: for _ in range(n):
+        //          woke = await sleep(1)
+        //          self.ticks.append(woke)
+        _from_1 = snakehead::Int(0);
+        _to_1 = n;
+        _a_1 = 0;
+        _b_1 = 0;
+        snakehead::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr);
+        for (_ = _a_1; _ < _b_1; _++) {
             if (!SNK_POLL()) {
                 state = -1;
                 return snakehead::raised_out(this);
@@ -524,6 +532,10 @@ void Counter_tick::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->n);
     snakehead::trace(t, this->_);
     snakehead::trace(t, this->woke);
+    snakehead::trace(t, this->_from_1);
+    snakehead::trace(t, this->_to_1);
+    snakehead::trace(t, this->_a_1);
+    snakehead::trace(t, this->_b_1);
     snakehead::trace(t, this->sleep_1);
     snakehead::trace(t, this->awaiting_1);
 }
@@ -657,12 +669,14 @@ bool walker::snk_h_step(snakehead::Awaitable*& out)
             state = -1;
             return snakehead::raised_out(this);
         }
-        c = snakehead::init(snakehead::make<Counter>());
+        // L82: c = Counter()
+        counter_1 = snakehead::init(snakehead::make<Counter>());
         if (snakehead::raised()) {
             snakehead::tb_here(&fn_, 82);
             state = -1;
             return snakehead::raised_out(this);
         }
+        c = counter_1;
         // L83: n = await c.tick(2)
         awaited_3 = snakehead::make<::snk::tasks::Counter_tick>(c, 2);
     case 4:;
@@ -738,6 +752,7 @@ void walker::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->frame_2);
     snakehead::trace(t, this->frame_3);
     snakehead::trace(t, this->span_1);
+    snakehead::trace(t, this->counter_1);
     snakehead::trace(t, this->frame_4);
     snakehead::trace(t, this->sleep_1);
     snakehead::trace(t, this->awaited_1);
@@ -1429,7 +1444,7 @@ bool canceller::snk_h_step(snakehead::Awaitable*& out)
         return snakehead::detail::already_running();
     case 0:
         // L136: await sleep(after)
-        sleep_1 = snakehead::host_call_allocating(mockcore::sleep, after.value());
+        sleep_1 = snakehead::host_call_allocating(mockcore::sleep, snakehead::host_int(after));
         if (snakehead::raised()) {
             snakehead::tb_here(&fn_, 136);
             state = -1;
@@ -2016,13 +2031,15 @@ bool spawner::snk_h_step(snakehead::Awaitable*& out)
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
-        t = snakehead::host_call_allocating(mockcore::spawn,
-                                            snakehead::make<::snk::tasks::quick>("never"));
+        // L174: t = spawn(quick("never"))
+        spawn_1 = snakehead::host_call_allocating(mockcore::spawn,
+                                                  snakehead::make<::snk::tasks::quick>("never"));
         if (snakehead::raised()) {
             snakehead::tb_here(&fn_, 174);
             state = -1;
             return snakehead::raised_out(this);
         }
+        t = spawn_1;
         snakehead::host_call([](const auto& o, auto... a) { return o->cancel(a...); }, t);
         if (snakehead::raised()) {
             snakehead::tb_here(&fn_, 175);
@@ -2099,6 +2116,7 @@ void spawner::trace_fields(snakehead::Tracer& t) const
 {
     snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
     snakehead::trace(t, this->t);
+    snakehead::trace(t, this->spawn_1);
     snakehead::trace(t, this->sleep_1);
     snakehead::trace(t, this->frame_1);
     snakehead::trace(t, this->awaiting_1);
@@ -2455,7 +2473,7 @@ bool scorer::snk_h_step(snakehead::Awaitable*& out)
         }
         awaited_4 = awaiting_2->result();
         current_1 += awaited_4;
-        sc->points = current_1;
+        sc->points = snakehead::shaded(current_1);
         // L211: print("scorer points", sc.points, sc.log, frame())
         snk_u = sc->points;
         snk_u_1 = sc->log;
@@ -2681,12 +2699,14 @@ bool scorer::snk_h_step(snakehead::Awaitable*& out)
             return snakehead::raised_out(this);
         }
         snakehead::print("scorer tagged", awaited_11, awaited_12, frame_11);
-        cc = snakehead::init(snakehead::make<Counter>());
+        // L227: cc = Counter()
+        counter_1 = snakehead::init(snakehead::make<Counter>());
         if (snakehead::raised()) {
             snakehead::tb_here(&fn_, 227);
             state = -1;
             return snakehead::raised_out(this);
         }
+        cc = counter_1;
         // L228: await cc.double(3), await cc.double(2.5), cc.ticks, frame())
         awaited_25 = cc->double_<snakehead::Int>(3);
     case 15:;
@@ -2800,6 +2820,7 @@ void scorer::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->frame_9);
     snakehead::trace(t, this->frame_10);
     snakehead::trace(t, this->frame_11);
+    snakehead::trace(t, this->counter_1);
     snakehead::trace(t, this->snk_u_3);
     snakehead::trace(t, this->frame_12);
     snakehead::trace(t, this->snk_u_2);

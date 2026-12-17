@@ -21,7 +21,7 @@ void Counter::init_(snakehead::Int n)
     static constexpr snakehead::Function fn_{"__init__", "tools.py", 18};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->n = n;
+    this->n = snakehead::shaded(n);
 }
 
 // L21: def bump(self) -> int:
@@ -33,7 +33,7 @@ snakehead::Int Counter::bump()
     // L22: self.n = helper(self.n)
     snakehead::Int helper_1 = ::snk::tools::helper(n);
     SNK_CHECK(22);
-    n = helper_1;
+    n = snakehead::shaded(helper_1);
     return n;
 }
 

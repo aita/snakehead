@@ -94,6 +94,12 @@ let closure_headers ~order ~imports name =
   let all = go [] name in
   List.filter_map (fun n -> if n <> name && List.mem n all then Some (n ^ ".hpp") else None) order
 
+(* The header form's header always includes <cstdint>: a body's machine integers
+   (std::int64_t, C9b) need it, and an include a body's edit adds would change the header, which
+   its importers read (tests/cache_test.py). The module form includes it where it is used (in
+   every module's global module fragment, clang 18 loses names of host modules). *)
+let with_cstdint (h : Cppgen.Cpp.file) = { h with includes = List.sort_uniq compare ("cstdint" :: h.includes) }
+
 (* [split_members]: the header form moves member functions out of their classes (Split.split
    ~members), and both forms those of the generic classes (~templates); a release build without
    link-time optimisation keeps them inside, so that they are inlined into other modules
@@ -182,6 +188,7 @@ let generate ?(project = Semantic.Project.empty) ?(modules = false) ?(split_memb
         | None ->
           let h, c = Cppgen.Split.split ~members:split_members out.cppm ~header_name:(m.mod_name ^ ".hpp")
               ~imports:(List.map (fun i -> i ^ ".hpp") imports) ~closure:(closure m.mod_name) in
+          let h = with_cstdint h in
           let ht, hr = Cppgen.Emit.file h and ct, cr = Cppgen.Emit.file c in
           ([ (m.mod_name ^ ".hpp", ht, hr); (m.mod_name ^ ".cpp", ct, cr) ], None)
         | Some u when modules ->
@@ -196,6 +203,7 @@ let generate ?(project = Semantic.Project.empty) ?(modules = false) ?(split_memb
           let ms = members_of u in
           let h, c = Cppgen.Split.split ~members:true out.cppm ~header_name:(u ^ ".hpp")
               ~imports:(List.filter_map (fun i -> if List.mem i ms then None else Some (i ^ ".hpp")) imports) ~closure:(closure u) in
+          let h = with_cstdint h in
           let ct, cr = Cppgen.Emit.file c in
           ([ (m.mod_name ^ ".cpp", ct, cr) ], Some h) in
       (m, text, files, imports, out, interface)) lowered in
@@ -479,9 +487,11 @@ let runtime_jobs ?(modules = true) ?runtime_time (t : Toolchain.t) ~runtime ~dir
           all_files in
       if not complete then None
       else begin
+        (* the build directory holds this entry's objects: each stamp the entry's own (its key
+           alone, the flags, is the same for an object built from an older runtime) *)
         let same = List.for_all (fun u ->
             let kf = obj_of u ^ ".key" in
-            Sys.file_exists kf && first_line (Syntax.Parse.read_file kf) = key) units in
+            Sys.file_exists kf && Syntax.Parse.read_file kf = Syntax.Parse.read_file (cached kf)) units in
         List.iter (fun f -> if (not same && Sys.file_exists (cached f)) || not (Sys.file_exists f)
                     then copy_file_atomic (cached f) f) all_files;
         if List.for_all Sys.file_exists all_files then
@@ -790,7 +800,7 @@ let build (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(expla
   let compiler = match t.kind with Toolchain.Clang c | Toolchain.Gcc c -> c | Toolchain.Emscripten e -> e | Toolchain.Msvc { cl; _ } -> cl in
   (* the profile and the linker: a key of every object (their flags, and whether an object is
      LLVM bitcode for ThinLTO), and of the link *)
-  let opts = [ "toolchain " ^ t.name ^ " " ^ compiler; "debug " ^ string_of_bool t.debug;
+  let opts = [ "toolchain " ^ t.name ^ " " ^ compiler; "debug " ^ string_of_bool t.debug; "bigint " ^ string_of_bool !Syntax.Int_mode.bigint;
                "profile " ^ Toolchain.profile_name t.profile ^ " lto " ^ string_of_bool (Toolchain.lto t)
                ^ " lld " ^ Option.value t.lld ~default:"-" ^ " " ^ String.concat " " (Toolchain.opt_flags t);
                "flags " ^ String.concat " " (Toolchain.extra_clang_flags ());

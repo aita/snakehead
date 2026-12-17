@@ -456,9 +456,12 @@ void sums()
     double fsum_9 = ::snk::math::fsum(snakehead::iter_list(snakehead::list<double>{1.0, 1e-16,
                                                                                    1e-16}));
     SNK_CHECK(61);
-    double fsum_10 = ::snk::math::fsum(snakehead::iter_list(snakehead::list<double>{snakehead::fpow(2.0, 53.0),
-                                                                                    1.0,
-                                                                                    snakehead::fpow(2.0, static_cast<double>(-100))}));
+    double fpow_1{};
+    SNK_REQUIRE(snakehead::fpow(2.0, 53.0, fpow_1), 61);
+    double fpow_2{};
+    SNK_REQUIRE(snakehead::fpow(2.0, static_cast<double>(-100), fpow_2), 61);
+    double fsum_10 = ::snk::math::fsum(snakehead::iter_list(snakehead::list<double>{fpow_1, 1.0,
+                                                                                    fpow_2}));
     SNK_CHECK(61);
     snakehead::list<double> snk_h_comp_61_75;
     for (double snk_h_v_x_61_75 : snakehead::list<double>{1.0, 2.0, 3.0}) {
@@ -636,7 +639,7 @@ void arguments()
     snakehead::Int factorial_1 = ::snk::math::factorial(true ? snakehead::Int(1) : snakehead::Int(0));
     SNK_CHECK(84);
     snakehead::print(floor_1, ceil_1, trunc_1, tmp_1, factorial_1);
-    snakehead::Int big = std::int64_t{9223372036854775807};
+    std::int64_t big = std::int64_t{9223372036854775807};
     // L87: print(perm(big, 1), perm(big, 0), comb(big, 1), comb(big, big - 1))
     snakehead::Int perm_1 = ::snk::math::perm(big, std::variant<snakehead::Int,
                                               std::monostate>{std::in_place_index<0>, 1});

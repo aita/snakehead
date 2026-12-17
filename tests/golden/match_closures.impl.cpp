@@ -55,7 +55,7 @@ void describe_all(snakehead::list<std::variant<snakehead::Int, snakehead::str>> 
     for (std::variant<snakehead::Int, snakehead::str> x : xs) {
         SNK_SAFEPOINT(8);
         if (x.index() == 0) {
-            n->value = *std::get_if<0>(&x);
+            n->value = snakehead::shaded(*std::get_if<0>(&x));
             fs.append(lambda_closure_0{n});
         } else {
             s->value = snakehead::shaded(*std::get_if<1>(&x));

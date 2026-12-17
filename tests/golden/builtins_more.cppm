@@ -76,13 +76,6 @@ inline int enum_name_index_(Color, const snakehead::str& name)
     return -1;
 }
 
-[[gnu::noinline]] inline const char* enum_missing_name_(Color, const snakehead::str& name, int)
-{
-    static std::string message;
-    message = snakehead::repr(name).text();
-    return message.c_str();
-}
-
 inline std::string to_text(Color c) { return std::string("Color.") + enum_name_(c); }
 
 inline std::string repr_text(Color c)
@@ -143,13 +136,6 @@ inline int enum_name_index_(Level, const snakehead::str& name)
     return -1;
 }
 
-[[gnu::noinline]] inline const char* enum_missing_name_(Level, const snakehead::str& name, int)
-{
-    static std::string message;
-    message = snakehead::repr(name).text();
-    return message.c_str();
-}
-
 inline std::string to_text(Level c) { return snakehead::to_text(enum_value_(c)); }  // str() of an IntEnum member: its value
 
 inline std::string repr_text(Level c)
@@ -201,6 +187,10 @@ struct numbers final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
     void close_dropped() override { snakehead::close_generator(this); }
     snakehead::Int n;
     std::int64_t i = 0;
+    snakehead::Int i_from_1;
+    snakehead::Int i_to_1;
+    std::int64_t i_a_1;
+    std::int64_t i_b_1;
     int tstate_1 = 0;
     snakehead::BaseException* hexc_1 = nullptr;
     snakehead::BaseException* held_1 = nullptr;

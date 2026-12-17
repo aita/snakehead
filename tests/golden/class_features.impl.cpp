@@ -24,7 +24,7 @@ void Item::init_(snakehead::str name, snakehead::list<snakehead::str> tags, snak
 {
     this->name = snakehead::shaded(name);
     this->tags = snakehead::shaded(tags);
-    this->qty = qty;
+    this->qty = snakehead::shaded(qty);
     post_init_();
 }
 
@@ -110,7 +110,7 @@ void Key::init_(snakehead::Int a, snakehead::str b)
     static constexpr snakehead::Function fn_{"__init__", "class_features.py", 28};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->a = a;
+    this->a = snakehead::shaded(a);
     this->b = snakehead::shaded(b);
 }
 
@@ -153,8 +153,8 @@ const snakehead::Descriptor Key::descriptor{"Key", nullptr, &Key::gc_type, "__ma
 // (the __init__ @dataclass generates)
 void Point::init_(snakehead::Int x, snakehead::Int y)
 {
-    this->x = x;
-    this->y = y;
+    this->x = snakehead::shaded(x);
+    this->y = snakehead::shaded(y);
 }
 
 // L46: def __eq__(self, other: object) -> bool:

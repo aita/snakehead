@@ -272,6 +272,57 @@ is narrowed), and OSError's `[Errno n]` text.
   an int, and a negative exponent raises ValueError at run time (`ipow`). *`sum()` of floats*
   without a float start was done in C1 part 2.
 
+**What is built (R1, the conversion outside the containers; step 3 of question 1).**
+
+- *The calls* (`builtins.hpp`, `modules.hpp`): `round()` of a float (`round_float`,
+  `round_float_digits`), `pow(a, b, m)` (`pow_mod`), `hash()` of a float, `divmod()`, `int()`
+  of a str or a float (`parse_int`, `parse_int_base`, `to_int`), every `math` function that
+  can raise (`math_1`, `log_of`, `whole` and the rest) and `time.sleep` leave their error
+  pending and return the type's zero (`raise_kind`, and `raise_built` for a text built on the
+  cold path, fault_built's returning form); each is marked `SNAKEHEAD_RAISES` and checks
+  `expect_clear()` first. The lowering already tested after each of them (C1). A result past
+  64 bits (`round(1e300)`, `int(1e300)`, `math.floor` of one) still jumps
+  (`fault_overflow`, uncatchable until C9).
+- *The operators* (`int.hpp`): `//`, `%`, `**`, `<<`, `>>` of ints and of the fixed widths,
+  `/`, `//`, `%`, `**` of floats and int `/` have the fused form, `f(a, b, out)`, false with
+  the error pending and `out` untouched; the two-operand form gives 0 with the error pending,
+  and is what the compiler writes for an operation that cannot fail (a constant divisor other
+  than zero, a shift by a constant count that is not negative), Int's `operator%` included.
+  `Effects.arith_tested` says which operations are tested (those `arith_raises` gives classes
+  of, not folded), and both `Cpp_shape.needs_pre` and the lowering read it: the operation goes
+  into a temporary tested at once (`Lexpr.tested_arith`: `snakehead::Int q{};
+  SNK_REQUIRE(snakehead::floordiv(a, b, q), 13);`), and `x op= y` the same before its store.
+- *A store of a failed call*: a local that outlives the failure (assigned in a guard's body,
+  or a generator's field) took the call's zero before the test (`n = int(s); SNK_CHECK`, so
+  `n` was 0 after `except ValueError`, where CPython leaves it as it was; C1 had the same with a
+  user function). Such an assignment now takes the call's result in a temporary, tested
+  before the store.
+
+- *The tested reads* (`core.hpp`): a read that the checker narrowed and that may hold another
+  thing by now, a field's union member (`holds_member`, `union_holds`), an object narrowed to a
+  subclass (`narrowed_ok`, `attr_ok` for `getattr`), an optional that must not be None
+  (`not_none_ok`, `not_none_attr_ok`, `not_none_store_ok`), a field that may be unset
+  (`field_set_ok`, `field_readable_ok`, `proto_ready`) and a u64 read as an int (`fits_int`),
+  became a test that raises and says so, then the plain read the test made safe
+  (`*std::get_if<K>`, `union_cast`, `narrowed_cast`, `not_none`, the field itself,
+  `static_cast<std::int64_t>`): `SNK_REQUIRE(snakehead::not_none_attr_ok(t->leaf, "v"), 57);
+  return snakehead::not_none(t->leaf)->v;`. `Effects.op_tested` says which reads are tested,
+  read by `Cpp_shape.needs_pre` and the lowering (`Lexpr.tested_read`); the operand is read
+  twice, in a temporary unless its C++ may be. In a conditional expression or the right of an
+  `and`, the test goes into the branch that reads.
+- *The rest of the generated faults*: a failed `assert` (`raise_assertion`, and `raise_kind`
+  without a message), `Color(v)` and `Color[name]` of no member, `f32(x)` beyond float's range
+  raise, and the statement's test follows.
+- *The runtime's calls the lowering already tested*: `any.hpp`'s unboxing (`unbox_int` and the
+  rest, a TypeError), a TypedDict's missing key (`key_check`, `del_key`) and a closure's read
+  of a local not assigned yet (`free_var`, NameError, which `Effects` now names) raise and
+  return.
+
+Not yet: `check_step` (a slice's zero step) waits for R2 with the containers. Three stay
+faults, uncatchable, as none of them is seen by `Effects` as raising yet: a module variable
+the top may leave unassigned (`module_var`), the fields a dataclass's generated methods read
+(`require_set`, reported at their caller), and a result past 64 bits (C9).
+
 The rest is a design note, not a description of what is built. It is task P1,
 for the decisions as SPEC.md sections 3.1, 4, 5.2, 7.4, 7.5 and 8.1 have them in
 (read at 68cfb0b9: no row of 4.3's table stops the program any more except rows 17 and 18

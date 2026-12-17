@@ -6,36 +6,36 @@ file number_sweeps.impl.cpp number_sweeps.py
 24 17 def quotient(a: int, b: int) -> None:
 29 18 if b == 0:   # a fault in Snakehead, not an exception to catch: the divisor is checked
 30 19 print(a, b, "ZeroDivisionError")
-32 21 print(a, b, a / b)
-f 25 34 17 quotient
-37 24 def float_quotient(x: float, y: float) -> None:
-42 25 if y == 0.0:
-43 26 print(x, y, "ZeroDivisionError")
-45 28 print(x, y, x / y)
-f 38 47 24 float_quotient
-50 31 def compare(a: int, x: float) -> None:
-55 32 print(a, x, a == x, a != x, a < x, a <= x, a > x, a >= x, x == a, x != a, x < a, x <= a, x > a, x >= a)
-f 51 57 31 compare
-60 35 def main() -> None:
-66 36 for a in INTS:
-69 37 for b in DIVISORS:
-71 38 quotient(a, b)
-76 39 for x in FLOATS:
-79 40 for y in FLOATS:
-81 41 float_quotient(x, y)
-85 42 for a in INTS:
-88 43 f = float(a)
-89 44 for x in [f, f * (1.0 + 2.0**-52), f * (1.0 - 2.0**-53), f + 0.5,
-99 46 compare(a, x)
-f 61 103 35 main
-106 6 TOP = 9223372036854775807   # 2**63 - 1: 2**63 itself does not fit an int
-112 7 BOTTOM = -TOP - 1
-113 8 INTS = [0, 1, -1, 2, 3, -3, 7, 2**53, 2**53 + 1, -(2**53) - 1, 2**53 + 3, 2**62, TOP, BOTTOM,
-131 11 DIVISORS = [1, -1, 2, 3, 7, -10, 0, 2**53 + 1, TOP, BOTTOM, 10**17 + 3, 6700417, -123456789]
-140 12 INF = float("inf")
-145 13 NAN = float("nan")
-149 14 FLOATS = [0.0, -0.0, 1.5, -2.5, 1e300, -1e-300, INF, -INF, NAN, 3.0]
-f 107 155 1 <module>
-158 6 TOP = 9223372036854775807   # 2**63 - 1: 2**63 itself does not fit an int
-177 35 def main() -> None:
-182 50 main()
+33 21 print(a, b, a / b)
+f 25 37 17 quotient
+40 24 def float_quotient(x: float, y: float) -> None:
+45 25 if y == 0.0:
+46 26 print(x, y, "ZeroDivisionError")
+49 28 print(x, y, x / y)
+f 41 53 24 float_quotient
+56 31 def compare(a: int, x: float) -> None:
+61 32 print(a, x, a == x, a != x, a < x, a <= x, a > x, a >= x, x == a, x != a, x < a, x <= a, x > a, x >= a)
+f 57 63 31 compare
+66 35 def main() -> None:
+72 36 for a in INTS:
+75 37 for b in DIVISORS:
+77 38 quotient(a, b)
+82 39 for x in FLOATS:
+85 40 for y in FLOATS:
+87 41 float_quotient(x, y)
+91 42 for a in INTS:
+94 43 f = float(a)
+98 44 for x in [f, f * (1.0 + 2.0**-52), f * (1.0 - 2.0**-53), f + 0.5,
+113 46 compare(a, x)
+f 67 117 35 main
+120 6 TOP = 9223372036854775807   # 2**63 - 1: 2**63 itself does not fit an int
+126 7 BOTTOM = -TOP - 1
+127 8 INTS = [0, 1, -1, 2, 3, -3, 7, 2**53, 2**53 + 1, -(2**53) - 1, 2**53 + 3, 2**62, TOP, BOTTOM,
+145 11 DIVISORS = [1, -1, 2, 3, 7, -10, 0, 2**53 + 1, TOP, BOTTOM, 10**17 + 3, 6700417, -123456789]
+154 12 INF = float("inf")
+159 13 NAN = float("nan")
+163 14 FLOATS = [0.0, -0.0, 1.5, -2.5, 1e300, -1e-300, INF, -INF, NAN, 3.0]
+f 121 169 1 <module>
+172 6 TOP = 9223372036854775807   # 2**63 - 1: 2**63 itself does not fit an int
+191 35 def main() -> None:
+196 50 main()

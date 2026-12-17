@@ -14,4 +14,4 @@ main: may raise IndexError, KeyError, ValueError; may allocate: line 68 calls Bo
 Tagged.__init__: noraise; may allocate: line 101 allocates a Tag object (it escapes: stored in a field at line 101)
 Tag.__init__: noraise; noalloc
 Mark.same: noraise; noalloc
-lambda (line 70): noraise; noalloc
+lambda (line 70): noraise; may allocate: line 70 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates

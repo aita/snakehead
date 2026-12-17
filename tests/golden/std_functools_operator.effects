@@ -15,12 +15,12 @@ neg: noraise; noalloc
 and_: noraise; noalloc
 or_: noraise; noalloc
 xor: noraise; noalloc
-invert: noraise; noalloc
-lshift: may raise ValueError; noalloc
-rshift: may raise ValueError; noalloc
+invert: noraise; may allocate: line 108 makes an int that has no range (`a` is a parameter of plain int), which may be a big int, which allocates
+lshift: may raise ValueError; may allocate: line 113 makes an int that has no range (`a` is a parameter of plain int), which may be a big int, which allocates
+rshift: may raise ValueError; may allocate: line 118 makes an int that has no range (`a` is a parameter of plain int), which may be a big int, which allocates
 index: noraise; noalloc
 pos: noraise; noalloc
-abs: noraise; noalloc
+abs: noraise; may allocate: line 135 makes an int that has no range (no rule gives it one), which may be a big int, which allocates
 contains: noraise; noalloc
 countOf: noraise; noalloc
 indexOf: may raise ValueError; noalloc

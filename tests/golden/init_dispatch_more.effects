@@ -18,4 +18,4 @@ EqA.__init__: noraise; noalloc
 EqA.__eq__: noraise; noalloc
 EqB.__eq__: noraise; noalloc
 main: noraise; may allocate: line 107 allocates a BigLam object (its __init__ keeps self)
-lambda (line 14): noraise; noalloc
+lambda (line 14): noraise; may allocate: line 14 makes an int that has no range (`self.step()` is a call's result of plain int), which may be a big int, which allocates

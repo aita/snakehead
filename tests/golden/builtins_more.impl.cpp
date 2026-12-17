@@ -96,7 +96,14 @@ bool numbers::body_1(snakehead::Int& out)
     [[maybe_unused]] static constexpr snakehead::Function fn_{"numbers", "builtins_more.py", 43};
     switch (tstate_1) {
     case 0:
-        for (i = 0; i < n; i++) {
+        // L45: for i in range(n):
+        //          yield i
+        i_from_1 = snakehead::Int(0);
+        i_to_1 = n;
+        i_a_1 = 0;
+        i_b_1 = 0;
+        snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr);
+        for (i = i_a_1; i < i_b_1; i++) {
             if (!SNK_POLL()) {
                 tstate_1 = 0;
                 return false;
@@ -191,6 +198,10 @@ void numbers::trace_fields(snakehead::Tracer& t) const
     snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
     snakehead::trace(t, this->n);
     snakehead::trace(t, this->i);
+    snakehead::trace(t, this->i_from_1);
+    snakehead::trace(t, this->i_to_1);
+    snakehead::trace(t, this->i_a_1);
+    snakehead::trace(t, this->i_b_1);
     snakehead::trace(t, this->tstate_1);
     snakehead::trace(t, this->hexc_1);
     snakehead::trace(t, this->held_1);
@@ -469,7 +480,9 @@ void rounding()
     SNK_CHECK(78);
     double tmp_21 = snakehead::round_float_digits(snakehead::truediv(1, 3), 10);
     SNK_CHECK(78);
-    snakehead::Int tmp_22 = snakehead::round_float(snakehead::fpow(2.0, 60.0) + 0.5);
+    double fpow_1{};
+    SNK_REQUIRE(snakehead::fpow(2.0, 60.0, fpow_1), 78);
+    snakehead::Int tmp_22 = snakehead::round_float(fpow_1 + 0.5);
     SNK_CHECK(78);
     snakehead::Int tmp_23 = snakehead::round_float(-7.5);
     SNK_CHECK(78);
@@ -517,6 +530,8 @@ void arithmetic()
     SNK_CHECK(84);
     snakehead::print(q, r);
     // L86: print(pow(2, 10), pow(2.0, -1), pow(3, 4, 5), pow(-3, 3, 7), pow(3, 3, -7), pow(2, 0, 1), pow(5, 0, 3))
+    double fpow_1{};
+    SNK_REQUIRE(snakehead::fpow(2.0, static_cast<double>(-1), fpow_1), 86);
     snakehead::Int tmp_11 = snakehead::pow_mod(3, 4, 5);
     SNK_CHECK(86);
     snakehead::Int tmp_12 = snakehead::pow_mod(-3, 3, 7);
@@ -527,8 +542,7 @@ void arithmetic()
     SNK_CHECK(86);
     snakehead::Int tmp_15 = snakehead::pow_mod(5, 0, 3);
     SNK_CHECK(86);
-    snakehead::print(1024, snakehead::fpow(2.0, static_cast<double>(-1)), tmp_11, tmp_12, tmp_13,
-                     tmp_14, tmp_15);
+    snakehead::print(1024, fpow_1, tmp_11, tmp_12, tmp_13, tmp_14, tmp_15);
     // L87: print(pow(3, -1, 7), pow(38, -1, 97), pow(2, -3, 9), pow(123456789, 987654321, 1000000007), pow(7, 2, -1))
     snakehead::Int tmp_16 = snakehead::pow_mod(3, -1, 7);
     SNK_CHECK(87);
@@ -618,7 +632,9 @@ void hashing()
     SNK_CHECK(101);
     snakehead::Int tmp_10 = snakehead::hash_float(tmp_9);
     SNK_CHECK(101);
-    snakehead::Int tmp_11 = snakehead::hash_float(snakehead::fpow(2.0, 70.0));
+    double fpow_1{};
+    SNK_REQUIRE(snakehead::fpow(2.0, 70.0, fpow_1), 101);
+    snakehead::Int tmp_11 = snakehead::hash_float(fpow_1);
     SNK_CHECK(101);
     snakehead::Int tmp_12 = snakehead::hash_float(5e-324);
     SNK_CHECK(101);
@@ -847,12 +863,12 @@ void iterators()
             snakehead::print("never", i);
         }
     }
-    snakehead::Int snk_h_start128_22 = snakehead::len(xs) - 6;
+    std::int64_t snk_h_start128_22 = snakehead::len(xs).value() - 6;
     // L128: for i in reversed(range(len(xs) - 6, noisy(4))):
     //           seen.append(i)
     snakehead::Int noisy_1 = ::snk::builtins_more::noisy(4);
     SNK_CHECK(128);
-    snakehead::Int i_from_5 = snk_h_start128_22;
+    snakehead::Int i_from_5 = snakehead::Int(snk_h_start128_22);
     snakehead::Int i_to_5 = noisy_1;
     snakehead::Int i_by_5 = snakehead::Int(1);
     std::uint64_t i_left_5 = snakehead::range_count(i_from_5, i_to_5, i_by_5);

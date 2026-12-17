@@ -172,8 +172,8 @@ namespace snk::private_names {
 // (the __init__ @dataclass generates)
 void D::init_(snakehead::Int snk_u_ZuD_Zua, snakehead::Int b)
 {
-    this->snk_u_ZuD_Zua = snk_u_ZuD_Zua;
-    this->b = b;
+    this->snk_u_ZuD_Zua = snakehead::shaded(snk_u_ZuD_Zua);
+    this->b = snakehead::shaded(b);
 }
 
 // (the __repr__ @dataclass generates)

@@ -9,9 +9,9 @@ pair: noraise; noalloc
 double: noraise; noalloc
 describe: noraise; may allocate: line 47 allocates a str
 norm: noraise; noalloc
-show: noraise; may allocate: line 62 allocates a str
+show: noraise; may allocate: line 62 makes an int that has no range (`v` is an int out of a union), which may be a big int, which allocates
 maybe_area: noraise; noalloc
-kind: noraise; may allocate: line 76 allocates a str
+kind: noraise; may allocate: line 76 makes an int that has no range (`v` is an int out of a union), which may be a big int, which allocates
 lookup: may raise KeyError; noalloc
 main: may raise IndexError, KeyError; may allocate: line 85 allocates a list
 $init: may raise IndexError, KeyError; may allocate: line 115 calls main, which allocates a list (line 85)

@@ -51,6 +51,10 @@ struct two final : snakehead::Generator<std::pair<snakehead::Int, snakehead::Int
     static constexpr bool holds_exc = false;
     snakehead::Int n;
     std::int64_t k = 0;
+    snakehead::Int k_from_1;
+    snakehead::Int k_to_1;
+    std::int64_t k_a_1;
+    std::int64_t k_b_1;
 
     explicit two(snakehead::Int n);
 

@@ -7,4 +7,4 @@ time: noraise; noalloc
 time_ns: noraise; noalloc
 sleep: may raise ValueError, OverflowError; noalloc
 [std_time.py]
-main: may raise ValueError, OverflowError; may allocate: line 20 makes a function value, which allocates
+main: may raise ValueError, OverflowError; may allocate: line 15 makes an int that has no range (`time.perf_counter_ns()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates

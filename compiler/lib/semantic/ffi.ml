@@ -276,6 +276,10 @@ let mangle (m : cmod) = String.map (fun c -> if c = '.' then '_' else c) m.mname
 let lib_cpp (m : cmod) i = Printf.sprintf "ffi_lib_%s_%d_" (mangle m) i
 let sym_cpp (m : cmod) (f : Cdef.fn) = Printf.sprintf "ffi_sym_%s_%s_" (mangle m) f.name
 let wrapper_cpp (m : cmod) (f : Cdef.fn) = Printf.sprintf "ffi_fn_%s_%s_" (mangle m) f.name
+
+(* Whether a host function's C++ name is a wrapper's (wrapper_cpp): it takes an int argument as
+   the snakehead::Int *)
+let is_wrapper_cpp s = String.starts_with ~prefix:"ffi_fn_" s
 let slot_c (m : cmod) (f : Cdef.fn) = Printf.sprintf "snakehead_ffi_%s_%s" (mangle m) f.name
 
 (* A function type, spelled for C or C++: ret ( *name)(args). *)

@@ -44,8 +44,11 @@ void main()
     // L11: print(math.fma(2, 3, 4), math.fma(1.0 + 2.0**-52, 1.0 - 2.0**-52, -1.0))
     double tmp_8 = snakehead::math::fma(2.0, 3.0, 4.0);
     SNK_CHECK(11);
-    double tmp_9 = snakehead::math::fma(1.0 + snakehead::fpow(2.0, static_cast<double>(-52)),
-                                        1.0 - snakehead::fpow(2.0, static_cast<double>(-52)), -1.0);
+    double fpow_1{};
+    SNK_REQUIRE(snakehead::fpow(2.0, static_cast<double>(-52), fpow_1), 11);
+    double fpow_2{};
+    SNK_REQUIRE(snakehead::fpow(2.0, static_cast<double>(-52), fpow_2), 11);
+    double tmp_9 = snakehead::math::fma(1.0 + fpow_1, 1.0 - fpow_2, -1.0);
     SNK_CHECK(11);
     snakehead::print(tmp_8, tmp_9);
 }

@@ -51,9 +51,9 @@ let expr_tag (x : edesc) =
   | FuncRef _ -> 28 | GenericRef _ -> 29 | BoundMethod _ -> 30 | NotNone _ -> 31 | CallValue _ -> 32 | Truth _ -> 33
   | IsNone _ -> 34 | Operator _ -> 35 | EnumMember _ -> 36 | Comp _ -> 37 | WidenUnion _ -> 38 | UnionCast _ -> 39
   | InstanceOf _ -> 40 | NarrowedAs _ -> 41 | TypeOf _ -> 42 | TypeRef _ -> 43
-  | Pack _ -> 44 | HasField _ -> 45 | Bytes _ -> 46
+  | Pack _ -> 44 | HasField _ -> 45 | Bytes _ -> 46 | BigInt _ -> 47
 
-let expr_count = 47
+let expr_count = 48
 
 (* a sample of each constructor, with the leaves it holds as operands *)
 let expr_samples =
@@ -71,7 +71,7 @@ let expr_samples =
     (Operator ("__add__", cls, meth, l 1, l 2), [ 1; 2 ]); (EnumMember (enum, 0), []);
     (Comp ([ stmt 1 (ExprStmt (l 1)) ], var 2), []);
     (InstanceOf (l 1, cls), [ 1 ]); (NarrowedAs (l 1, cls, Some "a", Passed), [ 1 ]); (TypeOf (l 1), [ 1 ]); (TypeRef TInt, []);
-    (Pack [ (l 1, false); (l 2, true) ], [ 1; 2 ]); (HasField (l 1, field, false), [ 1 ]); (Bytes "b", []) ]
+    (Pack [ (l 1, false); (l 2, true) ], [ 1; 2 ]); (HasField (l 1, field, false), [ 1 ]); (Bytes "b", []); (BigInt Syntax.Bigint.one, []) ]
 
 let stmt_tag (s : sdesc) =
   match s with

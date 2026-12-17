@@ -8,6 +8,7 @@
 // same for one object, different for two that are alive together, as CPython's.
 module;
 
+#include <cstdint>
 #include <string_view>
 #include "snakehead/check.hpp"
 
@@ -29,7 +30,10 @@ struct Node : snakehead::Object {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L10: def main() -> None:
+// L10: def fill(into: list[Node], n: int) -> None:
+void fill(snakehead::list<Node*> into, snakehead::Int n);
+
+// L15: def main() -> None:
 void main();
 
 // id_identity.py's top, which the initialisation runs.
@@ -38,7 +42,7 @@ void snk_h_top();
 // The module's initialisation (id_identity.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
-// L32: main()
+// L55: main()
 void snk_h_start();
 
 }  // namespace snk::id_identity

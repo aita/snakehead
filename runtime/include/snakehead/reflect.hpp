@@ -302,7 +302,7 @@ SNAKEHEAD_INLINE T unbox_as(const Any& v)
     else if constexpr (std::is_same_v<T, double>) return v.float_value();
     else if constexpr (std::is_same_v<T, bool>) return v.bool_value();
     else if constexpr (std::is_same_v<T, str>) return str::of_object(static_cast<StrObject*>(v.object()));
-    else if constexpr (std::is_enum_v<T>) return static_cast<T>(v.int_value());
+    else if constexpr (std::is_enum_v<T>) return static_cast<T>(v.int_value().value());
     else if constexpr (std::is_floating_point_v<T>) return static_cast<T>(v.float_value());
     else if constexpr (std::is_integral_v<T>) return static_cast<T>(v.int_value());
     else return static_cast<T>(v.object());   // T* of a class: from its Object part
@@ -491,7 +491,6 @@ inline int enum_name_index_(Kind, const str& name)
             return i;
     return -1;
 }
-const char* enum_missing_name_(Kind, const str& name, int);
 inline std::string to_text(Kind c) { return std::string("Kind.") + enum_name_(c); }
 inline std::string repr_text(Kind c) { return std::string("<Kind.") + enum_name_(c) + ": " + std::to_string(static_cast<int>(c)) + ">"; }
 inline std::uint64_t hash_key(Kind c) { return snakehead::hash_key(Int(static_cast<int>(c))); }

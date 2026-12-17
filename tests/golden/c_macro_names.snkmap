@@ -43,5 +43,5 @@ f 115 159 39 main
 171 9 PATH_MAX: int = 4096
 f 163 172 1 <module>
 175 5 M_PI: float = 3.14159
-189 39 def main() -> None:
-194 54 main()
+194 39 def main() -> None:
+199 54 main()

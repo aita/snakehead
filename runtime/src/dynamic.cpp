@@ -24,7 +24,8 @@ namespace {
 
 bool is_num(const Any& a) { const Kind k = a.kind(); return k == Kind::Int || k == Kind::Bool || k == Kind::Float; }
 bool is_intlike(const Any& a) { const Kind k = a.kind(); return k == Kind::Int || k == Kind::Bool; }
-std::int64_t int_of(const Any& a) { return a.kind() == Kind::Bool ? (a.bool_value() ? 1 : 0) : a.int_value(); }
+// (a big int: the OverflowError fault of Int::value(); dynamic code computes on 64 bits for now)
+std::int64_t int_of(const Any& a) { return a.kind() == Kind::Bool ? (a.bool_value() ? 1 : 0) : a.int_value().value(); }
 double float_of(const Any& a) { return a.kind() == Kind::Float ? a.float_value() : static_cast<double>(int_of(a)); }
 str str_of(const Any& a) { return str::of_object(static_cast<StrObject*>(a.object())); }
 Any of_str(const str& s) { return box(s); }
@@ -744,7 +745,8 @@ Any tuple_any(const list<Any>& l) { return Any::of_object(&tuple_type, l.object(
 
 [[noreturn]] void expected(const Any& a, const char* type)
 {
-    detail::narrowed_type_fault(detail::NarrowForm::narrowed, nullptr, type, nullptr, 0, type_name(a));
+    detail::raise_narrowed_type(detail::NarrowForm::narrowed, nullptr, type, nullptr, 0, type_name(a));
+    raise_onward();
 }
 
 bool equal(const Any& a, const Any& b);
@@ -1043,7 +1045,7 @@ bool hash_of(const Any& a, std::int64_t* out, const char** bad)
     switch (a.kind()) {
     case Kind::None: *out = 0xFCA86420; return true;
     case Kind::Bool: *out = a.bool_value() ? 1 : 0; return true;
-    case Kind::Int: *out = int_hash(a.int_value()); return true;
+    case Kind::Int: *out = hash_int(a.int_value()).value(); return true;
     case Kind::Float: *out = float_hash(a.float_value()); return true;
     case Kind::Str: *out = hash_fix(static_cast<std::int64_t>(hash_key(str_of(a)) & 0x7fffffffffffffffull)); return true;
     default: break;
@@ -1338,7 +1340,7 @@ void set_each(SetObj* s, F fn)
             hashes.append(Any::of_int(e.hash));
         }
     for (std::int64_t i = 0; i < keys.size().value(); i++)
-        fn(keys[Int(i)], hashes[Int(i)].int_value());
+        fn(keys[Int(i)], hashes[Int(i)].int_value().value());
 }
 
 void set_clear(SetObj* s)
@@ -1943,7 +1945,7 @@ std::int64_t length(const Any& a)
         return range_len(range_obj(a));
     Any r;
     if (unary(Op::Len, a, r))
-        return r.int_value();
+        return r.int_value().value();
     if (dunder(a, "__len__", nullptr, 0, r))
         return raised() ? 0 : int_of(r);
     type_error(std::string("object of type '") + type_name(a) + "' has no len()");
@@ -3096,7 +3098,7 @@ dict<str, Any> to_dict(const Any& a)
     dict<str, Any> out;
     for (auto [k, v] : adict_of(a).items()) {
         if (k.a.kind() != Kind::Str)
-            detail::narrowed_type_fault(detail::NarrowForm::narrowed, "a key", "str", nullptr, 0, type_name(k.a));
+            detail::raise_narrowed_type(detail::NarrowForm::narrowed, "a key", "str", nullptr, 0, type_name(k.a)), raise_onward();
         out.set(str_of(k.a), v);
     }
     return out;

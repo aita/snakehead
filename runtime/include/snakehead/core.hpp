@@ -431,7 +431,19 @@ template <std::size_t N>
 void trace(Tracer&, const char (&)[N])
 {
 }
+#if SNAKEHEAD_BIGINT
+// a big int's Big (a small one refers to nothing), as an edge: the word is the Big's address + 1,
+// which a collector that moves the Big rewrites (Tracer::tagged_edge; docs/design/moving_gc.md
+// 4.2a). The Int is the word alone.
+static_assert(sizeof(Int) == sizeof(bigint::word));
+SNAKEHEAD_INLINE void trace(Tracer& t, const Int& v)
+{
+    if (!v.is_small()) [[unlikely]]
+        t.tagged_edge(*const_cast<bigint::word*>(reinterpret_cast<const bigint::word*>(&v)), 3, 1);
+}
+#else
 inline void trace(Tracer&, const Int&) {}
+#endif
 inline void trace(Tracer&, const std::monostate&) {}
 
 // None where C++ needs a type: a generator's send or return type when it is None.
@@ -916,11 +928,17 @@ private:
 // A u64 read as an int, where an int is needed (u64 arithmetic, comparisons and printing keep
 // the u64): one above 2**63 - 1 does not fit in today's 64-bit int, an OverflowError fault
 // where it is read, until int has arbitrary precision (specification 3.3).
-SNAKEHEAD_INLINE std::int64_t widen_u64(std::uint64_t v)
+// fits_int is the test the generated code makes before the cast (SNK_REQUIRE): false with the
+// OverflowError pending; widen_u64 the same as one call (0 with it pending).
+SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool fits_int(std::uint64_t v)
 {
     if (v > 0x7fffffffffffffffULL) [[unlikely]]
-        fault(FaultKind::OverflowError, "a u64 value above 2**63 - 1 does not fit in an int");
-    return static_cast<std::int64_t>(v);
+        return raise_kind(FaultKind::OverflowError, "a u64 value above 2**63 - 1 does not fit in an int"), false;
+    return true;
+}
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE std::int64_t widen_u64(std::uint64_t v)
+{
+    return fits_int(v) ? static_cast<std::int64_t>(v) : 0;
 }
 
 // Two-phase construction (specification 4.2): an object of a class with an
@@ -1016,14 +1034,14 @@ struct variant_has<T, std::variant<Ts...>> : std::bool_constant<(std::is_same_v<
 
 namespace detail {
 // The TypeError of a narrowed value that holds another type where it is read (SPEC.md 4.3 rows
-// 10, 11 and 12), at the line of the generated code that calls it (inlined there):
+// 10, 11 and 12), raised (pending; errors.cpp):
 //   form narrowed: "[name: ]expected E, got G" (name: "field 'n' of 'C'", or null);
 //   form overload: "name() returned G, but the overload chosen for this call gives E" (None for NoneType).
 // G is object_name when it is not null (an object's class, NoneType), otherwise the index-th
 // of names, the members' names as the compiler writes them ("int|str|NoneType").
 enum class NarrowForm : std::uint8_t { narrowed, overload };
-[[noreturn]] SNAKEHEAD_COLD void narrowed_type_fault(NarrowForm form, const char* name, const char* expected, const char* names,
-                                                     std::size_t index, const char* object_name);
+SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_narrowed_type(NarrowForm form, const char* name, const char* expected, const char* names,
+                                                         std::size_t index, const char* object_name);
 // the class of the object a union holds (its own, a subclass's), or null for another member
 template <class... Ts>
 const char* held_object_name(const std::variant<Ts...>& v)
@@ -1038,22 +1056,29 @@ const char* held_object_name(const std::variant<Ts...>& v)
 }  // namespace detail
 
 // A union (a local, or a field read again) narrowed to some of its members, as the union of
-// those. A field may hold another member by then (a call since the test): a TypeError (4.3 row
+// those. A field may hold another member by then (a call since the test): union_holds is the
+// test the generated code makes first (SNK_REQUIRE), false with a TypeError pending (4.3 row
 // 10), its text from where (the field), expected (the narrowed members) and names (all of
-// them); a local cannot, and a generator's slot (generators.hpp) passes none.
+// them); a local cannot hold another, and is not tested. union_cast is the cast, of a union
+// that holds one of Target's members.
 template <class Target, class... Ts>
-SNAKEHEAD_INLINE Target union_cast(const std::variant<Ts...>& v, const char* where = nullptr, const char* expected = "the narrowed type",
-                                   const char* names = nullptr, detail::NarrowForm form = detail::NarrowForm::narrowed)
+SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool union_holds(const std::variant<Ts...>& v, const char* where, const char* expected,
+                                                                 const char* names, detail::NarrowForm form = detail::NarrowForm::narrowed)
 {
     static constexpr bool kept[] = {variant_has<Ts, Target>::value...};
     if (!kept[v.index()]) [[unlikely]]
-        detail::narrowed_type_fault(form, where, expected, names, v.index(), detail::held_object_name(v));
+        return detail::raise_narrowed_type(form, where, expected, names, v.index(), detail::held_object_name(v)), false;
+    return true;
+}
+template <class Target, class... Ts>
+SNAKEHEAD_INLINE Target union_cast(const std::variant<Ts...>& v)
+{
     return std::visit([](const auto& x) -> Target {
         using X = std::decay_t<decltype(x)>;
         if constexpr (variant_has<X, Target>::value)
             return Target{std::in_place_type<X>, x};
         else
-            return Target{};   // not reached: tested above
+            return Target{};   // not reached: tested first
     }, v);
 }
 // A union as a union holding every one of its members (and maybe more): it cannot fail, which
@@ -1066,12 +1091,8 @@ Target widen_union(const std::variant<Ts...>& v)
 }
 
 // An overloaded function's implementation result (a union) as the union the chosen overload
-// gives: another member is a TypeError (4.3 row 12)
-template <class Target, class... Ts>
-SNAKEHEAD_INLINE Target overload_cast(const std::variant<Ts...>& v, const char* function, const char* expected, const char* names)
-{
-    return union_cast<Target>(v, function, expected, names, detail::NarrowForm::overload);
-}
+// gives: union_holds<Target>(v, function, expected, names, NarrowForm::overload) first, another
+// member a TypeError (4.3 row 12)
 
 // A generic function's `T | None` parameter (std::variant<T, std::monostate>) where the call
 // binds T to a union or an optional: Python's union is flat, the C++ one nested. The
@@ -1122,34 +1143,39 @@ auto tuple_concat(const A& a, const B& b)
         return t;
 }
 
-// A field narrowed by isinstance(): the member it holds, read again where it is used. A call
-// since the test may have stored another member (Python's typing does not see it): a TypeError
+// A field narrowed by isinstance(), read again where it is used: whether it still holds member
+// K, which the generated code tests before it reads it (*std::get_if<K>). A call since the test
+// may have stored another member (Python's typing does not see it): false, a TypeError pending
 // (SPEC.md 4.3 row 10), "field 'n' of 'C': expected T, got U" (where, expected, names: as
-// union_cast's).
+// union_holds's).
 template <std::size_t K, class... Ts>
-SNAKEHEAD_INLINE const auto& narrowed_member(const std::variant<Ts...>& v, const char* where, const char* expected, const char* names)
+SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool holds_member(const std::variant<Ts...>& v, const char* where, const char* expected,
+                                                                  const char* names)
 {
     if (v.index() != K) [[unlikely]]
-        detail::narrowed_type_fault(detail::NarrowForm::narrowed, where, expected, names, v.index(), detail::held_object_name(v));
-    return *std::get_if<K>(&v);
+        return detail::raise_narrowed_type(detail::NarrowForm::narrowed, where, expected, names, v.index(), detail::held_object_name(v)), false;
+    return true;
 }
 
 // The result of an overloaded function's implementation (its own, wider type) as what the
 // overload called gives: one member of its union, or its object where it may be None. The
 // implementation returning another is a TypeError (SPEC.md 4.3 row 12; CPython's typing does
 // not check it): "f() returned U, but the overload chosen for this call gives T".
+// (calls: the TypeError pending, the result the member's zero or null)
 template <std::size_t K, class... Ts>
-SNAKEHEAD_INLINE auto overload_member(std::variant<Ts...> v, const char* function, const char* expected, const char* names)
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE auto overload_member(std::variant<Ts...> v, const char* function, const char* expected, const char* names)
 {
-    if (v.index() != K) [[unlikely]]
-        detail::narrowed_type_fault(detail::NarrowForm::overload, function, expected, names, v.index(), detail::held_object_name(v));
+    if (v.index() != K) [[unlikely]] {
+        detail::raise_narrowed_type(detail::NarrowForm::overload, function, expected, names, v.index(), detail::held_object_name(v));
+        return std::variant_alternative_t<K, std::variant<Ts...>>{};
+    }
     return std::move(*std::get_if<K>(&v));
 }
 template <class T>
-SNAKEHEAD_INLINE T* overload_not_none(T* p, const char* function, const char* expected)
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE T* overload_not_none(T* p, const char* function, const char* expected)
 {
     if (p == nullptr) [[unlikely]]
-        detail::narrowed_type_fault(detail::NarrowForm::overload, function, expected, nullptr, 0, "NoneType");
+        detail::raise_narrowed_type(detail::NarrowForm::overload, function, expected, nullptr, 0, "NoneType");
     return p;
 }
 
@@ -1240,40 +1266,48 @@ SNAKEHEAD_INLINE const Descriptor* type_of(const Object* o) { return o != nullpt
 inline const char* type_name(const Object* o) { return type_short_name(type_of(o)); }
 
 namespace detail {
-[[noreturn]] SNAKEHEAD_COLD void narrowed_fault(const Object* o, const Descriptor* to, const char* attr);
-[[noreturn]] SNAKEHEAD_COLD void none_store_fault(const char* attr);
 // CPython's AttributeError for field attr of o, reported at the caller of the generated method
 // that calls this (a dataclass's, not inlined: CPython's traceback ends at its caller).
 [[noreturn]] SNAKEHEAD_COLD void unset_fault_in_caller(const Object* o, const char* attr);
+// 'C' object has no attribute 'attr' (o null: NoneType), and a store's text for None, raised
+// (pending; errors.cpp)
+SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_no_attribute(const Object* o, const char* attr);
+SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_none_store(const char* attr);
 }  // namespace detail
 
-// A field narrowed by isinstance() to T, read again where it is used: a call since the test may
-// have stored another object (Python's typing does not see it): a TypeError (SPEC.md 4.3 row
-// 10), "field 'n' of 'C': expected T, got U" (where: the field).
+// A field narrowed by isinstance() to T, read again where it is used: whether it is still a T,
+// which the generated code tests (SNK_REQUIRE) before narrowed_cast. A call since the test may
+// have stored another object (Python's typing does not see it): false, a TypeError pending
+// (SPEC.md 4.3 row 10), "field 'n' of 'C': expected T, got U" (where: the field).
 // Read for its attribute attr (store: to store it), None by then is CPython's AttributeError
-// instead ('NoneType' object has no attribute 'attr'), as not_none_attr's.
+// instead ('NoneType' object has no attribute 'attr'), as not_none_attr_ok's.
 template <class T, class U>
-SNAKEHEAD_INLINE T* narrowed_as(U* o, const char* where, const char* attr = nullptr, bool store = false)
+SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool narrowed_ok(U* o, const char* where, const char* attr = nullptr, bool store = false)
 {
     if (!is<T>(o)) [[unlikely]] {
         if (o == nullptr && attr != nullptr) {
             if (store)
-                detail::none_store_fault(attr);
-            detail::narrowed_fault(nullptr, nullptr, attr);
+                detail::raise_none_store(attr);
+            else
+                detail::raise_no_attribute(nullptr, attr);
+        } else {
+            detail::raise_narrowed_type(detail::NarrowForm::narrowed, where, type_short_name(&T::descriptor), nullptr, 0, type_name(o));
         }
-        detail::narrowed_type_fault(detail::NarrowForm::narrowed, where, type_short_name(&T::descriptor), nullptr, 0, type_name(o));
+        return false;
     }
-    return static_cast<T*>(o);
+    return true;
 }
-
-// getattr(o, "attr") / setattr of an attribute only a subclass T has: o as a T, or CPython's
-// AttributeError ('Base' object has no attribute 'attr') as a fault.
 template <class T, class U>
-SNAKEHEAD_INLINE T* attr_as(U* o, const char* attr)
+SNAKEHEAD_INLINE T* narrowed_cast(U* o) { return static_cast<T*>(o); }
+
+// getattr(o, "attr") / setattr of an attribute only a subclass T has: whether o is a T, else
+// CPython's AttributeError ('Base' object has no attribute 'attr') pending; then narrowed_cast.
+template <class T, class U>
+SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool attr_ok(U* o, const char* attr)
 {
     if (!is<T>(o)) [[unlikely]]
-        detail::narrowed_fault(o, &T::descriptor, attr);
-    return static_cast<T*>(o);
+        return detail::raise_no_attribute(o, attr), false;
+    return true;
 }
 
 // A module variable the module's top assigns only on some paths: its flag,
@@ -1290,17 +1324,18 @@ SNAKEHEAD_INLINE T& module_var(T& v, bool set, FaultKind kind, const char* messa
 
 // A local of a function that a closure reads before the function assigns it, or an except
 // clause's `as` name after the clause deleted it: its flag is tested at each read in a closure;
-// not set: CPython's NameError, as a fault. [global_name]: the name is a module variable (a
-// clause at the module's top), whose message is a global's.
-[[noreturn]] SNAKEHEAD_COLD inline void free_var_unbound(const char* name, bool global_name)
+// not set: CPython's NameError, raised (pending; the value read all the same, which the caller's
+// test skips). [global_name]: the name is a module variable (a clause at the module's top), whose
+// message is a global's.
+SNAKEHEAD_RAISES SNAKEHEAD_COLD inline void free_var_unbound(const char* name, bool global_name)
 {
     std::string text = global_name ? "name '" : "cannot access free variable '";
     text += name;
     text += global_name ? "' is not defined" : "' where it is not associated with a value in enclosing scope";
-    fault_message(FaultKind::NameError, text.data(), text.size());
+    raise_kind(FaultKind::NameError, text.data(), text.size());
 }
 template <class T>
-SNAKEHEAD_INLINE std::decay_t<T> free_var(T&& v, bool bound, const char* name, bool global_name = false)
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE std::decay_t<T> free_var(T&& v, bool bound, const char* name, bool global_name = false)
 {
     if (!bound) [[unlikely]]
         free_var_unbound(name, global_name);
@@ -1310,9 +1345,9 @@ SNAKEHEAD_INLINE std::decay_t<T> free_var(T&& v, bool bound, const char* name, b
 // A field that may be read before it is set: assigned after
 // super().__init__(), whose __init__ lets self be seen, or after a return. It has a bit in its
 // class's fields_set_ that a write sets: a std::uint64_t, or an array of them where the class has
-// more than 64 such fields (bit i is word i / 64's bit i % 64). get_field reads field m of o, or,
-// not set yet, faults with CPython's AttributeError ('Child' object has no attribute 'x');
-// inlined where the field is read, so the fault is reported there.
+// more than 64 such fields (bit i is word i / 64's bit i % 64). field_set_ok tests that field
+// `bit` of o is set, else leaves CPython's AttributeError ('Child' object has no attribute 'x')
+// pending; the generated code tests it (SNK_REQUIRE) before get_field reads field m.
 namespace detail {
 template <class B>
 SNAKEHEAD_INLINE std::uint64_t& set_word(B& bits, int bit)
@@ -1342,11 +1377,16 @@ SNAKEHEAD_INLINE bool readable(const B& bits, int bit, int words)
     return (set_word(bits, bit + 64 * words) & set_mask(bit)) != 0;
 }
 }  // namespace detail
-template <class O, class C, class B, class T>
-SNAKEHEAD_INLINE decltype(auto) get_field(O* o, T C::* m, B C::* bits, int bit, const char* attr)
+template <class O, class C, class B>
+SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool field_set_ok(const O* o, B C::* bits, int bit, const char* attr)
 {
     if ((detail::set_word(o->*bits, bit) & detail::set_mask(bit)) == 0) [[unlikely]]
-        detail::narrowed_fault(o, nullptr, attr);
+        return detail::raise_no_attribute(o, attr), false;
+    return true;
+}
+template <class O, class C, class B, class T>
+SNAKEHEAD_INLINE decltype(auto) get_field(O* o, T C::* m, B C::*, int, const char*)
+{
     return (o->*m);
 }
 // require_set: true where such a field of o is set, else CPython's AttributeError as a fault:
@@ -1431,11 +1471,17 @@ SNAKEHEAD_INLINE T& set_field(O* o, T C::* m, B C::* bits, int bit, FieldOrder<N
 // member. A read finds the field where either bit is set; vars() lists it only where the set bit
 // is. The set bit is tested first: a set field's read costs what it does without defaults, and
 // the default word is read only where the field is not set.
-template <class O, class C, class B, class T>
-SNAKEHEAD_INLINE decltype(auto) get_field_d(O* o, T C::* m, B C::* bits, int bit, int words, const char* attr)
+// field_readable_ok: the test before such a field's read (get_field_d) or update (touch_field).
+template <class O, class C, class B>
+SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool field_readable_ok(const O* o, B C::* bits, int bit, int words, const char* attr)
 {
     if (!detail::readable(o->*bits, bit, words)) [[unlikely]]
-        detail::narrowed_fault(o, nullptr, attr);
+        return detail::raise_no_attribute(o, attr), false;
+    return true;
+}
+template <class O, class C, class B, class T>
+SNAKEHEAD_INLINE decltype(auto) get_field_d(O* o, T C::* m, B C::*, int, int, const char*)
+{
     return (o->*m);
 }
 // field_is_readable: hasattr(o, "x") of such a field: set, or its class gives a default.
@@ -1444,14 +1490,12 @@ SNAKEHEAD_INLINE bool field_is_readable(O* o, B C::* bits, int bit, int words)
 {
     return detail::readable(o->*bits, bit, words);
 }
-// touch_field: such a field to update in place (`o.x += 1`): read as above (the default where
-// it is not set), then recorded as set and stamped, as CPython's read of the class attribute
-// and write of the instance's.
+// touch_field: such a field to update in place (`o.x += 1`), tested first as above
+// (field_readable_ok: the default where it is not set), then recorded as set and stamped, as
+// CPython's read of the class attribute and write of the instance's.
 template <class O, class C, class B, class T>
-SNAKEHEAD_INLINE T& touch_field(O* o, T C::* m, B C::* bits, int bit, int words, const char* attr)
+SNAKEHEAD_INLINE T& touch_field(O* o, T C::* m, B C::* bits, int bit, int, const char*)
 {
-    if (!detail::readable(o->*bits, bit, words)) [[unlikely]]
-        detail::narrowed_fault(o, nullptr, attr);
     detail::set_word(o->*bits, bit) |= detail::set_mask(bit);
     return o->*m;
 }
@@ -1498,15 +1542,20 @@ struct ProtoField {
     T* field;
     SetBit set;
 };
-// proto_get: the field, or, not set, CPython's AttributeError as a fault; inlined where the
-// Protocol's attribute is read, so the fault is reported there. Where the bound class always sets
-// it, the word is a null constant and the test folds away.
+// proto_ready: whether the field is set (or has its default), else CPython's AttributeError
+// pending; the generated code tests it (SNK_REQUIRE) before proto_get reads the field. Where the
+// bound class always sets it, the word is a null constant and the test folds away.
 template <class T>
-SNAKEHEAD_INLINE T& proto_get(ProtoField<T> f, const char* attr)
+SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool proto_ready(ProtoField<T> f, const char* attr)
 {
     if (f.set.bits != nullptr && (*f.set.bits & (std::uint64_t(1) << f.set.bit)) == 0 &&
         (f.set.defaults == 0 || (f.set.bits[f.set.defaults] & (std::uint64_t(1) << f.set.bit)) == 0)) [[unlikely]]
-        detail::narrowed_fault(f.set.held, nullptr, attr);
+        return detail::raise_no_attribute(f.set.held, attr), false;
+    return true;
+}
+template <class T>
+SNAKEHEAD_INLINE T& proto_get(ProtoField<T> f, const char*)
+{
     return *f.field;
 }
 // proto_set: the field to assign through the Protocol, recorded as set.
@@ -1562,45 +1611,50 @@ using member = snakehead::gc::Ref<T>;
 // the test stored it). Passed on or stored, a TypeError (SPEC.md 4.3 row 11), "field 'n' of 'C':
 // expected T, got NoneType" (where: the field, expected: T's name); read for its attribute or
 // method attr (not_none_attr), CPython's AttributeError: 'NoneType' object has no attribute 'attr'
-// (not_none_store: CPython's text for a store).
+// (not_none_store_ok: CPython's text for a store). Each is the test the generated code makes
+// (SNK_REQUIRE): false with the error pending; then not_none(p), the pointer.
 template <class T>
-SNAKEHEAD_INLINE T* not_none(T* p, const char* where, const char* expected)
+SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool not_none_ok(const T* p, const char* where, const char* expected)
 {
     if (p == nullptr) [[unlikely]]
-        detail::narrowed_type_fault(detail::NarrowForm::narrowed, where, expected, nullptr, 0, "NoneType");
-    return p;
+        return detail::raise_narrowed_type(detail::NarrowForm::narrowed, where, expected, nullptr, 0, "NoneType"), false;
+    return true;
 }
 template <class T>
-SNAKEHEAD_INLINE T* not_none(const member<T>& p, const char* where, const char* expected)
-{
-    return not_none(static_cast<T*>(p), where, expected);
-}
-template <class T>
-SNAKEHEAD_INLINE T* not_none_attr(T* p, const char* attr)
+SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool not_none_attr_ok(const T* p, const char* attr)
 {
     if (p == nullptr) [[unlikely]]
-        detail::narrowed_fault(nullptr, nullptr, attr);
-    return p;
-}
-template <class T>
-SNAKEHEAD_INLINE T* not_none_attr(const member<T>& p, const char* attr)
-{
-    return not_none_attr(static_cast<T*>(p), attr);
+        return detail::raise_no_attribute(nullptr, attr), false;
+    return true;
 }
 // ... and to store its attribute attr: 'NoneType' object has no attribute 'attr' and no
 // __dict__ for setting new attributes, CPython's text for a store
 template <class T>
-SNAKEHEAD_INLINE T* not_none_store(T* p, const char* attr)
+SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool not_none_store_ok(const T* p, const char* attr)
 {
     if (p == nullptr) [[unlikely]]
-        detail::none_store_fault(attr);
-    return p;
+        return detail::raise_none_store(attr), false;
+    return true;
 }
 template <class T>
-SNAKEHEAD_INLINE T* not_none_store(const member<T>& p, const char* attr)
+SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool not_none_ok(const member<T>& p, const char* where, const char* expected)
 {
-    return not_none_store(static_cast<T*>(p), attr);
+    return not_none_ok(static_cast<const T*>(static_cast<T*>(p)), where, expected);
 }
+template <class T>
+SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool not_none_attr_ok(const member<T>& p, const char* attr)
+{
+    return not_none_attr_ok(static_cast<const T*>(static_cast<T*>(p)), attr);
+}
+template <class T>
+SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool not_none_store_ok(const member<T>& p, const char* attr)
+{
+    return not_none_store_ok(static_cast<const T*>(static_cast<T*>(p)), attr);
+}
+template <class T>
+SNAKEHEAD_INLINE T* not_none(T* p) { return p; }
+template <class T>
+SNAKEHEAD_INLINE T* not_none(const member<T>& p) { return static_cast<T*>(p); }
 
 // The end of a match statement whose every case returns (or raises), which the C++ compiler
 // cannot see: its cases after one with a guard are under `if (!matched)`.
@@ -1663,13 +1717,13 @@ struct KeyOrder {
 };
 
 // d["k"] of a key that is not required: the object, once it is known to have the key (a
-// KeyError fault otherwise, at the caller's line).
+// KeyError raised otherwise, pending; the object all the same, which the caller's test skips).
 template <class P>
-SNAKEHEAD_INLINE auto key_check(const P& d, int k, const char* key)
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE auto key_check(const P& d, int k, const char* key)
 {
     auto* o = &*d;
     if (!o->keys_.has(k)) [[unlikely]]
-        fault_missing_key(key);
+        raise_missing_key(key);
     return o;
 }
 // d["k"] = v of a key that is not required: the object, which has the key from now on.
@@ -1685,12 +1739,12 @@ SNAKEHEAD_INLINE bool has_key(const P& d, int k)
 {
     return (&*d)->keys_.has(k);
 }
-// del d["k"]: a KeyError fault when it does not have the key.
+// del d["k"]: a KeyError raised (pending) when it does not have the key.
 template <class P>
-SNAKEHEAD_INLINE void del_key(const P& d, int k, const char* key)
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE void del_key(const P& d, int k, const char* key)
 {
     if (!(&*d)->keys_.remove(k)) [[unlikely]]
-        fault_missing_key(key);
+        raise_missing_key(key);
 }
 template <class P>
 SNAKEHEAD_INLINE Int key_count(const P& d)

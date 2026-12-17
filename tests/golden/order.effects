@@ -1,6 +1,6 @@
 Counter.__init__: noraise; noalloc
-Counter.bump: noraise; noalloc
+Counter.bump: noraise; may allocate: line 17 makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates
 trace: noraise; noalloc
-pair: noraise; noalloc
+pair: noraise; may allocate: line 31 makes an int that has no range (`first` is a parameter of plain int), which may be a big int, which allocates
 must: may raise Empty; noalloc
-main: noraise; noalloc
+main: noraise; may allocate: line 41 calls pair, which makes an int that has no range (`first` is a parameter of plain int), which may be a big int, which allocates (line 31)

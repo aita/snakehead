@@ -12,6 +12,7 @@
 // UnicodeEncodeError over its positions; and a str literal holding surrogates.
 module;
 
+#include <cstdint>
 #include <string_view>
 #include <tuple>
 #include "snakehead/check.hpp"
@@ -28,7 +29,7 @@ void Boom::init_(snakehead::Int i)
     static constexpr snakehead::Function fn_{"__init__", "runtime_hunt.py", 103};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->i = i;
+    this->i = snakehead::shaded(i);
 }
 
 // L106: def __repr__(self) -> str:
@@ -56,7 +57,7 @@ const snakehead::Descriptor Boom::descriptor{"Boom", nullptr, &Boom::gc_type, "_
 // (the __init__ @dataclass generates)
 void N::init_(snakehead::Int v, N* nxt, snakehead::list<N*> kids, Boom* boom)
 {
-    this->v = v;
+    this->v = snakehead::shaded(v);
     this->nxt = nxt;
     this->kids = snakehead::shaded(kids);
     this->boom = boom;
@@ -100,8 +101,8 @@ const snakehead::Descriptor N::descriptor{"N", nullptr, &N::gc_type, "__main__",
 void Spelled::init_(snakehead::Int snk_u_repr_running_, snakehead::Int snk_u_recursion_depth_,
                     Spelled* other)
 {
-    this->snk_u_repr_running_ = snk_u_repr_running_;
-    this->snk_u_recursion_depth_ = snk_u_recursion_depth_;
+    this->snk_u_repr_running_ = snakehead::shaded(snk_u_repr_running_);
+    this->snk_u_recursion_depth_ = snakehead::shaded(snk_u_recursion_depth_);
     this->other = other;
 }
 
@@ -147,7 +148,11 @@ void float_pow()
     auto [b, two, half] = std::tuple<double, double, double>{10.0, 2.0, 0.5};
     snakehead::try_(
         [&] {
-            snakehead::print(snakehead::fpow(b, 10000.0));
+            SNK_FRAME(void);
+            // L16: print(b**10000.0)
+            double fpow_1{};
+            SNK_REQUIRE(snakehead::fpow(b, 10000.0, fpow_1), 16);
+            snakehead::print(fpow_1);
         },
         snakehead::except<snakehead::OverflowError>([&](snakehead::OverflowError* e) {
             snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)));
@@ -155,7 +160,11 @@ void float_pow()
     SNK_PASS
     snakehead::try_(
         [&] {
-            snakehead::print(snakehead::fpow(two, 1024.0));
+            SNK_FRAME(void);
+            // L20: print(two**1024.0)
+            double fpow_2{};
+            SNK_REQUIRE(snakehead::fpow(two, 1024.0, fpow_2), 20);
+            snakehead::print(fpow_2);
         },
         snakehead::except<snakehead::OverflowError>([&](snakehead::OverflowError* e) {
             snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)));
@@ -163,22 +172,35 @@ void float_pow()
     SNK_PASS
     snakehead::try_(
         [&] {
-            snakehead::print(snakehead::fpow(half, -2000.0));
+            SNK_FRAME(void);
+            // L24: print(half**-2000.0)
+            double fpow_3{};
+            SNK_REQUIRE(snakehead::fpow(half, -2000.0, fpow_3), 24);
+            snakehead::print(fpow_3);
         },
         snakehead::except<snakehead::OverflowError>([&](snakehead::OverflowError* e) {
             snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)));
         }));
     SNK_PASS
-    snakehead::Int n = 10;
+    std::int64_t n = 10;
     snakehead::try_(
         [&] {
-            snakehead::print(snakehead::fpow(snakehead::to_float(n), 400.0));
+            SNK_FRAME(void);
+            // L29: print(n**400.0)
+            double fpow_4{};
+            SNK_REQUIRE(snakehead::fpow(static_cast<double>(n), 400.0, fpow_4), 29);
+            snakehead::print(fpow_4);
         },
         snakehead::quiet(snakehead::except<snakehead::OverflowError>([&](snakehead::OverflowError*) {
             snakehead::print("OverflowError");
         })));
     SNK_PASS
-    snakehead::print(snakehead::fpow(two, 1023.0), snakehead::fpow(half, 1074.0));
+    // L32: print(two**1023.0, half**1074.0)
+    double fpow_5{};
+    SNK_REQUIRE(snakehead::fpow(two, 1023.0, fpow_5), 32);
+    double fpow_6{};
+    SNK_REQUIRE(snakehead::fpow(half, 1074.0, fpow_6), 32);
+    snakehead::print(fpow_5, fpow_6);
 }
 
 // L35: def dict_iteration() -> None:

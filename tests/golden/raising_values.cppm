@@ -10,6 +10,7 @@
 // main uncaught at the end (Stop).
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module raising_values;

@@ -4,15 +4,15 @@ A.h: noraise; noalloc
 A.show: noraise; noalloc
 A.$dflt_f: noraise; may allocate: line 5 calls A.f, which allocates a str (line 6)
 A.$dflt_g: noraise; noalloc
-A.$dflt_h: noraise; noalloc
+A.$dflt_h: noraise; may allocate: line 11 calls B.h, which makes an int that has no range (`k` is a parameter of plain int), which may be a big int, which allocates (line 26)
 A.$dflt_show: noraise; noalloc
 B.f: noraise; may allocate: line 20 allocates a str
 B.g: noraise; noalloc
-B.h: noraise; noalloc
+B.h: noraise; may allocate: line 26 makes an int that has no range (`k` is a parameter of plain int), which may be a big int, which allocates
 B.show: noraise; noalloc
 B.$dflt_f: noraise; may allocate: line 19 calls B.f, which allocates a str (line 20)
 B.$dflt_g: noraise; noalloc
-B.$dflt_h: noraise; noalloc
+B.$dflt_h: noraise; may allocate: line 25 calls B.h, which makes an int that has no range (`k` is a parameter of plain int), which may be a big int, which allocates (line 26)
 B.$dflt_show: noraise; noalloc
 C.f: noraise; may allocate: line 34 allocates a str
 C.$dflt_f: noraise; may allocate: line 33 calls C.f, which allocates a str (line 34)

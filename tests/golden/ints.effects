@@ -1,7 +1,7 @@
-triangle: noraise; noalloc
-mixed: may raise ZeroDivisionError; noalloc
+triangle: noraise; may allocate: line 19 makes an int that has no range (`total` has no range), which may be a big int, which allocates
+mixed: may raise ZeroDivisionError; may allocate: line 26 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
 floors: noraise; may allocate: line 31 allocates a list
-weighted: may raise IndexError; noalloc
+weighted: may raise IndexError; may allocate: line 38 makes an int that has no range (`xs[i]` is an element of plain int), which may be a big int, which allocates
 last_index: may raise IndexError; noalloc
-countdown: noraise; noalloc
-main: may raise ZeroDivisionError, IndexError; may allocate: line 58 allocates a list
+countdown: noraise; may allocate: line 53 makes an int that has no range (`steps` has no range), which may be a big int, which allocates
+main: may raise ZeroDivisionError, IndexError; may allocate: line 58 calls triangle, which makes an int that has no range (`total` has no range), which may be a big int, which allocates (line 19)

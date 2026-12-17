@@ -5,7 +5,8 @@
 // does not read like the Python.
 //
 // int() and abs() of fixed-width integers at the extremes, as compiled code has them:
-// a u64 above 2**63 - 1 does not fit an int, and a signed minimum's abs wraps.
+// a u64 above 2**63 - 1 is the int, and a signed minimum's abs is its magnitude (with big
+// integers off, --no-bigint, the first is an OverflowError and the second wraps).
 module;
 
 #include <cstdint>
@@ -31,7 +32,7 @@ void snk_h_top()
                                                                     static_cast<std::uint64_t>(1));
     snakehead::try_(
         [&] {
-            snakehead::print(snakehead::widen_u64(::snk::fixed_abs_int::big));
+            snakehead::print(snakehead::Int::from_u64(::snk::fixed_abs_int::big));
         },
         snakehead::except<snakehead::OverflowError>([&](snakehead::OverflowError* e) {
             snakehead::print("int", snakehead::exception_str(e));
@@ -39,7 +40,7 @@ void snk_h_top()
     snakehead::onward_if_raised();
     snakehead::try_(
         [&] {
-            snakehead::print(snakehead::abs_int(snakehead::widen_u64(::snk::fixed_abs_int::big)));
+            snakehead::print(snakehead::abs_int(snakehead::Int::from_u64(::snk::fixed_abs_int::big)));
         },
         snakehead::except<snakehead::OverflowError>([&](snakehead::OverflowError* e) {
             snakehead::print("abs", snakehead::exception_str(e));
@@ -61,12 +62,12 @@ void snk_h_init()
     }
 }
 
-// L6: print(abs(i8(-128)), abs(i32(-2147483647 - 1)), abs(u8(200))) print(abs(i64(-9223372036854775807 - 1))) big = u64(0) - u64(1) try:
+// L7: print(abs(i8(-128)), abs(i32(-2147483647 - 1)), abs(u8(200))) print(abs(i64(-9223372036854775807 - 1))) big = u64(0) - u64(1) try:
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
     ::snk::fixed_abs_int::snk_h_init();
-    SNK_CHECK(6);
+    SNK_CHECK(7);
 }
 
 }  // namespace snk::fixed_abs_int

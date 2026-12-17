@@ -33,6 +33,13 @@ export namespace snk::pc::a {
 inline std::int64_t snk_h_at{};
 inline snakehead::Int LIMIT{};
 
+// The module variables that hold references: roots of the collector.
+inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+{
+    snakehead::trace(snk_h_tracer, snk_h_at);
+    snakehead::trace(snk_h_tracer, LIMIT);
+}
+
 // pc/a.py's top, which the initialisation runs.
 void snk_h_top();
 

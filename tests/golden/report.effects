@@ -1,5 +1,5 @@
 [totals.py]
 Tally.__init__: noraise; noalloc
-Tally.add_all: may raise Exception; noalloc
+Tally.add_all: may raise Exception; may allocate: line 13 makes an int that has no range (`self.added` is a field of plain int), which may be a big int, which allocates
 [report.py]
 main: may raise Exception; may allocate: line 8 allocates a list

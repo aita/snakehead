@@ -1,5 +1,5 @@
-Wide.__init__: noraise; noalloc
-Lazy.__init__: noraise; noalloc
+Wide.__init__: noraise; may allocate: line 18 makes an int that has no range (`k` is a parameter of plain int), which may be a big int, which allocates
+Lazy.__init__: noraise; may allocate: line 154 calls Wide.__init__, which makes an int that has no range (`k` is a parameter of plain int), which may be a big int, which allocates (line 18)
 Base.__init__: noraise; noalloc
 Base.hook: noraise; noalloc
 Late.__init__: noraise; noalloc

@@ -1,32 +1,32 @@
 snakehead-sourcemap 1
 file filter_none_generator.cppm filter_none_generator.py
 21 4 def gen(n: int) -> Iterator[int]:
-45 8 def sgen(n: int) -> Iterator[str]:
-68 15 print(list(map(abs, gen(3))))
-75 16 print(list(filter(lambda v: v > 0, gen(3))))
+49 8 def sgen(n: int) -> Iterator[str]:
+76 15 print(list(map(abs, gen(3))))
+83 16 print(list(filter(lambda v: v > 0, gen(3))))
 file filter_none_generator.impl.cpp filter_none_generator.py
-31 5 for i in range(n):
-37 6 yield i
-c 23 50 4 gen
-101 9 for i in range(n):
-107 10 yield "" if i == 1 else str(i)
-c 92 120 8 sgen
-158 15 print(list(map(abs, gen(3))))
-f 159 164 15 <lambda>
-168 16 print(list(filter(lambda v: v > 0, gen(3))))
-f 169 174 16 <lambda>
-179 12 print(list(filter(None, [0, 1, 2])))
-198 13 print(list(filter(None, gen(3))))
-l 203 209
-l 210 212
-216 14 print(list(filter(None, sgen(3))))
-l 221 227
-l 228 230
-234 15 print(list(map(abs, gen(3))))
-l 241 247
-l 248 250
-254 16 print(list(filter(lambda v: v > 0, gen(3))))
-l 261 267
-l 268 270
-f 180 273 1 <module>
-276 12 print(list(filter(None, [0, 1, 2])))
+33 5 for i in range(n):
+44 6 yield i
+c 23 57 4 gen
+114 9 for i in range(n):
+125 10 yield "" if i == 1 else str(i)
+c 103 138 8 sgen
+180 15 print(list(map(abs, gen(3))))
+f 181 186 15 <lambda>
+190 16 print(list(filter(lambda v: v > 0, gen(3))))
+f 191 196 16 <lambda>
+201 12 print(list(filter(None, [0, 1, 2])))
+220 13 print(list(filter(None, gen(3))))
+l 225 231
+l 232 234
+238 14 print(list(filter(None, sgen(3))))
+l 243 249
+l 250 252
+256 15 print(list(map(abs, gen(3))))
+l 263 269
+l 270 272
+276 16 print(list(filter(lambda v: v > 0, gen(3))))
+l 283 289
+l 290 292
+f 202 295 1 <module>
+298 12 print(list(filter(None, [0, 1, 2])))

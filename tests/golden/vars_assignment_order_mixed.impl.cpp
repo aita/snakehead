@@ -124,8 +124,8 @@ const snakehead::Descriptor Leaf::descriptor{"Leaf", &Mid::descriptor, &Leaf::gc
 void Slot::init_(snakehead::Int a, snakehead::Int b)
 {
     this->fields_order_.mark_each({0, 1});
-    snakehead::set_field(this, &Slot::a, &Slot::fields_set_, 0) = a;
-    snakehead::set_field(this, &Slot::b, &Slot::fields_set_, 1) = b;
+    snakehead::set_field(this, &Slot::a, &Slot::fields_set_, 0) = snakehead::shaded(a);
+    snakehead::set_field(this, &Slot::b, &Slot::fields_set_, 1) = snakehead::shaded(b);
 }
 
 // (the __repr__ @dataclass generates)
@@ -230,12 +230,14 @@ void main()
     // L68: print(names(b), b.tag)
     snakehead::list<snakehead::str> names_4 = ::snk::vars_assignment_order_mixed::names(b);
     SNK_CHECK(68);
+    SNK_REQUIRE(snakehead::field_set_ok(b, &Root::fields_set_, 0, "tag"), 68);
     snakehead::print(names_4, snakehead::get_field(b, &Root::tag, &Root::fields_set_, 0, "tag"));
     ::snk::vars_assignment_order_mixed::retag<Leaf*>(a, "q");
     SNK_CHECK(69);
     // L70: print(names(a), a.tag)
     snakehead::list<snakehead::str> names_5 = ::snk::vars_assignment_order_mixed::names(a);
     SNK_CHECK(70);
+    SNK_REQUIRE(snakehead::field_set_ok(a, &Root::fields_set_, 0, "tag"), 70);
     snakehead::print(names_5, snakehead::get_field(a, &Root::tag, &Root::fields_set_, 0, "tag"));
     Slot* s = snakehead::init(skips_obj.make(), true);
     SNK_CHECK(71);

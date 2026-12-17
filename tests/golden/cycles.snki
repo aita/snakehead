@@ -3,20 +3,20 @@ module cycles (cycles.py)
 imports walker
 class Other(Exception): heap
 class Deep(walker.Node): heap
-  def visit(depth: int) -> int: may raise RecursionError, KeyboardInterrupt; noalloc; escapes depth
+  def visit(depth: int) -> int: may raise RecursionError, KeyboardInterrupt; may allocate; escapes depth
 class Shallow(walker.Node): heap
-  def visit(depth: int) -> int: may raise RecursionError; noalloc
-def ping(n: int) -> int: may raise Other, walker.Bad, RecursionError, KeyboardInterrupt; noalloc
-def pong(n: int) -> int: may raise walker.Bad, Other, RecursionError, KeyboardInterrupt; noalloc
-def caller(n: int) -> int: may raise Other, walker.Bad, RecursionError, KeyboardInterrupt; noalloc
+  def visit(depth: int) -> int: may raise RecursionError; may allocate
+def ping(n: int) -> int: may raise Other, walker.Bad, RecursionError, KeyboardInterrupt; may allocate
+def pong(n: int) -> int: may raise walker.Bad, Other, RecursionError, KeyboardInterrupt; may allocate
+def caller(n: int) -> int: may raise Other, walker.Bad, RecursionError, KeyboardInterrupt; may allocate
 class Counter: heap
   field calls: int
   def __init__() -> None: may raise RecursionError; noalloc
-  def down(n: int) -> int: may raise RecursionError, KeyboardInterrupt; noalloc
+  def down(n: int) -> int: may raise RecursionError, KeyboardInterrupt; may allocate
 class Chain: heap
   field n: int
   field next: Chain | None
   def __init__(n: int) -> None: may raise RecursionError, KeyboardInterrupt; may allocate; escapes n
-  def length() -> int: may raise RecursionError, KeyboardInterrupt; noalloc
+  def length() -> int: may raise RecursionError, KeyboardInterrupt; may allocate
 def main() -> None: may raise RecursionError, KeyboardInterrupt, Other, walker.Bad; may allocate
 cpp-interface 2e3ee07ab2d6abca896ee6297f6688ac

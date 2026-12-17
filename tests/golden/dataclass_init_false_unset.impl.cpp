@@ -66,9 +66,10 @@ snakehead::str Temp::describe()
     static constexpr snakehead::Function fn_{"describe", "dataclass_init_false_unset.py", 19};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    return "temp " + snakehead::to_str(celsius) + " " + snakehead::get_field_d(this, &Temp::label,
-                                                                               &Temp::fields_set_,
-                                                                               0, 1, "label");
+    // L20: return "temp " + str(self.celsius) + " " + self.label
+    snakehead::str tmp_1 = "temp " + snakehead::to_str(celsius) + " ";
+    SNK_REQUIRE(snakehead::field_readable_ok(this, &Temp::fields_set_, 0, 1, "label"), 20);
+    return tmp_1 + snakehead::get_field_d(this, &Temp::label, &Temp::fields_set_, 0, 1, "label");
 }
 
 void Temp::trace_fields(snakehead::Tracer& t) const
@@ -99,8 +100,10 @@ void main()
     SNK_CHECK(24);
     // L25: print(t.celsius, t.label, t.count, t.describe())
     double snk_u = t->celsius;
+    SNK_REQUIRE(snakehead::field_readable_ok(t, &Temp::fields_set_, 0, 1, "label"), 25);
     snakehead::str snk_u_1 = snakehead::get_field_d(t, &Temp::label, &Temp::fields_set_, 0, 1,
                                                     "label");
+    SNK_REQUIRE(snakehead::field_readable_ok(t, &Temp::fields_set_, 1, 1, "count"), 25);
     snakehead::Int snk_u_2 = snakehead::get_field_d(t, &Temp::count, &Temp::fields_set_, 1, 1,
                                                     "count");
     snakehead::str describe_1 = t->describe();
@@ -108,6 +111,9 @@ void main()
     snakehead::print(snk_u, snk_u_1, snk_u_2, describe_1);
     snakehead::try_(
         [&] {
+            SNK_FRAME(void);
+            // L27: print(t.tags)
+            SNK_REQUIRE(snakehead::field_set_ok(t, &Temp::fields_set_, 2, "tags"), 27);
             snakehead::print(snakehead::get_field(t, &Temp::tags, &Temp::fields_set_, 2, "tags"));
         },
         snakehead::except<snakehead::AttributeError>([&](snakehead::AttributeError* e) {
@@ -156,6 +162,8 @@ void main()
     snakehead::print(keys2);
     snakehead::set_field(t, &Temp::tags, &Temp::fields_set_, 2, &Temp::fields_order_,
                          3) = snakehead::shaded(snakehead::list<snakehead::str>{"a", "b"});
+    // L44: print(t.tags, repr(t))
+    SNK_REQUIRE(snakehead::field_set_ok(t, &Temp::fields_set_, 2, "tags"), 44);
     snakehead::print(snakehead::get_field(t, &Temp::tags, &Temp::fields_set_, 2, "tags"),
                      snakehead::str(repr_text(t)));
     Temp* v = snakehead::init(temp_obj.make(), 20.0);

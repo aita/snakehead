@@ -300,6 +300,9 @@ and expr = { e : edesc; ty : ty; loc : loc }
 
 and edesc =
   | Int of int64
+  | BigInt of Syntax.Bigint.t
+      (** an int beyond 64 bits, a literal's or a constant's folded exactly (big integers on,
+          docs/design/integers.md section 1, rule 7) *)
   | Float of float * string  (** value and the literal as written *)
   | Bool of bool
   | Str of string
@@ -1154,7 +1157,7 @@ let mk e ty loc = { e; ty; loc }
    constant's value is its definition's. *)
 let children (x : expr) =
   match x.e with
-  | Int _ | Float _ | Bool _ | Str _ | Bytes _ | None_ | Local _ | Const _ | Self | EnumMember _ | TypeRef _ -> []
+  | Int _ | BigInt _ | Float _ | Bool _ | Str _ | Bytes _ | None_ | Local _ | Const _ | Self | EnumMember _ | TypeRef _ -> []
 
   | Closure _ | FuncRef _ | GenericRef _ | Comp _ -> []
   | Call (_, xs, _) | And xs | Or xs | ListLit xs | TupleLit xs | Chain (xs, _) -> xs

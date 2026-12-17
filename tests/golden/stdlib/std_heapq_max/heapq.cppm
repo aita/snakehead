@@ -45,7 +45,7 @@ template <class T> void heappush_max(snakehead::list<T> heap, T item)
 {
     SNK_LIB_FRAME(void);
     heap.append(item);
-    ::snk::heapq::_siftdown_max<T>(heap, 0, snakehead::len(heap) - 1);
+    ::snk::heapq::_siftdown_max<T>(heap, 0, snakehead::len(heap).value() - 1);
     SNK_CHECK(237);
 }
 
@@ -111,11 +111,11 @@ template <class T> T heappushpop_max(snakehead::list<T> heap, T item)
 template <class T> void heapify_max(snakehead::list<T> heap)
 {
     SNK_LIB_FRAME(void);
-    snakehead::Int n = snakehead::len(heap);
+    std::int64_t n = snakehead::len(heap).value();
     // L280: for i in reversed(range(n // 2)):
     //           _siftup_max(heap, i)
     snakehead::Int i_from_1 = snakehead::Int(0);
-    snakehead::Int i_to_1 = snakehead::floordiv(n, snakehead::Int(2));
+    snakehead::Int i_to_1 = snakehead::floordiv(snakehead::Int(n), snakehead::Int(2));
     snakehead::Int i_by_1 = snakehead::Int(1);
     std::uint64_t i_left_1 = snakehead::range_count(i_from_1, i_to_1, i_by_1);
     for (std::int64_t i = snakehead::range_last(i_from_1, i_to_1,
@@ -151,7 +151,7 @@ template <class T> void _siftdown_max(snakehead::list<T> heap, snakehead::Int st
 template <class T> void _siftup_max(snakehead::list<T> heap, snakehead::Int pos)
 {
     SNK_LIB_FRAME(void);
-    snakehead::Int endpos = snakehead::len(heap);
+    std::int64_t endpos = snakehead::len(heap).value();
     snakehead::Int startpos = pos;
     T newitem = heap[pos];
     snakehead::Int childpos = 2 * pos + 1;

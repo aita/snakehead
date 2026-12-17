@@ -9,5 +9,5 @@ static constexpr snakehead::Function snk_module_{"<module>", "zoo.py", 1};
 
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(snk::zoo::main, argc, argv, &snk_module_, 77);
+    return snakehead::run_main(snk::zoo::main, argc, argv, &snk_module_, 79);
 }

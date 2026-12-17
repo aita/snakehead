@@ -47,13 +47,13 @@ void Template::_invalid(snakehead::Int i)
     SNK_LIB_FRAME(void);
     snakehead::list<snakehead::str> lines = template_.slice(0, i).splitlines(true);
     snakehead::Int colno;
-    snakehead::Int lineno;
+    std::int64_t lineno;
     if (snakehead::len(lines) == 0) {
         colno = 1;
         lineno = 1;
     } else {
         colno = i - snakehead::len(snakehead::str("").join(lines.slice(0, -1)));
-        lineno = snakehead::len(lines);
+        lineno = snakehead::len(lines).value();
     }
     // L89: raise ValueError(f"Invalid placeholder in string: line {lineno}, col {colno}")
     SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("Invalid placeholder in string: line ", lineno, ", col ", colno))),
@@ -66,7 +66,7 @@ void Template::_invalid(snakehead::Int i)
 std::tuple<snakehead::str, snakehead::str, snakehead::Int> Template::_match(snakehead::Int i)
 {
     snakehead::str t = template_;
-    snakehead::Int n = snakehead::len(t);
+    std::int64_t n = snakehead::len(t).value();
     if (i >= n) {
         return {"invalid", "", i};
     }
@@ -106,7 +106,7 @@ snakehead::str Template::_substitute(snakehead::dict<snakehead::str, snakehead::
     SNK_LIB_FRAME(snakehead::str);
     snakehead::list<snakehead::str> out_;
     snakehead::Int i = 0;
-    snakehead::Int n = snakehead::len(template_);
+    std::int64_t n = snakehead::len(template_).value();
     while (i < n) {
         snakehead::Int j = template_.find("$", i);
         if (j < 0) {
@@ -182,7 +182,7 @@ bool Template::is_valid()
 {
     SNK_LIB_FRAME(bool);
     snakehead::Int i = 0;
-    snakehead::Int n = snakehead::len(template_);
+    std::int64_t n = snakehead::len(template_).value();
     while (i < n) {
         snakehead::Int j = template_.find("$", i);
         if (j < 0) {
@@ -205,7 +205,7 @@ snakehead::list<snakehead::str> Template::get_identifiers()
     SNK_LIB_FRAME(snakehead::list<snakehead::str>);
     snakehead::list<snakehead::str> ids;
     snakehead::Int i = 0;
-    snakehead::Int n = snakehead::len(template_);
+    std::int64_t n = snakehead::len(template_).value();
     while (i < n) {
         snakehead::Int j = template_.find("$", i);
         if (j < 0) {

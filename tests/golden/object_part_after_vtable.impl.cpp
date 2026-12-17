@@ -38,7 +38,7 @@ Point::Point()
 void Point::init_(snakehead::Int x, double y)
 {
     this->fields_order_.mark_each({0, 1});
-    snakehead::set_field(this, &Point::x, &Point::fields_set_, 0) = x;
+    snakehead::set_field(this, &Point::x, &Point::fields_set_, 0) = snakehead::shaded(x);
     snakehead::set_field(this, &Point::y, &Point::fields_set_, 1) = y;
 }
 
@@ -68,7 +68,7 @@ Labelled::Labelled()
 void Labelled::init_(snakehead::Int x, double y, snakehead::str label)
 {
     this->fields_order_.mark_each({0, 1, 2});
-    snakehead::set_field(this, &Point::x, &Point::fields_set_, 0) = x;
+    snakehead::set_field(this, &Point::x, &Point::fields_set_, 0) = snakehead::shaded(x);
     snakehead::set_field(this, &Point::y, &Point::fields_set_, 1) = y;
     snakehead::set_field(this, &Labelled::label, &Labelled::fields_set_,
                          0) = snakehead::shaded(label);
@@ -104,11 +104,11 @@ const snakehead::Descriptor Labelled::descriptor{"Labelled", &Point::descriptor,
 void Tagged::init_(snakehead::Int x, double y, snakehead::str label, snakehead::Int tag)
 {
     this->fields_order_.mark_each({0, 1, 2, 3});
-    snakehead::set_field(this, &Point::x, &Point::fields_set_, 0) = x;
+    snakehead::set_field(this, &Point::x, &Point::fields_set_, 0) = snakehead::shaded(x);
     snakehead::set_field(this, &Point::y, &Point::fields_set_, 1) = y;
     snakehead::set_field(this, &Labelled::label, &Labelled::fields_set_,
                          0) = snakehead::shaded(label);
-    this->tag = tag;
+    this->tag = snakehead::shaded(tag);
 }
 
 // (the __repr__ @dataclass generates)
@@ -170,7 +170,7 @@ void Shape::init_(snakehead::Int n)
     static constexpr snakehead::Function fn_{"__init__", "object_part_after_vtable.py", 38};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->n = n;
+    this->n = snakehead::shaded(n);
     w = 1.25;
 }
 
@@ -319,10 +319,15 @@ void main()
     snakehead::Int total = 0;
     for (Labelled* p : kept) {
         SNK_SAFEPOINT(77);
-        total += true && !snakehead::is<Skipping>(p) ? snakehead::get_field_d(p, &Point::x,
-                                                                              &Point::fields_set_,
-                                                                              0, 1,
-                                                                              "x") : snakehead::Int(0);
+        // L78: total += p.x if isinstance(p, Labelled) and not isinstance(p, Skipping) else 0
+        snakehead::Int value_2;
+        if (true && !snakehead::is<Skipping>(p)) {
+            SNK_REQUIRE(snakehead::field_readable_ok(p, &Point::fields_set_, 0, 1, "x"), 78);
+            value_2 = snakehead::get_field_d(p, &Point::x, &Point::fields_set_, 0, 1, "x");
+        } else {
+            value_2 = snakehead::Int(0);
+        }
+        total += value_2;
     }
     snakehead::print(total);
 }

@@ -39,7 +39,7 @@ void Say::init_(snakehead::Int n)
     static constexpr snakehead::Function fn_{"__init__", "super_init_skipped_pattern.py", 22};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::set_field(this, &Say::n, &Say::fields_set_, 0) = n;
+    snakehead::set_field(this, &Say::n, &Say::fields_set_, 0) = snakehead::shaded(n);
 }
 
 void Say::trace_fields(snakehead::Tracer& t) const
@@ -60,7 +60,7 @@ void Quiet::init_(snakehead::Int k)
     static constexpr snakehead::Function fn_{"__init__", "super_init_skipped_pattern.py", 27};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->k = k;
+    this->k = snakehead::shaded(k);
     if (k > 0) {
         Say::init_(k * 10);
         SNK_CHECK(30);
@@ -180,6 +180,9 @@ void Later::show()
     SNK_ENTER();
     Later* snk_h_subject_97_8 = this;
     if (snakehead::field_is_set(snk_h_subject_97_8, &Later::fields_set_, 0)) {
+        // L98: v):
+        SNK_REQUIRE(snakehead::field_set_ok(snk_h_subject_97_8, &Later::fields_set_, 0, "late"),
+                    98);
         snakehead::Int v = snakehead::get_field(snk_h_subject_97_8, &Later::late,
                                                 &Later::fields_set_, 0, "late");
         snakehead::print("late is", v);
@@ -211,8 +214,10 @@ snakehead::str first(std::variant<Say*, snakehead::Int> v)
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     if (v.index() == 0 && snakehead::field_is_set(*std::get_if<0>(&v), &Say::fields_set_, 0)) {
-        snakehead::Int m = snakehead::get_field(*std::get_if<0>(&v), &Say::n, &Say::fields_set_, 0,
-                                                "n");
+        // L35: m):
+        Say* value_1 = *std::get_if<0>(&v);
+        SNK_REQUIRE(snakehead::field_set_ok(value_1, &Say::fields_set_, 0, "n"), 35);
+        snakehead::Int m = snakehead::get_field(value_1, &Say::n, &Say::fields_set_, 0, "n");
         return "say " + snakehead::to_str(m);
     } else if (v.index() == 1) {
         return "int";
@@ -230,6 +235,8 @@ snakehead::str last(Say* v)
     if (v == nullptr) {
         return "none";
     } else if (v != nullptr && snakehead::field_is_set(v, &Say::fields_set_, 0)) {
+        // L47: m):
+        SNK_REQUIRE(snakehead::field_set_ok(v, &Say::fields_set_, 0, "n"), 47);
         snakehead::Int m = snakehead::get_field(v, &Say::n, &Say::fields_set_, 0, "n");
         return "say " + snakehead::to_str(m);
     }
@@ -242,10 +249,17 @@ snakehead::str again(Say* v)
     static constexpr snakehead::Function fn_{"again", "super_init_skipped_pattern.py", 52};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    if (snakehead::field_is_set(v, &Say::fields_set_,
-                                0) && snakehead::get_field(v, &Say::n, &Say::fields_set_, 0, "n") == 0) {
+    // L54: Say(n=0):
+    bool and_1 = snakehead::field_is_set(v, &Say::fields_set_, 0);
+    if (and_1) {
+        SNK_REQUIRE(snakehead::field_set_ok(v, &Say::fields_set_, 0, "n"), 54);
+        and_1 = snakehead::get_field(v, &Say::n, &Say::fields_set_, 0, "n") == 0;
+    }
+    if (and_1) {
         return "zero";
     } else if (snakehead::field_is_set(v, &Say::fields_set_, 0)) {
+        // L56: m):
+        SNK_REQUIRE(snakehead::field_set_ok(v, &Say::fields_set_, 0, "n"), 56);
         snakehead::Int m = snakehead::get_field(v, &Say::n, &Say::fields_set_, 0, "n");
         return "say " + snakehead::to_str(m);
     } else {
@@ -264,6 +278,9 @@ snakehead::str of_any(snakehead::Any v)
         Say* snk_h_part_object_64_13 = snakehead::unbox_object<Say>(v, nullptr);
         SNK_CHECK(64);
         if (snakehead::field_is_set(snk_h_part_object_64_13, &Say::fields_set_, 0)) {
+            // L64: m):
+            SNK_REQUIRE(snakehead::field_set_ok(snk_h_part_object_64_13, &Say::fields_set_, 0, "n"),
+                        64);
             snakehead::Int m = snakehead::get_field(snk_h_part_object_64_13, &Say::n,
                                                     &Say::fields_set_, 0, "n");
             snk_h_matched_63_4 = true;
@@ -343,6 +360,8 @@ void main()
     SNK_CHECK(115);
     bool snk_h_matched_115_4 = false;
     if (snakehead::field_is_set(snk_h_subject_115_4, &Say::fields_set_, 0)) {
+        // L116: m) if m > 0:
+        SNK_REQUIRE(snakehead::field_set_ok(snk_h_subject_115_4, &Say::fields_set_, 0, "n"), 116);
         snakehead::Int m = snakehead::get_field(snk_h_subject_115_4, &Say::n, &Say::fields_set_, 0,
                                                 "n");
         if (m > 0) {
@@ -360,14 +379,26 @@ void main()
         SNK_SAFEPOINT(120);
         Base* d = snakehead::init(child_obj.make(), k);
         SNK_CHECK(121);
-        if (snakehead::field_is_set(d, &Base::fields_set_,
-                                    0) && snakehead::get_field(d, &Base::n, &Base::fields_set_, 0, "n") == 0) {
+        // L123: Base(n=0):
+        bool and_1 = snakehead::field_is_set(d, &Base::fields_set_, 0);
+        if (and_1) {
+            SNK_REQUIRE(snakehead::field_set_ok(d, &Base::fields_set_, 0, "n"), 123);
+            and_1 = snakehead::get_field(d, &Base::n, &Base::fields_set_, 0, "n") == 0;
+        }
+        if (and_1) {
             snakehead::print("zero");
-        } else if (snakehead::field_is_set(d, &Base::fields_set_,
-                                           0) && snakehead::get_field(d, &Base::n, &Base::fields_set_, 0, "n") == 5) {
-            snakehead::print("five");
         } else {
-            snakehead::print("other");
+            // L125: Base(n=5):
+            bool and_2 = snakehead::field_is_set(d, &Base::fields_set_, 0);
+            if (and_2) {
+                SNK_REQUIRE(snakehead::field_set_ok(d, &Base::fields_set_, 0, "n"), 125);
+                and_2 = snakehead::get_field(d, &Base::n, &Base::fields_set_, 0, "n") == 5;
+            }
+            if (and_2) {
+                snakehead::print("five");
+            } else {
+                snakehead::print("other");
+            }
         }
     }
     Later* o = snakehead::init(later_obj.make());

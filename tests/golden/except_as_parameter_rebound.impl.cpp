@@ -27,8 +27,10 @@ snakehead::Int parse(snakehead::str e)
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            n = snakehead::parse_int(e);
+            // L9: n = int(e)
+            snakehead::Int tmp_1 = snakehead::parse_int(e);
             SNK_CHECK(9);
+            n = tmp_1;
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* err) {
             snakehead::print("bad", snakehead::exception_str(err));

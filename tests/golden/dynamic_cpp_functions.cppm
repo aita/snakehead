@@ -24,6 +24,8 @@ struct counter final : snakehead::Generator<snakehead::Any, snakehead::NoneType,
     static constexpr bool holds_exc = false;
     snakehead::Any start;
     snakehead::Any n;
+    snakehead::Any tmp_1;
+    snakehead::Any tmp_2;
 
     explicit counter(snakehead::Any start);
 
@@ -48,8 +50,10 @@ struct evens final : snakehead::Generator<snakehead::Int, snakehead::NoneType, s
     static constexpr bool holds_exc = false;
     snakehead::Int limit;
     snakehead::Any i;
-    bool tmp_1;
-    snakehead::Int tmp_2;
+    snakehead::Any tmp_1;
+    bool tmp_2;
+    snakehead::Int tmp_3;
+    snakehead::Any tmp_4;
 
     explicit evens(snakehead::Int limit);
 

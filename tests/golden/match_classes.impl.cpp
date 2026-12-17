@@ -109,7 +109,7 @@ const snakehead::Descriptor Square::descriptor{"Square", &Rect::descriptor, &Squ
 // (the __init__ @dataclass generates)
 void Pair::init_(snakehead::Int left, snakehead::str right)
 {
-    this->left = left;
+    this->left = snakehead::shaded(left);
     this->right = snakehead::shaded(right);
 }
 

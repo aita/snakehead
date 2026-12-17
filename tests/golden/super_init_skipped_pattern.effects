@@ -1,5 +1,5 @@
 Say.__init__: noraise; noalloc
-Quiet.__init__: noraise; noalloc
+Quiet.__init__: noraise; may allocate: line 30 makes an int that has no range (`k` is a parameter of plain int), which may be a big int, which allocates
 first: may raise AttributeError; may allocate: line 36 allocates a str
 last: may raise AttributeError; may allocate: line 48 allocates a str
 again: may raise AttributeError; may allocate: line 57 allocates a str

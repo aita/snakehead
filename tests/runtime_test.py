@@ -57,6 +57,9 @@ def interface_functions(cxx: str, out: Path) -> list[str] | None:
     return found
 
 
+NO_BIGINT_MARK = "runtime_test: no-bigint"
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--cc", default="clang", choices=["clang", "gcc"])
@@ -85,19 +88,29 @@ def main() -> int:
     exe_suffix = ".exe" if sys.platform == "win32" else ""
     obj_suffix = ".obj" if sys.platform == "win32" else ".o"
     shared = sorted((ROOT / "runtime" / "src").glob("*.cpp")) + [GC_SOURCE]
-    objects = []
-    for src in shared:
-        obj = out / (src.stem + obj_suffix)
-        r = subprocess.run([cxx, *flags, "-c", str(src), "-o", str(obj)], check=False)
-        if r.returncode != 0:
-            print(f"FAIL compiling {src}")
-            return 1
-        objects.append(str(obj))
+    tests = sorted((ROOT / "tests" / "runtime").glob("*.cpp"))
+    # A test whose text names NO_BIGINT_MARK is of the 64-bit int that wraps (--no-bigint): built
+    # with SNAKEHEAD_BIGINT 0 against a runtime built the same way; every other test with big integers.
+    no_bigint = {t for t in tests if NO_BIGINT_MARK in t.read_text(encoding="utf-8")}
+    runtimes: dict[bool, list[str]] = {}
+    for wrap in ([False, True] if no_bigint else [False]):
+        mode = ["-DSNAKEHEAD_BIGINT=0"] if wrap else []
+        objects = []
+        for src in shared:
+            obj = out / (src.stem + ("-wrap" if wrap else "") + obj_suffix)
+            r = subprocess.run([cxx, *flags, *mode, "-c", str(src), "-o", str(obj)], check=False)
+            if r.returncode != 0:
+                print(f"FAIL compiling {src}" + (" (SNAKEHEAD_BIGINT 0)" if wrap else ""))
+                return 1
+            objects.append(str(obj))
+        runtimes[wrap] = objects
     failed = 0
-    for test in sorted((ROOT / "tests" / "runtime").glob("*.cpp")):
+    for test in tests:
+        wrap = test in no_bigint
+        objects = runtimes[wrap]
         obj = out / (test.stem + obj_suffix)
         exe = out / (test.stem + exe_suffix)
-        r = subprocess.run([cxx, *flags, "-c", str(test), "-o", str(obj)], check=False)
+        r = subprocess.run([cxx, *flags, *(["-DSNAKEHEAD_BIGINT=0"] if wrap else []), "-c", str(test), "-o", str(obj)], check=False)
         if r.returncode == 0:
             r = subprocess.run([cxx, *objects, str(obj), *link, "-o", str(exe)], check=False)
         if r.returncode != 0:

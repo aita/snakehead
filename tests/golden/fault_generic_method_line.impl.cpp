@@ -19,7 +19,7 @@ void Box::init_(snakehead::Int a)
     static constexpr snakehead::Function fn_{"__init__", "fault_generic_method_line.py", 6};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->a = a;
+    this->a = snakehead::shaded(a);
 }
 
 void Box::trace_fields(snakehead::Tracer& t) const

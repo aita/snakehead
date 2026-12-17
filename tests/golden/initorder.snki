@@ -9,7 +9,7 @@ class Box: heap
 class Point: heap
   field v: int
   def __init__(v: int) -> None: may raise RecursionError; noalloc; escapes v
-  def __eq__(other: Point) -> bool: may raise RecursionError; noalloc
+  def __eq__(other: Point) -> bool: may raise RecursionError; may allocate
   def __hash__() -> int: may raise RecursionError; noalloc
 def helper() -> int: may raise RecursionError; noalloc
 def no_later() -> int: may raise RecursionError; noalloc
@@ -19,4 +19,4 @@ def log(what: str) -> int: may raise RecursionError; noalloc
 def main() -> None: may raise KeyError, KeyboardInterrupt, RecursionError, state.Flaky; may allocate
 def $init() -> None: may raise RecursionError, ValueError, KeyError, IndexError, KeyboardInterrupt, state.Flaky; may allocate
 def $start() -> None: may raise RecursionError, ValueError, KeyError, IndexError, KeyboardInterrupt, state.Flaky; may allocate
-cpp-interface 1cc32dfa489af89649853bbd88416642
+cpp-interface 58bfc839a3a292d213d5f87f2bc57daf

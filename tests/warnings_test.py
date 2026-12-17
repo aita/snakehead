@@ -18,6 +18,9 @@ ROOT = Path(__file__).resolve().parent.parent
 CASES = ROOT / "tests" / "warnings"
 
 
+NO_BIGINT_MARK = "warnings_test: no-bigint"
+
+
 def check(snakehead: Path, *argv: str) -> subprocess.CompletedProcess[str]:
     return subprocess.run([str(snakehead), "check", "--no-ast-compare", *argv], capture_output=True, text=True,
                           cwd=ROOT, stdin=subprocess.DEVNULL)
@@ -33,7 +36,9 @@ def main() -> int:
     for case in sorted(CASES.glob("*.py")) + sorted(CASES.glob("*/*.py")):
         total += 1
         rel = case.relative_to(ROOT).as_posix()
-        r = check(args.snakehead, rel)
+        # a case about 64-bit int arithmetic (SPEC.md 3.3 with --no-bigint) says so
+        extra = ["--no-bigint"] if NO_BIGINT_MARK in case.read_text(encoding="utf-8") else []
+        r = check(args.snakehead, rel, *extra)
         expected_file = case.with_suffix(".expected")
         if args.update:
             expected_file.write_text(r.stderr, encoding="utf-8", newline="\n")

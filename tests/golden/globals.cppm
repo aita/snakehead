@@ -32,6 +32,8 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
     snakehead::trace(snk_h_tracer, HISTORY);
     snakehead::trace(snk_h_tracer, NAME);
+    snakehead::trace(snk_h_tracer, SCORE);
+    snakehead::trace(snk_h_tracer, LOCAL);
 }
 
 // globals.py's top, which the initialisation runs.

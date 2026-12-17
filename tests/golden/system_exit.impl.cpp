@@ -193,8 +193,10 @@ void main()
         },
         snakehead::except<snakehead::SystemExit>([&](snakehead::SystemExit* e) {
             SNK_FRAME(void);
-            code = snakehead::exception_code(e);
+            // L59: code = e.code
+            std::variant<snakehead::Int, snakehead::str, std::monostate> tmp_6 = snakehead::exception_code(e);
             SNK_CHECK(59);
+            code = tmp_6;
             if (code.index() == 1) {
                 snakehead::print((*std::get_if<1>(&code)).upper());
             }

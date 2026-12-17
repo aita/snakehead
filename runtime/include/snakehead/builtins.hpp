@@ -32,22 +32,27 @@ SNAKEHEAD_EXPORT namespace snakehead {
 // -- round ---------------------------------------------------------------------------------
 
 // round(x) of a float: the nearest int, a half to the even one; nan is a ValueError and an
-// infinity an OverflowError, as CPython raises them.
-SNAKEHEAD_INLINE Int round_float(double x)
+// infinity an OverflowError, as CPython raises them (pending, the result 0); a result beyond 64
+// bits is a big int (with --no-bigint an int's overflow, a fault).
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int round_float(double x)
 {
+    expect_clear();
     if (std::isnan(x)) [[unlikely]]
-        fault(FaultKind::ValueError, "cannot convert float NaN to integer");
+        return raise_kind(FaultKind::ValueError, "cannot convert float NaN to integer"), Int{};
     if (std::isinf(x)) [[unlikely]]
-        fault(FaultKind::OverflowError, "cannot convert float infinity to integer");
+        return raise_kind(FaultKind::OverflowError, "cannot convert float infinity to integer"), Int{};
     // the default rounding mode rounds a half to even, as CPython's round_half_even does
     const double r = std::nearbyint(x);
     if (!(r >= -9223372036854775808.0 && r < 9223372036854775808.0)) [[unlikely]]
+#if SNAKEHEAD_BIGINT
+        return Int::of_word(bigint::from_double(r));
+#else
         fault_overflow();
+#endif
     return static_cast<std::int64_t>(r);
 }
 
-// The work of the functions below, out of line; the checks that fault stay inline, so that a
-// fault is located in the generated function (as every check's is).
+// The work of the functions below, out of line; the checks stay inline.
 namespace detail {
 double round_digits(double x, std::int64_t ndigits);   // an infinity where it is beyond double
 std::int64_t round_int_digits(std::int64_t v, std::int64_t ndigits);   // wrapped modulo 2**64
@@ -57,36 +62,71 @@ std::int64_t hash_double(double v);   // not a nan
 
 // round(x, ndigits) of a float: x correctly rounded to ndigits decimal places (a half to
 // even, on x's exact binary value), as CPython's double_round gives it; a result beyond
-// double is an OverflowError.
-SNAKEHEAD_INLINE double round_float_digits(double x, Int ndigits)
+// double is an OverflowError (pending, the result 0).
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE double round_float_digits(double x, Int ndigits)
 {
+    expect_clear();
     const double r = detail::round_digits(x, ndigits.value());
     if (std::isinf(r) && !std::isinf(x)) [[unlikely]]
-        fault(FaultKind::OverflowError, "rounded value too large to represent");
+        return raise_kind(FaultKind::OverflowError, "rounded value too large to represent"), 0.0;
     return r;
 }
 
 // round(n, ndigits) of an int: n itself for ndigits >= 0, otherwise rounded to a multiple of
-// 10 ** -ndigits, a half to even; a result beyond 64 bits wraps modulo 2**64, as int
-// arithmetic does (specification 3.3).
+// 10 ** -ndigits, a half to even (with --no-bigint a result beyond 64 bits wraps modulo 2**64, as
+// int arithmetic does, specification 3.3).
+#if SNAKEHEAD_BIGINT
+inline Int round_int_digits(Int n, Int ndigits)
+{
+    if (ndigits.sign() >= 0)
+        return n;
+    if (!ndigits.is_small() || ndigits.value() < -100000)   // 10 ** k beyond any int that exists
+        return 0;
+    const Int p = ipow(Int(10), -ndigits.value());
+    Int q = floordiv(n, p);
+    const Int r = n - q * p, twice = r + r;
+    if (twice > p || (twice == p && (q & Int(1)) != Int(0)))
+        q = q + Int(1);
+    return q * p;
+}
+#else
 SNAKEHEAD_INLINE Int round_int_digits(Int n, Int ndigits) { return detail::round_int_digits(n.value(), ndigits.value()); }
+#endif
 
 // -- divmod and pow ------------------------------------------------------------------------
 
-// divmod(a, b): (a // b, a % b), as CPython's int and float divmod compute them.
-SNAKEHEAD_INLINE std::pair<Int, Int> divmod_int(Int a, Int b) { return {floordiv(a, b), a % b}; }
-SNAKEHEAD_INLINE std::pair<double, double> divmod_float(double a, double b) { return {floordiv(a, b), mod(a, b)}; }
+// divmod(a, b): (a // b, a % b), as CPython's int and float divmod compute them; a zero b is a
+// ZeroDivisionError (pending, the result (0, 0)).
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE std::pair<Int, Int> divmod_int(Int a, Int b)
+{
+    Int q;
+    if (!floordiv(a, b, q)) [[unlikely]]
+        return {};
+    return {q, a % b};
+}
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE std::pair<double, double> divmod_float(double a, double b)
+{
+    double q = 0.0;
+    if (!floordiv(a, b, q)) [[unlikely]]
+        return {};
+    return {q, mod(a, b)};
+}
 
 // pow(base, exp, mod) of ints: base ** exp % mod without the power's size, a negative exp
 // through base's inverse modulo mod (CPython 3.8's); mod 0 and a base with no inverse are
-// ValueErrors.
-SNAKEHEAD_INLINE Int pow_mod(Int base, Int exp, Int mod)
+// ValueErrors (pending, the result 0).
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int pow_mod(Int base, Int exp, Int mod)
 {
-    if (mod.value() == 0) [[unlikely]]
-        fault(FaultKind::ValueError, "pow() 3rd argument cannot be 0");
+    expect_clear();
+    if (mod == Int(0)) [[unlikely]]
+        return raise_kind(FaultKind::ValueError, "pow() 3rd argument cannot be 0"), Int{};
+#if SNAKEHEAD_BIGINT
+    if (!base.is_small() || !exp.is_small() || !mod.is_small()) [[unlikely]]
+        return Int::of_word(bigint::pow_mod(base.word(), exp.word(), mod.word()));
+#endif
     std::int64_t out;
     if (!detail::pow_mod(base.value(), exp.value(), mod.value(), out)) [[unlikely]]
-        fault(FaultKind::ValueError, "base is not invertible for the given modulus");
+        return raise_kind(FaultKind::ValueError, "base is not invertible for the given modulus"), Int{};
     return out;
 }
 
@@ -127,6 +167,10 @@ Int id_of(const set<T>& s)
 // shuffled exclusive or. -1 is never a hash: CPython gives -2 instead.
 inline Int hash_int(Int v)
 {
+#if SNAKEHEAD_BIGINT
+    if (!v.is_small()) [[unlikely]]
+        return bigint::hash(v.word());
+#endif
     const std::int64_t x = v.value();
     const std::uint64_t m = x < 0 ? 0 - static_cast<std::uint64_t>(x) : static_cast<std::uint64_t>(x);
     const auto h = static_cast<std::int64_t>(m % ((std::uint64_t(1) << 61) - 1));
@@ -135,10 +179,11 @@ inline Int hash_int(Int v)
 }
 // hash(x) of a u64: its value modulo 2 ** 61 - 1, above 2**63 - 1 too (never -1)
 inline Int hash_u64(std::uint64_t v) { return static_cast<std::int64_t>(v % ((std::uint64_t(1) << 61) - 1)); }
-SNAKEHEAD_INLINE Int hash_float(double v)
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int hash_float(double v)
 {
+    expect_clear();
     if (std::isnan(v)) [[unlikely]]
-        fault(FaultKind::ValueError, "cannot hash a nan");
+        return raise_kind(FaultKind::ValueError, "cannot hash a nan"), Int{};
     return detail::hash_double(v);
 }
 Int hash_str(const str& s);
@@ -148,7 +193,7 @@ Int hash_byte_string(const unsigned char* data, std::size_t size);
 }  // namespace detail
 SNAKEHEAD_INLINE Int hash_bool(bool v) { return v ? 1 : 0; }
 // hash(obj) of an object with its own __hash__: what it gives, -1 made -2 as CPython makes it
-SNAKEHEAD_INLINE Int hash_result(Int h) { return h.value() == -1 ? Int(-2) : h; }
+SNAKEHEAD_INLINE Int hash_result(Int h) { return h == Int(-1) ? Int(-2) : h; }
 
 namespace detail {
 inline std::int64_t hash_of(Int v) { return hash_int(v).value(); }
@@ -509,7 +554,7 @@ void trace_source(Tracer& t, const Borrowed<T>& b)
 
 // A value as Python's truth test takes it: filter() keeps the elements its function finds true.
 inline bool truthy(bool v) { return v; }
-inline bool truthy(Int v) { return v.value() != 0; }
+inline bool truthy(Int v) { return v != Int(0); }
 inline bool truthy(double v) { return v != 0.0; }
 inline bool truthy(const str& s) { return s.size().value() != 0; }
 template <class T>
@@ -958,12 +1003,43 @@ Iterator<detail::source_t<decltype(detail::as_source(std::declval<S>()))>>* filt
     return make<FilterIter<std::nullptr_t, N>>(nullptr, detail::as_source(source));
 }
 
+#if SNAKEHEAD_BIGINT
+namespace detail {
+void range_bounds_big(Int from, Int to, std::int64_t step, std::int64_t& a, std::int64_t& b, Int* base);
+void range_reversed_big(Int start, Int stop, Int step, std::int64_t& last, std::uint64_t& count);
+}  // namespace detail
+
+// A range() loop's bounds as its 64-bit counter runs them (big integers on: either may be past
+// 64 bits; docs/design/integers.md section 8): the counter runs from a to b by step, and the
+// loop's value is *base + the counter (base stays 0 unless a value is past 64 bits). An empty
+// range runs not at all; a stop past 64 bits is cut to the 64-bit edge where the counter needs
+// 2**50 steps or more to reach it (days); otherwise a range past 64 bits counts from its start
+// as the base. A counter that is the variable itself (base null) cannot: an OverflowError.
+SNAKEHEAD_INLINE void range_bounds(Int from, Int to, std::int64_t step, std::int64_t& a, std::int64_t& b, Int* base)
+{
+    if (from.is_small() && to.is_small()) [[likely]] {
+        a = from.value();
+        b = to.value();
+        return;
+    }
+    detail::range_bounds_big(from, to, step, a, b, base);
+}
+#endif
+
 // reversed(range(start, stop, step)) in a for loop: the loop's first value, the last one
-// the range gives (start - step when it gives none, so that the reversed loop runs not at
-// all). The distance from start to stop is taken on 64 unsigned bits, where it always fits,
+// the range gives (start when it gives none: the loop, counted by range_count, runs not at
+// all and never reads it). The distance from start to stop is taken on 64 unsigned bits, where it always fits,
 // so a range across most of the 64-bit span gives CPython's value too.
 SNAKEHEAD_INLINE Int range_last(Int start, Int stop, Int step)
 {
+#if SNAKEHEAD_BIGINT
+    if (!(start.is_small() && stop.is_small() && step.is_small())) [[unlikely]] {
+        std::int64_t last = 0;
+        std::uint64_t count = 0;
+        detail::range_reversed_big(start, stop, step, last, count);
+        return last;
+    }
+#endif
     const auto a = static_cast<std::uint64_t>(start.value()), b = static_cast<std::uint64_t>(stop.value());
     const auto s = static_cast<std::uint64_t>(step.value());
     if (step.value() > 0 ? stop.value() > start.value() : start.value() > stop.value()) {
@@ -971,13 +1047,21 @@ SNAKEHEAD_INLINE Int range_last(Int start, Int stop, Int step)
         const std::uint64_t k = step.value() > 0 ? (b - a - 1) / s : (a - b - 1) / (std::uint64_t(0) - s);
         return static_cast<std::int64_t>(a + k * s);
     }
-    return start - step;
+    return start;
 }
 
 // The number of values of range(start, stop, step), on 64 unsigned bits (at most 2**64 - 1):
 // reversed(range(...)) counts its loop down by it.
 SNAKEHEAD_INLINE std::uint64_t range_count(Int start, Int stop, Int step)
 {
+#if SNAKEHEAD_BIGINT
+    if (!(start.is_small() && stop.is_small() && step.is_small())) [[unlikely]] {
+        std::int64_t last = 0;
+        std::uint64_t count = 0;
+        detail::range_reversed_big(start, stop, step, last, count);
+        return count;
+    }
+#endif
     const auto a = static_cast<std::uint64_t>(start.value()), b = static_cast<std::uint64_t>(stop.value());
     const auto s = static_cast<std::uint64_t>(step.value());
     if (step.value() > 0)

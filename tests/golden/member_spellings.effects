@@ -7,4 +7,4 @@ K.make: noraise; may allocate: line 34 makes a function value, which allocates
 NoInit.init_: noraise; noalloc
 P.format_: noraise; noalloc
 run: noraise; may allocate: line 57 allocates a str
-f (line 34): noraise; noalloc
+f (line 34): noraise; may allocate: line 35 makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates

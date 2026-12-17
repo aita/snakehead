@@ -3,10 +3,10 @@ reduce: may raise TypeError, IndexError, ValueError; may allocate: line 43 calls
 _take: may raise IndexError, ValueError; may allocate: line 54 allocates a list
 [../../stdlib/itertools.py]
 count: noraise; may allocate: line 48 is a generator, whose call allocates its frame
-islice: may raise TypeError, IndexError, ValueError; may allocate: line 332 calls _islice, which calls _take, which allocates a list (line 366)
+islice: may raise TypeError, IndexError, ValueError; may allocate: line 332 calls _islice, which makes an int that has no range (`taken` has no range), which may be a big int, which allocates (line 344)
 _islice: may raise ValueError, IndexError; may allocate: line 335 is a generator, whose call allocates its frame
 _advance: may raise IndexError, ValueError; noalloc
 _take: may raise IndexError, ValueError; may allocate: line 366 allocates a list
 [std_counted_args.py]
-add: noraise; noalloc
+add: noraise; may allocate: line 12 makes an int that has no range (`a` is a parameter of plain int), which may be a big int, which allocates
 main: may raise TypeError, IndexError, ValueError; may allocate: line 16 allocates a list

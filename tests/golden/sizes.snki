@@ -2,4 +2,4 @@ snakehead-interface 1
 module sizes (sizes.py)
 imports 
 def $init() -> None: may raise RecursionError; noalloc
-cpp-interface 4e660456c0aa84d35d4e9c7cff51038f
+cpp-interface 24cf3c3412cfbcbf1e2e0b89c5419af6

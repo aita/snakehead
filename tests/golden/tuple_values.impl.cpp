@@ -10,6 +10,7 @@
 // about, as a nan makes CPython's answer differ).
 module;
 
+#include <cstdint>
 #include <tuple>
 #include <utility>
 #include "snakehead/check.hpp"
@@ -58,7 +59,7 @@ void main()
     snakehead::print(u, snakehead::py_contains(u, 1),
                      snakehead::py_eq(std::pair<snakehead::Int, snakehead::Int>{1, 2}, u),
                      std::tuple<>{});
-    snakehead::Int one = 1;
+    std::int64_t one = 1;
     std::pair<bool, bool> flags = std::pair<bool, bool>{false, true};
     std::pair<Point, Point> points = std::pair<Point, Point>{Point{1, 1}, Point{2, 2}};
     std::pair<snakehead::str, snakehead::str> letters = std::pair<snakehead::str, snakehead::str>{"a",

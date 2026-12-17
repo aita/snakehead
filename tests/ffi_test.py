@@ -22,8 +22,7 @@ toolchain (default: clang++ on PATH, MSVC if found), it builds the programs of t
   and error line (cffi's OverflowError) at the same line as CPython;
 - missing.py, a function the library does not have: an AttributeError at the line of the call
   (a weak symbol; on the web a link error, as cffi's);
-- overflow.py, an unsigned 64-bit result above 2**63 - 1: an OverflowError at the call (CPython
-  gives the int; ints past 64 bits wait);
+- overflow.py, an unsigned 64-bit result above 2**63 - 1: the int, as CPython gives it;
 - archive/archive.py, a looked-up function that set_source's library lacks and a static archive
   of the project (build(libraries=)) defines: linked from the archive, as cffi links it
   (desktop);
@@ -57,7 +56,7 @@ EXPECTED = FFI / "expected.json"
 
 # args.py's cases: (what, n)
 ARGS = [("i8", 127), ("i8", 128), ("i8", -129), ("u8", 256), ("u8", -1), ("i16", -40000),
-        ("u32", 2**32), ("i32", 2**40), ("i64", -(2**63)), ("size_t", -1)]
+        ("u32", 2**32), ("i32", 2**40), ("i64", -(2**63)), ("i64", 2**63), ("size_t", -1)]
 
 
 def run(cmd: list[str], env: dict[str, str] | None = None, cwd: Path | None = None) -> subprocess.CompletedProcess[str]:
@@ -335,9 +334,8 @@ def main() -> int:
                 row(program, cc, good, "AttributeError at the call (a weak symbol)" if good else "DIFFERENT", f"--- compiled\n{got}\n")
             else:
                 got = outcome(run_exe(exe, src), program)
-                good = (got["status"] == 1 and got["stdout"] == "9223372032559808512\n" and got["line"] == 9
-                        and str(got["error"]).startswith("OverflowError"))
-                row(program, cc, good, "OverflowError at the call (CPython: the int)" if good else "DIFFERENT", f"--- compiled\n{got}\n")
+                good = got["status"] == 0 and got["stdout"] == "9223372032559808512\n18446744073709551615\n"
+                row(program, cc, good, "the int, as CPython's" if good else "DIFFERENT", f"--- compiled\n{got}\n")
     if args.no_modules:
         rows.insert(0, "Built without C++ modules (--no-modules).\n")
     print("\n".join(rows))

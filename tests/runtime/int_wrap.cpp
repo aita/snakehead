@@ -2,7 +2,8 @@
 // 8.1 item 20): + - * and unary minus, abs(), // and % of the most negative int by -1, divmod(),
 // << past 64 bits, ** (both forms) and round(n, -k); and the range() helpers that must not wrap
 // (range_last across most of the 64-bit span, range_step near the limit). Built and run by
-// tests/runtime_test.py.
+// tests/runtime_test.py with SNAKEHEAD_BIGINT 0 (runtime_test: no-bigint), the build option
+// --no-bigint: with big integers every one of these is exact (int_word.cpp).
 #include "snakehead/snakehead.hpp"
 
 #include <cstdint>
@@ -72,7 +73,7 @@ int main()
         const auto last = static_cast<std::int64_t>(static_cast<std::uint64_t>(top) - 3 * k);
         expect(range_last(t, l, Int(-3)).value() == last && last > low && last - low <= 3, "range_last of a negative step over the whole span");
     }
-    expect(range_last(Int(5), Int(5), Int(2)).value() == 3, "an empty range gives start - step");
+    expect(range_count(Int(5), Int(5), Int(2)) == 0 && range_last(Int(5), Int(5), Int(2)).value() == 5, "an empty range runs not at all (its first value is start, never read)");
     // range(top - 5, top, 4) gives top - 5, top - 1 and stops: the step must not wrap
     std::int64_t steps = 0, i = top - 5;
     for (; i < top; i = range_step(i, 4, Int(top)))

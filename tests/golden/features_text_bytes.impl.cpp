@@ -10,6 +10,7 @@
 // remove, item and slice assignment, del, +=, *=).
 module;
 
+#include <cstdint>
 #include <string_view>
 #include <tuple>
 #include <utility>
@@ -102,7 +103,7 @@ void str_ops()
                                                              snk_h_arg0_23_10["b"]);
     snakehead::print(snk_h_formatted_23_10,
                      snakehead::format("n", "=", snakehead::format_int(7, "d")));
-    snakehead::Int n = 42;
+    std::int64_t n = 42;
     snakehead::print(snakehead::format(snakehead::format_int(n, "05d"), " ",
                                        snakehead::format_int(n, "x"), " ",
                                        snakehead::format_int(n, "#b"), " ",

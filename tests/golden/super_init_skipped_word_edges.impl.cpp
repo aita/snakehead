@@ -1233,7 +1233,7 @@ void Late65::peek()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::set_field(this, &Late65::b64, &Late65::fields_set_, 64, &Late65::fields_order_,
-                         65) = -1;
+                         65) = snakehead::shaded(-1);
     snakehead::print("peek", snakehead::field_is_set(this, &Late65::fields_set_, 63),
                      snakehead::field_is_set(this, &Late65::fields_set_, 64));
 }
@@ -1496,6 +1496,7 @@ void main()
                                                                                                                      W64*,
                                                                                                                      W65*>{std::in_place_index<0>, e});
     SNK_CHECK(555);
+    SNK_REQUIRE(snakehead::field_set_ok(e, &Late65::fields_set_, 64, "b64"), 555);
     snakehead::print(count_9,
                      snakehead::get_field(e, &Late65::b64, &Late65::fields_set_, 64, "b64"));
 }

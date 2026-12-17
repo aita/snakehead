@@ -1,3 +1,3 @@
-main: noraise; may allocate: line 11 allocates a str
-$init: noraise; may allocate: line 38 calls main, which allocates a str (line 11)
-$start: noraise; may allocate: line 38 calls $init, which calls main, which allocates a str (line 11)
+main: noraise; may allocate: line 8 makes an int that has no range (it divides by zero whenever it runs), which may be a big int, which allocates
+$init: noraise; may allocate: line 38 calls main, which makes an int that has no range (it divides by zero whenever it runs), which may be a big int, which allocates (line 8)
+$start: noraise; may allocate: line 38 calls $init, which calls main, which makes an int that has no range (it divides by zero whenever it runs), which may be a big int, which allocates (line 8)

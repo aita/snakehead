@@ -9,8 +9,8 @@ f 24 29 12 mix
 32 16 def main() -> None:
 37 17 x = 3
 38 18 print(x * 2654435761, 2654435761 * x, x * -2654435761)
-41 19 print(x * GOLDEN, GOLDEN * x)
-43 20 print(mix(1), mix(12345))
-48 21 for i in range(3000000000, 3000000002):
-49 22 print(i * x, x * i, 3 * i, i * 3)
-f 33 52 16 main
+40 19 print(x * GOLDEN, GOLDEN * x)
+42 20 print(mix(1), mix(12345))
+47 21 for i in range(3000000000, 3000000002):
+48 22 print(i * x, x * i, 3 * i, i * 3)
+f 33 50 16 main

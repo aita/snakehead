@@ -1,6 +1,6 @@
 """snakehead.ffi (tier 1 step 1): an unsigned 64-bit result above 2**63 - 1
-is an OverflowError at the call (tests/ffi_test.py; CPython gives the int, ints past 64 bits
-wait)."""
+is that int, as CPython gives it (tests/ffi_test.py; with --no-bigint an OverflowError at the
+call)."""
 from _tiny import lib
 
 

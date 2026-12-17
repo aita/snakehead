@@ -2,10 +2,10 @@ Board.occupied: noraise; noalloc
 north: noraise; noalloc
 east: noraise; noalloc
 west: noraise; noalloc
-popcount: may raise OverflowError; noalloc
-lsb: may raise OverflowError; noalloc
-squares: may raise OverflowError; may allocate: line 66 allocates a list
+popcount: noraise; may allocate: line 49 may make an int outside the small range ([0, 2**64 - 1]), a big int, which allocates
+lsb: noraise; may allocate: line 59 may make an int outside the small range ([0, 2**64 - 1]), a big int, which allocates
+squares: noraise; may allocate: line 66 allocates a list
 king_moves: may raise ValueError; noalloc
 pick: noraise; noalloc
-kept: may raise ZeroDivisionError, ValueError, KeyError, OverflowError, IndexError; may allocate: line 94 allocates a list
-main: may raise OverflowError, IndexError, ValueError, ZeroDivisionError, AttributeError, TypeError, KeyError; may allocate: line 120 calls squares, which allocates a list (line 66)
+kept: may raise ZeroDivisionError, ValueError, KeyError, IndexError; may allocate: line 93 may make an int outside the small range ([0, 2**64 - 1]), a big int, which allocates
+main: may raise IndexError, ValueError, ZeroDivisionError, AttributeError, TypeError, OverflowError, KeyError; may allocate: line 114 may make an int outside the small range ([0, 2**64 - 1]), a big int, which allocates

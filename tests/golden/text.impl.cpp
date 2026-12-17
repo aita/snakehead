@@ -10,6 +10,7 @@
 // bools. The last line indexes past the end of a str (IndexError).
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module text;
@@ -65,7 +66,7 @@ void main()
         letters.append(ch + "!");
     }
     snakehead::print(letters, snakehead::len(letters));
-    snakehead::Int n = 1234567;
+    std::int64_t n = 1234567;
     double x = -3.14159;
     snakehead::print(snakehead::format("[", snakehead::format_int(n, ">10"), "] [",
                                        snakehead::format_int(n, "<10"), "] [",
@@ -114,7 +115,7 @@ void main()
                                        snakehead::format_int(12, "=+6"), "] [",
                                        snakehead::format_float(3.5, "08.2f"), "] [",
                                        snakehead::format_int(-7, "#06x"), "]"));
-    snakehead::print(s[snakehead::len(snakehead::sys::argv) + 100]);
+    snakehead::print(s[snakehead::len(snakehead::sys::argv).value() + 100]);
 }
 
 }  // namespace snk::text

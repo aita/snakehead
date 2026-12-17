@@ -1,75 +1,75 @@
 snakehead-sourcemap 1
 file operator_.cppm ../../stdlib/operator.py
-32 26 def lt[T: Ordered](a: T, b: T, /) -> bool:
-34 28 return a < b
-39 31 def le[T: Ordered](a: T, b: T, /) -> bool:
-41 33 return a <= b
-46 36 def eq[T: Ordered](a: T, b: T, /) -> bool:
-48 38 return a == b
-53 41 def ne[T: Ordered](a: T, b: T, /) -> bool:
-55 43 return a != b
-60 46 def ge[T: Ordered](a: T, b: T, /) -> bool:
-62 48 return a >= b
-67 51 def gt[T: Ordered](a: T, b: T, /) -> bool:
-69 53 return a > b
-74 56 def add[T: (int, float, str)](a: T, b: T, /) -> T:
-76 58 return a + b
-81 61 def sub[T: (int, float)](a: T, b: T, /) -> T:
-83 63 return a - b
-88 66 def mul[T: (int, float)](a: T, b: T, /) -> T:
-90 68 return a * b
-95 71 def truediv[T: (int, float)](a: T, b: T, /) -> float:
-97 73 return a / b
-102 76 def floordiv[T: (int, float)](a: T, b: T, /) -> T:
-104 78 return a // b
-109 81 def mod[T: (int, float)](a: T, b: T, /) -> T:
-111 83 return a % b
-116 86 def neg[T: (int, float)](a: T, /) -> T:
-118 88 return -a
-123 91 def and_[T: (bool, int)](a: T, b: T, /) -> T:
-125 93 return a & b
-130 96 def or_[T: (bool, int)](a: T, b: T, /) -> T:
-132 98 return a | b
-137 101 def xor[T: (bool, int)](a: T, b: T, /) -> T:
-139 103 return a ^ b
-160 126 def pos[T: (int, float)](a: T, /) -> T:
-162 128 return +a
-165 126 def pos[T: (int, float)](a: T, /) -> T:
-167 128 return +a
-172 131 def abs[T: (int, float)](a: T, /) -> T:
-174 135 return a if a > 0 else 0 - a
-177 131 def abs[T: (int, float)](a: T, /) -> T:
-179 135 return a if a > 0 else 0 - a
-184 138 def contains[T: Ordered](a: list[T], b: T, /) -> bool:
-186 140 return b in a
-191 143 def countOf[T: Ordered](a: list[T], b: T, /) -> int:
-193 145 n = 0
-194 146 for x in a:
-195 147 if x == b:
-196 148 n += 1
-199 149 return n
-204 152 def indexOf[T: Ordered](a: list[T], b: T, /) -> int:
-207 154 i = 0
-208 155 for x in a:
-209 156 if x == b:
-210 157 return i
-212 158 i += 1
-215 159 raise ValueError("sequence.index(x): x not in sequence")
-221 162 def getitem[T](a: list[T], b: int, /) -> T:
-223 164 return a[b]
-228 167 def setitem[T](a: list[T], b: int, c: T, /) -> None:
-230 169 a[b] = c
-235 172 def delitem[T](a: list[T], b: int, /) -> None:
-238 174 del a[b]
+33 26 def lt[T: Ordered](a: T, b: T, /) -> bool:
+35 28 return a < b
+40 31 def le[T: Ordered](a: T, b: T, /) -> bool:
+42 33 return a <= b
+47 36 def eq[T: Ordered](a: T, b: T, /) -> bool:
+49 38 return a == b
+54 41 def ne[T: Ordered](a: T, b: T, /) -> bool:
+56 43 return a != b
+61 46 def ge[T: Ordered](a: T, b: T, /) -> bool:
+63 48 return a >= b
+68 51 def gt[T: Ordered](a: T, b: T, /) -> bool:
+70 53 return a > b
+75 56 def add[T: (int, float, str)](a: T, b: T, /) -> T:
+77 58 return a + b
+82 61 def sub[T: (int, float)](a: T, b: T, /) -> T:
+84 63 return a - b
+89 66 def mul[T: (int, float)](a: T, b: T, /) -> T:
+91 68 return a * b
+96 71 def truediv[T: (int, float)](a: T, b: T, /) -> float:
+100 73 return a / b
+107 76 def floordiv[T: (int, float)](a: T, b: T, /) -> T:
+111 78 return a // b
+118 81 def mod[T: (int, float)](a: T, b: T, /) -> T:
+122 83 return a % b
+129 86 def neg[T: (int, float)](a: T, /) -> T:
+131 88 return -a
+136 91 def and_[T: (bool, int)](a: T, b: T, /) -> T:
+138 93 return a & b
+143 96 def or_[T: (bool, int)](a: T, b: T, /) -> T:
+145 98 return a | b
+150 101 def xor[T: (bool, int)](a: T, b: T, /) -> T:
+152 103 return a ^ b
+173 126 def pos[T: (int, float)](a: T, /) -> T:
+175 128 return +a
+178 126 def pos[T: (int, float)](a: T, /) -> T:
+180 128 return +a
+185 131 def abs[T: (int, float)](a: T, /) -> T:
+187 135 return a if a > 0 else 0 - a
+190 131 def abs[T: (int, float)](a: T, /) -> T:
+192 135 return a if a > 0 else 0 - a
+197 138 def contains[T: Ordered](a: list[T], b: T, /) -> bool:
+199 140 return b in a
+204 143 def countOf[T: Ordered](a: list[T], b: T, /) -> int:
+206 145 n = 0
+207 146 for x in a:
+208 147 if x == b:
+209 148 n += 1
+212 149 return n
+217 152 def indexOf[T: Ordered](a: list[T], b: T, /) -> int:
+220 154 i = 0
+221 155 for x in a:
+222 156 if x == b:
+223 157 return i
+225 158 i += 1
+228 159 raise ValueError("sequence.index(x): x not in sequence")
+234 162 def getitem[T](a: list[T], b: int, /) -> T:
+236 164 return a[b]
+241 167 def setitem[T](a: list[T], b: int, c: T, /) -> None:
+243 169 a[b] = c
+248 172 def delitem[T](a: list[T], b: int, /) -> None:
+251 174 del a[b]
 file operator_.impl.cpp ../../stdlib/operator.py
-32 106 def invert(a: int, /) -> int:
-34 108 return ~a
-39 111 def lshift(a: int, b: int, /) -> int:
-41 113 return a << b
-46 116 def rshift(a: int, b: int, /) -> int:
-48 118 return a >> b
-53 121 def index(a: int, /) -> int:
-55 123 return a
+33 106 def invert(a: int, /) -> int:
+35 108 return ~a
+40 111 def lshift(a: int, b: int, /) -> int:
+44 113 return a << b
+51 116 def rshift(a: int, b: int, /) -> int:
+55 118 return a >> b
+62 121 def index(a: int, /) -> int:
+64 123 return a
 file string.cppm ../../stdlib/string.py
 file string.impl.cpp ../../stdlib/string.py
 44 34 def capwords(s: str, sep: str | None = None) -> str:
@@ -99,22 +99,22 @@ file functools.cppm ../../stdlib/functools.py
 file functools.impl.cpp ../../stdlib/functools.py
 file itertools.cppm ../../stdlib/itertools.py
 53 91 def accumulate[T: (int, float, str)](iterable: Iterable[T], func: Callable[[T, T], T] | None = None, *,
-114 104 total = total + element if func is None else func(total, element)
-126 105 yield total
-153 94 it = iter(iterable)
-154 95 if initial is not None:
-155 96 total = initial
-157 98 first = _take(it)
-162 99 if len(first) == 0:
-163 100 return
-166 101 total = first[0]
-169 102 yield total
-178 103 for element in it:
-251 364 def _take[T](it: Iterator[T]) -> list[T]:
-257 365 for x in it:
-259 366 return [x]
+115 104 total = total + element if func is None else func(total, element)
+127 105 yield total
+154 94 it = iter(iterable)
+155 95 if initial is not None:
+156 96 total = initial
+159 98 first = _take(it)
+165 99 if len(first) == 0:
+166 100 return
+169 101 total = first[0]
+172 102 yield total
+181 103 for element in it:
+255 364 def _take[T](it: Iterator[T]) -> list[T]:
 261 365 for x in it:
-262 367 return []
+263 366 return [x]
+265 365 for x in it:
+266 367 return []
 file itertools.impl.cpp ../../stdlib/itertools.py
 file std_functools_operator.cppm std_functools_operator.py
 0 57 main()

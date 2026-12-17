@@ -173,7 +173,9 @@ double log(std::variant<double, snakehead::Int> x, std::variant<double, snakehea
     double _ln_3 = ::snk::math::_ln(snakehead::union_cast<std::variant<double,
                                     snakehead::Int>>(base));
     SNK_CHECK(121);
-    return snakehead::div(_ln_2, _ln_3);
+    double div_1{};
+    SNK_REQUIRE(snakehead::div(_ln_2, _ln_3, div_1), 121);
+    return div_1;
 }
 
 // L125: def log2(x: float, /) -> float:
@@ -501,8 +503,12 @@ double dist(snakehead::Iterator<double>* p, snakehead::Iterator<double>* q)
     //           found_nan = found_nan or isnan(x)
     //           if x > biggest:
     //               biggest = x
-    snakehead::Int i_stop_1 = snakehead::len(ps);
-    for (std::int64_t i = 0; i < i_stop_1; i++) {
+    snakehead::Int i_from_1 = snakehead::Int(0);
+    snakehead::Int i_to_1 = snakehead::len(ps);
+    std::int64_t i_a_1 = 0;
+    std::int64_t i_b_1 = 0;
+    snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr);
+    for (std::int64_t i = i_a_1; i < i_b_1; i++) {
         double x = snakehead::math::fabs(ps[i] - qs[i]);
         vec.append(x);
         found_nan = found_nan || snakehead::math::isnan(x);
@@ -949,8 +955,24 @@ double fsum(snakehead::Iterator<double>* seq)
     while (generator_1->next(item)) {
         x = item;
         double xsave = x;
-        snakehead::Int i = 0;
-        for (std::int64_t j = 0; j < snakehead::len(partials); j++) {
+        std::int64_t i = 0;
+        // L575: for j in range(len(partials)):
+        //           y = partials[j]
+        //           if fabs(x) < fabs(y):
+        //               x, y = y, x
+        //           hi = x + y
+        //           yr = hi - x
+        //           lo = y - yr
+        //           if lo != 0.0:
+        //               partials[i] = lo
+        //               i += 1
+        //           x = hi
+        snakehead::Int j_from_1 = snakehead::Int(0);
+        snakehead::Int j_to_1 = snakehead::len(partials);
+        std::int64_t j_a_1 = 0;
+        std::int64_t j_b_1 = 0;
+        snakehead::range_bounds(j_from_1, j_to_1, 1, j_a_1, j_b_1, nullptr);
+        for (std::int64_t j = j_a_1; j < j_b_1; j++) {
             y = partials.unchecked(j);
             if (snakehead::math::fabs(x) < snakehead::math::fabs(y)) {
                 // L578: x, y = y, x
@@ -1041,7 +1063,14 @@ snakehead::Int factorial(snakehead::Int n)
                   639);
     }
     snakehead::Int r = 1;
-    for (std::int64_t i = 2; i < n + 1; i++) {
+    // L641: for i in range(2, n + 1):
+    //           r *= i
+    snakehead::Int i_from_1 = snakehead::Int(2);
+    snakehead::Int i_to_1 = n + 1;
+    std::int64_t i_a_1 = 0;
+    std::int64_t i_b_1 = 0;
+    snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr);
+    for (std::int64_t i = i_a_1; i < i_b_1; i++) {
         r *= i;
     }
     return r;
@@ -1051,11 +1080,14 @@ snakehead::Int factorial(snakehead::Int n)
 // Greatest Common Divisor.
 snakehead::Int gcd(snakehead::tuple_of<snakehead::Int> integers)
 {
+    SNK_LIB_FRAME(snakehead::Int);
     snakehead::Int g = 0;
     for (snakehead::Int a : integers) {
         while (a != 0) {
             // L653: g, a = a, g % a
-            auto values_1 = std::pair<snakehead::Int, snakehead::Int>{a, g % a};
+            snakehead::Int mod_1{};
+            SNK_REQUIRE(snakehead::mod(g, a, mod_1), 653);
+            auto values_1 = std::pair<snakehead::Int, snakehead::Int>{a, mod_1};
             g = values_1.first;
             a = values_1.second;
         }
@@ -1081,7 +1113,9 @@ snakehead::Int lcm(snakehead::tuple_of<snakehead::Int> integers)
         // L668: q = r // gcd(r, a)
         snakehead::Int gcd_1 = ::snk::math::gcd(snakehead::tuple_of<snakehead::Int>{r, a});
         SNK_CHECK(668);
-        snakehead::Int q = snakehead::floordiv(r, gcd_1);
+        snakehead::Int floordiv_1{};
+        SNK_REQUIRE(snakehead::floordiv(r, gcd_1, floordiv_1), 668);
+        snakehead::Int q = floordiv_1;
         r = (q < 0 ? -q : q) * snakehead::abs_int(a);
     }
     return r;
@@ -1134,11 +1168,23 @@ snakehead::Int isqrt(snakehead::Int n)
     for (std::int64_t s = snakehead::range_last(s_from_1, s_to_1,
                                                 s_by_1).value(); s_left_1-- != 0; s = snakehead::range_next(s, -1)) {
         snakehead::Int prev = d;
-        d = snakehead::rshift(c, snakehead::Int(s));
-        a = snakehead::lshift(a,
-                              d - prev - 1) + snakehead::floordiv(snakehead::rshift(n, 2 * c - prev - d + 1), a);
+        // L693: d = c >> s
+        snakehead::Int rshift_1{};
+        SNK_REQUIRE(snakehead::rshift(c, snakehead::Int(s), rshift_1), 693);
+        d = rshift_1;
+        // L694: a = (a << d - prev - 1) + (n >> 2 * c - prev - d + 1) // a
+        snakehead::Int lshift_1{};
+        SNK_REQUIRE(snakehead::lshift(a, d - prev - 1, lshift_1), 694);
+        snakehead::Int rshift_2{};
+        SNK_REQUIRE(snakehead::rshift(n, 2 * c - prev - d + 1, rshift_2), 694);
+        snakehead::Int floordiv_1{};
+        SNK_REQUIRE(snakehead::floordiv(rshift_2, a, floordiv_1), 694);
+        a = lshift_1 + floordiv_1;
     }
-    return a > snakehead::floordiv(n, a) ? a - 1 : a;
+    // L696: return a - 1 if a > n // a else a
+    snakehead::Int floordiv_2{};
+    SNK_REQUIRE(snakehead::floordiv(n, a, floordiv_2), 696);
+    return a > floordiv_2 ? a - 1 : a;
 }
 
 // L699: def comb(n: int, k: int, /) -> int:
@@ -1171,13 +1217,43 @@ snakehead::Int comb(snakehead::Int n, snakehead::Int k)
     }
     k = snakehead::min_of<snakehead::Int>(k, n - k);
     snakehead::list<snakehead::Int> snk_h_comp_723_14;
-    for (std::int64_t snk_h_v_j_723_14 = 1; snk_h_v_j_723_14 < k + 1; snk_h_v_j_723_14++) {
+    // L723: [n - k + j for j in range(1, k + 1)]
+    snakehead::Int snk_h_v_j_723_14_from_1 = snakehead::Int(1);
+    snakehead::Int snk_h_v_j_723_14_to_1 = k + 1;
+    std::int64_t snk_h_v_j_723_14_a_1 = 0;
+    std::int64_t snk_h_v_j_723_14_b_1 = 0;
+    snakehead::range_bounds(snk_h_v_j_723_14_from_1, snk_h_v_j_723_14_to_1, 1, snk_h_v_j_723_14_a_1,
+                            snk_h_v_j_723_14_b_1, nullptr);
+    for (std::int64_t snk_h_v_j_723_14 = snk_h_v_j_723_14_a_1; snk_h_v_j_723_14 < snk_h_v_j_723_14_b_1; snk_h_v_j_723_14++) {
         snk_h_comp_723_14.append(n - k + snk_h_v_j_723_14);
     }
     snakehead::list<snakehead::Int> factors = snk_h_comp_723_14;
     snakehead::list<bool> composite = snakehead::list<bool>{false} * (k + 1);
     snakehead::Int first = n - k + 1;
-    for (std::int64_t p = 2; p < k + 1; p++) {
+    // L726: for p in range(2, k + 1):
+    //           if composite[p]:
+    //               continue
+    //           m = 2 * p
+    //           while m <= k:
+    //               composite[m] = True
+    //               m += p
+    //           e = 0
+    //           q = k
+    //           while q > 0:
+    //               q //= p
+    //               e += q
+    //           j = (p - first % p) % p   # the first factor p divides; then every p-th
+    //           while e > 0:
+    //               while e > 0 and factors[j] % p == 0:
+    //                   factors[j] //= p
+    //                   e -= 1
+    //               j += p
+    snakehead::Int p_from_1 = snakehead::Int(2);
+    snakehead::Int p_to_1 = k + 1;
+    std::int64_t p_a_1 = 0;
+    std::int64_t p_b_1 = 0;
+    snakehead::range_bounds(p_from_1, p_to_1, 1, p_a_1, p_b_1, nullptr);
+    for (std::int64_t p = p_a_1; p < p_b_1; p++) {
         if (composite[p]) {
             continue;
         }
@@ -1189,13 +1265,33 @@ snakehead::Int comb(snakehead::Int n, snakehead::Int k)
         snakehead::Int e = 0;
         snakehead::Int q = k;
         while (q > 0) {
-            q = snakehead::floordiv(q, snakehead::Int(p));
+            snakehead::Int r_1{};
+            SNK_REQUIRE(snakehead::floordiv(q, snakehead::Int(p), r_1), 736);
+            q = r_1;
             e += q;
         }
-        snakehead::Int j = (p - first % p) % p;
+        // L738: j = (p - first % p) % p   # the first factor p divides; then every p-th
+        snakehead::Int mod_1{};
+        SNK_REQUIRE(snakehead::mod(first, p, mod_1), 738);
+        snakehead::Int mod_2{};
+        SNK_REQUIRE(snakehead::mod(p - mod_1, p, mod_2), 738);
+        snakehead::Int j = mod_2;
         while (e > 0) {
-            while (e > 0 && factors[j] % p == 0) {
-                factors[j] = snakehead::floordiv(factors[j], snakehead::Int(p));
+            // L740: while e > 0 and factors[j] % p == 0:
+            //           factors[j] //= p
+            //           e -= 1
+            while (true) {
+                bool and_1 = e > 0;
+                if (and_1) {
+                    snakehead::Int mod_3{};
+                    SNK_REQUIRE(snakehead::mod(factors[j], p, mod_3), 740);
+                    and_1 = mod_3 == 0;
+                }
+                if (!and_1)
+                    break;
+                snakehead::Int r_2{};
+                SNK_REQUIRE(snakehead::floordiv(factors[j], snakehead::Int(p), r_2), 741);
+                factors[j] = r_2;
                 e -= 1;
             }
             j += p;
@@ -1242,7 +1338,14 @@ snakehead::Int perm(snakehead::Int n, std::variant<snakehead::Int, std::monostat
         return 0;
     }
     snakehead::Int r = 1;
-    for (std::int64_t i = 0; i < *std::get_if<0>(&k); i++) {
+    // L772: for i in range(k):
+    //           r *= n - i
+    snakehead::Int i_from_1 = snakehead::Int(0);
+    snakehead::Int i_to_1 = *std::get_if<0>(&k);
+    std::int64_t i_a_1 = 0;
+    std::int64_t i_b_1 = 0;
+    snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr);
+    for (std::int64_t i = i_a_1; i < i_b_1; i++) {
         r *= n - i;
     }
     return r;

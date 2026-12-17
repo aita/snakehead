@@ -62,10 +62,17 @@ snakehead::Int block(snakehead::Int start, snakehead::Int stop)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Int h = 0;
-    for (std::int64_t c = start.value(); c < stop; ) {
+    snakehead::Int c_from_1 = start;
+    snakehead::Int c_to_1 = stop;
+    std::int64_t c_a_1 = 0;
+    std::int64_t c_b_1 = 0;
+    snakehead::Int c_base_1 = 0;
+    snakehead::range_bounds(c_from_1, c_to_1, 1, c_a_1, c_b_1, &c_base_1);
+    for (std::int64_t c_i_1 = c_a_1; c_i_1 < c_b_1; ) {
         SNK_SAFEPOINT(31);
-        const std::int64_t c_end_1 = snakehead::range_block_end(c, stop.value(), 1);
-        for (; c < c_end_1; c++) {
+        const std::int64_t c_i_1_end_1 = snakehead::range_block_end(c_i_1, c_b_1, 1);
+        for (; c_i_1 < c_i_1_end_1; c_i_1++) {
+            snakehead::Int c = c_base_1 + snakehead::Int(c_i_1);
             snakehead::str ch = snakehead::chr(c);
             SNK_CHECK(32);
             for (snakehead::str s : snakehead::list<snakehead::str>{ch, "A" + ch, ch + "Σ",
@@ -162,10 +169,14 @@ void main()
     snakehead::print(snakehead::repr(" ­ ​󰀀͸﷐ é ✓ 字"));
     // L77: for k in range(len(starts)):
     //          print(starts[k], block(starts[k], stops[k]))
-    snakehead::Int k_stop_1 = snakehead::len(starts);
-    for (std::int64_t k = 0; k < k_stop_1; ) {
+    snakehead::Int k_from_1 = snakehead::Int(0);
+    snakehead::Int k_to_1 = snakehead::len(starts);
+    std::int64_t k_a_1 = 0;
+    std::int64_t k_b_1 = 0;
+    snakehead::range_bounds(k_from_1, k_to_1, 1, k_a_1, k_b_1, nullptr);
+    for (std::int64_t k = k_a_1; k < k_b_1; ) {
         SNK_SAFEPOINT(77);
-        const std::int64_t k_end_1 = snakehead::range_block_end(k, k_stop_1.value(), 1);
+        const std::int64_t k_end_1 = snakehead::range_block_end(k, k_b_1, 1);
         for (; k < k_end_1; k++) {
             // L78: print(starts[k], block(starts[k], stops[k]))
             snakehead::Int snk_u_5 = starts[k];

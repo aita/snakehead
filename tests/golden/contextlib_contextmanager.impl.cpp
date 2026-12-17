@@ -1278,7 +1278,7 @@ bool Account_Zucontextmanager_transaction::body_1(snakehead::Int& out)
         if (snakehead::raised_is<snakehead::ValueError>()) {
             // L142: except ValueError:
             snakehead::generator_handle(this, snakehead::take_raised(), hprev_2);
-            self->balance = saved;
+            self->balance = snakehead::shaded(saved);
             snakehead::print("rolled back to", self->balance);
             snakehead::generator_unhandle(this, hprev_2);
         } else if (snakehead::raised()) {
@@ -1661,7 +1661,7 @@ void Account::init_(snakehead::Int balance)
     static constexpr snakehead::Function fn_{"__init__", "contextlib_contextmanager.py", 133};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->balance = balance;
+    this->balance = snakehead::shaded(balance);
 }
 
 // L136: contextmanager def transaction(self, amount: int) -> Iterator[int]:

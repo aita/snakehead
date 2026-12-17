@@ -7,6 +7,8 @@
 // The geometry package: re-exports Vec from its submodule.
 #pragma once
 
+#include <cstdint>
+
 #include "snakehead/snakehead.hpp"
 #include "snakehead/check.hpp"
 #include "geometry.vec.hpp"

@@ -171,6 +171,10 @@ struct cleanup final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
     void close_dropped() override { snakehead::close_generator(this); }
     snakehead::Int n;
     std::int64_t i = 0;
+    snakehead::Int i_from_1;
+    snakehead::Int i_to_1;
+    std::int64_t i_a_1;
+    std::int64_t i_b_1;
     int tstate_1 = 0;
     snakehead::BaseException* hexc_1 = nullptr;
     snakehead::BaseException* held_1 = nullptr;
@@ -208,6 +212,10 @@ struct inner final : snakehead::Generator<snakehead::Int, snakehead::NoneType, s
     static constexpr bool holds_exc = false;
     snakehead::Int n;
     std::int64_t i = 0;
+    snakehead::Int i_from_1;
+    snakehead::Int i_to_1;
+    std::int64_t i_a_1;
+    std::int64_t i_b_1;
 
     explicit inner(snakehead::Int n);
 

@@ -205,17 +205,22 @@ void main()
     Lazy* lazy_2 = snakehead::init(snakehead::make<Lazy>(), true);
     SNK_CHECK(75);
     Named* a = named_of_obj.make(lazy_2);
+    // L76: print(a.name)
+    SNK_REQUIRE(snakehead::proto_ready(Named_name_(a), "name"), 76);
     snakehead::print(snakehead::proto_get(Named_name_(a), "name"));
     // L77: p: Named = Plain()
     Plain* plain_2 = snakehead::init(snakehead::make<Plain>());
     SNK_CHECK(77);
     Named* p = named_of_obj_1.make(plain_2);
+    // L78: print(p.name)
+    SNK_REQUIRE(snakehead::proto_ready(Named_name_(p), "name"), 78);
     snakehead::print(snakehead::proto_get(Named_name_(p), "name"));
     Lazy* late = snakehead::init(lazy_obj_1.make(), false);
     SNK_CHECK(79);
     ::snk::super_init_skipped_protocol::rename<Lazy*>(late, "set later");
     SNK_CHECK(80);
     // L81: print(late.name, show(late))
+    SNK_REQUIRE(snakehead::field_set_ok(late, &Base::fields_set_, 0, "name"), 81);
     snakehead::str snk_u = snakehead::get_field(late, &Base::name, &Base::fields_set_, 0, "name");
     snakehead::str show_4 = ::snk::super_init_skipped_protocol::show<Lazy*>(late);
     SNK_CHECK(81);
@@ -238,6 +243,7 @@ void main()
         SNK_CHECK(84);
         Named* keep_1 = ::snk::super_init_skipped_protocol::keep<Labelled*>(h);
         SNK_CHECK(84);
+        SNK_REQUIRE(snakehead::proto_ready(Named_name_(keep_1), "name"), 84);
         snakehead::str snk_u_1 = snakehead::proto_get(Named_name_(keep_1), "name");
         snakehead::str show_5 = ::snk::super_init_skipped_protocol::show<Labelled*>(h);
         SNK_CHECK(84);
@@ -248,6 +254,8 @@ void main()
     SNK_CHECK(85);
     Named* b = named_of_obj_2.make(lazy_4);
     snakehead::proto_set(Named_name_(b)) = snakehead::shaded("via the protocol");
+    // L87: print(b.name, hasattr(late, "size"))
+    SNK_REQUIRE(snakehead::proto_ready(Named_name_(b), "name"), 87);
     snakehead::print(snakehead::proto_get(Named_name_(b), "name"),
                      snakehead::field_is_set(late, &Base::fields_set_, 1));
 }

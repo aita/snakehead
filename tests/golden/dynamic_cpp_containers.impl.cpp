@@ -593,10 +593,10 @@ void walks()
     snakehead::Any tmp_10 = snakehead::dyn::eval(snakehead::dyn::Op(49), "sum", {tmp_9});
     SNK_CHECK(73);
     snakehead::print(r, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_8, tmp_10);
-    snakehead::Int snk_h_count74_17 = 1;
+    std::int64_t snk_h_count74_17 = 1;
     for (snakehead::str snk_h_counted74_17 : snakehead::str("abc").chars()) {
         SNK_SAFEPOINT(74);
-        auto [_dyn_i_74_4, _dyn_ch_74_4] = std::pair<snakehead::Any, snakehead::Any>{snakehead::box(snk_h_count74_17),
+        auto [_dyn_i_74_4, _dyn_ch_74_4] = std::pair<snakehead::Any, snakehead::Any>{snakehead::box(snakehead::Int(snk_h_count74_17)),
                                                                                      snakehead::box(snk_h_counted74_17)};
         snk_h_count74_17 += 1;
         i = _dyn_i_74_4;

@@ -31,7 +31,8 @@ void Base::init_(snakehead::Int n)
     static constexpr snakehead::Function fn_{"__init__", "super_init_skipped_reads.py", 13};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::set_field(this, &Base::n, &Base::fields_set_, 0, &Base::fields_order_, 0) = n;
+    snakehead::set_field(this, &Base::n, &Base::fields_set_, 0, &Base::fields_order_,
+                         0) = snakehead::shaded(n);
     snakehead::set_field(this, &Base::label, &Base::fields_set_, 1, &Base::fields_order_,
                          1) = snakehead::shaded("b");
 }
@@ -124,33 +125,88 @@ void main()
                      snakehead::field_is_set(b, &Base::fields_set_, 0), true,
                      snakehead::field_is_set(b, &Base::fields_set_, 1));
     // L37: print(getattr(a, "n", -1), getattr(b, "n", -1), getattr(b, "label", "none"))
-    snakehead::Int snk_u = snakehead::field_is_set(a, &Base::fields_set_,
-                                                   0) ? snakehead::get_field(a, &Base::n, &Base::fields_set_, 0, "n") : snakehead::Int(-1);
-    snakehead::Int snk_u_1 = snakehead::field_is_set(b, &Base::fields_set_,
-                                                     0) ? snakehead::get_field(b, &Base::n, &Base::fields_set_, 0, "n") : snakehead::Int(-1);
-    snakehead::print(snk_u, snk_u_1,
-                     snakehead::field_is_set(b, &Base::fields_set_, 1) ? snakehead::get_field(b, &Base::label, &Base::fields_set_, 1, "label") : "none");
+    snakehead::Int value_1;
+    if (snakehead::field_is_set(a, &Base::fields_set_, 0)) {
+        SNK_REQUIRE(snakehead::field_set_ok(a, &Base::fields_set_, 0, "n"), 37);
+        value_1 = snakehead::get_field(a, &Base::n, &Base::fields_set_, 0, "n");
+    } else {
+        value_1 = snakehead::Int(-1);
+    }
+    snakehead::Int value_2;
+    if (snakehead::field_is_set(b, &Base::fields_set_, 0)) {
+        SNK_REQUIRE(snakehead::field_set_ok(b, &Base::fields_set_, 0, "n"), 37);
+        value_2 = snakehead::get_field(b, &Base::n, &Base::fields_set_, 0, "n");
+    } else {
+        value_2 = snakehead::Int(-1);
+    }
+    snakehead::str value_3;
+    if (snakehead::field_is_set(b, &Base::fields_set_, 1)) {
+        SNK_REQUIRE(snakehead::field_set_ok(b, &Base::fields_set_, 1, "label"), 37);
+        value_3 = snakehead::get_field(b, &Base::label, &Base::fields_set_, 1, "label");
+    } else {
+        value_3 = "none";
+    }
+    snakehead::print(value_1, value_2, value_3);
     snakehead::set_field(b, &Base::label, &Base::fields_set_, 1, &Base::fields_order_,
                          1) = snakehead::shaded("direct");
-    snakehead::print(snakehead::field_is_set(b, &Base::fields_set_, 1),
-                     snakehead::field_is_set(b, &Base::fields_set_, 1) ? snakehead::get_field(b, &Base::label, &Base::fields_set_, 1, "label") : "none");
+    // L39: print(hasattr(b, "label"), getattr(b, "label", "none"))
+    bool snk_u = snakehead::field_is_set(b, &Base::fields_set_, 1);
+    snakehead::str value_4;
+    if (snakehead::field_is_set(b, &Base::fields_set_, 1)) {
+        SNK_REQUIRE(snakehead::field_set_ok(b, &Base::fields_set_, 1, "label"), 39);
+        value_4 = snakehead::get_field(b, &Base::label, &Base::fields_set_, 1, "label");
+    } else {
+        value_4 = "none";
+    }
+    snakehead::print(snk_u, value_4);
     Base* x = snakehead::init(late_obj.make(), 1);
     SNK_CHECK(40);
     Base* y = snakehead::init(late_obj_1.make(), 0);
     SNK_CHECK(41);
     // L42: print(hasattr(x, "extra"), hasattr(y, "extra"), getattr(x, "extra", -1), getattr(y, "extra", -1))
-    bool snk_u_2 = snakehead::is<Late>(x) && snakehead::field_is_set(snakehead::narrowed_as<Late,
-                                                                     Base>(x, nullptr),
-                                                                     &Late::fields_set_, 0);
-    bool snk_u_3 = snakehead::is<Late>(y) && snakehead::field_is_set(snakehead::narrowed_as<Late,
-                                                                     Base>(y, nullptr),
-                                                                     &Late::fields_set_, 0);
-    snakehead::Int snk_u_4 = snakehead::is<Late>(x) && snakehead::field_is_set(snakehead::narrowed_as<Late,
-                                                                               Base>(x, nullptr),
-                                                                               &Late::fields_set_,
-                                                                               0) ? snakehead::get_field(snakehead::attr_as<Late, Base>(x, "extra"), &Late::extra, &Late::fields_set_, 0, "extra") : snakehead::Int(-1);
-    snakehead::print(snk_u_2, snk_u_3, snk_u_4,
-                     snakehead::is<Late>(y) && snakehead::field_is_set(snakehead::narrowed_as<Late, Base>(y, nullptr), &Late::fields_set_, 0) ? snakehead::get_field(snakehead::attr_as<Late, Base>(y, "extra"), &Late::extra, &Late::fields_set_, 0, "extra") : snakehead::Int(-1));
+    bool and_1 = snakehead::is<Late>(x);
+    if (and_1) {
+        SNK_REQUIRE((snakehead::narrowed_ok<Late, Base>(x, nullptr)), 42);
+        and_1 = snakehead::field_is_set(snakehead::narrowed_cast<Late, Base>(x), &Late::fields_set_,
+                                        0);
+    }
+    bool and_2 = snakehead::is<Late>(y);
+    if (and_2) {
+        SNK_REQUIRE((snakehead::narrowed_ok<Late, Base>(y, nullptr)), 42);
+        and_2 = snakehead::field_is_set(snakehead::narrowed_cast<Late, Base>(y), &Late::fields_set_,
+                                        0);
+    }
+    bool and_3 = snakehead::is<Late>(x);
+    if (and_3) {
+        SNK_REQUIRE((snakehead::narrowed_ok<Late, Base>(x, nullptr)), 42);
+        and_3 = snakehead::field_is_set(snakehead::narrowed_cast<Late, Base>(x), &Late::fields_set_,
+                                        0);
+    }
+    snakehead::Int value_5;
+    if (and_3) {
+        SNK_REQUIRE((snakehead::attr_ok<Late, Base>(x, "extra")), 42);
+        Late* value_6 = snakehead::narrowed_cast<Late, Base>(x);
+        SNK_REQUIRE(snakehead::field_set_ok(value_6, &Late::fields_set_, 0, "extra"), 42);
+        value_5 = snakehead::get_field(value_6, &Late::extra, &Late::fields_set_, 0, "extra");
+    } else {
+        value_5 = snakehead::Int(-1);
+    }
+    bool and_4 = snakehead::is<Late>(y);
+    if (and_4) {
+        SNK_REQUIRE((snakehead::narrowed_ok<Late, Base>(y, nullptr)), 42);
+        and_4 = snakehead::field_is_set(snakehead::narrowed_cast<Late, Base>(y), &Late::fields_set_,
+                                        0);
+    }
+    snakehead::Int value_7;
+    if (and_4) {
+        SNK_REQUIRE((snakehead::attr_ok<Late, Base>(y, "extra")), 42);
+        Late* value_8 = snakehead::narrowed_cast<Late, Base>(y);
+        SNK_REQUIRE(snakehead::field_set_ok(value_8, &Late::fields_set_, 0, "extra"), 42);
+        value_7 = snakehead::get_field(value_8, &Late::extra, &Late::fields_set_, 0, "extra");
+    } else {
+        value_7 = snakehead::Int(-1);
+    }
+    snakehead::print(and_1, and_2, value_5, value_7);
     snakehead::str name = snakehead::str("la") + snakehead::str("bel");
     Base* ok = snakehead::init(snakehead::make<Base>(), 1);
     SNK_CHECK(45);
@@ -184,10 +240,14 @@ void main()
         snakehead::print(tmp_3, tmp_4);
     }
     snakehead::set_field(c, &Base::n, &Base::fields_set_, 0, &Base::fields_order_, 0) = 9;
+    // L56: print(c.n, hasattr(c, "n"))
+    SNK_REQUIRE(snakehead::field_set_ok(c, &Base::fields_set_, 0, "n"), 56);
     snakehead::print(snakehead::get_field(c, &Base::n, &Base::fields_set_, 0, "n"),
                      snakehead::field_is_set(c, &Base::fields_set_, 0));
     snakehead::reflect::setattr(c, name, snakehead::box(snakehead::str("dyn")));
     SNK_CHECK(57);
+    // L58: print(c.label, hasattr(c, "label"))
+    SNK_REQUIRE(snakehead::field_set_ok(c, &Base::fields_set_, 1, "label"), 58);
     snakehead::print(snakehead::get_field(c, &Base::label, &Base::fields_set_, 1, "label"),
                      snakehead::field_is_set(c, &Base::fields_set_, 1));
 }

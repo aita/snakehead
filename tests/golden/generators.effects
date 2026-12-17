@@ -8,7 +8,7 @@ framed: noraise; may allocate: line 43 is a generator, whose call allocates its 
 loud: noraise; may allocate: line 52 is a generator, whose call allocates its frame
 values: noraise; may allocate: line 62 is a generator, whose call allocates its frame
 shifted: noraise; may allocate: line 69 is a generator, whose call allocates its frame
-check: may raise Stop; noalloc
+check: may raise Stop; may allocate: line 77 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
 positives: noraise; may allocate: line 80 is a generator, whose call allocates its frame
 until_zero: noraise; may allocate: line 92 is a generator, whose call allocates its frame
 guarded: noraise; may allocate: line 105 is a generator, whose call allocates its frame

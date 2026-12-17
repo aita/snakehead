@@ -302,15 +302,13 @@ str type_attr_name(const Descriptor* d);
 str type_attr_module(const Descriptor* d);
 str type_repr(const Descriptor* d);
 
-// A failed assert with a message: its AssertionError text, as the str holds it (a NUL is kept).
-// Inline, so that the fault is reported at the assert's line.
-SNAKEHEAD_INLINE void assertion_fault(const str& message)
+// A failed assert with a message: AssertionError(message), the text as the str holds it (a NUL
+// is kept), raised (pending); the assert's statement tests after it. (With no message the compiler
+// raises raise_kind(AssertionError, "").)
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE void raise_assertion(const str& message)
 {
-    fault_message(FaultKind::AssertionError, message.view().data(), message.view().size());
+    raise_kind(FaultKind::AssertionError, message.view().data(), message.view().size());
 }
-// A failed assert with no message. Not inlined, so that the fault is reported at the assert's
-// line; the line number, unused, keeps the C++ compiler from merging two asserts' fault calls.
-SNAKEHEAD_NOINLINE const char* assertion_text(int line);
 
 namespace detail {
 std::int32_t single_code_point(const str& s);   // -1 when len(s) != 1
@@ -321,6 +319,10 @@ bool parse_float(std::string_view text, double& out);
 int parse_int(std::string_view text, std::int64_t& out);
 // int(s, base): as CPython's for a base in 2..36 or 0 (a prefix); 3 for a base it rejects
 int parse_int_base(std::string_view text, int base, std::int64_t& out);
+// int(text, base) of a text the two above found well-formed but past 64 bits (status 2): the big
+// int, or CPython's ValueError past 4300 decimal digits (pending, the result 0). Base 0 reads the
+// prefix, as parse_int_base does.
+SNAKEHEAD_RAISES Int parse_big(std::string_view text, int base);
 }  // namespace detail
 
 // ord(c)
@@ -429,7 +431,12 @@ SNAKEHEAD_INLINE double parse_float(const str& s)
 // with equality.
 inline std::uint64_t hash_key(Int v)
 {
-    auto x = static_cast<std::uint64_t>(v.value());   // splitmix64's finaliser
+    // splitmix64's finaliser, of the value (of a big one, of its hash: equal values, equal keys)
+#if SNAKEHEAD_BIGINT
+    auto x = static_cast<std::uint64_t>(v.is_small() ? v.value() : bigint::hash(v.word()));
+#else
+    auto x = static_cast<std::uint64_t>(v.value());
+#endif
     x = (x ^ (x >> 30)) * 0xbf58476d1ce4e5b9ULL;
     x = (x ^ (x >> 27)) * 0x94d049bb133111ebULL;
     return x ^ (x >> 31);

@@ -1,10 +1,10 @@
-next_value: noraise; noalloc
+next_value: noraise; may allocate: line 39 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
 Machine.__init__: noraise; noalloc
-Machine.step: noraise; may allocate: line 54 allocates a str
+Machine.step: noraise; may allocate: line 53 makes an int that has no range (`self.steps` is a field of plain int), which may be a big int, which allocates
 guard_binds: noraise; noalloc
-evaluated_once: noraise; may allocate: line 79 allocates a str
-run: noraise; noalloc
+evaluated_once: noraise; may allocate: line 73 calls next_value, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 39)
+run: noraise; may allocate: line 91 makes an int that has no range (`x` has no range), which may be a big int, which allocates
 tokens: noraise; may allocate: line 102 is a generator, whose call allocates its frame
 nested: noraise; may allocate: line 120 allocates a str
 level: noraise; noalloc
-main: noraise; may allocate: line 142 calls Machine.step, which allocates a str (line 54)
+main: noraise; may allocate: line 142 calls Machine.step, which makes an int that has no range (`self.steps` is a field of plain int), which may be a big int, which allocates (line 53)

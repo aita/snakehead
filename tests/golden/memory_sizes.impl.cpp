@@ -29,8 +29,8 @@ snakehead::Int small_repeats()
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::list<double> row = snakehead::list<double>{0.5} * 4;
-    return snakehead::len(row) + snakehead::len(snakehead::str("-") * 3) + snakehead::len(2 * snakehead::bytes(std::string_view("ab",
-                                                                                                                                2)));
+    return snakehead::len(row).value() + snakehead::len(snakehead::str("-") * 3).value() + snakehead::len(2 * snakehead::bytes(std::string_view("ab",
+                                                                                                                                                2))).value();
 }
 
 // L16: def show(what: str, e: Exception) -> None:
@@ -293,7 +293,7 @@ void main()
     snakehead::Int small_repeats_1 = ::snk::memory_sizes::small_repeats();
     SNK_CHECK(115);
     snakehead::print(small_repeats_1);
-    snakehead::Int n = std::int64_t{1000000000000000000};
+    std::int64_t n = std::int64_t{1000000000000000000};
     ::snk::memory_sizes::lists(n);
     SNK_CHECK(117);
     ::snk::memory_sizes::strs(std::int64_t{2305843009213693952});

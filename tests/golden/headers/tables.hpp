@@ -11,6 +11,7 @@
 // imports once, a module imported only inside a function at the first call reaching the import).
 #pragma once
 
+#include <cstdint>
 #include <utility>
 
 #include "snakehead/snakehead.hpp"
@@ -64,9 +65,12 @@ void main();
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
+    snakehead::trace(snk_h_tracer, ORIGIN);
     snakehead::trace(snk_h_tracer, NAMES);
+    snakehead::trace(snk_h_tracer, SIZES);
     snakehead::trace(snk_h_tracer, LOOKUP);
     snakehead::trace(snk_h_tracer, _hidden);
+    snakehead::trace(snk_h_tracer, START);
 }
 
 // tables.py's top, which the initialisation runs.

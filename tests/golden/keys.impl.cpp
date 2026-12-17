@@ -83,7 +83,7 @@ void main()
         for (; snk_h_v_a_38_54 < snk_h_v_a_38_54_end_1; snk_h_v_a_38_54++) {
             for (std::int64_t snk_h_v_b_38_54 = 0; snk_h_v_b_38_54 < 2; snk_h_v_b_38_54++) {
                 snk_h_comp_38_54.add(std::tuple<snakehead::Int, snakehead::Int,
-                                     snakehead::Int>{snk_h_v_a_38_54, snk_h_v_b_38_54, snakehead::Int(snk_h_v_a_38_54) + snk_h_v_b_38_54});
+                                     snakehead::Int>{snk_h_v_a_38_54, snk_h_v_b_38_54, snk_h_v_a_38_54 + snk_h_v_b_38_54});
             }
         }
     }
@@ -98,8 +98,7 @@ void main()
                      tri.get(std::tuple<snakehead::Int, double, snakehead::str>{1, 2.5, "y"}, false));
     snakehead::dict<double, snakehead::Int> snk_h_comp_41_9;
     for (std::int64_t snk_h_v_x_41_9 = 0; snk_h_v_x_41_9 < 5; snk_h_v_x_41_9++) {
-        snk_h_comp_41_9.set(snakehead::truediv(snk_h_v_x_41_9, 2),
-                            snakehead::Int(snk_h_v_x_41_9) * snakehead::Int(snk_h_v_x_41_9));
+        snk_h_comp_41_9.set(snakehead::truediv(snk_h_v_x_41_9, 2), snk_h_v_x_41_9 * snk_h_v_x_41_9);
     }
     snakehead::dict<double, snakehead::Int> sq = snk_h_comp_41_9;
     snakehead::print(sq, sq.setdefault(9.5, 0), sq);

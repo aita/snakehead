@@ -351,7 +351,14 @@ and literal loc (c : A.constant) =
   | A.Int s -> (
     match Int64.of_string_opt s with
     | Some n -> mk (Int n) TInt loc
-    | None -> error loc "integer literal beyond 64 bits")
+    | None when !Syntax.Int_mode.bigint -> (
+      (* past 64 bits: exact (CPython's SyntaxError past 4300 decimal digits is the lexer's) *)
+      match Syntax.Bigint.of_literal_opt s with
+      | Some _ when String.length s > 4300 && not (String.length s > 1 && s.[0] = '0') ->
+        error loc "Exceeds the limit (4300 digits) for integer string conversion: value has %d digits; use sys.set_int_max_str_digits() to increase the limit - Consider hexadecimal for huge integer literals to avoid decimal conversion limits." (String.length s)
+      | Some b -> mk (BigInt b) TInt loc
+      | None -> error loc "invalid integer literal")
+    | None -> error loc "integer literal beyond 64 bits (big integers are off: --no-bigint)")
   | A.Float (f, text) -> mk (Float (f, text)) TFloat loc
   | A.Str s -> mk (Str s) TStr loc
   | A.Bytes s -> mk (Bytes s) TBytes loc

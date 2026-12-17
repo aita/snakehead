@@ -128,7 +128,7 @@ void Cube::init_(double side, snakehead::Int depth)
     SNK_ENTER();
     Square::init_(side);
     SNK_CHECK(39);
-    this->depth = depth;
+    this->depth = snakehead::shaded(depth);
 }
 
 void Cube::trace_fields(snakehead::Tracer& t) const
@@ -235,7 +235,7 @@ const snakehead::Descriptor Unit::descriptor{"Unit", nullptr, &Unit::gc_type, "_
 void Tank::init_(snakehead::str name, snakehead::Int armor)
 {
     this->name = snakehead::shaded(name);
-    this->armor = armor;
+    this->armor = snakehead::shaded(armor);
 }
 
 // (the __repr__ @dataclass generates)
@@ -292,8 +292,15 @@ void structural()
         // L80: print(u, type(u).__name__, u == Tank("t", 9), hasattr(u, "LIMIT"), getattr(u, "LIMIT"), getattr(u, "armor", -1))
         snakehead::str snk_h_print_arg1_80_8 = snakehead::type_attr_name(snakehead::type_of(u));
         bool snk_h_print_arg2_80_8 = u->eq_(snakehead::init(tank_obj.make(), "t", 9));
-        snakehead::Int snk_h_print_arg5_80_8 = snakehead::is<Tank>(u) ? snakehead::attr_as<Tank, Unit>(u,
-                                                                                                       "armor")->armor : snakehead::Int(-1);
+        // L80: print(u, type(u).__name__, u == Tank("t", 9), hasattr(u, "LIMIT"), getattr(u, "LIMIT"), getattr(u, "armor", -1))
+        snakehead::Int value_1;
+        if (snakehead::is<Tank>(u)) {
+            SNK_REQUIRE((snakehead::attr_ok<Tank, Unit>(u, "armor")), 80);
+            value_1 = snakehead::narrowed_cast<Tank, Unit>(u)->armor;
+        } else {
+            value_1 = snakehead::Int(-1);
+        }
+        snakehead::Int snk_h_print_arg5_80_8 = value_1;
         snakehead::str snk_h_print_text0_80_8 = u->str_();
         snakehead::print(snk_h_print_text0_80_8, snk_h_print_arg1_80_8, snk_h_print_arg2_80_8, true,
                          Unit::LIMIT, snk_h_print_arg5_80_8);
@@ -365,13 +372,24 @@ double held(Holder* h)
     SNK_FRAME(double);
     SNK_ENTER();
     if (snakehead::is<Square>(h->item)) {
-        return snakehead::narrowed_as<Square, Shape>(h->item, "field 'item' of 'Holder'", "side",
-                                                     false)->side;
+        // L121: return h.item.side
+        SNK_REQUIRE((snakehead::narrowed_ok<Square, Shape>(h->item, "field 'item' of 'Holder'", "side", false)),
+                    121);
+        return snakehead::narrowed_cast<Square, Shape>(h->item)->side;
     }
-    if (snakehead::is<Circle>(h->item) && snakehead::narrowed_as<Circle,
-        Shape>(h->item, "field 'item' of 'Holder'", "r", false)->r > 1.0) {
-        return snakehead::narrowed_as<Circle, Shape>(h->item, "field 'item' of 'Holder'", "r",
-                                                     false)->r;
+    // L122: if isinstance(h.item, Circle) and h.item.r > 1.0:
+    //           return h.item.r
+    bool and_1 = snakehead::is<Circle>(h->item);
+    if (and_1) {
+        SNK_REQUIRE((snakehead::narrowed_ok<Circle, Shape>(h->item, "field 'item' of 'Holder'", "r", false)),
+                    122);
+        and_1 = snakehead::narrowed_cast<Circle, Shape>(h->item)->r > 1.0;
+    }
+    if (and_1) {
+        // L123: return h.item.r
+        SNK_REQUIRE((snakehead::narrowed_ok<Circle, Shape>(h->item, "field 'item' of 'Holder'", "r", false)),
+                    123);
+        return snakehead::narrowed_cast<Circle, Shape>(h->item)->r;
     }
     return -1.0;
 }
@@ -385,11 +403,16 @@ void attributes(Shape* s)
     // L129: print(getattr(s, "area")(), hasattr(s, "r"), getattr(s, "side", 0.0), getattr(s, "name"))
     double result_1 = snakehead::bind_method(s, &Shape::area)();
     SNK_CHECK(129);
-    snakehead::print(result_1, snakehead::is<Circle>(s),
-                     snakehead::is<Square>(s) ? snakehead::attr_as<Square,
-                     Shape>(s, "side")->side : 0.0, s->name);
+    double value_1;
+    if (snakehead::is<Square>(s)) {
+        SNK_REQUIRE((snakehead::attr_ok<Square, Shape>(s, "side")), 129);
+        value_1 = snakehead::narrowed_cast<Square, Shape>(s)->side;
+    } else {
+        value_1 = 0.0;
+    }
+    snakehead::print(result_1, snakehead::is<Circle>(s), value_1, s->name);
     if (snakehead::is<Cube>(s)) {
-        static_cast<Cube*>(s)->depth = static_cast<Cube*>(s)->depth + 1;
+        static_cast<Cube*>(s)->depth = snakehead::shaded(static_cast<Cube*>(s)->depth + 1);
         snakehead::print("depth", static_cast<Cube*>(s)->depth);
     }
 }
@@ -475,7 +498,7 @@ void main()
     snakehead::print(true, snakehead::is<Square>(shapes[2]));
     Point p{1, 2};
     Color c = Color::GREEN;
-    snakehead::Int n = 3;
+    std::int64_t n = 3;
     double f = 2.5;
     bool b = true;
     snakehead::str text = "x";

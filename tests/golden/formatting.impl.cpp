@@ -12,6 +12,7 @@
 // runs that CPython rejects (ValueError).
 module;
 
+#include <cstdint>
 #include <tuple>
 #include <utility>
 #include "snakehead/check.hpp"
@@ -38,10 +39,10 @@ void main()
     static constexpr snakehead::Function fn_{"main", "formatting.py", 15};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::Int n = 1234;
+    std::int64_t n = 1234;
     double f = 1234.5;
-    snakehead::Int w = 12;
-    snakehead::Int p = 2;
+    std::int64_t w = 12;
+    std::int64_t p = 2;
     snakehead::print(snakehead::format("[", snakehead::format_int(n, "08,"), "] [",
                                        snakehead::format_int(n, "09,"), "] [",
                                        snakehead::format_int(n, "010,"), "] [",
@@ -139,7 +140,8 @@ void main()
     SNK_CHECK(29);
     snakehead::str tmp_20 = snakehead::format_float(-0.0, snakehead::format("z", ".", p, "f"));
     SNK_CHECK(29);
-    snakehead::str tmp_21 = snakehead::format_str(snakehead::to_str(n), snakehead::format(">", w));
+    snakehead::str tmp_21 = snakehead::format_str(snakehead::to_str(snakehead::Int(n)),
+                                                  snakehead::format(">", w));
     SNK_CHECK(29);
     snakehead::str tmp_22 = snakehead::format_str(snakehead::repr("q"), snakehead::format(w));
     SNK_CHECK(29);

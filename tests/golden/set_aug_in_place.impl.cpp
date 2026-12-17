@@ -225,8 +225,11 @@ void snk_h_top()
     ::snk::set_aug_in_place::b = bool(::snk::set_aug_in_place::b & false);
     ::snk::set_aug_in_place::n = 12;
     ::snk::set_aug_in_place::n = ::snk::set_aug_in_place::n | snakehead::Int(3);
+    ::snk::set_aug_in_place::n = snakehead::shaded(::snk::set_aug_in_place::n);
     ::snk::set_aug_in_place::n = ::snk::set_aug_in_place::n & snakehead::Int(14);
+    ::snk::set_aug_in_place::n = snakehead::shaded(::snk::set_aug_in_place::n);
     ::snk::set_aug_in_place::n = ::snk::set_aug_in_place::n ^ snakehead::Int(5);
+    ::snk::set_aug_in_place::n = snakehead::shaded(::snk::set_aug_in_place::n);
     snakehead::print(::snk::set_aug_in_place::b, ::snk::set_aug_in_place::n);
     ::snk::set_aug_in_place::local(snakehead::list<snakehead::Int>{1, 2, 3});
     SNK_CHECK(94);

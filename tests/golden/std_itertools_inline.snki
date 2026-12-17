@@ -1,7 +1,7 @@
 snakehead-interface 1
 module std_itertools_inline (std_itertools_inline.py)
 imports itertools
-def add(a: int, b: int) -> int: may raise RecursionError; noalloc
+def add(a: int, b: int) -> int: may raise RecursionError; may allocate
 def label(n: int, s: str) -> str: may raise MemoryError, OverflowError, RecursionError; may allocate
 def main() -> None: may raise TypeError, IndexError, ValueError, KeyboardInterrupt, RecursionError, MemoryError, OverflowError, StopIteration; may allocate
 def $init() -> None: may raise TypeError, IndexError, ValueError, KeyboardInterrupt, RecursionError, MemoryError, OverflowError, StopIteration; may allocate

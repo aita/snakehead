@@ -21,7 +21,7 @@ namespace snk::future_annotations {
 // (the __init__ @dataclass generates)
 void Node::init_(snakehead::Int value, Tree* tree, snakehead::list<Node*> children)
 {
-    this->value = value;
+    this->value = snakehead::shaded(value);
     this->tree = tree;
     this->children = snakehead::shaded(children);
 }
@@ -111,12 +111,14 @@ bool Node_walk::snk_h_step(Node*& out)
                 state = -1;
                 return snakehead::raised_out(this);
             }
-            n = todo.pop(0);
+            // L28: n = todo.pop(0)
+            tmp_1 = todo.pop(0);
             if (snakehead::raised()) {
                 snakehead::tb_here(&fn_, 28);
                 state = -1;
                 return snakehead::raised_out(this);
             }
+            n = tmp_1;
             todo = n->children + todo;
             // L30: yield n
             out = n;
@@ -163,6 +165,7 @@ void Node_walk::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->self);
     snakehead::trace(t, this->todo);
     snakehead::trace(t, this->n);
+    snakehead::trace(t, this->tmp_1);
 }
 
 const snakehead::GcType Node_walk::gc_type{sizeof(Node_walk), &snakehead::trace_object<Node_walk>,
@@ -180,7 +183,9 @@ Node* Node::add(snakehead::Int value)
     Node* child = snakehead::init(snakehead::make<Node>(), value, tree, snakehead::list<Node*>());
     children.append(child);
     if (tree != nullptr) {
-        snakehead::not_none_attr(tree, "grew")->grew();
+        // L22: self.tree.grew()
+        SNK_REQUIRE(snakehead::not_none_attr_ok(tree, "grew"), 22);
+        snakehead::not_none(tree)->grew();
         SNK_CHECK(22);
     }
     return child;

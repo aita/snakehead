@@ -39,6 +39,8 @@ snakehead::str Maybe::describe()
     static constexpr snakehead::Function fn_{"describe", "skipped.py", 15};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
+    // L16: return "maybe " + str(self.n)
+    SNK_REQUIRE(snakehead::field_set_ok(this, &::snk::parts::Part::fields_set_, 0, "n"), 16);
     return "maybe " + snakehead::to_str(snakehead::get_field(this, &::snk::parts::Part::n,
                                                              &::snk::parts::Part::fields_set_, 0,
                                                              "n"));
@@ -115,6 +117,8 @@ void main()
     snakehead::print(show_3);
     Own* o = snakehead::init(own_obj.make());
     SNK_CHECK(31);
+    // L32: print(o.n)
+    SNK_REQUIRE(snakehead::field_set_ok(o, &::snk::parts::Part::fields_set_, 0, "n"), 32);
     snakehead::print(snakehead::get_field(o, &::snk::parts::Part::n,
                                           &::snk::parts::Part::fields_set_, 0, "n"));
     // L33: print(show(o))

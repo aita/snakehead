@@ -15,7 +15,7 @@ total_area: noraise; noalloc
 spread: noraise; noalloc
 [inventory.py]
 Stock.__init__: noraise; noalloc
-Stock.take: may raise StockError; noalloc
+Stock.take: may raise StockError; may allocate: line 37 makes an int that has no range (`self.count` is a field of plain int), which may be a big int, which allocates
 counts: noraise; may allocate: line 41 is a generator, whose call allocates its frame
 guarded: noraise; may allocate: line 46 is a generator, whose call allocates its frame
 pick: may raise IndexError, ZeroDivisionError; noalloc
@@ -25,6 +25,6 @@ Kind_label: noraise; may allocate: line 17 allocates a str
 Circle.__init__: noraise; noalloc
 Circle.area: noraise; noalloc
 capped: noraise; noalloc
-take_all: noraise; noalloc
-main: may raise ValueError, IndexError, ZeroDivisionError, StockError; may allocate: line 48 allocates a Square object (it escapes: stored in a literal at line 48)
-guarded: noraise; may allocate: line 69 is a generator, whose call allocates its frame
+take_all: noraise; may allocate: line 40 calls Stock.take, which makes an int that has no range (`self.count` is a field of plain int), which may be a big int, which allocates (line 37)
+main: may raise ValueError, IndexError, ZeroDivisionError, StockError; may allocate: line 50 allocates a Square object (it escapes: stored in a literal at line 50)
+guarded: noraise; may allocate: line 71 is a generator, whose call allocates its frame

@@ -1,8 +1,8 @@
 snakehead-sourcemap 1
 file features_match_aliases.cppm features_match_aliases.py
-96 16 class Point(NamedTuple):
-110 22 class Circle:
-124 28 class Rect:
+89 16 class Point(NamedTuple):
+103 22 class Circle:
+117 28 class Rect:
 file features_match_aliases.impl.cpp features_match_aliases.py
 76 38 def classify(n: int) -> str:
 81 40 case 0:

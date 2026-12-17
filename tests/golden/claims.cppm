@@ -6,7 +6,9 @@
 //
 // The claims @noalloc and @noraise (SPEC.md 4.5), and typing's @final and @override.
 // @noalloc code allocates nothing on the paths that do not raise: an operation that
-// raises is allowed, and the last call indexes past the end of a list (IndexError).
+// raises is allowed, and the last call indexes past the end of a list (IndexError). An int
+// operation is allowed where its range is inside the small range (docs/design/integers.md 2.7):
+// a plain int's sum may be a big int, which allocates.
 // @noraise code lets no exception out but RecursionError: what may raise is caught.
 module;
 
@@ -19,23 +21,23 @@ import snakehead;
 
 export namespace snk::claims {
 
-// L11: @dataclass(frozen=True)
-// L12: class Vec:
+// L13: @dataclass(frozen=True)
+// L14: class Vec:
 struct Vec {
     static const snakehead::Descriptor descriptor;
     double x;
     double y;
 
-    // L16: def __add__(self, other: "Vec") -> "Vec":
+    // L18: def __add__(self, other: "Vec") -> "Vec":
     Vec operator+(const Vec& other) const;
 
-    // L19: def scaled(self, k: float) -> "Vec":
+    // L21: def scaled(self, k: float) -> "Vec":
     Vec scaled(double k) const;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L23: class Body:
+// L25: class Body:
 struct Body : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
@@ -43,64 +45,63 @@ struct Body : snakehead::Object {
     Vec vel{};
     snakehead::Int steps{};
 
-    // L24: def __init__(self, pos: Vec, vel: Vec) -> None:
+    // L26: def __init__(self, pos: Vec, vel: Vec) -> None:
     void init_(const Vec& pos, const Vec& vel);
 
-    // L29: @noalloc
-    // L30: @noraise
-    // L31: def step(self, dt: float) -> None:
+    // L31: @noalloc
+    // L32: @noraise
+    // L33: def step(self, dt: float) -> None:
     void step(double dt);
 
-    // L36: def speed(self) -> float:
+    // L40: def speed(self) -> float:
     double speed();
 
-    // L39: def label(self) -> str:
+    // L43: def label(self) -> str:
     virtual snakehead::str label();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L43: @final
-// L44: class Rock(Body):
+// L47: @final
+// L48: class Rock(Body):
 struct Rock : Body {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
-    // L46: def label(self) -> str:
+    // L50: def label(self) -> str:
     snakehead::str label() override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L50: @noraise
-// L51: @noalloc
-// L52: def clamp(v: float, lo: float, hi: float) -> float:
+// L54: @noraise
+// L55: @noalloc
+// L56: def clamp(v: float, lo: float, hi: float) -> float:
 double clamp(double v, double lo, double hi);
 
-// L60: @noalloc
-// L61: def total(xs: list[int], n: int) -> int:
-snakehead::Int total(snakehead::list<snakehead::Int> xs, snakehead::Int n);
+// L64: @noalloc
+// L65: def peak(xs: list[int], n: int) -> int:
+snakehead::Int peak(snakehead::list<snakehead::Int> xs, snakehead::Int n);
 
-// L68: @noalloc
-// L69: @noraise
-// L70: def fib(n: int) -> int:
+// L72: @noraise
+// L73: def fib(n: int) -> int:
 snakehead::Int fib(snakehead::Int n);
 
-// L76: @noalloc
-// L77: def count_in(d: dict[str, int], keys: list[str]) -> int:
+// L79: @noalloc
+// L80: def count_in(d: dict[str, int], keys: list[str]) -> int:
 snakehead::Int count_in(snakehead::dict<snakehead::str, snakehead::Int> d,
                         snakehead::list<snakehead::str> keys);
 
-// L86: @noraise
-// L87: def count_safe(d: dict[str, int], keys: list[str]) -> int:
+// L89: @noraise
+// L90: def count_safe(d: dict[str, int], keys: list[str]) -> int:
 snakehead::Int count_safe(snakehead::dict<snakehead::str, snakehead::Int> d,
                           snakehead::list<snakehead::str> keys);
 
-// L97: @noraise
-// L98: def at(xs: list[int], i: int) -> int:
+// L100: @noraise
+// L101: def at(xs: list[int], i: int) -> int:
 snakehead::Int at(snakehead::list<snakehead::Int> xs, snakehead::Int i);
 
-// L105: def main() -> None:
+// L108: def main() -> None:
 void main();
 
 }  // namespace snk::claims

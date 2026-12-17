@@ -341,7 +341,7 @@ bool gen_continue::snk_h_step(snakehead::Int& out)
             if (continuing)
                 continue;
             // L41: yield i * 10
-            out = snakehead::Int(i) * 10;
+            out = i * 10;
             state = 2;
             return true;
         case 2:;
@@ -705,7 +705,7 @@ bool gen_with_continue::snk_h_step(snakehead::Int& out)
             if (continuing)
                 continue;
             // L128: yield i * 100
-            out = snakehead::Int(i) * 100;
+            out = i * 100;
             state = 2;
             return true;
         case 2:;
@@ -838,7 +838,7 @@ snakehead::Int loop_break()
     static constexpr snakehead::Function fn_{"loop_break", "jump_cancelled.py", 57};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    snakehead::Int n = 0;
+    std::int64_t n = 0;
     for (std::int64_t i = 0; i < 3; i++) {
         bool breaking = false;
         SNK_SAFEPOINT(59);
@@ -923,7 +923,7 @@ snakehead::Int with_break()
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::stack<Swallow> swallow_obj;
-    snakehead::Int n = 0;
+    std::int64_t n = 0;
     for (std::int64_t i = 0; i < 3; i++) {
         bool breaking = false;
         SNK_SAFEPOINT(96);

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: MIT -->
+<!-- Visual Studio's view of snakehead::Int, the word of docs/design/integers.md section 1: a small
+     int is held as twice its value, False and True as 3 and 7, a big one as the address of its
+     bigint::Big plus one (sign and count in Big::size, 30-bit digits after it, least significant
+     first). Add it to a project, or put it in %USERPROFILE%\Documents\Visual Studio 20xx\Visualizers. -->
+<AutoVisualizer xmlns="http://schemas.microsoft.com/vstudio/debugger/natvis/2010">
+  <Type Name="snakehead::Int">
+    <DisplayString Condition="(w_ &amp; 1) == 0">{w_ &gt;&gt; 1}</DisplayString>
+    <DisplayString Condition="w_ == 3">False</DisplayString>
+    <DisplayString Condition="w_ == 7">True</DisplayString>
+    <DisplayString Condition="((snakehead::bigint::Big*)(w_ - 1))-&gt;size &lt; 0">big int: negative, {-((snakehead::bigint::Big*)(w_ - 1))-&gt;size} digits of 30 bits</DisplayString>
+    <DisplayString>big int: {((snakehead::bigint::Big*)(w_ - 1))-&gt;size} digits of 30 bits</DisplayString>
+    <Expand>
+      <ArrayItems Condition="(w_ &amp; 3) == 1">
+        <Size>((snakehead::bigint::Big*)(w_ - 1))-&gt;size &lt; 0 ? -((snakehead::bigint::Big*)(w_ - 1))-&gt;size : ((snakehead::bigint::Big*)(w_ - 1))-&gt;size</Size>
+        <ValuePointer>(unsigned int*)((snakehead::bigint::Big*)(w_ - 1) + 1)</ValuePointer>
+      </ArrayItems>
+    </Expand>
+  </Type>
+</AutoVisualizer>

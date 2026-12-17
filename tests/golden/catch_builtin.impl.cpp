@@ -131,7 +131,11 @@ snakehead::Int divide(snakehead::Int a, snakehead::Int b)
     snakehead::Int result = 0;
     snakehead::try_(
         [&] {
-            result = snakehead::floordiv(a, b);
+            SNK_FRAME(void);
+            // L48: return a // b
+            snakehead::Int floordiv_1{};
+            SNK_REQUIRE(snakehead::floordiv(a, b, floordiv_1), 48);
+            result = floordiv_1;
         },
         snakehead::quiet(snakehead::except<snakehead::ArithmeticError>([&](snakehead::ArithmeticError*) {
             snakehead::print("arithmetic");
@@ -359,7 +363,7 @@ snakehead::str asserts(snakehead::Int n)
         [&] {
             SNK_FRAME(void);
             if (!(n > 0)) {
-                snakehead::assertion_fault(snakehead::str("must be positive"));
+                snakehead::raise_assertion(snakehead::str("must be positive"));
                 SNK_CHECK(126);
             }
             result = "ok";

@@ -8,7 +8,7 @@ repeat: noraise; may allocate: line 51 allocates a list
 ends: may raise IndexError; may allocate: line 58 allocates a list
 reversed_copy: may raise IndexError; may allocate: line 62 allocates a list
 main: may raise IndexError, ValueError, KeyError; may allocate: line 71 allocates a list
-lambda (line 73): noraise; noalloc
+lambda (line 73): noraise; may allocate: line 73 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
 lambda (line 73): noraise; may allocate: line 73 allocates a str
 lambda (line 74): noraise; noalloc
 lambda (line 76): noraise; noalloc

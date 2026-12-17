@@ -346,4 +346,77 @@ Int hash_str(const str& s)
     return finish(static_cast<std::int64_t>(siphash13(0, 0, bytes.data(), bytes.size())));
 }
 
+#if SNAKEHEAD_BIGINT
+namespace detail {
+
+namespace {
+
+[[noreturn]] void range_past_64()
+{
+    fault(FaultKind::OverflowError, "a range() whose values pass 64 bits, in a for loop whose counter is a 64-bit integer");
+}
+
+}  // namespace
+
+void range_bounds_big(Int from, Int to, std::int64_t step, std::int64_t& a, std::int64_t& b, Int* base)
+{
+    const bool empty = step > 0 ? !(from < to) : !(to < from);
+    if (empty) {
+        a = b = 0;
+        return;
+    }
+    const std::int64_t edge = step > 0 ? INT64_MAX : INT64_MIN;
+    std::int64_t f = 0, t = 0;
+    if (bigint::to_i64(from.word(), f)) {
+        if (bigint::to_i64(to.word(), t)) {
+            a = f;
+            b = t;
+            return;
+        }
+        // the stop past 64 bits: cut to the edge, where the counter cannot get in practice
+        const std::uint64_t room = step > 0 ? static_cast<std::uint64_t>(INT64_MAX) - static_cast<std::uint64_t>(f)
+                                            : static_cast<std::uint64_t>(f) - static_cast<std::uint64_t>(INT64_MIN);
+        const std::uint64_t mag = step > 0 ? static_cast<std::uint64_t>(step) : std::uint64_t(0) - static_cast<std::uint64_t>(step);
+        if (room / mag >= (std::uint64_t{1} << 50)) {
+            a = f;
+            b = edge;
+            return;
+        }
+    }
+    // values past 64 bits: counted from the start, as the base
+    if (base == nullptr)
+        range_past_64();
+    const Int s(step);
+    const Int count = step > 0 ? floordiv(to - from + s - Int(1), s) : floordiv(from - to - s - Int(1), -s);
+    const Int end = count * s;
+    *base = from;
+    a = 0;
+    if (!bigint::to_i64(end.word(), b))
+        b = edge;
+}
+
+void range_reversed_big(Int start, Int stop, Int step, std::int64_t& last, std::uint64_t& count)
+{
+    const bool up = step > Int(0);
+    if (up ? !(start < stop) : !(stop < start)) {
+        last = 0;
+        count = 0;
+        return;
+    }
+    // the last value: start + (|stop - start| - 1) // |step| * step, exactly
+    const Int span = up ? stop - start : start - stop;
+    const Int mag = up ? step : -step;
+    const Int k = floordiv(span - Int(1), mag);
+    const Int l = start + k * step;
+    std::int64_t s64 = 0, l64 = 0;
+    std::uint64_t n = 0;
+    if (!bigint::to_i64(start.word(), s64) || !bigint::to_i64(l.word(), l64) || !bigint::to_u64((k + Int(1)).word(), n))
+        range_past_64();
+    last = l64;
+    count = n;
+}
+
+}  // namespace detail
+#endif
+
 }  // namespace snakehead
