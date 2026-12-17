@@ -393,7 +393,12 @@ let ctor_call ?(boxed = []) fx (c : cls) (site : int) (cargs : C.expr list) =
   let n = match c.chost with Some q -> q | None -> cls_cpp c in
   (* made in two phases: allocated, then its init_ (the caller checks raised() after) *)
   let two_phase = init_two_phase c in
-  let cargs, wrap = if two_phase then ([], fun made -> C.Call (C.Id "snakehead::init", made :: cargs)) else (cargs, fun made -> made) in
+  (* an __init__ that may allocate reaches safe points (SPEC.md 10, 0.2) while only init's
+     frame holds the new object, which it returns: snakehead::init_rooted keeps it in a slot *)
+  let init_fn =
+    let allocates = match init_source c with `Own m -> m.munsafe <> None | `Gen _ -> true | `None -> false in
+    if Shadow.enabled () && allocates then "snakehead::init_rooted" else "snakehead::init" in
+  let cargs, wrap = if two_phase then ([], fun made -> C.Call (C.Id init_fn, made :: cargs)) else (cargs, fun made -> made) in
   (* a program's exception class keeps its positional arguments as args, set before its __init__ *)
   let wrap = if boxed = [] then wrap else fun made -> wrap (C.Call (C.Id "snakehead::exception_new", made :: boxed)) in
   if c.value then begin

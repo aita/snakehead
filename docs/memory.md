@@ -341,7 +341,8 @@ WebAssembly alone, since the object model would change with it.
 #### The shadow stack (Snakehead 0.2, being built)
 
 SPEC.md 10 puts collection while compiled code runs in Snakehead 0.2, with the frames measured
-above. Built so far, still behind `SNAKEHEAD_SHADOW_STACK` (`live`, which `ctx` now names too):
+above. Built so far (steps 1 and 2 of its order), still behind `SNAKEHEAD_SHADOW_STACK` (`live`,
+which `ctx` now names too):
 
 - **Typed slots** (`runtime/include/snakehead/gc/shadow.hpp`). `SNK_ROOTS(context, T0, T1, ...)`
   declares a frame whose slot k holds a local of C++ type Tk, as its bytes: a reference is one
@@ -349,7 +350,9 @@ above. Built so far, still behind `SNAKEHEAD_SHADOW_STACK` (`live`, which `ctx` 
   constructed (a `list` made by its default constructor would allocate). The compiler spells
   each slot's type from the local's declaration, `decltype(p)` for a parameter and
   `decltype(this)`; a local declared `auto`, or a name declared with two types, has an `Erased`
-  slot (up to 24 bytes and the function that traces them). `root<k>(frame, x)` stores x.
+  slot (up to 24 bytes and the function that traces them; 64 for a value the pass bound itself,
+  below). `root<k>(frame, x)` stores x. The macro is also in `check.hpp`, which a module of the
+  module form then includes, as a macro does not cross a module boundary.
 - **Objects in their function's frame** (`snakehead::stack<T>`, 5.1): the storage is a slot from
   its declaration, whatever the liveness of the pointers to it, and the declaration clears its
   type, so a collection before `make()` traces nothing there; then the object's fields are
@@ -357,18 +360,87 @@ above. Built so far, still behind `SNAKEHEAD_SHADOW_STACK` (`live`, which `ctx` 
 - **The roots.** `core.cpp` registers `snakehead::shadow::trace_frames`, which traces every frame
   of the collecting thread's list. A job's heap traces only the frames above the job's start
   (`JobState::shadow_base`): below it, on the caller's thread, they are the caller's heap's.
-- **Cost** (`bench/shadow_stack/measure.py`, live against off): bintrees +5.0% instructions,
-  +3.7% time (noise about 1%); words +0.2%, interp +0.6% instructions, time within noise:
-  typed slots cost what the untyped frames measured above cost.
+- **Safe points** (`compiler/lib/lower/shadow.ml`, `with_safe_points`): `snakehead::shadow::
+  safe_point()` after each statement whose own expressions call something, at every level of a
+  function that may allocate, after the tests that follow the call (an exception the call left
+  pending is tested first), none after a return or a raise. They are put in before the liveness,
+  which counts each as a call, so a reference live across one is in a slot. A safe point is two
+  loads and a compare: `snakehead::gc::step_wanted()`, the bytes allocated against the mark
+  `collect_step()` set (`State::step_at`: 64 KiB on while a mark, a sweep or the walk is under
+  way, otherwise the allocation that makes a mark due). When it answers true, `shadow::step()`
+  (`core.cpp`) takes the step if every frame under way is rooted: the unrooted frames are those
+  up to the program's main entry (`Context::rooted_depth`, which `enter_as` sets for
+  `RecoveryRole::main` and puts back after it). Under a host's entry, or outside any entry, it
+  does nothing. It closes no dropped generator and calls no low-memory callback, which run
+  script or host code: those wait for an idle point or the program's end.
+- **A mark ends.** A step traces about one object per 16 bytes allocated since the last; a
+  program that allocates at every statement (bintrees) makes new grey objects and barrier
+  entries faster than that, and the first mark never ended (one collection in 540 MB). The
+  budget now doubles every 16 steps of one mark (`Records::mark_steps`), up to the whole heap at
+  once: bintrees at depth 17 finishes 18 marks and peaks at 77 MB instead of 941 MB.
+- **Where the frames hold what C++ alone held.** The pass also stores a slot where a local
+  changes without an assignment the pass sees: a local declared with no initialiser (a default
+  `list` is a new one; a raw pointer is left null), one passed by name to a call that may write
+  it (a generator's `next(out)`: stored again after the call, at a loop's head and after it), a
+  compound assignment (`s += t` makes a new `str`). A range-for over an expression that makes
+  the range, a `with` whose manager a call makes, and a structured binding's whole are bound to
+  a local of the pass's own first (`snk_held_N`), which always has a slot. A name an except
+  clause's or a with's lambda binds shadows the local of the same name inside it.
+- **The runtime's calls into script code** (`snakehead::Unrooted`, `errors.hpp`): a frame that
+  runs script code while it holds references in no root counts as an unrooted frame while it
+  lives, so the safe points under it do nothing; a jump past it puts the count back, as for a
+  host entry. On: `sort(key=)`, `sorted(key=)`, `min`/`max(key=)`, the iterators of `map`,
+  `zip` and `filter`, a generator's close and `yield from`'s close, a cleanup or an except
+  clause run while an outer handled exception is set aside, `__exit__` with an exception; and,
+  written by the compiler, a generator's resumption (its body has no frame yet) and a method the
+  runtime calls by name that may allocate (`__eq__`, `__hash__`, `__repr__`, `__str__`,
+  `__format__`, `__lt__`, the arithmetic operators, `__enter__`, `__exit__`). A generator now
+  traces `caller_exc_`, the caller's handled exception, which nothing else holds while it runs.
+  `snakehead::init_rooted` keeps a new object in a slot while an `__init__` that may allocate
+  runs (only `init`'s frame holds it, and returns it).
+- **The stress mode**: `SNAKEHEAD_GC_STRESS` makes a safe point take a whole collection, at every
+  one while less than 4 MiB is live and, past that, once a quarter of what is live was allocated
+  since the last (a program that builds a chain of a million objects stays linear); the
+  default profile poisons freed cells. `tests/corpus_test.py --stress` and
+  `tests/expect_test.py --stress` build with it and `SNAKEHEAD_SHADOW_STACK=live`. What it found,
+  in this order, and what fixed each: the locals above (a default `list`, a generator's `out`,
+  `+=`), a range-for over a list display, a structured binding's tuple (`auto [a, b] = f()`), a
+  new object during its `__init__`, an except clause's name shadowing a local of another type
+  (a compile error). The corpus, the cases and the modules then gave CPython's results.
 - **Tested** by `tests/runtime/shadow_frames.cpp`: each kind of slot alone keeps an 800 KB list
-  across a whole collection, and the list goes once the frame has returned; with the tracer
-  not registered, every check fails.
+  across a whole collection, and the list goes once the frame has returned; inside the main
+  entry, safe points' steps finish marks that keep what a slot holds and free it after; under
+  `Unrooted`, a host entry or outside any entry they do nothing. With the tracer not
+  registered every slot check fails, and without the slot's store the safe point's does.
+- **Cost** (`bench/shadow_stack/measure.py`, `live` against `off`, clang 18, release, time the
+  median of 7 runs; noise here is several per cent). Since the safe points, `live` collects while
+  the program runs and `off` never does, so the time and the instructions include the
+  collector's work, and the peak resident memory shows what it frees:
 
-Not built yet: the safe points inside compiled code (no collection runs while a compiled frame
-is live, so nothing reads the frames in a program yet), the runtime's calls into script code,
-the stress mode, and what it finds (a reference held only in a C++ expression across a call, a
-compound assignment, a structured binding, a generator's body, the module form, where
-`SNK_ROOTS` is a macro).
+  | program | instructions | time | peak, off → live |
+  |---|---|---|---|
+  | aobench | +0.3% | −3.2% | 12 → 12 MB |
+  | nbody | +0.8% | −0.4% | 12 → 12 MB |
+  | bintrees | +74.9% | +16.6% | 2141 → 204 MB |
+  | pixels | +10.5% | −20.7% | 1472 → 222 MB |
+  | words | +9.0% | +4.5% | 429 → 429 MB |
+  | interp | +12.2% | −35.9% | 1957 → 12 MB |
+
+  A program that makes garbage runs in a small heap, and where it reuses that heap's cells it is
+  faster than one that keeps taking new pages (interp, pixels). bintrees pays for its marks of
+  the long-lived tree, and for the frames and safe points themselves: a build whose safe points
+  never take a step counts +18% instructions at depth 14 against `off` (444 M), and
+  about +6% time at depth 18. Fewer safe points (none after a call of compiled code, whose own
+  safe points ran; one at a loop's back edge) are step 4's.
+
+Not built yet (step 3, the gaps, and step 4): a generator's body has no frame (it runs as an
+unrooted frame); an except clause's body, a cleanup and `__exit__` with an outer handled
+exception run unrooted too, where a frame could keep that exception instead; a with's `as`
+value is in no slot of its own; a reference that lives only in a C++ expression across a call
+(an argument made by one call while another runs, `g(f(), h())`) is found only where the stress
+mode reaches it; jobs' heaps collect only at their seal (their entries are not the main one);
+the stress mode in the module form, under GCC and on WebAssembly; on by default, with the
+benchmarks against Snakehead 0.1.
 
 ## Objects in their function's frame (escape analysis)
 

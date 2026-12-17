@@ -951,3 +951,70 @@ TEST(gc_churn)
     CHECK_EQ(snakehead::gc::stats().live_objects, base);
     CHECK_EQ(finalized, made);
 }
+
+/* step_wanted() (a safe point's question, Snakehead SPEC.md 10, 0.2): true before the first
+ * step; after a step with nothing to do, false until as much was allocated as makes a mark due
+ * (at least 1 MiB); while a cycle is under way (here its sweep: the mark of so small a heap ends
+ * in the step that starts it), true again 64 KiB on. */
+TEST(gc_step_wanted_paces_safe_points)
+{
+    snakehead::gc::Heap heap;
+    snakehead::gc::Heap::Scope here(heap);
+    Holder keep;
+    CHECK(snakehead::gc::step_wanted());
+    CHECK(snakehead::gc::collect_step() == Status::ok);
+    finish_cycle();
+    CHECK(snakehead::gc::collect_step() == Status::ok);
+    CHECK(!snakehead::gc::step_wanted());
+    const std::uint64_t start = snakehead::gc::allocated_bytes();
+    while (!snakehead::gc::step_wanted())
+        keep.node = make<Node>();
+    const std::uint64_t until_due = snakehead::gc::allocated_bytes() - start;
+    CHECK(until_due >= (std::uint64_t{1} << 20) - 64 && until_due <= (std::uint64_t{1} << 20) + 64);
+    CHECK(snakehead::gc::collect_step() == Status::ok);
+    CHECK(snakehead::gc::marking() || snakehead::gc::sweeping());
+    CHECK(!snakehead::gc::step_wanted());
+    const std::uint64_t marked_at = snakehead::gc::allocated_bytes();
+    while (!snakehead::gc::step_wanted())
+        keep.node = make<Node>();
+    const std::uint64_t until_step = snakehead::gc::allocated_bytes() - marked_at;
+    CHECK(until_step >= 64 * 1024 && until_step <= 64 * 1024 + 64);
+    finish_cycle();
+}
+
+/* A mark ends while the program allocates, between its steps, more than a step traces: each new
+ * object is grey and each link of it logged. Every object here stays reached (a chain a root
+ * holds), as in a program that builds a tree; the budget's doubling ends the mark. */
+TEST(gc_a_mark_ends_while_allocation_outruns_its_steps)
+{
+    snakehead::gc::Heap heap;
+    snakehead::gc::Heap::Scope here(heap);
+    Holder keep;
+    /* a chain first, of a little over 1 MiB, with a step every 1000 links: the one that starts
+     * the mark has a small budget, and the mark goes on */
+    for (int i = 0; i < 40000 && !snakehead::gc::marking(); ++i) {
+        Node *n = make<Node>();
+        n->left = keep.node;
+        keep.node = n;
+        if (i % 1000 == 999)
+            CHECK(snakehead::gc::collect_step() == Status::ok);
+    }
+    CHECK(snakehead::gc::marking());
+    int steps = 0;
+    while (snakehead::gc::marking() && steps < 4000) {
+        /* 128 KiB of new links between two steps: more than a step's budget (one object per 16
+         * bytes) traces of them and of what they log */
+        const std::uint64_t until = snakehead::gc::allocated_bytes() + 128 * 1024;
+        while (snakehead::gc::allocated_bytes() < until) {
+            Node *n = make<Node>();
+            n->left = keep.node;
+            n->right = keep.node;
+            keep.node = n;
+        }
+        CHECK(snakehead::gc::collect_step() == Status::ok);
+        ++steps;
+    }
+    CHECK(!snakehead::gc::marking());
+    CHECK(steps < 400);
+    finish_cycle();
+}

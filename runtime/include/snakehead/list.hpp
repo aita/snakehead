@@ -375,6 +375,8 @@ public:
     void sort_by(F key, bool descending = false) const
     {
         moving();
+        // the elements and their keys are in this frame's blocks only while the keys run
+        const Unrooted held;
         if (const char* error = sort_keyed_(key, descending)) [[unlikely]]
             fault(FaultKind::ValueError, error);
     }
@@ -648,6 +650,7 @@ list<double> list_as_floats(const list<T>& xs)
 template <class T, class F>
 T list_min_by_(const list<T>& xs, F key)
 {
+    const Unrooted held;   // (best and its key are in no root while the next key runs)
     T best = xs.unchecked(0);
     auto best_key = key(best);
     if (raised()) [[unlikely]]
@@ -667,6 +670,7 @@ T list_min_by_(const list<T>& xs, F key)
 template <class T, class F>
 T list_max_by_(const list<T>& xs, F key)
 {
+    const Unrooted held;   // (best and its key are in no root while the next key runs)
     T best = xs.unchecked(0);
     auto best_key = key(best);
     if (raised()) [[unlikely]]
@@ -723,6 +727,7 @@ T list_max_or(const list<T>& xs, std::type_identity_t<T> fallback)
 template <class F, class T, class... Ts>
 T min_by(F key, T first, Ts... rest)
 {
+    const Unrooted held;
     T best = first;
     auto best_key = key(best);
     if (raised()) [[unlikely]]
@@ -743,6 +748,7 @@ T min_by(F key, T first, Ts... rest)
 template <class F, class T, class... Ts>
 T max_by(F key, T first, Ts... rest)
 {
+    const Unrooted held;
     T best = first;
     auto best_key = key(best);
     if (raised()) [[unlikely]]

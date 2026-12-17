@@ -279,6 +279,8 @@ let template_prefix (f : func) = template_head f.fast.type_params
 let shadow_frame ?(this = false) ~allocates ~enter (params : param list) body =
   if not (Shadow.enabled ()) then body
   else
+    (* SNK_ROOTS is a macro of snakehead/check.hpp too, which a module then includes *)
+    let () = uses_tests := true in
     let ps = List.filter_map (fun (p : param) ->
         if holds_references p.pty && not p.pvar.boxed then Some (p.pvar.cname_, "decltype(" ^ p.pvar.cname_ ^ ")") else None) params in
     Shadow.frame ~allocates ~enter ~params:((if this then [ ("this", "decltype(this)") ] else []) @ ps) body
@@ -539,6 +541,9 @@ let lower_generator ?(deferred = false) ?(specialise : string list option = None
                       C.s (C.Return (Some (C.Id "false"))) ], []));
          C.s (C.Decl ("snakehead::activation", "depth_", C.NoInit)) ]
      else [])
+    (* the body is not rooted yet (no frame of its own): what it calls collects nothing while
+       it runs, as a frame of the runtime that called it may hold what it made (list(g)) *)
+    @ (if Shadow.enabled () then [ C.s (C.Decl ("snakehead::Unrooted", "unrooted_", C.NoInit)) ] else [])
     @ [ C.s (C.ExprS (C.Call (C.Id "snakehead::resuming", [ C.Id "this" ])));
         C.s (C.Return (Some (C.Call (C.Id "snakehead::suspending", [ C.Id "this"; C.Call (C.Id step, [ C.Id "out" ]) ])))) ] in
   let next_fn = { C.comment = [ "next() without the running link: for a loop over the generator call, which nothing else holds." ];
@@ -669,6 +674,11 @@ let lower_method_one ?(out_of_line = false) (m : module_) src (c : cls) (me : me
   let body =
     if is_exit && me.msig.ret = TNone then body @ [ C.s (C.Return (Some (C.Id "false"))) ] else body in
   let body = shadow_frame ~this:(not c.value) ~allocates:(me.munsafe <> None) ~enter:(Semantic.Effects.counts_meth me) (if is_exit then [] else me.msig.params) body in
+  (* a method the runtime calls (dict keys, printing, a with statement) runs as an unrooted
+     frame: the runtime's frame under it may hold references in no root (SPEC.md 10, 0.2) *)
+  let body =
+    if Shadow.enabled () && me.munsafe <> None && (runtime_called me || is_exit || me.mname = "__enter__")
+    then C.s (C.Decl ("snakehead::Unrooted", "unrooted_", C.NoInit)) :: body else body in
   let body = with_frame ~enter:(Semantic.Effects.counts_meth me) ~poll:(Semantic.Effects.polls_at_entry_meth me) ~onward:(runtime_called me) ~hidden:(Semantic.Decl.trampoline_of_name me.mname) m ~name:me.mname ~line:me.mloc.line ~ret body in
   let f = { C.comment = header_comment src ~decorators:(claim_locs me.mnoalloc me.mnoraise) me.mloc @ doc_comment me.mdoc; ret; name = method_cpp_name me;
              params; qual = (if c.value then " const" else if overrides_host c me then " override" else ""); inits = []; body;

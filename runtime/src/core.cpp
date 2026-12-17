@@ -160,6 +160,35 @@ void detail::check_store_entry()
 }
 #endif
 
+// A safe point's step (snakehead/gc/shadow.hpp): taken only where every frame under way is
+// rooted. The unrooted frames are set to 0 for it, as the collector refuses otherwise, and put
+// back. Nothing here runs script code: the generators it finds dropped are closed at an idle
+// point or at the program's end, and the low-memory callback is called there too.
+void shadow::step()
+{
+    const std::uint32_t depth = snakehead::gc::unrooted_frames();
+    if (depth != ctx().rooted_depth)
+        return;
+#if defined(SNAKEHEAD_GC_STRESS)
+    // The stress mode: a whole collection at every safe point while the heap is small (4 MiB
+    // live); past that, once a quarter of what is live was allocated since the last one, so that a
+    // program that builds a large heap (a chain of a million objects) stays linear.
+    static thread_local std::uint64_t stressed_at = 0;
+    const std::uint64_t live = snakehead::gc::stats().live_bytes;
+    if (live > (std::uint64_t{4} << 20) && snakehead::gc::allocated_bytes() - stressed_at < live / 4)
+        return;
+    stressed_at = snakehead::gc::allocated_bytes();
+    snakehead::gc::set_unrooted_frames(0);
+    const snakehead::gc::Status status = snakehead::gc::collect();
+#else
+    snakehead::gc::set_unrooted_frames(0);
+    const snakehead::gc::Status status = snakehead::gc::collect_step();
+#endif
+    snakehead::gc::set_unrooted_frames(depth);
+    if (status != snakehead::gc::Status::ok)
+        gc_failed(status);
+}
+
 bool collect_step()
 {
     const snakehead::gc::Status status = snakehead::gc::collect_step();

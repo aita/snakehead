@@ -2,7 +2,10 @@
 """The cost of a shadow stack (docs/memory.md, "A shadow stack, measured"): each program built
 in each mode of MODES (default "off live alloc all"; "ctx" too), SNAKEHEAD_SHADOW_STACK unset for "off"
 (compiler/lib/lower/shadow.ml), its outputs checked equal, its time measured (the median of
-RUNS runs, the modes interleaved) and its instructions counted under valgrind at a small size.
+RUNS runs, the modes interleaved), its peak resident memory taken from one more run, and its
+instructions counted under valgrind at a small size. Since the safe points (Snakehead 0.2,
+step 2), a mode with frames also collects while the program runs, which "off" never does: the
+time and the instructions then include the collector's work, and the peak shows what it frees.
 
     RUNS=11 python bench/shadow_stack/measure.py [program ...]
 
@@ -61,6 +64,13 @@ def run(exe, args):
     m = TIME.search(r.stderr)
     return r.stdout, float(m.group(1)) if m else wall
 
+def peak_mb(exe, args):
+    # (the largest resident set of the program, the only child of a small Python of its own)
+    wrap = "import resource, subprocess, sys; subprocess.run(sys.argv[1:], capture_output=True); " \
+           "print(resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss)"
+    r = subprocess.run([sys.executable, "-c", wrap, str(exe)] + args, capture_output=True, text=True)
+    return int(r.stdout.strip()) // 1024
+
 def instr(exe, args):
     r = subprocess.run(["valgrind", "--tool=cachegrind", "--cache-sim=no", "--cachegrind-out-file=/dev/null", str(exe)] + args,
                        capture_output=True, text=True)
@@ -82,7 +92,8 @@ for name, src, proj, big, small in PROGS:
             row[m]["times"].append(run(exes[m][0], big)[1])
     for m in MODES:
         row[m]["median"] = statistics.median(row[m]["times"])
+        row[m]["peak_mb"] = peak_mb(exes[m][0], big)
     res[name] = row
     b = row["off"]
-    print(name, " ".join(f"{m}: frames {row[m]['frames']} instr {row[m]['instr']/b['instr']-1:+.1%} time {row[m]['median']:.3f} ({row[m]['median']/b['median']-1:+.1%})" for m in MODES), flush=True)
+    print(name, " ".join(f"{m}: frames {row[m]['frames']} instr {row[m]['instr']/b['instr']-1:+.1%} time {row[m]['median']:.3f} ({row[m]['median']/b['median']-1:+.1%}) peak {row[m]['peak_mb']} MB" for m in MODES), flush=True)
 (BUILD / "results.json").write_text(json.dumps(res, indent=1, default=str))

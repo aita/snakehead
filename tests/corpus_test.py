@@ -2,7 +2,7 @@
 """The corpus, compiled by Snakehead, against CPython (specification 8).
 
     python tests/corpus_test.py [--cc clang] [--cc clang=PATH] [--cc msvc] [--cc wasm] [--cc gcc[=PATH]] [--snakehead PATH] [--no-modules]
-                                [--poison-frames] [--store-entry] [--release [--require-lld]]
+                                [--poison-frames] [--store-entry] [--stress] [--release [--require-lld]]
 
 Builds every corpus program, tests/cases/* and tests/infer/* (written without hints) with `snakehead build` for each toolchain (default:
 clang++ on PATH, the clang 23 install if present, MSVC if found, Emscripten if em++ is on PATH,
@@ -49,6 +49,12 @@ With --store-entry (clang or GCC) the runtime and the programs are built with SN
 (SPEC.md 5.3 T7's store entry): every store into a shared holder publishes its value, and each
 program runs a whole shared cycle at its end, a fatal error if a store passed the entry by
 (docs/memory.md). Its builds go to their own directories too.
+
+With --stress (clang or GCC) the programs keep their references in the shadow stack and collect at
+every safe point (SPEC.md 10, Snakehead 0.2: SNAKEHEAD_SHADOW_STACK=live, unless the environment
+names another mode, and SNAKEHEAD_GC_STRESS, a whole collection at each), with freed cells poisoned
+in the default profile, so that a reference no slot keeps reads poison. Built without the cache,
+in their own directories.
 
 The programs are built in Snakehead's default profile, dev (no optimisation). With --release they are
 built in the release profile (`snakehead build --release`: -O2 with link-time optimisation), whose
@@ -326,7 +332,9 @@ PY_ENV = {**os.environ, "PYTHONPATH": str(ROOT / "cpython-compat"), "PYTHONHASHS
 
 
 def run(cmd: list[str], env: dict[str, str] | None = None, cwd: Path | None = None) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(cmd, capture_output=True, text=True, env=env, cwd=cwd)
+    # (bytes that are not UTF-8, which a program that reads freed memory may print, show as
+    # replacement characters in the comparison instead of stopping the test)
+    return subprocess.run(cmd, capture_output=True, text=True, errors="replace", env=env, cwd=cwd)
 
 
 def linked_with_lto(exe: str) -> bool:
@@ -479,11 +487,8 @@ def main() -> int:
     ap.add_argument("--store-entry", action="store_true",
                     help="build with T7's store entry on (SNAKEHEAD_GC_STORE_ENTRY; clang and GCC)")
     ap.add_argument("--release", action="store_true", help="build in the release profile (snakehead build --release)")
-    ap.add_argument("--gc-mini", type=int, nargs="?", const=MINI_ARENA, metavar="BYTES",
-                    help="build with the mini collector (--gc mini) in an arena of BYTES (default "
-                         f"{MINI_ARENA}), so that it collects often; clang and GCC")
-    ap.add_argument("--assert-ranges", action="store_true",
-                    help="check every range the compiler proved where it runs (snakehead build --assert-ranges): the range rules' soundness test")
+    ap.add_argument("--stress", action="store_true",
+                    help="collect at every safe point of the shadow stack (SNAKEHEAD_GC_STRESS, SNAKEHEAD_SHADOW_STACK=live; clang and GCC)")
     ap.add_argument("--require-lld", action="store_true",
                     help="fail a build that links without lld (no link-time optimisation with clang)")
     args = ap.parse_args()
@@ -491,10 +496,16 @@ def main() -> int:
     toolchains = args.cc or default_toolchains()
     form = (["--modules"] if args.modules else []) + (["--release"] if args.release else []) + (["--assert-ranges"] if args.assert_ranges else [])
     build_env = None
-    defines = (["-DSNAKEHEAD_POISON_FRAMES"] if args.poison_frames else []) + (["-DSNAKEHEAD_GC_STORE_ENTRY"] if args.store_entry else [])
+    defines = ((["-DSNAKEHEAD_POISON_FRAMES"] if args.poison_frames else []) + (["-DSNAKEHEAD_GC_STORE_ENTRY"] if args.store_entry else [])
+               + (["-DSNAKEHEAD_GC_STRESS"] if args.stress else []))
+    if args.stress:
+        # the shadow stack's frames and safe points in the generated code, each safe point a
+        # whole collection (and a debug build's freed cells poisoned)
+        os.environ["SNAKEHEAD_SHADOW_STACK"] = os.environ.get("SNAKEHEAD_SHADOW_STACK", "live")
+        os.environ["SNAKEHEAD_NO_CACHE"] = "1"
     if defines:
         if any(cc.split("=")[0] not in ("clang", "gcc") for cc in toolchains):
-            ap.error("--poison-frames and --store-entry take clang and GCC toolchains only (SNAKEHEAD_CLANG_FLAGS)")
+            ap.error("--poison-frames, --store-entry and --stress take clang and GCC toolchains only (SNAKEHEAD_CLANG_FLAGS)")
         build_env = {**os.environ, "SNAKEHEAD_CLANG_FLAGS": " ".join([os.environ.get("SNAKEHEAD_CLANG_FLAGS", ""), *defines]).strip()}
     rows = ["| program | toolchain | stdout | exit status | exception | report |", "|---|---|---|---|---|---|"]
     ok = True
@@ -530,7 +541,7 @@ def main() -> int:
             if release and not args.release:
                 label += " release"
             headers = not args.modules or cc.split("=")[0] == "gcc"
-            out = BUILD / (label.replace(" ", "-") + ("-headers" if headers else "") + ("-poison" if args.poison_frames else "") + ("-store" if args.store_entry else ""))
+            out = BUILD / (label.replace(" ", "-") + ("-headers" if headers else "") + ("-poison" if args.poison_frames else "") + ("-store" if args.store_entry else "") + ("-stress" if args.stress else ""))
             cmd = [str(args.snakehead), "build", str(ROOT / snakehead_file), "--cc", cc, "-o", str(out), *form,
                    *(["--release"] if release and not args.release else [])]
             cc_env = reserved_env(cc, build_env)

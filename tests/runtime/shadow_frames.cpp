@@ -3,8 +3,11 @@
 // collection keeps what a frame's slots hold, of each kind of slot (a reference, a tuple, a
 // value of a type the compiler did not spell, an object in its function's frame), and what a
 // frame object refers to only once it is made; once the frame is gone, the collector frees it.
-// The frames here are made at script depth 0, where a collection may run today. Built and run by
-// tests/runtime_test.py; exits 0 when every check holds.
+// The frames here are made at script depth 0, where a collection may run today. Then the safe
+// points (snakehead::shadow::safe_point, step()): inside the program's main entry they collect,
+// keeping what the slots hold; under an unrooted frame of the runtime (Unrooted) or a host entry
+// (enter()), and outside any entry, they do nothing. Built and run by tests/runtime_test.py;
+// exits 0 when every check holds.
 #include "snakehead/snakehead.hpp"
 
 #include <cstdint>
@@ -123,12 +126,64 @@ void slots()
     });
 }
 
+// Safe points' steps until a mark has finished (test mode: an object a step), or `limit` of them;
+// whether one finished.
+bool steps_finish_a_mark(std::int64_t limit = 10000000)
+{
+    const std::uint64_t before = heap_stats().collections;
+    for (std::int64_t i = 0; i < limit; ++i) {
+        snakehead::shadow::step();
+        if (heap_stats().collections != before)
+            return true;
+    }
+    return false;
+}
+
+// Under the program's main entry: what only a slot holds outlives the marks safe points finish,
+// and goes after its frame has; under an unrooted frame or a host entry nothing is collected.
+void safe_points()
+{
+    current_case = "safe points";
+    expect(!steps_finish_a_mark(1000), "no step outside the main entry (script depth 0)");
+    auto program = [] {
+        expect(ctx().rooted_depth == snakehead::gc::unrooted_frames(), "the main entry's depth is the rooted one");
+        // (a finished mark first, so that the next one is all after the list's making)
+        expect(steps_finish_a_mark(), "a safe point's steps finish a mark");
+        std::uint64_t with = 0;
+        {
+            SNK_ROOTS(ctx(), list<Int>);
+            list<Int> l = big_list();
+            snakehead::shadow::root<0>(snk_roots_, l);
+            expect(steps_finish_a_mark(), "a mark finished with the frame pushed");
+            expect(steps_finish_a_mark(), "and another");
+            with = heap_stats().live_bytes;
+            {
+                const Unrooted runtime;
+                expect(!steps_finish_a_mark(1000), "no step under an unrooted frame");
+            }
+            const Outcome out = enter([] { expect(!steps_finish_a_mark(1000), "no step under a host entry"); });
+            expect(static_cast<bool>(out), "the host entry returned");
+        }
+        expect(steps_finish_a_mark(), "a mark finished after the frame is gone");
+        expect(steps_finish_a_mark(), "and another");
+        const std::uint64_t without = heap_stats().live_bytes;
+        if (with < without + big)
+            std::fprintf(stderr, "  safe points: %llu live with the frame, %llu without\n", (unsigned long long)with,
+                         (unsigned long long)without);
+        expect(with >= without + big, "the slot kept the list through the marks, which then freed it");
+    };
+    const Outcome out = detail::enter_as(RecoveryRole::main, program);
+    expect(static_cast<bool>(out), "the main entry returned");
+    expect(ctx().rooted_depth == ~std::uint32_t{0}, "no rooted depth after the main entry");
+}
+
 }  // namespace
 
 int main()
 {
     snakehead::gc::set_test_mode(true);
     slots();
+    safe_points();
     if (failures != 0) {
         std::fprintf(stderr, "%d failures\n", failures);
         return 1;

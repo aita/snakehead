@@ -83,13 +83,18 @@ struct Slot<snakehead::stack<U>> {
 // A local whose C++ type the compiler did not spell (auto), or a name that holds values of
 // several types: the value's bytes and the function that traces them. A value wider than this
 // does not compile.
-struct Erased {
-    alignas(8) unsigned char bytes[24] = {};
+template <std::size_t N>
+struct ErasedN {
+    alignas(8) unsigned char bytes[N] = {};
     void (*trace)(const void* p, Tracer& t) noexcept = nullptr;
 };
-template <>
-struct Slot<Erased> {
-    Erased e;
+using Erased = ErasedN<24>;
+// A value the compiler bound to a local of its own (a structured binding's whole, a range):
+// a tuple may be wider.
+using ErasedWide = ErasedN<64>;
+template <std::size_t N>
+struct Slot<ErasedN<N>> {
+    ErasedN<N> e;
     template <class U>
     SNAKEHEAD_INLINE void set(const U& v) noexcept
     {
@@ -97,7 +102,7 @@ struct Slot<Erased> {
         if constexpr (rooted<V> && !is_stack<V>::value) {
             static_assert(sizeof(V) <= sizeof e.bytes && alignof(V) <= 8 && std::is_trivially_copy_constructible_v<V> &&
                               std::is_trivially_destructible_v<V>,
-                          "a local the shadow stack keeps as bytes is one of up to 24 bytes, trivially copyable");
+                          "a local the shadow stack keeps as bytes is one of up to 24 bytes (64 for one the compiler bound), trivially copyable");
             std::memcpy(e.bytes, &v, sizeof(V));
             e.trace = [](const void* p, Tracer& t) noexcept { trace(t, *std::launder(static_cast<const V*>(p))); };
         }
@@ -139,11 +144,14 @@ struct Unlink {
 };
 
 // SNK_ROOTS(context, T0, T1, ...): the frame of a function, its slots of types T0, T1, ...; the
-// context is the function's activation's (depth_.context()) where it counts its depth.
+// context is the function's activation's (depth_.context()) where it counts its depth. Also in
+// check.hpp, the macros of generated code, as a macro does not cross a module boundary.
+#ifndef SNK_ROOTS
 #define SNK_ROOTS(C, ...)                                                                          \
     snakehead::Context& snk_roots_ctx_ = (C);                                                      \
     snakehead::shadow::Roots<__VA_ARGS__> snk_roots_{snk_roots_ctx_};                              \
     snakehead::shadow::Unlink snk_unlink_{snk_roots_ctx_, snk_roots_.prev}
+#endif
 
 // The store of a local into its slot k; gives the value back.
 template <std::size_t K, class F, class T>
@@ -164,4 +172,38 @@ inline void trace_frames_until(Tracer& t, const void* base) noexcept
 // registers it; a job's heap traces the frames above the job's start, jobs.cpp).
 inline void trace_frames(Tracer& t, void*) noexcept { trace_frames_until(t, nullptr); }
 
+// A safe point of compiled code (SPEC.md 10, Snakehead 0.2; the compiler emits one after each
+// statement that calls something, in a function that may allocate). When the allocator asked
+// for a step (snakehead::gc::step_wanted()), step() takes it if every frame under way is
+// rooted: the host entries under way (unrooted frames) are exactly those up to the entry
+// whose frames are all compiled code (Context::rooted_depth, the program's main entry). Under
+// an entry of a host, or a frame of the runtime that calls script code (an unrooted frame of
+// its own), it does nothing. Built with SNAKEHEAD_GC_STRESS, a safe point takes a whole
+// collection instead, at every one while the heap is small (the stress mode: with freed cells
+// poisoned, a reference that no slot keeps reads poison; core.cpp).
+void step();
+SNAKEHEAD_INLINE void safe_point()
+{
+#if defined(SNAKEHEAD_GC_STRESS)
+    step();
+#else
+    if (snakehead::gc::step_wanted()) [[unlikely]]
+        step();
+#endif
+}
+
 }  // namespace snakehead::shadow
+
+// snakehead::init (two-phase construction), for an __init__ that may allocate: while it runs,
+// only this frame holds the new object, which it returns, so a slot keeps it (the compiler
+// writes this one only then, and only with the shadow stack).
+SNAKEHEAD_EXPORT namespace snakehead {
+template <class T, class... A>
+SNAKEHEAD_INLINE T* init_rooted(unbuilt<T> u, A&&... args)
+{
+    SNK_ROOTS(snakehead::ctx(), T*);
+    snakehead::shadow::root<0>(snk_roots_, u.object);
+    u.object->init_(std::forward<A>(args)...);
+    return u.object;
+}
+}  // namespace snakehead

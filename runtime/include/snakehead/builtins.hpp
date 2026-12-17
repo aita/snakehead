@@ -795,6 +795,7 @@ struct MapIter final : Iterator<R> {
     explicit MapIter(F fn, S... srcs) : f(fn), sources(srcs...) {}
     bool next(R& out) override
     {
+        const Unrooted held;   // (what the sources gave is in no root while the function runs)
         if (this->state < 0)
             return false;
         if (raised()) {   // closed: what it took goes too
@@ -867,6 +868,7 @@ struct ZipIter final : Iterator<detail::py_tuple_t<detail::source_t<S>...>> {
     explicit ZipIter(S... srcs) : sources(srcs...) {}
     bool next(R& out) override
     {
+        const Unrooted held;   // (what the sources gave is in no root while the next one runs)
         if (this->state < 0)
             return false;
         if (raised()) {   // closed: what it took goes too
@@ -966,6 +968,7 @@ struct FilterIter final : Iterator<detail::source_t<S>> {
     explicit FilterIter(F fn, S src) : f(fn), source(src) {}
     bool next(T& out) override
     {
+        const Unrooted held;   // (what the source gave is in no root while the function runs)
         if (this->state < 0)
             return false;
         if (raised()) {

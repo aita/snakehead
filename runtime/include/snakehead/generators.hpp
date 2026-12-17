@@ -138,13 +138,14 @@ struct Generator : Iterator<Y> {
     sent_slot_t<S> sent = none_value<sent_slot_t<S>>();
     R returned{};
     BaseException* exc_ = nullptr;
-    BaseException* caller_exc_ = nullptr;   // (while it runs; the caller keeps it alive)
+    BaseException* caller_exc_ = nullptr;   // (while it runs; traced: nothing else holds it then)
 
     void trace_fields(Tracer& t) const
     {
         trace(t, sent);
         trace(t, returned);
-        t.edge(exc_);
+        t.mark(exc_);
+        t.mark(caller_exc_);
     }
 
     Object* stop_args() override
@@ -350,6 +351,7 @@ extern bool finalizing_globals;
 template <class Y>
 void close_generator(Iterator<Y>* g)
 {
+    const Unrooted held;   // (the exception pending before the close is in no root meanwhile)
     if (g->state == running_state)
         return;
     if (g->state <= 0) {
@@ -563,6 +565,7 @@ bool delegate(G* sub, Y& out)
 {
     if (raised_is<GeneratorExit>()) {
         BaseException* e = take_raised();
+        const Unrooted held;   // (e is in no root while the subgenerator closes)
         close_by_hand(sub);
         if (!raised())
             raise(e);

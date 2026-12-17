@@ -266,6 +266,10 @@ struct Context {
     // SNAKEHEAD_SHADOW_STACK=ctx). A jump to a record puts back the record's, as it puts back
     // the depth: the frames it jumps past run no destructor that would unlink them.
     void* shadow_frames;
+    // The unrooted frames (script_depth()) at which every frame under way is rooted, so that a
+    // safe point of compiled code may collect (snakehead::shadow::safe_point): the depth inside
+    // the program's main entry (run_main), whose frames are all compiled code; ~0 when none.
+    std::uint32_t rooted_depth;
 };
 // The heap's state is the collector's (snakehead::gc): the host entries under way are its unrooted
 // frames (script_depth(): 0 at an idle point, where it may run, specification 5), whether a
@@ -312,6 +316,7 @@ inline constinit thread_local Context context = {
     .holders = 0,
 #endif
     .shadow_frames = nullptr,
+    .rooted_depth = ~std::uint32_t{0},
 };
 SNAKEHEAD_INLINE Context& ctx() { return context; }
 
@@ -667,6 +672,31 @@ SNAKEHEAD_INLINE void onward_unless_closing()
     return true;
 }
 
+// A frame that runs script code while it holds references in no root (SPEC.md 10, Snakehead
+// 0.2): a frame of the runtime (a key function's caller, a cleanup with the outer handled
+// exception set aside), or one of compiled code not kept in the shadow stack yet (a generator's
+// body, a method the runtime calls). Counted as an unrooted frame while it lives, so that the
+// safe points of the script code it runs take no step (snakehead::shadow::safe_point); `on`
+// false counts nothing. A jump past it puts the count back, as for a host entry.
+class Unrooted {
+public:
+    SNAKEHEAD_INLINE explicit Unrooted(bool on = true) : on_(on)
+    {
+        if (on_)
+            snakehead::gc::set_unrooted_frames(snakehead::gc::unrooted_frames() + 1);
+    }
+    SNAKEHEAD_INLINE ~Unrooted()
+    {
+        if (on_)
+            snakehead::gc::set_unrooted_frames(snakehead::gc::unrooted_frames() - 1);
+    }
+    Unrooted(const Unrooted&) = delete;
+    Unrooted& operator=(const Unrooted&) = delete;
+
+private:
+    bool on_;
+};
+
 // Until Q1 the runtime calls some of the program's methods without a test after them:
 // a class's __eq__, __hash__, __repr__, __str__, __format__, __lt__ and arithmetic operators (dict
 // keys, printing, comparing containers). An exception pending where such a method returns (a
@@ -736,7 +766,10 @@ template <class Cleanup>
     Context& c = ctx();
     BaseException* const outer = c.handling;
     c.handling = c.fault_object;
-    cleanup();
+    {
+        const Unrooted held(outer != nullptr);   // (outer is in no root while the cleanup runs)
+        cleanup();
+    }
     c.handling = outer;
     refault();
 }
@@ -749,7 +782,10 @@ SNAKEHEAD_NOINLINE void cleanup_or_replace(Cleanup& cleanup)
     Context& c = ctx();
     BaseException* const outer = c.handling;
     c.handling = c.fault_object;
-    cleanup();
+    {
+        const Unrooted held(outer != nullptr);
+        cleanup();
+    }
     c.handling = outer;
     if (c.raised == nullptr)
         refault();
@@ -766,7 +802,10 @@ SNAKEHEAD_INLINE void cleanup_with(BaseException* pending, Cleanup& cleanup)
     Context& c = ctx();
     BaseException* const outer = c.handling;
     c.handling = pending;
-    cleanup();
+    {
+        const Unrooted held(outer != nullptr);
+        cleanup();
+    }
     c.handling = outer;
 }
 }  // namespace detail
@@ -870,7 +909,10 @@ SNAKEHEAD_INLINE void run_handler(F& handler, BaseException* e)
     BaseException* const outer = c.handling;
     c.handling = e;
     c.raised = nullptr;
-    handler(static_cast<E*>(e));
+    {
+        const Unrooted held(outer != nullptr);
+        handler(static_cast<E*>(e));
+    }
     c.handling = outer;
 }
 template <class T, class F>
@@ -1038,6 +1080,7 @@ bool call_exit(Manager* manager, BaseException* e)
     BaseException* const outer = c.handling;
     if (e != nullptr)
         c.handling = e;
+    const Unrooted held(outer != nullptr && e != nullptr);
     bool suppress = false;
     if constexpr (requires { manager->exit_(static_cast<const Descriptor*>(nullptr), e, static_cast<Traceback*>(nullptr)); }) {
         const Descriptor* type = exception_type(e);
@@ -1260,6 +1303,7 @@ SNAKEHEAD_NOINLINE Outcome enter_as(RecoveryRole role, F& f)
     // (set before setjmp and not changed after: read after a longjmp)
     const std::uint32_t outer = ctx().fault.pending ? save_outer(false) : 0;
     const std::uint32_t host = save_host();
+    const std::uint32_t rooted = ctx().rooted_depth;   // (as outer and host)
     ctx().fault_object = nullptr;
     Outcome out;
     switch (setjmp(r.jump)) {
@@ -1267,6 +1311,9 @@ SNAKEHEAD_NOINLINE Outcome enter_as(RecoveryRole role, F& f)
         r.role = role;
         push_recovery(&r);
         snakehead::gc::set_unrooted_frames(snakehead::gc::unrooted_frames() + 1);
+        // the program's main: its frames are compiled code, kept in the shadow stack
+        if (role == RecoveryRole::main)
+            ctx().rooted_depth = snakehead::gc::unrooted_frames();
         f();
         snakehead::gc::set_unrooted_frames(snakehead::gc::unrooted_frames() - 1);
         pop_recovery(&r);
@@ -1281,6 +1328,7 @@ SNAKEHEAD_NOINLINE Outcome enter_as(RecoveryRole role, F& f)
         out = Outcome{ctx().fault_object, Fatal::none, true};
     }
     restore_host(host);
+    ctx().rooted_depth = rooted;
     if (outer != 0) [[unlikely]]
         restore_outer(outer);
     return out;

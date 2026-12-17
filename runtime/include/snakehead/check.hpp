@@ -18,6 +18,15 @@
 //     }
 #pragma once
 
+// The shadow stack's frame (snakehead/gc/shadow.hpp, SPEC.md 10, Snakehead 0.2), for the module
+// form: the same definition as there.
+#ifndef SNK_ROOTS
+#define SNK_ROOTS(C, ...)                                                                          \
+    snakehead::Context& snk_roots_ctx_ = (C);                                                      \
+    snakehead::shadow::Roots<__VA_ARGS__> snk_roots_{snk_roots_ctx_};                              \
+    snakehead::shadow::Unlink snk_unlink_{snk_roots_ctx_, snk_roots_.prev}
+#endif
+
 // On a function the inliner must take whatever its size: a generator's next without the running
 // link (snk_h_next), called by a loop over the generator call and by its next(), so that the loop
 // keeps its shape. Clang only: GCC warns on a function not also inline (which a generated
