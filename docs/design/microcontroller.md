@@ -137,7 +137,7 @@ Instructions are fixed 32-bit words, in two forms:
 | Family | Examples | Notes |
 |---|---|---|
 | Moves and constants | `MOV`, `LOADK`, `LOADI` (small int in Bx), `LOADNONE` | |
-| int64 | `ADDI SUBI MULI FLOORDIVI MODI ... LTI LEI EQI`, `ADDIK` (constant operand) | `snakehead::Int`'s semantics: wraps modulo 2**64 (SPEC.md 3.3) |
+| int | `ADDI SUBI MULI FLOORDIVI MODI ... LTI LEI EQI`, `ADDIK` (constant operand) | `snakehead::Int`'s semantics: arbitrary precision since Snakehead 0.2 (SPEC.md 3.3; section 5) |
 | float | `ADDF SUBF MULF DIVF ... LTF`, `I2F`, `F2I` | IEEE double |
 | Fixed widths | `WRAP A width` (i8 … u32), `ROUND32 A` (f32) | the result is narrowed after each operation |
 | Objects | `NEWOBJ`, `GETF A B idx`, `SETF` | a field *index*, not a byte offset (section 6) |
@@ -169,7 +169,7 @@ builtins and the C++ code compiled ahead of time.
 
 ```cpp
 union Slot {
-    std::int64_t i;     // int, bool and the fixed-width integers
+    std::int64_t i;     // int and bool (Int's word, section 5), the fixed-width integers
     double       f;     // float
     Object      *p;     // any heap reference (str, list, an instance, None as nullptr ...)
 };
@@ -261,11 +261,22 @@ We do **not** split the registers physically into separate banks for ints, float
 
 ## 5. int64 and double
 
-- **int.** Same semantics as the C++ path: `snakehead::Int`, a 64-bit integer that wraps
-  (SPEC.md 3.3).
-  - The VM's integer opcodes call `Int`'s own operations, so the two paths agree bit for bit.
+- **int.** Same semantics as the C++ path: `snakehead::Int`, of arbitrary precision since
+  Snakehead 0.2 (SPEC.md 3.3).
+  - An int register holds `Int`'s own word: a small int is its value times 2 (bit 0 clear, 63
+    bits), a big int is the address of its digits plus 1. A bool is the word of 0 or 1.
+  - The VM's integer opcodes call `Int`'s own operations, so the two paths agree bit for bit. A
+    small result costs one test more than the old 64-bit add; a result past 63 bits allocates a
+    big int.
+  - The collector follows a big int through `Tracer::tagged_edge` (docs/design/moving_gc.md
+    §4.2a): an int register, an int field, a `list[int]` element, a dict's int value and an
+    `IntBox` are all traced so, and moved when the arena compacts.
+  - The word is the only change: the bytecode, the images and the opcodes are as before.
+  - Under `--no-bigint` (`SNAKEHEAD_BIGINT=0`) the word is the old wrapping int64.
   - On a Cortex-M0+, a 64-bit add is two instructions; multiply and divide are library calls
-    (`__aeabi_lmul`, `__aeabi_ldivmod`).
+    (`__aeabi_lmul`, `__aeabi_ldivmod`). The big-int code adds about 23 KB of text on the Pico.
+  - Dynamic code (the REPL, `Any`) uses the same `Int`: `2 ** 100` at the REPL on the device
+    prints what CPython prints.
 - **float.** IEEE double, compiled with `-ffp-contract=off` so that no fused multiply-add changes
   a result.
   - The RP2040 has no FPU. pico-sdk replaces the soft-float routines with the ones in its boot ROM,
@@ -762,7 +773,7 @@ still compiles.
 | False, True | 6, 7 |
 | an object (str, list[Any], dict[str, Any], an instance) | its address |
 | an int in [-2**47, 2**47) | 0xFFFF in the top 16 bits, the int in the low 48 |
-| a larger int | the address of an `IntBox` (one int64) |
+| a larger int | the address of an `IntBox` (one `Int` word, small or big) |
 | a float | its bits plus 2**49; every NaN made the canonical one first |
 
 - **Why one word:** registers, fields, list elements and generator frames all hold one word, so

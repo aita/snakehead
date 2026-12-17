@@ -24,9 +24,12 @@ namespace {
 
 bool is_num(const Any& a) { const Kind k = a.kind(); return k == Kind::Int || k == Kind::Bool || k == Kind::Float; }
 bool is_intlike(const Any& a) { const Kind k = a.kind(); return k == Kind::Int || k == Kind::Bool; }
-// (a big int: the OverflowError fault of Int::value(); dynamic code computes on 64 bits for now)
-std::int64_t int_of(const Any& a) { return a.kind() == Kind::Bool ? (a.bool_value() ? 1 : 0) : a.int_value().value(); }
-double float_of(const Any& a) { return a.kind() == Kind::Float ? a.float_value() : static_cast<double>(int_of(a)); }
+// an int or a bool as an Int (a bool: 0 or 1), of any size
+Int int_val(const Any& a) { return a.kind() == Kind::Bool ? Int(a.bool_value() ? 1 : 0) : a.int_value(); }
+// the same as a machine integer, where one is needed (an index, a count, a width): a big int is
+// the OverflowError fault of Int::value()
+std::int64_t int_of(const Any& a) { return int_val(a).value(); }
+double float_of(const Any& a) { return a.kind() == Kind::Float ? a.float_value() : snakehead::to_float(int_val(a)); }
 str str_of(const Any& a) { return str::of_object(static_cast<StrObject*>(a.object())); }
 Any of_str(const str& s) { return box(s); }
 
@@ -39,30 +42,30 @@ std::string quoted(const Any& a) { return std::string("'") + type_name(a) + "'";
 
 // int ** int: an int for a non-negative exponent (wrapped as every product is), a float for a
 // negative one, as in CPython
-Any int_pow(std::int64_t a, std::int64_t n)
+Any int_pow(Int a, Int n)
 {
     if (n < 0)
-        return Any::of_float(fpow(static_cast<double>(a), static_cast<double>(n)));
-    return Any::of_int(ipow(Int(a), n).value());
+        return Any::of_float(fpow(snakehead::to_float(a), snakehead::to_float(n)));
+    return Any::of_int(ipow(a, n));
 }
 
-bool int_binary(Op op, std::int64_t x, std::int64_t y, bool both_bool, Any& out)
+// Ints of any size (Int's own arithmetic: a result past the small range is a big int)
+bool int_binary(Op op, Int a, Int b, bool both_bool, Any& out)
 {
-    const Int a(x), b(y);
     switch (op) {
-    case Op::Add: out = Any::of_int((a + b).value()); return true;
-    case Op::Sub: out = Any::of_int((a - b).value()); return true;
-    case Op::Mul: out = Any::of_int((a * b).value()); return true;
+    case Op::Add: out = Any::of_int(a + b); return true;
+    case Op::Sub: out = Any::of_int(a - b); return true;
+    case Op::Mul: out = Any::of_int(a * b); return true;
     case Op::TrueDiv: out = Any::of_float(truediv(a, b)); return true;
-    case Op::FloorDiv: out = Any::of_int(floordiv(a, b).value()); return true;
-    case Op::Mod: out = Any::of_int((a % b).value()); return true;
-    case Op::Pow: out = int_pow(x, y); return true;
-    case Op::LShift: out = Any::of_int(lshift(a, b).value()); return true;
-    case Op::RShift: out = Any::of_int(rshift(a, b).value()); return true;
+    case Op::FloorDiv: out = Any::of_int(floordiv(a, b)); return true;
+    case Op::Mod: out = Any::of_int(a % b); return true;
+    case Op::Pow: out = int_pow(a, b); return true;
+    case Op::LShift: out = Any::of_int(lshift(a, b)); return true;
+    case Op::RShift: out = Any::of_int(rshift(a, b)); return true;
     // & | ^ of two bools is a bool (True & False is False), as in CPython
-    case Op::And: out = both_bool ? Any::of_bool((x & y) != 0) : Any::of_int(x & y); return true;
-    case Op::Or: out = both_bool ? Any::of_bool((x | y) != 0) : Any::of_int(x | y); return true;
-    case Op::Xor: out = both_bool ? Any::of_bool((x ^ y) != 0) : Any::of_int(x ^ y); return true;
+    case Op::And: out = both_bool ? Any::of_bool((a & b) != 0) : Any::of_int(a & b); return true;
+    case Op::Or: out = both_bool ? Any::of_bool((a | b) != 0) : Any::of_int(a | b); return true;
+    case Op::Xor: out = both_bool ? Any::of_bool((a ^ b) != 0) : Any::of_int(a ^ b); return true;
     default: return false;
     }
 }
@@ -85,13 +88,13 @@ bool float_binary(Op op, double a, double b, Any& out)
 int num_cmp(const Any& a, const Any& b)
 {
     if (is_intlike(a) && is_intlike(b)) {
-        const std::int64_t x = int_of(a), y = int_of(b);
+        const Int x = int_val(a), y = int_val(b);
         return x < y ? -1 : (x > y ? 1 : 0);
     }
     if (is_intlike(a))
-        return cmp3_(Int(int_of(a)), b.float_value());
+        return cmp3_(int_val(a), b.float_value());
     if (is_intlike(b))
-        return cmp3_(a.float_value(), Int(int_of(b)));
+        return cmp3_(a.float_value(), int_val(b));
     const double x = a.float_value(), y = b.float_value();
     if (x != x || y != y)
         return 2;
@@ -166,7 +169,7 @@ bool binary(Op op, const Any& a, const Any& b, Any& out)
         if (op == Op::MatMul)
             binary_error(op, a, b);
         if (is_intlike(a) && is_intlike(b)) {
-            if (int_binary(op, int_of(a), int_of(b), a.kind() == Kind::Bool && b.kind() == Kind::Bool, out))
+            if (int_binary(op, int_val(a), int_val(b), a.kind() == Kind::Bool && b.kind() == Kind::Bool, out))
                 return true;
         }
         else if (float_binary(op, float_of(a), float_of(b), out))
@@ -179,7 +182,7 @@ bool binary(Op op, const Any& a, const Any& b, Any& out)
         return true;
     }
     if (op == Op::Mul && ((sa && is_intlike(b)) || (sb && is_intlike(a)))) {
-        out = of_str(sa ? str_of(a) * Int(int_of(b)) : str_of(b) * Int(int_of(a)));
+        out = of_str(sa ? str_of(a) * int_val(b) : str_of(b) * int_val(a));
         return true;
     }
     if (op == Op::Mul && (sa || sb) && known(sa ? b : a))
@@ -257,11 +260,11 @@ bool unary(Op op, const Any& a, Any& out)
         type_error(std::string("object of type ") + quoted(a) + " has no len()");
     case Op::Int:
         if (is_intlike(a))
-            out = Any::of_int(int_of(a));
+            out = Any::of_int(int_val(a));
         else if (k == Kind::Float)
-            out = Any::of_int(snakehead::to_int(a.float_value()).value());
+            out = Any::of_int(snakehead::to_int(a.float_value()));
         else if (k == Kind::Str)
-            out = Any::of_int(parse_int(str_of(a)).value());
+            out = Any::of_int(parse_int(str_of(a)));
         else
             type_error(std::string("int() argument must be a string, a bytes-like object or a real number, not ") + quoted(a));
         return true;
@@ -277,8 +280,8 @@ bool unary(Op op, const Any& a, Any& out)
     case Op::Pos:
     case Op::Abs:
         if (is_intlike(a)) {
-            const Int v(int_of(a));
-            out = Any::of_int(op == Op::Neg ? (-v).value() : op == Op::Abs ? abs_int(v).value() : v.value());
+            const Int v = int_val(a);
+            out = Any::of_int(op == Op::Neg ? -v : op == Op::Abs ? abs_int(v) : v);
             return true;
         }
         if (k == Kind::Float) {
@@ -289,7 +292,7 @@ bool unary(Op op, const Any& a, Any& out)
         unary_error(op, a);
     case Op::Invert:
         if (is_intlike(a)) {
-            out = Any::of_int(~int_of(a));
+            out = Any::of_int(~int_val(a));
             return true;
         }
         unary_error(op, a);
@@ -451,7 +454,7 @@ str percent(std::string_view fmt, std::size_t n, const std::function<Any(std::si
         case 'o':
             if (!is_intlike(v))
                 type_error(std::string("%") + conv + " format: an integer is required, not " + type_name(v));
-            out += std::string(format_int(Int(int_of(v)), numeric_spec(conv)).view());
+            out += std::string(format_int(int_val(v), numeric_spec(conv)).view());
             break;
         case 'e':
         case 'E':
@@ -1074,7 +1077,7 @@ bool hash_of(const Any& a, std::int64_t* out, const char** bad)
     if (has_table(a)) {   // __hash__; a class with __eq__ and no __hash__ is unhashable
         Any h;
         if (dunder(a, "__hash__", nullptr, 0, h)) {
-            *out = raised() ? 0 : hash_fix(int_of(h));
+            *out = raised() ? 0 : hash_fix(hash_int(int_val(h)).value());
             return true;
         }
         if (find_member(a, "__eq__").method != nullptr) {
@@ -2708,7 +2711,7 @@ Any builtin(std::string_view spec, const Any* x, std::size_t n)
         const Any nd = npos == 2 ? x[1] : kw("ndigits", Any(), &given);
         const bool digits = given && !nd.is_none();
         if (is_intlike(x[0]))
-            return Any::of_int(digits ? round_int_digits(Int(int_of(x[0])), Int(need_int(nd))).value() : int_of(x[0]));
+            return Any::of_int(digits ? round_int_digits(int_val(x[0]), Int(need_int(nd))) : int_val(x[0]));
         if (x[0].kind() == Kind::Float)
             return digits ? Any::of_float(round_float_digits(x[0].float_value(), Int(need_int(nd))))
                           : Any::of_int(round_float(x[0].float_value()).value());
@@ -3012,7 +3015,7 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
 }
 
 bool as_bool(const Any& a) { return a.kind() == Kind::Bool ? a.bool_value() : truth(a); }
-Int as_int(const Any& a) { return Int(int_of(a)); }
+Int as_int(const Any& a) { return int_val(a); }
 double as_float(const Any& a) { return float_of(a); }
 str as_str(const Any& a) { return str_of(a); }
 
@@ -3028,7 +3031,7 @@ Int to_int(const Any& a)
 {
     if (!is_intlike(a))
         expected(a, "int");
-    return Int(int_of(a));
+    return int_val(a);
 }
 double to_float(const Any& a)
 {
@@ -3073,7 +3076,7 @@ list<T> list_copy(const Any& a, const char* type, F convert)
 
 list<Int> to_list_int(const Any& a)
 {
-    return list_copy<Int>(a, "list[int]", [](const Any& x, bool& ok) { ok = is_intlike(x); return Int(ok ? int_of(x) : 0); });
+    return list_copy<Int>(a, "list[int]", [](const Any& x, bool& ok) { ok = is_intlike(x); return ok ? int_val(x) : Int(0); });
 }
 list<double> to_list_float(const Any& a)
 {

@@ -56,7 +56,7 @@ Word box_as(Word v, const Image* im, std::uint32_t t)
 {
     const TypeDesc& d = im->types[t];
     switch (d.tag) {
-    case T_INT: return box_int(v.i);
+    case T_INT: return box_int(iv(v));
     case T_FLOAT: return box_float(v.f);
     case T_BOOL: return box_bool(v.i != 0);
     case T_OPT: return v.p == nullptr ? v : box_as(v, im, d.a);
@@ -336,7 +336,7 @@ bool hash_of(Word w, std::int64_t* out, const char** bad)
     switch (any_kind(w)) {
     case A_NONE: *out = 0xFCA86420; return true;
     case A_BOOL: *out = w.u == anyw::true_ ? 1 : 0; return true;
-    case A_INT: *out = int_hash(any_int(w)); return true;
+    case A_INT: *out = hash_int(any_Int(w)).value(); return true;
     case A_FLOAT: *out = float_hash(any_float(w)); return true;
     case A_OBJ: break;
     }
@@ -893,12 +893,12 @@ bool dyn_to(Word w, const Image* im, std::uint32_t t, Word* out)
     switch (d.tag) {
     case T_ANY: return true;
     case T_INT:
-        if (k == A_INT) { *out = wi(any_int(w)); return true; }
+        if (k == A_INT) { *out = wI(any_Int(w)); return true; }
         if (k == A_BOOL) { *out = wi(w.u == anyw::true_ ? 1 : 0); return true; }
         return false;
     case T_FLOAT:
         if (k == A_FLOAT) { *out = wf(any_float(w)); return true; }
-        if (k == A_INT) { *out = wf(static_cast<double>(any_int(w))); return true; }
+        if (k == A_INT) { *out = wf(to_float(any_Int(w))); return true; }
         if (k == A_BOOL) { *out = wf(w.u == anyw::true_ ? 1.0 : 0.0); return true; }
         return false;
     case T_BOOL:
@@ -940,7 +940,7 @@ bool dyn_to(Word w, const Image* im, std::uint32_t t, Word* out)
             return false;
         // a dict of dynamic code where a dict[str, Any] is expected: a copy, its keys strs
         dict<str, Word> out_d;
-        out_d.object()->type = dict_variant<str, true>();   // (its values Anys)
+        out_d.object()->type = dict_variant<str, v_refs>();   // (its values Anys)
         for (auto [key, x] : dict_a(w).items()) {
             if (any_kind(key.w) != A_OBJ || key.w.p->type != &StrObject::gc_type)
                 return false;
@@ -1691,7 +1691,7 @@ void dyn_setattr(Word v, std::string_view name, Word x)
         if (const int a = field_of(c, "<attrs>"); a >= 0) {   // a new attribute (CPython's instance dict)
             if (fields_of(v.p)[a].p == nullptr) {
                 dict<str, Word> d;
-                d.object()->type = dict_variant<str, true>();   // (its values Anys)
+                d.object()->type = dict_variant<str, v_refs>();   // (its values Anys)
                 fields_of(v.p)[a] = wp(d.object());
             }
             dict<str, Word>::of_object(static_cast<VDictS*>(fields_of(v.p)[a].p)).set(str(name), x);
@@ -1727,7 +1727,7 @@ Image::Native find_native(std::string_view qualified)
 Word raw_arg(Word w)
 {
     switch (any_kind(w)) {
-    case A_INT: return wi(any_int(w));
+    case A_INT: return wI(any_Int(w));
     case A_FLOAT: return wf(any_float(w));
     case A_BOOL: return wi(w.u == anyw::true_ ? 1 : 0);
     default: return w;
@@ -1827,7 +1827,7 @@ Word dyn_callmethod(Word* args, std::uint32_t n, std::string_view spec)
             no_method(v, name);
         call_native(fn, raw, n, &out);
         switch (str_native_result(name)) {
-        case 'i': return box_int(out.i);
+        case 'i': return box_int(iv(out));
         case 'b': return box_bool(out.i != 0);
         case 'l': return wp(any_list_of(out.p));
         default: return out;
@@ -2253,8 +2253,8 @@ void sort_by_keys(Object* xs, Object* keys, bool reverse)
     hold_raw(idx);
     hold_raw(tmp);
     for (std::int64_t i = 0; i < n; i++) {
-        idx.append(wi(i));
-        tmp.append(wi(0));
+        idx.append(wraw(i));
+        tmp.append(wraw(0));
     }
     auto less = [&](std::int64_t a, std::int64_t b) {
         const Word ka = any_of_element(keys, a), kb = any_of_element(keys, b);
@@ -2266,8 +2266,8 @@ void sort_by_keys(Object* xs, Object* keys, bool reverse)
             std::int64_t i = lo, j = mid, k = lo;
             while (i < mid && j < hi) {
                 const std::int64_t a = idx.unchecked(i).i, b = idx.unchecked(j).i;
-                if (less(b, a)) { tmp.store(Int(k++)) = wi(b); j++; }
-                else { tmp.store(Int(k++)) = wi(a); i++; }
+                if (less(b, a)) { tmp.store(Int(k++)) = wraw(b); j++; }
+                else { tmp.store(Int(k++)) = wraw(a); i++; }
             }
             while (i < mid) tmp.store(Int(k++)) = idx.unchecked(i++);
             while (j < hi) tmp.store(Int(k++)) = idx.unchecked(j++);
@@ -2653,7 +2653,7 @@ Word dyn_exec(DOp op, std::string_view name, Word* x, std::uint32_t n)
     case DOp::Int: {
         snakehead::Any r;
         if (snakehead::dyn::unary(DOp::Int, to_any(x[0]), r))
-            return wi(r.int_value().value());
+            return wI(r.int_value());
         throw_text<TypeError>(std::string("int() argument must be a string, a bytes-like object or a real number, not '")
                               + any_type_name(x[0]) + "'");
     }

@@ -205,7 +205,7 @@ Status read_value(const FieldType* t, const char* p, bool enum_value, Any* out)
         switch (t->width) {
         case 0: *out = Any::of_int(*reinterpret_cast<const std::int8_t*>(p)); return Status::ok;
         case 1: *out = Any::of_int(*reinterpret_cast<const std::int16_t*>(p)); return Status::ok;
-        case 2: *out = Any::of_int(*reinterpret_cast<const std::int32_t*>(p)); return Status::ok;
+        case 2: *out = Any::of_int(std::int64_t{*reinterpret_cast<const std::int32_t*>(p)}); return Status::ok;
         case 3: *out = Any::of_int(*reinterpret_cast<const std::int64_t*>(p)); return Status::ok;
         case 4: *out = Any::of_int(*reinterpret_cast<const std::uint8_t*>(p)); return Status::ok;
         case 5: *out = Any::of_int(*reinterpret_cast<const std::uint16_t*>(p)); return Status::ok;
