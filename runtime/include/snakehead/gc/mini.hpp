@@ -92,6 +92,15 @@ void mark_maybe(std::uintptr_t word) noexcept;
    need it: a buffer set aside is held by a heap object that traces it, list.sort's SortScratch). */
 void scan_block(const void *p) noexcept;
 
+/* A range of the program's memory the conservative scan leaves out (one at a time; null, null:
+   none): memory a root tracer traces itself, by the types it knows (the register VM's register
+   file, docs/design/moving_gc.md, 4.5). */
+void exclude_range(const void *lo, const void *hi) noexcept;
+
+/* Whether p could be a precise reference: null, outside the arena, or the start of an allocated
+   block (its object's header). A check of a value a precise trace is about to follow. */
+bool is_reference(const void *p) noexcept;
+
 }  // namespace snakehead::gc::mini
 
 #endif

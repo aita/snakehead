@@ -420,19 +420,23 @@ void drain(Tracer &t) noexcept
 }
 
 std::size_t scanned = 0;
+const void *excluded_lo = nullptr, *excluded_hi = nullptr;   /* exclude_range */
 
 void scan_range(const void *lo, const void *hi) noexcept
 {
     auto a = (reinterpret_cast<std::uintptr_t>(lo) + sizeof(void *) - 1) & ~std::uintptr_t{sizeof(void *) - 1};
     auto e = reinterpret_cast<std::uintptr_t>(hi);
-    const auto rlo = reinterpret_cast<std::uintptr_t>(A.region_lo), rhi = reinterpret_cast<std::uintptr_t>(A.region_hi);
-    /* the arena is never a root */
-    if (a < rhi && e > rlo) {
-        if (a < rlo)
-            scan_range(reinterpret_cast<const void *>(a), reinterpret_cast<const void *>(rlo));
-        if (e > rhi)
-            scan_range(reinterpret_cast<const void *>(rhi), reinterpret_cast<const void *>(e));
-        return;
+    /* the arena is never a root, nor the range a root tracer traces itself */
+    const void *const left_out[2][2] = {{A.region_lo, A.region_hi}, {excluded_lo, excluded_hi}};
+    for (const auto &x : left_out) {
+        const auto rlo = reinterpret_cast<std::uintptr_t>(x[0]), rhi = reinterpret_cast<std::uintptr_t>(x[1]);
+        if (rlo < rhi && a < rhi && e > rlo) {
+            if (a < rlo)
+                scan_range(reinterpret_cast<const void *>(a), reinterpret_cast<const void *>(rlo));
+            if (e > rhi)
+                scan_range(reinterpret_cast<const void *>(rhi), reinterpret_cast<const void *>(e));
+            return;
+        }
     }
     if (e > a)
         scanned += static_cast<std::size_t>(e - a);
@@ -1099,6 +1103,27 @@ void Tracer::edge_at(void *field, const Object *o) noexcept
 
 void Tracer::slot(Object **slot) noexcept { edge_at(slot, *slot); }
 void Tracer::other(const Object *) noexcept {}
+
+namespace mini {
+
+void exclude_range(const void *lo, const void *hi) noexcept
+{
+    lock();
+    excluded_lo = lo;
+    excluded_hi = hi;
+    unlock();
+}
+
+bool is_reference(const void *p) noexcept
+{
+    const auto w = reinterpret_cast<std::uintptr_t>(p);
+    if (p == nullptr || !A.ready || w < reinterpret_cast<std::uintptr_t>(A.lo) || w >= reinterpret_cast<std::uintptr_t>(A.hi))
+        return true;
+    const std::uint32_t s = find_block(w);
+    return s != A.ngran && header_of(s) == p;
+}
+
+}  // namespace mini
 
 void pin(const void *p) noexcept
 {

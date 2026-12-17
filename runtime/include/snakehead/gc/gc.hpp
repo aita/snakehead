@@ -619,6 +619,8 @@ public:
      * object refers to, for a host that checks an object's references
      * (runtime/tests/gc/test_gc_heaps.cpp uses it). */
     Tracer(VisitFn visit, void *data) noexcept : heap_(nullptr), mode_(Mode::visit), context_(data), visit_(visit) {}
+    /* What this trace is for (a trace that checks what it follows checks while it marks). */
+    Mode mode() const noexcept { return mode_; }
     void mark(const Object *o) noexcept;
     /* mark(*slot), for a reference field other threads may store into (it is
      * read as an atomic), and one the shared cycle may overwrite with a

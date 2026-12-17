@@ -3,16 +3,17 @@
 // sections 3 to 8; the opcodes are opcodes.def).
 //
 // - A register is an untagged 8-byte Word: the instruction says how to read it (an int64, a
-//   double, or a heap reference). The register file is one static array: the mini collector
-//   scans it conservatively with the rest of the program's data.
+//   double, or a heap reference). The register file is one static array, which the VM traces
+//   itself (trace_register_file): a variable's register by its type (Func::rtypes), a
+//   temporary conservatively.
 // - Values are the runtime's: snakehead::Int for int (its wrapping and its errors), str's
 //   StrObject, the exception classes. Lists and dicts are the runtime's ListObject and
 //   DictObject over Words (keys: Int or str); an object of a script class is a VObj, its fields
 //   Words. The heap's Words are traced by what records their kind (docs/design/moving_gc.md,
 //   4.5): a VObj's fields by their declared types (trace_typed), a tuple's by its type (tref), a
 //   list<Word>'s elements and dynamic code's dict values as Anys, typed code's dict values by the
-//   dict's variant type. A closure's captures and a generator's registers are marked
-//   conservatively (mark_raw), which pins what they point at.
+//   dict's variant type. A closure's captures and a generator's registers as the registers they
+//   go to; what has no type recorded is marked conservatively (mark_raw), which pins it.
 // - Calls between VM functions use the frame stack, not the C++ stack; a native (CALLN) or a
 //   __repr__ the VM calls from C++ to print an object runs a nested dispatch loop.
 // - Exceptions: a raise, or an error of a runtime operation (which jumps to the innermost
@@ -326,6 +327,13 @@ struct Func {
     std::uint32_t ncode = 0;
     std::vector<std::pair<std::uint32_t, std::uint32_t>> lines;   // (pc, line), pc ascending
     std::vector<Handler> handlers;
+    // the registers that only hold one variable's values (or 0), by register number, with the
+    // variable's type: the collector traces them by it, the others conservatively
+    struct RegType {
+        std::uint16_t reg;
+        std::uint32_t type;
+    };
+    std::vector<RegType> rtypes;
     struct Image* image = nullptr;
     Function tb{nullptr, nullptr, 0};   // what a traceback entry names
     std::uint32_t line_at(std::uint32_t pc) const
@@ -445,6 +453,40 @@ void trace_typed(Tracer& t, const Word& w, const Image* im, std::uint32_t ty) no
     }
 }
 
+// A register of type ty (Func::rtypes), checked while marking: a reference must be null, outside
+// the arena, or an object's start. Anything else is a register the compiler typed wrongly, which a
+// move would corrupt: a fatal error rather than that.
+void trace_register(Tracer& t, const Word& w, const Image* im, std::uint32_t ty) noexcept
+{
+    if (t.mode() == Tracer::Mode::mark) {
+        TypeTag tag = im->types[ty].tag;
+        if (tag == T_OPT)
+            tag = im->types[im->types[ty].a].tag;
+        const bool ref = tag == T_ANY ? w.u > 7 && w.u < (std::uint64_t{1} << 48)
+                                      : !(tag == T_INT || tag == T_FLOAT || tag == T_BOOL || tag == T_NONE);
+        if (ref && !snakehead::gc::mini::is_reference(w.p)) {   // (inside a collection: no unwinding)
+            std::fputs("fatal: a register of the VM holds a value of another type than its variable's\n", stderr);
+            std::abort();
+        }
+    }
+    trace_typed(t, w, im, ty);
+}
+
+// The n registers from r of a call of f: the typed ones by their types, the others marked
+// conservatively.
+void trace_registers(Tracer& t, const Func* f, Word* r, std::uint32_t n) noexcept
+{
+    std::size_t k = 0;
+    for (std::uint32_t i = 0; i < n; i++) {
+        while (k < f->rtypes.size() && f->rtypes[k].reg < i)
+            k++;
+        if (k < f->rtypes.size() && f->rtypes[k].reg == i)
+            trace_register(t, r[i], f->image, f->rtypes[k].type);
+        else
+            mark_raw(r[i]);
+    }
+}
+
 void trace_vobj(snakehead::gc::Object* g, Tracer& t) noexcept
 {
     auto* o = static_cast<Object*>(g);
@@ -510,7 +552,7 @@ Object* new_object(VClass* c)
 #endif
 #endif
 
-Word regs[SNAKEHEAD_VM_REGISTERS];   // in bss: scanned conservatively
+Word regs[SNAKEHEAD_VM_REGISTERS];   // in bss, left out of the scan: trace_register_file
 // How far the registers have been used since the last run ended: run() clears them up to it,
 // as a register left holding a dead list keeps it from the collector (scanned conservatively,
 // all of bss is a root), across a REPL session's chunks.
@@ -544,6 +586,46 @@ struct Frame {
 };
 Frame frames[SNAKEHEAD_VM_FRAMES];
 int nframes = 0;
+
+// The register file is a root the VM traces itself (docs/design/moving_gc.md, 4.5), left out of
+// the conservative scan: each frame's typed registers by their types, every other register in use
+// conservatively (a temporary, a native's arguments, what a frame that ended left). A register
+// can be in two frames' windows (a caller's argument, the callee's parameter): marked
+// conservatively there, it is pinned, and the update leaves it as it is.
+std::uint64_t typed_regs[(SNAKEHEAD_VM_REGISTERS + 63) / 64];
+[[noreturn]] void vm_fatal(const char* what);
+
+void trace_register_file(Tracer& t, void*) noexcept
+{
+    const auto used = static_cast<std::uint32_t>(regs_used - regs);
+    for (std::uint32_t i = 0; i < (used + 63) / 64; i++)
+        typed_regs[i] = 0;
+    for (int fi = 0; fi < nframes; fi++) {
+        const Frame& fr = frames[fi];
+        const auto at = static_cast<std::uint32_t>(fr.base - regs);
+        for (const Func::RegType& rt : fr.fn->rtypes) {
+            const std::uint32_t i = at + rt.reg;
+            if (i >= used)
+                continue;
+            typed_regs[i / 64] |= std::uint64_t{1} << (i % 64);
+            trace_register(t, regs[i], fr.fn->image, rt.type);
+        }
+    }
+    for (std::uint32_t i = 0; i < used; i++)
+        if (!((typed_regs[i / 64] >> (i % 64)) & 1))
+            mark_raw(regs[i]);
+}
+
+void own_register_file()
+{
+    static bool done = false;
+    if (done)
+        return;
+    done = true;
+    snakehead::gc::mini::exclude_range(regs, regs + SNAKEHEAD_VM_REGISTERS);
+    if (snakehead::gc::add_root_tracer(trace_register_file, nullptr) != snakehead::gc::Status::ok)
+        vm_fatal("the register VM could not add its registers' trace");
+}
 
 // the linker's tables, by name, across images (a REPL's chunks): functions, classes, globals
 struct Named {
@@ -1576,9 +1658,7 @@ struct GenObj : Object {
 void trace_gen(snakehead::gc::Object* g, Tracer& t) noexcept
 {
     auto* o = static_cast<GenObj*>(static_cast<Object*>(g));
-    Word* r = o->regs();
-    for (std::uint32_t i = 0; i < o->nregs; i++)
-        mark_raw(r[i]);
+    trace_registers(t, o->fn, o->regs(), o->nregs);   // (as it left them at its last yield)
 }
 
 // The collector's keep test (SPEC.md 5.2 A8): a generator suspended inside a handler's region
@@ -1659,9 +1739,19 @@ void trace_fn(snakehead::gc::Object* g, Tracer& t) noexcept
 {
     auto* o = static_cast<FnObj*>(static_cast<Object*>(g));
     t.edge(o->self_);
+    // the captures go to the registers after the parameters (call_value, CALLF): typed as those
     Word* c = o->caps();
-    for (std::uint32_t i = 0; i < o->ncap; i++)
-        mark_raw(c[i]);
+    const auto& rt = o->fn->rtypes;
+    std::size_t k = 0;
+    for (std::uint32_t i = 0; i < o->ncap; i++) {
+        const std::uint32_t reg = o->fn->nparams + i;
+        while (k < rt.size() && rt[k].reg < reg)
+            k++;
+        if (k < rt.size() && rt[k].reg == reg)
+            trace_register(t, c[i], o->fn->image, rt[k].type);
+        else
+            mark_raw(c[i]);
+    }
 }
 
 VClass fn_class;
@@ -1766,7 +1856,7 @@ const char* load(const std::uint8_t* bytes, std::size_t size, Image** out)
     Reader r{bytes, bytes + size};
     if (r.u32() != magic)
         return "not an image (no SHBC header)";
-    if (r.u16() != 9)
+    if (r.u16() != 10)
         return "an image of another version";
     r.u16();
     auto* im = new Image;
@@ -1864,6 +1954,16 @@ const char* load(const std::uint8_t* bytes, std::size_t size, Image** out)
             h.reg = r.u16();
             r.u16();
             f->handlers.push_back(h);
+        }
+        const std::uint32_t nrt = r.u32();
+        for (std::uint32_t j = 0; j < nrt && r.error == nullptr; j++) {
+            Func::RegType rt{};
+            rt.reg = r.u16();
+            r.u16();
+            rt.type = r.u32() - 1;
+            if (rt.reg >= f->nregs || rt.type >= im->types.size() || (!f->rtypes.empty() && rt.reg <= f->rtypes.back().reg))
+                r.error = "a register type out of range";
+            f->rtypes.push_back(rt);
         }
         f->tb = Function{f->shown.c_str(), f->file.c_str(), static_cast<std::int32_t>(defline)};
         im->funcs.push_back(f);
@@ -2960,6 +3060,7 @@ int run(Image* image, bool program)
 {
     if (image->entry == nullptr)
         return 0;
+    own_register_file();
     nframes = 0;
     if (!push_frame(image->entry, regs, 0)) {
         take_raised();
