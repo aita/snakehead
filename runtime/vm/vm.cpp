@@ -8,9 +8,11 @@
 // - Values are the runtime's: snakehead::Int for int (its wrapping and its errors), str's
 //   StrObject, the exception classes. Lists and dicts are the runtime's ListObject and
 //   DictObject over Words (keys: Int or str); an object of a script class is a VObj, its fields
-//   Words. A VObj's fields are traced by their declared types (trace_typed); the other Words of
-//   the heap (untyped lists, dict values, tuples, captures) are marked conservatively
-//   (gc::mini::mark_maybe), which pins what they point at (docs/design/moving_gc.md, 4.5).
+//   Words. The heap's Words are traced by what records their kind (docs/design/moving_gc.md,
+//   4.5): a VObj's fields by their declared types (trace_typed), a tuple's by its type (tref), a
+//   list<Word>'s elements and dynamic code's dict values as Anys, typed code's dict values by the
+//   dict's variant type. A closure's captures and a generator's registers are marked
+//   conservatively (mark_raw), which pins what they point at.
 // - Calls between VM functions use the frame stack, not the C++ stack; a native (CALLN) or a
 //   __repr__ the VM calls from C++ to print an object runs a nested dispatch loop.
 // - Exceptions: a raise, or an error of a runtime operation (which jumps to the innermost
@@ -43,11 +45,22 @@ union Word {
     double f;
     Object* p;
     std::uint64_t u;
-    // a container's element: whatever it holds, marked if it points into the heap
-    void trace_fields(Tracer&) const { snakehead::gc::mini::mark_maybe(static_cast<std::uintptr_t>(u)); }
+    // A container's element is an Any (dynamic code, list[Any]: docs/design/moving_gc.md, 4.5):
+    // a reference when its NaN-box says so (anyw::is_ref, defined further on), a field a
+    // compaction may rewrite. A Word whose kind the container does not know (a dict of typed
+    // code's values, a temporary list of raw keys) is marked with mark_raw instead.
+    void trace_fields(Tracer& t) const
+    {
+        if (u > 7 && u < (std::uint64_t{1} << 48))
+            t.edge(p);
+    }
     friend bool operator==(const Word& a, const Word& b) { return a.u == b.u; }
 };
 static_assert(sizeof(Word) == 8);
+
+// A Word of no known kind (an int, a float or a reference): marked conservatively, which pins
+// what it points at.
+inline void mark_raw(const Word& w) { snakehead::gc::mini::mark_maybe(static_cast<std::uintptr_t>(w.u)); }
 
 inline Word wi(std::int64_t v) { Word w; w.u = 0; w.i = v; return w; }
 inline Word wf(double v) { Word w; w.f = v; return w; }
@@ -56,12 +69,89 @@ inline Word wp(const void* p) { Word w; w.u = 0; w.p = static_cast<Object*>(cons
 using VDictI = DictObject<Int, Word>;
 using VDictS = DictObject<str, Word>;
 
+}  // namespace snakehead::vm
+
+namespace snakehead {
+// A dict of typed code holds its values raw (ints, floats or references, by the dict's static
+// type): the plain types mark them conservatively. NEWDICT, which knows the values' kind, gives
+// the dict a variant type that traces them precisely (vm::dict_variant).
+template <>
+inline void DictObject<str, vm::Word>::trace_fields(Tracer& t) const
+{
+    for (const auto& e : table.entries)
+        if (e.live) {
+            trace(t, e.key);
+            vm::mark_raw(e.value);
+        }
+    table.entries.trace_buffer(t);   // (last: HeapVec::trace_buffer)
+    table.index.trace_buffer(t);
+}
+template <>
+inline void DictObject<Int, vm::Word>::trace_fields(Tracer& t) const
+{
+    for (const auto& e : table.entries)
+        if (e.live)
+            vm::mark_raw(e.value);
+    table.entries.trace_buffer(t);
+    table.index.trace_buffer(t);
+}
+}  // namespace snakehead
+
+namespace snakehead::vm {
+
+// The variant types of VDictS and VDictI: values that are Anys or references (traced as Anys:
+// a raw reference is an Any), or ints, floats or bools (not traced). An object's type is
+// rewritten to one after it is made; it keeps the plain type's descriptor.
+template <class K, bool Refs>
+void trace_dict_variant(snakehead::gc::Object* g, Tracer& t) noexcept
+{
+    const auto* o = static_cast<const DictObject<K, Word>*>(static_cast<Object*>(g));
+    for (const auto& e : o->table.entries)
+        if (e.live) {
+            trace(t, e.key);
+            if constexpr (Refs)
+                e.value.trace_fields(t);
+        }
+    o->table.entries.trace_buffer(t);
+    o->table.index.trace_buffer(t);
+}
+template <class K, bool Refs>
+const snakehead::gc::Type* dict_variant()
+{
+    static snakehead::gc::Type v = [] {
+        snakehead::gc::Type x = DictObject<K, Word>::gc_type;
+        x.trace = &trace_dict_variant<K, Refs>;
+        x.trace_range = nullptr;
+        return x;
+    }();
+    return &v;
+}
+inline bool is_dict_type_s(const snakehead::gc::Type* t)
+{
+    return t == &VDictS::gc_type || t == dict_variant<str, true>() || t == dict_variant<str, false>();
+}
+inline bool is_dict_type_i(const snakehead::gc::Type* t)
+{
+    return t == &VDictI::gc_type || t == dict_variant<Int, true>() || t == dict_variant<Int, false>();
+}
+// A dict for values of list kind `kind` (K_W ... K_R; -1: not known), by NEWDICT's C - 1
+template <class K>
+Object* new_dict_of(int kind)
+{
+    Object* o = dict<K, Word>().object();
+    if (kind == 1 || kind == 2 || kind == 3)   // K_I, K_F, K_B
+        o->type = dict_variant<K, false>();
+    else if (kind == 0 || kind == 4)           // K_W, K_R
+        o->type = dict_variant<K, true>();
+    return o;
+}
+
 // A key of a dict of dynamic code (dynamic.inc): an Any, hashed and compared as CPython does
 // (1, 1.0 and True are one key; a list is unhashable). Its functions are in dynamic.inc.
 namespace {
 struct AnyKey {
     Word w;
-    void trace_fields(Tracer&) const { snakehead::gc::mini::mark_maybe(static_cast<std::uintptr_t>(w.u)); }
+    void trace_fields(Tracer& t) const { w.trace_fields(t); }
 };
 std::uint64_t hash_key(const AnyKey& k);
 bool key_equal(const AnyKey& a, const AnyKey& b);
@@ -134,6 +224,26 @@ inline Object* new_list(std::uint32_t kind)
     }
 }
 
+// A list<Word> of raw words (a sort's elements and keys, positions): its elements are marked
+// conservatively, not as Anys (Word::trace_fields).
+void trace_raw_list(snakehead::gc::Object* g, Tracer& t) noexcept
+{
+    const auto* o = static_cast<const ListObject<Word>*>(static_cast<Object*>(g));
+    for (const auto& x : o->items)
+        mark_raw(x);
+    o->items.trace_buffer(t);
+}
+inline void hold_raw(list<Word>& l)
+{
+    static snakehead::gc::Type v = [] {
+        snakehead::gc::Type x = ListObject<Word>::gc_type;
+        x.trace = &trace_raw_list;
+        x.trace_range = nullptr;
+        return x;
+    }();
+    l.object()->type = &v;
+}
+
 inline std::int64_t list_size(Object* o)
 {
     return visit_list(o, [](auto l) { return l.size().value(); });
@@ -160,7 +270,7 @@ void list_each(Object* o, F&& f)
 }
 inline str as_str(Word w) { return str::of_object(static_cast<StrObject*>(w.p)); }
 inline Word of_str(const str& s) { return wp(s.object()); }
-inline bool is_dict_s(const Object* o) { return o->type == &VDictS::gc_type; }
+inline bool is_dict_s(const Object* o) { return is_dict_type_s(o->type); }
 inline std::string as_str_text(Word w) { return w.p == nullptr ? std::string("None") : as_str(w).text(); }
 
 // -- the image -----------------------------------------------------------------------------
@@ -267,12 +377,24 @@ struct Image {
     std::vector<Native> natives;
     std::vector<Func*> funcs;            // its own
     Func* entry = nullptr;
+    std::vector<std::uint32_t> trefs;    // a tuple type's entry in type_refs, by type index
 };
+
+// What a tuple's fields hold, for the collector (VObj::tref): a tuple type of an image. The
+// first two entries are a tuple of unknown fields (marked conservatively) and one of Anys
+// (dynamic code's).
+struct TypeRef {
+    const Image* image;
+    std::uint32_t type;
+};
+std::vector<TypeRef> type_refs{{nullptr, 0}, {nullptr, 0}};
+constexpr std::uint32_t TREF_UNKNOWN = 0, TREF_ANY = 1;
 
 // -- objects of script classes -----------------------------------------------------------
 
 struct VObj : Object {
     std::uint32_t nfields;
+    std::uint32_t tref = 0;   // a tuple's: its type (type_refs), by which its fields are traced
 };
 struct VExc : Exception {
     std::uint32_t nfields;
@@ -299,7 +421,7 @@ void trace_typed(Tracer& t, const Word& w, const Image* im, std::uint32_t ty) no
     if (d->tag == T_OPT) {
         const TypeTag inner = im->types[d->a].tag;
         if (inner == T_INT || inner == T_FLOAT || inner == T_BOOL) {
-            w.trace_fields(t);
+            mark_raw(w);
             return;
         }
         d = &im->types[d->a];
@@ -315,7 +437,7 @@ void trace_typed(Tracer& t, const Word& w, const Image* im, std::uint32_t ty) no
             t.edge(w.p);
         return;
     case T_OPT:
-        w.trace_fields(t);   // (an Optional of an Optional: not made by the compiler)
+        mark_raw(w);   // (an Optional of an Optional: not made by the compiler)
         return;
     default:
         t.edge(w.p);
@@ -331,14 +453,32 @@ void trace_vobj(snakehead::gc::Object* g, Tracer& t) noexcept
         static_cast<BaseException*>(o)->trace_exception(t);
     const std::uint32_t n = c->exception ? static_cast<VExc*>(o)->nfields : static_cast<VObj*>(o)->nfields;
     Word* f = fields_of(o);
-    // a script class's fields by their declared types; a tuple's (one class for every tuple)
-    // have none recorded
+    // a script class's fields by their declared types; a tuple's (one class for every tuple) by
+    // the type it was made with
+    if (c->image == nullptr && !c->exception) {
+        const std::uint32_t r = static_cast<VObj*>(o)->tref;
+        if (r == TREF_ANY) {
+            for (std::uint32_t i = 0; i < n; i++)
+                f[i].trace_fields(t);
+            return;
+        }
+        if (r != TREF_UNKNOWN) {
+            const TypeRef& tr = type_refs[r];
+            const TypeDesc& d = tr.image->types[tr.type];
+            for (std::uint32_t i = 0; i < n; i++)
+                if (i < d.items.size())
+                    trace_typed(t, f[i], tr.image, d.items[i]);
+                else
+                    mark_raw(f[i]);
+            return;
+        }
+    }
     const std::uint32_t typed = c->image != nullptr ? static_cast<std::uint32_t>(c->field_types.size()) : 0;
     for (std::uint32_t i = 0; i < n; i++) {
         if (i < typed)
             trace_typed(t, f[i], c->image, c->field_types[i]);
         else
-            f[i].trace_fields(t);
+            mark_raw(f[i]);
     }
 }
 
@@ -518,6 +658,8 @@ void keys_of(Object* o, Word key, list<Word>& elems, list<Word>& keys)
 void sort_by(Object* o, Word key, bool (*less)(const Word&, const Word&), bool reverse)
 {
     list<Word> elems, keys;
+    hold_raw(elems);
+    hold_raw(keys);
     keys_of(o, key, elems, keys);
     const std::size_t n = static_cast<std::size_t>(elems.size().value());
     std::vector<std::uint32_t> idx(n);
@@ -538,6 +680,8 @@ void sort_by(Object* o, Word key, bool (*less)(const Word&, const Word&), bool r
 Word extreme_by(Object* o, Word key, bool (*less)(const Word&, const Word&), bool max, const Word* dflt)
 {
     list<Word> elems, keys;
+    hold_raw(elems);
+    hold_raw(keys);
     keys_of(o, key, elems, keys);
     const std::int64_t n = elems.size().value();
     if (n == 0) {
@@ -975,7 +1119,7 @@ void init_tuple_class()
     tuple_class.desc = Descriptor{"tuple", nullptr, &tuple_class.gctype, "builtins", 0, Kind::Class, 0, 0, 0, nullptr};
 }
 
-Object* new_tuple(std::uint32_t n)
+Object* new_tuple(std::uint32_t n, std::uint32_t tref)
 {
     init_tuple_class();
     const std::size_t bytes = tuple_class.field_offset + n * sizeof(Word);
@@ -983,6 +1127,7 @@ Object* new_tuple(std::uint32_t n)
     const snakehead::gc::Type* t = &tuple_class.gctype;
     std::memcpy(p, &t, sizeof t);
     static_cast<VObj*>(p)->nfields = n;
+    static_cast<VObj*>(p)->tref = tref;
     return static_cast<Object*>(p);
 }
 
@@ -1131,7 +1276,7 @@ inline bool is_list_object(const Object* o)
     return t == &ListObject<Word>::gc_type || t == &ListObject<Int>::gc_type || t == &ListObject<double>::gc_type
         || t == &ListObject<bool>::gc_type || t == &ListObject<Object*>::gc_type;
 }
-inline bool is_dict_object(const Object* o) { return o->type == &VDictS::gc_type || o->type == &VDictI::gc_type || o->type == &VDictA::gc_type; }
+inline bool is_dict_object(const Object* o) { return is_dict_type_s(o->type) || is_dict_type_i(o->type) || o->type == &VDictA::gc_type; }
 
 // a list's element i as an Any
 Word any_of_element(Object* o, std::int64_t i)
@@ -1210,7 +1355,7 @@ std::string any_text(Word w, bool as_str_)
         }
         return s + "}";
     }
-    if (o->type == &VDictS::gc_type) {
+    if (is_dict_s(o)) {
         std::string s = "{";
         bool first = true;
         for (auto [k, v] : dict<str, Word>::of_object(static_cast<VDictS*>(o)).items()) {
@@ -1319,7 +1464,7 @@ bool any_truth(Word w)
         return tuple_size(w.p) != 0;
     if (const int r = range_truth(w.p); r >= 0)
         return r != 0;
-    if (w.p->type == &VDictS::gc_type)
+    if (is_dict_s(w.p))
         return dict<str, Word>::of_object(static_cast<VDictS*>(w.p)).size() != 0;
     if (w.p->type == &VDictA::gc_type)
         return dict<AnyKey, Word>::of_object(static_cast<VDictA*>(w.p)).size() != 0;
@@ -1327,7 +1472,7 @@ bool any_truth(Word w)
         return set_used(w.p) != 0;
     if (dview_kind(w.p) >= 0)
         return any_truth(fields_of(w.p)[0]);
-    if (w.p->type == &VDictI::gc_type)
+    if (is_dict_type_i(w.p->type))
         return dict<Int, Word>::of_object(static_cast<VDictI*>(w.p)).size() != 0;
     if (const int r = dunder_truth(w); r >= 0)   // a class's __bool__ or __len__ (dynamic.inc)
         return r != 0;
@@ -1396,7 +1541,7 @@ bool any_unbox(Word w, const Image* im, bool cls, std::uint32_t what, bool narro
             break;
         case T_STR: ok = k == A_OBJ && w.p->type == &StrObject::gc_type; *out = w; break;
         case T_LIST: ok = k == A_OBJ && w.p->type == &ListObject<Word>::gc_type; *out = w; break;
-        case T_DICT: ok = k == A_OBJ && w.p->type == &VDictS::gc_type; *out = w; break;
+        case T_DICT: ok = k == A_OBJ && is_dict_s(w.p); *out = w; break;
         case T_ANY: ok = true; *out = w; break;
         default: break;
         }
@@ -1433,7 +1578,7 @@ void trace_gen(snakehead::gc::Object* g, Tracer& t) noexcept
     auto* o = static_cast<GenObj*>(static_cast<Object*>(g));
     Word* r = o->regs();
     for (std::uint32_t i = 0; i < o->nregs; i++)
-        r[i].trace_fields(t);
+        mark_raw(r[i]);
 }
 
 // The collector's keep test (SPEC.md 5.2 A8): a generator suspended inside a handler's region
@@ -1513,10 +1658,10 @@ struct FnObj : Object {
 void trace_fn(snakehead::gc::Object* g, Tracer& t) noexcept
 {
     auto* o = static_cast<FnObj*>(static_cast<Object*>(g));
-    snakehead::gc::mini::mark_maybe(reinterpret_cast<std::uintptr_t>(o->self_));
+    t.edge(o->self_);
     Word* c = o->caps();
     for (std::uint32_t i = 0; i < o->ncap; i++)
-        c[i].trace_fields(t);
+        mark_raw(c[i]);
 }
 
 VClass fn_class;
@@ -1621,7 +1766,7 @@ const char* load(const std::uint8_t* bytes, std::size_t size, Image** out)
     Reader r{bytes, bytes + size};
     if (r.u32() != magic)
         return "not an image (no SHBC header)";
-    if (r.u16() != 8)
+    if (r.u16() != 9)
         return "an image of another version";
     r.u16();
     auto* im = new Image;
@@ -1659,6 +1804,12 @@ const char* load(const std::uint8_t* bytes, std::size_t size, Image** out)
         }
         im->types.push_back(d);
     }
+    im->trefs.assign(im->types.size(), TREF_UNKNOWN);
+    for (std::uint32_t i = 0; i < im->types.size(); i++)
+        if (im->types[i].tag == T_TUPLE) {
+            im->trefs[i] = static_cast<std::uint32_t>(type_refs.size());
+            type_refs.push_back({im, i});
+        }
     // functions (their names first: classes and funcrefs refer to them)
     const std::uint32_t nf = r.u32();
     for (std::uint32_t i = 0; i < nf && r.error == nullptr; i++) {
@@ -2334,7 +2485,8 @@ LoopEnd dispatch(int stop)
             }));
             break;
         case NEWDICT: L_NEWDICT:
-            R[a] = opB(ins) == 1 ? wp(dict<str, Word>().object()) : wp(dict<Int, Word>().object());
+            R[a] = wp(opB(ins) == 1 ? new_dict_of<str>(static_cast<int>(opC(ins)) - 1)
+                                    : new_dict_of<Int>(static_cast<int>(opC(ins)) - 1));
             break;
         case DGET: L_DGET: {
             Object* d = R[opB(ins)].p;
@@ -2375,6 +2527,7 @@ LoopEnd dispatch(int stop)
         case DITEMS: L_DITEMS: {
             Object* d = R[opB(ins)].p;
             const Op op = static_cast<Op>(ins & 0xff);
+            const std::uint32_t tref = op == DITEMS ? im->trefs[*ip++] : TREF_UNKNOWN;
             Object* l = new_list(op == DITEMS ? K_R : opC(ins));
             R[a] = wp(l);   // (a root while the elements are made)
             auto add = [&](Word k, Word v) {
@@ -2383,7 +2536,7 @@ LoopEnd dispatch(int stop)
                 else if (op == DVALUES)
                     list_append(l, v);
                 else {
-                    Object* t = new_tuple(2);
+                    Object* t = new_tuple(2, tref);
                     fields_of(t)[0] = k;
                     fields_of(t)[1] = v;
                     list_append(l, wp(t));
@@ -2400,7 +2553,7 @@ LoopEnd dispatch(int stop)
         }
         case NEWTUP: L_NEWTUP: {
             const std::uint32_t b = opB(ins), n = opC(ins);
-            Object* t = new_tuple(n);
+            Object* t = new_tuple(n, im->trefs[*ip++]);
             for (std::uint32_t i = 0; i < n; i++)
                 fields_of(t)[i] = R[b + i];
             R[a] = wp(t);
