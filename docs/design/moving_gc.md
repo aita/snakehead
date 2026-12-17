@@ -275,6 +275,28 @@ pinned. The image has the types to do better:
   stack is, until the image carries register types (microcontroller.md, open point 5). They pin
   only what the live registers point at.
 
+**Done in stage 4: the objects.** `trace_vobj` (`vm.cpp`) traces a script class's fields by
+their declared types (`trace_typed`): no reference in an int, float, bool or None field; an `edge`
+for a field of a reference type; for an `Any`, an `edge` when the NaN-box holds a reference. An
+`Optional` of an int, float or bool, and a tuple's fields (one class for every tuple, with no
+types recorded), stay conservative. This was enough for churn, whose pins were its linked nodes:
+
+| `churn.py` on the VM (`shvm`, 64-bit host) | Pinned at the failing allocation | Smallest arena |
+|---|---|---|
+| after stage 3 | 100,176 B (roots 2,440 B) | 224 KiB |
+| after stage 4 | 4,400 B (roots 2,440 B) | **192 KiB** |
+
+At 176 KiB the arena is 90% live (148 KB) and the roots' pins alone leave no 2 KB block.
+
+**Not done yet** (each stays conservative, and pins what it points at): `K_W` lists, dict values
+(the dict needs a value kind), tuples' fields, a closure's captured Words and a generator's saved
+registers. Each needs its type recorded where the object is made.
+
+**Verification.** `tests/vm_test.py --corpus` with `SNAKEHEAD_GC_MINI_MOVE=1` and
+`SNAKEHEAD_GC_MINI_STRESS=1` and `=7`: all pass. With the update of reference fields removed (the
+field marked but not rewritten), `typed_lists.py` fails and churn crashes, so the suites see a
+missed field.
+
 ### 4.6 What stays as it is
 
 - **Conservative roots.** Data, bss, the stacks and the C heap stay conservative, and they pin.
@@ -306,8 +328,9 @@ pinned. The image has the types to do better:
 3. **Compaction on the C++ path.** Done: sections 3.2 to 3.5, `gc::pin` for `id()`, the moving
    stress mode (`SNAKEHEAD_GC_MINI_MOVE=1`), the corpus with it, and churn's threshold on QEMU
    (section 6.1).
-4. **The VM's precise traces.** Section 4.5, then the VM's suites and corpus in the moving stress
-   mode.
+4. **The VM's precise traces.** Done for script-class objects (section 4.5), with the VM's suites
+   and corpus in the moving stress mode. Lists of untyped Words, dict values, tuples, closures
+   and generators remain.
 5. **On the board.** The pause on the RP2040, and the Pico's arena for the REPL.
 
 ### 6.1 Stage 3, measured
@@ -317,7 +340,7 @@ pinned. The image has the types to do better:
 | Program | Before (non-moving) | With compaction |
 |---|---|---|
 | `churn.py`, C++ path, QEMU (32-bit) | 172 KiB (176 before stage 2) | **124 KiB** (120 KiB: the live data fills it) |
-| `churn.py`, VM, `shvm` (64-bit host) | 256 KiB before stage 2, 224 KiB after | 224 KiB (192 KiB fails: the VM's Words pin, stage 4) |
+| `churn.py`, VM, `shvm` (64-bit host) | 256 KiB before stage 2, 224 KiB after | 224 KiB; **192 KiB** after stage 4 (section 4.5) |
 
 On churn's C++ path the arena went down by 28%, as section 2's simulation predicted (about 128
 KiB). The peak live data is 108 KB, so the arena now needs the live data plus 15%.

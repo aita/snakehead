@@ -8,7 +8,9 @@
 // - Values are the runtime's: snakehead::Int for int (its wrapping and its errors), str's
 //   StrObject, the exception classes. Lists and dicts are the runtime's ListObject and
 //   DictObject over Words (keys: Int or str); an object of a script class is a VObj, its fields
-//   Words. Their trace marks each Word conservatively (gc::mini::mark_maybe).
+//   Words. A VObj's fields are traced by their declared types (trace_typed); the other Words of
+//   the heap (untyped lists, dict values, tuples, captures) are marked conservatively
+//   (gc::mini::mark_maybe), which pins what they point at (docs/design/moving_gc.md, 4.5).
 // - Calls between VM functions use the frame stack, not the C++ stack; a native (CALLN) or a
 //   __repr__ the VM calls from C++ to print an object runs a nested dispatch loop.
 // - Exceptions: a raise, or an error of a runtime operation (which jumps to the innermost
@@ -286,6 +288,41 @@ namespace {
 
 constexpr std::size_t align8(std::size_t n) { return (n + 7) & ~std::size_t{7}; }
 
+// A Word of type ty (in im's type table), traced precisely where the type says what it holds
+// (docs/design/moving_gc.md, 4.5): an int, a float, a bool or None holds no reference; a str,
+// list, dict, tuple, object, exception, function or generator is one (or null), a field a
+// compaction may rewrite; an Any (dynamic code) is one when its NaN-box says so. An Optional of
+// an int, a float or a bool is marked conservatively, as an untyped Word is.
+void trace_typed(Tracer& t, const Word& w, const Image* im, std::uint32_t ty) noexcept
+{
+    const TypeDesc* d = &im->types[ty];
+    if (d->tag == T_OPT) {
+        const TypeTag inner = im->types[d->a].tag;
+        if (inner == T_INT || inner == T_FLOAT || inner == T_BOOL) {
+            w.trace_fields(t);
+            return;
+        }
+        d = &im->types[d->a];
+    }
+    switch (d->tag) {
+    case T_INT:
+    case T_FLOAT:
+    case T_BOOL:
+    case T_NONE:
+        return;
+    case T_ANY:
+        if (w.u > 7 && w.u < (std::uint64_t{1} << 48))   // anyw::is_ref (defined further on)
+            t.edge(w.p);
+        return;
+    case T_OPT:
+        w.trace_fields(t);   // (an Optional of an Optional: not made by the compiler)
+        return;
+    default:
+        t.edge(w.p);
+        return;
+    }
+}
+
 void trace_vobj(snakehead::gc::Object* g, Tracer& t) noexcept
 {
     auto* o = static_cast<Object*>(g);
@@ -294,8 +331,15 @@ void trace_vobj(snakehead::gc::Object* g, Tracer& t) noexcept
         static_cast<BaseException*>(o)->trace_exception(t);
     const std::uint32_t n = c->exception ? static_cast<VExc*>(o)->nfields : static_cast<VObj*>(o)->nfields;
     Word* f = fields_of(o);
-    for (std::uint32_t i = 0; i < n; i++)
-        f[i].trace_fields(t);
+    // a script class's fields by their declared types; a tuple's (one class for every tuple)
+    // have none recorded
+    const std::uint32_t typed = c->image != nullptr ? static_cast<std::uint32_t>(c->field_types.size()) : 0;
+    for (std::uint32_t i = 0; i < n; i++) {
+        if (i < typed)
+            trace_typed(t, f[i], c->image, c->field_types[i]);
+        else
+            f[i].trace_fields(t);
+    }
 }
 
 Object* new_object(VClass* c)
