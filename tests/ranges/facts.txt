@@ -1,0 +1,70 @@
+line 6, in branches: local t: none; `t = n + 1` on line 8 has none: `n` is a parameter of plain int
+line 8, in branches: n + 1: none (at most 10); `n` is a parameter of plain int
+line 8, in branches: n: none (at most 9); `n` is a parameter of plain int (by a fact)
+line 10, in branches: n - 1: none (at least 9); `n` is a parameter of plain int
+line 10, in branches: n: none (at least 10); `n` is a parameter of plain int (by a fact)
+line 12, in branches: t += n: none; `t` has no range
+line 12, in branches: n: [0, 5]; tagged (by a fact)
+line 13, in branches: n: none (at least 4); `n` is a parameter of plain int (by a fact)
+line 14, in branches: t += n * 2: none; `t` has no range
+line 14, in branches: n * 2: [8, 14]; 64 bits
+line 14, in branches: n: [4, 7]; tagged (by a fact)
+line 15, in branches: n: none (at least 0); `n` is a parameter of plain int (by a fact)
+line 17, in branches: t += n * 3: none; `t` has no range
+line 17, in branches: n * 3: [0, 150]; 64 bits
+line 17, in branches: n: [0, 50]; tagged (by a fact)
+line 18, in branches: n: [0, 50]; tagged (by a fact)
+line 19, in branches: t += n * 4: none; `t` has no range
+line 19, in branches: n * 4: [0, 76]; 64 bits
+line 19, in branches: n: [0, 19]; tagged (by a fact)
+line 20, in branches: n: [0, 50]; tagged (by a fact)
+line 21, in branches: t += 1: none; `t` has no range
+line 23, in branches: t += n * 5: none; `t` has no range
+line 23, in branches: n * 5: [35, 35]; 64 bits
+line 23, in branches: n: [7, 7]; tagged (by a fact)
+line 29, in asserted: n * n: [0, 9801]; 64 bits
+line 29, in asserted: n: [0, 99]; tagged (by a fact)
+line 29, in asserted: n: [0, 99]; tagged (by a fact)
+line 33, in looped: local i: none; `i = n` on line 33 has none: `n` is a parameter of plain int
+line 35, in looped: i // 2: none (at least 0); `i` has no range
+line 35, in looped: i: none (at least 1); `i` has no range (by a fact)
+line 36, in looped: local k: none; `k += 1` on line 38 is in a loop without a bound (a while, or a for over a generator)
+line 38, in looped: k += 1: none (at most 10); `k` has no range
+line 39, in looped: local m: none; `m = n` on line 39 has none: `n` is a parameter of plain int
+line 41, in looped: m: none (at most 999); `m` has no range (by a fact)
+line 43, in looped: m + 1: none (at most 1000); `m` has no range
+line 43, in looped: m: none (at most 999); `m` has no range (by a fact)
+line 44, in looped: i + k + m: none; `i` has no range
+line 44, in looped: i + k: none; `i` has no range
+line 44, in looped: i: none (at most 0); `i` has no range (by a fact)
+line 44, in looped: k: none (at least 10); `k` has no range (by a fact)
+line 48, in dropped: local b: none; `b = a` on line 48 has none: `a` is a parameter of plain int
+line 51, in dropped: local c: none; `c = b * 2` on line 51 has none: `b` has no range
+line 51, in dropped: b * 2: none; `b` has no range
+line 53, in dropped: local lo: [0, 0]; 64 bits
+line 54, in dropped: len(xs): [0, 2**60]; 64 bits
+line 56, in dropped: a * 2: none; `a` is a parameter of plain int
+line 61, in selected: local x: [0, 9]; tagged
+line 61, in selected: n if 0 <= n < 10 else 0: [0, 9]; tagged
+line 61, in selected: n: [0, 9]; tagged (by a fact)
+line 62, in selected: local y: [-8, 8]; 64 bits
+line 62, in selected: n * 2 if n < 5 and n > -5 else 1: [-8, 8]; 64 bits
+line 62, in selected: n * 2: [-8, 8]; 64 bits
+line 62, in selected: n: [-4, 4]; tagged (by a fact)
+line 62, in selected: n: none (at most 4); `n` is a parameter of plain int (by a fact)
+line 63, in selected: x + y: [-8, 17]; 64 bits
+line 70, in through_with: local k: none (at most 100); `k = n` on line 70 has none: `n` is a parameter of plain int
+line 70, in through_with: n: none (at most 100); `n` is a parameter of plain int (by a fact)
+line 73, in through_with: k + n: none (at most 200); `n` is a parameter of plain int
+line 73, in through_with: n: none (at most 100); `n` is a parameter of plain int (by a fact)
+line 77, in main: branches(3): none; `branches(3)` is a call's result of plain int
+line 77, in main: branches(7): none; `branches(7)` is a call's result of plain int
+line 77, in main: branches(30): none; `branches(30)` is a call's result of plain int
+line 77, in main: branches(60): none; `branches(60)` is a call's result of plain int
+line 77, in main: branches(-2): none; `branches(-2)` is a call's result of plain int
+line 78, in main: asserted(9): none; `asserted(9)` is a call's result of plain int
+line 78, in main: looped(12): none; `looped(12)` is a call's result of plain int
+line 78, in main: dropped([1, 2], 1): none; `dropped([1, 2], 1)` is a call's result of plain int
+line 78, in main: dropped([], 20): none; `dropped([], 20)` is a call's result of plain int
+line 78, in main: selected(4, True): none; `selected(4, True)` is a call's result of plain int
+line 78, in main: through_with(9): none; `through_with(9)` is a call's result of plain int

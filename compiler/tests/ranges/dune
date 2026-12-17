@@ -1,0 +1,5 @@
+; dune test: the operations of Semantic.Ranges (docs/design/integers.md 2.3) against every
+; pair of values of small ranges: exact where the note says they are, sound where it does not
+(test
+ (name ranges_test)
+ (libraries syntax hir semantic))

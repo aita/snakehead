@@ -1,0 +1,58 @@
+line 8, in hulls: local a: [3, 10]; 64 bits
+line 11, in hulls: local b: [9, 100]; 64 bits
+line 11, in hulls: a * a: [9, 100]; 64 bits
+line 12, in hulls: local c: [-1, 97]; 64 bits
+line 12, in hulls: b - a: [-1, 97]; 64 bits
+line 17, in counted: local up: [0, 2**60 + 90]; 64 bits (rule 3)
+line 18, in counted: local down: [-80, 100]; 64 bits (rule 3)
+line 19, in counted: local i: [0, 9]; 64 bits
+line 20, in counted: up += i: [0, 2**60 + 90]; 64 bits
+line 22, in counted: down -= 2 * i: [-80, 88]; 64 bits
+line 22, in counted: 2 * i: [12, 18]; 64 bits
+line 22, in counted: i: [6, 9]; 64 bits (by a fact)
+line 23, in counted: local x: none; `for x in xs` on line 23 has none: `x` is an element of plain int
+line 24, in counted: up += 1: [1, 2**60 + 90]; 64 bits
+line 25, in counted: up + down: [-80, 2**60 + 190]; 64 bits
+line 29, in reset_in_loop: local best: none; `best = max(best, run)` on line 34 depends on itself through `=`
+line 30, in reset_in_loop: local i: [0, 999]; 64 bits
+line 31, in reset_in_loop: local run: [0, 50]; 64 bits (rule 3)
+line 32, in reset_in_loop: local j: [0, 49]; 64 bits
+line 33, in reset_in_loop: run += 1: [1, 50]; 64 bits
+line 34, in reset_in_loop: max(best, run): none (at least 0); `best` has no range
+line 39, in unbounded: local s: none; `s += 1` on line 41 is in a loop without a bound (a while, or a for over a generator)
+line 40, in unbounded: local v: none; `for v in g` on line 40 has none: `v` is the variable of a for over a generator
+line 41, in unbounded: s += 1: none; `s` has no range
+line 42, in unbounded: local t: none; `t += 1` on line 44 is in a loop without a bound (a while, or a for over a generator)
+line 43, in unbounded: local i: none (at least 0); `for i in range(n)` on line 43 has none: `n` is a parameter of plain int
+line 44, in unbounded: t += 1: none; `t` has no range
+line 45, in unbounded: local u: [0, 510]; 64 bits (rule 3)
+line 46, in unbounded: n & 0xFF: [0, 255]; 64 bits
+line 47, in unbounded: u += 2: [2, 510]; 64 bits
+line 48, in unbounded: s + t + u: none; `s` has no range
+line 48, in unbounded: s + t: none; `s` has no range
+line 52, in mutual: local a: none; `a, b = b, a + b` on line 55 has none: `a` is a target of an unpacking
+line 53, in mutual: local b: none; `a, b = b, a + b` on line 55 has none: `b` is a target of an unpacking
+line 54, in mutual: local _: [0, 9]; 64 bits
+line 55, in mutual: a + b: none; `a` is a target of an unpacking
+line 56, in mutual: local p: [0, 15]; 64 bits
+line 57, in mutual: local q: [1, 16]; 64 bits
+line 59, in mutual: q & 0xF: [0, 15]; 64 bits
+line 60, in mutual: p + 1: [1, 16]; 64 bits
+line 61, in mutual: a + b + p + q: none; `a` is a target of an unpacking
+line 61, in mutual: a + b + p: none; `a` is a target of an unpacking
+line 61, in mutual: a + b: none; `a` is a target of an unpacking
+line 65, in held: local big: [0, 2**78 - 2**70]; 128 bits
+line 65, in held: (n & 0xFF) << 70: [0, 2**78 - 2**70]; 128 bits
+line 65, in held: n & 0xFF: [0, 255]; 64 bits
+line 66, in held: big: converted to a plain int, which may allocate: [0, 2**78 - 2**70] is not inside the small range
+line 67, in held: local small: [0, 65535]; 64 bits
+line 67, in held: n & 0xFFFF: [0, 65535]; 64 bits
+line 69, in held: local sel: none (at least 0); `sel = max(small, n)` on line 69 has none: `n` is a parameter of plain int
+line 69, in held: max(small, n): none (at least 0); `n` is a parameter of plain int
+line 70, in held: big: converted to a plain int, which may allocate: [0, 2**78 - 2**70] is not inside the small range
+line 74, in main: hulls(1): none; `hulls(1)` is a call's result of plain int
+line 74, in main: counted([1, 2]): none; `counted([1, 2])` is a call's result of plain int
+line 74, in main: reset_in_loop(): none; `reset_in_loop()` is a call's result of plain int
+line 74, in main: unbounded(3, iter([1, 2])): none; `unbounded(3, iter([1, 2]))` is a call's result of plain int
+line 74, in main: mutual(5): none; `mutual(5)` is a call's result of plain int
+line 74, in main: held(5, []): none; `held(5, [])` is a call's result of plain int

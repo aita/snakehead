@@ -13,6 +13,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 | `compiler/lib/semantic/cpp_shape.ml` | how the lowering writes C++, where a restriction depends on it, decided on the HIR and read by both the restrictions and the lowering: stable expressions, whether an expression needs statements before it (`needs_pre`), where locals are declared, a generator's regions and the generator a call makes, the order of a module's definitions and their C++ names, another module's private names |
 | `compiler/lib/semantic/check.ml` | the checker's core: expressions, calls, statements, closures, comprehensions, and the module driver (`check_module`) |
 | `compiler/lib/semantic/context.ml` | what the checker knows while it checks: a module's names, a function's scope, the checker's state (the body, the module and the program being checked), the names of the locals it makes |
+| `compiler/lib/semantic/ranges.ml` | the range rules of SPEC.md 3.3 as `docs/design/integers.md` section 2 makes them an algorithm: each int expression's range or why it has none (`of_expr`), each int local's, whether a value is held in 64 bits, 128 bits or tagged (`held`), the conversions to a plain int that may allocate (`conversions`); `snakehead check --ranges` prints them (`report`). Nothing reads them yet but the report: C9a's `@noalloc` rule and C9b's lowering will |
 | `compiler/lib/semantic/types.ml` | annotations, unions, type parameters and bounds, generic class instances, hashability, `assignable`, `expect_ty`, the unifier, constant folding |
 | `compiler/lib/semantic/narrow.ml` | narrowing: what a test tells of a local or a field, how a narrowed value is read, what an assignment undoes |
 | `compiler/lib/semantic/builtins.ml` | the builtins: container methods, math, operators, printing, `==`, `str()`/`repr()`, casts, Flag operators; it includes `builtin_facts.ml` and `exceptions.ml` |
@@ -112,7 +113,9 @@ dune test                                           # tests/hir: Hir.children re
                                                     # tests/wasm: a wasm fault report rewritten with the source map;
                                                     # tests/cdef: snakehead.ffi's cdef grammar and build files;
                                                     # tests/bigint: Syntax.Bigint against CPython's results
-                                                    # (cases.txt; python3 gen_cases.py there writes it)
+                                                    # (cases.txt; python3 gen_cases.py there writes it);
+                                                    # tests/ranges: Semantic.Ranges' operations against every pair of
+                                                    # values of small ranges (exact, or sound where the rule is a formula)
 python tests/parser/diff_test.py                    # every corpus file: same tree as CPython's ast; ast_dump.py --batch
                                                     # (snakehead check's one CPython for all of a program's files) as the single dumps
 python tests/parser/diff_test.py --allow-reject DIR # any directory: rejected, or the same tree
@@ -136,6 +139,7 @@ python tests/expect_test.py [--cc msvc] [--no-modules] [--python EXE]  # tests/e
                                                     # (`# python: >= 3.14` among the header lines: an older CPython skips that check)
 python tests/escapes_test.py [--update]             # tests/escapes: where each object lives (--escapes)
 python tests/checks_test.py [--update]              # tests/checks: the list indexes that keep their bounds check, and why (--checks)
+python tests/ranges_test.py [--update]              # tests/ranges: each int local's and expression's range, or why it has none (--ranges)
 python tests/golden_test.py [--update]              # tests/golden: generated C++ of tests/cases, tests/modules and the host tests (headers/: the header form)
 python tests/fmt_test.py                            # snakehead fmt --no-infer writes what ruff format writes (cases, corpus, tests/fmt); idempotent
 python tests/infer_test.py [--update]               # tests/infer (no hints): --show-inferred, mypy over the hints, the same C++, the record, D7

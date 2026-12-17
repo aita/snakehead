@@ -13,7 +13,8 @@ predates that: `Int` then checked for overflow and faulted.
 A design note, not a description of what is built. Built so far: I0 (the comparisons of `Int`
 with a C++ integer, `int.hpp`), I3 (`compiler/lib/syntax/bigint.ml`, our own module, not
 zarith: point 12) and I1 (`runtime/include/snakehead/bigint.hpp`, `runtime/src/bigint.cpp`,
-adapted from CPython's `longobject.c`; nothing calls it yet). Nothing else of it is implemented.
+adapted from CPython's `longobject.c`; nothing calls it yet) and I2 (`compiler/lib/semantic/ranges.ml`,
+`snakehead check --ranges`; only the report reads it yet). Nothing else of it is implemented.
 Decided since: big integers can be turned off by a build option ("Turning big integers off"
 below; SPEC.md 3.3). It is task P2,
 for decision 3 ("Integers") as SPEC.md section 3.3 has it (read at
@@ -1152,6 +1153,35 @@ point 18 leaves it open.
   tagged) and `Ranges.conversions` (the sites of 2.7 that may allocate). Tests: the worked
   examples, the three programs of 2.4, and a directory of cases with their expected
   `--ranges` output.
+  **Built** (`compiler/lib/semantic/ranges.ml`; `snakehead check --ranges`; tested by
+  `compiler/tests/ranges`, every operation of 2.3 against every pair of values of the ranges
+  of [-7, 7] and of ranges missing a bound, exact where 2.3 says the result is, sound for `%`,
+  `&`, `|`, `^`, and by `tests/ranges_test.py`, four programs with their expected output: 2.8's
+  examples and 2.4's three programs (`examples.py`), facts, locals and operations). The
+  prototype was not at hand, so it is written from this section alone; 2.8's ranges come out as
+  printed there, except where the note rounds (`area` is `[-2**62 + 2**31, 2**62]`, and the
+  example reads `m` through `int(m)`, since an `i32` times an `i32` is an `i32` that wraps).
+  What it had to choose, where the section is silent:
+  - a lower bound that leaves 128 bits upwards goes missing as `-inf`, an upper one leaving
+    downwards as `+inf`: the range has none either way, and a missing bound is then always
+    the side it bounds;
+  - a local alone in its component and not depending on itself keeps the hull of its
+    definitions even with one bound missing (`y = min(n, 100)` is `[-inf, 100]`, so
+    `max(y, 0)` is `[0, 100]`); a local that rounds settle needs both bounds of every
+    definition, as 2.5 says;
+  - a cut by facts that leaves nothing (the read cannot run) leaves the range as it was;
+    a `range()` loop that cannot run gives its variable its lower bound;
+  - the value `--ranges` prints for `v += e` is the operation's range within `v`'s own (2.4's
+    `s += 1` prints `[1, 10004]`, as the prototype did);
+  - an `IntEnum` value that is not a member named has none (2.2 names the member only);
+    a module variable (`vglobal`) has none, as a field has; `u64` is `[0, 2**64 - 1]`
+    exactly (`Hir.fixed_range` stops at what an `int64_t` holds);
+  - one walk of the function serves every component whose dependencies were finished before
+    it, which gives the same ranges as one walk per component.
+  Not in it: point 6's built-ins, and the readers: `effects.ml`'s `@noalloc` rule (C9a) and
+  the lowering's kinds by `held` (C9b). Its cost is not measured on large programs (the largest
+  files of the corpus and `tests/cases` check in about the same time with `--ranges`); it
+  runs over all of them without failing.
 - **C9a, the word** (after I1, **I2**, V1, K5 and the end of track C, which includes
   conversion R1 and R2: `Int`'s operators are then already in the returning form, and
   C9a rewrites them once). C9's files, **plus** `compiler/lib/hir/hir.ml` (`Int of int64`
@@ -1196,9 +1226,7 @@ point 18 leaves it open.
 | R1 converts `Int`'s raising operators | before C9a (R1 is in track C) | C9a rewrites converted code once; I1's sites join R1's list unless E1 is merged first |
 
 ```
-done: I0   I3   I1 (without `own`)
-now:  I2 (I3 is there)
-      I3 ─ I2
+done: I0   I3   I1 (without `own`)   I2
 C9a after I1, I2, V1, K5 and the end of track C (R1, R2 included)
 C9a ─ C9c ─ C9b ─ I4
 waiting for the eager-freeing design task (after the collector plan): I5, `own` in I1, I4
