@@ -688,7 +688,11 @@ std::uint64_t hash_key(const bytes& b);
 inline bool key_equal(const bytes& a, const bytes& b) { return a.view() == b.view(); }
 
 // id(ba) of a bytearray: its object's address (builtins.hpp, id_of)
-inline Int id_of(const bytearray& b) { return Int(static_cast<std::int64_t>(reinterpret_cast<std::uintptr_t>(b.object()))); }
+inline Int id_of(const bytearray& b)
+{
+    snakehead::gc::pin(b.object());
+    return Int(static_cast<std::int64_t>(reinterpret_cast<std::uintptr_t>(b.object())));
+}
 
 // UnicodeDecodeError's and UnicodeEncodeError's own attributes (exceptions.hpp, UnicodeError): what
 // the codec that raised it set, or the five arguments a script made it with (any.hpp,

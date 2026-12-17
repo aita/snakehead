@@ -94,8 +94,12 @@ SNAKEHEAD_INLINE Int pow_mod(Int base, Int exp, Int mod)
 
 // id(x) of a value with an identity of its own (the checker takes an object, a list, a dict or a
 // set; bytes.hpp a bytearray): the heap object's address, as CPython's id() is, the same for the
-// object's whole life.
-inline Int id_of(const void* p) { return Int(static_cast<std::int64_t>(reinterpret_cast<std::uintptr_t>(p))); }
+// object's whole life (so the mini collector's compaction leaves it where it is: gc::pin).
+inline Int id_of(const void* p)
+{
+    snakehead::gc::pin(p);
+    return Int(static_cast<std::int64_t>(reinterpret_cast<std::uintptr_t>(p)));
+}
 template <class T>
 Int id_of(const list<T>& xs)
 {

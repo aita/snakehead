@@ -606,10 +606,10 @@ struct SetObj : Object {
     std::uint64_t mask = 0, finger = 0;
     void trace_fields(Tracer& t) const
     {
-        table.trace_buffer(t);
         for (const SetSlot& s : table)
             if (s.state == 1)
                 trace(t, s.key);
+        table.trace_buffer(t);   // (last: HeapVec::trace_buffer)
     }
 };
 const GcType SetObj::gc_type = heap_type<SetObj>();
@@ -1080,7 +1080,8 @@ bool hash_of(const Any& a, std::int64_t* out, const char** bad)
             return false;
         }
     }
-    // object.__hash__: the address rotated right by 4 bits
+    // object.__hash__: the address rotated right by 4 bits (the object pinned: it never moves)
+    snakehead::gc::pin(a.object());
     std::uint64_t y = static_cast<std::uint64_t>(reinterpret_cast<std::uintptr_t>(a.object()));
     y = (y >> 4) | (y << (8 * sizeof(void*) - 4));
     *out = hash_fix(static_cast<std::int64_t>(y));
