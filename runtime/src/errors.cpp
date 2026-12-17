@@ -1649,6 +1649,17 @@ extern "C" void snakehead_host_fault(const char* kind, const char* text, std::si
     c.host_fault = true;
 }
 
+namespace snakehead::detail {
+
+void host_arg_too_big()
+{
+    static const char text[] = "int too big to convert";
+    if (!ctx().host_fault)   // the first argument that does not convert
+        snakehead_host_fault("OverflowError", text, sizeof text - 1);
+}
+
+}  // namespace snakehead::detail
+
 extern "C" void snakehead_host_raise(void* exception)
 {
     snakehead::host_raise(static_cast<snakehead::BaseException*>(exception));

@@ -1,6 +1,6 @@
 snakehead-sourcemap 1
 file registry.hpp registry.py
-16 4 class Player:
+18 4 class Player:
 file registry.cpp registry.py
 25 5 def __init__(self, name: str) -> None:
 30 6 self.name = name
@@ -43,8 +43,8 @@ f 26 37 1 <module>
 40 2 import registry
 file tables.hpp tables.py
 0 61 main()
-26 15 class Vec:
-35 29 class Walker:
+27 15 class Vec:
+36 29 class Walker:
 file tables.cpp tables.py
 0 61 main()
 41 30 def __init__(self) -> None:

@@ -8,6 +8,7 @@
 // Each value printed here is a float on both sides, so CPython and the compiled program agree.
 module;
 
+#include <cstdint>
 #include <string>
 #include <type_traits>
 #include <utility>
@@ -161,8 +162,8 @@ void main()
     snakehead::print(union_text_(maybe_1), maybe_2.index() == 1);
     std::pair<double, double> t = std::pair<double, double>{1.0, 2.0};
     snakehead::print(std::get<0>(t) + std::get<1>(t) + 0.0);
-    snakehead::Int n = 7;
-    double y = snakehead::to_float(n);
+    std::int64_t n = 7;
+    double y = static_cast<double>(n);
     snakehead::print(y * 1.0);
 }
 

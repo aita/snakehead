@@ -75,7 +75,7 @@ void Body::step(double dt)
     pos = tmp_1 + scaled_1;
     snakehead::Int n = steps;
     if (0 <= n && n < 1000000) {
-        steps = snakehead::shaded(n + 1);
+        steps = snakehead::shaded(n.value() + 1);
     }
 }
 
@@ -201,7 +201,7 @@ snakehead::Int count_in(snakehead::dict<snakehead::str, snakehead::Int> d,
     static constexpr snakehead::Function fn_{"count_in", "claims.py", 80};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    snakehead::Int found = 0;
+    std::int64_t found = 0;
     for (snakehead::str k : keys) {
         SNK_SAFEPOINT(82);
         if (d.contains(k) && d[k] > 0) {

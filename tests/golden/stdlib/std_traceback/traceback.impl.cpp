@@ -231,7 +231,7 @@ snakehead::list<snakehead::str> _format_frames(snakehead::list<FrameSummary*> fr
 {
     snakehead::list<snakehead::str> result;
     FrameSummary* last = nullptr;
-    snakehead::Int count = 0;
+    std::int64_t count = 0;
     for (FrameSummary* frame : frames) {
         if (last == nullptr || last->filename != frame->filename || last->lineno != frame->lineno || last->name != frame->name) {
             if (count > ::snk::traceback::RECURSIVE_CUTOFF_) {
@@ -405,21 +405,7 @@ snakehead::list<snakehead::str> format_exception(snakehead::BaseException* exc,
         seen.append(e);
     }
     snakehead::list<snakehead::str> out_;
-    // L290: for k in range(len(links) - 1, -1, -1):
-    //           exc_k = links[k][1]
-    //           frames = _format_frames(extract_tb(exc_k.__traceback__, limit))
-    //           if frames:
-    //               out.append("Traceback (most recent call last):\n")
-    //               out.extend(frames)
-    //           out.extend(_exception_only(exc_k))
-    //           if k > 0:
-    //               out.append(links[k][0])   # the sentence between it and the exception it led to
-    snakehead::Int k_from_1 = snakehead::len(links) - 1;
-    snakehead::Int k_to_1 = snakehead::Int(-1);
-    std::int64_t k_a_1 = 0;
-    std::int64_t k_b_1 = 0;
-    snakehead::range_bounds(k_from_1, k_to_1, -1, k_a_1, k_b_1, nullptr);
-    for (std::int64_t k = k_a_1; k > k_b_1; k--) {
+    for (std::int64_t k = snakehead::len(links).value() - 1; k > -1; k--) {
         snakehead::BaseException* exc_k = std::get<1>(links[k]);
         // L292: frames = _format_frames(extract_tb(exc_k.__traceback__, limit))
         snakehead::list<FrameSummary*> extract_tb_1 = ::snk::traceback::extract_tb(snakehead::exception_traceback_read(exc_k),

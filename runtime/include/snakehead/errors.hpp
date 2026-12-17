@@ -385,14 +385,26 @@ SNAKEHEAD_INLINE void host_returned(Context& c)
 // making the exception object is no allocation of the path that does not raise (4.5); a function
 // marked @allocates, or @reenters (the script code it runs may allocate), goes through
 // host_call_allocating.
+//
+// An argument that did not convert (host_int: an int past 64 bits) has made an OverflowError
+// pending as a host's own: the function is not entered, and the error is raised as the host's.
 template <class F, class... A>
 SNAKEHEAD_INLINE decltype(auto) host_call_allocating(F&& f, A&&... a)
 {
     Context& c = ctx();
     ++c.host_calls;
     if constexpr (std::is_void_v<std::invoke_result_t<F, A...>>) {
-        f(std::forward<A>(a)...);
+        if (!c.host_fault) [[likely]]
+            f(std::forward<A>(a)...);
         detail::host_returned(c);
+    } else if constexpr (!std::is_reference_v<std::invoke_result_t<F, A...>>) {
+        if (c.host_fault) [[unlikely]] {
+            detail::host_returned(c);
+            return std::invoke_result_t<F, A...>{};
+        }
+        auto result = f(std::forward<A>(a)...);
+        detail::host_returned(c);
+        return result;
     } else {
         decltype(auto) result = f(std::forward<A>(a)...);
         detail::host_returned(c);
@@ -407,10 +419,21 @@ SNAKEHEAD_INLINE decltype(auto) host_call(F&& f, A&&... a)
     const std::uint64_t allocations = c.allocations;
     ++c.host_calls;
     if constexpr (std::is_void_v<std::invoke_result_t<F, A...>>) {
-        f(std::forward<A>(a)...);
+        if (!c.host_fault) [[likely]]
+            f(std::forward<A>(a)...);
         if (c.allocations != allocations && !c.host_fault) [[unlikely]]
             detail::host_allocated();
         detail::host_returned(c);
+    } else if constexpr (!std::is_reference_v<std::invoke_result_t<F, A...>>) {
+        if (c.host_fault) [[unlikely]] {
+            detail::host_returned(c);
+            return std::invoke_result_t<F, A...>{};
+        }
+        auto result = f(std::forward<A>(a)...);
+        if (c.allocations != allocations && !c.host_fault) [[unlikely]]
+            detail::host_allocated();
+        detail::host_returned(c);
+        return result;
     } else {
         decltype(auto) result = f(std::forward<A>(a)...);
         if (c.allocations != allocations && !c.host_fault) [[unlikely]]

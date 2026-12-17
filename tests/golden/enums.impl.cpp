@@ -221,7 +221,7 @@ void main()
     // L130: print(Level.MID, repr(Level.MID), Level.HIGH + 1, Level.LOW == len("a"), Level.MID < Level.HIGH, weight(Level.HIGH))
     Level snk_u_2 = Level::MID;
     snakehead::str snk_u_3 = snakehead::str(repr_text(Level::MID));
-    snakehead::Int snk_u_4 = enum_value_(Level::HIGH) + 1;
+    std::int64_t snk_u_4 = enum_value_(Level::HIGH).value() + 1;
     bool snk_u_5 = enum_value_(Level::LOW) == snakehead::len("a");
     bool snk_u_6 = enum_value_(Level::MID) < enum_value_(Level::HIGH);
     snakehead::Int weight_1 = ::snk::enums::weight(enum_value_(Level::HIGH));
@@ -283,11 +283,12 @@ void main()
         SNK_CHECK(137);
     }
     snakehead::print(snk_u_12, snk_u_13, snk_u_14, static_cast<Color>(member_4));
-    snakehead::print(-enum_value_(Level::HIGH), enum_value_(Level::MID),
-                     enum_value_(Level::LOW) ^ -1, snakehead::abs_int(enum_value_(Level::LOW)),
-                     -enum_value_(Level::MID) * 2);
+    snakehead::print(-enum_value_(Level::HIGH).value(), enum_value_(Level::MID),
+                     enum_value_(Level::LOW).value() ^ -1,
+                     snakehead::abs_int(enum_value_(Level::LOW)),
+                     -enum_value_(Level::MID).value() * 2);
     // L139: print(State(len(sys.argv) + 2))
-    snakehead::Int value_2 = snakehead::len(snakehead::sys::argv) + 2;
+    snakehead::Int value_2 = snakehead::len(snakehead::sys::argv).value() + 2;
     int member_5 = enum_index_(State{}, value_2);
     if (member_5 < 0) {
         snakehead::raise_kind(snakehead::FaultKind::ValueError,

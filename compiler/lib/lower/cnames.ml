@@ -237,6 +237,7 @@ let field_ty (t : ty) =
   | TClass c | TOptional (TClass c) when is_member_field t -> "snakehead::member<" ^ cls_cpp c ^ ">"
   | _ -> cty t
 
+(* A raw local's std::int64_t (the header form's header always includes <cstdint>: Build) *)
 let var_ty (v : var) =
   if v.raw then (need "cstdint"; "std::int64_t")
   else if v.boxed then "snakehead::Cell<" ^ cty v.vty ^ ">*"   (* shared with a closure *)

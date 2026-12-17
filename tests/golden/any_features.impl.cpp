@@ -9,6 +9,7 @@
 // with isinstance(x, bool) before int.
 module;
 
+#include <cstdint>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -390,7 +391,7 @@ void main()
     snakehead::list<snakehead::Any> flags{snakehead::box(true), snakehead::box(snakehead::Int(1)),
                                           snakehead::box(false), snakehead::box(snakehead::Int(0))};
     snakehead::Int ints = 0;
-    snakehead::Int bools = 0;
+    std::int64_t bools = 0;
     snakehead::Any x;
     for (snakehead::Any x_item_1 : flags) {
         x = x_item_1;

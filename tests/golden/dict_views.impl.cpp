@@ -5,6 +5,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -167,7 +168,7 @@ void main()
     snakehead::print(empty.keys_view(), empty.values_view(), empty.items_view(),
                      snakehead::len(empty.keys_view()) != 0,
                      snakehead::len(empty.values_view()) == 0);
-    snakehead::Int snk_h_count32_16 = 0;
+    std::int64_t snk_h_count32_16 = 0;
     for (snakehead::str snk_h_counted32_16 : ks) {
         SNK_SAFEPOINT(32);
         // L32: for i, k in enumerate(ks):
@@ -253,7 +254,7 @@ void main()
     }
     SNK_CHECK(40);
     snakehead::list<std::pair<snakehead::Int, std::pair<snakehead::str, snakehead::Int>>> snk_h_comp_40_35;
-    snakehead::Int snk_h_count40_35_40_35 = 0;
+    std::int64_t snk_h_count40_35_40_35 = 0;
     for (std::pair<snakehead::str, snakehead::Int> snk_h_counted40_35_40_35 : its) {
         SNK_SAFEPOINT(40);
         std::pair<snakehead::Int, std::pair<snakehead::str, snakehead::Int>> snk_h_elt = std::pair<snakehead::Int, std::pair<snakehead::str, snakehead::Int>>{snk_h_count40_35_40_35,
@@ -321,7 +322,7 @@ void main()
         },
         snakehead::except<snakehead::RuntimeError>([&](snakehead::RuntimeError* err) {
             // L50: print("RuntimeError:", err, len(d))
-            snakehead::Int snk_h_print_arg2_50_8 = snakehead::len(d);
+            std::int64_t snk_h_print_arg2_50_8 = snakehead::len(d).value();
             snakehead::str snk_h_print_text1_50_8 = snakehead::exception_str(err);
             snakehead::print("RuntimeError:", snk_h_print_text1_50_8, snk_h_print_arg2_50_8);
         }));
@@ -348,7 +349,7 @@ void main()
         },
         snakehead::except<snakehead::RuntimeError>([&](snakehead::RuntimeError* err) {
             // L55: print("RuntimeError:", err, len(d))
-            snakehead::Int snk_h_print_arg2_55_8 = snakehead::len(d);
+            std::int64_t snk_h_print_arg2_55_8 = snakehead::len(d).value();
             snakehead::str snk_h_print_text1_55_8 = snakehead::exception_str(err);
             snakehead::print("RuntimeError:", snk_h_print_text1_55_8, snk_h_print_arg2_55_8);
         }));

@@ -10,6 +10,7 @@
 // holds the captured self in. Each is a program name of its own.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module member_spellings;
@@ -100,7 +101,7 @@ snakehead::fn<snakehead::Int()> K::make()
     static constexpr snakehead::Function fn_{"make", "member_spellings.py", 31};
     SNK_FRAME(snakehead::fn<snakehead::Int()>);
     SNK_ENTER();
-    snakehead::Int snk_u_self_ = 10;
+    std::int64_t snk_u_self_ = 10;
     snakehead::fn<snakehead::Int()> f = f_closure_0{this, snk_u_self_};
     return f;
 }

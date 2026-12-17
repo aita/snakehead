@@ -7,6 +7,8 @@
 // Imported after registry by tables.py: reads registry's variables while it is initialised.
 #pragma once
 
+#include <cstdint>
+
 #include "snakehead/snakehead.hpp"
 #include "snakehead/check.hpp"
 #include "registry.hpp"

@@ -185,7 +185,7 @@ snakehead::list<snakehead::fn<snakehead::Int()>> makers()
         SNK_SAFEPOINT(60);
         const std::int64_t i_end_1 = snakehead::range_block_end(i, 3, 1);
         for (; i < i_end_1; i++) {
-            snakehead::Int get_i_default = i;
+            std::int64_t get_i_default = i;
             snakehead::fn<snakehead::Int(snakehead::Int)> get = get_closure_3{};
             // L63: fs.append(get)
             snakehead::fn<snakehead::Int(snakehead::Int)> snk_h_shorter_fn_63_18 = get;

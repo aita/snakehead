@@ -215,7 +215,7 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::list<snakehead::Int> xs = snakehead::list<snakehead::Int>{0} *
-                                         (2 + snakehead::len(snakehead::sys::argv));
+                                         (2 + snakehead::len(snakehead::sys::argv).value());
     snakehead::list<snakehead::Int> big;
     std::int64_t i;
     // L55: for i in range(1, len(xs), HI):

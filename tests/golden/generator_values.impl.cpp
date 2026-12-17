@@ -1281,7 +1281,7 @@ bool squares::snk_h_step(snakehead::Int& out)
     case 0:
         for (i = 0; i < 3; i++) {
             // L140: yield i * i
-            out = snakehead::Int(i) * snakehead::Int(i);
+            out = i * i;
             state = 1;
             return true;
         case 1:;
@@ -1606,7 +1606,7 @@ bool Square_corners::snk_h_step(snakehead::Int& out)
     case 0:
         for (i = 0; i < 4; i++) {
             // L127: yield i * 90
-            out = snakehead::Int(i) * 90;
+            out = i * 90;
             state = 1;
             return true;
         case 1:;

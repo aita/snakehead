@@ -955,7 +955,7 @@ double fsum(snakehead::Iterator<double>* seq)
     while (generator_1->next(item)) {
         x = item;
         double xsave = x;
-        snakehead::Int i = 0;
+        std::int64_t i = 0;
         // L575: for j in range(len(partials)):
         //           y = partials[j]
         //           if fabs(x) < fabs(y):

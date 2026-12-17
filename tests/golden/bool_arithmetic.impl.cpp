@@ -8,6 +8,7 @@
 // int(), float(), abs() and comparisons with ints, all giving ints (floats), as in CPython.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module bool_arithmetic;
@@ -22,41 +23,42 @@ void main()
     static constexpr snakehead::Function fn_{"main", "bool_arithmetic.py", 5};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::Int three = 3;
-    snakehead::Int one = 1;
-    snakehead::print(snakehead::Int(true) + snakehead::Int(true), -snakehead::Int(true),
-                     snakehead::Int(true), snakehead::Int(true),
+    std::int64_t three = 3;
+    std::int64_t one = 1;
+    snakehead::print(snakehead::Int(true).value() + snakehead::Int(true).value(),
+                     -snakehead::Int(true).value(), snakehead::Int(true), snakehead::Int(true),
                      5 > three && three == snakehead::Int(true),
                      5 > one && one == snakehead::Int(true));
     bool t = true;
     bool f = false;
-    snakehead::print(snakehead::Int(t) + 1, snakehead::to_float(snakehead::Int(t)) * 2.5,
-                     snakehead::Int(t) - snakehead::Int(f),
+    snakehead::print(snakehead::Int(t).value() + 1, snakehead::to_float(snakehead::Int(t)) * 2.5,
+                     snakehead::Int(t).value() - snakehead::Int(f).value(),
                      snakehead::truediv(snakehead::Int(t), 2),
                      snakehead::floordiv(snakehead::Int(t), snakehead::Int(1)),
                      snakehead::Int(t) % 2, snakehead::ipow(snakehead::Int(t), 3),
-                     snakehead::lshift(snakehead::Int(t), snakehead::Int(3)), snakehead::Int(t) & 3,
-                     bool(t | f), bool(t ^ t), 7 - snakehead::Int(t));
+                     snakehead::lshift(snakehead::Int(t), snakehead::Int(3)),
+                     snakehead::Int(t).value() & 3, bool(t | f), bool(t ^ t),
+                     7 - snakehead::Int(t).value());
     // L12: print(float(t), int(f), abs(f), -f, +t, t < 2, f < t, t == 1, 1 == t, t >= f, 1 < t + t <= 2)
     double snk_u = snakehead::to_float(snakehead::Int(t));
     snakehead::Int snk_u_1 = snakehead::Int(f);
     snakehead::Int snk_u_2 = snakehead::Int(f);
-    snakehead::Int snk_u_3 = -snakehead::Int(f);
+    std::int64_t snk_u_3 = -snakehead::Int(f).value();
     snakehead::Int snk_u_4 = snakehead::Int(t);
     bool snk_u_5 = snakehead::Int(t) < 2;
     bool snk_u_6 = snakehead::Int(f) < snakehead::Int(t);
     bool snk_u_7 = snakehead::Int(t) == 1;
     bool snk_u_8 = 1 == snakehead::Int(t);
     bool snk_u_9 = snakehead::Int(t) >= snakehead::Int(f);
-    snakehead::Int tmp_1 = snakehead::Int(t) + snakehead::Int(t);
+    std::int64_t tmp_1 = snakehead::Int(t).value() + snakehead::Int(t).value();
     snakehead::print(snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4, snk_u_5, snk_u_6, snk_u_7, snk_u_8,
                      snk_u_9, 1 < tmp_1 && tmp_1 <= 2);
-    snakehead::Int n = 3;
-    n += snakehead::Int(t);
-    n -= snakehead::Int(f);
+    std::int64_t n = 3;
+    n += snakehead::Int(t).value();
+    n -= snakehead::Int(f).value();
     snakehead::print(n,
                      snakehead::list_sum(snakehead::list<snakehead::Int>{snakehead::Int(t), snakehead::Int(f), snakehead::Int(t)}),
-                     2.0 == snakehead::Int(t) + snakehead::Int(t));
+                     2.0 == snakehead::Int(snakehead::Int(t).value() + snakehead::Int(t).value()));
     snakehead::list<bool> flags{true, false, true};
     // L18: print(sum(int(x) for x in flags), [x * 10 for x in flags])
     snakehead::list<snakehead::Int> snk_h_comp_18_13;
@@ -68,7 +70,7 @@ void main()
     snakehead::list<snakehead::Int> snk_h_comp_18_38;
     for (bool snk_h_v_x_18_38 : flags) {
         SNK_SAFEPOINT(18);
-        snk_h_comp_18_38.append(snakehead::Int(snk_h_v_x_18_38) * 10);
+        snk_h_comp_18_38.append(snakehead::Int(snk_h_v_x_18_38).value() * 10);
     }
     snakehead::print(snk_u_10, snk_h_comp_18_38);
 }

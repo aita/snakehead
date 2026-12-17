@@ -505,7 +505,7 @@ bool Square_corners::body_1(snakehead::Int& out)
     case 0:
         for (i = 0; i < 4; i++) {
             // L19: yield i * 90
-            out = snakehead::Int(i) * 90;
+            out = i * 90;
             tstate_1 = 1;
             return true;
         case 1:;

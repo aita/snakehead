@@ -7,6 +7,7 @@
 // Type aliases (implicit and TypeAlias) and typing's Optional and Union.
 module;
 
+#include <cstdint>
 #include <string>
 #include <type_traits>
 #include <utility>
@@ -180,7 +181,7 @@ void main()
                                                                                                   4};
     snakehead::print(union_text_(o), union_text_(u));
     Ship* w = nullptr;
-    snakehead::Int k = 3;
+    std::int64_t k = 3;
     // L79: print(w is None, k + 1, describe(first([Ship("z")])))
     Ship* ship_4 = snakehead::init(snakehead::make<Ship>(), "z");
     SNK_CHECK(79);

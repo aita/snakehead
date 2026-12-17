@@ -20,8 +20,8 @@ file geometry.cpp geometry/__init__.py
 19 8 return Vec(1.0, 0.0)
 f 15 20 7 unit_x
 file geometry.shapes.hpp geometry/shapes.py
-18 5 class Shape:
-37 17 class Square(Shape):
+20 5 class Shape:
+39 17 class Square(Shape):
 file geometry.shapes.cpp geometry/shapes.py
 15 6 def __init__(self, name: str, at: Vec) -> None:
 20 7 self.name = name
@@ -90,8 +90,8 @@ f 264 269 60 clamp
 f 273 278 16 Kind_label
 file zoo.hpp zoo.py
 0 79 main()
-26 20 class Circle(Shape):
-42 71 def guarded(stocks: list[Stock]) -> Iterator[int]:
+28 20 class Circle(Shape):
+44 71 def guarded(stocks: list[Stock]) -> Iterator[int]:
 file zoo.cpp zoo.py
 0 79 main()
 23 21 def __init__(self, at: Vec, radius: float) -> None:

@@ -120,6 +120,36 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
     let pre, cx = lexpr fx sx x in
     let cx = shaded_store v.vty (cx) in
     split pre (C.s (C.ExprS (C.Bin ("=", C.Id (var_id v), cx))) :: (if raises_call x then [ check_stmt fx sx ] else []))
+  | Assign (v, x) when v.raw ->
+    (* a local held as a std::int64_t (C9b): the value, proven 64-bit; a call that may raise is
+       tested in its temporary before the store (Lexpr.checked_call) *)
+    let decl = (Hashtbl.find_opt fx.place.decisions v.vid = Some (An.Init s.id)) && fx.gen = None in
+    let pre, c, k = lexpr_k fx sx x in
+    let c = match Semantic.Ranges.local (Lazy.force fx.place.ranges) v with
+      | Some i -> proven ~line:s.sloc.line i.range (to64 c k) (as_int_k c k)
+      | None -> to64 c k in
+    split pre [ (if decl then C.s (C.Decl (var_ty v, v.cname_, C.Eq c)) else C.s (C.ExprS (C.Bin ("=", C.Id (var_id v), c)))) ]
+  | AugLocal (v, op, x) when v.raw ->
+    (* v op= x of a std::int64_t local (C9b): + - * & | ^, whose result I2 proves 64-bit; x as a
+       machine integer where it is proven one, else the operation on snakehead::Int *)
+    let pre, c, k = lexpr_k fx sx x in
+    let target = C.Id (var_id v) in
+    let reorder = aug_reorder (mk (Local v) v.vty s.sloc) x in
+    let pre, old = if reorder then begin
+        let o = fresh fx "old" in
+        ((C.s (C.Decl ("std::int64_t", o, C.Eq target))) :: pre, C.Id o)
+      end else (pre, target) in
+    let value =
+      if (not reorder) && (k <> KInt || machine64 fx.place x) then None
+      else if k <> KInt && reorder then Some (C.Bin (binop_text op, old, c))
+      else Some (C.Call (C.Dot (C.Bin (binop_text op, C.Call (C.Id "snakehead::Int", [ old ]), c), "value"), [])) in
+    let checked = match Semantic.Ranges.aug (Lazy.force fx.place.ranges) s with
+      | Some r when !Syntax.Int_mode.assert_ranges && proven_bounds r <> None ->
+        Some (proven ~line:s.sloc.line r target (C.Bin (binop_text op, C.Call (C.Id "snakehead::Int", [ old ]), as_int_k c k)))
+      | _ -> None in
+    (match (checked, value) with
+     | Some value, _ | None, Some value -> split pre [ C.s (C.ExprS (C.Bin ("=", target, value))) ]
+     | None, None -> split pre [ C.s (C.ExprS (C.Bin (binop_text op ^ "=", target, to64 c k))) ])
   | Assign (v, x) when raises_call x && x.ty <> TNone && (sx.in_lambda || fx.gen <> None)
                       && not ((Hashtbl.find_opt fx.place.decisions v.vid = Some (An.Init s.id)) && fx.gen = None) ->
     (* a local that outlives a failure here (one a guard's body assigns, a generator's field):

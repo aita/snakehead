@@ -137,7 +137,7 @@ let finish_body fx (body : C.stmt list) =
 let const_fctx () =
   { m = dummy_module; src = { lines = [||] }; ret = TNone; self_cls = None; names = Hashtbl.create 1;
     shadow = Hashtbl.create 1; temps = Hashtbl.create 1;
-    place = { An.decisions = Hashtbl.create 1; raw_loops = Hashtbl.create 1 }; gen = None; is_exit = false;
+    place = { An.decisions = Hashtbl.create 1; raw_loops = Hashtbl.create 1; ranges = lazy (Semantic.Ranges.analyse ~params:[] []) }; gen = None; is_exit = false;
     need_result = false; need_returning = false; result_name = ""; returning_name = ""; tail_guard = None;
     self_via = None; frames = Hashtbl.create 1; frame_decls = ref []; framed = false; entries = false }
 

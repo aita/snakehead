@@ -10,6 +10,7 @@
 // iterators; zip() stops at its shortest source, taking the sources in order.
 module;
 
+#include <cstdint>
 #include <tuple>
 #include <utility>
 #include "snakehead/check.hpp"
@@ -38,13 +39,13 @@ snakehead::Int Grid::total()
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Int t = 0;
-    snakehead::Int snk_h_count21_22 = 0;
+    std::int64_t snk_h_count21_22 = 0;
     for (snakehead::list<snakehead::Int> snk_h_counted21_22 : rows) {
         SNK_SAFEPOINT(21);
         auto [y, row] = std::pair<snakehead::Int, snakehead::list<snakehead::Int>>{snk_h_count21_22,
                                                                                    snk_h_counted21_22};
         snk_h_count21_22 += 1;
-        snakehead::Int snk_h_count22_24 = 1;
+        std::int64_t snk_h_count22_24 = 1;
         for (snakehead::Int snk_h_counted22_24 : row) {
             SNK_SAFEPOINT(22);
             auto [x, v] = std::pair<snakehead::Int, snakehead::Int>{snk_h_count22_24,
@@ -387,7 +388,7 @@ void main()
     snakehead::stack<Grid> grid_obj;
     snakehead::list<snakehead::str> names{"ann", "bob", "cy"};
     snakehead::list<double> scores{3.5, 1.0, 2.25, 9.0};
-    snakehead::Int snk_h_count67_19 = 0;
+    std::int64_t snk_h_count67_19 = 0;
     snakehead::Int i;
     snakehead::str name;
     for (snakehead::str snk_h_counted67_19 : names) {
@@ -400,7 +401,7 @@ void main()
         snk_h_count67_19 += 1;
         snakehead::print(i, name);
     }
-    snakehead::Int snk_h_count69_19 = 10;
+    std::int64_t snk_h_count69_19 = 10;
     for (snakehead::str snk_h_counted69_19 : names) {
         SNK_SAFEPOINT(69);
         // L69: for i, name in enumerate(names, start=10):
@@ -414,7 +415,7 @@ void main()
         }
         snakehead::print(i, name);
     }
-    snakehead::Int snk_h_count73_16 = 0;
+    std::int64_t snk_h_count73_16 = 0;
     for (snakehead::str snk_h_counted73_16 : snakehead::str("ab").chars()) {
         SNK_SAFEPOINT(73);
         std::pair<snakehead::Int, snakehead::str> pair = std::pair<snakehead::Int, snakehead::str>{snk_h_count73_16,
@@ -464,7 +465,7 @@ void main()
     SNK_CHECK(79);
     snakehead::dict<snakehead::str, snakehead::Int> d = snakehead::dict<snakehead::str, snakehead::Int>{{"x", 1},
                                                                                                         {"y", 2}};
-    snakehead::Int snk_h_count82_18 = 0;
+    std::int64_t snk_h_count82_18 = 0;
     for (snakehead::str snk_h_counted82_18 : d) {
         SNK_SAFEPOINT(82);
         // L82: for i, key in enumerate(d):
@@ -475,7 +476,7 @@ void main()
         snk_h_count82_18 += 1;
         snakehead::print(i, key);
     }
-    snakehead::Int snk_h_count84_17 = 0;
+    std::int64_t snk_h_count84_17 = 0;
     for (std::pair<snakehead::str, snakehead::Int> snk_h_counted84_17 : d.items()) {
         SNK_SAFEPOINT(84);
         // L84: for i, kv in enumerate(d.items()):
@@ -525,7 +526,7 @@ void main()
     SNK_CHECK(90);
     // L92: print([i * s for i, s in enumerate(scores)])
     snakehead::list<double> snk_h_comp_92_10;
-    snakehead::Int snk_h_count92_29_92_10 = 0;
+    std::int64_t snk_h_count92_29_92_10 = 0;
     for (double snk_h_counted92_29_92_10 : scores) {
         SNK_SAFEPOINT(92);
         auto [snk_h_v_i_92_10, snk_h_v_s_92_10] = std::pair<snakehead::Int, double>{snk_h_count92_29_92_10,
@@ -536,7 +537,7 @@ void main()
     snakehead::print(snk_h_comp_92_10);
     // L93: print({name: i for i, name in enumerate(names)})
     snakehead::dict<snakehead::str, snakehead::Int> snk_h_comp_93_10;
-    snakehead::Int snk_h_count93_34_93_10 = 0;
+    std::int64_t snk_h_count93_34_93_10 = 0;
     for (snakehead::str snk_h_counted93_34_93_10 : names) {
         SNK_SAFEPOINT(93);
         auto [snk_h_v_i_93_10, snk_h_v_name_93_10] = std::pair<snakehead::Int, snakehead::str>{snk_h_count93_34_93_10,
@@ -559,7 +560,7 @@ void main()
     snakehead::print(snk_h_comp_94_15);
     // L95: print(list(enumerate(names, 1)))
     snakehead::list<std::pair<snakehead::Int, snakehead::str>> snk_h_comp_95_15;
-    snakehead::Int snk_h_count95_15_95_15 = 1;
+    std::int64_t snk_h_count95_15_95_15 = 1;
     for (snakehead::str snk_h_counted95_15_95_15 : names) {
         SNK_SAFEPOINT(95);
         std::pair<snakehead::Int, snakehead::str> snk_h_elt = std::pair<snakehead::Int, snakehead::str>{snk_h_count95_15_95_15,
@@ -583,7 +584,7 @@ void main()
     snakehead::print(snk_h_comp_96_10);
     // L97: print(dict(enumerate(names)))
     snakehead::dict<snakehead::Int, snakehead::str> snk_h_comp_97_10;
-    snakehead::Int snk_h_count97_15_97_10 = 0;
+    std::int64_t snk_h_count97_15_97_10 = 0;
     for (snakehead::str snk_h_counted97_15_97_10 : names) {
         SNK_SAFEPOINT(97);
         auto [snk_h_key_of_97_10, snk_h_value_of_97_10] = std::pair<snakehead::Int, snakehead::str>{snk_h_count97_15_97_10,

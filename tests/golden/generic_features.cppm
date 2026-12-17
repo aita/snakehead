@@ -221,7 +221,8 @@ template <class T> snakehead::Int count_closure_0<T>::operator()(T y)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     // L80: return len(pad(xs, y, len(xs) + 2))
-    snakehead::list<T> pad_1 = ::snk::generic_features::pad<T>(xs, y, snakehead::len(xs) + 2);
+    snakehead::list<T> pad_1 = ::snk::generic_features::pad<T>(xs, y,
+                                                               snakehead::len(xs).value() + 2);
     SNK_CHECK(80);
     return snakehead::len(pad_1);
 }

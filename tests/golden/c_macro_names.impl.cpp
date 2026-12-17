@@ -145,8 +145,8 @@ void main()
     snk_u_PATH_MAX_* path_max_1 = snakehead::init(path_max_obj.make());
     SNK_CHECK(45);
     snakehead::print(snk_u_2, path_max_1->LC_ALL_);
-    snakehead::Int snk_u_Zuenviron = 1;
-    snakehead::Int snk_u_Zudoserrno = snk_u_Zuenviron + 1;
+    std::int64_t snk_u_Zuenviron = 1;
+    std::int64_t snk_u_Zudoserrno = snk_u_Zuenviron + 1;
     snakehead::print(snk_u_Zuenviron, snk_u_Zudoserrno);
     snakehead::list<snakehead::Int> STDIN_FILENO_{::snk::c_macro_names::EINVAL_,
                                                   ::snk::c_macro_names::SEEK_SET_};

@@ -312,7 +312,7 @@ void main()
         }));
     SNK_PASS
     bool flag = true;
-    snakehead::print((flag ? snakehead::Int(1) : snakehead::Int(0)) + 1);
+    snakehead::print((flag ? snakehead::Int(1) : snakehead::Int(0)).value() + 1);
 }
 
 // narrow_unions.py's top, which the initialisation runs.

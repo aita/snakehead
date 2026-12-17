@@ -117,7 +117,7 @@ void main()
     snakehead::print(m, snk_u_3, union_text_(snk_u_4), snk_u_5, snk_u_6, snk_u_7, snk_u_8, snk_u_9,
                      static_cast<Mode>(member_4));
     snakehead::print(snakehead::format(m), snakehead::format(rw), m & Mode::B,
-                     enum_value_(Mode::B) * 2, enum_value_(Mode::B) * 2);
+                     enum_value_(Mode::B).value() * 2, enum_value_(Mode::B).value() * 2);
     snakehead::list<Color> snk_h_comp_88_13;
     for (Color snk_h_v_c_88_13 : enum_members_(Color{})) {
         SNK_SAFEPOINT(88);

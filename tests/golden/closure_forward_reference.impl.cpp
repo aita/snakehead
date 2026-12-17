@@ -231,7 +231,7 @@ snakehead::Int outer5()
     snakehead::Cell<snakehead::Int>* m = snakehead::make<snakehead::Cell<snakehead::Int>>();
     snakehead::Cell<bool>* snk_h_bound_m = snakehead::make<snakehead::Cell<bool>>();
     snakehead::list<snakehead::fn<snakehead::Int()>> fs;
-    snakehead::Int base = 1;
+    std::int64_t base = 1;
     for (std::int64_t k_value = 0; k_value < 3; k_value++) {
         k->value = snakehead::shaded(k_value);
         fs.append(lambda_closure_4{base, m, snk_h_bound_m, k});

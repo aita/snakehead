@@ -110,7 +110,7 @@ snakehead::str dice(snakehead::Int d)
     if (d == 1 || d == 2 || d == 3) {
         return "low " + snakehead::to_str(d);
     }
-    return "high " + snakehead::to_str(d + 0);
+    return "high " + snakehead::to_str(snakehead::Int(d.value() + 0));
 }
 
 // L52: def warm(c: Literal[Color.RED, Color.GREEN]) -> bool:
@@ -227,7 +227,7 @@ void main()
     counts.set("slow", LIMIT);
     snakehead::print(counts);
     snakehead::Int level = 2;
-    snakehead::print(level * 10, level == 2);
+    snakehead::print(level.value() * 10, level == 2);
     snakehead::str choice = level > 1 ? snakehead::str("slow") : snakehead::str("fast");
     snakehead::print(choice);
 }

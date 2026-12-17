@@ -482,7 +482,7 @@ void nested()
     static constexpr snakehead::Function fn_{"nested", "varargs.py", 121};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::Int base = 100;
+    std::int64_t base = 100;
     snakehead::fn<snakehead::Int(snakehead::tuple_of<snakehead::Int>,
                                  snakehead::Int)> add = add_closure_0{base};
     // L127: print(add(), add(1, 2), add(1, 2, extra=3), add(*[4, 5]))

@@ -8,6 +8,7 @@
 // and its base, a class and None, an int and None): as CPython runs it.
 module;
 
+#include <cstdint>
 #include <string>
 #include <type_traits>
 #include <variant>
@@ -108,7 +109,7 @@ void main()
         SNK_SAFEPOINT(32);
         snakehead::print(f);
     }
-    snakehead::Int n = 0;
+    std::int64_t n = 0;
     for (snakehead::Int _ : snakehead::list<snakehead::Int>{n, n + 1}) {
         SNK_SAFEPOINT(35);
         n += 1;

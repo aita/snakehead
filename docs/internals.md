@@ -131,6 +131,9 @@ python tests/parser/reject_test.py [--count N] [--seed S]  # mutants of the test
 python tests/corpus_test.py                         # corpus, tests/cases and tests/modules, each toolchain, against CPython
                                                     # (a file whose first line is `# python: >= 3.14` is skipped under an older CPython)
 python tests/corpus_test.py --no-modules            # the same in the header form (hosts given as C++ modules must be rejected)
+python tests/corpus_test.py --assert-ranges         # the same with every range the compiler proved checked where it runs
+                                                    # (snakehead build --assert-ranges): the range rules' soundness test
+python tests/debug_test.py                          # runtime/debug: gdb's and lldb's views of snakehead::Int on tests/debug/ints.py
 python3 tests/corpus_test.py --cc gcc [--cc gcc=PATH]  # GCC (Linux; the header form)
 python3 tests/corpus_test.py --cc wasm              # the same under node (where emsdk is: WSL here)
 python tests/rejects_test.py                        # tests/rejects: the expected error at the expected place, by check and by cpp

@@ -167,7 +167,7 @@ void main()
                 54);
     snakehead::print(lshift_masked_1, lshift_masked_2, log);
     snakehead::print(101130240 & -256, -256 & -101130240, std::int64_t{4611686018427387904} & LOW);
-    snakehead::Int mask = M32;
+    std::int64_t mask = M32;
     snakehead::print(101130240 & mask);
     Rng* rng = snakehead::init(rng_obj.make(), std::int64_t{2463534242});
     SNK_CHECK(60);

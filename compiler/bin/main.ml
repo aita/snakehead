@@ -42,6 +42,8 @@ options:
   --no-debug         build without debug information (error reports then lack the Python line)
   --no-bigint        int is 64 bits that wrap (SPEC.md 3.3), not Python's int of any size; the
                      project file's build(bigint=False) is the same
+  --assert-ranges    cpp, build, run: check each range the compiler proved and computes on as a
+                     machine integer when the program runs (a fault where one does not hold)
   --modules          cpp, build, run: each module as a C++20 module (m.cppm, m.impl.cpp) instead
                      of (the default) a header and a source; also build(modules=True) in snakehead.build
   --no-modules       cpp, build, run: the header form explicitly (the default)
@@ -123,6 +125,7 @@ let parse_opts args =
     | "--runtime" :: r :: rest -> o.runtime <- Some r; go rest
     | "--no-debug" :: rest -> o.debug <- false; go rest
     | "--no-bigint" :: rest -> o.bigint <- Some false; go rest
+    | "--assert-ranges" :: rest -> Syntax.Int_mode.assert_ranges := true; go rest
     | "--release" :: rest -> o.release <- Some true; go rest
     | "--dev" :: rest -> o.release <- Some false; go rest
     | "--shipping" :: rest -> o.shipping <- true; go rest

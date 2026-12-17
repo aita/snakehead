@@ -199,7 +199,7 @@ void main()
     }
     snakehead::print(snk_h_comp_60_10);
     seen.clear();
-    snakehead::Int refused = 0;
+    std::int64_t refused = 0;
     for (std::int64_t i = 0; i < 20000; ) {
         SNK_SAFEPOINT(63);
         const std::int64_t i_end_1 = snakehead::range_block_end(i, 20000, 1);

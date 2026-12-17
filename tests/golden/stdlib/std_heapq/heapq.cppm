@@ -78,12 +78,12 @@ struct merge final : snakehead::Generator<T, snakehead::NoneType, snakehead::Non
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::returned;
     snakehead::tuple_of<snakehead::Iterator<T>*> iterables;
     bool reverse;
-    snakehead::Int direction;
+    std::int64_t direction = 0;
     snakehead::list<T> values;
     snakehead::list<snakehead::Int> orders;
     snakehead::list<snakehead::Iterator<T>*> sources;
     snakehead::list<snakehead::Int> h;
-    snakehead::Int order;
+    std::int64_t order = 0;
     snakehead::Iterator<T>* iterable = nullptr;
     snakehead::Iterator<T>* it = nullptr;
     snakehead::list<T> first;
@@ -166,7 +166,7 @@ template <class T> bool merge<T>::snk_h_step(T& out)
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
-        direction = reverse ? snakehead::Int(-1) : snakehead::Int(1);
+        direction = (reverse ? snakehead::Int(-1) : snakehead::Int(1)).value();
         values = snakehead::list<T>();
         orders = snakehead::list<snakehead::Int>();
         sources = snakehead::list<snakehead::Iterator<T>*>();
@@ -354,7 +354,7 @@ template <class T> void heappush(snakehead::list<T> heap, T item)
 {
     SNK_LIB_FRAME(void);
     heap.append(item);
-    ::snk::heapq::_siftdown<T>(heap, 0, snakehead::len(heap) - 1);
+    ::snk::heapq::_siftdown<T>(heap, 0, snakehead::len(heap).value() - 1);
     SNK_CHECK(33);
 }
 
@@ -428,11 +428,11 @@ template <class T> T heappushpop(snakehead::list<T> heap, T item)
 template <class T> void heapify(snakehead::list<T> heap)
 {
     SNK_LIB_FRAME(void);
-    snakehead::Int n = snakehead::len(heap);
+    std::int64_t n = snakehead::len(heap).value();
     // L85: for i in reversed(range(n // 2)):
     //          _siftup(heap, i)
     snakehead::Int i_from_1 = snakehead::Int(0);
-    snakehead::Int i_to_1 = snakehead::floordiv(n, snakehead::Int(2));
+    snakehead::Int i_to_1 = snakehead::floordiv(snakehead::Int(n), snakehead::Int(2));
     snakehead::Int i_by_1 = snakehead::Int(1);
     std::uint64_t i_left_1 = snakehead::range_count(i_from_1, i_to_1, i_by_1);
     for (std::int64_t i = snakehead::range_last(i_from_1, i_to_1,
@@ -579,7 +579,7 @@ template <class T> snakehead::list<T> nlargest(snakehead::Int n, snakehead::Iter
     snakehead::range_bounds(snk_h_v_i_143_13_from_1, snk_h_v_i_143_13_to_1, 1, snk_h_v_i_143_13_a_1,
                             snk_h_v_i_143_13_b_1, nullptr);
     for (std::int64_t snk_h_v_i_143_13 = snk_h_v_i_143_13_a_1; snk_h_v_i_143_13 < snk_h_v_i_143_13_b_1; snk_h_v_i_143_13++) {
-        snk_h_comp_143_13.append(-snakehead::Int(snk_h_v_i_143_13));
+        snk_h_comp_143_13.append(-snk_h_v_i_143_13);
     }
     snakehead::list<snakehead::Int> orders = snk_h_comp_143_13;
     snakehead::list<snakehead::Int> snk_h_comp_144_8;
@@ -606,7 +606,7 @@ template <class T> snakehead::list<T> nlargest(snakehead::Int n, snakehead::Iter
         SNK_CHECK(146);
     }
     T top = values[h[0]];
-    snakehead::Int order = -n;
+    std::int64_t order = -n.value();
     for (T elem : items.slice(n, std::int64_t{9223372036854775807})) {
         if (top < elem) {
             values.store(h[0]) = snakehead::shaded(elem);
@@ -745,7 +745,7 @@ template <class T> void _siftdown(snakehead::list<T> heap, snakehead::Int startp
 template <class T> void _siftup(snakehead::list<T> heap, snakehead::Int pos)
 {
     SNK_LIB_FRAME(void);
-    snakehead::Int endpos = snakehead::len(heap);
+    std::int64_t endpos = snakehead::len(heap).value();
     snakehead::Int startpos = pos;
     T newitem = heap[pos];
     snakehead::Int childpos = 2 * pos + 1;
@@ -809,7 +809,7 @@ template <class T> void _merge_siftup(snakehead::list<snakehead::Int> h, snakehe
                                       snakehead::list<snakehead::Int> orders, bool reverse)
 {
     SNK_LIB_FRAME(void);
-    snakehead::Int endpos = snakehead::len(h);
+    std::int64_t endpos = snakehead::len(h).value();
     snakehead::Int startpos = pos;
     snakehead::Int newitem = h[pos];
     snakehead::Int childpos = 2 * pos + 1;

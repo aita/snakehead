@@ -37,8 +37,8 @@ void* symbol(void* library, const char* name);
 // it at the line of the call (a weak symbol; with cffi on CPython the extension does not build).
 void missing(const char* mod, const char* name);
 
-// A result past what an int holds (an unsigned 64-bit result above 2**63 - 1): an
-// OverflowError, reported the same way (ints past 64 bits wait).
+// A result past what an int holds (an unsigned 64-bit result above 2**63 - 1, with big integers
+// off): an OverflowError, reported the same way.
 void result_overflow();
 
 // An int argument that does not fit its C type: cffi's OverflowError, reported the same way.
@@ -111,14 +111,29 @@ SNAKEHEAD_INLINE auto result(T r)
     else if constexpr (std::is_floating_point_v<T>)
         return static_cast<double>(r);
     else if constexpr (std::is_unsigned_v<T> && sizeof(T) >= sizeof(std::int64_t)) {
+#if SNAKEHEAD_BIGINT
+        return static_cast<std::uint64_t>(r);   // made into an int after the host call (int_result)
+#else
         if (r > static_cast<T>(INT64_MAX)) [[unlikely]] {
             result_overflow();
             return std::int64_t(0);
         }
         return static_cast<std::int64_t>(r);
+#endif
     }
     else
         return static_cast<std::int64_t>(r);
 }
+
+// What a wrapper returns for a C result of type T.
+template <class T>
+using result_t = decltype(result(std::declval<T>()));
+
+#if SNAKEHEAD_BIGINT
+// A wrapper's int result as an int, after the host call (which may not allocate): an unsigned
+// 64-bit one above 2**63 - 1 is that integer (docs/design/integers.md section 6).
+SNAKEHEAD_INLINE Int int_result(std::int64_t r) { return Int(r); }
+SNAKEHEAD_INLINE Int int_result(std::uint64_t r) { return Int::from_u64(r); }
+#endif
 
 }  // namespace snakehead::ffi

@@ -106,7 +106,7 @@ void main()
         snakehead::Future<snakehead::list<snakehead::Int>>* tmp_1 = snakehead::submit_job(ex,
                                                                                           +[](snakehead::str a0, snakehead::Int a1) -> snakehead::list<snakehead::Int> { return ::snk::jobs_ordered::count(a0, a1); },
                                                                                           snakehead::format("b", snk_h_v_k_36_9),
-                                                                                          snakehead::Int(snk_h_v_k_36_9) + 1);
+                                                                                          snk_h_v_k_36_9 + 1);
         SNK_CHECK(36);
         snk_h_comp_36_9.append(tmp_1);
     }

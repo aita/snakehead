@@ -498,7 +498,7 @@ void main()
     snakehead::print(true, snakehead::is<Square>(shapes[2]));
     Point p{1, 2};
     Color c = Color::GREEN;
-    snakehead::Int n = 3;
+    std::int64_t n = 3;
     double f = 2.5;
     bool b = true;
     snakehead::str text = "x";

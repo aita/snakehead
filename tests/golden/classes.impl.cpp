@@ -259,7 +259,7 @@ void main()
     b->items.append(snakehead::init(snakehead::make<Item>(), 5, 0.25));
     // L76: print(b.size, len(b.items), b.items[1], b.opened)
     snakehead::Int snk_h_print_arg0_76_4 = b->size;
-    snakehead::Int snk_h_print_arg1_76_4 = snakehead::len(b->items);
+    std::int64_t snk_h_print_arg1_76_4 = snakehead::len(b->items).value();
     Item* snk_h_print_arg2_76_4 = b->items[1];
     bool snk_h_print_arg3_76_4 = b->opened;
     snakehead::str snk_h_print_text2_76_4 = snk_h_print_arg2_76_4->str_();

@@ -12,6 +12,7 @@
 // UnicodeEncodeError over its positions; and a str literal holding surrogates.
 module;
 
+#include <cstdint>
 #include <string_view>
 #include <tuple>
 #include "snakehead/check.hpp"
@@ -181,13 +182,13 @@ void float_pow()
             snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)));
         }));
     SNK_PASS
-    snakehead::Int n = 10;
+    std::int64_t n = 10;
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             // L29: print(n**400.0)
             double fpow_4{};
-            SNK_REQUIRE(snakehead::fpow(snakehead::to_float(n), 400.0, fpow_4), 29);
+            SNK_REQUIRE(snakehead::fpow(static_cast<double>(n), 400.0, fpow_4), 29);
             snakehead::print(fpow_4);
         },
         snakehead::quiet(snakehead::except<snakehead::OverflowError>([&](snakehead::OverflowError*) {

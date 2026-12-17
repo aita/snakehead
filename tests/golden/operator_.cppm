@@ -19,6 +19,7 @@
 // Changes: none.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module operator_;
@@ -202,7 +203,7 @@ template <class T> bool contains(snakehead::list<T> a, T b)
 // Return the number of items in a which are, or which equal, b.
 template <class T> snakehead::Int countOf(snakehead::list<T> a, T b)
 {
-    snakehead::Int n = 0;
+    std::int64_t n = 0;
     for (T x : a) {
         if (x == b) {
             n += 1;
@@ -216,7 +217,7 @@ template <class T> snakehead::Int countOf(snakehead::list<T> a, T b)
 template <class T> snakehead::Int indexOf(snakehead::list<T> a, T b)
 {
     SNK_LIB_FRAME(snakehead::Int);
-    snakehead::Int i = 0;
+    std::int64_t i = 0;
     for (T x : a) {
         if (x == b) {
             return i;

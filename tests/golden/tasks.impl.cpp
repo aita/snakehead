@@ -178,7 +178,7 @@ bool nap::snk_h_step(snakehead::Awaitable*& out)
         return snakehead::detail::already_running();
     case 0:
         // L56: woke = await sleep(n)
-        sleep_1 = snakehead::host_call_allocating(mockcore::sleep, n.value());
+        sleep_1 = snakehead::host_call_allocating(mockcore::sleep, snakehead::host_int(n));
         if (snakehead::raised()) {
             snakehead::tb_here(&fn_, 56);
             state = -1;
@@ -1444,7 +1444,7 @@ bool canceller::snk_h_step(snakehead::Awaitable*& out)
         return snakehead::detail::already_running();
     case 0:
         // L136: await sleep(after)
-        sleep_1 = snakehead::host_call_allocating(mockcore::sleep, after.value());
+        sleep_1 = snakehead::host_call_allocating(mockcore::sleep, snakehead::host_int(after));
         if (snakehead::raised()) {
             snakehead::tb_here(&fn_, 136);
             state = -1;

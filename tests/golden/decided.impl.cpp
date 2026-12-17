@@ -598,7 +598,7 @@ void empty_branches()
     snakehead::list<snakehead::str> nothing_1 = ::snk::decided::nothing();
     SNK_CHECK(168);
     snakehead::print(table_1, table_2, nothing_1);
-    snakehead::Int n = 4;
+    std::int64_t n = 4;
     snakehead::list<snakehead::Int> ys = n != 0 ? snakehead::list<snakehead::Int>{n} : snakehead::list<snakehead::Int>();
     ys.append(5);
     snakehead::list<double> zs = snakehead::len(ys) > 3 ? snakehead::list<double>() : snakehead::list<double>{1.5};

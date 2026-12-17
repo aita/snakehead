@@ -146,7 +146,7 @@ void main()
                                                                                       snk_h_v_i_40_12,
                                                                                       1);
                 for (; snk_h_v_j_40_12 < snk_h_v_j_40_12_end_1; snk_h_v_j_40_12++) {
-                    snk_h_comp_40_12.append(snakehead::Int(snk_h_v_i_40_12) * 10 + snk_h_v_j_40_12);
+                    snk_h_comp_40_12.append(snk_h_v_i_40_12 * 10 + snk_h_v_j_40_12);
                 }
             }
         }
@@ -168,7 +168,7 @@ void main()
         for (; snk_h_v_r_43_11 < snk_h_v_r_43_11_end_1; snk_h_v_r_43_11++) {
             snakehead::list<snakehead::Int> snk_h_comp_43_12;
             for (std::int64_t snk_h_v_c_43_12 = 0; snk_h_v_c_43_12 < 3; snk_h_v_c_43_12++) {
-                snk_h_comp_43_12.append(snakehead::Int(snk_h_v_r_43_11) * 3 + snk_h_v_c_43_12);
+                snk_h_comp_43_12.append(snk_h_v_r_43_11 * 3 + snk_h_v_c_43_12);
             }
             snk_h_comp_43_11.append(snk_h_comp_43_12);
         }

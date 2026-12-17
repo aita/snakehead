@@ -19,6 +19,7 @@
 // Changes: none.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module operator_;
