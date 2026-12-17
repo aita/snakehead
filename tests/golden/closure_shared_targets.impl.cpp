@@ -398,7 +398,7 @@ snakehead::list<snakehead::Int> except_targets()
             snakehead::try_(
                 [&] {
                     SNK_FRAME(void);
-                    ::snk::closure_shared_targets::fail(snakehead::Int(k) + 7);
+                    ::snk::closure_shared_targets::fail(k + 7);
                     SNK_CHECK(94);
                 },
                 snakehead::except<Oops>([&](Oops* e_value) {

@@ -83,6 +83,8 @@ inline snakehead::Int constant_int(const Constant<N>& k)
 
 word from_i64(std::int64_t v);
 word from_u64(std::uint64_t v);
+// A 128-bit two's complement value (hi, lo), as int.hpp's Int::from_i128 passes one past 64 bits.
+word from_i128(std::int64_t hi, std::uint64_t lo);
 // int(s) and int(s, base) of a value whose digits were checked (ASCII, each below base, no
 // sign, prefix, underscore or space: the caller's parser took those): ValueError past 4300
 // digits in a base that is not a power of two, with CPython's text, counted before converting.

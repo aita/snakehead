@@ -105,7 +105,7 @@ snakehead::Int weighted(snakehead::list<snakehead::Int> xs)
         SNK_SAFEPOINT(37);
         const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
         for (; i < i_end_1; i++) {
-            s += (snakehead::Int(i) + 1) * xs.unchecked(i);
+            s += snakehead::Int(i + 1) * xs.unchecked(i);
         }
     }
     return s;
@@ -117,7 +117,7 @@ snakehead::Int last_index(snakehead::list<snakehead::Int> xs, snakehead::Int tar
     static constexpr snakehead::Function fn_{"last_index", "ints.py", 42};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    snakehead::Int found = -1;
+    std::int64_t found = -1;
     // L44: for i in range(len(xs)):
     //          if xs[i] == target:
     //              found = i
@@ -186,9 +186,9 @@ void main()
     snakehead::Int countdown_1 = ::snk::ints::countdown(10);
     SNK_CHECK(60);
     snakehead::print(last_index_1, countdown_1, LIMIT * 2);
-    snakehead::Int k = -7;
+    std::int64_t k = -7;
     for (std::int64_t i = -2; i < 3; i++) {
-        snakehead::print(snakehead::abs_int(i), snakehead::abs_int(k * snakehead::Int(i)),
+        snakehead::print(snakehead::abs_int(i), snakehead::abs_int(k * i),
                          snakehead::abs_int(-LIMIT));
     }
 }

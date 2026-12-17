@@ -43,7 +43,7 @@ let wrapper (m : F.cmod) (f : D.fn) : C.decl =
   (* what host_call gives back, as a host function returns it *)
   let ret = match f.ret with
     | None -> "void"
-    | Some { kind = KInt; _ } -> "std::int64_t"
+    | Some { kind = KInt; cpp; _ } -> Printf.sprintf "snakehead::ffi::result_t<%s>" cpp
     | Some { kind = KFloat; _ } -> "double"
     | Some { kind = KBool; _ } -> "bool" in
   let fail = C.s (C.Return (if f.ret = None then None else Some (C.Id "{}"))) in

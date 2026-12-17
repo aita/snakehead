@@ -174,30 +174,30 @@ f 781 809 256 none_sent
 821 266 for _ in range(n - 1):
 830 267 prev = rows[-1]
 832 268 rows.append([1] + [prev[i] + prev[i + 1] for i in range(len(prev) - 1)] + [1])
-854 269 return rows
-f 813 855 264 triangle
-858 272 def negative_literal_index() -> None:
-864 277 print(triangle(6)[-1], triangle(60)[-1][30], triangle(3)[-2][-1])
-f 859 874 272 negative_literal_index
-877 280 def constant_indexes() -> None:
-883 282 print(triangle(5)[1 + 1], triangle(5)[0 - 1][2 * 2 - 5], triangle(4)[7 // 2][-(1)])
-f 878 893 280 constant_indexes
-896 285 def main() -> None:
-901 286 narrowed_updates()
-903 287 removed_between_reads()
-905 288 repeated_text()
-907 289 zero_padding()
-909 290 smallest_int()
-911 291 flag_updates()
-913 292 narrowed_in_values()
-915 293 subclass_branches()
-917 294 literal_chains()
-919 295 empty_strs()
-921 296 empty_into_unions()
-923 297 unicode_decimals()
-925 298 converted_with_spec()
-927 299 self_holding_dataclass()
-929 300 none_sent()
-931 301 negative_literal_index()
-933 302 constant_indexes()
-f 897 935 285 main
+847 269 return rows
+f 813 848 264 triangle
+851 272 def negative_literal_index() -> None:
+857 277 print(triangle(6)[-1], triangle(60)[-1][30], triangle(3)[-2][-1])
+f 852 867 272 negative_literal_index
+870 280 def constant_indexes() -> None:
+876 282 print(triangle(5)[1 + 1], triangle(5)[0 - 1][2 * 2 - 5], triangle(4)[7 // 2][-(1)])
+f 871 886 280 constant_indexes
+889 285 def main() -> None:
+894 286 narrowed_updates()
+896 287 removed_between_reads()
+898 288 repeated_text()
+900 289 zero_padding()
+902 290 smallest_int()
+904 291 flag_updates()
+906 292 narrowed_in_values()
+908 293 subclass_branches()
+910 294 literal_chains()
+912 295 empty_strs()
+914 296 empty_into_unions()
+916 297 unicode_decimals()
+918 298 converted_with_spec()
+920 299 self_holding_dataclass()
+922 300 none_sent()
+924 301 negative_literal_index()
+926 302 constant_indexes()
+f 890 928 285 main

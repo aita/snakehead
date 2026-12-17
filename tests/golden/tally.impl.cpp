@@ -43,7 +43,7 @@ void main()
             // L13: add(_square(i))
             snakehead::Int _square_1 = ::snk::tally::_square(i);
             SNK_CHECK(13);
-            snakehead::host_call(counter::add, _square_1.value());
+            snakehead::host_call(counter::add, snakehead::host_int(_square_1));
             SNK_CHECK(13);
         }
     }
@@ -70,9 +70,25 @@ void main()
     std::int64_t share_1 = snakehead::host_call(counter::share, 5);
     SNK_CHECK(18);
     snakehead::print(share_1);
-    // L19: print(share(0))   # the host reports a ZeroDivisionError, raised at this line
+    snakehead::try_(
+        [&] {
+            SNK_FRAME(void);
+            snakehead::host_call(counter::add,
+                                 snakehead::host_int(([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 1024u}}; return snakehead::bigint::constant_int(k); }())));
+            SNK_CHECK(20);
+        },
+        snakehead::except<snakehead::OverflowError>([&](snakehead::OverflowError* e) {
+            SNK_FRAME(void);
+            // L22: print("OverflowError:", e, total())
+            snakehead::Int snk_h_print_arg2_22_8 = snakehead::host_call(counter::total);
+            SNK_CHECK(22);
+            snakehead::str snk_h_print_text1_22_8 = snakehead::exception_str(e);
+            snakehead::print("OverflowError:", snk_h_print_text1_22_8, snk_h_print_arg2_22_8);
+        }));
+    SNK_PASS
+    // L23: print(share(0))   # the host reports a ZeroDivisionError, raised at this line
     std::int64_t share_2 = snakehead::host_call(counter::share, 0);
-    SNK_CHECK(19);
+    SNK_CHECK(23);
     snakehead::print(share_2);
 }
 

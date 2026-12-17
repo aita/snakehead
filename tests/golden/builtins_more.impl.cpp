@@ -863,12 +863,12 @@ void iterators()
             snakehead::print("never", i);
         }
     }
-    snakehead::Int snk_h_start128_22 = snakehead::len(xs) - 6;
+    std::int64_t snk_h_start128_22 = snakehead::len(xs).value() - 6;
     // L128: for i in reversed(range(len(xs) - 6, noisy(4))):
     //           seen.append(i)
     snakehead::Int noisy_1 = ::snk::builtins_more::noisy(4);
     SNK_CHECK(128);
-    snakehead::Int i_from_5 = snk_h_start128_22;
+    snakehead::Int i_from_5 = snakehead::Int(snk_h_start128_22);
     snakehead::Int i_to_5 = noisy_1;
     snakehead::Int i_by_5 = snakehead::Int(1);
     std::uint64_t i_left_5 = snakehead::range_count(i_from_5, i_to_5, i_by_5);

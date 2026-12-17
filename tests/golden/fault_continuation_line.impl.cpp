@@ -5,6 +5,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module fault_continuation_line;
@@ -31,15 +32,15 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::list<snakehead::Int> xs{1, 2, 3};
-    snakehead::Int a = 1;
-    snakehead::Int b = 2;
+    std::int64_t a = 1;
+    std::int64_t b = 2;
     // L16: print("start",
     //            xs[2],
     //            a // b)
     snakehead::Int snk_u =
             xs[2];
     snakehead::Int floordiv_1{};
-    SNK_REQUIRE(snakehead::floordiv(a, b, floordiv_1), 18);
+    SNK_REQUIRE(snakehead::floordiv(snakehead::Int(a), snakehead::Int(b), floordiv_1), 18);
     snakehead::print("start", snk_u,
             floordiv_1);
     // L19: print(pick(xs,

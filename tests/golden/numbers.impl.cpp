@@ -36,7 +36,7 @@ void main()
     static constexpr snakehead::Function fn_{"main", "numbers.py", 13};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::Int big = std::int64_t{9007199254740993};
+    std::int64_t big = std::int64_t{9007199254740993};
     // L15: print(ratio(big, 3), ratio(18014398509481983, 9007199254740991), ratio(1, 3))
     double ratio_1 = ::snk::numbers::ratio(big, 3);
     SNK_CHECK(15);
@@ -46,7 +46,8 @@ void main()
     double ratio_3 = ::snk::numbers::ratio(1, 3);
     SNK_CHECK(15);
     snakehead::print(ratio_1, ratio_2, ratio_3);
-    snakehead::print(big == 9007199254740992.0, big > 9007199254740992.0, 3 < 3.5, 2 == 2.0);
+    snakehead::print(snakehead::Int(big) == 9007199254740992.0,
+                     snakehead::Int(big) > 9007199254740992.0, 3 < 3.5, 2 == 2.0);
     double x = 1.0;
     snakehead::print(x / 4.0, x * HALF, x / HALF);
     double zero = 0.0;

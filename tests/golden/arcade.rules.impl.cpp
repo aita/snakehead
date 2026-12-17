@@ -26,9 +26,9 @@ snakehead::Int walk(::snk::arcade::board::Board* b, snakehead::list<Move> moves)
     static constexpr snakehead::Function fn_{"walk", "arcade/rules.py", 14};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    snakehead::Int row = 0;
-    snakehead::Int col = 0;
-    snakehead::Int step = 1;
+    std::int64_t row = 0;
+    std::int64_t col = 0;
+    std::int64_t step = 1;
     for (Move m : moves) {
         SNK_SAFEPOINT(18);
         if (m == Move::RIGHT) {
@@ -36,7 +36,8 @@ snakehead::Int walk(::snk::arcade::board::Board* b, snakehead::list<Move> moves)
         } else {
             row += 1;
         }
-        b->put(row % ::snk::arcade::SIZE, col % ::snk::arcade::SIZE, step);
+        b->put(snakehead::Int(row) % ::snk::arcade::SIZE, snakehead::Int(col) % ::snk::arcade::SIZE,
+               step);
         SNK_CHECK(23);
         step += 1;
     }

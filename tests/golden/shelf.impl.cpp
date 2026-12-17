@@ -163,7 +163,7 @@ void main()
     // L59: print([tools * 2 for tools in range(3)], [measures for measures in "ab"])
     snakehead::list<snakehead::Int> snk_h_comp_59_10;
     for (std::int64_t snk_h_v_tools_59_10 = 0; snk_h_v_tools_59_10 < 3; snk_h_v_tools_59_10++) {
-        snk_h_comp_59_10.append(snakehead::Int(snk_h_v_tools_59_10) * 2);
+        snk_h_comp_59_10.append(snk_h_v_tools_59_10 * 2);
     }
     snakehead::list<snakehead::str> snk_h_comp_59_45;
     for (snakehead::str snk_h_v_measures_59_45 : snakehead::str("ab").chars()) {

@@ -99,7 +99,7 @@ void main()
             m = snakehead::init(snakehead::make<Move>());
             SNK_CHECK(32);
             if (snakehead::Int(i) % 2 == 0) {
-                m->assign(Reg{1, i}, Reg{2, snakehead::Int(i) + 1});
+                m->assign(Reg{1, i}, Reg{2, i + 1});
                 SNK_CHECK(34);
             }
             moves.append(m);

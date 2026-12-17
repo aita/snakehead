@@ -537,7 +537,7 @@ void main()
         SNK_SAFEPOINT(150);
         const std::int64_t i_end_1 = snakehead::range_block_end(i, 3, 1);
         for (; i < i_end_1; i++) {
-            remember(snakehead::Int(i) * snakehead::Int(i));
+            remember(snakehead::Int(i * i));
             SNK_CHECK(151);
         }
     }

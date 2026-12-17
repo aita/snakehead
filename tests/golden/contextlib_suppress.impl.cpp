@@ -338,13 +338,13 @@ void main()
         snakehead::print("not reached");
     });
     SNK_PASS
-    snakehead::Int zero = snakehead::len(snakehead::sys::argv) - 1;
+    std::int64_t zero = snakehead::len(snakehead::sys::argv).value() - 1;
     snakehead::with_(snk_fn_, 81, snakehead::init(suppress_obj_7.make(),
                                                   snakehead::tuple_of<const snakehead::Descriptor*>{&snakehead::ZeroDivisionError::descriptor}), [&](void) {
         SNK_FRAME(void);
         // L82: print(1 // zero)
         snakehead::Int floordiv_1{};
-        SNK_REQUIRE(snakehead::floordiv(snakehead::Int(1), zero, floordiv_1), 82);
+        SNK_REQUIRE(snakehead::floordiv(snakehead::Int(1), snakehead::Int(zero), floordiv_1), 82);
         snakehead::print(floordiv_1);
     });
     SNK_PASS

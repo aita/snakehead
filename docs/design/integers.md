@@ -10,13 +10,15 @@ the same way, `Types.fold_int`, with a cpython-diff warning where its value is n
 this note and its tasks I1, I2, I4 and C9 come after that release. Below, "today"
 predates that: `Int` then checked for overflow and faulted.
 
-A design note; "What C9a and C9c built" near the end says what of it is implemented. Built:
+A design note; "What C9a, C9c and C9b built" near the end says what of it is implemented. Built:
 I0 (the comparisons of `Int` with a C++ integer, `int.hpp`), I3
 (`compiler/lib/syntax/bigint.ml`, our own module, not zarith: point 12), I1
 (`runtime/include/snakehead/bigint.hpp`, `runtime/src/bigint.cpp`, adapted from CPython's
 `longobject.c`), I2 (`compiler/lib/semantic/ranges.ml`, `snakehead check --ranges`), C9a (the
-word, the default) and C9c (literals and constants past 64 bits). Not built: C9b (machine
-integers), I4 and section 7 (eager freeing).
+word, the default), C9c (literals and constants past 64 bits, the debugger views) and C9b
+(machine integers where I2 proves a range, the host boundary, `--assert-ranges`). Not built: I4,
+I5 and section 7 (eager freeing), which wait for their own design task after the collector
+plan ("What each task takes").
 Decided since: big integers can be turned off by a build option ("Turning big integers off"
 below; SPEC.md 3.3). It is task P2,
 for decision 3 ("Integers") as SPEC.md section 3.3 has it (read at
@@ -1289,7 +1291,7 @@ tasks:
   turns the option off); `tests/warnings_test.py` and `tests/runtime_test.py` take a
   `no-bigint` mark in a test's docstring.
 
-## What C9a and C9c built
+## What C9a, C9c and C9b built
 
 - **The word** (section 1) is `snakehead::Int` with `SNAKEHEAD_BIGINT` 1: a small int held
   as twice its value (±2**62), a big one as the address of its `Big` plus one; I1's functions
@@ -1311,15 +1313,39 @@ tasks:
   64-bit span, or a big base plus a 64-bit offset when the values pass 64 bits; a raw counter
   (one the body reads as a machine integer) needs a start that I2 proves 64-bit, and a range
   whose values would pass 64 bits there is an `OverflowError` fault.
-- **The host boundary** (section 6): a generated FFI wrapper's `int` arguments are made into
-  `Int` before the host call and converted with `fits<T>` (`OverflowError: int too big to
-  convert`), so no `Big` is made inside a host call.
+- **The debugger views** (section 1, item 8; C9c): `runtime/debug/snakehead.natvis` for
+  Visual Studio, `snakehead_gdb.py` (a pretty-printer) and `snakehead_lldb.py` (a summary),
+  which show a big int's whole value, read from its digits; `tests/debug_test.py` runs gdb and
+  lldb on `tests/debug/ints.py`.
+- **Machine integers** (2.7, C9b): a local that I2 holds as a 64-bit machine integer (a range
+  inside int64, every definition held), assigned only by `=` and updated only by `+= -= *= &=
+  |= ^=`, is a `std::int64_t` (`Cpp_shape.place`, `Hir.var.raw`, as a `range()` counter is);
+  `+ - * & | ^` and unary minus whose result and operands I2 proves 64-bit are the machine
+  operations on `std::int64_t`; `+ - *` of two 64-bit values whose result I2 proves to fit 128
+  bits are computed on `snakehead::i128` (section 3: `__int128`, or a struct of two words where
+  the compiler lacks it, `SNAKEHEAD_I128_STRUCT`) and made an int once (`Int::from_i128`).
+  Not yet in the width of their result: `//`, `%`, the shifts and `**` (they stay on
+  `snakehead::Int`), a parameter or a field (plain `int`, tagged, as 2.7 says), and an `i128`
+  local.
+  Measured once (clang 18, `--release`, Linux x86-64): a loop of `a = i * 3 + 1`,
+  `b = a ^ (i & 255)`, `c = b - i`, `total += c & 1023` over `range(n)` with `n` bounded by a
+  fact, 5e7 iterations, took 0.16 s with every local tagged (C9a) and 0.024 s with C9b, whose
+  loop body is `std::int64_t` arithmetic alone.
+- **`--assert-ranges`** (C9b's test mode): each machine operation and each store into such a
+  local is computed on `snakehead::Int` and checked against the range I2 proved
+  (`snakehead::proven`, a fatal error naming the line where one does not hold).
+  `tests/corpus_test.py --assert-ranges` runs the corpus and `tests/cases` so.
+- **The host boundary** (section 6): a host function's `int` argument is converted where the
+  call stands, before the function is entered (`snakehead::host_int`): one past 64 bits is the
+  binding's `OverflowError: int too big to convert`, as a host's own error, and the function is
+  not called (`host_call`). A generated FFI wrapper's `int` arguments are made into `Int`
+  before the call and converted with `fits<T>` (cffi's messages), and its unsigned 64-bit
+  result above `2**63 - 1` is that int, made after the call (`ffi::int_result`), so no `Big` is
+  made inside a host call.
 
-Not yet: a `u64` FFI result above `2**63 - 1` is still an `OverflowError`, and a big integer
-passed to a host function's `int` parameter (not a generated wrapper) is a fault rather than
-the binding's `OverflowError` (both wait for C9b's conversions); eager freeing (section 7),
-so a long calculation's dropped big integers stay until the next collection (SPEC.md 8.1
-item 2).
+Not yet: eager freeing (section 7), so a long calculation's dropped big integers stay until
+the next collection (SPEC.md 8.1 item 2); the message of a host's `int` conversion is one text
+for every width (point 9); a host class's virtual method passes its arguments as they are.
 
 ## Not measured, not verified
 

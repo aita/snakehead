@@ -298,7 +298,7 @@ void kept()
     snakehead::delitem_u64(dd, k3);
     SNK_CHECK(107);
     snakehead::print(dd);
-    snakehead::Int r = static_cast<std::int64_t>(static_cast<std::uint8_t>(250));
+    std::int64_t r = static_cast<std::int64_t>(static_cast<std::uint8_t>(250));
     // L110: print(r + 10, round(m >> 2) + 1, "%d %x %d" % (u8(250), u8(3), i64(-5)), "%*d|" % (u8(4), u8(7)))
     snakehead::str snk_u_7 = snakehead::format(snakehead::format_int(static_cast<std::int64_t>(static_cast<std::uint8_t>(250)), "d"),
                                                " ",
@@ -424,7 +424,7 @@ void main()
                      snakehead::truediv(static_cast<std::int64_t>(static_cast<std::uint32_t>(7)), 2),
                      snakehead::ipow(snakehead::Int(static_cast<std::int64_t>(static_cast<std::uint8_t>(3))), 2));
     snakehead::print(snakehead::Int::from_u64(snakehead::fixed_rshift<std::uint64_t>(h8, 1)) + 1,
-                     snakehead::Int(static_cast<std::int64_t>(static_cast<std::uint8_t>(255))) * 2,
+                     static_cast<std::int64_t>(static_cast<std::uint8_t>(255)) * 2,
                      snakehead::format(snakehead::format_u64(h8, "x"), " ", ALL),
                      snakehead::to_str(RANK_8), snakehead::to_str(static_cast<std::uint64_t>(9)));
     snakehead::list<std::uint8_t> counts{static_cast<std::uint8_t>(254),

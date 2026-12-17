@@ -166,10 +166,12 @@ void floats(snakehead::Int n, snakehead::Int m)
     SNK_REQUIRE(snakehead::fpow(2.0, 53.0, fpow_2), 64);
     snakehead::print(m >= 9007199254740992.0, 9007199254740992.0 >= m, n == fpow_2,
                      -m < -9007199254740992.0);
-    snakehead::Int big = std::int64_t{9223372036854775807};
-    snakehead::print(big == 9.223372036854775807e18, big < 9.223372036854775807e18, big > 9.2e18);
-    snakehead::print(snakehead::to_float(big) > big, big != snakehead::to_float(big),
-                     -big - 1 == -9.223372036854775808e18);
+    std::int64_t big = std::int64_t{9223372036854775807};
+    snakehead::print(snakehead::Int(big) == 9.223372036854775807e18,
+                     snakehead::Int(big) < 9.223372036854775807e18, snakehead::Int(big) > 9.2e18);
+    snakehead::print(static_cast<double>(big) > snakehead::Int(big),
+                     snakehead::Int(big) != static_cast<double>(big),
+                     snakehead::Int(-big - 1) == -9.223372036854775808e18);
 }
 
 // L70: def fixed(top: int) -> None:
@@ -204,7 +206,7 @@ void main()
     static constexpr snakehead::Function fn_{"main", "int_comparisons.py", 80};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::Int n = std::int64_t{9007199254740992};
+    std::int64_t n = std::int64_t{9007199254740992};
     // L82: print(same(n), same(n + 1), count_below(n - 2, n + 4, n + 1), count_range(n + 2))
     bool same_1 = ::snk::int_comparisons::same(n);
     SNK_CHECK(82);
@@ -219,7 +221,7 @@ void main()
     SNK_CHECK(83);
     ::snk::int_comparisons::literals(n + 2);
     SNK_CHECK(84);
-    snakehead::Int top = std::int64_t{9223372036854775807};
+    std::int64_t top = std::int64_t{9223372036854775807};
     ::snk::int_comparisons::limits(top, -top - 1);
     SNK_CHECK(86);
     ::snk::int_comparisons::negatives(-n);

@@ -1,8 +1,8 @@
 snakehead-sourcemap 1
 file tally.cppm tally.py
-0 23 main()
+0 27 main()
 file tally.impl.cpp tally.py
-0 23 main()
+0 27 main()
 21 7 def _square(i: int) -> int:
 26 8 return i * i
 f 22 27 7 _square
@@ -14,5 +14,11 @@ f 22 27 7 _square
 62 16 half = scale(f32(0.5))
 65 17 print(half, scale(f32(0.1)), half * 2.0)
 70 18 print(share(5))
-74 19 print(share(0))   # the host reports a ZeroDivisionError, raised at this line
-f 35 77 11 main
+73 19 try:
+76 20 add(2**70)   # past the host's std::int64_t: an OverflowError, and add is not entered
+l 74 79
+83 22 print("OverflowError:", e, total())
+l 80 87
+88 19 try:
+90 23 print(share(0))   # the host reports a ZeroDivisionError, raised at this line
+f 35 93 11 main

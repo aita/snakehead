@@ -242,7 +242,7 @@ void chains()
     static constexpr snakehead::Function fn_{"chains", "container_rest.py", 110};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::Int n = 2;
+    std::int64_t n = 2;
     // L112: print(0 < len([c for c in "abc"]) <= 3, 0 < n < len([c for c in "ab"]))
     bool chain_1 = false;
     snakehead::list<snakehead::str> snk_h_comp_112_18;

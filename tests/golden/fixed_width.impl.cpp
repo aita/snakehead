@@ -183,8 +183,8 @@ void main()
                                             10);
     SNK_CHECK(68);
     // L69: print(p, p.r + p.g, p.alpha)
-    snakehead::Int snk_h_print_arg1_69_4 = static_cast<std::int64_t>(snakehead::fixed_add<std::uint8_t>(p->r,
-                                                                                                        p->g));
+    std::int64_t snk_h_print_arg1_69_4 = static_cast<std::int64_t>(snakehead::fixed_add<std::uint8_t>(p->r,
+                                                                                                      p->g));
     double snk_h_print_arg2_69_4 = static_cast<double>(p->alpha);
     snakehead::str snk_h_print_text0_69_4 = p->str_();
     snakehead::print(snk_h_print_text0_69_4, snk_h_print_arg1_69_4, snk_h_print_arg2_69_4);
@@ -218,7 +218,7 @@ void main()
                      static_cast<double>(static_cast<float>(0.1)) == 0.1);
     snakehead::list<float> floats{static_cast<float>(0.5), static_cast<float>(0.33333333333333331)};
     snakehead::print(floats, static_cast<double>(floats[1]) * 3.0);
-    snakehead::print(static_cast<std::int64_t>(static_cast<std::int32_t>(static_cast<std::uint32_t>((2147483647 + snakehead::len(snakehead::sys::argv)).value()))));
+    snakehead::print(static_cast<std::int64_t>(static_cast<std::int32_t>(static_cast<std::uint32_t>(2147483647 + snakehead::len(snakehead::sys::argv).value()))));
 }
 
 }  // namespace snk::fixed_width

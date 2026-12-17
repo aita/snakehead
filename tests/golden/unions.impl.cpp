@@ -256,7 +256,7 @@ void main()
     std::variant<snakehead::list<snakehead::Int>, snakehead::str> q = std::variant<snakehead::list<snakehead::Int>, snakehead::str>{std::in_place_index<0>,
                                                                                                                                     snakehead::list<snakehead::Int>{1, 2}};
     if (q.index() == 0) {
-        snakehead::print((*std::get_if<0>(&q))[snakehead::len(snakehead::sys::argv) + 1]);
+        snakehead::print((*std::get_if<0>(&q))[snakehead::len(snakehead::sys::argv).value() + 1]);
     }
 }
 

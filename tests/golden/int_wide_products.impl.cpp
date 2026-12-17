@@ -34,11 +34,10 @@ void main()
     static constexpr snakehead::Function fn_{"main", "int_wide_products.py", 16};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::Int x = 3;
-    snakehead::print(x * snakehead::Int(std::int64_t{2654435761}),
-                     snakehead::Int(std::int64_t{2654435761}) * x,
-                     x * snakehead::Int(-std::int64_t{2654435761}));
-    snakehead::print(x * snakehead::Int(GOLDEN), snakehead::Int(GOLDEN) * x);
+    std::int64_t x = 3;
+    snakehead::print(x * std::int64_t{2654435761}, std::int64_t{2654435761} * x,
+                     x * -std::int64_t{2654435761});
+    snakehead::print(x * GOLDEN, GOLDEN * x);
     // L20: print(mix(1), mix(12345))
     snakehead::Int mix_1 = ::snk::int_wide_products::mix(1);
     SNK_CHECK(20);
@@ -46,8 +45,7 @@ void main()
     SNK_CHECK(20);
     snakehead::print(mix_1, mix_2);
     for (std::int64_t i = std::int64_t{3000000000}; i < std::int64_t{3000000002}; i++) {
-        snakehead::print(snakehead::Int(i) * x, x * snakehead::Int(i),
-                         snakehead::Int(3) * snakehead::Int(i), snakehead::Int(i) * 3);
+        snakehead::print(i * x, x * i, 3 * i, i * 3);
     }
 }
 

@@ -567,7 +567,7 @@ void main()
         snk_h_comp_143_10.append(snk_h_v_x_143_10);
     }
     snakehead::print(snk_h_comp_143_10, true, true);
-    snakehead::print(enum_value_(Level::HIGH) + 1,
+    snakehead::print(enum_value_(Level::HIGH).value() + 1,
                      enum_value_(Level::LOW) < enum_value_(Level::HIGH), enum_value_(Level::LOW),
                      snakehead::str(to_text(Level::HIGH)));
     snakehead::str spades = "spades";

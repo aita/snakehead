@@ -140,6 +140,40 @@ type ik =
 
 let int_k (e : expr) = match e.ty with TInt | TLiteral (TInt, _) -> KInt | _ -> KNone
 
+(* An int as a std::int64_t: a snakehead::Int's value (which must fit: proven by I2's ranges) *)
+let to64 c k = if k = KInt then C.Call (C.Dot (c, "value"), []) else c
+
+(* C9b (docs/design/integers.md 2.7): whether an int expression is proven to be a 64-bit value
+   by I2's ranges in the function being lowered, so that it is computed as a std::int64_t *)
+let machine64 (place : Analysis.placement) (x : expr) =
+  !Syntax.Int_mode.bigint && x.ty = TInt
+  && Semantic.Ranges.within Semantic.Ranges.i64_lo Semantic.Ranges.i64_hi (Semantic.Ranges.of_expr (Lazy.force place.ranges) x)
+
+(* ... and proven to fit 128 bits: a sum or a product of two 64-bit values, computed as a
+   snakehead::i128 and made an int once (section 3) *)
+let machine128 (place : Analysis.placement) (x : expr) =
+  !Syntax.Int_mode.bigint && x.ty = TInt
+  && Semantic.Ranges.width (Semantic.Ranges.of_expr (Lazy.force place.ranges) x) <> Semantic.Ranges.Tagged
+
+(* A machine integer [c] whose range [r] I2 proved, at [line]: itself, or with --assert-ranges
+   [exact] (the same operation on snakehead::Int, an int of any size) checked against the range
+   (snakehead::proven) *)
+let proven_bounds (r : Semantic.Ranges.range) =
+  match (r.lo, r.hi) with
+  | Fin lo, Fin hi -> (
+    match (Syntax.Bigint.to_int64 lo, Syntax.Bigint.to_int64 hi) with
+    | Some lo, Some hi -> Some (lo, hi)
+    | _ -> None)
+  | _ -> None
+
+let proven ~line (r : Semantic.Ranges.range) c exact =
+  match proven_bounds r with
+  | Some (lo, hi) when !Syntax.Int_mode.assert_ranges ->
+    C.Call (C.Id "snakehead::proven", [ exact; C.Id (int_literal lo); C.Id (int_literal hi); C.Id (string_of_int line) ])
+  | _ -> c
+
+let as_int_k c k = if k = KInt then c else C.Call (C.Id "snakehead::Int", [ c ])
+
 (* An int past 64 bits (big integers on): a constant with a Big's layout in the program's data
    (bigint.hpp, Constant), read as a word; its digits are the compiler's limbs, 30 bits each
    as the runtime's. *)
@@ -266,8 +300,14 @@ let host_args ?(ffi = false) (params : param list) (args : expr list) (kargs : (
       | TFunc _, _ -> C.Call (C.Id (cty p.pty), [ a ])
       | TStr, Str s -> C.Id (c_string s)              (* a literal is already UTF-8 text *)
       | TStr, _ -> C.Call (C.Dot (a, "view"), [])
-      | TInt, _ when k = KInt -> C.Call (C.Dot (a, "value"), [])   (* snakehead::Int -> std::int64_t *)
+      (* snakehead::Int -> std::int64_t, before the host function is entered: one past 64 bits
+         is an OverflowError and the function is not called (snakehead::host_int) *)
+      | TInt, _ when k = KInt -> C.Call (C.Id "snakehead::host_int", [ a ])
       | _ -> a) (List.combine params args) kargs
+
+(* An ffi wrapper's int result, with big integers: made into a snakehead::Int after the call
+   (an unsigned 64-bit result above 2**63 - 1 is that integer) *)
+let ffi_int_result (f : func) (x : extern) = !Syntax.Int_mode.bigint && f.fsig.ret = TInt && Semantic.Ffi.is_wrapper_cpp x.cpp
 
 let host_call (f : func) (x : extern) (args : expr list) (kargs : (C.expr * ik) list) =
   let cargs = host_args ~ffi:(Semantic.Ffi.is_wrapper_cpp x.cpp) f.fsig.params args kargs in
@@ -275,7 +315,8 @@ let host_call (f : func) (x : extern) (args : expr list) (kargs : (C.expr * ik) 
      jump over the host's frames, which unwind() checks (specification 4.3) *)
   let via = if x.reenters || x.allocates then "snakehead::host_call_allocating" else "snakehead::host_call" in
   let call = C.Call (C.Id via, C.Id x.cpp :: cargs) in
-  if f.fsig.ret = TStr && not x.reenters then C.Call (C.Id "snakehead::str", [ call ])
+  if ffi_int_result f x then C.Call (C.Id "snakehead::ffi::int_result", [ call ])
+  else if f.fsig.ret = TStr && not x.reenters then C.Call (C.Id "snakehead::str", [ call ])
   else if host_optional_value f.fsig.ret && not x.reenters then
     C.Call (C.Id ("snakehead::host_unoptional<" ^ cty f.fsig.ret ^ ">"), [ call ])
   else call
@@ -510,7 +551,9 @@ let checked_call fx sx ~top (e : expr) callee pre ce =
      internal "line %d: the re-entering host call %s inside an expression (Restrictions rejects it)" e.loc.line name
    | _ -> ());
   (* a host function returns a plain std::int64_t; the compiled ones a snakehead::Int *)
-  let k = match callee with Func { extern = Some _; _ } when e.ty = TInt -> KRaw | _ -> int_k e in
+  let k = match callee with
+    | Func ({ extern = Some x; _ } as f) when e.ty = TInt -> if ffi_int_result f x then KInt else KRaw
+    | _ -> int_k e in
   let raises = An.callee_raises callee <> [] && (match e.e with Call (_, xs, _) -> not (Semantic.Effects.call_cannot_raise callee xs) | _ -> true) in
   if (not top) && raises && e.ty <> TNone then begin
     let t = fresh_temp fx (callee_name callee) in
@@ -785,6 +828,16 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
       | None -> (
         let as_int c k = if k = KInt then c else C.Call (C.Id "snakehead::Int", [ c ]) in
         match op with
+        | Syntax.Ast.(Add | Sub | Mult | BitAnd | BitOr | BitXor) when machine64 fx.place e && machine64 fx.place a && machine64 fx.place b ->
+          (* proven to fit 64 bits, its operands too: the machine operation (C9b) *)
+          let r = Semantic.Ranges.of_expr (Lazy.force fx.place.ranges) e in
+          (pre, proven ~line:e.loc.line r (C.Bin (binop_text op, to64 ca ka, to64 cb kb))
+                  (C.Bin (binop_text op, as_int_k ca ka, as_int_k cb kb)), KRaw)
+        | Syntax.Ast.(Add | Sub | Mult) when machine128 fx.place e && machine64 fx.place a && machine64 fx.place b ->
+          (* proven to fit 128 bits, its operands 64: on snakehead::i128, made an int once (a
+             product of two 64-bit values always fits) *)
+          (pre, C.Call (C.Id "snakehead::Int::from_i128",
+                        [ C.Bin (binop_text op, C.Call (C.Id "snakehead::i128", [ to64 ca ka ]), to64 cb kb) ]), KInt)
         | Syntax.Ast.FloorDiv ->
           (* Int operands: raw ones would pick the double overload *)
           (pre, C.Call (C.Id "snakehead::floordiv", [ as_int ca ka; as_int cb kb ]), KInt)
@@ -842,7 +895,9 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
     let pre, x, k = lexpr_k fx sx a in
     (* a std::int64_t that is not a constant (a range counter, a host function's result): negated
        as a snakehead::Int, which wraps, not as a C++ integer, whose overflow is undefined *)
-    if e.ty = TInt && k = KRaw && Semantic.Check.const_value a = None then (pre, C.Un ("-", C.Call (C.Id "snakehead::Int", [ x ])), KInt)
+    if e.ty = TInt && Semantic.Check.const_value a = None && machine64 fx.place e && machine64 fx.place a then
+      (pre, proven ~line:e.loc.line (Semantic.Ranges.of_expr (Lazy.force fx.place.ranges) e) (C.Un ("-", to64 x k)) (C.Un ("-", as_int_k x k)), KRaw)
+    else if e.ty = TInt && k = KRaw && Semantic.Check.const_value a = None then (pre, C.Un ("-", C.Call (C.Id "snakehead::Int", [ x ])), KInt)
     else (pre, C.Un ("-", x), k)
   | Not { e = Truth x; _ } when (match x.ty with TList _ | TTupleOf _ | TStr | TBytes | TByteArray | TDict _ | TDictView _ | TSet _ | TFrozenSet _ -> true | _ -> false) ->
     let pre, c = lexpr fx sx x in

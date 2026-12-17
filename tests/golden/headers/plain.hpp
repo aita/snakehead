@@ -9,6 +9,8 @@
 // order of the prints is CPython's order of initialisation.
 #pragma once
 
+#include <cstdint>
+
 #include "snakehead/snakehead.hpp"
 #include "snakehead/check.hpp"
 #include "shapes_a.hpp"

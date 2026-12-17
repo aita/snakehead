@@ -181,7 +181,7 @@ template <class T> snakehead::list<T> nlargest(snakehead::Int n, snakehead::Iter
     snakehead::range_bounds(snk_h_v_i_143_13_from_1, snk_h_v_i_143_13_to_1, 1, snk_h_v_i_143_13_a_1,
                             snk_h_v_i_143_13_b_1, nullptr);
     for (std::int64_t snk_h_v_i_143_13 = snk_h_v_i_143_13_a_1; snk_h_v_i_143_13 < snk_h_v_i_143_13_b_1; snk_h_v_i_143_13++) {
-        snk_h_comp_143_13.append(-snakehead::Int(snk_h_v_i_143_13));
+        snk_h_comp_143_13.append(-snk_h_v_i_143_13);
     }
     snakehead::list<snakehead::Int> orders = snk_h_comp_143_13;
     snakehead::list<snakehead::Int> snk_h_comp_144_8;
@@ -208,7 +208,7 @@ template <class T> snakehead::list<T> nlargest(snakehead::Int n, snakehead::Iter
         SNK_CHECK(146);
     }
     T top = values[h[0]];
-    snakehead::Int order = -n;
+    std::int64_t order = -n.value();
     for (T elem : items.slice(n, std::int64_t{9223372036854775807})) {
         if (top < elem) {
             values.store(h[0]) = snakehead::shaded(elem);
@@ -371,7 +371,7 @@ template <class T> void _merge_siftup(snakehead::list<snakehead::Int> h, snakehe
                                       snakehead::list<snakehead::Int> orders, bool reverse)
 {
     SNK_LIB_FRAME(void);
-    snakehead::Int endpos = snakehead::len(h);
+    std::int64_t endpos = snakehead::len(h).value();
     snakehead::Int startpos = pos;
     snakehead::Int newitem = h[pos];
     snakehead::Int childpos = 2 * pos + 1;

@@ -10,6 +10,7 @@
 // (IndexError).
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module closures;
@@ -299,7 +300,7 @@ snakehead::Int count_if(snakehead::list<Item*> items, snakehead::fn<bool(Item*)>
     static constexpr snakehead::Function fn_{"count_if", "closures.py", 41};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    snakehead::Int n = 0;
+    std::int64_t n = 0;
     for (Item* it : items) {
         SNK_SAFEPOINT(43);
         // L44: if test(it):
@@ -489,7 +490,7 @@ void main()
     snakehead::list<Item*> items{snakehead::init(snakehead::make<Item>(), "apple", 120),
                                  snakehead::init(snakehead::make<Item>(), "pear", 80),
                                  snakehead::init(snakehead::make<Item>(), "fig", 300)};
-    snakehead::Int limit = 100;
+    std::int64_t limit = 100;
     // L111: print(count_if(items, lambda it: it.price > limit), count_if(items, lambda it: len(it.name) == 4))
     snakehead::Int count_if_1 = ::snk::closures::count_if(items, lambda_closure_7{limit});
     SNK_CHECK(111);
@@ -542,7 +543,7 @@ void main()
     // L127: print(get(0), get(len(sys.argv) + 5))
     snakehead::Int result_11 = get(snakehead::Int(0));
     SNK_CHECK(127);
-    snakehead::Int result_12 = get(snakehead::len(snakehead::sys::argv) + 5);
+    snakehead::Int result_12 = get(snakehead::Int(snakehead::len(snakehead::sys::argv).value() + 5));
     SNK_CHECK(127);
     snakehead::print(result_11, result_12);
 }

@@ -334,7 +334,7 @@ void main()
     snakehead::Int mode_2 = ::snk::features_match_aliases::mode("slow");
     SNK_CHECK(129);
     snakehead::print(mode_1, mode_2);
-    snakehead::Int snk_h_subject0_131_4 = 1;
+    std::int64_t snk_h_subject0_131_4 = 1;
     snakehead::str snk_h_subject1_131_4 = "a";
     if (snk_h_subject0_131_4 == 1) {
         snakehead::str letter = snk_h_subject1_131_4;

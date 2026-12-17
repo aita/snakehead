@@ -213,7 +213,7 @@ void main()
     SNK_CHECK(54);
     bool snk_u_5 = snakehead::py_eq(tmp_8, kept[0]);
     snakehead::print("grids", snk_u_3, snk_u_4, snk_u_5);
-    snakehead::Int odd = 0;
+    std::int64_t odd = 0;
     snakehead::Int seen = 0;
     for (std::int64_t i = 0; i < 300; i++) {
         snakehead::Future<snakehead::Int>* j = snakehead::submit_job(ex,

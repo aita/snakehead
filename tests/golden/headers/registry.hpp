@@ -7,6 +7,8 @@
 // Imported first by tables.py, and by rules.py (a diamond: initialised once).
 #pragma once
 
+#include <cstdint>
+
 #include "snakehead/snakehead.hpp"
 #include "snakehead/check.hpp"
 

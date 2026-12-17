@@ -11,6 +11,7 @@
 // imports once, a module imported only inside a function at the first call reaching the import).
 #pragma once
 
+#include <cstdint>
 #include <utility>
 
 #include "snakehead/snakehead.hpp"

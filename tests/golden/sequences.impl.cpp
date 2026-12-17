@@ -227,7 +227,7 @@ void main()
     snakehead::list<snakehead::Int> tmp_7 = xs.slice(100, 0, -3);
     SNK_CHECK(27);
     snakehead::print(tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7);
-    snakehead::Int n = -2;
+    std::int64_t n = -2;
     // L29: print(xs[::n], xs[2:8:n], xs[8:2:n])
     snakehead::list<snakehead::Int> tmp_8 = xs.slice(nullptr, nullptr, n);
     SNK_CHECK(29);
@@ -382,18 +382,18 @@ void main()
     SNK_REQUIRE(snakehead::fpow(2.0, 53.0, fpow_2), 67);
     snakehead::print(snk_u_9, snk_u_10,
                      snakehead::list_fsum(snakehead::list<double>{1.0, fpow_2, 1.0}, 0.0));
-    snakehead::Int k = 3;
+    std::int64_t k = 3;
     // L69: print(2 ** k, (-3) ** k, 0 ** k, 7 ** (k - 3), 1 ** (k - 3))
     snakehead::Int ipow_1{};
-    SNK_REQUIRE(snakehead::ipow(snakehead::Int(2), k, ipow_1), 69);
+    SNK_REQUIRE(snakehead::ipow(snakehead::Int(2), snakehead::Int(k), ipow_1), 69);
     snakehead::Int ipow_2{};
-    SNK_REQUIRE(snakehead::ipow(snakehead::Int(-3), k, ipow_2), 69);
+    SNK_REQUIRE(snakehead::ipow(snakehead::Int(-3), snakehead::Int(k), ipow_2), 69);
     snakehead::Int ipow_3{};
-    SNK_REQUIRE(snakehead::ipow(snakehead::Int(0), k, ipow_3), 69);
+    SNK_REQUIRE(snakehead::ipow(snakehead::Int(0), snakehead::Int(k), ipow_3), 69);
     snakehead::Int ipow_4{};
-    SNK_REQUIRE(snakehead::ipow(snakehead::Int(7), k - 3, ipow_4), 69);
+    SNK_REQUIRE(snakehead::ipow(snakehead::Int(7), snakehead::Int(k - 3), ipow_4), 69);
     snakehead::Int ipow_5{};
-    SNK_REQUIRE(snakehead::ipow(snakehead::Int(1), k - 3, ipow_5), 69);
+    SNK_REQUIRE(snakehead::ipow(snakehead::Int(1), snakehead::Int(k - 3), ipow_5), 69);
     snakehead::print(ipow_1, ipow_2, ipow_3, ipow_4, ipow_5);
     for (std::int64_t i = -1; i < 2; i++) {
         if (i >= 0) {

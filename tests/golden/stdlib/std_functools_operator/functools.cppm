@@ -49,7 +49,7 @@ template <class T> T reduce(snakehead::fn<T(T, T)> function, snakehead::Iterator
     SNK_LIB_FRAME(T);
     if (snakehead::len(args) > 1) {
         // L38: raise TypeError(f"reduce() takes at most 3 arguments ({len(args) + 2} given)")
-        SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::format("reduce() takes at most 3 arguments (", snakehead::len(args) + 2, " given)"))),
+        SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::format("reduce() takes at most 3 arguments (", snakehead::len(args).value() + 2, " given)"))),
                   38);
     }
     snakehead::Iterator<T>* it = iterable;

@@ -576,7 +576,7 @@ bool caught::snk_h_step(snakehead::Int& out)
                 snakehead::generator_handle(this, e, hprev_1);
                 snakehead::print("caught in the generator:", snakehead::exception_str(e));
                 // L68: yield -i
-                out = -snakehead::Int(i);
+                out = -i;
                 state = 2;
                 return true;
             case 2:;

@@ -9,5 +9,5 @@ static constexpr snakehead::Function snk_module_{"<module>", "tally.py", 1};
 
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(snk::tally::main, argc, argv, &snk_module_, 23);
+    return snakehead::run_main(snk::tally::main, argc, argv, &snk_module_, 27);
 }

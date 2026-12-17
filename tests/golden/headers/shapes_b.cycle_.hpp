@@ -5,6 +5,8 @@
 // keeps its name through a forwarding header, and its bodies in its own source.
 #pragma once
 
+#include <cstdint>
+
 #include "snakehead/snakehead.hpp"
 #include "snakehead/check.hpp"
 

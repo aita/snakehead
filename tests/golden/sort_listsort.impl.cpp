@@ -63,7 +63,7 @@ snakehead::Int signature(snakehead::list<double> xs)
     static constexpr snakehead::Function fn_{"signature", "sort_listsort.py", 24};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    snakehead::Int h = 0;
+    std::int64_t h = 0;
     for (double x : xs) {
         SNK_SAFEPOINT(27);
         // L28: code = 1000003 if x != x else int(x) + 1
@@ -76,7 +76,7 @@ snakehead::Int signature(snakehead::list<double> xs)
             value_1 = tmp_1 + 1;
         }
         snakehead::Int code = value_1;
-        h = (h * 31 + code) % 1000000007;
+        h = ((h * 31 + code) % 1000000007).value();
     }
     return h;
 }
@@ -87,10 +87,10 @@ snakehead::Int index_signature(snakehead::list<snakehead::Int> idx)
     static constexpr snakehead::Function fn_{"index_signature", "sort_listsort.py", 33};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    snakehead::Int h = 0;
+    std::int64_t h = 0;
     for (snakehead::Int i : idx) {
         SNK_SAFEPOINT(35);
-        h = (h * 131 + i + 1) % 1000000007;
+        h = ((h * 131 + i + 1) % 1000000007).value();
     }
     return h;
 }
@@ -529,7 +529,7 @@ void heapq_cases()
     snakehead::print(nsmallest_5, nlargest_4, nsmallest_6);
     Lcg* g = snakehead::init(lcg_obj.make(), 11);
     SNK_CHECK(133);
-    snakehead::Int total = 0;
+    std::int64_t total = 0;
     for (std::int64_t _i_2 = 0; _i_2 < 2000; ) {
         SNK_SAFEPOINT(135);
         const std::int64_t _i_2_end_1 = snakehead::range_block_end(_i_2, 2000, 1);
@@ -538,19 +538,13 @@ void heapq_cases()
             // L136: size = 2 + g.next() % 90
             snakehead::Int next_1 = g->next();
             SNK_CHECK(136);
-            snakehead::Int size = 2 + next_1 % 90;
+            std::int64_t size = 2 + (next_1 % 90).value();
             snakehead::list<double> zs;
-            snakehead::Int _from_1 = snakehead::Int(0);
-            snakehead::Int _to_1 = size;
-            std::int64_t _a_1 = 0;
-            std::int64_t _b_1 = 0;
-            snakehead::Int _base_1 = 0;
-            snakehead::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, &_base_1);
-            for (std::int64_t _i_1 = _a_1; _i_1 < _b_1; ) {
+            for (std::int64_t _i_1 = 0; _i_1 < size; ) {
                 SNK_SAFEPOINT(138);
-                const std::int64_t _i_1_end_1 = snakehead::range_block_end(_i_1, _b_1, 1);
+                const std::int64_t _i_1_end_1 = snakehead::range_block_end(_i_1, size, 1);
                 for (; _i_1 < _i_1_end_1; _i_1++) {
-                    _ = _base_1 + snakehead::Int(_i_1);
+                    _ = _i_1;
                     // L139: zs.append(float("nan") if g.next() % 10 == 0 else float(g.next() % 7))
                     snakehead::Int next_2 = g->next();
                     SNK_CHECK(139);
@@ -572,7 +566,7 @@ void heapq_cases()
             SNK_CHECK(140);
             snakehead::Int mod_1{};
             SNK_REQUIRE(snakehead::mod(next_4, size, mod_1), 140);
-            snakehead::Int n = 2 + mod_1;
+            std::int64_t n = 2 + mod_1.value();
             // L141: small = signature(heapq.nsmallest(n, zs))
             snakehead::list<double> nsmallest_7 = ::snk::heapq::nsmallest<double>(n,
                                                                                   snakehead::iter_list(zs));
@@ -585,7 +579,7 @@ void heapq_cases()
             SNK_CHECK(142);
             snakehead::Int large = ::snk::sort_listsort::signature(nlargest_5);
             SNK_CHECK(142);
-            total = (total * 31 + small * 7 + large) % 1000000007;
+            total = ((total * 31 + small * 7 + large) % 1000000007).value();
         }
     }
     snakehead::print("heap paths", total);

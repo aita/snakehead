@@ -8,6 +8,7 @@
 // and its base, a class and None, an int and None): as CPython runs it.
 module;
 
+#include <cstdint>
 #include <string>
 #include <type_traits>
 #include <variant>

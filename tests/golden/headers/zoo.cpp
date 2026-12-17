@@ -178,7 +178,7 @@ snakehead::Int capped(snakehead::Int n)
     // L33: return max(clamp(n), inventory.clamp(n - 1))
     snakehead::Int clamp_1 = ::snk::inventory::clamp(n);
     SNK_CHECK(33);
-    snakehead::Int clamp_2 = ::snk::inventory::clamp(n - 1);
+    snakehead::Int clamp_2 = ::snk::inventory::clamp(n.value() - 1);
     SNK_CHECK(33);
     return snakehead::max_of<snakehead::Int>(clamp_1, clamp_2);
 }
@@ -189,7 +189,7 @@ snakehead::Int take_all(snakehead::list<::snk::inventory::Stock*> stocks, snakeh
     static constexpr snakehead::Function fn_{"take_all", "zoo.py", 36};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    snakehead::Int failures = 0;
+    std::int64_t failures = 0;
     for (::snk::inventory::Stock* s : stocks) {
         SNK_SAFEPOINT(38);
         snakehead::try_(
@@ -281,7 +281,7 @@ void main()
         SNK_CHECK(57);
     }
     snakehead::print(Kind_label_1, static_cast<::snk::inventory::Kind>(member_1),
-                     enum_value_(::snk::inventory::Priority::HIGH) + 1,
+                     enum_value_(::snk::inventory::Priority::HIGH).value() + 1,
                      enum_value_(::snk::inventory::Priority::LOW) < enum_value_(::snk::inventory::Priority::HIGH));
     // L58: print(inventory.pick([10, 20, 30], 4), inventory.pick(["a", "b"], 3), LIMIT, inventory.LIMIT)
     snakehead::Int pick_1 = ::snk::inventory::pick<snakehead::Int>(snakehead::list<snakehead::Int>{10, 20, 30},

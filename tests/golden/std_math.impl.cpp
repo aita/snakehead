@@ -639,7 +639,7 @@ void arguments()
     snakehead::Int factorial_1 = ::snk::math::factorial(true ? snakehead::Int(1) : snakehead::Int(0));
     SNK_CHECK(84);
     snakehead::print(floor_1, ceil_1, trunc_1, tmp_1, factorial_1);
-    snakehead::Int big = std::int64_t{9223372036854775807};
+    std::int64_t big = std::int64_t{9223372036854775807};
     // L87: print(perm(big, 1), perm(big, 0), comb(big, 1), comb(big, big - 1))
     snakehead::Int perm_1 = ::snk::math::perm(big, std::variant<snakehead::Int,
                                               std::monostate>{std::in_place_index<0>, 1});

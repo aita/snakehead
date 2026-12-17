@@ -522,8 +522,9 @@ void churn(snakehead::Int count)
                                                                        &Checked::fields_set_, 1,
                                                                        "names"));
             SNK_REQUIRE(snakehead::field_set_ok(p, &Checked::fields_set_, 2, "tail"), 157);
-            t += tmp_1 + snakehead::len(snakehead::get_field(p, &Checked::tail,
-                                                             &Checked::fields_set_, 2, "tail"));
+            t += tmp_1.value() + snakehead::len(snakehead::get_field(p, &Checked::tail,
+                                                                     &Checked::fields_set_, 2,
+                                                                     "tail")).value();
         }
     }
     snakehead::print(made, bad, snakehead::len(kept), t);

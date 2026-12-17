@@ -93,9 +93,9 @@ void main()
     snakehead::list<std::uint64_t> xs{static_cast<std::uint64_t>(1), static_cast<std::uint64_t>(2)};
     xs.append(static_cast<std::uint64_t>(3));
     snakehead::print(snakehead::fixed_add<std::uint64_t>(xs[0], xs[2]), snakehead::len(xs));
-    snakehead::Int n = -3;
-    snakehead::print(static_cast<std::uint64_t>(n.value()),
-                     snakehead::fixed_add<std::uint64_t>(static_cast<std::uint64_t>(n.value()), static_cast<std::uint64_t>(4)));
+    std::int64_t n = -3;
+    snakehead::print(static_cast<std::uint64_t>(n),
+                     snakehead::fixed_add<std::uint64_t>(static_cast<std::uint64_t>(n), static_cast<std::uint64_t>(4)));
 }
 
 }  // namespace snk::fixed_u64

@@ -10,6 +10,7 @@
 // program's is used wherever the exception is shown, chosen by the object's class.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module exception_objects;
@@ -425,7 +426,7 @@ void main()
         snakehead::except<snakehead::KeyError>([&](snakehead::KeyError* k) {
             // L93: print(k, repr(k), len(k.args))
             snakehead::str snk_h_print_arg1_93_8 = snakehead::exception_repr(k);
-            snakehead::Int snk_h_print_arg2_93_8 = snakehead::len(snakehead::exception_args(k));
+            std::int64_t snk_h_print_arg2_93_8 = snakehead::len(snakehead::exception_args(k)).value();
             snakehead::str snk_h_print_text0_93_8 = snakehead::exception_str(k);
             snakehead::print(snk_h_print_text0_93_8, snk_h_print_arg1_93_8, snk_h_print_arg2_93_8);
         }));
@@ -441,13 +442,14 @@ void main()
             snakehead::print(snk_h_print_text0_97_8, snk_h_print_arg1_97_8);
         }));
     snakehead::onward_if_raised();
-    snakehead::Int zero = snakehead::len(snakehead::exception_args(e)) - 2;
+    std::int64_t zero = snakehead::len(snakehead::exception_args(e)).value() - 2;
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             // L100: print(1 // zero)
             snakehead::Int floordiv_1{};
-            SNK_REQUIRE(snakehead::floordiv(snakehead::Int(1), zero, floordiv_1), 100);
+            SNK_REQUIRE(snakehead::floordiv(snakehead::Int(1), snakehead::Int(zero), floordiv_1),
+                        100);
             snakehead::print(floordiv_1);
         },
         snakehead::except<snakehead::ZeroDivisionError>([&](snakehead::ZeroDivisionError* z) {

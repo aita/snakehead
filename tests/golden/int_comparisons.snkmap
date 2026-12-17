@@ -49,29 +49,29 @@ f 141 151 57 constants
 165 64 print(m >= 9007199254740992.0, 9007199254740992.0 >= m, n == 2.0**53, -m < -9007199254740992.0)
 169 65 big = 2**62 - 1 + 2**62
 170 66 print(big == 9.223372036854775807e18, big < 9.223372036854775807e18, big > 9.2e18)
-171 67 print(float(big) > big, big != float(big), -big - 1 == -9.223372036854775808e18)
-f 155 173 62 floats
-176 70 def fixed(top: int) -> None:
-181 71 big = u64(9223372036854775807)
-182 72 small = u64(9007199254740993)
-183 73 w = i32(-5)
-184 74 print(big == top, big > top - 1, top - 1 < big, big != 9223372036854775806)
-187 75 print(small == 9007199254740993, small > TWO53, small == float(TWO53), small > float(TWO53))
-191 76 print(big == float(top), big < 9.223372036854775807e18, small != 9007199254740992)
-194 77 print(w == -5, w < 0, -6 < w, w > -2147483648, w == -5.0, w < -4.5)
-f 177 199 70 fixed
-202 80 def main() -> None:
-207 81 n = 2**53
-209 82 print(same(n), same(n + 1), count_below(n - 2, n + 4, n + 1), count_range(n + 2))
-218 83 literals(n)
-220 84 literals(n + 2)
-222 85 top = 2**62 - 1 + 2**62
-223 86 limits(top, -top - 1)
-225 87 negatives(-n)
-227 88 negatives(-n - 1)
-229 89 counters(n + 1)
-231 90 constants(n)
-233 91 constants(n + 1)
-235 92 floats(n, n + 1)
-237 93 fixed(top)
-f 203 239 80 main
+172 67 print(float(big) > big, big != float(big), -big - 1 == -9.223372036854775808e18)
+f 155 175 62 floats
+178 70 def fixed(top: int) -> None:
+183 71 big = u64(9223372036854775807)
+184 72 small = u64(9007199254740993)
+185 73 w = i32(-5)
+186 74 print(big == top, big > top - 1, top - 1 < big, big != 9223372036854775806)
+189 75 print(small == 9007199254740993, small > TWO53, small == float(TWO53), small > float(TWO53))
+193 76 print(big == float(top), big < 9.223372036854775807e18, small != 9007199254740992)
+196 77 print(w == -5, w < 0, -6 < w, w > -2147483648, w == -5.0, w < -4.5)
+f 179 201 70 fixed
+204 80 def main() -> None:
+209 81 n = 2**53
+211 82 print(same(n), same(n + 1), count_below(n - 2, n + 4, n + 1), count_range(n + 2))
+220 83 literals(n)
+222 84 literals(n + 2)
+224 85 top = 2**62 - 1 + 2**62
+225 86 limits(top, -top - 1)
+227 87 negatives(-n)
+229 88 negatives(-n - 1)
+231 89 counters(n + 1)
+233 90 constants(n)
+235 91 constants(n + 1)
+237 92 floats(n, n + 1)
+239 93 fixed(top)
+f 205 241 80 main

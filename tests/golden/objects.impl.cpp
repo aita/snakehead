@@ -361,7 +361,7 @@ void main()
                                      snakehead::list<Point*>{p, snakehead::init(snakehead::make<Point>(), 5, 6)},
                                      std::pair<snakehead::Int, snakehead::str>{9, "z"})->str_());
     snakehead::list<snakehead::Int> xs{1};
-    snakehead::print(xs[snakehead::len(snakehead::sys::argv) + 1]);
+    snakehead::print(xs[snakehead::len(snakehead::sys::argv).value() + 1]);
 }
 
 }  // namespace snk::objects

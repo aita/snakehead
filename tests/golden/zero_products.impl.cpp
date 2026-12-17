@@ -8,6 +8,7 @@
 // list handle): of a list element, a local, a field, on either side.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module zero_products;
@@ -59,7 +60,7 @@ void main()
     SNK_ENTER();
     snakehead::stack<Counter> counter_obj;
     snakehead::list<snakehead::Int> xs{3, 4, 5};
-    snakehead::Int n = 7;
+    std::int64_t n = 7;
     Counter* c = snakehead::init(counter_obj.make(), 9);
     SNK_CHECK(20);
     // L21: print(total(xs), xs[1] * 0, 0 * xs[2], n * 0, 0 * n, c.n * 0, 0 * c.n)

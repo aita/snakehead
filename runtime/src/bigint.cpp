@@ -702,6 +702,23 @@ word from_u64(std::uint64_t u)
     return make(1, d, 3);
 }
 
+word from_i128(std::int64_t hi, std::uint64_t lo)
+{
+    const bool negative = hi < 0;
+    std::uint64_t h = static_cast<std::uint64_t>(hi), l = lo;
+    if (negative) {   // the magnitude: the two's complement negated
+        l = ~l + 1;
+        h = ~h + (l == 0 ? 1 : 0);
+    }
+    digit d[5] = {};
+    for (digit& x : d) {
+        x = static_cast<digit>(l & digit_mask);
+        l = (l >> shift) | (h << (64 - shift));
+        h >>= shift;
+    }
+    return make(negative ? -1 : 1, d, 5);
+}
+
 word from_digits(std::string_view text, int base, bool negative)
 {
     const auto value_of = [](char c) -> digit {
@@ -1305,6 +1322,20 @@ std::int64_t big_to_i64(bigint::word w)
     if (bigint::to_i64(w, v))
         return v;
     fault(FaultKind::OverflowError, "Python int too large to convert to C ssize_t");
+}
+
+void range_unsound(Int v, std::int64_t lo, std::int64_t hi, int line)
+{
+    std::string text = "a range the compiler proved does not hold (--assert-ranges): line " + std::to_string(line) + ", ";
+    std::int64_t x = 0;
+#if SNAKEHEAD_BIGINT
+    const bool fits = v.is_small() ? (x = v.value(), true) : bigint::to_i64(v.word(), x);
+#else
+    const bool fits = (x = v.value(), true);
+#endif
+    text += fits ? std::to_string(x) : std::string("a value past 64 bits");
+    text += " is not in [" + std::to_string(lo) + ", " + std::to_string(hi) + "]";
+    fatal(Fatal::host_contract, text.c_str());   // the runtime's (the compiler's) invariant broke
 }
 
 }  // namespace snakehead::detail

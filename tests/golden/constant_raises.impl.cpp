@@ -9,6 +9,7 @@
 // catches it (SPEC.md 4.3).
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module constant_raises;
@@ -63,13 +64,13 @@ void main()
             snakehead::print("shift", snakehead::exception_str(e));
         }));
     snakehead::onward_if_raised();
-    snakehead::Int a = 3;
+    std::int64_t a = 3;
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             // L24: x = a >> -2
             snakehead::Int rshift_1{};
-            SNK_REQUIRE(snakehead::rshift(a, snakehead::Int(-2), rshift_1), 24);
+            SNK_REQUIRE(snakehead::rshift(snakehead::Int(a), snakehead::Int(-2), rshift_1), 24);
             x = rshift_1;
             snakehead::print("no", x);
         },

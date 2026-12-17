@@ -256,7 +256,7 @@ void unpacking()
                                                                                                                                3};
     auto [a, b, c] = t3;
     snakehead::print(a, b, c);
-    snakehead::Int snk_h_count85_21 = 0;
+    std::int64_t snk_h_count85_21 = 0;
     for (std::pair<snakehead::Int,
          snakehead::Int> snk_h_counted85_21 : snakehead::list<std::pair<snakehead::Int,
          snakehead::Int>>{std::pair<snakehead::Int, snakehead::Int>{1, 2}, std::pair<snakehead::Int, snakehead::Int>{3, 4}}) {
@@ -279,7 +279,7 @@ void comprehensions()
     snakehead::list<snakehead::Int> snk_h_comp_90_11;
     for (std::int64_t snk_h_v_x_90_11 = 0; snk_h_v_x_90_11 < 6; snk_h_v_x_90_11++) {
         if (snakehead::Int(snk_h_v_x_90_11) % 2 == 0) {
-            snk_h_comp_90_11.append(snakehead::Int(snk_h_v_x_90_11) * snakehead::Int(snk_h_v_x_90_11));
+            snk_h_comp_90_11.append(snk_h_v_x_90_11 * snk_h_v_x_90_11);
         }
     }
     snakehead::list<snakehead::Int> comp = snk_h_comp_90_11;
@@ -379,7 +379,7 @@ void iterators()
     std::pair<snakehead::Int, snakehead::str> snk_h_elt;
     // L100: print(list(enumerate(["a", "b"])), list(enumerate(["a", "b"], 5)))
     snakehead::list<std::pair<snakehead::Int, snakehead::str>> snk_h_comp_100_15;
-    snakehead::Int snk_h_count100_15_100_15 = 0;
+    std::int64_t snk_h_count100_15_100_15 = 0;
     for (snakehead::str snk_h_counted100_15_100_15 : snakehead::list<snakehead::str>{"a", "b"}) {
         SNK_SAFEPOINT(100);
         snk_h_elt = std::pair<snakehead::Int, snakehead::str>{snk_h_count100_15_100_15,
@@ -388,7 +388,7 @@ void iterators()
         snk_h_comp_100_15.append(snk_h_elt);
     }
     snakehead::list<std::pair<snakehead::Int, snakehead::str>> snk_h_comp_100_44;
-    snakehead::Int snk_h_count100_44_100_44 = 5;
+    std::int64_t snk_h_count100_44_100_44 = 5;
     for (snakehead::str snk_h_counted100_44_100_44 : snakehead::list<snakehead::str>{"a", "b"}) {
         SNK_SAFEPOINT(100);
         snk_h_elt = std::pair<snakehead::Int, snakehead::str>{snk_h_count100_44_100_44,

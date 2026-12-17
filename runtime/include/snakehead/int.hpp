@@ -38,6 +38,62 @@ inline constexpr bool wide_unsigned = std::is_unsigned_v<T> && sizeof(T) == size
 #define SNAKEHEAD_BIGINT 1
 #endif
 
+// -- snakehead::i128 (docs/design/integers.md section 3) -------------------------------------
+//
+// A machine integer of 128 bits for a value the compiler proves fits 128 bits but not 64 (a
+// sum or a product of two 64-bit values, C9b): __int128 where the compiler has it, else a
+// struct of two words (MSVC; SNAKEHEAD_I128_STRUCT forces it, for its tests). No operation
+// checks for overflow: the proof is the check. i128_lo and i128_hi read its two halves.
+#if defined(__SIZEOF_INT128__) && !defined(SNAKEHEAD_I128_STRUCT)
+using i128 = __int128;
+SNAKEHEAD_INLINE constexpr std::uint64_t i128_lo(i128 v) { return static_cast<std::uint64_t>(v); }
+SNAKEHEAD_INLINE constexpr std::int64_t i128_hi(i128 v) { return static_cast<std::int64_t>(v >> 64); }
+#else
+namespace detail {
+// the 128-bit product of two unsigned 64-bit values, by 32-bit halves
+SNAKEHEAD_INLINE constexpr std::uint64_t mul_u64_wide(std::uint64_t a, std::uint64_t b, std::uint64_t& hi)
+{
+    const std::uint64_t a0 = a & 0xFFFFFFFFu, a1 = a >> 32, b0 = b & 0xFFFFFFFFu, b1 = b >> 32;
+    const std::uint64_t p00 = a0 * b0, p01 = a0 * b1, p10 = a1 * b0, p11 = a1 * b1;
+    const std::uint64_t mid = (p00 >> 32) + (p01 & 0xFFFFFFFFu) + (p10 & 0xFFFFFFFFu);
+    hi = p11 + (p01 >> 32) + (p10 >> 32) + (mid >> 32);
+    return (mid << 32) | (p00 & 0xFFFFFFFFu);
+}
+}  // namespace detail
+struct i128 {
+    std::uint64_t lo = 0;
+    std::uint64_t hi = 0;   // the high word's bits (two's complement)
+    constexpr i128() = default;
+    constexpr i128(std::int64_t v) : lo(static_cast<std::uint64_t>(v)), hi(v < 0 ? ~std::uint64_t(0) : 0) {}
+    friend SNAKEHEAD_INLINE constexpr i128 operator+(i128 a, i128 b)
+    {
+        i128 r;
+        r.lo = a.lo + b.lo;
+        r.hi = a.hi + b.hi + (r.lo < a.lo ? 1 : 0);
+        return r;
+    }
+    friend SNAKEHEAD_INLINE constexpr i128 operator-(i128 a, i128 b)
+    {
+        i128 r;
+        r.lo = a.lo - b.lo;
+        r.hi = a.hi - b.hi - (a.lo < b.lo ? 1 : 0);
+        return r;
+    }
+    friend SNAKEHEAD_INLINE constexpr i128 operator-(i128 a) { return i128(0) - a; }
+    // the low 128 bits of the product, which is the product where it fits (proven)
+    friend SNAKEHEAD_INLINE constexpr i128 operator*(i128 a, i128 b)
+    {
+        i128 r;
+        std::uint64_t h = 0;
+        r.lo = detail::mul_u64_wide(a.lo, b.lo, h);
+        r.hi = h + a.lo * b.hi + a.hi * b.lo;
+        return r;
+    }
+};
+SNAKEHEAD_INLINE constexpr std::uint64_t i128_lo(i128 v) { return v.lo; }
+SNAKEHEAD_INLINE constexpr std::int64_t i128_hi(i128 v) { return static_cast<std::int64_t>(v.hi); }
+#endif
+
 // -- the word (SNAKEHEAD_BIGINT, 1 by default; docs/design/integers.md section 1) ---------------
 //
 // With big integers on, an Int is the word of section 1: a small integer (-2**62 ... 2**62 - 1)
@@ -65,6 +121,7 @@ inline constexpr word from_bool(bool b) { return b ? true_word : false_word; }
 // The library's functions the Int's slow paths call (bigint.hpp says what each does).
 word from_i64(std::int64_t v);
 word from_u64(std::uint64_t v);
+word from_i128(std::int64_t hi, std::uint64_t lo);   // the two's complement halves
 SNAKEHEAD_RAISES word from_double(double x);
 bool to_i64(word w, std::int64_t& out);
 bool to_u64(word w, std::uint64_t& out);
@@ -149,6 +206,15 @@ public:
         return r;
     }
     static inline Int from_u64(std::uint64_t v) { return v <= static_cast<std::uint64_t>(bigint::small_max) ? Int(static_cast<std::int64_t>(v)) : of_word(bigint::from_u64(v)); }
+    // A 128-bit machine integer's value (C9b: a sum or a product of two 64-bit values).
+    static SNAKEHEAD_INLINE Int from_i128(i128 v)
+    {
+        const std::uint64_t lo = i128_lo(v);
+        const std::int64_t hi = i128_hi(v);
+        if (hi == (static_cast<std::int64_t>(lo) >> 63)) [[likely]]
+            return Int(static_cast<std::int64_t>(lo));
+        return of_word(bigint::from_i128(hi, lo));
+    }
     inline constexpr bigint::word word() const { return w_; }
     inline constexpr bool is_small() const { return bigint::is_small(w_); }
     // The value as a machine integer: a big one that does not fit 64 bits is an OverflowError
@@ -1141,5 +1207,39 @@ SNAKEHEAD_INLINE bool operator<(double a, Int b) { return b > a; }
 SNAKEHEAD_INLINE bool operator<=(double a, Int b) { return b >= a; }
 SNAKEHEAD_INLINE bool operator>(double a, Int b) { return b < a; }
 SNAKEHEAD_INLINE bool operator>=(double a, Int b) { return b <= a; }
+
+// An int argument of a host function, as the std::int64_t the host takes (generated code, before
+// host_call; docs/design/integers.md section 6): one past 64 bits is an OverflowError, reported
+// as a host's own (snakehead_host_fault), and host_call then does not enter the function.
+namespace detail {
+SNAKEHEAD_COLD void host_arg_too_big();
+}
+#if SNAKEHEAD_BIGINT
+SNAKEHEAD_INLINE std::int64_t host_int(Int n)
+{
+    if (n.is_small()) [[likely]]
+        return bigint::small_value(n.word());
+    std::int64_t v = 0;
+    if (!bigint::to_i64(n.word(), v)) [[unlikely]]
+        detail::host_arg_too_big();
+    return v;
+}
+#else
+SNAKEHEAD_INLINE std::int64_t host_int(Int n) { return n.value(); }
+#endif
+
+// The range-assertion build (snakehead build --assert-ranges, docs/design/integers.md C9b): each
+// operation the compiler computes as a std::int64_t because I2 proved its range is computed as
+// an int instead and checked against that range here, a fault naming the line where it does not
+// hold (a wrong proof). The soundness test of the range rules.
+namespace detail {
+[[noreturn]] SNAKEHEAD_COLD void range_unsound(Int v, std::int64_t lo, std::int64_t hi, int line);
+}
+SNAKEHEAD_INLINE std::int64_t proven(Int v, std::int64_t lo, std::int64_t hi, int line)
+{
+    if (!(v >= lo && v <= hi)) [[unlikely]]
+        detail::range_unsound(v, lo, hi, line);
+    return v.value();
+}
 
 }  // namespace snakehead

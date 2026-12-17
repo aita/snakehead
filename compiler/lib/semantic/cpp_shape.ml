@@ -230,7 +230,7 @@ type decision =
   | Header of int  (** declared by the loop with this id *)
   | Param of int  (** the value parameter of the with statement with this id *)
 
-type placement = { decisions : (int, decision) Hashtbl.t; raw_loops : (int, unit) Hashtbl.t }
+type placement = { decisions : (int, decision) Hashtbl.t; raw_loops : (int, unit) Hashtbl.t; ranges : Ranges.result Lazy.t }
 
 (* Where each local is declared; [raw] (the lowering): also mark the range()-proven counters
    (Hir.var.raw) and their loops. *)
@@ -321,7 +321,25 @@ let place ?(raw = true) (body : stmt list) ~(params : var list) : placement =
             | ForRange (v', _, _, _, _) when v'.vid = vid -> Hashtbl.replace raw_loops id ()
             | _ -> ()) stmts
       end) occ;
-  { decisions; raw_loops }
+  (* C9b (docs/design/integers.md 2.7): with big integers, a local I2 holds as a 64-bit machine
+     integer (a range inside int64, every definition held) is a std::int64_t, where it is only
+     assigned (`=`) and updated by `+= -= *= &= |= ^=`, which cannot raise *)
+  if raw && !Syntax.Int_mode.bigint then
+    Hashtbl.iter (fun vid _ ->
+        let v = Hashtbl.find vars vid in
+        let defs = Hashtbl.fold (fun _ (s : stmt) acc -> match s.s with
+            | Assign (v', _) when v'.vid = vid -> `Ok :: acc
+            | AugLocal (v', (Syntax.Ast.Add | Sub | Mult | BitAnd | BitOr | BitXor), _) when v'.vid = vid -> `Ok :: acc
+            | Assign _ | AugLocal _ -> acc
+            | Unpack (vs, _) when List.exists (fun (x : var) -> x.vid = vid) vs -> `Other :: acc
+            | ForRange (v', _, _, _, _) | ForList (v', _, _) | ForIter (v', _, _) | With (_, Some v', _, _, _)
+            | Yield (_, Some v') | YieldFrom (_, Some v') | Await (_, Some v') | Raise (_, Some v') when v'.vid = vid -> `Other :: acc
+            | _ -> acc) stmts [] in
+        if (not v.raw) && v.vty = TInt && (not v.boxed) && v.vglobal = None && v.vforward = None
+           && defs <> [] && List.for_all (( = ) `Ok) defs
+           && (match Ranges.local (Lazy.force ranges) v with Some { held = Ranges.H64; _ } -> true | _ -> false)
+        then v.raw <- true) occ;
+  { decisions; raw_loops; ranges }
 
 (* -- generators ------------------------------------------------------------------- *)
 

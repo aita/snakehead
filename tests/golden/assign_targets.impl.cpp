@@ -9,6 +9,7 @@
 // once, the targets assigned from left to right).
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -92,7 +93,7 @@ void scoped()
     static constexpr snakehead::Function fn_{"scoped", "assign_targets.py", 26};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::Int n = 100;
+    std::int64_t n = 100;
     snakehead::list<double> snk_h_comp_29_10;
     // L29: [n * f for n, (s, f) in pairs()]
     snakehead::list<std::pair<snakehead::Int, std::pair<snakehead::str, double>>> pairs_1 = ::snk::assign_targets::pairs();

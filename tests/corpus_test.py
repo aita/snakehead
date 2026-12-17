@@ -2,7 +2,7 @@
 """The corpus, compiled by Snakehead, against CPython (specification 8).
 
     python tests/corpus_test.py [--cc clang] [--cc clang=PATH] [--cc msvc] [--cc wasm] [--cc gcc[=PATH]] [--snakehead PATH] [--no-modules]
-                                [--poison-frames] [--release [--require-lld]]
+                                [--poison-frames] [--assert-ranges] [--release [--require-lld]]
 
 Builds every corpus program, tests/cases/* and tests/infer/* (written without hints) with `snakehead build` for each toolchain (default:
 clang++ on PATH, the clang 23 install if present, MSVC if found, Emscripten if em++ is on PATH,
@@ -36,6 +36,11 @@ in storage of ones, default-initialised, instead of zeroed and value-initialised
 (SNAKEHEAD_POISON_FRAMES): a member the program reads before it writes it must zero itself, as GCC
 (-flifetime-dse) drops the zeroing past a base class's constructor. Its
 builds go to their own directories.
+
+With --assert-ranges every operation the compiler computes as a machine integer because the range
+rules (docs/design/integers.md section 2) proved its range is computed as an int and checked
+against that range where it runs (snakehead build --assert-ranges, snakehead::proven): a wrong
+proof is a fatal error naming its line. The soundness test of the range rules (C9b).
 
 The programs are built in Snakehead's default profile, dev (no optimisation). With --release they are
 built in the release profile (`snakehead build --release`: -O2 with link-time optimisation), whose
@@ -421,12 +426,14 @@ def main() -> int:
     ap.add_argument("--poison-frames", action="store_true",
                     help="build frame objects in storage of ones (SNAKEHEAD_POISON_FRAMES; clang and GCC)")
     ap.add_argument("--release", action="store_true", help="build in the release profile (snakehead build --release)")
+    ap.add_argument("--assert-ranges", action="store_true",
+                    help="check every range the compiler proved where it runs (snakehead build --assert-ranges): the range rules' soundness test")
     ap.add_argument("--require-lld", action="store_true",
                     help="fail a build that links without lld (no link-time optimisation with clang)")
     args = ap.parse_args()
     require_oracle("tests/corpus_test.py")
     toolchains = args.cc or default_toolchains()
-    form = (["--modules"] if args.modules else []) + (["--release"] if args.release else [])
+    form = (["--modules"] if args.modules else []) + (["--release"] if args.release else []) + (["--assert-ranges"] if args.assert_ranges else [])
     build_env = None
     if args.poison_frames:
         if any(cc.split("=")[0] not in ("clang", "gcc") for cc in toolchains):
@@ -463,7 +470,8 @@ def main() -> int:
             if release and not args.release:
                 label += " release"
             headers = not args.modules or cc.split("=")[0] == "gcc"
-            out = BUILD / (label.replace(" ", "-") + ("-headers" if headers else "") + ("-poison" if args.poison_frames else ""))
+            out = BUILD / (label.replace(" ", "-") + ("-headers" if headers else "") + ("-poison" if args.poison_frames else "")
+                           + ("-asserted" if args.assert_ranges else ""))
             cmd = [str(args.snakehead), "build", str(ROOT / snakehead_file), "--cc", cc, "-o", str(out), *form,
                    *(["--release"] if release and not args.release else [])]
             cc_env = reserved_env(cc, build_env)
@@ -542,6 +550,8 @@ def main() -> int:
         rows.insert(0, "Built in the release profile (--release).\n")
     if args.poison_frames:
         rows.insert(0, "Frame objects built in storage of ones (--poison-frames).\n")
+    if args.assert_ranges:
+        rows.insert(0, "Every proven range checked where it runs (--assert-ranges).\n")
     print("\n".join(rows))
     print("\nAll equal." if ok else "\n**Differences found.**")
     return 0 if ok else 1

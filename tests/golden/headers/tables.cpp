@@ -137,7 +137,7 @@ void snk_h_top()
     snakehead::dict<snakehead::str, snakehead::Int> snk_h_comp_24_9;
     for (snakehead::str snk_h_v_n_24_9 : ::snk::tables::NAMES) {
         SNK_SAFEPOINT(24);
-        snk_h_comp_24_9.set(snk_h_v_n_24_9, snakehead::len(snk_h_v_n_24_9) * 2);
+        snk_h_comp_24_9.set(snk_h_v_n_24_9, snakehead::len(snk_h_v_n_24_9).value() * 2);
     }
     ::snk::tables::LOOKUP = snakehead::shaded(snk_h_comp_24_9);
     ::snk::tables::_hidden = snakehead::shaded(snakehead::list<snakehead::Int>{10});

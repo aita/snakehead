@@ -400,7 +400,7 @@ snakehead::Int on_land(snakehead::str m)
     static constexpr snakehead::Function fn_{"on_land", "attr_narrowing.py", 105};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    return snakehead::len(m) * 2;
+    return snakehead::len(m).value() * 2;
 }
 
 // L109: def low_name(g: Literal[Gear.LOW]) -> str:
@@ -513,12 +513,12 @@ snakehead::str survives_plain_code(Top* t, snakehead::list<snakehead::Int> xs)
     SNK_ENTER();
     if (t->mode == "walk") {
         snakehead::print("walking");
-        snakehead::Int n = snakehead::len(xs) + 1;
-        snakehead::print(snakehead::to_str(n), snakehead::len(xs));
+        std::int64_t n = snakehead::len(xs).value() + 1;
+        snakehead::print(snakehead::to_str(snakehead::Int(n)), snakehead::len(xs));
         // L175: return land_name(t.mode) + str(n)
         snakehead::str land_name_1 = ::snk::attr_narrowing::land_name(t->mode);
         SNK_CHECK(175);
-        return land_name_1 + snakehead::to_str(n);
+        return land_name_1 + snakehead::to_str(snakehead::Int(n));
     }
     return "-";
 }

@@ -8,6 +8,7 @@
 // int(), float(), abs() and comparisons with ints, all giving ints (floats), as in CPython.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module bool_arithmetic;

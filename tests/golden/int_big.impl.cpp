@@ -325,10 +325,10 @@ void ranges()
             total += 1;
         }
     }
-    snakehead::Int snk_h_start70_22 = std::int64_t{9223372036854775804};
+    std::int64_t snk_h_start70_22 = std::int64_t{9223372036854775804};
     // L70: for i in reversed(range(2**63 - 4, 2**63 - 1)):
     //          total += i - 2**63
-    snakehead::Int i_from_1 = snk_h_start70_22;
+    snakehead::Int i_from_1 = snakehead::Int(snk_h_start70_22);
     snakehead::Int i_to_1 = snakehead::Int(std::int64_t{9223372036854775807});
     snakehead::Int i_by_1 = snakehead::Int(1);
     std::uint64_t i_left_1 = snakehead::range_count(i_from_1, i_to_1, i_by_1);
@@ -461,7 +461,7 @@ void main()
     snakehead::print(([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {192081454u, 361695518u, 315u}}; return snakehead::bigint::constant_int(k); }()),
                      2,
                      ([]() noexcept { static constexpr snakehead::bigint::Constant<4> k{&snakehead::bigint::Big::gc_type, 4, -4, {153391690u, 675467544u, 428509952u, 115u}}; return snakehead::bigint::constant_int(k); }()));
-    snakehead::Int n = snakehead::len(keep) * 10;
+    snakehead::Int n = snakehead::Int::from_i128(snakehead::i128(snakehead::len(keep).value()) * 10);
     // L100: print(math.factorial(n), math.comb(4 * n, n), math.gcd(3**n * 2**70, 6**n), math.lcm(3**n, 2**n), math.isqrt(3**n))
     snakehead::Int factorial_4 = ::snk::math::factorial(n);
     SNK_CHECK(100);

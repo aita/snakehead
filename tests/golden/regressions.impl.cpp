@@ -453,7 +453,7 @@ void literal_ints(bool c)
     SNK_ENTER();
     snakehead::print(std::int64_t{10000000000}, std::int64_t{4294967297});
     snakehead::print(2, -2, (c ? snakehead::Int(-7) : snakehead::Int(1)) % 3,
-                     (c ? snakehead::Int(100000) : snakehead::Int(1)) * 100000);
+                     (c ? snakehead::Int(100000) : snakehead::Int(1)).value() * 100000);
 }
 
 // L64: def nested_same_counter() -> None:
@@ -840,8 +840,8 @@ void checked_once()
         SNK_SAFEPOINT(192);
         total += n;
     }
-    snakehead::Int a = 1;
-    snakehead::Int many = a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a;
+    std::int64_t a = 1;
+    std::int64_t many = a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a | a;
     snakehead::print(y, xs, d, s.sorted(), total, many);
 }
 
