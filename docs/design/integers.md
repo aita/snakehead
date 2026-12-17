@@ -10,7 +10,9 @@ the same way, `Types.fold_int`, with a cpython-diff warning where its value is n
 this note and its tasks I1, I2, I4 and C9 come after that release. Below, "today"
 predates that: `Int` then checked for overflow and faulted.
 
-A design note, not a description of what is built: nothing of it is implemented. It is task P2,
+A design note, not a description of what is built. Built so far: I0 (the comparisons of `Int`
+with a C++ integer, `int.hpp`) and I3 (`compiler/lib/syntax/bigint.ml`, our own module, not
+zarith: point 12); nothing else of it is implemented. It is task P2,
 for decision 3 ("Integers") as SPEC.md section 3.3 has it (read at
 68cfb0b9), with 4.3 (its table's rows 1 to 4, the memory rule), 4.5 (`@noalloc`) and 5. The
 tasks I1, I2, C9 and I4 follow it; "What each task takes" at the end says how. An
@@ -1096,7 +1098,13 @@ point 18 leaves it open.
   its tests; nothing else; can start now). Sign and magnitude; add, subtract, multiply,
   floor-divide, compare, shifts, powers, decimal text in and out. I2 needs it for bounds (128
   bits, and their 256-bit products), C9a for literals and constant folding. Point 12 is
-  whether it is ours or zarith.
+  whether it is ours or zarith. **Built**: ours (no new opam dependency: the module needs the
+  standard library alone), limbs of 30 bits; besides the
+  list above it has Python's bit operations on negative values, `hex`/`oct`/`bin` text, the
+  literals with their prefixes and underscores, the nearest float (ties to even) and the
+  int64 views, exact and wrapped. Division is Knuth's algorithm D. Tested against CPython by
+  `compiler/tests/bigint` (cases written by its `gen_cases.py`, and division checked by
+  `q * b + r` over divisors made to hit the rare correction step).
 - **I5, new: the collector's entry** (S; `gc/gc.hpp`, `gc.cpp` and the collector's
   tests). **It waits**: `snakehead::gc::release` belongs to the eager-freeing design task, which
   comes after the collector plan (section 7). Nothing starts on it from this note. had
@@ -1171,7 +1179,8 @@ point 18 leaves it open.
 | R1 converts `Int`'s raising operators | before C9a (R1 is in track C) | C9a rewrites converted code once; I1's sites join R1's list unless E1 is merged first |
 
 ```
-now:  I0   I3   I1, without `own` (after this note is accepted)
+done: I0   I3
+now:  I1, without `own` (after this note is accepted)   I2 (I3 is there)
       I3 ─ I2
 C9a after I1, I2, V1, K5 and the end of track C (R1, R2 included)
 C9a ─ C9c ─ C9b ─ I4
