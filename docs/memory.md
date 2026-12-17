@@ -177,7 +177,8 @@ ask of the compiler and the runtime, for the design:
   decided for Snakehead 0.3): nothing changes in generated code. The later stop at safe points,
   with a shadow stack, would have every function that holds a heap reference across a safe
   point push it into a per-thread frame record: a codegen decision, with its cost measured against the conservative stack scan, which needs
-  nothing from generated code but cannot work on WebAssembly.
+  nothing from generated code but cannot work on WebAssembly. A first measurement of the shadow
+  stack is below ("A shadow stack, measured").
 - **Per-thread allocation buffers and a release queue** (SPEC.md 5.3 T4, T6). Allocation from a
   buffer the thread owns takes no lock; a handle released on another thread goes on a lock-free
   queue with many producers, drained where the collector runs. Both are the collector's
@@ -214,6 +215,51 @@ ask of the compiler and the runtime, for the design:
 - **Several collectors** (SPEC.md 5.3 C1, decided): the shared heap's, the job heaps' (today's
   collector) and the bare-metal one, behind a common API where that helps. Which API and
   how much code they share are open (C2, C3).
+
+#### A shadow stack, measured
+
+Exact roots for compiled frames, so that a collection may run while they are live (at a safe
+point, or with other threads stopped; SPEC.md 5.3 T5's later step), as Kotlin/Native finds
+its roots. Each function that holds a reference across a point where a collection may run
+links a frame of slots into a per-thread list on entry and unlinks it on return, and writes
+each such reference into its slot before that point. The collector does not move objects, so
+nothing is read back from a slot after the point: the value stays in its register.
+
+A prototype, not committed: the generated C++ of two programs edited by hand (release
+profile, ThinLTO, clang 18 on Linux x86-64). Each version, the one without frames too, had
+the same test at each point where a collection could run (a flag; when set, a function that
+walks every frame's slots), so that the slots' stores could not be optimised away (the
+disassembly shows them). Instructions counted with valgrind (lackey); times are medians of 7
+to 9 interleaved runs on a shared machine whose noise is about 5%, so the instruction counts
+are the firmer figure.
+
+| Program | Version | Instructions | Time |
+|---|---|---|---|
+| a tree walked again and again (`check` of bintrees on one tree, no allocation; depth 16 five times / depth 20 thirty times) | no frames | 35.7M | 0.740 s |
+| | a frame of one slot in `check` | 45.9M (+28%) | 0.790 s (+6.7%) |
+| bintrees (depth 12 / 18) | no frames | 94.6M | 1.691 s |
+| | V1, a poll may collect: frames in `make`, `check`, `main` | 115.8M (+22%) | 1.785 s (+5.5%) |
+| | V2, only an allocation collects: no frame in `check` | 105.3M (+11%) | 1.797 s (+6.2%) |
+
+- **About 15 instructions per call** with a frame: the thread-local base, the list's head
+  read, the frame's link, count and head written, the slot written, and the head restored on
+  return, with one more callee-saved register. Zeroing the slots costs nothing: clang drops it
+  when each slot is written before the first collection point.
+- **Time grows less than the instruction count** (+5 to 7% here): both programs wait on
+  memory. They are the worst case, functions of a few instructions called millions of times;
+  a function that holds no reference across a call needs no frame, so loops over value types
+  (nbody, aobench) should cost nothing. Not measured.
+- **What would lower it.** (1) The list's head in the thread's runtime context, which
+  `snakehead::activation` already reaches in every function: two or three instructions
+  fewer. (2) A collection only at an allocation and at the safe points chosen for it (V2):
+  a function that allocates nothing has no frame; here that halved the added instructions.
+  (3) A frame only where liveness needs a slot, from the effects pass (which functions may
+  reach an allocation or a safe point) and the lowering's temporaries (`seq`), which already
+  name a value that lives across a call.
+
+So exact roots by a shadow stack cost about 5 to 7% in the worst case before those three, and
+are expected to cost a few per cent after them. The decision (SPEC.md 5.3 T5) waits for the
+compiler's own frames with (1) to (3), measured on every benchmark.
 
 ## Objects in their function's frame (escape analysis)
 
