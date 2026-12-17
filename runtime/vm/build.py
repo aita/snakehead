@@ -35,11 +35,15 @@ def main() -> int:
     ap.add_argument("--cxx", default=os.environ.get("CXX", "clang++"))
     ap.add_argument("--arena", type=int, default=64 << 20,
                     help="the collector's arena in bytes (default 64 MiB; a small one makes it collect often)")
+    ap.add_argument("--gc-measure", action="store_true",
+                    help="build the collector's measurement of what moving objects would gain (docs/design/moving_gc.md)")
     a = ap.parse_args()
     out = pathlib.Path(a.out)
     flags = ["-std=c++20", "-ffp-contract=off", "-fno-exceptions", "-fno-rtti", "-DSNAKEHEAD_NO_MODULES",
              "-DSNAKEHEAD_GC_MINI", f"-DSNAKEHEAD_GC_MINI_ARENA={a.arena}u", f"-I{RUNTIME / 'include'}", "-g"]
     flags += ["-O0", "-DSNAKEHEAD_DEBUG"] if a.debug else ["-O2"]
+    if a.gc_measure:
+        flags.append("-DSNAKEHEAD_GC_MINI_MEASURE")
     sources = sorted((RUNTIME / "src").glob("*.cpp")) + [RUNTIME / "src" / "gc" / "mini.cpp", HERE / "vm.cpp",
                                                           HERE / "shvm_main.cpp"]
     headers = newest_header()

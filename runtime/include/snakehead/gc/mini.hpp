@@ -66,6 +66,19 @@ struct Figures {
 };
 Figures figures() noexcept;
 
+#if defined(SNAKEHEAD_GC_MINI_MEASURE)
+/* Built with SNAKEHEAD_GC_MINI_MEASURE: what a moving collector would gain
+   (docs/design/moving_gc.md), from the last collection; peak_live over all of them. */
+struct Measure {
+    std::size_t pinned_bytes = 0;               /* live blocks a conservative word points into */
+    std::size_t pinned_by_roots = 0;            /* of them, those a root points into */
+    std::size_t largest_after_slide = 0;        /* the largest free block a sliding compaction would leave */
+    std::size_t largest_after_slide_roots = 0;  /* the same, were only the roots' blocks pinned */
+    std::size_t peak_live = 0;
+};
+Measure measure() noexcept;
+#endif
+
 /* From a type's trace function, while a collection marks: marks the object that
    `word` points into, if it points into an allocated block (an untyped slot that
    may hold an integer or a reference: the register VM's lists, dicts and objects). */

@@ -1,0 +1,278 @@
+# A moving mini collector: mostly-copying compaction (planned)
+
+Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
+
+The mini collector ([microcontroller.md](microcontroller.md), section 2) never moves an object.
+In a small arena its free space breaks into holes too small for the next string or list buffer,
+while there is enough free memory in total (microcontroller.md, open point 11). This note
+proposes letting it move the objects that only precise references reach, and leaving in place the
+ones a conservative word points at ("mostly-copying", Bartlett 1988). It gives the measurements
+behind the proposal, what the runtime and the VM must change, and the order of the work.
+
+## 1. The problem, measured
+
+`churn.py` (microcontroller.md, section 9.1) keeps six 500-node lists and makes strings, lists and
+dicts each round. On QEMU's Cortex-M3 (32-bit) it needs a 176 KiB arena, and 172 KiB fails:
+
+```
+gc-mini: 1514 bytes asked for: live 99432, free 64408, largest free block 1440 (arena 163840)
+```
+
+64 KB is free, but no block takes a 1.5 KB string. Two allocation policies were tried and dropped
+(microcontroller.md, open point 11): address-ordered free lists, and pages of one cell size. Each
+moved the threshold by a few KiB, as much as the timing of the collections moves it. About 60–70%
+of the arena is live when churn fails. At that share, a collector that never moves objects keeps
+leaving holes that are too small.
+
+## 2. What moving would gain: the measurement
+
+`SNAKEHEAD_GC_MINI_MEASURE` builds the collector with a measurement (`runtime/mcu/build.py
+--gc-measure`, `runtime/vm/build.py --gc-measure`). Each collection records two things:
+
+- **Pins: which live blocks a moving collector would have to leave in place.**
+  - A block is pinned by a root when a word of the RAM scanned conservatively points into it:
+    data, bss, the stacks, the C heap.
+  - A block is pinned by a slot when an untyped slot of a heap object points into it.
+    `mini::mark_maybe` marks the VM's Words, and `mini::scan_block` marks the words of a list's
+    buffer.
+  - A precise reference (`Tracer::mark`) pins nothing.
+- **The largest free block a sliding compaction would leave.** The compaction slides every
+  unpinned live block down, in address order, over the pinned ones. It is computed twice: once
+  with all the pins, and once with only the roots' pins.
+
+An allocation that fails prints the figures, and so does the exit, with `SNAKEHEAD_GC_MINI_REPORT`.
+
+**`churn.py`, C++ path, QEMU (32-bit), at the failing allocation:**
+
+| Arena | Live | Largest free block now | Pinned (of which by roots) | Largest after compaction, all pins | Largest after compaction, roots' pins only |
+|---|---|---|---|---|---|
+| 144 KiB | 75,448 B | 1,256 B | 10,784 B (1,640 B) | 2,328 B | 28,088 B |
+| 160 KiB | 99,432 B | 1,296 B | 10,800 B (1,608 B) | 1,984 B | 21,680 B |
+| 172 KiB | 99,432 B | 1,440 B | 10,800 B (1,608 B) | 4,696 B | 17,576 B |
+
+Peak live over a whole run: 107,808 B; at most 3.1 KB pinned by roots.
+
+**`churn.py` on the VM (`shvm`, 64-bit host), at the failing allocation:**
+
+| Arena | Live | Largest free block now | Pinned (of which by roots) | Largest after compaction, all pins | Largest after compaction, roots' pins only |
+|---|---|---|---|---|---|
+| 160 KiB | 100,256 B | 2,032 B | 87,408 B (2,408 B) | 2,032 B | 14,736 B |
+| 192 KiB | 132,288 B | 1,488 B | 119,408 B (2,408 B) | 1,904 B | 13,648 B |
+| 224 KiB | 148,288 B | 1,944 B | 135,408 B (2,408 B) | 1,944 B | 11,096 B |
+
+The VM needs 256 KiB; its peak live is 148,288 B.
+
+What the figures say:
+
+- **Roots pin little.** On both paths, the stacks, data and the C heap point into 2–3 KB of live
+  blocks, about 20 blocks on the C++ path.
+- **Untyped slots pin a lot.** On the C++ path, about 300 of the 320 pinned blocks are pinned by
+  `scan_block`: the conservative trace of list buffers added for `list.sort(key=)`
+  (microcontroller.md, section 9.9). They are the elements of every list, scattered over the
+  arena, so compaction with them pinned gains nothing (2–5 KB). The VM pins 80–90% of its live
+  data, because every Word of its objects and lists is traced with `mark_maybe`.
+- **With only the roots' pins, compaction leaves 11–28 KB in one block, against a 1.5–2 KB
+  request.** The arena then needs about the peak live set plus a little. For churn on QEMU that
+  is about 128 KiB (121 KB usable for 108 KB live) instead of 176 KiB, 27% less. For churn on the
+  VM it is about 192 KiB instead of 256 KiB. These are estimates from the simulation, not runs.
+- **Moving only the list buffers does not help.** They have one owner each, so moving them would
+  be the least work. But in churn only 6 KB of them live, and with only buffers moving, the
+  largest free block stays at 1,024 B. The holes lie between nodes and strings.
+
+So the plan is worth doing only with precise traces of heap objects, on both paths. Root
+scanning can stay conservative.
+
+## 3. The design
+
+### 3.1 Pins and moves
+
+A collection marks as today. Each mark also records where it came from: a conservative word
+(roots, and the untyped slots that remain) sets a **pin** bit for the block, as the measurement
+does now. A precise reference does not. After the mark, if the collector decides to compact
+(section 3.4), every live block without a pin may move. A pinned block stays where it is, and so
+does whatever it holds a pointer into: a conservative word may be an interior pointer, and
+`find_block` already maps it to its block.
+
+### 3.2 Sliding, in place
+
+A microcontroller has no room for a to-space, so the compaction slides the blocks within the
+arena, as Lisp 2 does. It does not copy them into free blocks, as Bartlett's collector does. The
+order is the measurement's: blocks keep their address order, each unpinned live block goes to
+the cursor, and a pinned block moves the cursor past itself. A block only ever moves down, so
+copying in address order never overwrites a block not yet moved. A gap before a pinned block that
+the next block does not fit in stays free. The measurement counts such gaps, and they are small.
+
+### 3.3 Forwarding without a header word
+
+The header is one word, the type pointer, padded to 8 bytes. On a 32-bit core the padding is 4
+spare bytes; on a 64-bit host there are none. So the forwarding addresses go in a side table, not
+in the objects:
+
+- **`cursor_at`**: per 32-granule chunk (256 bytes), the address the chunk's first moved block
+  goes to. That is 4 bytes per 256: 1.6% of the arena, 2 KB for 128 KiB.
+- **`forward(p)`**: `cursor_at[chunk]` plus the sizes of the chunk's live, unpinned blocks before
+  `p`. The sizes come from walking the start and mark bitmaps over at most 32 granules. A pinned
+  block forwards to itself.
+
+The table is filled in one pass over the bitmaps, the pass the measurement already makes. Its
+memory is taken from the arena while compacting: the mark stack's region, or the largest free
+block, which the compaction is about to make larger. If neither fits, the collector does not
+compact this time.
+
+### 3.4 When to compact
+
+Compaction costs about two more passes over the live data: one to update the references, one to
+move the bytes. So it runs only when it pays:
+
+- **When an allocation fails after a collection.** Today that is the out-of-memory error. The
+  allocation is retried after the compaction.
+- **Optionally, when the largest free block falls under a set fraction of the free bytes** after a
+  collection (a `mini::Port` setting). This avoids the failing case and its pause in the middle of
+  an allocation.
+
+Pause estimate on an RP2040 at 133 MHz, for a 128 KiB arena with 100 KB live:
+
+- The move is a `memmove` of under 100 KB: about 1–2 ms.
+- The update pass touches each precise reference once, about the cost of the mark (churn's
+  collections take 0.1–0.3 ms on the desktop).
+
+To be measured in stage 3.
+
+### 3.5 The phases
+
+1. **Mark.** As today, with pin bits.
+2. **Plan.** One pass over the bitmaps: `cursor_at`, and the new start and alloc bits.
+3. **Update.** Every precise reference is rewritten through `forward`:
+   - the reference fields of every live object, through its type's trace in a new mode
+     (section 4.1);
+   - the precise roots: `Root`s, root tracers, and the collector's own tables (`kept`,
+     `finalizable`, `rescans`);
+   - the words a conservative scan found are never rewritten: their blocks are pinned.
+4. **Move.** The blocks are copied in address order (`memmove`; a vtable pointer is a code
+   address and moves with its object). Then the bitmaps are swapped for the planned ones.
+5. **Free list.** The space above the last block, and the gaps before pinned blocks, become the
+   free blocks.
+
+## 4. What the runtime must change
+
+### 4.1 Traces that give the field's address
+
+`Tracer::mark(const Object *)` gives the collector a value. To rewrite a reference, the
+collector needs the field's address.
+
+- **Generated classes.** Their traces already pass through `snakehead::trace(Tracer&, T* const&)`
+  (`core.hpp`), which has that address. The compiler's `trace_fields` calls `snakehead::trace`
+  for each field (`compiler/lib/lower/decls.ml`, `trace_method`), so generated code needs no
+  change.
+- **The runtime's own traces.** About 57 places in `runtime/include` and `runtime/src` call
+  `t.mark(x)` on a field, and `t.slot(&x)` exists for one of them. They change to
+  `t.edge(&x)` (a new name; `mark` stays for values that are not fields). In marking mode
+  `edge(&x)` does what `mark(x)` does; in updating mode it stores `forward(x)` into `x`.
+- **Fields declared `const`.** `trace_fields` is a `const` member, so `edge` takes a
+  `const_cast` of the field's address. This is legal only for fields of a heap object, which is
+  never a `const` object.
+- **`Any`** (`any.hpp`): its `p_` when it holds an object.
+- **`Ref<T>` and `member<T>`**: their pointer.
+
+### 4.2 Derived pointers
+
+A derived pointer points into an object, not at its header. Such a field must be recomputed after
+its object moves.
+
+- **`HeapVec<T>`.** Its `data_` points 16 bytes into its `buffer_`. `trace_buffer` becomes:
+  update `buffer_` through `edge`, then set `data_ = payload(buffer_)`.
+- **Others.** The audit found no other derived field in `runtime/include` (no other `T* data_`,
+  `char*` or `string_view` member of a heap type). It must be repeated for the hosts' stubs and
+  for `runtime/src`.
+- **The stack.** Derived pointers in C++ locals (an iterator, a `string_view`, a `T*` into a
+  list's elements) are conservative roots, and they pin the block they point into. This is the
+  case `find_block` was written for.
+
+### 4.3 The buffers that `list.sort` sets aside
+
+`list.sort(key=...)` keeps a list's elements and its keys in buffers that no owner traces while a
+key function runs (microcontroller.md, section 9.9). Today every `Buffer` is traced
+conservatively to cover that case, and so every list's elements are pinned: most of the pins
+measured on the C++ path.
+
+Instead, the sort registers its two buffers as a root while it runs: a `Root` whose trace knows
+their element type. `Buffer` then has no trace function of its own again, and its elements are
+traced precisely by the owning list.
+
+### 4.4 Identity
+
+`id(x)` is the object's address (`builtins.hpp`, `id_of`). The VM's `object.__hash__` is the
+address rotated right by 4 bits (`dynamic.inc`, `hash_of`). An object that moves would change
+both, and break a dict or set holding it.
+
+- The C++ path has no identity hashing in typed code: a class is hashable only through a
+  `__hash__` (`Semantic.Types.hashable`).
+- The fix: whatever reads an object's address for its identity calls `gc::pin(o)`. That sets a
+  permanent pin bit (a third bitmap), cleared when the object dies. Few objects are ever asked
+  their `id`, so few are pinned this way.
+
+### 4.5 The VM's untyped Words
+
+The VM marks every Word of its objects and lists conservatively. That is 80–90% of its live data
+pinned. The image has the types to do better:
+
+- **Objects (`VObj`).** A class has `field_types` in its image's type table (`vm.cpp`, `VClass`).
+  A field of a reference type is precise. An int, float or bool field is not a reference at all.
+  An `Any` field holds an object only when its NaN-box tag says so (`any_kind(w) == A_OBJ`).
+- **Lists.** `K_I`, `K_F` and `K_B` lists hold no references. `K_R` lists are already the
+  runtime's `list<Object*>`, traced precisely. `K_W` lists (`list<Word>`) are traced
+  conservatively today. A list of `Any`s can be decoded by the Words' tags, as an `Any` field
+  can. A list of another untyped element needs its element kind recorded in the list, as the
+  kinds of the other lists are.
+- **Dicts.** Their keys are ints or strs (precise already), or `Any`s of dynamic code (by their
+  tags). Their values are raw Words of the dict's value type, and the dict does not record that
+  type today: it gets a value kind, given when the dict is made, as a list has its kind.
+- **Registers.** The register file and a suspended generator's registers stay conservative, as a
+  stack is, until the image carries register types (microcontroller.md, open point 5). They pin
+  only what the live registers point at.
+
+### 4.6 What stays as it is
+
+- **Conservative roots.** Data, bss, the stacks and the C heap stay conservative, and they pin.
+  That is the "mostly" in mostly-copying, and the measured cost is 2–3 KB.
+- **The precise default collector.** `gc.cpp` on desktops does not change.
+- **The API.** `gc.hpp` keeps its API; `edge` is an addition to `Tracer`.
+
+## 5. Verification
+
+- **A moving stress mode.** On Linux, `SNAKEHEAD_GC_MINI_STRESS=N` already collects before every
+  N-th allocation. Its moving form compacts at each of those collections, moving every unpinned
+  block, even with no fragmentation to gain from. The old copy of each moved block is then
+  poisoned (`0xdb`). A reference that a trace failed to give as an `edge` then reads poison.
+  Running the corpus (`tests/corpus_test.py --gc-mini`) and the VM's tests (`tests/vm_test.py`)
+  this way finds the missed fields, as the stress runs of section 9.9 found the untraced sort
+  buffers.
+- **A trace audit in the precise collector.** `gc.cpp`'s test mode already checks marks against
+  a stop-the-world mark. The conversion of `mark` to `edge` is checked by running the default
+  collector's suites unchanged: in marking mode the two are the same.
+- **The arena thresholds.** `churn.py` on QEMU, and the corpus's `jobs_many` and
+  `vm_dynamic_sets` (which need 512 and 384 KiB today), are measured before and after.
+
+## 6. Stages
+
+1. **The measurement.** Done: `SNAKEHEAD_GC_MINI_MEASURE` and the figures above.
+2. **Precise heap traces.** `Tracer::edge`, the runtime's traces moved to it, `HeapVec`'s derived
+   pointer, and the sort buffers as a root (sections 4.1 to 4.3). Measured again: the C++ path's
+   slot pins should go to zero.
+3. **Compaction on the C++ path.** Sections 3.2 to 3.5, `gc::pin` for `id()`, the moving stress
+   mode, the corpus with it, and churn's threshold on QEMU.
+4. **The VM's precise traces.** Section 4.5, then the VM's suites and corpus in the moving stress
+   mode.
+5. **On the board.** The pause on the RP2040, and the Pico's arena for the REPL.
+
+## 7. Alternatives considered
+
+- **Allocation policies only** (address-ordered first fit, size-class pages). Tried; they gain
+  less than the noise (section 1).
+- **Moving only list buffers.** Least work, but no gain on churn (section 2).
+- **Copying into a to-space (Cheney, Bartlett).** It needs free space the size of what is copied,
+  which a small arena does not have when it needs compaction most.
+- **Precise roots instead of conservative ones** (a shadow stack, register maps). Not needed: the
+  roots pin 2–3 KB. A shadow stack would cost every call on the C++ path.
+- **A larger header with a forwarding word.** It would cost 4–8 bytes per object, every object,
+  all the time. The side table costs 1.6% of the arena, and only while compacting.
