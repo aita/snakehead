@@ -73,9 +73,24 @@ def through_with(n: int) -> int:
     return k + n  # the try defines k: n's fact was gained before it, and stays
 
 
+def loop_flow(n: int) -> int:
+    i = 0
+    t = 0
+    while i < 10:
+        i = i + 5
+        t = i * 2  # i is defined above: the fact i < 10 no longer holds (i may be 14)
+    u = 0
+    for j in range(10):
+        if n < 0:
+            continue
+        u = n * 2  # the if always leaves: n >= 0 holds in the rest of the body
+    return t + u
+
+
 def main() -> None:
     print(branches(3), branches(7), branches(30), branches(60), branches(-2))
     print(asserted(9), looped(12), dropped([1, 2], 1), dropped([], 20), selected(4, True), through_with(9))
+    print(loop_flow(3), loop_flow(-1))
 
 
 main()
