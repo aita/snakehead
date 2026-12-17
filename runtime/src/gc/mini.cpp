@@ -116,6 +116,9 @@ bool collecting = false;
 std::uint64_t live_objects = 0;
 
 alignas(16) std::uint8_t default_arena[SNAKEHEAD_GC_MINI_ARENA];
+#if defined(SNAKEHEAD_GC_MINI_MEASURE)
+mini::Measure measured;
+#endif
 #if defined(SNAKEHEAD_GC_MINI_LINUX)
 /* SNAKEHEAD_GC_MINI_STRESS=N (tests): a collection before every N-th allocation, so that an
    object reached only from where the scan does not look is freed while it is still used */
@@ -231,6 +234,9 @@ void report_at_exit() noexcept
                  f.arena_bytes, f.live_bytes, f.free_bytes, f.largest_free, f.scanned_bytes,
                  static_cast<unsigned long long>(f.collections), static_cast<unsigned long long>(f.last_pause_us),
                  static_cast<unsigned long long>(f.longest_pause_us));
+#if defined(SNAKEHEAD_GC_MINI_MEASURE)
+    std::fprintf(stderr, "gc-mini measure: peak live %zu\n", measured.peak_live);
+#endif
 }
 #endif
 
@@ -310,9 +316,33 @@ std::uint32_t find_block(std::uintptr_t p) noexcept
     return btest(A.alloc, s) ? s : A.ngran;
 }
 
+#if defined(SNAKEHEAD_GC_MINI_MEASURE)
+/* SNAKEHEAD_GC_MINI_MEASURE (a measurement, docs/design/moving_gc.md): which blocks a moving
+   collector would have to leave in place. A block is pinned by a root when a word of the RAM
+   scanned conservatively points into it, and by a slot when an untyped slot of a heap object
+   does (mark_maybe, scan_block); a precise reference (Tracer::mark) pins nothing. */
+enum class Source : std::uint8_t { root, slot, precise };
+Source source = Source::root;
+std::uint32_t pin_root[(SNAKEHEAD_GC_MINI_ARENA / gran + 31) / 32];
+std::uint32_t pin_slot[(SNAKEHEAD_GC_MINI_ARENA / gran + 31) / 32];
+
+struct SourceScope {
+    Source saved;
+    explicit SourceScope(Source s) noexcept : saved(source) { source = s; }
+    ~SourceScope() { source = saved; }
+};
+#define SNAKEHEAD_MINI_SOURCE(s) const SourceScope source_scope_(Source::s)
+#else
+#define SNAKEHEAD_MINI_SOURCE(s) ((void)0)
+#endif
+
 void mark_word(std::uintptr_t p) noexcept
 {
     const std::uint32_t s = find_block(p);
+#if defined(SNAKEHEAD_GC_MINI_MEASURE)
+    if (s != A.ngran && source != Source::precise)
+        bset(source == Source::root ? pin_root : pin_slot, s);
+#endif
     if (s == A.ngran || btest(A.mark, s))
         return;
     bset(A.mark, s);
@@ -476,13 +506,52 @@ void sweep() noexcept
     fig.largest_free = largest;
 }
 
+#if defined(SNAKEHEAD_GC_MINI_MEASURE)
+/* What a sliding compaction (every movable live block slid down in address order, over the
+   pinned ones) would leave as the largest free block, with the given pins */
+std::size_t largest_after_slide(bool slots_pin, std::size_t *pinned_bytes) noexcept
+{
+    std::size_t largest = 0, pinned = 0;
+    std::uint32_t cursor = 0;
+    for (std::uint32_t g = 0; g < A.ngran;) {
+        const std::uint32_t end = next_start(g + 1);
+        if (btest(A.alloc, g) && btest(A.mark, g)) {
+            if (btest(pin_root, g) || (slots_pin && btest(pin_slot, g))) {
+                pinned += std::size_t{end - g} * gran;
+                if (std::size_t{g - cursor} * gran > largest)
+                    largest = std::size_t{g - cursor} * gran;
+                cursor = end;
+            } else {
+                cursor += end - g;
+            }
+        }
+        g = end;
+    }
+    if (std::size_t{A.ngran - cursor} * gran > largest)
+        largest = std::size_t{A.ngran - cursor} * gran;
+    *pinned_bytes = pinned;
+    return largest;
+}
+
+void measure_moves() noexcept
+{
+    mini::Measure &m = measured;
+    m.largest_after_slide = largest_after_slide(true, &m.pinned_bytes);
+    m.largest_after_slide_roots = largest_after_slide(false, &m.pinned_by_roots);
+    std::memset(pin_root, 0, sizeof pin_root);
+    std::memset(pin_slot, 0, sizeof pin_slot);
+}
+#endif
+
 void mark_and_sweep(const void *sp) noexcept
 {
     Tracer t(*detail::current, Tracer::Mode::mark, nullptr);
     scanned = 0;
     /* roots: objects handed over and not taken yet, Roots, root tracers, then RAM */
-    for (std::size_t i = 0; i < kept.n; i++)
+    for (std::size_t i = 0; i < kept.n; i++) {
+        SNAKEHEAD_MINI_SOURCE(precise);   /* the collector's own table */
         mark_word(reinterpret_cast<std::uintptr_t>(kept.at(i)));
+    }
     for (Root *r = roots; r != nullptr; r = r->next)
         if (r->trace_root != nullptr)
             r->trace_root(r, t);
@@ -524,8 +593,15 @@ void mark_and_sweep(const void *sp) noexcept
         else
             rescans.remove_at(i);
     }
+#if defined(SNAKEHEAD_GC_MINI_MEASURE)
+    measure_moves();
+#endif
     sweep();
     fig.scanned_bytes = scanned;
+#if defined(SNAKEHEAD_GC_MINI_MEASURE)
+    if (fig.live_bytes > measured.peak_live)
+        measured.peak_live = fig.live_bytes;
+#endif
 }
 
 /* Registers spilled into this frame, which stays under way while the stack is
@@ -581,10 +657,15 @@ bool set_arena(void *mem, std::size_t bytes) noexcept
     return true;
 }
 
-void mark_maybe(std::uintptr_t word) noexcept { mark_word(word); }
+void mark_maybe(std::uintptr_t word) noexcept
+{
+    SNAKEHEAD_MINI_SOURCE(slot);
+    mark_word(word);
+}
 
 void scan_block(const void *p) noexcept
 {
+    SNAKEHEAD_MINI_SOURCE(slot);
     const std::uint32_t s = find_block(reinterpret_cast<std::uintptr_t>(p));
     if (s == A.ngran)
         return;
@@ -595,6 +676,10 @@ void scan_block(const void *p) noexcept
         mark_word(x);
     }
 }
+
+#if defined(SNAKEHEAD_GC_MINI_MEASURE)
+Measure measure() noexcept { return measured; }
+#endif
 
 Figures figures() noexcept
 {
@@ -651,6 +736,12 @@ Status mini_allocate(Heap &h, std::size_t bytes, void **out) noexcept
                      static_cast<unsigned long>(bytes), static_cast<unsigned long>(fig.live_bytes),
                      static_cast<unsigned long>(fig.free_bytes), static_cast<unsigned long>(fig.largest_free),
                      static_cast<unsigned long>(fig.arena_bytes));
+#if defined(SNAKEHEAD_GC_MINI_MEASURE)
+        std::fprintf(stderr, "gc-mini measure: pinned %lu (by roots %lu); largest free block after a sliding compaction %lu, %lu with only the roots' pins\n",
+                     static_cast<unsigned long>(measured.pinned_bytes), static_cast<unsigned long>(measured.pinned_by_roots),
+                     static_cast<unsigned long>(measured.largest_after_slide),
+                     static_cast<unsigned long>(measured.largest_after_slide_roots));
+#endif
         unlock();
         return Status::out_of_memory;
     }
@@ -707,8 +798,10 @@ void Tracer::mark(const Object *o) noexcept
     marks_ += 1;
     if (o == nullptr)
         return;
-    if (mode_ == Mode::mark)
+    if (mode_ == Mode::mark) {
+        SNAKEHEAD_MINI_SOURCE(precise);
         mark_word(reinterpret_cast<std::uintptr_t>(o));
+    }
     else if (mode_ == Mode::visit)
         visit_(o, context_);
 }

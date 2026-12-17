@@ -1054,6 +1054,7 @@ and with the REPL's transcript on QEMU's Cortex-M3. Text: Pico 440,112 B (+3 KB)
     threshold moves by a few KiB with when the collections fall, which is as much as either
     change gained. About 70% of the arena is live when churn fails, and at that share a
     collector that never moves an object keeps leaving holes too small for a 1.5 KiB string.
-    What would help is moving objects that only precise traces reach (mostly-copying: an object
-    a conservative root points at stays where it is). That needs every reference to such an
-    object to go through `Tracer::slot`, including a `HeapVec`'s pointer into its `Buffer`.
+    What would help is moving the objects that only precise traces reach (mostly-copying: an
+    object a conservative root points at stays where it is). The design and its measurements
+    are in [moving_gc.md](moving_gc.md): roots pin 2–3 KB, and a sliding compaction would leave
+    a 17–28 KB free block where churn fails today.
