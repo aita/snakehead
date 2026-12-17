@@ -51,7 +51,7 @@ template <class U> inline snakehead::Int snk_h_total_mono(snakehead::list<snakeh
     snakehead::Int t = xs[0] * 2;
     for (snakehead::Int x : xs) {
         SNK_SAFEPOINT(16);
-        snakehead::replace(t, t + x);
+        t = snakehead::own::add<1>(t, x);
     }
     return t;
 }

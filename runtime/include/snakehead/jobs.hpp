@@ -48,12 +48,9 @@
 
 SNAKEHEAD_EXPORT namespace snakehead {
 
-// Int is copied bit for bit by send() and counted sendable below, which is right only while an
-// Int never lives on a heap. The arbitrary-precision int must set this to true, and the
-// static_assert below then fails: send(Int) must copy the digits into the current heap and
-// is_sendable<Int> must account for them.
-inline constexpr bool int_lives_on_heap = false;
-static_assert(!int_lives_on_heap, "send(Int) and is_sendable<Int> assume an Int is never on a heap");
+// An Int is sendable: a small word is copied bit for bit, a big integer (SNAKEHEAD_BIGINT, which
+// lives on the heap that made it) by its digits into the current heap (bigint::copy), as a str
+// is, so a job's result does not point into the job's heap once that heap is freed.
 
 // -- send(x): a sendable value copied into the current heap ------------------------------------
 
@@ -63,7 +60,14 @@ T send(const T& x)
 {
     return x;
 }
-inline Int send(const Int& x) { return x; }
+inline Int send(const Int& x)
+{
+#if SNAKEHEAD_BIGINT
+    if (bigint::is_big(x.word())) [[unlikely]]
+        return Int::of_word(bigint::copy(x.word()));
+#endif
+    return x;
+}
 inline NoneType send(const NoneType& x) { return x; }
 inline std::monostate send(const std::monostate& x) { return x; }
 inline str send(const str& s) { return s.object() == nullptr ? str() : str(s.view()); }

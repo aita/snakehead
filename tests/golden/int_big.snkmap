@@ -66,18 +66,18 @@ file math.impl.cpp ../../stdlib/math.py
 258 736 q //= p
 261 737 e += q
 264 738 j = (p - first % p) % p   # the first factor p divides; then every p-th
-269 739 while e > 0:
-273 740 while e > 0 and factors[j] % p == 0:
-282 741 factors[j] //= p
-285 742 e -= 1
-287 743 j += p
-290 744 r = 1
-291 745 for f in factors:
-292 746 r *= f
-294 747 return r
-298 46 inf: Final = float("inf")
-307 47 nan: Final = float("nan")
-314 46 inf: Final = float("inf")
+270 739 while e > 0:
+274 740 while e > 0 and factors[j] % p == 0:
+283 741 factors[j] //= p
+286 742 e -= 1
+288 743 j += p
+291 744 r = 1
+292 745 for f in factors:
+293 746 r *= f
+295 747 return r
+299 46 inf: Final = float("inf")
+308 47 nan: Final = float("nan")
+315 46 inf: Final = float("inf")
 file int_big.cppm int_big.py
 0 105 main()
 36 16 class Limits:

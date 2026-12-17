@@ -36,7 +36,7 @@ struct Manager : snakehead::Object {
 
 inline snakehead::Int BIG{};
 
-// L119: def gen(k: int) -> Iterator[int]:
+// L149: def gen(k: int) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct gen final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
@@ -108,7 +108,13 @@ snakehead::list<snakehead::Int> counts(snakehead::Int k);
 // L115: def squares(a: int, b: int) -> int:
 snakehead::Int squares(snakehead::Int a, snakehead::Int b);
 
-// L126: def main() -> None:
+// L119: def shrinking(k: int) -> list[int]:
+snakehead::list<snakehead::Int> shrinking(snakehead::Int k);
+
+// L139: def inplace(n: int) -> int:
+snakehead::Int inplace(snakehead::Int n);
+
+// L156: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.

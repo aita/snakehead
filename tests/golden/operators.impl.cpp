@@ -73,7 +73,8 @@ snakehead::list<snakehead::Int> flags(snakehead::Int bits)
         snakehead::Int lshift_1{};
         SNK_REQUIRE(snakehead::lshift(snakehead::Int(1), snakehead::Int(snk_h_v_i_18_11), lshift_1),
                     18);
-        snk_h_comp_18_11.append((bits & lshift_1) != 0 ? snakehead::Int(1) : snakehead::Int(0));
+        snk_h_comp_18_11.append(snakehead::own::and_<2>(bits,
+                                                        lshift_1) != 0 ? snakehead::Int(1) : snakehead::Int(0));
     }
     return snk_h_comp_18_11;
 }

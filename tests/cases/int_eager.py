@@ -116,6 +116,36 @@ def squares(a: int, b: int) -> int:
     return (a * b) * (a * b) - (a * b + 1) * (a * b - 1)
 
 
+def shrinking(k: int) -> list[int]:
+    # //=, >>= and %= of an exclusive local; results built in its cell, growing past it and
+    # falling back to a small word
+    out: list[int] = []
+    x = BIG**3 * k
+    while x > 1:
+        x //= 7
+        x = x >> 3
+        out.append(x % 1009)
+    y = BIG * k
+    y = y * y * y  # past its cell's capacity: a new one
+    y = y - y  # 0: a small word
+    y = y + BIG * BIG
+    y %= BIG + 3
+    y **= 2
+    y <<= 5
+    out.append(y + 0)  # read by +: y stays exclusive
+    return out
+
+
+def inplace(n: int) -> int:
+    s = BIG * BIG
+    for i in range(n):
+        s = s * 3
+        s = s - BIG
+        s = s + s  # both operands one cell
+        s = s // 2
+    return s
+
+
 def gen(k: int) -> Iterator[int]:
     x = BIG * k
     for _ in range(3):
@@ -138,6 +168,8 @@ def main() -> None:
     print(counts(1))
     print(squares(BIG, 5))
     print(list(gen(2)))
+    print(shrinking(5))
+    print(inplace(40))
     big = BIG * 9
     small = big - big
     big = big * big

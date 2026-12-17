@@ -52,7 +52,7 @@ gen::gen(snakehead::Int k) : k(k) {}
 // The machine: runs to the next yield (true) or to the end (false).
 bool gen::snk_h_step(snakehead::Int& out)
 {
-    [[maybe_unused]] static constexpr snakehead::Function fn_{"gen", "int_eager.py", 119};
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"gen", "int_eager.py", 149};
     const int snk_h_resume = state;
     state = snakehead::running_state;
     switch (snk_h_resume) {
@@ -61,13 +61,13 @@ bool gen::snk_h_step(snakehead::Int& out)
     case 0:
         x = ::snk::int_eager::BIG * k;
         for (_ = 0; _ < 3; _++) {
-            // L122: yield x
+            // L152: yield x
             out = x;
             state = 1;
             return true;
         case 1:;
             if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 122);
+                snakehead::tb_here(&fn_, 152);
                 state = -1;
                 return snakehead::raised_out(this);
             }
@@ -136,8 +136,7 @@ snakehead::Int accumulate(snakehead::Int n)
         SNK_SAFEPOINT(17);
         const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
         for (; i < i_end_1; i++) {
-            snakehead::replace(s,
-                               snakehead::own::add<2>(s, snakehead::own::mul<2>(p, snakehead::Int(i) + 1)));
+            s = snakehead::own::add<3>(s, snakehead::own::mul<2>(p, snakehead::Int(i) + 1));
         }
     }
     return s;
@@ -331,7 +330,7 @@ snakehead::list<snakehead::Int> counts(snakehead::Int k)
     snakehead::list<snakehead::Int> out_;
     for (std::int64_t i = 0; i < 3; i++) {
         snakehead::Int t = snakehead::own::mul<2>(::snk::int_eager::BIG, i + k);
-        t = t * t;
+        t = snakehead::own::mul<1>(t, t);
         out_.append(t % 1000003);
     }
     return out_;
@@ -347,78 +346,155 @@ snakehead::Int squares(snakehead::Int a, snakehead::Int b)
                                   snakehead::own::mul<3>(snakehead::own::add<1>(a * b, snakehead::Int(1)), snakehead::own::sub<1>(a * b, snakehead::Int(1))));
 }
 
-// L126: def main() -> None:
+// L119: def shrinking(k: int) -> list[int]:
+snakehead::list<snakehead::Int> shrinking(snakehead::Int k)
+{
+    static constexpr snakehead::Function fn_{"shrinking", "int_eager.py", 119};
+    SNK_FRAME(snakehead::list<snakehead::Int>);
+    SNK_ENTER();
+    snakehead::list<snakehead::Int> out_;
+    snakehead::Int x = snakehead::own::mul<1>(snakehead::ipow(::snk::int_eager::BIG, 3), k);
+    while (x > 1) {
+        SNK_SAFEPOINT(124);
+        // L125: x //= 7
+        const snakehead::Int old_1 = x;
+        x = snakehead::floordiv(x, snakehead::Int(7));
+        snakehead::drop(old_1, x);
+        snakehead::replace(x, snakehead::rshift(x, snakehead::Int(3)));
+        out_.append(x % 1009);
+    }
+    snakehead::Int y = ::snk::int_eager::BIG * k;
+    snakehead::replace(y, snakehead::own::mul<1>(y * y, y));
+    y = snakehead::own::sub<1>(y, y);
+    y = snakehead::own::add<3>(y, ::snk::int_eager::BIG * ::snk::int_eager::BIG);
+    // L132: y %= BIG + 3
+    const snakehead::Int old_2 = y;
+    snakehead::Int r_1{};
+    SNK_REQUIRE(snakehead::mod(y, ::snk::int_eager::BIG + 3, r_1), 132);
+    y = r_1;
+    snakehead::drop(old_2, y);
+    // L133: y **= 2
+    const snakehead::Int old_3 = y;
+    y = snakehead::ipow(y, 2);
+    snakehead::drop(old_3, y);
+    // L134: y <<= 5
+    const snakehead::Int old_4 = y;
+    y = snakehead::lshift(y, snakehead::Int(5));
+    snakehead::drop(old_4, y);
+    out_.append(y + 0);
+    return out_;
+}
+
+// L139: def inplace(n: int) -> int:
+snakehead::Int inplace(snakehead::Int n)
+{
+    static constexpr snakehead::Function fn_{"inplace", "int_eager.py", 139};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
+    snakehead::Int s = ::snk::int_eager::BIG * ::snk::int_eager::BIG;
+    // L141: for i in range(n):
+    //           s = s * 3
+    //           s = s - BIG
+    //           s = s + s  # both operands one cell
+    //           s = s // 2
+    snakehead::Int i_from_1 = snakehead::Int(0);
+    snakehead::Int i_to_1 = n;
+    std::int64_t i_a_1 = 0;
+    std::int64_t i_b_1 = 0;
+    snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr);
+    for (std::int64_t i = i_a_1; i < i_b_1; ) {
+        SNK_SAFEPOINT(141);
+        const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
+        for (; i < i_end_1; i++) {
+            s = snakehead::own::mul<1>(s, snakehead::Int(3));
+            s = snakehead::own::sub<1>(s, ::snk::int_eager::BIG);
+            s = snakehead::own::add<1>(s, s);
+            snakehead::replace(s, snakehead::floordiv(s, snakehead::Int(2)));
+        }
+    }
+    return s;
+}
+
+// L156: def main() -> None:
 void main()
 {
-    static constexpr snakehead::Function fn_{"main", "int_eager.py", 126};
+    static constexpr snakehead::Function fn_{"main", "int_eager.py", 156};
     SNK_FRAME(void);
     SNK_ENTER();
-    // L127: print(accumulate(1000))
+    // L157: print(accumulate(1000))
     snakehead::Int accumulate_1 = ::snk::int_eager::accumulate(1000);
-    SNK_CHECK(127);
+    SNK_CHECK(157);
     snakehead::print(accumulate_1);
-    // L128: print(accumulate_aug(1000))
+    // L158: print(accumulate_aug(1000))
     snakehead::Int accumulate_aug_1 = ::snk::int_eager::accumulate_aug(1000);
-    SNK_CHECK(128);
+    SNK_CHECK(158);
     snakehead::print(accumulate_aug_1);
-    // L129: print(doubled(100))
+    // L159: print(doubled(100))
     snakehead::Int doubled_1 = ::snk::int_eager::doubled(100);
-    SNK_CHECK(129);
+    SNK_CHECK(159);
     snakehead::print(doubled_1);
-    // L130: print(finally_after_return(3))
+    // L160: print(finally_after_return(3))
     snakehead::Int finally_after_return_1 = ::snk::int_eager::finally_after_return(3);
-    SNK_CHECK(130);
+    SNK_CHECK(160);
     snakehead::print(finally_after_return_1);
-    // L131: print(with_after_return(5))
+    // L161: print(with_after_return(5))
     snakehead::Int with_after_return_1 = ::snk::int_eager::with_after_return(5);
-    SNK_CHECK(131);
+    SNK_CHECK(161);
     snakehead::print(with_after_return_1);
-    // L132: print(chained(BIG, 7), chained(-BIG, 7))
+    // L162: print(chained(BIG, 7), chained(-BIG, 7))
     bool chained_1 = ::snk::int_eager::chained(::snk::int_eager::BIG, 7);
-    SNK_CHECK(132);
+    SNK_CHECK(162);
     bool chained_2 = ::snk::int_eager::chained(-::snk::int_eager::BIG, 7);
-    SNK_CHECK(132);
+    SNK_CHECK(162);
     snakehead::print(chained_1, chained_2);
-    // L133: print(keyed(BIG, 3))
+    // L163: print(keyed(BIG, 3))
     snakehead::dict<snakehead::Int, snakehead::Int> keyed_1 = ::snk::int_eager::keyed(::snk::int_eager::BIG,
                                                                                       3);
-    SNK_CHECK(133);
+    SNK_CHECK(163);
     snakehead::print(keyed_1);
-    // L134: print(tupled(BIG * 7, BIG))
+    // L164: print(tupled(BIG * 7, BIG))
     std::pair<snakehead::Int, snakehead::Int> tupled_1 = ::snk::int_eager::tupled(::snk::int_eager::BIG * 7,
                                                                                   ::snk::int_eager::BIG);
-    SNK_CHECK(134);
+    SNK_CHECK(164);
     snakehead::print(tupled_1);
-    // L135: print(aliased(2))
+    // L165: print(aliased(2))
     snakehead::list<snakehead::Int> aliased_1 = ::snk::int_eager::aliased(2);
-    SNK_CHECK(135);
+    SNK_CHECK(165);
     snakehead::print(aliased_1);
-    // L136: print(stored(2))
+    // L166: print(stored(2))
     snakehead::list<snakehead::Int> stored_1 = ::snk::int_eager::stored(2);
-    SNK_CHECK(136);
+    SNK_CHECK(166);
     snakehead::print(stored_1);
-    // L137: print(captured(4))
+    // L167: print(captured(4))
     snakehead::Int captured_1 = ::snk::int_eager::captured(4);
-    SNK_CHECK(137);
+    SNK_CHECK(167);
     snakehead::print(captured_1);
-    // L138: print(counts(1))
+    // L168: print(counts(1))
     snakehead::list<snakehead::Int> counts_1 = ::snk::int_eager::counts(1);
-    SNK_CHECK(138);
+    SNK_CHECK(168);
     snakehead::print(counts_1);
-    // L139: print(squares(BIG, 5))
+    // L169: print(squares(BIG, 5))
     snakehead::Int squares_1 = ::snk::int_eager::squares(::snk::int_eager::BIG, 5);
-    SNK_CHECK(139);
+    SNK_CHECK(169);
     snakehead::print(squares_1);
-    // L140: print(list(gen(2)))
-    snakehead::list<snakehead::Int> snk_h_comp_140_15;
-    snakehead::Int snk_h_elt_140_15;
+    // L170: print(list(gen(2)))
+    snakehead::list<snakehead::Int> snk_h_comp_170_15;
+    snakehead::Int snk_h_elt_170_15;
     ::snk::int_eager::gen* gen_1 = snakehead::make<::snk::int_eager::gen>(2);
-    while (gen_1->snk_h_next(snk_h_elt_140_15)) {
-        SNK_SAFEPOINT(140);
-        snk_h_comp_140_15.append(snk_h_elt_140_15);
+    while (gen_1->snk_h_next(snk_h_elt_170_15)) {
+        SNK_SAFEPOINT(170);
+        snk_h_comp_170_15.append(snk_h_elt_170_15);
     }
-    SNK_CHECK(140);
-    snakehead::print(snk_h_comp_140_15);
+    SNK_CHECK(170);
+    snakehead::print(snk_h_comp_170_15);
+    // L171: print(shrinking(5))
+    snakehead::list<snakehead::Int> shrinking_1 = ::snk::int_eager::shrinking(5);
+    SNK_CHECK(171);
+    snakehead::print(shrinking_1);
+    // L172: print(inplace(40))
+    snakehead::Int inplace_1 = ::snk::int_eager::inplace(40);
+    SNK_CHECK(172);
+    snakehead::print(inplace_1);
     snakehead::Int big = ::snk::int_eager::BIG * 9;
     snakehead::Int small = big - big;
     big = big * big;
@@ -436,7 +512,7 @@ void snk_h_top()
                                                                                                                  3,
                                                                                                                  {0u, 0u, 1048576u}}; return snakehead::bigint::constant_int(k); }()));
     ::snk::int_eager::main();
-    SNK_CHECK(147);
+    SNK_CHECK(179);
 }
 
 // The module's initialisation (int_eager.py's top): it runs once, at the first import of the module (again after one that raised).

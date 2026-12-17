@@ -469,7 +469,7 @@ void main()
     SNK_REQUIRE(snakehead::ipow(snakehead::Int(3), n, ipow_1), 100);
     snakehead::Int ipow_2{};
     SNK_REQUIRE(snakehead::ipow(snakehead::Int(6), n, ipow_2), 100);
-    snakehead::Int gcd_1 = ::snk::math::gcd(snakehead::tuple_of<snakehead::Int>{ipow_1 * ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 1024u}}; return snakehead::bigint::constant_int(k); }()),
+    snakehead::Int gcd_1 = ::snk::math::gcd(snakehead::tuple_of<snakehead::Int>{snakehead::own::mul<1>(ipow_1, ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 1024u}}; return snakehead::bigint::constant_int(k); }())),
                                                                                 ipow_2});
     SNK_CHECK(100);
     snakehead::Int ipow_3{};

@@ -25,12 +25,19 @@ let own_fn = function
   | Syntax.Ast.Add -> "add" | Sub -> "sub" | Mult -> "mul" | BitAnd -> "and_" | BitOr -> "or_" | BitXor -> "xor_"
   | _ -> invalid_arg "Eager.own_fn"
 
-(* An expression whose value is a new integer no one else holds. *)
+(* An int operation: none keeps an operand or returns an operand's own cell (bigint.cpp: each
+   ends in make() or a small word, and int.hpp's fast paths return small words only). *)
+let int_op = function
+  | Syntax.Ast.(Add | Sub | Mult | BitAnd | BitOr | BitXor | FloorDiv | Mod | Pow | LShift | RShift) -> true
+  | _ -> false
+
+(* An expression whose value is a new integer no one else holds: an int operation's result
+   (one that raises gives a small word, which nothing needs to give back). *)
 let owned (x : expr) =
-  x.ty = TInt && (not (Semantic.Types.int_folded x)) && (not (Semantic.Effects.arith_tested x))
+  x.ty = TInt && (not (Semantic.Types.int_folded x))
   && match x.e with
   | Arith (op, a, b) ->
-    safe_op op && a.ty = TInt && b.ty = TInt && Semantic.Types.masked_shift x a b = None
+    int_op op && a.ty = TInt && b.ty = TInt && Semantic.Types.masked_shift x a b = None
   | Neg a -> a.ty = TInt
   | _ -> false
 
@@ -58,7 +65,7 @@ let compute ~(params : var list) ~generator (body : stmt list) =
        | Closure f -> List.iter no f.captures
        | _ -> ());
       let child_ok = match x.e with
-        | Arith (op, _, _) -> safe_op op && x.ty = TInt
+        | Arith (op, _, _) -> (int_op op || op = Syntax.Ast.Div) && (x.ty = TInt || x.ty = TFloat)
         | Neg _ -> x.ty = TInt
         | Compare _ | Truth _ -> true
         | _ -> false in
@@ -70,8 +77,8 @@ let compute ~(params : var list) ~generator (body : stmt list) =
           if owned x || literal x then cand v else no v;
           scan false x
         | AugLocal (v, op, x) ->
-          if safe_op op then cand v else no v;
-          scan (safe_op op) x
+          if int_op op && x.ty = TInt then cand v else no v;
+          scan (int_op op) x
         | Return (Some ({ e = Local _; _ } as x)) when not cleanup -> scan true x
         | Unpack (vs, _) -> List.iter no vs; List.iter (scan false) (stmt_exprs s)
         | ForRange (v, _, _, _, _) | ForList (v, _, _) | ForIter (v, _, _) | With (_, Some v, _, _, _)
