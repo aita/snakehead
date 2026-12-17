@@ -1058,4 +1058,6 @@ and with the REPL's transcript on QEMU's Cortex-M3. Text: Pico 440,112 B (+3 KB)
     What would help is moving the objects that only precise traces reach (mostly-copying: an
     object a conservative root points at stays where it is). The design and its measurements
     are in [moving_gc.md](moving_gc.md): roots pin 2–3 KB, and a sliding compaction would leave
-    a 17–28 KB free block where churn fails today.
+    a 17–28 KB free block where churn fails today. Done on the C++ path (moving_gc.md, stages 2
+    and 3): the mini collector compacts when an allocation would fail for want of a large enough
+    block, and churn now runs in 124 KiB on QEMU. The VM's own objects still pin (stage 4).

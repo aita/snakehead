@@ -63,6 +63,8 @@ struct Figures {
     std::uint64_t collections = 0;
     std::uint64_t last_pause_us = 0;
     std::uint64_t longest_pause_us = 0;
+    std::uint64_t compactions = 0;  /* collections that slid blocks (docs/design/moving_gc.md) */
+    std::uint64_t longest_compacting_pause_us = 0;
 };
 Figures figures() noexcept;
 

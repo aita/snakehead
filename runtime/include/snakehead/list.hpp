@@ -78,9 +78,9 @@ struct ListObject : Object {
     detail::HeapVec<typename detail::ListSlot<T>::type> items;
     void trace_fields(Tracer& t) const
     {
-        items.trace_buffer(t);
         for (const auto& x : items)
             trace(t, detail::ListSlot<T>::get(x));
+        items.trace_buffer(t);   // (last: HeapVec::trace_buffer)
     }
     // The trace in pieces (snakehead::gc::Type::trace_range): a long list is traced over several
     // slices of a time box. The block first, then the elements from `from` until max_marks
@@ -120,13 +120,13 @@ struct SortScratch final : Object {
     HeapVec<K> keys;
     void trace_fields(Tracer& t) const
     {
-        items.trace_buffer(t);
         for (const auto& x : items)
             trace(t, ListSlot<T>::get(x));
-        keys.trace_buffer(t);
         if constexpr (requires(Tracer& u, const K& k) { trace(u, k); })   // (a host's key may hold no references)
             for (const auto& k : keys)
                 trace(t, k);
+        items.trace_buffer(t);   // (last: HeapVec::trace_buffer)
+        keys.trace_buffer(t);
     }
 };
 template <class T, class K>

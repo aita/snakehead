@@ -19,7 +19,9 @@ With --gc-mini[=BYTES] every program is built with the mini collector of the mic
 (`--gc mini`: conservative roots, a collection inside an allocation) in a small arena (default
 256 KiB, the Pico's 128 KiB for 64-bit pointers), so that it collects many times in each
 program; its builds go to their own directories. With SNAKEHEAD_GC_MINI_STRESS=N in the
-environment, the programs collect before every N-th allocation as well (mini.cpp).
+environment, the programs collect before every N-th allocation as well, and with
+SNAKEHEAD_GC_MINI_MOVE=1 every collection compacts, poisoning what the blocks leave
+(mini.cpp; docs/design/moving_gc.md).
 Programs of several modules are in tests/modules: a file, or a package directory, which
 CPython runs as `python -m package` from its parent.
 
@@ -427,7 +429,9 @@ MINI_NOT_RUN = {
 # is a failure)
 MINI_ARENA_NEEDS = {
     "jobs_many": 512 << 10,         # 59 grids of strs held at once: 360 KiB live
-    "vm_dynamic_sets": 384 << 10,   # 157 KiB live, the free space in blocks under 4 KiB (fragmented)
+    # the dev build's fuzz() has a 53 KB frame whose stale slots pin blocks all over the arena,
+    # so even a compaction leaves no 4 KiB block (its release build runs in 256 KiB)
+    "vm_dynamic_sets": 384 << 10,
 }
 
 RESERVED_FLAGS = "-Wreserved-identifier -Werror=reserved-identifier -Werror=return-type -Werror=tautological-compare"

@@ -605,8 +605,9 @@ public:
      * the references (test mode's check of a stored graph); shades the shared
      * objects referred to (before_move() during a shared cycle); hands each
      * object to a function (a visiting tracer, below); or is the write barrier
-     * (above). */
-    enum class Mode : std::uint8_t { mark, settle, shared, collect, shade, visit, barrier };
+     * (above); or rewrites each field given to edge() with where its object
+     * moves (the mini collector's compaction, docs/design/moving_gc.md). */
+    enum class Mode : std::uint8_t { mark, settle, shared, collect, shade, visit, barrier, update };
     /* What a visiting tracer hands each object to. */
     using VisitFn = void (*)(const Object *o, void *data) noexcept;
 
@@ -660,6 +661,16 @@ private:
 /* Whether p points into memory of heap h: one of its pages or large objects. Read
  * by h's thread, or between frames (S1: a heap is used by one thread at a time). */
 bool contains(Heap &h, const void *p) noexcept;
+
+/* Keeps the object that p points to (or into) at its address for the rest of its
+ * life: what reads an object's address as its identity (id(), object.__hash__)
+ * calls it, so that a compaction of the mini collector never moves it
+ * (docs/design/moving_gc.md, 4.4). The other collectors never move an object. */
+#if defined(SNAKEHEAD_GC_MINI)
+void pin(const void *p) noexcept;
+#else
+inline void pin(const void *) noexcept {}
+#endif
 
 /* -- allocation ------------------------------------------------------------ */
 

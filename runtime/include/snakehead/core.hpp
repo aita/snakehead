@@ -756,7 +756,9 @@ public:
     }
 
     // the block, and the elements' pointer into it, which a moving collector's update of
-    // buffer_ leaves behind (docs/design/moving_gc.md, 4.2)
+    // buffer_ leaves behind (docs/design/moving_gc.md, 4.2). Called after the elements are
+    // traced: a compaction updates the fields before it moves the blocks, so the elements are
+    // still read where the block is now, through the old data_.
     void trace_buffer(Tracer& t) const
     {
         Object* const before = buffer_;
@@ -1744,9 +1746,9 @@ public:
 
     void trace_fields(Tracer& t) const
     {
-        items_.trace_buffer(t);
         for (T* const& p : items_)
             t.edge(p);
+        items_.trace_buffer(t);   // (last: HeapVec::trace_buffer)
     }
 
 private:

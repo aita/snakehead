@@ -146,13 +146,13 @@ struct DictObject : Object {
     detail::Table<K, V> table;
     void trace_fields(Tracer& t) const
     {
-        table.entries.trace_buffer(t);
-        table.index.trace_buffer(t);
         for (const auto& e : table.entries)
             if (e.live) {
                 trace(t, e.key);
                 trace(t, e.value);
             }
+        table.entries.trace_buffer(t);   // (last: HeapVec::trace_buffer)
+        table.index.trace_buffer(t);
     }
 };
 
@@ -645,11 +645,11 @@ struct SetObject : Object {
     detail::Table<T, detail::NoValue> table;
     void trace_fields(Tracer& t) const
     {
-        table.entries.trace_buffer(t);
-        table.index.trace_buffer(t);
         for (const auto& e : table.entries)
             if (e.live)
                 trace(t, e.key);
+        table.entries.trace_buffer(t);   // (last: HeapVec::trace_buffer)
+        table.index.trace_buffer(t);
     }
 };
 
