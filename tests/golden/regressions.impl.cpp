@@ -232,7 +232,9 @@ void Relay::init_(snakehead::fn<snakehead::Int(snakehead::Int)> cb, snakehead::I
     double value_1 = snakehead::to_float(v);
     float rounded_1 = static_cast<float>(value_1);
     if (std::isinf(rounded_1) && !std::isinf(value_1)) {
-        snakehead::fault(snakehead::FaultKind::OverflowError, fixed_overflow_(value_1, "f32", 215));
+        snakehead::raise_kind(snakehead::FaultKind::OverflowError,
+                              fixed_overflow_(value_1, "f32", 215));
+        SNK_CHECK(215);
     }
     snakehead::Int tmp_1 = snakehead::to_int(static_cast<double>(rounded_1));
     SNK_CHECK(215);

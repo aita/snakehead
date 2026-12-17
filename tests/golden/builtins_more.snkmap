@@ -1,17 +1,17 @@
 snakehead-sourcemap 1
 file builtins_more.cppm builtins_more.py
 0 201 main()
-164 12 class Shape:
-172 16 class Circle(Shape):
-180 51 class Feed:
-196 43 def numbers(n: int) -> Iterator[int]:
-242 65 print(sum(numbers(5)), max(numbers(3)), min(numbers(3)), sorted(set(numbers(3))), list(map(str, numbers(2))))
-267 132 print(list(map(double, xs)), list(map(str, xs)), sum(map(double, xs)), list(map(lambda a, b: a * b, xs, [1, 2, 3])))
-281 133 print(list(filter(is_even, xs)), list(filter(None, [0, 1, 2, 0, 3])), list(filter(lambda s: s, ["", "a", "", "b"])))
-288 134 print(max(map(abs, [-7, 3, -2])), min(filter(is_even, xs)), any(map(is_even, xs)), all(map(is_even, xs)))
-295 135 print(", ".join(map(str, xs)), sorted(set(map(double, [1, 1, 2]))), sorted(map(str.upper, ["b", "a"])))
-309 136 print([y for y in map(double, filter(is_even, xs))], list(map(len, ["a", "bb", "ccc"])))
-316 138 for word in map(str.upper, ["x", "y"]):
+150 12 class Shape:
+158 16 class Circle(Shape):
+166 51 class Feed:
+182 43 def numbers(n: int) -> Iterator[int]:
+228 65 print(sum(numbers(5)), max(numbers(3)), min(numbers(3)), sorted(set(numbers(3))), list(map(str, numbers(2))))
+253 132 print(list(map(double, xs)), list(map(str, xs)), sum(map(double, xs)), list(map(lambda a, b: a * b, xs, [1, 2, 3])))
+267 133 print(list(filter(is_even, xs)), list(filter(None, [0, 1, 2, 0, 3])), list(filter(lambda s: s, ["", "a", "", "b"])))
+274 134 print(max(map(abs, [-7, 3, -2])), min(filter(is_even, xs)), any(map(is_even, xs)), all(map(is_even, xs)))
+281 135 print(", ".join(map(str, xs)), sorted(set(map(double, [1, 1, 2]))), sorted(map(str.upper, ["b", "a"])))
+295 136 print([y for y in map(double, filter(is_even, xs))], list(map(len, ["a", "bb", "ccc"])))
+302 138 for word in map(str.upper, ["x", "y"]):
 file builtins_more.impl.cpp builtins_more.py
 0 201 main()
 52 52 def __init__(self, items: Iterator[int]) -> None:

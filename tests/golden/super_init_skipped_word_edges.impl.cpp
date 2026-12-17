@@ -1496,6 +1496,7 @@ void main()
                                                                                                                      W64*,
                                                                                                                      W65*>{std::in_place_index<0>, e});
     SNK_CHECK(555);
+    SNK_REQUIRE(snakehead::field_set_ok(e, &Late65::fields_set_, 64, "b64"), 555);
     snakehead::print(count_9,
                      snakehead::get_field(e, &Late65::b64, &Late65::fields_set_, 64, "b64"));
 }

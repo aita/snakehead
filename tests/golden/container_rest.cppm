@@ -100,13 +100,6 @@ inline std::int64_t enum_name_index_(Color, const snakehead::str& name)
     return -1;
 }
 
-[[gnu::noinline]] inline const char* enum_missing_name_(Color, const snakehead::str& name, int)
-{
-    static std::string message;
-    message = snakehead::repr(name).text();
-    return message.c_str();
-}
-
 // combinations
 inline Color operator|(Color a,
                        Color b) { return static_cast<Color>(static_cast<std::int64_t>(a) | static_cast<std::int64_t>(b)); }
@@ -203,13 +196,6 @@ inline std::int64_t enum_name_index_(Perm, const snakehead::str& name)
     if (name == "X")
         return 1;
     return -1;
-}
-
-[[gnu::noinline]] inline const char* enum_missing_name_(Perm, const snakehead::str& name, int)
-{
-    static std::string message;
-    message = snakehead::repr(name).text();
-    return message.c_str();
 }
 
 // combinations

@@ -70,13 +70,6 @@ inline int enum_name_index_(Move, const snakehead::str& name)
     return -1;
 }
 
-[[gnu::noinline]] inline const char* enum_missing_name_(Move, const snakehead::str& name, int)
-{
-    static std::string message;
-    message = snakehead::repr(name).text();
-    return message.c_str();
-}
-
 inline std::string to_text(Move c) { return std::string("Move.") + enum_name_(c); }
 
 inline std::string repr_text(Move c)

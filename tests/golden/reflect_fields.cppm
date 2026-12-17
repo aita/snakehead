@@ -72,13 +72,6 @@ inline int enum_name_index_(Team, const snakehead::str& name)
     return -1;
 }
 
-[[gnu::noinline]] inline const char* enum_missing_name_(Team, const snakehead::str& name, int)
-{
-    static std::string message;
-    message = snakehead::repr(name).text();
-    return message.c_str();
-}
-
 inline std::string to_text(Team c) { return std::string("Team.") + enum_name_(c); }
 
 inline std::string repr_text(Team c)

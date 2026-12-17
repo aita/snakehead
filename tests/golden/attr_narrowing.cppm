@@ -72,13 +72,6 @@ inline int enum_name_index_(Gear, const snakehead::str& name)
     return -1;
 }
 
-[[gnu::noinline]] inline const char* enum_missing_name_(Gear, const snakehead::str& name, int)
-{
-    static std::string message;
-    message = snakehead::repr(name).text();
-    return message.c_str();
-}
-
 inline std::string to_text(Gear c) { return std::string("Gear.") + enum_name_(c); }
 
 inline std::string repr_text(Gear c)

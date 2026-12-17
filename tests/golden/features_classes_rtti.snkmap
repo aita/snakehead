@@ -1,13 +1,13 @@
 snakehead-sourcemap 1
 file features_classes_rtti.cppm features_classes_rtti.py
-365 11 class Shape:
-405 27 class Circle(Shape):
-441 39 class Counter:
-487 59 class Point:
-531 69 class Bag:
-571 76 class Rank:
-621 82 class Options:
-659 88 class WithInitVar:
+337 11 class Shape:
+377 27 class Circle(Shape):
+413 39 class Counter:
+459 59 class Point:
+503 69 class Bag:
+543 76 class Rank:
+593 82 class Options:
+631 88 class WithInitVar:
 file features_classes_rtti.impl.cpp features_classes_rtti.py
 29 14 def __init__(self, name: str) -> None:
 34 15 self.name = name
@@ -92,22 +92,22 @@ f 438 443 92 __post_init__
 548 139 print(Options(verbose=True))
 550 140 print(WithInitVar(3, 4))
 554 142 print(Color.RED, Color["BLUE"], Color(2), Color.RED.name, Color.RED.value, len(Color))
-563 143 print([x for x in Color], Color.RED == Color.RED, Color.RED is Color.RED)
-569 144 print(Level.HIGH + 1, Level.LOW < Level.HIGH, int(Level.LOW), str(Level.HIGH))
-572 145 spades: str = "spades"
-573 146 print(Suit.HEARTS, Suit.HEARTS.value, Suit.HEARTS.upper(), Suit.SPADES == spades)
-575 147 p3 = Perm.R | Perm.X
-576 148 print(p3, Perm.R in p3, Perm.W in p3, bool(p3), len(Perm))
-578 150 print(type(c).__name__, type(c) is Circle, isinstance(c, Circle), isinstance(c, Shape))
-580 151 print(isinstance(c, (Circle, Shape)), issubclass(Circle, Shape), issubclass(Circle, Counter))
-581 152 print(type(3).__name__, type("x").__name__, type(True).__name__, type(None).__name__)
-585 153 print(type(Color.RED).__name__, type(p).__name__)
-587 154 print(hasattr(c, "r"), getattr(c, "r"), hasattr(c, "name"), getattr(c, "name"))
-588 155 setattr(c, "r", 3.0)
-590 156 print(c.r, c.area())
-595 157 print(replace(p, y=9), astuple(p), asdict(p))
-604 158 print([f.name for f in fields(Point)])
-614 159 print(Point(1) is Point(1), c is c, c is not s)
-f 463 620 118 main
-623 162 main()
-f 624 630 1 <module>
+564 143 print([x for x in Color], Color.RED == Color.RED, Color.RED is Color.RED)
+570 144 print(Level.HIGH + 1, Level.LOW < Level.HIGH, int(Level.LOW), str(Level.HIGH))
+573 145 spades: str = "spades"
+574 146 print(Suit.HEARTS, Suit.HEARTS.value, Suit.HEARTS.upper(), Suit.SPADES == spades)
+576 147 p3 = Perm.R | Perm.X
+577 148 print(p3, Perm.R in p3, Perm.W in p3, bool(p3), len(Perm))
+579 150 print(type(c).__name__, type(c) is Circle, isinstance(c, Circle), isinstance(c, Shape))
+581 151 print(isinstance(c, (Circle, Shape)), issubclass(Circle, Shape), issubclass(Circle, Counter))
+582 152 print(type(3).__name__, type("x").__name__, type(True).__name__, type(None).__name__)
+586 153 print(type(Color.RED).__name__, type(p).__name__)
+588 154 print(hasattr(c, "r"), getattr(c, "r"), hasattr(c, "name"), getattr(c, "name"))
+589 155 setattr(c, "r", 3.0)
+591 156 print(c.r, c.area())
+596 157 print(replace(p, y=9), astuple(p), asdict(p))
+605 158 print([f.name for f in fields(Point)])
+615 159 print(Point(1) is Point(1), c is c, c is not s)
+f 463 621 118 main
+624 162 main()
+f 625 631 1 <module>

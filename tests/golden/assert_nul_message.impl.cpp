@@ -26,7 +26,7 @@ void main()
         [&] {
             SNK_FRAME(void);
             if (!false) {
-                snakehead::assertion_fault(snakehead::str(snakehead::str(std::string_view("a\000b",
+                snakehead::raise_assertion(snakehead::str(snakehead::str(std::string_view("a\000b",
                                                                                           3))));
                 SNK_CHECK(7);
             }

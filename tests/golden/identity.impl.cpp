@@ -72,7 +72,9 @@ Node* root_of(Node* n)
     SNK_ENTER();
     while (n->parent != nullptr) {
         SNK_SAFEPOINT(21);
-        n = snakehead::not_none(n->parent, "field 'parent' of 'Node'", "Node");
+        // L22: n = n.parent
+        SNK_REQUIRE(snakehead::not_none_ok(n->parent, "field 'parent' of 'Node'", "Node"), 22);
+        n = snakehead::not_none(n->parent);
     }
     return n;
 }
@@ -110,7 +112,9 @@ void main()
     Node* base = leaf;
     snakehead::print(snakehead::same_object(base, leaf), snakehead::same_object(leaf, base),
                      !snakehead::same_object(leaf, a));
-    snakehead::print(snakehead::same_object(snakehead::not_none(leaf->parent, "field 'parent' of 'Leaf'", "Node"), a),
+    // L35: print(leaf.parent is a, a.parent is leaf, b.parent is a)
+    SNK_REQUIRE(snakehead::not_none_ok(leaf->parent, "field 'parent' of 'Leaf'", "Node"), 35);
+    snakehead::print(snakehead::same_object(snakehead::not_none(leaf->parent), a),
                      snakehead::same_object(a->parent, leaf), snakehead::same_object(b->parent, a));
     snakehead::list<Node*> seen{a, b};
     // L37: print([n.name for n in seen if n is b])

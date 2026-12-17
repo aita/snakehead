@@ -230,12 +230,14 @@ void main()
     // L68: print(names(b), b.tag)
     snakehead::list<snakehead::str> names_4 = ::snk::vars_assignment_order_mixed::names(b);
     SNK_CHECK(68);
+    SNK_REQUIRE(snakehead::field_set_ok(b, &Root::fields_set_, 0, "tag"), 68);
     snakehead::print(names_4, snakehead::get_field(b, &Root::tag, &Root::fields_set_, 0, "tag"));
     ::snk::vars_assignment_order_mixed::retag<Leaf*>(a, "q");
     SNK_CHECK(69);
     // L70: print(names(a), a.tag)
     snakehead::list<snakehead::str> names_5 = ::snk::vars_assignment_order_mixed::names(a);
     SNK_CHECK(70);
+    SNK_REQUIRE(snakehead::field_set_ok(a, &Root::fields_set_, 0, "tag"), 70);
     snakehead::print(names_5, snakehead::get_field(a, &Root::tag, &Root::fields_set_, 0, "tag"));
     Slot* s = snakehead::init(skips_obj.make(), true);
     SNK_CHECK(71);

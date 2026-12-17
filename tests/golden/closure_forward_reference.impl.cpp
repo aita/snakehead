@@ -726,8 +726,9 @@ snakehead::Int peek_closure_17::operator()()
     SNK_CHECK(166);
     if (tmp_1 != nullptr) {
         // L167: return node.value
-        Node* tmp_2 = snakehead::free_var(snakehead::not_none(node->value, nullptr, "Node"),
-                                          snk_h_bound_node->value, "node");
+        SNK_REQUIRE(snakehead::not_none_ok(node->value, nullptr, "Node"), 167);
+        Node* tmp_2 = snakehead::free_var(snakehead::not_none(node->value), snk_h_bound_node->value,
+                                          "node");
         SNK_CHECK(167);
         return tmp_2->value;
     }

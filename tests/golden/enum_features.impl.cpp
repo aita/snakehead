@@ -70,7 +70,8 @@ void main()
     Perm snk_u_2 = rw ^ Perm::RW;
     std::int64_t member_1 = enum_index_(Perm{}, 5);
     if (member_1 < 0) {
-        snakehead::fault(snakehead::FaultKind::ValueError, enum_missing_(Perm{}, 5, 80));
+        snakehead::raise_kind(snakehead::FaultKind::ValueError, enum_missing_(Perm{}, 5, 80));
+        SNK_CHECK(80);
     }
     snakehead::print(snk_u, snk_u_1, snk_u_2, static_cast<Perm>(member_1), Perm::RW, perms, 3);
     snakehead::list<std::variant<snakehead::str, std::monostate>> snk_h_comp_81_12;
@@ -95,20 +96,23 @@ void main()
     snakehead::Int snk_u_5 = enum_value_(m) + 1;
     std::int64_t member_2 = enum_index_(Mode{}, 4);
     if (member_2 < 0) {
-        snakehead::fault(snakehead::FaultKind::ValueError, enum_missing_(Mode{}, 4, 86));
+        snakehead::raise_kind(snakehead::FaultKind::ValueError, enum_missing_(Mode{}, 4, 86));
+        SNK_CHECK(86);
     }
     Mode snk_u_6 = m | static_cast<Mode>(member_2);
     Mode tmp_1 = Mode::A;
     std::int64_t member_3 = enum_index_(Mode{}, 4);
     if (member_3 < 0) {
-        snakehead::fault(snakehead::FaultKind::ValueError, enum_missing_(Mode{}, 4, 86));
+        snakehead::raise_kind(snakehead::FaultKind::ValueError, enum_missing_(Mode{}, 4, 86));
+        SNK_CHECK(86);
     }
     snakehead::str snk_u_7 = snakehead::str(repr_text(tmp_1 | static_cast<Mode>(member_3)));
     Mode snk_u_8 = enum_invert_(Mode::A);
     snakehead::str snk_u_9 = snakehead::str(repr_text(enum_invert_(Mode::A)));
     std::int64_t member_4 = enum_index_(Mode{}, 16);
     if (member_4 < 0) {
-        snakehead::fault(snakehead::FaultKind::ValueError, enum_missing_(Mode{}, 16, 86));
+        snakehead::raise_kind(snakehead::FaultKind::ValueError, enum_missing_(Mode{}, 16, 86));
+        SNK_CHECK(86);
     }
     snakehead::print(m, snk_u_3, union_text_(snk_u_4), snk_u_5, snk_u_6, snk_u_7, snk_u_8, snk_u_9,
                      static_cast<Mode>(member_4));
@@ -126,7 +130,8 @@ void main()
     snakehead::str snk_u_11 = snakehead::str(enum_name_(Color::GREEN));
     int member_5 = enum_index_(Color{}, 2);
     if (member_5 < 0) {
-        snakehead::fault(snakehead::FaultKind::ValueError, enum_missing_(Color{}, 2, 90));
+        snakehead::raise_kind(snakehead::FaultKind::ValueError, enum_missing_(Color{}, 2, 90));
+        SNK_CHECK(90);
     }
     snakehead::print(crimson, snk_u_10, snk_u_11, static_cast<Color>(member_5), Color::RED, 3,
                      colors);
@@ -165,7 +170,8 @@ void main()
     // L94: print(Perm(8))
     std::int64_t member_6 = enum_index_(Perm{}, 8);
     if (member_6 < 0) {
-        snakehead::fault(snakehead::FaultKind::ValueError, enum_missing_(Perm{}, 8, 94));
+        snakehead::raise_kind(snakehead::FaultKind::ValueError, enum_missing_(Perm{}, 8, 94));
+        SNK_CHECK(94);
     }
     snakehead::print(static_cast<Perm>(member_6));
 }
@@ -180,7 +186,8 @@ Color Color_parse(snakehead::str s)
     snakehead::str value_1 = s.upper();
     int member_1 = enum_name_index_(Color{}, value_1);
     if (member_1 < 0) {
-        snakehead::fault(snakehead::FaultKind::KeyError, enum_missing_name_(Color{}, value_1, 30));
+        snakehead::raise_key_error(snakehead::box(value_1));
+        SNK_CHECK(30);
     }
     return static_cast<Color>(member_1);
 }

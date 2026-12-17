@@ -70,13 +70,6 @@ inline int enum_name_index_(Suit, const snakehead::str& name)
     return -1;
 }
 
-[[gnu::noinline]] inline const char* enum_missing_name_(Suit, const snakehead::str& name, int)
-{
-    static std::string message;
-    message = snakehead::repr(name).text();
-    return message.c_str();
-}
-
 snakehead::str Suit_str_(Suit self);
 inline std::string to_text(Suit c) { return ::snk::composed_names::Suit_str_(c).text(); }  // its __str__
 

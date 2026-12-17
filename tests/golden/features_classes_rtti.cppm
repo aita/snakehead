@@ -75,13 +75,6 @@ inline int enum_name_index_(Color, const snakehead::str& name)
     return -1;
 }
 
-[[gnu::noinline]] inline const char* enum_missing_name_(Color, const snakehead::str& name, int)
-{
-    static std::string message;
-    message = snakehead::repr(name).text();
-    return message.c_str();
-}
-
 inline std::string to_text(Color c) { return std::string("Color.") + enum_name_(c); }
 
 inline std::string repr_text(Color c)
@@ -142,13 +135,6 @@ inline int enum_name_index_(Level, const snakehead::str& name)
     return -1;
 }
 
-[[gnu::noinline]] inline const char* enum_missing_name_(Level, const snakehead::str& name, int)
-{
-    static std::string message;
-    message = snakehead::repr(name).text();
-    return message.c_str();
-}
-
 inline std::string to_text(Level c) { return snakehead::to_text(enum_value_(c)); }  // str() of an IntEnum member: its value
 
 inline std::string repr_text(Level c)
@@ -207,13 +193,6 @@ inline int enum_name_index_(Suit, const snakehead::str& name)
         if (name == enum_name_(c))
             return static_cast<int>(c);
     return -1;
-}
-
-[[gnu::noinline]] inline const char* enum_missing_name_(Suit, const snakehead::str& name, int)
-{
-    static std::string message;
-    message = snakehead::repr(name).text();
-    return message.c_str();
 }
 
 inline std::string to_text(Suit c) { return snakehead::to_text(enum_value_(c)); }  // str() of an StrEnum member: its value
@@ -300,13 +279,6 @@ inline std::int64_t enum_name_index_(Perm, const snakehead::str& name)
     if (name == "X")
         return 4;
     return -1;
-}
-
-[[gnu::noinline]] inline const char* enum_missing_name_(Perm, const snakehead::str& name, int)
-{
-    static std::string message;
-    message = snakehead::repr(name).text();
-    return message.c_str();
 }
 
 // combinations

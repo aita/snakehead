@@ -150,12 +150,17 @@ void none_again()
     SNK_CHECK(33);
     snakehead::fn<void()> clear = clear_closure_0{n};
     if (n->value != nullptr) {
-        snakehead::print(snakehead::not_none_attr(n->value, "v")->v);
+        // L40: print(n.v)
+        SNK_REQUIRE(snakehead::not_none_attr_ok(n->value, "v"), 40);
+        snakehead::print(snakehead::not_none(n->value)->v);
         clear();
         SNK_CHECK(41);
         snakehead::try_(
             [&] {
-                snakehead::print(snakehead::not_none_attr(n->value, "v")->v);
+                SNK_FRAME(void);
+                // L43: print(n.v)
+                SNK_REQUIRE(snakehead::not_none_attr_ok(n->value, "v"), 43);
+                snakehead::print(snakehead::not_none(n->value)->v);
             },
             snakehead::except<snakehead::AttributeError>([&](snakehead::AttributeError* e) {
                 snakehead::print("AttributeError:", snakehead::exception_str(e));
@@ -191,13 +196,17 @@ void subclass_again()
     SNK_CHECK(49);
     snakehead::fn<void()> clear = clear_closure_1{m};
     if (snakehead::is<Big>(m->value)) {
-        snakehead::print(snakehead::narrowed_as<Big, Node>(m->value, nullptr, "w", false)->w);
+        // L56: print(m.w)
+        SNK_REQUIRE((snakehead::narrowed_ok<Big, Node>(m->value, nullptr, "w", false)), 56);
+        snakehead::print(snakehead::narrowed_cast<Big, Node>(m->value)->w);
         clear();
         SNK_CHECK(57);
         snakehead::try_(
             [&] {
-                snakehead::print(snakehead::narrowed_as<Big,
-                                 Node>(m->value, nullptr, "w", false)->w);
+                SNK_FRAME(void);
+                // L59: print(m.w)
+                SNK_REQUIRE((snakehead::narrowed_ok<Big, Node>(m->value, nullptr, "w", false)), 59);
+                snakehead::print(snakehead::narrowed_cast<Big, Node>(m->value)->w);
             },
             snakehead::except<snakehead::AttributeError>([&](snakehead::AttributeError* e) {
                 snakehead::print("AttributeError:", snakehead::exception_str(e));
@@ -231,7 +240,9 @@ void union_again()
                                  snakehead::str>{std::in_place_index<0>, 3});
     snakehead::fn<void()> change = change_closure_2{u};
     if (u->value.index() == 0) {
-        snakehead::print(snakehead::narrowed_member<0>(u->value, nullptr, "int", "int|str") + 1);
+        // L72: print(u + 1)
+        SNK_REQUIRE(snakehead::holds_member<0>(u->value, nullptr, "int", "int|str"), 72);
+        snakehead::print(*std::get_if<0>(&u->value) + 1);
         change();
         SNK_CHECK(73);
     }
@@ -269,7 +280,10 @@ void loop_before_def()
             SNK_SAFEPOINT(81);
             snakehead::try_(
                 [&] {
-                    snakehead::print(snakehead::not_none_attr(n->value, "v")->v);
+                    SNK_FRAME(void);
+                    // L83: print(n.v)
+                    SNK_REQUIRE(snakehead::not_none_attr_ok(n->value, "v"), 83);
+                    snakehead::print(snakehead::not_none(n->value)->v);
                 },
                 snakehead::except<snakehead::AttributeError>([&](snakehead::AttributeError* e) {
                     snakehead::print("AttributeError:", snakehead::exception_str(e));
@@ -315,8 +329,11 @@ void loop_before_def_subclass()
             SNK_SAFEPOINT(97);
             snakehead::try_(
                 [&] {
-                    snakehead::print(snakehead::narrowed_as<Big,
-                                     Node>(m->value, nullptr, "w", false)->w);
+                    SNK_FRAME(void);
+                    // L99: print(m.w)
+                    SNK_REQUIRE((snakehead::narrowed_ok<Big, Node>(m->value, nullptr, "w", false)),
+                                99);
+                    snakehead::print(snakehead::narrowed_cast<Big, Node>(m->value)->w);
                 },
                 snakehead::except<snakehead::AttributeError>([&](snakehead::AttributeError* e) {
                     snakehead::print("AttributeError:", snakehead::exception_str(e));
@@ -366,19 +383,27 @@ void handler_before_def()
             SNK_FRAME(void);
             e->value = snakehead::shaded(e_value);
             if (snakehead::is<BigError>(e->value)) {
-                snakehead::print(snakehead::get_field(snakehead::narrowed_as<BigError,
-                                                      AppError>(e->value, nullptr, "w", false),
-                                                      &BigError::w, &BigError::fields_set_, 0,
-                                                      "w"));
+                // L114: print(e.w)
+                SNK_REQUIRE((snakehead::narrowed_ok<BigError, AppError>(e->value, nullptr, "w", false)),
+                            114);
+                BigError* value_1 = snakehead::narrowed_cast<BigError, AppError>(e->value);
+                SNK_REQUIRE(snakehead::field_set_ok(value_1, &BigError::fields_set_, 0, "w"), 114);
+                snakehead::print(snakehead::get_field(value_1, &BigError::w, &BigError::fields_set_,
+                                                      0, "w"));
                 snakehead::fn<void()> clear = clear_closure_5{e};
                 clear();
                 SNK_CHECK(120);
                 snakehead::try_(
                     [&] {
-                        snakehead::print(snakehead::get_field(snakehead::narrowed_as<BigError,
-                                                              AppError>(e->value, nullptr, "w", false),
-                                                              &BigError::w, &BigError::fields_set_,
-                                                              0, "w"));
+                        SNK_FRAME(void);
+                        // L124: print(e.w)
+                        SNK_REQUIRE((snakehead::narrowed_ok<BigError, AppError>(e->value, nullptr, "w", false)),
+                                    124);
+                        BigError* value_2 = snakehead::narrowed_cast<BigError, AppError>(e->value);
+                        SNK_REQUIRE(snakehead::field_set_ok(value_2, &BigError::fields_set_, 0, "w"),
+                                    124);
+                        snakehead::print(snakehead::get_field(value_2, &BigError::w,
+                                                              &BigError::fields_set_, 0, "w"));
                     },
                     snakehead::quiet(snakehead::except_as<snakehead::Exception, snakehead::AttributeError, snakehead::TypeError>([&](snakehead::Exception*) {
                         snakehead::print("caught");
@@ -431,9 +456,14 @@ void handler_loop_before_def()
                     SNK_SAFEPOINT(135);
                     snakehead::try_(
                         [&] {
-                            snakehead::print(snakehead::get_field(snakehead::narrowed_as<BigError,
-                                                                  AppError>(e->value, nullptr, "w", false),
-                                                                  &BigError::w,
+                            SNK_FRAME(void);
+                            // L137: print(e.w)
+                            SNK_REQUIRE((snakehead::narrowed_ok<BigError, AppError>(e->value, nullptr, "w", false)),
+                                        137);
+                            BigError* value_1 = snakehead::narrowed_cast<BigError, AppError>(e->value);
+                            SNK_REQUIRE(snakehead::field_set_ok(value_1, &BigError::fields_set_, 0, "w"),
+                                        137);
+                            snakehead::print(snakehead::get_field(value_1, &BigError::w,
                                                                   &BigError::fields_set_, 0, "w"));
                         },
                         snakehead::quiet(snakehead::except_as<snakehead::Exception, snakehead::AttributeError, snakehead::TypeError>([&](snakehead::Exception*) {

@@ -54,6 +54,14 @@ let rec has_raising_call (e : expr) =
    are statements before the operands: an operand with statements of its own already makes
    some, and one without is a temporary only when it is made of literals, which are pure,
    stable and cannot fail anyway. *)
+(* A u64 read as an int (Hir.Widen), which a comparison or a print takes as the u64 itself
+   (Lexpr.is_u64_read, u64_unread). *)
+let u64_read (x : expr) = match x.e with Widen { ty = TFixed U64; _ } -> true | _ -> false
+let u64_unread (x : expr) = match x.e with Widen ({ ty = TFixed U64; _ } as y) -> y | _ -> x
+
+(* A HasField that needs no test: True, left out of the C++ (Lexpr.static_true) *)
+let static_true (x : expr) = match x.e with HasField (y, f, false) -> has_field_static y f | _ -> false
+
 let rec seq_needs_pre (xs : expr list) =
   List.exists needs_pre xs
   || begin
@@ -111,6 +119,14 @@ and store_needs_pre k (x : expr) =
 and needs_pre (x : expr) =
   match x.e with
   | Comp _ -> true
+  (* a u64 compared or printed is the u64 itself, not read as an int (Lexpr) *)
+  | Compare (_, a, b) when u64_read a || u64_read b -> seq_needs_pre [ u64_unread a; u64_unread b ]
+  | Call ((Builtin { bk = Print _ | StrOf | ReprOf; _ } as callee), args, order) when List.exists u64_read args ->
+    needs_pre { x with e = Call (callee, List.map u64_unread args, order) }
+  | ToFloat ({ e = Widen ({ ty = TFixed U64; _ } as y); _ }) -> needs_pre y   (* the u64 itself, rounded once *)
+  | Index (({ ty = TDict _; _ } as l), ({ e = Widen ({ ty = TFixed U64; _ } as m); ty = TInt; _ })) ->
+    seq_needs_pre [ l; m ]   (* d[m]: looked up by the u64's value (Lexpr.u64_key) *)
+  | _ when Effects.op_tested x -> true   (* tested where it is (Lexpr.tested_read) *)
   | Int _ | Float _ | Bool _ | Str _ | Bytes _ | None_ | Local _ | Const _ | Self | EnumMember _ | FuncRef _ | GenericRef _ | Closure _
   | TypeRef _ -> false
   | InstanceOf (a, _) | NarrowedAs (a, _, _, _) | TypeOf a | HasField (a, _, _) -> needs_pre a
@@ -132,7 +148,8 @@ and needs_pre (x : expr) =
     (* the middle operands, read twice, become temporaries unless they are stable *)
     let middles = match List.rev (List.tl xs) with _ :: m -> m | [] -> [] in
     List.exists needs_pre xs || List.exists (fun m -> not (stable m)) middles
-  | And xs | Or xs -> List.exists needs_pre xs
+  | And xs | Or xs -> List.exists needs_pre (List.filter (fun y -> not (static_true y)) xs)   (* Lexpr: left out *)
+  | IfExp (c, a, _) when static_true c -> needs_pre a
   | IfExp (c, a, b) -> needs_pre c || needs_pre a || needs_pre b
   | ListLit xs | TupleLit xs -> seq_needs_pre xs
   | Pack items -> seq_needs_pre (List.map fst items)

@@ -1,9 +1,9 @@
 snakehead-sourcemap 1
 file enums.cppm enums.py
 0 143 main()
-372 72 class Order:
-392 78 class Tile:
-401 83 class Unit:
+337 72 class Order:
+357 78 class Tile:
+366 83 class Unit:
 file enums.impl.cpp enums.py
 0 143 main()
 g 32
@@ -57,32 +57,32 @@ f 138 144 104 describe
 205 127 t = Tile(2, Mode.SAFE)
 206 128 print(t.x, t.kind, t.kind is Mode.SAFE)
 208 129 print(str(State.WALKING), State(10), Mode("safe"))
-220 130 print(Level.MID, repr(Level.MID), Level.HIGH + 1, Level.LOW == len("a"), Level.MID < Level.HIGH, weight(Level.HIGH))
-229 131 print(Level.MID.doubled(), Level.HIGH.above(Level.LOW), Level.LOW.above(Level.MID), f"{Level.HIGH}-{Level.MID:03d}")
-238 132 print(Color.RED, repr(Color.GREEN), Color.RED.value, Color.GREEN == "G".lower(), Color.RED + "dish", greet(Color.GREEN))
-247 133 print(Color.RED.shout(), Color.GREEN.upper(), len(Color.RED), f"[{Color.RED}]")
-252 134 d = Dir.WEST
-254 135 print(d.turned(), d.opposite(), d.label(), Dir.NORTH.label("go"), d.turned().label(prefix="back"))
-267 136 name = "SOUTH" if len(sys.argv) > 0 else "NORTH"
-269 137 print(Dir["EAST"], Dir[name], Level["HIGH"].value, Color[name.replace("SOUTH", "GREEN")])
-282 138 print(-Level.HIGH, +Level.MID, ~Level.LOW, abs(Level.LOW), -Level.MID * 2)
-286 139 print(State(len(sys.argv) + 2))
-f 148 292 108 main
-295 29 def doubled(self) -> int:
-300 30 return self * 2
-f 296 301 29 Level_doubled
-304 32 def above(self, other: "Level") -> bool:
-309 33 return self > other
-f 305 310 32 Level_above
-313 40 def shout(self) -> str:
-318 41 return self.upper() + "!"
-f 314 319 40 Color_shout
-322 50 def turned(self) -> "Dir":
-328 51 return Dir((self.value + 1) % 4)
-f 323 334 50 Dir_turned
-337 53 def opposite(self) -> "Dir":
-343 54 return self.turned().turned()
-f 338 348 53 Dir_opposite
-351 56 def label(self, prefix: str = "to") -> str:
-356 57 return f"{prefix} {self.name.lower()}"
-f 352 357 56 Dir_label
+222 130 print(Level.MID, repr(Level.MID), Level.HIGH + 1, Level.LOW == len("a"), Level.MID < Level.HIGH, weight(Level.HIGH))
+231 131 print(Level.MID.doubled(), Level.HIGH.above(Level.LOW), Level.LOW.above(Level.MID), f"{Level.HIGH}-{Level.MID:03d}")
+240 132 print(Color.RED, repr(Color.GREEN), Color.RED.value, Color.GREEN == "G".lower(), Color.RED + "dish", greet(Color.GREEN))
+249 133 print(Color.RED.shout(), Color.GREEN.upper(), len(Color.RED), f"[{Color.RED}]")
+254 134 d = Dir.WEST
+256 135 print(d.turned(), d.opposite(), d.label(), Dir.NORTH.label("go"), d.turned().label(prefix="back"))
+269 136 name = "SOUTH" if len(sys.argv) > 0 else "NORTH"
+271 137 print(Dir["EAST"], Dir[name], Level["HIGH"].value, Color[name.replace("SOUTH", "GREEN")])
+286 138 print(-Level.HIGH, +Level.MID, ~Level.LOW, abs(Level.LOW), -Level.MID * 2)
+290 139 print(State(len(sys.argv) + 2))
+f 148 298 108 main
+301 29 def doubled(self) -> int:
+306 30 return self * 2
+f 302 307 29 Level_doubled
+310 32 def above(self, other: "Level") -> bool:
+315 33 return self > other
+f 311 316 32 Level_above
+319 40 def shout(self) -> str:
+324 41 return self.upper() + "!"
+f 320 325 40 Color_shout
+328 50 def turned(self) -> "Dir":
+334 51 return Dir((self.value + 1) % 4)
+f 329 341 50 Dir_turned
+344 53 def opposite(self) -> "Dir":
+350 54 return self.turned().turned()
+f 345 355 53 Dir_opposite
+358 56 def label(self, prefix: str = "to") -> str:
+363 57 return f"{prefix} {self.name.lower()}"
+f 359 364 56 Dir_label

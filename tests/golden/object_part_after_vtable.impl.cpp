@@ -319,10 +319,15 @@ void main()
     snakehead::Int total = 0;
     for (Labelled* p : kept) {
         SNK_SAFEPOINT(77);
-        total += true && !snakehead::is<Skipping>(p) ? snakehead::get_field_d(p, &Point::x,
-                                                                              &Point::fields_set_,
-                                                                              0, 1,
-                                                                              "x") : snakehead::Int(0);
+        // L78: total += p.x if isinstance(p, Labelled) and not isinstance(p, Skipping) else 0
+        snakehead::Int value_2;
+        if (true && !snakehead::is<Skipping>(p)) {
+            SNK_REQUIRE(snakehead::field_readable_ok(p, &Point::fields_set_, 0, 1, "x"), 78);
+            value_2 = snakehead::get_field_d(p, &Point::x, &Point::fields_set_, 0, 1, "x");
+        } else {
+            value_2 = snakehead::Int(0);
+        }
+        total += value_2;
     }
     snakehead::print(total);
 }

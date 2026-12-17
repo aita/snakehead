@@ -95,8 +95,9 @@ void fault_stage(const char* text, std::size_t size);
 // The same with the exception's args made by the caller (a ListObject<Any>, the tuple): the staged
 // text is still the report's message. dict.hpp's fault_key passes (key,).
 [[noreturn]] SNAKEHEAD_COLD void fault_staged_args(FaultKind kind, Object* args);
-// A TypedDict's key it does not have (core.hpp's key_check, del_key): KeyError(key), as CPython's.
-[[noreturn]] SNAKEHEAD_COLD void fault_missing_key(const char* key);
+// A TypedDict's key it does not have (core.hpp's key_check, del_key): KeyError(key), as CPython's,
+// raised (pending).
+SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_missing_key(const char* key);
 // The same fault again with its own object (null: one is made), as Job::result() passes on a
 // job's fault: the object keeps its args, and its __context__ is set as a raise sets it.
 [[noreturn]] SNAKEHEAD_COLD void fault_again(FaultKind kind, const char* text, std::size_t size, BaseException* e,
@@ -129,6 +130,7 @@ template <class Build>
 // result out of range (OverflowError, CPython's errno form, as fault_float_range's).
 SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_zero_division();
 SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_kind(FaultKind kind, const char* text);
+SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_kind(FaultKind kind, const char* text, std::size_t size);
 SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_float_range();
 [[noreturn]] void refault();   // go on outward after a cleanup
 namespace detail {

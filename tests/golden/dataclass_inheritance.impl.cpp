@@ -531,6 +531,8 @@ void main()
     Custom* c = snakehead::init(custom_obj.make(), "cu", 7);
     SNK_CHECK(106);
     // L107: print(c, c.depth, c.describe())
+    // L107: print(c, c.depth, c.describe())
+    SNK_REQUIRE(snakehead::field_set_ok(c, &Custom::fields_set_, 0, "depth"), 107);
     snakehead::Int snk_h_print_arg1_107_4 = snakehead::get_field(c, &Custom::depth,
                                                                  &Custom::fields_set_, 0, "depth");
     snakehead::str snk_h_print_arg2_107_4 = c->describe();

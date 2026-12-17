@@ -1249,15 +1249,9 @@ void fault_staged_args(FaultKind kind, Object* args)
     fault_at_sized(kind, staged_text.data(), staged_text.size(), SNAKEHEAD_RETURN_ADDRESS(), true, args);
 }
 
-void fault_missing_key(const char* key)
+void raise_missing_key(const char* key)
 {
-    Object* args;
-    {   // the key and its repr, destroyed before the fault's longjmp (5.2 I1)
-        const str k{std::string_view(key)};
-        staged_text = repr_text(k);
-        args = key_args(k);
-    }
-    fault_at_sized(FaultKind::KeyError, staged_text.data(), staged_text.size(), SNAKEHEAD_RETURN_ADDRESS(), true, args);
+    raise_key_error(box(str{std::string_view(key)}));
 }
 
 void fault_again(FaultKind kind, const char* text, std::size_t size, BaseException* e, bool uncatchable)
@@ -1356,69 +1350,74 @@ void fault_store_index(std::int64_t, std::int64_t)
 }
 
 // located at the caller (narrowed_as and attr_as are inlined into the generated function)
-void detail::narrowed_type_fault(NarrowForm form, const char* name, const char* expected, const char* names, std::size_t index,
+namespace {
+std::string narrowed_type_text(detail::NarrowForm form, const char* name, const char* expected, const char* names, std::size_t index,
+                               const char* object_name)
+{
+    std::string got;
+    if (object_name != nullptr) {
+        got = object_name;
+    } else if (names != nullptr) {
+        // the index-th of "int|str|NoneType"
+        const char* p = names;
+        for (std::size_t i = 0; i < index && *p != '\0'; ++p)
+            if (*p == '|')
+                ++i;
+        const char* end = std::strchr(p, '|');
+        got.assign(p, end != nullptr ? static_cast<std::size_t>(end - p) : std::strlen(p));
+    } else {
+        got = "another type";
+    }
+    std::string message;
+    if (form == detail::NarrowForm::overload) {
+        message = name;
+        message += "() returned ";
+        message += got == "NoneType" ? "None" : got;   // a value, not its type
+        message += ", but the overload chosen for this call gives ";
+        message += expected;
+    } else {
+        if (name != nullptr) {
+            message = name;
+            message += ": ";
+        }
+        message += "expected ";
+        message += expected;
+        message += ", got ";
+        message += got;
+    }
+    return message;
+}
+
+std::string no_attribute_text(const Object* o, const char* attr)
+{
+    std::string message = "'";
+    message += type_name(o);
+    message += "' object has no attribute '";
+    message += attr;
+    message += "'";
+    return message;
+}
+}  // namespace
+
+void detail::raise_narrowed_type(NarrowForm form, const char* name, const char* expected, const char* names, std::size_t index,
                                  const char* object_name)
 {
-    {   // destroyed before the fault's longjmp, which skips no destructor (4.3)
-        std::string got;
-        if (object_name != nullptr) {
-            got = object_name;
-        } else if (names != nullptr) {
-            // the index-th of "int|str|NoneType"
-            const char* p = names;
-            for (std::size_t i = 0; i < index && *p != '\0'; ++p)
-                if (*p == '|')
-                    ++i;
-            const char* end = std::strchr(p, '|');
-            got.assign(p, end != nullptr ? static_cast<std::size_t>(end - p) : std::strlen(p));
-        } else {
-            got = "another type";
-        }
-        std::string message;
-        if (form == NarrowForm::overload) {
-            message = name;
-            message += "() returned ";
-            message += got == "NoneType" ? "None" : got;   // a value, not its type
-            message += ", but the overload chosen for this call gives ";
-            message += expected;
-        } else {
-            if (name != nullptr) {
-                message = name;
-                message += ": ";
-            }
-            message += "expected ";
-            message += expected;
-            message += ", got ";
-            message += got;
-        }
-        staged_text.assign(message);
-    }
-    fault_at(FaultKind::TypeError, staged_text.c_str(), SNAKEHEAD_RETURN_ADDRESS(), true);
+    const std::string text = narrowed_type_text(form, name, expected, names, index, object_name);
+    raise_kind(FaultKind::TypeError, text.data(), text.size());
 }
 
-void detail::none_store_fault(const char* attr)
+void detail::raise_no_attribute(const Object* o, const char* attr)
 {
-    {   // destroyed before the fault's longjmp, which skips no destructor (4.3)
-        std::string message = "'NoneType' object has no attribute '";
-        message += attr;
-        message += "' and no __dict__ for setting new attributes";
-        staged_text.assign(message);
-    }
-    fault_at(FaultKind::AttributeError, staged_text.c_str(), SNAKEHEAD_RETURN_ADDRESS(), true);
+    const std::string text = no_attribute_text(o, attr);
+    raise_kind(FaultKind::AttributeError, text.data(), text.size());
 }
 
-void detail::narrowed_fault(const Object* o, const Descriptor* to, const char* attr)
+void detail::raise_none_store(const char* attr)
 {
-    (void)to;
-    {   // destroyed before the fault's longjmp, which skips no destructor (4.3)
-        std::string message = "'";
-        message += type_name(o);
-        message += "' object has no attribute '";
-        message += attr;
-        message += "'";
-        staged_text.assign(message);
-    }
-    fault_at_sized(FaultKind::AttributeError, staged_text.data(), staged_text.size(), SNAKEHEAD_RETURN_ADDRESS(), true);
+    std::string text = "'NoneType' object has no attribute '";
+    text += attr;
+    text += "' and no __dict__ for setting new attributes";
+    raise_kind(FaultKind::AttributeError, text.data(), text.size());
 }
 
 // The return address where the program's own code called the generated method calling

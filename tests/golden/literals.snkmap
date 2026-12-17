@@ -1,7 +1,7 @@
 snakehead-sourcemap 1
 file literals.cppm literals.py
 0 103 main()
-94 68 class Job:
+87 68 class Job:
 file literals.impl.cpp literals.py
 0 103 main()
 g 31

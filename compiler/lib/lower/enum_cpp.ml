@@ -82,13 +82,6 @@ let rec lower_enum src (en : enum_) : C.decl list =
     @ [
     "    return -1;";
     "}";
-    "";
-    Printf.sprintf "[[gnu::noinline]] inline const char* enum_missing_name_(%s, const snakehead::str& name, int)" n;
-    "{";
-    "    static std::string message;";
-    "    message = snakehead::repr(name).text();";
-    "    return message.c_str();";
-    "}";
     "" ]
     @ dunder_protos en
     @ [
@@ -212,13 +205,6 @@ and lower_flag src (en : enum_) : C.decl list =
       (List.mapi (fun k (m, _) -> (m, value k)) en.members @ List.map (fun (a, k) -> (a, value k)) en.ealiases)
     @ [
     "    return -1;";
-    "}";
-    "";
-    Printf.sprintf "[[gnu::noinline]] inline const char* enum_missing_name_(%s, const snakehead::str& name, int)" n;
-    "{";
-    "    static std::string message;";
-    "    message = snakehead::repr(name).text();";
-    "    return message.c_str();";
     "}";
     "";
     "// combinations" ]

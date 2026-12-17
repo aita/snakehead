@@ -56,7 +56,11 @@ snakehead::Int total(Counter* c)
     static constexpr snakehead::Function fn_{"total", "fixed_u64.py", 15};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    return snakehead::Int(snakehead::widen_u64(c->hits)) + snakehead::widen_u64(c->misses);
+    // L16: return int(c.hits) + int(c.misses)
+    SNK_REQUIRE(snakehead::fits_int(c->hits), 16);
+    std::int64_t tmp_1 = static_cast<std::int64_t>(c->hits);
+    SNK_REQUIRE(snakehead::fits_int(c->misses), 16);
+    return snakehead::Int(tmp_1) + static_cast<std::int64_t>(c->misses);
 }
 
 // L19: def bump(c: Counter, n: int) -> None:

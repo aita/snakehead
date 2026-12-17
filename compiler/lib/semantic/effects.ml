@@ -326,6 +326,7 @@ let runtime_raises (call : bcpp) =
   | "snakehead::exception_code" -> [ type_error ]   (* a code int | str | None cannot hold *)
   | "snakehead::delitem_u64" -> [ key_error ]
   | "snakehead::key_check" | "snakehead::del_key" -> [ key_error; value_error ]   (* a nan key *)
+  | "snakehead::free_var" -> [ name_error ]   (* a closure's read of a local not assigned yet *)
   | "pop" | "erase" -> [ index_error; key_error; value_error ]   (* a nan key *)
   | "remove" -> [ value_error; key_error ]
   | "contains" | "extend" -> [ value_error; type_error ]
@@ -539,6 +540,21 @@ let arith_tested (e : expr) =
     let _, n, _ = Option.get (Types.masked_shift e a b) in
     (match Types.const_value n with Some c -> Int64.compare c 0L < 0 | None -> true)
   | Arith ((Syntax.Ast.Div | FloorDiv | Mod | Pow | LShift | RShift) as op, a, b) -> arith_raises op a.ty (Some b) <> []
+  | _ -> false
+
+(* An operation whose failure the lowering tests where it is, before its value is read
+   (SNK_REQUIRE): arith_tested's, a u64 read as an int, a field read again after a narrowing (a
+   union's member, a union narrowed, not None, a subclass), an overload's result, a field read
+   that may find it unset. Lexpr.tested_read and Cpp_shape.needs_pre both read it. *)
+let op_tested (e : expr) =
+  arith_tested e
+  ||
+  match e.e with
+  | Widen { ty = TFixed U64; _ } -> true
+  | UnionGet ({ e = Field _ | Local { boxed = true; _ }; _ }, _) -> true
+  | UnionCast { e = Field _ | Local { boxed = true; _ } | Call (Func _, _, _); _ } -> true
+  | NotNone _ | NarrowedAs _ -> true
+  | Field (o, _, f) -> checked o f
   | _ -> false
 
 (* What an expression's own operation raises (not its operands'): the classes of the runtime's

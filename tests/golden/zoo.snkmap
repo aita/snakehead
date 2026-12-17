@@ -54,13 +54,13 @@ f 106 119 26 total_area
 139 39 return best
 f 124 140 33 spread
 file inventory.cppm inventory.py
-160 25 class StockError(Exception):
-168 29 class Stock:
-185 41 def counts(stocks: list[Stock]) -> Iterator[int]:
-212 46 def guarded(stocks: list[Stock]) -> Iterator[int]:
-251 55 def pick[T](xs: list[T], i: int) -> T:
-257 56 return xs[i % len(xs)]
-f 252 260 55 pick
+146 25 class StockError(Exception):
+154 29 class Stock:
+171 41 def counts(stocks: list[Stock]) -> Iterator[int]:
+198 46 def guarded(stocks: list[Stock]) -> Iterator[int]:
+237 55 def pick[T](xs: list[T], i: int) -> T:
+243 56 return xs[i % len(xs)]
+f 238 246 55 pick
 file inventory.impl.cpp inventory.py
 37 30 def __init__(self, kind: Kind, count: int) -> None:
 42 31 self.kind = kind
@@ -132,23 +132,23 @@ f 191 210 34 take_all
 264 53 left = [c for c in inventory.counts(stocks)]
 274 54 print(take_all(stocks, 2), left)
 278 55 print(Kind.FOOD.label(), Kind(2), inventory.Priority.HIGH + 1, Priority.LOW < Priority.HIGH)
-289 56 print(inventory.pick([10, 20, 30], 4), inventory.pick(["a", "b"], 3), LIMIT, inventory.LIMIT)
-297 57 print(capped(9), capped(2))
-303 58 for c in inventory.guarded(stocks):
-309 59 print("first", c)
-310 60 break
-l 305 313
-l 314 316
-317 58 for c in inventory.guarded(stocks):
-318 61 seen = [c for c in inventory.guarded(stocks)]
-l 322 329
-l 330 332
-335 62 print(sum(seen))
-336 63 for c in guarded(stocks):
-342 64 print("wrapped", c)
-343 65 break
-l 338 346
-l 347 349
-350 63 for c in guarded(stocks):
-352 66 inventory.Stock(Kind.TOY, 0).take(1)
-f 214 357 44 main
+290 56 print(inventory.pick([10, 20, 30], 4), inventory.pick(["a", "b"], 3), LIMIT, inventory.LIMIT)
+298 57 print(capped(9), capped(2))
+304 58 for c in inventory.guarded(stocks):
+310 59 print("first", c)
+311 60 break
+l 306 314
+l 315 317
+318 58 for c in inventory.guarded(stocks):
+319 61 seen = [c for c in inventory.guarded(stocks)]
+l 323 330
+l 331 333
+336 62 print(sum(seen))
+337 63 for c in guarded(stocks):
+343 64 print("wrapped", c)
+344 65 break
+l 339 347
+l 348 350
+351 63 for c in guarded(stocks):
+353 66 inventory.Stock(Kind.TOY, 0).take(1)
+f 214 358 44 main

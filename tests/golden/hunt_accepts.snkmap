@@ -1,13 +1,13 @@
 snakehead-sourcemap 1
 file hunt_accepts.cppm hunt_accepts.py
-94 11 class Shape:
-105 16 class Square(Shape):
-116 21 class Circle(Shape):
-152 61 def get(i: int = i) -> int:
-159 63 fs.append(get)
-171 70 late.append(lambda: n * 10)
-178 80 g: Callable[[], int] = scaled
-186 81 h: Callable[[int], int] = add
+87 11 class Shape:
+98 16 class Square(Shape):
+109 21 class Circle(Shape):
+145 61 def get(i: int = i) -> int:
+152 63 fs.append(get)
+164 70 late.append(lambda: n * 10)
+171 80 g: Callable[[], int] = scaled
+179 81 h: Callable[[int], int] = add
 file hunt_accepts.impl.cpp hunt_accepts.py
 27 12 def area(self) -> float:
 32 13 return 0.0

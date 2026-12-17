@@ -1,9 +1,9 @@
 snakehead-sourcemap 1
 file name_spellings.cppm name_spellings.py
 0 115 main()
-110 83 class _Shape:
-138 90 def _corners(self) -> Iterator[int]:
-168 49 def inner() -> int:
+103 83 class _Shape:
+131 90 def _corners(self) -> Iterator[int]:
+161 49 def inner() -> int:
 file name_spellings.impl.cpp name_spellings.py
 0 115 main()
 g 35
@@ -76,11 +76,11 @@ f 270 286 67 escapes
 294 101 s = _Shape(4, 3)
 296 102 print(s, s._area(), [k for k in s._corners()], type(s).__name__)
 313 103 print(_Color.GREEN, _Color(1) is _Color.GREEN, [c.name for c in _Color])
-f 290 325 100 classes
-328 106 def main() -> None:
-333 107 pairs()
-335 108 nested()
-338 109 print(params(1, 2), _OFFSET, OFFSET_, _Foo(), Foo_())
-345 110 escapes()
-347 111 classes()
-f 329 349 106 main
+f 290 326 100 classes
+329 106 def main() -> None:
+334 107 pairs()
+336 108 nested()
+339 109 print(params(1, 2), _OFFSET, OFFSET_, _Foo(), Foo_())
+346 110 escapes()
+348 111 classes()
+f 330 350 106 main

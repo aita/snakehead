@@ -46,8 +46,8 @@ f 226 240 51 names
 310 75 print(sum((sh.area() for sh in shapes), 0.0))
 319 76 total = 0
 320 77 for p in kept:
-322 78 total += p.x if isinstance(p, Labelled) and not isinstance(p, Skipping) else 0
-327 79 print(total)
-f 244 328 58 main
-331 82 main()
-f 332 338 1 <module>
+323 78 total += p.x if isinstance(p, Labelled) and not isinstance(p, Skipping) else 0
+332 79 print(total)
+f 244 333 58 main
+336 82 main()
+f 337 343 1 <module>

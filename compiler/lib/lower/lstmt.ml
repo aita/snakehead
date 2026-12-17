@@ -175,9 +175,15 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
     let pre, co, ko = lexpr_k fx sx obj in
     (* a target written as `t = t op v` names its object twice: evaluate it once *)
     let pre', co = if aug_twice op target_h x then once fx obj ko co else ([], co) in
+    (* a field that may be unset: tested first (Lexpr.field_test), its object read again *)
+    let pre', co, test =
+      if not (Semantic.Effects.checked obj f) then (pre', co, [])
+      else
+        let pre'', co = if rereadable co then ([], co) else once fx obj ko co in
+        (pre' @ pre'', co, [ require_stmt fx sx (field_test co obj f) ]) in
     (* a field some class gives a class default: read (the default where it is not set), then
        recorded as set (snakehead::touch_field) *)
-    aug fx sx s (field_cpp ~update:true fx co obj f) target_h op x (pre @ pre') split
+    aug fx sx s (field_cpp ~update:true fx co obj f) target_h op x (pre @ pre' @ test) split
   | AugIndex (l, i, op, x) ->
     let target_h = mk (Index (l, i)) x.ty s.sloc in
     let key = u64_key l i in

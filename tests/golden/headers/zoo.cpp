@@ -273,8 +273,9 @@ void main()
     SNK_CHECK(55);
     int member_1 = enum_index_(::snk::inventory::Kind{}, 2);
     if (member_1 < 0) {
-        snakehead::fault(snakehead::FaultKind::ValueError,
-                         enum_missing_(::snk::inventory::Kind{}, 2, 55));
+        snakehead::raise_kind(snakehead::FaultKind::ValueError,
+                              enum_missing_(::snk::inventory::Kind{}, 2, 55));
+        SNK_CHECK(55);
     }
     snakehead::print(Kind_label_1, static_cast<::snk::inventory::Kind>(member_1),
                      enum_value_(::snk::inventory::Priority::HIGH) + 1,

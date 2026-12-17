@@ -205,15 +205,15 @@ void main()
     snakehead::set<snakehead::Int> mods = snk_h_comp_49_11;
     snakehead::print(squares_of, initials.sorted(), nested, snakehead::len(mods));
     if (!(snakehead::len(words) == 3)) {
-        snakehead::assertion_fault(snakehead::str("three words"));
+        snakehead::raise_assertion(snakehead::str("three words"));
         SNK_CHECK(51);
     }
     if (!(x > 0)) {
-        snakehead::fault(snakehead::FaultKind::AssertionError, snakehead::assertion_text(52));
+        snakehead::raise_kind(snakehead::FaultKind::AssertionError, "");
         SNK_CHECK(52);
     }
     if (!(snakehead::len(snakehead::sys::argv) > 5)) {
-        snakehead::assertion_fault(snakehead::str("needs " + snakehead::to_str(snakehead::Int(5)) + " arguments"));
+        snakehead::raise_assertion(snakehead::str("needs " + snakehead::to_str(snakehead::Int(5)) + " arguments"));
         SNK_CHECK(53);
     }
 }

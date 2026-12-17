@@ -555,7 +555,8 @@ void main()
     Color snk_u_2 = Color::BLUE;
     int member_1 = enum_index_(Color{}, 2);
     if (member_1 < 0) {
-        snakehead::fault(snakehead::FaultKind::ValueError, enum_missing_(Color{}, 2, 142));
+        snakehead::raise_kind(snakehead::FaultKind::ValueError, enum_missing_(Color{}, 2, 142));
+        SNK_CHECK(142);
     }
     snakehead::print(snk_u_1, snk_u_2, static_cast<Color>(member_1),
                      snakehead::str(enum_name_(Color::RED)), enum_value_(Color::RED), 3);

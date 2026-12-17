@@ -73,13 +73,6 @@ inline int enum_name_index_(Level, const snakehead::str& name)
     return -1;
 }
 
-[[gnu::noinline]] inline const char* enum_missing_name_(Level, const snakehead::str& name, int)
-{
-    static std::string message;
-    message = snakehead::repr(name).text();
-    return message.c_str();
-}
-
 inline std::string to_text(Level c) { return snakehead::to_text(enum_value_(c)); }  // str() of an IntEnum member: its value
 
 inline std::string repr_text(Level c)
@@ -138,13 +131,6 @@ inline int enum_name_index_(State, const snakehead::str& name)
         if (name == enum_name_(c))
             return static_cast<int>(c);
     return -1;
-}
-
-[[gnu::noinline]] inline const char* enum_missing_name_(State, const snakehead::str& name, int)
-{
-    static std::string message;
-    message = snakehead::repr(name).text();
-    return message.c_str();
 }
 
 inline std::string to_text(State c) { return std::string("State.") + enum_name_(c); }

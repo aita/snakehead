@@ -901,6 +901,8 @@ template <HasF100_protocol HasF100_x> snakehead::Int f100_of(HasF100_x x)
     static constexpr snakehead::Function fn_{"f100_of", "super_init_skipped_wide.py", 244};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
+    // L245: return x.f100
+    SNK_REQUIRE(snakehead::proto_ready(HasF100_f100_(x), "f100"), 245);
     return snakehead::proto_get(HasF100_f100_(x), "f100");
 }
 
