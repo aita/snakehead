@@ -118,6 +118,8 @@ python tests/parser/diff_test.py                    # every corpus file: same tr
 python tests/parser/diff_test.py --allow-reject DIR # any directory: rejected, or the same tree
 python tests/parser/diff_test.py --stdlib          # the running CPython's standard library (its test suite included, no
                                                     # site-packages): rejected, or the same tree (about 2 minutes)
+python tests/runtime_test.py [--sanitize]           # the runtime's own C++ tests (tests/runtime); int_big.cpp: snakehead::bigint
+                                                    # against CPython's results (int_big_cases.txt; int_big_cases.py writes it)
 python tests/spdx_test.py [--fix]                   # each source file of Snakehead's own starts with its SPDX licence line
                                                     # (MIT; MIT AND PSF-2.0 for what THIRD-PARTY-NOTICES lists as from CPython)
 python tests/parser/reject_test.py [--count N] [--seed S]  # mutants of the test inputs (tokens and lines deleted, doubled,

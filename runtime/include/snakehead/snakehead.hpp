@@ -5,6 +5,7 @@
 #include "builtins.hpp"
 #include "bytes.hpp"
 #include "any.hpp"
+#include "bigint.hpp"
 #include "core.hpp"
 #include "dict.hpp"
 #include "ffi.hpp"

@@ -11,8 +11,11 @@ this note and its tasks I1, I2, I4 and C9 come after that release. Below, "today
 predates that: `Int` then checked for overflow and faulted.
 
 A design note, not a description of what is built. Built so far: I0 (the comparisons of `Int`
-with a C++ integer, `int.hpp`) and I3 (`compiler/lib/syntax/bigint.ml`, our own module, not
-zarith: point 12); nothing else of it is implemented. It is task P2,
+with a C++ integer, `int.hpp`), I3 (`compiler/lib/syntax/bigint.ml`, our own module, not
+zarith: point 12) and I1 (`runtime/include/snakehead/bigint.hpp`, `runtime/src/bigint.cpp`,
+adapted from CPython's `longobject.c`; nothing calls it yet). Nothing else of it is implemented.
+Decided since: big integers can be turned off by a build option ("Turning big integers off"
+below; SPEC.md 3.3). It is task P2,
 for decision 3 ("Integers") as SPEC.md section 3.3 has it (read at
 68cfb0b9), with 4.3 (its table's rows 1 to 4, the memory rule), 4.5 (`@noalloc`) and 5. The
 tasks I1, I2, C9 and I4 follow it; "What each task takes" at the end says how. An
@@ -1127,6 +1130,20 @@ point 18 leaves it open.
   quadratic algorithms are enough there; multiplication and division are not bounded. Tested
   against CPython 3.14 with generated cases: bools, the boundaries of the small range, the
   results that equal an operand (`a + 0`, `a * 1`, `abs`, `a << 0`: a new object each time).
+  **Built** (`runtime/include/snakehead/bigint.hpp`, `runtime/src/bigint.cpp`; tested by
+  `tests/runtime/int_big.cpp` against 27,453 results CPython wrote, `int_big_cases.py`). The
+  algorithms are CPython 3.14's `longobject.c`, ported to C++ (THIRD-PARTY-NOTICES lists
+  them): 30-bit digits, Karatsuba above 70 digits, Knuth's division, CPython's hash, correctly
+  rounded `float()` and `/`, the 4300-digit checks with CPython's texts, `pow` with a
+  modulus and the inverse. The object is `bigint::Big`: the collector's header, `capacity`, a
+  signed digit count, the digits; the functions take and return words (`std::int64_t`), and
+  the ones that raise use the returning form (E1 was merged). Not in it: `from_i128` and
+  `to_i128` (they wait for C9b's `snakehead::i128`), `own` (section 7), interrupt checks
+  inside long operations (CPython's SIGCHECK), CPython's sub-quadratic decimal conversion
+  (the 4300 digits bound it) and its windowed `pow`; the string syntax (sign, prefix,
+  underscores, spaces) stays the callers' (`str.cpp`), which hand `from_digits` the digits. Its
+  speed is not measured yet: a result is computed into a `std::vector` and then copied into
+  its `Big`.
 - **I2** (`ranges.ml`, `snakehead check --ranges`, `compiler/bin/main.ml` for the flag; after I3): section
   2 as written, with exact bounds. The prototype's `ranges.ml` is its starting point; what it
   lacks: exact integers (it uses doubles), 2.7's "held as a machine integer", the conversion
@@ -1179,8 +1196,8 @@ point 18 leaves it open.
 | R1 converts `Int`'s raising operators | before C9a (R1 is in track C) | C9a rewrites converted code once; I1's sites join R1's list unless E1 is merged first |
 
 ```
-done: I0   I3
-now:  I1, without `own` (after this note is accepted)   I2 (I3 is there)
+done: I0   I3   I1 (without `own`)
+now:  I2 (I3 is there)
       I3 ─ I2
 C9a after I1, I2, V1, K5 and the end of track C (R1, R2 included)
 C9a ─ C9c ─ C9b ─ I4
@@ -1202,6 +1219,28 @@ the runtime, the trace, the containers' trait, the conversions, the `range()` lo
 claim's rule. That is the part that must land whole. **C9c** (M, after C9a): `hir.ml`'s exact
 literals, constant folding of any size, big constants in the program's data (and on the heap
 for reloadable modules), the debugger views. It needs I3; C9a then needs I3 only through I2.
+
+## Turning big integers off
+
+Decided after this note (SPEC.md 3.3): a build option keeps Snakehead 0.1's `int`, 64 bits that
+wrap, for a program that wants no tag test and no allocation in its integer arithmetic. Its
+name is proposed (`--no-bigint`, and the same key in the project file). What it means for the
+tasks:
+
+- **The runtime** chooses `Int` by a macro (`SNAKEHEAD_BIGINT`, 1 by default): 1 is the word
+  of section 1 with I1 behind its slow paths, 0 is today's `Int`, unchanged. `bigint.hpp` and
+  `bigint.cpp` build either way (I1 does not read the macro), so the runtime's sources stay one
+  list; with 0 nothing calls them. The driver builds the runtime with the program's setting,
+  and the build cache keys it, so the two never mix in one program.
+- **The compiler** keeps both lowerings: with the option, `int` is lowered as today (no
+  `shaded()` on `int` stores, no `range()` loop of section 8, literals limited to 64 bits,
+  constants folded wrapped with their warnings), and `effects.ml` does not count an `int`
+  operation as an allocation. The range rules (I2) still run for `--ranges`, and C9b's machine
+  integers are the only form there is.
+- **Tests**: the corpus runs both ways; a program whose output differs between them is one
+  that overflows 64 bits, and the `cpython-diff` warning of 8.1 item 20 is what says so.
+- **Who does it**: C9a, which makes the word, adds the macro and the flag; until then the
+  option has nothing to turn off.
 
 ## Not measured, not verified
 
