@@ -34,3 +34,6 @@ rules as they stand; the codes are explained in [README.md](README.md).
 - **3.6**, opening: "The design, its examples and its size estimates are; "; a sentence whose reference was gone.
 - **3.2**, Style: "(the corpus oracle is 3.12)"; stale, the reference is CPython 3.14 alone (3.1).
 - **3.2**, Unions: "The first slice has `T | None`; written unions with narrowing by `isinstance` come later (as `std::variant` or a checked class test). Generics come later, as templates."; both are built.
+- **3.2**, dynamic code: "**[Proposed]**" became "**[Decided; Snakehead 0.2]**", and "Dynamic code runs on the register VM only; the C++ build refuses it. Built so in the VM" became the VM and the C++ path; the C++ path runs it through the shared runtime.
+- **3.3**, `int` in Snakehead 0.1 and arbitrary precision: "comes **after Snakehead 0.1**" and "**[Decided; after Snakehead 0.1]**" became Snakehead 0.2, which takes it (10).
+- **12**, Not in scope now: "a bytecode VM (planned later, for dynamically typed code); dynamic typing beyond explicit, narrowed `Any` (3.2);" removed; both are in Snakehead 0.2 (3.2, 10).

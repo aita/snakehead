@@ -393,7 +393,8 @@ register file is 4 KiB.
    dynamic code's objects (section 4.5), with the VM's suites and corpus in the moving stress
    mode, and the variables' registers (in frames, generators and closures' captures); the
    temporaries stay conservative.
-5. **On the board.** The pause on the RP2040, and the Pico's arena for the REPL.
+5. **On the board.** The pause on the RP2040, and the Pico's arena for the REPL. This closes
+   the microcontroller part of Snakehead 0.2 (SPEC.md 10).
 
 ### 6.1 Stage 3, measured
 
