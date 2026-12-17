@@ -997,20 +997,20 @@ void main()
     std::variant<snakehead::Int, std::monostate> x = std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
                                                                                                   4};
     if (!(x.index() != 1)) {
-        snakehead::fault(snakehead::FaultKind::AssertionError, snakehead::assertion_text(165));
+        snakehead::raise_kind(snakehead::FaultKind::AssertionError, "");
         SNK_CHECK(165);
     }
     snakehead::print(*std::get_if<0>(&x) + 1);
     if (!(snakehead::len("abc") == 3)) {
-        snakehead::assertion_fault(snakehead::str("length"));
+        snakehead::raise_assertion(snakehead::str("length"));
         SNK_CHECK(167);
     }
     if (!(1 < 2)) {
-        snakehead::fault(snakehead::FaultKind::AssertionError, snakehead::assertion_text(168));
+        snakehead::raise_kind(snakehead::FaultKind::AssertionError, "");
         SNK_CHECK(168);
     }
     if (!false) {
-        snakehead::assertion_fault(snakehead::str("tail assert"));
+        snakehead::raise_assertion(snakehead::str("tail assert"));
         SNK_CHECK(169);
     }
 }

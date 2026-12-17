@@ -191,7 +191,9 @@ snakehead::Int Top::leaf_value()
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     if (mid->leaf != nullptr) {
-        return snakehead::not_none_attr(mid->leaf, "v")->v;
+        // L57: return self.mid.leaf.v
+        SNK_REQUIRE(snakehead::not_none_attr_ok(mid->leaf, "v"), 57);
+        return snakehead::not_none(mid->leaf)->v;
     }
     return -1;
 }
@@ -205,7 +207,9 @@ snakehead::Int Top::leaf_or_zero()
     if (mid->leaf == nullptr) {
         return 0;
     }
-    return snakehead::not_none_attr(mid->leaf, "v")->v * 10;
+    // L63: return self.mid.leaf.v * 10
+    SNK_REQUIRE(snakehead::not_none_attr_ok(mid->leaf, "v"), 63);
+    return snakehead::not_none(mid->leaf)->v * 10;
 }
 
 // L65: def radius(self) -> float:
@@ -215,8 +219,10 @@ double Top::radius()
     SNK_FRAME(double);
     SNK_ENTER();
     if (snakehead::is<Circle>(body->shape)) {
-        return snakehead::narrowed_as<Circle, Shape>(body->shape, "field 'shape' of 'Body'", "r",
-                                                     false)->r;
+        // L67: return self.body.shape.r
+        SNK_REQUIRE((snakehead::narrowed_ok<Circle, Shape>(body->shape, "field 'shape' of 'Body'", "r", false)),
+                    67);
+        return snakehead::narrowed_cast<Circle, Shape>(body->shape)->r;
     }
     return 0.0;
 }
@@ -228,10 +234,14 @@ snakehead::Int Top::tag_length()
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     if (mid->tag.index() == 1) {
-        return snakehead::len(snakehead::narrowed_member<1>(mid->tag, "field 'tag' of 'Mid'", "str",
-                                                            "int|str"));
+        // L72: return len(self.mid.tag)
+        SNK_REQUIRE(snakehead::holds_member<1>(mid->tag, "field 'tag' of 'Mid'", "str", "int|str"),
+                    72);
+        return snakehead::len(*std::get_if<1>(&mid->tag));
     }
-    return snakehead::narrowed_member<0>(mid->tag, "field 'tag' of 'Mid'", "int", "int|str");
+    // L73: return self.mid.tag
+    SNK_REQUIRE(snakehead::holds_member<0>(mid->tag, "field 'tag' of 'Mid'", "int", "int|str"), 73);
+    return *std::get_if<0>(&mid->tag);
 }
 
 // L75: def speed(self) -> int:
@@ -250,7 +260,7 @@ snakehead::Int Top::speed()
     } else if (mode == "swim") {
         return 2;
     } else {
-        snakehead::assertion_fault(snakehead::str("Expected code to be unreachable"));
+        snakehead::raise_assertion(snakehead::str("Expected code to be unreachable"));
         SNK_CHECK(83);
     }
     snakehead::unreachable();
@@ -356,7 +366,9 @@ snakehead::Int Cursor::walk_to_end()
     SNK_ENTER();
     while (at->next != nullptr) {
         SNK_SAFEPOINT(151);
-        at = snakehead::not_none(at->next, "field 'next' of 'Node'", "Node");
+        // L152: self.at = self.at.next
+        SNK_REQUIRE(snakehead::not_none_ok(at->next, "field 'next' of 'Node'", "Node"), 152);
+        at = snakehead::not_none(at->next);
     }
     return at->v;
 }
@@ -432,7 +444,10 @@ snakehead::Int through_union(std::variant<Mid*, snakehead::Int> x)
     SNK_ENTER();
     if (x.index() == 0) {
         if ((*std::get_if<0>(&x))->leaf != nullptr) {
-            return snakehead::not_none_attr((*std::get_if<0>(&x))->leaf, "v")->v;
+            // L127: return x.leaf.v
+            Leaf* value_1 = (*std::get_if<0>(&x))->leaf;
+            SNK_REQUIRE(snakehead::not_none_attr_ok(value_1, "v"), 127);
+            return snakehead::not_none(value_1)->v;
         }
         return 0;
     }
@@ -445,8 +460,17 @@ snakehead::Int chained(Top* t)
     static constexpr snakehead::Function fn_{"chained", "attr_narrowing.py", 132};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    if (t->mid->leaf != nullptr && snakehead::not_none_attr(t->mid->leaf, "v")->v > 2) {
-        return snakehead::not_none_attr(t->mid->leaf, "v")->v;
+    // L134: if t.mid.leaf is not None and t.mid.leaf.v > 2:
+    //           return t.mid.leaf.v
+    bool and_1 = t->mid->leaf != nullptr;
+    if (and_1) {
+        SNK_REQUIRE(snakehead::not_none_attr_ok(t->mid->leaf, "v"), 134);
+        and_1 = snakehead::not_none(t->mid->leaf)->v > 2;
+    }
+    if (and_1) {
+        // L135: return t.mid.leaf.v
+        SNK_REQUIRE(snakehead::not_none_attr_ok(t->mid->leaf, "v"), 135);
+        return snakehead::not_none(t->mid->leaf)->v;
     }
     return 0;
 }
@@ -460,7 +484,9 @@ snakehead::Int leaf_else(Top* t)
     if (t->mid->leaf == nullptr) {
         return -1;
     } else {
-        return snakehead::not_none_attr(t->mid->leaf, "v")->v;
+        // L160: return t.mid.leaf.v
+        SNK_REQUIRE(snakehead::not_none_attr_ok(t->mid->leaf, "v"), 160);
+        return snakehead::not_none(t->mid->leaf)->v;
     }
 }
 
@@ -474,7 +500,9 @@ snakehead::Int assigned_path(Top* t)
     Leaf* leaf_1 = snakehead::init(snakehead::make<Leaf>(), 8);
     SNK_CHECK(165);
     t->mid->leaf = leaf_1;
-    return snakehead::not_none_attr(t->mid->leaf, "v")->v;
+    // L166: return t.mid.leaf.v
+    SNK_REQUIRE(snakehead::not_none_attr_ok(t->mid->leaf, "v"), 166);
+    return snakehead::not_none(t->mid->leaf)->v;
 }
 
 // L169: def survives_plain_code(t: Top, xs: list[int]) -> str:
@@ -582,7 +610,9 @@ void show(Top* t)
     SNK_CHECK(206);
     snakehead::print(speed_1, deep_speed_1, gear_name_1, not_swimming_1, early_1, chained_1);
     if (t->mid->leaf != nullptr) {
-        snakehead::print("leaf", snakehead::not_none_attr(t->mid->leaf, "v")->v + 1);
+        // L208: print("leaf", t.mid.leaf.v + 1)
+        SNK_REQUIRE(snakehead::not_none_attr_ok(t->mid->leaf, "v"), 208);
+        snakehead::print("leaf", snakehead::not_none(t->mid->leaf)->v + 1);
     }
     t->cfg->gear = Gear::LOW;
     // L210: print(t.gear_name(), through_union(t.mid), through_union(5))

@@ -161,8 +161,8 @@ An Enum becomes a C++ `enum class` of its members, emitted before everything els
 Next to it come:
 
 - the helpers generated code calls: `enum_members_`, `enum_name_`, `enum_value_`, `enum_index_`,
-  `enum_missing_`, `enum_name_index_` and `enum_missing_name_`. They take the enum type, so
-  `State{}` picks the overload.
+  `enum_missing_` and `enum_name_index_`. They take the enum type, so `State{}` picks the
+  overload. (`State["x"]` of no member raises KeyError("x") itself.)
 - the functions the runtime finds by argument-dependent lookup: `to_text`, `repr_text`,
   `hash_key` and `key_equal`.
 

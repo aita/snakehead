@@ -11,7 +11,7 @@
 // The compiler uses a box only through these functions: box() stores a value, any_is_*()
 // test what it holds (isinstance), unbox_*() read it back as the type a test narrowed it to.
 // A read checks the tag again: a bool read as an int (isinstance(True, int) holds, but the
-// value would print as 1) and a field changed since its test are TypeError faults.
+// value would print as 1) and a field changed since its test are TypeErrors, raised (pending).
 #pragma once
 
 #ifndef SNAKEHEAD_IN_MODULE   // as the module snakehead, these are in its global module fragment
@@ -157,56 +157,56 @@ bool any_is_object(const Any& a)
 // is read (a call since the test changed the field): a TypeError (SPEC.md 4.3 row 10),
 // "[where: ]expected T, got U" (where: "field 'n' of 'C'" for a field, null otherwise).
 namespace detail {
-// Inlined, as the fault takes its caller's return address for the line it reports.
-[[noreturn]] SNAKEHEAD_INLINE void unbox_fault(const Any& a, const char* expected, const char* where)
+// The TypeError raised (pending); the unbox then gives the type's zero.
+SNAKEHEAD_RAISES SNAKEHEAD_COLD inline void raise_unbox(const Any& a, const char* expected, const char* where)
 {
     if (a.type() == &bool_type && std::strcmp(expected, "int") == 0)
-        fault(FaultKind::TypeError, "a bool narrowed to int by isinstance(): test isinstance(x, bool) first (the value would lose its bool type)");
-    narrowed_type_fault(NarrowForm::narrowed, where, expected, nullptr, 0, a.is_none() ? "NoneType" : type_short_name(a.type()));
+        return raise_kind(FaultKind::TypeError, "a bool narrowed to int by isinstance(): test isinstance(x, bool) first (the value would lose its bool type)");
+    raise_narrowed_type(NarrowForm::narrowed, where, expected, nullptr, 0, a.is_none() ? "NoneType" : type_short_name(a.type()));
 }
 }  // namespace detail
 
-SNAKEHEAD_INLINE Int unbox_int(const Any& a, const char* where = nullptr)
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int unbox_int(const Any& a, const char* where = nullptr)
 {
     if (a.type() != &int_type) [[unlikely]]
-        detail::unbox_fault(a, "int", where);
+        return detail::raise_unbox(a, "int", where), Int{};
     return a.int_value();
 }
-SNAKEHEAD_INLINE double unbox_float(const Any& a, const char* where = nullptr)
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE double unbox_float(const Any& a, const char* where = nullptr)
 {
     if (a.type() != &float_type) [[unlikely]]
-        detail::unbox_fault(a, "float", where);
+        return detail::raise_unbox(a, "float", where), 0.0;
     return a.float_value();
 }
-SNAKEHEAD_INLINE bool unbox_bool(const Any& a, const char* where = nullptr)
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE bool unbox_bool(const Any& a, const char* where = nullptr)
 {
     if (a.type() != &bool_type) [[unlikely]]
-        detail::unbox_fault(a, "bool", where);
+        return detail::raise_unbox(a, "bool", where), false;
     return a.bool_value();
 }
-SNAKEHEAD_INLINE str unbox_str(const Any& a, const char* where = nullptr)
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE str unbox_str(const Any& a, const char* where = nullptr)
 {
     if (a.type() != &StrObject::descriptor) [[unlikely]]
-        detail::unbox_fault(a, "str", where);
+        return detail::raise_unbox(a, "str", where), str{};
     return str::of_object(static_cast<StrObject*>(a.object()));
 }
-SNAKEHEAD_INLINE list<Any> unbox_list(const Any& a, const char* where = nullptr)
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE list<Any> unbox_list(const Any& a, const char* where = nullptr)
 {
     if (a.type() != &ListObject<Any>::descriptor) [[unlikely]]
-        detail::unbox_fault(a, "list", where);
+        return detail::raise_unbox(a, "list", where), list<Any>{};
     return list<Any>::of_object(static_cast<ListObject<Any>*>(a.object()));
 }
-SNAKEHEAD_INLINE dict<str, Any> unbox_dict(const Any& a, const char* where = nullptr)
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE dict<str, Any> unbox_dict(const Any& a, const char* where = nullptr)
 {
     if (a.type() != &DictObject<str, Any>::descriptor) [[unlikely]]
-        detail::unbox_fault(a, "dict", where);
+        return detail::raise_unbox(a, "dict", where), dict<str, Any>{};
     return dict<str, Any>::of_object(static_cast<DictObject<str, Any>*>(a.object()));
 }
 template <class T>
-SNAKEHEAD_INLINE T* unbox_object(const Any& a, const char* where = nullptr)
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE T* unbox_object(const Any& a, const char* where = nullptr)
 {
     if (!any_is_object<T>(a)) [[unlikely]]
-        detail::unbox_fault(a, type_short_name(&T::descriptor), where);
+        return detail::raise_unbox(a, type_short_name(&T::descriptor), where), nullptr;
     return static_cast<T*>(a.object());
 }
 

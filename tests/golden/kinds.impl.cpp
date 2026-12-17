@@ -158,10 +158,17 @@ void attributes(::snk::creatures::Animal* a)
     if (snakehead::is<Cat>(a)) {
         snakehead::print("lives:", static_cast<Cat*>(a)->lives);
     }
-    snakehead::print("tricks:",
-                     snakehead::is<::snk::creatures::Dog>(a) ? snakehead::attr_as<::snk::creatures::Dog,
-                     ::snk::creatures::Animal>(a, "tricks")->tricks : snakehead::Int(-1),
-                     snakehead::is<Lion>(a), snakehead::is<::snk::creatures::Puppy>(a));
+    // L46: print("tricks:", getattr(a, "tricks", -1), hasattr(a, "mane"), hasattr(a, "age_weeks"))
+    snakehead::Int value_1;
+    if (snakehead::is<::snk::creatures::Dog>(a)) {
+        SNK_REQUIRE((snakehead::attr_ok<::snk::creatures::Dog, ::snk::creatures::Animal>(a, "tricks")),
+                    46);
+        value_1 = snakehead::narrowed_cast<::snk::creatures::Dog, ::snk::creatures::Animal>(a)->tricks;
+    } else {
+        value_1 = snakehead::Int(-1);
+    }
+    snakehead::print("tricks:", value_1, snakehead::is<Lion>(a),
+                     snakehead::is<::snk::creatures::Puppy>(a));
     if (snakehead::is<Cat>(a)) {
         static_cast<Cat*>(a)->lives = static_cast<Cat*>(a)->lives - 1;
         snakehead::print("now", static_cast<Cat*>(a)->lives);
@@ -193,9 +200,16 @@ void tags()
         } else if (snakehead::is<::snk::creatures::Badge>(t)) {
             snakehead::print("badge", static_cast<::snk::creatures::Badge*>(t)->level);
         }
-        snakehead::print(snakehead::is<::snk::creatures::Badge>(t),
-                         snakehead::is<::snk::creatures::Badge>(t) ? snakehead::attr_as<::snk::creatures::Badge,
-                         ::snk::creatures::Tag>(t, "level")->level : snakehead::Int(0),
+        // L66: print(hasattr(t, "level"), getattr(t, "level", 0), hasattr(t, "metal"))
+        snakehead::Int value_1;
+        if (snakehead::is<::snk::creatures::Badge>(t)) {
+            SNK_REQUIRE((snakehead::attr_ok<::snk::creatures::Badge, ::snk::creatures::Tag>(t, "level")),
+                        66);
+            value_1 = snakehead::narrowed_cast<::snk::creatures::Badge, ::snk::creatures::Tag>(t)->level;
+        } else {
+            value_1 = snakehead::Int(0);
+        }
+        snakehead::print(snakehead::is<::snk::creatures::Badge>(t), value_1,
                          snakehead::is<Medal>(t));
     }
     ::snk::creatures::Spot s{1, 2};
@@ -255,7 +269,9 @@ void main()
         snakehead::print(a->name);
     }
     ::snk::creatures::Animal* leo = zoo[3];
-    snakehead::print(snakehead::attr_as<Lion, ::snk::creatures::Animal>(leo, "mane")->mane);
+    // L79: print(getattr(leo, "mane"))
+    SNK_REQUIRE((snakehead::attr_ok<Lion, ::snk::creatures::Animal>(leo, "mane")), 79);
+    snakehead::print(snakehead::narrowed_cast<Lion, ::snk::creatures::Animal>(leo)->mane);
     snakehead::print("creatures", "__main__", "Lion");
     ::snk::kinds::tags();
     SNK_CHECK(81);

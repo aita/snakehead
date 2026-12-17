@@ -47,12 +47,12 @@ f 189 203 44 names
 219 66 print(names(a), names(b), names(Root()))
 228 67 retag(b, "p")
 231 68 print(names(b), b.tag)
-234 69 retag(a, "q")
-237 70 print(names(a), a.tag)
-240 71 s: Slot = Skips(True)
-242 72 t: Slot = Skips(False)
-245 73 print(repr(s), s == Skips(True), hasattr(t, "a"))
-250 74 t.b = 2
-251 75 t.a = 1
-252 76 print(repr(t), s == t)
-f 207 253 63 main
+235 69 retag(a, "q")
+238 70 print(names(a), a.tag)
+242 71 s: Slot = Skips(True)
+244 72 t: Slot = Skips(False)
+247 73 print(repr(s), s == Skips(True), hasattr(t, "a"))
+252 74 t.b = 2
+253 75 t.a = 1
+254 76 print(repr(t), s == t)
+f 207 255 63 main

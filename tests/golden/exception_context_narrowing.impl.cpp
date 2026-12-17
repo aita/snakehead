@@ -54,11 +54,25 @@ void chain()
         snakehead::except<snakehead::TypeError>([&](snakehead::TypeError* e) {
             SNK_FRAME(void);
             if (snakehead::exception_context(e) != nullptr) {
-                snakehead::print(snakehead::exception_repr(snakehead::not_none(snakehead::exception_context(e), nullptr, "BaseException")),
-                                 snakehead::exception_repr_or_none(snakehead::exception_context(snakehead::not_none_attr(snakehead::exception_context(e), "__context__"))));
+                // L14: print(repr(e.__context__), repr(e.__context__.__context__))
+                snakehead::BaseException* value_1 = snakehead::exception_context(e);
+                SNK_REQUIRE(snakehead::not_none_ok(value_1, nullptr, "BaseException"), 14);
+                snakehead::str snk_u = snakehead::exception_repr(snakehead::not_none(value_1));
+                snakehead::BaseException* value_2 = snakehead::exception_context(e);
+                SNK_REQUIRE(snakehead::not_none_attr_ok(value_2, "__context__"), 14);
+                snakehead::print(snk_u,
+                                 snakehead::exception_repr_or_none(snakehead::exception_context(snakehead::not_none(value_2))));
             }
-            snakehead::print(snakehead::exception_cause(e) != nullptr ? snakehead::exception_repr_or_none(snakehead::exception_context(snakehead::not_none_attr(snakehead::exception_cause(e),
-                                                                                                                                                                "__context__"))) : "none");
+            // L15: print(repr(e.__cause__.__context__) if e.__cause__ is not None else "none")
+            snakehead::str value_3;
+            if (snakehead::exception_cause(e) != nullptr) {
+                snakehead::BaseException* value_4 = snakehead::exception_cause(e);
+                SNK_REQUIRE(snakehead::not_none_attr_ok(value_4, "__context__"), 15);
+                value_3 = snakehead::exception_repr_or_none(snakehead::exception_context(snakehead::not_none(value_4)));
+            } else {
+                value_3 = "none";
+            }
+            snakehead::print(value_3);
             snakehead::BaseException* c = snakehead::exception_cause(e);
             while (c != nullptr) {
                 SNK_SAFEPOINT(17);
@@ -77,8 +91,10 @@ void snk_h_top()
     SNK_ENTER();
     ::snk::exception_context_narrowing::e = snakehead::shaded(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("a"))));
     if (snakehead::exception_context(::snk::exception_context_narrowing::e) != nullptr) {
-        snakehead::print(snakehead::exception_repr_or_none(snakehead::exception_context(snakehead::not_none_attr(snakehead::exception_context(::snk::exception_context_narrowing::e),
-                                                                                                                 "__context__"))));
+        // L24: print(repr(e.__context__.__context__))
+        snakehead::BaseException* value_1 = snakehead::exception_context(::snk::exception_context_narrowing::e);
+        SNK_REQUIRE(snakehead::not_none_attr_ok(value_1, "__context__"), 24);
+        snakehead::print(snakehead::exception_repr_or_none(snakehead::exception_context(snakehead::not_none(value_1))));
     } else {
         snakehead::print("no context");
     }

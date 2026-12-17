@@ -37,6 +37,8 @@ snakehead::str Part::describe()
     static constexpr snakehead::Function fn_{"describe", "parts.py", 11};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
+    // L12: return "part " + str(self.n)
+    SNK_REQUIRE(snakehead::field_set_ok(this, &Part::fields_set_, 0, "n"), 12);
     return "part " + snakehead::to_str(snakehead::get_field(this, &Part::n, &Part::fields_set_, 0,
                                                             "n"));
 }
@@ -61,8 +63,10 @@ snakehead::str show(Part* p)
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     // L16: return p.label + " / " + str(p.n)
+    SNK_REQUIRE(snakehead::field_set_ok(p, &Part::fields_set_, 1, "label"), 16);
     snakehead::str tmp_1 = snakehead::get_field(p, &Part::label, &Part::fields_set_, 1,
                                                 "label") + " / ";
+    SNK_REQUIRE(snakehead::field_set_ok(p, &Part::fields_set_, 0, "n"), 16);
     return tmp_1 + snakehead::to_str(snakehead::get_field(p, &Part::n, &Part::fields_set_, 0, "n"));
 }
 

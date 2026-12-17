@@ -510,12 +510,6 @@ std::uint64_t hash_key(const str& s)
     return hash_key(Int(static_cast<std::int64_t>(h)));
 }
 
-const char* assertion_text(int line)
-{
-    (void)line;
-    return "";
-}
-
 // -- ASCII helpers, padding, rfind, chars ---------------------------------------------------
 
 namespace {

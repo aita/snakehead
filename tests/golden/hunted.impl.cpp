@@ -532,7 +532,8 @@ void flag_updates()
     // L118: g |= 4
     std::int64_t member_1 = enum_index_(Bits{}, 4);
     if (member_1 < 0) {
-        snakehead::fault(snakehead::FaultKind::ValueError, enum_missing_(Bits{}, 4, 118));
+        snakehead::raise_kind(snakehead::FaultKind::ValueError, enum_missing_(Bits{}, 4, 118));
+        SNK_CHECK(118);
     }
     Bits tmp_1 = static_cast<Bits>(member_1);
     SNK_CHECK(118);
@@ -548,11 +549,23 @@ void narrowed_in_values()
     SNK_ENTER();
     Link* lst = snakehead::init(snakehead::make<Link>(), 1,
                                 snakehead::init(snakehead::make<Link>(), 2, snakehead::init(snakehead::make<Link>(), 3, nullptr)));
-    bool a = lst->nxt != nullptr && snakehead::not_none_attr(lst->nxt, "v")->v == 2;
+    // L132: a = lst.nxt is not None and lst.nxt.v == 2
+    bool and_1 = lst->nxt != nullptr;
+    if (and_1) {
+        SNK_REQUIRE(snakehead::not_none_attr_ok(lst->nxt, "v"), 132);
+        and_1 = snakehead::not_none(lst->nxt)->v == 2;
+    }
+    bool a = and_1;
     std::variant<snakehead::Int, snakehead::str> m = std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>,
                                                                                                   "x"};
     bool b = m.index() == 1 && (*std::get_if<1>(&m)).upper() == "X";
-    bool c = lst->nxt == nullptr || snakehead::not_none_attr(lst->nxt, "v")->v > 5;
+    // L135: c = lst.nxt is None or lst.nxt.v > 5
+    bool or_1 = lst->nxt == nullptr;
+    if (!or_1) {
+        SNK_REQUIRE(snakehead::not_none_attr_ok(lst->nxt, "v"), 135);
+        or_1 = snakehead::not_none(lst->nxt)->v > 5;
+    }
+    bool c = or_1;
     snakehead::list<Link*> ns{lst, lst->nxt, nullptr};
     // L137: print(a, b, c, [n is not None and n.v > 1 for n in ns], isinstance(m, int) or len(m) == 1)
     snakehead::list<bool> snk_h_comp_137_19;
@@ -670,8 +683,14 @@ void empty_into_unions()
                                                                                                                                      snakehead::list<snakehead::Int>()};
     std::variant<snakehead::Int, snakehead::list<snakehead::str>> ys = std::variant<snakehead::Int, snakehead::list<snakehead::str>>{std::in_place_index<1>,
                                                                                                                                      snakehead::list<snakehead::str>{"q"}};
-    snakehead::print(t->kids.index() != 1 && snakehead::len(snakehead::narrowed_member<0>(t->kids, "field 'kids' of 'Tree'", "list", "list|NoneType")) == 0,
-                     union_text_(t->tags), union_text_(xs), union_text_(ys));
+    // L205: print(t.kids is not None and len(t.kids) == 0, t.tags, xs, ys)
+    bool and_1 = t->kids.index() != 1;
+    if (and_1) {
+        SNK_REQUIRE(snakehead::holds_member<0>(t->kids, "field 'kids' of 'Tree'", "list", "list|NoneType"),
+                    205);
+        and_1 = snakehead::len(*std::get_if<0>(&t->kids)) == 0;
+    }
+    snakehead::print(and_1, union_text_(t->tags), union_text_(xs), union_text_(ys));
 }
 
 // L208: def unicode_decimals() -> None:

@@ -92,14 +92,19 @@ void main()
     Holder* h = snakehead::init(holder_obj.make());
     SNK_CHECK(24);
     if (snakehead::is<Circle>(h->item)) {
-        snakehead::print(snakehead::narrowed_as<Circle,
-                         Shape>(h->item, "field 'item' of 'Holder'", "r", false)->r);
+        // L26: print(h.item.r)
+        SNK_REQUIRE((snakehead::narrowed_ok<Circle, Shape>(h->item, "field 'item' of 'Holder'", "r", false)),
+                    26);
+        snakehead::print(snakehead::narrowed_cast<Circle, Shape>(h->item)->r);
         h->clear();
         SNK_CHECK(27);
         snakehead::try_(
             [&] {
-                snakehead::print(snakehead::narrowed_as<Circle,
-                                 Shape>(h->item, "field 'item' of 'Holder'", "r", false)->r);
+                SNK_FRAME(void);
+                // L29: print(h.item.r)
+                SNK_REQUIRE((snakehead::narrowed_ok<Circle, Shape>(h->item, "field 'item' of 'Holder'", "r", false)),
+                            29);
+                snakehead::print(snakehead::narrowed_cast<Circle, Shape>(h->item)->r);
             },
             snakehead::except<snakehead::AttributeError>([&](snakehead::AttributeError* e) {
                 snakehead::print("AttributeError:", snakehead::exception_str(e));
@@ -110,13 +115,23 @@ void main()
     Circle* circle_1 = snakehead::init(snakehead::make<Circle>(), 3.0);
     SNK_CHECK(32);
     h->item = circle_1;
-    if (snakehead::is<Circle>(snakehead::not_none(h->item, "field 'item' of 'Holder'", "Shape"))) {
+    // L33: if isinstance(h.item, Circle):
+    //          h.clear()
+    //          try:
+    //              h.item.r = 1.0
+    //          except AttributeError as e:
+    //              print("AttributeError:", e)
+    SNK_REQUIRE(snakehead::not_none_ok(h->item, "field 'item' of 'Holder'", "Shape"), 33);
+    if (snakehead::is<Circle>(snakehead::not_none(h->item))) {
         h->clear();
         SNK_CHECK(34);
         snakehead::try_(
             [&] {
-                snakehead::narrowed_as<Circle, Shape>(h->item, "field 'item' of 'Holder'", "r",
-                                                      true)->r = 1.0;
+                SNK_FRAME(void);
+                // L36: h.item.r = 1.0
+                SNK_REQUIRE((snakehead::narrowed_ok<Circle, Shape>(h->item, "field 'item' of 'Holder'", "r", true)),
+                            36);
+                snakehead::narrowed_cast<Circle, Shape>(h->item)->r = 1.0;
             },
             snakehead::except<snakehead::AttributeError>([&](snakehead::AttributeError* e) {
                 snakehead::print("AttributeError:", snakehead::exception_str(e));

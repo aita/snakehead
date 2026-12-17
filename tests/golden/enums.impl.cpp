@@ -208,12 +208,14 @@ void main()
     snakehead::str snk_u = snakehead::str(to_text(State::WALKING));
     int member_1 = enum_index_(State{}, 10);
     if (member_1 < 0) {
-        snakehead::fault(snakehead::FaultKind::ValueError, enum_missing_(State{}, 10, 129));
+        snakehead::raise_kind(snakehead::FaultKind::ValueError, enum_missing_(State{}, 10, 129));
+        SNK_CHECK(129);
     }
     State snk_u_1 = static_cast<State>(member_1);
     int member_2 = enum_index_(Mode{}, "safe");
     if (member_2 < 0) {
-        snakehead::fault(snakehead::FaultKind::ValueError, enum_missing_(Mode{}, "safe", 129));
+        snakehead::raise_kind(snakehead::FaultKind::ValueError, enum_missing_(Mode{}, "safe", 129));
+        SNK_CHECK(129);
     }
     snakehead::print(snk_u, snk_u_1, static_cast<Mode>(member_2));
     // L130: print(Level.MID, repr(Level.MID), Level.HIGH + 1, Level.LOW == len("a"), Level.MID < Level.HIGH, weight(Level.HIGH))
@@ -269,14 +271,16 @@ void main()
     Dir snk_u_12 = Dir::EAST;
     int member_3 = enum_name_index_(Dir{}, name);
     if (member_3 < 0) {
-        snakehead::fault(snakehead::FaultKind::KeyError, enum_missing_name_(Dir{}, name, 137));
+        snakehead::raise_key_error(snakehead::box(name));
+        SNK_CHECK(137);
     }
     Dir snk_u_13 = static_cast<Dir>(member_3);
     snakehead::Int snk_u_14 = enum_value_(Level::HIGH);
     snakehead::str value_1 = name.replace("SOUTH", "GREEN");
     int member_4 = enum_name_index_(Color{}, value_1);
     if (member_4 < 0) {
-        snakehead::fault(snakehead::FaultKind::KeyError, enum_missing_name_(Color{}, value_1, 137));
+        snakehead::raise_key_error(snakehead::box(value_1));
+        SNK_CHECK(137);
     }
     snakehead::print(snk_u_12, snk_u_13, snk_u_14, static_cast<Color>(member_4));
     snakehead::print(-enum_value_(Level::HIGH), enum_value_(Level::MID),
@@ -286,7 +290,9 @@ void main()
     snakehead::Int value_2 = snakehead::len(snakehead::sys::argv) + 2;
     int member_5 = enum_index_(State{}, value_2);
     if (member_5 < 0) {
-        snakehead::fault(snakehead::FaultKind::ValueError, enum_missing_(State{}, value_2, 139));
+        snakehead::raise_kind(snakehead::FaultKind::ValueError,
+                              enum_missing_(State{}, value_2, 139));
+        SNK_CHECK(139);
     }
     snakehead::print(static_cast<State>(member_5));
 }
@@ -328,7 +334,8 @@ Dir Dir_turned(Dir self)
     snakehead::Int value_1 = (enum_value_(self) + 1) % 4;
     int member_1 = enum_index_(Dir{}, value_1);
     if (member_1 < 0) {
-        snakehead::fault(snakehead::FaultKind::ValueError, enum_missing_(Dir{}, value_1, 51));
+        snakehead::raise_kind(snakehead::FaultKind::ValueError, enum_missing_(Dir{}, value_1, 51));
+        SNK_CHECK(51);
     }
     return static_cast<Dir>(member_1);
 }

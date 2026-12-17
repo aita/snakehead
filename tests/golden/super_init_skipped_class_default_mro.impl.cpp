@@ -880,6 +880,8 @@ snakehead::str shape(B* o)
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     if (snakehead::field_is_readable(o, &B::fields_set_, 1, 1)) {
+        // L177: yy):
+        SNK_REQUIRE(snakehead::field_readable_ok(o, &B::fields_set_, 1, 1, "y"), 177);
         snakehead::str yy = snakehead::get_field_d(o, &B::y, &B::fields_set_, 1, 1, "y");
         return "y=" + yy;
     } else {
@@ -894,8 +896,15 @@ void show(snakehead::str name, B* o)
                                              187};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::str y = snakehead::field_is_readable(o, &B::fields_set_, 1,
-                                                    1) ? snakehead::get_field_d(o, &B::y, &B::fields_set_, 1, 1, "y") : "-";
+    // L188: y = o.y if hasattr(o, "y") else "-"
+    snakehead::str value_1;
+    if (snakehead::field_is_readable(o, &B::fields_set_, 1, 1)) {
+        SNK_REQUIRE(snakehead::field_readable_ok(o, &B::fields_set_, 1, 1, "y"), 188);
+        value_1 = snakehead::get_field_d(o, &B::y, &B::fields_set_, 1, 1, "y");
+    } else {
+        value_1 = "-";
+    }
+    snakehead::str y = value_1;
     snakehead::Any by_name = snakehead::reflect::getattr_or(o,
                                                             snakehead::list<snakehead::str>{"y"}[0],
                                                             snakehead::box(snakehead::str("?")));
@@ -904,31 +913,36 @@ void show(snakehead::str name, B* o)
     bool snk_u = snakehead::field_is_readable(o, &B::fields_set_, 1, 1);
     bool tmp_1 = snakehead::reflect::hasattr(o, snakehead::list<snakehead::str>{"y"}[0]);
     SNK_CHECK(190);
-    snakehead::str snk_u_1 = snakehead::field_is_readable(o, &B::fields_set_, 1,
-                                                          1) ? snakehead::get_field_d(o, &B::y, &B::fields_set_, 1, 1, "y") : "?";
+    snakehead::str value_2;
+    if (snakehead::field_is_readable(o, &B::fields_set_, 1, 1)) {
+        SNK_REQUIRE(snakehead::field_readable_ok(o, &B::fields_set_, 1, 1, "y"), 190);
+        value_2 = snakehead::get_field_d(o, &B::y, &B::fields_set_, 1, 1, "y");
+    } else {
+        value_2 = "?";
+    }
     snakehead::str shape_1 = ::snk::super_init_skipped_class_default_mro::shape(o);
     SNK_CHECK(190);
     snakehead::list<snakehead::str> names_b_1 = ::snk::super_init_skipped_class_default_mro::names_b(o);
     SNK_CHECK(190);
-    snakehead::print(name, snk_u, tmp_1, y, snk_u_1, shape_1, names_b_1);
+    snakehead::print(name, snk_u, tmp_1, y, value_2, shape_1, names_b_1);
     // L191: print("  by name", by_name if isinstance(by_name, str) else "", "protocol", y_of(o) if hasattr(o, "y") else "-")
-    snakehead::str value_1;
+    snakehead::str value_3;
     if (snakehead::any_is_str(by_name)) {
         snakehead::str tmp_2 = snakehead::unbox_str(by_name, nullptr);
         SNK_CHECK(191);
-        value_1 = tmp_2;
+        value_3 = tmp_2;
     } else {
-        value_1 = "";
+        value_3 = "";
     }
-    snakehead::str value_2;
+    snakehead::str value_4;
     if (snakehead::field_is_readable(o, &B::fields_set_, 1, 1)) {
         snakehead::str y_of_1 = ::snk::super_init_skipped_class_default_mro::y_of<B*>(o);
         SNK_CHECK(191);
-        value_2 = y_of_1;
+        value_4 = y_of_1;
     } else {
-        value_2 = "-";
+        value_4 = "-";
     }
-    snakehead::print("  by name", value_1, "protocol", value_2);
+    snakehead::print("  by name", value_3, "protocol", value_4);
 }
 
 // L194: def main() -> None:
@@ -949,11 +963,21 @@ void main()
     SNK_CHECK(195);
     OverrideT* t = snakehead::init(skipoverride_obj.make());
     SNK_CHECK(196);
+    // L197: print("override as T", t.y)
+    SNK_REQUIRE(snakehead::field_readable_ok(t, &B::fields_set_, 1, 1, "y"), 197);
     snakehead::print("override as T", snakehead::get_field_d(t, &B::y, &B::fields_set_, 1, 1, "y"));
     NoDefault* a = snakehead::init(skipadd_obj.make());
     SNK_CHECK(198);
-    snakehead::print("add", snakehead::field_is_readable(a, &NoDefault::fields_set_, 0, 1),
-                     snakehead::field_is_readable(a, &NoDefault::fields_set_, 0, 1) ? snakehead::get_field_d(a, &NoDefault::x, &NoDefault::fields_set_, 0, 1, "x") : snakehead::Int(-1));
+    // L199: print("add", hasattr(a, "x"), a.x if hasattr(a, "x") else -1)
+    bool snk_u = snakehead::field_is_readable(a, &NoDefault::fields_set_, 0, 1);
+    snakehead::Int value_1;
+    if (snakehead::field_is_readable(a, &NoDefault::fields_set_, 0, 1)) {
+        SNK_REQUIRE(snakehead::field_readable_ok(a, &NoDefault::fields_set_, 0, 1, "x"), 199);
+        value_1 = snakehead::get_field_d(a, &NoDefault::x, &NoDefault::fields_set_, 0, 1, "x");
+    } else {
+        value_1 = snakehead::Int(-1);
+    }
+    snakehead::print("add", snk_u, value_1);
     // L200: show("redeclare", SkipRedeclare())
     SkipRedeclare* skipredeclare_1 = snakehead::init(snakehead::make<SkipRedeclare>());
     SNK_CHECK(200);
@@ -992,14 +1016,19 @@ void main()
     B* sb = snakehead::init(snakehead::make<SkipSlotsOverB>());
     SNK_CHECK(207);
     // L208: print("slots over B", hasattr(sb, "y"), hasattr(sb, ["y"][0]), getattr(sb, "y", "?"), shape(sb))
-    bool snk_u = snakehead::field_is_readable(sb, &B::fields_set_, 1, 1);
+    bool snk_u_1 = snakehead::field_is_readable(sb, &B::fields_set_, 1, 1);
     bool tmp_1 = snakehead::reflect::hasattr(sb, snakehead::list<snakehead::str>{"y"}[0]);
     SNK_CHECK(208);
-    snakehead::str snk_u_1 = snakehead::field_is_readable(sb, &B::fields_set_, 1,
-                                                          1) ? snakehead::get_field_d(sb, &B::y, &B::fields_set_, 1, 1, "y") : "?";
+    snakehead::str value_2;
+    if (snakehead::field_is_readable(sb, &B::fields_set_, 1, 1)) {
+        SNK_REQUIRE(snakehead::field_readable_ok(sb, &B::fields_set_, 1, 1, "y"), 208);
+        value_2 = snakehead::get_field_d(sb, &B::y, &B::fields_set_, 1, 1, "y");
+    } else {
+        value_2 = "?";
+    }
     snakehead::str shape_1 = ::snk::super_init_skipped_class_default_mro::shape(sb);
     SNK_CHECK(208);
-    snakehead::print("slots over B", snk_u, tmp_1, snk_u_1, shape_1);
+    snakehead::print("slots over B", snk_u_1, tmp_1, value_2, shape_1);
     Slots* s = snakehead::init(snakehead::make<SkipSlots>());
     SNK_CHECK(209);
     // L210: print("slots", hasattr(s, "y"), hasattr(s, ["y"][0]))
@@ -1009,27 +1038,58 @@ void main()
     snakehead::print("slots", snk_u_2, tmp_2);
     Slots* o = snakehead::init(skipoverslots_obj.make());
     SNK_CHECK(211);
-    snakehead::print("over slots", snakehead::field_is_readable(o, &Slots::fields_set_, 1, 1),
-                     snakehead::is<OverSlots>(o) && snakehead::field_is_readable(snakehead::narrowed_as<OverSlots, Slots>(o, nullptr), &OverSlots::fields_set_, 0, 1),
-                     snakehead::is<OverSlots>(o) && snakehead::field_is_readable(snakehead::narrowed_as<OverSlots, Slots>(o, nullptr), &OverSlots::fields_set_, 0, 1) ? snakehead::get_field_d(static_cast<OverSlots*>(o), &OverSlots::z, &OverSlots::fields_set_, 0, 1, "z") : snakehead::Int(-1));
+    // L212: print("over slots", hasattr(o, "y"), hasattr(o, "z"), o.z if hasattr(o, "z") else -1)
+    bool snk_u_3 = snakehead::field_is_readable(o, &Slots::fields_set_, 1, 1);
+    bool and_1 = snakehead::is<OverSlots>(o);
+    if (and_1) {
+        SNK_REQUIRE((snakehead::narrowed_ok<OverSlots, Slots>(o, nullptr)), 212);
+        and_1 = snakehead::field_is_readable(snakehead::narrowed_cast<OverSlots, Slots>(o),
+                                             &OverSlots::fields_set_, 0, 1);
+    }
+    bool and_2 = snakehead::is<OverSlots>(o);
+    if (and_2) {
+        SNK_REQUIRE((snakehead::narrowed_ok<OverSlots, Slots>(o, nullptr)), 212);
+        and_2 = snakehead::field_is_readable(snakehead::narrowed_cast<OverSlots, Slots>(o),
+                                             &OverSlots::fields_set_, 0, 1);
+    }
+    snakehead::Int value_3;
+    if (and_2) {
+        OverSlots* value_4 = static_cast<OverSlots*>(o);
+        SNK_REQUIRE(snakehead::field_readable_ok(value_4, &OverSlots::fields_set_, 0, 1, "z"), 212);
+        value_3 = snakehead::get_field_d(value_4, &OverSlots::z, &OverSlots::fields_set_, 0, 1,
+                                         "z");
+    } else {
+        value_3 = snakehead::Int(-1);
+    }
+    snakehead::print("over slots", snk_u_3, and_1, value_3);
     Slots* g = snakehead::init(skipoverslotsagain_obj.make());
     SNK_CHECK(213);
-    snakehead::print("over slots again", snakehead::field_is_readable(g, &Slots::fields_set_, 1, 1),
-                     snakehead::field_is_readable(g, &Slots::fields_set_, 1, 1) ? snakehead::get_field_d(g, &Slots::y, &Slots::fields_set_, 1, 1, "y") : "-");
+    // L214: print("over slots again", hasattr(g, "y"), g.y if hasattr(g, "y") else "-")
+    bool snk_u_4 = snakehead::field_is_readable(g, &Slots::fields_set_, 1, 1);
+    snakehead::str value_5;
+    if (snakehead::field_is_readable(g, &Slots::fields_set_, 1, 1)) {
+        SNK_REQUIRE(snakehead::field_readable_ok(g, &Slots::fields_set_, 1, 1, "y"), 214);
+        value_5 = snakehead::get_field_d(g, &Slots::y, &Slots::fields_set_, 1, 1, "y");
+    } else {
+        value_5 = "-";
+    }
+    snakehead::print("over slots again", snk_u_4, value_5);
     SkipOverride* r = snakehead::init(snakehead::make<SkipOverride>());
     SNK_CHECK(215);
     snakehead::set_field(r, &B::x, &B::fields_set_, 0, &B::fields_order_, 0) = 1;
     // L217: print(repr(r), names_b(r))
-    snakehead::str snk_u_3 = snakehead::str(repr_text(r));
+    snakehead::str snk_u_5 = snakehead::str(repr_text(r));
     snakehead::list<snakehead::str> names_b_1 = ::snk::super_init_skipped_class_default_mro::names_b(r);
     SNK_CHECK(217);
-    snakehead::print(snk_u_3, names_b_1);
+    snakehead::print(snk_u_5, names_b_1);
+    // L218: r.y += "!"
+    SNK_REQUIRE(snakehead::field_readable_ok(r, &B::fields_set_, 1, 1, "y"), 218);
     snakehead::touch_field(r, &B::y, &B::fields_set_, 1, 1, "y", &B::fields_order_, 1) += "!";
     // L219: print(repr(r), names_b(r))
-    snakehead::str snk_u_4 = snakehead::str(repr_text(r));
+    snakehead::str snk_u_6 = snakehead::str(repr_text(r));
     snakehead::list<snakehead::str> names_b_2 = ::snk::super_init_skipped_class_default_mro::names_b(r);
     SNK_CHECK(219);
-    snakehead::print(snk_u_4, names_b_2);
+    snakehead::print(snk_u_6, names_b_2);
 }
 
 }  // namespace snk::super_init_skipped_class_default_mro

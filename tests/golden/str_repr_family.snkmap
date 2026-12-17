@@ -1,18 +1,18 @@
 snakehead-sourcemap 1
 file str_repr_family.cppm str_repr_family.py
 0 196 main()
-196 9 class Shown:
-217 18 class Three(Shown):
-228 28 class Named:
-242 33 class Tagged(Named):
-253 38 class Labelled(Tagged):
-264 52 class Root:
-281 57 class Middle(Root):
-292 62 class Leaf(Middle):
-303 77 class Money:
-324 85 class Euros(Money):
-339 105 class Point:
-361 110 class Pixel(Point):
+182 9 class Shown:
+203 18 class Three(Shown):
+214 28 class Named:
+228 33 class Tagged(Named):
+239 38 class Labelled(Tagged):
+250 52 class Root:
+267 57 class Middle(Root):
+278 62 class Leaf(Middle):
+289 77 class Money:
+310 85 class Euros(Money):
+325 105 class Point:
+347 110 class Pixel(Point):
 file str_repr_family.impl.cpp str_repr_family.py
 0 196 main()
 g 25

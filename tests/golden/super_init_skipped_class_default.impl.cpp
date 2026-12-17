@@ -124,6 +124,9 @@ void Point::post_init_()
                                              50};
     SNK_FRAME(void);
     SNK_ENTER();
+    // L51: if self.x > 5:
+    //          self.w = 9
+    SNK_REQUIRE(snakehead::field_set_ok(this, &Point::fields_set_, 0, "x"), 51);
     if (snakehead::get_field(this, &Point::x, &Point::fields_set_, 0, "x") > 5) {
         snakehead::set_field(this, &Point::w, &Point::fields_set_, 1, &Point::fields_order_, 1) = 9;
     }
@@ -224,11 +227,23 @@ snakehead::str what(Pair* p)
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     snakehead::str yy;
-    if (snakehead::field_is_set(p, &Pair::fields_set_,
-                                0) && snakehead::get_field(p, &Pair::x, &Pair::fields_set_, 0, "x") == 1 && snakehead::field_is_readable(p, &Pair::fields_set_, 1, 1)) {
+    // L35: Pair(1, yy):
+    bool and_1 = snakehead::field_is_set(p, &Pair::fields_set_, 0);
+    if (and_1) {
+        SNK_REQUIRE(snakehead::field_set_ok(p, &Pair::fields_set_, 0, "x"), 35);
+        and_1 = snakehead::get_field(p, &Pair::x, &Pair::fields_set_, 0, "x") == 1;
+    }
+    if (and_1) {
+        and_1 = snakehead::field_is_readable(p, &Pair::fields_set_, 1, 1);
+    }
+    if (and_1) {
+        // L35: yy):
+        SNK_REQUIRE(snakehead::field_readable_ok(p, &Pair::fields_set_, 1, 1, "y"), 35);
         yy = snakehead::get_field_d(p, &Pair::y, &Pair::fields_set_, 1, 1, "y");
         return "one, y=" + yy;
     } else if (snakehead::field_is_readable(p, &Pair::fields_set_, 1, 1)) {
+        // L37: yy):
+        SNK_REQUIRE(snakehead::field_readable_ok(p, &Pair::fields_set_, 1, 1, "y"), 37);
         yy = snakehead::get_field_d(p, &Pair::y, &Pair::fields_set_, 1, 1, "y");
         return "y=" + yy;
     } else {
@@ -271,6 +286,7 @@ void main()
     bool snk_u = snakehead::field_is_readable(c, &Pair::fields_set_, 1, 1);
     bool tmp_1 = snakehead::reflect::hasattr(c, snakehead::list<snakehead::str>{"y"}[0]);
     SNK_CHECK(80);
+    SNK_REQUIRE(snakehead::field_readable_ok(c, &Pair::fields_set_, 1, 1, "y"), 80);
     snakehead::str snk_u_1 = snakehead::get_field_d(c, &Pair::y, &Pair::fields_set_, 1, 1, "y");
     snakehead::list<snakehead::str> names_1 = ::snk::super_init_skipped_class_default::names(c);
     SNK_CHECK(80);
@@ -286,9 +302,12 @@ void main()
     snakehead::str what_2 = ::snk::super_init_skipped_class_default::what(c);
     SNK_CHECK(83);
     snakehead::print(snk_u_2, c->eq_(d), names_2, what_2);
+    // L84: c.y += "e"
+    SNK_REQUIRE(snakehead::field_readable_ok(c, &Pair::fields_set_, 1, 1, "y"), 84);
     snakehead::touch_field(c, &Pair::y, &Pair::fields_set_, 1, 1, "y", &Pair::fields_order_,
                            1) += "e";
     // L85: print(c.y, names(c), what(c), c == d)
+    SNK_REQUIRE(snakehead::field_readable_ok(c, &Pair::fields_set_, 1, 1, "y"), 85);
     snakehead::str snk_u_3 = snakehead::get_field_d(c, &Pair::y, &Pair::fields_set_, 1, 1, "y");
     snakehead::list<snakehead::str> names_3 = ::snk::super_init_skipped_class_default::names(c);
     SNK_CHECK(85);
@@ -321,9 +340,13 @@ void main()
     SNK_CHECK(90);
     snakehead::list<snakehead::str> pnames_3 = ::snk::super_init_skipped_class_default::pnames(e);
     SNK_CHECK(90);
+    SNK_REQUIRE(snakehead::field_readable_ok(a, &Point::fields_set_, 1, 1, "w"), 90);
     snakehead::Int snk_u_5 = snakehead::get_field_d(a, &Point::w, &Point::fields_set_, 1, 1, "w");
+    SNK_REQUIRE(snakehead::field_readable_ok(b, &Point::fields_set_, 1, 1, "w"), 90);
     snakehead::Int snk_u_6 = snakehead::get_field_d(b, &Point::w, &Point::fields_set_, 1, 1, "w");
+    SNK_REQUIRE(snakehead::field_readable_ok(e, &Point::fields_set_, 1, 1, "w"), 90);
     snakehead::Int snk_u_7 = snakehead::get_field_d(e, &Point::w, &Point::fields_set_, 1, 1, "w");
+    SNK_REQUIRE(snakehead::field_readable_ok(e, &Point::fields_set_, 2, 1, "y"), 90);
     snakehead::print(pnames_1, pnames_2, pnames_3, snk_u_5, snk_u_6, snk_u_7,
                      snakehead::get_field_d(e, &Point::y, &Point::fields_set_, 2, 1, "y"));
     snakehead::set_field(b, &Point::w, &Point::fields_set_, 1, &Point::fields_order_, 1) = 4;
@@ -335,6 +358,7 @@ void main()
     SNK_CHECK(93);
     snakehead::list<snakehead::str> pnames_5 = ::snk::super_init_skipped_class_default::pnames(e);
     SNK_CHECK(93);
+    SNK_REQUIRE(snakehead::field_readable_ok(e, &Point::fields_set_, 1, 1, "w"), 93);
     snakehead::print(pnames_4, pnames_5,
                      snakehead::get_field_d(e, &Point::w, &Point::fields_set_, 1, 1, "w"),
                      snakehead::field_is_readable(e, &Point::fields_set_, 2, 1));
@@ -343,6 +367,7 @@ void main()
     // L95: print(pnames(late), late.w)
     snakehead::list<snakehead::str> pnames_6 = ::snk::super_init_skipped_class_default::pnames(late);
     SNK_CHECK(95);
+    SNK_REQUIRE(snakehead::field_readable_ok(late, &Point::fields_set_, 1, 1, "w"), 95);
     snakehead::print(pnames_6,
                      snakehead::get_field_d(late, &Point::w, &Point::fields_set_, 1, 1, "w"));
 }

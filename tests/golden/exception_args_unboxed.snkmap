@@ -1,8 +1,8 @@
 snakehead-sourcemap 1
 file exception_args_unboxed.cppm exception_args_unboxed.py
-93 9 class Pos:
-105 19 class ParseError(Exception):
-118 25 class KindError(Exception):
+86 9 class Pos:
+98 19 class ParseError(Exception):
+111 25 class KindError(Exception):
 file exception_args_unboxed.impl.cpp exception_args_unboxed.py
 g 25
 40 20 def __init__(self, pos: Pos, expected: list[str]) -> None:

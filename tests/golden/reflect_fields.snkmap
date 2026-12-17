@@ -1,12 +1,12 @@
 snakehead-sourcemap 1
 file reflect_fields.cppm reflect_fields.py
 0 174 main()
-105 17 class Range:
-133 23 class Drone:
-193 37 class Scout(Drone):
-228 42 class Point:
-260 49 class Point3(Point):
-290 56 class Secret:
+98 17 class Range:
+126 23 class Drone:
+186 37 class Scout(Drone):
+221 42 class Point:
+253 49 class Point3(Point):
+283 56 class Secret:
 file reflect_fields.impl.cpp reflect_fields.py
 0 174 main()
 49 32 def describe(self) -> str:

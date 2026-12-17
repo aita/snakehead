@@ -94,6 +94,38 @@ let field_cpp ?(write = false) ?(update = false) fx (obj : C.expr) (objh : expr)
     | Self -> self_member fx n
     | _ -> (match objh.ty with TClass c when c.value -> C.Dot (obj, n) | _ -> C.Arrow (obj, n))
 
+(* The test before a read of a field that may be unset (Effects.checked, as field_cpp's): set,
+   or given its class default; through a Protocol, its set bit. False leaves CPython's
+   AttributeError pending. [obj] is read again by field_cpp. *)
+let field_test (obj : C.expr) (objh : expr) (f : field) =
+  let attr = C.Id (c_string f.fname) in
+  match protocol_of objh.ty with
+  | Some p when proto_checked_attr p f.fname ->
+    let at = C.Call (C.Id (qualify p.cmod (Semantic.Names.join (Semantic.Names.cpp p.cname) (Semantic.Names.cpp f.fname ^ "_"))), [ obj ]) in
+    C.Call (C.Id "snakehead::proto_ready", [ at; attr ])
+  | _ ->
+    match objh.ty with
+    | TClass c when not c.value -> (
+      match bit_field c f.fname with
+      | Some (g, bit) ->
+        let cn = if generic_of c == g then cls_cpp c else cls_cpp g in
+        let bits = C.Id ("&" ^ cn ^ "::fields_set_") and bit = C.Id (string_of_int bit) in
+        if is_defaultable g f.fname then
+          C.Call (C.Id "snakehead::field_readable_ok", [ obj; bits; bit; C.Id (string_of_int (default_words g)); attr ])
+        else C.Call (C.Id "snakehead::field_set_ok", [ obj; bits; bit; attr ])
+      | None -> internal "field %s: tested, but it has no set bit" f.fname)
+    | _ -> internal "field %s: tested, but not of a class" f.fname
+
+(* C++ that may be evaluated twice, with the same value and no effect: a name, a member of one,
+   a field read through the runtime's accessors of such. *)
+let rec rereadable (c : C.expr) =
+  match c with
+  | C.Id _ -> true
+  | C.Arrow (x, _) | C.Dot (x, _) | C.Lined (_, x) -> rereadable x
+  | C.Call (C.Id ("snakehead::get_field" | "snakehead::get_field_d" | "snakehead::proto_get"), xs) -> List.for_all rereadable xs
+  | C.Call (C.Id f, xs) when String.ends_with ~suffix:"_" f && not (String.contains f '<') -> List.for_all rereadable xs   (* a Protocol's P_n_(o) *)
+  | _ -> false
+
 (* hasattr()'s test of a field that is always set (Hir.has_field_static), with nothing else to test *)
 let static_true (x : expr) = match x.e with HasField (y, f, false) -> has_field_static y f | _ -> false
 
@@ -404,13 +436,9 @@ let builtin_call (e : expr) (b : builtin) (args : expr list) (cargs : C.expr lis
   | CForm, AssertFail -> (
     match cargs with
     | [ m ] ->
-      (* the message as the str holds it (a NUL is legal); inline, so located at this line *)
-      C.Call (C.Id "snakehead::assertion_fault", [ C.Call (C.Id "snakehead::str", [ m ]) ])
-    | _ ->
-      (* no message: the text from a helper that is not inlined, so the error is reported at this line *)
-      let line = C.Line e.loc.line in
-      C.Call (C.Id "snakehead::fault",
-              [ C.Id "snakehead::FaultKind::AssertionError"; C.Call (C.Id "snakehead::assertion_text", [ line ]) ]))
+      (* the message as the str holds it (a NUL is legal); raised, the statement's test after it *)
+      C.Call (C.Id "snakehead::raise_assertion", [ C.Call (C.Id "snakehead::str", [ m ]) ])
+    | _ -> C.Call (C.Id "snakehead::raise_kind", [ C.Id "snakehead::FaultKind::AssertionError"; C.Id "\"\"" ]))
   | CForm, EnumAll en -> C.Call (C.Id "enum_members_", [ C.Id (enum_cpp en ^ "{}") ])
   | CForm, (EnumOf _ | EnumNamed _ | StoreFixed _ | WrapFixed _) -> assert false   (* lowered by lexpr_k *)
   (* Any (snakehead::Any, runtime/include/snakehead/any.hpp): a value boxed, tested and read back *)
@@ -534,7 +562,15 @@ and lexpr_checked fx sx ?text (e : expr) : C.stmt list * C.expr * ik =
 
 and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * C.expr * ik =
   match e.e with
+  | Widen ({ ty = TFixed U64; _ } as x) when text ->
+    (* printed: to_text(std::uint64_t), the whole range; its own statement, as a u64 read as an
+       int has (Cpp_shape.needs_pre) *)
+    let pre, c = lexpr fx sx x in
+    need "cstdint";
+    let t = fresh_temp fx "value" in
+    (pre @ [ C.s (C.Decl ("std::uint64_t", t, C.Eq c)) ], C.Id t, KNone)
   | Arith _ when (not raw) && Semantic.Effects.arith_tested e -> tested_arith fx sx e (lexpr_shape fx sx ~text ~raw:true e)
+  | _ when (not raw) && Semantic.Effects.op_tested e -> tested_read fx sx e
   | Comp (b, v) ->
     (* its loops come first, in Python's order with the operands around it (seq_k); its
        variables are declared in them *)
@@ -579,18 +615,6 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
   | InstanceOf (x, k) ->
     let pre, c = lexpr fx sx x in
     (pre, C.Call (C.Id ("snakehead::is<" ^ desc_owner k ^ ">"), [ c ]), KNone)
-  | NarrowedAs (x, k, attr, use) ->
-    let pre, c = lexpr fx sx x in
-    let from = match x.ty with TClass b | TOptional (TClass b) -> desc_owner b | _ -> "snakehead::Object" in
-    (match attr with
-     | None ->
-       (* None read for its attribute: CPython's AttributeError (a store's text for a store) *)
-       let none_attr = match use with
-         | Attr a -> [ C.Id (c_string a); C.Id "false" ]
-         | AttrStore a -> [ C.Id (c_string a); C.Id "true" ]
-         | Passed -> [] in
-       (pre, C.Call (C.Id (Printf.sprintf "snakehead::narrowed_as<%s, %s>" (desc_owner k) from), [ c; field_where x ] @ none_attr), KNone)
-     | Some a -> (pre, C.Call (C.Id (Printf.sprintf "snakehead::attr_as<%s, %s>" (desc_owner k) from), [ c; C.Id (c_string a) ]), KNone))
   | Const { kruntime = Some r; _ } -> ([], C.Id (runtime_const_cpp r), KNone)
   | Const { kcls = Some c; kname; _ } ->
     (* a ClassVar: a static constant of the struct *)
@@ -611,12 +635,13 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
         let v = fresh_temp fx "value" in
         ([ C.s (C.Decl (cty x.ty, v, C.Eq cx)) ], C.Id v) in
     let at = fresh_temp fx "member" in
-    (* enum_missing_ is not inlined, so the error's return address lies on this line; the
-       line number argument keeps the C++ compiler from merging the error calls of two lines *)
-    let error = [ C.s (C.ExprS (C.Call (C.Id "snakehead::fault",
-                                        [ C.Id (if by_name then "snakehead::FaultKind::KeyError" else "snakehead::FaultKind::ValueError");
-                                          C.Call (C.Id (if by_name then "enum_missing_name_" else "enum_missing_"),
-                                                  [ C.Id (n ^ "{}"); cv; C.Line e.loc.line ]) ]))) ] in
+    (* raised, then tested at this line: KeyError(name), or ValueError with the text that
+       enum_missing_ (not inlined) makes on the cold path *)
+    let raise =
+      if by_name then C.Call (C.Id "snakehead::raise_key_error", [ C.Call (C.Id "snakehead::box", [ cv ]) ])
+      else C.Call (C.Id "snakehead::raise_kind", [ C.Id "snakehead::FaultKind::ValueError";
+                                                   C.Call (C.Id "enum_missing_", [ C.Id (n ^ "{}"); cv; C.Line e.loc.line ]) ]) in
+    let error = [ C.s (C.ExprS raise); check_stmt fx sx ] in
     (* a Flag's helpers give the value itself (-1 for none), others the member's position *)
     let at_ty = if is_flag en then (need "cstdint"; "std::int64_t") else "int" in
     (px @ pv @ [ C.s (C.Decl (at_ty, at, C.Eq (C.Call (C.Id (if by_name then "enum_name_index_" else "enum_index_"), [ C.Id (n ^ "{}"); cv ]))));
@@ -666,19 +691,12 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
     let t = fresh_temp fx "result" in
     (pre @ [ C.s (C.Decl (temp_ty e k, t, C.Eq call)); check_stmt fx sx ], C.Id t, k)
   | CallValue _ -> lcall_value fx sx e
-  | UnionCast ({ e = Call (Func fn, _, _); _ } as x) ->
-    (* an overloaded function's result as the union its chosen overload gives (Check: a call
-       is cast only there) *)
-    let pre, c = lexpr fx sx x in
-    (pre, C.Call (C.Id ("snakehead::overload_cast<" ^ cty e.ty ^ ">"), [ c; C.Id (c_string fn.name); narrow_expected e.ty; union_names x.ty ]), KNone)
+  | NarrowedAs _ | NotNone _ -> internal "line %d: a narrowing read again is tested (tested_read)" e.loc.line
   | UnionCast x ->
-    (* a union narrowed to some of its members, as the union of those; a field read again may
-       hold another member by now *)
+    (* a local union narrowed to some of its members, as the union of those (a field, read
+       again, is tested: tested_read) *)
     let pre, c = lexpr fx sx x in
-    let args = match x.e with
-      | Field _ | Local { boxed = true; _ } -> [ c; field_where x; narrow_expected e.ty; union_names x.ty ]
-      | _ -> [ c ] in
-    (pre, C.Call (C.Id ("snakehead::union_cast<" ^ cty e.ty ^ ">"), args), KNone)
+    (pre, C.Call (C.Id ("snakehead::union_cast<" ^ cty e.ty ^ ">"), [ c ]), KNone)
   | WidenUnion x | ToUnion (_, ({ ty = TUnion _; _ } as x)) ->
     (* from a union of some of the members: the member it holds (C++ types of members differ) *)
     let pre, c = lexpr fx sx x in
@@ -689,18 +707,6 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
     let pre, c = lexpr fx sx x in
     let tag = C.Id (Printf.sprintf "std::in_place_index<%d>" k) in
     (pre, C.Braced (Some (cty e.ty), (if x.ty = TNone then [ tag ] else [ tag; c ])), KNone)
-  | NotNone (x, ((Attr a | AttrStore a) as use)) ->
-    (* read for its attribute a, or to store it: None again is CPython's AttributeError *)
-    let pre, c = lexpr fx sx x in
-    let f = match use with AttrStore _ -> "snakehead::not_none_store" | _ -> "snakehead::not_none_attr" in
-    (pre, C.Call (C.Id f, [ c; C.Id (c_string a) ]), KNone)
-  | NotNone (x, Passed) ->
-    let pre, c = lexpr fx sx x in
-    (pre, C.Call (C.Id "snakehead::not_none", [ c; field_where x; narrow_expected e.ty ]), KNone)
-  | UnionGet (({ e = Field _ | Local { boxed = true; _ }; _ } as x), k) ->
-    (* a field, or a local a nested function assigns: read again, it may hold another member by now *)
-    let pre, c = lexpr fx sx x in
-    (pre, C.Call (C.Id (Printf.sprintf "snakehead::narrowed_member<%d>" k), [ c; field_where x; narrow_expected e.ty; union_names x.ty ]), int_k e)
   | UnionGet (x, k) ->
     (* narrowed by a test of this member: it is there *)
     let pre, c = lexpr fx sx x in
@@ -710,15 +716,13 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
     (pre, C.Bin ("==", C.Call (C.Dot (c, "index"), []), C.Id (string_of_int k)), KNone)
   | Widen ({ ty = TLiteral _; _ } as x) -> lexpr_k fx sx x   (* a Literal is held as its type *)
   | Widen ({ ty = TInt; e = Widen _; _ } as x) -> lexpr_k fx sx x   (* int(x) of an i32: read once *)
-  | Widen ({ ty = TFixed U64; _ } as x) when text ->
-    lexpr_k fx sx x   (* printed: to_text(std::uint64_t), the whole range *)
   | Widen x -> (
     let pre, c = lexpr fx sx x in
     match x.ty with
     | TFixed (I64) -> (pre, c, KRaw)
     | TFixed F64 -> (pre, c, KNone)
     | TFixed F32 -> (pre, C.Call (C.Id "static_cast<double>", [ c ]), KNone)
-    | TFixed U64 -> (pre, C.Call (C.Id "snakehead::widen_u64", [ c ]), KRaw)   (* above 2**63 - 1: OverflowError *)
+    | TFixed U64 -> internal "line %d: a u64 read as an int is tested (tested_read)" e.loc.line
     | _ -> need "cstdint"; (pre, C.Call (C.Id "static_cast<std::int64_t>", [ c ]), KRaw))
   | Call (callee, args, order) -> lcall_k fx sx ~top:false e callee args order
   | Arith (op, a, b) when fixed_int_ty e.ty ->
@@ -1117,12 +1121,12 @@ and lstore_fixed fx sx k (x : expr) =
     | _ ->
       let v = fresh_temp fx base in
       ([ C.s (C.Decl (ty, v, C.Eq c)) ], C.Id v) in
-  (* fixed_overflow_ is not inlined, so the error's return address lies on this line; the
-     line number argument keeps the C++ compiler from merging the error calls of two lines *)
+  (* raised, then tested at this line (fixed_overflow_ is not inlined: the error's text is cold) *)
   let overflow v =
     fixed_helper := true;
-    [ C.s (C.ExprS (C.Call (C.Id "snakehead::fault", [ C.Id "snakehead::FaultKind::OverflowError";
-                                                   C.Call (C.Id "fixed_overflow_", [ v; C.Id (c_string (fixed_name k)); C.Line x.loc.line ]) ]))) ] in
+    [ C.s (C.ExprS (C.Call (C.Id "snakehead::raise_kind", [ C.Id "snakehead::FaultKind::OverflowError";
+                                                        C.Call (C.Id "fixed_overflow_", [ v; C.Id (c_string (fixed_name k)); C.Line x.loc.line ]) ])));
+      check_stmt fx sx ] in
   match k with
   | F64 -> let pre, c = lexpr fx sx x in (pre, c, KNone)
   | F32 -> (
@@ -1138,6 +1142,69 @@ and lstore_fixed fx sx k (x : expr) =
       (pre @ pv @ [ C.s (C.Decl ("float", r, C.Eq (cast v))); C.s (C.If (beyond, overflow v, [])) ], C.Id r, KNone))
   | I8 | I16 | I32 | I64 | U8 | U16 | U32 | U64 ->
     internal "line %d: StoreFixed of %s (an integer width wraps: Builtins.fixed_cast gives WrapFixed)" x.loc.line (fixed_name k)
+
+(* A read whose failure is tested where it is (Effects.op_tested, other than arithmetic): the
+   runtime's test of its operand, SNK_REQUIRE, then the read itself, which the test made safe
+   (COMPILER.md "Exceptions", question 1, "The forms"). The operand is read twice: a temporary
+   unless its C++ may be. *)
+and tested_read fx sx (e : expr) : C.stmt list * C.expr * ik =
+  let operand (x : expr) =
+    let pre, c, k = lexpr_k fx sx x in
+    if rereadable c then (pre, c)
+    else
+      let t = fresh_temp fx "value" in
+      (pre @ [ C.s (C.Decl (temp_ty x k, t, C.Eq c)) ], C.Id t) in
+  let test pre ok = pre @ [ require_stmt fx sx ok ] in
+  match e.e with
+  | Widen ({ ty = TFixed U64; _ } as x) ->
+    (* above 2**63 - 1: OverflowError *)
+    let pre, c = operand x in
+    need "cstdint";
+    (test pre (C.Call (C.Id "snakehead::fits_int", [ c ])), C.Call (C.Id "static_cast<std::int64_t>", [ c ]), KRaw)
+  | UnionGet (({ e = Field _ | Local { boxed = true; _ }; _ } as x), k) ->
+    (* a field, or a local a nested function assigns: read again, it may hold another member by now *)
+    let pre, c = operand x in
+    (test pre (C.Call (C.Id (Printf.sprintf "snakehead::holds_member<%d>" k), [ c; field_where x; narrow_expected e.ty; union_names x.ty ])),
+     C.Un ("*", C.Call (C.Id (Printf.sprintf "std::get_if<%d>" k), [ C.Un ("&", c) ])), int_k e)
+  | UnionCast ({ e = Call (Func fn, _, _); _ } as x) ->
+    (* an overloaded function's result as the union its chosen overload gives (Check: a call
+       is cast only there) *)
+    let pre, c = operand x in
+    (test pre (C.Call (C.Id ("snakehead::union_holds<" ^ cty e.ty ^ ">"),
+                       [ c; C.Id (c_string fn.name); narrow_expected e.ty; union_names x.ty; C.Id "snakehead::detail::NarrowForm::overload" ])),
+     C.Call (C.Id ("snakehead::union_cast<" ^ cty e.ty ^ ">"), [ c ]), KNone)
+  | UnionCast x ->
+    (* a field read again (or a local a nested function assigns) may hold another member by now *)
+    let pre, c = operand x in
+    (test pre (C.Call (C.Id ("snakehead::union_holds<" ^ cty e.ty ^ ">"), [ c; field_where x; narrow_expected e.ty; union_names x.ty ])),
+     C.Call (C.Id ("snakehead::union_cast<" ^ cty e.ty ^ ">"), [ c ]), KNone)
+  | NotNone (x, use) ->
+    (* None again: read for its attribute a or to store it, CPython's AttributeError; passed on, a TypeError *)
+    let pre, c = operand x in
+    let ok = match use with
+      | Attr a -> C.Call (C.Id "snakehead::not_none_attr_ok", [ c; C.Id (c_string a) ])
+      | AttrStore a -> C.Call (C.Id "snakehead::not_none_store_ok", [ c; C.Id (c_string a) ])
+      | Passed -> C.Call (C.Id "snakehead::not_none_ok", [ c; field_where x; narrow_expected e.ty ]) in
+    (test pre ok, C.Call (C.Id "snakehead::not_none", [ c ]), KNone)
+  | NarrowedAs (x, k, attr, use) ->
+    let pre, c = operand x in
+    let from = match x.ty with TClass b | TOptional (TClass b) -> desc_owner b | _ -> "snakehead::Object" in
+    let targs = Printf.sprintf "<%s, %s>" (desc_owner k) from in
+    let ok = match attr with
+      | None ->
+        (* None read for its attribute: CPython's AttributeError (a store's text for a store) *)
+        let none_attr = match use with
+          | Attr a -> [ C.Id (c_string a); C.Id "false" ]
+          | AttrStore a -> [ C.Id (c_string a); C.Id "true" ]
+          | Passed -> [] in
+        C.Call (C.Id ("snakehead::narrowed_ok" ^ targs), [ c; field_where x ] @ none_attr)
+      | Some a -> C.Call (C.Id ("snakehead::attr_ok" ^ targs), [ c; C.Id (c_string a) ]) in
+    (test pre ok, C.Call (C.Id ("snakehead::narrowed_cast" ^ targs), [ c ]), KNone)
+  | Field (obj, _, f) ->
+    (* a field that may be unset: CPython's AttributeError *)
+    let pre, o = operand obj in
+    (test pre (field_test o obj f), field_cpp fx o obj f, int_k e)
+  | _ -> internal "line %d: a tested read of no such operation" e.loc.line
 
 (* An operation that may raise (Effects.arith_tested), as lowered plainly ([c], an operator or
    a runtime function of two values): the runtime function that takes the result's place as its

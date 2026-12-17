@@ -1111,6 +1111,8 @@ template <HasY_protocol HasY_h> snakehead::str y_of(HasY_h h)
                                              183};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
+    // L184: return h.y
+    SNK_REQUIRE(snakehead::proto_ready(HasY_y_(h), "y"), 184);
     return snakehead::proto_get(HasY_y_(h), "y");
 }
 

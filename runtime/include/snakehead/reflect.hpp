@@ -491,7 +491,6 @@ inline int enum_name_index_(Kind, const str& name)
             return i;
     return -1;
 }
-const char* enum_missing_name_(Kind, const str& name, int);
 inline std::string to_text(Kind c) { return std::string("Kind.") + enum_name_(c); }
 inline std::string repr_text(Kind c) { return std::string("<Kind.") + enum_name_(c) + ": " + std::to_string(static_cast<int>(c)) + ">"; }
 inline std::uint64_t hash_key(Kind c) { return snakehead::hash_key(Int(static_cast<int>(c))); }

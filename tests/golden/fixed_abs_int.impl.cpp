@@ -31,7 +31,10 @@ void snk_h_top()
                                                                     static_cast<std::uint64_t>(1));
     snakehead::try_(
         [&] {
-            snakehead::print(snakehead::widen_u64(::snk::fixed_abs_int::big));
+            SNK_FRAME(void);
+            // L10: print(int(big))
+            SNK_REQUIRE(snakehead::fits_int(::snk::fixed_abs_int::big), 10);
+            snakehead::print(static_cast<std::int64_t>(::snk::fixed_abs_int::big));
         },
         snakehead::except<snakehead::OverflowError>([&](snakehead::OverflowError* e) {
             snakehead::print("int", snakehead::exception_str(e));
@@ -39,7 +42,10 @@ void snk_h_top()
     snakehead::onward_if_raised();
     snakehead::try_(
         [&] {
-            snakehead::print(snakehead::abs_int(snakehead::widen_u64(::snk::fixed_abs_int::big)));
+            SNK_FRAME(void);
+            // L14: print(abs(big))
+            SNK_REQUIRE(snakehead::fits_int(::snk::fixed_abs_int::big), 14);
+            snakehead::print(snakehead::abs_int(static_cast<std::int64_t>(::snk::fixed_abs_int::big)));
         },
         snakehead::except<snakehead::OverflowError>([&](snakehead::OverflowError* e) {
             snakehead::print("abs", snakehead::exception_str(e));

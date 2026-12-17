@@ -313,7 +313,8 @@ void classes()
     Color_ snk_u = Color_::GREEN;
     int member_1 = enum_index_(Color_{}, 1);
     if (member_1 < 0) {
-        snakehead::fault(snakehead::FaultKind::ValueError, enum_missing_(Color_{}, 1, 103));
+        snakehead::raise_kind(snakehead::FaultKind::ValueError, enum_missing_(Color_{}, 1, 103));
+        SNK_CHECK(103);
     }
     bool snk_u_1 = static_cast<Color_>(member_1) == Color_::GREEN;
     snakehead::list<snakehead::str> snk_h_comp_103_51;

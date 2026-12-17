@@ -18,21 +18,21 @@ f 66 71 19 clear
 86 23 def main() -> None:
 92 24 h = Holder()
 94 25 if isinstance(h.item, Circle):
-95 26 print(h.item.r)
-97 27 h.clear()
-99 28 try:
-101 29 print(h.item.r)
-l 100 103
-105 31 print("AttributeError:", e)
-l 104 106
-107 28 try:
-110 32 h.item = Circle(3.0)
-113 33 if isinstance(h.item, Circle):
-114 34 h.clear()
-116 35 try:
-118 36 h.item.r = 1.0
-l 117 120
-122 38 print("AttributeError:", e)
-l 121 123
-124 35 try:
-f 87 126 23 main
+96 26 print(h.item.r)
+99 27 h.clear()
+101 28 try:
+105 29 print(h.item.r)
+l 102 108
+110 31 print("AttributeError:", e)
+l 109 111
+112 28 try:
+115 32 h.item = Circle(3.0)
+124 33 if isinstance(h.item, Circle):
+126 34 h.clear()
+128 35 try:
+132 36 h.item.r = 1.0
+l 129 135
+137 38 print("AttributeError:", e)
+l 136 138
+139 35 try:
+f 87 141 23 main

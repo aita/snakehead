@@ -926,13 +926,6 @@ const char* enum_missing_(Kind, Int value, int)
     return message.c_str();
 }
 
-const char* enum_missing_name_(Kind, const str& name, int)
-{
-    static thread_local std::string message;
-    message = snakehead::repr(name).text();
-    return message.c_str();
-}
-
 }  // namespace reflect
 
 }  // namespace snakehead

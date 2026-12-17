@@ -104,7 +104,7 @@ void snk_h_top()
     ::snk::counts::COUNTS.append(::snk::toplevel::TOTAL);
     ::snk::toplevel::C.append(1);
     if (!(::snk::toplevel::TOTAL == 6)) {
-        snakehead::fault(snakehead::FaultKind::AssertionError, snakehead::assertion_text(33));
+        snakehead::raise_kind(snakehead::FaultKind::AssertionError, "");
         SNK_CHECK(33);
     }
     snakehead::print("guard");

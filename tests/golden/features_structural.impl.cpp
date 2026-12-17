@@ -231,7 +231,7 @@ snakehead::Int speed(snakehead::str m)
     } else if (m == "slow") {
         return 1;
     } else {
-        snakehead::assertion_fault(snakehead::str("Expected code to be unreachable"));
+        snakehead::raise_assertion(snakehead::str("Expected code to be unreachable"));
         SNK_CHECK(63);
     }
     snakehead::unreachable();

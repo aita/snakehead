@@ -670,10 +670,17 @@ snakehead::str describe(Wide* w)
     static constexpr snakehead::Function fn_{"describe", "super_init_skipped_wide.py", 248};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    if (snakehead::field_is_set(w, &Wide::fields_set_,
-                                129) && snakehead::get_field(w, &Wide::f129, &Wide::fields_set_, 129, "f129") == 0) {
+    // L250: Wide(f129=0):
+    bool and_1 = snakehead::field_is_set(w, &Wide::fields_set_, 129);
+    if (and_1) {
+        SNK_REQUIRE(snakehead::field_set_ok(w, &Wide::fields_set_, 129, "f129"), 250);
+        and_1 = snakehead::get_field(w, &Wide::f129, &Wide::fields_set_, 129, "f129") == 0;
+    }
+    if (and_1) {
         return "zero";
     } else if (snakehead::field_is_set(w, &Wide::fields_set_, 129)) {
+        // L252: n):
+        SNK_REQUIRE(snakehead::field_set_ok(w, &Wide::fields_set_, 129, "f129"), 252);
         snakehead::Int n = snakehead::get_field(w, &Wide::f129, &Wide::fields_set_, 129, "f129");
         return snakehead::format("f129=", n);
     } else {
@@ -692,17 +699,31 @@ void main()
     Lazy* b = snakehead::init(snakehead::make<Lazy>(), false);
     SNK_CHECK(260);
     // L261: print(a.f000, a.f063, a.f064, a.f127, a.f128, a.f129)
+    SNK_REQUIRE(snakehead::field_set_ok(a, &Wide::fields_set_, 0, "f000"), 261);
     snakehead::Int snk_u = snakehead::get_field(a, &Wide::f000, &Wide::fields_set_, 0, "f000");
+    SNK_REQUIRE(snakehead::field_set_ok(a, &Wide::fields_set_, 63, "f063"), 261);
     snakehead::Int snk_u_1 = snakehead::get_field(a, &Wide::f063, &Wide::fields_set_, 63, "f063");
+    SNK_REQUIRE(snakehead::field_set_ok(a, &Wide::fields_set_, 64, "f064"), 261);
     snakehead::Int snk_u_2 = snakehead::get_field(a, &Wide::f064, &Wide::fields_set_, 64, "f064");
+    SNK_REQUIRE(snakehead::field_set_ok(a, &Wide::fields_set_, 127, "f127"), 261);
     snakehead::Int snk_u_3 = snakehead::get_field(a, &Wide::f127, &Wide::fields_set_, 127, "f127");
+    SNK_REQUIRE(snakehead::field_set_ok(a, &Wide::fields_set_, 128, "f128"), 261);
     snakehead::Int snk_u_4 = snakehead::get_field(a, &Wide::f128, &Wide::fields_set_, 128, "f128");
+    SNK_REQUIRE(snakehead::field_set_ok(a, &Wide::fields_set_, 129, "f129"), 261);
     snakehead::print(snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4,
                      snakehead::get_field(a, &Wide::f129, &Wide::fields_set_, 129, "f129"));
-    snakehead::print(snakehead::field_is_set(b, &Wide::fields_set_, 0),
-                     snakehead::field_is_set(b, &Wide::fields_set_, 64),
-                     snakehead::field_is_set(b, &Wide::fields_set_, 128),
-                     snakehead::field_is_set(b, &Wide::fields_set_, 129) ? snakehead::get_field(b, &Wide::f129, &Wide::fields_set_, 129, "f129") : snakehead::Int(-1));
+    // L262: print(hasattr(b, "f000"), hasattr(b, "f064"), hasattr(b, "f128"), getattr(b, "f129", -1))
+    bool snk_u_5 = snakehead::field_is_set(b, &Wide::fields_set_, 0);
+    bool snk_u_6 = snakehead::field_is_set(b, &Wide::fields_set_, 64);
+    bool snk_u_7 = snakehead::field_is_set(b, &Wide::fields_set_, 128);
+    snakehead::Int value_1;
+    if (snakehead::field_is_set(b, &Wide::fields_set_, 129)) {
+        SNK_REQUIRE(snakehead::field_set_ok(b, &Wide::fields_set_, 129, "f129"), 262);
+        value_1 = snakehead::get_field(b, &Wide::f129, &Wide::fields_set_, 129, "f129");
+    } else {
+        value_1 = snakehead::Int(-1);
+    }
+    snakehead::print(snk_u_5, snk_u_6, snk_u_7, value_1);
     snakehead::set_field(b, &Wide::f064, &Wide::fields_set_, 64, &Wide::fields_order_, 64) = 7;
     snakehead::reflect::setattr(b, snakehead::list<snakehead::str>{"f128"}[0],
                                 snakehead::box(snakehead::Int(8)));
@@ -715,15 +736,17 @@ void main()
     //           b.f064,
     //           b.f128,
     //       )
-    bool snk_u_5 = snakehead::field_is_set(b, &Wide::fields_set_, 63);
-    bool snk_u_6 = snakehead::field_is_set(b, &Wide::fields_set_, 64);
-    bool snk_u_7 = snakehead::field_is_set(b, &Wide::fields_set_, 65);
+    bool snk_u_8 = snakehead::field_is_set(b, &Wide::fields_set_, 63);
+    bool snk_u_9 = snakehead::field_is_set(b, &Wide::fields_set_, 64);
+    bool snk_u_10 = snakehead::field_is_set(b, &Wide::fields_set_, 65);
     bool tmp_1 = snakehead::reflect::hasattr(b, snakehead::list<snakehead::str>{"f128"}[0]);
     SNK_CHECK(269);
-    snakehead::Int snk_u_8 =
+    SNK_REQUIRE(snakehead::field_set_ok(b, &Wide::fields_set_, 64, "f064"), 270);
+    snakehead::Int snk_u_11 =
             snakehead::get_field(b, &Wide::f064, &Wide::fields_set_, 64, "f064");
-    snakehead::print(snk_u_5, snk_u_6, snk_u_7,
-            tmp_1, snk_u_8,
+    SNK_REQUIRE(snakehead::field_set_ok(b, &Wide::fields_set_, 128, "f128"), 271);
+    snakehead::print(snk_u_8, snk_u_9, snk_u_10,
+            tmp_1, snk_u_11,
             snakehead::get_field(b, &Wide::f128, &Wide::fields_set_, 128, "f128"));
     // L273: print(f100_of(a), describe(a), describe(b), describe(Wide(0)))
     snakehead::Int f100_of_1 = ::snk::super_init_skipped_wide::f100_of<Lazy*>(a);
@@ -745,18 +768,28 @@ void main()
     Late* c = snakehead::init(snakehead::make<Late>());
     SNK_CHECK(276);
     // L277: print(c.g00, c.g63, c.g64, c.g69, hasattr(c, ["g69"][0]))
-    snakehead::Int snk_u_9 = snakehead::get_field(c, &Late::g00, &Late::fields_set_, 0, "g00");
-    snakehead::Int snk_u_10 = snakehead::get_field(c, &Late::g63, &Late::fields_set_, 63, "g63");
-    snakehead::Int snk_u_11 = snakehead::get_field(c, &Late::g64, &Late::fields_set_, 64, "g64");
-    snakehead::Int snk_u_12 = snakehead::get_field(c, &Late::g69, &Late::fields_set_, 69, "g69");
+    SNK_REQUIRE(snakehead::field_set_ok(c, &Late::fields_set_, 0, "g00"), 277);
+    snakehead::Int snk_u_12 = snakehead::get_field(c, &Late::g00, &Late::fields_set_, 0, "g00");
+    SNK_REQUIRE(snakehead::field_set_ok(c, &Late::fields_set_, 63, "g63"), 277);
+    snakehead::Int snk_u_13 = snakehead::get_field(c, &Late::g63, &Late::fields_set_, 63, "g63");
+    SNK_REQUIRE(snakehead::field_set_ok(c, &Late::fields_set_, 64, "g64"), 277);
+    snakehead::Int snk_u_14 = snakehead::get_field(c, &Late::g64, &Late::fields_set_, 64, "g64");
+    SNK_REQUIRE(snakehead::field_set_ok(c, &Late::fields_set_, 69, "g69"), 277);
+    snakehead::Int snk_u_15 = snakehead::get_field(c, &Late::g69, &Late::fields_set_, 69, "g69");
     bool tmp_2 = snakehead::reflect::hasattr(c, snakehead::list<snakehead::str>{"g69"}[0]);
     SNK_CHECK(277);
-    snakehead::print(snk_u_9, snk_u_10, snk_u_11, snk_u_12, tmp_2);
+    snakehead::print(snk_u_12, snk_u_13, snk_u_14, snk_u_15, tmp_2);
     // L278: print(hasattr(b, ["f100"][0]), getattr(b, "f100", -1))
     bool tmp_3 = snakehead::reflect::hasattr(b, snakehead::list<snakehead::str>{"f100"}[0]);
     SNK_CHECK(278);
-    snakehead::print(tmp_3,
-                     snakehead::field_is_set(b, &Wide::fields_set_, 100) ? snakehead::get_field(b, &Wide::f100, &Wide::fields_set_, 100, "f100") : snakehead::Int(-1));
+    snakehead::Int value_2;
+    if (snakehead::field_is_set(b, &Wide::fields_set_, 100)) {
+        SNK_REQUIRE(snakehead::field_set_ok(b, &Wide::fields_set_, 100, "f100"), 278);
+        value_2 = snakehead::get_field(b, &Wide::f100, &Wide::fields_set_, 100, "f100");
+    } else {
+        value_2 = snakehead::Int(-1);
+    }
+    snakehead::print(tmp_3, value_2);
     // L279: print(f100_of(b))
     snakehead::Int f100_of_2 = ::snk::super_init_skipped_wide::f100_of<Lazy*>(b);
     SNK_CHECK(279);

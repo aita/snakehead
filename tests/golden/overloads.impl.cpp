@@ -176,10 +176,9 @@ void main()
                                                                                            snakehead::str>{std::in_place_index<1>, "12"},
                                                                                            true);
     SNK_CHECK(66);
-    std::variant<snakehead::Int, snakehead::str> v = snakehead::overload_cast<std::variant<snakehead::Int, snakehead::str>>(parse_1,
-                                                                                                                            "parse",
-                                                                                                                            "int | str",
-                                                                                                                            "float|int|str");
+    SNK_REQUIRE((snakehead::union_holds<std::variant<snakehead::Int, snakehead::str>>(parse_1, "parse", "int | str", "float|int|str", snakehead::detail::NarrowForm::overload)),
+                66);
+    std::variant<snakehead::Int, snakehead::str> v = snakehead::union_cast<std::variant<snakehead::Int, snakehead::str>>(parse_1);
     // L67: print(v, parse(7) + 1, parse(text="ab", as_int=False))
     std::variant<double, snakehead::Int, snakehead::str> parse_2 = ::snk::overloads::parse(std::variant<snakehead::Int,
                                                                                            snakehead::str>{std::in_place_index<0>, 7},
@@ -191,8 +190,10 @@ void main()
                                                                                            snakehead::str>{std::in_place_index<1>, "ab"},
                                                                                            false);
     SNK_CHECK(67);
+    SNK_REQUIRE((snakehead::union_holds<std::variant<snakehead::Int, snakehead::str>>(parse_3, "parse", "int | str", "float|int|str", snakehead::detail::NarrowForm::overload)),
+                67);
     snakehead::print(union_text_(v), tmp_5 + 1,
-                     union_text_(snakehead::overload_cast<std::variant<snakehead::Int, snakehead::str>>(parse_3, "parse", "int | str", "float|int|str")));
+                     union_text_(snakehead::union_cast<std::variant<snakehead::Int, snakehead::str>>(parse_3)));
 }
 
 }  // namespace snk::overloads

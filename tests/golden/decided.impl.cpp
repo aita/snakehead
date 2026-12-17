@@ -84,19 +84,25 @@ snakehead::Int Box::fill(snakehead::Int n)
         kids = snakehead::shaded(std::variant<snakehead::list<snakehead::Int>,
                                  std::monostate>{std::in_place_index<0>, snakehead::list<snakehead::Int>()});
     } else {
-        snakehead::narrowed_member<0>(kids, "field 'kids' of 'Box'", "list",
-                                      "list|NoneType").append(-1);
+        // L35: self.kids.append(-1)
+        SNK_REQUIRE(snakehead::holds_member<0>(kids, "field 'kids' of 'Box'", "list", "list|NoneType"),
+                    35);
+        (*std::get_if<0>(&kids)).append(-1);
     }
     for (std::int64_t i = 0; i < n; ) {
         SNK_SAFEPOINT(36);
         const std::int64_t i_end_1 = snakehead::range_block_end(i, n.value(), 1);
         for (; i < i_end_1; i++) {
-            snakehead::narrowed_member<0>(kids, "field 'kids' of 'Box'", "list",
-                                          "list|NoneType").append(i);
+            // L37: self.kids.append(i)
+            SNK_REQUIRE(snakehead::holds_member<0>(kids, "field 'kids' of 'Box'", "list", "list|NoneType"),
+                        37);
+            (*std::get_if<0>(&kids)).append(i);
         }
     }
-    return snakehead::len(snakehead::narrowed_member<0>(kids, "field 'kids' of 'Box'", "list",
-                                                        "list|NoneType"));
+    // L38: return len(self.kids)
+    SNK_REQUIRE(snakehead::holds_member<0>(kids, "field 'kids' of 'Box'", "list", "list|NoneType"),
+                38);
+    return snakehead::len(*std::get_if<0>(&kids));
 }
 
 // L40: def pick(self, s: bool) -> str:
@@ -108,13 +114,17 @@ snakehead::str Box::pick(bool s)
     if (s) {
         val = snakehead::shaded(std::variant<snakehead::Int, snakehead::str,
                                 std::monostate>{std::in_place_index<1>, "s"});
-        return snakehead::narrowed_member<1>(val, "field 'val' of 'Box'", "str",
-                                             "int|str|NoneType") + "!";
+        // L44: return self.val + "!"
+        SNK_REQUIRE(snakehead::holds_member<1>(val, "field 'val' of 'Box'", "str", "int|str|NoneType"),
+                    44);
+        return *std::get_if<1>(&val) + "!";
     }
     val = snakehead::shaded(std::variant<snakehead::Int, snakehead::str,
                             std::monostate>{std::in_place_index<0>, 3});
-    return snakehead::to_str(snakehead::narrowed_member<0>(val, "field 'val' of 'Box'", "int",
-                                                           "int|str|NoneType") + 1);
+    // L46: return str(self.val + 1)
+    SNK_REQUIRE(snakehead::holds_member<0>(val, "field 'val' of 'Box'", "int", "int|str|NoneType"),
+                46);
+    return snakehead::to_str(*std::get_if<0>(&val) + 1);
 }
 
 // L48: def refill(self) -> int:
@@ -126,7 +136,9 @@ snakehead::Int Box::refill()
     leaf = snakehead::init(snakehead::make<Leaf>(), 5);
     reset();
     SNK_CHECK(51);
-    return snakehead::not_none_attr(leaf, "v")->v;
+    // L52: return self.leaf.v
+    SNK_REQUIRE(snakehead::not_none_attr_ok(leaf, "v"), 52);
+    return snakehead::not_none(leaf)->v;
 }
 
 // L54: def guarded(self, fail: bool) -> int:
@@ -141,7 +153,8 @@ snakehead::Int Box::guarded(bool fail)
             SNK_FRAME(void);
             leaf = snakehead::init(snakehead::make<Leaf>(), 4);
             // L57: n = self.leaf.v + step(fail)
-            snakehead::Int tmp_1 = snakehead::not_none_attr(leaf, "v")->v;
+            SNK_REQUIRE(snakehead::not_none_attr_ok(leaf, "v"), 57);
+            snakehead::Int tmp_1 = snakehead::not_none(leaf)->v;
             snakehead::Int step_1 = ::snk::decided::step(fail);
             SNK_CHECK(57);
             n = tmp_1 + step_1;
@@ -333,9 +346,13 @@ snakehead::Int link(Box* a, Box* b)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     a->leaf = snakehead::init(snakehead::make<Leaf>(), 1);
-    snakehead::Int x = snakehead::not_none_attr(a->leaf, "v")->v;
+    // L66: x = a.leaf.v
+    SNK_REQUIRE(snakehead::not_none_attr_ok(a->leaf, "v"), 66);
+    snakehead::Int x = snakehead::not_none(a->leaf)->v;
     b->leaf = snakehead::init(snakehead::make<Leaf>(), 2);
-    return x * 10 + snakehead::not_none_attr(b->leaf, "v")->v;
+    // L68: return x * 10 + b.leaf.v
+    SNK_REQUIRE(snakehead::not_none_attr_ok(b->leaf, "v"), 68);
+    return x * 10 + snakehead::not_none(b->leaf)->v;
 }
 
 // L71: def tested_again(b: Box, n: int | None, u: int | str | None) -> str:

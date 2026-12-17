@@ -5,16 +5,16 @@ file fixed_abs_int.impl.cpp fixed_abs_int.py
 29 7 print(abs(i64(-9223372036854775807 - 1)))
 30 8 big = u64(0) - u64(1)
 32 9 try:
-34 10 print(int(big))
-l 33 35
-37 12 print("int", str(e))
-l 36 38
-39 9 try:
-40 13 try:
-42 14 print(abs(big))
-l 41 43
-45 16 print("abs", str(e))
-l 44 46
-47 13 try:
-f 22 48 1 <module>
-51 6 print(abs(i8(-128)), abs(i32(-2147483647 - 1)), abs(u8(200)))
+36 10 print(int(big))
+l 33 38
+40 12 print("int", str(e))
+l 39 41
+42 9 try:
+43 13 try:
+47 14 print(abs(big))
+l 44 49
+51 16 print("abs", str(e))
+l 50 52
+53 13 try:
+f 22 54 1 <module>
+57 6 print(abs(i8(-128)), abs(i32(-2147483647 - 1)), abs(u8(200)))

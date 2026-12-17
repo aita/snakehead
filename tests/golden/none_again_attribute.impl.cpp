@@ -90,12 +90,17 @@ void main()
     Holder* h = snakehead::init(holder_obj.make());
     SNK_CHECK(23);
     if (h->item != nullptr) {
-        snakehead::print(snakehead::not_none_attr(h->item, "name")->name);
+        // L25: print(h.item.name)
+        SNK_REQUIRE(snakehead::not_none_attr_ok(h->item, "name"), 25);
+        snakehead::print(snakehead::not_none(h->item)->name);
         h->clear();
         SNK_CHECK(26);
         snakehead::try_(
             [&] {
-                snakehead::print(snakehead::not_none_attr(h->item, "name")->name);
+                SNK_FRAME(void);
+                // L28: print(h.item.name)
+                SNK_REQUIRE(snakehead::not_none_attr_ok(h->item, "name"), 28);
+                snakehead::print(snakehead::not_none(h->item)->name);
             },
             snakehead::except<snakehead::AttributeError>([&](snakehead::AttributeError* e) {
                 snakehead::print("AttributeError:", snakehead::exception_str(e));
@@ -108,7 +113,8 @@ void main()
     h->item = item_1;
     if (h->item != nullptr) {
         // L33: print(h.item.describe())
-        snakehead::str describe_1 = snakehead::not_none_attr(h->item, "describe")->describe();
+        SNK_REQUIRE(snakehead::not_none_attr_ok(h->item, "describe"), 33);
+        snakehead::str describe_1 = snakehead::not_none(h->item)->describe();
         SNK_CHECK(33);
         snakehead::print(describe_1);
         h->clear();
@@ -117,8 +123,8 @@ void main()
             [&] {
                 SNK_FRAME(void);
                 // L36: print(h.item.describe())
-                snakehead::str describe_2 = snakehead::not_none_attr(h->item,
-                                                                     "describe")->describe();
+                SNK_REQUIRE(snakehead::not_none_attr_ok(h->item, "describe"), 36);
+                snakehead::str describe_2 = snakehead::not_none(h->item)->describe();
                 SNK_CHECK(36);
                 snakehead::print(describe_2);
             },
@@ -136,7 +142,10 @@ void main()
         SNK_CHECK(41);
         snakehead::try_(
             [&] {
-                snakehead::not_none_store(h->item, "name")->name = snakehead::shaded("d");
+                SNK_FRAME(void);
+                // L43: h.item.name = "d"
+                SNK_REQUIRE(snakehead::not_none_store_ok(h->item, "name"), 43);
+                snakehead::not_none(h->item)->name = snakehead::shaded("d");
             },
             snakehead::except<snakehead::AttributeError>([&](snakehead::AttributeError* e) {
                 snakehead::print("AttributeError:", snakehead::exception_str(e));

@@ -6,4 +6,4 @@ const GREEN: int = 2
 const _BASE: int = 10
 enum Shade(Enum): LIGHT = 1, DARK = 2
 def mix(a: int, b: int) -> int: may raise RecursionError; noalloc
-cpp-interface 54c7d08f1299ccd61894b5329e75e92b
+cpp-interface aac29908078cf794a3df3024b45f69c6
