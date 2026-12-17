@@ -516,17 +516,17 @@ BaseException* make_of_kind(FaultKind kind)
 void trace_exceptions(Tracer& t, void*) noexcept
 {
     const Context& c = ctx();
-    t.mark(c.handling);
-    t.mark(c.fault_object);
-    t.mark(c.host_raised);
+    t.edge(c.handling);
+    t.edge(c.fault_object);
+    t.edge(c.host_raised);
     for (const OuterState& o : outer_states) {
-        t.mark(o.raised);
-        t.mark(o.fault_object);
-        t.mark(o.handling);
-        t.mark(o.host_raised);
+        t.edge(o.raised);
+        t.edge(o.fault_object);
+        t.edge(o.handling);
+        t.edge(o.host_raised);
     }
     for (const HostKept& k : host_kept)
-        t.mark(k.raised);
+        t.edge(k.raised);
 }
 [[maybe_unused]] const bool exceptions_rooted = (snakehead::add_root_tracer(&trace_exceptions, nullptr), true);
 

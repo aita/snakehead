@@ -40,7 +40,7 @@ public:
     inline void trace_fields(Tracer& t) const
     {
         if (holds_object())
-            t.mark(p_);
+            t.edge(p_);
     }
 
     static inline Any of_int(std::int64_t v)

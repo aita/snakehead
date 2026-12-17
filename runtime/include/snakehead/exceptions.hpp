@@ -42,7 +42,7 @@ struct Traceback : Object {
     inline void* const* pcs() const { return reinterpret_cast<void* const*>(this + 1); }
     inline void** pcs() { return reinterpret_cast<void**>(this + 1); }
 
-    inline void trace_fields(Tracer& t) const { t.mark(next); }
+    inline void trace_fields(Tracer& t) const { t.edge(next); }
 };
 
 // -- the exception object -------------------------------------------------------------------
@@ -79,12 +79,12 @@ struct BaseException : Object {
     // the fields above, for trace_object (each subclass's trace_fields traces its own)
     inline void trace_exception(Tracer& t) const
     {
-        t.mark(fault_text_);
-        t.mark(args_);
-        t.mark(cause);
-        t.mark(context);
-        t.mark(traceback);
-        t.mark(notes_);
+        t.edge(fault_text_);
+        t.edge(args_);
+        t.edge(cause);
+        t.edge(context);
+        t.edge(traceback);
+        t.edge(notes_);
     }
     inline void trace_fields(Tracer&) const {}
 };
@@ -165,9 +165,9 @@ struct UnicodeError : ValueError {
     inline void trace_exception(Tracer& t) const
     {
         BaseException::trace_exception(t);
-        t.mark(encoding_);
-        t.mark(object_);
-        t.mark(reason_);
+        t.edge(encoding_);
+        t.edge(object_);
+        t.edge(reason_);
     }
 };
 SNAKEHEAD_EXCEPTION_CLASS(UnicodeDecodeError, UnicodeError)

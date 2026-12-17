@@ -327,7 +327,7 @@ public:
             return *this;
         }
         inline bool operator!=(const iterator&) const { return o_ != nullptr && i_ < o_->size; }
-        inline void trace_fields(Tracer& t) const { t.mark(o_); }
+        inline void trace_fields(Tracer& t) const { t.edge(o_); }
 
     private:
         BytesObject* o_ = nullptr;
@@ -336,7 +336,7 @@ public:
     inline iterator begin() const { return {o_, 0}; }
     inline iterator end() const { return {o_, 0}; }
 
-    inline void trace_fields(Tracer& t) const { t.mark(o_); }
+    inline void trace_fields(Tracer& t) const { t.edge(o_); }
     inline BytesObject* object() const { return o_; }
     // a handle on an object (null: the empty bytes, as bytes() holds)
     inline static bytes of_object(BytesObject* o)
@@ -537,7 +537,7 @@ public:
             return *this;
         }
         inline bool operator!=(const iterator&) const { return i_ < o_->items.size(); }
-        inline void trace_fields(Tracer& t) const { t.mark(o_); }
+        inline void trace_fields(Tracer& t) const { t.edge(o_); }
 
     private:
         ByteArrayObject* o_ = nullptr;
@@ -546,7 +546,7 @@ public:
     inline iterator begin() const { return {o_, 0}; }
     inline iterator end() const { return {o_, 0}; }
 
-    inline void trace_fields(Tracer& t) const { t.mark(o_); }
+    inline void trace_fields(Tracer& t) const { t.edge(o_); }
     inline ByteArrayObject* object() const { return o_; }
 
 private:

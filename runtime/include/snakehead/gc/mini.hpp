@@ -72,6 +72,7 @@ Figures figures() noexcept;
 struct Measure {
     std::size_t pinned_bytes = 0;               /* live blocks a conservative word points into */
     std::size_t pinned_by_roots = 0;            /* of them, those a root points into */
+    std::size_t pinned_by_values = 0;           /* those only a trace's mark() of a value reached */
     std::size_t largest_after_slide = 0;        /* the largest free block a sliding compaction would leave */
     std::size_t largest_after_slide_roots = 0;  /* the same, were only the roots' blocks pinned */
     std::size_t peak_live = 0;
@@ -85,8 +86,8 @@ Measure measure() noexcept;
 void mark_maybe(std::uintptr_t word) noexcept;
 
 /* From a type's trace function, while a collection marks: every word of the block that p is
-   in marked as mark_maybe marks it (a block whose owner traces it, held for a while by no owner:
-   the runtime's container buffers). */
+   in marked as mark_maybe marks it (a block of untyped words; the runtime's own buffers no longer
+   need it: a buffer set aside is held by a heap object that traces it, list.sort's SortScratch). */
 void scan_block(const void *p) noexcept;
 
 }  // namespace snakehead::gc::mini

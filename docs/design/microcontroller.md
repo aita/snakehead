@@ -978,7 +978,8 @@ The runs found four bugs, now fixed:
 
 - **`list.sort(key=)` lost its keys** under stress: the sort's buffers of keys (`Buffer`s set
   aside in a `HeapVec` no object owns) were not traced. With the mini collector a `Buffer` is
-  now traced word by word (`mini::scan_block`), as a conservative root is.
+  now traced word by word (`mini::scan_block`), as a conservative root is. Replaced since by a
+  heap object that holds both buffers and traces them precisely (moving_gc.md, section 4.3).
 - **False retention by a traceback's frame.** `report.cpp` read a frame's pcs past the end of
   its object (`this + 1`) when the frame had none, which is the next block of the arena: a
   generator stayed alive through it.
