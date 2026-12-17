@@ -165,6 +165,10 @@ struct JobState {
     std::string fault_message;
     bool fault_uncatchable = false;       // an int's overflow: uncaught in the caller too
     BaseException* fault_object = nullptr;   // in the job's heap (null: it has none)
+    // The shadow stack's head when the job began (snakehead/gc/shadow.hpp): the frames above it
+    // are the job's, roots of its heap; those below, of the caller's heap when the job runs on
+    // the caller's thread, are not.
+    void* shadow_base = nullptr;
 
     JobState();   // (jobs.cpp: counted, live_job_states())
     JobState(const JobState&) = delete;

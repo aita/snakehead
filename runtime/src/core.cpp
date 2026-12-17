@@ -109,6 +109,8 @@ void trace_raised(Tracer& t, void*) noexcept
     t.edge(ctx().raised);
 }
 [[maybe_unused]] const bool raised_rooted = (snakehead::add_root_tracer(&trace_raised, nullptr), true);
+// The compiled frames' references (the shadow stack, snakehead/gc/shadow.hpp).
+[[maybe_unused]] const bool frames_rooted = (snakehead::add_root_tracer(&snakehead::shadow::trace_frames, nullptr), true);
 }  // namespace
 
 void add_root_tracer(RootTracerFn fn, void* data)

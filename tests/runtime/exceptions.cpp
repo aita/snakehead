@@ -469,7 +469,7 @@ void fatal_status()
 // the head back, as it puts back the depth.
 void frames_then_fault(int n)
 {
-    SNK_ROOTS(1, snakehead::ctx());
+    SNK_ROOTS(snakehead::ctx(), Object*);
     if (n == 0)
         fault(FaultKind::IndexError, "deep");
     frames_then_fault(n - 1);
@@ -478,9 +478,9 @@ void frames_then_fault(int n)
 void shadow_frames_after_jumps()
 {
     Outcome o = enter([] {
-        SNK_ROOTS(1, snakehead::ctx());
+        SNK_ROOTS(snakehead::ctx(), Object*);
         void* const outer = ctx().shadow_frames;
-        expect(outer == &snk_roots_.head, "a frame is the head while it is pushed");
+        expect(outer == static_cast<snakehead::shadow::Frame*>(&snk_roots_), "a frame is the head while it is pushed");
         int caught = 0;
         try_([] { frames_then_fault(4); }, except<IndexError>([&](IndexError*) {
                  caught = 1;
@@ -500,7 +500,7 @@ void shadow_frames_after_jumps()
     o = enter([] { frames_then_fault(3); });
     expect(!o && ctx().shadow_frames == nullptr, "a fault that reaches the entry leaves no frame");
     o = enter([] {
-        SNK_ROOTS(1, snakehead::ctx());
+        SNK_ROOTS(snakehead::ctx(), Object*);
         try_finally([] { fatal(Fatal::value, "a value the subset cannot represent (test)"); }, [] {});
     });
     expect(o.stopped == Fatal::value && ctx().shadow_frames == nullptr, "a fatal error leaves no frame");

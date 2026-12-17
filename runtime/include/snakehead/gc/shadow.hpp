@@ -1,84 +1,167 @@
 // SPDX-License-Identifier: MIT
-// A shadow stack, for measuring its cost only (docs/memory.md, "A shadow stack, measured"):
-// generated code built with SNAKEHEAD_SHADOW_STACK set in the compiler's environment declares
-// a frame of root slots in each function that needs one and stores each reference local into
-// its slot when the local is set. Nothing reads the slots yet: no collector runs while compiled
-// frames are live (SPEC.md 5.3 T5), so this costs what a shadow stack would and finds nothing.
-// Objects do not move, so a slot is only written, never read back.
+// The shadow stack (SPEC.md 10, Snakehead 0.2; 5.3 T5): compiled frames keep the references they
+// hold across a call in frames of typed slots, linked from the thread's runtime context
+// (Context::shadow_frames), so that the collector can trace them as roots while compiled code
+// runs. Generated code declares a frame where the function first needs one (SNK_ROOTS) and
+// writes a local into its slot where the local is declared or assigned (root<k>). Objects do
+// not move, so a slot is only written, never read back by the program.
+//
+// Built by the compiler when its environment sets SNAKEHEAD_SHADOW_STACK
+// (compiler/lib/lower/shadow.ml) until Snakehead 0.2 turns it on.
 #pragma once
 
 // Included at the end of core.hpp, which has included what it uses (<cstdint>, <cstring>,
-// <type_traits>, <utility>).
+// <tuple>, <type_traits>, <utility>).
 
 SNAKEHEAD_EXPORT namespace snakehead::shadow {
 
+// A frame's head: the next frame out, and how to trace this one.
 struct Frame {
     Frame* prev;
-    std::uint32_t n;
+    void (*trace)(const Frame* f, Tracer& t) noexcept;
 };
 
-constinit inline thread_local Frame* top = nullptr;
-
-template <unsigned N>
-struct Roots {
-    Frame head;
-    void* slots[N] = {};
-    Roots() : head{top, N} { top = &head; }
-    ~Roots() { top = head.prev; }
-    Roots(const Roots&) = delete;
-    Roots& operator=(const Roots&) = delete;
-};
-
-// Whether a value of T can refer to a heap object, as far as the measurement goes: what the
-// collector traces, but numbers.
+// Whether a value of T can refer to a heap object: what the collector traces, but numbers.
 template <class T>
 concept rooted = !std::is_arithmetic_v<T> && !std::is_enum_v<T> && !std::is_same_v<T, Int> &&
                  requires(Tracer& t, const T& v) { trace(t, v); };
 
-// The slot's store: one word (a reference, or the first word of a wider value).
-template <unsigned N, class T>
-[[gnu::always_inline]] inline T&& root(Roots<N>& f, unsigned k, T&& v) noexcept
-{
-    using V = std::remove_cvref_t<T>;
-    if constexpr (rooted<V> && std::is_trivially_copyable_v<V>) {
-        std::memcpy(&f.slots[k], &v, sizeof(V) < sizeof(void*) ? sizeof(V) : sizeof(void*));
-    } else if constexpr (rooted<V>) {
-        std::memcpy(&f.slots[k], static_cast<const void*>(&v), sizeof(void*));
-    }
-    return std::forward<T>(v);
-}
+template <class T>
+struct is_stack : std::false_type {};
+template <class T>
+struct is_stack<snakehead::stack<T>> : std::true_type {};
 
-// The same, its list's head in the thread's runtime context (Context::shadow_frames), which a
-// function that counts its depth already holds (snakehead::activation): SNK_ROOTS(N, context).
-// The frame's link is kept in a local of its own as well, whose address does not escape, so
-// that unlinking is one store and reads nothing back.
-// A fault's or a fatal error's jump runs no destructor of the frames it leaves: the record it
-// lands on (Recovery::shadow_frames) puts the head back, as it puts back the depth.
-template <unsigned N>
-struct CRoots {
-    Frame head;
-    void* slots[N] = {};
-    explicit CRoots(Context& c) : head{static_cast<Frame*>(c.shadow_frames), N} { c.shadow_frames = &head; }
-    CRoots(const CRoots&) = delete;
-    CRoots& operator=(const CRoots&) = delete;
+// A slot of a C++ type: what the collector needs of a local of that type.
+template <class T>
+struct Slot {   // a type that refers to nothing: no storage
+    template <class U>
+    SNAKEHEAD_INLINE void set(const U&) noexcept
+    {
+    }
+    SNAKEHEAD_INLINE void trace_slot(Tracer&) const noexcept {}
 };
+
+// A value that may refer to heap objects: a copy of its bytes (a reference is one word; a tuple,
+// a union, an Any or a value class's value is copied whole). Bytes, not a T: a T made by its
+// default constructor may allocate (an empty list), and a frame must not. All zeros until the
+// local is stored: a null reference, or a union's first member holding zeros.
+template <class T>
+    requires(rooted<T> && !is_stack<T>::value)
+struct Slot<T> {
+    // (std::pair and std::tuple have assignments of their own, so they are not trivially
+    // copyable; their copies are trivial, which the bytes need)
+    static_assert(std::is_trivially_copy_constructible_v<T> && std::is_trivially_destructible_v<T>,
+                  "a local the shadow stack keeps is copied as its bytes");
+    alignas(T) unsigned char bytes[sizeof(T)] = {};
+    template <class U>
+    SNAKEHEAD_INLINE void set(const U& v) noexcept
+    {
+        const T& x = v;
+        std::memcpy(bytes, static_cast<const void*>(&x), sizeof(T));
+    }
+    SNAKEHEAD_INLINE void trace_slot(Tracer& t) const noexcept { trace(t, *std::launder(reinterpret_cast<const T*>(bytes))); }
+};
+
+// An object in its function's frame (SPEC.md 5.1, snakehead::stack<T>): the storage's address,
+// written where it is declared, which also clears the storage's type until make() builds it; its
+// fields are traced through its type, since the tracer's mark() passes by memory outside the heap.
+template <class U>
+struct Slot<snakehead::stack<U>> {
+    const snakehead::stack<U>* storage = nullptr;
+    SNAKEHEAD_INLINE void set(snakehead::stack<U>& s) noexcept
+    {
+        s.clear_type();
+        storage = &s;
+    }
+    SNAKEHEAD_INLINE void trace_slot(Tracer& t) const noexcept
+    {
+        if (storage != nullptr)
+            storage->trace_frame(t);
+    }
+};
+
+// A local whose C++ type the compiler did not spell (auto), or a name that holds values of
+// several types: the value's bytes and the function that traces them. A value wider than this
+// does not compile.
+struct Erased {
+    alignas(8) unsigned char bytes[24] = {};
+    void (*trace)(const void* p, Tracer& t) noexcept = nullptr;
+};
+template <>
+struct Slot<Erased> {
+    Erased e;
+    template <class U>
+    SNAKEHEAD_INLINE void set(const U& v) noexcept
+    {
+        using V = std::remove_cvref_t<U>;
+        if constexpr (rooted<V> && !is_stack<V>::value) {
+            static_assert(sizeof(V) <= sizeof e.bytes && alignof(V) <= 8 && std::is_trivially_copy_constructible_v<V> &&
+                              std::is_trivially_destructible_v<V>,
+                          "a local the shadow stack keeps as bytes is one of up to 24 bytes, trivially copyable");
+            std::memcpy(e.bytes, &v, sizeof(V));
+            e.trace = [](const void* p, Tracer& t) noexcept { trace(t, *std::launder(static_cast<const V*>(p))); };
+        }
+    }
+    SNAKEHEAD_INLINE void trace_slot(Tracer& t) const noexcept
+    {
+        if (e.trace != nullptr)
+            e.trace(e.bytes, t);
+    }
+};
+
+// A frame of slots, one per local it keeps, of the locals' C++ types (cv and references dropped).
+// Linked in at its declaration; SNK_ROOTS unlinks it (Unlink) where the function's scope ends.
+template <class... Ts>
+struct Roots : Frame {
+    std::tuple<Slot<std::remove_cvref_t<Ts>>...> slots{};
+    SNAKEHEAD_INLINE explicit Roots(Context& c) noexcept : Frame{static_cast<Frame*>(c.shadow_frames), &trace_roots}
+    {
+        c.shadow_frames = static_cast<Frame*>(this);
+    }
+    Roots(const Roots&) = delete;
+    Roots& operator=(const Roots&) = delete;
+
+    static void trace_roots(const Frame* f, Tracer& t) noexcept
+    {
+        const Roots* r = static_cast<const Roots*>(f);
+        std::apply([&](const auto&... s) { (s.trace_slot(t), ...); }, r->slots);
+    }
+};
+
+// The frame's link, also kept in a local of its own whose address does not escape, so that
+// unlinking is one store and reads nothing back. A fault's or a fatal error's jump runs no
+// destructor of the frames it leaves: the record it lands on (Recovery::shadow_frames) puts the
+// head back, as it puts back the depth.
 struct Unlink {
     Context& c;
     Frame* prev;
     SNAKEHEAD_INLINE ~Unlink() { c.shadow_frames = prev; }
 };
-#define SNK_ROOTS(N, C)                                                                            \
-    snakehead::Context& snk_roots_ctx_ = (C);                                                      \
-    snakehead::shadow::CRoots<N> snk_roots_{snk_roots_ctx_};                                       \
-    snakehead::shadow::Unlink snk_unlink_{snk_roots_ctx_, snk_roots_.head.prev}
 
-template <unsigned N, class T>
-[[gnu::always_inline]] inline T&& root(CRoots<N>& f, unsigned k, T&& v) noexcept
+// SNK_ROOTS(context, T0, T1, ...): the frame of a function, its slots of types T0, T1, ...; the
+// context is the function's activation's (depth_.context()) where it counts its depth.
+#define SNK_ROOTS(C, ...)                                                                          \
+    snakehead::Context& snk_roots_ctx_ = (C);                                                      \
+    snakehead::shadow::Roots<__VA_ARGS__> snk_roots_{snk_roots_ctx_};                              \
+    snakehead::shadow::Unlink snk_unlink_{snk_roots_ctx_, snk_roots_.prev}
+
+// The store of a local into its slot k; gives the value back.
+template <std::size_t K, class F, class T>
+SNAKEHEAD_INLINE T&& root(F& f, T&& v) noexcept
 {
-    using V = std::remove_cvref_t<T>;
-    if constexpr (rooted<V>)
-        std::memcpy(&f.slots[k], static_cast<const void*>(&v), sizeof(V) < sizeof(void*) ? sizeof(V) : sizeof(void*));
+    std::get<K>(f.slots).set(v);
     return std::forward<T>(v);
 }
+
+// The frames of this thread's shadow stack above `base` (null: all of them).
+inline void trace_frames_until(Tracer& t, const void* base) noexcept
+{
+    for (const Frame* f = static_cast<const Frame*>(ctx().shadow_frames); f != nullptr && f != base; f = f->prev)
+        f->trace(f, t);
+}
+
+// The collector's roots on the thread's own heap: every frame of its shadow stack (core.cpp
+// registers it; a job's heap traces the frames above the job's start, jobs.cpp).
+inline void trace_frames(Tracer& t, void*) noexcept { trace_frames_until(t, nullptr); }
 
 }  // namespace snakehead::shadow

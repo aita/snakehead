@@ -1,35 +1,31 @@
 (* SPDX-License-Identifier: MIT *)
-(* A shadow stack, for measuring its cost only (docs/memory.md, "A shadow stack, measured";
-   runtime/include/snakehead/gc/shadow.hpp). Off unless the compiler's environment sets
-   SNAKEHEAD_SHADOW_STACK:
+(* The shadow stack (SPEC.md 10, Snakehead 0.2; runtime/include/snakehead/gc/shadow.hpp): the
+   frames of typed slots in which compiled functions keep the references they hold across a
+   call, so that the collector traces them as roots while compiled code runs. Off unless the
+   compiler's environment sets SNAKEHEAD_SHADOW_STACK, until Snakehead 0.2 turns it on:
 
-   - "alloc": a frame in each function that may allocate (Semantic.Effects: the function's
-     unsafe site, as @noalloc reads it), the points where a collection would run; a function
-     that allocates nothing, and calls nothing that does, has none, since no collection can
-     run while it is the innermost frame;
-   - "live": as "alloc", with a slot only for a local that may be used after a call made
-     while it holds its value (Live below), and no frame without one;
-   - "ctx": as "live", with the list's head in the thread's runtime context, reached through
-     the function's snakehead::activation where it has one (SNK_ROOTS), and the frame unlinked
-     by one store;
-   - "all": a frame in each function that has a reference to keep, allocating or not.
+   - "live" (also "ctx", its name while it was measured): a frame in each function that may
+     allocate (Semantic.Effects: the function's unsafe site, as @noalloc reads it), with a
+     slot for each local that holds a reference and may be used after a call made while it
+     holds its value (Live below), and for each object in the function's frame; no frame
+     without a slot; the frame pushed at the first statement of the body that needs it;
+   - "alloc": as "live", but a slot for every local of a type that is not a number, and the
+     frame pushed at the function's start (measured: docs/memory.md);
+   - "all": as "alloc", in every function, allocating or not (measured).
 
-   The frame has a slot for each local (a parameter, a variable, a temporary) whose C++ type
-   is not a number, and the local is stored into its slot where it is declared or assigned.
-   The C++ side keeps only the types the collector traces (snakehead::shadow::rooted); a slot
-   of any other type is still declared. What this leaves out, so that the cost is a little
-   under the real one: a value held in a C++ expression across a call (f(g(), h())), and a
-   local assigned through a compound operator or a reference. *)
+   A slot has the local's C++ type, or snakehead::shadow::Erased where the lowering did not
+   spell it (auto). The local is stored into its slot where it is declared or assigned. The
+   frame's head is in the thread's runtime context, reached through the function's
+   snakehead::activation where it counts its depth (SNK_ROOTS). *)
 
 module C = Cppgen.Cpp
 
-type mode = Off | Alloc | Live | Ctx | All
+type mode = Off | Alloc | Live | All
 
 let mode =
   lazy (match Sys.getenv_opt "SNAKEHEAD_SHADOW_STACK" with
       | Some "alloc" -> Alloc
-      | Some "live" -> Live
-      | Some "ctx" -> Ctx
+      | Some ("live" | "ctx") -> Live
       | Some "all" -> All
       | _ -> Off)
 
@@ -49,6 +45,25 @@ let scalar t =
   || (String.length t > 9 && String.sub t 0 9 = "constexpr")
 
 
+let root_fn = "snakehead::shadow::root<"
+let is_root_fn s = String.length s > String.length root_fn && String.sub s 0 (String.length root_fn) = root_fn
+let root k x = C.Call (C.Id (Printf.sprintf "%s%d>" root_fn k), [ C.Id frame_name; x ])
+
+(* An object in its function's frame (snakehead::stack<T>, SPEC.md 5.1): its storage is a slot
+   from its declaration on, whatever the liveness of the locals that point to it. *)
+let is_stack t =
+  let t = String.trim t and p = "snakehead::stack<" in
+  String.length t > String.length p && String.sub t 0 (String.length p) = p
+
+(* The slot's C++ type for a local declared as [t]: [t] itself (the frame drops cv and
+   references), or Erased where the compiler did not spell it. *)
+let slot_type t =
+  let t = String.trim t in
+  let words = String.split_on_char ' ' t |> List.filter (fun w -> w <> "" && w <> "const") in
+  match words with
+  | [ ("auto" | "auto&" | "auto&&") ] | [ "auto"; ("&" | "&&") ] -> "snakehead::shadow::Erased"
+  | _ -> t
+
 (* -- liveness ("live") ---------------------------------------------------------------- *)
 
 (* Whether an expression calls anything: any call may allocate, as far as this goes (a
@@ -58,7 +73,7 @@ let rec calls (e : C.expr) =
   match e with
   | C.Id s -> String.contains s '('
   | C.Line _ -> false
-  | C.Call (C.Id "snakehead::shadow::root", _) -> false
+  | C.Call (C.Id f, _) when is_root_fn f -> false
   | C.Call _ -> true
   | C.Bin (_, a, b) | C.Index (a, b) -> calls a || calls b
   | C.Un (_, a) | C.Dot (a, _) | C.Arrow (a, _) | C.Post (_, a) | C.Lined (_, a) -> calls a
@@ -107,7 +122,7 @@ let rec stmt_uses v (x : C.stmt) = List.exists (uses v) (own_exprs x) || List.ex
 let passed_only v (x : C.stmt) =
   sub_stmts x = []
   && (let rec ncalls (e : C.expr) = match e with
-      | C.Call (C.Id "snakehead::shadow::root", xs) -> List.fold_left (fun n e -> n + ncalls e) 0 xs
+      | C.Call (C.Id f, xs) when is_root_fn f -> List.fold_left (fun n e -> n + ncalls e) 0 xs
       | C.Call (g, xs) -> 1 + ncalls g + List.fold_left (fun n e -> n + ncalls e) 0 xs
       | C.Id s -> if String.contains s '(' then 2 else 0
       | C.Line _ -> 0
@@ -175,28 +190,31 @@ let needed ~(params : string list) (body : C.stmt list) =
   block body;
   need
 
-let root k x = C.Call (C.Id "snakehead::shadow::root", [ C.Id frame_name; C.Id (string_of_int k); x ])
-
-(* [params]: the parameters (and `this`) that are references, by C++ name. [allocates]: the
-   function may allocate. *)
-let frame ~allocates ~enter ~(params : string list) (body : C.stmt list) : C.stmt list =
+(* [params]: the parameters (and `this`) that are references, by C++ name, with their C++
+   types. [allocates]: the function may allocate. [enter]: it counts its depth (its
+   snakehead::activation is depth_). *)
+let frame ~allocates ~enter ~(params : (string * string) list) (body : C.stmt list) : C.stmt list =
   let m = Lazy.force mode in
-  let ctx = m = Ctx in
-  let m = if ctx then Live else m in
   if m = Off || (m <> All && not allocates) then body
   else begin
-    let slots = Hashtbl.create 16 and n = ref 0 in
-    let slot name = match Hashtbl.find_opt slots name with
-      | Some k -> k
-      | None -> let k = !n in Hashtbl.replace slots name k; incr n; k in
-    List.iter (fun p -> ignore (slot p)) params;
+    (* each slot: its index in order of first sight, and its C++ type *)
+    let slots : (string, int * string) Hashtbl.t = Hashtbl.create 16 and n = ref 0 in
+    let stacks = Hashtbl.create 4 in
+    let slot name t =
+      let t = slot_type t in
+      match Hashtbl.find_opt slots name with
+      | Some (k, t') -> if t' <> t then Hashtbl.replace slots name (k, "snakehead::shadow::Erased")
+      | None -> Hashtbl.replace slots name (!n, t); incr n in
+    List.iter (fun (p, t) -> slot p t) params;
     (* the declared locals first, so that an assignment finds its slot *)
     let rec decls (xs : C.stmt list) =
       List.iter (fun (x : C.stmt) ->
           match x.st with
           (* a structured binding (auto [a, b] = ...) is left out *)
-          | C.Decl (t, name, _) when not (scalar t) && name <> "" && name.[0] <> '[' -> ignore (slot name)
-          | C.ForEach (t, name, _, a) -> if not (scalar t) && name <> "" && name.[0] <> '[' then ignore (slot name); decls a
+          | C.Decl (t, name, _) when not (scalar t) && name <> "" && name.[0] <> '[' ->
+            slot name t;
+            if is_stack t then Hashtbl.replace stacks name ()
+          | C.ForEach (t, name, _, a) -> if not (scalar t) && name <> "" && name.[0] <> '[' then slot name t; decls a
           | C.If (_, a, d) -> decls a; decls d
           | C.Check (_, s) -> decls [ s ]
           | C.While (_, a) | C.For (_, a) | C.Block a | C.Switch (_, a) -> decls a
@@ -206,20 +224,22 @@ let frame ~allocates ~enter ~(params : string list) (body : C.stmt list) : C.stm
           | _ -> ()) xs in
     decls body;
     let slots, n =
-      if m <> Live then (slots, n)
+      if m <> Live then (slots, !n)
       else begin
-        let need = needed ~params body in
+        let need = needed ~params:(List.map fst params) body in
         let kept = Hashtbl.create 16 and n' = ref 0 in
-        let names = Hashtbl.fold (fun k v acc -> (v, k) :: acc) slots [] |> List.sort compare in
-        List.iter (fun (_, k) -> if Hashtbl.mem need k then (Hashtbl.replace kept k !n'; incr n')) names;
-        (kept, n')
+        let names = Hashtbl.fold (fun name (k, t) acc -> (k, name, t) :: acc) slots [] |> List.sort compare in
+        List.iter (fun (_, name, t) ->
+            if Hashtbl.mem need name || Hashtbl.mem stacks name then (Hashtbl.replace kept name (!n', t); incr n')) names;
+        (kept, !n')
       end in
-    let params = List.filter (Hashtbl.mem slots) params in
-    if !n = 0 then body
+    let params = List.filter (fun (p, _) -> Hashtbl.mem slots p) params in
+    if n = 0 then body
     else begin
+      let index name = fst (Hashtbl.find slots name) in
       let rec ex (e : C.expr) : C.expr =
         match e with
-        | C.Bin ("=", (C.Id name as l), r) when Hashtbl.mem slots name -> root (Hashtbl.find slots name) (C.Bin ("=", l, ex r))
+        | C.Bin ("=", (C.Id name as l), r) when Hashtbl.mem slots name -> root (index name) (C.Bin ("=", l, ex r))
         | C.Id _ | C.Line _ -> e
         | C.Call (g, xs) -> C.Call (ex g, List.map ex xs)
         | C.Bin (op, a, b) -> C.Bin (op, ex a, ex b)
@@ -231,7 +251,7 @@ let frame ~allocates ~enter ~(params : string list) (body : C.stmt list) : C.stm
         | C.Braced (t, xs) -> C.Braced (t, List.map ex xs)
         | C.Post (op, a) -> C.Post (op, ex a)
         | C.Lined (id, a) -> C.Lined (id, ex a) in
-      let store name = C.s (C.ExprS (root (Hashtbl.find slots name) (C.Id name))) in
+      let store name = C.s (C.ExprS (root (index name) (C.Id name))) in
       let rec blk (xs : C.stmt list) = List.concat_map st xs
       and one (x : C.stmt) = match st x with [ y ] -> y | ys -> { x with st = C.Block ys }
       and st (x : C.stmt) : C.stmt list =
@@ -239,7 +259,8 @@ let frame ~allocates ~enter ~(params : string list) (body : C.stmt list) : C.stm
         match x.st with
         | C.Decl (t, name, i) ->
           let d = { x with st = C.Decl (t, name, init i) } in
-          if Hashtbl.mem slots name && i <> C.NoInit then [ d; store name ] else [ d ]
+          (* an object's storage is a slot from its declaration, made or not *)
+          if Hashtbl.mem slots name && (i <> C.NoInit || is_stack t) then [ d; store name ] else [ d ]
         | C.ExprS e -> [ { x with st = C.ExprS (ex e) } ]
         | C.Return e -> [ { x with st = C.Return (Option.map ex e) } ]
         | C.If (c, a, d) -> [ { x with st = C.If (ex c, blk a, blk d) } ]
@@ -257,18 +278,17 @@ let frame ~allocates ~enter ~(params : string list) (body : C.stmt list) : C.stm
         | C.WithGuard (mg, t, v, a, c, l) -> [ { x with st = C.WithGuard (ex mg, t, v, blk a, blk c, l) } ]
         | _ -> [ x ] in
       let body = blk body in
+      let types = Hashtbl.fold (fun _ (k, t) acc -> (k, t) :: acc) slots [] |> List.sort compare |> List.map snd in
       let decl =
-        if ctx then
-          C.s (C.ExprS (C.Call (C.Id "SNK_ROOTS", [ C.Id (string_of_int !n); C.Id (if enter then "depth_.context()" else "snakehead::ctx()") ])))
-        else C.s (C.Decl (Printf.sprintf "snakehead::shadow::Roots<%d>" !n, frame_name, C.NoInit)) in
-      let head = decl :: List.map (fun p -> store p) params in
+        C.s (C.ExprS (C.Call (C.Id "SNK_ROOTS", C.Id (if enter then "depth_.context()" else "snakehead::ctx()") :: List.map (fun t -> C.Id t) types))) in
+      let head = decl :: List.map (fun (p, _) -> store p) params in
       if m <> Live then head @ body
       else begin
         (* "live": the frame is pushed where it is first needed, at the outermost level: before
            the first statement that stores into it, or, with a parameter to keep, before the
            first that calls anything. A path that returns before (a leaf) pushes none. *)
         let rec has_root (e : C.expr) = match e with
-          | C.Call (C.Id "snakehead::shadow::root", _) -> true
+          | C.Call (C.Id f, _) when is_root_fn f -> true
           | C.Call (g, xs) -> has_root g || List.exists has_root xs
           | C.Bin (_, a, b) | C.Index (a, b) -> has_root a || has_root b
           | C.Un (_, a) | C.Dot (a, _) | C.Arrow (a, _) | C.Post (_, a) | C.Lined (_, a) -> has_root a

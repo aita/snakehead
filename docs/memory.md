@@ -338,6 +338,38 @@ kept in registers, but clang offers them to no C++ source, so the compiler would
 second backend. WasmGC, where the engine keeps the roots, is left as a later choice for
 WebAssembly alone, since the object model would change with it.
 
+#### The shadow stack (Snakehead 0.2, being built)
+
+SPEC.md 10 puts collection while compiled code runs in Snakehead 0.2, with the frames measured
+above. Built so far, still behind `SNAKEHEAD_SHADOW_STACK` (`live`, which `ctx` now names too):
+
+- **Typed slots** (`runtime/include/snakehead/gc/shadow.hpp`). `SNK_ROOTS(context, T0, T1, ...)`
+  declares a frame whose slot k holds a local of C++ type Tk, as its bytes: a reference is one
+  word, a tuple, a union, an `Any` or a value class's value is copied whole, and nothing is
+  constructed (a `list` made by its default constructor would allocate). The compiler spells
+  each slot's type from the local's declaration, `decltype(p)` for a parameter and
+  `decltype(this)`; a local declared `auto`, or a name declared with two types, has an `Erased`
+  slot (up to 24 bytes and the function that traces them). `root<k>(frame, x)` stores x.
+- **Objects in their function's frame** (`snakehead::stack<T>`, 5.1): the storage is a slot from
+  its declaration, whatever the liveness of the pointers to it, and the declaration clears its
+  type, so a collection before `make()` traces nothing there; then the object's fields are
+  traced through its type, since the tracer's `mark()` passes by memory outside the heap.
+- **The roots.** `core.cpp` registers `snakehead::shadow::trace_frames`, which traces every frame
+  of the collecting thread's list. A job's heap traces only the frames above the job's start
+  (`JobState::shadow_base`): below it, on the caller's thread, they are the caller's heap's.
+- **Cost** (`bench/shadow_stack/measure.py`, live against off): bintrees +5.0% instructions,
+  +3.7% time (noise about 1%); words +0.2%, interp +0.6% instructions, time within noise:
+  typed slots cost what the untyped frames measured above cost.
+- **Tested** by `tests/runtime/shadow_frames.cpp`: each kind of slot alone keeps an 800 KB list
+  across a whole collection, and the list goes once the frame has returned; with the tracer
+  not registered, every check fails.
+
+Not built yet: the safe points inside compiled code (no collection runs while a compiled frame
+is live, so nothing reads the frames in a program yet), the runtime's calls into script code,
+the stress mode, and what it finds (a reference held only in a C++ expression across a call, a
+compound assignment, a structured binding, a generator's body, the module form, where
+`SNK_ROOTS` is a macro).
+
 ## Objects in their function's frame (escape analysis)
 
 The rules are SPEC.md 5.1. The pass is `compiler/lib/semantic/escape.ml`; it runs after the effects pass

@@ -1012,6 +1012,26 @@ public:
             return o;
     }
 
+    // For the shadow stack (snakehead/gc/shadow.hpp): no type until make() writes one, so that a
+    // collection before it traces nothing here; then the object's fields, through its type.
+    SNAKEHEAD_INLINE void clear_type() noexcept
+    {
+        const snakehead::gc::Type* none = nullptr;
+        std::memcpy(storage_ + detail::object_offset<T>, &none, sizeof none);
+    }
+    void trace_frame(Tracer& t) const noexcept
+    {
+        const snakehead::gc::Type* type;
+        std::memcpy(&type, storage_ + detail::object_offset<T>, sizeof type);
+        if (type == nullptr)
+            return;
+        Object* o = reinterpret_cast<Object*>(const_cast<unsigned char*>(storage_) + detail::object_offset<T>);
+        if (type->trace != nullptr)
+            type->trace(o, t);
+        else if (type->trace_range != nullptr)
+            (void)type->trace_range(o, t, 0, ~std::uint64_t{0});
+    }
+
 private:
     alignas(T) unsigned char storage_[sizeof(T)];
 };

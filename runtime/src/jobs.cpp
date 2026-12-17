@@ -74,6 +74,7 @@ void trace_job_roots(Tracer& t, void* data) noexcept
 {
     const auto* s = static_cast<const JobState*>(data);
     s->trace_roots(t);
+    snakehead::shadow::trace_frames_until(t, s->shadow_base);
     trace(t, s->raised);
     trace(t, s->fault_object);
 }
@@ -102,6 +103,7 @@ RunEnd run_job_here(JobState* s, bool own_thread)
     RunEnd end;
     {
         snakehead::gc::Heap::Scope in_job(s->heap);
+        s->shadow_base = ctx().shadow_frames;
         if (snakehead::gc::add_root_tracer(&trace_job_roots, s) != snakehead::gc::Status::ok) [[unlikely]] {
             detail::fatal_report(Fatal::memory, "no memory for a job heap's root record");
             end.stop = Fatal::memory;
