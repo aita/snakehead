@@ -397,6 +397,11 @@ struct TypeRef {
 };
 std::vector<TypeRef> type_refs{{nullptr, 0}, {nullptr, 0}};
 constexpr std::uint32_t TREF_UNKNOWN = 0, TREF_ANY = 1;
+// the tuple type an instruction names (NEWTUP's, DITEMS's word): out of the table, none
+inline std::uint32_t tref_of(const Image* im, std::uint32_t type)
+{
+    return type < im->trefs.size() ? im->trefs[type] : TREF_UNKNOWN;
+}
 
 // -- objects of script classes -----------------------------------------------------------
 
@@ -590,8 +595,8 @@ int nframes = 0;
 // The register file is a root the VM traces itself (docs/design/moving_gc.md, 4.5), left out of
 // the conservative scan: each frame's typed registers by their types, every other register in use
 // conservatively (a temporary, a native's arguments, what a frame that ended left). A register
-// can be in two frames' windows (a caller's argument, the callee's parameter): marked
-// conservatively there, it is pinned, and the update leaves it as it is.
+// in two frames' windows (a caller's argument, the callee's parameter) is traced once, by the
+// callee's type: the caller only passes it.
 std::uint64_t typed_regs[(SNAKEHEAD_VM_REGISTERS + 63) / 64];
 [[noreturn]] void vm_fatal(const char* what);
 
@@ -605,8 +610,8 @@ void trace_register_file(Tracer& t, void*) noexcept
         const auto at = static_cast<std::uint32_t>(fr.base - regs);
         for (const Func::RegType& rt : fr.fn->rtypes) {
             const std::uint32_t i = at + rt.reg;
-            if (i >= used)
-                continue;
+            if (i >= used || ((typed_regs[i / 64] >> (i % 64)) & 1))
+                continue;   // (each register updated once: a second update would move it twice)
             typed_regs[i / 64] |= std::uint64_t{1} << (i % 64);
             trace_register(t, regs[i], fr.fn->image, rt.type);
         }
@@ -2627,7 +2632,7 @@ LoopEnd dispatch(int stop)
         case DITEMS: L_DITEMS: {
             Object* d = R[opB(ins)].p;
             const Op op = static_cast<Op>(ins & 0xff);
-            const std::uint32_t tref = op == DITEMS ? im->trefs[*ip++] : TREF_UNKNOWN;
+            const std::uint32_t tref = op == DITEMS ? tref_of(im, *ip++) : TREF_UNKNOWN;
             Object* l = new_list(op == DITEMS ? K_R : opC(ins));
             R[a] = wp(l);   // (a root while the elements are made)
             auto add = [&](Word k, Word v) {
@@ -2653,7 +2658,7 @@ LoopEnd dispatch(int stop)
         }
         case NEWTUP: L_NEWTUP: {
             const std::uint32_t b = opB(ins), n = opC(ins);
-            Object* t = new_tuple(n, im->trefs[*ip++]);
+            Object* t = new_tuple(n, tref_of(im, *ip++));
             for (std::uint32_t i = 0; i < n; i++)
                 fields_of(t)[i] = R[b + i];
             R[a] = wp(t);

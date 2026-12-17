@@ -312,6 +312,20 @@ std::uint8_t *take(std::uint32_t n) noexcept
             return n >= large_gran ? carve_high(b, m, n) : carve(b, m, n);
         }
     }
+    /* last, a block one granule too big, taken whole (its spare granule cannot be a block) */
+    if (n + 1 <= 16) {
+        if (FreeBlock *b = A.small_free[n + 1]) {
+            A.small_free[n + 1] = b->next;
+            return reinterpret_cast<std::uint8_t *>(b);
+        }
+    }
+    for (FreeBlock **pp = &A.large_free; *pp != nullptr; pp = &(*pp)->next) {
+        if ((*pp)->n == n + 1) {
+            FreeBlock *b = *pp;
+            *pp = b->next;
+            return reinterpret_cast<std::uint8_t *>(b);
+        }
+    }
     return nullptr;
 }
 
@@ -701,8 +715,8 @@ void clear_bits(std::uint32_t a, std::uint32_t b) noexcept
     set_range(A.shifted, a, b, false);
 }
 
-/* [a, b) left free by the slide: one free block for the sweep. A gap of one granule only
-   follows a block that moved (the blocks are at least two granules), which takes it. */
+/* [a, b) left free by the slide: one free block for the sweep. A gap is the size of the dead
+   and free blocks slid over, each at least two granules, so it is never one granule. */
 void gap(std::uint32_t a, std::uint32_t b) noexcept
 {
     if (a >= b)

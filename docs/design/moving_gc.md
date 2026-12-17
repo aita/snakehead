@@ -123,8 +123,8 @@ order is the measurement's: blocks keep their address order, each unpinned live 
 the cursor, and a pinned block moves the cursor past itself. A block only ever moves down, so
 copying in address order never overwrites a block not yet moved. A block's cursor is never past
 its own start, so it never reaches a pinned block after it: the slide needs no fitting test. The
-gap before a pinned block stays free. A gap of one granule (smaller than a free block's link and
-size) can only follow a block that moved, and that block takes it as padding.
+gap before a pinned block stays free. A gap is never one granule (smaller than a free block's
+link and size): it is the size of the dead and free blocks slid over, each at least two.
 
 ### 3.3 Forwarding without a header word
 
@@ -335,7 +335,7 @@ are traced by those types in three places:
   traced by a root tracer of the VM (`trace_register_file`): each frame's typed registers by their
   types, and every other register up to the highest one used conservatively (the temporaries, a
   native's arguments, what an ended frame left). A register in two frames' windows (a caller's
-  argument, the callee's parameter) is then pinned by the first, so its update changes nothing.
+  argument, the callee's parameter) is traced once, by the callee's type.
 
 A temporary register stays conservative: one register holds values of several types over a
 function. Typing temporaries needs a type per register per instruction that can collect (a stack
