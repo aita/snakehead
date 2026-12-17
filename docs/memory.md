@@ -176,9 +176,11 @@ ask of the compiler and the runtime, for the design:
 - **The collector on the shared heap** collects at the global idle point (SPEC.md 5.3 T5,
   decided for Snakehead 0.3): nothing changes in generated code. The later stop at safe points,
   with a shadow stack, would have every function that holds a heap reference across a safe
-  point push it into a per-thread frame record: a codegen decision, with its cost measured against the conservative stack scan, which needs
-  nothing from generated code but cannot work on WebAssembly. A first measurement of the shadow
-  stack is below ("A shadow stack, measured").
+  point push it into a per-thread frame record. Decided (SPEC.md 5.3 T5): the collector stays
+  exact, with no conservative scan of a stack (which needs nothing from generated code but
+  cannot work on WebAssembly and keeps what a stale word seems to point to), and generated code
+  stays C++, with no LLVM IR for `gc.statepoint`'s stack maps. A first measurement of the
+  shadow stack is below ("A shadow stack, measured").
 - **Per-thread allocation buffers and a release queue** (SPEC.md 5.3 T4, T6). Allocation from a
   buffer the thread owns takes no lock; a handle released on another thread goes on a lock-free
   queue with many producers, drained where the collector runs. Both are the collector's
@@ -258,8 +260,17 @@ are the firmer figure.
   name a value that lives across a call.
 
 So exact roots by a shadow stack cost about 5 to 7% in the worst case before those three, and
-are expected to cost a few per cent after them. The decision (SPEC.md 5.3 T5) waits for the
-compiler's own frames with (1) to (3), measured on every benchmark.
+are expected to cost a few per cent after them. They are the way taken (SPEC.md 5.3 T5): exact
+roots, no conservative scan, no LLVM. What waits is the compiler's own frames with (1) to (3),
+measured on every benchmark.
+
+**Why not the others.** A conservative scan of the stacks with a precise heap (as JavaScriptCore
+and Blink's Oilpan do) costs generated code nothing, and Snakehead moves no object, so nothing
+would need pinning; but it does not work on WebAssembly, which has no stack to read, and a stale
+word keeps an object alive. LLVM IR with `gc.statepoint` gives stack maps with the references
+kept in registers, but clang offers them to no C++ source, so the compiler would emit IR: a
+second backend. WasmGC, where the engine keeps the roots, is left as a later choice for
+WebAssembly alone, since the object model would change with it.
 
 ## Objects in their function's frame (escape analysis)
 
