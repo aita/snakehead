@@ -35,7 +35,7 @@ snakehead::Int total(snakehead::bytes b)
     snakehead::Int s = 0;
     for (snakehead::Int x : b) {
         SNK_SAFEPOINT(10);
-        s += x;
+        s = snakehead::own::add<1>(s, x);
     }
     return s;
 }

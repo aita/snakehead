@@ -170,7 +170,7 @@ snakehead::Int total(snakehead::list<std::variant<snakehead::Int, snakehead::str
     for (std::variant<snakehead::Int, snakehead::str> x : xs) {
         SNK_SAFEPOINT(53);
         if (x.index() == 0) {
-            t += *std::get_if<0>(&x);
+            t = snakehead::own::add<1>(t, *std::get_if<0>(&x));
         }
     }
     return t;

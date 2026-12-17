@@ -150,6 +150,23 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
     (match (checked, value) with
      | Some value, _ | None, Some value -> split pre [ C.s (C.ExprS (C.Bin ("=", target, value))) ]
      | None, None -> split pre [ C.s (C.ExprS (C.Bin (binop_text op ^ "=", target, to64 c k))) ])
+  | Assign (v, x) when Eager.exclusive v && not ((Hashtbl.find_opt fx.place.decisions v.vid = Some (An.Init s.id)) && fx.gen = None) ->
+    (* an exclusive local assigned again: its old value given back after the new one is stored
+       (Eager); the new one cannot raise (an operation of Eager.owned or a literal) *)
+    let pre, c, k = lexpr_k fx sx x in
+    split pre [ C.s (C.ExprS (C.Call (C.Id "snakehead::replace", [ C.Id (var_id v); as_int_k c k ]))) ]
+  | AugLocal (v, op, x) when Eager.exclusive v && not (aug_reorder (mk (Local v) v.vty s.sloc) x) ->
+    (* v op= x of an exclusive local: v's old value given back, and x's where it is owned *)
+    let pre, c, k = match x.e with
+      | Call (c, args, order) when raises_call x ->
+        (* a call that may raise: its result in a temporary, tested before v changes (as aug) *)
+        let pre, cx = lcall fx sx ~top:true x c args order in
+        let t = fresh_temp fx (callee_name c) in
+        (pre @ [ C.s (C.Decl (cty x.ty, t, C.Eq cx)); check_stmt fx sx ], C.Id t, KInt)
+      | _ -> lexpr_k fx sx x in
+    let mask = if Eager.owned x && k = KInt then 3 else 1 in
+    let value = C.Call (C.Id (Printf.sprintf "snakehead::own::%s<%d>" (Eager.own_fn op) mask), [ C.Id (var_id v); as_int_k c k ]) in
+    split pre [ C.s (C.ExprS (C.Bin ("=", C.Id (var_id v), value))) ]
   | Assign (v, x) when raises_call x && x.ty <> TNone && (sx.in_lambda || fx.gen <> None)
                       && not ((Hashtbl.find_opt fx.place.decisions v.vid = Some (An.Init s.id)) && fx.gen = None) ->
     (* a local that outlives a failure here (one a guard's body assigns, a generator's field):

@@ -62,7 +62,7 @@ snakehead::Int total(snakehead::Int a, snakehead::Int b, snakehead::Int c)
     snakehead::Int t = 0;
     for (snakehead::Int x : snakehead::list<snakehead::Int>{a, b, c}) {
         SNK_SAFEPOINT(16);
-        t += x;
+        t = snakehead::own::add<1>(t, x);
     }
     return t;
 }

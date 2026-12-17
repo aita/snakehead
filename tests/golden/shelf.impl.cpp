@@ -33,7 +33,7 @@ snakehead::Int count_items(snakehead::list<snakehead::Int> tools)
     snakehead::Int total = 0;
     for (snakehead::Int t : tools) {
         SNK_SAFEPOINT(16);
-        total += t;
+        total = snakehead::own::add<1>(total, t);
     }
     return total + snakehead::len(tools);
 }

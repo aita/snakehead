@@ -136,7 +136,7 @@ template <> snakehead::Int Point<snakehead::Int>::scaled(snakehead::Int x) const
     static constexpr snakehead::Function fn_{"scaled", "boxes.py", 41};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    return x * 2 + n;
+    return snakehead::own::add<1>(x * 2, n);
 }
 
 // L41: def scaled(self, x: T) -> T:

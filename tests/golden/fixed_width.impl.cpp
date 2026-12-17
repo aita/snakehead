@@ -136,7 +136,7 @@ snakehead::Int total(snakehead::list<std::int32_t> xs)
     snakehead::Int s = 0;
     for (std::int32_t x : xs) {
         SNK_SAFEPOINT(51);
-        s += static_cast<std::int64_t>(x);
+        s = snakehead::own::add<1>(s, snakehead::Int(static_cast<std::int64_t>(x)));
     }
     return s;
 }

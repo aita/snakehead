@@ -201,7 +201,7 @@ snakehead::Int length(Node* node)
     snakehead::Int k = 0;
     while (node != nullptr) {
         SNK_SAFEPOINT(47);
-        k += 1;
+        k = snakehead::own::add<1>(k, snakehead::Int(1));
         node = node->next;
     }
     return k;
@@ -251,7 +251,7 @@ void main()
     SNK_CHECK(77);
     snakehead::Int tick_3 = ::snk::mixed::tick("f", 1);
     SNK_CHECK(77);
-    snakehead::print(tick_1 + tick_2 * tick_3);
+    snakehead::print(snakehead::own::add<2>(tick_1, tick_2 * tick_3));
     // L78: print(length(chain(5)), length(None))
     Node* chain_1 = ::snk::mixed::chain(5);
     SNK_CHECK(78);

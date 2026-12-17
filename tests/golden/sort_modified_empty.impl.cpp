@@ -69,8 +69,8 @@ snakehead::Int reads(snakehead::Int v)
     static constexpr snakehead::Function fn_{"reads", "sort_modified_empty.py", 33};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    return v + snakehead::len(::snk::sort_modified_empty::xs) +
-           snakehead::list_sum(::snk::sort_modified_empty::xs);
+    return snakehead::own::add<1>(v + snakehead::len(::snk::sort_modified_empty::xs),
+                                  snakehead::list_sum(::snk::sort_modified_empty::xs));
 }
 
 // L37: def sort_inside(v: int) -> int:

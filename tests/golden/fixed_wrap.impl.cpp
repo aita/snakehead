@@ -141,7 +141,7 @@ snakehead::Int popcount(std::uint64_t bb)
         SNK_SAFEPOINT(49);
         bb = snakehead::fixed_and<std::uint64_t>(bb,
                                                  snakehead::fixed_sub<std::uint64_t>(bb, static_cast<std::uint64_t>(1)));
-        n += 1;
+        n = snakehead::own::add<1>(n, snakehead::Int(1));
     }
     return n;
 }
@@ -159,7 +159,7 @@ snakehead::Int lsb(std::uint64_t bb)
     while (snakehead::cmp_gt(low, 1)) {
         SNK_SAFEPOINT(59);
         low = snakehead::fixed_rshift<std::uint64_t>(low, snakehead::Int(1).value());
-        i += 1;
+        i = snakehead::own::add<1>(i, snakehead::Int(1));
     }
     return i;
 }

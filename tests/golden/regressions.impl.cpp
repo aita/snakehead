@@ -534,7 +534,7 @@ snakehead::Int range_bounds()
         const std::int64_t k_i_1_end_1 = snakehead::range_block_end(k_i_1, k_b_1, 1);
         for (; k_i_1 < k_i_1_end_1; k_i_1++) {
             snakehead::Int k = k_base_1 + snakehead::Int(k_i_1);
-            s += k;
+            s = snakehead::own::add<1>(s, k);
         }
     }
     return s;
@@ -608,7 +608,7 @@ snakehead::Int with_plain()
         inside = p->depth;
     });
     SNK_PASS
-    return inside * 10 + p->depth;
+    return snakehead::own::add<1>(inside * 10, p->depth);
 }
 
 snakehead::Int lambda_closure_0::operator()(snakehead::Int x)

@@ -443,11 +443,13 @@ void removed_between_reads()
     snakehead::Int tmp_1 = xs[-1]->v;
     snakehead::Int drop_2 = ::snk::hunted::drop(xs, snakehead::init(snakehead::make<Item>(), 4));
     SNK_CHECK(65);
-    snakehead::Int t = tmp_1 + drop_2 * 100 + xs[-1]->v * 10000;
+    snakehead::Int tmp_2 = snakehead::own::add<2>(tmp_1, drop_2 * 100);
+    snakehead::Int tmp_3 = xs[-1]->v * 10000;
+    snakehead::Int t = snakehead::own::add<3>(tmp_2, tmp_3);
     // L66: print(t, xs.index(Item(3)), xs.count(Item(1)))
-    snakehead::Int tmp_2 = snakehead::py_index(xs, snakehead::init(snakehead::make<Item>(), 3));
+    snakehead::Int tmp_4 = snakehead::py_index(xs, snakehead::init(snakehead::make<Item>(), 3));
     SNK_CHECK(66);
-    snakehead::print(t, tmp_2,
+    snakehead::print(t, tmp_4,
                      snakehead::py_count(xs, snakehead::init(snakehead::make<Item>(), 1)));
 }
 

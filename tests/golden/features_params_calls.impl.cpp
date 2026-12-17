@@ -296,7 +296,7 @@ snakehead::Int defaults(snakehead::Int x, snakehead::Int scale, snakehead::Int o
     static constexpr snakehead::Function fn_{"defaults", "features_params_calls.py", 81};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    return x * scale + offset;
+    return snakehead::own::add<1>(x * scale, offset);
 }
 
 // L102: def apply(f: Callable[[int], int], xs: list[int]) -> list[int]:

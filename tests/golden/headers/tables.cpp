@@ -62,8 +62,8 @@ snakehead::Int area()
     static constexpr snakehead::Function fn_{"area", "tables.py", 37};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    return std::get<0>(::snk::tables::SIZES) * std::get<1>(::snk::tables::SIZES) +
-           ::snk::tables::_hidden[0];
+    return snakehead::own::add<1>(std::get<0>(::snk::tables::SIZES) * std::get<1>(::snk::tables::SIZES),
+                                  ::snk::tables::_hidden[0]);
 }
 
 // L41: def counted() -> int:

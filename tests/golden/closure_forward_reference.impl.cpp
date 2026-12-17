@@ -210,7 +210,7 @@ snakehead::Int lambda_closure_4::operator()()
     snakehead::Int tmp_1 = k->value;
     snakehead::Int tmp_2 = snakehead::free_var(m->value, snk_h_bound_m->value, "m");
     SNK_CHECK(37);
-    return tmp_1 + tmp_2 + base;
+    return snakehead::own::add<1>(tmp_1 + tmp_2, base);
 }
 
 void lambda_closure_4::trace_fields(snakehead::Tracer& t) const
@@ -440,7 +440,7 @@ snakehead::Int rebound()
     // L79: return first * 10 + get()
     snakehead::Int result_2 = get();
     SNK_CHECK(79);
-    return first * 10 + result_2;
+    return snakehead::own::add<1>(first * 10, result_2);
 }
 
 snakehead::Int g_closure_11::operator()()

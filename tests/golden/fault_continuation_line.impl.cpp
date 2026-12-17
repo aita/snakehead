@@ -20,9 +20,9 @@ snakehead::Int pick(snakehead::list<snakehead::Int> xs, snakehead::Int i)
     static constexpr snakehead::Function fn_{"pick", "fault_continuation_line.py", 6};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    return xs[0] +
-            xs[1] +
-            xs[i];
+    return snakehead::own::add<1>(xs[0] +
+            xs[1],
+            xs[i]);
 }
 
 // L12: def main() -> None:

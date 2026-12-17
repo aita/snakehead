@@ -206,7 +206,7 @@ snakehead::Int inner_closure_0::operator()()
     static constexpr snakehead::Function fn_{"inner", "name_spellings.py", 49};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    return snk_u_ZuZun * 10 + snk_u_n_Zu;
+    return snakehead::own::add<1>(snk_u_ZuZun * 10, snk_u_n_Zu);
 }
 
 void inner_closure_0::trace_fields(snakehead::Tracer& t) const
@@ -236,7 +236,7 @@ snakehead::Int params(snakehead::Int snk_u_ZuZua, snakehead::Int snk_u_a_Zu)
     static constexpr snakehead::Function fn_{"params", "name_spellings.py", 55};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    return snk_u_ZuZua * 100 + snk_u_a_Zu;
+    return snakehead::own::add<1>(snk_u_ZuZua * 100, snk_u_a_Zu);
 }
 
 }  // namespace snk::name_spellings

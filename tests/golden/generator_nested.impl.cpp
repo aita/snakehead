@@ -49,7 +49,7 @@ bool each_gen::snk_h_step(snakehead::Int& out)
                 return snakehead::raised_out(this);
             }
             // L13: yield x * k + offset + extra
-            out = x * k + offset + extra;
+            out = snakehead::own::add<1>(snakehead::own::add<1>(x * k, offset), extra);
             state = 1;
             return true;
         case 1:;
@@ -577,7 +577,7 @@ void first_two(snakehead::list<snakehead::str> xs)
             while (generator_1->next(s)) {
                 SNK_SAFEPOINT(29);
                 snakehead::print(s);
-                n += 1;
+                n = snakehead::own::add<1>(n, snakehead::Int(1));
                 if (n == 2) {
                     break;
                 }

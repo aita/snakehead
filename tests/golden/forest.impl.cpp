@@ -345,9 +345,11 @@ void step(tree::TreeNode* root, snakehead::Int i)
         SNK_SAFEPOINT(115);
         const std::int64_t k_end_1 = snakehead::range_block_end(k, 3, 1);
         for (; k < k_end_1; k++) {
-            tree::TreeNode* a = ::snk::forest::pick(root, i * 131 + k * 37 + 11);
+            tree::TreeNode* a = ::snk::forest::pick(root,
+                                                    snakehead::own::add<1>(snakehead::own::add<1>(i * 131, snakehead::Int(k * 37)), snakehead::Int(11)));
             SNK_CHECK(116);
-            tree::TreeNode* b = ::snk::forest::pick(root, i * 71 + k * 53 + 5);
+            tree::TreeNode* b = ::snk::forest::pick(root,
+                                                    snakehead::own::add<1>(snakehead::own::add<1>(i * 71, snakehead::Int(k * 53)), snakehead::Int(5)));
             SNK_CHECK(117);
             // L118: if has_parent(a) and not is_within(b, a):
             //           link(b, a)
@@ -366,7 +368,8 @@ void step(tree::TreeNode* root, snakehead::Int i)
         }
     }
     if (i % 4 == 3) {
-        tree::TreeNode* victim = ::snk::forest::pick(root, i * 17 + 3);
+        tree::TreeNode* victim = ::snk::forest::pick(root,
+                                                     snakehead::own::add<1>(i * 17, snakehead::Int(3)));
         SNK_CHECK(122);
         // L123: if has_parent(victim) and child_count(victim) < 6:
         //           unlink(victim)
@@ -390,13 +393,15 @@ void step(tree::TreeNode* root, snakehead::Int i)
         for (; k < k_end_2; k++) {
             // L128: fresh.append(Item(f"s{i}.{k}", i * 3 + k))
             Item* item_1 = snakehead::init(snakehead::make<Item>(),
-                                           snakehead::format("s", i, ".", k), i * 3 + k);
+                                           snakehead::format("s", i, ".", k),
+                                           snakehead::own::add<1>(i * 3, snakehead::Int(k)));
             SNK_CHECK(128);
             fresh.append(item_1);
         }
     }
     // L129: adopt_all(pick(root, i * 3 + 1), fresh)
-    tree::TreeNode* pick_1 = ::snk::forest::pick(root, i * 3 + 1);
+    tree::TreeNode* pick_1 = ::snk::forest::pick(root,
+                                                 snakehead::own::add<1>(i * 3, snakehead::Int(1)));
     SNK_CHECK(129);
     snakehead::host_call_allocating(tree::adopt_all, pick_1, fresh);
     SNK_CHECK(129);
@@ -440,7 +445,7 @@ void report(tree::TreeNode* root)
             SNK_SAFEPOINT(148);
             m = snakehead::host_call(tree::parent, m);
             SNK_CHECK(149);
-            d += 1;
+            d = snakehead::own::add<1>(d, snakehead::Int(1));
         }
         depth_sum += d;
         // L152: linked += times_linked(n)
@@ -604,7 +609,7 @@ snakehead::Int shrinking()
         SNK_SAFEPOINT(199);
         const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
         for (; i < i_end_1; i++) {
-            total += xs[i];
+            total = snakehead::own::add<1>(total, xs[i]);
             snakehead::host_call(tree::take_last, xs);
             SNK_CHECK(201);
         }
