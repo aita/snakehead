@@ -190,6 +190,7 @@ struct Recovery {
     std::uint32_t outer_level = 0;       // the states kept aside (save_outer) when it was pushed
     RunningLink* running = nullptr;      // the innermost generator running when it was pushed
     std::uint32_t repr_level = 0;        // the reprs under way (repr_guard) when it was pushed
+    void* shadow_frames = nullptr;       // the shadow stack's innermost frame, to go back to
     RecoveryRole role = RecoveryRole::cleanup;
     // A try's record: whether the clause that takes e cannot show its traceback (no `as` name,
     // a body that cannot raise or read the exception: the compiler's snakehead::quiet); then the
@@ -262,7 +263,8 @@ struct Context {
     std::uint32_t holders;
 #endif
     // The innermost frame of the shadow stack (snakehead/gc/shadow.hpp: measured only, under
-    // SNAKEHEAD_SHADOW_STACK=ctx); a fault's jump does not put it back yet.
+    // SNAKEHEAD_SHADOW_STACK=ctx). A jump to a record puts back the record's, as it puts back
+    // the depth: the frames it jumps past run no destructor that would unlink them.
     void* shadow_frames;
 };
 // The heap's state is the collector's (snakehead::gc): the host entries under way are its unrooted
@@ -327,6 +329,7 @@ inline void push_recovery(Recovery* r)
 #if defined(__EMSCRIPTEN__)
     r->holders = c.holders;
 #endif
+    r->shadow_frames = c.shadow_frames;
     c.recovery = r;
 }
 

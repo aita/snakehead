@@ -301,6 +301,7 @@ void finish_running(Context& c, const Recovery* r)
     finish_running(c, r);
     c.recovery = r->outer;
     c.depth = r->depth;
+    c.shadow_frames = r->shadow_frames;
     c.handling = r->handling;
     drop_reprs(c, r->repr_level);
 #if defined(__EMSCRIPTEN__)
@@ -369,6 +370,7 @@ void restart()
     c.host_fault = false;
     c.host_raised = nullptr;
     c.depth = 0;
+    c.shadow_frames = nullptr;
     drop_reprs(c, 0);
 }
 
@@ -1046,6 +1048,7 @@ namespace {
     finish_running(c, r);
     c.recovery = r->outer;
     c.depth = r->depth;
+    c.shadow_frames = r->shadow_frames;
     c.handling = r->handling;
     drop_reprs(c, r->repr_level);
 #if defined(__EMSCRIPTEN__)

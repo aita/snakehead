@@ -315,8 +315,11 @@ The corpus gives the same results in every mode (`tests/corpus_test.py`, "All eq
   included (334,510 frames at depth 12: +5.36M instructions live, +4.36M ctx). Instructions
   +4.6% instead of +5.7%; the time does not move (+2.7% against +2.8% in that run): the
   program waits on memory, not on these instructions. The other programs stay at +0.6% or
-  less. A real implementation also has a fault's jump put the head back (a record keeps it,
-  as it keeps the depth), which this measurement leaves out.
+  less. A fault's or a fatal error's jump puts the head back: the frames it jumps past
+  run no destructor, so each record (`Recovery`) keeps the head when it is pushed, as it keeps
+  the depth, and the jump restores it (`runtime/src/errors.cpp`; `tests/runtime/exceptions.cpp`,
+  `shadow_frames_after_jumps`, which fails without it). That costs a store at each `try` and
+  host entry, and nothing in the frames.
 - **The price of (2)**: a thread stops for a collection only where it allocates (or at a point
   with its frame pushed). A long loop that allocates nothing, in a function with no frame,
   delays a stop-the-world collection by its length, as Go's loops without calls did before Go

@@ -52,6 +52,8 @@ template <unsigned N, class T>
 // function that counts its depth already holds (snakehead::activation): SNK_ROOTS(N, context).
 // The frame's link is kept in a local of its own as well, whose address does not escape, so
 // that unlinking is one store and reads nothing back.
+// A fault's or a fatal error's jump runs no destructor of the frames it leaves: the record it
+// lands on (Recovery::shadow_frames) puts the head back, as it puts back the depth.
 template <unsigned N>
 struct CRoots {
     Frame head;
