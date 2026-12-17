@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 """mypy --strict over the support package, the standard modules Snakehead ships (stdlib/), the
-corpus, the test programs (cases, modules, cycles, expect, escapes, ffi) and the host tests (specification 8,
+corpus, the test programs (cases, modules, cycles, expect, escapes, ranges, ffi) and the host tests (specification 8,
 3.1: every program Snakehead accepts passes mypy --strict).
 
     python tests/mypy_test.py
@@ -54,6 +54,7 @@ def main() -> int:
         groups.append((d.relative_to(ROOT).as_posix(), sorted(d.rglob("*.py")), d, []))
     groups.append(("tests/cache/farm", sorted((ROOT / "tests" / "cache" / "farm").glob("*.py")), ROOT / "tests" / "cache" / "farm", []))
     groups.append(("tests/escapes", sorted((ROOT / "tests" / "escapes").glob("*.py")), ROOT / "tests" / "escapes", []))
+    groups.append(("tests/ranges", sorted((ROOT / "tests" / "ranges").glob("*.py")), ROOT / "tests" / "ranges", []))
     # snakehead.ffi's programs, against stubs of the modules cffi generates (tests/ffi/typing;
     # the build files are CPython's, read by the compiler, not programs)
     ffi_dir = ROOT / "tests" / "ffi"
