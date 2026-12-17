@@ -3,7 +3,8 @@ each in a place the stress mode found unrooted once (tests/corpus_test.py --stre
 every safe point): a generator's body and what it makes between its yields, a with's `as`
 value, an except clause's name with an outer exception set aside, a finally, a call's argument
 made before another call of the program's code, a standard module's function inside an
-expression. Each loop allocates between its uses, so that a collection runs in between."""
+expression, an int past 64 bits (a Big on the heap) in a local. Each loop allocates between
+its uses, so that a collection runs in between."""
 import textwrap
 from collections.abc import Iterator
 from types import TracebackType
@@ -125,7 +126,23 @@ def calls() -> int:
     return total
 
 
+def big(i: int) -> int:
+    churn(1)
+    return 3 ** 70 + i
+
+
+def bigints() -> int:
+    total = 0
+    for i in range(200):
+        x = 2 ** 100 + i
+        y = big(i)
+        churn(2)
+        total += (x * y) % 1000003 + len(str(x)) + len(str(y))
+    return total
+
+
 print(generators())
 print(withs())
 print(excepts())
 print(calls())
+print(bigints())

@@ -18,9 +18,10 @@ SNAKEHEAD_EXPORT namespace snakehead::shadow {
 // A frame's head (struct Frame) is in errors.hpp, before the guards, whose frame of the
 // exception they set aside (HeldException) is one too.
 
-// Whether a value of T can refer to a heap object: what the collector traces, but numbers.
+// Whether a value of T can refer to a heap object: what the collector traces, but numbers (an Int
+// is one: a big int's word refers to its Big, unless SNAKEHEAD_BIGINT is 0).
 template <class T>
-concept rooted = !std::is_arithmetic_v<T> && !std::is_enum_v<T> && !std::is_same_v<T, Int> &&
+concept rooted = !std::is_arithmetic_v<T> && !std::is_enum_v<T> && (SNAKEHEAD_BIGINT != 0 || !std::is_same_v<T, Int>) &&
                  requires(Tracer& t, const T& v) { trace(t, v); };
 
 template <class T>

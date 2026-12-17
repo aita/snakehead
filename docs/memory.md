@@ -429,8 +429,10 @@ which `ctx` now names too):
   new object during its `__init__`, an except clause's name shadowing a local of another type
   (a compile error). The corpus, the cases and the modules then gave CPython's results. Step 3,
   with generators' bodies and the guards rooted: a with's `as` value, a yield's value between its
-  assignment and the caller's store (`tests/cases/shadow_roots.py` has each, and fails
-  without its fix).
+  assignment and the caller's store, and, with 0.2's big integers merged, an `int` local: a
+  `snakehead::Int` past 64 bits refers to its `Big` on the heap, so it has a slot like a
+  reference (a local proven 64-bit is a `std::int64_t` and has none) (`tests/cases/
+  shadow_roots.py` has each, and fails without its fix).
 - **Tested** by `tests/cases/shadow_roots.py` under the stress mode (a generator's body, a with's
   `as` value, nested except clauses and a finally, calls' arguments) and by
   `tests/runtime/shadow_frames.cpp`: each kind of slot alone keeps an 800 KB list

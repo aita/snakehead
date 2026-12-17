@@ -37,9 +37,11 @@ let frame_name = "snk_roots_"
 let scalar t =
   let t = String.trim t in
   let t = if String.length t > 6 && String.sub t 0 6 = "const " then String.sub t 6 (String.length t - 6) else t in
-  List.mem t [ "snakehead::Int"; "double"; "float"; "bool"; "int"; "char"; "std::size_t"; "std::int8_t"; "std::int16_t";
+  (* an int: a big one refers to its Big on the heap (a local proven 64-bit is a std::int64_t) *)
+  (t = "snakehead::Int" && not !Syntax.Int_mode.bigint) ||
+  List.mem t [ "double"; "float"; "bool"; "int"; "char"; "std::size_t"; "std::int8_t"; "std::int16_t";
                "std::int32_t"; "std::int64_t"; "std::uint8_t"; "std::uint16_t"; "std::uint32_t"; "std::uint64_t";
-               "const snakehead::Descriptor*"; "snakehead::Traceback*"; "const bool"; "const snakehead::Int";
+               "const snakehead::Descriptor*"; "snakehead::Traceback*"; "const bool";
                "const double"; "static bool" ]
   || (String.length t > 6 && String.sub t 0 6 = "static")
   || (String.length t > 9 && String.sub t 0 9 = "constexpr")
