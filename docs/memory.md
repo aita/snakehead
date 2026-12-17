@@ -175,12 +175,12 @@ ask of the compiler and the runtime, for the design:
   compute (user classes only): designed with the shared heap.
 - **The collector on the shared heap** collects at the global idle point (SPEC.md 5.3 T5,
   decided for Snakehead 0.3): nothing changes in generated code. The later stop at safe points,
-  with a shadow stack, would have every function that holds a heap reference across a safe
-  point push it into a per-thread frame record. Decided (SPEC.md 5.3 T5): the collector stays
+  with a shadow stack, would have every function that may allocate and holds a heap reference
+  across a call push it into a per-thread frame record. Decided (SPEC.md 5.3 T5): the collector stays
   exact, with no conservative scan of a stack (which needs nothing from generated code but
   cannot work on WebAssembly and keeps what a stale word seems to point to), and generated code
-  stays C++, with no LLVM IR for `gc.statepoint`'s stack maps. A first measurement of the
-  shadow stack is below ("A shadow stack, measured").
+  stays C++, with no LLVM IR for `gc.statepoint`'s stack maps. Its cost, measured in the
+  compiler, is below ("A shadow stack, measured"): a few per cent in the worst case.
 - **Per-thread allocation buffers and a release queue** (SPEC.md 5.3 T4, T6). Allocation from a
   buffer the thread owns takes no lock; a handle released on another thread goes on a lock-free
   queue with many producers, drained where the collector runs. Both are the collector's
@@ -227,7 +227,7 @@ links a frame of slots into a per-thread list on entry and unlinks it on return,
 each such reference into its slot before that point. The collector does not move objects, so
 nothing is read back from a slot after the point: the value stays in its register.
 
-A prototype, not committed: the generated C++ of two programs edited by hand (release
+First, a prototype, not committed: the generated C++ of two programs edited by hand (release
 profile, ThinLTO, clang 18 on Linux x86-64). Each version, the one without frames too, had
 the same test at each point where a collection could run (a flag; when set, a function that
 walks every frame's slots), so that the slots' stores could not be optimised away (the
@@ -259,10 +259,62 @@ are the firmer figure.
   reach an allocation or a safe point) and the lowering's temporaries (`seq`), which already
   name a value that lives across a call.
 
-So exact roots by a shadow stack cost about 5 to 7% in the worst case before those three, and
-are expected to cost a few per cent after them. They are the way taken (SPEC.md 5.3 T5): exact
-roots, no conservative scan, no LLVM. What waits is the compiler's own frames with (1) to (3),
-measured on every benchmark.
+**Measured in the compiler.** The compiler emits the frames itself when its environment sets
+`SNAKEHEAD_SHADOW_STACK` (`compiler/lib/lower/shadow.ml`, `runtime/include/snakehead/gc/shadow.hpp`;
+for measuring only, off otherwise, and the default output is unchanged). A slot is one word,
+written where its local is declared or assigned; nothing reads the slots yet. Three modes:
+
+- **all**: a frame in every function that has a reference to keep;
+- **alloc**: (2), a frame only in a function that may allocate, by the effects pass's
+  allocation site (the one `@noalloc` reads: an allocation, a call of a function that may
+  allocate, a call of a function value). A function that allocates nothing, and calls nothing
+  that does, has none: no collection can run while it is the innermost frame, and a reference
+  it holds is held by no frame above it across a collection;
+- **live**: (2) and (3), a slot only for a local used after a call made while it holds its
+  value (any call counts as one that may allocate), no frame without a slot, and the frame
+  pushed at the first statement of the body that needs it, so that a path returning before it
+  (the leaf of `make`) pushes none.
+
+`bench/shadow_stack/measure.py`, clang 18 on Linux x86-64, release profile with ThinLTO; the
+three benchmarks of `bench/`, `pixels` of the corpus, and two programs written for it:
+`words.py` (strings and a dict: split, count, f-strings, sort) and `interp.py` (an expression
+parser that allocates a tree of objects, and an evaluator that calls through virtual methods
+and allocates nothing). Instructions counted with valgrind (cachegrind) at a small size; times
+the median of 11 interleaved runs at a large size, on a shared machine (noise about 2 to 3%).
+The corpus gives the same results in every mode (`tests/corpus_test.py`, "All equal").
+
+| Program | Functions with a frame (live / alloc / all) | Instructions, live | alloc | all | Time, live | alloc | all |
+|---|---|---|---|---|---|---|---|
+| aobench | 2 / 2 / 7 | +0.0% | +0.0% | +8.5% | -0.4% | +0.3% | +3.1% |
+| nbody | 1 / 1 / 5 | +0.0% | +0.1% | +3.0% | -0.4% | 0.0% | -0.4% |
+| bintrees | 2 / 2 / 4 | **+5.7%** | +12.8% | +48.2% | **+2.3%** | +7.1% | +19.4% |
+| pixels | 3 / 3 / 5 | +0.0% | +0.0% | +1.8% | -1.1% | -2.2% | -3.5% |
+| words | 5 / 5 / 5 | +0.2% | +0.7% | +0.7% | +2.1% | -0.6% | -0.5% |
+| interp | 6 / 6 / 15 | +0.7% | +0.9% | +4.7% | +2.2% | +3.0% | +2.9% |
+
+- **A function that allocates nothing needs no frame**, and that is most of the gain: the hot
+  functions of aobench, nbody, pixels and `interp`'s evaluator have none, and their programs
+  cost nothing. bintrees' `check` loses its frame the same way.
+- **What is left is an allocating function called millions of times.** bintrees' `make`
+  allocates a node and calls itself twice: +5.7% instructions with (2) and (3), against +48%
+  with a frame everywhere. Half its calls are leaves, which push no frame once it is pushed
+  where needed.
+- **Times move within the noise** except bintrees; `words` and `interp`, which allocate
+  strings and objects everywhere, add under 1% of instructions, as their hot loops run in a
+  function whose frame is pushed once.
+- **What it leaves out**, so the cost is a little under the real one: a value held in a C++
+  expression across a call (`f(g(), h())`), a local assigned through a compound operator, and
+  a structured binding. And with (1) not done, each frame reads the head through its own
+  thread-local address.
+- **The price of (2)**: a thread stops for a collection only where it allocates (or at a point
+  with its frame pushed). A long loop that allocates nothing, in a function with no frame,
+  delays a stop-the-world collection by its length, as Go's loops without calls did before Go
+  1.14. Under SPEC.md 5.3 T5's global idle point this does not arise; for the later step it is
+  measured when threads are built.
+
+So exact roots by a shadow stack cost a few per cent in the worst case measured (2.3% time,
+5.7% instructions) and nothing elsewhere. They are the way taken (SPEC.md 5.3 T5): exact
+roots, no conservative scan, no LLVM.
 
 **Why not the others.** A conservative scan of the stacks with a precise heap (as JavaScriptCore
 and Blink's Oilpan do) costs generated code nothing, and Snakehead moves no object, so nothing

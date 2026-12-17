@@ -1934,3 +1934,4 @@ constexpr Descriptor describe(const char* name, const char* module = nullptr, st
 
 #include "snakehead/exceptions.hpp"
 #include "snakehead/generators.hpp"
+#include "snakehead/gc/shadow.hpp"
