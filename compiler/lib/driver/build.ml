@@ -475,9 +475,11 @@ let runtime_jobs ?(modules = true) ?runtime_time (t : Toolchain.t) ~runtime ~dir
           all_files in
       if not complete then None
       else begin
+        (* the build directory holds this entry's objects: each stamp the entry's own (its key
+           alone, the flags, is the same for an object built from an older runtime) *)
         let same = List.for_all (fun u ->
             let kf = obj_of u ^ ".key" in
-            Sys.file_exists kf && first_line (Syntax.Parse.read_file kf) = key) units in
+            Sys.file_exists kf && Syntax.Parse.read_file kf = Syntax.Parse.read_file (cached kf)) units in
         List.iter (fun f -> if (not same && Sys.file_exists (cached f)) || not (Sys.file_exists f)
                     then copy_file_atomic (cached f) f) all_files;
         if List.for_all Sys.file_exists all_files then
