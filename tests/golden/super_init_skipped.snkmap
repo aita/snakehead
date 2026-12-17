@@ -14,45 +14,45 @@ file super_init_skipped.impl.cpp super_init_skipped.py
 32 12 self.label = self.describe()
 f 25 35 9 __init__
 38 14 def describe(self) -> str:
-43 15 return "base " + str(self.n)
-f 39 45 14 describe
-61 19 def __init__(self, n: int, ready: bool) -> None:
-66 20 self.ready = ready
-67 21 if ready:
-68 22 super().__init__(n)
-f 62 71 19 __init__
-74 24 def describe(self) -> str:
-79 25 return "maybe " + str(self.n) + " " + str(self.ready)
-f 75 81 24 describe
-98 29 def __init__(self, tries: int) -> None:
-103 30 self.tries = tries
-104 31 for i in range(tries):
-108 32 super().__init__(i * 10)
-f 99 112 29 __init__
-115 34 def describe(self) -> str:
-120 35 return "retry " + str(self.n)
-f 116 122 34 describe
-139 39 def __init__(self) -> None:
-144 40 self.n = 7
-f 140 145 39 __init__
-161 44 def __init__(self) -> None:
-166 45 self.extra = 1
-f 162 167 44 __init__
-184 48 def show(b: Base) -> str:
-190 49 return b.label + " / " + str(b.n)
-f 185 193 48 show
-196 52 def main() -> None:
-207 53 m = Maybe(3, True)
-210 54 print(show(m), m.ready)
-214 55 print(Maybe(4, False).ready)
-217 56 r = Retry(3)
-220 57 print(show(r), r.tries)
-224 58 print(show(Base(5)))
-229 59 b = Bare()
-231 60 print(b.n)
-232 61 b.label = "set later"
-234 62 print(show(b))
-237 63 nv = Never()
-239 64 print(nv.extra)
-240 65 print(nv.n)
-f 197 241 52 main
+44 15 return "base " + str(self.n)
+f 39 47 14 describe
+63 19 def __init__(self, n: int, ready: bool) -> None:
+68 20 self.ready = ready
+69 21 if ready:
+70 22 super().__init__(n)
+f 64 73 19 __init__
+76 24 def describe(self) -> str:
+82 25 return "maybe " + str(self.n) + " " + str(self.ready)
+f 77 85 24 describe
+102 29 def __init__(self, tries: int) -> None:
+107 30 self.tries = tries
+110 31 for i in range(tries):
+119 32 super().__init__(i * 10)
+f 103 123 29 __init__
+126 34 def describe(self) -> str:
+132 35 return "retry " + str(self.n)
+f 127 135 34 describe
+152 39 def __init__(self) -> None:
+157 40 self.n = 7
+f 153 158 39 __init__
+174 44 def __init__(self) -> None:
+179 45 self.extra = 1
+f 175 180 44 __init__
+197 48 def show(b: Base) -> str:
+203 49 return b.label + " / " + str(b.n)
+f 198 208 48 show
+211 52 def main() -> None:
+222 53 m = Maybe(3, True)
+225 54 print(show(m), m.ready)
+229 55 print(Maybe(4, False).ready)
+232 56 r = Retry(3)
+235 57 print(show(r), r.tries)
+239 58 print(show(Base(5)))
+244 59 b = Bare()
+247 60 print(b.n)
+249 61 b.label = "set later"
+251 62 print(show(b))
+254 63 nv = Never()
+256 64 print(nv.extra)
+258 65 print(nv.n)
+f 212 260 52 main

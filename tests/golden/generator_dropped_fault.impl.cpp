@@ -163,7 +163,13 @@ void dividing::finally_1()
     [[maybe_unused]] static constexpr snakehead::Function fn_{"dividing",
                                                               "generator_dropped_fault.py", 18};
     snakehead::print("dividing finally");
-    snakehead::print(snakehead::floordiv(snakehead::Int(10), d));
+    // L23: print(10 // d)
+    snakehead::Int floordiv_1{};
+    if (!snakehead::floordiv(snakehead::Int(10), d, floordiv_1)) {
+        snakehead::tb_here(&fn_, 23);
+        return;
+    }
+    snakehead::print(floordiv_1);
     snakehead::print("never");
 }
 

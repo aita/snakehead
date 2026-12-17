@@ -35,7 +35,7 @@ snakehead::Int Tally::add_all(snakehead::list<snakehead::Int> xs)
     SNK_ENTER();
     for (snakehead::Int x : xs) {
         SNK_SAFEPOINT(11);
-        snakehead::host_call(counter::add, x.value());
+        snakehead::host_call(counter::add, snakehead::host_int(x));
         SNK_CHECK(12);
         added += x;
     }

@@ -116,11 +116,11 @@ snakehead::str enum_case()
     static constexpr snakehead::Function fn_{"enum_case", "composed_names.py", 22};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    snakehead::Int Suit_str_ = 1;
+    std::int64_t Suit_str_ = 1;
     // L24: return str(Suit.HEARTS) + " " + str(_Suit_str)
     snakehead::str Suit_str_1 = ::snk::composed_names::Suit_str_(Suit::HEARTS);
     SNK_CHECK(24);
-    return Suit_str_1 + " " + snakehead::to_str(Suit_str_);
+    return Suit_str_1 + " " + snakehead::to_str(snakehead::Int(Suit_str_));
 }
 
 // L27: def generator_case() -> int:
@@ -129,7 +129,7 @@ snakehead::Int generator_case()
     static constexpr snakehead::Function fn_{"generator_case", "composed_names.py", 27};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    snakehead::Int Foo_gen = 5;
+    std::int64_t Foo_gen = 5;
     snakehead::Int total = Foo_gen;
     snakehead::Int x;
     ::snk::composed_names::Foo_gen* Foo_gen_1 = snakehead::make<::snk::composed_names::Foo_gen>(snakehead::make<Foo>());

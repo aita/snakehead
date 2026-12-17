@@ -3,11 +3,11 @@ Manager.__enter__: noraise; noalloc
 Manager.__exit__: noraise; noalloc
 lookup: noraise; noalloc
 element: may raise IndexError; noalloc
-nested: noraise; noalloc
-divide: noraise; noalloc
-either: noraise; may allocate: line 58 allocates a str
+nested: noraise; may allocate: line 41 makes an int that has no range (`element(xs, i)` is a call's result of plain int), which may be a big int, which allocates
+divide: noraise; may allocate: line 48 makes an int that has no range (`a` is a parameter of plain int), which may be a big int, which allocates
+either: noraise; may allocate: line 56 makes an int that has no range (`d[k]` is an element of plain int), which may be a big int, which allocates
 anything: noraise; noalloc
-broad: noraise; noalloc
+broad: noraise; may allocate: line 72 makes an int that has no range (`int(s)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
 check: may raise ValueError, Codes; noalloc
 checked: noraise; may allocate: line 87 allocates a str
 cleanup: noraise; noalloc

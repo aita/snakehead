@@ -72,13 +72,6 @@ inline int enum_name_index_(Team, const snakehead::str& name)
     return -1;
 }
 
-[[gnu::noinline]] inline const char* enum_missing_name_(Team, const snakehead::str& name, int)
-{
-    static std::string message;
-    message = snakehead::repr(name).text();
-    return message.c_str();
-}
-
 inline std::string to_text(Team c) { return std::string("Team.") + enum_name_(c); }
 
 inline std::string repr_text(Team c)
@@ -162,7 +155,7 @@ inline constexpr snakehead::FieldType Drone_types_[] = {{snakehead::Kind::Float,
                                                         {snakehead::Kind::Enum, 4, false, 0, &Team_type_, nullptr},
                                                         {snakehead::Kind::Fixed, 2, false, 0, nullptr, nullptr},
                                                         {snakehead::Kind::List, 0, false, 1, nullptr, nullptr},
-                                                        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr}};
+                                                        {snakehead::Kind::Fixed, 3, false, 0, nullptr, nullptr}};
 inline constexpr snakehead::Tag Drone_tags_[] = {{&Range::descriptor, 0, 0.0, &Drone_tag0_, 0},
                                                  {&snakehead::StrObject::descriptor, 0, 0.0, reflect_pool_ + 6, 4},
                                                  {&Team_type_, 1, 0.0, nullptr, 0}};

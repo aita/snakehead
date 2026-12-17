@@ -20,8 +20,15 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   `cpython-may-diff` points out; `math.pow` and `math.sqrt` keep CPython's ValueError); 0.0 to a negative power a
   ZeroDivisionError; a result beyond double an OverflowError.
 - `& | ^ ~ << >>` on ints, and their augmented forms. A negative shift count is a ValueError
-  (CPython's); `<<` keeps the low 64 bits (`x << 64` is 0), `>>` by 63 or more leaves the sign.
-- **Int arithmetic wraps modulo 2**64** (SPEC.md 3.3, 8.1 item 20), as
+  (CPython's); with `--no-bigint`, `<<` keeps the low 64 bits (`x << 64` is 0), `>>` by 63 or
+  more leaves the sign.
+- **Ints have arbitrary precision** by default (SPEC.md 3.3; docs/design/integers.md, "What C9a
+  and C9c built"): every operation, conversion and constant gives CPython's value, a result
+  past ±2**62 becoming a big integer on the heap (`tests/cases/int_big.py`); a literal or a
+  constant expression past 64 bits is folded exactly and written into the program's data.
+  The rest of this item, and the folding below, describe `--no-bigint`
+  (`tests/expect/no_bigint/`).
+- **With `--no-bigint`, int arithmetic wraps modulo 2**64** (SPEC.md 3.3, 8.1 item 20), as
   `i64`'s does: `+ - *`, unary minus, `abs()`, `<<`, `**`, `sum()`, `round(n, -k)`, and `//`,
   `%`, `divmod()` with the most negative int `// -1` itself and `% -1` 0. Nothing raises
   OverflowError but the conversions (`int()` of a large float, `round()` of a large float);
@@ -34,7 +41,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   the step is negative or below 2**62). `reversed(range(a, z, k))` counts its loop down by the
   number of values (`snakehead::range_count`, on 64 unsigned bits) instead of comparing with
   `a - k`, which would wrap at either end of the span.
-  **Constant int expressions fold** (`Types.fold_int`): int literals, `Final` int constants,
+  **Constant int expressions fold** (`Types.fold_int`; with big integers on, `Types.const_big`, exactly): int literals, `Final` int constants,
   and `+ - * // % ** & | ^ ~ << >>` and unary minus of those (`0xFFFFFFFF`, `M32 - 1`,
   `(1 << 32) - 1`, `2 ** 10`), wrapped as at run time; a negative shift count or exponent
   is not folded (ValueError at run time; a float for a constant negative exponent). Where a
@@ -57,9 +64,9 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 - `%` and `//` on floats, with CPython's signs (`-7.5 % 2.0` is `0.5`).
 - `abs()` of an int or a float; `abs()` of the most negative int wraps to itself.
 - `int(s)` and `float(s)` of a str take Python's syntax (surrounding whitespace, a sign,
-  underscores between digits); another str is a ValueError fault with CPython's message, and an
-  int beyond 64 bits a catchable ValueError ("int() result does not fit in 64 bits ..."
-  SPEC.md 8.1 item 20; `tests/expect/raise/int_str_too_big.py`). `int(s, base)` takes CPython's bases 2 to 36, and 0 with
+  underscores between digits); another str is a ValueError fault with CPython's message, and
+  with `--no-bigint` an int beyond 64 bits a catchable ValueError ("int() result does not fit in 64 bits ..."
+  SPEC.md 8.1 item 20; `tests/expect/no_bigint/int_str_too_big.py`). `int(s, base)` takes CPython's bases 2 to 36, and 0 with
   a `0x`/`0o`/`0b` prefix (a prefix of another base is a digit only where that base has it, as
   in CPython): another base is CPython's ValueError at run time, catchable; a constant one is
   also warned of when compiling (`always-raises`, as for a constant zero

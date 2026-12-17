@@ -32,7 +32,7 @@ const snakehead::Descriptor Bad::descriptor{"Bad", &snakehead::Exception::descri
 // (the __init__ @dataclass generates)
 void P::init_(snakehead::Int x)
 {
-    this->x = x;
+    this->x = snakehead::shaded(x);
 }
 
 void P::trace_fields(snakehead::Tracer& t) const
@@ -554,7 +554,7 @@ void main()
         for (; snk_h_v_r_67_15 < snk_h_v_r_67_15_end_1; snk_h_v_r_67_15++) {
             snakehead::list<snakehead::Int> snk_h_comp_67_16;
             for (std::int64_t snk_h_v_c_67_16 = 0; snk_h_v_c_67_16 < 3; snk_h_v_c_67_16++) {
-                snk_h_comp_67_16.append(snakehead::Int(snk_h_v_c_67_16) * snakehead::Int(snk_h_v_r_67_15));
+                snk_h_comp_67_16.append(snk_h_v_c_67_16 * snk_h_v_r_67_15);
             }
             snk_h_comp_67_15.append(snk_h_comp_67_16);
         }

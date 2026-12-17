@@ -1,8 +1,8 @@
 countdown: noraise; may allocate: line 8 is a generator, whose call allocates its frame
 Grid.__init__: noraise; may allocate: line 17 allocates a list
-Grid.total: noraise; noalloc
+Grid.total: noraise; may allocate: line 23 makes an int that has no range (`x` is a target of an unpacking), which may be a big int, which allocates
 guarded: noraise; may allocate: line 27 is a generator, whose call allocates its frame
-plus: noraise; noalloc
+plus: noraise; may allocate: line 36 makes an int that has no range (`a` is a parameter of plain int), which may be a big int, which allocates
 closing: may raise ValueError; may allocate: line 41 creates a generator, which allocates its frame
 start_cell: may raise ValueError; may allocate: line 54 makes a function value, which allocates
 main: may raise ValueError, StopIteration; may allocate: line 65 allocates a list

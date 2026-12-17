@@ -210,7 +210,7 @@ void main()
     SNK_CHECK(41);
     snakehead::Any tmp_12 = snakehead::dyn::eval(snakehead::dyn::Op(25), "", {x});
     SNK_CHECK(41);
-    snakehead::print(tmp_7, tmp_8, tmp_9, tmp_10, tmp_11, tmp_12, snakehead::Int(true) + 1,
+    snakehead::print(tmp_7, tmp_8, tmp_9, tmp_10, tmp_11, tmp_12, snakehead::Int(true).value() + 1,
                      snakehead::floordiv(7.5, 2.0), 2);
     s = snakehead::box(snakehead::str("ab") + snakehead::str("c"));
     // L43: print(s * 2, len(s), s[1], s[-1], s.upper(), f"{x:>4}|{s!r}|{2.5:.3f}|{x}")

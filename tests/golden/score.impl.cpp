@@ -47,12 +47,21 @@ bool ticker::snk_h_step(snakehead::Int& out)
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
-        for (_ = 0; _ < n; _++) {
+        // L23: for _ in range(n):
+        //          TICKS += 1
+        //          yield TICKS
+        _from_1 = snakehead::Int(0);
+        _to_1 = n;
+        _a_1 = 0;
+        _b_1 = 0;
+        snakehead::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr);
+        for (_ = _a_1; _ < _b_1; _++) {
             if (!SNK_POLL()) {
                 state = -1;
                 return snakehead::raised_out(this);
             }
             ::snk::score::TICKS += 1;
+            ::snk::score::TICKS = snakehead::shaded(::snk::score::TICKS);
             // L25: yield TICKS
             out = ::snk::score::TICKS;
             state = 1;
@@ -97,6 +106,10 @@ void ticker::trace_fields(snakehead::Tracer& t) const
     snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
     snakehead::trace(t, this->n);
     snakehead::trace(t, this->_);
+    snakehead::trace(t, this->_from_1);
+    snakehead::trace(t, this->_to_1);
+    snakehead::trace(t, this->_a_1);
+    snakehead::trace(t, this->_b_1);
 }
 
 const snakehead::GcType ticker::gc_type{sizeof(ticker), &snakehead::trace_object<ticker>, nullptr,
@@ -112,6 +125,7 @@ void add(snakehead::Int n)
     SNK_FRAME(void);
     SNK_ENTER();
     ::snk::score::SCORE += n;
+    ::snk::score::SCORE = snakehead::shaded(::snk::score::SCORE);
     ::snk::score::HISTORY.append(::snk::score::SCORE);
 }
 
@@ -130,6 +144,7 @@ void bump_closure_0::operator()()
     SNK_FRAME(void);
     SNK_ENTER();
     ::snk::score::TICKS += 10;
+    ::snk::score::TICKS = snakehead::shaded(::snk::score::TICKS);
 }
 
 void bump_closure_0::trace_fields(snakehead::Tracer&) const {}

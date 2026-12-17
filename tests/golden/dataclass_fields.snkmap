@@ -1,15 +1,15 @@
 snakehead-sourcemap 1
 file dataclass_fields.cppm dataclass_fields.py
 0 157 main()
-94 15 class Item:
-115 27 class Inventory:
-151 51 class Options:
-172 58 class Window:
-195 67 class Account:
-223 79 class Size:
-248 90 class Point:
-265 97 class Rgb:
-286 104 class Seg:
+87 15 class Item:
+108 27 class Inventory:
+144 51 class Options:
+165 58 class Window:
+188 67 class Account:
+216 79 class Size:
+241 90 class Point:
+258 97 class Rgb:
+279 104 class Seg:
 file dataclass_fields.impl.cpp dataclass_fields.py
 0 157 main()
 g 34

@@ -59,7 +59,7 @@ snakehead::list<snakehead::Int> squares()
     SNK_ENTER();
     snakehead::list<snakehead::Int> snk_h_comp_32_11;
     for (std::int64_t snk_h_v_math_32_11 = 0; snk_h_v_math_32_11 < 4; snk_h_v_math_32_11++) {
-        snk_h_comp_32_11.append(snakehead::Int(snk_h_v_math_32_11) * snakehead::Int(snk_h_v_math_32_11));
+        snk_h_comp_32_11.append(snk_h_v_math_32_11 * snk_h_v_math_32_11);
     }
     return snk_h_comp_32_11;
 }

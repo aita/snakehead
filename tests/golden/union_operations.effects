@@ -1,6 +1,6 @@
 Node.__init__: noraise; noalloc
 Counter.__init__: noraise; noalloc
-Counter.bump: may raise TypeError; noalloc
+Counter.bump: may raise TypeError; may allocate: line 34 makes an int that has no range (`self.count` is an int out of a union), which may be a big int, which allocates
 Counter.relabel: may raise TypeError; may allocate: line 39 allocates a str
 Counter.drop_first: may raise AttributeError; noalloc
 same: noraise; noalloc

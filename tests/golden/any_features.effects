@@ -8,6 +8,6 @@ Holder.__init__: noraise; noalloc
 Holder.get: noraise; noalloc
 tag: noraise; noalloc
 maybe: noraise; noalloc
-main: may raise TypeError, AttributeError, KeyError, IndexError, ValueError; may allocate: line 94 allocates a Node object (it escapes: passed to Node.take, which keeps it at line 94)
+main: may raise TypeError, AttributeError, KeyError, IndexError, ValueError; may allocate: line 88 makes an int that has no range (`e.payload` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
 lambda (line 104): noraise; noalloc
 note (line 109): noraise; may allocate: line 110 appends to a list, which can allocate

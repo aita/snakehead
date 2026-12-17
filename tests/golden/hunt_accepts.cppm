@@ -73,13 +73,6 @@ inline int enum_name_index_(Color, const snakehead::str& name)
     return -1;
 }
 
-[[gnu::noinline]] inline const char* enum_missing_name_(Color, const snakehead::str& name, int)
-{
-    static std::string message;
-    message = snakehead::repr(name).text();
-    return message.c_str();
-}
-
 inline std::string to_text(Color c) { return std::string("Color.") + enum_name_(c); }
 
 inline std::string repr_text(Color c)
@@ -194,6 +187,7 @@ struct lambda_closure_2 {
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
     snakehead::trace(snk_h_tracer, late);
+    snakehead::trace(snk_h_tracer, n);
     snakehead::trace(snk_h_tracer, shapes);
     snakehead::trace(snk_h_tracer, maybe);
     snakehead::trace(snk_h_tracer, none_first);

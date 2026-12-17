@@ -42,8 +42,8 @@ const snakehead::Descriptor Reg::descriptor{"Reg", nullptr, nullptr, "__main__",
 // (the __init__ @dataclass generates)
 void Mem::init_(std::variant<Reg, std::monostate> base, snakehead::Int disp)
 {
-    this->base = base;
-    this->disp = disp;
+    this->base = snakehead::shaded(base);
+    this->disp = snakehead::shaded(disp);
 }
 
 // (the __repr__ @dataclass generates)

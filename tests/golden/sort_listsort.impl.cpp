@@ -31,7 +31,7 @@ void Lcg::init_(snakehead::Int seed)
     static constexpr snakehead::Function fn_{"__init__", "sort_listsort.py", 16};
     SNK_FRAME(void);
     SNK_ENTER();
-    state_ = seed;
+    state_ = snakehead::shaded(seed);
 }
 
 // L19: def next(self) -> int:
@@ -40,7 +40,7 @@ snakehead::Int Lcg::next()
     static constexpr snakehead::Function fn_{"next", "sort_listsort.py", 19};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    state_ = (state_ * 1103515245 + 12345) % std::int64_t{2147483648};
+    state_ = snakehead::shaded((state_ * 1103515245 + 12345) % std::int64_t{2147483648});
     return snakehead::floordiv(state_, snakehead::Int(65536));
 }
 
@@ -63,7 +63,7 @@ snakehead::Int signature(snakehead::list<double> xs)
     static constexpr snakehead::Function fn_{"signature", "sort_listsort.py", 24};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    snakehead::Int h = 0;
+    std::int64_t h = 0;
     for (double x : xs) {
         SNK_SAFEPOINT(27);
         // L28: code = 1000003 if x != x else int(x) + 1
@@ -76,7 +76,7 @@ snakehead::Int signature(snakehead::list<double> xs)
             value_1 = tmp_1 + 1;
         }
         snakehead::Int code = value_1;
-        h = (h * 31 + code) % 1000000007;
+        h = ((h * 31 + code) % 1000000007).value();
     }
     return h;
 }
@@ -87,10 +87,10 @@ snakehead::Int index_signature(snakehead::list<snakehead::Int> idx)
     static constexpr snakehead::Function fn_{"index_signature", "sort_listsort.py", 33};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    snakehead::Int h = 0;
+    std::int64_t h = 0;
     for (snakehead::Int i : idx) {
         SNK_SAFEPOINT(35);
-        h = (h * 131 + i + 1) % 1000000007;
+        h = ((h * 131 + i + 1) % 1000000007).value();
     }
     return h;
 }
@@ -107,9 +107,30 @@ snakehead::list<double> make(snakehead::str kind, snakehead::Int n, snakehead::I
     double nan = snakehead::parse_float("nan");
     SNK_CHECK(42);
     snakehead::list<double> out_;
-    for (std::int64_t i = 0; i < n; ) {
+    // L44: for i in range(n):
+    //          r = rng.next()
+    //          if kind == "random":
+    //              out.append(float(r % 100000))
+    //          elif kind == "dups":
+    //              out.append(float(r % 8))
+    //          elif kind == "sorted":
+    //              out.append(float(i))
+    //          elif kind == "reversed":
+    //              out.append(float(n - i))
+    //          elif kind == "sawtooth":
+    //              out.append(float(i % 23))
+    //          elif kind == "nan":
+    //              out.append(nan if r % 9 == 0 else float(r % 1000))
+    //          else:  # nan_dups
+    //              out.append(nan if r % 3 == 0 else float(r % 4))
+    snakehead::Int i_from_1 = snakehead::Int(0);
+    snakehead::Int i_to_1 = n;
+    std::int64_t i_a_1 = 0;
+    std::int64_t i_b_1 = 0;
+    snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr);
+    for (std::int64_t i = i_a_1; i < i_b_1; ) {
         SNK_SAFEPOINT(44);
-        const std::int64_t i_end_1 = snakehead::range_block_end(i, n.value(), 1);
+        const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
         for (; i < i_end_1; i++) {
             snakehead::Int r = rng->next();
             SNK_CHECK(45);
@@ -398,10 +419,17 @@ void big_cases()
             SNK_CHECK(111);
             row.append(signature_2);
             snakehead::list<snakehead::Int> snk_h_comp_112_18;
-            for (std::int64_t snk_h_v_i_112_18 = 0; snk_h_v_i_112_18 < n; ) {
+            // L112: [i for i in range(n)]
+            snakehead::Int snk_h_v_i_112_18_from_1 = snakehead::Int(0);
+            snakehead::Int snk_h_v_i_112_18_to_1 = n;
+            std::int64_t snk_h_v_i_112_18_a_1 = 0;
+            std::int64_t snk_h_v_i_112_18_b_1 = 0;
+            snakehead::range_bounds(snk_h_v_i_112_18_from_1, snk_h_v_i_112_18_to_1, 1,
+                                    snk_h_v_i_112_18_a_1, snk_h_v_i_112_18_b_1, nullptr);
+            for (std::int64_t snk_h_v_i_112_18 = snk_h_v_i_112_18_a_1; snk_h_v_i_112_18 < snk_h_v_i_112_18_b_1; ) {
                 SNK_SAFEPOINT(112);
                 const std::int64_t snk_h_v_i_112_18_end_1 = snakehead::range_block_end(snk_h_v_i_112_18,
-                                                                                       n.value(),
+                                                                                       snk_h_v_i_112_18_b_1,
                                                                                        1);
                 for (; snk_h_v_i_112_18 < snk_h_v_i_112_18_end_1; snk_h_v_i_112_18++) {
                     snk_h_comp_112_18.append(snk_h_v_i_112_18);
@@ -415,10 +443,17 @@ void big_cases()
             SNK_CHECK(114);
             row.append(index_signature_1);
             snakehead::list<snakehead::Int> snk_h_comp_115_18;
-            for (std::int64_t snk_h_v_i_115_18 = 0; snk_h_v_i_115_18 < n; ) {
+            // L115: [i for i in range(n)]
+            snakehead::Int snk_h_v_i_115_18_from_1 = snakehead::Int(0);
+            snakehead::Int snk_h_v_i_115_18_to_1 = n;
+            std::int64_t snk_h_v_i_115_18_a_1 = 0;
+            std::int64_t snk_h_v_i_115_18_b_1 = 0;
+            snakehead::range_bounds(snk_h_v_i_115_18_from_1, snk_h_v_i_115_18_to_1, 1,
+                                    snk_h_v_i_115_18_a_1, snk_h_v_i_115_18_b_1, nullptr);
+            for (std::int64_t snk_h_v_i_115_18 = snk_h_v_i_115_18_a_1; snk_h_v_i_115_18 < snk_h_v_i_115_18_b_1; ) {
                 SNK_SAFEPOINT(115);
                 const std::int64_t snk_h_v_i_115_18_end_1 = snakehead::range_block_end(snk_h_v_i_115_18,
-                                                                                       n.value(),
+                                                                                       snk_h_v_i_115_18_b_1,
                                                                                        1);
                 for (; snk_h_v_i_115_18 < snk_h_v_i_115_18_end_1; snk_h_v_i_115_18++) {
                     snk_h_comp_115_18.append(snk_h_v_i_115_18);
@@ -494,7 +529,7 @@ void heapq_cases()
     snakehead::print(nsmallest_5, nlargest_4, nsmallest_6);
     Lcg* g = snakehead::init(lcg_obj.make(), 11);
     SNK_CHECK(133);
-    snakehead::Int total = 0;
+    std::int64_t total = 0;
     for (std::int64_t _i_2 = 0; _i_2 < 2000; ) {
         SNK_SAFEPOINT(135);
         const std::int64_t _i_2_end_1 = snakehead::range_block_end(_i_2, 2000, 1);
@@ -503,11 +538,11 @@ void heapq_cases()
             // L136: size = 2 + g.next() % 90
             snakehead::Int next_1 = g->next();
             SNK_CHECK(136);
-            snakehead::Int size = 2 + next_1 % 90;
+            std::int64_t size = 2 + (next_1 % 90).value();
             snakehead::list<double> zs;
             for (std::int64_t _i_1 = 0; _i_1 < size; ) {
                 SNK_SAFEPOINT(138);
-                const std::int64_t _i_1_end_1 = snakehead::range_block_end(_i_1, size.value(), 1);
+                const std::int64_t _i_1_end_1 = snakehead::range_block_end(_i_1, size, 1);
                 for (; _i_1 < _i_1_end_1; _i_1++) {
                     _ = _i_1;
                     // L139: zs.append(float("nan") if g.next() % 10 == 0 else float(g.next() % 7))
@@ -529,7 +564,9 @@ void heapq_cases()
             // L140: n = 2 + g.next() % size
             snakehead::Int next_4 = g->next();
             SNK_CHECK(140);
-            snakehead::Int n = 2 + next_4 % size;
+            snakehead::Int mod_1{};
+            SNK_REQUIRE(snakehead::mod(next_4, size, mod_1), 140);
+            std::int64_t n = 2 + mod_1.value();
             // L141: small = signature(heapq.nsmallest(n, zs))
             snakehead::list<double> nsmallest_7 = ::snk::heapq::nsmallest<double>(n,
                                                                                   snakehead::iter_list(zs));
@@ -542,7 +579,7 @@ void heapq_cases()
             SNK_CHECK(142);
             snakehead::Int large = ::snk::sort_listsort::signature(nlargest_5);
             SNK_CHECK(142);
-            total = (total * 31 + small * 7 + large) % 1000000007;
+            total = ((total * 31 + small * 7 + large) % 1000000007).value();
         }
     }
     snakehead::print("heap paths", total);

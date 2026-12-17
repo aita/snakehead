@@ -1,8 +1,8 @@
 snakehead-sourcemap 1
 file composed_names.cppm composed_names.py
 0 41 main()
-94 16 class Foo:
-105 17 def gen(self) -> Iterator[int]:
+87 16 class Foo:
+98 17 def gen(self) -> Iterator[int]:
 file composed_names.impl.cpp composed_names.py
 0 41 main()
 45 18 yield 1

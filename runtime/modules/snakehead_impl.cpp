@@ -35,6 +35,11 @@ module;
 #include <unordered_set>
 #include <variant>
 #include <vector>
+// int.hpp's mode macro (big integers on by default; -DSNAKEHEAD_BIGINT=0 for --no-bigint), which
+// the sources below test and which the module does not carry across
+#ifndef SNAKEHEAD_BIGINT
+#define SNAKEHEAD_BIGINT 1
+#endif
 #if defined(_MSC_VER) && !defined(__clang__)
 #include <intrin.h>   // _ReturnAddress (macros and headers do not cross module boundaries)
 #endif
@@ -78,6 +83,7 @@ module;
 module snakehead;
 
 #define SNAKEHEAD_IN_MODULE
+#include "../src/bigint.cpp"
 #include "../src/builtins.cpp"
 #include "../src/bytes.cpp"
 #include "../src/core.cpp"

@@ -24,7 +24,7 @@ void B::init_(snakehead::Int n)
     SNK_ENTER();
     ::snk::tcheck_shapes::Shape::init_(n);
     SNK_CHECK(10);
-    this->n = n;
+    this->n = snakehead::shaded(n);
 }
 
 // L13: def text(self) -> str:

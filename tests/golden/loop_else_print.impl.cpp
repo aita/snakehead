@@ -25,7 +25,18 @@ snakehead::Int find(snakehead::list<snakehead::Int> xs, snakehead::Int x)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     bool snk_h_broke8_4 = false;
-    for (std::int64_t i = 0; i < snakehead::len(xs); i++) {
+    // L8: for i in range(len(xs)):
+    //         if xs[i] == x:
+    //             print("found at", i)
+    //             break
+    //     else:
+    //         return -1
+    snakehead::Int i_from_1 = snakehead::Int(0);
+    snakehead::Int i_to_1 = snakehead::len(xs);
+    std::int64_t i_a_1 = 0;
+    std::int64_t i_b_1 = 0;
+    snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr);
+    for (std::int64_t i = i_a_1; i < i_b_1; i++) {
         SNK_SAFEPOINT(8);
         if (xs.unchecked(i) == x) {
             snakehead::print("found at", i);

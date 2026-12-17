@@ -1,13 +1,13 @@
 [score.py]
-add: noraise; may allocate: line 13 appends to a list, which can allocate
+add: noraise; may allocate: line 12 makes an int that has no range (`SCORE` is a module variable), which may be a big int, which allocates
 rename: noraise; noalloc
 ticker: noraise; may allocate: line 21 is a generator, whose call allocates its frame
 counter: noraise; may allocate: line 29 makes a function value, which allocates
 Board.reset: noraise; may allocate: line 41 allocates a list
 $init: noraise; may allocate: line 5 allocates a list
-bump (line 29): noraise; noalloc
+bump (line 29): noraise; may allocate: line 31 makes an int that has no range (`TICKS` is a module variable), which may be a big int, which allocates
 [globals.py]
-double: noraise; noalloc
-main: noraise; may allocate: line 15 calls add, which appends to a list, which can allocate (line 13)
+double: noraise; may allocate: line 11 makes an int that has no range (`LOCAL` is a module variable), which may be a big int, which allocates
+main: noraise; may allocate: line 15 calls add, which makes an int that has no range (`SCORE` is a module variable), which may be a big int, which allocates (line 12)
 $init: noraise; may allocate: line 3 calls $init, which allocates a list (line 5)
 $start: noraise; may allocate: line 14 calls $init, which calls $init, which allocates a list (line 5)

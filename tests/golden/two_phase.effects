@@ -1,10 +1,10 @@
 BadSize.__init__: noraise; noalloc
 Grid.__init__: may raise BadSize, MemoryError; may allocate: line 20 allocates a list
-Grid.area: noraise; noalloc
+Grid.area: noraise; may allocate: line 23 makes an int that has no range (`self.w` is a field of plain int), which may be a big int, which allocates
 LabelledGrid.__init__: may raise BadSize, MemoryError; may allocate: line 28 allocates a str
 Shape.__init__: noraise; noalloc
 Square.__init__: noraise; may allocate: line 42 allocates a str
-Polygon.__init__: noraise; noalloc
+Polygon.__init__: noraise; may allocate: line 47 makes an int that has no range (`sides` is a parameter of plain int), which may be a big int, which allocates
 Range.__post_init__: may raise BadSize; noalloc
 make_grid: may raise BadSize, MemoryError; may allocate: line 62 calls Grid.__init__, which allocates a list (line 20)
 main: may raise BadSize, MemoryError, IndexError; may allocate: line 67 calls Grid.__init__, which allocates a list (line 20)

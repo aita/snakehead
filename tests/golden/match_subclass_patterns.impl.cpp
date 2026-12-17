@@ -42,7 +42,7 @@ void B::init_(snakehead::Int k)
     static constexpr snakehead::Function fn_{"__init__", "match_subclass_patterns.py", 13};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->k = k;
+    this->k = snakehead::shaded(k);
 }
 
 // L16: def name(self) -> str:
@@ -70,7 +70,7 @@ const snakehead::Descriptor B::descriptor{"B", &A::descriptor, &B::gc_type, "__m
 // (the __init__ @dataclass generates)
 void P::init_(snakehead::Int x)
 {
-    this->x = x;
+    this->x = snakehead::shaded(x);
 }
 
 void P::trace_fields(snakehead::Tracer& t) const
@@ -88,8 +88,8 @@ const snakehead::Descriptor P::descriptor{"P", nullptr, &P::gc_type, "__main__",
 // (the __init__ @dataclass generates)
 void Q::init_(snakehead::Int x, snakehead::Int y)
 {
-    this->x = x;
-    this->y = y;
+    this->x = snakehead::shaded(x);
+    this->y = snakehead::shaded(y);
 }
 
 void Q::trace_fields(snakehead::Tracer& t) const
@@ -108,7 +108,7 @@ const snakehead::Descriptor Q::descriptor{"Q", &P::descriptor, &Q::gc_type, "__m
 // (the __init__ @dataclass generates)
 void K::init_(snakehead::Int p, snakehead::str q)
 {
-    this->p = p;
+    this->p = snakehead::shaded(p);
     this->q = snakehead::shaded(q);
 }
 
@@ -133,10 +133,13 @@ snakehead::str n(std::variant<A*, snakehead::Int> v)
     SNK_ENTER();
     if (v.index() == 0 && snakehead::is<B>(*std::get_if<0>(&v))) {
         // L32: return "B " + str(v.k) + " " + v.name()
-        snakehead::str tmp_1 = "B " + snakehead::to_str(snakehead::narrowed_as<B,
-                                                        A>(*std::get_if<0>(&v), nullptr, "k", false)->k) + " ";
-        snakehead::str name_1 = snakehead::narrowed_as<B, A>(*std::get_if<0>(&v), nullptr, "name",
-                                                             false)->name();
+        A* value_1 = *std::get_if<0>(&v);
+        SNK_REQUIRE((snakehead::narrowed_ok<B, A>(value_1, nullptr, "k", false)), 32);
+        snakehead::str tmp_1 = "B " + snakehead::to_str(snakehead::narrowed_cast<B,
+                                                        A>(value_1)->k) + " ";
+        A* value_2 = *std::get_if<0>(&v);
+        SNK_REQUIRE((snakehead::narrowed_ok<B, A>(value_2, nullptr, "name", false)), 32);
+        snakehead::str name_1 = snakehead::narrowed_cast<B, A>(value_2)->name();
         SNK_CHECK(32);
         return tmp_1 + name_1;
     }
@@ -155,12 +158,20 @@ snakehead::str m(std::variant<A*, snakehead::Int> v)
     static constexpr snakehead::Function fn_{"m", "match_subclass_patterns.py", 38};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    if (v.index() == 0 && snakehead::is<B>(*std::get_if<0>(&v)) && snakehead::narrowed_as<B,
-        A>(*std::get_if<0>(&v), nullptr, "k", false)->k == 3) {
+    // L40: B(k=3):
+    bool and_1 = v.index() == 0 && snakehead::is<B>(*std::get_if<0>(&v));
+    if (and_1) {
+        A* value_1 = *std::get_if<0>(&v);
+        SNK_REQUIRE((snakehead::narrowed_ok<B, A>(value_1, nullptr, "k", false)), 40);
+        and_1 = snakehead::narrowed_cast<B, A>(value_1)->k == 3;
+    }
+    if (and_1) {
         return "B3";
     } else if (v.index() == 0 && snakehead::is<B>(*std::get_if<0>(&v))) {
-        return "B " + snakehead::to_str(snakehead::narrowed_as<B,
-                                        A>(*std::get_if<0>(&v), nullptr, "k", false)->k);
+        // L43: return "B " + str(v.k)
+        A* value_2 = *std::get_if<0>(&v);
+        SNK_REQUIRE((snakehead::narrowed_ok<B, A>(value_2, nullptr, "k", false)), 43);
+        return "B " + snakehead::to_str(snakehead::narrowed_cast<B, A>(value_2)->k);
     } else if (v.index() == 0) {
         return "A";
     } else {
@@ -176,9 +187,14 @@ snakehead::str q(std::variant<P*, snakehead::str> v)
     SNK_ENTER();
     snakehead::Int x;
     if (v.index() == 0 && snakehead::is<Q>(*std::get_if<0>(&v))) {
-        x = snakehead::narrowed_as<Q, P>(*std::get_if<0>(&v), nullptr, "x", false)->x;
-        snakehead::Int y = snakehead::narrowed_as<Q, P>(*std::get_if<0>(&v), nullptr, "y",
-                                                        false)->y;
+        // L52: x, y):
+        P* value_1 = *std::get_if<0>(&v);
+        SNK_REQUIRE((snakehead::narrowed_ok<Q, P>(value_1, nullptr, "x", false)), 52);
+        x = snakehead::narrowed_cast<Q, P>(value_1)->x;
+        // L52: y):
+        P* value_2 = *std::get_if<0>(&v);
+        SNK_REQUIRE((snakehead::narrowed_ok<Q, P>(value_2, nullptr, "y", false)), 52);
+        snakehead::Int y = snakehead::narrowed_cast<Q, P>(value_2)->y;
         return snakehead::format("Q", x, ",", y);
     } else if (v.index() == 0) {
         x = (*std::get_if<0>(&v))->x;

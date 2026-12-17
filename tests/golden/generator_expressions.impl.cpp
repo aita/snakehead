@@ -158,12 +158,14 @@ bool summer::snk_h_step(snakehead::Int& out)
             state = -1;
             return snakehead::raised_out(this);
         }
-        s = ::snk::generator_expressions::show(operand_1, sent_2, box->n);
+        // L46: s = show(box.n, (yield 2), box.n)
+        show_1 = ::snk::generator_expressions::show(operand_1, sent_2, box->n);
         if (snakehead::raised()) {
             snakehead::tb_here(&fn_, 46);
             state = -1;
             return snakehead::raised_out(this);
         }
+        s = show_1;
         snakehead::print(s);
         operand_2 = box->n;
         // L49: yield 3), 10]
@@ -231,7 +233,7 @@ bool summer::snk_h_step(snakehead::Int& out)
             return snakehead::raised_out(this);
         }
         current_1 += sent_6;
-        box->n = current_1;
+        box->n = snakehead::shaded(current_1);
         operand_3 = box->items;
         current_2 = operand_3[0];
         // L54: yield 7
@@ -250,7 +252,7 @@ bool summer::snk_h_step(snakehead::Int& out)
             return snakehead::raised_out(this);
         }
         current_2 += sent_7;
-        operand_3.store(0) = current_2;
+        operand_3.store(0) = snakehead::shaded(current_2);
         snakehead::print("box", box->n, box->items);
         // L57: yield 8)}"
         out = 8;
@@ -330,7 +332,14 @@ bool summer::snk_h_step(snakehead::Int& out)
             state = -1;
             return snakehead::raised_out(this);
         }
-        for (v = 0; v < sent_11; v++) {
+        // L68: for v in range((yield 11)):
+        //          print("v", v)
+        v_from_1 = snakehead::Int(0);
+        v_to_1 = sent_11;
+        v_a_1 = 0;
+        v_b_1 = 0;
+        snakehead::range_bounds(v_from_1, v_to_1, 1, v_a_1, v_b_1, nullptr);
+        for (v = v_a_1; v < v_b_1; v++) {
             if (!SNK_POLL()) {
                 state = -1;
                 return snakehead::raised_out(this);
@@ -410,6 +419,11 @@ void summer::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->sent_11);
     snakehead::trace(t, this->v);
     snakehead::trace(t, this->sent_12);
+    snakehead::trace(t, this->show_1);
+    snakehead::trace(t, this->v_from_1);
+    snakehead::trace(t, this->v_to_1);
+    snakehead::trace(t, this->v_a_1);
+    snakehead::trace(t, this->v_b_1);
 }
 
 const snakehead::GcType summer::gc_type{sizeof(summer), &snakehead::trace_object<summer>, nullptr,

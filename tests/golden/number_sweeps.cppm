@@ -43,6 +43,8 @@ void main();
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
+    snakehead::trace(snk_h_tracer, TOP);
+    snakehead::trace(snk_h_tracer, BOTTOM);
     snakehead::trace(snk_h_tracer, INTS);
     snakehead::trace(snk_h_tracer, DIVISORS);
     snakehead::trace(snk_h_tracer, FLOATS);

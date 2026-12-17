@@ -67,7 +67,7 @@ void FrameSummary::init_(snakehead::str filename, std::variant<snakehead::Int,
 {
     SNK_LIB_FRAME(void);
     this->filename = snakehead::shaded(filename);
-    this->lineno = lineno;
+    this->lineno = snakehead::shaded(lineno);
     this->name = snakehead::shaded(name);
     std::variant<snakehead::str, std::monostate> text = std::variant<snakehead::str, std::monostate>{std::in_place_index<1>};
     if (line.index() != 1) {
@@ -231,7 +231,7 @@ snakehead::list<snakehead::str> _format_frames(snakehead::list<FrameSummary*> fr
 {
     snakehead::list<snakehead::str> result;
     FrameSummary* last = nullptr;
-    snakehead::Int count = 0;
+    std::int64_t count = 0;
     for (FrameSummary* frame : frames) {
         if (last == nullptr || last->filename != frame->filename || last->lineno != frame->lineno || last->name != frame->name) {
             if (count > ::snk::traceback::RECURSIVE_CUTOFF_) {
@@ -331,8 +331,10 @@ snakehead::list<snakehead::str> _exception_only(snakehead::BaseException* exc)
     snakehead::try_(
         [&] {
             SNK_LIB_FRAME(void);
-            notes = snakehead::exception_notes(exc);
+            // L238: notes = exc.__notes__
+            snakehead::list<snakehead::str> tmp_1 = snakehead::exception_notes(exc);
             SNK_CHECK(238);
+            notes = tmp_1;
         },
         snakehead::quiet(snakehead::except<snakehead::AttributeError>([&](snakehead::AttributeError*) {
             notes = snakehead::list<snakehead::str>();
@@ -341,9 +343,9 @@ snakehead::list<snakehead::str> _exception_only(snakehead::BaseException* exc)
     for (snakehead::str note : notes) {
         // L242: for part in note.split("\n"):
         //           lines.append(part + "\n")
-        snakehead::list<snakehead::str> tmp_1 = note.split("\n");
+        snakehead::list<snakehead::str> tmp_2 = note.split("\n");
         SNK_CHECK(242);
-        for (snakehead::str part : tmp_1) {
+        for (snakehead::str part : tmp_2) {
             lines.append(part + "\n");
         }
     }
@@ -403,7 +405,7 @@ snakehead::list<snakehead::str> format_exception(snakehead::BaseException* exc,
         seen.append(e);
     }
     snakehead::list<snakehead::str> out_;
-    for (std::int64_t k = (snakehead::len(links) - 1).value(); k > -1; k--) {
+    for (std::int64_t k = snakehead::len(links).value() - 1; k > -1; k--) {
         snakehead::BaseException* exc_k = std::get<1>(links[k]);
         // L292: frames = _format_frames(extract_tb(exc_k.__traceback__, limit))
         snakehead::list<FrameSummary*> extract_tb_1 = ::snk::traceback::extract_tb(snakehead::exception_traceback_read(exc_k),

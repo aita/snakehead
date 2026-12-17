@@ -19,7 +19,7 @@ void Err::init_(snakehead::Int n)
     static constexpr snakehead::Function fn_{"__init__", "errno.py", 6};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->n = n;
+    this->n = snakehead::shaded(n);
 }
 
 void Err::trace_fields(snakehead::Tracer& t) const

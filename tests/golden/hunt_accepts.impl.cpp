@@ -128,8 +128,10 @@ snakehead::Int parse(snakehead::str s)
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            v = snakehead::parse_int(s);
+            // L51: v = int(s)
+            snakehead::Int tmp_1 = snakehead::parse_int(s);
             SNK_CHECK(51);
+            v = tmp_1;
         },
         snakehead::quiet(snakehead::except<snakehead::ValueError>([&](snakehead::ValueError*) {
             result = -1;
@@ -183,7 +185,7 @@ snakehead::list<snakehead::fn<snakehead::Int()>> makers()
         SNK_SAFEPOINT(60);
         const std::int64_t i_end_1 = snakehead::range_block_end(i, 3, 1);
         for (; i < i_end_1; i++) {
-            snakehead::Int get_i_default = i;
+            std::int64_t get_i_default = i;
             snakehead::fn<snakehead::Int(snakehead::Int)> get = get_closure_3{};
             // L63: fs.append(get)
             snakehead::fn<snakehead::Int(snakehead::Int)> snk_h_shorter_fn_63_18 = get;
@@ -246,7 +248,7 @@ void snk_h_top()
     SNK_ENTER();
     ::snk::hunt_accepts::late = snakehead::shaded(snakehead::list<snakehead::fn<snakehead::Int()>>());
     for (std::int64_t n_value = 0; n_value < 3; n_value++) {
-        ::snk::hunt_accepts::n = n_value;
+        ::snk::hunt_accepts::n = snakehead::shaded(n_value);
         ::snk::hunt_accepts::snk_h_set_n = true;
         ::snk::hunt_accepts::late.append(lambda_closure_0{});
     }

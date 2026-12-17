@@ -7,6 +7,8 @@
 // Classes other modules use and subclass; a relative import of a sibling module.
 #pragma once
 
+#include <cstdint>
+
 #include "snakehead/snakehead.hpp"
 #include "snakehead/check.hpp"
 #include "geometry.hpp"

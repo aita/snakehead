@@ -34,10 +34,17 @@ snakehead::Int count_below(snakehead::Int lo, snakehead::Int hi, snakehead::Int 
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Int c = 0;
-    for (std::int64_t i = lo.value(); i < hi; ) {
+    snakehead::Int i_from_1 = lo;
+    snakehead::Int i_to_1 = hi;
+    std::int64_t i_a_1 = 0;
+    std::int64_t i_b_1 = 0;
+    snakehead::Int i_base_1 = 0;
+    snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, &i_base_1);
+    for (std::int64_t i_i_1 = i_a_1; i_i_1 < i_b_1; ) {
         SNK_SAFEPOINT(18);
-        const std::int64_t i_end_1 = snakehead::range_block_end(i, hi.value(), 1);
-        for (; i < i_end_1; i++) {
+        const std::int64_t i_i_1_end_1 = snakehead::range_block_end(i_i_1, i_b_1, 1);
+        for (; i_i_1 < i_i_1_end_1; i_i_1++) {
+            snakehead::Int i = i_base_1 + snakehead::Int(i_i_1);
             if (i < n) {
                 c += 1;
             }
@@ -53,10 +60,17 @@ snakehead::Int count_range(snakehead::Int n)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Int c = 0;
-    for (std::int64_t i = (n - 3).value(); i < n; ) {
+    snakehead::Int i_from_1 = n - 3;
+    snakehead::Int i_to_1 = n;
+    std::int64_t i_a_1 = 0;
+    std::int64_t i_b_1 = 0;
+    snakehead::Int i_base_1 = 0;
+    snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, &i_base_1);
+    for (std::int64_t i_i_1 = i_a_1; i_i_1 < i_b_1; ) {
         SNK_SAFEPOINT(27);
-        const std::int64_t i_end_1 = snakehead::range_block_end(i, n.value(), 1);
-        for (; i < i_end_1; i++) {
+        const std::int64_t i_i_1_end_1 = snakehead::range_block_end(i_i_1, i_b_1, 1);
+        for (; i_i_1 < i_i_1_end_1; i_i_1++) {
+            snakehead::Int i = i_base_1 + snakehead::Int(i_i_1);
             if (i != std::int64_t{9007199254740993}) {
                 c += 1;
             }
@@ -142,15 +156,22 @@ void floats(snakehead::Int n, snakehead::Int m)
     static constexpr snakehead::Function fn_{"floats", "int_comparisons.py", 62};
     SNK_FRAME(void);
     SNK_ENTER();
+    // L63: print(m == float(n), m > float(n), float(n) < m, float(n) == n, m != 2.0**53)
+    double fpow_1{};
+    SNK_REQUIRE(snakehead::fpow(2.0, 53.0, fpow_1), 63);
     snakehead::print(m == snakehead::to_float(n), m > snakehead::to_float(n),
-                     snakehead::to_float(n) < m, snakehead::to_float(n) == n,
-                     m != snakehead::fpow(2.0, 53.0));
-    snakehead::print(m >= 9007199254740992.0, 9007199254740992.0 >= m,
-                     n == snakehead::fpow(2.0, 53.0), -m < -9007199254740992.0);
-    snakehead::Int big = std::int64_t{9223372036854775807};
-    snakehead::print(big == 9.223372036854775807e18, big < 9.223372036854775807e18, big > 9.2e18);
-    snakehead::print(snakehead::to_float(big) > big, big != snakehead::to_float(big),
-                     -big - 1 == -9.223372036854775808e18);
+                     snakehead::to_float(n) < m, snakehead::to_float(n) == n, m != fpow_1);
+    // L64: print(m >= 9007199254740992.0, 9007199254740992.0 >= m, n == 2.0**53, -m < -9007199254740992.0)
+    double fpow_2{};
+    SNK_REQUIRE(snakehead::fpow(2.0, 53.0, fpow_2), 64);
+    snakehead::print(m >= 9007199254740992.0, 9007199254740992.0 >= m, n == fpow_2,
+                     -m < -9007199254740992.0);
+    std::int64_t big = std::int64_t{9223372036854775807};
+    snakehead::print(snakehead::Int(big) == 9.223372036854775807e18,
+                     snakehead::Int(big) < 9.223372036854775807e18, snakehead::Int(big) > 9.2e18);
+    snakehead::print(static_cast<double>(big) > snakehead::Int(big),
+                     snakehead::Int(big) != static_cast<double>(big),
+                     snakehead::Int(-big - 1) == -9.223372036854775808e18);
 }
 
 // L70: def fixed(top: int) -> None:
@@ -185,7 +206,7 @@ void main()
     static constexpr snakehead::Function fn_{"main", "int_comparisons.py", 80};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::Int n = std::int64_t{9007199254740992};
+    std::int64_t n = std::int64_t{9007199254740992};
     // L82: print(same(n), same(n + 1), count_below(n - 2, n + 4, n + 1), count_range(n + 2))
     bool same_1 = ::snk::int_comparisons::same(n);
     SNK_CHECK(82);
@@ -200,7 +221,7 @@ void main()
     SNK_CHECK(83);
     ::snk::int_comparisons::literals(n + 2);
     SNK_CHECK(84);
-    snakehead::Int top = std::int64_t{9223372036854775807};
+    std::int64_t top = std::int64_t{9223372036854775807};
     ::snk::int_comparisons::limits(top, -top - 1);
     SNK_CHECK(86);
     ::snk::int_comparisons::negatives(-n);

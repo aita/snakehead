@@ -16,7 +16,7 @@ void Square::init_(snakehead::Int side)
     static constexpr snakehead::Function fn_{"__init__", "shapes_b.py", 10};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->side = side;
+    this->side = snakehead::shaded(side);
 }
 
 // L13: def area(self) -> int:

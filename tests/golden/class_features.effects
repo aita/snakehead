@@ -1,9 +1,9 @@
 Item.__post_init__: noraise; may allocate: line 15 allocates a str
 Key.__init__: noraise; noalloc
 Key.__eq__: noraise; noalloc
-Key.__hash__: noraise; noalloc
-Point.__eq__: noraise; noalloc
-Point.__hash__: noraise; noalloc
-Money.__str__: noraise; may allocate: line 60 allocates a str
+Key.__hash__: noraise; may allocate: line 38 makes an int that has no range (`self.a` is a field of plain int), which may be a big int, which allocates
+Point.__eq__: noraise; may allocate: line 49 makes an int that has no range (`self.x` is a field of plain int), which may be a big int, which allocates
+Point.__hash__: noraise; may allocate: line 52 makes an int that has no range (`self.x` is a field of plain int), which may be a big int, which allocates
+Money.__str__: noraise; may allocate: line 60 makes an int that has no range (`self.cents` is a field of plain int), which may be a big int, which allocates
 Money.__repr__: noraise; may allocate: line 63 allocates a str
 main: may raise ValueError, KeyError; may allocate: line 67 allocates a list

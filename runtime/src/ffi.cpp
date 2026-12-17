@@ -220,6 +220,12 @@ void negative_unsigned()
     snakehead_host_fault("OverflowError", text, sizeof text - 1);
 }
 
+void too_big()
+{
+    static const char text[] = "int too big to convert";
+    snakehead_host_fault("OverflowError", text, sizeof text - 1);
+}
+
 void result_overflow()
 {
     static const char text[] = "a C result past 2**63 - 1 does not fit in an int (ints past 64 bits:)";

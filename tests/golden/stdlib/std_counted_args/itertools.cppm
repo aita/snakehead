@@ -32,6 +32,7 @@
 // loops.
 module;
 
+#include <cstdint>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -105,6 +106,8 @@ struct _islice final : snakehead::Generator<T, snakehead::NoneType, snakehead::N
     bool skipped;
     snakehead::list<T> found;
     snakehead::Int old;
+    bool _advance_1;
+    snakehead::list<T> _take_1;
 
     _islice(snakehead::Iterator<T>* it, snakehead::Int start, snakehead::Int stop,
             snakehead::Int step);
@@ -143,11 +146,13 @@ template <class T> bool _islice<T>::snk_h_step(T& out)
         at = start;
         while (true) {
             while (taken < at) {
-                skipped = ::snk::itertools::_advance<T>(it);
+                // L341: skipped = _advance(it)
+                _advance_1 = ::snk::itertools::_advance<T>(it);
                 if (snakehead::raised()) {
                     state = -1;
                     return snakehead::raised_out(this);
                 }
+                skipped = _advance_1;
                 if (!skipped) {
                     state = -1;
                     return false;
@@ -158,11 +163,13 @@ template <class T> bool _islice<T>::snk_h_step(T& out)
                 state = -1;
                 return false;
             }
-            found = ::snk::itertools::_take<T>(it);
+            // L347: found = _take(it)
+            _take_1 = ::snk::itertools::_take<T>(it);
             if (snakehead::raised()) {
                 state = -1;
                 return snakehead::raised_out(this);
             }
+            found = _take_1;
             if (snakehead::len(found) == 0) {
                 state = -1;
                 return false;
@@ -217,6 +224,8 @@ template <class T> void _islice<T>::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->skipped);
     snakehead::trace(t, this->found);
     snakehead::trace(t, this->old);
+    snakehead::trace(t, this->_advance_1);
+    snakehead::trace(t, this->_take_1);
 }
 
 template <class T> const snakehead::GcType _islice<T>::gc_type{sizeof(_islice<T>),
@@ -247,7 +256,7 @@ template <class T> snakehead::Iterator<T>* islice(snakehead::Iterator<T>* iterab
                                                   std::monostate>> args)
 {
     SNK_LIB_FRAME(snakehead::Iterator<T>*);
-    snakehead::Int count = snakehead::len(args);
+    std::int64_t count = snakehead::len(args).value();
     if (count < 1) {
         // L315: raise TypeError(f"islice expected at least 2 arguments, got {count + 1}")
         SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::format("islice expected at least 2 arguments, got ", count + 1))),

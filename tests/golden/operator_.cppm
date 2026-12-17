@@ -19,6 +19,7 @@
 // Changes: none.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module operator_;
@@ -94,21 +95,33 @@ template <class T> T mul(T a, T b)
 // Same as a / b.
 template <class T> double truediv(T a, T b)
 {
-    return snakehead::param_truediv(a, b);
+    SNK_LIB_FRAME(double);
+    // L73: return a / b
+    double param_truediv_1{};
+    SNK_REQUIRE(snakehead::param_truediv(a, b, param_truediv_1), 73);
+    return param_truediv_1;
 }
 
 // L76: def floordiv[T: (int, float)](a: T, b: T, /) -> T:
 // Same as a // b.
 template <class T> T floordiv(T a, T b)
 {
-    return snakehead::floordiv(a, b);
+    SNK_LIB_FRAME(T);
+    // L78: return a // b
+    T floordiv_1{};
+    SNK_REQUIRE(snakehead::floordiv(a, b, floordiv_1), 78);
+    return floordiv_1;
 }
 
 // L81: def mod[T: (int, float)](a: T, b: T, /) -> T:
 // Same as a % b.
 template <class T> T mod(T a, T b)
 {
-    return snakehead::mod(a, b);
+    SNK_LIB_FRAME(T);
+    // L83: return a % b
+    T mod_1{};
+    SNK_REQUIRE(snakehead::mod(a, b, mod_1), 83);
+    return mod_1;
 }
 
 // L86: def neg[T: (int, float)](a: T, /) -> T:
@@ -190,7 +203,7 @@ template <class T> bool contains(snakehead::list<T> a, T b)
 // Return the number of items in a which are, or which equal, b.
 template <class T> snakehead::Int countOf(snakehead::list<T> a, T b)
 {
-    snakehead::Int n = 0;
+    std::int64_t n = 0;
     for (T x : a) {
         if (x == b) {
             n += 1;
@@ -204,7 +217,7 @@ template <class T> snakehead::Int countOf(snakehead::list<T> a, T b)
 template <class T> snakehead::Int indexOf(snakehead::list<T> a, T b)
 {
     SNK_LIB_FRAME(snakehead::Int);
-    snakehead::Int i = 0;
+    std::int64_t i = 0;
     for (T x : a) {
         if (x == b) {
             return i;

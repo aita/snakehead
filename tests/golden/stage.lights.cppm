@@ -15,6 +15,12 @@ export namespace snk::stage::lights {
 
 inline snakehead::Int BRIGHT{};
 
+// The module variables that hold references: roots of the collector.
+inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+{
+    snakehead::trace(snk_h_tracer, BRIGHT);
+}
+
 // stage/lights.py's top, which the initialisation runs.
 void snk_h_top();
 

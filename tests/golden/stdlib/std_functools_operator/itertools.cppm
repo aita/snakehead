@@ -67,6 +67,7 @@ struct accumulate final : snakehead::Generator<T, snakehead::NoneType, snakehead
     T total;
     snakehead::list<T> first;
     T element;
+    snakehead::list<T> _take_1;
     T value_1;
     T result_1;
     snakehead::Iterator<T>* generator_1 = nullptr;
@@ -154,11 +155,13 @@ template <class T> bool accumulate<T>::snk_h_step(T& out)
         if (initial.index() != 1) {
             total = *std::get_if<0>(&initial);
         } else {
-            first = ::snk::itertools::_take<T>(it);
+            // L98: first = _take(it)
+            _take_1 = ::snk::itertools::_take<T>(it);
             if (snakehead::raised()) {
                 state = -1;
                 return snakehead::raised_out(this);
             }
+            first = _take_1;
             if (snakehead::len(first) == 0) {
                 state = -1;
                 return false;
@@ -224,6 +227,7 @@ template <class T> void accumulate<T>::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->total);
     snakehead::trace(t, this->first);
     snakehead::trace(t, this->element);
+    snakehead::trace(t, this->_take_1);
     snakehead::trace(t, this->value_1);
     snakehead::trace(t, this->result_1);
     snakehead::trace(t, this->generator_1);

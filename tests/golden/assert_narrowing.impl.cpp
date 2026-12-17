@@ -23,7 +23,7 @@ snakehead::Int f(std::variant<snakehead::Int, std::monostate> x)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     if (!(x.index() != 1)) {
-        snakehead::fault(snakehead::FaultKind::AssertionError, snakehead::assertion_text(5));
+        snakehead::raise_kind(snakehead::FaultKind::AssertionError, "");
         SNK_CHECK(5);
     }
     return *std::get_if<0>(&x) + 1;
@@ -36,7 +36,7 @@ snakehead::str g(std::variant<snakehead::Int, snakehead::str> v)
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     if (!(v.index() == 1)) {
-        snakehead::fault(snakehead::FaultKind::AssertionError, snakehead::assertion_text(10));
+        snakehead::raise_kind(snakehead::FaultKind::AssertionError, "");
         SNK_CHECK(10);
     }
     return (*std::get_if<1>(&v)).upper();

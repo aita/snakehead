@@ -24,7 +24,7 @@ void CLOCK_REALTIME_::init_(snakehead::Int EPERM_)
     static constexpr snakehead::Function fn_{"__init__", "c_macro_names.py", 22};
     SNK_FRAME(void);
     SNK_ENTER();
-    EACCES_ = EPERM_ + 1;
+    EACCES_ = snakehead::shaded(EPERM_ + 1);
     M_E_ = 2.71;
 }
 
@@ -145,8 +145,8 @@ void main()
     snk_u_PATH_MAX_* path_max_1 = snakehead::init(path_max_obj.make());
     SNK_CHECK(45);
     snakehead::print(snk_u_2, path_max_1->LC_ALL_);
-    snakehead::Int snk_u_Zuenviron = 1;
-    snakehead::Int snk_u_Zudoserrno = snk_u_Zuenviron + 1;
+    std::int64_t snk_u_Zuenviron = 1;
+    std::int64_t snk_u_Zudoserrno = snk_u_Zuenviron + 1;
     snakehead::print(snk_u_Zuenviron, snk_u_Zudoserrno);
     snakehead::list<snakehead::Int> STDIN_FILENO_{::snk::c_macro_names::EINVAL_,
                                                   ::snk::c_macro_names::SEEK_SET_};
@@ -179,6 +179,11 @@ void snk_h_init()
         return;
     }
     snk_h_done = true;
+    static bool snk_h_rooted = false;
+    if (!snk_h_rooted) {
+        snk_h_rooted = true;
+        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    }
     snk_h_top();
     if (snakehead::raised()) {
         snk_h_done = false;

@@ -3,15 +3,15 @@ nsmallest: may raise ValueError, IndexError; may allocate: line 101 allocates a 
 nlargest: may raise ValueError, IndexError; may allocate: line 136 allocates a list
 _sorted_entries: may raise IndexError, ValueError; may allocate: line 165 allocates a list
 _merge_before: may raise IndexError; noalloc
-_merge_siftdown: may raise IndexError; noalloc
-_merge_siftup: may raise IndexError; noalloc
+_merge_siftdown: may raise IndexError; may allocate: line 362 makes an int that has no range (`pos` is a parameter of plain int), which may be a big int, which allocates
+_merge_siftup: may raise IndexError; may allocate: line 376 makes an int that has no range (`pos` is a parameter of plain int), which may be a big int, which allocates
 lambda (line 165): may raise IndexError; noalloc
 lambda (line 170): may raise IndexError; noalloc
 [sort_listsort.py]
 Lcg.__init__: noraise; noalloc
-Lcg.next: noraise; noalloc
-signature: may raise ValueError, OverflowError; noalloc
-index_signature: noraise; noalloc
+Lcg.next: noraise; may allocate: line 20 makes an int that has no range (`self.state` is a field of plain int), which may be a big int, which allocates
+signature: may raise ValueError, OverflowError; may allocate: line 28 makes an int that has no range (`int(x)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+index_signature: noraise; may allocate: line 36 makes an int that has no range (`i` is an element of plain int), which may be a big int, which allocates
 make: may raise ValueError; may allocate: line 43 allocates a list
 small_cases: may raise ValueError, IndexError; may allocate: line 68 allocates a list
 big_cases: may raise ValueError, OverflowError, IndexError; may allocate: line 104 allocates a list

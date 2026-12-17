@@ -1,12 +1,12 @@
 pairs: noraise; noalloc
 nested: noraise; may allocate: line 49 makes a function value, which allocates
-params: noraise; noalloc
+params: noraise; may allocate: line 56 makes an int that has no range (`__a` is a parameter of plain int), which may be a big int, which allocates
 _Foo: noraise; noalloc
 Foo_: noraise; noalloc
 escapes: noraise; noalloc
-_Shape._area: noraise; noalloc
+_Shape._area: noraise; may allocate: line 88 makes an int that has no range (`self._side` is a field of plain int), which may be a big int, which allocates
 _Shape._corners: noraise; may allocate: line 90 creates a generator, which allocates its frame
 classes: may raise ValueError; may allocate: line 101 allocates a _Shape object (it escapes: passed to _Shape._corners, which keeps it at line 102)
 main: may raise ValueError; may allocate: line 108 calls nested, which makes a function value, which allocates (line 49)
 _Shape__corners: noraise; may allocate: line 90 is a generator, whose call allocates its frame
-inner (line 49): noraise; noalloc
+inner (line 49): noraise; may allocate: line 50 makes an int that has no range (`__n` is a local of the enclosing function), which may be a big int, which allocates

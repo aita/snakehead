@@ -29,9 +29,9 @@ file arcade.rules.impl.cpp arcade/rules.py
 35 20 col += 1
 37 22 row += 1
 39 23 b.put(row % arcade.SIZE, col % arcade.SIZE, step)
-41 24 step += 1
-44 25 return b.score()
-f 25 47 14 walk
+42 24 step += 1
+45 25 return b.score()
+f 25 48 14 walk
 file arcade.snk_u_main.cppm arcade/__main__.py
 0 17 main()
 file arcade.snk_u_main.impl.cpp arcade/__main__.py

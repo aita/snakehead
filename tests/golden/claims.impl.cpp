@@ -6,7 +6,9 @@
 //
 // The claims @noalloc and @noraise (SPEC.md 4.5), and typing's @final and @override.
 // @noalloc code allocates nothing on the paths that do not raise: an operation that
-// raises is allowed, and the last call indexes past the end of a list (IndexError).
+// raises is allowed, and the last call indexes past the end of a list (IndexError). An int
+// operation is allowed where its range is inside the small range (docs/design/integers.md 2.7):
+// a plain int's sum may be a big int, which allocates.
 // @noraise code lets no exception out but RecursionError: what may raise is caught.
 module;
 
@@ -19,20 +21,20 @@ import snakehead;
 
 namespace snk::claims {
 
-// L16: def __add__(self, other: "Vec") -> "Vec":
+// L18: def __add__(self, other: "Vec") -> "Vec":
 Vec Vec::operator+(const Vec& other) const
 {
-    static constexpr snakehead::Function fn_{"__add__", "claims.py", 16};
+    static constexpr snakehead::Function fn_{"__add__", "claims.py", 18};
     SNK_FRAME(Vec);
     snakehead::runtime_called snk_onward_;
     SNK_ENTER();
     return {x + other.x, y + other.y};
 }
 
-// L19: def scaled(self, k: float) -> "Vec":
+// L21: def scaled(self, k: float) -> "Vec":
 Vec Vec::scaled(double k) const
 {
-    static constexpr snakehead::Function fn_{"scaled", "claims.py", 19};
+    static constexpr snakehead::Function fn_{"scaled", "claims.py", 21};
     SNK_FRAME(Vec);
     SNK_ENTER();
     return {x * k, y * k};
@@ -47,10 +49,10 @@ const snakehead::Descriptor Vec::descriptor{"Vec", nullptr, nullptr, "__main__",
                                             snakehead::type_id("__main__", "Vec"),
                                             snakehead::Kind::Value};
 
-// L24: def __init__(self, pos: Vec, vel: Vec) -> None:
+// L26: def __init__(self, pos: Vec, vel: Vec) -> None:
 void Body::init_(const Vec& pos, const Vec& vel)
 {
-    static constexpr snakehead::Function fn_{"__init__", "claims.py", 24};
+    static constexpr snakehead::Function fn_{"__init__", "claims.py", 26};
     SNK_FRAME(void);
     SNK_ENTER();
     this->pos = pos;
@@ -58,35 +60,38 @@ void Body::init_(const Vec& pos, const Vec& vel)
     steps = 0;
 }
 
-// L29: @noalloc
-// L30: @noraise
-// L31: def step(self, dt: float) -> None:
+// L31: @noalloc
+// L32: @noraise
+// L33: def step(self, dt: float) -> None:
 void Body::step(double dt)
 {
-    static constexpr snakehead::Function fn_{"step", "claims.py", 31};
+    static constexpr snakehead::Function fn_{"step", "claims.py", 33};
     SNK_FRAME(void);
     SNK_ENTER();
-    // L32: self.pos = self.pos + self.vel.scaled(dt)
+    // L34: self.pos = self.pos + self.vel.scaled(dt)
     Vec tmp_1 = pos;
     Vec scaled_1 = vel.scaled(dt);
-    SNK_CHECK(32);
+    SNK_CHECK(34);
     pos = tmp_1 + scaled_1;
-    steps += 1;
+    snakehead::Int n = steps;
+    if (0 <= n && n < 1000000) {
+        steps = snakehead::shaded(n.value() + 1);
+    }
 }
 
-// L36: def speed(self) -> float:
+// L40: def speed(self) -> float:
 double Body::speed()
 {
-    static constexpr snakehead::Function fn_{"speed", "claims.py", 36};
+    static constexpr snakehead::Function fn_{"speed", "claims.py", 40};
     SNK_FRAME(double);
     SNK_ENTER();
     return snakehead::abs(vel.x) + snakehead::abs(vel.y);
 }
 
-// L39: def label(self) -> str:
+// L43: def label(self) -> str:
 snakehead::str Body::label()
 {
-    static constexpr snakehead::Function fn_{"label", "claims.py", 39};
+    static constexpr snakehead::Function fn_{"label", "claims.py", 43};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     return "body";
@@ -106,10 +111,10 @@ const snakehead::Descriptor Body::descriptor{"Body", nullptr, &Body::gc_type, "_
                                              snakehead::Kind::Class, 0,
                                              snakehead::object_offset_of<Body>};
 
-// L46: def label(self) -> str:
+// L50: def label(self) -> str:
 snakehead::str Rock::label()
 {
-    static constexpr snakehead::Function fn_{"label", "claims.py", 46};
+    static constexpr snakehead::Function fn_{"label", "claims.py", 50};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     return "rock";
@@ -128,12 +133,12 @@ const snakehead::Descriptor Rock::descriptor{"Rock", &Body::descriptor, &Rock::g
                                              snakehead::object_offset_of<Rock>, 1,
                                              snakehead::ancestors<Body>};
 
-// L50: @noraise
-// L51: @noalloc
-// L52: def clamp(v: float, lo: float, hi: float) -> float:
+// L54: @noraise
+// L55: @noalloc
+// L56: def clamp(v: float, lo: float, hi: float) -> float:
 double clamp(double v, double lo, double hi)
 {
-    static constexpr snakehead::Function fn_{"clamp", "claims.py", 52};
+    static constexpr snakehead::Function fn_{"clamp", "claims.py", 56};
     SNK_FRAME(double);
     SNK_ENTER();
     if (v < lo) {
@@ -145,72 +150,78 @@ double clamp(double v, double lo, double hi)
     return v;
 }
 
-// L60: @noalloc
-// L61: def total(xs: list[int], n: int) -> int:
-snakehead::Int total(snakehead::list<snakehead::Int> xs, snakehead::Int n)
+// L64: @noalloc
+// L65: def peak(xs: list[int], n: int) -> int:
+snakehead::Int peak(snakehead::list<snakehead::Int> xs, snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"total", "claims.py", 61};
+    static constexpr snakehead::Function fn_{"peak", "claims.py", 65};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Int s = 0;
-    for (std::int64_t i = 0; i < n; ) {
-        SNK_SAFEPOINT(63);
-        const std::int64_t i_end_1 = snakehead::range_block_end(i, n.value(), 1);
+    // L67: for i in range(n):
+    //          s = max(s, xs[i])
+    snakehead::Int i_from_1 = snakehead::Int(0);
+    snakehead::Int i_to_1 = n;
+    std::int64_t i_a_1 = 0;
+    std::int64_t i_b_1 = 0;
+    snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr);
+    for (std::int64_t i = i_a_1; i < i_b_1; ) {
+        SNK_SAFEPOINT(67);
+        const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
         for (; i < i_end_1; i++) {
-            s += xs[i];
+            s = snakehead::max_of<snakehead::Int>(s, xs[i]);
         }
     }
     return s;
 }
 
-// L68: @noalloc
-// L69: @noraise
-// L70: def fib(n: int) -> int:
+// L72: @noraise
+// L73: def fib(n: int) -> int:
 snakehead::Int fib(snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"fib", "claims.py", 70};
+    static constexpr snakehead::Function fn_{"fib", "claims.py", 73};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER_POLL();
     if (n < 2) {
         return n;
     }
-    // L73: return fib(n - 1) + fib(n - 2)
+    // L76: return fib(n - 1) + fib(n - 2)
     snakehead::Int fib_1 = ::snk::claims::fib(n - 1);
-    SNK_CHECK(73);
+    SNK_CHECK(76);
     snakehead::Int fib_2 = ::snk::claims::fib(n - 2);
-    SNK_CHECK(73);
+    SNK_CHECK(76);
     return fib_1 + fib_2;
 }
 
-// L76: @noalloc
-// L77: def count_in(d: dict[str, int], keys: list[str]) -> int:
+// L79: @noalloc
+// L80: def count_in(d: dict[str, int], keys: list[str]) -> int:
 snakehead::Int count_in(snakehead::dict<snakehead::str, snakehead::Int> d,
                         snakehead::list<snakehead::str> keys)
 {
-    static constexpr snakehead::Function fn_{"count_in", "claims.py", 77};
+    static constexpr snakehead::Function fn_{"count_in", "claims.py", 80};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    snakehead::Int found = 0;
+    std::int64_t found = 0;
     for (snakehead::str k : keys) {
-        SNK_SAFEPOINT(79);
-        if (d.contains(k)) {
-            found += d[k];
+        SNK_SAFEPOINT(82);
+        if (d.contains(k) && d[k] > 0) {
+            found += 1;
         }
     }
     return found;
 }
 
-// L86: @noraise
-// L87: def count_safe(d: dict[str, int], keys: list[str]) -> int:
+// L89: @noraise
+// L90: def count_safe(d: dict[str, int], keys: list[str]) -> int:
 snakehead::Int count_safe(snakehead::dict<snakehead::str, snakehead::Int> d,
                           snakehead::list<snakehead::str> keys)
 {
-    static constexpr snakehead::Function fn_{"count_safe", "claims.py", 87};
+    static constexpr snakehead::Function fn_{"count_safe", "claims.py", 90};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Int found = 0;
     for (snakehead::str k : keys) {
-        SNK_SAFEPOINT(89);
+        SNK_SAFEPOINT(92);
         snakehead::try_(
             [&] {
                 found += d[k];
@@ -222,21 +233,21 @@ snakehead::Int count_safe(snakehead::dict<snakehead::str, snakehead::Int> d,
     return found;
 }
 
-// L97: @noraise
-// L98: def at(xs: list[int], i: int) -> int:
+// L100: @noraise
+// L101: def at(xs: list[int], i: int) -> int:
 snakehead::Int at(snakehead::list<snakehead::Int> xs, snakehead::Int i)
 {
-    static constexpr snakehead::Function fn_{"at", "claims.py", 98};
+    static constexpr snakehead::Function fn_{"at", "claims.py", 101};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Int result = 0;
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            // L100: return total(xs, i)
-            snakehead::Int total_1 = ::snk::claims::total(xs, i);
-            SNK_CHECK(100);
-            result = total_1;
+            // L103: return peak(xs, i)
+            snakehead::Int peak_1 = ::snk::claims::peak(xs, i);
+            SNK_CHECK(103);
+            result = peak_1;
         },
         snakehead::quiet(snakehead::except<snakehead::IndexError>([&](snakehead::IndexError*) {
             result = -1;
@@ -245,74 +256,74 @@ snakehead::Int at(snakehead::list<snakehead::Int> xs, snakehead::Int i)
     return result;
 }
 
-// L105: def main() -> None:
+// L108: def main() -> None:
 void main()
 {
-    static constexpr snakehead::Function fn_{"main", "claims.py", 105};
+    static constexpr snakehead::Function fn_{"main", "claims.py", 108};
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::stack<Body> body_obj;
     snakehead::stack<Rock> rock_obj;
     Body* b = snakehead::init(body_obj.make(), Vec{0.0, 0.0}, Vec{1.5, -0.5});
-    SNK_CHECK(106);
+    SNK_CHECK(109);
     for (std::int64_t _ = 0; _ < 4; ) {
-        SNK_SAFEPOINT(107);
+        SNK_SAFEPOINT(110);
         const std::int64_t _end_1 = snakehead::range_block_end(_, 4, 1);
         for (; _ < _end_1; _++) {
             b->step(0.25);
-            SNK_CHECK(108);
+            SNK_CHECK(111);
         }
     }
     snakehead::print(b->pos.x, b->pos.y, b->steps);
-    // L110: print(clamp(3.5, 0.0, 1.0), clamp(-2.0, 0.0, 1.0), clamp(0.25, 0.0, 1.0))
+    // L113: print(clamp(3.5, 0.0, 1.0), clamp(-2.0, 0.0, 1.0), clamp(0.25, 0.0, 1.0))
     double clamp_1 = ::snk::claims::clamp(3.5, 0.0, 1.0);
-    SNK_CHECK(110);
+    SNK_CHECK(113);
     double clamp_2 = ::snk::claims::clamp(-2.0, 0.0, 1.0);
-    SNK_CHECK(110);
+    SNK_CHECK(113);
     double clamp_3 = ::snk::claims::clamp(0.25, 0.0, 1.0);
-    SNK_CHECK(110);
+    SNK_CHECK(113);
     snakehead::print(clamp_1, clamp_2, clamp_3);
-    // L111: print(fib(20))
+    // L114: print(fib(20))
     snakehead::Int fib_1 = ::snk::claims::fib(20);
-    SNK_CHECK(111);
+    SNK_CHECK(114);
     snakehead::print(fib_1);
-    // L112: print(count_in({"a": 1, "b": 2}, ["a", "c", "b", "b"]))
+    // L115: print(count_in({"a": 1, "b": 2}, ["a", "c", "b", "b"]))
     snakehead::Int count_in_1 = ::snk::claims::count_in(snakehead::dict<snakehead::str,
                                                         snakehead::Int>{{"a", 1}, {"b", 2}},
                                                         snakehead::list<snakehead::str>{"a", "c", "b", "b"});
-    SNK_CHECK(112);
+    SNK_CHECK(115);
     snakehead::print(count_in_1);
-    // L113: print(count_safe({"a": 1, "b": 2}, ["a", "c", "b", "b"]))
+    // L116: print(count_safe({"a": 1, "b": 2}, ["a", "c", "b", "b"]))
     snakehead::Int count_safe_1 = ::snk::claims::count_safe(snakehead::dict<snakehead::str,
                                                             snakehead::Int>{{"a", 1}, {"b", 2}},
                                                             snakehead::list<snakehead::str>{"a", "c", "b", "b"});
-    SNK_CHECK(113);
+    SNK_CHECK(116);
     snakehead::print(count_safe_1);
-    // L114: print(at([1, 2], 3), at([1, 2], 2))
+    // L117: print(at([1, 2], 3), at([1, 2], 2))
     snakehead::Int at_1 = ::snk::claims::at(snakehead::list<snakehead::Int>{1, 2}, 3);
-    SNK_CHECK(114);
+    SNK_CHECK(117);
     snakehead::Int at_2 = ::snk::claims::at(snakehead::list<snakehead::Int>{1, 2}, 2);
-    SNK_CHECK(114);
+    SNK_CHECK(117);
     snakehead::print(at_1, at_2);
     Rock* r = snakehead::init(rock_obj.make(), Vec{1.0, 1.0}, Vec{-2.0, 0.5});
-    SNK_CHECK(115);
-    // L116: print(r.label(), r.speed(), b.label())
+    SNK_CHECK(118);
+    // L119: print(r.label(), r.speed(), b.label())
     snakehead::str label_1 = r->label();
-    SNK_CHECK(116);
+    SNK_CHECK(119);
     double speed_1 = r->speed();
-    SNK_CHECK(116);
+    SNK_CHECK(119);
     snakehead::str label_2 = b->label();
-    SNK_CHECK(116);
+    SNK_CHECK(119);
     snakehead::print(label_1, speed_1, label_2);
     snakehead::list<snakehead::Int> xs{1, 2, 3};
-    // L118: print(total(xs, 3))
-    snakehead::Int total_1 = ::snk::claims::total(xs, 3);
-    SNK_CHECK(118);
-    snakehead::print(total_1);
-    // L119: print(total(xs, 4))
-    snakehead::Int total_2 = ::snk::claims::total(xs, 4);
-    SNK_CHECK(119);
-    snakehead::print(total_2);
+    // L121: print(peak(xs, 3))
+    snakehead::Int peak_1 = ::snk::claims::peak(xs, 3);
+    SNK_CHECK(121);
+    snakehead::print(peak_1);
+    // L122: print(peak(xs, 4))
+    snakehead::Int peak_2 = ::snk::claims::peak(xs, 4);
+    SNK_CHECK(122);
+    snakehead::print(peak_2);
 }
 
 }  // namespace snk::claims

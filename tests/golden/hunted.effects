@@ -1,9 +1,9 @@
-narrowed_updates: noraise; may allocate: line 38 allocates a str
+narrowed_updates: noraise; may allocate: line 34 makes an int that has no range (`v` is an int out of a union), which may be a big int, which allocates
 drop: may raise ValueError; noalloc
 removed_between_reads: may raise ValueError, IndexError; may allocate: line 63 allocates a Item object (it escapes: stored in a literal at line 63)
 repeated_text: may raise MemoryError, OverflowError; may allocate: line 73 allocates a str
 zero_padding: may raise ValueError; may allocate: line 85 allocates a str
-smallest_int: noraise; may allocate: line 94 allocates a list
+smallest_int: noraise; may allocate: line 93 may make an int outside the small range ([-2**63 + 1, -2**63 + 1]), a big int, which allocates
 Perms.__init__: noraise; may allocate: line 103 allocates a list
 flag_updates: may raise IndexError, ValueError; may allocate: line 113 calls Perms.__init__, which allocates a list (line 103)
 narrowed_in_values: may raise AttributeError; may allocate: line 131 allocates a Link object (it escapes: passed to Link(), which keeps it at line 131)
@@ -26,4 +26,4 @@ none_sent: may raise StopIteration, ValueError, TypeError; may allocate: line 25
 triangle: may raise IndexError; may allocate: line 265 allocates a list
 negative_literal_index: may raise IndexError; may allocate: line 277 calls triangle, which allocates a list (line 265)
 constant_indexes: may raise IndexError; may allocate: line 282 calls triangle, which allocates a list (line 265)
-main: may raise ValueError, IndexError, MemoryError, OverflowError, AttributeError, TypeError, StopIteration; may allocate: line 286 calls narrowed_updates, which allocates a str (line 38)
+main: may raise ValueError, IndexError, MemoryError, OverflowError, AttributeError, TypeError, StopIteration; may allocate: line 286 calls narrowed_updates, which makes an int that has no range (`v` is an int out of a union), which may be a big int, which allocates (line 34)

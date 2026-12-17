@@ -1,9 +1,9 @@
 Payload.__init__: noraise; may allocate: line 19 allocates a list
-Payload.total: noraise; noalloc
+Payload.total: noraise; may allocate: line 23 makes an int that has no range (`sum(self.values)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
 Boom.__init__: noraise; noalloc
 Scope.__init__: noraise; noalloc
 Scope.__enter__: noraise; noalloc
-Scope.__exit__: noraise; noalloc
+Scope.__exit__: noraise; may allocate: line 41 calls Payload.total, which makes an int that has no range (`sum(self.values)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 23)
 held: noraise; may allocate: line 45 is a generator, whose call allocates its frame
 scoped: noraise; may allocate: line 59 is a generator, whose call allocates its frame
 inner: noraise; may allocate: line 67 is a generator, whose call allocates its frame
@@ -13,6 +13,6 @@ new_saved: noraise; may allocate: line 97 allocates a Saved object (it escapes: 
 dropped: noraise; may allocate: line 100 is a generator, whose call allocates its frame
 nest: noraise; may allocate: line 114 is a generator, whose call allocates its frame
 faulty: may raise IndexError; may allocate: line 122 is a generator, whose call allocates its frame
-saved_total: noraise; noalloc
+saved_total: noraise; may allocate: line 137 calls Payload.total, which makes an int that has no range (`sum(self.values)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 23)
 garbage: noraise; may allocate: line 143 allocates a Payload object (it escapes: returned at line 143)
 churn: noraise; may allocate: line 148 allocates a list

@@ -14,10 +14,10 @@ groupby: noraise; may allocate: line 208 allocates a _GroupBy object (its field 
 _GroupBy.__init__: noraise; may allocate: line 219 allocates a list
 _GroupBy.advance: may raise ValueError, IndexError; may allocate: line 228 calls _take, which allocates a list (line 366)
 _GroupBy.same_key: may raise IndexError; noalloc
-_GroupBy.groups: noraise; may allocate: line 241 calls _GroupBy_groups, which allocates a list (line 248)
+_GroupBy.groups: noraise; may allocate: line 241 calls _GroupBy_groups, which makes an int that has no range (`self.id` is a field of plain int), which may be a big int, which allocates (line 243)
 _GroupBy.grouper: noraise; may allocate: line 252 calls _GroupBy_grouper, which allocates a list (line 260)
 zip_longest: may raise ValueError, IndexError; may allocate: line 264 is a generator, whose call allocates its frame
-islice: may raise TypeError, IndexError, ValueError; may allocate: line 332 calls _islice, which calls _take, which allocates a list (line 366)
+islice: may raise TypeError, IndexError, ValueError; may allocate: line 332 calls _islice, which makes an int that has no range (`taken` has no range), which may be a big int, which allocates (line 344)
 _islice: may raise ValueError, IndexError; may allocate: line 335 is a generator, whose call allocates its frame
 _advance: may raise ValueError, IndexError; noalloc
 _take: may raise ValueError, IndexError; may allocate: line 366 allocates a list
@@ -26,7 +26,7 @@ takewhile: may raise ValueError, IndexError; may allocate: line 385 is a generat
 tee: may raise ValueError; may allocate: line 398 allocates a _TeeData object (its field it is a Iterator[T])
 _TeeData.__init__: noraise; may allocate: line 411 allocates a list
 _TeeData.fill: may raise ValueError, IndexError; may allocate: line 416 calls _take, which allocates a list (line 366)
-_TeeData.reader: noraise; may allocate: line 423 calls _TeeData_reader, which calls _TeeData.fill, which calls _take, which allocates a list (line 366)
+_TeeData.reader: noraise; may allocate: line 423 calls _TeeData_reader, which makes an int that has no range (`i` has no range), which may be a big int, which allocates (line 427)
 product: may raise ValueError, IndexError; may allocate: line 450 allocates a list
 _product: noraise; may allocate: line 456 is a generator, whose call allocates its frame
 permutations: may raise ValueError, IndexError; may allocate: line 477 allocates a list
@@ -43,7 +43,7 @@ squares: noraise; may allocate: line 8 is a generator, whose call allocates its 
 main: may raise StopIteration, ValueError, TypeError, IndexError; may allocate: line 16 creates a generator, which allocates its frame
 larger: noraise; noalloc
 range_list: noraise; may allocate: line 79 allocates a list
-lambda (line 30): noraise; noalloc
+lambda (line 30): noraise; may allocate: line 30 makes an int that has no range (`a` is a parameter of plain int), which may be a big int, which allocates
 lambda (line 33): noraise; noalloc
 lambda (line 34): noraise; noalloc
 lambda (line 35): noraise; noalloc

@@ -336,7 +336,14 @@ bool cleanup::body_1(snakehead::Int& out)
                                                               100};
     switch (tstate_1) {
     case 0:
-        for (i = 0; i < n; i++) {
+        // L102: for i in range(n):
+        //           yield i
+        i_from_1 = snakehead::Int(0);
+        i_to_1 = n;
+        i_a_1 = 0;
+        i_b_1 = 0;
+        snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr);
+        for (i = i_a_1; i < i_b_1; i++) {
             if (!SNK_POLL()) {
                 tstate_1 = 0;
                 return false;
@@ -435,6 +442,10 @@ void cleanup::trace_fields(snakehead::Tracer& t) const
     snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
     snakehead::trace(t, this->n);
     snakehead::trace(t, this->i);
+    snakehead::trace(t, this->i_from_1);
+    snakehead::trace(t, this->i_to_1);
+    snakehead::trace(t, this->i_a_1);
+    snakehead::trace(t, this->i_b_1);
     snakehead::trace(t, this->tstate_1);
     snakehead::trace(t, this->hexc_1);
     snakehead::trace(t, this->held_1);
@@ -462,7 +473,14 @@ bool inner::snk_h_step(snakehead::Int& out)
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
-        for (i = 0; i < n; i++) {
+        // L109: for i in range(n):
+        //           yield i * 10
+        i_from_1 = snakehead::Int(0);
+        i_to_1 = n;
+        i_a_1 = 0;
+        i_b_1 = 0;
+        snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr);
+        for (i = i_a_1; i < i_b_1; i++) {
             if (!SNK_POLL()) {
                 state = -1;
                 return snakehead::raised_out(this);
@@ -511,6 +529,10 @@ void inner::trace_fields(snakehead::Tracer& t) const
     snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
     snakehead::trace(t, this->n);
     snakehead::trace(t, this->i);
+    snakehead::trace(t, this->i_from_1);
+    snakehead::trace(t, this->i_to_1);
+    snakehead::trace(t, this->i_a_1);
+    snakehead::trace(t, this->i_b_1);
 }
 
 const snakehead::GcType inner::gc_type{sizeof(inner), &snakehead::trace_object<inner>, nullptr,
@@ -757,7 +779,10 @@ snakehead::Int risky(snakehead::Int n)
         SNK_CHECK(50);
         SNK_RAISE(notfound_1, 50);
     }
-    return snakehead::floordiv(snakehead::Int(100), n);
+    // L51: return 100 // n
+    snakehead::Int floordiv_1{};
+    SNK_REQUIRE(snakehead::floordiv(snakehead::Int(100), n, floordiv_1), 51);
+    return floordiv_1;
 }
 
 // L54: def catch(n: int) -> str:
@@ -772,8 +797,10 @@ snakehead::str catch_(snakehead::Int n)
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            r = ::snk::features_exceptions_generators::risky(n);
+            // L56: r = risky(n)
+            snakehead::Int risky_1 = ::snk::features_exceptions_generators::risky(n);
             SNK_CHECK(56);
+            r = risky_1;
         },
         snakehead::except<NotFound>([&](NotFound* e) {
             result = "notfound " + e->key + " " + snakehead::exception_str(e);
@@ -992,20 +1019,20 @@ void main()
     std::variant<snakehead::Int, std::monostate> x = std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
                                                                                                   4};
     if (!(x.index() != 1)) {
-        snakehead::fault(snakehead::FaultKind::AssertionError, snakehead::assertion_text(165));
+        snakehead::raise_kind(snakehead::FaultKind::AssertionError, "");
         SNK_CHECK(165);
     }
     snakehead::print(*std::get_if<0>(&x) + 1);
     if (!(snakehead::len("abc") == 3)) {
-        snakehead::assertion_fault(snakehead::str("length"));
+        snakehead::raise_assertion(snakehead::str("length"));
         SNK_CHECK(167);
     }
     if (!(1 < 2)) {
-        snakehead::fault(snakehead::FaultKind::AssertionError, snakehead::assertion_text(168));
+        snakehead::raise_kind(snakehead::FaultKind::AssertionError, "");
         SNK_CHECK(168);
     }
     if (!false) {
-        snakehead::assertion_fault(snakehead::str("tail assert"));
+        snakehead::raise_assertion(snakehead::str("tail assert"));
         SNK_CHECK(169);
     }
 }

@@ -1351,7 +1351,7 @@ Word from_any(const snakehead::Any& a)
     switch (a.kind()) {
     case Kind::None: return wp(nullptr);
     case Kind::Bool: return box_bool(a.bool_value());
-    case Kind::Int: return box_int(a.int_value());
+    case Kind::Int: return box_int(a.int_value().value());
     case Kind::Float: return box_float(a.float_value());
     default: return wp(a.object());
     }
@@ -1639,7 +1639,7 @@ bool any_unbox(Word w, const Image* im, bool cls, std::uint32_t what, bool narro
     if (narrow)
         snakehead::detail::narrow_any_failed(expected, to_any(w));
     else
-        snakehead::detail::unbox_fault(to_any(w), expected, where);
+        snakehead::detail::raise_unbox(to_any(w), expected, where), raise_onward();
     return false;
 }
 
@@ -2177,6 +2177,9 @@ LoopEnd dispatch(int stop)
         goto *jump_table[ins & 0xff];
 #endif
         switch (static_cast<Op>(ins & 0xff)) {
+        // an int operation that raises leaves the error pending (exceptions R1): unwound from here,
+        // the instruction's ip saved above
+#define VM_RAISED() do { if (raised()) [[unlikely]] return {false, {}}; } while (0)
         case NOP: L_NOP: break;
         case MOV: L_MOV: R[a] = R[opB(ins)]; break;
         case LOADK: L_LOADK: R[a] = im->consts[opBx(ins)]; break;
@@ -2185,18 +2188,18 @@ LoopEnd dispatch(int stop)
         case LOADB: L_LOADB: R[a] = wi(opB(ins)); break;
         case GETG: L_GETG: R[a] = *im->globals[opBx(ins)]; break;
         case SETG: L_SETG: *im->globals[opBx(ins)] = R[a]; break;
-        case ADDI: L_ADDI: R[a] = wi((Int(R[opB(ins)].i) + Int(R[opC(ins)].i)).value()); break;
-        case SUBI: L_SUBI: R[a] = wi((Int(R[opB(ins)].i) - Int(R[opC(ins)].i)).value()); break;
-        case MULI: L_MULI: R[a] = wi((Int(R[opB(ins)].i) * Int(R[opC(ins)].i)).value()); break;
-        case FDIVI: L_FDIVI: R[a] = wi(floordiv(Int(R[opB(ins)].i), Int(R[opC(ins)].i)).value()); break;
-        case MODI: L_MODI: R[a] = wi((Int(R[opB(ins)].i) % Int(R[opC(ins)].i)).value()); break;
-        case POWI: L_POWI: R[a] = wi(ipow(Int(R[opB(ins)].i), Int(R[opC(ins)].i)).value()); break;
+        case ADDI: L_ADDI: { const Word v_ = wi((Int(R[opB(ins)].i) + Int(R[opC(ins)].i)).value()); VM_RAISED(); R[a] = v_; } break;
+        case SUBI: L_SUBI: { const Word v_ = wi((Int(R[opB(ins)].i) - Int(R[opC(ins)].i)).value()); VM_RAISED(); R[a] = v_; } break;
+        case MULI: L_MULI: { const Word v_ = wi((Int(R[opB(ins)].i) * Int(R[opC(ins)].i)).value()); VM_RAISED(); R[a] = v_; } break;
+        case FDIVI: L_FDIVI: { const Word v_ = wi(floordiv(Int(R[opB(ins)].i), Int(R[opC(ins)].i)).value()); VM_RAISED(); R[a] = v_; } break;
+        case MODI: L_MODI: { const Word v_ = wi((Int(R[opB(ins)].i) % Int(R[opC(ins)].i)).value()); VM_RAISED(); R[a] = v_; } break;
+        case POWI: L_POWI: { const Word v_ = wi(ipow(Int(R[opB(ins)].i), Int(R[opC(ins)].i)).value()); VM_RAISED(); R[a] = v_; } break;
         case BAND: L_BAND: R[a] = wi(R[opB(ins)].i & R[opC(ins)].i); break;
         case BOR: L_BOR: R[a] = wi(R[opB(ins)].i | R[opC(ins)].i); break;
         case BXOR: L_BXOR: R[a] = wi(R[opB(ins)].i ^ R[opC(ins)].i); break;
-        case SHL: L_SHL: R[a] = wi(lshift(Int(R[opB(ins)].i), Int(R[opC(ins)].i)).value()); break;
-        case SHR: L_SHR: R[a] = wi(rshift(Int(R[opB(ins)].i), Int(R[opC(ins)].i)).value()); break;
-        case NEGI: L_NEGI: R[a] = wi((-Int(R[opB(ins)].i)).value()); break;
+        case SHL: L_SHL: { const Word v_ = wi(lshift(Int(R[opB(ins)].i), Int(R[opC(ins)].i)).value()); VM_RAISED(); R[a] = v_; } break;
+        case SHR: L_SHR: { const Word v_ = wi(rshift(Int(R[opB(ins)].i), Int(R[opC(ins)].i)).value()); VM_RAISED(); R[a] = v_; } break;
+        case NEGI: L_NEGI: { const Word v_ = wi((-Int(R[opB(ins)].i)).value()); VM_RAISED(); R[a] = v_; } break;
         case INVI: L_INVI: R[a] = wi(~R[opB(ins)].i); break;
         case ADDF: L_ADDF: R[a] = wf(R[opB(ins)].f + R[opC(ins)].f); break;
         case SUBF: L_SUBF: R[a] = wf(R[opB(ins)].f - R[opC(ins)].f); break;
@@ -2207,7 +2210,7 @@ LoopEnd dispatch(int stop)
         case POWF: L_POWF: R[a] = wf(fpow(R[opB(ins)].f, R[opC(ins)].f)); break;
         case NEGF: L_NEGF: R[a] = wf(-R[opB(ins)].f); break;
         case I2F: L_I2F: R[a] = wf(static_cast<double>(R[opB(ins)].i)); break;
-        case DIVI: L_DIVI: R[a] = wf(truediv(Int(R[opB(ins)].i), Int(R[opC(ins)].i))); break;
+        case DIVI: L_DIVI: { const Word v_ = wf(truediv(Int(R[opB(ins)].i), Int(R[opC(ins)].i))); VM_RAISED(); R[a] = v_; } break;
         case EQI: L_EQI: R[a] = wi(R[opB(ins)].i == R[opC(ins)].i); break;
         case NEI: L_NEI: R[a] = wi(R[opB(ins)].i != R[opC(ins)].i); break;
         case LTI: L_LTI: R[a] = wi(R[opB(ins)].i < R[opC(ins)].i); break;
@@ -2312,12 +2315,13 @@ LoopEnd dispatch(int stop)
                 text = as_str(im->consts[*ip]).text();
                 const std::size_t bar = text.find('|');
                 switch (opB(ins)) {
-                case 1: snakehead::detail::narrowed_fault(nullptr, nullptr, text.c_str()); break;
-                case 2: snakehead::detail::none_store_fault(text.c_str()); break;
+                case 1: snakehead::detail::raise_no_attribute(nullptr, text.c_str()), raise_onward(); break;
+                case 2: snakehead::detail::raise_none_store(text.c_str()), raise_onward(); break;
                 default:
                     text[bar] = '\0';
-                    snakehead::detail::narrowed_type_fault(snakehead::detail::NarrowForm::narrowed, text.c_str(),
+                    snakehead::detail::raise_narrowed_type(snakehead::detail::NarrowForm::narrowed, text.c_str(),
                                                            text.c_str() + bar + 1, nullptr, 0, "NoneType");
+                    raise_onward();
                 }
             }
             ip++;
@@ -2741,10 +2745,10 @@ LoopEnd dispatch(int stop)
             break;
         }
         case EXCSTR: L_EXCSTR: R[a] = of_str(exception_str(static_cast<BaseException*>(R[opB(ins)].p))); break;
-        case F2I: L_F2I: R[a] = wi(to_int(R[opB(ins)].f).value()); break;
-        case PARSEI: L_PARSEI: R[a] = wi(parse_int(as_str(R[opB(ins)])).value()); break;
+        case F2I: L_F2I: { const Word v_ = wi(to_int(R[opB(ins)].f).value()); VM_RAISED(); R[a] = v_; } break;
+        case PARSEI: L_PARSEI: { const Word v_ = wi(parse_int(as_str(R[opB(ins)])).value()); VM_RAISED(); R[a] = v_; } break;
         case PARSEF: L_PARSEF: R[a] = wf(parse_float(as_str(R[opB(ins)]))); break;
-        case ABSI: L_ABSI: R[a] = wi(abs_int(Int(R[opB(ins)].i)).value()); break;
+        case ABSI: L_ABSI: { const Word v_ = wi(abs_int(Int(R[opB(ins)].i)).value()); VM_RAISED(); R[a] = v_; } break;
         case ABSF: L_ABSF: R[a] = wf(std::fabs(R[opB(ins)].f)); break;
         case BOX: L_BOX: {
             const std::uint32_t t = *ip++;
@@ -2758,12 +2762,16 @@ LoopEnd dispatch(int stop)
         }
         case DYN: L_DYN: {
             const std::uint32_t w = *ip++;
-            R[a] = dyn_exec(static_cast<DOp>(w & 0xff), const_name(im, w >> 8), R + opB(ins), opC(ins));
+            const Word v_ = dyn_exec(static_cast<DOp>(w & 0xff), const_name(im, w >> 8), R + opB(ins), opC(ins));
+            VM_RAISED();
+            R[a] = v_;
             break;
         }
         case DYNTO: L_DYNTO: {
             const std::uint32_t t = *ip++;
-            R[a] = dyn_convert(R[opB(ins)], im, t, nullptr);
+            const Word v_ = dyn_convert(R[opB(ins)], im, t, nullptr);
+            VM_RAISED();
+            R[a] = v_;
             break;
         }
         case UNBOX: L_UNBOX: {

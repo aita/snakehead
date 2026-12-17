@@ -286,7 +286,10 @@ let members (c : cls) =
       @ List.filter_map (fun (f : field) -> if List.exists (fun (g : field) -> g.fname = f.fname) c.dfields then None else Some (field_member f)) c.fields
     else List.map field_member c.fields in
   let classvars = List.map (fun (k : const) ->
-      { mname_ = k.kname; mkind = "ClassVar"; mflags = 0; mtype = Some k.kty; moffset = "0"; mtags = []; mmeta = [];
+      (* an int ClassVar is a static constexpr std::int64_t (Decls.classvar_member), read as
+         one; one past 64 bits is a snakehead::Int *)
+      let mtype = match (k.kty, k.kvalue.e) with TInt, BigInt _ -> TInt | TInt, _ -> TFixed I64 | t, _ -> t in
+      { mname_ = k.kname; mkind = "ClassVar"; mflags = 0; mtype = Some mtype; moffset = "0"; mtags = []; mmeta = [];
         mvalue = "&" ^ cn ^ "::" ^ Semantic.Names.cpp k.kname; mset = None; morder = None; mdef = 0; mdefault = None }) c.classvars in
   let methods = List.filter_map (fun m ->
       if is_dunder m.mname || List.exists (fun (k : const) -> k.kname = m.mname) c.classvars then None

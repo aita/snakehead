@@ -30,9 +30,16 @@ snakehead::Int triangle(snakehead::Int n)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Int total = 0;
-    for (std::int64_t i = 0; i < n; ) {
+    // L18: for i in range(n):
+    //          total += i
+    snakehead::Int i_from_1 = snakehead::Int(0);
+    snakehead::Int i_to_1 = n;
+    std::int64_t i_a_1 = 0;
+    std::int64_t i_b_1 = 0;
+    snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr);
+    for (std::int64_t i = i_a_1; i < i_b_1; ) {
         SNK_SAFEPOINT(18);
-        const std::int64_t i_end_1 = snakehead::range_block_end(i, n.value(), 1);
+        const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
         for (; i < i_end_1; i++) {
             total += i;
         }
@@ -47,12 +54,21 @@ double mixed(snakehead::Int n)
     SNK_FRAME(double);
     SNK_ENTER();
     double acc = 0.0;
-    for (std::int64_t i = 1; i < n; ) {
+    // L25: for i in range(1, n, 2):
+    //          acc += i / n + float(i * STEP)
+    snakehead::Int i_from_1 = snakehead::Int(1);
+    snakehead::Int i_to_1 = n;
+    std::int64_t i_a_1 = 0;
+    std::int64_t i_b_1 = 0;
+    snakehead::range_bounds(i_from_1, i_to_1, 2, i_a_1, i_b_1, nullptr);
+    for (std::int64_t i = i_a_1; i < i_b_1; ) {
         SNK_SAFEPOINT(25);
-        const std::int64_t i_end_1 = snakehead::range_block_end(i, n.value(), 2);
+        const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 2);
         for (; i < i_end_1; i = snakehead::range_step(i, 2, i_end_1)) {
-            acc += snakehead::truediv(i,
-                                      n) + snakehead::to_float(snakehead::Int(i) * snakehead::Int(STEP));
+            // L26: acc += i / n + float(i * STEP)
+            double truediv_1{};
+            SNK_REQUIRE(snakehead::truediv(i, n, truediv_1), 26);
+            acc += truediv_1 + snakehead::to_float(snakehead::Int(i) * snakehead::Int(STEP));
         }
     }
     return acc;
@@ -78,11 +94,18 @@ snakehead::Int weighted(snakehead::list<snakehead::Int> xs)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Int s = 0;
-    for (std::int64_t i = 0; i < snakehead::len(xs); ) {
+    // L37: for i in range(len(xs)):
+    //          s += (i + 1) * xs[i]
+    snakehead::Int i_from_1 = snakehead::Int(0);
+    snakehead::Int i_to_1 = snakehead::len(xs);
+    std::int64_t i_a_1 = 0;
+    std::int64_t i_b_1 = 0;
+    snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr);
+    for (std::int64_t i = i_a_1; i < i_b_1; ) {
         SNK_SAFEPOINT(37);
-        const std::int64_t i_end_1 = snakehead::range_block_end(i, snakehead::len(xs).value(), 1);
+        const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
         for (; i < i_end_1; i++) {
-            s += (snakehead::Int(i) + 1) * xs.unchecked(i);
+            s += snakehead::Int(i + 1) * xs.unchecked(i);
         }
     }
     return s;
@@ -94,10 +117,18 @@ snakehead::Int last_index(snakehead::list<snakehead::Int> xs, snakehead::Int tar
     static constexpr snakehead::Function fn_{"last_index", "ints.py", 42};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    snakehead::Int found = -1;
-    for (std::int64_t i = 0; i < snakehead::len(xs); ) {
+    std::int64_t found = -1;
+    // L44: for i in range(len(xs)):
+    //          if xs[i] == target:
+    //              found = i
+    snakehead::Int i_from_1 = snakehead::Int(0);
+    snakehead::Int i_to_1 = snakehead::len(xs);
+    std::int64_t i_a_1 = 0;
+    std::int64_t i_b_1 = 0;
+    snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr);
+    for (std::int64_t i = i_a_1; i < i_b_1; ) {
         SNK_SAFEPOINT(44);
-        const std::int64_t i_end_1 = snakehead::range_block_end(i, snakehead::len(xs).value(), 1);
+        const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
         for (; i < i_end_1; i++) {
             if (xs.unchecked(i) == target) {
                 found = i;
@@ -114,11 +145,18 @@ snakehead::Int countdown(snakehead::Int n)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Int steps = 0;
-    for (std::int64_t k = n.value(); k > 0; ) {
+    snakehead::Int k_from_1 = n;
+    snakehead::Int k_to_1 = snakehead::Int(0);
+    std::int64_t k_a_1 = 0;
+    std::int64_t k_b_1 = 0;
+    snakehead::Int k_base_1 = 0;
+    snakehead::range_bounds(k_from_1, k_to_1, -1, k_a_1, k_b_1, &k_base_1);
+    for (std::int64_t k_i_1 = k_a_1; k_i_1 > k_b_1; ) {
         SNK_SAFEPOINT(52);
-        const std::int64_t k_end_1 = snakehead::range_block_end(k, 0, -1);
-        for (; k > k_end_1; k--) {
-            steps += snakehead::Int(k) % STEP;
+        const std::int64_t k_i_1_end_1 = snakehead::range_block_end(k_i_1, k_b_1, -1);
+        for (; k_i_1 > k_i_1_end_1; k_i_1--) {
+            snakehead::Int k = k_base_1 + snakehead::Int(k_i_1);
+            steps += k % STEP;
         }
     }
     return steps;
@@ -148,9 +186,9 @@ void main()
     snakehead::Int countdown_1 = ::snk::ints::countdown(10);
     SNK_CHECK(60);
     snakehead::print(last_index_1, countdown_1, LIMIT * 2);
-    snakehead::Int k = -7;
+    std::int64_t k = -7;
     for (std::int64_t i = -2; i < 3; i++) {
-        snakehead::print(snakehead::abs_int(i), snakehead::abs_int(k * snakehead::Int(i)),
+        snakehead::print(snakehead::abs_int(i), snakehead::abs_int(k * i),
                          snakehead::abs_int(-LIMIT));
     }
 }

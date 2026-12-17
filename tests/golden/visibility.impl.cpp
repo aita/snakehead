@@ -23,7 +23,7 @@ void Helper_::init_(snakehead::Int base)
     static constexpr snakehead::Function fn_{"__init__", "visibility.py", 10};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->base = base;
+    this->base = snakehead::shaded(base);
 }
 
 // L13: def apply(self, x: int) -> int:

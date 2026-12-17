@@ -61,7 +61,7 @@ void Part::init_(snakehead::str name, snakehead::Int size, snakehead::list<Part*
     // L22: self.size = self.check(size)
     snakehead::Int check_1 = check(size);
     SNK_CHECK(22);
-    this->size = check_1;
+    this->size = snakehead::shaded(check_1);
     this->name = snakehead::shaded(name + "!");
 }
 
@@ -167,8 +167,10 @@ void main()
         snakehead::try_(
             [&] {
                 SNK_FRAME(void);
-                p = ::snk::init_raises_midway::build(name, size, seen);
+                // L53: p = build(name, size, seen)
+                Part* build_1 = ::snk::init_raises_midway::build(name, size, seen);
                 SNK_CHECK(53);
+                p = build_1;
                 snakehead::print("made", p->name, p->size, p->parts);
             },
             snakehead::except<Refused>([&](Refused* e) {
@@ -197,7 +199,7 @@ void main()
     }
     snakehead::print(snk_h_comp_60_10);
     seen.clear();
-    snakehead::Int refused = 0;
+    std::int64_t refused = 0;
     for (std::int64_t i = 0; i < 20000; ) {
         SNK_SAFEPOINT(63);
         const std::int64_t i_end_1 = snakehead::range_block_end(i, 20000, 1);

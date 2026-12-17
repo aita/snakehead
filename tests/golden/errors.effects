@@ -1,11 +1,11 @@
 Oops.__init__: noraise; noalloc
 Scope.__init__: noraise; noalloc
-Scope.__enter__: noraise; noalloc
+Scope.__enter__: noraise; may allocate: line 23 makes an int that has no range (`self.depth` is a field of plain int), which may be a big int, which allocates
 Scope.__exit__: noraise; noalloc
-check: may raise Oops, Worse; noalloc
-total: noraise; noalloc
+check: may raise Oops, Worse; may allocate: line 36 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+total: noraise; may allocate: line 43 calls check, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 36)
 first_big: noraise; may allocate: line 59 allocates a Scope object (it escapes: kept by its __enter__ or __exit__ at line 59)
-relay: may raise Oops; noalloc
-outer: noraise; noalloc
-count_down: noraise; noalloc
-main: noraise; may allocate: line 96 allocates a list
+relay: may raise Oops; may allocate: line 68 calls check, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 36)
+outer: noraise; may allocate: line 76 calls relay, which calls check, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 36)
+count_down: noraise; may allocate: line 87 calls check, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 36)
+main: noraise; may allocate: line 95 calls total, which calls check, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 36)

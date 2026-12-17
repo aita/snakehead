@@ -96,7 +96,7 @@ let make_fctx ?(captured = []) (m : module_) src ~ret ~self_cls ~(params : param
         (* a parameter a closure shares: its value, passed as <name>_arg, into the cell *)
         if is_param then begin
           let arg = C.Id (boxed_param_name v) in
-          let arg = if holds_references v.vty then C.Call (C.Id "snakehead::shaded", [ arg ]) else arg in
+          let arg = shaded_store v.vty (arg) in
           fx.frame_decls := !(fx.frame_decls) @ [ C.s (C.ExprS (C.Bin ("=", C.Arrow (C.Id v.cname_, "value"), arg))) ]
         end
       end)
@@ -137,7 +137,7 @@ let finish_body fx (body : C.stmt list) =
 let const_fctx () =
   { m = dummy_module; src = { lines = [||] }; ret = TNone; self_cls = None; names = Hashtbl.create 1;
     shadow = Hashtbl.create 1; temps = Hashtbl.create 1;
-    place = { An.decisions = Hashtbl.create 1; raw_loops = Hashtbl.create 1 }; gen = None; is_exit = false;
+    place = { An.decisions = Hashtbl.create 1; raw_loops = Hashtbl.create 1; ranges = lazy (Semantic.Ranges.analyse ~params:[] []) }; gen = None; is_exit = false;
     need_result = false; need_returning = false; result_name = ""; returning_name = ""; tail_guard = None;
     self_via = None; frames = Hashtbl.create 1; frame_decls = ref []; framed = false; entries = false }
 
@@ -835,7 +835,7 @@ let dc_init_method (c : cls) =
   let set (f : field) =
     let n = Semantic.Names.cpp f.fname in
     let v = dc_value c f.fname in
-    let v = if (not (is_member_field f.fty)) && holds_references f.fty then C.Call (C.Id "snakehead::shaded", [ v ]) else v in
+    let v = if is_member_field f.fty then v else shaded_store f.fty v in
     (* a field that may be read before it is set (a subclass's __init__ may skip this one):
        its bit set, as every write of it does (Lexpr.field_cpp) *)
     let target = match bit_field c f.fname with
@@ -1032,6 +1032,11 @@ let order_methods (c : cls) : C.member list =
 
 (* A ClassVar: a static constant of the struct. *)
 let classvar_member (k : const) : C.member =
+  match k.kvalue.e with
+  | BigInt _ ->
+    let _, e, _ = lexpr_k (const_fctx ()) top_sx k.kvalue in
+    C.MText (Printf.sprintf "static inline const snakehead::Int %s = %s;" (Semantic.Names.cpp k.kname) (Cppgen.Emit.expr e))
+  | _ ->
   let pre, e = lexpr (const_fctx ()) top_sx k.kvalue in
   no_pre k.kvalue "a ClassVar's value" pre;
   let t = match k.kty with
@@ -1284,6 +1289,13 @@ and lower_class_ ?(out_of_line = false) (m : module_) src (c : cls) : C.decl lis
    defs)
 
 let lower_const (k : const) : C.decl =
+  match k.kvalue.e with
+  | BigInt _ ->
+    (* past 64 bits: each read writes the literal (Lexpr), whose data is the constant; the
+       name is kept for what other modules import *)
+    let _, e, _ = lexpr_k (const_fctx ()) top_sx k.kvalue in
+    C.DText (Printf.sprintf "inline const snakehead::Int %s = %s;" (Semantic.Names.cpp k.kname) (Cppgen.Emit.expr e))
+  | _ ->
   let pre, e = lexpr (const_fctx ()) top_sx k.kvalue in
   no_pre k.kvalue "a constant's value" pre;
   let t = match k.kty with

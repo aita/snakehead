@@ -1,6 +1,8 @@
-"""A constant int operation that does not fit in 64 bits wraps modulo 2**64, as int arithmetic
-does (SPEC.md 3.3, 8.1 item 20): a cpython-diff warning at each such operation, where CPython
-gives a larger int; one silenced; none where the value fits."""
+"""With big integers off (--no-bigint), a constant int operation that does not fit in 64 bits
+wraps modulo 2**64, as int arithmetic does (SPEC.md 3.3, 8.1 item 20): a cpython-diff warning
+at each such operation, where CPython gives a larger int; one silenced; none where the value
+fits. With them on (the default) each is exact and nothing is warned: tests/cases/int_big.py.
+warnings_test: no-bigint"""
 from typing import Final
 
 SHIFTED: Final = 1 << 64

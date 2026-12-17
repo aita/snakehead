@@ -1,12 +1,12 @@
-twice: noraise; noalloc
-total: may raise IndexError; noalloc
-countdown: noraise; noalloc
-scaled: noraise; noalloc
-bumped: noraise; noalloc
-withargs: may raise IndexError; noalloc
-append_twice: noraise; may allocate: line 40 appends to a list, which can allocate
+twice: noraise; may allocate: line 11 makes an int that has no range (no rule gives it one), which may be a big int, which allocates
+total: may raise IndexError; may allocate: line 15 makes an int that has no range (`xs[0]` is an element of plain int), which may be a big int, which allocates
+countdown: noraise; may allocate: line 24 makes an int that has no range (no rule gives it one), which may be a big int, which allocates
+scaled: noraise; may allocate: line 28 makes an int that has no range (no rule gives it one), which may be a big int, which allocates
+bumped: noraise; may allocate: line 32 makes an int that has no range (no rule gives it one), which may be a big int, which allocates
+withargs: may raise IndexError; may allocate: line 36 makes an int that has no range (no rule gives it one), which may be a big int, which allocates
+append_twice: noraise; may allocate: line 40 makes an int that has no range (no rule gives it one), which may be a big int, which allocates
 closed: noraise; may allocate: line 44 makes a function value, which allocates
 keep: noraise; noalloc
-main: may raise IndexError; may allocate: line 54 allocates a list
-lambda (line 44): noraise; noalloc
+main: may raise IndexError; may allocate: line 53 calls twice, which makes an int that has no range (no rule gives it one), which may be a big int, which allocates (line 11)
+lambda (line 44): noraise; may allocate: line 44 makes an int that has no range (`v` is a parameter of plain int), which may be a big int, which allocates
 lambda (line 44): noraise; noalloc

@@ -242,7 +242,7 @@ void chains()
     static constexpr snakehead::Function fn_{"chains", "container_rest.py", 110};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::Int n = 2;
+    std::int64_t n = 2;
     // L112: print(0 < len([c for c in "abc"]) <= 3, 0 < n < len([c for c in "ab"]))
     bool chain_1 = false;
     snakehead::list<snakehead::str> snk_h_comp_112_18;
@@ -395,7 +395,8 @@ void flags()
     snakehead::Int snk_u = enum_bit_count_(v);
     std::int64_t member_1 = enum_index_(Color{}, 0);
     if (member_1 < 0) {
-        snakehead::fault(snakehead::FaultKind::ValueError, enum_missing_(Color{}, 0, 126));
+        snakehead::raise_kind(snakehead::FaultKind::ValueError, enum_missing_(Color{}, 0, 126));
+        SNK_CHECK(126);
     }
     snakehead::print(snk_u, enum_bit_count_(static_cast<Color>(member_1)),
                      enum_bit_count_(Color::PURPLE), enum_bit_count_(Color::GREEN));
@@ -414,7 +415,8 @@ void flags()
     Perm tmp_1 = Perm::R | Perm::X;
     std::int64_t member_2 = enum_index_(Perm{}, 8);
     if (member_2 < 0) {
-        snakehead::fault(snakehead::FaultKind::ValueError, enum_missing_(Perm{}, 8, 130));
+        snakehead::raise_kind(snakehead::FaultKind::ValueError, enum_missing_(Perm{}, 8, 130));
+        SNK_CHECK(130);
     }
     Perm p = tmp_1 | static_cast<Perm>(member_2);
     // L131: print(len(p), [m for m in p])

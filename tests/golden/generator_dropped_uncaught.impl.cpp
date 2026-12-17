@@ -24,7 +24,7 @@ void Box::init_(snakehead::Int value)
     static constexpr snakehead::Function fn_{"__init__", "generator_dropped_uncaught.py", 9};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->value = value;
+    this->value = snakehead::shaded(value);
 }
 
 void Box::trace_fields(snakehead::Tracer& t) const
@@ -83,12 +83,14 @@ bool keeper::snk_h_step(snakehead::Int& out)
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
-        box = snakehead::init(snakehead::make<Box>(), n);
+        // L14: box = Box(n)
+        box_1 = snakehead::init(snakehead::make<Box>(), n);
         if (snakehead::raised()) {
             snakehead::tb_here(&fn_, 14);
             state = -1;
             return snakehead::raised_out(this);
         }
+        box = box_1;
         // L15: try:
     case 1:;
         if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); },
@@ -146,6 +148,7 @@ void keeper::trace_fields(snakehead::Tracer& t) const
     snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
     snakehead::trace(t, this->n);
     snakehead::trace(t, this->box);
+    snakehead::trace(t, this->box_1);
     snakehead::trace(t, this->tstate_1);
     snakehead::trace(t, this->hexc_1);
     snakehead::trace(t, this->held_1);

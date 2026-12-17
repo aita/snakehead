@@ -17,6 +17,12 @@
   "status": 0,
   "stdout": "calling i64 -9223372036854775808\n-9223372036854775808\n"
  },
+ "args i64 9223372036854775808": {
+  "error": "OverflowError: int too big to convert",
+  "line": 25,
+  "status": 1,
+  "stdout": "calling i64 9223372036854775808\n"
+ },
  "args i8 -129": {
   "error": "OverflowError: integer -129 does not fit '8-bit int'",
   "line": 15,

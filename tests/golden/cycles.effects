@@ -1,18 +1,18 @@
 [walker.py]
 Node.__init__: noraise; noalloc
-Node.visit: noraise; noalloc
-walk: noraise; noalloc
-countdown: may raise Bad; noalloc
-leaf: noraise; noalloc
-twice: noraise; noalloc
+Node.visit: noraise; may allocate: line 15 makes an int that has no range (`depth` is a parameter of plain int), which may be a big int, which allocates
+walk: noraise; may allocate: line 21 makes an int that has no range (`depth` is a parameter of plain int), which may be a big int, which allocates
+countdown: may raise Bad; may allocate: line 29 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+leaf: noraise; may allocate: line 33 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+twice: noraise; may allocate: line 37 calls leaf, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 33)
 [cycles.py]
-Deep.visit: noraise; noalloc
-Shallow.visit: noraise; noalloc
-ping: may raise Other, Bad; noalloc
-pong: may raise Bad, Other; noalloc
-caller: may raise Other, Bad; noalloc
+Deep.visit: noraise; may allocate: line 16 calls walk, which makes an int that has no range (`depth` is a parameter of plain int), which may be a big int, which allocates (line 21)
+Shallow.visit: noraise; may allocate: line 21 calls leaf, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 33)
+ping: may raise Other, Bad; may allocate: line 29 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+pong: may raise Bad, Other; may allocate: line 35 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+caller: may raise Other, Bad; may allocate: line 39 calls ping, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 29)
 Counter.__init__: noraise; noalloc
-Counter.down: noraise; noalloc
-Chain.__init__: noraise; may allocate: line 58 allocates a Chain object (it escapes: stored in a field at line 58)
-Chain.length: noraise; noalloc
-main: may raise Other, Bad; may allocate: line 68 allocates a list
+Counter.down: noraise; may allocate: line 47 makes an int that has no range (`self.calls` is a field of plain int), which may be a big int, which allocates
+Chain.__init__: noraise; may allocate: line 58 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+Chain.length: noraise; may allocate: line 62 calls Chain.length, which makes an int that has no range (`nxt.length()` is a call's result of plain int), which may be a big int, which allocates (line 62)
+main: may raise Other, Bad; may allocate: line 66 calls walk, which makes an int that has no range (`depth` is a parameter of plain int), which may be a big int, which allocates (line 21)

@@ -3,7 +3,7 @@ _as_tuple: noraise; noalloc
 count: noraise; may allocate: line 48 is a generator, whose call allocates its frame
 batched: may raise ValueError; may allocate: line 128 calls _batched, which allocates a list (line 132)
 _batched: may raise ValueError, IndexError, MemoryError, OverflowError; may allocate: line 131 is a generator, whose call allocates its frame
-islice: may raise TypeError, IndexError, ValueError; may allocate: line 332 calls _islice, which calls _take, which allocates a list (line 366)
+islice: may raise TypeError, IndexError, ValueError; may allocate: line 332 calls _islice, which makes an int that has no range (`taken` has no range), which may be a big int, which allocates (line 344)
 _islice: may raise ValueError, IndexError, MemoryError, OverflowError; may allocate: line 335 is a generator, whose call allocates its frame
 _advance: may raise ValueError, IndexError, MemoryError, OverflowError; noalloc
 _take: may raise ValueError, IndexError, MemoryError, OverflowError; may allocate: line 366 allocates a list
@@ -13,9 +13,9 @@ combinations: may raise ValueError, IndexError, MemoryError, OverflowError; may 
 _combinations: may raise IndexError; may allocate: line 525 is a generator, whose call allocates its frame
 starmap: may raise ValueError, IndexError, MemoryError, OverflowError; may allocate: line 575 is a generator, whose call allocates its frame
 [std_itertools_inline.py]
-add: noraise; noalloc
+add: noraise; may allocate: line 9 makes an int that has no range (`a` is a parameter of plain int), which may be a big int, which allocates
 label: may raise MemoryError, OverflowError; may allocate: line 13 allocates a str
 main: may raise TypeError, IndexError, ValueError, MemoryError, OverflowError, StopIteration; may allocate: line 17 allocates a list
 $init: may raise TypeError, IndexError, ValueError, MemoryError, OverflowError, StopIteration; may allocate: line 30 calls main, which allocates a list (line 17)
 $start: may raise TypeError, IndexError, ValueError, MemoryError, OverflowError, StopIteration; may allocate: line 4 calls $init, which calls main, which allocates a list (line 17)
-lambda (line 26): noraise; noalloc
+lambda (line 26): noraise; may allocate: line 26 makes an int that has no range (`a` is a parameter of plain int), which may be a big int, which allocates

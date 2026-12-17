@@ -535,12 +535,14 @@ bool inner::snk_h_step(snakehead::Int& out)
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
-        p = snakehead::init(snakehead::make<Payload>(), seed);
+        // L68: p = Payload(seed)
+        payload_1 = snakehead::init(snakehead::make<Payload>(), seed);
         if (snakehead::raised()) {
             snakehead::tb_here(&fn_, 68);
             state = -1;
             return snakehead::raised_out(this);
         }
+        p = payload_1;
         // L69: try:
     case 1:;
         if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); },
@@ -599,6 +601,7 @@ void inner::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->seed);
     snakehead::trace(t, this->p);
     snakehead::trace(t, this->v);
+    snakehead::trace(t, this->payload_1);
     snakehead::trace(t, this->v_seq_1);
     snakehead::trace(t, this->v_it_1);
     snakehead::trace(t, this->tstate_1);
@@ -854,12 +857,14 @@ bool dropped::snk_h_step(snakehead::Int& out)
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
-        p = snakehead::init(snakehead::make<Payload>(), seed);
+        // L104: p = Payload(seed)
+        payload_1 = snakehead::init(snakehead::make<Payload>(), seed);
         if (snakehead::raised()) {
             snakehead::tb_here(&fn_, 104);
             state = -1;
             return snakehead::raised_out(this);
         }
+        p = payload_1;
         // L105: try:
     case 1:;
         if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); },
@@ -920,6 +925,7 @@ void dropped::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->sink);
     snakehead::trace(t, this->p);
     snakehead::trace(t, this->k);
+    snakehead::trace(t, this->payload_1);
     snakehead::trace(t, this->scope_1);
     snakehead::trace(t, this->tstate_1);
     snakehead::trace(t, this->hexc_1);

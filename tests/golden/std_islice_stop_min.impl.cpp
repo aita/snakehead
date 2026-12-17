@@ -26,7 +26,7 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::list<snakehead::Int> xs{1, 2, 3};
-    snakehead::Int stop = (-std::int64_t{9223372036854775807} - 1);
+    std::int64_t stop = (-std::int64_t{9223372036854775807} - 1);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);

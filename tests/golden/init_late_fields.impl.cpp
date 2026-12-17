@@ -85,6 +85,8 @@ void Child::init_(snakehead::list<Base*> seen, bool fail)
     Base::init_(seen, fail);
     SNK_CHECK(33);
     snakehead::set_field(this, &Child::late, &Child::fields_set_, 0) = 10;
+    // L35: self.items: list[int] = [self.late]
+    SNK_REQUIRE(snakehead::field_set_ok(this, &Child::fields_set_, 0, "late"), 35);
     snakehead::set_field(this, &Child::items, &Child::fields_set_,
                          1) = snakehead::shaded(snakehead::list<snakehead::Int>{snakehead::get_field(this, &Child::late, &Child::fields_set_, 0, "late")});
 }
@@ -105,7 +107,7 @@ void Child::grow(snakehead::Int k)
     static constexpr snakehead::Function fn_{"grow", "init_late_fields.py", 41};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::set_field(this, &Child::late, &Child::fields_set_, 0) = k;
+    snakehead::set_field(this, &Child::late, &Child::fields_set_, 0) = snakehead::shaded(k);
     snakehead::set_field(this, &Child::items, &Child::fields_set_,
                          1) = snakehead::shaded(snakehead::list<snakehead::Int>{k});
 }
@@ -209,10 +211,16 @@ void main()
     Child* c = snakehead::init(snakehead::make<Child>(), seen, false);
     SNK_CHECK(68);
     // L69: print(c.late, c.items, c.early)
+    SNK_REQUIRE(snakehead::field_set_ok(c, &Child::fields_set_, 0, "late"), 69);
     snakehead::Int snk_u = snakehead::get_field(c, &Child::late, &Child::fields_set_, 0, "late");
+    SNK_REQUIRE(snakehead::field_set_ok(c, &Child::fields_set_, 1, "items"), 69);
     snakehead::print(snk_u, snakehead::get_field(c, &Child::items, &Child::fields_set_, 1, "items"),
                      c->early);
+    // L70: c.late += 1
+    SNK_REQUIRE(snakehead::field_set_ok(c, &Child::fields_set_, 0, "late"), 70);
     snakehead::get_field(c, &Child::late, &Child::fields_set_, 0, "late") += 1;
+    // L71: print(c.late)
+    SNK_REQUIRE(snakehead::field_set_ok(c, &Child::fields_set_, 0, "late"), 71);
     snakehead::print(snakehead::get_field(c, &Child::late, &Child::fields_set_, 0, "late"));
     snakehead::try_(
         [&] {
@@ -227,19 +235,33 @@ void main()
     Base* p = seen[1];
     snakehead::print(p->name);
     if (snakehead::is<Child>(p)) {
-        snakehead::print(static_cast<Child*>(p)->early,
-                         snakehead::get_field(static_cast<Child*>(p), &Child::late, &Child::fields_set_, 0, "late"));
+        // L79: print(p.early, p.late)   # set by describe() before the raise
+        snakehead::Int snk_u_1 = static_cast<Child*>(p)->early;
+        Child* value_1 = static_cast<Child*>(p);
+        SNK_REQUIRE(snakehead::field_set_ok(value_1, &Child::fields_set_, 0, "late"), 79);
+        snakehead::print(snk_u_1,
+                         snakehead::get_field(value_1, &Child::late, &Child::fields_set_, 0, "late"));
         static_cast<Child*>(p)->grow(7);
         SNK_CHECK(80);
         // L81: print(p.late, p.items)
-        snakehead::Int snk_u_1 = snakehead::get_field(static_cast<Child*>(p), &Child::late,
-                                                      &Child::fields_set_, 0, "late");
-        snakehead::print(snk_u_1,
-                         snakehead::get_field(static_cast<Child*>(p), &Child::items, &Child::fields_set_, 1, "items"));
+        Child* value_2 = static_cast<Child*>(p);
+        SNK_REQUIRE(snakehead::field_set_ok(value_2, &Child::fields_set_, 0, "late"), 81);
+        snakehead::Int snk_u_2 = snakehead::get_field(value_2, &Child::late, &Child::fields_set_, 0,
+                                                      "late");
+        Child* value_3 = static_cast<Child*>(p);
+        SNK_REQUIRE(snakehead::field_set_ok(value_3, &Child::fields_set_, 1, "items"), 81);
+        snakehead::print(snk_u_2,
+                         snakehead::get_field(value_3, &Child::items, &Child::fields_set_, 1, "items"));
+        // L82: p.late += 1
+        SNK_REQUIRE(snakehead::field_set_ok(static_cast<Child*>(p), &Child::fields_set_, 0, "late"),
+                    82);
         snakehead::get_field(static_cast<Child*>(p), &Child::late, &Child::fields_set_, 0,
                              "late") += 1;
-        snakehead::print(snakehead::get_field(static_cast<Child*>(p), &Child::late,
-                                              &Child::fields_set_, 0, "late"));
+        // L83: print(p.late)
+        Child* value_4 = static_cast<Child*>(p);
+        SNK_REQUIRE(snakehead::field_set_ok(value_4, &Child::fields_set_, 0, "late"), 83);
+        snakehead::print(snakehead::get_field(value_4, &Child::late, &Child::fields_set_, 0,
+                                              "late"));
     }
     snakehead::try_(
         [&] {
@@ -255,24 +277,33 @@ void main()
     if (snakehead::is<Child>(q)) {
         snakehead::set_field(static_cast<Child*>(q), &Child::items, &Child::fields_set_,
                              1) = snakehead::shaded(snakehead::list<snakehead::Int>{4, 2});
-        snakehead::print(snakehead::get_field(static_cast<Child*>(q), &Child::items,
-                                              &Child::fields_set_, 1, "items"));
+        // L91: print(q.items)
+        Child* value_5 = static_cast<Child*>(q);
+        SNK_REQUIRE(snakehead::field_set_ok(value_5, &Child::fields_set_, 1, "items"), 91);
+        snakehead::print(snakehead::get_field(value_5, &Child::items, &Child::fields_set_, 1,
+                                              "items"));
     }
     Shortened* o = snakehead::init(snakehead::make<Shortened>(), seen, false);
     SNK_CHECK(92);
+    // L93: print(o.extra)
+    SNK_REQUIRE(snakehead::field_set_ok(o, &Shortened::fields_set_, 0, "extra"), 93);
     snakehead::print(snakehead::get_field(o, &Shortened::extra, &Shortened::fields_set_, 0,
                                           "extra"));
     Shortened* s = snakehead::init(snakehead::make<Shortened>(), seen, true);
     SNK_CHECK(94);
     snakehead::set_field(s, &Shortened::extra, &Shortened::fields_set_, 0) = 9;
+    // L96: print(s.extra)
+    SNK_REQUIRE(snakehead::field_set_ok(s, &Shortened::fields_set_, 0, "extra"), 96);
     snakehead::print(snakehead::get_field(s, &Shortened::extra, &Shortened::fields_set_, 0,
                                           "extra"));
     Grand* g = snakehead::init(snakehead::make<Grand>(), seen);
     SNK_CHECK(97);
     // L98: print(g.early, g.late, g.depth, len(seen))
-    snakehead::Int snk_u_2 = g->early;
-    snakehead::Int snk_u_3 = snakehead::get_field(g, &Child::late, &Child::fields_set_, 0, "late");
-    snakehead::print(snk_u_2, snk_u_3,
+    snakehead::Int snk_u_3 = g->early;
+    SNK_REQUIRE(snakehead::field_set_ok(g, &Child::fields_set_, 0, "late"), 98);
+    snakehead::Int snk_u_4 = snakehead::get_field(g, &Child::late, &Child::fields_set_, 0, "late");
+    SNK_REQUIRE(snakehead::field_set_ok(g, &Grand::fields_set_, 0, "depth"), 98);
+    snakehead::print(snk_u_3, snk_u_4,
                      snakehead::get_field(g, &Grand::depth, &Grand::fields_set_, 0, "depth"),
                      snakehead::len(seen));
 }

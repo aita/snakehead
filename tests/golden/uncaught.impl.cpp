@@ -49,7 +49,7 @@ void Square::init_(snakehead::Int size)
     SNK_CHECK(13);
     name = snakehead::shaded("square");
     sides = 4;
-    this->size = size;
+    this->size = snakehead::shaded(size);
 }
 
 void Square::trace_fields(snakehead::Tracer& t) const
@@ -73,7 +73,7 @@ void Boom::init_(snakehead::Int code)
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::set_exception_args(this);
-    this->code = code;
+    this->code = snakehead::shaded(code);
 }
 
 void Boom::trace_fields(snakehead::Tracer& t) const

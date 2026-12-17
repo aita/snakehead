@@ -49,7 +49,7 @@ template <class T> T last(snakehead::list<T> xs)
     static constexpr snakehead::Function fn_{"last", "generics.py", 20};
     SNK_FRAME(T);
     SNK_ENTER();
-    return xs[snakehead::len(xs) - 1];
+    return xs[snakehead::len(xs).value() - 1];
 }
 
 // L24: def map_list[T, U](xs: list[T], f: Callable[[T], U]) -> list[U]:
@@ -119,9 +119,16 @@ template <class T> snakehead::list<T> repeat(T x, snakehead::Int n)
     SNK_FRAME(snakehead::list<T>);
     SNK_ENTER();
     snakehead::list<T> out_;
-    for (std::int64_t _ = 0; _ < n; ) {
+    // L52: for _ in range(n):
+    //          out.append(x)
+    snakehead::Int _from_1 = snakehead::Int(0);
+    snakehead::Int _to_1 = n;
+    std::int64_t _a_1 = 0;
+    std::int64_t _b_1 = 0;
+    snakehead::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr);
+    for (std::int64_t _ = _a_1; _ < _b_1; ) {
         SNK_SAFEPOINT(52);
-        const std::int64_t _end_1 = snakehead::range_block_end(_, n.value(), 1);
+        const std::int64_t _end_1 = snakehead::range_block_end(_, _b_1, 1);
         for (; _ < _end_1; _++) {
             out_.append(x);
         }
@@ -150,7 +157,7 @@ template <class T> snakehead::list<T> reversed_copy(snakehead::list<T> xs)
     SNK_FRAME(snakehead::list<T>);
     SNK_ENTER();
     snakehead::list<T> out_;
-    snakehead::Int i = snakehead::len(xs) - 1;
+    snakehead::Int i = snakehead::len(xs).value() - 1;
     while (i >= 0) {
         SNK_SAFEPOINT(64);
         out_.append(xs[i]);

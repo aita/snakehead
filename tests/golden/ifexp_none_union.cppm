@@ -58,6 +58,7 @@ snakehead::str f(bool flag);
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
     snakehead::trace(snk_h_tracer, x);
+    snakehead::trace(snk_h_tracer, y);
 }
 
 // ifexp_none_union.py's top, which the initialisation runs.

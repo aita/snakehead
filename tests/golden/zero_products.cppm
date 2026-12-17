@@ -8,6 +8,7 @@
 // list handle): of a list element, a local, a field, on either side.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module zero_products;

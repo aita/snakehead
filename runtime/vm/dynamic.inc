@@ -972,8 +972,9 @@ Word dyn_convert(Word w, const Image* im, std::uint32_t t, const char* where)
     Word out;
     if (!dyn_to(w, im, t, &out)) {
         const std::string expected = type_text(im, t);
-        snakehead::detail::narrowed_type_fault(snakehead::detail::NarrowForm::narrowed, where, expected.c_str(), nullptr, 0,
+        snakehead::detail::raise_narrowed_type(snakehead::detail::NarrowForm::narrowed, where, expected.c_str(), nullptr, 0,
                                                any_type_name(w));
+        raise_onward();
     }
     return out;
 }
@@ -1582,7 +1583,7 @@ std::int64_t dyn_len(Word v)
 {
     snakehead::Any vv = to_any(v), r;
     if (snakehead::dyn::unary(DOp::Len, vv, r))
-        return r.int_value();
+        return r.int_value().value();
     if (any_kind(v) == A_OBJ && is_list_object(v.p))
         return list_size(v.p);
     if (is_tuple_w(v))
@@ -2652,7 +2653,7 @@ Word dyn_exec(DOp op, std::string_view name, Word* x, std::uint32_t n)
     case DOp::Int: {
         snakehead::Any r;
         if (snakehead::dyn::unary(DOp::Int, to_any(x[0]), r))
-            return wi(r.int_value());
+            return wi(r.int_value().value());
         throw_text<TypeError>(std::string("int() argument must be a string, a bytes-like object or a real number, not '")
                               + any_type_name(x[0]) + "'");
     }

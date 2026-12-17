@@ -43,7 +43,7 @@ void Node::init_(snakehead::Int value)
     static constexpr snakehead::Function fn_{"__init__", "closure_forward_reference.py", 160};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->value = value;
+    this->value = snakehead::shaded(value);
 }
 
 void Node::trace_fields(snakehead::Tracer& t) const
@@ -231,9 +231,9 @@ snakehead::Int outer5()
     snakehead::Cell<snakehead::Int>* m = snakehead::make<snakehead::Cell<snakehead::Int>>();
     snakehead::Cell<bool>* snk_h_bound_m = snakehead::make<snakehead::Cell<bool>>();
     snakehead::list<snakehead::fn<snakehead::Int()>> fs;
-    snakehead::Int base = 1;
+    std::int64_t base = 1;
     for (std::int64_t k_value = 0; k_value < 3; k_value++) {
-        k->value = k_value;
+        k->value = snakehead::shaded(k_value);
         fs.append(lambda_closure_4{base, m, snk_h_bound_m, k});
     }
     m->value = 100;
@@ -548,7 +548,7 @@ snakehead::str called_in_loop()
         SNK_SAFEPOINT(102);
         const std::int64_t k_value_end_1 = snakehead::range_block_end(k_value, 2, 1);
         for (; k_value < k_value_end_1; k_value++) {
-            k->value = k_value;
+            k->value = snakehead::shaded(k_value);
             fs.append(lambda_closure_13{m, snk_h_bound_m, k});
             snakehead::try_(
                 [&] {
@@ -726,8 +726,9 @@ snakehead::Int peek_closure_17::operator()()
     SNK_CHECK(166);
     if (tmp_1 != nullptr) {
         // L167: return node.value
-        Node* tmp_2 = snakehead::free_var(snakehead::not_none(node->value, nullptr, "Node"),
-                                          snk_h_bound_node->value, "node");
+        SNK_REQUIRE(snakehead::not_none_ok(node->value, nullptr, "Node"), 167);
+        Node* tmp_2 = snakehead::free_var(snakehead::not_none(node->value), snk_h_bound_node->value,
+                                          "node");
         SNK_CHECK(167);
         return tmp_2->value;
     }

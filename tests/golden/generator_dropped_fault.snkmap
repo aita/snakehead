@@ -17,25 +17,25 @@ c 58 85 9 indexing
 146 20 yield d
 c 140 158 18 dividing
 165 22 print("dividing finally")
-166 23 print(10 // d)
-167 24 print("never")
-c 162 168 18 dividing
-183 19 try:
-c 172 199 18 dividing
-260 29 yield 1
-c 254 272 27 calm
-279 31 print("calm finally", name)
-c 276 280 27 calm
-295 28 try:
-c 284 311 27 calm
-363 34 def main() -> None:
-368 35 a = calm("first")
-370 36 print(next(a))
-373 37 d = dividing(0)
-375 38 print(next(d))
-378 39 c = calm("between")
-380 40 print(next(c))
-383 41 i = indexing([1, 2])
-386 42 print(next(i))
-389 43 print("main ends")
-f 364 390 34 main
+167 23 print(10 // d)
+173 24 print("never")
+c 162 174 18 dividing
+189 19 try:
+c 178 205 18 dividing
+266 29 yield 1
+c 260 278 27 calm
+285 31 print("calm finally", name)
+c 282 286 27 calm
+301 28 try:
+c 290 317 27 calm
+369 34 def main() -> None:
+374 35 a = calm("first")
+376 36 print(next(a))
+379 37 d = dividing(0)
+381 38 print(next(d))
+384 39 c = calm("between")
+386 40 print(next(c))
+389 41 i = indexing([1, 2])
+392 42 print(next(i))
+395 43 print("main ends")
+f 370 396 34 main

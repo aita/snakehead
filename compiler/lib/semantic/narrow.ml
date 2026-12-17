@@ -140,7 +140,7 @@ let runs_code (x : expr) =
   | Chain (xs, _) -> List.exists obj xs
   | Truth y -> obj y
   | Format ps -> List.exists (function FLit _ -> false | FValue y | FFixed (y, _) -> obj y) ps
-  | Int _ | Float _ | Bool _ | Str _ | Bytes _ | None_ | Local _ | Const _ | Self | Field _ | Arith _ | Neg _ | Not _
+  | Int _ | BigInt _ | Float _ | Bool _ | Str _ | Bytes _ | None_ | Local _ | Const _ | Self | Field _ | Arith _ | Neg _ | Not _
   | And _ | Or _ | IfExp _ | ListLit _ | TupleLit _ | Pack _ | ToFloat _ | Widen _ | ToUnion _ | WidenUnion _
   | UnionCast _ | UnionGet _ | IsInstance _ | InstanceOf _ | NarrowedAs _ | TypeOf _ | TypeRef _ | Closure _
   | FuncRef _ | GenericRef _ | BoundMethod _ | NotNone _ | HasField _ | IsNone _ | EnumMember _ -> false

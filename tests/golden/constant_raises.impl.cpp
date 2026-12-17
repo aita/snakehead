@@ -9,6 +9,7 @@
 // catches it (SPEC.md 4.3).
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module constant_raises;
@@ -26,7 +27,11 @@ void main()
     snakehead::Int x;
     snakehead::try_(
         [&] {
-            x = snakehead::floordiv(snakehead::Int(1), snakehead::Int(0));
+            SNK_FRAME(void);
+            // L8: x = 1 // 0
+            snakehead::Int floordiv_1{};
+            SNK_REQUIRE(snakehead::floordiv(snakehead::Int(1), snakehead::Int(0), floordiv_1), 8);
+            x = floordiv_1;
             snakehead::print("no", x);
         },
         snakehead::except<snakehead::ZeroDivisionError>([&](snakehead::ZeroDivisionError* e) {
@@ -35,7 +40,11 @@ void main()
     snakehead::onward_if_raised();
     snakehead::try_(
         [&] {
-            x = snakehead::Int(1) % 0;
+            SNK_FRAME(void);
+            // L13: x = 1 % 0
+            snakehead::Int mod_1{};
+            SNK_REQUIRE(snakehead::mod(snakehead::Int(1), 0, mod_1), 13);
+            x = mod_1;
             snakehead::print("no", x);
         },
         snakehead::except<snakehead::ZeroDivisionError>([&](snakehead::ZeroDivisionError* e) {
@@ -44,17 +53,25 @@ void main()
     snakehead::onward_if_raised();
     snakehead::try_(
         [&] {
-            x = snakehead::lshift(snakehead::Int(1), snakehead::Int(-1));
+            SNK_FRAME(void);
+            // L18: x = 1 << -1
+            snakehead::Int lshift_1{};
+            SNK_REQUIRE(snakehead::lshift(snakehead::Int(1), snakehead::Int(-1), lshift_1), 18);
+            x = lshift_1;
             snakehead::print("no", x);
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
             snakehead::print("shift", snakehead::exception_str(e));
         }));
     snakehead::onward_if_raised();
-    snakehead::Int a = 3;
+    std::int64_t a = 3;
     snakehead::try_(
         [&] {
-            x = snakehead::rshift(a, snakehead::Int(-2));
+            SNK_FRAME(void);
+            // L24: x = a >> -2
+            snakehead::Int rshift_1{};
+            SNK_REQUIRE(snakehead::rshift(snakehead::Int(a), snakehead::Int(-2), rshift_1), 24);
+            x = rshift_1;
             snakehead::print("no", x);
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
@@ -75,7 +92,11 @@ void main()
     snakehead::onward_if_raised();
     snakehead::try_(
         [&] {
-            snakehead::print("no", snakehead::div(1.5, 0.0));
+            SNK_FRAME(void);
+            // L33: print("no", 1.5 / 0.0)
+            double div_1{};
+            SNK_REQUIRE(snakehead::div(1.5, 0.0, div_1), 33);
+            snakehead::print("no", div_1);
         },
         snakehead::except<snakehead::ZeroDivisionError>([&](snakehead::ZeroDivisionError* e) {
             snakehead::print("float", snakehead::exception_str(e));

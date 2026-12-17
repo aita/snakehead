@@ -28,12 +28,14 @@ bool counter::snk_h_step(snakehead::Any& out)
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
-        n = snakehead::dyn::eval(snakehead::dyn::Op(49), "unbound", {});
+        // L22: n = start
+        tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "unbound", {});
         if (snakehead::raised()) {
             snakehead::tb_here(&fn_, 22);
             state = -1;
             return snakehead::raised_out(this);
         }
+        n = tmp_1;
         n = start;
         while (true) {
             if (!SNK_POLL()) {
@@ -50,13 +52,15 @@ bool counter::snk_h_step(snakehead::Any& out)
                 state = -1;
                 return snakehead::raised_out(this);
             }
-            n = snakehead::dyn::eval(snakehead::dyn::Op(50), "",
-                                     {n, snakehead::box(snakehead::Int(1))});
+            // L25: n += 1
+            tmp_2 = snakehead::dyn::eval(snakehead::dyn::Op(50), "",
+                                         {n, snakehead::box(snakehead::Int(1))});
             if (snakehead::raised()) {
                 snakehead::tb_here(&fn_, 25);
                 state = -1;
                 return snakehead::raised_out(this);
             }
+            n = tmp_2;
         }
     }
     state = -1;
@@ -91,6 +95,8 @@ void counter::trace_fields(snakehead::Tracer& t) const
     snakehead::Generator<snakehead::Any, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
     snakehead::trace(t, this->start);
     snakehead::trace(t, this->n);
+    snakehead::trace(t, this->tmp_1);
+    snakehead::trace(t, this->tmp_2);
 }
 
 const snakehead::GcType counter::gc_type{sizeof(counter), &snakehead::trace_object<counter>,
@@ -112,38 +118,40 @@ bool evens::snk_h_step(snakehead::Int& out)
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
-        i = snakehead::dyn::eval(snakehead::dyn::Op(49), "unbound", {});
+        // L29: i = 0
+        tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "unbound", {});
         if (snakehead::raised()) {
             snakehead::tb_here(&fn_, 29);
             state = -1;
             return snakehead::raised_out(this);
         }
+        i = tmp_1;
         i = snakehead::box(snakehead::Int(0));
         // L30: while i < limit:
         //          yield i
         //          i += 2
         while (true) {
-            tmp_1 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(15), "",
+            tmp_2 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(15), "",
                                                                  {i, snakehead::box(limit)}));
             if (snakehead::raised()) {
                 snakehead::tb_here(&fn_, 30);
                 state = -1;
                 return snakehead::raised_out(this);
             }
-            if (!tmp_1)
+            if (!tmp_2)
                 break;
             if (!SNK_POLL()) {
                 state = -1;
                 return snakehead::raised_out(this);
             }
             // L31: yield i
-            tmp_2 = snakehead::dyn::to_int(i);
+            tmp_3 = snakehead::dyn::to_int(i);
             if (snakehead::raised()) {
                 snakehead::tb_here(&fn_, 31);
                 state = -1;
                 return snakehead::raised_out(this);
             }
-            out = tmp_2;
+            out = tmp_3;
             state = 1;
             return true;
         case 1:;
@@ -152,13 +160,15 @@ bool evens::snk_h_step(snakehead::Int& out)
                 state = -1;
                 return snakehead::raised_out(this);
             }
-            i = snakehead::dyn::eval(snakehead::dyn::Op(50), "",
-                                     {i, snakehead::box(snakehead::Int(2))});
+            // L32: i += 2
+            tmp_4 = snakehead::dyn::eval(snakehead::dyn::Op(50), "",
+                                         {i, snakehead::box(snakehead::Int(2))});
             if (snakehead::raised()) {
                 snakehead::tb_here(&fn_, 32);
                 state = -1;
                 return snakehead::raised_out(this);
             }
+            i = tmp_4;
         }
     }
     state = -1;
@@ -195,6 +205,8 @@ void evens::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->i);
     snakehead::trace(t, this->tmp_1);
     snakehead::trace(t, this->tmp_2);
+    snakehead::trace(t, this->tmp_3);
+    snakehead::trace(t, this->tmp_4);
 }
 
 const snakehead::GcType evens::gc_type{sizeof(evens), &snakehead::trace_object<evens>, nullptr,

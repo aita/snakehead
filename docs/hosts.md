@@ -14,6 +14,12 @@ implemented and tested.
   says where the C++ comes from with `__cpp_header__` or `__cpp_module__`. Plain values are
   Python's `int`, `float`, `bool`, `str`; values whose width the C++ fixes are `snakehead.i32`,
   `snakehead.u8`, `snakehead.f32`... (SPEC.md 3.3).
+- **An `int` at the boundary** is the host's `std::int64_t`. An argument is converted where the
+  call stands, after every argument is evaluated and before the host function is entered
+  (`snakehead::host_int`): an int past 64 bits is `OverflowError: int too big to convert`
+  (the CPython binding's `PyLong_AsLongLong` text), raised as the host's own error at the call,
+  and the function is not called (`host_call`; docs/design/integers.md section 6;
+  `tests/hosts/counter/tally.py`). A result is a machine integer, made an int after the call.
 - **Strings at the boundary** are UTF-8 with an explicit length: `str_view {data, size}` across a
   C boundary, `std::string_view` in C++ host code built with the program; never a bare
   `const char*`. Generated code passes `s.view()` (a literal as itself, or as
@@ -480,7 +486,8 @@ print(lib.tiny_add(1, 2))
   `ffi_fn_<mod>_<f>_`, a plain `noexcept` function that host_call calls, which checks each int
   argument (`snakehead::ffi::fits<T>`), calls through the pointer (looked up: the library's,
   else the slot) and converts the result
-  (`snakehead::ffi::result`: a `std::int64_t` for an int, as a host function returns one). The
+  (`snakehead::ffi::result`: a `std::int64_t` for an int, as a host function returns one, or
+  with big integers a `std::uint64_t` for an unsigned 64-bit one). The
   variables and declarations are what the implementation unit (the header form: the source)
   holds (`Cppgen.Split.is_ffi_definition`; an inline variable of a module interface is not
   emitted by MSVC unless the interface uses it), initialized in order, before `main`. The
@@ -497,9 +504,10 @@ print(lib.tiny_add(1, 2))
   `fatal: snakehead.ffi: the library 'key' (path) could not be loaded: ...` and exit status 1
   (under CPython the extension module does not import); no fault can be raised before the
   program's first frame.
-- **Other differences from CPython**: an unsigned 64-bit result above 2**63 - 1 is an
-  OverflowError at the call (CPython gives the int; ints past 64 bits wait); an int
-  argument's OverflowError is a fault, which compiled code cannot catch (CPython can).
+- **Other differences from CPython**: an int argument's OverflowError is a fault, which
+  compiled code cannot catch (CPython can). An unsigned 64-bit result above 2**63 - 1 is that
+  int, made after the call (`snakehead::ffi::int_result`), as CPython gives it; with
+  `--no-bigint` it is an OverflowError at the call.
 - **Rejected, each with what is missing**: in a program (`tests/rejects/ffi/`), `import
   ctypes` and `from ctypes import ...` (`Stdmods`: they point here; `ctypes` itself waits for
   the register VM), `from cffi import ...` and `import cffi` (a build file's; ABI mode,

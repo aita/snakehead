@@ -95,8 +95,9 @@ void fault_stage(const char* text, std::size_t size);
 // The same with the exception's args made by the caller (a ListObject<Any>, the tuple): the staged
 // text is still the report's message. dict.hpp's fault_key passes (key,).
 [[noreturn]] SNAKEHEAD_COLD void fault_staged_args(FaultKind kind, Object* args);
-// A TypedDict's key it does not have (core.hpp's key_check, del_key): KeyError(key), as CPython's.
-[[noreturn]] SNAKEHEAD_COLD void fault_missing_key(const char* key);
+// A TypedDict's key it does not have (core.hpp's key_check, del_key): KeyError(key), as CPython's,
+// raised (pending).
+SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_missing_key(const char* key);
 // The same fault again with its own object (null: one is made), as Job::result() passes on a
 // job's fault: the object keeps its args, and its __context__ is set as a raise sets it.
 [[noreturn]] SNAKEHEAD_COLD void fault_again(FaultKind kind, const char* text, std::size_t size, BaseException* e,
@@ -124,6 +125,13 @@ template <class Build>
 // OverflowError for a float result out of range (x ** y), CPython's errno form: (34, strerror(ERANGE))
 [[noreturn]] SNAKEHEAD_COLD void fault_float_range();
 [[noreturn]] SNAKEHEAD_COLD void fault_recursion();
+// The returning raises int.hpp's operations use (exceptions.hpp declares them with the rest of
+// the family; errors.cpp): ZeroDivisionError("division by zero"), E(text) of a kind, and a float
+// result out of range (OverflowError, CPython's errno form, as fault_float_range's).
+SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_zero_division();
+SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_kind(FaultKind kind, const char* text);
+SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_kind(FaultKind kind, const char* text, std::size_t size);
+SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_float_range();
 [[noreturn]] void refault();   // go on outward after a cleanup
 namespace detail {
 // A fault landed on a try_'s record or a cleanup record: its object becomes the pending exception
@@ -377,14 +385,26 @@ SNAKEHEAD_INLINE void host_returned(Context& c)
 // making the exception object is no allocation of the path that does not raise (4.5); a function
 // marked @allocates, or @reenters (the script code it runs may allocate), goes through
 // host_call_allocating.
+//
+// An argument that did not convert (host_int: an int past 64 bits) has made an OverflowError
+// pending as a host's own: the function is not entered, and the error is raised as the host's.
 template <class F, class... A>
 SNAKEHEAD_INLINE decltype(auto) host_call_allocating(F&& f, A&&... a)
 {
     Context& c = ctx();
     ++c.host_calls;
     if constexpr (std::is_void_v<std::invoke_result_t<F, A...>>) {
-        f(std::forward<A>(a)...);
+        if (!c.host_fault) [[likely]]
+            f(std::forward<A>(a)...);
         detail::host_returned(c);
+    } else if constexpr (!std::is_reference_v<std::invoke_result_t<F, A...>>) {
+        if (c.host_fault) [[unlikely]] {
+            detail::host_returned(c);
+            return std::invoke_result_t<F, A...>{};
+        }
+        auto result = f(std::forward<A>(a)...);
+        detail::host_returned(c);
+        return result;
     } else {
         decltype(auto) result = f(std::forward<A>(a)...);
         detail::host_returned(c);
@@ -399,10 +419,21 @@ SNAKEHEAD_INLINE decltype(auto) host_call(F&& f, A&&... a)
     const std::uint64_t allocations = c.allocations;
     ++c.host_calls;
     if constexpr (std::is_void_v<std::invoke_result_t<F, A...>>) {
-        f(std::forward<A>(a)...);
+        if (!c.host_fault) [[likely]]
+            f(std::forward<A>(a)...);
         if (c.allocations != allocations && !c.host_fault) [[unlikely]]
             detail::host_allocated();
         detail::host_returned(c);
+    } else if constexpr (!std::is_reference_v<std::invoke_result_t<F, A...>>) {
+        if (c.host_fault) [[unlikely]] {
+            detail::host_returned(c);
+            return std::invoke_result_t<F, A...>{};
+        }
+        auto result = f(std::forward<A>(a)...);
+        if (c.allocations != allocations && !c.host_fault) [[unlikely]]
+            detail::host_allocated();
+        detail::host_returned(c);
+        return result;
     } else {
         decltype(auto) result = f(std::forward<A>(a)...);
         if (c.allocations != allocations && !c.host_fault) [[unlikely]]

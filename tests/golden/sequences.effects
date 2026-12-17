@@ -1,4 +1,4 @@
-score: noraise; noalloc
+score: noraise; may allocate: line 18 makes an int that has no range (`u.hp` is a field of plain int), which may be a big int, which allocates
 by_len: noraise; noalloc
 main: may raise ValueError, IndexError, OverflowError, ZeroDivisionError; may allocate: line 26 allocates a list
 lambda (line 48): noraise; noalloc
@@ -12,6 +12,6 @@ lambda (line 57): noraise; noalloc
 lambda (line 60): noraise; noalloc
 lambda (line 62): noraise; noalloc
 lambda (line 62): noraise; noalloc
-lambda (line 63): noraise; noalloc
+lambda (line 63): noraise; may allocate: line 63 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
 lambda (line 63): noraise; noalloc
 lambda (line 74): noraise; noalloc

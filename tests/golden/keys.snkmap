@@ -34,5 +34,5 @@ file keys.impl.cpp keys.py
 92 39 tri = {(1, 2.5, "x"): True}
 96 40 print(tri, tri.get((1, 2.5, "x"), False), tri.get((1, 2.5, "y"), False))
 99 41 sq = {x / 2: x * x for x in range(5)}
-105 42 print(sq, sq.setdefault(9.5, 0), sq)
-f 26 106 11 main
+104 42 print(sq, sq.setdefault(9.5, 0), sq)
+f 26 105 11 main

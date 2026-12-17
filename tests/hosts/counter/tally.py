@@ -16,6 +16,10 @@ def main() -> None:
     half = scale(f32(0.5))
     print(half, scale(f32(0.1)), half * 2.0)
     print(share(5))
+    try:
+        add(2**70)   # past the host's std::int64_t: an OverflowError, and add is not entered
+    except OverflowError as e:
+        print("OverflowError:", e, total())
     print(share(0))   # the host reports a ZeroDivisionError, raised at this line
 
 

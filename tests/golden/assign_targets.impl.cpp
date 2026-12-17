@@ -9,6 +9,7 @@
 // once, the targets assigned from left to right).
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -92,7 +93,7 @@ void scoped()
     static constexpr snakehead::Function fn_{"scoped", "assign_targets.py", 26};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::Int n = 100;
+    std::int64_t n = 100;
     snakehead::list<double> snk_h_comp_29_10;
     // L29: [n * f for n, (s, f) in pairs()]
     snakehead::list<std::pair<snakehead::Int, std::pair<snakehead::str, double>>> pairs_1 = ::snk::assign_targets::pairs();
@@ -136,13 +137,13 @@ void main()
     auto [i, j] = std::pair<snakehead::Int, snakehead::Int>{0, 2};
     auto [snk_h_unpacked42_4_0, snk_h_unpacked42_11_1] = std::pair<snakehead::Int, snakehead::Int>{xs[j],
                                                                                                    xs[i]};
-    xs.store(i) = snk_h_unpacked42_4_0;
-    xs.store(j) = snk_h_unpacked42_11_1;
+    xs.store(i) = snakehead::shaded(snk_h_unpacked42_4_0);
+    xs.store(j) = snakehead::shaded(snk_h_unpacked42_11_1);
     snakehead::print(xs);
     auto [snk_h_unpacked45_4_0, snk_h_unpacked45_19_1] = std::pair<snakehead::Int, snakehead::Int>{9,
                                                                                                    1};
-    xs.store(xs[0] - 1) = snk_h_unpacked45_4_0;
-    xs.store(0) = snk_h_unpacked45_19_1;
+    xs.store(xs[0] - 1) = snakehead::shaded(snk_h_unpacked45_4_0);
+    xs.store(0) = snakehead::shaded(snk_h_unpacked45_19_1);
     snakehead::print(xs);
     auto [snk_h_unpacked47_4_0, snk_h_unpacked47_7_1] = std::pair<snakehead::Int, std::pair<snakehead::str, double>>{1,
                                                                                                                      std::pair<snakehead::str,
@@ -156,9 +157,9 @@ void main()
                                                                                                                                                 double>>{3, std::pair<snakehead::Int, double>{4, 0.25}}};
     a = snk_h_unpacked49_4_0;
     auto [snk_h_unpacked49_8_0, snk_h_unpacked49_16_1] = snk_h_unpacked49_7_1;
-    b->hits = snk_h_unpacked49_8_0;
+    b->hits = snakehead::shaded(snk_h_unpacked49_8_0);
     auto [snk_h_unpacked49_17_0, snk_h_unpacked49_24_1] = snk_h_unpacked49_16_1;
-    xs.store(2) = snk_h_unpacked49_17_0;
+    xs.store(2) = snakehead::shaded(snk_h_unpacked49_17_0);
     f = snk_h_unpacked49_24_1;
     snakehead::print(a, b->hits, xs, f);
     auto [u, v] = std::pair<snakehead::Int, snakehead::Int>{4, 5};
@@ -233,8 +234,8 @@ void main()
     snakehead::print(m, k, calls);
     snakehead::Int snk_h_chained68_4 = ::snk::assign_targets::noted(calls, "again", 7);
     SNK_CHECK(68);
-    b->hits = snk_h_chained68_4;
-    xs.store(1) = snk_h_chained68_4;
+    b->hits = snakehead::shaded(snk_h_chained68_4);
+    xs.store(1) = snakehead::shaded(snk_h_chained68_4);
     snakehead::print(b->hits, xs, calls);
     std::pair<snakehead::Int, snakehead::Int> snk_h_chained70_4 = std::pair<snakehead::Int, snakehead::Int>{1,
                                                                                                             2};

@@ -17,7 +17,7 @@ def _contextmanager_twice() -> Generator[int, None, None]: generator; may raise 
 def twice() -> _GeneratorContextManager[int]: may raise RecursionError; may allocate
 def _contextmanager_stubborn() -> Generator[int, None, None]: generator; may raise RecursionError; noalloc
 def stubborn() -> _GeneratorContextManager[int]: may raise RecursionError; may allocate
-def _contextmanager_counted(start: int, step: int, label: str) -> Generator[int, None, None]: generator; may raise RecursionError; noalloc; escapes start, step, label
+def _contextmanager_counted(start: int, step: int, label: str) -> Generator[int, None, None]: generator; may raise RecursionError; may allocate; escapes start, step, label
 def counted(start: int, step: int, label: str) -> _GeneratorContextManager[int]: may raise RecursionError; may allocate; escapes start, step, label
 def _contextmanager_first[T](items: list[T]) -> Generator[T, None, None]: generator; may raise IndexError, RecursionError; noalloc; escapes items
 def first[T](items: list[T]) -> _GeneratorContextManager[T]: may raise RecursionError; may allocate; escapes items
@@ -38,7 +38,7 @@ def inside() -> Generator[str, None, None]: generator; may raise RecursionError,
 def returns() -> int: may raise RecursionError, ValueError, KeyError, TypeError, IndexError, KeyboardInterrupt, RuntimeError, BaseException; may allocate
 def show(e: BaseException) -> None: may raise RecursionError; may allocate
 def main() -> None: may raise RecursionError, ValueError, KeyError, TypeError, IndexError, KeyboardInterrupt, RuntimeError, BaseException; may allocate
-def Account__contextmanager_transaction(self: Account, amount: int) -> Generator[int, None, None]: generator; may raise RecursionError; noalloc; escapes self, amount
+def Account__contextmanager_transaction(self: Account, amount: int) -> Generator[int, None, None]: generator; may raise RecursionError; may allocate; escapes self, amount
 def _contextmanager_plain_gen() -> Generator[int, None, None]: generator; may raise RecursionError; noalloc
 def _contextmanager_captured_gen(prefix: str, n: int) -> Generator[str, None, None]: generator; may raise RecursionError; may allocate; escapes prefix, n
 def $init() -> None: may raise RecursionError, ValueError, KeyError, TypeError, IndexError, KeyboardInterrupt, RuntimeError, BaseException; may allocate

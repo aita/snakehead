@@ -42,7 +42,7 @@ void ParseError::init_(const Pos& pos, snakehead::list<snakehead::str> expected)
     static constexpr snakehead::Function fn_{"__init__", "exception_args_unboxed.py", 20};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->pos = pos;
+    this->pos = snakehead::shaded(pos);
     this->expected = snakehead::shaded(expected);
 }
 
@@ -122,7 +122,7 @@ void main()
             // L39: print(k.kind, k, repr(k), len(k.args))
             Kind snk_h_print_arg0_39_8 = k->kind;
             snakehead::str snk_h_print_arg2_39_8 = snakehead::exception_repr(k);
-            snakehead::Int snk_h_print_arg3_39_8 = snakehead::len(snakehead::exception_args(k));
+            std::int64_t snk_h_print_arg3_39_8 = snakehead::len(snakehead::exception_args(k)).value();
             snakehead::str snk_h_print_text1_39_8 = snakehead::exception_str(k);
             snakehead::print(snk_h_print_arg0_39_8, snk_h_print_text1_39_8, snk_h_print_arg2_39_8,
                              snk_h_print_arg3_39_8);

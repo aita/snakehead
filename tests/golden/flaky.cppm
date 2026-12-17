@@ -21,6 +21,12 @@ inline snakehead::Int VALUE{};
 // L6: def check() -> int:
 snakehead::Int check();
 
+// The module variables that hold references: roots of the collector.
+inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+{
+    snakehead::trace(snk_h_tracer, VALUE);
+}
+
 // flaky.py's top, which the initialisation runs.
 void snk_h_top();
 

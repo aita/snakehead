@@ -26,7 +26,7 @@ void Base::init_(snakehead::Int n)
     static constexpr snakehead::Function fn_{"__init__", "super_init_skipped.py", 9};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::set_field(this, &Base::n, &Base::fields_set_, 0) = n;
+    snakehead::set_field(this, &Base::n, &Base::fields_set_, 0) = snakehead::shaded(n);
     snakehead::set_field(this, &Base::label, &Base::fields_set_, 1) = snakehead::shaded("");
     // L12: self.label = self.describe()
     snakehead::str describe_1 = describe();
@@ -40,6 +40,8 @@ snakehead::str Base::describe()
     static constexpr snakehead::Function fn_{"describe", "super_init_skipped.py", 14};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
+    // L15: return "base " + str(self.n)
+    SNK_REQUIRE(snakehead::field_set_ok(this, &Base::fields_set_, 0, "n"), 15);
     return "base " + snakehead::to_str(snakehead::get_field(this, &Base::n, &Base::fields_set_, 0,
                                                             "n"));
 }
@@ -76,6 +78,8 @@ snakehead::str Maybe::describe()
     static constexpr snakehead::Function fn_{"describe", "super_init_skipped.py", 24};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
+    // L25: return "maybe " + str(self.n) + " " + str(self.ready)
+    SNK_REQUIRE(snakehead::field_set_ok(this, &Base::fields_set_, 0, "n"), 25);
     return "maybe " + snakehead::to_str(snakehead::get_field(this, &Base::n, &Base::fields_set_, 0,
                                                              "n")) + " " + snakehead::to_str(ready);
 }
@@ -100,10 +104,17 @@ void Retry::init_(snakehead::Int tries)
     static constexpr snakehead::Function fn_{"__init__", "super_init_skipped.py", 29};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->tries = tries;
-    for (std::int64_t i = 0; i < tries; ) {
+    this->tries = snakehead::shaded(tries);
+    // L31: for i in range(tries):
+    //          super().__init__(i * 10)
+    snakehead::Int i_from_1 = snakehead::Int(0);
+    snakehead::Int i_to_1 = tries;
+    std::int64_t i_a_1 = 0;
+    std::int64_t i_b_1 = 0;
+    snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr);
+    for (std::int64_t i = i_a_1; i < i_b_1; ) {
         SNK_SAFEPOINT(31);
-        const std::int64_t i_end_1 = snakehead::range_block_end(i, tries.value(), 1);
+        const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
         for (; i < i_end_1; i++) {
             Base::init_(snakehead::Int(i) * 10);
             SNK_CHECK(32);
@@ -117,6 +128,8 @@ snakehead::str Retry::describe()
     static constexpr snakehead::Function fn_{"describe", "super_init_skipped.py", 34};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
+    // L35: return "retry " + str(self.n)
+    SNK_REQUIRE(snakehead::field_set_ok(this, &Base::fields_set_, 0, "n"), 35);
     return "retry " + snakehead::to_str(snakehead::get_field(this, &Base::n, &Base::fields_set_, 0,
                                                              "n"));
 }
@@ -187,8 +200,10 @@ snakehead::str show(Base* b)
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     // L49: return b.label + " / " + str(b.n)
+    SNK_REQUIRE(snakehead::field_set_ok(b, &Base::fields_set_, 1, "label"), 49);
     snakehead::str tmp_1 = snakehead::get_field(b, &Base::label, &Base::fields_set_, 1,
                                                 "label") + " / ";
+    SNK_REQUIRE(snakehead::field_set_ok(b, &Base::fields_set_, 0, "n"), 49);
     return tmp_1 + snakehead::to_str(snakehead::get_field(b, &Base::n, &Base::fields_set_, 0, "n"));
 }
 
@@ -228,6 +243,8 @@ void main()
     snakehead::print(show_3);
     Bare* b = snakehead::init(bare_obj.make());
     SNK_CHECK(59);
+    // L60: print(b.n)
+    SNK_REQUIRE(snakehead::field_set_ok(b, &Base::fields_set_, 0, "n"), 60);
     snakehead::print(snakehead::get_field(b, &Base::n, &Base::fields_set_, 0, "n"));
     snakehead::set_field(b, &Base::label, &Base::fields_set_, 1) = snakehead::shaded("set later");
     // L62: print(show(b))
@@ -237,6 +254,8 @@ void main()
     Never* nv = snakehead::init(never_obj.make());
     SNK_CHECK(63);
     snakehead::print(nv->extra);
+    // L65: print(nv.n)
+    SNK_REQUIRE(snakehead::field_set_ok(nv, &Base::fields_set_, 0, "n"), 65);
     snakehead::print(snakehead::get_field(nv, &Base::n, &Base::fields_set_, 0, "n"));
 }
 

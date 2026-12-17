@@ -1,22 +1,22 @@
 snakehead-sourcemap 1
 file zero_products.cppm zero_products.py
 0 26 main()
-20 5 class Counter:
+21 5 class Counter:
 file zero_products.impl.cpp zero_products.py
 0 26 main()
-20 6 def __init__(self, n: int) -> None:
-25 7 self.n = n
-f 21 26 6 __init__
-41 10 def total(xs: list[int]) -> int:
-46 11 t = xs[0] * 0
-47 12 for x in xs:
-49 13 t = t + x
-51 14 return t
-f 42 52 10 total
-55 17 def main() -> None:
-61 18 xs = [3, 4, 5]
-62 19 n = 7
-63 20 c = Counter(9)
-66 21 print(total(xs), xs[1] * 0, 0 * xs[2], n * 0, 0 * n, c.n * 0, 0 * c.n)
-69 22 print("ab" * 0 == "", len([1] * 0))
-f 56 71 17 main
+21 6 def __init__(self, n: int) -> None:
+26 7 self.n = n
+f 22 27 6 __init__
+42 10 def total(xs: list[int]) -> int:
+47 11 t = xs[0] * 0
+48 12 for x in xs:
+50 13 t = t + x
+52 14 return t
+f 43 53 10 total
+56 17 def main() -> None:
+62 18 xs = [3, 4, 5]
+63 19 n = 7
+64 20 c = Counter(9)
+67 21 print(total(xs), xs[1] * 0, 0 * xs[2], n * 0, 0 * n, c.n * 0, 0 * c.n)
+70 22 print("ab" * 0 == "", len([1] * 0))
+f 57 72 17 main

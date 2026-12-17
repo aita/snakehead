@@ -10,6 +10,7 @@
 // main uncaught at the end (Stop).
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module raising_values;
@@ -61,7 +62,7 @@ void Gate::init_(snakehead::Int limit)
     static constexpr snakehead::Function fn_{"__init__", "raising_values.py", 55};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->limit = limit;
+    this->limit = snakehead::shaded(limit);
 }
 
 // L58: def pass_(self, x: int) -> int:
@@ -257,7 +258,7 @@ void main()
             snakehead::print("caught", e->why);
         }));
     SNK_PASS
-    snakehead::Int limit = 10;
+    std::int64_t limit = 10;
     snakehead::fn<snakehead::Int(snakehead::Int)> capped = capped_closure_0{limit};
     // L76: print(apply_all([check_positive, capped, lambda x: x - 1], 20))
     snakehead::fn<snakehead::Int(snakehead::Int)> tmp_1 = ::snk::raising_values::check_positive;

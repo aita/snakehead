@@ -30,7 +30,11 @@ void outer(snakehead::list<snakehead::Int> xs, snakehead::Int zero)
             SNK_CHECK(8);
         },
         snakehead::finally([&] {
-            snakehead::print("outer cleanup", snakehead::floordiv(snakehead::Int(10), zero));
+            SNK_FRAME(void);
+            // L10: print("outer cleanup", 10 // zero)
+            snakehead::Int floordiv_1{};
+            SNK_REQUIRE(snakehead::floordiv(snakehead::Int(10), zero, floordiv_1), 10);
+            snakehead::print("outer cleanup", floordiv_1);
         }));
     SNK_PASS
 }

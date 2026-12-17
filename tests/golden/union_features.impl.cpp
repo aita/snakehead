@@ -43,7 +43,10 @@ snakehead::str Node::describe()
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     if (next != nullptr) {
-        return name + "->" + snakehead::not_none_attr(next, "name")->name;
+        // L23: return self.name + "->" + self.next.name
+        snakehead::str tmp_1 = name + "->";
+        SNK_REQUIRE(snakehead::not_none_attr_ok(next, "name"), 23);
+        return tmp_1 + snakehead::not_none(next)->name;
     }
     return name + "->end";
 }
@@ -55,13 +58,15 @@ snakehead::str Node::value_text()
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     if (value.index() == 0) {
-        return "int " + snakehead::to_str(snakehead::narrowed_member<0>(value,
-                                                                        "field 'value' of 'Node'",
-                                                                        "int",
-                                                                        "int|str|NoneType") + 1);
+        // L28: return "int " + str(self.value + 1)
+        SNK_REQUIRE(snakehead::holds_member<0>(value, "field 'value' of 'Node'", "int", "int|str|NoneType"),
+                    28);
+        return "int " + snakehead::to_str(*std::get_if<0>(&value) + 1);
     } else if (value.index() == 1) {
-        return "str " + snakehead::narrowed_member<1>(value, "field 'value' of 'Node'", "str",
-                                                      "int|str|NoneType").upper();
+        // L30: return "str " + self.value.upper()
+        SNK_REQUIRE(snakehead::holds_member<1>(value, "field 'value' of 'Node'", "str", "int|str|NoneType"),
+                    30);
+        return "str " + (*std::get_if<1>(&value)).upper();
     }
     return "nothing";
 }
@@ -109,7 +114,7 @@ void Holder::init_(std::variant<Spot, snakehead::Int> p)
     static constexpr snakehead::Function fn_{"__init__", "union_features.py", 99};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->p = p;
+    this->p = snakehead::shaded(p);
 }
 
 void Holder::trace_fields(snakehead::Tracer& t) const
@@ -223,9 +228,17 @@ void main()
     snakehead::str value_text_3 = node_1->value_text();
     SNK_CHECK(74);
     snakehead::print(value_text_1, value_text_2, value_text_3);
-    if (a->next != nullptr && snakehead::not_none_attr(a->next, "value")->value.index() != 2) {
-        snakehead::print("next has",
-                         union_text_(snakehead::not_none_attr(a->next, "value")->value));
+    // L75: if a.next is not None and a.next.value is not None:
+    //          print("next has", a.next.value)
+    bool and_1 = a->next != nullptr;
+    if (and_1) {
+        SNK_REQUIRE(snakehead::not_none_attr_ok(a->next, "value"), 75);
+        and_1 = snakehead::not_none(a->next)->value.index() != 2;
+    }
+    if (and_1) {
+        // L76: print("next has", a.next.value)
+        SNK_REQUIRE(snakehead::not_none_attr_ok(a->next, "value"), 76);
+        snakehead::print("next has", union_text_(snakehead::not_none(a->next)->value));
     }
     // L77: print(first_word(a), first_word(b), first_word(Node("z")))
     snakehead::str first_word_1 = ::snk::union_features::first_word(a);
@@ -308,7 +321,9 @@ void main()
     if (a->next != nullptr) {
         a->unlink();
         SNK_CHECK(93);
-        snakehead::print(snakehead::not_none_attr(a->next, "name")->name);
+        // L94: print(a.next.name)
+        SNK_REQUIRE(snakehead::not_none_attr_ok(a->next, "name"), 94);
+        snakehead::print(snakehead::not_none(a->next)->name);
     }
 }
 
