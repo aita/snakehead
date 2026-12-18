@@ -352,7 +352,7 @@ def linked_with_lto(exe: str) -> bool:
 # "Continuation lines in the source map"). The program's innermost frame then names the line
 # given here (its number, or its source text under CPython's number) instead of CPython's; any
 # other line, or a difference in another frame, is still a difference.
-WINDOWS_STATEMENT_LINES: dict[str, int] = {"fault_continuation_line": 7}
+WINDOWS_STATEMENT_LINES: dict[str, int] = {"fault_continuation_line": 7, "fault_continuation_arg": 16}
 
 
 def innermost_source(report: str) -> str | None:

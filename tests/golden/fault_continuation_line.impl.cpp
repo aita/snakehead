@@ -22,7 +22,7 @@ snakehead::Int pick(snakehead::list<snakehead::Int> xs, snakehead::Int i)
     SNK_ENTER();
     return snakehead::own::add<1>(xs[0] +
             xs[1],
-            xs[i]);
+            snakehead::line_arg(xs[i]));
 }
 
 // L12: def main() -> None:
@@ -42,7 +42,7 @@ void main()
     std::int64_t floordiv64_1{};
     SNK_REQUIRE(snakehead::floordiv64(a, b, floordiv64_1), 18);
     snakehead::print("start", snk_u,
-            floordiv64_1);
+            snakehead::line_arg(floordiv_1));
     // L19: print(pick(xs,
     //                 2))
     snakehead::Int pick_1 = ::snk::fault_continuation_line::pick(xs, 2);

@@ -73,6 +73,14 @@
 
 SNAKEHEAD_EXPORT namespace snakehead {
 
+// An argument of a call on a continuation line of its statement (a Lined operand, docs/build.md
+// "Continuation lines in the source map"), as itself: a value bound to the reference here
+// before the call's parameter is made from it. GCC (13, 14) records an inlined call whose class
+// result initializes a parameter directly at the line where the enclosing call starts, so a
+// fault in the operand would be reported there; bound to a reference, it keeps its own line.
+// The cost is a move into the parameter where the value would have been built in it.
+template <class T> SNAKEHEAD_INLINE constexpr T&& line_arg(T&& v) noexcept { return static_cast<T&&>(v); }
+
 // -- objects -----------------------------------------------------------------------------
 
 // A type id (COMPILER.md, "Runtime type information"): FNV-1a (64 bits) of the type's fully

@@ -40,7 +40,7 @@ void main()
         snk_h_comp_12_19.append(snk_h_v_x_12_19 * 2);
     }
     snakehead::print("a\0011\002b", snk_h_comp_12_19,
-            xs[1]);
+            snakehead::line_arg(xs[1]));
     // L14: print(len("a\x011\x02b"), ord("\x01"), ord("\x02"))
     snakehead::Int snk_u_1 = snakehead::len("a\0011\002b");
     snakehead::Int tmp_1 = snakehead::ord("\001");

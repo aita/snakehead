@@ -76,20 +76,19 @@ from the module's C++ tree:
   nearest record in every section of the file (`report.cpp`, `nearest_record`).
 - **Continuation lines in the source map:** a statement's records give its first line; an
   operation that can fault in its own frame on a later line of the statement (a subscript, a
-  field read, a division or power that may fault, a built-in that faults: `Lexpr.lexpr_k`) is
-  a `Cpp.Lined` operand, which the emitter starts on a C++ line of its own with a record of its
-  line, so the fault is reported at the line CPython gives. That reads the operand's own
-  line from the debug information: DWARF does (Linux, WebAssembly); CodeView (Windows: MSVC,
-  and clang there) gives the statement's first line. This is an accepted run-time difference
-  from CPython on Windows: `tests/corpus_test.py` records it as the known line of
-  `fault_continuation_line`.
-  GCC (13 and 14) records the line of an inlined call whose class result is passed by value as
-  another call's argument at the line where that call starts (its `DW_AT_call_line`), so such
-  an operand on a continuation line is reported at the statement's first line. The runtime's
-  own calls the lowering writes around operands (`snakehead::own::add` and the rest,
-  `int.hpp`) take their operands by reference, which keeps the operand's line; a call of a
-  program's own function, whose parameters are values, still shows GCC's line
-  (`f(xs[0],\n xs[i])` reports `f(`'s line). Clang gives the operand's line in both.
+  field read, a division or power that may fault, a built-in that faults: `Lexpr.lexpr_k`) is a
+  `Cpp.Lined` operand, which the emitter starts on a C++ line of its own with a record of its
+  line, so the fault is reported at the line CPython gives. That reads the operand's own line
+  from the debug information: DWARF does (Linux, WebAssembly); CodeView (Windows: MSVC, and
+  clang there) gives the statement's first line. This is an accepted run-time difference from
+  CPython on Windows: `tests/corpus_test.py` records it as the known line of
+  `fault_continuation_line` and `fault_continuation_arg`. GCC (13 and 14) records the line of
+  an inlined call whose class result is passed by value as another call's argument at the line
+  where that call starts (its `DW_AT_call_line`). So the emitter writes a call's argument that
+  is a `Cpp.Lined` operand through `snakehead::line_arg` (`core.hpp`), which binds it to a
+  reference first: the operand keeps its own line, at the cost of a move into the parameter
+  (`fault_continuation_arg`). The runtime's own calls the lowering writes around operands
+  (`snakehead::own::add` and the rest, `int.hpp`) take their operands by reference anyway.
 - **The build cache:** a module's object is keyed by its header and source and the headers
   (comments blanked) of the modules it includes, directly or not; a summary's C++ interface is
   then the header too. It holds every line an includer compiles and no body only the source

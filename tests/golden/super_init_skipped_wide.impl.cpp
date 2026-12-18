@@ -756,8 +756,9 @@ void main()
             snakehead::get_field(b, &Wide::f064, &Wide::fields_set_, 64, "f064");
     SNK_REQUIRE(snakehead::field_set_ok(b, &Wide::fields_set_, 128, "f128"), 271);
     snakehead::print(snk_u_8, snk_u_9, snk_u_10,
-            tmp_1, snk_u_11,
-            snakehead::get_field(b, &Wide::f128, &Wide::fields_set_, 128, "f128"));
+            snakehead::line_arg(tmp_1), snk_u_11,
+            snakehead::line_arg(snakehead::get_field(b, &Wide::f128, &Wide::fields_set_, 128,
+                                                     "f128")));
     // L273: print(f100_of(a), describe(a), describe(b), describe(Wide(0)))
     snakehead::Int f100_of_1 = ::snk::super_init_skipped_wide::f100_of<Lazy*>(a);
     SNK_CHECK(273);
