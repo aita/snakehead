@@ -83,6 +83,13 @@ from the module's C++ tree:
   and clang there) gives the statement's first line. This is an accepted run-time difference
   from CPython on Windows: `tests/corpus_test.py` records it as the known line of
   `fault_continuation_line`.
+  GCC (13 and 14) records the line of an inlined call whose class result is passed by value as
+  another call's argument at the line where that call starts (its `DW_AT_call_line`), so such
+  an operand on a continuation line is reported at the statement's first line. The runtime's
+  own calls the lowering writes around operands (`snakehead::own::add` and the rest,
+  `int.hpp`) take their operands by reference, which keeps the operand's line; a call of a
+  program's own function, whose parameters are values, still shows GCC's line
+  (`f(xs[0],\n xs[i])` reports `f(`'s line). Clang gives the operand's line in both.
 - **The build cache:** a module's object is keyed by its header and source and the headers
   (comments blanked) of the modules it includes, directly or not; a summary's C++ interface is
   then the header too. It holds every line an includer compiles and no body only the source
