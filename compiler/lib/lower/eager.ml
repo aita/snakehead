@@ -13,7 +13,8 @@
      comparison or a truth test, or `return v` in a function with no finally and no with
      (whose clean-up would run after the return took the value).
 
-   Never at a return and never at a declaration (a fresh C++ variable, which holds nothing). *)
+   Never at a return and never at a declaration (a fresh C++ variable, which holds nothing); an
+   exclusive local a loop's body would declare is declared before the loop (hoist). *)
 open Hir
 
 let enabled () = !Syntax.Int_mode.bigint && !Syntax.Int_mode.eager_free
@@ -49,6 +50,73 @@ let exclusive_vars : (int, unit) Hashtbl.t = Hashtbl.create 64
 
 let exclusive (v : var) = Hashtbl.mem exclusive_vars v.vid
 
+(* -- moves -------------------------------------------------------------------------
+
+   `v = w` of an exclusive w that no path reads again before w is assigned anew moves w's value
+   into v: w is set to the small word 0 at once (`w = snakehead::Int()`), so that w's next
+   assignment gives back nothing, and v owns the value as if an operation had made it. The
+   reads after it are found by a liveness pass over the function's structured statements; a
+   function with a try or a with has none (a handler or a clean-up could read w after the move,
+   where it is 0). *)
+
+module IS = Set.Make (Int)
+
+(* The moves found, by the id of their assignment. *)
+let moves : (int, unit) Hashtbl.t = Hashtbl.create 64
+
+let is_move (s : stmt) = Hashtbl.mem moves s.id
+
+(* Every local an expression reads, its comprehensions' statements included. *)
+let uses (x : expr) =
+  let acc = ref IS.empty in
+  let rec go (x : expr) =
+    (match x.e with
+     | Local v -> acc := IS.add v.vid !acc
+     | Closure f -> List.iter (fun (v : var) -> acc := IS.add v.vid !acc) f.captures
+     | _ -> ());
+    List.iter go (children x);
+    List.iter (fun b -> List.iter go (block_exprs b)) (match x.e with Comp (b, _) -> [ b ] | _ -> [])
+  in
+  go x;
+  !acc
+
+(* For each `v = w` of locals (by statement id): whether w is live after it. [all]: every local
+   of the function, what a statement this pass does not follow may read. *)
+let liveness ~(all : IS.t) (body : stmt list) =
+  let dead = Hashtbl.create 16 in
+  let exprs s = List.fold_left (fun acc x -> IS.union acc (uses x)) IS.empty (stmt_exprs s) in
+  let rec block (b : stmt list) out brk cont = List.fold_right (fun s out -> stmt s out brk cont) b out
+  and stmt (s : stmt) out brk cont =
+    match s.s with
+    | Assign (v, x) ->
+      (match x.e with
+       | Local w -> Hashtbl.replace dead s.id (not (IS.mem w.vid out))
+       | _ -> ());
+      IS.union (IS.remove v.vid out) (uses x)
+    | AugLocal (v, _, x) -> IS.add v.vid (IS.union out (uses x))
+    | Unpack (vs, x) -> IS.union (List.fold_left (fun o (v : var) -> IS.remove v.vid o) out vs) (uses x)
+    | ExprStmt _ | SetField _ | SetIndex _ | AugField _ | AugIndex _ | BaseInit _ | Pass | SuperInit ->
+      IS.union out (exprs s)
+    | If (c, a, b) -> IS.union (uses c) (IS.union (block a out brk cont) (block b out brk cont))
+    | While (c, b) ->
+      let rec fix l =
+        let l' = IS.union (uses c) (IS.union out (block b l out l)) in
+        if IS.equal l l' then l else fix l' in
+      fix (IS.union (uses c) out)
+    | ForRange (v, _, _, _, b) | ForList (v, _, b) | ForIter (v, _, b) ->
+      (* the head: leave, or take the next value into v and run the body *)
+      let rec fix l =
+        let l' = IS.union out (IS.remove v.vid (block b l out l)) in
+        if IS.equal l l' then l else fix l' in
+      IS.union (exprs s) (fix out)
+    | Return _ | Raise _ -> exprs s
+    | Break -> brk
+    | Continue -> cont
+    | Try _ | With _ | Yield _ | YieldFrom _ | Await _ -> all
+  in
+  ignore (block body IS.empty all all);
+  dead
+
 let compute ~(params : var list) ~generator (body : stmt list) =
   if enabled () && not generator then begin
     let cands = Hashtbl.create 16 and bad = Hashtbl.create 16 in
@@ -58,6 +126,14 @@ let compute ~(params : var list) ~generator (body : stmt list) =
         | Try (_, _, _, f) -> f <> []
         | With _ -> true
         | _ -> false)) body in
+    let guarded = List.exists (exists_stmt (fun s -> match s.s with Try _ | With _ -> true | _ -> false)) body in
+    let all = List.fold_left (fold_stmt (fun acc s -> List.fold_left (fun acc x -> IS.union acc (uses x)) acc (stmt_exprs s)
+                                                         |> fun acc -> match s.s with
+                                                           | Assign (v, _) | AugLocal (v, _, _) -> IS.add v.vid acc
+                                                           | _ -> acc)) IS.empty body in
+    let dead = if guarded then Hashtbl.create 1 else liveness ~all body in
+    (* the moves: (statement, v, w) *)
+    let found = ref [] in
     (* the reads: a local anywhere but where [ok] says is not exclusive *)
     let rec scan ok (x : expr) =
       (match x.e with
@@ -73,6 +149,11 @@ let compute ~(params : var list) ~generator (body : stmt list) =
     in
     List.iter (iter_stmt (fun (s : stmt) ->
         match s.s with
+        | Assign (v, ({ e = Local w; _ })) when w.vid <> v.vid && w.vty = TInt && v.vty = TInt
+                                               && Hashtbl.find_opt dead s.id = Some true ->
+          (* a move, if w is exclusive (below) *)
+          cand v;
+          found := (s, v, w) :: !found
         | Assign (v, x) ->
           if owned x || literal x then cand v else no v;
           scan false x
@@ -89,5 +170,41 @@ let compute ~(params : var list) ~generator (body : stmt list) =
     Hashtbl.iter (fun vid (v : var) ->
         if v.vty = TInt && (not v.raw) && (not v.boxed) && v.vglobal = None && v.vforward = None
            && (not (Hashtbl.mem bad vid)) && not (List.exists (fun (p : var) -> p.vid = vid) params)
-        then Hashtbl.replace exclusive_vars vid ()) cands
+        then Hashtbl.replace exclusive_vars vid ()) cands;
+    (* a move's target is exclusive only where its source is (the value it takes is then no one
+       else's), until nothing changes *)
+    let rec settle () =
+      let changed = List.exists (fun (_, (v : var), (w : var)) ->
+          if exclusive v && not (exclusive w) then (Hashtbl.remove exclusive_vars v.vid; true) else false) !found in
+      if changed then settle () in
+    settle ();
+    List.iter (fun ((s : stmt), _, (w : var)) -> if exclusive w then Hashtbl.replace moves s.id ()) !found
   end
+
+(* An exclusive local declared by an assignment inside a loop is declared before the innermost
+   loop instead (Cpp_shape.Before), so that each round's assignment gives back the last round's
+   value: a declaration in the loop's body would make a fresh C++ variable each round, holding
+   nothing, and the value before it would be dropped untouched. The assignment declares it only
+   where every use comes after it (Cpp_shape.place), so no round reads the earlier round's value;
+   its value after the loop stays until the function ends. Comprehensions are not loops here. *)
+let hoist (decisions : (int, Semantic.Cpp_shape.decision) Hashtbl.t) (body : stmt list) =
+  if enabled () then begin
+    let rec walk loop (b : stmt list) =
+      List.iter (fun (s : stmt) ->
+          (match (s.s, loop) with
+           | Assign (v, _), Some l when exclusive v && Hashtbl.find_opt decisions v.vid = Some (Semantic.Cpp_shape.Init s.id) ->
+             Hashtbl.replace decisions v.vid (Semantic.Cpp_shape.Before l)
+           | _ -> ());
+          let inner = match s.s with
+            | While _ | ForRange _ | ForList _ | ForIter _ -> Some s.id
+            | _ -> loop in
+          List.iter (walk inner) (stmt_blocks s)) b
+    in
+    walk None body
+  end
+
+(* [f ()] with the move at [s] not taken as one: the lowering writes the assignment itself
+   through its ordinary cases, then the source's reset. *)
+let without_move (s : stmt) f =
+  Hashtbl.remove moves s.id;
+  Fun.protect ~finally:(fun () -> Hashtbl.replace moves s.id ()) f

@@ -1,7 +1,8 @@
 // Eager freeing (docs/design/integers.md section 7): snakehead::gc::release and the helpers the
-// compiler writes (drop, replace, own::add and the others). A released small cell is the next
-// one its size class gives; a constant outside the heap, a small word and the cell the result
-// still names are left alone; during a mark nothing is given back; the pacing count goes back.
+// compiler writes (drop, replace, own::add and the others). A released cell is the next one
+// its size class gives (a large object's, the next of its class); a constant outside the heap, a
+// small word and the cell the result still names are left alone; during a mark nothing is given
+// back; the pacing count goes back.
 // Building in place, and a job's send() of a big int.
 // Built and run by tests/runtime_test.py (with the collector's debug checks, which fill a freed
 // cell with a pattern); exits 0 when every check holds.
@@ -84,6 +85,10 @@ int main()
         expect(text(same) == text(big(95)), "x * 1 makes a new cell before x is given back");
         const Int n = own::neg(big(97));
         expect(text(-n) == text(big(97)), "own::neg");
+        // // and %: the owned operands given back
+        Int q;
+        expect(own::floordiv<1>(big(100) + Int(5), big(50), q) && text(q) == text(floordiv(big(100) + Int(5), big(50))), "own::floordiv");
+        expect(text(own::mod<3>(big(100) + Int(5), big(50) * Int(1))) == text((big(100) + Int(5)) % big(50)), "own::mod");
     }
     {
         // building in place: an owned big first operand's cell holds the result when it fits
@@ -110,6 +115,25 @@ int main()
         // a job's send(): a big int copied into the current heap
         const Int e = send(big(120));
         expect(text(e) == text(big(120)) && cell(e) != cell(big(120)), "send copies a big int");
+    }
+    {
+        // a large object (over 256 bytes): a medium cell goes back to its class, taken next by
+        // the next large object of that class; a run's pages go back to the range
+        const Int a = big(3000);
+        const void* at = cell(a);
+        const std::uint64_t before = gc::allocated_bytes();
+        drop(a, Int(0));
+        expect(gc::allocated_bytes() < before, "a large object: the pacing count goes back");
+        const Int b = big(3001);
+        expect(cell(b) == at, "a large object: the released medium cell is taken next");
+        expect(text(b) == text(lshift(Int(3), Int(3001))), "a large object: the new value in it is whole");
+        const Int r = big(200000);
+        const std::uint64_t with_run = gc::allocated_bytes();
+        drop(r, Int(0));
+        expect(gc::allocated_bytes() < with_run, "a run: the pacing count goes back");
+        const Int r2 = big(200000);
+        expect(text(r2 % Int(1000003)) == text(lshift(Int(3), Int(200000)) % Int(1000003)), "a run: a new one after it is whole");
+        expect(text(b) == text(lshift(Int(3), Int(3001))), "a large object kept is untouched");
     }
     {
         // during a mark nothing is given back

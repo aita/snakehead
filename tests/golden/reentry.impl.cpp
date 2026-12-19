@@ -28,7 +28,8 @@ void Mover::init_(snakehead::Int i)
     SNK_FRAME(void);
     SNK_ENTER();
     x = snakehead::to_float(i % 100);
-    y = snakehead::to_float(snakehead::floordiv(i, snakehead::Int(100)) % 100);
+    y = snakehead::to_float(snakehead::own::mod<1>(snakehead::floordiv(i, snakehead::Int(100)),
+                                                   snakehead::Int(100)));
     vx = snakehead::to_float(i % 13) * 6.0 - 36.0;
     vy = snakehead::to_float(i % 11) * 3.0 - 15.0;
     hits = 0;

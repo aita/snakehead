@@ -711,9 +711,10 @@ bool contains(Heap &h, const void *p) noexcept;
 /* Gives back at once the cell of an object that nothing holds any more (eager
  * freeing, the integers note's section 7): `p` points into the object, which has
  * no finalizer, is not rescanned and is not shared. A small cell of the current
- * heap goes to its size class's free list; anything else (a large object, a cell
- * of another heap or none, a promoted page) is left to the collector, and so is
- * everything while a mark or a sweep is under way. The caller's whole promise is
+ * heap goes to its size class's free list, a large object's cell to its medium
+ * class (a run's pages to the range); anything else (a cell of another heap or
+ * none, a promoted page) is left to the collector, and so is everything while a
+ * mark or a sweep is under way. The caller's whole promise is
  * that nothing reads the object again: freeing early is never needed for
  * correctness, only for memory. One mutator thread per heap (S1). */
 void release(const void *p) noexcept;

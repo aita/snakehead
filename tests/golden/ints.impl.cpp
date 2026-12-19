@@ -83,7 +83,7 @@ void floors()
     for (snakehead::Int a : snakehead::list<snakehead::Int>{-7, -1, 0, 1, 7}) {
         SNK_SAFEPOINT(31);
         snakehead::print(snakehead::floordiv(a, snakehead::Int(2)), a % 3,
-                         snakehead::floordiv(-a, snakehead::Int(3)), a % -4);
+                         snakehead::own::floordiv<1>(-a, snakehead::Int(3)), a % -4);
     }
 }
 

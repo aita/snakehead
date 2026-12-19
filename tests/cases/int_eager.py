@@ -148,6 +148,83 @@ def inplace(n: int) -> int:
     return s
 
 
+def fib(n: int) -> int:
+    # moves: a takes b's value, b takes t's, each source reset (no read before it is assigned)
+    a = 0
+    b = 1
+    for _ in range(n):
+        t = a + b
+        a = b
+        b = t
+    return a
+
+
+def moved_then_read(k: int, flag: bool) -> int:
+    # b read on one path after a = b: no move (a and b share the value)
+    b = BIG * k
+    a = b
+    if flag:
+        b = b + 1
+    return a + b
+
+
+def moved_in_loop(n: int) -> int:
+    # y read at the top of the next round: not a move
+    y = BIG * 3
+    total = 0
+    for i in range(n):
+        total = total + y
+        x = y
+        y = x + i
+    return total + y
+
+
+def moved_then_break(n: int) -> int:
+    # a = b, then a break past b's next assignment: b is read after the loop, no move
+    b = BIG
+    a = 0
+    for i in range(n):
+        a = b
+        if i == 2:
+            break
+        b = a * 2
+    return a + b
+
+
+def declared_in_loop(n: int) -> int:
+    # y declared by the loop's body: declared before the loop, each round's value given back
+    total = 0
+    for i in range(n):
+        y = BIG + i
+        total = total + (y & 255)
+    return total
+
+
+def divided(k: int) -> int:
+    # // and % of owned operands
+    q = (BIG * k + 1) // (BIG + k)
+    r = (BIG * k + 7) % (BIG * 3)
+    return q + r
+
+
+def divided_by_zero(k: int) -> str:
+    # an owned operand of a // that raises: given back, and the error as CPython's
+    try:
+        return str((BIG * k + 1) // (k - k))
+    except ZeroDivisionError as e:
+        return str(e)
+
+
+def large(n: int) -> int:
+    # large objects (over 256 bytes): released into their class, and a run's pages
+    x = 3 ** 2000
+    for i in range(n):
+        x = x * 7 + i
+    y = 5 ** 40000
+    y = y * 3
+    return (x + y) % 1000003
+
+
 def gen(k: int) -> Iterator[int]:
     x = BIG * k
     for _ in range(3):
@@ -172,6 +249,14 @@ def main() -> None:
     print(list(gen(2)))
     print(shrinking(5))
     print(inplace(40))
+    print(fib(300), fib(1))
+    print(moved_then_read(2, True), moved_then_read(2, False))
+    print(moved_in_loop(5))
+    print(moved_then_break(5), moved_then_break(1))
+    print(declared_in_loop(50))
+    print(divided(5))
+    print(divided_by_zero(3))
+    print(large(50))
     big = BIG * 9
     small = big - big
     big = big * big

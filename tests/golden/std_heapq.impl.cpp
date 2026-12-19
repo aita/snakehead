@@ -43,7 +43,7 @@ bool sevens::snk_h_step(snakehead::Int& out)
                 return snakehead::raised_out(this);
             }
             // L58: yield (i * 7) % 5
-            out = snakehead::Int(i) * 7 % 5;
+            out = snakehead::own::mod<1>(snakehead::Int(i) * 7, snakehead::Int(5));
             state = 1;
             return true;
         case 1:;

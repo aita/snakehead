@@ -25,7 +25,8 @@ snakehead::Int mix(snakehead::Int seed)
     static constexpr snakehead::Function fn_{"mix", "int_wide_products.py", 12};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    return seed * snakehead::Int(std::int64_t{2654435761}) % std::int64_t{4294967296};
+    return snakehead::own::mod<1>(seed * snakehead::Int(std::int64_t{2654435761}),
+                                  snakehead::Int(std::int64_t{4294967296}));
 }
 
 // L16: def main() -> None:

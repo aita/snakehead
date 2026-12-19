@@ -150,6 +150,11 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
     (match (checked, value) with
      | Some value, _ | None, Some value -> split pre [ C.s (C.ExprS (C.Bin ("=", target, value))) ]
      | None, None -> split pre [ C.s (C.ExprS (C.Bin (binop_text op ^ "=", target, to64 c k))) ])
+  | Assign (_, { e = Local w; _ }) when Eager.is_move s ->
+    (* v = w that moves w's value (Eager): the assignment, then w reset to the small word 0, so
+       that w's next assignment gives back nothing *)
+    let main = Eager.without_move s (fun () -> lstmt_ fx sx s) in
+    main @ [ C.s (C.ExprS (C.Bin ("=", C.Id (var_id w), C.Call (C.Id "snakehead::Int", [])))) ]
   | Assign (v, x) when Eager.exclusive v && not ((Hashtbl.find_opt fx.place.decisions v.vid = Some (An.Init s.id)) && fx.gen = None) ->
     (* an exclusive local assigned again: its old value given back after the new one is stored
        (Eager); the new one cannot raise (an operation of Eager.owned or a literal) *)
