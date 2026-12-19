@@ -178,10 +178,41 @@ Only two variables: `snakehead::context` (errors.hpp) and `snakehead::gc::detail
     offset in the module's TLS block. The executable computes its `_tls_index` and the two
     offsets at start-up and exports them as data; a DLL built for development reads
     `__readgsqword(0x58)` and follows the same steps. No call is added: one load of an offset
-    replaces a constant, which keeps SPEC.md 4.3's no-frame-impact rule nearly intact. Not
-    tried yet: it needs a prototype.
+    replaces a constant, which keeps SPEC.md 4.3's no-frame-impact rule nearly intact.
   - **(b) An exported accessor.** In the development profile, each access is a call to a function
     the executable exports. Slower, certain to work.
+
+**The prototype** (`tools/dll_tls/`, `python tools/dll_tls/run.py`): an executable with two
+`inline constinit thread_local` variables of the runtime's shapes (an aggregate and a pointer),
+and a DLL that holds no `thread_local` and gets the executable's TLS index and offsets once, at
+load. Built with MSVC and with clang (release options: `-O2`, the static C runtime, no
+exceptions), and run in all four pairs of executable and DLL toolchains:
+
+- **Correct on every thread**: the DLL reads and writes the executable's values on the main
+  thread, on a thread started before the DLL was loaded, and on 16 threads started after it,
+  10,000 rounds each, each thread with its own values. The executable's TLS index was 0 with
+  both toolchains.
+- **Cost**: a recursion guard (increment, compare with the limit, decrement) around a call,
+  200 million calls, best of 7, in ns per call:
+
+  | executable / DLL | native | (a) per access | (a) once per function | (b) accessor |
+  |---|---|---|---|---|
+  | MSVC / MSVC | 1.32 | 1.37 (+3%) | 1.10 (−17%) | 3.67 (+177%) |
+  | MSVC / clang | 1.34 | 1.36 (+1%) | 1.28 (−5%) | 3.50 (+161%) |
+  | clang / MSVC | 1.40 | 1.38 (−1%) | 1.09 (−22%) | 3.19 (+128%) |
+  | clang / clang | 1.29 | 1.34 (+3%) | 1.29 (0%) | 3.01 (+133%) |
+
+  (a) is as fast as the executable's own access within this benchmark's noise. An earlier build
+  of the same code gave MSVC's DLL +17% to +21% per access: the figures move with code
+  placement by about that much, and the negative ones are that, not a gain. (b) is slower by
+  2.3 to 2.8 times on every pair.
+- **What the generated code should do**: the compilers do not merge two `__readgsqword` reads
+  (the intrinsic is volatile), where they merge two accesses to one `thread_local` of the
+  executable. A function of a development DLL takes the block's address once, at its first
+  use, and keeps it.
+- **Not covered**: Windows on ARM64 (the TEB is reached through `x18`, the slot array at another
+  offset), 32-bit x86 (not a target), and the runtime itself: the prototype has the variables'
+  shapes, not the runtime's code.
 
 ### 8.2 Duplicate descriptors
 
@@ -239,7 +270,8 @@ The record of section 4 is the same; a DLL is found by `GetProcAddress` / `dlsym
 - **P1**: the module record, the static table, signature data, thunks, unknown-caller analysis,
   roots in the reflection configuration. Tested against a mock VM host written in C++, with
   CPython on the same `.py` as the oracle, as `tests/hosts` does.
-- **P1b**: development loading (section 8): a prototype of 8.1 (a) first, then 8.2, 8.3, 8.4.
+- **P1b**: development loading (section 8): 8.1 (a) in the runtime (its prototype is done), then
+  8.2, 8.3, 8.4.
 - **P2**: the VM, frozen bytecode, one `sys.modules`, the one-implementation check, the hashes
   of section 7.
 - **P3**: generic dispatch and declared instantiations, callables from the VM, opt-in
@@ -250,8 +282,8 @@ The record of section 4 is the same; a DLL is found by `GetProcAddress` / `dlsym
 Against SPEC.md 10's order (0.1 released; 0.2, collection while compiled code runs, under way;
 0.3, threads on the shared heap; then registration output for hosts, 9.5 S3):
 
-- **Now**: the prototype of 8.1 (a), a small executable and DLL outside the runtime, with MSVC
-  and clang. It settles decision 1 and touches no file 0.2 changes.
+- **Done**: the prototype of 8.1 (a), a small executable and DLL outside the runtime, with MSVC
+  and clang (8.1). It settles decision 1 and touches no file 0.2 changes.
 - **After 0.2**: P0, together with reflection's steps 2 to 4, which are worth having for hosts
   without any VM. 0.2 changes `any.hpp`, `core.hpp`, `errors.hpp` and the collector, which P0
   touches too.
@@ -277,7 +309,8 @@ Against SPEC.md 10's order (0.1 released; 0.2, collection while compiled code ru
 
 1. **Development loading on Windows: how a DLL reaches the per-thread state.**
    (a) read the executable's TLS through the TEB; (b) an exported accessor.
-   Recommended: prototype (a), fall back to (b) if it fails.
+   Recommended: (a). The prototype of 8.1 found it correct with MSVC and clang and as fast as
+   native access; (b) costs 2.3 to 2.8 times per access.
 2. **Duplicate descriptors in development DLLs.**
    (a) redirect to canonical descriptors at load; (b) compare descriptors by `id` instead of by
    pointer everywhere. Recommended: (a); (b) costs every type test in every build.
