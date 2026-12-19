@@ -88,10 +88,10 @@ l 438 443
 445 98 zero = len(e.args) - 2
 446 99 try:
 450 100 print(1 // zero)
-l 447 454
-457 102 print(z, repr(z))
-l 455 460
-461 99 try:
-f 282 462 54 main
-465 105 main()
-f 466 472 1 <module>
+l 447 453
+456 102 print(z, repr(z))
+l 454 459
+460 99 try:
+f 282 461 54 main
+464 105 main()
+f 465 471 1 <module>

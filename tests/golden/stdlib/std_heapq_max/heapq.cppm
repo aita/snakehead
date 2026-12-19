@@ -115,7 +115,7 @@ template <class T> void heapify_max(snakehead::list<T> heap)
     // L280: for i in reversed(range(n // 2)):
     //           _siftup_max(heap, i)
     snakehead::Int i_from_1 = snakehead::Int(0);
-    snakehead::Int i_to_1 = snakehead::floordiv(snakehead::Int(n), snakehead::Int(2));
+    snakehead::Int i_to_1 = snakehead::Int(snakehead::floordiv64(n, 2));
     snakehead::Int i_by_1 = snakehead::Int(1);
     std::uint64_t i_left_1 = snakehead::range_count(i_from_1, i_to_1, i_by_1);
     for (std::int64_t i = snakehead::range_last(i_from_1, i_to_1,

@@ -12,8 +12,10 @@ def fib(n: int) -> int: may raise KeyboardInterrupt, RecursionError; may allocat
 def churn(n: int) -> list[int]: may raise KeyboardInterrupt, RecursionError; may allocate
 def first(a: int, b: int, step: int) -> list[int]: may raise KeyboardInterrupt, RecursionError; may allocate
 def counted(a: int, b: int) -> Iterator[int]: generator; may raise KeyboardInterrupt, RecursionError; noalloc; escapes a, b
+def wide(a: int, b: int) -> Iterator[int]: generator; may raise KeyboardInterrupt, RecursionError; noalloc; escapes a, b
+def down(a: int, b: int) -> list[int]: may raise KeyboardInterrupt, RecursionError; may allocate
 def ranges() -> None: may raise KeyboardInterrupt, RecursionError; may allocate
 def main() -> None: may raise KeyboardInterrupt, RecursionError, ZeroDivisionError, ValueError, OverflowError, IndexError, KeyError, MemoryError; may allocate
 def $init() -> None: may raise ValueError, RecursionError; noalloc
 def $start() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, ZeroDivisionError, OverflowError, IndexError, KeyError, MemoryError; may allocate
-cpp-interface cf04c49133b501d382242cae9538ccd7
+cpp-interface a9cb882da2677819d0d8383e70b1e3ab

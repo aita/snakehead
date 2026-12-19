@@ -63,12 +63,10 @@ void main()
     SNK_CHECK(33);
     snakehead::print(hash32_1, hash32_2, masked_1, masked_2);
     std::int64_t a = -1;
-    snakehead::print(snakehead::lshift(snakehead::Int(a), snakehead::Int(63)),
-                     snakehead::lshift(snakehead::Int(a * 2), snakehead::Int(62)),
-                     snakehead::rshift(snakehead::Int(a), snakehead::Int(63)));
+    snakehead::print(snakehead::lshift64(a, 63), snakehead::lshift64(a * 2, 62),
+                     snakehead::rshift64(a, 63));
     std::int64_t k = 0;
-    snakehead::print(snakehead::lshift(snakehead::Int(k), snakehead::Int(100)), 5 & HIGH,
-                     std::int64_t{1374389534720} & HIGH);
+    snakehead::print(snakehead::lshift64(k, 100), 5 & HIGH, std::int64_t{1374389534720} & HIGH);
 }
 
 }  // namespace snk::shift_constants

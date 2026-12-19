@@ -40,12 +40,12 @@ l 106 108
 124 44 total = 0
 125 45 for i in range(300):
 129 46 junk = [Node(j) for j in range(i % 40)]
-150 47 total += len(junk)
-153 48 same = True
-157 49 for k in range(len(keep)):
-166 50 if id(keep[k]) != ids[k]:
-167 51 same = False
-172 52 print(same, total, len(set(ids)), len(below))
-f 69 175 15 main
-178 55 main()
-f 179 185 1 <module>
+143 47 total += len(junk)
+146 48 same = True
+150 49 for k in range(len(keep)):
+159 50 if id(keep[k]) != ids[k]:
+160 51 same = False
+165 52 print(same, total, len(set(ids)), len(below))
+f 69 168 15 main
+171 55 main()
+f 172 178 1 <module>

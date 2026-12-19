@@ -58,6 +58,20 @@ def counted(a: int, b: int) -> Iterator[int]:
         yield i
 
 
+def wide(a: int, b: int) -> Iterator[int]:
+    # a large step with a bound that may be big: counted by steps (range_steps), here in a
+    # generator's frame
+    for i in range(a, b, 2**62):
+        yield i
+
+
+def down(a: int, b: int) -> list[int]:
+    out: list[int] = []
+    for i in range(a, b, -5000):
+        out.append(i)
+    return out
+
+
 def ranges() -> None:
     print(first(0, 2**70, 1), first(2**64, 2**64 + 2, 1), first(-(2**70), -(2**70) + 2, 1))
     print(first(2**63 - 2, 2**64, 1), first(-(2**63) + 1, -(2**64), -3), first(2**64, 0, 1))
@@ -70,6 +84,18 @@ def ranges() -> None:
     for i in reversed(range(2**63 - 4, 2**63 - 1)):
         total += i - 2**63
     print(total)
+    # a start proven 64-bit whose values pass 64 bits within a few steps: counted from a base
+    # (a counter read as itself would stop at 2**63)
+    seen: list[int] = []
+    for i in range(2**63 - 2, 2**63 + 2):
+        seen.append(i - 2**63)
+    for i in range(-(2**63) + 1, -(2**63) - 2, -1):
+        seen.append(i + 2**63)
+    for i in range(0, 2**65, 2**62):  # a large constant step: counted by steps
+        seen.append(i >> 62)
+    print(seen)
+    print(list(wide(0, 2**65)), list(wide(-(2**64), 2**63)), list(wide(5, 3)))
+    print(down(10, -20000), down(2**64, 2**64 - 12000), down(0, 1))
 
 
 def main() -> None:

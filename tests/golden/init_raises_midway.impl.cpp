@@ -208,14 +208,14 @@ void main()
                 [&] {
                     SNK_FRAME(void);
                     ::snk::init_raises_midway::build("s" + snakehead::to_str(snakehead::Int(i)),
-                                                     snakehead::Int(i) % 40, seen);
+                                                     snakehead::mod64(i, 40), seen);
                     SNK_CHECK(65);
                 },
                 snakehead::quiet(snakehead::except<Refused>([&](Refused*) {
                     refused += 1;
                 })));
             SNK_PASS
-            if (snakehead::Int(i) % 100 != 0) {
+            if (snakehead::mod64(i, 100) != 0) {
                 seen.pop();
                 SNK_CHECK(69);
             }

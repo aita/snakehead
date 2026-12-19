@@ -75,6 +75,37 @@ struct counted final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
     void trace_fields(snakehead::Tracer& t) const;
 };
 
+// L61: def wide(a: int, b: int) -> Iterator[int]:
+// A generator: a state machine on the heap; `state` says where next() resumes.
+struct wide final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    static constexpr bool handles_exc = false;
+    static constexpr bool holds_exc = false;
+    snakehead::Int a;
+    snakehead::Int b;
+    snakehead::Int i;
+    snakehead::Int i_from_1;
+    snakehead::Int i_to_1;
+    std::int64_t i_a_1;
+    std::int64_t i_b_1;
+    snakehead::Int i_base_1;
+    std::int64_t i_i_1;
+
+    wide(snakehead::Int a, snakehead::Int b);
+
+    // The machine: runs to the next yield (true) or to the end (false).
+    bool snk_h_step(snakehead::Int& out);
+
+    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
+
+    // The next value into `out`, or false when the generator is finished.
+    bool next(snakehead::Int& out) override;
+
+    void trace_fields(snakehead::Tracer& t) const;
+};
+
 // L20: def factorial(n: int) -> int:
 snakehead::Int factorial(snakehead::Int n);
 
@@ -87,10 +118,13 @@ snakehead::list<snakehead::Int> churn(snakehead::Int n);
 // L41: def first(a: int, b: int, step: int) -> list[int]:
 snakehead::list<snakehead::Int> first(snakehead::Int a, snakehead::Int b, snakehead::Int step);
 
-// L61: def ranges() -> None:
+// L68: def down(a: int, b: int) -> list[int]:
+snakehead::list<snakehead::Int> down(snakehead::Int a, snakehead::Int b);
+
+// L75: def ranges() -> None:
 void ranges();
 
-// L75: def main() -> None:
+// L101: def main() -> None:
 void main();
 
 // int_big.py's top, which the initialisation runs.
@@ -99,7 +133,7 @@ void snk_h_top();
 // The module's initialisation (int_big.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
-// L75: def main() -> None:
+// L101: def main() -> None:
 void snk_h_start();
 
 }  // namespace snk::int_big
