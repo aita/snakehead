@@ -307,15 +307,29 @@ let place ?(raw = true) (body : stmt list) ~(params : var list) : placement =
       in
       (* with big integers, a counter is the variable itself only where its values are 64-bit:
          a start that I2's ranges prove 64-bit, or reversed()'s last value (which faults
-         otherwise); a stop past 64 bits is cut where that is exact (snakehead::range_bounds).
-         Elsewhere the loop counts from a base. *)
+         otherwise), and a stop that keeps the values 64-bit: one I2 proves inside 64 bits
+         (past the last value by a step), or one that only a loop of 2**46 steps or more can
+         pass (range(n) of a parameter n: the values pass 64 bits only after that many, which
+         is snakehead::range_bounds's OverflowError). A stop past 64 bits that a shorter loop
+         reaches (range(2**63 - 2, 2**63 + 2)) counts from a base, as any other loop does. *)
+      let values_64 start stop step =
+        let r x = Ranges.of_expr (Lazy.force ranges) x in
+        let module B = Syntax.Bigint in
+        let rs = r start and rt = r stop in
+        let far = B.mul (B.of_int64 (Int64.abs step)) (B.pow2 46) in
+        if Int64.compare step 0L > 0 then
+          (match rt.hi with Ranges.Fin h -> B.compare h (B.pow2 63) <= 0 | _ -> false)
+          || (match rs.hi with Ranges.Fin h -> B.compare (B.sub (B.pow2 63) h) far >= 0 | _ -> false)
+        else
+          (match rt.lo with Ranges.Fin l -> B.compare l (B.pred Ranges.i64_lo) >= 0 | _ -> false)
+          || (match rs.lo with Ranges.Fin l -> B.compare (B.sub l (B.pred Ranges.i64_lo)) far >= 0 | _ -> false) in
       let start_64 =
         (not !Syntax.Int_mode.bigint)
         || Hashtbl.fold (fun _ (s : stmt) ok -> ok && match s.s with
-            | ForRange (v', start, _, _, _) when v'.vid = vid -> (
+            | ForRange (v', start, stop, step, _) when v'.vid = vid -> (
               match start.e with
               | Call (Builtin { bk = RangeLast; _ }, _, _) -> true
-              | _ -> Ranges.within Ranges.i64_lo Ranges.i64_hi (Ranges.of_expr (Lazy.force ranges) start))
+              | _ -> Ranges.within Ranges.i64_lo Ranges.i64_hi (Ranges.of_expr (Lazy.force ranges) start) && values_64 start stop step)
             | _ -> true) stmts true in
       if raw && v.vty = TInt && start_64 && List.for_all in_own_loop paths && not written_elsewhere && not nested_same then begin
         v.raw <- true;
@@ -325,13 +339,14 @@ let place ?(raw = true) (body : stmt list) ~(params : var list) : placement =
       end) occ;
   (* C9b (docs/design/integers.md 2.7): with big integers, a local I2 holds as a 64-bit machine
      integer (a range inside int64, every definition held) is a std::int64_t, where it is only
-     assigned (`=`) and updated by `+= -= *= &= |= ^=`, which cannot raise *)
+     assigned (`=`) and updated by `+= -= *= &= |= ^=` and `//= %= <<= >>=` (the last tested
+     where they raise, before the store) *)
   if raw && !Syntax.Int_mode.bigint then
     Hashtbl.iter (fun vid _ ->
         let v = Hashtbl.find vars vid in
         let defs = Hashtbl.fold (fun _ (s : stmt) acc -> match s.s with
             | Assign (v', _) when v'.vid = vid -> `Ok :: acc
-            | AugLocal (v', (Syntax.Ast.Add | Sub | Mult | BitAnd | BitOr | BitXor), _) when v'.vid = vid -> `Ok :: acc
+            | AugLocal (v', (Syntax.Ast.Add | Sub | Mult | BitAnd | BitOr | BitXor | FloorDiv | Mod | LShift | RShift), _) when v'.vid = vid -> `Ok :: acc
             | Assign _ | AugLocal _ -> acc
             | Unpack (vs, _) when List.exists (fun (x : var) -> x.vid = vid) vs -> `Other :: acc
             | ForRange (v', _, _, _, _) | ForList (v', _, _) | ForIter (v', _, _) | With (_, Some v', _, _, _)

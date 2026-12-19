@@ -653,6 +653,13 @@ This is wider than 3.3's sentence in three ways, each still to be accepted (poin
 applies outside any loop (count 1), with several base definitions, and to an `e` that reads
 `v` under a fact.
 
+C9b widened it twice more, also to be accepted (point 7). An augmented assignment whose value
+has a range with `v` having none (`v %= 97`, `v &= 0xFF`, by the table of 2.3) counts as a
+base definition. And `v //= e` with `lo(e) >= 1` and `v >>= e` with `lo(e) >= 0` move `v`
+toward 0 and never past it, so they are not counted: 0 joins the hull of the base definitions
+instead. Both keep the argument above: every value `v` takes lies between the hull's ends
+(with 0) and those ends widened by the `+=` and `-=` that ran before it.
+
 ### 2.7 Held as a machine integer; the small range
 
 For the generated code, an `int` expression with a range is held in a machine integer:
@@ -1438,23 +1445,38 @@ tasks:
   the small range breaks the claim, with the reason (the range found, or why there is none).
 - **`range()` loops** (section 8, simplified): the counter stays a machine integer. Where a
   bound may be big, the bounds are read once and `snakehead::range_bounds` gives the counter's
-  64-bit span, or a big base plus a 64-bit offset when the values pass 64 bits; a raw counter
-  (one the body reads as a machine integer) needs a start that I2 proves 64-bit, and a range
-  whose values would pass 64 bits there is an `OverflowError` fault.
+  64-bit span, or a big base plus a 64-bit offset when the values pass 64 bits. A step of
+  2**12 or more with such a bound is counted by steps instead (`detail::range_steps`, the value
+  `base + k * step`), as an offset could itself pass 64 bits within a few steps (`range(0,
+  2**65, 2**62)`), in a generator's frame too. A raw counter (one the body reads as a machine
+  integer) needs a start that I2 proves 64-bit and a stop that keeps the values 64-bit: one I2
+  proves so, or one that only 2**46 steps or more can pass; a stop past 64 bits that a short
+  loop reaches (`range(2**63 - 2, 2**63 + 2)`) makes the counter count from a base. What is
+  left is a range whose values pass 64 bits after 2**46 steps or more (days), with a raw
+  counter: an `OverflowError` fault where CPython would go on.
 - **The debugger views** (section 1, item 8; C9c): `runtime/debug/snakehead.natvis` for
   Visual Studio, `snakehead_gdb.py` (a pretty-printer) and `snakehead_lldb.py` (a summary),
   which show a big int's whole value, read from its digits; `tests/debug_test.py` runs gdb and
   lldb on `tests/debug/ints.py`.
 - **Machine integers** (2.7, C9b): a local that I2 holds as a 64-bit machine integer (a range
   inside int64, every definition held), assigned only by `=` and updated only by `+= -= *= &=
-  |= ^=`, is a `std::int64_t` (`Cpp_shape.place`, `Hir.var.raw`, as a `range()` counter is);
-  `+ - * & | ^` and unary minus whose result and operands I2 proves 64-bit are the machine
-  operations on `std::int64_t`; `+ - *` of two 64-bit values whose result I2 proves to fit 128
+  |= ^=` and `//= %= <<= >>=`, is a `std::int64_t` (`Cpp_shape.place`, `Hir.var.raw`, as a
+  `range()` counter is); `+ - * & | ^ // % << >>` and unary minus whose result and operands I2
+  proves 64-bit are the machine operations on `std::int64_t` (`//`, `%` and the shifts as
+  `snakehead::floordiv64`, `mod64`, `lshift64`, `rshift64`: Python's floor, the divisor's sign,
+  counts past 63; a divisor that may be zero or a count that may be negative takes the form
+  that raises, tested as `floordiv`'s is); `v //= x` and the rest of such a local take `x` as a
+  machine integer where it is proven one, else compute on `snakehead::Int` (`h %= 10**30`);
+  `+ - *` of two 64-bit values whose result I2 proves to fit 128
   bits are computed on `snakehead::i128` (section 3: `__int128`, or a struct of two words where
   the compiler lacks it, `SNAKEHEAD_I128_STRUCT`) and made an int once (`Int::from_i128`).
-  Not yet in the width of their result: `//`, `%`, the shifts and `**` (they stay on
-  `snakehead::Int`), a parameter or a field (plain `int`, tagged, as 2.7 says), and an `i128`
-  local.
+  Two rules give these locals a range beyond 2.6 (still to be accepted, point 7): `ord()` is
+  `[0, 0x10FFFF]`, and in rule 3 an augmented assignment whose value has a range whatever `v`
+  is (`v %= 97`, `v &= 0xFF`) counts as a base definition, and `v //= e` with `e` at least 1
+  and `v >>= e` with `e` not negative (which move `v` toward 0) put 0 into the hull of the
+  rest. `tests/cases/int_machine_ops.py` compares them with CPython.
+  Not yet in the width of their result: `**` (it stays on `snakehead::Int`), a parameter or a
+  field (plain `int`, tagged, as 2.7 says), and an `i128` local.
   Measured once (clang 18, `--release`, Linux x86-64): a loop of `a = i * 3 + 1`,
   `b = a ^ (i & 255)`, `c = b - i`, `total += c & 1023` over `range(n)` with `n` bounded by a
   fact, 5e7 iterations, took 0.16 s with every local tagged (C9a) and 0.024 s with C9b, whose
@@ -1486,8 +1508,9 @@ for every width (point 9); a host class's virtual method passes its arguments as
 - **Eager freeing** (section 7): measured on those programs and on one loop (peak memory and
   time, release profile); not on WebAssembly and not with several heaps.
 - **The `range()` loop of section 8**: its fast path as designed was measured in one session
-  on a busy machine; the cold function for a big bound does not exist, and the prototype
-  stops there. In a generator's frame, with a closure's cell: not built.
+  on a busy machine. What is built is simpler ("What C9a, C9c and C9b built"): no
+  `RangeLoop`, but the bounds read once and a base; it runs in a generator's frame
+  (`tests/cases/int_big.py`). Its cost with a big bound was not measured.
 - **Several mutator threads, a concurrent marker**: nothing here was designed or measured
   for them; section 7 lists what assumes their absence.
 - **The design's own lowering.** No compiler emits machine integers by range: the "machine"

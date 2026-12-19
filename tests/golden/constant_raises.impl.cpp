@@ -42,9 +42,9 @@ void main()
         [&] {
             SNK_FRAME(void);
             // L13: x = 1 % 0
-            snakehead::Int mod_1{};
-            SNK_REQUIRE(snakehead::mod(snakehead::Int(1), 0, mod_1), 13);
-            x = mod_1;
+            std::int64_t mod64_1{};
+            SNK_REQUIRE(snakehead::mod64(1, 0, mod64_1), 13);
+            x = mod64_1;
             snakehead::print("no", x);
         },
         snakehead::except<snakehead::ZeroDivisionError>([&](snakehead::ZeroDivisionError* e) {

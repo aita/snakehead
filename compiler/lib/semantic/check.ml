@@ -6471,14 +6471,19 @@ and loop_body fs loc (body : A.stmt list) make =
   fs.narrowed <- kill_assigned fs saved body;
   [ mk_stmt (make b) loc ]
 
-(* range(stop), range(start, stop), range(start, stop, step): ints, the step a constant. *)
+(* range(stop), range(start, stop), range(start, stop, step): ints, the step a constant (a
+   constant expression folded). *)
 and range_args fs loc (args : A.expr list) =
   let ints = List.map (fun a -> let x = check_expr fs a in if x.ty <> TInt then error a.A.loc "range() takes ints"; x) args in
   match ints with
   | [ stop ] -> (mk (Int 0L) TInt loc, stop, 1L)
   | [ start; stop ] -> (start, stop, 1L)
   | [ start; stop; step ] -> (
-    match const_int step with
+    (* a literal, a constant, or a constant expression of 64 bits (2**62) *)
+    let folded = match const_int step with
+      | Some s -> Some s
+      | None -> if Types.const_exact step then const_value step else None in
+    match folded with
     | Some 0L -> error step.loc "range() step must not be zero"
     | Some s -> (start, stop, s)
     | None -> error step.loc "range() step must be a constant yet")

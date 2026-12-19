@@ -343,9 +343,9 @@ void main()
                                                   snakehead::tuple_of<const snakehead::Descriptor*>{&snakehead::ZeroDivisionError::descriptor}), [&](void) {
         SNK_FRAME(void);
         // L82: print(1 // zero)
-        snakehead::Int floordiv_1{};
-        SNK_REQUIRE(snakehead::floordiv(snakehead::Int(1), snakehead::Int(zero), floordiv_1), 82);
-        snakehead::print(floordiv_1);
+        std::int64_t floordiv64_1{};
+        SNK_REQUIRE(snakehead::floordiv64(1, zero, floordiv64_1), 82);
+        snakehead::print(floordiv64_1);
     });
     SNK_PASS
     snakehead::with_(snakehead::init(suppress_obj_8.make(),

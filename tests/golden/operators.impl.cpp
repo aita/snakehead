@@ -70,11 +70,9 @@ snakehead::list<snakehead::Int> flags(snakehead::Int bits)
     snakehead::list<snakehead::Int> snk_h_comp_18_11;
     for (std::int64_t snk_h_v_i_18_11 = 0; snk_h_v_i_18_11 < 8; snk_h_v_i_18_11++) {
         // L18: [1 if bits & (1 << i) else 0 for i in range(8)]
-        snakehead::Int lshift_1{};
-        SNK_REQUIRE(snakehead::lshift(snakehead::Int(1), snakehead::Int(snk_h_v_i_18_11), lshift_1),
-                    18);
-        snk_h_comp_18_11.append(snakehead::own::and_<2>(bits,
-                                                        lshift_1) != 0 ? snakehead::Int(1) : snakehead::Int(0));
+        std::int64_t lshift64_1{};
+        SNK_REQUIRE(snakehead::lshift64(1, snk_h_v_i_18_11, lshift64_1), 18);
+        snk_h_comp_18_11.append((bits & lshift64_1) != 0 ? snakehead::Int(1) : snakehead::Int(0));
     }
     return snk_h_comp_18_11;
 }
@@ -208,7 +206,7 @@ void main()
     snakehead::dict<snakehead::str, snakehead::list<snakehead::Int>> nested = snk_h_comp_48_13;
     snakehead::set<snakehead::Int> snk_h_comp_49_11;
     for (std::int64_t snk_h_v_x_49_11 = 0; snk_h_v_x_49_11 < 10; snk_h_v_x_49_11++) {
-        snk_h_comp_49_11.add(snakehead::Int(snk_h_v_x_49_11) % 3);
+        snk_h_comp_49_11.add(snakehead::mod64(snk_h_v_x_49_11, 3));
     }
     snakehead::set<snakehead::Int> mods = snk_h_comp_49_11;
     snakehead::print(squares_of, initials.sorted(), nested, snakehead::len(mods));

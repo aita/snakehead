@@ -34,9 +34,10 @@ void main()
     snakehead::print(snakehead::Int(t).value() + 1, snakehead::to_float(snakehead::Int(t)) * 2.5,
                      snakehead::Int(t).value() - snakehead::Int(f).value(),
                      snakehead::truediv(snakehead::Int(t), 2),
-                     snakehead::floordiv(snakehead::Int(t), snakehead::Int(1)),
-                     snakehead::Int(t) % 2, snakehead::ipow(snakehead::Int(t), 3),
-                     snakehead::lshift(snakehead::Int(t), snakehead::Int(3)),
+                     snakehead::floordiv64(snakehead::Int(t).value(), 1),
+                     snakehead::mod64(snakehead::Int(t).value(), 2),
+                     snakehead::ipow(snakehead::Int(t), 3),
+                     snakehead::lshift64(snakehead::Int(t).value(), 3),
                      snakehead::Int(t).value() & 3, bool(t | f), bool(t ^ t),
                      7 - snakehead::Int(t).value());
     // L12: print(float(t), int(f), abs(f), -f, +t, t < 2, f < t, t == 1, 1 == t, t >= f, 1 < t + t <= 2)

@@ -285,7 +285,7 @@ void main()
     snakehead::list<Item*> items;
     for (std::int64_t i = 0; i < LIMIT; i++) {
         SNK_SAFEPOINT(92);
-        if (snakehead::Int(i) % 4 == 1) {
+        if (snakehead::mod64(i, 4) == 1) {
             continue;
         }
         items.append(snakehead::init(snakehead::make<Item>(), i, static_cast<double>(i) * SCALE,

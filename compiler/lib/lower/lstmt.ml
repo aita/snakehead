@@ -129,6 +129,39 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
       | Some i -> proven ~line:s.sloc.line i.range (to64 c k) (as_int_k c k)
       | None -> to64 c k in
     split pre [ (if decl then C.s (C.Decl (var_ty v, v.cname_, C.Eq c)) else C.s (C.ExprS (C.Bin ("=", C.Id (var_id v), c)))) ]
+  | AugLocal (v, (Syntax.Ast.(FloorDiv | Mod | LShift | RShift) as op), x) when v.raw ->
+    (* v //= x, %=, <<=, >>= of a std::int64_t local (C9b), the result proven 64-bit:
+       snakehead::floordiv64 and the rest where x is proven a machine integer too, else the
+       operation on snakehead::Int (x may pass 64 bits: h %= 10**30); the form that raises where
+       x may be zero or a negative count, tested into a temporary before the store. With
+       --assert-ranges, on snakehead::Int and checked against the range (snakehead::proven). *)
+    let pre, c, k = lexpr_k fx sx x in
+    let target = C.Id (var_id v) in
+    let pre, old = if aug_reorder (mk (Local v) v.vty s.sloc) x then begin
+        let o = fresh fx "old" in
+        ((C.s (C.Decl ("std::int64_t", o, C.Eq target))) :: pre, C.Id o)
+      end else (pre, target) in
+    let tested = Semantic.Effects.arith_raises op v.vty (Some x) <> [] in
+    let name = match op with FloorDiv -> "floordiv" | Mod -> "mod" | LShift -> "lshift" | _ -> "rshift" in
+    let range = match Semantic.Ranges.aug (Lazy.force fx.place.ranges) s with
+      | Some r when !Syntax.Int_mode.assert_ranges && proven_bounds r <> None -> Some r
+      | _ -> None in
+    let machine = range = None && machine64 fx.place x in
+    let f, args, ty =
+      if machine then ("snakehead::" ^ name ^ "64", [ old; to64 c k ], "std::int64_t")
+      else ("snakehead::" ^ name, [ C.Call (C.Id "snakehead::Int", [ old ]); as_int_k c k ], "snakehead::Int") in
+    let result r = match range with
+      | Some rg -> proven ~line:s.sloc.line rg target r
+      | None -> if machine then r else C.Call (C.Dot (r, "value"), []) in
+    if tested then begin
+      let t = fresh_temp fx "r" in
+      split pre [ C.s (C.Decl (ty, t, C.Brace [])); require_stmt fx sx (C.Call (C.Id f, args @ [ C.Id t ]));
+                  C.s (C.ExprS (C.Bin ("=", target, result (C.Id t)))) ]
+    end else
+      let value = match (machine, op, args) with
+        | false, Syntax.Ast.Mod, [ a; b ] -> C.Bin ("%", a, b)   (* Int's operator% *)
+        | _ -> C.Call (C.Id f, args) in
+      split pre [ C.s (C.ExprS (C.Bin ("=", target, result value))) ]
   | AugLocal (v, op, x) when v.raw ->
     (* v op= x of a std::int64_t local (C9b): + - * & | ^, whose result I2 proves 64-bit; x as a
        machine integer where it is proven one, else the operation on snakehead::Int *)
@@ -641,6 +674,13 @@ and lfor_range fx sx (s : stmt) v start stop step b =
   let pre_b, cb, kb = if reversed <> None then ([], C.Id "0", KLit) else lexpr_k fx sx stop in
   let base_name = fresh fx (v.cname_ ^ "_base") in
   let big_bounds = !Syntax.Int_mode.bigint && reversed = None && (ka = KInt || kb = KInt) in
+  (* a large step (|step| >= 2**12) with such a bound, counter not the variable: counted by
+     steps, 0 to n by 1, the value base + k * step (snakehead::detail::range_steps), since a
+     counter moved by the step itself could pass 64 bits within a few steps (range(0, 2**65,
+     2**62)), where counting by steps needs 2**51 of them *)
+  let by_steps = big_bounds && (not raw) && (Int64.compare step 4096L >= 0 || Int64.compare step (-4096L) <= 0) in
+  let real_step = step in
+  let step = if by_steps then 1L else step in
   let pre_a, ca, ka, pre_b, cb, kb, bounds =
     if not big_bounds then (pre_a, ca, ka, pre_b, cb, kb, false)
     else begin
@@ -653,11 +693,14 @@ and lfor_range fx sx (s : stmt) v start stop step b =
         if raw then ([], C.Id "nullptr")
         else ([ C.s (C.Decl ("snakehead::Int", base_name, C.Eq (C.Id "0"))) ], C.Un ("&", C.Id base_name)) in
       (* the start is evaluated first: held while the stop is *)
+      let fill =
+        if by_steps then C.Call (C.Id "snakehead::detail::range_steps", [ C.Id from; C.Id upto; C.Id (int_literal real_step); C.Id hi; C.Id base_name ])
+        else C.Call (C.Id "snakehead::range_bounds", [ C.Id from; C.Id upto; C.Id (int_literal step); C.Id lo; C.Id hi; base_arg ]) in
       (pre_a @ [ C.s (C.Decl ("snakehead::Int", from, C.Eq (as_int ca ka))) ] @ pre_b
        @ [ C.s (C.Decl ("snakehead::Int", upto, C.Eq (as_int cb kb)));
            C.s (C.Decl ("std::int64_t", lo, C.Eq (C.Id "0")));
            C.s (C.Decl ("std::int64_t", hi, C.Eq (C.Id "0"))) ] @ base_decl
-       @ [ C.s (C.ExprS (C.Call (C.Id "snakehead::range_bounds", [ C.Id from; C.Id upto; C.Id (int_literal step); C.Id lo; C.Id hi; base_arg ]))) ],
+       @ [ C.s (C.ExprS fill) ],
        C.Id lo, KRaw, [], C.Id hi, KRaw, true)
     end in
   (* the counter is a std::int64_t: a snakehead::Int start gives its value (no implicit conversion back) *)
@@ -745,7 +788,10 @@ and lfor_range fx sx (s : stmt) v start stop step b =
     @ with_src s.id (pre @ out)
   end else begin
     let counter = fresh fx (v.cname_ ^ "_i") in
-    let value = if bounds then C.Bin ("+", C.Id base_name, C.Call (C.Id "snakehead::Int", [ C.Id counter ])) else C.Id counter in
+    let value =
+      if by_steps then
+        C.Bin ("+", C.Id base_name, C.Bin ("*", C.Call (C.Id "snakehead::Int", [ C.Id counter ]), C.Call (C.Id "snakehead::Int", [ C.Id (int_literal real_step) ])))
+      else if bounds then C.Bin ("+", C.Id base_name, C.Call (C.Id "snakehead::Int", [ C.Id counter ])) else C.Id counter in
     let set =
       if Hashtbl.find_opt fx.place.decisions v.vid = Some (An.Header s.id) && fx.gen = None
       then C.s (C.Decl ("snakehead::Int", v.cname_, C.Eq value))

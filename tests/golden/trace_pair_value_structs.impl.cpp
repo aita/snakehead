@@ -98,7 +98,7 @@ void main()
         for (; i < i_end_1; i++) {
             m = snakehead::init(snakehead::make<Move>());
             SNK_CHECK(32);
-            if (snakehead::Int(i) % 2 == 0) {
+            if (snakehead::mod64(i, 2) == 0) {
                 m->assign(Reg{1, i}, Reg{2, i + 1});
                 SNK_CHECK(34);
             }

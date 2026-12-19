@@ -481,6 +481,10 @@ and ev_ st facts (x : expr) : info =
   | Call (Builtin { bk = Len; _ }, args, _) ->
     List.iter (fun a -> ignore (ev st facts a)) args;
     fixed (of_ints B.zero len_bound)
+  | Call (Builtin { bk = Ord; _ }, args, _) ->
+    (* a code point: [0, 0x10FFFF] *)
+    List.iter (fun a -> ignore (ev st facts a)) args;
+    fixed (of_ints B.zero (B.of_int64 0x10FFFFL))
   | Call (Builtin { bk = PowMod; _ }, [ a; n; m ], _) ->
     ignore (ev st facts a);
     ignore (ev st facts n);
@@ -839,8 +843,19 @@ type how = Hull | Rounds | Rule3 | No_range of string
 (* 2.6: rule 3 on an unsettled local, from a walk where it and the other unsettled locals
    have no range *)
 let rule3 (ds : def list) : (range, string) result =
+  (* an augmented assignment whose value has a range whatever v is (`v %= 97`, `v &= 0xFF`)
+     counts as a base definition; one that moves v toward 0 (`v //= e` with e at least 1,
+     `v >>= e` with e not negative) keeps v in the hull of the rest and 0 *)
+  let resets = List.filter (fun d -> match d.dkind with Aug ((A.Add | A.Sub), _, _) -> false | Aug _ -> is_full d.drange | Base -> false) ds in
+  let toward_zero (op, (e : range)) = match (op, e.lo) with
+    | A.FloorDiv, Fin lo -> B.compare lo B.one >= 0
+    | A.RShift, Fin lo -> B.compare lo B.zero >= 0
+    | _ -> false in
+  let shrinks = List.exists (fun d -> match d.dkind with Aug (op, e, _) -> (not (List.memq d resets)) && toward_zero (op, e) | Base -> false) ds in
   let bases = List.filter (fun d -> d.dkind = Base) ds in
-  let augs = List.filter_map (fun d -> match d.dkind with Aug (op, e, c) -> Some (d, op, e, c) | Base -> None) ds in
+  let augs = List.filter_map (fun d -> match d.dkind with
+      | Aug (op, e, c) when not (List.memq d resets || toward_zero (op, e)) -> Some (d, op, e, c)
+      | Aug _ | Base -> None) ds in
   match List.find_opt (fun d -> not (is_full d.drange)) bases with
   | Some d -> Error (Printf.sprintf "`%s` on line %d has none: %s" d.dtext d.dline (Option.value d.drange.why ~default:""))
   | None -> (
@@ -853,12 +868,13 @@ let rule3 (ds : def list) : (range, string) result =
               Some (Printf.sprintf "in `%s` on line %d, %s" d.dtext d.dline (Option.value e.why ~default:"the operand has no range"))
             | (A.Add | A.Sub), None -> Some (Printf.sprintf "`%s` on line %d is in a loop without a bound (a while, or a for over a generator)" d.dtext d.dline)
             | (A.Add | A.Sub), Some _ -> None
-            | _ -> Some (Printf.sprintf "`%s` on line %d depends on itself, and only += and -= are counted (rule 3)" d.dtext d.dline)) augs
+            | _ -> Some (Printf.sprintf "`%s` on line %d depends on itself, and only += and -= are counted (rule 3; //= and >>= only toward 0)" d.dtext d.dline)) augs
       in
       match bad with
       | Some why -> Error why
       | None ->
-        let h = hull_of bases in
+        let h = hull_of (bases @ resets) in
+        let h = if shrinks then hull h (point B.zero) else h in
         let lo, hi =
           List.fold_left (fun (lo, hi) (_, op, e, c) ->
               let c = Fin (Option.get c) in
