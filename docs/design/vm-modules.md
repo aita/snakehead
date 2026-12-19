@@ -103,6 +103,15 @@ Each compiled module exported to the VM gets a C struct, `snakehead_module_<name
 A product links the records into a static table, as CPython's inittab. A development build may
 also find one in a DLL by name (section 8).
 
+**The record is C.** C++ has no ABI across toolchains: name mangling (MSVC's against the
+Itanium ABI's), class and vtable layouts, the standard library's types (MSVC's STL, libstdc++
+and libc++ differ, and MSVC's debug and release builds differ by `_ITERATOR_DEBUG_LEVEL`),
+templates and inline functions instantiated in each module with their static data, and the C
+runtime's heap all depend on it. So the record, its thunks and the signature data use C types
+only (pointers, fixed-width integers, `Any`, `Descriptor`, which are plain structs), as Rust's
+`cdylib` and CPython's extension modules do. That is the boundary that lasts. The C++ between a
+development DLL and its executable is another matter (section 8).
+
 **The thunk** is `Any (*)(const Any* args, std::size_t n)`, positional only: the VM binds keywords
 and defaults from the signature data, so a thunk stays small. It checks each argument's tag,
 unboxes it (`snakehead::unbox_*`), calls the native function and boxes the result. The native
@@ -148,22 +157,47 @@ not starting with `_`). The declaration is a root of the closed world, as Native
 
 ## 7. Consistency checks
 
-Two levels, as OCaml's `.cmi` and `.cmx` CRCs:
+Two levels, as OCaml's `.cmi` and `.cmx` CRCs, and a third for development builds:
 
 - **What the VM and frozen bytecode check**: a hash of the runtime's ABI (the layout of `Any`,
   `Descriptor`, `gc::Type`, and the profile) and a hash of the module's export table.
 - **What compiled modules check against each other**: `.snki`'s `cpp-interface` hash, which covers
   templates and inlined code. It already decides rebuilds (docs/build.md).
+- **What a development DLL checks against its executable**, in addition: a key of the C++ ABI
+  they share (section 8): the toolchain and its version, the target (its C++ ABI: MSVC's or the
+  Itanium ABI), the standard library (MSVC's STL, libstdc++ or libc++), the C runtime (static
+  or dynamic), the options that change layouts or inline code (the profile, `SNAKEHEAD_DEBUG`,
+  `SNAKEHEAD_GC_DEBUG`, `_ITERATOR_DEBUG_LEVEL`, `_HAS_EXCEPTIONS`), and a hash of the runtime's
+  headers. The build cache already keys the runtime's objects by toolchain and profile
+  (docs/build.md); this key is that, written into both binaries.
 
-In a statically linked product both are checked when it is built; the record keeps them for
-frozen bytecode and for section 8.
+In a statically linked product the first two are checked when it is built; the record keeps
+them for frozen bytecode and for section 8. The third exists only in development builds.
 
 ## 8. Loading a compiled module in development
 
 A development build keeps what does not change in the executable (the runtime, the VM,
 `stdlib/`, the host) and builds the modules being edited as DLLs (`.so` on Linux). A DLL holds no
 runtime: it imports the runtime's symbols from the executable, as an OCaml `.cmxs` resolves
-against the main program. Three things stand in the way.
+against the main program.
+
+**One toolchain for both.** Unlike the record of section 4, the code of a development DLL and
+of its executable meet in C++: generated code calls the runtime's C++ functions, shares its
+class layouts and inline functions, and the runtime's descriptors and templates. That works
+only between binaries built by the same toolchain, of the same version, with the same options
+and the same runtime headers, as Rust's `dylib` and OCaml's `.cmxs` require of theirs.
+`snakehead build` builds both, so it holds by construction; the key of section 7 refuses a DLL
+built otherwise, and names what differs. The prototype of 8.1 paired an MSVC executable with a
+clang DLL only because what passed between them was a C struct; the C++ of a real development
+DLL is not mixed so.
+
+**The C runtime's heap.** With the static C runtime (`/MT`, what Snakehead's Windows toolchains
+link), each DLL has a C runtime and a heap of its own: memory one allocates and the other frees
+is corrupted. Script objects are not at risk (they come from the collector, which is the
+executable's), but anything the runtime's inline code allocates with `new` or `malloc` in a DLL
+and frees in the executable is (decision 8). On Linux, `malloc` is the process's.
+
+Three more things stand in the way.
 
 ### 8.1 Per-thread state
 
@@ -329,6 +363,12 @@ Against SPEC.md 10's order (0.1 released; 0.2, collection while compiled code ru
    Recommended: (b), as mypyc.
 7. **`stdlib/` modules only the VM uses.**
    (a) compiled anyway; (b) frozen bytecode. Recommended: (b).
+8. **The C runtime of a development build with DLLs on Windows.**
+   (a) the dynamic C runtime (`/MD`, `-fms-runtime-lib=dll`) for the executable and its DLLs in
+   that profile, so they share one heap; (b) keep the static one and route every allocation
+   that may cross the boundary through functions of the executable. Recommended: (a); (b)
+   needs every inline allocation of the runtime found and kept so. A product keeps the static C
+   runtime.
 
 ## Sources
 
