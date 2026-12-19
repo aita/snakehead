@@ -332,7 +332,7 @@ Dir Dir_turned(Dir self)
     SNK_FRAME(Dir);
     SNK_ENTER();
     // L51: return Dir((self.value + 1) % 4)
-    snakehead::Int value_1 = (enum_value_(self) + 1) % 4;
+    snakehead::Int value_1 = snakehead::own::mod<1>(enum_value_(self) + 1, snakehead::Int(4));
     int member_1 = enum_index_(Dir{}, value_1);
     if (member_1 < 0) {
         snakehead::raise_kind(snakehead::FaultKind::ValueError, enum_missing_(Dir{}, value_1, 51));

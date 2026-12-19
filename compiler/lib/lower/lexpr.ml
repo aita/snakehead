@@ -844,6 +844,13 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
              made (eager freeing, Eager) *)
           let mask = (if Eager.owned a && ka = KInt then 1 else 0) lor (if Eager.owned b && kb = KInt then 2 else 0) in
           (pre, C.Call (C.Id (Printf.sprintf "snakehead::own::%s<%d>" (Eager.own_fn op) mask), [ as_int ca ka; as_int cb kb ]), KInt)
+        | Syntax.Ast.(FloorDiv | Mod)
+          when Eager.enabled () && ((Eager.owned a && ka = KInt) || (Eager.owned b && kb = KInt)) ->
+          (* // and % of an owned operand: given back once the result is made (Eager), in the
+             form that can raise (snakehead::own::floordiv, as floordiv) *)
+          let mask = (if Eager.owned a && ka = KInt then 1 else 0) lor (if Eager.owned b && kb = KInt then 2 else 0) in
+          let f = if op = Syntax.Ast.FloorDiv then "floordiv" else "mod" in
+          (pre, C.Call (C.Id (Printf.sprintf "snakehead::own::%s<%d>" f mask), [ as_int ca ka; as_int cb kb ]), KInt)
         | Syntax.Ast.FloorDiv ->
           (* Int operands: raw ones would pick the double overload *)
           (pre, C.Call (C.Id "snakehead::floordiv", [ as_int ca ka; as_int cb kb ]), KInt)

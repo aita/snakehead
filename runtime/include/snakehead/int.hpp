@@ -469,6 +469,38 @@ SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool mod(Int a, Int b, Int& out)
     return true;
 }
 
+namespace own {
+// a // b and a % b with owned operands (M as for add): given back once the result is made, and
+// where the operation raised too (nothing reads them again; out is then untouched)
+template <unsigned M>
+SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool floordiv(Int a, Int b, Int& out)
+{
+    const bool ok = snakehead::floordiv(a, b, out);
+    (void)settle<M>(ok ? out : Int(0), a, b);
+    return ok;
+}
+template <unsigned M>
+SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool mod(Int a, Int b, Int& out)
+{
+    const bool ok = snakehead::mod(a, b, out);
+    (void)settle<M>(ok ? out : Int(0), a, b);
+    return ok;
+}
+// the value forms (a divisor that cannot be 0: the compiler's form for a constant one)
+template <unsigned M> SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int floordiv(Int a, Int b)
+{
+    Int r;
+    (void)own::floordiv<M>(a, b, r);
+    return r;
+}
+template <unsigned M> SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int mod(Int a, Int b)
+{
+    Int r;
+    (void)own::mod<M>(a, b, r);
+    return r;
+}
+}  // namespace own
+
 // a ** n for a constant n >= 0 (the only int power the compiler allows: CPython's result is a
 // float for a negative n). Squares only while a higher bit needs them; exact.
 SNAKEHEAD_INLINE Int ipow(Int a, std::int64_t n)

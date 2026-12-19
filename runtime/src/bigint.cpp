@@ -192,6 +192,83 @@ Mag x_sub(Span a, Span b)
     return z;
 }
 
+// x_add and x_sub into z (a.n + 1 digits for the sum, a.n for the difference): the digits'
+// count, no zero on top. For a result that fits a buffer on the stack (add, sub).
+std::size_t x_add_to(digit* z, Span a, Span b)
+{
+    if (a.n < b.n)
+        std::swap(a, b);
+    digit carry = 0;
+    std::size_t i = 0;
+    for (; i < b.n; ++i) {
+        carry += a[i] + b[i];
+        z[i] = carry & digit_mask;
+        carry >>= shift;
+    }
+    for (; i < a.n; ++i) {
+        carry += a[i];
+        z[i] = carry & digit_mask;
+        carry >>= shift;
+    }
+    z[i] = carry;
+    std::size_t n = a.n + 1;
+    while (n > 0 && z[n - 1] == 0)
+        --n;
+    return n;
+}
+
+std::size_t x_sub_to(digit* z, Span a, Span b)
+{
+    digit borrow = 0;
+    std::size_t i = 0;
+    for (; i < b.n; ++i) {
+        borrow = a[i] - b[i] - borrow;
+        z[i] = borrow & digit_mask;
+        borrow >>= shift;
+        borrow &= 1;
+    }
+    for (; i < a.n; ++i) {
+        borrow = a[i] - borrow;
+        z[i] = borrow & digit_mask;
+        borrow >>= shift;
+        borrow &= 1;
+    }
+    std::size_t n = a.n;
+    while (n > 0 && z[n - 1] == 0)
+        --n;
+    return n;
+}
+
+// The most digits a sum or a difference computes on the stack (add, sub): past it, a Mag.
+constexpr std::size_t stack_digits = 64;
+
+// sa * |a| + sb * |b| into z (stack_digits + 1 digits at least, |a| and |b| under
+// stack_digits): the result's sign, its count in *n.
+int add_to(digit* z, std::size_t* n, int sa, Span a, int sb, Span b)
+{
+    if (sa == 0) {
+        std::memcpy(z, b.d, b.n * sizeof(digit));
+        *n = b.n;
+        return sb;
+    }
+    if (sb == 0) {
+        std::memcpy(z, a.d, a.n * sizeof(digit));
+        *n = a.n;
+        return sa;
+    }
+    if (sa == sb) {
+        *n = x_add_to(z, a, b);
+        return sa;
+    }
+    const int c = cmp_mag(a, b);
+    if (c == 0) {
+        *n = 0;
+        return 0;
+    }
+    *n = c > 0 ? x_sub_to(z, a, b) : x_sub_to(z, b, a);
+    return c > 0 ? sa : sb;
+}
+
 // v_iadd: x[0:m] += y[0:n], m >= n; the carry out
 digit v_iadd(digit* x, std::size_t m, const digit* y, std::size_t n)
 {
@@ -581,6 +658,13 @@ word bitwise(word a, word b, BitOp op)
         const std::int64_t x = small_value(a), y = small_value(b);
         return from_small(op == BitOp::And ? (x & y) : op == BitOp::Or ? (x | y) : (x ^ y));
     }
+    // a big one & a small one not negative: within the small one's bits, the big one's low
+    // 64 bits in two's complement (low_bits)
+    if (op == BitOp::And && (is_small(a) || is_small(b))) {
+        const word s = is_small(a) ? a : b, other = is_small(a) ? b : a;
+        if (small_value(s) >= 0 && !is_bool(other))
+            return from_small(static_cast<std::int64_t>(low_bits(other) & static_cast<std::uint64_t>(small_value(s))));
+    }
     const View va(a), vb(b);
     const std::size_t n = std::max(va.m.n, vb.m.n) + 1;
     const Mag x = twos(va, n), y = twos(vb, n);
@@ -875,6 +959,12 @@ word add(word a, word b)
         return from_i64(s);
     }
     const View x(a), y(b);
+    if (x.m.n < stack_digits && y.m.n < stack_digits) {
+        digit z[stack_digits + 1];
+        std::size_t n = 0;
+        const int sign = add_to(z, &n, x.sign, x.m, y.sign, y.m);
+        return make(sign, z, n);
+    }
     return make(num_add(x.sign, x.m, y.sign, y.m));
 }
 
@@ -887,6 +977,12 @@ word sub(word a, word b)
         return from_i64(s);
     }
     const View x(a), y(b);
+    if (x.m.n < stack_digits && y.m.n < stack_digits) {
+        digit z[stack_digits + 1];
+        std::size_t n = 0;
+        const int sign = add_to(z, &n, x.sign, x.m, -y.sign, y.m);
+        return make(sign, z, n);
+    }
     return make(num_add(x.sign, x.m, -y.sign, y.m));
 }
 
@@ -918,6 +1014,12 @@ word add_into(word a, word b)
     if (!is_big(a))
         return add(a, b);
     const View x(a), y(b);
+    if (x.m.n < stack_digits && y.m.n < stack_digits) {
+        digit z[stack_digits + 1];
+        std::size_t n = 0;
+        const int sign = add_to(z, &n, x.sign, x.m, y.sign, y.m);
+        return make_into(a, sign, z, n);
+    }
     const Num r = num_add(x.sign, x.m, y.sign, y.m);
     return make_into(a, r.sign, r.m.data(), r.m.size());
 }
@@ -927,6 +1029,12 @@ word sub_into(word a, word b)
     if (!is_big(a))
         return sub(a, b);
     const View x(a), y(b);
+    if (x.m.n < stack_digits && y.m.n < stack_digits) {
+        digit z[stack_digits + 1];
+        std::size_t n = 0;
+        const int sign = add_to(z, &n, x.sign, x.m, -y.sign, y.m);
+        return make_into(a, sign, z, n);
+    }
     const Num r = num_add(x.sign, x.m, -y.sign, y.m);
     return make_into(a, r.sign, r.m.data(), r.m.size());
 }

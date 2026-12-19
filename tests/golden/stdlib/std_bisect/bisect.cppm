@@ -54,7 +54,7 @@ template <class T> snakehead::Int bisect_right(snakehead::list<T> a, T x, snakeh
     snakehead::Int end = hi.index() == 1 ||
                          *std::get_if<0>(&hi) == -1 ? snakehead::len(a) : *std::get_if<0>(&hi);
     while (lo < end) {
-        snakehead::Int mid = snakehead::floordiv(lo + end, snakehead::Int(2));
+        snakehead::Int mid = snakehead::own::floordiv<1>(lo + end, snakehead::Int(2));
         if (x < a[mid]) {
             end = mid;
         } else {
@@ -91,7 +91,7 @@ template <class T> snakehead::Int bisect_left(snakehead::list<T> a, T x, snakehe
     snakehead::Int end = hi.index() == 1 ||
                          *std::get_if<0>(&hi) == -1 ? snakehead::len(a) : *std::get_if<0>(&hi);
     while (lo < end) {
-        snakehead::Int mid = snakehead::floordiv(lo + end, snakehead::Int(2));
+        snakehead::Int mid = snakehead::own::floordiv<1>(lo + end, snakehead::Int(2));
         if (a[mid] < x) {
             lo = mid + 1;
         } else {

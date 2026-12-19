@@ -49,7 +49,7 @@ snakehead::Int k2(snakehead::Int v)
     SNK_ENTER();
     // L16: return 1 // (v - 4)
     snakehead::Int floordiv_1{};
-    SNK_REQUIRE(snakehead::floordiv(snakehead::Int(1), v - 4, floordiv_1), 16);
+    SNK_REQUIRE(snakehead::own::floordiv<2>(snakehead::Int(1), v - 4, floordiv_1), 16);
     return floordiv_1;
 }
 

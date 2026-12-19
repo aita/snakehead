@@ -7,4 +7,4 @@ def insort_right[T](a: list[T], x: T, lo: int, hi: int | None) -> None: may rais
 def insort_left[T](a: list[T], x: T, lo: int, hi: int | None) -> None: may raise ValueError, IndexError; may allocate; escapes x, lo
 def bisect[T](a: list[T], x: T, lo: int, hi: int | None) -> int: may raise ValueError, IndexError; may allocate; escapes lo
 def insort[T](a: list[T], x: T, lo: int, hi: int | None) -> None: may raise ValueError, IndexError; may allocate; escapes x, lo
-cpp-interface 4af1c0a9a72fee91eac4f6dd78d6a113
+cpp-interface 150bdfb946d923f5177b7c45bf6809df

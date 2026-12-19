@@ -920,6 +920,40 @@ bool contains(Heap &h, const void *p) noexcept
     return id >= detail::first_heap_id && id == h.state.id;
 }
 
+namespace {
+
+/* release() of a large object: its cell straight back to the blocks (a medium cell to its
+ * class's free list, which the next large object of that class takes; a run's pages to the
+ * range), not to the spares, which only a sweep trims: a program that never collects
+ * would keep every one past their cap. Not a promoted page's (the caller tested). */
+void release_large(Heap &h, const void *p) noexcept
+{
+    Records &r = records(h);
+    const auto a = reinterpret_cast<std::uintptr_t>(p);
+    auto it = r.larges.upper_bound(a);
+    if (it == r.larges.begin())
+        return;
+    --it;
+    const std::size_t size = it->second.size;
+    if (a >= it->first + size) [[unlikely]]
+        return;
+    void *cell = reinterpret_cast<void *>(it->first);
+    const Cell c = cell_of(cell);
+    if ((c.page->alloc[c.word()] & c.bit()) == 0) [[unlikely]]
+        return;
+    c.page->alloc[c.word()] &= ~c.bit();
+    c.page->mark[c.word()] &= ~c.bit();
+    r.larges.erase(it);
+    fill_freed(cell, size);
+    give_block(r.blocks, cell, size, &r.empty_blocks);
+    r.sealed = false;
+    detail::State &s = h.state;
+    const std::uint64_t floor = std::max(r.allocated_at_step, r.allocated_at_cycle);
+    s.allocated_bytes = s.allocated_bytes - floor > size ? s.allocated_bytes - size : floor;
+}
+
+}  // namespace
+
 void release(const void *p) noexcept
 {
     Heap &h = *detail::current;
@@ -927,8 +961,12 @@ void release(const void *p) noexcept
     if (s.marking || s.sweeping || !contains(h, p))
         return;
     PageHeader *pg = detail::page_of(p);
-    if (pg->kind != detail::PageKind::small || bits_of(pg) != nullptr)
+    if (bits_of(pg) != nullptr)
         return;
+    if (pg->kind != detail::PageKind::small) {
+        release_large(h, p);
+        return;
+    }
     const Cell c = cell_of(p);
     if ((pg->alloc[c.word()] & c.bit()) == 0) [[unlikely]]
         return;
