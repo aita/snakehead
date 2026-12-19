@@ -240,7 +240,7 @@ void Account::post_init_(double rate, snakehead::Int bonus)
     snakehead::Int tmp_1 = cents;
     snakehead::Int tmp_2 = snakehead::to_int(snakehead::to_float(cents) * rate);
     SNK_CHECK(75);
-    cents = snakehead::shaded(tmp_1 + tmp_2 + bonus);
+    cents = snakehead::shaded(snakehead::own::add<1>(tmp_1 + tmp_2, bonus));
 }
 
 void Account::trace_fields(snakehead::Tracer& t) const

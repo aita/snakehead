@@ -26,6 +26,7 @@ snakehead run tests/modules/zoo/zoo.py --no-modules     # the header form explic
 snakehead run app.py --cc gcc                 # g++ on PATH (Linux): always the header form
 snakehead run app.py --no-bigint              # int as 64 bits that wrap: no big integers (below)
 snakehead run app.py --assert-ranges          # check every proven int range where it runs (a test mode)
+snakehead run app.py --no-eager-free          # leave every big int to the collector (none given back at once)
 ```
 
 `--no-bigint` (or `build(bigint=False)` in `snakehead.build`) builds the whole program, its
@@ -37,7 +38,10 @@ int arithmetic it would otherwise reject; results past 64 bits are not CPython's
 Where the range rules prove an `int` fits 64 bits, the compiler computes it as a machine integer
 (docs/design/integers.md, C9b); `--assert-ranges` instead computes each such value as an int of
 any size and checks it against the proven range when the program runs, a fatal error naming the
-line where a proof is wrong. gdb, lldb and Visual Studio show an `int`'s value with the views in
+line where a proof is wrong. A big integer the compiler shows nothing holds any more (the
+result of an int operation used as an operand of `+ - * & | ^`, the old value of a local only
+int operations and comparisons read) is given back to the collector at once (docs/design/integers.md
+section 7); `--no-eager-free` turns that off. gdb, lldb and Visual Studio show an `int`'s value with the views in
 `runtime/debug/` (`source runtime/debug/snakehead_gdb.py`, `command script import
 runtime/debug/snakehead_lldb.py`, `snakehead.natvis`).
 

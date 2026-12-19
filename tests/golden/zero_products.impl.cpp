@@ -47,7 +47,7 @@ snakehead::Int total(snakehead::list<snakehead::Int> xs)
     snakehead::Int t = xs[0] * 0;
     for (snakehead::Int x : xs) {
         SNK_SAFEPOINT(12);
-        t = t + x;
+        t = snakehead::own::add<1>(t, x);
     }
     return t;
 }

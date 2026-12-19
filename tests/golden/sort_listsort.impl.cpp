@@ -40,7 +40,8 @@ snakehead::Int Lcg::next()
     static constexpr snakehead::Function fn_{"next", "sort_listsort.py", 19};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    state_ = snakehead::shaded((state_ * 1103515245 + 12345) % std::int64_t{2147483648});
+    state_ = snakehead::shaded(snakehead::own::add<1>(state_ * 1103515245,
+                                                      snakehead::Int(12345)) % std::int64_t{2147483648});
     return snakehead::floordiv(state_, snakehead::Int(65536));
 }
 
@@ -90,7 +91,7 @@ snakehead::Int index_signature(snakehead::list<snakehead::Int> idx)
     std::int64_t h = 0;
     for (snakehead::Int i : idx) {
         SNK_SAFEPOINT(35);
-        h = ((h * 131 + i + 1) % 1000000007).value();
+        h = (snakehead::own::add<1>(h * 131 + i, snakehead::Int(1)) % 1000000007).value();
     }
     return h;
 }
@@ -404,7 +405,7 @@ void big_cases()
             SNK_SAFEPOINT(108);
             // L109: xs = make(kind, n, 7 * n + len(kind))
             snakehead::list<double> make_1 = ::snk::sort_listsort::make(kind, n,
-                                                                        7 * n + snakehead::len(kind));
+                                                                        snakehead::own::add<1>(7 * n, snakehead::len(kind)));
             SNK_CHECK(109);
             xs->value = snakehead::shaded(make_1);
             SNK_CHECK(109);
@@ -579,7 +580,8 @@ void heapq_cases()
             SNK_CHECK(142);
             snakehead::Int large = ::snk::sort_listsort::signature(nlargest_5);
             SNK_CHECK(142);
-            total = ((total * 31 + small * 7 + large) % 1000000007).value();
+            total = (snakehead::own::add<1>(snakehead::own::add<2>(snakehead::Int(total * 31), small * 7),
+                                            large) % 1000000007).value();
         }
     }
     snakehead::print("heap paths", total);

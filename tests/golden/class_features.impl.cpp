@@ -134,7 +134,7 @@ snakehead::Int Key::hash_()
     SNK_FRAME(snakehead::Int);
     snakehead::runtime_called snk_onward_;
     SNK_ENTER();
-    return a * 31 + snakehead::len(b);
+    return snakehead::own::add<1>(a * 31, snakehead::len(b));
 }
 
 void Key::trace_fields(snakehead::Tracer& t) const

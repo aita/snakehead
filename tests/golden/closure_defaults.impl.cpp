@@ -132,7 +132,7 @@ snakehead::Int three_closure_4::operator()(snakehead::Int a, snakehead::Int b, s
     static constexpr snakehead::Function fn_{"three", "closure_defaults.py", 42};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    return a * 100 + b * 10 + c;
+    return snakehead::own::add<1>(snakehead::own::add<3>(a * 100, b * 10), c);
 }
 
 void three_closure_4::trace_fields(snakehead::Tracer&) const {}

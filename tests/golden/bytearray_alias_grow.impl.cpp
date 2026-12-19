@@ -40,7 +40,7 @@ snakehead::Int grow(snakehead::bytearray ba)
         const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
         for (; i < i_end_1; i++) {
             other += snakehead::bytes(std::string_view("x", 1));
-            n += ba[i];
+            n = snakehead::own::add<1>(n, ba[i]);
         }
     }
     return n;

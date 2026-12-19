@@ -890,6 +890,58 @@ word sub(word a, word b)
     return make(num_add(x.sign, x.m, -y.sign, y.m));
 }
 
+// sign * the n digits at d, in a's cell where it is big, of the current heap and holds them
+// (add_into and the others: a is the caller's to overwrite); else as make().
+static word make_into(word a, int sign, const digit* d, std::size_t n)
+{
+    while (n > 0 && d[n - 1] == 0)
+        --n;
+    if (n > 3 && is_big(a)) {
+        Big* b = big_of(a);
+        if (b->capacity >= n && snakehead::gc::contains(snakehead::gc::current_heap(), b)) {
+            std::memmove(b->digits(), d, n * sizeof(digit));
+            b->size = sign < 0 ? -static_cast<std::int32_t>(n) : static_cast<std::int32_t>(n);
+            return a;
+        }
+    }
+    return make(sign, d, n);
+}
+
+word copy(word a)
+{
+    const View x(a);
+    return make(x.sign, x.m.d, x.m.n);
+}
+
+word add_into(word a, word b)
+{
+    if (!is_big(a))
+        return add(a, b);
+    const View x(a), y(b);
+    const Num r = num_add(x.sign, x.m, y.sign, y.m);
+    return make_into(a, r.sign, r.m.data(), r.m.size());
+}
+
+word sub_into(word a, word b)
+{
+    if (!is_big(a))
+        return sub(a, b);
+    const View x(a), y(b);
+    const Num r = num_add(x.sign, x.m, -y.sign, y.m);
+    return make_into(a, r.sign, r.m.data(), r.m.size());
+}
+
+word mul_into(word a, word b)
+{
+    if (!is_big(a))
+        return mul(a, b);
+    const View x(a), y(b);
+    if (y.sign == 0)
+        return from_small(0);
+    const Mag m = mul_mag(x.m, y.m);
+    return make_into(a, x.sign * y.sign, m.data(), m.size());
+}
+
 word mul(word a, word b)
 {
     const View x(a), y(b);
@@ -1337,5 +1389,10 @@ void range_unsound(Int v, std::int64_t lo, std::int64_t hi, int line)
     text += " is not in [" + std::to_string(lo) + ", " + std::to_string(hi) + "]";
     fatal(Fatal::host_contract, text.c_str());   // the runtime's (the compiler's) invariant broke
 }
+
+#if SNAKEHEAD_BIGINT
+// A big integer nothing holds any more, given back to the collector at once (int.hpp drop()).
+void release_big(bigint::word w) noexcept { snakehead::gc::release(bigint::big_of(w)); }
+#endif
 
 }  // namespace snakehead::detail

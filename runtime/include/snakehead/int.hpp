@@ -130,6 +130,15 @@ int sign(word w);
 word add(word a, word b);
 word sub(word a, word b);
 word mul(word a, word b);
+// The same, built in a's cell where a is the caller's to overwrite (eager freeing: an owned
+// operand, docs/design/integers.md section 7), a big int of the current heap with the capacity
+// for the result; otherwise a new one, as add, sub and mul.
+word add_into(word a, word b);
+// A new big int of the current heap with a's value (a big int, maybe of another heap or a
+// constant): jobs' send().
+word copy(word a);
+word sub_into(word a, word b);
+word mul_into(word a, word b);
 word neg(word a);
 word abs(word a);
 word invert(word a);
@@ -371,6 +380,66 @@ public:
 private:
     bigint::word w_ = 0;
 };
+
+// Eager freeing (docs/design/integers.md section 7): the compiler gives back at once a big
+// integer that nothing holds any more. A small word or a constant (outside the heap) is left
+// alone, and so is the word of the value that replaced it (an operation that returned its
+// operand's own cell: none of these does).
+namespace detail {
+void release_big(bigint::word w) noexcept;
+}
+SNAKEHEAD_INLINE void drop(Int old, Int now) noexcept
+{
+    if (bigint::is_big(old.word()) && old.word() != now.word()) [[unlikely]]
+        detail::release_big(old.word());
+}
+// v = now, the old value of v (which only v held) given back.
+SNAKEHEAD_INLINE void replace(Int& v, Int now) noexcept
+{
+    const Int old = v;
+    v = now;
+    drop(old, now);
+}
+// a op b, where the operands M names (1: a, 2: b) are temporaries this operation owns: they
+// are given back once the result is made.
+namespace own {
+template <unsigned M>
+SNAKEHEAD_INLINE Int settle(Int r, Int a, Int b) noexcept
+{
+    if constexpr ((M & 1) != 0)
+        drop(a, r);
+    if constexpr ((M & 2) != 0)
+        drop(b, r);
+    return r;
+}
+// An owned first operand that is big: the result built in its cell where it fits (bigint.hpp
+// add_into), which settle() then keeps, as the result's own.
+template <unsigned M> SNAKEHEAD_INLINE Int add(Int a, Int b)
+{
+    if constexpr ((M & 1) != 0)
+        if (bigint::is_big(a.word())) [[unlikely]]
+            return settle<M>(Int::of_word(bigint::add_into(a.word(), b.word())), a, b);
+    return settle<M>(a + b, a, b);
+}
+template <unsigned M> SNAKEHEAD_INLINE Int sub(Int a, Int b)
+{
+    if constexpr ((M & 1) != 0)
+        if (bigint::is_big(a.word())) [[unlikely]]
+            return settle<M>(Int::of_word(bigint::sub_into(a.word(), b.word())), a, b);
+    return settle<M>(a - b, a, b);
+}
+template <unsigned M> SNAKEHEAD_INLINE Int mul(Int a, Int b)
+{
+    if constexpr ((M & 1) != 0)
+        if (bigint::is_big(a.word())) [[unlikely]]
+            return settle<M>(Int::of_word(bigint::mul_into(a.word(), b.word())), a, b);
+    return settle<M>(a * b, a, b);
+}
+template <unsigned M> SNAKEHEAD_INLINE Int and_(Int a, Int b) { return settle<M>(a & b, a, b); }
+template <unsigned M> SNAKEHEAD_INLINE Int or_(Int a, Int b) { return settle<M>(a | b, a, b); }
+template <unsigned M> SNAKEHEAD_INLINE Int xor_(Int a, Int b) { return settle<M>(a ^ b, a, b); }
+SNAKEHEAD_INLINE Int neg(Int a) { return settle<1>(-a, a, a); }
+}  // namespace own
 
 // The operations that can raise have two forms (COMPILER.md "Exceptions", question 1, "The
 // forms"): f(a, b, out), which the generated code tests where it is (SNK_REQUIRE): false when

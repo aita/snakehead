@@ -154,7 +154,7 @@ template <class T> void _siftup_max(snakehead::list<T> heap, snakehead::Int pos)
     std::int64_t endpos = snakehead::len(heap).value();
     snakehead::Int startpos = pos;
     T newitem = heap[pos];
-    snakehead::Int childpos = 2 * pos + 1;
+    snakehead::Int childpos = snakehead::own::add<1>(2 * pos, snakehead::Int(1));
     while (childpos < endpos) {
         snakehead::Int rightpos = childpos + 1;
         if (rightpos < endpos && !(heap[rightpos] < heap[childpos])) {
@@ -162,7 +162,7 @@ template <class T> void _siftup_max(snakehead::list<T> heap, snakehead::Int pos)
         }
         heap.store(pos) = snakehead::shaded(heap[childpos]);
         pos = childpos;
-        childpos = 2 * pos + 1;
+        childpos = snakehead::own::add<1>(2 * pos, snakehead::Int(1));
     }
     heap.store(pos) = snakehead::shaded(newitem);
     ::snk::heapq::_siftdown_max<T>(heap, startpos, pos);

@@ -224,7 +224,7 @@ snakehead::Int count_safe(snakehead::dict<snakehead::str, snakehead::Int> d,
         SNK_SAFEPOINT(92);
         snakehead::try_(
             [&] {
-                found += d[k];
+                found = snakehead::own::add<1>(found, d[k]);
             },
             snakehead::quiet(snakehead::except<snakehead::KeyError>([&](snakehead::KeyError*) {
             })));

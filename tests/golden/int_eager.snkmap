@@ -1,0 +1,155 @@
+snakehead-sourcemap 1
+file int_eager.cppm int_eager.py
+24 48 class Manager:
+41 149 def gen(k: int) -> Iterator[int]:
+95 102 f = lambda: x + 1
+file int_eager.impl.cpp int_eager.py
+24 49 def __enter__(self) -> None:
+f 25 29 49 __enter__
+32 52 def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None,
+37 54 print("exit")
+f 33 39 52 __exit__
+62 150 x = BIG * k
+63 151 for _ in range(3):
+65 152 yield x
+74 153 x = x + BIG
+c 54 79 149 gen
+119 13 def accumulate(n: int) -> int:
+124 15 p = 3**40
+127 16 s = 0
+130 17 for i in range(n):
+139 18 s = s + p * (i + 1)
+142 19 return s
+f 120 143 13 accumulate
+146 22 def accumulate_aug(n: int) -> int:
+151 23 p = 3**40
+154 24 s = 0
+158 25 for i in range(n):
+167 26 s += p * (i + 1)
+168 27 s -= p
+171 28 return s
+f 147 172 22 accumulate_aug
+175 31 def doubled(n: int) -> int:
+180 32 s = BIG
+183 33 for _ in range(n):
+192 34 s += s  # both operands one cell: given back once
+195 35 return s
+f 176 196 31 doubled
+199 38 def finally_after_return(k: int) -> int:
+205 40 x = BIG * k
+206 41 try:
+208 42 return x
+l 207 209
+211 44 x = x + 1
+212 45 print("finally", x)
+l 210 213
+214 41 try:
+f 200 216 38 finally_after_return
+219 57 def with_after_return(k: int) -> int:
+226 58 x = BIG * k
+227 59 with Manager():
+228 60 x = x * 2
+229 61 return x
+l 227 230
+231 59 with Manager():
+f 220 233 57 with_after_return
+236 64 def chained(a: int, b: int) -> bool:
+241 66 return 0 < a * b < BIG * BIG
+f 237 242 64 chained
+245 69 def keyed(a: int, b: int) -> dict[int, int]:
+250 70 d: dict[int, int] = {}
+251 71 d[a * b] = 1
+252 72 d[a * b] += 1
+253 73 return d
+f 246 254 69 keyed
+257 76 def tupled(a: int, b: int) -> tuple[int, int]:
+262 77 q, r = divmod(a * b, BIG + 1)
+264 78 return q, r
+f 258 265 76 tupled
+268 81 def aliased(k: int) -> list[int]:
+273 82 x = BIG * k
+274 83 y = x  # x's value is y's too: x is not exclusive
+275 84 keep = [x]
+276 85 x = x + 1
+277 86 keep.append(y)
+278 87 keep.append(x)
+279 88 return keep
+f 269 280 81 aliased
+283 91 def stored(k: int) -> list[int]:
+288 92 out: list[int] = []
+289 93 x = BIG * k
+290 94 for _ in range(3):
+291 95 out.append(x)  # held by the list: x is not exclusive
+292 96 x = x * 3
+294 97 return out
+f 284 295 91 stored
+297 102 f = lambda: x + 1
+f 298 303 102 <lambda>
+311 100 def captured(k: int) -> int:
+316 101 x = BIG * k
+317 102 f = lambda: x + 1
+319 103 return f()
+f 312 322 100 captured
+325 106 def counts(k: int) -> list[int]:
+330 107 out: list[int] = []
+331 108 for i in range(3):
+332 109 t = BIG * (i + k)  # a fresh variable each time round
+333 110 t = t * t
+334 111 out.append(t % 1000003)
+336 112 return out
+f 326 337 106 counts
+340 115 def squares(a: int, b: int) -> int:
+345 116 return (a * b) * (a * b) - (a * b + 1) * (a * b - 1)
+f 341 347 115 squares
+350 119 def shrinking(k: int) -> list[int]:
+355 122 out: list[int] = []
+356 123 x = BIG**3 * k
+357 124 while x > 1:
+360 125 x //= 7
+363 126 x = x >> 3
+364 127 out.append(x % 1009)
+366 128 y = BIG * k
+367 129 y = y * y * y  # past its cell's capacity: a new one
+368 130 y = y - y  # 0: a small word
+369 131 y = y + BIG * BIG
+371 132 y %= BIG + 3
+377 133 y **= 2
+381 134 y <<= 5
+384 135 out.append(y + 0)  # read by +: y stays exclusive
+385 136 return out
+f 351 386 119 shrinking
+389 139 def inplace(n: int) -> int:
+394 140 s = BIG * BIG
+400 141 for i in range(n):
+409 142 s = s * 3
+410 143 s = s - BIG
+411 144 s = s + s  # both operands one cell
+412 145 s = s // 2
+415 146 return s
+f 390 416 139 inplace
+419 156 def main() -> None:
+425 157 print(accumulate(1000))
+429 158 print(accumulate_aug(1000))
+433 159 print(doubled(100))
+437 160 print(finally_after_return(3))
+441 161 print(with_after_return(5))
+445 162 print(chained(BIG, 7), chained(-BIG, 7))
+451 163 print(keyed(BIG, 3))
+456 164 print(tupled(BIG * 7, BIG))
+461 165 print(aliased(2))
+465 166 print(stored(2))
+469 167 print(captured(4))
+473 168 print(counts(1))
+477 169 print(squares(BIG, 5))
+481 170 print(list(gen(2)))
+491 171 print(shrinking(5))
+495 172 print(inplace(40))
+498 173 big = BIG * 9
+499 174 small = big - big
+500 175 big = big * big
+501 176 print(big, small, -big + big * 2)
+f 420 502 156 main
+505 10 BIG = 2**80
+514 179 main()
+f 506 516 1 <module>
+519 10 BIG = 2**80

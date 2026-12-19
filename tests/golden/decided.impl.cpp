@@ -164,10 +164,10 @@ snakehead::Int Box::guarded(bool fail)
             snakehead::Int tmp_1 = snakehead::not_none(leaf)->v;
             snakehead::Int step_1 = ::snk::decided::step(fail);
             SNK_CHECK(57);
-            n = tmp_1 + step_1;
+            snakehead::replace(n, tmp_1 + step_1);
         },
         snakehead::quiet(snakehead::except<Oops>([&](Oops*) {
-            n = -1;
+            snakehead::replace(n, snakehead::Int(-1));
         })));
     SNK_PASS
     return n;
@@ -359,7 +359,7 @@ snakehead::Int link(Box* a, Box* b)
     b->leaf = snakehead::init(snakehead::make<Leaf>(), 2);
     // L68: return x * 10 + b.leaf.v
     SNK_REQUIRE(snakehead::not_none_attr_ok(b->leaf, "v"), 68);
-    return x * 10 + snakehead::not_none(b->leaf)->v;
+    return snakehead::own::add<1>(x * 10, snakehead::not_none(b->leaf)->v);
 }
 
 // L71: def tested_again(b: Box, n: int | None, u: int | str | None) -> str:

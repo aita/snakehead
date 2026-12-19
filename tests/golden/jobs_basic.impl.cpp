@@ -132,8 +132,9 @@ snakehead::Int collatz(snakehead::Int start, snakehead::Int limit)
     snakehead::Int n = start;
     while (n != 1) {
         SNK_SAFEPOINT(39);
-        n = n % 2 == 0 ? snakehead::floordiv(n, snakehead::Int(2)) : 3 * n + 1;
-        steps += 1;
+        n = n % 2 == 0 ? snakehead::floordiv(n,
+                                             snakehead::Int(2)) : snakehead::own::add<1>(3 * n, snakehead::Int(1));
+        steps = snakehead::own::add<1>(steps, snakehead::Int(1));
         if (steps > limit) {
             // L43: raise Overflow(limit)
             Overflow* overflow_1 = snakehead::init(snakehead::make<Overflow>(), limit);

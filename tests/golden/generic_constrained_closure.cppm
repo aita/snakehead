@@ -148,7 +148,7 @@ template <> inline snakehead::Int Calc::scaled<snakehead::Int>(snakehead::Int x)
     // L26: return x * 2 + f(1)
     snakehead::Int result_1 = f(snakehead::Int(1));
     SNK_CHECK(26);
-    return x * 2 + result_1;
+    return snakehead::own::add<1>(x * 2, result_1);
 }
 // L22: def scaled[T: (int, float)](self, x: T) -> T:
 template <> inline double Calc::scaled<double>(double x)

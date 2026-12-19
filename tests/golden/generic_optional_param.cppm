@@ -86,7 +86,7 @@ template <class T> snakehead::Int Node<T>::total()
     Node<T>* cur = this;
     while (cur != nullptr) {
         SNK_SAFEPOINT(18);
-        n += 1;
+        n = snakehead::own::add<1>(n, snakehead::Int(1));
         cur = cur->nxt;
     }
     return n;

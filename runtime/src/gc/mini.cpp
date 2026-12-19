@@ -1174,6 +1174,12 @@ bool contains(Heap &, const void *p) noexcept
     return A.ready && find_block(reinterpret_cast<std::uintptr_t>(p)) != A.ngran;
 }
 
+/* Eager freeing (gc.hpp) is a hint the mini collector does not take: the cell stays allocated
+   until a collection finds nothing holds it. Freeing early is never needed for correctness,
+   and a block given back here could still be named by a stale word the conservative scan
+   reads. */
+void release(const void *) noexcept {}
+
 Status link_root(Root *r) noexcept
 {
     if (detail::current->state.in_finalizer)

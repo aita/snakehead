@@ -123,7 +123,8 @@ void snk_h_top()
     SNK_FRAME(void);
     SNK_ENTER();
     ::snk::number_sweeps::TOP = snakehead::shaded(std::int64_t{9223372036854775807});
-    ::snk::number_sweeps::BOTTOM = snakehead::shaded(-::snk::number_sweeps::TOP - 1);
+    ::snk::number_sweeps::BOTTOM = snakehead::shaded(snakehead::own::sub<1>(-::snk::number_sweeps::TOP,
+                                                                            snakehead::Int(1)));
     ::snk::number_sweeps::INTS = snakehead::shaded(snakehead::list<snakehead::Int>{0, 1, -1, 2, 3,
                                                                                    -3, 7,
                                                                                    std::int64_t{9007199254740992},
