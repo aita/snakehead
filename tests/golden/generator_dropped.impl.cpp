@@ -7,9 +7,9 @@
 // Generators dropped while suspended inside a try/finally or a with (SPEC.md 5.2 A8, G1):
 // CPython closes each as its last reference goes, Snakehead when the collector reclaims it or, in a
 // stand-alone program, when main returns (8.1 item 1). Nothing is printed after main returns here,
-// so the two print the same: main's locals closed the last made first, then what a module global
-// still holds (only one: CPython's free-threaded build clears a module's globals in no fixed
-// order); a with's __exit__ sees GeneratorExit; a generator inside another closes with it; one that a dropped generator holds is closed after it (here the
+// so the two print the same: main's locals closed the last made first, then what module globals
+// still hold in the order they were made; a with's __exit__ sees GeneratorExit; a generator inside
+// another closes with it; one that a dropped generator holds is closed after it (here the
 // first made of main's: made later, CPython would close it before the others); one that never
 // started, or finished, runs nothing; a finally that raises is reported and dropped.
 module;
@@ -904,81 +904,83 @@ const snakehead::Descriptor fragile::descriptor{"fragile", nullptr, &fragile::gc
                                                 snakehead::Kind::Class, 0,
                                                 snakehead::object_offset_of<fragile>};
 
-// L87: def main() -> None:
+// L88: def main() -> None:
 void main()
 {
-    static constexpr snakehead::Function fn_{"main", "generator_dropped.py", 87};
+    static constexpr snakehead::Function fn_{"main", "generator_dropped.py", 88};
     SNK_FRAME(void);
     SNK_ENTER();
-    // L88: print(next(first))
+    // L89: print(next(first), next(second))
     snakehead::Int tmp_1 = snakehead::next_or_stop(::snk::generator_dropped::first);
-    SNK_CHECK(88);
-    snakehead::print(tmp_1);
+    SNK_CHECK(89);
+    snakehead::Int tmp_2 = snakehead::next_or_stop(::snk::generator_dropped::second);
+    SNK_CHECK(89);
+    snakehead::print(tmp_1, tmp_2);
     snakehead::Iterator<snakehead::Int>* h = snakehead::make<::snk::generator_dropped::holder>("holder");
-    // L90: print(next(h))
-    snakehead::Int tmp_2 = snakehead::next_or_stop(h);
-    SNK_CHECK(90);
-    snakehead::print(tmp_2);
+    // L91: print(next(h))
+    snakehead::Int tmp_3 = snakehead::next_or_stop(h);
+    SNK_CHECK(91);
+    snakehead::print(tmp_3);
     snakehead::Iterator<snakehead::Int>* unstarted = snakehead::make<::snk::generator_dropped::counted>("unstarted");
     snakehead::Iterator<snakehead::Int>* done = snakehead::make<::snk::generator_dropped::counted>("done");
     snakehead::Int _;
-    // L93: for _ in done:
+    // L94: for _ in done:
     //          pass
     snakehead::Iterator<snakehead::Int>* generator_1 = done;
     while (generator_1->next(_)) {
-        SNK_SAFEPOINT(93);
+        SNK_SAFEPOINT(94);
     }
-    SNK_CHECK(93);
+    SNK_CHECK(94);
     snakehead::print("made",
                      snakehead::len(snakehead::list<snakehead::Iterator<snakehead::Int>*>{unstarted}));
     snakehead::Iterator<snakehead::Int>* a = snakehead::make<::snk::generator_dropped::counted>("a");
-    // L97: print(next(a), next(a))
-    snakehead::Int tmp_3 = snakehead::next_or_stop(a);
-    SNK_CHECK(97);
+    // L98: print(next(a), next(a))
     snakehead::Int tmp_4 = snakehead::next_or_stop(a);
-    SNK_CHECK(97);
-    snakehead::print(tmp_3, tmp_4);
+    SNK_CHECK(98);
+    snakehead::Int tmp_5 = snakehead::next_or_stop(a);
+    SNK_CHECK(98);
+    snakehead::print(tmp_4, tmp_5);
     snakehead::Iterator<snakehead::Int>* s = snakehead::make<::snk::generator_dropped::scoped>("s");
-    // L99: print(next(s))
-    snakehead::Int tmp_5 = snakehead::next_or_stop(s);
-    SNK_CHECK(99);
-    snakehead::print(tmp_5);
-    snakehead::Iterator<snakehead::Int>* o = snakehead::make<::snk::generator_dropped::outer>("o");
-    // L101: print(next(o))
-    snakehead::Int tmp_6 = snakehead::next_or_stop(o);
-    SNK_CHECK(101);
+    // L100: print(next(s))
+    snakehead::Int tmp_6 = snakehead::next_or_stop(s);
+    SNK_CHECK(100);
     snakehead::print(tmp_6);
-    snakehead::Iterator<snakehead::Int>* lp = snakehead::make<::snk::generator_dropped::looping>("lp");
-    // L103: print(next(lp))
-    snakehead::Int tmp_7 = snakehead::next_or_stop(lp);
-    SNK_CHECK(103);
+    snakehead::Iterator<snakehead::Int>* o = snakehead::make<::snk::generator_dropped::outer>("o");
+    // L102: print(next(o))
+    snakehead::Int tmp_7 = snakehead::next_or_stop(o);
+    SNK_CHECK(102);
     snakehead::print(tmp_7);
-    snakehead::Iterator<snakehead::Int>* c = snakehead::make<::snk::generator_dropped::caught>("c");
-    // L105: print(next(c))
-    snakehead::Int tmp_8 = snakehead::next_or_stop(c);
-    SNK_CHECK(105);
+    snakehead::Iterator<snakehead::Int>* lp = snakehead::make<::snk::generator_dropped::looping>("lp");
+    // L104: print(next(lp))
+    snakehead::Int tmp_8 = snakehead::next_or_stop(lp);
+    SNK_CHECK(104);
     snakehead::print(tmp_8);
-    snakehead::Iterator<snakehead::Int>* f = snakehead::make<::snk::generator_dropped::fragile>();
-    // L107: print(next(f))
-    snakehead::Int tmp_9 = snakehead::next_or_stop(f);
-    SNK_CHECK(107);
+    snakehead::Iterator<snakehead::Int>* c = snakehead::make<::snk::generator_dropped::caught>("c");
+    // L106: print(next(c))
+    snakehead::Int tmp_9 = snakehead::next_or_stop(c);
+    SNK_CHECK(106);
     snakehead::print(tmp_9);
+    snakehead::Iterator<snakehead::Int>* f = snakehead::make<::snk::generator_dropped::fragile>();
+    // L108: print(next(f))
+    snakehead::Int tmp_10 = snakehead::next_or_stop(f);
+    SNK_CHECK(108);
+    snakehead::print(tmp_10);
     snakehead::Iterator<snakehead::Int>* g = snakehead::make<::snk::generator_dropped::counted>("loop value");
     snakehead::Int last = -1;
     snakehead::Int x;
-    // L110: for x in g:
+    // L111: for x in g:
     //           last = x
     //           if x == 2:
     //               break
     snakehead::Iterator<snakehead::Int>* generator_2 = g;
     while (generator_2->next(x)) {
-        SNK_SAFEPOINT(110);
+        SNK_SAFEPOINT(111);
         last = x;
         if (x == 2) {
             break;
         }
     }
-    SNK_CHECK(110);
+    SNK_CHECK(111);
     snakehead::print("left the loop at", last);
     snakehead::print("main ends");
 }
@@ -990,6 +992,7 @@ void snk_h_top()
     SNK_FRAME(void);
     SNK_ENTER();
     ::snk::generator_dropped::first = snakehead::shaded(snakehead::make<::snk::generator_dropped::counted>("global first"));
+    ::snk::generator_dropped::second = snakehead::shaded(snakehead::make<::snk::generator_dropped::scoped>("global second"));
 }
 
 // The module's initialisation (generator_dropped.py's top): it runs once, at the first import of the module (again after one that raised).
@@ -1011,14 +1014,14 @@ void snk_h_init()
     }
 }
 
-// L87: def main() -> None:
+// L88: def main() -> None:
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
     ::snk::generator_dropped::snk_h_init();
-    SNK_CHECK(87);
+    SNK_CHECK(88);
     ::snk::generator_dropped::main();
-    SNK_CHECK(87);
+    SNK_CHECK(120);
 }
 
 }  // namespace snk::generator_dropped

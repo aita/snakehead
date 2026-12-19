@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+#if !defined(SNAKEHEAD_MCU)   // jobs need threads and heaps of their own: not on a microcontroller
 // Jobs (jobs.hpp): the executors' pools of worker threads, their queues, the deterministic mode
 // (no threads), and the wait for jobs at exit. SPEC.md 5.3 J1 and J2; COMPILER.md, Jobs.
 //
@@ -31,12 +32,17 @@
 //   workers are told to stop and are joined. Pools are never freed (a worker may still wait on
 //   one while statics are destroyed): an executor's pool stays, without threads, once it is shut
 //   down.
+// With the mini collector (SNAKEHEAD_GC_MINI: one heap, no per-thread heaps to hand over) every
+// job runs at once on the caller's thread, as on Emscripten: SNAKEHEAD_JOBS_INLINE.
+#if defined(__EMSCRIPTEN__) || defined(SNAKEHEAD_GC_MINI)
+#define SNAKEHEAD_JOBS_INLINE 1
+#endif
 #ifndef SNAKEHEAD_IN_MODULE
 #include <atomic>
 #include <cstdlib>
 #include <mutex>
 #include <string>
-#if !defined(__EMSCRIPTEN__)
+#if !defined(SNAKEHEAD_JOBS_INLINE)
 #include <condition_variable>
 #include <thread>
 #include <vector>
@@ -174,7 +180,7 @@ constexpr std::int32_t max_threads = 256;
 // -1 until chosen (set_default_max_workers, or the default read at the first default_max_workers())
 std::atomic<std::int32_t> thread_limit{-1};
 
-#if !defined(__EMSCRIPTEN__)
+#if !defined(SNAKEHEAD_JOBS_INLINE)
 std::int32_t default_threads()
 {
     // SNAKEHEAD_MAX_WORKERS, where it is a number >= 0 (anything else is not looked at)
@@ -201,7 +207,7 @@ std::int32_t default_threads()
 
 // -- the pools --------------------------------------------------------------------------------
 
-#if !defined(__EMSCRIPTEN__)
+#if !defined(SNAKEHEAD_JOBS_INLINE)
 // The jobs waiting in every pool's queue, past which a submit runs one of them itself (above).
 constexpr std::int64_t max_queued = 4096;
 std::atomic<std::int64_t> queued_jobs{0};
@@ -209,7 +215,7 @@ std::atomic<std::int64_t> queued_jobs{0};
 
 }  // namespace
 
-#if !defined(__EMSCRIPTEN__)
+#if !defined(SNAKEHEAD_JOBS_INLINE)
 // A worker thread, started with the system's own call (see the top of the file): start() says
 // whether the system started it.
 struct WorkerThread {
@@ -237,7 +243,7 @@ struct WorkerThread {
 #endif
 
 struct Pool {
-#if !defined(__EMSCRIPTEN__)
+#if !defined(SNAKEHEAD_JOBS_INLINE)
     std::mutex lock;
     std::condition_variable work;      // a job was queued, or the pool stops
     std::condition_variable drained;   // the last unfinished job ended
@@ -254,7 +260,7 @@ struct Pool {
 
 namespace {
 
-#if !defined(__EMSCRIPTEN__)
+#if !defined(SNAKEHEAD_JOBS_INLINE)
 // Every pool made (never freed), for the wait at exit.
 struct Pools {
     std::mutex lock;
@@ -394,7 +400,7 @@ void run_now(JobState* s)
 
 void start_job(Pool* pool, JobState* s)
 {
-#if defined(__EMSCRIPTEN__)
+#if defined(SNAKEHEAD_JOBS_INLINE)
     (void)pool;
     run_now(s);
 #else
@@ -466,7 +472,7 @@ void wait_job(JobState* s)
 {
     if (s->finished.load(std::memory_order_acquire) != 0)
         return;
-#if !defined(__EMSCRIPTEN__)
+#if !defined(SNAKEHEAD_JOBS_INLINE)
     if (s->pool != nullptr) {
         Pool& p = *s->pool;
         bool mine = false;
@@ -525,7 +531,7 @@ Pool* default_pool()
 Executor* executor_of(std::int64_t workers)
 {
     Executor* e = make<Executor>();
-#if !defined(__EMSCRIPTEN__)
+#if !defined(SNAKEHEAD_JOBS_INLINE)
     if (workers > 0)
         e->pool = new_pool(static_cast<std::int32_t>(workers < max_threads ? workers : max_threads));
 #else
@@ -542,7 +548,7 @@ bool on_job_worker() { return detail::job_worker; }
 
 std::int32_t default_max_workers()
 {
-#if defined(__EMSCRIPTEN__)
+#if defined(SNAKEHEAD_JOBS_INLINE)
     return 0;
 #else
     std::int32_t n = detail::thread_limit.load(std::memory_order_acquire);
@@ -569,7 +575,7 @@ const Descriptor Executor::descriptor = detail::runtime_descriptor<Executor>("In
 
 void Executor::finalize(Object* o) noexcept
 {
-#if !defined(__EMSCRIPTEN__)
+#if !defined(SNAKEHEAD_JOBS_INLINE)
     auto* e = static_cast<Executor*>(o);
     if (e->pool != nullptr) {
         {
@@ -586,7 +592,7 @@ void Executor::finalize(Object* o) noexcept
 void Executor::shutdown(bool wait)
 {
     shut = true;
-#if !defined(__EMSCRIPTEN__)
+#if !defined(SNAKEHEAD_JOBS_INLINE)
     if (pool == nullptr || on_job_worker())
         return;
     if (wait) {
@@ -604,3 +610,4 @@ void Executor::shutdown(bool wait)
 }
 
 }  // namespace snakehead
+#endif

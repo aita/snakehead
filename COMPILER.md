@@ -76,6 +76,8 @@ note and the sections above disagree about what is built, the sections above are
 | Exceptions (planned) | [docs/design/exceptions.md](docs/design/exceptions.md) |
 | Integers (planned) | [docs/design/integers.md](docs/design/integers.md) |
 | Build speed (planned) | [docs/design/build-speed.md](docs/design/build-speed.md) |
+| Microcontrollers: FreeRTOS, mini collector, register VM, tethered REPL (prototype built) | [docs/design/microcontroller.md](docs/design/microcontroller.md) |
+| A moving mini collector: mostly-copying compaction (planned) | [docs/design/moving_gc.md](docs/design/moving_gc.md) |
 
 ## Titles inside a section
 

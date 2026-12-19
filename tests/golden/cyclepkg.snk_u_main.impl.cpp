@@ -67,7 +67,7 @@ void snk_h_start()
     ::snk::cyclepkg::snk_u_main::snk_h_init();
     SNK_CHECK(5);
     ::snk::cyclepkg::snk_u_main::main();
-    SNK_CHECK(5);
+    SNK_CHECK(13);
 }
 
 }  // namespace snk::cyclepkg::snk_u_main

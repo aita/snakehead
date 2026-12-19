@@ -36,3 +36,4 @@ f 280 301 33 main
 f 305 311 1 <module>
 314 29 saved: list[Box] = []
 333 33 def main() -> None:
+338 43 main()

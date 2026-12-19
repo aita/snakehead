@@ -84,7 +84,7 @@ void snk_h_start()
     ::snk::std_math_fma::snk_h_init();
     SNK_CHECK(8);
     ::snk::std_math_fma::main();
-    SNK_CHECK(8);
+    SNK_CHECK(15);
 }
 
 }  // namespace snk::std_math_fma

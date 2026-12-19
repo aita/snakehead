@@ -2,7 +2,7 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-After Snakehead 0.1: in Snakehead 0.1 `int` stays a 64-bit integer whose
+In Snakehead 0.2 (SPEC.md 10): in Snakehead 0.1 `int` stays a 64-bit integer whose
 arithmetic wraps modulo 2**64, as `i64`'s does, with no OverflowError (SPEC.md 3.3, 8.1 item 20;
 `snakehead::Int`'s `+ - *` are unsigned 64-bit operations, `<<` keeps the low bits, `//` and
 `%` define the most negative int `// -1` as itself and `% -1` as 0; a constant expression folds

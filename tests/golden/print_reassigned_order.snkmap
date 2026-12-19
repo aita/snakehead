@@ -26,3 +26,4 @@ f 69 110 26 main
 f 114 124 1 <module>
 127 15 p = P(1)
 146 26 def main() -> None:
+151 34 main()

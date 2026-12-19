@@ -78,9 +78,9 @@ struct ListObject : Object {
     detail::HeapVec<typename detail::ListSlot<T>::type> items;
     void trace_fields(Tracer& t) const
     {
-        items.trace_buffer(t);
         for (const auto& x : items)
             trace(t, detail::ListSlot<T>::get(x));
+        items.trace_buffer(t);   // (last: HeapVec::trace_buffer)
     }
     // The trace in pieces (snakehead::gc::Type::trace_range): a long list is traced over several
     // slices of a time box. The block first, then the elements from `from` until max_marks
@@ -106,6 +106,34 @@ template <class T>
 const GcType ListObject<T>::gc_type = heap_type<ListObject<T>>();
 template <class T>
 const Descriptor ListObject<T>::descriptor = detail::runtime_descriptor<ListObject<T>>("list", Kind::List);
+
+namespace detail {
+// list.sort(key=)'s scratch: the elements set aside and their keys, in a heap object of their
+// own, so that a collection inside a key traces both precisely through it. The frame refers to
+// it, so the conservative stack scan keeps (and pins) the object, and its blocks are found
+// through it and may move (moving_gc.md). After a jump over the frame it is garbage.
+template <class T, class K>
+struct SortScratch final : Object {
+    static const GcType gc_type;
+    static const Descriptor descriptor;
+    HeapVec<typename ListSlot<T>::type> items;
+    HeapVec<K> keys;
+    void trace_fields(Tracer& t) const
+    {
+        for (const auto& x : items)
+            trace(t, ListSlot<T>::get(x));
+        if constexpr (requires(Tracer& u, const K& k) { trace(u, k); })   // (a host's key may hold no references)
+            for (const auto& k : keys)
+                trace(t, k);
+        items.trace_buffer(t);   // (last: HeapVec::trace_buffer)
+        keys.trace_buffer(t);
+    }
+};
+template <class T, class K>
+const GcType SortScratch<T, K>::gc_type = heap_type<SortScratch<T, K>>();
+template <class T, class K>
+const Descriptor SortScratch<T, K>::descriptor = runtime_descriptor<SortScratch<T, K>>("sort scratch");
+}  // namespace detail
 
 template <class T>
 class list {
@@ -353,7 +381,7 @@ public:
     // local HeapVec (CPython sets ob_item aside the same way), and swapped back at the end. A key
     // may also stop with an operation error (1 // 0, an IndexError), which jumps (longjmp) to the
     // innermost recovery record until exceptions step 3. So that the jump neither leaves
-    // the list empty nor leaks: (a) the elements and the keys are in HeapVecs, whose blocks are
+    // the list empty nor leaks: (a) the elements and the keys are in HeapVecs of a heap object (SortScratch), whose blocks are
     // the collector's and which have no destructor, so a jump over this frame skips nothing
     // (SPEC.md 5.2 I1); (b) the keys are computed under a cleanup record (try_finally), whose
     // cleanup puts the elements back whatever way the computation ends. An error an except
@@ -367,9 +395,10 @@ public:
     const char* sort_keyed_(F& key, bool descending) const
     {
         using K = std::decay_t<decltype(key(std::declval<T&>()))>;
-        detail::HeapVec<typename Slot::type> items;
+        auto* scratch = make<detail::SortScratch<T, K>>();
+        auto& items = scratch->items;
+        auto& keys = scratch->keys;
         items.swap(o_->items);
-        detail::HeapVec<K> keys;
         keys.reserve(items.size());
         bool computed = false;
         try_finally(
@@ -483,7 +512,7 @@ public:
             return *this;
         }
         bool operator!=(const iterator&) const { return i_ < o_->items.size(); }
-        void trace_fields(Tracer& t) const { t.mark(o_); }
+        void trace_fields(Tracer& t) const { t.edge(o_); }
 
     private:
         ListObject<T>* o_ = nullptr;
@@ -530,7 +559,7 @@ private:
     }
 
 public:
-    void trace_fields(Tracer& t) const { t.mark(o_); }
+    void trace_fields(Tracer& t) const { t.edge(o_); }
 
     // Its heap object, and a list of one: how snakehead::Any holds a list[Any].
     ListObject<T>* object() const { return o_; }

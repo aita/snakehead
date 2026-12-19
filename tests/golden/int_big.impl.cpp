@@ -518,7 +518,7 @@ void snk_h_start()
     ::snk::int_big::snk_h_init();
     SNK_CHECK(75);
     ::snk::int_big::main();
-    SNK_CHECK(75);
+    SNK_CHECK(105);
 }
 
 }  // namespace snk::int_big

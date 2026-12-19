@@ -40,7 +40,7 @@ public:
     inline void trace_fields(Tracer& t) const
     {
         if (holds_object())
-            t.mark(p_);
+            t.edge(p_);
         else if (kind() == Kind::Int)
             trace(t, i_);   // a big int's Big
     }

@@ -43,7 +43,7 @@ public:
     void reset(T *p) noexcept { *this = p; }
 
     /* Mark what it refers to (from its holder's trace function). */
-    void trace(Tracer &t) const noexcept { t.mark(p_); }
+    void trace(Tracer &t) const noexcept { t.edge(p_); }
 
 private:
     T *p_ = nullptr;

@@ -48,6 +48,7 @@ f 24 49 10 main
 f 53 64 1 <module>
 67 3 import tcheck_a
 81 10 def main() -> None:
+86 17 main()
 file tcheck_b.cycle_.cppm tcheck_b.py
 24 8 class B(Shape):
 file tcheck_b.cycle_.cppm tcheck_a.py

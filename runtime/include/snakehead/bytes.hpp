@@ -327,7 +327,7 @@ public:
             return *this;
         }
         inline bool operator!=(const iterator&) const { return o_ != nullptr && i_ < o_->size; }
-        inline void trace_fields(Tracer& t) const { t.mark(o_); }
+        inline void trace_fields(Tracer& t) const { t.edge(o_); }
 
     private:
         BytesObject* o_ = nullptr;
@@ -336,7 +336,7 @@ public:
     inline iterator begin() const { return {o_, 0}; }
     inline iterator end() const { return {o_, 0}; }
 
-    inline void trace_fields(Tracer& t) const { t.mark(o_); }
+    inline void trace_fields(Tracer& t) const { t.edge(o_); }
     inline BytesObject* object() const { return o_; }
     // a handle on an object (null: the empty bytes, as bytes() holds)
     inline static bytes of_object(BytesObject* o)
@@ -537,7 +537,7 @@ public:
             return *this;
         }
         inline bool operator!=(const iterator&) const { return i_ < o_->items.size(); }
-        inline void trace_fields(Tracer& t) const { t.mark(o_); }
+        inline void trace_fields(Tracer& t) const { t.edge(o_); }
 
     private:
         ByteArrayObject* o_ = nullptr;
@@ -546,7 +546,7 @@ public:
     inline iterator begin() const { return {o_, 0}; }
     inline iterator end() const { return {o_, 0}; }
 
-    inline void trace_fields(Tracer& t) const { t.mark(o_); }
+    inline void trace_fields(Tracer& t) const { t.edge(o_); }
     inline ByteArrayObject* object() const { return o_; }
 
 private:
@@ -688,7 +688,11 @@ std::uint64_t hash_key(const bytes& b);
 inline bool key_equal(const bytes& a, const bytes& b) { return a.view() == b.view(); }
 
 // id(ba) of a bytearray: its object's address (builtins.hpp, id_of)
-inline Int id_of(const bytearray& b) { return Int(static_cast<std::int64_t>(reinterpret_cast<std::uintptr_t>(b.object()))); }
+inline Int id_of(const bytearray& b)
+{
+    snakehead::gc::pin(b.object());
+    return Int(static_cast<std::int64_t>(reinterpret_cast<std::uintptr_t>(b.object())));
+}
 
 // UnicodeDecodeError's and UnicodeEncodeError's own attributes (exceptions.hpp, UnicodeError): what
 // the codec that raised it set, or the five arguments a script made it with (any.hpp,

@@ -195,7 +195,7 @@ void snk_h_start()
     ::snk::number_sweeps::snk_h_init();
     SNK_CHECK(35);
     ::snk::number_sweeps::main();
-    SNK_CHECK(35);
+    SNK_CHECK(50);
 }
 
 }  // namespace snk::number_sweeps

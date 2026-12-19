@@ -12,7 +12,7 @@
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
 #include <windows.h>
-#elif !defined(__EMSCRIPTEN__)
+#elif !defined(__EMSCRIPTEN__) && !defined(SNAKEHEAD_MCU)
 #include <dlfcn.h>
 #include <unistd.h>
 #endif
@@ -125,7 +125,7 @@ void* symbol(void* library, const char* name)
     return reinterpret_cast<void*>(GetProcAddress(reinterpret_cast<HMODULE>(library), name));
 }
 
-#elif defined(__EMSCRIPTEN__)
+#elif defined(__EMSCRIPTEN__) || defined(SNAKEHEAD_MCU)   // (linked statically, as a microcontroller program is)
 
 namespace {
 

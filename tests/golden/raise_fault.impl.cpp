@@ -174,7 +174,7 @@ void snk_h_start()
     ::snk::raise_fault::snk_h_init();
     SNK_CHECK(43);
     ::snk::raise_fault::main();
-    SNK_CHECK(43);
+    SNK_CHECK(57);
 }
 
 }  // namespace snk::raise_fault

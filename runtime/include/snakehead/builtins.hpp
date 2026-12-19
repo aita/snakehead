@@ -134,8 +134,12 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int pow_mod(Int base, Int exp, Int mod)
 
 // id(x) of a value with an identity of its own (the checker takes an object, a list, a dict or a
 // set; bytes.hpp a bytearray): the heap object's address, as CPython's id() is, the same for the
-// object's whole life.
-inline Int id_of(const void* p) { return Int(static_cast<std::int64_t>(reinterpret_cast<std::uintptr_t>(p))); }
+// object's whole life (so the mini collector's compaction leaves it where it is: gc::pin).
+inline Int id_of(const void* p)
+{
+    snakehead::gc::pin(p);
+    return Int(static_cast<std::int64_t>(reinterpret_cast<std::uintptr_t>(p)));
+}
 template <class T>
 Int id_of(const list<T>& xs)
 {
@@ -352,7 +356,7 @@ public:
         o_->table.insert(item, {});
     }
 
-    void trace_fields(Tracer& t) const { t.mark(o_); }
+    void trace_fields(Tracer& t) const { t.edge(o_); }
 
 private:
     SetObject<T>* o_;
@@ -497,7 +501,7 @@ SNAKEHEAD_INLINE bool same_object(const A& a, const B& b)
 template <class T>
 struct Borrowed {
     Iterator<T>* it;
-    void trace_fields(Tracer& t) const { t.mark(it); }
+    void trace_fields(Tracer& t) const { t.edge(it); }
 };
 template <class T>
 Borrowed<T> borrow(Iterator<T>* it)
@@ -538,14 +542,14 @@ struct SourceType<Borrowed<T>> {
 template <class S>
 using source_t = typename SourceType<S>::type;
 template <class T>
-void trace_source(Tracer& t, Iterator<T>* it)
+void trace_source(Tracer& t, Iterator<T>* const& it)
 {
-    t.mark(it);
+    t.edge(it);
 }
 template <class T>
 void trace_source(Tracer& t, const Borrowed<T>& b)
 {
-    t.mark(b.it);
+    t.edge(b.it);
 }
 
 // A value as Python's truth test takes it: filter() keeps the elements its function finds true.

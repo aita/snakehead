@@ -18,3 +18,4 @@ f 22 54 8 main
 57 5 import math
 f 58 64 1 <module>
 81 8 def main() -> None:
+86 15 main()

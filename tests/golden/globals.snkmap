@@ -58,3 +58,4 @@ f 31 65 14 main
 f 69 79 1 <module>
 82 3 import score
 101 14 def main() -> None:
+106 28 main()

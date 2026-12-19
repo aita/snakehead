@@ -212,7 +212,7 @@ void snk_h_start()
     ::snk::shelf::snk_h_init();
     SNK_CHECK(55);
     ::snk::shelf::main();
-    SNK_CHECK(55);
+    SNK_CHECK(65);
 }
 
 }  // namespace snk::shelf

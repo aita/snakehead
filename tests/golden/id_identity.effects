@@ -1,4 +1,5 @@
 Node.__init__: noraise; noalloc
-main: may raise KeyError; may allocate: line 15 allocates a list
-$init: may raise KeyError; may allocate: line 32 calls main, which allocates a list (line 15)
-$start: may raise KeyError; may allocate: line 32 calls $init, which calls main, which allocates a list (line 15)
+fill: noraise; may allocate: line 12 allocates a Node object (it escapes: stored in a list at line 12)
+main: may raise KeyError, IndexError, Exception; may allocate: line 20 allocates a list
+$init: may raise KeyError, IndexError, Exception; may allocate: line 55 calls main, which allocates a list (line 20)
+$start: may raise KeyError, IndexError, Exception; may allocate: line 55 calls $init, which calls main, which allocates a list (line 20)

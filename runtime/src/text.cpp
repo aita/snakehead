@@ -18,6 +18,7 @@
 #endif
 
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, the interface is already imported
+#include "snakehead/os.hpp"
 #include "snakehead/str.hpp"
 #include "snakehead/bigint.hpp"
 #endif
@@ -122,7 +123,7 @@ namespace {
 // lock), so it may be called from two threads at once.
 LineSink line_sink = nullptr;
 void* line_sink_data = nullptr;
-std::mutex output_lock;
+snakehead::os::mutex output_lock;
 // With a sink: the start of a line print(end=...) wrote on this thread, until its newline
 // (stdout's, stderr's), or until the thread's job ends (flush_partial_lines).
 thread_local std::string sink_pending[2];
@@ -139,7 +140,7 @@ void to_sink(LineSink sink, void* data, std::FILE* stream, const std::vector<std
 
 void set_line_sink(LineSink sink, void* data)
 {
-    std::lock_guard<std::mutex> hold(output_lock);
+    std::lock_guard<snakehead::os::mutex> hold(output_lock);
     line_sink = sink;
     line_sink_data = data;
 }
@@ -220,7 +221,7 @@ void write_line(std::FILE* stream, const std::string& line)
     LineSink sink = nullptr;
     void* data = nullptr;
     {
-        std::lock_guard<std::mutex> hold(output_lock);
+        std::lock_guard<snakehead::os::mutex> hold(output_lock);
         sink = line_sink;
         data = line_sink_data;
         if (sink == nullptr) {
@@ -249,7 +250,7 @@ void write_text(std::FILE* stream, const std::string& text)
     LineSink sink = nullptr;
     void* data = nullptr;
     {
-        std::lock_guard<std::mutex> hold(output_lock);
+        std::lock_guard<snakehead::os::mutex> hold(output_lock);
         sink = line_sink;
         data = line_sink_data;
         if (sink == nullptr) {
@@ -278,7 +279,7 @@ void flush_partial_lines()
     LineSink sink = nullptr;
     void* data = nullptr;
     {
-        std::lock_guard<std::mutex> hold(output_lock);
+        std::lock_guard<snakehead::os::mutex> hold(output_lock);
         sink = line_sink;
         data = line_sink_data;
     }

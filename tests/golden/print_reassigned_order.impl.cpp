@@ -149,7 +149,7 @@ void snk_h_start()
     ::snk::print_reassigned_order::snk_h_init();
     SNK_CHECK(26);
     ::snk::print_reassigned_order::main();
-    SNK_CHECK(26);
+    SNK_CHECK(34);
 }
 
 }  // namespace snk::print_reassigned_order

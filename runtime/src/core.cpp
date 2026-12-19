@@ -16,6 +16,8 @@
 
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, these are in its global module fragment
 #include "snakehead/host.h"   // (its C entries are defined at the end)
+#if defined(SNAKEHEAD_GC_MINI)
+#endif
 #include <cctype>
 #include <cmath>
 #include <cstdint>
@@ -103,7 +105,7 @@ namespace {
 // The pending user exception is a root of the collector.
 void trace_raised(Tracer& t, void*) noexcept
 {
-    t.mark(ctx().raised);
+    t.edge(ctx().raised);
 }
 [[maybe_unused]] const bool raised_rooted = (snakehead::add_root_tracer(&trace_raised, nullptr), true);
 }  // namespace
@@ -189,6 +191,22 @@ std::size_t close_dropped_generators()
     return close_handed_over(unbounded);
 }
 
+#if defined(SNAKEHEAD_GC_MINI)
+// Clears the C stack below the caller, where the program's dead frames may still hold a
+// generator's address that the mini collector scans conservatively (a dropped generator would
+// then be closed a collection late, out of CPython's order).
+[[gnu::noinline]] static void scrub_stack()
+{
+#if defined(SNAKEHEAD_MCU)
+    volatile unsigned char pad[1024];
+#else
+    volatile unsigned char pad[16384];
+#endif
+    for (auto& b : pad)
+        b = 0;
+}
+#endif
+
 void close_suspended_generators()
 {
     if (snakehead::gc::unrooted_frames() != 0 || stopped() != Fatal::none)
@@ -207,6 +225,9 @@ void close_suspended_generators()
     // generator holds waits for the next collection, after its holder was closed.
     while (budget > 0 && stopped() == Fatal::none) {
         const std::uint64_t before = snakehead::gc::stats().collections;
+#if defined(SNAKEHEAD_GC_MINI)
+        scrub_stack();
+#endif
         const snakehead::gc::Status status = snakehead::gc::collect();
         if (status != snakehead::gc::Status::ok)
             gc_failed(status);

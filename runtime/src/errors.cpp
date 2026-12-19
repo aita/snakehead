@@ -522,17 +522,17 @@ BaseException* make_of_kind(FaultKind kind)
 void trace_exceptions(Tracer& t, void*) noexcept
 {
     const Context& c = ctx();
-    t.mark(c.handling);
-    t.mark(c.fault_object);
-    t.mark(c.host_raised);
+    t.edge(c.handling);
+    t.edge(c.fault_object);
+    t.edge(c.host_raised);
     for (const OuterState& o : outer_states) {
-        t.mark(o.raised);
-        t.mark(o.fault_object);
-        t.mark(o.handling);
-        t.mark(o.host_raised);
+        t.edge(o.raised);
+        t.edge(o.fault_object);
+        t.edge(o.handling);
+        t.edge(o.host_raised);
     }
     for (const HostKept& k : host_kept)
-        t.mark(k.raised);
+        t.edge(k.raised);
 }
 [[maybe_unused]] const bool exceptions_rooted = (snakehead::add_root_tracer(&trace_exceptions, nullptr), true);
 
@@ -567,6 +567,10 @@ Traceback* exception_traceback(const BaseException* e) { return e != nullptr ? e
 BaseException* fault_exception() { return ctx().fault_object; }
 
 // -- str(e), repr(e) and the other attributes scripts read (C2) -----------------------
+
+// repr() of a value only dynamic code makes (dynamic.cpp): set by its first operation, so that a
+// program without dynamic code (the VM's image among them) does not link that code in
+bool (*dyn_repr_hook)(std::string& out, const Any& a) = nullptr;
 
 namespace {
 
@@ -625,6 +629,8 @@ void any_repr_into(std::string& out, const Any& a, int depth)
         out += ')';
     } else if (a.object() != nullptr && is_instance(a.object(), &BaseException::descriptor)) {
         exception_repr_into(out, static_cast<const BaseException*>(a.object()));
+    } else if (dyn_repr_hook != nullptr && dyn_repr_hook(out, a)) {
+        // a value of dynamic code (dynamic.cpp): a dict of any key, a set, a view, a range
     } else {
         // object.__repr__: <module.Name object at 0x...>
         const Descriptor* d = a.type();
@@ -1604,6 +1610,14 @@ std::string detail::uncaught_message(const BaseException* e)
     if (arg.empty())
         return text;   // CPython: the type alone when str(e) is empty
     return text + ": " + arg;
+}
+
+// repr(a), as any_repr_into writes it (dynamic code's repr() and str() on the C++ path)
+std::string any_repr_text(const Any& a)
+{
+    std::string out;
+    any_repr_into(out, a, 0);
+    return out;
 }
 
 }  // namespace snakehead
