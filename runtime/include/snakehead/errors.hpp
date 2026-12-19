@@ -187,6 +187,11 @@ struct Recovery {
     // a body that cannot raise or read the exception: the compiler's snakehead::quiet); then the
     // jump records no frames (null: it always does)
     bool (*quiet)(const BaseException* e) = nullptr;
+#if defined(__EMSCRIPTEN__)
+    // The frames of record holders alive when it was pushed, its own included (Context::holders):
+    // the walk of the JavaScript stack finds the frame holding it by this count (report.cpp)
+    std::uint32_t holders = 0;
+#endif
 };
 
 // FaultInfo and Context have no default member initializers: the one Context of each thread
@@ -242,6 +247,12 @@ struct Context {
     // The objects whose generated __repr__ is under way on this thread (repr_guard), counted:
     // a fault's jump puts the count back to its record's, dropping the entries it jumped past.
     std::uint32_t repr_level;
+#if defined(__EMSCRIPTEN__)
+    // The frames alive of the functions that hold a recovery record (HolderFrame), whether or not
+    // their record is still pushed (a finally or __exit__ runs in its holder's frame after the pop).
+    // A jump puts it back to its record's.
+    std::uint32_t holders;
+#endif
 };
 // The heap's state is the collector's (snakehead::gc): the host entries under way are its unrooted
 // frames (script_depth(): 0 at an idle point, where it may run, specification 5), whether a
@@ -284,6 +295,9 @@ inline constinit thread_local Context context = {
     .outer_level = 0,
     .running = nullptr,
     .repr_level = 0,
+#if defined(__EMSCRIPTEN__)
+    .holders = 0,
+#endif
 };
 SNAKEHEAD_INLINE Context& ctx() { return context; }
 
@@ -298,6 +312,9 @@ inline void push_recovery(Recovery* r)
     r->outer_level = c.outer_level;
     r->running = c.running;
     r->repr_level = c.repr_level;
+#if defined(__EMSCRIPTEN__)
+    r->holders = c.holders;
+#endif
     c.recovery = r;
 }
 
@@ -438,6 +455,24 @@ inline void pop_recovery(Recovery* r)
 {
     ctx().recovery = r->outer;
 }
+
+// The frame of a function that holds a recovery record (try_finally, catching_faults,
+// with_entered, enter_as, enter_each, region_step), counted while it is alive: on WebAssembly the
+// walk of the JavaScript stack, which has no stack addresses to compare with the record's, tells
+// the frame holding the record a jump goes to by this count (report.cpp, walk_stack). Declared
+// before the setjmp; a jump out of the frame skips the destructor, and the record it lands on puts
+// the count back.
+#if defined(__EMSCRIPTEN__)
+struct HolderFrame {
+    HolderFrame() { ++ctx().holders; }
+    ~HolderFrame() { --ctx().holders; }
+    HolderFrame(const HolderFrame&) = delete;
+    HolderFrame& operator=(const HolderFrame&) = delete;
+};
+#define SNAKEHEAD_HOLDER_FRAME() ::snakehead::HolderFrame snk_holder_frame_
+#else
+#define SNAKEHEAD_HOLDER_FRAME() static_cast<void>(0)
+#endif
 
 // The compiler declares one at the entry of each function on a recursive cycle
 // (`snakehead::recursion_guard depth;`): past ctx().depth_limit nested calls it
@@ -700,6 +735,7 @@ SNAKEHEAD_INLINE void cleanup_with(BaseException* pending, Cleanup& cleanup)
 template <class Body, class Cleanup>
 SNAKEHEAD_NOINLINE void try_finally(Body&& body, Cleanup&& cleanup)
 {
+    SNAKEHEAD_HOLDER_FRAME();
     Recovery r;
     if (setjmp(r.jump) == 0) {
         push_recovery(&r);
@@ -887,6 +923,7 @@ namespace detail {
 template <class Body>
 SNAKEHEAD_NOINLINE void catching_faults(Body& body, bool (*quiet)(const BaseException*))
 {
+    SNAKEHEAD_HOLDER_FRAME();
     Recovery r;
     if (setjmp(r.jump) == 0) {
         r.role = RecoveryRole::handler;
@@ -1019,6 +1056,7 @@ namespace detail {
 template <class Manager, class Run>
 SNAKEHEAD_NOINLINE bool with_entered(const Function* fn, std::int32_t line, Manager* manager, Run&& run)
 {
+    SNAKEHEAD_HOLDER_FRAME();
     if (raised()) {   // __enter__ raised
         if (fn != nullptr)
             tb_here(fn, line);
@@ -1172,6 +1210,7 @@ SNAKEHEAD_INLINE bool host_left() { return ctx().host_fault ? host_left_() : fal
 template <class F>
 SNAKEHEAD_NOINLINE Outcome enter_as(RecoveryRole role, F& f)
 {
+    SNAKEHEAD_HOLDER_FRAME();
     Recovery r;
 #if defined(SNAKEHEAD_DEBUG)
     if (snakehead::gc::in_finalizer()) [[unlikely]]
@@ -1225,6 +1264,7 @@ template <class B, class E>
 SNAKEHEAD_NOINLINE Fatal enter_each(std::int64_t n, B&& body, E&& on_raised)
 {
     volatile std::int64_t i = 0;   // a local of the setjmp caller, read after longjmp
+    SNAKEHEAD_HOLDER_FRAME();
     Recovery r;
 #if defined(SNAKEHEAD_DEBUG)
     if (snakehead::gc::in_finalizer()) [[unlikely]]

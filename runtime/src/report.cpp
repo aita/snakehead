@@ -46,6 +46,201 @@
 #pragma comment(lib, "dbghelp.lib")
 #endif
 
+#if defined(__EMSCRIPTEN__)
+// WebAssembly under node (the only environment the driver links for, -sENVIRONMENT=node): the
+// stack is V8's JavaScript stack, and the files beside the program's .js are read with node's fs.
+// In a browser these find nothing, and the report keeps its "wasm offset" lines.
+// A text these functions answer is kept on the JavaScript side (the program links no malloc for
+// JavaScript to call), its length in UTF-8 returned, and copied into the runtime's buffer by
+// snakehead_wasm_take; -1: no answer.
+EM_JS_DEPS(snakehead_report, "$UTF8ToString,$stringToUTF8,$lengthBytesUTF8");
+
+EM_JS(void, snakehead_wasm_take, (char* out, int size), {
+    stringToUTF8(globalThis.snakeheadAnswer || "", out, size);
+    globalThis.snakeheadAnswer = undefined;
+});
+
+// V8's JavaScript stack, its innermost [limit] frames (Infinity: all): {text, whole}, whole when
+// no frame was left out. Taking it costs about a microsecond a frame (V8 names each wasm frame),
+// most of what a raise costs here, so the innermost 10 are taken first (V8's default, which a
+// fault's location took before the walk): enough for the location, and for the walk at a jump
+// whose record's holder is near. Measured (WSL, node 24, a KeyError caught with `as e`): 40 us a
+// raise in the dev profile and 20 us in release without the walk; 44 and 23 with it, 67 and 33
+// taking every frame.
+EM_JS(void, snakehead_wasm_stack_init, (), {
+    if (globalThis.snakeheadTakeStack !== undefined)
+        return;
+    globalThis.snakeheadTakeStack = function(limit) {
+        var old = Error.stackTraceLimit;
+        Error.stackTraceLimit = limit;
+        var text = new Error().stack || "";
+        Error.stackTraceLimit = old;
+        return {text: text, whole: text.split("\n").length - 1 < limit};
+    };
+});
+
+// The stack kept for a fault (snakehead_wasm_keep: its location and the walk at its jump read the
+// one stack), or taken now (snakehead_wasm_stack, when none is kept).
+EM_JS(void, snakehead_wasm_keep, (), {
+    globalThis.snakeheadStack = globalThis.snakeheadTakeStack(10);
+});
+
+EM_JS(void, snakehead_wasm_forget, (), {
+    globalThis.snakeheadStack = undefined;
+});
+
+EM_JS(int, snakehead_wasm_stack, (), {
+    var stack = globalThis.snakeheadStack;
+    if (stack === undefined)
+        stack = globalThis.snakeheadTakeStack(10);
+    globalThis.snakeheadAnswer = stack.text;
+    return lengthBytesUTF8(stack.text);
+});
+
+// The text of <program><ext> beside the program's .js (ext ".snkmap").
+EM_JS(int, snakehead_wasm_beside_program, (const char* ext), {
+    try {
+        if (typeof require === "undefined" || typeof __filename === "undefined")
+            return -1;
+        var file = __filename.replace(/[.]js$/, "") + UTF8ToString(ext);
+        globalThis.snakeheadAnswer = require("fs").readFileSync(file, "utf8");
+        return lengthBytesUTF8(globalThis.snakeheadAnswer);
+    } catch (e) {
+        return -1;
+    }
+});
+
+// The wasm offsets of the frames on the JavaScript stack, innermost first, at most [cap] of them
+// in [out]. With [holder] (not 0), the walk ends at the holder-th frame, from the innermost, of a
+// function that holds a recovery record (errors.hpp and generators.hpp: every setjmp is in one of
+// these, each SNAKEHEAD_NOINLINE, so each is a wasm function of its own): that frame is the last
+// one, as the native walk ends at the frame whose stack lies above the record.
+EM_JS(int, snakehead_wasm_walk, (std::uint32_t* out, int cap, int holder), {
+    // the stack kept at the fault, if any (its innermost frames are the runtime's, which the
+    // report leaves out), else its innermost frames now; the whole stack where the holder is not
+    // among them (and for a walk to the end)
+    var stack = globalThis.snakeheadStack;
+    globalThis.snakeheadStack = undefined;
+    if (stack === undefined)
+        stack = globalThis.snakeheadTakeStack(holder > 0 ? 10 : Infinity);
+    // a holder's name: "[<return type> ]<holder><...>(...)"; what comes before the first "<" or
+    // "(" is the return type and the qualified name
+    var holders = ["snakehead::try_finally", "snakehead::detail::catching_faults", "snakehead::detail::with_entered",
+                   "snakehead::detail::enter_as", "snakehead::enter_each", "snakehead::region_step"];
+    var holds = function(name) {
+        var end = name.length;
+        var lt = name.indexOf("<");
+        var paren = name.indexOf("(");
+        if (lt >= 0)
+            end = lt;
+        if (paren >= 0 && paren < end)
+            end = paren;
+        var head = name.substring(0, end);
+        var qualified = head.substring(head.lastIndexOf(" ") + 1);
+        return holders.indexOf(qualified) >= 0;
+    };
+    var seen = 0;
+    var n = 0;
+    var lines = stack.text.split("\n");
+    var found = false;
+    for (var i = 0; i < lines.length && n < cap && !found; i++) {
+        var line = lines[i];
+        var w = line.indexOf("wasm-function[");
+        var off = w < 0 ? -1 : line.indexOf(":0x", w);
+        if (off < 0)
+            continue;
+        HEAPU32[(out >> 2) + n] = parseInt(line.substring(off + 3), 16);
+        n++;
+        if (holder > 0) {
+            // "    at <program>.wasm.<function> (wasm://wasm/<id>:wasm-function[<n>]:0x<offset>)"
+            var at = line.indexOf("at ");
+            var open = line.lastIndexOf(" (", w);
+            if (at >= 0 && open > at) {
+                var name = line.substring(at + 3, open);
+                var dot = name.indexOf(".wasm.");
+                if (dot >= 0)
+                    name = name.substring(dot + 6);
+                if (holds(name) && ++seen == holder)
+                    found = true;
+            }
+        }
+        if (i == lines.length - 1 && holder > 0 && !found && !stack.whole) {
+            stack = globalThis.snakeheadTakeStack(Infinity);   // the holder is further out
+            lines = stack.text.split("\n");
+            seen = 0;
+            n = 0;
+            i = -1;
+        }
+    }
+    return n;
+});
+
+// llvm-symbolizer's answer for the wasm offsets [list] (" 0x1 0x2 ..."), each address's line and
+// then its frames' "file:line:column" lines, innermost first (--addresses); none where it cannot be
+// run. The DWARF's addresses start at the code section, as emsymbolizer reads them: --adjust-vma
+// is the code section's offset in the .wasm. The symboliser is emsdk's (EMSDK, which emsdk_env
+// sets), else the first on the PATH.
+EM_JS(int, snakehead_wasm_symbolize, (const char* list), {
+    try {
+        if (typeof require === "undefined" || typeof __filename === "undefined")
+            return -1;
+        var fs = require("fs");
+        var wasm = __filename.replace(/[.]js$/, "") + ".wasm";
+        var bytes = fs.readFileSync(wasm);
+        var p = 8;
+        var code = -1;
+        while (p < bytes.length) {
+            var id = bytes[p++];
+            var size = 0;
+            var scale = 1;
+            var b;
+            do {
+                b = bytes[p++];
+                size += (b & 127) * scale;
+                scale *= 128;
+            } while (b & 128);
+            if (id == 10) {
+                code = p;
+                break;
+            }
+            p += size;
+        }
+        if (code < 0)
+            return -1;
+        var exe = process.platform == "win32" ? "llvm-symbolizer.exe" : "llvm-symbolizer";
+        var tools = [];
+        if (process.env.EMSDK)
+            tools.push(require("path").join(process.env.EMSDK, "upstream", "bin", exe));
+        tools.push(exe);
+        var args = ["--obj=" + wasm, "--adjust-vma=" + code, "--functions=none", "--addresses"];
+        var addresses = UTF8ToString(list).trim();
+        if (addresses.length > 0)
+            args = args.concat(addresses.split(" "));
+        for (var i = 0; i < tools.length; i++) {
+            try {
+                globalThis.snakeheadAnswer = require("child_process").execFileSync(tools[i], args, {encoding: "utf8", stdio: ["ignore", "pipe", "ignore"]});
+                return lengthBytesUTF8(globalThis.snakeheadAnswer);
+            } catch (e) {
+            }
+        }
+        return -1;
+    } catch (e) {
+        return -1;
+    }
+});
+
+// The answer of the function that returned [length] (-1: none) into [out].
+static bool snakehead_wasm_answer(int length, std::string& out)
+{
+    if (length < 0)
+        return false;
+    out.assign(static_cast<std::size_t>(length) + 1, '\0');
+    snakehead_wasm_take(out.data(), length + 1);
+    out.resize(static_cast<std::size_t>(length));
+    return true;
+}
+#endif
+
 namespace snakehead {
 
 #if defined(__EMSCRIPTEN__)
@@ -63,14 +258,23 @@ std::string wasm_offset;
 // (Driver.Wasm, the source map's `g` records), as the native walk does.
 bool wasm_all_frames = false;
 
+void wasm_keep_stack()
+{
+    snakehead_wasm_stack_init();
+    snakehead_wasm_keep();
+}
+
+void wasm_forget_stack() { snakehead_wasm_forget(); }
+
 void wasm_location()
 {
     wasm_file.clear();
     wasm_offset.clear();
-    char stack[16384];
-    if (emscripten_get_callstack(EM_LOG_JS_STACK, stack, sizeof stack) <= 0)
+    std::string stack;
+    snakehead_wasm_stack_init();
+    if (!snakehead_wasm_answer(snakehead_wasm_stack(), stack) || stack.empty())
         return;
-    for (char* line = std::strtok(stack, "\n"); line != nullptr; line = std::strtok(nullptr, "\n")) {
+    for (char* line = std::strtok(stack.data(), "\n"); line != nullptr; line = std::strtok(nullptr, "\n")) {
         const std::string text(line);
         const auto wasm = text.find("wasm-function[");
         if (wasm == std::string::npos)
@@ -246,16 +450,15 @@ struct MapFile {
     std::vector<std::pair<unsigned long, unsigned long>> lambdas;
 };
 
-// <program>.snkmap beside the executable, read once.
-const std::vector<MapFile>& source_map()
+// The text of <program>.snkmap beside the executable (beside the .js on WebAssembly); empty where
+// there is none.
+std::string source_map_text()
 {
-    static std::vector<MapFile> files;
-    static bool loaded = false;
-    static std::mutex loading;   // (faults on two threads: read once, by one of them)
-    std::lock_guard<std::mutex> hold(loading);
-    if (loaded)
-        return files;
-    loaded = true;
+#if defined(__EMSCRIPTEN__)
+    std::string out;
+    snakehead_wasm_answer(snakehead_wasm_beside_program(".snkmap"), out);
+    return out;
+#else
     std::string path;
 #if defined(_WIN32)
     char exe[MAX_PATH];
@@ -268,7 +471,7 @@ const std::vector<MapFile>& source_map()
         path.assign(exe, static_cast<std::size_t>(n));
 #endif
     if (path.empty())
-        return files;
+        return {};
     // <program>.exe (or <program> without an extension) -> <program>.snkmap
     const auto slash = path.find_last_of("\\/");
     const auto dot = path.find_last_of('.');
@@ -283,10 +486,34 @@ const std::vector<MapFile>& source_map()
     f = std::fopen(name.c_str(), "rb");
 #endif
     if (f == nullptr)
+        return {};
+    std::string out;
+    char buf[4096];
+    for (std::size_t got; (got = std::fread(buf, 1, sizeof buf, f)) > 0;)
+        out.append(buf, got);
+    std::fclose(f);
+    return out;
+#endif
+}
+
+// <program>.snkmap beside the executable, read once.
+const std::vector<MapFile>& source_map()
+{
+    static std::vector<MapFile> files;
+    static bool loaded = false;
+    static std::mutex loading;   // (faults on two threads: read once, by one of them)
+    std::lock_guard<std::mutex> hold(loading);
+    if (loaded)
         return files;
-    char buf[1024];
-    while (std::fgets(buf, sizeof buf, f) != nullptr) {
-        std::string line(buf);
+    loaded = true;
+    const std::string text = source_map_text();
+    std::size_t start = 0;
+    while (start < text.size()) {
+        std::size_t end = text.find('\n', start);
+        if (end == std::string::npos)
+            end = text.size();
+        std::string line = text.substr(start, end - start);
+        start = end + 1;
         while (!line.empty() && (line.back() == '\n' || line.back() == '\r'))
             line.pop_back();
         if (line.rfind("file ", 0) == 0) {
@@ -318,7 +545,6 @@ const std::vector<MapFile>& source_map()
             files.back().records.push_back(r);
         }
     }
-    std::fclose(f);
     return files;
 }
 
@@ -522,7 +748,8 @@ _Unwind_Reason_Code walk_frame(_Unwind_Context* uc, void* arg)
 
 // The return addresses of the frames from the caller outward, innermost first, up to and including
 // the first frame whose stack lies above [stop] (the frame holding the recovery record a jump goes
-// to); every frame when stop is null. None where the stack is not walked (WebAssembly).
+// to); every frame when stop is null. On WebAssembly the wasm offsets of V8's JavaScript stack
+// (snakehead_wasm_walk); none where there is no such stack.
 std::size_t walk_stack(void** pcs, std::size_t cap, const void* stop)
 {
 #if defined(__linux__) && !defined(__EMSCRIPTEN__)
@@ -563,6 +790,15 @@ std::size_t walk_stack(void** pcs, std::size_t cap, const void* stop)
         pcs[n++] = reinterpret_cast<void*>(pc);
     }
     return n;
+#elif defined(__EMSCRIPTEN__) && UINTPTR_MAX == 0xffffffffu
+    // the wasm offsets in place of return addresses (a void* is a 32-bit slot here); the record's
+    // holder is the frame of a holder past the ones entered since it was pushed (HolderFrame)
+    int holder = 0;
+    if (stop != nullptr)
+        holder = static_cast<int>(ctx().holders - static_cast<const Recovery*>(stop)->holders) + 1;
+    snakehead_wasm_stack_init();
+    const int n = snakehead_wasm_walk(reinterpret_cast<std::uint32_t*>(pcs), static_cast<int>(cap), holder);
+    return static_cast<std::size_t>(n < 0 ? 0 : n);
 #else
     (void)pcs, (void)cap, (void)stop;
     return 0;
@@ -653,7 +889,7 @@ void dbghelp_frames(void* address, std::vector<CppFrame>& out)
 #endif
 
 // The C++ frames of each return address (innermost first), from the debug information: none
-// without it, and none on WebAssembly. failed[i]: the symboliser did not answer for pcs[i] (it
+// without it; on WebAssembly from llvm-symbolizer run by node (snakehead_wasm_symbolize). failed[i]: the symboliser did not answer for pcs[i] (it
 // could not be started, the address is in no object file, DbgHelp did not load), as apart from
 // an answer of no line.
 std::vector<std::vector<CppFrame>> symbolize_now(const std::vector<void*>& pcs, std::vector<bool>& failed)
@@ -730,6 +966,51 @@ std::vector<std::vector<CppFrame>> symbolize_now(const std::vector<void*>& pcs, 
                 out[addresses[k].first].push_back({text.substr(0, colon), line});
         }
         pclose(pipe);
+    }
+#elif defined(__EMSCRIPTEN__)
+    // one llvm-symbolizer run for all the offsets (walk_stack's), read as on Linux; no step back
+    // into the call: V8's offset is the call instruction's own
+    std::string list;
+    for (void* pc : pcs) {
+        char hex[24];
+        std::snprintf(hex, sizeof hex, " 0x%llx", static_cast<unsigned long long>(reinterpret_cast<std::uintptr_t>(pc)));
+        list += hex;
+    }
+    std::string rows;
+    if (!snakehead_wasm_answer(snakehead_wasm_symbolize(list.c_str()), rows))
+        return out;
+    std::size_t k = 0;
+    bool started = false;
+    for (std::size_t start = 0; start < rows.size();) {
+        std::size_t end = rows.find('\n', start);
+        if (end == std::string::npos)
+            end = rows.size();
+        std::string text = rows.substr(start, end - start);
+        start = end + 1;
+        while (!text.empty() && text.back() == '\r')
+            text.pop_back();
+        if (text.empty())
+            continue;
+        if (text.rfind("0x", 0) == 0) {   // the next address
+            if (started)
+                ++k;
+            started = true;
+            if (k < pcs.size())
+                failed[k] = false;
+            continue;
+        }
+        if (!started || k >= pcs.size() || text.rfind("??", 0) == 0)
+            continue;   // ("??:0:0": no line)
+        // "path:line:column"
+        auto colon = text.rfind(':');
+        if (colon == std::string::npos || colon == 0)
+            continue;
+        const auto before = text.rfind(':', colon - 1);
+        if (before != std::string::npos && std::isdigit(static_cast<unsigned char>(text[before + 1])))
+            colon = before;   // past the column
+        const unsigned long line = std::strtoul(text.c_str() + colon + 1, nullptr, 10);
+        if (line != 0)
+            out[k].push_back({text.substr(0, colon), line});
     }
 #else
     failed.assign(pcs.size(), false);   // (nothing to ask: no frames)
@@ -1036,6 +1317,19 @@ std::vector<RawEntry> raw_entries(const Traceback* tb)
     return entries;
 }
 
+#if defined(__EMSCRIPTEN__)
+// Whether a traceback's frames [where] were read from the stack: there are some, and the symboliser
+// runs (the walk and the symboliser need node; snakehead_wasm_symbolize).
+bool wasm_frames_read(const std::string& where)
+{
+    static const bool runs = [] {
+        std::string answer;
+        return snakehead_wasm_answer(snakehead_wasm_symbolize(""), answer);
+    }();
+    return runs && !where.empty();
+}
+#endif
+
 // StackSummary.format: each frame and its source line; a frame repeated more than three times
 // in a row is printed three times, then counted.
 std::string format_frames(const std::vector<TracebackFrame>& frames)
@@ -1242,9 +1536,10 @@ std::string format_exception_text(const BaseException* top)
         const BaseException* e = it->second;
         std::string where = format_frames(traceback_frames(e->traceback));
 #if defined(__EMSCRIPTEN__)
-        // no stack to walk: an operation's error that jumped names its innermost frame by the
-        // generated function and wasm offset, which snakehead run and snakehead symbolize rewrite
-        if (e->fault_text_ != nullptr && e->raised_in[0] != '\0')
+        // where the frames could not be read (no symboliser): an operation's error that jumped
+        // names its innermost frame by the generated function and wasm offset, which snakehead run
+        // and snakehead symbolize rewrite
+        if (e->fault_text_ != nullptr && e->raised_in[0] != '\0' && !wasm_frames_read(where))
             where += std::string("  in ") + e->raised_in + " (wasm offset " + e->raised_offset + ")\n";
 #endif
         if (!where.empty())
@@ -1353,7 +1648,7 @@ void write_unraisable(const char* heading, const BaseException* e)
     const std::vector<TracebackFrame> frames = traceback_frames(e->traceback);
     std::string where = format_frames(frames);
 #if defined(__EMSCRIPTEN__)
-    if (e->fault_text_ != nullptr && e->raised_in[0] != '\0')
+    if (e->fault_text_ != nullptr && e->raised_in[0] != '\0' && !wasm_frames_read(where))
         where += std::string("  in ") + e->raised_in + " (wasm offset " + e->raised_offset + ")\n";
 #endif
     if (!where.empty())
