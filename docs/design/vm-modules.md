@@ -11,7 +11,7 @@ answers three questions:
    modules, the standard modules (`stdlib/`) and external packages.
 3. How a development build loads and reloads a compiled module without linking the program again.
 
-The open points are in "Decisions" at the end, each with its options and a recommendation. What
+The decisions are at the end ("Decisions"), each with the options it chose among. What
 the note changes in SPEC.md is listed under "What SPEC.md would say".
 
 ## 1. Constraints from what is built
@@ -147,6 +147,43 @@ among:
 
 None fits: a `TypeError` naming the missing instantiation. A function that cannot be instantiated
 at `Any` (a bound or a constraint `Any` does not meet) is not exported, with a warning at build.
+
+The order the thunk tries them in:
+
+1. **An instantiation the arguments fit as they are** (1 or 2 above): it is called.
+2. **Otherwise, the arguments can be passed to the `T = Any` instantiation as they are**: it is
+   called.
+3. **Otherwise**: the `TypeError`.
+
+The third case is a container whose layout differs: the `T = Any` instantiation's `list[T]` is a
+`list[Any]`, which a compiled `list[int]` is not, and the thunk does not copy one into the
+other (a copy breaks aliasing). For `heapq.heappush(heap, item)`:
+
+| What the VM passes | What is called |
+|---|---|
+| a `list[int]` compiled code made, and `5`; the program has `T = int` | the `T = int` instantiation |
+| the same; no `T = int` instantiation | a `TypeError` naming `heappush[int]` and saying to declare it |
+| a list the VM made (`list[Any]`), and `5` | the `T = Any` instantiation |
+| a list the VM made whose items are all ints | still the `T = Any` instantiation |
+| a `list[int]` and `"x"` | a `TypeError`: the list fits `T = int`, `"x"` does not |
+
+- **The argument object's own descriptor decides**, never its contents: a list the VM made is a
+  `list[Any]` object whatever it holds. Reading the contents would walk the list, and a `str`
+  stored into it later would break the type it was given.
+- **A scalar fits both**: the VM's `5` may go to `T = int` or to `T = Any`. Where several
+  instantiations fit, **the most specific is taken** (`T = Derived` before `T = Base`); `T = Any`
+  is always last.
+- **Whichever is called, the result is CPython's** on the same `.py`; only the speed differs, and
+  whether the result comes back boxed.
+- The last row's `TypeError` differs from CPython's in its reason and message: CPython stores
+  `"x"` and raises at the comparison. It is one of the thunk's listed differences (section 4).
+
+**Later: an unspecialised instantiation, as Swift's.** Each exported generic function could also
+get one instantiation that takes its type parameters' descriptors, extended with a value
+witness table as Swift's (size, trace, box, unbox), and works for any `T` on a slower path. The
+third case would then run instead of raising. `Descriptor` is already close to Swift's type
+metadata, but it is another emission path for the compiler: it waits until the `TypeError` is
+shown to get in the way.
 
 ## 6. Declaring what the VM may import
 
@@ -365,32 +402,35 @@ Against SPEC.md 10's order (0.1 released; 0.2, collection while compiled code ru
 
 ## 12. Decisions
 
+All decided by the owner on 2026-12-20; 1 to 8 as recommended.
+
 1. **Development loading on Windows: how a DLL reaches the per-thread state.**
    (a) read the executable's TLS through the TEB; (b) an exported accessor.
-   Recommended: (a). The prototype of 8.1 found it correct with MSVC and clang and as fast as
+   **Decided: (a).** The prototype of 8.1 found it correct with MSVC and clang and as fast as
    native access; (b) costs 2.3 to 2.8 times per access.
 2. **Duplicate descriptors in development DLLs.**
    (a) redirect to canonical descriptors at load; (b) compare descriptors by `id` instead of by
-   pointer everywhere. Recommended: (a); (b) costs every type test in every build.
+   pointer everywhere. **Decided: (a).** (b) costs every type test in every build.
 3. **Devirtualisation in development DLLs.**
    (a) public methods of DLL modules' classes called virtually; (b) refuse a DLL that adds an
-   override and rebuild the executable. Recommended: (a), with (b) as the check behind it.
+   override and rebuild the executable. **Decided: (a)**, with (b) as the check behind it.
 4. **Generics exposed to the VM.**
    (a) `T = Any` only; (b) dispatch on descriptors with declared instantiations and a
-   `TypeError`; (c) slow shared code for every layout, as IL2CPP's full generic sharing.
-   Recommended: (b); (c) fits templates poorly.
+   `TypeError` (section 5 gives the order); (c) slow shared code for every layout, as IL2CPP's
+   full generic sharing. **Decided: (b).** (c) fits templates poorly; Swift's unspecialised
+   instantiation (section 5) is the later step if the `TypeError` gets in the way.
 5. **Where the VM's roots are declared.**
    (a) a new `vm_modules(...)` in snakehead.build; (b) the reflection configuration and the
-   registration output, by module. Recommended: (b).
+   registration output, by module. **Decided: (b).**
 6. **VM classes deriving from compiled classes.**
    (a) forbidden; (b) opt-in per class, with trampolines; no replacing of functions.
-   Recommended: (b), as mypyc.
+   **Decided: (b)**, as mypyc.
 7. **`stdlib/` modules only the VM uses.**
-   (a) compiled anyway; (b) frozen bytecode. Recommended: (b).
+   (a) compiled anyway; (b) frozen bytecode. **Decided: (b).**
 8. **The C runtime of a development build with DLLs on Windows.**
    (a) the dynamic C runtime (`/MD`, `-fms-runtime-lib=dll`) for the executable and its DLLs in
    that profile, so they share one heap; (b) keep the static one and route every allocation
-   that may cross the boundary through functions of the executable. Recommended: (a); (b)
+   that may cross the boundary through functions of the executable. **Decided: (a).** (b)
    needs every inline allocation of the runtime found and kept so. A product keeps the static C
    runtime.
 9. **Compiled modules as DLLs in a release** (8.6). **Decided**: none are built now; one built
