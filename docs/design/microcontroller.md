@@ -478,9 +478,13 @@ fields that may be read before they are set.
 - **The image** is parsed into RAM structures at load (its functions' code is copied), rather
   than run in place from flash. Links between images are by name: functions, classes, globals and
   natives. That is what lets each REPL chunk use the definitions of earlier chunks.
-- **Registers** are untyped 8-byte words, as section 4.1 says. The register types are not yet
-  written into the image or verified at load (section 4.2): the compiler is trusted. The collector
-  scans the register file conservatively, so no stack maps are needed yet.
+- **Registers** are untyped 8-byte words, as section 4.1 says. The variables' registers carry
+  their types in the image (section 4.2; image version 10). The loader checks them: an
+  instruction that writes a value of a fixed kind (an int, a float, a reference, an Any) into a
+  variable's register, or a `MOV` between two variables' registers, must agree with the
+  register's type, or the image is refused (`verify_registers`). The collector reads those
+  registers by their types and checks them again; it marks the temporaries conservatively, so no
+  stack maps are needed yet.
 - **Lists** keep their elements at their own width (section 9.3). **Dicts** still hold 8-byte
   words as values.
 - **Register file**: 65,536 slots and 1,000 frames on 64-bit; 512 slots (4 KiB) and 64 frames on
@@ -1045,8 +1049,8 @@ and with the REPL's transcript on QEMU's Cortex-M3. Text: Pico 440,112 B (+3 KB)
    path's set bits), a field narrowed by `isinstance()` read again, tuple keys for `key=`,
    `sys.argv`, and `SystemExit` from `__exit__`. For generators (section 9.4):
    `StopIteration.value`, and `throw()` through `yield from`. Register types in the image,
-   verified at load (section 4.2): the variables' registers carry their types since image
-   version 10 (moving_gc.md, 4.5), checked at each collection, not at load.
+   verified at load (section 4.2): done for the variables' registers (section 9.2, "Registers");
+   the temporaries have no types recorded.
 6. Testing: done for the corpus (section 9.9). The runtime's own GC stress tests under the mini
    collector are not.
 7. Done (section 9.9).

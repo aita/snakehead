@@ -249,7 +249,7 @@ pointer into its block), and pins it there.
 What is left for when `Int` becomes the word (integers.md, task C9a): `trace(Tracer&, Int&)`
 calls `tagged_edge(word, 3, 1)`; the C++ path's traces of int fields, `list[int]`, dict values and
 tuple elements call it in place of skipping them; and the VM's int registers (`rtypes`), its
-`K_I` lists and dict values, and its tuples' int fields (`type_refs`) do the same, with the VM's
+`K_I` lists and dict values, and its tuples' int fields (`tuple_shapes`) do the same, with the VM's
 Any keeping a `Big` where it keeps an `intbox` today.
 
 ### 4.3 The buffers that `list.sort` sets aside
@@ -340,10 +340,12 @@ kind where the object is made:
   `K_F` and `K_B`. The variant keeps the plain type's descriptor, and the type tests accept it
   (`is_dict_s`, `is_dict_type_i`). A dict made without a kind (a native's copy) keeps the plain
   type, whose values are marked conservatively.
-- **Tuples.** A tuple records its type (`VObj::tref`, in the 4 bytes after `nfields`): an entry
-  in `type_refs`, an image and a tuple type of its type table. `NEWTUP` and `DITEMS` carry the
-  type index in a word after the instruction (image version 9), and dynamic code's tuples are
-  marked as tuples of `Any`s. The fields are traced by `trace_typed`.
+- **Tuples.** A tuple records its shape (`VObj::tref`, in the 4 bytes after `nfields`): an entry
+  in `tuple_shapes`, how each field is traced (an int, nothing, an `Any`, conservatively, a
+  reference). The loader gives each tuple type of an image its shape, and equal shapes share one
+  entry, so the table does not grow with each REPL chunk. `NEWTUP` and `DITEMS` carry the type
+  index in a word after the instruction (image version 9), and dynamic code's tuples are marked
+  as tuples of `Any`s.
 - **Sets of dynamic code, dict views, dynamic iterators, bound methods.** A set's table field,
   the keys of its table (not the hashes), a view's dict, an iterator's source and a function
   value's `self` are traced as `Any`s or references.
@@ -401,6 +403,13 @@ register file is 4 KiB.
 - **Conservative roots.** Data, bss, the stacks and the C heap stay conservative, and they pin
   (all but the collector's own state, whose `lo` pointer used to pin the arena's first block).
   That is the "mostly" in mostly-copying, and the measured cost is 2–3 KB.
+  A Linux build without the host allocator (`SNAKEHEAD_GC_MINI_NO_HOST_MALLOC`) has a C heap
+  no range can name (glibc's, part of it `mmap()`ed), which is not scanned: it never compacts
+  (`may_move()`), since a reference only that heap held would not be updated.
+- **A free block one granule too big.** `take()` gives it whole, as its spare granule cannot be a
+  block. The block's size is what the start bits say, so the allocation zeroes and counts the
+  spare granule, the sweep frees it with the block and a compaction moves it with the block
+  (`runtime/tests/gc_mini/test_spare_granule.cpp`).
 - **The precise default collector.** `gc.cpp` on desktops does not change.
 - **The API.** `gc.hpp` keeps its API; `edge` is an addition to `Tracer`.
 

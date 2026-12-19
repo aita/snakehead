@@ -816,9 +816,24 @@ void move_blocks() noexcept
 
 std::uint64_t compactions = 0, longest_compacting_us = 0;
 
+/* Whether a block may move: not on a Linux host whose C heap is glibc's (built with
+   SNAKEHEAD_GC_MINI_NO_HOST_MALLOC, and no port naming the ranges). Its heap is not scanned (part
+   of it is mmap()ed, nowhere a range could name), so a reference only it holds would not be
+   updated; the collection then only sweeps. An object that only that heap holds is not kept
+   alive either: the build is for programs whose references into the arena lie in data, bss,
+   the stacks and the arena itself. */
+bool may_move() noexcept
+{
+#if defined(SNAKEHEAD_GC_MINI_LINUX) && !defined(SNAKEHEAD_GC_MINI_HOST_MALLOC)
+    return port.add_ranges != nullptr;
+#else
+    return true;
+#endif
+}
+
 void compact() noexcept
 {
-    if (!plan_moves())
+    if (!may_move() || !plan_moves())
         return;
     update_references();
     move_blocks();
