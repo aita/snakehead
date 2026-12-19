@@ -99,11 +99,11 @@ snakehead::list<snakehead::Int> mods(snakehead::Int a, snakehead::Int b)
     snakehead::Int mod_1{};
     SNK_REQUIRE(snakehead::mod(a, b, mod_1), 38);
     snakehead::Int mod_2{};
-    SNK_REQUIRE(snakehead::mod(-a, b, mod_2), 38);
+    SNK_REQUIRE(snakehead::own::mod<1>(-a, b, mod_2), 38);
     snakehead::Int mod_3{};
-    SNK_REQUIRE(snakehead::mod(a, -b, mod_3), 38);
+    SNK_REQUIRE(snakehead::own::mod<2>(a, -b, mod_3), 38);
     snakehead::Int mod_4{};
-    SNK_REQUIRE(snakehead::mod(-a, -b, mod_4), 38);
+    SNK_REQUIRE(snakehead::own::mod<3>(-a, -b, mod_4), 38);
     return snakehead::list<snakehead::Int>{mod_1, mod_2, mod_3, mod_4};
 }
 

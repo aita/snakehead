@@ -35,7 +35,8 @@ void Payload::init_(snakehead::Int seed)
     SNK_ENTER();
     snakehead::list<snakehead::Int> snk_h_comp_19_22;
     for (std::int64_t snk_h_v_k_19_22 = 0; snk_h_v_k_19_22 < 8; snk_h_v_k_19_22++) {
-        snk_h_comp_19_22.append(seed * snakehead::Int(snk_h_v_k_19_22) % 97);
+        snk_h_comp_19_22.append(snakehead::own::mod<1>(seed * snakehead::Int(snk_h_v_k_19_22),
+                                                       snakehead::Int(97)));
     }
     values = snakehead::shaded(snk_h_comp_19_22);
     label = snakehead::shaded(snakehead::format("p", seed));
@@ -294,7 +295,8 @@ tree::TreeNode* build(snakehead::Int count)
             SNK_CHECK(95);
             // L96: link(made[(i * 7) % len(made)], it)
             snakehead::Int mod_1{};
-            SNK_REQUIRE(snakehead::mod(snakehead::Int(i) * 7, snakehead::len(made), mod_1), 96);
+            SNK_REQUIRE(snakehead::own::mod<1>(snakehead::Int(i) * 7, snakehead::len(made), mod_1),
+                        96);
             snakehead::host_call_allocating(tree::link, made[mod_1], it);
             SNK_CHECK(96);
             made.append(it);
@@ -430,9 +432,10 @@ void report(tree::TreeNode* root)
     snakehead::list<tree::TreeNode*> all_nodes = ::snk::forest::nodes(root);
     SNK_CHECK(143);
     snakehead::print(snakehead::format(snakehead::len(all_nodes), " nodes"));
+    snakehead::Int d;
     for (tree::TreeNode* n : all_nodes) {
         SNK_SAFEPOINT(145);
-        snakehead::Int d = 0;
+        snakehead::replace(d, snakehead::Int(0));
         tree::TreeNode* m = n;
         // L148: while has_parent(m):
         //           m = parent(m)

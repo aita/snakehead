@@ -39,8 +39,9 @@ Where the range rules prove an `int` fits 64 bits, the compiler computes it as a
 (docs/design/integers.md, C9b); `--assert-ranges` instead computes each such value as an int of
 any size and checks it against the proven range when the program runs, a fatal error naming the
 line where a proof is wrong. A big integer the compiler shows nothing holds any more (the
-result of an int operation used as an operand of `+ - * & | ^`, the old value of a local only
-int operations and comparisons read) is given back to the collector at once (docs/design/integers.md
+result of an int operation used as an operand of `+ - * & | ^ // %`, the old value of a local
+only int operations and comparisons read or that `v = w` moves on) is given back to the
+collector at once (docs/design/integers.md
 section 7); `--no-eager-free` turns that off. gdb, lldb and Visual Studio show an `int`'s value with the views in
 `runtime/debug/` (`source runtime/debug/snakehead_gdb.py`, `command script import
 runtime/debug/snakehead_lldb.py`, `snakehead.natvis`).

@@ -35,6 +35,7 @@ void outer(snakehead::Int base)
     SNK_ENTER();
     snakehead::Int scale = base * 2;
     snakehead::Int f_k_default = scale;
+    scale = snakehead::Int();
     snakehead::fn<snakehead::str(snakehead::Int, snakehead::tuple_of<snakehead::Int>,
                                  snakehead::Int, snakehead::str)> f = f_closure_0{};
     // L11: print(f(1))

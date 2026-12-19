@@ -1154,9 +1154,11 @@ snakehead::Int isqrt(snakehead::Int n)
     if (n == 0) {
         return 0;
     }
-    snakehead::Int c = snakehead::floordiv(::snk::math::_bit_length(n) - 1, snakehead::Int(2));
+    snakehead::Int c = snakehead::own::floordiv<1>(::snk::math::_bit_length(n) - 1,
+                                                   snakehead::Int(2));
     snakehead::Int a = 1;
     snakehead::Int d = 0;
+    snakehead::Int prev;
     // L691: for s in reversed(range(_bit_length(c))):
     //           prev = d
     //           d = c >> s
@@ -1167,11 +1169,12 @@ snakehead::Int isqrt(snakehead::Int n)
     std::uint64_t s_left_1 = snakehead::range_count(s_from_1, s_to_1, s_by_1);
     for (std::int64_t s = snakehead::range_last(s_from_1, s_to_1,
                                                 s_by_1).value(); s_left_1-- != 0; s = snakehead::range_next(s, -1)) {
-        snakehead::Int prev = d;
+        snakehead::replace(prev, d);
+        d = snakehead::Int();
         // L693: d = c >> s
         snakehead::Int rshift_1{};
         SNK_REQUIRE(snakehead::rshift(c, snakehead::Int(s), rshift_1), 693);
-        d = rshift_1;
+        snakehead::replace(d, rshift_1);
         // L694: a = (a << d - prev - 1) + (n >> 2 * c - prev - d + 1) // a
         snakehead::Int lshift_1{};
         SNK_REQUIRE(snakehead::lshift(a, snakehead::own::sub<1>(d - prev, snakehead::Int(1)), lshift_1),
@@ -1180,7 +1183,7 @@ snakehead::Int isqrt(snakehead::Int n)
         SNK_REQUIRE(snakehead::rshift(n, snakehead::own::add<1>(snakehead::own::sub<1>(snakehead::own::sub<1>(2 * c, prev), d), snakehead::Int(1)), rshift_2),
                     694);
         snakehead::Int floordiv_1{};
-        SNK_REQUIRE(snakehead::floordiv(rshift_2, a, floordiv_1), 694);
+        SNK_REQUIRE(snakehead::own::floordiv<1>(rshift_2, a, floordiv_1), 694);
         a = snakehead::own::add<3>(lshift_1, floordiv_1);
     }
     // L696: return a - 1 if a > n // a else a
@@ -1232,6 +1235,7 @@ snakehead::Int comb(snakehead::Int n, snakehead::Int k)
     snakehead::list<snakehead::Int> factors = snk_h_comp_723_14;
     snakehead::list<bool> composite = snakehead::list<bool>{false} * (k + 1);
     snakehead::Int first = snakehead::own::add<1>(n - k, snakehead::Int(1));
+    snakehead::Int e;
     // L726: for p in range(2, k + 1):
     //           if composite[p]:
     //               continue
@@ -1264,7 +1268,7 @@ snakehead::Int comb(snakehead::Int n, snakehead::Int k)
             composite.store(m) = true;
             m += p;
         }
-        snakehead::Int e = 0;
+        snakehead::replace(e, snakehead::Int(0));
         snakehead::Int q = k;
         while (q > 0) {
             snakehead::Int r_1{};
@@ -1276,7 +1280,7 @@ snakehead::Int comb(snakehead::Int n, snakehead::Int k)
         snakehead::Int mod_1{};
         SNK_REQUIRE(snakehead::mod(first, p, mod_1), 738);
         snakehead::Int mod_2{};
-        SNK_REQUIRE(snakehead::mod(snakehead::own::sub<2>(snakehead::Int(p), mod_1), p, mod_2),
+        SNK_REQUIRE(snakehead::own::mod<1>(snakehead::own::sub<2>(snakehead::Int(p), mod_1), snakehead::Int(p), mod_2),
                     738);
         snakehead::Int j = mod_2;
         while (e > 0) {
