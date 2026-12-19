@@ -303,11 +303,17 @@ void finish_running(Context& c, const Recovery* r)
     c.depth = r->depth;
     c.handling = r->handling;
     drop_reprs(c, r->repr_level);
+#if defined(__EMSCRIPTEN__)
+    c.holders = r->holders;   // the frames the jump leaves (the record's own holder stays)
+#endif
     c.raised = nullptr;
     c.fault.pending = false;
     c.fault_object = nullptr;
     making_fault_object = false;   // (out of memory while one was being made)
     snakehead::gc::set_unrooted_frames(r->script_depth);
+#if defined(__EMSCRIPTEN__)
+    wasm_forget_stack();
+#endif
     std::longjmp(r->jump, 2);
 }
 
@@ -1023,11 +1029,17 @@ namespace {
     // uncatchable fault, an int's overflow, is taken by no clause)
     if (r->quiet == nullptr || c.fault_object == nullptr || uncatchable_fault || !r->quiet(c.fault_object))
         native_leg(c.fault_object, r);
+#if defined(__EMSCRIPTEN__)
+    wasm_forget_stack();   // (a fault's: native_leg read it, or nothing did)
+#endif
     finish_running(c, r);
     c.recovery = r->outer;
     c.depth = r->depth;
     c.handling = r->handling;
     drop_reprs(c, r->repr_level);
+#if defined(__EMSCRIPTEN__)
+    c.holders = r->holders;   // the frames the jump leaves (the record's own holder stays)
+#endif
     if (c.outer_level != r->outer_level) {   // (a try_ in a cleanup the fault jumped out of)
         outer_states.resize(r->outer_level);
         c.outer_level = r->outer_level;
@@ -1170,6 +1182,7 @@ BaseException* make_fault_object(FaultKind kind, const char* message, std::size_
     c.fault.message_size = size;
     c.fault.address = address;
 #if defined(__EMSCRIPTEN__)
+    wasm_keep_stack();
     wasm_location();
     wasm_all_frames = false;
 #endif

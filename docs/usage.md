@@ -45,10 +45,15 @@ results differ from CPython's (`std_math`). The supported GCC target is Linux (t
 
 `--cc wasm` builds with em++ (WebAssembly's own setjmp/longjmp) into
 `build/wasm-<profile>/<program>.js` and `.wasm`, which node runs (`-O0` or `-O2`, without
-link-time optimisation). WebAssembly has no return address, so
-the runtime reports a fault's generated function and wasm offset; `snakehead run` turns the
+link-time optimisation). WebAssembly has no return address: under node the runtime takes the
+frames a jump leaves from V8's JavaScript stack (their wasm offsets) and, when it reports them
+or a script reads `__traceback__`, turns them into C++ lines with `llvm-symbolizer` (emsdk's,
+under `EMSDK`, else the first on the PATH) and those into Python lines and their source text
+with the `.snkmap` beside the `.js`, as the native toolchains do with their debug information
+(SPEC.md 4.4). Where that cannot run (a browser, no symboliser), the runtime reports a fault's
+generated function and wasm offset; `snakehead run` turns the
 offset into the C++ line with Emscripten's `emsymbolizer` and that into the Python line with
-the source map, so the report reads as on the native toolchains (SPEC.md 4.4); it rewrites
+the source map, so the report reads as on the native toolchains; it rewrites
 the program's stderr line by line as it passes, so a long-running program's report is not held
 back. A report printed where `snakehead run` did not run the program (node directly, a browser, a
 host embedding it) goes through `snakehead symbolize PROG.js [REPORT]` (stdin by default), which

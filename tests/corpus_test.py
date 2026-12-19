@@ -483,7 +483,8 @@ def main() -> int:
             if exe.endswith(".js"):   # WebAssembly: node runs it
                 r = run([os.environ.get("EMSDK_NODE") or "node", exe, *pargs], env=run_env)
                 if "wasm offset" in r.stderr:
-                    # a fault: `snakehead run` turns its wasm offset into the Python line
+                    # a fault the runtime could not resolve itself (no llvm-symbolizer): `snakehead
+                    # run` turns its wasm offset into the Python line
                     r = run([*cmd[:1], "run", *cmd[2:], "--", *pargs], env={**(cc_env or os.environ), **extra_env})
             else:
                 r = run([exe, *pargs], env=run_env)

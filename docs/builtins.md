@@ -667,8 +667,9 @@ return address, so the fault was reported at another line, or at none when the s
 lay in inlined runtime code. A build with debug information therefore passes
 `-mllvm -enable-tail-merge=false` to clang and em++ (a build with `--no-debug` keeps the
 merging; it reports no lines). `tests/corpus_test.py` checks the line: the innermost
-traceback frame in the program's file must be CPython's (on wasm through `snakehead run`, which
-turns the wasm offset into the line).
+traceback frame in the program's file must be CPython's (on wasm as node runs it: the runtime
+reads the frames from V8's stack and resolves them with `llvm-symbolizer`; a report that still has
+a wasm offset goes through `snakehead run`, which turns the offset into the line).
 
 An uncaught user exception is reported the same way, at the line where it was first raised
 (CPython's innermost frame): `snakehead::raise` is not inlined and keeps its return address in the

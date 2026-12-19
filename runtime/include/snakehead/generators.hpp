@@ -304,6 +304,7 @@ SNAKEHEAD_INLINE void generator_unhandle(G* g, BaseException* prev)
 template <class G, class Body, class Cleanup>
 SNAKEHEAD_NOINLINE bool region_step(G* g, int& tstate, BaseException*& hexc, Body&& body, Cleanup&& cleanup)
 {
+    SNAKEHEAD_HOLDER_FRAME();
     if constexpr (G::handles_exc) {
         if (tstate == 0)
             hexc = g->exc_;

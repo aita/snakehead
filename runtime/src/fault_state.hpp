@@ -53,6 +53,10 @@ extern std::string wasm_file;
 extern std::string wasm_offset;
 extern bool wasm_all_frames;
 void wasm_location();
+// The JavaScript stack kept at a fault for wasm_location and the walk at its jump (report.cpp),
+// and dropped after the jump.
+void wasm_keep_stack();
+void wasm_forget_stack();
 extern std::string context_wasm_file;
 extern std::string context_wasm_offset;
 #endif
