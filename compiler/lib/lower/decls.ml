@@ -75,6 +75,8 @@ let make_fctx ?(captured = []) (m : module_) src ~ret ~self_cls ~(params : param
   let place = An.place body ~params:(Semantic.Cpp_shape.place_params ~params body) in
   (* the list indexes proven in range, which the lowering writes unchecked *)
   ignore (An.prove_indices place body);
+  (* the locals whose old values are given back at once (after place, which marks the raw ones) *)
+  Eager.compute ~params:pvars ~generator:(gen <> None) body;
   let tail_guard =
     match List.rev body with
     | ({ s = Try _ | With _; _ } as last) :: _ when An.always_returns [ last ] -> Some last.id

@@ -914,6 +914,12 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
              product of two 64-bit values always fits) *)
           (pre, C.Call (C.Id "snakehead::Int::from_i128",
                         [ C.Bin (binop_text op, C.Call (C.Id "snakehead::i128", [ to64 ca ka ]), to64 cb kb) ]), KInt)
+        | Syntax.Ast.(Add | Sub | Mult | BitAnd | BitOr | BitXor)
+          when Eager.enabled () && ((Eager.owned a && ka = KInt) || (Eager.owned b && kb = KInt)) ->
+          (* an operand that is a new integer nothing else holds: given back once the result is
+             made (eager freeing, Eager) *)
+          let mask = (if Eager.owned a && ka = KInt then 1 else 0) lor (if Eager.owned b && kb = KInt then 2 else 0) in
+          (pre, C.Call (C.Id (Printf.sprintf "snakehead::own::%s<%d>" (Eager.own_fn op) mask), [ as_int ca ka; as_int cb kb ]), KInt)
         | Syntax.Ast.FloorDiv ->
           (* Int operands: raw ones would pick the double overload *)
           (pre, C.Call (C.Id "snakehead::floordiv", [ as_int ca ka; as_int cb kb ]), KInt)
@@ -974,6 +980,7 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
     if e.ty = TInt && Semantic.Check.const_value a = None && machine64 fx.place e && machine64 fx.place a then
       (pre, proven ~line:e.loc.line (Semantic.Ranges.of_expr (Lazy.force fx.place.ranges) e) (C.Un ("-", to64 x k)) (C.Un ("-", as_int_k x k)), KRaw)
     else if e.ty = TInt && k = KRaw && Semantic.Check.const_value a = None then (pre, C.Un ("-", C.Call (C.Id "snakehead::Int", [ x ])), KInt)
+    else if e.ty = TInt && k = KInt && Eager.enabled () && Eager.owned a then (pre, C.Call (C.Id "snakehead::own::neg", [ x ]), KInt)
     else (pre, C.Un ("-", x), k)
   | Not { e = Truth x; _ } when (match x.ty with TList _ | TTupleOf _ | TStr | TBytes | TByteArray | TDict _ | TDictView _ | TSet _ | TFrozenSet _ -> true | _ -> false) ->
     let pre, c = lexpr fx sx x in

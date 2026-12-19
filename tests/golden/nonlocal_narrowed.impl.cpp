@@ -292,7 +292,7 @@ void loop_before_def()
             snakehead::fn<void()> clear = clear_closure_3{n};
             clear();
             SNK_CHECK(89);
-            i += 1;
+            i = snakehead::own::add<1>(i, snakehead::Int(1));
         }
     }
 }
@@ -342,7 +342,7 @@ void loop_before_def_subclass()
             snakehead::fn<void()> clear = clear_closure_4{m};
             clear();
             SNK_CHECK(105);
-            i += 1;
+            i = snakehead::own::add<1>(i, snakehead::Int(1));
         }
     }
 }
@@ -473,7 +473,7 @@ void handler_loop_before_def()
                     snakehead::fn<void()> clear = clear_closure_6{e};
                     clear();
                     SNK_CHECK(143);
-                    i += 1;
+                    i = snakehead::own::add<1>(i, snakehead::Int(1));
                 }
             }
         }));

@@ -1,0 +1,2 @@
+total: noraise; may allocate: line 9 may make an int outside the small range ([2**90, 2**90]), a big int, which allocates
+main: may raise ValueError, RuntimeError; may allocate: line 17 makes an executor, which allocates

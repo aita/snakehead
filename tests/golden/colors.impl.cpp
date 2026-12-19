@@ -24,7 +24,7 @@ snakehead::Int mix(snakehead::Int a, snakehead::Int b)
     static constexpr snakehead::Function fn_{"mix", "colors.py", 15};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    return a * snakehead::Int(BASE_) + b;
+    return snakehead::own::add<1>(a * snakehead::Int(BASE_), b);
 }
 
 }  // namespace snk::colors

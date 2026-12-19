@@ -300,7 +300,7 @@ snakehead::Int total(snakehead::tuple_of<snakehead::Int> xs)
     snakehead::Int t = 0;
     for (snakehead::Int x : xs) {
         SNK_SAFEPOINT(13);
-        t += x;
+        t = snakehead::own::add<1>(t, x);
     }
     return t;
 }
@@ -468,7 +468,7 @@ snakehead::Int add_closure_0::operator()(snakehead::tuple_of<snakehead::Int> xs,
     static constexpr snakehead::Function fn_{"add", "varargs.py", 124};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    return base + snakehead::list_sum(xs) + extra;
+    return snakehead::own::add<1>(base + snakehead::list_sum(xs), extra);
 }
 
 void add_closure_0::trace_fields(snakehead::Tracer& t) const

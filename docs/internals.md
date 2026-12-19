@@ -133,6 +133,8 @@ python tests/corpus_test.py                         # corpus, tests/cases and te
 python tests/corpus_test.py --no-modules            # the same in the header form (hosts given as C++ modules must be rejected)
 python tests/corpus_test.py --assert-ranges         # the same with every range the compiler proved checked where it runs
                                                     # (snakehead build --assert-ranges): the range rules' soundness test
+python tests/corpus_test.py --poison-freed          # the same with every freed cell filled with a pattern (eager
+                                                    # freeing's test: a value read after it was given back shows)
 python tests/debug_test.py                          # runtime/debug: gdb's and lldb's views of snakehead::Int on tests/debug/ints.py
 python3 tests/corpus_test.py --cc gcc [--cc gcc=PATH]  # GCC (Linux; the header form)
 python3 tests/corpus_test.py --cc wasm              # the same under node (where emsdk is: WSL here)

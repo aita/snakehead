@@ -41,7 +41,7 @@ snakehead::Int triangle(snakehead::Int n)
         SNK_SAFEPOINT(18);
         const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
         for (; i < i_end_1; i++) {
-            total += i;
+            total = snakehead::own::add<1>(total, snakehead::Int(i));
         }
     }
     return total;
@@ -105,7 +105,7 @@ snakehead::Int weighted(snakehead::list<snakehead::Int> xs)
         SNK_SAFEPOINT(37);
         const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
         for (; i < i_end_1; i++) {
-            s += snakehead::Int(i + 1) * xs.unchecked(i);
+            s = snakehead::own::add<3>(s, snakehead::Int(i + 1) * xs.unchecked(i));
         }
     }
     return s;
@@ -156,7 +156,7 @@ snakehead::Int countdown(snakehead::Int n)
         const std::int64_t k_i_1_end_1 = snakehead::range_block_end(k_i_1, k_b_1, -1);
         for (; k_i_1 > k_i_1_end_1; k_i_1--) {
             snakehead::Int k = k_base_1 + snakehead::Int(k_i_1);
-            steps += k % STEP;
+            steps = snakehead::own::add<3>(steps, k % STEP);
         }
     }
     return steps;

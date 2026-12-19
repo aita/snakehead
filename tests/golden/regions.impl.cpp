@@ -34,7 +34,8 @@ void Payload::init_(snakehead::Int seed)
     SNK_ENTER();
     snakehead::list<snakehead::Int> snk_h_comp_19_22;
     for (std::int64_t snk_h_v_k_19_22 = 0; snk_h_v_k_19_22 < 6; snk_h_v_k_19_22++) {
-        snk_h_comp_19_22.append(seed * snakehead::Int(snk_h_v_k_19_22) + 1);
+        snk_h_comp_19_22.append(snakehead::own::add<1>(seed * snakehead::Int(snk_h_v_k_19_22),
+                                                       snakehead::Int(1)));
     }
     values = snakehead::shaded(snk_h_comp_19_22);
     name = snakehead::shaded(snakehead::format("payload", seed));
@@ -661,7 +662,7 @@ bool outer::body_2(snakehead::Int& out)
                 tstate_2 = 0;
                 return false;
             }
-            if (v > 3 * seed + 1) {
+            if (v > snakehead::own::add<1>(3 * seed, snakehead::Int(1))) {
                 break;
             }
             // L83: yield v * 10
@@ -1195,7 +1196,7 @@ snakehead::Int saved_total(Saved* sink)
         // L137: total += p.total()
         snakehead::Int total_1 = p->total();
         SNK_CHECK(137);
-        total += total_1;
+        total = snakehead::own::add<1>(total, total_1);
     }
     return total;
 }
@@ -1227,7 +1228,7 @@ snakehead::Int churn(snakehead::Int r)
     snakehead::Int total = 0;
     for (snakehead::str s : junk) {
         SNK_SAFEPOINT(152);
-        total += snakehead::len(s);
+        total = snakehead::own::add<1>(total, snakehead::len(s));
     }
     return total;
 }

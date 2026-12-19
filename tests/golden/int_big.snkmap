@@ -41,43 +41,43 @@ file math.impl.cpp ../../stdlib/math.py
 158 692 prev = d
 160 693 d = c >> s
 164 694 a = (a << d - prev - 1) + (n >> 2 * c - prev - d + 1) // a
-173 696 return a - 1 if a > n // a else a
-190 699 def comb(n: int, k: int, /) -> int:
-193 712 if n < 0:
-195 713 raise ValueError("n must be a non-negative integer")
-198 714 if k < 0:
-200 715 raise ValueError("k must be a non-negative integer")
-203 716 if k > n:
-204 717 return 0
-206 718 k = min(k, n - k)
-207 723 factors = [n - k + j for j in range(1, k + 1)]
-219 724 composite = [False] * (k + 1)
-220 725 first = n - k + 1
-239 726 for p in range(2, k + 1):
-245 727 if composite[p]:
-246 728 continue
-248 729 m = 2 * p
-249 730 while m <= k:
-250 731 composite[m] = True
-251 732 m += p
-253 733 e = 0
-254 734 q = k
-255 735 while q > 0:
-256 736 q //= p
-259 737 e += q
-262 738 j = (p - first % p) % p   # the first factor p divides; then every p-th
-267 739 while e > 0:
-271 740 while e > 0 and factors[j] % p == 0:
-280 741 factors[j] //= p
-283 742 e -= 1
-285 743 j += p
-288 744 r = 1
-289 745 for f in factors:
-290 746 r *= f
-292 747 return r
-296 46 inf: Final = float("inf")
-305 47 nan: Final = float("nan")
-312 46 inf: Final = float("inf")
+175 696 return a - 1 if a > n // a else a
+192 699 def comb(n: int, k: int, /) -> int:
+195 712 if n < 0:
+197 713 raise ValueError("n must be a non-negative integer")
+200 714 if k < 0:
+202 715 raise ValueError("k must be a non-negative integer")
+205 716 if k > n:
+206 717 return 0
+208 718 k = min(k, n - k)
+209 723 factors = [n - k + j for j in range(1, k + 1)]
+221 724 composite = [False] * (k + 1)
+222 725 first = n - k + 1
+241 726 for p in range(2, k + 1):
+247 727 if composite[p]:
+248 728 continue
+250 729 m = 2 * p
+251 730 while m <= k:
+252 731 composite[m] = True
+253 732 m += p
+255 733 e = 0
+256 734 q = k
+257 735 while q > 0:
+258 736 q //= p
+261 737 e += q
+264 738 j = (p - first % p) % p   # the first factor p divides; then every p-th
+270 739 while e > 0:
+274 740 while e > 0 and factors[j] % p == 0:
+283 741 factors[j] //= p
+286 742 e -= 1
+288 743 j += p
+291 744 r = 1
+292 745 for f in factors:
+293 746 r *= f
+295 747 return r
+299 46 inf: Final = float("inf")
+308 47 nan: Final = float("nan")
+315 46 inf: Final = float("inf")
 file int_big.cppm int_big.py
 0 105 main()
 36 16 class Limits:
@@ -150,16 +150,16 @@ f 240 347 61 ranges
 435 91 for _ in range(20):
 439 92 ys = churn(5000)
 441 93 total += ys[-1] - BIG + len(ys)
-447 94 d = {BIG: "a", 2**100: "b", 1: "c"}
-450 95 keep = [BIG, NEG, x]
-453 96 print(total, keep, len(d), d[BIG], sorted([BIG, -BIG, 0, x]))
-456 97 print(max(BIG, x), min(NEG, 0), sum([BIG, BIG, -BIG]), BIG == 2**100, BIG != x)
-461 98 print(2**100 // 3**20, 2**70 % 7, -(10**30) // 7)
-464 99 n = len(keep) * 10
-466 100 print(math.factorial(n), math.comb(4 * n, n), math.gcd(3**n * 2**70, 6**n), math.lcm(3**n, 2**n), math.isqrt(3**n))
-488 101 ranges()
-f 351 490 75 main
-493 7 import math
-f 494 500 1 <module>
-517 75 def main() -> None:
-522 105 main()
+445 94 d = {BIG: "a", 2**100: "b", 1: "c"}
+448 95 keep = [BIG, NEG, x]
+451 96 print(total, keep, len(d), d[BIG], sorted([BIG, -BIG, 0, x]))
+454 97 print(max(BIG, x), min(NEG, 0), sum([BIG, BIG, -BIG]), BIG == 2**100, BIG != x)
+459 98 print(2**100 // 3**20, 2**70 % 7, -(10**30) // 7)
+462 99 n = len(keep) * 10
+464 100 print(math.factorial(n), math.comb(4 * n, n), math.gcd(3**n * 2**70, 6**n), math.lcm(3**n, 2**n), math.isqrt(3**n))
+486 101 ranges()
+f 351 488 75 main
+491 7 import math
+f 492 498 1 <module>
+515 75 def main() -> None:
+520 105 main()

@@ -39,14 +39,14 @@ snakehead::Int Tree::size()
         // L15: n += left.size()
         snakehead::Int size_1 = left->size();
         SNK_CHECK(15);
-        n += size_1;
+        n = snakehead::own::add<1>(n, size_1);
     }
     Tree* right = this->right;
     if (right != nullptr) {
         // L18: n += right.size()
         snakehead::Int size_2 = right->size();
         SNK_CHECK(18);
-        n += size_2;
+        n = snakehead::own::add<1>(n, size_2);
     }
     return n;
 }

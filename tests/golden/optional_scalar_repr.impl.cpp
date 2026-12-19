@@ -99,7 +99,7 @@ snakehead::Int pair(std::pair<snakehead::Int, snakehead::Int> t)
     static constexpr snakehead::Function fn_{"pair", "optional_scalar_repr.py", 22};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    return std::get<0>(t) * 10 + std::get<1>(t);
+    return snakehead::own::add<1>(std::get<0>(t) * 10, std::get<1>(t));
 }
 
 // L26: def label(t: tuple[str, int, float] = ("x", -3, 0.5), sep: str = ":") -> str:

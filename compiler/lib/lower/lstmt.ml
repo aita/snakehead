@@ -150,6 +150,39 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
     (match (checked, value) with
      | Some value, _ | None, Some value -> split pre [ C.s (C.ExprS (C.Bin ("=", target, value))) ]
      | None, None -> split pre [ C.s (C.ExprS (C.Bin (binop_text op ^ "=", target, to64 c k))) ])
+  | Assign (v, x) when Eager.exclusive v && not ((Hashtbl.find_opt fx.place.decisions v.vid = Some (An.Init s.id)) && fx.gen = None) ->
+    (* an exclusive local assigned again: its old value given back after the new one is stored
+       (Eager); the new one cannot raise (an operation of Eager.owned or a literal) *)
+    (match x.e with
+     | Arith (op, { e = Local v'; _ }, y) when v'.vid = v.vid && Eager.safe_op op ->
+       (* v = v op y: as v op= y, the result built in v's cell where it fits (snakehead::own) *)
+       let pre, c, k = lexpr_k fx sx y in
+       let mask = if Eager.owned y && k = KInt then 3 else 1 in
+       split pre [ C.s (C.ExprS (C.Bin ("=", C.Id (var_id v),
+                                        C.Call (C.Id (Printf.sprintf "snakehead::own::%s<%d>" (Eager.own_fn op) mask),
+                                                [ C.Id (var_id v); as_int_k c k ])))) ]
+     | _ ->
+       let pre, c, k = lexpr_k fx sx x in
+       split pre [ C.s (C.ExprS (C.Call (C.Id "snakehead::replace", [ C.Id (var_id v); as_int_k c k ]))) ])
+  | AugLocal (v, op, x) when Eager.exclusive v && not (Eager.safe_op op) ->
+    (* v //= x, v %= x, v **= x, v <<= x, v >>= x of an exclusive local: as any local's, its old
+       value given back after the new one is stored (not where the operation raised: v keeps it) *)
+    let old = fresh fx "old" in
+    let keep = C.s (C.Decl ("const snakehead::Int", old, C.Eq (C.Id (var_id v)))) in
+    let give = C.s (C.ExprS (C.Call (C.Id "snakehead::drop", [ C.Id old; C.Id (var_id v) ]))) in
+    aug fx sx s (C.Id (var_id v)) (mk (Local v) v.vty s.sloc) op x [] (fun pre main -> split (keep :: pre) (main @ [ give ]))
+  | AugLocal (v, op, x) when Eager.exclusive v && not (aug_reorder (mk (Local v) v.vty s.sloc) x) ->
+    (* v op= x of an exclusive local: v's old value given back, and x's where it is owned *)
+    let pre, c, k = match x.e with
+      | Call (c, args, order) when raises_call x ->
+        (* a call that may raise: its result in a temporary, tested before v changes (as aug) *)
+        let pre, cx = lcall fx sx ~top:true x c args order in
+        let t = fresh_temp fx (callee_name c) in
+        (pre @ [ C.s (C.Decl (cty x.ty, t, C.Eq cx)); check_stmt fx sx ], C.Id t, KInt)
+      | _ -> lexpr_k fx sx x in
+    let mask = if Eager.owned x && k = KInt then 3 else 1 in
+    let value = C.Call (C.Id (Printf.sprintf "snakehead::own::%s<%d>" (Eager.own_fn op) mask), [ C.Id (var_id v); as_int_k c k ]) in
+    split pre [ C.s (C.ExprS (C.Bin ("=", C.Id (var_id v), value))) ]
   | Assign (v, x) when raises_call x && x.ty <> TNone && (sx.in_lambda || fx.gen <> None)
                       && not ((Hashtbl.find_opt fx.place.decisions v.vid = Some (An.Init s.id)) && fx.gen = None) ->
     (* a local that outlives a failure here (one a guard's body assigns, a generator's field):

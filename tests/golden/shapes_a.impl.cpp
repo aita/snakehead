@@ -74,7 +74,7 @@ snakehead::Int total_area()
         // L32: total += s.area()
         snakehead::Int area_1 = s->area();
         SNK_CHECK(32);
-        total += area_1;
+        total = snakehead::own::add<1>(total, area_1);
     }
     return total;
 }

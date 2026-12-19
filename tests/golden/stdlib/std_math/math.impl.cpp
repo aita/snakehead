@@ -1071,7 +1071,7 @@ snakehead::Int factorial(snakehead::Int n)
     std::int64_t i_b_1 = 0;
     snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr);
     for (std::int64_t i = i_a_1; i < i_b_1; i++) {
-        r *= i;
+        r = snakehead::own::mul<1>(r, snakehead::Int(i));
     }
     return r;
 }
@@ -1132,7 +1132,7 @@ snakehead::Int _bit_length(snakehead::Int n)
     snakehead::Int bits = 0;
     while (n != 0) {
         n = snakehead::rshift(n, snakehead::Int(1));
-        bits += 1;
+        bits = snakehead::own::add<1>(bits, snakehead::Int(1));
     }
     return bits;
 }
@@ -1174,12 +1174,14 @@ snakehead::Int isqrt(snakehead::Int n)
         d = rshift_1;
         // L694: a = (a << d - prev - 1) + (n >> 2 * c - prev - d + 1) // a
         snakehead::Int lshift_1{};
-        SNK_REQUIRE(snakehead::lshift(a, d - prev - 1, lshift_1), 694);
+        SNK_REQUIRE(snakehead::lshift(a, snakehead::own::sub<1>(d - prev, snakehead::Int(1)), lshift_1),
+                    694);
         snakehead::Int rshift_2{};
-        SNK_REQUIRE(snakehead::rshift(n, 2 * c - prev - d + 1, rshift_2), 694);
+        SNK_REQUIRE(snakehead::rshift(n, snakehead::own::add<1>(snakehead::own::sub<1>(snakehead::own::sub<1>(2 * c, prev), d), snakehead::Int(1)), rshift_2),
+                    694);
         snakehead::Int floordiv_1{};
         SNK_REQUIRE(snakehead::floordiv(rshift_2, a, floordiv_1), 694);
-        a = lshift_1 + floordiv_1;
+        a = snakehead::own::add<3>(lshift_1, floordiv_1);
     }
     // L696: return a - 1 if a > n // a else a
     snakehead::Int floordiv_2{};
@@ -1225,11 +1227,11 @@ snakehead::Int comb(snakehead::Int n, snakehead::Int k)
     snakehead::range_bounds(snk_h_v_j_723_14_from_1, snk_h_v_j_723_14_to_1, 1, snk_h_v_j_723_14_a_1,
                             snk_h_v_j_723_14_b_1, nullptr);
     for (std::int64_t snk_h_v_j_723_14 = snk_h_v_j_723_14_a_1; snk_h_v_j_723_14 < snk_h_v_j_723_14_b_1; snk_h_v_j_723_14++) {
-        snk_h_comp_723_14.append(n - k + snk_h_v_j_723_14);
+        snk_h_comp_723_14.append(snakehead::own::add<1>(n - k, snakehead::Int(snk_h_v_j_723_14)));
     }
     snakehead::list<snakehead::Int> factors = snk_h_comp_723_14;
     snakehead::list<bool> composite = snakehead::list<bool>{false} * (k + 1);
-    snakehead::Int first = n - k + 1;
+    snakehead::Int first = snakehead::own::add<1>(n - k, snakehead::Int(1));
     // L726: for p in range(2, k + 1):
     //           if composite[p]:
     //               continue
@@ -1268,13 +1270,14 @@ snakehead::Int comb(snakehead::Int n, snakehead::Int k)
             snakehead::Int r_1{};
             SNK_REQUIRE(snakehead::floordiv(q, snakehead::Int(p), r_1), 736);
             q = r_1;
-            e += q;
+            e = snakehead::own::add<1>(e, q);
         }
         // L738: j = (p - first % p) % p   # the first factor p divides; then every p-th
         snakehead::Int mod_1{};
         SNK_REQUIRE(snakehead::mod(first, p, mod_1), 738);
         snakehead::Int mod_2{};
-        SNK_REQUIRE(snakehead::mod(p - mod_1, p, mod_2), 738);
+        SNK_REQUIRE(snakehead::mod(snakehead::own::sub<2>(snakehead::Int(p), mod_1), p, mod_2),
+                    738);
         snakehead::Int j = mod_2;
         while (e > 0) {
             // L740: while e > 0 and factors[j] % p == 0:
@@ -1292,14 +1295,14 @@ snakehead::Int comb(snakehead::Int n, snakehead::Int k)
                 snakehead::Int r_2{};
                 SNK_REQUIRE(snakehead::floordiv(factors[j], snakehead::Int(p), r_2), 741);
                 factors[j] = r_2;
-                e -= 1;
+                e = snakehead::own::sub<1>(e, snakehead::Int(1));
             }
             j += p;
         }
     }
     snakehead::Int r = 1;
     for (snakehead::Int f : factors) {
-        r *= f;
+        r = snakehead::own::mul<1>(r, f);
     }
     return r;
 }
@@ -1346,7 +1349,7 @@ snakehead::Int perm(snakehead::Int n, std::variant<snakehead::Int, std::monostat
     std::int64_t i_b_1 = 0;
     snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr);
     for (std::int64_t i = i_a_1; i < i_b_1; i++) {
-        r *= n - i;
+        r = snakehead::own::mul<3>(r, n - i);
     }
     return r;
 }

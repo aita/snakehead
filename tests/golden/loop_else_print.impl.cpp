@@ -63,7 +63,7 @@ snakehead::Int first_square_above(snakehead::Int n)
     bool snk_h_broke19_4 = false;
     while (k * k <= n) {
         SNK_SAFEPOINT(19);
-        k += 1;
+        k = snakehead::own::add<1>(k, snakehead::Int(1));
         if (k > 100) {
             snk_h_broke19_4 = true;
             break;

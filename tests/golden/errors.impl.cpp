@@ -284,13 +284,14 @@ snakehead::Int count_down(snakehead::Int n)
                 // L87: n = n - check(n) // 2 - 1
                 snakehead::Int check_1 = ::snk::errors::check(n);
                 SNK_CHECK(87);
-                n = n - snakehead::floordiv(check_1, snakehead::Int(2)) - 1;
+                n = snakehead::own::sub<1>(snakehead::own::sub<2>(n, snakehead::floordiv(check_1, snakehead::Int(2))),
+                                           snakehead::Int(1));
             },
             snakehead::quiet(snakehead::except<Oops>([&](Oops*) {
                 n -= 1;
             })));
         SNK_PASS
-        steps += 1;
+        steps = snakehead::own::add<1>(steps, snakehead::Int(1));
     }
     return steps;
 }

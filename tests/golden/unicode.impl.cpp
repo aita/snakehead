@@ -33,9 +33,9 @@ snakehead::Int mix(snakehead::Int h, snakehead::str s)
         // L16: h = (h * 131 + ord(ch)) % MODULUS
         snakehead::Int tmp_1 = snakehead::ord(ch);
         SNK_CHECK(16);
-        h = (h * 131 + tmp_1) % MODULUS;
+        h = snakehead::own::add<1>(h * 131, tmp_1) % MODULUS;
     }
-    return (h * 131 + 1) % MODULUS;
+    return snakehead::own::add<1>(h * 131, snakehead::Int(1)) % MODULUS;
 }
 
 // L20: def flags(s: str) -> int:
@@ -50,7 +50,8 @@ snakehead::Int flags(snakehead::str s)
     snakehead::Int n = 0;
     for (bool b : bits) {
         SNK_SAFEPOINT(24);
-        n = n * 2 + (b ? snakehead::Int(1) : snakehead::Int(0));
+        snakehead::replace(n,
+                           snakehead::own::add<1>(n * 2, b ? snakehead::Int(1) : snakehead::Int(0)));
     }
     return n;
 }
@@ -93,7 +94,7 @@ snakehead::Int block(snakehead::Int start, snakehead::Int stop)
                 // L40: h = (h * 8191 + flags(s)) % MODULUS
                 snakehead::Int flags_1 = ::snk::unicode::flags(s);
                 SNK_CHECK(40);
-                h = (h * 8191 + flags_1) % MODULUS;
+                h = snakehead::own::add<1>(h * 8191, flags_1) % MODULUS;
             }
         }
     }

@@ -159,7 +159,7 @@ snakehead::Int lambda_closure_11::operator()(snakehead::Int x)
     static constexpr snakehead::Function fn_{"<lambda>", "closures.py", 76};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    return x * self_->step + self_->total;
+    return snakehead::own::add<1>(x * self_->step, self_->total);
 }
 
 // L79: def bump(x: int) -> None:

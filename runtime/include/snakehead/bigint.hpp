@@ -111,6 +111,13 @@ std::int64_t bit_length(word w);
 word add(word a, word b);
 word sub(word a, word b);
 word mul(word a, word b);
+// The same, built in a's cell where a is the caller's to overwrite (eager freeing: an owned
+// operand, docs/design/integers.md section 7), a big int of the current heap with the capacity
+// for the result; otherwise a new one, as add, sub and mul.
+word add_into(word a, word b);
+word copy(word a);
+word sub_into(word a, word b);
+word mul_into(word a, word b);
 word neg(word a);
 word abs(word a);
 word invert(word a);   // ~a

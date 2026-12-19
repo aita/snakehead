@@ -2766,7 +2766,7 @@ template <class T> bool _combinations<T>::snk_h_step(snakehead::tuple_of<T>& out
             i_left_1 = snakehead::range_count(i_from_1, i_to_1, i_by_1);
             for (i = snakehead::range_last(i_from_1, i_to_1,
                                            i_by_1).value(); i_left_1-- != 0; i = snakehead::range_next(i, -1)) {
-                if (indices[i] != snakehead::Int(i) + n - r) {
+                if (indices[i] != snakehead::own::sub<1>(snakehead::Int(i) + n, r)) {
                     found = i;
                     break;
                 }

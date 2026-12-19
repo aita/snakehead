@@ -32,7 +32,7 @@ snakehead::Int Helper_::apply(snakehead::Int x)
     static constexpr snakehead::Function fn_{"apply", "visibility.py", 13};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    return base + x * snakehead::Int(SCALE);
+    return snakehead::own::add<2>(base, x * snakehead::Int(SCALE));
 }
 
 void Helper_::trace_fields(snakehead::Tracer& t) const
