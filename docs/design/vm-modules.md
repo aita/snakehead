@@ -226,9 +226,11 @@ The record of section 4 is the same; a DLL is found by `GetProcAddress` / `dlsym
   are overridden by scripts.
 - **VM writes** to module variables and fields are type-checked. Replacing a compiled function
   from the VM is not supported (a listed difference).
-- **Collection**: as SPEC.md 9.3. The VM collects only at idle points; when compiled code has
-  called into the VM (script depth above 0) it does not. The VM's registers are scanned
-  precisely as roots.
+- **Collection**: as SPEC.md 9.3 in Snakehead 0.1: the VM collects only at idle points; when
+  compiled code has called into the VM (script depth above 0) it does not. The VM's registers
+  are scanned precisely as roots. Snakehead 0.2 (SPEC.md 10) adds safe points inside compiled
+  code, its frames' references in a shadow stack; the VM's frames would then be one more kind
+  of shadow frame, and the VM could collect at its own safe points too.
 
 ## 10. Phases
 
@@ -242,6 +244,23 @@ The record of section 4 is the same; a DLL is found by `GetProcAddress` / `dlsym
   of section 7.
 - **P3**: generic dispatch and declared instantiations, callables from the VM, opt-in
   subclassing.
+
+### When to start each
+
+Against SPEC.md 10's order (0.1 released; 0.2, collection while compiled code runs, under way;
+0.3, threads on the shared heap; then registration output for hosts, 9.5 S3):
+
+- **Now**: the prototype of 8.1 (a), a small executable and DLL outside the runtime, with MSVC
+  and clang. It settles decision 1 and touches no file 0.2 changes.
+- **After 0.2**: P0, together with reflection's steps 2 to 4, which are worth having for hosts
+  without any VM. 0.2 changes `any.hpp`, `core.hpp`, `errors.hpp` and the collector, which P0
+  touches too.
+- **After 0.3**: P1 and P1b. 0.3 adds per-thread state (T4) and regions per thread (T1, T7), so
+  8.1's list of per-thread variables and 8.4's check of what a DLL leaves behind are settled only
+  then. Development loading does not need the VM: it is useful to a host's loop (SPEC.md 4.4)
+  on its own, so it may come before P2.
+- **P2 and P3**: once a program needs dynamically typed code (user scripts, mods, a REPL), and
+  after the registration output (9.5 S3), which section 6 builds on.
 
 ## 11. What SPEC.md would say
 
