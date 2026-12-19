@@ -81,6 +81,58 @@ struct HiddenTable {
     }
 };
 
+/* identity(): the numbers given to objects, by address, complemented as in HiddenTable. Sorted by
+ * the complemented key, so a lookup is a binary search; a compaction keeps the blocks in address
+ * order, so forwarding every key keeps the order, and dropping the dead keeps it too: neither
+ * allocates while a collection runs. A new entry is an insertion into the array (a memmove): few
+ * objects are asked their identity on a microcontroller, and each only once. Numbers are odd
+ * (2n + 1); one heap, under the collector's lock. */
+struct IdEntry {
+    std::uintptr_t hidden;
+    std::uint64_t number;
+};
+struct IdTable {
+    IdEntry *v = nullptr;
+    std::size_t n = 0, cap = 0;
+    std::uint64_t next = 0;
+    /* the first entry whose key is not below `hidden` */
+    std::size_t lower(std::uintptr_t hidden) const noexcept
+    {
+        std::size_t lo = 0, hi = n;
+        while (lo < hi) {
+            const std::size_t mid = lo + (hi - lo) / 2;
+            if (v[mid].hidden < hidden)
+                lo = mid + 1;
+            else
+                hi = mid;
+        }
+        return lo;
+    }
+    /* the number of o, given now if it has none; false: no memory for the table */
+    bool number_of(const Object *o, std::uint64_t *out) noexcept
+    {
+        const std::uintptr_t hidden = ~reinterpret_cast<std::uintptr_t>(o);
+        const std::size_t i = lower(hidden);
+        if (i < n && v[i].hidden == hidden) {
+            *out = v[i].number;
+            return true;
+        }
+        if (n == cap) {
+            const std::size_t c = cap ? cap * 2 : 16;
+            auto *nv = static_cast<IdEntry *>(std::realloc(v, c * sizeof *v));
+            if (nv == nullptr)
+                return false;
+            v = nv;
+            cap = c;
+        }
+        std::memmove(v + i + 1, v + i, (n - i) * sizeof *v);
+        v[i] = IdEntry{hidden, 2 * next++ + 1};
+        n += 1;
+        *out = v[i].number;
+        return true;
+    }
+};
+
 struct RootTracerEntry {
     RootTracerFn fn;
     void *data;
@@ -106,6 +158,7 @@ mini::Figures fig;
 Stats last_stats;
 std::uint64_t since_mark = 0;
 HiddenTable finalizable, rescans, kept;
+IdTable ids;
 Root *roots = nullptr;
 RootTracerEntry *tracers = nullptr;
 std::size_t ntracers = 0, tracers_cap = 0;
@@ -348,7 +401,8 @@ std::uint32_t find_block(std::uintptr_t p) noexcept
 
    A block is at least two granules, and the bitmaps' bits are read only at a block's start, so
    the bits of its second granule are spare: mark's is the pin of this collection (cleared by the
-   sweep), shifted's the pin for life (gc::pin, cleared when the block dies). */
+   sweep). An object asked its identity is not pinned: its number is kept in `ids`, whose key a
+   compaction forwards. */
 enum class Source : std::uint8_t { root, slot, value, precise };
 Source source = Source::root;
 struct SourceScope {
@@ -358,7 +412,7 @@ struct SourceScope {
 };
 #define SNAKEHEAD_MINI_SOURCE(s) const SourceScope source_scope_(Source::s)
 
-inline bool pinned(std::uint32_t s) noexcept { return btest(A.mark, s + 1) || btest(A.shifted, s + 1); }
+inline bool pinned(std::uint32_t s) noexcept { return btest(A.mark, s + 1); }
 
 /* while a compaction updates the references: an untyped slot is not marked again */
 bool updating = false;
@@ -530,10 +584,8 @@ void sweep() noexcept
             end = next_start(g + 1);
             bclr(A.alloc, g);
             bclr(A.shifted, g);
-            if (g + 1 < A.ngran) {
-                bclr(A.mark, g + 1);      /* (a dead block's pins) */
-                bclr(A.shifted, g + 1);
-            }
+            if (g + 1 < A.ngran)
+                bclr(A.mark, g + 1);      /* (a dead block's pin) */
             if (g != first)
                 bclr(A.start, g);
             g = end;
@@ -704,6 +756,9 @@ void update_references() noexcept
     for (HiddenTable *h : tables)
         for (std::size_t i = 0; i < h->n; i++)
             h->v[i] = ~forward(~h->v[i]);
+    /* (forward keeps the address order, so the table stays sorted) */
+    for (std::size_t i = 0; i < ids.n; i++)
+        ids.v[i].hidden = ~forward(~ids.v[i].hidden);
     updating = false;
 }
 
@@ -862,6 +917,14 @@ void mark_and_sweep(const void *sp, bool compacting) noexcept
         else
             rescans.remove_at(i);
     }
+    /* the identity numbers of the unreached (the order kept) */
+    std::size_t live_ids = 0;
+    for (std::size_t i = 0; i < ids.n; i++) {
+        const std::uint32_t s = find_block(~ids.v[i].hidden);
+        if (s != A.ngran && btest(A.mark, s))
+            ids.v[live_ids++] = ids.v[i];
+    }
+    ids.n = live_ids;
 #if defined(SNAKEHEAD_GC_MINI_MEASURE)
     measure_moves();
 #endif
@@ -981,6 +1044,7 @@ const char *status_text(Status s) noexcept
     case Status::bad_layout: return "an object's header is neither at its cell's start nor after its vtable pointer";
     case Status::mark_missed: return "the incremental mark missed an object";
     case Status::cross_heap: return "an object refers to another heap's";
+    case Status::not_owned: return "an object of another heap or of the shared space";
     }
     return "?";
 }
@@ -1158,15 +1222,19 @@ bool is_reference(const void *p) noexcept
 
 }  // namespace mini
 
-void pin(const void *p) noexcept
+Status identity(const Object *o, std::uint64_t *out) noexcept
 {
     lock();
-    if (A.ready) {
-        const std::uint32_t s = find_block(reinterpret_cast<std::uintptr_t>(p));
-        if (s != A.ngran)
-            bset(A.shifted, s + 1);
+    const auto w = reinterpret_cast<std::uintptr_t>(o);
+    Status st = Status::ok;
+    if (!A.ready || find_block(w) == A.ngran) {
+        /* outside the arena: an object in its function's frame (never moves; even, as aligned) */
+        *out = static_cast<std::uint64_t>(w);
+    } else if (!ids.number_of(o, out)) {
+        st = Status::out_of_memory;
     }
     unlock();
+    return st;
 }
 
 bool contains(Heap &, const void *p) noexcept

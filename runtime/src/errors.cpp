@@ -403,6 +403,8 @@ void gc_failed(snakehead::gc::Status status)
         fatal(Fatal::host_contract, "the incremental mark missed an object a stop-the-world mark reaches");
     case snakehead::gc::Status::cross_heap:
         fatal(Fatal::host_contract, "an object refers to an object of another heap");
+    case snakehead::gc::Status::not_owned:
+        fatal(Fatal::host_contract, "id() of an object of another heap or of the shared space");
     case snakehead::gc::Status::ok:
     case snakehead::gc::Status::not_idle:
         break;
