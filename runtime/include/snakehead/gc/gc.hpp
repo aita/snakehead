@@ -228,6 +228,7 @@ enum class Status : std::uint8_t {
     bad_layout,     /* an object's header is neither at its cell's start nor at header_after_vtable */
     mark_missed,    /* test mode: the incremental mark missed an object a full mark reaches */
     cross_heap,     /* test mode: the mark reached an object of another heap */
+    not_owned,      /* identity(): an object of another heap, or of the shared space */
 };
 
 /* A short English text for s ("out of memory"). */
@@ -688,15 +689,24 @@ private:
  * by h's thread, or between frames (S1: a heap is used by one thread at a time). */
 bool contains(Heap &h, const void *p) noexcept;
 
-/* Keeps the object that p points to (or into) at its address for the rest of its
- * life: what reads an object's address as its identity (id(), object.__hash__)
- * calls it, so that a compaction of the mini collector never moves it
- * (docs/design/moving_gc.md, 4.4). The other collectors never move an object. */
-#if defined(SNAKEHEAD_GC_MINI)
-void pin(const void *p) noexcept;
-#else
-inline void pin(const void *) noexcept {}
-#endif
+/* An object's identity number (Snakehead's id()): the same for the object's whole
+ * life, and never that of another object alive at the same time; an object that
+ * dies may leave its number to one made later, as CPython's id() may. It is not
+ * the object's address, so that a collector that moves objects keeps it: the
+ * number is given at the first ask and kept in a table of the object's heap,
+ * keyed by address. The table is the heap's own, read and written by the
+ * thread using the heap with no lock (S1); the numbers come from a counter of
+ * the process in blocks, one atomic add per block of 4096 numbers; a mark's end
+ * drops the entries of the objects it did not reach, and adopt_heap() takes the
+ * adopted heap's. A collector that moves an object rewrites its entry's key.
+ *
+ * Of an object of the current heap: an odd number. Of memory outside every
+ * heap (an object in its function's frame, Snakehead SPEC.md 5.1, which never
+ * moves and dies with its frame): its address, which is even (an object is
+ * aligned), so the two never meet. Of an object of another heap or of the
+ * shared space: Status::not_owned (the region model's promotion, shared.hpp,
+ * is not covered: Snakehead's code makes no such object). */
+[[nodiscard]] Status identity(const Object *o, std::uint64_t *out) noexcept;
 
 /* Gives back at once the cell of an object that nothing holds any more (eager
  * freeing, the integers note's section 7): `p` points into the object, which has

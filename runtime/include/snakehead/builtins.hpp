@@ -133,27 +133,50 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int pow_mod(Int base, Int exp, Int mod)
 // -- id ------------------------------------------------------------------------------------
 
 // id(x) of a value with an identity of its own (the checker takes an object, a list, a dict or a
-// set; bytes.hpp a bytearray): the heap object's address, as CPython's id() is, the same for the
-// object's whole life (so the mini collector's compaction leaves it where it is: gc::pin).
-inline Int id_of(const void* p)
+// set; bytes.hpp a bytearray): the collector's identity number of its heap object
+// (snakehead::gc::identity), the same for the object's whole life even if a collector moves it,
+// as CPython's id() is the same; not the object's address.
+inline std::uint64_t identity_of(const snakehead::gc::Object* o)
 {
-    snakehead::gc::pin(p);
-    return Int(static_cast<std::int64_t>(reinterpret_cast<std::uintptr_t>(p)));
+    std::uint64_t n = 0;
+    const snakehead::gc::Status status = snakehead::gc::identity(o, &n);
+    if (status != snakehead::gc::Status::ok) [[unlikely]]
+        gc_failed(status);
+    return n;
+}
+inline Int id_number(const snakehead::gc::Object* o) { return Int(static_cast<std::int64_t>(identity_of(o))); }
+
+// object.__hash__ of an object whose class has no __hash__ (dynamic code, both paths): from its
+// identity, as CPython's is from its id(): of a number (odd), its half, so that consecutive
+// numbers fill a table's slots; of an address (even: an object outside every heap), the address
+// rotated right by 4 bits, as CPython rotates its id. The caller applies hash_fix.
+inline std::int64_t identity_hash(const snakehead::gc::Object* o)
+{
+    const std::uint64_t n = identity_of(o);
+    if ((n & 1) != 0)
+        return static_cast<std::int64_t>(n >> 1);
+    return static_cast<std::int64_t>((n >> 4) | (n << (8 * sizeof(std::uint64_t) - 4)));
+}
+template <class T>
+    requires std::is_base_of_v<snakehead::gc::Object, T>
+Int id_of(const T* o)
+{
+    return id_number(o);
 }
 template <class T>
 Int id_of(const list<T>& xs)
 {
-    return id_of(static_cast<const void*>(xs.object()));
+    return id_number(xs.object());
 }
 template <class K, class V>
 Int id_of(const dict<K, V>& d)
 {
-    return id_of(static_cast<const void*>(d.object()));
+    return id_number(d.object());
 }
 template <class T>
 Int id_of(const set<T>& s)
 {
-    return id_of(static_cast<const void*>(s.object()));
+    return id_number(s.object());
 }
 
 // -- hash ----------------------------------------------------------------------------------

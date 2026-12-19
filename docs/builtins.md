@@ -522,8 +522,11 @@ their facts in `Builtin_facts` (`tests/cases/builtins_more.py`):
   are ValueErrors. Floats with a modulus are rejected (CPython's TypeError).
 - `id(x)` of a value with an identity of its own, as `is` compares it (SPEC.md 3.6 N9): an
   object of a class (not a value struct or a NamedTuple), a list, a dict, a set or a bytearray,
-  whose heap object's address it gives (`snakehead::id_of`), the same for the object's life, as
-  CPython's. `id()` of a value that is no heap object here (an int, a float, a str, a bytes, a
+  whose identity number it gives (`snakehead::id_of`, `snakehead::gc::identity`), the same for
+  the object's life, as CPython's. It is not the object's address: the collector numbers an
+  object at the first ask (an odd number, from a table of the object's heap with no lock), so
+  that a collector that moves objects keeps it; an object in its function's frame, which never
+  moves, gives its address (even). `id()` of a value that is no heap object here (an int, a float, a str, a bytes, a
   tuple, a frozenset, a value struct), and of one that may be None, is not supported yet
   (`tests/cases/id_identity.py`, `tests/rejects/id_of_*.py`).
 - A bool where CPython takes its int (bool derives from int): `True + True`, `2 * flag`,
