@@ -89,6 +89,45 @@ def corpus(snakehead: Path, shvm: Path, out: Path) -> int:
     return failures
 
 
+VERIFY_PROGRAM = """def mix(a: float, b: float) -> float:
+    s = a + b
+    return s
+
+
+print(mix(0.5, 0.25))
+"""
+
+
+def verify_check(snakehead: Path, shvm: Path, out: Path, ops: list[str]) -> int:
+    """The loader's check of the registers' types (vm.cpp, verify_registers): an image whose
+    ADDF into a float variable is turned into an ADDI (an int into a float register) is refused
+    when it loads, before it runs."""
+    src = out / "verify_mix.py"
+    src.write_text(VERIFY_PROGRAM)
+    image = out / "verify_mix.shbc"
+    r = subprocess.run([str(snakehead), "vm", str(src), "-o", str(image)], capture_output=True, text=True)
+    if r.returncode != 0:
+        print(f"FAIL verify: does not compile\n{r.stderr}")
+        return 1
+    data = bytearray(image.read_bytes())
+    addf, addi = ops.index("ADDF"), ops.index("ADDI")
+    # the instruction: ADDF A B C with three small registers (A the variable s)
+    at = [i for i in range(len(data) - 3) if data[i] == addf and all(x < 16 for x in data[i + 1:i + 4])]
+    vm = subprocess.run([str(shvm), str(image)], capture_output=True, text=True, timeout=60)
+    if len(at) != 1 or vm.returncode != 0 or vm.stdout != "0.75\n":
+        print(f"FAIL verify: the image as compiled ({len(at)} ADDF found, exit {vm.returncode}): {vm.stderr[-500:]}")
+        return 1
+    data[at[0]] = addi
+    bad = out / "verify_mix_bad.shbc"
+    bad.write_bytes(bytes(data))
+    vm = subprocess.run([str(shvm), str(bad)], capture_output=True, text=True, timeout=60)
+    if vm.returncode == 0 or "writes a value of another kind than its register's type" not in vm.stderr:
+        print(f"FAIL verify: an ADDI into a float register was not refused at load (exit {vm.returncode}): {vm.stderr[-500:]}")
+        return 1
+    print("ok   verify (a register written with a value of another kind is refused at load)")
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "bin" / "main.exe")
@@ -148,6 +187,8 @@ def main() -> int:
 
     if args.corpus:
         failures += corpus(args.snakehead, shvm, out)
+
+    failures += verify_check(args.snakehead, shvm, out, defs)
 
     # the tethered REPL
     cmd = [str(args.snakehead), "repl"] + (["--device", args.device] if args.device else [])
