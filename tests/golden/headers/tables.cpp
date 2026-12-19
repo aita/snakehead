@@ -174,7 +174,7 @@ void snk_h_start()
     ::snk::tables::snk_h_init();
     SNK_CHECK(47);
     ::snk::tables::main();
-    SNK_CHECK(47);
+    SNK_CHECK(61);
 }
 
 }  // namespace snk::tables

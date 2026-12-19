@@ -5,4 +5,4 @@ CLOCK_REALTIME.stdout: noraise; may allocate: line 27 makes an int that has no r
 PATH_MAX_.__init__: noraise; noalloc
 main: noraise; may allocate: line 41 calls FLT_MAX, which makes an int that has no range (`EOF` is a parameter of plain int), which may be a big int, which allocates (line 13)
 $init: noraise; noalloc
-$start: noraise; may allocate: line 39 calls main, which calls FLT_MAX, which makes an int that has no range (`EOF` is a parameter of plain int), which may be a big int, which allocates (line 13)
+$start: noraise; may allocate: line 54 calls main, which calls FLT_MAX, which makes an int that has no range (`EOF` is a parameter of plain int), which may be a big int, which allocates (line 13)

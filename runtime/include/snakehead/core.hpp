@@ -104,6 +104,10 @@ struct DescFlags {
     static constexpr std::uint16_t host = 1 << 1;
     // every field is assigned before self can be seen
     static constexpr std::uint16_t complete = 1 << 2;
+    // a function value of dynamic code (snakehead::dyn::FuncObj, dynamic.hpp)
+    static constexpr std::uint16_t dyn_function = 1 << 3;
+    // an iterator of dynamic code (snakehead::dyn::DynIterator, dynamic.hpp)
+    static constexpr std::uint16_t dyn_iterator = 1 << 4;
 };
 
 // Every heap object derives from Object: the collector's header (its type: snakehead::gc::Object), in
@@ -400,8 +404,12 @@ template <class T>
 void trace(Tracer& t, T* const& p)
 {
     if constexpr (std::is_base_of_v<Object, T>)
-        t.mark(p);
+        t.edge(p);
 }
+// a pointer that is no field (a value computed on the way): trace() needs the field, which a
+// moving collector rewrites (docs/design/moving_gc.md); such a value is marked with t.mark()
+template <class T>
+void trace(Tracer& t, T*&& p) = delete;
 // a member<T> (the collector's Ref<T>): the object it refers to
 template <class T>
 void trace(Tracer& t, const snakehead::gc::Ref<T>& r)
@@ -424,11 +432,14 @@ void trace(Tracer&, const char (&)[N])
 {
 }
 #if SNAKEHEAD_BIGINT
-// a big int's Big (a small one refers to nothing)
+// a big int's Big (a small one refers to nothing), as an edge: the word is the Big's address + 1,
+// which a collector that moves the Big rewrites (Tracer::tagged_edge; docs/design/moving_gc.md
+// 4.2a). The Int is the word alone.
+static_assert(sizeof(Int) == sizeof(bigint::word));
 SNAKEHEAD_INLINE void trace(Tracer& t, const Int& v)
 {
     if (!v.is_small()) [[unlikely]]
-        t.mark(reinterpret_cast<Object*>(static_cast<std::uintptr_t>(static_cast<std::uint64_t>(v.word() - 1))));
+        t.tagged_edge(*const_cast<bigint::word*>(reinterpret_cast<const bigint::word*>(&v)), 3, 1);
 }
 #else
 inline void trace(Tracer&, const Int&) {}
@@ -756,7 +767,17 @@ public:
             ::new (static_cast<void*>(data_ + size_++)) T(copy);
     }
 
-    void trace_buffer(Tracer& t) const { t.mark(buffer_); }
+    // the block, and the elements' pointer into it, which a moving collector's update of
+    // buffer_ leaves behind (docs/design/moving_gc.md, 4.2). Called after the elements are
+    // traced: a compaction updates the fields before it moves the blocks, so the elements are
+    // still read where the block is now, through the old data_.
+    void trace_buffer(Tracer& t) const
+    {
+        Object* const before = buffer_;
+        t.edge(buffer_);
+        if (buffer_ != before)
+            const_cast<HeapVec*>(this)->data_ = reinterpret_cast<T*>(reinterpret_cast<char*>(buffer_) + buffer_header);
+    }
 
     // the blocks exchanged (list.sort(key=...) sets a list's elements aside: list.hpp)
     void swap(HeapVec& other) noexcept
@@ -1176,7 +1197,7 @@ public:
     {
     }
     R operator()(A... a) const { return o_->call(a...); }
-    void trace_fields(Tracer& t) const { t.mark(o_); }
+    void trace_fields(Tracer& t) const { t.edge(o_); }
 
 private:
     FnObject<R, A...>* o_ = nullptr;
@@ -1779,9 +1800,9 @@ public:
 
     void trace_fields(Tracer& t) const
     {
-        items_.trace_buffer(t);
-        for (T* p : items_)
-            t.mark(p);
+        for (T* const& p : items_)
+            t.edge(p);
+        items_.trace_buffer(t);   // (last: HeapVec::trace_buffer)
     }
 
 private:

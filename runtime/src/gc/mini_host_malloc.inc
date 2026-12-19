@@ -1,0 +1,167 @@
+// SPDX-License-Identifier: MIT
+/*
+ * (mini.cpp, on a Linux host) The C heap of a test program built with the mini
+ * collector: malloc and its family over one static region, so that the collector
+ * scans the C heap conservatively as it does on a microcontroller (there the C
+ * heap is a range the port names). Power-of-two blocks with a 16-byte header, a
+ * free list per size, a spin lock. Meant for tests, not for speed.
+ */
+#include <atomic>
+#include <cerrno>
+
+namespace snakehead::gc::hostmalloc {
+
+#ifndef SNAKEHEAD_GC_MINI_HOST_MALLOC_BYTES
+#define SNAKEHEAD_GC_MINI_HOST_MALLOC_BYTES (std::size_t{1} << 30)
+#endif
+
+constexpr std::size_t header = 16;
+constexpr std::size_t plain_mark = 0x5afe;
+constexpr std::size_t aligned_mark = 0xa119;
+
+alignas(64) std::uint8_t region[SNAKEHEAD_GC_MINI_HOST_MALLOC_BYTES];
+std::size_t top = 0;
+void *free_lists[64];
+std::atomic_flag busy = ATOMIC_FLAG_INIT;
+
+struct Hold {
+    Hold() noexcept
+    {
+        while (busy.test_and_set(std::memory_order_acquire)) {
+        }
+    }
+    ~Hold() noexcept { busy.clear(std::memory_order_release); }
+};
+
+inline unsigned class_of(std::size_t n) noexcept
+{
+    unsigned k = 5;
+    while ((std::size_t{1} << k) < n + header)
+        k++;
+    return k;
+}
+
+void *take(std::size_t n) noexcept
+{
+    if (n > SNAKEHEAD_GC_MINI_HOST_MALLOC_BYTES / 2)
+        return nullptr;
+    const unsigned k = class_of(n);
+    std::uint8_t *b;
+    {
+        Hold h;
+        if (free_lists[k] != nullptr) {
+            b = static_cast<std::uint8_t *>(free_lists[k]);
+            free_lists[k] = *reinterpret_cast<void **>(b);
+        } else {
+            const std::size_t size = std::size_t{1} << k;
+            if (top + size > sizeof region)
+                return nullptr;
+            b = region + top;
+            top += size;
+        }
+    }
+    auto *w = reinterpret_cast<std::size_t *>(b);
+    w[0] = k;
+    w[1] = plain_mark;
+    return b + header;
+}
+
+/* The block's start and its usable bytes from p (as malloc or an aligned form gave it). */
+std::uint8_t *block_of(void *p, std::size_t *usable) noexcept
+{
+    auto *q = static_cast<std::uint8_t *>(p);
+    auto *w = reinterpret_cast<std::size_t *>(q - header);
+    std::uint8_t *b = q - header;
+    if (w[1] == aligned_mark)
+        b = q - w[0];
+    const unsigned k = static_cast<unsigned>(reinterpret_cast<std::size_t *>(b)[0]);
+    if (usable != nullptr)
+        *usable = (std::size_t{1} << k) - static_cast<std::size_t>(q - b);
+    return b;
+}
+
+void give(void *p) noexcept
+{
+    if (p == nullptr)
+        return;
+    std::uint8_t *b = block_of(p, nullptr);
+    const unsigned k = static_cast<unsigned>(reinterpret_cast<std::size_t *>(b)[0]);
+    /* cleared: a freed block's old words would keep what they pointed at from the collector */
+    std::memset(b, 0, std::size_t{1} << k);
+    Hold h;
+    *reinterpret_cast<void **>(b) = free_lists[k];
+    free_lists[k] = b;
+}
+
+void *take_aligned(std::size_t align, std::size_t n) noexcept
+{
+    if (align <= header)
+        return take(n);
+    auto *p = static_cast<std::uint8_t *>(take(n + align + header));
+    if (p == nullptr)
+        return nullptr;
+    std::uint8_t *b = p - header;
+    auto q = (reinterpret_cast<std::uintptr_t>(p) + header + align - 1) & ~(std::uintptr_t{align} - 1);
+    auto *w = reinterpret_cast<std::size_t *>(q - header);
+    w[0] = static_cast<std::size_t>(reinterpret_cast<std::uint8_t *>(q) - b);
+    w[1] = aligned_mark;
+    return reinterpret_cast<void *>(q);
+}
+
+/* The part of the region in use: what the collector scans of it. */
+void used(const void **lo, const void **hi, const void **end) noexcept
+{
+    *lo = region;
+    *hi = region + top;
+    *end = region + sizeof region;
+}
+
+}  // namespace snakehead::gc::hostmalloc
+
+extern "C" {
+void *malloc(std::size_t n) noexcept { return snakehead::gc::hostmalloc::take(n); }
+void free(void *p) noexcept { snakehead::gc::hostmalloc::give(p); }
+void *calloc(std::size_t a, std::size_t b) noexcept
+{
+    if (b != 0 && a > ~std::size_t{0} / b)
+        return nullptr;
+    void *p = snakehead::gc::hostmalloc::take(a * b);
+    if (p != nullptr)
+        std::memset(p, 0, a * b);
+    return p;
+}
+void *realloc(void *p, std::size_t n) noexcept
+{
+    if (p == nullptr)
+        return snakehead::gc::hostmalloc::take(n);
+    std::size_t usable;
+    snakehead::gc::hostmalloc::block_of(p, &usable);
+    if (n <= usable)
+        return p;
+    void *q = snakehead::gc::hostmalloc::take(n);
+    if (q == nullptr)
+        return nullptr;
+    std::memcpy(q, p, usable);
+    snakehead::gc::hostmalloc::give(p);
+    return q;
+}
+int posix_memalign(void **out, std::size_t align, std::size_t n) noexcept
+{
+    void *p = snakehead::gc::hostmalloc::take_aligned(align, n);
+    if (p == nullptr)
+        return ENOMEM;
+    *out = p;
+    return 0;
+}
+void *aligned_alloc(std::size_t align, std::size_t n) noexcept { return snakehead::gc::hostmalloc::take_aligned(align, n); }
+void *memalign(std::size_t align, std::size_t n) noexcept { return snakehead::gc::hostmalloc::take_aligned(align, n); }
+void *valloc(std::size_t n) noexcept { return snakehead::gc::hostmalloc::take_aligned(4096, n); }
+void *pvalloc(std::size_t n) noexcept { return snakehead::gc::hostmalloc::take_aligned(4096, (n + 4095) & ~std::size_t{4095}); }
+std::size_t malloc_usable_size(void *p) noexcept
+{
+    std::size_t usable = 0;
+    if (p != nullptr)
+        snakehead::gc::hostmalloc::block_of(p, &usable);
+    return usable;
+}
+}

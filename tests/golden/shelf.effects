@@ -22,5 +22,5 @@ lazy_module: noraise; may allocate: line 43 calls double, which makes an int tha
 nested: noraise; may allocate: line 49 makes a function value, which allocates
 main: may raise ValueError, OverflowError, KeyError; may allocate: line 56 calls mix, which makes an int that has no range (`a` is a parameter of plain int), which may be a big int, which allocates (line 16)
 $init: may raise ValueError; noalloc
-$start: may raise ValueError, OverflowError, KeyError; may allocate: line 55 calls main, which calls mix, which makes an int that has no range (`a` is a parameter of plain int), which may be a big int, which allocates (line 16)
+$start: may raise ValueError, OverflowError, KeyError; may allocate: line 65 calls main, which calls mix, which makes an int that has no range (`a` is a parameter of plain int), which may be a big int, which allocates (line 16)
 inner (line 49): noraise; may allocate: line 50 calls mix, which makes an int that has no range (`a` is a parameter of plain int), which may be a big int, which allocates (line 16)

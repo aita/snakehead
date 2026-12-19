@@ -1021,7 +1021,7 @@ void snk_h_start()
     ::snk::generator_dropped::snk_h_init();
     SNK_CHECK(88);
     ::snk::generator_dropped::main();
-    SNK_CHECK(88);
+    SNK_CHECK(120);
 }
 
 }  // namespace snk::generator_dropped

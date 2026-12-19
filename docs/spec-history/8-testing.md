@@ -14,3 +14,4 @@ rules as they stand; the codes are explained in [README.md](README.md).
 - **8.1 item 20**: ", replaces the same day's "raises `OverflowError`", merged" (in "(until arbitrary precision, after Snakehead 0.1, replaces the same day's "raises `OverflowError`", merged)"); the earlier rule; "(until arbitrary precision, after Snakehead 0.1)" is kept.
 - **8.1 item 28**: "(review) " (at the start of the item); added by a review.
 - **8** (intro), Allowed differences: "**[Proposed]**" became "**[Decided]**", and "is no longer allowed" became "is not allowed"; 8.1, the list it names, was decided already.
+- **8.1 item 20**: "(until arbitrary precision, after Snakehead 0.1)" became "in Snakehead 0.2".

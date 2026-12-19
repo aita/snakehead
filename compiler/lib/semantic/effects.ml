@@ -376,6 +376,13 @@ let rec builtin_raises (b : builtin) =
     | DelItem -> [ index_error; key_error; value_error ]   (* a nan key *)
     | Hash _ | FrozenSetOf -> [ value_error ]   (* a nan *)
     | AnyGet _ -> [ type_error; attribute_error ]
+    (* dynamic code (docs/design/microcontroller.md, 9.8): an operation may run any method of
+       the program and raise what CPython's operations raise; a conversion, a TypeError *)
+    | Dyn _ ->
+      let own = List.filter (fun (c : cls) -> c.chost = None && not c.cbuiltin && subclass c base_exc) (List.rev !all_classes) in
+      union [ type_error; attribute_error; value_error; index_error; key_error; zero_division; overflow; stop_iteration;
+              runtime_error; recursion_error; assertion_error; name_error; not_implemented ] own
+    | DynTo _ -> [ type_error ]
     | Narrow _ -> [ type_error ]
     (* SPEC.md 4.3 rows 14 to 23 *)
     | Reflect (("setattr" | "set"), _) -> [ attribute_error; type_error; overflow ]   (* FrozenInstanceError is an AttributeError *)

@@ -41,8 +41,12 @@ namespace detail {
 // safe point tests. Bits: a request is waiting; a poll callback is set.
 enum : std::uint32_t { interrupt_requested = 1u, interrupt_poll_set = 2u };
 inline constinit std::atomic<std::uint32_t> interrupt_state{0};
-// a signal handler may touch it: it must be lock-free on every target
+// a signal handler may touch it: it must be lock-free on every target (a microcontroller has no
+// signals; Cortex-M0+ has no atomic read-modify-write, and the board port's atomics turn
+// interrupts off around one: docs/design/microcontroller.md)
+#if !defined(SNAKEHEAD_MCU)
 static_assert(std::atomic<std::uint32_t>::is_always_lock_free);
+#endif
 
 // A safe point found the state non-zero: delivers a request (KeyboardInterrupt pending, false),
 // or counts down to the poll callback. Not inlined.

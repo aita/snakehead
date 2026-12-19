@@ -79,4 +79,4 @@ arguments: may raise ValueError, IndexError, OverflowError, MemoryError, ZeroDiv
 values: may raise ValueError, OverflowError; may allocate: line 93 makes a function value, which allocates
 main: may raise ValueError, OverflowError, ZeroDivisionError, IndexError, MemoryError; may allocate: line 98 calls powers, which calls show, which allocates a str (line 10)
 $init: may raise ValueError; noalloc
-$start: may raise ValueError, OverflowError, ZeroDivisionError, IndexError, MemoryError; may allocate: line 97 calls main, which calls powers, which calls show, which allocates a str (line 10)
+$start: may raise ValueError, OverflowError, ZeroDivisionError, IndexError, MemoryError; may allocate: line 109 calls main, which calls powers, which calls show, which allocates a str (line 10)

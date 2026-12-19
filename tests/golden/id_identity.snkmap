@@ -1,32 +1,51 @@
 snakehead-sourcemap 1
 file id_identity.cppm id_identity.py
-21 5 class Node:
+22 5 class Node:
 file id_identity.impl.cpp id_identity.py
-21 6 def __init__(self, n: int) -> None:
-26 7 self.n = n
-f 22 27 6 __init__
-42 10 def main() -> None:
-49 11 a = Node(1)
-51 12 b = a
-52 13 c = Node(1)
-54 14 print(id(a) == id(b), id(a) == id(c), id(a) != id(c))
-57 15 xs = [1]
-58 16 ys = xs
-59 17 zs = [1]
-60 18 print(id(xs) == id(ys), id(xs) == id(zs), xs == zs)
-62 19 d: dict[str, int] = {}
-63 20 s = {1, 2}
-64 21 ba = bytearray(b"x")
-66 22 print(id(d) == id(d), id(s) == id(s), id(ba) == id(ba))
-69 23 seen = {id(a): "a", id(c): "c"}
-71 24 print(seen[id(b)], len(seen))
-73 25 try:
-77 26 raise ValueError("v")
-l 74 79
-81 28 err = e
-l 80 82
-83 25 try:
-84 29 print(id(err) == id(err))
-f 43 85 10 main
-88 32 main()
-f 89 95 1 <module>
+22 6 def __init__(self, n: int) -> None:
+27 7 self.n = n
+f 23 28 6 __init__
+43 10 def fill(into: list[Node], n: int) -> None:
+50 11 for j in range(n):
+60 12 into.append(Node(j))
+f 44 65 10 fill
+68 15 def main() -> None:
+75 16 a = Node(1)
+77 17 b = a
+78 18 c = Node(1)
+80 19 print(id(a) == id(b), id(a) == id(c), id(a) != id(c))
+83 20 xs = [1]
+84 21 ys = xs
+85 22 zs = [1]
+86 23 print(id(xs) == id(ys), id(xs) == id(zs), xs == zs)
+88 24 d: dict[str, int] = {}
+89 25 s = {1, 2}
+90 26 ba = bytearray(b"x")
+92 27 print(id(d) == id(d), id(s) == id(s), id(ba) == id(ba))
+95 28 seen = {id(a): "a", id(c): "c"}
+97 29 print(seen[id(b)], len(seen))
+99 30 try:
+103 31 raise ValueError("v")
+l 100 105
+107 33 err = e
+l 106 108
+109 30 try:
+110 34 print(id(err) == id(err))
+111 38 below: list[Node] = []
+112 39 fill(below, 300)
+114 40 keep: list[Node] = []
+115 41 fill(keep, 50)
+117 42 ids = [id(x) for x in keep]
+123 43 below.clear()
+124 44 total = 0
+125 45 for i in range(300):
+129 46 junk = [Node(j) for j in range(i % 40)]
+150 47 total += len(junk)
+153 48 same = True
+157 49 for k in range(len(keep)):
+166 50 if id(keep[k]) != ids[k]:
+167 51 same = False
+172 52 print(same, total, len(set(ids)), len(below))
+f 69 175 15 main
+178 55 main()
+f 179 185 1 <module>

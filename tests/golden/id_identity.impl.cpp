@@ -8,6 +8,7 @@
 // same for one object, different for two that are alive together, as CPython's.
 module;
 
+#include <cstdint>
 #include <string_view>
 #include "snakehead/check.hpp"
 
@@ -38,19 +39,44 @@ const snakehead::Descriptor Node::descriptor{"Node", nullptr, &Node::gc_type, "_
                                              snakehead::Kind::Class, 0,
                                              snakehead::object_offset_of<Node>};
 
-// L10: def main() -> None:
+// L10: def fill(into: list[Node], n: int) -> None:
+void fill(snakehead::list<Node*> into, snakehead::Int n)
+{
+    static constexpr snakehead::Function fn_{"fill", "id_identity.py", 10};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    // L11: for j in range(n):
+    //          into.append(Node(j))
+    snakehead::Int j_from_1 = snakehead::Int(0);
+    snakehead::Int j_to_1 = n;
+    std::int64_t j_a_1 = 0;
+    std::int64_t j_b_1 = 0;
+    snakehead::range_bounds(j_from_1, j_to_1, 1, j_a_1, j_b_1, nullptr);
+    for (std::int64_t j = j_a_1; j < j_b_1; ) {
+        SNK_SAFEPOINT(11);
+        const std::int64_t j_end_1 = snakehead::range_block_end(j, j_b_1, 1);
+        for (; j < j_end_1; j++) {
+            // L12: into.append(Node(j))
+            Node* node_1 = snakehead::init(snakehead::make<Node>(), j);
+            SNK_CHECK(12);
+            into.append(node_1);
+        }
+    }
+}
+
+// L15: def main() -> None:
 void main()
 {
-    static constexpr snakehead::Function fn_{"main", "id_identity.py", 10};
+    static constexpr snakehead::Function fn_{"main", "id_identity.py", 15};
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::stack<Node> node_obj;
     snakehead::stack<Node> node_obj_1;
     Node* a = snakehead::init(node_obj.make(), 1);
-    SNK_CHECK(11);
+    SNK_CHECK(16);
     Node* b = a;
     Node* c = snakehead::init(node_obj_1.make(), 1);
-    SNK_CHECK(13);
+    SNK_CHECK(18);
     snakehead::print(snakehead::id_of(a) == snakehead::id_of(b),
                      snakehead::id_of(a) == snakehead::id_of(c),
                      snakehead::id_of(a) != snakehead::id_of(c));
@@ -73,15 +99,79 @@ void main()
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            // L26: raise ValueError("v")
+            // L31: raise ValueError("v")
             SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("v"))),
-                      26);
+                      31);
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
             err = e;
         }));
     snakehead::onward_if_raised();
     snakehead::print(snakehead::id_of(err) == snakehead::id_of(err));
+    snakehead::list<Node*> below;
+    ::snk::id_identity::fill(below, 300);
+    SNK_CHECK(39);
+    snakehead::list<Node*> keep;
+    ::snk::id_identity::fill(keep, 50);
+    SNK_CHECK(41);
+    snakehead::list<snakehead::Int> snk_h_comp_42_10;
+    for (Node* snk_h_v_x_42_10 : keep) {
+        SNK_SAFEPOINT(42);
+        snk_h_comp_42_10.append(snakehead::id_of(snk_h_v_x_42_10));
+    }
+    snakehead::list<snakehead::Int> ids = snk_h_comp_42_10;
+    below.clear();
+    snakehead::Int total = 0;
+    for (std::int64_t i = 0; i < 300; ) {
+        SNK_SAFEPOINT(45);
+        const std::int64_t i_end_1 = snakehead::range_block_end(i, 300, 1);
+        for (; i < i_end_1; i++) {
+            snakehead::list<Node*> snk_h_comp_46_15;
+            // L46: [Node(j) for j in range(i % 40)]
+            snakehead::Int snk_h_v_j_46_15_from_1 = snakehead::Int(0);
+            snakehead::Int snk_h_v_j_46_15_to_1 = snakehead::Int(i) % 40;
+            std::int64_t snk_h_v_j_46_15_a_1 = 0;
+            std::int64_t snk_h_v_j_46_15_b_1 = 0;
+            snakehead::range_bounds(snk_h_v_j_46_15_from_1, snk_h_v_j_46_15_to_1, 1,
+                                    snk_h_v_j_46_15_a_1, snk_h_v_j_46_15_b_1, nullptr);
+            for (std::int64_t snk_h_v_j_46_15 = snk_h_v_j_46_15_a_1; snk_h_v_j_46_15 < snk_h_v_j_46_15_b_1; ) {
+                SNK_SAFEPOINT(46);
+                const std::int64_t snk_h_v_j_46_15_end_1 = snakehead::range_block_end(snk_h_v_j_46_15,
+                                                                                      snk_h_v_j_46_15_b_1,
+                                                                                      1);
+                for (; snk_h_v_j_46_15 < snk_h_v_j_46_15_end_1; snk_h_v_j_46_15++) {
+                    // L46: [Node(j) for j in range(i % 40)]
+                    Node* node_1 = snakehead::init(snakehead::make<Node>(), snk_h_v_j_46_15);
+                    SNK_CHECK(46);
+                    snk_h_comp_46_15.append(node_1);
+                }
+            }
+            snakehead::list<Node*> junk = snk_h_comp_46_15;
+            total += snakehead::len(junk);
+        }
+    }
+    bool same = true;
+    // L49: for k in range(len(keep)):
+    //          if id(keep[k]) != ids[k]:
+    //              same = False
+    snakehead::Int k_from_1 = snakehead::Int(0);
+    snakehead::Int k_to_1 = snakehead::len(keep);
+    std::int64_t k_a_1 = 0;
+    std::int64_t k_b_1 = 0;
+    snakehead::range_bounds(k_from_1, k_to_1, 1, k_a_1, k_b_1, nullptr);
+    for (std::int64_t k = k_a_1; k < k_b_1; ) {
+        SNK_SAFEPOINT(49);
+        const std::int64_t k_end_1 = snakehead::range_block_end(k, k_b_1, 1);
+        for (; k < k_end_1; k++) {
+            if (snakehead::id_of(keep[k]) != ids[k]) {
+                same = false;
+            }
+        }
+    }
+    // L52: print(same, total, len(set(ids)), len(below))
+    snakehead::set<snakehead::Int> tmp_1 = snakehead::set_of(ids);
+    SNK_CHECK(52);
+    snakehead::print(same, total, snakehead::len(tmp_1), snakehead::len(below));
 }
 
 // id_identity.py's top, which the initialisation runs.
@@ -91,7 +181,7 @@ void snk_h_top()
     SNK_FRAME(void);
     SNK_ENTER();
     ::snk::id_identity::main();
-    SNK_CHECK(32);
+    SNK_CHECK(55);
 }
 
 // The module's initialisation (id_identity.py's top): it runs once, at the first import of the module (again after one that raised).
@@ -108,12 +198,12 @@ void snk_h_init()
     }
 }
 
-// L32: main()
+// L55: main()
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
     ::snk::id_identity::snk_h_init();
-    SNK_CHECK(32);
+    SNK_CHECK(55);
 }
 
 }  // namespace snk::id_identity

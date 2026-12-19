@@ -104,7 +104,7 @@ void snk_h_start()
     ::snk::globals::snk_h_init();
     SNK_CHECK(14);
     ::snk::globals::main();
-    SNK_CHECK(14);
+    SNK_CHECK(28);
 }
 
 }  // namespace snk::globals

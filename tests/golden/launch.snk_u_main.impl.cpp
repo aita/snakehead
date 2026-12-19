@@ -68,7 +68,7 @@ void snk_h_start()
     ::snk::launch::snk_u_main::snk_h_init();
     SNK_CHECK(6);
     ::snk::launch::snk_u_main::main();
-    SNK_CHECK(6);
+    SNK_CHECK(13);
 }
 
 }  // namespace snk::launch::snk_u_main

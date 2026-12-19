@@ -103,6 +103,9 @@ the optimised build, the one to ship and to time:
   linked without them is linked again.
 - Debug information is a separate choice, `--no-debug`, in both profiles: `-g -DSNAKEHEAD_DEBUG`
   (and on Windows `-gcodeview`) by default, as before.
+- `--gc mini` builds with the mini conservative collector, the microcontroller's, instead of the
+  precise one (`-DSNAKEHEAD_GC_MINI`; `--gc default` goes back). It is for testing that collector
+  on a desktop: see [design/microcontroller.md](design/microcontroller.md).
 - **The runtime's fault checks stay inlined at `-O0`**: they are `SNAKEHEAD_INLINE`, which clang
   honours without optimisation; MSVC's `/Od` alone ignores `__forceinline`, so dev adds `/Ob1`
   (without it every fault was reported at a line of `list.hpp`, not the program's).
@@ -162,6 +165,34 @@ Only what is reachable from the roots (`main`, or for a module a host drives its
 is checked and compiled. `tests/hosts/reentry` is a script against a
 host module (a script class deriving from `host::Node`, a host call that re-enters script code,
 a hand-written driver as `main`); `tests/hosts/counter` is a program against a host header.
+
+## The register VM and the REPL
+
+A prototype, for microcontrollers first: [design/microcontroller.md](design/microcontroller.md).
+
+- `snakehead vm FILE` compiles FILE to an image for the register VM (FILE.shbc, or `-o PATH`).
+  With `--run` it also runs it with `shvm`, the VM on this machine. The VM covers a typed subset;
+  anything else is an error saying "not supported by the VM yet".
+- `snakehead repl` is the tethered REPL. Each chunk you type (a line, or a block ended by an empty
+  line) is compiled on the host, with the chunks before it as context, and runs on the device,
+  which keeps the definitions and the globals. A `def` or `class` typed again replaces the old
+  one. The device is `shvm --repl` by default. `--device CMD` names another: any command that
+  speaks the protocol on its stdin and stdout, such as a board's serial line.
+- `shvm` is found through `SNAKEHEAD_SHVM`; otherwise `runtime/vm/build.py` builds it into
+  `build/vm/shvm`.
+- On QEMU's Cortex-M3 under FreeRTOS:
+
+  ```bash
+  python runtime/mcu/build.py --vm --board qemu-mps2 -o build/mcu-vm-qemu
+  ```
+
+  ```bash
+  snakehead repl --device "qemu-system-arm -M mps2-an385 -nographic -monitor none -serial stdio -kernel build/mcu-vm-qemu/program.elf"
+  ```
+
+- On a Raspberry Pi Pico: [runtime/mcu/boards/pico/README.md](../runtime/mcu/boards/pico/README.md).
+- `python tests/vm_test.py` compares the VM with CPython (tests/vm/cases) and replays a REPL
+  transcript. `--device CMD` runs that transcript against another device.
 
 ## The formatter
 

@@ -1,0 +1,98 @@
+# SPDX-License-Identifier: MIT
+# snakehead: dynamic
+# Calls of function values and methods in dynamic code: keywords, defaults, CPython's TypeErrors;
+# attributes added after __init__ (docs/design/microcontroller.md 9.8).
+def f(a, b=2):
+    return a * 10 + b
+def calls():
+    g = f
+    print(g(1), g(1, 3))
+    print(g(1, b=5), g(a=4))
+    h = lambda x, y=100: x + y
+    print(h(1), h(1, 2), h(x=3))
+    try:
+        g()
+    except TypeError as e:
+        print("TE", e)
+calls()
+
+class C:
+    def __init__(self, k=3):
+        self.k = k
+    def m(self, a, b=10, c="s"):
+        return f"{self.k} {a} {b} {c}"
+def f3(a, b, c=0):
+    return a + b + c
+def methods():
+    o = C()
+    print(o.m(1), o.m(1, c="z"), o.m(a=2, b=3))
+    bm = o.m
+    print(bm(5, b=6))
+    g = f3
+    for call in (lambda: g(1, 2, 3, 4), lambda: g(1, z=2), lambda: g(1, a=2), lambda: g(), lambda: g(1)):
+        try:
+            print(call())
+        except TypeError as e:
+            print("TE", e)
+    try:
+        o.m()
+    except TypeError as e:
+        print("TE", e)
+    print(C(k=9).k)
+methods()
+
+class P2:
+    def __init__(self, x):
+        self.x = x
+    def later(self):
+        self.z = self.x * 2
+class Q(P2):
+    pass
+def attrs():
+    p = P2(1)
+    p.y = 5
+    print(p.x, p.y, hasattr(p, "y"), hasattr(p, "w"), getattr(p, "y", 0))
+    p.y += 1
+    print(p.y)
+    q = Q(3)
+    q.tag = "t"
+    q.later()
+    print(q.tag, q.z)
+    try:
+        print(p.w)
+    except AttributeError as e:
+        print("AE", e)
+attrs()
+
+# a function with keyword-only parameters as a value
+def fk(a, b=2, *, c=3):
+    return a + b * c
+def kwonly():
+    g = fk
+    print(g(1), g(1, c=10), g(a=1, b=1))
+kwonly()
+
+# a local read before its assignment: UnboundLocalError
+def fu(flag):
+    if flag:
+        x = 1
+    return x
+def unbound():
+    print(fu(True))
+    try:
+        print(fu(False))
+    except UnboundLocalError as e:
+        print("ULE", e)
+    except NameError as e:
+        print("NE", e)
+unbound()
+
+def unbound2():
+    try:
+        print(y)
+    except UnboundLocalError as e:
+        print("UB", e)
+    y = 1
+    print(y)
+
+unbound2()

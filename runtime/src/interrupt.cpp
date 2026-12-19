@@ -94,7 +94,7 @@ bool detail::safepoint_slow()
     return true;
 }
 
-#if defined(__EMSCRIPTEN__)
+#if defined(__EMSCRIPTEN__) || defined(SNAKEHEAD_MCU)   // (no signals: no Ctrl+C to catch)
 void catch_sigint() {}
 #elif defined(_WIN32)
 namespace {
@@ -138,7 +138,7 @@ void catch_sigint()
 // status STATUS_CONTROL_C_EXIT. Called after the report and the closes.
 int detail::interrupted_exit()
 {
-#if defined(__EMSCRIPTEN__)
+#if defined(__EMSCRIPTEN__) || defined(SNAKEHEAD_MCU)
     return 130;
 #elif defined(_WIN32)
     return static_cast<int>(0xC000013AL);

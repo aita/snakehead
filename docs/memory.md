@@ -8,6 +8,11 @@ A non-moving, incremental mark-and-sweep collector (SPEC.md 5; finalizers, SPEC.
 host calls `snakehead::collect_step()` (or `snakehead::collect()`, a whole collection) at script depth
 0: an idle point, where no compiled frame is live, so the C++ stack is never scanned.
 
+A second implementation of the same API, the mini conservative collector, is selected with
+`-DSNAKEHEAD_GC_MINI` (`snakehead run --gc mini`). It is for microcontrollers and scans stacks and
+static data. It is described in [design/microcontroller.md](design/microcontroller.md) section 2;
+the rest of this section describes the default collector.
+
 The collector is Snakehead's `snakehead::gc`, in the runtime's tree (it was a directory of its
 own, `gc/`, until): `runtime/include/snakehead/gc/gc.hpp`, `ref.hpp` and `shared.hpp`,
 and `runtime/src/gc/gc.cpp` (with `space.inc` and `shared.inc`; namespace `snakehead::gc`, plain

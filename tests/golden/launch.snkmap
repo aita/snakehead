@@ -26,3 +26,4 @@ f 23 37 6 main
 f 41 48 1 <module>
 51 1 """The program's first module (python -m launch): the package's __init__.py has run before
 65 6 def main() -> None:
+70 13 main()

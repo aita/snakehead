@@ -15,6 +15,13 @@ addresses, the count of a repeated line), where Snakehead builds the files CPyth
 A clang build adds -Wreserved-identifier -Werror=reserved-identifier (RESERVED_FLAGS): the
 generated C++ and the runtime's headers use no identifier C++ reserves; with
 -Werror=return-type -Werror=tautological-compare they give no warning of those.
+With --gc-mini[=BYTES] every program is built with the mini collector of the microcontrollers
+(`--gc mini`: conservative roots, a collection inside an allocation) in a small arena (default
+256 KiB, the Pico's 128 KiB for 64-bit pointers), so that it collects many times in each
+program; its builds go to their own directories. With SNAKEHEAD_GC_MINI_STRESS=N in the
+environment, the programs collect before every N-th allocation as well, and with
+SNAKEHEAD_GC_MINI_MOVE=1 every collection compacts, poisoning what the blocks leave
+(mini.cpp; docs/design/moving_gc.md).
 Programs of several modules are in tests/modules: a file, or a package directory, which
 CPython runs as `python -m package` from its parent.
 
@@ -123,6 +130,10 @@ PROGRAMS += [(p.stem, f"tests/cases/{p.name}", f"tests/cases/{p.name}", [])
 PROGRAMS += [(p.stem, f"tests/reports/{p.name}", f"tests/reports/{p.name}", [])
              for p in sorted((ROOT / "tests" / "reports").glob("*.py"))]
 
+# the register VM's programs of dynamic code, which the C++ path runs too (docs/design/
+# microcontroller.md 9.8)
+CPP_DYNAMIC = [p.stem for p in sorted((ROOT / "tests" / "vm" / "cases").glob("dynamic_*.py"))]
+PROGRAMS += [(f"vm_{n}", f"tests/vm/cases/{n}.py", f"tests/vm/cases/{n}.py", []) for n in CPP_DYNAMIC]
 # the programs written without hints, whose hints inference fills (tests/infer_test.py)
 PROGRAMS += [(f"infer_{p.stem}", f"tests/infer/{p.name}", f"tests/infer/{p.name}", [])
              for p in sorted((ROOT / "tests" / "infer").glob("*.py"))]
@@ -406,6 +417,30 @@ def default_toolchains() -> list[str]:
 # capital at the start) in the generated code and the runtime's headers (system headers
 # are not warned about); and on the warnings of generated code that reached users: a
 # function end the C++ compiler thinks reachable, a tautological comparison
+# --gc-mini's default arena: the Pico's 128 KiB, doubled for 64-bit pointers
+MINI_ARENA = 256 << 10
+
+# Under --gc-mini: the host tests of the precise collector's own contract, not run
+MINI_NOT_RUN = {
+    # reads an object through a raw pointer with no root: the mini collector's scan finds the
+    # pointer on the stack and keeps the object
+    "poison": "reads a freed object through a pointer with no root",
+    # counts the collections of collect_step(), paced by the precise collector
+    "reflect_gc": "counts the precise collector's collections",
+}
+# Under --gc-mini: the programs whose live data does not fit the default arena, with the arena
+# they need ("gc-mini: N bytes asked for" on stderr is then a known end, and any other program's
+# is a failure)
+MINI_ARENA_NEEDS = {
+    "jobs_many": 512 << 10,         # 59 grids of strs held at once: 360 KiB live
+    # the dev build's fuzz() has a 53 KB frame whose stale slots pin blocks all over the arena,
+    # so even a compaction leaves no 4 KiB block (its release build runs in 256 KiB)
+    "vm_dynamic_sets": 384 << 10,
+    # churn(5000) holds 2500 distinct big ints (2**100 + i) and the list of 5000 at once; the
+    # dev build runs out of 256 KiB (its release build fits)
+    "int_big": 384 << 10,
+}
+
 RESERVED_FLAGS = "-Wreserved-identifier -Werror=reserved-identifier -Werror=return-type -Werror=tautological-compare"
 
 
@@ -427,6 +462,9 @@ def main() -> int:
     ap.add_argument("--poison-freed", action="store_true",
                     help="fill every freed cell with a pattern (SNAKEHEAD_GC_POISON=1; clang and GCC)")
     ap.add_argument("--release", action="store_true", help="build in the release profile (snakehead build --release)")
+    ap.add_argument("--gc-mini", type=int, nargs="?", const=MINI_ARENA, metavar="BYTES",
+                    help="build with the mini collector (--gc mini) in an arena of BYTES (default "
+                         f"{MINI_ARENA}), so that it collects often; clang and GCC")
     ap.add_argument("--assert-ranges", action="store_true",
                     help="check every range the compiler proved where it runs (snakehead build --assert-ranges): the range rules' soundness test")
     ap.add_argument("--require-lld", action="store_true",
@@ -441,6 +479,12 @@ def main() -> int:
         if any(cc.split("=")[0] not in ("clang", "gcc") for cc in toolchains):
             ap.error("--poison-frames and --poison-freed take clang and GCC toolchains only (SNAKEHEAD_CLANG_FLAGS)")
         build_env = {**os.environ, "SNAKEHEAD_CLANG_FLAGS": " ".join([os.environ.get("SNAKEHEAD_CLANG_FLAGS", ""), *extra]).strip()}
+    if args.gc_mini is not None:
+        if any(cc.split("=")[0] not in ("clang", "gcc") for cc in toolchains):
+            ap.error("--gc-mini takes clang and GCC toolchains only (SNAKEHEAD_CLANG_FLAGS)")
+        base = build_env if build_env is not None else dict(os.environ)
+        build_env = {**base, "SNAKEHEAD_CLANG_FLAGS": (base.get("SNAKEHEAD_CLANG_FLAGS", "")
+                     + f" -DSNAKEHEAD_GC_MINI -DSNAKEHEAD_GC_MINI_ARENA={args.gc_mini}u").strip()}
     rows = ["| program | toolchain | stdout | exit status | exception | report |", "|---|---|---|---|---|---|"]
     ok = True
     # stubgen reads C++ with clang: checked when a clang toolchain is tested
@@ -451,6 +495,9 @@ def main() -> int:
             ok = False
             print(f"stale stubs in {project.parent}:\n{r.stdout}{r.stderr}")
     for program, py_file, snakehead_file, pargs in PROGRAMS:
+        if args.gc_mini is not None and program in MINI_NOT_RUN:
+            rows.append(f"| {program} | | not run with the mini collector: {MINI_NOT_RUN[program]} | | | |")
+            continue
         needs = needs_python(py_file)
         if needs is not None and sys.version_info < needs:
             # a program of a newer CPython's API (heapq's max-heap functions, 3.14): the oracle's
@@ -473,7 +520,8 @@ def main() -> int:
                 label += " release"
             headers = not args.modules or cc.split("=")[0] == "gcc"
             out = BUILD / (label.replace(" ", "-") + ("-headers" if headers else "") + ("-poison" if args.poison_frames else "") + ("-freed" if args.poison_freed else "")
-                           + ("-asserted" if args.assert_ranges else ""))
+                         + (f"-mini{args.gc_mini}" if args.gc_mini is not None else "")
+                         + ("-asserted" if args.assert_ranges else ""))
             cmd = [str(args.snakehead), "build", str(ROOT / snakehead_file), "--cc", cc, "-o", str(out), *form,
                    *(["--release"] if release and not args.release else [])]
             cc_env = reserved_env(cc, build_env)
@@ -524,6 +572,11 @@ def main() -> int:
             # on WebAssembly, the depth of RecursionError (SPEC.md 8.1 item 3)
             wasm_known = exe.endswith(".js") and known_wasm_stdout(program, r.stdout, py.stdout)
             stdout_known = stdout_known or wasm_known
+            # with the mini collector, a program that needs a larger arena than the one given
+            if (args.gc_mini is not None and "gc-mini: " in r.stderr and " bytes asked for" in r.stderr
+                    and MINI_ARENA_NEEDS.get(program, 0) > args.gc_mini):
+                rows.append(f"| {program} | {label} | arena too small: needs {MINI_ARENA_NEEDS[program] >> 10} KiB | | | |")
+                continue
             same = (r.stdout == py.stdout or stdout_known, r.returncode == py.returncode,
                     exception_type(r.stderr) == exception_type(py.stderr), report == py_report or message_known)
             ok = ok and all(same)
@@ -546,6 +599,8 @@ def main() -> int:
         rows.insert(0, "Built in the release profile (--release).\n")
     if args.poison_frames:
         rows.insert(0, "Frame objects built in storage of ones (--poison-frames).\n")
+    if args.gc_mini is not None:
+        rows.insert(0, f"Built with the mini collector in an arena of {args.gc_mini} bytes (--gc-mini).\n")
     if args.poison_freed:
         rows.insert(0, "Freed cells filled with a pattern (--poison-freed).\n")
     if args.assert_ranges:

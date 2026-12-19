@@ -8,4 +8,4 @@ first: may raise Empty, IndexError; noalloc
 pick: may raise KeyError; noalloc
 main: may raise ValueError, OverflowError, RuntimeError, KeyError, IndexError; may allocate: line 46 allocates a dict
 $init: may raise ValueError; noalloc
-$start: may raise ValueError, OverflowError, RuntimeError, KeyError, IndexError; may allocate: line 43 calls main, which allocates a dict (line 46)
+$start: may raise ValueError, OverflowError, RuntimeError, KeyError, IndexError; may allocate: line 57 calls main, which allocates a dict (line 46)

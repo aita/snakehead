@@ -119,6 +119,8 @@ and store_needs_pre k (x : expr) =
 and needs_pre (x : expr) =
   match x.e with
   | Comp _ -> true
+  (* a local of dynamic code that may not be assigned yet: read through a checked call *)
+  | Local v when Hashtbl.mem Defassign.maybe_unbound (v.vid, x.loc) -> true
   (* a u64 compared or printed is the u64 itself, not read as an int (Lexpr) *)
   | Compare (_, a, b) when u64_read a || u64_read b -> seq_needs_pre [ u64_unread a; u64_unread b ]
   | Call ((Builtin { bk = Print _ | StrOf | ReprOf; _ } as callee), args, order) when List.exists u64_read args ->

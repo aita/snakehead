@@ -218,7 +218,7 @@ public:
     list<str> split_whitespace(Int maxsplit, bool from_right = false) const;
     list<str> splitlines(bool keepends = false) const;
 
-    inline void trace_fields(Tracer& t) const { t.mark(o_); }
+    inline void trace_fields(Tracer& t) const { t.edge(o_); }
 
     // Its heap object (null: the empty str), and a str of one: how snakehead::Any holds a str.
     inline StrObject* object() const { return o_; }

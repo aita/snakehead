@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+#if !defined(SNAKEHEAD_GC_MINI)   /* (built instead: mini.cpp) */
 /*
  * The collector's out-of-line part (gc.hpp): a heap's records, the slow path
  * of allocation, marking, finalizers and the lazy sweep.
@@ -2300,3 +2301,4 @@ LogStats log_stats() noexcept
 }
 
 }  // namespace snakehead::gc
+#endif

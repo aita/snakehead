@@ -20,6 +20,12 @@ let usage =
   fmt FILE...        format each file in place as ruff format does; --check lists the files
                      that would change (exit 1), --diff prints the change; --no-infer only
                      formats (the one mode for now)
+  vm FILE            compile to an image for the register VM (FILE.shbc, -o PATH); with --run,
+                     run it with shvm (docs/design/microcontroller.md)
+  repl               the tethered REPL: each chunk is compiled here and runs on the device
+                     (shvm --repl, or --device CMD: a command speaking its protocol on stdin/stdout);
+                     what is typed is dynamic code (unannotated names are Any), --typed: checked
+                     as a typed module
   stubgen [FILE.snkstub ...] [--check]
                      generate host API stubs (.pyi) from C++ (default: snakehead.build's stubgen_files)
 
@@ -40,6 +46,9 @@ options:
                      running script (SPEC.md 4.6); the default, the development kind, has them,
                      as a stand-alone program always does
   --no-debug         build without debug information (error reports then lack the Python line)
+  --gc mini          build, run (clang): the mini collector, the microcontrollers' (stop-the-world,
+                     scans RAM conservatively; docs/design/microcontroller.md) instead of the
+                     default one; the same as SNAKEHEAD_CLANG_FLAGS=-DSNAKEHEAD_GC_MINI
   --no-bigint        int is 64 bits that wrap (SPEC.md 3.3), not Python's int of any size; the
                      project file's build(bigint=False) is the same
   --assert-ranges    cpp, build, run: check each range the compiler proved and computes on as a
@@ -107,6 +116,9 @@ type opts = {
   mutable emit_annotated : bool;
   mutable write_record : string option;
   mutable jobs : int option;
+  mutable vm_run : bool;  (** vm --run *)
+  mutable device : string option;  (** repl --device CMD *)
+  mutable typed_repl : bool;  (** repl --typed *)
   mutable bigint : bool option;  (** --no-bigint; the project's build(bigint=...) otherwise *)
 }
 
@@ -117,7 +129,8 @@ let jobs_count n =
 
 let parse_opts args =
   let o = { file = None; out = None; cc = "clang"; runtime = None; debug = true; release = None; shipping = false; ast_compare = true; effects = false; escapes = false; checks = false; ranges = false; args = []; project = None; explain = false;
-            modules = None; show_inferred = false; emit_annotated = false; write_record = None; jobs = None; bigint = None } in
+            modules = None; show_inferred = false; emit_annotated = false; write_record = None; jobs = None; bigint = None;
+            vm_run = false; device = None; typed_repl = false } in
   let rec go = function
     | [] -> ()
     | "--" :: rest -> o.args <- rest
@@ -126,12 +139,23 @@ let parse_opts args =
     | "--cc" :: c :: rest -> o.cc <- c; go rest
     | "--runtime" :: r :: rest -> o.runtime <- Some r; go rest
     | "--no-debug" :: rest -> o.debug <- false; go rest
+    | "--run" :: rest -> o.vm_run <- true; go rest
+    | "--device" :: d :: rest -> o.device <- Some d; go rest
+    | "--typed" :: rest -> o.typed_repl <- true; go rest
     | "--no-bigint" :: rest -> o.bigint <- Some false; go rest
     | "--assert-ranges" :: rest -> Syntax.Int_mode.assert_ranges := true; go rest
     | "--no-eager-free" :: rest -> Syntax.Int_mode.eager_free := false; go rest
     | "--release" :: rest -> o.release <- Some true; go rest
     | "--dev" :: rest -> o.release <- Some false; go rest
     | "--shipping" :: rest -> o.shipping <- true; go rest
+    | "--gc" :: "mini" :: rest ->
+      (* the mini collector (docs/design/microcontroller.md): every unit is built with
+         SNAKEHEAD_GC_MINI, through the flags that key the build's objects *)
+      let flags = Option.value (Sys.getenv_opt "SNAKEHEAD_CLANG_FLAGS") ~default:"" in
+      if not (List.mem "-DSNAKEHEAD_GC_MINI" (String.split_on_char ' ' flags)) then
+        Unix.putenv "SNAKEHEAD_CLANG_FLAGS" (String.trim (flags ^ " -DSNAKEHEAD_GC_MINI"));
+      go rest
+    | "--gc" :: "default" :: rest -> go rest
     | "--no-ast-compare" :: rest -> o.ast_compare <- false; go rest
     | "--effects" :: rest -> o.effects <- true; go rest
     | "--escapes" :: rest -> o.escapes <- true; go rest
@@ -285,6 +309,13 @@ let () =
     | Syntax.Diag.Error (l, msg) -> prerr_endline (Syntax.Diag.format ~file:"(stub)" l msg); exit 1
     | Failure msg | Sys_error msg -> prerr_endline (Syntax.Diag.format ~file:"snakehead" Syntax.Ast.no_loc msg); exit 1
   end;
+  if cmd = "repl" then begin
+    let o = parse_opts rest in
+    try
+      let project = Semantic.Project.load ?project:o.project (Filename.concat (Sys.getcwd ()) "repl.py") in
+      Vm_cmd.repl ~project ?runtime:o.runtime ~device:o.device ~dynamic:(not o.typed_repl) ()
+    with Failure msg | Sys_error msg -> prerr_endline (Syntax.Diag.format ~file:"snakehead" Syntax.Ast.no_loc msg); exit 1
+  end;
   let o = parse_opts rest in
   let file = match o.file with Some f -> f | None -> prerr_string usage; exit 2 in
   if !Syntax.Timing.enabled && cmd <> "build" && cmd <> "run" then begin
@@ -349,6 +380,8 @@ let () =
            in
            go (List.combine files dumps));
       print_endline (file ^ ": ok")
+    | "vm" ->
+      Vm_cmd.vm ~project ?runtime:o.runtime ~out:o.out ~run:o.vm_run ~args:o.args file
     | "cpp" ->
       let modules = Option.value o.modules ~default:project.modules in
       let g = Driver.Build.generate ~project ~modules file in

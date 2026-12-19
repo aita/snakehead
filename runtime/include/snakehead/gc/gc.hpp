@@ -94,6 +94,14 @@
  * driver compiles src/gc/gc.cpp itself, with the program's flags, beside the
  * runtime.
  *
+ * **The mini collector.** With SNAKEHEAD_GC_MINI defined, the same API is
+ * implemented by src/gc/mini.cpp instead (gc.cpp is not built): a small
+ * stop-the-world collector for microcontrollers, over one arena, that scans the
+ * stacks and the rest of RAM conservatively, so that it may collect inside an
+ * allocation (contract rule 2 and 3 are relaxed: a raw pointer anywhere in RAM
+ * keeps its object). snakehead/gc/mini.hpp has what is its own (the arena, the
+ * ranges it scans, the port's hooks). docs/design/microcontroller.md.
+ *
  * **Macros.** The collector's debug checks are on with SNAKEHEAD_GC_DEBUG; it
  * changes nothing the headers declare, so a library built either way links
  * with code built either way. SNAKEHEAD_DEBUG implies it, in gc.cpp as in the
@@ -481,7 +489,14 @@ extern DefaultHeap the_default_heap;
  * thread-local load, with no guard. (On a shared heap, SPEC.md 5.3, several
  * threads would have the same current heap, and what is per thread, the
  * allocation buffer and the unrooted frames, would move out of State.) */
+#if defined(SNAKEHEAD_GC_MINI)
+/* The mini collector (src/gc/mini.cpp) has one heap, which the program's threads
+ * share (they stop for its collections): a plain global. */
+inline constinit Heap *current = &the_default_heap.heap;
+Status mini_allocate(Heap &h, std::size_t bytes, void **out) noexcept;
+#else
 inline constinit thread_local Heap *current = &the_default_heap.heap;
+#endif
 
 Status allocate_slow(Heap &h, std::size_t bytes, void **out) noexcept;
 void taken_while_sweeping(Heap &h, PageHeader *page, std::size_t cell) noexcept;
@@ -590,8 +605,9 @@ public:
      * the references (test mode's check of a stored graph); shades the shared
      * objects referred to (before_move() during a shared cycle); hands each
      * object to a function (a visiting tracer, below); or is the write barrier
-     * (above). */
-    enum class Mode : std::uint8_t { mark, settle, shared, collect, shade, visit, barrier };
+     * (above); or rewrites each field given to edge() with where its object
+     * moves (the mini collector's compaction, docs/design/moving_gc.md). */
+    enum class Mode : std::uint8_t { mark, settle, shared, collect, shade, visit, barrier, update };
     /* What a visiting tracer hands each object to. */
     using VisitFn = void (*)(const Object *o, void *data) noexcept;
 
@@ -603,11 +619,58 @@ public:
      * object refers to, for a host that checks an object's references
      * (runtime/tests/gc/test_gc_heaps.cpp uses it). */
     Tracer(VisitFn visit, void *data) noexcept : heap_(nullptr), mode_(Mode::visit), context_(data), visit_(visit) {}
+    /* What this trace is for (a trace that checks what it follows checks while it marks). */
+    Mode mode() const noexcept { return mode_; }
     void mark(const Object *o) noexcept;
     /* mark(*slot), for a reference field other threads may store into (it is
      * read as an atomic), and one the shared cycle may overwrite with a
      * tombstone when it refers into an ended region (shared.hpp). */
     void slot(Object **slot) noexcept;
+    /* mark() of the object a reference field refers to, given the field itself:
+     * what a trace function calls for each field it holds a reference in. A
+     * collector that moves objects (the mini collector's compaction,
+     * docs/design/moving_gc.md) rewrites the field when the object moves; the
+     * others only mark. The field holds a pointer to the object or into it (a
+     * T* of a type with a vtable points before the header). A trace calls
+     * mark() for a reference held anywhere else (a value computed on the way),
+     * and the mini collector then leaves the object in place. */
+    template <class T>
+    void edge(T *const &field) noexcept
+    {
+        edge_at(const_cast<void *>(static_cast<const void *>(&field)), field);
+    }
+    /* not a field: mark() */
+    template <class T>
+    void edge(T *&&) = delete;
+#if defined(SNAKEHEAD_GC_MINI)
+    void edge_at(void *field, const Object *o) noexcept;
+#else
+    void edge_at(void *, const Object *o) noexcept { mark(o); }
+#endif
+    /* edge() of a 64-bit field that holds a reference with a tag in its low bits:
+     * when (field & mask) == tag, the field is an object's address plus tag
+     * (snakehead's int word: a big integer's Big at its address + 1,
+     * docs/design/integers.md), and the object is marked, and rewritten when it
+     * moves, as edge() does; otherwise the field holds no reference (a small
+     * integer) and nothing happens. The address fits the field's low bits on a
+     * 32-bit target too; the high bits stay as they are. */
+    void tagged_edge(std::uint64_t &field, std::uint64_t mask, std::uint64_t tag) noexcept
+    {
+        if ((field & mask) == tag)
+            tagged_edge_at(field, tag);
+    }
+    void tagged_edge(std::int64_t &field, std::uint64_t mask, std::uint64_t tag) noexcept
+    {
+        tagged_edge(reinterpret_cast<std::uint64_t &>(field), mask, tag);
+    }
+#if defined(SNAKEHEAD_GC_MINI)
+    void tagged_edge_at(std::uint64_t &field, std::uint64_t tag) noexcept;
+#else
+    void tagged_edge_at(std::uint64_t &field, std::uint64_t tag) noexcept
+    {
+        mark(reinterpret_cast<const Object *>(static_cast<std::uintptr_t>(field - tag)));
+    }
+#endif
     /* The calls of mark() and slot() so far: the work a time box counts. */
     std::uint64_t marks() const noexcept { return marks_; }
 
@@ -624,6 +687,16 @@ private:
 /* Whether p points into memory of heap h: one of its pages or large objects. Read
  * by h's thread, or between frames (S1: a heap is used by one thread at a time). */
 bool contains(Heap &h, const void *p) noexcept;
+
+/* Keeps the object that p points to (or into) at its address for the rest of its
+ * life: what reads an object's address as its identity (id(), object.__hash__)
+ * calls it, so that a compaction of the mini collector never moves it
+ * (docs/design/moving_gc.md, 4.4). The other collectors never move an object. */
+#if defined(SNAKEHEAD_GC_MINI)
+void pin(const void *p) noexcept;
+#else
+inline void pin(const void *) noexcept {}
+#endif
 
 /* Gives back at once the cell of an object that nothing holds any more (eager
  * freeing, the integers note's section 7): `p` points into the object, which has
@@ -645,6 +718,9 @@ void release(const void *p) noexcept;
  * cell or bumps a pointer. The object built in it is then given to adopt(). */
 [[nodiscard]] SNAKEHEAD_GC_INLINE Status allocate(Heap &heap, std::size_t bytes, void **out) noexcept
 {
+#if defined(SNAKEHEAD_GC_MINI)
+    return detail::mini_allocate(heap, bytes, out);
+#else
     detail::State &s = heap.state;
 #if defined(SNAKEHEAD_GC_DEBUG)
     if (s.in_finalizer) [[unlikely]]
@@ -676,6 +752,7 @@ void release(const void *p) noexcept;
     s.allocated_bytes += bytes;
     *out = p;
     return Status::ok;
+#endif
 }
 
 /* The type of the object being constructed: Object's constructor takes it. The
@@ -786,6 +863,10 @@ inline void shade(const Object *o) noexcept
  * thread whose current heap it is). */
 inline void before_move(const Object *o) noexcept
 {
+#if defined(SNAKEHEAD_GC_MINI)
+    (void)o; /* the mini collector stops the world and traces whole objects */
+    return;
+#endif
     Heap &heap = *detail::current;
     if (heap.state.partial == o) [[unlikely]]
         detail::finish_partial(heap);

@@ -2,6 +2,7 @@
 // Snakehead runtime, report: the location of a fault (debug information, the source map), and the
 // report of the fault being unwound or of an uncaught exception. (core.cpp's code, moved here.)
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, the interface is already imported
+#include "snakehead/os.hpp"
 #include "snakehead/core.hpp"
 #include "snakehead/any.hpp"
 #endif
@@ -105,7 +106,7 @@ void wasm_location()
 
 #if defined(_WIN32)
 namespace {
-std::mutex dbghelp_mutex;   // DbgHelp is single-threaded: a job's thread may fault while another reports
+snakehead::os::mutex dbghelp_mutex;   // DbgHelp is single-threaded: a job's thread may fault while another reports
 
 // (dbghelp_mutex held) DbgHelp, initialised once, for the fault's line and the report's frames.
 bool dbghelp_ready()
@@ -128,7 +129,7 @@ bool cpp_line(void* address, std::string& file, unsigned long& line_number,
               bool (*accept)(const std::string&, unsigned long))
 {
 #if defined(_WIN32)
-    std::lock_guard<std::mutex> hold(dbghelp_mutex);
+    std::lock_guard<snakehead::os::mutex> hold(dbghelp_mutex);
     if (!dbghelp_ready())
         return false;
     HANDLE process = GetCurrentProcess();
@@ -251,8 +252,8 @@ const std::vector<MapFile>& source_map()
 {
     static std::vector<MapFile> files;
     static bool loaded = false;
-    static std::mutex loading;   // (faults on two threads: read once, by one of them)
-    std::lock_guard<std::mutex> hold(loading);
+    static snakehead::os::mutex loading;   // (faults on two threads: read once, by one of them)
+    std::lock_guard<snakehead::os::mutex> hold(loading);
     if (loaded)
         return files;
     loaded = true;
@@ -409,15 +410,15 @@ std::vector<ExceptionStr>& exception_strs()
     return table;
 }
 
-std::mutex& exception_strs_mutex()
+snakehead::os::mutex& exception_strs_mutex()
 {
-    static std::mutex m;
+    static snakehead::os::mutex m;
     return m;
 }
 
 ExceptionStrFn exception_str_of(const BaseException* e)
 {
-    std::lock_guard<std::mutex> hold(exception_strs_mutex());
+    std::lock_guard<snakehead::os::mutex> hold(exception_strs_mutex());
     const std::vector<ExceptionStr>& table = exception_strs();
     if (table.empty())
         return nullptr;
@@ -432,7 +433,7 @@ ExceptionStrFn exception_str_of(const BaseException* e)
 
 bool register_exception_str(const Descriptor* cls, ExceptionStrFn call)
 {
-    std::lock_guard<std::mutex> hold(exception_strs_mutex());
+    std::lock_guard<snakehead::os::mutex> hold(exception_strs_mutex());
     exception_strs().push_back({cls, call});
     return true;
 }
@@ -663,7 +664,7 @@ std::vector<std::vector<CppFrame>> symbolize_now(const std::vector<void*>& pcs, 
     if (pcs.empty())
         return out;
 #if defined(_WIN32)
-    std::lock_guard<std::mutex> hold(dbghelp_mutex);
+    std::lock_guard<snakehead::os::mutex> hold(dbghelp_mutex);
     if (!dbghelp_ready())
         return out;
     for (std::size_t i = 0; i < pcs.size(); ++i) {
@@ -762,8 +763,8 @@ const std::map<std::string, std::vector<SectionIndex>, std::less<>>& map_index()
 {
     static std::map<std::string, std::vector<SectionIndex>, std::less<>> index;
     static bool built = false;
-    static std::mutex building;
-    std::lock_guard<std::mutex> hold(building);
+    static snakehead::os::mutex building;
+    std::lock_guard<snakehead::os::mutex> hold(building);
     if (built)
         return index;
     built = true;
@@ -840,13 +841,13 @@ struct Located {
 // would find stale answers here. Snakehead loads no program code after the start today.)
 std::vector<std::vector<Located>> locate(const std::vector<void*>& pcs, std::vector<bool>& failed)
 {
-    static std::mutex holding;
+    static snakehead::os::mutex holding;
     static std::map<void*, std::vector<Located>> known;
     std::vector<std::vector<Located>> out(pcs.size());
     failed.assign(pcs.size(), false);
     std::vector<void*> missing;
     {
-        std::lock_guard<std::mutex> hold(holding);
+        std::lock_guard<snakehead::os::mutex> hold(holding);
         for (void* pc : pcs)
             if (known.find(pc) == known.end())
                 missing.push_back(pc);
@@ -862,7 +863,7 @@ std::vector<std::vector<Located>> locate(const std::vector<void*>& pcs, std::vec
             chain[f].in = in_program(found[i][f], chain[f].at);
         fresh.emplace(missing[i], std::move(chain));
     }
-    std::lock_guard<std::mutex> hold(holding);
+    std::lock_guard<snakehead::os::mutex> hold(holding);
     for (std::size_t i = 0; i < missing.size(); ++i)
         if (!missing_failed[i])
             known.emplace(missing[i], fresh[missing[i]]);
@@ -884,8 +885,8 @@ const std::string* source_text(const std::string& file, long line)
 {
     static std::map<std::pair<std::string, long>, std::string> lines;
     static bool built = false;
-    static std::mutex building;
-    std::lock_guard<std::mutex> hold(building);
+    static snakehead::os::mutex building;
+    std::lock_guard<snakehead::os::mutex> hold(building);
     if (!built) {
         built = true;
         for (const MapFile& m : source_map())
@@ -1031,7 +1032,10 @@ std::vector<RawEntry> raw_entries(const Traceback* tb)
     std::vector<RawEntry> entries;
     for (const Traceback* t = tb; t != nullptr; t = t->next)
         if (t->function != nullptr || t->native != 0)
-            entries.push_back({t->function, t->line, t->pcs(), t->function != nullptr ? 0 : t->native, true,
+            // (a native entry's return addresses: t->pcs() of an entry without them points past
+            // the object, at the next one, which a conservative scan would then keep alive)
+            entries.push_back({t->function, t->line, t->function == nullptr && t->native != 0 ? t->pcs() : nullptr,
+                               t->function != nullptr ? 0 : t->native, true,
                                const_cast<Traceback*>(t)});
     return entries;
 }
@@ -1113,9 +1117,9 @@ const Function* frame_function(const TracebackFrame& frame)
         std::string name, file;
         Function function;
     };
-    static std::mutex holding;
+    static snakehead::os::mutex holding;
     static std::map<std::tuple<std::string, std::string, std::int32_t>, std::unique_ptr<Held>> held;
-    std::lock_guard<std::mutex> hold(holding);
+    std::lock_guard<snakehead::os::mutex> hold(holding);
     auto& slot = held[{frame.name, frame.file, frame.def_line}];
     if (slot == nullptr) {
         slot = std::make_unique<Held>();

@@ -751,6 +751,8 @@ void Tracer::other(const Object *o) noexcept
         if (o != nullptr)
             visit_(o, context_);
         break;
+    case Mode::update:  /* the mini collector's compaction alone: this collector never moves an object */
+        break;
     }
 }
 

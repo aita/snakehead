@@ -207,6 +207,12 @@ public:
         requires std::is_floating_point_v<F>
     Int(F) = delete;
     inline constexpr Int(int v) : w_(bigint::from_small(v)) {}
+    // Another signed integer type of 64 bits or fewer: on a 32-bit ARM target std::int32_t is a
+    // long, neither int nor std::int64_t, which would make Int(std::int32_t) ambiguous.
+    template <class T>
+        requires(std::is_integral_v<T> && std::is_signed_v<T> && !std::is_same_v<T, int> && !std::is_same_v<T, std::int64_t>
+                 && sizeof(T) <= sizeof(std::int64_t))
+    inline constexpr Int(T v) : Int(static_cast<std::int64_t>(v)) {}
     // The Int of a word the library made (bigint.hpp: never a bool's here).
     static SNAKEHEAD_INLINE constexpr Int of_word(bigint::word w)
     {
@@ -642,6 +648,17 @@ public:
         requires std::is_floating_point_v<F>
     Int(F) = delete;
     inline constexpr Int(int v) : v_(v) {}
+    // Another signed integer type of 64 bits or fewer: on a 32-bit ARM target std::int32_t is a
+    // long, neither int nor std::int64_t, which would make Int(std::int32_t) ambiguous.
+    template <class T>
+        requires(std::is_integral_v<T> && std::is_signed_v<T> && !std::is_same_v<T, int> && !std::is_same_v<T, std::int64_t>
+                 && sizeof(T) <= sizeof(std::int64_t))
+    inline constexpr Int(T v) : Int(static_cast<std::int64_t>(v)) {}
+    // long and unsigned long where they are neither int nor std::int64_t (arm-none-eabi, whose
+    // int32_t is a long; Windows): exact, so not ambiguous between the two above.
+    template <class L>
+        requires((std::is_same_v<L, long> || std::is_same_v<L, unsigned long>) && !std::is_same_v<long, std::int64_t>)
+    inline constexpr Int(L v) : v_(static_cast<std::int64_t>(v)) {}
     inline constexpr std::int64_t value() const { return v_; }
     // (the word's interface, for code written once for both: every value is small here)
     static inline Int from_u64(std::uint64_t v) { return static_cast<std::int64_t>(v); }

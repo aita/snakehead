@@ -624,6 +624,23 @@ let any_reads_as (t : ty) =
   | TClass _ -> unboxable t = None
   | _ -> false
 
+(* -- dynamic code (docs/design/microcontroller.md, 9.8) ----------------------------------- *)
+
+(* The modules written as dynamic code (`# snakehead: dynamic`, or a REPL chunk): their
+   unannotated names are Anys (Dynamic.module_), and an Any is used there without narrowing,
+   each use a dynamic operation (Dyn) that only the register VM runs. *)
+let dynamic_mods : (string, unit) Hashtbl.t = Hashtbl.create 4
+
+let dynamic_now () = Hashtbl.length dynamic_mods > 0 && Hashtbl.mem dynamic_mods !cur_mod
+
+(* A field of a typed tuple that dynamic code boxes (the VM's box_as) *)
+let rec dyn_tuple_item (t : ty) =
+  match t with
+  | TTuple ts -> List.for_all dyn_tuple_item ts
+  | TList e -> unboxable e = None
+  | TOptional e -> dyn_tuple_item e
+  | t -> unboxable t = None
+
 (* [e] stored where an Any is expected: boxed. *)
 let to_any loc (e : expr) =
   match (e.e, e.ty) with
@@ -631,10 +648,57 @@ let to_any loc (e : expr) =
   (* an Any narrowed by isinstance, stored as Any again: its box as it is (a bool narrowed to int
      stays a bool, an object keeps its own class) *)
   | Call (Builtin { bk = AnyGet _; _ }, [ y ], _), _ -> y
+  (* a typed list in dynamic code (str.split()'s): a list[Any] of its elements, a copy *)
+  | _, TList t when dynamic_now () && unboxable t = None -> Builtin_facts.call (Dyn "boxlist") TAny loc [ e ]
+  (* a typed tuple in dynamic code: a tuple of Anys, each field boxed (box_as) *)
+  | _, TTuple ts when dynamic_now () && List.for_all dyn_tuple_item ts -> Builtin_facts.call_ AnyBox TAny e.loc [ e ] [ 0 ]
+  (* a function or a generator in dynamic code: an object, as it is *)
+  | _, (TFunc _ | TGen _ | TIter _) when dynamic_now () -> Builtin_facts.call_ AnyBox TAny e.loc [ e ] [ 0 ]
   | _, t -> (
     match unboxable t with
     | Some why -> error loc "%s where Any is expected: %s" (ty_name t) why
     | None -> Builtin_facts.call_ AnyBox TAny e.loc [ e ] [ 0 ])
+
+(* A dynamic operation on [args] (each boxed), of result type [ty]. *)
+let dyn op ty loc (args : expr list) =
+  Builtin_facts.call (Dyn op) ty loc (List.map (fun (a : expr) -> to_any a.loc a) args)
+
+(* The same, its arguments evaluated in [order] (indices into [args]) *)
+let dyn_ordered op ty loc (args : expr list) order =
+  Builtin_facts.call_ (Dyn op) ty loc (List.map (fun (a : expr) -> to_any a.loc a) args) order
+
+(* The dynamic operations' names of Python's operators *)
+let dyn_binop : Syntax.Ast.binop -> string = function
+  | Add -> "add" | Sub -> "sub" | Mult -> "mul" | MatMult -> "matmul" | Div -> "truediv" | Mod -> "mod"
+  | Pow -> "pow" | LShift -> "lshift" | RShift -> "rshift" | BitOr -> "or" | BitXor -> "xor"
+  | BitAnd -> "and" | FloorDiv -> "floordiv"
+
+let dyn_cmpop : Syntax.Ast.cmpop -> string = function
+  | Eq -> "eq" | NotEq -> "ne" | Lt -> "lt" | LtE -> "le" | Gt -> "gt" | GtE -> "ge"
+  | Is -> "is" | IsNot -> "isnot" | In -> "contains" | NotIn -> "notcontains"
+
+(* Whether dynamic code uses one of these values: an Any among them, in a dynamic module *)
+let dyn_any (xs : expr list) = dynamic_now () && List.exists (fun (x : expr) -> x.ty = TAny) xs
+
+(* Whether dynamic code can run an operation on these typed values as Anys (one the types
+   refuse, as CPython's TypeError when it runs): each can be boxed. *)
+let dyn_boxable (xs : expr list) =
+  dynamic_now () && List.for_all (fun (x : expr) -> match x.ty with TList _ | TTuple _ -> dyn_tuple_item x.ty | TFunc _ | TGen _ | TIter _ -> true | t -> unboxable t = None) xs
+
+(* An Any of dynamic code where a [target] is expected: read as one, checked when it runs. *)
+let rec dyn_reads_as (t : ty) =
+  match t with
+  | TInt | TFloat | TBool | TStr | TList TAny | TDict (TStr, TAny) | TNone -> true
+  | TOptional t -> dyn_reads_as t
+  | TList e -> dyn_reads_as e && (match e with TList _ | TDict _ | TOptional _ -> false | _ -> true)   (* a copy *)
+  | TFunc _ | TGen _ | TIter _ -> true   (* its type arguments not checked *)
+  | TClass _ -> unboxable t = None
+  | TTuple ts -> List.for_all dyn_reads_as ts   (* a copy *)
+  | _ -> false
+
+let dyn_to loc ~target (e : expr) =
+  if dyn_reads_as target then Builtin_facts.call (DynTo target) target loc [ e ]
+  else error loc "an Any value of dynamic code where %s is expected: only None, bool, int, float, str, lists of them, dict[str, Any] and objects of classes are converted (narrow it with isinstance)" (ty_name target)
 
 (* The Literal value a constant expression is: an int, str or bool literal, -n, an Enum member,
    or a constant of one of them. *)
@@ -759,6 +823,7 @@ let rec expect_ty (loc : A.loc) ~target (e : expr) =
     (* CPython would keep the object, an int whose arithmetic wraps, where Snakehead keeps an int *)
     error loc "%s %s where an int is expected: write int(x) (CPython would keep the %s, whose arithmetic wraps)"
       (match k with I8 | I16 | I32 | I64 -> "an" | _ -> "a") (fixed_name k) (fixed_name k)
+  | _ when e.ty = TAny && dynamic_now () -> dyn_to loc ~target e
   | _ when e.ty = TAny ->
     error loc "an Any value where %s is expected: narrow it first (isinstance(x, %s)); Any never flows into a typed place unchecked"
       (ty_name target) (match target with TList _ -> "list" | TDict _ -> "dict" | TClass c -> c.cname | t -> ty_name t)

@@ -360,7 +360,11 @@ let rec newest_mtime dir =
 (* The collector the runtime is built on: snakehead::gc (plain C++ on the standard library), part
    of the runtime's tree: its headers are in the runtime's include directory (snakehead/gc/gc.hpp,
    an include directory of every build already) and its source is src/gc/gc.cpp. *)
-let gc_source runtime = Filename.concat runtime (Filename.concat "src" (Filename.concat "gc" "gc.cpp"))
+let gc_source runtime =
+  (* the mini collector (src/gc/mini.cpp, docs/design/microcontroller.md) when the build defines
+     SNAKEHEAD_GC_MINI: `--gc mini`, or SNAKEHEAD_CLANG_FLAGS="-DSNAKEHEAD_GC_MINI" *)
+  let file = if List.mem "-DSNAKEHEAD_GC_MINI" (Toolchain.extra_clang_flags ()) then "mini.cpp" else "gc.cpp" in
+  Filename.concat runtime (Filename.concat "src" (Filename.concat "gc" file))
 
 (* The newest file of the runtime (which holds the collector, and snakehead/class/class.hpp, the
    header on the standard library that host C++ may include on its own): a runtime object older

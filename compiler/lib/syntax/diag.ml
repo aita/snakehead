@@ -104,10 +104,15 @@ let format_warning ~severity (w : warning) =
 (* The checked program's warnings, printed in the order of their files and places, after the
    last run of the checker; those of a tag made an error are printed as errors, the last of them
    raised. [default]: the file of a warning given while no file was set. *)
+(* What a tool shows of a warning, or None to leave it out: the REPL shows only the chunk's, at
+   its own lines. *)
+let warning_view : (warning -> warning option) ref = ref (fun w -> Some w)
+
 let flush_warnings ~default =
   let ws = List.map (fun w -> if w.wfile = "" then { w with wfile = default } else w) !warnings in
   warnings := [];
   let ws = List.filter (fun w -> not (ignored_on w)) ws in
+  let ws = List.filter_map (fun w -> !warning_view w) ws in
   let ws = List.sort (fun a b -> compare (a.wfile, a.wloc.line, a.wloc.col, a.what) (b.wfile, b.wloc.line, b.wloc.col, b.what)) ws in
   (* one warning per cause that does not depend on the site: its first, with the count of the rest *)
   let ws = List.filter_map (fun w ->

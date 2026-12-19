@@ -216,6 +216,14 @@ let as_str_object (h : expr) (c : C.expr) =
 (* An int compared with a float: as a snakehead::Int, which the runtime compares with a
    double exactly (C++ would convert a std::int64_t to double, inexactly past 2^53);
    a small literal converts exactly and stays as it is. *)
+(* a < b in a chain: of two Anys (dynamic code), their dynamic comparison, as the VM's *)
+let chain_cmp op (a : expr) (b : expr) ca cb =
+  if a.ty = TAny && b.ty = TAny then
+    let id = List.assoc (Semantic.Types.dyn_cmpop op) Semantic.Dynamic.ops in
+    C.Call (C.Id "snakehead::dyn::as_bool",
+            [ C.Call (C.Id "snakehead::dyn::eval", [ C.Id (Printf.sprintf "snakehead::dyn::Op(%d)" id); C.Id "\"\""; C.Braced (None, [ ca; cb ]) ]) ])
+  else C.Bin (cmp_text op, ca, cb)
+
 let exact_cmp (x : expr) k (other : expr) (c : C.expr) =
   if x.ty = TInt && other.ty = TFloat && k <> KInt then
     match x.e with
@@ -425,12 +433,33 @@ let field_where (x : expr) =
   | Field (_, c, f) -> C.Id (c_string (Printf.sprintf "field '%s' of '%s'" f.fname c.cname))
   | _ -> C.Id "nullptr"
 
+(* The closures of the module being lowered with the name CPython's errors give them
+   (outer.<locals>.<lambda>), which Decls.lower_module sets *)
+let closure_names : (func * string) list ref = ref []
+
+(* A parameter's default as C++ in a constant context (Decls sets it: Decls.default_text's) *)
+let lower_default : (expr -> string option) ref = ref (fun _ -> None)
+
 (* A value boxed as an Any (snakehead::box): its C++ [c] of int kind [k] *)
 let box_value (x : expr) ((c : C.expr), k) =
   match x.ty with
   | TNone -> C.Call (C.Id "snakehead::Any", [])
   | TInt -> C.Call (C.Id "snakehead::box", [ (if k = KInt then c else C.Call (C.Id "snakehead::Int", [ c ])) ])
   | TStr -> C.Call (C.Id "snakehead::box", [ as_str_object x c ])
+  | TFunc _ ->
+    (* a function value of dynamic code: its name and parameters, for a call by keyword, its
+       defaults, and CPython's errors (Dyn_conv.function_text) *)
+    let name, params = match x.e with
+      | FuncRef f -> (f.name, Some f.fsig.params)
+      | Closure f ->
+        let own = if f.name = "lambda" then "<lambda>" else f.name in
+        ((match List.assq_opt f !closure_names with Some n -> n | None -> own), Some f.fsig.params)
+      | _ -> ("function", None) in
+    let default_of (p : param) = match p.pdefault with
+      | None | Some { e = Local _; _ } -> None
+      | Some d -> !lower_default d in
+    C.Id (Dyn_conv.function_text ~fty:x.ty ~name ~params ~default_of (Cppgen.Emit.expr c))
+  | TIter _ -> C.Call (C.Id "snakehead::dyn::from_iterator", [ c ])
   | TUnion _ ->
     (* the member it holds, boxed (std::monostate is None) *)
     C.Call (C.Id "std::visit", [ C.Id "[](const auto& v) { return snakehead::box(v); }"; c ])
@@ -448,6 +477,8 @@ let builtin_call (e : expr) (b : builtin) (args : expr list) (cargs : C.expr lis
     let fname = match args with { e = Call (Func fn, _, _); _ } :: _ -> fn.name | _ -> internal "%s of no call" n in
     let names = if n = "snakehead::overload_not_none" then [] else [ union_names first_ty ] in
     C.Call (C.Id n, cargs @ [ C.Id (c_string fname); narrow_expected e.ty ] @ names)
+  (* a dynamic loop's iterator is its own (made for the loop): nothing to borrow *)
+  | _, IterOp "borrow" when (match args with [ { e = Call (Builtin { bk = Dyn _; _ }, _, _); _ } ] -> true | _ -> false) -> List.hd cargs
   | CFunc n, _ -> C.Call (C.Id n, cargs)
   | CMethod n, _ -> C.Call (C.Dot (List.hd cargs, n), List.tl cargs)
   (* a union printed: its text is chosen by the member it holds *)
@@ -539,6 +570,46 @@ let builtin_call (e : expr) (b : builtin) (args : expr list) (cargs : C.expr lis
     | _ -> internal "line %d: submit() of no module function (Check rejects it)" e.loc.line)
   | CForm, JobOp op -> C.Call (C.Arrow (List.hd cargs, op), List.tl cargs)
   | CForm, ExecutorNew -> C.Call (C.Id "snakehead::make_executor", cargs)
+  (* dynamic code (docs/design/microcontroller.md 9.8): snakehead::dyn::eval of the operation's
+     number, its name part and the operands boxed; a typed result read back *)
+  | CForm, Dyn spec ->
+    let op, rest = match String.index_opt spec ':' with
+      | Some i -> (String.sub spec 0 i, String.sub spec (i + 1) (String.length spec - i - 1))
+      | None -> (spec, "") in
+    let id = match List.assoc_opt op Semantic.Dynamic.ops with
+      | Some id -> id
+      | None -> failwith (Printf.sprintf "line %d: the dynamic operation %s" e.loc.line op) in
+    let operands = List.map2 (fun (x : expr) ((c, _) as ck) ->
+        match x.ty with
+        | TAny -> c
+        | TList t when t <> TAny -> C.Call (C.Id "snakehead::dyn::box_copy", [ c ])
+        | _ -> box_value x ck) args kargs in
+    let call = C.Call (C.Id "snakehead::dyn::eval",
+                       [ C.Id (Printf.sprintf "snakehead::dyn::Op(%d)" id); C.Id (c_string rest); C.Braced (None, operands) ]) in
+    (match e.ty with
+     | TAny | TNone -> call
+     | TIter TAny when op = "iter" ->
+       (* for x in v: iter(v), walked a step at a time as the VM's (a list read live, a generator
+          lazily) *)
+       C.Call (C.Id "snakehead::dyn::iterate", [ call ])
+     | TBool -> C.Call (C.Id "snakehead::dyn::as_bool", [ call ])
+     | TInt -> C.Call (C.Id "snakehead::dyn::as_int", [ call ])
+     | TFloat -> C.Call (C.Id "snakehead::dyn::as_float", [ call ])
+     | TStr -> C.Call (C.Id "snakehead::dyn::as_str", [ call ])
+     (* a, b = v: the tuple of the targets' values, as the C++ holds it (a std::pair, a std::tuple) *)
+     | TTuple [ TAny; TAny ] -> C.Call (C.Id "snakehead::dyn::as_pair", [ call ])
+     | TTuple ts when List.for_all (fun t -> t = TAny) ts ->
+       let items = List.mapi (fun i _ -> Printf.sprintf "snakehead::dyn::item(t, %d)" i) ts in
+       C.Call (C.Id (Printf.sprintf "[](const snakehead::Any& t) { return %s{%s}; }" (cty e.ty) (String.concat ", " items)), [ call ])
+     | t -> failwith (Printf.sprintf "line %d: dynamic code's %s() giving a %s does not compile to C++ yet (snakehead vm runs it)" e.loc.line op (ty_name t)))
+  | CForm, DynTo t ->
+    let f = match t with
+      | TInt -> "to_int" | TFloat -> "to_float" | TBool -> "to_bool" | TStr -> "to_str"
+      | TList TAny -> "to_list"
+      | TList TInt -> "to_list_int" | TList TFloat -> "to_list_float" | TList TBool -> "to_list_bool" | TList TStr -> "to_list_str"
+      | TDict (TStr, TAny) -> "to_dict"
+      | t -> failwith (Printf.sprintf "line %d: dynamic code's Any used as a %s does not compile to C++ yet (snakehead vm runs it)" e.loc.line (ty_name t)) in
+    (match t with TAny -> List.hd cargs | _ -> C.Call (C.Id ("snakehead::dyn::" ^ f), cargs))
   | CForm, _ -> failwith "builtin_call: a built-in without a form of its own"
 
 (* A call's C++ [ce] where it is used, after the statements [pre]: a host call that can
@@ -654,6 +725,11 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
   | Str s -> ignore text; ([], C.Id (c_string s), KNone)
   | Bytes s -> ([], bytes_literal s, KNone)
   | None_ -> ([], C.Id "nullptr", KNone)
+  (* a local of dynamic code read where it may not be assigned yet: UnboundLocalError then (the
+     read itself placed at line -1, so that it is not checked again) *)
+  | Local v when e.loc.line >= 0 && Hashtbl.mem Semantic.Defassign.maybe_unbound (v.vid, e.loc) ->
+    lexpr_k fx sx (Semantic.Builtin_facts.call (Dyn "builtin:bound") TAny e.loc
+                     [ { e with loc = { e.loc with line = -1 } }; { e = Str v.vname; ty = TStr; loc = e.loc } ])
   | Local v when narrowed_class v.vty e.ty <> None ->
     (* narrowed to a subclass by isinstance() or `type(x) is C`, which tested it: a static_cast *)
     let d = Option.get (narrowed_class v.vty e.ty) in
@@ -919,6 +995,9 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
   | Not a ->
     let pre, x = lexpr fx sx a in
     (pre, C.Un ("!", x), KNone)
+  (* a pair of a chain of dynamic code (a < b < c of Anys): its dynamic comparison, as the VM's *)
+  | Compare (op, ({ ty = TAny; _ } as a), ({ ty = TAny; _ } as b)) ->
+    lexpr_k fx sx (Semantic.Builtin_facts.call (Dyn (Semantic.Types.dyn_cmpop op)) TBool e.loc [ a; b ])
   | Compare ((Lt | LtE | Gt | GtE) as op, ({ ty = TClass c; _ } as a), b) when c.dataclass ->
     (* the order methods: lt_, le_, gt_, ge_ of @dataclass(order=True), or a NamedTuple's tuple
        order next to it (Structural.nt_order_methods) *)
@@ -1016,7 +1095,7 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
             (C.Id t, pre @ [ C.s (C.Decl (temp_ty x kx, t, C.Eq cx)) ])
           end else (cx, pre) in
         let prev_c' = match (prev_h.e, x.e) with Str _, Str _ -> as_str_object prev_h prev_c | _ -> prev_c in
-        let cmp = C.Bin (cmp_text op, exact_cmp prev_h prev_k x prev_c', exact_cmp x kx prev_h cx) in
+        let cmp = chain_cmp op prev_h x (exact_cmp prev_h prev_k x prev_c') (exact_cmp x kx prev_h cx) in
         let tail = steps x kx cx rest' ops' in
         pre @ [ C.s (C.ExprS (C.Bin ("=", C.Id r, cmp))) ] @ (if tail = [] then [] else [ C.s (C.If (C.Id r, tail, [])) ])
     in
@@ -1049,7 +1128,7 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
         (* two str literals would be compared as pointers: one as a snakehead::str, as in Compare *)
         let prev_c' = match (prev_h.e, x.e) with Str _, Str _ -> as_str_object prev_h prev_c | _ -> prev_c in
         go x kx cx rest' ops' (acc_pre @ pre)
-          (C.Bin (cmp_text op, exact_cmp prev_h prev_k x prev_c', exact_cmp x kx prev_h cx) :: conds)
+          (chain_cmp op prev_h x (exact_cmp prev_h prev_k x prev_c') (exact_cmp x kx prev_h cx) :: conds)
     in
     let pre, conds = go h first_k first (List.tl xs) ops first_pre [] in
     (pre, List.fold_left (fun acc c -> C.Bin ("&&", acc, c)) (List.hd conds) (List.tl conds), KNone)

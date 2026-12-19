@@ -7,6 +7,11 @@ class Node:
         self.n = n
 
 
+def fill(into: list[Node], n: int) -> None:
+    for j in range(n):
+        into.append(Node(j))
+
+
 def main() -> None:
     a = Node(1)
     b = a
@@ -27,6 +32,24 @@ def main() -> None:
     except ValueError as e:
         err = e
     print(id(err) == id(err))
+    # ids taken of objects only a list holds, then what lies below them dropped and much
+    # allocated: each keeps its id (the mini collector's compaction would slide them down, but
+    # leaves an object whose id was taken where it is)
+    below: list[Node] = []
+    fill(below, 300)
+    keep: list[Node] = []
+    fill(keep, 50)
+    ids = [id(x) for x in keep]
+    below.clear()
+    total = 0
+    for i in range(300):
+        junk = [Node(j) for j in range(i % 40)]
+        total += len(junk)
+    same = True
+    for k in range(len(keep)):
+        if id(keep[k]) != ids[k]:
+            same = False
+    print(same, total, len(set(ids)), len(below))
 
 
 main()

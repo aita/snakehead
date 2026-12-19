@@ -8,6 +8,7 @@
 #include "bigint.hpp"
 #include "core.hpp"
 #include "dict.hpp"
+#include "dynamic.hpp"
 #include "ffi.hpp"
 #include "jobs.hpp"
 #include "list.hpp"

@@ -5,7 +5,7 @@ $init: may raise ValueError; noalloc
 nan: may raise ValueError; noalloc
 main: may raise ValueError, OverflowError; may allocate: line 19 allocates a list
 $init: may raise ValueError; noalloc
-$start: may raise ValueError, OverflowError; may allocate: line 17 calls main, which allocates a list (line 19)
+$start: may raise ValueError, OverflowError; may allocate: line 38 calls main, which allocates a list (line 19)
 lambda (line 20): noraise; noalloc
 lambda (line 25): noraise; noalloc
 lambda (line 25): noraise; noalloc

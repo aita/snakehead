@@ -22,6 +22,8 @@ module;
 #include <cstdlib>
 #include <bit>
 #include <cstring>
+#include <functional>
+#include <initializer_list>
 #include <limits>
 #include <map>
 #include <memory>
@@ -76,6 +78,7 @@ module;
 #include "snakehead/gc/gc.hpp"
 #include "../include/snakehead/host.h"   // the C entries core.cpp defines
 #include "snakehead/gc/ref.hpp"
+#include "snakehead/os.hpp"   // the runtime's mutex (text.cpp, report.cpp)
 
 module snakehead;
 
@@ -84,6 +87,7 @@ module snakehead;
 #include "../src/builtins.cpp"
 #include "../src/bytes.cpp"
 #include "../src/core.cpp"
+#include "../src/dynamic.cpp"
 #include "../src/errors.cpp"
 #include "../src/interrupt.cpp"
 #include "../src/math.cpp"

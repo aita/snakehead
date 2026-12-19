@@ -124,7 +124,7 @@ void snk_h_start()
     ::snk::bytearray_alias_grow::snk_h_init();
     SNK_CHECK(17);
     ::snk::bytearray_alias_grow::main();
-    SNK_CHECK(17);
+    SNK_CHECK(30);
 }
 
 }  // namespace snk::bytearray_alias_grow
