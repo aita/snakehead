@@ -1085,11 +1085,8 @@ bool hash_of(const Any& a, std::int64_t* out, const char** bad)
             return false;
         }
     }
-    // object.__hash__: the address rotated right by 4 bits (the object pinned: it never moves)
-    snakehead::gc::pin(a.object());
-    std::uint64_t y = static_cast<std::uint64_t>(reinterpret_cast<std::uintptr_t>(a.object()));
-    y = (y >> 4) | (y << (8 * sizeof(void*) - 4));
-    *out = hash_fix(static_cast<std::int64_t>(y));
+    // object.__hash__: from the object's identity number, which a compaction keeps (builtins.hpp)
+    *out = hash_fix(snakehead::identity_hash(a.object()));
     return true;
 }
 

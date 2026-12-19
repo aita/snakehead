@@ -112,8 +112,8 @@ pointer, and `find_block` already maps it to its block.
 
 The pins cost no memory. A block is at least two granules, and the bitmaps' bits are read only at
 a block's start, so the bits of its second granule are spare. The mark bitmap's spare bit is the
-pin of this collection, and the sweep clears it. The shifted bitmap's spare bit is the pin for
-life (`gc::pin`, section 4.4), cleared when the block dies.
+pin of this collection, and the sweep clears it. Nothing is pinned for life: an object asked its
+identity keeps its number in a table whose key the compaction forwards (section 4.4).
 
 ### 3.2 Sliding, in place
 
@@ -268,17 +268,30 @@ traced, as before under the precise collector.
 
 ### 4.4 Identity
 
-`id(x)` is the object's address (`builtins.hpp`, `id_of`). The VM's `object.__hash__` is the
-address rotated right by 4 bits (`dynamic.inc`, `hash_of`). An object that moves would change
-both, and break a dict or set holding it.
+`id(x)` and the dynamic code's `object.__hash__` (`dynamic.cpp` and the VM's `dynamic.inc`,
+`hash_of`) must stay the same while an object lives, and a moved object has a new address. So
+neither is the address: both are `gc::identity(o)`, a number the collector gives at the first
+ask (`builtins.hpp`, `identity_of`, `id_number`, `identity_hash`).
 
-- The C++ path has no identity hashing in typed code: a class is hashable only through a
-  `__hash__` (`Semantic.Types.hashable`).
-- The fix: whatever reads an object's address for its identity calls `gc::pin(o)`. That sets a
-  permanent pin bit (the shifted bitmap's spare bit, section 3.1), cleared when the object dies.
-  Few objects are ever asked their `id`, so few are pinned this way. Done in stage 3: `id()`
-  (`builtins.hpp`, `bytes.hpp`) and `object.__hash__` on both paths (`dynamic.cpp`,
-  `dynamic.inc`). The other collectors' `pin` does nothing.
+- **The table.** The mini collector keeps the numbers in `ids` (`mini.cpp`): entries of the
+  object's address, complemented as the collector's other tables are (a plain address in the C
+  heap would pin the object for the conservative scan), and its number. The entries are sorted by
+  key, so a lookup is a binary search. A new entry is inserted into the array: few objects are
+  asked their identity, and each only once.
+- **What a collection does to it.** After the mark, the entries of the unreached objects are
+  dropped. The compaction's update phase rewrites each key through `forward`. A slide keeps the
+  blocks in address order, so the table stays sorted, and neither step allocates.
+- **The numbers.** Odd, `2n + 1`, under the collector's lock. Memory outside the arena (an object
+  in its function's frame, which never moves) gives its address, which is even, so the two never
+  meet. `object.__hash__` is a number's half (consecutive numbers fill a table's slots), or an
+  address rotated right by 4 bits, as CPython rotates its id.
+- **Why not pin.** A pin for life, which the first version of stage 3 set for every object asked
+  its `id` or its hash, keeps the object where it is until it dies. The VM hashes every object it
+  uses as a dict key or a set element, and each such pin is a hole the compaction cannot close.
+- The default collector (`gc.cpp`) never moves an object, but it gives the same numbers, from a
+  table of each heap that only the heap's thread uses (no lock; the numbers in blocks of 4096
+  from a process counter, one atomic add per block). Its mark's end drops the dead entries,
+  `adopt_heap` takes a job heap's, and eager freeing (`release`) drops a freed cell's.
 
 ### 4.5 The VM's untyped Words
 
@@ -412,7 +425,7 @@ register file is 4 KiB.
 2. **Precise heap traces.** Done: `Tracer::edge`, the runtime's traces moved to it, `HeapVec`'s
    derived pointer, and the sort's scratch object (sections 4.1 to 4.3). Measured again (section
    2): the C++ path's slot and value pins are zero.
-3. **Compaction on the C++ path.** Done: sections 3.2 to 3.5, `gc::pin` for `id()`, the moving
+3. **Compaction on the C++ path.** Done: sections 3.2 to 3.5, identity numbers for `id()` (section 4.4), the moving
    stress mode (`SNAKEHEAD_GC_MINI_MOVE=1`), the corpus with it, and churn's threshold on QEMU
    (section 6.1).
 4. **The VM's precise traces.** Done for script-class objects, lists, dicts, tuples and the
@@ -455,8 +468,10 @@ otherwise; churn in 124 KiB on QEMU compacts rarely. The RP2040's figure is stag
 - The VM's suites and its corpus (`tests/vm_test.py --corpus`) the same way: all pass. The VM's
   own objects are pinned by their Words, but the runtime's objects it uses move.
 - `tests/cases/id_identity.py` takes the ids of objects only a list holds, frees what lies below
-  them, and allocates more: with `SNAKEHEAD_GC_MINI_MOVE=1` it fails if `gc::pin` is removed.
-- The runtime's suites under the precise collector, where `edge` is `mark` and `pin` does nothing.
+  them, and allocates more: with `SNAKEHEAD_GC_MINI_MOVE=1` it fails if the ids were addresses.
+  `runtime/tests/gc_mini/test_identity.cpp` asks objects their numbers, sees them moved by a
+  compaction with the same numbers, and fails if the update phase does not forward the table.
+- The runtime's suites under the precise collector, where `edge` is `mark`.
 
 **What the dev build shows.** `vm_dynamic_sets` (the corpus's build of `tests/vm/cases/dynamic_sets.py`)
 still needs more than 256 KiB in the dev build: its `fuzz()` has a 53 KB frame at `-O0`, whose
