@@ -659,6 +659,8 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/id_identity.py::main:d": PARTIAL_TYPES,
     "tests/cases/id_identity.py::main:below": PARTIAL_TYPES,
     "tests/cases/id_identity.py::main:keep": PARTIAL_TYPES,
+    "tests/cases/id_numbers.py::main:d": PARTIAL_TYPES,
+    "tests/cases/id_numbers.py::main:s": PARTIAL_TYPES,
     "tests/cases/dynamic_cpp_functions.py::evens": DYNAMIC_MODULE,
     "tests/cases/std_itertools_inline.py::add": FUNCTION_VALUE_ONLY,
     "tests/cases/std_itertools_inline.py::label": FUNCTION_VALUE_ONLY,
