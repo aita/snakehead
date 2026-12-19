@@ -33,9 +33,10 @@ snakehead::Int mix(snakehead::Int h, snakehead::str s)
         // L16: h = (h * 131 + ord(ch)) % MODULUS
         snakehead::Int tmp_1 = snakehead::ord(ch);
         SNK_CHECK(16);
-        h = snakehead::own::add<1>(h * 131, tmp_1) % MODULUS;
+        h = snakehead::own::mod<1>(snakehead::own::add<1>(h * 131, tmp_1), snakehead::Int(MODULUS));
     }
-    return snakehead::own::add<1>(h * 131, snakehead::Int(1)) % MODULUS;
+    return snakehead::own::mod<1>(snakehead::own::add<1>(h * 131, snakehead::Int(1)),
+                                  snakehead::Int(MODULUS));
 }
 
 // L20: def flags(s: str) -> int:
@@ -94,7 +95,8 @@ snakehead::Int block(snakehead::Int start, snakehead::Int stop)
                 // L40: h = (h * 8191 + flags(s)) % MODULUS
                 snakehead::Int flags_1 = ::snk::unicode::flags(s);
                 SNK_CHECK(40);
-                h = snakehead::own::add<1>(h * 8191, flags_1) % MODULUS;
+                h = snakehead::own::mod<1>(snakehead::own::add<1>(h * 8191, flags_1),
+                                           snakehead::Int(MODULUS));
             }
         }
     }

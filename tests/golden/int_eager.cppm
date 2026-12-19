@@ -36,7 +36,7 @@ struct Manager : snakehead::Object {
 
 inline snakehead::Int BIG{};
 
-// L151: def gen(k: int) -> Iterator[int]:
+// L228: def gen(k: int) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct gen final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
@@ -114,7 +114,31 @@ snakehead::list<snakehead::Int> shrinking(snakehead::Int k);
 // L141: def inplace(n: int) -> int:
 snakehead::Int inplace(snakehead::Int n);
 
-// L158: def main() -> None:
+// L151: def fib(n: int) -> int:
+snakehead::Int fib(snakehead::Int n);
+
+// L162: def moved_then_read(k: int, flag: bool) -> int:
+snakehead::Int moved_then_read(snakehead::Int k, bool flag);
+
+// L171: def moved_in_loop(n: int) -> int:
+snakehead::Int moved_in_loop(snakehead::Int n);
+
+// L182: def moved_then_break(n: int) -> int:
+snakehead::Int moved_then_break(snakehead::Int n);
+
+// L194: def declared_in_loop(n: int) -> int:
+snakehead::Int declared_in_loop(snakehead::Int n);
+
+// L203: def divided(k: int) -> int:
+snakehead::Int divided(snakehead::Int k);
+
+// L210: def divided_by_zero(k: int) -> str:
+snakehead::str divided_by_zero(snakehead::Int k);
+
+// L218: def large(n: int) -> int:
+snakehead::Int large(snakehead::Int n);
+
+// L235: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.

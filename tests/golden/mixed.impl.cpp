@@ -274,7 +274,7 @@ void main()
     for (snakehead::Int x : snakehead::list<snakehead::Int>{-7, -1, 0, 1, 7}) {
         SNK_SAFEPOINT(81);
         snakehead::print(snakehead::floordiv(x, snakehead::Int(2)), x % 3,
-                         snakehead::floordiv(-x, snakehead::Int(3)), x % -4);
+                         snakehead::own::floordiv<1>(-x, snakehead::Int(3)), x % -4);
     }
     snakehead::Int v;
     ::snk::mixed::evens* evens_1 = snakehead::make<::snk::mixed::evens>(7);

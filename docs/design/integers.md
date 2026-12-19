@@ -59,7 +59,7 @@ The choices, one line each:
 | 4 | `list[int]`, `dict[int, V]` | They store the word; their trace tests each element's tag (0.26 to 0.42 ns each natively). A host's API keeps fixed-width integers (option (a)), for a reason that does not expire |
 | 5 | Conversions | I1's library behind the slow paths: CPython's hash, the 4300 digits counted exactly, correctly rounded `float()` and `/`; the texts are in a table. `+`, `-`, `*` and the bit operations cannot raise an exception |
 | 6 | The host boundary | Converted at the call, after the arguments are evaluated: `OverflowError`, pending. The width comes from the stub; which text is open point 9 |
-| 7 | Eager freeing | **Built, on by default.** Three reviewed versions of a rule each failed; the built rule narrows until the examples they failed on hold (an owned temporary is an int operation's result used as an operand of `+ - * & \| ^` or `-`; an exclusive local's old value is given back at its next assignment, never at a `return`, and a returned local needs a function with no `finally` and no `with`), builds `v = v op e` in `v`'s cell where it fits, and the loop that grew 510 MB stays at 13 MB, as CPython's does. A heap shared by threads, if the collector plan brings one, changes `release` only (point 20) |
+| 7 | Eager freeing | **Built, on by default.** Three reviewed versions of a rule each failed; the built rule narrows until the examples they failed on hold (an owned temporary is an int operation's result used as an operand of `+ - * & \| ^`, `-`, `//` or `%`; an exclusive local's old value is given back at its next assignment, never at a `return`, and a returned local needs a function with no `finally` and no `with`; `v = w` moves `w`'s value where `w` is not read again; a local a loop's body declares is declared before the loop), builds `v = v op e` in `v`'s cell where it fits, gives back large objects too, and the loop that grew 510 MB stays at 13 MB, as CPython's does; five programs that grew to 48-627 MB stay at 12 MB. A heap shared by threads, if the collector plan brings one, changes `release` only (point 20) |
 | 8 | The cost with no range | Against today's code with its comparisons repaired: programs with no integer work in their loops, under 8% (the spread); code whose hot statements are arithmetic on plain `int`s, +37% to +65% natively (`ints`, with the `range()` loop of section 8 as designed) and +33% to +58% (a game-shaped loop: 2.1 to 3.5 ns more per object per frame natively) |
 
 ## What was measured
@@ -900,11 +900,13 @@ holes and the review's measurement follow the rule, since the rule is shaped by 
 - **An owned temporary**: the result of an int operation (`+ - * // % ** << >> & | ^` or
   unary `-`; none keeps an operand or returns an operand's own cell: `bigint.cpp`'s functions
   all end in `make` or a small word, and `int.hpp`'s fast paths return small words only),
-  standing directly as an operand of `+ - * & | ^` or unary `-` (the operations that cannot
-  raise). That operation is `snakehead::own::add<M>(a, b)` (and `sub`, `mul`, `and_`, `or_`,
-  `xor_`, `neg`), M naming the owned operands; it gives them back once its result is made. A
-  comparison, an index key, a call's argument, `divmod` and an operation that can raise own
-  nothing (its operands are the collector's).
+  standing directly as an operand of `+ - * & | ^`, unary `-`, `//` or `%`. That operation is
+  `snakehead::own::add<M>(a, b)` (and `sub`, `mul`, `and_`, `or_`, `xor_`, `neg`, and
+  `floordiv` and `mod` in both the form that can raise and the value form), M naming the owned
+  operands; it gives them back once its result is made, and `//` and `%` where they raised
+  too (nothing reads a temporary again, and the result is then untouched). A comparison, an
+  index key, a call's argument, `divmod`, `**` and the shifts own nothing (their operands are
+  the collector's).
 - **The old value of an exclusive local**, given back where the local is assigned again,
   after the new value is stored (`snakehead::replace(v, x)`; `v = v op x` and `v op= x` with
   `op` one of `+ - * & | ^` are `v = own::op<1 or 3>(v, x)`; `v //= x`, `%=`, `**=`, `<<=`
@@ -913,10 +915,28 @@ holes and the review's measurement follow the rule, since the rule is shaped by 
   ordinary function (not a generator, not read by a closure, not boxed, not a parameter or a
   module variable, not a `range()` counter), every definition is `=` of an owned
   temporary's kind of expression or of a literal (a small word, or a constant outside the
-  heap, which `release` leaves alone), or `v op= x` of an int operation, and every read is an
-  operand of an int operation (or of `/`, or of one whose result is a float), of a
-  comparison or of a truth test (an `if` or `while` condition), or `return v` in a function
-  with no `finally` and no `with`.
+  heap, which `release` leaves alone), `v op= x` of an int operation, or a move from an
+  exclusive local (below), and every read is an operand of an int operation (or of `/`, or of
+  one whose result is a float), of a comparison or of a truth test (an `if` or `while`
+  condition), the source of a move, or `return v` in a function with no `finally` and no
+  `with`.
+
+**Moves.** `v = w`, where no path reads `w` again before `w` is assigned anew, moves `w`'s
+value into `v`: the assignment, then `w = snakehead::Int()`, the small word 0, so that `w`'s
+next assignment gives back nothing. The value is then `v`'s alone, as if an operation had made
+it, so `v` may be exclusive where `w` is (fixed point: a target whose source is not exclusive
+is not). Whether `w` is read again is a liveness pass over the function's structured
+statements (`Eager.liveness`: backwards through each block, loops to a fixed point, `break`
+and `continue` to the loop's exit and head); a function with a `try` or a `with` has no moves,
+since a handler or a clean-up could read `w` after the move, where it is 0. So
+`t = a + b; a = b; b = t`, the loop of Fibonacci numbers, gives back every old value.
+
+**Declared in a loop.** An exclusive local that an assignment in a loop's body declares (it is
+used only after that assignment, in each round) is declared before the innermost loop instead
+(`Eager.hoist`, `Cpp_shape.Before`), so that each round's assignment is `replace` and gives
+back the last round's value; a C++ declaration in the body would make a fresh variable each
+round and drop the earlier value untouched. Its value after the loop stays until the function
+ends.
 
 **Building in place.** Where the first operand of `own::add`, `sub` or `mul` is owned and
 big, the result is written into its cell when the cell has the capacity and is of the current
@@ -929,9 +949,12 @@ Nothing is given back at a `return`, nor where the local is declared (a fresh C+
 holds nothing), nor for a value whose word is the result's own (`drop(old, now)` compares the
 words). `release` gives a small cell (256 bytes or less) of the current heap back to its size
 class's free list, its bits in the page cleared and the pacing count lowered (never below
-what the last step or the last mark's end recorded); a large object, a promoted page, a cell
-of another heap or of none, and every cell while a mark or a sweep is under way, are left to
-the collector. The caller's whole promise is that nothing reads the object again; giving back
+what the last step or the last mark's end recorded); a large object's cell goes straight back
+to the blocks (a medium cell, up to 15,984 bytes, to its class's free list, which the next
+large object of that class takes; a run's pages to the range), out of the large-object table,
+and not to the spares, which only a sweep trims: a program that never collects (8.1) would
+keep every one past their cap. A promoted page, a cell of another heap or of none, and every
+cell while a mark or a sweep is under way, are left to the collector. The caller's whole promise is that nothing reads the object again; giving back
 is never needed for correctness.
 
 **The holes of the earlier versions, closed by narrowing:**
@@ -957,10 +980,9 @@ digits into the receiving heap: before this, a job's big result pointed into the
 heap, which `int_eager_jobs.py` found). With the collector as it is, the rule is complete.
 
 **What it does not free** (each the collector's, which is correct): a local that is printed,
-passed to a function, stored or indexed with; an operand of an operation that can raise (`//`,
-`%`, `**`, the shifts) when it is a temporary; the value of a local declared inside a loop
-when the next iteration declares it again; anything in a generator; a big integer over 256
-bytes (about 1,900 digits: a large object); anything during a mark or a sweep.
+passed to a function, stored or indexed with; a temporary operand of `**` or a shift; a value
+copied between locals where the source is read again, or in a function with a `try` or a
+`with`; anything in a generator; anything during a mark or a sweep.
 
 **What was measured** (release profile, clang 18, on a shared machine; peak resident memory of
 the whole process, and processor time, least and median of seven runs; the loop of 4 million
@@ -978,6 +1000,24 @@ heap does not grow inside the call, where the collector cannot run (8.1's differ
 is a quarter faster than leaving them to the collector. (CPython's lead is its arithmetic, not
 its memory.) The prototype without building in place measured 13.0 MB, and 0.88 / 1.15 s
 against 1.10 / 1.23 s on a busier machine.
+
+Five programs of big-integer arithmetic, before and after the moves, the declarations hoisted
+out of loops, `//` and `%` of owned operands, large objects given back, and sums, differences
+and `&` with a small int computed without a `std::vector` (release profile, clang 18, Linux
+x86-64; least of three runs, peak resident memory of the process):
+
+| | before | after | CPython 3.14 |
+|---|---|---|---|
+| `3000!` twenty times (`r *= i`) | 0.050 s, 48 MB | 0.029 s, 12 MB | 0.037 s, 12 MB |
+| Fibonacci to 20,000, thirty times (`t = a + b; a = b; b = t`) | 0.420 s, 627 MB | 0.162 s, 12 MB | 0.144 s, 12 MB |
+| 2,000 digits of pi (the spigot: `*`, `+`, `//` on growing integers) | 0.198 s, 196 MB | 0.116 s, 12 MB | 0.117 s, 12 MB |
+| `y = x + i; total += y & 255`, `x` of 71 bits, 3 million times | 0.275 s, 97 MB | 0.069 s, 12 MB | 0.127 s, 12 MB |
+| `len(str(7 ** n))`, 200 times | 0.025 s, 12 MB | 0.021 s, 12 MB | 0.027 s, 12 MB |
+
+Before, the time of the first four was mostly the kernel's (page faults of a heap that grew
+by every value, since a program that does not return to depth 0 never collects); counted in
+instructions (callgrind), Fibonacci's arithmetic was CPython's within 2%. What is left of the
+difference in Fibonacci is the copy of each sum from its buffer into its cell.
 
 **What depends on the collector plan** (point 20): if a heap stops being one thread's (a
 concurrent marker, mutators sharing a heap), `release`'s test of `marking` and its unlocked
@@ -1056,9 +1096,8 @@ big-integer arithmetic was not measured (the prototype's arithmetic hides it).
 
 **The collector's entry as the review prototyped it** (in a copy of `gc.cpp`): `void
 release(void *cell, std::size_t bytes) noexcept`, which also freed large objects. The one
-built is `void release(const void *p) noexcept`: the object's size is its cell's, so no size
-is passed, and large objects are left to the collector (a big integer of more than about 1,900
-digits; the large-object table and its spares are the collector plan's to change).
+built is `void release(const void *p) noexcept`: the object's size is its cell's (or the
+large-object table's), so no size is passed; it frees large objects too, into the blocks.
 
 **What follows for the tasks.** I4 (the compiler's rule: `eager.ml` and the lowering) and I5
 (`release`) are built; I1's functions take no `own` argument (the helpers in `int.hpp` wrap
@@ -1243,9 +1282,10 @@ point 18 leaves it open.
   `to_i128` (they wait for C9b's `snakehead::i128`), `own` (section 7), interrupt checks
   inside long operations (CPython's SIGCHECK), CPython's sub-quadratic decimal conversion
   (the 4300 digits bound it) and its windowed `pow`; the string syntax (sign, prefix,
-  underscores, spaces) stays the callers' (`str.cpp`), which hand `from_digits` the digits. Its
-  speed is not measured yet: a result is computed into a `std::vector` and then copied into
-  its `Big`.
+  underscores, spaces) stays the callers' (`str.cpp`), which hand `from_digits` the digits. A
+  result is computed into a `std::vector` and then copied into its `Big`, except a sum or a
+  difference of operands under 64 digits (a buffer on the stack) and `&` of a big int with a
+  small one not negative (its low bits); measured in section 7 on five programs.
 - **I2** (`ranges.ml`, `snakehead check --ranges`, `compiler/bin/main.ml` for the flag; after I3): section
   2 as written, with exact bounds. The prototype's `ranges.ml` is its starting point; what it
   lacks: exact integers (it uses doubles), 2.7's "held as a machine integer", the conversion
@@ -1439,13 +1479,12 @@ for every width (point 9); a host class's virtual method passes its arguments as
 
 ## Not measured, not verified
 
-- **A real big-integer library.** The prototype's slow paths (`int_big.cpp`) do `+`, `-`, `*`,
-  comparison and decimal text only, through `std::vector`, 180 to 450 ns an operation. No
-  figure here says what arithmetic on big integers will cost; I1 measures it.
-- **Eager freeing** (section 7): measured on one loop (peak memory and time, release
-  profile); not on WebAssembly, not with several heaps, and not what giving back does to a
-  program whose big integers are mostly large objects (over 256 bytes), which it leaves to
-  the collector.
+- **Big-integer arithmetic** (I1, built): measured on five programs (section 7), against
+  CPython, natively with clang 18 on Linux only; not on WebAssembly, not with MSVC, not on
+  numbers past a few thousand digits (where CPython's Karatsuba and its sub-quadratic decimal
+  conversion matter; I1 has the first, not the second).
+- **Eager freeing** (section 7): measured on those programs and on one loop (peak memory and
+  time, release profile); not on WebAssembly and not with several heaps.
 - **The `range()` loop of section 8**: its fast path as designed was measured in one session
   on a busy machine; the cold function for a big bound does not exist, and the prototype
   stops there. In a generator's frame, with a closure's cell: not built.
@@ -1469,14 +1508,14 @@ for every width (point 9); a host class's virtual method passes its arguments as
 - **Toolchains:** Windows 11 on x64 and WSL2 on the same machine; node for WebAssembly. No
   arm64, no Android, no browser, no MSVC for arm64 (section 3's `__mulh` form is unbuilt). The
   MSVC builds are without `/GL`, as the driver builds.
-- **The collector's entry** was exercised by the micro program only: given back outside a
-  mark and a sweep. "Does nothing during a mark" and "works during the lazy sweep" are read
-  from `gc.cpp`, not tested.
+- **The collector's entry** is tested by `tests/runtime/int_release.cpp`: given back outside a
+  mark and a sweep, a small cell and a large object's (a medium cell and a run), and nothing
+  given back during a mark. "Works during the lazy sweep" is read from `gc.cpp`, not tested
+  (it gives back nothing then).
 - **No game script exists to measure.** `game.py` is this note's guess at one (60 lines).
 - **CPython's own limits for integers too big to exist** (`1 << 2**70` is `OverflowError: too
   many digits in integer`; where that turns into `MemoryError`) were probed at one point
   only. I1 probes the boundary.
 - **Whether `n: int = flag`, a bool assigned to an `int`, prints `True` today** (it must
   after C9a, by the bool tag): not run.
-- No test suite was run: the change is documentation only. CI: not run (the runner is
-  offline).
+- CI: not run (the runner is offline); the suites were run by hand.
