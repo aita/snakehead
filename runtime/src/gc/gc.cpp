@@ -950,6 +950,11 @@ void release_large(Heap &h, const void *p) noexcept
     const Cell c = cell_of(cell);
     if ((c.page->alloc[c.word()] & c.bit()) == 0) [[unlikely]]
         return;
+    /* its identity number goes with it, as a small cell's (release) */
+    if (!r.ids.empty()) [[unlikely]] {
+        r.ids.erase(reinterpret_cast<std::uintptr_t>(cell));
+        r.ids.erase(reinterpret_cast<std::uintptr_t>(cell) + header_after_vtable);
+    }
     c.page->alloc[c.word()] &= ~c.bit();
     c.page->mark[c.word()] &= ~c.bit();
     r.larges.erase(it);
