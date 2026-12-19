@@ -3,8 +3,9 @@
  * Identity numbers (gc.hpp, identity(); Snakehead's id()): the same for an
  * object's life, across collections; different for objects alive together, on
  * one heap and on heaps of several threads; not handed on to an object made in
- * a dead one's cell; kept when a heap is adopted. Memory outside every heap
- * (an object in a function's frame) gives its address, which no number meets.
+ * a dead one's cell, nor in a released one's (small or large); kept when a heap
+ * is adopted. Memory outside every heap (an object in a function's frame) gives
+ * its address, which no number meets.
  *
  * The worker threads never CHECK (the runner's report is not shared between
  * threads): each returns what it saw, and the main thread checks it.
@@ -49,6 +50,30 @@ Cell *make_cell() noexcept
     Cell *c = ::new (p) Cell();
     snakehead::gc::set_constructing(outer);
     return c;
+}
+
+/* A large object (over small_max bytes: a medium cell of its own). */
+struct Wide : Object {
+    static const Type info;
+    unsigned char bytes[1000] = {};
+};
+
+const Type Wide::info{sizeof(Wide), nullptr};
+
+Wide *make_wide() noexcept
+{
+    void *p = nullptr;
+    if (snakehead::gc::allocate(sizeof(Wide), &p) != Status::ok)
+        return nullptr;
+    const Type *type = &Wide::info;
+    std::memcpy(p, &type, sizeof type);
+    if (snakehead::gc::adopt(p, static_cast<Object *>(p)) != Status::ok)
+        return nullptr;
+    const Type *outer = snakehead::gc::constructing();
+    snakehead::gc::set_constructing(type);
+    Wide *w = ::new (p) Wide();
+    snakehead::gc::set_constructing(outer);
+    return w;
 }
 
 /* The objects a test keeps, traced by a root tracer. */
@@ -130,6 +155,28 @@ TEST(gc_identity_of_a_dead_object_is_not_its_cells_next)
     if (again != nullptr)
         CHECK(id_of(again) != first);
     snakehead::gc::remove_root_tracer(&trace_kept, &kept);
+}
+
+TEST(gc_identity_of_a_released_object_is_not_its_cells_next)
+{
+    /* release() gives a cell back at once (eager freeing): a small one to its class, a large
+     * one's to its medium class; the next object made there is not given the number */
+    Heap h;
+    Heap::Scope scope(h);
+    Cell *c = make_cell();
+    CHECK(c != nullptr);
+    const std::uint64_t small_first = id_of(c);
+    snakehead::gc::release(c);
+    Cell *c2 = make_cell();
+    CHECK(static_cast<void *>(c2) == static_cast<void *>(c));
+    CHECK(id_of(c2) != small_first);
+    Wide *w = make_wide();
+    CHECK(w != nullptr);
+    const std::uint64_t large_first = id_of(w);
+    snakehead::gc::release(w);
+    Wide *w2 = make_wide();
+    CHECK(static_cast<void *>(w2) == static_cast<void *>(w));
+    CHECK(id_of(w2) != large_first);
 }
 
 TEST(gc_identity_outside_every_heap_is_the_address)
