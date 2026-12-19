@@ -46,6 +46,13 @@ every heap class
   out-of-memory status is the fatal error "out of memory" (SPEC.md 4.3, M1); a finalizer's allocation, a header out of place
   and a mark test mode found incomplete stop the program, as before); `Handle<T>` is a
   `snakehead::gc::Root`; the pending exception is a root tracer of the runtime's.
+- `id()` is `snakehead::gc::identity`: a number given at the first ask and kept in a table of
+  the object's heap, keyed by its address, not the address itself, so that a collector that moves
+  objects keeps it (it rewrites the entry's key). The table is the heap's own, used by its thread
+  with no lock; the numbers come from a counter of the process, one atomic add per block of 4096;
+  a mark's end drops the entries of what it did not reach (before the sweep frees it), and
+  `adopt_heap` takes a job heap's entries. An object in its function's frame, outside every heap,
+  gives its address: even, where a number is odd.
 - Script depth is the collector's unrooted frames (`snakehead::gc::unrooted_frames()`): host entries
   count them, and a fault's unwind puts the count back.
 - The debug checks of the collector's inline code (`SNAKEHEAD_GC_DEBUG`) are on with `SNAKEHEAD_DEBUG`.

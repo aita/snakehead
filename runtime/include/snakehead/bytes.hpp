@@ -687,11 +687,14 @@ Int hash_bytes(const bytes& b);
 std::uint64_t hash_key(const bytes& b);
 inline bool key_equal(const bytes& a, const bytes& b) { return a.view() == b.view(); }
 
-// id(ba) of a bytearray: its object's address (builtins.hpp, id_of)
+// id(ba) of a bytearray: its object's identity number (builtins.hpp, id_of)
 inline Int id_of(const bytearray& b)
 {
-    snakehead::gc::pin(b.object());
-    return Int(static_cast<std::int64_t>(reinterpret_cast<std::uintptr_t>(b.object())));
+    std::uint64_t n = 0;
+    const snakehead::gc::Status status = snakehead::gc::identity(b.object(), &n);
+    if (status != snakehead::gc::Status::ok) [[unlikely]]
+        gc_failed(status);
+    return Int(static_cast<std::int64_t>(n));
 }
 
 // UnicodeDecodeError's and UnicodeEncodeError's own attributes (exceptions.hpp, UnicodeError): what

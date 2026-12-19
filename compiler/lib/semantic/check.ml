@@ -2761,8 +2761,9 @@ and fixed_tuple_read (x : expr) =
   | _ -> plain_read x
 
 (* id(x): the identity of a value that is a heap object, as `is` compares it (SPEC.md 3.6 N9): an
-   object of a class (not a value struct), a list, a dict, a set or a bytearray; its address, which
-   stays the object's for its life, as CPython's id() does. A value that is no heap object here
+   object of a class (not a value struct), a list, a dict, a set or a bytearray; the collector's
+   identity number of it (snakehead::gc::identity, not its address, so that a collector that moves
+   objects keeps it), which stays the object's for its life, as CPython's id() does. A value that is no heap object here
    (an int, a float, a str, a tuple, a value struct) is not supported yet. *)
 and builtin_id fs loc args kws =
   let x = match simple_args fs loc "id" args kws 1 with [ x ] -> x | _ -> assert false in

@@ -26,6 +26,7 @@
 #include <map>
 #include <mutex>
 #include <set>
+#include <unordered_map>
 #include <utility>
 #include <vector>
 
@@ -227,6 +228,11 @@ struct Records {
     Stack log;
     std::vector<Object *> rescans;
     std::vector<Object *> finalizables;
+    /* identity(): the numbers given to this heap's objects, by address (the
+     * heap's thread's alone, no lock), and the block of numbers it gives from */
+    std::unordered_map<std::uintptr_t, std::uint64_t> ids;
+    std::uint64_t id_next = 0;
+    std::uint64_t id_end = 0;
     /* Objects handed over (Type::keep) and not taken yet: roots. */
     std::vector<Object *> kept;
     /* At a mark's finish, the rescanned objects the mark had not reached when
@@ -350,6 +356,8 @@ const char *status_text(Status s) noexcept
         return "the incremental mark missed an object a stop-the-world mark reaches";
     case Status::cross_heap:
         return "an object refers to an object of another heap";
+    case Status::not_owned:
+        return "an object of another heap or of the shared space";
     }
     return "unknown status";
 }
@@ -935,6 +943,12 @@ void release(const void *p) noexcept
         return;
     Records &r = records(h);
     char *cell = reinterpret_cast<char *>(pg) + page_header + c.index * pg->cell;
+    /* an identity number of the object goes with it (its header at the cell's start, or after
+     * a vtable pointer), so that the next object made in the cell is not given it */
+    if (!r.ids.empty()) [[unlikely]] {
+        r.ids.erase(reinterpret_cast<std::uintptr_t>(cell));
+        r.ids.erase(reinterpret_cast<std::uintptr_t>(cell + header_after_vtable));
+    }
     pg->alloc[c.word()] &= ~c.bit();
     pg->mark[c.word()] &= ~c.bit();
     pg->shifted[c.word()] &= ~c.bit();
@@ -946,6 +960,41 @@ void release(const void *p) noexcept
     /* the pacing count goes back, never below what the last step or mark's end recorded */
     const std::uint64_t floor = std::max(r.allocated_at_step, r.allocated_at_cycle);
     s.allocated_bytes = s.allocated_bytes - floor > pg->cell ? s.allocated_bytes - pg->cell : floor;
+}
+
+namespace {
+
+/* The numbers identity() gives: n-th is 2n + 1, handed to the heaps in blocks. */
+constexpr std::uint64_t id_block = 4096;
+std::atomic<std::uint64_t> g_id_blocks{0};
+
+}  // namespace
+
+Status identity(const Object *o, std::uint64_t *out) noexcept
+{
+    const std::uint16_t e = detail::entry_of(o);
+    if (e == detail::no_id) {
+        /* outside every heap: a frame's object (never moves; even, as aligned) */
+        *out = static_cast<std::uint64_t>(reinterpret_cast<std::uintptr_t>(o));
+        return Status::ok;
+    }
+    Heap &h = *detail::current;
+    /* this heap's own page with no promoted object in it (the side table's entry
+     * is the heap's id alone: the store entry's fast path, shared.hpp) */
+    if (e != h.state.id) [[unlikely]]
+        return Status::not_owned;
+    Records &r = records(h);
+    const auto key = reinterpret_cast<std::uintptr_t>(o);
+    auto [it, made] = r.ids.try_emplace(key, 0);
+    if (made) {
+        if (r.id_next == r.id_end) [[unlikely]] {
+            r.id_next = g_id_blocks.fetch_add(1, std::memory_order_relaxed) * id_block;
+            r.id_end = r.id_next + id_block;
+        }
+        it->second = 2 * r.id_next++ + 1;
+    }
+    *out = it->second;
+    return Status::ok;
 }
 
 namespace {
@@ -1441,6 +1490,13 @@ Status end_mark(Heap &h, Records &r, KeepBudget &b) noexcept
     for (std::size_t i = before; i < fs.size(); ++i)
         fs[kept++] = fs[i];
     fs.resize(kept);
+    /* the identity numbers of the objects the sweep will free */
+    for (auto it = r.ids.begin(); it != r.ids.end();) {
+        if (is_marked(r, reinterpret_cast<const Object *>(it->first)))
+            ++it;
+        else
+            it = r.ids.erase(it);
+    }
     r.totals.collections += 1;
     r.cycle_allocated = s.allocated_bytes - r.allocated_at_cycle;
     r.allocated_at_cycle = s.allocated_bytes;
@@ -2013,6 +2069,7 @@ Status adopt_heap(Heap &from) noexcept
     r.rescans.insert(r.rescans.end(), f.rescans.begin(), f.rescans.end());
     r.finalizables.insert(r.finalizables.end(), f.finalizables.begin(), f.finalizables.end());
     r.kept.insert(r.kept.end(), f.kept.begin(), f.kept.end());
+    r.ids.merge(f.ids);  /* (different memory: no key is in both) */
     r.totals.live_objects += f.totals.live_objects;
     r.totals.live_bytes += f.totals.live_bytes;
     r.totals.pages = r.pages.size();
@@ -2026,6 +2083,7 @@ Status adopt_heap(Heap &from) noexcept
     f.rescans.clear();
     f.finalizables.clear();
     f.kept.clear();
+    f.ids.clear();
     f.reusable_bytes = f.stale_bytes = 0;
     f.empty_blocks = 0;
     f.totals = Stats{};
