@@ -365,6 +365,12 @@ KNOWN_WASM_STDOUT: dict[str, tuple[str, str]] = {
 }
 
 
+# The programs whose recursion goes past that limit on purpose, deeper than 200 and not as deep
+# as 1000: on WebAssembly they end with RecursionError (its exception and report are the known
+# difference; their stdout and exit status are still compared).
+KNOWN_WASM_DEPTH = {"rep_deep_leg"}
+
+
 def known_wasm_stdout(program: str, out: str, cpython_out: str) -> bool:
     """Whether [out] differs from [cpython_out] only by KNOWN_WASM_STDOUT's text for [program]."""
     pinned = KNOWN_WASM_STDOUT.get(program)
@@ -509,22 +515,27 @@ def main() -> int:
             # on WebAssembly, the depth of RecursionError (SPEC.md 8.1 item 3)
             wasm_known = exe.endswith(".js") and known_wasm_stdout(program, r.stdout, py.stdout)
             stdout_known = stdout_known or wasm_known
+            # on WebAssembly, a recursion past its limit (KNOWN_WASM_DEPTH)
+            depth_known = (exe.endswith(".js") and program in KNOWN_WASM_DEPTH
+                           and exception_type(r.stderr) == "RecursionError")
             same = (r.stdout == py.stdout or stdout_known, r.returncode == py.returncode,
-                    exception_type(r.stderr) == exception_type(py.stderr), report == py_report or message_known)
+                    exception_type(r.stderr) == exception_type(py.stderr) or depth_known,
+                    report == py_report or message_known or depth_known)
             ok = ok and all(same)
             exc = exception_type(py.stderr) or "none"
             stdout_text = ("same" if r.stdout == py.stdout
                            else "known difference (SPEC.md 8.1 item 3)" if wasm_known
                            else "known difference (SPEC.md 8.1 item 1)" if stdout_known else "DIFFERENT")
             report_text = "" if not compared or not py_report else (
-                "known difference (CodeView)" if known and same[3]
+                "known difference (SPEC.md 8.1 item 3: RecursionError at 200)" if depth_known
+                else "known difference (CodeView)" if known and same[3]
                 else f"known difference ({KNOWN_MESSAGES[program]})" if message_known
                 else "same" if same[3] else f"DIFFERENT ({first_difference(report, py_report)})")
-            if compared and not same[3]:
+            if compared and not same[3] and not depth_known:
                 sys.stderr.write(f"--- {program} ({label}): the report\n{report}\n--- CPython's\n{py_report}\n")
             rows.append(f"| {program} | {label} | {stdout_text} | "
                         f"{'same' if same[1] else 'DIFFERENT'} ({r.returncode}) | "
-                        f"{'same' if same[2] else 'DIFFERENT'} ({exc}) | {report_text} |")
+                        f"{'known difference' if depth_known else 'same' if same[2] else 'DIFFERENT'} ({exc}) | {report_text} |")
     if args.modules:
         rows.insert(0, "Built with C++20 modules (--modules).\n")
     if args.release:
