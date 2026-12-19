@@ -99,7 +99,9 @@ def stored(k: int) -> list[int]:
 
 def captured(k: int) -> int:
     x = BIG * k
-    f = lambda: x + 1
+    def f() -> int:
+        return x + 1
+
     return f()
 
 

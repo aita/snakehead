@@ -11,12 +11,12 @@ tupled: may raise ZeroDivisionError; may allocate: line 77 makes an int that has
 aliased: noraise; may allocate: line 82 makes an int that has no range (`BIG` is a module variable), which may be a big int, which allocates
 stored: noraise; may allocate: line 92 allocates a list
 captured: noraise; may allocate: line 101 makes an int that has no range (`BIG` is a module variable), which may be a big int, which allocates
-counts: noraise; may allocate: line 107 allocates a list
-squares: noraise; may allocate: line 116 makes an int that has no range (`a` is a parameter of plain int), which may be a big int, which allocates
-shrinking: may raise ZeroDivisionError; may allocate: line 122 allocates a list
-inplace: noraise; may allocate: line 140 makes an int that has no range (`BIG` is a module variable), which may be a big int, which allocates
-gen: noraise; may allocate: line 149 is a generator, whose call allocates its frame
-main: may raise KeyError, ZeroDivisionError; may allocate: line 157 calls accumulate, which may make an int outside the small range ([12157665459056928801, 12157665459056928801]), a big int, which allocates (line 15)
+counts: noraise; may allocate: line 109 allocates a list
+squares: noraise; may allocate: line 118 makes an int that has no range (`a` is a parameter of plain int), which may be a big int, which allocates
+shrinking: may raise ZeroDivisionError; may allocate: line 124 allocates a list
+inplace: noraise; may allocate: line 142 makes an int that has no range (`BIG` is a module variable), which may be a big int, which allocates
+gen: noraise; may allocate: line 151 is a generator, whose call allocates its frame
+main: may raise KeyError, ZeroDivisionError; may allocate: line 159 calls accumulate, which may make an int outside the small range ([12157665459056928801, 12157665459056928801]), a big int, which allocates (line 15)
 $init: may raise KeyError, ZeroDivisionError; may allocate: line 10 may make an int outside the small range ([2**80, 2**80]), a big int, which allocates
 $start: may raise KeyError, ZeroDivisionError; may allocate: line 10 calls $init, which may make an int outside the small range ([2**80, 2**80]), a big int, which allocates (line 10)
-lambda (line 102): noraise; may allocate: line 102 makes an int that has no range (`x` is a local of the enclosing function), which may be a big int, which allocates
+f (line 102): noraise; may allocate: line 103 makes an int that has no range (`x` is a local of the enclosing function), which may be a big int, which allocates
