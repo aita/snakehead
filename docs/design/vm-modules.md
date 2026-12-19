@@ -281,6 +281,30 @@ Desktop development builds only (Windows, Linux). WebAssembly and iOS load nothi
 The record of section 4 is the same; a DLL is found by `GetProcAddress` / `dlsym` of
 `snakehead_module_<name>`.
 
+### 8.6 Compiled modules as DLLs in a release
+
+None are built now: a product is closed when it is built (section 3). If one is ever wanted (a
+native plugin of a host, shipped apart from it), **it takes the executable's toolchain**, as a
+development DLL does (decision 9): the same toolchain, version, options and runtime headers,
+checked by the key of section 7, and rebuilt for each release of the executable, as Unreal
+Engine's binary plugins are for each engine version, and as Qt, GHC and Julia's package images
+require. The other ways other systems take, and why not now:
+
+- **A C table of the runtime's functions**, versioned, handed to the DLL at load (Godot's
+  GDExtension, COM, Erlang's NIFs, CPython's limited API): any toolchain, but every allocation,
+  guard and barrier becomes a call (8.1's accessor: 2.3 to 2.8 times per access), generics
+  cross only as `Any`, and the layouts of `Any`, `Descriptor` and the object header are frozen
+  for good.
+- **A runtime per DLL**: any toolchain, but two heaps, two sets of descriptors and no shared
+  objects; a library seen through copies is not a Python library.
+- **An intermediate representation, compiled by the consumer** (Java and .NET bytecode, Kotlin/
+  Native's `.klib`, Swift's `.swiftinterface`): the toolchain question disappears, as it does
+  for source. Snakehead's `.py` and `.snki` are already such a form; a typed IR that skips the
+  front end is an idea for later, worth it only if checking source proves slow.
+
+Code added to a product after it ships (mods, user scripts) is VM bytecode, not native code
+(section 3), and C libraries of any toolchain are reached through `snakehead.ffi`'s C ABI.
+
 ## 9. The other direction: compiled code calling the VM
 
 - **A VM function passed as a `Callable`** is wrapped in a `snakehead::fn` that checks the result's
@@ -369,6 +393,10 @@ Against SPEC.md 10's order (0.1 released; 0.2, collection while compiled code ru
    that may cross the boundary through functions of the executable. Recommended: (a); (b)
    needs every inline allocation of the runtime found and kept so. A product keeps the static C
    runtime.
+9. **Compiled modules as DLLs in a release** (8.6). **Decided**: none are built now; one built
+   later takes the executable's toolchain, version and options, checked by section 7's key.
+   Not taken: a C table of the runtime's functions, a runtime per DLL. Distribution as an
+   intermediate representation is kept as an idea.
 
 ## Sources
 
