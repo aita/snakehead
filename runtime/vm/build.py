@@ -93,13 +93,16 @@ def main() -> int:
         if obj.exists() and obj.stat().st_mtime > max(src.stat().st_mtime, headers, newest):
             return obj, ""
         e = run([a.cxx, *flags, *extra, "--precompile", str(src), "-o", str(pcm)], src)
-        return obj, e or run([a.cxx, *flags, "-c", str(pcm), "-o", str(obj)], src)
+        # (its object from the BMI: the modules it imports found as the BMI was)
+        mods = [f for f in extra if f.startswith("-fprebuilt-module-path=")]
+        return obj, e or run([a.cxx, *flags, *mods, "-Wno-unused-command-line-argument", "-c", str(pcm), "-o", str(obj)], src)
 
     objects: list[pathlib.Path] = []
     errors: list[str] = []
     if a.modules:
         # the runtime's interface first: everything else imports it
-        rt, e = interface(RUNTIME / "modules" / "snakehead.cppm", host_flags, objdir)
+        # (with the runtime's flags only: it is shared by programs whose hosts have other flags)
+        rt, e = interface(RUNTIME / "modules" / "snakehead.cppm", [f"-I{HERE}"], objdir)
         objects.append(rt)
         for src in [pathlib.Path(s) for s in a.host_source if s.endswith((".cppm", ".ixx"))]:
             if not e:

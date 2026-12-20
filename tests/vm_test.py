@@ -57,8 +57,9 @@ def last_line(text: str) -> str:
 CORPUS_KNOWN: set[str] = set()
 
 
-# (programs whose hosts the VM can call: free functions of plain types)
-HOST_PROGRAMS = ["tests/hosts/counter/tally.py"]
+# (programs whose hosts the VM can call: free functions, and host classes of a header and of a
+# module)
+HOST_PROGRAMS = ["tests/hosts/counter/tally.py", "tests/vm/hosts/gauge/meter.py", "tests/hosts/attrs/points.py"]
 
 
 def corpus(snakehead: Path, shvm: Path, out: Path) -> int:

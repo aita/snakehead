@@ -46,9 +46,12 @@ let shvm_with_host ?runtime ~(project : Semantic.Project.t) ~(program : Hir.prog
   let header_dirs = List.concat_map (fun (m : Hir.module_) ->
       List.filter_map (function Hir.HostHeader h -> Some (Filename.dirname (absolute h)) | Hir.HostModule _ -> None) m.host_imports)
       program.modules in
-  let dirs = List.sort_uniq compare (header_dirs @ List.map absolute project.include_dirs) in
+  (* the hosts' sources: the project's, and the trace functions and descriptors stubgen writes *)
+  let traces = List.filter_map (fun (sp : Semantic.Project.stubspec) -> sp.trace_output) project.stubs in
+  let dirs = List.sort_uniq compare (header_dirs @ List.map (fun t -> Filename.dirname (absolute t)) traces
+                                     @ List.map absolute project.include_dirs) in
   let args = [ script; "-o"; dir; "--host-glue"; glue ]
-             @ List.concat_map (fun s -> [ "--host-source"; absolute s ]) project.sources
+             @ List.concat_map (fun s -> [ "--host-source"; absolute s ]) (project.sources @ traces)
              @ List.concat_map (fun d -> [ "--include"; d ]) dirs
              @ List.concat_map (fun d -> [ "--define"; d ]) project.defines
              @ (if modules then [ "--modules" ] else []) in

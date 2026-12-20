@@ -150,8 +150,20 @@ let request_closure : (A.loc -> func -> string) ref = ref (fun _ _ -> assert fal
 let request_iter : (A.loc -> string -> ty list -> bool list -> ty -> string) ref = ref (fun _ _ _ _ _ -> assert false)
 let native name = intern !img.natives name (fun () -> name)
 
-(* The host functions the program calls (the glue's natives, Host_glue), in the order first met. *)
-let host_calls : (func * extern) list ref = ref []
+(* The host functions, methods, constructors and fields the program uses (the glue's natives,
+   Host_glue), in the order first met. *)
+let host_calls : Host_glue.call list ref = ref []
+
+(* the native of host call c, the glue's *)
+let host_native (c : Host_glue.call) =
+  if not (List.exists (Host_glue.same c) !host_calls) then host_calls := !host_calls @ [ c ];
+  Host_glue.native_name c
+
+(* a host class's field the glue reads and writes: of a value type *)
+let host_field loc (c : cls) (f : field) =
+  match f.fty with
+  | TInt | TFloat | TBool | TStr | TFixed _ -> ()
+  | t -> unsupported loc "a host field of type %s (%s.%s) in the VM" (ty_name t) c.cname f.fname
 
 (* A type a host function's argument or result has, which the glue converts (vm_host.hpp): an int,
    a float, a bool, a str, a fixed-width number, a host object (or None). *)
@@ -162,16 +174,23 @@ let host_type_ok ~result (t : ty) =
   | TClass { chost = Some _; _ } | TOptional (TClass { chost = Some _; _ }) -> true
   | _ -> false
 
-let host_check loc (f : func) =
+let host_check_sig loc what (params : param list) ret =
   List.iter (fun (p : param) ->
       if not (host_type_ok ~result:false p.pty) then
-        unsupported loc "a host function taking a %s in the VM" (ty_name p.pty)) f.fsig.params;
-  if not (host_type_ok ~result:true f.fsig.ret) then
-    unsupported loc "a host function returning a %s in the VM" (ty_name f.fsig.ret)
+        unsupported loc "%s taking a %s in the VM" what (ty_name p.pty)) params;
+  if not (host_type_ok ~result:true ret) then
+    unsupported loc "%s returning a %s in the VM" what (ty_name ret)
+
+let host_check loc (f : func) = host_check_sig loc "a host function" f.fsig.params f.fsig.ret
 
 let is_exception_class (c : cls) =
   let rec up (c : cls) = (c.cbuiltin && c.cname = "BaseException") || match c.base with Some b -> up b | None -> false in
   up c
+
+(* a host's class the glue makes and reads (not the runtime's own record classes, which the VM
+   makes itself, nor a host's exception class) *)
+let is_host_class (c : cls) =
+  c.chost <> None && not (Semantic.Reflect_types.is_runtime_class c) && not (is_exception_class c)
 
 (* -- types ----------------------------------------------------------------------------- *)
 
@@ -428,6 +447,7 @@ let rec type_index loc (t : ty) : int =
     | TTuple ts -> DTuple (List.map (type_index loc) ts)
     | TOptional e -> DOpt (type_index loc e)
     | TClass c when c.cbuiltin -> DExc
+    | TClass c when is_host_class c -> DAny   (* (a host's object, which an Any word holds as it is) *)
     | TClass c -> DClass (classref c)
     | TType _ | TExcType -> DType
     | TDictView (m, k, v) when not (is_adict (TDict (k, v))) -> DView (type_index loc (TDict (k, v)), match m with VKeys -> 0 | VValues -> 1 | VItems -> 2)
@@ -865,6 +885,13 @@ and into fc (x : expr) d =
      let order = full_order (Array.length arr) order in
      List.iter (fun i -> into fc arr.(i) (base + 1 + i)) order;
      abc fc "CALLF" base (List.length args) 0;
+     if base <> d then abc fc "MOV" d base 0
+   | Field (o, c, f) when is_host_class c ->
+     host_field loc c f;
+     let base = temps loc fc 1 in
+     into fc o base;
+     abx fc "CALLN" base 1;
+     word fc (native (host_native (Host_glue.Get (c, f))));
      if base <> d then abc fc "MOV" d base 0
    | Field (o, c, f) ->
      (match field_cls_opt loc c o with
@@ -1410,10 +1437,28 @@ and call fc loc ty callee args order d =
   | Func ({ extern = Some x; _ } as f) ->
     (* a host function: the glue's native (Host_glue), its arguments' words in a window *)
     host_check loc f;
-    if not (List.exists (fun ((g : func), _) -> g == f) !host_calls) then host_calls := !host_calls @ [ (f, x) ];
+    if List.length args <> List.length f.fsig.params then unsupported loc "this call of a host function in the VM";
     let base = window fc loc args order in
     abx fc "CALLN" base (List.length args);
-    word fc (native ("host:" ^ x.cpp));
+    word fc (native (host_native (Host_glue.Fn (f, x))));
+    if base <> d then abc fc "MOV" d base 0
+  | Method ({ mhost = Some x; _ } as m) ->
+    (* a host class's method (a property's getter and setter too): the glue's native, the
+       receiver first *)
+    host_check_sig loc "a host method" m.msig.params m.msig.ret;
+    if List.length args <> 1 + List.length m.msig.params then unsupported loc "this call of a host method in the VM";
+    let base = window fc loc args order in
+    abx fc "CALLN" base (List.length args);
+    word fc (native (host_native (Host_glue.Meth (m, x))));
+    if base <> d then abc fc "MOV" d base 0
+  | Ctor (c, _) when is_host_class c ->
+    (* a host class's object, made with its constructor (the glue's native) *)
+    let params = Semantic.Check.ctor_params c in
+    host_check_sig loc ("a constructor of " ^ c.cname) params TNone;
+    if List.length args <> List.length params then unsupported loc "this construction of %s in the VM" c.cname;
+    let base = window fc loc args order in
+    abx fc "CALLN" base (List.length args);
+    word fc (native (host_native (Host_glue.New c)));
     if base <> d then abc fc "MOV" d base 0
   | Func f ->
     let base = window fc loc args order in
@@ -2406,6 +2451,19 @@ and stmt fc (s : stmt) =
      let elt = match base_ty c.ty with TList t | TDict (_, t) -> t | _ -> assert false in
      list_inplace fc loc op { e = Index (c, i); ty = elt; loc } v
    | AugLocal (v, o, e) -> assign fc loc v { e = Arith (o, { e = Local v; ty = v.vty; loc }, e); ty = v.vty; loc }
+   | SetField (o, c, f, v) when is_host_class c ->
+     (* (the value, then the object: CPython's order) *)
+     host_field loc c f;
+     let base = temps loc fc 2 in
+     into fc v (base + 1);
+     into fc o base;
+     abx fc "CALLN" base 2;
+     word fc (native (host_native (Host_glue.Set (c, f))))
+   | AugField (o, c, f, op, v) when is_host_class c ->
+     host_field loc c f;
+     let ro = expr fc o in
+     let o' = reg_local fc ro o.ty loc in
+     stmt fc { s with s = SetField (o', c, f, { e = Arith (op, { e = Field (o', c, f); ty = f.fty; loc }, v); ty = f.fty; loc }) }
    | SetField (o, c, f, v) when fst (field_cls_opt loc c o) = None ->
      attr_native fc loc "attr.set" [ o; { e = Str f.fname; ty = TStr; loc }; v ] [ 2; 0; 1 ] (temp loc fc)
    | SetField (o, c, f, v) ->
@@ -3734,6 +3792,15 @@ let () =
 
 let is_generic_def (c : cls) = c.tparams <> [] && c.origin = None
 
+(* A script class deriving from a host class: its C++ class is a subclass of the host's (the
+   C++ path's), which the VM has no form of. *)
+let refuse_host_bases (cs : cls list) =
+  List.iter (fun (c : cls) ->
+      let rec up (k : cls) = match k.base with Some b when b.chost <> None -> Some b | Some b -> up b | None -> None in
+      match up c with
+      | Some b when is_host_class b -> unsupported c.cloc "a script class deriving from the host class %s in the VM" b.cname
+      | _ -> ()) cs
+
 (* Classes in an order where each comes after its base. *)
 let ordered_classes (cs : cls list) =
   let seen = ref [] in
@@ -3770,6 +3837,7 @@ let compile (p : program) : string =
   Hashtbl.reset module_files;
   List.iter (fun (m : module_) -> Hashtbl.replace module_files m.mod_name (file_of m)) p.modules;
   let classes = List.concat_map (fun (m : module_) -> List.filter_map (function IClass c when c.chost = None -> Some (m, c) | _ -> None) m.items) p.modules in
+  refuse_host_bases (List.map snd classes);
   class_files := List.map (fun (m, c) -> (c, file_of m)) classes;
   let classes = List.filter (fun (_, c) -> not (is_generic_def c)) classes in
   List.iter (fun (m, c) ->
@@ -3809,6 +3877,7 @@ let compile_chunk (p : program) ~from_line ~to_line ~chunk : string =
   late_bind := true;
   Fun.protect ~finally:(fun () -> line_base := 0; late_bind := false) @@ fun () ->
   let classes = List.filter_map (function IClass c when c.chost = None && fresh c.cloc -> Some c | _ -> None) m.items in
+  refuse_host_bases classes;
   class_files := List.filter_map (function IClass c when c.chost = None -> Some (c, file) | _ -> None) m.items;
   let classes = List.filter (fun c -> not (is_generic_def c)) classes in
   List.iter (fun c ->

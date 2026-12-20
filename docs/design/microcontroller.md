@@ -1322,9 +1322,23 @@ specialization of the runtime's templates. Conversions between words and the hos
 types are `runtime/vm/vm_host.hpp`'s: `int` (with the C++ path's range check: OverflowError),
 `float`, `bool`, `str`, the fixed widths, `None` as a result, and a host class's pointer.
 
-Not yet: host classes (their methods, fields and constructors), host functions as values, and a
-host's own driver (`build(main=...)`), which needs the VM embedded in the host's program.
-`tests/hosts/counter/tally.py` runs as CPython runs it with its Python twin (`tests/vm_test.py`).
+Host classes go through the glue as well: a constructor (`host:new:<class>`, `snakehead::make`
+with the constructor's parameters as the C++ path passes them), a method (`host:m:<method>`, the
+receiver first; a property's getter and setter are methods, the setter's fault raised as the
+host reported it, a virtual method called through `host_method_virtual`) and a field of a value
+type (`host:get:` and `host:set:<class>.<field>`; `o.f op= v` reads, computes and writes, the
+object evaluated once). A host's object is a register of `Any` words: the pointer itself, traced
+by the collector through the host's own collector type (stubgen's `trace_output`, which the shvm
+build compiles with the hosts). A script class deriving from a host class is refused when
+compiling: its object would be the host's C++ class with script methods over its virtual ones,
+which the VM has no form of.
+
+Not yet: script subclasses of host classes, host functions and methods as values, `X | None` of
+value types in host signatures (`std::optional`), a host's module variables (made by its runner,
+`build(runner=...)`), and a host's own driver (`build(main=...)`): those need the VM embedded in
+the host's program. `tests/vm_test.py` runs `tests/hosts/counter/tally.py` (functions, a header),
+`tests/vm/hosts/gauge/meter.py` (classes of a header) and `tests/hosts/attrs/points.py` (classes of
+a C++ module) as CPython runs them with their hosts' Python twins.
 
 ## 10. Open points
 
@@ -1337,7 +1351,8 @@ host's own driver (`build(main=...)`), which needs the VM embedded in the host's
    the Debug Probe's UART, `snakehead repl --device "socat - /dev/ttyACM0,raw,echo=0"`.
 5. The VM's coverage: the whole corpus (section 9.9). Left beyond it: coroutines, inline
    caches for `DYN` (section 9.8), reflection's steps 2 to 4 (as on the C++ path), host
-   classes and host functions as values (host functions are called: section 9.13), a few element types and operators the compiler refuses by name. Register
+   classes' script subclasses, a host's driver, host functions as values (host functions and
+   classes are used: section 9.13), a few element types and operators the compiler refuses by name. Register
    types in the image, verified at load (section 4.2): done for the variables' registers
    (section 9.2, "Registers"); the temporaries have no types recorded.
 6. Testing: done for the corpus (section 9.9). The runtime's own GC stress tests under the mini
