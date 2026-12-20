@@ -1209,6 +1209,21 @@ std::vector<Word> bind_args(const Func* f, std::uint32_t skip, const Word* args,
 // last arguments, passed by keyword
 Word dyn_call(const Func* f, Word* args, std::uint32_t n, std::uint32_t skip, const std::vector<std::string_view>& kws = {})
 {
+    // (the common call: as many positional arguments as f has parameters, none keyword-only,
+    // converted in a frame of their own, with nothing to bind)
+    constexpr std::uint32_t small = 16;
+    if (kws.empty() && n == f->nparams && n <= small && f->ptypes.size() >= n) {
+        bool plain = true;
+        for (std::uint32_t i = skip; i < n && plain; i++)
+            plain = f->ptypes[i] != 0 && (i >= f->params.size() || f->params[i].kind <= 1);
+        if (plain) {
+            Word all[small];
+            for (std::uint32_t i = 0; i < n; i++)
+                all[i] = i < skip ? args[i] : dyn_convert(args[i], f->image, f->ptypes[i] - 1, nullptr);
+            const Word r = call_function(f, all, n);
+            return f->rtype == 0 ? r : box_as(r, f->image, f->rtype - 1);
+        }
+    }
     std::vector<Word> bound = bind_args(f, skip, args + skip, n - skip - static_cast<std::uint32_t>(kws.size()), kws);
     std::vector<Word> all(args, args + skip);
     all.insert(all.end(), bound.begin(), bound.end());
