@@ -336,7 +336,9 @@ void Shelf::take(Counts wanted) noexcept
 
 std::int64_t Shelf::sneaky_count() noexcept { return snakehead::len(contents()).value(); }
 
-snakehead::Int Shelf::audit()
+// inline: a class of a named module with a key function (its first virtual function not
+// inline) gets no vtable from clang 18, in its own object or an importer's (docs/hosts.md)
+inline snakehead::Int Shelf::audit()
 {
     if (used == 0) {
         host_fault("ValueError", "an empty shelf");

@@ -84,7 +84,11 @@ implemented and tested.
   allocate) but raises a fault the host's implementation reported; its arguments pass as they
   are, so stubgen leaves out a virtual method whose types are not generated code's spelling,
   but for `std::int64_t`, which it spells `i64` there (a script override declares `i64` too,
-  and converts with `int()`; `grow` in tests/hosts/tables).
+  and converts with `int()`; `grow` in tests/hosts/tables). A host class with virtual methods
+  in a C++ module (`__cpp_module__`) has no key function with clang 18: every virtual method
+  defined in the class or marked `inline` (`Shelf::audit`). Clang 18 emits such a class's
+  vtable neither in the module's object nor in an importer's, and the link fails (seen with
+  clang 18.1; later versions not tried).
   Stubgen also leaves out a static method, one that is not `noexcept` (non-virtual) and one
   marked `@reenters`; the stub reader rejects `@reenters` on a method of a hand-written stub.
   (A host method never re-enters script code, B19: what a host call causes a script to be
