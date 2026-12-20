@@ -1087,6 +1087,49 @@ it last was (`dirty_end`), and bitmap ranges are cleared a word at a time. With 
 
 The VM corpus is 109 programs (from 73), all as CPython, with stress 7 and compaction.
 
+### 9.11 Toward the whole language: generic classes, enums, the built-ins' long tail
+
+**Generic classes** are a class per instance. `Box[int]` is its own VM class (link
+`mod.Box[int]`), its methods and its dataclass `__init__` compiled with the type parameters
+standing for the arguments (`in_instance`), as C++ instantiates a class template; so a field of
+type `T` is traced by its type. An instance is asked for where something names it (`inst`,
+`request_class`) and compiled before the image is written. A method call names the method of
+the receiver's instance (`mlink`), a generic method of a generic class gets both bindings, and
+a constrained class's method is the checker's combination (`Hir.meth.mmono`). A Protocol's
+method called on a type parameter it bounds is the method of the class the parameter stands for.
+The image writes each class after its base.
+
+**Enums are a type of their own** (`T_ENUM`): its name and its members' names and values, in
+the type table. A member is still an int (its position), so lists and dict keys stay ints, but
+printing, `repr`, truth and equality are CPython's (`<Kind.TOOL: 1>`, an `IntEnum`'s `str()` its
+value). `e.name`, `e.value`, `Kind(v)`, `Kind[name]` and `for k in Kind` are natives that read the
+type. A Flag, an enum with its own `__str__`, and a member boxed as an `Any` are refused.
+
+**Dataclasses** write the fields their generated `__repr__` shows and `__eq__` compares as
+indices into the class record (image version 12): `field(repr=False)` and `compare=False` are
+honoured, and a plain subclass of a dataclass inherits them. `InitVar`s reach `__post_init__`.
+A frozen dataclass (a value struct on the C++ path) is an object in the VM, which is CPython's
+model anyway.
+
+**Comparisons.** `ORD` gives -1, 0 or 1 for tuples, lists and `tuple[T, ...]` of orderable
+items, which `sort`, `sorted`, `min` and `max` (with or without `key=`) use for such elements.
+The VM sorts with the runtime's `listsort` (CPython's algorithm), so a list with a NaN ends in
+CPython's order. A user `__eq__` is asked as CPython asks it (the right operand first when its
+class is a proper subclass), dicts compare by value, and `in`, `index`, `count` and `remove`
+use the same equality (`LFIND`).
+
+**More of the language.** `tuple[T, ...]` is a list-backed type (`T_TUPOF`). Dicts with other
+keys are dynamic code's dicts. The iteration built-ins `iter`, `reversed`, `map`, `zip`,
+`enumerate` and `filter` are bytecode generators the compiler writes (hidden from tracebacks). A
+generator's return value is its `StopIteration`'s, and a `StopIteration` leaving a generator
+becomes `RuntimeError` (PEP 479) while the VM unwinds. A field narrowed by `isinstance()` is
+checked when read again (`narrowed`, the C++ path's errors). `xs += ys` and `xs *= n` change a
+list in place. Steps in slices, `str.find(x, start, end)` and its family, `str.splitlines`,
+`swapcase`, the `math` functions, `format(x, spec)` of ints and floats, `object.__format__`,
+`int(s, base)`, `dict.setdefault` and `sys.argv` (shvm's arguments) are natives.
+
+The VM corpus is 200 programs of 313 (from 141), all as CPython.
+
 ## 10. Open points
 
 1. Whether the C++ path's `Any` should be NaN-boxed as the VM's is (section 9.7), measured on the

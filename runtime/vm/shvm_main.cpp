@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
-// shvm: the register VM on a desktop. `shvm IMAGE` runs an image `snakehead vm` compiled;
+// shvm: the register VM on a desktop. `shvm IMAGE [ARG...]` runs an image `snakehead vm` compiled
+// (its sys.argv the image's path and the arguments);
 // `shvm --repl` is the REPL's device side on stdin and stdout (snakehead repl starts it).
 #include <cstdio>
 #include <cstring>
@@ -36,8 +37,8 @@ void body()
         snakehead::vm::repl(read_stdin, nullptr);
         return;
     }
-    if (argc != 2) {
-        std::fputs("usage: shvm IMAGE | shvm --repl\n", stderr);
+    if (argc < 2) {
+        std::fputs("usage: shvm IMAGE [ARG...] | shvm --repl\n", stderr);
         status = 2;
         return;
     }
@@ -62,5 +63,9 @@ void body()
         status = 2;
         return;
     }
+    snakehead::list<snakehead::str> args;
+    for (int i = 1; i < argc; i++)
+        args.append(snakehead::str(argv[i]));
+    snakehead::sys::argv = args;
     status = snakehead::vm::run(im);
 }

@@ -67,6 +67,15 @@ Word box_as(Word v, const Image* im, std::uint32_t t)
             fields_of(o)[i] = box_as(fields_of(v.p)[i], im, d.items[i]);
         return wp(o);
     }
+    case T_TUPOF: {   // a tuple[T, ...]: a tuple of Anys, item by item
+        const std::int64_t n = list_size(v.p);
+        Object* o = new_tuple(static_cast<std::uint32_t>(n), TREF_ANY);
+        for (std::int64_t i = 0; i < n; i++) {
+            const Word x = box_as(list_get(v.p, i), im, d.a);
+            fields_of(o)[i] = x;
+        }
+        return wp(o);
+    }
     case T_LIST:   // a typed list in a typed tuple: a list[Any] of its elements, a copy (boxlist)
         return v.p != nullptr && v.p->type != &ListObject<Word>::gc_type ? wp(any_list_of(v.p)) : v;
     default: return v;
@@ -857,6 +866,13 @@ std::string type_text(const Image* im, std::uint32_t t)
     case T_NONE: return "None";
     case T_STR: return "str";
     case T_LIST: return "list[" + type_text(im, d.a) + "]";
+    case T_TUPOF: return "tuple[" + type_text(im, d.a) + ", ...]";
+    case T_TUPLE: {
+        std::string t = "tuple[";
+        for (std::size_t i = 0; i < d.items.size(); i++)
+            t += (i > 0 ? ", " : "") + type_text(im, d.items[i]);
+        return t + "]";
+    }
     case T_DICT: return "dict[" + type_text(im, d.a) + ", " + type_text(im, d.b) + "]";
     case T_CLASS: return type_short_name(im->classrefs[d.a].desc);
     case T_OPT: return type_text(im, d.a) + " | None";
@@ -869,12 +885,12 @@ std::string type_text(const Image* im, std::uint32_t t)
 const snakehead::gc::Type* list_storage(const Image* im, std::uint32_t elem)
 {
     switch (im->types[elem].tag) {
-    case T_INT: return &ListObject<Int>::gc_type;
+    case T_INT: case T_ENUM: return &ListObject<Int>::gc_type;
     case T_FLOAT: return &ListObject<double>::gc_type;
     case T_BOOL: return &ListObject<bool>::gc_type;
     case T_ANY: return &ListObject<Word>::gc_type;
-    case T_TUPLE: case T_GEN: case T_FUNC: return nullptr;
-    default: return &ListObject<Object*>::gc_type;
+    case T_GEN: case T_FUNC: return nullptr;
+    default: return &ListObject<Object*>::gc_type;   // (a tuple's: each converted, a copy)
     }
 }
 
@@ -950,6 +966,21 @@ bool dyn_to(Word w, const Image* im, std::uint32_t t, Word* out)
     case T_EXC: return k == A_OBJ && is_instance(w.p, &BaseException::descriptor);
     case T_FUNC: return k == A_OBJ && w.p->type == &fn_class_gctype();
     case T_GEN: return k == A_OBJ && w.p->type == &gen_class_gctype();
+    case T_TUPOF: {   // a tuple of Anys where a tuple[T, ...] is expected: its items converted, a copy
+        if (k != A_OBJ || !is_tuple_object(w.p))
+            return false;
+        const TypeTag e = im->types[d.a].tag;
+        const ListKind kind = e == T_INT ? K_I : e == T_FLOAT ? K_F : e == T_BOOL ? K_B : e == T_ANY ? K_W : K_R;
+        Object* l = new_list(kind);
+        for (std::int64_t i = 0; i < tuple_size(w.p); i++) {
+            Word x;
+            if (!dyn_to(fields_of(w.p)[i], im, d.a, &x))
+                return false;
+            list_append(l, x);
+        }
+        *out = wp(l);
+        return true;
+    }
     case T_TUPLE: {   // a tuple of Anys of the same length: each field converted, a copy
         if (k != A_OBJ || !is_tuple_object(w.p) || tuple_size(w.p) != static_cast<std::int64_t>(d.items.size()))
             return false;
@@ -1148,6 +1179,9 @@ bool dunder(Word self, const char* name, Word* rest, std::uint32_t n, Word* out)
 // 0, or -1 where neither has one
 int dunder_equal(Word a, Word b)
 {
+    // two objects of script classes: as typed code compares them (the reflected order too)
+    if (any_kind(a) == A_OBJ && any_kind(b) == A_OBJ && is_script_object(a.p) && is_script_object(b.p))
+        return user_compare(a.p, b.p, "__eq__");
     Word out;
     if (dunder(a, "__eq__", &b, 1, &out) || dunder(b, "__eq__", &a, 1, &out))
         return any_truth(out) ? 1 : 0;
@@ -1325,6 +1359,12 @@ bool dyn_compare(DOp op, Word a, Word b)
     static const char* const swapped[] = {"__eq__", "__ne__", "__gt__", "__ge__", "__lt__", "__le__"};
     const int i = static_cast<int>(op) - static_cast<int>(DOp::Eq);
     Word out;
+    // the right operand's reflected method first where its class is a proper subclass of the
+    // left one's (CPython's order)
+    const VClass* ca = script_class(a);
+    const VClass* cb = script_class(b);
+    if (ca != nullptr && cb != nullptr && cb != ca && is_instance(b.p, &ca->desc) && dunder(b, swapped[i], &a, 1, &out))
+        return any_truth(out);
     if (dunder(a, names[i], &b, 1, &out) || dunder(b, swapped[i], &a, 1, &out))
         return any_truth(out);
     // object.__ne__: the negation of __eq__
