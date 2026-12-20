@@ -106,11 +106,13 @@ class Shelf:
     @virtual
     def score(self) -> float: ...
 
+    @virtual
+    def grow(self, by: snakehead.i64) -> None: ...
+
 
 # Not in this stub (no Python form yet):
 #   tables::Shelf::make_default (a static method: make it a function)
 #   tables::Shelf::risky (not noexcept: an exception would pass through generated code, which has none)
-#   tables::Shelf::grow (a virtual method takes and returns what a script override's C++ does, and std::int64_t is not generated code's spelling (snakehead::Int, double, snakehead::str...))
 #   tables::Shelf::replay (a host method cannot re-enter script code: make it a host function marked @reenters (SPEC.md 5.2 B19))
 #   tables::from_map (m: a std::map is not a script container: take or return snakehead::dict<K, V>, which crosses without a copy)
 #   tables::keyed_by_shelf (d: a dict's key: Shelf: a host class has no __hash__, so its objects are not keys (key them by a number or a str))

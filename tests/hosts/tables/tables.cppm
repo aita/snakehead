@@ -119,15 +119,15 @@ struct Shelf : snakehead::Object {
     std::int64_t sneaky_count() noexcept;
 
     // Virtual: a script class may override them, so they are called as the override would be
-    // (snakehead::host_method_virtual), spelled as generated code spells its types. The host's own
-    // audit() reports a ValueError for an empty shelf.
+    // (snakehead::host_method_virtual), spelled as generated code spells its types (std::int64_t
+    // is the stub's i64). The host's own audit() reports a ValueError for an empty shelf.
     virtual snakehead::Int audit();
     virtual double score() { return static_cast<double>(used) / static_cast<double>(capacity); }
+    virtual void grow(std::int64_t by) { capacity += by; }
 
     // Left out of the stub, each with why:
     static Shelf* make_default() noexcept { return nullptr; }   // static
     std::int64_t risky() { return 0; }                          // not noexcept
-    virtual void grow(std::int64_t by) { capacity += by; }      // a virtual taking std::int64_t
     bool replay() noexcept { return false; }                    // @reenters (tables.snkstub)
 };
 
