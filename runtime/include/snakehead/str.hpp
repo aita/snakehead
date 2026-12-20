@@ -429,17 +429,41 @@ SNAKEHEAD_INLINE double parse_float(const str& s)
 // Dict keys and set elements: int, float, str, bool, and tuples of them. Their order is
 // insertion order (a set is walked only through sorted()), so the hash needs only to agree
 // with equality.
-inline std::uint64_t hash_key(Int v)
+namespace detail {
+// splitmix64's finaliser
+inline std::uint64_t key_mix(std::uint64_t x)
 {
-    // splitmix64's finaliser, of the value (of a big one, of its hash: equal values, equal keys)
-#if SNAKEHEAD_BIGINT
-    auto x = static_cast<std::uint64_t>(v.is_small() ? v.value() : bigint::hash(v.word()));
-#else
-    auto x = static_cast<std::uint64_t>(v.value());
-#endif
     x = (x ^ (x >> 30)) * 0xbf58476d1ce4e5b9ULL;
     x = (x ^ (x >> 27)) * 0x94d049bb133111ebULL;
     return x ^ (x >> 31);
+}
+// What hash_key(Int) mixes of a 64-bit value, without making the Int: the value in the small
+// range, else the hash() a big one has (CPython's: the magnitude modulo 2**61 - 1, signed, -1
+// made -2), so that a std::int64_t key, a float's bits and a key of a fixed width hash as the
+// int does with no allocation (a host's dict lookup may not allocate)
+inline std::uint64_t key_bits(std::int64_t x)
+{
+#if SNAKEHEAD_BIGINT
+    constexpr std::int64_t small = std::int64_t{1} << 62;
+    if (x >= small || x < -small) [[unlikely]] {
+        const std::uint64_t m = x < 0 ? 0 - static_cast<std::uint64_t>(x) : static_cast<std::uint64_t>(x);
+        const auto h = static_cast<std::int64_t>(m % ((std::uint64_t(1) << 61) - 1));
+        const std::int64_t r = x < 0 ? -h : h;
+        return static_cast<std::uint64_t>(r == -1 ? -2 : r);
+    }
+#endif
+    return static_cast<std::uint64_t>(x);
+}
+}  // namespace detail
+
+inline std::uint64_t hash_key(Int v)
+{
+    // the value's bits mixed (of a big one, its hash: equal values, equal keys)
+#if SNAKEHEAD_BIGINT
+    if (!v.is_small()) [[unlikely]]
+        return detail::key_mix(static_cast<std::uint64_t>(bigint::hash(v.word())));
+#endif
+    return detail::key_mix(static_cast<std::uint64_t>(v.value()));
 }
 inline std::uint64_t hash_key(bool v) { return hash_key(Int(v ? 1 : 0)); }
 std::uint64_t hash_key(const str& s);
@@ -470,7 +494,7 @@ inline std::uint64_t hash_key(double v)
         v = 0.0;
     std::uint64_t bits;
     std::memcpy(&bits, &v, sizeof bits);
-    return hash_key(Int(static_cast<std::int64_t>(bits)));
+    return detail::key_mix(detail::key_bits(static_cast<std::int64_t>(bits)));
 }
 inline bool key_equal(double a, double b) { return a == b; }
 
@@ -479,9 +503,9 @@ template <class T>
     requires(std::is_integral_v<T> && !std::is_same_v<T, bool> && !std::is_same_v<T, std::int64_t>)
 std::uint64_t hash_key(T v)
 {
-    return hash_key(Int(static_cast<std::int64_t>(v)));
+    return detail::key_mix(detail::key_bits(static_cast<std::int64_t>(v)));
 }
-inline std::uint64_t hash_key(std::int64_t v) { return hash_key(Int(v)); }
+inline std::uint64_t hash_key(std::int64_t v) { return detail::key_mix(detail::key_bits(v)); }
 inline std::uint64_t hash_key(float v) { return hash_key(static_cast<double>(v)); }
 template <class T>
     requires(std::is_arithmetic_v<T> && !std::is_same_v<T, bool> && !std::is_same_v<T, double>)
@@ -501,7 +525,7 @@ template <class... Ts>
 bool key_equal(const std::tuple<Ts...>& a, const std::tuple<Ts...>& b);
 
 // A tuple: its elements' hashes combined, its elements compared in turn.
-inline std::uint64_t hash_combine(std::uint64_t h, std::uint64_t x) { return hash_key(Int(static_cast<std::int64_t>(h * 31 + x))); }
+inline std::uint64_t hash_combine(std::uint64_t h, std::uint64_t x) { return detail::key_mix(detail::key_bits(static_cast<std::int64_t>(h * 31 + x))); }
 template <class A, class B>
 std::uint64_t hash_key(const std::pair<A, B>& p)
 {

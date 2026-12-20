@@ -257,7 +257,7 @@ void main()
             kept.append(snakehead::init(snakehead::make<Labelled>(), i,
                                         static_cast<double>(i) * 0.25,
                                         "l" + snakehead::to_str(snakehead::Int(i))));
-            if (snakehead::Int(i) % 3 != 2) {
+            if (snakehead::mod64(i, 3) != 2) {
                 // L64: kept.append(Skipping())
                 Skipping* skipping_1 = snakehead::init(snakehead::make<Skipping>());
                 SNK_CHECK(64);
@@ -265,7 +265,7 @@ void main()
             } else {
                 kept.append(snakehead::init(snakehead::make<Tagged>(), i, 0.5, "p", 7));
             }
-            if (snakehead::Int(i) % 2 == 0) {
+            if (snakehead::mod64(i, 2) == 0) {
                 // L68: shapes.append(Square(i))
                 Square* square_1 = snakehead::init(snakehead::make<Square>(), i);
                 SNK_CHECK(68);

@@ -36,8 +36,8 @@ snakehead::Int walk(::snk::arcade::board::Board* b, snakehead::list<Move> moves)
         } else {
             row += 1;
         }
-        b->put(snakehead::Int(row) % ::snk::arcade::SIZE, snakehead::Int(col) % ::snk::arcade::SIZE,
-               step);
+        b->put(snakehead::mod64(row, ::snk::arcade::SIZE),
+               snakehead::mod64(col, ::snk::arcade::SIZE), step);
         SNK_CHECK(23);
         step += 1;
     }

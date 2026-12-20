@@ -65,16 +65,14 @@ snakehead::list<snakehead::Int> forward(snakehead::Int start, snakehead::Int sto
         std::int64_t i_a_3 = 0;
         std::int64_t i_b_3 = 0;
         snakehead::Int i_base_3 = 0;
-        snakehead::range_bounds(i_from_3, i_to_3, std::int64_t{9223372036854775807}, i_a_3, i_b_3,
-                                &i_base_3);
+        snakehead::detail::range_steps(i_from_3, i_to_3, std::int64_t{9223372036854775807}, i_b_3,
+                                       i_base_3);
         for (std::int64_t i_i_3 = i_a_3; i_i_3 < i_b_3; ) {
             SNK_SAFEPOINT(22);
-            const std::int64_t i_i_3_end_1 = snakehead::range_block_end(i_i_3, i_b_3,
-                                                                        std::int64_t{9223372036854775807});
-            for (; i_i_3 < i_i_3_end_1; i_i_3 = snakehead::range_step(i_i_3,
-                                                                      std::int64_t{9223372036854775807},
-                                                                      i_i_3_end_1)) {
-                i = i_base_3 + snakehead::Int(i_i_3);
+            const std::int64_t i_i_3_end_1 = snakehead::range_block_end(i_i_3, i_b_3, 1);
+            for (; i_i_3 < i_i_3_end_1; i_i_3++) {
+                i = i_base_3 + snakehead::Int(i_i_3) *
+                    snakehead::Int(std::int64_t{9223372036854775807});
                 out_.append(i);
             }
         }
@@ -84,16 +82,14 @@ snakehead::list<snakehead::Int> forward(snakehead::Int start, snakehead::Int sto
         std::int64_t i_a_4 = 0;
         std::int64_t i_b_4 = 0;
         snakehead::Int i_base_4 = 0;
-        snakehead::range_bounds(i_from_4, i_to_4, (-std::int64_t{9223372036854775807} - 1), i_a_4,
-                                i_b_4, &i_base_4);
-        for (std::int64_t i_i_4 = i_a_4; i_i_4 > i_b_4; ) {
+        snakehead::detail::range_steps(i_from_4, i_to_4, (-std::int64_t{9223372036854775807} - 1),
+                                       i_b_4, i_base_4);
+        for (std::int64_t i_i_4 = i_a_4; i_i_4 < i_b_4; ) {
             SNK_SAFEPOINT(25);
-            const std::int64_t i_i_4_end_1 = snakehead::range_block_end(i_i_4, i_b_4,
-                                                                        (-std::int64_t{9223372036854775807} - 1));
-            for (; i_i_4 > i_i_4_end_1; i_i_4 = snakehead::range_step(i_i_4,
-                                                                      (-std::int64_t{9223372036854775807} - 1),
-                                                                      i_i_4_end_1)) {
-                i = i_base_4 + snakehead::Int(i_i_4);
+            const std::int64_t i_i_4_end_1 = snakehead::range_block_end(i_i_4, i_b_4, 1);
+            for (; i_i_4 < i_i_4_end_1; i_i_4++) {
+                i = i_base_4 + snakehead::Int(i_i_4) *
+                    snakehead::Int((-std::int64_t{9223372036854775807} - 1));
                 out_.append(i);
             }
         }

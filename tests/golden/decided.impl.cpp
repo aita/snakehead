@@ -491,7 +491,7 @@ void sorted_without_key()
     snakehead::list<std::pair<snakehead::Int, snakehead::Int>> snk_h_comp_104_17;
     for (std::int64_t snk_h_v_n_104_17 = 0; snk_h_v_n_104_17 < 7; snk_h_v_n_104_17++) {
         snk_h_comp_104_17.append(std::pair<snakehead::Int,
-                                 snakehead::Int>{snakehead::Int(snk_h_v_n_104_17) % 3, snk_h_v_n_104_17});
+                                 snakehead::Int>{snakehead::mod64(snk_h_v_n_104_17, 3), snk_h_v_n_104_17});
     }
     snakehead::list<std::pair<snakehead::Int, snakehead::Int>> tmp_3 = snakehead::sorted_by(snk_h_comp_104_17,
                                                                                             lambda_closure_0{},
@@ -500,7 +500,7 @@ void sorted_without_key()
     snakehead::list<std::pair<snakehead::Int, snakehead::Int>> snk_h_comp_104_74;
     for (std::int64_t snk_h_v_n_104_74 = 0; snk_h_v_n_104_74 < 7; snk_h_v_n_104_74++) {
         snk_h_comp_104_74.append(std::pair<snakehead::Int,
-                                 snakehead::Int>{snakehead::Int(snk_h_v_n_104_74) % 3, snk_h_v_n_104_74});
+                                 snakehead::Int>{snakehead::mod64(snk_h_v_n_104_74, 3), snk_h_v_n_104_74});
     }
     snakehead::print(tmp_3, snakehead::sorted(snk_h_comp_104_74, false));
     // L105: print(sorted([True, False, True]), min([True, False]))
