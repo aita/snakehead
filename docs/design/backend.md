@@ -742,8 +742,11 @@ Why so:
   containers written in Snakehead from the start.
 - **The native backend before C# (8)** and **the C compiler and the sample last (11)**, as before.
 
-Waiting on other work, not placed: the kernel design's outputs (GLSL first) are not placed by
-the release plan; the VM's second tier (Q20) when the VM's JIT reaches it; J2, N3, N4, C4, C5, G2
+The kernel design's outputs (C++ without the runtime, then GLSL) come **after self-hosting**
+(owner, 2026-12-20), written in Snakehead like every other backend; their place among 3 to 11 is
+not decided.
+
+Waiting on other work, not placed: the VM's second tier (Q20) when the VM's JIT reaches it; J2, N3, N4, C4, C5, G2
 when a program asks.
 
 ## Questions
