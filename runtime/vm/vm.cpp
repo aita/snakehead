@@ -438,7 +438,13 @@ struct VClass {
     bool closed = false, slots = false, has_vars_order = false;
     bool frozen = false;   // a frozen dataclass's (or below one): setattr() raises FrozenInstanceError
     std::vector<std::uint32_t> vars_order;
+    // reflect.set()'s facts by field (none where the image gives none): its fixed width (0 i8 ...
+    // 7 u64, 8 f32, 9 f64; 255 none) and whether its class body annotates it
+    std::vector<std::uint8_t> field_width, field_annotated;
     std::vector<std::pair<std::string, std::uint8_t>> members;
+    // a ClassVar's or an InitVar's class default by name (getattr reads it): the constant
+    // (None: 0) and its type; type 0xffffffff where it is no constant
+    std::vector<std::pair<std::string, std::pair<Word, std::uint32_t>>> member_values;
     // an object that records its fields' writes (item 6): its "<set>" bits (60 to a word, the
     // first word's field here, the others after it) and its "<order>" list
     int set_slot = -1, order_slot = -1;
@@ -1924,6 +1930,7 @@ const NativeEntry native_table[] = {
     {"reflect.getattr", NV(x) reflect_native(2, a, r); NE},
     {"reflect.getattr_or", NV(x) reflect_native(3, a, r); NE},
     {"reflect.setattr", NV(x) reflect_native(4, a, r); NE},
+    {"reflect.set", NV(x) reflect_native(5, a, r); NE},
     // a Protocol's attribute of an object of any class that conforms: its field by name
     {"attr.get", NV(x)
         const int i = field_by_name(a[0].p, a[1]);
@@ -3458,7 +3465,7 @@ const char* load(const std::uint8_t* bytes, std::size_t size, Image** out)
     Reader r{bytes, bytes + size};
     if (r.u32() != magic)
         return "not an image (no SHBC header)";
-    if (r.u16() != 15)
+    if (r.u16() != 16)
         return "an image of another version";
     r.u16();
     auto* im = new Image;
@@ -3639,10 +3646,27 @@ const char* load(const std::uint8_t* bytes, std::size_t size, Image** out)
                     c->vars_order.push_back(k);
             }
         }
+        if ((flags & 128) != 0) {
+            const std::uint32_t n = r.u32();
+            if (n != nfl)
+                r.error = "reflection's field facts of another length";
+            for (std::uint32_t j = 0; j < n && r.error == nullptr; j++) {
+                c->field_width.push_back(r.u8());
+                c->field_annotated.push_back(r.u8());
+            }
+        }
         const std::uint32_t nm = r.u32();
         for (std::uint32_t j = 0; j < nm && r.error == nullptr; j++) {
             std::string mn = r.text();
-            c->members.emplace_back(std::move(mn), r.u8());
+            const std::uint8_t k = r.u8();
+            if (k == 2 || k == 3) {
+                const std::uint32_t kc = r.u32(), kt = r.u32();
+                if (kc > im->consts.size() || (kt != 0xffffffff && kt >= im->types.size()))
+                    r.error = "a class attribute's constant out of range";
+                else
+                    c->member_values.emplace_back(mn, std::make_pair(kc == 0 ? Word{} : im->consts[kc - 1], kt));
+            }
+            c->members.emplace_back(std::move(mn), k);
         }
         const std::uint32_t ndf = r.u32();
         for (std::uint32_t j = 0; j < ndf && r.error == nullptr; j++) {
@@ -4027,6 +4051,71 @@ void reflect_vars(Object* o, Word* r)
 
 }  // namespace
 
+// reflect.set(o, n, v) (reflect.cpp's setattr_status with convert, and its texts): an int into a
+// float field, a float into an f32 rounded (OverflowError beyond it), an int into a fixed-width
+// int kept modulo its width
+void reflect_set(Object* o, const VClass* c, const std::string& n, Word v)
+{
+    const std::string q = "'" + n + "'";
+    if (c->frozen) {
+        const std::string text = "cannot assign to field " + q;
+        raise_text<FrozenInstanceError>(text.c_str(), text.size());
+        return;
+    }
+    if (is_dunder_name(n)) {
+        snakehead::detail::raise_no_attribute(o, n.c_str());
+        return;
+    }
+    const int i = field_named(c, n);
+    if (i < 0) {
+        const std::uint8_t k = member_kind(c, n);
+        if (k != 0 && k != 5)
+            reflect_type_error(q + " of '" + c->name + "' is not a field");
+        else if (k == 5)
+            vm_fatal((q + " is a property of '" + c->name + "': a property by name is not supported yet (reflection's step 2)").c_str());
+        else
+            reflect_attribute_error("'" + c->name + "' object has no attribute " + q + " and no __dict__ for setting new attributes");
+        return;
+    }
+    const auto at = static_cast<std::size_t>(i);
+    if (at >= c->field_annotated.size() || c->field_annotated[at] == 0) {
+        reflect_type_error(q + " of '" + c->name + "' has no class-body annotation: reflect.get() and reflect.set() read annotated fields (M5)");
+        return;
+    }
+    const std::uint32_t t = c->field_types[at];
+    Word w;
+    if (!dyn_to(v, c->image, t, &w)) {
+        reflect_type_error("field " + q + " of '" + c->name + "' takes " + type_text(c->image, t) + ", not " + any_type_name(v));
+        return;
+    }
+    const std::uint8_t width = c->field_width[at];
+    if (width <= 7) {   // stored modulo the width, as i32(x) is
+        const std::uint64_t x = iv(w).low_bits();
+        std::int64_t k;
+        switch (width) {
+        case 0: k = static_cast<std::int8_t>(x); break;
+        case 1: k = static_cast<std::int16_t>(x); break;
+        case 2: k = static_cast<std::int32_t>(x); break;
+        case 4: k = static_cast<std::uint8_t>(x); break;
+        case 5: k = static_cast<std::uint16_t>(x); break;
+        case 6: k = static_cast<std::uint32_t>(x); break;
+        default: k = static_cast<std::int64_t>(x); break;
+        }
+        w = width == 7 ? wI(Int::from_u64(x)) : wi(k);   // (a u64: an int up to 2**64 - 1)
+    } else if (width == 8) {
+        const double x = w.f;
+        const float f = static_cast<float>(x);
+        if (std::isfinite(x) && !std::isfinite(f)) {
+            const std::string text = snakehead::to_text(x) + " does not fit in f32";
+            raise_text<OverflowError>(text.c_str(), text.size());
+            return;
+        }
+        w.f = static_cast<double>(f);
+    }
+    fields_of(o)[i] = w;
+    record_set(o, static_cast<std::uint32_t>(i));
+}
+
 void reflect_native(int op, Word* a, Word* r)
 {
     Object* o = a[0].p;
@@ -4036,6 +4125,11 @@ void reflect_native(int op, Word* a, Word* r)
         return;
     }
     const std::string n(as_str(a[1]).view());
+    if (op == 5) {   // reflect.set: a converting store into an annotated field
+        reflect_set(o, c, n, a[2]);
+        *r = wp(nullptr);
+        return;
+    }
     if (op == 4) {   // setattr: a strict store
         if (c->frozen) {   // a frozen dataclass's __setattr__ refuses every name, before anything else
             const std::string text = "cannot assign to field '" + n + "'";
@@ -4094,8 +4188,18 @@ void reflect_native(int op, Word* a, Word* r)
             if (found && op != 1) {
                 if (k == 1)
                     *r = wp(new_fn(find_method(c, n), o, 0));   // the bound method
-                else
-                    not_yet(c, n, k == 2 ? "a ClassVar" : "an InitVar");
+                else {
+                    // a ClassVar's or an InitVar's class default, as CPython finds it on the class
+                    bool done = false;
+                    for (const auto& [mn, value] : c->member_values)
+                        if (mn == n && value.second != 0xffffffff) {
+                            *r = box_as(value.first, c->image, value.second);
+                            done = true;
+                            break;
+                        }
+                    if (!done)
+                        not_yet(c, n, k == 2 ? "a ClassVar" : "an InitVar");
+                }
             }
         } else if (!c->closed) {
             cannot_answer(c, n, false);

@@ -125,7 +125,7 @@ let natives_known =
     "str.find"; "str.isalpha"; "str.isdigit"; "str.islower"; "str.isspace"; "str.isupper"; "str.join";
     "str.ljust"; "str.lower"; "str.lstrip"; "str.replace"; "str.rjust"; "str.rstrip"; "str.split";
     "str.startswith"; "str.strip"; "str.title"; "str.upper"; "str.zfill"; "sum_f"; "sum_i";
-    "type.name"; "hash"; "list.set_slice"; "list.erase_slice"; "time.sleep_any"; "math.vector_norm"; "round_f_digits"; "round_i_digits"; "td.init"; "dict.next_pos"; "dict.item_at"; "ue.encoding"; "ue.reason"; "ue.start"; "ue.end"; "ue.decode_object"; "ue.encode_object"; "bytes.lit"; "bytes.new"; "bytearray.new"; "bytes.of_count"; "bytearray.of_count"; "bytes.of_ints"; "bytearray.of_ints"; "bytes.of_view"; "bytearray.of_view"; "bytes.fromhex"; "bytearray.fromhex"; "encode_utf8"; "encode_ascii"; "encode_latin1"; "encode_named"; "b.len"; "b.get"; "b.set"; "b.eq"; "b.cmp"; "b.add"; "b.mul"; "b.iadd"; "b.imul"; "b.decode_utf8"; "b.decode_ascii"; "b.decode_latin1"; "b.decode_named"; "b.hex"; "b.find"; "b.find_i"; "b.index"; "b.index_i"; "b.count"; "b.count_i"; "b.contains"; "b.contains_i"; "b.startswith"; "b.endswith"; "b.split"; "b.split_whitespace"; "b.join"; "b.replace"; "b.strip"; "b.lstrip"; "b.rstrip"; "b.upper"; "b.lower"; "b.slice"; "b.to_list"; "b.append"; "b.extend"; "b.extend_ints"; "b.pop"; "b.insert"; "b.remove"; "b.clear"; "b.reverse"; "b.copy"; "b.erase_slice"; "b.erase"; "b.set_slice"; "random.seed"; "random.random"; "third_party_notices"; "exc.with_tb"; "exc.traceback"; "tb.next"; "tb.lineno"; "tb.name"; "tb.filename"; "tb.source"; "exc.type_name"; "exc.report_str"; "view.new"; "dict.end_pos"; "dict.prev_pos"; "view.dict"; "exec.new"; "job.new"; "job.set"; "job.fail"; "job.result"; "job.done"; "exec.shutdown"; "dict.get_t"; "list.boxed_t"; "td.has"; "td.count"; "td.add"; "td.check"; "td.del"; "exc.notes"; "math.erf"; "math.erfc"; "math.fabs"; "math.ldexp"; "math.frexp_mantissa"; "math.frexp_exponent"; "math.modf_fraction"; "math.modf_integer"; "math.isnan"; "math.isinf"; "math.isfinite"; "math.nextafter"; "math.nextafter_steps"; "math.ulp"; "time.perf_counter_ns"; "time.time"; "time.time_ns"; "time.sleep"; "math.atan2"; "math.copysign"; "math.fma"; "time.perf_counter"; "percent_chr"; "exc.add_note"; "id"; "format_str"; "format_bool"; "percent_spec"; "dict.iter_check"; "object.field_set"; "reflect.vars"; "reflect.hasattr"; "reflect.getattr"; "reflect.getattr_or"; "reflect.setattr"; "vm.collect"; "vm.live_bytes"; "exc.setargs"; "exc.with_cause"; "exc.system_exit"; "exc.value"; "exc.code";
+    "type.name"; "hash"; "list.set_slice"; "list.erase_slice"; "time.sleep_any"; "math.vector_norm"; "round_f_digits"; "round_i_digits"; "td.init"; "dict.next_pos"; "dict.item_at"; "ue.encoding"; "ue.reason"; "ue.start"; "ue.end"; "ue.decode_object"; "ue.encode_object"; "bytes.lit"; "bytes.new"; "bytearray.new"; "bytes.of_count"; "bytearray.of_count"; "bytes.of_ints"; "bytearray.of_ints"; "bytes.of_view"; "bytearray.of_view"; "bytes.fromhex"; "bytearray.fromhex"; "encode_utf8"; "encode_ascii"; "encode_latin1"; "encode_named"; "b.len"; "b.get"; "b.set"; "b.eq"; "b.cmp"; "b.add"; "b.mul"; "b.iadd"; "b.imul"; "b.decode_utf8"; "b.decode_ascii"; "b.decode_latin1"; "b.decode_named"; "b.hex"; "b.find"; "b.find_i"; "b.index"; "b.index_i"; "b.count"; "b.count_i"; "b.contains"; "b.contains_i"; "b.startswith"; "b.endswith"; "b.split"; "b.split_whitespace"; "b.join"; "b.replace"; "b.strip"; "b.lstrip"; "b.rstrip"; "b.upper"; "b.lower"; "b.slice"; "b.to_list"; "b.append"; "b.extend"; "b.extend_ints"; "b.pop"; "b.insert"; "b.remove"; "b.clear"; "b.reverse"; "b.copy"; "b.erase_slice"; "b.erase"; "b.set_slice"; "random.seed"; "random.random"; "third_party_notices"; "exc.with_tb"; "exc.traceback"; "tb.next"; "tb.lineno"; "tb.name"; "tb.filename"; "tb.source"; "exc.type_name"; "exc.report_str"; "view.new"; "dict.end_pos"; "dict.prev_pos"; "view.dict"; "exec.new"; "job.new"; "job.set"; "job.fail"; "job.result"; "job.done"; "exec.shutdown"; "dict.get_t"; "list.boxed_t"; "td.has"; "td.count"; "td.add"; "td.check"; "td.del"; "exc.notes"; "math.erf"; "math.erfc"; "math.fabs"; "math.ldexp"; "math.frexp_mantissa"; "math.frexp_exponent"; "math.modf_fraction"; "math.modf_integer"; "math.isnan"; "math.isinf"; "math.isfinite"; "math.nextafter"; "math.nextafter_steps"; "math.ulp"; "time.perf_counter_ns"; "time.time"; "time.time_ns"; "time.sleep"; "math.atan2"; "math.copysign"; "math.fma"; "time.perf_counter"; "percent_chr"; "exc.add_note"; "id"; "format_str"; "format_bool"; "percent_spec"; "dict.iter_check"; "object.field_set"; "reflect.vars"; "reflect.hasattr"; "reflect.getattr"; "reflect.getattr_or"; "reflect.setattr"; "reflect.set"; "vm.collect"; "vm.live_bytes"; "exc.setargs"; "exc.with_cause"; "exc.system_exit"; "exc.value"; "exc.code";
     "exc.repr"; "exc.cause"; "exc.context"; "exc.suppress_context"; "exc.enter"; "exc.leave"; "attr.get"; "attr.set"; "type.ref"; "type.enum"; "type.of"; "tdesc.name"; "tdesc.module"; "tdesc.repr"; "tdesc.sub"; "gen.check_sent"; "exc.handling"; "exc.reraise"; "exc.repr_or_none"; "exc.str_or_none"; "exc.args"; "tupleof.get"; "range_last"; "range_count"; "divmod_f"; "pow_mod"; "list.as_floats"; "dict.copy"; "flag.contains"; "flag.name_t"; "flag.members"; "flag.of"; "flag.invert"; "bit_count"; "tuple.at"; "str.maketrans"; "str.maketrans_d"; "str.translate"; "min_or_t"; "max_or_t"; "min2_t"; "max2_t"; "type.repr"; "free_var"; "dict.merge"; "dict.update"; "str.split_whitespace"; "str.partition"; "str.rpartition"; "str.startswith_any"; "str.endswith_any"; "min_or_i"; "max_or_i"; "min_or_f"; "max_or_f"; "min_or_s"; "max_or_s"; "sys.argv";
     "min_s"; "max_s"; "min2_s"; "max2_s"; "str.swapcase"; "str.splitlines"; "math.sqrt"; "format_int"; "format_float";
     "int_base"; "slice3"; "dict.setdefault"; "list.irepeat"; "str.find_at"; "str.rfind_at"; "str.count_at"; "str.startswith_at"; "str.endswith_at"; "str.index_at"; "str.rindex_at"; "str.rfind"; "str.index"; "str.rindex"; "str.removeprefix"; "str.removesuffix";
@@ -755,6 +755,11 @@ and into fc (x : expr) d =
   let loc = x.loc in
   let saved = fc.top in
   (match x.e with
+   | Int n when Int64.compare n 0L < 0 && (match x.ty with TFixed U64 | TLiteral (TFixed U64, _) -> true | _ -> false) ->
+     (* a u64 above 2**63 - 1 (its bits as an int64 here): the int it is, parsed from its text *)
+     let t = temp loc fc in
+     abx fc "LOADK" t (const_index (KStr (Printf.sprintf "%Lu" n)));
+     abc fc "PARSEI" d t 0
    | Int n -> if fits16 n then abx fc "LOADI" d (Int64.to_int n + 32768) else abx fc "LOADK" d (const_index (KInt n))
    | BigInt b ->
      (* past 64 bits: its decimal text in the constant pool, parsed as int() parses it *)
@@ -2259,7 +2264,7 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
     end;
     abc fc "NEWTUP" d base 2;
     word fc (tuple_type loc ty)
-  | Reflect (("vars" | "hasattr" | "getattr" | "getattr_or" | "setattr") as n, _) ->
+  | Reflect (("vars" | "hasattr" | "getattr" | "getattr_or" | "setattr" | "set") as n, _) ->
     native_call ("reflect." ^ n)
   | RandomSeed -> native_call "random.seed"
   | RandomRandom -> native_call "random.random"
@@ -3348,6 +3353,20 @@ let rec carries_attrs (c : cls) =
   (match c.base with Some b when not b.cbuiltin -> carries_attrs b | _ -> false)
   || (Hashtbl.mem Semantic.Types.dynamic_mods c.cmod && plain c && not (generic_of c).dataclass)
 
+(* a class default getattr reads (a ClassVar's, an InitVar's): its constant (1 + its index; 0 for
+   None) and its type; None where it is no constant *)
+let rec member_const (x : expr) =
+  match x.e, base_ty x.ty with
+  | ToUnion (_, a), _ -> member_const a
+  | Int i, TFloat -> Some (1 + const_index (KFloat (Int64.to_float i)), TFloat)
+  | ToFloat { e = Int i; _ }, _ -> Some (1 + const_index (KFloat (Int64.to_float i)), TFloat)
+  | Int i, _ -> Some (1 + const_index (KInt i), TInt)
+  | Float (f, _), _ -> Some (1 + const_index (KFloat f), TFloat)
+  | Str t, _ -> Some (1 + const_index (KStr t), TStr)
+  | Bool v, _ -> Some (1 + const_index (KInt (if v then 1L else 0L)), TBool)
+  | None_, _ -> Some (0, TNone)
+  | _ -> None
+
 let emit_class (c : cls) =
   let g = generic_of c in
   if tracked c && List.exists (fun (k : cls) -> (not k.dataclass) && List.exists (fun (f : field) -> f.fdefault <> None) k.fields) (Semantic.Unset.chain c) then
@@ -3406,6 +3425,17 @@ let emit_class (c : cls) =
   (* reflection's facts (Semantic.Unset): closed (an absent name is CPython's answer), slots
      (vars() is a TypeError), and vars()'s order where every object has every field *)
   let closed = Semantic.Unset.closed g in
+  let rec field_facts (x : cls) =
+    (match base_of x with Some bx when not bx.cbuiltin -> field_facts bx | _ -> [])
+    @ in_instance x (fun () ->
+        let gx = generic_of x in
+        List.map (fun (f : field) ->
+            let w = match resolve f.fty with
+              | TFixed k -> (match k with I8 -> 0 | I16 -> 1 | I32 -> 2 | I64 -> 3 | U8 -> 4 | U16 -> 5 | U32 -> 6 | U64 -> 7 | F32 -> 8 | F64 -> 9)
+              | _ -> 255 in
+            (w, gx.dataclass && List.exists (fun (d : field) -> d.fname = f.fname) gx.dfields)) gx.fields) in
+  let facts = field_facts c in
+  let facts_needed = !Hir.program_reflects && List.exists (fun (w, a) -> w <> 255 || a) facts in
   let rec slots (k : cls) = (generic_of k).dslots || (match k.base with Some b when not b.cbuiltin -> slots b | _ -> false) in
   let order =
     let names = Semantic.Unset.vars_order g in
@@ -3413,10 +3443,19 @@ let emit_class (c : cls) =
     if List.sort Stdlib.compare names = List.sort Stdlib.compare (List.map fst all) then Some (List.map index_of names) else None in
   Buffer.add_uint8 b ((if repr_gen then 1 else 0) lor (if eq_gen then 2 else 0) lor (if closed then 4 else 0)
                       lor (if slots c then 8 else 0) lor (if order <> None then 16 else 0) lor (if hash_gen then 32 else 0)
-                      lor (if List.exists (fun (k : cls) -> k.dataclass && k.frozen) (Semantic.Unset.chain c) then 64 else 0));
+                      lor (if List.exists (fun (k : cls) -> k.dataclass && k.frozen) (Semantic.Unset.chain c) then 64 else 0)
+                      lor (if facts_needed then 128 else 0));
   if repr_gen then (let l = gen_fields (fun f -> f.fopts.frepr) in u32 b (List.length l); List.iter (u32 b) l);
   if eq_gen then (let l = gen_fields (fun f -> f.fopts.fcompare) in u32 b (List.length l); List.iter (u32 b) l);
   (match order with Some l -> u32 b (List.length l); List.iter (u32 b) l | None -> ());
+  (* reflect.set()'s facts of each field: its fixed width (0 i8 ... 7 u64, 8 f32, 9 f64; 255
+     none) and whether its class body annotates it (a dataclass's field) *)
+  if facts_needed then begin
+    u32 b (List.length fields);
+    List.iteri (fun i _ ->
+        let w, a = if i < List.length facts then List.nth facts i else (255, false) in
+        Buffer.add_uint8 b w; Buffer.add_uint8 b (if a then 1 else 0)) fields
+  end;
   (* the names of its other members (methods, class variables, InitVars), each with its kind:
      1 a method, 2 a ClassVar, 3 an InitVar with a class default, 4 one without, 5 a property *)
   let members =
@@ -3426,11 +3465,23 @@ let emit_class (c : cls) =
                                     else Some (m.mname, 1)) g.methods
                 @ List.filter_map (fun (f : field) -> if f.fopts.finitvar then Some (f.fname, if f.fdefault <> None then 3 else 4) else None) g.dfields
                 @ List.map (fun (k : Hir.const) -> (k.Hir.kname, 2)) g.classvars in
-      let acc = List.fold_left (fun a ((n, _) as m) -> if List.mem_assoc n a then a else a @ [ m ]) acc own in
+      let own = List.map (fun (n, k) ->
+          (* a ClassVar's or an InitVar's class default: a constant and its type, as getattr reads it *)
+          let value = match k with
+            | 2 -> Option.map (fun (x : Hir.const) -> x.kvalue) (List.find_opt (fun (x : Hir.const) -> x.Hir.kname = n) g.classvars)
+            | 3 -> Option.join (Option.map (fun (f : field) -> f.fdefault) (List.find_opt (fun (f : field) -> f.fname = n) g.dfields))
+            | _ -> None in
+          (n, k, Option.bind value member_const)) own in
+      let acc = List.fold_left (fun a ((n, _, _) as m) -> if List.exists (fun (x, _, _) -> x = n) a then a else a @ [ m ]) acc own in
       match g.base with Some b when not b.cbuiltin && b.chost = None -> up b acc | _ -> acc in
     up c [] in
   u32 b (List.length members);
-  List.iter (fun (n, k) -> str b n; Buffer.add_uint8 b k) members;
+  List.iter (fun (n, k, v) ->
+      str b n; Buffer.add_uint8 b k;
+      if k = 2 || k = 3 then
+        match v with
+        | Some (ki, t) -> u32 b ki; u32 b (type_index c.cloc t)
+        | None -> u32 b 0; u32 b 0xffffffff) members;
   (* the class defaults a read of a field not set finds (Hir.class_default_of): the field's
      index and its constant (1 + its index; 0 for None) *)
   let defaults =
@@ -3465,7 +3516,7 @@ let write_image ~entry =
   let im = !img in
   let b = Buffer.create 4096 in
   u32 b 0x43424853;
-  u16 b 15;
+  u16 b 16;
   u16 b 0;
   let consts = items im.consts in
   u32 b (List.length consts);

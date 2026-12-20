@@ -1278,7 +1278,16 @@ constrained generic's combination is found by the arguments of its constrained t
 only (a constrained class's, then the method's own), the unconstrained ones staying parameters
 of the instance.
 
-The VM corpus is 309 programs of 313, all as CPython.
+reflect.set() checks as the C++ path's: a frozen class, a dunder name, a member that is not a
+field, a field with no class-body annotation, then the value's type (dyn_to), each with
+CPython's or the C++ path's error; a fixed-width field wraps the int to its width, an f32 field
+rounds through float and raises OverflowError past its range. These facts are the class's
+record's since image version 16 (flag 128, written only when the program reflects: per field a
+width code and whether it is annotated). getattr() of a ClassVar or of an InitVar with a
+constant default gives that constant (the members record carries it, with its type). A u64
+literal past 2**63-1 is loaded as text and parsed (PARSEI), as the word cannot hold it.
+
+The VM corpus is 311 programs of 313, all as CPython.
 
 ## 10. Open points
 
