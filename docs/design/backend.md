@@ -234,7 +234,8 @@ The collector's contract is the one Snakehead 0.2 sets and 0.3 extends to thread
 frames keep their references in a shadow stack, the collector runs at safe points of generated
 code, and every thread stops at them in 0.3. The collector stays exact (no conservative scan of a
 stack), which every backend here keeps: a backend writes the same shadow frames, or exact stack
-maps where it owns the frame layout (the native backend and the JIT).
+maps where it owns the frame layout (the native backend and the JIT). For bare metal the runtime's own
+port layer and split collector are the bare-metal design's and the split collector's work.
 
 ## WebAssembly first (W)
 
