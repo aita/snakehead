@@ -1016,8 +1016,7 @@ corpus run the same with a 256 KiB arena and stress 1.
 **`with` in the VM.** `__enter__`, the `as` target, and `__exit__(None, None, None)` on the way
 out by the end of the body, `return`, `break` or `continue` (the exits go through the same
 cleanup list as `finally`). An exception calls `__exit__(e, e, e)` and re-raises unless a
-`bool` result is true. An `__exit__` that reads its type parameter other than comparing it
-with None (or its name) is refused (the VM passes the exception for it). Also added: a
+`bool` result is true. Also added: a
 bare `raise` in an `except` clause, `close()` through `yield from` (the delegate is closed
 first), and functions' qualified names (`f.<locals>.g`, `C.m`) in reprs and errors: image
 version 8 carries a function's qualname after its shown name. Version 9 adds the type of the
@@ -1259,7 +1258,14 @@ except clause's that may have ended since; the VM puts its own back. An int lite
 for 64 bits is a constant string the VM parses (PARSEI) into a big int; an overloaded
 function's result narrows as the C++ path narrows it.
 
-The VM corpus is 301 programs of 313, all as CPython.
+A type object (`type(x)`, a class or a built-in type named as a value, an `__exit__`'s
+exc_type, a `type[BaseException]` field) is a word holding its descriptor's address (type
+tag T_TYPE, no heap object: the collector skips it): a script class's from its classref, a
+built-in type's static one, an enum's made once per image and type. Its `__name__`,
+`__qualname__`, `__module__`, text and issubclass() are the shared runtime's on the
+descriptor; `is` and `==` compare the words.
+
+The VM corpus is 303 programs of 313, all as CPython.
 
 ## 10. Open points
 

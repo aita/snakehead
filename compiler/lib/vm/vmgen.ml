@@ -59,6 +59,7 @@ type const = KInt of int64 | KFloat of float | KStr of string
 type tdesc = DInt | DFloat | DBool | DNone | DStr | DList of int | DDict of int * int | DClass of int | DOpt of int
            | DTuple of int list | DExc | DGen | DFn | DAny | DTupleOf of int
            | DView of int * int   (* a typed dict's view: the dict's type, 0 keys 1 values 2 items *)
+           | DType   (* a type object: its descriptor's address *)
            | DEnum of int * int * (int * int) list * int * int
                (* its name, kind, members' (name, value) consts, its own __str__'s and __repr__'s funcrefs + 1 (0 none) *)
 
@@ -125,7 +126,7 @@ let natives_known =
     "str.ljust"; "str.lower"; "str.lstrip"; "str.replace"; "str.rjust"; "str.rstrip"; "str.split";
     "str.startswith"; "str.strip"; "str.title"; "str.upper"; "str.zfill"; "sum_f"; "sum_i";
     "type.name"; "hash"; "list.set_slice"; "list.erase_slice"; "time.sleep_any"; "math.vector_norm"; "round_f_digits"; "round_i_digits"; "td.init"; "dict.next_pos"; "dict.item_at"; "ue.encoding"; "ue.reason"; "ue.start"; "ue.end"; "ue.decode_object"; "ue.encode_object"; "bytes.lit"; "bytes.new"; "bytearray.new"; "bytes.of_count"; "bytearray.of_count"; "bytes.of_ints"; "bytearray.of_ints"; "bytes.of_view"; "bytearray.of_view"; "bytes.fromhex"; "bytearray.fromhex"; "encode_utf8"; "encode_ascii"; "encode_latin1"; "encode_named"; "b.len"; "b.get"; "b.set"; "b.eq"; "b.cmp"; "b.add"; "b.mul"; "b.iadd"; "b.imul"; "b.decode_utf8"; "b.decode_ascii"; "b.decode_latin1"; "b.decode_named"; "b.hex"; "b.find"; "b.find_i"; "b.index"; "b.index_i"; "b.count"; "b.count_i"; "b.contains"; "b.contains_i"; "b.startswith"; "b.endswith"; "b.split"; "b.split_whitespace"; "b.join"; "b.replace"; "b.strip"; "b.lstrip"; "b.rstrip"; "b.upper"; "b.lower"; "b.slice"; "b.to_list"; "b.append"; "b.extend"; "b.extend_ints"; "b.pop"; "b.insert"; "b.remove"; "b.clear"; "b.reverse"; "b.copy"; "b.erase_slice"; "b.erase"; "b.set_slice"; "random.seed"; "random.random"; "third_party_notices"; "exc.with_tb"; "exc.traceback"; "tb.next"; "tb.lineno"; "tb.name"; "tb.filename"; "tb.source"; "exc.type_name"; "exc.report_str"; "view.new"; "dict.end_pos"; "dict.prev_pos"; "view.dict"; "exec.new"; "job.new"; "job.set"; "job.fail"; "job.result"; "job.done"; "exec.shutdown"; "dict.get_t"; "list.boxed_t"; "td.has"; "td.count"; "td.add"; "td.check"; "td.del"; "exc.notes"; "math.erf"; "math.erfc"; "math.fabs"; "math.ldexp"; "math.frexp_mantissa"; "math.frexp_exponent"; "math.modf_fraction"; "math.modf_integer"; "math.isnan"; "math.isinf"; "math.isfinite"; "math.nextafter"; "math.nextafter_steps"; "math.ulp"; "time.perf_counter_ns"; "time.time"; "time.time_ns"; "time.sleep"; "math.atan2"; "math.copysign"; "math.fma"; "time.perf_counter"; "percent_chr"; "exc.add_note"; "id"; "format_str"; "format_bool"; "percent_spec"; "dict.iter_check"; "object.field_set"; "reflect.vars"; "reflect.hasattr"; "reflect.getattr"; "reflect.getattr_or"; "reflect.setattr"; "vm.collect"; "vm.live_bytes"; "exc.setargs"; "exc.with_cause"; "exc.system_exit"; "exc.value"; "exc.code";
-    "exc.repr"; "exc.cause"; "exc.context"; "exc.suppress_context"; "exc.enter"; "exc.leave"; "gen.check_sent"; "exc.handling"; "exc.reraise"; "exc.repr_or_none"; "exc.str_or_none"; "exc.args"; "tupleof.get"; "range_last"; "range_count"; "divmod_f"; "pow_mod"; "list.as_floats"; "dict.copy"; "flag.contains"; "flag.name_t"; "flag.members"; "flag.of"; "flag.invert"; "bit_count"; "tuple.at"; "str.maketrans"; "str.maketrans_d"; "str.translate"; "min_or_t"; "max_or_t"; "min2_t"; "max2_t"; "type.repr"; "free_var"; "dict.merge"; "dict.update"; "str.split_whitespace"; "str.partition"; "str.rpartition"; "str.startswith_any"; "str.endswith_any"; "min_or_i"; "max_or_i"; "min_or_f"; "max_or_f"; "min_or_s"; "max_or_s"; "sys.argv";
+    "exc.repr"; "exc.cause"; "exc.context"; "exc.suppress_context"; "exc.enter"; "exc.leave"; "type.ref"; "type.enum"; "type.of"; "tdesc.name"; "tdesc.module"; "tdesc.repr"; "tdesc.sub"; "gen.check_sent"; "exc.handling"; "exc.reraise"; "exc.repr_or_none"; "exc.str_or_none"; "exc.args"; "tupleof.get"; "range_last"; "range_count"; "divmod_f"; "pow_mod"; "list.as_floats"; "dict.copy"; "flag.contains"; "flag.name_t"; "flag.members"; "flag.of"; "flag.invert"; "bit_count"; "tuple.at"; "str.maketrans"; "str.maketrans_d"; "str.translate"; "min_or_t"; "max_or_t"; "min2_t"; "max2_t"; "type.repr"; "free_var"; "dict.merge"; "dict.update"; "str.split_whitespace"; "str.partition"; "str.rpartition"; "str.startswith_any"; "str.endswith_any"; "min_or_i"; "max_or_i"; "min_or_f"; "max_or_f"; "min_or_s"; "max_or_s"; "sys.argv";
     "min_s"; "max_s"; "min2_s"; "max2_s"; "str.swapcase"; "str.splitlines"; "math.sqrt"; "format_int"; "format_float";
     "int_base"; "slice3"; "dict.setdefault"; "list.irepeat"; "str.find_at"; "str.rfind_at"; "str.count_at"; "str.startswith_at"; "str.endswith_at"; "str.index_at"; "str.rindex_at"; "str.rfind"; "str.index"; "str.rindex"; "str.removeprefix"; "str.removesuffix";
     "str.expandtabs"; "str.rsplit"; "math.floor"; "math.ceil"; "math.trunc";
@@ -317,6 +318,12 @@ let rec union_member_ok (t : ty) =
   | TTupleOf e -> union_member_ok e
   | _ -> false
 
+(* a type as type() and a type object see it: base_ty's but an enum, a set and a dict as they are *)
+let type_ty (t : ty) =
+  match base_ty t with
+  | TInt | TAny -> (match t with TEnum _ | TSet _ | TFrozenSet _ | TDict _ -> t | TLiteral (b, _) -> (match b with TEnum _ -> b | _ -> base_ty b) | _ -> base_ty t)
+  | b -> b
+
 let union_ok (t : ty) = match t with TUnion ts -> List.for_all union_member_ok ts | _ -> false
 
 (* an enum the VM shows by its members (Enum, IntEnum, StrEnum: not a Flag, an int) *)
@@ -368,6 +375,7 @@ let rec type_index loc (t : ty) : int =
     | TOptional e -> DOpt (type_index loc e)
     | TClass c when c.cbuiltin -> DExc
     | TClass c -> DClass (classref c)
+    | TType _ | TExcType -> DType
     | TDictView (m, k, v) when not (is_adict (TDict (k, v))) -> DView (type_index loc (TDict (k, v)), match m with VKeys -> 0 | VValues -> 1 | VItems -> 2)
     | TDictView (VKeys, k, _) -> DList (type_index loc k)
     | TDictView (VValues, _, v) -> DList (type_index loc v)
@@ -381,7 +389,7 @@ let rec type_index loc (t : ty) : int =
     | TUnion _ when union_ok t -> DAny
     | t -> unsupported loc "values of type %s in the VM" (ty_name t) in
   let key = match d with
-    | DInt -> "i" | DFloat -> "f" | DBool -> "b" | DNone -> "n" | DStr -> "s" | DExc -> "e" | DGen -> "g" | DFn -> "F" | DAny -> "a"
+    | DType -> "y" | DInt -> "i" | DFloat -> "f" | DBool -> "b" | DNone -> "n" | DStr -> "s" | DExc -> "e" | DGen -> "g" | DFn -> "F" | DAny -> "a"
     | DList e -> Printf.sprintf "l%d" e
     | DTupleOf e -> Printf.sprintf "T%d" e
     | DEnum (n, k, ms, sf, rf) -> Printf.sprintf "E%d,%d,%d,%d:%s" n k sf rf (String.concat "," (List.map (fun (a, b) -> Printf.sprintf "%d/%d" a b) ms))
@@ -950,6 +958,12 @@ and into fc (x : expr) d =
       | EInt k -> abx fc "LOADK" d (const_index (KInt k))
       | EStr _ -> unsupported loc "a Flag of str values in the VM")
    | EnumMember (_, i) -> abx fc "LOADI" d (i + 32768)
+   | TypeRef t -> type_ref fc loc (type_ty t) d
+   | TypeOf a ->
+     (match type_ty a.ty with
+      | TClass c when not c.value -> type_of_obj fc loc a d
+      | TOptional (TClass _) -> type_of_obj fc loc a d
+      | t -> type_ref fc loc t d)   (* (known when compiling: the checker reads no effect away) *)
    | e -> unsupported loc "%s in the VM" (edesc_name e));
   fc.top <- saved
 
@@ -1519,6 +1533,37 @@ and set_args fc loc e anys =
   abx fc "CALLN" w (1 + n);
   word fc (native "exc.setargs")
 
+(* A type object (T_TYPE: its descriptor's address) of a type named when compiling *)
+and type_ref fc loc (t : ty) d =
+  let builtin n = abx fc "LOADI" d (32768 - n) in
+  let call name n =
+    abx fc "CALLN" d n; word fc (native name) in
+  match t with
+  | TInt | TFixed _ -> builtin 1; call "type.ref" 1
+  | TFloat -> builtin 2; call "type.ref" 1
+  | TBool -> builtin 3; call "type.ref" 1
+  | TStr -> builtin 4; call "type.ref" 1
+  | TNone -> builtin 5; call "type.ref" 1
+  | TList _ -> builtin 6; call "type.ref" 1
+  | TDict _ -> builtin 7; call "type.ref" 1
+  | TSet _ | TFrozenSet _ -> builtin 8; call "type.ref" 1
+  | TTuple _ -> builtin 9; call "type.ref" 1
+  | TClass c when not (is_generic_cls c) -> abx fc "LOADI" d (classref c + 32768); call "type.ref" 1
+  | TEnum en ->
+    let base = temps loc fc 2 in
+    abx fc "LOADI" base (type_index loc t + 32768);
+    abx fc "LOADK" (base + 1) (const_index (KStr (Option.value (Hashtbl.find_opt Hir.mod_pynames en.emod) ~default:"__main__")));
+    abx fc "CALLN" base 2; word fc (native "type.enum");
+    if base <> d then abc fc "MOV" d base 0
+  | t -> unsupported loc "the type %s as a value in the VM" (ty_name t)
+
+(* type(x) of an object (or None): its descriptor *)
+and type_of_obj fc loc (a : expr) d =
+  let base = temps loc fc 1 in
+  into fc a base;
+  abx fc "CALLN" base 1; word fc (native "type.of");
+  if base <> d then abc fc "MOV" d base 0
+
 and builtin fc loc ty (b : builtin) (args : expr list) order d =
   let keeps_view = match b.bk with
     | Len | Contains _ | Print _ | StrOf | ReprOf | DictView _ | AnyBox -> true
@@ -2031,16 +2076,14 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
       if w <> d then abc fc "MOV" d w 0
     | CFunc n when String.starts_with ~prefix:"snakehead::min_of<" n -> native_call ("min2" ^ suffix ty)
     | CFunc n when String.starts_with ~prefix:"snakehead::max_of<" n -> native_call ("max2" ^ suffix ty)
-    | CFunc "snakehead::type_attr_name" when (match (arg 0).e with TypeOf x -> (match base_ty x.ty with TInt | TFloat | TBool | TStr | TNone -> true | _ -> false) | _ -> false) ->
+    | CFunc "snakehead::type_attr_name" when (match (arg 0).e with TypeOf x -> (match type_ty x.ty with TInt | TFloat | TBool | TStr | TNone -> true | _ -> false) | _ -> false) ->
       (* type(x).__name__ of a value whose type is known *)
       (match (arg 0).e with
        | TypeOf x -> abx fc "LOADK" d (const_index (KStr (py_name x.ty)))
        | _ -> assert false)
-    | CFunc "snakehead::type_attr_name" when (match (arg 0).e with Local u -> (match base_ty u.vty with TOptional TExcType | TExcType -> true | _ -> false) | _ -> false) ->
-      (* exc_type.__name__ in an __exit__, which the VM passes the exception itself as (with_) *)
-      native_call "type.name"
-    | CFunc "snakehead::type_repr" when (match (arg 0).e with Local u -> (match base_ty u.vty with TOptional TExcType | TExcType -> true | _ -> false) | _ -> false) ->
-      native_call "type.repr"
+    | CFunc "snakehead::type_attr_module" -> native_call "tdesc.module"
+    | CFunc "snakehead::type_repr" -> native_call "tdesc.repr"
+    | CFunc "snakehead::is_subtype" -> native_call "tdesc.sub"
     | CFunc "snakehead::type_attr_name" when (match (arg 0).e with TypeOf x -> (match base_ty x.ty with TClass _ | TOptional (TClass _) -> true | _ -> false) | _ -> false) ->
       (* type(x).__name__ of an object: its class's name *)
       (match (arg 0).e with
@@ -2050,6 +2093,7 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
          word fc (native "type.name");
          if base <> d then abc fc "MOV" d base 0
        | _ -> assert false)
+    | CFunc "snakehead::type_attr_name" -> native_call "tdesc.name"
     | CFunc ("snakehead::any_is" | "snakehead::same_object") ->
       (* x is obj of an Any (one word) and an object or None: the same word *)
       let ra = expr fc (arg 0) in
@@ -2686,9 +2730,8 @@ and reg_local fc r ty loc =
   Hashtbl.replace fc.vars v.vid r;
   { e = Local v; ty; loc }
 
-(* __exit__ on the manager in register m: with the exception in register e as its type, value
-   and traceback (the VM has no type or traceback objects: an __exit__ may only test those for
-   None, which with_ checks), or with None for all three. Its result into a new register. *)
+(* __exit__ on the manager in register m: with the exception in register e as its value, and its
+   type and traceback, or with None for all three. Its result into a new register. *)
 and with_exit fc loc m mty (exit_ : meth) (e : int option) =
   let saved = fc.top in
   let recv = reg_local fc m mty loc in
@@ -2696,6 +2739,7 @@ and with_exit fc loc m mty (exit_ : meth) (e : int option) =
     | Some r when i = 2 ->
       (* its traceback: the exception's (the runtime's entries, as e.__traceback__ reads them) *)
       Semantic.Builtin_facts.(call_rt (runtime (CFunc "snakehead::exception_traceback_read"))) p.pvar.vty loc [ reg_local fc r p.pvar.vty loc ]
+    | Some r when i = 0 -> { e = TypeOf (reg_local fc r (TClass Semantic.Exceptions.base_exc) loc); ty = p.pvar.vty; loc }
     | Some r -> reg_local fc r p.pvar.vty loc
     | None -> { e = None_; ty = p.pvar.vty; loc } in
   let args = recv :: List.mapi arg exit_.msig.params in
@@ -2708,20 +2752,6 @@ and with_exit fc loc m mty (exit_ : meth) (e : int option) =
    exception that leaves the body, which a true result swallows, or with three Nones when it
    ends, returns, breaks or continues) *)
 and with_ fc loc m v (enter : meth) (exit_ : meth) body =
-  (* the type and the traceback the VM passes as the exception itself: only `is None` reads them *)
-  List.iteri (fun i (p : param) ->
-      if i = 0 then begin
-        let all = ref 0 and tested = ref 0 in
-        List.iter (iter_expr (fun (x : expr) ->
-            match x.e with
-            | Local u when u == p.pvar -> incr all
-            | IsNone ({ e = Local u; _ }, _) when u == p.pvar -> incr tested
-            | Call (Builtin { info = { bcall = CFunc ("snakehead::type_attr_name" | "snakehead::type_repr"); _ }; _ }, [ { e = Local u; _ } ], _) when u == p.pvar && i = 0 -> incr tested
-            | _ -> ())) (block_exprs exit_.mbody);
-        if !all > !tested then
-          unsupported exit_.mloc "an __exit__ that reads its %s other than for None in the VM"
-            (if i = 0 then "exception's type" else "traceback")
-      end) exit_.msig.params;
   let mreg = temp loc fc in
   into fc m mreg;
   let entered = temp loc fc in
@@ -2752,6 +2782,7 @@ and with_ fc loc m v (enter : meth) (exit_ : meth) body =
   let recv = reg_local fc mreg m.ty loc in
   let args = recv :: List.mapi (fun i (p : param) ->
       if i = 2 then Semantic.Builtin_facts.(call_rt (runtime (CFunc "snakehead::exception_traceback_read"))) p.pvar.vty loc [ reg_local fc e p.pvar.vty loc ]
+      else if i = 0 then { e = TypeOf (reg_local fc e (TClass Semantic.Exceptions.base_exc) loc); ty = p.pvar.vty; loc }
       else reg_local fc e p.pvar.vty loc) exit_.msig.params in
   let r = temp loc fc in
   handling fc loc e (fun () -> call fc loc exit_.msig.ret (Method exit_) args (List.init (List.length args) Fun.id) r);
@@ -3421,6 +3452,7 @@ let write_image ~entry =
       | DAny -> Buffer.add_uint8 b 13
       | DTupleOf e -> Buffer.add_uint8 b 14; u32 b e
       | DView (t, m) -> Buffer.add_uint8 b 16; u32 b t; u32 b m
+      | DType -> Buffer.add_uint8 b 17
       | DEnum (n, k, ms, sf, rf) ->
         Buffer.add_uint8 b 15; u32 b n; u32 b k; u32 b (List.length ms); List.iter (fun (a, v) -> u32 b a; u32 b v) ms; u32 b sf; u32 b rf) types;
   u32 b im.nfuncs;
