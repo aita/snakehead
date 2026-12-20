@@ -150,6 +150,25 @@ let request_closure : (A.loc -> func -> string) ref = ref (fun _ _ -> assert fal
 let request_iter : (A.loc -> string -> ty list -> bool list -> ty -> string) ref = ref (fun _ _ _ _ _ -> assert false)
 let native name = intern !img.natives name (fun () -> name)
 
+(* The host functions the program calls (the glue's natives, Host_glue), in the order first met. *)
+let host_calls : (func * extern) list ref = ref []
+
+(* A type a host function's argument or result has, which the glue converts (vm_host.hpp): an int,
+   a float, a bool, a str, a fixed-width number, a host object (or None). *)
+let host_type_ok ~result (t : ty) =
+  match t with
+  | TInt | TFloat | TBool | TStr | TFixed _ -> true
+  | TNone -> result
+  | TClass { chost = Some _; _ } | TOptional (TClass { chost = Some _; _ }) -> true
+  | _ -> false
+
+let host_check loc (f : func) =
+  List.iter (fun (p : param) ->
+      if not (host_type_ok ~result:false p.pty) then
+        unsupported loc "a host function taking a %s in the VM" (ty_name p.pty)) f.fsig.params;
+  if not (host_type_ok ~result:true f.fsig.ret) then
+    unsupported loc "a host function returning a %s in the VM" (ty_name f.fsig.ret)
+
 let is_exception_class (c : cls) =
   let rec up (c : cls) = (c.cbuiltin && c.cname = "BaseException") || match c.base with Some b -> up b | None -> false in
   up c
@@ -1388,8 +1407,15 @@ and call fc loc ty callee args order d =
        | None -> callee)
     | _ -> callee in
   match callee with
+  | Func ({ extern = Some x; _ } as f) ->
+    (* a host function: the glue's native (Host_glue), its arguments' words in a window *)
+    host_check loc f;
+    if not (List.exists (fun ((g : func), _) -> g == f) !host_calls) then host_calls := !host_calls @ [ (f, x) ];
+    let base = window fc loc args order in
+    abx fc "CALLN" base (List.length args);
+    word fc (native ("host:" ^ x.cpp));
+    if base <> d then abc fc "MOV" d base 0
   | Func f ->
-    if f.extern <> None then unsupported loc "a host function in the VM";
     let base = window fc loc args order in
     abc fc "CALL" base (List.length args) 0;
     word fc (funcref (func_link f));
@@ -3732,6 +3758,7 @@ let register_closures (p : program) =
 let compile (p : program) : string =
   img := new_img ();
   reflect_records := false;
+  host_calls := [];
   Queue.clear pending_instances;
   Hashtbl.reset requested_instances;
   register_closures p;
@@ -3771,6 +3798,7 @@ let compile (p : program) : string =
 let compile_chunk (p : program) ~from_line ~to_line ~chunk : string =
   img := new_img ();
   reflect_records := false;
+  host_calls := [];
   Queue.clear pending_instances;
   Hashtbl.reset requested_instances;
   register_closures p;
@@ -3797,3 +3825,6 @@ let compile_chunk (p : program) ~from_line ~to_line ~chunk : string =
   emit_func ~link:name ~shown:"<module>" ~file ~defloc:{ A.no_loc with line = from_line } ~nparams:n fc;
   compile_instances ();
   write_image ~entry:name
+
+(* the host glue (Host_glue), for the vm command *)
+module Host_glue = Host_glue

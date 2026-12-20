@@ -25,9 +25,39 @@ let shvm ?runtime () =
      | _ -> failwith "building shvm failed (runtime/vm/build.py)");
     path
 
+let absolute f = if Filename.is_relative f then Filename.concat (Sys.getcwd ()) f else f
+
+(* The program's image, and the C++ glue of the host functions it calls with whether the glue
+   imports the runtime as a C++ module (none where it calls none: the plain shvm runs it). *)
 let compile_file ~project file =
   let p = Semantic.Front.load_program ~project file in
-  Vmgen.compile p
+  let image = Vmgen.compile p in
+  let glue = match !Vmgen.host_calls with
+    | [] -> None
+    | calls -> Some (Vmgen.Host_glue.text ~abs:absolute p calls, p) in
+  (image, glue)
+
+(* shvm with a program's host glue and its hosts' sources (runtime/vm/build.py --host-glue), built
+   into DIR. *)
+let shvm_with_host ?runtime ~(project : Semantic.Project.t) ~(program : Hir.program) ~glue ~modules dir =
+  let root = runtime_root ?runtime () in
+  let script = Filename.concat root "runtime/vm/build.py" in
+  let python = match Sys.getenv_opt "PYTHON" with Some p -> p | None -> "python3" in
+  let header_dirs = List.concat_map (fun (m : Hir.module_) ->
+      List.filter_map (function Hir.HostHeader h -> Some (Filename.dirname (absolute h)) | Hir.HostModule _ -> None) m.host_imports)
+      program.modules in
+  let dirs = List.sort_uniq compare (header_dirs @ List.map absolute project.include_dirs) in
+  let args = [ script; "-o"; dir; "--host-glue"; glue ]
+             @ List.concat_map (fun s -> [ "--host-source"; absolute s ]) project.sources
+             @ List.concat_map (fun d -> [ "--include"; d ]) dirs
+             @ List.concat_map (fun d -> [ "--define"; d ]) project.defines
+             @ (if modules then [ "--modules" ] else []) in
+  let ic = Unix.open_process_in (Filename.quote_command python args) in
+  let path = try String.trim (input_line ic) with End_of_file -> "" in
+  (match Unix.close_process_in ic with
+   | Unix.WEXITED 0 when path <> "" -> ()
+   | _ -> failwith "building shvm with the host glue failed (runtime/vm/build.py)");
+  path
 
 let report_unsupported file (l : Syntax.Ast.loc) msg =
   prerr_endline (Syntax.Diag.format ~file l ("not supported by the VM yet: " ^ msg))
@@ -35,12 +65,20 @@ let report_unsupported file (l : Syntax.Ast.loc) msg =
 let vm ~project ?runtime ~out ~run ~args file =
   match compile_file ~project file with
   | exception Vmgen.Unsupported (l, msg) -> report_unsupported file l msg; exit 1
-  | image ->
+  | image, glue ->
     let out = match out with Some o -> o | None -> Filename.remove_extension file ^ ".shbc" in
     Out_channel.with_open_bin out (fun oc -> output_string oc image);
-    if not run then (print_endline out; exit 0)
+    (* the host glue beside the image (IMAGE.host.cpp), which shvm is built with *)
+    let glue_file = Filename.remove_extension out ^ ".host.cpp" in
+    (match glue with
+     | Some ((text, _), _) -> Out_channel.with_open_bin glue_file (fun oc -> output_string oc text)
+     | None -> ());
+    if not run then (print_endline out; if glue <> None then print_endline glue_file; exit 0)
     else begin
-      let exe = shvm ?runtime () in
+      let exe = match glue with
+        | None -> shvm ?runtime ()
+        | Some ((_, modules), program) ->
+          shvm_with_host ?runtime ~project ~program ~glue:(absolute glue_file) ~modules (Filename.remove_extension out ^ ".shvm") in
       let pid = Unix.create_process exe (Array.of_list (exe :: out :: args)) Unix.stdin Unix.stdout Unix.stderr in
       match Unix.waitpid [] pid with
       | _, Unix.WEXITED n -> exit n
