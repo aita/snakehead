@@ -2,8 +2,14 @@
 // functions as the C++ path's, which the VM runs when snakehead vm builds it.
 #include <cstdint>
 
+// (the header form, the C++ path's default, defines SNAKEHEAD_NO_MODULES and puts the generated
+// headers on the include path; the VM's build imports the module snakehead vm writes)
+#ifdef SNAKEHEAD_NO_MODULES
+#include "driven.hpp"
+#else
 import snakehead;
 import driven;
+#endif
 
 namespace {
 

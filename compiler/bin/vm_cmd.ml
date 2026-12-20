@@ -33,9 +33,14 @@ let compile_file ~(project : Semantic.Project.t) file =
   let p = Semantic.Front.load_program ~project file in
   let image = Vmgen.compile p in
   let glue = match !Vmgen.host_calls with
-    | [] when project.main = None -> None
+    | [] when project.main = None && project.runner = None -> None
     | calls ->
-      let text, modules = Vmgen.Host_glue.text ~force_modules:(project.main <> None) ~abs:absolute p calls in
+      (* build(runner=...): the host's function runs the image (with the first module's source
+         file where build(source_path=True) asks for it, as the C++ path's main gives it) *)
+      let runner = Option.map (fun r ->
+          (r, if project.source_path then Some (String.map (fun c -> if c = '\\' then '/' else c) (absolute file)) else None))
+          project.runner in
+      let text, modules = Vmgen.Host_glue.text ~force_modules:(project.main <> None) ?runner ~abs:absolute p calls in
       (* a host's own driver (build(main=...)): the image linked in, and the program's first
          module as the C++ module the driver imports *)
       if project.main = None then Some ((text, modules), p)

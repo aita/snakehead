@@ -22,6 +22,10 @@ let from_word (t : ty) w =
   | TFixed k -> h ^ "fixed_from_word<" ^ Lowering.Cnames.fixed_cty k ^ ">(" ^ w ^ ")"
   | TClass { chost = Some q; _ } | TOptional (TClass { chost = Some q; _ }) -> h ^ "pointer_from_word<" ^ q ^ "*>(" ^ w ^ ")"
   | TCoro _ -> h ^ "coroutine_from_word<" ^ Lowering.Cnames.cty t ^ ">(" ^ w ^ ")"
+  (* `X | None` of a value type: the VM's Any word, as generated code's std::variant *)
+  | TUnion [ x; TNone ] -> h ^ "union_from_word<" ^ Lowering.Cnames.cty x ^ ">(" ^ w ^ ")"
+  (* a tuple of the VM's as the host's std::pair or std::tuple, item by item *)
+  | TTuple _ -> h ^ "tuple_from_word<" ^ Lowering.Cnames.cty t ^ ">(" ^ w ^ ")"
   | t -> failwith ("Host_glue.from_word: " ^ ty_name t)
 
 (* What a native of the glue does: call a host function, call a host class's method (the
@@ -44,6 +48,7 @@ type call =
   | NewSub of cls * cls * string * param list
       (** one made by the glue (the class, its host class, its link): with the host's
           constructor's parameters, or none where a script __init__ runs after *)
+  | Var of string * ty  (** a host's module variable (its C++ name), read at each use *)
 
 let host_name (c : cls) = Option.get c.chost
 
@@ -59,6 +64,7 @@ let native_name = function
   | Desc c -> "host:" ^ host_name c
   | Sub (_, _, link, _, _) -> "hostsub:" ^ link
   | NewSub (_, _, link, ps) -> "host:new:" ^ link ^ (if ps = [] then "/0" else "")
+  | Var (q, _) -> "host:var:" ^ q
 
 (* the C++ name of the glue's class of a script class's objects (its link in the image) *)
 let sub_cpp link =
@@ -83,9 +89,13 @@ let read_params b loc first (params : param list) =
       (C.Id (Printf.sprintf "a%d" (first + j)), (match p.pty with TInt -> Lowering.Lexpr.KInt | _ -> Lowering.Lexpr.KNone))) params in
   (args, kargs)
 
-let result b (ret : ty) call =
+(* the result's word; a tuple made with the image's type the VM gave after the n arguments
+   (Vmgen.tuple_arg) *)
+let result ?(n = 0) b (ret : ty) call =
   if ret = TNone then Printf.bprintf b "    %s;\n    *r = 0;\n" call
-  else Printf.bprintf b "    *r = snakehead::vm::host::to_word(%s);\n" call
+  else match ret with
+    | TTuple _ -> Printf.bprintf b "    *r = snakehead::vm::host::tuple_to_word(%s, a[%d]);\n" call n
+    | _ -> Printf.bprintf b "    *r = snakehead::vm::host::to_word(%s);\n" call
 
 (* One native: its function's text. *)
 let native i (c : call) =
@@ -94,20 +104,20 @@ let native i (c : call) =
   (match c with
    | Fn (f, x) ->
      let args, kargs = read_params b f.floc_ 0 f.fsig.params in
-     result b f.fsig.ret (Cppgen.Emit.expr (Lowering.Lexpr.host_call f x args kargs))
+     result ~n:(List.length f.fsig.params) b f.fsig.ret (Cppgen.Emit.expr (Lowering.Lexpr.host_call f x args kargs))
    | Meth (m, x) ->
      Printf.bprintf b "    %s* const a0 = snakehead::vm::host::pointer_from_word<%s*>(a[0]);\n" (host_name m.mcls) (host_name m.mcls);
      let args, kargs = read_params b m.mloc 1 m.msig.params in
-     result b m.msig.ret (Cppgen.Emit.expr (Lowering.Lexpr.host_method_call m x (C.Id "a0") args kargs))
+     result ~n:(1 + List.length m.msig.params) b m.msig.ret (Cppgen.Emit.expr (Lowering.Lexpr.host_method_call m x (C.Id "a0") args kargs))
    | New c ->
      let params = Semantic.Check.ctor_params c in
      let args, kargs = read_params b c.cloc 0 params in
      let cargs = Lowering.Lexpr.host_args params args kargs in
      result b (TClass c) (Cppgen.Emit.expr (C.Call (C.Id ("snakehead::make<" ^ host_name c ^ ">"), cargs)))
    | Get (c, f) ->
-     Printf.bprintf b "    *r = snakehead::vm::host::to_word(snakehead::vm::host::pointer_from_word<%s*>(a[0])->%s);\n"
-       (host_name c) (Semantic.Names.cpp f.fname)
+     result ~n:1 b f.fty (Printf.sprintf "snakehead::vm::host::pointer_from_word<%s*>(a[0])->%s" (host_name c) (Semantic.Names.cpp f.fname))
    | Exc _ | Desc _ | Sub _ -> ()
+   | Var (q, _) -> Printf.bprintf b "    *r = snakehead::vm::host::to_word(%s);\n" q
    | NewSub (_, _, link, params) ->
      let args, kargs = read_params b Syntax.Ast.no_loc 0 params in
      let cargs = Lowering.Lexpr.host_args params args kargs in
@@ -140,7 +150,7 @@ let host_imports ~(abs : string -> string) (p : program) =
   let uniq l = List.fold_left (fun acc x -> if List.mem x acc then acc else acc @ [ x ]) [] l in
   (uniq headers, uniq host_modules)
 
-let text ?(force_modules = false) ~(abs : string -> string) (p : program) (calls : call list) =
+let text ?(force_modules = false) ?runner ~(abs : string -> string) (p : program) (calls : call list) =
   let headers, host_modules = host_imports ~abs p in
   let modules = force_modules || host_modules <> [] in
   let b = Buffer.create 1024 in
@@ -206,6 +216,15 @@ let text ?(force_modules = false) ~(abs : string -> string) (p : program) (calls
           (native_name x) d d d d d
       | _ -> ()) calls;
   Buffer.add_string b "    {nullptr, nullptr, 0, nullptr},\n};\n";
+  (* build(runner=...): shvm's main hands its body (the image's run) to the host's function, as
+     the C++ path's generated main hands it the program's entry; with the program's source file
+     where build(source_path=True) asks for it *)
+  (match runner with
+   | Some (r, program_file) ->
+     Buffer.add_string b "\nextern \"C++\" int snakehead_vm_runner(void (*body)(), int argc, char** argv)\n{\n";
+     Printf.bprintf b "    return %s(body, argc, argv, %s);\n}\n" r
+       (match program_file with Some f -> Printf.sprintf "%S" f | None -> "nullptr")
+   | None -> ());
   (Buffer.contents b, modules)
 
 (* -- a host's own driver (build(main=...)) ------------------------------------------------ *)

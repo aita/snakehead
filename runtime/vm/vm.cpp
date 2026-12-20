@@ -3833,7 +3833,7 @@ const char* load(const std::uint8_t* bytes, std::size_t size, Image** out)
                 host_base = !is_subtype(base_desc, &BaseException::descriptor);
                 // (a script class's exception object is the runtime's Exception and its fields:
                 // a host's class with fields of its own has no such form)
-                if (host_exc_size(base) > sizeof(Exception)) {
+                if (!host_base && host_exc_size(base) > sizeof(Exception)) {
                     load_error = "a script class deriving from the host exception class " + base + ", which has fields";
                     return load_error.c_str();
                 }
@@ -5837,6 +5837,52 @@ int resume(std::uint64_t gen, std::uint64_t* out)
         return -1;
     *out = w.u;
     return g->state == G_SUSPENDED ? 1 : 0;
+}
+
+// An int, a float, a bool or a str (kind 0 to 3, vm_host.hpp's) as an Any word (an `X | None` of
+// the VM's), and back: false for None
+std::uint64_t box_value(std::uint64_t w, int kind)
+{
+    Word x;
+    x.u = w;
+    switch (kind) {
+    case 0: return box_int(iv(x)).u;
+    case 1: return box_float(x.f).u;
+    case 2: return box_bool(x.i != 0).u;
+    default: return w;   // (a reference is an Any as it is)
+    }
+}
+bool unbox_value(std::uint64_t any, int kind, std::uint64_t* out)
+{
+    Word w;
+    w.u = any;
+    if (w.u == anyw::none)
+        return false;
+    switch (any_kind(w)) {
+    case A_BOOL: *out = kind == 1 ? wf(w.u == anyw::true_ ? 1.0 : 0.0).u : wi(w.u == anyw::true_ ? 1 : 0).u; break;
+    case A_INT: *out = kind == 1 ? wf(static_cast<double>(any_int(w))).u : wI(any_Int(w)).u; break;
+    case A_FLOAT: *out = wf(any_float(w)).u; break;
+    default: *out = w.u; break;
+    }
+    return true;
+}
+
+// A tuple of the image's type `type` (an index of its types, as a native's last argument) with
+// these items' words; an item of one
+std::uint64_t make_tuple(const std::uint64_t* items, std::uint32_t n, std::uint64_t type)
+{
+    Word t;
+    t.u = type;
+    Object* o = new_tuple(n, tref_of(native_image, static_cast<std::uint32_t>(iv(t).value())));
+    for (std::uint32_t i = 0; i < n; i++)
+        fields_of(o)[i].u = items[i];
+    return wp(o).u;
+}
+std::uint64_t tuple_item(std::uint64_t tuple, std::uint32_t i)
+{
+    Word t;
+    t.u = tuple;
+    return fields_of(t.p)[i].u;
 }
 
 void adopt(Object* o, const char* link)
