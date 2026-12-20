@@ -59,7 +59,7 @@ Word box_as(Word v, const Image* im, std::uint32_t t)
     case T_INT: return box_int(iv(v));
     case T_FLOAT: return box_float(v.f);
     case T_BOOL: return box_bool(v.i != 0);
-    case T_ENUM: return (d.b & 32) != 0 ? box_int(iv(v)) : v;   // (a Flag's value, as the C++ path's int)
+    case T_ENUM: return (d.b & 32) != 0 ? box_int(iv(v)) : box_enum(im, t, iv(v).value());   // (a Flag's value, as the C++ path's int)
     case T_OPT: return v.p == nullptr ? v : box_as(v, im, d.a);
     case T_TUPLE: {   // a typed tuple: a tuple of Anys, field by field
         const std::uint32_t n = static_cast<std::uint32_t>(d.items.size());
@@ -381,6 +381,14 @@ bool hash_of(Word w, std::int64_t* out, const char** bad)
     Object* o = w.p;
     if (o->type == &StrObject::gc_type) {
         *out = snakehead::hash_str(as_str(w)).value();   // (CPython's, PYTHONHASHSEED=0)
+        return true;
+    }
+    if (const EnumBox* e = enum_box(w)) {   // Enum.__hash__: its name's; an IntEnum's or a StrEnum's value's
+        Word v;
+        if (enum_box_value(e, &v))
+            return hash_of(v, out, bad);
+        const TypeDesc& d = e->im->types[e->t];
+        *out = snakehead::hash_str(as_str(e->im->consts[d.items[2 * e->pos]])).value();
         return true;
     }
     // a dataclass's generated __hash__: its eq fields' (boxed) as a tuple of them hashes
@@ -1031,6 +1039,18 @@ bool dyn_to(Word w, const Image* im, std::uint32_t t, Word* out)
     case T_EXC: return k == A_OBJ && is_instance(w.p, &BaseException::descriptor);
     case T_FUNC: return k == A_OBJ && w.p->type == &fn_class_gctype();
     case T_GEN: return k == A_OBJ && w.p->type == &gen_class_gctype();
+    case T_ENUM:
+        if ((d.b & 32) != 0) {   // (a Flag: its value, an int)
+            if (k != A_INT)
+                return false;
+            *out = wI(any_Int(w));
+            return true;
+        }
+        if (const EnumBox* e = enum_box(w); e != nullptr && e->im == im && e->t == t) {
+            *out = wI(e->pos);
+            return true;
+        }
+        return false;
     case T_TUPOF: {   // a tuple of Anys where a tuple[T, ...] is expected: its items converted, a copy
         if (k != A_OBJ || !is_tuple_object(w.p))
             return false;

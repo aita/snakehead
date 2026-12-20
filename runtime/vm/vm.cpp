@@ -208,6 +208,7 @@ Word executor_new(bool given, std::int64_t workers);
 Word tview_new(Word dict);   // dynamic.inc
 Word job_new(Word ex);
 Word box_as(Word v, const Image* im, std::uint32_t t);
+bool dyn_to(Word w, const Image* im, std::uint32_t t, Word* out);
 std::string set_text(Object* s);
 bool sets_equal(Object* a, Object* b);
 std::int64_t set_used(Object* s);
@@ -1377,6 +1378,9 @@ const NativeEntry native_table[] = {
     {"max_or_t", NV(x) *r = list_size(a[0].p) == 0 ? a[1] : extreme_t(a[0].p, static_cast<std::uint32_t>(iv(a[n - 1]).value()), true); NE},
     // jobs (dynamic.inc): an executor, a Future made (RuntimeError after shutdown), its value
     // or exception set, result() (what left the job raised again, each time), shutdown
+    {"random.seed", NV(x) snakehead::random::seed(iv(a[0])); *r = wp(nullptr); NE},
+    {"random.random", NV(x) *r = wf(snakehead::random::random()); NE},
+    {"third_party_notices", NV(x) *r = of_str(snakehead::third_party_notices()); NE},
     {"view.new", NV(x) *r = tview_new(a[0]); NE},
     {"view.dict", NV(x) *r = fields_of(a[0].p)[0]; NE},
     {"exec.new", NV(x) *r = executor_new(n > 0, n > 0 ? iv(a[0]).value() : 0); NE},
@@ -1894,6 +1898,11 @@ const NativeEntry native_table[] = {
         });
     NE},
     {"exc.system_exit", NV(x) *r = wp(system_exit(to_any(a[0]))); NE},
+    // SystemExit.code: its one argument or None (the shared runtime's check: TypeError for another)
+    {"exc.code", NV(x)
+        auto* e = static_cast<BaseException*>(a[0].p);
+        (void)snakehead::exception_code(e);
+        *r = raised() ? wp(nullptr) : from_any(exception_value(e)); NE},
     {"exc.value", NV(x) *r = from_any(exception_value(static_cast<BaseException*>(a[0].p))); NE},
     {"exc.cause", NV(x) *r = wp(static_cast<BaseException*>(a[0].p)->cause); NE},
     {"exc.context", NV(x) *r = wp(static_cast<BaseException*>(a[0].p)->context); NE},
@@ -2542,6 +2551,53 @@ inline double any_float(Word w)   // an A_FLOAT word's value
 }
 
 // type(x).__name__ of what an Any holds
+// An enum's member held as an Any (a register keeps its position): an object of its type (an
+// image's T_ENUM) and position, made at each boxing, with nothing for the collector to trace.
+// It is equal to a member of its type at its position, and an IntEnum's or a StrEnum's to its
+// value, as CPython's; it hashes as CPython's (Enum.__hash__ is its name's, IntEnum's and
+// StrEnum's int's and str's) and shows as the member.
+struct EnumBox : Object {
+    const Image* im;
+    std::uint32_t t;
+    std::int64_t pos;
+};
+VClass enumbox_class;
+void trace_nothing(snakehead::gc::Object*, Tracer&) noexcept {}
+Word box_enum(const Image* im, std::uint32_t t, std::int64_t pos)
+{
+    VClass& c = enumbox_class;
+    if (c.gctype.trace == nullptr) {
+        c.name = "enum";
+        c.module = "enum";
+        c.gctype.trace = trace_nothing;
+        c.gctype.extension = &c.desc;
+        c.desc = Descriptor{"enum", nullptr, &c.gctype, "enum", 0, Kind::Class, 0, 0, 0, nullptr};
+    }
+    void* p = snakehead::allocate(sizeof(EnumBox));
+    const snakehead::gc::Type* gt = &c.gctype;
+    std::memcpy(p, &gt, sizeof gt);
+    auto* e = static_cast<EnumBox*>(static_cast<Object*>(p));
+    e->im = im;
+    e->t = t;
+    e->pos = pos;
+    return wp(e);
+}
+inline const EnumBox* enum_box(Word w)
+{
+    return any_kind(w) == A_OBJ && w.p != nullptr && w.p->type == &enumbox_class.gctype ? static_cast<const EnumBox*>(w.p) : nullptr;
+}
+// its value, an IntEnum's or a StrEnum's (an int or a str Any), or none (a plain Enum's: 0 words)
+inline bool enum_box_value(const EnumBox* e, Word* out)
+{
+    const TypeDesc& d = e->im->types[e->t];
+    if ((d.b & 15) == 0)
+        return false;
+    const Word v = e->im->consts[d.items[2 * e->pos + 1]];
+    *out = (d.b & 16) != 0 ? v : box_int(iv(v));
+    return true;
+}
+inline std::string enum_box_name(const EnumBox* e) { return as_str_text(e->im->consts[e->im->types[e->t].a]); }
+
 const char* any_type_name(Word w)
 {
     switch (any_kind(w)) {
@@ -2549,7 +2605,13 @@ const char* any_type_name(Word w)
     case A_BOOL: return "bool";
     case A_INT: return "int";
     case A_FLOAT: return "float";
-    case A_OBJ: return type_short_name(descriptor_of(w.p));
+    case A_OBJ:
+        if (const EnumBox* e = enum_box(w)) {
+            static thread_local std::string name;
+            name = enum_box_name(e);
+            return name.c_str();
+        }
+        return type_short_name(descriptor_of(w.p));
     }
     return "?";
 }
@@ -2624,6 +2686,8 @@ std::string any_text(Word w, bool as_str_)
     Object* o = w.p;
     if (o->type == &StrObject::gc_type)
         return as_str_ ? as_str_text(w) : repr(as_str(w)).text();
+    if (const EnumBox* e = enum_box(w))
+        return text_of(wI(e->pos), e->im, e->t, as_str_);
     if (o->type == &BytesObject::gc_type)
         return snakehead::detail::bytes_repr(bview(w).view());
     if (o->type == &ByteArrayObject::gc_type)
@@ -2697,6 +2761,19 @@ std::string any_text(Word w, bool as_str_)
 // their text, lists element by element, objects by identity (a dataclass by its fields).
 bool any_equal(Word a, Word b)
 {
+    // an enum's member: one of its type at its position; an IntEnum's or a StrEnum's as its value
+    const EnumBox* ea = enum_box(a);
+    const EnumBox* eb = enum_box(b);
+    if (ea != nullptr && eb != nullptr && ea->im == eb->im && ea->t == eb->t)
+        return ea->pos == eb->pos;
+    if (ea != nullptr || eb != nullptr) {
+        Word va, vb;
+        if (ea != nullptr && !enum_box_value(ea, &va))
+            return false;
+        if (eb != nullptr && !enum_box_value(eb, &vb))
+            return false;
+        return any_equal(ea != nullptr ? va : a, eb != nullptr ? vb : b);
+    }
     const AnyKind ka = any_kind(a), kb = any_kind(b);
     // (ints as Int: a big one compared as it is)
     auto number = [](Word w, AnyKind k, double* f, Int* i) {
@@ -2774,6 +2851,8 @@ bool any_truth(Word w)
         return bview(w).size != 0;
     if (w.p->type == &StrObject::gc_type)
         return as_str(w).size() != 0;
+    if (const EnumBox* e = enum_box(w))
+        return truth(wI(e->pos), e->im, e->t);
     if (is_list_object(w.p))
         return list_size(w.p) != 0;
     if (is_tuple_object(w.p))
@@ -2809,6 +2888,8 @@ bool any_isinstance(Word w, const Image* im, bool cls, std::uint32_t what)
     case T_STR: return k == A_OBJ && w.p->type == &StrObject::gc_type;
     case T_LIST: return k == A_OBJ && is_list_object(w.p);
     case T_DICT: return k == A_OBJ && is_dict_object(w.p);
+    case T_ENUM: { const EnumBox* e = enum_box(w); return e != nullptr && e->im == im && e->t == what; }
+    case T_TUPLE: case T_TUPOF: { Word x; return dyn_to(w, im, what, &x); }
     case T_ANY: return true;
     default: return false;
     }
@@ -2873,6 +2954,13 @@ bool any_unbox(Word w, const Image* im, bool cls, std::uint32_t what, bool narro
             break;
         }
         case T_DICT: ok = k == A_OBJ && is_dict_s(w.p); *out = w; break;
+        case T_ENUM:
+            if (const EnumBox* e = enum_box(w); e != nullptr && e->im == im && e->t == what) {
+                ok = true;
+                *out = wI(e->pos);
+            }
+            break;
+        case T_TUPLE: case T_TUPOF: ok = dyn_to(w, im, what, out); break;   // (a tuple of Anys: a typed copy)
         case T_ANY: ok = true; *out = w; break;
         default: break;
         }
