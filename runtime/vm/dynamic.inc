@@ -2036,33 +2036,53 @@ SNAKEHEAD_VM_HOT bool dyn_item_fast(const Word* x, Word* out)
 }
 
 // What a dynamic call in the loop needs of its callee: whether it can be called so with n
-// arguments (D_DIRECT: each from `skip` on of a typed parameter, passed by position), whether
-// an argument is converted (D_CONVERT: a parameter not of type Any) and whether the result is
-// boxed (D_BOX: a return type not Any)
-enum : std::uint8_t { D_DIRECT = 1, D_CONVERT = 2, D_BOX = 4 };
+// arguments (D_DIRECT: each from `skip` on of a typed parameter, passed by position, the
+// parameters after them with a constant default), whether an argument is converted
+// (D_CONVERT: a parameter not of type Any), whether the result is boxed (D_BOX: a return type
+// not Any) and whether defaults are filled in (D_FILL: fewer arguments than parameters)
+enum : std::uint8_t { D_DIRECT = 1, D_CONVERT = 2, D_BOX = 4, D_FILL = 8 };
 std::uint8_t direct_flags(const Func* f, std::uint32_t n, std::uint32_t skip)
 {
-    if (n != f->nparams || f->ptypes.size() < n)
+    if (n > f->nparams || f->ptypes.size() < f->nparams)
         return 0;
     std::uint8_t flags = D_DIRECT;
-    for (std::uint32_t i = skip; i < n; i++) {
-        if (f->ptypes[i] == 0 || (i < f->params.size() && f->params[i].kind > 1))
+    for (std::uint32_t i = skip; i < f->nparams; i++) {
+        const Func::Param* p = i < f->params.size() ? &f->params[i] : nullptr;
+        if (f->ptypes[i] == 0)
+            return 0;
+        if (i < n ? p != nullptr && p->kind > 1 : p == nullptr || p->kind > 2 || p->dflt == 0 || p->dflt > 6)
             return 0;
         if (f->image->types[f->ptypes[i] - 1].tag != T_ANY)
             flags |= D_CONVERT;
     }
+    if (n < f->nparams)
+        flags |= D_FILL;
     if (f->rtype != 0 && f->image->types[f->rtype - 1].tag != T_ANY)
         flags |= D_BOX;
     return flags;
 }
 
+// A parameter's constant default as an Any (bind_args's)
+Word default_word(const Func::Param& p)
+{
+    switch (p.dflt) {
+    case 2: return box_bool(false);
+    case 3: return box_bool(true);
+    case 4: return box_int(p.i);
+    case 5: return box_float(p.f);
+    case 6: return of_str(str(std::string_view(p.s)));
+    default: return wp(nullptr);
+    }
+}
+
 // A dynamic call the dispatch loop makes itself, pushing the callee's frame as a typed call
 // does (docs/design/microcontroller.md, 9.8, "Calls in the loop"): a method of a script class's
-// object, or a function value with no captures and no self, called with every argument by
-// position and each parameter typed. The callee, or null for the general path (dyn_exec), and
-// its direct_flags in *flags; *skip the arguments passed as they are (a method's self), and
-// *fn_value whether x[0] is the function (its arguments then from x[1]). A method is found, and
-// its flags worked out, through e (null: each time).
+// object, or a function value (a closure, a bound method), called with every argument by
+// position, each parameter typed and those left out with a constant default. The callee, or
+// null for the general path (dyn_exec), and its direct_flags in *flags; *skip the arguments
+// passed as they are (a method's self), *fn_value whether x[0] is the function (its arguments
+// then from x[1], or from x[0] with a bound method's object put there) and *fn its value. A
+// method is found, and its flags worked out, through e (null: each time).
 SNAKEHEAD_VM_HOT const Func* dyn_direct(DOp op, const Word* x, std::uint32_t n, const Image* im, std::uint32_t w,
                                         MethodEntry* e, std::uint32_t* skip, bool* fn_value, std::uint8_t* flags)
 {
@@ -2089,11 +2109,9 @@ SNAKEHEAD_VM_HOT const Func* dyn_direct(DOp op, const Word* x, std::uint32_t n, 
     if ((w >> 8) != 0 || any_kind(x[0]) != A_OBJ || x[0].p->type != &fn_class_gctype())   // (keywords: bound by name)
         return nullptr;
     const auto* o = static_cast<const FnObj*>(x[0].p);
-    if (o->ncap != 0 || o->self_ != nullptr)
-        return nullptr;
-    *skip = 0;
     *fn_value = true;
-    *flags = direct_flags(o->fn, n - 1, 0);
+    *skip = o->self_ != nullptr ? 1 : 0;
+    *flags = direct_flags(o->fn, n - 1 + *skip, *skip);
     return (*flags & D_DIRECT) != 0 ? o->fn : nullptr;
 }
 

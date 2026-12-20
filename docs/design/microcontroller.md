@@ -1029,13 +1029,17 @@ Anything else falls through to the shared runtime: an overflow, a big int, a zer
 the error is the runtime's), an index out of range, strs and other objects.
 
 **Calls in the loop.** A method call of a script class's object, or a call of a function value
-with no captures and no `self`, with every argument by position and each parameter typed, is
-done by the dispatch loop itself. The arguments are converted in their window, the callee's
-frame is pushed as a typed call's is, and its `RET` boxes the result by the function's return
-type (a frame's mode `M_BOXRET`; none where the type is Any). No C++ recursion is left on such a
-call, so a deep recursion of dynamic code raises `RecursionError` at the VM's frame limit, as
-typed code does, instead of using the C stack (open point 13). Calls with keywords, defaults,
-captures or a bound `self` still go through the shared runtime.
+(a closure, a bound method), with every argument by position and each parameter typed, is
+done by the dispatch loop itself. The parameters left out get their constant defaults (None, a
+bool, an int, a float, a str), written after the arguments; a closure's captures are copied
+after its parameters and a bound method's object put first, as `CALLF` does. The arguments are
+converted in their window, the callee's frame is pushed as a typed call's is, and its `RET`
+boxes the result by the function's return type (a frame's mode `M_BOXRET`; none where the type
+is Any). No C++ recursion is left on such a call, so a deep recursion of dynamic code raises
+`RecursionError` at the VM's frame limit, as typed code does, instead of using the C stack
+(open point 13). Calls with keywords, or with a default that is not a constant, still go
+through the shared runtime. A loop calling a function with a default, a closure and a bound
+method a million times took 0.17 s before and 0.08 s after (CPython 3.14: 0.12 s).
 
 **`DYN2` and constants.** An operation of two operands (the arithmetic, the comparisons, `in`,
 `x[i]`, `o.name = v`) reads them where they are, as a typed instruction does, instead of moving
@@ -1572,8 +1576,11 @@ phases and reading their fields), as CPython runs them with their hosts' Python 
    masked through PRIMASK on other boards.
 4. The Pico build is done (section 9.2) but not run on hardware: the next step is a Pico with
    the Debug Probe's UART, `snakehead repl --device "socat - /dev/ttyACM0,raw,echo=0"`.
-5. The VM's coverage: the whole corpus (section 9.9). Left beyond it: reflection's steps 2 to 4 (as on the C++ path), and a few element types and
-   operators the compiler refuses by name. The host boundary is done (section 9.13), with copies
+5. The VM's coverage: every program of `tests/corpus_test.py` (section 9.5, "Every program of
+   corpus_test"), reflection's steps 2 to 4 included. Left: a few element types and operators
+   the compiler refuses by name for the VM; those tried (an Enum of int and str values, a
+   tuple of mixed items indexed by a variable, a generic method overridden) the checker refuses
+   on the C++ path too. The host boundary is done (section 9.13), with copies
    where the VM's containers have another layout. Register
    types in the image, verified at load (section 4.2): done for the variables' registers
    (section 9.2, "Registers"); the temporaries have no types recorded.
@@ -1618,8 +1625,8 @@ phases and reading their fields), as CPython runs them with their hosts' Python 
     address would need a word of its own, twice the code in RAM, for a dispatch that computed
     goto already does with one load from a table in flash.
 13. Dynamic code's calls (section 9.8): those with every argument by position push their frame
-    in the dispatch loop, as typed code's do, so their depth is bounded by the VM's frames
-    (`RecursionError`), not by the C stack. Calls with keywords or defaults, of closures and of
-    bound methods still enter the loop again from C++: on the Pico, whose task stack is 12 KiB,
-    a deep recursion of those may overflow the C stack first. Their depth is to be measured on
-    QEMU.
+    in the dispatch loop, as typed code's do (constant defaults, closures and bound methods
+    included), so their depth is bounded by the VM's frames (`RecursionError`), not by the C
+    stack. Calls with keywords, or with a default that is not a constant, still enter the loop
+    again from C++: on the Pico, whose task stack is 12 KiB, a deep recursion of those may
+    overflow the C stack first. Their depth is to be measured on QEMU.

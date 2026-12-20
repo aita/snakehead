@@ -67,6 +67,7 @@ let make_fctx ?(captured = []) (m : module_) src ~ret ~self_cls ~(params : param
   let pvars = List.map (fun p -> p.pvar) params in
   let vars = collect_vars pvars body in
   List.iter (fun v -> Hashtbl.replace var_table v.vid v) vars;
+  Lexpr.note_def_closures body;
   let members = member_names self_cls in
   List.iter (fun n -> Hashtbl.replace names n ()) (module_names m @ members);
   List.iter (fun (v : var) ->

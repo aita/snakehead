@@ -256,7 +256,7 @@ snakehead::Any compose(snakehead::Any f, snakehead::Any g)
     SNK_ENTER();
     snakehead::fn<snakehead::Any(snakehead::Any)> both = both_closure_0{f, g};
     return snakehead::dyn::function(snakehead::fn<snakehead::Any(snakehead::Any)>(both),
-                                    []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::Param ps[] = {{"arg0", 1, false}}; static constexpr snakehead::dyn::FuncInfo info{"function", ps, 1}; return &info; }(),
+                                    []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::Param ps[] = {{"x", 0, false}}; static constexpr snakehead::dyn::FuncInfo info{"compose.<locals>.both", ps, 1}; return &info; }(),
                                     [](const snakehead::fn<snakehead::Any(snakehead::Any)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(a[0]); });
 }
 

@@ -96,3 +96,37 @@ def unbound2():
     print(y)
 
 unbound2()
+
+# calls the dispatch loop makes itself (docs/design/microcontroller.md, 9.8): constant defaults
+# filled in, a closure's captures, a bound method's object; a nested def returned and called
+# with its defaults
+def fd(a, b=2, c="x", d=None, e=1.5, t=True):
+    return str(a) + str(b) + c + str(d) + str(e) + str(t)
+def made(k):
+    def inner(v, w=10):
+        return v * k + w
+    return inner
+class Base:
+    def __init__(self, base):
+        self.base = base
+    def m(self, x, y=5):
+        return self.base + x + y
+def down(n, acc=0):
+    if n == 0:
+        return acc
+    return down(n - 1, acc + 1)
+def in_loop():
+    h = fd
+    print(h(1), h(1, 3), h(1, 3, "z", 4, 2.5, False))
+    inn = made(3)
+    print(inn(2), inn(2, 0))
+    o = Base(100)
+    bm = o.m
+    print(bm(1), bm(1, 1), o.m(2), o.m(2, 0))
+    d = down
+    print(d(300))
+    try:
+        h()
+    except TypeError as e:
+        print("TypeError", e)
+in_loop()
