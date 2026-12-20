@@ -1191,7 +1191,10 @@ its eq fields as a tuple of them would, so it can be a set's element or a dict's
 code, and a dataclass with a generated `__eq__` and no `__hash__` is unhashable, as in CPython.
 Dynamic code's `==` compares big ints as they are.
 
-The VM corpus is 256 programs of 313, all as CPython.
+An enum's own `__str__` and `__repr__` are its type's too (image version 14: two funcrefs after the
+members), so printing one calls it; `x in flags` tests the bits.
+
+The VM corpus is 259 programs of 313, all as CPython.
 
 ## 10. Open points
 

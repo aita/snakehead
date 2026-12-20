@@ -58,7 +58,8 @@ type const = KInt of int64 | KFloat of float | KStr of string
 
 type tdesc = DInt | DFloat | DBool | DNone | DStr | DList of int | DDict of int * int | DClass of int | DOpt of int
            | DTuple of int list | DExc | DGen | DFn | DAny | DTupleOf of int
-           | DEnum of int * int * (int * int) list   (* its name, kind, members' (name, value) consts *)
+           | DEnum of int * int * (int * int) list * int * int
+               (* its name, kind, members' (name, value) consts, its own __str__'s and __repr__'s funcrefs + 1 (0 none) *)
 
 type img = {
   consts : const table;
@@ -123,7 +124,7 @@ let natives_known =
     "str.ljust"; "str.lower"; "str.lstrip"; "str.replace"; "str.rjust"; "str.rstrip"; "str.split";
     "str.startswith"; "str.strip"; "str.title"; "str.upper"; "str.zfill"; "sum_f"; "sum_i";
     "type.name"; "hash"; "list.set_slice"; "list.erase_slice"; "time.sleep_any"; "math.vector_norm"; "round_f_digits"; "round_i_digits"; "exc.notes"; "math.erf"; "math.erfc"; "math.fabs"; "math.ldexp"; "math.frexp_mantissa"; "math.frexp_exponent"; "math.modf_fraction"; "math.modf_integer"; "math.isnan"; "math.isinf"; "math.isfinite"; "math.nextafter"; "math.nextafter_steps"; "math.ulp"; "time.perf_counter_ns"; "time.time"; "time.time_ns"; "time.sleep"; "math.atan2"; "math.copysign"; "math.fma"; "time.perf_counter"; "percent_chr"; "exc.add_note"; "id"; "format_str"; "format_bool"; "percent_spec"; "dict.iter_check"; "object.field_set"; "reflect.vars"; "reflect.hasattr"; "reflect.getattr"; "reflect.getattr_or"; "reflect.setattr"; "vm.collect"; "vm.live_bytes"; "exc.setargs"; "exc.with_cause"; "exc.system_exit"; "exc.value";
-    "exc.repr"; "exc.cause"; "exc.context"; "exc.suppress_context"; "exc.enter"; "exc.leave"; "gen.check_sent"; "exc.handling"; "exc.reraise"; "exc.repr_or_none"; "exc.str_or_none"; "exc.args"; "tupleof.get"; "range_last"; "range_count"; "divmod_f"; "pow_mod"; "list.as_floats"; "dict.copy"; "flag.name_t"; "flag.members"; "flag.of"; "flag.invert"; "bit_count"; "tuple.at"; "str.maketrans"; "str.maketrans_d"; "str.translate"; "min_or_t"; "max_or_t"; "min2_t"; "max2_t"; "type.repr"; "free_var"; "dict.merge"; "dict.update"; "str.split_whitespace"; "str.partition"; "str.rpartition"; "str.startswith_any"; "str.endswith_any"; "min_or_i"; "max_or_i"; "min_or_f"; "max_or_f"; "min_or_s"; "max_or_s"; "sys.argv";
+    "exc.repr"; "exc.cause"; "exc.context"; "exc.suppress_context"; "exc.enter"; "exc.leave"; "gen.check_sent"; "exc.handling"; "exc.reraise"; "exc.repr_or_none"; "exc.str_or_none"; "exc.args"; "tupleof.get"; "range_last"; "range_count"; "divmod_f"; "pow_mod"; "list.as_floats"; "dict.copy"; "flag.contains"; "flag.name_t"; "flag.members"; "flag.of"; "flag.invert"; "bit_count"; "tuple.at"; "str.maketrans"; "str.maketrans_d"; "str.translate"; "min_or_t"; "max_or_t"; "min2_t"; "max2_t"; "type.repr"; "free_var"; "dict.merge"; "dict.update"; "str.split_whitespace"; "str.partition"; "str.rpartition"; "str.startswith_any"; "str.endswith_any"; "min_or_i"; "max_or_i"; "min_or_f"; "max_or_f"; "min_or_s"; "max_or_s"; "sys.argv";
     "min_s"; "max_s"; "min2_s"; "max2_s"; "str.swapcase"; "str.splitlines"; "math.sqrt"; "format_int"; "format_float";
     "int_base"; "slice3"; "dict.setdefault"; "list.irepeat"; "str.find_at"; "str.rfind_at"; "str.count_at"; "str.startswith_at"; "str.endswith_at"; "str.index_at"; "str.rindex_at"; "str.rfind"; "str.index"; "str.rindex"; "str.removeprefix"; "str.removesuffix";
     "str.expandtabs"; "str.rsplit"; "math.floor"; "math.ceil"; "math.trunc";
@@ -330,24 +331,27 @@ let rec flag_of (t : ty) =
   | TLiteral (b, _) -> flag_of b
   | _ -> None
 
+(* an enum's own __str__ or __repr__ (a function taking the member): its funcref + 1, 0 for none *)
+let enum_dunder (f : func option) = match f with Some f -> funcref (func_link f) + 1 | None -> 0
+
 let rec type_index loc (t : ty) : int =
   let raw = t in
   let t = base_ty t in
   let d = match t with
     | _ when flag_of raw <> None ->
       let e = Option.get (flag_of raw) in
-      if e.estr <> None || e.erepr <> None then unsupported loc "an enum with its own __str__ or __repr__ in the VM";
       DEnum (const_index (KStr e.ename), 32 lor (if e.ekind = EIntFlag then 64 else 0),
-             List.map (fun (n, v) -> (const_index (KStr n), const_index (match v with EInt i -> KInt i | EStr s -> KStr s))) e.members)
+             List.map (fun (n, v) -> (const_index (KStr n), const_index (match v with EInt i -> KInt i | EStr s -> KStr s))) e.members,
+             enum_dunder e.estr, enum_dunder e.erepr)
     | _ when enum_of raw <> None ->
       let e = Option.get (enum_of raw) in
-      if e.estr <> None || e.erepr <> None then unsupported loc "an enum with its own __str__ or __repr__ in the VM";
       let strs = List.exists (fun (_, v) -> match v with EStr _ -> true | EInt _ -> false) e.members in
       if strs && List.exists (fun (_, v) -> match v with EInt _ -> true | EStr _ -> false) e.members then
         unsupported loc "an enum of int and str values in the VM";
       let kind = (match e.ekind with EIntEnum -> 1 | EStrEnum -> 2 | _ -> 0) lor (if strs then 16 else 0) in
       DEnum (const_index (KStr e.ename), kind,
-             List.map (fun (n, v) -> (const_index (KStr n), const_index (match v with EInt i -> KInt i | EStr s -> KStr s))) e.members)
+             List.map (fun (n, v) -> (const_index (KStr n), const_index (match v with EInt i -> KInt i | EStr s -> KStr s))) e.members,
+             enum_dunder e.estr, enum_dunder e.erepr)
     | TInt -> DInt
     | TFloat -> DFloat
     | TBool -> DBool
@@ -372,7 +376,7 @@ let rec type_index loc (t : ty) : int =
     | DInt -> "i" | DFloat -> "f" | DBool -> "b" | DNone -> "n" | DStr -> "s" | DExc -> "e" | DGen -> "g" | DFn -> "F" | DAny -> "a"
     | DList e -> Printf.sprintf "l%d" e
     | DTupleOf e -> Printf.sprintf "T%d" e
-    | DEnum (n, k, ms) -> Printf.sprintf "E%d,%d:%s" n k (String.concat "," (List.map (fun (a, b) -> Printf.sprintf "%d/%d" a b) ms))
+    | DEnum (n, k, ms, sf, rf) -> Printf.sprintf "E%d,%d,%d,%d:%s" n k sf rf (String.concat "," (List.map (fun (a, b) -> Printf.sprintf "%d/%d" a b) ms))
     | DDict (k, v) -> Printf.sprintf "d%d,%d" k v
     | DClass c -> Printf.sprintf "c%d" c
     | DOpt e -> Printf.sprintf "o%d" e
@@ -1671,6 +1675,7 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
       word fc (native "flag.invert");
       if base <> d then abc fc "MOV" d base 0
     | CFunc "enum_bit_count_" -> native_call "bit_count"
+    | CFunc "enum_contains_" -> native_call "flag.contains"   (* (whole, part): part's bits all in whole *)
     | CFunc "enum_name_or_none_" -> ord_elt := Some (arg 0).ty; native_call "flag.name_t"
     | CFunc "enum_value_members_" ->
       (* the members of one bit a Flag value has, in definition order *)
@@ -2965,7 +2970,7 @@ let write_image ~entry =
   let im = !img in
   let b = Buffer.create 4096 in
   u32 b 0x43424853;
-  u16 b 13;
+  u16 b 14;
   u16 b 0;
   let consts = items im.consts in
   u32 b (List.length consts);
@@ -2987,7 +2992,8 @@ let write_image ~entry =
       | DExc -> Buffer.add_uint8 b 10 | DGen -> Buffer.add_uint8 b 11 | DFn -> Buffer.add_uint8 b 12
       | DAny -> Buffer.add_uint8 b 13
       | DTupleOf e -> Buffer.add_uint8 b 14; u32 b e
-      | DEnum (n, k, ms) -> Buffer.add_uint8 b 15; u32 b n; u32 b k; u32 b (List.length ms); List.iter (fun (a, v) -> u32 b a; u32 b v) ms) types;
+      | DEnum (n, k, ms, sf, rf) ->
+        Buffer.add_uint8 b 15; u32 b n; u32 b k; u32 b (List.length ms); List.iter (fun (a, v) -> u32 b a; u32 b v) ms; u32 b sf; u32 b rf) types;
   u32 b im.nfuncs;
   List.iter (fun (hd, rest) ->
       Buffer.add_buffer b hd;

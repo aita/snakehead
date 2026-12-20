@@ -336,6 +336,7 @@ struct TypeDesc {
     TypeTag tag;
     std::uint32_t a = 0, b = 0;        // LIST, TUPOF: elem; DICT: key, value; CLASS: classref; OPT: inner; ENUM
     std::vector<std::uint32_t> items;  // TUPLE; ENUM (name, value) const pairs
+    std::uint32_t str_fn = 0, repr_fn = 0;   // ENUM: its own __str__'s, __repr__'s funcref + 1 (0 none)
 };
 
 struct VClass;
@@ -1102,6 +1103,7 @@ const NativeEntry native_table[] = {
     {"flag.name_t", NV(x)   // a Flag value's .name: its name, or None (v, its type)
         const std::string name = flag_value_name(native_image, native_image->types[static_cast<std::uint32_t>(iv(a[n - 1]).value())], iv(a[0]).value());
         *r = name.empty() ? wp(nullptr) : of_str(str(name)); NE},
+    {"flag.contains", NV(x) *r = wi((iv(a[0]).value() & iv(a[1]).value()) == iv(a[1]).value()); NE},
     {"flag.of", NV(x)   // Flag(value): (v, the members' bits, an IntFlag, the enum's name), enum_cpp.ml's
         const std::int64_t v = iv(a[0]).value(), mask = iv(a[1]).value();
         const bool int_flag = a[2].i != 0;
@@ -1783,6 +1785,11 @@ std::string text_of(Word w, const Image* im, std::uint32_t t, bool as_str_)
     case T_STR: return as_str_ ? as_str_text(w) : repr(as_str(w)).text();
     case T_OPT: return w.p == nullptr ? std::string("None") : text_of(w, im, d.a, as_str_);
     case T_ENUM: {
+        // its own __str__ or __repr__ (a function of the member), called
+        if (const std::uint32_t f = as_str_ ? d.str_fn : d.repr_fn; f != 0) {
+            Word self = w;
+            return as_str_text(call_function(im->funcrefs[f - 1], &self, 1));
+        }
         if ((d.b & 32) != 0) {
             // a Flag's value (its bits, not a position): its name, a member's or its one-bit members'
             // joined by | (snakehead::flag_name); str() of an IntFlag its value (enum_cpp.ml's)
@@ -2913,7 +2920,7 @@ const char* load(const std::uint8_t* bytes, std::size_t size, Image** out)
     Reader r{bytes, bytes + size};
     if (r.u32() != magic)
         return "not an image (no SHBC header)";
-    if (r.u16() != 13)
+    if (r.u16() != 14)
         return "an image of another version";
     r.u16();
     auto* im = new Image;
@@ -2954,6 +2961,8 @@ const char* load(const std::uint8_t* bytes, std::size_t size, Image** out)
             const std::uint32_t n = r.u32();
             for (std::uint32_t j = 0; j < 2 * n; j++)
                 d.items.push_back(r.u32());
+            d.str_fn = r.u32();
+            d.repr_fn = r.u32();
         }
         im->types.push_back(d);
     }
