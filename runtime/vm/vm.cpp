@@ -3184,6 +3184,19 @@ bool gen_keep(const snakehead::gc::Object* o) noexcept
 VClass gen_class;
 const snakehead::gc::Type& gen_class_gctype() { return gen_class.gctype; }
 
+void close_dropped_gen(GenObj* g);
+void finish_gen(GenObj* g);
+// the runtime's close of a dropped generator, when a host's collection hands one over (a driver
+// calling the VM: snakehead::collect): the VM closes it, or only finishes it
+void close_for_runtime(snakehead::gc::Object* o, bool run)
+{
+    auto* g = static_cast<GenObj*>(static_cast<Object*>(o));
+    if (run)
+        close_dropped_gen(g);
+    else
+        finish_gen(g);
+}
+
 void init_gen_class()
 {
     if (gen_class.gctype.trace != nullptr)
@@ -3195,6 +3208,7 @@ void init_gen_class()
     gen_class.gctype.keep = gen_keep;
     gen_class.gctype.extension = &gen_class.desc;
     gen_class.desc = Descriptor{"generator", nullptr, &gen_class.gctype, "builtins", 0, Kind::Class, 0, 0, 0, nullptr};
+    snakehead::set_generator_closer(&gen_class.gctype, close_for_runtime);
 }
 
 GenObj* new_gen(const Func* f)

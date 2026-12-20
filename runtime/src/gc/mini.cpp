@@ -1352,9 +1352,18 @@ Status collect() noexcept
     return Status::ok;
 }
 
+/* Test mode (set_test_mode): the incremental collector's marks one object a step and checks each
+ * mark; this one has no incremental mark, so a step collects whole every test_period steps, as
+ * a mark finishing by steps would, so that a host's test of its steps sees collections. */
+static bool test_mode = false;
+static std::uint64_t test_steps = 0;
+constexpr std::uint64_t test_period = 64;
+
 Status collect_step() noexcept
 {
     ensure_arena();
+    if (test_mode && ++test_steps % test_period == 0)
+        return collect();
     /* a collection once a quarter of the arena (or as much as is live) was allocated since the last */
     std::uint64_t due = fig.arena_bytes / 4;
     if (fig.live_bytes > due)
@@ -1403,7 +1412,7 @@ Object *next_keeper(std::size_t &cursor) noexcept
 
 Status seal_heap() noexcept { return collect(); }
 Status adopt_heap(Heap &) noexcept { return Status::ok; }
-void set_test_mode(bool) noexcept {}
+void set_test_mode(bool on) noexcept { test_mode = on; }
 
 Stats stats() noexcept { return last_stats; }
 std::uint64_t allocated_since_mark() noexcept { return since_mark; }

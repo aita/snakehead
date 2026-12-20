@@ -599,6 +599,12 @@ bool collect();
 // chooses. After a fatal error none is closed (4.4).
 std::size_t close_dropped_generators();
 
+// The close of a generator of another kind than the runtime's (the register VM's, whose
+// objects are no IteratorBase): for objects of `type`, close_dropped_generators and
+// close_suspended_generators call `close(o, run)`, which closes it (run: its cleanups run) or
+// only marks it finished (not run: past the budget, or after a fatal error).
+void set_generator_closer(const snakehead::gc::Type* type, void (*close)(snakehead::gc::Object* o, bool run));
+
 // The end of a program: every generator still suspended where a cleanup waits is closed, so a
 // stand-alone run prints what CPython prints at its end. First the dropped ones (a whole
 // collection finds them; run until none is left), then the ones still reached, in the order they

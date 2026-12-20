@@ -548,7 +548,7 @@ type loop = {
 type cleanup =
   | Fin of stmt list
   | Close of int
-  | Exit of int * ty * meth * (int * int) list ref
+  | Exit of int * ty * meth * (int * int) list ref * A.loc
       (** a with's __exit__(None, None, None) on its manager (in that register); the code ranges
           it was copied to, which the with's handler leaves out (what that __exit__ raises is
           not given to it again) *)
@@ -1053,7 +1053,13 @@ and into fc (x : expr) d =
      if not yes then abc fc "NOT" d d 0
    | InstanceOf (a, c) -> let r = expr fc a in abc fc "ISINST" d r 0; word fc (classref c)
    | Comp (ss, v) -> stmts fc ss; let r = reg_of loc fc v in if r <> d then abc fc "MOV" d r 0
-   | Call (callee, args, order) -> call fc loc x.ty callee args order d
+   | Call (callee, args, order) ->
+     (* a call on a later line of its statement (a continuation line): on its own line while it
+        runs, as CPython's traceback reports it; the statement's line again after it *)
+     let line = fc.line in
+     if loc.line > line && line > 0 then at_line fc loc;
+     call fc loc x.ty callee args order d;
+     if fc.line <> line && line > 0 then at_line fc { loc with line }
    (* a value dataclass's operator (p + q): its method called, a the receiver *)
    | Operator (_, _, m, a, b) -> call fc loc x.ty (Method m) [ a; b ] [] d
    | EnumMember (e, i) when Hir.is_flag e ->
@@ -2905,9 +2911,9 @@ and run_finallies fc n =
            let t = temps A.no_loc fc 2 in
            abc fc "RESUME" t g g;
            word fc 5
-         | Exit (m, mty, exit_, holes) ->
+         | Exit (m, mty, exit_, holes, wloc) ->
            let from = here fc in
-           with_exit fc A.no_loc m mty exit_ None;
+           with_exit fc wloc m mty exit_ None;
            holes := (from, here fc) :: !holes
          | Handled prev -> handling_leave fc A.no_loc prev);
         fc.finallies <- saved;
@@ -2967,6 +2973,8 @@ and with_exit fc loc m mty (exit_ : meth) (e : int option) =
     | None -> { e = None_; ty = p.pvar.vty; loc } in
   let args = recv :: List.mapi arg exit_.msig.params in
   let d = temp loc fc in
+  (* (on the with's line, as CPython reports an __exit__'s error) *)
+  at_line fc loc;
   call fc loc exit_.msig.ret (Method exit_) args (List.init (List.length args) Fun.id) d;
   fc.top <- saved;
   ignore d
@@ -2985,7 +2993,7 @@ and with_ fc loc m v (enter : meth) (exit_ : meth) body =
   call fc loc ety (Method enter) [ reg_local fc mreg m.ty loc ] [ 0 ] entered;
   (match v with Some v -> assign fc loc v (reg_local fc entered ety loc) | None -> ());
   let holes = ref [] in
-  fc.finallies <- Exit (mreg, m.ty, exit_, holes) :: fc.finallies;
+  fc.finallies <- Exit (mreg, m.ty, exit_, holes, loc) :: fc.finallies;
   let start = here fc in
   stmts fc body;
   let stop = here fc in
@@ -3008,6 +3016,7 @@ and with_ fc loc m v (enter : meth) (exit_ : meth) body =
       else if i = 0 then { e = TypeOf (reg_local fc e (TClass Semantic.Exceptions.base_exc) loc); ty = p.pvar.vty; loc }
       else reg_local fc e p.pvar.vty loc) exit_.msig.params in
   let r = temp loc fc in
+  at_line fc loc;
   handling fc loc e (fun () -> call fc loc exit_.msig.ret (Method exit_) args (List.init (List.length args) Fun.id) r);
   (* a true result swallows it: on after the with *)
   (match base_ty exit_.msig.ret with
