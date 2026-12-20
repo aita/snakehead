@@ -165,20 +165,28 @@ let host_native (c : Host_glue.call) =
   if not (List.exists (Host_glue.same c) !host_calls) then host_calls := !host_calls @ [ c ];
   Host_glue.native_name c
 
+(* an item of a tuple crossing the boundary (std::pair, std::tuple): a value the glue converts
+   item by item *)
+let host_tuple_item = function TInt | TFloat | TBool | TStr -> true | _ -> false
+
 (* a host class's field the glue reads and writes: of a value type *)
 let host_field loc (c : cls) (f : field) =
   match f.fty with
   | TInt | TFloat | TBool | TStr | TFixed _ -> ()
+  | TTuple ts when List.for_all host_tuple_item ts -> ()
   | t -> unsupported loc "a host field of type %s (%s.%s) in the VM" (ty_name t) c.cname f.fname
 
 (* A type a host function's argument or result has, which the glue converts (vm_host.hpp): an int,
-   a float, a bool, a str, a fixed-width number, a host object (or None). *)
+   a float, a bool, a str, a fixed-width number, a host object (or None), `X | None` of an int, a
+   float, a bool or a str. *)
 let host_type_ok ~result (t : ty) =
   match t with
   | TInt | TFloat | TBool | TStr | TFixed _ -> true
   | TNone -> result
   | TClass { chost = Some _; _ } | TOptional (TClass { chost = Some _; _ }) -> true
   | TCoro _ -> not result   (* (a coroutine the host runs: vm_host.hpp's VmCoroutine) *)
+  | TUnion [ (TInt | TFloat | TBool | TStr); TNone ] -> true   (* (an Any word: vm_host.hpp's union_from_word) *)
+  | TTuple ts -> List.for_all host_tuple_item ts   (* (a tuple of the VM's, made with its type: tuple_arg) *)
   | _ -> false
 
 let host_check_sig loc what (params : param list) ret =
@@ -514,10 +522,21 @@ let global_index loc (v : var) =
 
 (* -- classes --------------------------------------------------------------------------- *)
 
-(* A script class's fields, its bases' first (the object's layout). *)
+(* A script class's fields, its bases' first (the object's layout); a host base's are the host's
+   object's, which the glue reads and writes (host_field_owner), not the VM's words. *)
 let rec all_fields (c : cls) : field list =
   let c = generic_of c in
-  (match c.base with Some b when not b.cbuiltin -> all_fields b | _ -> []) @ c.fields
+  (match c.base with Some b when not b.cbuiltin && b.chost = None -> all_fields b | _ -> []) @ c.fields
+
+(* the host class whose field f is, read through an object of class c: c itself, or the host
+   class a script class derives from *)
+let host_field_owner (c : cls) (f : field) =
+  let rec has (h : cls) = List.exists (fun (g : field) -> g.fname = f.fname) h.fields
+                          || (match h.base with Some b when b.chost <> None -> has b | _ -> false) in
+  if is_host_class c then Some c
+  else match host_ancestor c with
+    | Some h when has h -> Some h
+    | _ -> None
 
 let field_index loc (c : cls) name =
   let rec find i = function
@@ -875,7 +894,13 @@ and into fc (x : expr) d =
    | Local v when v.vglobal = None -> let r = reg_of loc fc v in if r <> d then abc fc "MOV" d r 0
    | Local v -> abx fc "GETG" d (global_index loc v)
    | Const { kruntime = Some SysArgv; _ } -> abx fc "CALLN" d 0; word fc (native "sys.argv")
-   | Const { kruntime = Some (HostValue n); _ } -> unsupported loc "the host value %s in the VM" n
+   | Const { kruntime = Some (HostValue n); kty; _ } ->
+     (* a host's module variable (made by its runner, say): read through the glue at each use *)
+     (match kty with
+      | TInt | TFloat | TBool | TClass { chost = Some _; _ } | TOptional (TClass { chost = Some _; _ }) -> ()
+      | t -> unsupported loc "the host value %s of type %s in the VM" n (ty_name t));
+     abx fc "CALLN" d 0;
+     word fc (native (host_native (Host_glue.Var (n, kty))))
    | Const k -> into fc k.kvalue d
    | Self -> if d <> fc.self_reg then abc fc "MOV" d fc.self_reg 0
    | Closure f ->
@@ -888,6 +913,7 @@ and into fc (x : expr) d =
      (* in a generic function's instance: the closure's instance for the same type arguments *)
      word fc (funcref (if !tsubst = [] then fn_link f else !request_closure loc f))
    | FuncRef f ->
+     (* (a host function as a value is a lambda calling it: Check's host_value_lambda) *)
      if f.extern <> None then unsupported loc "a host function as a value in the VM";
      abc fc "FUNC" d 0 0; word fc (funcref (fn_link f))
    | GenericRef (f, tys) when f.extern = None && f.captures = [] ->
@@ -904,11 +930,12 @@ and into fc (x : expr) d =
      List.iter (fun i -> into fc arr.(i) (base + 1 + i)) order;
      abc fc "CALLF" base (List.length args) 0;
      if base <> d then abc fc "MOV" d base 0
-   | Field (o, c, f) when is_host_class c ->
+   | Field (o, c, f) when host_field_owner c f <> None ->
+     let c = Option.get (host_field_owner c f) in
      host_field loc c f;
      let base = temps loc fc 1 in
      into fc o base;
-     abx fc "CALLN" base 1;
+     abx fc "CALLN" base (1 + tuple_arg fc loc base 1 f.fty);
      word fc (native (host_native (Host_glue.Get (c, f))));
      if base <> d then abc fc "MOV" d base 0
    | Field (o, c, f) ->
@@ -1430,6 +1457,18 @@ and index fc loc (a : expr) (i : expr) d =
   | t -> unsupported loc "indexing a %s in the VM" (ty_name t)
 
 (* A call's arguments into a window of registers at the top, in their evaluation order. *)
+(* a host call giving a tuple (a result, a field read): its type in the image, which the glue
+   makes it with, as one more argument after the n in the window at base; 1, or 0 for another
+   result *)
+and tuple_arg fc loc base n (t : ty) =
+  match t with
+  | TTuple _ ->
+    let r = temp loc fc in
+    if r <> base + n then unsupported loc "a host call giving a tuple here in the VM";
+    into fc { e = Int (Int64.of_int (tuple_type loc t)); ty = TInt; loc } r;
+    1
+  | _ -> 0
+
 and window fc loc (args : expr list) (order : int list) =
   let n = List.length args in
   let base = temps loc fc n in
@@ -1463,7 +1502,7 @@ and call fc loc ty callee args order d =
     host_check loc f;
     if List.length args <> List.length f.fsig.params then unsupported loc "this call of a host function in the VM";
     let base = window fc loc args order in
-    abx fc "CALLN" base (List.length args);
+    abx fc "CALLN" base (List.length args + tuple_arg fc loc base (List.length args) f.fsig.ret);
     word fc (native (host_native (Host_glue.Fn (f, x))));
     if base <> d then abc fc "MOV" d base 0
   | Method ({ mhost = Some x; _ } as m) ->
@@ -1472,7 +1511,7 @@ and call fc loc ty callee args order d =
     host_check_sig loc "a host method" m.msig.params m.msig.ret;
     if List.length args <> 1 + List.length m.msig.params then unsupported loc "this call of a host method in the VM";
     let base = window fc loc args order in
-    abx fc "CALLN" base (List.length args);
+    abx fc "CALLN" base (List.length args + tuple_arg fc loc base (List.length args) m.msig.ret);
     word fc (native (host_native (Host_glue.Meth (m, x))));
     if base <> d then abc fc "MOV" d base 0
   | Ctor (c, _) when is_host_class c ->
@@ -2495,15 +2534,17 @@ and stmt fc (s : stmt) =
      let elt = match base_ty c.ty with TList t | TDict (_, t) -> t | _ -> assert false in
      list_inplace fc loc op { e = Index (c, i); ty = elt; loc } v
    | AugLocal (v, o, e) -> assign fc loc v { e = Arith (o, { e = Local v; ty = v.vty; loc }, e); ty = v.vty; loc }
-   | SetField (o, c, f, v) when is_host_class c ->
+   | SetField (o, c, f, v) when host_field_owner c f <> None ->
      (* (the value, then the object: CPython's order) *)
+     let c = Option.get (host_field_owner c f) in
      host_field loc c f;
      let base = temps loc fc 2 in
      into fc v (base + 1);
      into fc o base;
      abx fc "CALLN" base 2;
      word fc (native (host_native (Host_glue.Set (c, f))))
-   | AugField (o, c, f, op, v) when is_host_class c ->
+   | AugField (o, c, f, op, v) when host_field_owner c f <> None ->
+     let c = Option.get (host_field_owner c f) in
      host_field loc c f;
      let ro = expr fc o in
      let o' = reg_local fc ro o.ty loc in

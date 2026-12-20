@@ -27,10 +27,18 @@ int g_argc;
 char** g_argv;
 void body();
 
+// build(runner=...): the host's function, which the glue defines, runs the body (it makes what
+// the program reads of the host first, as the C++ path's generated main hands it the entry)
+[[gnu::weak]] int snakehead_vm_runner(void (*body)(), int argc, char** argv);
+
 int main(int argc, char** argv)
 {
     g_argc = argc;
     g_argv = argv;
+    if (snakehead_vm_runner != nullptr) {
+        const int r = snakehead_vm_runner(body, argc, argv);
+        return status != 0 ? status : r;
+    }
     snakehead::run_host(body, argc, argv);
     return status;
 }

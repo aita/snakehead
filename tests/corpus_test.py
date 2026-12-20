@@ -112,7 +112,10 @@ PROGRAMS = [
     # host classes the register VM uses too (tests/vm_test.py): of a module, and of a header with
     # generated descriptors (tests/vm/hosts/gauge)
     ("points", "tests/hosts/attrs/points.py", "tests/hosts/attrs/points.py", []),
+    ("optionals", "tests/hosts/attrs/optionals.py", "tests/hosts/attrs/optionals.py", []),
     ("meter", "tests/vm/hosts/gauge/meter.py", "tests/vm/hosts/gauge/meter.py", []),
+    # host functions and methods as values (lambdas calling them, SPEC.md 5.2 B19)
+    ("host_values", "tests/vm/hosts/gauge/values.py", "tests/vm/hosts/gauge/values.py", []),
     # a host's own driver calling the program's functions (the VM's embedding too: tests/vm/hosts/driven)
     ("driven", "tests/vm/hosts/driven/run.py", "tests/vm/hosts/driven/driven.py", []),
     # a freed object read through a pointer kept against the collector's contract: a build with
@@ -234,7 +237,7 @@ PROGRAMS += [(f"cycle_{d}", f"tests/cycles/{d}/{d}.py", f"tests/cycles/{d}/{d}.p
 PROGRAMS += [(f"cycle_faults_{w}", "tests/cycles/faults/faults.py", "tests/cycles/faults/faults.py", [w]) for w in ("a", "b")]
 
 # programs whose host API is a C++ module (__cpp_module__), which the header form cannot build
-MODULE_HOSTS = {"reentry", "entries", "churn", "forest", "tasks", "ledger", "attrs", "points", "driven", "boundary"}
+MODULE_HOSTS = {"reentry", "entries", "churn", "forest", "tasks", "ledger", "attrs", "points", "optionals", "boundary"}
 MODULE_HOST_ERROR = "needs its host API as a header (__cpp_header__)"
 
 # more directories CPython needs on PYTHONPATH for a program (snakehead.build's paths= for Snakehead)

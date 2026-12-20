@@ -856,6 +856,19 @@ and check_cond fs (e : A.expr) : expr =
 
 (* A function as a value (a snakehead::fn, called with every parameter by position): only one
    whose parameters a Callable[[...], R] describes. *)
+(* `lambda a0, a1...: <call>`, the call given the parameters as its arguments *)
+and host_lambda_ast loc n (call : A.expr list -> A.expr) =
+  let names = List.init n (fun i -> Printf.sprintf "__snakehead_a%d" i) in
+  A.mk (A.Lambda ({ A.posonlyargs = []; args = List.map (fun x -> { A.name = x; annotation = None; aloc = loc }) names;
+                    vararg = None; kwonlyargs = []; kw_defaults = []; kwarg = None; defaults = [] },
+                  call (List.map (fun x -> A.mk (A.Name x) loc) names))) loc
+
+(* a host function as a value: the lambda calling it, of its function type *)
+and host_value_lambda fs loc pts r call =
+  match (host_lambda_ast loc (List.length pts) call).desc with
+  | A.Lambda (args, body) -> check_lambda fs ~expected:(TFunc (pts, r)) loc args body
+  | _ -> assert false
+
 and plain_params loc what (ps : param list) =
   (* dynamic code calls a function value by its parameters' names (the image keeps them) *)
   if List.exists (fun p -> p.pkind = VarArgs || (p.pkind = KwOnly && not (dynamic_now ()))) ps then
@@ -913,6 +926,12 @@ and check_name fs loc n =
         error loc "the generic function %s needs a function type here: assign it where one is annotated (f: Callable[[int], int] = %s)" n n
       | Some (GFunc f) when Hashtbl.mem overloads (func_key f) ->
         error loc "the overloaded function %s as a value is not supported yet: call it" n
+      | Some (GFunc f) when f.generator = None && f.extern <> None ->
+        (* a host function as a value: a lambda calling it, so that the call checks what any
+           call of it checks (its exceptions, its allocations) *)
+        plain_params loc n f.fsig.params;
+        host_value_lambda fs loc (List.map (fun p -> p.pty) f.fsig.params) f.fsig.ret
+          (fun args -> A.mk (A.Call (A.mk (A.Name n) loc, args, [])) loc)
       | Some (GFunc f) when f.generator = None && f.extern = None ->
         plain_params loc n f.fsig.params;
         mk (FuncRef f) (TFunc (List.map (fun p -> p.pty) f.fsig.params, f.fsig.ret)) loc   (* a function value *)
@@ -1132,9 +1151,22 @@ and field_access fs loc (b : expr) attr =
         (* a bound method as a value: the object is read now *)
         if String.length attr > 4 && String.sub attr 0 2 = "__" then error loc "%s as a value is not supported" attr;
         if m.mast.type_params <> [] then error loc "a generic method as a value is not supported yet";
-        if m.mcls.chost <> None then error loc "a host class's method as a value is not supported yet";
         plain_params loc attr m.msig.params;
-        mk (BoundMethod (b, m)) (TFunc (List.map (fun p -> member_ty c p.pty) m.msig.params, member_ty c m.msig.ret)) loc
+        let pts = List.map (fun p -> member_ty c p.pty) m.msig.params and r = member_ty c m.msig.ret in
+        if m.mcls.chost <> None && m.mhost <> None then begin
+          (* a host class's method as a value: a lambda calling it on the object, which is read
+             now (the outer lambda's argument), as a host function's (check_name) *)
+          let recv = "__snakehead_self" in
+          let outer = check_lambda fs ~expected:(TFunc ([ b.ty ], TFunc (pts, r))) loc
+              { A.posonlyargs = []; args = [ { A.name = recv; annotation = None; aloc = loc } ]; vararg = None;
+                kwonlyargs = []; kw_defaults = []; kwarg = None; defaults = [] }
+              (* (the inner lambda one column on: a closure is named by its place, and no
+                 lambda of the source starts inside the receiver's expression) *)
+              (host_lambda_ast { loc with col = loc.col + 1 } (List.length pts) (fun args ->
+                   A.mk (A.Call (A.mk (A.Attribute (A.mk (A.Name recv) loc, attr)) loc, args, [])) loc)) in
+          mk (CallValue (outer, [ b ], [ 0 ])) (TFunc (pts, r)) loc
+        end
+        else mk (BoundMethod (b, m)) (TFunc (pts, r)) loc
       | None -> (
         match Reflect_types.later_attribute c attr with
         | Some why -> error loc "%s" why

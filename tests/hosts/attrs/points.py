@@ -1,5 +1,5 @@
-"""Host classes of a C++ module from the register VM too (tests/vm_test.py; the VM has no form of
-a script class deriving from one, nor of the runner's module variable, which attrs.py uses):
+"""Host classes of a C++ module from the register VM too (tests/vm_test.py; attrs.py has script
+classes deriving from them and the runner's module variable, optionals.py `X | None` values):
 fields read, written and augmented, methods (a virtual one), properties with setters (one that
 reports a ValueError), constructors with defaults, an object or None in an Optional parameter and
 result.

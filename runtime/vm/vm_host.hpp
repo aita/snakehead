@@ -14,7 +14,10 @@
 #include <concepts>
 #include <cstddef>
 #include <cstdint>
+#include <variant>
+#include <tuple>
 #include <type_traits>
+#include <utility>
 
 namespace snakehead::vm::host {
 
@@ -144,7 +147,52 @@ void adopt(snakehead::Object* o, const char* link);
 std::uint64_t call_method(const snakehead::Object* self, const char* name, const std::uint64_t* args, std::uint32_t n);
 // the script's fields of such an object, traced by their types
 void trace_script_fields(snakehead::Tracer& t, const snakehead::Object* o);
+// (vm.cpp) an int, a float, a bool or a str (kind 0 to 3) as the Any word an `X | None` of the
+// VM is, and back (false: None)
+std::uint64_t box_value(std::uint64_t w, int kind);
+bool unbox_value(std::uint64_t any, int kind, std::uint64_t* out);
+// (vm.cpp) a tuple of the image's type `type` (the word of its index, a native's argument) with
+// these items' words; an item's word of one
+std::uint64_t make_tuple(const std::uint64_t* items, std::uint32_t n, std::uint64_t type);
+std::uint64_t tuple_item(std::uint64_t tuple, std::uint32_t i);
 }
+
+namespace snakehead::vm::host {
+
+template <class T>
+constexpr int optional_kind()
+{
+    if constexpr (std::is_same_v<T, double>)
+        return 1;
+    else if constexpr (std::is_same_v<T, bool>)
+        return 2;
+    else if constexpr (std::is_same_v<T, snakehead::str>)
+        return 3;
+    else
+        return 0;
+}
+
+// An `X | None` of a value type, as generated code holds it (std::variant<T, std::monostate>,
+// which snakehead::host_optional makes the host's std::optional): the VM's Any word.
+template <class T>
+std::variant<T, std::monostate> union_from_word(std::uint64_t w)
+{
+    std::uint64_t v = 0;
+    if (!snakehead::vm::unbox_value(w, optional_kind<T>(), &v))
+        return std::monostate{};
+    if constexpr (std::is_integral_v<T> && !std::is_same_v<T, bool>)
+        return fixed_from_word<T>(v);
+    else
+        return from_word<T>(v);
+}
+template <class T>
+std::uint64_t to_word(const std::variant<T, std::monostate>& v)
+{
+    return v.index() == 0 ? snakehead::vm::box_value(to_word(std::get<0>(v)), optional_kind<T>()) : 0;
+}
+
+
+}  // namespace snakehead::vm::host
 
 namespace snakehead::vm::host {
 
@@ -174,6 +222,24 @@ T value_of_word(std::uint64_t w)
         return fixed_from_word<T>(w);
     else
         return from_word<T>(w);
+}
+
+// A tuple of the VM's as the host's std::pair or std::tuple (P), item by item, and back: made with
+// the image's type the VM gives the native (its word)
+template <class P>
+P tuple_from_word(std::uint64_t w)
+{
+    return [&]<std::size_t... I>(std::index_sequence<I...>) {
+        return P{value_of_word<std::tuple_element_t<I, P>>(snakehead::vm::tuple_item(w, I))...};
+    }(std::make_index_sequence<std::tuple_size_v<P>>{});
+}
+template <class P>
+std::uint64_t tuple_to_word(const P& v, std::uint64_t type)
+{
+    return [&]<std::size_t... I>(std::index_sequence<I...>) {
+        const std::uint64_t items[] = {to_word(std::get<I>(v))...};
+        return snakehead::vm::make_tuple(items, sizeof...(I), type);
+    }(std::make_index_sequence<std::tuple_size_v<P>>{});
 }
 
 namespace detail {

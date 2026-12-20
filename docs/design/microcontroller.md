@@ -1386,9 +1386,25 @@ on, or the coroutine's result when it returns; an exception the host throws into
 cancellation) is raised at the coroutine's `await`. The wrapper traces the generator, so the
 collector keeps it while the host holds the coroutine.
 
-Not yet: host functions and methods as values, `X | None` of
-value types in host signatures (`std::optional`) and a host's module variables (made by its
-runner, `build(runner=...)`). A driver calling a script's generic function has no wrapper for
+A host function or method taken as a value is a lambda calling it (the checker makes it, for
+both paths: SPEC.md 5.2 B19), so the VM sees an ordinary closure. An `X | None` of an int, a
+float, a bool or a str in a host's signature is the VM's Any word, which the glue converts to and
+from generated code's `std::variant` (`union_from_word`, `snakehead::vm::box_value`), the form
+`snakehead::host_optional` gives the host as its `std::optional`. A tuple of such values (a host
+field `tuple[int, int]`, a `std::pair`) is converted item by item; one the host gives is made
+with the image's type of the tuple, which the VM passes the native after its arguments. A host's
+module variable (`counter: Annotated[Counter, cpp("shapes::counter")]`) is a native reading it
+at each use. With `build(runner=...)` the glue defines `snakehead_vm_runner`, and shvm's `main`
+hands its body (loading and running the image) to the host's function, as the C++ path's
+generated main hands it the program's entry. A host's field read through a script subclass
+(`self.x` of a class deriving from `Point`) is the glue's read of the host object's field; the
+VM's words of the object are the script's fields only.
+
+Not yet: dicts, sets and lists of strs across the boundary as the same object
+(`tests/hosts/tables`: the VM's typed dict has the runtime's layout, so a dict of str keys and
+int values could cross as itself, but the dicts of other keys and the sets are the VM's own),
+and a script function given to the host as a callback (`snakehead::fn`, `tests/hosts/tree`).
+A driver calling a script's generic function has no wrapper for
 it; a driver reading a script object's C++ layout (`tests/hosts/poison`, `sizeof` of the class;
 `tests/hosts/reentry`, a script object's fields as members) has nothing to read. `tests/vm_test.py` runs `tests/hosts/counter/tally.py`
 (functions, a header), `tests/vm/hosts/gauge/meter.py` (classes of a header),
@@ -1398,7 +1414,10 @@ host's scheduler, with host awaitables and exceptions), `tests/hosts/regions/` (
 driver resumes and drops, under the collector's steps), `tests/hosts/reflect_gc/` and
 `tests/hosts/tracebacks/`, and `tests/hosts/entries/`, `tests/hosts/churn/` and
 `tests/hosts/boundary/` (script subclasses of host classes, the host calling their overrides and
-their exceptions crossing it) as CPython runs them with their hosts' Python twins.
+their exceptions crossing it), `tests/hosts/attrs/attrs.py` and `optionals.py` (a runner, a
+module variable, `X | None` and tuples across the boundary, subclasses with host fields) and
+`tests/vm/hosts/gauge/values.py` (host functions and methods as values) as CPython runs them with
+their hosts' Python twins.
 
 ## 10. Open points
 
@@ -1410,9 +1429,9 @@ their exceptions crossing it) as CPython runs them with their hosts' Python twin
 4. The Pico build is done (section 9.2) but not run on hardware: the next step is a Pico with
    the Debug Probe's UART, `snakehead repl --device "socat - /dev/ttyACM0,raw,echo=0"`.
 5. The VM's coverage: the whole corpus (section 9.9). Left beyond it: inline caches for
-   `DYN` (section 9.8), reflection's steps 2 to 4 (as on the C++ path), host functions as
-   values (host functions, classes and their script subclasses, exceptions, drivers and
-   coroutines are done: section 9.13), a few element types and operators the compiler refuses by name. Register
+   `DYN` (section 9.8), reflection's steps 2 to 4 (as on the C++ path), dicts, sets and
+   callbacks across the host boundary (host functions, classes and their script subclasses,
+   exceptions, drivers, runners and coroutines are done: section 9.13), a few element types and operators the compiler refuses by name. Register
    types in the image, verified at load (section 4.2): done for the variables' registers
    (section 9.2, "Registers"); the temporaries have no types recorded.
 6. Testing: done for the corpus (section 9.9). The runtime's own GC stress tests under the mini
