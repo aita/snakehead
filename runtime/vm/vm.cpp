@@ -23,6 +23,7 @@
 #include "vm.hpp"
 
 #include <algorithm>
+#include <memory>
 #include <cmath>
 #include <cstdio>
 #include <cstring>
@@ -340,8 +341,10 @@ enum TypeTag : std::uint8_t { T_INT, T_FLOAT, T_BOOL, T_NONE, T_STR, T_LIST, T_D
                               T_ENUM,   // an enum's member (an int: its position): a its name's const, b its kind (0
                                         // Enum, 1 IntEnum, 2 StrEnum; 16: its values strs, else ints), items its
                                         // members' name and value consts
-                              T_VIEW    // a typed dict's keys(), values() or items() view (b: 0, 1, 2), an object of
+                              T_VIEW,   // a typed dict's keys(), values() or items() view (b: 0, 1, 2), an object of
                                         // one word, the dict (of type a): read as the dict is now
+                              T_TYPE    // a type object: its Descriptor's address (static, or of the image's
+                                        // classes: no heap object)
 };
 
 struct TypeDesc {
@@ -540,7 +543,7 @@ FieldKind field_kind(const Image* im, std::uint32_t ty) noexcept
     }
     switch (d->tag) {
     case T_INT: return FK_INT;
-    case T_FLOAT: case T_BOOL: case T_NONE: return FK_NONE;
+    case T_FLOAT: case T_BOOL: case T_NONE: case T_TYPE: return FK_NONE;
     case T_ANY: return FK_ANY;
     case T_OPT: return FK_RAW;   // (an Optional of an Optional: not made by the compiler)
     default: return FK_REF;
@@ -583,7 +586,7 @@ void trace_register(Tracer& t, const Word& w, const Image* im, std::uint32_t ty)
         if (tag == T_OPT)
             tag = im->types[im->types[ty].a].tag;
         const bool ref = tag == T_ANY ? w.u > 7 && w.u < (std::uint64_t{1} << 48)
-                                      : !(tag == T_INT || tag == T_FLOAT || tag == T_BOOL || tag == T_NONE);
+                                      : !(tag == T_INT || tag == T_FLOAT || tag == T_BOOL || tag == T_NONE || tag == T_TYPE);
         // an int register: a big int's word must be a Big's address + 1
         const bool big = SNAKEHEAD_BIGINT && tag == T_INT && (w.u & 3) == 1;
         if ((ref && !snakehead::gc::mini::is_reference(w.p))
@@ -851,6 +854,45 @@ bool less_i(const Word& a, const Word& b) { return iv(a) < iv(b); }
 
 // The image whose native runs (CALLN sets it): for a native that orders values of a type
 const struct Image* native_image = nullptr;
+
+// A type named as a value (type.ref): a classref of the running image (n >= 0), or a built-in
+// type (-1 int, -2 float, -3 bool, -4 str, -5 None, -6 list, -7 dict, -8 set, -9 tuple)
+// a T_TYPE word's descriptor
+inline const Descriptor* tdesc_of(Word w) { return reinterpret_cast<const Descriptor*>(w.p); }
+
+const Descriptor* type_ref(std::int64_t n)
+{
+    static const Descriptor* const builtins[] = {&snakehead::int_type, &snakehead::float_type, &snakehead::bool_type,
+                                                 &StrObject::descriptor, &snakehead::none_type, &snakehead::list_type,
+                                                 &snakehead::dict_type, &snakehead::set_type, &snakehead::tuple_type};
+    if (n < 0)
+        return builtins[-n - 1];
+    return native_image->classrefs[static_cast<std::size_t>(n)].desc;
+}
+
+// An enum's type object (type.enum): made once per image and type, kept for the program's run
+// (module: the module's name, a str)
+const Descriptor* enum_type_desc(const Image* im, std::uint32_t t, Word module)
+{
+    struct EnumType {
+        const Image* im;
+        std::uint32_t t;
+        std::string name, module;
+        Descriptor desc{};
+    };
+    static std::vector<std::unique_ptr<EnumType>> made;
+    for (const auto& e : made)
+        if (e->im == im && e->t == t)
+            return &e->desc;
+    auto e = std::make_unique<EnumType>();
+    e->im = im;
+    e->t = t;
+    e->name = as_str(im->consts[im->types[t].a]).text();
+    e->module = as_str(module).text();
+    e->desc = Descriptor{e->name.c_str(), nullptr, nullptr, e->module.c_str(), 0, Kind::Enum, 0, 0, 0, nullptr};
+    made.push_back(std::move(e));
+    return &made.back()->desc;
+}
 int compare3(Word a, Word b, const Image* im, std::uint32_t t);
 // sort, sorted, min and max of a list whose elements are tuples or lists (ORD's order)
 void sort_t(Object* o, std::uint32_t t, bool reverse)
@@ -1878,6 +1920,14 @@ const NativeEntry native_table[] = {
     {"reflect.getattr", NV(x) reflect_native(2, a, r); NE},
     {"reflect.getattr_or", NV(x) reflect_native(3, a, r); NE},
     {"reflect.setattr", NV(x) reflect_native(4, a, r); NE},
+    // type objects (T_TYPE): a Descriptor's address
+    {"type.ref", NV(x) *r = wp(const_cast<Descriptor*>(type_ref(iv(a[0]).value()))); NE},
+    {"type.enum", NV(x) *r = wp(const_cast<Descriptor*>(enum_type_desc(native_image, static_cast<std::uint32_t>(iv(a[0]).value()), a[1]))); NE},
+    {"type.of", NV(x) *r = wp(const_cast<Descriptor*>(snakehead::type_of(a[0].p))); NE},
+    {"tdesc.name", NV(x) *r = of_str(snakehead::type_attr_name(tdesc_of(a[0]))); NE},
+    {"tdesc.module", NV(x) *r = of_str(snakehead::type_attr_module(tdesc_of(a[0]))); NE},
+    {"tdesc.repr", NV(x) *r = of_str(snakehead::type_repr(tdesc_of(a[0]))); NE},
+    {"tdesc.sub", NV(x) *r = wi(snakehead::is_subtype(tdesc_of(a[0]), tdesc_of(a[1])) ? 1 : 0); NE},
     {"type.repr", NV(x) *r = of_str(snakehead::type_repr(descriptor_of(a[0].p))); NE},   // (an __exit__'s exc_type: the exception)
     {"type.name", NV(x) *r = of_str(str(a[0].p == nullptr ? "NoneType" : type_short_name(descriptor_of(a[0].p)))); NE},
     // exceptions' args (SPEC.md 4.2), shared with the C++ path's runtime
@@ -2104,6 +2154,7 @@ std::string text_of(Word w, const Image* im, std::uint32_t t, bool as_str_)
     case T_NONE: return "None";
     case T_STR: return as_str_ ? as_str_text(w) : repr(as_str(w)).text();
     case T_OPT: return w.p == nullptr ? std::string("None") : text_of(w, im, d.a, as_str_);
+    case T_TYPE: return snakehead::type_repr(tdesc_of(w)).text();
     case T_ENUM: {
         // its own __str__ or __repr__ (a function of the member), called
         if (const std::uint32_t f = as_str_ ? d.str_fn : d.repr_fn; f != 0) {
@@ -2310,7 +2361,7 @@ bool equal(Word a, Word b, const Image* im, std::uint32_t t, bool direct)
     case T_NONE: return a.i == b.i;
     case T_FLOAT: return a.f == b.f;
     case T_STR: return as_str(a) == as_str(b);
-    case T_ENUM: return a.i == b.i;
+    case T_ENUM: case T_TYPE: return a.i == b.i;
     case T_OPT:
         if (im->types[d.a].tag == T_CLASS)
             return object_equal(a.p, b.p, direct);
