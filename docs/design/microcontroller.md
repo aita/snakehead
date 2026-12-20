@@ -1208,7 +1208,17 @@ of strs walks in CPython's order. `d |= e` of a dict updates it in place, and `x
 set, a list or a dict stores the object it read back, as CPython does even where v rebinds
 the field.
 
-The VM corpus is 269 programs of 313, all as CPython.
+Jobs (SPEC.md 5.3) run at their submit, on the caller's thread, as the C++ path's deterministic
+mode (SNAKEHEAD_MAX_WORKERS=0) runs them: submit() calls the function inside a handler that
+keeps its value, or the exception that left it, in the Future (an object of three words, its
+value marked conservatively), and result() gives it back or raises it again, each time. An
+executor is one word, set by shutdown(): a submit after it is CPython's RuntimeError. Their
+arguments are sendable values, immutable, so passing them as they are is the same as copying
+them; a job reaches nothing of its caller's, so running it at once is unobservable but for
+what it prints, which comes in submit order (vm_test runs CPython with a program's `# env:`
+line, as corpus_test does).
+
+The VM corpus is 274 programs of 313, all as CPython.
 
 ## 10. Open points
 

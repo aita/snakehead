@@ -230,6 +230,11 @@ constexpr std::uint64_t UNBOUND = 4;   // a local of dynamic code before its fir
 constexpr std::uint64_t LINEAR_PROBES = 9;
 enum : int { SF_TABLE, SF_FILL, SF_USED, SF_MASK, SF_FINGER, SF_N };
 VClass set_class, settable_class, frozenset_class;   // (a frozenset: a set's layout, hashable)
+// Jobs (SPEC.md 5.3) as the VM runs them: each at its submit, on the caller's thread (the
+// deterministic mode). An executor is one word (shut down: 1); a Future three: its state (1 a
+// value, 2 an exception), the value (a register's word of the function's return type, marked
+// conservatively) and the exception.
+VClass executor_class, future_class;
 
 // An object of Words: a set (its table, then counts), a set's table (an Any key, or
 // SLOT_EMPTY or SLOT_DUMMY, then its hash, in each pair) or a dict view (its dict, an Any)
@@ -240,6 +245,10 @@ void trace_words(snakehead::gc::Object* g, Tracer& t) noexcept
     const std::uint32_t n = static_cast<VObj*>(o)->nfields;
     if (o->type == &set_class.gctype || o->type == &frozenset_class.gctype)
         f[SF_TABLE].trace_fields(t);
+    else if (o->type == &future_class.gctype) {
+        mark_raw(f[1]);
+        f[2].trace_fields(t);
+    }
     else if (o->type == &settable_class.gctype)
         for (std::uint32_t i = 0; i < n; i += 2)
             f[i].trace_fields(t);
@@ -2811,4 +2820,24 @@ Word dyn_exec(DOp op, std::string_view name, Word* x, std::uint32_t n)
     }
     default: vm_fatal("the register VM met an unknown dynamic operation");
     }
+}
+
+// -- jobs (SPEC.md 5.3): run at their submit --------------------------------------------------
+
+Word executor_new(bool given, std::int64_t workers)
+{
+    if (given && workers <= 0) {
+        raise_text<ValueError>("max_workers must be greater than 0");
+        return wp(nullptr);
+    }
+    return wp(new_words(executor_class, "InterpreterPoolExecutor", 1, 0));
+}
+
+Word job_new(Word ex)
+{
+    if (fields_of(ex.p)[0].u != 0) {
+        raise_text<RuntimeError>("cannot schedule new futures after shutdown");
+        return wp(nullptr);
+    }
+    return wp(new_words(future_class, "Future", 3, 0));
 }

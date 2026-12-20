@@ -123,7 +123,7 @@ let natives_known =
     "str.find"; "str.isalpha"; "str.isdigit"; "str.islower"; "str.isspace"; "str.isupper"; "str.join";
     "str.ljust"; "str.lower"; "str.lstrip"; "str.replace"; "str.rjust"; "str.rstrip"; "str.split";
     "str.startswith"; "str.strip"; "str.title"; "str.upper"; "str.zfill"; "sum_f"; "sum_i";
-    "type.name"; "hash"; "list.set_slice"; "list.erase_slice"; "time.sleep_any"; "math.vector_norm"; "round_f_digits"; "round_i_digits"; "td.init"; "dict.get_t"; "list.boxed_t"; "td.has"; "td.count"; "td.add"; "td.check"; "td.del"; "exc.notes"; "math.erf"; "math.erfc"; "math.fabs"; "math.ldexp"; "math.frexp_mantissa"; "math.frexp_exponent"; "math.modf_fraction"; "math.modf_integer"; "math.isnan"; "math.isinf"; "math.isfinite"; "math.nextafter"; "math.nextafter_steps"; "math.ulp"; "time.perf_counter_ns"; "time.time"; "time.time_ns"; "time.sleep"; "math.atan2"; "math.copysign"; "math.fma"; "time.perf_counter"; "percent_chr"; "exc.add_note"; "id"; "format_str"; "format_bool"; "percent_spec"; "dict.iter_check"; "object.field_set"; "reflect.vars"; "reflect.hasattr"; "reflect.getattr"; "reflect.getattr_or"; "reflect.setattr"; "vm.collect"; "vm.live_bytes"; "exc.setargs"; "exc.with_cause"; "exc.system_exit"; "exc.value";
+    "type.name"; "hash"; "list.set_slice"; "list.erase_slice"; "time.sleep_any"; "math.vector_norm"; "round_f_digits"; "round_i_digits"; "td.init"; "exec.new"; "job.new"; "job.set"; "job.fail"; "job.result"; "job.done"; "exec.shutdown"; "dict.get_t"; "list.boxed_t"; "td.has"; "td.count"; "td.add"; "td.check"; "td.del"; "exc.notes"; "math.erf"; "math.erfc"; "math.fabs"; "math.ldexp"; "math.frexp_mantissa"; "math.frexp_exponent"; "math.modf_fraction"; "math.modf_integer"; "math.isnan"; "math.isinf"; "math.isfinite"; "math.nextafter"; "math.nextafter_steps"; "math.ulp"; "time.perf_counter_ns"; "time.time"; "time.time_ns"; "time.sleep"; "math.atan2"; "math.copysign"; "math.fma"; "time.perf_counter"; "percent_chr"; "exc.add_note"; "id"; "format_str"; "format_bool"; "percent_spec"; "dict.iter_check"; "object.field_set"; "reflect.vars"; "reflect.hasattr"; "reflect.getattr"; "reflect.getattr_or"; "reflect.setattr"; "vm.collect"; "vm.live_bytes"; "exc.setargs"; "exc.with_cause"; "exc.system_exit"; "exc.value";
     "exc.repr"; "exc.cause"; "exc.context"; "exc.suppress_context"; "exc.enter"; "exc.leave"; "gen.check_sent"; "exc.handling"; "exc.reraise"; "exc.repr_or_none"; "exc.str_or_none"; "exc.args"; "tupleof.get"; "range_last"; "range_count"; "divmod_f"; "pow_mod"; "list.as_floats"; "dict.copy"; "flag.contains"; "flag.name_t"; "flag.members"; "flag.of"; "flag.invert"; "bit_count"; "tuple.at"; "str.maketrans"; "str.maketrans_d"; "str.translate"; "min_or_t"; "max_or_t"; "min2_t"; "max2_t"; "type.repr"; "free_var"; "dict.merge"; "dict.update"; "str.split_whitespace"; "str.partition"; "str.rpartition"; "str.startswith_any"; "str.endswith_any"; "min_or_i"; "max_or_i"; "min_or_f"; "max_or_f"; "min_or_s"; "max_or_s"; "sys.argv";
     "min_s"; "max_s"; "min2_s"; "max2_s"; "str.swapcase"; "str.splitlines"; "math.sqrt"; "format_int"; "format_float";
     "int_base"; "slice3"; "dict.setdefault"; "list.irepeat"; "str.find_at"; "str.rfind_at"; "str.count_at"; "str.startswith_at"; "str.endswith_at"; "str.index_at"; "str.rindex_at"; "str.rfind"; "str.index"; "str.rindex"; "str.removeprefix"; "str.removesuffix";
@@ -370,6 +370,7 @@ let rec type_index loc (t : ty) : int =
     | TIter _ | TGen _ -> DGen
     | TFunc _ -> DFn
     | TAny -> DAny
+    | TJob _ | TExecutor -> DAny   (* (an object of dynamic.inc's: a Future, an executor) *)
     | TUnion _ when union_ok t -> DAny
     | t -> unsupported loc "values of type %s in the VM" (ty_name t) in
   let key = match d with
@@ -1442,6 +1443,44 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
     into fc (Semantic.Builtin_facts.call (DynTo ty) ty loc [ Semantic.Builtin_facts.call (Dyn "builtin:sorted") TAny loc [ arg 0 ] ]) d
   | Runtime when (match b.info.bcall with CFunc "snakehead::set_of" -> true | _ -> false) -> dyn "builtin:set" ty [ boxed_elements loc (arg 0) ]
   | FrozenSetOf -> dyn "builtin:frozenset" ty [ boxed_elements loc (arg 0) ]
+  (* jobs (SPEC.md 5.3), each run at its submit on the caller's thread (the deterministic mode):
+     its value or the exception that left it kept in its Future *)
+  | ExecutorNew -> native_call "exec.new"
+  | JobOp "result" -> native_call "job.result"
+  | JobOp "done" -> native_call "job.done"
+  | JobOp "shutdown" -> native_call "exec.shutdown"
+  | JobSubmit ->
+    let fn = match (arg 1).e with FuncRef f when f.extern = None -> f | _ -> unsupported loc "this job in the VM" in
+    let rest = List.tl (List.tl args) in
+    (* (the call's window last: the function's frame starts there) *)
+    let rex = expr fc (arg 0) in
+    let fut = temps loc fc 2 in
+    abc fc "MOV" fut rex 0;
+    let n = List.length rest in
+    let base = temps loc fc (max n 1) in
+    List.iteri (fun i a -> into fc a (base + i)) rest;
+    abx fc "CALLN" fut 1;
+    word fc (native "job.new");
+    let start = here fc in
+    abc fc "CALL" base n 0;
+    word fc (funcref (func_link fn));
+    let stop = here fc in
+    abc fc "MOV" (fut + 1) base 0;
+    let w = temps loc fc 2 in
+    abc fc "MOV" w fut 0;
+    abc fc "MOV" (w + 1) (fut + 1) 0;
+    abx fc "CALLN" w 2;
+    word fc (native "job.set");
+    let over = jump fc "JMP" 0 in
+    let e = temp loc fc in
+    fc.handlers <- fc.handlers @ [ { hstart = start; hend = stop; htarget = here fc; hcls = -1; hreg = e } ];
+    let w = temps loc fc 2 in
+    abc fc "MOV" w fut 0;
+    abc fc "MOV" (w + 1) e 0;
+    abx fc "CALLN" w 2;
+    word fc (native "job.fail");
+    patch fc over (here fc);
+    if fut <> d then abc fc "MOV" d fut 0
   | Runtime when (match b.info.bcall with CMethod _ -> is_set (arg 0).ty || is_adict (arg 0).ty | _ -> false) -> (
     let name = match b.info.bcall with CMethod n -> n | _ -> assert false in
     let name = match name with "get_or_none" -> "get" | n -> n in

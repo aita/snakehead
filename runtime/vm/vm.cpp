@@ -204,6 +204,8 @@ snakehead::Any key_any(Word w);
 inline snakehead::Any box(const AnyKey& k) { return key_any(k.w); }
 // sets of dynamic code (dynamic.inc)
 bool is_set_object(const Object* o);
+Word executor_new(bool given, std::int64_t workers);
+Word job_new(Word ex);
 Word box_as(Word v, const Image* im, std::uint32_t t);
 std::string set_text(Object* s);
 bool sets_equal(Object* a, Object* b);
@@ -1231,6 +1233,21 @@ const NativeEntry native_table[] = {
     {"max_t", NV(x) *r = extreme_t(a[0].p, static_cast<std::uint32_t>(iv(a[1]).value()), true); NE},
     {"min_or_t", NV(x) *r = list_size(a[0].p) == 0 ? a[1] : extreme_t(a[0].p, static_cast<std::uint32_t>(iv(a[n - 1]).value()), false); NE},
     {"max_or_t", NV(x) *r = list_size(a[0].p) == 0 ? a[1] : extreme_t(a[0].p, static_cast<std::uint32_t>(iv(a[n - 1]).value()), true); NE},
+    // jobs (dynamic.inc): an executor, a Future made (RuntimeError after shutdown), its value
+    // or exception set, result() (what left the job raised again, each time), shutdown
+    {"exec.new", NV(x) *r = executor_new(n > 0, n > 0 ? iv(a[0]).value() : 0); NE},
+    {"job.new", NV(x) *r = job_new(a[0]); NE},
+    {"job.set", NV(x) fields_of(a[0].p)[0] = wraw(1); fields_of(a[0].p)[1] = a[1]; *r = wp(nullptr); NE},
+    {"job.fail", NV(x) fields_of(a[0].p)[0] = wraw(2); fields_of(a[0].p)[2] = a[1]; *r = wp(nullptr); NE},
+    {"job.result", NV(x)
+        Word* f = fields_of(a[0].p);
+        if (f[0].i == 2) {
+            snakehead::raise(static_cast<BaseException*>(f[2].p));
+            *r = wp(nullptr);
+        } else
+            *r = f[1]; NE},
+    {"job.done", NV(x) *r = wi(1); NE},
+    {"exec.shutdown", NV(x) fields_of(a[0].p)[0] = wraw(1); *r = wp(nullptr); NE},
     // a typed list's elements boxed (their type the last argument): a new list[Any]
     {"list.boxed_t", NV(x)
         const auto t = static_cast<std::uint32_t>(iv(a[1]).value());
