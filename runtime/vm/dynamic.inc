@@ -407,7 +407,11 @@ bool hash_of(Word w, std::int64_t* out, const char** bad)
         *out = frozenset_hash(o);
         return true;
     }
-    if (is_list_object(o) || is_dict_object(o) || is_set_object(o) || dview_kind(o) >= 0) {
+    if (o->type == &BytesObject::gc_type) {   // CPython's, as a str of the same bytes hashes
+        *out = snakehead::hash_bytes(bytes::of_object(static_cast<BytesObject*>(o))).value();
+        return true;
+    }
+    if (is_list_object(o) || is_dict_object(o) || is_set_object(o) || dview_kind(o) >= 0 || o->type == &ByteArrayObject::gc_type) {
         *bad = any_type_name(w);
         return false;
     }
