@@ -749,14 +749,14 @@ collector reclaims it or at the program's end (SPEC.md 5.2 A8), which the VM did
 does now, and all 58 run as CPython (section 9.4). The same results with a debug build and a 1 MiB arena.
 
 **Every program of corpus_test.** `--corpus` now runs the whole program list of
-`tests/corpus_test.py` (tests/cases, tests/corpus, the module programs, the import cycles,
-the reports, the inferred and the VM's own cases), not only `tests/cases`; the host programs
-have their own list, and a package run as a directory is left out. The VM compiles all 408.
+`tests/corpus_test.py` (tests/cases, tests/corpus, the module programs, the packages run as
+`python -m`, the import cycles, the reports, the inferred and the VM's own cases), not only
+`tests/cases`; the host programs have their own list. The VM compiles all 412.
 The first run found one bug: a module's initialisation ran at every import of the module, not
 at the first. A diamond of imports ran a top twice, and an import cycle never ended (a member's
 import of the module whose top was running ran it again). It now runs once, as the C++ path's
 (`lower_init`): marked as started before the top runs, unmarked when the top raises, so a later
-import runs it again, as CPython does with a module whose top raised. All 408 now run as
+import runs it again, as CPython does with a module whose top raised. All 412 now run as
 CPython, or as the C++ path's pinned difference (`generator_scope_exit`, SPEC.md 8.1 item 1),
 on a machine whose CPython has `math` built in: where it does not, `shadow_math`'s local
 `math.py` hides the standard module from CPython itself, on either path.
