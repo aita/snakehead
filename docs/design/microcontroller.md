@@ -1271,7 +1271,14 @@ and class), and a field read or written through it is found by name (attr.get, a
 field that may not be set raises CPython's AttributeError). A Protocol parameter bound to one
 class (a template of it) still calls that class's methods directly.
 
-The VM corpus is 306 programs of 313, all as CPython.
+A class pattern on a field that may not be set compiles as the C++ path's (the checker's
+hasattr() test first). setattr() of a frozen dataclass (or of a class below one: flag 64 of the
+class's record) raises FrozenInstanceError before anything else, as its __setattr__ does. A
+constrained generic's combination is found by the arguments of its constrained type parameters
+only (a constrained class's, then the method's own), the unconstrained ones staying parameters
+of the instance.
+
+The VM corpus is 309 programs of 313, all as CPython.
 
 ## 10. Open points
 

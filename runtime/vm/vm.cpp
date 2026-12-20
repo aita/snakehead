@@ -436,6 +436,7 @@ struct VClass {
     // object has every field, and its other members by name (1 a method, 2 a ClassVar, 3 an
     // InitVar with a class default, 4 one without)
     bool closed = false, slots = false, has_vars_order = false;
+    bool frozen = false;   // a frozen dataclass's (or below one): setattr() raises FrozenInstanceError
     std::vector<std::uint32_t> vars_order;
     std::vector<std::pair<std::string, std::uint8_t>> members;
     // an object that records its fields' writes (item 6): its "<set>" bits (60 to a word, the
@@ -786,7 +787,7 @@ const BuiltinExc builtin_excs[] = {
     SH_EXC(ZeroDivisionError) SH_EXC(AssertionError) SH_EXC(AttributeError) SH_EXC(LookupError)
     SH_EXC(IndexError) SH_EXC(KeyError) SH_EXC(NameError) SH_EXC(UnboundLocalError) SH_EXC(OSError) SH_EXC(RuntimeError)
     SH_EXC(NotImplementedError) SH_EXC(RecursionError) SH_EXC(StopIteration) SH_EXC(TypeError)
-    SH_EXC(ValueError) SH_EXC(UnicodeError) SH_EXC(UnicodeDecodeError) SH_EXC(UnicodeEncodeError) SH_EXC(MemoryError) SH_EXC(GeneratorExit) SH_EXC(KeyboardInterrupt) SH_EXC(SystemExit)
+    SH_EXC(ValueError) SH_EXC(UnicodeError) SH_EXC(UnicodeDecodeError) SH_EXC(UnicodeEncodeError) SH_EXC(MemoryError) SH_EXC(GeneratorExit) SH_EXC(KeyboardInterrupt) SH_EXC(SystemExit) SH_EXC(FrozenInstanceError)
 };
 #undef SH_EXC
 
@@ -3614,6 +3615,7 @@ const char* load(const std::uint8_t* bytes, std::size_t size, Image** out)
         c->dataclass_eq = (flags & 2) != 0;
         c->closed = (flags & 4) != 0;
         c->slots = (flags & 8) != 0;
+        c->frozen = (flags & 64) != 0;
         c->has_vars_order = (flags & 16) != 0;
         c->dataclass_hash = (flags & 32) != 0;
         for (int which = 0; which < 2; which++)
@@ -4035,6 +4037,11 @@ void reflect_native(int op, Word* a, Word* r)
     }
     const std::string n(as_str(a[1]).view());
     if (op == 4) {   // setattr: a strict store
+        if (c->frozen) {   // a frozen dataclass's __setattr__ refuses every name, before anything else
+            const std::string text = "cannot assign to field '" + n + "'";
+            raise_text<FrozenInstanceError>(text.c_str(), text.size());
+            return;
+        }
         if (is_dunder_name(n)) {
             snakehead::detail::raise_no_attribute(o, n.c_str());
             return;

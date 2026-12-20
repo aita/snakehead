@@ -2260,10 +2260,6 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
     abc fc "NEWTUP" d base 2;
     word fc (tuple_type loc ty)
   | Reflect (("vars" | "hasattr" | "getattr" | "getattr_or" | "setattr") as n, _) ->
-    (match (arg 0).ty with
-     | TClass c when n = "setattr" && List.exists (fun ((k : cls), _) -> k.dataclass && k.frozen && List.memq (generic_of c) (Semantic.Unset.chain k)) !class_files ->
-       unsupported loc "setattr() of a frozen dataclass in the VM"
-     | _ -> ());
     native_call ("reflect." ^ n)
   | RandomSeed -> native_call "random.seed"
   | RandomRandom -> native_call "random.random"
@@ -3068,6 +3064,12 @@ let with_subst loc (tps : A.type_param list) tys k =
   tsubst := List.combine (List.map (fun (p : A.type_param) -> p.tname) tps) tys;
   Fun.protect ~finally:(fun () -> tsubst := saved) k
 
+(* the arguments of the constrained type parameters among tps (a combination's key: Check's
+   monomorphise, whose unconstrained ones stay type parameters of the combination) *)
+let constrained_args (tps : A.type_param list) tys =
+  List.concat (List.map2 (fun (p : A.type_param) t ->
+      match p.tbound with Some { desc = A.Tuple _; _ } -> [ t ] | _ -> []) tps tys)
+
 (* a constrained generic's combination for these arguments (Hir.func.mono), checked again with them *)
 let mono_of loc mono tys =
   match List.find_opt (fun (k, _) -> List.length k = List.length tys && List.for_all2 equal_ty k tys) mono with
@@ -3079,7 +3081,7 @@ let () =
     let link = inst_link (fn_link f) tys in
     if not (Hashtbl.mem requested_instances link) then begin
       Hashtbl.replace requested_instances link ();
-      let g = if f.mono = [] then f else mono_of loc f.mono tys in
+      let g = if f.mono = [] then f else mono_of loc f.mono (constrained_args f.fast.type_params tys) in
       let file = file_of_module f.fmod in
       Queue.push (fun () ->
           with_subst loc f.fast.type_params tys (fun () ->
@@ -3096,8 +3098,13 @@ let () =
     let link = inst_link (match owner with Some i -> class_link i ^ "." ^ m.mname | None -> meth_link m) tys in
     if not (Hashtbl.mem requested_instances link) then begin
       Hashtbl.replace requested_instances link ();
-      if owner <> None && m.mmono <> [] then unsupported loc "a constrained generic method of a generic class in the VM";
-      let g = if m.mmono = [] then m else mono_of loc m.mmono tys in
+      (* (the key: a constrained class's arguments, then the method's own constrained ones) *)
+      let class_key = match owner with
+        | Some i when m.mmono <> [] ->
+          let gc = generic_of i in
+          if List.length gc.tparams = List.length i.targs then constrained_args gc.tparams i.targs else []
+        | _ -> [] in
+      let g = if m.mmono = [] then m else mono_of loc m.mmono (class_key @ constrained_args m.mast.type_params tys) in
       let file = file_of_module m.mcls.cmod in
       let self_cls = match owner with Some i -> i | None -> m.mcls in
       Queue.push (fun () ->
@@ -3343,8 +3350,6 @@ let rec carries_attrs (c : cls) =
 
 let emit_class (c : cls) =
   let g = generic_of c in
-  if tracked c && Hashtbl.length Hir.pattern_fields > 0 then
-    unsupported c.cloc "a class pattern of a class whose fields may not be set in the VM";
   if tracked c && List.exists (fun (k : cls) -> (not k.dataclass) && List.exists (fun (f : field) -> f.fdefault <> None) k.fields) (Semantic.Unset.chain c) then
     unsupported c.cloc "a class attribute of a class whose fields may not be set in the VM";
   (* a method the C++ path writes itself (a dataclass's __str__) is not in the image *)
@@ -3407,7 +3412,8 @@ let emit_class (c : cls) =
     let all = List.filter (fun (n, _) -> n.[0] <> '<') fields in
     if List.sort Stdlib.compare names = List.sort Stdlib.compare (List.map fst all) then Some (List.map index_of names) else None in
   Buffer.add_uint8 b ((if repr_gen then 1 else 0) lor (if eq_gen then 2 else 0) lor (if closed then 4 else 0)
-                      lor (if slots c then 8 else 0) lor (if order <> None then 16 else 0) lor (if hash_gen then 32 else 0));
+                      lor (if slots c then 8 else 0) lor (if order <> None then 16 else 0) lor (if hash_gen then 32 else 0)
+                      lor (if List.exists (fun (k : cls) -> k.dataclass && k.frozen) (Semantic.Unset.chain c) then 64 else 0));
   if repr_gen then (let l = gen_fields (fun f -> f.fopts.frepr) in u32 b (List.length l); List.iter (u32 b) l);
   if eq_gen then (let l = gen_fields (fun f -> f.fopts.fcompare) in u32 b (List.length l); List.iter (u32 b) l);
   (match order with Some l -> u32 b (List.length l); List.iter (u32 b) l | None -> ());
