@@ -87,7 +87,7 @@ let vm ~project ?runtime ~out ~run ~args file =
     let entry_file = Filename.remove_extension out ^ ".entry.cppm" in
     let entry = match glue, project.main with
       | Some (_, program), Some _ ->
-        Out_channel.with_open_bin entry_file (fun oc -> output_string oc (Vmgen.Host_glue.entry_module program.root));
+        Out_channel.with_open_bin entry_file (fun oc -> output_string oc (Vmgen.Host_glue.entry_module ~abs:absolute program program.root));
         Some (absolute entry_file)
       | _ -> None in
     if not run then begin

@@ -36,6 +36,14 @@ type call =
   | Exc of cls  (** a host's exception class: in the table of classes, not a native *)
   | Ready of cls  (** an awaitable of this class is ready *)
   | Result of cls * ty  (** its error raised, or its result read (of this type) *)
+  | Desc of cls  (** a host class a script class derives from: its descriptor in the table *)
+  | Sub of cls * cls * string * int * (meth * meth) list
+      (** a script class deriving from a host class: the class, the host class, its link in the
+          image, its fields' count, and each host virtual method a script method overrides (the
+          host's, the script's): the glue's C++ class of its objects, in the table *)
+  | NewSub of cls * cls * string * param list
+      (** one made by the glue (the class, its host class, its link): with the host's
+          constructor's parameters, or none where a script __init__ runs after *)
 
 let host_name (c : cls) = Option.get c.chost
 
@@ -48,6 +56,13 @@ let native_name = function
   | Exc c -> "host:" ^ host_name c
   | Ready c -> "host:ready:" ^ host_name c
   | Result (c, _) -> "host:await:" ^ host_name c
+  | Desc c -> "host:" ^ host_name c
+  | Sub (_, _, link, _, _) -> "hostsub:" ^ link
+  | NewSub (_, _, link, ps) -> "host:new:" ^ link ^ (if ps = [] then "/0" else "")
+
+(* the C++ name of the glue's class of a script class's objects (its link in the image) *)
+let sub_cpp link =
+  "snkvm_" ^ String.map (fun ch -> match ch with 'a' .. 'z' | 'A' .. 'Z' | '0' .. '9' -> ch | _ -> '_') link
 
 let same a b =
   match a, b with
@@ -92,7 +107,13 @@ let native i (c : call) =
    | Get (c, f) ->
      Printf.bprintf b "    *r = snakehead::vm::host::to_word(snakehead::vm::host::pointer_from_word<%s*>(a[0])->%s);\n"
        (host_name c) (Semantic.Names.cpp f.fname)
-   | Exc _ -> ()
+   | Exc _ | Desc _ | Sub _ -> ()
+   | NewSub (_, _, link, params) ->
+     let args, kargs = read_params b Syntax.Ast.no_loc 0 params in
+     let cargs = Lowering.Lexpr.host_args params args kargs in
+     Printf.bprintf b "    auto* const o = %s;\n" (Cppgen.Emit.expr (C.Call (C.Id ("snakehead::make<" ^ sub_cpp link ^ ">"), cargs)));
+     Printf.bprintf b "    snakehead::vm::adopt(o, %S);\n" link;
+     Buffer.add_string b "    *r = snakehead::vm::host::to_word(o);\n"
    | Ready c ->
      Printf.bprintf b "    *r = snakehead::vm::host::to_word(snakehead::vm::host::pointer_from_word<%s*>(a[0])->ready());\n" (host_name c)
    | Result (c, t) ->
@@ -110,13 +131,17 @@ let native i (c : call) =
 (* The glue of [calls] for program [p]: its hosts' headers included, or their C++ modules
    imported (the runtime then as the module snakehead too: [modules]). [abs] makes a header's
    path absolute. *)
-let text ?(force_modules = false) ~(abs : string -> string) (p : program) (calls : call list) =
+(* The program's hosts: their headers (made absolute by [abs]) and their C++ modules. *)
+let host_imports ~(abs : string -> string) (p : program) =
   let headers = List.concat_map (fun (m : module_) ->
       List.filter_map (function HostHeader h -> Some (abs h) | HostModule _ -> None) m.host_imports) p.modules in
   let host_modules = List.concat_map (fun (m : module_) ->
       List.filter_map (function HostModule n -> Some n | HostHeader _ -> None) m.host_imports) p.modules in
   let uniq l = List.fold_left (fun acc x -> if List.mem x acc then acc else acc @ [ x ]) [] l in
-  let headers = uniq headers and host_modules = uniq host_modules in
+  (uniq headers, uniq host_modules)
+
+let text ?(force_modules = false) ~(abs : string -> string) (p : program) (calls : call list) =
+  let headers, host_modules = host_imports ~abs p in
   let modules = force_modules || host_modules <> [] in
   let b = Buffer.create 1024 in
   Buffer.add_string b "// SPDX-License-Identifier: MIT\n";
@@ -132,7 +157,35 @@ let text ?(force_modules = false) ~(abs : string -> string) (p : program) (calls
   end
   else Buffer.add_string b "#include \"snakehead/snakehead.hpp\"\n";
   Buffer.add_string b "#include \"vm_host.hpp\"\n\nnamespace {\n\n";
-  let is_exc = function Exc _ -> true | _ -> false in
+  (* the glue's classes of the script's subclasses of host classes *)
+  List.iter (function
+      | Sub (c, h, link, nfields, overrides) ->
+        let q = host_name h and d = sub_cpp link in
+        Printf.bprintf b "// %s (%s), deriving from the host class %s: its objects as the VM makes them\n" c.cname link h.cname;
+        Printf.bprintf b "struct %s final : %s {\n" d q;
+        Buffer.add_string b "    static const snakehead::GcType gc_type;\n    static const snakehead::Descriptor descriptor;\n";
+        Printf.bprintf b "    using %s::%s;\n" q (let i = try String.rindex q ':' + 1 with Not_found -> 0 in String.sub q i (String.length q - i));
+        Printf.bprintf b "    std::uint64_t vm_fields[%d] = {};\n\n" (max 1 nfields);
+        List.iter (fun ((hm : meth), (sm : meth)) ->
+            let ps = List.mapi (fun j (p : param) -> Printf.sprintf "%s a%d" (Lowering.Cnames.param_ty p.pty) j) hm.msig.params in
+            let n = List.length ps in
+            Printf.bprintf b "    %s %s(%s) override\n    {\n" (Lowering.Cnames.cty hm.msig.ret) hm.mname (String.concat ", " ps);
+            Printf.bprintf b "        const std::uint64_t args[%d] = {%s};\n" (max 1 n)
+              (if n = 0 then "0" else String.concat ", " (List.mapi (fun j _ -> Printf.sprintf "snakehead::vm::host::to_word(a%d)" j) ps));
+            let call = Printf.sprintf "snakehead::vm::call_method(this, %S, args, %d)" sm.mname n in
+            if hm.msig.ret = TNone then Printf.bprintf b "        (void)%s;\n" call
+            else Printf.bprintf b "        return %s;\n" (from_word hm.msig.ret call);
+            Buffer.add_string b "    }\n") overrides;
+        Printf.bprintf b "\n    void trace_fields(snakehead::Tracer& t) const\n    {\n        snakehead::trace_base<%s>(this, t);\n" q;
+        Buffer.add_string b "        snakehead::vm::trace_script_fields(t, this);\n    }\n\n";
+        Printf.bprintf b "    static std::size_t vm_field_offset()\n    {\n        alignas(%s) static unsigned char cell[sizeof(%s)];\n" d d;
+        Printf.bprintf b "        auto* const p = reinterpret_cast<%s*>(cell);\n" d;
+        Buffer.add_string b "        return static_cast<std::size_t>(reinterpret_cast<const char*>(p->vm_fields)\n";
+        Buffer.add_string b "                                        - reinterpret_cast<const char*>(static_cast<const snakehead::Object*>(p)));\n    }\n};\n";
+        Printf.bprintf b "const snakehead::GcType %s::gc_type{sizeof(%s), &snakehead::trace_object<%s>, %s::gc_type.finalize, false, 0, &%s::descriptor};\n" d d d q d;
+        Printf.bprintf b "const snakehead::Descriptor %s::descriptor = snakehead::describe<%s>(%S, \"__main__\");\n\n" d d c.cname
+      | _ -> ()) calls;
+  let is_exc = function Exc _ | Desc _ | Sub _ -> true | _ -> false in
   List.iteri (fun i c -> if not (is_exc c) then (Buffer.add_string b (native i c); Buffer.add_char b '\n')) calls;
   Buffer.add_string b "}  // namespace\n\n";
   Buffer.add_string b "extern const snakehead::vm::host::Entry snakehead_vm_host_natives[] = {\n";
@@ -144,6 +197,13 @@ let text ?(force_modules = false) ~(abs : string -> string) (p : program) (calls
         let q = host_name c in
         Printf.bprintf b "    {%S, &%s::descriptor, sizeof(%s), []() -> snakehead::BaseException* { return snakehead::make<%s>(); }},\n"
           (native_name (Exc c)) q q q
+      | Desc c ->
+        let q = host_name c in
+        Printf.bprintf b "    {%S, &%s::descriptor, sizeof(%s), nullptr},\n" (native_name (Desc c)) q q
+      | Sub (_, _, link, _, _) as x ->
+        let d = sub_cpp link in
+        Printf.bprintf b "    {%S, &%s::descriptor, sizeof(%s), nullptr, &%s::gc_type, &%s::vm_field_offset, snakehead::object_offset_of<%s>},\n"
+          (native_name x) d d d d d
       | _ -> ()) calls;
   Buffer.add_string b "    {nullptr, nullptr, 0, nullptr},\n};\n";
   (Buffer.contents b, modules)
@@ -180,6 +240,8 @@ let entry_type_ok (m : module_) ~result (t : ty) =
   | TNone -> result
   | TClass { chost = Some _; _ } | TOptional (TClass { chost = Some _; _ }) -> true
   | TClass c | TOptional (TClass c) -> entry_class m c
+  (* (a list of objects, given to the driver as a list of its own: a copy) *)
+  | TList (TClass c) -> result && (c.chost <> None || entry_class m c)
   | _ -> false
 
 (* the word of a value of type t as the driver's C++ type *)
@@ -187,6 +249,8 @@ let entry_from_word (t : ty) w =
   match t with
   | TClass c | TOptional (TClass c) when c.chost = None ->
     Printf.sprintf "snakehead::vm::host::pointer_from_word<%s*>(%s)" (Semantic.Names.cpp c.cname) w
+  | TList (TClass c) ->
+    Printf.sprintf "snakehead::vm::host::list_from_word<%s*>(%s)" (match c.chost with Some q -> q | None -> Semantic.Names.cpp c.cname) w
   | t -> from_word t w
 
 (* The C++ module a driver imports in place of the program's first module (the C++ path's: its
@@ -195,12 +259,16 @@ let entry_from_word (t : ty) w =
    a class the driver makes (snakehead::make<snk::mod::g>(args...)) and resumes with next(), as
    the C++ path's generator class (vm_host.hpp's VmGenerator); each class of the module the
    driver names is an opaque type. The others are left out. *)
-let entry_module (m : module_) =
+let entry_module ~(abs : string -> string) (p : program) (m : module_) =
+  let headers, host_modules = host_imports ~abs p in
   let b = Buffer.create 1024 in
   Buffer.add_string b "// Generated by snakehead vm: the program's functions as a host's driver calls them, each running\n";
   Buffer.add_string b "// in the register VM (runtime/vm/vm.hpp, call). Do not edit.\n";
   Buffer.add_string b "module;\n\n#include <bit>\n#include <concepts>\n#include <cstddef>\n#include <cstdint>\n#include <type_traits>\n\n";
-  Printf.bprintf b "export module %s;\n\nimport snakehead;\n\n" m.mod_name;
+  List.iter (fun h -> Printf.bprintf b "#include %S\n" h) headers;
+  Printf.bprintf b "export module %s;\n\nimport snakehead;\n" m.mod_name;
+  List.iter (fun n -> Printf.bprintf b "import %s;\n" n) host_modules;
+  Buffer.add_string b "\n";
   Buffer.add_string b "extern \"C++\" {\n#include \"vm_host.hpp\"\n";
   Buffer.add_string b "namespace snakehead::vm {\nstd::uint64_t call(const char* name, const std::uint64_t* args, std::uint32_t n);\n}\n}\n\n";
   Printf.bprintf b "export namespace %s {\n\n" (namespace_of m.mod_name);
@@ -208,6 +276,7 @@ let entry_module (m : module_) =
   let ct t = match t with
     | TNone -> "void"
     | TClass c | TOptional (TClass c) when c.chost = None -> Semantic.Names.cpp c.cname ^ "*"
+    | TList (TClass c) -> "snakehead::list<" ^ (match c.chost with Some q -> q | None -> Semantic.Names.cpp c.cname) ^ "*>"
     | TOptional t -> Lowering.Cnames.cty t
     | t -> Lowering.Cnames.cty t in
   (* the template argument of a generator's yield or result type *)

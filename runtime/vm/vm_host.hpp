@@ -28,6 +28,13 @@ struct Class {
     const snakehead::Descriptor* desc;
     std::size_t size;
     snakehead::BaseException* (*make)();
+    // a script class deriving from a host class ("hostsub:" and the class as the image names it):
+    // the glue's C++ class of its objects (the host's, its overrides, the script's fields after
+    // it): its collector type, where the fields start from its snakehead::Object part, and where
+    // that part is
+    const snakehead::GcType* gctype = nullptr;
+    std::size_t (*field_offset)() = nullptr;
+    std::uint32_t object_offset = 0;
 };
 struct Entry {
     const char* name;   // "host:" and the host function's C++ name, as the image names it
@@ -129,9 +136,31 @@ std::uint64_t to_word(T* p)
 
 namespace snakehead::vm {
 int resume(std::uint64_t gen, std::uint64_t* out);   // (vm.hpp)
+// (vm.cpp) an object the glue made of a script class deriving from a host class (its link):
+// the VM's from now on (its type the class's)
+void adopt(snakehead::Object* o, const char* link);
+// the method `name` of self's class (a script override of a host's virtual method), with
+// self first, then args
+std::uint64_t call_method(const snakehead::Object* self, const char* name, const std::uint64_t* args, std::uint32_t n);
+// the script's fields of such an object, traced by their types
+void trace_script_fields(snakehead::Tracer& t, const snakehead::Object* o);
 }
 
 namespace snakehead::vm::host {
+
+// A list of the VM's (of objects: snakehead::Object* each) as a list of T, a pointer type: a copy.
+template <class T>
+    requires std::is_pointer_v<T>
+snakehead::list<T> list_from_word(std::uint64_t w)
+{
+    snakehead::list<T> out;
+    const auto* l = reinterpret_cast<const snakehead::ListObject<snakehead::Object*>*>(static_cast<std::uintptr_t>(w));
+    if (l == nullptr)
+        return out;
+    for (std::size_t i = 0; i < l->items.size(); i++)
+        out.append(pointer_from_word<T>(static_cast<std::uint64_t>(reinterpret_cast<std::uintptr_t>(l->items[i]))));
+    return out;
+}
 
 // A value of type T in word w: any of the conversions above, by T (a pointer: an object; None).
 template <class T>

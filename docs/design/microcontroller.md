@@ -1329,9 +1329,23 @@ host reported it, a virtual method called through `host_method_virtual`) and a f
 type (`host:get:` and `host:set:<class>.<field>`; `o.f op= v` reads, computes and writes, the
 object evaluated once). A host's object is a register of `Any` words: the pointer itself, traced
 by the collector through the host's own collector type (stubgen's `trace_output`, which the shvm
-build compiles with the hosts). A script class deriving from a host class is refused when
-compiling: its object would be the host's C++ class with script methods over its virtual ones,
-which the VM has no form of.
+build compiles with the hosts).
+
+A script class deriving from a host class (`class Loud(Hook)`) is a C++ class of the glue,
+`snkvm_<class>`, derived from the host's: the host's fields first, as the host lays them out, then
+one word per script field (`vm_fields`). Each virtual method of the host that the script class
+overrides is a C++ override that converts its arguments to words and calls the script's method by
+name (`snakehead::vm::call_method`), so the host calling `fire()` on a `Hook*` reaches the script.
+The glue's class has its own collector type, which traces the host's fields (`trace_base`) and the
+script's (`snakehead::vm::trace_script_fields`, by the VM class's field types), and the loader
+takes its type and the offset of its words from the glue's table (`hostsub:<class>`). Making one
+calls the host's constructor through the glue (`snakehead::make`), then gives the object the VM
+class's type (`adopt`) and runs the script's `__init__`; `super().__init__(...)` there is the host
+class's `init`. The host's methods are called through their natives, so the VM class's vtable has
+slots for the script's methods only. A generic script class over a host class is refused. With
+clang 18, the units that import a host's C++ module (the glue, a driver) are compiled `-O0`:
+optimizing, clang 18 defines a module class's vtable in each unit that constructs one, and the
+link finds two definitions (clang 19 emits it in the module's unit only).
 
 A host's exception classes are classes of the shvm too: the glue's
 `snakehead_vm_host_classes[]` gives each its name, its base and a function making one, and the
@@ -1372,17 +1386,19 @@ on, or the coroutine's result when it returns; an exception the host throws into
 cancellation) is raised at the coroutine's `await`. The wrapper traces the generator, so the
 collector keeps it while the host holds the coroutine.
 
-Not yet: script subclasses of host classes, host functions and methods as values, `X | None` of
+Not yet: host functions and methods as values, `X | None` of
 value types in host signatures (`std::optional`) and a host's module variables (made by its
 runner, `build(runner=...)`). A driver calling a script's generic function has no wrapper for
-it; a driver reading a script object's C++ layout (`tests/hosts/poison`, `sizeof` of the class)
-has nothing to read. `tests/vm_test.py` runs `tests/hosts/counter/tally.py`
+it; a driver reading a script object's C++ layout (`tests/hosts/poison`, `sizeof` of the class;
+`tests/hosts/reentry`, a script object's fields as members) has nothing to read. `tests/vm_test.py` runs `tests/hosts/counter/tally.py`
 (functions, a header), `tests/vm/hosts/gauge/meter.py` (classes of a header),
 `tests/hosts/attrs/points.py` (classes of a C++ module), `tests/hosts/counter/report.py`,
 `tests/vm/hosts/driven/` (a driver calling the script), `tests/hosts/tasks/` (coroutines run by a
 host's scheduler, with host awaitables and exceptions), `tests/hosts/regions/` (generators the
 driver resumes and drops, under the collector's steps), `tests/hosts/reflect_gc/` and
-`tests/hosts/tracebacks/` as CPython runs them with their hosts' Python twins.
+`tests/hosts/tracebacks/`, and `tests/hosts/entries/`, `tests/hosts/churn/` and
+`tests/hosts/boundary/` (script subclasses of host classes, the host calling their overrides and
+their exceptions crossing it) as CPython runs them with their hosts' Python twins.
 
 ## 10. Open points
 
@@ -1394,8 +1410,8 @@ driver resumes and drops, under the collector's steps), `tests/hosts/reflect_gc/
 4. The Pico build is done (section 9.2) but not run on hardware: the next step is a Pico with
    the Debug Probe's UART, `snakehead repl --device "socat - /dev/ttyACM0,raw,echo=0"`.
 5. The VM's coverage: the whole corpus (section 9.9). Left beyond it: inline caches for
-   `DYN` (section 9.8), reflection's steps 2 to 4 (as on the C++ path), host classes' script
-   subclasses, host functions as values (host functions, classes, exceptions, drivers and
+   `DYN` (section 9.8), reflection's steps 2 to 4 (as on the C++ path), host functions as
+   values (host functions, classes and their script subclasses, exceptions, drivers and
    coroutines are done: section 9.13), a few element types and operators the compiler refuses by name. Register
    types in the image, verified at load (section 4.2): done for the variables' registers
    (section 9.2, "Registers"); the temporaries have no types recorded.

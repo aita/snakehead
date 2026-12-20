@@ -481,6 +481,11 @@ struct VClass {
     std::vector<std::pair<std::uint32_t, Word>> defaults;
     bool exception = false;
     std::size_t field_offset = 0;   // where the fields start in the object
+    // a class deriving from a host class: its objects are the glue's C++ objects (the host's,
+    // its overrides, these fields after it), its collector type the glue's but for this class's
+    // descriptor
+    bool host_based = false;
+    const VClass* base_vc = nullptr;   // its base, where that is a script class
 };
 
 // What a classref names: a script class, or a built-in exception class.
@@ -821,6 +826,19 @@ const BuiltinExc builtin_excs[] = {
     SH_EXC(IndexError) SH_EXC(KeyError) SH_EXC(NameError) SH_EXC(UnboundLocalError) SH_EXC(OSError) SH_EXC(RuntimeError)
     SH_EXC(NotImplementedError) SH_EXC(RecursionError) SH_EXC(StopIteration) SH_EXC(TypeError)
     SH_EXC(ValueError) SH_EXC(UnicodeError) SH_EXC(UnicodeDecodeError) SH_EXC(UnicodeEncodeError) SH_EXC(MemoryError) SH_EXC(GeneratorExit) SH_EXC(KeyboardInterrupt) SH_EXC(SystemExit) SH_EXC(FrozenInstanceError)
+    // (the rest of the runtime's, exceptions.hpp: the ones a host may raise by name)
+    SH_EXC(FloatingPointError) SH_EXC(BufferError) SH_EXC(EOFError) SH_EXC(ImportError)
+    SH_EXC(ModuleNotFoundError) SH_EXC(BlockingIOError) SH_EXC(ChildProcessError)
+    SH_EXC(ConnectionError) SH_EXC(BrokenPipeError) SH_EXC(ConnectionAbortedError)
+    SH_EXC(ConnectionRefusedError) SH_EXC(ConnectionResetError) SH_EXC(FileExistsError)
+    SH_EXC(FileNotFoundError) SH_EXC(InterruptedError) SH_EXC(IsADirectoryError)
+    SH_EXC(NotADirectoryError) SH_EXC(PermissionError) SH_EXC(ProcessLookupError)
+    SH_EXC(TimeoutError) SH_EXC(ReferenceError) SH_EXC(PythonFinalizationError)
+    SH_EXC(StopAsyncIteration) SH_EXC(SyntaxError) SH_EXC(IndentationError) SH_EXC(TabError)
+    SH_EXC(SystemError) SH_EXC(UnicodeTranslateError) SH_EXC(Warning) SH_EXC(BytesWarning)
+    SH_EXC(DeprecationWarning) SH_EXC(EncodingWarning) SH_EXC(FutureWarning) SH_EXC(ImportWarning)
+    SH_EXC(PendingDeprecationWarning) SH_EXC(ResourceWarning) SH_EXC(RuntimeWarning)
+    SH_EXC(SyntaxWarning) SH_EXC(UnicodeWarning) SH_EXC(UserWarning)
 };
 #undef SH_EXC
 
@@ -840,6 +858,16 @@ const BuiltinExc* builtin_exc(const std::string& n)
                 hosts.push_back(std::make_unique<BuiltinExc>(BuiltinExc{c->name, c->desc, c->make}));
                 return hosts.back().get();
             }
+    return nullptr;
+}
+
+// the glue's entry of name n (null: none)
+const host::Class* host_entry(const std::string& n)
+{
+    if (snakehead_vm_host_classes != nullptr)
+        for (const host::Class* c = snakehead_vm_host_classes; c->name != nullptr; c++)
+            if (n == c->name)
+                return c;
     return nullptr;
 }
 
@@ -3798,9 +3826,11 @@ const char* load(const std::uint8_t* bytes, std::size_t size, Image** out)
                 c->methods.emplace_back(f->name.substr(link.size() + 1), f);
         // the base: a built-in exception class, or a script class loaded before
         const Descriptor* base_desc = nullptr;
+        bool host_base = false;
         if (!base.empty()) {
             if (const BuiltinExc* b = builtin_exc(base)) {
                 base_desc = b->desc;
+                host_base = !is_subtype(base_desc, &BaseException::descriptor);
                 // (a script class's exception object is the runtime's Exception and its fields:
                 // a host's class with fields of its own has no such form)
                 if (host_exc_size(base) > sizeof(Exception)) {
@@ -3808,9 +3838,11 @@ const char* load(const std::uint8_t* bytes, std::size_t size, Image** out)
                     return load_error.c_str();
                 }
             }
-            else if (VClass* bc = find_named(linker.classes, base))
+            else if (VClass* bc = find_named(linker.classes, base)) {
                 base_desc = &bc->desc;
-            else {
+                c->base_vc = bc;
+                host_base = bc->host_based;
+            } else {
                 load_error = "unknown base class " + base;
                 return load_error.c_str();
             }
@@ -3822,9 +3854,23 @@ const char* load(const std::uint8_t* bytes, std::size_t size, Image** out)
                 c->display.push_back(base_desc->display[j]);
             c->display.push_back(base_desc);
         }
-        c->gctype.trace = trace_vobj;
+        std::uint32_t object_offset = 0;
+        if (host_base) {
+            // (a host class's subclass: its objects the glue's C++ class, which the glue makes)
+            const host::Class* sub = host_entry("hostsub:" + link);
+            if (sub == nullptr || sub->gctype == nullptr || sub->field_offset == nullptr) {
+                load_error = "the script class " + link + " derives from a host class, and the glue has no class for it";
+                return load_error.c_str();
+            }
+            c->host_based = true;
+            c->gctype = *sub->gctype;
+            c->field_offset = sub->field_offset();
+            object_offset = sub->object_offset;
+        } else {
+            c->gctype.trace = trace_vobj;
+        }
         c->gctype.extension = &c->desc;
-        c->desc = Descriptor{c->qualname.c_str(), base_desc, &c->gctype, c->module.c_str(), 0, Kind::Class, 0, 0,
+        c->desc = Descriptor{c->qualname.c_str(), base_desc, &c->gctype, c->module.c_str(), 0, Kind::Class, 0, object_offset,
                              static_cast<std::uint32_t>(c->display.size()), c->display.empty() ? nullptr : c->display.data()};
         for (const std::string& n : vt) {
             Func* f = find_named(linker.funcs, n);
@@ -5791,6 +5837,51 @@ int resume(std::uint64_t gen, std::uint64_t* out)
         return -1;
     *out = w.u;
     return g->state == G_SUSPENDED ? 1 : 0;
+}
+
+void adopt(Object* o, const char* link)
+{
+    VClass* c = find_named(linker.classes, link);
+    if (c == nullptr || !c->host_based)
+        vm_fatal("snakehead::vm::adopt: no script class of that name derives from a host class");
+    o->type = &c->gctype;
+}
+
+std::uint64_t call_method(const Object* self, const char* name, const std::uint64_t* args, std::uint32_t n)
+{
+    // the method of self's class, or of the nearest script class above it that has one
+    const Func* f = nullptr;
+    for (const VClass* c = class_of(self); c != nullptr && f == nullptr; c = c->base_vc)
+        for (const auto& [mn, mf] : c->methods)
+            if (mn == name) {
+                f = mf;
+                break;
+            }
+    if (f == nullptr || f->nparams != n + 1) {
+        std::fprintf(stderr, "vm: no method %s of %u arguments\n", name, static_cast<unsigned>(n));
+        vm_fatal("snakehead::vm::call_method: unknown method");
+    }
+    Word w[16];
+    if (n + 1 > 16)
+        vm_fatal("snakehead::vm::call_method: too many arguments");
+    w[0] = wp(const_cast<Object*>(self));
+    for (std::uint32_t i = 0; i < n; i++)
+        w[i + 1].u = args[i];
+    return call_function(f, w, n + 1).u;
+}
+
+void trace_script_fields(Tracer& t, const Object* o)
+{
+    const VClass* c = class_of(o);
+    Word* f = fields_of(const_cast<Object*>(o));
+    const std::uint32_t n = static_cast<std::uint32_t>(c->fields.size());
+    const std::uint32_t typed = static_cast<std::uint32_t>(c->field_types.size());
+    for (std::uint32_t i = 0; i < n; i++) {
+        if (i < typed)
+            trace_typed(t, f[i], c->image, c->field_types[i]);
+        else
+            mark_raw(f[i]);
+    }
 }
 
 std::uint64_t call(const char* name, const std::uint64_t* args, std::uint32_t n)
