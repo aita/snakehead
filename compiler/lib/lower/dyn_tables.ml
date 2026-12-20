@@ -66,7 +66,18 @@ let class_decls ~(cpp_name : meth -> string) ~(default_of : param -> string opti
           let e = field_entry ~cn:c.cname ~self_of:"" name v.vty (Lexpr.var_id v) in
           Some e
         else None) mod_vars in
-    let methods = List.filter (fun (me : meth) -> me.mhost = None && me.mmono = [] && me.mname <> "__init__") c.methods in
+    (* a read-only @property: a class attribute whose get runs its getter on the object *)
+    let props = List.filter_map (fun (me : meth) ->
+        if not (Hir.is_user_property me) || me.mmono <> [] then None
+        else
+          let call = Printf.sprintf "%s->%s()" cast (cpp_name me) in
+          let get = match (if me.msig.ret = TNone then Some (call ^ ", snakehead::Any()") else box_text me.msig.ret call) with
+            | Some b -> Printf.sprintf "[](snakehead::Object* o) -> snakehead::Any { return %s; }" b
+            | None -> Printf.sprintf "[](snakehead::Object*) -> snakehead::Any { %s; }"
+                        (not_yet (Printf.sprintf "reading the property '%s' of a '%s'" me.mname c.cname)) in
+          Some (Printf.sprintf "    {%s, %s, &snakehead::dyn::property_set}," (c_string me.mname) get)) c.methods in
+    let attrs = props @ attrs in
+    let methods = List.filter (fun (me : meth) -> me.mhost = None && me.mmono = [] && me.mname <> "__init__" && not (Hir.is_user_property me)) c.methods in
     (* each method's parameters, by the method's index *)
     let params_name i = Printf.sprintf "%s_params%d_" pre i in
     let param_tables = List.concat (List.mapi (fun i (me : meth) ->

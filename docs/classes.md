@@ -572,12 +572,34 @@ compiled): `fields(x)` of a class or an object lists `reflect.FieldInfo`s (`name
 Enum, a fixed-width type: a `type[T]` form; an int field read as a float converts); `set(o,
 name, v)` converts (an int into a float field, a float into `f32` by rounding, a range check
 for fixed-width ints); `tag(f, T)` and `tags(f, T)` give the field's
-`Annotated[...]` extras of type `T` exactly. Under CPython each checks what compiled code checks
+`Annotated[...]` extras of type `T` exactly; `get_list(o, name, T)` and `get_dict(o, name, K, V)`
+(step 2) read a field declared `list[T]` or `dict[K, V]`, or that `| None`, with exactly those
+types (`T` and `V` a `type[T]` form or `Any`), as the object's own list or dict, not a copy, so
+that what the program adds to it is in the object, as under CPython: another declared type is
+`TypeError: field 'n' of 'C' is not a list[T]`, a field holding None `TypeError: field 'n' of 'C'
+is None, not a list[T]` (the C++ path compares the container's descriptor, which the field's
+`FieldType::cls` holds; the VM the declared type's text, which the class's record carries
+since image version 19). Under CPython each checks what compiled code checks
 and raises the exception compiled code raises (P3), with the same text for row 21 (`takes T, not
 U`) and for a frozen dataclass: `tests/expect` files marked `# expect-cpython:` check that CPython
 stops with it at the same line, and `tests/cases/reflect_errors.py` catches them on both sides.
 Where compiled code stops with the fatal error for a raw `getattr` (a field kind not read by
 name yet), `reflect.get` and `reflect.set` raise TypeError, as they do under CPython.
+
+**Properties** (step 2): a script class's read-only `@property`, a getter of `self` alone (not a
+generator, a coroutine, generic, or in a Protocol; `@x.setter` and `@x.deleter` are rejected, and
+so is a property overriding a method or the reverse, or a field hiding one), is read as
+`o.name`, by `super()`, and by name. The reflection tables list it with the kind `Property` and a
+`PropertyAccess` (`Cls` + `prop_<name>_`: a `get` that runs the getter and boxes its result, and
+whether the result is a type reflection boxes); the VM's member table gives it the kind 5 and
+runs the method found by name. Computed `getattr` and `hasattr` and dynamic code's `o.name` run
+the getter, as CPython does: an `AttributeError` it raises is `hasattr`'s `False` and the default
+of `getattr(o, n, d)`, any other exception goes on. Setting it, `o.name = v` in dynamic code or
+`setattr`, is `AttributeError: property 'n' of 'C' object has no setter`; `reflect.get` and
+`reflect.set` of one are `TypeError: 'n' of 'C' is not a field`, under CPython too. A getter whose
+result reflection does not box yet (`list[int]`, `u64`, ...) is the fatal error by name on the C++
+path (row 17); the VM boxes it. Dynamic modules on the C++ path list a property among their
+class's attributes (`snakehead::dyn::property_set` marks it), so `o.name` there runs it.
 
 **`dataclasses.fields()`** of a dataclass or an object of one gives a tuple of `Field`s with
 `name`, `init`, `repr`, `compare`, `hash` (None unless given), `kw_only` and `metadata`. A class
@@ -631,5 +653,8 @@ classifies annotations the same way.
   fields, `snakehead.reflect`, `dataclasses.fields()`, `Annotated` constants and `vars()`, as above.
   Not yet: an Enum's table (its members' names and values; step 2 with type values), value
   structs read by name.
+- **2 (in part).** `get_list` and `get_dict`; read-only properties of script classes by name.
+  Not yet: type values (`FieldInfo.cls`, `get_type_hints`), which wait for `type[C]` values on
+  the C++ path; id() (another branch).
 - **1c and later.** The CPython side for host classes, properties, methods, construction, build
   options and registration output for hosts, in SPEC.md 3.6's order.

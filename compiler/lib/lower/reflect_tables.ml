@@ -110,6 +110,8 @@ let ft_any_elems = 1 and ft_literal = 2 and ft_opaque = 4
 let kind_of_name = function
   | "None" -> "None" | k -> k
 
+let container t = Printf.sprintf "snakehead::reflect::container_descriptor<%s>()" (cty t)
+
 (* A field type: its kind, width, whether it may be None, its class or Enum, its flags. *)
 let rec field_type (t : ty) : string * int * bool * string * int =
   match t with
@@ -127,10 +129,12 @@ let rec field_type (t : ty) : string * int * bool * string * int =
     ("Class", 0, false, "nullptr", ft_opaque)
   | TClass c -> ("Class", 0, false, "&" ^ desc_owner c ^ "::descriptor", 0)
   | TOptional t -> let k, w, _, c, f = field_type t in (k, w, true, c, f)
-  | TList TAny -> ("List", 0, false, "nullptr", ft_any_elems)
-  | TList _ -> ("List", 0, false, "nullptr", ft_opaque)
-  | TDict (TStr, TAny) -> ("Dict", 0, false, "nullptr", ft_any_elems)
-  | TDict _ -> ("Dict", 0, false, "nullptr", ft_opaque)
+  (* (a list's or dict's class: its container's descriptor, which reflect.get_list() and get_dict()
+     compare with the one asked for) *)
+  | TList TAny -> ("List", 0, false, container t, ft_any_elems)
+  | TList _ -> ("List", 0, false, container t, ft_opaque)
+  | TDict (TStr, TAny) -> ("Dict", 0, false, container t, ft_any_elems)
+  | TDict _ -> ("Dict", 0, false, container t, ft_opaque)
   | TSet _ | TFrozenSet _ -> ("Set", 0, false, "nullptr", ft_opaque)
   | TTuple _ | TTupleOf _ -> ("Tuple", 0, false, "nullptr", ft_opaque)
   | TFunc _ -> ("Function", 0, false, "nullptr", ft_opaque)
@@ -204,6 +208,9 @@ let rec initvar_default (x : expr) =
 
 (* [c]'s own members, in declaration order: its fields (a dataclass's redefined ones too, and
    its InitVars), its ClassVars, its methods. *)
+(* The C++ name of a property's snakehead::PropertyAccess (its getter's: that and get_). *)
+let property_name (c : cls) (m : meth) = Semantic.Names.join (Semantic.Names.cpp c.cname) ("prop_" ^ m.mname ^ "_")
+
 let members (c : cls) =
   let cn = cls_cpp c in
   let unset = maybe_unset c in
@@ -253,9 +260,33 @@ let members (c : cls) =
         mvalue = "&" ^ cn ^ "::" ^ Semantic.Names.cpp k.kname; mset = None; morder = None; mdef = 0; mdefault = None }) c.classvars in
   let methods = List.filter_map (fun m ->
       if is_dunder m.mname || List.exists (fun (k : const) -> k.kname = m.mname) c.classvars then None
+      else if is_user_property m then
+        (* a property: its getter (property_access) *)
+        Some { mname_ = m.mname; mkind = "Property"; mflags = 0; mtype = None; moffset = "0"; mtags = []; mmeta = [];
+               mvalue = "&" ^ property_name c m; mset = None; morder = None; mdef = 0; mdefault = None }
       else Some { mname_ = m.mname; mkind = "Method"; mflags = 0; mtype = None; moffset = "0"; mtags = []; mmeta = []; mvalue = "nullptr"; mset = None; morder = None; mdef = 0; mdefault = None })
       c.methods in
   List.filter (fun m -> not (is_dunder m.mname_)) (own_fields @ classvars) @ methods
+
+(* A property's getter (step 2): its method called on the object (virtual, where a subclass
+   overrides it), the result boxed where reflection reads its type by name; another type's
+   getter still runs (hasattr() runs it), and gives None. *)
+let property_access (c : cls) (m : meth) =
+  let p = cls_cpp c in
+  let call = Printf.sprintf "reinterpret_cast<%s*>(reinterpret_cast<char*>(const_cast<snakehead::Object*>(o)) - snakehead::object_offset_of<%s>)->%s()"
+      p p (Lexpr.method_cpp_name m) in
+  let boxed, readable = match m.msig.ret with
+    | TInt | TFloat | TBool | TStr | TAny | TList TAny | TDict (TStr, TAny) -> (Printf.sprintf "return snakehead::box(%s);" call, true)
+    | TNone -> (Printf.sprintf "%s; return {};" call, true)
+    | TClass k | TOptional (TClass k) when not (k.value || is_typeddict k || is_protocol k || k.chost <> None || k.origin <> None || k.cbuiltin || Semantic.Reflect_types.is_runtime_class k) ->
+      (Printf.sprintf "return snakehead::box(static_cast<const snakehead::Object*>(%s));" call, true)
+    | TFixed (F32 | F64) -> (Printf.sprintf "return snakehead::Any::of_float(static_cast<double>(%s));" call, true)
+    | TFixed U64 -> (Printf.sprintf "(void)%s; return {};" call, false)
+    | TFixed _ -> (Printf.sprintf "return snakehead::Any::of_int(static_cast<std::int64_t>(%s));" call, true)
+    | _ -> (Printf.sprintf "(void)%s; return {};" call, false) in
+  let n = property_name c m in
+  [ C.DText (Printf.sprintf "inline snakehead::Any %sget_(const snakehead::Object* o) { %s }" n boxed);
+    C.DText (Printf.sprintf "inline constexpr snakehead::PropertyAccess %s{&%sget_, %s};" n n (if readable then "true" else "false")) ]
 
 (* The C++ name of [c]'s table, which its descriptor's `members` points to. *)
 let table_name (c : cls) = Semantic.Names.join (Semantic.Names.cpp c.cname) "table_"
@@ -345,7 +376,8 @@ let class_decls (c : cls) : C.decl list =
       C.DText "#pragma GCC diagnostic push";
       C.DText "#pragma GCC diagnostic ignored \"-Winvalid-offsetof\"";
       C.DText "#endif" ]
-    @ value_decls @ types_decl @ tags_decl @ meta_decl @ members_decl @ by_name_decl @ fields_decl @ vars_decl
+    @ value_decls @ List.concat_map (property_access c) (List.filter (fun m -> is_user_property m && not (is_dunder m.mname)) c.methods)
+    @ types_decl @ tags_decl @ meta_decl @ members_decl @ by_name_decl @ fields_decl @ vars_decl
     @ [ C.DText (Printf.sprintf "inline constexpr snakehead::TypeTable %s{%s, %s, %s, %d, %s, %s, %s, %d, %s, %d, %d%s};" (table_name c) pool_name
                    members_n by_name_n (List.length ms) tags_n meta_n fields_n (List.length (refs annotated)) vars_n
                    (if ordered then List.length order else 0) tflags order_offset);

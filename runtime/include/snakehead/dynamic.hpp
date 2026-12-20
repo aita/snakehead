@@ -253,6 +253,11 @@ Iterator<Any>* iterate(const Any& it);
 [[noreturn]] SNAKEHEAD_COLD void compare_error(Op op, const Any& a, const Any& b);
 [[noreturn]] SNAKEHEAD_COLD void unary_error(Op op, const Any& a);
 [[noreturn]] SNAKEHEAD_COLD void attribute_error(const Any& a, std::string_view name);
+// CPython's AttributeError for setting a read-only property: "property 'n' of 'C' object has no setter"
+[[noreturn]] SNAKEHEAD_COLD void no_setter(const Any& a, std::string_view name);
+// A class table's set for a property (listed with the class attributes): it is never called; a
+// setattr that finds it raises no_setter
+void property_set(Object* self, const Any& v);
 [[noreturn]] SNAKEHEAD_COLD void not_callable(const Any& a);
 [[noreturn]] SNAKEHEAD_COLD void not_subscriptable(const Any& a);
 [[noreturn]] SNAKEHEAD_COLD void no_item_assignment(const Any& a);

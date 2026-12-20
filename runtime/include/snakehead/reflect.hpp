@@ -69,7 +69,7 @@ struct FieldType {
     std::uint8_t width;
     bool optional;   // T | None
     std::uint8_t flags;
-    const Descriptor* cls;
+    const Descriptor* cls;   // a Class's, Enum's or Value's type; a List's or Dict's container (container_descriptor)
     const void* access;   // a per-type accessor pair (step 2: unions, tuples, value structs)
 };
 
@@ -87,6 +87,14 @@ struct Tag {
 struct Meta {
     std::uint32_t key;   // the pool's offset of the key
     Tag value;
+};
+
+// A Property member's value (step 2): its getter, which calls the class's method on the object and
+// boxes the result; `readable` false where the result's type is not read by name yet (the
+// getter still runs it, for hasattr(), and gives None).
+struct PropertyAccess {
+    Any (*get)(const Object*);
+    bool readable;
 };
 
 struct Member {
@@ -162,7 +170,8 @@ enum class Status : std::uint8_t {
     absent_open,     // AttributeError: the class is not closed, CPython may have it (row 14)
     dunder,          // AttributeError: a dunder name by name (row 15)
     maybe_unset,     // TypeError: a field without set bits that may not be set yet (4.4)
-    property,        // fatal until step 2 (row 17)
+    property,        // a property: the wrapper runs its getter (fatal where its type is not read by name yet, row 17)
+    no_setter,       // AttributeError: setattr() of a read-only property (CPython's text)
     method,          // fatal until step 3: getattr of a method gives the bound method (row 17)
     read_only,       // AttributeError: setattr() of a ClassVar, a method or an InitVar default (row 20)
     frozen,          // dataclasses.FrozenInstanceError (row 20)
@@ -181,6 +190,8 @@ enum class Status : std::uint8_t {
     no_table,        // a class (or one above it) without a member table: a host class's
     open_class,      // TypeError: hasattr()/getattr() of a name a class that is not closed may have (row 14)
     dunder_name,     // TypeError: hasattr()/getattr() of a dunder name (row 15)
+    not_container,   // TypeError: reflect.get_list()/get_dict() of a field not declared as the container asked for
+    container_none,  // TypeError: reflect.get_list()/get_dict() of a field holding None
 };
 
 // A FieldInfo: what reflect.fields() lists (4.2).
@@ -229,12 +240,18 @@ struct Want {
 };
 
 Status hasattr_status(const Object* o, const str& name, bool* out);
+// The getter of a property, after a status said Status::property (null for another member)
+const PropertyAccess* property_of(const Object* o, const str& name);
 Status getattr_status(const Object* o, const str& name, Any* out);
 Status setattr_status(Object* o, const str& name, const Any& v, bool convert);
 // reflect.get: the field read as `want` (an int as a float converts), in a box (an Enum's
 // value as an int); with `optional`, None is an answer.
 Status get_status(const Object* o, const str& name, Want want, bool optional, Any* out);
 Status vars_status(const Object* o, dict<str, Any>* out);
+// reflect.get_list/get_dict (step 2): the list or dict object of an annotated field declared as
+// exactly the container `type` (its FieldType's cls), or `T | None` of it. `want` names that type
+// for the error ("list[int]").
+Status container_status(const Object* o, const str& name, const Descriptor* type, const char* want, const Object** out);
 Status dc_fields_status(const Descriptor* d, tuple_of<DcField*>* out);
 Status fields_status(const Descriptor* d, list<FieldInfo*>* out);
 // The tags of a field whose type is `t` (exactly: tag(f, int) is not a bool's).
@@ -333,35 +350,71 @@ SNAKEHEAD_INLINE Status unanswered(Status s)
 }
 }  // namespace detail
 
-// hasattr(o, name) with a computed name: True, False, or a TypeError, never AttributeError
+namespace detail {
+// A property's getter run here, in the generated function (inlined), so that what it raises is
+// pending after the reflective call, which the generated code tests, as after any call. With
+// `catch_attribute`, an AttributeError it raises is taken (true), as hasattr() and getattr() with
+// a default take it under CPython.
+SNAKEHEAD_INLINE bool run_getter(const PropertyAccess* p, const Object* o, Any* out, bool catch_attribute)
+{
+    if (!catch_attribute) {
+        *out = p->get(o);
+        return false;
+    }
+    bool caught = false;
+    try_([&] { *out = p->get(o); }, except<AttributeError>([&](AttributeError*) { caught = true; }));
+    return caught;
+}
+}  // namespace detail
+
+// hasattr(o, name) with a computed name: True, False, or a TypeError, never AttributeError; a
+// property's getter runs (False where it raises AttributeError, as CPython's)
 SNAKEHEAD_INLINE bool hasattr(const Object* o, const str& name)
 {
     bool out = false;
     const Status s = hasattr_status(o, name, &out);
+    if (s == Status::property) {
+        Any v;
+        return !detail::run_getter(property_of(o, name), o, &v, true);
+    }
     if (s != Status::ok) [[unlikely]]
         detail::fail(detail::unanswered(s), o, name);
     return out;
 }
 
 // getattr(o, name): AttributeError where CPython raises it (a closed class without the name, a
-// field not set, an InitVar without a class default)
+// field not set, an InitVar without a class default); a property's getter's value
 SNAKEHEAD_INLINE Any getattr(const Object* o, const str& name)
 {
     Any out;
     const Status s = getattr_status(o, name, &out);
+    if (s == Status::property) {
+        const PropertyAccess* p = property_of(o, name);
+        if (!p->readable) [[unlikely]]
+            detail::fail(s, o, name);
+        detail::run_getter(p, o, &out, false);
+        return out;
+    }
     if (s != Status::ok) [[unlikely]]
         detail::fail(detail::unanswered(s), o, name);
     return out;
 }
 
 // getattr(o, name, default): the default only where a closed class has no such attribute (or
-// an InitVar without a class default: CPython's AttributeError too)
+// an InitVar without a class default: CPython's AttributeError too), or a property's getter
+// raised AttributeError
 SNAKEHEAD_INLINE Any getattr_or(const Object* o, const str& name, const Any& otherwise)
 {
     Any out;
     const Status s = getattr_status(o, name, &out);
     if (s == Status::absent)
         return otherwise;
+    if (s == Status::property) {
+        const PropertyAccess* p = property_of(o, name);
+        if (!p->readable) [[unlikely]]
+            detail::fail(s, o, name);
+        return detail::run_getter(p, o, &out, true) ? otherwise : out;
+    }
     if (s != Status::ok) [[unlikely]]
         detail::fail(detail::unanswered(s), o, name);
     return out;
@@ -407,6 +460,34 @@ SNAKEHEAD_INLINE R get_optional(const Object* o, const str& name, const Descript
     else
         return v.is_none() ? R{std::monostate{}} : R{detail::unbox_as<T>(v)};
 }
+
+// reflect.get_list(o, name, T) and reflect.get_dict(o, name, K, V) (step 2): the field's own list or
+// dict, not a copy (CPython's object), where the field is declared as exactly that container;
+// R is list<T> or dict<K, V>, `want` its Python text
+// A list<T>'s or dict<K, V>'s heap object's descriptor (a list or dict field's FieldType::cls)
+template <class C>
+constexpr const Descriptor* container_descriptor()
+{
+    return &std::remove_pointer_t<decltype(std::declval<const C&>().object())>::descriptor;
+}
+
+// reflect.get_list(o, name, T) and reflect.get_dict(o, name, K, V) (step 2): the field's own list or
+// dict, not a copy (CPython's object), where the field is declared as exactly that container;
+// R is list<T> or dict<K, V>, `want` its Python text
+template <class R>
+SNAKEHEAD_INLINE R get_container(const Object* o, const str& name, const char* want)
+{
+    using O = std::remove_pointer_t<decltype(std::declval<const R&>().object())>;
+    const Object* v = nullptr;
+    const Status s = container_status(o, name, &O::descriptor, want, &v);
+    if (s != Status::ok) [[unlikely]]
+        detail::fail(s, o, name, false);
+    return R::of_object(static_cast<O*>(const_cast<Object*>(v)));
+}
+template <class R>
+SNAKEHEAD_INLINE R get_list(const Object* o, const str& name, const char* want) { return get_container<R>(o, name, want); }
+template <class R>
+SNAKEHEAD_INLINE R get_dict(const Object* o, const str& name, const char* want) { return get_container<R>(o, name, want); }
 
 // vars(o): a new dict of its fields, in __dict__'s order
 SNAKEHEAD_INLINE dict<str, Any> vars(const Object* o)
