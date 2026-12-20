@@ -82,6 +82,9 @@ let new_img () =
 
 let img = ref (new_img ())
 
+(* whether the program lists fields (reflect.fields(), dataclasses.fields()): their records' classes are in the image *)
+let reflect_records = ref false
+
 let const_index k =
   let key = match k with
     | KInt n -> "i" ^ Int64.to_string n
@@ -125,7 +128,7 @@ let natives_known =
     "str.find"; "str.isalpha"; "str.isdigit"; "str.islower"; "str.isspace"; "str.isupper"; "str.join";
     "str.ljust"; "str.lower"; "str.lstrip"; "str.replace"; "str.rjust"; "str.rstrip"; "str.split";
     "str.startswith"; "str.strip"; "str.title"; "str.upper"; "str.zfill"; "sum_f"; "sum_i";
-    "type.name"; "hash"; "list.set_slice"; "list.erase_slice"; "time.sleep_any"; "math.vector_norm"; "round_f_digits"; "round_i_digits"; "td.init"; "dict.next_pos"; "dict.item_at"; "ue.encoding"; "ue.reason"; "ue.start"; "ue.end"; "ue.decode_object"; "ue.encode_object"; "bytes.lit"; "bytes.new"; "bytearray.new"; "bytes.of_count"; "bytearray.of_count"; "bytes.of_ints"; "bytearray.of_ints"; "bytes.of_view"; "bytearray.of_view"; "bytes.fromhex"; "bytearray.fromhex"; "encode_utf8"; "encode_ascii"; "encode_latin1"; "encode_named"; "b.len"; "b.get"; "b.set"; "b.eq"; "b.cmp"; "b.add"; "b.mul"; "b.iadd"; "b.imul"; "b.decode_utf8"; "b.decode_ascii"; "b.decode_latin1"; "b.decode_named"; "b.hex"; "b.find"; "b.find_i"; "b.index"; "b.index_i"; "b.count"; "b.count_i"; "b.contains"; "b.contains_i"; "b.startswith"; "b.endswith"; "b.split"; "b.split_whitespace"; "b.join"; "b.replace"; "b.strip"; "b.lstrip"; "b.rstrip"; "b.upper"; "b.lower"; "b.slice"; "b.to_list"; "b.append"; "b.extend"; "b.extend_ints"; "b.pop"; "b.insert"; "b.remove"; "b.clear"; "b.reverse"; "b.copy"; "b.erase_slice"; "b.erase"; "b.set_slice"; "random.seed"; "random.random"; "third_party_notices"; "exc.with_tb"; "exc.traceback"; "tb.next"; "tb.lineno"; "tb.name"; "tb.filename"; "tb.source"; "exc.type_name"; "exc.report_str"; "view.new"; "dict.end_pos"; "dict.prev_pos"; "view.dict"; "exec.new"; "job.new"; "job.set"; "job.fail"; "job.result"; "job.done"; "exec.shutdown"; "dict.get_t"; "list.boxed_t"; "td.has"; "td.count"; "td.add"; "td.check"; "td.del"; "exc.notes"; "math.erf"; "math.erfc"; "math.fabs"; "math.ldexp"; "math.frexp_mantissa"; "math.frexp_exponent"; "math.modf_fraction"; "math.modf_integer"; "math.isnan"; "math.isinf"; "math.isfinite"; "math.nextafter"; "math.nextafter_steps"; "math.ulp"; "time.perf_counter_ns"; "time.time"; "time.time_ns"; "time.sleep"; "math.atan2"; "math.copysign"; "math.fma"; "time.perf_counter"; "percent_chr"; "exc.add_note"; "id"; "format_str"; "format_bool"; "percent_spec"; "dict.iter_check"; "object.field_set"; "reflect.vars"; "reflect.hasattr"; "reflect.getattr"; "reflect.getattr_or"; "reflect.setattr"; "reflect.set"; "vm.collect"; "vm.live_bytes"; "exc.setargs"; "exc.with_cause"; "exc.system_exit"; "exc.value"; "exc.code";
+    "type.name"; "hash"; "list.set_slice"; "list.erase_slice"; "time.sleep_any"; "math.vector_norm"; "round_f_digits"; "round_i_digits"; "td.init"; "dict.next_pos"; "dict.item_at"; "ue.encoding"; "ue.reason"; "ue.start"; "ue.end"; "ue.decode_object"; "ue.encode_object"; "bytes.lit"; "bytes.new"; "bytearray.new"; "bytes.of_count"; "bytearray.of_count"; "bytes.of_ints"; "bytearray.of_ints"; "bytes.of_view"; "bytearray.of_view"; "bytes.fromhex"; "bytearray.fromhex"; "encode_utf8"; "encode_ascii"; "encode_latin1"; "encode_named"; "b.len"; "b.get"; "b.set"; "b.eq"; "b.cmp"; "b.add"; "b.mul"; "b.iadd"; "b.imul"; "b.decode_utf8"; "b.decode_ascii"; "b.decode_latin1"; "b.decode_named"; "b.hex"; "b.find"; "b.find_i"; "b.index"; "b.index_i"; "b.count"; "b.count_i"; "b.contains"; "b.contains_i"; "b.startswith"; "b.endswith"; "b.split"; "b.split_whitespace"; "b.join"; "b.replace"; "b.strip"; "b.lstrip"; "b.rstrip"; "b.upper"; "b.lower"; "b.slice"; "b.to_list"; "b.append"; "b.extend"; "b.extend_ints"; "b.pop"; "b.insert"; "b.remove"; "b.clear"; "b.reverse"; "b.copy"; "b.erase_slice"; "b.erase"; "b.set_slice"; "random.seed"; "random.random"; "third_party_notices"; "exc.with_tb"; "exc.traceback"; "tb.next"; "tb.lineno"; "tb.name"; "tb.filename"; "tb.source"; "exc.type_name"; "exc.report_str"; "view.new"; "dict.end_pos"; "dict.prev_pos"; "view.dict"; "exec.new"; "job.new"; "job.set"; "job.fail"; "job.result"; "job.done"; "exec.shutdown"; "dict.get_t"; "list.boxed_t"; "td.has"; "td.count"; "td.add"; "td.check"; "td.del"; "exc.notes"; "math.erf"; "math.erfc"; "math.fabs"; "math.ldexp"; "math.frexp_mantissa"; "math.frexp_exponent"; "math.modf_fraction"; "math.modf_integer"; "math.isnan"; "math.isinf"; "math.isfinite"; "math.nextafter"; "math.nextafter_steps"; "math.ulp"; "time.perf_counter_ns"; "time.time"; "time.time_ns"; "time.sleep"; "math.atan2"; "math.copysign"; "math.fma"; "time.perf_counter"; "percent_chr"; "exc.add_note"; "id"; "format_str"; "format_bool"; "percent_spec"; "dict.iter_check"; "object.field_set"; "reflect.vars"; "reflect.hasattr"; "reflect.getattr"; "reflect.getattr_or"; "reflect.setattr"; "reflect.set"; "reflect.fields"; "hash_result"; "reflect.tag"; "reflect.tags"; "reflect.get"; "reflect.get_optional"; "vm.collect"; "vm.live_bytes"; "exc.setargs"; "exc.with_cause"; "exc.system_exit"; "exc.value"; "exc.code";
     "exc.repr"; "exc.cause"; "exc.context"; "exc.suppress_context"; "exc.enter"; "exc.leave"; "attr.get"; "attr.set"; "type.ref"; "type.enum"; "type.of"; "tdesc.name"; "tdesc.module"; "tdesc.repr"; "tdesc.sub"; "gen.check_sent"; "exc.handling"; "exc.reraise"; "exc.repr_or_none"; "exc.str_or_none"; "exc.args"; "tupleof.get"; "range_last"; "range_count"; "divmod_f"; "pow_mod"; "list.as_floats"; "dict.copy"; "flag.contains"; "flag.name_t"; "flag.members"; "flag.of"; "flag.invert"; "bit_count"; "tuple.at"; "str.maketrans"; "str.maketrans_d"; "str.translate"; "min_or_t"; "max_or_t"; "min2_t"; "max2_t"; "type.repr"; "free_var"; "dict.merge"; "dict.update"; "str.split_whitespace"; "str.partition"; "str.rpartition"; "str.startswith_any"; "str.endswith_any"; "min_or_i"; "max_or_i"; "min_or_f"; "max_or_f"; "min_or_s"; "max_or_s"; "sys.argv";
     "min_s"; "max_s"; "min2_s"; "max2_s"; "str.swapcase"; "str.splitlines"; "math.sqrt"; "format_int"; "format_float";
     "int_base"; "slice3"; "dict.setdefault"; "list.irepeat"; "str.find_at"; "str.rfind_at"; "str.count_at"; "str.startswith_at"; "str.endswith_at"; "str.index_at"; "str.rindex_at"; "str.rfind"; "str.index"; "str.rindex"; "str.removeprefix"; "str.removesuffix";
@@ -265,6 +268,38 @@ let kind_of t = match base_ty t with TInt | TBool -> KI | TFloat -> KF | _ -> KR
 (* a set[T]: a set of dynamic code, its elements boxed (any_box) on the way in *)
 let is_set (t : ty) = match t with TSet _ | TFrozenSet _ -> true | _ -> false
 let any_box (x : expr) = match base_ty x.ty with TAny -> x | _ -> Semantic.Builtin_facts.call AnyBox TAny x.loc [ x ]
+
+(* reflect.Kind's position of a field's type (Semantic.Reflect_types.kind_names, as
+   Reflect_tables.field_type gives it), and whether it may be None *)
+let rec reflect_kind (t : ty) : int * bool * bool =
+  (* (the third: opaque, a field reflection reads by name from step 2 on) *)
+  let k n = (Semantic.Reflect_types.kind_index n, false, false) in
+  let opaque n = (Semantic.Reflect_types.kind_index n, false, true) in
+  match t with
+  | TNone -> k "NONE"
+  | TBool -> k "BOOL"
+  | TInt -> k "INT"
+  | TFloat -> k "FLOAT"
+  | TStr -> k "STR"
+  | TFixed _ -> k "FIXED"
+  | TEnum _ -> k "ENUM"
+  | TLiteral (b, _) -> reflect_kind b
+  | TClass c when c.value -> opaque "VALUE"
+  | TClass c when is_typeddict c -> opaque "DICT"
+  | TClass c when is_protocol c || c.chost <> None || c.origin <> None || c.cbuiltin || Semantic.Reflect_types.is_runtime_class c -> opaque "CLASS"
+  | TClass _ -> k "CLASS"
+  | TOptional e -> let n, _, o = reflect_kind e in (n, true, o)
+  | TList TAny -> k "LIST"
+  | TList _ -> opaque "LIST"
+  | TDict (TStr, TAny) -> k "DICT"
+  | TDict _ -> opaque "DICT"
+  | TSet _ | TFrozenSet _ -> opaque "SET"
+  | TTuple _ | TTupleOf _ -> opaque "TUPLE"
+  | TFunc _ -> opaque "FUNCTION"
+  | TType _ -> opaque "TYPE"
+  | TAny -> k "ANY"
+  | TUnion [ a; TNone ] | TUnion [ TNone; a ] -> let n, _, _ = reflect_kind a in (n, true, true)
+  | _ -> opaque "ANY"
 
 (* How a list keeps elements of type t (runtime/vm/opcodes.def): 0 W (an 8-byte word), 1 I (int),
    2 F (float), 3 B (bool, a byte), 4 R (a reference, pointer-wide). *)
@@ -2069,6 +2104,7 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
     | CFunc "snakehead::id_of" when List.length args = 1 && kind_of (arg 0).ty = KR -> native_call "id"
     | CFunc "snakehead::unreachable" -> ()
     | CFunc "snakehead::hash_u64" -> hash_of fc loc (arg 0) TInt d
+    | CFunc "snakehead::hash_result" -> native_call "hash_result"   (* a __hash__'s -1 made -2 *)
     (* a u64 in a container's operations: an int, compared by its value *)
     | CFunc "snakehead::contains_u64" -> builtin fc loc ty { bk = Contains false; info = { b.info with bcall = CForm } } args order d
     | CFunc "snakehead::delitem_u64" -> builtin fc loc ty { bk = DelItem; info = { b.info with bcall = CForm } } args order d
@@ -2266,6 +2302,35 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
     word fc (tuple_type loc ty)
   | Reflect (("vars" | "hasattr" | "getattr" | "getattr_or" | "setattr" | "set") as n, _) ->
     native_call ("reflect." ^ n)
+  | Reflect (("fields" | "fields_of" | "dc_fields" | "dc_fields_of") as n, _) ->
+    (* a new list of reflect.FieldInfo or dataclasses.Field records: their class, and which *)
+    reflect_records := true;
+    let rc = if n = "fields" || n = "fields_of" then Semantic.Reflect_types.field_info else Semantic.Reflect_types.dc_field in
+    let mode = match n with "fields" -> 0 | "fields_of" -> 1 | "dc_fields" -> 2 | _ -> 3 in
+    let w = temps loc fc 3 in
+    into fc (arg 0) w;
+    abx fc "LOADI" (w + 1) (classref rc + 32768);
+    abx fc "LOADI" (w + 2) (mode + 32768);
+    abx fc "CALLN" w 3; word fc (native "reflect.fields");
+    if w <> d then abc fc "MOV" d w 0
+  | Reflect ((("tag" | "tags" | "get" | "get_optional") as n), Some t) ->
+    (* the record (or the object and the name), T's type, and what reflect.get() wants (its
+       Kind's position, a fixed width, None allowed); an Any converted to the result's type,
+       or (tags) a list of T *)
+    let t = resolve t in
+    let wants = match base_ty t with TFixed k -> (Semantic.Reflect_types.kind_index "FIXED", (match k with I8 -> 0 | I16 -> 1 | I32 -> 2 | I64 -> 3 | U8 -> 4 | U16 -> 5 | U32 -> 6 | U64 -> 7 | F32 -> 8 | F64 -> 9)) | _ -> (let n, _, _ = reflect_kind t in n, 255) in
+    let nargs = List.length args in
+    let w = temps loc fc (nargs + 4) in
+    List.iteri (fun i a -> into fc a (w + i)) args;
+    abx fc "LOADI" (w + nargs) (type_index loc t + 32768);
+    abx fc "LOADI" (w + nargs + 1) (fst wants + 32768);
+    abx fc "LOADI" (w + nargs + 2) (snd wants + 32768);
+    abx fc "LOADI" (w + nargs + 3) ((if n = "tags" then list_kind t else if n = "get_optional" then 1 else 0) + 32768);
+    abx fc "CALLN" w (nargs + 4); word fc (native ("reflect." ^ n));
+    (match n, base_ty ty with
+     | "tags", _ | _, TAny -> if w <> d then abc fc "MOV" d w 0
+     | _ when union_ok ty -> if w <> d then abc fc "MOV" d w 0
+     | _ -> abc fc "DYNTO" d w 0; word fc (type_index loc ty))
   | RandomSeed -> native_call "random.seed"
   | RandomRandom -> native_call "random.random"
   | ThirdPartyNotices -> native_call "third_party_notices"
@@ -3353,6 +3418,23 @@ let rec carries_attrs (c : cls) =
   (match c.base with Some b when not b.cbuiltin -> carries_attrs b | _ -> false)
   || (Hashtbl.mem Semantic.Types.dynamic_mods c.cmod && plain c && not (generic_of c).dataclass)
 
+(* A tag or a metadata value (N5) in the image: 0, then its constant (1 + its index; 0 for None)
+   and its type; or 1, a value struct's classref, its type and its fields' values in order *)
+let rec tag_value b loc (v : tagv) =
+  let scalar k t = Buffer.add_uint8 b 0; u32 b k; u32 b (type_index loc t) in
+  match v with
+  | TagInt n -> scalar (1 + const_index (KInt n)) TInt
+  | TagFloat (f, _) -> scalar (1 + const_index (KFloat f)) TFloat
+  | TagBool x -> scalar (1 + const_index (KInt (if x then 1L else 0L))) TBool
+  | TagStr s -> scalar (1 + const_index (KStr s)) TStr
+  | TagNone -> scalar 0 TNone
+  | TagEnum (en, i) ->
+    let w = if Hir.is_flag en then (match snd (List.nth en.members i) with EInt n -> n | EStr _ -> unsupported loc "a Flag of str values in the VM") else Int64.of_int i in
+    scalar (1 + const_index (KInt w)) (TEnum en)
+  | TagValue (c, vs) ->
+    Buffer.add_uint8 b 1; u32 b (classref c); u32 b (type_index loc (TClass c));
+    u32 b (List.length vs); List.iter (tag_value b loc) vs
+
 (* a class default getattr reads (a ClassVar's, an InitVar's): its constant (1 + its index; 0 for
    None) and its type; None where it is no constant *)
 let rec member_const (x : expr) =
@@ -3391,7 +3473,9 @@ let emit_class (c : cls) =
                @ (if carries_attrs c then [ ("<attrs>", type_index c.cloc TAny) ] else [])
                @ (if tracked c then [ ("<order>", type_index c.cloc (TList TInt)) ] else [])
                (* (a TypedDict's keys, in the order they were added: its repr and == are a dict's) *)
-               @ (if is_typeddict c then [ ("<keys>", type_index c.cloc (TList TInt)) ] else []) in
+               @ (if is_typeddict c then [ ("<keys>", type_index c.cloc (TList TInt)) ] else [])
+               (* (a reflect.FieldInfo's entry in its class's fields() list, for tag() and tags()) *)
+               @ (if c == Semantic.Reflect_types.field_info then [ ("<field>", type_index c.cloc TInt) ] else []) in
   (* (its "<set>" bits: 60 to an int word, as many words as it has fields) *)
   let fields = if tracked c then fields @ List.init ((List.length fields + 59) / 60) (fun _ -> ("<set>", type_index c.cloc TInt)) else fields in
   u32 b (List.length fields);
@@ -3433,9 +3517,11 @@ let emit_class (c : cls) =
             let w = match resolve f.fty with
               | TFixed k -> (match k with I8 -> 0 | I16 -> 1 | I32 -> 2 | I64 -> 3 | U8 -> 4 | U16 -> 5 | U32 -> 6 | U64 -> 7 | F32 -> 8 | F64 -> 9)
               | _ -> 255 in
-            (w, gx.dataclass && List.exists (fun (d : field) -> d.fname = f.fname) gx.dfields)) gx.fields) in
+            let kind, opt, opaque = reflect_kind (resolve f.fty) in
+            let opt = (if opt then 1 else 0) lor (if opaque then 2 else 0) in
+            (w, gx.dataclass && List.exists (fun (d : field) -> d.fname = f.fname) gx.dfields, kind, opt)) gx.fields) in
   let facts = field_facts c in
-  let facts_needed = !Hir.program_reflects && List.exists (fun (w, a) -> w <> 255 || a) facts in
+  let facts_needed = !Hir.program_reflects && (List.exists (fun (w, a, _, _) -> w <> 255 || a) facts || nearest_dc c <> None) in
   let rec slots (k : cls) = (generic_of k).dslots || (match k.base with Some b when not b.cbuiltin -> slots b | _ -> false) in
   let order =
     let names = Semantic.Unset.vars_order g in
@@ -3453,8 +3539,28 @@ let emit_class (c : cls) =
   if facts_needed then begin
     u32 b (List.length fields);
     List.iteri (fun i _ ->
-        let w, a = if i < List.length facts then List.nth facts i else (255, false) in
-        Buffer.add_uint8 b w; Buffer.add_uint8 b (if a then 1 else 0)) fields
+        let w, a, k, o = if i < List.length facts then List.nth facts i else (255, false, Semantic.Reflect_types.kind_index "ANY", 0) in
+        Buffer.add_uint8 b w; Buffer.add_uint8 b (if a then 1 else 0); Buffer.add_uint8 b k; Buffer.add_uint8 b o) fields;
+    (* fields()' list (the nearest dataclass's fields, as reflect.fields() and
+       dataclasses.fields() give them): each its index in the object, its field() options (1
+       init, 2 repr, 4 compare, 8 hash, 16 hash None, 32 kw_only), its Annotated extras and its
+       metadata *)
+    let listed = match dc with Some x -> List.map (fun (f : field) -> f.fname) (Hir.dc_fields x) | None -> [] in
+    let rec record (k : cls) name =
+      let g = generic_of k in
+      match List.find_opt (fun (f : field) -> f.fname = name && not f.fopts.finitvar) (g.dfields @ g.fields) with
+      | Some f -> f
+      | None -> (match k.base with Some bk when not bk.cbuiltin -> record bk name | _ -> unsupported c.cloc "the field %s of %s" name c.cname) in
+    Buffer.add_uint8 b (if dc <> None then 1 else 0);
+    u32 b (List.length listed);
+    List.iter (fun name ->
+        let f = record c name in
+        let o = f.fopts in
+        u32 b (index_of name);
+        Buffer.add_uint8 b ((if o.finit then 1 else 0) lor (if o.frepr then 2 else 0) lor (if o.fcompare then 4 else 0)
+                            lor (if o.fhash = Some true then 8 else 0) lor (if o.fhash = None then 16 else 0) lor (if o.fkw_only then 32 else 0));
+        u32 b (List.length o.ftags); List.iter (tag_value b f.floc) o.ftags;
+        u32 b (List.length o.fmeta); List.iter (fun (key, v) -> str b key; tag_value b f.floc v) o.fmeta) listed
   end;
   (* the names of its other members (methods, class variables, InitVars), each with its kind:
      1 a method, 2 a ClassVar, 3 an InitVar with a class default, 4 one without, 5 a property *)
@@ -3516,7 +3622,7 @@ let write_image ~entry =
   let im = !img in
   let b = Buffer.create 4096 in
   u32 b 0x43424853;
-  u16 b 16;
+  u16 b 17;
   u16 b 0;
   let consts = items im.consts in
   u32 b (List.length consts);
@@ -3616,6 +3722,7 @@ let register_closures (p : program) =
 
 let compile (p : program) : string =
   img := new_img ();
+  reflect_records := false;
   Queue.clear pending_instances;
   Hashtbl.reset requested_instances;
   register_closures p;
@@ -3640,6 +3747,8 @@ let compile (p : program) : string =
       List.iter (fun ((f : func), _) -> compile_func (file_of m) f) m.method_closures) p.modules;
   List.iter emit_class (ordered_classes (List.map snd classes));
   compile_instances ();
+  (* reflect.FieldInfo and dataclasses.Field, where reflection lists fields *)
+  if !reflect_records then List.iter emit_class [ Semantic.Reflect_types.field_info; Semantic.Reflect_types.dc_field ];
   (* the first module's start, or with no initialisation the function its main guard calls *)
   let has_start = List.exists (function IFunc f -> f.name = "$start" | _ -> false) p.root.items in
   let entry = match p.root.main with
@@ -3652,6 +3761,7 @@ let compile (p : program) : string =
    become its entry, which echoes an expression statement's value. *)
 let compile_chunk (p : program) ~from_line ~to_line ~chunk : string =
   img := new_img ();
+  reflect_records := false;
   Queue.clear pending_instances;
   Hashtbl.reset requested_instances;
   register_closures p;
@@ -3670,6 +3780,7 @@ let compile_chunk (p : program) ~from_line ~to_line ~chunk : string =
   List.iter (function IFunc f when fresh f.floc_ && f.name <> "$init" && f.name <> "$start" -> compile_func file f | _ -> ()) m.items;
   List.iter (fun ((f : func), _) -> if fresh f.floc_ then compile_func file f) (m.closures @ List.map (fun (f, _) -> (f, f)) m.method_closures);
   List.iter (fun c -> emit_class c) (ordered_classes classes);
+  if !reflect_records then List.iter emit_class [ Semantic.Reflect_types.field_info; Semantic.Reflect_types.dc_field ];
   let top = List.find_map (function IFunc f when f.name = "$init" -> Some f | _ -> None) m.items in
   let body = match top with Some f -> List.filter (fun (s : stmt) -> fresh s.sloc) f.body | None -> [] in
   let fc, n = compile_body ~echo:true ~self:false ~params:[] body in

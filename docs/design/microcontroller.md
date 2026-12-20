@@ -1287,7 +1287,16 @@ width code and whether it is annotated). getattr() of a ClassVar or of an InitVa
 constant default gives that constant (the members record carries it, with its type). A u64
 literal past 2**63-1 is loaded as text and parsed (PARSEI), as the word cannot hold it.
 
-The VM corpus is 311 programs of 313, all as CPython.
+reflect.fields() and dataclasses.fields() make their records (reflect.FieldInfo,
+dataclasses.Field) as objects of two classes the image carries where the program lists fields,
+from the class's record (image version 17): per field its reflect.Kind, whether it may be None
+and whether reflection reads it by name only from step 2 on; then the list fields() gives (the
+nearest dataclass's fields), each with its field() options, its Annotated extras and its
+metadata as constants (a value struct's as its class and its fields' constants, made anew at
+each reading). reflect.tag() and reflect.tags() pick the extras of exactly the type asked for;
+reflect.get() and get_optional() check and convert as reflect.cpp's get_status.
+
+The VM corpus is all 313 programs, all as CPython.
 
 ## 10. Open points
 
@@ -1298,14 +1307,11 @@ The VM corpus is 311 programs of 313, all as CPython.
    masked through PRIMASK on other boards.
 4. The Pico build is done (section 9.2) but not run on hardware: the next step is a Pico with
    the Debug Probe's UART, `snakehead repl --device "socat - /dev/ttyACM0,raw,echo=0"`.
-5. The VM's coverage: coroutines, inline caches for `DYN` (section 9.8), several modules,
-   `u64`, frozensets, value classes, fields that may be read before they are set (the C++
-   path's set bits), a field narrowed by `isinstance()` read again, tuple keys for `key=`,
-   `sys.argv`, and `SystemExit` from `__exit__`, generic classes, Protocol values kept as one
-   (their wrapper objects), unions with a tuple or an enum member, `tuple[T, ...]` (which
-   `e.args` is), a generator's return value as its `StopIteration`'s value. Register types in the image,
-   verified at load (section 4.2): done for the variables' registers (section 9.2, "Registers");
-   the temporaries have no types recorded.
+5. The VM's coverage: the whole corpus (section 9.9). Left beyond it: coroutines, inline
+   caches for `DYN` (section 9.8), reflection's steps 2 to 4 (as on the C++ path), host
+   functions as values, a few element types and operators the compiler refuses by name. Register
+   types in the image, verified at load (section 4.2): done for the variables' registers
+   (section 9.2, "Registers"); the temporaries have no types recorded.
 6. Testing: done for the corpus (section 9.9). The runtime's own GC stress tests under the mini
    collector are not.
 7. Done (section 9.9).
