@@ -1296,7 +1296,10 @@ metadata as constants (a value struct's as its class and its fields' constants, 
 each reading). reflect.tag() and reflect.tags() pick the extras of exactly the type asked for;
 reflect.get() and get_optional() check and convert as reflect.cpp's get_status.
 
-The VM corpus is all 313 programs, all as CPython.
+A `yield`'s or a `yield from`'s value that goes into a global or into a variable a closure
+captures is received in a temporary and stored where the variable lives (SETG, or its cell).
+
+The VM corpus is all 314 programs, all as CPython.
 
 ## 10. Open points
 

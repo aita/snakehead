@@ -2351,6 +2351,13 @@ and assign fc loc (v : var) (e : expr) =
   | None -> into fc e (reg_of loc fc v)
   | Some _ -> let r = expr fc e in abx fc "SETG" r (global_index loc v)
 
+(* register r's value stored into variable v (a register, a captured variable's cell, a global) *)
+and store_reg fc loc (v : var) r =
+  match v.vglobal with
+  | None when v.boxed -> abc fc "SETF" (reg_of loc fc v) 0 r
+  | None -> if reg_of loc fc v <> r then abc fc "MOV" (reg_of loc fc v) r 0
+  | Some _ -> abx fc "SETG" r (global_index loc v)
+
 and stmt fc (s : stmt) =
   let loc = s.sloc in
   at_line fc loc;
@@ -2686,8 +2693,11 @@ and stmt fc (s : stmt) =
    | Yield (e, x) -> (
      let r = expr fc e in
      match x with
-     | Some x when x.vglobal = None && not x.boxed ->
-       abc fc "YIELD" r (reg_of loc fc x) 1;
+     | Some x ->
+       (* (a global's or a captured variable's: the value sent into a temporary, then stored) *)
+       let direct = x.vglobal = None && not x.boxed in
+       let into_reg = if direct then reg_of loc fc x else temp loc fc in
+       abc fc "YIELD" r into_reg 1;
        (* a send type that cannot hold None: next() or a for loop resuming it is a TypeError *)
        let holds_none = match base_ty x.vty with
          | TNone | TOptional _ | TAny -> true
@@ -2697,8 +2707,8 @@ and stmt fc (s : stmt) =
          let w = temp loc fc in
          abx fc "LOADK" w (const_index (KStr (ty_name (resolve x.vty))));
          abx fc "CALLN" w 1; word fc (native "gen.check_sent")
-       end
-     | Some _ -> unsupported loc "a global taking a yield's value in the VM"
+       end;
+       if not direct then store_reg fc loc x into_reg
      | None -> abc fc "YIELD" r 0 0)
    | YieldFrom (e, x) ->
      (* each value the generator yields is yielded on, what is sent passed on; its return
@@ -2742,8 +2752,7 @@ and stmt fc (s : stmt) =
      jump_to fc "LOOP" 0 check;
      patch fc jt (here fc);
      (match x with
-      | Some x when x.vglobal = None -> abc fc "MOV" (reg_of loc fc x) t 0
-      | Some _ -> unsupported loc "a global taking a yield from's value in the VM"
+      | Some x -> store_reg fc loc x t
       | None -> ())
    | Await _ -> unsupported loc "coroutines in the VM");
   fc.top <- saved
