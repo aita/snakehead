@@ -58,7 +58,7 @@ The choices, one line each:
 | 3 | 128 bits | `snakehead::i128`: `__int128` with clang, g++ and Emscripten, two words and intrinsics with MSVC; 128-bit division is the runtime's own on Windows, with clang too. A proven value is an `int64_t` when its range fits, else an `i128` |
 | 4 | `list[int]`, `dict[int, V]` | They store the word; their trace tests each element's tag (0.26 to 0.42 ns each natively). A host's API keeps fixed-width integers (option (a)), for a reason that does not expire |
 | 5 | Conversions | I1's library behind the slow paths: CPython's hash, the 4300 digits counted exactly, correctly rounded `float()` and `/`; the texts are in a table. `+`, `-`, `*` and the bit operations cannot raise an exception |
-| 6 | The host boundary | Converted at the call, after the arguments are evaluated: `OverflowError`, pending. The width comes from the stub; which text is open point 9 |
+| 6 | The host boundary | Converted at the call, after the arguments are evaluated: `OverflowError`, pending. The width comes from the stub; the text is the 64-bit conversion's (point 9, settled in section 6) |
 | 7 | Eager freeing | **Built, on by default.** Three reviewed versions of a rule each failed; the built rule narrows until the examples they failed on hold (an owned temporary is an int operation's result used as an operand of `+ - * & \| ^`, `-`, `//` or `%`; an exclusive local's old value is given back at its next assignment, never at a `return`, and a returned local needs a function with no `finally` and no `with`; `v = w` moves `w`'s value where `w` is not read again; a local a loop's body declares is declared before the loop), builds `v = v op e` in `v`'s cell where it fits, gives back large objects too, and the loop that grew 510 MB stays at 13 MB, as CPython's does; five programs that grew to 48-627 MB stay at 12 MB. A heap shared by threads, if the collector plan brings one, changes `release` only (point 20) |
 | 8 | The cost with no range | Against today's code with its comparisons repaired: programs with no integer work in their loops, under 8% (the spread); code whose hot statements are arithmetic on plain `int`s, +37% to +65% natively (`ints`, with the `range()` loop of section 8 as designed) and +33% to +58% (a game-shaped loop: 2.1 to 3.5 ns more per object per frame natively) |
 
@@ -885,11 +885,18 @@ one, and storing it in a plain `int` field is an allocation site that `@noalloc`
   of its 29 `PyLong_As...` calls; `Python int too large to convert to C long`, and a C `long`
   is 32 bits on Windows and 64 on Linux), `PyLong_AsLongLong` (`int too big to convert`),
   `PyLong_AsSsize_t` and the `"i"`, `"n"`, `"K"` formats of `PyArg_ParseTuple`, each with its
-  own text and width. Point 9.
+  own text and width. Point 9, settled with C9b: a host's plain `int` crosses as
+  `std::int64_t` alone (a narrower host type is a fixed-width type in the stub, which script
+  code converts itself, with `i32()` and the like), so there is one width and one text, the
+  64-bit one's: `OverflowError: int too big to convert` (`PyLong_AsLongLong`'s), on every
+  target.
 - **A callback into script code** (a virtual a script overrides, an entry) passes machine
-  integers the other way: encoded as 2.7's third item says (an `i64` argument into a plain
-  `int` parameter is a test and, above the small range, an allocation, so such an override is
-  not `@noalloc` unless its parameter is declared `i64`).
+  integers the other way. Built for a virtual method (C9b): the stub spells a virtual's
+  `std::int64_t` as `i64` (`snakehead stubgen`), so the override's C++ signature is the
+  host's, and an override keeps its base's signature (it declares `i64` too, and converts
+  with `int()` where it wants a plain `int`; `tests/hosts/tables`). The encoding the first
+  version of this note gave, a plain `int` parameter taking an `i64` argument, would make the
+  override's signature differ from its base's, which no override may; not built.
 
 ## 7. Eager freeing
 
@@ -1475,8 +1482,14 @@ tasks:
   is (`v %= 97`, `v &= 0xFF`) counts as a base definition, and `v //= e` with `e` at least 1
   and `v >>= e` with `e` not negative (which move `v` toward 0) put 0 into the hull of the
   rest. `tests/cases/int_machine_ops.py` compares them with CPython.
-  Not yet in the width of their result: `**` (it stays on `snakehead::Int`), a parameter or a
-  field (plain `int`, tagged, as 2.7 says), and an `i128` local.
+  Not in the width of their result: `**` (it stays on `snakehead::Int`). Left tagged by
+  decision (C9b): a parameter and a field of plain `int`, as 2.7 says, since their ranges would
+  come from every caller and every store (a whole-program rule 3.3 does not have) and a machine
+  parameter would change the C++ signature that overrides, host calls and function values
+  share; a program that wants one declares `i64` or `i32`. An `i128` local is not built: the
+  tagged word holds its values while they stay in the small range, as fast as a machine
+  integer but for the tag test, and its operations of 128 bits already are machine ones
+  (`Int::from_i128`).
   Measured once (clang 18, `--release`, Linux x86-64): a loop of `a = i * 3 + 1`,
   `b = a ^ (i & 255)`, `c = b - i`, `total += c & 1023` over `range(n)` with `n` bounded by a
   fact, 5e7 iterations, took 0.16 s with every local tagged (C9a) and 0.024 s with C9b, whose
@@ -1496,8 +1509,9 @@ tasks:
 Eager freeing (section 7) is built after these: an owned temporary and the old value of an
 exclusive local are given back at once, `v = v op e` built in `v`'s cell where it fits, so the loop that adds
 products to a total no longer grows the heap inside a call; other dropped big integers stay
-until the next collection (SPEC.md 8.1 item 2). Not yet: the message of a host's `int` conversion is one text
-for every width (point 9); a host class's virtual method passes its arguments as they are.
+until the next collection (SPEC.md 8.1 item 2). The host boundary's message is one, the
+64-bit conversion's (point 9, section 6), and a host class's virtual method taking or giving
+`std::int64_t` is in its stub with `i64` (section 6).
 
 ## Not measured, not verified
 

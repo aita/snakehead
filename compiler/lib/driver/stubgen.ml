@@ -31,6 +31,8 @@ let fixed_width = [
   ("std::uint64_t", "snakehead.u64"); ("uint64_t", "snakehead.u64");
   ("float", "snakehead.f32") ]
 
+let is_int64 t = List.mem (strip t) [ "std::int64_t"; "int64_t"; "long long" ]
+
 let last_name q = match String.rindex_opt q ':' with Some k -> String.sub q (k + 1) (String.length q - k - 1) | None -> q
 
 (* A base class that is a built-in exception of the runtime's (snakehead::Exception, ...): its
@@ -477,7 +479,10 @@ let render (spec : P.stubspec) (decls : decl list) : string * string option =
       if contains p "Coroutine[" then Hashtbl.replace uses "Coroutine" ();
       Ok p
     | Error e -> Error e in
-  let signature ?(defaults = []) ?(optional = false) ~self params ret =
+  let signature ?(defaults = []) ?(optional = false) ?(virtual_ = false) ~self params ret =
+    (* a virtual method's std::int64_t is i64 (generated code's spelling of it, which a script
+       override's C++ signature then has; docs/design/integers.md section 6) *)
+    let ty t = if virtual_ && is_int64 t then (Hashtbl.replace uses "snakehead" (); Ok "snakehead.i64") else ty t in
     (* with attributes=True, a parameter's default value (None for a null class pointer, whose
        type then admits None) *)
     let default_of i = if spec.attributes then Option.join (List.nth_opt defaults i) else None in
@@ -607,7 +612,7 @@ let render (spec : P.stubspec) (decls : decl list) : string * string option =
             (* what the .snkstub asks of a method that cannot have it: an error, not a skip *)
             let misconfigured why = failwith (Printf.sprintf "%s: %s: %s" spec.spfile mq why) in
             let override_spelling () =
-              List.find_opt (fun t -> strip t <> "void" && Result.is_error (value_type ~classes t))
+              List.find_opt (fun t -> strip t <> "void" && (not (is_int64 t)) && Result.is_error (value_type ~classes t))
                 (m.m_ret :: List.map snd m.m_params) in
             if property && (m.m_params <> [] || m.m_virtual || m.m_static || strip m.m_ret = "void") then
               misconfigured "property=True: a property takes no arguments, returns a value, is not virtual and not static"
@@ -643,9 +648,9 @@ let render (spec : P.stubspec) (decls : decl list) : string * string option =
                     | Ok p, Ok r ->
                       misconfigured (Printf.sprintf "setter=: %s takes a %s, and the property is a %s" sn p r)
                     | Error e, _ | _, Error e -> misconfigured (Printf.sprintf "setter=: %s: %s" sn e))) in
-              match signature ~defaults:m.m_defaults ~optional ~self:true m.m_params m.m_ret with
+              match signature ~defaults:m.m_defaults ~optional ~virtual_:m.m_virtual ~self:true m.m_params m.m_ret with
               | Ok _ when m.m_virtual && override_spelling () <> None ->
-                skip (Printf.sprintf "a virtual method takes and returns what a script override's C++ does, and %s is not generated code's spelling (snakehead::Int, double, snakehead::str...)"
+                skip (Printf.sprintf "a virtual method takes and returns what a script override's C++ does, and %s is not generated code's spelling (snakehead::Int, std::int64_t as i64, double, snakehead::str...)"
                         (strip (Option.get (override_spelling ()))))
               | Ok _ when (not m.m_virtual) && not m.m_noexcept ->
                 skip "not noexcept: an exception would pass through generated code, which has none"

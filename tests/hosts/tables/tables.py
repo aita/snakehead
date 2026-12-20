@@ -97,7 +97,7 @@ def watched() -> dict[str, int]:
 
 
 class Shelf:
-    """A shelf of a few slots: plain methods, and two virtual ones a script class overrides."""
+    """A shelf of a few slots: plain methods, and three virtual ones a script class overrides."""
 
     def __init__(self) -> None:
         self.capacity = 4
@@ -141,3 +141,6 @@ class Shelf:
 
     def score(self) -> float:
         return self.used / self.capacity
+
+    def grow(self, by: int) -> None:
+        self.capacity += by
