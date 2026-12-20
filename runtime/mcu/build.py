@@ -3,10 +3,14 @@
 
     python runtime/mcu/build.py PROGRAM.py --board qemu-mps2 [-o DIR] [--run] [--arena BYTES]
     python runtime/mcu/build.py PROGRAM.py --board posix [-o DIR] [--run]
-    python runtime/mcu/build.py --vm --board qemu-mps2 [-o DIR] [--run]
+    python runtime/mcu/build.py --vm [PROGRAM.py] --board qemu-mps2 [-o DIR] [--run] [--profile P] [VM OPTIONS]
 
 --vm builds the register VM (runtime/vm) instead of a program: the tethered REPL's device side on
-the board's serial line (runtime/mcu/vm_main.cpp), which `snakehead repl --device CMD` drives.
+the board's serial line (runtime/mcu/vm_main.cpp), which `snakehead repl --device CMD` drives;
+with a PROGRAM, the program's image (`snakehead vm`) linked in as a constant, in flash, which the
+VM runs. The VM's options are runtime/vm/profiles.py's (--profile mcu by default: the image read
+in place, no caches, the dispatch loop in SRAM; mcu-fast: the image copied into RAM and
+quickened).
 
 `snakehead cpp` writes the program's C++; this compiles it with the runtime (runtime/src,
 SNAKEHEAD_MCU on a microcontroller), the mini collector (src/gc/mini.cpp), FreeRTOS
@@ -25,6 +29,7 @@ from __future__ import annotations
 
 import argparse
 import concurrent.futures
+import hashlib
 import os
 import pathlib
 import shutil
@@ -34,6 +39,9 @@ import sys
 HERE = pathlib.Path(__file__).resolve().parent
 RUNTIME = HERE.parent
 ROOT = RUNTIME.parent
+
+sys.path.insert(0, str(RUNTIME / "vm"))
+import profiles  # noqa: E402 (runtime/vm/profiles.py: the VM's options)
 
 COMMON_CXX = ["-std=c++20", "-ffp-contract=off", "-fno-exceptions", "-fno-rtti", "-DSNAKEHEAD_NO_MODULES",
               "-DSNAKEHEAD_GC_MINI"]
@@ -99,7 +107,8 @@ def compile_one(args: tuple[list[str], pathlib.Path, pathlib.Path]) -> str:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("program", nargs="?")
-    ap.add_argument("--vm", action="store_true", help="build the register VM's REPL, not a program")
+    ap.add_argument("--vm", action="store_true",
+                    help="the register VM: its REPL, or with PROGRAM the program's image run by the VM (linked in, in flash)")
     ap.add_argument("--board", default="qemu-mps2")
     ap.add_argument("-o", "--out", default=None)
     ap.add_argument("--run", action="store_true")
@@ -108,24 +117,43 @@ def main() -> int:
                     help="build the collector's measurement of what moving objects would gain (docs/design/moving_gc.md)")
     ap.add_argument("--freertos", default=os.environ.get("FREERTOS_KERNEL_PATH"))
     ap.add_argument("--snakehead", default=str(ROOT / "_build" / "default" / "compiler" / "bin" / "main.exe"))
+    profiles.add_arguments(ap, "mcu")
     a = ap.parse_args()
+    vm_options = profiles.options(a)
     if not a.freertos:
         raise SystemExit("build.py: give FreeRTOS's kernel (FREERTOS_KERNEL_PATH or --freertos)")
     freertos = pathlib.Path(a.freertos).resolve()
-    if (a.program is None) != a.vm:
-        raise SystemExit("build.py: give a PROGRAM, or --vm")
+    if a.program is None and not a.vm:
+        raise SystemExit("build.py: give a PROGRAM, or --vm (and a PROGRAM for the VM to run)")
     out = pathlib.Path(a.out or f"build-mcu-{a.board}{'-vm' if a.vm else ''}").resolve()
     gen = out / "gen"
     objdir = out / "obj"
     gen.mkdir(parents=True, exist_ok=True)
     objdir.mkdir(parents=True, exist_ok=True)
 
+    vm_program = a.vm and a.program is not None
     if not a.vm:
         program = pathlib.Path(a.program).resolve()
         r = subprocess.run([a.snakehead, "cpp", str(program), "-o", str(gen)], capture_output=True, text=True)
         if r.returncode != 0:
             sys.stderr.write(r.stderr)
             return 1
+    elif vm_program:
+        # the program's image, as a constant the firmware links in (in flash): vm_main.cpp runs it
+        program = pathlib.Path(a.program).resolve()
+        image = gen / "program.shbc"
+        r = subprocess.run([a.snakehead, "vm", str(program), "-o", str(image)], capture_output=True, text=True)
+        if r.returncode != 0:
+            sys.stderr.write(r.stderr)
+            return 1
+        data = image.read_bytes()
+        rows = ",\n".join(", ".join(str(b) for b in data[i:i + 24]) for i in range(0, len(data), 24))
+        text = ("// SPDX-License-Identifier: MIT\n// the program's image (runtime/mcu/build.py --vm PROGRAM)\n#include <cstdint>\n"
+                f"extern \"C\" alignas(4) const std::uint8_t snakehead_vm_image[] = {{\n{rows}\n}};\n"
+                f"extern \"C\" const std::uint32_t snakehead_vm_image_size = {len(data)};\n")
+        src = gen / "program_image.cpp"
+        if not src.exists() or src.read_text() != text:
+            src.write_text(text)
 
     b = board_setup(a.board, freertos, a.arena, a.gc_measure)
     cflags: list[str] = b["cflags"]  # type: ignore[assignment]
@@ -137,11 +165,18 @@ def main() -> int:
     for src in rt:
         jobs.append((cxx + ["-Wno-psabi"], src, objdir / (src.stem + ".rt.o")))
     if a.vm:
+        vm_flags = cxx + [f"-I{RUNTIME / 'vm'}", "-Wno-psabi"] + profiles.defines(vm_options, board=True)
+        if vm_program:
+            vm_flags.append("-DSNAKEHEAD_VM_PROGRAM")
+            jobs.append((cxx, gen / "program_image.cpp", objdir / "program_image.gen.o"))
         for src in (RUNTIME / "vm" / "vm.cpp", HERE / "vm_main.cpp"):
-            jobs.append((cxx + [f"-I{RUNTIME / 'vm'}", "-Wno-psabi"], src, objdir / (src.stem + ".vm.o")))
+            jobs.append((vm_flags, src, objdir / (src.stem + ".vm.o")))
     for src in sorted(gen.glob("*.cpp")) if not a.vm else []:
         extra = ["-Dmain=snakehead_program_main"] if src.name.endswith("_main.cpp") else []
         jobs.append((cxx + extra, src, objdir / (src.stem + ".gen.o")))
+    # (each object named by its command too: other flags, such as another profile, rebuild it)
+    jobs = [(cmd, src, obj.with_name(f"{obj.stem}-{hashlib.sha1(' '.join(cmd).encode()).hexdigest()[:8]}{obj.suffix}"))
+            for cmd, src, obj in jobs]
     with concurrent.futures.ThreadPoolExecutor(os.cpu_count()) as ex:
         errors = [e for e in ex.map(compile_one, jobs) if e]
     if errors:
@@ -155,6 +190,8 @@ def main() -> int:
         sys.stderr.write(r.stderr)
         return 1
     print(exe)
+    if a.vm:
+        print(f"vm: {a.profile} ({profiles.describe(vm_options)})", file=sys.stderr)
     if a.board == "qemu-mps2":
         size = shutil.which("arm-none-eabi-size")
         if size:

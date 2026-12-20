@@ -19,6 +19,10 @@ extern "C" {
    returns. At the program's end its exit status goes to snakehead_board_exit. */
 void snakehead_freertos_main(uint32_t stack_words);
 
+/* time.sleep(): the program's task waits this long (to the tick; under a tick, the board's
+   clock is polled) */
+void snakehead_os_sleep_micros(uint64_t micros);
+
 /* -- the board's --------------------------------------------------------------- */
 
 /* The RAM the collector scans conservatively, each range given to add(lo, hi): the

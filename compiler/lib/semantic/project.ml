@@ -191,10 +191,16 @@ type t = {
           the one for every other system; an entry is an absolute path or a name the system's
           loader finds (ffi_library_path) *)
   cffi_modules : string list;  (** snakehead.ffi's build files, absolute: cffi_modules(...) *)
+  vm_profile : string option;
+      (** the register VM's options by profile: build(vm_profile="desktop" | "mcu" | "mcu-fast")
+          (runtime/vm/profiles.py; shvm's default is desktop) *)
+  vm_options : string list;
+      (** the VM's options over the profile's: build(vm_options=["quicken=off", ...]), each
+          NAME=VALUE of runtime/vm/profiles.py (image, quicken, caches, hot_sram, dispatch) *)
 }
 
 let empty = { pfile = None; entry = None; runner = None; source_path = false; main = None; sources = []; stubs = []; paths = Stdmods.search_dirs (); modules = false;
-          include_dirs = []; defines = []; libraries = []; release = false; bigint = true; notices = []; ffi_libraries = []; cffi_modules = [] }
+          include_dirs = []; defines = []; libraries = []; release = false; bigint = true; notices = []; ffi_libraries = []; cffi_modules = []; vm_profile = None; vm_options = [] }
 
 let read path : t =
   let dir = Filename.dirname path in
@@ -216,6 +222,22 @@ let read path : t =
             | "modules" -> p := { !p with modules = bool_ loc "modules" v }
             | "release" -> p := { !p with release = bool_ loc "release" v }
             | "bigint" -> p := { !p with bigint = bool_ loc "bigint" v }
+            | "vm_profile" ->
+              let prof = str loc "vm_profile" v in
+              if not (List.mem prof [ "desktop"; "mcu"; "mcu-fast" ]) then
+                error loc "vm_profile= takes \"desktop\", \"mcu\" or \"mcu-fast\", not %S" prof;
+              p := { !p with vm_profile = Some prof }
+            | "vm_options" ->
+              let os = strs loc "vm_options" v in
+              let known = [ ("image", [ "ram"; "flash" ]); ("quicken", [ "on"; "off" ]); ("caches", [ "on"; "off" ]);
+                            ("hot_sram", [ "on"; "off" ]); ("dispatch", [ "goto"; "switch" ]) ] in
+              List.iter (fun o ->
+                  match String.index_opt o '=' with
+                  | Some k when (match List.assoc_opt (String.sub o 0 k) known with
+                      | Some vs -> List.mem (String.sub o (k + 1) (String.length o - k - 1)) vs
+                      | None -> false) -> ()
+                  | _ -> error loc "vm_options= takes NAME=VALUE: image=ram|flash, quicken=on|off, caches=on|off, hot_sram=on|off, dispatch=goto|switch; not %S" o) os;
+              p := { !p with vm_options = os }
             | "include_dirs" -> p := { !p with include_dirs = List.map (resolve dir) (strs loc "include_dirs" v) }
             | "defines" ->
               let ds = strs loc "defines" v in

@@ -8,16 +8,33 @@
 
 let runtime_root ?runtime () = Filename.dirname (Driver.Build.find_runtime ?runtime ())
 
-(* shvm: SNAKEHEAD_SHVM, or built from the runtime (runtime/vm/build.py) into build/vm. *)
-let shvm ?runtime () =
+(* The VM's options the project file asks for (build(vm_profile=..., vm_options=[...])), as
+   runtime/vm/build.py takes them. *)
+let vm_option_args (project : Semantic.Project.t) =
+  (match project.vm_profile with Some p -> [ "--profile"; p ] | None -> [])
+  @ List.concat_map (fun o ->
+      match String.index_opt o '=' with
+      | Some k -> [ "--" ^ String.map (fun c -> if c = '_' then '-' else c) (String.sub o 0 k);
+                    String.sub o (k + 1) (String.length o - k - 1) ]
+      | None -> []) project.vm_options
+
+(* shvm: SNAKEHEAD_SHVM, or built from the runtime (runtime/vm/build.py) into build/vm (with
+   the project's VM options, build/vm-PROFILE...). *)
+let shvm ?runtime ?(project = Semantic.Project.empty) () =
   match Sys.getenv_opt "SNAKEHEAD_SHVM" with
   | Some p -> p
   | None ->
     let root = runtime_root ?runtime () in
     let script = Filename.concat root "runtime/vm/build.py" in
-    let out = Filename.concat root "build/vm" in
+    let opts = vm_option_args project in
+    let out = Filename.concat root (match opts with
+        | [] -> "build/vm"
+        | _ ->
+          (* build/vm-PROFILE-NAME-VALUE... *)
+          "build/vm-" ^ String.concat "-" ((match project.vm_profile with Some p -> p | None -> "desktop")
+                                           :: List.map (String.map (fun c -> if c = '=' || c = '_' then '-' else c)) project.vm_options)) in
     let python = match Sys.getenv_opt "PYTHON" with Some p -> p | None -> "python3" in
-    let cmd = Filename.quote_command python [ script; "-o"; out ] in
+    let cmd = Filename.quote_command python ([ script; "-o"; out ] @ opts) in
     let ic = Unix.open_process_in cmd in
     let path = try String.trim (input_line ic) with End_of_file -> "" in
     (match Unix.close_process_in ic with
@@ -66,7 +83,8 @@ let shvm_with_host ?runtime ?entry ~(project : Semantic.Project.t) ~(program : H
              @ List.concat_map (fun d -> [ "--define"; d ]) project.defines
              @ (match entry with Some e -> [ "--host-source"; e ] | None -> [])
              @ (match project.main with Some m -> [ "--host-main"; absolute m ] | None -> [])
-             @ (if modules then [ "--modules" ] else []) in
+             @ (if modules then [ "--modules" ] else [])
+             @ vm_option_args project in
   let ic = Unix.open_process_in (Filename.quote_command python args) in
   let path = try String.trim (input_line ic) with End_of_file -> "" in
   (match Unix.close_process_in ic with
@@ -103,7 +121,7 @@ let vm ~project ?runtime ~out ~run ~args file =
     end
     else begin
       let exe = match glue with
-        | None -> shvm ?runtime ()
+        | None -> shvm ?runtime ~project ()
         | Some ((_, modules), program) ->
           shvm_with_host ?runtime ?entry ~project ~program ~glue:(absolute glue_file) ~modules (Filename.remove_extension out ^ ".shvm") in
       (* (the host's driver runs the image linked into it: no image argument) *)
@@ -171,7 +189,7 @@ let repl ~project ?runtime ~device ~dynamic () =
   let file = Filename.concat dir "repl.py" in
   (* dynamic code (docs/design/microcontroller.md, 9.8) unless --typed *)
   if dynamic then Semantic.Dynamic.forced := [ file ];
-  let cmd = match device with Some d -> "exec " ^ d | None -> Filename.quote_command (shvm ?runtime ()) [ "--repl" ] in
+  let cmd = match device with Some d -> "exec " ^ d | None -> Filename.quote_command (shvm ?runtime ~project ()) [ "--repl" ] in
   let dev_out, dev_in = Unix.open_process cmd in
   set_binary_mode_out dev_in true;
   (* the lines so far: the definitions (def, class, import), then the statements, so that a

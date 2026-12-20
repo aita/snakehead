@@ -1882,6 +1882,181 @@ Word dyn_unpack(Word v, std::string_view count);
 
 // v.name(args...): spec is the method's name, then "/" and the keyword arguments' names when
 // there are any (their values last in args)
+// What an instruction that reads a name learnt of the last class it met: the field (FieldEntry)
+// or the method and how to call it (MethodEntry, direct_flags). A table of them by instruction
+// and class where the VM keeps caches (SNAKEHEAD_VM_CACHES), or one of a quickened
+// instruction's own (QSlot, SNAKEHEAD_VM_QUICKEN); else none, and the name is looked up each
+// time.
+template <class E>
+[[gnu::noinline]] E* entry_at([[maybe_unused]] const std::uint32_t* at, [[maybe_unused]] const VClass* c)
+{
+#if SNAKEHEAD_VM_CACHES
+    struct Keyed {
+        const std::uint32_t* at;
+        E e;
+    };
+    static Keyed table[256];
+    Keyed& k = table[(reinterpret_cast<std::uintptr_t>(at) / sizeof(std::uint32_t) ^ reinterpret_cast<std::uintptr_t>(c) / 8) % 256];
+    if (k.at != at) {
+        k.at = at;
+        k.e = E{};
+    }
+    return &k.e;
+#else
+    return nullptr;
+#endif
+}
+
+// o.name and o.name = v of a script class's field from dynamic code, done in the loop (a field
+// of type Any stored as it is); false for the general path (dyn_getattr, dyn_setattr). The
+// field is found through e (null: by name).
+SNAKEHEAD_VM_HOT bool dyn_attr_fast(DOp op, Word* x, std::string_view name, FieldEntry* e, Word* out)
+{
+    const VClass* c = script_class(x[0]);
+    if (c == nullptr)
+        return false;
+    int i;
+    if (e != nullptr && e->c == c) {
+        i = e->i;
+    } else {
+        i = field_of(c, name);
+        if (e != nullptr)
+            *e = FieldEntry{c, i};
+    }
+    if (i < 0 || c->image == nullptr || static_cast<std::size_t>(i) >= c->field_types.size())
+        return false;
+    const std::uint32_t t = c->field_types[static_cast<std::size_t>(i)];
+    if (op == DOp::GetAttr) {
+        *out = box_as(fields_of(x[0].p)[i], c->image, t);
+        return true;
+    }
+    if (c->image->types[t].tag != T_ANY)
+        return false;
+    fields_of(x[0].p)[i] = x[1];
+    out->u = 0;
+    return true;
+}
+
+// x[i] of a list or a tuple by an int of 48 bits within its bounds, done in the loop; false
+// for the general path (dyn_getitem: a negative index past the start, a big int, an error)
+SNAKEHEAD_VM_HOT bool dyn_item_fast(const Word* x, Word* out)
+{
+    if (any_kind(x[0]) != A_OBJ || !anyw::is_int48(x[1]))
+        return false;
+    Object* o = x[0].p;
+    std::int64_t i = static_cast<std::int64_t>(x[1].u << 16) >> 16;
+    if (o->type == &ListObject<Word>::gc_type) {   // (a list of Anys, the common case)
+        const auto& items = static_cast<ListObject<Word>*>(o)->items;
+        const auto n = static_cast<std::int64_t>(items.size());
+        if (i < 0)
+            i += n;
+        if (i < 0 || i >= n)
+            return false;
+        *out = items[static_cast<std::size_t>(i)];
+        return true;
+    }
+    if (is_list_object(o)) {
+        const std::int64_t n = list_size(o);
+        if (i < 0)
+            i += n;
+        if (i < 0 || i >= n)
+            return false;
+        *out = any_of_element(o, i);
+        return true;
+    }
+    if (is_tuple_w(x[0])) {
+        const std::int64_t n = tuple_size(o);
+        if (i < 0)
+            i += n;
+        if (i < 0 || i >= n)
+            return false;
+        *out = fields_of(o)[i];
+        return true;
+    }
+    return false;
+}
+
+// What a dynamic call in the loop needs of its callee: whether it can be called so with n
+// arguments (D_DIRECT: each from `skip` on of a typed parameter, passed by position), whether
+// an argument is converted (D_CONVERT: a parameter not of type Any) and whether the result is
+// boxed (D_BOX: a return type not Any)
+enum : std::uint8_t { D_DIRECT = 1, D_CONVERT = 2, D_BOX = 4 };
+std::uint8_t direct_flags(const Func* f, std::uint32_t n, std::uint32_t skip)
+{
+    if (n != f->nparams || f->ptypes.size() < n)
+        return 0;
+    std::uint8_t flags = D_DIRECT;
+    for (std::uint32_t i = skip; i < n; i++) {
+        if (f->ptypes[i] == 0 || (i < f->params.size() && f->params[i].kind > 1))
+            return 0;
+        if (f->image->types[f->ptypes[i] - 1].tag != T_ANY)
+            flags |= D_CONVERT;
+    }
+    if (f->rtype != 0 && f->image->types[f->rtype - 1].tag != T_ANY)
+        flags |= D_BOX;
+    return flags;
+}
+
+// A dynamic call the dispatch loop makes itself, pushing the callee's frame as a typed call
+// does (docs/design/microcontroller.md, 9.8, "Calls in the loop"): a method of a script class's
+// object, or a function value with no captures and no self, called with every argument by
+// position and each parameter typed. The callee, or null for the general path (dyn_exec), and
+// its direct_flags in *flags; *skip the arguments passed as they are (a method's self), and
+// *fn_value whether x[0] is the function (its arguments then from x[1]). A method is found, and
+// its flags worked out, through e (null: each time).
+SNAKEHEAD_VM_HOT const Func* dyn_direct(DOp op, const Word* x, std::uint32_t n, const Image* im, std::uint32_t w,
+                                        MethodEntry* e, std::uint32_t* skip, bool* fn_value, std::uint8_t* flags)
+{
+    if (op == DOp::CallMethod) {
+        const VClass* c = script_class(x[0]);
+        if (c == nullptr)
+            return nullptr;
+        *skip = 1;
+        *fn_value = false;
+        if (e != nullptr && e->c == c) {
+            *flags = e->flags;
+            return e->f;
+        }
+        const std::string_view name = const_name(im, w >> 8);
+        const Func* f = name.find('/') == std::string_view::npos ? find_method(c, name) : nullptr;   // (keywords: bound by name)
+        std::uint8_t fl = f != nullptr ? direct_flags(f, n, 1) : 0;
+        if ((fl & D_DIRECT) == 0)
+            f = nullptr;
+        if (e != nullptr)
+            *e = MethodEntry{c, f, fl};
+        *flags = fl;
+        return f;
+    }
+    if ((w >> 8) != 0 || any_kind(x[0]) != A_OBJ || x[0].p->type != &fn_class_gctype())   // (keywords: bound by name)
+        return nullptr;
+    const auto* o = static_cast<const FnObj*>(x[0].p);
+    if (o->ncap != 0 || o->self_ != nullptr)
+        return nullptr;
+    *skip = 0;
+    *fn_value = true;
+    *flags = direct_flags(o->fn, n - 1, 0);
+    return (*flags & D_DIRECT) != 0 ? o->fn : nullptr;
+}
+
+// Quickening (SNAKEHEAD_VM_QUICKEN, an image in RAM): a DYN that reads a name (a method call,
+// an attribute) rewritten in place, at its first run, into a QDYN whose word is a slot of its
+// image's own, with its operation and what it learnt; null for the others.
+inline bool quickens(DOp op) { return op == DOp::CallMethod || op == DOp::GetAttr || op == DOp::SetAttr; }
+[[gnu::noinline]] QSlot* quicken([[maybe_unused]] Image* im, [[maybe_unused]] const std::uint32_t* at, [[maybe_unused]] std::uint32_t w)
+{
+#if SNAKEHEAD_VM_QUICKEN
+    auto* q = new QSlot{w, {}, {}};
+    const auto slot = static_cast<std::uint32_t>(im->qslots.size());
+    im->qslots.push_back(q);
+    auto* code = const_cast<std::uint32_t*>(at);   // (in RAM: SNAKEHEAD_VM_IMAGE_RAM)
+    code[1] = slot;
+    code[0] = (code[0] & ~0xffu) | QDYN;
+    return q;
+#else
+    return nullptr;
+#endif
+}
+
 Word dyn_callmethod(Word* args, std::uint32_t n, std::string_view spec)
 {
     std::string_view name = spec, kwtext;

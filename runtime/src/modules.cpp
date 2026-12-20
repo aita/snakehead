@@ -199,10 +199,19 @@ Int time_ns()
     return static_cast<std::int64_t>(std::chrono::duration_cast<std::chrono::nanoseconds>(clock::now().time_since_epoch()).count());
 }
 
+#if defined(SNAKEHEAD_MCU)
+extern "C" void snakehead_os_sleep_micros(std::uint64_t micros);   // the OS's (runtime/mcu/freertos)
+#endif
+
 void sleep_seconds(double seconds)
 {
     // a length already checked (sleep): its nanoseconds fit a 64-bit int
+#if defined(SNAKEHEAD_MCU)
+    // (a microcontroller's C library has no sleep: the task waits on the OS's clock)
+    snakehead_os_sleep_micros(static_cast<std::uint64_t>(seconds * 1e6));
+#else
     std::this_thread::sleep_for(std::chrono::nanoseconds(static_cast<std::int64_t>(seconds * 1e9)));
+#endif
 }
 
 }  // namespace snakehead::time

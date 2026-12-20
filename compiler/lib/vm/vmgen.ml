@@ -29,7 +29,7 @@ let ops =
      "RAISE"; "RERAISE"; "NEWEXC"; "EXCSTR"; "F2I"; "PARSEI"; "PARSEF"; "ABSI"; "ABSF"; "ISINST"; "ECHO"; "CHECK"; "NOTNONE";
      "GEN"; "YIELD"; "RESUME"; "FUNC"; "BIND"; "BINDV"; "CALLF";
      "JFEQI"; "JFNEI"; "JFLTI"; "JFLEI"; "JFGTI"; "JFGEI"; "JFEQF"; "JFNEF"; "JFLTF"; "JFLEF"; "JFGTF"; "JFGEF";
-     "FORLT"; "FORGT"; "BOX"; "ANYIS"; "UNBOX"; "DYN"; "DYNTO"; "ORD"; "LFIND"; "SETFS"; "GETFC"; "CALLM"; "HALT" |]
+     "FORLT"; "FORGT"; "BOX"; "ANYIS"; "UNBOX"; "DYN"; "DYNTO"; "ORD"; "LFIND"; "SETFS"; "GETFC"; "CALLM"; "DYN2"; "QDYN"; "HALT" |]
 
 let op_table = Hashtbl.create 128
 let () = Array.iteri (fun i n -> Hashtbl.replace op_table n i) ops
@@ -54,7 +54,7 @@ let intern t key item =
 
 let items t = List.rev t.items
 
-type const = KInt of int64 | KFloat of float | KStr of string
+type const = KInt of int64 | KFloat of float | KStr of string | KRaw of int64  (* KRaw: a word's bits (an Any's) *)
 
 type tdesc = DInt | DFloat | DBool | DNone | DStr | DList of int | DDict of int * int | DClass of int | DOpt of int
            | DTuple of int list | DExc | DGen | DFn | DAny | DTupleOf of int
@@ -89,7 +89,8 @@ let const_index k =
   let key = match k with
     | KInt n -> "i" ^ Int64.to_string n
     | KFloat f -> "f" ^ Int64.to_string (Int64.bits_of_float f)
-    | KStr s -> "s" ^ s in
+    | KStr s -> "s" ^ s
+    | KRaw n -> "r" ^ Int64.to_string n in
   intern !img.consts key (fun () -> k)
 
 (* -- names ----------------------------------------------------------------------------- *)
@@ -119,6 +120,12 @@ let fn_link (f : func) = if is_closure f then Printf.sprintf "%s@%d:%d" (func_li
 
 (* The dynamic operations (Hir.Dyn), numbered as snakehead::dyn::Op *)
 let dyn_ops = Semantic.Dynamic.ops
+
+(* The dynamic operations of two operands that DYN2 does (none that pushes a frame on its
+   operands' window: a call) *)
+let dyn2_ops =
+  [ "add"; "sub"; "mul"; "matmul"; "truediv"; "floordiv"; "mod"; "pow"; "lshift"; "rshift"; "and"; "or"; "xor";
+    "eq"; "ne"; "lt"; "le"; "gt"; "ge"; "contains"; "notcontains"; "is"; "isnot"; "getitem"; "setattr"; "iadd" ]
 
 (* The natives runtime/vm/vm.cpp has (its native_table; tests/vm_test.py checks the two lists
    are the same): a call of another is refused here, not when the image is loaded. *)
@@ -885,6 +892,18 @@ let rec expr fc (x : expr) : int =
     t
 
 (* An expression's value into register d. *)
+(* A literal's Any word (the VM's NaN-boxing, docs/design/microcontroller.md 9.7): an int of 48
+   bits, a float, a bool; None for others. *)
+and boxed_literal (x : expr) =
+  match (base_ty x.ty, x.e) with
+  | TInt, Int n when Int64.compare n (Int64.neg (Int64.shift_left 1L 47)) >= 0 && Int64.compare n (Int64.sub (Int64.shift_left 1L 47) 1L) <= 0 ->
+    Some (Int64.logor (Int64.shift_left 0xFFFFL 48) (Int64.logand n (Int64.sub (Int64.shift_left 1L 48) 1L)))
+  | TFloat, Float (f, _) ->
+    let bits = if Float.is_nan f then 0x7ff8000000000000L else Int64.bits_of_float f in
+    Some (Int64.add bits (Int64.shift_left 1L 49))
+  | TBool, Bool b -> Some (if b then 7L else 6L)
+  | _ -> None
+
 and into fc (x : expr) d =
   let loc = x.loc in
   let saved = fc.top in
@@ -1931,6 +1950,12 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
     | _ -> into fc (Semantic.Builtin_facts.call (DynTo ty) ty loc [ call ]) d)
   | AnyBox -> (
     let x = arg 0 in
+    match (base_ty x.ty, x.e) with
+    | _, _ when enum_of x.ty <> None -> let r = expr fc x in abc fc "BOX" d r 0; word fc (type_index loc x.ty)
+    | (TInt | TFloat | TBool), (Int _ | Float _ | Bool _) when boxed_literal x <> None ->
+      (* a literal: its Any word made here, a constant (no BOX each time it is met) *)
+      abx fc "LOADK" d (const_index (KRaw (Option.get (boxed_literal x))))
+    | _ ->
     match base_ty x.ty with
     | _ when enum_of x.ty <> None -> let r = expr fc x in abc fc "BOX" d r 0; word fc (type_index loc x.ty)
     | TInt | TFloat | TBool | TTuple _ | TTupleOf _ -> let r = expr fc x in abc fc "BOX" d r 0; word fc (type_index loc x.ty)
@@ -1958,8 +1983,15 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
       | None -> (op, None) in
     let id = match List.assoc_opt name dyn_ops with Some id -> id | None -> unsupported loc "the dynamic operation %s in the VM" name in
     let k = match rest with Some s -> 1 + const_index (KStr s) | None -> 0 in
-    let base = window fc loc args order in
-    abc fc "DYN" d base (List.length args);
+    (match args with
+     | [ x; y ] when List.mem name dyn2_ops && full_order 2 order = [ 0; 1 ] ->
+       (* two operands read where they are (a variable's register), as a typed operation's *)
+       let rx = expr fc x in
+       let ry = expr fc y in
+       abc fc "DYN2" d rx ry
+     | _ ->
+       let base = window fc loc args order in
+       abc fc "DYN" d base (List.length args));
     word fc (id lor (k lsl 8))
   | DynTo t ->
     let r = expr fc (arg 0) in
@@ -3860,13 +3892,14 @@ let write_image ~entry =
   let im = !img in
   let b = Buffer.create 4096 in
   u32 b 0x43424853;
-  u16 b 17;
+  u16 b 18;
   u16 b 0;
   let consts = items im.consts in
   u32 b (List.length consts);
   List.iter (function
       | KInt n -> Buffer.add_uint8 b 0; Buffer.add_int64_le b n
       | KFloat f -> Buffer.add_uint8 b 1; Buffer.add_int64_le b (Int64.bits_of_float f)
+      | KRaw n -> Buffer.add_uint8 b 1; Buffer.add_int64_le b n
       | KStr s -> Buffer.add_uint8 b 2; str b s) consts;
   let types = items im.types in
   u32 b (List.length types);
