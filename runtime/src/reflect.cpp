@@ -736,6 +736,8 @@ list<FieldInfo*> fields_list(const Descriptor* d)
         fi->name = shaded(str(name_of(f.table, *f.m)));
         fi->kind = kind_of(f.m->type);
         fi->optional = f.m->type->optional;
+        if (const snakehead::Kind k = f.m->type->kind; k == snakehead::Kind::Class || k == snakehead::Kind::Value || k == snakehead::Kind::Enum)
+            fi->cls = f.m->type->cls;
         fi->metadata = shaded(metadata_of(f.table, *f.m));
         fi->table = f.table;
         fi->member = f.m;

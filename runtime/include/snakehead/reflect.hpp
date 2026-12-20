@@ -202,6 +202,7 @@ struct FieldInfo final : Object {
     Kind kind = Kind::NONE;
     bool optional = false;
     dict<str, Any> metadata;
+    const Descriptor* cls = nullptr;   // the class of a Class, Value or Enum field (a type object), else None
     // not read by script code: where its tags are
     const TypeTable* table = nullptr;
     const Member* member = nullptr;

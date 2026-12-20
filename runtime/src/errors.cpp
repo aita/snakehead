@@ -623,6 +623,8 @@ void any_repr_into(std::string& out, const Any& a, int depth)
         if (!first && items.size().value() == 1)
             out += ",";
         out += ')';
+    } else if (a.kind() == Kind::Type) {
+        out += type_repr(a.type_value()).view();   // <class 'm.C'>
     } else if (a.object() != nullptr && is_instance(a.object(), &BaseException::descriptor)) {
         exception_repr_into(out, static_cast<const BaseException*>(a.object()));
     } else if (dyn_repr_hook != nullptr && dyn_repr_hook(out, a)) {

@@ -523,7 +523,7 @@ struct Bag : snakehead::Object {
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Winvalid-offsetof"
 #endif
-inline constexpr snakehead::FieldType Bag_types_[] = {{snakehead::Kind::List, 0, false, 4, nullptr, nullptr},
+inline constexpr snakehead::FieldType Bag_types_[] = {{snakehead::Kind::List, 0, false, 4, snakehead::reflect::container_descriptor<snakehead::list<snakehead::Int>>(), nullptr},
                                                       {snakehead::Kind::Str, 0, false, 0, nullptr, nullptr},
                                                       {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr}};
 inline constexpr snakehead::Member Bag_members_[] = {{33, snakehead::MemberKind::Field, 1039, &Bag_types_[0], static_cast<std::uint32_t>(offsetof(Bag, items) - snakehead::object_offset_of<Bag>), 0, 0, 0, 0, nullptr},

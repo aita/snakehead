@@ -1,0 +1,10 @@
+Rect.area: noraise; noalloc
+Rect.label: noraise; may allocate: line 17 allocates a str
+Square.__init__: noraise; noalloc
+Square.label: noraise; may allocate: line 26 allocates a str
+Counter.__init__: noraise; may allocate: line 31 allocates a list
+Counter.total: noraise; may allocate: line 35 makes an int that has no range (`sum(self.items)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+Counter.first: may raise IndexError; noalloc
+Counter.last: may raise IndexError; noalloc
+$init: may raise IndexError; may allocate: line 46 allocates a Rect object (it escapes: stored in a literal at line 46)
+$start: may raise IndexError; may allocate: line 46 calls $init, which allocates a Rect object (it escapes: stored in a literal at line 46) (line 46)

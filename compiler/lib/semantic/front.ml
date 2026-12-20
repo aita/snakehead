@@ -1270,6 +1270,15 @@ let reach st (root : unit_) =
     | None -> Hashtbl.fold (fun k _ acc -> if is_private_in root k then acc else k :: acc) root.defs []
   in
   List.iter (visit root) roots;
+  (* reflect.find_type (reflection's step 4) reads any module's names by name: every definition
+     of every module is reached (compiled), as each is an attribute of its module in CPython *)
+  let is_find (e : A.expr) = match e.desc with A.Attribute (_, "find_type") | A.Name "find_type" -> true | _ -> false in
+  let rec uses (s : A.stmt) =
+    List.exists (W.exists_expr is_find) (W.stmt_exprs s)
+    || List.exists (List.exists uses) (W.blocks s)
+    || (match s.s with A.FunctionDef f -> List.exists uses f.body | A.ClassDef c -> List.exists uses c.cbody | _ -> false) in
+  let finds_types = List.exists (fun (u : unit_) -> List.exists uses u.ast.body) st.order in
+  if finds_types then List.iter (fun (u : unit_) -> Hashtbl.iter (fun k _ -> visit u k) u.defs) st.order;
   (* each module's top: its initialisation runs it all (its variables, its statements), as
      CPython does *)
   List.iter (fun (u : unit_) ->

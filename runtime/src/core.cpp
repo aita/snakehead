@@ -66,6 +66,7 @@ const Descriptor list_type = builtin_type("list", Kind::List);
 const Descriptor dict_type = builtin_type("dict", Kind::Dict);
 const Descriptor set_type = builtin_type("set", Kind::Set);
 const Descriptor tuple_type = builtin_type("tuple", Kind::Tuple);
+const Descriptor type_type = builtin_type("type", Kind::Type);
 
 void detail::descriptor_without_display(const Descriptor* d)
 {

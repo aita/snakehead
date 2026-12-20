@@ -118,12 +118,43 @@ let class_decls ~(cpp_name : meth -> string) ~(default_of : param -> string opti
     let fdecl, fref = array "fields" "Field" fields in
     let mdecl, mref = array "methods" "Method" (List.mapi method_entry methods) in
     let adecl, aref = array "attrs" "Field" attrs in
+    (* its constructor (a call of the class as a value): __init__'s parameters, converted as a
+       method's arguments are, and the object made (in two phases where the class is) *)
+    let cparams = Semantic.Decl.ctor_params c in
+    let init_name = pre ^ "_init_" in
+    let init_decl = if cparams = [] then [] else
+        [ Printf.sprintf "inline const snakehead::dyn::Param %s[] = {%s};" init_name
+            (String.concat ", " (List.map (fun (p : param) ->
+                 Printf.sprintf "{%s, %d, %b}" (c_string p.pname)
+                   (match p.pkind with PosOnly -> 1 | KwOnly -> 2 | _ -> 0) (p.pdefault <> None)) cparams)) ] in
+    let cargs = List.mapi (fun i (p : param) ->
+        let a = Printf.sprintf "a[%d]" i in
+        if p.pkind = VarArgs then None
+        else match to_text p.pty a with
+          | None -> None
+          | Some x ->
+            match p.pdefault with
+            | None -> Some x
+            | Some _ -> (
+              match default_of p with
+              | Some d -> Some (Printf.sprintf "(snakehead::dyn::missing(%s) ? %s(%s) : %s)" a (cty p.pty) d x)
+              | None -> None)) cparams in
+    let makes = not c.value && not c.cbuiltin && c.chost = None && c.tparams = [] && not (List.mem None cargs) in
+    let make =
+      if not makes then "nullptr"
+      else
+        let xs = String.concat ", " (List.filter_map Fun.id cargs) in
+        let made =
+          if init_two_phase c then Printf.sprintf "snakehead::init(snakehead::make<%s>()%s)" cn (if xs = "" then "" else ", " ^ xs)
+          else Printf.sprintf "snakehead::make<%s>(%s)" cn xs in
+        Printf.sprintf "[]([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(%s)); }" made in
     let extras = if carries_extras c then Printf.sprintf "[](snakehead::Object* o) -> snakehead::Any* { return &%s->%s; }" cast extras_member else "nullptr" in
     let lines =
       [ Printf.sprintf "// the names of class %s for dynamic code (snakehead::dyn::ClassTable)" c.cname ]
-      @ fdecl @ param_tables @ mdecl @ adecl
-      @ [ Printf.sprintf "inline const snakehead::dyn::ClassTable %s_{&%s::descriptor, %s, %d, %s, %d, %s, %d, %s};"
-            pre cn fref (List.length fields) mref (List.length methods) aref (List.length attrs) extras;
+      @ fdecl @ param_tables @ mdecl @ adecl @ init_decl
+      @ [ Printf.sprintf "inline const snakehead::dyn::ClassTable %s_{&%s::descriptor, %s, %d, %s, %d, %s, %d, %s, %s, %d, %s};"
+            pre cn fref (List.length fields) mref (List.length methods) aref (List.length attrs) extras
+            (if cparams = [] then "nullptr" else init_name) (List.length cparams) make;
           Printf.sprintf "inline const bool %s_registered_ = snakehead::dyn::register_class(&%s_);" pre pre ] in
     [ String.concat "\n" lines ]
   end

@@ -143,6 +143,12 @@ struct ClassTable {
     const Field* attrs;
     std::uint16_t nattrs;
     Any* (*extras)(Object* self);   // the attributes set after __init__ (None, or a dict); null: none
+    // its constructor, for a call of the class as a value (t(args) of a type object): __init__'s
+    // parameters after self, and the function that converts the arguments bound to them and
+    // makes the object; a null make: one dynamic code cannot make yet
+    const Param* init_params = nullptr;
+    std::uint16_t ninit = 0;
+    Any (*make)(const Any* args) = nullptr;
 };
 
 // Files a class's table (the value is for a static initialiser).

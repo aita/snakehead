@@ -45,7 +45,7 @@ print(b.xs)
 d = reflect.get_dict(b, "names", str, float)
 d["a"] = 1.5
 print(b.names)
-a = reflect.get_list(b, "anys", Any)
+a: list[Any] = reflect.get_list(b, "anys", Any)
 a.append("s")
 print(len(b.anys))
 ps = reflect.get_list(b, "points", Point)
