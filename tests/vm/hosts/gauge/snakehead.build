@@ -1,0 +1,2 @@
+"""The gauge test (tests/vm_test.py): a program against a header host with classes."""
+stubgen_files("gauge.snkstub")
