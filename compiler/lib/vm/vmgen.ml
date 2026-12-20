@@ -115,11 +115,18 @@ let natives_known =
     "str.find"; "str.isalpha"; "str.isdigit"; "str.islower"; "str.isspace"; "str.isupper"; "str.join";
     "str.ljust"; "str.lower"; "str.lstrip"; "str.replace"; "str.rjust"; "str.rstrip"; "str.split";
     "str.startswith"; "str.strip"; "str.title"; "str.upper"; "str.zfill"; "sum_f"; "sum_i";
-    "type.name"; "vm.collect"; "vm.live_bytes"
+    "type.name"; "vm.collect"; "vm.live_bytes"; "exc.setargs"; "exc.with_cause"; "exc.system_exit"; "exc.value";
+    "exc.repr"; "exc.cause"; "exc.context"; "exc.suppress_context"; "exc.enter"; "exc.leave"; "gen.check_sent"; "exc.handling"; "exc.reraise"; "exc.repr_or_none"; "exc.str_or_none"
   ]
 
 let classref (c : cls) = intern !img.classrefs (class_link c) (fun () -> class_link c)
 let funcref name = intern !img.funcrefs name (fun () -> name)
+
+(* A generic function's or method's instance for these type arguments: its link, the instance
+   compiled before the image is written (set below, where functions are compiled) *)
+let request_func : (A.loc -> func -> ty list -> string) ref = ref (fun _ _ _ -> assert false)
+let request_meth : (A.loc -> meth -> ty list -> string) ref = ref (fun _ _ _ -> assert false)
+let request_closure : (A.loc -> func -> string) ref = ref (fun _ _ -> assert false)
 let native name = intern !img.natives name (fun () -> name)
 
 let is_exception_class (c : cls) =
@@ -130,8 +137,22 @@ let is_exception_class (c : cls) =
 
 type kind = KI | KF | KR
 
+(* A generic function's (or method's) instance is compiled for its type arguments, as C++
+   instantiates a template: while its body is, each type parameter stands for its argument
+   (docs/design/microcontroller.md, 4.4). *)
+let tsubst : (string * ty) list ref = ref []
+
+(* t with the type parameters in it replaced (a class's own type arguments are left: the VM's
+   objects of a generic class are its generic's) *)
+let rec resolve (t : ty) =
+  match t with
+  | TVar n -> (match List.assoc_opt n !tsubst with Some u -> u | None -> t)
+  | TClass _ -> t
+  | t -> Semantic.Types.map_ty resolve t
+
 let rec base_ty (t : ty) =
   match t with
+  | TVar n when (match List.assoc_opt n !tsubst with Some (TVar _) | None -> false | Some _ -> true) -> base_ty (List.assoc n !tsubst)
   | TLiteral (b, _) -> base_ty b
   | TFixed f -> if fixed_is_float f then TFloat else TInt
   | TSet _ -> TAny   (* a set of dynamic code (runtime/vm/dynamic.inc), its elements Anys *)
@@ -179,6 +200,18 @@ let rec py_name (t : ty) =
   | TOptional t -> py_name t ^ " | NoneType"
   | t -> ty_name t
 
+(* A union (int | None, int | str) is held as an Any (docs/design/microcontroller.md, 4.4): one
+   word, each member boxed as dynamic code boxes it, so that None, an int and a float stay
+   apart without a tag of their own. Members an Any cannot tell apart from another (an enum's
+   int, a fixed-width int, a type variable) or holds converted (a tuple) are not yet. *)
+let union_member_ok (t : ty) =
+  match t with
+  | TInt | TFloat | TBool | TNone | TStr | TList _ | TDict _ | TAny -> true
+  | TClass c -> c.chost = None && not c.value
+  | _ -> false
+
+let union_ok (t : ty) = match t with TUnion ts -> List.for_all union_member_ok ts | _ -> false
+
 let rec type_index loc (t : ty) : int =
   let t = base_ty t in
   let d = match t with
@@ -199,6 +232,7 @@ let rec type_index loc (t : ty) : int =
     | TIter _ | TGen _ -> DGen
     | TFunc _ -> DFn
     | TAny -> DAny
+    | TUnion _ when union_ok t -> DAny
     | t -> unsupported loc "values of type %s in the VM" (ty_name t) in
   let key = match d with
     | DInt -> "i" | DFloat -> "f" | DBool -> "b" | DNone -> "n" | DStr -> "s" | DExc -> "e" | DGen -> "g" | DFn -> "F" | DAny -> "a"
@@ -248,7 +282,8 @@ let field_index loc (c : cls) name =
 let rec vtable_names (c : cls) : string list =
   let c = generic_of c in
   let up = match c.base with Some b when not b.cbuiltin -> vtable_names b | _ -> [] in
-  up @ List.filter_map (fun (m : meth) -> if List.mem m.mname up then None else Some m.mname) c.methods
+  (* (a generic method has none: each call names its instance) *)
+  up @ List.filter_map (fun (m : meth) -> if List.mem m.mname up || m.mast.type_params <> [] then None else Some m.mname) c.methods
 
 let vslot loc (m : meth) =
   let rec find i = function
@@ -276,6 +311,9 @@ type cleanup =
       (** a with's __exit__(None, None, None) on its manager (in that register); the code ranges
           it was copied to, which the with's handler leaves out (what that __exit__ raises is
           not given to it again) *)
+  | Handled of int
+      (** an except clause's body (or a finally run with an exception): the exception handled
+          before it (in that register) is the one being handled again (exc.leave) *)
 
 type fc = {
   mutable code : int array;
@@ -290,14 +328,14 @@ type fc = {
   mutable finallies : cleanup list;  (* the cleanups of the statements around, innermost first *)
   echo : bool;  (* the REPL's chunk: echo an expression statement's value *)
   mutable self_reg : int;  (* where self is: 0 in a method, after the captures in a closure *)
-  mutable caught : int list;  (* the registers of the exceptions the except clauses around handle, innermost first *)
+  mutable yields : ty;  (** a generator function's: what it yields (TNone otherwise) *)
   mutable rtypes : (int * ty) list;
       (** the registers that only ever hold one variable's values (given before the code), with
           its type: the collector traces them by it (docs/design/moving_gc.md, 4.5) *)
 }
 
 let new_fc ~echo = { code = Array.make 64 0; pc = 0; vars = Hashtbl.create 16; top = 0; maxreg = 0; lines = []; line = 0;
-                     handlers = []; loops = []; finallies = []; echo; self_reg = 0; caught = []; rtypes = [] }
+                     handlers = []; loops = []; finallies = []; echo; self_reg = 0; yields = TNone; rtypes = [] }
 
 let word fc w =
   if fc.pc >= Array.length fc.code then begin
@@ -500,10 +538,13 @@ and into fc (x : expr) d =
      List.iteri (fun i (v : var) -> abc fc "MOV" (base + i) (reg_of loc fc v) 0) f.captures;
      if f.captures_self <> None then abc fc "MOV" (base + caps - 1) fc.self_reg 0;
      abc fc "FUNC" d base caps;
-     word fc (funcref (fn_link f))
+     (* in a generic function's instance: the closure's instance for the same type arguments *)
+     word fc (funcref (if !tsubst = [] then fn_link f else !request_closure loc f))
    | FuncRef f ->
      if f.extern <> None then unsupported loc "a host function as a value in the VM";
      abc fc "FUNC" d 0 0; word fc (funcref (fn_link f))
+   | GenericRef (f, tys) when f.extern = None && f.captures = [] ->
+     abc fc "FUNC" d 0 0; word fc (funcref (!request_func loc f (List.map resolve tys)))
    | BoundMethod (o, m) ->
      let r = expr fc o in
      if m.mvirtual || !late_bind then (abc fc "BINDV" d r 0; word fc (vslot loc m))
@@ -529,6 +570,22 @@ and into fc (x : expr) d =
      word fc (const_index (KStr text))
    | NarrowedAs _ -> unsupported loc "a field narrowed by isinstance() read again in the VM"
    | Widen a | WidenUnion a | UnionCast a -> into fc a d
+   (* a union's member: boxed into it, read out of it (where the narrowing made sure of it), tested *)
+   | ToUnion (_, a) when union_ok x.ty -> let r = expr fc a in box_reg fc loc a.ty r d
+   | UnionGet (a, i) when union_ok a.ty -> (
+     let m = match a.ty with TUnion ts -> List.nth ts i | _ -> assert false in
+     match m with
+     | TInt | TFloat | TBool ->
+       let r = expr fc a in
+       abc fc "UNBOX" d r 2; word fc (type_index loc m); word fc 0
+     | TNone -> abc fc "LOADNIL" d 0 0
+     | _ -> into fc a d)
+   | IsInstance (a, i) when union_ok a.ty ->
+     let m = match a.ty with TUnion ts -> List.nth ts i | _ -> assert false in
+     let r = expr fc a in
+     (match m with
+      | TClass c -> abc fc "ANYIS" d r 1; word fc (classref c)
+      | _ -> abc fc "ANYIS" d r 0; word fc (type_index loc m))
    | Arith (o, a, b) -> arith fc loc x.ty o a b d
    | Neg a when fixed_width loc x.ty <> None -> fixed_call fc loc (Option.get (fixed_width loc x.ty)) 10 a None d
    | Neg a -> let r = expr fc a in abc fc (if kind_of x.ty = KF then "NEGF" else "NEGI") d r 0
@@ -778,19 +835,42 @@ and call fc loc ty callee args order d =
      | Method m when m.mvirtual || (!late_bind && not m.mcls.cbuiltin) -> abc fc "CALLV" base (List.length args) 0; word fc (vslot loc m)
      | _ -> abc fc "CALL" base (List.length args) 0; word fc (funcref (meth_link m)));
     if base <> d then abc fc "MOV" d base 0
-  | Ctor (c, _) -> ctor fc loc c args order d
+  | Generic (f, tys) ->
+    if f.extern <> None then unsupported loc "a host function in the VM";
+    let link = !request_func loc f (List.map resolve tys) in
+    let base = window fc loc args order in
+    abc fc "CALL" base (List.length args) 0;
+    word fc (funcref link);
+    if base <> d then abc fc "MOV" d base 0
+  | GenericMethod (m, tys) ->
+    if m.mvirtual || !late_bind then unsupported loc "a generic method that a subclass overrides in the VM";
+    let link = !request_meth loc m (List.map resolve tys) in
+    let base = window fc loc args order in
+    abc fc "CALL" base (List.length args) 0;
+    word fc (funcref link);
+    if base <> d then abc fc "MOV" d base 0
+  | Ctor ({ ckind = CKErased _; _ }, _) -> unsupported loc "a Protocol value kept as one (its wrapper object) in the VM"
+  | Ctor (c, site) -> ctor ~site fc loc c args order d
   | Builtin b -> builtin fc loc ty b args order d
-  | _ -> unsupported loc "this call in the VM"
 
-and ctor fc loc (c : cls) args order d =
+and ctor ?(site = -1) fc loc (c : cls) args order d =
   if is_exception_class c && (c.cbuiltin || find_method c "__init__" = None) then begin
     (* a built-in exception, or a script one without an __init__: made from its message *)
     let unbox (e : expr) = match e.e with Call (Builtin { bk = AnyBox; _ }, [ x ], _) -> x | _ -> e in
     match List.map unbox args with
     | [] -> abc fc "NEWEXC" d 0 0; word fc (classref c)
     | [ m ] when base_ty m.ty = TStr -> let r = expr fc m in abc fc "NEWEXC" d r 1; word fc (classref c)
-    | [ m ] -> let t = temp loc fc in to_str fc m t; abc fc "NEWEXC" d t 1; word fc (classref c)
-    | _ -> unsupported loc "an exception made with several arguments in the VM"
+    | _ ->
+      (* its args as Anys (str(e) and repr(e) show each as CPython does): made with none, then
+         set (exc.setargs) from a window of the exception and its arguments, boxed *)
+      let arr = Array.of_list (List.map any_box args) in
+      let n = Array.length arr in
+      let vals = temps loc fc n in
+      List.iter (fun i -> into fc arr.(i) (vals + i)) (full_order n order);
+      let e = temp loc fc in
+      abc fc "NEWEXC" e 0 0; word fc (classref c);
+      set_args fc loc e (List.init n (fun i -> vals + i));
+      abc fc "MOV" d e 0
   end
   else begin
     if c.chost <> None || c.value then unsupported loc "objects of %s in the VM" c.cname;
@@ -808,14 +888,51 @@ and ctor fc loc (c : cls) args order d =
       let arr = Array.of_list args in
       let order = full_order (Array.length arr) order in
       List.iter (fun i -> into fc arr.(i) (base + 1 + i)) order;
+      (* a program's exception class: its first k (positional) arguments are its args as well,
+         boxed, set before its __init__ runs (BaseException.__new__, Hir.exception_sites) *)
+      (match Hashtbl.find_opt Hir.exception_sites site with
+       | Some (Leading k) when k > 0 && is_exception_class c ->
+         let anys = List.init k (fun i ->
+             let t = temp loc fc in
+             box_reg fc loc arr.(i).ty (base + 1 + i) t;
+             t) in
+         set_args fc loc o anys
+       | _ -> ());
       abc fc "CALL" base (1 + List.length args) 0;
       word fc (funcref link) in
     (match init_source c with
+     | `Own m when m.mast.type_params <> [] ->
+       (* a generic __init__ (a Protocol's wrapper over an object): its instance for the
+          arguments' types, where a parameter's type is a type parameter *)
+       let tys = List.map (fun (tp : A.type_param) ->
+           match List.find_opt (fun ((p : param), _) -> p.pty = TVar tp.tname) (List.combine m.msig.params args) with
+           | Some (_, (x : expr)) -> resolve x.ty
+           | None -> unsupported loc "a generic __init__ whose type parameter no argument gives in the VM") m.mast.type_params in
+       init_call (!request_meth loc m tys)
      | `Own m -> init_call (meth_link m)
      | `Gen dc -> init_call (dc_init_link dc)
      | `None -> if args <> [] then unsupported loc "arguments to a class without __init__");
     abc fc "MOV" d o 0
   end
+
+(* register r's value of type ty, boxed as an Any into register d *)
+and box_reg fc loc ty r d =
+  match base_ty ty with
+  | TInt | TFloat | TBool | TTuple _ -> abc fc "BOX" d r 0; word fc (type_index loc ty)
+  | TNone -> abc fc "LOADNIL" d 0 0
+  | TUnion _ when union_ok ty -> abc fc "MOV" d r 0
+  | TUnion _ | TVar _ -> unsupported loc "a %s boxed as an Any in the VM" (ty_name ty)
+  | TOptional e when kind_of e <> KR -> unsupported loc "a %s boxed as an Any in the VM" (ty_name ty)
+  | _ -> abc fc "MOV" d r 0
+
+(* exception e's args set from registers [anys], each holding an Any (exc.setargs) *)
+and set_args fc loc e anys =
+  let n = List.length anys in
+  let w = temps loc fc (1 + n) in
+  abc fc "MOV" w e 0;
+  List.iteri (fun i r -> abc fc "MOV" (w + 1 + i) r 0) anys;
+  abx fc "CALLN" w (1 + n);
+  word fc (native "exc.setargs")
 
 and builtin fc loc ty (b : builtin) (args : expr list) order d =
   let arg i = List.nth args i in
@@ -852,6 +969,7 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
     match base_ty x.ty with
     | TInt | TFloat | TBool | TTuple _ -> let r = expr fc x in abc fc "BOX" d r 0; word fc (type_index loc x.ty)
     | TNone -> abc fc "LOADNIL" d 0 0
+    | TUnion _ when union_ok x.ty -> into fc x d
     | TUnion _ | TVar _ -> unsupported loc "a %s boxed as an Any in the VM" (ty_name x.ty)
     | TOptional e when kind_of e <> KR -> unsupported loc "a %s boxed as an Any in the VM" (ty_name x.ty)
     | _ -> into fc x d)
@@ -1015,6 +1133,18 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
       let rb = expr fc (arg 1) in
       abc fc "IS" d ra rb
     | CFunc "snakehead::exception_str" -> one "EXCSTR"
+    (* exceptions' args, kept as the C++ path keeps them (a tuple of the shared runtime's Anys) *)
+    | CFunc "snakehead::set_exception_args" -> native_call "exc.setargs"
+    | CFunc "snakehead::system_exit" -> native_call "exc.system_exit"
+    | CFunc "snakehead::with_cause" -> native_call "exc.with_cause"
+    | CFunc "snakehead::exception_value" -> native_call "exc.value"
+    | CFunc "snakehead::exception_cause" -> native_call "exc.cause"
+    | CFunc "snakehead::exception_context" -> native_call "exc.context"
+    | CFunc "snakehead::exception_suppress_context" -> native_call "exc.suppress_context"
+    | CFunc "snakehead::exception_repr" -> native_call "exc.repr"
+    | CFunc "snakehead::exception_repr_or_none" -> native_call "exc.repr_or_none"
+    | CFunc "snakehead::exception_str_or_none" -> native_call "exc.str_or_none"
+    | CFunc "snakehead::handling" -> native_call "exc.handling"
     | CFunc ("snakehead::sum" | "snakehead::sum_list" | "snakehead::list_sum" | "snakehead::list_fsum") -> native_call ("sum" ^ suffix (match base_ty (arg 0).ty with TList t -> t | t -> t))
     | CFunc (("snakehead::min" | "snakehead::max" | "snakehead::list_min" | "snakehead::list_max") as n) when List.length args = 1 ->
       native_call ((if n = "snakehead::min" || n = "snakehead::list_min" then "min" else "max") ^ suffix (match base_ty (arg 0).ty with TList t -> t | t -> t))
@@ -1039,7 +1169,12 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
        resume 1;
        let j = jump fc "JF" (base + 1) in
        into fc (arg 1) base;
-       patch fc j (here fc)
+       let over = jump fc "JMP" 0 in
+       patch fc j (here fc);
+       (* next(g, d) of a union of what g yields and d's type: the value yielded boxed *)
+       let y = match base_ty (arg 0).ty with TIter y | TGen (y, _, _) -> y | _ -> TAny in
+       if union_ok ty && not (union_ok y) then box_reg fc loc y base base;
+       patch fc over (here fc)
      | "send" -> into fc (arg 1) sent; resume 2
      | "throw" -> into fc (arg 1) sent; resume 3
      | "close" -> resume 4
@@ -1249,11 +1384,12 @@ and stmt fc (s : stmt) =
    | Pass | SuperInit -> ()
    | Raise (Some e, _) -> let r = expr fc e in abc fc "RAISE" r 0 0
    | Raise (None, Some v) -> abc fc "RERAISE" (reg_of loc fc v) 0 0
-   | Raise (None, None) -> (
-     (* in an except clause without a name: the exception it handles *)
-     match fc.caught with
-     | r :: _ -> abc fc "RERAISE" r 0 0
-     | [] -> unsupported loc "a bare raise outside an except clause in the VM")
+   | Raise (None, None) ->
+     (* the exception being handled (an except clause's, or the one in flight in a finally),
+        raised on; RuntimeError where none is *)
+     let w = temp loc fc in
+     abx fc "CALLN" w 0; word fc (native "exc.reraise");
+     abc fc "RERAISE" w 0 0
    | Try (body, hs, orelse, fin) -> try_ fc loc body hs orelse fin
    | BaseInit (m, args, order) ->
      let link = if is_dinit m then dc_init_link m.mcls else meth_link m in
@@ -1268,7 +1404,18 @@ and stmt fc (s : stmt) =
    | Yield (e, x) -> (
      let r = expr fc e in
      match x with
-     | Some x when x.vglobal = None && not x.boxed -> abc fc "YIELD" r (reg_of loc fc x) 1
+     | Some x when x.vglobal = None && not x.boxed ->
+       abc fc "YIELD" r (reg_of loc fc x) 1;
+       (* a send type that cannot hold None: next() or a for loop resuming it is a TypeError *)
+       let holds_none = match base_ty x.vty with
+         | TNone | TOptional _ | TAny -> true
+         | TUnion ts -> List.mem TNone ts
+         | _ -> false in
+       if not holds_none then begin
+         let w = temp loc fc in
+         abx fc "LOADK" w (const_index (KStr (ty_name (resolve x.vty))));
+         abx fc "CALLN" w 1; word fc (native "gen.check_sent")
+       end
      | Some _ -> unsupported loc "a global taking a yield's value in the VM"
      | None -> abc fc "YIELD" r 0 0)
    | YieldFrom (e, x) ->
@@ -1281,10 +1428,18 @@ and stmt fc (s : stmt) =
      let t = temps loc fc 2 in
      let top = here fc in
      abc fc "RESUME" t g sent;
-     word fc 1;
+     word fc (1 lor 0x80);   (* what was sent to this generator, None or not, sent on *)
+     let check = here fc in
      let jt = jump fc "JT" (t + 1) in
      let ystart = here fc in
-     abc fc "YIELD" t sent 1;
+     (* into the union this generator yields, each value of a generator of one of its members *)
+     let inner = match base_ty e.ty with TIter y | TGen (y, _, _) -> y | _ -> TAny in
+     (if union_ok fc.yields && not (union_ok inner) then begin
+        let b = temp loc fc in
+        box_reg fc loc inner t b;
+        abc fc "YIELD" b sent 1
+      end
+      else abc fc "YIELD" t sent 1);
      let yend = here fc in
      jump_to fc "LOOP" 0 top;
      (* closed while it waits here (close(), or dropped): the generator it delegates to is
@@ -1296,6 +1451,13 @@ and stmt fc (s : stmt) =
      abc fc "RESUME" c g g;
      word fc 4;
      abc fc "RERAISE" e 0 0;
+     (* another exception thrown in while it waits here: thrown into the generator it delegates
+        to (M_FORTHROW), and on as its next value, or its end, says *)
+     let thrown = temp loc fc in
+     fc.handlers <- fc.handlers @ [ { hstart = ystart; hend = yend; htarget = here fc; hcls = -1; hreg = thrown } ];
+     abc fc "RESUME" t g thrown;
+     word fc 7;
+     jump_to fc "LOOP" 0 check;
      patch fc jt (here fc);
      (match x with
       | Some x when x.vglobal = None -> abc fc "MOV" (reg_of loc fc x) t 0
@@ -1337,11 +1499,43 @@ and run_finallies fc n =
          | Exit (m, exit_, holes) ->
            let from = here fc in
            with_exit fc A.no_loc m exit_ None;
-           holes := (from, here fc) :: !holes);
+           holes := (from, here fc) :: !holes
+         | Handled prev -> handling_leave fc A.no_loc prev);
         fc.finallies <- saved;
         go (k - 1) rest
       | [] -> () in
   go n fc.finallies
+
+(* The exception in register e is the one being handled while [body] runs (an except clause's
+   body, a finally or an __exit__ run with it in flight: sys.exception(), a bare raise, a later
+   exception's __context__), and what was handled before is again after it, however it is left:
+   at its end, by a return, break or continue (a cleanup), or by an exception (a handler around
+   it, which raises that one on). *)
+and handling fc loc e body =
+  let prev = temp loc fc in
+  let w = temp loc fc in
+  abc fc "MOV" w e 0;
+  abx fc "CALLN" w 1; word fc (native "exc.enter");
+  abc fc "MOV" prev w 0;
+  fc.finallies <- Handled prev :: fc.finallies;
+  let start = here fc in
+  body ();
+  let stop = here fc in
+  fc.finallies <- List.tl fc.finallies;
+  handling_leave fc loc prev;
+  if stop > start then begin
+    let over = jump fc "JMP" 0 in
+    let e2 = temp loc fc in
+    fc.handlers <- fc.handlers @ [ { hstart = start; hend = stop; htarget = here fc; hcls = -1; hreg = e2 } ];
+    handling_leave fc loc prev;
+    abc fc "RERAISE" e2 0 0;
+    patch fc over (here fc)
+  end
+
+and handling_leave fc loc prev =
+  let w = temp loc fc in
+  abc fc "MOV" w prev 0;
+  abx fc "CALLN" w 1; word fc (native "exc.leave")
 
 (* A register read as a local of type ty (in an expression the compiler builds). *)
 and reg_local fc r ty loc =
@@ -1408,7 +1602,7 @@ and with_ fc loc m v (enter : meth) (exit_ : meth) body =
   let recv = reg_local fc mreg (TClass exit_.mcls) loc in
   let args = recv :: List.map (fun (p : param) -> reg_local fc e p.pvar.vty loc) exit_.msig.params in
   let r = temp loc fc in
-  call fc loc exit_.msig.ret (Method exit_) args (List.init (List.length args) Fun.id) r;
+  handling fc loc e (fun () -> call fc loc exit_.msig.ret (Method exit_) args (List.init (List.length args) Fun.id) r);
   (* a true result swallows it: on after the with *)
   (match base_ty exit_.msig.ret with
    | TBool -> let j = jump fc "JT" r in abc fc "RERAISE" e 0 0; patch fc j (here fc)
@@ -1431,9 +1625,7 @@ and try_ fc loc body hs orelse fin =
           let cls = if c.cbuiltin && c.cname = "BaseException" then -1 else classref c in
           fc.handlers <- fc.handlers @ [ { hstart = inner_start; hend = inner_end; htarget = target; hcls = cls; hreg = reg } ])
         h.hclasses;
-      fc.caught <- reg :: fc.caught;
-      stmts fc h.hbody;
-      fc.caught <- List.tl fc.caught;
+      handling fc loc reg (fun () -> stmts fc h.hbody);
       ends := jump fc "JMP" 0 :: !ends) hs;
   patch fc to_else (here fc);
   stmts fc orelse;
@@ -1447,7 +1639,7 @@ and try_ fc loc body hs orelse fin =
     (* any exception in the body, the handlers or else: the finally, then raised again *)
     let e = temp loc fc in
     fc.handlers <- fc.handlers @ [ { hstart = start; hend = region_end; htarget = here fc; hcls = -1; hreg = e } ];
-    stmts fc fin;
+    handling fc loc e (fun () -> stmts fc fin);
     abc fc "RERAISE" e 0 0;
     patch fc over (here fc)
   end
@@ -1536,8 +1728,9 @@ let rec has_yield (ss : stmt list) =
       | Try (b, hs, o, f) -> has_yield b || List.exists (fun h -> has_yield h.hbody) hs || has_yield o || has_yield f
       | _ -> false) ss
 
-let compile_body ?(echo = false) ?(captures = []) ?(captures_self = false) ?self_ty ~self ~(params : param list) (body : stmt list) =
+let compile_body ?(echo = false) ?(captures = []) ?(captures_self = false) ?self_ty ?(ret = TNone) ~self ~(params : param list) (body : stmt list) =
   let fc = new_fc ~echo in
+  fc.yields <- (match ret with TIter t | TGen (t, _, _) -> t | _ -> TNone);
   (* a generator's call makes the generator, its arguments in its registers *)
   if has_yield body then abc fc "GEN" 0 0 0;
   let n0 = if self then 1 else 0 in
@@ -1586,21 +1779,112 @@ let qualnames : (func * string) list ref = ref []
 let shown_name (f : func) =
   if f.name = "$init" || f.name = "$start" then "<module>" else if f.name = "lambda" then "<lambda>" else f.name
 
+(* the file of what is being compiled, for the instances it asks for *)
+let cur_file = ref ""
+
 let compile_func file (f : func) =
-  if f.extern <> None then ()
+  cur_file := file;
+  if f.extern <> None || f.fast.type_params <> [] then ()   (* a generic one: its instances *)
   else begin
-    let fc, n = compile_body ~captures:f.captures ~captures_self:(f.captures_self <> None) ~self:false ~params:f.fsig.params f.body in
+    let fc, n = compile_body ~captures:f.captures ~captures_self:(f.captures_self <> None) ~ret:f.fsig.ret ~self:false ~params:f.fsig.params f.body in
     emit_func ~link:(fn_link f) ~shown:(shown_name f) ?qual:(List.assq_opt f !qualnames) ~file ~defloc:f.floc_ ~nparams:n
       ~ptys:(List.map (fun (p : param) -> p.pvar.vty) f.fsig.params) ~params:f.fsig.params ~ret:f.fsig.ret fc
   end
 
 let compile_meth file (m : meth) =
-  if m.mhost <> None then ()
+  cur_file := file;
+  if m.mhost <> None || m.mast.type_params <> [] then ()
   else begin
-    let fc, n = compile_body ~self:true ~self_ty:(TClass m.mcls) ~params:m.msig.params m.mbody in
+    let fc, n = compile_body ~self:true ~self_ty:(TClass m.mcls) ~ret:m.msig.ret ~params:m.msig.params m.mbody in
     emit_func ~link:(meth_link m) ~shown:m.mname ~qual:((generic_of m.mcls).cname ^ "." ^ m.mname) ~file ~defloc:m.mloc ~nparams:n
       ~ptys:(List.map (fun (p : param) -> p.pvar.vty) m.msig.params) ~params:m.msig.params ~ret:m.msig.ret fc
   end
+
+(* -- generic instances -------------------------------------------------------------------- *)
+
+let pending_instances : (unit -> unit) Queue.t = Queue.create ()
+let requested_instances : (string, unit) Hashtbl.t = Hashtbl.create 8
+
+let inst_link base tys = base ^ "[" ^ String.concat ", " (List.map ty_name tys) ^ "]"
+
+(* the type parameters bound to the arguments while k runs (an instance's own: nothing of the
+   instance that asked for it) *)
+let rec has_tvar (t : ty) =
+  match t with
+  | TVar _ -> true
+  | TClass _ -> false
+  | t -> let found = ref false in ignore (Semantic.Types.map_ty (fun u -> if has_tvar u then found := true; u) t); !found
+
+let with_subst loc (tps : A.type_param list) tys k =
+  if List.length tps <> List.length tys then unsupported loc "this generic function's type arguments in the VM";
+  if List.exists has_tvar tys then unsupported loc "a generic function called with a type parameter of a generic class in the VM";
+  let saved = !tsubst in
+  tsubst := List.combine (List.map (fun (p : A.type_param) -> p.tname) tps) tys;
+  Fun.protect ~finally:(fun () -> tsubst := saved) k
+
+(* a constrained generic's combination for these arguments (Hir.func.mono), checked again with them *)
+let mono_of loc mono tys =
+  match List.find_opt (fun (k, _) -> List.length k = List.length tys && List.for_all2 equal_ty k tys) mono with
+  | Some (_, g) -> g
+  | None -> unsupported loc "this combination of a constrained generic's type arguments in the VM"
+
+let () =
+  request_func := fun loc f tys ->
+    let link = inst_link (fn_link f) tys in
+    if not (Hashtbl.mem requested_instances link) then begin
+      Hashtbl.replace requested_instances link ();
+      let g = if f.mono = [] then f else mono_of loc f.mono tys in
+      let file = !cur_file in
+      Queue.push (fun () ->
+          with_subst loc f.fast.type_params tys (fun () ->
+              cur_file := file;
+              let fc, n = compile_body ~captures:g.captures ~captures_self:(g.captures_self <> None) ~ret:g.fsig.ret ~self:false ~params:g.fsig.params g.body in
+              emit_func ~link ~shown:(shown_name f) ?qual:(List.assq_opt f !qualnames) ~file ~defloc:f.floc_ ~nparams:n
+                ~ptys:(List.map (fun (p : param) -> p.pvar.vty) g.fsig.params) ~params:g.fsig.params ~ret:g.fsig.ret fc))
+        pending_instances
+    end;
+    link
+
+let () =
+  request_meth := fun loc m tys ->
+    let link = inst_link (meth_link m) tys in
+    if not (Hashtbl.mem requested_instances link) then begin
+      Hashtbl.replace requested_instances link ();
+      let g = if m.mmono = [] then m else mono_of loc m.mmono tys in
+      let file = !cur_file in
+      Queue.push (fun () ->
+          with_subst loc m.mast.type_params tys (fun () ->
+              cur_file := file;
+              let fc, n = compile_body ~self:true ~self_ty:(TClass m.mcls) ~ret:g.msig.ret ~params:g.msig.params g.mbody in
+              emit_func ~link ~shown:m.mname ~qual:((generic_of m.mcls).cname ^ "." ^ m.mname) ~file ~defloc:m.mloc ~nparams:n
+                ~ptys:(List.map (fun (p : param) -> p.pvar.vty) g.msig.params) ~params:g.msig.params ~ret:g.msig.ret fc))
+        pending_instances
+    end;
+    link
+
+let () =
+  request_closure := fun _loc f ->
+    let subst = !tsubst in
+    let link = inst_link (fn_link f) (List.map snd subst) in
+    if not (Hashtbl.mem requested_instances link) then begin
+      Hashtbl.replace requested_instances link ();
+      let file = !cur_file in
+      Queue.push (fun () ->
+          let saved = !tsubst in
+          tsubst := subst;
+          Fun.protect ~finally:(fun () -> tsubst := saved) (fun () ->
+              cur_file := file;
+              let fc, n = compile_body ~captures:f.captures ~captures_self:(f.captures_self <> None) ~ret:f.fsig.ret ~self:false ~params:f.fsig.params f.body in
+              emit_func ~link ~shown:(shown_name f) ?qual:(List.assq_opt f !qualnames) ~file ~defloc:f.floc_ ~nparams:n
+                ~ptys:(List.map (fun (p : param) -> p.pvar.vty) f.fsig.params) ~params:f.fsig.params ~ret:f.fsig.ret fc))
+        pending_instances
+    end;
+    link
+
+let compile_instances () =
+  while not (Queue.is_empty pending_instances) do
+    (Queue.pop pending_instances) ()
+  done
 
 (* The __init__ a dataclass generates: its fields from the parameters, the others from their
    defaults, then __post_init__. *)
@@ -1639,7 +1923,10 @@ let emit_class (c : cls) =
   if g.maybe_unset <> [] || g.init_skipped then
     unsupported c.cloc "fields of %s that may be read before they are set (CPython's AttributeError) in the VM" c.cname;
   (* a method the C++ path writes itself (a dataclass's __str__) is not in the image *)
-  let find_method c n = match find_method c n with Some m when m.mhost = None && not (is_default_text m) -> Some m | _ -> None in
+  (* (a generic method has no slot: each call names its instance) *)
+  let find_method c n = match find_method c n with
+    | Some m when m.mhost = None && not (is_default_text m) && m.mast.type_params = [] -> Some m
+    | _ -> None in
   let b = Buffer.create 128 in
   str b (class_link c);
   str b g.cname;
@@ -1726,6 +2013,8 @@ let register_closures (p : program) =
 
 let compile (p : program) : string =
   img := new_img ();
+  Queue.clear pending_instances;
+  Hashtbl.reset requested_instances;
   register_closures p;
   let file_of (m : module_) = if m == p.root then Filename.basename m.file else m.file in
   let classes = List.concat_map (fun (m : module_) -> List.filter_map (function IClass c when c.chost = None -> Some (m, c) | _ -> None) m.items) p.modules in
@@ -1735,8 +2024,10 @@ let compile (p : program) : string =
       if (generic_of c).dataclass && (generic_of c).dinit <> None then compile_dc_init file c) classes;
   List.iter (fun (m : module_) ->
       List.iter (function IFunc f -> compile_func (file_of m) f | _ -> ()) m.items;
-      List.iter (fun ((f : func), _) -> compile_func (file_of m) f) m.closures;
+      (* (a closure in a generic function: an instance with each of its instances) *)
+      List.iter (fun ((f : func), (outer : func)) -> if outer.fast.type_params = [] then compile_func (file_of m) f) m.closures;
       List.iter (fun ((f : func), _) -> compile_func (file_of m) f) m.method_closures) p.modules;
+  compile_instances ();
   List.iter (fun (_, c) -> emit_class c) (List.map (fun c -> (c, c)) (ordered_classes (List.map snd classes)));
   (* the first module's start, or with no initialisation the function its main guard calls *)
   let has_start = List.exists (function IFunc f -> f.name = "$start" | _ -> false) p.root.items in
@@ -1750,6 +2041,8 @@ let compile (p : program) : string =
    become its entry, which echoes an expression statement's value. *)
 let compile_chunk (p : program) ~from_line ~to_line ~chunk : string =
   img := new_img ();
+  Queue.clear pending_instances;
+  Hashtbl.reset requested_instances;
   register_closures p;
   let m = p.root in
   let file = "<stdin>" in
@@ -1769,4 +2062,5 @@ let compile_chunk (p : program) ~from_line ~to_line ~chunk : string =
   let fc, n = compile_body ~echo:true ~self:false ~params:[] body in
   let name = Printf.sprintf "%s.$chunk%d" m.mod_name chunk in
   emit_func ~link:name ~shown:"<module>" ~file ~defloc:{ A.no_loc with line = from_line } ~nparams:n fc;
+  compile_instances ();
   write_image ~entry:name

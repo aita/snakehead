@@ -181,6 +181,10 @@ std::uint64_t stress_every = 0, stress_count = 0;
 /* SNAKEHEAD_GC_MINI_MOVE=1 (tests): every collection compacts, and what a block leaves is
    poisoned, so that a reference a compaction did not update reads garbage */
 bool move_stress = false;
+/* the end of the granules a block was allocated in since the arena's free tail was last
+   poisoned: above it the tail still is, and a compaction poisons only up to it (else each one
+   would write the whole tail) */
+std::uint32_t dirty_end = UINT32_MAX;
 #else
 constexpr bool move_stress = false;
 #endif
@@ -625,6 +629,13 @@ inline bool live_at(std::uint32_t g) noexcept { return btest(A.alloc, g) && btes
 /* granules [a, b) of bm set or cleared, a word at a time */
 void set_range(std::uint32_t *bm, std::uint32_t a, std::uint32_t b, bool on) noexcept
 {
+    /* the whole words between at once (a free tail's are most of the arena's) */
+    const std::uint32_t first = (a + 31) >> 5, last = b >> 5;
+    if (last > first + 1) {
+        std::memset(bm + first, on ? 0xff : 0, std::size_t{last - first} * sizeof(std::uint32_t));
+        set_range(bm, a, first << 5, on);
+        a = last << 5;
+    }
     while (a < b) {
         const std::uint32_t w = a >> 5, lo = a & 31;
         const std::uint32_t n = b - a < 32 - lo ? b - a : 32 - lo;
@@ -780,8 +791,14 @@ void gap(std::uint32_t a, std::uint32_t b) noexcept
     clear_bits(a, b);
     if (b - a >= min_gran)
         bset(A.start, a);
-    if (move_stress)
-        std::memset(gptr(a), 0xdb, std::size_t{b - a} * gran);
+#if defined(SNAKEHEAD_GC_MINI_LINUX)
+    if (move_stress) {
+        const std::uint32_t poison_end = b == A.ngran && dirty_end < b ? (dirty_end > a ? dirty_end : a) : b;
+        std::memset(gptr(a), 0xdb, std::size_t{poison_end - a} * gran);
+        if (b == A.ngran)
+            dirty_end = a;
+    }
+#endif
 }
 
 void move_blocks() noexcept
@@ -816,9 +833,24 @@ void move_blocks() noexcept
 
 std::uint64_t compactions = 0, longest_compacting_us = 0;
 
+/* Whether a block may move: not on a Linux host whose C heap is glibc's (built with
+   SNAKEHEAD_GC_MINI_NO_HOST_MALLOC, and no port naming the ranges). Its heap is not scanned (part
+   of it is mmap()ed, nowhere a range could name), so a reference only it holds would not be
+   updated; the collection then only sweeps. An object that only that heap holds is not kept
+   alive either: the build is for programs whose references into the arena lie in data, bss,
+   the stacks and the arena itself. */
+bool may_move() noexcept
+{
+#if defined(SNAKEHEAD_GC_MINI_LINUX) && !defined(SNAKEHEAD_GC_MINI_HOST_MALLOC)
+    return port.add_ranges != nullptr;
+#else
+    return true;
+#endif
+}
+
 void compact() noexcept
 {
-    if (!plan_moves())
+    if (!may_move() || !plan_moves())
         return;
     update_references();
     move_blocks();
@@ -1097,6 +1129,10 @@ Status mini_allocate(Heap &h, std::size_t bytes, void **out) noexcept
     }
     const std::uint32_t g = gidx(p);
     const std::uint32_t size = next_start(g + 1) - g;
+#if defined(SNAKEHEAD_GC_MINI_LINUX)
+    if (g + size > dirty_end)
+        dirty_end = g + size;
+#endif
     bset(A.alloc, g);
     std::memset(p, 0, std::size_t{size} * gran);
     A.free_bytes -= std::size_t{size} * gran;
