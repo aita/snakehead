@@ -1228,7 +1228,15 @@ RuntimeError CPython raises. A dataclass's repr guards against recursion with th
 runtime's repr_guard ("..." for an object already being printed, the guard dropped by a fault's
 jump).
 
-The VM corpus is 285 programs of 313, all as CPython.
+A view of a typed dict kept as a value (`ks = d.keys()`) is live, as CPython's: an object of
+one word, the dict, whose type (T_VIEW) says which view it is, so len(), `in`, its repr and its
+truth read the dict as it is now, and a for loop, iter() or reversed() over it walks the dict
+by position (a change of its size the RuntimeError). Where a function takes an iterable
+(sorted(), zip(), list(), ...) the compiler gives it the view's elements as a list; == of a
+keys or items view and the set operators compare and combine it as a set, a values view
+equal only to itself.
+
+The VM corpus is 286 programs of 313, all as CPython.
 
 ## 10. Open points
 
