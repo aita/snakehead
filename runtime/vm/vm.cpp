@@ -23,6 +23,8 @@
 #include "vm.hpp"
 
 #include <algorithm>
+#include <bit>
+#include <type_traits>
 #include <memory>
 #include <cmath>
 #include <cstdio>
@@ -363,17 +365,36 @@ struct Func;
 
 // A handler of a try statement: pc in [start, end) and the exception an instance of the class
 // (none: any) -> the exception into register reg, pc = target.
+// (laid out as the image writes it: read where the image is, open point 10)
 struct Handler {
     std::uint32_t start, end, target;
     std::int32_t cls;   // a classref, or -1 for any exception
     std::uint16_t reg;
+    std::uint16_t pad_;
 };
+static_assert(sizeof(Handler) == 20 && alignof(Handler) == 4, "a handler as the image writes it");
+
+// A table of a function's, read where the image is (in flash, on a microcontroller): its
+// records are laid out as the image writes them, little-endian, on a 4-byte boundary
+template <class T>
+struct InPlace {
+    const T* p = nullptr;
+    std::uint32_t n = 0;
+    const T* begin() const { return p; }
+    const T* end() const { return p + n; }
+    std::size_t size() const { return n; }
+    bool empty() const { return n == 0; }
+    const T& operator[](std::size_t i) const { return p[i]; }
+    const T& back() const { return p[n - 1]; }
+};
+static_assert(std::endian::native == std::endian::little, "the image's tables are read in place: a little-endian target");
 
 struct Func {
-    std::string name;   // qualified: "mod.f", "mod.C.m"
-    std::string shown;  // as a traceback shows it
-    std::string qualname;   // as a value's repr and the errors of a call name it (outer.<locals>.f, C.m)
-    std::string file;
+    // (where the image is, each with a NUL after it: open point 10)
+    std::string_view name;   // qualified: "mod.f", "mod.C.m"
+    std::string_view shown;  // as a traceback shows it
+    std::string_view qualname;   // as a value's repr and the errors of a call name it (outer.<locals>.f, C.m)
+    std::string_view file;
     std::uint16_t nparams = 0, nregs = 0;
     // its parameters' and its result's types in the image's table, plus 1 (0: none that dynamic
     // code can pass, or a method's self): a dynamic call converts and boxes by them
@@ -393,24 +414,31 @@ struct Func {
     std::vector<Param> params;
     const std::uint32_t* code = nullptr;   // in the image's bytes (flash)
     std::uint32_t ncode = 0;
-    std::vector<std::pair<std::uint32_t, std::uint32_t>> lines;   // (pc, line), pc ascending
-    std::vector<Handler> handlers;
+    // its tables, where the image is (open point 10): the source lines, the handlers and the
+    // registers' types
+    struct Line {
+        std::uint32_t pc, line;
+    };
+    InPlace<Line> lines;   // pc ascending
+    InPlace<Handler> handlers;
     // the registers that only hold one variable's values (or 0), by register number, with the
     // variable's type: the collector traces them by it, the others conservatively
     struct RegType {
         std::uint16_t reg;
-        std::uint32_t type;
+        std::uint16_t pad_;
+        std::uint32_t type1;   // 1 + the type's index, as the image writes it
+        std::uint32_t type() const { return type1 - 1; }
     };
-    std::vector<RegType> rtypes;
+    InPlace<RegType> rtypes;
     struct Image* image = nullptr;
     Function tb{nullptr, nullptr, 0};   // what a traceback entry names
     std::uint32_t line_at(std::uint32_t pc) const
     {
         std::uint32_t l = static_cast<std::uint32_t>(tb.line);
-        for (const auto& [p, line] : lines) {
-            if (p > pc)
+        for (const Line& e : lines) {
+            if (e.pc > pc)
                 break;
-            l = line;
+            l = e.line;
         }
         return l;
     }
@@ -426,9 +454,9 @@ struct VClass {
     std::string name, module, qualname;
     std::string link;   // as the image names it ("mod.C"): its class attributes' globals are mod._dyncls_C__attr
     std::vector<const Descriptor*> display;
-    std::vector<std::string> fields;
+    std::vector<std::string_view> fields;   // (where the image is, each with a NUL after it)
     std::vector<std::uint32_t> field_types;   // in the defining image's type table
-    std::vector<std::pair<std::string, const Func*>> methods;   // its own, by name (dynamic code's lookups)
+    std::vector<std::pair<std::string_view, const Func*>> methods;   // its own, by name (dynamic code's lookups; the names where the image is)
     struct Image* image = nullptr;
     std::vector<Func*> vtable;
     Func* repr = nullptr;
@@ -527,6 +555,10 @@ struct Image {
     Func* entry = nullptr;
     std::vector<std::uint32_t> trefs;    // a tuple type's entry in tuple_shapes, by type index
     std::vector<QSlot*> qslots;   // the quickened instructions' slots (QDYN's word)
+    // the source lines a traceback shows, where the image is (open point 10): each record a
+    // file's name, a line's number and its text
+    const std::uint8_t* src = nullptr;
+    const std::uint8_t* src_end = nullptr;
 };
 
 // How the collector reads a field, an element or a register of a type (trace_typed): an Int's
@@ -666,7 +698,7 @@ void trace_registers(Tracer& t, const Func* f, Word* r, std::uint32_t n) noexcep
         while (k < f->rtypes.size() && f->rtypes[k].reg < i)
             k++;
         if (k < f->rtypes.size() && f->rtypes[k].reg == i)
-            trace_register(t, r[i], f->image, f->rtypes[k].type);
+            trace_register(t, r[i], f->image, f->rtypes[k].type());
         else
             mark_raw(r[i]);
     }
@@ -825,7 +857,7 @@ void trace_register_file(Tracer& t, void*) noexcept
             if (i >= used || ((typed_regs[i / 64] >> (i % 64)) & 1))
                 continue;   // (each register updated once: a second update would move it twice)
             typed_regs[i / 64] |= std::uint64_t{1} << (i % 64);
-            trace_register(t, regs[i], fr.fn->image, rt.type);
+            trace_register(t, regs[i], fr.fn->image, rt.type());
         }
     }
     for (std::uint32_t i = 0; i < used; i++)
@@ -2071,7 +2103,7 @@ const NativeEntry native_table[] = {
     {"attr.get", NV(x)
         const int i = field_by_name(a[0].p, a[1]);
         if (!read_field(a[0].p, static_cast<std::uint32_t>(i), r))
-            snakehead::detail::raise_no_attribute(a[0].p, class_of(a[0].p)->fields[i].c_str()), raise_onward();
+            snakehead::detail::raise_no_attribute(a[0].p, class_of(a[0].p)->fields[i].data()), raise_onward();
         NE},
     {"attr.set", NV(x)
         const int i = field_by_name(a[0].p, a[1]);
@@ -2240,7 +2272,7 @@ void unset_field_check(Object* o, const std::uint32_t* fields, std::size_t n)
     Word v;
     for (std::size_t j = 0; j < n; j++)
         if (const std::uint32_t i = fields[j]; !read_field(o, i, &v))
-            snakehead::detail::raise_no_attribute(o, class_of(o)->fields[i].c_str()), raise_onward();
+            snakehead::detail::raise_no_attribute(o, class_of(o)->fields[i].data()), raise_onward();
 }
 
 // field i of o as a read finds it (unset_field_check has checked it can)
@@ -2296,7 +2328,7 @@ std::string object_text(Object* o, bool as_str)
             const std::uint32_t i = c->repr_fields[j];
             if (j > 0)
                 s += ", ";
-            s += c->fields[i] + "=" + text_of(field_value(o, i), c->image, c->field_types[i], false);
+            s += std::string(c->fields[i]) + "=" + text_of(field_value(o, i), c->image, c->field_types[i], false);
         }
         return s + ")";
     }
@@ -3530,7 +3562,7 @@ std::string gen_text(Object* o)
 {
     char addr[32];
     std::snprintf(addr, sizeof addr, "%p", static_cast<void*>(o));
-    return "<generator object " + static_cast<GenObj*>(o)->fn->qualname + " at " + addr + ">";
+    return "<generator object " + std::string(static_cast<GenObj*>(o)->fn->qualname) + " at " + addr + ">";
 }
 
 // -- function values -------------------------------------------------------------------------
@@ -3559,7 +3591,7 @@ void trace_fn(snakehead::gc::Object* g, Tracer& t) noexcept
         while (k < rt.size() && rt[k].reg < reg)
             k++;
         if (k < rt.size() && rt[k].reg == reg)
-            trace_register(t, c[i], o->fn->image, rt[k].type);
+            trace_register(t, c[i], o->fn->image, rt[k].type());
         else
             mark_raw(c[i]);
     }
@@ -3593,8 +3625,8 @@ std::string fn_text(Object* o)
     std::snprintf(addr, sizeof addr, "%p", static_cast<void*>(o));
     auto* f = static_cast<FnObj*>(o);
     if (f->self_ != nullptr)   // as CPython shows it: the object's repr
-        return "<bound method " + f->fn->qualname + " of " + any_text(wp(f->self_), false) + ">";
-    return "<function " + f->fn->qualname + " at " + addr + ">";
+        return "<bound method " + std::string(f->fn->qualname) + " of " + any_text(wp(f->self_), false) + ">";
+    return "<function " + std::string(f->fn->qualname) + " at " + addr + ">";
 }
 
 // -- verifying a function's registers at load ----------------------------------------------
@@ -3674,7 +3706,7 @@ const char* verify_registers(const Func* f, const Image* im)
 {
     std::vector<RegKind> kinds(f->nregs, RK_UNKNOWN);
     for (const Func::RegType& rt : f->rtypes)
-        kinds[rt.reg] = kind_of_type(im, rt.type);
+        kinds[rt.reg] = kind_of_type(im, rt.type());
     for (std::uint32_t pc = 0; pc < f->ncode;) {
         const std::uint32_t ins = f->code[pc];
         const auto op = static_cast<Op>(ins & 0xff);
@@ -3703,7 +3735,7 @@ const char* verify_registers(const Func* f, const Image* im)
 #undef OP
             };
             std::snprintf(text, sizeof text, "%s: the instruction at %u (%s) writes a value of another kind than its register's type",
-                          f->name.c_str(), pc - 1 - words_after(op), names[op]);
+                          f->name.data(), pc - 1 - words_after(op), names[op]);
             return text;
         }
     }
@@ -3767,6 +3799,26 @@ struct Reader {
         p += n;
         return s;
     }
+    void skip_text()
+    {
+        const std::uint32_t n = u32();
+        if (need(n))
+            p += n;
+    }
+    // a text with a NUL after it, read where it is (a function's names: image version 20)
+    std::string_view ztext()
+    {
+        const std::uint32_t n = u32();
+        if (!need(std::size_t{n} + 1))
+            return {};
+        if (p[n] != 0) {
+            error = "a text without its NUL";
+            return {};
+        }
+        std::string_view s(reinterpret_cast<const char*>(p), n);
+        p += n + 1;
+        return s;
+    }
 };
 
 // a reflection tag of a class record (below, with reflection)
@@ -3775,6 +3827,44 @@ VClass::Tag read_tag(Reader& r, const Image* im);
 constexpr std::uint32_t magic = 0x43424853;   // "SHBC"
 std::string load_error;
 
+}  // namespace
+
+namespace {
+// the images whose source lines tracebacks show
+std::vector<const Image*>& loaded_images()
+{
+    static std::vector<const Image*> images;
+    return images;
+}
+
+// a source line of a loaded image (snakehead::add_source_lookup): its records walked, as they
+// were checked when it was loaded
+bool find_source_line(std::string_view file, long line, std::string_view* text)
+{
+    auto u32_at = [](const std::uint8_t* p) {
+        std::uint32_t v;
+        std::memcpy(&v, p, 4);
+        return v;
+    };
+    // (the latest image first: a REPL chunk's lines are its own)
+    for (auto it = loaded_images().rbegin(); it != loaded_images().rend(); ++it) {
+        const Image* im = *it;
+        for (const std::uint8_t* p = im->src; p < im->src_end;) {
+            const std::uint32_t nf = u32_at(p);
+            const std::string_view f(reinterpret_cast<const char*>(p + 4), nf);
+            p += 4 + nf;
+            const std::uint32_t l = u32_at(p);
+            const std::uint32_t nt = u32_at(p + 4);
+            p += 8;
+            if (l == static_cast<std::uint32_t>(line) && f == file) {
+                *text = std::string_view(reinterpret_cast<const char*>(p), nt);
+                return true;
+            }
+            p += nt;
+        }
+    }
+    return false;
+}
 }  // namespace
 
 const char* load(const std::uint8_t* bytes, std::size_t size, Image** out)
@@ -3793,7 +3883,7 @@ const char* load(const std::uint8_t* bytes, std::size_t size, Image** out)
     Reader r{bytes, bytes + size};
     if (r.u32() != magic)
         return "not an image (no SHBC header)";
-    if (r.u16() != 19)
+    if (r.u16() != 20)
         return "an image of another version";
     r.u16();
     auto* im = new Image;
@@ -3863,10 +3953,10 @@ const char* load(const std::uint8_t* bytes, std::size_t size, Image** out)
     for (std::uint32_t i = 0; i < nf && r.error == nullptr; i++) {
         auto* f = new Func;
         f->image = im;
-        f->name = r.text();
-        f->shown = r.text();
-        f->qualname = r.text();
-        f->file = r.text();
+        f->name = r.ztext();
+        f->shown = r.ztext();
+        f->qualname = r.ztext();
+        f->file = r.ztext();
         const std::uint32_t defline = r.u32();
         f->nparams = r.u16();
         f->nregs = r.u16();
@@ -3898,35 +3988,30 @@ const char* load(const std::uint8_t* bytes, std::size_t size, Image** out)
             break;
         f->code = reinterpret_cast<const std::uint32_t*>(r.p);
         r.p += std::size_t{f->ncode} * 4;
-        const std::uint32_t nl = r.u32();
-        for (std::uint32_t j = 0; j < nl; j++) {
-            const std::uint32_t pc = r.u32();
-            f->lines.emplace_back(pc, r.u32());
-        }
-        const std::uint32_t nh = r.u32();
-        for (std::uint32_t j = 0; j < nh; j++) {
-            Handler h{};
-            h.start = r.u32();
-            h.end = r.u32();
-            h.target = r.u32();
-            h.cls = static_cast<std::int32_t>(r.u32());
-            h.reg = r.u16();
-            r.u16();
-            f->handlers.push_back(h);
-        }
-        const std::uint32_t nrt = r.u32();
-        for (std::uint32_t j = 0; j < nrt && r.error == nullptr; j++) {
-            Func::RegType rt{};
-            rt.reg = r.u16();
-            r.u16();
-            rt.type = r.u32() - 1;
-            if (rt.reg >= f->nregs || rt.type >= im->types.size() || (!f->rtypes.empty() && rt.reg <= f->rtypes.back().reg))
+        // (the tables after the code, on its 4-byte boundary: each read where it is)
+        auto table = [&r](auto& t, std::size_t record) {
+            using T = std::remove_cvref_t<decltype(*t.p)>;
+            const std::uint32_t n = r.u32();
+            if (!r.need(std::size_t{n} * record))
+                return false;
+            t.p = reinterpret_cast<const T*>(r.p);
+            t.n = n;
+            r.p += std::size_t{n} * record;
+            return true;
+        };
+        if (!table(f->lines, sizeof(Func::Line)) || !table(f->handlers, sizeof(Handler)) || !table(f->rtypes, sizeof(Func::RegType)))
+            break;
+        for (const Handler& h : f->handlers)
+            if (h.start > h.end || h.end > f->ncode || h.target >= f->ncode || h.reg >= f->nregs)
+                r.error = "a handler out of range";
+        for (std::uint32_t j = 0; j < f->rtypes.n && r.error == nullptr; j++) {
+            const Func::RegType& rt = f->rtypes[j];
+            if (rt.type1 == 0 || rt.reg >= f->nregs || rt.type() >= im->types.size() || (j > 0 && rt.reg <= f->rtypes[j - 1].reg))
                 r.error = "a register type out of range";
-            f->rtypes.push_back(rt);
         }
         if (r.error == nullptr)
             r.error = verify_registers(f, im);
-        f->tb = Function{f->shown.c_str(), f->file.c_str(), static_cast<std::int32_t>(defline)};
+        f->tb = Function{f->shown.data(), f->file.data(), static_cast<std::int32_t>(defline)};
         im->funcs.push_back(f);
         linker.funcs.emplace_back(f->name, f);
     }
@@ -3942,7 +4027,7 @@ const char* load(const std::uint8_t* bytes, std::size_t size, Image** out)
         const std::string base = r.text();
         const std::uint32_t nfl = r.u32();
         for (std::uint32_t j = 0; j < nfl; j++) {
-            c->fields.push_back(r.text());
+            c->fields.push_back(r.ztext());
             c->field_types.push_back(r.u32());
         }
         const std::uint8_t flags = r.u8();
@@ -4171,13 +4256,18 @@ const char* load(const std::uint8_t* bytes, std::size_t size, Image** out)
         im->natives.push_back(fn);
     }
     const std::string entry = r.text();
-    // the source lines a traceback shows
+    // the source lines a traceback shows: checked here, read where they are when one is shown
     const std::uint32_t nsrc = r.u32();
+    im->src = r.p;
     for (std::uint32_t i = 0; i < nsrc && r.error == nullptr; i++) {
-        const std::string file = r.text();
-        const std::uint32_t line = r.u32();
-        const std::string text = r.text();
-        snakehead::add_source_line(file, static_cast<long>(line), text);
+        r.skip_text();
+        r.u32();
+        r.skip_text();
+    }
+    im->src_end = r.p;
+    if (nsrc != 0 && r.error == nullptr) {
+        loaded_images().push_back(im);
+        snakehead::add_source_lookup(find_source_line);
     }
     if (r.error != nullptr)
         return r.error;
@@ -5362,7 +5452,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
             }
             if (mode == M_DROP) {
                 finish_gen(g);
-                snakehead::detail::close_ignored(g->fn->qualname.c_str(), nullptr);
+                snakehead::detail::close_ignored(g->fn->qualname.data(), nullptr);
                 R[ret].u = 0;
                 break;
             }
@@ -5487,7 +5577,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
             Object* o = R[opB(ins)].p;
             Word v;
             if (!read_field(o, opC(ins), &v))
-                snakehead::detail::raise_no_attribute(o, class_of(o)->fields[opC(ins)].c_str()), raise_onward();
+                snakehead::detail::raise_no_attribute(o, class_of(o)->fields[opC(ins)].data()), raise_onward();
             R[a] = v;
             break;
         }
@@ -5892,7 +5982,7 @@ bool unwind(int stop)
                 && (mode == M_DROP || is_instance(e, &GeneratorExit::descriptor))) {
                 take_raised();
                 if (!is_instance(e, &GeneratorExit::descriptor))
-                    snakehead::detail::close_ignored(f.gen->fn->qualname.c_str(), e);
+                    snakehead::detail::close_ignored(f.gen->fn->qualname.data(), e);
                 frames[nframes - 1].base[ret].u = 0;
                 return true;
             }
@@ -6037,9 +6127,9 @@ void close_dropped_gen(GenObj* g)
         BaseException* e = !out && out.raised != nullptr ? out.raised : raised() ? take_raised() : nullptr;
         if (e != nullptr) {
             if (!is_instance(e, &GeneratorExit::descriptor))
-                snakehead::detail::close_ignored(g->fn->qualname.c_str(), e);
+                snakehead::detail::close_ignored(g->fn->qualname.data(), e);
         } else if (g->state == G_SUSPENDED) {
-            snakehead::detail::close_ignored(g->fn->qualname.c_str(), nullptr);   // it yielded
+            snakehead::detail::close_ignored(g->fn->qualname.data(), nullptr);   // it yielded
         }
     }
     nframes = stop;

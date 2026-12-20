@@ -1172,6 +1172,11 @@ snakehead::os::mutex& source_lines_lock()
     static snakehead::os::mutex m;
     return m;
 }
+std::vector<SourceLookup>& source_lookups()
+{
+    static std::vector<SourceLookup> finds;
+    return finds;
+}
 
 const std::string* source_text(const std::string& file, long line)
 {
@@ -1181,6 +1186,14 @@ const std::string* source_text(const std::string& file, long line)
     if (const auto& added = added_source_lines(); !added.empty()) {
         if (const auto it = added.find({file, line}); it != added.end())
             return &it->second;
+    }
+    for (SourceLookup find : source_lookups()) {
+        std::string_view text;
+        if (find(file, line, &text)) {
+            static std::string found;   // (read at once by the callers)
+            found.assign(text);
+            return &found;
+        }
     }
     if (!built) {
         built = true;
@@ -1797,6 +1810,15 @@ void add_source_line(std::string_view file, long line, std::string_view text)
 {
     std::lock_guard<snakehead::os::mutex> hold(source_lines_lock());
     added_source_lines()[{std::string(file), line}] = std::string(text);
+}
+
+void add_source_lookup(SourceLookup find)
+{
+    std::lock_guard<snakehead::os::mutex> hold(source_lines_lock());
+    for (SourceLookup f : source_lookups())
+        if (f == find)
+            return;
+    source_lookups().push_back(find);
 }
 
 }  // namespace snakehead

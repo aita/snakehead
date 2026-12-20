@@ -1592,11 +1592,21 @@ phases and reading their fields), as CPython runs them with their hosts' Python 
 9. Lists of the fixed-width types (`list[u8]`, `list[i16]`, `list[f32]`): the same scheme as
    section 9.3, with a kind per width; today they are lists of int64 or double. Dicts with typed
    values.
-10. Images run in place from flash (section 3.3): the code is read where the image is, but the
-    loader copies its tables (lines, handlers, register types) into RAM. A firmware that runs a
-    program linked into flash is built (`runtime/mcu/build.py --vm PROGRAM`, runtime/mcu/vm_main.cpp,
-    section 6): the image is a constant of the firmware, read in place by the `mcu` profile and
-    copied into RAM by `mcu-fast`. Reading the tables in place too is next.
+10. Images run in place from flash (section 3.3). A firmware that runs a program linked into
+    flash is built (`runtime/mcu/build.py --vm PROGRAM`, runtime/mcu/vm_main.cpp, section 6):
+    the image is a constant of the firmware, read in place by the `mcu` profile and copied into
+    RAM by `mcu-fast`. The loader now reads in place what it used to copy into RAM: each
+    function's tables (its lines, handlers and register types: records the image lays out as the
+    loader reads them, on a 4-byte boundary), its names and file, its class's field names, and
+    the source lines a traceback shows (found in the image when one is shown, through
+    `snakehead::add_source_lookup`, not kept in a map). Image version 20 writes a NUL after
+    each of those names, so they serve as C strings where they are. On QEMU (`mcu` profile), the
+    C heap the loader uses for `tests/cases/hunted.py` (a 20 KB image) went from 35,832 B to
+    15,424 B, and `super_init_skipped_word_edges.py` (a 59 KB image, classes of up to 129
+    fields), which ran out of heap while loading, now loads in 39,004 B and runs as CPython
+    does. What it still makes in RAM: the constants (strs are objects of the collector), the
+    types, the class records (their collector types, descriptors and per-field facts), each
+    function's parameters for dynamic code's calls, and the links between them.
 11. Fragmentation of the mini collector's arena by growing list buffers (`churn.py`, section 9.1):
     a separate region for buffers, or compacting them (they have one owner, the list).
     `vm_dynamic_sets` shows it too: at 256 KiB its set tables do not fit (section 9.9).
