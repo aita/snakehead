@@ -133,4 +133,6 @@ OP(LFIND)    /* W type | mode << 30: R[B] in the list R[C], compared by the type
 OP(SETFS)    /* R[A].field[B] = R[C], recorded where R[A]'s class records its fields' writes (its
                 "<set>" bit, and the field's place in "<order>" the first time): else as SETF */
 OP(GETFC)    /* R[A] = R[B].field[C], or AttributeError where its "<set>" bit is not set */
+/* a Protocol's value (an object of any class that conforms) */
+OP(CALLM)    /* W name: R[A] = R[A].<K[name]>(R[A], ..., R[A+B-1]), the method its class has by that name */
 OP(HALT)
