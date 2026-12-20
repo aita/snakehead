@@ -330,6 +330,55 @@ not ready, or a measurement on the VM's benchmarks shows a gap in code quality t
 program (the threshold set when the tier starts). J2 is not the VM design's CPython bridge (on hold until the
 VM exists): it calls compiled code from CPython, not CPython from compiled code.
 
+### Tiers, and one loader (owner, 2026-12-20)
+
+**The VM's tiers:**
+
+| Tier | How it makes code | Where |
+|---|---|---|
+| 0. Interpreter | the VM | everywhere |
+| 1. **Baseline: copy-and-patch** | stencils, one per VM instruction (and per helper), compiled from C by clang when the VM is built, shipped per target; at run time copied into the code cache and their holes (constants, jump targets, operands) patched | wherever native code may be made at run time (not iOS, consoles or the browser) |
+| 2. **Optimising** | a trace → LIR → MIR → **a selected backend**: MIR's native backend by default, Cranelift as the fallback (Q20), or a plugin backend (X) | the same |
+
+**The optimising tier never goes through a C or C++ compiler.** A stencil's holes are relocations against
+marker symbols, as CPython 3.13's JIT makes them, so patching is the loader's relocation code. Clang is
+needed only by whoever builds the stencils; MIR's own backend may later write them, which keeps goal 1.
+
+**The external compiler: live recompilation in development.**
+- The program is compiled ahead of time by the C++ backend, as usual.
+- While it is changed from the REPL, modules (existing ones and the ones being written) are
+  compiled again at run time: the C++ backend, then the project's C++ toolchain with `-c`.
+- The object file is **placed by the in-process loader** into the code cache, not loaded as a
+  `.so`/`.dll`.
+- This is development only: a shipped product contains no compiler.
+
+**One loader** places every relocatable blob: the native backend's objects, the stencils, and
+the external compiler's objects.
+- It applies the relocations of x86-64 and AArch64 in ELF, COFF and Mach-O, with stubs for far
+  calls.
+- It resolves COMDAT and weak symbols to the executable's own instances, through a symbol table
+  made when the executable is built.
+- It resolves TLS relocations against the runtime's thread-local block.
+- It registers unwind information (`.eh_frame`, `.pdata`/`.xdata`; required on Windows, whose
+  `longjmp` unwinds), GDB's and LLDB's JIT interface, perf maps and ETW.
+- It keeps write xor execute.
+- It checks the toolchain key of the VM-modules note (section 7).
+
+**Compared with loading DLLs (the VM-modules note, section 8)**, the loader:
+- needs no dynamic C runtime (that note's decision 8);
+- needs no per-thread state reached through the TEB (decision 1), since the loader resolves TLS
+  relocations;
+- needs no exports from the executable;
+- does not lock files;
+- unloads when 8.4's conditions hold, which `dlclose` does not promise;
+- can place code near the runtime;
+- can redirect an old function's entry to a new one: 8.4's "replacing code while keeping
+  state".
+
+Decisions 2 and 3 of that note (descriptors redirected at load; public methods called
+virtually) stay as they are. **Proposed:** the DLL path stays as a switch for debugging in Visual Studio, which reads
+symbols only from a loaded module's PDB.
+
 What the design gives J1 from the start:
 
 1. **Sinks.** The backend writes relocatable code blobs; an object file, memory, and (for the
