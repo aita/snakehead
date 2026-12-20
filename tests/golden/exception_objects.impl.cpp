@@ -447,10 +447,9 @@ void main()
         [&] {
             SNK_FRAME(void);
             // L100: print(1 // zero)
-            snakehead::Int floordiv_1{};
-            SNK_REQUIRE(snakehead::floordiv(snakehead::Int(1), snakehead::Int(zero), floordiv_1),
-                        100);
-            snakehead::print(floordiv_1);
+            std::int64_t floordiv64_1{};
+            SNK_REQUIRE(snakehead::floordiv64(1, zero, floordiv64_1), 100);
+            snakehead::print(floordiv64_1);
         },
         snakehead::except<snakehead::ZeroDivisionError>([&](snakehead::ZeroDivisionError* z) {
             // L102: print(z, repr(z))

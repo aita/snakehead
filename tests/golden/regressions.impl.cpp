@@ -452,7 +452,8 @@ void literal_ints(bool c)
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::print(std::int64_t{10000000000}, std::int64_t{4294967297});
-    snakehead::print(2, -2, (c ? snakehead::Int(-7) : snakehead::Int(1)) % 3,
+    snakehead::print(2, -2,
+                     snakehead::mod64((c ? snakehead::Int(-7) : snakehead::Int(1)).value(), 3),
                      (c ? snakehead::Int(100000) : snakehead::Int(1)).value() * 100000);
 }
 

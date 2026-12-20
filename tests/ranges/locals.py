@@ -70,8 +70,25 @@ def held(n: int, xs: list[int]) -> int:
     return big  # converted
 
 
+def shrinking(n: int, s: str) -> int:
+    h = 1000
+    for c in s:
+        h += ord(c)  # ord is [0, 0x10FFFF]; a loop over a str counts 2**60: 128 bits
+    k = 1000
+    for i in range(100):
+        k += i  # counted: [0, 99] 100 times
+        k //= 3  # toward 0: k stays in the hull of the rest and 0
+        k >>= i % 4  # toward 0 too
+        k %= 97  # a range whatever k is: counted as a base definition
+    m = 50
+    m //= n  # n may be negative: none
+    j = 7
+    j <<= 1  # away from 0: none
+    return h + k + m + j
+
+
 def main() -> None:
-    print(hulls(1), counted([1, 2]), reset_in_loop(), unbounded(3, iter([1, 2])), mutual(5), held(5, []))
+    print(hulls(1), counted([1, 2]), reset_in_loop(), unbounded(3, iter([1, 2])), mutual(5), held(5, []), shrinking(3, "ab"))
 
 
 main()

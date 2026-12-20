@@ -48,7 +48,7 @@ line 88, in collatz: x % 2: [0, 1]; 64 bits
 line 88, in collatz: 3 * x + 1: none; `x` has no range
 line 88, in collatz: 3 * x: none; `x` has no range
 line 89, in collatz: steps += 1: none; `steps` has no range
-line 94, in factorial: local f: none; `f *= i` on line 96 depends on itself, and only += and -= are counted (rule 3)
+line 94, in factorial: local f: none; `f *= i` on line 96 depends on itself, and only += and -= are counted (rule 3; //= and >>= only toward 0)
 line 95, in factorial: local i: [1, 19]; 64 bits
 line 96, in factorial: f *= i: none; `f` has no range
 line 101, in best_row: local best: [-2**91, 2**91 - 2**60]; 128 bits
@@ -57,7 +57,7 @@ line 105, in best_row: s += int(v): [-2**91, 2**91 - 2**60]; 128 bits
 line 107, in best_row: s: [-2**91 + 1, 2**91 - 2**60]; 128 bits (by a fact)
 line 108, in best_row: best: converted to a plain int, which may allocate: [-2**91, 2**91 - 2**60] is not inside the small range
 line 112, in lcg: local x: [0, 2**31 - 1]; 64 bits
-line 113, in lcg: local acc: none; `acc ^= x` on line 116 depends on itself, and only += and -= are counted (rule 3)
+line 113, in lcg: local acc: none; `acc ^= x` on line 116 depends on itself, and only += and -= are counted (rule 3; //= and >>= only toward 0)
 line 114, in lcg: local _: none (at least 0); `for _ in range(n)` on line 114 has none: `n` is a parameter of plain int
 line 115, in lcg: (x * 1103515245 + 12345) & 0x7FFFFFFF: [0, 2**31 - 1]; 64 bits
 line 115, in lcg: x * 1103515245 + 12345: [12345, 2369780942852710860]; 64 bits

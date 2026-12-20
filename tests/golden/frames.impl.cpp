@@ -196,7 +196,7 @@ void main()
         for (; k < k_end_1; k++) {
             Shape* s = snakehead::init(shape_obj.make(), static_cast<double>(k));
             SNK_CHECK(66);
-            if (snakehead::Int(k) % 2 == 0) {
+            if (snakehead::mod64(k, 2) == 0) {
                 s = snakehead::init(circle_obj.make(), static_cast<double>(k));
                 SNK_CHECK(68);
             }

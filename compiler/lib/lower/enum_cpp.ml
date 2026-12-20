@@ -255,7 +255,8 @@ and lower_flag src (en : enum_) : C.decl list =
             "}" ])
     @ [
     "";
-    Printf.sprintf "inline std::uint64_t hash_key(%s c) { return snakehead::hash_key(snakehead::Int(%s)); }" n (v64 "c");
+    (* as the int it reads as, without making one (a value past the small range would allocate) *)
+    Printf.sprintf "inline std::uint64_t hash_key(%s c) { return snakehead::hash_key(%s); }" n (v64 "c");
     Printf.sprintf "inline bool key_equal(%s a, %s b) { return a == b; }" n n;
   ] in
   C.DComment (header_comment src ~decorators:[] en.eloc @ doc_comment en.edoc)

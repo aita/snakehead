@@ -108,7 +108,7 @@ template <class T> snakehead::list<T> nsmallest(snakehead::Int n, snakehead::Ite
     // L110: for i in reversed(range(n // 2)):
     //           _merge_siftup(h, i, values, orders, True)
     snakehead::Int i_from_1 = snakehead::Int(0);
-    snakehead::Int i_to_1 = snakehead::floordiv(n, snakehead::Int(2));
+    snakehead::Int i_to_1 = snakehead::Int(snakehead::floordiv64(n.value(), 2));
     snakehead::Int i_by_1 = snakehead::Int(1);
     std::uint64_t i_left_1 = snakehead::range_count(i_from_1, i_to_1, i_by_1);
     for (std::int64_t i = snakehead::range_last(i_from_1, i_to_1,
@@ -199,7 +199,7 @@ template <class T> snakehead::list<T> nlargest(snakehead::Int n, snakehead::Iter
     // L145: for i in reversed(range(n // 2)):
     //           _merge_siftup(h, i, values, orders, False)
     snakehead::Int i_from_1 = snakehead::Int(0);
-    snakehead::Int i_to_1 = snakehead::floordiv(n, snakehead::Int(2));
+    snakehead::Int i_to_1 = snakehead::Int(snakehead::floordiv64(n.value(), 2));
     snakehead::Int i_by_1 = snakehead::Int(1);
     std::uint64_t i_left_1 = snakehead::range_count(i_from_1, i_to_1, i_by_1);
     for (std::int64_t i = snakehead::range_last(i_from_1, i_to_1,

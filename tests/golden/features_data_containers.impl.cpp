@@ -278,7 +278,7 @@ void comprehensions()
     SNK_ENTER();
     snakehead::list<snakehead::Int> snk_h_comp_90_11;
     for (std::int64_t snk_h_v_x_90_11 = 0; snk_h_v_x_90_11 < 6; snk_h_v_x_90_11++) {
-        if (snakehead::Int(snk_h_v_x_90_11) % 2 == 0) {
+        if (snakehead::mod64(snk_h_v_x_90_11, 2) == 0) {
             snk_h_comp_90_11.append(snk_h_v_x_90_11 * snk_h_v_x_90_11);
         }
     }
@@ -310,7 +310,7 @@ void comprehensions()
     snakehead::dict<snakehead::str, snakehead::Int> dcomp = snk_h_comp_92_12;
     snakehead::set<snakehead::Int> snk_h_comp_93_12;
     for (std::int64_t snk_h_v_x_93_12 = 0; snk_h_v_x_93_12 < 10; snk_h_v_x_93_12++) {
-        snk_h_comp_93_12.add(snakehead::Int(snk_h_v_x_93_12) % 3);
+        snk_h_comp_93_12.add(snakehead::mod64(snk_h_v_x_93_12, 3));
     }
     snakehead::set<snakehead::Int> scomp = snk_h_comp_93_12;
     snakehead::print(comp, pairs, dcomp, scomp.sorted());

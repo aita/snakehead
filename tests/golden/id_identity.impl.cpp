@@ -127,17 +127,10 @@ void main()
         const std::int64_t i_end_1 = snakehead::range_block_end(i, 300, 1);
         for (; i < i_end_1; i++) {
             snakehead::list<Node*> snk_h_comp_46_15;
-            // L46: [Node(j) for j in range(i % 40)]
-            snakehead::Int snk_h_v_j_46_15_from_1 = snakehead::Int(0);
-            snakehead::Int snk_h_v_j_46_15_to_1 = snakehead::Int(i) % 40;
-            std::int64_t snk_h_v_j_46_15_a_1 = 0;
-            std::int64_t snk_h_v_j_46_15_b_1 = 0;
-            snakehead::range_bounds(snk_h_v_j_46_15_from_1, snk_h_v_j_46_15_to_1, 1,
-                                    snk_h_v_j_46_15_a_1, snk_h_v_j_46_15_b_1, nullptr);
-            for (std::int64_t snk_h_v_j_46_15 = snk_h_v_j_46_15_a_1; snk_h_v_j_46_15 < snk_h_v_j_46_15_b_1; ) {
+            for (std::int64_t snk_h_v_j_46_15 = 0; snk_h_v_j_46_15 < snakehead::mod64(i, 40); ) {
                 SNK_SAFEPOINT(46);
                 const std::int64_t snk_h_v_j_46_15_end_1 = snakehead::range_block_end(snk_h_v_j_46_15,
-                                                                                      snk_h_v_j_46_15_b_1,
+                                                                                      snakehead::mod64(i, 40),
                                                                                       1);
                 for (; snk_h_v_j_46_15 < snk_h_v_j_46_15_end_1; snk_h_v_j_46_15++) {
                     // L46: [Node(j) for j in range(i % 40)]

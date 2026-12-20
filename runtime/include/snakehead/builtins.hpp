@@ -460,7 +460,7 @@ std::uint64_t hash_key(const frozenset<T>& s)
 {
     std::uint64_t h = static_cast<std::uint64_t>(s.size().value()) * 0x9e3779b97f4a7c15ULL;
     s.each([&](const T& item) { h ^= hash_key(item); });
-    return hash_key(Int(static_cast<std::int64_t>(h)));
+    return detail::key_mix(detail::key_bits(static_cast<std::int64_t>(h)));
 }
 template <class T>
 bool key_equal(const frozenset<T>& a, const frozenset<T>& b)
@@ -1030,6 +1030,11 @@ Iterator<detail::source_t<decltype(detail::as_source(std::declval<S>()))>>* filt
 namespace detail {
 void range_bounds_big(Int from, Int to, std::int64_t step, std::int64_t& a, std::int64_t& b, Int* base);
 void range_reversed_big(Int start, Int stop, Int step, std::int64_t& last, std::uint64_t& count);
+// A range() loop with a large step (|step| >= 2**12) and a bound that may be big (generated
+// code): counted by its steps, 0 to n, the value base + k * step, so that values past 64 bits a
+// few steps apart (range(0, 2**65, 2**62)) run as CPython's, where range_bounds's counter would
+// itself pass 64 bits. More than 2**63 - 1 steps are cut there (never reached).
+void range_steps(Int from, Int to, std::int64_t step, std::int64_t& n, Int& base);
 }  // namespace detail
 
 // A range() loop's bounds as its 64-bit counter runs them (big integers on: either may be past

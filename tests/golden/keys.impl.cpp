@@ -63,7 +63,7 @@ void main()
     snakehead::dict<std::pair<snakehead::Int, snakehead::Int>, snakehead::Int> snk_h_comp_34_13;
     for (std::int64_t snk_h_v_x_34_13 = 0; snk_h_v_x_34_13 < 10; snk_h_v_x_34_13++) {
         snk_h_comp_34_13.set(std::pair<snakehead::Int,
-                             snakehead::Int>{snakehead::Int(snk_h_v_x_34_13) % 2, snakehead::Int(snk_h_v_x_34_13) % 3},
+                             snakehead::Int>{snakehead::mod64(snk_h_v_x_34_13, 2), snakehead::mod64(snk_h_v_x_34_13, 3)},
                              snk_h_v_x_34_13);
     }
     snakehead::dict<std::pair<snakehead::Int, snakehead::Int>, snakehead::Int> counts = snk_h_comp_34_13;

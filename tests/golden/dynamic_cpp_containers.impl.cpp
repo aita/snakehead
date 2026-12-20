@@ -425,7 +425,8 @@ void groups()
     SNK_CHECK(57);
     snakehead::list<snakehead::Any> snk_h_comp_57_71;
     for (std::int64_t snk_h_v_x_57_71 = 0; snk_h_v_x_57_71 < 10; snk_h_v_x_57_71++) {
-        snk_h_comp_57_71.append(snakehead::box(snakehead::Int(snk_h_v_x_57_71) % 3));
+        snk_h_comp_57_71.append(snakehead::box(snakehead::Int(snakehead::mod64(snk_h_v_x_57_71,
+                                                                               3))));
     }
     snakehead::Any tmp_7 = snakehead::dyn::eval(snakehead::dyn::Op(41), "",
                                                 {snakehead::box(snk_h_comp_57_71)});

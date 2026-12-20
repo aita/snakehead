@@ -3,7 +3,7 @@
 // its size class gives (a large object's, the next of its class); a constant outside the heap, a
 // small word and the cell the result still names are left alone; during a mark nothing is given
 // back; the pacing count goes back.
-// Building in place, and a job's send() of a big int.
+// Building in place, and a job's send() of a big int. A dict key's hash allocates nothing.
 // Built and run by tests/runtime_test.py (with the collector's debug checks, which fill a freed
 // cell with a pattern); exits 0 when every check holds.
 #include "snakehead/snakehead.hpp"
@@ -38,6 +38,20 @@ Int big(int shift) { return lshift(Int(3), Int(shift)); }
 int main()
 {
 #if SNAKEHEAD_BIGINT
+    {
+        // a dict key's hash makes no int (a host's lookup may not allocate), and a 64-bit value's
+        // is its int's, big ones too
+        const str red("a str longer than any kept in the word, so that it is made first");
+        const std::uint64_t before = ctx().allocations;
+        const std::int64_t wide = std::int64_t{1} << 62;
+        const std::uint64_t hw = hash_key(wide), hd = hash_key(2.5), hs = hash_key(red);
+        const std::uint64_t ht = hash_key(std::make_pair(wide, 2.5)), hn = hash_key(-wide - 5);
+        expect(ctx().allocations == before, "hash_key of an int64, a float, a str and a pair allocates nothing");
+        expect(hw == hash_key(Int(wide)) && hn == hash_key(Int(-wide - 5)), "an int64's key hash is its int's");
+        (void)hd;
+        (void)hs;
+        (void)ht;
+    }
     {
         // a released cell is the next its class gives, and the count goes back
         const Int a = big(100);

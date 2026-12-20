@@ -507,6 +507,60 @@ template <unsigned M> SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int mod(Int a, Int b)
 }
 }  // namespace own
 
+// // % << >> on machine integers (C9b, docs/design/integers.md 2.7): operands and result I2
+// proved 64-bit, so nothing overflows (-2**63 // -1 is not 64-bit, and a << n that fits has
+// n < 64 unless a is 0). Python's floor division and modulo; the shifts' counts past 63 as
+// Python's. Two forms, as floordiv's: the value (a divisor or count that cannot fail) and
+// f(a, b, out), false with ZeroDivisionError or ValueError pending.
+SNAKEHEAD_INLINE constexpr std::int64_t floordiv64(std::int64_t a, std::int64_t b)
+{
+    const std::int64_t q = a / b;
+    return ((a % b != 0) && ((a < 0) != (b < 0))) ? q - 1 : q;
+}
+SNAKEHEAD_INLINE constexpr std::int64_t mod64(std::int64_t a, std::int64_t b)
+{
+    if (b == -1)
+        return 0;   // -2**63 % -1 traps in C++; the result, 0, is 64-bit
+    const std::int64_t r = a % b;
+    return (r != 0 && ((r < 0) != (b < 0))) ? r + b : r;
+}
+SNAKEHEAD_INLINE constexpr std::int64_t lshift64(std::int64_t a, std::int64_t n)
+{
+    return n >= 64 ? 0 : static_cast<std::int64_t>(static_cast<std::uint64_t>(a) << n);
+}
+SNAKEHEAD_INLINE constexpr std::int64_t rshift64(std::int64_t a, std::int64_t n)
+{
+    return n >= 64 ? (a < 0 ? -1 : 0) : a >> n;
+}
+SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool floordiv64(std::int64_t a, std::int64_t b, std::int64_t& out)
+{
+    if (b == 0) [[unlikely]]
+        return raise_zero_division(), false;
+    out = floordiv64(a, b);
+    return true;
+}
+SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool mod64(std::int64_t a, std::int64_t b, std::int64_t& out)
+{
+    if (b == 0) [[unlikely]]
+        return raise_zero_division(), false;
+    out = mod64(a, b);
+    return true;
+}
+SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool lshift64(std::int64_t a, std::int64_t n, std::int64_t& out)
+{
+    if (n < 0) [[unlikely]]
+        return raise_kind(FaultKind::ValueError, "negative shift count"), false;
+    out = lshift64(a, n);
+    return true;
+}
+SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool rshift64(std::int64_t a, std::int64_t n, std::int64_t& out)
+{
+    if (n < 0) [[unlikely]]
+        return raise_kind(FaultKind::ValueError, "negative shift count"), false;
+    out = rshift64(a, n);
+    return true;
+}
+
 // a ** n for a constant n >= 0 (the only int power the compiler allows: CPython's result is a
 // float for a negative n). Squares only while a higher bit needs them; exact.
 SNAKEHEAD_INLINE Int ipow(Int a, std::int64_t n)

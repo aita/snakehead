@@ -395,6 +395,21 @@ void range_bounds_big(Int from, Int to, std::int64_t step, std::int64_t& a, std:
         b = edge;
 }
 
+void range_steps(Int from, Int to, std::int64_t step, std::int64_t& n, Int& base)
+{
+    // count = ceil((to - from) / step) for step > 0, ceil((from - to) / -step) below, or 0
+    const Int s(step);
+    const bool empty = step > 0 ? !(from < to) : !(to < from);
+    base = from;
+    if (empty) {
+        n = 0;
+        return;
+    }
+    const Int count = step > 0 ? floordiv(to - from + s - Int(1), s) : floordiv(from - to - s - Int(1), -s);
+    if (!bigint::to_i64(count.word(), n))
+        n = INT64_MAX;   // 2**63 steps: never reached
+}
+
 void range_reversed_big(Int start, Int stop, Int step, std::int64_t& last, std::uint64_t& count)
 {
     const bool up = step > Int(0);
