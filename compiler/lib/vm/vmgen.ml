@@ -58,6 +58,7 @@ type const = KInt of int64 | KFloat of float | KStr of string
 
 type tdesc = DInt | DFloat | DBool | DNone | DStr | DList of int | DDict of int * int | DClass of int | DOpt of int
            | DTuple of int list | DExc | DGen | DFn | DAny | DTupleOf of int
+           | DView of int * int   (* a typed dict's view: the dict's type, 0 keys 1 values 2 items *)
            | DEnum of int * int * (int * int) list * int * int
                (* its name, kind, members' (name, value) consts, its own __str__'s and __repr__'s funcrefs + 1 (0 none) *)
 
@@ -123,7 +124,7 @@ let natives_known =
     "str.find"; "str.isalpha"; "str.isdigit"; "str.islower"; "str.isspace"; "str.isupper"; "str.join";
     "str.ljust"; "str.lower"; "str.lstrip"; "str.replace"; "str.rjust"; "str.rstrip"; "str.split";
     "str.startswith"; "str.strip"; "str.title"; "str.upper"; "str.zfill"; "sum_f"; "sum_i";
-    "type.name"; "hash"; "list.set_slice"; "list.erase_slice"; "time.sleep_any"; "math.vector_norm"; "round_f_digits"; "round_i_digits"; "td.init"; "dict.next_pos"; "dict.item_at"; "ue.encoding"; "ue.reason"; "ue.start"; "ue.end"; "ue.decode_object"; "ue.encode_object"; "bytes.lit"; "bytes.new"; "bytearray.new"; "bytes.of_count"; "bytearray.of_count"; "bytes.of_ints"; "bytearray.of_ints"; "bytes.of_view"; "bytearray.of_view"; "bytes.fromhex"; "bytearray.fromhex"; "encode_utf8"; "encode_ascii"; "encode_latin1"; "encode_named"; "b.len"; "b.get"; "b.set"; "b.eq"; "b.cmp"; "b.add"; "b.mul"; "b.iadd"; "b.imul"; "b.decode_utf8"; "b.decode_ascii"; "b.decode_latin1"; "b.decode_named"; "b.hex"; "b.find"; "b.find_i"; "b.index"; "b.index_i"; "b.count"; "b.count_i"; "b.contains"; "b.contains_i"; "b.startswith"; "b.endswith"; "b.split"; "b.split_whitespace"; "b.join"; "b.replace"; "b.strip"; "b.lstrip"; "b.rstrip"; "b.upper"; "b.lower"; "b.slice"; "b.to_list"; "b.append"; "b.extend"; "b.extend_ints"; "b.pop"; "b.insert"; "b.remove"; "b.clear"; "b.reverse"; "b.copy"; "b.erase_slice"; "b.erase"; "b.set_slice"; "exec.new"; "job.new"; "job.set"; "job.fail"; "job.result"; "job.done"; "exec.shutdown"; "dict.get_t"; "list.boxed_t"; "td.has"; "td.count"; "td.add"; "td.check"; "td.del"; "exc.notes"; "math.erf"; "math.erfc"; "math.fabs"; "math.ldexp"; "math.frexp_mantissa"; "math.frexp_exponent"; "math.modf_fraction"; "math.modf_integer"; "math.isnan"; "math.isinf"; "math.isfinite"; "math.nextafter"; "math.nextafter_steps"; "math.ulp"; "time.perf_counter_ns"; "time.time"; "time.time_ns"; "time.sleep"; "math.atan2"; "math.copysign"; "math.fma"; "time.perf_counter"; "percent_chr"; "exc.add_note"; "id"; "format_str"; "format_bool"; "percent_spec"; "dict.iter_check"; "object.field_set"; "reflect.vars"; "reflect.hasattr"; "reflect.getattr"; "reflect.getattr_or"; "reflect.setattr"; "vm.collect"; "vm.live_bytes"; "exc.setargs"; "exc.with_cause"; "exc.system_exit"; "exc.value";
+    "type.name"; "hash"; "list.set_slice"; "list.erase_slice"; "time.sleep_any"; "math.vector_norm"; "round_f_digits"; "round_i_digits"; "td.init"; "dict.next_pos"; "dict.item_at"; "ue.encoding"; "ue.reason"; "ue.start"; "ue.end"; "ue.decode_object"; "ue.encode_object"; "bytes.lit"; "bytes.new"; "bytearray.new"; "bytes.of_count"; "bytearray.of_count"; "bytes.of_ints"; "bytearray.of_ints"; "bytes.of_view"; "bytearray.of_view"; "bytes.fromhex"; "bytearray.fromhex"; "encode_utf8"; "encode_ascii"; "encode_latin1"; "encode_named"; "b.len"; "b.get"; "b.set"; "b.eq"; "b.cmp"; "b.add"; "b.mul"; "b.iadd"; "b.imul"; "b.decode_utf8"; "b.decode_ascii"; "b.decode_latin1"; "b.decode_named"; "b.hex"; "b.find"; "b.find_i"; "b.index"; "b.index_i"; "b.count"; "b.count_i"; "b.contains"; "b.contains_i"; "b.startswith"; "b.endswith"; "b.split"; "b.split_whitespace"; "b.join"; "b.replace"; "b.strip"; "b.lstrip"; "b.rstrip"; "b.upper"; "b.lower"; "b.slice"; "b.to_list"; "b.append"; "b.extend"; "b.extend_ints"; "b.pop"; "b.insert"; "b.remove"; "b.clear"; "b.reverse"; "b.copy"; "b.erase_slice"; "b.erase"; "b.set_slice"; "view.new"; "dict.end_pos"; "dict.prev_pos"; "view.dict"; "exec.new"; "job.new"; "job.set"; "job.fail"; "job.result"; "job.done"; "exec.shutdown"; "dict.get_t"; "list.boxed_t"; "td.has"; "td.count"; "td.add"; "td.check"; "td.del"; "exc.notes"; "math.erf"; "math.erfc"; "math.fabs"; "math.ldexp"; "math.frexp_mantissa"; "math.frexp_exponent"; "math.modf_fraction"; "math.modf_integer"; "math.isnan"; "math.isinf"; "math.isfinite"; "math.nextafter"; "math.nextafter_steps"; "math.ulp"; "time.perf_counter_ns"; "time.time"; "time.time_ns"; "time.sleep"; "math.atan2"; "math.copysign"; "math.fma"; "time.perf_counter"; "percent_chr"; "exc.add_note"; "id"; "format_str"; "format_bool"; "percent_spec"; "dict.iter_check"; "object.field_set"; "reflect.vars"; "reflect.hasattr"; "reflect.getattr"; "reflect.getattr_or"; "reflect.setattr"; "vm.collect"; "vm.live_bytes"; "exc.setargs"; "exc.with_cause"; "exc.system_exit"; "exc.value";
     "exc.repr"; "exc.cause"; "exc.context"; "exc.suppress_context"; "exc.enter"; "exc.leave"; "gen.check_sent"; "exc.handling"; "exc.reraise"; "exc.repr_or_none"; "exc.str_or_none"; "exc.args"; "tupleof.get"; "range_last"; "range_count"; "divmod_f"; "pow_mod"; "list.as_floats"; "dict.copy"; "flag.contains"; "flag.name_t"; "flag.members"; "flag.of"; "flag.invert"; "bit_count"; "tuple.at"; "str.maketrans"; "str.maketrans_d"; "str.translate"; "min_or_t"; "max_or_t"; "min2_t"; "max2_t"; "type.repr"; "free_var"; "dict.merge"; "dict.update"; "str.split_whitespace"; "str.partition"; "str.rpartition"; "str.startswith_any"; "str.endswith_any"; "min_or_i"; "max_or_i"; "min_or_f"; "max_or_f"; "min_or_s"; "max_or_s"; "sys.argv";
     "min_s"; "max_s"; "min2_s"; "max2_s"; "str.swapcase"; "str.splitlines"; "math.sqrt"; "format_int"; "format_float";
     "int_base"; "slice3"; "dict.setdefault"; "list.irepeat"; "str.find_at"; "str.rfind_at"; "str.count_at"; "str.startswith_at"; "str.endswith_at"; "str.index_at"; "str.rindex_at"; "str.rfind"; "str.index"; "str.rindex"; "str.removeprefix"; "str.removesuffix";
@@ -364,6 +365,7 @@ let rec type_index loc (t : ty) : int =
     | TOptional e -> DOpt (type_index loc e)
     | TClass c when c.cbuiltin -> DExc
     | TClass c -> DClass (classref c)
+    | TDictView (m, k, v) when not (is_adict (TDict (k, v))) -> DView (type_index loc (TDict (k, v)), match m with VKeys -> 0 | VValues -> 1 | VItems -> 2)
     | TDictView (VKeys, k, _) -> DList (type_index loc k)
     | TDictView (VValues, _, v) -> DList (type_index loc v)
     | TDictView (VItems, k, v) -> DList (type_index loc (TTuple [ k; v ]))
@@ -380,6 +382,7 @@ let rec type_index loc (t : ty) : int =
     | DTupleOf e -> Printf.sprintf "T%d" e
     | DEnum (n, k, ms, sf, rf) -> Printf.sprintf "E%d,%d,%d,%d:%s" n k sf rf (String.concat "," (List.map (fun (a, b) -> Printf.sprintf "%d/%d" a b) ms))
     | DDict (k, v) -> Printf.sprintf "d%d,%d" k v
+    | DView (t, m) -> Printf.sprintf "v%d,%d" t m
     | DClass c -> Printf.sprintf "c%d" c
     | DOpt e -> Printf.sprintf "o%d" e
     | DTuple ts -> "t" ^ String.concat "," (List.map string_of_int ts) in
@@ -984,6 +987,7 @@ and fixed_call fc loc w op (a : expr) (b : expr option) d =
 
 and arith fc loc ty o (a : expr) (b : expr) d =
   match (base_ty ty, o) with
+  | _ when is_set ty && (live_view a.ty || live_view b.ty) -> arith fc loc ty o (view_set loc a) (view_set loc b) d
   | _ when is_set ty ->
     let name = match o with A.BitOr -> "or" | A.BitAnd -> "and" | A.Sub -> "sub" | A.BitXor -> "xor" | _ -> unsupported loc "this set operator in the VM" in
     into fc (Semantic.Builtin_facts.call (Dyn name) TAny loc [ a; b ]) d
@@ -1048,6 +1052,15 @@ and arith fc loc ty o (a : expr) (b : expr) d =
   | t, _ -> unsupported loc "%s arithmetic in the VM" (ty_name t)
 
 and compare fc loc (o : A.cmpop) (a : expr) (b : expr) d =
+  if (o = A.In || o = A.NotIn) && live_view b.ty then
+    compare fc loc o a (match base_ty b.ty with TDictView (VKeys, _, _) -> view_dict b | _ -> view_list b) d
+  else if (o = A.Eq || o = A.NotEq) && (live_view a.ty || live_view b.ty) then
+    (match base_ty a.ty, base_ty b.ty with
+     | TDictView (VValues, _, _), _ | _, TDictView (VValues, _, _) ->
+       (* a values view equals only itself *)
+       compare fc loc (if o = A.Eq then A.Is else A.IsNot) a b d
+     | _ -> compare fc loc o (view_set loc a) (view_set loc b) d)
+  else
   if (a.ty = TAny && b.ty = TAny) || is_set b.ty || is_adict b.ty || (is_set a.ty && o <> A.In && o <> A.NotIn) then
     let a = if (is_set b.ty || is_adict b.ty) && (o = A.In || o = A.NotIn) then any_box a else a in
     (* a pair of a chain of dynamic code (a < b < c of Anys) *)
@@ -1161,13 +1174,44 @@ and jump_unless fc (c : expr) =
    dict and what each step gives (0 its key, 1 its value, 2 the pair), for a dict or a view *)
 and dict_walked (e : expr) =
   let typed (d : expr) = match base_ty d.ty with TDict _ -> not (is_adict d.ty) | _ -> false in
-  let mode_of = function "keys" | "keys_view" -> 0 | "values" | "values_view" -> 1 | _ -> 2 in
+  let mode_of = function "keys" | "keys_view" | "$keys" -> 0 | "values" | "values_view" | "$values" -> 1 | _ -> 2 in
   match e.e with
   | _ when typed e -> Some (e, 0)
   | Call (Builtin { bk = DictView view; _ }, [ d ], _) when typed d -> Some (d, mode_of view)
   | Call (Builtin { bk = Runtime; info = { bcall = CMethod n; _ } }, [ d ], _)
     when typed d && List.mem n [ "keys"; "values"; "items"; "keys_view"; "values_view"; "items_view" ] -> Some (d, mode_of n)
+  | _ when live_view e.ty -> Some (view_dict e, match base_ty e.ty with TDictView (VKeys, _, _) -> 0 | TDictView (VValues, _, _) -> 1 | _ -> 2)
   | _ -> None
+
+(* A view of a typed dict as a value is live: an object of one word, the dict (vm.cpp's T_VIEW).
+   (A view of a dict of dynamic code is a list, its snapshot.) *)
+and live_view (t : ty) = match base_ty t with TDictView (_, k, v) -> not (is_adict (TDict (k, v))) | _ -> false
+
+(* the dict a live view reads: d itself for d.keys() written there *)
+and view_dict (e : expr) =
+  match e.e, base_ty e.ty with
+  | Call (Builtin { bk = DictView _; _ }, [ d ], _), _ when not (is_adict d.ty) -> d
+  | Call (Builtin { bk = Runtime; info = { bcall = CMethod n; _ } }, [ d ], _), _
+    when (match base_ty d.ty with TDict _ -> not (is_adict d.ty) | _ -> false)
+         && List.mem n [ "keys"; "values"; "items"; "keys_view"; "values_view"; "items_view" ] -> d
+  | _, TDictView (_, k, v) -> Semantic.Builtin_facts.call (DictView "$dict") (TDict (k, v)) e.loc [ e ]
+  | _ -> e
+
+(* a live view's elements now, as a list (what a function of an iterable takes) *)
+and view_list (e : expr) =
+  match base_ty e.ty with
+  | TDictView (m, k, v) ->
+    let name, elt = match m with VKeys -> "$keys", k | VValues -> "$values", v | VItems -> "$items", TTuple [ k; v ] in
+    Semantic.Builtin_facts.call (DictView name) (TList elt) e.loc [ view_dict e ]
+  | _ -> e
+
+(* a live view as a set of dynamic code (its == and set operators: keys and items as sets) *)
+and view_set loc (e : expr) =
+  if not (live_view e.ty) then e
+  else
+    let l = view_list e in
+    let elt = match l.ty with TList t -> t | t -> t in
+    Semantic.Builtin_facts.call (Dyn "builtin:set") (TSet elt) loc [ boxed_elements loc l ]
 
 (* The head of a walk over the dict in register w (w + 1 .. w + 3 its state, set here): the
    loop's top, the jump out at its end (to patch), and the register of the step's item. The
@@ -1467,6 +1511,12 @@ and set_args fc loc e anys =
   word fc (native "exc.setargs")
 
 and builtin fc loc ty (b : builtin) (args : expr list) order d =
+  let keeps_view = match b.bk with
+    | Len | Contains _ | Print _ | StrOf | ReprOf | DictView _ | AnyBox -> true
+    | IterOp "iter" -> true
+    | Runtime -> (match b.info.bcall with CMethod "mapping" | CFunc ("snakehead::view_eq" | "snakehead::reversed_view" | "snakehead::iter_view") -> true | _ -> false)
+    | _ -> false in
+  let args = if keeps_view then args else List.map (fun (a : expr) -> if live_view a.ty then view_list a else a) args in
   let arg i = List.nth args i in
   let one name = let r = expr fc (arg 0) in abc fc name d r 0 in
   (* (the element type of a native ending in _t: its type index the last argument) *)
@@ -1513,6 +1563,18 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
     dyn "setitem" TNone [ arg 0; any_box (arg 1); any_box v ]
   | DelItem when is_adict (arg 0).ty -> dyn "delitem" TNone [ arg 0; any_box (arg 1) ]
   | Len when is_adict (arg 0).ty -> dyn "len" TInt [ arg 0 ]
+  | Runtime when (match b.info.bcall with CMethod "mapping" -> true | _ -> false) && live_view (arg 0).ty -> into fc (view_dict (arg 0)) d
+  | Runtime when (match b.info.bcall with CFunc "snakehead::view_eq" -> true | _ -> false) -> compare fc loc A.Eq (arg 0) (arg 1) d
+  | Runtime when (match b.info.bcall with CFunc "snakehead::reversed_view" -> true | _ -> false) && live_view (arg 0).ty ->
+    (* reversed() of a view: from the dict's last entry, live, as CPython's reverse iterator *)
+    let dct = view_dict (arg 0) in
+    let mode = match base_ty (arg 0).ty with TDictView (VKeys, _, _) -> 0 | TDictView (VValues, _, _) -> 1 | _ -> 2 in
+    let link = !request_iter loc ("dictrev" ^ string_of_int mode) [ resolve dct.ty ] [ false ] (match base_ty ty with TIter t -> resolve t | t -> t) in
+    let base = window fc loc [ dct ] [ 0 ] in
+    abc fc "CALL" base 1 0;
+    word fc (funcref link);
+    if base <> d then abc fc "MOV" d base 0
+  | Len when live_view (arg 0).ty -> let r = expr fc (view_dict (arg 0)) in abc fc "DLEN" d r 0
   | DictView view when is_adict (arg 0).ty ->
     let view = match view with "keys" | "keys_view" -> "keys" | "values" | "values_view" -> "values" | _ -> "items" in
     into fc (adict_view loc view (arg 0)) d
@@ -1707,8 +1769,11 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
     match args with
     | [ m ] -> let r = expr fc m in abc fc "CHECK" t r 1
     | _ -> abc fc "CHECK" t 0 0)
+  | DictView "$dict" -> native_call "view.dict"
+  | DictView v when live_view ty && v.[0] <> '$' -> native_call "view.new"
   | DictView view -> (
     let r = expr fc (arg 0) in
+    let view = if view.[0] = '$' then String.sub view 1 (String.length view - 1) else view in
     match view with
     | "keys" | "keys_view" -> abc fc "DKEYS" d r (dict_kind loc `Key (arg 0).ty)
     | "values" | "values_view" -> abc fc "DVALUES" d r (dict_kind loc `Value (arg 0).ty)
@@ -1808,6 +1873,8 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
         into fc (arg 2) (base + 1);
         abc fc "LSLICE" d rl base
       | TDictView _, "list" -> native_call "list.copy"
+      | TList _, "list" when (match (arg 0).e with Call (Builtin { bk = DictView _; _ }, _, _) -> true | _ -> false) -> into fc (arg 0) d
+      | TDict _, ("keys" | "keys_view" | "values" | "values_view" | "items" | "items_view") when live_view ty -> native_call "view.new"
       | (TList _ | TTupleOf _), ("index" | "count" | "remove") when List.length args = 2 ->
         lfind fc loc (match name with "index" -> 0 | "count" -> 1 | _ -> 2) args order d
       | TList _, n -> native_call ("list." ^ n)
@@ -2337,7 +2404,7 @@ and stmt fc (s : stmt) =
         abc fc "MOV" w r 0;
         dict_reg := Some w;
         abc fc "DKEYS" seq r (dict_kind loc `Key e.ty)
-      | TDictView _ -> into fc e seq
+      | TDictView _ -> into fc (view_list e) seq
       | ty -> unsupported loc "a for loop over a %s in the VM" (ty_name ty));
      let is_str = base_ty e.ty = TStr in
      let get = if is_str then "SGET"
@@ -2973,6 +3040,38 @@ let iter_generator loc op (tys : ty list) (owned : bool list) (y : ty) =
      abc fc "ADDI" (w + 1) (w + 1) one;
      abc fc "SUBI" (w + 2) (w + 2) one;
      jump_to fc "LOOP" 0 top
+   | ("dictrev0" | "dictrev1" | "dictrev2"), [ dt ] ->
+     (* w the dict, w + 1 the position, w + 2 its size when reversed() began *)
+     let w = temps loc fc 3 in
+     abc fc "MOV" w (p 0) 0;
+     abc fc "DLEN" (w + 2) w 0;
+     let zero = temp loc fc in
+     abx fc "LOADI" zero 32768;
+     let c = temps loc fc 4 in
+     abc fc "MOV" c w 0;
+     abx fc "CALLN" c 1;
+     word fc (native "dict.end_pos");
+     abc fc "MOV" (w + 1) c 0;
+     let top = here fc in
+     for k = 0 to 2 do abc fc "MOV" (c + k) (w + k) 0 done;
+     abx fc "CALLN" c 3;
+     word fc (native "dict.prev_pos");
+     abc fc "MOV" (w + 1) c 0;
+     let jf = here fc in
+     abc fc "JFGEI" (w + 1) zero 0;
+     word fc 0;
+     ends := jf :: !ends;
+     let mode = Char.code op.[7] - 48 in
+     abc fc "MOV" c w 0;
+     abc fc "MOV" (c + 1) (w + 1) 0;
+     abx fc "LOADI" (c + 2) (mode + 32768);
+     (match base_ty dt, mode with
+      | TDict (k, v), 2 -> abx fc "LOADI" (c + 3) (type_index loc (TTuple [ k; v ]) + 32768)
+      | _ -> abx fc "LOADI" (c + 3) 32768);
+     abx fc "CALLN" c 4;
+     word fc (native "dict.item_at");
+     abc fc "YIELD" c 0 0;
+     jump_to fc "LOOP" 0 top
    | "iter", [ TList e ] ->
      let i = temp loc fc and len = temp loc fc and x = temp loc fc in
      abx fc "LOADI" i 32768;
@@ -3258,6 +3357,7 @@ let write_image ~entry =
       | DExc -> Buffer.add_uint8 b 10 | DGen -> Buffer.add_uint8 b 11 | DFn -> Buffer.add_uint8 b 12
       | DAny -> Buffer.add_uint8 b 13
       | DTupleOf e -> Buffer.add_uint8 b 14; u32 b e
+      | DView (t, m) -> Buffer.add_uint8 b 16; u32 b t; u32 b m
       | DEnum (n, k, ms, sf, rf) ->
         Buffer.add_uint8 b 15; u32 b n; u32 b k; u32 b (List.length ms); List.iter (fun (a, v) -> u32 b a; u32 b v) ms; u32 b sf; u32 b rf) types;
   u32 b im.nfuncs;

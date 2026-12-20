@@ -205,6 +205,7 @@ inline snakehead::Any box(const AnyKey& k) { return key_any(k.w); }
 // sets of dynamic code (dynamic.inc)
 bool is_set_object(const Object* o);
 Word executor_new(bool given, std::int64_t workers);
+Word tview_new(Word dict);   // dynamic.inc
 Word job_new(Word ex);
 Word box_as(Word v, const Image* im, std::uint32_t t);
 std::string set_text(Object* s);
@@ -330,9 +331,11 @@ enum Op : std::uint8_t {
 
 enum TypeTag : std::uint8_t { T_INT, T_FLOAT, T_BOOL, T_NONE, T_STR, T_LIST, T_DICT, T_CLASS, T_OPT, T_TUPLE, T_EXC, T_GEN, T_FUNC, T_ANY,
                               T_TUPOF,  // tuple[T, ...]: a list of its items (a), shown and compared as a tuple
-                              T_ENUM    // an enum's member (an int: its position): a its name's const, b its kind (0
+                              T_ENUM,   // an enum's member (an int: its position): a its name's const, b its kind (0
                                         // Enum, 1 IntEnum, 2 StrEnum; 16: its values strs, else ints), items its
                                         // members' name and value consts
+                              T_VIEW    // a typed dict's keys(), values() or items() view (b: 0, 1, 2), an object of
+                                        // one word, the dict (of type a): read as the dict is now
 };
 
 struct TypeDesc {
@@ -1374,6 +1377,8 @@ const NativeEntry native_table[] = {
     {"max_or_t", NV(x) *r = list_size(a[0].p) == 0 ? a[1] : extreme_t(a[0].p, static_cast<std::uint32_t>(iv(a[n - 1]).value()), true); NE},
     // jobs (dynamic.inc): an executor, a Future made (RuntimeError after shutdown), its value
     // or exception set, result() (what left the job raised again, each time), shutdown
+    {"view.new", NV(x) *r = tview_new(a[0]); NE},
+    {"view.dict", NV(x) *r = fields_of(a[0].p)[0]; NE},
     {"exec.new", NV(x) *r = executor_new(n > 0, n > 0 ? iv(a[0]).value() : 0); NE},
     {"job.new", NV(x) *r = job_new(a[0]); NE},
     {"job.set", NV(x) fields_of(a[0].p)[0] = wraw(1); fields_of(a[0].p)[1] = a[1]; *r = wp(nullptr); NE},
@@ -1808,6 +1813,24 @@ const NativeEntry native_table[] = {
             return i;
         };
         *r = wI(is_dict_s(a[0].p) ? next(static_cast<VDictS*>(a[0].p)) : next(static_cast<VDictI*>(a[0].p))); NE},
+    // reversed() of a dict: its entries' end, then the live entry before position a[1] (-1 none),
+    // its size still a[2] (CPython's dictreviter)
+    {"dict.end_pos", NV(x)
+        *r = wI(static_cast<std::int64_t>(is_dict_s(a[0].p) ? static_cast<VDictS*>(a[0].p)->table.entries.size()
+                                                            : static_cast<VDictI*>(a[0].p)->table.entries.size())); NE},
+    {"dict.prev_pos", NV(x)
+        auto prev = [&](auto* o) -> std::int64_t {
+            const auto& t = o->table;
+            if (static_cast<std::int64_t>(t.used) != iv(a[2]).value()) {
+                raise_text<RuntimeError>("dictionary changed size during iteration");
+                return -1;
+            }
+            std::int64_t i = iv(a[1]).value() - 1;
+            while (i >= 0 && !t.entries[static_cast<std::size_t>(i)].live)
+                --i;
+            return i;
+        };
+        *r = wI(is_dict_s(a[0].p) ? prev(static_cast<VDictS*>(a[0].p)) : prev(static_cast<VDictI*>(a[0].p))); NE},
     // the entry at a[1]: its key (a[2] 0), value (1) or (key, value) tuple (2, of type a[3])
     {"dict.item_at", NV(x)
         const auto i = static_cast<std::size_t>(iv(a[1]).value());
@@ -2117,6 +2140,32 @@ std::string text_of(Word w, const Image* im, std::uint32_t t, bool as_str_)
             s += ",";
         return s + ")";
     }
+    case T_VIEW: {   // dict_keys(['a', 'b']), dict_values([1, 2]), dict_items([('a', 1)])
+        static const char* const names[3] = {"dict_keys", "dict_values", "dict_items"};
+        const TypeDesc& dd = im->types[d.a];
+        const Word dw = fields_of(w.p)[0];
+        std::string s = std::string(names[d.b]) + "([";
+        bool first = true;
+        auto item = [&](auto key_text, const Word& v) {
+            if (!first)
+                s += ", ";
+            first = false;
+            if (d.b == 0)
+                s += key_text();
+            else if (d.b == 1)
+                s += text_of(v, im, dd.b, false);
+            else
+                s += "(" + key_text() + ", " + text_of(v, im, dd.b, false) + ")";
+        };
+        if (is_dict_s(dw.p)) {
+            for (auto [k, v] : dict<str, Word>::of_object(static_cast<VDictS*>(dw.p)).items())
+                item([&] { return repr(k).text(); }, v);
+        } else {
+            for (auto [k, v] : dict<Int, Word>::of_object(static_cast<VDictI*>(dw.p)).items())
+                item([&] { return text_of(wI(k), im, dd.a, false); }, v);
+        }
+        return s + "])";
+    }
     case T_EXC:
         return as_str_ ? exc_text(static_cast<BaseException*>(w.p)) : exc_repr(static_cast<BaseException*>(w.p));
     case T_CLASS:
@@ -2294,6 +2343,7 @@ bool truth(Word w, const Image* im, std::uint32_t t)
     case T_DICT:
         return is_dict_s(w.p) ? dict<str, Word>::of_object(static_cast<VDictS*>(w.p)).size() != 0
                               : dict<Int, Word>::of_object(static_cast<VDictI*>(w.p)).size() != 0;
+    case T_VIEW: return truth(fields_of(w.p)[0], im, d.a);
     case T_OPT: return w.p != nullptr && (im->types[d.a].tag == T_CLASS || truth(w, im, d.a));
     case T_ANY: return any_truth(w);
     default: return w.p != nullptr;
@@ -3077,7 +3127,7 @@ RegKind kind_of_type(const Image* im, std::uint32_t ty) noexcept
     switch (d.tag) {
     case T_INT: case T_BOOL: case T_ENUM: return RK_INT;
     case T_FLOAT: return RK_FLOAT;
-    case T_STR: case T_LIST: case T_TUPOF: case T_DICT: case T_CLASS: case T_TUPLE: case T_EXC: case T_GEN: case T_FUNC: return RK_REF;
+    case T_STR: case T_LIST: case T_TUPOF: case T_DICT: case T_CLASS: case T_TUPLE: case T_EXC: case T_GEN: case T_FUNC: case T_VIEW: return RK_REF;
     case T_ANY: return RK_ANY;
     case T_OPT: return d.a < im->types.size() && kind_of_type(im, d.a) == RK_REF ? RK_REF : RK_UNKNOWN;
     default: return RK_UNKNOWN;
@@ -3250,6 +3300,9 @@ const char* load(const std::uint8_t* bytes, std::size_t size, Image** out)
         if (d.tag == T_LIST || d.tag == T_TUPOF || d.tag == T_CLASS || d.tag == T_OPT)
             d.a = r.u32();
         else if (d.tag == T_DICT) {
+            d.a = r.u32();
+            d.b = r.u32();
+        } else if (d.tag == T_VIEW) {
             d.a = r.u32();
             d.b = r.u32();
         } else if (d.tag == T_TUPLE) {

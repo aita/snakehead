@@ -886,6 +886,15 @@ Word new_dview(Word dict, int kind)
     return wp(o);
 }
 
+// a typed dict's view (its type, T_VIEW, says which): an object of one word, the dict
+VClass tview_class;
+Word tview_new(Word dict)
+{
+    Object* o = new_words(tview_class, "dict_view", 1, 0);
+    fields_of(o)[0] = dict;
+    return wp(o);
+}
+
 // the view's keys, values or (key, value) tuples, as a list
 Word dview_list(Object* v)
 {
