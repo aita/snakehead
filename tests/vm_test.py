@@ -58,7 +58,9 @@ CORPUS_KNOWN: set[str] = set()
 
 
 # (programs whose hosts the VM can call: free functions, host classes of a header and of a module,
-# and a host's own driver calling the program (the file CPython runs, then the program))
+# a host's own driver calling the program (the file CPython runs, then the program), and script
+# subclasses of host classes. Not here: reentry and poison, whose drivers read the C++ path's own
+# layout of a script class (its fields as members, make() and init()), which the VM's has not.)
 HOST_PROGRAMS = [("tests/hosts/counter/tally.py",) * 2, ("tests/vm/hosts/gauge/meter.py",) * 2,
                  ("tests/hosts/attrs/points.py",) * 2,
                  ("tests/vm/hosts/driven/run.py", "tests/vm/hosts/driven/driven.py"),
@@ -66,7 +68,10 @@ HOST_PROGRAMS = [("tests/hosts/counter/tally.py",) * 2, ("tests/vm/hosts/gauge/m
                  ("tests/hosts/counter/report.py",) * 2,
                  ("tests/hosts/reflect_gc/run.py", "tests/hosts/reflect_gc/reflect_gc.py"),
                  ("tests/hosts/regions/run.py", "tests/hosts/regions/regions.py"),
-                 ("tests/hosts/tracebacks/run.py", "tests/hosts/tracebacks/tracebacks.py")]
+                 ("tests/hosts/tracebacks/run.py", "tests/hosts/tracebacks/tracebacks.py"),
+                 ("tests/hosts/entries/run.py", "tests/hosts/entries/entries.py"),
+                 ("tests/hosts/churn/run.py", "tests/hosts/churn/churn.py"),
+                 ("tests/hosts/boundary/run.py", "tests/hosts/boundary/boundary.py")]
 
 
 def corpus(snakehead: Path, shvm: Path, out: Path) -> int:

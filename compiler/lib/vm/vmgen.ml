@@ -105,7 +105,7 @@ let is_host_exception (c : cls) =
 
 let class_link (c : cls) =
   if c.cbuiltin then c.cname
-  else if is_host_exception c then "host:" ^ Option.get c.chost
+  else if c.chost <> None && not (Semantic.Reflect_types.is_runtime_class c) then "host:" ^ Option.get c.chost
   else match c.origin with
     | Some g -> g.cmod ^ "." ^ g.cname ^ "[" ^ String.concat ", " (List.map ty_name c.targs) ^ "]"
     | None -> c.cmod ^ "." ^ c.cname
@@ -198,6 +198,13 @@ let is_exception_class (c : cls) =
    makes itself, nor a host's exception class) *)
 let is_host_class (c : cls) =
   c.chost <> None && not (Semantic.Reflect_types.is_runtime_class c) && not (is_exception_class c)
+
+(* the host class a script class derives from, if any (its objects are then the glue's) *)
+let host_ancestor (c : cls) =
+  if c.chost <> None then None
+  else
+    let rec up (k : cls) = match k.base with Some b when is_host_class b -> Some b | Some b -> up b | None -> None in
+    up c
 
 (* -- types ----------------------------------------------------------------------------- *)
 
@@ -519,10 +526,11 @@ let field_index loc (c : cls) name =
     | _ :: rest -> find (i + 1) rest in
   find 0 (all_fields c)
 
-(* Its methods' names, its bases' slots first: the vtable. *)
+(* Its methods' names, its bases' slots first: the vtable (none of a host base: its methods are
+   called through their natives, and the C++ virtual reaches a script override). *)
 let rec vtable_names (c : cls) : string list =
   let c = generic_of c in
-  let up = match c.base with Some b when not b.cbuiltin -> vtable_names b | _ -> [] in
+  let up = match c.base with Some b when not b.cbuiltin && b.chost = None -> vtable_names b | _ -> [] in
   (* (a generic method has none: each call names its instance) *)
   up @ List.filter_map (fun (m : meth) -> if List.mem m.mname up || m.mast.type_params <> [] then None else Some m.mname) c.methods
 
@@ -1557,7 +1565,26 @@ and ctor ?(site = -1) fc loc (c : cls) args order d =
   else begin
     if c.chost <> None then unsupported loc "objects of %s in the VM" c.cname;
     let o = temp loc fc in
-    abx fc "NEW" o (classref c);
+    let host = host_ancestor c in
+    let script_init = match init_source c with `Own m -> m.mhost = None && m.mcls.chost = None | `Gen _ -> true | `None -> false in
+    (match host with
+     | Some h when not script_init ->
+       (* made by the glue with the host class's constructor *)
+       let params = Semantic.Check.ctor_params c in
+       host_check_sig loc ("a constructor of " ^ c.cname) params TNone;
+       if List.length args <> List.length params then unsupported loc "this construction of %s in the VM" c.cname;
+       let base = window fc loc args order in
+       abx fc "CALLN" base (List.length args);
+       word fc (native (host_native (Host_glue.NewSub (c, h, class_link c, params))));
+       abc fc "MOV" o base 0
+     | Some h ->
+       (* made by the glue with the host class's default constructor; its __init__ runs after *)
+       let base = temp loc fc in
+       abx fc "CALLN" base 0;
+       word fc (native (host_native (Host_glue.NewSub (c, h, class_link c, []))));
+       abc fc "MOV" o base 0
+     | None -> abx fc "NEW" o (classref c));
+    if host <> None && not script_init then abc fc "MOV" d o 0 else begin
     (* a TypedDict's keys: those given, in the order given *)
     if is_typeddict c then begin
       let base = temps loc fc (1 + List.length order) in
@@ -1603,6 +1630,7 @@ and ctor ?(site = -1) fc loc (c : cls) args order d =
      | `Gen dc -> init_call (dc_link c dc)
      | `None -> if args <> [] then unsupported loc "arguments to a class without __init__");
     abc fc "MOV" d o 0
+    end
   end
 
 (* an Any (of dynamic code's dict) read as a t *)
@@ -3587,6 +3615,23 @@ let rec member_const (x : expr) =
   | None_, _ -> Some (0, TNone)
   | _ -> None
 
+(* The fields of c's objects as the image records them: its own and its bases' (each in its type
+   arguments), then the hidden ones (its attributes' dict, its fields' order, its "<set>" bits,
+   a TypedDict's keys, a FieldInfo's entry), each with its type. *)
+let class_fields (c : cls) =
+  let rec typed_fields (x : cls) =
+    (match base_of x with Some bx when not bx.cbuiltin && bx.chost = None -> typed_fields bx | _ -> [])
+    @ in_instance x (fun () -> List.map (fun (f : field) -> (f.fname, type_index f.floc (resolve f.fty))) (generic_of x).fields) in
+  let fields = typed_fields c
+               @ (if carries_attrs c then [ ("<attrs>", type_index c.cloc TAny) ] else [])
+               @ (if tracked c then [ ("<order>", type_index c.cloc (TList TInt)) ] else [])
+               (* (a TypedDict's keys, in the order they were added: its repr and == are a dict's) *)
+               @ (if is_typeddict c then [ ("<keys>", type_index c.cloc (TList TInt)) ] else [])
+               (* (a reflect.FieldInfo's entry in its class's fields() list, for tag() and tags()) *)
+               @ (if c == Semantic.Reflect_types.field_info then [ ("<field>", type_index c.cloc TInt) ] else []) in
+  (* (its "<set>" bits: 60 to an int word, as many words as it has fields) *)
+  if tracked c then fields @ List.init ((List.length fields + 59) / 60) (fun _ -> ("<set>", type_index c.cloc TInt)) else fields
+
 let emit_class (c : cls) =
   let g = generic_of c in
   if tracked c && List.exists (fun (k : cls) -> (not k.dataclass) && List.exists (fun (f : field) -> f.fdefault <> None) k.fields) (Semantic.Unset.chain c) then
@@ -3603,19 +3648,7 @@ let emit_class (c : cls) =
   str b (exc_type_name c);
   let base_link = match base_of c with Some bc -> class_link bc | None -> "" in
   str b base_link;
-  (* (each class's fields in its type arguments: an instance's, or a base instance's) *)
-  let rec typed_fields (x : cls) =
-    (match base_of x with Some bx when not bx.cbuiltin -> typed_fields bx | _ -> [])
-    @ in_instance x (fun () -> List.map (fun (f : field) -> (f.fname, type_index f.floc (resolve f.fty))) (generic_of x).fields) in
-  let fields = typed_fields c
-               @ (if carries_attrs c then [ ("<attrs>", type_index c.cloc TAny) ] else [])
-               @ (if tracked c then [ ("<order>", type_index c.cloc (TList TInt)) ] else [])
-               (* (a TypedDict's keys, in the order they were added: its repr and == are a dict's) *)
-               @ (if is_typeddict c then [ ("<keys>", type_index c.cloc (TList TInt)) ] else [])
-               (* (a reflect.FieldInfo's entry in its class's fields() list, for tag() and tags()) *)
-               @ (if c == Semantic.Reflect_types.field_info then [ ("<field>", type_index c.cloc TInt) ] else []) in
-  (* (its "<set>" bits: 60 to an int word, as many words as it has fields) *)
-  let fields = if tracked c then fields @ List.init ((List.length fields + 59) / 60) (fun _ -> ("<set>", type_index c.cloc TInt)) else fields in
+  let fields = class_fields c in
   u32 b (List.length fields);
   List.iter (fun (n, t) -> str b n; u32 b t) fields;
   (* the generated __repr__ and __eq__ (the nearest dataclass's, unless a class below it has its
@@ -3648,7 +3681,7 @@ let emit_class (c : cls) =
      (vars() is a TypeError), and vars()'s order where every object has every field *)
   let closed = Semantic.Unset.closed g in
   let rec field_facts (x : cls) =
-    (match base_of x with Some bx when not bx.cbuiltin -> field_facts bx | _ -> [])
+    (match base_of x with Some bx when not bx.cbuiltin && bx.chost = None -> field_facts bx | _ -> [])
     @ in_instance x (fun () ->
         let gx = generic_of x in
         List.map (fun (f : field) ->
@@ -3848,7 +3881,21 @@ let refuse_host_bases (cs : cls list) =
         | None -> () in
       excs c;
       match up c with
-      | Some b when is_host_class b -> unsupported c.cloc "a script class deriving from the host class %s in the VM" b.cname
+      | Some h when is_host_class h ->
+        (* the glue's class of its objects: the host's, its overrides of the host's virtual
+           methods, its fields after them; its base's descriptor in the glue's table *)
+        (match c.base with Some b when b.chost <> None -> ignore (host_native (Host_glue.Desc b)) | _ -> ());
+        if is_generic_cls c then unsupported c.cloc "a generic class deriving from the host class %s in the VM" h.cname;
+        let rec host_methods (k : cls) =
+          if k.chost = None then [] else k.methods @ (match k.base with Some b -> host_methods b | None -> []) in
+        let overrides = List.fold_left (fun acc (hm : meth) ->
+            if not hm.mvirtual || List.exists (fun ((x : meth), _) -> x.mname = hm.mname) acc then acc
+            else match find_method c hm.mname with
+              | Some sm when sm.mhost = None && sm.mcls.chost = None ->
+                host_check_sig sm.mloc ("an override of the host method " ^ hm.mname) hm.msig.params hm.msig.ret;
+                acc @ [ (hm, sm) ]
+              | _ -> acc) [] (host_methods h) in
+        ignore (host_native (Host_glue.Sub (c, h, class_link c, List.length (class_fields c), overrides)))
       | _ -> ()) cs
 
 (* Classes in an order where each comes after its base. *)
