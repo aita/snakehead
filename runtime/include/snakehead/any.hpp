@@ -379,6 +379,8 @@ Int traceback_lineno(Traceback* tb);
 str traceback_name(Traceback* tb);
 str traceback_filename(Traceback* tb);
 str traceback_source(Traceback* tb);
+// A source line for tracebacks to show, from an engine that has no source map (the VM's image)
+void add_source_line(std::string_view file, long line, std::string_view text);
 inline str exception_str_or_none(const BaseException* e) { return e != nullptr ? exception_str(e) : str("None"); }
 inline str exception_repr_or_none(const BaseException* e) { return e != nullptr ? exception_repr(e) : str("None"); }
 

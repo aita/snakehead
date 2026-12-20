@@ -124,7 +124,7 @@ let natives_known =
     "str.find"; "str.isalpha"; "str.isdigit"; "str.islower"; "str.isspace"; "str.isupper"; "str.join";
     "str.ljust"; "str.lower"; "str.lstrip"; "str.replace"; "str.rjust"; "str.rstrip"; "str.split";
     "str.startswith"; "str.strip"; "str.title"; "str.upper"; "str.zfill"; "sum_f"; "sum_i";
-    "type.name"; "hash"; "list.set_slice"; "list.erase_slice"; "time.sleep_any"; "math.vector_norm"; "round_f_digits"; "round_i_digits"; "td.init"; "dict.next_pos"; "dict.item_at"; "ue.encoding"; "ue.reason"; "ue.start"; "ue.end"; "ue.decode_object"; "ue.encode_object"; "bytes.lit"; "bytes.new"; "bytearray.new"; "bytes.of_count"; "bytearray.of_count"; "bytes.of_ints"; "bytearray.of_ints"; "bytes.of_view"; "bytearray.of_view"; "bytes.fromhex"; "bytearray.fromhex"; "encode_utf8"; "encode_ascii"; "encode_latin1"; "encode_named"; "b.len"; "b.get"; "b.set"; "b.eq"; "b.cmp"; "b.add"; "b.mul"; "b.iadd"; "b.imul"; "b.decode_utf8"; "b.decode_ascii"; "b.decode_latin1"; "b.decode_named"; "b.hex"; "b.find"; "b.find_i"; "b.index"; "b.index_i"; "b.count"; "b.count_i"; "b.contains"; "b.contains_i"; "b.startswith"; "b.endswith"; "b.split"; "b.split_whitespace"; "b.join"; "b.replace"; "b.strip"; "b.lstrip"; "b.rstrip"; "b.upper"; "b.lower"; "b.slice"; "b.to_list"; "b.append"; "b.extend"; "b.extend_ints"; "b.pop"; "b.insert"; "b.remove"; "b.clear"; "b.reverse"; "b.copy"; "b.erase_slice"; "b.erase"; "b.set_slice"; "random.seed"; "random.random"; "third_party_notices"; "view.new"; "dict.end_pos"; "dict.prev_pos"; "view.dict"; "exec.new"; "job.new"; "job.set"; "job.fail"; "job.result"; "job.done"; "exec.shutdown"; "dict.get_t"; "list.boxed_t"; "td.has"; "td.count"; "td.add"; "td.check"; "td.del"; "exc.notes"; "math.erf"; "math.erfc"; "math.fabs"; "math.ldexp"; "math.frexp_mantissa"; "math.frexp_exponent"; "math.modf_fraction"; "math.modf_integer"; "math.isnan"; "math.isinf"; "math.isfinite"; "math.nextafter"; "math.nextafter_steps"; "math.ulp"; "time.perf_counter_ns"; "time.time"; "time.time_ns"; "time.sleep"; "math.atan2"; "math.copysign"; "math.fma"; "time.perf_counter"; "percent_chr"; "exc.add_note"; "id"; "format_str"; "format_bool"; "percent_spec"; "dict.iter_check"; "object.field_set"; "reflect.vars"; "reflect.hasattr"; "reflect.getattr"; "reflect.getattr_or"; "reflect.setattr"; "vm.collect"; "vm.live_bytes"; "exc.setargs"; "exc.with_cause"; "exc.system_exit"; "exc.value"; "exc.code";
+    "type.name"; "hash"; "list.set_slice"; "list.erase_slice"; "time.sleep_any"; "math.vector_norm"; "round_f_digits"; "round_i_digits"; "td.init"; "dict.next_pos"; "dict.item_at"; "ue.encoding"; "ue.reason"; "ue.start"; "ue.end"; "ue.decode_object"; "ue.encode_object"; "bytes.lit"; "bytes.new"; "bytearray.new"; "bytes.of_count"; "bytearray.of_count"; "bytes.of_ints"; "bytearray.of_ints"; "bytes.of_view"; "bytearray.of_view"; "bytes.fromhex"; "bytearray.fromhex"; "encode_utf8"; "encode_ascii"; "encode_latin1"; "encode_named"; "b.len"; "b.get"; "b.set"; "b.eq"; "b.cmp"; "b.add"; "b.mul"; "b.iadd"; "b.imul"; "b.decode_utf8"; "b.decode_ascii"; "b.decode_latin1"; "b.decode_named"; "b.hex"; "b.find"; "b.find_i"; "b.index"; "b.index_i"; "b.count"; "b.count_i"; "b.contains"; "b.contains_i"; "b.startswith"; "b.endswith"; "b.split"; "b.split_whitespace"; "b.join"; "b.replace"; "b.strip"; "b.lstrip"; "b.rstrip"; "b.upper"; "b.lower"; "b.slice"; "b.to_list"; "b.append"; "b.extend"; "b.extend_ints"; "b.pop"; "b.insert"; "b.remove"; "b.clear"; "b.reverse"; "b.copy"; "b.erase_slice"; "b.erase"; "b.set_slice"; "random.seed"; "random.random"; "third_party_notices"; "exc.with_tb"; "exc.traceback"; "tb.next"; "tb.lineno"; "tb.name"; "tb.filename"; "tb.source"; "exc.type_name"; "exc.report_str"; "view.new"; "dict.end_pos"; "dict.prev_pos"; "view.dict"; "exec.new"; "job.new"; "job.set"; "job.fail"; "job.result"; "job.done"; "exec.shutdown"; "dict.get_t"; "list.boxed_t"; "td.has"; "td.count"; "td.add"; "td.check"; "td.del"; "exc.notes"; "math.erf"; "math.erfc"; "math.fabs"; "math.ldexp"; "math.frexp_mantissa"; "math.frexp_exponent"; "math.modf_fraction"; "math.modf_integer"; "math.isnan"; "math.isinf"; "math.isfinite"; "math.nextafter"; "math.nextafter_steps"; "math.ulp"; "time.perf_counter_ns"; "time.time"; "time.time_ns"; "time.sleep"; "math.atan2"; "math.copysign"; "math.fma"; "time.perf_counter"; "percent_chr"; "exc.add_note"; "id"; "format_str"; "format_bool"; "percent_spec"; "dict.iter_check"; "object.field_set"; "reflect.vars"; "reflect.hasattr"; "reflect.getattr"; "reflect.getattr_or"; "reflect.setattr"; "vm.collect"; "vm.live_bytes"; "exc.setargs"; "exc.with_cause"; "exc.system_exit"; "exc.value"; "exc.code";
     "exc.repr"; "exc.cause"; "exc.context"; "exc.suppress_context"; "exc.enter"; "exc.leave"; "gen.check_sent"; "exc.handling"; "exc.reraise"; "exc.repr_or_none"; "exc.str_or_none"; "exc.args"; "tupleof.get"; "range_last"; "range_count"; "divmod_f"; "pow_mod"; "list.as_floats"; "dict.copy"; "flag.contains"; "flag.name_t"; "flag.members"; "flag.of"; "flag.invert"; "bit_count"; "tuple.at"; "str.maketrans"; "str.maketrans_d"; "str.translate"; "min_or_t"; "max_or_t"; "min2_t"; "max2_t"; "type.repr"; "free_var"; "dict.merge"; "dict.update"; "str.split_whitespace"; "str.partition"; "str.rpartition"; "str.startswith_any"; "str.endswith_any"; "min_or_i"; "max_or_i"; "min_or_f"; "max_or_f"; "min_or_s"; "max_or_s"; "sys.argv";
     "min_s"; "max_s"; "min2_s"; "max2_s"; "str.swapcase"; "str.splitlines"; "math.sqrt"; "format_int"; "format_float";
     "int_base"; "slice3"; "dict.setdefault"; "list.irepeat"; "str.find_at"; "str.rfind_at"; "str.count_at"; "str.startswith_at"; "str.endswith_at"; "str.index_at"; "str.rindex_at"; "str.rfind"; "str.index"; "str.rindex"; "str.removeprefix"; "str.removesuffix";
@@ -376,6 +376,7 @@ let rec type_index loc (t : ty) : int =
     | TFunc _ -> DFn
     | TAny -> DAny
     | TJob _ | TExecutor -> DAny
+    | TTraceback -> DAny   (* (the shared runtime's entry, an object an Any word holds as it is) *)
     | TBytes | TByteArray -> DAny   (* (its object, which an Any word holds as it is: vm.cpp's any_text...) *)   (* (an object of dynamic.inc's: a Future, an executor) *)
     | TUnion _ when union_ok t -> DAny
     | t -> unsupported loc "values of type %s in the VM" (ty_name t) in
@@ -742,6 +743,11 @@ and into fc (x : expr) d =
   let saved = fc.top in
   (match x.e with
    | Int n -> if fits16 n then abx fc "LOADI" d (Int64.to_int n + 32768) else abx fc "LOADK" d (const_index (KInt n))
+   | BigInt b ->
+     (* past 64 bits: its decimal text in the constant pool, parsed as int() parses it *)
+     let t = temp loc fc in
+     abx fc "LOADK" t (const_index (KStr (Syntax.Bigint.to_string b)));
+     abc fc "PARSEI" d t 0
    | Float (f, _) -> abx fc "LOADK" d (const_index (KFloat f))
    | Bool b -> abc fc "LOADB" d (if b then 1 else 0) 0
    | Str s -> abx fc "LOADK" d (const_index (KStr s))
@@ -1978,9 +1984,16 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
       abx fc "CALLN" base 3;
       word fc (native "free_var");
       into fc (arg 0) d
-    (* e.with_traceback(None): the VM keeps no tracebacks, so e itself (tb's None evaluated too) *)
-    | CFunc "snakehead::with_traceback" when (match (arg 1).e with None_ -> true | _ -> false) -> into fc (arg 0) d
-    | CFunc "snakehead::with_traceback" -> unsupported loc "with_traceback() of a traceback in the VM"
+    (* tracebacks (SPEC.md 4.2): the shared runtime's entries, which the VM adds as frames pass *)
+    | CFunc "snakehead::with_traceback" -> native_call "exc.with_tb"
+    | CFunc "snakehead::exception_traceback_read" -> native_call "exc.traceback"
+    | CFunc "snakehead::traceback_next" -> native_call "tb.next"
+    | CFunc "snakehead::traceback_lineno" -> native_call "tb.lineno"
+    | CFunc "snakehead::traceback_name" -> native_call "tb.name"
+    | CFunc "snakehead::traceback_filename" -> native_call "tb.filename"
+    | CFunc "snakehead::traceback_source" -> native_call "tb.source"
+    | CFunc "snakehead::exception_type_name" -> native_call "exc.type_name"
+    | CFunc "snakehead::exception_report_str" -> native_call "exc.report_str"
     | CFunc "snakehead::id_of" when List.length args = 1 && kind_of (arg 0).ty = KR -> native_call "id"
     | CFunc "snakehead::unreachable" -> ()
     | CFunc "snakehead::hash_u64" -> hash_of fc loc (arg 0) TInt d
@@ -2075,6 +2088,12 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
     | CFunc "snakehead::with_cause" -> native_call "exc.with_cause"
     | CFunc "snakehead::exception_value" -> native_call "exc.value"
     | CFunc "snakehead::exception_code" -> native_call "exc.code"
+    | CFunc n when String.starts_with ~prefix:"snakehead::overload_member<" n && union_ok (arg 0).ty ->
+      (* an overloaded function's result (its union) as the overload chosen gives it: UNBOX's check *)
+      union_member fc loc (arg 0) ty d
+    | CFunc "snakehead::overload_not_none" ->
+      (* its object where the implementation's result may be None: narrowed (None a TypeError) *)
+      into fc (Semantic.Builtin_facts.call (Narrow ty) ty loc [ arg 0 ]) d
     | CFunc "as_tuple_" -> (
       (* a NamedTuple's fields as a tuple *)
       match (arg 0).ty with
@@ -2673,10 +2692,13 @@ and reg_local fc r ty loc =
 and with_exit fc loc m mty (exit_ : meth) (e : int option) =
   let saved = fc.top in
   let recv = reg_local fc m mty loc in
-  let arg (p : param) = match e with
+  let arg i (p : param) = match e with
+    | Some r when i = 2 ->
+      (* its traceback: the exception's (the runtime's entries, as e.__traceback__ reads them) *)
+      Semantic.Builtin_facts.(call_rt (runtime (CFunc "snakehead::exception_traceback_read"))) p.pvar.vty loc [ reg_local fc r p.pvar.vty loc ]
     | Some r -> reg_local fc r p.pvar.vty loc
     | None -> { e = None_; ty = p.pvar.vty; loc } in
-  let args = recv :: List.map arg exit_.msig.params in
+  let args = recv :: List.mapi arg exit_.msig.params in
   let d = temp loc fc in
   call fc loc exit_.msig.ret (Method exit_) args (List.init (List.length args) Fun.id) d;
   fc.top <- saved;
@@ -2688,7 +2710,7 @@ and with_exit fc loc m mty (exit_ : meth) (e : int option) =
 and with_ fc loc m v (enter : meth) (exit_ : meth) body =
   (* the type and the traceback the VM passes as the exception itself: only `is None` reads them *)
   List.iteri (fun i (p : param) ->
-      if i <> 1 then begin
+      if i = 0 then begin
         let all = ref 0 and tested = ref 0 in
         List.iter (iter_expr (fun (x : expr) ->
             match x.e with
@@ -2728,7 +2750,9 @@ and with_ fc loc m v (enter : meth) (exit_ : meth) body =
     (ranges start (List.sort Stdlib.compare !holes));
   let saved = fc.top in
   let recv = reg_local fc mreg m.ty loc in
-  let args = recv :: List.map (fun (p : param) -> reg_local fc e p.pvar.vty loc) exit_.msig.params in
+  let args = recv :: List.mapi (fun i (p : param) ->
+      if i = 2 then Semantic.Builtin_facts.(call_rt (runtime (CFunc "snakehead::exception_traceback_read"))) p.pvar.vty loc [ reg_local fc e p.pvar.vty loc ]
+      else reg_local fc e p.pvar.vty loc) exit_.msig.params in
   let r = temp loc fc in
   handling fc loc e (fun () -> call fc loc exit_.msig.ret (Method exit_) args (List.init (List.length args) Fun.id) r);
   (* a true result swallows it: on after the with *)
@@ -2795,6 +2819,22 @@ let rec default_word b (d : expr option) =
   | Some { e = Str x; _ } -> Buffer.add_uint8 b 6; u32 b (String.length x); Buffer.add_string b x
   | Some _ -> Buffer.add_uint8 b 7
 
+(* The source lines a traceback shows (the traceback module's line, an uncaught exception's
+   report): each line the code names, of its module's source (shown name -> the source), stripped. *)
+let file_paths : (string, string) Hashtbl.t = Hashtbl.create 8
+let file_lines : (string, string array) Hashtbl.t = Hashtbl.create 8
+let src_lines : (string * int, string) Hashtbl.t = Hashtbl.create 64
+let source_line file line =
+  let lines = match Hashtbl.find_opt file_lines file with
+    | Some a -> a
+    | None ->
+      let a = match Hashtbl.find_opt file_paths file with
+        | Some source -> Array.of_list (String.split_on_char '\n' source)
+        | None -> [||] in
+      Hashtbl.replace file_lines file a;
+      a in
+  if line >= 1 && line <= Array.length lines then String.trim lines.(line - 1) else ""
+
 let emit_func ~link ~shown ?qual ~file ~(defloc : loc) ~nparams ?(ptys = []) ?(params = []) ?ret fc =
   let b = Buffer.create 256 in
   str b link;
@@ -2834,6 +2874,10 @@ let emit_func ~link ~shown ?qual ~file ~(defloc : loc) ~nparams ?(ptys = []) ?(p
   let b = Buffer.create 256 in
   for i = 0 to fc.pc - 1 do u32 b fc.code.(i) done;
   let lines = List.rev fc.lines in
+  List.iter (fun (_, l) ->
+      let line = l + !line_base in
+      if file <> "" && not (Hashtbl.mem src_lines (file, line)) then
+        (match source_line file line with "" -> () | t -> Hashtbl.replace src_lines (file, line) t)) lines;
   u32 b (List.length lines);
   List.iter (fun (pc, l) -> u32 b pc; u32 b l) lines;
   u32 b (List.length fc.handlers);
@@ -3354,7 +3398,7 @@ let write_image ~entry =
   let im = !img in
   let b = Buffer.create 4096 in
   u32 b 0x43424853;
-  u16 b 14;
+  u16 b 15;
   u16 b 0;
   let consts = items im.consts in
   u32 b (List.length consts);
@@ -3403,6 +3447,10 @@ let write_image ~entry =
   List.iter (fun (n, t) -> str b n; u32 b t) gs;
   refs im.natives;
   str b entry;
+  (* the source lines (image version 15) *)
+  let srcs = List.sort Stdlib.compare (Hashtbl.fold (fun (f, l) t acc -> (f, l, t) :: acc) src_lines []) in
+  u32 b (List.length srcs);
+  List.iter (fun (f, l, t) -> str b f; u32 b l; str b t) srcs;
   Buffer.contents b
 
 (* the file each generic class is in (its instances' methods are compiled from it) *)
@@ -3453,6 +3501,10 @@ let compile (p : program) : string =
   Hashtbl.reset requested_instances;
   register_closures p;
   let file_of (m : module_) = if m == p.root then Filename.basename m.file else m.file in
+  Hashtbl.reset file_paths;
+  Hashtbl.reset file_lines;
+  Hashtbl.reset src_lines;
+  List.iter (fun (m : module_) -> Hashtbl.replace file_paths (file_of m) m.source) p.modules;
   Hashtbl.reset module_files;
   List.iter (fun (m : module_) -> Hashtbl.replace module_files m.mod_name (file_of m)) p.modules;
   let classes = List.concat_map (fun (m : module_) -> List.filter_map (function IClass c when c.chost = None -> Some (m, c) | _ -> None) m.items) p.modules in

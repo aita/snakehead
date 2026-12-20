@@ -59,6 +59,11 @@ union Word {
 };
 static_assert(sizeof(Word) == 8);
 
+// The exception the VM's code handles (ctx().handling), kept here too: a runtime operation's
+// error, which jumps to the dispatch loop's host entry, gives the runtime the one handled when
+// that entry began, an except clause's that may have ended since (execute takes this one back).
+BaseException* vm_handling = nullptr;   // (marked with the registers: pinned)
+
 // A Word of no known kind (an int, a float or a reference): marked conservatively, which pins
 // what it points at.
 inline void mark_raw(const Word& w) { snakehead::gc::mini::mark_maybe(static_cast<std::uintptr_t>(w.u)); }
@@ -732,6 +737,7 @@ void trace_register_file(Tracer& t, void*) noexcept
     for (std::uint32_t i = 0; i < used; i++)
         if (!((typed_regs[i / 64] >> (i % 64)) & 1))
             mark_raw(regs[i]);
+    snakehead::gc::mini::mark_maybe(reinterpret_cast<std::uintptr_t>(vm_handling));
 }
 
 void own_register_file()
@@ -1381,6 +1387,16 @@ const NativeEntry native_table[] = {
     {"random.seed", NV(x) snakehead::random::seed(iv(a[0])); *r = wp(nullptr); NE},
     {"random.random", NV(x) *r = wf(snakehead::random::random()); NE},
     {"third_party_notices", NV(x) *r = of_str(snakehead::third_party_notices()); NE},
+    // tracebacks (SPEC.md 4.2): the shared runtime's entries, added as an exception passes a frame
+    {"exc.with_tb", NV(x) snakehead::with_traceback(static_cast<BaseException*>(a[0].p), static_cast<Traceback*>(a[1].p)); *r = a[0]; NE},
+    {"exc.traceback", NV(x) *r = wp(snakehead::exception_traceback_read(static_cast<BaseException*>(a[0].p))); NE},
+    {"tb.next", NV(x) *r = wp(snakehead::traceback_next(static_cast<Traceback*>(a[0].p))); NE},
+    {"tb.lineno", NV(x) *r = wI(snakehead::traceback_lineno(static_cast<Traceback*>(a[0].p))); NE},
+    {"tb.name", NV(x) *r = of_str(snakehead::traceback_name(static_cast<Traceback*>(a[0].p))); NE},
+    {"tb.filename", NV(x) *r = of_str(snakehead::traceback_filename(static_cast<Traceback*>(a[0].p))); NE},
+    {"tb.source", NV(x) *r = of_str(snakehead::traceback_source(static_cast<Traceback*>(a[0].p))); NE},
+    {"exc.type_name", NV(x) *r = of_str(snakehead::exception_type_name(static_cast<BaseException*>(a[0].p))); NE},
+    {"exc.report_str", NV(x) *r = of_str(snakehead::exception_report_str(static_cast<BaseException*>(a[0].p))); NE},
     {"view.new", NV(x) *r = tview_new(a[0]); NE},
     {"view.dict", NV(x) *r = fields_of(a[0].p)[0]; NE},
     {"exec.new", NV(x) *r = executor_new(n > 0, n > 0 ? iv(a[0]).value() : 0); NE},
@@ -2017,6 +2033,17 @@ Word field_value(Object* o, std::uint32_t i)
     Word v = fields_of(o)[i];
     (void)read_field(o, i, &v);
     return v;
+}
+
+// str(e) of an exception whose script class has its own __str__ (the report, the traceback
+// module: exception_text, which runs it under an entry of its own); a raise in it left pending
+snakehead::str vm_exception_str(BaseException* e)
+{
+    Word arg = wp(e);
+    const Word w = call_function(class_of(e)->str_, &arg, 1);
+    if (snakehead::raised())
+        return snakehead::str("");
+    return as_str(w);
 }
 
 std::string object_text(Object* o, bool as_str)
@@ -3063,17 +3090,23 @@ void finish_gen(GenObj* g)
     std::memset(static_cast<void*>(g->regs()), 0, g->nregs * sizeof(Word));
 }
 
+void set_handling(BaseException* e)  // (vm_handling's)
+{
+    vm_handling = e;
+    ctx().handling = e;
+}
+
 // Its resumption makes the exception it handles the one being handled; its suspension or end
 // gives its resumer's back.
 void gen_resumed(GenObj* g)
 {
     g->caller_exc = ctx().handling;
     if (g->exc != nullptr)
-        ctx().handling = g->exc;
+        set_handling(g->exc);
 }
 void gen_left(GenObj* g)
 {
-    ctx().handling = g->caller_exc;
+    set_handling(g->caller_exc);
     g->caller_exc = nullptr;
 }
 
@@ -3091,7 +3124,7 @@ Word handling_enter(Word e)
     BaseException* const prev = g != nullptr ? g->exc : ctx().handling;
     if (g != nullptr)
         g->exc = static_cast<BaseException*>(e.p);
-    ctx().handling = static_cast<BaseException*>(e.p);
+    set_handling(static_cast<BaseException*>(e.p));
     return wp(prev);
 }
 void handling_leave(Word prev)
@@ -3100,9 +3133,9 @@ void handling_leave(Word prev)
     GenObj* g = nframes > 0 ? frames[nframes - 1].gen : nullptr;
     if (g != nullptr) {
         g->exc = p;
-        ctx().handling = p != nullptr ? p : g->caller_exc;
+        set_handling(p != nullptr ? p : g->caller_exc);
     } else {
-        ctx().handling = p;
+        set_handling(p);
     }
 }
 
@@ -3359,7 +3392,7 @@ const char* load(const std::uint8_t* bytes, std::size_t size, Image** out)
     Reader r{bytes, bytes + size};
     if (r.u32() != magic)
         return "not an image (no SHBC header)";
-    if (r.u16() != 14)
+    if (r.u16() != 15)
         return "an image of another version";
     r.u16();
     auto* im = new Image;
@@ -3608,8 +3641,11 @@ const char* load(const std::uint8_t* bytes, std::size_t size, Image** out)
         }
         if (!reprf.empty())
             c->repr = find_named(linker.funcs, reprf);
-        if (!strf.empty())
+        if (!strf.empty()) {
             c->str_ = find_named(linker.funcs, strf);
+            if (c->exception && c->str_ != nullptr)
+                snakehead::register_exception_str(&c->desc, vm_exception_str);
+        }
         linker.classes.emplace_back(link, c);
     }
     // the references the code makes
@@ -3666,6 +3702,14 @@ const char* load(const std::uint8_t* bytes, std::size_t size, Image** out)
         im->natives.push_back(fn);
     }
     const std::string entry = r.text();
+    // the source lines a traceback shows
+    const std::uint32_t nsrc = r.u32();
+    for (std::uint32_t i = 0; i < nsrc && r.error == nullptr; i++) {
+        const std::string file = r.text();
+        const std::uint32_t line = r.u32();
+        const std::string text = r.text();
+        snakehead::add_source_line(file, static_cast<long>(line), text);
+    }
     if (r.error != nullptr)
         return r.error;
     if (!entry.empty())
@@ -4853,6 +4897,7 @@ Word execute(int stop)
         });
         if (end.returned && out)
             return end.value;
+        ctx().handling = vm_handling;
         if (out.stopped != Fatal::none) {
             nframes = stop;
             Word w;
@@ -5056,7 +5101,7 @@ int run(Image* image, bool program)
         return 1;
     }
     execute(0);
-    ctx().handling = nullptr;   // (a fault may have left a clause without its exc.leave)
+    set_handling(nullptr);   // (a fault may have left a clause without its exc.leave)
     for (Word* w = regs; w < regs_used; w++)
         w->u = 0;
     regs_used = regs;
