@@ -244,6 +244,10 @@ We do **not** split the registers physically into separate banks for ints, float
 - **Dynamic code's operations** (`a + b`, `a.x`, `a.m()` on an `Any`) are one opcode, `DYN`,
   which calls the shared runtime's dynamic operations on the runtime's 16-byte `snakehead::Any`
   (the VM converts at the call) and does what the VM's own values do (section 9.8).
+- **A union is an `Any` too** (`int | None`, `int | str`, section 9.10): each member is boxed
+  as dynamic code boxes it, so None, an int and a float stay apart with no tag of their own.
+  Making one is `BOX`, reading a member the narrowing made sure of is `UNBOX`, and
+  `isinstance` is `ANYIS`; a union of some of the members is the same word.
 
 ### 4.5 NaN-boxing: not for typed registers, a candidate for `Any`
 
@@ -657,9 +661,9 @@ generator programs now match CPython (the one pinned difference, SPEC.md 8.1 ite
 C++ path). Also fixed: a traceback's `<module>` line is the main guard's `main()` call, not
 `def main`, on the VM and in the C++ path's source map. Text: Pico 362,528 B (+1.4 KB).
 
-**Not done.** A generator's return value is not kept in `StopIteration.value` (the VM's exceptions hold text
-only); `yield from` gets it through the loop mode. `throw()` and `close()` on a generator
-delegating with `yield from` act on the outer one and are not passed to the inner one.
+**Not done.** A generator's return value is not kept in `StopIteration.value`; `yield from`
+gets it through the loop mode. `close()` and, since section 9.10, `throw()` on a generator
+delegating with `yield from` are passed to the inner one.
 
 ### 9.5 Closures and function values
 
@@ -1035,6 +1039,54 @@ comparisons. `tests/vm/cases/fixed_width.py` and `typed_sets.py` run as CPython 
 the VM corpus is 73 programs (from 62), all as CPython, also on a 256 KiB arena with stress 1
 and with the REPL's transcript on QEMU's Cortex-M3. Text: Pico 440,112 B (+3 KB).
 
+### 9.10 The VM's model widened: exceptions' args, the exception being handled, unions, generics
+
+**Exceptions keep their args as the C++ path does.** An exception made with arguments
+(`ValueError("bad", 3)`, a script class without `__init__`, `super().__init__(a, b)`, a class
+whose `__init__` takes positional arguments) gets a tuple of the shared runtime's `Any`s in
+`BaseException::args_`, through the native `exc.setargs` (each register converted by
+`to_any`). `str(e)`, `repr(e)` and `SystemExit`'s status then come from the runtime's own functions (a
+generator's return value is not yet a `StopIteration`'s value: open point 5). `sys.exit(code)` is `exc.system_exit`, and an uncaught `SystemExit`
+ends a program with its code. `raise e from c` is `exc.with_cause`; `__cause__`, `__context__`
+and `__suppress_context__` are natives that read the fields.
+
+**The exception being handled.** The VM keeps the runtime's `handling` (`sys.exception()`) as
+the C++ path does. An except clause's body, a `finally` run with an exception in flight and an
+`__exit__` called with one run between `exc.enter` (which gives back what was handled before)
+and `exc.leave`. The compiler leaves through `exc.leave` at the body's end, on a `return`,
+`break` or `continue` (one more kind of cleanup, beside `finally`), and on an exception (a
+handler around the body, which raises it on). A generator keeps the exception it handles across
+its suspensions (`GenObj::exc`) and its resumer's while it runs (`caller_exc`). What is thrown
+into it gets its own exception as context, never the resumer's. So a later exception's
+`__context__` is set where CPython sets it. A bare `raise` anywhere raises what is handled, or
+`RuntimeError`. `RERAISE` adds no traceback entry for the frame it is in, as CPython adds none.
+
+**Generators.** `throw()` reaches the generator a `yield from` delegates to: RESUME's mode 7
+throws into it and goes on as a `for` step. A generator whose send type cannot hold None checks
+each resumption: `next()` or a `for` loop resuming `x = yield v` raises the C++ path's
+`TypeError` (`gen.check_sent`). A `yield from` passes on whether its own resumption sent None
+(bit 7 of the mode word).
+
+**Unions are `Any`s** (section 4.4). Their members may be int, float, bool, None, str, lists,
+dicts and objects. Members an `Any` cannot tell apart from another (an enum's int, a
+fixed-width int, a type variable) or holds converted (a tuple) are refused for now. This covers
+`Optional[int]` and the other optionals of a scalar, which had no word for None before.
+
+**Generic functions are compiled per instance**, as C++ instantiates a template.
+`Generic (f, tys)` asks for `f[tys]`, compiled before the image is written, with the type
+parameters standing for the arguments (`tsubst`, which `base_ty` and `type_index` read). A
+constrained generic's combination is the checker's own instance (`Hir.func.mono`). A closure
+in an instance is an instance too. Generic methods are called by their instance's link and
+have no vtable slot. Generic classes are not done: their objects would need a class per
+instance, since a field of type `T` is traced by its type.
+
+**Costs in test mode.** With `SNAKEHEAD_GC_MINI_MOVE=1` every collection compacts and poisons
+what is left free. The free tail is now poisoned only up to where blocks were allocated since
+it last was (`dirty_end`), and bitmap ranges are cleared a word at a time. With stress 7,
+`init_raises_midway` went from over 60 s to 31 s.
+
+The VM corpus is 109 programs (from 73), all as CPython, with stress 7 and compaction.
+
 ## 10. Open points
 
 1. Whether the C++ path's `Any` should be NaN-boxed as the VM's is (section 9.7), measured on the
@@ -1047,8 +1099,9 @@ and with the REPL's transcript on QEMU's Cortex-M3. Text: Pico 440,112 B (+3 KB)
 5. The VM's coverage: coroutines, inline caches for `DYN` (section 9.8), several modules,
    `u64`, frozensets, value classes, fields that may be read before they are set (the C++
    path's set bits), a field narrowed by `isinstance()` read again, tuple keys for `key=`,
-   `sys.argv`, and `SystemExit` from `__exit__`. For generators (section 9.4):
-   `StopIteration.value`, and `throw()` through `yield from`. Register types in the image,
+   `sys.argv`, and `SystemExit` from `__exit__`, generic classes, Protocol values kept as one
+   (their wrapper objects), unions with a tuple or an enum member, `tuple[T, ...]` (which
+   `e.args` is), a generator's return value as its `StopIteration`'s value. Register types in the image,
    verified at load (section 4.2): done for the variables' registers (section 9.2, "Registers");
    the temporaries have no types recorded.
 6. Testing: done for the corpus (section 9.9). The runtime's own GC stress tests under the mini
