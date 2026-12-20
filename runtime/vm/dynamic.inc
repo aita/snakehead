@@ -229,7 +229,7 @@ constexpr std::uint64_t SLOT_EMPTY = 2, SLOT_DUMMY = 3;
 constexpr std::uint64_t UNBOUND = 4;   // a local of dynamic code before its first assignment   // words no Any is (None 0, bools 6 and 7)
 constexpr std::uint64_t LINEAR_PROBES = 9;
 enum : int { SF_TABLE, SF_FILL, SF_USED, SF_MASK, SF_FINGER, SF_N };
-VClass set_class, settable_class;
+VClass set_class, settable_class, frozenset_class;   // (a frozenset: a set's layout, hashable)
 
 // An object of Words: a set (its table, then counts), a set's table (an Any key, or
 // SLOT_EMPTY or SLOT_DUMMY, then its hash, in each pair) or a dict view (its dict, an Any)
@@ -238,7 +238,7 @@ void trace_words(snakehead::gc::Object* g, Tracer& t) noexcept
     auto* o = static_cast<Object*>(g);
     Word* f = fields_of(o);
     const std::uint32_t n = static_cast<VObj*>(o)->nfields;
-    if (o->type == &set_class.gctype)
+    if (o->type == &set_class.gctype || o->type == &frozenset_class.gctype)
         f[SF_TABLE].trace_fields(t);
     else if (o->type == &settable_class.gctype)
         for (std::uint32_t i = 0; i < n; i += 2)
@@ -248,8 +248,8 @@ void trace_words(snakehead::gc::Object* g, Tracer& t) noexcept
             f[i].trace_fields(t);
 }
 
-// an object of n words, each `fill`
-Object* new_words(VClass& c, const char* name, std::uint32_t n, std::uint64_t fill)
+// the class of objects of words, set up the first time
+void words_class(VClass& c, const char* name)
 {
     if (c.gctype.trace == nullptr) {
         c.name = name;
@@ -259,6 +259,12 @@ Object* new_words(VClass& c, const char* name, std::uint32_t n, std::uint64_t fi
         c.gctype.extension = &c.desc;
         c.desc = Descriptor{name, nullptr, &c.gctype, "builtins", 0, Kind::Class, 0, 0, 0, nullptr};
     }
+}
+
+// an object of n words, each `fill`
+Object* new_words(VClass& c, const char* name, std::uint32_t n, std::uint64_t fill)
+{
+    words_class(c, name);
     void* p = snakehead::allocate(c.field_offset + n * sizeof(Word));
     const snakehead::gc::Type* t = &c.gctype;
     std::memcpy(p, &t, sizeof t);
@@ -269,7 +275,8 @@ Object* new_words(VClass& c, const char* name, std::uint32_t n, std::uint64_t fi
     return static_cast<Object*>(p);
 }
 
-bool is_set_object(const Object* o) { return o->type == &set_class.gctype; }
+bool is_set_object(const Object* o) { return o->type == &set_class.gctype || o->type == &frozenset_class.gctype; }
+bool is_frozenset_object(const Object* o) { return o->type == &frozenset_class.gctype; }
 bool is_set(Word w) { return any_kind(w) == A_OBJ && is_set_object(w.p); }
 inline Word* sf(Object* s) { return fields_of(s); }
 inline Word* st(Object* s) { return fields_of(sf(s)[SF_TABLE].p); }
@@ -283,6 +290,16 @@ Object* new_set_table(std::uint64_t size)
         f[2 * i].u = SLOT_EMPTY;
     return t;
 }
+
+// a set made a frozenset (one no one else holds yet)
+Object* freeze(Object* s)
+{
+    words_class(frozenset_class, "frozenset");
+    s->type = &frozenset_class.gctype;
+    return s;
+}
+// a new set's result as so's kind: a frozenset of a frozenset's operation
+inline Object* like(const Object* so, Object* r) { return is_frozenset_object(so) && !is_frozenset_object(r) ? freeze(r) : r; }
 
 Object* new_set()
 {
@@ -340,6 +357,8 @@ const VClass* script_class(Word w);
 const Func* find_method(const VClass* c, std::string_view name);
 Word dyn_call(const Func* f, Word* args, std::uint32_t n, std::uint32_t skip, const std::vector<std::string_view>& kws);
 
+std::int64_t frozenset_hash(Object* s);
+
 // hash(w), false (and the type in *bad) for an unhashable one
 bool hash_of(Word w, std::int64_t* out, const char** bad)
 {
@@ -352,7 +371,7 @@ bool hash_of(Word w, std::int64_t* out, const char** bad)
     }
     Object* o = w.p;
     if (o->type == &StrObject::gc_type) {
-        *out = hash_fix(static_cast<std::int64_t>(snakehead::hash_key(as_str(w)) & 0x7fffffffffffffffull));
+        *out = snakehead::hash_str(as_str(w)).value();   // (CPython's, PYTHONHASHSEED=0)
         return true;
     }
     // a dataclass's generated __hash__: its eq fields' (boxed) as a tuple of them hashes
@@ -373,6 +392,10 @@ bool hash_of(Word w, std::int64_t* out, const char** bad)
         }
         acc += static_cast<std::uint64_t>(n) ^ (P5 ^ 3527539ull);
         *out = acc == ~0ull ? 1546275796 : static_cast<std::int64_t>(acc);
+        return true;
+    }
+    if (is_frozenset_object(o)) {
+        *out = frozenset_hash(o);
         return true;
     }
     if (is_list_object(o) || is_dict_object(o) || is_set_object(o) || dview_kind(o) >= 0) {
@@ -598,6 +621,20 @@ void set_merge(Object* so, Object* other)
     set_each(other, [&](Word k, std::int64_t h) { set_add_h(so, k, h); });
 }
 
+// CPython's frozenset_hash (snakehead/builtins.hpp): its entries' hashes shuffled and
+// combined by exclusive or, then mixed with its size
+std::int64_t frozenset_hash(Object* s)
+{
+    std::uint64_t h = 0;
+    set_each(s, [&](Word, std::int64_t eh) { h ^= snakehead::detail::shuffle_bits(static_cast<std::uint64_t>(eh)); });
+    h ^= (static_cast<std::uint64_t>(set_used(s)) + 1) * 1927868237ULL;
+    h ^= (h >> 11) ^ (h >> 25);
+    h = h * 69069U + 907133923ULL;
+    if (h == static_cast<std::uint64_t>(-1))
+        h = 590923713ULL;
+    return static_cast<std::int64_t>(h);
+}
+
 Object* set_copy(Object* s)
 {
     Object* r = new_set();
@@ -799,9 +836,10 @@ bool sets_equal(Object* a, Object* b)
 
 std::string set_text(Object* s)
 {
+    const bool frozen = is_frozenset_object(s);
     if (set_used(s) == 0)
-        return "set()";
-    std::string out = "{";
+        return frozen ? "frozenset()" : "set()";
+    std::string out = frozen ? "frozenset({" : "{";
     bool first = true;
     set_each(s, [&](Word k, std::int64_t) {
         if (!first)
@@ -809,7 +847,7 @@ std::string set_text(Object* s)
         first = false;
         out += any_text(k, false);
     });
-    return out + "}";
+    return out + (frozen ? "})" : "}");
 }
 
 // -- dict views: keys(), values() and items() of a dict of dynamic code --------------------
@@ -1302,11 +1340,11 @@ Word dyn_binary(DOp op, Word a, Word b)
         case DOp::Or: {
             Object* r = set_copy(a.p);
             set_update(r, b);
-            return wp(r);
+            return wp(like(a.p, r));
         }
-        case DOp::And: return wp(set_intersection(a.p, b));
-        case DOp::Sub: return wp(set_difference(a.p, b));
-        case DOp::Xor: return wp(set_symmetric_difference(a.p, b));
+        case DOp::And: return wp(like(a.p, set_intersection(a.p, b)));
+        case DOp::Sub: return wp(like(a.p, set_difference(a.p, b)));
+        case DOp::Xor: return wp(like(a.p, set_symmetric_difference(a.p, b)));
         default: break;
         }
     }
@@ -1945,7 +1983,7 @@ Word dyn_callmethod(Word* args, std::uint32_t n, std::string_view spec)
             return wp(nullptr);
         }
         if (name == "copy" && n == 1)
-            return wp(set_copy(so));
+            return is_frozenset_object(so) ? v : wp(set_copy(so));
         if (name == "update") {
             for (std::uint32_t i = 1; i < n; i++)
                 set_update(so, args[i]);
@@ -1956,25 +1994,25 @@ Word dyn_callmethod(Word* args, std::uint32_t n, std::string_view spec)
             for (std::uint32_t i = 1; i < n; i++)
                 if (!(is_set(args[i]) && args[i].p == so))
                     set_update(r, args[i]);
-            return wp(r);
+            return wp(like(so, r));
         }
         if (name == "intersection") {
             Object* r = so;
             for (std::uint32_t i = 1; i < n; i++)
                 r = set_intersection(r, args[i]);
-            return wp(n == 1 ? set_copy(so) : r);
+            return wp(like(so, n == 1 ? set_copy(so) : r));
         }
         if (name == "difference") {
             if (n == 1)
-                return wp(set_copy(so));
+                return wp(like(so, set_copy(so)));
             Object* r = set_difference(so, args[1]);
             for (std::uint32_t i = 2; i < n; i++)
                 set_difference_update(r, args[i]);
-            return wp(r);
+            return wp(like(so, r));
         }
         if (name == "symmetric_difference" && n == 2) {
             const Word other = is_set(args[1]) ? args[1] : wp(set_of(args[1]));
-            return wp(set_symmetric_difference(so, other));
+            return wp(like(so, set_symmetric_difference(so, other)));
         }
         if (name == "intersection_update") {
             Object* r = so;
@@ -2621,6 +2659,11 @@ Word dyn_builtin(std::string_view spec, Word* x, std::uint32_t n)
         if (n > 1)
             throw_text<TypeError>("set expected at most 1 argument, got " + std::to_string(n));
         return wp(n == 0 ? new_set() : set_of(x[0]));
+    }
+    if (name == "frozenset") {   // frozenset(), frozenset(iterable): a frozenset is itself
+        if (n == 1 && any_kind(x[0]) == A_OBJ && is_frozenset_object(x[0].p))
+            return x[0];
+        return wp(freeze(n == 0 ? new_set() : set_of(x[0])));
     }
     if (name == "hash") {
         std::int64_t h;

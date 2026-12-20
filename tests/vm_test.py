@@ -61,7 +61,8 @@ def corpus(snakehead: Path, shvm: Path, out: Path) -> int:
     """The programs of tests/cases the VM compiles: each must give CPython's stdout and exit
     status (a construct the VM does not have must be refused when compiling, not run wrong)."""
     cases = ROOT / "tests" / "cases"
-    env = dict(os.environ, PYTHONPATH=str(ROOT / "cpython-compat"))
+    # (PYTHONHASHSEED=0: CPython's str hash with the key the VM's hash() uses, as corpus_test's)
+    env = dict(os.environ, PYTHONPATH=str(ROOT / "cpython-compat"), PYTHONHASHSEED="0")
     compiled = same = 0
     failures = 0
     for case in sorted(cases.glob("*.py")):
