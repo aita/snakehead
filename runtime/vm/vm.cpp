@@ -497,6 +497,22 @@ struct ClassRef {
     BaseException* (*make)() = nullptr;   // a built-in or host exception class's
 };
 
+// (the dynamic operations' caches: dynamic.inc, entry_at)
+struct FieldEntry {
+    const VClass* c = nullptr;
+    int i = -1;
+};
+struct MethodEntry {
+    const VClass* c = nullptr;
+    const Func* f = nullptr;
+    std::uint8_t flags = 0;
+};
+struct QSlot {
+    std::uint32_t w;   // the DYN's own word: its operation and name
+    FieldEntry field;
+    MethodEntry method;
+};
+
 struct Image {
     std::vector<Word> consts;            // ints and floats as they are; strs made at load
     std::vector<TypeDesc> types;
@@ -509,6 +525,7 @@ struct Image {
     std::vector<Func*> funcs;            // its own
     Func* entry = nullptr;
     std::vector<std::uint32_t> trefs;    // a tuple type's entry in tuple_shapes, by type index
+    std::vector<QSlot*> qslots;   // the quickened instructions' slots (QDYN's word)
 };
 
 // How the collector reads a field, an element or a register of a type (trace_typed): an Int's
@@ -703,6 +720,36 @@ Object* new_object(VClass* c)
     return o;
 }
 
+// -- build options (docs/build.md, "The register VM's options"; docs/design/microcontroller.md,
+// section 6). runtime/vm/build.py sets them by --profile and its options:
+//   SNAKEHEAD_VM_CACHES     the per-instruction caches (a method found by name, by instruction
+//                           and class: CALLM's, a dynamic call's), 256 entries each: 1, or 0 to
+//                           save their RAM (3 KiB each on the RP2040)
+//   SNAKEHEAD_VM_QUICKEN    DYN instructions rewritten in place into the forms for what they
+//                           met (section 6); only an image whose code is in RAM
+//   SNAKEHEAD_VM_IMAGE_RAM  the image copied into RAM when it is loaded (else used in place,
+//                           where it is: in flash, on a microcontroller)
+//   SNAKEHEAD_VM_HOT_SRAM   the dispatch loop and its hottest helpers in SRAM (a section
+//                           .time_critical.shvm, which pico-sdk's linker script and qemu-mps2's
+//                           link.ld place in RAM): out of the RP2040's 16 KiB XIP cache's way
+#ifndef SNAKEHEAD_VM_CACHES
+#define SNAKEHEAD_VM_CACHES 1
+#endif
+#ifndef SNAKEHEAD_VM_QUICKEN
+#define SNAKEHEAD_VM_QUICKEN 0
+#endif
+#ifndef SNAKEHEAD_VM_IMAGE_RAM
+#define SNAKEHEAD_VM_IMAGE_RAM 0
+#endif
+#if SNAKEHEAD_VM_QUICKEN && !SNAKEHEAD_VM_IMAGE_RAM
+#error "SNAKEHEAD_VM_QUICKEN rewrites instructions: it needs the image in RAM (SNAKEHEAD_VM_IMAGE_RAM)"
+#endif
+#if defined(SNAKEHEAD_VM_HOT_SRAM) && SNAKEHEAD_VM_HOT_SRAM
+#define SNAKEHEAD_VM_HOT __attribute__((section(".time_critical.shvm")))
+#else
+#define SNAKEHEAD_VM_HOT
+#endif
+
 // -- the global state ----------------------------------------------------------------------
 
 #if !defined(SNAKEHEAD_VM_REGISTERS)
@@ -741,6 +788,8 @@ enum ResumeMode : std::uint8_t {
                // boxed as an Any by what the generator function yields
     M_FORTHROW,  // yield from passing on what was thrown into it: e raised where the generator
                  // it delegates to is suspended, then as M_FOR
+    M_BOXRET,  // not a generator's: a call dynamic code made in the loop (DYN), its result
+               // boxed as an Any by the function's return type
 };
 
 struct Frame {
@@ -2755,7 +2804,14 @@ inline bool dyn_fast(snakehead::dyn::Op op, const Word* x, Word* out)
 {
     using Op = snakehead::dyn::Op;
     const Word a = x[0];
-    if (op == Op::Truth) {
+    switch (op) {
+    case Op::Add: case Op::Sub: case Op::Mul: case Op::TrueDiv: case Op::FloorDiv: case Op::Mod:
+    case Op::Eq: case Op::Ne: case Op::Lt: case Op::Le: case Op::Gt: case Op::Ge:
+        break;
+    case Op::IAdd:
+        op = Op::Add;
+        break;
+    case Op::Truth:
         if (anyw::is_int48(a)) {
             *out = wi((a.u & anyw::payload) != 0 ? 1 : 0);
             return true;
@@ -2765,8 +2821,7 @@ inline bool dyn_fast(snakehead::dyn::Op op, const Word* x, Word* out)
             return true;
         }
         return false;
-    }
-    if (op == Op::Neg || op == Op::Pos || op == Op::Abs) {
+    case Op::Neg: case Op::Pos: case Op::Abs:
         if (anyw::is_int48(a)) {
             const std::int64_t i = static_cast<std::int64_t>(a.u << 16) >> 16;
             *out = box_int(op == Op::Pos ? i : op == Op::Neg ? -i : i < 0 ? -i : i);
@@ -2778,11 +2833,9 @@ inline bool dyn_fast(snakehead::dyn::Op op, const Word* x, Word* out)
             return true;
         }
         return false;
-    }
-    if (op == Op::IAdd)
-        return dyn_fast(Op::Add, x, out);
-    if (op > Op::Ge || op == Op::MatMul || op > Op::Mod && op < Op::Eq)
+    default:
         return false;
+    }
     const Word b = x[1];
     if (anyw::is_int48(a) && anyw::is_int48(b)) {
         const std::int64_t i = static_cast<std::int64_t>(a.u << 16) >> 16, j = static_cast<std::int64_t>(b.u << 16) >> 16;
@@ -2814,13 +2867,21 @@ inline bool dyn_fast(snakehead::dyn::Op op, const Word* x, Word* out)
         case Op::Le: *out = wi(i <= j); return true;
         case Op::Gt: *out = wi(i > j); return true;
         case Op::Ge: *out = wi(i >= j); return true;
-        default: return false;   // (true division: a float, CPython's rounding of big ints)
+        case Op::TrueDiv:   // (48-bit ints are exact doubles: IEEE's division rounds as CPython's)
+            if (j == 0)
+                return false;
+            *out = box_float(static_cast<double>(i) / static_cast<double>(j));
+            return true;
+        default: return false;
         }
         *out = box_int(r);
         return true;
     }
-    if (anyw::is_float(a) && anyw::is_float(b)) {
-        const double u = any_float(a), v = any_float(b);
+    // floats, or a float and an int of 48 bits (exact as a double, so its comparisons are CPython's)
+    const bool fa = anyw::is_float(a), fb = anyw::is_float(b);
+    if ((fa || fb) && (fa || anyw::is_int48(a)) && (fb || anyw::is_int48(b))) {
+        const double u = fa ? any_float(a) : static_cast<double>(static_cast<std::int64_t>(a.u << 16) >> 16);
+        const double v = fb ? any_float(b) : static_cast<double>(static_cast<std::int64_t>(b.u << 16) >> 16);
         switch (op) {
         case Op::Add: *out = box_float(u + v); return true;
         case Op::Sub: *out = box_float(u - v); return true;
@@ -3506,7 +3567,7 @@ std::uint32_t words_after(Op op) noexcept
     switch (op) {
     case EQT: case ORD: case LFIND: case CMPIF: case CALL: case CALLV: case CALLM: case CALLN: case NOTNONE: case FUNC: case BIND: case BINDV:
     case RESUME: case NEWLIST: case LIN: case DITEMS: case NEWTUP: case TOSTR: case REPR: case TRUTH:
-    case NEWEXC: case ISINST: case ECHO: case BOX: case ANYIS: case DYN: case DYNTO:
+    case NEWEXC: case ISINST: case ECHO: case BOX: case ANYIS: case DYN: case DYN2: case QDYN: case DYNTO:
     case JFEQI: case JFNEI: case JFLTI: case JFLEI: case JFGTI: case JFGEI:
     case JFEQF: case JFNEF: case JFLTF: case JFLEF: case JFGTF: case JFGEF:
     case FORLT: case FORGT:
@@ -3572,6 +3633,8 @@ const char* verify_registers(const Func* f, const Image* im)
         const auto op = static_cast<Op>(ins & 0xff);
         if ((ins & 0xff) >= op_count)
             return "an unknown opcode";
+        if (op == QDYN)
+            return "an instruction only the VM writes (QDYN)";
         pc += 1 + words_after(op);
         if (pc > f->ncode)
             return "an instruction cut off at the end of its function";
@@ -3671,10 +3734,19 @@ const char* load(const std::uint8_t* bytes, std::size_t size, Image** out)
 {
     if ((reinterpret_cast<std::uintptr_t>(bytes) & 3) != 0)
         return "the image is not aligned on 4 bytes";
+#if SNAKEHEAD_VM_IMAGE_RAM
+    // the image copied into RAM, where its code is read (and quickened); kept, as its functions
+    // live on
+    {
+        auto* copy = new std::uint32_t[(size + 3) / 4];
+        std::memcpy(copy, bytes, size);
+        bytes = reinterpret_cast<const std::uint8_t*>(copy);
+    }
+#endif
     Reader r{bytes, bytes + size};
     if (r.u32() != magic)
         return "not an image (no SHBC header)";
-    if (r.u16() != 17)
+    if (r.u16() != 18)
         return "an image of another version";
     r.u16();
     auto* im = new Image;
@@ -4099,17 +4171,23 @@ const Func* method_by_name(Object* o, const std::uint32_t* at, Word name)
         const VClass* c;
         const Func* f;
     };
-    static Entry cache[256];
     if (o == nullptr)
         snakehead::detail::raise_no_attribute(nullptr, as_str(name).text().c_str()), raise_onward();
     const VClass* c = class_of(o);
+#if SNAKEHEAD_VM_CACHES
+    static Entry cache[256];
     Entry& e = cache[(reinterpret_cast<std::uintptr_t>(at) / sizeof(std::uint32_t) ^ reinterpret_cast<std::uintptr_t>(c) / 8) % 256];
     if (e.at == at && e.c == c)
         return e.f;
+#endif
     const Func* f = find_method(c, as_str(name).view());
     if (f == nullptr)
         snakehead::detail::raise_no_attribute(o, as_str(name).text().c_str()), raise_onward();
+#if SNAKEHEAD_VM_CACHES
     e = Entry{at, c, f};
+#else
+    (void)at;
+#endif
     return f;
 }
 
@@ -4729,7 +4807,7 @@ void reflect_native(int op, Word* a, Word* r)
 
 // Pushes a frame for f with its arguments already at base. False (RecursionError pending,
 // as raised) when there is no room.
-bool push_frame(const Func* f, Word* base, std::uint16_t ret)
+SNAKEHEAD_VM_HOT bool push_frame(const Func* f, Word* base, std::uint16_t ret, ResumeMode mode = M_NEXT)
 {
     if (nframes >= SNAKEHEAD_VM_FRAMES || base + f->nregs > regs + SNAKEHEAD_VM_REGISTERS) {
         raise_recursion();
@@ -4739,7 +4817,7 @@ bool push_frame(const Func* f, Word* base, std::uint16_t ret)
         base[i].u = 0;
     if (base + f->nregs > regs_used)
         regs_used = base + f->nregs;
-    frames[nframes++] = Frame{f, f->code, base, ret, M_NEXT, nullptr};
+    frames[nframes++] = Frame{f, f->code, base, ret, mode, nullptr};
     return true;
 }
 
@@ -4753,7 +4831,7 @@ struct LoopEnd {
     Word value;
 };
 
-LoopEnd dispatch(int stop)
+SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
 {
     Frame* fr = &frames[nframes - 1];
     const std::uint32_t* ip = fr->ip;
@@ -5081,7 +5159,7 @@ LoopEnd dispatch(int stop)
             R = fr->base;
             im = fr->fn->image;
             if (g == nullptr || mode == M_FOR || mode == M_FORANY) {
-                R[ret] = v;
+                R[ret] = mode == M_BOXRET ? box_as(v, frames[done].fn->image, frames[done].fn->rtype - 1) : v;
                 if (g != nullptr)
                     R[ret + 1] = wi(1);
                 // between frames, as the C++ path (every 64th return, to keep calls cheap): a
@@ -5495,11 +5573,72 @@ LoopEnd dispatch(int stop)
             R[a] = wi(any_isinstance(R[opB(ins)], im, (opC(ins) & 1) != 0, what) ? 1 : 0);
             break;
         }
-        case DYN: L_DYN: {
-            const std::uint32_t w = *ip++;
-            if (dyn_fast(static_cast<DOp>(w & 0xff), R + opB(ins), &R[a]))
+        case DYN: L_DYN:
+        case QDYN: L_QDYN: {
+            std::uint32_t w = *ip++;
+            QSlot* q = nullptr;
+            if ((ins & 0xff) == QDYN) {
+                q = im->qslots[w];
+                w = q->w;
+            } else if (SNAKEHEAD_VM_QUICKEN && quickens(static_cast<DOp>(w & 0xff))) {
+                q = quicken(const_cast<Image*>(im), ip - 2, w);
+            }
+            const auto op = static_cast<DOp>(w & 0xff);
+            if (op == DOp::GetAttr || op == DOp::SetAttr) {
+                const VClass* c = script_class(R[opB(ins)]);
+                if (c != nullptr && dyn_attr_fast(op, R + opB(ins), const_name(im, w >> 8),
+                                                  q != nullptr ? &q->field : entry_at<FieldEntry>(ip, c), &R[a]))
+                    break;
+            } else if (op == DOp::GetItem) {
+                if (dyn_item_fast(R + opB(ins), &R[a]))
+                    break;
+            } else if (op == DOp::CallMethod || op == DOp::Call) {
+                // a call pushed here, as a typed call's frame (no C++ recursion): its arguments
+                // converted in their window, its result boxed by RET (M_BOXRET)
+                std::uint32_t skip;
+                bool fn_value;
+                std::uint8_t flags;
+                Word* const x = R + opB(ins);
+                MethodEntry* e = q != nullptr ? &q->method
+                                 : op == DOp::CallMethod && SNAKEHEAD_VM_CACHES ? entry_at<MethodEntry>(ip, script_class(x[0])) : nullptr;
+                if (const Func* f = dyn_direct(op, x, opC(ins), im, w, e, &skip, &fn_value, &flags)) {
+                    Word* const base = fn_value ? x + 1 : x;
+                    if ((flags & D_CONVERT) != 0)
+                        for (std::uint32_t i = skip; i < f->nparams; i++) {
+                            if (f->image->types[f->ptypes[i] - 1].tag == T_ANY)
+                                continue;
+                            const Word v_ = dyn_convert(base[i], f->image, f->ptypes[i] - 1, nullptr);
+                            VM_RAISED();
+                            base[i] = v_;
+                        }
+                    fr->ip = ip;
+                    if (!push_frame(f, base, static_cast<std::uint16_t>(a), (flags & D_BOX) != 0 ? M_BOXRET : M_NEXT))
+                        return {false, {}};
+                    fr = &frames[nframes - 1];
+                    ip = fr->ip;
+                    R = fr->base;
+                    im = f->image;
+                    break;
+                }
+            } else if (dyn_fast(op, R + opB(ins), &R[a])) {
                 break;
-            const Word v_ = dyn_exec(static_cast<DOp>(w & 0xff), const_name(im, w >> 8), R + opB(ins), opC(ins));
+            }
+            const Word v_ = dyn_exec(op, const_name(im, w >> 8), R + opB(ins), opC(ins));
+            VM_RAISED();
+            R[a] = v_;
+            break;
+        }
+        case DYN2: L_DYN2: {
+            const std::uint32_t w = *ip++;
+            const auto op = static_cast<DOp>(w & 0xff);
+            Word x[2] = {R[opB(ins)], R[opC(ins)]};
+            if (dyn_fast(op, x, &R[a]))
+                break;
+            if (op == DOp::GetItem && dyn_item_fast(x, &R[a]))
+                break;
+            if (op == DOp::SetAttr && dyn_attr_fast(op, x, const_name(im, w >> 8), entry_at<FieldEntry>(ip, script_class(x[0])), &R[a]))
+                break;
+            const Word v_ = dyn_exec(op, const_name(im, w >> 8), x, 2);
             VM_RAISED();
             R[a] = v_;
             break;

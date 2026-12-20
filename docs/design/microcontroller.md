@@ -307,10 +307,25 @@ the Pico. Nothing in it depends on the target:
   the register file limit. The compiler checks against the profile; the bytecode does not change.
 
 Instructions in flash cannot be rewritten. So quickening (rewriting an instruction into one for
-the types it met, as CPython 3.11 does) applies only to an image whose code is in RAM. Whether
-the image is in flash or in RAM, whether it is quickened, and whether the VM keeps caches at all
-are build options, with presets for a desktop and for a microcontroller (planned; open point
-12). The bytecode an image holds is the same either way.
+what it met, as CPython 3.11 does) applies only to an image whose code is in RAM. Whether the
+image is read in place or copied into RAM, whether it is quickened, whether the VM keeps caches
+at all and whether its dispatch loop runs from SRAM are build options (runtime/vm/profiles.py,
+docs/build.md), with three profiles:
+
+| profile | image | quicken | caches | hot paths in SRAM |
+|---|---|---|---|---|
+| `desktop` (shvm's default) | copied into RAM | on | on | (nothing to do) |
+| `mcu` (a board's default) | read in place, from flash | off | off | on |
+| `mcu-fast` | copied into RAM | on | off | on |
+
+An option given overrides its profile's (`--caches on`), and a project file chooses them with
+`build(vm_profile="mcu", vm_options=["caches=on"])`. `--quicken on` needs `--image ram`. The
+bytecode an image holds is the same in every profile; a quickened instruction (`QDYN`) exists
+only in RAM, and the loader refuses an image that holds one. `--hot-sram` puts the dispatch
+loop and its helpers in a section `.time_critical.shvm`, which pico-sdk's linker script (and
+qemu-mps2's `link.ld`) place in RAM: 24 KiB of the RP2040's 264 KiB, out of the way of the
+16 KiB XIP cache, which the rest of the runtime's code shares. Its cost is that RAM, and a
+veneer on each call from it to code in flash.
 
 The VM's source is also shared. The interpreter, the loader and the runtime are one code base.
 What differs is chosen at build time:
@@ -319,7 +334,7 @@ What differs is chosen at build time:
 |---|---|---|
 | Collector | the mini collector | the mini collector |
 | Locks and threads | `std::mutex`, pthreads | FreeRTOS (`os.hpp` hooks, `snakehead_freertos.cpp`) |
-| The image | loaded into RAM | in place from flash, or copied into RAM (a build option, planned) |
+| The image | loaded into RAM | in place from flash, or copied into RAM (`--image`) |
 | Floating point | hardware | the boot ROM's routines |
 
 ## 7. What changes from Lua's VM, and JIT
@@ -338,7 +353,7 @@ keep those and change these:
   without Lua's C API stack.
 - **Read-only images in flash.** Lua builds its prototypes in RAM.
 - **Quickening for the dynamic opcodes,** in the style of CPython 3.11, where the code is in RAM
-  (section 6).
+  (section 6, section 9.8 "Caches and quickening").
 
 ### JIT
 
@@ -989,33 +1004,65 @@ of any keys, sets, views and keyword calls about 44 KB).
 the shared runtime (`dyn_fast` in `runtime/vm/vm.cpp`). It looks only at the operands' NaN-box
 tags:
 
-- `+`, `-`, `*`, `//`, `%`, the comparisons, unary `-`, `+`, `abs()` and truth on two int48s;
-- the same arithmetic on two floats, `/` included;
-- truth of `None` and of bools.
+- `+`, `-`, `*`, `//`, `%`, `/`, the comparisons, unary `-`, `+`, `abs()` and truth on two int48s
+  (`/` as a double division: both are exact doubles, and IEEE's rounding is CPython's);
+- the same arithmetic on two floats, or a float and an int48 (exact as a double, so its
+  comparisons are CPython's);
+- truth of `None` and of bools;
+- `x[i]` of a list or a tuple by an int48 within its bounds;
+- `o.name` and `o.name = v` of a script class's field (a store only into a field of type Any).
 
 Anything else falls through to the shared runtime: an overflow, a big int, a zero divisor (so
-the error is the runtime's), mixed types, strs and objects.
+the error is the runtime's), an index out of range, strs and other objects.
 
-A call of a function value that has all its arguments by position, each of a typed parameter,
-converts them on the stack and calls the function directly. It does not build the argument
-list that keywords and defaults need.
+**Calls in the loop.** A method call of a script class's object, or a call of a function value
+with no captures and no `self`, with every argument by position and each parameter typed, is
+done by the dispatch loop itself. The arguments are converted in their window, the callee's
+frame is pushed as a typed call's is, and its `RET` boxes the result by the function's return
+type (a frame's mode `M_BOXRET`; none where the type is Any). No C++ recursion is left on such a
+call, so a deep recursion of dynamic code raises `RecursionError` at the VM's frame limit, as
+typed code does, instead of using the C stack (open point 13). Calls with keywords, defaults,
+captures or a bound `self` still go through the shared runtime.
 
-There is no table of inline caches (section 6), because these paths keep no state: the tag
-check is the guard. A cache of field and method lookups by name was measured first. In the
-profile those lookups were under 2% of the run, so it was not built.
+**`DYN2` and constants.** An operation of two operands (the arithmetic, the comparisons, `in`,
+`x[i]`, `o.name = v`) reads them where they are, as a typed instruction does, instead of moving
+them into a window first: `DYN2 A B C` with the operation in its word. A literal int, float or
+bool that dynamic code uses as an Any is a constant of its Any word, made by the compiler, not
+boxed by `BOX` each time it runs.
+
+**Caches and quickening.** What an instruction that reads a name (a method call, an attribute)
+learnt of the class it last met, the field's index or the method and how to call it, is kept
+either in a table of 256 entries by instruction and class (`--caches on`), or, where the code
+is in RAM and `--quicken on`, in a slot of the instruction's own: the `DYN` is rewritten in place
+at its first run into a `QDYN` whose word is the slot's index (`quicken` in
+`runtime/vm/dynamic.inc`). A slot is 24 bytes on the RP2040 (and the allocation's header), one
+per such instruction that has run; the tables take 10 KiB there (fields 3 KiB, dynamic code's
+methods 4 KiB, `CALLM`'s 3 KiB), whatever the program. With neither, the name is looked up each time (a linear search of the
+class's names). The tag checks above keep no state: they are their own guard. The options and
+their profiles are in section 6 and docs/build.md.
 
 Measured on desktop, against `dynbench.py`. That is a dynamic file with a `while` loop of int
-and float arithmetic, and a loop over objects whose class has two fields and two methods. The
-figures are seconds of one run each:
+and float arithmetic (2,000,000 rounds), and a loop over objects whose class has two fields and
+two methods (500,000 rounds). The figures are seconds, the best of seven runs:
 
 | | arithmetic | objects |
 |---|---|---|
-| before | 0.46 | 0.24 |
-| after | 0.22 | 0.09 |
-| CPython 3.14 | 0.18 | 0.06 |
+| first fast paths | 0.22 | 0.09 |
+| now, `desktop` profile | 0.118 | 0.048 |
+| now, `mcu` profile (no caches, no quickening) | 0.113 | 0.055 |
+| now, `mcu-fast` profile (quickened, no caches) | 0.126 | 0.049 |
+| CPython 3.14 | 0.168 | 0.051 |
 
-What remains of the cost is in the dispatch, in boxing results, in entering each call's frame,
-and in looking up methods by name.
+The arithmetic is faster than CPython's by about a third, and the objects' loop by a few per
+cent. Each step's share: the constants made at compile time (arithmetic 0.196 to 0.155), mixed
+int and float on the fast path (to 0.136), `DYN2` (to 0.12); calls in the loop (objects 0.075 to
+0.058), fields by index (to 0.054), the call's flags kept with its method (to 0.046). The
+`mcu` profile's arithmetic is faster than `desktop`'s on this machine because its dispatch
+loop is smaller (no cache and no quickening code in `DYN`); the objects' loop pays for the
+lookups by name. On QEMU's Cortex-M3, running the same file with 100 times fewer rounds from a
+program image linked into flash (`runtime/mcu/build.py --vm PROGRAM`): `mcu` 0.050 s and 0.028 s,
+`mcu-fast` 0.051 s and 0.020 s. QEMU does not model the RP2040's XIP cache, so `--hot-sram` is
+measured only on the board (open point 4).
 
 ### 9.9 The corpus on the mini collector; `with`, sets and fixed widths in the VM
 
@@ -1522,9 +1569,10 @@ phases and reading their fields), as CPython runs them with their hosts' Python 
    section 9.3, with a kind per width; today they are lists of int64 or double. Dicts with typed
    values.
 10. Images run in place from flash (section 3.3): the code is read where the image is, but the
-    loader copies its tables (lines, handlers, register types) into RAM, and the Pico's firmware
-    only runs the REPL's chunks, which arrive in RAM. A firmware that runs a program linked into
-    flash is next.
+    loader copies its tables (lines, handlers, register types) into RAM. A firmware that runs a
+    program linked into flash is built (`runtime/mcu/build.py --vm PROGRAM`, runtime/mcu/vm_main.cpp,
+    section 6): the image is a constant of the firmware, read in place by the `mcu` profile and
+    copied into RAM by `mcu-fast`. Reading the tables in place too is next.
 11. Fragmentation of the mini collector's arena by growing list buffers (`churn.py`, section 9.1):
     a separate region for buffers, or compacting them (they have one owner, the list).
     `vm_dynamic_sets` shows it too: at 256 KiB its set tables do not fit (section 9.9).
@@ -1545,15 +1593,16 @@ phases and reading their fields), as CPython runs them with their hosts' Python 
     block, and churn now runs in 124 KiB on QEMU. On the VM, script-class objects are traced by
     their fields' types and its containers by their recorded kinds (stage 4), and churn runs in
     176 KiB instead of 224 KiB.
-12. Build options for where the image lives and how fast it runs (planned): `--image flash|ram`,
-    `--quicken on|off` (only an image in RAM), `--caches on|off`, `--hot-sram on|off` (the
-    dispatch loop and the other hot paths in the RP2040's SRAM, out of the 16 KiB XIP cache's
-    way) and `--threading token|direct`, with presets: `desktop` (RAM, quickened, caches), `mcu`
-    (flash, none of them, the hot paths in SRAM) and `mcu-fast` (the image copied into RAM,
-    quickened). The `CALLM` cache (256 entries, 3 KiB of RAM on the RP2040) becomes one of the
-    caches the option leaves out. Each is to be measured on the board (open point 4).
-13. Dynamic code's calls (section 9.8) enter the dispatch loop again from C++ for each call. On
-    the Pico, whose task stack is 12 KiB, a deep recursion of dynamic code may overflow the C
-    stack before the VM's 64 frames raise `RecursionError`. Calls that push their frame in the
-    running loop, as typed code's do, are planned with the quickening work. Until then, the
-    depth of such calls is to be measured on QEMU.
+12. Build options for where the image lives and how fast it runs: built (section 6,
+    runtime/vm/profiles.py, docs/build.md), with the profiles `desktop`, `mcu` and `mcu-fast`.
+    Left: measuring each on the board (open point 4), the hot paths in SRAM above all, and
+    direct threading. Direct threading (each instruction's handler address in the code, in place
+    of its opcode) was not built: an instruction is one 32-bit word with its operands, so the
+    address would need a word of its own, twice the code in RAM, for a dispatch that computed
+    goto already does with one load from a table in flash.
+13. Dynamic code's calls (section 9.8): those with every argument by position push their frame
+    in the dispatch loop, as typed code's do, so their depth is bounded by the VM's frames
+    (`RecursionError`), not by the C stack. Calls with keywords or defaults, of closures and of
+    bound methods still enter the loop again from C++: on the Pico, whose task stack is 12 KiB,
+    a deep recursion of those may overflow the C stack first. Their depth is to be measured on
+    QEMU.

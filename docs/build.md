@@ -391,3 +391,45 @@ runs, and `Driver.Timings` reports them at the end of the build:
   (WSL2, clang 21, dev, 2 jobs, 8 alternating runs each): `digests` is 0.02 to 0.04 s, and the
   median build with `--timings` was within the run-to-run noise of the median without it
   (-0.6 to -7.6 %, both edits, wide and chain).
+
+## The register VM's options
+
+The register VM (docs/design/microcontroller.md) is built with options that choose between RAM
+and speed; they change no answer of a program. runtime/vm/profiles.py defines them for both of
+its builds: `runtime/vm/build.py` (shvm, on this machine) and `runtime/mcu/build.py --vm` (a
+board's firmware; the Pico's CMake takes `-DSNAKEHEAD_VM_PROFILE` and `-DSNAKEHEAD_VM_OPTIONS`).
+
+| option | values | what it does |
+|---|---|---|
+| `--profile` | `desktop`, `mcu`, `mcu-fast` | the defaults of the options below |
+| `--image` | `ram`, `flash` | the image copied into RAM when it is loaded, or read where it is (in flash, on a board) |
+| `--quicken` | `on`, `off` | a dynamic instruction that reads a name rewritten in place, at its first run, into one with a slot of its own (needs `--image ram`) |
+| `--caches` | `on`, `off` | tables of what such instructions learnt, by instruction and class (10 KiB on the RP2040) |
+| `--hot-sram` | `on`, `off` | the dispatch loop and its helpers in SRAM (a board's build only) |
+| `--dispatch` | `goto`, `switch` | computed goto, or a `switch` (a compiler without labels as values) |
+
+| profile | image | quicken | caches | hot-sram |
+|---|---|---|---|---|
+| `desktop` (runtime/vm/build.py's default) | `ram` | `on` | `on` | `off` |
+| `mcu` (runtime/mcu/build.py's default) | `flash` | `off` | `off` | `on` |
+| `mcu-fast` | `ram` | `on` | `off` | `on` |
+
+An option given overrides its profile's:
+
+```bash
+python runtime/vm/build.py --profile mcu --caches on
+```
+
+```bash
+python runtime/mcu/build.py --vm prog.py --board qemu-mps2 --profile mcu-fast --run
+```
+
+With a PROGRAM, `runtime/mcu/build.py --vm` links the program's image into the firmware as a
+constant (in flash), and the VM runs it: in place with `--image flash`, from a copy in RAM with
+`--image ram`.
+
+In a project file, `build(vm_profile="mcu", vm_options=["caches=on"])` chooses them for
+`snakehead vm --run` and `snakehead repl` (each option NAME=VALUE: `image`, `quicken`, `caches`,
+`hot_sram`, `dispatch`); shvm is then built into `build/vm-PROFILE-...`. The figures of each
+profile are in docs/design/microcontroller.md, section 9.8.
+

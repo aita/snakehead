@@ -39,6 +39,7 @@ SECTIONS
         __data_start__ = .;
         *(.got*)
         *(.data*)
+        *(.time_critical*)   /* code to run from RAM (the VM's --hot-sram), as pico-sdk places it */
         . = ALIGN(8);
         __data_end__ = .;
     } > RAM

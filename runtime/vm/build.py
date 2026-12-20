@@ -2,7 +2,7 @@
 """Builds shvm, the register VM for a desktop (docs/design/microcontroller.md):
 the runtime, the mini collector and runtime/vm, with clang++.
 
-    python runtime/vm/build.py [-o DIR] [--debug]
+    python runtime/vm/build.py [-o DIR] [--debug] [--profile desktop|mcu|mcu-fast] [VM OPTIONS]
         [--host-glue GLUE.cpp [--host-source SRC]... [--include DIR]... [--define D]... [--modules]]
 
 prints the executable's path. Objects are kept in DIR/obj and rebuilt when their
@@ -11,6 +11,10 @@ source is newer (or a header is: any header change rebuilds everything).
 With --host-glue, shvm is built with a program's host glue (`snakehead vm` writes it,
 vm_host.hpp) and its hosts' sources; --modules builds the runtime as the C++ module
 snakehead, for hosts given as C++ modules (their interfaces among the sources).
+
+The VM's options (--profile, --image, --quicken, --caches, --dispatch) are runtime/vm/profiles.py's;
+the default profile is desktop. A microcontroller's profile built here is a check of its code
+paths on this machine (--hot-sram does nothing here).
 """
 from __future__ import annotations
 
@@ -26,6 +30,9 @@ import sys
 HERE = pathlib.Path(__file__).resolve().parent
 RUNTIME = HERE.parent
 ROOT = RUNTIME.parent
+
+sys.path.insert(0, str(HERE))
+import profiles  # noqa: E402 (runtime/vm/profiles.py)
 
 
 def newest_header() -> float:
@@ -50,7 +57,9 @@ def main() -> int:
     ap.add_argument("--modules", action="store_true", help="the runtime as the C++ module snakehead (hosts that are modules)")
     ap.add_argument("--host-main", help="the host's own driver, with main() (build(main=...)), in place of shvm's; "
                     "the glue then links the program's image in")
+    profiles.add_arguments(ap, "desktop")
     a = ap.parse_args()
+    vm_options = profiles.options(a)
     out = pathlib.Path(a.out)
     flags = ["-std=c++20", "-ffp-contract=off", "-fno-exceptions", "-fno-rtti",
              "-DSNAKEHEAD_GC_MINI", f"-DSNAKEHEAD_GC_MINI_ARENA={a.arena}u", f"-I{RUNTIME / 'include'}", "-g"]
@@ -61,6 +70,7 @@ def main() -> int:
         flags += ["-DSNAKEHEAD_VM_MODULES", "-Wno-reserved-module-identifier"]
     else:
         flags.append("-DSNAKEHEAD_NO_MODULES")
+    flags += profiles.defines(vm_options, board=False)
     headers = newest_header()
     # the objects of each set of flags in their own directory: a changed flag rebuilds them
     # (with a host glue, the runtime's objects are shared with every such build, in build/vm, and

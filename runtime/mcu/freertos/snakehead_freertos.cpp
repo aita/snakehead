@@ -115,3 +115,13 @@ void vApplicationStackOverflowHook(TaskHandle_t, char *task)
 }
 
 }  // extern "C"
+
+extern "C" void snakehead_os_sleep_micros(uint64_t us)
+{
+    const uint64_t until = snakehead_board_micros() + us;
+    const uint64_t tick_us = 1000000u / configTICK_RATE_HZ;
+    if (us >= tick_us && xTaskGetSchedulerState() == taskSCHEDULER_RUNNING)
+        vTaskDelay(static_cast<TickType_t>(us / tick_us));
+    while (snakehead_board_micros() < until) {
+    }
+}
