@@ -1197,10 +1197,18 @@ members), so printing one calls it; `x in flags` tests the bits.
 Ordering compares (`<`, `<=`, `>`, `>=` of tuples, lists and ordered dataclasses) go through one
 ORD instruction whose extra word carries the operator beside the type: a three-way compare that
 answers "unordered" for a NaN lets `<=` be False where CPython's is, rather than reading it as
-not-greater. A TypedDict whose repr or == a program uses is refused for now: its repr is a
-dict's, in the order its keys were added.
+not-greater. A TypedDict carries one more field, "<keys>": the list of the fields it has, in
+the order they were added (the C++ path's KeyOrder), which `in`, len(), `del` and a key not
+required read and write, and which its repr and == follow, as a dict's.
 
-The VM corpus is 260 programs of 313, all as CPython.
+A frozenset is a set of dynamic code of another class: the same table, its operations' results
+a frozenset where the left operand is one, and hashable (CPython's frozenset_hash over its
+entries). A str hashes as CPython's with PYTHONHASHSEED=0 (the C++ path's hash_str), so a set
+of strs walks in CPython's order. `d |= e` of a dict updates it in place, and `x.f op= v` of a
+set, a list or a dict stores the object it read back, as CPython does even where v rebinds
+the field.
+
+The VM corpus is 269 programs of 313, all as CPython.
 
 ## 10. Open points
 

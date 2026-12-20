@@ -204,6 +204,7 @@ snakehead::Any key_any(Word w);
 inline snakehead::Any box(const AnyKey& k) { return key_any(k.w); }
 // sets of dynamic code (dynamic.inc)
 bool is_set_object(const Object* o);
+Word box_as(Word v, const Image* im, std::uint32_t t);
 std::string set_text(Object* s);
 bool sets_equal(Object* a, Object* b);
 std::int64_t set_used(Object* s);
@@ -426,6 +427,9 @@ struct VClass {
     // an object that records its fields' writes (item 6): its "<set>" bits (60 to a word, the
     // first word's field here, the others after it) and its "<order>" list
     int set_slot = -1, order_slot = -1;
+    // a TypedDict's "<keys>": the list[int] of the fields it has, in the order they were
+    // added (its repr and == are a dict's, over these)
+    int keys_slot = -1;
     // the class defaults a read of a field not set finds (CPython's class attribute): by index
     std::vector<std::pair<std::uint32_t, Word>> defaults;
     bool exception = false;
@@ -484,6 +488,16 @@ inline const VClass* class_of(const Object* o)
     return reinterpret_cast<const VClass*>(static_cast<const Descriptor*>(o->type->extension));
 }
 inline Word* fields_of(Object* o) { return reinterpret_cast<Word*>(reinterpret_cast<char*>(o) + class_of(o)->field_offset); }
+// a TypedDict's "<keys>" list, and whether it has field k
+inline Object* td_keys(Object* o) { return static_cast<Object*>(fields_of(o)[class_of(o)->keys_slot].p); }
+inline bool td_has(Object* o, std::int64_t k)
+{
+    list<Int> l = list_at<Int>(td_keys(o));
+    for (std::int64_t i = 0; i < l.size().value(); i++)
+        if (l[Int(i)].value() == k)
+            return true;
+    return false;
+}
 
 
 namespace {
@@ -1217,6 +1231,13 @@ const NativeEntry native_table[] = {
     {"max_t", NV(x) *r = extreme_t(a[0].p, static_cast<std::uint32_t>(iv(a[1]).value()), true); NE},
     {"min_or_t", NV(x) *r = list_size(a[0].p) == 0 ? a[1] : extreme_t(a[0].p, static_cast<std::uint32_t>(iv(a[n - 1]).value()), false); NE},
     {"max_or_t", NV(x) *r = list_size(a[0].p) == 0 ? a[1] : extreme_t(a[0].p, static_cast<std::uint32_t>(iv(a[n - 1]).value()), true); NE},
+    // a typed list's elements boxed (their type the last argument): a new list[Any]
+    {"list.boxed_t", NV(x)
+        const auto t = static_cast<std::uint32_t>(iv(a[1]).value());
+        list<Word> out;
+        for (std::int64_t i = 0; i < list_size(a[0].p); i++)
+            out.append(box_as(list_get(a[0].p, i), native_image, t));
+        *r = wp(out.object()); NE},
     {"min2_t", NV(x) *r = compare3(a[1], a[0], native_image, static_cast<std::uint32_t>(iv(a[2]).value())) < 0 ? a[1] : a[0]; NE},
     {"max2_t", NV(x) *r = compare3(a[0], a[1], native_image, static_cast<std::uint32_t>(iv(a[2]).value())) < 0 ? a[1] : a[0]; NE},
     {"list.sort_i", NV(x) sort_with(a[0].p, less_i, n > 1 && a[1].i != 0); *r = wi(0); NE},
@@ -1346,6 +1367,34 @@ const NativeEntry native_table[] = {
     {"round_f_digits", NV(x) *r = wf(snakehead::round_float_digits(a[0].f, iv(a[1]))); NE},
     {"pow_mod", NV(x) *r = wI(snakehead::pow_mod(iv(a[0]), iv(a[1]), iv(a[2]))); NE},
     {"round_i_digits", NV(x) *r = wI(snakehead::round_int_digits(iv(a[0]), iv(a[1]))); NE},
+    // a TypedDict's keys (its "<keys>" list, core.hpp's KeyOrder): made, read, added, removed
+    {"td.init", NV(x)
+        Object* l = new_list(K_I);
+        for (std::uint32_t i = 1; i < n; i++)
+            list_at<Int>(l).append(iv(a[i]));
+        fields_of(a[0].p)[class_of(a[0].p)->keys_slot] = wp(l);
+        *r = wp(nullptr); NE},
+    {"td.has", NV(x) *r = wi(td_has(a[0].p, iv(a[1]).value())); NE},
+    {"td.count", NV(x) *r = wI(list_size(td_keys(a[0].p))); NE},
+    {"td.add", NV(x)
+        if (!td_has(a[0].p, iv(a[1]).value()))
+            list_at<Int>(td_keys(a[0].p)).append(iv(a[1]));
+        *r = a[0]; NE},
+    {"td.check", NV(x)
+        if (!td_has(a[0].p, iv(a[1]).value()))
+            snakehead::raise_missing_key(as_str(a[2]).text().c_str());
+        *r = a[0]; NE},
+    {"td.del", NV(x)
+        list<Int> l = list_at<Int>(td_keys(a[0].p));
+        bool found = false;
+        for (std::int64_t i = 0; i < l.size().value() && !found; i++)
+            if (l[Int(i)].value() == iv(a[1]).value()) {
+                l.pop(Int(i));
+                found = true;
+            }
+        if (!found)
+            snakehead::raise_missing_key(as_str(a[2]).text().c_str());
+        *r = wp(nullptr); NE},
     {"exc.notes", NV(x)
         const list<str> notes = snakehead::exception_notes(static_cast<BaseException*>(a[0].p));
         if (raised())
@@ -1523,6 +1572,11 @@ const NativeEntry native_table[] = {
     {"chr", NV(x) *r = of_str(chr(iv(a[0]))); NE},
     {"ord", NV(x) *r = wI(ord(as_str(a[0]))); NE},
     {"round", NV(x) *r = wI(round_float(a[0].f)); NE},
+    // d.get(k) of a dict of ints, floats or bools: the value boxed (its type the last argument), or None
+    {"dict.get_t", NV(x)
+        Word* v = is_dict_s(a[0].p) ? dict<str, Word>::of_object(static_cast<VDictS*>(a[0].p)).find(as_str(a[1]))
+                                    : dict<Int, Word>::of_object(static_cast<VDictI*>(a[0].p)).find(iv(a[1]));
+        *r = v != nullptr ? box_as(*v, native_image, static_cast<std::uint32_t>(iv(a[2]).value())) : wp(nullptr); NE},
     {"dict.get", NV(x)
         if (is_dict_s(a[0].p)) {
             auto d = dict<str, Word>::of_object(static_cast<VDictS*>(a[0].p));
@@ -1750,6 +1804,18 @@ std::string object_text(Object* o, bool as_str)
         Word arg = wp(o);
         return as_str_text(call_function(f, &arg, 1));
     }
+    if (c->keys_slot >= 0) {
+        // a dict's repr, over its keys in the order they were added
+        std::string s = "{";
+        const list<Int> keys = list_at<Int>(td_keys(o));
+        for (std::int64_t j = 0; j < keys.size().value(); j++) {
+            const auto i = static_cast<std::uint32_t>(keys[Int(j)].value());
+            if (j > 0)
+                s += ", ";
+            s += repr(str(c->fields[i])).text() + ": " + text_of(fields_of(o)[i], c->image, c->field_types[i], false);
+        }
+        return s + "}";
+    }
     if (c->dataclass_repr) {
         unset_field_check(o, c->repr_fields.data(), c->repr_fields.size());   // (before anything is built: it leaves by a jump)
         std::string s = c->name + "(";
@@ -1923,6 +1989,23 @@ bool object_equal(Object* a, Object* b, bool direct = false)
     if (a->type != b->type || a->type->extension == nullptr)
         return false;
     const VClass* c = class_of(a);
+    if (c->keys_slot >= 0) {
+        // dicts': the same keys, each with an equal value
+        const list<Int> ka = list_at<Int>(td_keys(a));
+        if (ka.size().value() != list_size(td_keys(b)))
+            return false;
+        for (std::int64_t j = 0; j < ka.size().value(); j++) {
+            const std::int64_t i = ka[Int(j)].value();
+            if (!td_has(b, i))
+                return false;
+        }
+        for (std::int64_t j = 0; j < ka.size().value(); j++) {
+            const auto i = static_cast<std::uint32_t>(ka[Int(j)].value());
+            if (!equal(fields_of(a)[i], fields_of(b)[i], c->image, c->field_types[i]))
+                return false;
+        }
+        return true;
+    }
     if (!c->dataclass_eq || c->exception)
         return false;
     // field by field, as CPython 3.13's (self.x == other.x and ...): a field not set raises
@@ -3128,6 +3211,8 @@ const char* load(const std::uint8_t* bytes, std::size_t size, Image** out)
                 c->set_slot = static_cast<int>(j);
             else if (c->fields[j] == "<order>")
                 c->order_slot = static_cast<int>(j);
+            else if (c->fields[j] == "<keys>")
+                c->keys_slot = static_cast<int>(j);
         }
         if ((c->set_slot < 0) != (c->order_slot < 0)
             || (c->set_slot >= 0 && static_cast<std::uint32_t>(c->set_slot) + (c->set_slot + 59) / 60 != nfl))
