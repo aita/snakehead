@@ -5725,8 +5725,25 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
                 Word* const x = R + opB(ins);
                 MethodEntry* e = q != nullptr ? &q->method
                                  : op == DOp::CallMethod && SNAKEHEAD_VM_CACHES ? entry_at<MethodEntry>(ip, script_class(x[0])) : nullptr;
-                if (const Func* f = dyn_direct(op, x, opC(ins), im, w, e, &skip, &fn_value, &flags)) {
-                    Word* const base = fn_value ? x + 1 : x;
+                const Func* f = dyn_direct(op, x, opC(ins), im, w, e, &skip, &fn_value, &flags);
+                FnObj* const o = f != nullptr && fn_value ? static_cast<FnObj*>(x[0].p) : nullptr;
+                // (a bound method's object first, where the value was)
+                Word* const base = o != nullptr && o->self_ == nullptr ? x + 1 : x;
+                // (the defaults after the arguments given: room for them, and a root)
+                if (f != nullptr && (flags & D_FILL) != 0 && base + f->nparams > regs + SNAKEHEAD_VM_REGISTERS)
+                    f = nullptr;
+                if (f != nullptr) {
+                    if (o != nullptr && o->self_ != nullptr)
+                        x[0] = wp(o->self_);
+                    if ((flags & D_FILL) != 0) {
+                        const std::uint32_t given = fn_value ? opC(ins) - 1 + skip : opC(ins);
+                        if (base + f->nparams > regs_used)
+                            regs_used = base + f->nparams;
+                        for (std::uint32_t i = given; i < f->nparams; i++)
+                            base[i].u = 0;
+                        for (std::uint32_t i = given; i < f->nparams; i++)
+                            base[i] = default_word(f->params[i]);
+                    }
                     if ((flags & D_CONVERT) != 0)
                         for (std::uint32_t i = skip; i < f->nparams; i++) {
                             if (f->image->types[f->ptypes[i] - 1].tag == T_ANY)
@@ -5738,6 +5755,9 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
                     fr->ip = ip;
                     if (!push_frame(f, base, static_cast<std::uint16_t>(a), (flags & D_BOX) != 0 ? M_BOXRET : M_NEXT))
                         return {false, {}};
+                    if (o != nullptr)
+                        for (std::uint32_t i = 0; i < o->ncap; i++)
+                            base[f->nparams + i] = o->caps()[i];
                     fr = &frames[nframes - 1];
                     ip = fr->ip;
                     R = fr->base;

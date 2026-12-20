@@ -440,6 +440,21 @@ let closure_names : (func * string) list ref = ref []
 (* A parameter's default as C++ in a constant context (Decls sets it: Decls.default_text's) *)
 let lower_default : (expr -> string option) ref = ref (fun _ -> None)
 
+(* The nested def a local holds: a variable assigned once, by its def (Decls.make_fctx fills it
+   from each body), whose value boxed as an Any keeps the def's name and parameters *)
+let def_closures : (int, func) Hashtbl.t = Hashtbl.create 16
+
+let note_def_closures (body : stmt list) =
+  let counts = Hashtbl.create 8 and defs = ref [] in
+  let bump (v : var) = Hashtbl.replace counts v.vid (1 + Option.value (Hashtbl.find_opt counts v.vid) ~default:0) in
+  List.iter (iter_stmt (fun (s : stmt) ->
+      match s.s with
+      | Assign (v, { e = Closure g; _ }) when g.name = v.vname -> bump v; defs := (v, g) :: !defs
+      | Assign (v, _) | AugLocal (v, _, _) | ForRange (v, _, _, _, _) | ForList (v, _, _) | ForIter (v, _, _) -> bump v
+      | Unpack (vs, _) -> List.iter bump vs
+      | _ -> ())) body;
+  List.iter (fun ((v : var), g) -> if Hashtbl.find_opt counts v.vid = Some 1 then Hashtbl.replace def_closures v.vid g) !defs
+
 (* A value boxed as an Any (snakehead::box): its C++ [c] of int kind [k] *)
 let box_value (x : expr) ((c : C.expr), k) =
   match x.ty with
@@ -449,6 +464,9 @@ let box_value (x : expr) ((c : C.expr), k) =
   | TFunc _ ->
     (* a function value of dynamic code: its name and parameters, for a call by keyword, its
        defaults, and CPython's errors (Dyn_conv.function_text) *)
+    let x = match x.e with
+      | Local v when Hashtbl.mem def_closures v.vid -> { x with e = Closure (Hashtbl.find def_closures v.vid) }
+      | _ -> x in
     let name, params = match x.e with
       | FuncRef f -> (f.name, Some f.fsig.params)
       | Closure f ->
