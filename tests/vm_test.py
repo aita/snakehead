@@ -57,9 +57,12 @@ def last_line(text: str) -> str:
 CORPUS_KNOWN: set[str] = set()
 
 
-# (programs whose hosts the VM can call: free functions, and host classes of a header and of a
-# module)
-HOST_PROGRAMS = ["tests/hosts/counter/tally.py", "tests/vm/hosts/gauge/meter.py", "tests/hosts/attrs/points.py"]
+# (programs whose hosts the VM can call: free functions, host classes of a header and of a module,
+# and a host's own driver calling the program (the file CPython runs, then the program))
+HOST_PROGRAMS = [("tests/hosts/counter/tally.py",) * 2, ("tests/vm/hosts/gauge/meter.py",) * 2,
+                 ("tests/hosts/attrs/points.py",) * 2,
+                 ("tests/vm/hosts/driven/run.py", "tests/vm/hosts/driven/driven.py"),
+                 ("tests/hosts/tasks/run.py", "tests/hosts/tasks/tasks.py")]
 
 
 def corpus(snakehead: Path, shvm: Path, out: Path) -> int:
@@ -202,12 +205,12 @@ def main() -> int:
 
     # host programs: the VM calls their C++ through the glue `snakehead vm` generates and builds
     # into a shvm of their own; CPython runs them with the host's Python twin beside them
-    for prog in HOST_PROGRAMS:
+    for twin, prog in HOST_PROGRAMS:
         src = ROOT / prog
         image = out / ("host_" + src.stem + ".shbc")
         vm = subprocess.run([str(args.snakehead), "vm", src.name, "-o", str(image), "--run"],
                             capture_output=True, text=True, cwd=src.parent, timeout=600)
-        py = subprocess.run([sys.executable, src.name], capture_output=True, text=True, cwd=src.parent, timeout=300,
+        py = subprocess.run([sys.executable, Path(twin).name], capture_output=True, text=True, cwd=src.parent, timeout=300,
                             env=dict(os.environ, PYTHONPATH=f"{ROOT / 'cpython-compat'}{os.pathsep}{src.parent}"))
         if vm.stdout != py.stdout or vm.returncode != py.returncode or last_line(vm.stderr) != last_line(py.stderr):
             failures += 1

@@ -1333,12 +1333,43 @@ build compiles with the hosts). A script class deriving from a host class is ref
 compiling: its object would be the host's C++ class with script methods over its virtual ones,
 which the VM has no form of.
 
+A host's exception classes are classes of the shvm too: the glue's
+`snakehead_vm_host_classes[]` gives each its name, its base and a function making one, and the
+loader resolves a class `host:<name>` there, so a script raises a host's exception, catches one a
+host function raised, and derives its own classes from one. A host exception with fields of its
+own is refused at load: the VM's exception object has the base `Exception`'s fields only.
+
+**Embedding.** A project built with `build(main="driver.cpp")` is the host's own program calling
+the script: its driver calls the script's functions as the C++ path's driver would
+(`import snk.<module>;` then `snk::<module>::f(...)`). `snakehead vm` writes that module,
+`<image>.entry.cppm`: one wrapper per function of plain types (no generic, generator or host
+function), each converting its arguments to words and calling `snakehead::vm::call("module.f",
+words, n)`. The image's bytes are linked into the glue (`snakehead_vm_program`), and the driver
+replaces the shvm's `main`: the first `call` loads the image and runs its top level, then each
+call finds the function by name, checks its arity and runs it on the VM. The program needs no
+image file and no `shvm` command line.
+
+**Coroutines.** An `async def` is a VM generator: its call makes the generator (`GEN`, whether it
+awaits or not), and `await` of a script coroutine is `yield from` it. An `await` of a host
+awaitable asks it `ready()` (a native through the glue); if it is not, the coroutine yields the
+awaitable's word to whoever resumes it, and once resumed it reads the awaitable's `result()`
+(raising its error, `await_failed`). An async method is the C++ path's: a method whose body calls
+its generator function (`Class_method(self, ...)`), so only that function is a generator. A
+coroutine given to the host (a parameter `Coroutine[T]` of a host function) is wrapped as the
+runtime's `Coroutine<T>` (`vm_host.hpp`'s `VmCoroutine`): its `next()` resumes the VM generator
+through `snakehead::vm::resume`, giving the host's scheduler the awaitable the coroutine waits
+on, or the coroutine's result when it returns; an exception the host throws into it (a
+cancellation) is raised at the coroutine's `await`. The wrapper traces the generator, so the
+collector keeps it while the host holds the coroutine.
+
 Not yet: script subclasses of host classes, host functions and methods as values, `X | None` of
-value types in host signatures (`std::optional`), a host's module variables (made by its runner,
-`build(runner=...)`), and a host's own driver (`build(main=...)`): those need the VM embedded in
-the host's program. `tests/vm_test.py` runs `tests/hosts/counter/tally.py` (functions, a header),
-`tests/vm/hosts/gauge/meter.py` (classes of a header) and `tests/hosts/attrs/points.py` (classes of
-a C++ module) as CPython runs them with their hosts' Python twins.
+value types in host signatures (`std::optional`) and a host's module variables (made by its
+runner, `build(runner=...)`). A driver calling a script's generic or generator function, or one
+of a host type, has no wrapper for it. `tests/vm_test.py` runs `tests/hosts/counter/tally.py`
+(functions, a header), `tests/vm/hosts/gauge/meter.py` (classes of a header),
+`tests/hosts/attrs/points.py` (classes of a C++ module), `tests/vm/hosts/driven/` (a driver
+calling the script) and `tests/hosts/tasks/` (coroutines run by a host's scheduler, with host
+awaitables and exceptions) as CPython runs them with their hosts' Python twins.
 
 ## 10. Open points
 
@@ -1349,10 +1380,10 @@ a C++ module) as CPython runs them with their hosts' Python twins.
    masked through PRIMASK on other boards.
 4. The Pico build is done (section 9.2) but not run on hardware: the next step is a Pico with
    the Debug Probe's UART, `snakehead repl --device "socat - /dev/ttyACM0,raw,echo=0"`.
-5. The VM's coverage: the whole corpus (section 9.9). Left beyond it: coroutines, inline
-   caches for `DYN` (section 9.8), reflection's steps 2 to 4 (as on the C++ path), host
-   classes' script subclasses, a host's driver, host functions as values (host functions and
-   classes are used: section 9.13), a few element types and operators the compiler refuses by name. Register
+5. The VM's coverage: the whole corpus (section 9.9). Left beyond it: inline caches for
+   `DYN` (section 9.8), reflection's steps 2 to 4 (as on the C++ path), host classes' script
+   subclasses, host functions as values (host functions, classes, exceptions, drivers and
+   coroutines are done: section 9.13), a few element types and operators the compiler refuses by name. Register
    types in the image, verified at load (section 4.2): done for the variables' registers
    (section 9.2, "Registers"); the temporaries have no types recorded.
 6. Testing: done for the corpus (section 9.9). The runtime's own GC stress tests under the mini

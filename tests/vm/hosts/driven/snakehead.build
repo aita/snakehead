@@ -1,0 +1,3 @@
+"""The driven test (tests/vm_test.py): a program whose host's own driver (driven_run.cpp; run.py
+under CPython) calls its functions, with the VM running them."""
+build(main="driven_run.cpp")

@@ -29,17 +29,22 @@ let absolute f = if Filename.is_relative f then Filename.concat (Sys.getcwd ()) 
 
 (* The program's image, and the C++ glue of the host functions it calls with whether the glue
    imports the runtime as a C++ module (none where it calls none: the plain shvm runs it). *)
-let compile_file ~project file =
+let compile_file ~(project : Semantic.Project.t) file =
   let p = Semantic.Front.load_program ~project file in
   let image = Vmgen.compile p in
   let glue = match !Vmgen.host_calls with
-    | [] -> None
-    | calls -> Some (Vmgen.Host_glue.text ~abs:absolute p calls, p) in
+    | [] when project.main = None -> None
+    | calls ->
+      let text, modules = Vmgen.Host_glue.text ~force_modules:(project.main <> None) ~abs:absolute p calls in
+      (* a host's own driver (build(main=...)): the image linked in, and the program's first
+         module as the C++ module the driver imports *)
+      if project.main = None then Some ((text, modules), p)
+      else Some ((text ^ Vmgen.Host_glue.program_text image, modules), p) in
   (image, glue)
 
 (* shvm with a program's host glue and its hosts' sources (runtime/vm/build.py --host-glue), built
    into DIR. *)
-let shvm_with_host ?runtime ~(project : Semantic.Project.t) ~(program : Hir.program) ~glue ~modules dir =
+let shvm_with_host ?runtime ?entry ~(project : Semantic.Project.t) ~(program : Hir.program) ~glue ~modules dir =
   let root = runtime_root ?runtime () in
   let script = Filename.concat root "runtime/vm/build.py" in
   let python = match Sys.getenv_opt "PYTHON" with Some p -> p | None -> "python3" in
@@ -54,6 +59,8 @@ let shvm_with_host ?runtime ~(project : Semantic.Project.t) ~(program : Hir.prog
              @ List.concat_map (fun s -> [ "--host-source"; absolute s ]) (project.sources @ traces)
              @ List.concat_map (fun d -> [ "--include"; d ]) dirs
              @ List.concat_map (fun d -> [ "--define"; d ]) project.defines
+             @ (match entry with Some e -> [ "--host-source"; e ] | None -> [])
+             @ (match project.main with Some m -> [ "--host-main"; absolute m ] | None -> [])
              @ (if modules then [ "--modules" ] else []) in
   let ic = Unix.open_process_in (Filename.quote_command python args) in
   let path = try String.trim (input_line ic) with End_of_file -> "" in
@@ -76,13 +83,27 @@ let vm ~project ?runtime ~out ~run ~args file =
     (match glue with
      | Some ((text, _), _) -> Out_channel.with_open_bin glue_file (fun oc -> output_string oc text)
      | None -> ());
-    if not run then (print_endline out; if glue <> None then print_endline glue_file; exit 0)
+    (* with a host's own driver, the module it imports (IMAGE.entry.cppm) *)
+    let entry_file = Filename.remove_extension out ^ ".entry.cppm" in
+    let entry = match glue, project.main with
+      | Some (_, program), Some _ ->
+        Out_channel.with_open_bin entry_file (fun oc -> output_string oc (Vmgen.Host_glue.entry_module program.root));
+        Some (absolute entry_file)
+      | _ -> None in
+    if not run then begin
+      print_endline out;
+      if glue <> None then print_endline glue_file;
+      if entry <> None then print_endline entry_file;
+      exit 0
+    end
     else begin
       let exe = match glue with
         | None -> shvm ?runtime ()
         | Some ((_, modules), program) ->
-          shvm_with_host ?runtime ~project ~program ~glue:(absolute glue_file) ~modules (Filename.remove_extension out ^ ".shvm") in
-      let pid = Unix.create_process exe (Array.of_list (exe :: out :: args)) Unix.stdin Unix.stdout Unix.stderr in
+          shvm_with_host ?runtime ?entry ~project ~program ~glue:(absolute glue_file) ~modules (Filename.remove_extension out ^ ".shvm") in
+      (* (the host's driver runs the image linked into it: no image argument) *)
+      let argv = if project.main <> None then exe :: args else exe :: out :: args in
+      let pid = Unix.create_process exe (Array.of_list argv) Unix.stdin Unix.stdout Unix.stderr in
       match Unix.waitpid [] pid with
       | _, Unix.WEXITED n -> exit n
       | _ -> exit 1

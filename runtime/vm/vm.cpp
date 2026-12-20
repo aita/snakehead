@@ -50,6 +50,11 @@ import snakehead;
 #include "vm_host.hpp"
 // the natives of the host glue shvm was built with (vm_host.hpp), if any: null without one
 [[gnu::weak]] extern const snakehead::vm::host::Entry snakehead_vm_host_natives[];
+// the host exception classes the program uses (the glue's), if any
+[[gnu::weak]] extern const snakehead::vm::host::Class snakehead_vm_host_classes[];
+// the program's image linked into an executable whose host drives it (build(main=...): the glue
+// defines it), if any: null without one
+[[gnu::weak]] const std::uint8_t* snakehead_vm_program(std::size_t* size);
 
 #if !defined(SNAKEHEAD_GC_MINI)
 #error "the register VM needs the mini collector (SNAKEHEAD_GC_MINI): it scans registers conservatively"
@@ -482,6 +487,7 @@ struct VClass {
 struct ClassRef {
     VClass* vc = nullptr;
     const Descriptor* desc = nullptr;
+    BaseException* (*make)() = nullptr;   // a built-in or host exception class's
 };
 
 struct Image {
@@ -818,12 +824,33 @@ const BuiltinExc builtin_excs[] = {
 };
 #undef SH_EXC
 
+// (then a host's, from the glue's table: "host:<C++ name>")
 const BuiltinExc* builtin_exc(const std::string& n)
 {
     for (const auto& b : builtin_excs)
         if (n == b.name)
             return &b;
+    static std::vector<std::unique_ptr<BuiltinExc>> hosts;
+    for (const auto& h : hosts)
+        if (n == h->name)
+            return h.get();
+    if (snakehead_vm_host_classes != nullptr)
+        for (const host::Class* c = snakehead_vm_host_classes; c->name != nullptr; c++)
+            if (n == c->name) {
+                hosts.push_back(std::make_unique<BuiltinExc>(BuiltinExc{c->name, c->desc, c->make}));
+                return hosts.back().get();
+            }
     return nullptr;
+}
+
+// a host exception class's object size (0: not a host's)
+std::size_t host_exc_size(const std::string& n)
+{
+    if (snakehead_vm_host_classes != nullptr)
+        for (const host::Class* c = snakehead_vm_host_classes; c->name != nullptr; c++)
+            if (n == c->name)
+                return c->size;
+    return 0;
 }
 
 // -- natives -------------------------------------------------------------------------------
@@ -3758,8 +3785,15 @@ const char* load(const std::uint8_t* bytes, std::size_t size, Image** out)
         // the base: a built-in exception class, or a script class loaded before
         const Descriptor* base_desc = nullptr;
         if (!base.empty()) {
-            if (const BuiltinExc* b = builtin_exc(base))
+            if (const BuiltinExc* b = builtin_exc(base)) {
                 base_desc = b->desc;
+                // (a script class's exception object is the runtime's Exception and its fields:
+                // a host's class with fields of its own has no such form)
+                if (host_exc_size(base) > sizeof(Exception)) {
+                    load_error = "a script class deriving from the host exception class " + base + ", which has fields";
+                    return load_error.c_str();
+                }
+            }
             else if (VClass* bc = find_named(linker.classes, base))
                 base_desc = &bc->desc;
             else {
@@ -3810,8 +3844,10 @@ const char* load(const std::uint8_t* bytes, std::size_t size, Image** out)
     for (std::uint32_t i = 0; i < ncr && r.error == nullptr; i++) {
         const std::string n = r.text();
         ClassRef cr;
-        if (const BuiltinExc* b = builtin_exc(n))
+        if (const BuiltinExc* b = builtin_exc(n)) {
             cr.desc = b->desc;
+            cr.make = b->make;
+        }
         else if (n == "tuple") {
             init_tuple_class();
             cr.vc = &tuple_class;
@@ -5261,11 +5297,8 @@ LoopEnd dispatch(int stop)
             BaseException* e = nullptr;
             if (c.vc != nullptr)
                 e = static_cast<BaseException*>(new_object(c.vc));
-            else {
-                for (const auto& b : builtin_excs)
-                    if (b.desc == c.desc)
-                        e = b.make();
-            }
+            else
+                e = c.make();
             if (opC(ins) != 0) {
                 const std::string_view m = as_str(R[opB(ins)]).view();
                 if (m.empty()) {   // ValueError(""): args ('',), which set_text_args leaves out
@@ -5688,6 +5721,94 @@ int run(Image* image, bool program)
     if (interrupted)
         return snakehead::detail::interrupted_exit();
     return status;
+}
+
+int resume(std::uint64_t gen, std::uint64_t* out)
+{
+    auto* g = reinterpret_cast<GenObj*>(static_cast<std::uintptr_t>(gen));
+    // an exception pending at the resumption (the host's cancel) is thrown in where it waits
+    BaseException* const thrown = raised() ? take_raised() : nullptr;
+    *out = 0;
+    if (g->state == G_RUNNING) {
+        snakehead::detail::already_executing();
+        return -1;
+    }
+    if (g->state == G_FINISHED || (g->state == G_CREATED && thrown != nullptr)) {
+        if (g->state != G_FINISHED)
+            finish_gen(g);
+        if (thrown != nullptr) {
+            snakehead::raise(thrown);
+            return -1;
+        }
+        return 0;
+    }
+    Word* base = nframes > 0 ? frames[nframes - 1].base + frames[nframes - 1].fn->nregs : regs;
+    if (nframes >= SNAKEHEAD_VM_FRAMES || base + g->nregs > regs + SNAKEHEAD_VM_REGISTERS) {
+        raise_recursion();
+        return -1;
+    }
+    own_register_file();
+    std::memcpy(static_cast<void*>(base), g->regs(), g->nregs * sizeof(Word));
+    const bool started = g->state == G_SUSPENDED;
+    if (started && g->send_reg != 0xffff)
+        base[g->send_reg].u = 0;   // (what next() sends: None)
+    g->resumed_none = true;
+    if (base + g->nregs > regs_used)
+        regs_used = base + g->nregs;
+    g->state = G_RUNNING;
+    gen_resumed(g);
+    const int stop = nframes;
+    frames[nframes++] = Frame{g->fn, g->fn->code + g->pc, base, 0, M_FOR, g};
+    Word w;
+    w.u = 0;
+    if (thrown != nullptr) {
+        frames[nframes - 1].ip -= 1;   // its YIELD: the handlers around the yield see it
+        BaseException* const h = ctx().handling;
+        ctx().handling = g->exc;
+        snakehead::raise(thrown);
+        ctx().handling = h;
+        if (unwind(stop))
+            w = execute(stop);
+    } else {
+        w = execute(stop);
+    }
+    nframes = stop;
+    if (raised() || stopped() != Fatal::none)
+        return -1;
+    *out = w.u;
+    return g->state == G_SUSPENDED ? 1 : 0;
+}
+
+std::uint64_t call(const char* name, const std::uint64_t* args, std::uint32_t n)
+{
+    // the first call: the program loaded and its modules' top level run
+    static Image* program = nullptr;
+    if (program == nullptr) {
+        std::size_t size = 0;
+        const std::uint8_t* bytes = snakehead_vm_program != nullptr ? snakehead_vm_program(&size) : nullptr;
+        if (bytes == nullptr)
+            vm_fatal("snakehead::vm::call: no program is linked into this executable");
+        if (const char* err = load(bytes, size, &program)) {
+            std::fprintf(stderr, "vm: %s\n", err);
+            vm_fatal("snakehead::vm::call: the program does not load");
+        }
+        const int status = run(program, false);
+        if (status != 0) {
+            std::fflush(stderr);
+            std::exit(status);
+        }
+    }
+    Func* f = find_named(linker.funcs, name);
+    if (f == nullptr || f->nparams != n) {
+        std::fprintf(stderr, "vm: no function %s of %u arguments\n", name, static_cast<unsigned>(n));
+        vm_fatal("snakehead::vm::call: unknown function");
+    }
+    Word w[16];
+    if (n > 16)
+        vm_fatal("snakehead::vm::call: too many arguments");
+    for (std::uint32_t i = 0; i < n; i++)
+        w[i].u = args[i];
+    return call_function(f, w, n).u;
 }
 
 void repl(bool (*read)(void* data, std::uint8_t* buf, std::size_t n), void* data)
