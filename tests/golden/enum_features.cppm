@@ -138,7 +138,7 @@ snakehead::to_text(enum_value_(c)) +
 ">";
 }
 
-inline std::uint64_t hash_key(Perm c) { return snakehead::hash_key(snakehead::Int(static_cast<std::int64_t>(c))); }
+inline std::uint64_t hash_key(Perm c) { return snakehead::hash_key(static_cast<std::int64_t>(c)); }
 inline bool key_equal(Perm a, Perm b) { return a == b; }
 
 // L15: class Mode(IntFlag):
@@ -237,7 +237,7 @@ snakehead::to_text(enum_value_(c)) +
 ">";
 }
 
-inline std::uint64_t hash_key(Mode c) { return snakehead::hash_key(snakehead::Int(static_cast<std::int64_t>(c))); }
+inline std::uint64_t hash_key(Mode c) { return snakehead::hash_key(static_cast<std::int64_t>(c)); }
 inline bool key_equal(Mode a, Mode b) { return a == b; }
 
 // L21: class Color(Enum):

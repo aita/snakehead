@@ -460,7 +460,7 @@ std::uint64_t hash_key(const frozenset<T>& s)
 {
     std::uint64_t h = static_cast<std::uint64_t>(s.size().value()) * 0x9e3779b97f4a7c15ULL;
     s.each([&](const T& item) { h ^= hash_key(item); });
-    return hash_key(Int(static_cast<std::int64_t>(h)));
+    return detail::key_mix(detail::key_bits(static_cast<std::int64_t>(h)));
 }
 template <class T>
 bool key_equal(const frozenset<T>& a, const frozenset<T>& b)

@@ -508,7 +508,7 @@ std::uint64_t hash_key(const str& s)
         h ^= static_cast<unsigned char>(b);
         h *= 0x100000001b3ULL;
     }
-    return hash_key(Int(static_cast<std::int64_t>(h)));
+    return detail::key_mix(detail::key_bits(static_cast<std::int64_t>(h)));
 }
 
 // -- ASCII helpers, padding, rfind, chars ---------------------------------------------------
