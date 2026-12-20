@@ -129,4 +129,8 @@ OP(ORD)      /* W type: R[A] = -1, 0 or 1: R[B] against R[C], both of that type 
                 a tuple[T, ...], or their items: an int, a float, a bool, a str), as CPython orders them */
 OP(LFIND)    /* W type | mode << 30: R[B] in the list R[C], compared by the type's ==: mode 0 R[A] = its
                 index (ValueError where none), 1 = how many, 2 the first removed (ValueError where none) */
+/* fields that may be read before they are set (item 6) */
+OP(SETFS)    /* R[A].field[B] = R[C], recorded where R[A]'s class records its fields' writes (its
+                "<set>" bit, and the field's place in "<order>" the first time): else as SETF */
+OP(GETFC)    /* R[A] = R[B].field[C], or AttributeError where its "<set>" bit is not set */
 OP(HALT)

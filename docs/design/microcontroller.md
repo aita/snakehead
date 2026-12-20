@@ -1130,6 +1130,52 @@ list in place. Steps in slices, `str.find(x, start, end)` and its family, `str.s
 
 The VM corpus is 200 programs of 313 (from 141), all as CPython.
 
+### 9.12 Reflection and fields that may not be set
+
+`vars()`, `getattr()`, `setattr()` and `hasattr()` with computed names are natives that read the class
+record, as the C++ path's member tables do (SPEC.md 4.3). The record says whether the class is
+closed (an absent name is CPython's answer: `False`, the default or `AttributeError`; otherwise a
+`TypeError` says it cannot be answered), whether it has slots (`vars()` is a `TypeError`), the
+order `vars()` lists its fields in where every object has all of them, and its other members
+by name (methods, ClassVars, InitVars). `getattr()` of a method gives the bound method, as
+CPython does. `setattr()` checks the value against the field's type.
+
+A field that may be read before it is set (a skipped `super().__init__()`, a late field;
+`Semantic.Unset`) works as on the C++ path, but each object keeps the record itself. An object of
+a class with such fields, or of a class below one, has two hidden fields:
+
+- `<set>`: one bit per field, 60 to an int word, with as many words as the class needs;
+- `<order>`: a `list[int]` of field indices, in the order the object first set them.
+
+`SETFS` is the field write the compiler emits wherever the object may be such a one. It sets the
+bit and appends the index the first time. `GETFC` is the checked read: CPython's `AttributeError`
+where the bit is clear, unless the class has a constant class default, which the class record
+also lists. The `hasattr()` the checker proves needs a test reads the bit, and `vars()` follows
+`<order>`. A dataclass's `init=False` field with a default is a class attribute, which `__init__`
+leaves unset, and the generated `__repr__` and `__eq__` raise where they reach a field not set (`__eq__`
+compares field by field, as 3.13's does). Writes through a Protocol type parameter go to the
+bound class's field.
+
+Fixes found on the way: a float `/`, `//`, `%` or `**` that raised left its exception pending past
+the `try` around it, and a `for` loop over a dict now raises CPython's `RuntimeError` when the dict
+changes size.
+
+More built-ins that are natives over the shared runtime's code: `hash()`, `id()`, `pow(b, e, m)`,
+`round(x, n)`, the `math` and `time` functions, `%`-formatting's parts, `format()` of a str or a bool,
+`min()` and `max()` with `default=` or with `key=` over several arguments, `str.partition()`,
+`str.split()` on whitespace, `startswith()` and `endswith()` of a tuple, slice assignment and
+deletion, `math.fsum()` of ints, and exceptions' notes. `x in (a, b)` compares with each item in
+turn, `dict.copy()`, `dict.update()` and `{**d}` keep the dict's kind, and a union's member may be
+a type argument (itself a union, or a reference or None) or a typed list, which the read checks
+against the list's element kind. A `u64` is an int that is masked as the C++ path's `uint64_t` is.
+
+`list.sort(key=...)` empties the list while the keys are computed, as CPython's does: a key that
+changes the list gets `ValueError: list modified during sort`, and a key that raises puts the list
+back as it was. A key's call leaves its exception pending (`call_value_pending`), so the list is
+put back before the exception goes on.
+
+The VM corpus is 240 programs of 313, all as CPython.
+
 ## 10. Open points
 
 1. Whether the C++ path's `Any` should be NaN-boxed as the VM's is (section 9.7), measured on the
