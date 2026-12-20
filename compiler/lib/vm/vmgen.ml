@@ -3237,10 +3237,13 @@ let source_line file line =
 
 let emit_func ~link ~shown ?qual ~file ~(defloc : loc) ~nparams ?(ptys = []) ?(params = []) ?ret fc =
   let b = Buffer.create 256 in
-  str b link;
-  str b shown;
-  str b (Option.value qual ~default:shown);   (* as a value's repr and errors name it (CPython's __qualname__) *)
-  str b file;
+  (* (each with a NUL after it, not counted: the loader reads them where the image is, as C
+     strings; image version 20) *)
+  let zstr b s = str b s; Buffer.add_char b '\000' in
+  zstr b link;
+  zstr b shown;
+  zstr b (Option.value qual ~default:shown);   (* as a value's repr and errors name it (CPython's __qualname__) *)
+  zstr b file;
   u32 b (max 0 (defloc.line - !line_base));
   u16 b nparams;
   u16 b (max fc.maxreg (max nparams 1));
@@ -3775,7 +3778,8 @@ let emit_class (c : cls) =
   str b base_link;
   let fields = class_fields c in
   u32 b (List.length fields);
-  List.iter (fun (n, t) -> str b n; u32 b t) fields;
+  (* (each name with a NUL after it: read where the image is; image version 20) *)
+  List.iter (fun (n, t) -> str b n; Buffer.add_char b '\000'; u32 b t) fields;
   (* the generated __repr__ and __eq__ (the nearest dataclass's, unless a class below it has its
      own): the fields they show and compare, as indices of the object's *)
   let rec nearest_dc (x : cls) =
@@ -3924,7 +3928,7 @@ let write_image ~entry =
   let im = !img in
   let b = Buffer.create 4096 in
   u32 b 0x43424853;
-  u16 b 19;
+  u16 b 20;
   u16 b 0;
   let consts = items im.consts in
   u32 b (List.length consts);

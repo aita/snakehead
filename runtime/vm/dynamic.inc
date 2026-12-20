@@ -1135,7 +1135,7 @@ std::vector<Word> bind_args(const Func* f, std::uint32_t skip, const Word* args,
 {
     const std::uint32_t np = f->nparams - skip;
     // as CPython names it in its errors: its qualified name (Class.name, outer.<locals>.f)
-    const std::string& shown = f->qualname;
+    const std::string shown(f->qualname);
     auto param = [&](std::uint32_t i) -> const Func::Param* {
         return skip + i < f->params.size() ? &f->params[skip + i] : nullptr;
     };
@@ -1235,7 +1235,7 @@ Word dyn_call(const Func* f, Word* args, std::uint32_t n, std::uint32_t skip, co
     for (std::uint32_t i = skip; i < f->nparams; i++) {
         const std::uint32_t t = i < f->ptypes.size() ? f->ptypes[i] : 0;
         if (t == 0)
-            throw_text<TypeError>(f->qualname + "() has a parameter dynamic code cannot pass");
+            throw_text<TypeError>(std::string(f->qualname) + "() has a parameter dynamic code cannot pass");
         all[i] = dyn_convert(all[i], f->image, t - 1, nullptr);
     }
     const Word r = call_function(f, all.data(), f->nparams);
@@ -1254,7 +1254,7 @@ Word dyn_call_value(Word fn, Word* args, std::uint32_t n, const std::vector<std:
         for (std::uint32_t i = 0; i < bound.size(); i++) {
             const std::uint32_t t = skip + i < f->ptypes.size() ? f->ptypes[skip + i] : 0;
             if (t == 0)
-                throw_text<TypeError>(f->qualname + "() has a parameter dynamic code cannot pass");
+                throw_text<TypeError>(std::string(f->qualname) + "() has a parameter dynamic code cannot pass");
             bound[i] = dyn_convert(bound[i], f->image, t - 1, nullptr);
         }
         const Word r = call_value(fn, bound.data(), static_cast<std::uint32_t>(bound.size()));
