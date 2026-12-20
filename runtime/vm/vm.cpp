@@ -441,6 +441,28 @@ struct VClass {
     // reflect.set()'s facts by field (none where the image gives none): its fixed width (0 i8 ...
     // 7 u64, 8 f32, 9 f64; 255 none) and whether its class body annotates it
     std::vector<std::uint8_t> field_width, field_annotated;
+    // and its reflect.Kind (the position of Kind's member), and 1 it may be None, 2 reflection
+    // reads it by name from step 2 on (opaque)
+    std::vector<std::uint8_t> field_rkind, field_optional;
+    // a tag or a metadata value (N5): a constant (its word as a register holds it, and its
+    // type), or a value struct made of them (its classref, its type and its fields' values)
+    struct Tag {
+        bool value = false;
+        Word raw{};
+        std::uint32_t type = 0xffffffff;   // (None: none)
+        std::uint32_t cls = 0;
+        std::vector<Tag> items;
+    };
+    // fields()' list (the nearest dataclass's fields): each its index, its field() options (1
+    // init, 2 repr, 4 compare, 8 hash, 16 hash None, 32 kw_only), Annotated extras, metadata
+    struct Listed {
+        std::uint32_t index = 0;
+        std::uint8_t opts = 0;
+        std::vector<Tag> tags;
+        std::vector<std::pair<std::string, Tag>> meta;
+    };
+    bool is_dataclass = false;
+    std::vector<Listed> listed;
     std::vector<std::pair<std::string, std::uint8_t>> members;
     // a ClassVar's or an InitVar's class default by name (getattr reads it): the constant
     // (None: 0) and its type; type 0xffffffff where it is no constant
@@ -1931,6 +1953,12 @@ const NativeEntry native_table[] = {
     {"reflect.getattr_or", NV(x) reflect_native(3, a, r); NE},
     {"reflect.setattr", NV(x) reflect_native(4, a, r); NE},
     {"reflect.set", NV(x) reflect_native(5, a, r); NE},
+    {"reflect.fields", NV(x) reflect_native(6, a, r); NE},
+    {"hash_result", NV(x) *r = iv(a[0]) == Int(-1) ? wi(-2) : a[0]; NE},   // a __hash__'s -1 is -2, as CPython's
+    {"reflect.tag", NV(x) reflect_native(7, a, r); NE},
+    {"reflect.tags", NV(x) reflect_native(8, a, r); NE},
+    {"reflect.get", NV(x) reflect_native(9, a, r); NE},
+    {"reflect.get_optional", NV(x) reflect_native(9, a, r); NE},
     // a Protocol's attribute of an object of any class that conforms: its field by name
     {"attr.get", NV(x)
         const int i = field_by_name(a[0].p, a[1]);
@@ -3453,6 +3481,9 @@ struct Reader {
     }
 };
 
+// a reflection tag of a class record (below, with reflection)
+VClass::Tag read_tag(Reader& r, const Image* im);
+
 constexpr std::uint32_t magic = 0x43424853;   // "SHBC"
 std::string load_error;
 
@@ -3465,7 +3496,7 @@ const char* load(const std::uint8_t* bytes, std::size_t size, Image** out)
     Reader r{bytes, bytes + size};
     if (r.u32() != magic)
         return "not an image (no SHBC header)";
-    if (r.u16() != 16)
+    if (r.u16() != 17)
         return "an image of another version";
     r.u16();
     auto* im = new Image;
@@ -3653,6 +3684,26 @@ const char* load(const std::uint8_t* bytes, std::size_t size, Image** out)
             for (std::uint32_t j = 0; j < n && r.error == nullptr; j++) {
                 c->field_width.push_back(r.u8());
                 c->field_annotated.push_back(r.u8());
+                c->field_rkind.push_back(r.u8());
+                c->field_optional.push_back(r.u8());
+            }
+            c->is_dataclass = r.u8() != 0;
+            const std::uint32_t nl = r.u32();
+            for (std::uint32_t j = 0; j < nl && r.error == nullptr; j++) {
+                VClass::Listed l;
+                l.index = r.u32();
+                l.opts = r.u8();
+                if (l.index >= nfl)
+                    r.error = "a listed field out of range";
+                const std::uint32_t nt = r.u32();
+                for (std::uint32_t t = 0; t < nt && r.error == nullptr; t++)
+                    l.tags.push_back(read_tag(r, im));
+                const std::uint32_t nmd = r.u32();
+                for (std::uint32_t t = 0; t < nmd && r.error == nullptr; t++) {
+                    std::string key = r.text();
+                    l.meta.emplace_back(std::move(key), read_tag(r, im));
+                }
+                c->listed.push_back(std::move(l));
             }
         }
         const std::uint32_t nm = r.u32();
@@ -4051,6 +4102,249 @@ void reflect_vars(Object* o, Word* r)
 
 }  // namespace
 
+// A tag as the image has it (VClass::Tag)
+VClass::Tag read_tag(Reader& r, const Image* im)
+{
+    VClass::Tag t;
+    const std::uint8_t code = r.u8();
+    if (code == 0) {
+        const std::uint32_t k = r.u32();
+        t.type = r.u32();
+        if (k > im->consts.size() || (t.type != 0xffffffff && t.type >= im->types.size()))
+            r.error = "a tag's constant out of range";
+        else
+            t.raw = k == 0 ? wp(nullptr) : im->consts[k - 1];
+        return t;
+    }
+    t.value = true;
+    t.cls = r.u32();
+    t.type = r.u32();
+    const std::uint32_t n = r.u32();
+    for (std::uint32_t j = 0; j < n && r.error == nullptr; j++)
+        t.items.push_back(read_tag(r, im));
+    return t;
+}
+
+// A tag's value as a register holds it (a value struct: a new object of its class)
+Word tag_raw(const VClass::Tag& t, const Image* im)
+{
+    if (!t.value)
+        return t.raw;
+    VClass* vc = im->classrefs[t.cls].vc;
+    Object* o = new_object(vc);   // (held by this stack: the collector keeps it in place)
+    for (std::size_t i = 0; i < t.items.size() && i < vc->fields.size(); i++) {
+        fields_of(o)[i] = tag_raw(t.items[i], im);
+        record_set(o, static_cast<std::uint32_t>(i));
+    }
+    return wp(o);
+}
+
+// ... and as an Any
+Word tag_boxed(const VClass::Tag& t, const Image* im)
+{
+    if (t.value)
+        return tag_raw(t, im);
+    if (t.type == 0xffffffff)
+        return wp(nullptr);
+    return box_as(t.raw, im, t.type);
+}
+
+// reflect.fields(x) and dataclasses.fields(x) (x an object, or its class: a[2] 0 and 2, or 1 and
+// 3): new records of the class a[1] (reflect.FieldInfo: name, kind, optional, metadata and its
+// entry; dataclasses.Field: name, init, repr, compare, hash, kw_only, metadata), in a list
+void reflect_fields(Word* a, Word* r)
+{
+    const std::int64_t mode = iv(a[2]).value();
+    const VClass* c = mode == 0 || mode == 2 ? class_of(a[0].p) : reinterpret_cast<const VClass*>(tdesc_of(a[0]));
+    VClass* rc = native_image->classrefs[static_cast<std::size_t>(iv(a[1]).value())].vc;
+    if (mode >= 2 && !c->is_dataclass) {
+        reflect_type_error("must be called with a dataclass type or instance");
+        return;
+    }
+    Object* l = new_list(K_R);
+    *r = wp(l);
+    for (const VClass::Listed& f : c->listed) {
+        Object* o = new_object(rc);
+        list_append(r->p, wp(o));
+        Word* w = fields_of(o);
+        w[0] = of_str(str(c->fields[f.index]));
+        dict<str, Word> md;
+        md.object()->type = dict_variant<str, v_refs>();   // (its values Anys)
+        Word mdw = wp(md.object());
+        for (const auto& [k, t] : f.meta)
+            dict<str, Word>::of_object(static_cast<VDictS*>(mdw.p)).set(str(k), tag_boxed(t, c->image));
+        if (mode < 2) {
+            w[1] = wi(f.index < c->field_rkind.size() ? c->field_rkind[f.index] : 15);
+            w[2] = wi(f.index < c->field_optional.size() ? c->field_optional[f.index] & 1 : 0);
+            w[3] = mdw;
+            w[4] = wi(static_cast<std::int64_t>(reinterpret_cast<std::intptr_t>(&f)));
+        } else {
+            w[1] = wi((f.opts & 1) != 0 ? 1 : 0);
+            w[2] = wi((f.opts & 2) != 0 ? 1 : 0);
+            w[3] = wi((f.opts & 4) != 0 ? 1 : 0);
+            w[4] = (f.opts & 16) != 0 ? wp(nullptr) : box_bool((f.opts & 8) != 0);
+            w[5] = wi((f.opts & 32) != 0 ? 1 : 0);
+            w[6] = mdw;
+        }
+        for (std::size_t i = 0; i < rc->fields.size(); i++)
+            record_set(o, static_cast<std::uint32_t>(i));
+    }
+}
+
+// reflect.tag(f, T) (one: the first extra of type T as an Any, or None) and reflect.tags(f, T)
+// (a list of T, a[4] the list's kind): a[2] T's type; the extras of the type exactly, as the
+// C++ path's tag_find
+void reflect_tags(bool one, Word* a, Word* r)
+{
+    Object* fi = a[0].p;
+    const VClass* fc = class_of(fi);
+    const auto* f = reinterpret_cast<const VClass::Listed*>(static_cast<std::intptr_t>(iv(fields_of(fi)[fc->fields.size() - 1]).value()));
+    const auto t = static_cast<std::uint32_t>(iv(a[1]).value());
+    if (one) {
+        *r = wp(nullptr);
+        for (const VClass::Tag& g : f->tags)
+            if (g.type == t) {
+                *r = tag_boxed(g, native_image);
+                return;
+            }
+        return;
+    }
+    *r = wp(new_list(static_cast<std::uint32_t>(iv(a[4]).value())));
+    for (const VClass::Tag& g : f->tags)
+        if (g.type == t)
+            list_append(r->p, tag_raw(g, native_image));
+}
+
+// reflect.get(o, n, T) and get_optional (a[6] 1): a[2] T's type, a[3] the Kind it is (a[4] its
+// fixed width, 255 none); the field's value as an Any of a T, as reflect.cpp's get_status
+void reflect_get(Word* a, Word* r)
+{
+    Object* o = a[0].p;
+    const VClass* c = class_of(o);
+    const std::string n(as_str(a[1]).view());
+    const auto want_type = static_cast<std::uint32_t>(iv(a[2]).value());
+    const auto want = static_cast<std::uint8_t>(iv(a[3]).value());
+    const auto want_width = static_cast<std::uint8_t>(iv(a[4]).value());
+    const bool optional = iv(a[5]).value() != 0;
+    const std::string q = "'" + n + "'";
+    enum : std::uint8_t { K_NONE, K_BOOL, K_INT, K_FLOAT, K_STR, K_FIXED, K_ENUM, K_CLASS, K_ANY = 15 };
+    if (is_dunder_name(n)) {
+        snakehead::detail::raise_no_attribute(o, n.c_str());
+        return;
+    }
+    const int i = field_named(c, n);
+    if (i < 0) {
+        if (member_kind(c, n) != 0)
+            reflect_type_error(q + " of '" + c->name + "' is not a field");
+        else
+            snakehead::detail::raise_no_attribute(o, n.c_str());
+        return;
+    }
+    const auto at = static_cast<std::size_t>(i);
+    if (at >= c->field_annotated.size() || c->field_annotated[at] == 0) {
+        reflect_type_error(q + " of '" + c->name + "' has no class-body annotation: reflect.get() and reflect.set() read annotated fields (M5)");
+        return;
+    }
+    Word raw;
+    if (!read_field(o, static_cast<std::uint32_t>(i), &raw)) {
+        snakehead::detail::raise_no_attribute(o, n.c_str());
+        return;
+    }
+    if ((c->field_optional[at] & 2) != 0) {   // (a type reflection reads by name from step 2 on)
+        reflect_type_error("field " + q + " of '" + c->name + "' is of a type reflection reads by name from step 2 on (4.3)");
+        return;
+    }
+    const std::uint8_t fk = c->field_rkind[at];
+    const Word v = box_as(raw, c->image, c->field_types[at]);
+    const AnyKind k = any_kind(v);
+    auto not_wanted = [&] {
+        reflect_type_error("field " + q + " of '" + c->name + "' holds a " + any_type_name(v) +
+                           ", not the type reflect.get() asked for (only an int converts, to a float: 4.2)");
+    };
+    if (k == A_NONE) {
+        if (!optional || (fk != K_CLASS && fk != K_ANY && fk != K_NONE)) {
+            reflect_type_error("field " + q + " of '" + c->name + "' is None: read it with reflect.get_optional()");
+            return;
+        }
+        *r = v;
+        return;
+    }
+    const bool any = fk == K_ANY;
+    const std::uint8_t width = c->field_width[at];
+    switch (want) {
+    case K_INT:
+        if (!(k == A_INT && (any || fk == K_INT || (fk == K_FIXED && width < 8))))
+            return not_wanted();
+        *r = v;
+        return;
+    case K_FLOAT:
+        if (k == A_FLOAT && (any || fk == K_FLOAT || fk == K_FIXED))
+            *r = v;
+        else if (k == A_INT && (any || fk == K_INT || fk == K_FIXED))
+            *r = box_float(to_float(any_Int(v)));
+        else
+            return not_wanted();
+        return;
+    case K_BOOL:
+        if (k != A_BOOL)
+            return not_wanted();
+        *r = v;
+        return;
+    case K_STR:
+        if (!(k == A_OBJ && v.p->type == &StrObject::gc_type))
+            return not_wanted();
+        *r = v;
+        return;
+    case K_ENUM:
+        if (fk != K_ENUM || c->field_types[at] != want_type)
+            return not_wanted();
+        *r = v;
+        return;
+    case K_FIXED: {
+        if (want_width >= 8) {
+            double x;
+            if (k == A_FLOAT)
+                x = any_float(v);
+            else if (k == A_INT && fk != K_BOOL)
+                x = to_float(any_Int(v));
+            else
+                return not_wanted();
+            if (want_width == 8) {
+                const float f32 = static_cast<float>(x);
+                if (std::isfinite(x) && !std::isfinite(f32)) {
+                    const std::string text = snakehead::to_text(x) + " does not fit in f32";
+                    raise_text<OverflowError>(text.c_str(), text.size());
+                    return;
+                }
+                x = static_cast<double>(f32);
+            }
+            *r = box_float(x);
+            return;
+        }
+        if (k != A_INT)
+            return not_wanted();
+        const std::uint64_t x = any_Int(v).low_bits();
+        std::int64_t y;
+        switch (want_width) {
+        case 0: y = static_cast<std::int8_t>(x); break;
+        case 1: y = static_cast<std::int16_t>(x); break;
+        case 2: y = static_cast<std::int32_t>(x); break;
+        case 4: y = static_cast<std::uint8_t>(x); break;
+        case 5: y = static_cast<std::uint16_t>(x); break;
+        case 6: y = static_cast<std::uint32_t>(x); break;
+        default: y = static_cast<std::int64_t>(x); break;
+        }
+        *r = box_int(y);
+        return;
+    }
+    default:   // a class
+        if (!(k == A_OBJ && native_image->types[want_type].tag == T_CLASS && is_instance(v.p, native_image->classrefs[native_image->types[want_type].a].desc)))
+            return not_wanted();
+        *r = v;
+        return;
+    }
+}
+
 // reflect.set(o, n, v) (reflect.cpp's setattr_status with convert, and its texts): an int into a
 // float field, a float into an f32 rounded (OverflowError beyond it), an int into a fixed-width
 // int kept modulo its width
@@ -4118,6 +4412,18 @@ void reflect_set(Object* o, const VClass* c, const std::string& n, Word v)
 
 void reflect_native(int op, Word* a, Word* r)
 {
+    if (op == 6) {
+        reflect_fields(a, r);
+        return;
+    }
+    if (op == 7 || op == 8) {
+        reflect_tags(op == 7, a, r);
+        return;
+    }
+    if (op == 9) {
+        reflect_get(a, r);
+        return;
+    }
     Object* o = a[0].p;
     const VClass* c = class_of(o);
     if (op == 0) {
