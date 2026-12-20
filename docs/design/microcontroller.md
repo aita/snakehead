@@ -1194,7 +1194,13 @@ Dynamic code's `==` compares big ints as they are.
 An enum's own `__str__` and `__repr__` are its type's too (image version 14: two funcrefs after the
 members), so printing one calls it; `x in flags` tests the bits.
 
-The VM corpus is 259 programs of 313, all as CPython.
+Ordering compares (`<`, `<=`, `>`, `>=` of tuples, lists and ordered dataclasses) go through one
+ORD instruction whose extra word carries the operator beside the type: a three-way compare that
+answers "unordered" for a NaN lets `<=` be False where CPython's is, rather than reading it as
+not-greater. A TypedDict whose repr or == a program uses is refused for now: its repr is a
+dict's, in the order its keys were added.
+
+The VM corpus is 260 programs of 313, all as CPython.
 
 ## 10. Open points
 
