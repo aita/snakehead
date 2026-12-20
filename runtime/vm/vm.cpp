@@ -636,6 +636,8 @@ enum ResumeMode : std::uint8_t {
                // exception or a yield is reported as ignored and dropped, as CPython does
     M_FORANY,  // a for loop of dynamic code (dynamic.inc, DynIter): as M_FOR, the value yielded
                // boxed as an Any by what the generator function yields
+    M_FORTHROW,  // yield from passing on what was thrown into it: e raised where the generator
+                 // it delegates to is suspended, then as M_FOR
 };
 
 struct Frame {
@@ -905,6 +907,42 @@ Word set_inplace(Word s, Word t, std::int64_t code)
     return s;
 }
 
+snakehead::Any to_any(Word w);
+Word from_any(const snakehead::Any& a);
+
+// BaseException.__init__(self, *args) and an exception made with its arguments: args (a[1..n),
+// Anys) become e's (a[0]) args, a tuple of Anys of the shared runtime; none, (). The tuple is
+// made before e is read from its register, which a compaction may have updated meanwhile.
+void set_exception_args_from(Word* a, std::uint32_t n)
+{
+    Object* args = nullptr;
+    if (n > 1) {
+        tuple_of<snakehead::Any> t;
+        for (std::uint32_t i = 1; i < n; i++)
+            t.append(to_any(a[i]));
+        args = t.object();
+    }
+    static_cast<BaseException*>(a[0].p)->args_ = shaded(args);
+}
+
+// An except clause's body, or a finally or __exit__ run with an exception in flight: e is the
+// exception being handled while it runs (sys.exception(), a bare raise, a later exception's
+// __context__); what was handled before is the result, given back to handling_leave at the end
+Word handling_enter(Word e);
+void handling_leave(Word prev);
+// x = yield v where x's type (the send type) cannot hold None: TypeError if the generator was
+// resumed with None (SPEC.md 7.4; the C++ path's take_sent), a[0] naming the type
+void check_sent(Word* a);
+
+// raise e from cause: e (a[0]) with __cause__ (a[1], an exception or None) and __suppress_context__
+Word exception_with_cause(Word* a)
+{
+    auto* e = static_cast<BaseException*>(a[0].p);
+    e->cause = shaded(static_cast<BaseException*>(a[1].p));
+    e->suppress_context = true;
+    return a[0];
+}
+
 struct NativeEntry {
     const char* name;
     Native fn;
@@ -1038,6 +1076,28 @@ const NativeEntry native_table[] = {
     {"fixed.op", NV(x) *r = wi(fixed_op(static_cast<std::int64_t>(iv(a[0]).low_bits()), static_cast<std::int64_t>(iv(a[1]).low_bits()), iv(a[2]).value())); NE},
     {"fixed.f32", NV(x) *r = wf(fixed_f32(a[0].f)); NE},
     {"type.name", NV(x) *r = of_str(str(type_short_name(descriptor_of(a[0].p)))); NE},
+    // exceptions' args (SPEC.md 4.2), shared with the C++ path's runtime
+    {"exc.setargs", NV(x) set_exception_args_from(a, n); *r = wi(0); NE},
+    {"exc.with_cause", NV(x) *r = exception_with_cause(a); NE},
+    {"exc.system_exit", NV(x) *r = wp(system_exit(to_any(a[0]))); NE},
+    {"exc.value", NV(x) *r = from_any(exception_value(static_cast<BaseException*>(a[0].p))); NE},
+    {"exc.cause", NV(x) *r = wp(static_cast<BaseException*>(a[0].p)->cause); NE},
+    {"exc.context", NV(x) *r = wp(static_cast<BaseException*>(a[0].p)->context); NE},
+    {"exc.suppress_context", NV(x) *r = wi(static_cast<BaseException*>(a[0].p)->suppress_context ? 1 : 0); NE},
+    {"gen.check_sent", NV(x) check_sent(a); *r = wi(0); NE},
+    {"exc.enter", NV(x) *r = handling_enter(a[0]); NE},
+    {"exc.leave", NV(x) handling_leave(a[0]); *r = wi(0); NE},
+    {"exc.handling", NV(x) *r = wp(ctx().handling); NE},
+    // a bare raise outside an except clause: the exception being handled (RERAISE raises it on,
+    // adding no traceback entry), or RuntimeError raised here where none is
+    {"exc.reraise", NV(x)
+        BaseException* e = ctx().handling;
+        if (e == nullptr)
+            raise(no_active_exception());
+        *r = wp(e); NE},
+    {"exc.repr", NV(x) *r = of_str(exception_repr(static_cast<BaseException*>(a[0].p))); NE},
+    {"exc.repr_or_none", NV(x) *r = of_str(exception_repr_or_none(static_cast<BaseException*>(a[0].p))); NE},
+    {"exc.str_or_none", NV(x) *r = of_str(exception_str_or_none(static_cast<BaseException*>(a[0].p))); NE},
     {"vm.collect", NV(x) (void)snakehead::gc::collect(); *r = wi(0); NE},
     {"vm.live_bytes", NV(x) *r = wi(static_cast<std::int64_t>(snakehead::gc::mini::figures().live_bytes)); NE},
 };
@@ -1718,6 +1778,12 @@ struct GenObj : Object {
     std::uint16_t nregs;
     std::uint16_t send_reg;   // the register the value sent goes into (0xffff: none)
     GenState state;
+    // the exception it handles (CPython's gi_exc_state), kept across its suspensions, and while
+    // it runs its resumer's, which shows through where it handles none (as the C++ path's
+    // Generator::exc_ and caller_exc_)
+    BaseException* exc;
+    BaseException* caller_exc;
+    bool resumed_none;   // its last resumption sent None (next(), a for loop): gen.check_sent
     Word* regs() { return reinterpret_cast<Word*>(reinterpret_cast<char*>(this) + align8(sizeof(GenObj))); }
 };
 
@@ -1725,6 +1791,8 @@ void trace_gen(snakehead::gc::Object* g, Tracer& t) noexcept
 {
     auto* o = static_cast<GenObj*>(static_cast<Object*>(g));
     trace_registers(t, o->fn, o->regs(), o->nregs);   // (as it left them at its last yield)
+    t.edge(o->exc);
+    t.edge(o->caller_exc);
 }
 
 // The collector's keep test (SPEC.md 5.2 A8): a generator suspended inside a handler's region
@@ -1771,6 +1839,9 @@ GenObj* new_gen(const Func* f)
     g->nregs = f->nregs;
     g->send_reg = 0xffff;
     g->state = G_CREATED;
+    g->exc = nullptr;
+    g->caller_exc = nullptr;
+    g->resumed_none = false;
     return g;
 }
 
@@ -1779,6 +1850,49 @@ void finish_gen(GenObj* g)
 {
     g->state = G_FINISHED;
     std::memset(static_cast<void*>(g->regs()), 0, g->nregs * sizeof(Word));
+}
+
+// Its resumption makes the exception it handles the one being handled; its suspension or end
+// gives its resumer's back.
+void gen_resumed(GenObj* g)
+{
+    g->caller_exc = ctx().handling;
+    if (g->exc != nullptr)
+        ctx().handling = g->exc;
+}
+void gen_left(GenObj* g)
+{
+    ctx().handling = g->caller_exc;
+    g->caller_exc = nullptr;
+}
+
+void check_sent(Word* a)
+{
+    GenObj* g = nframes > 0 ? frames[nframes - 1].gen : nullptr;
+    if (g != nullptr && g->resumed_none)
+        snakehead::detail::sent_none(std::string(as_str(a[0]).view()).c_str());
+}
+
+// (the natives exc.enter and exc.leave) In a generator's frame, the exception it handles too.
+Word handling_enter(Word e)
+{
+    GenObj* g = nframes > 0 ? frames[nframes - 1].gen : nullptr;
+    BaseException* const prev = g != nullptr ? g->exc : ctx().handling;
+    if (g != nullptr)
+        g->exc = static_cast<BaseException*>(e.p);
+    ctx().handling = static_cast<BaseException*>(e.p);
+    return wp(prev);
+}
+void handling_leave(Word prev)
+{
+    auto* p = static_cast<BaseException*>(prev.p);
+    GenObj* g = nframes > 0 ? frames[nframes - 1].gen : nullptr;
+    if (g != nullptr) {
+        g->exc = p;
+        ctx().handling = p != nullptr ? p : g->caller_exc;
+    } else {
+        ctx().handling = p;
+    }
 }
 
 std::string gen_text(Object* o)
@@ -2564,8 +2678,10 @@ LoopEnd dispatch(int stop)
             const int done = nframes - 1;
             GenObj* const g = frames[done].gen;
             const ResumeMode mode = frames[done].mode;
-            if (g != nullptr)
+            if (g != nullptr) {
+                gen_left(g);
                 finish_gen(g);
+            }
             nframes -= 1;
             if (done == stop)
                 return {true, v};
@@ -2626,6 +2742,7 @@ LoopEnd dispatch(int stop)
             g->pc = static_cast<std::uint32_t>(ip - fr->fn->code);
             g->send_reg = opC(ins) != 0 ? static_cast<std::uint16_t>(opB(ins)) : 0xffff;
             g->state = G_SUSPENDED;
+            gen_left(g);
             const ResumeMode mode = fr->mode;
             const std::uint16_t ret = fr->ret;
             const int done = nframes - 1;
@@ -2653,7 +2770,9 @@ LoopEnd dispatch(int stop)
             break;
         }
         case RESUME: L_RESUME: {
-            auto mode = static_cast<ResumeMode>(*ip++);
+            // (bit 7: yield from passing on what its own resumption sent, None or not)
+            const std::uint32_t mode_word = *ip++;
+            auto mode = static_cast<ResumeMode>(mode_word & 0x7f);
             Object* const resumed = R[opB(ins)].p;
             if (resumed->type == &dyniter_class.gctype) {
                 // a for loop of dynamic code: a list, str or dict walked by index here, or a
@@ -2680,6 +2799,9 @@ LoopEnd dispatch(int stop)
             }
             auto* g = static_cast<GenObj*>(resumed->type == &dyniter_class.gctype ? static_cast<DynIter*>(resumed)->src.p : resumed);
             const Word sent = R[opC(ins)];
+            const bool throwing = mode == M_THROW || mode == M_FORTHROW;
+            if (mode == M_FORTHROW)
+                mode = M_FOR;   // (its outcome's)
             if (g->state == G_RUNNING) {
                 if (mode == M_DROP) {   // a loop over it inside itself: left alone
                     R[a].u = 0;
@@ -2689,16 +2811,23 @@ LoopEnd dispatch(int stop)
                 return {false, {}};
             }
             const bool closing = mode == M_CLOSE || mode == M_DROP;
-            if (g->state == G_FINISHED || (g->state == G_CREATED && (mode == M_THROW || closing))) {
+            if (g->state == G_FINISHED || (g->state == G_CREATED && (throwing || closing))) {
                 if (g->state != G_FINISHED)
                     finish_gen(g);
-                if (mode == M_FOR || mode == M_FORANY) {
+                if ((mode == M_FOR || mode == M_FORANY) && !throwing) {
                     R[a].u = 0;
                     R[a + 1] = wi(1);
                 } else if (closing) {
                     R[a].u = 0;
+                } else if (throwing) {
+                    // into one not started or finished: e with no context of the resumer's
+                    BaseException* const h = ctx().handling;
+                    ctx().handling = nullptr;
+                    snakehead::raise(static_cast<BaseException*>(sent.p));
+                    ctx().handling = h;
+                    return {false, {}};
                 } else {
-                    snakehead::raise(mode == M_THROW ? static_cast<BaseException*>(sent.p) : make<StopIteration>());
+                    snakehead::raise(make<StopIteration>());
                     return {false, {}};
                 }
                 break;
@@ -2715,18 +2844,26 @@ LoopEnd dispatch(int stop)
             std::memcpy(static_cast<void*>(base), g->regs(), g->nregs * sizeof(Word));
             if (g->state == G_SUSPENDED && g->send_reg != 0xffff)
                 base[g->send_reg] = sent;   // x = yield v: what send() passed (None for next())
+            g->resumed_none = (mode_word & 0x80) != 0 ? fr->gen == nullptr || fr->gen->resumed_none : mode != M_SEND;
             if (base + g->nregs > regs_used)
                 regs_used = base + g->nregs;
+            const bool started = g->state == G_SUSPENDED;
             g->state = G_RUNNING;
+            gen_resumed(g);
             fr->ip = ip;
             frames[nframes++] = Frame{g->fn, g->fn->code + g->pc, base, static_cast<std::uint16_t>(a), mode, g};
             fr = &frames[nframes - 1];
             ip = fr->ip;
             R = base;
             im = g->fn->image;
-            if (mode == M_THROW || closing) {
+            if (throwing || closing) {
                 fr->ip = ip - 1;   // its YIELD: the handlers around the yield see the exception
-                snakehead::raise(mode == M_THROW ? static_cast<BaseException*>(sent.p) : make<GeneratorExit>());
+                // its context is what the generator handles where it is suspended, never the
+                // resumer's (CPython's _PyErr_ChainStackItem; the C++ path's throw_into)
+                BaseException* const h = ctx().handling;
+                ctx().handling = started ? g->exc : nullptr;
+                snakehead::raise(throwing ? static_cast<BaseException*>(sent.p) : make<GeneratorExit>());
+                ctx().handling = h;
                 return {false, {}};
             }
             break;
@@ -3007,6 +3144,8 @@ bool unwind(int stop)
     while (nframes > stop) {
         Frame& f = frames[nframes - 1];
         std::uint32_t pc = static_cast<std::uint32_t>(f.ip - f.fn->code);
+        // RERAISE raises on an exception that has this frame's entry already (CPython adds none)
+        const bool again = top && pc < f.fn->ncode && (f.fn->code[pc] & 0xff) == RERAISE;
         if (!top && pc > 0)
             pc -= 1;   // a caller's ip is past its call: the call's last word
         top = false;
@@ -3018,16 +3157,19 @@ bool unwind(int stop)
                 continue;
             if (e == nullptr)
                 continue;   // a fault with no object (memory): nothing catches it
-            snakehead::tb_here(&f.fn->tb, static_cast<std::int32_t>(f.fn->line_at(pc)));
+            if (!again)
+                snakehead::tb_here(&f.fn->tb, static_cast<std::int32_t>(f.fn->line_at(pc)));
             take_raised();
             f.base[h.reg] = wp(e);
             f.ip = f.fn->code + h.target;
             return true;
         }
-        snakehead::tb_here(&f.fn->tb, static_cast<std::int32_t>(f.fn->line_at(pc)));
+        if (!again)
+            snakehead::tb_here(&f.fn->tb, static_cast<std::int32_t>(f.fn->line_at(pc)));
         if (f.gen != nullptr) {
             // an exception leaving a generator finishes it; a StopIteration becomes
             // RuntimeError (PEP 479), a GeneratorExit close() raised ends close()
+            gen_left(f.gen);
             finish_gen(f.gen);
             const ResumeMode mode = f.mode;
             const std::uint16_t ret = f.ret;
@@ -3152,6 +3294,7 @@ void close_dropped_gen(GenObj* g)
     if (base + g->nregs > regs_used)
         regs_used = base + g->nregs;
     g->state = G_RUNNING;
+    gen_resumed(g);
     const int stop = nframes;
     frames[nframes++] = Frame{g->fn, g->fn->code + g->pc - 1, base, 0, M_DROP, g};
     const Outcome out = enter([&] {
@@ -3260,6 +3403,7 @@ int run(Image* image, bool program)
         return 1;
     }
     execute(0);
+    ctx().handling = nullptr;   // (a fault may have left a clause without its exc.leave)
     for (Word* w = regs; w < regs_used; w++)
         w->u = 0;
     regs_used = regs;
@@ -3275,7 +3419,10 @@ int run(Image* image, bool program)
         std::fflush(stdout);
         // an uncaught SystemExit (sys.exit()): its status, with no report, as CPython ends
         if (is_instance(e, &SystemExit::descriptor)) {
-            status = system_exit_status(e) == 0 ? 0 : 1;
+            // a program's status is the code's, as CPython's; a REPL chunk's only says whether
+            // it ended well (its 2 and 3 mean stopped and refused)
+            const int code = system_exit_status(e);
+            status = program ? code : code == 0 ? 0 : 1;
         } else {
             const std::string text = format_exception(e).text();
             std::fputs(text.c_str(), stderr);
