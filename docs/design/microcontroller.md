@@ -980,6 +980,38 @@ added later, `UnboundLocalError`), and the REPL's transcript
 all as CPython). Text: Pico 436,840 B (+69 KB; the lazy `for` added 0.8 KB, the built-ins, dicts
 of any keys, sets, views and keyword calls about 44 KB).
 
+**Fast paths.** A `DYN` instruction first tries a short path in the interpreter, before it calls
+the shared runtime (`dyn_fast` in `runtime/vm/vm.cpp`). It looks only at the operands' NaN-box
+tags:
+
+- `+`, `-`, `*`, `//`, `%`, the comparisons, unary `-`, `+`, `abs()` and truth on two int48s;
+- the same arithmetic on two floats, `/` included;
+- truth of `None` and of bools.
+
+Anything else falls through to the shared runtime: an overflow, a big int, a zero divisor (so
+the error is the runtime's), mixed types, strs and objects.
+
+A call of a function value that has all its arguments by position, each of a typed parameter,
+converts them on the stack and calls the function directly. It does not build the argument
+list that keywords and defaults need.
+
+There is no table of inline caches (section 6), because these paths keep no state: the tag
+check is the guard. A cache of field and method lookups by name was measured first. In the
+profile those lookups were under 2% of the run, so it was not built.
+
+Measured on desktop, against `dynbench.py`. That is a dynamic file with a `while` loop of int
+and float arithmetic, and a loop over objects whose class has two fields and two methods. The
+figures are seconds of one run each:
+
+| | arithmetic | objects |
+|---|---|---|
+| before | 0.46 | 0.24 |
+| after | 0.22 | 0.09 |
+| CPython 3.14 | 0.18 | 0.06 |
+
+What remains of the cost is in the dispatch, in boxing results, in entering each call's frame,
+and in looking up methods by name.
+
 ### 9.9 The corpus on the mini collector; `with`, sets and fixed widths in the VM
 
 **The corpus in a small arena.** `tests/corpus_test.py --gc-mini[=BYTES]` builds every program
@@ -1428,8 +1460,7 @@ their hosts' Python twins.
    masked through PRIMASK on other boards.
 4. The Pico build is done (section 9.2) but not run on hardware: the next step is a Pico with
    the Debug Probe's UART, `snakehead repl --device "socat - /dev/ttyACM0,raw,echo=0"`.
-5. The VM's coverage: the whole corpus (section 9.9). Left beyond it: inline caches for
-   `DYN` (section 9.8), reflection's steps 2 to 4 (as on the C++ path), dicts, sets and
+5. The VM's coverage: the whole corpus (section 9.9). Left beyond it: reflection's steps 2 to 4 (as on the C++ path), dicts, sets and
    callbacks across the host boundary (host functions, classes and their script subclasses,
    exceptions, drivers, runners and coroutines are done: section 9.13), a few element types and operators the compiler refuses by name. Register
    types in the image, verified at load (section 4.2): done for the variables' registers

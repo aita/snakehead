@@ -2689,13 +2689,19 @@ inline AnyKind any_kind(Word w)
     return A_FLOAT;
 }
 
-Word box_int(Int x)
+Word box_big_int(Int x);
+inline Word box_int(Int x)
 {
     Word w;
-    if (x.is_small() && x.value() >= anyw::int_min && x.value() <= anyw::int_max) {
+    if (x.is_small() && x.value() >= anyw::int_min && x.value() <= anyw::int_max) [[likely]] {
         w.u = anyw::int_tag | (static_cast<std::uint64_t>(x.value()) & anyw::payload);
         return w;
     }
+    return box_big_int(x);
+}
+// (an int beyond 48 bits: an IntBox)
+[[gnu::noinline]] Word box_big_int(Int x)
+{
     init_intbox_class();
     void* p = snakehead::allocate(intbox_class.field_offset + sizeof(Word));
     const snakehead::gc::Type* t = &intbox_class.gctype;
@@ -2704,7 +2710,7 @@ Word box_int(Int x)
     fields_of(static_cast<Object*>(p))[0] = wI(x);
     return wp(static_cast<Object*>(p));
 }
-Word box_int(std::int64_t v) { return box_int(Int(v)); }
+inline Word box_int(std::int64_t v) { return box_int(Int(v)); }
 inline Word box_float(double d)
 {
     if (d != d)
@@ -2736,6 +2742,102 @@ inline double any_float(Word w)   // an A_FLOAT word's value
     double d;
     std::memcpy(&d, &u, sizeof d);
     return d;
+}
+
+// The dynamic operations' fast path (docs/design/microcontroller.md, 9.8, "Fast paths"): an
+// arithmetic operation or a comparison of two ints of 48 bits, or of two floats, unary -, + and
+// abs() of one, and the truth of a small value, done here without the shared runtime's
+// snakehead::Any; false for anything else, a zero divisor included (an int result beyond 48 bits
+// is boxed as box_int boxes one: an IntBox).
+inline bool dyn_fast(snakehead::dyn::Op op, const Word* x, Word* out)
+{
+    using Op = snakehead::dyn::Op;
+    const Word a = x[0];
+    if (op == Op::Truth) {
+        if (anyw::is_int48(a)) {
+            *out = wi((a.u & anyw::payload) != 0 ? 1 : 0);
+            return true;
+        }
+        if (a.u == anyw::none || a.u == anyw::false_ || a.u == anyw::true_) {
+            *out = wi(a.u == anyw::true_ ? 1 : 0);
+            return true;
+        }
+        return false;
+    }
+    if (op == Op::Neg || op == Op::Pos || op == Op::Abs) {
+        if (anyw::is_int48(a)) {
+            const std::int64_t i = static_cast<std::int64_t>(a.u << 16) >> 16;
+            *out = box_int(op == Op::Pos ? i : op == Op::Neg ? -i : i < 0 ? -i : i);
+            return true;
+        }
+        if (anyw::is_float(a)) {
+            const double u = any_float(a);
+            *out = box_float(op == Op::Pos ? u : op == Op::Neg ? -u : std::fabs(u));
+            return true;
+        }
+        return false;
+    }
+    if (op == Op::IAdd)
+        return dyn_fast(Op::Add, x, out);
+    if (op > Op::Ge || op == Op::MatMul || op > Op::Mod && op < Op::Eq)
+        return false;
+    const Word b = x[1];
+    if (anyw::is_int48(a) && anyw::is_int48(b)) {
+        const std::int64_t i = static_cast<std::int64_t>(a.u << 16) >> 16, j = static_cast<std::int64_t>(b.u << 16) >> 16;
+        std::int64_t r;
+        switch (op) {
+        case Op::Add: r = i + j; break;   // (48-bit operands: no 64-bit overflow)
+        case Op::Sub: r = i - j; break;
+        case Op::Mul:
+            if (__builtin_mul_overflow(i, j, &r))
+                return false;
+            break;
+        case Op::FloorDiv:   // (floored, as CPython's; by zero: the shared runtime's error)
+            if (j == 0)
+                return false;
+            r = i / j;
+            if (i % j != 0 && (i < 0) != (j < 0))
+                r--;
+            break;
+        case Op::Mod:
+            if (j == 0)
+                return false;
+            r = i % j;
+            if (r != 0 && (r < 0) != (j < 0))
+                r += j;
+            break;
+        case Op::Eq: *out = wi(i == j); return true;
+        case Op::Ne: *out = wi(i != j); return true;
+        case Op::Lt: *out = wi(i < j); return true;
+        case Op::Le: *out = wi(i <= j); return true;
+        case Op::Gt: *out = wi(i > j); return true;
+        case Op::Ge: *out = wi(i >= j); return true;
+        default: return false;   // (true division: a float, CPython's rounding of big ints)
+        }
+        *out = box_int(r);
+        return true;
+    }
+    if (anyw::is_float(a) && anyw::is_float(b)) {
+        const double u = any_float(a), v = any_float(b);
+        switch (op) {
+        case Op::Add: *out = box_float(u + v); return true;
+        case Op::Sub: *out = box_float(u - v); return true;
+        case Op::Mul: *out = box_float(u * v); return true;
+        case Op::TrueDiv:
+            if (v == 0.0)
+                return false;   // (ZeroDivisionError: the shared runtime's)
+            *out = box_float(u / v);
+            return true;
+        case Op::Eq: *out = wi(u == v); return true;
+        case Op::Ne: *out = wi(u != v); return true;
+        case Op::Lt: *out = wi(u < v); return true;
+        case Op::Le: *out = wi(u <= v); return true;
+        case Op::Gt: *out = wi(u > v); return true;
+        case Op::Ge: *out = wi(u >= v); return true;
+        default: return false;
+        }
+    }
+    return false;
 }
 
 // type(x).__name__ of what an Any holds
@@ -5389,6 +5491,8 @@ LoopEnd dispatch(int stop)
         }
         case DYN: L_DYN: {
             const std::uint32_t w = *ip++;
+            if (dyn_fast(static_cast<DOp>(w & 0xff), R + opB(ins), &R[a]))
+                break;
             const Word v_ = dyn_exec(static_cast<DOp>(w & 0xff), const_name(im, w >> 8), R + opB(ins), opC(ins));
             VM_RAISED();
             R[a] = v_;
