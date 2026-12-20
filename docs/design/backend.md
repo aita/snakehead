@@ -376,8 +376,9 @@ the external compiler's objects.
   state".
 
 Decisions 2 and 3 of that note (descriptors redirected at load; public methods called
-virtually) stay as they are. **Proposed:** the DLL path stays as a switch for debugging in Visual Studio, which reads
-symbols only from a loaded module's PDB.
+virtually) stay as they are. **Decided (owner, 2026-12-20):** the DLL path stays as a switch for debugging in
+Visual Studio, which reads symbols only from a loaded module's PDB; that note's decision 8 (the dynamic C runtime)
+applies to that switch only.
 
 What the design gives J1 from the start:
 
