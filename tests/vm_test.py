@@ -21,7 +21,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from corpus_test import KNOWN_STDOUT
+from corpus_test import KNOWN_STDOUT, program_env
 from oracle import require_oracle
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -76,7 +76,10 @@ def corpus(snakehead: Path, shvm: Path, out: Path) -> int:
             vm_out, vm_rc = vm.stdout, vm.returncode
         except subprocess.TimeoutExpired:
             vm_out, vm_rc = "", "timeout"
-        py = subprocess.run([sys.executable, case.name], capture_output=True, text=True, cwd=cases, env=env, timeout=300)
+        # (a program's `# env:` line: CPython runs with those variables, as corpus_test's; the VM
+        # runs every job at its submit, which SNAKEHEAD_MAX_WORKERS=0 asks CPython's to)
+        py = subprocess.run([sys.executable, case.name], capture_output=True, text=True, cwd=cases,
+                            env={**env, **program_env(str(case.relative_to(ROOT)))}, timeout=300)
         pinned = KNOWN_STDOUT.get(case.stem)
         if (vm_out == py.stdout or (pinned is not None and (vm_out, py.stdout) == pinned)) and vm_rc == py.returncode:
             same += 1
