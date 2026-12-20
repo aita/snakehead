@@ -413,6 +413,7 @@ struct VClass {
     Func* str_ = nullptr;
     bool dataclass_repr = false;   // the generated __repr__ (a dataclass's, or its subclass's): repr_fields
     bool dataclass_eq = false;     // the generated __eq__: eq_fields compared
+    bool dataclass_hash = false;   // the generated __hash__ (eq and frozen): eq_fields' as a tuple's
     std::vector<std::uint32_t> repr_fields, eq_fields;   // indices of fields
     // reflection (docs/design/microcontroller.md, 9.12): closed (an absent name is CPython's
     // answer, else a TypeError), slots (vars() is a TypeError), vars()'s order where every
@@ -1049,6 +1050,21 @@ std::string exc_repr(BaseException* e);
 
 // vars(), hasattr(), getattr(), getattr() with a default, setattr() by name (op 0 to 4)
 void reflect_native(int op, Word* a, Word* r);
+// a Flag value's name by its type d (snakehead::flag_name over d's members): empty for none
+std::string flag_value_name(const Image* im, const TypeDesc& d, std::int64_t v)
+{
+    const std::size_t n = d.items.size() / 2;
+    std::vector<std::int64_t> values(n);
+    std::vector<std::string> names(n);
+    std::vector<const char*> cnames(n);
+    for (std::size_t k = 0; k < n; k++) {
+        values[k] = iv(im->consts[d.items[2 * k + 1]]).value();
+        names[k] = as_str_text(im->consts[d.items[2 * k]]);
+        cnames[k] = names[k].c_str();
+    }
+    return snakehead::flag_name(v, values.data(), cnames.data(), static_cast<int>(n));
+}
+void str_trans_native(int op, Word* a, std::uint32_t n, Word* r);
 Object* new_tuple(std::uint32_t n, std::uint32_t tref);
 // s.partition(sep) and s.rpartition(sep) as a tuple of the image's type (the last argument)
 void partition_native(Word* a, Word* r, bool from_right)
@@ -1080,6 +1096,60 @@ const NativeEntry native_table[] = {
     {"str.split", NV(x) *r = list_of_strs(n > 2 ? as_str(a[0]).split(as_str(a[1]), iv(a[2])) : n > 1 ? as_str(a[0]).split(as_str(a[1])) : as_str(a[0]).split()); NE},
     {"str.join", NV(x) *r = of_str(as_str(a[0]).join(strs_of(a[1]))); NE},
     {"str.startswith", NV(x) *r = wi(as_str(a[0]).startswith(as_str(a[1]))); NE},
+    {"flag.invert", NV(x)   // (v, the members' bits, an IntFlag)
+        const std::int64_t v = iv(a[0]).value(), mask = iv(a[1]).value();
+        *r = wi(a[2].i != 0 ? snakehead::flag_invert(v, mask) : v ^ mask); NE},
+    {"flag.name_t", NV(x)   // a Flag value's .name: its name, or None (v, its type)
+        const std::string name = flag_value_name(native_image, native_image->types[static_cast<std::uint32_t>(iv(a[n - 1]).value())], iv(a[0]).value());
+        *r = name.empty() ? wp(nullptr) : of_str(str(name)); NE},
+    {"flag.of", NV(x)   // Flag(value): (v, the members' bits, an IntFlag, the enum's name), enum_cpp.ml's
+        const std::int64_t v = iv(a[0]).value(), mask = iv(a[1]).value();
+        const bool int_flag = a[2].i != 0;
+        if (int_flag ? v >= 0 : (v & ~mask) == 0) {
+            *r = wi(v);
+            return;
+        }
+        std::string message = "<flag '" + as_str(a[3]).text() + "'> invalid value " + std::to_string(v);
+        if (!int_flag) {
+            const auto length = [](std::int64_t x) {
+                int k = 0;
+                for (std::uint64_t m = x < 0 ? 0 - static_cast<std::uint64_t>(x) : static_cast<std::uint64_t>(x); m != 0; m >>= 1)
+                    ++k;
+                return k;
+            };
+            const auto bits = [&](std::int64_t x, int width) {
+                const char sign = x < 0 ? '1' : '0';
+                std::string digits;
+                for (int k = length(x) - 1; k >= 0; --k)
+                    digits += ((static_cast<std::uint64_t>(x) >> k) & 1) != 0 ? '1' : '0';
+                if (static_cast<int>(digits.size()) < width)
+                    digits.insert(0, static_cast<std::size_t>(width) - digits.size(), sign);
+                return std::string("0b") + sign + ' ' + digits;
+            };
+            const int width = length(v) > length(mask) ? length(v) : length(mask);
+            message += "\n    given " + bits(v, width) + "\n  allowed " + bits(mask, width);
+        }
+        raise_text<ValueError>(message.c_str()); NE},
+    {"flag.members", NV(x)   // (v, its enum's members of one bit): those v has, a new list
+        Object* out = new_list(K_I);
+        const std::int64_t v = iv(a[0]).value();
+        list_each(a[1].p, [&](Word m) {
+            if ((iv(m).value() & v) == iv(m).value())
+                list_append(out, m);
+        });
+        *r = wp(out); NE},
+    {"bit_count", NV(x) *r = wi(__builtin_popcountll(static_cast<std::uint64_t>(iv(a[0]).value()))); NE},
+    {"tuple.at", NV(x)   // (t, i, its length): negative from the end
+        std::int64_t i = iv(a[1]).value();
+        const std::int64_t len = iv(a[2]).value();
+        if (i < 0)
+            i += len;
+        if (i < 0 || i >= len)
+            return raise_text<IndexError>("tuple index out of range");
+        *r = fields_of(a[0].p)[i]; NE},
+    {"str.maketrans", NV(x) str_trans_native(0, a, n, r); NE},
+    {"str.maketrans_d", NV(x) str_trans_native(1, a, n, r); NE},
+    {"str.translate", NV(x) str_trans_native(2, a, n, r); NE},
     {"str.partition", NV(x) partition_native(a, r, false); NE},
     {"str.rpartition", NV(x) partition_native(a, r, true); NE},
     {"str.startswith_any", NV(x)   // (s, a tuple of strs, its length)
@@ -1143,6 +1213,8 @@ const NativeEntry native_table[] = {
     {"sorted_t", NV(x) Object* c = list_copy(a[0].p); sort_t(c, static_cast<std::uint32_t>(iv(a[n - 1]).value()), n > 2 && a[1].i != 0); *r = wp(c); NE},
     {"min_t", NV(x) *r = extreme_t(a[0].p, static_cast<std::uint32_t>(iv(a[1]).value()), false); NE},
     {"max_t", NV(x) *r = extreme_t(a[0].p, static_cast<std::uint32_t>(iv(a[1]).value()), true); NE},
+    {"min_or_t", NV(x) *r = list_size(a[0].p) == 0 ? a[1] : extreme_t(a[0].p, static_cast<std::uint32_t>(iv(a[n - 1]).value()), false); NE},
+    {"max_or_t", NV(x) *r = list_size(a[0].p) == 0 ? a[1] : extreme_t(a[0].p, static_cast<std::uint32_t>(iv(a[n - 1]).value()), true); NE},
     {"min2_t", NV(x) *r = compare3(a[1], a[0], native_image, static_cast<std::uint32_t>(iv(a[2]).value())) < 0 ? a[1] : a[0]; NE},
     {"max2_t", NV(x) *r = compare3(a[0], a[1], native_image, static_cast<std::uint32_t>(iv(a[2]).value())) < 0 ? a[1] : a[0]; NE},
     {"list.sort_i", NV(x) sort_with(a[0].p, less_i, n > 1 && a[1].i != 0); *r = wi(0); NE},
@@ -1223,6 +1295,8 @@ const NativeEntry native_table[] = {
                 *r = a[0];
         });
         NE},
+    {"min2_t", NV(x) *r = compare3(a[1], a[0], native_image, static_cast<std::uint32_t>(iv(a[2]).value())) < 0 ? a[1] : a[0]; NE},
+    {"max2_t", NV(x) *r = compare3(a[0], a[1], native_image, static_cast<std::uint32_t>(iv(a[2]).value())) < 0 ? a[1] : a[0]; NE},
     {"min2_i", NV(x) *r = iv(a[1]) < iv(a[0]) ? a[1] : a[0]; NE},
     {"max2_i", NV(x) *r = iv(a[0]) < iv(a[1]) ? a[1] : a[0]; NE},
     {"min2_f", NV(x) *r = a[1].f < a[0].f ? a[1] : a[0]; NE},   // (min_of: b < a ? b : a, as CPython keeps a nan first)
@@ -1483,6 +1557,10 @@ const NativeEntry native_table[] = {
         else
             dict<Int, Word>::of_object(static_cast<VDictI*>(a[0].p)).update(dict<Int, Word>::of_object(static_cast<VDictI*>(a[1].p)));
         *r = a[0]; NE},
+    {"free_var", NV(x)   // (flag, name, global): NameError where the flag is not set
+        if (a[0].i == 0)
+            snakehead::free_var_unbound(as_str(a[1]).text().c_str(), a[2].i != 0);
+        *r = wi(0); NE},
     {"dict.clear", NV(x)
         if (is_dict_s(a[0].p)) dict<str, Word>::of_object(static_cast<VDictS*>(a[0].p)).clear();
         else dict<Int, Word>::of_object(static_cast<VDictI*>(a[0].p)).clear();
@@ -1510,6 +1588,7 @@ const NativeEntry native_table[] = {
     {"reflect.getattr", NV(x) reflect_native(2, a, r); NE},
     {"reflect.getattr_or", NV(x) reflect_native(3, a, r); NE},
     {"reflect.setattr", NV(x) reflect_native(4, a, r); NE},
+    {"type.repr", NV(x) *r = of_str(snakehead::type_repr(descriptor_of(a[0].p))); NE},   // (an __exit__'s exc_type: the exception)
     {"type.name", NV(x) *r = of_str(str(a[0].p == nullptr ? "NoneType" : type_short_name(descriptor_of(a[0].p)))); NE},
     // exceptions' args (SPEC.md 4.2), shared with the C++ path's runtime
     {"exc.setargs", NV(x) set_exception_args_from(a, n); *r = wi(0); NE},
@@ -1704,6 +1783,19 @@ std::string text_of(Word w, const Image* im, std::uint32_t t, bool as_str_)
     case T_STR: return as_str_ ? as_str_text(w) : repr(as_str(w)).text();
     case T_OPT: return w.p == nullptr ? std::string("None") : text_of(w, im, d.a, as_str_);
     case T_ENUM: {
+        if ((d.b & 32) != 0) {
+            // a Flag's value (its bits, not a position): its name, a member's or its one-bit members'
+            // joined by | (snakehead::flag_name); str() of an IntFlag its value (enum_cpp.ml's)
+            const std::int64_t v = iv(w).value();
+            const std::string name = flag_value_name(im, d, v);
+            const std::string ename = as_str_text(im->consts[d.a]);
+            if (as_str_) {
+                if ((d.b & 64) != 0)
+                    return std::to_string(v);
+                return name.empty() ? ename + "(" + std::to_string(v) + ")" : ename + "." + name;
+            }
+            return "<" + ename + (name.empty() ? "" : "." + name) + ": " + std::to_string(v) + ">";
+        }
         // str(): Enum's "Kind.RED", an IntEnum's or a StrEnum's value; repr(): "<Kind.RED: 1>"
         const std::int64_t i = iv(w).value();
         const Word name = im->consts[d.items[2 * i]], value = im->consts[d.items[2 * i + 1]];
@@ -1907,6 +1999,8 @@ bool truth(Word w, const Image* im, std::uint32_t t)
     case T_STR: return w.p != nullptr && as_str(w).size() != 0;
     case T_LIST: case T_TUPOF: return list_size(w.p) != 0;
     case T_ENUM: {   // (an IntEnum's or a StrEnum's member as its value; an Enum's always true)
+        if ((d.b & 32) != 0)   // (a Flag: its bits)
+            return iv(w) != Int(0);
         const Word value = im->consts[d.items[2 * iv(w).value() + 1]];
         if ((d.b & 15) == 0)
             return true;
@@ -1928,6 +2022,12 @@ int compare3(Word a, Word b, const Image* im, std::uint32_t t)
     const TypeDesc& d = im->types[t];
     switch (d.tag) {
     case T_INT: case T_BOOL: { const Int x = iv(a), y = iv(b); return x < y ? -1 : y < x ? 1 : 0; }
+    case T_ENUM: {   // (an IntFlag's values, in order)
+        if ((d.b & 32) == 0)
+            return 0;
+        const Int x = iv(a), y = iv(b);
+        return x < y ? -1 : y < x ? 1 : 0;
+    }
     case T_FLOAT: return a.f < b.f ? -1 : b.f < a.f ? 1 : 0;
     case T_STR: return as_str(a) < as_str(b) ? -1 : as_str(b) < as_str(a) ? 1 : 0;
     case T_TUPLE: {
@@ -2244,13 +2344,14 @@ std::string any_text(Word w, bool as_str_)
 bool any_equal(Word a, Word b)
 {
     const AnyKind ka = any_kind(a), kb = any_kind(b);
-    auto number = [](Word w, AnyKind k, double* f, std::int64_t* i) {
+    // (ints as Int: a big one compared as it is)
+    auto number = [](Word w, AnyKind k, double* f, Int* i) {
         if (k == A_BOOL) {
-            *i = w.u == anyw::true_;
+            *i = Int(w.u == anyw::true_ ? 1 : 0);
             return 1;
         }
         if (k == A_INT) {
-            *i = any_int(w);
+            *i = any_Int(w);
             return 1;
         }
         if (k == A_FLOAT) {
@@ -2260,7 +2361,7 @@ bool any_equal(Word a, Word b)
         return 0;
     };
     double fa = 0, fb = 0;
-    std::int64_t ia = 0, ib = 0;
+    Int ia, ib;
     const int na = number(a, ka, &fa, &ia), nb = number(b, kb, &fb, &ib);
     if (na != 0 || nb != 0) {
         if (na == 0 || nb == 0)
@@ -2269,7 +2370,7 @@ bool any_equal(Word a, Word b)
             return ia == ib;
         if (na == 2 && nb == 2)
             return fa == fb;
-        return na == 1 ? Int(ia) == fb : Int(ib) == fa;
+        return na == 1 ? ia == fb : ib == fa;
     }
     if (ka == A_NONE || kb == A_NONE)
         return ka == kb;
@@ -2965,6 +3066,7 @@ const char* load(const std::uint8_t* bytes, std::size_t size, Image** out)
         c->closed = (flags & 4) != 0;
         c->slots = (flags & 8) != 0;
         c->has_vars_order = (flags & 16) != 0;
+        c->dataclass_hash = (flags & 32) != 0;
         for (int which = 0; which < 2; which++)
             if ((flags & (1 << which)) != 0) {
                 const std::uint32_t n = r.u32();
@@ -3142,6 +3244,79 @@ inline std::uint32_t opBx(std::uint32_t i) { return i >> 16; }
 inline std::int32_t opsBx(std::uint32_t i) { return static_cast<std::int32_t>(i >> 16) - 32768; }
 
 #include "dynamic.inc"
+
+// str.maketrans and str.translate (dict.hpp's, over the VM's dicts of int keys):
+// 0: maketrans(x, y[, z]), a dict of ints (of Anys with z: an int or None);
+// 1: maketrans(d, kind): d's keys as code points, its values as they are, the result's values of
+//    list kind `kind`; 2: s.translate(table, vk): the values ints (0), strs (1) or Anys (2).
+void str_trans_native(int op, Word* a, std::uint32_t n, Word* r)
+{
+    if (op == 0) {
+        const str x = as_str(a[0]), y = as_str(a[1]);
+        if (x.size() != y.size())
+            return raise_text<ValueError>("the first two maketrans arguments must have equal length");
+        const std::vector<char32_t> from = snakehead::detail::code_points_of(x), to = snakehead::detail::code_points_of(y);
+        Object* d = new_dict_of<Int>(n > 2 ? K_W : K_I);
+        auto t = dict<Int, Word>::of_object(static_cast<VDictI*>(d));
+        for (std::size_t i = 0; i < from.size(); ++i)
+            t.set(Int(static_cast<std::int64_t>(from[i])), n > 2 ? box_int(static_cast<std::int64_t>(to[i])) : wI(Int(static_cast<std::int64_t>(to[i]))));
+        if (n > 2)
+            for (const char32_t c : snakehead::detail::code_points_of(as_str(a[2]))) {
+                Word none;
+                none.u = anyw::none;
+                t.set(Int(static_cast<std::int64_t>(c)), none);
+            }
+        *r = wp(d);
+        return;
+    }
+    if (op == 1) {
+        Object* d = new_dict_of<Int>(static_cast<int>(iv(a[1]).value()));
+        auto t = dict<Int, Word>::of_object(static_cast<VDictI*>(d));
+        if (is_dict_s(a[0].p)) {
+            for (auto [key, value] : dict<str, Word>::of_object(static_cast<VDictS*>(a[0].p)).items()) {
+                const std::vector<char32_t> c = snakehead::detail::code_points_of(key);
+                if (c.size() != 1)
+                    return raise_text<ValueError>("string keys in translatetable must be of length 1");
+                t.set(Int(static_cast<std::int64_t>(c[0])), value);
+            }
+        } else {
+            for (auto [key, value] : dict<Int, Word>::of_object(static_cast<VDictI*>(a[0].p)).items())
+                t.set(key, value);
+        }
+        *r = wp(d);
+        return;
+    }
+    const auto table = dict<Int, Word>::of_object(static_cast<VDictI*>(a[1].p));
+    const std::int64_t vk = iv(a[2]).value();
+    std::string out;
+    for (const char32_t c : snakehead::detail::code_points_of(as_str(a[0]))) {
+        const Word* v = table.find(Int(static_cast<std::int64_t>(c)));
+        if (v == nullptr) {
+            snakehead::detail::append_code_point(out, c);
+            continue;
+        }
+        Word w = *v;
+        bool is_int = vk == 0, is_str = vk == 1;
+        Int code;
+        if (vk == 2) {
+            const AnyKind k = any_kind(w);
+            if (k == A_NONE)
+                continue;
+            is_int = k == A_INT;
+            is_str = !is_int;
+            if (is_int)
+                code = any_Int(w);
+        } else if (is_int)
+            code = iv(w);
+        if (is_int) {
+            if (code.value() < 0 || code.value() > 0x10FFFF)
+                return raise_text<ValueError>("character mapping must be in range(0x110000)");
+            snakehead::detail::append_code_point(out, static_cast<char32_t>(code.value()));
+        } else if (is_str)
+            out += as_str(w).view();
+    }
+    *r = of_str(str(std::move(out)));
+}
 
 // -- reflection (docs/design/microcontroller.md, 9.12) ----------------------------------------
 // What CPython answers, as the C++ path's runtime/src/reflect.cpp gives it (SPEC.md 4.3): a
