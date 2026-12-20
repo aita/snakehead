@@ -1297,8 +1297,6 @@ const NativeEntry native_table[] = {
                 *r = a[0];
         });
         NE},
-    {"min2_t", NV(x) *r = compare3(a[1], a[0], native_image, static_cast<std::uint32_t>(iv(a[2]).value())) < 0 ? a[1] : a[0]; NE},
-    {"max2_t", NV(x) *r = compare3(a[0], a[1], native_image, static_cast<std::uint32_t>(iv(a[2]).value())) < 0 ? a[1] : a[0]; NE},
     {"min2_i", NV(x) *r = iv(a[1]) < iv(a[0]) ? a[1] : a[0]; NE},
     {"max2_i", NV(x) *r = iv(a[0]) < iv(a[1]) ? a[1] : a[0]; NE},
     {"min2_f", NV(x) *r = a[1].f < a[0].f ? a[1] : a[0]; NE},   // (min_of: b < a ? b : a, as CPython keeps a nan first)
@@ -2023,7 +2021,8 @@ bool truth(Word w, const Image* im, std::uint32_t t)
 }
 
 // a and b of type t (an int, a float, a bool, a str, or a tuple or a list of those) in order: -1,
-// 0 or 1, item by item and then by length, as CPython orders them (ORD)
+// 0 or 1, item by item and then by length, as CPython orders them (ORD); 2 where the first items
+// that differ are unordered (a NaN), which no comparison holds for
 int compare3(Word a, Word b, const Image* im, std::uint32_t t)
 {
     const TypeDesc& d = im->types[t];
@@ -2035,7 +2034,7 @@ int compare3(Word a, Word b, const Image* im, std::uint32_t t)
         const Int x = iv(a), y = iv(b);
         return x < y ? -1 : y < x ? 1 : 0;
     }
-    case T_FLOAT: return a.f < b.f ? -1 : b.f < a.f ? 1 : 0;
+    case T_FLOAT: return a.f < b.f ? -1 : b.f < a.f ? 1 : a.f == b.f ? 0 : 2;   // (2: unordered, a NaN)
     case T_STR: return as_str(a) < as_str(b) ? -1 : as_str(b) < as_str(a) ? 1 : 0;
     case T_TUPLE: {
         Word* x = fields_of(a.p);
@@ -2045,6 +2044,20 @@ int compare3(Word a, Word b, const Image* im, std::uint32_t t)
             if (equal(x[i], y[i], im, d.items[i]))
                 continue;
             return compare3(x[i], y[i], im, d.items[i]);
+        }
+        return 0;
+    }
+    case T_CLASS: {   // an ordered dataclass's (its eq fields) or a NamedTuple's (its fields), in order
+        const VClass* c = class_of(a.p);
+        const std::size_t n = c->dataclass_eq ? c->eq_fields.size() : c->fields.size();
+        for (std::size_t k = 0; k < n; k++) {
+            const std::uint32_t i = c->dataclass_eq ? c->eq_fields[k] : static_cast<std::uint32_t>(k);
+            if (!c->dataclass_eq && c->fields[i][0] == '<')
+                continue;
+            const Word x = field_value(a.p, i), y = field_value(b.p, i);
+            if (equal(x, y, c->image, c->field_types[i]))
+                continue;
+            return compare3(x, y, c->image, c->field_types[i]);
         }
         return 0;
     }
@@ -3674,7 +3687,20 @@ LoopEnd dispatch(int stop)
             }
             break;
         }
-        case ORD: L_ORD: R[a] = wi(compare3(R[opB(ins)], R[opC(ins)], im, *ip++)); break;
+        case ORD: L_ORD: {
+            // the word: the type, and in its top 3 bits the comparison (0: -1, 0 or 1; 1 <, 2 <=,
+            // 3 >, 4 >=: a bool, false for items that are unordered, as a NaN is)
+            const std::uint32_t w = *ip++;
+            const int c = compare3(R[opB(ins)], R[opC(ins)], im, w & 0x1fffffffu);
+            switch (w >> 29) {
+            case 1: R[a] = wi(c == -1); break;
+            case 2: R[a] = wi(c == -1 || c == 0); break;
+            case 3: R[a] = wi(c == 1); break;
+            case 4: R[a] = wi(c == 1 || c == 0); break;
+            default: R[a] = wi(c == 2 ? 0 : c); break;
+            }
+            break;
+        }
         case IS: L_IS: R[a] = wi(R[opB(ins)].u == R[opC(ins)].u); break;
         case NOT: L_NOT: R[a] = wi(R[opB(ins)].i == 0); break;
         case JMP: L_JMP: ip += opsBx(ins); break;

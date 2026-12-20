@@ -1068,18 +1068,32 @@ and compare fc loc (o : A.cmpop) (a : expr) (b : expr) d =
     | TInt | TBool -> abc fc (cmp_suffix o ^ "I") d ra rb
     | TFloat -> abc fc (cmp_suffix o ^ "F") d ra rb
     | TStr -> abc fc (cmp_suffix o ^ "S") d ra rb
+    | TClass c when o <> A.Eq && o <> A.NotEq && ordered_by_fields c ->
+      (* an ordered dataclass's or a NamedTuple's: its compared fields in order (ORD's) *)
+      abc fc "ORD" d ra rb; word fc (type_index loc a.ty lor (ord_code o lsl 29))
     | (TList _ | TTupleOf _ | TTuple _) when o <> A.Eq && o <> A.NotEq ->
       (* in order item by item, then by length (ORD's -1, 0 or 1 against 0) *)
-      let t = temp loc fc in
-      abc fc "ORD" t ra rb; word fc (type_index loc a.ty);
-      let z = temp loc fc in
-      abx fc "LOADI" z 32768;
-      abc fc (cmp_suffix o ^ "I") d t z
+      abc fc "ORD" d ra rb; word fc (type_index loc a.ty lor (ord_code o lsl 29))
     | _ when o = A.Eq || o = A.NotEq ->
       (* (of objects: the class's __eq__ or __ne__ where it has one, vm.cpp's user_compare) *)
       abc fc "EQT" d ra rb;
       word fc (type_index loc a.ty lor if o = A.NotEq then 1 lsl 31 else 0)
     | t -> unsupported loc "comparing %s values in the VM" (ty_name t))
+
+(* ORD's comparison (its word's top bits): 1 <, 2 <=, 3 >, 4 >= *)
+and ord_code (o : A.cmpop) = match o with A.Lt -> 1 | A.LtE -> 2 | A.Gt -> 3 | _ -> 4
+
+(* whether c's < (and <=, >, >=) are its fields' compared in order: an ordered dataclass's
+   generated ones (with its generated __eq__'s fields), or a NamedTuple's *)
+and ordered_by_fields (c : cls) =
+  let rec nearest (x : cls) =
+    if (generic_of x).dataclass then Some x else match x.base with Some b when not b.cbuiltin -> nearest b | _ -> None in
+  let own n = match find_method c n with Some m -> not (generic_of m.mcls).dataclass || m.mname <> n | None -> false in
+  is_namedtuple c
+  || (match nearest c with
+      | Some x -> (generic_of x).dorder && (generic_of x).deq
+                  && not (List.exists own [ "__lt__"; "__le__"; "__gt__"; "__ge__"; "__eq__" ])
+      | None -> false)
 
 (* A condition's register: a bool (one that is not tested for its truth). *)
 and cond fc (c : expr) =
@@ -2856,6 +2870,9 @@ let rec carries_attrs (c : cls) =
 
 let emit_class (c : cls) =
   let g = generic_of c in
+  (* (a TypedDict's repr and == are a dict's, over the keys in the order they were added) *)
+  if is_typeddict c && (c.printed || c.compared) then
+    unsupported c.cloc "a TypedDict's repr or == in the VM";
   if tracked c && Hashtbl.length Hir.pattern_fields > 0 then
     unsupported c.cloc "a class pattern of a class whose fields may not be set in the VM";
   if tracked c && List.exists (fun (k : cls) -> (not k.dataclass) && List.exists (fun (f : field) -> f.fdefault <> None) k.fields) (Semantic.Unset.chain c) then
