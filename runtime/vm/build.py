@@ -48,6 +48,8 @@ def main() -> int:
     ap.add_argument("--include", action="append", default=[], help="an include directory of the hosts")
     ap.add_argument("--define", action="append", default=[], help="a macro the hosts are compiled with")
     ap.add_argument("--modules", action="store_true", help="the runtime as the C++ module snakehead (hosts that are modules)")
+    ap.add_argument("--host-main", help="the host's own driver, with main() (build(main=...)), in place of shvm's; "
+                    "the glue then links the program's image in")
     a = ap.parse_args()
     out = pathlib.Path(a.out)
     flags = ["-std=c++20", "-ffp-contract=off", "-fno-exceptions", "-fno-rtti",
@@ -114,13 +116,19 @@ def main() -> int:
         sources = [RUNTIME / "modules" / "snakehead_impl.cpp"]
     else:
         sources = sorted((RUNTIME / "src").glob("*.cpp"))
-    sources += [RUNTIME / "src" / "gc" / "mini.cpp", HERE / "vm.cpp", HERE / "shvm_main.cpp"]
+    sources += [RUNTIME / "src" / "gc" / "mini.cpp", HERE / "vm.cpp"]
     hosts = [pathlib.Path(s) for s in a.host_source if not s.endswith((".cppm", ".ixx"))]
     if a.host_glue:
         hosts.append(pathlib.Path(a.host_glue))
+    if a.host_main:
+        hosts.append(pathlib.Path(a.host_main))
+    else:
+        sources.append(HERE / "shvm_main.cpp")
     newest_bmi = max([o.stat().st_mtime for o in objects], default=0.0)
+    # (the runtime's and the VM's objects with their own flags: shared by every program)
+    own = [f"-I{HERE}", f"-fprebuilt-module-path={objdir}"] if a.modules else []
     with concurrent.futures.ThreadPoolExecutor(max_workers=os.cpu_count() or 4) as ex:
-        results = list(ex.map(lambda s: compile_one(s, host_flags if a.modules else [], newest_bmi), sources))
+        results = list(ex.map(lambda s: compile_one(s, own, objects[0].stat().st_mtime if objects else 0.0), sources))
         results += list(ex.map(lambda s: compile_one(s, host_flags, newest_bmi, hostdir), hosts))
     errors = [e for _, e in results if e]
     if errors:

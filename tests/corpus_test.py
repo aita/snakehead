@@ -113,6 +113,8 @@ PROGRAMS = [
     # generated descriptors (tests/vm/hosts/gauge)
     ("points", "tests/hosts/attrs/points.py", "tests/hosts/attrs/points.py", []),
     ("meter", "tests/vm/hosts/gauge/meter.py", "tests/vm/hosts/gauge/meter.py", []),
+    # a host's own driver calling the program's functions (the VM's embedding too: tests/vm/hosts/driven)
+    ("driven", "tests/vm/hosts/driven/run.py", "tests/vm/hosts/driven/driven.py", []),
     # a freed object read through a pointer kept against the collector's contract: a build with
     # debug information poisons freed cells (tests/hosts/poison:)
     ("poison", "tests/hosts/poison/run.py", "tests/hosts/poison/poison.py", []),
@@ -232,7 +234,7 @@ PROGRAMS += [(f"cycle_{d}", f"tests/cycles/{d}/{d}.py", f"tests/cycles/{d}/{d}.p
 PROGRAMS += [(f"cycle_faults_{w}", "tests/cycles/faults/faults.py", "tests/cycles/faults/faults.py", [w]) for w in ("a", "b")]
 
 # programs whose host API is a C++ module (__cpp_module__), which the header form cannot build
-MODULE_HOSTS = {"reentry", "entries", "churn", "forest", "tasks", "ledger", "attrs", "points", "boundary"}
+MODULE_HOSTS = {"reentry", "entries", "churn", "forest", "tasks", "ledger", "attrs", "points", "driven", "boundary"}
 MODULE_HOST_ERROR = "needs its host API as a header (__cpp_header__)"
 
 # more directories CPython needs on PYTHONPATH for a program (snakehead.build's paths= for Snakehead)

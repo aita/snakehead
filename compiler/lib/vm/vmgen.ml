@@ -98,8 +98,14 @@ let func_link (f : func) = f.fmod ^ "." ^ f.name
 let meth_link (m : meth) = m.mcls.cmod ^ "." ^ (generic_of m.mcls).cname ^ "." ^ m.mname
 (* a class's; a generic class's instance (Box[int]) is a class of its own, its name with its type
    arguments *)
+(* a host's exception class (its stub's): made and known by the glue's table *)
+let is_host_exception (c : cls) =
+  let rec up (c : cls) = (c.cbuiltin && c.cname = "BaseException") || match c.base with Some b -> up b | None -> false in
+  c.chost <> None && not c.cbuiltin && up c
+
 let class_link (c : cls) =
   if c.cbuiltin then c.cname
+  else if is_host_exception c then "host:" ^ Option.get c.chost
   else match c.origin with
     | Some g -> g.cmod ^ "." ^ g.cname ^ "[" ^ String.concat ", " (List.map ty_name c.targs) ^ "]"
     | None -> c.cmod ^ "." ^ c.cname
@@ -172,6 +178,7 @@ let host_type_ok ~result (t : ty) =
   | TInt | TFloat | TBool | TStr | TFixed _ -> true
   | TNone -> result
   | TClass { chost = Some _; _ } | TOptional (TClass { chost = Some _; _ }) -> true
+  | TCoro _ -> not result   (* (a coroutine the host runs: vm_host.hpp's VmCoroutine) *)
   | _ -> false
 
 let host_check_sig loc what (params : param list) ret =
@@ -255,7 +262,10 @@ let base_of (c : cls) : cls option =
   | Some b when is_generic_cls b -> Some (inst b)
   | b -> b
 
-let classref (c : cls) = let c = inst c in intern !img.classrefs (class_link c) (fun () -> class_link c)
+let classref (c : cls) =
+  let c = inst c in
+  if is_host_exception c then ignore (host_native (Host_glue.Exc c));
+  intern !img.classrefs (class_link c) (fun () -> class_link c)
 
 (* the link of method m called on an object of class recv: of a generic class's method, its
    instance's in recv's chain *)
@@ -454,7 +464,7 @@ let rec type_index loc (t : ty) : int =
     | TDictView (VKeys, k, _) -> DList (type_index loc k)
     | TDictView (VValues, _, v) -> DList (type_index loc v)
     | TDictView (VItems, k, v) -> DList (type_index loc (TTuple [ k; v ]))
-    | TIter _ | TGen _ -> DGen
+    | TIter _ | TGen _ | TCoro _ -> DGen
     | TFunc _ -> DFn
     | TAny -> DAny
     | TJob _ | TExecutor -> DAny
@@ -652,7 +662,7 @@ and vars_of_stmt acc (s : stmt) =
   | Unpack (xs, ex) -> e (List.fold_left v acc xs) ex
   | ForRange (x, a, b, _, body) -> vars_of_stmts (e (e (v acc x) a) b) body
   | ForList (x, ex, body) | ForIter (x, ex, body) -> vars_of_stmts (e (v acc x) ex) body
-  | Yield (ex, x) | YieldFrom (ex, x) -> e (match x with Some x -> v acc x | None -> acc) ex
+  | Yield (ex, x) | YieldFrom (ex, x) | Await (ex, x) -> e (match x with Some x -> v acc x | None -> acc) ex
   | If (c, a, b) -> vars_of_stmts (vars_of_stmts (e acc c) a) b
   | While (c, body) -> vars_of_stmts (e acc c) body
   | Try (body, hs, orelse, fin) ->
@@ -2838,7 +2848,31 @@ and stmt fc (s : stmt) =
      (match x with
       | Some x -> store_reg fc loc x t
       | None -> ())
-   | Await _ -> unsupported loc "coroutines in the VM");
+   | Await (e, x) when (match e.ty with TCoro _ -> true | _ -> false) ->
+     (* a coroutine awaited: run inside this one, as yield from *)
+     stmt fc { s with s = YieldFrom (e, x) }
+   | Await (e, x) ->
+     (* a host awaitable: if it is not ready, yielded to the task (the host resumes this
+        coroutine once it is, or throws a cancel in); then its error raised or its result read
+        (the glue's natives) *)
+     let c = match e.ty with
+       | TClass c when is_host_class c -> c
+       | t -> unsupported loc "awaiting a %s in the VM" (ty_name t) in
+     let rty = match x with Some v -> v.vty | None -> TNone in
+     if not (host_type_ok ~result:true rty) then unsupported loc "an awaitable's result of type %s in the VM" (ty_name rty);
+     let w = temps loc fc 2 in
+     into fc e w;
+     abc fc "MOV" (w + 1) w 0;
+     abx fc "CALLN" (w + 1) 1;
+     word fc (native (host_native (Host_glue.Ready c)));
+     let ready = jump fc "JT" (w + 1) in
+     abc fc "YIELD" w 0 0;
+     patch fc ready (here fc);
+     let r = temp loc fc in
+     abc fc "MOV" r w 0;
+     abx fc "CALLN" r 1;
+     word fc (native (host_native (Host_glue.Result (c, rty))));
+     (match x with Some v -> store_reg fc loc v r | None -> ()));
   fc.top <- saved
 
 (* A loop's body, its continue point (cont, then the back edge to top). *)
@@ -3116,18 +3150,20 @@ let emit_func ~link ~shown ?qual ~file ~(defloc : loc) ~nparams ?(ptys = []) ?(p
 let rec has_yield (ss : stmt list) =
   List.exists (fun (s : stmt) ->
       match s.s with
-      | Yield _ | YieldFrom _ -> true
+      | Yield _ | YieldFrom _ | Await _ -> true
       | If (_, a, b) -> has_yield a || has_yield b
       | While (_, b) | ForRange (_, _, _, _, b) | ForList (_, _, b) | ForIter (_, _, b) | With (_, _, _, _, b) -> has_yield b
       | Try (b, hs, o, f) -> has_yield b || List.exists (fun h -> has_yield h.hbody) hs || has_yield o || has_yield f
       | _ -> false) ss
 
-let compile_body ?(echo = false) ?(captures = []) ?(captures_self = false) ?self_ty ?(ret = TNone) ~self ~(params : param list) (body : stmt list) =
+let compile_body ?(echo = false) ?(coro = false) ?(captures = []) ?(captures_self = false) ?self_ty ?(ret = TNone) ~self ~(params : param list) (body : stmt list) =
   cur_self := (match self_ty with Some (TClass c) -> Some c | _ -> None);
   let fc = new_fc ~echo in
   fc.yields <- (match ret with TIter t | TGen (t, _, _) -> t | _ -> TNone);
   (* a generator's call makes the generator, its arguments in its registers *)
-  if has_yield body then abc fc "GEN" 0 0 0;
+  (* (an async def's too, whether it awaits or not: its call makes the coroutine; an async
+     method's own body only calls its generator function, so it is no generator) *)
+  if has_yield body || coro then abc fc "GEN" 0 0 0;
   let n0 = if self then 1 else 0 in
   if self then ignore (temp A.no_loc fc);
   List.iter (fun (p : param) ->
@@ -3184,7 +3220,7 @@ let compile_func file (f : func) =
   cur_file := file;
   if f.extern <> None || f.fast.type_params <> [] then ()   (* a generic one: its instances *)
   else begin
-    let fc, n = compile_body ~captures:f.captures ~captures_self:(f.captures_self <> None) ~ret:f.fsig.ret ~self:false ~params:f.fsig.params f.body in
+    let fc, n = compile_body ~coro:f.fast.is_async ~captures:f.captures ~captures_self:(f.captures_self <> None) ~ret:f.fsig.ret ~self:false ~params:f.fsig.params f.body in
     emit_func ~link:(fn_link f) ~shown:(shown_name f) ?qual:(List.assq_opt f !qualnames) ~file ~defloc:f.floc_ ~nparams:n
       ~ptys:(List.map (fun (p : param) -> p.pvar.vty) f.fsig.params) ~params:f.fsig.params ~ret:f.fsig.ret fc
   end
@@ -3249,7 +3285,7 @@ let () =
       Queue.push (fun () ->
           with_subst loc f.fast.type_params tys (fun () ->
               cur_file := file;
-              let fc, n = compile_body ~captures:g.captures ~captures_self:(g.captures_self <> None) ~ret:g.fsig.ret ~self:false ~params:g.fsig.params g.body in
+              let fc, n = compile_body ~coro:g.fast.is_async ~captures:g.captures ~captures_self:(g.captures_self <> None) ~ret:g.fsig.ret ~self:false ~params:g.fsig.params g.body in
               emit_func ~link ~shown:(shown_name f) ?qual:(List.assq_opt f !qualnames) ~file ~defloc:f.floc_ ~nparams:n
                 ~ptys:(List.map (fun (p : param) -> p.pvar.vty) g.fsig.params) ~params:g.fsig.params ~ret:g.fsig.ret fc))
         pending_instances
@@ -3295,7 +3331,7 @@ let () =
           tsubst := subst;
           Fun.protect ~finally:(fun () -> tsubst := saved) (fun () ->
               cur_file := file;
-              let fc, n = compile_body ~captures:f.captures ~captures_self:(f.captures_self <> None) ~ret:f.fsig.ret ~self:false ~params:f.fsig.params f.body in
+              let fc, n = compile_body ~coro:f.fast.is_async ~captures:f.captures ~captures_self:(f.captures_self <> None) ~ret:f.fsig.ret ~self:false ~params:f.fsig.params f.body in
               emit_func ~link ~shown:(shown_name f) ?qual:(List.assq_opt f !qualnames) ~file ~defloc:f.floc_ ~nparams:n
                 ~ptys:(List.map (fun (p : param) -> p.pvar.vty) f.fsig.params) ~params:f.fsig.params ~ret:f.fsig.ret fc))
         pending_instances
@@ -3797,6 +3833,11 @@ let is_generic_def (c : cls) = c.tparams <> [] && c.origin = None
 let refuse_host_bases (cs : cls list) =
   List.iter (fun (c : cls) ->
       let rec up (k : cls) = match k.base with Some b when b.chost <> None -> Some b | Some b -> up b | None -> None in
+      (* (a host exception class it derives from: in the glue's table, where the loader finds it) *)
+      let rec excs (k : cls) = match k.base with
+        | Some b -> if is_host_exception b then ignore (host_native (Host_glue.Exc b)); excs b
+        | None -> () in
+      excs c;
       match up c with
       | Some b when is_host_class b -> unsupported c.cloc "a script class deriving from the host class %s in the VM" b.cname
       | _ -> ()) cs

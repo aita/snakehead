@@ -12,6 +12,7 @@
 
 #include <bit>
 #include <concepts>
+#include <cstddef>
 #include <cstdint>
 #include <type_traits>
 
@@ -20,6 +21,14 @@ namespace snakehead::vm::host {
 // A native of the glue: its arguments' words, their count, where its result's word goes.
 using Native = void (*)(std::uint64_t* a, std::uint32_t n, std::uint64_t* r);
 
+// A host's exception class the program raises, catches or derives from, as the image names it
+// ("host:" and its C++ name): its descriptor, its object's size, and how to make one.
+struct Class {
+    const char* name;
+    const snakehead::Descriptor* desc;
+    std::size_t size;
+    snakehead::BaseException* (*make)();
+};
 struct Entry {
     const char* name;   // "host:" and the host function's C++ name, as the image names it
     Native fn;
@@ -76,11 +85,18 @@ T fixed_from_word(std::uint64_t w)
 }
 
 // a host object (or None: null)
+// A word holds an object as the address of its snakehead::Object (its header): a host class with
+// a vtable of its own (an Awaitable, a class with a virtual method) has its pointers elsewhere,
+// so each conversion goes through snakehead::Object*.
 template <class T>
     requires std::is_pointer_v<T>
 T pointer_from_word(std::uint64_t w)
 {
-    return reinterpret_cast<T>(static_cast<std::uintptr_t>(w));
+    auto* o = reinterpret_cast<snakehead::Object*>(static_cast<std::uintptr_t>(w));
+    if constexpr (std::is_base_of_v<snakehead::Object, std::remove_cv_t<std::remove_pointer_t<T>>>)
+        return static_cast<T>(o);
+    else
+        return reinterpret_cast<T>(o);
 }
 
 inline std::uint64_t to_word(snakehead::Int v) { return word_of_int(v); }
@@ -103,7 +119,68 @@ std::uint64_t to_word(T v)
 template <class T>
 std::uint64_t to_word(T* p)
 {
-    return static_cast<std::uint64_t>(reinterpret_cast<std::uintptr_t>(p));
+    if constexpr (std::is_base_of_v<snakehead::Object, std::remove_cv_t<T>>)
+        return static_cast<std::uint64_t>(reinterpret_cast<std::uintptr_t>(static_cast<const snakehead::Object*>(p)));
+    else
+        return static_cast<std::uint64_t>(reinterpret_cast<std::uintptr_t>(p));
+}
+
+}  // namespace snakehead::vm::host
+
+namespace snakehead::vm {
+int resume(std::uint64_t gen, std::uint64_t* out);   // (vm.hpp)
+}
+
+namespace snakehead::vm::host {
+
+// A coroutine of the program (an async def's generator in the VM) as the host takes one,
+// snakehead::Coroutine<T> (C, which the host resumes with next()): each next() resumes the VM's
+// generator, which gives what it waits on or ends with its result; an exception pending at
+// next() (a cancel) is thrown in where it waits.
+template <class C>
+struct VmCoroutine final : C {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+
+    snakehead::Object* gen = nullptr;
+
+    void trace_fields(snakehead::Tracer& t) const
+    {
+        C::trace_fields(t);
+        t.edge(gen);
+    }
+
+    bool next(snakehead::Awaitable*& out) override
+    {
+        std::uint64_t w = 0;
+        const int r = snakehead::vm::resume(to_word(gen), &w);
+        if (r == 1) {
+            this->state = 1;
+            out = pointer_from_word<snakehead::Awaitable*>(w);
+            return true;
+        }
+        this->state = -1;
+        using R = decltype(this->returned);
+        if constexpr (!std::is_same_v<R, snakehead::NoneType>)
+            if (r == 0)
+                this->returned = from_word<R>(w);
+        return false;
+    }
+};
+template <class C>
+const snakehead::GcType VmCoroutine<C>::gc_type = snakehead::heap_type<VmCoroutine<C>>();
+template <class C>
+const snakehead::Descriptor VmCoroutine<C>::descriptor = snakehead::describe<VmCoroutine<C>>("coroutine", "builtins");
+
+// The host's coroutine of the VM's generator in word w.
+template <class P>
+    requires std::is_pointer_v<P>
+P coroutine_from_word(std::uint64_t w)
+{
+    using C = std::remove_pointer_t<P>;
+    auto* c = snakehead::make<VmCoroutine<C>>();
+    c->gen = snakehead::shaded(reinterpret_cast<snakehead::Object*>(static_cast<std::uintptr_t>(w)));
+    return c;
 }
 
 }  // namespace snakehead::vm::host
