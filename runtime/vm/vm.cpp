@@ -427,17 +427,19 @@ struct Image {
     std::vector<Native> natives;
     std::vector<Func*> funcs;            // its own
     Func* entry = nullptr;
-    std::vector<std::uint32_t> trefs;    // a tuple type's entry in type_refs, by type index
+    std::vector<std::uint32_t> trefs;    // a tuple type's entry in tuple_shapes, by type index
 };
 
-// What a tuple's fields hold, for the collector (VObj::tref): a tuple type of an image. The
-// first two entries are a tuple of unknown fields (marked conservatively) and one of Anys
-// (dynamic code's).
-struct TypeRef {
-    const Image* image;
-    std::uint32_t type;
-};
-std::vector<TypeRef> type_refs{{nullptr, 0}, {nullptr, 0}};
+// How the collector reads a field, an element or a register of a type (trace_typed): an Int's
+// word, nothing (a float, a bool, None), an Any's NaN-box, a word marked conservatively, or a
+// reference.
+enum FieldKind : std::uint8_t { FK_INT, FK_NONE, FK_ANY, FK_RAW, FK_REF };
+
+// What a tuple's fields hold, for the collector (VObj::tref): the kinds of its fields. Equal
+// shapes share an entry, so that the table stays as small as the program's tuple types, however
+// many images (the REPL's chunks) name them. The first two entries are a tuple of unknown fields
+// (marked conservatively) and one of Anys (dynamic code's).
+std::vector<std::vector<FieldKind>> tuple_shapes{{}, {}};
 constexpr std::uint32_t TREF_UNKNOWN = 0, TREF_ANY = 1;
 // the tuple type an instruction names (NEWTUP's, DITEMS's word): out of the table, none
 inline std::uint32_t tref_of(const Image* im, std::uint32_t type)
@@ -449,7 +451,7 @@ inline std::uint32_t tref_of(const Image* im, std::uint32_t type)
 
 struct VObj : Object {
     std::uint32_t nfields;
-    std::uint32_t tref = 0;   // a tuple's: its type (type_refs), by which its fields are traced
+    std::uint32_t tref = 0;   // a tuple's: its shape (tuple_shapes), by which its fields are traced
 };
 struct VExc : Exception {
     std::uint32_t nfields;
@@ -470,36 +472,48 @@ constexpr std::size_t align8(std::size_t n) { return (n + 7) & ~std::size_t{7}; 
 // list, dict, tuple, object, exception, function or generator is one (or null), a field a
 // compaction may rewrite; an Any (dynamic code) is one when its NaN-box says so. An Optional of
 // an int, a float or a bool is marked conservatively, as an untyped Word is.
-void trace_typed(Tracer& t, const Word& w, const Image* im, std::uint32_t ty) noexcept
+FieldKind field_kind(const Image* im, std::uint32_t ty) noexcept
 {
     const TypeDesc* d = &im->types[ty];
     if (d->tag == T_OPT) {
         const TypeTag inner = im->types[d->a].tag;
-        if (inner == T_INT || inner == T_FLOAT || inner == T_BOOL) {
-            mark_raw(w);
-            return;
-        }
+        if (inner == T_INT || inner == T_FLOAT || inner == T_BOOL)
+            return FK_RAW;
         d = &im->types[d->a];
     }
     switch (d->tag) {
-    case T_INT:
+    case T_INT: return FK_INT;
+    case T_FLOAT: case T_BOOL: case T_NONE: return FK_NONE;
+    case T_ANY: return FK_ANY;
+    case T_OPT: return FK_RAW;   // (an Optional of an Optional: not made by the compiler)
+    default: return FK_REF;
+    }
+}
+
+void trace_kind(Tracer& t, const Word& w, FieldKind k) noexcept
+{
+    switch (k) {
+    case FK_INT:
         trace_int_word(t, w);
         return;
-    case T_FLOAT:
-    case T_BOOL:
-    case T_NONE:
+    case FK_NONE:
         return;
-    case T_ANY:
+    case FK_ANY:
         if (w.u > 7 && w.u < (std::uint64_t{1} << 48))   // anyw::is_ref (defined further on)
             t.edge(w.p);
         return;
-    case T_OPT:
-        mark_raw(w);   // (an Optional of an Optional: not made by the compiler)
+    case FK_RAW:
+        mark_raw(w);
         return;
-    default:
+    case FK_REF:
         t.edge(w.p);
         return;
     }
+}
+
+void trace_typed(Tracer& t, const Word& w, const Image* im, std::uint32_t ty) noexcept
+{
+    trace_kind(t, w, field_kind(im, ty));
 }
 
 // A register of type ty (Func::rtypes), checked while marking: a reference must be null, outside
@@ -557,13 +571,9 @@ void trace_vobj(snakehead::gc::Object* g, Tracer& t) noexcept
             return;
         }
         if (r != TREF_UNKNOWN) {
-            const TypeRef& tr = type_refs[r];
-            const TypeDesc& d = tr.image->types[tr.type];
+            const std::vector<FieldKind>& shape = tuple_shapes[r];
             for (std::uint32_t i = 0; i < n; i++)
-                if (i < d.items.size())
-                    trace_typed(t, f[i], tr.image, d.items[i]);
-                else
-                    mark_raw(f[i]);
+                trace_kind(t, f[i], i < shape.size() ? shape[i] : FK_RAW);
             return;
         }
     }
@@ -626,6 +636,8 @@ enum ResumeMode : std::uint8_t {
                // exception or a yield is reported as ignored and dropped, as CPython does
     M_FORANY,  // a for loop of dynamic code (dynamic.inc, DynIter): as M_FOR, the value yielded
                // boxed as an Any by what the generator function yields
+    M_FORTHROW,  // yield from passing on what was thrown into it: e raised where the generator
+                 // it delegates to is suspended, then as M_FOR
 };
 
 struct Frame {
@@ -895,6 +907,42 @@ Word set_inplace(Word s, Word t, std::int64_t code)
     return s;
 }
 
+snakehead::Any to_any(Word w);
+Word from_any(const snakehead::Any& a);
+
+// BaseException.__init__(self, *args) and an exception made with its arguments: args (a[1..n),
+// Anys) become e's (a[0]) args, a tuple of Anys of the shared runtime; none, (). The tuple is
+// made before e is read from its register, which a compaction may have updated meanwhile.
+void set_exception_args_from(Word* a, std::uint32_t n)
+{
+    Object* args = nullptr;
+    if (n > 1) {
+        tuple_of<snakehead::Any> t;
+        for (std::uint32_t i = 1; i < n; i++)
+            t.append(to_any(a[i]));
+        args = t.object();
+    }
+    static_cast<BaseException*>(a[0].p)->args_ = shaded(args);
+}
+
+// An except clause's body, or a finally or __exit__ run with an exception in flight: e is the
+// exception being handled while it runs (sys.exception(), a bare raise, a later exception's
+// __context__); what was handled before is the result, given back to handling_leave at the end
+Word handling_enter(Word e);
+void handling_leave(Word prev);
+// x = yield v where x's type (the send type) cannot hold None: TypeError if the generator was
+// resumed with None (SPEC.md 7.4; the C++ path's take_sent), a[0] naming the type
+void check_sent(Word* a);
+
+// raise e from cause: e (a[0]) with __cause__ (a[1], an exception or None) and __suppress_context__
+Word exception_with_cause(Word* a)
+{
+    auto* e = static_cast<BaseException*>(a[0].p);
+    e->cause = shaded(static_cast<BaseException*>(a[1].p));
+    e->suppress_context = true;
+    return a[0];
+}
+
 struct NativeEntry {
     const char* name;
     Native fn;
@@ -1028,6 +1076,28 @@ const NativeEntry native_table[] = {
     {"fixed.op", NV(x) *r = wi(fixed_op(static_cast<std::int64_t>(iv(a[0]).low_bits()), static_cast<std::int64_t>(iv(a[1]).low_bits()), iv(a[2]).value())); NE},
     {"fixed.f32", NV(x) *r = wf(fixed_f32(a[0].f)); NE},
     {"type.name", NV(x) *r = of_str(str(type_short_name(descriptor_of(a[0].p)))); NE},
+    // exceptions' args (SPEC.md 4.2), shared with the C++ path's runtime
+    {"exc.setargs", NV(x) set_exception_args_from(a, n); *r = wi(0); NE},
+    {"exc.with_cause", NV(x) *r = exception_with_cause(a); NE},
+    {"exc.system_exit", NV(x) *r = wp(system_exit(to_any(a[0]))); NE},
+    {"exc.value", NV(x) *r = from_any(exception_value(static_cast<BaseException*>(a[0].p))); NE},
+    {"exc.cause", NV(x) *r = wp(static_cast<BaseException*>(a[0].p)->cause); NE},
+    {"exc.context", NV(x) *r = wp(static_cast<BaseException*>(a[0].p)->context); NE},
+    {"exc.suppress_context", NV(x) *r = wi(static_cast<BaseException*>(a[0].p)->suppress_context ? 1 : 0); NE},
+    {"gen.check_sent", NV(x) check_sent(a); *r = wi(0); NE},
+    {"exc.enter", NV(x) *r = handling_enter(a[0]); NE},
+    {"exc.leave", NV(x) handling_leave(a[0]); *r = wi(0); NE},
+    {"exc.handling", NV(x) *r = wp(ctx().handling); NE},
+    // a bare raise outside an except clause: the exception being handled (RERAISE raises it on,
+    // adding no traceback entry), or RuntimeError raised here where none is
+    {"exc.reraise", NV(x)
+        BaseException* e = ctx().handling;
+        if (e == nullptr)
+            raise(no_active_exception());
+        *r = wp(e); NE},
+    {"exc.repr", NV(x) *r = of_str(exception_repr(static_cast<BaseException*>(a[0].p))); NE},
+    {"exc.repr_or_none", NV(x) *r = of_str(exception_repr_or_none(static_cast<BaseException*>(a[0].p))); NE},
+    {"exc.str_or_none", NV(x) *r = of_str(exception_str_or_none(static_cast<BaseException*>(a[0].p))); NE},
     {"vm.collect", NV(x) (void)snakehead::gc::collect(); *r = wi(0); NE},
     {"vm.live_bytes", NV(x) *r = wi(static_cast<std::int64_t>(snakehead::gc::mini::figures().live_bytes)); NE},
 };
@@ -1708,6 +1778,12 @@ struct GenObj : Object {
     std::uint16_t nregs;
     std::uint16_t send_reg;   // the register the value sent goes into (0xffff: none)
     GenState state;
+    // the exception it handles (CPython's gi_exc_state), kept across its suspensions, and while
+    // it runs its resumer's, which shows through where it handles none (as the C++ path's
+    // Generator::exc_ and caller_exc_)
+    BaseException* exc;
+    BaseException* caller_exc;
+    bool resumed_none;   // its last resumption sent None (next(), a for loop): gen.check_sent
     Word* regs() { return reinterpret_cast<Word*>(reinterpret_cast<char*>(this) + align8(sizeof(GenObj))); }
 };
 
@@ -1715,6 +1791,8 @@ void trace_gen(snakehead::gc::Object* g, Tracer& t) noexcept
 {
     auto* o = static_cast<GenObj*>(static_cast<Object*>(g));
     trace_registers(t, o->fn, o->regs(), o->nregs);   // (as it left them at its last yield)
+    t.edge(o->exc);
+    t.edge(o->caller_exc);
 }
 
 // The collector's keep test (SPEC.md 5.2 A8): a generator suspended inside a handler's region
@@ -1761,6 +1839,9 @@ GenObj* new_gen(const Func* f)
     g->nregs = f->nregs;
     g->send_reg = 0xffff;
     g->state = G_CREATED;
+    g->exc = nullptr;
+    g->caller_exc = nullptr;
+    g->resumed_none = false;
     return g;
 }
 
@@ -1769,6 +1850,49 @@ void finish_gen(GenObj* g)
 {
     g->state = G_FINISHED;
     std::memset(static_cast<void*>(g->regs()), 0, g->nregs * sizeof(Word));
+}
+
+// Its resumption makes the exception it handles the one being handled; its suspension or end
+// gives its resumer's back.
+void gen_resumed(GenObj* g)
+{
+    g->caller_exc = ctx().handling;
+    if (g->exc != nullptr)
+        ctx().handling = g->exc;
+}
+void gen_left(GenObj* g)
+{
+    ctx().handling = g->caller_exc;
+    g->caller_exc = nullptr;
+}
+
+void check_sent(Word* a)
+{
+    GenObj* g = nframes > 0 ? frames[nframes - 1].gen : nullptr;
+    if (g != nullptr && g->resumed_none)
+        snakehead::detail::sent_none(std::string(as_str(a[0]).view()).c_str());
+}
+
+// (the natives exc.enter and exc.leave) In a generator's frame, the exception it handles too.
+Word handling_enter(Word e)
+{
+    GenObj* g = nframes > 0 ? frames[nframes - 1].gen : nullptr;
+    BaseException* const prev = g != nullptr ? g->exc : ctx().handling;
+    if (g != nullptr)
+        g->exc = static_cast<BaseException*>(e.p);
+    ctx().handling = static_cast<BaseException*>(e.p);
+    return wp(prev);
+}
+void handling_leave(Word prev)
+{
+    auto* p = static_cast<BaseException*>(prev.p);
+    GenObj* g = nframes > 0 ? frames[nframes - 1].gen : nullptr;
+    if (g != nullptr) {
+        g->exc = p;
+        ctx().handling = p != nullptr ? p : g->caller_exc;
+    } else {
+        ctx().handling = p;
+    }
 }
 
 std::string gen_text(Object* o)
@@ -1842,6 +1966,112 @@ std::string fn_text(Object* o)
     return "<function " + f->fn->qualname + " at " + addr + ">";
 }
 
+// -- verifying a function's registers at load ----------------------------------------------
+//
+// The collector reads a variable's register by its type (Func::rtypes): an int as Int's word, a
+// reference as an address it may update, an Any as a NaN-box. A register the compiler typed
+// wrongly would mislead it, and a move would then corrupt memory; trace_register catches that at
+// the next collection, which may be long after. The loader checks it first: each instruction that
+// writes a variable's register with a value of a fixed kind (an int, a float, a reference, an
+// Any), and each MOV between two variables' registers, must agree with the register's type. The
+// instructions whose result has the type of something else (a call, a field, an element, a
+// global, a constant, None) are left to the collection's check.
+
+// The words that follow an instruction (opcodes.def's "W").
+std::uint32_t words_after(Op op) noexcept
+{
+    switch (op) {
+    case EQT: case CMPIF: case CALL: case CALLV: case CALLN: case NOTNONE: case FUNC: case BIND: case BINDV:
+    case RESUME: case NEWLIST: case LIN: case DITEMS: case NEWTUP: case TOSTR: case REPR: case TRUTH:
+    case NEWEXC: case ISINST: case ECHO: case BOX: case ANYIS: case DYN: case DYNTO:
+    case JFEQI: case JFNEI: case JFLTI: case JFLEI: case JFGTI: case JFGEI:
+    case JFEQF: case JFNEF: case JFLTF: case JFLEF: case JFGTF: case JFGEF:
+    case FORLT: case FORGT:
+        return 1;
+    case UNBOX:
+        return 2;
+    default:
+        return 0;
+    }
+}
+
+// How a register is read: its value's kind
+enum RegKind : std::uint8_t { RK_UNKNOWN, RK_INT, RK_FLOAT, RK_REF, RK_ANY };
+
+RegKind kind_of_type(const Image* im, std::uint32_t ty) noexcept
+{
+    const TypeDesc& d = im->types[ty];
+    switch (d.tag) {
+    case T_INT: case T_BOOL: return RK_INT;
+    case T_FLOAT: return RK_FLOAT;
+    case T_STR: case T_LIST: case T_DICT: case T_CLASS: case T_TUPLE: case T_EXC: case T_GEN: case T_FUNC: return RK_REF;
+    case T_ANY: return RK_ANY;
+    case T_OPT: return d.a < im->types.size() && kind_of_type(im, d.a) == RK_REF ? RK_REF : RK_UNKNOWN;
+    default: return RK_UNKNOWN;
+    }
+}
+
+// The kind of what an instruction writes into R[A] (RK_UNKNOWN: it writes nothing there, or a
+// value whose kind the instruction does not fix)
+RegKind result_kind(Op op) noexcept
+{
+    switch (op) {
+    case LOADI: case LOADB:
+    case ADDI: case SUBI: case MULI: case FDIVI: case MODI: case POWI: case BAND: case BOR: case BXOR: case SHL: case SHR:
+    case NEGI: case INVI: case F2I: case PARSEI: case ABSI:
+    case EQI: case NEI: case LTI: case LEI: case GTI: case GEI: case EQF: case NEF: case LTF: case LEF: case GTF: case GEF:
+    case EQS: case NES: case LTS: case LES: case GTS: case GES: case CMPIF: case EQT: case IS: case NOT:
+    case LLEN: case LIN: case DIN: case DLEN: case STRLEN: case SIN: case TRUTH: case ISINST: case ANYIS:
+    case FORLT: case FORGT:
+        return RK_INT;
+    case ADDF: case SUBF: case MULF: case DIVF: case FDIVF: case MODF: case POWF: case NEGF: case I2F: case DIVI:
+    case PARSEF: case ABSF:
+        return RK_FLOAT;
+    case NEW: case NEWLIST: case LSLICE: case NEWDICT: case DKEYS: case DVALUES: case DITEMS: case NEWTUP:
+    case SGET: case CONCAT: case STRMUL: case SLICE: case JOIN: case TOSTR: case REPR: case FIXED: case NEWEXC:
+    case EXCSTR: case FUNC: case BIND: case BINDV:
+        return RK_REF;
+    case BOX:
+        return RK_ANY;
+    default:
+        return RK_UNKNOWN;
+    }
+}
+
+// nullptr, or what is wrong with f's code against its registers' types
+const char* verify_registers(const Func* f, const Image* im)
+{
+    std::vector<RegKind> kinds(f->nregs, RK_UNKNOWN);
+    for (const Func::RegType& rt : f->rtypes)
+        kinds[rt.reg] = kind_of_type(im, rt.type);
+    for (std::uint32_t pc = 0; pc < f->ncode;) {
+        const std::uint32_t ins = f->code[pc];
+        const auto op = static_cast<Op>(ins & 0xff);
+        if ((ins & 0xff) >= op_count)
+            return "an unknown opcode";
+        pc += 1 + words_after(op);
+        if (pc > f->ncode)
+            return "an instruction cut off at the end of its function";
+        const std::uint32_t a = (ins >> 8) & 0xff, b = (ins >> 16) & 0xff;
+        if (a >= f->nregs)
+            continue;
+        const RegKind want = kinds[a];
+        if (want == RK_UNKNOWN)
+            continue;
+        RegKind got = result_kind(op);
+        if (op == MOV && b < f->nregs)
+            got = kinds[b];
+        // (a reference is an Any as it is: an object's Any is its address, None's is 0)
+        if (got != RK_UNKNOWN && got != want && !(got == RK_REF && want == RK_ANY)) {
+            static char text[160];   // (the loader's error: read before the next load)
+            std::snprintf(text, sizeof text, "%s: the instruction at %u writes a value of another kind than its register's type",
+                          f->name.c_str(), pc - 1 - words_after(op));
+            return text;
+        }
+    }
+    return nullptr;
+}
+
 // -- the loader ------------------------------------------------------------------------------
 
 struct Reader {
@@ -1851,7 +2081,8 @@ struct Reader {
     bool need(std::size_t n)
     {
         if (static_cast<std::size_t>(end - p) < n) {
-            error = "the image is truncated";
+            if (error == nullptr)   // (the first error is the one to report)
+                error = "the image is truncated";
             return false;
         }
         return true;
@@ -1951,10 +2182,20 @@ const char* load(const std::uint8_t* bytes, std::size_t size, Image** out)
         im->types.push_back(d);
     }
     im->trefs.assign(im->types.size(), TREF_UNKNOWN);
-    for (std::uint32_t i = 0; i < im->types.size(); i++)
+    for (std::uint32_t i = 0; i < im->types.size() && r.error == nullptr; i++)
         if (im->types[i].tag == T_TUPLE) {
-            im->trefs[i] = static_cast<std::uint32_t>(type_refs.size());
-            type_refs.push_back({im, i});
+            std::vector<FieldKind> shape;
+            for (std::uint32_t item : im->types[i].items) {
+                if (item >= im->types.size() || (im->types[item].tag == T_OPT && im->types[item].a >= im->types.size())) {
+                    r.error = "a tuple type's item out of range";
+                    break;
+                }
+                shape.push_back(field_kind(im, item));
+            }
+            auto at = std::find(tuple_shapes.begin() + 2, tuple_shapes.end(), shape);
+            im->trefs[i] = static_cast<std::uint32_t>(at - tuple_shapes.begin());
+            if (at == tuple_shapes.end())
+                tuple_shapes.push_back(std::move(shape));
         }
     // functions (their names first: classes and funcrefs refer to them)
     const std::uint32_t nf = r.u32();
@@ -2021,6 +2262,8 @@ const char* load(const std::uint8_t* bytes, std::size_t size, Image** out)
                 r.error = "a register type out of range";
             f->rtypes.push_back(rt);
         }
+        if (r.error == nullptr)
+            r.error = verify_registers(f, im);
         f->tb = Function{f->shown.c_str(), f->file.c_str(), static_cast<std::int32_t>(defline)};
         im->funcs.push_back(f);
         linker.funcs.emplace_back(f->name, f);
@@ -2435,8 +2678,10 @@ LoopEnd dispatch(int stop)
             const int done = nframes - 1;
             GenObj* const g = frames[done].gen;
             const ResumeMode mode = frames[done].mode;
-            if (g != nullptr)
+            if (g != nullptr) {
+                gen_left(g);
                 finish_gen(g);
+            }
             nframes -= 1;
             if (done == stop)
                 return {true, v};
@@ -2497,6 +2742,7 @@ LoopEnd dispatch(int stop)
             g->pc = static_cast<std::uint32_t>(ip - fr->fn->code);
             g->send_reg = opC(ins) != 0 ? static_cast<std::uint16_t>(opB(ins)) : 0xffff;
             g->state = G_SUSPENDED;
+            gen_left(g);
             const ResumeMode mode = fr->mode;
             const std::uint16_t ret = fr->ret;
             const int done = nframes - 1;
@@ -2524,7 +2770,9 @@ LoopEnd dispatch(int stop)
             break;
         }
         case RESUME: L_RESUME: {
-            auto mode = static_cast<ResumeMode>(*ip++);
+            // (bit 7: yield from passing on what its own resumption sent, None or not)
+            const std::uint32_t mode_word = *ip++;
+            auto mode = static_cast<ResumeMode>(mode_word & 0x7f);
             Object* const resumed = R[opB(ins)].p;
             if (resumed->type == &dyniter_class.gctype) {
                 // a for loop of dynamic code: a list, str or dict walked by index here, or a
@@ -2551,6 +2799,9 @@ LoopEnd dispatch(int stop)
             }
             auto* g = static_cast<GenObj*>(resumed->type == &dyniter_class.gctype ? static_cast<DynIter*>(resumed)->src.p : resumed);
             const Word sent = R[opC(ins)];
+            const bool throwing = mode == M_THROW || mode == M_FORTHROW;
+            if (mode == M_FORTHROW)
+                mode = M_FOR;   // (its outcome's)
             if (g->state == G_RUNNING) {
                 if (mode == M_DROP) {   // a loop over it inside itself: left alone
                     R[a].u = 0;
@@ -2560,16 +2811,23 @@ LoopEnd dispatch(int stop)
                 return {false, {}};
             }
             const bool closing = mode == M_CLOSE || mode == M_DROP;
-            if (g->state == G_FINISHED || (g->state == G_CREATED && (mode == M_THROW || closing))) {
+            if (g->state == G_FINISHED || (g->state == G_CREATED && (throwing || closing))) {
                 if (g->state != G_FINISHED)
                     finish_gen(g);
-                if (mode == M_FOR || mode == M_FORANY) {
+                if ((mode == M_FOR || mode == M_FORANY) && !throwing) {
                     R[a].u = 0;
                     R[a + 1] = wi(1);
                 } else if (closing) {
                     R[a].u = 0;
+                } else if (throwing) {
+                    // into one not started or finished: e with no context of the resumer's
+                    BaseException* const h = ctx().handling;
+                    ctx().handling = nullptr;
+                    snakehead::raise(static_cast<BaseException*>(sent.p));
+                    ctx().handling = h;
+                    return {false, {}};
                 } else {
-                    snakehead::raise(mode == M_THROW ? static_cast<BaseException*>(sent.p) : make<StopIteration>());
+                    snakehead::raise(make<StopIteration>());
                     return {false, {}};
                 }
                 break;
@@ -2586,18 +2844,26 @@ LoopEnd dispatch(int stop)
             std::memcpy(static_cast<void*>(base), g->regs(), g->nregs * sizeof(Word));
             if (g->state == G_SUSPENDED && g->send_reg != 0xffff)
                 base[g->send_reg] = sent;   // x = yield v: what send() passed (None for next())
+            g->resumed_none = (mode_word & 0x80) != 0 ? fr->gen == nullptr || fr->gen->resumed_none : mode != M_SEND;
             if (base + g->nregs > regs_used)
                 regs_used = base + g->nregs;
+            const bool started = g->state == G_SUSPENDED;
             g->state = G_RUNNING;
+            gen_resumed(g);
             fr->ip = ip;
             frames[nframes++] = Frame{g->fn, g->fn->code + g->pc, base, static_cast<std::uint16_t>(a), mode, g};
             fr = &frames[nframes - 1];
             ip = fr->ip;
             R = base;
             im = g->fn->image;
-            if (mode == M_THROW || closing) {
+            if (throwing || closing) {
                 fr->ip = ip - 1;   // its YIELD: the handlers around the yield see the exception
-                snakehead::raise(mode == M_THROW ? static_cast<BaseException*>(sent.p) : make<GeneratorExit>());
+                // its context is what the generator handles where it is suspended, never the
+                // resumer's (CPython's _PyErr_ChainStackItem; the C++ path's throw_into)
+                BaseException* const h = ctx().handling;
+                ctx().handling = started ? g->exc : nullptr;
+                snakehead::raise(throwing ? static_cast<BaseException*>(sent.p) : make<GeneratorExit>());
+                ctx().handling = h;
                 return {false, {}};
             }
             break;
@@ -2878,6 +3144,8 @@ bool unwind(int stop)
     while (nframes > stop) {
         Frame& f = frames[nframes - 1];
         std::uint32_t pc = static_cast<std::uint32_t>(f.ip - f.fn->code);
+        // RERAISE raises on an exception that has this frame's entry already (CPython adds none)
+        const bool again = top && pc < f.fn->ncode && (f.fn->code[pc] & 0xff) == RERAISE;
         if (!top && pc > 0)
             pc -= 1;   // a caller's ip is past its call: the call's last word
         top = false;
@@ -2889,16 +3157,19 @@ bool unwind(int stop)
                 continue;
             if (e == nullptr)
                 continue;   // a fault with no object (memory): nothing catches it
-            snakehead::tb_here(&f.fn->tb, static_cast<std::int32_t>(f.fn->line_at(pc)));
+            if (!again)
+                snakehead::tb_here(&f.fn->tb, static_cast<std::int32_t>(f.fn->line_at(pc)));
             take_raised();
             f.base[h.reg] = wp(e);
             f.ip = f.fn->code + h.target;
             return true;
         }
-        snakehead::tb_here(&f.fn->tb, static_cast<std::int32_t>(f.fn->line_at(pc)));
+        if (!again)
+            snakehead::tb_here(&f.fn->tb, static_cast<std::int32_t>(f.fn->line_at(pc)));
         if (f.gen != nullptr) {
             // an exception leaving a generator finishes it; a StopIteration becomes
             // RuntimeError (PEP 479), a GeneratorExit close() raised ends close()
+            gen_left(f.gen);
             finish_gen(f.gen);
             const ResumeMode mode = f.mode;
             const std::uint16_t ret = f.ret;
@@ -3023,6 +3294,7 @@ void close_dropped_gen(GenObj* g)
     if (base + g->nregs > regs_used)
         regs_used = base + g->nregs;
     g->state = G_RUNNING;
+    gen_resumed(g);
     const int stop = nframes;
     frames[nframes++] = Frame{g->fn, g->fn->code + g->pc - 1, base, 0, M_DROP, g};
     const Outcome out = enter([&] {
@@ -3131,6 +3403,7 @@ int run(Image* image, bool program)
         return 1;
     }
     execute(0);
+    ctx().handling = nullptr;   // (a fault may have left a clause without its exc.leave)
     for (Word* w = regs; w < regs_used; w++)
         w->u = 0;
     regs_used = regs;
@@ -3146,7 +3419,10 @@ int run(Image* image, bool program)
         std::fflush(stdout);
         // an uncaught SystemExit (sys.exit()): its status, with no report, as CPython ends
         if (is_instance(e, &SystemExit::descriptor)) {
-            status = system_exit_status(e) == 0 ? 0 : 1;
+            // a program's status is the code's, as CPython's; a REPL chunk's only says whether
+            // it ended well (its 2 and 3 mean stopped and refused)
+            const int code = system_exit_status(e);
+            status = program ? code : code == 0 ? 0 : 1;
         } else {
             const std::string text = format_exception(e).text();
             std::fputs(text.c_str(), stderr);
