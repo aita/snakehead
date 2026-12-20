@@ -1265,7 +1265,13 @@ built-in type's static one, an enum's made once per image and type. Its `__name_
 `__qualname__`, `__module__`, text and issubclass() are the shared runtime's on the
 descriptor; `is` and `==` compare the words.
 
-The VM corpus is 303 programs of 313, all as CPython.
+A value stored as a Protocol is the object itself, not the C++ path's wrapper (P_of[T]): a
+method called on it is the one its class has by that name (CALLM, found once per instruction
+and class), and a field read or written through it is found by name (attr.get, attr.set; a
+field that may not be set raises CPython's AttributeError). A Protocol parameter bound to one
+class (a template of it) still calls that class's methods directly.
+
+The VM corpus is 306 programs of 313, all as CPython.
 
 ## 10. Open points
 

@@ -29,7 +29,7 @@ let ops =
      "RAISE"; "RERAISE"; "NEWEXC"; "EXCSTR"; "F2I"; "PARSEI"; "PARSEF"; "ABSI"; "ABSF"; "ISINST"; "ECHO"; "CHECK"; "NOTNONE";
      "GEN"; "YIELD"; "RESUME"; "FUNC"; "BIND"; "BINDV"; "CALLF";
      "JFEQI"; "JFNEI"; "JFLTI"; "JFLEI"; "JFGTI"; "JFGEI"; "JFEQF"; "JFNEF"; "JFLTF"; "JFLEF"; "JFGTF"; "JFGEF";
-     "FORLT"; "FORGT"; "BOX"; "ANYIS"; "UNBOX"; "DYN"; "DYNTO"; "ORD"; "LFIND"; "SETFS"; "GETFC"; "HALT" |]
+     "FORLT"; "FORGT"; "BOX"; "ANYIS"; "UNBOX"; "DYN"; "DYNTO"; "ORD"; "LFIND"; "SETFS"; "GETFC"; "CALLM"; "HALT" |]
 
 let op_table = Hashtbl.create 128
 let () = Array.iteri (fun i n -> Hashtbl.replace op_table n i) ops
@@ -126,7 +126,7 @@ let natives_known =
     "str.ljust"; "str.lower"; "str.lstrip"; "str.replace"; "str.rjust"; "str.rstrip"; "str.split";
     "str.startswith"; "str.strip"; "str.title"; "str.upper"; "str.zfill"; "sum_f"; "sum_i";
     "type.name"; "hash"; "list.set_slice"; "list.erase_slice"; "time.sleep_any"; "math.vector_norm"; "round_f_digits"; "round_i_digits"; "td.init"; "dict.next_pos"; "dict.item_at"; "ue.encoding"; "ue.reason"; "ue.start"; "ue.end"; "ue.decode_object"; "ue.encode_object"; "bytes.lit"; "bytes.new"; "bytearray.new"; "bytes.of_count"; "bytearray.of_count"; "bytes.of_ints"; "bytearray.of_ints"; "bytes.of_view"; "bytearray.of_view"; "bytes.fromhex"; "bytearray.fromhex"; "encode_utf8"; "encode_ascii"; "encode_latin1"; "encode_named"; "b.len"; "b.get"; "b.set"; "b.eq"; "b.cmp"; "b.add"; "b.mul"; "b.iadd"; "b.imul"; "b.decode_utf8"; "b.decode_ascii"; "b.decode_latin1"; "b.decode_named"; "b.hex"; "b.find"; "b.find_i"; "b.index"; "b.index_i"; "b.count"; "b.count_i"; "b.contains"; "b.contains_i"; "b.startswith"; "b.endswith"; "b.split"; "b.split_whitespace"; "b.join"; "b.replace"; "b.strip"; "b.lstrip"; "b.rstrip"; "b.upper"; "b.lower"; "b.slice"; "b.to_list"; "b.append"; "b.extend"; "b.extend_ints"; "b.pop"; "b.insert"; "b.remove"; "b.clear"; "b.reverse"; "b.copy"; "b.erase_slice"; "b.erase"; "b.set_slice"; "random.seed"; "random.random"; "third_party_notices"; "exc.with_tb"; "exc.traceback"; "tb.next"; "tb.lineno"; "tb.name"; "tb.filename"; "tb.source"; "exc.type_name"; "exc.report_str"; "view.new"; "dict.end_pos"; "dict.prev_pos"; "view.dict"; "exec.new"; "job.new"; "job.set"; "job.fail"; "job.result"; "job.done"; "exec.shutdown"; "dict.get_t"; "list.boxed_t"; "td.has"; "td.count"; "td.add"; "td.check"; "td.del"; "exc.notes"; "math.erf"; "math.erfc"; "math.fabs"; "math.ldexp"; "math.frexp_mantissa"; "math.frexp_exponent"; "math.modf_fraction"; "math.modf_integer"; "math.isnan"; "math.isinf"; "math.isfinite"; "math.nextafter"; "math.nextafter_steps"; "math.ulp"; "time.perf_counter_ns"; "time.time"; "time.time_ns"; "time.sleep"; "math.atan2"; "math.copysign"; "math.fma"; "time.perf_counter"; "percent_chr"; "exc.add_note"; "id"; "format_str"; "format_bool"; "percent_spec"; "dict.iter_check"; "object.field_set"; "reflect.vars"; "reflect.hasattr"; "reflect.getattr"; "reflect.getattr_or"; "reflect.setattr"; "vm.collect"; "vm.live_bytes"; "exc.setargs"; "exc.with_cause"; "exc.system_exit"; "exc.value"; "exc.code";
-    "exc.repr"; "exc.cause"; "exc.context"; "exc.suppress_context"; "exc.enter"; "exc.leave"; "type.ref"; "type.enum"; "type.of"; "tdesc.name"; "tdesc.module"; "tdesc.repr"; "tdesc.sub"; "gen.check_sent"; "exc.handling"; "exc.reraise"; "exc.repr_or_none"; "exc.str_or_none"; "exc.args"; "tupleof.get"; "range_last"; "range_count"; "divmod_f"; "pow_mod"; "list.as_floats"; "dict.copy"; "flag.contains"; "flag.name_t"; "flag.members"; "flag.of"; "flag.invert"; "bit_count"; "tuple.at"; "str.maketrans"; "str.maketrans_d"; "str.translate"; "min_or_t"; "max_or_t"; "min2_t"; "max2_t"; "type.repr"; "free_var"; "dict.merge"; "dict.update"; "str.split_whitespace"; "str.partition"; "str.rpartition"; "str.startswith_any"; "str.endswith_any"; "min_or_i"; "max_or_i"; "min_or_f"; "max_or_f"; "min_or_s"; "max_or_s"; "sys.argv";
+    "exc.repr"; "exc.cause"; "exc.context"; "exc.suppress_context"; "exc.enter"; "exc.leave"; "attr.get"; "attr.set"; "type.ref"; "type.enum"; "type.of"; "tdesc.name"; "tdesc.module"; "tdesc.repr"; "tdesc.sub"; "gen.check_sent"; "exc.handling"; "exc.reraise"; "exc.repr_or_none"; "exc.str_or_none"; "exc.args"; "tupleof.get"; "range_last"; "range_count"; "divmod_f"; "pow_mod"; "list.as_floats"; "dict.copy"; "flag.contains"; "flag.name_t"; "flag.members"; "flag.of"; "flag.invert"; "bit_count"; "tuple.at"; "str.maketrans"; "str.maketrans_d"; "str.translate"; "min_or_t"; "max_or_t"; "min2_t"; "max2_t"; "type.repr"; "free_var"; "dict.merge"; "dict.update"; "str.split_whitespace"; "str.partition"; "str.rpartition"; "str.startswith_any"; "str.endswith_any"; "min_or_i"; "max_or_i"; "min_or_f"; "max_or_f"; "min_or_s"; "max_or_s"; "sys.argv";
     "min_s"; "max_s"; "min2_s"; "max2_s"; "str.swapcase"; "str.splitlines"; "math.sqrt"; "format_int"; "format_float";
     "int_base"; "slice3"; "dict.setdefault"; "list.irepeat"; "str.find_at"; "str.rfind_at"; "str.count_at"; "str.startswith_at"; "str.endswith_at"; "str.index_at"; "str.rindex_at"; "str.rfind"; "str.index"; "str.rindex"; "str.removeprefix"; "str.removesuffix";
     "str.expandtabs"; "str.rsplit"; "math.floor"; "math.ceil"; "math.trunc";
@@ -651,8 +651,13 @@ let family_tracked (c : cls) =
 let setf_op (c : cls) = if family_tracked c then "SETFS" else "SETF"
 
 (* The class whose field a read or write of [o]'s names: a Protocol's, through the class its
-   type parameter is bound to here (the receiver typed as the Protocol). Also [o] typed so. *)
-let field_cls loc (c : cls) (o : expr) =
+   type parameter is bound to here (the receiver typed as the Protocol). Also [o] typed so. None:
+   a Protocol's value (an object of any class that conforms), its field read by name. *)
+let rec field_cls_opt loc (c : cls) (o : expr) =
+  try let c, o = field_cls loc c o in (Some c, o)
+  with Unsupported _ when is_protocol c -> (None, o)
+
+and field_cls loc (c : cls) (o : expr) =
   if not (is_protocol c) then (c, o)
   else match resolve o.ty with
     | TClass k when not (is_protocol k) -> (k, { o with ty = TClass k })
@@ -802,7 +807,10 @@ and into fc (x : expr) d =
      List.iter (fun i -> into fc arr.(i) (base + 1 + i)) order;
      abc fc "CALLF" base (List.length args) 0;
      if base <> d then abc fc "MOV" d base 0
-   | Field (o, c, f) -> let c, o = field_cls loc c o in let r = expr fc o in abc fc (getf_op loc o f.fname) d r (field_index loc c f.fname)
+   | Field (o, c, f) ->
+     (match field_cls_opt loc c o with
+      | Some c, o -> let r = expr fc o in abc fc (getf_op loc o f.fname) d r (field_index loc c f.fname)
+      | None, o -> attr_native fc loc "attr.get" [ o; { e = Str f.fname; ty = TStr; loc } ] [ 0; 1 ] d)
    | HasField (a, f, opt) when Hir.has_field_static a f ->
      if opt then into fc { x with e = IsNone (a, false) } d else abc fc "LOADB" d 1 0
    | HasField (a, f, _) ->
@@ -1361,6 +1369,12 @@ and call fc loc ty callee args order d =
     word fc (native "object.format");
     if base <> d then abc fc "MOV" d base 0
   | Method m when is_default_text m -> unsupported loc "a format spec on an object in the VM"
+  | Method m when is_protocol m.mcls ->
+    (* on a Protocol's value: the method its class has by that name *)
+    let base = window fc loc args order in
+    abc fc "CALLM" base (List.length args) 0;
+    word fc (const_index (KStr m.mname));
+    if base <> d then abc fc "MOV" d base 0
   | Method m | Super m ->
     let base = window fc loc args order in
     (match callee with
@@ -1388,7 +1402,9 @@ and call fc loc ty callee args order d =
     abc fc "CALL" base (List.length args) 0;
     word fc (funcref link);
     if base <> d then abc fc "MOV" d base 0
-  | Ctor ({ ckind = CKErased _; _ }, _) -> unsupported loc "a Protocol value kept as one (its wrapper object) in the VM"
+  | Ctor ({ ckind = CKErased _; _ }, _) ->
+    (* a value stored as a Protocol: the object itself (its methods and fields found by name) *)
+    (match args with [ a ] -> into fc a d | _ -> unsupported loc "a Protocol's wrapper of these arguments in the VM")
   | Ctor (c, site) -> ctor ~site fc loc c args order d
   | Builtin b -> builtin fc loc ty b args order d
 
@@ -1532,6 +1548,12 @@ and set_args fc loc e anys =
   List.iteri (fun i r -> abc fc "MOV" (w + 1 + i) r 0) anys;
   abx fc "CALLN" w (1 + n);
   word fc (native "exc.setargs")
+
+(* a native of a Protocol's value's attribute (attr.get, attr.set): by name *)
+and attr_native fc loc name args order d =
+  let base = window fc loc args order in
+  abx fc "CALLN" base (List.length args); word fc (native name);
+  if base <> d then abc fc "MOV" d base 0
 
 (* A type object (T_TYPE: its descriptor's address) of a type named when compiling *)
 and type_ref fc loc (t : ty) d =
@@ -2285,16 +2307,22 @@ and stmt fc (s : stmt) =
      let elt = match base_ty c.ty with TList t | TDict (_, t) -> t | _ -> assert false in
      list_inplace fc loc op { e = Index (c, i); ty = elt; loc } v
    | AugLocal (v, o, e) -> assign fc loc v { e = Arith (o, { e = Local v; ty = v.vty; loc }, e); ty = v.vty; loc }
+   | SetField (o, c, f, v) when fst (field_cls_opt loc c o) = None ->
+     attr_native fc loc "attr.set" [ o; { e = Str f.fname; ty = TStr; loc }; v ] [ 2; 0; 1 ] (temp loc fc)
    | SetField (o, c, f, v) ->
      let c, o = field_cls loc c o in
      let rv = expr fc v in
      let ro = expr fc o in
      abc fc (setf_op c) ro (field_index loc c f.fname) rv
    | AugField (o, c, f, op, v) ->
-     let c, o = field_cls loc c o in
+     let c, o = field_cls_opt loc c o in
      let ro = expr fc o in
      let t = temp loc fc in
-     abc fc (getf_op loc o f.fname) t ro (field_index loc c f.fname);
+     let name = { e = Str f.fname; ty = TStr; loc } in
+     let o' = reg_local fc ro o.ty loc in
+     (match c with
+      | Some c -> abc fc (getf_op loc o f.fname) t ro (field_index loc c f.fname)
+      | None -> attr_native fc loc "attr.get" [ o'; name ] [ 0; 1 ] t);
      let cur = { e = Local { vname = "$t"; vty = f.fty; vid = -1 - t; raw = false; boxed = false; cname_ = ""; vglobal = None;
                                 vmaybe = false; vforward = None }; ty = f.fty; loc } in
      (match cur.e with Local tv -> Hashtbl.replace fc.vars tv.vid t | _ -> ());
@@ -2307,7 +2335,9 @@ and stmt fc (s : stmt) =
       | _, TDict (k, _), A.BitOr when dict_key_ok k -> list_inplace fc loc op cur v; abc fc "MOV" r t 0
       | _, TByteArray, (A.Add | A.Mult) -> bytes_native fc loc (if op = A.Add then "b.iadd" else "b.imul") [ cur; v ] [ 0; 1 ] r
       | _ -> into fc { e = Arith (op, cur, v); ty = f.fty; loc } r);
-     abc fc (setf_op c) ro (field_index loc c f.fname) r
+     (match c with
+      | Some c -> abc fc (setf_op c) ro (field_index loc c f.fname) r
+      | None -> attr_native fc loc "attr.set" [ o'; name; reg_local fc r f.fty loc ] [ 0; 1; 2 ] (temp loc fc))
    | SetIndex (c, i, v) when is_adict c.ty ->
      let rv = expr fc v in
      let v = reg_local fc rv v.ty loc in

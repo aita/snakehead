@@ -1103,6 +1103,9 @@ void set_exception_args_from(Word* a, std::uint32_t n)
 // exception being handled while it runs (sys.exception(), a bare raise, a later exception's
 // __context__); what was handled before is the result, given back to handling_leave at the end
 Word handling_enter(Word e);
+// a Protocol's value's method and field by name (CALLM, attr.get, attr.set)
+const Func* method_by_name(Object* o, const std::uint32_t* at, Word name);
+int field_by_name(Object* o, Word name);
 void handling_leave(Word prev);
 // x = yield v where x's type (the send type) cannot hold None: TypeError if the generator was
 // resumed with None (SPEC.md 7.4; the C++ path's take_sent), a[0] naming the type
@@ -1920,6 +1923,17 @@ const NativeEntry native_table[] = {
     {"reflect.getattr", NV(x) reflect_native(2, a, r); NE},
     {"reflect.getattr_or", NV(x) reflect_native(3, a, r); NE},
     {"reflect.setattr", NV(x) reflect_native(4, a, r); NE},
+    // a Protocol's attribute of an object of any class that conforms: its field by name
+    {"attr.get", NV(x)
+        const int i = field_by_name(a[0].p, a[1]);
+        if (!read_field(a[0].p, static_cast<std::uint32_t>(i), r))
+            snakehead::detail::raise_no_attribute(a[0].p, class_of(a[0].p)->fields[i].c_str()), raise_onward();
+        NE},
+    {"attr.set", NV(x)
+        const int i = field_by_name(a[0].p, a[1]);
+        fields_of(a[0].p)[i] = a[2];
+        record_set(a[0].p, static_cast<std::uint32_t>(i));
+        *r = wi(0); NE},
     // type objects (T_TYPE): a Descriptor's address
     {"type.ref", NV(x) *r = wp(const_cast<Descriptor*>(type_ref(iv(a[0]).value()))); NE},
     {"type.enum", NV(x) *r = wp(const_cast<Descriptor*>(enum_type_desc(native_image, static_cast<std::uint32_t>(iv(a[0]).value()), a[1]))); NE},
@@ -3276,7 +3290,7 @@ std::string fn_text(Object* o)
 std::uint32_t words_after(Op op) noexcept
 {
     switch (op) {
-    case EQT: case ORD: case LFIND: case CMPIF: case CALL: case CALLV: case CALLN: case NOTNONE: case FUNC: case BIND: case BINDV:
+    case EQT: case ORD: case LFIND: case CMPIF: case CALL: case CALLV: case CALLM: case CALLN: case NOTNONE: case FUNC: case BIND: case BINDV:
     case RESUME: case NEWLIST: case LIN: case DITEMS: case NEWTUP: case TOSTR: case REPR: case TRUTH:
     case NEWEXC: case ISINST: case ECHO: case BOX: case ANYIS: case DYN: case DYNTO:
     case JFEQI: case JFNEI: case JFLTI: case JFLEI: case JFGTI: case JFGEI:
@@ -3793,6 +3807,39 @@ inline std::int32_t opsBx(std::uint32_t i) { return static_cast<std::int32_t>(i 
 
 #include "dynamic.inc"
 
+// CALLM's method: o's class's method named `name` (found once per instruction and class)
+const Func* method_by_name(Object* o, const std::uint32_t* at, Word name)
+{
+    struct Entry {
+        const std::uint32_t* at;
+        const VClass* c;
+        const Func* f;
+    };
+    static Entry cache[256];
+    if (o == nullptr)
+        snakehead::detail::raise_no_attribute(nullptr, as_str(name).text().c_str()), raise_onward();
+    const VClass* c = class_of(o);
+    Entry& e = cache[(reinterpret_cast<std::uintptr_t>(at) / sizeof(std::uint32_t) ^ reinterpret_cast<std::uintptr_t>(c) / 8) % 256];
+    if (e.at == at && e.c == c)
+        return e.f;
+    const Func* f = find_method(c, as_str(name).view());
+    if (f == nullptr)
+        snakehead::detail::raise_no_attribute(o, as_str(name).text().c_str()), raise_onward();
+    e = Entry{at, c, f};
+    return f;
+}
+
+// a Protocol's attribute of o by name (attr.get, attr.set): its field's index, or -1 (raised)
+int field_by_name(Object* o, Word name)
+{
+    if (o == nullptr)
+        snakehead::detail::raise_no_attribute(nullptr, as_str(name).text().c_str()), raise_onward();
+    const int i = field_of(class_of(o), as_str(name).view());
+    if (i < 0)
+        snakehead::detail::raise_no_attribute(o, as_str(name).text().c_str()), raise_onward();
+    return i;
+}
+
 // str.maketrans and str.translate (dict.hpp's, over the VM's dicts of int keys):
 // 0: maketrans(x, y[, z]), a dict of ints (of Anys with z: an int or None);
 // 1: maketrans(d, kind): d's keys as code points, its values as they are, the result's values of
@@ -4276,6 +4323,19 @@ LoopEnd dispatch(int stop)
         case CALLV: L_CALLV: {
             const std::uint32_t w = *ip++;
             const Func* f = (ins & 0xff) == CALL ? im->funcrefs[w] : class_of(R[a].p)->vtable[w];
+            fr->ip = ip;
+            if (!push_frame(f, R + a, static_cast<std::uint16_t>(a)))
+                return {false, {}};
+            fr = &frames[nframes - 1];
+            ip = fr->ip;
+            R = fr->base;
+            im = f->image;
+            break;
+        }
+        case CALLM: L_CALLM: {
+            // a method of a Protocol's value: its class's by name (a cache by instruction and class)
+            const std::uint32_t w = *ip++;
+            const Func* f = method_by_name(R[a].p, ip, im->consts[w]);
             fr->ip = ip;
             if (!push_frame(f, R + a, static_cast<std::uint16_t>(a)))
                 return {false, {}};
