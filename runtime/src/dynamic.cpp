@@ -536,6 +536,15 @@ void attribute_error(const Any& a, std::string_view name)
     });
 }
 
+void no_setter(const Any& a, std::string_view name)
+{
+    fault_built(FaultKind::AttributeError, [&] {
+        return "property '" + std::string(name) + "' of " + quoted(a) + " object has no setter";
+    });
+}
+
+void property_set(Object*, const Any&) { fatal(Fatal::host_contract, "a property's set called"); }
+
 void not_callable(const Any& a) { type_error(quoted(a) + " object is not callable"); }
 void not_subscriptable(const Any& a) { type_error(quoted(a) + " object is not subscriptable"); }
 void no_item_assignment(const Any& a) { type_error(quoted(a) + " object does not support item assignment"); }
@@ -1033,6 +1042,8 @@ bool object_setattr(const Any& v, std::string_view name, const Any& x)
         f->set(v.object(), x);
         return true;
     }
+    if (const ClassMember c = find_member(v, name); c.attr != nullptr && c.attr->set == &property_set)
+        no_setter(v, name);
     Any* slot = extras_of(v);
     if (slot == nullptr)
         return false;
@@ -2469,8 +2480,17 @@ Any builtin(std::string_view spec, const Any* x, std::size_t n)
             type_error(std::string("attribute name must be string, not '") + type_name(x[1]) + "'");
         Any out;
         const std::string_view attr = str_of(x[1]).view();
-        if (object_getattr(x[0], attr, out))
+        if (object_getattr(x[0], attr, out)) {
+            if (raised()) {   // a property's getter raised: an AttributeError is "not there"
+                if (name == "getattr" && npos == 2)
+                    return Any();
+                if (!raised_is<AttributeError>())
+                    return Any();
+                take_raised();
+                return name == "hasattr" ? Any::of_bool(false) : x[2];
+            }
             return name == "hasattr" ? Any::of_bool(true) : out;
+        }
         if (!has_table(x[0]))
             not_yet(std::string(name) + "() of a '" + type_name(x[0]) + "'");
         if (name == "hasattr")

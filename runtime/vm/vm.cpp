@@ -450,6 +450,7 @@ struct VClass {
     // and its reflect.Kind (the position of Kind's member), and 1 it may be None, 2 reflection
     // reads it by name from step 2 on (opaque)
     std::vector<std::uint8_t> field_rkind, field_optional;
+    std::vector<std::uint32_t> field_declared;   // a list or dict field: its declared type's text without `| None` (a constant)
     // a tag or a metadata value (N5): a constant (its word as a register holds it, and its
     // type), or a value struct made of them (its classref, its type and its fields' values)
     struct Tag {
@@ -2064,6 +2065,8 @@ const NativeEntry native_table[] = {
     {"reflect.tags", NV(x) reflect_native(8, a, r); NE},
     {"reflect.get", NV(x) reflect_native(9, a, r); NE},
     {"reflect.get_optional", NV(x) reflect_native(9, a, r); NE},
+    {"reflect.get_list", NV(x) reflect_native(10, a, r); NE},
+    {"reflect.get_dict", NV(x) reflect_native(10, a, r); NE},
     // a Protocol's attribute of an object of any class that conforms: its field by name
     {"attr.get", NV(x)
         const int i = field_by_name(a[0].p, a[1]);
@@ -2171,6 +2174,7 @@ std::string gen_text(Object* o);
 std::string fn_text(Object* o);
 bool equal(Word a, Word b, const Image* im, std::uint32_t t, bool direct = false);
 Word call_function(const Func* f, Word* args, std::uint32_t n);
+Word call_function_pending(const Func* f, Word* args, std::uint32_t n);
 std::string any_text(Word w, bool as_str);
 bool any_equal(Word a, Word b);
 bool any_truth(Word w);
@@ -3746,7 +3750,7 @@ const char* load(const std::uint8_t* bytes, std::size_t size, Image** out)
     Reader r{bytes, bytes + size};
     if (r.u32() != magic)
         return "not an image (no SHBC header)";
-    if (r.u16() != 18)
+    if (r.u16() != 19)
         return "an image of another version";
     r.u16();
     auto* im = new Image;
@@ -3936,6 +3940,7 @@ const char* load(const std::uint8_t* bytes, std::size_t size, Image** out)
                 c->field_annotated.push_back(r.u8());
                 c->field_rkind.push_back(r.u8());
                 c->field_optional.push_back(r.u8());
+                c->field_declared.push_back(r.u32());
             }
             c->is_dataclass = r.u8() != 0;
             const std::uint32_t nl = r.u32();
@@ -4500,6 +4505,50 @@ void reflect_tags(bool one, Word* a, Word* r)
             list_append(r->p, tag_raw(g, native_image));
 }
 
+// reflect.get_list(o, n, T) and get_dict(o, n, K, V) (step 2): a[2] the container's text (the
+// field's declared type, as the image has its text, is compared with it); the field's own list or dict where it is declared as one of
+// them, as reflect.cpp's container_status
+void reflect_container(Word* a, Word* r)
+{
+    Object* o = a[0].p;
+    const VClass* c = class_of(o);
+    const std::string n(as_str(a[1]).view());
+    const std::string want_text(as_str(a[2]).view());
+    const std::string q = "'" + n + "'";
+    if (is_dunder_name(n)) {
+        snakehead::detail::raise_no_attribute(o, n.c_str());
+        return;
+    }
+    const int i = field_named(c, n);
+    if (i < 0) {
+        if (member_kind(c, n) != 0)
+            reflect_type_error(q + " of '" + c->name + "' is not a field");
+        else
+            snakehead::detail::raise_no_attribute(o, n.c_str());
+        return;
+    }
+    const auto at = static_cast<std::size_t>(i);
+    if (at >= c->field_annotated.size() || c->field_annotated[at] == 0) {
+        reflect_type_error(q + " of '" + c->name + "' has no class-body annotation: reflect.get() and reflect.set() read annotated fields (M5)");
+        return;
+    }
+    Word raw;
+    if (!read_field(o, static_cast<std::uint32_t>(i), &raw)) {
+        snakehead::detail::raise_no_attribute(o, n.c_str());
+        return;
+    }
+    const std::uint32_t decl = c->field_declared[at];
+    if (decl >= c->image->consts.size() || as_str_text(c->image->consts[decl]) != want_text) {
+        reflect_type_error("field " + q + " of '" + c->name + "' is not a " + want_text);
+        return;
+    }
+    if (raw.p == nullptr) {
+        reflect_type_error("field " + q + " of '" + c->name + "' is None, not a " + want_text);
+        return;
+    }
+    *r = raw;
+}
+
 // reflect.get(o, n, T) and get_optional (a[6] 1): a[2] T's type, a[3] the Kind it is (a[4] its
 // fixed width, 255 none); the field's value as an Any of a T, as reflect.cpp's get_status
 void reflect_get(Word* a, Word* r)
@@ -4648,10 +4697,8 @@ void reflect_set(Object* o, const VClass* c, const std::string& n, Word v)
     const int i = field_named(c, n);
     if (i < 0) {
         const std::uint8_t k = member_kind(c, n);
-        if (k != 0 && k != 5)
+        if (k != 0)
             reflect_type_error(q + " of '" + c->name + "' is not a field");
-        else if (k == 5)
-            vm_fatal((q + " is a property of '" + c->name + "': a property by name is not supported yet (reflection's step 2)").c_str());
         else
             reflect_attribute_error("'" + c->name + "' object has no attribute " + q + " and no __dict__ for setting new attributes");
         return;
@@ -4709,6 +4756,10 @@ void reflect_native(int op, Word* a, Word* r)
         reflect_get(a, r);
         return;
     }
+    if (op == 10) {
+        reflect_container(a, r);
+        return;
+    }
     Object* o = a[0].p;
     const VClass* c = class_of(o);
     if (op == 0) {
@@ -4745,7 +4796,9 @@ void reflect_native(int op, Word* a, Word* r)
             return;
         }
         const std::uint8_t k = member_kind(c, n);
-        if (k == 1 || k == 2 || k == 3)
+        if (k == 5)
+            reflect_attribute_error("property '" + n + "' of '" + c->name + "' object has no setter");
+        else if (k == 1 || k == 2 || k == 3)
             reflect_attribute_error("'" + c->name + "' object attribute '" + n + "' is read-only");
         else
             reflect_attribute_error("'" + c->name + "' object has no attribute '" + n + "' and no __dict__ for setting new attributes");
@@ -4776,6 +4829,22 @@ void reflect_native(int op, Word* a, Word* r)
         const std::uint8_t k = member_kind(c, n);
         if (k != 0) {
             found = k != 4;
+            if (k == 5) {
+                // a property: its getter runs (hasattr() too); an AttributeError it raises is
+                // hasattr()'s False and getattr()'s default, as CPython's
+                const Func* f = find_method(c, n);
+                Word self = wp(o);
+                const Word v = call_function_pending(f, &self, 1);
+                if (raised()) {
+                    if (op == 2 || !snakehead::raised_is<snakehead::AttributeError>())
+                        return;   // (pending: the CALLN's test)
+                    snakehead::take_raised();
+                    *r = op == 1 ? wi(0) : a[2];
+                    return;
+                }
+                *r = op == 1 ? wi(1) : f->rtype == 0 ? wp(nullptr) : box_as(v, f->image, f->rtype - 1);
+                return;
+            }
             if (found && op != 1) {
                 if (k == 1)
                     *r = wp(new_fn(find_method(c, n), o, 0));   // the bound method
@@ -5811,6 +5880,20 @@ Word call_function(const Func* f, Word* args, std::uint32_t n)
     if (raised())   // an exception left the function: on to the VM's caller as a fault
         raise_onward();
     return w;
+}
+
+// The same, the exception that left the function pending (the caller tests raised())
+Word call_function_pending(const Func* f, Word* args, std::uint32_t n)
+{
+    Word* base = nframes > 0 ? frames[nframes - 1].base + frames[nframes - 1].fn->nregs : regs;
+    for (std::uint32_t i = 0; i < n; i++)
+        base[i] = args[i];
+    const int stop = nframes;
+    Word w;
+    w.u = 0;
+    if (!push_frame(f, base, 0))
+        return w;
+    return execute(stop);
 }
 }  // namespace
 

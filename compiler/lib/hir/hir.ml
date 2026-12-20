@@ -633,6 +633,16 @@ let host_no_override : (string, string) Hashtbl.t = Hashtbl.create 8
 let is_host_property (m : meth) =
   match m.mhost with Some h -> Hashtbl.mem host_properties h.cpp | None -> false
 
+(* A script class's read-only property: a method decorated @property, which a script reads as
+   `obj.name` (a call of the method on the object; reflection's step 2 reads it by name). *)
+let is_user_property (m : meth) =
+  m.mhost = None && List.exists (fun (d : Syntax.Ast.expr) -> match d.desc with Syntax.Ast.Name "property" -> true | _ -> false) m.mast.decorators
+
+let is_property (m : meth) = is_host_property m || is_user_property m
+
+(* Where a property is (for the checker's messages): "a host class" or the class's name *)
+let property_owner (m : meth) = if is_host_property m then "a host class" else m.mcls.cname
+
 (* The setters of the host properties a script may also write (`@name.setter` in the stub), by
    their getters' C++ names: `obj.name = v` calls the setter, a host method of one argument
    that is not among its class's methods (a script cannot call it by name). *)

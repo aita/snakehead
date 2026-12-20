@@ -10,6 +10,10 @@ both sides:
 - `get(o, name, T)`, `get_optional(o, name, T)`: a field read as a `T` (or `T | None`). `T` is
   int, float, bool, str, a class, an Enum or a fixed-width type; an int field read as a float
   converts, as `float(x)` does.
+- `get_list(o, name, T)`, `get_dict(o, name, K, V)` (step 2): a field declared `list[T]` or
+  `dict[K, V]` (or that `| None`), with exactly those types, read as itself: the list or dict the
+  object holds, not a copy. `T` and `V` are a `type[T]` form or `Any`; another declared type is
+  `TypeError: field 'n' of 'C' is not a list[T]`, and None `... is None, not a list[T]`.
 - `set(o, name, value)`: a field written, converted (an int into a float field, a float into an f32 by rounding, a range check for fixed-width ints).
 - `tag(f, T)`, `tags(f, T)`: the field's `Annotated[...]` extras of type `T` (exactly: a bool
   is not an int here). Extras and `field(metadata=...)` values are constants (N5).
@@ -26,6 +30,7 @@ from __future__ import annotations
 
 import dataclasses
 import enum
+import inspect
 import types
 import typing
 from collections.abc import Callable, Mapping
@@ -33,7 +38,7 @@ from typing import Any, TypeVar
 
 import snakehead
 
-__all__ = ["Kind", "FieldInfo", "fields", "get", "get_optional", "set", "tag", "tags"]
+__all__ = ["Kind", "FieldInfo", "fields", "get", "get_optional", "get_list", "get_dict", "set", "tag", "tags"]
 
 T = TypeVar("T")
 
@@ -234,10 +239,22 @@ def _field(o: object, name: str) -> tuple[_Type, dataclasses.Field[Any]]:
     for f in _dataclass_fields(cls):
         if f.name == name:
             return _classify(_hints(cls)[name]), f
+    if _class_member(cls, name):
+        raise TypeError(f"'{name}' of '{cls.__name__}' is not a field")
     if not hasattr(o, name):
         raise _absent(o, name)
     raise TypeError(f"'{name}' of '{cls.__name__}' has no class-body annotation: "
                     "reflect.get() and reflect.set() read annotated fields (M5)")
+
+
+def _class_member(cls: type, name: str) -> bool:
+    """A member of the class that is no field (a method, a property, a ClassVar, an InitVar's
+    default), found without running a property's getter, as compiled code's table finds it."""
+    try:
+        inspect.getattr_static(cls, name)
+    except AttributeError:
+        return False
+    return True
 
 
 def _int_like(v: object) -> bool:
@@ -304,6 +321,41 @@ def get_optional(o: object, name: str, t: type[T]) -> T | None:
     return result
 
 
+def _container(o: object, name: str, origin: type, args: tuple[Any, ...]) -> Any:
+    ty, _ = _field(o, name)
+    cls = type(o).__name__
+    want = f"{origin.__name__}[{', '.join(_type_text(a) for a in args)}]"
+    ann = _hints(type(o))[name]
+    if typing.get_origin(ann) is typing.Annotated:
+        ann = typing.get_args(ann)[0]
+    if typing.get_origin(ann) in (typing.Union, types.UnionType):
+        rest = [a for a in typing.get_args(ann) if a is not type(None)]
+        if len(rest) == 1 and len(typing.get_args(ann)) == 2:
+            ann = rest[0]
+    if typing.get_origin(ann) is not origin or typing.get_args(ann) != args:
+        raise TypeError(f"field '{name}' of '{cls}' is not a {want}")
+    v = getattr(o, name)
+    if v is None:
+        raise TypeError(f"field '{name}' of '{cls}' is None, not a {want}")
+    return v
+
+
+def get_list(o: object, name: str, t: type[T]) -> list[T]:
+    """Field [name] of o, declared list[T], as the list itself."""
+    result: list[T] = _container(o, name, list, (t,))
+    return result
+
+
+K = TypeVar("K")
+V = TypeVar("V")
+
+
+def get_dict(o: object, name: str, k: type[K], v: type[V]) -> dict[K, V]:
+    """Field [name] of o, declared dict[K, V], as the dict itself."""
+    result: dict[K, V] = _container(o, name, dict, (k, v))
+    return result
+
+
 def set(o: object, name: str, value: Any) -> None:  # noqa: A001 (the design's name)
     """Field [name] of o written, converted: an int into a float field, a float into an f32."""
     cls = type(o)
@@ -316,6 +368,8 @@ def set(o: object, name: str, value: Any) -> None:  # noqa: A001 (the design's n
         raise _absent(o, name)
     found = [f for f in _dataclass_fields(cls) if f.name == name]
     if not found:
+        if _class_member(cls, name):
+            raise TypeError(f"'{name}' of '{cls.__name__}' is not a field")
         if not hasattr(o, name):
             raise AttributeError(f"'{cls.__name__}' object has no attribute '{name}' and no __dict__ for setting new attributes")
         raise TypeError(f"'{name}' of '{cls.__name__}' has no class-body annotation: "

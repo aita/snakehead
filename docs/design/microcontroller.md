@@ -1379,6 +1379,10 @@ nearest dataclass's fields), each with its field() options, its Annotated extras
 metadata as constants (a value struct's as its class and its fields' constants, made anew at
 each reading). reflect.tag() and reflect.tags() pick the extras of exactly the type asked for;
 reflect.get() and get_optional() check and convert as reflect.cpp's get_status.
+reflect.get_list() and get_dict() (reflection's step 2) give the field's own list or dict where
+its declared type, without `| None`, is the one asked for: the record carries, per field, that
+type's text for a list or dict field (image version 19), since the VM's types would take an
+Enum's or an `i32`'s list for an int's.
 
 A `yield`'s or a `yield from`'s value that goes into a global or into a variable a closure
 captures is received in a temporary and stored where the variable lives (SETG, or its cell).

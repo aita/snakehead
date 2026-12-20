@@ -553,6 +553,9 @@ let builtin_call (e : expr) (b : builtin) (args : expr list) (cargs : C.expr lis
   (* reflection (step 1, runtime/include/snakehead/reflect.hpp): a typed one takes its result's
      C++ type and the type asked for as template arguments, and that type's descriptor last *)
   | CForm, Reflect (op, None) -> C.Call (C.Id ("snakehead::reflect::" ^ op), cargs)
+  (* reflect.get_list/get_dict (step 2): the container's C++ type, and its Python text for the error *)
+  | CForm, Reflect ((("get_list" | "get_dict") as op), Some t) ->
+    C.Call (C.Id (Printf.sprintf "snakehead::reflect::%s<%s>" op (cty t)), cargs @ [ C.Id (c_string (ty_name t)) ])
   | CForm, Reflect (op, Some t) ->
     C.Call (C.Id (Printf.sprintf "snakehead::reflect::%s<%s, %s>" op (cty e.ty) (cty t)), cargs @ [ C.Id (type_desc t) ])
   (* jobs (runtime/include/snakehead/jobs.hpp): the executor, the function through a lambda of its

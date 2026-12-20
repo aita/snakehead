@@ -1773,6 +1773,15 @@ Word* extra_attr(const VClass* c, Object* o, std::string_view name)
     return dict<str, Word>::of_object(static_cast<VDictS*>(fields_of(o)[a].p)).find(str(name));
 }
 
+// whether a class's member is a property (the members table's kind 5)
+bool is_property(const VClass* c, std::string_view name)
+{
+    for (const auto& [m, k] : c->members)
+        if (m == name)
+            return k == 5;
+    return false;
+}
+
 // v.name where it exists (getattr with a default, hasattr): an object's field, method or class
 // attribute, or a method of a str, list or dict
 bool try_getattr(Word v, std::string_view name, Word* out)
@@ -1788,6 +1797,19 @@ bool try_getattr(Word v, std::string_view name, Word* out)
             return true;
         }
         if (const Func* f = find_method(c, name)) {
+            if (is_property(c, name)) {
+                // a property: its getter runs; an AttributeError it raises is "not there"
+                Word self = v;
+                const Word r = call_function_pending(f, &self, 1);
+                if (raised()) {
+                    if (!snakehead::raised_is<snakehead::AttributeError>())
+                        raise_onward();
+                    snakehead::take_raised();
+                    return false;
+                }
+                *out = f->rtype == 0 ? wp(nullptr) : box_as(r, f->image, f->rtype - 1);
+                return true;
+            }
             *out = wp(new_fn(f, v.p, 0));
             return true;
         }
@@ -1808,8 +1830,14 @@ Word dyn_getattr(Word v, std::string_view name)
             return box_as(fields_of(v.p)[i], c->image, c->field_types[static_cast<std::size_t>(i)]);
         if (Word* x = extra_attr(c, v.p, name))
             return *x;
-        if (const Func* f = find_method(c, name))
+        if (const Func* f = find_method(c, name)) {
+            if (is_property(c, name)) {   // a property: its getter's value
+                Word self = v;
+                const Word r = call_function(f, &self, 1);
+                return f->rtype == 0 ? wp(nullptr) : box_as(r, f->image, f->rtype - 1);
+            }
             return wp(new_fn(f, v.p, 0));
+        }
         if (Word* slot = class_attr(c, name))
             return *slot;
     }
@@ -1825,6 +1853,8 @@ void dyn_setattr(Word v, std::string_view name, Word x)
             fields_of(v.p)[i] = dyn_convert(x, c->image, c->field_types[static_cast<std::size_t>(i)], where.c_str());
             return;
         }
+        if (is_property(c, name))
+            snakehead::dyn::no_setter(to_any(v), name);
         if (const int a = field_of(c, "<attrs>"); a >= 0) {   // a new attribute (CPython's instance dict)
             if (fields_of(v.p)[a].p == nullptr) {
                 dict<str, Word> d;

@@ -1144,8 +1144,9 @@ and field_access fs loc (b : expr) attr =
       mk (Const k) k.kty loc
     | None -> (
       match find_method c attr with
-      | Some m when is_host_property m ->
-        (* a host class's read-only property: a call of its method on the object *)
+      | Some m when is_property m ->
+        (* a property (a host class's, or a script class's @property): a call of its method on
+           the object *)
         mk (Call (Method m, [ b ], [ 0 ])) (member_ty c m.msig.ret) loc
       | Some m ->
         (* a bound method as a value: the object is read now *)
@@ -3601,6 +3602,13 @@ and reflect_type fs what (t : A.expr) =
       "%s() takes a type as type[T]: int, float, bool, str, a class, an Enum or a fixed-width type (for T | None, use get_optional; containers come in step 2)"
       what
 
+(* The element type reflect.get_list() and get_dict() take (type[T] forms, and Any): a list or
+   dict field declared with exactly that type is read as itself. *)
+and reflect_elem fs what (t : A.expr) =
+  match t.desc with
+  | A.Name "Any" when (try ann_ty fs.menv t = TAny with Syntax.Diag.Error _ -> false) -> TAny
+  | _ -> reflect_type fs what t
+
 (* T | None of a type reflect.get_optional() or reflect.tag() gives. *)
 and optional_of loc t =
   match t with
@@ -3651,7 +3659,23 @@ and reflect_fn fs loc f (args : A.expr list) (kws : A.keyword list) =
     error loc "reflect.%s() takes %s" f shape
   | ("as_method" | "method" | "invoke"), _ -> error loc "reflect.%s() is reflection's step 3 (methods by name): not supported yet" f
   | ("new" | "find_type" | "findable"), _ -> error loc "reflect.%s() is reflection's step 4 (construction): not supported yet" f
-  | ("get_list" | "get_dict" | "items" | "entries"), _ -> error loc "reflect.%s() is reflection's step 2: not supported yet" f
+  | "get_list", [ o; n; t ] ->
+    let x = reflect_object fs "reflect.get_list()" o in
+    let nm = reflect_name fs n in
+    let ty = TList (reflect_elem fs "get_list" t) in
+    reflect_call "get_list" ~t:ty ty loc [ x; nm ]
+  | "get_dict", [ o; n; k; v ] ->
+    let x = reflect_object fs "reflect.get_dict()" o in
+    let nm = reflect_name fs n in
+    let kt = reflect_elem fs "get_dict" k in
+    (match kt with
+     | TInt | TStr | TBool | TFloat | TEnum _ | TFixed _ -> ()
+     | _ -> error k.loc "reflect.get_dict()'s key type is int, str, bool, float, an Enum or a fixed-width type");
+    let ty = TDict (kt, reflect_elem fs "get_dict" v) in
+    reflect_call "get_dict" ~t:ty ty loc [ x; nm ]
+  | "get_list", _ -> error loc "reflect.get_list() takes an object, a name and the element type"
+  | "get_dict", _ -> error loc "reflect.get_dict() takes an object, a name, the key type and the value type"
+  | ("items" | "entries"), _ -> error loc "reflect.%s() is reflection's step 2: not supported yet" f
   | _ -> error loc "snakehead.reflect has no function %s" f
 
 (* vars(o), where a for loop iterates it at once ([vars_at] is its place): o's fields in the
@@ -4106,7 +4130,7 @@ and super_call fs loc attr args kws =
     | _ -> error loc "%s has no base class with a method %s (CPython raises AttributeError)" c.cname attr in
   match find_method b attr with
   | None -> error loc "the base classes of %s have no method %s (CPython raises AttributeError)" c.cname attr
-  | Some m when is_host_property m -> error loc "super().%s of a host class's property is not supported yet" attr
+  | Some m when is_property m -> error loc "super().%s of a property is not supported yet" attr
   | Some m when m.mhost <> None -> error loc "super().%s() of a host class's method is not supported yet" attr
   | Some m when implicit_meth m -> error loc "super().%s() of a method without hints is not supported yet: annotate %s.%s" attr m.mcls.cname attr
   | Some m when m.mast.type_params <> [] -> error loc "super().%s() of a generic method is not supported yet" attr
@@ -4124,7 +4148,7 @@ and object_method_call fs loc (f : A.expr) (b : expr) (c : cls) attr args kws =
   | None when is_typeddict c -> error loc "a TypedDict's %s() is not supported yet (d[k], d.get(k), `k in d`, len(d) and del d[k] are)" attr
   | None when is_namedtuple c && List.mem attr [ "_asdict"; "_make"; "_fields"; "count"; "index" ] ->
     error loc "a NamedTuple's %s is not supported yet" attr
-  | Some m when is_host_property m -> error loc "%s is a property: read it without calling it" attr
+  | Some m when is_property m -> error loc "%s is a property: read it without calling it" attr
   | Some m when implicit_meth m ->
     if String.length attr > 4 && String.sub attr 0 2 = "__" then
       error loc "calling %s directly is not supported" attr;
@@ -5963,11 +5987,12 @@ and check_stmt_ fs (st : A.stmt) : stmt list =
   | A.Delete [ { desc = A.Subscript (v, { desc = A.Slice (lo, hi, st); _ }); _ } ] -> del_slice fs loc v lo hi st
   | A.Delete [ ({ desc = A.Subscript _; _ } as t) ] -> del_item fs loc t
   | A.Delete [ ({ desc = A.Attribute (_, f); _ } as t) ]
-    when (match (check_expr_ fs t).e with Call (Method m, [ _ ], _) -> is_host_property m | _ -> false) ->
+    when (match (check_expr_ fs t).e with Call (Method m, [ _ ], _) -> is_property m | _ -> false) ->
     (match (check_expr_ fs t).e with
      | Call (Method m, _, _) when host_setter m <> None ->
        error loc "%s is a property of a host class: it cannot be deleted (Python: AttributeError)" f
-     | _ -> error loc "%s is a read-only property of a host class: it cannot be deleted (Python: AttributeError)" f)
+     | Call (Method m, _, _) -> error loc "%s is a read-only property of %s: it cannot be deleted (Python: AttributeError)" f (property_owner m)
+     | _ -> assert false)
   | A.Delete _ -> error loc "del is supported only as del d[k] or del xs[i] yet"
   | A.Import _ | A.ImportFrom _ -> error loc "an import inside an if, loop, try or with is not supported: import at the top level of the module or the function (a standard module is always there; `try: import m except ImportError` has nothing to catch)"
   | A.FunctionDef f -> nested_def fs loc f
@@ -6122,6 +6147,8 @@ and no_host_shadow loc (c : cls) f =
     error loc "%s is a read-only property of the host class %s: a field of a subclass cannot hide it" f m.mcls.cname
   | Some ({ mhost = Some _; _ } as m) ->
     error loc "%s is a method of the host class %s: a field of a subclass cannot hide it" f m.mcls.cname
+  | Some m when is_user_property m ->
+    error loc "%s is a read-only property of %s: a field cannot hide it (CPython: AttributeError: property '%s' of '%s' object has no setter)" f m.mcls.cname f c.cname
   | _ -> ()
 
 and check_ann_assign fs loc (target : A.expr) (ann : A.expr) (value : A.expr option) =
@@ -6253,8 +6280,8 @@ and check_aug_assign fs loc (target : A.expr) op (value : A.expr) =
          let target' = A.mk (A.Attribute (a_name tmp b.loc, f)) target.loc in
          let held = check_stmt fs (a_assign tmp b loc) in
          held @ assign_field fs loc target' f (A.mk (A.BinOp (target', op, value)) loc))
-    | Call (Method m, [ obj ], _) when is_host_property m ->
-      error loc "%s is a read-only property of a host class: it cannot be assigned (CPython: AttributeError: %s)" m.mname (no_setter_text m obj)
+    | Call (Method m, [ obj ], _) when is_property m ->
+      error loc "%s is a read-only property of %s: it cannot be assigned (CPython: AttributeError: %s)" m.mname (property_owner m) (no_setter_text m obj)
     | _ -> error loc "unsupported target")
   | A.Subscript _ -> (
     let t = check_expr_ fs target in
@@ -7831,8 +7858,8 @@ and assign_field fs loc (target : A.expr) f (value : A.expr) =
        let var = declare_var fs loc tmp pty in
        let held = mk_stmt (Assign (var, x)) loc in   (* (first: statements are placed by their ids) *)
        held :: assign_field fs loc target f (a_name tmp value.loc))
-  | Call (Method m, [ obj ], _) when is_host_property m ->
-    error loc "%s is a read-only property of a host class: it cannot be assigned (CPython: AttributeError: %s)" m.mname (no_setter_text m obj)
+  | Call (Method m, [ obj ], _) when is_property m ->
+    error loc "%s is a read-only property of %s: it cannot be assigned (CPython: AttributeError: %s)" m.mname (property_owner m) (no_setter_text m obj)
   | Call (Builtin { info = { bcall = CFunc "snakehead::exception_traceback_read"; _ }; _ }, [ obj ], _) -> (
     (* e.__traceback__ = tb (SPEC.md 4.2): e.with_traceback(tb), the value first as CPython
        evaluates it, so the object must be a name *)
