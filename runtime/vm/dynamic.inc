@@ -1107,8 +1107,8 @@ const Func* find_method(const VClass* c, std::string_view name)
         for (const auto& [n, f] : c->methods)
             if (n == name)
                 return f;
-        const Descriptor* b = c->desc.base;
-        c = b != nullptr && b->type != nullptr && b->type->trace == trace_vobj ? reinterpret_cast<const VClass*>(b) : nullptr;
+        const Descriptor* b = c->descp->base;
+        c = b != nullptr && b->type != nullptr && b->type->trace == trace_vobj ? reinterpret_cast<const VClass*>(b->type) : nullptr;
     }
     return nullptr;
 }
@@ -1463,7 +1463,7 @@ bool dyn_compare(DOp op, Word a, Word b)
     // left one's (CPython's order)
     const VClass* ca = script_class(a);
     const VClass* cb = script_class(b);
-    if (ca != nullptr && cb != nullptr && cb != ca && is_instance(b.p, &ca->desc) && dunder(b, swapped[i], &a, 1, &out))
+    if (ca != nullptr && cb != nullptr && cb != ca && is_instance(b.p, ca->descp) && dunder(b, swapped[i], &a, 1, &out))
         return any_truth(out);
     if (dunder(a, names[i], &b, 1, &out) || dunder(b, swapped[i], &a, 1, &out))
         return any_truth(out);
@@ -1757,8 +1757,8 @@ Word* class_attr(const VClass* c, std::string_view name)
             if (Word* slot = find_named(linker.globals, g))
                 return slot;
         }
-        const Descriptor* b = c->desc.base;
-        c = b != nullptr && b->type != nullptr && b->type->trace == trace_vobj ? reinterpret_cast<const VClass*>(b) : nullptr;
+        const Descriptor* b = c->descp->base;
+        c = b != nullptr && b->type != nullptr && b->type->trace == trace_vobj ? reinterpret_cast<const VClass*>(b->type) : nullptr;
     }
     return nullptr;
 }

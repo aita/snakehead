@@ -179,14 +179,37 @@ let host_field loc (c : cls) (f : field) =
 (* A type a host function's argument or result has, which the glue converts (vm_host.hpp): an int,
    a float, a bool, a str, a fixed-width number, a host object (or None), `X | None` of an int, a
    float, a bool or a str. *)
-let host_type_ok ~result (t : ty) =
+let rec host_type_ok ~result (t : ty) =
   match t with
   | TInt | TFloat | TBool | TStr | TFixed _ -> true
   | TNone -> result
   | TClass { chost = Some _; _ } | TOptional (TClass { chost = Some _; _ }) -> true
   | TCoro _ -> not result   (* (a coroutine the host runs: vm_host.hpp's VmCoroutine) *)
   | TUnion [ (TInt | TFloat | TBool | TStr); TNone ] -> true   (* (an Any word: vm_host.hpp's union_from_word) *)
-  | TTuple ts -> List.for_all host_tuple_item ts   (* (a tuple of the VM's, made with its type: tuple_arg) *)
+  | TTuple ts -> List.for_all host_tuple_item ts   (* (a tuple of the VM's, made with its type: tuple_args) *)
+  (* a list, a dict or a set: shared where the VM's has the host's layout, else copied in and
+     written back (vm_host.hpp's crossing) *)
+  | TList e -> host_item_ok e
+  (* (a set's elements, and a dict's of keys other than strs and ints, are Anys: of a type an
+     Any holds as the host's, no container) *)
+  | TSet e -> host_any_ok e
+  | TDict (k, v) when (match k with TStr | TInt | TBool -> true | TFixed f -> not (Hir.fixed_is_float f) | _ -> false) ->
+    host_item_ok k && host_item_ok v
+  | TDict (k, v) -> host_any_ok k && host_any_ok v
+  (* a function value the host calls (not one it gives) *)
+  | TFunc (ps, r) -> not result && List.for_all host_item_ok ps && (r = TNone || host_item_ok r)
+  | _ -> false
+
+and host_any_ok (t : ty) = match t with TList _ | TDict _ | TSet _ -> false | t -> host_item_ok t
+
+(* a type inside a container or a function type that crosses *)
+and host_item_ok (t : ty) =
+  match t with
+  | TInt | TFloat | TBool | TStr | TFixed _ -> true
+  | TClass { chost = Some _; _ } -> true
+  | TUnion [ (TInt | TFloat | TBool | TStr); TNone ] -> true
+  | TTuple ts -> List.for_all host_tuple_item ts
+  | TList _ | TDict _ | TSet _ -> host_type_ok ~result:true t
   | _ -> false
 
 let host_check_sig loc what (params : param list) ret =
@@ -1460,14 +1483,17 @@ and index fc loc (a : expr) (i : expr) d =
 (* a host call giving a tuple (a result, a field read): its type in the image, which the glue
    makes it with, as one more argument after the n in the window at base; 1, or 0 for another
    result *)
-and tuple_arg fc loc base n (t : ty) =
-  match t with
-  | TTuple _ ->
-    let r = temp loc fc in
-    if r <> base + n then unsupported loc "a host call giving a tuple here in the VM";
-    into fc { e = Int (Int64.of_int (tuple_type loc t)); ty = TInt; loc } r;
-    1
-  | _ -> 0
+(* the image's types of the tuples a host call's signature names (Host_glue.tuple_types), in
+   the registers after its n arguments: how many *)
+and tuple_args fc loc base n (ts : ty list) =
+  let tts = Host_glue.tuple_types ts in
+  List.iteri (fun i t ->
+      let r = temp loc fc in
+      if r <> base + n + i then unsupported loc "a host call naming a tuple type here in the VM";
+      into fc { e = Int (Int64.of_int (tuple_type loc t)); ty = TInt; loc } r) tts;
+  List.length tts
+
+and tuple_arg fc loc base n (t : ty) = tuple_args fc loc base n [ t ]
 
 and window fc loc (args : expr list) (order : int list) =
   let n = List.length args in
@@ -1502,7 +1528,7 @@ and call fc loc ty callee args order d =
     host_check loc f;
     if List.length args <> List.length f.fsig.params then unsupported loc "this call of a host function in the VM";
     let base = window fc loc args order in
-    abx fc "CALLN" base (List.length args + tuple_arg fc loc base (List.length args) f.fsig.ret);
+    abx fc "CALLN" base (List.length args + tuple_args fc loc base (List.length args) (List.map (fun (p : param) -> p.pty) f.fsig.params @ [ f.fsig.ret ]));
     word fc (native (host_native (Host_glue.Fn (f, x))));
     if base <> d then abc fc "MOV" d base 0
   | Method ({ mhost = Some x; _ } as m) ->
@@ -1511,7 +1537,7 @@ and call fc loc ty callee args order d =
     host_check_sig loc "a host method" m.msig.params m.msig.ret;
     if List.length args <> 1 + List.length m.msig.params then unsupported loc "this call of a host method in the VM";
     let base = window fc loc args order in
-    abx fc "CALLN" base (List.length args + tuple_arg fc loc base (List.length args) m.msig.ret);
+    abx fc "CALLN" base (List.length args + tuple_args fc loc base (List.length args) (List.map (fun (p : param) -> p.pty) m.msig.params @ [ m.msig.ret ]));
     word fc (native (host_native (Host_glue.Meth (m, x))));
     if base <> d then abc fc "MOV" d base 0
   | Ctor (c, _) when is_host_class c ->
@@ -1520,7 +1546,7 @@ and call fc loc ty callee args order d =
     host_check_sig loc ("a constructor of " ^ c.cname) params TNone;
     if List.length args <> List.length params then unsupported loc "this construction of %s in the VM" c.cname;
     let base = window fc loc args order in
-    abx fc "CALLN" base (List.length args);
+    abx fc "CALLN" base (List.length args + tuple_args fc loc base (List.length args) (List.map (fun (p : param) -> p.pty) params @ [ TClass c ]));
     word fc (native (host_native (Host_glue.New c)));
     if base <> d then abc fc "MOV" d base 0
   | Func f ->
@@ -3936,7 +3962,13 @@ let refuse_host_bases (cs : cls list) =
                 host_check_sig sm.mloc ("an override of the host method " ^ hm.mname) hm.msig.params hm.msig.ret;
                 acc @ [ (hm, sm) ]
               | _ -> acc) [] (host_methods h) in
-        ignore (host_native (Host_glue.Sub (c, h, class_link c, List.length (class_fields c), overrides)))
+        ignore (host_native (Host_glue.Sub (c, h, class_link c, List.length (class_fields c), overrides)));
+        (* (one made by the glue with the host's default constructor, its script __init__ to run
+           after: for a driver's snakehead::make<T>() too, Host_glue.entry_module) *)
+        (match init_source c with
+         | `Own m when m.mhost = None && m.mcls.chost = None ->
+           ignore (host_native (Host_glue.NewSub (c, h, class_link c, [])))
+         | _ -> ())
       | _ -> ()) cs
 
 (* Classes in an order where each comes after its base. *)

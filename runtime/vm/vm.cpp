@@ -418,9 +418,11 @@ struct Func {
 
 // A script class: its runtime descriptor (isinstance, exceptions, type names) and the
 // collector's type of its objects.
+// (gctype first: an object's VClass is its type's address, a descriptor's its type field's)
 struct VClass {
-    Descriptor desc{};
     snakehead::gc::Type gctype{};
+    Descriptor desc{};
+    Descriptor* descp = &desc;   // its descriptor: desc, or one the glue defines (host::Class::bound)
     std::string name, module, qualname;
     std::string link;   // as the image names it ("mod.C"): its class attributes' globals are mod._dyncls_C__attr
     std::vector<const Descriptor*> display;
@@ -538,7 +540,7 @@ struct VExc : Exception {
 
 inline const VClass* class_of(const Object* o)
 {
-    return reinterpret_cast<const VClass*>(static_cast<const Descriptor*>(o->type->extension));
+    return reinterpret_cast<const VClass*>(o->type);
 }
 inline Word* fields_of(Object* o) { return reinterpret_cast<Word*>(reinterpret_cast<char*>(o) + class_of(o)->field_offset); }
 // a TypedDict's "<keys>" list, and whether it has field k
@@ -2402,7 +2404,7 @@ int user_compare(Object* a, Object* b, const char* name)
             return 0;
         return (f->rtype != 0 && f->image->types[f->rtype - 1].tag == T_ANY ? any_truth(r) : r.i != 0) ? 1 : 0;
     };
-    if (fb != nullptr && class_of(b) != ca && is_instance(b, &ca->desc))
+    if (fb != nullptr && class_of(b) != ca && is_instance(b, ca->descp))
         return call(fb, b, a);
     if (fa != nullptr)
         return call(fa, a, b);
@@ -3941,7 +3943,7 @@ const char* load(const std::uint8_t* bytes, std::size_t size, Image** out)
                 }
             }
             else if (VClass* bc = find_named(linker.classes, base)) {
-                base_desc = &bc->desc;
+                base_desc = bc->descp;
                 c->base_vc = bc;
                 host_base = bc->host_based;
             } else {
@@ -3965,15 +3967,17 @@ const char* load(const std::uint8_t* bytes, std::size_t size, Image** out)
                 return load_error.c_str();
             }
             c->host_based = true;
+            if (sub->bound != nullptr)
+                c->descp = sub->bound;
             c->gctype = *sub->gctype;
             c->field_offset = sub->field_offset();
             object_offset = sub->object_offset;
         } else {
             c->gctype.trace = trace_vobj;
         }
-        c->gctype.extension = &c->desc;
-        c->desc = Descriptor{c->qualname.c_str(), base_desc, &c->gctype, c->module.c_str(), 0, Kind::Class, 0, object_offset,
-                             static_cast<std::uint32_t>(c->display.size()), c->display.empty() ? nullptr : c->display.data()};
+        c->gctype.extension = c->descp;
+        *c->descp = Descriptor{c->qualname.c_str(), base_desc, &c->gctype, c->module.c_str(), 0, Kind::Class, 0, object_offset,
+                               static_cast<std::uint32_t>(c->display.size()), c->display.empty() ? nullptr : c->display.data()};
         for (const std::string& n : vt) {
             Func* f = find_named(linker.funcs, n);
             if (f == nullptr) {
@@ -3987,7 +3991,7 @@ const char* load(const std::uint8_t* bytes, std::size_t size, Image** out)
         if (!strf.empty()) {
             c->str_ = find_named(linker.funcs, strf);
             if (c->exception && c->str_ != nullptr)
-                snakehead::register_exception_str(&c->desc, vm_exception_str);
+                snakehead::register_exception_str(c->descp, vm_exception_str);
         }
         linker.classes.emplace_back(link, c);
     }
@@ -4016,7 +4020,7 @@ const char* load(const std::uint8_t* bytes, std::size_t size, Image** out)
             cr.desc = &tuple_class.desc;
         } else if (VClass* c = find_named(linker.classes, n)) {
             cr.vc = c;
-            cr.desc = &c->desc;
+            cr.desc = c->descp;
         } else {
             load_error = "unknown class " + n;
             return load_error.c_str();
@@ -4358,7 +4362,7 @@ Word tag_boxed(const VClass::Tag& t, const Image* im)
 void reflect_fields(Word* a, Word* r)
 {
     const std::int64_t mode = iv(a[2]).value();
-    const VClass* c = mode == 0 || mode == 2 ? class_of(a[0].p) : reinterpret_cast<const VClass*>(tdesc_of(a[0]));
+    const VClass* c = mode == 0 || mode == 2 ? class_of(a[0].p) : reinterpret_cast<const VClass*>(tdesc_of(a[0])->type);
     VClass* rc = native_image->classrefs[static_cast<std::size_t>(iv(a[1]).value())].vc;
     if (mode >= 2 && !c->is_dataclass) {
         reflect_type_error("must be called with a dataclass type or instance");
@@ -5046,8 +5050,10 @@ LoopEnd dispatch(int stop)
             const std::uint32_t w = *ip++;
             Word out;
             out.u = 0;
+            const Image* const outer = native_image;   // (a callback's natives may run inside: restored)
             native_image = im;
             im->natives[w](R + a, opB(ins), &out);
+            native_image = outer;
             if (raised())
                 return {false, {}};
             R[a] = out;
@@ -5684,7 +5690,7 @@ Word call_value_pending(Word fn, const Word* args, std::uint32_t n)
     Word* base = nframes > 0 ? frames[nframes - 1].base + frames[nframes - 1].fn->nregs : regs;
     std::uint32_t k = 0;
     if (o->self_ != nullptr)
-        base[k++].p = o->self_;
+        base[k++] = wp(o->self_);
     for (std::uint32_t i = 0; i < n; i++)
         base[k + i] = args[i];
     const int stop = nframes;
@@ -5982,11 +5988,163 @@ std::uint64_t make_tuple(const std::uint64_t* items, std::uint32_t n, std::uint6
         fields_of(o)[i].u = items[i];
     return wp(o).u;
 }
+// a tuple of Anys (dynamic code's, as an Any holds a typed tuple: box_as) of these items' Anys
+std::uint64_t make_any_tuple(const std::uint64_t* items, std::uint32_t n)
+{
+    Object* o = new_tuple(n, TREF_ANY);
+    for (std::uint32_t i = 0; i < n; i++)
+        fields_of(o)[i].u = items[i];
+    return wp(o).u;
+}
+
 std::uint64_t tuple_item(std::uint64_t tuple, std::uint32_t i)
 {
     Word t;
     t.u = tuple;
     return fields_of(t.p)[i].u;
+}
+
+template <class T>
+void append_word(list<T> l, Word w) { l.append(from_w<T>(w)); }
+const snakehead::gc::Type* list_type_of(int kind)
+{
+    switch (kind) {
+    case K_I: return &ListObject<Int>::gc_type;
+    case K_F: return &ListObject<double>::gc_type;
+    case K_B: return &ListObject<bool>::gc_type;
+    case K_R: return &ListObject<Object*>::gc_type;
+    default: return &ListObject<Word>::gc_type;
+    }
+}
+template <class K>
+const snakehead::gc::Type* dict_type_of(int kind)
+{
+    return kind == K_I ? dict_variant<K, v_ints>() : kind == K_F || kind == K_B ? dict_variant<K, v_none>() : dict_variant<K, v_refs>();
+}
+
+// The host glue's walk and build of the VM's containers (vm_host.hpp's crossing of the ones
+// whose layout the host's does not share): a list's elements, a typed dict's keys and values
+// (a str's or an int's word, the values raw), or a dict of other keys' and a set's (Anys)
+void each_item(std::uint64_t c, void (*f)(void* ctx, std::uint64_t k, std::uint64_t v), void* ctx)
+{
+    Word w;
+    w.u = c;
+    Object* o = w.p;
+    if (is_list_object(o)) {
+        visit_list(o, [&](auto l) {
+            for (std::int64_t i = 0; i < l.size().value(); i++)
+                f(ctx, to_w(l[i]).u, 0);
+        });
+    } else if (is_dict_s(o)) {
+        for (const auto& e : static_cast<VDictS*>(o)->table.entries)
+            if (e.live)
+                f(ctx, wp(e.key.object()).u, e.value.u);
+    } else if (is_dict_type_i(o->type)) {
+        for (const auto& e : static_cast<VDictI*>(o)->table.entries)
+            if (e.live)
+                f(ctx, wI(e.key).u, e.value.u);
+    } else if (o->type == &VDictA::gc_type) {
+        for (const auto& e : static_cast<VDictA*>(o)->table.entries)
+            if (e.live)
+                f(ctx, e.key.w.u, e.value.u);
+    } else if (is_set_object(o)) {
+        set_each(o, [&](Word k, std::int64_t) { f(ctx, k.u, 0); });
+    } else {
+        vm_fatal("snakehead::vm::each_item: not a container");
+    }
+}
+
+void clear_items(std::uint64_t c)
+{
+    Word w;
+    w.u = c;
+    Object* o = w.p;
+    if (is_list_object(o))
+        visit_list(o, [](auto l) { l.clear(); });
+    else if (is_dict_s(o))
+        dict<str, Word>::of_object(static_cast<VDictS*>(o)).clear();
+    else if (is_dict_type_i(o->type))
+        dict<Int, Word>::of_object(static_cast<VDictI*>(o)).clear();
+    else if (o->type == &VDictA::gc_type)
+        dict<AnyKey, Word>::of_object(static_cast<VDictA*>(o)).clear();
+    else if (is_set_object(o))
+        set_clear(o);
+}
+
+void add_item(std::uint64_t c, std::uint64_t k, std::uint64_t v)
+{
+    Word w, kw, vw;
+    w.u = c;
+    kw.u = k;
+    vw.u = v;
+    Object* o = w.p;
+    if (is_list_object(o))
+        visit_list(o, [&](auto l) { append_word(l, kw); });
+    else if (is_dict_s(o))
+        dict<str, Word>::of_object(static_cast<VDictS*>(o)).set(as_str(kw), vw);
+    else if (is_dict_type_i(o->type))
+        dict<Int, Word>::of_object(static_cast<VDictI*>(o)).set(iv(kw), vw);
+    else if (o->type == &VDictA::gc_type)
+        dict<AnyKey, Word>::of_object(static_cast<VDictA*>(o)).set(AnyKey{kw}, vw);
+    else if (is_set_object(o))
+        set_add(o, kw);
+}
+
+// A new container (what: 0 a list, 1 a dict of strs, 2 of ints, 3 of other keys, 4 a set; kind:
+// its elements' or values' list kind, K_W ... K_R)
+std::uint64_t new_items(int what, int kind)
+{
+    switch (what) {
+    case 0: return wp(new_list(static_cast<std::uint32_t>(kind))).u;
+    case 1: return wp(new_dict_of<str>(kind)).u;
+    case 2: return wp(new_dict_of<Int>(kind)).u;
+    case 3: return wp(dict<AnyKey, Word>().object()).u;
+    default: return wp(new_set()).u;
+    }
+}
+
+// A list or dict the host made, of the layout the VM's has (adopt_items' what and kind as
+// new_items'): the VM's type from now on, so that its operations know it
+void adopt_items(std::uint64_t c, int what, int kind)
+{
+    Word w;
+    w.u = c;
+    if (w.p == nullptr)
+        return;
+    w.p->type = what == 0 ? list_type_of(kind) : what == 1 ? dict_type_of<str>(kind) : dict_type_of<Int>(kind);
+}
+
+std::uint64_t call_value_word(std::uint64_t fn, const std::uint64_t* args, std::uint32_t n)
+{
+    Word f;
+    f.u = fn;
+    Word w[16];
+    if (n > 16)
+        vm_fatal("snakehead::vm::call_value_word: too many arguments");
+    for (std::uint32_t i = 0; i < n; i++)
+        w[i].u = args[i];
+    return call_value(f, w, n).u;
+}
+
+std::uint64_t get_field(const Object* o, const char* name)
+{
+    const VClass* c = class_of(o);
+    for (std::size_t i = 0; i < c->fields.size(); i++)
+        if (c->fields[i] == name)
+            return fields_of(const_cast<Object*>(o))[i].u;
+    vm_fatal("snakehead::vm::get_field: no such field");
+}
+void set_field(Object* o, const char* name, std::uint64_t w)
+{
+    const VClass* c = class_of(o);
+    for (std::size_t i = 0; i < c->fields.size(); i++)
+        if (c->fields[i] == name) {
+            Word x;
+            x.u = w;
+            fields_of(o)[i] = x;
+            return;
+        }
+    vm_fatal("snakehead::vm::set_field: no such field");
 }
 
 void adopt(Object* o, const char* link)
@@ -6034,9 +6192,34 @@ void trace_script_fields(Tracer& t, const Object* o)
     }
 }
 
+void ensure_program();
 std::uint64_t call(const char* name, const std::uint64_t* args, std::uint32_t n)
 {
-    // the first call: the program loaded and its modules' top level run
+    ensure_program();
+    Func* f = find_named(linker.funcs, name);
+    if (f == nullptr || f->nparams != n) {
+        std::fprintf(stderr, "vm: no function %s of %u arguments\n", name, static_cast<unsigned>(n));
+        vm_fatal("snakehead::vm::call: unknown function");
+    }
+    Word w[16];
+    if (n > 16)
+        vm_fatal("snakehead::vm::call: too many arguments");
+    for (std::uint32_t i = 0; i < n; i++)
+        w[i].u = args[i];
+    const std::uint64_t r = call_function(f, w, n).u;
+    if (nframes == 0) {
+        // back in the driver: the registers are dead, so that they keep no object from the
+        // collector (run() clears them too)
+        for (Word* x = regs; x < regs_used; x++)
+            x->u = 0;
+        regs_used = regs;
+    }
+    return r;
+}
+
+// the program linked into the executable: loaded and its modules' top level run, the first time
+void ensure_program()
+{
     static Image* program = nullptr;
     if (program == nullptr) {
         std::size_t size = 0;
@@ -6053,17 +6236,29 @@ std::uint64_t call(const char* name, const std::uint64_t* args, std::uint32_t n)
             std::exit(status);
         }
     }
-    Func* f = find_named(linker.funcs, name);
-    if (f == nullptr || f->nparams != n) {
-        std::fprintf(stderr, "vm: no function %s of %u arguments\n", name, static_cast<unsigned>(n));
-        vm_fatal("snakehead::vm::call: unknown function");
+}
+
+// An object of the program's class `link` as a driver makes one (snakehead::make<T>() of the
+// entry module's class): its fields not set, its __init__ not run (call_method runs it)
+std::uint64_t make_object(const char* link)
+{
+    ensure_program();
+    VClass* c = find_named(linker.classes, link);
+    if (c == nullptr)
+        vm_fatal("snakehead::vm::make_object: no class of that name");
+    if (c->host_based) {
+        // (the glue makes it, with the host class's default constructor)
+        const Native nf = native_named(std::string("host:new:") + link + "/0");
+        if (nf == nullptr)
+            vm_fatal("snakehead::vm::make_object: the glue cannot make one");
+        Word none[1];
+        none[0].u = 0;
+        Word out;
+        out.u = 0;
+        nf(none, 0, &out);
+        return out.u;
     }
-    Word w[16];
-    if (n > 16)
-        vm_fatal("snakehead::vm::call: too many arguments");
-    for (std::uint32_t i = 0; i < n; i++)
-        w[i].u = args[i];
-    return call_function(f, w, n).u;
+    return wp(new_object(c)).u;
 }
 
 void repl(bool (*read)(void* data, std::uint8_t* buf, std::size_t n), void* data)
