@@ -38,6 +38,9 @@ struct Class {
     const snakehead::GcType* gctype = nullptr;
     std::size_t (*field_offset)() = nullptr;
     std::uint32_t object_offset = 0;
+    // its descriptor, which the VM fills in when it loads the class: one the glue defines, so
+    // that a driver's snakehead::is<T> (the entry module's class T) names it
+    snakehead::Descriptor* bound = nullptr;
 };
 struct Entry {
     const char* name;   // "host:" and the host function's C++ name, as the image names it
@@ -155,6 +158,25 @@ bool unbox_value(std::uint64_t any, int kind, std::uint64_t* out);
 // these items' words; an item's word of one
 std::uint64_t make_tuple(const std::uint64_t* items, std::uint32_t n, std::uint64_t type);
 std::uint64_t tuple_item(std::uint64_t tuple, std::uint32_t i);
+std::uint64_t make_any_tuple(const std::uint64_t* items, std::uint32_t n);
+// (vm.cpp) a container's items, walked (a list's elements; a typed dict's keys and raw values; a
+// dict of other keys' and a set's as Anys), emptied, added to; a new one (what: 0 a list, 1 a
+// dict of strs, 2 of ints, 3 of other keys, 4 a set; kind: the elements' or values' list kind,
+// 0 Anys, 1 ints, 2 floats, 3 bools, 4 references); a list or dict the host made, the VM's type
+// from now on
+void each_item(std::uint64_t c, void (*f)(void* ctx, std::uint64_t k, std::uint64_t v), void* ctx);
+void clear_items(std::uint64_t c);
+void add_item(std::uint64_t c, std::uint64_t k, std::uint64_t v);
+std::uint64_t new_items(int what, int kind);
+void adopt_items(std::uint64_t c, int what, int kind);
+// (vm.cpp) a function value of the program called with these arguments' words: its result's
+// word (an exception leaving it goes on as a fault)
+std::uint64_t call_value_word(std::uint64_t fn, const std::uint64_t* args, std::uint32_t n);
+// (vm.cpp) a script field of an object of the program, by name: its word, and a new one
+std::uint64_t get_field(const snakehead::Object* o, const char* name);
+void set_field(snakehead::Object* o, const char* name, std::uint64_t w);
+// (vm.cpp) an object of the program's class `link`, its __init__ not run
+std::uint64_t make_object(const char* link);
 }
 
 namespace snakehead::vm::host {
@@ -241,6 +263,314 @@ std::uint64_t tuple_to_word(const P& v, std::uint64_t type)
         return snakehead::vm::make_tuple(items, sizeof...(I), type);
     }(std::make_index_sequence<std::tuple_size_v<P>>{});
 }
+
+// -- containers and functions across the boundary (docs/design/microcontroller.md, 9.13) ----
+//
+// A list of ints, floats, bools or strs, and a dict of str or int keys whose values are ints,
+// floats, strs or such lists, have the layout the host's snakehead::list<T> and
+// snakehead::dict<K, V> have: they cross as themselves, and a change either side makes is the
+// other's. The others (a dict of other keys or values, a set, a list of a host's objects) the
+// VM holds otherwise (Anys, an object's header): they cross as a copy, which the glue writes
+// back into the VM's container when the call returns (write_back), so that a change the host
+// makes during the call is the script's too; one the host keeps past the call is its own.
+// A Callable is the VM's function value, which the host calls through snakehead::fn.
+
+// the image's type of a tuple type the glue names (a native's argument words: tuple_types)
+template <class P>
+inline std::uint64_t tuple_type_word = 0;
+
+template <class T> struct is_list_t : std::false_type {};
+template <class E> struct is_list_t<snakehead::list<E>> : std::true_type { using elem = E; };
+template <class T> struct is_dict_t : std::false_type {};
+template <class K, class V> struct is_dict_t<snakehead::dict<K, V>> : std::true_type { using key = K; using val = V; };
+template <class T> struct is_set_t : std::false_type {};
+template <class E> struct is_set_t<snakehead::set<E>> : std::true_type { using elem = E; };
+template <class T> struct is_tuple_t : std::false_type {};
+template <class... Ts> struct is_tuple_t<std::tuple<Ts...>> : std::true_type {};
+template <class A, class B> struct is_tuple_t<std::pair<A, B>> : std::true_type {};
+template <class T> struct is_variant_t : std::false_type {};
+template <class T> struct is_variant_t<std::variant<T, std::monostate>> : std::true_type { using alt = T; };
+template <class T> struct is_fn_t : std::false_type {};
+template <class R, class... A> struct is_fn_t<snakehead::fn<R(A...)>> : std::true_type {};
+
+// the VM's list kind of values of C++ type T (vm.cpp's K_W ... K_R)
+template <class T>
+constexpr int list_kind()
+{
+    if constexpr (std::is_same_v<T, bool>)
+        return 3;
+    else if constexpr (std::is_same_v<T, snakehead::Int> || std::is_integral_v<T>)
+        return 1;
+    else if constexpr (std::is_floating_point_v<T>)
+        return 2;
+    else if constexpr (is_variant_t<T>::value)
+        return 0;
+    else
+        return 4;
+}
+
+template <class E>
+constexpr bool list_shared = std::is_same_v<E, snakehead::Int> || std::is_same_v<E, double> || std::is_same_v<E, bool>
+                             || std::is_same_v<E, snakehead::str>;
+template <class V>
+constexpr bool dict_value_shared()
+{
+    if constexpr (is_list_t<V>::value)
+        return list_shared<typename is_list_t<V>::elem>;
+    else
+        return std::is_same_v<V, snakehead::Int> || std::is_same_v<V, double> || std::is_same_v<V, snakehead::str>;
+}
+// (a dict's entries hold the VM's values as 8-byte words: a value of another width, a str or a
+// list on a 32-bit target, makes another layout, which crosses as a copy)
+template <class K, class V>
+constexpr bool dict_shared = (std::is_same_v<K, snakehead::str> || std::is_same_v<K, snakehead::Int>) && dict_value_shared<V>()
+                             && sizeof(typename snakehead::detail::Table<K, V>::Entry)
+                                    == sizeof(typename snakehead::detail::Table<K, std::uint64_t>::Entry)
+                             && alignof(V) == alignof(std::uint64_t);
+// the VM's dict of keys K: 1 of strs, 2 of ints (an int, a bool, a fixed-width int: its Int's
+// word), 3 of other keys (Anys)
+template <class K>
+constexpr int dict_what()
+{
+    if constexpr (std::is_same_v<K, snakehead::str>)
+        return 1;
+    else if constexpr (std::is_same_v<K, snakehead::Int> || std::is_integral_v<K>)
+        return 2;
+    else
+        return 3;
+}
+
+template <class T> T cross_from(std::uint64_t w);
+template <class T> std::uint64_t cross_to(const T& v);
+template <class T> T any_from(std::uint64_t w);
+template <class T> std::uint64_t any_to(const T& v);
+
+template <class F>
+void each_word(std::uint64_t c, F f)
+{
+    snakehead::vm::each_item(c, [](void* ctx, std::uint64_t k, std::uint64_t v) { (*static_cast<F*>(ctx))(k, v); }, &f);
+}
+
+// a VM function value as the host calls it
+template <class R, class... A>
+struct VmFn {
+    snakehead::Object* f;
+    R operator()(A... a) const
+    {
+        const std::uint64_t args[sizeof...(A) + 1] = {cross_to(a)..., 0};
+        const std::uint64_t r = snakehead::vm::call_value_word(to_word(f), args, sizeof...(A));
+        if constexpr (!std::is_void_v<R>)
+            return cross_from<R>(r);
+        else
+            (void)r;
+    }
+    void trace_fields(snakehead::Tracer& t) const { t.edge(f); }
+};
+template <class R, class... A>
+snakehead::fn<R(A...)> fn_from(std::uint64_t w, snakehead::fn<R(A...)>*)
+{
+    if (w == 0)
+        return nullptr;
+    return snakehead::fn<R(A...)>(VmFn<R, A...>{pointer_from_word<snakehead::Object*>(w)});
+}
+
+// a container's word as the host's type, shared or copied
+template <class T>
+T cross_from(std::uint64_t w)
+{
+    if constexpr (is_list_t<T>::value) {
+        using E = typename is_list_t<T>::elem;
+        if constexpr (list_shared<E>)
+            return T::of_object(reinterpret_cast<snakehead::ListObject<E>*>(static_cast<std::uintptr_t>(w)));
+        else {
+            T out;
+            if (w != 0)
+                each_word(w, [&](std::uint64_t k, std::uint64_t) { out.append(cross_from<E>(k)); });
+            return out;
+        }
+    } else if constexpr (is_dict_t<T>::value) {
+        using K = typename is_dict_t<T>::key;
+        using V = typename is_dict_t<T>::val;
+        if constexpr (dict_shared<K, V>)
+            return T::of_object(reinterpret_cast<snakehead::DictObject<K, V>*>(static_cast<std::uintptr_t>(w)));
+        else {
+            T out;
+            if (w != 0)
+                each_word(w, [&](std::uint64_t k, std::uint64_t v) {
+                    if constexpr (dict_what<K>() == 3)
+                        out.set(any_from<K>(k), any_from<V>(v));
+                    else
+                        out.set(cross_from<K>(k), cross_from<V>(v));
+                });
+            return out;
+        }
+    } else if constexpr (is_set_t<T>::value) {
+        using E = typename is_set_t<T>::elem;
+        T out;
+        if (w != 0)
+            each_word(w, [&](std::uint64_t k, std::uint64_t) { out.add(any_from<E>(k)); });
+        return out;
+    } else if constexpr (is_fn_t<T>::value) {
+        return fn_from(w, static_cast<T*>(nullptr));
+    } else if constexpr (is_tuple_t<T>::value) {
+        return tuple_from_word<T>(w);
+    } else if constexpr (is_variant_t<T>::value) {
+        return union_from_word<typename is_variant_t<T>::alt>(w);
+    } else {
+        return value_of_word<T>(w);
+    }
+}
+
+// after the call: a copied container's contents written back into the VM's (its word w)
+template <class T>
+void write_back(std::uint64_t w, const T& v)
+{
+    if (w == 0)
+        return;
+    if constexpr (is_list_t<T>::value) {
+        if constexpr (!list_shared<typename is_list_t<T>::elem>) {
+            snakehead::vm::clear_items(w);
+            for (const auto& x : v.object()->items)
+                snakehead::vm::add_item(w, cross_to(x), 0);
+        }
+    } else if constexpr (is_dict_t<T>::value) {
+        using K = typename is_dict_t<T>::key;
+        using V = typename is_dict_t<T>::val;
+        if constexpr (!dict_shared<K, V>) {
+            snakehead::vm::clear_items(w);
+            for (const auto& e : v.object()->table.entries)
+                if (e.live) {
+                    if constexpr (dict_what<K>() == 3)
+                        snakehead::vm::add_item(w, any_to(e.key), any_to(e.value));
+                    else
+                        snakehead::vm::add_item(w, cross_to(e.key), cross_to(e.value));
+                }
+        }
+    } else if constexpr (is_set_t<T>::value) {
+        snakehead::vm::clear_items(w);
+        for (const auto& e : v.object()->table.entries)
+            if (e.live)
+                snakehead::vm::add_item(w, any_to(e.key), 0);
+    }
+}
+
+// the host's value as a word: a container shared (the VM's type from now on) or copied into a
+// new one of the VM's
+template <class T>
+std::uint64_t cross_to(const T& v)
+{
+    if constexpr (is_list_t<T>::value) {
+        using E = typename is_list_t<T>::elem;
+        const std::uint64_t w = static_cast<std::uint64_t>(reinterpret_cast<std::uintptr_t>(v.object()));
+        if constexpr (list_shared<E>) {
+            snakehead::vm::adopt_items(w, 0, list_kind<E>());
+            return w;
+        } else {
+            const std::uint64_t out = snakehead::vm::new_items(0, list_kind<E>());
+            write_back(out, v);
+            return out;
+        }
+    } else if constexpr (is_dict_t<T>::value) {
+        using K = typename is_dict_t<T>::key;
+        using V = typename is_dict_t<T>::val;
+        if constexpr (dict_shared<K, V>) {
+            const std::uint64_t w = static_cast<std::uint64_t>(reinterpret_cast<std::uintptr_t>(v.object()));
+            snakehead::vm::adopt_items(w, dict_what<K>(), list_kind<V>());
+            // (a list among its values the host made: the VM's type too)
+            if constexpr (is_list_t<V>::value)
+                for (const auto& e : v.object()->table.entries)
+                    if (e.live)
+                        (void)cross_to(e.value);
+            return w;
+        } else {
+            const std::uint64_t out = snakehead::vm::new_items(dict_what<K>(), dict_what<K>() == 3 ? 0 : list_kind<V>());
+            write_back(out, v);
+            return out;
+        }
+    } else if constexpr (is_set_t<T>::value) {
+        const std::uint64_t out = snakehead::vm::new_items(4, 0);
+        write_back(out, v);
+        return out;
+    } else if constexpr (is_tuple_t<T>::value) {
+        return tuple_to_word(v, tuple_type_word<T>);
+    } else {
+        return to_word(v);
+    }
+}
+
+// a value as an Any word (a dict's of other keys, a set's), and back
+template <class T>
+T any_from(std::uint64_t w)
+{
+    if constexpr (std::is_same_v<T, bool>) {
+        std::uint64_t v = 0;
+        snakehead::vm::unbox_value(w, 2, &v);
+        return v != 0 && from_word<bool>(v);
+    } else if constexpr (std::is_same_v<T, snakehead::Int> || (std::is_integral_v<T> && !std::is_same_v<T, bool>)) {
+        std::uint64_t v = 0;
+        snakehead::vm::unbox_value(w, 0, &v);
+        return value_of_word<T>(v);
+    } else if constexpr (std::is_floating_point_v<T>) {
+        std::uint64_t v = 0;
+        snakehead::vm::unbox_value(w, 1, &v);
+        return value_of_word<T>(v);
+    } else if constexpr (is_variant_t<T>::value) {
+        return union_from_word<typename is_variant_t<T>::alt>(w);
+    } else if constexpr (is_tuple_t<T>::value) {
+        // (a tuple in an Any: a tuple of Anys)
+        return [&]<std::size_t... I>(std::index_sequence<I...>) {
+            return T{any_from<std::tuple_element_t<I, T>>(snakehead::vm::tuple_item(w, I))...};
+        }(std::make_index_sequence<std::tuple_size_v<T>>{});
+    } else {
+        return cross_from<T>(w);   // (an object: its word is the Any)
+    }
+}
+template <class T>
+std::uint64_t any_to(const T& v)
+{
+    if constexpr (std::is_same_v<T, bool>)
+        return snakehead::vm::box_value(to_word(v), 2);
+    else if constexpr (std::is_same_v<T, snakehead::Int> || (std::is_integral_v<T> && !std::is_same_v<T, bool>))
+        return snakehead::vm::box_value(to_word(v), 0);
+    else if constexpr (std::is_floating_point_v<T>)
+        return snakehead::vm::box_value(to_word(v), 1);
+    else if constexpr (is_variant_t<T>::value)
+        return to_word(v);
+    else if constexpr (is_tuple_t<T>::value)
+        return [&]<std::size_t... I>(std::index_sequence<I...>) {
+            const std::uint64_t items[] = {any_to(std::get<I>(v))...};
+            return snakehead::vm::make_any_tuple(items, sizeof...(I));
+        }(std::make_index_sequence<std::tuple_size_v<T>>{});
+    else
+        return cross_to(v);
+}
+
+// A script field of a class of the program as a driver reads and writes it: a member of the
+// entry module's class O (its I-th field, O::snk_field_name(I)), which reads the VM's object
+// that holds it. O's own storage is never read: only this member's address, from which O's
+// object is found (O::snk_field_offset(I)).
+template <class O, class T, int I>
+struct Field {
+    char cell_;
+    snakehead::Object* owner() const
+    {
+        const O* o = reinterpret_cast<const O*>(reinterpret_cast<const char*>(this) - O::snk_field_offset(I));
+        return const_cast<snakehead::Object*>(static_cast<const snakehead::Object*>(o));
+    }
+    T get() const { return cross_from<T>(snakehead::vm::get_field(owner(), O::snk_field_name(I))); }
+    operator T() const { return get(); }
+    T operator->() const
+        requires std::is_pointer_v<T>
+    {
+        return get();
+    }
+    Field& operator=(const T& v)
+    {
+        snakehead::vm::set_field(owner(), O::snk_field_name(I), cross_to(v));
+        return *this;
+    }
+    Field(const Field&) = delete;
+};
 
 namespace detail {
 template <class Y>

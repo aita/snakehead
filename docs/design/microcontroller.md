@@ -36,7 +36,7 @@ Sections 3 to 8 are the design; section 9.2 says where the prototype differs fro
 | Share the C++ runtime? | Yes. The VM is C++. Its values are the runtime's (`snakehead::Any`, `Str`, `List`, `Dict`, formatting, exceptions). The collector is selected by a build flag behind the same `gc.hpp`. |
 | Which compiler front end? | The OCaml compiler, for the experiments. The compiler and the VM are self-hosted later. |
 | The REPL | Tethered at first: the host compiles each chunk and the device runs it. The device keeps the globals. An on-device compiler comes later. |
-| Dynamic typing | Later. The bytecode leaves room for it now (section 4.4). |
+| Dynamic typing | Built, opt-in per file (section 9.8). |
 | Microcontroller VM and desktop VM | One VM. Section 6 lists what differs by build. |
 
 ## 2. The mini collector (built)
@@ -79,7 +79,9 @@ Source files: `runtime/include/snakehead/gc/mini.hpp`, `runtime/src/gc/mini.cpp`
   because every root is found by scanning.
 - **No idle points are needed.** `Root`, root tracers and `unrooted_frames` are still accepted, so
   code written for the precise collector builds unchanged. Registered roots are marked as well.
-- **Objects never move.** `before_move` does nothing.
+- **Objects can move.** When an allocation finds no block large enough, the arena compacts: an
+  object that only precise traces reach slides down, and one a conservative root points at stays
+  where it is ([moving_gc.md](moving_gc.md); open point 11). `before_move` is the hook a move calls.
 - **Jobs run at once on the caller's thread.** This build has one heap and cannot stop another
   thread, so `SNAKEHEAD_JOBS_INLINE` in `jobs.cpp` runs every job as Emscripten does. On a
   microcontroller, jobs are not built at all.
@@ -192,9 +194,10 @@ RET    r2
 
 The interpreter never asks what a register holds. Types are needed in only three places:
 
-1. **The collector.** Our collector scans the register file conservatively, as it scans a stack.
-   An `int` that looks like an arena address keeps a block alive by mistake; it does no other
-   harm. An exact scan is possible later from the declared types (section 4.2).
+1. **The collector.** It reads a variable's register by the variable's type (section 4.2, and
+   open point 11's stage 4): an int as its word, a reference as an edge a compaction may update,
+   an Any as a NaN-box. Temporaries are scanned conservatively: one that looks like an arena
+   address keeps a block alive by mistake and pins it.
 2. **The boundary with dynamic code.** `BOX` turns a typed slot into an `Any`, and `UNBOX`
    checks and turns it back.
 3. **Debugging and tracebacks.** The function's register-type table says how to print a
@@ -230,7 +233,7 @@ We do **not** split the registers physically into separate banks for ints, float
   window into it: the callee's `r0` is the caller's first argument register, as in Lua.
 - **Overflow:** a call that does not fit raises `RecursionError`, as the C++ path's depth limit
   does (SPEC.md 4.3).
-- **On a desktop:** the file grows.
+- **On a desktop:** the file is fixed too, at 65,536 slots (`SNAKEHEAD_VM_REGISTERS`).
 
 ### 4.4 Dynamic values
 
@@ -303,18 +306,20 @@ the Pico. Nothing in it depends on the target:
 - **Target facts** go in a profile in the image header: pointer width, whether there is an FPU, and
   the register file limit. The compiler checks against the profile; the bytecode does not change.
 
-Inline caches and quickening cannot rewrite instructions in flash. Instead, an instruction that
-caches carries an operand that indexes a per-image table of caches in RAM. The bytecode stays the
-same whether it runs from flash or from RAM.
+Instructions in flash cannot be rewritten. So quickening (rewriting an instruction into one for
+the types it met, as CPython 3.11 does) applies only to an image whose code is in RAM. Whether
+the image is in flash or in RAM, whether it is quickened, and whether the VM keeps caches at all
+are build options, with presets for a desktop and for a microcontroller (planned; open point
+12). The bytecode an image holds is the same either way.
 
 The VM's source is also shared. The interpreter, the loader and the runtime are one code base.
 What differs is chosen at build time:
 
 | | Desktop | Microcontroller |
 |---|---|---|
-| Collector | the precise collector, or `--gc mini` | the mini collector |
+| Collector | the mini collector | the mini collector |
 | Locks and threads | `std::mutex`, pthreads | FreeRTOS (`os.hpp` hooks, `snakehead_freertos.cpp`) |
-| The image | loaded into RAM | run in place from flash |
+| The image | loaded into RAM | in place from flash, or copied into RAM (a build option, planned) |
 | Floating point | hardware | the boot ROM's routines |
 
 ## 7. What changes from Lua's VM, and JIT
@@ -332,8 +337,8 @@ keep those and change these:
 - **Natives without a separate stack.** `CALLN` calls C++ functions on the register file directly,
   without Lua's C API stack.
 - **Read-only images in flash.** Lua builds its prototypes in RAM.
-- **Inline caches and quickening for the dynamic opcodes,** in the style of CPython 3.11, kept in
-  RAM side tables (section 6).
+- **Quickening for the dynamic opcodes,** in the style of CPython 3.11, where the code is in RAM
+  (section 6).
 
 ### JIT
 
@@ -454,7 +459,7 @@ still open point 2.
 | Part | Where | Size |
 |---|---|---|
 | Opcode list (147 opcodes) | `runtime/vm/opcodes.def`; the compiler's copy is checked against it by `tests/vm_test.py` | |
-| VM: loader, linker, dispatch loop, natives | `runtime/vm/vm.cpp`, `vm.hpp` | ~2,000 lines |
+| VM: loader, linker, dispatch loop, natives | `runtime/vm/vm.cpp`, `vm.hpp` | ~2,000 lines then (vm.cpp is ~6,300 now) |
 | Desktop runner | `runtime/vm/shvm_main.cpp`, built by `runtime/vm/build.py` | |
 | Backend: HIR to images | `compiler/lib/vm/vmgen.ml` | ~1,400 lines |
 | Commands | `snakehead vm FILE [-o IMG] [--run]`, `snakehead repl [--device CMD]` (`compiler/bin/vm_cmd.ml`) | |
@@ -620,7 +625,7 @@ instruction after it: before, a call that was the last instruction of a `try` bo
 the handler's range (the code generator rarely emits one).
 
 **The collector.** A suspended generator's registers are traced conservatively, as the register
-file is. A finished generator clears its registers, so it keeps nothing alive.
+file was then (both are traced by the registers' types since: section 9.10, open point 11). A finished generator clears its registers, so it keeps nothing alive.
 
 **Checks.** `tests/vm/cases/generators.py` and `generator_edges.py` (for loops, `next` with and
 without a default, `send`, `throw`, `close`, `try`/`finally` in a generator, `yield from` with a
@@ -934,7 +939,7 @@ a typed module instead). Other modules keep today's checks.
 
 **Differences from CPython**, besides the typed modules' (SPEC.md 8.1):
 
-- Ints are 64-bit and wrap, as in typed code.
+- Ints were 64-bit and wrapped then, as in typed code; both are arbitrary precision now (section 5).
 - A value of dynamic code crossing into an annotated parameter or field is checked there
   (CPython would not check). A list crossing either way is copied.
 - A `for` over a str, a dict or a dict's view walks a snapshot (CPython raises RuntimeError
@@ -1432,13 +1437,53 @@ generated main hands it the program's entry. A host's field read through a scrip
 (`self.x` of a class deriving from `Point`) is the glue's read of the host object's field; the
 VM's words of the object are the script's fields only.
 
-Not yet: dicts, sets and lists of strs across the boundary as the same object
-(`tests/hosts/tables`: the VM's typed dict has the runtime's layout, so a dict of str keys and
-int values could cross as itself, but the dicts of other keys and the sets are the VM's own),
-and a script function given to the host as a callback (`snakehead::fn`, `tests/hosts/tree`).
-A driver calling a script's generic function has no wrapper for
-it; a driver reading a script object's C++ layout (`tests/hosts/poison`, `sizeof` of the class;
-`tests/hosts/reentry`, a script object's fields as members) has nothing to read. `tests/vm_test.py` runs `tests/hosts/counter/tally.py`
+**Containers and callbacks across the boundary** (`vm_host.hpp`'s crossing). Some of the VM's
+containers have the layout the host's `snakehead::list<T>` and `snakehead::dict<K, V>` have:
+
+- a list of ints, floats, bools or strs;
+- a dict of str or int keys whose values are 8-byte words: ints, floats, and, on a 64-bit
+  target, strs and such lists.
+
+These cross as themselves, as on the C++ path (SPEC.md 5.2 B13 to B16): a change either side
+makes is the other's, and the host may keep one in a `Handle`. One the host makes is given the
+VM's type when it crosses back (`snakehead::vm::adopt_items`), and so is a list among its values.
+
+The VM holds the other containers otherwise: a dict of other keys holds Anys, a set holds Anys,
+and a list of a host's objects holds the objects' headers. These cross as a copy. The glue
+writes the copy back into the script's container when the call returns, by clearing the
+container and adding each item again. This differs from the C++ path in the following ways:
+
+- A host that keeps such a copy past the call has its own copy.
+- The same container passed twice is two copies, and the last write-back wins.
+- A container inside a copy is copied in turn.
+- A copy the host returns is a new object.
+- A set written back may iterate in another order than CPython's, because its table was
+  rebuilt.
+
+A tuple inside a set or such a dict is a tuple of Anys, as dynamic code's are.
+
+A `Callable` parameter is the VM's function value, wrapped in a `snakehead::fn` whose call runs
+it (`snakehead::vm::call_value_word`). The host calls it under the same contract as a C++ path's
+closure: inside a host entry of its own. An exception the function raises unwinds to that entry,
+and a host function that calls it while the script waits is marked `@reenters`. A host must not
+call it from an interrupt handler or from another task, because the VM's registers and frames
+belong to the task that runs it.
+
+A driver's entry module now declares the script's classes as the driver uses them:
+
+- **Fields:** each field is a member (`vm_host.hpp`'s `Field`) that reads and writes the VM's
+  object by name, so `item->name` and `m->x` work.
+- **Host-based classes:** a class deriving from a host class has the descriptor the VM fills in
+  when it loads the class (the glue's `<class>_descriptor`), so `snakehead::is<T>` and
+  `snakehead::as<T>` know its objects.
+- **Classes with a script `__init__`:** `snakehead::make<T>()` makes the VM's object, and
+  `snakehead::init` runs the script's `__init__`, the C++ path's two phases.
+
+`tests/hosts/poison` stays out of the VM's tests. Its driver keeps a raw pointer past a
+collection, to see the freed cell poisoned. The VM's collector scans the C stack
+conservatively, so that pointer keeps the object alive, and there is no freed cell to see.
+
+`tests/vm_test.py` runs `tests/hosts/counter/tally.py`
 (functions, a header), `tests/vm/hosts/gauge/meter.py` (classes of a header),
 `tests/hosts/attrs/points.py` (classes of a C++ module), `tests/hosts/counter/report.py`,
 `tests/vm/hosts/driven/` (a driver calling the script), `tests/hosts/tasks/` (coroutines run by a
@@ -1448,8 +1493,11 @@ driver resumes and drops, under the collector's steps), `tests/hosts/reflect_gc/
 `tests/hosts/boundary/` (script subclasses of host classes, the host calling their overrides and
 their exceptions crossing it), `tests/hosts/attrs/attrs.py` and `optionals.py` (a runner, a
 module variable, `X | None` and tuples across the boundary, subclasses with host fields) and
-`tests/vm/hosts/gauge/values.py` (host functions and methods as values) as CPython runs them with
-their hosts' Python twins.
+`tests/vm/hosts/gauge/values.py` (host functions and methods as values), and
+`tests/hosts/tree/forest.py` (callbacks, lists, a driver narrowing a host pointer to a script
+class and reading its fields), `tests/hosts/tables/ledger.py` (dicts and sets both ways, kept by
+the host) and `tests/hosts/reentry/reentry.py` (a driver making the script's objects in two
+phases and reading their fields), as CPython runs them with their hosts' Python twins.
 
 ## 10. Open points
 
@@ -1460,9 +1508,9 @@ their hosts' Python twins.
    masked through PRIMASK on other boards.
 4. The Pico build is done (section 9.2) but not run on hardware: the next step is a Pico with
    the Debug Probe's UART, `snakehead repl --device "socat - /dev/ttyACM0,raw,echo=0"`.
-5. The VM's coverage: the whole corpus (section 9.9). Left beyond it: reflection's steps 2 to 4 (as on the C++ path), dicts, sets and
-   callbacks across the host boundary (host functions, classes and their script subclasses,
-   exceptions, drivers, runners and coroutines are done: section 9.13), a few element types and operators the compiler refuses by name. Register
+5. The VM's coverage: the whole corpus (section 9.9). Left beyond it: reflection's steps 2 to 4 (as on the C++ path), and a few element types and
+   operators the compiler refuses by name. The host boundary is done (section 9.13), with copies
+   where the VM's containers have another layout. Register
    types in the image, verified at load (section 4.2): done for the variables' registers
    (section 9.2, "Registers"); the temporaries have no types recorded.
 6. Testing: done for the corpus (section 9.9). The runtime's own GC stress tests under the mini
@@ -1473,7 +1521,10 @@ their hosts' Python twins.
 9. Lists of the fixed-width types (`list[u8]`, `list[i16]`, `list[f32]`): the same scheme as
    section 9.3, with a kind per width; today they are lists of int64 or double. Dicts with typed
    values.
-10. Images run in place from flash (section 3.3): today the loader copies them into RAM.
+10. Images run in place from flash (section 3.3): the code is read where the image is, but the
+    loader copies its tables (lines, handlers, register types) into RAM, and the Pico's firmware
+    only runs the REPL's chunks, which arrive in RAM. A firmware that runs a program linked into
+    flash is next.
 11. Fragmentation of the mini collector's arena by growing list buffers (`churn.py`, section 9.1):
     a separate region for buffers, or compacting them (they have one owner, the list).
     `vm_dynamic_sets` shows it too: at 256 KiB its set tables do not fit (section 9.9).
@@ -1494,3 +1545,15 @@ their hosts' Python twins.
     block, and churn now runs in 124 KiB on QEMU. On the VM, script-class objects are traced by
     their fields' types and its containers by their recorded kinds (stage 4), and churn runs in
     176 KiB instead of 224 KiB.
+12. Build options for where the image lives and how fast it runs (planned): `--image flash|ram`,
+    `--quicken on|off` (only an image in RAM), `--caches on|off`, `--hot-sram on|off` (the
+    dispatch loop and the other hot paths in the RP2040's SRAM, out of the 16 KiB XIP cache's
+    way) and `--threading token|direct`, with presets: `desktop` (RAM, quickened, caches), `mcu`
+    (flash, none of them, the hot paths in SRAM) and `mcu-fast` (the image copied into RAM,
+    quickened). The `CALLM` cache (256 entries, 3 KiB of RAM on the RP2040) becomes one of the
+    caches the option leaves out. Each is to be measured on the board (open point 4).
+13. Dynamic code's calls (section 9.8) enter the dispatch loop again from C++ for each call. On
+    the Pico, whose task stack is 12 KiB, a deep recursion of dynamic code may overflow the C
+    stack before the VM's 64 frames raise `RecursionError`. Calls that push their frame in the
+    running loop, as typed code's do, are planned with the quickening work. Until then, the
+    depth of such calls is to be measured on QEMU.
