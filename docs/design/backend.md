@@ -28,7 +28,7 @@ to be replaced by measurements as the steps are built.
 | the VM design, the JIT design | The register VM is the dynamic side (V1 to V3); its JIT traces the VM's bytecode; the JIT's LIR has an agreed shape (SSA with block arguments, no undefined behaviour, `ref` and `rawptr`, raise edges, `safepoint`, `guard`/`deopt`), its semantics in Rocq, and a pseudo-assembly below it; subset assemblers for x86-64, AArch64 and RISC-V exist in Snakehead (a draft, `snakehead.jit.asm`). Whether a machine-level IR sits below the LIR is open there | MIR is proposed as that machine-level IR, shared by the JIT and the AOT backends, and the native backend reuses the JIT design's assemblers (Q19) |
 | the bare-metal design | M1: 32-bit microcontrollers first with the full runtime, 8-bit AVR later through a profile without the collector; on boards the C++ output is kept, since every board ships a C/C++ toolchain. | Boards are served by the C++ backend; the sample targets here are another thing ("The sample target: AVR") |
 | the owner, 2026-12-20 | WebAssembly written directly, first; a native backend whose worth is not optimisation; a JIT; usable by other compilers; readable, extensible, backends as plugins; one sample of the CPUs LLVM serves badly, AVR (D15); GPUs as the kernel design decided; a C compiler; ~~the runtime stays C++~~ (D13, revised the same day: its core in C and Python, with no libstdc++ outside the C++ backend); one IR stack shared with the VM's JIT (D14); the open questions as proposed, the names to be chosen later after a part of the snakehead fish (Q1) | this note |
-| the owner, 2026-12-20 (the release plan) | Self-hosting before any new backend. 0.3: threads on the shared heap (the collector stops threads at safe points, which also lets a stand-alone program collect), a fuller standard library, Snakehead code shipped as shared libraries; the runtime's C core begins (D13). 0.4: self-hosting; **the OCaml compiler is kept for good as the reference compiler**, with no freeze: language features go into both, optimisations need not, and a differential test compares the two. 0.5: MIR and WebAssembly first, then Cython | "The order of the work" follows it; the C++-free bootstrap (goal 1) stays a goal, which is why the runtime's core is C (D13) |
+| the owner, 2026-12-20 (the release plan) | Self-hosting before any new backend. 0.3: threads on the shared heap (every thread stops at the safe points, its frames traced from the shadow stack that 0.2 brings for collection while compiled code runs), a fuller standard library, Snakehead code shipped as shared libraries; the runtime's C core begins (D13). 0.4: self-hosting; **the OCaml compiler is kept for good as the reference compiler**, with no freeze: language features go into both, optimisations need not, and a differential test compares the two. 0.5: MIR and WebAssembly first, then Cython | "The order of the work" follows it; the C++-free bootstrap (goal 1) stays a goal, which is why the runtime's core is C (D13) |
 
 ## Goals
 
@@ -230,11 +230,11 @@ fn $sum_to(i64 %n) -> i64 fast {
 | **R1** | The core in C behind a C ABI (RC1): what is a template today is type-erased there (a list or dict takes its element's size, hash, equality and trace functions; a generator's step is a function pointer); the C++ backend keeps its templates on top (RC3). The core is built once per target and shipped: `runtime.wasm`, `libsnakehead.a` / `.lib`, and as a shared library | no one: the C compiler (C) or any C compiler builds it |
 | **R2** | Containers, `str` and the rest written in Snakehead (RC2), compiled by every backend; no libstdc++ outside the C++ backend (RC4) | no one |
 
-The collector's contract changes once, in 0.3: threads stop at safe points and their frames are
-found (by a shadow stack or a conservative scan, measured; WebAssembly uses the shadow stack), so
-the C++ stack is no longer guaranteed to go unscanned, and a stand-alone program collects. The
-heap is still scanned precisely, and roots are unchanged. For
-bare metal the runtime's own port layer and split collector are the bare-metal design's and the split collector's work.
+The collector's contract is the one Snakehead 0.2 sets and 0.3 extends to threads: compiled
+frames keep their references in a shadow stack, the collector runs at safe points of generated
+code, and every thread stops at them in 0.3. The collector stays exact (no conservative scan of a
+stack), which every backend here keeps: a backend writes the same shadow frames, or exact stack
+maps where it owns the frame layout (the native backend and the JIT).
 
 ## WebAssembly first (W)
 
