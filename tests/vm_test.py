@@ -9,8 +9,8 @@ escapes) must be CPython's. Then the tethered REPL (`snakehead repl`) is fed tes
 its output compared with tests/vm/repl.expected (--device runs the REPL against another device:
 the QEMU board, for instance). It also checks that the compiler's opcode list is
 runtime/vm/opcodes.def's, in its order, and that its list of natives is runtime/vm/vm.cpp's.
---corpus also runs corpus_test's programs (not its host programs nor a package run as a
-directory) on the VM, each against CPython.
+--corpus also runs corpus_test's programs (not its host programs, which have their own list)
+on the VM, each against CPython.
 
 shvm is built first (runtime/vm/build.py) unless --shvm names one.
 """
@@ -23,7 +23,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from corpus_test import KNOWN_STDOUT, PROGRAMS, SEARCH_PATHS, program_env
+from corpus_test import KNOWN_STDOUT, PROGRAMS, SEARCH_PATHS, needs_python, program_env, python_command
 from oracle import require_oracle
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -84,9 +84,9 @@ HOST_PROGRAMS = [("tests/hosts/counter/tally.py",) * 2, ("tests/vm/hosts/gauge/m
 
 
 def corpus(snakehead: Path, shvm: Path, out: Path) -> int:
-    """The programs of corpus_test (tests/cases, tests/corpus, the module programs and import
-    cycles, the reports, the inferred and the VM's own cases; not the host programs, above, nor
-    a package run as a directory): each must give CPython's stdout and exit status on the VM,
+    """The programs of corpus_test (tests/cases, tests/corpus, the module programs, packages and
+    import cycles, the reports, the inferred and the VM's own cases; not the host programs,
+    above): each must give CPython's stdout and exit status on the VM,
     as it does on the C++ path (a construct the VM does not have must be refused when compiling,
     not run wrong)."""
     # (PYTHONHASHSEED=0: CPython's str hash with the key the VM's hash() uses, as corpus_test's)
@@ -95,7 +95,8 @@ def corpus(snakehead: Path, shvm: Path, out: Path) -> int:
     failures = 0
     for name, py_file, build, args in PROGRAMS:
         src = ROOT / build
-        if "/hosts/" in build or src.is_dir():
+        wanted = needs_python(py_file)
+        if "/hosts/" in build or (wanted is not None and sys.version_info[:2] < wanted):
             continue
         total += 1
         image = out / ("corpus_" + name + ".shbc")
@@ -116,9 +117,9 @@ def corpus(snakehead: Path, shvm: Path, out: Path) -> int:
             vm_out, vm_rc = "", "timeout"
         # (snakehead.build's paths= of a program: on CPython's PYTHONPATH, as corpus_test's)
         py_env = {**run_env, "PYTHONPATH": os.pathsep.join([env["PYTHONPATH"], *(str(ROOT / d) for d in SEARCH_PATHS.get(name, []))])}
-        py_path = ROOT / py_file
-        py = subprocess.run([sys.executable, py_path.name, *args], capture_output=True, text=True, cwd=py_path.parent,
-                            env=py_env, timeout=300)
+        # (a package: compiled as its directory, which CPython runs as `python -m package`)
+        cmd, cwd, _ = python_command(py_file)
+        py = subprocess.run([*cmd, *args], capture_output=True, text=True, cwd=cwd, env=py_env, timeout=300)
         pinned = KNOWN_STDOUT.get(name)
         if (vm_out == py.stdout or (pinned is not None and (vm_out, py.stdout) == pinned)) and vm_rc == py.returncode:
             same += 1
