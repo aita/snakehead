@@ -124,4 +124,9 @@ OP(DYN)      /* W op | (name << 8): R[A] = the dynamic operation op (snakehead::
                 R[B], ..., R[B+C-1]; name: K[name - 1] (an attribute's, a format spec), 0: none */
 OP(DYNTO)    /* W type: R[A] = the Any R[B] as a value of that type (a float takes an int, an
                 Optional None), or TypeError */
+/* tuples and lists in order */
+OP(ORD)      /* W type: R[A] = -1, 0 or 1: R[B] against R[C], both of that type (a tuple, a list,
+                a tuple[T, ...], or their items: an int, a float, a bool, a str), as CPython orders them */
+OP(LFIND)    /* W type | mode << 30: R[B] in the list R[C], compared by the type's ==: mode 0 R[A] = its
+                index (ValueError where none), 1 = how many, 2 the first removed (ValueError where none) */
 OP(HALT)
