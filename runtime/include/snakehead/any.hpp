@@ -77,6 +77,17 @@ public:
         return a;
     }
 
+    // A type object (type[C], a class named as a value): its descriptor, a static one that the
+    // collector never sees (the box's tag is type_type)
+    static inline Any of_type(const Descriptor* d)
+    {
+        Any a;
+        a.type_ = &type_type;
+        a.d_ = d;
+        return a;
+    }
+    inline const Descriptor* type_value() const { return d_; }
+
     inline Int int_value() const { return i_; }
     inline double float_value() const { return f_; }
     inline bool bool_value() const { return b_; }
@@ -85,7 +96,7 @@ private:
     inline bool holds_object() const
     {
         const Kind k = kind();
-        return k != Kind::None && k != Kind::Int && k != Kind::Bool && k != Kind::Float;
+        return k != Kind::None && k != Kind::Int && k != Kind::Bool && k != Kind::Float && k != Kind::Type;
     }
 
     const Descriptor* type_ = nullptr;
@@ -94,6 +105,7 @@ private:
         double f_;
         bool b_;
         Object* p_;
+        const Descriptor* d_;
     };
 };
 
@@ -107,6 +119,8 @@ inline Any box(NoneType) { return Any(); }
 inline Any box(const Any& a) { return a; }
 inline Any box(const str& s) { return Any::of_object(&StrObject::descriptor, s.object()); }
 inline Any box(const list<Any>& xs) { return Any::of_object(&ListObject<Any>::descriptor, xs.object()); }
+// a type object (snakehead::Any::of_type)
+inline Any box(const Descriptor* d) { return d == nullptr ? Any() : Any::of_type(d); }
 inline Any box(const dict<str, Any>& d) { return Any::of_object(&DictObject<str, Any>::descriptor, d.object()); }
 // An object of a class (None for a null pointer): its own type, a subclass's where it is one.
 inline Any box(const Object* o)
@@ -136,7 +150,12 @@ inline Any box(const std::pair<A, B>& p)
 }
 
 // x is obj: the box holds that very object (or both are None).
-inline bool any_is(const Any& a, const Any& b) { return a.type() == b.type() && a.object() == b.object() && (a.is_none() || a.object() != nullptr); }
+inline bool any_is(const Any& a, const Any& b)
+{
+    if (a.kind() == Kind::Type || b.kind() == Kind::Type)   // type objects: the same class
+        return a.kind() == b.kind() && a.type_value() == b.type_value();
+    return a.type() == b.type() && a.object() == b.object() && (a.is_none() || a.object() != nullptr);
+}
 
 // -- isinstance --------------------------------------------------------------------------
 

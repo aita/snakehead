@@ -77,6 +77,7 @@ Word box_as(Word v, const Image* im, std::uint32_t t)
         }
         return wp(o);
     }
+    case T_TYPE: return box_type(tdesc_of(v));
     case T_LIST:   // a typed list in a typed tuple: a list[Any] of its elements, a copy (boxlist)
         return v.p != nullptr && v.p->type != &ListObject<Word>::gc_type ? wp(any_list_of(v.p)) : v;
     default: return v;
@@ -381,6 +382,10 @@ bool hash_of(Word w, std::int64_t* out, const char** bad)
     Object* o = w.p;
     if (o->type == &StrObject::gc_type) {
         *out = snakehead::hash_str(as_str(w)).value();   // (CPython's, PYTHONHASHSEED=0)
+        return true;
+    }
+    if (is_typebox(o)) {   // a type object: by its class
+        *out = static_cast<std::int64_t>(reinterpret_cast<std::uintptr_t>(fields_of(o)[0].p) >> 4);
         return true;
     }
     if (const EnumBox* e = enum_box(w)) {   // Enum.__hash__: its name's; an IntEnum's or a StrEnum's value's
@@ -1450,7 +1455,7 @@ Word dyn_binary(DOp op, Word a, Word b)
 bool dyn_compare(DOp op, Word a, Word b)
 {
     if (op == DOp::Is || op == DOp::IsNot)
-        return (a.u == b.u) == (op == DOp::Is);
+        return (a.u == b.u || same_typebox(a, b)) == (op == DOp::Is);
     snakehead::Any x = to_any(a), y = to_any(b);
     bool r = false;
     if (snakehead::dyn::compare(op, x, y, r))
@@ -1784,8 +1789,25 @@ bool is_property(const VClass* c, std::string_view name)
 
 // v.name where it exists (getattr with a default, hasattr): an object's field, method or class
 // attribute, or a method of a str, list or dict
+// a type object's attribute (T.__name__ of a type in an Any)
+bool type_getattr(Word v, std::string_view name, Word* out)
+{
+    const Descriptor* d = reinterpret_cast<const Descriptor*>(fields_of(v.p)[0].p);
+    if (name == "__name__" || name == "__qualname__") {
+        *out = of_str(snakehead::type_attr_name(d));
+        return true;
+    }
+    if (name == "__module__") {
+        *out = of_str(snakehead::type_attr_module(d));
+        return true;
+    }
+    return false;
+}
+
 bool try_getattr(Word v, std::string_view name, Word* out)
 {
+    if (is_typebox(v))
+        return type_getattr(v, name, out);
     if (const VClass* c = script_class(v)) {
         const int i = field_of(c, name);
         if (i >= 0) {
@@ -1824,6 +1846,13 @@ bool try_getattr(Word v, std::string_view name, Word* out)
 
 Word dyn_getattr(Word v, std::string_view name)
 {
+    if (is_typebox(v)) {
+        Word w;
+        if (type_getattr(v, name, &w))
+            return w;
+        throw_text<AttributeError>("type object '" + std::string(snakehead::type_attr_name(reinterpret_cast<const Descriptor*>(fields_of(v.p)[0].p)).view())
+                                   + "' has no attribute '" + std::string(name) + "'");
+    }
     if (const VClass* c = script_class(v)) {
         const int i = field_of(c, name);
         if (i >= 0)
@@ -3065,6 +3094,24 @@ Word dyn_exec(DOp op, std::string_view name, Word* x, std::uint32_t n)
             }
         if (any_kind(x[0]) == A_OBJ && x[0].p->type == &fn_class_gctype())
             return dyn_call_value(x[0], x + 1, n - 1, kws);
+        // a type object: its class made with the arguments, as CPython makes it
+        if (is_typebox(x[0])) {
+            const Descriptor* d = reinterpret_cast<const Descriptor*>(fields_of(x[0].p)[0].p);
+            VClass* vc = nullptr;
+            for (auto& [n_, c] : linker.classes)
+                if (c->descp == d)
+                    vc = c;
+            if (vc == nullptr)
+                throw_text<TypeError>("calling the type object " + snakehead::type_repr(d).text() + " is not supported yet");
+            Word obj = wp(new_object(vc));
+            if (const Func* init = find_method(vc, "__init__")) {
+                x[0] = obj;   // self, in the argument window (a compaction updates it there)
+                dyn_call(init, x, n, 1, kws);
+                obj = x[0];
+            } else if (n > 1)
+                throw_text<TypeError>(std::string(vc->name) + "() takes no arguments");
+            return obj;
+        }
         // an object of a class with __call__: that method, the object as self
         if (const VClass* c = script_class(x[0]); c != nullptr)
             if (const Func* f = find_method(c, "__call__"))

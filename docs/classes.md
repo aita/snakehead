@@ -567,7 +567,8 @@ beyond float32's range `OverflowError: 1e+300 does not fit in f32` (row 21).
 
 **`snakehead.reflect`** (`cpython-compat/snakehead/reflect.py` under CPython, `Reflect_types` and the runtime
 compiled): `fields(x)` of a class or an object lists `reflect.FieldInfo`s (`name`, `kind`, a
-`reflect.Kind`, `optional`, `metadata`; `cls` is a type value, step 2); `get(o, name, T)`,
+`reflect.Kind`, `optional`, `metadata`, and `cls`: the field's class or Enum as a type value,
+or None for a field of another type, as CPython's side gives it); `get(o, name, T)`,
 `get_optional(o, name, T)` read an annotated field as `T` (int, float, bool, str, a class, an
 Enum, a fixed-width type: a `type[T]` form; an int field read as a float converts); `set(o,
 name, v)` converts (an int into a float field, a float into `f32` by rounding, a range check
@@ -585,6 +586,58 @@ U`) and for a frozen dataclass: `tests/expect` files marked `# expect-cpython:` 
 stops with it at the same line, and `tests/cases/reflect_errors.py` catches them on both sides.
 Where compiled code stops with the fatal error for a raw `getattr` (a field kind not read by
 name yet), `reflect.get` and `reflect.set` raise TypeError, as they do under CPython.
+
+**Type values** (step 2): `type[X]` of a class (not generic, not a Protocol), an Enum, `int`,
+`float`, `bool`, `str` or `Any` is a type object: a `const snakehead::Descriptor*` on the C++ path,
+the descriptor's address in a VM register (`T_TYPE`); in an `Any`, `Any::of_type` (tag
+`type_type`, `Kind::Type`, not traced) and in the VM a small heap "typebox" holding the address. A
+class's name is a value of `type[C]` (`TypeRef`); a `type[C]` takes a subclass's (`assignable`),
+and `type[C] | None` is an optional reference. Calling a `type[C]` value constructs (closed world,
+`Check.type_call`): the value is compared with C and each subclass the program declares, and that
+class's constructor runs with the arguments, held in hidden locals so each is evaluated once; a
+class the call does not know is a TypeError. Type objects compare by descriptor (`is`, `==`),
+print as `<class 'mod.C'>` (in containers too), and give `__name__`, `__qualname__` and
+`__module__`. In dynamic code a class is an `Any` holding its type object: an attribute of it is
+the class's (from the class table), calling it constructs through the table's `make` (C++) or the
+class's `__init__` (VM), and it hashes by its descriptor (a dict key).
+`typing.get_type_hints(C)` of a class of the program walks C's bases from the root down, as
+CPython's update of a dict does (a redeclared name keeps its first place), reading each class
+statement's annotations in its own module: a class, an Enum, `int`, `float`, `bool`, `str` or None
+is that type object; any other annotation a form (`snakehead::type_form`, interned by its text,
+`DescFlags::type_form`) whose repr is CPython 3.14's: `list[int]`, `int | None` (Optional and
+Union too), `typing.Literal['a']`, `typing.ClassVar[int]`, `dataclasses.InitVar[int]`,
+`typing.Any`, `<class 'snakehead.i32'>`; `Annotated[X, ...]` is X. The result is a
+`dict[str, type[Any]]`. Callable and other annotations are rejected for now.
+
+**Methods by name** (step 3, N1): `reflect.method(o, name, R, A1, ..., An)` (0 to 4 parameter
+types; `None` for a return of None) is o's bound method `name` where its signature is exactly
+`(A1, ..., An) -> R` (`equal_ty`: an int parameter is not a float one, no `*args` or keyword-only
+parameters), as a `reflect.MethodN[R, A1, ..., An]`, which the checker types as the function
+type `Callable[[A1, ..., An], R]` (Types.ann_ty), so it is called, stored and passed as any
+function value. `Check.reflect_method` compares the name, held in a hidden local as the object
+is, with each non-dunder member name of o's class and its bases, then with each of its
+subclasses' own (closed world): a method of the signature is `BoundMethod` of the object
+(narrowed to the subclass by `InstanceOf`/`NarrowedAs` for a subclass's own), another signature
+`TypeError: method 'n' of 'C' is not a (A1, ...) -> R`, a field or a property `TypeError: 'n' of 'C'
+is not a method`, any other name, a dunder included, CPython's `AttributeError: 'C' object has no
+attribute 'n'` (C being `type(o).__name__`). `reflect.as_method(getattr(o, name), R, ...)` is
+the same read (its non-method message `reflect.as_method() takes a bound method`, what CPython's
+side can say of the value getattr gave); of a method value it checks the signature when
+compiling. The block's value is declared before its statement (`Cpp_shape.vars_in_expr`,
+`Hidden.is_reflect_value`), as it is set in one branch of the chain. Under CPython
+`snakehead.reflect` checks `inspect.getattr_static` and `typing.get_type_hints` of the function
+and raises the same exceptions.
+
+**Classes by name** (step 4): `reflect.find_type(name, C)` reads "module.Name" ("Name" alone:
+`__main__`'s) as CPython reads the module's attribute: `Check.reflect_find_type` compares the
+name with every global of every module of the program (`pctx.module_globals`, less the built-in
+exceptions each table holds), giving the class where it is C or derives from it, `TypeError:
+'name' is not a class derived from C` for any other global or a dunder name, and None otherwise
+(no such module of the program, or no such name). A program that names `find_type` reaches every
+definition of its modules (`Front.reach`), so that every class is compiled and found. The value
+is a `type[C] | None`; tested `is not None`, it is called to construct, as any `type[C]` value.
+Under CPython the module is looked up in `sys.modules` (the standard library's and snakehead's
+are not the program's: None).
 
 **Properties** (step 2): a script class's read-only `@property`, a getter of `self` alone (not a
 generator, a coroutine, generic, or in a Protocol; `@x.setter` and `@x.deleter` are rejected, and
@@ -653,8 +706,9 @@ classifies annotations the same way.
   fields, `snakehead.reflect`, `dataclasses.fields()`, `Annotated` constants and `vars()`, as above.
   Not yet: an Enum's table (its members' names and values; step 2 with type values), value
   structs read by name.
-- **2 (in part).** `get_list` and `get_dict`; read-only properties of script classes by name.
-  Not yet: type values (`FieldInfo.cls`, `get_type_hints`), which wait for `type[C]` values on
-  the C++ path; id() (another branch).
-- **1c and later.** The CPython side for host classes, properties, methods, construction, build
-  options and registration output for hosts, in SPEC.md 3.6's order.
+- **2 (done).** `get_list` and `get_dict`; read-only properties of script classes by name;
+  type values, `FieldInfo.cls` and `typing.get_type_hints` (above); `id()` (SPEC.md N9).
+- **3 (done).** Methods by name, `reflect.method` and `reflect.as_method` (below).
+- **4 (done).** `reflect.find_type` (below); construction is a call of a `type[C]` value.
+- **1c and later.** The CPython side for host classes, setters, build options and registration
+  output for hosts, in SPEC.md 3.6's order.

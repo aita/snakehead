@@ -119,7 +119,7 @@ f 71 81 19 is_template
 91 25 return pi / 2.0
 f 85 98 23 half
 101 28 def make(s: str) -> "Template":
-108 29 return Template(s)
+107 29 return Template(s)
 f 102 115 28 make
 118 32 def cond(b: bool) -> float:
 124 33 return 1.0 if b else pi

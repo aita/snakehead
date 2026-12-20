@@ -18,6 +18,17 @@ both sides:
 - `tag(f, T)`, `tags(f, T)`: the field's `Annotated[...]` extras of type `T` (exactly: a bool
   is not an int here). Extras and `field(metadata=...)` values are constants (N5).
 - `Kind`: what kind of value a field holds, one member per `snakehead::Kind`.
+- `method(o, name, R, A1, ..., An)`, `as_method(m, R, A1, ..., An)` (step 3, N1): a bound method
+  read by name, as a `MethodN[R, A1, ..., An]` (0 to 4 parameters), whose signature must be
+  exactly that (an int parameter is not a float one): another is `TypeError: method 'n' of 'C' is
+  not a (A1, ...) -> R`, a field, property, static or class method `TypeError: 'n' of 'C' is not a
+  method` (`reflect.as_method() takes a bound method` for what getattr read), a name that is no
+  attribute (or a dunder) CPython's AttributeError.
+- `find_type(name, C)` (step 4): the class named "module.Name" ("Name": the main module's) where
+  it is C or derives from C, or None where the program has no such module or the module no such
+  name; another attribute, or a dunder name, is `TypeError: 'name' is not a class derived from
+  C`. The standard library's modules and snakehead's are not the program's (None). A class found
+  is constructed by calling it, as a `type[C]` value is.
 
 Fields reflection reads by name from step 2 on (a `list[int]`, a union, a value struct...) are
 listed by `fields()`, and `get`/`set` of one raise `TypeError` here as compiled code does.
@@ -31,6 +42,7 @@ from __future__ import annotations
 import dataclasses
 import enum
 import inspect
+import sys
 import types
 import typing
 from collections.abc import Callable, Mapping
@@ -38,9 +50,15 @@ from typing import Any, TypeVar
 
 import snakehead
 
-__all__ = ["Kind", "FieldInfo", "fields", "get", "get_optional", "get_list", "get_dict", "set", "tag", "tags"]
+__all__ = ["Kind", "FieldInfo", "fields", "get", "get_optional", "get_list", "get_dict", "set", "tag", "tags",
+           "Method0", "Method1", "Method2", "Method3", "Method4", "method", "as_method", "find_type"]
 
 T = TypeVar("T")
+R = TypeVar("R", covariant=True)
+A1 = TypeVar("A1", contravariant=True)
+A2 = TypeVar("A2", contravariant=True)
+A3 = TypeVar("A3", contravariant=True)
+A4 = TypeVar("A4", contravariant=True)
 
 
 class Kind(enum.Enum):
@@ -442,3 +460,98 @@ def tag(f: FieldInfo, t: type[T]) -> T | None:
 def tags(f: FieldInfo, t: type[T]) -> list[T]:
     """The field's Annotated extras of type T (exactly)."""
     return [x for x in f._tags if type(x) is t]
+
+
+# -- methods by name (step 3, N1) -----------------------------------------------------------
+
+class Method0(typing.Protocol[R]):
+    """A bound method of no parameters returning R, read by name."""
+    def __call__(self) -> R: ...
+
+
+class Method1(typing.Protocol[R, A1]):
+    """A bound method of one parameter, read by name."""
+    def __call__(self, a1: A1, /) -> R: ...
+
+
+class Method2(typing.Protocol[R, A1, A2]):
+    """A bound method of two parameters, read by name."""
+    def __call__(self, a1: A1, a2: A2, /) -> R: ...
+
+
+class Method3(typing.Protocol[R, A1, A2, A3]):
+    """A bound method of three parameters, read by name."""
+    def __call__(self, a1: A1, a2: A2, a3: A3, /) -> R: ...
+
+
+class Method4(typing.Protocol[R, A1, A2, A3, A4]):
+    """A bound method of four parameters, read by name."""
+    def __call__(self, a1: A1, a2: A2, a3: A3, a4: A4, /) -> R: ...
+
+
+def _none(t: Any) -> Any:
+    return type(None) if t is None else t
+
+
+def _signature_text(r: Any, params: tuple[Any, ...]) -> str:
+    return "(" + ", ".join(_type_text(p) for p in params) + ") -> " + _type_text(r)
+
+
+def _checked(o: object, name: str, f: Any, r: Any, params: tuple[Any, ...]) -> None:
+    """f, the function of o's method [name], has exactly the signature (params) -> r."""
+    sig = inspect.signature(f)
+    ps = list(sig.parameters.values())[1:]
+    hints = typing.get_type_hints(f)
+    same = (len(ps) == len(params)
+            and all(p.kind in (p.POSITIONAL_ONLY, p.POSITIONAL_OR_KEYWORD) and p.name in hints
+                    and hints[p.name] == _none(t) for p, t in zip(ps, params))
+            and "return" in hints and hints["return"] == _none(r))
+    if not same:
+        raise TypeError(f"method '{name}' of '{type(o).__name__}' is not a {_signature_text(r, params)}")
+
+
+def method(o: object, name: str, r: Any, *params: Any) -> Any:
+    """o's bound method [name], of exactly the signature (params) -> r."""
+    if len(params) > 4:
+        raise TypeError("reflect.method() takes at most 4 parameter types (Method0 to Method4)")
+    if _is_dunder(name):
+        raise _absent(o, name)
+    cls = type(o)
+    try:
+        static = inspect.getattr_static(cls, name)
+    except AttributeError:
+        if hasattr(o, name):
+            raise TypeError(f"'{name}' of '{cls.__name__}' is not a method") from None
+        raise _absent(o, name) from None
+    if not inspect.isfunction(static):
+        raise TypeError(f"'{name}' of '{cls.__name__}' is not a method")
+    _checked(o, name, static, r, params)
+    return getattr(o, name)
+
+
+def as_method(m: Any, r: Any, *params: Any) -> Any:
+    """m, a bound method (getattr(o, name)), checked to be of exactly the signature (params) -> r."""
+    if not inspect.ismethod(m) or isinstance(m.__self__, type):   # a field's value, a static or class method
+        raise TypeError("reflect.as_method() takes a bound method")
+    return method(m.__self__, m.__func__.__name__, r, *params)
+
+
+# -- classes by name (step 4) ---------------------------------------------------------------
+
+def find_type(name: str, base: type[T]) -> type[T] | None:
+    """The class [name] ("module.Name", or "Name" of the main module) that is base or derives from it."""
+    mod, _, attr = name.rpartition(".")
+    mod = mod or "__main__"
+    if _is_dunder(attr):
+        raise TypeError(f"'{name}' is not a class derived from {base.__name__}")
+    top = mod.split(".")[0]
+    if top in sys.stdlib_module_names or top in ("builtins", "snakehead"):
+        return None
+    m = sys.modules.get(mod)
+    if m is None or not hasattr(m, attr):
+        return None
+    t = getattr(m, attr)
+    if not (isinstance(t, type) and issubclass(t, base)):
+        raise TypeError(f"'{name}' is not a class derived from {base.__name__}")
+    found: type[T] = t
+    return found

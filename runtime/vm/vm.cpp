@@ -2128,6 +2128,7 @@ const NativeEntry native_table[] = {
         (void)snakehead::exception_code(e);
         *r = raised() ? wp(nullptr) : from_any(exception_value(e)); NE},
     {"exc.value", NV(x) *r = from_any(exception_value(static_cast<BaseException*>(a[0].p))); NE},
+    {"type.form", NV(x) *r = wp(snakehead::type_form(as_str(a[0]))); NE},
     {"exc.cause", NV(x) *r = wp(static_cast<BaseException*>(a[0].p)->cause); NE},
     {"exc.context", NV(x) *r = wp(static_cast<BaseException*>(a[0].p)->context); NE},
     {"exc.suppress_context", NV(x) *r = wi(static_cast<BaseException*>(a[0].p)->suppress_context ? 1 : 0); NE},
@@ -2729,6 +2730,30 @@ void init_intbox_class()
 
 inline bool is_intbox(Word w) { return anyw::is_ref(w) && w.p->type == &intbox_class.gctype; }
 
+// a type object in an Any (a T_TYPE word boxed): one field, the descriptor's address, which the
+// collector does not follow (a descriptor is static, or the image's)
+VClass typebox_class;
+
+void init_typebox_class()
+{
+    if (typebox_class.gctype.trace != nullptr)
+        return;
+    typebox_class.name = "type";
+    typebox_class.module = "builtins";
+    typebox_class.field_offset = align8(sizeof(VObj));
+    typebox_class.gctype.trace = [](snakehead::gc::Object*, Tracer&) noexcept {};
+    typebox_class.gctype.extension = &snakehead::type_type;
+}
+
+inline bool is_typebox(Word w) { return anyw::is_ref(w) && w.p->type == &typebox_class.gctype; }
+inline bool is_typebox(const Object* o) { return o != nullptr && o->type == &typebox_class.gctype; }
+Word box_type(const Descriptor* d);
+// two type objects in Anys: the same class (`is` of two boxes)
+inline bool same_typebox(Word x, Word y)
+{
+    return is_typebox(x) && is_typebox(y) && fields_of(x.p)[0].p == fields_of(y.p)[0].p;
+}
+
 enum AnyKind : std::uint8_t { A_NONE, A_BOOL, A_INT, A_FLOAT, A_OBJ };
 
 inline AnyKind any_kind(Word w)
@@ -2763,6 +2788,18 @@ inline Word box_int(Int x)
     std::memcpy(p, &t, sizeof t);
     static_cast<VObj*>(p)->nfields = 1;
     fields_of(static_cast<Object*>(p))[0] = wI(x);
+    return wp(static_cast<Object*>(p));
+}
+Word box_type(const Descriptor* d)
+{
+    if (d == nullptr)
+        return wp(nullptr);
+    init_typebox_class();
+    void* p = snakehead::allocate(typebox_class.field_offset + sizeof(Word));
+    const snakehead::gc::Type* t = &typebox_class.gctype;
+    std::memcpy(p, &t, sizeof t);
+    static_cast<VObj*>(p)->nfields = 1;
+    fields_of(static_cast<Object*>(p))[0] = wp(const_cast<Descriptor*>(d));
     return wp(static_cast<Object*>(p));
 }
 inline Word box_int(std::int64_t v) { return box_int(Int(v)); }
@@ -2980,7 +3017,10 @@ snakehead::Any to_any(Word w)
     case A_BOOL: return snakehead::Any::of_bool(w.u == anyw::true_);
     case A_INT: return snakehead::Any::of_int(any_Int(w));
     case A_FLOAT: return snakehead::Any::of_float(any_float(w));
-    case A_OBJ: return snakehead::Any::of_object(descriptor_of(w.p), w.p);
+    case A_OBJ:
+        if (is_typebox(w.p))
+            return snakehead::Any::of_type(reinterpret_cast<const Descriptor*>(fields_of(w.p)[0].p));
+        return snakehead::Any::of_object(descriptor_of(w.p), w.p);
     }
     return snakehead::Any();
 }
@@ -2992,6 +3032,7 @@ Word from_any(const snakehead::Any& a)
     case Kind::Bool: return box_bool(a.bool_value());
     case Kind::Int: return box_int(a.int_value());
     case Kind::Float: return box_float(a.float_value());
+    case Kind::Type: return box_type(a.type_value());
     default: return wp(a.object());
     }
 }
@@ -3043,6 +3084,8 @@ std::string any_text(Word w, bool as_str_)
     Object* o = w.p;
     if (o->type == &StrObject::gc_type)
         return as_str_ ? as_str_text(w) : repr(as_str(w)).text();
+    if (is_typebox(o))
+        return snakehead::type_repr(reinterpret_cast<const Descriptor*>(fields_of(o)[0].p)).text();
     if (const EnumBox* e = enum_box(w))
         return text_of(wI(e->pos), e->im, e->t, as_str_);
     if (o->type == &BytesObject::gc_type)
@@ -4467,7 +4510,19 @@ void reflect_fields(Word* a, Word* r)
             w[1] = wi(f.index < c->field_rkind.size() ? c->field_rkind[f.index] : 15);
             w[2] = wi(f.index < c->field_optional.size() ? c->field_optional[f.index] & 1 : 0);
             w[3] = mdw;
-            w[4] = wi(static_cast<std::int64_t>(reinterpret_cast<std::intptr_t>(&f)));
+            // cls: the class of a Class, Value or Enum field (a type object), else None
+            w[4] = wp(nullptr);
+            if (f.index < c->field_types.size()) {
+                std::uint32_t t = c->field_types[f.index];
+                while (c->image->types[t].tag == T_OPT)
+                    t = c->image->types[t].a;
+                const TypeDesc& td = c->image->types[t];
+                if (td.tag == T_CLASS)
+                    w[4] = wp(const_cast<Descriptor*>(c->image->classrefs[td.a].desc));
+                else if (td.tag == T_ENUM)
+                    w[4] = wp(const_cast<Descriptor*>(enum_type_desc(c->image, t, of_str(str(c->module)))));
+            }
+            w[5] = wi(static_cast<std::int64_t>(reinterpret_cast<std::intptr_t>(&f)));
         } else {
             w[1] = wi((f.opts & 1) != 0 ? 1 : 0);
             w[2] = wi((f.opts & 2) != 0 ? 1 : 0);
@@ -5045,7 +5100,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
             }
             break;
         }
-        case IS: L_IS: R[a] = wi(R[opB(ins)].u == R[opC(ins)].u); break;
+        case IS: L_IS: R[a] = wi(R[opB(ins)].u == R[opC(ins)].u || same_typebox(R[opB(ins)], R[opC(ins)])); break;
         case NOT: L_NOT: R[a] = wi(R[opB(ins)].i == 0); break;
         case JMP: L_JMP: ip += opsBx(ins); break;
         case JFEQI: L_JFEQI: { const std::int32_t off = static_cast<std::int32_t>(*ip++); if (!(iv(R[a]) == iv(R[opB(ins)]))) ip += off; break; }

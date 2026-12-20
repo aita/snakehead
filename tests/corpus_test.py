@@ -182,6 +182,8 @@ PROGRAMS += [
     ("reservednames", "tests/modules/reservednames/reservednames.py", "tests/modules/reservednames/reservednames.py", []),
     # class hierarchies across modules: downcasts, type(x), hasattr/getattr/setattr
     ("kinds", "tests/modules/kinds/kinds.py", "tests/modules/kinds/kinds.py", []),
+    # reflect.find_type of another module's classes, their methods by name, get_type_hints across modules
+    ("finder", "tests/modules/finder/finder.py", "tests/modules/finder/finder.py", []),
     # super().__init__ of another module's base class skipped (item 6)
     ("skipped", "tests/modules/skipped/skipped.py", "tests/modules/skipped/skipped.py", []),
     # recursion across modules through an override, mutual and self recursion (Callgraph)

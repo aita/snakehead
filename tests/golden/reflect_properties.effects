@@ -1,0 +1,10 @@
+Rect.area: noraise; noalloc
+Rect.broken: may raise AttributeError; noalloc
+Rect.bad: may raise ValueError; noalloc
+Rect.nums: noraise; may allocate: line 30 allocates a list
+Square.__init__: noraise; noalloc
+Square.area: noraise; noalloc
+show: may raise TypeError, OverflowError, AttributeError; may allocate: line 44 reflects on an object by name, which may allocate
+write: may raise TypeError, OverflowError; may allocate: line 73 reflects on an object by name, which may allocate
+$init: may raise TypeError, OverflowError, AttributeError; may allocate: line 65 allocates a Rect object (it escapes: stored in a literal at line 65)
+$start: may raise TypeError, OverflowError, AttributeError; may allocate: line 65 calls $init, which allocates a Rect object (it escapes: stored in a literal at line 65) (line 65)

@@ -301,6 +301,9 @@ str repr(const str& s);
 str type_attr_name(const Descriptor* d);
 str type_attr_module(const Descriptor* d);
 str type_repr(const Descriptor* d);
+// A type form that is no class (list[int], int | None), as typing.get_type_hints gives it: a
+// descriptor of the text, made once per text and kept for the program's run (DescFlags::type_form)
+const Descriptor* type_form(const str& text);
 
 // A failed assert with a message: AssertionError(message), the text as the str holds it (a NUL
 // is kept), raised (pending); the assert's statement tests after it. (With no message the compiler
@@ -605,6 +608,8 @@ inline std::string to_text(std::uint32_t v) { return to_text(static_cast<std::in
 std::string to_text(const char* s);
 inline std::string to_text(const std::string& s) { return s; }   // fixed() pieces
 inline std::string to_text(std::nullptr_t) { return "None"; }      // print(None)
+// a type object (an element of a list[type[C]], a value of get_type_hints()): <class 'mod.C'>
+inline std::string to_text(const Descriptor* d) { return d ? type_repr(d).text() : "None"; }
 
 // an object, or None (a `T | None` is a pointer that may be null)
 template <class T>

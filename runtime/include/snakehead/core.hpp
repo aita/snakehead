@@ -108,6 +108,9 @@ struct DescFlags {
     static constexpr std::uint16_t dyn_function = 1 << 3;
     // an iterator of dynamic code (snakehead::dyn::DynIterator, dynamic.hpp)
     static constexpr std::uint16_t dyn_iterator = 1 << 4;
+    // a type form that is no class (list[int], int | None, typing.ClassVar[int]): typing's
+    // get_type_hints gives it; its name is its repr as CPython prints it
+    static constexpr std::uint16_t type_form = 1 << 5;
 };
 
 // Every heap object derives from Object: the collector's header (its type: snakehead::gc::Object), in
@@ -1267,6 +1270,8 @@ SNAKEHEAD_INLINE T* as(U* o)
 // The built-in types that are not heap classes of their own (type(3), type(None)...): their
 // descriptors, for type(x) and its names. Never the type of an object.
 extern const Descriptor none_type, int_type, float_type, bool_type, list_type, dict_type, set_type, tuple_type;
+// type(C) of a class C: the tag of a type object boxed as an Any (Any::of_type)
+extern const Descriptor type_type;
 
 SNAKEHEAD_INLINE const Descriptor* type_of(const Object* o) { return o != nullptr ? descriptor_of(o) : &none_type; }
 inline const char* type_name(const Object* o) { return type_short_name(type_of(o)); }

@@ -203,6 +203,12 @@ bool binary(Op op, const Any& a, const Any& b, Any& out)
 
 bool compare(Op op, const Any& a, const Any& b, bool& out)
 {
+    if ((a.kind() == Kind::Type || b.kind() == Kind::Type) && (op == Op::Eq || op == Op::Ne)) {
+        // type objects: the same class (a class has no metaclass here: == is `is`)
+        const bool same = a.kind() == b.kind() && a.type_value() == b.type_value();
+        out = (op == Op::Eq) == same;
+        return true;
+    }
     if (is_num(a) && is_num(b)) {
         out = from_cmp(op, num_cmp(a, b));
         return true;
@@ -1006,6 +1012,25 @@ bool compare_dunder_call(Op op, const Any& a, const Any& b, bool& out)
 // v) or a class attribute
 bool object_getattr(const Any& v, std::string_view name, Any& out)
 {
+    if (v.kind() == Kind::Type) {   // a type object: its name, its module, a class attribute
+        const Descriptor* d = v.type_value();
+        if (name == "__name__" || name == "__qualname__") {
+            out = of_str(type_attr_name(d));
+            return true;
+        }
+        if (name == "__module__") {
+            out = of_str(type_attr_module(d));
+            return true;
+        }
+        for (; d != nullptr; d = d->base)
+            if (const ClassTable* t = table_of(d))
+                for (std::uint16_t i = 0; i < t->nattrs; i++)
+                    if (name == t->attrs[i].name && t->attrs[i].set != &property_set) {
+                        out = t->attrs[i].get(nullptr);
+                        return true;
+                    }
+        return false;
+    }
     if (!has_table(v))
         return false;
     if (const Field* f = find_field(v, name)) {
@@ -1062,6 +1087,7 @@ bool hash_of(const Any& a, std::int64_t* out, const char** bad)
     case Kind::Int: *out = hash_int(a.int_value()).value(); return true;
     case Kind::Float: *out = float_hash(a.float_value()); return true;
     case Kind::Str: *out = hash_fix(static_cast<std::int64_t>(hash_key(str_of(a)) & 0x7fffffffffffffffull)); return true;
+    case Kind::Type: *out = hash_fix(static_cast<std::int64_t>(reinterpret_cast<std::uintptr_t>(a.type_value()) >> 4)); return true;
     default: break;
     }
     if (is_tuple(a)) {
@@ -1773,6 +1799,10 @@ void repr_into(std::string& out, const Any& a, int depth)
         out += "...";
         return;
     }
+    if (a.kind() == Kind::Type) {
+        out += snakehead::type_repr(a.type_value()).view();
+        return;
+    }
     if (is_list(a)) {
         out += '[';
         items_into(out, list_of(a), depth);
@@ -2347,6 +2377,15 @@ Any set_method(const Any& self, std::string_view name, const Any* args, std::siz
 // f(args...) of a value: a bound method, an object whose class has __call__
 Any call_spec(const Any& f, const Spec& s, const Any* args)
 {
+    if (f.kind() == Kind::Type) {   // a class: an object of it made with the arguments
+        const ClassTable* t = table_of(f.type_value());
+        const std::string shown = type_attr_name(f.type_value()).text();
+        if (t == nullptr || t->make == nullptr)
+            not_yet("making a '" + shown + "' from its type object");
+        Any bound[max_params];
+        bind_args(shown, t->init_params, t->ninit, 1, args, s.npos, s.kw, s.nkw, bound);
+        return t->make(bound);
+    }
     if (is_func(f))
         return call_function(func_obj(f), args, s.npos, s.kw, s.nkw);
     if (is_bound(f)) {
@@ -2491,12 +2530,17 @@ Any builtin(std::string_view spec, const Any* x, std::size_t n)
             }
             return name == "hasattr" ? Any::of_bool(true) : out;
         }
-        if (!has_table(x[0]))
+        const bool type_object = x[0].kind() == Kind::Type;   // object_getattr knows a class's attributes
+        if (!has_table(x[0]) && !type_object)
             not_yet(std::string(name) + "() of a '" + type_name(x[0]) + "'");
         if (name == "hasattr")
             return Any::of_bool(false);
         if (npos == 3)
             return x[2];
+        if (type_object)
+            fault_built(FaultKind::AttributeError, [&] {
+                return "type object '" + std::string(type_attr_name(x[0].type_value()).view()) + "' has no attribute '" + std::string(attr) + "'";
+            });
         attribute_error(x[0], attr);
     }
     if (name == "setattr") {
@@ -3017,6 +3061,10 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
     case Op::GetAttr:
         if (object_getattr(x[0], name, r))
             return r;
+        if (x[0].kind() == Kind::Type)
+            fault_built(FaultKind::AttributeError, [&] {
+                return "type object '" + std::string(type_attr_name(x[0].type_value()).view()) + "' has no attribute '" + std::string(name) + "'";
+            });
         if (has_table(x[0]) || known(x[0]) || is_seq(x[0]) || is_dict(x[0]) || is_set(x[0]))
             attribute_error(x[0], name);
         not_yet(std::string("an attribute of a '") + type_name(x[0]) + "'");
