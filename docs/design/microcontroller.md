@@ -1236,7 +1236,16 @@ by position (a change of its size the RuntimeError). Where a function takes an i
 keys or items view and the set operators compare and combine it as a set, a values view
 equal only to itself.
 
-The VM corpus is 286 programs of 313, all as CPython.
+An enum's member held as an Any (a set of members, a union with an enum, a dict of dynamic
+code's values) is an object of its type and position, made where it is boxed: equal to a
+member of its type at its position (an IntEnum's or a StrEnum's also to its value), hashed as
+CPython's (Enum.__hash__ is its name's; an IntEnum's or a StrEnum's its value's) and shown as
+the member; unboxing it checks its type. A tuple in a union is boxed as a tuple of Anys and
+read out as a typed copy (DYNTO's rules). SystemExit.code, random.seed()/random(),
+third_party_notices(), a NamedTuple's fields as a tuple and its hash come from the shared
+runtime.
+
+The VM corpus is 295 programs of 313, all as CPython.
 
 ## 10. Open points
 
