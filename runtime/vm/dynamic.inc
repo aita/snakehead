@@ -59,6 +59,7 @@ Word box_as(Word v, const Image* im, std::uint32_t t)
     case T_INT: return box_int(iv(v));
     case T_FLOAT: return box_float(v.f);
     case T_BOOL: return box_bool(v.i != 0);
+    case T_ENUM: return (d.b & 32) != 0 ? box_int(iv(v)) : v;   // (a Flag's value, as the C++ path's int)
     case T_OPT: return v.p == nullptr ? v : box_as(v, im, d.a);
     case T_TUPLE: {   // a typed tuple: a tuple of Anys, field by field
         const std::uint32_t n = static_cast<std::uint32_t>(d.items.size());
@@ -354,13 +355,17 @@ bool hash_of(Word w, std::int64_t* out, const char** bad)
         *out = hash_fix(static_cast<std::int64_t>(snakehead::hash_key(as_str(w)) & 0x7fffffffffffffffull));
         return true;
     }
-    if (is_tuple_object(o)) {
+    // a dataclass's generated __hash__: its eq fields' (boxed) as a tuple of them hashes
+    const VClass* dc = script_class(w);
+    const bool by_fields = dc != nullptr && dc->dataclass_hash;
+    if (is_tuple_object(o) || by_fields) {
         constexpr std::uint64_t P1 = 11400714785074694791ull, P2 = 14029467366897019727ull, P5 = 2870177450012600261ull;
         std::uint64_t acc = P5;
-        const std::int64_t n = tuple_size(o);
+        const std::int64_t n = by_fields ? static_cast<std::int64_t>(dc->eq_fields.size()) : tuple_size(o);
         for (std::int64_t i = 0; i < n; i++) {
             std::int64_t lane;
-            if (!hash_of(fields_of(o)[i], &lane, bad))
+            const Word item = by_fields ? box_as(field_value(o, dc->eq_fields[i]), dc->image, dc->field_types[dc->eq_fields[i]]) : fields_of(o)[i];
+            if (!hash_of(item, &lane, bad))
                 return false;
             acc += static_cast<std::uint64_t>(lane) * P2;
             acc = (acc << 31) | (acc >> 33);
@@ -385,7 +390,7 @@ bool hash_of(Word w, std::int64_t* out, const char** bad)
             *out = hash_fix(any_kind(r) == A_BOOL ? (r.u == anyw::true_ ? 1 : 0) : any_int(r));
             return true;
         }
-        if (find_method(c, "__eq__") != nullptr) {
+        if (find_method(c, "__eq__") != nullptr || c->dataclass_eq) {   // (a dataclass's eq without its hash)
             *bad = any_type_name(w);
             return false;
         }

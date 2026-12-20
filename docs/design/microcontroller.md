@@ -1174,7 +1174,24 @@ changes the list gets `ValueError: list modified during sort`, and a key that ra
 back as it was. A key's call leaves its exception pending (`call_value_pending`), so the list is
 put back before the exception goes on.
 
-The VM corpus is 240 programs of 313, all as CPython.
+Later in the same stretch: a value dataclass's operator calls its method; a closure's read of
+a local assigned after it was made tests the local's flag (CPython's `NameError`); an
+`__exit__`'s `exc_type.__name__` and `print(exc_type)` read the exception the VM passes as the
+type; `snakehead.narrow()` of a union or of an object to a subclass is `UNBOX`'s check;
+`min()` and `max()` of lists or tuples compare them in order; `str.maketrans()` and
+`str.translate()` are natives over the VM's dicts of int keys; and `t[i]` of a tuple of one item
+type takes an index known when it runs.
+
+A Flag is its value in a register (its bits, where another enum's member is its position), and
+its type in the image is an enum's (`T_ENUM`, flag bit 32, IntFlag bit 64), so that it prints as
+CPython's does (`Perm.R|W`, `<Perm.R|W: 3>`, an IntFlag's `str()` its value). `~`, `len()`,
+iteration, `Flag(value)` (CPython's `ValueError` with the bits it was given and allowed) and
+`.name` are natives over the members' values. A frozen dataclass's generated `__hash__` hashes
+its eq fields as a tuple of them would, so it can be a set's element or a dict's key of dynamic
+code, and a dataclass with a generated `__eq__` and no `__hash__` is unhashable, as in CPython.
+Dynamic code's `==` compares big ints as they are.
+
+The VM corpus is 256 programs of 313, all as CPython.
 
 ## 10. Open points
 

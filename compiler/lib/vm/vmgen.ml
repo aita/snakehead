@@ -123,7 +123,7 @@ let natives_known =
     "str.ljust"; "str.lower"; "str.lstrip"; "str.replace"; "str.rjust"; "str.rstrip"; "str.split";
     "str.startswith"; "str.strip"; "str.title"; "str.upper"; "str.zfill"; "sum_f"; "sum_i";
     "type.name"; "hash"; "list.set_slice"; "list.erase_slice"; "time.sleep_any"; "math.vector_norm"; "round_f_digits"; "round_i_digits"; "exc.notes"; "math.erf"; "math.erfc"; "math.fabs"; "math.ldexp"; "math.frexp_mantissa"; "math.frexp_exponent"; "math.modf_fraction"; "math.modf_integer"; "math.isnan"; "math.isinf"; "math.isfinite"; "math.nextafter"; "math.nextafter_steps"; "math.ulp"; "time.perf_counter_ns"; "time.time"; "time.time_ns"; "time.sleep"; "math.atan2"; "math.copysign"; "math.fma"; "time.perf_counter"; "percent_chr"; "exc.add_note"; "id"; "format_str"; "format_bool"; "percent_spec"; "dict.iter_check"; "object.field_set"; "reflect.vars"; "reflect.hasattr"; "reflect.getattr"; "reflect.getattr_or"; "reflect.setattr"; "vm.collect"; "vm.live_bytes"; "exc.setargs"; "exc.with_cause"; "exc.system_exit"; "exc.value";
-    "exc.repr"; "exc.cause"; "exc.context"; "exc.suppress_context"; "exc.enter"; "exc.leave"; "gen.check_sent"; "exc.handling"; "exc.reraise"; "exc.repr_or_none"; "exc.str_or_none"; "exc.args"; "tupleof.get"; "range_last"; "range_count"; "divmod_f"; "pow_mod"; "list.as_floats"; "dict.copy"; "dict.merge"; "dict.update"; "str.split_whitespace"; "str.partition"; "str.rpartition"; "str.startswith_any"; "str.endswith_any"; "min_or_i"; "max_or_i"; "min_or_f"; "max_or_f"; "min_or_s"; "max_or_s"; "sys.argv";
+    "exc.repr"; "exc.cause"; "exc.context"; "exc.suppress_context"; "exc.enter"; "exc.leave"; "gen.check_sent"; "exc.handling"; "exc.reraise"; "exc.repr_or_none"; "exc.str_or_none"; "exc.args"; "tupleof.get"; "range_last"; "range_count"; "divmod_f"; "pow_mod"; "list.as_floats"; "dict.copy"; "flag.name_t"; "flag.members"; "flag.of"; "flag.invert"; "bit_count"; "tuple.at"; "str.maketrans"; "str.maketrans_d"; "str.translate"; "min_or_t"; "max_or_t"; "min2_t"; "max2_t"; "type.repr"; "free_var"; "dict.merge"; "dict.update"; "str.split_whitespace"; "str.partition"; "str.rpartition"; "str.startswith_any"; "str.endswith_any"; "min_or_i"; "max_or_i"; "min_or_f"; "max_or_f"; "min_or_s"; "max_or_s"; "sys.argv";
     "min_s"; "max_s"; "min2_s"; "max2_s"; "str.swapcase"; "str.splitlines"; "math.sqrt"; "format_int"; "format_float";
     "int_base"; "slice3"; "dict.setdefault"; "list.irepeat"; "str.find_at"; "str.rfind_at"; "str.count_at"; "str.startswith_at"; "str.endswith_at"; "str.index_at"; "str.rindex_at"; "str.rfind"; "str.index"; "str.rindex"; "str.removeprefix"; "str.removesuffix";
     "str.expandtabs"; "str.rsplit"; "math.floor"; "math.ceil"; "math.trunc";
@@ -322,10 +322,23 @@ let rec enum_of (t : ty) =
   | TLiteral (b, _) -> enum_of b
   | _ -> None
 
+(* a Flag (an int in registers, its bits): shown by its members' names *)
+let rec flag_of (t : ty) =
+  match t with
+  | TEnum e when Hir.is_flag e -> Some e
+  | TVar n -> (match List.assoc_opt n !tsubst with Some u when u <> t -> flag_of u | _ -> None)
+  | TLiteral (b, _) -> flag_of b
+  | _ -> None
+
 let rec type_index loc (t : ty) : int =
   let raw = t in
   let t = base_ty t in
   let d = match t with
+    | _ when flag_of raw <> None ->
+      let e = Option.get (flag_of raw) in
+      if e.estr <> None || e.erepr <> None then unsupported loc "an enum with its own __str__ or __repr__ in the VM";
+      DEnum (const_index (KStr e.ename), 32 lor (if e.ekind = EIntFlag then 64 else 0),
+             List.map (fun (n, v) -> (const_index (KStr n), const_index (match v with EInt i -> KInt i | EStr s -> KStr s))) e.members)
     | _ when enum_of raw <> None ->
       let e = Option.get (enum_of raw) in
       if e.estr <> None || e.erepr <> None then unsupported loc "an enum with its own __str__ or __repr__ in the VM";
@@ -527,7 +540,6 @@ let reg_of loc fc (v : var) =
   match Hashtbl.find_opt fc.vars v.vid with
   | Some r -> r
   | None ->
-    if v.vforward <> None then unsupported loc "a closure reading %s before it is assigned in the VM" v.vname;
     let r = temp loc fc in
     Hashtbl.replace fc.vars v.vid r;
     r
@@ -904,6 +916,13 @@ and into fc (x : expr) d =
    | InstanceOf (a, c) -> let r = expr fc a in abc fc "ISINST" d r 0; word fc (classref c)
    | Comp (ss, v) -> stmts fc ss; let r = reg_of loc fc v in if r <> d then abc fc "MOV" d r 0
    | Call (callee, args, order) -> call fc loc x.ty callee args order d
+   (* a value dataclass's operator (p + q): its method called, a the receiver *)
+   | Operator (_, _, m, a, b) -> call fc loc x.ty (Method m) [ a; b ] [] d
+   | EnumMember (e, i) when Hir.is_flag e ->
+     (* a Flag's member: its value (its bits), not its position *)
+     (match snd (List.nth e.members i) with
+      | EInt k -> abx fc "LOADK" d (const_index (KInt k))
+      | EStr _ -> unsupported loc "a Flag of str values in the VM")
    | EnumMember (_, i) -> abx fc "LOADI" d (i + 32768)
    | e -> unsupported loc "%s in the VM" (edesc_name e));
   fc.top <- saved
@@ -1282,6 +1301,15 @@ and box_reg fc loc ty r d =
   | TOptional e when kind_of e <> KR -> unsupported loc "a %s boxed as an Any in the VM" (ty_name ty)
   | _ -> abc fc "MOV" d r 0
 
+(* a Flag's members of one bit (Hir.canonical_members), a list of their values *)
+and flag_members fc loc (e : enum_) d =
+  let vs = List.filter_map (fun (_, v) -> match v with EInt k -> Some k | EStr _ -> None) (Hir.canonical_members e) in
+  let n = List.length vs in
+  let base = temps loc fc (max n 1) in
+  List.iteri (fun i k -> abx fc "LOADK" (base + i) (const_index (KInt k))) vs;
+  abc fc "NEWLIST" d base n;
+  word fc 1
+
 (* hash(x): CPython's, of x boxed (an int, float, bool, str, None or a tuple of them) *)
 and hash_of fc loc (x : expr) t d =
   let rec ok t = match base_ty t with
@@ -1407,7 +1435,8 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
   | DynTo t ->
     let r = expr fc (arg 0) in
     abc fc "DYNTO" d r 0; word fc (type_index loc t)
-  | Narrow t when base_ty (arg 0).ty = TAny ->
+  | Narrow t when base_ty (arg 0).ty = TAny || union_ok (arg 0).ty || (match base_ty (arg 0).ty, base_ty t with (TClass _ | TOptional (TClass _)), TClass k -> not (is_protocol k) | _ -> false) ->
+    (* (an Any, a union's Any word, or an object narrowed to a subclass: one check, UNBOX's) *)
     let c, w = any_what t in
     let r = expr fc (arg 0) in
     abc fc "UNBOX" d r (c lor 2); word fc w; word fc 0
@@ -1434,6 +1463,19 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
   | (EnumName | EnumValue) when enum_of (arg 0).ty <> None ->
     ord_elt := Some (arg 0).ty;
     native_call (match b.bk with EnumName -> "enum.name_t" | _ -> "enum.value_t")
+  | EnumAll e when Hir.is_flag e -> flag_members fc loc e d
+  | EnumValue when (match (arg 0).ty with TEnum e -> Hir.is_flag e | _ -> false) -> into fc (arg 0) d   (* (a Flag is its value) *)
+  | EnumOf e when (match e.ekind with EFlag | EIntFlag -> true | _ -> false) ->
+    (* a Flag of a value: the value, when its bits are members' (any of an IntFlag's not negative) *)
+    let mask = List.fold_left (fun acc (_, v) -> match v with EInt k -> Int64.logor acc k | EStr _ -> acc) 0L e.members in
+    let base = temps loc fc 4 in
+    into fc (arg 0) base;
+    abx fc "LOADK" (base + 1) (const_index (KInt mask));
+    abc fc "LOADB" (base + 2) (if e.ekind = EIntFlag then 1 else 0) 0;
+    abx fc "LOADK" (base + 3) (const_index (KStr e.ename));
+    abx fc "CALLN" base 4;
+    word fc (native "flag.of");
+    if base <> d then abc fc "MOV" d base 0
   | (EnumOf e | EnumNamed e | EnumAll e) when enum_of (TEnum e) <> None ->
     ord_elt := Some (TEnum e);
     native_call (match b.bk with EnumOf _ -> "enum.of_t" | EnumNamed _ -> "enum.named_t" | _ -> "enum.all_t")
@@ -1515,7 +1557,7 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
         | CFunc "snakehead::list_min_by" -> "min_by"
         | CFunc "snakehead::list_max_by" -> "max_by"
         | _ -> "list.sort_by") ^ key_suffix)
-  | Runtime when List.exists (fun (a : expr) -> match base_ty a.ty with TFunc _ -> true | _ -> false) args ->
+  | Runtime when b.info.bcall <> CFunc "snakehead::free_var" && List.exists (fun (a : expr) -> match base_ty a.ty with TFunc _ -> true | _ -> false) args ->
     unsupported loc "a built-in taking a function (key=...) in the VM"
   | Runtime -> (
     match b.info.bcall with
@@ -1617,6 +1659,52 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
     | CFunc "snakehead::math::vector_norm" -> native_call "math.vector_norm"
     | CFunc "snakehead::exception_notes" -> native_call "exc.notes"
     | CFunc "snakehead::exception_add_note" -> native_call "exc.add_note"
+    (* ~ of a Flag (its members' bits; an IntFlag's up to its highest bit) and len() of one (its bits) *)
+    | CFunc "enum_invert_" when List.length args = 1 ->
+      let en = match (arg 0).ty with TEnum en -> en | t -> unsupported loc "~ of a %s in the VM" (ty_name t) in
+      let mask = List.fold_left (fun acc (_, v) -> match v with EInt k -> Int64.logor acc k | EStr _ -> acc) 0L en.members in
+      let base = temps loc fc 3 in
+      into fc (arg 0) base;
+      abx fc "LOADK" (base + 1) (const_index (KInt mask));
+      abc fc "LOADB" (base + 2) (if en.ekind = EIntFlag then 1 else 0) 0;
+      abx fc "CALLN" base 3;
+      word fc (native "flag.invert");
+      if base <> d then abc fc "MOV" d base 0
+    | CFunc "enum_bit_count_" -> native_call "bit_count"
+    | CFunc "enum_name_or_none_" -> ord_elt := Some (arg 0).ty; native_call "flag.name_t"
+    | CFunc "enum_value_members_" ->
+      (* the members of one bit a Flag value has, in definition order *)
+      let e = match (arg 0).ty with TEnum e -> e | t -> unsupported loc "the members of a %s in the VM" (ty_name t) in
+      let base = temps loc fc 2 in
+      into fc (arg 0) base;
+      flag_members fc loc e (base + 1);
+      abx fc "CALLN" base 2;
+      word fc (native "flag.members");
+      if base <> d then abc fc "MOV" d base 0
+    | CFunc "snakehead::tuple_index" when List.length args = 2 ->
+      (* t[i] of a tuple of one item type, i known when it runs: its length a third argument *)
+      let k = match base_ty (arg 0).ty with TTuple ts -> List.length ts | _ -> unsupported loc "this tuple's index in the VM" in
+      builtin fc loc ty b (args @ [ { (arg 1) with e = Int (Int64.of_int k); ty = TInt } ]) (full_order 2 order @ [ 2 ]) d
+    | CFunc "snakehead::tuple_index" -> native_call "tuple.at"
+    | CFunc "snakehead::str_maketrans" when base_ty (arg 0).ty = TStr -> native_call "str.maketrans"
+    | CFunc "snakehead::str_maketrans" when List.length args = 1 ->
+      (* maketrans(d): the result's values kept as d's are (its list kind) *)
+      let k = match base_ty (arg 0).ty with TDict (_, v) -> list_kind v | _ -> unsupported loc "maketrans of this in the VM" in
+      builtin fc loc ty b (args @ [ { (arg 0) with e = Int (Int64.of_int k); ty = TInt } ]) [ 0; 1 ] d
+    | CFunc "snakehead::str_maketrans" -> native_call "str.maketrans_d"
+    | CFunc "snakehead::str_translate" when List.length args = 2 ->
+      let vk = match base_ty (arg 1).ty with TDict (_, v) -> (match base_ty v with TInt -> 0 | TStr -> 1 | _ -> 2) | _ -> 2 in
+      builtin fc loc ty b (args @ [ { (arg 0) with e = Int (Int64.of_int vk); ty = TInt } ]) (full_order 2 order @ [ 2 ]) d
+    | CFunc "snakehead::str_translate" -> native_call "str.translate"
+    (* a closure's read of a local assigned after it was made: its flag tested (NameError), then the cell's value *)
+    | CFunc "snakehead::free_var" ->
+      let base = temps loc fc 3 in
+      into fc (arg 1) base;
+      into fc (arg 2) (base + 1);
+      (match List.nth_opt args 3 with Some g -> into fc g (base + 2) | None -> abc fc "LOADB" (base + 2) 0 0);
+      abx fc "CALLN" base 3;
+      word fc (native "free_var");
+      into fc (arg 0) d
     (* e.with_traceback(None): the VM keeps no tracebacks, so e itself (tb's None evaluated too) *)
     | CFunc "snakehead::with_traceback" when (match (arg 1).e with None_ -> true | _ -> false) -> into fc (arg 0) d
     | CFunc "snakehead::with_traceback" -> unsupported loc "with_traceback() of a traceback in the VM"
@@ -1639,16 +1727,19 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
       (* min(a, b, c, ...): its arguments, then folded pairwise, left to right (the first extreme
          wins, as CPython's) *)
       let nm = (if n = "snakehead::min_of" then "min2" else "max2") ^ suffix ty in
-      if String.ends_with ~suffix:"_t" nm || not (List.mem nm natives_known) then unsupported loc "min()/max() of these in the VM";
+      if not (List.mem nm natives_known) then unsupported loc "min()/max() of these in the VM";
+      (* (of lists or tuples: compared in order, by their type, the type index a third argument) *)
+      let typed = String.ends_with ~suffix:"_t" nm in
       let k = List.length args in
       let base = temps loc fc k in
       let arr = Array.of_list args in
       List.iter (fun i -> into fc arr.(i) (base + i)) (full_order k order);
-      let w = temps loc fc 2 in
+      let w = temps loc fc 3 in
       abc fc "MOV" w base 0;
       for i = 1 to k - 1 do
         abc fc "MOV" (w + 1) (base + i) 0;
-        abx fc "CALLN" w 2;
+        if typed then abx fc "LOADI" (w + 2) (type_index loc ty + 32768);
+        abx fc "CALLN" w (if typed then 3 else 2);
         word fc (native nm)
       done;
       if w <> d then abc fc "MOV" d w 0
@@ -1659,6 +1750,11 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
       (match (arg 0).e with
        | TypeOf x -> abx fc "LOADK" d (const_index (KStr (py_name x.ty)))
        | _ -> assert false)
+    | CFunc "snakehead::type_attr_name" when (match (arg 0).e with Local u -> (match base_ty u.vty with TOptional TExcType | TExcType -> true | _ -> false) | _ -> false) ->
+      (* exc_type.__name__ in an __exit__, which the VM passes the exception itself as (with_) *)
+      native_call "type.name"
+    | CFunc "snakehead::type_repr" when (match (arg 0).e with Local u -> (match base_ty u.vty with TOptional TExcType | TExcType -> true | _ -> false) | _ -> false) ->
+      native_call "type.repr"
     | CFunc "snakehead::type_attr_name" when (match (arg 0).e with TypeOf x -> (match base_ty x.ty with TClass _ | TOptional (TClass _) -> true | _ -> false) | _ -> false) ->
       (* type(x).__name__ of an object: its class's name *)
       (match (arg 0).e with
@@ -2252,6 +2348,7 @@ and with_ fc loc m v (enter : meth) (exit_ : meth) body =
             match x.e with
             | Local u when u == p.pvar -> incr all
             | IsNone ({ e = Local u; _ }, _) when u == p.pvar -> incr tested
+            | Call (Builtin { info = { bcall = CFunc ("snakehead::type_attr_name" | "snakehead::type_repr"); _ }; _ }, [ { e = Local u; _ } ], _) when u == p.pvar && i = 0 -> incr tested
             | _ -> ())) (block_exprs exit_.mbody);
         if !all > !tested then
           unsupported exit_.mloc "an __exit__ that reads its %s other than for None in the VM"
@@ -2805,12 +2902,8 @@ let emit_class (c : cls) =
     | None -> false in
   let repr_gen = (match dc with Some x -> (generic_of x).drepr | None -> false) && not (own_method "__repr__") in
   let eq_gen = (match dc with Some x -> (generic_of x).deq | None -> false) && not (own_method "__eq__") in
-  if repr_gen then
-    List.iter (fun (f : field) ->
-        if f.fopts.frepr && not f.fopts.finitvar && (match enum_of f.fty with Some _ -> false | None -> true)
-           && (match base_ty f.fty with TEnum _ -> true | _ -> false) then
-          unsupported c.cloc "a Flag field in a dataclass's repr in the VM")
-      (match dc with Some x -> (generic_of x).dfields | None -> []);
+  (* the generated __hash__ (eq and frozen, or unsafe_hash): its eq fields' as a tuple's *)
+  let hash_gen = eq_gen && (match dc with Some x -> (generic_of x).dhash | None -> false) && not (own_method "__hash__") in
   (* reflection's facts (Semantic.Unset): closed (an absent name is CPython's answer), slots
      (vars() is a TypeError), and vars()'s order where every object has every field *)
   let closed = Semantic.Unset.closed g in
@@ -2820,7 +2913,7 @@ let emit_class (c : cls) =
     let all = List.filter (fun (n, _) -> n.[0] <> '<') fields in
     if List.sort Stdlib.compare names = List.sort Stdlib.compare (List.map fst all) then Some (List.map index_of names) else None in
   Buffer.add_uint8 b ((if repr_gen then 1 else 0) lor (if eq_gen then 2 else 0) lor (if closed then 4 else 0)
-                      lor (if slots c then 8 else 0) lor (if order <> None then 16 else 0));
+                      lor (if slots c then 8 else 0) lor (if order <> None then 16 else 0) lor (if hash_gen then 32 else 0));
   if repr_gen then (let l = gen_fields (fun f -> f.fopts.frepr) in u32 b (List.length l); List.iter (u32 b) l);
   if eq_gen then (let l = gen_fields (fun f -> f.fopts.fcompare) in u32 b (List.length l); List.iter (u32 b) l);
   (match order with Some l -> u32 b (List.length l); List.iter (u32 b) l | None -> ());
