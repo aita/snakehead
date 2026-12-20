@@ -1218,7 +1218,17 @@ them; a job reaches nothing of its caller's, so running it at once is unobservab
 what it prints, which comes in submit order (vm_test runs CPython with a program's `# env:`
 line, as corpus_test does).
 
-The VM corpus is 274 programs of 313, all as CPython.
+bytes and bytearray are the shared runtime's objects, held as Any words (any_text, any_equal and
+hash_of know them): natives over the C++ classes' own methods, so a slice, a codec error or a
+size past CPython's check raises what the C++ path's does; a literal is its hex in the constant
+pool. UnicodeError and its two subclasses are built-in classes whose attributes the runtime's
+accessors read. A for loop or an iter() over a typed dict (or a view of one) walks it by
+position, as CPython's dictiter: a change of its size, or of its keys at the same size, is the
+RuntimeError CPython raises. A dataclass's repr guards against recursion with the shared
+runtime's repr_guard ("..." for an object already being printed, the guard dropped by a fault's
+jump).
+
+The VM corpus is 285 programs of 313, all as CPython.
 
 ## 10. Open points
 

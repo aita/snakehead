@@ -123,7 +123,7 @@ let natives_known =
     "str.find"; "str.isalpha"; "str.isdigit"; "str.islower"; "str.isspace"; "str.isupper"; "str.join";
     "str.ljust"; "str.lower"; "str.lstrip"; "str.replace"; "str.rjust"; "str.rstrip"; "str.split";
     "str.startswith"; "str.strip"; "str.title"; "str.upper"; "str.zfill"; "sum_f"; "sum_i";
-    "type.name"; "hash"; "list.set_slice"; "list.erase_slice"; "time.sleep_any"; "math.vector_norm"; "round_f_digits"; "round_i_digits"; "td.init"; "exec.new"; "job.new"; "job.set"; "job.fail"; "job.result"; "job.done"; "exec.shutdown"; "dict.get_t"; "list.boxed_t"; "td.has"; "td.count"; "td.add"; "td.check"; "td.del"; "exc.notes"; "math.erf"; "math.erfc"; "math.fabs"; "math.ldexp"; "math.frexp_mantissa"; "math.frexp_exponent"; "math.modf_fraction"; "math.modf_integer"; "math.isnan"; "math.isinf"; "math.isfinite"; "math.nextafter"; "math.nextafter_steps"; "math.ulp"; "time.perf_counter_ns"; "time.time"; "time.time_ns"; "time.sleep"; "math.atan2"; "math.copysign"; "math.fma"; "time.perf_counter"; "percent_chr"; "exc.add_note"; "id"; "format_str"; "format_bool"; "percent_spec"; "dict.iter_check"; "object.field_set"; "reflect.vars"; "reflect.hasattr"; "reflect.getattr"; "reflect.getattr_or"; "reflect.setattr"; "vm.collect"; "vm.live_bytes"; "exc.setargs"; "exc.with_cause"; "exc.system_exit"; "exc.value";
+    "type.name"; "hash"; "list.set_slice"; "list.erase_slice"; "time.sleep_any"; "math.vector_norm"; "round_f_digits"; "round_i_digits"; "td.init"; "dict.next_pos"; "dict.item_at"; "ue.encoding"; "ue.reason"; "ue.start"; "ue.end"; "ue.decode_object"; "ue.encode_object"; "bytes.lit"; "bytes.new"; "bytearray.new"; "bytes.of_count"; "bytearray.of_count"; "bytes.of_ints"; "bytearray.of_ints"; "bytes.of_view"; "bytearray.of_view"; "bytes.fromhex"; "bytearray.fromhex"; "encode_utf8"; "encode_ascii"; "encode_latin1"; "encode_named"; "b.len"; "b.get"; "b.set"; "b.eq"; "b.cmp"; "b.add"; "b.mul"; "b.iadd"; "b.imul"; "b.decode_utf8"; "b.decode_ascii"; "b.decode_latin1"; "b.decode_named"; "b.hex"; "b.find"; "b.find_i"; "b.index"; "b.index_i"; "b.count"; "b.count_i"; "b.contains"; "b.contains_i"; "b.startswith"; "b.endswith"; "b.split"; "b.split_whitespace"; "b.join"; "b.replace"; "b.strip"; "b.lstrip"; "b.rstrip"; "b.upper"; "b.lower"; "b.slice"; "b.to_list"; "b.append"; "b.extend"; "b.extend_ints"; "b.pop"; "b.insert"; "b.remove"; "b.clear"; "b.reverse"; "b.copy"; "b.erase_slice"; "b.erase"; "b.set_slice"; "exec.new"; "job.new"; "job.set"; "job.fail"; "job.result"; "job.done"; "exec.shutdown"; "dict.get_t"; "list.boxed_t"; "td.has"; "td.count"; "td.add"; "td.check"; "td.del"; "exc.notes"; "math.erf"; "math.erfc"; "math.fabs"; "math.ldexp"; "math.frexp_mantissa"; "math.frexp_exponent"; "math.modf_fraction"; "math.modf_integer"; "math.isnan"; "math.isinf"; "math.isfinite"; "math.nextafter"; "math.nextafter_steps"; "math.ulp"; "time.perf_counter_ns"; "time.time"; "time.time_ns"; "time.sleep"; "math.atan2"; "math.copysign"; "math.fma"; "time.perf_counter"; "percent_chr"; "exc.add_note"; "id"; "format_str"; "format_bool"; "percent_spec"; "dict.iter_check"; "object.field_set"; "reflect.vars"; "reflect.hasattr"; "reflect.getattr"; "reflect.getattr_or"; "reflect.setattr"; "vm.collect"; "vm.live_bytes"; "exc.setargs"; "exc.with_cause"; "exc.system_exit"; "exc.value";
     "exc.repr"; "exc.cause"; "exc.context"; "exc.suppress_context"; "exc.enter"; "exc.leave"; "gen.check_sent"; "exc.handling"; "exc.reraise"; "exc.repr_or_none"; "exc.str_or_none"; "exc.args"; "tupleof.get"; "range_last"; "range_count"; "divmod_f"; "pow_mod"; "list.as_floats"; "dict.copy"; "flag.contains"; "flag.name_t"; "flag.members"; "flag.of"; "flag.invert"; "bit_count"; "tuple.at"; "str.maketrans"; "str.maketrans_d"; "str.translate"; "min_or_t"; "max_or_t"; "min2_t"; "max2_t"; "type.repr"; "free_var"; "dict.merge"; "dict.update"; "str.split_whitespace"; "str.partition"; "str.rpartition"; "str.startswith_any"; "str.endswith_any"; "min_or_i"; "max_or_i"; "min_or_f"; "max_or_f"; "min_or_s"; "max_or_s"; "sys.argv";
     "min_s"; "max_s"; "min2_s"; "max2_s"; "str.swapcase"; "str.splitlines"; "math.sqrt"; "format_int"; "format_float";
     "int_base"; "slice3"; "dict.setdefault"; "list.irepeat"; "str.find_at"; "str.rfind_at"; "str.count_at"; "str.startswith_at"; "str.endswith_at"; "str.index_at"; "str.rindex_at"; "str.rfind"; "str.index"; "str.rindex"; "str.removeprefix"; "str.removesuffix";
@@ -370,7 +370,8 @@ let rec type_index loc (t : ty) : int =
     | TIter _ | TGen _ -> DGen
     | TFunc _ -> DFn
     | TAny -> DAny
-    | TJob _ | TExecutor -> DAny   (* (an object of dynamic.inc's: a Future, an executor) *)
+    | TJob _ | TExecutor -> DAny
+    | TBytes | TByteArray -> DAny   (* (its object, which an Any word holds as it is: vm.cpp's any_text...) *)   (* (an object of dynamic.inc's: a Future, an executor) *)
     | TUnion _ when union_ok t -> DAny
     | t -> unsupported loc "values of type %s in the VM" (ty_name t) in
   let key = match d with
@@ -738,6 +739,14 @@ and into fc (x : expr) d =
    | Float (f, _) -> abx fc "LOADK" d (const_index (KFloat f))
    | Bool b -> abc fc "LOADB" d (if b then 1 else 0) 0
    | Str s -> abx fc "LOADK" d (const_index (KStr s))
+   | Bytes s ->
+     (* a bytes literal: its bytes as hex digits, a str constant (bytes.lit) *)
+     let hex = String.concat "" (List.init (String.length s) (fun i -> Printf.sprintf "%02x" (Char.code s.[i]))) in
+     let base = temp loc fc in
+     abx fc "LOADK" base (const_index (KStr hex));
+     abx fc "CALLN" base 1;
+     word fc (native "bytes.lit");
+     if base <> d then abc fc "MOV" d base 0
    | None_ -> abc fc "LOADNIL" d 0 0
    | Local v when unbound_check x v <> None -> into fc (Option.get (unbound_check x v)) d
    | Local v when v.vglobal = None && v.boxed -> abc fc "GETF" d (reg_of loc fc v) 0   (* its cell *)
@@ -978,6 +987,11 @@ and arith fc loc ty o (a : expr) (b : expr) d =
   | _ when is_set ty ->
     let name = match o with A.BitOr -> "or" | A.BitAnd -> "and" | A.Sub -> "sub" | A.BitXor -> "xor" | _ -> unsupported loc "this set operator in the VM" in
     into fc (Semantic.Builtin_facts.call (Dyn name) TAny loc [ a; b ]) d
+  | (TBytes | TByteArray), A.Add -> bytes_native fc loc "b.add" [ a; b ] [ 0; 1 ] d
+  | (TBytes | TByteArray), A.Mult ->
+    (* b * n or n * b: each evaluated in turn, the bytes first to the native *)
+    if base_ty a.ty = TInt then bytes_native fc loc "b.mul" [ b; a ] [ 1; 0 ] d
+    else bytes_native fc loc "b.mul" [ a; b ] [ 0; 1 ] d
   | TDict (k, _), A.BitOr when dict_key_ok k ->
     (* d | e: a copy of d, e merged into it *)
     let ra = expr fc a in
@@ -1085,6 +1099,15 @@ and compare fc loc (o : A.cmpop) (a : expr) (b : expr) d =
     | TClass c when o <> A.Eq && o <> A.NotEq && ordered_by_fields c ->
       (* an ordered dataclass's or a NamedTuple's: its compared fields in order (ORD's) *)
       abc fc "ORD" d ra rb; word fc (type_index loc a.ty lor (ord_code o lsl 29))
+    | (TBytes | TByteArray) when o <> A.Eq && o <> A.NotEq ->
+      (* bytes in order (b.cmp's -1, 0 or 1 against 0) *)
+      let base = temps loc fc 2 in
+      abc fc "MOV" base ra 0;
+      abc fc "MOV" (base + 1) rb 0;
+      abx fc "CALLN" base 2;
+      word fc (native "b.cmp");
+      abx fc "LOADI" (base + 1) 32768;
+      abc fc (cmp_suffix o ^ "I") d base (base + 1)
     | (TList _ | TTupleOf _ | TTuple _) when o <> A.Eq && o <> A.NotEq ->
       (* in order item by item, then by length (ORD's -1, 0 or 1 against 0) *)
       abc fc "ORD" d ra rb; word fc (type_index loc a.ty lor (ord_code o lsl 29))
@@ -1134,12 +1157,72 @@ and jump_unless fc (c : expr) =
     at
   | _ -> let r = cond fc c in jump fc "JF" r
 
+(* a for loop's or iter()'s dict walked by position (a typed dict's, not dynamic code's): the
+   dict and what each step gives (0 its key, 1 its value, 2 the pair), for a dict or a view *)
+and dict_walked (e : expr) =
+  let typed (d : expr) = match base_ty d.ty with TDict _ -> not (is_adict d.ty) | _ -> false in
+  let mode_of = function "keys" | "keys_view" -> 0 | "values" | "values_view" -> 1 | _ -> 2 in
+  match e.e with
+  | _ when typed e -> Some (e, 0)
+  | Call (Builtin { bk = DictView view; _ }, [ d ], _) when typed d -> Some (d, mode_of view)
+  | Call (Builtin { bk = Runtime; info = { bcall = CMethod n; _ } }, [ d ], _)
+    when typed d && List.mem n [ "keys"; "values"; "items"; "keys_view"; "values_view"; "items_view" ] -> Some (d, mode_of n)
+  | _ -> None
+
+(* The head of a walk over the dict in register w (w + 1 .. w + 3 its state, set here): the
+   loop's top, the jump out at its end (to patch), and the register of the step's item. The
+   step's end adds 1 to w + 1 and takes 1 from w + 2. *)
+and dict_walk_head fc loc w mode (dty : ty) =
+  abc fc "DLEN" (w + 3) w 0;
+  abx fc "LOADI" (w + 1) 32768;
+  abc fc "MOV" (w + 2) (w + 3) 0;
+  let zero = temp loc fc in
+  abx fc "LOADI" zero 32768;
+  let c = temps loc fc 4 in
+  let top = here fc in
+  for k = 0 to 3 do abc fc "MOV" (c + k) (w + k) 0 done;
+  abx fc "CALLN" c 4;
+  word fc (native "dict.next_pos");
+  abc fc "MOV" (w + 1) c 0;
+  let jf = here fc in
+  abc fc "JFGEI" (w + 1) zero 0;
+  word fc 0;
+  abc fc "MOV" c w 0;
+  abc fc "MOV" (c + 1) (w + 1) 0;
+  abx fc "LOADI" (c + 2) (mode + 32768);
+  (match base_ty dty, mode with
+   | TDict (k, v), 2 -> abx fc "LOADI" (c + 3) (type_index loc (TTuple [ k; v ]) + 32768)
+   | _ -> abx fc "LOADI" (c + 3) 32768);
+  abx fc "CALLN" c 4;
+  word fc (native "dict.item_at");
+  (top, jf, c)
+
+(* a bytes or bytearray native (vm.cpp's "b." ones): the arguments in their order, then a word
+   flagging those omitted (None, bit i for argument i) *)
+and bytes_native fc loc name (args : expr list) order d =
+  if not (List.mem name natives_known) then unsupported loc "the built-in %s in the VM" name;
+  let n = List.length args in
+  let base = temps loc fc (n + 1) in
+  let arr = Array.of_list args in
+  let flags = ref 0 in
+  List.iter (fun i ->
+      match arr.(i).e with
+      | None_ -> flags := !flags lor (1 lsl i); abx fc "LOADI" (base + i) 32768
+      | _ -> into fc arr.(i) (base + i)) (full_order n order);
+  abx fc "LOADI" (base + n) (!flags + 32768);
+  abx fc "CALLN" base (n + 1);
+  word fc (native name);
+  if base <> d then abc fc "MOV" d base 0
+
 and to_str fc (e : expr) d =
   let r = expr fc e in
   if base_ty e.ty = TStr then (if r <> d then abc fc "MOV" d r 0)
   else (abc fc "TOSTR" d r 0; word fc (type_index e.loc e.ty))
 
 and index fc loc (a : expr) (i : expr) d =
+  if (match base_ty a.ty with TBytes | TByteArray -> true | _ -> false) then
+    bytes_native fc loc "b.get" [ a; i ] [ 0; 1 ] d
+  else
   if is_adict a.ty then
     let _, v = adict_kv a.ty in
     into fc (dyn_to loc v (Semantic.Builtin_facts.call (Dyn "getitem") TAny loc [ a; any_box i ])) d
@@ -1361,7 +1444,7 @@ and boxed_elements loc (x : expr) =
 
 (* hash(x): CPython's, of x boxed (an int, float, bool, str, None or a tuple of them) *)
 and hash_of fc loc (x : expr) t d =
-  let rec ok t = match t with TFrozenSet _ -> true | _ -> match base_ty t with
+  let rec ok t = match t with TFrozenSet _ | TBytes -> true | _ -> match base_ty t with
     | TInt | TFloat | TBool | TStr | TNone -> enum_of t = None
     | TTuple ts -> List.for_all ok ts
     | TFixed _ -> true
@@ -1545,6 +1628,7 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
     match base_ty (arg 0).ty with
     | TList _ | TTupleOf _ -> one "LLEN"
     | TStr -> one "STRLEN"
+    | TBytes | TByteArray -> bytes_native fc loc "b.len" [ arg 0 ] [ 0 ] d
     | TDict _ -> one "DLEN"
     | TTuple ts -> abx fc "LOADI" d (List.length ts + 32768)
     | t -> unsupported loc "len() of a %s in the VM" (ty_name t))
@@ -1594,6 +1678,7 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
     go args;
     abc fc "MOV" d t 0
   | DictSet -> let rv = expr fc (arg 2) in let rd = expr fc (arg 0) in let rk = expr fc (arg 1) in abc fc "DSET" rd rk rv
+  | DelItem when base_ty (arg 0).ty = TByteArray -> bytes_native fc loc "b.erase" [ arg 0; arg 1 ] [ 0; 1 ] d
   | DelItem -> (
     let rd = expr fc (arg 0) in
     let rk = expr fc (arg 1) in
@@ -1652,6 +1737,14 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
     | CMethod name -> (
       let recv = (arg 0).ty in
       match (base_ty recv, name) with
+      | (TBytes | TByteArray), n ->
+        (* (a byte given as an int: its own native; extend() of a list of ints) *)
+        let int_part = List.length args > 1 && base_ty (arg 1).ty = TInt in
+        let n = match n with
+          | ("find" | "index" | "count" | "contains") when int_part -> n ^ "_i"
+          | "extend" when (match base_ty (arg 1).ty with TList _ -> true | _ -> false) -> "extend_ints"
+          | n -> n in
+        bytes_native fc loc ("b." ^ n) args order d
       | (TStr | TList _ | TTupleOf _), "slice" when List.length args = 4 ->
         (* xs[lo:hi:step]: an omitted bound (None) flagged *)
         let base = temps loc fc 5 in
@@ -1752,6 +1845,13 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
     | CFunc "snakehead::math::vector_norm" -> native_call "math.vector_norm"
     | CFunc "snakehead::exception_notes" -> native_call "exc.notes"
     | CFunc "snakehead::list_boxed" -> native_call "list.boxed_t"
+    | CFunc n when String.starts_with ~prefix:"snakehead::unicode_error_" n -> native_call ("ue." ^ String.sub n 25 (String.length n - 25))
+    | CFunc "snakehead::bytes" -> native_call "bytes.new"
+    | CFunc "snakehead::bytearray" -> native_call "bytearray.new"
+    | CFunc n when String.starts_with ~prefix:"snakehead::bytes::" n || String.starts_with ~prefix:"snakehead::bytearray::" n ->
+      native_call (String.sub n 11 (String.length n - 11) |> String.split_on_char ':' |> List.filter (( <> ) "") |> String.concat ".")
+    | CFunc (("snakehead::encode_utf8" | "snakehead::encode_ascii" | "snakehead::encode_latin1" | "snakehead::encode_named") as n) ->
+      native_call (String.sub n 11 (String.length n - 11))
     | CFunc "snakehead::frozenset_isdisjoint" ->
       builtin fc loc ty { b with info = { b.info with bcall = CMethod "isdisjoint" } } args order d
     (* a TypedDict's keys (its "<keys>" list) *)
@@ -1878,6 +1978,15 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
     | CFunc "snakehead::py_contains" -> compare fc loc A.In (arg 1) (arg 0) d
     | CFunc ("snakehead::py_index" | "snakehead::py_count" | "snakehead::py_remove" as n) ->
       lfind fc loc (match n with "snakehead::py_index" -> 0 | "snakehead::py_count" -> 1 | _ -> 2) args order d
+    | CFunc "snakehead::iter_view" when dict_walked (arg 0) <> None ->
+      (* a view of a typed dict, made here: the dict walked by position, live as CPython's *)
+      let dct, mode = Option.get (dict_walked (arg 0)) in
+      let t = match base_ty ty with TIter t -> resolve t | t -> t in
+      let link = !request_iter loc ("dictiter" ^ string_of_int mode) [ resolve dct.ty ] [ false ] t in
+      let base = window fc loc [ dct ] [ 0 ] in
+      abc fc "CALL" base 1 0;
+      word fc (funcref link);
+      if base <> d then abc fc "MOV" d base 0
     | CFunc "snakehead::iter_view" ->
       (* a dict view (a list of its keys, values or items) walked *)
       let t = match base_ty ty with TIter t -> resolve t | t -> t in
@@ -1951,6 +2060,12 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
         | _ -> false) args in
     (* (reversed() of a list: its length now, the second argument) *)
     let rev_list = op = "reversed" && (match args with [ a ] -> (match base_ty a.ty with TList _ -> true | _ -> false) | _ -> false) in
+    (* iter() of a typed dict or a view of one: walked by position, as a for loop's *)
+    let walked = if op = "iter" then (match args with [ a ] -> dict_walked a | _ -> None) else None in
+    let op, args, owned = match walked with
+      | Some (dct, mode) -> ("dictiter" ^ string_of_int mode, [ dct ], [ false ])
+      | None -> (op, args, owned) in
+    let order = if walked <> None then [ 0 ] else order in
     let link = !request_iter loc op (List.map (fun (a : expr) -> resolve a.ty) args @ (if rev_list then [ TInt ] else []))
         (owned @ (if rev_list then [ false ] else [])) (match base_ty ty with TIter t -> resolve t | t -> t) in
     let base = if rev_list then (let b = temps loc fc 2 in into fc (arg 0) b; abc fc "LLEN" (b + 1) b 0; b) else window fc loc args order in
@@ -2009,6 +2124,10 @@ and stmt fc (s : stmt) =
    | AugIndex (c, i, op, v) when (match base_ty c.ty with TList (TSet _) | TDict (_, TSet _) -> true | _ -> false) ->
      let elt = match base_ty c.ty with TList t | TDict (_, t) -> t | _ -> assert false in
      set_inplace fc loc op { e = Index (c, i); ty = elt; loc } v
+   | AugLocal (v, ((A.Add | A.Mult) as o), e) when base_ty v.vty = TByteArray ->
+     (* b += x, b *= n: the bytearray itself changed (an alias sees it) *)
+     assign fc loc v (Semantic.Builtin_facts.(call_rt (runtime (CMethod (if o = A.Add then "iadd" else "imul")))) TByteArray loc
+                        [ { e = Local v; ty = v.vty; loc }; e ])
    | AugLocal (v, ((A.Add | A.Mult) as o), e) when (match base_ty v.vty with TList _ -> true | _ -> false) ->
      list_inplace fc loc o { e = Local v; ty = v.vty; loc } e
    | AugLocal (v, (A.BitOr as o), e) when (match v.vty with TDict (k, _) -> dict_key_ok k | _ -> false) ->
@@ -2037,6 +2156,7 @@ and stmt fc (s : stmt) =
       | TSet _, _, _ -> set_inplace fc loc op cur v; abc fc "MOV" r t 0
       | _, TList _, (A.Add | A.Mult) -> list_inplace fc loc op cur v; abc fc "MOV" r t 0
       | _, TDict (k, _), A.BitOr when dict_key_ok k -> list_inplace fc loc op cur v; abc fc "MOV" r t 0
+      | _, TByteArray, (A.Add | A.Mult) -> bytes_native fc loc (if op = A.Add then "b.iadd" else "b.imul") [ cur; v ] [ 0; 1 ] r
       | _ -> into fc { e = Arith (op, cur, v); ty = f.fty; loc } r);
      abc fc (setf_op c) ro (field_index loc c f.fname) r
    | SetIndex (c, i, v) when is_adict c.ty ->
@@ -2053,6 +2173,16 @@ and stmt fc (s : stmt) =
      into fc { e = Arith (op, cur, v); ty = vt; loc } r;
      let nv = reg_local fc r vt loc in
      into fc (Semantic.Builtin_facts.call (Dyn "setitem") TNone loc [ c'; any_box i'; any_box nv ]) (temp loc fc)
+   | AugIndex (c, i, op, v) when base_ty c.ty = TByteArray ->
+     (* b[k] op= v: b and k once, the byte read, changed and stored (b.set checks its range) *)
+     let rc = expr fc c and ri = expr fc i in
+     let c' = reg_local fc rc c.ty loc and i' = reg_local fc ri i.ty loc in
+     let cur = { e = Index (c', i'); ty = TInt; loc } in
+     let r = temp loc fc in
+     into fc { e = Arith (op, cur, v); ty = TInt; loc } r;
+     let nv = reg_local fc r TInt loc in
+     bytes_native fc loc "b.set" [ c'; i'; nv ] [ 2; 0; 1 ] (temp loc fc)
+   | SetIndex (c, i, v) when base_ty c.ty = TByteArray -> bytes_native fc loc "b.set" [ c; i; v ] [ 2; 0; 1 ] (temp loc fc)
    | SetIndex (c, i, v) -> (
      let rv = expr fc v in
      let rc = expr fc c in
@@ -2175,6 +2305,25 @@ and stmt fc (s : stmt) =
      fc.loops <- List.tl fc.loops;
      patch fc jf (here fc);
      List.iter (fun j -> patch fc j (here fc)) lp.breaks
+   | ForList (v, e, body) when (match base_ty e.ty with TBytes | TByteArray -> true | _ -> false) ->
+     (* each byte as an int: over list(b) *)
+     let l = Semantic.Builtin_facts.(call_rt (runtime ~allocates:"allocates a list" (CMethod "to_list"))) (TList TInt) e.loc [ e ] in
+     stmt fc { s with s = ForList (v, l, body) }
+   | ForList (v, e, body) when dict_walked e <> None ->
+     (* over a dict (its keys) or a view of one, by position in its entries as CPython's dictiter
+        (dict.next_pos): a key deleted and another added go on; its size checked at each step *)
+     let d, mode = Option.get (dict_walked e) in
+     let w = temps loc fc 4 in
+     into fc d w;
+     let top, jf, item = dict_walk_head fc loc w mode d.ty in
+     (match v.vglobal with
+      | None -> abc fc "MOV" (reg_of loc fc v) item 0
+      | Some _ -> abx fc "SETG" item (global_index loc v));
+     let one = temp loc fc in
+     abx fc "LOADI" one (1 + 32768);
+     loop_body fc body ~cont:(fun () -> abc fc "ADDI" (w + 1) (w + 1) one; abc fc "SUBI" (w + 2) (w + 2) one) ~top;
+     patch fc jf (here fc);
+     patch_breaks fc
    | ForList (v, e, body) -> (
      let seq = temp loc fc in
      (* a dict's: the dict, whose size each step checks (CPython's "changed size") *)
@@ -2815,6 +2964,15 @@ let iter_generator loc op (tys : ty list) (owned : bool list) (y : ty) =
     t in
   let top = here fc in
   (match op, tys with
+   | ("dictiter0" | "dictiter1" | "dictiter2"), [ dt ] ->
+     let w = temps loc fc 4 in
+     abc fc "MOV" w (p 0) 0;
+     let top, jf, item = dict_walk_head fc loc w (Char.code op.[8] - 48) dt in
+     ends := jf :: !ends;
+     abc fc "YIELD" item 0 0;
+     abc fc "ADDI" (w + 1) (w + 1) one;
+     abc fc "SUBI" (w + 2) (w + 2) one;
+     jump_to fc "LOOP" 0 top
    | "iter", [ TList e ] ->
      let i = temp loc fc and len = temp loc fc and x = temp loc fc in
      abx fc "LOADI" i 32768;

@@ -773,7 +773,7 @@ const BuiltinExc builtin_excs[] = {
     SH_EXC(ZeroDivisionError) SH_EXC(AssertionError) SH_EXC(AttributeError) SH_EXC(LookupError)
     SH_EXC(IndexError) SH_EXC(KeyError) SH_EXC(NameError) SH_EXC(UnboundLocalError) SH_EXC(OSError) SH_EXC(RuntimeError)
     SH_EXC(NotImplementedError) SH_EXC(RecursionError) SH_EXC(StopIteration) SH_EXC(TypeError)
-    SH_EXC(ValueError) SH_EXC(MemoryError) SH_EXC(GeneratorExit) SH_EXC(KeyboardInterrupt) SH_EXC(SystemExit)
+    SH_EXC(ValueError) SH_EXC(UnicodeError) SH_EXC(UnicodeDecodeError) SH_EXC(UnicodeEncodeError) SH_EXC(MemoryError) SH_EXC(GeneratorExit) SH_EXC(KeyboardInterrupt) SH_EXC(SystemExit)
 };
 #undef SH_EXC
 
@@ -1040,6 +1040,9 @@ void set_exception_args_from(Word* a, std::uint32_t n)
         for (std::uint32_t i = 1; i < n; i++)
             t.append(to_any(a[i]));
         args = t.object();
+        // UnicodeEncodeError(encoding, object, start, end, reason): its own attributes too
+        if (n == 6 && is_instance(static_cast<BaseException*>(a[0].p), &UnicodeError::descriptor))
+            snakehead::detail::unicode_error_of_args(static_cast<UnicodeError*>(a[0].p), t);
     }
     static_cast<BaseException*>(a[0].p)->args_ = shaded(args);
 }
@@ -1103,7 +1106,143 @@ struct NativeEntry {
 #define NV(name) [](Word* a, std::uint32_t n, Word* r) { (void)a; (void)n; (void)r;
 #define NE }
 
+inline bool is_bytes_like(const Object* o) { return o->type == &BytesObject::gc_type || o->type == &ByteArrayObject::gc_type; }
+// bytes and bytearray registers (snakehead/bytes.hpp): the object; f called with its C++ handle
+template <class F>
+void on_bytes(Word w, F&& f)
+{
+    if (w.p->type == &BytesObject::gc_type)
+        f(bytes::of_object(static_cast<BytesObject*>(w.p)));
+    else
+        f(bytearray::of_object(static_cast<ByteArrayObject*>(w.p)));
+}
+inline snakehead::ByteView bview(Word w)
+{
+    snakehead::ByteView v;
+    on_bytes(w, [&](auto b) { v = b; });
+    return v;
+}
+inline bytearray ba(Word w) { return bytearray::of_object(static_cast<ByteArrayObject*>(w.p)); }
+inline Word wbytes(const bytes& b)
+{
+    BytesObject* o = b.object();
+    if (o == nullptr) {   // (the C++ value's empty bytes: an object of no bytes)
+        o = bytes(std::string_view("\0", 1)).object();
+        o->size = 0;
+    }
+    return wp(o);
+}
+inline Word wbytes(const bytearray& b) { return wp(b.object()); }
+template <class S>
+Word wparts(const list<S>& xs)
+{
+    list<Object*> out;
+    for (std::int64_t i = 0; i < xs.size().value(); i++)
+        out.append(wbytes(xs[Int(i)]).p);
+    return wp(out.object());
+}
+// argument i of a native whose last argument flags the omitted ones: a bound, None if omitted
+inline Bound bnd(Word* a, std::uint32_t n, std::uint32_t i)
+{
+    if (i >= n - 1 || ((iv(a[n - 1]).value() >> i) & 1) != 0)
+        return Bound(nullptr);
+    return Bound(iv(a[i]));
+}
+
 const NativeEntry native_table[] = {
+    // bytes and bytearray (snakehead/bytes.hpp): a register holds the object (an empty bytes an
+    // object too, not the C++ value's null); the last argument of each "b." native flags its
+    // omitted (None) arguments, bit i for argument i
+    {"bytes.lit", NV(x) *r = wbytes(bytes::fromhex(as_str(a[0]))); NE},
+    {"bytes.new", NV(x) *r = wbytes(bytes()); NE},
+    {"bytearray.new", NV(x) *r = wbytes(bytearray()); NE},
+    {"bytes.of_count", NV(x) *r = wbytes(bytes::of_count(iv(a[0]))); NE},
+    {"bytearray.of_count", NV(x) *r = wbytes(bytearray::of_count(iv(a[0]))); NE},
+    {"bytes.of_ints", NV(x) *r = wbytes(bytes::of_ints(list_at<Int>(a[0].p))); NE},
+    {"bytearray.of_ints", NV(x) *r = wbytes(bytearray::of_ints(list_at<Int>(a[0].p))); NE},
+    {"bytes.of_view", NV(x) *r = wbytes(bytes(std::string(bview(a[0]).view()))); NE},
+    {"bytearray.of_view", NV(x) *r = wbytes(bytearray(std::string(bview(a[0]).view()))); NE},
+    {"bytes.fromhex", NV(x) *r = wbytes(bytes::fromhex(as_str(a[0]))); NE},
+    {"bytearray.fromhex", NV(x) *r = wbytes(bytearray::fromhex(as_str(a[0]))); NE},
+    {"encode_utf8", NV(x) *r = wbytes(snakehead::encode_utf8(as_str(a[0]))); NE},
+    {"encode_ascii", NV(x) *r = wbytes(snakehead::encode_ascii(as_str(a[0]))); NE},
+    {"encode_latin1", NV(x) *r = wbytes(snakehead::encode_latin1(as_str(a[0]))); NE},
+    {"encode_named", NV(x) *r = wbytes(snakehead::encode_named(as_str(a[0]), as_str(a[1]), as_str(a[2]))); NE},
+    // UnicodeDecodeError's and UnicodeEncodeError's attributes (bytes.hpp)
+    {"ue.encoding", NV(x) *r = of_str(snakehead::unicode_error_encoding(static_cast<UnicodeError*>(a[0].p))); NE},
+    {"ue.reason", NV(x) *r = of_str(snakehead::unicode_error_reason(static_cast<UnicodeError*>(a[0].p))); NE},
+    {"ue.start", NV(x) *r = wI(snakehead::unicode_error_start(static_cast<UnicodeError*>(a[0].p))); NE},
+    {"ue.end", NV(x) *r = wI(snakehead::unicode_error_end(static_cast<UnicodeError*>(a[0].p))); NE},
+    {"ue.decode_object", NV(x) *r = wbytes(snakehead::unicode_error_decode_object(static_cast<UnicodeError*>(a[0].p))); NE},
+    {"ue.encode_object", NV(x) *r = of_str(snakehead::unicode_error_encode_object(static_cast<UnicodeError*>(a[0].p))); NE},
+    {"b.len", NV(x) *r = wI(static_cast<std::int64_t>(bview(a[0]).size)); NE},
+    {"b.get", NV(x) on_bytes(a[0], [&](auto b) { *r = wI(b[iv(a[1])]); }); NE},
+    {"b.set", NV(x) bytearray::of_object(static_cast<ByteArrayObject*>(a[0].p)).store(iv(a[1])) = iv(a[2]); *r = wp(nullptr); NE},
+    {"b.eq", NV(x) *r = wi(bview(a[0]).view() == bview(a[1]).view()); NE},
+    {"b.cmp", NV(x) const int c = bview(a[0]).view().compare(bview(a[1]).view()); *r = wI(c < 0 ? -1 : c > 0 ? 1 : 0); NE},
+    {"b.add", NV(x) on_bytes(a[0], [&](auto b) { *r = wbytes(decltype(b)::from(std::string(b.view()) + std::string(bview(a[1]).view()))); }); NE},
+    {"b.mul", NV(x) on_bytes(a[0], [&](auto b) { *r = wbytes(b * iv(a[1])); }); NE},
+    {"b.iadd", NV(x) bytearray::of_object(static_cast<ByteArrayObject*>(a[0].p)).extend(bview(a[1])); *r = a[0]; NE},
+    {"b.imul", NV(x) bytearray b = bytearray::of_object(static_cast<ByteArrayObject*>(a[0].p)); b *= iv(a[1]); *r = a[0]; NE},
+    {"b.decode_utf8", NV(x) on_bytes(a[0], [&](auto b) { *r = of_str(b.decode_utf8()); }); NE},
+    {"b.decode_ascii", NV(x) on_bytes(a[0], [&](auto b) { *r = of_str(b.decode_ascii()); }); NE},
+    {"b.decode_latin1", NV(x) on_bytes(a[0], [&](auto b) { *r = of_str(b.decode_latin1()); }); NE},
+    {"b.decode_named", NV(x) on_bytes(a[0], [&](auto b) { *r = of_str(b.decode_named(as_str(a[1]), as_str(a[2]))); }); NE},
+    {"b.hex", NV(x) on_bytes(a[0], [&](auto b) { *r = of_str(b.hex()); }); NE},
+    {"b.find", NV(x) on_bytes(a[0], [&](auto b) { *r = wI(b.find(bview(a[1]), bnd(a, n, 2), bnd(a, n, 3))); }); NE},
+    {"b.find_i", NV(x) on_bytes(a[0], [&](auto b) { *r = wI(b.find(iv(a[1]), bnd(a, n, 2), bnd(a, n, 3))); }); NE},
+    {"b.index", NV(x) on_bytes(a[0], [&](auto b) { *r = wI(b.index(bview(a[1]), bnd(a, n, 2), bnd(a, n, 3))); }); NE},
+    {"b.index_i", NV(x) on_bytes(a[0], [&](auto b) { *r = wI(b.index(iv(a[1]), bnd(a, n, 2), bnd(a, n, 3))); }); NE},
+    {"b.count", NV(x) on_bytes(a[0], [&](auto b) { *r = wI(b.count(bview(a[1]), bnd(a, n, 2), bnd(a, n, 3))); }); NE},
+    {"b.count_i", NV(x) on_bytes(a[0], [&](auto b) { *r = wI(b.count(iv(a[1]), bnd(a, n, 2), bnd(a, n, 3))); }); NE},
+    {"b.contains", NV(x) on_bytes(a[0], [&](auto b) { *r = wi(b.contains(bview(a[1]))); }); NE},
+    {"b.contains_i", NV(x) on_bytes(a[0], [&](auto b) { *r = wi(b.contains(iv(a[1]))); }); NE},
+    {"b.startswith", NV(x) on_bytes(a[0], [&](auto b) { *r = wi(b.startswith(bview(a[1]), bnd(a, n, 2), bnd(a, n, 3))); }); NE},
+    {"b.endswith", NV(x) on_bytes(a[0], [&](auto b) { *r = wi(b.endswith(bview(a[1]), bnd(a, n, 2), bnd(a, n, 3))); }); NE},
+    {"b.split", NV(x) on_bytes(a[0], [&](auto b) {
+        *r = n <= 2 ? wparts(b.split()) : wparts(b.split(bview(a[1]), n > 3 ? iv(a[2]) : Int(-1))); }); NE},
+    {"b.split_whitespace", NV(x) on_bytes(a[0], [&](auto b) { *r = wparts(b.split_whitespace(iv(a[1]))); }); NE},
+    {"b.join", NV(x) on_bytes(a[0], [&](auto b) {
+        const std::string sep(b.view());
+        std::string s;
+        const list<Object*> items = list_at<Object*>(a[1].p);
+        for (std::int64_t i = 0; i < items.size().value(); i++) {
+            if (i > 0)
+                s += sep;
+            s += std::string(bview(wp(items[Int(i)])).view());
+        }
+        *r = wbytes(decltype(b)::from(s)); }); NE},
+    {"b.replace", NV(x) on_bytes(a[0], [&](auto b) { *r = wbytes(b.replace(bview(a[1]), bview(a[2]), n > 4 ? iv(a[3]) : Int(-1))); }); NE},
+    {"b.strip", NV(x) on_bytes(a[0], [&](auto b) { *r = wbytes(n > 2 ? b.strip(bview(a[1])) : b.strip()); }); NE},
+    {"b.lstrip", NV(x) on_bytes(a[0], [&](auto b) { *r = wbytes(n > 2 ? b.lstrip(bview(a[1])) : b.lstrip()); }); NE},
+    {"b.rstrip", NV(x) on_bytes(a[0], [&](auto b) { *r = wbytes(n > 2 ? b.rstrip(bview(a[1])) : b.rstrip()); }); NE},
+    {"b.upper", NV(x) on_bytes(a[0], [&](auto b) { *r = wbytes(b.upper()); }); NE},
+    {"b.lower", NV(x) on_bytes(a[0], [&](auto b) { *r = wbytes(b.lower()); }); NE},
+    {"b.slice", NV(x) on_bytes(a[0], [&](auto b) {
+        *r = n <= 4 ? wbytes(b.slice(iv(a[1]), iv(a[2]))) : wbytes(b.slice(bnd(a, n, 1), bnd(a, n, 2), iv(a[3]))); }); NE},
+    {"b.to_list", NV(x) on_bytes(a[0], [&](auto b) { *r = wp(b.to_list().object()); }); NE},
+    {"b.append", NV(x) ba(a[0]).append(iv(a[1])); *r = wp(nullptr); NE},
+    {"b.extend", NV(x) ba(a[0]).extend(bview(a[1])); *r = wp(nullptr); NE},
+    {"b.extend_ints", NV(x) ba(a[0]).extend(list_at<Int>(a[1].p)); *r = wp(nullptr); NE},
+    {"b.pop", NV(x) *r = wI(n > 2 ? ba(a[0]).pop(iv(a[1])) : ba(a[0]).pop()); NE},
+    {"b.erase", NV(x) ba(a[0]).erase(iv(a[1])); *r = wp(nullptr); NE},
+    {"b.insert", NV(x) ba(a[0]).insert(iv(a[1]), iv(a[2])); *r = wp(nullptr); NE},
+    {"b.remove", NV(x) ba(a[0]).remove(iv(a[1])); *r = wp(nullptr); NE},
+    {"b.clear", NV(x) ba(a[0]).clear(); *r = wp(nullptr); NE},
+    {"b.reverse", NV(x) ba(a[0]).reverse(); *r = wp(nullptr); NE},
+    {"b.copy", NV(x) *r = wbytes(ba(a[0]).copy()); NE},
+    {"b.erase_slice", NV(x)
+        if (n > 4)
+            ba(a[0]).erase_slice(bnd(a, n, 1), bnd(a, n, 2), iv(a[3]));
+        else
+            ba(a[0]).erase_slice(bnd(a, n, 1), bnd(a, n, 2));
+        *r = wp(nullptr); NE},
+    {"b.set_slice", NV(x)
+        if (n > 5)
+            ba(a[0]).set_slice(bnd(a, n, 1), bnd(a, n, 2), iv(a[3]), bview(a[4]));
+        else
+            ba(a[0]).set_slice(bnd(a, n, 1), bnd(a, n, 2), bview(a[3]));
+        *r = wp(nullptr); NE},
     {"str.chars", NV(x) *r = list_of_strs(as_str(a[0]).chars()); NE},
     {"str.upper", NV(x) *r = of_str(as_str(a[0]).upper()); NE},
     {"str.lower", NV(x) *r = of_str(as_str(a[0]).lower()); NE},
@@ -1646,6 +1785,43 @@ const NativeEntry native_table[] = {
                               : wi(fixed_op(x, y, code)); NE},
     {"fixed.f32", NV(x) *r = wf(fixed_f32(a[0].f)); NE},
     // a for loop's step over a dict: its size as at the start (CPython's dictiter), the dict again
+    // a for loop over a dict (dict.hpp's iterator, CPython's dictiter): the next live entry's
+    // position from a[1] (-1: the end), with a[2] entries left of the a[3] the dict had at the
+    // start; "changed size" and "keys changed" raised as CPython's
+    {"dict.next_pos", NV(x)
+        auto next = [&](auto* o) -> std::int64_t {
+            const auto& t = o->table;
+            if (static_cast<std::int64_t>(t.used) != iv(a[3]).value()) {
+                raise_text<RuntimeError>("dictionary changed size during iteration");
+                return -1;
+            }
+            std::int64_t i = iv(a[1]).value();
+            const auto size = static_cast<std::int64_t>(t.entries.size());
+            while (i < size && !t.entries[static_cast<std::size_t>(i)].live)
+                ++i;
+            if (i >= size)
+                return -1;
+            if (iv(a[2]).value() == 0) {
+                raise_text<RuntimeError>("dictionary keys changed during iteration");
+                return -1;
+            }
+            return i;
+        };
+        *r = wI(is_dict_s(a[0].p) ? next(static_cast<VDictS*>(a[0].p)) : next(static_cast<VDictI*>(a[0].p))); NE},
+    // the entry at a[1]: its key (a[2] 0), value (1) or (key, value) tuple (2, of type a[3])
+    {"dict.item_at", NV(x)
+        const auto i = static_cast<std::size_t>(iv(a[1]).value());
+        const bool ks = is_dict_s(a[0].p);
+        const Word k = ks ? of_str(static_cast<VDictS*>(a[0].p)->table.entries[i].key) : wI(static_cast<VDictI*>(a[0].p)->table.entries[i].key);
+        const Word v = ks ? static_cast<VDictS*>(a[0].p)->table.entries[i].value : static_cast<VDictI*>(a[0].p)->table.entries[i].value;
+        const std::int64_t mode = iv(a[2]).value();
+        if (mode == 2) {
+            Object* t = new_tuple(2, tref_of(native_image, static_cast<std::uint32_t>(iv(a[3]).value())));
+            fields_of(t)[0] = k;
+            fields_of(t)[1] = v;
+            *r = wp(t);
+        } else
+            *r = mode == 0 ? k : v; NE},
     {"dict.iter_check", NV(x)
         Object* d = a[0].p;
         if ((is_dict_s(d) ? dict<str, Word>::of_object(static_cast<VDictS*>(d)).size().value()
@@ -1835,6 +2011,10 @@ std::string object_text(Object* o, bool as_str)
     }
     if (c->dataclass_repr) {
         unset_field_check(o, c->repr_fields.data(), c->repr_fields.size());   // (before anything is built: it leaves by a jump)
+        // a dataclass's repr guards against recursion, as CPython's recursive_repr: an object already being printed is "..."
+        snakehead::repr_guard guard(o);
+        if (guard.running())
+            return "...";
         std::string s = c->name + "(";
         Word* fl = fields_of(o);
         for (std::size_t j = 0; j < c->repr_fields.size(); j++) {
@@ -2394,6 +2574,10 @@ std::string any_text(Word w, bool as_str_)
     Object* o = w.p;
     if (o->type == &StrObject::gc_type)
         return as_str_ ? as_str_text(w) : repr(as_str(w)).text();
+    if (o->type == &BytesObject::gc_type)
+        return snakehead::detail::bytes_repr(bview(w).view());
+    if (o->type == &ByteArrayObject::gc_type)
+        return "bytearray(" + snakehead::detail::bytes_repr(bview(w).view()) + ")";
     if (is_list_object(o)) {
         std::string s = "[";
         bool first = true;
@@ -2498,6 +2682,8 @@ bool any_equal(Word a, Word b)
         return true;
     if (a.p->type == &StrObject::gc_type)
         return b.p->type == &StrObject::gc_type && as_str(a) == as_str(b);
+    if (is_bytes_like(a.p) || is_bytes_like(b.p))   // (a bytes equals a bytearray of its bytes)
+        return is_bytes_like(a.p) && is_bytes_like(b.p) && bview(a).view() == bview(b).view();
     if (is_list_object(a.p) && is_list_object(b.p)) {
         const std::int64_t n = list_size(a.p);
         if (n != list_size(b.p))
@@ -2534,6 +2720,8 @@ bool any_truth(Word w)
     case A_FLOAT: return any_float(w) != 0.0;
     case A_OBJ: break;
     }
+    if (is_bytes_like(w.p))
+        return bview(w).size != 0;
     if (w.p->type == &StrObject::gc_type)
         return as_str(w).size() != 0;
     if (is_list_object(w.p))
