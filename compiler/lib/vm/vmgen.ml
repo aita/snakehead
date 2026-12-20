@@ -3362,11 +3362,27 @@ let cur_file = ref ""
 let module_files : (string, string) Hashtbl.t = Hashtbl.create 8
 let file_of_module m = match Hashtbl.find_opt module_files m with Some f -> f | None -> !cur_file
 
+(* A module's initialisation runs once, as the C++ path's (Lower.Decls.lower_init): the first
+   import runs the top, a later one (a diamond of imports, or a member of an import cycle
+   importing the module whose top is running) nothing; marked as started before the top runs,
+   unmarked again when it raises, as CPython imports a module whose top raised again. *)
+let init_once (f : func) =
+  let loc = f.floc_ in
+  let done_ = { vname = "$done"; vty = TBool; vid = -900000; raw = false; boxed = false; cname_ = ""; vglobal = Some f.fmod;
+                vmaybe = false; vforward = None } in
+  let st s = { s; id = -1; sloc = loc } in
+  let reset = { htype = Semantic.Exceptions.base_exc; hclasses = [ Semantic.Exceptions.base_exc ]; hvar = None; hunbind = None;
+                hbody = [ st (Assign (done_, mk (Bool false) TBool loc)); st (Raise (None, None)) ]; hloc = loc } in
+  [ st (If (mk (Local done_) TBool loc, [ st (Return None) ], []));
+    st (Assign (done_, mk (Bool true) TBool loc));
+    st (Try (f.body, [ reset ], [], [])) ]
+
 let compile_func file (f : func) =
   cur_file := file;
   if f.extern <> None || f.fast.type_params <> [] then ()   (* a generic one: its instances *)
   else begin
-    let fc, n = compile_body ~coro:f.fast.is_async ~captures:f.captures ~captures_self:(f.captures_self <> None) ~ret:f.fsig.ret ~self:false ~params:f.fsig.params f.body in
+    let body = if f.name = "$init" then init_once f else f.body in
+    let fc, n = compile_body ~coro:f.fast.is_async ~captures:f.captures ~captures_self:(f.captures_self <> None) ~ret:f.fsig.ret ~self:false ~params:f.fsig.params body in
     emit_func ~link:(fn_link f) ~shown:(shown_name f) ?qual:(List.assq_opt f !qualnames) ~file ~defloc:f.floc_ ~nparams:n
       ~ptys:(List.map (fun (p : param) -> p.pvar.vty) f.fsig.params) ~params:f.fsig.params ~ret:f.fsig.ret fc
   end

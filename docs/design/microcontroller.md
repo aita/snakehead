@@ -479,7 +479,7 @@ still open point 2.
 | Backend: HIR to images | `compiler/lib/vm/vmgen.ml` | ~1,400 lines |
 | Commands | `snakehead vm FILE [-o IMG] [--run]`, `snakehead repl [--device CMD]` (`compiler/bin/vm_cmd.ml`) | |
 | Board firmware | `runtime/mcu/vm_main.cpp`; `runtime/mcu/build.py --vm`; `runtime/mcu/boards/pico` | |
-| Tests | `tests/vm_test.py`: `tests/vm/cases/*.py` against CPython, a REPL transcript, and with `--corpus` every program of `tests/cases` the VM compiles (section 9.5) | |
+| Tests | `tests/vm_test.py`: `tests/vm/cases/*.py` against CPython, a REPL transcript, and with `--corpus` every program of `tests/corpus_test.py` the VM compiles (section 9.5) | |
 
 **What the VM covers.** Typed code of the subset that small programs use: int, float, bool, str,
 None, `list`, `dict` with int or str keys, tuples, classes with single inheritance, virtual
@@ -747,6 +747,19 @@ accepted 69 and 18 ran as CPython. The differences were bugs, now fixed:
 Now 58 programs compile and 55 run as CPython. The other 3 close a dropped generator when the
 collector reclaims it or at the program's end (SPEC.md 5.2 A8), which the VM did not do yet; it
 does now, and all 58 run as CPython (section 9.4). The same results with a debug build and a 1 MiB arena.
+
+**Every program of corpus_test.** `--corpus` now runs the whole program list of
+`tests/corpus_test.py` (tests/cases, tests/corpus, the module programs, the import cycles,
+the reports, the inferred and the VM's own cases), not only `tests/cases`; the host programs
+have their own list, and a package run as a directory is left out. The VM compiles all 408.
+The first run found one bug: a module's initialisation ran at every import of the module, not
+at the first. A diamond of imports ran a top twice, and an import cycle never ended (a member's
+import of the module whose top was running ran it again). It now runs once, as the C++ path's
+(`lower_init`): marked as started before the top runs, unmarked when the top raises, so a later
+import runs it again, as CPython does with a module whose top raised. All 408 now run as
+CPython, or as the C++ path's pinned difference (`generator_scope_exit`, SPEC.md 8.1 item 1),
+on a machine whose CPython has `math` built in: where it does not, `shadow_math`'s local
+`math.py` hides the standard module from CPython itself, on either path.
 
 **Checks.** `tests/vm/cases/closures.py` and `closure_edges.py` (closures by value and by cell,
 `nonlocal`, a cell for a parameter, closures in closures, in methods reading `self`, in
