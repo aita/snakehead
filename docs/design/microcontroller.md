@@ -1301,6 +1301,31 @@ captures is received in a temporary and stored where the variable lives (SETG, o
 
 The VM corpus is all 314 programs, all as CPython.
 
+### 9.13 Host calls
+
+A program that calls a host's C++ function (a `.pyi` stub's function, `extern` on the HIR) runs
+on a shvm built for it. `snakehead vm prog.py` writes, beside the image, `prog.host.cpp`: one
+native per host function the program calls, each reading its arguments' words, calling the
+function as the C++ path's code would call it (the same lowering, `Lexpr.host_call`, and the same
+emitter), and writing the result's word; then a table, `snakehead_vm_host_natives[]`, of the
+natives by name. The image calls each through `CALLN` with the native `host:<C++ name>`, which
+the loader resolves in that table (a weak symbol: a shvm without hosts has none, and an image
+calling a host is refused at load). `--run` builds that shvm (`runtime/vm/build.py --host-glue`)
+with the project's host sources, include directories and defines, into `<image>.shvm/`. The
+runtime's objects are shared between such builds (`build/vm/`), so a second program's shvm
+compiles only its glue and its hosts.
+
+A host given as C++ modules (`.cppm`) is built with the runtime as a module as well (`--modules`:
+the runtime's `snakehead` module, its implementation units, and the VM importing it); the VM
+itself compiles both ways, its containers' tracing being an overload found by ADL rather than a
+specialization of the runtime's templates. Conversions between words and the host's parameter
+types are `runtime/vm/vm_host.hpp`'s: `int` (with the C++ path's range check: OverflowError),
+`float`, `bool`, `str`, the fixed widths, `None` as a result, and a host class's pointer.
+
+Not yet: host classes (their methods, fields and constructors), host functions as values, and a
+host's own driver (`build(main=...)`), which needs the VM embedded in the host's program.
+`tests/hosts/counter/tally.py` runs as CPython runs it with its Python twin (`tests/vm_test.py`).
+
 ## 10. Open points
 
 1. Whether the C++ path's `Any` should be NaN-boxed as the VM's is (section 9.7), measured on the
@@ -1312,7 +1337,7 @@ The VM corpus is all 314 programs, all as CPython.
    the Debug Probe's UART, `snakehead repl --device "socat - /dev/ttyACM0,raw,echo=0"`.
 5. The VM's coverage: the whole corpus (section 9.9). Left beyond it: coroutines, inline
    caches for `DYN` (section 9.8), reflection's steps 2 to 4 (as on the C++ path), host
-   functions as values, a few element types and operators the compiler refuses by name. Register
+   classes and host functions as values (host functions are called: section 9.13), a few element types and operators the compiler refuses by name. Register
    types in the image, verified at load (section 4.2): done for the variables' registers
    (section 9.2, "Registers"); the temporaries have no types recorded.
 6. Testing: done for the corpus (section 9.9). The runtime's own GC stress tests under the mini

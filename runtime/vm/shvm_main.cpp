@@ -6,8 +6,14 @@
 #include <cstring>
 #include <vector>
 
-#include "snakehead/snakehead.hpp"
 #include "vm.hpp"
+#if defined(SNAKEHEAD_VM_MODULES)
+#include "snakehead/gc/gc.hpp"
+#include "snakehead/gc/ref.hpp"
+import snakehead;
+#else
+#include "snakehead/snakehead.hpp"
+#endif
 
 namespace {
 bool read_stdin(void*, std::uint8_t* buf, std::size_t n)

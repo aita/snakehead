@@ -30,9 +30,26 @@
 #include <string>
 #include <vector>
 
+#include "snakehead/gc/mini.hpp"
+#if defined(SNAKEHEAD_VM_MODULES)
+// the module form (a VM linked with hosts given as C++ modules, which import the runtime): the
+// runtime as the module snakehead (the collector's headers stay plain, as in its global module fragment)
+#include "snakehead/gc/gc.hpp"
+#include "snakehead/gc/ref.hpp"
+import snakehead;
+// (the runtime's macros this file reads, which a module does not carry: core.hpp's and int.hpp's)
+#ifndef SNAKEHEAD_BIGINT
+#define SNAKEHEAD_BIGINT 1
+#endif
+#define SNAKEHEAD_COLD [[gnu::cold]] [[gnu::noinline]]
+#else
 #include "snakehead/snakehead.hpp"
 #include "snakehead/dynamic.hpp"
-#include "snakehead/gc/mini.hpp"
+#endif
+
+#include "vm_host.hpp"
+// the natives of the host glue shvm was built with (vm_host.hpp), if any: null without one
+[[gnu::weak]] extern const snakehead::vm::host::Entry snakehead_vm_host_natives[];
 
 #if !defined(SNAKEHEAD_GC_MINI)
 #error "the register VM needs the mini collector (SNAKEHEAD_GC_MINI): it scans registers conservatively"
@@ -112,31 +129,13 @@ using VDictS = DictObject<str, Word>;
 
 }  // namespace snakehead::vm
 
-namespace snakehead {
+namespace snakehead::vm {
 // A dict of typed code holds its values raw (ints, floats or references, by the dict's static
-// type): the plain types mark them conservatively. NEWDICT, which knows the values' kind, gives
-// the dict a variant type that traces them precisely (vm::dict_variant).
-template <>
-inline void DictObject<str, vm::Word>::trace_fields(Tracer& t) const
-{
-    for (const auto& e : table.entries)
-        if (e.live) {
-            trace(t, e.key);
-            vm::mark_raw(e.value);
-        }
-    table.entries.trace_buffer(t);   // (last: HeapVec::trace_buffer)
-    table.index.trace_buffer(t);
-}
-template <>
-inline void DictObject<Int, vm::Word>::trace_fields(Tracer& t) const
-{
-    for (const auto& e : table.entries)
-        if (e.live)
-            vm::mark_raw(e.value);
-    table.entries.trace_buffer(t);
-    table.index.trace_buffer(t);
-}
-}  // namespace snakehead
+// type): the plain types mark them conservatively, through this overload, which the dict's
+// trace_fields finds by the Word's namespace. NEWDICT, which knows the values' kind, gives the
+// dict a variant type that traces them precisely (vm::dict_variant).
+inline void trace(Tracer&, const Word& w) { mark_raw(w); }
+}  // namespace snakehead::vm
 
 namespace snakehead::vm {
 
@@ -2048,6 +2047,12 @@ Native native_named(const std::string& n)
     for (const auto& e : native_table)
         if (n == e.name)
             return e.fn;
+    // a host function's ("host:" and its C++ name): the glue's (vm_host.hpp), where shvm was
+    // built with one (its words are this file's)
+    if (snakehead_vm_host_natives != nullptr)
+        for (const host::Entry* e = snakehead_vm_host_natives; e->name != nullptr; e++)
+            if (n == e->name)
+                return reinterpret_cast<Native>(e->fn);
     return nullptr;
 }
 

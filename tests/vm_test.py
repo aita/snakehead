@@ -57,6 +57,10 @@ def last_line(text: str) -> str:
 CORPUS_KNOWN: set[str] = set()
 
 
+# (programs whose hosts the VM can call: free functions of plain types)
+HOST_PROGRAMS = ["tests/hosts/counter/tally.py"]
+
+
 def corpus(snakehead: Path, shvm: Path, out: Path) -> int:
     """The programs of tests/cases the VM compiles: each must give CPython's stdout and exit
     status (a construct the VM does not have must be refused when compiling, not run wrong)."""
@@ -194,6 +198,23 @@ def main() -> int:
             print(vm.stderr[-2000:])
         else:
             print(f"ok   {case.name} ({image.stat().st_size} bytes of image)")
+
+    # host programs: the VM calls their C++ through the glue `snakehead vm` generates and builds
+    # into a shvm of their own; CPython runs them with the host's Python twin beside them
+    for prog in HOST_PROGRAMS:
+        src = ROOT / prog
+        image = out / ("host_" + src.stem + ".shbc")
+        vm = subprocess.run([str(args.snakehead), "vm", src.name, "-o", str(image), "--run"],
+                            capture_output=True, text=True, cwd=src.parent, timeout=600)
+        py = subprocess.run([sys.executable, src.name], capture_output=True, text=True, cwd=src.parent, timeout=300,
+                            env=dict(os.environ, PYTHONPATH=f"{ROOT / 'cpython-compat'}{os.pathsep}{src.parent}"))
+        if vm.stdout != py.stdout or vm.returncode != py.returncode or last_line(vm.stderr) != last_line(py.stderr):
+            failures += 1
+            print(f"FAIL host {prog}: exit status {vm.returncode}, CPython {py.returncode}; "
+                  f"error {last_line(vm.stderr)!r}, CPython {last_line(py.stderr)!r}")
+            print(vm.stdout[-1000:] + vm.stderr[-2000:])
+        else:
+            print(f"ok   host {prog}")
 
     if args.corpus:
         failures += corpus(args.snakehead, shvm, out)
