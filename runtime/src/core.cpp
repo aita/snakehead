@@ -145,8 +145,15 @@ namespace {
 
 // A dropped generator's close (SPEC.md 5.2 A8): under a host entry of its own, at depth 0. After
 // a fatal error none runs (4.4): the generator is only marked finished, so that it is freed.
+const snakehead::gc::Type* foreign_type = nullptr;
+void (*foreign_close)(snakehead::gc::Object*, bool) = nullptr;
+
 void close_dropped(snakehead::gc::Object* o)
 {
+    if (o->type == foreign_type && foreign_type != nullptr) {
+        foreign_close(o, stopped() == Fatal::none);
+        return;
+    }
     // (only generators set the keep test: keep_suspended)
     auto* g = static_cast<IteratorBase*>(static_cast<Object*>(o));
     if (stopped() != Fatal::none) {
@@ -173,6 +180,8 @@ std::size_t close_handed_over(std::size_t& budget)
         if (budget > 0) {
             budget -= 1;
             close_dropped(o);
+        } else if (o->type == foreign_type && foreign_type != nullptr) {
+            foreign_close(o, false);
         } else {
             static_cast<IteratorBase*>(static_cast<Object*>(o))->state = -1;
         }
@@ -182,6 +191,12 @@ std::size_t close_handed_over(std::size_t& budget)
 }
 
 }  // namespace
+
+void set_generator_closer(const snakehead::gc::Type* type, void (*close)(snakehead::gc::Object* o, bool run))
+{
+    foreign_type = type;
+    foreign_close = close;
+}
 
 std::size_t close_dropped_generators()
 {

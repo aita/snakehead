@@ -62,7 +62,11 @@ CORPUS_KNOWN: set[str] = set()
 HOST_PROGRAMS = [("tests/hosts/counter/tally.py",) * 2, ("tests/vm/hosts/gauge/meter.py",) * 2,
                  ("tests/hosts/attrs/points.py",) * 2,
                  ("tests/vm/hosts/driven/run.py", "tests/vm/hosts/driven/driven.py"),
-                 ("tests/hosts/tasks/run.py", "tests/hosts/tasks/tasks.py")]
+                 ("tests/hosts/tasks/run.py", "tests/hosts/tasks/tasks.py"),
+                 ("tests/hosts/counter/report.py",) * 2,
+                 ("tests/hosts/reflect_gc/run.py", "tests/hosts/reflect_gc/reflect_gc.py"),
+                 ("tests/hosts/regions/run.py", "tests/hosts/regions/regions.py"),
+                 ("tests/hosts/tracebacks/run.py", "tests/hosts/tracebacks/tracebacks.py")]
 
 
 def corpus(snakehead: Path, shvm: Path, out: Path) -> int:
@@ -212,7 +216,10 @@ def main() -> int:
                             capture_output=True, text=True, cwd=src.parent, timeout=600)
         py = subprocess.run([sys.executable, Path(twin).name], capture_output=True, text=True, cwd=src.parent, timeout=300,
                             env=dict(os.environ, PYTHONPATH=f"{ROOT / 'cpython-compat'}{os.pathsep}{src.parent}"))
-        if vm.stdout != py.stdout or vm.returncode != py.returncode or last_line(vm.stderr) != last_line(py.stderr):
+        # (stderr's last line where the program failed: a driver's own report on stderr, such as
+        # its collector's counts, is not CPython's)
+        if vm.stdout != py.stdout or vm.returncode != py.returncode or (
+                py.returncode != 0 and last_line(vm.stderr) != last_line(py.stderr)):
             failures += 1
             print(f"FAIL host {prog}: exit status {vm.returncode}, CPython {py.returncode}; "
                   f"error {last_line(vm.stderr)!r}, CPython {last_line(py.stderr)!r}")

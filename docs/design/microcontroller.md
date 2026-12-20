@@ -1347,7 +1347,17 @@ function), each converting its arguments to words and calling `snakehead::vm::ca
 words, n)`. The image's bytes are linked into the glue (`snakehead_vm_program`), and the driver
 replaces the shvm's `main`: the first `call` loads the image and runs its top level, then each
 call finds the function by name, checks its arity and runs it on the VM. The program needs no
-image file and no `shvm` command line.
+image file and no `shvm` command line. A generator function is a class there, as on the C++ path:
+the driver makes it (`snakehead::make<snk::mod::g>(args...)`), which calls the function in the VM
+for its generator, and resumes it with `next(out)` (`vm_host.hpp`'s `VmGenerator`, which a
+coroutine's wrapper is too). A class of the module the driver names (`snk::mod::State*`, held in a
+Handle and passed back) is an opaque type derived from `snakehead::Object`, as the VM's objects
+are. A generator the driver drops is closed by the VM when the driver's collection hands it over
+(`snakehead::set_generator_closer`: the runtime's close of a dropped generator calls the VM's for
+its objects). The mini collector has no incremental mark: in the collector's test mode, a host's
+`collect_step()` collects whole every 64 steps, so a driver testing its steps sees collections.
+A call on a continuation line of its statement is reported on its own line, and an `__exit__`'s
+error on the `with`'s, as CPython's traceback does.
 
 **Coroutines.** An `async def` is a VM generator: its call makes the generator (`GEN`, whether it
 awaits or not), and `await` of a script coroutine is `yield from` it. An `await` of a host
@@ -1364,12 +1374,15 @@ collector keeps it while the host holds the coroutine.
 
 Not yet: script subclasses of host classes, host functions and methods as values, `X | None` of
 value types in host signatures (`std::optional`) and a host's module variables (made by its
-runner, `build(runner=...)`). A driver calling a script's generic or generator function, or one
-of a host type, has no wrapper for it. `tests/vm_test.py` runs `tests/hosts/counter/tally.py`
+runner, `build(runner=...)`). A driver calling a script's generic function has no wrapper for
+it; a driver reading a script object's C++ layout (`tests/hosts/poison`, `sizeof` of the class)
+has nothing to read. `tests/vm_test.py` runs `tests/hosts/counter/tally.py`
 (functions, a header), `tests/vm/hosts/gauge/meter.py` (classes of a header),
-`tests/hosts/attrs/points.py` (classes of a C++ module), `tests/vm/hosts/driven/` (a driver
-calling the script) and `tests/hosts/tasks/` (coroutines run by a host's scheduler, with host
-awaitables and exceptions) as CPython runs them with their hosts' Python twins.
+`tests/hosts/attrs/points.py` (classes of a C++ module), `tests/hosts/counter/report.py`,
+`tests/vm/hosts/driven/` (a driver calling the script), `tests/hosts/tasks/` (coroutines run by a
+host's scheduler, with host awaitables and exceptions), `tests/hosts/regions/` (generators the
+driver resumes and drops, under the collector's steps), `tests/hosts/reflect_gc/` and
+`tests/hosts/tracebacks/` as CPython runs them with their hosts' Python twins.
 
 ## 10. Open points
 

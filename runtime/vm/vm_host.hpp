@@ -133,39 +133,70 @@ int resume(std::uint64_t gen, std::uint64_t* out);   // (vm.hpp)
 
 namespace snakehead::vm::host {
 
-// A coroutine of the program (an async def's generator in the VM) as the host takes one,
-// snakehead::Coroutine<T> (C, which the host resumes with next()): each next() resumes the VM's
-// generator, which gives what it waits on or ends with its result; an exception pending at
-// next() (a cancel) is thrown in where it waits.
-template <class C>
-struct VmCoroutine final : C {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+// A value of type T in word w: any of the conversions above, by T (a pointer: an object; None).
+template <class T>
+T value_of_word(std::uint64_t w)
+{
+    if constexpr (std::is_pointer_v<T>)
+        return pointer_from_word<T>(w);
+    else if constexpr (std::is_same_v<T, snakehead::NoneType>)
+        return T{};
+    else if constexpr (std::is_integral_v<T> && !std::is_same_v<T, bool>)
+        return fixed_from_word<T>(w);
+    else
+        return from_word<T>(w);
+}
+
+namespace detail {
+template <class Y>
+Y yield_of(snakehead::Iterator<Y>*);
+}
+
+// A generator of the program (a VM generator) as the host takes one: G, the runtime's
+// snakehead::Generator<Y, S, R> (a Coroutine<T> too), which the host resumes with next(). Each
+// next() resumes the VM's generator, which gives its next value (or, a coroutine, what it waits
+// on), or ends (its result in `returned`); an exception pending at next() (a cancel) is thrown in
+// where it is suspended, and one leaving it is pending when next() returns false. D is the final
+// class, whose gc_type the collector reads; the VM's generator is closed by the collector once
+// it and this object are dropped.
+template <class D, class G>
+struct VmGenerator : G {
+    using Y = decltype(detail::yield_of(static_cast<G*>(nullptr)));
 
     snakehead::Object* gen = nullptr;
 
     void trace_fields(snakehead::Tracer& t) const
     {
-        C::trace_fields(t);
+        G::trace_fields(t);
         t.edge(gen);
     }
 
-    bool next(snakehead::Awaitable*& out) override
+    bool next(Y& out) override
     {
+        if (this->state < 0)
+            return false;
         std::uint64_t w = 0;
         const int r = snakehead::vm::resume(to_word(gen), &w);
         if (r == 1) {
             this->state = 1;
-            out = pointer_from_word<snakehead::Awaitable*>(w);
+            out = value_of_word<Y>(w);
             return true;
         }
         this->state = -1;
         using R = decltype(this->returned);
         if constexpr (!std::is_same_v<R, snakehead::NoneType>)
             if (r == 0)
-                this->returned = from_word<R>(w);
+                this->returned = value_of_word<R>(w);
         return false;
     }
+};
+
+// A coroutine of the program (an async def's generator in the VM) as the host takes one,
+// snakehead::Coroutine<T> (C).
+template <class C>
+struct VmCoroutine final : VmGenerator<VmCoroutine<C>, C> {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
 };
 template <class C>
 const snakehead::GcType VmCoroutine<C>::gc_type = snakehead::heap_type<VmCoroutine<C>>();
