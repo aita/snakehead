@@ -27,13 +27,14 @@ to be replaced by measurements as the steps are built.
 | the kernel design | K1 to K5: no exceptions in a kernel; one `@kernel` with `fp=` and `unroll=`, and a build option for whole modules; vectors and matrices are value classes of the support package; shader inputs are `Uniform[T]`, `Attribute[T]`, `Varying[T]` (`Annotated` aliases); `f32`/`f64` keep their type and follow IEEE, under CPython too; GPU columns stay on the device, device memory is a counted resource; outputs in order: C++ without the runtime, GLSL ES 3.0, then CUDA. SPIR-V and graphics stages are proposed (2026-12-09), not decided | The GPU section follows the kernel design and adds only what MIR gives (GPUs) |
 | the VM design, the JIT design | The register VM is the dynamic side (V1 to V3); its JIT traces the VM's bytecode; the JIT's LIR has an agreed shape (SSA with block arguments, no undefined behaviour, `ref` and `rawptr`, raise edges, `safepoint`, `guard`/`deopt`), its semantics in Rocq, and a pseudo-assembly below it; subset assemblers for x86-64, AArch64 and RISC-V exist in Snakehead (a draft, `snakehead.jit.asm`). Whether a machine-level IR sits below the LIR is open there | MIR is proposed as that machine-level IR, shared by the JIT and the AOT backends, and the native backend reuses the JIT design's assemblers (Q19) |
 | the bare-metal design | M1: 32-bit microcontrollers first with the full runtime, 8-bit AVR later through a profile without the collector; on boards the C++ output is kept, since every board ships a C/C++ toolchain. | Boards are served by the C++ backend; the sample targets here are another thing ("The sample target: AVR") |
-| the owner, 2026-12-20 | WebAssembly written directly, first; a native backend whose worth is not optimisation; a JIT; usable by other compilers; readable, extensible, backends as plugins; one sample of the CPUs LLVM serves badly, AVR (D15); GPUs as the kernel design decided; a C compiler; **the runtime stays C++** (D13); one IR stack shared with the VM's JIT (D14); the open questions as proposed, the names to be chosen later after a part of the snakehead fish (Q1) | this note |
+| the owner, 2026-12-20 | WebAssembly written directly, first; a native backend whose worth is not optimisation; a JIT; usable by other compilers; readable, extensible, backends as plugins; one sample of the CPUs LLVM serves badly, AVR (D15); GPUs as the kernel design decided; a C compiler; ~~the runtime stays C++~~ (D13, revised the same day: its core in C and Python, with no libstdc++ outside the C++ backend); one IR stack shared with the VM's JIT (D14); the open questions as proposed, the names to be chosen later after a part of the snakehead fish (Q1) | this note |
+| the owner, 2026-12-20 (the release plan) | Self-hosting before any new backend. 0.3: threads on the shared heap (the collector stops threads at safe points, which also lets a stand-alone program collect), a fuller standard library, Snakehead code shipped as shared libraries; the runtime's C core begins (D13). 0.4: self-hosting; **the OCaml compiler is kept for good as the reference compiler**, with no freeze: language features go into both, optimisations need not, and a differential test compares the two. 0.5: MIR and WebAssembly first, then Cython | "The order of the work" follows it; the C++-free bootstrap (goal 1) stays a goal, which is why the runtime's core is C (D13) |
 
 ## Goals
 
 1. **Bootstrap without a C++ compiler.** A checked-in seed, `compiler.wasm`, run by a WebAssembly
-   engine, builds the compiler; the runtime comes prebuilt (R1), so no C++ compiler is needed on
-   that path. (Zig bootstraps the same way.)
+   engine, builds the compiler; the runtime's core is C (D13), built by the project's own C
+   compiler or shipped prebuilt (R1), so no C++ compiler is needed on that path. (Zig bootstraps the same way.)
 2. **WebAssembly first.** The first backend besides C++ writes `.wasm` directly, without
    Emscripten.
 3. **A native backend that is not about optimisation.** It loses to the C++ backend on the
@@ -134,9 +135,30 @@ LIR that the JIT design left open, and the only one other front ends see. LIR to
   it, and adding it after B1 would redesign MIR.
 - **D12. The project's front ends are Snakehead and C; no C++.** C++'s front end is too large for
   what it would give; C++ code meets these backends through the C ABI.
-- **D13. The runtime stays C++** (owner, 2026-12-20; Q16). It is not ported to C; the new backends
-  link it prebuilt through its C ABI (R1); only what the multiple-backends plan and the containers-in-Snakehead plan already move (containers in
-  Snakehead) leaves it.
+- **D13. The runtime's core is C and Python; generated code stays C++** (owner, 2026-12-20;
+  Q16, revising the same day's "the runtime stays C++"). The runtime has three layers:
+  - **RC1. A core in C** (C11; no C++ standard library, exceptions or RTTI): the collector with
+    its safe points, the object header, descriptors and type registry, the pending exception
+    and fatal errors, interrupts and per-thread state, the release queue, the jobs' heaps, the
+    ffi loader, Unicode tables, `str`/`bytes` primitives, the inner big-integer primitives,
+    output and reports. Its boundary is the C ABI alone (plain functions and plain structs),
+    so the only ABI the runtime asks anyone to keep is C's.
+  - **RC2. The rest in Python**, Snakehead's low-level subset: containers, the methods of `str`
+    and `bytes`, the builtins' logic, formatting, the big-integer slow path. Every backend
+    compiles it itself.
+  - **RC3. A thin, header-only C++ layer** for the C++ backend alone: `gc::Ref<T>`,
+    `Generator<Y, S, R>`, the containers' templates, over RC1. Only this layer may use the C++
+    standard library; generated C++ changes little.
+  - **RC4. No libstdc++ outside the C++ backend**: the outputs of WebAssembly, native, C and MIR
+    are checked in CI to link without the C++ standard library and to hold no C++ symbol.
+  - Why C and not C++ without its standard library: C++ code still needs parts of the C++ ABI
+    runtime (`operator new`, static-local guards, `__cxa_pure_virtual`) and a C++ compiler to
+    build, which would stop goal 1 at the runtime. With a C core, the C compiler (C) and MIR's C
+    backend build the whole runtime.
+  - When: 0.3 writes in C the parts it rebuilds anyway (the collector and its safe points,
+    threads, interrupts, jobs, the ffi loader, the type registry) and splits the layers; 0.4
+    leaves the runtime alone; 0.5 moves the rest to C or Python and adds RC4 before MIR's
+    backends need them.
 - **D14. One IR stack for the VM's JIT and the AOT backends** (owner, 2026-12-20: shared unless
   separating has a merit; Q19). HIR JSON → LIR (the JIT design's shape) → MIR → pseudo-assembly (the JIT design, Rocq)
   → the JIT design's assemblers, for the tracing tier of the VM's JIT and for every AOT backend alike. The
@@ -205,10 +227,13 @@ fn $sum_to(i64 %n) -> i64 fast {
 | Step | What | Who needs a C++ compiler |
 |---|---|---|
 | **R0** | No `setjmp`/`longjmp`: every error of the runtime is a tested return (exceptions C3) | everyone, as today |
-| **R1** | A type-erased C ABI for what is a template today (a list or dict takes its element's size, hash, equality and trace functions; a generator's step is a function pointer); the C++ backend keeps its templates on top. The runtime is built once per target and shipped: `runtime.wasm`, `libsnakehead.a` / `.lib` | the runtime's maintainers only |
-| **R2** | Containers and `str` written in Snakehead (the containers-in-Snakehead plan, the multiple-backends plan), compiled by every backend; the rest of the runtime stays C++ (D13) | the runtime's maintainers only |
+| **R1** | The core in C behind a C ABI (RC1): what is a template today is type-erased there (a list or dict takes its element's size, hash, equality and trace functions; a generator's step is a function pointer); the C++ backend keeps its templates on top (RC3). The core is built once per target and shipped: `runtime.wasm`, `libsnakehead.a` / `.lib`, and as a shared library | no one: the C compiler (C) or any C compiler builds it |
+| **R2** | Containers, `str` and the rest written in Snakehead (RC2), compiled by every backend; no libstdc++ outside the C++ backend (RC4) | no one |
 
-The collector's contract (no stack scanning, idle points, roots) does not change in any step. For
+The collector's contract changes once, in 0.3: threads stop at safe points and their frames are
+found (by a shadow stack or a conservative scan, measured; WebAssembly uses the shadow stack), so
+the C++ stack is no longer guaranteed to go unscanned, and a stand-alone program collects. The
+heap is still scanned precisely, and roots are unchanged. For
 bare metal the runtime's own port layer and split collector are the bare-metal design's and the split collector's work.
 
 ## WebAssembly first (W)
@@ -625,7 +650,7 @@ the backend API serve other languages (B).
 ### Why
 
 - **No outside toolchain at all.** The C libraries a program uses (through `snakehead.ffi` and
-  hosts) are built by the project's own compiler; with the runtime prebuilt (R1, D13), a bootstrap
+  hosts) are built by the project's own compiler; with the runtime's core in C (R1, D13), it builds the runtime too, and a bootstrap
   needs only a WebAssembly engine.
 - **Real headers for `snakehead.ffi`.** `compiler/lib/semantic/cdef.ml` reads cffi's cdef subset
   without a preprocessor; a full preprocessor and C front end read the library's own header
@@ -687,39 +712,39 @@ checking and the diagnostics included). Not measured.
 
 ## The order of the work
 
-**Decided (owner, 2026-12-20)** (Q18). Nothing starts before 0.2 ships (the multiple-backends plan). The order is serial, as the owner
-chose for the kernel design; the decided items keep their order, and this note's steps are placed between them:
+**Decided (owner, 2026-12-20)** (Q18), then re-placed the same day by the release plan:
+**self-hosting comes before any new backend.** The order is serial.
 
-| # | Work | Status |
+| # | Work | Release |
 |---|---|---|
-| 1 | `snakehead.ffi` tier 1 → a thin platform library on it → the HIR JSON (the self-hosting plan's stage 1, L1) → kernels, GLSL first (the kernel design) | decided |
-| 2 | Cython, the first new backend (the multiple-backends plan) | decided |
-| 3 | Containers in Snakehead (the containers-in-Snakehead plan, R2) | decided |
-| 4 | **MIR's foundation**: R0; R1 for what is not a container; HIR JSON → LIR → MIR in Snakehead; the instruction table, interpreter, text form and pass manager (B0, B1, X1, G0); MIR to C and the conformance kit (X2) | decided (2026-12-20) |
-| 5 | **WebAssembly, written directly** (W1 to W3) | decided (2026-12-20) |
-| 6 | JS (the multiple-backends plan) | decided |
-| 7 | **The native backend**, x86-64 Windows, development mode (N1); hot reload (N2, J1); the C and Python APIs (B3) | decided (2026-12-20) |
-| 8 | C# (the multiple-backends plan) | decided |
-| 9 | Lua (the multiple-backends plan) | decided |
-| 10 | **The C compiler** (C1 to C3); **the AVR sample** and the backend API 1.0 (X3 to X5); MIR 1.0 (B4); SPIR-V if the kernel design takes it (G1) | decided (2026-12-20) |
+| 1 | Threads on the shared heap (the collector's safe points); a fuller standard library; Snakehead code shipped as shared libraries; the runtime's layers split and the parts rebuilt written in C (D13) | 0.3 |
+| 2 | Self-hosting, from the HIR JSON (the self-hosting plan's stage 1, L1) to self-compiling, with the OCaml compiler kept as the reference compiler | 0.4 |
+| 3 | The rest of the runtime's core in C or Python, RC4 (D13); R0 | 0.5 |
+| 4 | **MIR's foundation**: HIR JSON → LIR → MIR in Snakehead; the instruction table, interpreter, text form and pass manager (B0, B1, X1, G0); MIR to C and the conformance kit (X2) | 0.5 |
+| 5 | **WebAssembly, written directly** (W1 to W3), then the seed (W4): self-hosting is done by then | 0.5 and on |
+| 6 | Cython (the multiple-backends plan) | after 5 |
+| 7 | JS (the multiple-backends plan) | after 6 |
+| 8 | **The native backend**, x86-64 Windows, development mode (N1); hot reload (N2, J1); the C and Python APIs (B3) | after 7 |
+| 9 | C# (the multiple-backends plan) | after 8 |
+| 10 | Lua (the multiple-backends plan) | after 9 |
+| 11 | **The C compiler** (C1 to C3); **the AVR sample** and the backend API 1.0 (X3 to X5); MIR 1.0 (B4); SPIR-V if the kernel design takes it (G1) | after 10 |
 
-Why there:
-- **After containers (3).** The new backends then monomorphise containers written in Snakehead;
-  before the containers-in-Snakehead plan, R1 would have to give C++'s container templates a type-erased C ABI that the containers-in-Snakehead plan then
-  replaces. The HIR JSON (L1) is done by then, by the kernels.
-- **MIR before JS (4, 5 before 6).** the multiple-backends plan has the JS backend call code compiled to WebAssembly where
-  speed matters; with 5 that code needs neither Emscripten nor clang. It also builds the LIR
-  (the JIT design's shape) for real before the VM's JIT needs it.
-- **The native backend before C# (7).** Hot reload serves hosts with live editing now, and the stack it
-  builds is what the VM's second tier uses (Q20).
-- **The C compiler and the sample last (10).** They serve other people's code and CPUs, after
-  Snakehead's own users are served.
+Why so:
+- **Self-hosting first (2).** Every new backend is written in Snakehead against the HIR JSON; once
+  the compiler itself is in Snakehead, a backend is written once, in one language, and the seed
+  (W4) can follow WebAssembly directly.
+- **MIR and WebAssembly before Cython (4, 5 before 6).** They make the C++-free bootstrap real
+  (goal 1) right after self-hosting. This moves Cython, which the multiple-backends plan put
+  first after 0.2, after them.
+- **The runtime's core before MIR (3).** MIR's backends link the C core and compile the Python
+  layer; they must not meet the C++ standard library.
+- **Containers in Snakehead** come with the 0.2 release, so the new backends monomorphise
+  containers written in Snakehead from the start.
+- **The native backend before C# (8)** and **the C compiler and the sample last (11)**, as before.
 
-Waiting on other work, not placed: the seed (W4) after the self-hosting plan's stage 6; the VM's second tier (Q20)
-when the VM's JIT reaches it; J2, N3, N4, C4, C5, G2 when a program asks.
-
-If the managed backends should all come first, the other order is 4 to 10 after Lua, with the same
-order among themselves; JS then calls WebAssembly through Emscripten until 5.
+Waiting on other work, not placed: the kernel design's outputs (GLSL first) are not placed by
+the release plan; the VM's second tier (Q20) when the VM's JIT reaches it; J2, N3, N4, C4, C5, G2
+when a program asks.
 
 ## Questions
 
@@ -777,7 +802,10 @@ order among themselves; JS then calls WebAssembly through Emscripten until 5.
   following IEEE.
 - ~~**Q15.** What a kernel may call~~ the kernel design's subset ("calls only to other kernels and built-ins every
   output has", proposed there).
-- ~~**Q16.** The runtime in C or in C++~~ **Decided (owner, 2026-12-20): it stays C++** (D13).
+- ~~**Q16.** The runtime in C or in C++~~ **Decided (owner, 2026-12-20): it stays C++**, then
+  revised the same day: **its core in C and Python, generated code in C++, and no libstdc++
+  outside the C++ backend** (D13), to keep the C++-free bootstrap (goal 1) and an ABI that is C's
+  alone.
 - **Q17.** C's scope beyond C17: which C23 features, and how much of GNU C (statement expressions
   and `__attribute__` are needed by system headers; nested functions and computed goto are not).
   **Decided (owner, 2026-12-20): as proposed.** C17 without its optional parts at first (no variable-length arrays, `_Complex` or
