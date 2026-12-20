@@ -1162,12 +1162,26 @@ std::vector<std::vector<Located>> locate(const std::vector<void*>& pcs, std::vec
 
 // The source text of a Python line, from the source map (null where it has none: a build shipped
 // without its map prints the frames without their lines, as CPython does for a missing file).
+std::map<std::pair<std::string, long>, std::string>& added_source_lines()
+{
+    static std::map<std::pair<std::string, long>, std::string> lines;
+    return lines;
+}
+snakehead::os::mutex& source_lines_lock()
+{
+    static snakehead::os::mutex m;
+    return m;
+}
+
 const std::string* source_text(const std::string& file, long line)
 {
     static std::map<std::pair<std::string, long>, std::string> lines;
     static bool built = false;
-    static snakehead::os::mutex building;
-    std::lock_guard<snakehead::os::mutex> hold(building);
+    std::lock_guard<snakehead::os::mutex> hold(source_lines_lock());
+    if (const auto& added = added_source_lines(); !added.empty()) {
+        if (const auto it = added.find({file, line}); it != added.end())
+            return &it->second;
+    }
     if (!built) {
         built = true;
         for (const MapFile& m : source_map())
@@ -1776,6 +1790,13 @@ int run_main(void (*body)(), int argc, char** argv, const Function* top, std::in
     if (interrupted)   // as CPython ends after an uncaught KeyboardInterrupt
         status = detail::interrupted_exit();
     return status;
+}
+
+// A source line an engine without a source map carries (the VM's image): a traceback shows it.
+void add_source_line(std::string_view file, long line, std::string_view text)
+{
+    std::lock_guard<snakehead::os::mutex> hold(source_lines_lock());
+    added_source_lines()[{std::string(file), line}] = std::string(text);
 }
 
 }  // namespace snakehead

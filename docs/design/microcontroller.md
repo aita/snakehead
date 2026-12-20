@@ -1016,8 +1016,8 @@ corpus run the same with a 256 KiB arena and stress 1.
 **`with` in the VM.** `__enter__`, the `as` target, and `__exit__(None, None, None)` on the way
 out by the end of the body, `return`, `break` or `continue` (the exits go through the same
 cleanup list as `finally`). An exception calls `__exit__(e, e, e)` and re-raises unless a
-`bool` result is true. An `__exit__` that reads its type or traceback parameter other than
-comparing it with None is refused (the VM passes the exception for all three). Also added: a
+`bool` result is true. An `__exit__` that reads its type parameter other than comparing it
+with None (or its name) is refused (the VM passes the exception for it). Also added: a
 bare `raise` in an `except` clause, `close()` through `yield from` (the delegate is closed
 first), and functions' qualified names (`f.<locals>.g`, `C.m`) in reprs and errors: image
 version 8 carries a function's qualname after its shown name. Version 9 adds the type of the
@@ -1245,7 +1245,21 @@ read out as a typed copy (DYNTO's rules). SystemExit.code, random.seed()/random(
 third_party_notices(), a NamedTuple's fields as a tuple and its hash come from the shared
 runtime.
 
-The VM corpus is 295 programs of 313, all as CPython.
+A traceback is a value: `e.__traceback__`, `with_traceback()`, the `tb_*` attributes and the
+traceback module read the shared runtime's entries of the exception (natives over
+exception_traceback_read and the `tb.*` accessors), and an `__exit__` gets the exception's
+traceback as its third argument. Image version 15 adds the source lines a traceback can show
+(file, line, text) after the entry, which the loader gives the shared runtime
+(add_source_line), so FrameSummary.line and format_exception read the program's text without
+the file. An exception class's own `__str__` is registered with the runtime
+(register_exception_str), so a report and the traceback module print it as CPython does. The
+exception being handled is kept by the VM too: a runtime operation's error jumps to the
+dispatch loop's entry, which gives the runtime the one handled when that entry began, an
+except clause's that may have ended since; the VM puts its own back. An int literal too large
+for 64 bits is a constant string the VM parses (PARSEI) into a big int; an overloaded
+function's result narrows as the C++ path narrows it.
+
+The VM corpus is 301 programs of 313, all as CPython.
 
 ## 10. Open points
 
