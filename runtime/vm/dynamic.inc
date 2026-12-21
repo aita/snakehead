@@ -2115,6 +2115,69 @@ SNAKEHEAD_VM_HOT const Func* dyn_direct(DOp op, const Word* x, std::uint32_t n, 
     return (*flags & D_DIRECT) != 0 ? o->fn : nullptr;
 }
 
+// A dynamic call with keywords ("f/k1,k2": the last arguments by those names) of a script
+// class's method or of a function value, bound by bind_args and converted here, so that the
+// dispatch loop pushes the callee's frame as dyn_direct's (no C++ recursion: open point 13).
+// The callee, or null for the general path; its arguments written from *base on (a bound
+// method's object first), *fn the function value whose captures follow (or null), *box whether
+// RET boxes its result. A TypeError of the binding is raised from here; one of a conversion is
+// left pending.
+const Func* dyn_bind_kw(DOp op, Word* x, std::uint32_t n, const Image* im, std::uint32_t w, Word** base, FnObj** fn,
+                        bool* box)
+{
+    const std::string_view spec = const_name(im, w >> 8);
+    const auto slash = spec.find('/');
+    if (slash == std::string_view::npos)
+        return nullptr;
+    const Func* f = nullptr;
+    std::uint32_t skip = 1;
+    *fn = nullptr;
+    if (op == DOp::CallMethod) {
+        const VClass* c = script_class(x[0]);
+        if (c == nullptr || (f = find_method(c, spec.substr(0, slash))) == nullptr)
+            return nullptr;
+        *base = x;
+    } else {
+        if (any_kind(x[0]) != A_OBJ || x[0].p->type != &fn_class_gctype())
+            return nullptr;
+        *fn = static_cast<FnObj*>(x[0].p);
+        f = (*fn)->fn;
+        skip = (*fn)->self_ != nullptr ? 1 : 0;
+        *base = skip != 0 ? x : x + 1;
+    }
+    if (f->ptypes.size() < f->nparams || *base + f->nparams > regs + SNAKEHEAD_VM_REGISTERS)
+        return nullptr;
+    for (std::uint32_t i = skip; i < f->nparams; i++)
+        if (f->ptypes[i] == 0 || (i < f->params.size() && f->params[i].kind > 2))
+            return nullptr;
+    std::vector<std::string_view> kws;
+    for (std::string_view rest = spec.substr(slash + 1); !rest.empty();) {
+        const auto comma = rest.find(',');
+        kws.push_back(rest.substr(0, comma));
+        rest = comma == std::string_view::npos ? std::string_view{} : rest.substr(comma + 1);
+    }
+    // the arguments after the callee (a method's after its object)
+    const std::uint32_t nargs = n - 1;
+    if (kws.size() > nargs)
+        return nullptr;
+    std::vector<Word> bound = bind_args(f, skip, x + 1, nargs - static_cast<std::uint32_t>(kws.size()), kws);
+    for (std::uint32_t i = 0; i < bound.size(); i++) {
+        if (f->image->types[f->ptypes[skip + i] - 1].tag == T_ANY)
+            continue;
+        bound[i] = dyn_convert(bound[i], f->image, f->ptypes[skip + i] - 1, nullptr);
+        if (raised())
+            return nullptr;
+    }
+    if (*base + f->nparams > regs_used)
+        regs_used = *base + f->nparams;
+    if (*fn != nullptr && (*fn)->self_ != nullptr)
+        (*base)[0] = wp((*fn)->self_);
+    for (std::uint32_t i = 0; i < bound.size(); i++)
+        (*base)[skip + i] = bound[i];
+    *box = f->rtype != 0 && f->image->types[f->rtype - 1].tag != T_ANY;
+    return f;
+}
+
 // Quickening (SNAKEHEAD_VM_QUICKEN, an image in RAM): a DYN that reads a name (a method call,
 // an attribute) rewritten in place, at its first run, into a QDYN whose word is a slot of its
 // image's own, with its operation and what it learnt; null for the others.

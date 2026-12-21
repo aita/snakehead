@@ -57,6 +57,9 @@ import snakehead;
 // the program's image linked into an executable whose host drives it (build(main=...): the glue
 // defines it), if any: null without one
 [[gnu::weak]] const std::uint8_t* snakehead_vm_program(std::size_t* size);
+// the bytes left on the C stack where it is called (runtime/mcu/freertos: the program task's),
+// if the platform says: null on a desktop, whose thread's stack outlasts the VM's frames
+extern "C" [[gnu::weak]] std::size_t snakehead_stack_left(void);
 
 #if !defined(SNAKEHEAD_GC_MINI)
 #error "the register VM needs the mini collector (SNAKEHEAD_GC_MINI): it scans registers conservatively"
@@ -5983,6 +5986,24 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
                     im = f->image;
                     break;
                 }
+                // with keywords: bound here, and the frame pushed here too
+                Word* kbase;
+                FnObj* kfn;
+                bool kbox;
+                if (const Func* g = dyn_bind_kw(op, x, opC(ins), im, w, &kbase, &kfn, &kbox)) {
+                    fr->ip = ip;
+                    if (!push_frame(g, kbase, static_cast<std::uint16_t>(a), kbox ? M_BOXRET : M_NEXT))
+                        return {false, {}};
+                    if (kfn != nullptr)
+                        for (std::uint32_t i = 0; i < kfn->ncap; i++)
+                            kbase[g->nparams + i] = kfn->caps()[i];
+                    fr = &frames[nframes - 1];
+                    ip = fr->ip;
+                    R = fr->base;
+                    im = g->image;
+                    break;
+                }
+                VM_RAISED();
             } else if (dyn_fast(op, R + opB(ins), &R[a])) {
                 break;
             }
@@ -6159,6 +6180,22 @@ Word execute(int stop)
 }  // namespace
 
 namespace {
+// A call that enters the dispatch loop again from C++ (a native's callback, a dynamic call
+// with keywords, next() of a generator) takes C stack of its own, a few hundred bytes a level,
+// where a call in the loop takes none. On a microcontroller the task's stack (12 KiB on the
+// Pico) runs out before the VM's frames (64): RecursionError, as CPython's C recursion limit,
+// once less than SNAKEHEAD_VM_C_STACK_MARGIN bytes are left (open point 13).
+#ifndef SNAKEHEAD_VM_C_STACK_MARGIN
+#define SNAKEHEAD_VM_C_STACK_MARGIN 3072
+#endif
+bool c_stack_low()
+{
+    if (&snakehead_stack_left == nullptr || snakehead_stack_left() >= SNAKEHEAD_VM_C_STACK_MARGIN) [[likely]]
+        return false;
+    raise_recursion();
+    return true;
+}
+
 Word call_function(const Func* f, Word* args, std::uint32_t n)
 {
     // the arguments above the top frame's registers
@@ -6168,7 +6205,7 @@ Word call_function(const Func* f, Word* args, std::uint32_t n)
     const int stop = nframes;
     Word w;
     w.u = 0;
-    if (!push_frame(f, base, 0))
+    if (c_stack_low() || !push_frame(f, base, 0))
         return w;
     w = execute(stop);
     if (raised())   // an exception left the function: on to the VM's caller as a fault
@@ -6185,7 +6222,7 @@ Word call_function_pending(const Func* f, Word* args, std::uint32_t n)
     const int stop = nframes;
     Word w;
     w.u = 0;
-    if (!push_frame(f, base, 0))
+    if (c_stack_low() || !push_frame(f, base, 0))
         return w;
     return execute(stop);
 }
@@ -6212,7 +6249,7 @@ Word call_value_pending(Word fn, const Word* args, std::uint32_t n)
     const int stop = nframes;
     Word w;
     w.u = 0;
-    if (push_frame(o->fn, base, 0)) {
+    if (!c_stack_low() && push_frame(o->fn, base, 0)) {
         for (std::uint32_t i = 0; i < o->ncap; i++)
             base[o->fn->nparams + i] = o->caps()[i];
         w = execute(stop);
@@ -6234,7 +6271,8 @@ void close_dropped_gen(GenObj* g)
         return;
     }
     Word* base = nframes > 0 ? frames[nframes - 1].base + frames[nframes - 1].fn->nregs : regs;
-    if (nframes >= SNAKEHEAD_VM_FRAMES || base + g->nregs > regs + SNAKEHEAD_VM_REGISTERS) {
+    if (nframes >= SNAKEHEAD_VM_FRAMES || base + g->nregs > regs + SNAKEHEAD_VM_REGISTERS
+        || (&snakehead_stack_left != nullptr && snakehead_stack_left() < SNAKEHEAD_VM_C_STACK_MARGIN)) {
         finish_gen(g);   // no room to run its cleanups
         return;
     }
@@ -6429,6 +6467,8 @@ int resume(std::uint64_t gen, std::uint64_t* out)
         return 0;
     }
     Word* base = nframes > 0 ? frames[nframes - 1].base + frames[nframes - 1].fn->nregs : regs;
+    if (c_stack_low())
+        return -1;
     if (nframes >= SNAKEHEAD_VM_FRAMES || base + g->nregs > regs + SNAKEHEAD_VM_REGISTERS) {
         raise_recursion();
         return -1;

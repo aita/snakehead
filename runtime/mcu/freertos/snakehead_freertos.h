@@ -19,6 +19,11 @@ extern "C" {
    returns. At the program's end its exit status goes to snakehead_board_exit. */
 void snakehead_freertos_main(uint32_t stack_words);
 
+/* The bytes left on the program task's stack where this is called (SIZE_MAX on another
+   task's): the VM raises RecursionError, as CPython does at its C recursion limit, before a
+   call that enters its loop again from C++ would overflow it (runtime/vm/vm.cpp). */
+size_t snakehead_stack_left(void);
+
 /* time.sleep(): the program's task waits this long (to the tick; under a tick, the board's
    clock is polled) */
 void snakehead_os_sleep_micros(uint64_t micros);

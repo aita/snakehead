@@ -1083,9 +1083,34 @@ converted in their window, the callee's frame is pushed as a typed call's is, an
 boxes the result by the function's return type (a frame's mode `M_BOXRET`; none where the type
 is Any). No C++ recursion is left on such a call, so a deep recursion of dynamic code raises
 `RecursionError` at the VM's frame limit, as typed code does, instead of using the C stack
-(open point 13). Calls with keywords, or with a default that is not a constant, still go
-through the shared runtime. A loop calling a function with a default, a closure and a bound
-method a million times took 0.17 s before and 0.08 s after (CPython 3.14: 0.12 s).
+(open point 13). A loop calling a function with a default, a closure and a bound method a
+million times took 0.17 s before and 0.08 s after (CPython 3.14: 0.12 s).
+
+Calls with keywords are made in the loop too (`dyn_bind_kw`): the arguments are bound to the
+parameters by name as CPython binds them (`bind_args`, its TypeErrors), converted, and written
+into the window, and the frame is pushed as above. They went through the shared runtime, which
+enters the loop again from C++, and each level took 1,704 bytes of C stack on QEMU's Cortex-M3
+(the loop's frame 480, `dyn_exec`'s 496, the host entry's `setjmp` record 272, `dyn_call`'s
+256, ...). With the VM's 64 frames that is more than the task's 16 KiB: a recursion of 80 such
+calls hung QEMU, with 4 KiB it took a hard fault. It now ends in `RecursionError` at the 64th
+frame, as positional calls do.
+
+What still enters the loop again from C++ (a native's callback: `key=`, `sorted`'s, `map`'s;
+`next()` of a generator from a native; `__init__` of a class called through a type object)
+checks the C stack first. A board's FreeRTOS port tells how much of the program task's stack is
+left (`snakehead_stack_left`, runtime/mcu/freertos), and below 3 KiB
+(`SNAKEHEAD_VM_C_STACK_MARGIN`) the call raises `RecursionError`, as CPython does at its C
+recursion limit, instead of overflowing the stack. A recursion through a `key=` callback
+reaches between 5 and 10 levels in QEMU's 16 KiB task (CPython: hundreds), fewer than 5 in a
+12 KiB one (the Pico's); a deeper one needs a bigger task stack
+(`SNAKEHEAD_TASK_STACK_WORDS`). A desktop's thread stack outlasts the VM's frames, and has no
+such check.
+
+All of `tests/vm/cases` (29 programs; `dynamic_calls.py` with a recursion of 50 keyword calls)
+now give on QEMU's Cortex-M3 what they give on shvm. Running them there found that a board's
+C library, newlib-nano, prints neither `%zu` nor `%lld`: "at index zu", "of size ld", and after
+a `%zu` the arguments that follow it read from the wrong place (a codec error's reason came out
+as bytes of the stack). The runtime's messages now format with `%lu` and `%ld`.
 
 **`DYN2` and constants.** An operation of two operands (the arithmetic, the comparisons, `in`,
 `x[i]`, `o.name = v`) reads them where they are, as a typed instruction does, instead of moving
@@ -1689,9 +1714,6 @@ phases and reading their fields), as CPython runs them with their hosts' Python 
     of its opcode) was not built: an instruction is one 32-bit word with its operands, so the
     address would need a word of its own, twice the code in RAM, for a dispatch that computed
     goto already does with one load from a table in flash.
-13. Dynamic code's calls (section 9.8): those with every argument by position push their frame
-    in the dispatch loop, as typed code's do (constant defaults, closures and bound methods
-    included), so their depth is bounded by the VM's frames (`RecursionError`), not by the C
-    stack. Calls with keywords, or with a default that is not a constant, still enter the loop
-    again from C++: on the Pico, whose task stack is 12 KiB, a deep recursion of those may
-    overflow the C stack first. Their depth is to be measured on QEMU.
+13. Done (section 9.8, "Calls in the loop"): dynamic code's calls with keywords are pushed in
+    the dispatch loop as positional ones are, and what still enters the loop again from C++
+    checks the C stack left and raises `RecursionError` before it overflows.

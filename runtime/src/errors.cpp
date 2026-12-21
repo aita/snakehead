@@ -1498,8 +1498,8 @@ void detail::unset_fault_in_caller(const Object* o, const char* attr)
 void fault_slice_size(std::int64_t given, std::int64_t positions)
 {
     char text[120];
-    const int n = std::snprintf(text, sizeof text, "attempt to assign sequence of size %lld to extended slice of size %lld",
-                                static_cast<long long>(given), static_cast<long long>(positions));
+    const int n = std::snprintf(text, sizeof text, "attempt to assign sequence of size %ld to extended slice of size %ld",
+                                static_cast<long>(given), static_cast<long>(positions));
     staged_text.assign(text, static_cast<std::size_t>(n));
     fault_at_sized(FaultKind::ValueError, staged_text.data(), staged_text.size(), SNAKEHEAD_RETURN_ADDRESS(), true);
 }

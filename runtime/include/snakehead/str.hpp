@@ -335,8 +335,8 @@ SNAKEHEAD_INLINE Int ord(const str& c)
     if (code < 0) [[unlikely]] {
         char message[96];
         const int n = std::snprintf(message, sizeof message,
-                                    "ord() expected a character, but string of length %lld found",
-                                    static_cast<long long>(c.size().value()));
+                                    "ord() expected a character, but string of length %ld found",
+                                    static_cast<long>(c.size().value()));
         fault_message(FaultKind::TypeError, message, static_cast<std::size_t>(n));
     }
     return code;

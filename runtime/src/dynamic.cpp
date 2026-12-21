@@ -485,8 +485,8 @@ str percent(std::string_view fmt, std::size_t n, const std::function<Any(std::si
             break;
         default: {
             char buf[96];
-            std::snprintf(buf, sizeof buf, "unsupported format character '%c' (0x%x) at index %zu", conv,
-                          static_cast<unsigned>(static_cast<unsigned char>(conv)), i - 1);
+            std::snprintf(buf, sizeof buf, "unsupported format character '%c' (0x%x) at index %lu", conv,
+                          static_cast<unsigned>(static_cast<unsigned char>(conv)), static_cast<unsigned long>(i - 1));
             (void)start;
             fault_message(FaultKind::ValueError, buf, std::strlen(buf));
         }
