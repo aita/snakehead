@@ -35,6 +35,17 @@
 #define configKERNEL_INTERRUPT_PRIORITY (7 << (8 - configPRIO_BITS))
 #define configMAX_SYSCALL_INTERRUPT_PRIORITY (5 << (8 - configPRIO_BITS))
 
+/* the CM0 port (build.py --cpu cortex-m0plus) asks for these, and names its handlers as CMSIS
+   does; the CM3 port ignores the first and is what board.c's vector table names */
+#define configENABLE_MPU 0
+#define configENABLE_FPU 0
+#define configENABLE_TRUSTZONE 0
+#if defined(__ARM_ARCH_6M__)
+#define vPortSVCHandler SVC_Handler
+#define xPortPendSVHandler PendSV_Handler
+#define xPortSysTickHandler SysTick_Handler
+#endif
+
 #define configASSERT(x) \
     if (!(x)) {         \
         for (;;) {      \

@@ -1052,7 +1052,7 @@ bool dyn_to(Word w, const Image* im, std::uint32_t t, Word* out)
             return true;
         }
         if (const EnumBox* e = enum_box(w); e != nullptr && e->im == im && e->t == t) {
-            *out = wI(e->pos);
+            *out = wI(std::int64_t{e->pos});
             return true;
         }
         return false;
