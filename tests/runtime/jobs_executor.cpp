@@ -5,6 +5,7 @@
 // with max_workers=None runs each job at its submit, on the caller's thread; an executor collected
 // before its shutdown lets its workers end, and the program still runs its queued jobs. Built and
 // run by tests/runtime_test.py (also under ASan/UBSan and TSan).
+// runtime_test: not gc-mini (worker threads and a heap a job: the mini collector has one heap and runs every job at its submit)
 #include "snakehead/snakehead.hpp"
 
 #include <atomic>

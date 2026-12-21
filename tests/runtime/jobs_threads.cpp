@@ -5,6 +5,7 @@
 // job built; a third of the jobs are dropped untaken (their heaps freed by the Future's finalizer, or
 // adopted and collected); at the end the main heap holds exactly what is still reachable. Built
 // and run by tests/runtime_test.py (with --sanitize under AddressSanitizer and UBSan).
+// runtime_test: not gc-mini (a heap a job, and an exact count of live objects at the end: the mini collector has one heap and scans the stack conservatively)
 #include "snakehead/snakehead.hpp"
 
 #include <cstdio>
