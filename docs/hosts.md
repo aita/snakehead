@@ -14,6 +14,13 @@ implemented and tested.
   says where the C++ comes from with `__cpp_header__` or `__cpp_module__`. Plain values are
   Python's `int`, `float`, `bool`, `str`; values whose width the C++ fixes are `snakehead.i32`,
   `snakehead.u8`, `snakehead.f32`... (SPEC.md 3.3).
+- **Which build form a host allows.** A `__cpp_module__` host needs the module form
+  (`--modules`). A `__cpp_header__` host that includes only `snakehead/host.h` builds in both
+  forms; one that includes the runtime's C++ headers (`snakehead/snakehead.hpp`, for classes
+  deriving `snakehead::Object`, as `tests/vm/hosts/gauge/gauge.hpp`) needs the header form: the
+  module form imports the runtime as the module `snakehead`, and the header would declare its
+  entities again outside it. The build says so instead of clang's "different definitions in
+  different modules" (`tests/corpus_test.py`, RUNTIME_HEADER_HOSTS).
 - **An `int` at the boundary** is the host's `std::int64_t`. An argument is converted where the
   call stands, after every argument is evaluated and before the host function is entered
   (`snakehead::host_int`): an int past 64 bits is `OverflowError: int too big to convert`
