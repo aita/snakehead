@@ -294,13 +294,15 @@ void init_arena(void *mem, std::size_t bytes) noexcept
 void report_at_exit() noexcept
 {
     const mini::Figures f = mini::figures();
-    std::fprintf(stderr, "gc-mini: arena %zu, live %zu, free %zu, largest free %zu, scanned %zu, collections %llu (compacting %llu, longest %llu us), last pause %llu us, longest %llu us\n",
-                 f.arena_bytes, f.live_bytes, f.free_bytes, f.largest_free, f.scanned_bytes,
-                 static_cast<unsigned long long>(f.collections), static_cast<unsigned long long>(f.compactions),
-                 static_cast<unsigned long long>(f.longest_compacting_pause_us),
-                 static_cast<unsigned long long>(f.last_pause_us), static_cast<unsigned long long>(f.longest_pause_us));
+    // (%lu, not %zu or %llu: newlib-nano's printf, a board's, has neither)
+    std::fprintf(stderr, "gc-mini: arena %lu, live %lu, free %lu, largest free %lu, scanned %lu, collections %lu (compacting %lu, longest %lu us), last pause %lu us, longest %lu us\n",
+                 static_cast<unsigned long>(f.arena_bytes), static_cast<unsigned long>(f.live_bytes),
+                 static_cast<unsigned long>(f.free_bytes), static_cast<unsigned long>(f.largest_free),
+                 static_cast<unsigned long>(f.scanned_bytes), static_cast<unsigned long>(f.collections),
+                 static_cast<unsigned long>(f.compactions), static_cast<unsigned long>(f.longest_compacting_pause_us),
+                 static_cast<unsigned long>(f.last_pause_us), static_cast<unsigned long>(f.longest_pause_us));
 #if defined(SNAKEHEAD_GC_MINI_MEASURE)
-    std::fprintf(stderr, "gc-mini measure: peak live %zu\n", measured.peak_live);
+    std::fprintf(stderr, "gc-mini measure: peak live %lu\n", static_cast<unsigned long>(measured.peak_live));
 #endif
 }
 #endif

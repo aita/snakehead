@@ -124,9 +124,30 @@ def in_loop():
     bm = o.m
     print(bm(1), bm(1, 1), o.m(2), o.m(2, 0))
     d = down
-    print(d(300))
+    print(d(50))   # (under the 64 frames of a 32-bit VM)
     try:
         h()
     except TypeError as e:
         print("TypeError", e)
 in_loop()
+# calls with keywords, pushed by the loop as well: bound by name, a closure's and a bound
+# method's included; a deep recursion of them (under the VM's 64 frames on 32 bits)
+def down_kw(n, step=1, acc=0):
+    if n == 0:
+        return acc
+    f = down_kw
+    return f(acc=acc + 1, n=n - step)
+def keywords():
+    print(down_kw(n=50), down_kw(n=6, step=2))
+    inn = made(4)
+    print(inn(w=1, v=3), inn(3, w=0))
+    o = Base(10)
+    bm = o.m
+    print(bm(y=0, x=1), o.m(x=2), o.m(1, y=7))
+    g = down_kw
+    for bad in [lambda: g(m=1), lambda: g(1, n=2), lambda: bm(y=1)]:
+        try:
+            bad()
+        except TypeError as e:
+            print("TypeError", e)
+keywords()

@@ -48,8 +48,18 @@ void start_world() noexcept
 
 std::uint64_t micros() noexcept { return snakehead_board_micros(); }
 
+// The program task's stack, as far as the program may use it: its lowest address, taken from
+// the task function's own frame (near the top) less the task's size, and a little above it for
+// what is above that frame (snakehead_stack_left)
+std::size_t program_stack_bytes = 0;
+char *program_stack_floor = nullptr;
+char *program_stack_top = nullptr;
+
 void program_task(void *)
 {
+    char top;
+    program_stack_top = &top;
+    program_stack_floor = &top - program_stack_bytes + 256;
     static char name[] = "main";
     static char *argv[] = {name, nullptr};
     const int status = snakehead_program_main(1, argv);
@@ -76,8 +86,17 @@ void snakehead_mcu_mutex_unlock(void *m)
         xSemaphoreGiveRecursive(static_cast<SemaphoreHandle_t>(m));
 }
 
+size_t snakehead_stack_left(void)
+{
+    char here;
+    if (program_stack_floor == nullptr || &here < program_stack_floor - 256 || &here > program_stack_top)
+        return SIZE_MAX;   // another task's stack (or the POSIX simulator's threads): not known
+    return &here > program_stack_floor ? static_cast<size_t>(&here - program_stack_floor) : 0;
+}
+
 void snakehead_freertos_main(uint32_t stack_words)
 {
+    program_stack_bytes = static_cast<std::size_t>(stack_words) * sizeof(StackType_t);
     gc_lock = xSemaphoreCreateRecursiveMutex();
     snakehead::gc::mini::Port port;
     port.lock = gc_lock_take;
