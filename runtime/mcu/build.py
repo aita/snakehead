@@ -47,20 +47,26 @@ COMMON_CXX = ["-std=c++20", "-ffp-contract=off", "-fno-exceptions", "-fno-rtti",
               "-DSNAKEHEAD_GC_MINI"]
 
 
-def board_setup(board: str, freertos: pathlib.Path, arena: int | None, measure: bool = False) -> dict[str, object]:
+def board_setup(board: str, freertos: pathlib.Path, arena: int | None, measure: bool = False,
+                cpu: str = "cortex-m3") -> dict[str, object]:
     bdir = HERE / "boards" / board
     common_inc = [f"-I{RUNTIME / 'include'}", f"-I{bdir}", f"-I{HERE / 'freertos'}", f"-I{freertos / 'include'}"]
     defines = [] if arena is None else [f"-DSNAKEHEAD_GC_MINI_ARENA={arena}"]
     if measure:
         defines.append("-DSNAKEHEAD_GC_MINI_MEASURE")
     if board == "qemu-mps2":
-        port = freertos / "portable" / "GCC" / "ARM_CM3"
-        arch = ["-mcpu=cortex-m3", "-mthumb"]
+        # --cpu cortex-m0plus: the RP2040's instruction set (ARMv6-M, which the MPS2's Cortex-M3
+        # runs too) with FreeRTOS's CM0 port, and the atomics an ARMv6-M core has no instructions
+        # for from freertos/atomic_armv6m.c (docs/design/microcontroller.md, open point 3)
+        m0 = cpu == "cortex-m0plus"
+        port = freertos / "portable" / "GCC" / ("ARM_CM0" if m0 else "ARM_CM3")
+        arch = [f"-mcpu={cpu}", "-mthumb"]
         return {
             "cc": "arm-none-eabi-gcc", "cxx": "arm-none-eabi-g++",
             "cflags": arch + ["-Os", "-g", "-ffunction-sections", "-fdata-sections"] + common_inc + [f"-I{port}"] + defines,
             "cxxflags": ["-DSNAKEHEAD_MCU"],
-            "c_sources": [bdir / "board.c", port / "port.c"] + kernel_sources(freertos) + [freertos / "portable" / "MemMang" / "heap_4.c"],
+            "c_sources": [bdir / "board.c", port / "port.c"] + kernel_sources(freertos) + [freertos / "portable" / "MemMang" / "heap_4.c"]
+            + ([port / "portasm.c", HERE / "freertos" / "atomic_armv6m.c"] if m0 else []),
             "ldflags": arch + ["-T", str(bdir / "link.ld"), "-Wl,--gc-sections", "-specs=nano.specs", "-specs=nosys.specs",
                                "-u", "_printf_float"],
             "libs": ["-lm"],
@@ -115,6 +121,8 @@ def main() -> int:
     ap.add_argument("--arena", type=int, default=None, help="the collector's arena in bytes")
     ap.add_argument("--gc-measure", action="store_true",
                     help="build the collector's measurement of what moving objects would gain (docs/design/moving_gc.md)")
+    ap.add_argument("--cpu", default="cortex-m3", choices=["cortex-m3", "cortex-m0plus"],
+                    help="qemu-mps2's instruction set: cortex-m0plus builds for ARMv6-M, the RP2040's")
     ap.add_argument("--freertos", default=os.environ.get("FREERTOS_KERNEL_PATH"))
     ap.add_argument("--snakehead", default=str(ROOT / "_build" / "default" / "compiler" / "bin" / "main.exe"))
     profiles.add_arguments(ap, "mcu")
@@ -155,7 +163,7 @@ def main() -> int:
         if not src.exists() or src.read_text() != text:
             src.write_text(text)
 
-    b = board_setup(a.board, freertos, a.arena, a.gc_measure)
+    b = board_setup(a.board, freertos, a.arena, a.gc_measure, a.cpu)
     cflags: list[str] = b["cflags"]  # type: ignore[assignment]
     jobs: list[tuple[list[str], pathlib.Path, pathlib.Path]] = []
     for src in b["c_sources"]:  # type: ignore[attr-defined]

@@ -27,8 +27,11 @@ SNAKEHEAD_EXPORT namespace snakehead {
 struct StrObject : Object {
     static const GcType gc_type;
     static const Descriptor descriptor;
-    std::int64_t length = 0;   // in code points; size when all ASCII
+    // (size first: on a 32-bit target it takes the 4 bytes the 8-aligned header leaves after
+    // its type pointer, and the header is 16 bytes where it was 24; docs/design/microcontroller.md,
+    // open point 2)
     std::size_t size = 0;      // in bytes
+    std::int64_t length = 0;   // in code points; size when all ASCII
     inline const char* data() const { return reinterpret_cast<const char*>(this + 1); }
     inline char* data() { return reinterpret_cast<char*>(this + 1); }
 };

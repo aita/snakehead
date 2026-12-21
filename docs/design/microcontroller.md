@@ -420,7 +420,9 @@ stdio, or a serial port through `socat`. The design as first written:
 
 **Boards.** In `runtime/mcu/`:
 
-- `boards/qemu-mps2`: QEMU's mps2-an385 (Cortex-M3).
+- `boards/qemu-mps2`: QEMU's mps2-an385 (Cortex-M3). With `--cpu cortex-m0plus`, everything is
+  built for ARMv6-M, the RP2040's instruction set, which the M3 runs too, with FreeRTOS's CM0 port
+  (section 9.14).
 - `boards/posix`: FreeRTOS on Linux threads.
 
 `runtime/mcu/build.py PROGRAM.py --board B --run` compiles the program with `snakehead cpp`, builds
@@ -464,8 +466,8 @@ block`), and for churn it is fragmentation, not the live set: at 168 KiB, 97 KiB
 KiB free, but no free block is larger than 1.2 KiB, and a list's buffer of 1.5 KiB does not fit.
 Placing large blocks at the end of a free block (section 9.3) does not change churn's threshold:
 its large blocks are list buffers that grow and move among small nodes. A compacting or
-size-segregated arena for the buffers is open point 11. The object header on 32-bit targets is
-still open point 2.
+size-segregated arena for the buffers is open point 11. The object header on 32-bit targets is in
+section 9.14.
 
 ### 9.2 The register VM, its backend and the REPL
 
@@ -1638,15 +1640,57 @@ class and reading its fields), `tests/hosts/tables/ledger.py` (dicts and sets bo
 the host) and `tests/hosts/reentry/reentry.py` (a driver making the script's objects in two
 phases and reading their fields), as CPython runs them with their hosts' Python twins.
 
+### 9.14 The object header and atomics on a 32-bit core
+
+**The object header (open point 2).** `gc::Object` is a type pointer, 8-aligned on every target
+(gc.hpp says why): 8 bytes on a 32-bit core, 4 of them spare. The compiler already puts a derived
+type's first 4-byte field in them: under the Itanium C++ ABI, which arm-none-eabi-gcc follows, a
+base with a constructor of its own leaves its tail padding to the derived class. A
+`struct : Object { uint32_t n; }` is 8 bytes, and a VM function value (`FnObj`: function, self, a
+count) is 16. Where the first field is 8 bytes, the spare 4 are lost. `ptype /o` in gdb over the
+QEMU firmware's types found three to pack, each by 8 bytes, since an arena block is a multiple of
+8:
+
+| Type | Before | After | How |
+|---|---|---|---|
+| `StrObject` (every str) | 24 B | 16 B | its byte size (`size_t`) first, in the header's spare 4 bytes, then its length in code points (`int64_t`) |
+| `VObj` (every object of a script class, an int beyond 48 bits, a type as a value) | 16 B + fields | 8 B + fields | the shape of a tuple's fields (`tref`) moved to `VTuple`, the only type that reads it |
+| `EnumBox` (an enum member in an `Any`) | 24 B | 16 B | its position as 32 bits, not 64 |
+
+On a 64-bit host nothing moves (the header has no spare bytes there). The others have no gain to
+take: a generator (`GenObj`, 32 B) and an exception (`BaseException`, 40 B) each have two holes
+of 3 bytes, but closing them leaves them 28 and 36 B, the same blocks of 8. A program that keeps
+1,000 objects of a two-field class, 1,000 strs of four characters and 1,000 tuples
+(`objs.py`, QEMU, `mcu` profile) needed an arena of 120 KiB (116 KiB fails). It now runs in 104
+KiB (100 KiB fails): 16 bytes for each object and str, as the table says.
+
+**Atomics on an ARMv6-M core (open point 3).** The Cortex-M0+ has no `ldrex`/`strex`, so GCC
+compiles `std::atomic`'s read-modify-writes, and every 8-byte access, to calls of `__atomic_*`
+functions. On the Pico, pico-sdk's `pico_atomic` gives them (with its hardware spinlock, for two
+cores). For any other ARMv6-M board, `runtime/mcu/freertos/atomic_armv6m.c` gives them with the
+core's interrupts masked (PRIMASK) around each: atomic on one core, which is where the program's
+tasks run. `runtime/mcu/build.py --board qemu-mps2 --cpu cortex-m0plus` builds the runtime, the
+VM, FreeRTOS (its CM0 port) and newlib's ARMv6-M variant (`Tag_CPU_arch: v6S-M`, and no
+ARMv7-M instruction in the binary) and runs it on QEMU's M3, which runs ARMv6-M code as it is.
+Only `__atomic_fetch_and_4` is called (the interrupt flag's clear, `interrupt.hpp`); the jobs,
+which use the others, are not built on a microcontroller. All 28 cases of `tests/vm/cases` give
+the output shvm gives.
+
 ## 10. Open points
 
 1. Whether the C++ path's `Any` should be NaN-boxed as the VM's is (section 9.7), measured on the
-   RP2040 (section 4.5).
-2. The object header on 32-bit targets: its size per object, and what can be packed.
-3. 32-bit atomics on the M0+ (no `ldrex`/`strex`): pico-sdk's `pico_atomic`, or interrupts
-   masked through PRIMASK on other boards.
+   RP2040 (section 4.5). Needs the board: the question is the time of a dynamic operation on an
+   M0+ executing from flash through the XIP cache, with its wait states, against the RAM an
+   8-byte `Any` saves. QEMU executes the code but models neither the cache nor the timing.
+2. Done (section 9.14): 8 bytes with 4 spare, which a derived type's 4-byte field already takes;
+   strs, objects of script classes and enum boxes are 8 bytes smaller on a 32-bit core.
+3. Done (section 9.14): `pico_atomic` on the Pico, `runtime/mcu/freertos/atomic_armv6m.c`
+   (PRIMASK) on other ARMv6-M boards, run on QEMU with `--cpu cortex-m0plus`.
 4. The Pico build is done (section 9.2) but not run on hardware: the next step is a Pico with
-   the Debug Probe's UART, `snakehead repl --device "socat - /dev/ttyACM0,raw,echo=0"`.
+   the Debug Probe's UART, `snakehead repl --device "socat - /dev/ttyACM0,raw,echo=0"`. Needs the
+   board. What QEMU can stand in for is done: the same code for ARMv6-M (section 9.14) and the
+   program in flash read in place (open point 10). What only the board shows: pico-sdk's boot and
+   clocks, its UART over USB, the RP2040's own memory map, and its timing.
 5. The VM's coverage: every program of `tests/corpus_test.py` (section 9.5, "Every program of
    corpus_test"), reflection's steps 2 to 4 included. Left: a few element types and operators
    the compiler refuses by name for the VM; those tried (an Enum of int and str values, a
@@ -1654,7 +1698,12 @@ phases and reading their fields), as CPython runs them with their hosts' Python 
    on the C++ path too. The host boundary is done (section 9.13), with copies
    where the VM's containers have another layout. Register
    types in the image, verified at load (section 4.2): done for the variables' registers
-   (section 9.2, "Registers"); the temporaries have no types recorded.
+   (section 9.2, "Registers"). The temporaries have no types recorded, by design
+   (docs/design/moving_gc.md, "A temporary register stays conservative"): one register holds
+   values of several types over a function, so typing it needs a type per register at each
+   instruction that can collect (a stack map), flash for every function, and a temporary is live
+   only within a statement. The objects it pins are what a conservative root pins (2–3 KB in the
+   measurements of moving_gc.md).
 6. Done. The corpus runs on the mini collector (section 9.9), and so do the runtime's own tests:
    `tests/runtime_test.py --gc-mini` builds tests/runtime with runtime/src/gc/mini.cpp in a 4 MiB
    arena. The 10 that apply pass, also with a collection before every 7th allocation and every
@@ -1721,7 +1770,9 @@ phases and reading their fields), as CPython runs them with their hosts' Python 
 12. Build options for where the image lives and how fast it runs: built (section 6,
     runtime/vm/profiles.py, docs/build.md), with the profiles `desktop`, `mcu` and `mcu-fast`.
     Left: measuring each on the board (open point 4), the hot paths in SRAM above all, and
-    direct threading. Direct threading (each instruction's handler address in the code, in place
+    direct threading. Needs the board: what the profiles trade is execution from flash through
+    the XIP cache against copies in SRAM, which QEMU executes alike, at no cost of its own for
+    either. Direct threading (each instruction's handler address in the code, in place
     of its opcode) was not built: an instruction is one 32-bit word with its operands, so the
     address would need a word of its own, twice the code in RAM, for a dispatch that computed
     goto already does with one load from a table in flash.

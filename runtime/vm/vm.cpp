@@ -701,7 +701,7 @@ struct Image {
 // reference.
 enum FieldKind : std::uint8_t { FK_INT, FK_NONE, FK_ANY, FK_RAW, FK_REF };
 
-// What a tuple's fields hold, for the collector (VObj::tref): the kinds of its fields. Equal
+// What a tuple's fields hold, for the collector (VTuple::tref): the kinds of its fields. Equal
 // shapes share an entry, so that the table stays as small as the program's tuple types, however
 // many images (the REPL's chunks) name them. The first two entries are a tuple of unknown fields
 // (marked conservatively) and one of Anys (dynamic code's).
@@ -715,9 +715,14 @@ inline std::uint32_t tref_of(const Image* im, std::uint32_t type)
 
 // -- objects of script classes -----------------------------------------------------------
 
+// (the fields after it at its size rounded up to 8: on a 32-bit target 8 bytes, where the header
+// takes its type pointer and nfields the 4 bytes after it; open point 2)
 struct VObj : Object {
     std::uint32_t nfields;
-    std::uint32_t tref = 0;   // a tuple's: its shape (tuple_shapes), by which its fields are traced
+};
+// a tuple: its shape too (tuple_shapes), by which its fields are traced
+struct VTuple : VObj {
+    std::uint32_t tref = 0;
 };
 struct VExc : Exception {
     std::uint32_t nfields;
@@ -839,6 +844,7 @@ void trace_registers(Tracer& t, const Func* f, Word* r, std::uint32_t n) noexcep
     }
 }
 
+extern VClass tuple_class;
 void trace_vobj(snakehead::gc::Object* g, Tracer& t) noexcept
 {
     auto* o = static_cast<Object*>(g);
@@ -849,8 +855,8 @@ void trace_vobj(snakehead::gc::Object* g, Tracer& t) noexcept
     Word* f = fields_of(o);
     // a script class's fields by their declared types; a tuple's (one class for every tuple) by
     // the type it was made with
-    if (c->image == nullptr && !c->exception) {
-        const std::uint32_t r = static_cast<VObj*>(o)->tref;
+    if (c == &tuple_class) {
+        const std::uint32_t r = static_cast<VTuple*>(o)->tref;
         if (r == TREF_ANY) {
             for (std::uint32_t i = 0; i < n; i++)
                 f[i].trace_fields(t);
@@ -2840,7 +2846,7 @@ void init_tuple_class()
         return;
     tuple_class.name = "tuple";
     tuple_class.module = "builtins";
-    tuple_class.field_offset = align8(sizeof(VObj));
+    tuple_class.field_offset = align8(sizeof(VTuple));
     tuple_class.gctype.trace = trace_vobj;
     tuple_class.gctype.extension = &tuple_class.desc;
     tuple_class.desc = Descriptor{"tuple", nullptr, &tuple_class.gctype, "builtins", 0, Kind::Class, 0, 0, 0, nullptr};
@@ -2854,7 +2860,7 @@ Object* new_tuple(std::uint32_t n, std::uint32_t tref)
     const snakehead::gc::Type* t = &tuple_class.gctype;
     std::memcpy(p, &t, sizeof t);
     static_cast<VObj*>(p)->nfields = n;
-    static_cast<VObj*>(p)->tref = tref;
+    static_cast<VTuple*>(p)->tref = tref;
     return static_cast<Object*>(p);
 }
 
@@ -3121,10 +3127,11 @@ inline bool dyn_fast(snakehead::dyn::Op op, const Word* x, Word* out)
 // It is equal to a member of its type at its position, and an IntEnum's or a StrEnum's to its
 // value, as CPython's; it hashes as CPython's (Enum.__hash__ is its name's, IntEnum's and
 // StrEnum's int's and str's) and shows as the member.
+// (a position of 32 bits: 16 bytes on a 32-bit target, where an int64_t made it 24; open point 2)
 struct EnumBox : Object {
     const Image* im;
     std::uint32_t t;
-    std::int64_t pos;
+    std::uint32_t pos;
 };
 VClass enumbox_class;
 void trace_nothing(snakehead::gc::Object*, Tracer&) noexcept {}
@@ -3144,7 +3151,7 @@ Word box_enum(const Image* im, std::uint32_t t, std::int64_t pos)
     auto* e = static_cast<EnumBox*>(static_cast<Object*>(p));
     e->im = im;
     e->t = t;
-    e->pos = pos;
+    e->pos = static_cast<std::uint32_t>(pos);
     return wp(e);
 }
 inline const EnumBox* enum_box(Word w)
@@ -3265,7 +3272,7 @@ std::string any_text(Word w, bool as_str_)
     if (is_typebox(o))
         return snakehead::type_repr(reinterpret_cast<const Descriptor*>(fields_of(o)[0].p)).text();
     if (const EnumBox* e = enum_box(w))
-        return text_of(wI(e->pos), e->im, e->t, as_str_);
+        return text_of(wI(std::int64_t{e->pos}), e->im, e->t, as_str_);
     if (o->type == &BytesObject::gc_type)
         return snakehead::detail::bytes_repr(bview(w).view());
     if (o->type == &ByteArrayObject::gc_type)
@@ -3434,7 +3441,7 @@ bool any_truth(Word w)
     if (w.p->type == &StrObject::gc_type)
         return as_str(w).size() != 0;
     if (const EnumBox* e = enum_box(w))
-        return truth(wI(e->pos), e->im, e->t);
+        return truth(wI(std::int64_t{e->pos}), e->im, e->t);
     if (is_list_object(w.p))
         return list_size(w.p) != 0;
     if (is_tuple_object(w.p))
@@ -3541,7 +3548,7 @@ bool any_unbox(Word w, const Image* im, bool cls, std::uint32_t what, bool narro
         case T_ENUM:
             if (const EnumBox* e = enum_box(w); e != nullptr && e->im == im && e->t == what) {
                 ok = true;
-                *out = wI(e->pos);
+                *out = wI(std::int64_t{e->pos});
             }
             break;
         case T_TUPLE: case T_TUPOF: ok = dyn_to(w, im, what, out); break;   // (a tuple of Anys: a typed copy)
