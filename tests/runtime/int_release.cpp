@@ -51,6 +51,9 @@ int main()
         (void)hd;
         (void)hs;
         (void)ht;
+        // a u64 at or above 2**63 is the int it is, not the negative int64 of its bits
+        for (const std::uint64_t u : {std::uint64_t{1} << 63, ~std::uint64_t{0}, (std::uint64_t{1} << 62) + 7, std::uint64_t{5}})
+            expect(hash_key(u) == hash_key(Int::from_u64(u)), "a u64's key hash is its int's");
     }
     {
         // a released cell is the next its class gives, and the count goes back

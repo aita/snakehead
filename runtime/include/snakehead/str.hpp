@@ -454,6 +454,16 @@ inline std::uint64_t key_bits(std::int64_t x)
 #endif
     return static_cast<std::uint64_t>(x);
 }
+// An unsigned 64-bit value at or above 2**63 is the int it is (always big), not the negative
+// int64 its bits read as
+inline std::uint64_t key_bits(std::uint64_t x)
+{
+#if SNAKEHEAD_BIGINT
+    if (x > static_cast<std::uint64_t>(INT64_MAX)) [[unlikely]]
+        return x % ((std::uint64_t(1) << 61) - 1);
+#endif
+    return key_bits(static_cast<std::int64_t>(x));
+}
 }  // namespace detail
 
 inline std::uint64_t hash_key(Int v)
@@ -503,7 +513,10 @@ template <class T>
     requires(std::is_integral_v<T> && !std::is_same_v<T, bool> && !std::is_same_v<T, std::int64_t>)
 std::uint64_t hash_key(T v)
 {
-    return detail::key_mix(detail::key_bits(static_cast<std::int64_t>(v)));
+    if constexpr (std::is_unsigned_v<T>)
+        return detail::key_mix(detail::key_bits(static_cast<std::uint64_t>(v)));
+    else
+        return detail::key_mix(detail::key_bits(static_cast<std::int64_t>(v)));
 }
 inline std::uint64_t hash_key(std::int64_t v) { return detail::key_mix(detail::key_bits(v)); }
 inline std::uint64_t hash_key(float v) { return hash_key(static_cast<double>(v)); }
