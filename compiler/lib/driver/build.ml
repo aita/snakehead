@@ -51,6 +51,40 @@ let check_no_module_hosts (project : Semantic.Project.t) (p : Hir.program) =
         m.host_imports) p.modules;
   List.iter (fun src -> if is_module_interface src then fail ("the host source " ^ src)) project.sources
 
+(* The module form imports the runtime as the module `snakehead`, whose entities are attached to
+   it: a host header that includes the runtime's C++ headers (snakehead/snakehead.hpp and the
+   like, for host classes deriving snakehead::Object) would declare them again in the global
+   module, which clang refuses ("different definitions in different modules"). Such a host needs
+   the header form, or its API as a C++ module that imports snakehead. A header that includes
+   only snakehead/host.h (the C interface) builds in both forms. *)
+let runtime_include_of file =
+  match open_in_bin file with
+  | exception Sys_error _ -> None
+  | ic ->
+    let text = Fun.protect ~finally:(fun () -> close_in ic) (fun () -> really_input_string ic (in_channel_length ic)) in
+    let re = Str.regexp "^[ \t]*#[ \t]*include[ \t]*[\"<]\\(snakehead/[^\">]*\\)[\">]" in
+    let rec find pos =
+      match Str.search_forward re text pos with
+      | exception Not_found -> None
+      | _ ->
+        let h = Str.matched_group 1 text in
+        if h = "snakehead/host.h" then find (Str.match_end ()) else Some h in
+    find 0
+
+let check_header_hosts_in_modules (p : Hir.program) =
+  List.iter (fun (m : Hir.module_) ->
+      List.iter (function
+          | Hir.HostHeader h ->
+            (match runtime_include_of h with
+             | Some inc ->
+               failwith (Printf.sprintf "the host header %s that %s imports includes the runtime's %s: the module form \
+                                         (--modules, build(modules=True)) imports the runtime as the module snakehead, so \
+                                         such a host needs the header form, or its API as a C++ module (__cpp_module__)"
+                           (Filename.basename h) m.file inc)
+             | None -> ())
+          | Hir.HostModule _ -> ())
+        m.host_imports) p.modules
+
 (* The import cycles of [p]: the strongly connected components of the modules' imports
    that hold more than one module, each a list of its modules in the program's order (a module
    importing itself needs no unit of its own). *)
@@ -108,7 +142,7 @@ let with_cstdint (h : Cppgen.Cpp.file) = { h with includes = List.sort_uniq comp
 let generate ?(project = Semantic.Project.empty) ?(modules = false) ?(split_members = true) file : generated =
   let p = Semantic.Front.load_program ~project file in
   check_cycle_reads ();
-  if not modules then check_no_module_hosts project p;
+  if not modules then check_no_module_hosts project p else check_header_hosts_in_modules p;
   let names = List.map (fun (m : Hir.module_) -> m.mod_name) p.modules in
   if not modules && List.mem (p.name ^ "_main") names then
     failwith (Printf.sprintf "the module %s_main would share its file with the entry point of the program %s in a build \
