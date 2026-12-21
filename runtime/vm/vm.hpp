@@ -29,6 +29,17 @@ int run(Image* image, bool program = true);
 // done. Returns at the end of the stream.
 void repl(bool (*read)(void* data, std::uint8_t* buf, std::size_t n), void* data);
 
+// For a host that drives the program itself (build(main=...)): the program's image, which
+// `snakehead vm` links into the executable, is loaded and its modules' top level run at the
+// first call; then the function `name` ("mod.f") is called with its arguments' words, and its
+// result's word returned. An exception leaving it is raised on, as a fault (the host's
+// guarded_call), as one leaving a C++ path's function is.
+std::uint64_t call(const char* name, const std::uint64_t* args, std::uint32_t n);
+// A host's resumption of a coroutine (a generator) of the program, as its word: 1 when it
+// yielded (*out: what it waits on), 0 when it ended (*out: its return value), -1 when an
+// exception left it (pending). An exception pending at the call (a cancel) is thrown in where it
+// waits.
+int resume(std::uint64_t gen, std::uint64_t* out);
 // The register file's size in slots (a frame's registers are a window into it).
 std::size_t register_slots();
 

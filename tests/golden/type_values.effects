@@ -1,0 +1,8 @@
+Shape.__init__: noraise; noalloc
+Shape.area: noraise; noalloc
+Square.area: noraise; may allocate: line 16 makes an int that has no range (`self.size` is a field of plain int), which may be a big int, which allocates
+Line.area: noraise; noalloc
+Factory.make: may raise TypeError; may allocate: line 34 allocates a Square object (it escapes: returned at line 34)
+pick: may raise KeyError; may allocate: line 38 allocates a dict
+make: may raise TypeError; may allocate: line 43 allocates a Square object (it escapes: returned at line 43)
+main: may raise TypeError, KeyError, IndexError; may allocate: line 47 allocates a list

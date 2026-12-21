@@ -9,6 +9,8 @@ escapes) must be CPython's. Then the tethered REPL (`snakehead repl`) is fed tes
 its output compared with tests/vm/repl.expected (--device runs the REPL against another device:
 the QEMU board, for instance). It also checks that the compiler's opcode list is
 runtime/vm/opcodes.def's, in its order, and that its list of natives is runtime/vm/vm.cpp's.
+--corpus also runs corpus_test's programs (not its host programs, which have their own list)
+on the VM, each against CPython.
 
 shvm is built first (runtime/vm/build.py) unless --shvm names one.
 """
@@ -21,7 +23,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from corpus_test import KNOWN_STDOUT
+from corpus_test import KNOWN_STDOUT, PROGRAMS, SEARCH_PATHS, needs_python, program_env, python_command
 from oracle import require_oracle
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -51,40 +53,82 @@ def last_line(text: str) -> str:
     return lines[-1] if lines else ""
 
 
-# Programs of tests/cases the VM runs differently, for a reason the design note gives (none now).
+# Programs of corpus_test the VM runs differently, for a reason the design note gives (none now).
 # The C++ path's pinned differences (corpus_test.KNOWN_STDOUT: a generator a variable holds is
 # closed at the program's end, SPEC.md 8.1 item 1) hold for the VM too.
 CORPUS_KNOWN: set[str] = set()
 
 
+# (programs whose hosts the VM can call: free functions, host classes of a header and of a module,
+# a host's own driver calling the program (the file CPython runs, then the program), script
+# subclasses of host classes, lists, dicts, sets and callbacks across the boundary, and a driver
+# that makes the script's objects and reads their fields. Not here: poison, whose driver keeps a
+# raw pointer past a collection to see the freed cell poisoned: the VM's collector scans the C
+# stack conservatively, so that pointer keeps the object and there is no freed cell to see.)
+HOST_PROGRAMS = [("tests/hosts/counter/tally.py",) * 2, ("tests/vm/hosts/gauge/meter.py",) * 2,
+                 ("tests/vm/hosts/gauge/values.py",) * 2,
+                 ("tests/hosts/attrs/points.py",) * 2, ("tests/hosts/attrs/optionals.py",) * 2,
+                 ("tests/hosts/attrs/attrs.py",) * 2,
+                 ("tests/vm/hosts/driven/run.py", "tests/vm/hosts/driven/driven.py"),
+                 ("tests/hosts/tasks/run.py", "tests/hosts/tasks/tasks.py"),
+                 ("tests/hosts/counter/report.py",) * 2,
+                 ("tests/hosts/reflect_gc/run.py", "tests/hosts/reflect_gc/reflect_gc.py"),
+                 ("tests/hosts/regions/run.py", "tests/hosts/regions/regions.py"),
+                 ("tests/hosts/tracebacks/run.py", "tests/hosts/tracebacks/tracebacks.py"),
+                 ("tests/hosts/entries/run.py", "tests/hosts/entries/entries.py"),
+                 ("tests/hosts/churn/run.py", "tests/hosts/churn/churn.py"),
+                 ("tests/hosts/boundary/run.py", "tests/hosts/boundary/boundary.py"),
+                 ("tests/hosts/tree/run.py", "tests/hosts/tree/forest.py"),
+                 ("tests/hosts/tables/run.py", "tests/hosts/tables/ledger.py"),
+                 ("tests/hosts/reentry/run.py", "tests/hosts/reentry/reentry.py")]
+
+
 def corpus(snakehead: Path, shvm: Path, out: Path) -> int:
-    """The programs of tests/cases the VM compiles: each must give CPython's stdout and exit
-    status (a construct the VM does not have must be refused when compiling, not run wrong)."""
-    cases = ROOT / "tests" / "cases"
-    env = dict(os.environ, PYTHONPATH=str(ROOT / "cpython-compat"))
-    compiled = same = 0
+    """The programs of corpus_test (tests/cases, tests/corpus, the module programs, packages and
+    import cycles, the reports, the inferred and the VM's own cases; not the host programs,
+    above): each must give CPython's stdout and exit status on the VM,
+    as it does on the C++ path (a construct the VM does not have must be refused when compiling,
+    not run wrong)."""
+    # (PYTHONHASHSEED=0: CPython's str hash with the key the VM's hash() uses, as corpus_test's)
+    env = dict(os.environ, PYTHONPATH=str(ROOT / "cpython-compat"), PYTHONHASHSEED="0")
+    compiled = same = total = 0
     failures = 0
-    for case in sorted(cases.glob("*.py")):
-        image = out / ("corpus_" + case.stem + ".shbc")
-        c = subprocess.run([str(snakehead), "vm", str(case), "-o", str(image)], capture_output=True, text=True, timeout=300)
+    for name, py_file, build, args in PROGRAMS:
+        src = ROOT / build
+        wanted = needs_python(py_file)
+        if "/hosts/" in build or (wanted is not None and sys.version_info[:2] < wanted):
+            continue
+        total += 1
+        image = out / ("corpus_" + name + ".shbc")
+        c = subprocess.run([str(snakehead), "vm", src.name, "-o", str(image)], capture_output=True, text=True,
+                           timeout=300, cwd=src.parent)
         if c.returncode != 0:
             continue
         compiled += 1
+        # (a program's `# env:` line: CPython runs with those variables, as corpus_test's; the VM
+        # runs every job at its submit, which SNAKEHEAD_MAX_WORKERS=0 asks CPython's to)
+        run_env = {**env, **program_env(build)}
+        vm_rc: int | str
         try:
-            vm = subprocess.run([str(shvm), str(image)], capture_output=True, text=True, timeout=60)
+            vm = subprocess.run([str(shvm), str(image), *args], capture_output=True, text=True, timeout=120,
+                                cwd=src.parent, env=run_env)
             vm_out, vm_rc = vm.stdout, vm.returncode
         except subprocess.TimeoutExpired:
             vm_out, vm_rc = "", "timeout"
-        py = subprocess.run([sys.executable, case.name], capture_output=True, text=True, cwd=cases, env=env, timeout=300)
-        pinned = KNOWN_STDOUT.get(case.stem)
+        # (snakehead.build's paths= of a program: on CPython's PYTHONPATH, as corpus_test's)
+        py_env = {**run_env, "PYTHONPATH": os.pathsep.join([env["PYTHONPATH"], *(str(ROOT / d) for d in SEARCH_PATHS.get(name, []))])}
+        # (a package: compiled as its directory, which CPython runs as `python -m package`)
+        cmd, cwd, _ = python_command(py_file)
+        py = subprocess.run([*cmd, *args], capture_output=True, text=True, cwd=cwd, env=py_env, timeout=300)
+        pinned = KNOWN_STDOUT.get(name)
         if (vm_out == py.stdout or (pinned is not None and (vm_out, py.stdout) == pinned)) and vm_rc == py.returncode:
             same += 1
-            if case.stem in CORPUS_KNOWN:
-                print(f"note corpus {case.name}: now the same as CPython (drop it from CORPUS_KNOWN)")
-        elif case.stem not in CORPUS_KNOWN:
+            if name in CORPUS_KNOWN:
+                print(f"note corpus {name}: now the same as CPython (drop it from CORPUS_KNOWN)")
+        elif name not in CORPUS_KNOWN:
             failures += 1
-            print(f"FAIL corpus {case.name}: exit status {vm_rc}, CPython {py.returncode}")
-    print(f"corpus: {compiled} of {len(list(cases.glob('*.py')))} programs compiled, {same} the same as CPython, "
+            print(f"FAIL corpus {name}: exit status {vm_rc}, CPython {py.returncode}")
+    print(f"corpus: {compiled} of {total} programs compiled, {same} the same as CPython, "
           f"{len(CORPUS_KNOWN)} known to differ")
     return failures
 
@@ -111,8 +155,15 @@ def verify_check(snakehead: Path, shvm: Path, out: Path, ops: list[str]) -> int:
         return 1
     data = bytearray(image.read_bytes())
     addf, addi = ops.index("ADDF"), ops.index("ADDI")
-    # the instruction: ADDF A B C with three small registers (A the variable s)
-    at = [i for i in range(len(data) - 3) if data[i] == addf and all(x < 16 for x in data[i + 1:i + 4])]
+    # the instruction: ADDF A B C with three small registers (A the variable s), in the code: before
+    # the source lines a traceback shows (image version 15: a count, then each line's file, number
+    # and text), whose lengths and numbers are other bytes
+    found = [data.find(line.encode()) for line in VERIFY_PROGRAM.splitlines() if line.strip()]
+    first_text = min((x for x in found if x >= 0), default=len(data))
+    file_at = data.rfind(src.name.encode(), 0, first_text)
+    code_end = file_at - 8 if file_at >= 8 else first_text
+    # (after the header: its magic and version, a byte that may equal ADDF's)
+    at = [i for i in range(6, code_end - 3) if data[i] == addf and all(x < 16 for x in data[i + 1:i + 4])]
     vm = subprocess.run([str(shvm), str(image)], capture_output=True, text=True, timeout=60)
     if len(at) != 1 or vm.returncode != 0 or vm.stdout != "0.75\n":
         print(f"FAIL verify: the image as compiled ({len(at)} ADDF found, exit {vm.returncode}): {vm.stderr[-500:]}")
@@ -134,7 +185,7 @@ def main() -> int:
     ap.add_argument("--shvm", type=Path)
     ap.add_argument("--device", help="the REPL's device command (default: shvm --repl)")
     ap.add_argument("--corpus", action="store_true",
-                    help="also run every program of tests/cases the VM compiles, against CPython")
+                    help="also run every program of corpus_test the VM compiles, against CPython")
     args = ap.parse_args()
     require_oracle("tests/vm_test.py")
 
@@ -184,6 +235,26 @@ def main() -> int:
             print(vm.stderr[-2000:])
         else:
             print(f"ok   {case.name} ({image.stat().st_size} bytes of image)")
+
+    # host programs: the VM calls their C++ through the glue `snakehead vm` generates and builds
+    # into a shvm of their own; CPython runs them with the host's Python twin beside them
+    for twin, prog in HOST_PROGRAMS:
+        src = ROOT / prog
+        image = out / ("host_" + src.stem + ".shbc")
+        vm = subprocess.run([str(args.snakehead), "vm", src.name, "-o", str(image), "--run"],
+                            capture_output=True, text=True, cwd=src.parent, timeout=600)
+        py = subprocess.run([sys.executable, Path(twin).name], capture_output=True, text=True, cwd=src.parent, timeout=300,
+                            env=dict(os.environ, PYTHONPATH=f"{ROOT / 'cpython-compat'}{os.pathsep}{src.parent}"))
+        # (stderr's last line where the program failed: a driver's own report on stderr, such as
+        # its collector's counts, is not CPython's)
+        if vm.stdout != py.stdout or vm.returncode != py.returncode or (
+                py.returncode != 0 and last_line(vm.stderr) != last_line(py.stderr)):
+            failures += 1
+            print(f"FAIL host {prog}: exit status {vm.returncode}, CPython {py.returncode}; "
+                  f"error {last_line(vm.stderr)!r}, CPython {last_line(py.stderr)!r}")
+            print(vm.stdout[-1000:] + vm.stderr[-2000:])
+        else:
+            print(f"ok   host {prog}")
 
     if args.corpus:
         failures += corpus(args.snakehead, shvm, out)

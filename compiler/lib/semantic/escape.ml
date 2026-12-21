@@ -85,6 +85,7 @@ let rec flows (e : expr) : value list =
   | Self -> [ S ]
   | Call (Ctor (c, site), _, _) when not c.value -> [ A site ]
   | IfExp (_, a, b) -> flows a @ flows b
+  | Comp (_, v) -> [ V v.vid ]   (* the hidden local its statements build *)
   | Or xs | And xs -> List.concat_map flows xs
   | ToUnion (_, x) | WidenUnion x | UnionCast x | UnionGet (x, _) | NotNone (x, _) | NarrowedAs (x, _, _, _) -> flows x
   (* an object boxed as Any, or read back from one, is the same object *)
@@ -96,6 +97,7 @@ let analyse (body : stmt list) : body_result =
   let mark v why = if not (Hashtbl.mem esc v) then Hashtbl.add esc v why in
   let esc_e why (x : expr) = List.iter (fun v -> mark v why) (flows x) in
   let at what (l : loc) = Printf.sprintf "%s at line %d" what l.line in
+  let st_ref = ref (fun (_ : bool) (_ : stmt) -> ()) in
   let rec ex loop (e : expr) =
     (match e.e with
      | Call (callee, args, _) -> (
@@ -126,6 +128,7 @@ let analyse (body : stmt list) : body_result =
        if f.captures_self <> None then mark S (at "captured by a closure" e.loc)
      | Format ps ->
        List.iter (function FValue x | FFixed (x, _) -> if printing_escapes x then esc_e (at "printed by a __str__ that keeps it" e.loc) x | FLit _ -> ()) ps
+     | Comp (ss, _) -> List.iter (!st_ref loop) ss   (* its statements: the flows into its local *)
      | _ -> ());
     List.iter (ex loop) (children e)
   in
@@ -158,6 +161,7 @@ let analyse (body : stmt list) : body_result =
     List.iter (ex loop) (stmt_exprs s);
     List.iter (List.iter (st inner)) (sub_blocks s)
   in
+  st_ref := st;
   List.iter (st false) body;
   (* binders: a site assigned directly to a local *)
   let binders = Hashtbl.create 8 in

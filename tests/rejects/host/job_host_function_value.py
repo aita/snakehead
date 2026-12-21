@@ -1,4 +1,4 @@
-# error: 9:9: total can only be called here
+# error: 9:9: count, which runs as a job (submit() at line 14), calls the host function total
 from concurrent.futures import InterpreterPoolExecutor
 from tables import total
 

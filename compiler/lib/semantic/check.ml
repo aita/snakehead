@@ -856,6 +856,19 @@ and check_cond fs (e : A.expr) : expr =
 
 (* A function as a value (a snakehead::fn, called with every parameter by position): only one
    whose parameters a Callable[[...], R] describes. *)
+(* `lambda a0, a1...: <call>`, the call given the parameters as its arguments *)
+and host_lambda_ast loc n (call : A.expr list -> A.expr) =
+  let names = List.init n (fun i -> Printf.sprintf "__snakehead_a%d" i) in
+  A.mk (A.Lambda ({ A.posonlyargs = []; args = List.map (fun x -> { A.name = x; annotation = None; aloc = loc }) names;
+                    vararg = None; kwonlyargs = []; kw_defaults = []; kwarg = None; defaults = [] },
+                  call (List.map (fun x -> A.mk (A.Name x) loc) names))) loc
+
+(* a host function as a value: the lambda calling it, of its function type *)
+and host_value_lambda fs loc pts r call =
+  match (host_lambda_ast loc (List.length pts) call).desc with
+  | A.Lambda (args, body) -> check_lambda fs ~expected:(TFunc (pts, r)) loc args body
+  | _ -> assert false
+
 and plain_params loc what (ps : param list) =
   (* dynamic code calls a function value by its parameters' names (the image keeps them) *)
   if List.exists (fun p -> p.pkind = VarArgs || (p.pkind = KwOnly && not (dynamic_now ()))) ps then
@@ -913,6 +926,12 @@ and check_name fs loc n =
         error loc "the generic function %s needs a function type here: assign it where one is annotated (f: Callable[[int], int] = %s)" n n
       | Some (GFunc f) when Hashtbl.mem overloads (func_key f) ->
         error loc "the overloaded function %s as a value is not supported yet: call it" n
+      | Some (GFunc f) when f.generator = None && f.extern <> None ->
+        (* a host function as a value: a lambda calling it, so that the call checks what any
+           call of it checks (its exceptions, its allocations) *)
+        plain_params loc n f.fsig.params;
+        host_value_lambda fs loc (List.map (fun p -> p.pty) f.fsig.params) f.fsig.ret
+          (fun args -> A.mk (A.Call (A.mk (A.Name n) loc, args, [])) loc)
       | Some (GFunc f) when f.generator = None && f.extern = None ->
         plain_params loc n f.fsig.params;
         mk (FuncRef f) (TFunc (List.map (fun p -> p.pty) f.fsig.params, f.fsig.ret)) loc   (* a function value *)
@@ -920,14 +939,16 @@ and check_name fs loc n =
         (* an exception class as a value, a type[BaseException] (suppress(KeyError)): its type
            object, as type(e) gives it *)
         mk (TypeRef (TClass c)) (TType (TClass c)) loc
+      | Some (GClass c) when c.tparams = [] && not (is_protocol c) && not (is_typeddict c) ->
+        (* a class as a value: its type object (reflection's step 2, SPEC.md 3.6) *)
+        mk (TypeRef (TClass c)) (TType (TClass c)) loc
       | Some (GClass _) | Some (GFunc _) -> error loc "%s can only be called here" n
       | Some (GModule _) -> error loc "module %s can only be used as module.name" n
       | Some (GTyping "TYPE_CHECKING") -> mk (Bool false) TBool loc   (* typing.TYPE_CHECKING is False at run time *)
       | Some (GTyping ("InterpreterPoolExecutor" | "Future")) -> error loc "concurrent.futures.%s is not supported as a value (call InterpreterPoolExecutor; Future is a type)" n
       | Some (GTyping _) -> error loc "%s is a typing name" n
       | Some (GAlias _) -> error loc "%s is a type alias: it can only be used in annotations" n
-      | Some (GEnum _) ->
-        error loc "the Enum %s is supported only as %s.MEMBER, %s(value), len(%s) and `for x in %s`" n n n n n
+      | Some (GEnum en) -> mk (TypeRef (TEnum en)) (TType (TEnum en)) loc   (* its type object (step 2) *)
       | None -> (
         match n with
         | "NotImplemented" when fs.ret = TBool ->
@@ -939,6 +960,10 @@ and check_name fs loc n =
           let p = { A.name = "_value"; annotation = None; aloc = loc } in
           let body = A.mk (A.Call (A.mk (A.Name n) loc, [ A.mk (A.Name "_value") loc ], [])) loc in
           check_lambda fs loc { A.posonlyargs = []; args = [ p ]; vararg = None; kwonlyargs = []; kw_defaults = []; kwarg = None; defaults = [] } body
+        | ("int" | "float" | "str" | "bool") when builtin_name fs n ->
+          (* a built-in scalar type as a value: its type object (step 2) *)
+          let t = match n with "int" -> TInt | "float" -> TFloat | "str" -> TStr | _ -> TBool in
+          mk (TypeRef t) (TType t) loc
         | "print" | "len" | "int" | "float" | "range" | "abs" | "super" ->
           error loc "%s can only be called here" n
         | "str" | "bool" | "list" | "dict" | "set" | "tuple" ->
@@ -1125,16 +1150,30 @@ and field_access fs loc (b : expr) attr =
       mk (Const k) k.kty loc
     | None -> (
       match find_method c attr with
-      | Some m when is_host_property m ->
-        (* a host class's read-only property: a call of its method on the object *)
+      | Some m when is_property m ->
+        (* a property (a host class's, or a script class's @property): a call of its method on
+           the object *)
         mk (Call (Method m, [ b ], [ 0 ])) (member_ty c m.msig.ret) loc
       | Some m ->
         (* a bound method as a value: the object is read now *)
         if String.length attr > 4 && String.sub attr 0 2 = "__" then error loc "%s as a value is not supported" attr;
         if m.mast.type_params <> [] then error loc "a generic method as a value is not supported yet";
-        if m.mcls.chost <> None then error loc "a host class's method as a value is not supported yet";
         plain_params loc attr m.msig.params;
-        mk (BoundMethod (b, m)) (TFunc (List.map (fun p -> member_ty c p.pty) m.msig.params, member_ty c m.msig.ret)) loc
+        let pts = List.map (fun p -> member_ty c p.pty) m.msig.params and r = member_ty c m.msig.ret in
+        if m.mcls.chost <> None && m.mhost <> None then begin
+          (* a host class's method as a value: a lambda calling it on the object, which is read
+             now (the outer lambda's argument), as a host function's (check_name) *)
+          let recv = "__snakehead_self" in
+          let outer = check_lambda fs ~expected:(TFunc ([ b.ty ], TFunc (pts, r))) loc
+              { A.posonlyargs = []; args = [ { A.name = recv; annotation = None; aloc = loc } ]; vararg = None;
+                kwonlyargs = []; kw_defaults = []; kwarg = None; defaults = [] }
+              (* (the inner lambda one column on: a closure is named by its place, and no
+                 lambda of the source starts inside the receiver's expression) *)
+              (host_lambda_ast { loc with col = loc.col + 1 } (List.length pts) (fun args ->
+                   A.mk (A.Call (A.mk (A.Attribute (A.mk (A.Name recv) loc, attr)) loc, args, [])) loc)) in
+          mk (CallValue (outer, [ b ], [ 0 ])) (TFunc (pts, r)) loc
+        end
+        else mk (BoundMethod (b, m)) (TFunc (pts, r)) loc
       | None -> (
         match Reflect_types.later_attribute c attr with
         | Some why -> error loc "%s" why
@@ -1156,7 +1195,12 @@ and field_access fs loc (b : expr) attr =
     | "__name__" | "__qualname__" ->
       call_rt (runtime ~allocates:"allocates a str" (CFunc "snakehead::type_attr_name")) TStr loc [ b ]
     | "__module__" -> call_rt (runtime ~allocates:"allocates a str" (CFunc "snakehead::type_attr_module")) TStr loc [ b ]
-    | _ -> error loc "a type object's %s is not supported (__name__, __qualname__ and __module__ are)" attr)
+    | _ -> (
+      match b.e, b.ty with
+      | TypeRef _, TType ((TInt | TFloat | TStr | TBool) as t) ->
+        let n = ty_name t in
+        error loc "the built-in %s as a value (or its methods, %s.name) is not supported here: write a lambda" n n
+      | _ -> error loc "a type object's %s is not supported (__name__, __qualname__ and __module__ are)" attr))
   | TEnum en -> (
     match attr with
     | _ when List.mem attr en.eprops ->
@@ -1527,6 +1571,10 @@ and check_compare_ fs loc (a : A.expr) ops cs =
   | [ (A.Is | A.IsNot | A.Eq | A.NotEq) as op ], [ c ] when is_type_operand fs a || is_type_operand fs c ->
     (* type(x) is C: descriptors compared (a class has no metaclass: == is `is`) *)
     let x = type_value fs a and y = type_value fs c in
+    if x.ty = TAny || y.ty = TAny then
+      (* dynamic code: a type object as an Any, compared as CPython compares them *)
+      dyn (dyn_cmpop op) TBool loc [ to_any x.loc x; to_any y.loc y ]
+    else
     (* each instance of a generic class is a class of its own when compiled (a C++ class
        template's instance, or a constrained class's combination): CPython has one class (
        owner; SPEC.md 8.1) *)
@@ -1674,6 +1722,7 @@ and check_chain fs loc (a : A.expr) ops (cs : A.expr list) =
     let other = if x.ty = TAny then y else x in
     (match other.ty with
      | TClass c | TOptional (TClass c) when not c.value -> ()
+     | TType _ | TOptional (TType _) -> ()   (* a type object (step 2) *)
      | TAny -> error loc "`is` between two Any values is not supported: CPython's answer for ints and strs depends on its caches; narrow them first"
      | t -> error loc "`is` between an Any and %s is not supported (an Any is compared with `is` to None or to an object)" (ty_name t));
     let same = call_rt (runtime (CFunc "snakehead::any_is")) TBool loc [ to_any x.loc x; to_any y.loc y ] in
@@ -2047,6 +2096,7 @@ and check_call fs ?expected loc (f : A.expr) args kws : expr =
       | _ -> false) -> dataclass_fn fs loc n args kws
   | A.Name n when global_of fs n = Some (GTyping "assert_never") -> assert_never fs loc args kws
   | A.Name n when global_of fs n = Some (GTyping "cast") -> typing_cast fs loc args kws
+  | A.Name n when global_of fs n = Some (GTyping "get_type_hints") -> get_type_hints fs loc args kws
   | A.Name n when global_of fs n = Some (GTyping "InterpreterPoolExecutor") -> executor_new fs loc args kws
   | A.Name n when global_of fs n = Some (GTyping "Future") ->
     error loc "Future() is not supported: a Future comes from InterpreterPoolExecutor.submit()"
@@ -2075,6 +2125,8 @@ and check_call fs ?expected loc (f : A.expr) args kws : expr =
       dyn spec TAny loc (c :: List.map (fun a -> as_bound (check_expr fs a)) args
                          @ List.map (fun (k : A.keyword) -> as_bound (check_expr fs k.value)) kws)
     | TAny -> any_use loc "calling it"
+    | TType (TClass k) -> type_call fs loc c k args kws
+    | TType t -> error loc "calling a type[%s] is not supported yet (a type[C] of a class C is)" (ty_name t)
     | t when !Implicit.active && Implicit.is_placeholder t -> placeholder_call fs loc c args kws
     | _ -> error loc "this call is not supported")
 
@@ -2847,8 +2899,8 @@ and builtin_issubclass fs loc args kws =
     let x = check_expr fs a in
     (match x.ty with
      | TExcType -> ()
-     | TType (TClass c) when subclass c Exceptions.base_exc -> ()
-     | t -> error a.loc "issubclass() takes class names, or a type[BaseException] value (not %s)" (ty_name t));
+     | TType (TClass _) -> ()   (* a type object (step 2) *)
+     | t -> error a.loc "issubclass() takes classes (names or type[C] values), not %s" (ty_name t));
     x in
   let subtype c b = call_rt (runtime (CFunc "snakehead::is_subtype")) TBool loc [ c; b ] in
   match args with
@@ -3569,6 +3621,13 @@ and reflect_type fs what (t : A.expr) =
       "%s() takes a type as type[T]: int, float, bool, str, a class, an Enum or a fixed-width type (for T | None, use get_optional; containers come in step 2)"
       what
 
+(* The element type reflect.get_list() and get_dict() take (type[T] forms, and Any): a list or
+   dict field declared with exactly that type is read as itself. *)
+and reflect_elem fs what (t : A.expr) =
+  match t.desc with
+  | A.Name "Any" when (try ann_ty fs.menv t = TAny with Syntax.Diag.Error _ -> false) -> TAny
+  | _ -> reflect_type fs what t
+
 (* T | None of a type reflect.get_optional() or reflect.tag() gives. *)
 and optional_of loc t =
   match t with
@@ -3617,9 +3676,40 @@ and reflect_fn fs loc f (args : A.expr list) (kws : A.keyword list) =
       | "set" -> "an object, a name and a value"
       | _ -> "a FieldInfo and a type" in
     error loc "reflect.%s() takes %s" f shape
-  | ("as_method" | "method" | "invoke"), _ -> error loc "reflect.%s() is reflection's step 3 (methods by name): not supported yet" f
-  | ("new" | "find_type" | "findable"), _ -> error loc "reflect.%s() is reflection's step 4 (construction): not supported yet" f
-  | ("get_list" | "get_dict" | "items" | "entries"), _ -> error loc "reflect.%s() is reflection's step 2: not supported yet" f
+  | "method", o :: n :: r :: ps -> reflect_method fs loc o n r ps
+  | "as_method", { desc = A.Call ({ desc = A.Name "getattr"; _ }, [ o; n ], []); _ } :: r :: ps when builtin_name fs "getattr" ->
+    (* as_method(getattr(o, name), R, A...): the method read by name, as reflect.method reads it *)
+    reflect_method ~as_method:true fs loc o n r ps
+  | "as_method", m :: r :: ps ->
+    let x = as_bound (check_expr fs m) in
+    let sig_ty (t : A.expr) = match t.desc with A.Constant A.None_ -> TNone | _ -> ann_ty fs.menv t in
+    let want = TFunc (List.map sig_ty ps, sig_ty r) in
+    (match x.ty with
+     | TFunc _ when equal_ty x.ty want -> x
+     | TFunc _ -> error m.loc "reflect.as_method() of a %s, which is not a %s" (ty_name x.ty) (ty_name want)
+     | t -> error m.loc "reflect.as_method() takes a bound method read by name (getattr(o, name)) or a method value, not %s" (ty_name t))
+  | ("method" | "as_method"), _ -> error loc "reflect.%s() takes %s, the return type and up to 4 parameter types" f (if f = "method" then "an object, a name" else "a bound method")
+  | "invoke", _ -> error loc "reflect.invoke() is not supported: read the method with reflect.method() and call it"
+  | "find_type", [ n; base ] -> reflect_find_type fs loc n base
+  | "find_type", _ -> error loc "reflect.find_type() takes a name and a class: reflect.find_type(\"mod.Name\", Base)"
+  | ("new" | "findable"), _ -> error loc "reflect.%s() is not supported: construct with a type value, t(...), as find_type() gives it" f
+  | "get_list", [ o; n; t ] ->
+    let x = reflect_object fs "reflect.get_list()" o in
+    let nm = reflect_name fs n in
+    let ty = TList (reflect_elem fs "get_list" t) in
+    reflect_call "get_list" ~t:ty ty loc [ x; nm ]
+  | "get_dict", [ o; n; k; v ] ->
+    let x = reflect_object fs "reflect.get_dict()" o in
+    let nm = reflect_name fs n in
+    let kt = reflect_elem fs "get_dict" k in
+    (match kt with
+     | TInt | TStr | TBool | TFloat | TEnum _ | TFixed _ -> ()
+     | _ -> error k.loc "reflect.get_dict()'s key type is int, str, bool, float, an Enum or a fixed-width type");
+    let ty = TDict (kt, reflect_elem fs "get_dict" v) in
+    reflect_call "get_dict" ~t:ty ty loc [ x; nm ]
+  | "get_list", _ -> error loc "reflect.get_list() takes an object, a name and the element type"
+  | "get_dict", _ -> error loc "reflect.get_dict() takes an object, a name, the key type and the value type"
+  | ("items" | "entries"), _ -> error loc "reflect.%s() is reflection's step 2: not supported yet" f
   | _ -> error loc "snakehead.reflect has no function %s" f
 
 (* vars(o), where a for loop iterates it at once ([vars_at] is its place): o's fields in the
@@ -3721,14 +3811,18 @@ and type_value fs (e : A.expr) =
       mk (TypeRef t) (TType t) loc))
   | _ ->
     let x = check_expr fs e in
-    (match x.ty with TType _ -> () | t -> error loc "a %s compared with a type object" (ty_name t));
+    (match x.ty with TType _ -> () | TAny when dynamic_now () -> () | t -> error loc "a %s compared with a type object" (ty_name t));
     x
 
 (* Whether an operand of a comparison is a type object: type(x), or a local holding one. *)
 and is_type_operand fs (e : A.expr) =
   match e.A.desc with
   | A.Call ({ desc = A.Name "type"; _ }, [ _ ], []) -> builtin_name fs "type"
-  | A.Name n -> (match lookup_local fs n with Some { vty = TType _; _ } -> true | _ -> false)
+  | A.Name n -> (match lookup_local fs n with
+      | Some { vty = TType _; _ } -> true
+      | Some _ -> false
+      | None -> (* int, float, str, bool: the built-in type itself (hints["n"] is int) *)
+        List.mem n [ "int"; "float"; "str"; "bool" ] && builtin_name fs n)
   | _ -> false
 
 (* isinstance(x, D) of an object x of static class [c] (or None): D a subclass of c, tested
@@ -4074,7 +4168,7 @@ and super_call fs loc attr args kws =
     | _ -> error loc "%s has no base class with a method %s (CPython raises AttributeError)" c.cname attr in
   match find_method b attr with
   | None -> error loc "the base classes of %s have no method %s (CPython raises AttributeError)" c.cname attr
-  | Some m when is_host_property m -> error loc "super().%s of a host class's property is not supported yet" attr
+  | Some m when is_property m -> error loc "super().%s of a property is not supported yet" attr
   | Some m when m.mhost <> None -> error loc "super().%s() of a host class's method is not supported yet" attr
   | Some m when implicit_meth m -> error loc "super().%s() of a method without hints is not supported yet: annotate %s.%s" attr m.mcls.cname attr
   | Some m when m.mast.type_params <> [] -> error loc "super().%s() of a generic method is not supported yet" attr
@@ -4092,7 +4186,7 @@ and object_method_call fs loc (f : A.expr) (b : expr) (c : cls) attr args kws =
   | None when is_typeddict c -> error loc "a TypedDict's %s() is not supported yet (d[k], d.get(k), `k in d`, len(d) and del d[k] are)" attr
   | None when is_namedtuple c && List.mem attr [ "_asdict"; "_make"; "_fields"; "count"; "index" ] ->
     error loc "a NamedTuple's %s is not supported yet" attr
-  | Some m when is_host_property m -> error loc "%s is a property: read it without calling it" attr
+  | Some m when is_property m -> error loc "%s is a property: read it without calling it" attr
   | Some m when implicit_meth m ->
     if String.length attr > 4 && String.sub attr 0 2 = "__" then
       error loc "calling %s directly is not supported" attr;
@@ -4121,6 +4215,7 @@ and object_method_call fs loc (f : A.expr) (b : expr) (c : cls) attr args kws =
   | None -> (
     match find_field c attr with
     | Some { fty = TFunc _; _ } -> call_value fs loc (field_access fs f.loc b attr) args kws   (* a field holding a function *)
+    | Some { fty = TType (TClass k); _ } -> type_call fs loc (field_access fs f.loc b attr) k args kws   (* a field holding a class *)
     | _ -> error loc "%s has no method %s" c.cname attr)
 
 (* -- TypedDict ------------------------------------------------------------------------ *)
@@ -5238,6 +5333,318 @@ and exception_arg (x : expr) =
   | Some why -> error x.loc "an exception's args hold Any values: a %s cannot be one yet (%s)" (ty_name x.ty) why
   | None -> to_any x.loc x
 
+(* t(args) of a type object t, a type[C]: the class t holds made with the arguments, as CPython
+   makes it. The program's classes are all known (SPEC.md 3.6, step 2): the arguments evaluated
+   once, in order, then the class compared with C and each class derived from C, and that class's
+   constructor called (each checked as a call of it would be, so a subclass whose __init__ takes
+   other arguments is an error here, where mypy checks C's alone). A class no module the checker
+   has read yet defines is a TypeError at run time. *)
+(* typing.get_type_hints(C) of a class of the program: its annotated names, from its base's down
+   (a later class's replacing an earlier's in place, as CPython's dict update does), each to its
+   type: a class, an Enum, int, float, str, bool or None as the type object itself; any other
+   annotation as a form whose repr is CPython's (list[int], int | None, typing.ClassVar[int]...).
+   Annotated[X, ...] is X, as get_type_hints gives it without include_extras. *)
+and get_type_hints fs loc (args : A.expr list) (kws : A.keyword list) =
+  if kws <> [] then error loc "get_type_hints() with keyword arguments is not supported (only the class)";
+  let c = match args with
+    | [ { A.desc = A.Name n; _ } ] -> (
+        match global_of fs n with
+        | Some (GClass c) when c.tparams = [] && c.chost = None && not c.cbuiltin && not (is_protocol c) -> c
+        | _ -> error loc "get_type_hints() takes a class of the program, by name (not a generic class, a protocol or a host class)")
+    | _ -> error loc "get_type_hints() takes one argument: a class of the program, by name" in
+  let rec chain (k : cls) acc =
+    let acc = k :: acc in
+    match k.base with Some b when not b.cbuiltin && b.chost = None -> chain b acc | _ -> acc in
+  let str_repr s =
+    let q = if String.contains s '\'' && not (String.contains s '"') then '"' else '\'' in
+    let b = Buffer.create (String.length s + 2) in
+    Buffer.add_char b q;
+    String.iter (fun ch -> match ch with
+        | '\\' -> Buffer.add_string b "\\\\"
+        | '\n' -> Buffer.add_string b "\\n"
+        | '\t' -> Buffer.add_string b "\\t"
+        | '\r' -> Buffer.add_string b "\\r"
+        | ch when ch = q -> Buffer.add_char b '\\'; Buffer.add_char b ch
+        | ch -> Buffer.add_char b ch) s;
+    Buffer.add_char b q;
+    Buffer.contents b in
+  let qual md name = if md = "builtins" || md = "" then name else md ^ "." ^ name in
+  let enum_mod (en : enum_) = Option.value (Hashtbl.find_opt mod_pynames en.emod) ~default:"__main__" in
+  let builtin_types = [ "int"; "float"; "str"; "bool"; "bytes"; "bytearray"; "object"; "list"; "dict"; "set"; "frozenset"; "tuple"; "type"; "complex" ] in
+  let unsupported (e : A.expr) = error e.loc "get_type_hints() of %s: this annotation is not supported yet" c.cname in
+  let rec strip g (e : A.expr) = match e.desc with
+    | A.Constant (A.Str s) -> strip g (W.parse_string_annotation e.loc s)
+    | A.Subscript ({ desc = A.Name n; _ }, { desc = A.Tuple (x :: _); _ }) when Hashtbl.find_opt g n = Some (GTyping "Annotated") -> strip g x
+    | _ -> e in
+  (* what a name of the annotation stands for, in its class's module *)
+  let rec render g (e : A.expr) =
+    let e = strip g e in
+    let args_of (x : A.expr) = match x.desc with A.Tuple xs -> xs | _ -> [ x ] in
+    let join xs = String.concat ", " (List.map (render g) xs) in
+    match e.desc with
+    | A.Constant A.None_ -> "None"
+    | A.Constant A.Ellipsis -> "..."
+    | A.Name n -> (
+        match Hashtbl.find_opt g n with
+        | Some (GClass k) -> qual (py_module_of k) k.cname
+        | Some (GEnum en) -> qual (enum_mod en) en.ename
+        | Some (GTyping "Any") -> "typing.Any"
+        | Some (GTyping ("Final" | "ClassVar" as t)) -> "typing." ^ t
+        | Some (GTyping t) when fixed_of_name t <> None -> "snakehead." ^ t
+        | Some _ -> unsupported e
+        | None when List.mem n builtin_types -> n
+        | None -> unsupported e)
+    | A.BinOp (a, A.BitOr, b) -> render g a ^ " | " ^ render g b
+    | A.Subscript ({ desc = A.Name n; _ } as h, x) -> (
+        match Hashtbl.find_opt g n, n with
+        | Some (GTyping "Optional"), _ -> render g x ^ " | None"
+        | Some (GTyping "Union"), _ -> String.concat " | " (List.map (render g) (args_of x))
+        | Some (GTyping ("Final" | "ClassVar" as t)), _ -> "typing." ^ t ^ "[" ^ join (args_of x) ^ "]"
+        | Some (GTyping "InitVar"), _ -> "dataclasses.InitVar[" ^ join (args_of x) ^ "]"
+        | Some (GTyping "Literal"), _ ->
+          let lit (y : A.expr) = match y.desc with
+            | A.Constant (A.Str s) -> str_repr s
+            | A.Constant (A.Int s) -> s
+            | A.UnaryOp (A.USub, { desc = A.Constant (A.Int s); _ }) -> "-" ^ s
+            | A.Constant (A.Bool b) -> if b then "True" else "False"
+            | A.Constant A.None_ -> "None"
+            | A.Attribute ({ desc = A.Name en; _ }, m) -> (
+                match Hashtbl.find_opt g en with
+                | Some (GEnum e') -> "<" ^ e'.ename ^ "." ^ m ^ ": " ^ (match List.assoc_opt m e'.members with
+                    | Some (EInt i) -> Int64.to_string i | Some (EStr s) -> str_repr s | None -> unsupported y) ^ ">"
+                | _ -> unsupported y)
+            | _ -> unsupported y in
+          "typing.Literal[" ^ String.concat ", " (List.map lit (args_of x)) ^ "]"
+        | Some (GClass k), _ when k.tparams <> [] -> qual (py_module_of k) k.cname ^ "[" ^ join (args_of x) ^ "]"
+        | None, ("list" | "dict" | "set" | "frozenset" | "type") -> n ^ "[" ^ join (args_of x) ^ "]"
+        | None, "tuple" -> (match x.desc with
+            | A.Tuple [] -> "tuple[()]"
+            | _ -> "tuple[" ^ join (args_of x) ^ "]")
+        | _ -> unsupported h)
+    | _ -> unsupported e in
+  (* the hint's value: the type object itself where there is one; a form otherwise *)
+  let value g (e : A.expr) =
+    let e = strip g e in
+    let tref t = mk (TypeRef t) (TType TAny) loc in
+    let form text = call_rt (runtime (CFunc "snakehead::type_form")) (TType TAny) loc [ mk (Str text) TStr loc ] in
+    match e.desc with
+    | A.Constant A.None_ -> tref TNone
+    | A.Name n -> (
+        match Hashtbl.find_opt g n, n with
+        | Some (GClass k), _ when k.tparams = [] && not (is_protocol k) && not (is_typeddict k) -> tref (TClass k)
+        | Some (GEnum en), _ -> tref (TEnum en)
+        | Some (GTyping t), _ when fixed_of_name t <> None -> form ("<class 'snakehead." ^ t ^ "'>")
+        | Some (GClass k), _ -> form ("<class '" ^ qual (py_module_of k) k.cname ^ "'>")
+        | Some _, _ -> form (render g e)
+        | None, "int" -> tref TInt
+        | None, "float" -> tref TFloat
+        | None, "str" -> tref TStr
+        | None, "bool" -> tref TBool
+        | None, _ -> form (let r = render g e in "<class '" ^ r ^ "'>"))
+    | _ -> form (render g e) in
+  let entries = ref [] in
+  List.iter (fun (k : cls) ->
+      let g = match Hashtbl.find_opt pctx.module_globals k.cmod with Some g -> g | None -> fs.menv.globals in
+      let body = match Hashtbl.find_opt module_bodies k.cmod with Some b -> b | None -> [] in
+      let def = List.find_map (fun (s : A.stmt) -> match s.s with
+          | A.ClassDef d when d.cname = k.cname -> Some d | _ -> None) body in
+      match def with
+      | None -> error loc "get_type_hints() of %s: the class statement of %s is not found" c.cname k.cname
+      | Some d ->
+        List.iter (fun (s : A.stmt) -> match s.s with
+            | A.AnnAssign ({ desc = A.Name n; _ }, ann, _, true) ->
+              let v = value g ann in
+              if List.mem_assoc n !entries then entries := List.map (fun (m, x) -> if m = n then (m, v) else (m, x)) !entries
+              else entries := !entries @ [ (n, v) ]
+            | _ -> ()) d.cbody) (chain c []);
+  let items = List.concat_map (fun (n, v) -> [ mk (Str n) TStr loc; v ]) !entries in
+  call_builtin_ DictLit (TDict (TStr, TType TAny)) loc items (List.mapi (fun i _ -> i) items)
+
+(* reflect.method(o, name, R, A1, ..., An) (step 3, N1): o's bound method [name] as a
+   MethodN[R, A1, ..., An], a function value of exactly that signature (R and each A as written,
+   compared exactly: an int parameter is not a float one). Closed world, as a call of a type
+   object: the name is compared with each method o's class and its subclasses declare (a
+   subclass's own method where o is one of them); a field, a property, a static or class method
+   is TypeError "'n' of 'C' is not a method", a method of another signature TypeError "method 'n'
+   of 'C' is not a (A1, ...) -> R", another name CPython's AttributeError; a dunder name is the
+   AttributeError too (as reflect.get's). snakehead.reflect raises the same under CPython. *)
+and reflect_method ?(as_method = false) fs loc (o : A.expr) (n : A.expr) (r : A.expr) (ps : A.expr list) =
+  if List.length ps > 4 then error loc "reflect.method() takes at most 4 parameter types (Method0 to Method4)";
+  let x = reflect_object fs "reflect.method()" o in
+  let c = match x.ty with TClass c -> c | _ -> assert false in
+  let nm = reflect_name fs n in
+  let sig_ty (t : A.expr) = match t.desc with
+    | A.Constant A.None_ -> TNone
+    | _ -> ann_ty fs.menv t in
+  let rt = sig_ty r and pts = List.map sig_ty ps in
+  let want = TFunc (pts, rt) in
+  let sig_text = "(" ^ String.concat ", " (List.map ty_name pts) ^ ") -> " ^ ty_name rt in
+  let hidden name ty (e : expr) =
+    let v = new_var name ty in
+    Hashtbl.replace fs.vars v.vname v;
+    (v, mk_stmt (Assign (v, e)) e.loc) in
+  let ov, set_o = hidden (Hidden.rmeth_obj loc) x.ty x in
+  let nv, set_n = hidden (Hidden.rmeth_name loc) TStr nm in
+  let res = new_var (Hidden.rmeth_value loc) want in
+  Hashtbl.replace fs.vars res.vname res;
+  let a d = A.mk d loc in
+  let name_ e = a (A.Name e) in
+  let s d = { A.s = d; sloc = loc } in
+  let str_ t = a (A.Constant (A.Str t)) in
+  let cat xs = List.fold_left (fun acc y -> a (A.BinOp (acc, A.Add, y))) (List.hd xs) (List.tl xs) in
+  let cls_name = a (A.Attribute (a (A.Call (name_ "type", [ name_ ov.vname ], [])), "__name__")) in
+  let raise_ exc parts = s (A.Raise (Some (a (A.Call (name_ exc, [ cat parts ], []))), None)) in
+  let absent = raise_ "AttributeError" [ str_ "'"; cls_name; str_ "' object has no attribute '"; name_ nv.vname; str_ "'" ] in
+  let not_method m =
+    (* as_method(getattr(o, n), ...): getattr read a field's value, or a static method's function *)
+    if as_method then raise_ "TypeError" [ str_ "reflect.as_method() takes a bound method" ]
+    else raise_ "TypeError" [ str_ ("'" ^ m ^ "' of '"); cls_name; str_ "' is not a method" ] in
+  let other_sig m = raise_ "TypeError" [ str_ ("method '" ^ m ^ "' of '"); cls_name; str_ ("' is not a " ^ sig_text) ] in
+  let is_static (m : meth) = List.exists (fun (d : A.expr) -> match d.desc with
+      | A.Name ("staticmethod" | "classmethod") -> true | _ -> false) m.mast.decorators in
+  (* what [m] gives, read on o (narrowed to [k] where k is a subclass of c) *)
+  let answer (k : cls) (mname : string) =
+    match find_field k mname, find_method k mname with
+    | Some _, _ -> [ not_method mname ]
+    | None, Some m when is_property m || is_static m -> [ not_method mname ]
+    | None, Some m ->
+      let mty = TFunc (List.map (fun p -> member_ty k p.pty) m.msig.params, member_ty k m.msig.ret) in
+      if m.mast.type_params <> [] || List.exists (fun p -> p.pkind = VarArgs || p.pkind = KwOnly) m.msig.params
+         || not (equal_ty mty want) then [ other_sig mname ]
+      else [ s (A.Assign ([ name_ res.vname ], a (A.Attribute (name_ ov.vname, mname)))) ]
+    | None, None -> [ not_method mname ] in
+  (* the names of k's own members (fields and methods), dunders left out *)
+  let own (k : cls) =
+    let k = generic_of k in
+    let dunder m = String.length m > 4 && String.sub m 0 2 = "__" && String.sub m (String.length m - 2) 2 = "__" in
+    List.filter (fun m -> not (dunder m))
+      (List.map (fun f -> f.fname) k.fields @ List.map (fun (m : meth) -> m.mname) k.methods) in
+  let rec ancestors (k : cls) = k :: (match k.base with Some b when not b.cbuiltin -> ancestors b | _ -> []) in
+  let rec below (k : cls) = ensure_fields fs.menv k ~reader:fs; k :: List.concat_map below k.subclasses in
+  let up = ancestors (generic_of c) in
+  let names_up = List.sort_uniq compare (List.concat_map own up) in
+  (* a subclass's own name (not c's): by isinstance(o, D), the subclass that declares it first *)
+  let subs = List.filter (fun k -> k != generic_of c) (below (generic_of c)) in
+  let sub_names = List.sort_uniq compare (List.filter (fun m -> not (List.mem m names_up)) (List.concat_map own subs)) in
+  (* a subclass's method, on o narrowed to it (the subclass need not be a name here) *)
+  let answer_sub (k : cls) (mname : string) =
+    match find_field k mname, find_method k mname with
+    | None, Some m when not (is_property m || is_static m) ->
+      let mty = TFunc (List.map (fun p -> member_ty k p.pty) m.msig.params, member_ty k m.msig.ret) in
+      if m.mast.type_params <> [] || List.exists (fun p -> p.pkind = VarArgs || p.pkind = KwOnly) m.msig.params
+         || not (equal_ty mty want) then check_stmt fs (other_sig mname)
+      else
+        let narrowed = mk (NarrowedAs (mk (Local ov) x.ty loc, k, None, Passed)) (TClass k) loc in
+        [ mk_stmt (Assign (res, mk (BoundMethod (narrowed, m)) want loc)) loc ]
+    | _ -> check_stmt fs (not_method mname) in
+  let sub_branch m =
+    let firsts = List.filter (fun (k : cls) ->
+        List.mem m (own k) && not (match k.base with Some b -> find_field b m <> None || find_method b m <> None | None -> false)) subs in
+    let absent_h = check_stmt fs absent in
+    List.fold_right (fun (k : cls) rest ->
+        [ mk_stmt (If (mk (InstanceOf (mk (Local ov) x.ty loc, k)) TBool loc, answer_sub k m, rest)) loc ]) firsts absent_h in
+  let branch_h m body rest =
+    [ mk_stmt (If (mk (Compare (A.Eq, mk (Local nv) TStr loc, mk (Str m) TStr loc)) TBool loc, body, rest)) loc ] in
+  let chain = List.fold_right (fun m rest -> branch_h m (sub_branch m) rest) sub_names (check_stmt fs absent) in
+  let chain = List.fold_right (fun m rest -> branch_h m (List.concat_map (check_stmt fs) (answer (generic_of c) m)) rest) names_up chain in
+  mk (Comp (set_o :: set_n :: chain, res)) want loc
+
+(* reflect.find_type(name, C) (step 4): the class named "module.Name" ("Name": the main
+   module's), as the module's attribute, where it is C or derives from it; None where the program
+   has no module of that name, or the module no such name; TypeError "'name' is not a class
+   derived from C" for another attribute (a function, a variable, an unrelated class) and for a
+   dunder name. Closed world: the names are the program's modules' globals, compared one by
+   one. snakehead.reflect answers the same under CPython from sys.modules (the standard
+   library's modules and snakehead's are not the program's: None). *)
+and reflect_find_type fs loc (n : A.expr) (base : A.expr) =
+  let b = match base.desc with
+    | A.Name bn -> (
+        match global_of fs bn with
+        | Some (GClass b) when b.tparams = [] && not (is_protocol b) && not (is_typeddict b) && b.chost = None -> b
+        | _ -> error base.loc "reflect.find_type() takes a class of the program (not generic, not a Protocol) as its second argument")
+    | _ -> error base.loc "reflect.find_type() takes a class, by name, as its second argument" in
+  let nm = reflect_name fs n in
+  let rty = TOptional (TType (TClass b)) in
+  let hidden name ty =
+    let v = new_var name ty in
+    Hashtbl.replace fs.vars v.vname v;
+    v in
+  let nv = hidden (Hidden.ftype_name loc) TStr in
+  let av = hidden (Hidden.ftype_attr loc) TStr in
+  let res = hidden (Hidden.ftype_value loc) rty in
+  let a d = A.mk d loc in
+  let name_ x = a (A.Name x) in
+  let str_ t = a (A.Constant (A.Str t)) in
+  let int_ i = a (A.Constant (A.Int (string_of_int i))) in
+  let call f xs = a (A.Call (f, xs, [])) in
+  let meth x m xs = call (a (A.Attribute (x, m))) xs in
+  let s d = { A.s = d; sloc = loc } in
+  let wrong = s (A.Raise (Some (call (name_ "TypeError")
+      [ a (A.BinOp (a (A.BinOp (str_ "'", A.Add, name_ nv.vname)), A.Add, str_ ("' is not a class derived from " ^ b.cname))) ]), None)) in
+  (* the attribute's name, and the dunder test *)
+  let pre = [
+    s (A.Assign ([ name_ av.vname ],
+        a (A.Subscript (name_ nv.vname, a (A.Slice (Some (a (A.BinOp (meth (name_ nv.vname) "rfind" [ str_ "." ], A.Add, int_ 1))), None, None))))));
+    s (A.If (a (A.BoolOp (A.And, [ a (A.Compare (call (name_ "len") [ name_ av.vname ], [ A.Gt ], [ int_ 4 ]));
+                                     meth (name_ av.vname) "startswith" [ str_ "__" ];
+                                     meth (name_ av.vname) "endswith" [ str_ "__" ] ])), [ wrong ], [])) ] in
+  let set_n = mk_stmt (Assign (nv, nm)) loc in   (* (its id first: the statements' ids follow their order) *)
+  let pre = set_n :: List.concat_map (check_stmt fs) pre in
+  let wrong_h = check_stmt fs wrong in
+  let entries = Hashtbl.fold (fun md (g : (string, global) Hashtbl.t) acc ->
+      let py = Option.value (Hashtbl.find_opt mod_pynames md) ~default:"__main__" in
+      Hashtbl.fold (fun x gl acc ->
+          if x = "" || Names.is_hidden x then acc
+          (* the built-in exceptions every module's table holds are builtins', not its attributes *)
+          else if (match gl with GClass k -> List.exists (fun (n', c') -> n' = x && c' == k) Exceptions.classes | _ -> false) then acc
+          else
+            let v = match gl with
+              | GClass k when k.tparams = [] && not (is_protocol k) && not (is_typeddict k) && subclass k b -> Some k
+              | _ -> None in
+            let acc = (py ^ "." ^ x, v) :: acc in
+            if py = "__main__" then (x, v) :: acc else acc) g acc) pctx.module_globals [] in
+  let entries = List.sort_uniq (fun (x, _) (y, _) -> compare x y) entries in
+  let none_ = mk_stmt (Assign (res, mk None_ rty loc)) loc in
+  let chain = List.fold_right (fun (full, v) rest ->
+      let body = match v with
+        | Some k -> [ mk_stmt (Assign (res, mk (TypeRef (TClass k)) rty loc)) loc ]
+        | None -> wrong_h in
+      [ mk_stmt (If (mk (Compare (A.Eq, mk (Local nv) TStr loc, mk (Str full) TStr loc)) TBool loc, body, rest)) loc ])
+      entries [ none_ ] in
+  mk (Comp (pre @ chain, res)) rty loc
+
+and type_call fs loc (t : expr) (k : cls) (args : A.expr list) (kws : A.keyword list) =
+  if is_protocol k || is_typeddict k || k.tparams <> [] then error loc "calling a type[%s] is not supported" k.cname;
+  let hidden name (x : expr) =
+    let v = new_var name x.ty in
+    Hashtbl.replace fs.vars v.vname v;
+    (v, mk_stmt (Assign (v, x)) x.loc) in
+  let tv, set_t = hidden (Hidden.tcall_type loc) t in
+  let n = ref 0 in
+  let held (a : A.expr) =
+    (match a.desc with A.Starred _ -> error a.loc "*args in a call of a type object is not supported yet" | _ -> ());
+    let v, s = hidden (Hidden.tcall_arg !n loc) (as_bound (check_expr fs a)) in
+    incr n;
+    (A.mk (A.Name v.vname) a.loc, s) in
+  let pos = List.map held args in
+  let kw = List.map (fun (kx : A.keyword) ->
+      if kx.arg = None then error kx.kloc "** in a call of a type object is not supported yet";
+      let a, s = held kx.value in
+      ({ kx with value = a }, s)) kws in
+  let args' = List.map fst pos and kws' = List.map fst kw in
+  let classes = List.filter (fun (d : cls) ->
+      d != k && d.tparams = [] && d.targs = [] && subclass d k && not d.cbuiltin && not (is_protocol d)) !all_classes in
+  let res = new_var (Hidden.tcall_value loc) (TClass k) in
+  Hashtbl.replace fs.vars res.vname res;
+  let make (d : cls) = mk_stmt (Assign (res, construct fs loc d args' kws')) loc in
+  let is_class (d : cls) = mk (Compare (A.Eq, mk (Local tv) t.ty loc, mk (TypeRef (TClass d)) (TType (TClass d)) loc)) TBool loc in
+  let other =
+    check_stmt fs { A.s = A.Raise (Some (A.mk (A.Call (A.mk (A.Name "TypeError") loc,
+      [ A.mk (A.Constant (A.Str (Printf.sprintf "a class derived from %s that this call does not know (calling a type[%s] makes the program's classes known where it is checked)" k.cname k.cname))) loc ], [])) loc), None); sloc = loc } in
+  let last = if k.cbuiltin then other else [ mk_stmt (If (is_class k, [ make k ], other)) loc ] in
+  let dispatch = List.fold_left (fun rest d -> [ mk_stmt (If (is_class d, [ make d ], rest)) loc ]) last classes in
+  mk (Comp ((set_t :: List.map snd pos) @ List.map snd kw @ dispatch, res)) (TClass k) loc
+
 and construct fs loc (c : cls) args kws =
   Stdmods.check_instantiable loc c;
   match find_method c "__init__" with
@@ -5931,11 +6338,12 @@ and check_stmt_ fs (st : A.stmt) : stmt list =
   | A.Delete [ { desc = A.Subscript (v, { desc = A.Slice (lo, hi, st); _ }); _ } ] -> del_slice fs loc v lo hi st
   | A.Delete [ ({ desc = A.Subscript _; _ } as t) ] -> del_item fs loc t
   | A.Delete [ ({ desc = A.Attribute (_, f); _ } as t) ]
-    when (match (check_expr_ fs t).e with Call (Method m, [ _ ], _) -> is_host_property m | _ -> false) ->
+    when (match (check_expr_ fs t).e with Call (Method m, [ _ ], _) -> is_property m | _ -> false) ->
     (match (check_expr_ fs t).e with
      | Call (Method m, _, _) when host_setter m <> None ->
        error loc "%s is a property of a host class: it cannot be deleted (Python: AttributeError)" f
-     | _ -> error loc "%s is a read-only property of a host class: it cannot be deleted (Python: AttributeError)" f)
+     | Call (Method m, _, _) -> error loc "%s is a read-only property of %s: it cannot be deleted (Python: AttributeError)" f (property_owner m)
+     | _ -> assert false)
   | A.Delete _ -> error loc "del is supported only as del d[k] or del xs[i] yet"
   | A.Import _ | A.ImportFrom _ -> error loc "an import inside an if, loop, try or with is not supported: import at the top level of the module or the function (a standard module is always there; `try: import m except ImportError` has nothing to catch)"
   | A.FunctionDef f -> nested_def fs loc f
@@ -6090,6 +6498,8 @@ and no_host_shadow loc (c : cls) f =
     error loc "%s is a read-only property of the host class %s: a field of a subclass cannot hide it" f m.mcls.cname
   | Some ({ mhost = Some _; _ } as m) ->
     error loc "%s is a method of the host class %s: a field of a subclass cannot hide it" f m.mcls.cname
+  | Some m when is_user_property m ->
+    error loc "%s is a read-only property of %s: a field cannot hide it (CPython: AttributeError: property '%s' of '%s' object has no setter)" f m.mcls.cname f c.cname
   | _ -> ()
 
 and check_ann_assign fs loc (target : A.expr) (ann : A.expr) (value : A.expr option) =
@@ -6221,8 +6631,8 @@ and check_aug_assign fs loc (target : A.expr) op (value : A.expr) =
          let target' = A.mk (A.Attribute (a_name tmp b.loc, f)) target.loc in
          let held = check_stmt fs (a_assign tmp b loc) in
          held @ assign_field fs loc target' f (A.mk (A.BinOp (target', op, value)) loc))
-    | Call (Method m, [ obj ], _) when is_host_property m ->
-      error loc "%s is a read-only property of a host class: it cannot be assigned (CPython: AttributeError: %s)" m.mname (no_setter_text m obj)
+    | Call (Method m, [ obj ], _) when is_property m ->
+      error loc "%s is a read-only property of %s: it cannot be assigned (CPython: AttributeError: %s)" m.mname (property_owner m) (no_setter_text m obj)
     | _ -> error loc "unsupported target")
   | A.Subscript _ -> (
     let t = check_expr_ fs target in
@@ -7799,8 +8209,8 @@ and assign_field fs loc (target : A.expr) f (value : A.expr) =
        let var = declare_var fs loc tmp pty in
        let held = mk_stmt (Assign (var, x)) loc in   (* (first: statements are placed by their ids) *)
        held :: assign_field fs loc target f (a_name tmp value.loc))
-  | Call (Method m, [ obj ], _) when is_host_property m ->
-    error loc "%s is a read-only property of a host class: it cannot be assigned (CPython: AttributeError: %s)" m.mname (no_setter_text m obj)
+  | Call (Method m, [ obj ], _) when is_property m ->
+    error loc "%s is a read-only property of %s: it cannot be assigned (CPython: AttributeError: %s)" m.mname (property_owner m) (no_setter_text m obj)
   | Call (Builtin { info = { bcall = CFunc "snakehead::exception_traceback_read"; _ }; _ }, [ obj ], _) -> (
     (* e.__traceback__ = tb (SPEC.md 4.2): e.with_traceback(tb), the value first as CPython
        evaluates it, so the object must be a name *)
@@ -8435,7 +8845,7 @@ let import_names menv modname (names : A.alias list) =
         | "snakehead", "jobs" ->
           error a.alias_loc "from snakehead import jobs: snakehead.jobs is gone; write `from concurrent.futures import InterpreterPoolExecutor` and submit to an executor"
         | "typing", ("final" | "override") -> true
-        | "typing", "cast" -> true
+        | "typing", ("cast" | "get_type_hints") -> true
         | _, "cpp" when lang && Stdmods.in_std_module () -> true   (* a function of the runtime's (Stdmods.externs) *)
         | "snakehead", "third_party_notices" -> true
         | "typing", ("Literal" | "assert_never" | "overload" | "Protocol" | "NamedTuple" | "TypedDict" | "Required" | "NotRequired") -> true

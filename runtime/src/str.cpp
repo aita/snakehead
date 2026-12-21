@@ -55,6 +55,7 @@ OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 #include <cstdlib>
 #include <cstring>
 #include <limits>
+#include <memory>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -76,8 +77,27 @@ str type_attr_name(const Descriptor* d) { return str(type_short_name(d)); }
 
 str type_attr_module(const Descriptor* d) { return str(d->module != nullptr ? d->module : "builtins"); }
 
+const Descriptor* type_form(const str& text)
+{
+    struct Form {
+        std::string text;
+        Descriptor desc{};
+    };
+    static std::vector<std::unique_ptr<Form>> made;
+    for (const auto& f : made)
+        if (f->text == text.view())
+            return &f->desc;
+    auto f = std::make_unique<Form>();
+    f->text = std::string(text.view());
+    f->desc = Descriptor{f->text.c_str(), nullptr, nullptr, "typing", 0, Kind::Type, DescFlags::type_form};
+    made.push_back(std::move(f));
+    return &made.back()->desc;
+}
+
 str type_repr(const Descriptor* d)
 {
+    if ((d->flags & DescFlags::type_form) != 0)   // list[int], int | None: as written
+        return str(std::string_view(d->name));
     const bool enum_ = d->kind == Kind::Enum;
     std::string out = enum_ ? "<enum '" : "<class '";
     if (d->module != nullptr && std::strcmp(d->module, "builtins") != 0 && !enum_) {

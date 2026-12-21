@@ -4,6 +4,7 @@
 // a mutator runs, the mark is finished; test mode compares with a stop-the-world mark
 // (mark_missed if the incremental mark lost an element). Then the sweep runs and every
 // element is read back (ASan + poisoned spares catch a freed one).
+// runtime_test: not gc-mini (the incremental mark of the precise collector: the mini collector marks at once)
 #include "snakehead/snakehead.hpp"
 
 #include <cstdio>

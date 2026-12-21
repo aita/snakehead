@@ -45,7 +45,8 @@ struct Found {
 // threads may fail a store at once)
 thread_local const Descriptor* last_value_type = nullptr;
 thread_local double last_float = 0.0;   // the float an f32 field could not hold
-thread_local std::string_view last_vars_field;   // the field vars() could not read (a table's pool)
+thread_local std::string_view last_vars_field;
+thread_local const char* last_want = "";   // the container reflect.get_list()/get_dict() asked for   // the field vars() could not read (a table's pool)
 
 bool is_dunder(std::string_view n)
 {
@@ -433,7 +434,7 @@ Status hasattr_status(const Object* o, const str& name, bool* out)
             return s;
         break;
     }
-    case MemberKind::Property: return Status::property;   // CPython runs the getter (step 2)
+    case MemberKind::Property: return Status::property;   // CPython runs the getter: the wrapper does (step 2)
     case MemberKind::InitVar:
         *out = (f.m->flags & MemberFlags::has_default) != 0;   // the class default, or none (row 19)
         return Status::ok;
@@ -493,7 +494,7 @@ Status setattr_status(Object* o, const str& name, const Any& v, bool convert)
             return s;
         }
     case MemberKind::ClassVar: return convert ? Status::not_field : Status::read_only;
-    case MemberKind::Property: return Status::property;
+    case MemberKind::Property: return convert ? Status::not_field : Status::no_setter;
     case MemberKind::Method: return convert ? Status::not_field : Status::read_only;
     case MemberKind::InitVar:
         if (convert)
@@ -501,6 +502,44 @@ Status setattr_status(Object* o, const str& name, const Any& v, bool convert)
         return (f.m->flags & MemberFlags::has_default) != 0 ? Status::read_only : Status::cannot_add;
     }
     return Status::unwritable;
+}
+
+const PropertyAccess* property_of(const Object* o, const str& name)
+{
+    Found f;
+    if (!find(descriptor_of(o), name.view(), &f) || f.m->kind != MemberKind::Property)
+        return nullptr;
+    return static_cast<const PropertyAccess*>(f.m->value);
+}
+
+Status container_status(const Object* o, const str& name, const Descriptor* type, const char* want, const Object** out)
+{
+    last_want = want;
+    const std::string_view n = name.view();
+    if (is_dunder(n))
+        return Status::dunder;
+    const Descriptor* d = descriptor_of(o);
+    Found f;
+    if (!find(d, n, &f))
+        return absent(d);
+    if (f.m->kind != MemberKind::Field)
+        return Status::not_field;
+    if ((f.m->flags & MemberFlags::annotated) == 0)
+        return Status::unannotated;
+    {
+        const Status s = unset_status(o, *f.m);
+        if (s != Status::ok)
+            return s;
+    }
+    const FieldType* t = f.m->type;
+    if ((t->kind != snakehead::Kind::List && t->kind != snakehead::Kind::Dict) || t->cls != type)
+        return Status::not_container;
+    // a list<T> or dict<K, V>: the heap object's pointer (null: None, of `T | None`)
+    const Object* v = *reinterpret_cast<const Object* const*>(at(o, *f.m));
+    if (v == nullptr)
+        return Status::container_none;
+    *out = v;
+    return Status::ok;
 }
 
 Status get_status(const Object* o, const str& name, Want want, bool optional, Any* out)
@@ -697,6 +736,8 @@ list<FieldInfo*> fields_list(const Descriptor* d)
         fi->name = shaded(str(name_of(f.table, *f.m)));
         fi->kind = kind_of(f.m->type);
         fi->optional = f.m->type->optional;
+        if (const snakehead::Kind k = f.m->type->kind; k == snakehead::Kind::Class || k == snakehead::Kind::Value || k == snakehead::Kind::Enum)
+            fi->cls = f.m->type->cls;
         fi->metadata = shaded(metadata_of(f.table, *f.m));
         fi->table = f.table;
         fi->member = f.m;
@@ -856,7 +897,11 @@ Outcome stage(Status s, const Object* o, const str& name, bool raw, FaultKind* k
         // the steps of 3.6 not built yet (rows 17 and 18): the fatal error for the raw calls
         case Status::property:
             outcome = Outcome::fatal;
-            m = q + " is a property of '" + cls + "': a property by name is not supported yet (reflection's step 2)";
+            m = q + " is a property of '" + cls + "' whose type reflection does not read by name yet (reflection's step 2)";
+            break;
+        case Status::no_setter:
+            *kind = FaultKind::AttributeError;
+            m = "property " + q + " of '" + cls + "' object has no setter";
             break;
         case Status::method:
             outcome = Outcome::fatal;
@@ -905,6 +950,8 @@ Outcome stage(Status s, const Object* o, const str& name, bool raw, FaultKind* k
             break;
         case Status::not_field: m = q + " of '" + cls + "' is not a field"; break;
         case Status::is_none: m = "field " + q + " of '" + cls + "' is None: read it with reflect.get_optional()"; break;
+        case Status::not_container: m = "field " + q + " of '" + cls + "' is not a " + last_want; break;
+        case Status::container_none: m = "field " + q + " of '" + cls + "' is None, not a " + last_want; break;
         // row 22: CPython's text
         case Status::no_vars:
         case Status::slots: m = "vars() argument must have __dict__ attribute"; break;

@@ -1,4 +1,4 @@
-# error: 11:48: issubclass() takes class names, or a type[BaseException] value (not int)
+# error: 11:48: issubclass() takes classes (names or type[C] values), not int
 from types import TracebackType
 
 

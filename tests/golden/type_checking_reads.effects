@@ -16,7 +16,7 @@ Template.get_identifiers: may raise IndexError; may allocate: line 174 allocates
 root: may raise NameError, ValueError, OverflowError; noalloc
 is_template: may raise NameError; noalloc
 half: may raise NameError; noalloc
-make: may raise NameError; noalloc
+make: may raise NameError; may allocate: line 29 allocates a Template object (it escapes: returned at line 29)
 cond: may raise NameError; noalloc
 Holder.get: noraise; noalloc
 scale: noraise; noalloc

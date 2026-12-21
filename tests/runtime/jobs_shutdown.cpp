@@ -4,6 +4,7 @@
 // every job before it exits, as CPython waits for its threads. An exit handler registered before
 // the first submit runs after the pool's own one (they run last registered first) and checks that
 // every job ran. Built and run by tests/runtime_test.py (also under ASan/UBSan and TSan).
+// runtime_test: not gc-mini (worker threads and a heap a job: the mini collector has one heap and runs every job at its submit)
 #include "snakehead/snakehead.hpp"
 
 #include <atomic>

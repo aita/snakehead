@@ -124,4 +124,21 @@ OP(DYN)      /* W op | (name << 8): R[A] = the dynamic operation op (snakehead::
                 R[B], ..., R[B+C-1]; name: K[name - 1] (an attribute's, a format spec), 0: none */
 OP(DYNTO)    /* W type: R[A] = the Any R[B] as a value of that type (a float takes an int, an
                 Optional None), or TypeError */
+/* tuples and lists in order */
+OP(ORD)      /* W type: R[A] = -1, 0 or 1: R[B] against R[C], both of that type (a tuple, a list,
+                a tuple[T, ...], or their items: an int, a float, a bool, a str), as CPython orders them */
+OP(LFIND)    /* W type | mode << 30: R[B] in the list R[C], compared by the type's ==: mode 0 R[A] = its
+                index (ValueError where none), 1 = how many, 2 the first removed (ValueError where none) */
+/* fields that may be read before they are set (item 6) */
+OP(SETFS)    /* R[A].field[B] = R[C], recorded where R[A]'s class records its fields' writes (its
+                "<set>" bit, and the field's place in "<order>" the first time): else as SETF */
+OP(GETFC)    /* R[A] = R[B].field[C], or AttributeError where its "<set>" bit is not set */
+/* a Protocol's value (an object of any class that conforms) */
+OP(CALLM)    /* W name: R[A] = R[A].<K[name]>(R[A], ..., R[A+B-1]), the method its class has by that name */
+OP(DYN2)     /* W: R[A] = op(R[B], R[C]), as DYN with its two operands where they are (no window) */
+OP(QDYN)     /* W slot: a DYN the VM quickened in place (SNAKEHEAD_VM_QUICKEN): its operation and
+                cache in the image's slot W (never in an image: the loader refuses it) */
+OP(LGETV)    /* R[A] = R[B][R[C]], the list's kind found from its object (a fixed-width type's list) */
+OP(LSETV)    /* R[A][R[B]] = R[C], the same */
+OP(LAPPENDV) /* R[A].append(R[B]), the same */
 OP(HALT)

@@ -1,0 +1,1 @@
+main: may raise KeyError, AttributeError, TypeError; may allocate: line 53 allocates a dict

@@ -109,6 +109,15 @@ PROGRAMS = [
     ("reflect_gc", "tests/hosts/reflect_gc/run.py", "tests/hosts/reflect_gc/reflect_gc.py", []),
     # host fields, constructors as __init__, module variables and a runner owning main (tests/hosts/attrs)
     ("attrs", "tests/hosts/attrs/attrs.py", "tests/hosts/attrs/attrs.py", []),
+    # host classes the register VM uses too (tests/vm_test.py): of a module, and of a header with
+    # generated descriptors (tests/vm/hosts/gauge)
+    ("points", "tests/hosts/attrs/points.py", "tests/hosts/attrs/points.py", []),
+    ("optionals", "tests/hosts/attrs/optionals.py", "tests/hosts/attrs/optionals.py", []),
+    ("meter", "tests/vm/hosts/gauge/meter.py", "tests/vm/hosts/gauge/meter.py", []),
+    # host functions and methods as values (lambdas calling them, SPEC.md 5.2 B19)
+    ("host_values", "tests/vm/hosts/gauge/values.py", "tests/vm/hosts/gauge/values.py", []),
+    # a host's own driver calling the program's functions (the VM's embedding too: tests/vm/hosts/driven)
+    ("driven", "tests/vm/hosts/driven/run.py", "tests/vm/hosts/driven/driven.py", []),
     # a freed object read through a pointer kept against the collector's contract: a build with
     # debug information poisons freed cells (tests/hosts/poison:)
     ("poison", "tests/hosts/poison/run.py", "tests/hosts/poison/poison.py", []),
@@ -173,6 +182,8 @@ PROGRAMS += [
     ("reservednames", "tests/modules/reservednames/reservednames.py", "tests/modules/reservednames/reservednames.py", []),
     # class hierarchies across modules: downcasts, type(x), hasattr/getattr/setattr
     ("kinds", "tests/modules/kinds/kinds.py", "tests/modules/kinds/kinds.py", []),
+    # reflect.find_type of another module's classes, their methods by name, get_type_hints across modules
+    ("finder", "tests/modules/finder/finder.py", "tests/modules/finder/finder.py", []),
     # super().__init__ of another module's base class skipped (item 6)
     ("skipped", "tests/modules/skipped/skipped.py", "tests/modules/skipped/skipped.py", []),
     # recursion across modules through an override, mutual and self recursion (Callgraph)
@@ -228,7 +239,7 @@ PROGRAMS += [(f"cycle_{d}", f"tests/cycles/{d}/{d}.py", f"tests/cycles/{d}/{d}.p
 PROGRAMS += [(f"cycle_faults_{w}", "tests/cycles/faults/faults.py", "tests/cycles/faults/faults.py", [w]) for w in ("a", "b")]
 
 # programs whose host API is a C++ module (__cpp_module__), which the header form cannot build
-MODULE_HOSTS = {"reentry", "entries", "churn", "forest", "tasks", "ledger", "attrs", "boundary"}
+MODULE_HOSTS = {"reentry", "entries", "churn", "forest", "tasks", "ledger", "attrs", "points", "optionals", "boundary"}
 MODULE_HOST_ERROR = "needs its host API as a header (__cpp_header__)"
 
 # more directories CPython needs on PYTHONPATH for a program (snakehead.build's paths= for Snakehead)

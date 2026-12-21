@@ -1,4 +1,4 @@
-# error: 8:22: issubclass() takes class names, or a type[BaseException] value (not A)
+# error: 8:22: issubclass() takes classes (names or type[C] values), not A
 class A:
     pass
 

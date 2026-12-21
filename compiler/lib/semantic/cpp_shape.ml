@@ -176,6 +176,9 @@ let rec vars_in_expr acc (e : expr) =
   match e.e with
   | Local v -> v :: acc
   | Closure f -> List.rev_append f.captures acc   (* read when it is made *)
+  (* reflect.method's and find_type's value, set in branches of its block's if chain (the others
+     raise): read where the block's statement is, so declared before it *)
+  | Comp (_, v) when Context.Hidden.is_reflect_value v.vname -> List.fold_left vars_in_expr (v :: acc) (children e)
   | _ -> List.fold_left vars_in_expr acc (children e)
 
 (* Variables a statement mentions itself (not in its nested blocks). *)

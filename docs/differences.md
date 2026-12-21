@@ -220,7 +220,7 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   between two `Any` values; printing or comparing a container of `Any` values; an augmented
   assignment to a narrowed field.
 - Host APIs beyond the supported part: a `frozenset` across the boundary; a host method that
-  re-enters script code, a static one, or one taken as a value; a virtual host method's
+  re-enters script code or a static one; a virtual host method's
   allocations checked at run time (SPEC.md 5.2 B18); `@borrows` (B1); a `snakehead::fn` or a list as a traced host field (keep them in
   a Handle or a root tracer); traced fields of classes of another API; downcasting a host
   class to a script class (`isinstance` on a value that is not a union, see Unions); a host

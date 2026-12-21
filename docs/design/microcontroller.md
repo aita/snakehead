@@ -36,7 +36,7 @@ Sections 3 to 8 are the design; section 9.2 says where the prototype differs fro
 | Share the C++ runtime? | Yes. The VM is C++. Its values are the runtime's (`snakehead::Any`, `Str`, `List`, `Dict`, formatting, exceptions). The collector is selected by a build flag behind the same `gc.hpp`. |
 | Which compiler front end? | The OCaml compiler, for the experiments. The compiler and the VM are self-hosted later. |
 | The REPL | Tethered at first: the host compiles each chunk and the device runs it. The device keeps the globals. An on-device compiler comes later. |
-| Dynamic typing | Later. The bytecode leaves room for it now (section 4.4). |
+| Dynamic typing | Built, opt-in per file (section 9.8). |
 | Microcontroller VM and desktop VM | One VM. Section 6 lists what differs by build. |
 
 ## 2. The mini collector (built)
@@ -79,7 +79,9 @@ Source files: `runtime/include/snakehead/gc/mini.hpp`, `runtime/src/gc/mini.cpp`
   because every root is found by scanning.
 - **No idle points are needed.** `Root`, root tracers and `unrooted_frames` are still accepted, so
   code written for the precise collector builds unchanged. Registered roots are marked as well.
-- **Objects never move.** `before_move` does nothing.
+- **Objects can move.** When an allocation finds no block large enough, the arena compacts: an
+  object that only precise traces reach slides down, and one a conservative root points at stays
+  where it is ([moving_gc.md](moving_gc.md); open point 11). `before_move` is the hook a move calls.
 - **Jobs run at once on the caller's thread.** This build has one heap and cannot stop another
   thread, so `SNAKEHEAD_JOBS_INLINE` in `jobs.cpp` runs every job as Emscripten does. On a
   microcontroller, jobs are not built at all.
@@ -192,9 +194,10 @@ RET    r2
 
 The interpreter never asks what a register holds. Types are needed in only three places:
 
-1. **The collector.** Our collector scans the register file conservatively, as it scans a stack.
-   An `int` that looks like an arena address keeps a block alive by mistake; it does no other
-   harm. An exact scan is possible later from the declared types (section 4.2).
+1. **The collector.** It reads a variable's register by the variable's type (section 4.2, and
+   open point 11's stage 4): an int as its word, a reference as an edge a compaction may update,
+   an Any as a NaN-box. Temporaries are scanned conservatively: one that looks like an arena
+   address keeps a block alive by mistake and pins it.
 2. **The boundary with dynamic code.** `BOX` turns a typed slot into an `Any`, and `UNBOX`
    checks and turns it back.
 3. **Debugging and tracebacks.** The function's register-type table says how to print a
@@ -230,7 +233,7 @@ We do **not** split the registers physically into separate banks for ints, float
   window into it: the callee's `r0` is the caller's first argument register, as in Lua.
 - **Overflow:** a call that does not fit raises `RecursionError`, as the C++ path's depth limit
   does (SPEC.md 4.3).
-- **On a desktop:** the file grows.
+- **On a desktop:** the file is fixed too, at 65,536 slots (`SNAKEHEAD_VM_REGISTERS`).
 
 ### 4.4 Dynamic values
 
@@ -303,18 +306,35 @@ the Pico. Nothing in it depends on the target:
 - **Target facts** go in a profile in the image header: pointer width, whether there is an FPU, and
   the register file limit. The compiler checks against the profile; the bytecode does not change.
 
-Inline caches and quickening cannot rewrite instructions in flash. Instead, an instruction that
-caches carries an operand that indexes a per-image table of caches in RAM. The bytecode stays the
-same whether it runs from flash or from RAM.
+Instructions in flash cannot be rewritten. So quickening (rewriting an instruction into one for
+what it met, as CPython 3.11 does) applies only to an image whose code is in RAM. Whether the
+image is read in place or copied into RAM, whether it is quickened, whether the VM keeps caches
+at all and whether its dispatch loop runs from SRAM are build options (runtime/vm/profiles.py,
+docs/build.md), with three profiles:
+
+| profile | image | quicken | caches | hot paths in SRAM |
+|---|---|---|---|---|
+| `desktop` (shvm's default) | copied into RAM | on | on | (nothing to do) |
+| `mcu` (a board's default) | read in place, from flash | off | off | on |
+| `mcu-fast` | copied into RAM | on | off | on |
+
+An option given overrides its profile's (`--caches on`), and a project file chooses them with
+`build(vm_profile="mcu", vm_options=["caches=on"])`. `--quicken on` needs `--image ram`. The
+bytecode an image holds is the same in every profile; a quickened instruction (`QDYN`) exists
+only in RAM, and the loader refuses an image that holds one. `--hot-sram` puts the dispatch
+loop and its helpers in a section `.time_critical.shvm`, which pico-sdk's linker script (and
+qemu-mps2's `link.ld`) place in RAM: 24 KiB of the RP2040's 264 KiB, out of the way of the
+16 KiB XIP cache, which the rest of the runtime's code shares. Its cost is that RAM, and a
+veneer on each call from it to code in flash.
 
 The VM's source is also shared. The interpreter, the loader and the runtime are one code base.
 What differs is chosen at build time:
 
 | | Desktop | Microcontroller |
 |---|---|---|
-| Collector | the precise collector, or `--gc mini` | the mini collector |
+| Collector | the mini collector | the mini collector |
 | Locks and threads | `std::mutex`, pthreads | FreeRTOS (`os.hpp` hooks, `snakehead_freertos.cpp`) |
-| The image | loaded into RAM | run in place from flash |
+| The image | loaded into RAM | in place from flash, or copied into RAM (`--image`) |
 | Floating point | hardware | the boot ROM's routines |
 
 ## 7. What changes from Lua's VM, and JIT
@@ -332,8 +352,8 @@ keep those and change these:
 - **Natives without a separate stack.** `CALLN` calls C++ functions on the register file directly,
   without Lua's C API stack.
 - **Read-only images in flash.** Lua builds its prototypes in RAM.
-- **Inline caches and quickening for the dynamic opcodes,** in the style of CPython 3.11, kept in
-  RAM side tables (section 6).
+- **Quickening for the dynamic opcodes,** in the style of CPython 3.11, where the code is in RAM
+  (section 6, section 9.8 "Caches and quickening").
 
 ### JIT
 
@@ -400,7 +420,9 @@ stdio, or a serial port through `socat`. The design as first written:
 
 **Boards.** In `runtime/mcu/`:
 
-- `boards/qemu-mps2`: QEMU's mps2-an385 (Cortex-M3).
+- `boards/qemu-mps2`: QEMU's mps2-an385 (Cortex-M3). With `--cpu cortex-m0plus`, everything is
+  built for ARMv6-M, the RP2040's instruction set, which the M3 runs too, with FreeRTOS's CM0 port
+  (section 9.14).
 - `boards/posix`: FreeRTOS on Linux threads.
 
 `runtime/mcu/build.py PROGRAM.py --board B --run` compiles the program with `snakehead cpp`, builds
@@ -444,8 +466,8 @@ block`), and for churn it is fragmentation, not the live set: at 168 KiB, 97 KiB
 KiB free, but no free block is larger than 1.2 KiB, and a list's buffer of 1.5 KiB does not fit.
 Placing large blocks at the end of a free block (section 9.3) does not change churn's threshold:
 its large blocks are list buffers that grow and move among small nodes. A compacting or
-size-segregated arena for the buffers is open point 11. The object header on 32-bit targets is
-still open point 2.
+size-segregated arena for the buffers is open point 11. The object header on 32-bit targets is in
+section 9.14.
 
 ### 9.2 The register VM, its backend and the REPL
 
@@ -454,12 +476,12 @@ still open point 2.
 | Part | Where | Size |
 |---|---|---|
 | Opcode list (147 opcodes) | `runtime/vm/opcodes.def`; the compiler's copy is checked against it by `tests/vm_test.py` | |
-| VM: loader, linker, dispatch loop, natives | `runtime/vm/vm.cpp`, `vm.hpp` | ~2,000 lines |
+| VM: loader, linker, dispatch loop, natives | `runtime/vm/vm.cpp`, `vm.hpp` | ~2,000 lines then (vm.cpp is ~6,300 now) |
 | Desktop runner | `runtime/vm/shvm_main.cpp`, built by `runtime/vm/build.py` | |
 | Backend: HIR to images | `compiler/lib/vm/vmgen.ml` | ~1,400 lines |
 | Commands | `snakehead vm FILE [-o IMG] [--run]`, `snakehead repl [--device CMD]` (`compiler/bin/vm_cmd.ml`) | |
 | Board firmware | `runtime/mcu/vm_main.cpp`; `runtime/mcu/build.py --vm`; `runtime/mcu/boards/pico` | |
-| Tests | `tests/vm_test.py`: `tests/vm/cases/*.py` against CPython, a REPL transcript, and with `--corpus` every program of `tests/cases` the VM compiles (section 9.5) | |
+| Tests | `tests/vm_test.py`: `tests/vm/cases/*.py` against CPython, a REPL transcript, and with `--corpus` every program of `tests/corpus_test.py` the VM compiles (section 9.5) | |
 
 **What the VM covers.** Typed code of the subset that small programs use: int, float, bool, str,
 None, `list`, `dict` with int or str keys, tuples, classes with single inheritance, virtual
@@ -571,6 +593,31 @@ operations.
 Fixed on the way: `print(xs, xs.pop())` printed `xs` before the pop. CPython turns each argument
 into text only once all are evaluated, and the VM now does too.
 
+**Lists of the fixed-width types** (open point 9; image version 21). A `list[u8]` keeps one byte
+an element, a `list[i16]` two, a `list[f32]` four: the runtime's `ListObject<std::uint8_t>` and
+the like, the C++ path's own lists of those types. The image's type of a list names its storage
+kind (`i8` ... `u32`, `f32`, or 0 for the five kinds above), and `NEWLIST` makes the list of
+that kind. A register still holds such an element as an int or a float, wrapped by the
+arithmetic already, so only the list's own instructions change: `LGETV`, `LSETV` and `LAPPENDV`
+read and write an element at its width through `visit_list`, as the rest of the list operations
+(slices, `in`, `index()`, `count()`, `*`, `+`, `reverse()`, `==`, printing, iteration) do;
+`bytes()` and `bytearray()` of a list of ints, `bytearray.extend()` and the `math` functions of a list take one of each width.
+
+| `[u8(1)] * N` | shvm, N = 10,000,000 (a 64 MiB arena) | QEMU's Cortex-M3, N = 100,000 |
+|---|---|---|
+| as a list of ints (before) | out of memory (80 MB) | out of memory (800 KB) |
+| at its width (after) | runs: 18.5 MB peak RSS, of which 13.2 MB is any program's | runs (100 KB) |
+
+The cost is code: seven more instances of the list operations, 45 KB of text on QEMU's
+Cortex-M3 (the same program: 673,832 bytes with them, 628,512 without). The build option `--narrow-lists off`
+(`SNAKEHEAD_VM_NARROW_LISTS=0`, docs/build.md) keeps such a list as a list of ints or floats
+instead, with the same answers, and leaves those instances out. `tests/vm/cases/fixed_lists.py`
+checks the operations against CPython, on shvm with either setting and on QEMU.
+
+Fixed on the way, in the checker: `[int(x) for x in xs]` of a `list[u8]` was refused ("a u8 where
+an int is expected"): the element of a comprehension dropped the conversion's own marker along
+with a fixed-width value's (`Types.unwiden`).
+
 ### 9.4 Generators
 
 A Python generator suspends only its own frame: a `yield` can only be in the generator's body,
@@ -620,7 +667,7 @@ instruction after it: before, a call that was the last instruction of a `try` bo
 the handler's range (the code generator rarely emits one).
 
 **The collector.** A suspended generator's registers are traced conservatively, as the register
-file is. A finished generator clears its registers, so it keeps nothing alive.
+file was then (both are traced by the registers' types since: section 9.10, open point 11). A finished generator clears its registers, so it keeps nothing alive.
 
 **Checks.** `tests/vm/cases/generators.py` and `generator_edges.py` (for loops, `next` with and
 without a default, `send`, `throw`, `close`, `try`/`finally` in a generator, `yield from` with a
@@ -728,6 +775,19 @@ Now 58 programs compile and 55 run as CPython. The other 3 close a dropped gener
 collector reclaims it or at the program's end (SPEC.md 5.2 A8), which the VM did not do yet; it
 does now, and all 58 run as CPython (section 9.4). The same results with a debug build and a 1 MiB arena.
 
+**Every program of corpus_test.** `--corpus` now runs the whole program list of
+`tests/corpus_test.py` (tests/cases, tests/corpus, the module programs, the packages run as
+`python -m`, the import cycles, the reports, the inferred and the VM's own cases), not only
+`tests/cases`; the host programs have their own list. The VM compiles all 412.
+The first run found one bug: a module's initialisation ran at every import of the module, not
+at the first. A diamond of imports ran a top twice, and an import cycle never ended (a member's
+import of the module whose top was running ran it again). It now runs once, as the C++ path's
+(`lower_init`): marked as started before the top runs, unmarked when the top raises, so a later
+import runs it again, as CPython does with a module whose top raised. All 412 now run as
+CPython, or as the C++ path's pinned difference (`generator_scope_exit`, SPEC.md 8.1 item 1),
+on a machine whose CPython has `math` built in: where it does not, `shadow_math`'s local
+`math.py` hides the standard module from CPython itself, on either path.
+
 **Checks.** `tests/vm/cases/closures.py` and `closure_edges.py` (closures by value and by cell,
 `nonlocal`, a cell for a parameter, closures in closures, in methods reading `self`, in
 generators, lambdas in lists, bound methods with an override, recursive inner functions,
@@ -770,6 +830,27 @@ so that is to be measured on hardware (open point 4). Text: Pico 361,168 B (+824
 **Checks.** `tests/vm_test.py` all OK on shvm, on a debug build, on QEMU's Cortex-M3 and on the
 POSIX simulator; the corpus as in section 9.5 (58 compiled, 55 as CPython); the `switch` build
 still compiles.
+
+**The two ideas left (open point 8), measured.**
+
+- **The pc stored only where it is read.** The loop stores the instruction's address into its
+  frame at every instruction (`fr->ip = ip`), for the handlers and the traceback to read when
+  an exception leaves. A version that kept it in a local and stored it only where an exception
+  leaves the loop, or a call or a yield leaves the frame, ran no faster on the desktop (best of
+  nine: fib 0.059 s and 0.058 s, gen 0.110 and 0.114, loop 0.070 and 0.072, sieve 0.059 and
+  0.067, words 0.046 and 0.046). It is also wrong: a runtime operation that faults (`LGETI`'s
+  `IndexError`, from the runtime's own list) leaves the loop by `longjmp` to the
+  host entry around it (errors.hpp), past any store the loop would make on its way out, and the
+  handler would be looked up at a stale pc. It is not done. On the M0+ the store is one `str`
+  (2 cycles) an instruction.
+- **Hot registers in locals.** The loop's own state (`ip`, the register base `R`, the image)
+  is in locals, which the compiler keeps in machine registers. The VM's registers themselves
+  stay in the register file: the collector reads them there (section 4.2), as do the natives
+  and the frames a call pushes, so keeping one in a machine register across instructions would
+  need a write-back at each of those, that is a compiler of its own (a JIT, section 7), not a
+  change to the loop.
+
+What remains of point 8 is measuring on the RP2040 itself, which needs the board (open point 4).
 
 ### 9.7 Explicit `Any` in the VM
 
@@ -934,7 +1015,7 @@ a typed module instead). Other modules keep today's checks.
 
 **Differences from CPython**, besides the typed modules' (SPEC.md 8.1):
 
-- Ints are 64-bit and wrap, as in typed code.
+- Ints were 64-bit and wrapped then, as in typed code; both are arbitrary precision now (section 5).
 - A value of dynamic code crossing into an annotated parameter or field is checked there
   (CPython would not check). A list crossing either way is copied.
 - A `for` over a str, a dict or a dict's view walks a snapshot (CPython raises RuntimeError
@@ -980,6 +1061,99 @@ added later, `UnboundLocalError`), and the REPL's transcript
 all as CPython). Text: Pico 436,840 B (+69 KB; the lazy `for` added 0.8 KB, the built-ins, dicts
 of any keys, sets, views and keyword calls about 44 KB).
 
+**Fast paths.** A `DYN` instruction first tries a short path in the interpreter, before it calls
+the shared runtime (`dyn_fast` in `runtime/vm/vm.cpp`). It looks only at the operands' NaN-box
+tags:
+
+- `+`, `-`, `*`, `//`, `%`, `/`, the comparisons, unary `-`, `+`, `abs()` and truth on two int48s
+  (`/` as a double division: both are exact doubles, and IEEE's rounding is CPython's);
+- the same arithmetic on two floats, or a float and an int48 (exact as a double, so its
+  comparisons are CPython's);
+- truth of `None` and of bools;
+- `x[i]` of a list or a tuple by an int48 within its bounds;
+- `o.name` and `o.name = v` of a script class's field (a store only into a field of type Any).
+
+Anything else falls through to the shared runtime: an overflow, a big int, a zero divisor (so
+the error is the runtime's), an index out of range, strs and other objects.
+
+**Calls in the loop.** A method call of a script class's object, or a call of a function value
+(a closure, a bound method), with every argument by position and each parameter typed, is
+done by the dispatch loop itself. The parameters left out get their constant defaults (None, a
+bool, an int, a float, a str), written after the arguments; a closure's captures are copied
+after its parameters and a bound method's object put first, as `CALLF` does. The arguments are
+converted in their window, the callee's frame is pushed as a typed call's is, and its `RET`
+boxes the result by the function's return type (a frame's mode `M_BOXRET`; none where the type
+is Any). No C++ recursion is left on such a call, so a deep recursion of dynamic code raises
+`RecursionError` at the VM's frame limit, as typed code does, instead of using the C stack
+(open point 13). A loop calling a function with a default, a closure and a bound method a
+million times took 0.17 s before and 0.08 s after (CPython 3.14: 0.12 s).
+
+Calls with keywords are made in the loop too (`dyn_bind_kw`): the arguments are bound to the
+parameters by name as CPython binds them (`bind_args`, its TypeErrors), converted, and written
+into the window, and the frame is pushed as above. They went through the shared runtime, which
+enters the loop again from C++, and each level took 1,704 bytes of C stack on QEMU's Cortex-M3
+(the loop's frame 480, `dyn_exec`'s 496, the host entry's `setjmp` record 272, `dyn_call`'s
+256, ...). With the VM's 64 frames that is more than the task's 16 KiB: a recursion of 80 such
+calls hung QEMU, with 4 KiB it took a hard fault. It now ends in `RecursionError` at the 64th
+frame, as positional calls do.
+
+What still enters the loop again from C++ (a native's callback: `key=`, `sorted`'s, `map`'s;
+`next()` of a generator from a native; `__init__` of a class called through a type object)
+checks the C stack first. A board's FreeRTOS port tells how much of the program task's stack is
+left (`snakehead_stack_left`, runtime/mcu/freertos), and below 3 KiB
+(`SNAKEHEAD_VM_C_STACK_MARGIN`) the call raises `RecursionError`, as CPython does at its C
+recursion limit, instead of overflowing the stack. A recursion through a `key=` callback
+reaches between 5 and 10 levels in QEMU's 16 KiB task (CPython: hundreds), fewer than 5 in a
+12 KiB one (the Pico's); a deeper one needs a bigger task stack
+(`SNAKEHEAD_TASK_STACK_WORDS`). A desktop's thread stack outlasts the VM's frames, and has no
+such check.
+
+All of `tests/vm/cases` (29 programs; `dynamic_calls.py` with a recursion of 50 keyword calls)
+now give on QEMU's Cortex-M3 what they give on shvm. Running them there found that a board's
+C library, newlib-nano, prints neither `%zu` nor `%lld`: "at index zu", "of size ld", and after
+a `%zu` the arguments that follow it read from the wrong place (a codec error's reason came out
+as bytes of the stack). The runtime's messages now format with `%lu` and `%ld`.
+
+**`DYN2` and constants.** An operation of two operands (the arithmetic, the comparisons, `in`,
+`x[i]`, `o.name = v`) reads them where they are, as a typed instruction does, instead of moving
+them into a window first: `DYN2 A B C` with the operation in its word. A literal int, float or
+bool that dynamic code uses as an Any is a constant of its Any word, made by the compiler, not
+boxed by `BOX` each time it runs.
+
+**Caches and quickening.** What an instruction that reads a name (a method call, an attribute)
+learnt of the class it last met, the field's index or the method and how to call it, is kept
+either in a table of 256 entries by instruction and class (`--caches on`), or, where the code
+is in RAM and `--quicken on`, in a slot of the instruction's own: the `DYN` is rewritten in place
+at its first run into a `QDYN` whose word is the slot's index (`quicken` in
+`runtime/vm/dynamic.inc`). A slot is 24 bytes on the RP2040 (and the allocation's header), one
+per such instruction that has run; the tables take 10 KiB there (fields 3 KiB, dynamic code's
+methods 4 KiB, `CALLM`'s 3 KiB), whatever the program. With neither, the name is looked up each time (a linear search of the
+class's names). The tag checks above keep no state: they are their own guard. The options and
+their profiles are in section 6 and docs/build.md.
+
+Measured on desktop, against `dynbench.py`. That is a dynamic file with a `while` loop of int
+and float arithmetic (2,000,000 rounds), and a loop over objects whose class has two fields and
+two methods (500,000 rounds). The figures are seconds, the best of seven runs:
+
+| | arithmetic | objects |
+|---|---|---|
+| first fast paths | 0.22 | 0.09 |
+| now, `desktop` profile | 0.118 | 0.048 |
+| now, `mcu` profile (no caches, no quickening) | 0.113 | 0.055 |
+| now, `mcu-fast` profile (quickened, no caches) | 0.126 | 0.049 |
+| CPython 3.14 | 0.168 | 0.051 |
+
+The arithmetic is faster than CPython's by about a third, and the objects' loop by a few per
+cent. Each step's share: the constants made at compile time (arithmetic 0.196 to 0.155), mixed
+int and float on the fast path (to 0.136), `DYN2` (to 0.12); calls in the loop (objects 0.075 to
+0.058), fields by index (to 0.054), the call's flags kept with its method (to 0.046). The
+`mcu` profile's arithmetic is faster than `desktop`'s on this machine because its dispatch
+loop is smaller (no cache and no quickening code in `DYN`); the objects' loop pays for the
+lookups by name. On QEMU's Cortex-M3, running the same file with 100 times fewer rounds from a
+program image linked into flash (`runtime/mcu/build.py --vm PROGRAM`): `mcu` 0.050 s and 0.028 s,
+`mcu-fast` 0.051 s and 0.020 s. QEMU does not model the RP2040's XIP cache, so `--hot-sram` is
+measured only on the board (open point 4).
+
 ### 9.9 The corpus on the mini collector; `with`, sets and fixed widths in the VM
 
 **The corpus in a small arena.** `tests/corpus_test.py --gc-mini[=BYTES]` builds every program
@@ -1016,8 +1190,7 @@ corpus run the same with a 256 KiB arena and stress 1.
 **`with` in the VM.** `__enter__`, the `as` target, and `__exit__(None, None, None)` on the way
 out by the end of the body, `return`, `break` or `continue` (the exits go through the same
 cleanup list as `finally`). An exception calls `__exit__(e, e, e)` and re-raises unless a
-`bool` result is true. An `__exit__` that reads its type or traceback parameter other than
-comparing it with None is refused (the VM passes the exception for all three). Also added: a
+`bool` result is true. Also added: a
 bare `raise` in an `except` clause, `close()` through `yield from` (the delegate is closed
 first), and functions' qualified names (`f.<locals>.g`, `C.m`) in reprs and errors: image
 version 8 carries a function's qualname after its shown name. Version 9 adds the type of the
@@ -1087,32 +1260,493 @@ it last was (`dirty_end`), and bitmap ranges are cleared a word at a time. With 
 
 The VM corpus is 109 programs (from 73), all as CPython, with stress 7 and compaction.
 
+### 9.11 Toward the whole language: generic classes, enums, the built-ins' long tail
+
+**Generic classes** are a class per instance. `Box[int]` is its own VM class (link
+`mod.Box[int]`), its methods and its dataclass `__init__` compiled with the type parameters
+standing for the arguments (`in_instance`), as C++ instantiates a class template; so a field of
+type `T` is traced by its type. An instance is asked for where something names it (`inst`,
+`request_class`) and compiled before the image is written. A method call names the method of
+the receiver's instance (`mlink`), a generic method of a generic class gets both bindings, and
+a constrained class's method is the checker's combination (`Hir.meth.mmono`). A Protocol's
+method called on a type parameter it bounds is the method of the class the parameter stands for.
+The image writes each class after its base.
+
+**Enums are a type of their own** (`T_ENUM`): its name and its members' names and values, in
+the type table. A member is still an int (its position), so lists and dict keys stay ints, but
+printing, `repr`, truth and equality are CPython's (`<Kind.TOOL: 1>`, an `IntEnum`'s `str()` its
+value). `e.name`, `e.value`, `Kind(v)`, `Kind[name]` and `for k in Kind` are natives that read the
+type. A Flag, an enum with its own `__str__`, and a member boxed as an `Any` are refused.
+
+**Dataclasses** write the fields their generated `__repr__` shows and `__eq__` compares as
+indices into the class record (image version 12): `field(repr=False)` and `compare=False` are
+honoured, and a plain subclass of a dataclass inherits them. `InitVar`s reach `__post_init__`.
+A frozen dataclass (a value struct on the C++ path) is an object in the VM, which is CPython's
+model anyway.
+
+**Comparisons.** `ORD` gives -1, 0 or 1 for tuples, lists and `tuple[T, ...]` of orderable
+items, which `sort`, `sorted`, `min` and `max` (with or without `key=`) use for such elements.
+The VM sorts with the runtime's `listsort` (CPython's algorithm), so a list with a NaN ends in
+CPython's order. A user `__eq__` is asked as CPython asks it (the right operand first when its
+class is a proper subclass), dicts compare by value, and `in`, `index`, `count` and `remove`
+use the same equality (`LFIND`).
+
+**More of the language.** `tuple[T, ...]` is a list-backed type (`T_TUPOF`). Dicts with other
+keys are dynamic code's dicts. The iteration built-ins `iter`, `reversed`, `map`, `zip`,
+`enumerate` and `filter` are bytecode generators the compiler writes (hidden from tracebacks). A
+generator's return value is its `StopIteration`'s, and a `StopIteration` leaving a generator
+becomes `RuntimeError` (PEP 479) while the VM unwinds. A field narrowed by `isinstance()` is
+checked when read again (`narrowed`, the C++ path's errors). `xs += ys` and `xs *= n` change a
+list in place. Steps in slices, `str.find(x, start, end)` and its family, `str.splitlines`,
+`swapcase`, the `math` functions, `format(x, spec)` of ints and floats, `object.__format__`,
+`int(s, base)`, `dict.setdefault` and `sys.argv` (shvm's arguments) are natives.
+
+The VM corpus is 200 programs of 313 (from 141), all as CPython.
+
+### 9.12 Reflection and fields that may not be set
+
+`vars()`, `getattr()`, `setattr()` and `hasattr()` with computed names are natives that read the class
+record, as the C++ path's member tables do (SPEC.md 4.3). The record says whether the class is
+closed (an absent name is CPython's answer: `False`, the default or `AttributeError`; otherwise a
+`TypeError` says it cannot be answered), whether it has slots (`vars()` is a `TypeError`), the
+order `vars()` lists its fields in where every object has all of them, and its other members
+by name (methods, ClassVars, InitVars). `getattr()` of a method gives the bound method, as
+CPython does. `setattr()` checks the value against the field's type.
+
+A field that may be read before it is set (a skipped `super().__init__()`, a late field;
+`Semantic.Unset`) works as on the C++ path, but each object keeps the record itself. An object of
+a class with such fields, or of a class below one, has two hidden fields:
+
+- `<set>`: one bit per field, 60 to an int word, with as many words as the class needs;
+- `<order>`: a `list[int]` of field indices, in the order the object first set them.
+
+`SETFS` is the field write the compiler emits wherever the object may be such a one. It sets the
+bit and appends the index the first time. `GETFC` is the checked read: CPython's `AttributeError`
+where the bit is clear, unless the class has a constant class default, which the class record
+also lists. The `hasattr()` the checker proves needs a test reads the bit, and `vars()` follows
+`<order>`. A dataclass's `init=False` field with a default is a class attribute, which `__init__`
+leaves unset, and the generated `__repr__` and `__eq__` raise where they reach a field not set (`__eq__`
+compares field by field, as 3.13's does). Writes through a Protocol type parameter go to the
+bound class's field.
+
+Fixes found on the way: a float `/`, `//`, `%` or `**` that raised left its exception pending past
+the `try` around it, and a `for` loop over a dict now raises CPython's `RuntimeError` when the dict
+changes size.
+
+More built-ins that are natives over the shared runtime's code: `hash()`, `id()`, `pow(b, e, m)`,
+`round(x, n)`, the `math` and `time` functions, `%`-formatting's parts, `format()` of a str or a bool,
+`min()` and `max()` with `default=` or with `key=` over several arguments, `str.partition()`,
+`str.split()` on whitespace, `startswith()` and `endswith()` of a tuple, slice assignment and
+deletion, `math.fsum()` of ints, and exceptions' notes. `x in (a, b)` compares with each item in
+turn, `dict.copy()`, `dict.update()` and `{**d}` keep the dict's kind, and a union's member may be
+a type argument (itself a union, or a reference or None) or a typed list, which the read checks
+against the list's element kind. A `u64` is an int that is masked as the C++ path's `uint64_t` is.
+
+`list.sort(key=...)` empties the list while the keys are computed, as CPython's does: a key that
+changes the list gets `ValueError: list modified during sort`, and a key that raises puts the list
+back as it was. A key's call leaves its exception pending (`call_value_pending`), so the list is
+put back before the exception goes on.
+
+Later in the same stretch: a value dataclass's operator calls its method; a closure's read of
+a local assigned after it was made tests the local's flag (CPython's `NameError`); an
+`__exit__`'s `exc_type.__name__` and `print(exc_type)` read the exception the VM passes as the
+type; `snakehead.narrow()` of a union or of an object to a subclass is `UNBOX`'s check;
+`min()` and `max()` of lists or tuples compare them in order; `str.maketrans()` and
+`str.translate()` are natives over the VM's dicts of int keys; and `t[i]` of a tuple of one item
+type takes an index known when it runs.
+
+A Flag is its value in a register (its bits, where another enum's member is its position), and
+its type in the image is an enum's (`T_ENUM`, flag bit 32, IntFlag bit 64), so that it prints as
+CPython's does (`Perm.R|W`, `<Perm.R|W: 3>`, an IntFlag's `str()` its value). `~`, `len()`,
+iteration, `Flag(value)` (CPython's `ValueError` with the bits it was given and allowed) and
+`.name` are natives over the members' values. A frozen dataclass's generated `__hash__` hashes
+its eq fields as a tuple of them would, so it can be a set's element or a dict's key of dynamic
+code, and a dataclass with a generated `__eq__` and no `__hash__` is unhashable, as in CPython.
+Dynamic code's `==` compares big ints as they are.
+
+An enum's own `__str__` and `__repr__` are its type's too (image version 14: two funcrefs after the
+members), so printing one calls it; `x in flags` tests the bits.
+
+Ordering compares (`<`, `<=`, `>`, `>=` of tuples, lists and ordered dataclasses) go through one
+ORD instruction whose extra word carries the operator beside the type: a three-way compare that
+answers "unordered" for a NaN lets `<=` be False where CPython's is, rather than reading it as
+not-greater. A TypedDict carries one more field, "<keys>": the list of the fields it has, in
+the order they were added (the C++ path's KeyOrder), which `in`, len(), `del` and a key not
+required read and write, and which its repr and == follow, as a dict's.
+
+A frozenset is a set of dynamic code of another class: the same table, its operations' results
+a frozenset where the left operand is one, and hashable (CPython's frozenset_hash over its
+entries). A str hashes as CPython's with PYTHONHASHSEED=0 (the C++ path's hash_str), so a set
+of strs walks in CPython's order. `d |= e` of a dict updates it in place, and `x.f op= v` of a
+set, a list or a dict stores the object it read back, as CPython does even where v rebinds
+the field.
+
+Jobs (SPEC.md 5.3) run at their submit, on the caller's thread, as the C++ path's deterministic
+mode (SNAKEHEAD_MAX_WORKERS=0) runs them: submit() calls the function inside a handler that
+keeps its value, or the exception that left it, in the Future (an object of three words, its
+value marked conservatively), and result() gives it back or raises it again, each time. An
+executor is one word, set by shutdown(): a submit after it is CPython's RuntimeError. Their
+arguments are sendable values, immutable, so passing them as they are is the same as copying
+them; a job reaches nothing of its caller's, so running it at once is unobservable but for
+what it prints, which comes in submit order (vm_test runs CPython with a program's `# env:`
+line, as corpus_test does).
+
+bytes and bytearray are the shared runtime's objects, held as Any words (any_text, any_equal and
+hash_of know them): natives over the C++ classes' own methods, so a slice, a codec error or a
+size past CPython's check raises what the C++ path's does; a literal is its hex in the constant
+pool. UnicodeError and its two subclasses are built-in classes whose attributes the runtime's
+accessors read. A for loop or an iter() over a typed dict (or a view of one) walks it by
+position, as CPython's dictiter: a change of its size, or of its keys at the same size, is the
+RuntimeError CPython raises. A dataclass's repr guards against recursion with the shared
+runtime's repr_guard ("..." for an object already being printed, the guard dropped by a fault's
+jump).
+
+A view of a typed dict kept as a value (`ks = d.keys()`) is live, as CPython's: an object of
+one word, the dict, whose type (T_VIEW) says which view it is, so len(), `in`, its repr and its
+truth read the dict as it is now, and a for loop, iter() or reversed() over it walks the dict
+by position (a change of its size the RuntimeError). Where a function takes an iterable
+(sorted(), zip(), list(), ...) the compiler gives it the view's elements as a list; == of a
+keys or items view and the set operators compare and combine it as a set, a values view
+equal only to itself.
+
+An enum's member held as an Any (a set of members, a union with an enum, a dict of dynamic
+code's values) is an object of its type and position, made where it is boxed: equal to a
+member of its type at its position (an IntEnum's or a StrEnum's also to its value), hashed as
+CPython's (Enum.__hash__ is its name's; an IntEnum's or a StrEnum's its value's) and shown as
+the member; unboxing it checks its type. A tuple in a union is boxed as a tuple of Anys and
+read out as a typed copy (DYNTO's rules). SystemExit.code, random.seed()/random(),
+third_party_notices(), a NamedTuple's fields as a tuple and its hash come from the shared
+runtime.
+
+A traceback is a value: `e.__traceback__`, `with_traceback()`, the `tb_*` attributes and the
+traceback module read the shared runtime's entries of the exception (natives over
+exception_traceback_read and the `tb.*` accessors), and an `__exit__` gets the exception's
+traceback as its third argument. Image version 15 adds the source lines a traceback can show
+(file, line, text) after the entry, which the loader gives the shared runtime
+(add_source_line), so FrameSummary.line and format_exception read the program's text without
+the file. An exception class's own `__str__` is registered with the runtime
+(register_exception_str), so a report and the traceback module print it as CPython does. The
+exception being handled is kept by the VM too: a runtime operation's error jumps to the
+dispatch loop's entry, which gives the runtime the one handled when that entry began, an
+except clause's that may have ended since; the VM puts its own back. An int literal too large
+for 64 bits is a constant string the VM parses (PARSEI) into a big int; an overloaded
+function's result narrows as the C++ path narrows it.
+
+A type object (`type(x)`, a class or a built-in type named as a value, an `__exit__`'s
+exc_type, a `type[BaseException]` field) is a word holding its descriptor's address (type
+tag T_TYPE, no heap object: the collector skips it): a script class's from its classref, a
+built-in type's static one, an enum's made once per image and type. Its `__name__`,
+`__qualname__`, `__module__`, text and issubclass() are the shared runtime's on the
+descriptor; `is` and `==` compare the words.
+
+A value stored as a Protocol is the object itself, not the C++ path's wrapper (P_of[T]): a
+method called on it is the one its class has by that name (CALLM, found once per instruction
+and class), and a field read or written through it is found by name (attr.get, attr.set; a
+field that may not be set raises CPython's AttributeError). A Protocol parameter bound to one
+class (a template of it) still calls that class's methods directly.
+
+A class pattern on a field that may not be set compiles as the C++ path's (the checker's
+hasattr() test first). setattr() of a frozen dataclass (or of a class below one: flag 64 of the
+class's record) raises FrozenInstanceError before anything else, as its __setattr__ does. A
+constrained generic's combination is found by the arguments of its constrained type parameters
+only (a constrained class's, then the method's own), the unconstrained ones staying parameters
+of the instance.
+
+reflect.set() checks as the C++ path's: a frozen class, a dunder name, a member that is not a
+field, a field with no class-body annotation, then the value's type (dyn_to), each with
+CPython's or the C++ path's error; a fixed-width field wraps the int to its width, an f32 field
+rounds through float and raises OverflowError past its range. These facts are the class's
+record's since image version 16 (flag 128, written only when the program reflects: per field a
+width code and whether it is annotated). getattr() of a ClassVar or of an InitVar with a
+constant default gives that constant (the members record carries it, with its type). A u64
+literal past 2**63-1 is loaded as text and parsed (PARSEI), as the word cannot hold it.
+
+reflect.fields() and dataclasses.fields() make their records (reflect.FieldInfo,
+dataclasses.Field) as objects of two classes the image carries where the program lists fields,
+from the class's record (image version 17): per field its reflect.Kind, whether it may be None
+and whether reflection reads it by name only from step 2 on; then the list fields() gives (the
+nearest dataclass's fields), each with its field() options, its Annotated extras and its
+metadata as constants (a value struct's as its class and its fields' constants, made anew at
+each reading). reflect.tag() and reflect.tags() pick the extras of exactly the type asked for;
+reflect.get() and get_optional() check and convert as reflect.cpp's get_status.
+reflect.get_list() and get_dict() (reflection's step 2) give the field's own list or dict where
+its declared type, without `| None`, is the one asked for: the record carries, per field, that
+type's text for a list or dict field (image version 19), since the VM's types would take an
+Enum's or an `i32`'s list for an int's.
+
+A `yield`'s or a `yield from`'s value that goes into a global or into a variable a closure
+captures is received in a temporary and stored where the variable lives (SETG, or its cell).
+
+The VM corpus is all 314 programs, all as CPython.
+
+### 9.13 Host calls
+
+A program that calls a host's C++ function (a `.pyi` stub's function, `extern` on the HIR) runs
+on a shvm built for it. `snakehead vm prog.py` writes, beside the image, `prog.host.cpp`: one
+native per host function the program calls, each reading its arguments' words, calling the
+function as the C++ path's code would call it (the same lowering, `Lexpr.host_call`, and the same
+emitter), and writing the result's word; then a table, `snakehead_vm_host_natives[]`, of the
+natives by name. The image calls each through `CALLN` with the native `host:<C++ name>`, which
+the loader resolves in that table (a weak symbol: a shvm without hosts has none, and an image
+calling a host is refused at load). `--run` builds that shvm (`runtime/vm/build.py --host-glue`)
+with the project's host sources, include directories and defines, into `<image>.shvm/`. The
+runtime's objects are shared between such builds (`build/vm/`), so a second program's shvm
+compiles only its glue and its hosts.
+
+A host given as C++ modules (`.cppm`) is built with the runtime as a module as well (`--modules`:
+the runtime's `snakehead` module, its implementation units, and the VM importing it); the VM
+itself compiles both ways, its containers' tracing being an overload found by ADL rather than a
+specialization of the runtime's templates. Conversions between words and the host's parameter
+types are `runtime/vm/vm_host.hpp`'s: `int` (with the C++ path's range check: OverflowError),
+`float`, `bool`, `str`, the fixed widths, `None` as a result, and a host class's pointer.
+
+Host classes go through the glue as well: a constructor (`host:new:<class>`, `snakehead::make`
+with the constructor's parameters as the C++ path passes them), a method (`host:m:<method>`, the
+receiver first; a property's getter and setter are methods, the setter's fault raised as the
+host reported it, a virtual method called through `host_method_virtual`) and a field of a value
+type (`host:get:` and `host:set:<class>.<field>`; `o.f op= v` reads, computes and writes, the
+object evaluated once). A host's object is a register of `Any` words: the pointer itself, traced
+by the collector through the host's own collector type (stubgen's `trace_output`, which the shvm
+build compiles with the hosts).
+
+A script class deriving from a host class (`class Loud(Hook)`) is a C++ class of the glue,
+`snkvm_<class>`, derived from the host's: the host's fields first, as the host lays them out, then
+one word per script field (`vm_fields`). Each virtual method of the host that the script class
+overrides is a C++ override that converts its arguments to words and calls the script's method by
+name (`snakehead::vm::call_method`), so the host calling `fire()` on a `Hook*` reaches the script.
+The glue's class has its own collector type, which traces the host's fields (`trace_base`) and the
+script's (`snakehead::vm::trace_script_fields`, by the VM class's field types), and the loader
+takes its type and the offset of its words from the glue's table (`hostsub:<class>`). Making one
+calls the host's constructor through the glue (`snakehead::make`), then gives the object the VM
+class's type (`adopt`) and runs the script's `__init__`; `super().__init__(...)` there is the host
+class's `init`. The host's methods are called through their natives, so the VM class's vtable has
+slots for the script's methods only. A generic script class over a host class is refused. With
+clang 18, the units that import a host's C++ module (the glue, a driver) are compiled `-O0`:
+optimizing, clang 18 defines a module class's vtable in each unit that constructs one, and the
+link finds two definitions (clang 19 emits it in the module's unit only).
+
+A host's exception classes are classes of the shvm too: the glue's
+`snakehead_vm_host_classes[]` gives each its name, its base and a function making one, and the
+loader resolves a class `host:<name>` there, so a script raises a host's exception, catches one a
+host function raised, and derives its own classes from one. A host exception with fields of its
+own is refused at load: the VM's exception object has the base `Exception`'s fields only.
+
+**Embedding.** A project built with `build(main="driver.cpp")` is the host's own program calling
+the script: its driver calls the script's functions as the C++ path's driver would
+(`import snk.<module>;` then `snk::<module>::f(...)`). `snakehead vm` writes that module,
+`<image>.entry.cppm`: one wrapper per function of plain types (no generic, generator or host
+function), each converting its arguments to words and calling `snakehead::vm::call("module.f",
+words, n)`. The image's bytes are linked into the glue (`snakehead_vm_program`), and the driver
+replaces the shvm's `main`: the first `call` loads the image and runs its top level, then each
+call finds the function by name, checks its arity and runs it on the VM. The program needs no
+image file and no `shvm` command line. A generator function is a class there, as on the C++ path:
+the driver makes it (`snakehead::make<snk::mod::g>(args...)`), which calls the function in the VM
+for its generator, and resumes it with `next(out)` (`vm_host.hpp`'s `VmGenerator`, which a
+coroutine's wrapper is too). A class of the module the driver names (`snk::mod::State*`, held in a
+Handle and passed back) is an opaque type derived from `snakehead::Object`, as the VM's objects
+are. A generator the driver drops is closed by the VM when the driver's collection hands it over
+(`snakehead::set_generator_closer`: the runtime's close of a dropped generator calls the VM's for
+its objects). The mini collector has no incremental mark: in the collector's test mode, a host's
+`collect_step()` collects whole every 64 steps, so a driver testing its steps sees collections.
+A call on a continuation line of its statement is reported on its own line, and an `__exit__`'s
+error on the `with`'s, as CPython's traceback does.
+
+**Coroutines.** An `async def` is a VM generator: its call makes the generator (`GEN`, whether it
+awaits or not), and `await` of a script coroutine is `yield from` it. An `await` of a host
+awaitable asks it `ready()` (a native through the glue); if it is not, the coroutine yields the
+awaitable's word to whoever resumes it, and once resumed it reads the awaitable's `result()`
+(raising its error, `await_failed`). An async method is the C++ path's: a method whose body calls
+its generator function (`Class_method(self, ...)`), so only that function is a generator. A
+coroutine given to the host (a parameter `Coroutine[T]` of a host function) is wrapped as the
+runtime's `Coroutine<T>` (`vm_host.hpp`'s `VmCoroutine`): its `next()` resumes the VM generator
+through `snakehead::vm::resume`, giving the host's scheduler the awaitable the coroutine waits
+on, or the coroutine's result when it returns; an exception the host throws into it (a
+cancellation) is raised at the coroutine's `await`. The wrapper traces the generator, so the
+collector keeps it while the host holds the coroutine.
+
+A host function or method taken as a value is a lambda calling it (the checker makes it, for
+both paths: SPEC.md 5.2 B19), so the VM sees an ordinary closure. An `X | None` of an int, a
+float, a bool or a str in a host's signature is the VM's Any word, which the glue converts to and
+from generated code's `std::variant` (`union_from_word`, `snakehead::vm::box_value`), the form
+`snakehead::host_optional` gives the host as its `std::optional`. A tuple of such values (a host
+field `tuple[int, int]`, a `std::pair`) is converted item by item; one the host gives is made
+with the image's type of the tuple, which the VM passes the native after its arguments. A host's
+module variable (`counter: Annotated[Counter, cpp("shapes::counter")]`) is a native reading it
+at each use. With `build(runner=...)` the glue defines `snakehead_vm_runner`, and shvm's `main`
+hands its body (loading and running the image) to the host's function, as the C++ path's
+generated main hands it the program's entry. A host's field read through a script subclass
+(`self.x` of a class deriving from `Point`) is the glue's read of the host object's field; the
+VM's words of the object are the script's fields only.
+
+**Containers and callbacks across the boundary** (`vm_host.hpp`'s crossing). Some of the VM's
+containers have the layout the host's `snakehead::list<T>` and `snakehead::dict<K, V>` have:
+
+- a list of ints, floats, bools or strs;
+- a dict of str or int keys whose values are 8-byte words: ints, floats, and, on a 64-bit
+  target, strs and such lists.
+
+These cross as themselves, as on the C++ path (SPEC.md 5.2 B13 to B16): a change either side
+makes is the other's, and the host may keep one in a `Handle`. One the host makes is given the
+VM's type when it crosses back (`snakehead::vm::adopt_items`), and so is a list among its values.
+
+The VM holds the other containers otherwise: a dict of other keys holds Anys, a set holds Anys,
+and a list of a host's objects holds the objects' headers. These cross as a copy. The glue
+writes the copy back into the script's container when the call returns, by clearing the
+container and adding each item again. This differs from the C++ path in the following ways:
+
+- A host that keeps such a copy past the call has its own copy.
+- The same container passed twice is two copies, and the last write-back wins.
+- A container inside a copy is copied in turn.
+- A copy the host returns is a new object.
+- A set written back may iterate in another order than CPython's, because its table was
+  rebuilt.
+
+A tuple inside a set or such a dict is a tuple of Anys, as dynamic code's are.
+
+A `Callable` parameter is the VM's function value, wrapped in a `snakehead::fn` whose call runs
+it (`snakehead::vm::call_value_word`). The host calls it under the same contract as a C++ path's
+closure: inside a host entry of its own. An exception the function raises unwinds to that entry,
+and a host function that calls it while the script waits is marked `@reenters`. A host must not
+call it from an interrupt handler or from another task, because the VM's registers and frames
+belong to the task that runs it.
+
+A driver's entry module now declares the script's classes as the driver uses them:
+
+- **Fields:** each field is a member (`vm_host.hpp`'s `Field`) that reads and writes the VM's
+  object by name, so `item->name` and `m->x` work.
+- **Host-based classes:** a class deriving from a host class has the descriptor the VM fills in
+  when it loads the class (the glue's `<class>_descriptor`), so `snakehead::is<T>` and
+  `snakehead::as<T>` know its objects.
+- **Classes with a script `__init__`:** `snakehead::make<T>()` makes the VM's object, and
+  `snakehead::init` runs the script's `__init__`, the C++ path's two phases.
+
+`tests/hosts/poison` stays out of the VM's tests. Its driver keeps a raw pointer past a
+collection, to see the freed cell poisoned. The VM's collector scans the C stack
+conservatively, so that pointer keeps the object alive, and there is no freed cell to see.
+
+`tests/vm_test.py` runs `tests/hosts/counter/tally.py`
+(functions, a header), `tests/vm/hosts/gauge/meter.py` (classes of a header),
+`tests/hosts/attrs/points.py` (classes of a C++ module), `tests/hosts/counter/report.py`,
+`tests/vm/hosts/driven/` (a driver calling the script), `tests/hosts/tasks/` (coroutines run by a
+host's scheduler, with host awaitables and exceptions), `tests/hosts/regions/` (generators the
+driver resumes and drops, under the collector's steps), `tests/hosts/reflect_gc/` and
+`tests/hosts/tracebacks/`, and `tests/hosts/entries/`, `tests/hosts/churn/` and
+`tests/hosts/boundary/` (script subclasses of host classes, the host calling their overrides and
+their exceptions crossing it), `tests/hosts/attrs/attrs.py` and `optionals.py` (a runner, a
+module variable, `X | None` and tuples across the boundary, subclasses with host fields) and
+`tests/vm/hosts/gauge/values.py` (host functions and methods as values), and
+`tests/hosts/tree/forest.py` (callbacks, lists, a driver narrowing a host pointer to a script
+class and reading its fields), `tests/hosts/tables/ledger.py` (dicts and sets both ways, kept by
+the host) and `tests/hosts/reentry/reentry.py` (a driver making the script's objects in two
+phases and reading their fields), as CPython runs them with their hosts' Python twins.
+
+### 9.14 The object header and atomics on a 32-bit core
+
+**The object header (open point 2).** `gc::Object` is a type pointer, 8-aligned on every target
+(gc.hpp says why): 8 bytes on a 32-bit core, 4 of them spare. The compiler already puts a derived
+type's first 4-byte field in them: under the Itanium C++ ABI, which arm-none-eabi-gcc follows, a
+base with a constructor of its own leaves its tail padding to the derived class. A
+`struct : Object { uint32_t n; }` is 8 bytes, and a VM function value (`FnObj`: function, self, a
+count) is 16. Where the first field is 8 bytes, the spare 4 are lost. `ptype /o` in gdb over the
+QEMU firmware's types found three to pack, each by 8 bytes, since an arena block is a multiple of
+8:
+
+| Type | Before | After | How |
+|---|---|---|---|
+| `StrObject` (every str) | 24 B | 16 B | its byte size (`size_t`) first, in the header's spare 4 bytes, then its length in code points (`int64_t`) |
+| `VObj` (every object of a script class, an int beyond 48 bits, a type as a value) | 16 B + fields | 8 B + fields | the shape of a tuple's fields (`tref`) moved to `VTuple`, the only type that reads it |
+| `EnumBox` (an enum member in an `Any`) | 24 B | 16 B | its position as 32 bits, not 64 |
+
+On a 64-bit host nothing moves (the header has no spare bytes there). The others have no gain to
+take: a generator (`GenObj`, 32 B) and an exception (`BaseException`, 40 B) each have two holes
+of 3 bytes, but closing them leaves them 28 and 36 B, the same blocks of 8. A program that keeps
+1,000 objects of a two-field class, 1,000 strs of four characters and 1,000 tuples
+(`objs.py`, QEMU, `mcu` profile) needed an arena of 120 KiB (116 KiB fails). It now runs in 104
+KiB (100 KiB fails): 16 bytes for each object and str, as the table says.
+
+**Atomics on an ARMv6-M core (open point 3).** The Cortex-M0+ has no `ldrex`/`strex`, so GCC
+compiles `std::atomic`'s read-modify-writes, and every 8-byte access, to calls of `__atomic_*`
+functions. On the Pico, pico-sdk's `pico_atomic` gives them (with its hardware spinlock, for two
+cores). For any other ARMv6-M board, `runtime/mcu/freertos/atomic_armv6m.c` gives them with the
+core's interrupts masked (PRIMASK) around each: atomic on one core, which is where the program's
+tasks run. `runtime/mcu/build.py --board qemu-mps2 --cpu cortex-m0plus` builds the runtime, the
+VM, FreeRTOS (its CM0 port) and newlib's ARMv6-M variant (`Tag_CPU_arch: v6S-M`, and no
+ARMv7-M instruction in the binary) and runs it on QEMU's M3, which runs ARMv6-M code as it is.
+Only `__atomic_fetch_and_4` is called (the interrupt flag's clear, `interrupt.hpp`); the jobs,
+which use the others, are not built on a microcontroller. All 28 cases of `tests/vm/cases` give
+the output shvm gives.
+
 ## 10. Open points
 
 1. Whether the C++ path's `Any` should be NaN-boxed as the VM's is (section 9.7), measured on the
-   RP2040 (section 4.5).
-2. The object header on 32-bit targets: its size per object, and what can be packed.
-3. 32-bit atomics on the M0+ (no `ldrex`/`strex`): pico-sdk's `pico_atomic`, or interrupts
-   masked through PRIMASK on other boards.
+   RP2040 (section 4.5). Needs the board: the question is the time of a dynamic operation on an
+   M0+ executing from flash through the XIP cache, with its wait states, against the RAM an
+   8-byte `Any` saves. QEMU executes the code but models neither the cache nor the timing.
+2. Done (section 9.14): 8 bytes with 4 spare, which a derived type's 4-byte field already takes;
+   strs, objects of script classes and enum boxes are 8 bytes smaller on a 32-bit core.
+3. Done (section 9.14): `pico_atomic` on the Pico, `runtime/mcu/freertos/atomic_armv6m.c`
+   (PRIMASK) on other ARMv6-M boards, run on QEMU with `--cpu cortex-m0plus`.
 4. The Pico build is done (section 9.2) but not run on hardware: the next step is a Pico with
-   the Debug Probe's UART, `snakehead repl --device "socat - /dev/ttyACM0,raw,echo=0"`.
-5. The VM's coverage: coroutines, inline caches for `DYN` (section 9.8), several modules,
-   `u64`, frozensets, value classes, fields that may be read before they are set (the C++
-   path's set bits), a field narrowed by `isinstance()` read again, tuple keys for `key=`,
-   `sys.argv`, and `SystemExit` from `__exit__`, generic classes, Protocol values kept as one
-   (their wrapper objects), unions with a tuple or an enum member, `tuple[T, ...]` (which
-   `e.args` is), a generator's return value as its `StopIteration`'s value. Register types in the image,
-   verified at load (section 4.2): done for the variables' registers (section 9.2, "Registers");
-   the temporaries have no types recorded.
-6. Testing: done for the corpus (section 9.9). The runtime's own GC stress tests under the mini
-   collector are not.
+   the Debug Probe's UART, `snakehead repl --device "socat - /dev/ttyACM0,raw,echo=0"`. Needs the
+   board. What QEMU can stand in for is done: the same code for ARMv6-M (section 9.14) and the
+   program in flash read in place (open point 10). What only the board shows: pico-sdk's boot and
+   clocks, its UART over USB, the RP2040's own memory map, and its timing.
+5. The VM's coverage: every program of `tests/corpus_test.py` (section 9.5, "Every program of
+   corpus_test"), reflection's steps 2 to 4 included. Left: a few element types and operators
+   the compiler refuses by name for the VM; those tried (an Enum of int and str values, a
+   tuple of mixed items indexed by a variable, a generic method overridden) the checker refuses
+   on the C++ path too. The host boundary is done (section 9.13), with copies
+   where the VM's containers have another layout. Register
+   types in the image, verified at load (section 4.2): done for the variables' registers
+   (section 9.2, "Registers"). The temporaries have no types recorded, by design
+   (docs/design/moving_gc.md, "A temporary register stays conservative"): one register holds
+   values of several types over a function, so typing it needs a type per register at each
+   instruction that can collect (a stack map), flash for every function, and a temporary is live
+   only within a statement. The objects it pins are what a conservative root pins (2–3 KB in the
+   measurements of moving_gc.md).
+6. Done. The corpus runs on the mini collector (section 9.9), and so do the runtime's own tests:
+   `tests/runtime_test.py --gc-mini` builds tests/runtime with runtime/src/gc/mini.cpp in a 4 MiB
+   arena. The 10 that apply pass, also with a collection before every 7th allocation and every
+   collection compacting (`SNAKEHEAD_GC_MINI_STRESS=7 SNAKEHEAD_GC_MINI_MOVE=1`). The other 10
+   are of the precise collector's contract and say so in their text (`runtime_test: not
+   gc-mini`): worker threads and a heap a job (the mini collector has one heap and runs a job
+   at its submit), `release()` giving a cell back, the incremental mark, an exact count of the
+   live objects. The first run found one check too strict: `int_big.cpp` wanted a big int's
+   address 16-aligned, where the word needs only its low two bits clear (the mini collector's
+   cells are 8-aligned).
 7. Done (section 9.9).
-8. The VM's speed (section 9.6): measuring on the RP2040, storing the pc only before an
-   instruction that can raise or call, and keeping hot registers in locals across the loop.
-9. Lists of the fixed-width types (`list[u8]`, `list[i16]`, `list[f32]`): the same scheme as
-   section 9.3, with a kind per width; today they are lists of int64 or double. Dicts with typed
-   values.
-10. Images run in place from flash (section 3.3): today the loader copies them into RAM.
+8. The VM's speed (section 9.6): measured on the RP2040 itself (open point 4). Storing the pc
+   only before an instruction that can raise, and keeping the VM's registers in machine
+   registers, were measured or weighed and are not done (section 9.6, "The two ideas left").
+9. Done (section 9.3, "Lists of the fixed-width types"). Dicts keep a fixed-width value as an
+   int or a float: an entry is a key, a value and a hash, and a narrower value would save at
+   most 7 of its 24 bytes or more, for another set of instances of the dict operations.
+10. Done. Images run in place from flash (section 3.3). A firmware that runs a program linked into
+    flash is built (`runtime/mcu/build.py --vm PROGRAM`, runtime/mcu/vm_main.cpp, section 6):
+    the image is a constant of the firmware, read in place by the `mcu` profile and copied into
+    RAM by `mcu-fast`. The loader now reads in place what it used to copy into RAM: each
+    function's tables (its lines, handlers and register types: records the image lays out as the
+    loader reads them, on a 4-byte boundary), its names and file, its class's field names, and
+    the source lines a traceback shows (found in the image when one is shown, through
+    `snakehead::add_source_lookup`, not kept in a map). Image version 20 writes a NUL after
+    each of those names, so they serve as C strings where they are. On QEMU (`mcu` profile), the
+    C heap the loader uses for `tests/cases/hunted.py` (a 20 KB image) went from 35,832 B to
+    15,424 B, and `super_init_skipped_word_edges.py` (a 59 KB image, classes of up to 129
+    fields), which ran out of heap while loading, now loads in 39,004 B and runs as CPython
+    does. Each function's parameters for dynamic code's calls are read in place too: their
+    types are words of the image (read with `memcpy`, as they sit on no 4-byte boundary), and a
+    parameter keeps its name and its default where the image has them, in a record of 16 bytes
+    on a 32-bit target where it took 72 (two `std::string`s, an `int64_t` and a
+    `double`). On QEMU the loader's C heap went from 15,580 B to 12,464 B for
+    `tests/vm/cases/dynamic_calls.py`, from 15,424 B to 13,900 B for `hunted.py` and from 39,004 B
+    to 37,804 B for `super_init_skipped_word_edges.py`. What the loader makes in RAM is now what
+    the VM writes or what the image cannot hold in the target's own layout: the constants (a
+    str is an object of the collector, with a header the collector writes), the types and the
+    class records (a class's collector type, its descriptor and per-field facts, which the
+    runtime links by address), each function's record, and the links between them. Laying those
+    out in the image as the target's structures would tie the image to one build of the runtime
+    (pointer size, header layout, descriptor fields), where one image now runs on every target
+    (section 6).
 11. Fragmentation of the mini collector's arena by growing list buffers (`churn.py`, section 9.1):
     a separate region for buffers, or compacting them (they have one owner, the list).
     `vm_dynamic_sets` shows it too: at 256 KiB its set tables do not fit (section 9.9).
@@ -1133,3 +1767,15 @@ The VM corpus is 109 programs (from 73), all as CPython, with stress 7 and compa
     block, and churn now runs in 124 KiB on QEMU. On the VM, script-class objects are traced by
     their fields' types and its containers by their recorded kinds (stage 4), and churn runs in
     176 KiB instead of 224 KiB.
+12. Build options for where the image lives and how fast it runs: built (section 6,
+    runtime/vm/profiles.py, docs/build.md), with the profiles `desktop`, `mcu` and `mcu-fast`.
+    Left: measuring each on the board (open point 4), the hot paths in SRAM above all, and
+    direct threading. Needs the board: what the profiles trade is execution from flash through
+    the XIP cache against copies in SRAM, which QEMU executes alike, at no cost of its own for
+    either. Direct threading (each instruction's handler address in the code, in place
+    of its opcode) was not built: an instruction is one 32-bit word with its operands, so the
+    address would need a word of its own, twice the code in RAM, for a dispatch that computed
+    goto already does with one load from a table in flash.
+13. Done (section 9.8, "Calls in the loop"): dynamic code's calls with keywords are pushed in
+    the dispatch loop as positional ones are, and what still enters the loop again from C++
+    checks the C stack left and raises `RecursionError` before it overflows.

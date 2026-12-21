@@ -5,6 +5,7 @@
 // refault() after the cleanup must still carry the caller's fault, its kind and its message, and
 // a fault result() raises in the cleanup must have the caller's fault as its context. Built and run
 // by tests/runtime_test.py (also under ASan/UBSan and TSan).
+// runtime_test: not gc-mini (worker threads and a heap a job: the mini collector has one heap and runs every job at its submit)
 #include "snakehead/snakehead.hpp"
 
 #include <atomic>
