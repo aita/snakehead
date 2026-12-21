@@ -175,8 +175,90 @@ message. The traceback joins CPython's frames to Snakehead's.
   can use it.
 - Against CPython's limited API (`Py_LIMITED_API`) where it can, so that one build serves several
   CPython versions; where NumPy's buffers need more, the full API of one version.
-- Which CPython, and which `site-packages` (a virtual environment), is configured at start-up
+- Which CPython, and which `site-packages`, is configured at start-up ("Packages" below says which)
   (`PyConfig`), from the build or the environment.
+
+## Packages: compile or bridge (owner, 2026-12-21)
+
+A third-party package is either **compiled** by Snakehead with the program or **bridged**, run by
+CPython. The choice is made per package when it is installed.
+
+| | compile | bridge |
+|---|---|---|
+| What | the package's `.py` compiled with the program: typed where it ships `py.typed`, otherwise the whole package as dynamic code | run by the embedded CPython |
+| Which packages | pure Python that the checker accepts | any; the only way for C extensions (NumPy) |
+| Where it runs | everywhere: desktop, web, mobile, microcontrollers | desktop only (CB3) |
+
+**Modes** (Decided). `compile`, `bridge` or `auto`, written in `pyproject.toml`:
+
+```toml
+[tool.snakehead.dependencies]
+numpy = "bridge"
+attrs = "compile"
+```
+
+A package with no mode is **`auto`**. It is compiled when it is pure Python and the checker
+accepts it, and bridged otherwise. The mode chosen and the reason are printed and kept in the
+lock file.
+
+**Dependencies of a bridged package are bridged** (Decided, for now).
+- CPython imports them, so compiling them too would give one module two implementations.
+- The resolver takes this closure itself ("requests is bridged, so urllib3, idna, certifi and
+  charset_normalizer are too").
+- A dependency marked `compile` that a bridged package needs is an error at install and at
+  build. It names the chain and asks for `bridge`, or for `export` once it exists.
+- **`export` (later, after P7):** a compiled module that CPython imports too, through the module
+  record of compiled modules. One implementation serves both, and subclassing from CPython is
+  opted into per class.
+- Two copies of one module, one compiled and one bridged, are never made: class identity and
+  module state would split (`except urllib3.exceptions.HTTPError` would miss CPython's).
+
+**A bridged import in compiled code.**
+- A name in the bridged closure is resolved before the search path (the program's directory,
+  `paths=`, `stdlib/`).
+- `import urllib3` runs `PyImport_ImportModule` at that statement and binds a bridge value.
+  Submodules and `from ... import` work through attributes.
+- To use it fully, phase P3 adds:
+  - `except C:` with a bridged class, matched by `PyErr_GivenExceptionMatches`;
+  - `isinstance` with one, by `PyObject_IsInstance`;
+  - a bridged class in an annotation: checked from the package's annotations or stubs (Q3),
+    held as a bridge value, and tested by `PyObject_IsInstance` where it enters a typed place.
+- A compiled class deriving from a bridged one is a compile error that suggests moving the
+  class to bridged code.
+
+**`snakehead pip`** (Decided), as `uv pip` is to uv:
+- **pip's commands:** `snakehead pip install X [--compile | --bridge | --auto]`, `install -r`,
+  `uninstall`, `list`, `show`, `freeze`.
+- **Project commands:** `snakehead add`, `remove`, `lock`, `sync`, which keep
+  `pyproject.toml`'s modes and the lock file.
+- **At install it:**
+  - finds or makes the project's `.venv`, with CPython 3.14, fetched as `uv python install`
+    does. The same CPython serves CPython runs, the test oracle and the bridge;
+  - records the mode and resolves the bridged closure, reporting it;
+  - runs the checker on the package for `auto`, and says why one is bridged (a C extension, a
+    feature dynamic code lacks);
+  - warns when a target of the project (web, mobile) cannot carry a bridged package;
+  - may compile compiled packages ahead into the build cache, keyed by version and toolchain,
+    in the form of Snakehead 0.3's shared packages.
+- **Resolution, download and installation are uv's, or pip's where uv is missing** (Decided, (a)).
+  Snakehead has no resolver of its own.
+
+**One venv holds every package**, in both modes, since CPython runs all of them in
+development.
+- A compiled package's input is the `.py` the venv installed (its `RECORD`), so CPython and the
+  compiler read the same files.
+- A plain `pip install` into the venv works too; the build then reads the installed
+  distributions (`importlib.metadata`) and settles their modes.
+
+**Products.**
+- Desktop: the relocatable CPython of the same version (python-build-standalone, or Windows'
+  embeddable package) and the bridged packages at their locked versions are bundled. CPython
+  starts isolated (no user site, `PYTHONPATH` ignored). Their licences join the product's
+  third-party notices. Another OS's wheels come from `pip download --platform`.
+- Web, mobile and microcontrollers: every package must be compiled, or the build fails naming
+  the bridged ones and why.
+- `pip install` while a product runs is not offered; a development REPL may run pip as a
+  subprocess.
 
 ## Phases
 
@@ -184,8 +266,9 @@ message. The traceback joins CPython's frames to Snakehead's.
 |---|---|---|
 | P1 | Embedding: link, `PyConfig`, start-up and shutdown, thread state and lock | CPython runs in the process |
 | P2 | The handle and the descriptor; the release queue; the collector's stopped state | a CPython object is held safely |
-| P3 | Imports declared in `snakehead.build`; the operations of the table above; exceptions | a CPython module is used from Snakehead |
+| P3 | Bridged imports (the closure before the search path); the operations of the table above; exceptions; `except`, `isinstance` and annotations with bridged classes | a CPython module is used from Snakehead |
 | P4 | Conversions both ways with the memo table; `copy()`; copy in, check and write back; declarations (NumPy's shipped); the shared-module declaration and check; stdout, stderr and Ctrl+C | values and containers cross as CB5 says |
+| P4b | `snakehead pip` and the project commands over uv or pip; modes and `auto`'s check; the lock file; bundling for desktop products | packages are installed and shipped in both modes |
 | P5 | NumPy: `import numpy`, arrays, operators, indexing and slicing, functions | NumPy is usable |
 | P6 | The buffer protocol: an ndarray's data seen by `snakehead.array`, and the reverse, with the owner kept alive | large arrays cross without a copy |
 | P7 | Proxies: `share()` (sequence, mapping, iterator) first, then compiled classes seen from CPython (number protocol, attributes), with the collector's and CPython's cycles across them | CPython uses Snakehead objects |
