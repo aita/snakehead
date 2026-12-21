@@ -299,11 +299,41 @@ beside them.
 - CPython's bytecode run by Snakehead's VM.
 - Subinterpreters.
 
-## Questions
+## Questions (decided 2026-12-21)
 
-- **Q1.** Where the declaration of bridged modules lives: `snakehead.build` alone, or also a
-  marker in the source (`# snakehead: cpython numpy`).
-- **Q2.** Free-threaded CPython 3.14: supported, and whether bridge calls then skip the lock.
-- **Q3.** Typed stubs for NumPy (its own `.pyi` files are large and generic), or `Any` for good.
-- **Q4.** How `share()` keeps CPython's semantics where a library mutates a shared list while
-  Snakehead iterates it (CPython raises nothing for a list; Snakehead's checks are best effort).
+- ~~**Q1.** Where bridged modules are declared~~ **Decided:**
+  - In `pyproject.toml`'s `[tool.snakehead.dependencies]` and the lock file that resolves it
+    (`auto`'s choices and the bridged closure included). `snakehead.build` reads them.
+  - The standard modules shared with CPython are declared there too:
+    `[tool.snakehead] cpython-shared = ["random"]`.
+  - No marker in the source: which modules are bridged depends on the environment, not the file,
+    and two places deciding one file's meaning could disagree.
+- ~~**Q2.** Free-threaded CPython~~ **Decided: both builds; the one with the interpreter lock by
+  default, the free-threaded one by choice.**
+  - With the lock, bridge calls from Snakehead's lock-free threads queue on it; NumPy releases
+    it in long computations.
+  - The free-threaded build needs `cp314t` wheels of every bridged package. `snakehead pip`
+    checks that before the build may be chosen.
+  - It also needs a per-version build: the limited API does not cover free-threaded CPython in
+    3.14.
+  - The checks hold in both: `Py_REFCNT` (local plus shared counts) and dict watchers. The
+    bridge uses `Py_BEGIN_CRITICAL_SECTION` inside.
+  - Checked again against the CPython of the time when the bridge is built.
+- ~~**Q3.** Typed stubs for NumPy~~ **Decided: `Any` in Snakehead's checker; static types are
+  mypy's.**
+  - The same `.py` is checked by mypy under CPython with NumPy's own stubs (generics,
+    overloads, protocols), which Snakehead's checker does not redo.
+  - Snakehead reads only class names from stubs, for `except`, `isinstance` and annotations,
+    which are tested at run time by `PyObject_IsInstance` (P3).
+  - `snakehead.narrow(T, x)` turns a bridge value into a typed one.
+- ~~**Q4.** A shared container changed from CPython~~ **Decided: CPython is one more thread.**
+  This is a question of memory safety too: a compiled loop may be reading a container's buffer
+  that a CPython append reallocates.
+  - `share()` promotes the container, as SPEC 5.3 T7 promotes a store into shared state.
+  - Every proxy operation calls Snakehead's own container operation under T7's lock. There is no
+    second implementation.
+  - Iteration while it changes therefore behaves as Snakehead's does, which is CPython's: a list
+    reads on by index, and a dict that changes size raises `RuntimeError`.
+  - The analyses treat a bridge call as one that may change any shared object (SPEC 5.3 T3
+    already makes it a synchronisation point). Facts about shared containers (hoisted
+    invariants, removed bounds checks) do not cross it.
