@@ -82,8 +82,8 @@ see would be a difference SPEC 8.1 does not allow.
     value and is shared as one.
   - These are pybind11's and nanobind's three ways (type casters, bindings, wrappers), chosen
     there per C++ type and here per call, since one list type serves both uses.
-- **Otherwise: copy in, check, write back** (proposed, for every API; asked after "NumPy's
-  APIs could copy by themselves").
+- **Otherwise: copy in, check, write back** (Decided, 2026-12-21, for every API, not only
+  NumPy's).
   1. **Copy in.** The container is converted, nested containers too, with a memo table both
      ways (Snakehead value to CPython object and back).
   2. **Check, after a normal return.** Each temporary container the call was given:
@@ -91,7 +91,20 @@ see would be a difference SPEC 8.1 does not allow.
        cannot be made CPython's, so it raises (`"numpy.array kept a list passed by copy; use
        snakehead.cpython.share()"`). `np.array([a, b], dtype=object)` is such a call. Not
        checked after an exception, whose traceback may hold the container.
-     - **Changed?** Length and each element's identity are compared.
+     - **Changed?** Only to skip the write-back: correctness needs the retention check alone, and
+       writing back an unchanged container gives the same result. No Python code runs (no
+       `__eq__`):
+       - a dict by a dict watcher (`PyDict_AddWatcher`, 3.12), in O(1). CPython offers watchers
+         for dicts only; none for lists, sets or bytearrays.
+       - a list by its length and one `memcmp` of its item array against the pointers it was
+         given. Reading `ob_item` is outside the limited API, so this is in the per-version build;
+         the limited-API build compares with `PyList_GetItem`.
+       - a set by its size and its items' pointers as a set; a bytearray by `memcmp`.
+       - The items given are held by a strong reference for the call, so a freed item's address
+         cannot come back as a new object and look unchanged.
+       - Rejected: a list subclass that intercepts mutation (`type(xs) is list` fails, and
+         `PyList_SetItem` bypasses it); write-protected pages; a proxy by default; moving the
+         container to CPython's side.
   3. **Write back.** A container that was changed but not retained is written back. Elements
      are mapped back through the memo, so `random.shuffle(xs)` leaves the same Snakehead objects
      in the new order; only objects CPython made are converted. An element the container's type
