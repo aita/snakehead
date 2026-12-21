@@ -653,7 +653,7 @@ This is wider than 3.3's sentence in three ways, each still to be accepted (poin
 applies outside any loop (count 1), with several base definitions, and to an `e` that reads
 `v` under a fact.
 
-C9b widened it twice more, also to be accepted (point 7). An augmented assignment whose value
+C9b widened it twice more (point 7; accepted, with `ord()`'s range, in December 2026). An augmented assignment whose value
 has a range with `v` having none (`v %= 97`, `v &= 0xFF`, by the table of 2.3) counts as a
 base definition. And `v //= e` with `lo(e) >= 1` and `v >>= e` with `lo(e) >= 0` move `v`
 toward 0 and never past it, so they are not counted: 0 joins the hull of the base definitions
@@ -885,7 +885,7 @@ one, and storing it in a plain `int` field is an allocation site that `@noalloc`
   of its 29 `PyLong_As...` calls; `Python int too large to convert to C long`, and a C `long`
   is 32 bits on Windows and 64 on Linux), `PyLong_AsLongLong` (`int too big to convert`),
   `PyLong_AsSsize_t` and the `"i"`, `"n"`, `"K"` formats of `PyArg_ParseTuple`, each with its
-  own text and width. Point 9, settled with C9b: a host's plain `int` crosses as
+  own text and width. Point 9, settled with C9b and accepted: a host's plain `int` crosses as
   `std::int64_t` alone (a narrower host type is a fixed-width type in the stub, which script
   code converts itself, with `i32()` and the like), so there is one width and one text, the
   64-bit one's: `OverflowError: int too big to convert` (`PyLong_AsLongLong`'s), on every
@@ -1477,13 +1477,13 @@ tasks:
   `+ - *` of two 64-bit values whose result I2 proves to fit 128
   bits are computed on `snakehead::i128` (section 3: `__int128`, or a struct of two words where
   the compiler lacks it, `SNAKEHEAD_I128_STRUCT`) and made an int once (`Int::from_i128`).
-  Two rules give these locals a range beyond 2.6 (still to be accepted, point 7): `ord()` is
+  Two rules give these locals a range beyond 2.6 (point 7, accepted): `ord()` is
   `[0, 0x10FFFF]`, and in rule 3 an augmented assignment whose value has a range whatever `v`
   is (`v %= 97`, `v &= 0xFF`) counts as a base definition, and `v //= e` with `e` at least 1
   and `v >>= e` with `e` not negative (which move `v` toward 0) put 0 into the hull of the
   rest. `tests/cases/int_machine_ops.py` compares them with CPython.
   Not in the width of their result: `**` (it stays on `snakehead::Int`). Left tagged by
-  decision (C9b): a parameter and a field of plain `int`, as 2.7 says, since their ranges would
+  decision (C9b, accepted): a parameter and a field of plain `int`, as 2.7 says, since their ranges would
   come from every caller and every store (a whole-program rule 3.3 does not have) and a machine
   parameter would change the C++ signature that overrides, host calls and function values
   share; a program that wants one declares `i64` or `i32`. An `i128` local is not built: the

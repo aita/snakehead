@@ -1,8 +1,8 @@
 # Integers: where the work stands
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md). A note for
-whoever picks up big integers next: what is built, what is left, three choices waiting on a
-person, and how the work was checked. The design and its record are
+whoever picks up big integers next: what is built, what is left, three choices a person
+accepted, and how the work was checked. The design and its record are
 [integers.md](integers.md); this note only points into it.
 
 ## Built
@@ -35,9 +35,10 @@ built" and section 7. The last steps were:
 6. **Not measured**: WebAssembly, MSVC, arm64, numbers past a few thousand digits, a
    `range()` with a big bound, clang 19 and later on the vtable; CI was not run.
 
-## Waiting on a person
+## Accepted by a person
 
-Each is written in integers.md as settled or proposed; a person accepts or changes it.
+Each was written in integers.md as settled or proposed; all three were accepted as written
+(December 2026).
 
 - **Rule 3's two widenings** (2.6, the paragraph after "This is wider than 3.3's sentence";
   point 7): `ord()` is `[0, 0x10FFFF]`; an augmented assignment whose value has a range
