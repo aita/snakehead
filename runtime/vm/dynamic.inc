@@ -1182,16 +1182,16 @@ std::vector<Word> bind_args(const Func* f, std::uint32_t skip, const Word* args,
         case 0:
             if (p != nullptr && p->kind == 2)
                 kwonly_missing = true;
-            missing.push_back(p != nullptr ? "'" + p->name + "'" : "?");
+            missing.push_back(p != nullptr ? "'" + std::string(p->name) + "'" : "?");
             break;
         case 1: out[i] = wp(nullptr); break;
         case 2: out[i] = box_bool(false); break;
         case 3: out[i] = box_bool(true); break;
-        case 4: out[i] = box_int(p->i); break;
-        case 5: out[i] = box_float(p->f); break;
-        case 6: out[i] = of_str(str(std::string_view(p->s))); break;
+        case 4: out[i] = box_int(p->i()); break;
+        case 5: out[i] = box_float(p->f()); break;
+        case 6: out[i] = of_str(str(p->s())); break;
         default:
-            throw_text<TypeError>(shown + "(): the default of '" + p->name
+            throw_text<TypeError>(shown + "(): the default of '" + std::string(p->name)
                                   + "' is not a constant, which Snakehead passes in a direct call only");
         }
     }
@@ -2068,9 +2068,9 @@ Word default_word(const Func::Param& p)
     switch (p.dflt) {
     case 2: return box_bool(false);
     case 3: return box_bool(true);
-    case 4: return box_int(p.i);
-    case 5: return box_float(p.f);
-    case 6: return of_str(str(std::string_view(p.s)));
+    case 4: return box_int(p.i());
+    case 5: return box_float(p.f());
+    case 6: return of_str(str(p.s()));
     default: return wp(nullptr);
     }
 }
