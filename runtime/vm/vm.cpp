@@ -234,13 +234,26 @@ using VDictA = DictObject<AnyKey, Word>;
 // runtime's ListObject<T> of one of five element types. One of bool, Int or double has nothing
 // for the collector to scan; one of Object* is traced precisely; one of Word (a value the
 // compiler gives no narrower type, Optional[int] say) is scanned conservatively.
-enum ListKind : std::uint8_t { K_W, K_I, K_F, K_B, K_R };
+// (the fixed-width types narrower than an int or a float, K_I8 ... K_F32, at their width:
+// open point 9; their registers hold them as ints and floats)
+// (SNAKEHEAD_VM_NARROW_LISTS: see the build options below)
+#ifndef SNAKEHEAD_VM_NARROW_LISTS
+#define SNAKEHEAD_VM_NARROW_LISTS 1
+#endif
+enum ListKind : std::uint8_t { K_W, K_I, K_F, K_B, K_R, K_I8, K_U8, K_I16, K_U16, K_I32, K_U32, K_F32 };
 
 inline Word to_w(const Word& w) { return w; }
 inline Word to_w(Int x) { return wI(x); }
 inline Word to_w(double x) { return wf(x); }
 inline Word to_w(bool b) { return wi(b ? 1 : 0); }
 inline Word to_w(Object* p) { return wp(p); }
+inline Word to_w(std::int8_t x) { return wI(Int(x)); }
+inline Word to_w(std::uint8_t x) { return wI(Int(x)); }
+inline Word to_w(std::int16_t x) { return wI(Int(x)); }
+inline Word to_w(std::uint16_t x) { return wI(Int(x)); }
+inline Word to_w(std::int32_t x) { return wI(Int(x)); }
+inline Word to_w(std::uint32_t x) { return wI(Int(static_cast<std::int64_t>(x))); }
+inline Word to_w(float x) { return wf(static_cast<double>(x)); }
 template <class T>
 T from_w(Word w);
 template <>
@@ -253,6 +266,21 @@ template <>
 inline bool from_w<bool>(Word w) { return w.i != 0; }
 template <>
 inline Object* from_w<Object*>(Word w) { return w.p; }
+// (a value of the width already, as its register holds it: wrapped by the arithmetic)
+template <>
+inline std::int8_t from_w<std::int8_t>(Word w) { return static_cast<std::int8_t>(iv(w).value()); }
+template <>
+inline std::uint8_t from_w<std::uint8_t>(Word w) { return static_cast<std::uint8_t>(iv(w).value()); }
+template <>
+inline std::int16_t from_w<std::int16_t>(Word w) { return static_cast<std::int16_t>(iv(w).value()); }
+template <>
+inline std::uint16_t from_w<std::uint16_t>(Word w) { return static_cast<std::uint16_t>(iv(w).value()); }
+template <>
+inline std::int32_t from_w<std::int32_t>(Word w) { return static_cast<std::int32_t>(iv(w).value()); }
+template <>
+inline std::uint32_t from_w<std::uint32_t>(Word w) { return static_cast<std::uint32_t>(iv(w).value()); }
+template <>
+inline float from_w<float>(Word w) { return static_cast<float>(w.f); }
 
 template <class T>
 inline list<T> list_at(Object* o) { return list<T>::of_object(static_cast<ListObject<T>*>(o)); }
@@ -270,18 +298,81 @@ decltype(auto) visit_list(Object* o, F&& f)
         return f(list_at<bool>(o));
     if (t == &ListObject<Object*>::gc_type)
         return f(list_at<Object*>(o));
+#if SNAKEHEAD_VM_NARROW_LISTS
+    if (t == &ListObject<std::uint8_t>::gc_type)
+        return f(list_at<std::uint8_t>(o));
+    if (t == &ListObject<std::int8_t>::gc_type)
+        return f(list_at<std::int8_t>(o));
+    if (t == &ListObject<std::int16_t>::gc_type)
+        return f(list_at<std::int16_t>(o));
+    if (t == &ListObject<std::uint16_t>::gc_type)
+        return f(list_at<std::uint16_t>(o));
+    if (t == &ListObject<std::int32_t>::gc_type)
+        return f(list_at<std::int32_t>(o));
+    if (t == &ListObject<std::uint32_t>::gc_type)
+        return f(list_at<std::uint32_t>(o));
+    if (t == &ListObject<float>::gc_type)
+        return f(list_at<float>(o));
+#endif
     return f(list_at<Word>(o));
+}
+
+// the kind a list of kind `kind` is kept as: with SNAKEHEAD_VM_NARROW_LISTS 0, a list of a
+// fixed-width type is a list of ints (of floats, for f32), whose values its registers have
+// wrapped already, and the list operations have no instance for the narrow types
+constexpr std::uint32_t stored_kind(std::uint32_t kind)
+{
+#if SNAKEHEAD_VM_NARROW_LISTS
+    return kind;
+#else
+    return kind == K_F32 ? K_F : kind >= K_I8 && kind <= K_U32 ? K_I : kind;
+#endif
 }
 
 inline Object* new_list(std::uint32_t kind)
 {
-    switch (kind) {
+    switch (stored_kind(kind)) {
     case K_I: return list<Int>().object();
     case K_F: return list<double>().object();
     case K_B: return list<bool>().object();
     case K_R: return list<Object*>().object();
+    case K_I8: return list<std::int8_t>().object();
+    case K_U8: return list<std::uint8_t>().object();
+    case K_I16: return list<std::int16_t>().object();
+    case K_U16: return list<std::uint16_t>().object();
+    case K_I32: return list<std::int32_t>().object();
+    case K_U32: return list<std::uint32_t>().object();
+    case K_F32: return list<float>().object();
     default: return list<Word>().object();
     }
+}
+
+// the gc type of a list of kind `kind`
+const snakehead::gc::Type* list_type_of(int kind);
+
+// a list of ints (or of floats) as the runtime's own list<Int> (list<double>): itself, or a copy
+// of a list at a narrower width
+inline list<Int> ints_of(Object* o)
+{
+    if (o->type == &ListObject<Int>::gc_type)
+        return list_at<Int>(o);
+    list<Int> out;
+    visit_list(o, [&](auto l) {
+        for (const auto& x : l)
+            out.append(iv(to_w(x)));
+    });
+    return out;
+}
+inline list<double> floats_of(Object* o)
+{
+    if (o->type == &ListObject<double>::gc_type)
+        return list_at<double>(o);
+    list<double> out;
+    visit_list(o, [&](auto l) {
+        for (const auto& x : l)
+            out.append(to_w(x).f);
+    });
+    return out;
 }
 
 // A list<Word> of raw words (a sort's elements and keys, positions): its elements are marked
@@ -317,6 +408,18 @@ inline void list_append(Object* o, Word w)
     visit_list(o, [&](auto l) {
         using T = std::remove_cvref_t<decltype(l.pop())>;
         l.append(from_w<T>(w));
+    });
+}
+// x[i] and x[i] = w of a list of any kind, i as Python indexes (IndexError where it is out of range)
+inline Word list_get_checked(Object* o, Int i)
+{
+    return visit_list(o, [&](auto l) { return to_w(l[i]); });
+}
+inline void list_set_checked(Object* o, Int i, Word w)
+{
+    visit_list(o, [&](auto l) {
+        using T = std::remove_cvref_t<decltype(l.pop())>;
+        l.store(i) = from_w<T>(w);
     });
 }
 // The elements, each as a Word.
@@ -762,6 +865,10 @@ Object* new_object(VClass* c)
 //                           met (section 6); only an image whose code is in RAM
 //   SNAKEHEAD_VM_IMAGE_RAM  the image copied into RAM when it is loaded (else used in place,
 //                           where it is: in flash, on a microcontroller)
+//   SNAKEHEAD_VM_NARROW_LISTS  lists of the fixed-width types at their width (a list[u8] one
+//                           byte an element): 1, or 0 for lists of ints and floats, which
+//                           saves the narrow types' instances of the list operations (45 KB of
+//                           text on the Cortex-M3)
 //   SNAKEHEAD_VM_HOT_SRAM   the dispatch loop and its hottest helpers in SRAM (a section
 //                           .time_critical.shvm, which pico-sdk's linker script and qemu-mps2's
 //                           link.ld place in RAM): out of the RP2040's 16 KiB XIP cache's way
@@ -1380,8 +1487,8 @@ const NativeEntry native_table[] = {
     {"bytearray.new", NV(x) *r = wbytes(bytearray()); NE},
     {"bytes.of_count", NV(x) *r = wbytes(bytes::of_count(iv(a[0]))); NE},
     {"bytearray.of_count", NV(x) *r = wbytes(bytearray::of_count(iv(a[0]))); NE},
-    {"bytes.of_ints", NV(x) *r = wbytes(bytes::of_ints(list_at<Int>(a[0].p))); NE},
-    {"bytearray.of_ints", NV(x) *r = wbytes(bytearray::of_ints(list_at<Int>(a[0].p))); NE},
+    {"bytes.of_ints", NV(x) *r = wbytes(bytes::of_ints(ints_of(a[0].p))); NE},
+    {"bytearray.of_ints", NV(x) *r = wbytes(bytearray::of_ints(ints_of(a[0].p))); NE},
     {"bytes.of_view", NV(x) *r = wbytes(bytes(std::string(bview(a[0]).view()))); NE},
     {"bytearray.of_view", NV(x) *r = wbytes(bytearray(std::string(bview(a[0]).view()))); NE},
     {"bytes.fromhex", NV(x) *r = wbytes(bytes::fromhex(as_str(a[0]))); NE},
@@ -1445,7 +1552,7 @@ const NativeEntry native_table[] = {
     {"b.to_list", NV(x) on_bytes(a[0], [&](auto b) { *r = wp(b.to_list().object()); }); NE},
     {"b.append", NV(x) ba(a[0]).append(iv(a[1])); *r = wp(nullptr); NE},
     {"b.extend", NV(x) ba(a[0]).extend(bview(a[1])); *r = wp(nullptr); NE},
-    {"b.extend_ints", NV(x) ba(a[0]).extend(list_at<Int>(a[1].p)); *r = wp(nullptr); NE},
+    {"b.extend_ints", NV(x) ba(a[0]).extend(ints_of(a[1].p)); *r = wp(nullptr); NE},
     {"b.pop", NV(x) *r = wI(n > 2 ? ba(a[0]).pop(iv(a[1])) : ba(a[0]).pop()); NE},
     {"b.erase", NV(x) ba(a[0]).erase(iv(a[1])); *r = wp(nullptr); NE},
     {"b.insert", NV(x) ba(a[0]).insert(iv(a[1]), iv(a[2])); *r = wp(nullptr); NE},
@@ -1756,7 +1863,7 @@ const NativeEntry native_table[] = {
         else
             snakehead::time::sleep_float(v.float_value());
         *r = wp(nullptr); NE},
-    {"math.vector_norm", NV(x) *r = wf(snakehead::math::vector_norm(list_at<double>(a[0].p), a[1].f, a[2].i != 0)); NE},
+    {"math.vector_norm", NV(x) *r = wf(snakehead::math::vector_norm(floats_of(a[0].p), a[1].f, a[2].i != 0)); NE},
     {"round_f_digits", NV(x) *r = wf(snakehead::round_float_digits(a[0].f, iv(a[1]))); NE},
     {"pow_mod", NV(x) *r = wI(snakehead::pow_mod(iv(a[0]), iv(a[1]), iv(a[2]))); NE},
     {"round_i_digits", NV(x) *r = wI(snakehead::round_int_digits(iv(a[0]), iv(a[1]))); NE},
@@ -3073,7 +3180,10 @@ inline bool is_list_object(const Object* o)
 {
     const auto* t = o->type;
     return t == &ListObject<Word>::gc_type || t == &ListObject<Int>::gc_type || t == &ListObject<double>::gc_type
-        || t == &ListObject<bool>::gc_type || t == &ListObject<Object*>::gc_type;
+        || t == &ListObject<bool>::gc_type || t == &ListObject<Object*>::gc_type || t == &ListObject<std::uint8_t>::gc_type
+        || t == &ListObject<std::int8_t>::gc_type || t == &ListObject<std::int16_t>::gc_type
+        || t == &ListObject<std::uint16_t>::gc_type || t == &ListObject<std::int32_t>::gc_type
+        || t == &ListObject<std::uint32_t>::gc_type || t == &ListObject<float>::gc_type;
 }
 inline bool is_dict_object(const Object* o) { return is_dict_type_s(o->type) || is_dict_type_i(o->type) || o->type == &VDictA::gc_type; }
 
@@ -3091,6 +3201,10 @@ Word any_of_element(Object* o, std::int64_t i)
             return box_float(x);
         else if constexpr (std::is_same_v<T, bool>)
             return box_bool(x);
+        else if constexpr (std::is_same_v<T, float>)
+            return box_float(static_cast<double>(x));
+        else if constexpr (std::is_integral_v<T>)
+            return box_int(static_cast<std::int64_t>(x));
         else
             return wp(x);
     });
@@ -3141,6 +3255,10 @@ std::string any_text(Word w, bool as_str_)
                     s += to_text(x);
                 else if constexpr (std::is_same_v<T, bool>)
                     s += x ? "True" : "False";
+                else if constexpr (std::is_same_v<T, float>)
+                    s += to_text(static_cast<double>(x));
+                else if constexpr (std::is_integral_v<T>)
+                    s += to_text(Int(static_cast<std::int64_t>(x)));
                 else
                     s += any_text(wp(x), false);
             }
@@ -3381,7 +3499,9 @@ bool any_unbox(Word w, const Image* im, bool cls, std::uint32_t what, bool narro
                 : e == T_BOOL ? &ListObject<bool>::gc_type
                 : e == T_ANY || opt_word ? &ListObject<Word>::gc_type
                 : &ListObject<Object*>::gc_type;
-            ok = k == A_OBJ && (w.p->type == want || w.p->type == &ListObject<Word>::gc_type);   // (or a list of dynamic code)
+            // (or, of a fixed-width type, at its width)
+            const snakehead::gc::Type* narrow = im->types[what].b != 0 ? list_type_of(static_cast<int>(im->types[what].b)) : want;
+            ok = k == A_OBJ && (w.p->type == want || w.p->type == narrow || w.p->type == &ListObject<Word>::gc_type);   // (or a list of dynamic code)
             *out = w;
             break;
         }
@@ -3883,7 +4003,7 @@ const char* load(const std::uint8_t* bytes, std::size_t size, Image** out)
     Reader r{bytes, bytes + size};
     if (r.u32() != magic)
         return "not an image (no SHBC header)";
-    if (r.u16() != 20)
+    if (r.u16() != 21)
         return "an image of another version";
     r.u16();
     auto* im = new Image;
@@ -3909,7 +4029,12 @@ const char* load(const std::uint8_t* bytes, std::size_t size, Image** out)
     for (std::uint32_t i = 0; i < nt && r.error == nullptr; i++) {
         TypeDesc d;
         d.tag = static_cast<TypeTag>(r.u8());
-        if (d.tag == T_LIST || d.tag == T_TUPOF || d.tag == T_CLASS || d.tag == T_OPT)
+        if (d.tag == T_LIST) {
+            d.a = r.u32();
+            d.b = r.u8();   // its storage: 0 its elements' kind, else a ListKind (K_I8 ... K_F32)
+            if (d.b != 0 && (d.b < K_I8 || d.b > K_F32))
+                r.error = "a list's storage out of range";
+        } else if (d.tag == T_TUPOF || d.tag == T_CLASS || d.tag == T_OPT)
             d.a = r.u32();
         else if (d.tag == T_DICT) {
             d.a = r.u32();
@@ -5599,6 +5724,10 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
         SH_LIST_OPS(B, bool)
         SH_LIST_OPS(R, Object*)
 #undef SH_LIST_OPS
+        // a list of any kind, found from its object (a fixed-width type's at its width)
+        case LGETV: L_LGETV: R[a] = list_get_checked(R[opB(ins)].p, iv(R[opC(ins)])); break;
+        case LSETV: L_LSETV: list_set_checked(R[a].p, iv(R[opB(ins)]), R[opC(ins)]); break;
+        case LAPPENDV: L_LAPPENDV: list_append(R[a].p, R[opB(ins)]); break;
         case LLEN: L_LLEN: R[a] = wi(list_size(R[opB(ins)].p)); break;
         case LIN: L_LIN: {
             const std::uint32_t t = *ip++;
@@ -6395,11 +6524,18 @@ template <class T>
 void append_word(list<T> l, Word w) { l.append(from_w<T>(w)); }
 const snakehead::gc::Type* list_type_of(int kind)
 {
-    switch (kind) {
+    switch (stored_kind(static_cast<std::uint32_t>(kind))) {
     case K_I: return &ListObject<Int>::gc_type;
     case K_F: return &ListObject<double>::gc_type;
     case K_B: return &ListObject<bool>::gc_type;
     case K_R: return &ListObject<Object*>::gc_type;
+    case K_I8: return &ListObject<std::int8_t>::gc_type;
+    case K_U8: return &ListObject<std::uint8_t>::gc_type;
+    case K_I16: return &ListObject<std::int16_t>::gc_type;
+    case K_U16: return &ListObject<std::uint16_t>::gc_type;
+    case K_I32: return &ListObject<std::int32_t>::gc_type;
+    case K_U32: return &ListObject<std::uint32_t>::gc_type;
+    case K_F32: return &ListObject<float>::gc_type;
     default: return &ListObject<Word>::gc_type;
     }
 }

@@ -591,6 +591,31 @@ operations.
 Fixed on the way: `print(xs, xs.pop())` printed `xs` before the pop. CPython turns each argument
 into text only once all are evaluated, and the VM now does too.
 
+**Lists of the fixed-width types** (open point 9; image version 21). A `list[u8]` keeps one byte
+an element, a `list[i16]` two, a `list[f32]` four: the runtime's `ListObject<std::uint8_t>` and
+the like, the C++ path's own lists of those types. The image's type of a list names its storage
+kind (`i8` ... `u32`, `f32`, or 0 for the five kinds above), and `NEWLIST` makes the list of
+that kind. A register still holds such an element as an int or a float, wrapped by the
+arithmetic already, so only the list's own instructions change: `LGETV`, `LSETV` and `LAPPENDV`
+read and write an element at its width through `visit_list`, as the rest of the list operations
+(slices, `in`, `index()`, `count()`, `*`, `+`, `reverse()`, `==`, printing, iteration) do;
+`bytes()` and `bytearray()` of a list of ints, `bytearray.extend()` and the `math` functions of a list take one of each width.
+
+| `[u8(1)] * N` | shvm, N = 10,000,000 (a 64 MiB arena) | QEMU's Cortex-M3, N = 100,000 |
+|---|---|---|
+| as a list of ints (before) | out of memory (80 MB) | out of memory (800 KB) |
+| at its width (after) | runs: 18.5 MB peak RSS, of which 13.2 MB is any program's | runs (100 KB) |
+
+The cost is code: seven more instances of the list operations, 45 KB of text on QEMU's
+Cortex-M3 (the same program: 673,832 bytes with them, 628,512 without). The build option `--narrow-lists off`
+(`SNAKEHEAD_VM_NARROW_LISTS=0`, docs/build.md) keeps such a list as a list of ints or floats
+instead, with the same answers, and leaves those instances out. `tests/vm/cases/fixed_lists.py`
+checks the operations against CPython, on shvm with either setting and on QEMU.
+
+Fixed on the way, in the checker: `[int(x) for x in xs]` of a `list[u8]` was refused ("a u8 where
+an int is expected"): the element of a comprehension dropped the conversion's own marker along
+with a fixed-width value's (`Types.unwiden`).
+
 ### 9.4 Generators
 
 A Python generator suspends only its own frame: a `yield` can only be in the generator's body,
@@ -803,6 +828,27 @@ so that is to be measured on hardware (open point 4). Text: Pico 361,168 B (+824
 **Checks.** `tests/vm_test.py` all OK on shvm, on a debug build, on QEMU's Cortex-M3 and on the
 POSIX simulator; the corpus as in section 9.5 (58 compiled, 55 as CPython); the `switch` build
 still compiles.
+
+**The two ideas left (open point 8), measured.**
+
+- **The pc stored only where it is read.** The loop stores the instruction's address into its
+  frame at every instruction (`fr->ip = ip`), for the handlers and the traceback to read when
+  an exception leaves. A version that kept it in a local and stored it only where an exception
+  leaves the loop, or a call or a yield leaves the frame, ran no faster on the desktop (best of
+  nine: fib 0.059 s and 0.058 s, gen 0.110 and 0.114, loop 0.070 and 0.072, sieve 0.059 and
+  0.067, words 0.046 and 0.046). It is also wrong: a runtime operation that faults (`LGETI`'s
+  `IndexError`, from the runtime's own list) leaves the loop by `longjmp` to the
+  host entry around it (errors.hpp), past any store the loop would make on its way out, and the
+  handler would be looked up at a stale pc. It is not done. On the M0+ the store is one `str`
+  (2 cycles) an instruction.
+- **Hot registers in locals.** The loop's own state (`ip`, the register base `R`, the image)
+  is in locals, which the compiler keeps in machine registers. The VM's registers themselves
+  stay in the register file: the collector reads them there (section 4.2), as do the natives
+  and the frames a call pushes, so keeping one in a machine register across instructions would
+  need a write-back at each of those, that is a compiler of its own (a JIT, section 7), not a
+  change to the loop.
+
+What remains of point 8 is measuring on the RP2040 itself, which needs the board (open point 4).
 
 ### 9.7 Explicit `Any` in the VM
 
@@ -1587,11 +1633,12 @@ phases and reading their fields), as CPython runs them with their hosts' Python 
 6. Testing: done for the corpus (section 9.9). The runtime's own GC stress tests under the mini
    collector are not.
 7. Done (section 9.9).
-8. The VM's speed (section 9.6): measuring on the RP2040, storing the pc only before an
-   instruction that can raise or call, and keeping hot registers in locals across the loop.
-9. Lists of the fixed-width types (`list[u8]`, `list[i16]`, `list[f32]`): the same scheme as
-   section 9.3, with a kind per width; today they are lists of int64 or double. Dicts with typed
-   values.
+8. The VM's speed (section 9.6): measured on the RP2040 itself (open point 4). Storing the pc
+   only before an instruction that can raise, and keeping the VM's registers in machine
+   registers, were measured or weighed and are not done (section 9.6, "The two ideas left").
+9. Done (section 9.3, "Lists of the fixed-width types"). Dicts keep a fixed-width value as an
+   int or a float: an entry is a key, a value and a hash, and a narrower value would save at
+   most 7 of its 24 bytes or more, for another set of instances of the dict operations.
 10. Images run in place from flash (section 3.3). A firmware that runs a program linked into
     flash is built (`runtime/mcu/build.py --vm PROGRAM`, runtime/mcu/vm_main.cpp, section 6):
     the image is a constant of the firmware, read in place by the `mcu` profile and copied into

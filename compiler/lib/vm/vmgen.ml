@@ -29,7 +29,7 @@ let ops =
      "RAISE"; "RERAISE"; "NEWEXC"; "EXCSTR"; "F2I"; "PARSEI"; "PARSEF"; "ABSI"; "ABSF"; "ISINST"; "ECHO"; "CHECK"; "NOTNONE";
      "GEN"; "YIELD"; "RESUME"; "FUNC"; "BIND"; "BINDV"; "CALLF";
      "JFEQI"; "JFNEI"; "JFLTI"; "JFLEI"; "JFGTI"; "JFGEI"; "JFEQF"; "JFNEF"; "JFLTF"; "JFLEF"; "JFGTF"; "JFGEF";
-     "FORLT"; "FORGT"; "BOX"; "ANYIS"; "UNBOX"; "DYN"; "DYNTO"; "ORD"; "LFIND"; "SETFS"; "GETFC"; "CALLM"; "DYN2"; "QDYN"; "HALT" |]
+     "FORLT"; "FORGT"; "BOX"; "ANYIS"; "UNBOX"; "DYN"; "DYNTO"; "ORD"; "LFIND"; "SETFS"; "GETFC"; "CALLM"; "DYN2"; "QDYN"; "LGETV"; "LSETV"; "LAPPENDV"; "HALT" |]
 
 let op_table = Hashtbl.create 128
 let () = Array.iteri (fun i n -> Hashtbl.replace op_table n i) ops
@@ -56,7 +56,7 @@ let items t = List.rev t.items
 
 type const = KInt of int64 | KFloat of float | KStr of string | KRaw of int64  (* KRaw: a word's bits (an Any's) *)
 
-type tdesc = DInt | DFloat | DBool | DNone | DStr | DList of int | DDict of int * int | DClass of int | DOpt of int
+type tdesc = DInt | DFloat | DBool | DNone | DStr | DList of int * int | DDict of int * int | DClass of int | DOpt of int
            | DTuple of int list | DExc | DGen | DFn | DAny | DTupleOf of int
            | DView of int * int   (* a typed dict's view: the dict's type, 0 keys 1 values 2 items *)
            | DType   (* a type object: its descriptor's address *)
@@ -410,8 +410,20 @@ let dict_kind loc which t =
   | TDict (k, v) -> list_kind (match which with `Key -> k | `Value -> v)
   | t -> unsupported loc "the keys or values of a %s in the VM" (ty_name t)
 
-(* get, set and append for a list of elements of type t *)
-let list_op name t = name ^ [| ""; "I"; "F"; "B"; "R" |].(list_kind t)
+(* How a list keeps elements of a fixed-width type narrower than an int or a float: at its
+   width (vm.cpp's ListKind, 5 i8 ... 11 f32), or None *)
+let rec narrow_kind (t : ty) =
+  match t with
+  | TLiteral (b, _) -> narrow_kind b
+  | TVar n when (match List.assoc_opt n !tsubst with Some (TVar _) | None -> false | Some _ -> true) -> narrow_kind (List.assoc n !tsubst)
+  | TFixed k -> (match k with I8 -> Some 5 | U8 -> Some 6 | I16 -> Some 7 | U16 -> Some 8 | I32 -> Some 9 | U32 -> Some 10 | F32 -> Some 11 | _ -> None)
+  | _ -> None
+
+(* the kind a new list of elements of type t is made with (NEWLIST) *)
+let storage_kind t = match narrow_kind t with Some k -> k | None -> list_kind t
+
+(* get, set and append for a list of elements of type t (of a narrow one: found from the list) *)
+let list_op name t = if narrow_kind t <> None then name ^ "V" else name ^ [| ""; "I"; "F"; "B"; "R" |].(list_kind t)
 let elt_of loc t =
   match base_ty t with
   | TList e | TTupleOf e -> e
@@ -496,7 +508,7 @@ let rec type_index loc (t : ty) : int =
     | TBool -> DBool
     | TNone -> DNone
     | TStr -> DStr
-    | TList e -> DList (type_index loc e)
+    | TList e -> DList (type_index loc e, Option.value (narrow_kind e) ~default:0)
     | TTupleOf e -> DTupleOf (type_index loc e)
     | TDict (k, v) -> DDict (type_index loc k, type_index loc v)
     | TTuple ts -> DTuple (List.map (type_index loc) ts)
@@ -506,9 +518,9 @@ let rec type_index loc (t : ty) : int =
     | TClass c -> DClass (classref c)
     | TType _ | TExcType -> DType
     | TDictView (m, k, v) when not (is_adict (TDict (k, v))) -> DView (type_index loc (TDict (k, v)), match m with VKeys -> 0 | VValues -> 1 | VItems -> 2)
-    | TDictView (VKeys, k, _) -> DList (type_index loc k)
-    | TDictView (VValues, _, v) -> DList (type_index loc v)
-    | TDictView (VItems, k, v) -> DList (type_index loc (TTuple [ k; v ]))
+    | TDictView (VKeys, k, _) -> DList (type_index loc k, 0)
+    | TDictView (VValues, _, v) -> DList (type_index loc v, 0)
+    | TDictView (VItems, k, v) -> DList (type_index loc (TTuple [ k; v ]), 0)
     | TIter _ | TGen _ | TCoro _ -> DGen
     | TFunc _ -> DFn
     | TAny -> DAny
@@ -519,7 +531,8 @@ let rec type_index loc (t : ty) : int =
     | t -> unsupported loc "values of type %s in the VM" (ty_name t) in
   let key = match d with
     | DType -> "y" | DInt -> "i" | DFloat -> "f" | DBool -> "b" | DNone -> "n" | DStr -> "s" | DExc -> "e" | DGen -> "g" | DFn -> "F" | DAny -> "a"
-    | DList e -> Printf.sprintf "l%d" e
+    | DList (e, 0) -> Printf.sprintf "l%d" e
+    | DList (e, k) -> Printf.sprintf "l%d/%d" e k
     | DTupleOf e -> Printf.sprintf "T%d" e
     | DEnum (n, k, ms, sf, rf) -> Printf.sprintf "E%d,%d,%d,%d:%s" n k sf rf (String.concat "," (List.map (fun (a, b) -> Printf.sprintf "%d/%d" a b) ms))
     | DDict (k, v) -> Printf.sprintf "d%d,%d" k v
@@ -1084,7 +1097,7 @@ and into fc (x : expr) d =
      let base = temps loc fc (List.length xs) in
      List.iteri (fun i e -> into fc e (base + i)) xs;
      abc fc "NEWLIST" d base (List.length xs);
-     word fc (list_kind (elt_of loc x.ty))
+     word fc (storage_kind (elt_of loc x.ty))
    | TupleLit xs ->
      let base = temps loc fc (List.length xs) in
      List.iteri (fun i e -> into fc e (base + i)) xs;
@@ -1095,7 +1108,7 @@ and into fc (x : expr) d =
      let elt = elt_of loc x.ty in
      let l = temp loc fc in
      abc fc "NEWLIST" l l 0;
-     word fc (list_kind elt);
+     word fc (storage_kind elt);
      List.iter (fun ((p : expr), spread) ->
          let saved = fc.top in
          if not spread then (let r = expr fc p in abc fc (list_op "LAPPEND" elt) l r 0)
@@ -3928,7 +3941,7 @@ let write_image ~entry =
   let im = !img in
   let b = Buffer.create 4096 in
   u32 b 0x43424853;
-  u16 b 20;
+  u16 b 21;
   u16 b 0;
   let consts = items im.consts in
   u32 b (List.length consts);
@@ -3943,7 +3956,7 @@ let write_image ~entry =
       match d with
       | DInt -> Buffer.add_uint8 b 0 | DFloat -> Buffer.add_uint8 b 1 | DBool -> Buffer.add_uint8 b 2
       | DNone -> Buffer.add_uint8 b 3 | DStr -> Buffer.add_uint8 b 4
-      | DList e -> Buffer.add_uint8 b 5; u32 b e
+      | DList (e, k) -> Buffer.add_uint8 b 5; u32 b e; Buffer.add_uint8 b k
       | DDict (k, v) -> Buffer.add_uint8 b 6; u32 b k; u32 b v
       | DClass c -> Buffer.add_uint8 b 7; u32 b c
       | DOpt e -> Buffer.add_uint8 b 8; u32 b e

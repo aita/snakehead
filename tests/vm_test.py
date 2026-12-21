@@ -162,7 +162,8 @@ def verify_check(snakehead: Path, shvm: Path, out: Path, ops: list[str]) -> int:
     first_text = min((x for x in found if x >= 0), default=len(data))
     file_at = data.rfind(src.name.encode(), 0, first_text)
     code_end = file_at - 8 if file_at >= 8 else first_text
-    at = [i for i in range(code_end - 3) if data[i] == addf and all(x < 16 for x in data[i + 1:i + 4])]
+    # (after the header: its magic and version, a byte that may equal ADDF's)
+    at = [i for i in range(6, code_end - 3) if data[i] == addf and all(x < 16 for x in data[i + 1:i + 4])]
     vm = subprocess.run([str(shvm), str(image)], capture_output=True, text=True, timeout=60)
     if len(at) != 1 or vm.returncode != 0 or vm.stdout != "0.75\n":
         print(f"FAIL verify: the image as compiled ({len(at)} ADDF found, exit {vm.returncode}): {vm.stderr[-500:]}")

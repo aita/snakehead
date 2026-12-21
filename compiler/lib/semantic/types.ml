@@ -934,7 +934,9 @@ let widen (x : expr) =
   | TLiteral (b, _) -> mk (Widen x) b x.loc   (* a Literal's value as its type's *)
   | _ -> x
 
-let unwiden (x : expr) = match x.e with Widen y -> y | _ -> x
+(* A widened fixed-width value as itself; int(u8(3)), a Widen of a widened value of the same
+   type (Builtins.int_of), stays the plain int it reads as *)
+let unwiden (x : expr) = match x.e with Widen y when y.ty <> x.ty -> y | _ -> x
 
 let to_float (e : expr) = match e.ty with TInt -> mk (ToFloat e) TFloat e.loc | _ -> e
 
