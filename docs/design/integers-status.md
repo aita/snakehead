@@ -1,0 +1,76 @@
+# Integers: where the work stands
+
+Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md). A note for
+whoever picks up big integers next: what is built, what is left, three choices waiting on a
+person, and how the work was checked. The design and its record are
+[integers.md](integers.md); this note only points into it.
+
+## Built
+
+C9a, C9b, C9c and eager freeing, all on `0.2` (`a4598d9`): integers.md "What C9a, C9c and C9b
+built" and section 7. The last steps were:
+
+- `// % << >>` on machine integers where I2 proves the range, raw locals' `//= %= <<= >>=`,
+  `ord()`'s range and rule 3's `%=`, `//=`, `>>=` (`tests/cases/int_machine_ops.py`).
+- `range()` past 64 bits: a raw counter only where its values stay 64-bit, a large step
+  counted by steps (`detail::range_steps`), a constant-expression step
+  (`tests/cases/int_big.py`).
+- The host boundary: a virtual method's `std::int64_t` is `i64` in its stub
+  (`tests/hosts/tables`, `Shelf::grow`).
+- A dict key's hash no longer makes an `Int` (it allocated past the small range, which broke a
+  host lookup's no-allocation contract), and clang 18's lost vtable of a module's host class
+  (`docs/hosts.md`).
+
+## Left, smallest first
+
+1. **A `u64` dict key at or above 2**63** hashes as the negative `int64` its bits read as, not
+   as the int it is (`hash_key(T)` in `runtime/include/snakehead/str.hpp`), so it differs from
+   the same value's `int` key. A few lines and `tests/runtime/int_release.cpp`. Older than
+   C9a.
+2. **`**` on machine integers** (it stays on `snakehead::Int`).
+3. **`super().m()` of a host class's method** ("not supported yet").
+4. **A raw `range()` counter past 64 bits**: an `OverflowError` fault after 2**46 steps or
+   more, where CPython goes on.
+5. **The `RangeLoop` of section 8**: what is built is the simpler base and offset.
+6. **Not measured**: WebAssembly, MSVC, arm64, numbers past a few thousand digits, a
+   `range()` with a big bound, clang 19 and later on the vtable; CI was not run.
+
+## Waiting on a person
+
+Each is written in integers.md as settled or proposed; a person accepts or changes it.
+
+- **Rule 3's two widenings** (2.6, the paragraph after "This is wider than 3.3's sentence";
+  point 7): `ord()` is `[0, 0x10FFFF]`; an augmented assignment whose value has a range
+  whatever `v` is counts as a base definition, and `//=` by at least 1 and `>>=` by at least 0
+  add 0 to the hull instead of being counted. They make `h = (h * 31 + ord(c)) % M` and
+  `k //= 3` in a loop machine integers. Rejecting them leaves those tagged; nothing else
+  depends on them.
+- **Point 9, the host conversion's text** (section 6): one text,
+  `OverflowError: int too big to convert`, since a host's `int` is always `std::int64_t`. The
+  alternative is the text of a C `long` (`Python int too large to convert to C long`), which
+  CPython's binding gives for 11 of its 29 conversions.
+- **Parameters and fields stay tagged; no `i128` local** ("What C9a, C9c and C9b built",
+  the machine-integer item): a machine parameter would need whole-program ranges and change the
+  C++ signature overrides and host calls share; a program declares `i64` where it wants one.
+
+## How it was checked
+
+Every change went to `0.2` after the whole set below passed (about an hour; with CPython 3.14
+first on `PATH`):
+
+```bash
+for t in golden runtime checks warnings escapes notices reuse cycles debug ffi vm gc_mini cli rejects expect infer_roundtrip ranges spdx; do python3 tests/${t}_test.py; done
+```
+
+```bash
+for f in "" --modules --assert-ranges --poison-freed --release; do python3 tests/corpus_test.py $f; done
+```
+
+```bash
+python3 runtime/tests/gc/build.py
+```
+
+and `tests/mypy_test.py` with mypy for 3.14. Don't rebuild the compiler while a corpus run is
+going: the run reads `_build/default/compiler/bin/main.exe` and fails on a half-written one.
+Another session works on the VM and the mini collector on `0.2`: fetch and merge `0.2` before
+pushing to it.
