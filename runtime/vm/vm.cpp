@@ -503,19 +503,48 @@ struct Func {
     std::string_view file;
     std::uint16_t nparams = 0, nregs = 0;
     // its parameters' and its result's types in the image's table, plus 1 (0: none that dynamic
-    // code can pass, or a method's self): a dynamic call converts and boxes by them
-    std::vector<std::uint32_t> ptypes;
+    // code can pass, or a method's self): a dynamic call converts and boxes by them. (Read where
+    // the image is, open point 10: words on no 4-byte boundary, each read with memcpy.)
+    struct Words {
+        const unsigned char* p = nullptr;
+        std::uint32_t n = 0;
+        std::uint32_t size() const { return n; }
+        std::uint32_t operator[](std::uint32_t i) const
+        {
+            std::uint32_t v;
+            std::memcpy(&v, p + std::size_t{i} * 4, 4);
+            return v;
+        }
+    };
+    Words ptypes;
     std::uint32_t rtype = 0;
     std::uint32_t ytype = 0;   // a generator function's: what it yields (the same encoding)
     std::uint32_t gtype = 0;   // and what it returns (its StopIteration's value)
-    // its parameters as dynamic code's calls with keywords see them (a method's self first)
+    // its parameters as dynamic code's calls with keywords see them (a method's self first): the
+    // name and the default where the image is (open point 10)
     struct Param {
-        std::string name;
+        std::string_view name;
         std::uint8_t kind = 0;   // 0 by position or keyword, 1 by position only, 2 by keyword only, 3 *args
         std::uint8_t dflt = 0;   // its default: 0 none, 1 None, 2 False, 3 True, 4 int, 5 float, 6 str, 7 not kept
-        std::int64_t i = 0;
-        double f = 0;
-        std::string s;
+        const unsigned char* value = nullptr;   // an int's or a float's 8 bytes, a str's length and bytes
+        std::int64_t i() const
+        {
+            std::int64_t v;
+            std::memcpy(&v, value, 8);
+            return v;
+        }
+        double f() const
+        {
+            double v;
+            std::memcpy(&v, value, 8);
+            return v;
+        }
+        std::string_view s() const
+        {
+            std::uint32_t n;
+            std::memcpy(&n, value, 4);
+            return {reinterpret_cast<const char*>(value) + 4, n};
+        }
     };
     std::vector<Param> params;
     const std::uint32_t* code = nullptr;   // in the image's bytes (flash)
@@ -3928,6 +3957,16 @@ struct Reader {
         if (need(n))
             p += n;
     }
+    // a text read where it is (without a NUL after it: not a C string)
+    std::string_view vtext()
+    {
+        const std::uint32_t n = u32();
+        if (!need(n))
+            return {};
+        std::string_view s(reinterpret_cast<const char*>(p), n);
+        p += n;
+        return s;
+    }
     // a text with a NUL after it, read where it is (a function's names: image version 20)
     std::string_view ztext()
     {
@@ -4088,24 +4127,25 @@ const char* load(const std::uint8_t* bytes, std::size_t size, Image** out)
         const std::uint32_t defline = r.u32();
         f->nparams = r.u16();
         f->nregs = r.u16();
-        for (std::uint32_t j = 0; j < f->nparams; j++)
-            f->ptypes.push_back(r.u32());
+        if (!r.need(std::size_t{f->nparams} * 4))
+            break;
+        f->ptypes = {r.p, f->nparams};
+        r.p += std::size_t{f->nparams} * 4;
         f->rtype = r.u32();
         f->ytype = r.u32();
         f->gtype = r.u32();
+        f->params.reserve(f->nparams);
         for (std::uint32_t j = 0; j < f->nparams; j++) {
             Func::Param p;
-            p.name = r.text();
+            p.name = r.vtext();
             p.kind = r.u8();
             p.dflt = r.u8();
-            if (p.dflt == 4)
-                p.i = static_cast<std::int64_t>(r.u64());
-            else if (p.dflt == 5) {
-                const std::uint64_t bits = r.u64();
-                std::memcpy(&p.f, &bits, sizeof p.f);
-            } else if (p.dflt == 6)
-                p.s = r.text();
-            f->params.push_back(std::move(p));
+            p.value = r.p;
+            if (p.dflt == 4 || p.dflt == 5)
+                r.u64();
+            else if (p.dflt == 6)
+                r.vtext();
+            f->params.push_back(p);
         }
         f->ncode = r.u32();
         // the code on a 4-byte boundary (the writer pads): read in place, and a Cortex-M0+ has

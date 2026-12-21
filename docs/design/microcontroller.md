@@ -1672,7 +1672,7 @@ phases and reading their fields), as CPython runs them with their hosts' Python 
 9. Done (section 9.3, "Lists of the fixed-width types"). Dicts keep a fixed-width value as an
    int or a float: an entry is a key, a value and a hash, and a narrower value would save at
    most 7 of its 24 bytes or more, for another set of instances of the dict operations.
-10. Images run in place from flash (section 3.3). A firmware that runs a program linked into
+10. Done. Images run in place from flash (section 3.3). A firmware that runs a program linked into
     flash is built (`runtime/mcu/build.py --vm PROGRAM`, runtime/mcu/vm_main.cpp, section 6):
     the image is a constant of the firmware, read in place by the `mcu` profile and copied into
     RAM by `mcu-fast`. The loader now reads in place what it used to copy into RAM: each
@@ -1684,9 +1684,20 @@ phases and reading their fields), as CPython runs them with their hosts' Python 
     C heap the loader uses for `tests/cases/hunted.py` (a 20 KB image) went from 35,832 B to
     15,424 B, and `super_init_skipped_word_edges.py` (a 59 KB image, classes of up to 129
     fields), which ran out of heap while loading, now loads in 39,004 B and runs as CPython
-    does. What it still makes in RAM: the constants (strs are objects of the collector), the
-    types, the class records (their collector types, descriptors and per-field facts), each
-    function's parameters for dynamic code's calls, and the links between them.
+    does. Each function's parameters for dynamic code's calls are read in place too: their
+    types are words of the image (read with `memcpy`, as they sit on no 4-byte boundary), and a
+    parameter keeps its name and its default where the image has them, in a record of 16 bytes
+    on a 32-bit target where it took 72 (two `std::string`s, an `int64_t` and a
+    `double`). On QEMU the loader's C heap went from 15,580 B to 12,464 B for
+    `tests/vm/cases/dynamic_calls.py`, from 15,424 B to 13,900 B for `hunted.py` and from 39,004 B
+    to 37,804 B for `super_init_skipped_word_edges.py`. What the loader makes in RAM is now what
+    the VM writes or what the image cannot hold in the target's own layout: the constants (a
+    str is an object of the collector, with a header the collector writes), the types and the
+    class records (a class's collector type, its descriptor and per-field facts, which the
+    runtime links by address), each function's record, and the links between them. Laying those
+    out in the image as the target's structures would tie the image to one build of the runtime
+    (pointer size, header layout, descriptor fields), where one image now runs on every target
+    (section 6).
 11. Fragmentation of the mini collector's arena by growing list buffers (`churn.py`, section 9.1):
     a separate region for buffers, or compacting them (they have one owner, the list).
     `vm_dynamic_sets` shows it too: at 256 KiB its set tables do not fit (section 9.9).
