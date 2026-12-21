@@ -138,4 +138,7 @@ OP(CALLM)    /* W name: R[A] = R[A].<K[name]>(R[A], ..., R[A+B-1]), the method i
 OP(DYN2)     /* W: R[A] = op(R[B], R[C]), as DYN with its two operands where they are (no window) */
 OP(QDYN)     /* W slot: a DYN the VM quickened in place (SNAKEHEAD_VM_QUICKEN): its operation and
                 cache in the image's slot W (never in an image: the loader refuses it) */
+OP(LGETV)    /* R[A] = R[B][R[C]], the list's kind found from its object (a fixed-width type's list) */
+OP(LSETV)    /* R[A][R[B]] = R[C], the same */
+OP(LAPPENDV) /* R[A].append(R[B]), the same */
 OP(HALT)

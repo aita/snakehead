@@ -10,6 +10,9 @@ this machine) and runtime/mcu/build.py (a board's firmware).
     --hot-sram on | off                  the dispatch loop and its helpers in SRAM (a board's
                                          .time_critical sections; nothing on a desktop)
     --dispatch goto | switch             computed goto (GCC's and Clang's) or a switch
+    --narrow-lists on | off              lists of the fixed-width types at their width (list[u8] a
+                                         byte an element), or as lists of ints and floats (less
+                                         code: the list operations' narrow instances)
 
 An option given overrides its profile's value.
 """
@@ -19,17 +22,17 @@ import argparse
 
 PROFILES: dict[str, dict[str, str]] = {
     # a desktop: the image in RAM, quickened, with the caches
-    "desktop": {"image": "ram", "quicken": "on", "caches": "on", "hot_sram": "off", "dispatch": "goto"},
+    "desktop": {"image": "ram", "quicken": "on", "caches": "on", "hot_sram": "off", "dispatch": "goto", "narrow_lists": "on"},
     # a microcontroller, RAM first: the image read in place from flash, no caches, the hot
     # paths in SRAM out of the XIP cache's way
-    "mcu": {"image": "flash", "quicken": "off", "caches": "off", "hot_sram": "on", "dispatch": "goto"},
+    "mcu": {"image": "flash", "quicken": "off", "caches": "off", "hot_sram": "on", "dispatch": "goto", "narrow_lists": "on"},
     # a microcontroller, speed first: the image copied into RAM and quickened (its slots instead
     # of the caches' fixed tables)
-    "mcu-fast": {"image": "ram", "quicken": "on", "caches": "off", "hot_sram": "on", "dispatch": "goto"},
+    "mcu-fast": {"image": "ram", "quicken": "on", "caches": "off", "hot_sram": "on", "dispatch": "goto", "narrow_lists": "on"},
 }
 
 CHOICES = {"image": ("ram", "flash"), "quicken": ("on", "off"), "caches": ("on", "off"), "hot_sram": ("on", "off"),
-           "dispatch": ("goto", "switch")}
+           "dispatch": ("goto", "switch"), "narrow_lists": ("on", "off")}
 
 
 def add_arguments(ap: argparse.ArgumentParser, default_profile: str) -> None:
@@ -57,7 +60,8 @@ def defines(o: dict[str, str], board: bool) -> list[str]:
     """The compiler's -D flags for options o; board: a microcontroller's build (--hot-sram)."""
     d = [f"-DSNAKEHEAD_VM_IMAGE_RAM={1 if o['image'] == 'ram' else 0}",
          f"-DSNAKEHEAD_VM_QUICKEN={1 if o['quicken'] == 'on' else 0}",
-         f"-DSNAKEHEAD_VM_CACHES={1 if o['caches'] == 'on' else 0}"]
+         f"-DSNAKEHEAD_VM_CACHES={1 if o['caches'] == 'on' else 0}",
+         f"-DSNAKEHEAD_VM_NARROW_LISTS={1 if o['narrow_lists'] == 'on' else 0}"]
     if o["dispatch"] == "switch":
         d.append("-DSNAKEHEAD_VM_SWITCH")
     if board and o["hot_sram"] == "on":
