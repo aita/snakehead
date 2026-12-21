@@ -70,27 +70,71 @@ never copied implicitly.
 | list, dict, set, bytearray, any other mutable container | — | **only explicitly** (below) |
 | an instance of a compiled class | — | later, as a proxy (phase P7) |
 
-**Mutable containers (CB5).** CPython shares a list it is passed; a copy would hide a change made
-on either side, a difference SPEC 8.1 does not allow. So passing one implicitly is a compile
-error, with a hint, and the program says which it means:
+**Mutable containers (CB5).** CPython shares a list it is passed; a copy that either side could
+see would be a difference SPEC 8.1 does not allow.
 
-- `snakehead.cpython.copy(xs)`: compiled, a conversion (element by element, with a memo table that
-  keeps shared and cyclic references); under CPython, a copy (`list(xs)`, `dict(xs)`, ...). Both
-  copy, so both give the same result.
-- `snakehead.cpython.share(xs)`: compiled, a proxy that CPython sees as a sequence or mapping
-  over the Snakehead container; under CPython, `xs` itself. Both share.
-- A container made right there (a display, a comprehension) that nothing else references is
-  converted implicitly: no one can see the copy (`np.array([1, 2, 3])`).
-- A CPython container made from the start (`snakehead.cpython.list()`) is a bridge value and is
-  shared as one.
+- **Explicit forms** (Decided, (a)):
+  - `snakehead.cpython.copy(xs)`: compiled, a conversion; under CPython, a copy (`list(xs)`,
+    `dict(xs)`, ...). Both copy.
+  - `snakehead.cpython.share(xs)`: compiled, a proxy that CPython sees as a sequence or mapping
+    over the Snakehead container; under CPython, `xs` itself. Both share.
+  - A container made from the start as a CPython one (`snakehead.cpython.list()`) is a bridge
+    value and is shared as one.
+  - These are pybind11's and nanobind's three ways (type casters, bindings, wrappers), chosen
+    there per C++ type and here per call, since one list type serves both uses.
+- **Otherwise: copy in, check, write back** (proposed, for every API; asked after "NumPy's
+  APIs could copy by themselves").
+  1. **Copy in.** The container is converted, nested containers too, with a memo table both
+     ways (Snakehead value to CPython object and back).
+  2. **Check, after a normal return.** Each temporary container the call was given:
+     - **Retained?** A reference count above the bridge's own one means CPython kept it. That
+       cannot be made CPython's, so it raises (`"numpy.array kept a list passed by copy; use
+       snakehead.cpython.share()"`). `np.array([a, b], dtype=object)` is such a call. Not
+       checked after an exception, whose traceback may hold the container.
+     - **Changed?** Length and each element's identity are compared.
+  3. **Write back.** A container that was changed but not retained is written back. Elements
+     are mapped back through the memo, so `random.shuffle(xs)` leaves the same Snakehead objects
+     in the new order; only objects CPython made are converted. An element the container's type
+     cannot hold raises `TypeError`, as dynamic code's boundary does (SPEC 8.1's "compiled
+     raises where CPython succeeds").
+  4. **Lent while the call runs.** The Snakehead container is marked lent; a callback into
+     Snakehead that touches it raises, as CPython's `list.sort` raises `ValueError("list
+     modified during sort")`. Another Snakehead thread sees the change at once when the call
+     returns, one of the orders free-threaded CPython may give (SPEC 5.3 T7).
 
-These are the three ways pybind11 and nanobind exchange values (type casters, bindings,
-wrappers), chosen there per C++ type; here per call, since one list type serves both uses. A
-library that tests for an exact `list` (`PyList_Check`) does not accept a proxy; `copy()` is the
-way there.
+  Unseen by either side, the copy gives CPython's result: reading calls (`np.array(xs)`,
+  `pd.DataFrame(rows)`, `json.dumps(d)`) pass the check; mutating ones (`random.shuffle(xs)`,
+  `heapq.heappush(h, x)`, `bisect.insort(xs, x)`) are written back; retaining ones raise.
+- **Declarations** speed this up and move errors earlier.
+  - A parameter declared `consumes` (read, not kept) skips the check.
+  - One declared `retains` asks for `share()` at compile time.
+  - The bridge ships NumPy's: its `array_like` parameters consume, with a list of exceptions.
+  - A program adds others in `snakehead.build`.
+- The check costs what the copy costs, O(elements): at worst twice a plain copy.
 
 **Out of CPython.** None, bool, int, float, str and bytes are converted; everything else stays a
 bridge value. `snakehead.cpython.to_list(v)` and its siblings copy explicitly.
+
+## Side effects outside the arguments
+
+The two runtimes each keep state CPython keeps once.
+
+- **Modules with state** (Decided, (a)): one module, one implementation, as the VM-modules note
+  has it.
+  - A standard module that both the program and a bridged library use as one state (`random`'s
+    generator, `logging`'s configuration, `warnings`' filters) is declared in `snakehead.build`.
+  - The program's own import of it then goes to CPython's module too.
+  - After each bridged import, the bridge looks for such modules in CPython's `sys.modules`
+    that Snakehead also provides and that were not declared, and warns.
+- **Standard output and error.** CPython's `sys.stdout` and `sys.stderr` are replaced by bridge
+  files that write to Snakehead's streams, so `print` on either side keeps CPython's order.
+- **Ctrl+C.** CPython installs no signal handler (`PyConfig`). Snakehead receives SIGINT (SPEC
+  4.6); during a bridge call it calls `PyErr_SetInterrupt`, and the `KeyboardInterrupt` comes back
+  as any exception does.
+- **`sys.argv`**, the environment and the working directory are the process's; `sys.argv` is set
+  from Snakehead's at start-up.
+- **`SystemExit`** from CPython becomes Snakehead's. CPython's `atexit` functions run from
+  `Py_Finalize` at a fixed point of Snakehead's exit.
 
 ## Exceptions
 
@@ -141,7 +185,7 @@ message. The traceback joins CPython's frames to Snakehead's.
 | P1 | Embedding: link, `PyConfig`, start-up and shutdown, thread state and lock | CPython runs in the process |
 | P2 | The handle and the descriptor; the release queue; the collector's stopped state | a CPython object is held safely |
 | P3 | Imports declared in `snakehead.build`; the operations of the table above; exceptions | a CPython module is used from Snakehead |
-| P4 | Conversions both ways; `copy()` with the memo table; the compile error and its hint; implicit conversion of fresh displays | values and containers cross as CB5 says |
+| P4 | Conversions both ways with the memo table; `copy()`; copy in, check and write back; declarations (NumPy's shipped); the shared-module declaration and check; stdout, stderr and Ctrl+C | values and containers cross as CB5 says |
 | P5 | NumPy: `import numpy`, arrays, operators, indexing and slicing, functions | NumPy is usable |
 | P6 | The buffer protocol: an ndarray's data seen by `snakehead.array`, and the reverse, with the owner kept alive | large arrays cross without a copy |
 | P7 | Proxies: `share()` (sequence, mapping, iterator) first, then compiled classes seen from CPython (number protocol, attributes), with the collector's and CPython's cycles across them | CPython uses Snakehead objects |
