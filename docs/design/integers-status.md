@@ -33,6 +33,20 @@ built" and section 7. The last steps were:
 5. **Not measured**: WebAssembly, MSVC, arm64, numbers past a few thousand digits, a
    `range()` with a big bound, clang 19 and later on the vtable; CI was not run.
 
+Found while merging the VM work, outside big integers, each with a test that holds it:
+
+- **A `@property` getter's result is not inferred**: a getter is read, never called, so with its
+  hint taken out a read of it has no type (`tests/infer_roundtrip_test.py`, PROPERTY_UNCALLED).
+- **A host header that includes the runtime builds in the header form only**: the module form
+  refuses it (`docs/hosts.md`; `tests/corpus_test.py`, RUNTIME_HEADER_HOSTS). Making
+  `tests/vm/hosts/gauge` build there too means writing it as a C++ module.
+
+## Building and checking here
+
+The compiler needs OCaml 5 (`List.find_index`): `PATH=/opt/ocaml5/bin:$PATH
+OCAMLPATH=/opt/ocaml5/lib/site dune build`. `runtime/tests/gc/build.py` needs setuptools, which
+the Python 3.14 used for the suites lacks: run it with a Python that has it.
+
 ## Accepted by a person
 
 Each was written in integers.md as settled or proposed; all three were accepted as written
