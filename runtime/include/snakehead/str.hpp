@@ -27,8 +27,11 @@ SNAKEHEAD_EXPORT namespace snakehead {
 struct StrObject : Object {
     static const GcType gc_type;
     static const Descriptor descriptor;
-    std::int64_t length = 0;   // in code points; size when all ASCII
+    // (size first: on a 32-bit target it takes the 4 bytes the 8-aligned header leaves after
+    // its type pointer, and the header is 16 bytes where it was 24; docs/design/microcontroller.md,
+    // open point 2)
     std::size_t size = 0;      // in bytes
+    std::int64_t length = 0;   // in code points; size when all ASCII
     inline const char* data() const { return reinterpret_cast<const char*>(this + 1); }
     inline char* data() { return reinterpret_cast<char*>(this + 1); }
 };
@@ -301,6 +304,9 @@ str repr(const str& s);
 str type_attr_name(const Descriptor* d);
 str type_attr_module(const Descriptor* d);
 str type_repr(const Descriptor* d);
+// A type form that is no class (list[int], int | None), as typing.get_type_hints gives it: a
+// descriptor of the text, made once per text and kept for the program's run (DescFlags::type_form)
+const Descriptor* type_form(const str& text);
 
 // A failed assert with a message: AssertionError(message), the text as the str holds it (a NUL
 // is kept), raised (pending); the assert's statement tests after it. (With no message the compiler
@@ -332,8 +338,8 @@ SNAKEHEAD_INLINE Int ord(const str& c)
     if (code < 0) [[unlikely]] {
         char message[96];
         const int n = std::snprintf(message, sizeof message,
-                                    "ord() expected a character, but string of length %lld found",
-                                    static_cast<long long>(c.size().value()));
+                                    "ord() expected a character, but string of length %ld found",
+                                    static_cast<long>(c.size().value()));
         fault_message(FaultKind::TypeError, message, static_cast<std::size_t>(n));
     }
     return code;
@@ -618,6 +624,8 @@ inline std::string to_text(std::uint32_t v) { return to_text(static_cast<std::in
 std::string to_text(const char* s);
 inline std::string to_text(const std::string& s) { return s; }   // fixed() pieces
 inline std::string to_text(std::nullptr_t) { return "None"; }      // print(None)
+// a type object (an element of a list[type[C]], a value of get_type_hints()): <class 'mod.C'>
+inline std::string to_text(const Descriptor* d) { return d ? type_repr(d).text() : "None"; }
 
 // an object, or None (a `T | None` is a pointer that may be null)
 template <class T>

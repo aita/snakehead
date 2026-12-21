@@ -26,6 +26,8 @@ get_filename_component(MCU ${CMAKE_CURRENT_LIST_DIR}/../.. ABSOLUTE)
 get_filename_component(RUNTIME ${MCU}/.. ABSOLUTE)
 set(SNAKEHEAD_GEN "" CACHE PATH "the C++ of a program (snakehead cpp); empty: the register VM")
 set(SNAKEHEAD_ARENA "" CACHE STRING "the collector's arena in bytes (empty: the default)")
+set(SNAKEHEAD_VM_PROFILE "mcu" CACHE STRING "the VM's options by profile (runtime/vm/profiles.py): mcu or mcu-fast")
+set(SNAKEHEAD_VM_OPTIONS "" CACHE STRING "more VM options, as runtime/vm/profiles.py takes them (--caches on ...)")
 
 file(GLOB runtime_sources CONFIGURE_DEPENDS ${RUNTIME}/src/*.cpp)
 set(sources ${runtime_sources} ${RUNTIME}/src/gc/mini.cpp ${MCU}/freertos/snakehead_freertos.cpp board.c)
@@ -46,6 +48,14 @@ target_include_directories(snakehead_pico PRIVATE ${CMAKE_CURRENT_LIST_DIR} ${RU
                            ${SNAKEHEAD_GEN})
 target_compile_definitions(snakehead_pico PRIVATE SNAKEHEAD_NO_MODULES SNAKEHEAD_GC_MINI SNAKEHEAD_MCU
                            PICO_STDIO_ENABLE_CRLF_SUPPORT=0)
+if (NOT SNAKEHEAD_GEN)
+    find_package(Python3 REQUIRED COMPONENTS Interpreter)
+    separate_arguments(vm_options UNIX_COMMAND "${SNAKEHEAD_VM_OPTIONS}")
+    execute_process(COMMAND ${Python3_EXECUTABLE} ${RUNTIME}/vm/profiles.py --profile ${SNAKEHEAD_VM_PROFILE} ${vm_options}
+                    OUTPUT_VARIABLE vm_defines OUTPUT_STRIP_TRAILING_WHITESPACE COMMAND_ERROR_IS_FATAL ANY)
+    string(REPLACE "\n" ";" vm_defines "${vm_defines}")
+    target_compile_definitions(snakehead_pico PRIVATE ${vm_defines})
+endif()
 if (SNAKEHEAD_ARENA)
     target_compile_definitions(snakehead_pico PRIVATE SNAKEHEAD_GC_MINI_ARENA=${SNAKEHEAD_ARENA})
 endif()

@@ -103,14 +103,14 @@ double half()
     static constexpr snakehead::Function fn_{"make", "type_checking_reads.py", 28};
     SNK_FRAME(::snk::string::Template*);
     SNK_ENTER();
-    snakehead::stack<::snk::string::Template> template_obj;
     // L29: return Template(s)
     if (true) {
         // L29: Template(s)
         SNK_RAISE(snakehead::exception_with<snakehead::NameError>(snakehead::box(snakehead::str("name 'Template' is not defined"))),
                   29);
     }
-    ::snk::string::Template* snk_h_read29_11_3 = snakehead::init(template_obj.make(), s);
+    ::snk::string::Template* snk_h_read29_11_3 = snakehead::init(snakehead::make<::snk::string::Template>(),
+                                                                 s);
     return snk_h_read29_11_3;
 }
 

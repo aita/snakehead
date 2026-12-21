@@ -1,0 +1,5 @@
+Counter.__init__: noraise; noalloc
+Counter.bump: noraise; may allocate: line 9 makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates
+Counter.name: noraise; noalloc
+run: may raise TypeError, AttributeError; may allocate: line 18 makes a function value, which allocates
+main: may raise TypeError, AttributeError, KeyError; may allocate: line 23 allocates a Counter object (it escapes: passed to run, which keeps it at line 24)

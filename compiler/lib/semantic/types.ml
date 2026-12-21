@@ -98,7 +98,7 @@ let rec member_ty (c : cls) (t : ty) =
    is a null pointer. *)
 let is_reference = function
   | TClass c -> not c.value
-  | TExcType | TTraceback | TIter _ | TGen _ | TCoro _ | TJob _ | TExecutor | TFunc _ -> true
+  | TExcType | TTraceback | TIter _ | TGen _ | TCoro _ | TJob _ | TExecutor | TFunc _ | TType _ -> true
   | _ -> false
 
 (* A written union: `T | None` of an object type is a TOptional (a null pointer); any other
@@ -358,6 +358,13 @@ let rec ann_ty menv (e : A.expr) : ty =
     TFunc (List.map (ann_ty menv) ps, ann_ty menv r)
   | A.Subscript ({ desc = A.Name "Callable"; _ }, _) -> error e.loc "write Callable[[A, B], R] (from collections.abc)"
   | A.Subscript ({ desc = A.Name "type"; _ }, { desc = A.Name "BaseException"; _ }) -> TExcType
+  | A.Subscript ({ desc = A.Name "type"; _ }, t) -> (
+    (* a type object (reflection's step 2, SPEC.md 3.6): a class's, an Enum's, a built-in
+       scalar's, or any (type[Any]) *)
+    match ann_ty menv t with
+    | TClass c when c.tparams = [] && c.targs = [] && not (is_protocol c) -> TType (TClass c)
+    | (TEnum _ | TInt | TFloat | TBool | TStr | TAny) as b -> TType b
+    | b -> error t.loc "type[%s] is not supported yet (a class, an Enum, int, float, bool, str or Any)" (ty_name b))
   | A.Subscript ({ desc = A.Name "Optional"; _ }, t) when Hashtbl.find_opt menv.globals "Optional" = Some (GTyping "Optional") ->
     (* Optional[T] (from typing) is T | None *)
     union_ty e.loc [ (t.loc, ann_ty menv t); (e.loc, TNone) ]
@@ -384,6 +391,16 @@ let rec ann_ty menv (e : A.expr) : ty =
     ann_ty menv (fst (Option.get (annotated_parts menv e)))
   | A.Attribute ({ desc = A.Name r; _ }, "Kind") when is_reflect_module menv r -> TEnum Reflect_types.kind_enum
   | A.Attribute ({ desc = A.Name r; _ }, "FieldInfo") when is_reflect_module menv r -> TClass Reflect_types.field_info
+  | A.Subscript ({ desc = A.Attribute ({ desc = A.Name r; _ }, ("Method0" | "Method1" | "Method2" | "Method3" | "Method4" as m)); _ }, args)
+    when is_reflect_module menv r ->
+    (* reflect.MethodN[R, A1, ..., An]: a method read by name (step 3), a function value of that signature *)
+    let ts = List.map (fun (t : A.expr) -> match t.desc with A.Constant A.None_ -> TNone | _ -> ann_ty menv t)
+        (match args.desc with A.Tuple xs -> xs | _ -> [ args ]) in
+    let n = Char.code m.[6] - Char.code '0' in
+    if List.length ts <> n + 1 then
+      error e.loc "reflect.%s takes the return type and %s" m
+        (match n with 0 -> "no parameter type" | 1 -> "one parameter type" | n -> string_of_int n ^ " parameter types");
+    TFunc (List.tl ts, List.hd ts)
   | A.Attribute ({ desc = A.Name r; _ }, n) when is_reflect_module menv r -> error e.loc "snakehead.reflect has no type %s" n
   | A.Attribute _ when W.dotted_name e <> None ->
     (* module.Class (in a string annotation: the module loader rewrote the others) *)
@@ -450,6 +467,8 @@ let rec assignable ~target (t : ty) =
   | TOptional a, TOptional b -> assignable ~target:a b   (* Sub | None where Base | None *)
   | TOptional a, b -> assignable ~target:a b
   | TClass d, TClass c -> subclass c d   (* a subclass where its base is expected *)
+  | TType (TClass d), TType (TClass c) -> subclass c d   (* type[Sub] where type[Base] is *)
+  | TType TAny, TType _ -> true
   | TIter a, TGen (b, _, _) -> equal_ty a b   (* a generator is an iterator *)
   | TExcType, TType (TClass c) ->
     (* an exception class's type object where a type[BaseException] is expected *)
@@ -582,7 +601,7 @@ let no_any (x : expr) what = if x.ty = TAny then any_use x.loc what
 (* Whether a type mentions Any (a list[Any], a tuple holding one). *)
 let rec mentions_any = function
   | TAny -> true
-  | TList t | TSet t | TOptional t | TIter t | TCoro t | TJob t | TType t -> mentions_any t
+  | TList t | TSet t | TOptional t | TIter t | TCoro t | TJob t -> mentions_any t
   | TGen (y, s, r) -> List.exists mentions_any [ y; s; r ]
   | TDict (a, b) -> mentions_any a || mentions_any b
   | TTuple ts | TUnion ts -> List.exists mentions_any ts
@@ -613,6 +632,7 @@ let rec unboxable (t : ty) =
   | TList _ -> Some "only a list[Any] can be stored as Any (isinstance(x, list) narrows to list[Any]): build the list as a list[Any]"
   | TDict _ -> Some "only a dict[str, Any] can be stored as Any (isinstance(x, dict) narrows to dict[str, Any]): build the dict as a dict[str, Any]"
   | TClass c | TOptional (TClass c) -> class_problem c
+  | TType _ | TOptional (TType _) -> None   (* a type object (Any::of_type) *)
   | TUnion ts -> List.find_map unboxable ts
   | t -> Some (Printf.sprintf "a %s cannot be stored as Any yet (None, bool, int, float, str, list[Any], dict[str, Any] and objects of classes can)" (ty_name t))
 
@@ -914,7 +934,9 @@ let widen (x : expr) =
   | TLiteral (b, _) -> mk (Widen x) b x.loc   (* a Literal's value as its type's *)
   | _ -> x
 
-let unwiden (x : expr) = match x.e with Widen y -> y | _ -> x
+(* A widened fixed-width value as itself; int(u8(3)), a Widen of a widened value of the same
+   type (Builtins.int_of), stays the plain int it reads as *)
+let unwiden (x : expr) = match x.e with Widen y when y.ty <> x.ty -> y | _ -> x
 
 let to_float (e : expr) = match e.ty with TInt -> mk (ToFloat e) TFloat e.loc | _ -> e
 

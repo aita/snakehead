@@ -207,11 +207,11 @@ void print_piece(std::FILE* stream, std::string& text, const std::string& piece)
     char message[160];
     const int n = count == 1
         ? std::snprintf(message, sizeof message,
-              "'utf-8' codec can't encode character '\\u%04x' in position %zu: surrogates not allowed",
-              static_cast<unsigned>(surrogate_value(piece, at)), position)
+              "'utf-8' codec can't encode character '\\u%04x' in position %lu: surrogates not allowed",
+              static_cast<unsigned>(surrogate_value(piece, at)), static_cast<unsigned long>(position))
         : std::snprintf(message, sizeof message,
-              "'utf-8' codec can't encode characters in position %zu-%zu: surrogates not allowed",
-              position, position + count - 1);
+              "'utf-8' codec can't encode characters in position %lu-%lu: surrogates not allowed",
+              static_cast<unsigned long>(position), static_cast<unsigned long>(position + count - 1));
     detail::stage_unicode_error("utf-8", piece, position, position + count, "surrogates not allowed");
     fault_message(FaultKind::UnicodeEncodeError, message, static_cast<std::size_t>(n));
 }

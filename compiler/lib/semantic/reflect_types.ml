@@ -5,7 +5,7 @@
 
    - reflect.Kind: an Enum of the runtime's (snakehead::reflect::Kind), one member per snakehead::Kind.
    - reflect.FieldInfo: what reflect.fields() lists (snakehead::reflect::FieldInfo). Its `cls` is a
-     type value, which step 2 brings; until then reading it is rejected.
+     type value (step 2): the class of a CLASS, VALUE or ENUM field, else None.
    - dataclasses.Field: what dataclasses.fields() gives (snakehead::reflect::DcField). *)
 
 open Hir
@@ -34,7 +34,7 @@ let runtime_class name cpp fields =
 let field_info =
   runtime_class "FieldInfo" "snakehead::reflect::FieldInfo"
     [ field "name" TStr; field "kind" (TEnum kind_enum); field "optional" TBool;
-      field "metadata" (TDict (TStr, TAny)) ]
+      field "metadata" (TDict (TStr, TAny)); field "cls" (TOptional (TType TAny)) ]
 
 let dc_field =
   runtime_class "Field" "snakehead::reflect::DcField"
@@ -47,7 +47,6 @@ let is_runtime_class (c : cls) = c == field_info || c == dc_field
 (* The attributes CPython has that step 1 does not read yet, with why. *)
 let later_attribute (c : cls) a =
   match (c == field_info, c == dc_field, a) with
-  | true, _, "cls" -> Some "FieldInfo.cls is a type value, which reflection's step 2 brings"
   | _, true, ("type" | "default" | "default_factory") ->
     Some (Printf.sprintf "Field.%s is not supported (Field.type is rejected; defaults are read from an object)" a)
   | _ -> None

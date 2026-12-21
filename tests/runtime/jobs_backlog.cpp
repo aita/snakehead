@@ -5,6 +5,7 @@
 // submit that finds more than max_queued jobs waiting runs the oldest one itself, so the states
 // alive stay near max_queued; every job runs exactly once.
 // Built and run by tests/runtime_test.py (also under ASan/UBSan and TSan).
+// runtime_test: not gc-mini (worker threads and a heap a job: the mini collector has one heap and runs every job at its submit)
 #include "snakehead/snakehead.hpp"
 
 #include <atomic>

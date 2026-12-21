@@ -87,10 +87,11 @@ std::string decode_error(const char* codec, std::string_view s, std::size_t star
 {
     char text[200];
     if (end - start == 1)
-        std::snprintf(text, sizeof text, "'%s' codec can't decode byte 0x%02x in position %zu: %s", codec,
-                      static_cast<unsigned>(static_cast<unsigned char>(s[start])), start, why);
+        std::snprintf(text, sizeof text, "'%s' codec can't decode byte 0x%02x in position %lu: %s", codec,
+                      static_cast<unsigned>(static_cast<unsigned char>(s[start])), static_cast<unsigned long>(start), why);
     else
-        std::snprintf(text, sizeof text, "'%s' codec can't decode bytes in position %zu-%zu: %s", codec, start, end - 1, why);
+        std::snprintf(text, sizeof text, "'%s' codec can't decode bytes in position %lu-%lu: %s", codec, static_cast<unsigned long>(start),
+                      static_cast<unsigned long>(end - 1), why);
     return text;
 }
 
@@ -147,9 +148,11 @@ void fault_encode(const char* codec, std::string_view text, const std::vector<ch
                 std::snprintf(shown, sizeof shown, "\\u%04x", static_cast<unsigned>(c));
             else
                 std::snprintf(shown, sizeof shown, "\\U%08x", static_cast<unsigned>(c));
-            std::snprintf(text, sizeof text, "'%s' codec can't encode character '%s' in position %zu: %s", codec, shown, start, why);
+            std::snprintf(text, sizeof text, "'%s' codec can't encode character '%s' in position %lu: %s", codec, shown,
+                          static_cast<unsigned long>(start), why);
         } else
-            std::snprintf(text, sizeof text, "'%s' codec can't encode characters in position %zu-%zu: %s", codec, start, end - 1, why);
+            std::snprintf(text, sizeof text, "'%s' codec can't encode characters in position %lu-%lu: %s", codec,
+                          static_cast<unsigned long>(start), static_cast<unsigned long>(end - 1), why);
         return std::string(text);
     });
 }

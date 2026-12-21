@@ -34,6 +34,14 @@ snakehead repl --device "socat - /dev/ttyACM0,raw,echo=0"
 The device prints `snakehead vm: 512 registers` when it starts; each chunk you type is compiled
 on the host and runs on the Pico, which keeps the definitions and the globals.
 
+### The VM's options
+
+`-DSNAKEHEAD_VM_PROFILE=mcu` (the default) reads an image where it is, keeps no caches and runs
+the dispatch loop from SRAM (24 KiB of it, out of the 16 KiB XIP cache's way);
+`-DSNAKEHEAD_VM_PROFILE=mcu-fast` copies each image into RAM and quickens it. More options go in
+`-DSNAKEHEAD_VM_OPTIONS="--caches on --hot-sram off"` (runtime/vm/profiles.py; docs/build.md,
+"The register VM's options"). The REPL's chunks arrive in RAM either way.
+
 ## A compiled program
 
 ```bash

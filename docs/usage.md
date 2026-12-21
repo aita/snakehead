@@ -179,7 +179,9 @@ A prototype, for microcontrollers first: [design/microcontroller.md](design/micr
   one. The device is `shvm --repl` by default. `--device CMD` names another: any command that
   speaks the protocol on its stdin and stdout, such as a board's serial line.
 - `shvm` is found through `SNAKEHEAD_SHVM`; otherwise `runtime/vm/build.py` builds it into
-  `build/vm/shvm`.
+  `build/vm/shvm`. The VM's options (where the image lives, quickening, caches) have profiles
+  for a desktop and for a microcontroller: `build(vm_profile="mcu")` in `snakehead.build`, and
+  [build.md](build.md), "The register VM's options".
 - On QEMU's Cortex-M3 under FreeRTOS:
 
   ```bash
@@ -188,6 +190,13 @@ A prototype, for microcontrollers first: [design/microcontroller.md](design/micr
 
   ```bash
   snakehead repl --device "qemu-system-arm -M mps2-an385 -nographic -monitor none -serial stdio -kernel build/mcu-vm-qemu/program.elf"
+  ```
+
+  A program instead of the REPL: its image linked into the firmware, in flash, and run by the VM
+  (`--profile mcu-fast` copies it into RAM and quickens it):
+
+  ```bash
+  python runtime/mcu/build.py --vm prog.py --board qemu-mps2 --run
   ```
 
 - On a Raspberry Pi Pico: [runtime/mcu/boards/pico/README.md](../runtime/mcu/boards/pico/README.md).

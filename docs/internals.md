@@ -123,6 +123,9 @@ python tests/parser/diff_test.py --stdlib          # the running CPython's stand
                                                     # site-packages): rejected, or the same tree (about 2 minutes)
 python tests/runtime_test.py [--sanitize]           # the runtime's own C++ tests (tests/runtime); int_big.cpp: snakehead::bigint
                                                     # against CPython's results (int_big_cases.txt; int_big_cases.py writes it)
+python tests/runtime_test.py --gc-mini[=BYTES]      # the same tests on the mini collector of the microcontrollers (a 4 MiB arena; with
+                                                    # SNAKEHEAD_GC_MINI_STRESS=N and SNAKEHEAD_GC_MINI_MOVE=1, collecting and compacting
+                                                    # often); a test marked `runtime_test: not gc-mini` is of the precise collector's contract
 python tests/spdx_test.py [--fix]                   # each source file of Snakehead's own starts with its SPDX licence line
                                                     # (MIT; MIT AND PSF-2.0 for what THIRD-PARTY-NOTICES lists as from CPython)
 python tests/parser/reject_test.py [--count N] [--seed S]  # mutants of the test inputs (tokens and lines deleted, doubled,

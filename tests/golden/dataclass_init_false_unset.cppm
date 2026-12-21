@@ -66,7 +66,7 @@ struct Temp : snakehead::Object {
 inline constexpr snakehead::FieldType Temp_types_[] = {{snakehead::Kind::Float, 0, false, 0, nullptr, nullptr},
                                                        {snakehead::Kind::Str, 0, false, 0, nullptr, nullptr},
                                                        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-                                                       {snakehead::Kind::List, 0, false, 4, nullptr, nullptr}};
+                                                       {snakehead::Kind::List, 0, false, 4, snakehead::reflect::container_descriptor<snakehead::list<snakehead::str>>(), nullptr}};
 inline constexpr snakehead::Member Temp_members_[] = {{0, snakehead::MemberKind::Field, 1039, &Temp_types_[0], static_cast<std::uint32_t>(offsetof(Temp, celsius) - snakehead::object_offset_of<Temp>), 0, 0, 0, 0, nullptr, 0, -1, 0},
                                                       {8, snakehead::MemberKind::Field, 1167, &Temp_types_[1], static_cast<std::uint32_t>(offsetof(Temp, label) - snakehead::object_offset_of<Temp>), 0, 0, 0, 0, nullptr, static_cast<std::uint32_t>(offsetof(Temp, fields_set_) - snakehead::object_offset_of<Temp>), 0, 1, 1},
                                                       {14, snakehead::MemberKind::Field, 1165, &Temp_types_[2], static_cast<std::uint32_t>(offsetof(Temp, count) - snakehead::object_offset_of<Temp>), 0, 0, 0, 0, nullptr, static_cast<std::uint32_t>(offsetof(Temp, fields_set_) - snakehead::object_offset_of<Temp>), 1, 2, 1},

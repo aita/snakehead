@@ -38,6 +38,7 @@ let printable_check (loc : A.loc) (t : ty) =
           (not k.dataclass) || (not k.drepr) || find_method k "__repr__" <> None
           || List.for_all (fun f -> match member_ty c f.fty with TFixed _ -> true | t -> ok t)
                (List.filter (fun f -> f.fopts.frepr) (dc_fields k))) !below
+    | TType _ | TExcType -> true   (* <class 'mod.C'> *)
     | TTuple ts -> List.for_all ok ts
     | TUnion ts -> List.for_all (fun t -> t = TNone || ok t) ts   (* in a container: its member's text *)
     | TOptional t -> ok t   (* None, or the object's repr *)

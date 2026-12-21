@@ -2,7 +2,7 @@
 """The runtime's own C++ tests (tests/runtime/*.cpp): each built with the runtime's sources and
 the collector (runtime/src/gc) in the header form, then run; a test exits 0 when it passes.
 
-    python tests/runtime_test.py [--cc clang|gcc] [--sanitize | --tsan]
+    python tests/runtime_test.py [--cc clang|gcc] [--sanitize | --tsan] [--gc-mini[=BYTES]]
 
 With clang it also checks that the runtime as the module `snakehead` (runtime/modules/snakehead.cppm)
 defines no function of its own in the interface: such a function is not inline, and generated
@@ -11,6 +11,12 @@ code calls it where it should be a few instructions (interface_functions).
 --sanitize builds with AddressSanitizer and UBSan (where the toolchain has them: not clang on
 Windows here). --tsan builds with ThreadSanitizer (gcc or clang, not on Windows): the jobs tests'
 threads checked for races.
+
+--gc-mini[=BYTES] builds them with the mini collector of the microcontrollers (runtime/src/gc/mini.cpp,
+docs/design/microcontroller.md) in an arena of BYTES (default 4 MiB), so that they collect often;
+with SNAKEHEAD_GC_MINI_STRESS=N in the environment, before every N-th allocation as well. A test
+whose text names GC_MINI_SKIP_MARK is of the precise collector's own contract (its threads, its
+statistics) and is not run there.
 """
 from __future__ import annotations
 
@@ -58,6 +64,10 @@ def interface_functions(cxx: str, out: Path) -> list[str] | None:
 
 
 NO_BIGINT_MARK = "runtime_test: no-bigint"
+GC_MINI_SKIP_MARK = "runtime_test: not gc-mini"
+MINI_SOURCE = RUNTIME / "src" / "gc" / "mini.cpp"
+MINI_ARENA = 4 << 20   # (memory.cpp keeps 1.6 MB live)
+TIMEOUT = 600   # seconds a test may run
 
 
 def main() -> int:
@@ -65,11 +75,14 @@ def main() -> int:
     ap.add_argument("--cc", default="clang", choices=["clang", "gcc"])
     ap.add_argument("--sanitize", action="store_true")
     ap.add_argument("--tsan", action="store_true")
+    ap.add_argument("--gc-mini", type=int, nargs="?", const=MINI_ARENA, metavar="BYTES",
+                    help=f"build with the mini collector in an arena of BYTES (default {MINI_ARENA})")
     args = ap.parse_args()
     if args.sanitize and args.tsan:
         ap.error("--sanitize and --tsan cannot be combined")
     cxx = "clang++" if args.cc == "clang" else "g++"
-    out = OUT / (args.cc + ("-san" if args.sanitize else "-tsan" if args.tsan else ""))
+    out = OUT / (args.cc + ("-san" if args.sanitize else "-tsan" if args.tsan else "")
+                 + (f"-mini{args.gc_mini}" if args.gc_mini is not None else ""))
     out.mkdir(parents=True, exist_ok=True)
     # (-DSNAKEHEAD_DEBUG as the driver's builds with debug information: the runtime's checks and
     # the collector's, its poisoning of freed cells included)
@@ -79,6 +92,8 @@ def main() -> int:
     if args.sanitize:
         flags += ["-fsanitize=address,undefined", "-fno-omit-frame-pointer"]
         link += ["-fsanitize=address,undefined"]
+    if args.gc_mini is not None:
+        flags += ["-DSNAKEHEAD_GC_MINI", f"-DSNAKEHEAD_GC_MINI_ARENA={args.gc_mini}u"]
     if args.tsan:
         flags += ["-fsanitize=thread", "-fno-omit-frame-pointer"]
         link += ["-fsanitize=thread"]
@@ -87,8 +102,10 @@ def main() -> int:
         link.append("-pthread")
     exe_suffix = ".exe" if sys.platform == "win32" else ""
     obj_suffix = ".obj" if sys.platform == "win32" else ".o"
-    shared = sorted((ROOT / "runtime" / "src").glob("*.cpp")) + [GC_SOURCE]
+    shared = sorted((ROOT / "runtime" / "src").glob("*.cpp")) + [MINI_SOURCE if args.gc_mini is not None else GC_SOURCE]
     tests = sorted((ROOT / "tests" / "runtime").glob("*.cpp"))
+    if args.gc_mini is not None:
+        tests = [t for t in tests if GC_MINI_SKIP_MARK not in t.read_text(encoding="utf-8")]
     # A test whose text names NO_BIGINT_MARK is of the 64-bit int that wraps (--no-bigint): built
     # with SNAKEHEAD_BIGINT 0 against a runtime built the same way; every other test with big integers.
     no_bigint = {t for t in tests if NO_BIGINT_MARK in t.read_text(encoding="utf-8")}
@@ -117,10 +134,15 @@ def main() -> int:
             print(f"FAIL building {test.name}")
             failed += 1
             continue
-        r = subprocess.run([str(exe)], check=False)
-        print(f"{'ok  ' if r.returncode == 0 else 'FAIL'} {test.name}")
+        try:
+            r = subprocess.run([str(exe)], check=False, timeout=TIMEOUT)
+        except subprocess.TimeoutExpired:
+            print(f"FAIL {test.name} (still running after {TIMEOUT} s)", flush=True)
+            failed += 1
+            continue
+        print(f"{'ok  ' if r.returncode == 0 else 'FAIL'} {test.name}", flush=True)
         failed += r.returncode != 0
-    if args.cc == "clang":
+    if args.cc == "clang" and args.gc_mini is None:
         strong = interface_functions(cxx, out)
         if strong is None:
             print("FAIL building the module interface (runtime/modules/snakehead.cppm)")

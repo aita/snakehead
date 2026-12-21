@@ -1,0 +1,15 @@
+snakehead-interface 1
+module addons (addons.py)
+imports 
+class Plugin: heap
+  field n: int
+  def __init__(n: int) -> None: may raise RecursionError; noalloc; escapes n
+  def run() -> str: virtual; may raise RecursionError; may allocate; overridden in addons.Upper
+class Upper(Plugin): heap
+  def run() -> str: may raise RecursionError; may allocate
+  def shout(word: str) -> str: may raise RecursionError; may allocate
+class Settings: heap dataclass
+  field level: int
+  dataclass eq repr; init(level: int = 1)
+def $init() -> None: may raise RecursionError; noalloc
+cpp-interface d50955f72d04d24d80a600265ef363e8

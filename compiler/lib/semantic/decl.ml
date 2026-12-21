@@ -461,7 +461,20 @@ let module_shape ?(type_checking = false) (body : A.stmt list) =
               (* an Enum's static and class methods and properties: their decorators are known *)
               let known (d : A.expr) =
                 (enum && (match d.desc with A.Name ("staticmethod" | "classmethod" | "property") -> true | _ -> false))
-                || (match d.desc with A.Name ("abstractmethod" | "abc.abstractmethod") -> true | _ -> false) in
+                || (match d.desc with A.Name ("abstractmethod" | "abc.abstractmethod") -> true | _ -> false)
+                || (match d.desc with A.Name "property" -> true | _ -> false) in
+              (* a script class's read-only property: a getter of self alone, not a dunder *)
+              if not enum then
+                List.iter (fun (d : A.expr) ->
+                    match d.desc with
+                    | A.Name "property" ->
+                      if String.length f.fname > 1 && String.sub f.fname 0 2 = "__" then error d.loc "a property named %s is not supported" f.fname;
+                      (match f.fargs.args with
+                       | [ { name = "self"; _ } ] when f.fargs.vararg = None && f.fargs.kwarg = None && f.fargs.kwonlyargs = [] -> ()
+                       | _ -> error st.sloc "a property's getter takes self alone")
+                    | A.Attribute ({ desc = A.Name _; _ }, ("setter" | "deleter")) ->
+                      error d.loc "a property's setter and deleter are not supported yet (a read-only property is)"
+                    | _ -> ()) f.decorators;
               List.iter (fun d -> if is_overload_dec d then error d.A.loc "overloaded methods are not supported yet (overloaded module functions are)") f.decorators;
               List.iter (fun d -> if not (is_claim d) && not (known d) then error d.A.loc "method decorators are not supported yet") f.decorators;
               (* CPython evaluates a method's default in the class body, where the class's own
@@ -788,6 +801,7 @@ let declare_method menv ~const cls (s : A.stmt) (f : A.funcdef) =
     (* a Protocol's method: a signature, its body `...` (or a docstring) *)
     if String.length f.fname > 1 && String.sub f.fname 0 2 = "__" then error s.sloc "a Protocol's %s is not supported yet (plain methods are)" f.fname;
     if f.type_params <> [] then error s.sloc "a generic method in a Protocol is not supported yet";
+    List.iter (fun (d : A.expr) -> match d.desc with A.Name "property" -> error d.loc "a property in a Protocol is not supported yet" | _ -> ()) f.decorators;
     if f.fargs.defaults <> [] then error s.sloc "a default value in a Protocol's method is not supported yet";
     if f.is_async || W.contains_yield f.body then error s.sloc "a generator or async method in a Protocol is not supported yet";
     List.iter (fun (st : A.stmt) ->
@@ -799,6 +813,12 @@ let declare_method menv ~const cls (s : A.stmt) (f : A.funcdef) =
   let abstract, decorators = List.partition (fun (d : A.expr) ->
       match d.desc with A.Name n -> Stdmods.is_abstractmethod (Hashtbl.find_opt menv.globals n) | _ -> false) f.decorators in
   if abstract <> [] then Hashtbl.replace Stdmods.abstract (Stdmods.abstract_key cls f.fname) ();
+  (* @property: a read-only property (Hir.is_user_property reads it from the method's AST); not
+     a generator, a coroutine or a generic method *)
+  if List.exists (fun (d : A.expr) -> match d.desc with A.Name "property" -> true | _ -> false) f.decorators
+     && (f.is_async || W.contains_yield f.body || f.type_params <> []) then
+    error s.sloc "a property that is a generator, a coroutine or generic is not supported";
+  let decorators = List.filter (fun (d : A.expr) -> match d.desc with A.Name "property" -> false | _ -> true) decorators in
   let claims = claims_of menv "method" decorators in
   let key = Stdmods.abstract_key cls f.fname in
   if claims.c_final <> None then Hashtbl.replace final_methods key ();
@@ -1253,6 +1273,9 @@ let overrides classes =
             if m.mname <> "__init__" then
               match find_method b m.mname with
               | Some bm when own_post_init bm -> ()
+              | Some bm when bm.mcls.chost = None && is_user_property bm <> is_user_property m ->
+                error m.mloc "%s overrides %s.%s, a %s, with a %s: not supported" m.mname bm.mcls.cname m.mname
+                  (if is_user_property bm then "property" else "method") (if is_user_property m then "property" else "method")
               | Some bm when bm.mcls.chost = None ->
                 let implicit (s : signature) = List.exists (fun p -> Implicit.is_placeholder p.pty) s.params || Implicit.is_placeholder s.ret in
                 if not (same_signature bm.msig m.msig) && not (implicit bm.msig || implicit m.msig) then error m.mloc "%s overrides %s.%s with a different signature" m.mname bm.mcls.cname m.mname;
