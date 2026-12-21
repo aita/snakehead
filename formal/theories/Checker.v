@@ -10,7 +10,7 @@ Import ListNotations.
 
 Fixpoint ty_eqb (a b : ty) : bool :=
   match a, b with
-  | TInt, TInt | TBool, TBool | TNone, TNone | TStr, TStr => true
+  | TInt, TInt | TBool, TBool | TNone, TNone | TStr, TStr | TFloat, TFloat => true
   | TClass c, TClass d | TOptional c, TOptional d => Nat.eqb c d
   | TList a', TList b' => ty_eqb a' b'
   | _, _ => false
@@ -406,6 +406,7 @@ Fixpoint check_expr (n : list nat) (e : expr) : option ty :=
     end
   | Global _ => None  (* the interpreter's only, not yet typed *)
   | X (XOpaque t ts _ _) args => if args_ok args ts then Some t else None
+  | X (XFloat _) [] => Some TFloat
   | X _ _ => None
   end.
 
@@ -566,15 +567,19 @@ Proof.
   - simpl in Hc. destruct (check_expr n e1) as [[] |] eqn:H1; try discriminate;
     destruct (check_expr n e2) as [[] |] eqn:H2; try discriminate.
     inversion Hc. subst. eapply WT_Index; eauto.
-  - simpl in Hc. destruct (check_expr n e1) as [[ | | | | ? | ? | et] |] eqn:H1; try discriminate;
+  - simpl in Hc. destruct (check_expr n e1) as [[ | | | | | ? | ? | et] |] eqn:H1; try discriminate;
     destruct (check_expr n e2) as [t' |] eqn:H2; try discriminate.
     destruct (subb t' et) eqn:Hs; try discriminate. inversion Hc. subst.
     eapply WT_Append; [eauto | eapply WT_Sub; [eauto | apply subb_sound; exact Hs]].
   - discriminate.
   - destruct op; try discriminate.
-    change (check_expr n (X (XOpaque t0 ts rs bs) args)) with (if check_args n args ts then Some t0 else None) in Hc.
-    destruct (check_args n args ts) eqn:Ha; try discriminate. inversion Hc. subst.
-    constructor. exact (args_sound_of n args H _ Ha).
+    all: try (destruct args; [simpl in Hc; inversion Hc; subst; constructor | discriminate]).
+    all: match goal with
+         | [ Hc : check_expr ?n (X (XOpaque ?t0 ?ts ?rs ?bs) ?args) = Some _ |- _ ] =>
+           change (check_expr n (X (XOpaque t0 ts rs bs) args)) with (if check_args n args ts then Some t0 else None) in Hc;
+           destruct (check_args n args ts) eqn:Ha; try discriminate; inversion Hc; subst;
+           constructor; exact (args_sound_of n args H _ Ha)
+         end.
 Qed.
 
 Lemma check_against_sound n e t : check_against n e t = true -> wt_expr cl sg locals n e t.
@@ -964,12 +969,12 @@ Proof.
     inversion Hc. subst. econstructor; eauto using range_inv_incl, range_inv_notin,
       check_against_sound, check_stmts_sound_of.
     apply orb_true_iff in Hd as [Hd | Hd]; [left; exact Hd | right; apply incl_b_sound; exact Hd].
-  - destruct (check_expr n sl) as [[ | | | | ? | ? | et] |] eqn:Hl; try discriminate.
+  - destruct (check_expr n sl) as [[ | | | | | ? | ? | et] |] eqn:Hl; try discriminate.
     destruct (check_against n si TInt && check_against n se et) eqn:Hie; try discriminate.
     apply andb_true_iff in Hie as [Hi He].
     inversion Hc. subst. eapply WT_SetIndex; eauto using check_expr_sound, check_against_sound.
   - simpl in Hc.
-    destruct (nth_error locals ltmp) as [[ | | | | ? | ? | et] |] eqn:Ht; try discriminate;
+    destruct (nth_error locals ltmp) as [[ | | | | | ? | ? | et] |] eqn:Ht; try discriminate;
     destruct (nth_error locals lk) as [[] |] eqn:Hk; try discriminate.
     destruct (nth_error locals lx) as [tx |] eqn:Hx; try discriminate.
     destruct (ty_eqb tx et) eqn:Hte; try discriminate. apply ty_eqb_eq in Hte. subst.

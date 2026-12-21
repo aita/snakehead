@@ -1925,6 +1925,7 @@ type ty =
 | TBool
 | TNone
 | TStr
+| TFloat
 | TClass of int
 | TOptional of int
 | TList of ty
@@ -37040,6 +37041,9 @@ let rec ty_eqb a b =
   | TStr -> (match b with
              | TStr -> true
              | _ -> false)
+  | TFloat -> (match b with
+               | TFloat -> true
+               | _ -> false)
   | TClass c -> (match b with
                  | TClass d -> (=) c d
                  | _ -> false)
@@ -37141,10 +37145,11 @@ let list_inv n0 x k body =
 (** val printable_b : ty -> bool **)
 
 let printable_b = function
-| TClass _ -> false
-| TOptional _ -> false
-| TList _ -> false
-| _ -> true
+| TInt -> true
+| TBool -> true
+| TNone -> true
+| TStr -> true
+| _ -> false
 
 (** val check_expr :
     cls list -> sig0 list -> ty list -> int list -> expr -> ty option **)
@@ -37355,6 +37360,9 @@ let rec check_expr cl sg locals n0 e =
    | Global _ -> None
    | X (op, args) ->
      (match op with
+      | XFloat _ -> (match args with
+                     | [] -> Some TFloat
+                     | _ :: _ -> None)
       | XOpaque (t0, ts, _, _) -> if args_ok args ts then Some t0 else None
       | _ -> None))
 
@@ -37788,6 +37796,7 @@ let rec er t0 a = function
     0))))))))))))))))))))) :: []
 | X (op, args) ->
   (match op with
+   | XFloat _ -> flat_map (er t0 a) args
    | XOpaque (_, _, rs0, _) -> app (flat_map (er t0 a) args) rs0
    | _ -> (XB 0) :: [])
 | _ -> []
@@ -37999,6 +38008,7 @@ let rec eok fS b k = function
 | Global _ -> false
 | X (op, args) ->
   (match op with
+   | XFloat _ -> forallb (eok fS b k) args
    | XOpaque (_, _, _, bs) ->
      (&&) (pass_bs fS k bs 0 args) (forallb (eok fS b k) args)
    | _ -> false)
@@ -38089,6 +38099,7 @@ type pty =
 | PBool
 | PNone
 | PStr
+| PFloat
 | PClass of int
 | POpt of int
 | PList0 of pty
@@ -38100,6 +38111,7 @@ let rec of_ty = function
 | TBool -> PBool
 | TNone -> PNone
 | TStr -> PStr
+| TFloat -> PFloat
 | TClass c -> PClass c
 | TOptional c -> POpt c
 | TList a -> PList0 (of_ty a)
@@ -38112,6 +38124,7 @@ let rec to_ty = function
 | PBool -> Some TBool
 | PNone -> Some TNone
 | PStr -> Some TStr
+| PFloat -> Some TFloat
 | PClass c -> Some (TClass c)
 | POpt c -> Some (TOptional c)
 | PList0 a -> option_map (fun x -> TList x) (to_ty a)
@@ -38122,6 +38135,7 @@ let rec default_ty = function
 | PBool -> TBool
 | PNone -> TNone
 | PStr -> TStr
+| PFloat -> TFloat
 | PClass c -> TClass c
 | POpt c -> TOptional c
 | PList0 a -> TList (default_ty a)
@@ -38146,6 +38160,9 @@ let rec pty_eqb a b =
   | PStr -> (match b with
              | PStr -> true
              | _ -> false)
+  | PFloat -> (match b with
+               | PFloat -> true
+               | _ -> false)
   | PClass c -> (match b with
                  | PClass d -> (=) c d
                  | _ -> false)
@@ -38301,8 +38318,11 @@ let rec iexpr cl sg g n0 e =
       | None -> None)
    | Append (_, _) -> Some PNone
    | Global _ -> None
-   | X (op, _) ->
+   | X (op, args) ->
      (match op with
+      | XFloat _ -> (match args with
+                     | [] -> Some PFloat
+                     | _ :: _ -> None)
       | XOpaque (t0, _, _, _) -> Some (of_ty t0)
       | _ -> None)
    | _ -> Some PBool)

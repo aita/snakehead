@@ -82,6 +82,7 @@ Fixpoint eok (K : list nat) (e : expr) : bool :=
   | Append a b => eok K a && eok K b && negb (sens K b)
   | Global _ => false  (* not yet checked *)
   | X (XOpaque _ _ _ bs) args => pass_bs K bs 0 args && forallb (eok K) args
+  | X (XFloat _) args => forallb (eok K) args
   | X _ _ => false
   end.
 
@@ -644,7 +645,12 @@ Proof.
         destruct (vget (ostore h2) l) as [[[c | t | | | ? | ] vs] |]; discriminate.
     + discriminate.
     + (* a construct outside the checked part: what [opq] promises *)
-      destruct op; try discriminate. apply andb_true_iff in He as [Hp Hes].
+      destruct op; try discriminate.
+      { (* a float literal *)
+        pose proof (IHa K st h args HG Hst He) as Ha.
+        destruct (eval_args p opq fuel st h args) as [[vs h1] | x h1 | ?hm ?hh | |]; simpl in Ha |- *; auto.
+        destruct Ha as [Hk1 _]. split; [exact Hk1 | intros; simpl; auto]. }
+      apply andb_true_iff in He as [Hp Hes].
       pose proof (IHa K st h args HG Hst Hes) as Ha.
       destruct (eval_args p opq fuel st h args) as [[vs h1] | x h1 | ?hm ?hh | |]; simpl in Ha |- *; auto.
       destruct Ha as [Hk1 Hvs].

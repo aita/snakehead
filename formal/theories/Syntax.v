@@ -30,6 +30,7 @@ Inductive ty : Type :=
 | TBool
 | TNone
 | TStr  (** [str]: a sequence of code points *)
+| TFloat  (** [float]: an IEEE 754 binary64 *)
 | TClass (c : nat)
 | TOptional (c : nat)
 | TList (t : ty).  (** [list[t]]: a mutable object of the heap *)

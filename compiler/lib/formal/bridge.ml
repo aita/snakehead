@@ -116,7 +116,7 @@ let rec ty env (t : ty) : F.ty =
   | TStr -> F.TStr
   | TClass c -> F.TClass (cls_index env c)
   | TOptional (TClass c) -> F.TOptional (cls_index env c)
-  | TFloat -> outside "the type float"
+  | TFloat -> F.TFloat
   | TList t -> F.TList (ty env t)
   | TDict _ -> outside "a dict type"
   | TTuple _ | TTupleOf _ -> outside "a tuple type"
@@ -486,7 +486,8 @@ and expr_in env ls (x : expr) : F.expr =
   | Truth ({ ty = TClass _ | TOptional (TClass _); _ } as a) -> F.IsNone (expr env ls a, false)
   | Call (Builtin b, _, _) -> outside "a built-in call (%s)" (builtin_name b.bk)
   | Call ((Method _ | GenericMethod _ | Super _), _, _) -> outside "a method call that may be overridden"
-  | Float _ | ToFloat _ -> outside "a float"
+  | Float (f, _) -> F.X (F.XFloat f, [])
+  | ToFloat _ -> outside "a conversion to float"
   | Index _ -> outside "an index of something other than a list"
   | TupleLit _ -> outside "a tuple"
   | Closure _ | FuncRef _ | CallValue _ -> outside "a function value"
@@ -1027,7 +1028,7 @@ type inferred =
 let rec ty_text (cs : cls list) (t : F.ty) =
   let cname c = match List.nth_opt cs c with Some (k : cls) -> k.cname | None -> "?" in
   match t with
-  | F.TInt -> "int" | F.TBool -> "bool" | F.TNone -> "None" | F.TStr -> "str"
+  | F.TInt -> "int" | F.TBool -> "bool" | F.TNone -> "None" | F.TStr -> "str" | F.TFloat -> "float"
   | F.TClass c -> cname c | F.TOptional c -> cname c ^ " | None" | F.TList a -> "list[" ^ ty_text cs a ^ "]"
 
 (* The names a function's source annotates (x: T = ..., x: T), not in its nested functions or

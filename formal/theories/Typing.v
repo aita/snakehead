@@ -38,6 +38,7 @@ Inductive has_type (tg : list otag) : value -> ty -> Prop :=
 | HT_Bool b : has_type tg (VBool b) TBool
 | HT_None : has_type tg VNone TNone
 | HT_Str s : has_type tg (VStr s) TStr
+| HT_Float f : has_type tg (VFloat f) TFloat
 | HT_Ref l c : nth_error tg l = Some (OClass c) -> has_type tg (VRef l) (TClass c)
 | HT_OptNone c : has_type tg VNone (TOptional c)
 | HT_OptRef l c : nth_error tg l = Some (OClass c) -> has_type tg (VRef l) (TOptional c)
@@ -167,6 +168,7 @@ Inductive wt_expr (n : list nat) : expr -> ty -> Prop :=
 | WT_Append a b t :
     wt_expr n a (TList t) -> wt_expr n b t ->
     wt_expr n (Append a b) TNone
+| WT_Float f : wt_expr n (X (XFloat f) []) TFloat
 | WT_Opaque t ts rs bs args :
     Forall2 (wt_expr n) args ts ->
     wt_expr n (X (XOpaque t ts rs bs) args) t.

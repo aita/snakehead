@@ -315,6 +315,7 @@ Fixpoint er (A : list nat) (e : expr) : list exc :=
   | Append a b => er A a ++ er A b
   | Global _ => [NameError]
   | X (XOpaque _ _ rs _) args => flat_map (er A) args ++ rs
+  | X (XFloat _) args => flat_map (er A) args
   | X _ _ => [BaseException]  (* the interpreter's only: anything *)
   end.
 
@@ -696,8 +697,10 @@ Proof.
       destruct (vget (ostore h2) l) as [[[c | t | | | ? | ] vs] |]; simpl; exact I.
     + destruct (gget h g); simpl; auto. apply covers_one.
     + destruct op; try apply ok_top.
-      eapply ok_bind; [eapply Hsubs; [eauto | apply incl_appl, incl_refl] |]. intros [vs h1] _ _.
-      eapply ok_mono; [apply Hopq | | auto]. intros x. apply covers_incl. apply incl_appr, incl_refl.
+      all: eapply ok_bind; [eapply Hsubs; [eauto | first [apply incl_appl, incl_refl | apply incl_refl]] |];
+        intros [vs h1] _ _.
+      all: first [solve [simpl; exact I]
+                 | eapply ok_mono; [apply Hopq | | auto]; intros x; apply covers_incl; apply incl_appr, incl_refl].
   - (* argument lists *)
     intros A st h es HA. destruct es as [| e es]; simpl; auto.
     eapply ok_bind; [eapply Hsub; eauto; incl_tac |]. intros [v h1] _ _.

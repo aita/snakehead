@@ -1,6 +1,6 @@
-half: outside the slice (the type float)
-keep: outside the slice (the type float)
-peek: outside the slice (the type float)
+half: outside the slice (an expression outside the slice)
+keep: outside the slice (the type bytes)
+peek: outside the slice (an expression outside the slice)
 caught: accepted with 1 opaque part, raise set verified, frame placement verified
 trusted: accepted with 1 opaque part, raise set verified given the compiler's for its opaque parts, frame placement verified
 kept: accepted with 1 opaque part, raise set verified given the compiler's for its opaque parts, frame placement verified given the compiler's for its opaque parts

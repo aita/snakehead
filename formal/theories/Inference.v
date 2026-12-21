@@ -120,13 +120,14 @@ Inductive pty : Type :=
 | PBool
 | PNone
 | PStr
+| PFloat
 | PClass (c : nat)
 | POpt (c : nat)
 | PList (a : pty).
 
 Fixpoint of_ty (t : ty) : pty :=
   match t with
-  | TInt => PInt | TBool => PBool | TNone => PNone | TStr => PStr
+  | TInt => PInt | TBool => PBool | TNone => PNone | TStr => PStr | TFloat => PFloat
   | TClass c => PClass c | TOptional c => POpt c | TList a => PList (of_ty a)
   end.
 
@@ -134,7 +135,7 @@ Fixpoint of_ty (t : ty) : pty :=
 Fixpoint to_ty (p : pty) : option ty :=
   match p with
   | PAny => None
-  | PInt => Some TInt | PBool => Some TBool | PNone => Some TNone | PStr => Some TStr
+  | PInt => Some TInt | PBool => Some TBool | PNone => Some TNone | PStr => Some TStr | PFloat => Some TFloat
   | PClass c => Some (TClass c) | POpt c => Some (TOptional c)
   | PList a => option_map TList (to_ty a)
   end.
@@ -142,14 +143,14 @@ Fixpoint to_ty (p : pty) : option ty :=
 (** The type, a hole made [int] (a list literal nothing constrains). *)
 Fixpoint default_ty (p : pty) : ty :=
   match p with
-  | PAny | PInt => TInt | PBool => TBool | PNone => TNone | PStr => TStr
+  | PAny | PInt => TInt | PBool => TBool | PNone => TNone | PStr => TStr | PFloat => TFloat
   | PClass c => TClass c | POpt c => TOptional c
   | PList a => TList (default_ty a)
   end.
 
 Fixpoint pty_eqb (a b : pty) : bool :=
   match a, b with
-  | PAny, PAny | PInt, PInt | PBool, PBool | PNone, PNone | PStr, PStr => true
+  | PAny, PAny | PInt, PInt | PBool, PBool | PNone, PNone | PStr, PStr | PFloat, PFloat => true
   | PClass c, PClass d | POpt c, POpt d => Nat.eqb c d
   | PList a', PList b' => pty_eqb a' b'
   | _, _ => false
@@ -247,6 +248,7 @@ Fixpoint iexpr (G : list pty) (n : list nat) (e : expr) : option pty :=
   | ListLit _ es => option_map PList (elems es)
   | Index a _ => match iexpr G n a with Some (PList t) => Some t | _ => None end
   | X (XOpaque t _ _ _) _ => Some (of_ty t)  (** a part the slice leaves out: its type *)
+  | X (XFloat _) [] => Some PFloat
   | Global _ | X _ _ => None
   end.
 

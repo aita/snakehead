@@ -29,7 +29,7 @@ def first(n: Node | None) -> int:
     return n.value
 
 
-def half(x: float) -> float:          # a float: outside the slice
+def half(x: float) -> float:          # float division: outside the slice
     return x / 2
 
 

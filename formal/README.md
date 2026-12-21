@@ -6,7 +6,8 @@ HIR; the C++ lowering is out of scope. Not part of the compiler's build.
 
 ## What is here
 
-A slice of the HIR (`compiler/lib/hir/hir.ml`): `int`, `bool`, `None` and `str`, locals,
+A slice of the HIR (`compiler/lib/hir/hir.ml`): `int`, `bool`, `None`, `str` and `float` (its
+literals; its operations are opaque parts), locals,
 arithmetic and comparisons, `and` / `or`, conditional expressions, calls of module functions,
 `if`, `while`, `for` over a `range`, `break`, `continue` and `return`, `print` of `int`,
 `bool`, `None` and `str` values; `str` literals, `+`, comparisons, `len()`, `str()` and
@@ -83,7 +84,7 @@ the input with its holes filled). Each function of the slice the verified checke
 as holes its locals the source leaves unannotated (a hint the compiler's inference wrote in
 counts as unannotated) and its list literals' element types; the inferred types are then
 compared with the compiler's. `tests/formal_test.py --corpus` fails on a function they differ on.
-The corpus gives 819 functions typed the same (124 with locals to infer), none different, none
+The corpus gives 918 functions typed the same (125 with locals to infer), none different, none
 the verified inference fails on.
 
 Not covered yet: the compiler's call-site inference of unannotated parameters and TypeVar
@@ -104,7 +105,7 @@ $ snakehead check t.py --formal
 total: accepted, raise set verified
 safe_div: accepted, raise set verified
 g: REJECTED by the verified checker
-half: outside the slice (the type float)
+half: outside the slice (an expression outside the slice)
 formal: 2 accepted (2 raise sets, 2 frame placements verified), 1 rejected, 1 outside the slice
 ```
 
@@ -140,7 +141,7 @@ escape.
 
 `snakehead interp FILE` runs the whole program (its initialisation and `main`) through the
 extracted interpreter. `compiler/lib/formal/interp.ml` translates every function and method the
-program reaches into the Rocq HIR; what the typed slice leaves out (floats, containers,
+program reaches into the Rocq HIR; what the typed slice leaves out (float operations, containers,
 exceptions as objects, closures, generators, `with`, enums, reflection...) becomes the
 interpreter-only node `X` (`Syntax.v`), whose operations `Prims.v` defines. That translation is
 not checked: what is trusted is the interpreter's definition, and the corpus compares it with

@@ -11,9 +11,9 @@ def half(x: int) -> float:
     return x / 2
 
 
-def keep(b: Box, out: list[Box]) -> float:
+def keep(b: Box, out: list[Box]) -> bytes:  # bytes: outside the slice
     out.append(b)
-    return 0.5
+    return b""
 
 
 def peek(b: Box) -> float:

@@ -375,6 +375,7 @@ type ty =
 | TBool
 | TNone
 | TStr
+| TFloat
 | TClass of int
 | TOptional of int
 | TList of ty
@@ -1408,6 +1409,7 @@ type pty =
 | PBool
 | PNone
 | PStr
+| PFloat
 | PClass of int
 | POpt of int
 | PList0 of pty
