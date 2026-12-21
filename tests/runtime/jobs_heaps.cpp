@@ -11,6 +11,7 @@
 // - a job dropped while it runs keeps its state until it ends; a job that has not ended is never
 //   freed; a Future collected after its result was taken lets go of nothing twice.
 // Built and run by tests/runtime_test.py (also under ASan/UBSan and TSan).
+// runtime_test: not gc-mini (worker threads and a heap a job: the mini collector has one heap and runs every job at its submit)
 #include "snakehead/snakehead.hpp"
 
 #include <atomic>

@@ -1630,8 +1630,16 @@ phases and reading their fields), as CPython runs them with their hosts' Python 
    where the VM's containers have another layout. Register
    types in the image, verified at load (section 4.2): done for the variables' registers
    (section 9.2, "Registers"); the temporaries have no types recorded.
-6. Testing: done for the corpus (section 9.9). The runtime's own GC stress tests under the mini
-   collector are not.
+6. Done. The corpus runs on the mini collector (section 9.9), and so do the runtime's own tests:
+   `tests/runtime_test.py --gc-mini` builds tests/runtime with runtime/src/gc/mini.cpp in a 4 MiB
+   arena. The 10 that apply pass, also with a collection before every 7th allocation and every
+   collection compacting (`SNAKEHEAD_GC_MINI_STRESS=7 SNAKEHEAD_GC_MINI_MOVE=1`). The other 10
+   are of the precise collector's contract and say so in their text (`runtime_test: not
+   gc-mini`): worker threads and a heap a job (the mini collector has one heap and runs a job
+   at its submit), `release()` giving a cell back, the incremental mark, an exact count of the
+   live objects. The first run found one check too strict: `int_big.cpp` wanted a big int's
+   address 16-aligned, where the word needs only its low two bits clear (the mini collector's
+   cells are 8-aligned).
 7. Done (section 9.9).
 8. The VM's speed (section 9.6): measured on the RP2040 itself (open point 4). Storing the pc
    only before an instruction that can raise, and keeping the VM's registers in machine

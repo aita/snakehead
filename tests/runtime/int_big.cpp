@@ -236,7 +236,8 @@ void words()
     const bi::word p = bi::mul(big, big);
     expect(bi::floordiv(p, big) != big && bi::compare(bi::floordiv(p, big), big) == 0, "equal big integers are separate objects");
     expect(bi::is_small(bi::floordiv(p, p)) && bi::floordiv(p, p) == bi::from_small(1), "p // p is the small 1");
-    expect((reinterpret_cast<std::uintptr_t>(bi::big_of(big)) & 15) == 0, "a Big is 16-aligned: its word's tag is 01");
+    // (the word needs its low two bits: 16-aligned under the precise collector, 8 under the mini one)
+    expect((reinterpret_cast<std::uintptr_t>(bi::big_of(big)) & 3) == 0, "a Big leaves the low two bits clear: its word's tag is 01");
 }
 
 void division()

@@ -6,6 +6,7 @@
 // Building in place, and a job's send() of a big int. A dict key's hash allocates nothing.
 // Built and run by tests/runtime_test.py (with the collector's debug checks, which fill a freed
 // cell with a pattern); exits 0 when every check holds.
+// runtime_test: not gc-mini (the mini collector gives nothing back at release(), and has no pacing count)
 #include "snakehead/snakehead.hpp"
 
 #include <cstdint>
