@@ -349,7 +349,7 @@ let place ?(raw = true) (body : stmt list) ~(params : var list) : placement =
         let v = Hashtbl.find vars vid in
         let defs = Hashtbl.fold (fun _ (s : stmt) acc -> match s.s with
             | Assign (v', _) when v'.vid = vid -> `Ok :: acc
-            | AugLocal (v', (Syntax.Ast.Add | Sub | Mult | BitAnd | BitOr | BitXor | FloorDiv | Mod | LShift | RShift), _) when v'.vid = vid -> `Ok :: acc
+            | AugLocal (v', (Syntax.Ast.Add | Sub | Mult | BitAnd | BitOr | BitXor | FloorDiv | Mod | LShift | RShift | Pow), _) when v'.vid = vid -> `Ok :: acc
             | Assign _ | AugLocal _ -> acc
             | Unpack (vs, _) when List.exists (fun (x : var) -> x.vid = vid) vs -> `Other :: acc
             | ForRange (v', _, _, _, _) | ForList (v', _, _) | ForIter (v', _, _) | With (_, Some v', _, _, _)

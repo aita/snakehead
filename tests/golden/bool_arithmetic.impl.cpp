@@ -36,7 +36,7 @@ void main()
                      snakehead::truediv(snakehead::Int(t), 2),
                      snakehead::floordiv64(snakehead::Int(t).value(), 1),
                      snakehead::mod64(snakehead::Int(t).value(), 2),
-                     snakehead::ipow(snakehead::Int(t), 3),
+                     snakehead::pow64(snakehead::Int(t).value(), 3),
                      snakehead::lshift64(snakehead::Int(t).value(), 3),
                      snakehead::Int(t).value() & 3, bool(t | f), bool(t ^ t),
                      7 - snakehead::Int(t).value());

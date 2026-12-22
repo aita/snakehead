@@ -532,6 +532,31 @@ SNAKEHEAD_INLINE constexpr std::int64_t rshift64(std::int64_t a, std::int64_t n)
 {
     return n >= 64 ? (a < 0 ? -1 : 0) : a >> n;
 }
+// a ** n with n >= 0 where the result is proven 64-bit (C9b): squares on unsigned words, which
+// wrap instead of overflowing; a square is taken only while a higher bit of n needs it, so every
+// one past |a| <= 1 is at most the result's magnitude, and the result comes out exact.
+SNAKEHEAD_INLINE constexpr std::int64_t pow64(std::int64_t a, std::int64_t n)
+{
+    std::uint64_t r = 1, x = static_cast<std::uint64_t>(a);
+    while (n > 0) {
+        if (n & 1)
+            r *= x;
+        n >>= 1;
+        if (n > 0)
+            x *= x;
+    }
+    return static_cast<std::int64_t>(r);
+}
+SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool pow64(std::int64_t a, std::int64_t n, std::int64_t& out)
+{
+    if (n < 0) [[unlikely]] {   // as ipow: CPython's result would be a float
+        if (a == 0)
+            return raise_kind(FaultKind::ZeroDivisionError, "zero to a negative power"), false;
+        return raise_kind(FaultKind::ValueError, "an int to a negative power (CPython gives a float)"), false;
+    }
+    out = pow64(a, n);
+    return true;
+}
 SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool floordiv64(std::int64_t a, std::int64_t b, std::int64_t& out)
 {
     if (b == 0) [[unlikely]]

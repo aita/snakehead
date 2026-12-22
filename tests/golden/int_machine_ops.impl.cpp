@@ -4,9 +4,9 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// // % << >> on machine integers (C9b, docs/design/integers.md 2.7): where I2 proves the
+// // % << >> ** on machine integers (C9b, docs/design/integers.md 2.7): where I2 proves the
 // operands and the result 64-bit, the compiler computes them as std::int64_t
-// (snakehead::floordiv64, mod64, lshift64, rshift64), with Python's floor, the sign of the
+// (snakehead::floordiv64, mod64, lshift64, rshift64, pow64), with Python's floor, the sign of the
 // divisor for %, and shift counts past 63. A divisor or a count that may be zero or negative
 // keeps its ZeroDivisionError and ValueError (the tested form).
 module;
@@ -107,32 +107,52 @@ snakehead::Int shifts()
     return total;
 }
 
-// L44: def divide(a: int, b: int) -> int:
-snakehead::Int divide(snakehead::Int a, snakehead::Int b)
+// L44: def powers() -> int:
+snakehead::Int powers()
 {
-    static constexpr snakehead::Function fn_{"divide", "int_machine_ops.py", 44};
+    static constexpr snakehead::Function fn_{"powers", "int_machine_ops.py", 44};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    // L46: return a // b + a % b
+    snakehead::Int total = 0;
+    for (std::int64_t a = -2000; a < 2001; a += 7) {
+        total = snakehead::own::add<1>(total,
+                                       snakehead::Int(snakehead::pow64(a, 0) + snakehead::pow64(a, 1) + snakehead::pow64(a, 2) - snakehead::pow64(a, 3) + snakehead::floordiv64(snakehead::pow64(a, 5), 1000) + snakehead::pow64(snakehead::mod64(a, 7), 10)));
+    }
+    for (std::int64_t k = std::int64_t{3037000490}; k < std::int64_t{3037000500}; k++) {
+        total = snakehead::own::xor_<1>(total, snakehead::Int(snakehead::pow64(k, 2)));
+    }
+    for (std::int64_t m = -2097152; m < -2097148; m++) {
+        total = snakehead::own::xor_<1>(total, snakehead::Int(snakehead::pow64(m, 3)));
+    }
+    return total;
+}
+
+// L56: def divide(a: int, b: int) -> int:
+snakehead::Int divide(snakehead::Int a, snakehead::Int b)
+{
+    static constexpr snakehead::Function fn_{"divide", "int_machine_ops.py", 56};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
+    // L58: return a // b + a % b
     snakehead::Int floordiv_1{};
-    SNK_REQUIRE(snakehead::floordiv(a, b, floordiv_1), 46);
+    SNK_REQUIRE(snakehead::floordiv(a, b, floordiv_1), 58);
     snakehead::Int mod_1{};
-    SNK_REQUIRE(snakehead::mod(a, b, mod_1), 46);
+    SNK_REQUIRE(snakehead::mod(a, b, mod_1), 58);
     return snakehead::own::add<3>(floordiv_1, mod_1);
 }
 
-// L49: def zero(n: int) -> str:
+// L61: def zero(n: int) -> str:
 snakehead::str zero(snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"zero", "int_machine_ops.py", 49};
+    static constexpr snakehead::Function fn_{"zero", "int_machine_ops.py", 61};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     snakehead::str out_ = "";
     for (std::int64_t b = -1; b < 2; ) {
-        SNK_SAFEPOINT(51);
+        SNK_SAFEPOINT(63);
         const std::int64_t b_end_1 = snakehead::range_block_end(b, 2, 1);
         for (; b < b_end_1; b++) {
-            // L52: for a in range(n):
+            // L64: for a in range(n):
             //          try:
             //              out += str(a // b) + str(a % b) + ","
             //          except ZeroDivisionError:
@@ -143,19 +163,19 @@ snakehead::str zero(snakehead::Int n)
             std::int64_t a_b_1 = 0;
             snakehead::range_bounds(a_from_1, a_to_1, 1, a_a_1, a_b_1, nullptr);
             for (std::int64_t a = a_a_1; a < a_b_1; ) {
-                SNK_SAFEPOINT(52);
+                SNK_SAFEPOINT(64);
                 const std::int64_t a_end_1 = snakehead::range_block_end(a, a_b_1, 1);
                 for (; a < a_end_1; a++) {
                     snakehead::try_(
                         [&] {
                             SNK_FRAME(void);
-                            // L54: out += str(a // b) + str(a % b) + ","
+                            // L66: out += str(a // b) + str(a % b) + ","
                             snakehead::Int floordiv_1{};
                             SNK_REQUIRE(snakehead::floordiv(snakehead::Int(a), snakehead::Int(b), floordiv_1),
-                                        54);
+                                        66);
                             snakehead::str tmp_1 = snakehead::to_str(floordiv_1);
                             snakehead::Int mod_1{};
-                            SNK_REQUIRE(snakehead::mod(snakehead::Int(a), b, mod_1), 54);
+                            SNK_REQUIRE(snakehead::mod(snakehead::Int(a), b, mod_1), 66);
                             out_ += tmp_1 + snakehead::to_str(mod_1) + ",";
                         },
                         snakehead::quiet(snakehead::except<snakehead::ZeroDivisionError>([&](snakehead::ZeroDivisionError*) {
@@ -169,18 +189,18 @@ snakehead::str zero(snakehead::Int n)
     return out_;
 }
 
-// L60: def negative_count(n: int) -> str:
+// L72: def negative_count(n: int) -> str:
 snakehead::str negative_count(snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"negative_count", "int_machine_ops.py", 60};
+    static constexpr snakehead::Function fn_{"negative_count", "int_machine_ops.py", 72};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     snakehead::str out_ = "";
     for (std::int64_t c = -2; c < 2; ) {
-        SNK_SAFEPOINT(62);
+        SNK_SAFEPOINT(74);
         const std::int64_t c_end_1 = snakehead::range_block_end(c, 2, 1);
         for (; c < c_end_1; c++) {
-            // L63: for a in range(n):
+            // L75: for a in range(n):
             //          try:
             //              out += str(a << c) + str(a >> c) + ","
             //          except ValueError:
@@ -191,20 +211,20 @@ snakehead::str negative_count(snakehead::Int n)
             std::int64_t a_b_1 = 0;
             snakehead::range_bounds(a_from_1, a_to_1, 1, a_a_1, a_b_1, nullptr);
             for (std::int64_t a = a_a_1; a < a_b_1; ) {
-                SNK_SAFEPOINT(63);
+                SNK_SAFEPOINT(75);
                 const std::int64_t a_end_1 = snakehead::range_block_end(a, a_b_1, 1);
                 for (; a < a_end_1; a++) {
                     snakehead::try_(
                         [&] {
                             SNK_FRAME(void);
-                            // L65: out += str(a << c) + str(a >> c) + ","
+                            // L77: out += str(a << c) + str(a >> c) + ","
                             snakehead::Int lshift_1{};
                             SNK_REQUIRE(snakehead::lshift(snakehead::Int(a), snakehead::Int(c), lshift_1),
-                                        65);
+                                        77);
                             snakehead::str tmp_1 = snakehead::to_str(lshift_1);
                             snakehead::Int rshift_1{};
                             SNK_REQUIRE(snakehead::rshift(snakehead::Int(a), snakehead::Int(c), rshift_1),
-                                        65);
+                                        77);
                             out_ += tmp_1 + snakehead::to_str(rshift_1) + ",";
                         },
                         snakehead::quiet(snakehead::except<snakehead::ValueError>([&](snakehead::ValueError*) {
@@ -218,10 +238,10 @@ snakehead::str negative_count(snakehead::Int n)
     return out_;
 }
 
-// L71: def updates(n: int) -> str:
+// L83: def updates(n: int) -> str:
 snakehead::str updates(snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"updates", "int_machine_ops.py", 71};
+    static constexpr snakehead::Function fn_{"updates", "int_machine_ops.py", 83};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     snakehead::str out_ = "";
@@ -231,28 +251,28 @@ snakehead::str updates(snakehead::Int n)
         h = snakehead::mod64(h, 97);
         h = snakehead::rshift64(h, 1);
         std::int64_t r_1{};
-        SNK_REQUIRE(snakehead::floordiv64(h, a, r_1), 82);
+        SNK_REQUIRE(snakehead::floordiv64(h, a, r_1), 94);
         h = r_1;
         out_ += snakehead::to_str(snakehead::Int(h)) + " ";
     }
     std::int64_t p = 12345;
     snakehead::Int r_2{};
-    SNK_REQUIRE(snakehead::floordiv(snakehead::Int(p), snakehead::abs_int(n) + 1, r_2), 85);
+    SNK_REQUIRE(snakehead::floordiv(snakehead::Int(p), snakehead::abs_int(n) + 1, r_2), 97);
     p = r_2.value();
     out_ += snakehead::to_str(snakehead::Int(p)) + " ";
     snakehead::Int r = 12345;
     snakehead::Int r_3{};
-    SNK_REQUIRE(snakehead::floordiv(r, snakehead::Int(n), r_3), 88);
+    SNK_REQUIRE(snakehead::floordiv(r, snakehead::Int(n), r_3), 100);
     r = r_3;
     out_ += snakehead::to_str(r) + " ";
     snakehead::Int q = 3;
     snakehead::Int r_4{};
-    SNK_REQUIRE(snakehead::lshift(q, snakehead::Int(n % 60), r_4), 91);
+    SNK_REQUIRE(snakehead::lshift(q, snakehead::Int(n % 60), r_4), 103);
     q = r_4;
     out_ += snakehead::to_str(q) + " ";
     snakehead::Int m = 12345;
     snakehead::Int r_5{};
-    SNK_REQUIRE(snakehead::mod(m, n, r_5), 94);
+    SNK_REQUIRE(snakehead::mod(m, n, r_5), 106);
     m = r_5;
     out_ += snakehead::to_str(m) + " ";
     for (std::int64_t b = -1; b < 1; b++) {
@@ -262,7 +282,7 @@ snakehead::str updates(snakehead::Int n)
             [&] {
                 SNK_FRAME(void);
                 snakehead::Int r_6{};
-                SNK_REQUIRE(snakehead::floordiv(g, snakehead::Int(b), r_6), 100);
+                SNK_REQUIRE(snakehead::floordiv(g, snakehead::Int(b), r_6), 112);
                 g = r_6;
                 out_ += snakehead::to_str(g) + " ";
             },
@@ -274,7 +294,7 @@ snakehead::str updates(snakehead::Int n)
             [&] {
                 SNK_FRAME(void);
                 snakehead::Int r_7{};
-                SNK_REQUIRE(snakehead::rshift(g, snakehead::Int(b), r_7), 105);
+                SNK_REQUIRE(snakehead::rshift(g, snakehead::Int(b), r_7), 117);
                 g = r_7;
                 out_ += snakehead::to_str(g) + " ";
             },
@@ -286,54 +306,58 @@ snakehead::str updates(snakehead::Int n)
     return out_;
 }
 
-// L112: def main() -> None:
+// L124: def main() -> None:
 void main()
 {
-    static constexpr snakehead::Function fn_{"main", "int_machine_ops.py", 112};
+    static constexpr snakehead::Function fn_{"main", "int_machine_ops.py", 124};
     SNK_FRAME(void);
     SNK_ENTER();
-    // L113: print(floors())
+    // L125: print(floors())
     snakehead::Int floors_1 = ::snk::int_machine_ops::floors();
-    SNK_CHECK(113);
+    SNK_CHECK(125);
     snakehead::print(floors_1);
-    // L114: print(by_constant())
+    // L126: print(by_constant())
     snakehead::Int by_constant_1 = ::snk::int_machine_ops::by_constant();
-    SNK_CHECK(114);
+    SNK_CHECK(126);
     snakehead::print(by_constant_1);
-    // L115: print(hashing("the quick brown fox jumps over the lazy dog" * 3))
+    // L127: print(hashing("the quick brown fox jumps over the lazy dog" * 3))
     snakehead::Int hashing_1 = ::snk::int_machine_ops::hashing(snakehead::str("the quick brown fox jumps over the lazy dog") * 3);
-    SNK_CHECK(115);
+    SNK_CHECK(127);
     snakehead::print(hashing_1);
-    // L116: print(shifts())
+    // L128: print(shifts())
     snakehead::Int shifts_1 = ::snk::int_machine_ops::shifts();
-    SNK_CHECK(116);
+    SNK_CHECK(128);
     snakehead::print(shifts_1);
-    // L117: print(divide(-(2**70), 7), divide(10**30, -(10**15) - 3))
+    // L129: print(powers())
+    snakehead::Int powers_1 = ::snk::int_machine_ops::powers();
+    SNK_CHECK(129);
+    snakehead::print(powers_1);
+    // L130: print(divide(-(2**70), 7), divide(10**30, -(10**15) - 3))
     snakehead::Int divide_1 = ::snk::int_machine_ops::divide(([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, -3, {0u, 0u, 1024u}}; return snakehead::bigint::constant_int(k); }()),
                                                              7);
-    SNK_CHECK(117);
+    SNK_CHECK(130);
     snakehead::Int divide_2 = ::snk::int_machine_ops::divide(([]() noexcept { static constexpr snakehead::bigint::Constant<4> k{&snakehead::bigint::Big::gc_type, 4, 4, {0u, 433305513u, 852086020u, 807u}}; return snakehead::bigint::constant_int(k); }()),
                                                              std::int64_t{-1000000000000003});
-    SNK_CHECK(117);
+    SNK_CHECK(130);
     snakehead::print(divide_1, divide_2);
-    // L118: print(zero(3))
+    // L131: print(zero(3))
     snakehead::str zero_1 = ::snk::int_machine_ops::zero(3);
-    SNK_CHECK(118);
+    SNK_CHECK(131);
     snakehead::print(zero_1);
-    // L119: print(negative_count(3))
+    // L132: print(negative_count(3))
     snakehead::str negative_count_1 = ::snk::int_machine_ops::negative_count(3);
-    SNK_CHECK(119);
+    SNK_CHECK(132);
     snakehead::print(negative_count_1);
-    // L120: print(updates(10**30))
+    // L133: print(updates(10**30))
     snakehead::str updates_1 = ::snk::int_machine_ops::updates(([]() noexcept { static constexpr snakehead::bigint::Constant<4> k{&snakehead::bigint::Big::gc_type,
                                                                                                                                   4,
                                                                                                                                   4,
                                                                                                                                   {0u, 433305513u, 852086020u, 807u}}; return snakehead::bigint::constant_int(k); }()));
-    SNK_CHECK(120);
+    SNK_CHECK(133);
     snakehead::print(updates_1);
-    // L121: print(updates(-17))
+    // L134: print(updates(-17))
     snakehead::str updates_2 = ::snk::int_machine_ops::updates(-17);
-    SNK_CHECK(121);
+    SNK_CHECK(134);
     snakehead::print(updates_2);
 }
 
@@ -344,7 +368,7 @@ void snk_h_top()
     SNK_FRAME(void);
     SNK_ENTER();
     ::snk::int_machine_ops::main();
-    SNK_CHECK(124);
+    SNK_CHECK(137);
 }
 
 // The module's initialisation (int_machine_ops.py's top): it runs once, at the first import of the module (again after one that raised).
@@ -361,12 +385,12 @@ void snk_h_init()
     }
 }
 
-// L124: main()
+// L137: main()
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
     ::snk::int_machine_ops::snk_h_init();
-    SNK_CHECK(124);
+    SNK_CHECK(137);
 }
 
 }  // namespace snk::int_machine_ops
