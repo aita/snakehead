@@ -109,6 +109,11 @@ RunEnd run_job_here(JobState* s, bool own_thread)
             end.stop = Fatal::memory;
         } else {
             const bool faulted = guarded_call([s] {
+                // the job's frames are compiled code, kept in the shadow stack above shadow_base,
+                // which the job heap's roots trace: its safe points collect the job's heap while it
+                // runs, as the program's main entry's do (Context::rooted_depth, put back by the
+                // entry)
+                ctx().rooted_depth = snakehead::gc::unrooted_frames();
                 s->call();
                 if (raised())
                     s->raised = take_raised();
