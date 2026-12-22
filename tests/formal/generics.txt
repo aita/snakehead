@@ -1,0 +1,9 @@
+ident: accepted, raise set verified
+pick: accepted, raise set verified
+wrap: accepted, raise set verified
+total: accepted with 1 opaque part, raise set verified given the compiler's for its opaque parts, frame placement verified given the compiler's for its opaque parts
+keep: accepted with 1 opaque part, raise set verified given the compiler's for its opaque parts, frame placement verified
+main: accepted with 6 opaque parts, raise set verified given the compiler's for its opaque parts (a frame object an __init__ makes: its placement not checked)
+Sq.__init__: accepted, raise set verified
+Sq.area: accepted, raise set verified
+formal: 8 accepted (5 raise sets, 6 frame placements verified), 0 rejected, 0 outside the slice; 3 of the accepted with opaque parts (raise sets: 0 verified, 3 given the compiler's; frame placements: 1 verified, 1 given the compiler's)

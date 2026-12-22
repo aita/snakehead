@@ -1,0 +1,7 @@
+size: accepted, raise set verified
+or_zero: accepted, raise set verified
+pick: accepted, raise set verified
+boxed: accepted, raise set verified
+main: accepted, raise set verified (a frame object an __init__ makes: its placement not checked)
+Box.__init__: accepted, raise set verified
+formal: 6 accepted (6 raise sets, 5 frame placements verified), 0 rejected, 0 outside the slice

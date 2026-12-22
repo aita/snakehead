@@ -50,7 +50,7 @@ Fixpoint sens (K : list nat) (e : expr) : bool :=
   | IfExp _ a b => sens K a || sens K b
   | And _ b | Or _ b => sens K b
   | NotNone a => sens K a
-  | X (XTupleGet _) [a] => sens K a
+  | X (XTupleGet _) [a] | X (XAnyGet _) [a] => sens K a
   | _ => false
   end.
 
@@ -83,8 +83,11 @@ Fixpoint eok (K : list nat) (e : expr) : bool :=
   | Append a b => eok K a && eok K b && negb (sens K b)
   | Global _ => false  (* not yet checked *)
   | X (XOpaque _ _ _ bs) args => pass_bs K bs 0 args && forallb (eok K) args
-  | X (XFloat _) args | X (XTupleGet _) args => forallb (eok K) args
-  | X XTuple args => forallb (fun a => negb (sens K a)) args && forallb (eok K) args
+  | X (XFloat _) args | X (XTupleGet _) args | X (XIsKind _) args | X (XAnyGet _) args => forallb (eok K) args
+  | X XTuple args | X (XDictNew _ _) args => forallb (fun a => negb (sens K a)) args && forallb (eok K) args
+  | X XDictGet args | X XDictHas args | X XDictLen args => forallb (eok K) args
+  | X XDictSet args =>
+    forallb (eok K) args && match args with [_; k; v] => negb (sens K k) && negb (sens K v) | _ => false end
   | X _ _ => false
   end.
 
@@ -336,7 +339,7 @@ Proof. intros [_ Ho] E Hin. specialize (Ho l o vs E). rewrite Forall_forall in H
 Lemma list_get_esc h vo n v : G h -> list_get h vo n = Ok v -> notframe h v.
 Proof.
   intros HG E. unfold list_get in E. destruct vo; try discriminate.
-  destruct (vget (ostore h) l) as [[[c | t | | | ? | ] vs] |] eqn:El; try discriminate. apply oget_store in El.
+  destruct (vget (ostore h) l) as [[[c | t | | | ? | | ? ?] vs] |] eqn:El; try discriminate. apply oget_store in El.
   destruct (norm_index n (vlen vs)) as [i |]; try discriminate.
   rewrite vget_spec in E. destruct (nth_error (vlist vs) i) eqn:Ev; try discriminate. inversion E. subst.
   eapply elem_esc; eauto using nth_error_In.
@@ -345,14 +348,14 @@ Qed.
 Lemma list_next_esc h vo n v : G h -> list_next h vo n = Some v -> notframe h v.
 Proof.
   intros HG E. unfold list_next in E. destruct vo; try discriminate.
-  destruct (vget (ostore h) l) as [[[c | t | | | ? | ] vs] |] eqn:El; try discriminate. apply oget_store in El.
+  destruct (vget (ostore h) l) as [[[c | t | | | ? | | ? ?] vs] |] eqn:El; try discriminate. apply oget_store in El.
   destruct (Z.leb 0 n); try discriminate. rewrite vget_spec in E. eapply elem_esc; eauto using nth_error_In.
 Qed.
 
 Lemma list_set_esc h vo n v h' : G h -> notframe h v -> list_set h vo n v = Ok h' -> hok h h'.
 Proof.
   intros HG Hv E. unfold list_set in E. destruct vo; try discriminate.
-  destruct (vget (ostore h) l) as [[[c | t | | | ? | ] ws] |] eqn:El; try discriminate. apply oget_store in El.
+  destruct (vget (ostore h) l) as [[[c | t | | | ? | | ? ?] ws] |] eqn:El; try discriminate. apply oget_store in El.
   destruct (norm_index n (vlen ws)); try discriminate. inversion E. subst.
   apply (store_obj_esc h l (OList t) (vlist ws)); auto.
   rewrite vlist_set. apply Forall_set_nth; auto. exact (proj2 HG l _ _ El).
@@ -361,9 +364,37 @@ Qed.
 Lemma list_append_esc h vo v h' : G h -> notframe h v -> list_append h vo v = Ok h' -> hok h h'.
 Proof.
   intros HG Hv E. unfold list_append in E. destruct vo; try discriminate.
-  destruct (vget (ostore h) l) as [[[c | t | | | ? | ] ws] |] eqn:El; try discriminate. apply oget_store in El. inversion E. subst.
+  destruct (vget (ostore h) l) as [[[c | t | | | ? | | ? ?] ws] |] eqn:El; try discriminate. apply oget_store in El. inversion E. subst.
   apply (store_obj_esc h l (OList t) (vlist ws)); auto.
   rewrite vlist_push. apply Forall_app. split; [exact (proj2 HG l _ _ El) | constructor; auto].
+Qed.
+
+Lemma kget_In k : forall kvs v, kget k kvs = Some v -> In v kvs.
+Proof.
+  fix IH 1. intros [| k' [| v' r]] v E; simpl in *; try discriminate.
+  destruct (key_eqb k k').
+  - injection E as <-. right; left; reflexivity.
+  - right; right. exact (IH r v E).
+Qed.
+
+Lemma kput_notframe h k v : notframe h k -> notframe h v ->
+  forall kvs, Forall (notframe h) kvs -> Forall (notframe h) (kput k v kvs).
+Proof.
+  intros Hk Hv. fix IH 1. intros [| k' [| v' r]] H; simpl.
+  - repeat constructor; auto.
+  - repeat constructor; auto.
+  - inversion H as [| ? ? Hk' H1]; subst. inversion H1 as [| ? ? Hv' Hr]; subst.
+    destruct (key_eqb k k').
+    + constructor; [exact Hk' | constructor; [exact Hv | exact Hr]].
+    + constructor; [exact Hk' | constructor; [exact Hv' | exact (IH r Hr)]].
+Qed.
+
+Lemma kbuild_notframe h : forall vs acc,
+  Forall (notframe h) acc -> Forall (notframe h) vs -> Forall (notframe h) (kbuild acc vs).
+Proof.
+  fix IH 1. intros [| k [| v r]] acc Ha Hv; simpl; auto.
+  inversion Hv as [| ? ? Hk H1]; subst. inversion H1 as [| ? ? Hv' Hr]; subst.
+  apply IH; [apply kput_notframe; auto | exact Hr].
 Qed.
 
 (** ** Frames *)
@@ -667,7 +698,7 @@ Proof.
       destruct (list_get h2 va n) as [v | x3 h3 | ?hm ?hh | |] eqn:Eg; simpl; auto.
       * split; [eauto using hok_trans | intros _; eapply list_get_esc; [apply Hk2 | exact Eg]].
       * unfold list_get in Eg. destruct va; try discriminate.
-        destruct (vget (ostore h2) l) as [[[c | t | | | ? | ] vs] |]; try discriminate.
+        destruct (vget (ostore h2) l) as [[[c | t | | | ? | | ? ?] vs] |]; try discriminate.
         destruct (norm_index _ _); [destruct (vget _ _); discriminate |].
         injection Eg as _ <-. eauto using hok_trans.
     + (* append *)
@@ -685,7 +716,7 @@ Proof.
       * pose proof (list_append_esc h2 va vb h3 (proj1 Hk2) Hv' Ea) as Hk3.
         split; [eauto using hok_trans | intros; exact I].
       * exfalso. unfold list_append in Ea. destruct va; try discriminate.
-        destruct (vget (ostore h2) l) as [[[c | t | | | ? | ] vs] |]; discriminate.
+        destruct (vget (ostore h2) l) as [[[c | t | | | ? | | ? ?] vs] |]; discriminate.
     + discriminate.
     + (* a construct outside the checked part: what [opq] promises *)
       destruct op; try discriminate.
@@ -711,6 +742,65 @@ Proof.
         inversion Hvs as [| a v0 args' vs' Hv0 Hrest]; subst. inversion Hrest; subst.
         simpl in Hs. specialize (Hv0 Hs). apply notframe_tuple in Hv0.
         eapply Forall_forall; [exact Hv0 | eapply nth_error_In; exact Ev]. }
+      { (* a kind test: a bool *)
+        pose proof (IHa K st h args HG Hst He) as Ha.
+        destruct (eval_args p opq fuel st h args) as [[vs h1] | x h1 | ?hm ?hh | |]; simpl in Ha |- *; auto.
+        destruct Ha as [Hk1 _]. destruct vs as [| v0 [| ? ?]]; simpl; auto; try (split; [exact Hk1 | intros; simpl; auto]). }
+      { (* an Any read as a type: the value itself, or a TypeError *)
+        pose proof (IHa K st h args HG Hst He) as Ha.
+        destruct (eval_args p opq fuel st h args) as [[vs h1] | x h1 | ?hm ?hh | |]; simpl in Ha |- *; auto.
+        destruct Ha as [Hk1 Hvs].
+        destruct vs as [| v0 [| ? ?]]; simpl; auto.
+        destruct (kind_eqb (vkind v0) k); simpl; auto.
+        split; [exact Hk1 | intros Hs].
+        inversion Hvs as [| a v1 args' vs' Hv0 Hrest]; subst. inversion Hrest; subst.
+        simpl in Hs. exact (Hv0 Hs). }
+      { (* a dict display: of values that are no frame objects *)
+        apply andb_true_iff in He as [Hn Hes].
+        pose proof (IHa K st h args HG Hst Hes) as Ha.
+        destruct (eval_args p opq fuel st h args) as [[vs h1] | x h1 | ?hm ?hh | |]; simpl in Ha |- *; auto.
+        destruct Ha as [Hk1 Hvs].
+        destruct (alloc_esc h1 (OMap kt vt) (kbuild [] vs) None (proj1 Hk1)
+                    (kbuild_notframe h1 vs [] (Forall_nil _) (notsens_all K args vs h1 Hn Hvs))) as [Hk2 Hv].
+        split; [eauto using hok_trans | intros _; apply Hv; reflexivity]. }
+      { (* a dict's value: no frame object, as no value in the heap is *)
+        pose proof (IHa K st h args HG Hst He) as Ha.
+        destruct (eval_args p opq fuel st h args) as [[vs h1] | x h1 | ?hm ?hh | |]; simpl in Ha |- *; auto.
+        destruct Ha as [Hk1 _].
+        destruct vs as [| [] [| k [| ? ?]]]; simpl; auto.
+        destruct (oget h1 l) as [[o kvs] |] eqn:El; simpl; auto.
+        destruct o; simpl; auto.
+        rewrite oget_spec in El.
+        destruct (kget k kvs) as [v |] eqn:Eg; simpl; [| exact Hk1].
+        split; [exact Hk1 | intros _; eapply elem_esc; [apply Hk1 | exact El | eapply kget_In; exact Eg]]. }
+      { (* a dict store: of a key and a value that are no frame objects *)
+        apply andb_true_iff in He as [Hes Hn].
+        pose proof (IHa K st h args HG Hst Hes) as Ha.
+        destruct (eval_args p opq fuel st h args) as [[vs h1] | x h1 | ?hm ?hh | |]; simpl in Ha |- *; auto.
+        destruct Ha as [Hk1 Hvs].
+        destruct args as [| d [| k [| v [| ? ?]]]]; try discriminate.
+        inversion Hvs as [| ? vd ? vs1 _ Hvs1]; subst. inversion Hvs1 as [| ? vk ? vs2 Hnk Hvs2]; subst.
+        inversion Hvs2 as [| ? vv ? vs3 Hnv Hvs3]; subst. inversion Hvs3; subst.
+        apply andb_true_iff in Hn as [Hnk' Hnv']. apply negb_true_iff in Hnk', Hnv'.
+        destruct vd; simpl; auto.
+        destruct (oget h1 l) as [[o kvs] |] eqn:El; simpl; auto.
+        destruct o as [c | t | m | | b | | kt vt]; simpl; auto.
+        rewrite oget_spec in El.
+        pose proof (set_obj_esc h1 l (OMap kt vt) kvs (kput vk vv kvs) (proj1 Hk1) El
+                      (kput_notframe h1 vk vv (Hnk Hnk') (Hnv Hnv') kvs (proj2 (proj1 Hk1) l _ _ El))) as Hk2.
+        split; [eauto using hok_trans | intros; exact I]. }
+      { (* a key test *)
+        pose proof (IHa K st h args HG Hst He) as Ha.
+        destruct (eval_args p opq fuel st h args) as [[vs h1] | x h1 | ?hm ?hh | |]; simpl in Ha |- *; auto.
+        destruct Ha as [Hk1 _].
+        repeat (match goal with |- context [match ?x with _ => _ end] => destruct x end; simpl; auto);
+          try (split; [exact Hk1 | intros; exact I]). }
+      { (* a dict's length *)
+        pose proof (IHa K st h args HG Hst He) as Ha.
+        destruct (eval_args p opq fuel st h args) as [[vs h1] | x h1 | ?hm ?hh | |]; simpl in Ha |- *; auto.
+        destruct Ha as [Hk1 _].
+        repeat (match goal with |- context [match ?x with _ => _ end] => destruct x end; simpl; auto);
+          try (split; [exact Hk1 | intros; exact I]). }
       apply andb_true_iff in He as [Hp Hes].
       pose proof (IHa K st h args HG Hst Hes) as Ha.
       destruct (eval_args p opq fuel st h args) as [[vs h1] | x h1 | ?hm ?hh | |]; simpl in Ha |- *; auto.
@@ -844,7 +934,7 @@ Proof.
         assert (Hk'' : hok h h4) by eauto using hok_trans. fin_st Hk''.
       * assert (h4 = h3) as ->.
         { unfold list_set in Ew. destruct va; try discriminate.
-          destruct (vget (ostore h3) l) as [[[c | t | | | ? | ] ws] |]; try discriminate.
+          destruct (vget (ostore h3) l) as [[[c | t | | | ? | | ? ?] ws] |]; try discriminate.
           destruct (norm_index _ _); [discriminate | injection Ew as _ <-; reflexivity]. }
         fin_st Hk'.
     + (* a list loop *)

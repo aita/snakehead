@@ -1923,6 +1923,10 @@ type ty =
 | TOptional of int
 | TList of ty
 | TTuple of ty list
+| TUnion of ty list
+| TAny
+| TDict of ty * ty
+| TParam of int
 
 type exc =
 | XB of int
@@ -2632,10 +2636,56 @@ type prim =
 | PByteArrayOf
 | PCodec of int
 
+type kind =
+| VKInt
+| VKBool
+| VKNone
+| VKStr
+| VKFloat
+| VKTuple
+| VKRef
+| VKOther
+
+(** val kind_eqb : kind -> kind -> bool **)
+
+let kind_eqb a b =
+  match a with
+  | VKInt -> (match b with
+              | VKInt -> true
+              | _ -> false)
+  | VKBool -> (match b with
+               | VKBool -> true
+               | _ -> false)
+  | VKNone -> (match b with
+               | VKNone -> true
+               | _ -> false)
+  | VKStr -> (match b with
+              | VKStr -> true
+              | _ -> false)
+  | VKFloat -> (match b with
+                | VKFloat -> true
+                | _ -> false)
+  | VKTuple -> (match b with
+                | VKTuple -> true
+                | _ -> false)
+  | VKRef -> (match b with
+              | VKRef -> true
+              | _ -> false)
+  | VKOther -> (match b with
+                | VKOther -> true
+                | _ -> false)
+
 type xop =
 | XFloat of float
 | XTuple
 | XTupleGet of int
+| XIsKind of kind
+| XAnyGet of kind
+| XDictNew of ty * ty
+| XDictGet
+| XDictSet
+| XDictHas
+| XDictLen
 | XPrim of prim
 | XInvoke of int
 | XCurExc
@@ -2846,6 +2896,7 @@ type otag =
 | OSet
 | OExc of exc
 | OBytes
+| OMap of ty * ty
 
 type obj = otag * value list
 
@@ -3633,6 +3684,45 @@ let list_set h o n0 v =
         | _ -> Stuck)
      | None -> Stuck)
   | _ -> Stuck
+
+(** val key_eqb : value -> value -> bool **)
+
+let key_eqb a b =
+  match a with
+  | VInt x -> (match b with
+               | VInt y -> Z.eqb x y
+               | _ -> false)
+  | VStr x -> (match b with
+               | VStr y -> str_eqb x y
+               | _ -> false)
+  | _ -> false
+
+(** val kget : value -> value list -> value option **)
+
+let rec kget k = function
+| [] -> None
+| k' :: l ->
+  (match l with
+   | [] -> None
+   | v :: r -> if key_eqb k k' then Some v else kget k r)
+
+(** val kput : value -> value -> value list -> value list **)
+
+let rec kput k v = function
+| [] -> k :: (v :: [])
+| k' :: l ->
+  (match l with
+   | [] -> k :: (v :: [])
+   | v' :: r ->
+     if key_eqb k k' then k' :: (v :: r) else k' :: (v' :: (kput k v r)))
+
+(** val kbuild : value list -> value list -> value list **)
+
+let rec kbuild acc = function
+| [] -> acc
+| k :: l -> (match l with
+             | [] -> acc
+             | v :: r -> kbuild (kput k v acc) r)
 
 (** val list_append : heap -> value -> value -> heap outcome **)
 
@@ -6412,7 +6502,15 @@ let type_name p h = function
           true, false, false, true, true, true, false)), (String ((Ascii
           (true, false, false, false, false, true, true, false)), (String
           ((Ascii (true, false, false, true, true, true, true, false)),
-          EmptyString)))))))))))))))))))
+          EmptyString))))))))))))))))))
+      | OMap (_, _) ->
+        msg (String ((Ascii (true, true, true, true, false, true, true,
+          false)), (String ((Ascii (false, true, false, false, false, true,
+          true, false)), (String ((Ascii (false, true, false, true, false,
+          true, true, false)), (String ((Ascii (true, false, true, false,
+          false, true, true, false)), (String ((Ascii (true, true, false,
+          false, false, true, true, false)), (String ((Ascii (false, false,
+          true, false, true, true, true, false)), EmptyString)))))))))))))
    | None ->
      msg (String ((Ascii (true, true, true, true, false, true, true, false)),
        (String ((Ascii (false, true, false, false, false, true, true, false)),
@@ -6494,9 +6592,10 @@ let rec too_deep p d h v =
          let (o0, xs) = o in
          (match o0 with
           | OClass c -> if is_data p c then Some xs else None
-          | OExc _ -> None
-          | OBytes -> None
-          | _ -> Some xs)
+          | OList _ -> Some xs
+          | ODict _ -> Some xs
+          | OSet -> Some xs
+          | _ -> None)
        | None -> None)
     | VTuple vs -> Some vs
     | VFun (_, vs) -> Some vs
@@ -6949,6 +7048,7 @@ let items_of h = function
       | OClass _ -> None
       | ODict _ -> Some (map fst (pairs xs))
       | OExc _ -> None
+      | OMap (_, _) -> None
       | _ -> Some xs)
    | None -> None)
 | VTuple xs -> Some xs
@@ -22396,6 +22496,7 @@ let truth h = function
      (match o0 with
       | OClass _ -> true
       | OExc _ -> true
+      | OMap (_, _) -> true
       | _ -> (match xs with
               | [] -> false
               | _ :: _ -> true))
@@ -22421,6 +22522,7 @@ let len_val h = function
       | OClass _ -> None
       | ODict _ -> Some (length (pairs (vlist w)))
       | OExc _ -> None
+      | OMap (_, _) -> None
       | _ -> Some w.vlen)
    | None -> None)
 | VTuple xs -> Some (length xs)
@@ -34908,6 +35010,18 @@ let rec kv_texts = function
            false, false)), EmptyString)))))
          v)) :: (kv_texts r))
 
+(** val vkind : value -> kind **)
+
+let vkind = function
+| VInt _ -> VKInt
+| VBool _ -> VKBool
+| VNone -> VKNone
+| VStr _ -> VKStr
+| VRef _ -> VKRef
+| VFloat _ -> VKFloat
+| VTuple _ -> VKTuple
+| _ -> VKOther
+
 (** val call :
     program -> (ty -> exc list -> bool list -> value list -> heap ->
     (value * heap) outcome) -> int -> int -> value list -> heap ->
@@ -35014,8 +35128,7 @@ let call p opq =
           let (va, h1) = pat in
           (match va with
            | VNone -> Ok ((VBool is_), h1)
-           | VRef _ -> Ok ((VBool (negb is_)), h1)
-           | _ -> Stuck))
+           | _ -> Ok ((VBool (negb is_)), h1)))
       | NotNone a ->
         bind (eval_expr fuel' st h a) (fun pat ->
           let (va, h1) = pat in
@@ -35118,6 +35231,148 @@ let call p opq =
                     | [] ->
                       (match nth_error xs i with
                        | Some v0 -> Ok (v0, h1)
+                       | None -> Stuck)
+                    | _ :: _ -> Stuck)
+                 | _ -> Stuck))
+           | XIsKind k ->
+             (match vs with
+              | [] -> Stuck
+              | v :: l ->
+                (match l with
+                 | [] -> Ok ((VBool (kind_eqb (vkind v) k)), h1)
+                 | _ :: _ -> Stuck))
+           | XAnyGet k ->
+             (match vs with
+              | [] -> Stuck
+              | v :: l ->
+                (match l with
+                 | [] ->
+                   if kind_eqb (vkind v) k
+                   then Ok (v, h1)
+                   else Exn ((XB (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ
+                          0))))))))))))))))))))))))))))))))))))))))))))))))),
+                          h1)
+                 | _ :: _ -> Stuck))
+           | XDictNew (kt, vt) ->
+             Ok ((VRef (olen h1)),
+               (alloc h1 ((OMap (kt, vt)), (kbuild [] vs)) None))
+           | XDictGet ->
+             (match vs with
+              | [] -> Stuck
+              | v :: l0 ->
+                (match v with
+                 | VRef l ->
+                   (match l0 with
+                    | [] -> Stuck
+                    | k :: l1 ->
+                      (match l1 with
+                       | [] ->
+                         (match oget h1 l with
+                          | Some o ->
+                            let (o0, kvs) = o in
+                            (match o0 with
+                             | OMap (_, _) ->
+                               (match kget k kvs with
+                                | Some v0 -> Ok (v0, h1)
+                                | None ->
+                                  Exn ((XB (Stdlib.Int.succ (Stdlib.Int.succ
+                                    (Stdlib.Int.succ (Stdlib.Int.succ
+                                    (Stdlib.Int.succ (Stdlib.Int.succ
+                                    (Stdlib.Int.succ (Stdlib.Int.succ
+                                    (Stdlib.Int.succ (Stdlib.Int.succ
+                                    (Stdlib.Int.succ (Stdlib.Int.succ
+                                    (Stdlib.Int.succ (Stdlib.Int.succ
+                                    (Stdlib.Int.succ (Stdlib.Int.succ
+                                    (Stdlib.Int.succ (Stdlib.Int.succ
+                                    0))))))))))))))))))), h1))
+                             | _ -> Stuck)
+                          | None -> Stuck)
+                       | _ :: _ -> Stuck))
+                 | _ -> Stuck))
+           | XDictSet ->
+             (match vs with
+              | [] -> Stuck
+              | v0 :: l0 ->
+                (match v0 with
+                 | VRef l ->
+                   (match l0 with
+                    | [] -> Stuck
+                    | k :: l1 ->
+                      (match l1 with
+                       | [] -> Stuck
+                       | v :: l2 ->
+                         (match l2 with
+                          | [] ->
+                            (match oget h1 l with
+                             | Some o ->
+                               let (o0, kvs) = o in
+                               (match o0 with
+                                | OMap (kt, vt) ->
+                                  Ok (VNone, { ostore =
+                                    (oset h1 l ((OMap (kt, vt)),
+                                      (kput k v kvs)));
+                                    out = h1.out; sites = h1.sites; gs =
+                                    h1.gs; cur = h1.cur })
+                                | _ -> Stuck)
+                             | None -> Stuck)
+                          | _ :: _ -> Stuck)))
+                 | _ -> Stuck))
+           | XDictHas ->
+             (match vs with
+              | [] -> Stuck
+              | v :: l0 ->
+                (match v with
+                 | VRef l ->
+                   (match l0 with
+                    | [] -> Stuck
+                    | k :: l1 ->
+                      (match l1 with
+                       | [] ->
+                         (match oget h1 l with
+                          | Some o ->
+                            let (o0, kvs) = o in
+                            (match o0 with
+                             | OMap (_, _) ->
+                               Ok ((VBool
+                                 (match kget k kvs with
+                                  | Some _ -> true
+                                  | None -> false)),
+                                 h1)
+                             | _ -> Stuck)
+                          | None -> Stuck)
+                       | _ :: _ -> Stuck))
+                 | _ -> Stuck))
+           | XDictLen ->
+             (match vs with
+              | [] -> Stuck
+              | v :: l0 ->
+                (match v with
+                 | VRef l ->
+                   (match l0 with
+                    | [] ->
+                      (match oget h1 l with
+                       | Some o ->
+                         let (o0, kvs) = o in
+                         (match o0 with
+                          | OMap (_, _) ->
+                            Ok ((VInt (Z.of_nat (Nat.div2 (length kvs)))), h1)
+                          | _ -> Stuck)
                        | None -> Stuck)
                     | _ :: _ -> Stuck)
                  | _ -> Stuck))
@@ -35922,7 +36177,8 @@ let call p opq =
                          (msg (String ((Ascii (true, false, false, true,
                            false, true, false, false)), EmptyString))))),
                     h)
-                | None -> Stuck))
+                | None -> Stuck)
+             | OMap (_, _) -> Stuck)
           | None -> Stuck)
        | VTuple ws ->
          bind (shows ws h) (fun pat ->
@@ -36059,8 +36315,7 @@ let show p opq =
           let (va, h1) = pat in
           (match va with
            | VNone -> Ok ((VBool is_), h1)
-           | VRef _ -> Ok ((VBool (negb is_)), h1)
-           | _ -> Stuck))
+           | _ -> Ok ((VBool (negb is_)), h1)))
       | NotNone a ->
         bind (eval_expr fuel' st h a) (fun pat ->
           let (va, h1) = pat in
@@ -36163,6 +36418,148 @@ let show p opq =
                     | [] ->
                       (match nth_error xs i with
                        | Some v0 -> Ok (v0, h1)
+                       | None -> Stuck)
+                    | _ :: _ -> Stuck)
+                 | _ -> Stuck))
+           | XIsKind k ->
+             (match vs with
+              | [] -> Stuck
+              | v :: l ->
+                (match l with
+                 | [] -> Ok ((VBool (kind_eqb (vkind v) k)), h1)
+                 | _ :: _ -> Stuck))
+           | XAnyGet k ->
+             (match vs with
+              | [] -> Stuck
+              | v :: l ->
+                (match l with
+                 | [] ->
+                   if kind_eqb (vkind v) k
+                   then Ok (v, h1)
+                   else Exn ((XB (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ
+                          0))))))))))))))))))))))))))))))))))))))))))))))))),
+                          h1)
+                 | _ :: _ -> Stuck))
+           | XDictNew (kt, vt) ->
+             Ok ((VRef (olen h1)),
+               (alloc h1 ((OMap (kt, vt)), (kbuild [] vs)) None))
+           | XDictGet ->
+             (match vs with
+              | [] -> Stuck
+              | v :: l0 ->
+                (match v with
+                 | VRef l ->
+                   (match l0 with
+                    | [] -> Stuck
+                    | k :: l1 ->
+                      (match l1 with
+                       | [] ->
+                         (match oget h1 l with
+                          | Some o ->
+                            let (o0, kvs) = o in
+                            (match o0 with
+                             | OMap (_, _) ->
+                               (match kget k kvs with
+                                | Some v0 -> Ok (v0, h1)
+                                | None ->
+                                  Exn ((XB (Stdlib.Int.succ (Stdlib.Int.succ
+                                    (Stdlib.Int.succ (Stdlib.Int.succ
+                                    (Stdlib.Int.succ (Stdlib.Int.succ
+                                    (Stdlib.Int.succ (Stdlib.Int.succ
+                                    (Stdlib.Int.succ (Stdlib.Int.succ
+                                    (Stdlib.Int.succ (Stdlib.Int.succ
+                                    (Stdlib.Int.succ (Stdlib.Int.succ
+                                    (Stdlib.Int.succ (Stdlib.Int.succ
+                                    (Stdlib.Int.succ (Stdlib.Int.succ
+                                    0))))))))))))))))))), h1))
+                             | _ -> Stuck)
+                          | None -> Stuck)
+                       | _ :: _ -> Stuck))
+                 | _ -> Stuck))
+           | XDictSet ->
+             (match vs with
+              | [] -> Stuck
+              | v0 :: l0 ->
+                (match v0 with
+                 | VRef l ->
+                   (match l0 with
+                    | [] -> Stuck
+                    | k :: l1 ->
+                      (match l1 with
+                       | [] -> Stuck
+                       | v :: l2 ->
+                         (match l2 with
+                          | [] ->
+                            (match oget h1 l with
+                             | Some o ->
+                               let (o0, kvs) = o in
+                               (match o0 with
+                                | OMap (kt, vt) ->
+                                  Ok (VNone, { ostore =
+                                    (oset h1 l ((OMap (kt, vt)),
+                                      (kput k v kvs)));
+                                    out = h1.out; sites = h1.sites; gs =
+                                    h1.gs; cur = h1.cur })
+                                | _ -> Stuck)
+                             | None -> Stuck)
+                          | _ :: _ -> Stuck)))
+                 | _ -> Stuck))
+           | XDictHas ->
+             (match vs with
+              | [] -> Stuck
+              | v :: l0 ->
+                (match v with
+                 | VRef l ->
+                   (match l0 with
+                    | [] -> Stuck
+                    | k :: l1 ->
+                      (match l1 with
+                       | [] ->
+                         (match oget h1 l with
+                          | Some o ->
+                            let (o0, kvs) = o in
+                            (match o0 with
+                             | OMap (_, _) ->
+                               Ok ((VBool
+                                 (match kget k kvs with
+                                  | Some _ -> true
+                                  | None -> false)),
+                                 h1)
+                             | _ -> Stuck)
+                          | None -> Stuck)
+                       | _ :: _ -> Stuck))
+                 | _ -> Stuck))
+           | XDictLen ->
+             (match vs with
+              | [] -> Stuck
+              | v :: l0 ->
+                (match v with
+                 | VRef l ->
+                   (match l0 with
+                    | [] ->
+                      (match oget h1 l with
+                       | Some o ->
+                         let (o0, kvs) = o in
+                         (match o0 with
+                          | OMap (_, _) ->
+                            Ok ((VInt (Z.of_nat (Nat.div2 (length kvs)))), h1)
+                          | _ -> Stuck)
                        | None -> Stuck)
                     | _ :: _ -> Stuck)
                  | _ -> Stuck))
@@ -36967,7 +37364,8 @@ let show p opq =
                          (msg (String ((Ascii (true, false, false, true,
                            false, true, false, false)), EmptyString))))),
                     h)
-                | None -> Stuck))
+                | None -> Stuck)
+             | OMap (_, _) -> Stuck)
           | None -> Stuck)
        | VTuple ws ->
          bind (shows ws h) (fun pat ->
@@ -37024,45 +37422,6 @@ let field_ty cl c i =
   | Some k -> nth_error k i
   | None -> None
 
-type kind =
-| KInt
-| KBool
-| KNone
-| KStr0
-| KFloat
-| KTuple
-| KRef
-| KOther
-
-(** val kind_eqb : kind -> kind -> bool **)
-
-let kind_eqb a b =
-  match a with
-  | KInt -> (match b with
-             | KInt -> true
-             | _ -> false)
-  | KBool -> (match b with
-              | KBool -> true
-              | _ -> false)
-  | KNone -> (match b with
-              | KNone -> true
-              | _ -> false)
-  | KStr0 -> (match b with
-              | KStr0 -> true
-              | _ -> false)
-  | KFloat -> (match b with
-               | KFloat -> true
-               | _ -> false)
-  | KTuple -> (match b with
-               | KTuple -> true
-               | _ -> false)
-  | KRef -> (match b with
-             | KRef -> true
-             | _ -> false)
-  | KOther -> (match b with
-               | KOther -> true
-               | _ -> false)
-
 type fact =
 | FIs of int * kind
 | FIsNot of int * kind
@@ -37099,9 +37458,71 @@ let rec narrow b = function
 | Or (a, c) -> if b then [] else app (narrow false a) (narrow false c)
 | IsNone (a, is_) ->
   (match a with
-   | Local x -> if eqb b is_ then [] else (FIsNot (x, KNone)) :: []
+   | Local x ->
+     if eqb b is_ then (FIs (x, VKNone)) :: [] else (FIsNot (x, VKNone)) :: []
+   | _ -> [])
+| X (op, args) ->
+  (match op with
+   | XIsKind k ->
+     (match args with
+      | [] -> []
+      | e0 :: l ->
+        (match e0 with
+         | Local x ->
+           (match l with
+            | [] -> if b then (FIs (x, k)) :: [] else (FIsNot (x, k)) :: []
+            | _ :: _ -> [])
+         | _ -> []))
    | _ -> [])
 | _ -> []
+
+(** val alt : ty -> ty -> int -> ty list **)
+
+let rec alt a b m =
+  (fun fO fS n -> if n=0 then fO () else fS (n-1))
+    (fun _ -> [])
+    (fun m' -> a :: (alt b a m'))
+    m
+
+(** val tkinds : ty -> kind list **)
+
+let rec tkinds = function
+| TInt -> VKInt :: []
+| TBool -> VKBool :: []
+| TNone -> VKNone :: []
+| TStr -> VKStr :: []
+| TFloat -> VKFloat :: []
+| TOptional _ -> VKNone :: (VKRef :: [])
+| TTuple _ -> VKTuple :: []
+| TUnion ts -> flat_map tkinds ts
+| TAny ->
+  VKInt :: (VKBool :: (VKNone :: (VKStr :: (VKFloat :: (VKTuple :: (VKRef :: (VKOther :: [])))))))
+| TParam _ ->
+  VKInt :: (VKBool :: (VKNone :: (VKStr :: (VKFloat :: (VKTuple :: (VKRef :: (VKOther :: [])))))))
+| _ -> VKRef :: []
+
+(** val kind_ty : kind -> ty option **)
+
+let kind_ty = function
+| VKInt -> Some TInt
+| VKBool -> Some TBool
+| VKNone -> Some TNone
+| VKStr -> Some TStr
+| VKFloat -> Some TFloat
+| _ -> None
+
+(** val kind_ok : fact list -> int -> kind -> bool **)
+
+let kind_ok n0 x k =
+  forallb (fun f ->
+    match f with
+    | FIs (y, j) -> (||) (negb ((=) y x)) (kind_eqb k j)
+    | FIsNot (y, j) -> (||) (negb ((=) y x)) (negb (kind_eqb k j))) n0
+
+(** val compat : fact list -> int -> ty -> bool **)
+
+let compat n0 x t0 =
+  existsb (kind_ok n0 x) (tkinds t0)
 
 (** val is_class : ty -> bool **)
 
@@ -37112,7 +37533,7 @@ let is_class = function
 (** val assign_narrow : int -> ty -> fact list -> fact list **)
 
 let assign_narrow x t0 n0 =
-  app (if is_class t0 then (FIsNot (x, KNone)) :: [] else []) (forget x n0)
+  app (if is_class t0 then (FIsNot (x, VKNone)) :: [] else []) (forget x n0)
 
 type loop_ctx = (fact list * fact list) option
 
@@ -37158,19 +37579,58 @@ let rec ty_eqb a b =
             | y :: ys' -> (&&) (ty_eqb x y) (go xs' ys'))
        in go xs ys
      | _ -> false)
+  | TUnion xs ->
+    (match b with
+     | TUnion ys ->
+       let rec go xs0 ys0 =
+         match xs0 with
+         | [] -> (match ys0 with
+                  | [] -> true
+                  | _ :: _ -> false)
+         | x :: xs' ->
+           (match ys0 with
+            | [] -> false
+            | y :: ys' -> (&&) (ty_eqb x y) (go xs' ys'))
+       in go xs ys
+     | _ -> false)
+  | TAny -> (match b with
+             | TAny -> true
+             | _ -> false)
+  | TDict (a1, a2) ->
+    (match b with
+     | TDict (b1, b2) -> (&&) (ty_eqb a1 b1) (ty_eqb a2 b2)
+     | _ -> false)
+  | TParam i -> (match b with
+                 | TParam j -> (=) i j
+                 | _ -> false)
 
 (** val subb : ty -> ty -> bool **)
 
 let subb t0 t' =
   (||) (ty_eqb t0 t')
     (match t0 with
-     | TNone -> (match t' with
-                 | TOptional _ -> true
-                 | _ -> false)
-     | TClass c -> (match t' with
-                    | TOptional d -> (=) c d
-                    | _ -> false)
-     | _ -> false)
+     | TNone ->
+       (match t' with
+        | TOptional _ -> true
+        | TUnion ts -> existsb (ty_eqb t0) ts
+        | TAny -> true
+        | _ -> false)
+     | TClass c ->
+       (match t' with
+        | TOptional d -> (=) c d
+        | TUnion ts -> existsb (ty_eqb t0) ts
+        | TAny -> true
+        | _ -> false)
+     | TUnion xs ->
+       (match t' with
+        | TUnion ts -> forallb (fun x -> existsb (ty_eqb x) ts) xs
+        | TAny -> true
+        | _ -> false)
+     | _ ->
+       (match t' with
+        | TUnion ts -> existsb (ty_eqb t0) ts
+        | TAny -> true
+        | _ -> false))
 
 (** val join : ty -> ty -> ty option **)
 
@@ -37303,9 +37763,16 @@ let rec check_expr cl sg locals n0 e =
       | Some t0 ->
         (match t0 with
          | TOptional c ->
-           if fmem (FIsNot (x, KNone)) n0
+           if fmem (FIsNot (x, VKNone)) n0
            then Some (TClass c)
            else Some (TOptional c)
+         | TUnion ts ->
+           (match filter (compat n0 x) ts with
+            | [] -> Some (TUnion ts)
+            | t1 :: l ->
+              (match l with
+               | [] -> Some t1
+               | _ :: _ -> Some (TUnion ts)))
          | x0 -> Some x0)
       | None -> None)
    | Arith (_, a, b) ->
@@ -37401,12 +37868,7 @@ let rec check_expr cl sg locals n0 e =
       | None -> None)
    | IsNone (a, _) ->
      (match check_expr cl sg locals n0 a with
-      | Some t0 ->
-        (match t0 with
-         | TNone -> Some TBool
-         | TClass _ -> Some TBool
-         | TOptional _ -> Some TBool
-         | _ -> None)
+      | Some _ -> Some TBool
       | None -> None)
    | NotNone a ->
      (match check_expr cl sg locals n0 a with
@@ -37502,6 +37964,103 @@ let rec check_expr cl sg locals n0 e =
                | Some t0 ->
                  (match t0 with
                   | TTuple ts -> nth_error ts i
+                  | _ -> None)
+               | None -> None)
+            | _ :: _ -> None))
+      | XIsKind _ ->
+        (match args with
+         | [] -> None
+         | a :: l ->
+           (match l with
+            | [] ->
+              (match check_expr cl sg locals n0 a with
+               | Some _ -> Some TBool
+               | None -> None)
+            | _ :: _ -> None))
+      | XAnyGet k ->
+        (match args with
+         | [] -> None
+         | a :: l ->
+           (match l with
+            | [] ->
+              (match check_expr cl sg locals n0 a with
+               | Some t0 -> (match t0 with
+                             | TAny -> kind_ty k
+                             | _ -> None)
+               | None -> None)
+            | _ :: _ -> None))
+      | XDictNew (kt, vt) ->
+        if args_ok args (alt kt vt (length args))
+        then Some (TDict (kt, vt))
+        else None
+      | XDictGet ->
+        (match args with
+         | [] -> None
+         | d :: l ->
+           (match l with
+            | [] -> None
+            | k :: l0 ->
+              (match l0 with
+               | [] ->
+                 (match check_expr cl sg locals n0 d with
+                  | Some t0 ->
+                    (match t0 with
+                     | TDict (kt, vt) ->
+                       if args_ok (k :: []) (kt :: []) then Some vt else None
+                     | _ -> None)
+                  | None -> None)
+               | _ :: _ -> None)))
+      | XDictSet ->
+        (match args with
+         | [] -> None
+         | d :: l ->
+           (match l with
+            | [] -> None
+            | k :: l0 ->
+              (match l0 with
+               | [] -> None
+               | v :: l1 ->
+                 (match l1 with
+                  | [] ->
+                    (match check_expr cl sg locals n0 d with
+                     | Some t0 ->
+                       (match t0 with
+                        | TDict (kt, vt) ->
+                          if args_ok (k :: (v :: [])) (kt :: (vt :: []))
+                          then Some TNone
+                          else None
+                        | _ -> None)
+                     | None -> None)
+                  | _ :: _ -> None))))
+      | XDictHas ->
+        (match args with
+         | [] -> None
+         | d :: l ->
+           (match l with
+            | [] -> None
+            | k :: l0 ->
+              (match l0 with
+               | [] ->
+                 (match check_expr cl sg locals n0 d with
+                  | Some t0 ->
+                    (match t0 with
+                     | TDict (kt, _) ->
+                       if args_ok (k :: []) (kt :: [])
+                       then Some TBool
+                       else None
+                     | _ -> None)
+                  | None -> None)
+               | _ :: _ -> None)))
+      | XDictLen ->
+        (match args with
+         | [] -> None
+         | d :: l ->
+           (match l with
+            | [] ->
+              (match check_expr cl sg locals n0 d with
+               | Some t0 ->
+                 (match t0 with
+                  | TDict (_, _) -> Some TInt
                   | _ -> None)
                | None -> None)
             | _ :: _ -> None))
@@ -37941,6 +38500,33 @@ let rec er t0 a = function
    | XFloat _ -> flat_map (er t0 a) args
    | XTuple -> flat_map (er t0 a) args
    | XTupleGet _ -> flat_map (er t0 a) args
+   | XIsKind _ -> flat_map (er t0 a) args
+   | XAnyGet _ ->
+     app (flat_map (er t0 a) args) ((XB (Stdlib.Int.succ (Stdlib.Int.succ
+       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+       (Stdlib.Int.succ (Stdlib.Int.succ
+       0))))))))))))))))))))))))))))))))))))))))))))))))) :: [])
+   | XDictNew (_, _) -> flat_map (er t0 a) args
+   | XDictGet ->
+     app (flat_map (er t0 a) args) ((XB (Stdlib.Int.succ (Stdlib.Int.succ
+       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+       0))))))))))))))))))) :: [])
+   | XDictSet -> flat_map (er t0 a) args
+   | XDictHas -> flat_map (er t0 a) args
+   | XDictLen -> flat_map (er t0 a) args
    | XOpaque (_, _, rs0, _) -> app (flat_map (er t0 a) args) rs0
    | _ -> (XB 0) :: [])
 | _ -> []
@@ -38108,6 +38694,12 @@ let rec sens fS k = function
       | a :: l -> (match l with
                    | [] -> sens fS k a
                    | _ :: _ -> false))
+   | XAnyGet _ ->
+     (match args with
+      | [] -> false
+      | a :: l -> (match l with
+                   | [] -> sens fS k a
+                   | _ :: _ -> false))
    | _ -> false)
 | _ -> false
 
@@ -38166,6 +38758,28 @@ let rec eok fS b k = function
      (&&) (forallb (fun a -> negb (sens fS k a)) args)
        (forallb (eok fS b k) args)
    | XTupleGet _ -> forallb (eok fS b k) args
+   | XIsKind _ -> forallb (eok fS b k) args
+   | XAnyGet _ -> forallb (eok fS b k) args
+   | XDictNew (_, _) ->
+     (&&) (forallb (fun a -> negb (sens fS k a)) args)
+       (forallb (eok fS b k) args)
+   | XDictGet -> forallb (eok fS b k) args
+   | XDictSet ->
+     (&&) (forallb (eok fS b k) args)
+       (match args with
+        | [] -> false
+        | _ :: l ->
+          (match l with
+           | [] -> false
+           | k0 :: l0 ->
+             (match l0 with
+              | [] -> false
+              | v :: l1 ->
+                (match l1 with
+                 | [] -> (&&) (negb (sens fS k k0)) (negb (sens fS k v))
+                 | _ :: _ -> false))))
+   | XDictHas -> forallb (eok fS b k) args
+   | XDictLen -> forallb (eok fS b k) args
    | XOpaque (_, _, _, bs) ->
      (&&) (pass_bs fS k bs 0 args) (forallb (eok fS b k) args)
    | _ -> false)
@@ -38261,6 +38875,7 @@ type pty =
 | POpt of int
 | PList0 of pty
 | PTuple0 of pty list
+| PFixed of ty
 
 (** val of_ty : ty -> pty **)
 
@@ -38274,6 +38889,7 @@ let rec of_ty = function
 | TOptional c -> POpt c
 | TList a -> PList0 (of_ty a)
 | TTuple ts -> PTuple0 (map of_ty ts)
+| x -> PFixed x
 
 (** val to_ty : pty -> ty option **)
 
@@ -38299,6 +38915,7 @@ let rec to_ty = function
            | None -> None)
         | None -> None)
      in go ps)
+| PFixed t0 -> Some t0
 
 (** val default_ty : pty -> ty **)
 
@@ -38311,6 +38928,7 @@ let rec default_ty = function
 | POpt c -> TOptional c
 | PList0 a -> TList (default_ty a)
 | PTuple0 ps -> TTuple (map default_ty ps)
+| PFixed t0 -> t0
 | _ -> TInt
 
 (** val pty_eqb : pty -> pty -> bool **)
@@ -38358,6 +38976,9 @@ let rec pty_eqb a b =
             | y :: ys' -> (&&) (pty_eqb x y) (go xs' ys'))
        in go xs ys
      | _ -> false)
+  | PFixed a' -> (match b with
+                  | PFixed b' -> ty_eqb a' b'
+                  | _ -> false)
 
 (** val ptys_eqb : pty list -> pty list -> bool **)
 
@@ -38402,26 +39023,127 @@ let rec punify a b =
      | PAny0 -> Some a
      | _ -> if pty_eqb a b then Some a else None)
 
+(** val scalar_ty : pty -> ty option **)
+
+let scalar_ty p = match p with
+| PAny0 -> None
+| PNone -> None
+| PClass _ -> None
+| POpt _ -> None
+| PFixed t0 -> (match t0 with
+                | TUnion _ -> None
+                | TAny -> None
+                | _ -> to_ty p)
+| _ -> to_ty p
+
+(** val union_has : ty list -> pty -> pty option **)
+
+let union_has ts p =
+  match to_ty p with
+  | Some t0 ->
+    if existsb (ty_eqb t0) ts then Some (PFixed (TUnion ts)) else None
+  | None -> None
+
 (** val pjoin : pty -> pty -> pty option **)
 
 let pjoin a b =
   match a with
   | PNone ->
     (match b with
+     | PNone ->
+       (match scalar_ty a with
+        | Some t0 -> Some (PFixed (TUnion (t0 :: (TNone :: []))))
+        | None -> punify a b)
      | PClass c -> Some (POpt c)
      | POpt c -> Some (POpt c)
-     | _ -> punify a b)
+     | PFixed t0 ->
+       (match t0 with
+        | TUnion ts -> (match a with
+                        | PAny0 -> Some b
+                        | _ -> union_has ts a)
+        | _ ->
+          (match scalar_ty b with
+           | Some t1 -> Some (PFixed (TUnion (t1 :: (TNone :: []))))
+           | None -> punify a b))
+     | _ ->
+       (match scalar_ty b with
+        | Some t0 -> Some (PFixed (TUnion (t0 :: (TNone :: []))))
+        | None -> punify a b))
   | PClass c ->
     (match b with
      | PNone -> Some (POpt c)
      | POpt d -> if (=) c d then Some (POpt d) else None
+     | PFixed t0 ->
+       (match t0 with
+        | TUnion ts -> (match a with
+                        | PAny0 -> Some b
+                        | _ -> union_has ts a)
+        | _ -> punify a b)
      | _ -> punify a b)
   | POpt d ->
     (match b with
      | PNone -> Some (POpt d)
      | PClass c -> if (=) c d then Some (POpt d) else None
+     | PFixed t0 ->
+       (match t0 with
+        | TUnion ts -> (match a with
+                        | PAny0 -> Some b
+                        | _ -> union_has ts a)
+        | _ -> punify a b)
      | _ -> punify a b)
-  | _ -> punify a b
+  | PFixed t0 ->
+    (match t0 with
+     | TList _ ->
+       (match b with
+        | PNone ->
+          (match scalar_ty a with
+           | Some t1 -> Some (PFixed (TUnion (t1 :: (TNone :: []))))
+           | None -> punify a b)
+        | PFixed t1 ->
+          (match t1 with
+           | TUnion ts -> (match a with
+                           | PAny0 -> Some b
+                           | _ -> union_has ts a)
+           | _ -> punify a b)
+        | _ -> punify a b)
+     | TUnion ts ->
+       (match b with
+        | PFixed t1 ->
+          (match t1 with
+           | TUnion ts0 ->
+             if ty_eqb (TUnion ts) (TUnion ts0) then Some a else None
+           | _ -> (match b with
+                   | PAny0 -> Some a
+                   | _ -> union_has ts b))
+        | _ -> (match b with
+                | PAny0 -> Some a
+                | _ -> union_has ts b))
+     | _ ->
+       (match b with
+        | PNone ->
+          (match scalar_ty a with
+           | Some t1 -> Some (PFixed (TUnion (t1 :: (TNone :: []))))
+           | None -> punify a b)
+        | PFixed t1 ->
+          (match t1 with
+           | TUnion ts -> (match a with
+                           | PAny0 -> Some b
+                           | _ -> union_has ts a)
+           | _ -> punify a b)
+        | _ -> punify a b))
+  | _ ->
+    (match b with
+     | PNone ->
+       (match scalar_ty a with
+        | Some t0 -> Some (PFixed (TUnion (t0 :: (TNone :: []))))
+        | None -> punify a b)
+     | PFixed t0 ->
+       (match t0 with
+        | TUnion ts -> (match a with
+                        | PAny0 -> Some b
+                        | _ -> union_has ts a)
+        | _ -> punify a b)
+     | _ -> punify a b)
 
 (** val set_nth0 : 'a1 list -> int -> 'a1 -> 'a1 list **)
 
@@ -38464,14 +39186,14 @@ let constrain_elem free g x t0 =
   else g
 
 (** val iexpr :
-    cls list -> sig0 list -> pty list -> fact list -> expr -> pty option **)
+    cls list -> pty list -> pty list -> fact list -> expr -> pty option **)
 
-let rec iexpr cl sg g n0 e =
+let rec iexpr cl rets g n0 e =
   let elems =
     let rec elems = function
     | [] -> Some PAny0
     | e' :: es' ->
-      (match iexpr cl sg g n0 e' with
+      (match iexpr cl rets g n0 e' with
        | Some a -> (match elems es' with
                     | Some b -> pjoin a b
                     | None -> None)
@@ -38486,30 +39208,42 @@ let rec iexpr cl sg g n0 e =
       | Some p0 ->
         (match p0 with
          | POpt c ->
-           if fmem (FIsNot (x, KNone)) n0
+           if fmem (FIsNot (x, VKNone)) n0
            then Some (PClass c)
            else Some (POpt c)
+         | PFixed t0 ->
+           (match t0 with
+            | TUnion ts ->
+              (match filter (compat n0 x) ts with
+               | [] -> Some (PFixed (TUnion ts))
+               | t1 :: l ->
+                 (match l with
+                  | [] -> Some (of_ty t1)
+                  | _ :: _ -> Some (PFixed (TUnion ts))))
+            | x0 -> Some (PFixed x0))
          | x0 -> Some x0)
       | None -> None)
    | Arith (_, _, _) -> Some PInt
    | Neg _ -> Some PInt
    | IfExp (c, a, b) ->
-     (match iexpr cl sg g (app (narrow true c) n0) a with
+     (match iexpr cl rets g (app (narrow true c) n0) a with
       | Some ta ->
-        (match iexpr cl sg g (app (narrow false c) n0) b with
+        (match iexpr cl rets g (app (narrow false c) n0) b with
          | Some tb -> pjoin ta tb
          | None -> None)
       | None -> None)
    | Call (f0, _) ->
      (match f0 with
       | Func f ->
-        (match nth_error sg f with
-         | Some s -> let (_, r) = s in Some (of_ty r)
+        (match nth_error rets f with
+         | Some p -> (match p with
+                      | PAny0 -> None
+                      | x -> Some x)
          | None -> None)
       | Ctor (c, _) -> Some (PClass c))
    | Field (_, c, i) -> option_map of_ty (field_ty cl c i)
    | NotNone a ->
-     (match iexpr cl sg g n0 a with
+     (match iexpr cl rets g n0 a with
       | Some p ->
         (match p with
          | PClass c -> Some (PClass c)
@@ -38522,7 +39256,7 @@ let rec iexpr cl sg g n0 e =
    | Format _ -> Some PStr
    | ListLit (_, es) -> option_map (fun x -> PList0 x) (elems es)
    | Index (a, _) ->
-     (match iexpr cl sg g n0 a with
+     (match iexpr cl rets g n0 a with
       | Some p -> (match p with
                    | PList0 t0 -> Some t0
                    | _ -> None)
@@ -38539,7 +39273,7 @@ let rec iexpr cl sg g n0 e =
           (let rec items = function
            | [] -> Some []
            | e' :: es' ->
-             (match iexpr cl sg g n0 e' with
+             (match iexpr cl rets g n0 e' with
               | Some a ->
                 (match items es' with
                  | Some b -> Some (a :: b)
@@ -38552,13 +39286,62 @@ let rec iexpr cl sg g n0 e =
          | a :: l ->
            (match l with
             | [] ->
-              (match iexpr cl sg g n0 a with
+              (match iexpr cl rets g n0 a with
                | Some p ->
                  (match p with
                   | PTuple0 ps -> nth_error ps i
                   | _ -> None)
                | None -> None)
             | _ :: _ -> None))
+      | XIsKind _ ->
+        (match args with
+         | [] -> None
+         | a :: l ->
+           (match l with
+            | [] ->
+              (match iexpr cl rets g n0 a with
+               | Some _ -> Some PBool
+               | None -> None)
+            | _ :: _ -> None))
+      | XAnyGet k ->
+        (match args with
+         | [] -> None
+         | a :: l ->
+           (match l with
+            | [] ->
+              (match iexpr cl rets g n0 a with
+               | Some p ->
+                 (match p with
+                  | PFixed t0 ->
+                    (match t0 with
+                     | TAny -> option_map of_ty (kind_ty k)
+                     | _ -> None)
+                  | _ -> None)
+               | None -> None)
+            | _ :: _ -> None))
+      | XDictNew (kt, vt) -> Some (PFixed (TDict (kt, vt)))
+      | XDictGet ->
+        (match args with
+         | [] -> None
+         | d :: l ->
+           (match l with
+            | [] -> None
+            | _ :: l0 ->
+              (match l0 with
+               | [] ->
+                 (match iexpr cl rets g n0 d with
+                  | Some p ->
+                    (match p with
+                     | PFixed t0 ->
+                       (match t0 with
+                        | TDict (_, vt) -> Some (of_ty vt)
+                        | _ -> None)
+                     | _ -> None)
+                  | None -> None)
+               | _ :: _ -> None)))
+      | XDictSet -> Some PNone
+      | XDictHas -> Some PBool
+      | XDictLen -> Some PInt
       | XOpaque (t0, _, _, _) -> Some (of_ty t0)
       | _ -> None)
    | _ -> Some PBool)
@@ -38567,7 +39350,7 @@ let rec iexpr cl sg g n0 e =
 
 let passign_narrow x t0 n0 =
   app (match t0 with
-       | PClass _ -> (FIsNot (x, KNone)) :: []
+       | PClass _ -> (FIsNot (x, VKNone)) :: []
        | _ -> [])
     (forget x n0)
 
@@ -38581,15 +39364,15 @@ let pelem g x =
   | None -> PAny0
 
 (** val istmt :
-    cls list -> sig0 list -> bool list -> pty list -> fact list -> stmt -> pty
+    cls list -> pty list -> bool list -> pty list -> fact list -> stmt -> pty
     list * (fact list * bool) **)
 
-let rec istmt cl sg free g n0 s =
+let rec istmt cl rets free g n0 s =
   let go =
     let rec go g0 n1 = function
     | [] -> (g0, (n1, false))
     | x :: l' ->
-      let (g1, p) = istmt cl sg free g0 n1 x in
+      let (g1, p) = istmt cl rets free g0 n1 x in
       let (n2, a1) = p in
       let (g2, p0) = go g1 n2 l' in
       let (n3, a2) = p0 in (g2, (n3, ((||) a1 a2)))
@@ -38606,7 +39389,7 @@ let rec istmt cl sg free g n0 s =
   in
   (match s with
    | Assign (x, e) ->
-     (match iexpr cl sg g n0 e with
+     (match iexpr cl rets g n0 e with
       | Some t0 ->
         ((constrain free g x t0), ((passign_narrow x t0 n0), false))
       | None -> (g, ((forget x n0), false)))
@@ -38616,7 +39399,7 @@ let rec istmt cl sg free g n0 s =
       | Append (l, e) ->
         (match l with
          | Local x ->
-           (match iexpr cl sg g n0 e with
+           (match iexpr cl rets g n0 e with
             | Some t0 -> ((constrain_elem free g x t0), (n0, false))
             | None -> (g, (n0, false)))
          | _ -> (g, (n0, false)))
@@ -38635,7 +39418,7 @@ let rec istmt cl sg free g n0 s =
    | SetIndex (l, _, e) ->
      (match l with
       | Local x ->
-        (match iexpr cl sg g n0 e with
+        (match iexpr cl rets g n0 e with
          | Some t0 -> ((constrain_elem free g x t0), (n0, false))
          | None -> (g, (n0, false)))
       | _ -> (g, (n0, false)))
@@ -38661,27 +39444,27 @@ let rec istmt cl sg free g n0 s =
    | _ -> (g, (n0, true)))
 
 (** val istmts :
-    cls list -> sig0 list -> bool list -> pty list -> fact list -> stmt list
-    -> pty list * (fact list * bool) **)
+    cls list -> pty list -> bool list -> pty list -> fact list -> stmt list ->
+    pty list * (fact list * bool) **)
 
-let rec istmts cl sg free g n0 = function
+let rec istmts cl rets free g n0 = function
 | [] -> (g, (n0, false))
 | x :: l' ->
-  let (g1, p) = istmt cl sg free g n0 x in
+  let (g1, p) = istmt cl rets free g n0 x in
   let (n1, a1) = p in
-  let (g2, p0) = istmts cl sg free g1 n1 l' in
+  let (g2, p0) = istmts cl rets free g1 n1 l' in
   let (n2, a2) = p0 in (g2, (n2, ((||) a1 a2)))
 
 (** val iterate :
-    cls list -> sig0 list -> bool list -> int -> stmt list -> pty list -> pty
+    cls list -> pty list -> bool list -> int -> stmt list -> pty list -> pty
     list option **)
 
-let rec iterate cl sg free fuel body g =
+let rec iterate cl rets free fuel body g =
   (fun fO fS n -> if n=0 then fO () else fS (n-1))
     (fun _ -> None)
     (fun k ->
-    let g' = fst (istmts cl sg free g [] body) in
-    if ptys_eqb g g' then Some g else iterate cl sg free k body g')
+    let g' = fst (istmts cl rets free g [] body) in
+    if ptys_eqb g g' then Some g else iterate cl rets free k body g')
     fuel
 
 (** val elabs :
@@ -38702,7 +39485,8 @@ let elem_of = function
 (** val lit_default : cls list -> sig0 list -> ty list -> expr list -> ty **)
 
 let lit_default cl sg locals es =
-  match iexpr cl sg (map of_ty locals) [] (ListLit (TNone, es)) with
+  match iexpr cl (map (fun s -> of_ty (snd s)) sg) (map of_ty locals) []
+          (ListLit (TNone, es)) with
   | Some p -> (match p with
                | PList0 a -> default_ty a
                | _ -> TInt)
@@ -38773,6 +39557,12 @@ let rec elab cl sg locals ex e = match e with
           | None -> [])
          args))
    | XTupleGet i -> X ((XTupleGet i), (elabs (elab cl sg locals) [] args))
+   | XDictNew (kt, vt) ->
+     X ((XDictNew (kt, vt)),
+       (elabs (elab cl sg locals)
+         (map (fun x -> Some x) (alt kt vt (length args))) args))
+   | XDictGet -> X (XDictGet, (elabs (elab cl sg locals) [] args))
+   | XDictSet -> X (XDictSet, (elabs (elab cl sg locals) [] args))
    | XOpaque (t0, ts, rs0, bs) ->
      X ((XOpaque (t0, ts, rs0, bs)),
        (elabs (elab cl sg locals) (map (fun x -> Some x) ts) args))
@@ -38854,7 +39644,7 @@ let infer_func cl sg ef =
         (length ef.eextra))
       (Stdlib.Int.succ (Stdlib.Int.succ 0))
   in
-  (match iterate cl sg free fuel ef.ebody g0 with
+  (match iterate cl (map (fun s -> of_ty (snd s)) sg) free fuel ef.ebody g0 with
    | Some g ->
      (match complete ef.eextra (skipn (length ef.eparams) g) with
       | Some extra ->
@@ -38870,3 +39660,338 @@ let infer_check_func cl sg ef =
   match infer_func cl sg ef with
   | Some f -> if check_func cl sg f then Some f else None
   | None -> None
+
+type pfunc = { pparams : ty option list; pextra : ty option list;
+               pret : ty option; pbody : stmt list }
+
+type event =
+| ECall of int * pty option list
+| ERet of pty option
+
+(** val ecalls :
+    cls list -> pty list -> pty list -> fact list -> expr -> event list **)
+
+let rec ecalls cl rets g n0 e =
+  let all =
+    let rec all = function
+    | [] -> []
+    | e' :: es' -> app (ecalls cl rets g n0 e') (all es')
+    in all
+  in
+  (match e with
+   | Arith (_, a, b) -> app (ecalls cl rets g n0 a) (ecalls cl rets g n0 b)
+   | Neg a -> ecalls cl rets g n0 a
+   | Not a -> ecalls cl rets g n0 a
+   | Compare (_, a, b) -> app (ecalls cl rets g n0 a) (ecalls cl rets g n0 b)
+   | And (a, b) -> app (ecalls cl rets g n0 a) (ecalls cl rets g n0 b)
+   | Or (a, b) -> app (ecalls cl rets g n0 a) (ecalls cl rets g n0 b)
+   | IfExp (c, a, b) ->
+     app (ecalls cl rets g n0 c)
+       (app (ecalls cl rets g (app (narrow true c) n0) a)
+         (ecalls cl rets g (app (narrow false c) n0) b))
+   | Call (f0, args) ->
+     (match f0 with
+      | Func f -> (ECall (f, (map (iexpr cl rets g n0) args))) :: (all args)
+      | Ctor (_, _) -> all args)
+   | Field (a, _, _) -> ecalls cl rets g n0 a
+   | IsNone (a, _) -> ecalls cl rets g n0 a
+   | NotNone a -> ecalls cl rets g n0 a
+   | Concat (a, b) -> app (ecalls cl rets g n0 a) (ecalls cl rets g n0 b)
+   | StrCompare (_, a, b) ->
+     app (ecalls cl rets g n0 a) (ecalls cl rets g n0 b)
+   | Len a -> ecalls cl rets g n0 a
+   | Format args -> all args
+   | ListLit (_, args) -> all args
+   | Index (a, b) -> app (ecalls cl rets g n0 a) (ecalls cl rets g n0 b)
+   | Append (a, b) -> app (ecalls cl rets g n0 a) (ecalls cl rets g n0 b)
+   | X (_, args) -> all args
+   | _ -> [])
+
+(** val cstmt :
+    cls list -> pty list -> pty list -> fact list -> stmt -> event
+    list * (fact list * bool) **)
+
+let rec cstmt cl rets g n0 s =
+  let go =
+    let rec go n1 = function
+    | [] -> ([], (n1, false))
+    | x :: l' ->
+      let (e1, p) = cstmt cl rets g n1 x in
+      let (n2, a1) = p in
+      let (e2, p0) = go n2 l' in
+      let (n3, a2) = p0 in ((app e1 e2), (n3, ((||) a1 a2)))
+    in go
+  in
+  let goh =
+    let rec goh = function
+    | [] -> ([], [])
+    | p :: l' ->
+      let (_, b) = p in
+      let (e1, r) = go [] b in
+      let (e2, rs0) = goh l' in ((app e1 e2), (r :: rs0))
+    in goh
+  in
+  (match s with
+   | Assign (x, e) ->
+     ((ecalls cl rets g n0 e),
+       ((match iexpr cl rets g n0 e with
+         | Some t0 -> passign_narrow x t0 n0
+         | None -> forget x n0),
+       false))
+   | SetField (o, _, _, e) ->
+     ((app (ecalls cl rets g n0 o) (ecalls cl rets g n0 e)), (n0, false))
+   | ExprStmt e -> ((ecalls cl rets g n0 e), (n0, false))
+   | If (c, s1, s2) ->
+     let (e1, p) = go (app (narrow true c) n0) s1 in
+     let (n1, a1) = p in
+     let (e2, p0) = go (app (narrow false c) n0) s2 in
+     let (n2, a2) = p0 in
+     ((app (ecalls cl rets g n0 c) (app e1 e2)), ((join_narrow n1 a1 n2 a2),
+     ((&&) a1 a2)))
+   | While (c, body) ->
+     let inv = loop_inv n0 body in
+     ((app (ecalls cl rets g inv c) (fst (go (app (narrow true c) inv) body))),
+     (inv, false))
+   | ForRange (x, a, b, _, body) ->
+     let inv = range_inv n0 x body in
+     ((app (ecalls cl rets g n0 a)
+        (app (ecalls cl rets g n0 b) (fst (go inv body)))),
+     (inv, false))
+   | SetIndex (l, i, e) ->
+     ((app (ecalls cl rets g n0 e)
+        (app (ecalls cl rets g n0 l) (ecalls cl rets g n0 i))),
+       (n0, false))
+   | ListLoop (x, _, k, body) ->
+     let inv = list_inv n0 x k body in ((fst (go inv body)), (inv, false))
+   | SetGlobal (_, e) -> ((ecalls cl rets g n0 e), (n0, false))
+   | Print args -> ((flat_map (ecalls cl rets g n0) args), (n0, false))
+   | Return e0 ->
+     (match e0 with
+      | Some e ->
+        ((app (ecalls cl rets g n0 e) ((ERet (iexpr cl rets g n0 e)) :: [])),
+          (n0, true))
+      | None -> (((ERet (Some PNone)) :: []), (n0, true)))
+   | Try (body, hs, orelse, fin) ->
+     let (e1, p) = go n0 body in
+     let (nb, ab) = p in
+     let (e2, rs0) = goh hs in
+     let (e3, p0) = go nb orelse in
+     let (no, ao) = p0 in
+     let nj = join_all ((no, ao) :: rs0) in
+     let (e4, p1) = go nj fin in
+     let (nf, af) = p1 in
+     ((app e1 (app e2 (app e3 e4))), (nf,
+     ((||) af ((&&) ((||) ab ao) (forallb snd rs0)))))
+   | Pass -> ([], (n0, false))
+   | _ -> ([], (n0, true)))
+
+(** val cstmts :
+    cls list -> pty list -> pty list -> fact list -> stmt list -> event
+    list * (fact list * bool) **)
+
+let rec cstmts cl rets g n0 = function
+| [] -> ([], (n0, false))
+| x :: l' ->
+  let (e1, p) = cstmt cl rets g n0 x in
+  let (n1, a1) = p in
+  let (e2, p0) = cstmts cl rets g n1 l' in
+  let (n2, a2) = p0 in ((app e1 e2), (n2, ((||) a1 a2)))
+
+(** val is_ret : event -> bool **)
+
+let is_ret = function
+| ECall (_, _) -> false
+| ERet _ -> true
+
+(** val cbody :
+    cls list -> pty list -> pty list -> stmt list -> event list **)
+
+let cbody cl rets g body =
+  let (es, p) = cstmts cl rets g [] body in
+  let (_, a) = p in
+  if (||) a (existsb is_ret es)
+  then es
+  else app es ((ERet (Some PNone)) :: [])
+
+(** val opt_pty : ty option -> pty **)
+
+let opt_pty = function
+| Some t0 -> of_ty t0
+| None -> PAny0
+
+(** val is_hole : ty option -> bool **)
+
+let is_hole = function
+| Some _ -> false
+| None -> true
+
+(** val pconstrain : bool -> pty -> pty option -> pty **)
+
+let pconstrain free p o =
+  if free
+  then (match o with
+        | Some t0 -> (match pjoin p t0 with
+                      | Some p' -> p'
+                      | None -> p)
+        | None -> p)
+  else p
+
+(** val add_args :
+    ty option list -> pty list -> pty option list -> pty list **)
+
+let rec add_args os ps args =
+  match os with
+  | [] -> ps
+  | o :: os' ->
+    (match ps with
+     | [] -> ps
+     | p :: ps' ->
+       (pconstrain (is_hole o) p (hd None args)) :: (add_args os' ps'
+                                                      (tl args)))
+
+(** val map2 : ('a1 -> 'a2 -> 'a3) -> 'a1 list -> 'a2 list -> 'a3 list **)
+
+let rec map2 f l1 l2 =
+  match l1 with
+  | [] -> []
+  | a :: l1' ->
+    (match l2 with
+     | [] -> []
+     | b :: l2' -> (f a b) :: (map2 f l1' l2'))
+
+type sig_state = (pty list * pty) list
+
+(** val fn_events :
+    cls list -> sig_state -> pfunc -> pty list -> event list **)
+
+let fn_events cl st pf ps =
+  let rets = map snd st in
+  let free = app (map (fun _ -> false) pf.pparams) (map is_hole pf.pextra) in
+  let g0 = app ps (map opt_pty pf.pextra) in
+  (match iterate cl rets free
+           (add
+             (mul (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ 0)))
+               (length pf.pextra))
+             (Stdlib.Int.succ (Stdlib.Int.succ 0)))
+           pf.pbody g0 with
+   | Some g -> cbody cl rets g pf.pbody
+   | None -> [])
+
+(** val fold_calls :
+    int -> ty option list -> pty list -> event list -> pty list **)
+
+let rec fold_calls i os ps = function
+| [] -> ps
+| e :: evs' ->
+  (match e with
+   | ECall (f, args) ->
+     fold_calls i os (if (=) f i then add_args os ps args else ps) evs'
+   | ERet _ -> fold_calls i os ps evs')
+
+(** val fold_rets : bool -> pty -> event list -> pty **)
+
+let rec fold_rets free r = function
+| [] -> r
+| e :: evs' ->
+  (match e with
+   | ECall (_, _) -> fold_rets free r evs'
+   | ERet t0 -> fold_rets free (pconstrain free r t0) evs')
+
+(** val index_from : int -> 'a1 list -> (int * 'a1) list **)
+
+let rec index_from i = function
+| [] -> []
+| x :: l' -> (i, x) :: (index_from (Stdlib.Int.succ i) l')
+
+(** val round :
+    cls list -> event list -> pfunc list -> sig_state -> sig_state **)
+
+let round cl given pfs st =
+  let evss = map2 (fun pf s -> fn_events cl st pf (fst s)) pfs st in
+  let calls = app given (concat evss) in
+  map2 (fun ipf es ->
+    let (i, pf) = ipf in
+    let (s, evs) = es in
+    ((fold_calls i pf.pparams (fst s) calls),
+    (fold_rets (is_hole pf.pret) (snd s) evs))) (index_from 0 pfs)
+    (combine st evss)
+
+(** val state_eqb : sig_state -> sig_state -> bool **)
+
+let state_eqb a b =
+  (&&) ((=) (length a) (length b))
+    (forallb (fun xy ->
+      (&&) (ptys_eqb (fst (fst xy)) (fst (snd xy)))
+        (pty_eqb (snd (fst xy)) (snd (snd xy))))
+      (combine a b))
+
+(** val sig_iterate :
+    cls list -> event list -> pfunc list -> int -> sig_state -> sig_state **)
+
+let rec sig_iterate cl given pfs fuel st =
+  (fun fO fS n -> if n=0 then fO () else fS (n-1))
+    (fun _ -> st)
+    (fun k ->
+    let st' = round cl given pfs st in
+    if state_eqb st st' then st else sig_iterate cl given pfs k st')
+    fuel
+
+(** val fill_params : int -> ty option list -> pty list -> ty list **)
+
+let rec fill_params j os ps =
+  match os with
+  | [] -> []
+  | o :: os' ->
+    (match o with
+     | Some t0 -> t0 :: (fill_params (Stdlib.Int.succ j) os' (tl ps))
+     | None ->
+       (match hd PAny0 ps with
+        | PAny0 -> TParam j
+        | x -> default_ty x) :: (fill_params (Stdlib.Int.succ j) os' (tl ps)))
+
+(** val fill_ret : ty option -> pty -> ty **)
+
+let fill_ret o r =
+  match o with
+  | Some t0 -> t0
+  | None -> (match r with
+             | PAny0 -> TNone
+             | _ -> default_ty r)
+
+(** val holes_count : pfunc list -> int **)
+
+let holes_count pfs =
+  fold_right (fun pf k ->
+    add
+      (add (length (filter is_hole pf.pparams))
+        (if is_hole pf.pret then Stdlib.Int.succ 0 else 0))
+      k)
+    0 pfs
+
+(** val call_sigs : cls list -> event list -> pfunc list -> sig0 list **)
+
+let call_sigs cl given pfs =
+  let st0 = map (fun pf -> ((map opt_pty pf.pparams), (opt_pty pf.pret))) pfs
+  in
+  let st =
+    sig_iterate cl given pfs
+      (add
+        (mul (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ 0)))
+          (holes_count pfs))
+        (Stdlib.Int.succ (Stdlib.Int.succ 0)))
+      st0
+  in
+  map2 (fun pf s -> ((fill_params 0 pf.pparams (fst s)),
+    (fill_ret pf.pret (snd s)))) pfs st
+
+(** val ef_of : pfunc -> sig0 -> efunc **)
+
+let ef_of pf s =
+  { eparams = (fst s); eextra = pf.pextra; eret = (snd s); ebody = pf.pbody }
+
+(** val infer_program :
+    cls list -> event list -> pfunc list -> func option list **)
+
+let infer_program cl given pfs =
+  let sg = call_sigs cl given pfs in
+  map2 (fun pf s -> infer_check_func cl sg (ef_of pf s)) pfs sg

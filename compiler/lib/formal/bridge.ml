@@ -108,17 +108,61 @@ let unit_index env u = index_of same_unit u env.funcs
 let cls_index env (c : cls) =
   match index_of ( == ) c env.classes with Some i -> i | None -> outside "the class %s" c.cname
 
+(* Type parameters, and Protocols, by name: one number each, and the type it stands for *)
+let tvar_names : (string, int * ty) Hashtbl.t = Hashtbl.create 8
+
+let tvar_index n (t : ty) =
+  match Hashtbl.find_opt tvar_names n with
+  | Some (i, _) -> i
+  | None ->
+    let i = Hashtbl.length tvar_names in
+    Hashtbl.add tvar_names n (i, t);
+    i
+
+(* The bounded or constrained type parameters of the unit being sliced (def f[N: int], or its
+   class's): used as their bound, so not abstract *)
+let bounded : string list ref = ref []
+
+let tvar_ty i = Hashtbl.fold (fun _ (j, t) acc -> if i = j then Some t else acc) tvar_names None
+
+(* A Protocol, or the wrapper the compiler makes for one (P_of[T]): its values are of any class
+   that conforms *)
+let protocol_class (c : cls) =
+  match c.ckind with
+  | CKProtocol -> Some c
+  | CKErased p -> Some p
+  | CKPlain | CKNamedTuple | CKTypedDict _ -> None
+
+(* The kinds of a union member's values (Typing.tkinds): a union is taken when a run-time test
+   tells its members apart, as the compiler's tag does. *)
+let member_kinds (t : ty) : F.kind list =
+  match[@warning "-4"] t with
+  | TInt -> [ F.VKInt ]
+  | TBool -> [ F.VKBool ]
+  | TNone -> [ F.VKNone ]
+  | TStr -> [ F.VKStr ]
+  | TFloat -> [ F.VKFloat ]
+  | TTuple _ -> [ F.VKTuple ]
+  | TClass _ | TList _ -> [ F.VKRef ]
+  | TOptional (TClass _) -> [ F.VKNone; F.VKRef ]
+  | t -> outside "a union member of type %s" (ty_name t)
+
 let rec ty env (t : ty) : F.ty =
   match t with
   | TInt -> F.TInt
   | TBool -> F.TBool
   | TNone -> F.TNone
   | TStr -> F.TStr
+  | TClass c when protocol_class c <> None ->
+    let p = Option.get (protocol_class c) in
+    F.TParam (tvar_index ("Protocol " ^ p.cname) (TClass p))
   | TClass c -> F.TClass (cls_index env c)
   | TOptional (TClass c) -> F.TOptional (cls_index env c)
   | TFloat -> F.TFloat
   | TList t -> F.TList (ty env t)
-  | TDict _ -> outside "a dict type"
+  (* a dict of int or str keys: equal as CPython's are, without __eq__ or __hash__ *)
+  | TDict (((TInt | TStr) as k), v) -> F.TDict (ty env k, ty env v)
+  | TDict _ -> outside "a dict whose keys are not ints or strs"
   | TTuple ts -> F.TTuple (List.map (ty env) ts)
   | TTupleOf _ -> outside "a tuple[T, ...] type"
   | ( TBytes
@@ -137,11 +181,25 @@ let rec ty env (t : ty) : F.ty =
     | TEnum _
     | TFixed _
     | TFunc _
-    | TVar _
-    | TUnion _
-    | TAny
     | TType _
     | TLiteral _ ) as t -> outside "the type %s" (ty_name t)
+  | TAny -> F.TAny
+  (* a type parameter (a generic function's, or a Protocol parameter's): any value, used only as
+     itself; a call of the function stays an opaque part *)
+  | TVar n -> (
+    (* a Protocol parameter's (def f(s: Shape) is a template of Shape_s): the Protocol's *)
+    match Hashtbl.find_opt protocol_tvars n with
+    | Some p -> F.TParam (tvar_index ("Protocol " ^ p.cname) (TClass p))
+    | None ->
+      if List.mem n !bounded then outside "a bounded or constrained type parameter";
+      F.TParam (tvar_index n t))
+  | TUnion ts ->
+    let ks = List.concat_map member_kinds ts in
+    if List.length (List.sort_uniq compare ks) <> List.length ks then
+      outside "a union whose members a run-time test cannot tell apart";
+    (* isinstance(True, int) holds in Python, the tag test does not: kept out *)
+    if List.mem TInt ts && List.mem TBool ts then outside "a union of int and bool";
+    F.TUnion (List.map (ty env) ts)
 
 let field_index env (c : cls) (f : field) =
   ignore (cls_index env c);
@@ -431,6 +489,18 @@ and expr_in env ls (x : expr) : F.expr =
   | Arith (Add, a, b) when x.ty = TStr && a.ty = TStr && b.ty = TStr -> F.Concat (expr env ls a, expr env ls b)
   | Call (Builtin { bk = Len; _ }, [ a ], _) when a.ty = TStr -> F.Len (expr env ls a)
   | Call (Builtin { bk = Len; _ }, [ ({ ty = TList _; _ } as a) ], _) -> F.Len (expr env ls a)
+  | Call (Builtin { bk = Len; _ }, [ ({ ty = TDict _; _ } as a) ], _) -> F.X (F.XDictLen, [ expr env ls a ])
+  (* a dict display: its keys and values in order, a later key's value replacing an earlier's *)
+  | Call (Builtin { bk = DictLit; _ }, args, order) -> (
+    if not (in_order order) then outside "arguments evaluated out of parameter order";
+    match[@warning "-4"] x.ty with
+    | TDict (k, v) -> F.X (F.XDictNew (ty env k, ty env v), List.map (expr env ls) args)
+    | _ -> outside "a dict display of no dict type")
+  | Index (({ ty = TDict _; _ } as d), k) -> F.X (F.XDictGet, [ expr env ls d; expr env ls k ])
+  (* `k in d` evaluates k first: kept to a dict in a local, whose read does nothing *)
+  | Call (Builtin { bk = Contains neg; _ }, [ ({ ty = TDict _; e = Local _; _ } as d); k ], _) ->
+    let t = F.X (F.XDictHas, [ expr env ls d; expr env ls k ]) in
+    if neg then F.Not t else t
   | ListLit es -> (
     match x.ty with
     | TList t -> F.ListLit (ty env t, List.map (expr env ls) es)
@@ -486,7 +556,9 @@ and expr_in env ls (x : expr) : F.expr =
   | Or l when x.ty = TBool -> chain env ls (fun a b -> F.Or (a, b)) l
   | IfExp (c, a, b) -> F.IfExp (expr env ls c, expr env ls a, expr env ls b)
   | IsNone (a, is_) -> F.IsNone (expr env ls a, is_)
-  | NotNone (a, _) -> F.NotNone (expr env ls a)
+  | NotNone (a, Passed) -> F.NotNone (expr env ls a)
+  (* None read for an attribute raises AttributeError, not the TypeError NotNone raises *)
+  | NotNone (_, (Attr _ | AttrStore _)) -> outside "a narrowed field read for an attribute"
   (* a condition that is not a bool: an int is true unless 0; an object (a plain dataclass,
      without __bool__ or __len__) is true unless None *)
   | Truth a when a.ty = TInt -> F.Compare (F.NotEq, expr env ls a, F.Int Big_int_Z.zero_big_int)
@@ -498,9 +570,43 @@ and expr_in env ls (x : expr) : F.expr =
     let k = int_of_string (String.sub fn 9 (String.length fn - 10)) in
     if k < 0 || k >= List.length ts then outside "a tuple index out of range";
     F.X (F.XTupleGet k, [ expr env ls a ])
+  (* Any: a value boxed as it is; a test of its kind; a read as a type, which tests it again *)
+  | Call (Builtin { bk = AnyBox; _ }, [ a ], _) -> expr env ls a
+  | Call (Builtin { bk = AnyIs t; _ }, [ ({ e = Local _; _ } as a) ], _) -> (
+    let test k = F.X (F.XIsKind k, [ expr env ls a ]) in
+    match[@warning "-4"] t with
+    (* isinstance(True, int) holds: an int test takes a bool too *)
+    | TInt -> F.Or (test F.VKInt, test F.VKBool)
+    | TBool -> test F.VKBool
+    | TFloat -> test F.VKFloat
+    | TStr -> test F.VKStr
+    | TNone -> test F.VKNone
+    | t -> outside "an isinstance of an Any against %s" (ty_name t))
+  | Call (Builtin { bk = AnyGet t; _ }, [ a ], _) -> (
+    let get k = F.X (F.XAnyGet k, [ expr env ls a ]) in
+    match[@warning "-4"] t with
+    | TInt -> get F.VKInt
+    | TBool -> get F.VKBool
+    | TFloat -> get F.VKFloat
+    | TStr -> get F.VKStr
+    | TNone -> get F.VKNone
+    | t -> outside "an Any read as %s" (ty_name t))
   | Call (Builtin b, _, _) -> outside "a built-in call (%s)" (builtin_name b.bk)
   | Call ((Method _ | GenericMethod _ | Super _), _, _) -> outside "a method call that may be overridden"
   | Float (f, _) -> F.X (F.XFloat f, [])
+  (* a union holds its member's value as it is: a member is a union by subtyping *)
+  | ToUnion (_, a) | WidenUnion a -> ignore (ty env x.ty); expr env ls a
+  (* a member read: the checker takes it from what the tests showed *)
+  | UnionGet (({ e = Local _; _ } as a), _) -> ignore (ty env a.ty); expr env ls a
+  | UnionGet _ -> outside "a member read of a union other than a local's"
+  | IsInstance (a, i) -> (
+    match a.ty with
+    | TUnion ts -> (
+      ignore (ty env a.ty);
+      match member_kinds (List.nth ts i) with
+      | [ k ] -> F.X (F.XIsKind k, [ expr env ls a ])
+      | _ -> outside "an isinstance of a member of two kinds")
+    | _ -> outside "an isinstance of something other than a union")
   | ToFloat _ -> outside "a conversion to float"
   | Index _ -> outside "an index of something other than a list"
   | TupleLit es when (match[@warning "-4"] x.ty with TTuple _ -> true | _ -> false) -> F.X (F.XTuple, List.map (expr env ls) es)
@@ -517,11 +623,7 @@ and expr_in env ls (x : expr) : F.expr =
   | Or _
   | Pack _
   | Widen _
-  | ToUnion _
-  | WidenUnion _
   | UnionCast _
-  | UnionGet _
-  | IsInstance _
   | InstanceOf _
   | NarrowedAs _
   | TypeOf _
@@ -647,7 +749,15 @@ let rec stmt env ls (s : stmt) : F.stmt =
 
 (* `for v in xs`: the list and the next position in two hidden locals, then the loop. *)
 and stmts env ls (s : stmt) : F.stmt list =
+  let dict_set d k v =
+    (* `d[k] = v` evaluates v first, then d and k: v into a new local *)
+    let e = expr env ls v in
+    let tmp = fresh_local ls v.ty in
+    [ F.Assign (tmp, e); F.ExprStmt (F.X (F.XDictSet, [ expr env ls d; expr env ls k; F.Local tmp ])) ]
+  in
   match[@warning "-4"] s.s with
+  | ExprStmt { e = Call (Builtin { bk = DictSet; _ }, [ ({ ty = TDict _; _ } as d); k; v ], _); _ } -> dict_set d k v
+  | SetIndex (({ ty = TDict _; _ } as d), k, v) -> dict_set d k v
   (* `a, b = t` of a tuple: t into a new local, then each item in order (CPython unpacks the
      whole tuple first, but a tuple's items are read without effects) *)
   | Unpack (vs, ({ ty = TTuple ts; _ } as x)) when List.length vs = List.length ts ->
@@ -749,6 +859,10 @@ let rec field_inits (fields : field list) (body : stmt list) =
 let init_site (_ : cls) = -1
 
 let unit_fn env (u : unit_) : F.func =
+  let bounded_of (ps : Syntax.Ast.type_param list) = List.filter_map (fun (p : Syntax.Ast.type_param) -> if p.tbound <> None then Some p.tname else None) ps in
+  bounded := (match u with
+      | UFunc f -> bounded_of f.fast.type_params
+      | UMeth m | UInit m -> bounded_of m.mast.type_params @ bounded_of (generic_of m.mcls).tparams);
   let new_locals init = { tbl = Hashtbl.create 8; tys = []; self = None; init; names = [] } in
   match u with
   | UFunc f ->
@@ -875,7 +989,7 @@ let unit_borrowed u =
   (* a parameter whose values hold no object is taken as kept: no frame object can be one *)
   let rec no_refs (t : ty) = match[@warning "-4"] t with
     | TInt | TBool | TNone | TStr | TFloat -> true
-    | TTuple ts -> List.for_all no_refs ts
+    | TTuple ts | TUnion ts -> List.for_all no_refs ts
     | _ -> false in
   let b (p : param) e = e && not (no_refs p.pty) in
   match u with
@@ -1049,10 +1163,14 @@ let report (p : program) : string list * bool =
    of the slice with the locals its source leaves unannotated as holes (an annotation the
    compiler's inference wrote in is a hole too) and its list literals' element types erased,
    inferred, then compared with the types the compiler gave them. *)
+type culprit = Local_hole | Unseen_param
+
 type inferred =
   | Infer_same of int  (* the same types; how many holes *)
-  | Infer_failed of string list  (* the verified inference finds no typing the checker accepts (not
-                                    in its slice): the locals it fails on, each the only hole *)
+  | Infer_failed of (string * culprit * string) list
+      (* the verified inference finds no typing the checker accepts: what it fails on (a local
+         that fails as the only hole, a parameter no call it sees constrains), with the type the
+         compiler's inference gave it *)
   | Infer_different of string  (* which local or list literal, and both types *)
   | Infer_outside of string
 
@@ -1060,6 +1178,10 @@ let rec ty_text (cs : cls list) (t : F.ty) =
   let cname c = match List.nth_opt cs c with Some (k : cls) -> k.cname | None -> "?" in
   match t with
   | F.TInt -> "int" | F.TBool -> "bool" | F.TNone -> "None" | F.TStr -> "str" | F.TFloat -> "float"
+  | F.TUnion ts -> String.concat " | " (List.map (ty_text cs) ts)
+  | F.TAny -> "Any"
+  | F.TDict (k, v) -> "dict[" ^ ty_text cs k ^ ", " ^ ty_text cs v ^ "]"
+  | F.TParam i -> (match tvar_ty i with Some t -> ty_name t | None -> "?")
   | F.TTuple ts -> "tuple[" ^ String.concat ", " (List.map (ty_text cs) ts) ^ "]"
   | F.TClass c -> cname c | F.TOptional c -> cname c ^ " | None" | F.TList a -> "list[" ^ ty_text cs a ^ "]"
 
@@ -1083,9 +1205,92 @@ let annotated (fd : Syntax.Ast.funcdef) =
 
 let unit_ast = function UFunc f -> f.fast | UMeth m | UInit m -> m.mast
 
+(* The source as inference found it (Infer.last): the function's own definition, before the
+   hints it wrote in *)
+let source_def u =
+  match !Semantic.Infer.last with
+  | None -> None
+  | Some r -> List.find_map (fun (ff : Semantic.Infer.fn_fill) -> if ff.qual = unit_name u then Some ff.fdef else None) r.fns
+
+(* The source's parameters, as the slice's function takes them: an __init__'s without self (the
+   slice's makes the object itself) *)
+let source_params u (fd : Syntax.Ast.funcdef) =
+  let ps = fd.fargs.posonlyargs @ fd.fargs.args in
+  match u with UInit _ -> (match ps with _ :: r -> r | [] -> []) | UFunc _ | UMeth _ -> ps
+
+(* The parameters and return type the source leaves unannotated: holes, as the locals' (a
+   method's self never: it is its class) *)
+let sig_holes u (fn : F.func) : bool list * bool =
+  let none = (List.map (fun _ -> false) fn.fparams, false) in
+  match source_def u with
+  | None -> none
+  | Some fd ->
+    let ps = source_params u fd in
+    if fd.fargs.vararg <> None || fd.fargs.kwonlyargs <> [] || fd.fargs.kwarg <> None || List.length ps <> List.length fn.fparams then none
+    else
+      let self = match u with UMeth _ -> true | UFunc _ | UInit _ -> false in
+      (List.mapi (fun k (x : Syntax.Ast.arg) -> x.annotation = None && not (self && k = 0)) ps,
+       fd.returns = None && (match u with UInit _ -> false | UFunc _ | UMeth _ -> true))
+
+(* Types equal, any two type parameters taken as one (inference numbers its own by position) *)
+let rec same_ty (a : F.ty) (b : F.ty) =
+  match[@warning "-4"] (a, b) with
+  | F.TParam _, F.TParam _ -> true
+  | F.TList a, F.TList b -> same_ty a b
+  | F.TDict (a1, a2), F.TDict (b1, b2) -> same_ty a1 b1 && same_ty a2 b2
+  | F.TTuple xs, F.TTuple ys -> List.length xs = List.length ys && List.for_all2 same_ty xs ys
+  | F.TUnion xs, F.TUnion ys ->
+    List.length xs = List.length ys && List.for_all (fun x -> List.exists (same_ty x) ys) xs && List.for_all (fun y -> List.exists (same_ty y) xs) ys
+  | _ -> a = b
+
+let rec has_param (t : F.ty) =
+  match[@warning "-4"] t with
+  | F.TParam _ -> true
+  | F.TList a -> has_param a
+  | F.TDict (a, b) -> has_param a || has_param b
+  | F.TTuple xs | F.TUnion xs -> List.exists has_param xs
+  | _ -> false
+
+(* The calls the functions outside the slice make of those inside, each argument typed by the
+   compiler (None where the slice has no such type): what inference cannot see, given *)
+let given_calls env all inside : F.event list =
+  List.concat_map (fun u ->
+      if index_of ( == ) u inside <> None then []
+      else
+        List.concat_map (fun x ->
+            fold_expr (fun acc (e : expr) ->
+                let callee = match[@warning "-4"] e.e with
+                  | Call (Func f, args, _) -> Some (UFunc f, args)
+                  | Call (Method m, args, _) -> Some (UMeth m, args)
+                  | Call (Ctor (c, _), args, _) -> Option.map (fun m -> (UInit m, args)) (own_method c "__init__")
+                  | Operator (_, _, m, a, b) -> Some (UMeth m, [ a; b ])
+                  | _ -> None in
+                match callee with
+                | Some (cu, args) -> (
+                  match unit_index env cu with
+                  | Some i -> F.ECall (i, List.map (fun (a : expr) -> try Some (F.of_ty (ty env a.ty)) with Outside _ -> None) args) :: acc
+                  | None -> acc)
+                | None -> acc) [] x)
+          (block_exprs (unit_body u))) all
+
 let inference (p : program) : (unit_ * inferred) list =
   let { all; env; inside; fp } = slice ~opq:1 p in
   let sg = F.sigs fp in
+  let given = given_calls env all inside in
+  (* every function of the slice, its parameters, return type and locals left to inference
+     where the source leaves them *)
+  let infos = List.map2 (fun u (fn : F.func) ->
+      ignore (unit_fn env u);
+      let names = !last_names and written = annotated (unit_ast u) in
+      let np = List.length fn.fparams in
+      let hole k = match List.assoc_opt (np + k) names with Some n -> not (List.mem n written) | None -> false in
+      let pholes, rhole = sig_holes u fn in
+      let pf = { F.pparams = List.map2 (fun h t -> if h then None else Some t) pholes fn.fparams;
+                 pextra = List.mapi (fun k t -> if hole k then None else Some t) fn.fextra;
+                 pret = (if rhole then None else Some fn.fret); pbody = fn.fbody } in
+      (names, np, pholes, rhole, pf)) inside fp.funcs in
+  let pfs = List.map (fun (_, _, _, _, pf) -> pf) infos in
+  let results = F.infer_program fp.classes given pfs and found = F.call_sigs fp.classes given pfs in
   List.map (fun u ->
       match index_of ( == ) u inside with
       | None -> (u, Infer_outside (match unit_fn env u with _ -> "?" | exception Outside why -> why))
@@ -1093,43 +1298,50 @@ let inference (p : program) : (unit_ * inferred) list =
         (* the compiler's own types rejected (--formal's verdict): nothing to compare *)
         (u, Infer_outside "rejected by the verified checker with its opaque parts")
       | Some i ->
-        let fn = List.nth fp.funcs i in
-        ignore (unit_fn env u);
-        let names = !last_names and written = annotated (unit_ast u) in
-        let np = List.length fn.fparams in
-        let hole k = match List.assoc_opt (np + k) names with Some n -> not (List.mem n written) | None -> false in
-        let eextra = List.mapi (fun k t -> if hole k then None else Some t) fn.fextra in
-        let ef = { F.eparams = fn.fparams; eextra; eret = fn.fret; ebody = fn.fbody } in
-        let holes = List.length (List.filter Option.is_none eextra) in
-        match F.infer_check_func fp.classes sg ef with
-        | None ->
-          let alone k = { ef with eextra = List.mapi (fun j t -> if j = k then None else Some t) fn.fextra } in
-          let culprits = List.filter_map (fun (k, o) ->
-              if o = None && F.infer_check_func fp.classes sg (alone k) = None then List.assoc_opt (np + k) names else None)
-              (List.mapi (fun k o -> (k, o)) eextra) in
-          (u, Infer_failed culprits)
-        | Some g ->
-          let diff = List.find_map (fun (k, (a, b)) ->
-              if a = b then None
-              else Some (Printf.sprintf "%s: %s, the compiler's %s"
-                           (Option.value (List.assoc_opt (np + k) names) ~default:"a hidden local") (ty_text env.classes a) (ty_text env.classes b)))
-              (List.mapi (fun k ab -> (k, ab)) (List.combine g.fextra fn.fextra)) in
-          match diff with
-          | Some d -> (u, Infer_different d)
-          | None when g.fbody <> fn.fbody -> (u, Infer_different "a list literal's element type")
-          | None -> (u, Infer_same holes)) all
+        let fn = List.nth fp.funcs i and names, np, pholes, rhole, pf = List.nth infos i in
+        let pnames = match source_def u with Some fd -> List.map (fun (x : Syntax.Ast.arg) -> x.name) (source_params u fd) | None -> [] in
+        let holes = List.length (List.filter Option.is_none pf.pextra) + List.length (List.filter Fun.id pholes) + (if rhole then 1 else 0) in
+        let fps, fr = List.nth found i in
+        (* a parameter no call constrains (one the slice leaves out as an opaque part), where the
+           compiler's did *)
+        let unconstrained = List.filter_map (fun ((h, n), (a, b)) -> if h && has_param a && not (has_param b) then Some (n, ty_text env.classes b) else None)
+            (List.combine (List.combine pholes (List.filteri (fun k _ -> k < List.length pholes) (pnames @ List.map (fun _ -> "?") pholes)))
+               (List.combine fps fn.fparams)) in
+        if unconstrained <> [] then (u, Infer_failed (List.map (fun (n, t) -> (n, Unseen_param, t)) unconstrained))
+        else
+          match List.nth results i with
+          | None ->
+            let alone k = { F.eparams = fn.fparams; eret = fn.fret; ebody = fn.fbody;
+                            eextra = List.mapi (fun j t -> if j = k then None else Some t) fn.fextra } in
+            let culprits = List.filter_map (fun (k, o) ->
+                if o = None && F.infer_check_func fp.classes sg (alone k) = None then Option.map (fun n -> (n, Local_hole, ty_text env.classes (List.nth fn.fextra k))) (List.assoc_opt (np + k) names) else None)
+                (List.mapi (fun k o -> (k, o)) pf.pextra) in
+            (u, Infer_failed culprits)
+          | Some g ->
+            let slot name a b = if same_ty a b then None
+              else Some (Printf.sprintf "%s: %s, the compiler's %s" name (ty_text env.classes a) (ty_text env.classes b)) in
+            let diff = List.find_map Fun.id
+                (List.mapi (fun k (a, b) -> slot (match List.nth_opt pnames k with Some n -> n | None -> "a parameter") a b) (List.combine g.fparams fn.fparams)
+                 @ [ slot "the return type" g.fret fn.fret ]
+                 @ List.mapi (fun k (a, b) -> slot (Option.value (List.assoc_opt (np + k) names) ~default:"a hidden local") a b) (List.combine g.fextra fn.fextra)) in
+            match diff with
+            | Some d -> (u, Infer_different d)
+            | None when g.fbody <> fn.fbody && not (List.exists has_param (g.fparams @ [ g.fret ])) -> (u, Infer_different "a list literal's element type")
+            | None -> (u, Infer_same holes)) all
 
 let inference_report (p : program) : string list * bool =
   let vs = inference p in
   let line (u, v) = unit_name u ^ ": " ^ match v with
     | Infer_same 0 -> "nothing to infer"
-    | Infer_same n -> Printf.sprintf "inferred the same (%d local%s)" n (if n = 1 then "" else "s")
+    | Infer_same n -> Printf.sprintf "inferred the same (%d hole%s)" n (if n = 1 then "" else "s")
     | Infer_failed [] -> "not inferred (outside the verified inference)"
-    | Infer_failed xs -> "not inferred (outside the verified inference: " ^ String.concat ", " xs ^ ")"
+    | Infer_failed xs ->
+      "not inferred (outside the verified inference: "
+      ^ String.concat ", " (List.map (fun (n, c, _) -> match c with Local_hole -> n | Unseen_param -> n ^ " (no call seen)") xs) ^ ")"
     | Infer_different d -> "DIFFERENT: " ^ d
     | Infer_outside why -> "outside the slice (" ^ why ^ ")" in
   let n k = List.length (List.filter (fun (_, v) -> k v) vs) in
-  let summary = Printf.sprintf "formal inference: %d the same (%d with locals inferred), %d not inferred, %d different, %d outside the slice"
+  let summary = Printf.sprintf "formal inference: %d the same (%d with holes inferred), %d not inferred, %d different, %d outside the slice"
       (n (function Infer_same _ -> true | (Infer_failed _ | Infer_different _ | Infer_outside _) -> false))
       (n (function Infer_same k -> k > 0 | (Infer_failed _ | Infer_different _ | Infer_outside _) -> false))
       (n (function Infer_failed _ -> true | (Infer_same _ | Infer_different _ | Infer_outside _) -> false))
@@ -1137,6 +1349,70 @@ let inference_report (p : program) : string list * bool =
       (n (function Infer_outside _ -> true | (Infer_same _ | Infer_failed _ | Infer_different _) -> false)) in
   let bad = n (function Infer_different _ -> true | (Infer_same _ | Infer_failed _ | Infer_outside _) -> false) in
   (List.map line vs @ [ summary ], bad = 0)
+
+(* The definition statement of a unit, as inference found it (where its errors point) *)
+let def_loc u =
+  match !Semantic.Infer.last with
+  | Some r -> (
+    match List.find_opt (fun (ff : Semantic.Infer.fn_fill) -> ff.qual = unit_name u) r.fns with
+    | Some ff -> ff.fstmt.sloc
+    | None -> Syntax.Ast.no_loc)
+  | None -> Syntax.Ast.no_loc
+
+(* Where a name of [fd] is first given a value: its parameter, else its first assignment *)
+let name_loc (fd : Syntax.Ast.funcdef) n =
+  let params = fd.fargs.posonlyargs @ fd.fargs.args in
+  match List.find_opt (fun (x : Syntax.Ast.arg) -> x.name = n) params with
+  | Some x -> Some x.aloc
+  | None ->
+    let rec find (l : Syntax.Ast.stmt list) =
+      List.find_map (fun (st : Syntax.Ast.stmt) -> match[@warning "-4"] st.s with
+          | Assign (ts, _) when List.exists (fun (t : Syntax.Ast.expr) -> t.desc = Name n) ts -> Some st.sloc
+          | AnnAssign ({ desc = Name m; _ }, _, _, _) | AugAssign ({ desc = Name m; _ }, _, _) when m = n -> Some st.sloc
+          | For ({ desc = Name m; _ }, _, _, _) when m = n -> Some st.sloc
+          | For (_, _, a, b) | While (_, a, b) | If (_, a, b) -> (match find a with Some l -> Some l | None -> find b)
+          | With (_, a) -> find a
+          | Try (a, hs, b, c) -> List.find_map find (a :: List.map (fun (h : Syntax.Ast.handler) -> h.hbody) hs @ [ b; c ])
+          | _ -> None) l in
+    find fd.body
+
+(* --verified-infer: the types of what the source leaves unannotated, in each function of the
+   slice, are the verified inference's (Inference.v, infer_program_sound), which must give them;
+   the functions outside the slice keep the compiler's inference. An error where it gives none,
+   in the compiler's words: which name, and the hint that settles it. Returns how many functions
+   it typed and how many it left to the compiler's inference. *)
+let verified_inference (p : program) : int * int =
+  let vs = inference p in
+  List.iter (fun (u, v) ->
+      let at = def_loc u in
+      match v with
+      | Infer_same _ | Infer_outside _ -> ()
+      | Infer_different d ->
+        Syntax.Diag.error at "%s: the verified inference types it otherwise than the compiler's inference (%s): a bug of the compiler; write the hints" (unit_name u) d
+      | Infer_failed [] ->
+        (* the signature the compiler's inference wrote, as --show-inferred prints it *)
+        let written = match !Semantic.Infer.last with
+          | Some r ->
+            let q = "def " ^ unit_name u in
+            let find l =
+              let n = String.length l and m = String.length q in
+              let rec go k = if k + m >= n then None else if String.sub l k m = q && (l.[k + m] = '(' || l.[k + m] = '[') then Some k else go (k + 1) in
+              go 0 in
+            List.find_map (fun l -> Option.map (fun k -> String.sub l k (String.length l - k)) (find l)) (Semantic.Infer.report r)
+          | None -> None in
+        Syntax.Diag.error at "%s: the verified inference finds no types for its unannotated names that the checker accepts; write their hints%s" (unit_name u)
+          (match written with Some d -> " (the compiler's inference's: " ^ d ^ ")" | None -> "")
+      | Infer_failed ((n, c, t) :: _) ->
+        let loc = match source_def u with Some fd -> Option.value (name_loc fd n) ~default:at | None -> at in
+        match c with
+        | Unseen_param ->
+          Syntax.Diag.error loc "parameter %s of %s: no call the verified inference sees gives it a type (its calls are through a function value, an operator or a generic function); write its hint (%s: %s, the compiler's inference's)" n (unit_name u) n t
+        | Local_hole ->
+          Syntax.Diag.error loc "%s in %s: the verified inference finds no type for it that the checker accepts; write its hint (%s: %s = ..., the compiler's inference's)" n (unit_name u) n t)
+    vs;
+  let n k = List.length (List.filter (fun (_, v) -> k v) vs) in
+  (n (function Infer_same k -> k > 0 | Infer_failed _ | Infer_different _ | Infer_outside _ -> false),
+   n (function Infer_outside _ -> true | Infer_same _ | Infer_failed _ | Infer_different _ -> false))
 
 (* -- the interpreter ----------------------------------------------------------------- *)
 

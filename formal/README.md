@@ -8,7 +8,19 @@ HIR; the C++ lowering is out of scope. Not part of the compiler's build.
 
 A slice of the HIR (`compiler/lib/hir/hir.ml`): `int`, `bool`, `None`, `str` and `float` (its
 literals; its operations are opaque parts), tuples of those types (literals, an item at a
-constant index, unpacking into locals), locals,
+constant index, unpacking into locals), unions whose members a run-time test tells apart
+(`int | str`, `int | None`, `C | float`; not `int | bool`): a member is the union by
+subtyping, `isinstance()` of a local and `is None` narrow it, and a local reads as the one member
+the tests leave (the narrowing is facts about a local's kind, `x` is / is not of kind `k`), and
+`Any` (a value boxed as it is, `isinstance()` tests of its kind, where an `int` test takes a
+`bool` as CPython's does, and a read as `int`, `bool`, `float`, `str` or `None` after them that
+tests it again, raising `TypeError`), dicts of `int` or `str` keys (`dict[K, V]` as objects of
+the heap: displays, where a later key's value replaces an earlier one's, `d[k]` raising
+`KeyError`, `d[k] = v` with `v` evaluated first, `k in d` of a dict in a local, `len()`),
+type parameters (a generic function's `T`, and a `Protocol` parameter's, which the compiler
+makes a template parameter; a value of a `Protocol` type too) as abstract types any value has,
+used only as itself: a generic function's body is checked once, and calls of it and method calls
+through a `Protocol` stay opaque parts, locals,
 arithmetic and comparisons, `and` / `or`, conditional expressions, calls of module functions,
 `if`, `while`, `for` over a `range`, `break`, `continue` and `return`, `print` of `int`,
 `bool`, `None` and `str` values; `str` literals, `+`, comparisons, `len()`, `str()` and
@@ -25,7 +37,9 @@ Objects live in a heap that only grows; soundness keeps it well typed. The heap 
 Locals of type `C | None` are narrowed as the checker narrows them: by `is None` /
 `is not None` tests in `if`, `while`, `and`, `or`, `not` and conditional expressions, after a
 branch that returns or breaks, and until the local is assigned. A loop keeps the narrowing of
-the locals its body does not assign.
+the locals its body does not assign. Union locals are narrowed the same way, by `isinstance()`
+and `is None`. Fields are not narrowed: a union field read as a member, or a narrowed
+`C | None` field read for an attribute (CPython's `AttributeError`), is outside the slice.
 
 Exceptions are a few built-in classes with CPython's hierarchy (`ZeroDivisionError` is an
 `ArithmeticError`, and so on), raised by `raise` and by the operations that fail, and caught by
@@ -46,7 +60,7 @@ bind the exception (`except E as e`) and there is no bare `raise` yet.
 | `theories/Raises.v` | what a function may raise, with definite assignment: a function's claimed raise set, checked, is sound |
 | `theories/Escape.v` | escape analysis: a checked placement of objects in their function's frame never lets one outlive it |
 | `theories/Examples.v` | the interpreter against CPython's results; the checker accepting and rejecting programs |
-| `theories/Inference.v` | inference of unannotated locals and list literals' element types, proved sound |
+| `theories/Inference.v` | inference of unannotated locals, parameters, return types and list literals' element types, proved sound |
 
 The checker is what makes inference safe to leave unverified: whatever filled in the types,
 a program the checker accepts is sound.
@@ -79,19 +93,45 @@ proved: its result is checked, so it can grow without new proofs.
 A part the slice leaves out (`XOpaque`) gives the flow analysis its type, and its arguments
 are elaborated against the types it takes.
 
-`snakehead check --formal-infer FILE` runs this inference on the compiler's HIR
-(`infer_check_func`, extracted; `infer_check_func_sound`: what it gives is well typed and is
-the input with its holes filled). Each function of the slice the verified checker accepts gets
-as holes its locals the source leaves unannotated (a hint the compiler's inference wrote in
-counts as unannotated) and its list literals' element types; the inferred types are then
-compared with the compiler's. `tests/formal_test.py --corpus` fails on a function they differ on.
-The corpus gives 960 functions typed the same (148 with locals to infer), none different, none
-the verified inference fails on.
+Signatures too (`infer_program`, `call_sigs`): a program whose functions leave parameters or
+return types unannotated gets them from its calls and returns. Each pass infers every
+function's locals under the signatures known so far, then joins what each call passes into its
+callee's parameters and what each `return` gives into the return type (`None` where the body
+may end without one; a scalar and `None` give their union, `int | None`); passes repeat until
+nothing changes. A parameter no call constrains is a type parameter (the bare `T` of the
+compiler's generalisation). The signatures are only a guess: each function is then inferred and
+checked against all of them, so theorem `infer_program_sound` holds whatever the guess was (a
+function it gives is well typed under the signatures found, its own among them, and is its
+source with the holes filled). The bridge adds, as given calls, those that functions outside the
+slice make of functions inside it, their arguments typed by the compiler: guesses like any
+other, the checker judging where they lead.
 
-Not covered yet: the compiler's call-site inference of unannotated parameters and TypeVar
-generalisation, unannotated return types, and element types constrained by anything but
-`append` and `xs[i] = v` on a local (the compiler's inference stays outside the trusted base:
-the gate compares, the checker judges).
+`snakehead check --formal-infer FILE` runs this inference on the compiler's HIR (extracted).
+Each function of the slice the verified checker accepts gets as holes what its source leaves
+unannotated (a hint the compiler's inference wrote in counts as unannotated): locals,
+parameters, return types, and its list literals' element types; the inferred types are then
+compared with the compiler's (type parameters matched up to renaming). `tests/formal_test.py
+--corpus` fails on a function they differ on; its corpus includes `tests/infer`, the programs
+written without hints.
+
+`snakehead check --verified-infer FILE` (also `cpp`, `build`, `run`) has the compiler take its
+types from this inference: what the source leaves unannotated in each function of the slice is
+typed by the verified inference (equal to the compiler's, which the gate holds), and where it
+finds no type the build stops with an error in the compiler's words, at the name it fails on,
+with the hint that settles it (the type the compiler's inference found):
+
+    tests/infer/closures.py:31:11: error: parameter x of twice: no call the verified inference
+    sees gives it a type (...); write its hint (x: int, the compiler's inference's)
+
+The functions outside the slice keep the compiler's inference; a note says how many each has.
+`tests/formal_test.py` holds it on `tests/infer` (`tests/formal/verified_infer.txt`), and with
+`--corpus` on every program: none of the corpus may stop.
+
+Not covered yet: constrained or bounded generalisation (`def add[T: (int, str)]`, which the
+compiler checks once per constraint and the slice leaves out), a parameter whose type holds a
+type parameter (`xs: list[T]`), calls through a function value or an operator, and element
+types constrained by anything but `append` and `xs[i] = v` on a local (the compiler's inference
+stays outside the trusted base: the gate compares, the checker judges).
 
 ## The checker and the interpreter on the compiler's HIR
 
@@ -246,7 +286,8 @@ cp formal/_build/default/extraction/formal_hir.ml* compiler/lib/formal/
 4. The other HIR passes: definite assignment and raise sets (done, `Raises.v`), unset fields,
    side-effect levels, realtime / `@noalloc`.
 5. Soundness of type inference: when inference succeeds, the program it annotates is well typed
-   (started, `Inference.v`: unannotated locals and list literals).
+   (started, `Inference.v`: unannotated locals, list literals, parameters from their calls,
+   return types).
 6. The checker itself written in Rocq.
 7. The parser through Menhir's Rocq backend.
 

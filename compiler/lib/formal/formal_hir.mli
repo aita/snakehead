@@ -378,6 +378,10 @@ type ty =
 | TOptional of int
 | TList of ty
 | TTuple of ty list
+| TUnion of ty list
+| TAny
+| TDict of ty * ty
+| TParam of int
 
 type exc =
 | XB of int
@@ -529,10 +533,29 @@ type prim =
 | PByteArrayOf
 | PCodec of int
 
+type kind =
+| VKInt
+| VKBool
+| VKNone
+| VKStr
+| VKFloat
+| VKTuple
+| VKRef
+| VKOther
+
+val kind_eqb : kind -> kind -> bool
+
 type xop =
 | XFloat of float
 | XTuple
 | XTupleGet of int
+| XIsKind of kind
+| XAnyGet of kind
+| XDictNew of ty * ty
+| XDictGet
+| XDictSet
+| XDictHas
+| XDictLen
 | XPrim of prim
 | XInvoke of int
 | XCurExc
@@ -673,6 +696,7 @@ type otag =
 | OSet
 | OExc of exc
 | OBytes
+| OMap of ty * ty
 
 type obj = otag * value list
 
@@ -759,6 +783,14 @@ val norm_index : Big_int_Z.big_int -> int -> int option
 val list_get : heap -> value -> Big_int_Z.big_int -> value outcome
 
 val list_set : heap -> value -> Big_int_Z.big_int -> value -> heap outcome
+
+val key_eqb : value -> value -> bool
+
+val kget : value -> value list -> value option
+
+val kput : value -> value -> value list -> value list
+
+val kbuild : value list -> value list -> value list
 
 val list_append : heap -> value -> value -> heap outcome
 
@@ -1268,6 +1300,8 @@ val basic_text : program -> bool -> value -> int list
 
 val kv_texts : int list list -> int list list
 
+val vkind : value -> kind
+
 val call :
   program -> (ty -> exc list -> bool list -> value list -> heap ->
   (value * heap) outcome) -> int -> int -> value list -> heap ->
@@ -1289,18 +1323,6 @@ val sigs : program -> sig0 list
 
 val field_ty : cls list -> int -> int -> ty option
 
-type kind =
-| KInt
-| KBool
-| KNone
-| KStr0
-| KFloat
-| KTuple
-| KRef
-| KOther
-
-val kind_eqb : kind -> kind -> bool
-
 type fact =
 | FIs of int * kind
 | FIsNot of int * kind
@@ -1312,6 +1334,16 @@ val fact_eqb : fact -> fact -> bool
 val forget : int -> fact list -> fact list
 
 val narrow : bool -> expr -> fact list
+
+val alt : ty -> ty -> int -> ty list
+
+val tkinds : ty -> kind list
+
+val kind_ty : kind -> ty option
+
+val kind_ok : fact list -> int -> kind -> bool
+
+val compat : fact list -> int -> ty -> bool
 
 val is_class : ty -> bool
 
@@ -1441,6 +1473,7 @@ type pty =
 | POpt of int
 | PList0 of pty
 | PTuple0 of pty list
+| PFixed of ty
 
 val of_ty : ty -> pty
 
@@ -1454,6 +1487,10 @@ val ptys_eqb : pty list -> pty list -> bool
 
 val punify : pty -> pty -> pty option
 
+val scalar_ty : pty -> ty option
+
+val union_has : ty list -> pty -> pty option
+
 val pjoin : pty -> pty -> pty option
 
 val set_nth0 : 'a1 list -> int -> 'a1 -> 'a1 list
@@ -1465,22 +1502,22 @@ val constrain : bool list -> pty list -> int -> pty -> pty list
 val constrain_elem : bool list -> pty list -> int -> pty -> pty list
 
 val iexpr :
-  cls list -> sig0 list -> pty list -> fact list -> expr -> pty option
+  cls list -> pty list -> pty list -> fact list -> expr -> pty option
 
 val passign_narrow : int -> pty -> fact list -> fact list
 
 val pelem : pty list -> int -> pty
 
 val istmt :
-  cls list -> sig0 list -> bool list -> pty list -> fact list -> stmt -> pty
+  cls list -> pty list -> bool list -> pty list -> fact list -> stmt -> pty
   list * (fact list * bool)
 
 val istmts :
-  cls list -> sig0 list -> bool list -> pty list -> fact list -> stmt list ->
+  cls list -> pty list -> bool list -> pty list -> fact list -> stmt list ->
   pty list * (fact list * bool)
 
 val iterate :
-  cls list -> sig0 list -> bool list -> int -> stmt list -> pty list -> pty
+  cls list -> pty list -> bool list -> int -> stmt list -> pty list -> pty
   list option
 
 val elabs :
@@ -1499,3 +1536,64 @@ val complete : ty option list -> pty list -> ty list option
 val infer_func : cls list -> sig0 list -> efunc -> func option
 
 val infer_check_func : cls list -> sig0 list -> efunc -> func option
+
+type pfunc = { pparams : ty option list; pextra : ty option list;
+               pret : ty option; pbody : stmt list }
+
+type event =
+| ECall of int * pty option list
+| ERet of pty option
+
+val ecalls :
+  cls list -> pty list -> pty list -> fact list -> expr -> event list
+
+val cstmt :
+  cls list -> pty list -> pty list -> fact list -> stmt -> event list * (fact
+  list * bool)
+
+val cstmts :
+  cls list -> pty list -> pty list -> fact list -> stmt list -> event
+  list * (fact list * bool)
+
+val is_ret : event -> bool
+
+val cbody : cls list -> pty list -> pty list -> stmt list -> event list
+
+val opt_pty : ty option -> pty
+
+val is_hole : ty option -> bool
+
+val pconstrain : bool -> pty -> pty option -> pty
+
+val add_args : ty option list -> pty list -> pty option list -> pty list
+
+val map2 : ('a1 -> 'a2 -> 'a3) -> 'a1 list -> 'a2 list -> 'a3 list
+
+type sig_state = (pty list * pty) list
+
+val fn_events : cls list -> sig_state -> pfunc -> pty list -> event list
+
+val fold_calls : int -> ty option list -> pty list -> event list -> pty list
+
+val fold_rets : bool -> pty -> event list -> pty
+
+val index_from : int -> 'a1 list -> (int * 'a1) list
+
+val round : cls list -> event list -> pfunc list -> sig_state -> sig_state
+
+val state_eqb : sig_state -> sig_state -> bool
+
+val sig_iterate :
+  cls list -> event list -> pfunc list -> int -> sig_state -> sig_state
+
+val fill_params : int -> ty option list -> pty list -> ty list
+
+val fill_ret : ty option -> pty -> ty
+
+val holes_count : pfunc list -> int
+
+val call_sigs : cls list -> event list -> pfunc list -> sig0 list
+
+val ef_of : pfunc -> sig0 -> efunc
+
+val infer_program : cls list -> event list -> pfunc list -> func option list

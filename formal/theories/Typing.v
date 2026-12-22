@@ -27,7 +27,10 @@ Import ListNotations.
 Inductive sub : ty -> ty -> Prop :=
 | Sub_Refl t : sub t t
 | Sub_ClassOpt c : sub (TClass c) (TOptional c)
-| Sub_NoneOpt c : sub TNone (TOptional c).
+| Sub_NoneOpt c : sub TNone (TOptional c)
+| Sub_Union t ts : In t ts -> sub t (TUnion ts)
+| Sub_Unions ts ts' : incl ts ts' -> sub (TUnion ts) (TUnion ts')
+| Sub_Any t : sub t TAny.
 
 (** What each object in the heap is. That never changes, so this only grows. *)
 Definition tags (h : heap) : list otag := map fst (olist h).
@@ -43,7 +46,11 @@ Inductive has_type (tg : list otag) : value -> ty -> Prop :=
 | HT_OptNone c : has_type tg VNone (TOptional c)
 | HT_OptRef l c : nth_error tg l = Some (OClass c) -> has_type tg (VRef l) (TOptional c)
 | HT_List l t : nth_error tg l = Some (OList t) -> has_type tg (VRef l) (TList t)
-| HT_Tuple vs ts : Forall2 (has_type tg) vs ts -> has_type tg (VTuple vs) (TTuple ts).
+| HT_Tuple vs ts : Forall2 (has_type tg) vs ts -> has_type tg (VTuple vs) (TTuple ts)
+| HT_Union v t ts : In t ts -> has_type tg v t -> has_type tg v (TUnion ts)
+| HT_Any v t : has_type tg v t -> has_type tg v TAny
+| HT_Dict l kt vt : nth_error tg l = Some (OMap kt vt) -> has_type tg (VRef l) (TDict kt vt)
+| HT_Param v i : has_type tg v (TParam i).
 
 (** An induction principle that sees inside a tuple's items. *)
 Section HasTypeInd.
@@ -59,6 +66,10 @@ Section HasTypeInd.
   Hypothesis HOptRef : forall l c, nth_error tg l = Some (OClass c) -> P (VRef l) (TOptional c).
   Hypothesis HList : forall l t, nth_error tg l = Some (OList t) -> P (VRef l) (TList t).
   Hypothesis HTuple : forall vs ts, Forall2 (has_type tg) vs ts -> Forall2 P vs ts -> P (VTuple vs) (TTuple ts).
+  Hypothesis HUnion : forall v t ts, In t ts -> has_type tg v t -> P v t -> P v (TUnion ts).
+  Hypothesis HAny : forall v t, has_type tg v t -> P v t -> P v TAny.
+  Hypothesis HDict : forall l kt vt, nth_error tg l = Some (OMap kt vt) -> P (VRef l) (TDict kt vt).
+  Hypothesis HParam : forall v i, P v (TParam i).
 
   Fixpoint has_type_ind' (v : value) (t : ty) (H : has_type tg v t) {struct H} : P v t :=
     match H in has_type _ v t return P v t with
@@ -79,6 +90,10 @@ Section HasTypeInd.
             | @Forall2_nil _ _ _ => Forall2_nil P
             | @Forall2_cons _ _ _ v t vs' ts' Hv Hvs => Forall2_cons v t (has_type_ind' v t Hv) (go vs' ts' Hvs)
             end) vs ts Hf)
+    | HT_Union _ v t ts Hi Hv => HUnion v t ts Hi Hv (has_type_ind' v t Hv)
+    | HT_Any _ v t Hv => HAny v t Hv (has_type_ind' v t Hv)
+    | HT_Dict _ l kt vt Hl => HDict l kt vt Hl
+    | HT_Param _ v i => HParam v i
     end.
 End HasTypeInd.
 
@@ -101,25 +116,6 @@ Definition field_ty (cl : list cls) (c i : nat) : option ty :=
     as mypy does: inside [if x is not None:], after [x is not None and], after
     [if x is None: return], and so on. A narrowing set lists the locals known not to be None;
     [narrow b e] is what the condition [e] having the value [b] shows. *)
-(** A value's kind: what a run-time test of it (`is None`, [isinstance]) can tell apart. *)
-Inductive kind : Type := KInt | KBool | KNone | KStr | KFloat | KTuple | KRef | KOther.
-
-Definition vkind (v : value) : kind :=
-  match v with
-  | VInt _ => KInt | VBool _ => KBool | VNone => KNone | VStr _ => KStr | VFloat _ => KFloat
-  | VTuple _ => KTuple | VRef _ => KRef | VFun _ _ | VBytes _ => KOther
-  end.
-
-Definition kind_eqb (a b : kind) : bool :=
-  match a, b with
-  | KInt, KInt | KBool, KBool | KNone, KNone | KStr, KStr | KFloat, KFloat | KTuple, KTuple
-  | KRef, KRef | KOther, KOther => true
-  | _, _ => false
-  end.
-
-Lemma kind_eqb_eq a b : kind_eqb a b = true <-> a = b.
-Proof. destruct a, b; simpl; split; congruence. Qed.
-
 (** A narrowing fact: local [x] holds a value of kind [k] ([FIs]), or of another kind ([FIsNot]). *)
 Inductive fact : Type :=
 | FIs (x : nat) (k : kind)
@@ -146,19 +142,61 @@ Definition forget (x : nat) (n : list fact) : list fact :=
 
 Fixpoint narrow (b : bool) (e : expr) : list fact :=
   match e with
-  | IsNone (Local x) is_ => if Bool.eqb b is_ then [] else [FIsNot x KNone]
+  | IsNone (Local x) is_ => if Bool.eqb b is_ then [FIs x VKNone] else [FIsNot x VKNone]
+  | X (XIsKind k) [Local x] => if b then [FIs x k] else [FIsNot x k]
   | Not a => narrow (negb b) a
   | And a c => if b then narrow true a ++ narrow true c else []
   | Or a c => if b then [] else narrow false a ++ narrow false c
   | _ => []
   end.
 
+(** [m] types alternating [a] and [b], [a] first: a dict display's keys and values. *)
+Fixpoint alt (a b : ty) (m : nat) : list ty :=
+  match m with O => [] | S m' => a :: alt b a m' end.
+
+(** The keys and values of a dict of [dict[kt, vt]], alternating. *)
+Fixpoint kv_ok (tg : list otag) (kt vt : ty) (kvs : list value) : Prop :=
+  match kvs with
+  | [] => True
+  | k :: v :: r => has_type tg k kt /\ has_type tg v vt /\ kv_ok tg kt vt r
+  | [_] => False
+  end.
+
+(** The kinds of a type's values. *)
+Fixpoint tkinds (t : ty) : list kind :=
+  match t with
+  | TInt => [VKInt] | TBool => [VKBool] | TNone => [VKNone] | TStr => [VKStr] | TFloat => [VKFloat]
+  | TClass _ | TList _ => [VKRef] | TOptional _ => [VKNone; VKRef] | TTuple _ => [VKTuple]
+  | TUnion ts => flat_map tkinds ts
+  | TAny => [VKInt; VKBool; VKNone; VKStr; VKFloat; VKTuple; VKRef; VKOther]
+  | TDict _ _ => [VKRef]
+  | TParam _ => [VKInt; VKBool; VKNone; VKStr; VKFloat; VKTuple; VKRef; VKOther]
+  end.
+
+(** The type whose values are those of kind [k], if one is: what an [Any] is read as. *)
+Definition kind_ty (k : kind) : option ty :=
+  match k with
+  | VKInt => Some TInt | VKBool => Some TBool | VKNone => Some TNone | VKStr => Some TStr
+  | VKFloat => Some TFloat | VKTuple | VKRef | VKOther => None
+  end.
+
+(** Whether local [x] may hold a value of kind [k], given the facts [n]. *)
+Definition kind_ok (n : list fact) (x : nat) (k : kind) : bool :=
+  forallb (fun f =>
+    match f with
+    | FIs y j => negb (Nat.eqb y x) || kind_eqb k j
+    | FIsNot y j => negb (Nat.eqb y x) || negb (kind_eqb k j)
+    end) n.
+
+(** Whether local [x] may hold a value of type [t], given the facts [n]. *)
+Definition compat (n : list fact) (x : nat) (t : ty) : bool := existsb (kind_ok n x) (tkinds t).
+
 Definition is_class (t : ty) : bool :=
   match t with TClass _ => true | _ => false end.
 
 (** The narrowing after [x = e], [e] of type [t]: [x] is not None when [t] is a class. *)
 Definition assign_narrow (x : nat) (t : ty) (n : list fact) : list fact :=
-  (if is_class t then [FIsNot x KNone] else []) ++ forget x n.
+  (if is_class t then [FIsNot x VKNone] else []) ++ forget x n.
 
 (** What [print] and an f-string take here: [int], [bool], [None] and [str] values. *)
 Definition printable (t : ty) : Prop := t = TInt \/ t = TBool \/ t = TNone \/ t = TStr.
@@ -182,8 +220,13 @@ Inductive wt_expr (n : list fact) : expr -> ty -> Prop :=
     wt_expr n (Local x) t
 | WT_LocalNarrowed x c :
     nth_error locals x = Some (TOptional c) ->
-    In (FIsNot x KNone) n ->
+    In (FIsNot x VKNone) n ->
     wt_expr n (Local x) (TClass c)
+| WT_LocalMember x ts t :
+    nth_error locals x = Some (TUnion ts) ->
+    In t ts ->
+    (forall t', In t' ts -> compat n x t' = true -> t' = t) ->
+    wt_expr n (Local x) t
 | WT_Arith op a b :
     wt_expr n a TInt -> wt_expr n b TInt ->
     wt_expr n (Arith op a b) TInt
@@ -219,6 +262,9 @@ Inductive wt_expr (n : list fact) : expr -> ty -> Prop :=
     wt_expr n (Field o c i) t
 | WT_IsNone a c is_ :
     wt_expr n a (TOptional c) ->
+    wt_expr n (IsNone a is_) TBool
+| WT_IsNoneAny a t is_ :
+    wt_expr n a t ->
     wt_expr n (IsNone a is_) TBool
 | WT_NotNone a c :
     wt_expr n a (TOptional c) ->
@@ -256,6 +302,24 @@ Inductive wt_expr (n : list fact) : expr -> ty -> Prop :=
 | WT_TupleGet e ts i t :
     wt_expr n e (TTuple ts) -> nth_error ts i = Some t ->
     wt_expr n (X (XTupleGet i) [e]) t
+| WT_AnyGet e k t :
+    wt_expr n e TAny ->
+    kind_ty k = Some t ->
+    wt_expr n (X (XAnyGet k) [e]) t
+| WT_DictNew kt vt args :
+    Forall2 (wt_expr n) args (alt kt vt (length args)) ->
+    wt_expr n (X (XDictNew kt vt) args) (TDict kt vt)
+| WT_DictGet d k kt vt :
+    wt_expr n d (TDict kt vt) -> wt_expr n k kt -> wt_expr n (X XDictGet [d; k]) vt
+| WT_DictSet d k v kt vt :
+    wt_expr n d (TDict kt vt) -> wt_expr n k kt -> wt_expr n v vt -> wt_expr n (X XDictSet [d; k; v]) TNone
+| WT_DictHas d k kt vt :
+    wt_expr n d (TDict kt vt) -> wt_expr n k kt -> wt_expr n (X XDictHas [d; k]) TBool
+| WT_DictLen d kt vt :
+    wt_expr n d (TDict kt vt) -> wt_expr n (X XDictLen [d]) TInt
+| WT_IsKind e t k :
+    wt_expr n e t ->
+    wt_expr n (X (XIsKind k) [e]) TBool
 | WT_Opaque t ts rs bs args :
     Forall2 (wt_expr n) args ts ->
     wt_expr n (X (XOpaque t ts rs bs) args) t.
@@ -394,6 +458,7 @@ Definition heap_ok (cl : list cls) (h : heap) : Prop :=
     match o with
     | OClass c => exists k, nth_error cl c = Some k /\ Forall2 (has_type (tags h)) vs (cfields k)
     | OList t => Forall (fun v => has_type (tags h) v t) vs
+    | OMap kt vt => kv_ok (tags h) kt vt vs
     | _ => False  (** what only the interpreter makes *)
     end.
 

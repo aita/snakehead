@@ -10,10 +10,12 @@ Import ListNotations.
 
 Fixpoint ty_eqb (a b : ty) : bool :=
   match a, b with
-  | TInt, TInt | TBool, TBool | TNone, TNone | TStr, TStr | TFloat, TFloat => true
+  | TInt, TInt | TBool, TBool | TNone, TNone | TStr, TStr | TFloat, TFloat | TAny, TAny => true
   | TClass c, TClass d | TOptional c, TOptional d => Nat.eqb c d
   | TList a', TList b' => ty_eqb a' b'
-  | TTuple xs, TTuple ys =>
+  | TDict a1 a2, TDict b1 b2 => ty_eqb a1 b1 && ty_eqb a2 b2
+  | TParam i, TParam j => Nat.eqb i j
+  | TTuple xs, TTuple ys | TUnion xs, TUnion ys =>
     (fix go (xs ys : list ty) : bool :=
        match xs, ys with
        | [], [] => true
@@ -35,14 +37,27 @@ Section TyInd.
   Hypothesis HOptional : forall c, P (TOptional c).
   Hypothesis HList : forall t, P t -> P (TList t).
   Hypothesis HTuple : forall ts, Forall P ts -> P (TTuple ts).
+  Hypothesis HUnion : forall ts, Forall P ts -> P (TUnion ts).
+  Hypothesis HAny : P TAny.
+  Hypothesis HDict : forall a b, P a -> P b -> P (TDict a b).
+  Hypothesis HParam : forall i, P (TParam i).
 
   Fixpoint ty_ind' (t : ty) : P t :=
     match t with
-    | TInt => HInt | TBool => HBool | TNone => HNone | TStr => HStr | TFloat => HFloat
+    | TInt => HInt | TBool => HBool | TNone => HNone | TStr => HStr | TFloat => HFloat | TAny => HAny
     | TClass c => HClass c | TOptional c => HOptional c
     | TList a => HList a (ty_ind' a)
+    | TDict a b => HDict a b (ty_ind' a) (ty_ind' b)
+    | TParam i => HParam i
     | TTuple ts =>
       HTuple ts
+        ((fix go (l : list ty) : Forall P l :=
+            match l with
+            | [] => Forall_nil P
+            | x :: l' => Forall_cons x (ty_ind' x) (go l')
+            end) ts)
+    | TUnion ts =>
+      HUnion ts
         ((fix go (l : list ty) : Forall P l :=
             match l with
             | [] => Forall_nil P
@@ -60,6 +75,11 @@ Proof.
       intros [| y ys] Hb; simpl in Hb; try discriminate; auto.
     apply andb_true_iff in Hb as [Hb1 Hb2].
     apply Hx in Hb1. specialize (IH ys Hb2). injection IH as IH. subst. reflexivity.
+  - match goal with Hf : Forall _ ?xs |- TUnion ?xs = TUnion ?ys => revert ys H'; induction Hf as [| x xs Hx Hxs IH] end;
+      intros [| y ys] Hb; simpl in Hb; try discriminate; auto.
+    apply andb_true_iff in Hb as [Hb1 Hb2].
+    apply Hx in Hb1. specialize (IH ys Hb2). injection IH as IH. subst. reflexivity.
+  - apply andb_true_iff in H' as [H1 H2]. f_equal; auto.
 Qed.
 
 (** [subb t t']: [t] is a subtype of [t']. *)
@@ -68,16 +88,29 @@ Definition subb (t t' : ty) : bool :=
   match t, t' with
   | TClass c, TOptional d => Nat.eqb c d
   | TNone, TOptional _ => true
+  | _, TAny => true
+  | TUnion xs, TUnion ys => forallb (fun x => existsb (ty_eqb x) ys) xs
+  | _, TUnion ts => existsb (ty_eqb t) ts
   | _, _ => false
   end.
+
+Lemma existsb_ty_In t ts : existsb (ty_eqb t) ts = true -> In t ts.
+Proof.
+  intro H. apply existsb_exists in H as (t' & Hi & He). apply ty_eqb_eq in He. subst. exact Hi.
+Qed.
 
 Lemma subb_sound t t' : subb t t' = true -> sub t t'.
 Proof.
   unfold subb. intro H. apply orb_true_iff in H as [H | H].
   - apply ty_eqb_eq in H. subst. constructor.
-  - destruct t, t'; try discriminate.
-    + constructor.
-    + apply Nat.eqb_eq in H. subst. constructor.
+  - destruct t'; try (destruct t; discriminate).
+    + destruct t; try discriminate.
+      * constructor.
+      * apply Nat.eqb_eq in H. subst. constructor.
+    + destruct t; try (apply Sub_Union, existsb_ty_In; exact H).
+      apply Sub_Unions. intros x Hx. apply existsb_ty_In.
+      exact (proj1 (forallb_forall _ _) H x Hx).
+    + apply Sub_Any.
 Qed.
 
 (** The least type both branches of a conditional expression have. *)
@@ -383,7 +416,8 @@ Fixpoint check_expr (n : list fact) (e : expr) : option ty :=
   | None_ => Some TNone
   | Local x =>
     match nth_error locals x with
-    | Some (TOptional c) => if fmem (FIsNot x KNone) n then Some (TClass c) else Some (TOptional c)
+    | Some (TOptional c) => if fmem (FIsNot x VKNone) n then Some (TClass c) else Some (TOptional c)
+    | Some (TUnion ts) => match filter (compat n x) ts with [t] => Some t | _ => Some (TUnion ts) end
     | t => t
     end
   | Arith _ a b =>
@@ -433,8 +467,8 @@ Fixpoint check_expr (n : list fact) (e : expr) : option ty :=
     end
   | IsNone a _ =>
     match check_expr n a with
-    | Some (TOptional _ | TClass _ | TNone) => Some TBool
-    | _ => None
+    | Some _ => Some TBool
+    | None => None
     end
   | NotNone a =>
     match check_expr n a with
@@ -478,6 +512,16 @@ Fixpoint check_expr (n : list fact) (e : expr) : option ty :=
           end) args)
   | X (XTupleGet i) [a] =>
     match check_expr n a with Some (TTuple ts) => nth_error ts i | _ => None end
+  | X (XIsKind _) [a] => match check_expr n a with Some _ => Some TBool | None => None end
+  | X (XAnyGet k) [a] => match check_expr n a with Some TAny => kind_ty k | _ => None end
+  | X (XDictNew kt vt) args => if args_ok args (alt kt vt (length args)) then Some (TDict kt vt) else None
+  | X XDictGet [d; k] =>
+    match check_expr n d with Some (TDict kt vt) => if args_ok [k] [kt] then Some vt else None | _ => None end
+  | X XDictSet [d; k; v] =>
+    match check_expr n d with Some (TDict kt vt) => if args_ok [k; v] [kt; vt] then Some TNone else None | _ => None end
+  | X XDictHas [d; k] =>
+    match check_expr n d with Some (TDict kt vt) => if args_ok [k] [kt] then Some TBool else None | _ => None end
+  | X XDictLen [d] => match check_expr n d with Some (TDict _ _) => Some TInt | _ => None end
   | X _ _ => None
   end.
 
@@ -517,6 +561,26 @@ Definition check_args (n : list fact) : list expr -> list ty -> bool :=
       end
     | _, _ => false
     end.
+
+Lemma check_expr_dictnew n kt vt args :
+  check_expr n (X (XDictNew kt vt) args) =
+  if check_args n args (alt kt vt (length args)) then Some (TDict kt vt) else None.
+Proof. reflexivity. Qed.
+
+Lemma check_expr_dictget n d k :
+  check_expr n (X XDictGet [d; k]) =
+  match check_expr n d with Some (TDict kt vt) => if check_args n [k] [kt] then Some vt else None | _ => None end.
+Proof. reflexivity. Qed.
+
+Lemma check_expr_dictset n d k v :
+  check_expr n (X XDictSet [d; k; v]) =
+  match check_expr n d with Some (TDict kt vt) => if check_args n [k; v] [kt; vt] then Some TNone else None | _ => None end.
+Proof. reflexivity. Qed.
+
+Lemma check_expr_dicthas n d k :
+  check_expr n (X XDictHas [d; k]) =
+  match check_expr n d with Some (TDict kt vt) => if check_args n [k] [kt] then Some TBool else None | _ => None end.
+Proof. reflexivity. Qed.
 
 Lemma check_expr_listlit n t es :
   check_expr n (ListLit t es) = if check_args n es (repeat t (length es)) then Some (TList t) else None.
@@ -587,9 +651,16 @@ Proof.
   - inversion Hc. constructor.
   - simpl in Hc. destruct (nth_error locals x) as [[] |] eqn:Hx; try discriminate;
       try (inversion Hc; subst; constructor; exact Hx).
-    destruct (fmem (FIsNot x KNone) n) eqn:Hm; inversion Hc; subst.
+    destruct (fmem (FIsNot x VKNone) n) eqn:Hm; inversion Hc; subst.
     + apply WT_LocalNarrowed; [exact Hx | apply fmem_In; exact Hm].
     + constructor. exact Hx.
+    + destruct (filter (compat n x) ts) as [| t0 [| ? ?]] eqn:Ef; inversion Hc; subst;
+        try (constructor; exact Hx).
+      eapply WT_LocalMember; [exact Hx | |].
+      * assert (Hi : In t (filter (compat n x) ts)) by (rewrite Ef; left; reflexivity).
+        apply filter_In in Hi. tauto.
+      * intros t' Hi Hc'. assert (Hf : In t' (filter (compat n x) ts)) by (apply filter_In; auto).
+        rewrite Ef in Hf. destruct Hf as [-> | []]. reflexivity.
   - simpl in Hc.
     destruct (check_expr n e1) as [[] |] eqn:H1; try discriminate;
     destruct (check_expr n e2) as [[] |] eqn:H2; try discriminate.
@@ -626,11 +697,8 @@ Proof.
   - simpl in Hc. destruct (check_expr n e) as [[] |] eqn:He; try discriminate.
     destruct (Nat.eqb c0 c) eqn:E; try discriminate. apply Nat.eqb_eq in E. subst.
     eapply WT_Field; [apply IHe; exact He | exact Hc].
-  - simpl in Hc. destruct (check_expr n e) as [[] |] eqn:He; try discriminate;
-      inversion Hc; subst.
-    + apply WT_IsNone with (c := 0). eapply WT_Sub; [apply IHe; exact He | constructor].
-    + apply WT_IsNone with (c := c). eapply WT_Sub; [apply IHe; exact He | constructor].
-    + apply WT_IsNone with (c := c). apply IHe; exact He.
+  - simpl in Hc. destruct (check_expr n e) as [te |] eqn:He; try discriminate.
+    inversion Hc; subst. eapply WT_IsNoneAny. apply IHe; exact He.
   - simpl in Hc. destruct (check_expr n e) as [[] |] eqn:He; try discriminate;
       inversion Hc; subst.
     + apply (WT_NotNone _ _ _ _ _ c). eapply WT_Sub; [apply IHe; exact He | constructor].
@@ -659,7 +727,7 @@ Proof.
   - simpl in Hc. destruct (check_expr n e1) as [[] |] eqn:H1; try discriminate;
     destruct (check_expr n e2) as [[] |] eqn:H2; try discriminate.
     inversion Hc. subst. eapply WT_Index; eauto.
-  - simpl in Hc. destruct (check_expr n e1) as [[ | | | | | ? | ? | et | ?] |] eqn:H1; try discriminate;
+  - simpl in Hc. destruct (check_expr n e1) as [[ | | | | | ? | ? | et | ? | ? | | ? ? | ?] |] eqn:H1; try discriminate;
     destruct (check_expr n e2) as [t' |] eqn:H2; try discriminate.
     destruct (subb t' et) eqn:Hs; try discriminate. inversion Hc. subst.
     eapply WT_Append; [eauto | eapply WT_Sub; [eauto | apply subb_sound; exact Hs]].
@@ -675,8 +743,70 @@ Proof.
          | [ Hc : check_expr ?n (X (XTupleGet ?i) ?args) = Some _ |- _ ] =>
            (* an item of a tuple *)
            destruct args as [| a [| ? ?]]; simpl in Hc; try discriminate;
-           destruct (check_expr n a) as [[ | | | | | ? | ? | ? | ts] |] eqn:Ha; try discriminate;
+           destruct (check_expr n a) as [[ | | | | | ? | ? | ? | ts | ? | | ? ? | ?] |] eqn:Ha; try discriminate;
            eapply WT_TupleGet; [exact (Forall_inv H n _ Ha) | exact Hc]
+         end.
+    all: try match goal with
+         | [ Hc : check_expr ?n (X (XIsKind ?k) ?args) = Some _ |- _ ] =>
+           (* a kind test *)
+           destruct args as [| a [| ? ?]]; simpl in Hc; try discriminate;
+           destruct (check_expr n a) as [ta |] eqn:Ha; try discriminate;
+           injection Hc as <-; eapply WT_IsKind; exact (Forall_inv H n _ Ha)
+         end.
+    all: try match goal with
+         | [ Hc : check_expr ?n (X (XDictNew ?kt ?vt) ?args) = Some _ |- _ ] =>
+           (* a dict display *)
+           rewrite check_expr_dictnew in Hc;
+           destruct (check_args n args (alt kt vt (length args))) eqn:Ha; try discriminate;
+           injection Hc as <-; apply WT_DictNew; exact (args_sound_of n args H _ Ha)
+         end.
+    all: try match goal with
+         | [ Hc : check_expr ?n (X XDictGet ?args) = Some _ |- _ ] =>
+           (* a dict's value at a key *)
+           destruct args as [| d [| k [| ? ?]]]; try (simpl in Hc; discriminate);
+           rewrite check_expr_dictget in Hc;
+           destruct (check_expr n d) as [[] |] eqn:Hd; try discriminate;
+           destruct (check_args n [k] _) eqn:Ha; try discriminate; injection Hc as <-;
+           let Hk := fresh "Hk" in
+           pose proof (args_sound_of n [k] (Forall_inv_tail H) _ Ha) as Hk; inversion Hk; subst;
+           eapply WT_DictGet; [exact (Forall_inv H n _ Hd) | eassumption]
+         end.
+    all: try match goal with
+         | [ Hc : check_expr ?n (X XDictSet ?args) = Some _ |- _ ] =>
+           (* a dict store *)
+           destruct args as [| d [| k [| v [| ? ?]]]]; try (simpl in Hc; discriminate);
+           rewrite check_expr_dictset in Hc;
+           destruct (check_expr n d) as [[] |] eqn:Hd; try discriminate;
+           destruct (check_args n [k; v] _) eqn:Ha; try discriminate; injection Hc as <-;
+           let Hk := fresh "Hk" in
+           pose proof (args_sound_of n [k; v] (Forall_inv_tail H) _ Ha) as Hk; inversion Hk; subst;
+           match goal with Hr : Forall2 _ [v] _ |- _ => inversion Hr; subst end;
+           eapply WT_DictSet; [exact (Forall_inv H n _ Hd) | eassumption | eassumption]
+         end.
+    all: try match goal with
+         | [ Hc : check_expr ?n (X XDictHas ?args) = Some _ |- _ ] =>
+           (* a key test *)
+           destruct args as [| d [| k [| ? ?]]]; try (simpl in Hc; discriminate);
+           rewrite check_expr_dicthas in Hc;
+           destruct (check_expr n d) as [[] |] eqn:Hd; try discriminate;
+           destruct (check_args n [k] _) eqn:Ha; try discriminate; injection Hc as <-;
+           let Hk := fresh "Hk" in
+           pose proof (args_sound_of n [k] (Forall_inv_tail H) _ Ha) as Hk; inversion Hk; subst;
+           eapply WT_DictHas; [exact (Forall_inv H n _ Hd) | eassumption]
+         end.
+    all: try match goal with
+         | [ Hc : check_expr ?n (X XDictLen ?args) = Some _ |- _ ] =>
+           (* a dict's length *)
+           destruct args as [| d [| ? ?]]; simpl in Hc; try discriminate;
+           destruct (check_expr n d) as [[] |] eqn:Hd; try discriminate; injection Hc as <-;
+           eapply WT_DictLen; exact (Forall_inv H n _ Hd)
+         end.
+    all: try match goal with
+         | [ Hc : check_expr ?n (X (XAnyGet ?k) ?args) = Some _ |- _ ] =>
+           (* an Any read as a type *)
+           destruct args as [| a [| ? ?]]; simpl in Hc; try discriminate;
+           destruct (check_expr n a) as [[] |] eqn:Ha; try discriminate;
+           eapply WT_AnyGet; [exact (Forall_inv H n _ Ha) | exact Hc]
          end.
     all: try (destruct args; [simpl in Hc; inversion Hc; subst; constructor | discriminate]).
     all: match goal with
@@ -1074,12 +1204,12 @@ Proof.
     inversion Hc. subst. econstructor; eauto using range_inv_incl, range_inv_notin,
       check_against_sound, check_stmts_sound_of.
     apply orb_true_iff in Hd as [Hd | Hd]; [left; exact Hd | right; apply incl_b_sound; exact Hd].
-  - destruct (check_expr n sl) as [[ | | | | | ? | ? | et | ?] |] eqn:Hl; try discriminate.
+  - destruct (check_expr n sl) as [[ | | | | | ? | ? | et | ? | ? | | ? ? | ?] |] eqn:Hl; try discriminate.
     destruct (check_against n si TInt && check_against n se et) eqn:Hie; try discriminate.
     apply andb_true_iff in Hie as [Hi He].
     inversion Hc. subst. eapply WT_SetIndex; eauto using check_expr_sound, check_against_sound.
   - simpl in Hc.
-    destruct (nth_error locals ltmp) as [[ | | | | | ? | ? | et | ?] |] eqn:Ht; try discriminate;
+    destruct (nth_error locals ltmp) as [[ | | | | | ? | ? | et | ? | ? | | ? ? | ?] |] eqn:Ht; try discriminate;
     destruct (nth_error locals lk) as [[] |] eqn:Hk; try discriminate.
     destruct (nth_error locals lx) as [tx |] eqn:Hx; try discriminate.
     destruct (ty_eqb tx et) eqn:Hte; try discriminate. apply ty_eqb_eq in Hte. subst.

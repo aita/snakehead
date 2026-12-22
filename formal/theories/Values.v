@@ -57,7 +57,8 @@ Inductive otag : Type :=
 | ODict (m : dmeta)  (** a [dict]: its keys and values, alternating, in insertion order *)
 | OSet  (** a [set]: its elements, in insertion order *)
 | OExc (b : exc)  (** an object of the built-in exception class [b]: its fields, [args] and its traceback ([None] as made) *)
-| OBytes.  (** a [bytearray]: its bytes, each an int 0 to 255 *)
+| OBytes  (** a [bytearray]: its bytes, each an int 0 to 255 *)
+| OMap (kt vt : ty).  (** a [dict[kt, vt]] of the checked slice: its keys and values, alternating, in insertion order *)
 
 (** An object: what it is, and its fields' values or its elements. *)
 Definition obj : Type := (otag * list value)%type.
@@ -376,6 +377,36 @@ Definition list_set (h : heap) (o : value) (n : Z) (v : value) : outcome heap :=
     | _ => Stuck
     end
   | _ => Stuck
+  end.
+
+(** *** The checked slice's dicts ([OMap]): keys are ints or strs, equal as CPython's are *)
+
+Definition key_eqb (a b : value) : bool :=
+  match a, b with
+  | VInt x, VInt y => Z.eqb x y
+  | VStr x, VStr y => str_eqb x y
+  | _, _ => false
+  end.
+
+(** The value at key [k] of [kvs] (keys and values alternating). *)
+Fixpoint kget (k : value) (kvs : list value) : option value :=
+  match kvs with
+  | k' :: v :: r => if key_eqb k k' then Some v else kget k r
+  | _ => None
+  end.
+
+(** [kvs] with [k] set to [v]: in its place (the key kept), or last. *)
+Fixpoint kput (k v : value) (kvs : list value) : list value :=
+  match kvs with
+  | k' :: v' :: r => if key_eqb k k' then k' :: v :: r else k' :: v' :: kput k v r
+  | _ => [k; v]
+  end.
+
+(** A dict display's keys and values, put in order: a later one of a key replaces its value. *)
+Fixpoint kbuild (acc vs : list value) : list value :=
+  match vs with
+  | k :: v :: r => kbuild (kput k v acc) r
+  | _ => acc
   end.
 
 Definition list_append (h : heap) (o : value) (v : value) : outcome heap :=

@@ -25,6 +25,12 @@ Local Open Scope string_scope.
 Local Open Scope list_scope.
 #[local] Set Warnings "-register-all".
 
+Definition vkind (v : value) : kind :=
+  match v with
+  | VInt _ => VKInt | VBool _ => VKBool | VNone => VKNone | VStr _ => VKStr | VFloat _ => VKFloat
+  | VTuple _ => VKTuple | VRef _ => VKRef | VFun _ _ | VBytes _ => VKOther
+  end.
+
 Section Interp.
 
 Variable p : program.
@@ -114,8 +120,7 @@ Fixpoint eval_expr (fuel : nat) (st : store) (h : heap) (e : expr) {struct fuel}
       let* (va, h1) := eval_expr fuel' st h a in
       match va with
       | VNone => Ok (VBool is_, h1)
-      | VRef _ => Ok (VBool (negb is_), h1)
-      | _ => Stuck
+      | _ => Ok (VBool (negb is_), h1)
       end
     | NotNone a =>
       let* (va, h1) := eval_expr fuel' st h a in
@@ -174,6 +179,47 @@ Fixpoint eval_expr (fuel : nat) (st : store) (h : heap) (e : expr) {struct fuel}
       match op with
       | XFloat f => Ok (VFloat f, h1)
       | XTuple => Ok (VTuple vs, h1)
+      | XIsKind k => match vs with [v] => Ok (VBool (kind_eqb (vkind v) k), h1) | _ => Stuck end
+      | XDictNew kt vt => Ok (VRef (olen h1), alloc h1 (OMap kt vt, kbuild [] vs) None)
+      | XDictGet =>
+        match vs with
+        | [VRef l; k] =>
+          match oget h1 l with
+          | Some (OMap _ _, kvs) => match kget k kvs with Some v => Ok (v, h1) | None => Exn KeyError h1 end
+          | _ => Stuck
+          end
+        | _ => Stuck
+        end
+      | XDictSet =>
+        match vs with
+        | [VRef l; k; v] =>
+          match oget h1 l with
+          | Some (OMap kt vt, kvs) =>
+            Ok (VNone, mkheap (oset h1 l (OMap kt vt, kput k v kvs)) (out h1) (sites h1) (gs h1) (cur h1))
+          | _ => Stuck
+          end
+        | _ => Stuck
+        end
+      | XDictHas =>
+        match vs with
+        | [VRef l; k] =>
+          match oget h1 l with
+          | Some (OMap _ _, kvs) => Ok (VBool (match kget k kvs with Some _ => true | None => false end), h1)
+          | _ => Stuck
+          end
+        | _ => Stuck
+        end
+      | XDictLen =>
+        match vs with
+        | [VRef l] =>
+          match oget h1 l with
+          | Some (OMap _ _, kvs) => Ok (VInt (Z.of_nat (Nat.div2 (length kvs))), h1)
+          | _ => Stuck
+          end
+        | _ => Stuck
+        end
+      | XAnyGet k =>
+        match vs with [v] => if kind_eqb (vkind v) k then Ok (v, h1) else Exn TypeError h1 | _ => Stuck end
       | XTupleGet i =>
         match vs with
         | [VTuple xs] => match nth_error xs i with Some v => Ok (v, h1) | None => Stuck end

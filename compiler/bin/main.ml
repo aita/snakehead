@@ -61,8 +61,12 @@ options:
   --escapes          check: print each object made, and whether it lives in its function's frame
   --formal           check: run the checker proved sound in Rocq (formal/) on each function inside
                      its HIR slice; exit 1 if it rejects one the compiler accepted
-  --formal-infer     check: infer each function's unannotated locals with the inference proved sound
-                     in Rocq (formal/) and compare with the compiler's types; exit 1 if one differs
+  --formal-infer     check: infer each function's unannotated locals, parameters and return types
+                     with the inference proved sound in Rocq (formal/) and compare with the
+                     compiler's types; exit 1 if one differs
+  --verified-infer   check, cpp, build, run: what the source leaves unannotated in each function of
+                     the HIR slice is typed by the inference proved sound in Rocq (formal/), an
+                     error where it finds no type; the other functions keep the compiler's
   --checks           check: print each list index that keeps its bounds check, and why (the others
                      are proven in range and compile unchecked)
   --show-inferred    check: print each signature and annotation type inference filled in, with its line
@@ -98,6 +102,7 @@ type opts = {
   mutable escapes : bool;
   mutable formal : bool;
   mutable formal_infer : bool;
+  mutable verified_infer : bool;
   mutable checks : bool;
   mutable args : string list;
   mutable project : string option;
@@ -115,7 +120,7 @@ let jobs_count n =
   | _ -> prerr_endline ("-j takes a number of jobs, not " ^ n); exit 2
 
 let parse_opts args =
-  let o = { file = None; out = None; cc = "clang"; runtime = None; debug = true; release = None; shipping = false; ast_compare = true; effects = false; escapes = false; formal = false; formal_infer = false; checks = false; args = []; project = None; explain = false;
+  let o = { file = None; out = None; cc = "clang"; runtime = None; debug = true; release = None; shipping = false; ast_compare = true; effects = false; escapes = false; formal = false; formal_infer = false; verified_infer = false; checks = false; args = []; project = None; explain = false;
             modules = None; show_inferred = false; emit_annotated = false; write_record = None; jobs = None } in
   let rec go = function
     | [] -> ()
@@ -133,6 +138,7 @@ let parse_opts args =
     | "--escapes" :: rest -> o.escapes <- true; go rest
     | "--formal" :: rest -> o.formal <- true; go rest
     | "--formal-infer" :: rest -> o.formal_infer <- true; go rest
+    | "--verified-infer" :: rest -> o.verified_infer <- true; go rest
     | "--checks" :: rest -> o.checks <- true; go rest
     | "--explain" :: rest -> o.explain <- true; go rest
     | "--timings" :: rest -> Syntax.Timing.enabled := true; go rest
@@ -153,6 +159,12 @@ let parse_opts args =
   o
 
 (* [release]: the project's default profile (build(release=True)), which --release and --dev override *)
+(* --verified-infer: the verified inference's types, or the error it gives *)
+let verified_inference p =
+  let typed, left = Formal.Bridge.verified_inference p in
+  Printf.eprintf "note: verified inference: %d function%s typed by it, %d outside its slice (the compiler's inference)\n%!"
+    typed (if typed = 1 then "" else "s") left
+
 let toolchain ?(release = false) o ~build_dir =
   let profile = if Option.value o.release ~default:release then Driver.Toolchain.Release else Driver.Toolchain.Dev in
   match String.split_on_char '=' o.cc with
@@ -367,6 +379,7 @@ let () =
         List.iter print_endline lines;
         if not ok then exit 1
       end;
+      if o.verified_infer then verified_inference p;
       (* every module's file *)
       (if o.ast_compare then
          let root = Filename.dirname (Driver.Build.find_runtime ?runtime:o.runtime ()) in
@@ -387,11 +400,13 @@ let () =
            go (List.combine files dumps));
       print_endline (file ^ ": ok")
     | "cpp" ->
+      if o.verified_infer then verified_inference (Semantic.Front.load_program ~project file);
       let modules = Option.value o.modules ~default:project.modules in
       let g = Driver.Build.generate ~project ~modules file in
       let cppms, main_cpp, smap, spis = Driver.Build.write_generated (Option.value o.out ~default:".") g in
       List.iter print_endline (List.map snd cppms @ Option.to_list main_cpp @ [ smap ] @ spis)
     | "build" | "run" ->
+      if o.verified_infer then verified_inference (Semantic.Front.load_program ~project file);
       let build_dir = Option.value o.out ~default:"build" in
       let t = toolchain ~release:project.release o ~build_dir in
       let modules = Option.value o.modules ~default:project.modules in

@@ -315,7 +315,10 @@ Fixpoint er (A : list nat) (e : expr) : list exc :=
   | Append a b => er A a ++ er A b
   | Global _ => [NameError]
   | X (XOpaque _ _ rs _) args => flat_map (er A) args ++ rs
-  | X (XFloat _) args | X XTuple args | X (XTupleGet _) args => flat_map (er A) args
+  | X (XFloat _) args | X XTuple args | X (XTupleGet _) args | X (XIsKind _) args => flat_map (er A) args
+  | X (XAnyGet _) args => flat_map (er A) args ++ [TypeError]
+  | X (XDictNew _ _) args | X XDictSet args | X XDictHas args | X XDictLen args => flat_map (er A) args
+  | X XDictGet args => flat_map (er A) args ++ [KeyError]
   | X _ _ => [BaseException]  (* the interpreter's only: anything *)
   end.
 
@@ -678,7 +681,7 @@ Proof.
     + eapply ok_bind; [eapply Hsub; eauto; incl_tac |]. intros [va h1] _ _.
       apply (ok_bind _ (fun _ : Z => True)); [| intros; exact I].
       unfold len_of. destruct va; simpl; auto.
-      destruct (vget (ostore h1) l) as [[[c | t | | | ? | ] vs] |]; simpl; exact I.
+      destruct (vget (ostore h1) l) as [[[c | t | | | ? | | ? ?] vs] |]; simpl; exact I.
     + eapply ok_bind; [eapply Hsubs; eauto; incl_tac |]. intros [vs h1] _ _.
       destruct (texts vs); exact I.
     + eapply ok_bind; [eapply Hsubs; eauto; incl_tac |]. intros [vs h1] _ _. exact I.
@@ -687,19 +690,21 @@ Proof.
       destruct vb; try exact I.
       apply (ok_bind _ (fun _ : value => True)); [| intros; exact I].
       unfold list_get. destruct va; simpl; auto.
-      destruct (vget (ostore h2) l) as [[[c | t | | | ? | ] vs] |]; simpl; auto.
+      destruct (vget (ostore h2) l) as [[[c | t | | | ? | | ? ?] vs] |]; simpl; auto.
       destruct (norm_index _ _); simpl; [destruct (vget _ _); exact I |].
       apply covers_app_r, covers_app_r, covers_one.
     + eapply ok_bind; [eapply Hsub; eauto; incl_tac |]. intros [va h1] _ _.
       eapply ok_bind; [eapply Hsub; eauto; incl_tac |]. intros [vb h2] _ _.
       apply (ok_bind _ (fun _ : heap => True)); [| intros; exact I].
       unfold list_append. destruct va; simpl; auto.
-      destruct (vget (ostore h2) l) as [[[c | t | | | ? | ] vs] |]; simpl; exact I.
+      destruct (vget (ostore h2) l) as [[[c | t | | | ? | | ? ?] vs] |]; simpl; exact I.
     + destruct (gget h g); simpl; auto. apply covers_one.
     + destruct op; try apply ok_top.
       all: eapply ok_bind; [eapply Hsubs; [eauto | first [apply incl_appl, incl_refl | apply incl_refl]] |];
         intros [vs h1] _ _.
       all: first [solve [simpl; repeat match goal with |- context [match ?x with _ => _ end] => destruct x end; exact I]
+                 | solve [simpl; repeat match goal with |- context [match ?x with _ => _ end] => destruct x end;
+                          first [exact I | apply covers_app_r, covers_one]]
                  | eapply ok_mono; [apply Hopq | | auto]; intros x; apply covers_incl; apply incl_appr, incl_refl].
   - (* argument lists *)
     intros A st h es HA. destruct es as [| e es]; simpl; auto.
@@ -776,7 +781,7 @@ Proof.
       destruct vb; try exact I.
       apply (ok_bind_s (covers [IndexError]) _ (fun _ : heap => True)).
       { unfold list_set. destruct va; simpl; auto.
-        destruct (vget (ostore h3) l) as [[[c | t | | | ? | ] vs] |]; simpl; auto.
+        destruct (vget (ostore h3) l) as [[[c | t | | | ? | | ? ?] vs] |]; simpl; auto.
         destruct (norm_index _ _); simpl; auto. apply covers_one. }
       { intros x h4 Hx. unfold res_ok; simpl. split; [split; [apply grows_refl | exact I] |].
         eapply covers_incl; [| exact Hx]. incl_tac. }

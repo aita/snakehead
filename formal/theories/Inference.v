@@ -124,13 +124,18 @@ Inductive pty : Type :=
 | PClass (c : nat)
 | POpt (c : nat)
 | PList (a : pty)
-| PTuple (ps : list pty).
+| PTuple (ps : list pty)
+| PFixed (t : ty).  (** a type the inference takes whole: a union *)
 
 Fixpoint of_ty (t : ty) : pty :=
   match t with
   | TInt => PInt | TBool => PBool | TNone => PNone | TStr => PStr | TFloat => PFloat
   | TClass c => PClass c | TOptional c => POpt c | TList a => PList (of_ty a)
   | TTuple ts => PTuple (map of_ty ts)
+  | TUnion ts => PFixed (TUnion ts)
+  | TAny => PFixed TAny
+  | TDict a b => PFixed (TDict a b)
+  | TParam i => PFixed (TParam i)
   end.
 
 (** The type, if it has no hole. *)
@@ -147,6 +152,7 @@ Fixpoint to_ty (p : pty) : option ty :=
           | [] => Some []
           | q :: ps' => match to_ty q, go ps' with Some t, Some ts => Some (t :: ts) | _, _ => None end
           end) ps)
+  | PFixed t => Some t
   end.
 
 (** The type, a hole made [int] (a list literal nothing constrains). *)
@@ -156,6 +162,7 @@ Fixpoint default_ty (p : pty) : ty :=
   | PClass c => TClass c | POpt c => TOptional c
   | PList a => TList (default_ty a)
   | PTuple ps => TTuple (map default_ty ps)
+  | PFixed t => t
   end.
 
 Fixpoint pty_eqb (a b : pty) : bool :=
@@ -163,6 +170,7 @@ Fixpoint pty_eqb (a b : pty) : bool :=
   | PAny, PAny | PInt, PInt | PBool, PBool | PNone, PNone | PStr, PStr | PFloat, PFloat => true
   | PClass c, PClass d | POpt c, POpt d => Nat.eqb c d
   | PList a', PList b' => pty_eqb a' b'
+  | PFixed a', PFixed b' => ty_eqb a' b'
   | PTuple xs, PTuple ys =>
     (fix go (xs ys : list pty) : bool :=
        match xs, ys with
@@ -193,11 +201,28 @@ Fixpoint punify (a b : pty) : option pty :=
   | _, _ => if pty_eqb a b then Some a else None
   end.
 
-(** The least type of both, as [Checker.join], holes filled. *)
+(** A type [None] joins into a union with: not a class (whose join is [POpt]), not [None]. *)
+Definition scalar_ty (p : pty) : option ty :=
+  match p with PAny | PNone | PClass _ | POpt _ | PFixed TAny | PFixed (TUnion _) => None | _ => to_ty p end.
+
+(** A union that has [p]'s type already. *)
+Definition union_has (ts : list ty) (p : pty) : option pty :=
+  match to_ty p with
+  | Some t => if existsb (ty_eqb t) ts then Some (PFixed (TUnion ts)) else None
+  | None => None
+  end.
+
+(** The least type of both, as [Checker.join], holes filled; a scalar and [None] their union
+    ([int | None], as the compiler writes it). *)
 Definition pjoin (a b : pty) : option pty :=
   match a, b with
   | PClass c, PNone | PNone, PClass c | PNone, POpt c | POpt c, PNone => Some (POpt c)
   | PClass c, POpt d | POpt d, PClass c => if Nat.eqb c d then Some (POpt d) else None
+  | PFixed (TUnion ts), PFixed (TUnion us) => if ty_eqb (TUnion ts) (TUnion us) then Some a else None
+  | PFixed (TUnion ts), _ => match b with PAny => Some a | _ => union_has ts b end
+  | _, PFixed (TUnion ts) => match a with PAny => Some b | _ => union_has ts a end
+  | _, PNone => match scalar_ty a with Some t => Some (PFixed (TUnion [t; TNone])) | None => punify a b end
+  | PNone, _ => match scalar_ty b with Some t => Some (PFixed (TUnion [t; TNone])) | None => punify a b end
   | _, _ => punify a b
   end.
 
@@ -212,7 +237,7 @@ Definition set_nth {A} (l : list A) (x : nat) (v : A) : list A :=
 Section Flow.
 
 Variable cl : list cls.
-Variable sg : list sig.
+Variable rets : list pty.  (** what each function gives back, as far as known *)
 Variable free : list bool.  (** the locals left to inference *)
 
 Definition is_free (x : nat) : bool := nth x free false.
@@ -254,7 +279,9 @@ Fixpoint iexpr (G : list pty) (n : list fact) (e : expr) : option pty :=
   | Str _ | Concat _ _ | Format _ => Some PStr
   | Local x =>
     match nth_error G x with
-    | Some (POpt c) => if fmem (FIsNot x KNone) n then Some (PClass c) else Some (POpt c)
+    | Some (POpt c) => if fmem (FIsNot x VKNone) n then Some (PClass c) else Some (POpt c)
+    | Some (PFixed (TUnion ts)) =>
+      match filter (compat n x) ts with [t] => Some (of_ty t) | _ => Some (PFixed (TUnion ts)) end
     | p => p
     end
   | IfExp c a b =>
@@ -262,7 +289,7 @@ Fixpoint iexpr (G : list pty) (n : list fact) (e : expr) : option pty :=
     | Some ta, Some tb => pjoin ta tb
     | _, _ => None
     end
-  | Call (Func f) _ => match nth_error sg f with Some (_, r) => Some (of_ty r) | None => None end
+  | Call (Func f) _ => match nth_error rets f with Some PAny | None => None | r => r end
   | Call (Ctor c _) _ => Some (PClass c)
   | Field _ c i => option_map of_ty (field_ty cl c i)
   | NotNone a =>
@@ -282,11 +309,19 @@ Fixpoint iexpr (G : list pty) (n : list fact) (e : expr) : option pty :=
           | e' :: es' => match iexpr G n e', items es' with Some a, Some b => Some (a :: b) | _, _ => None end
           end) args)
   | X (XTupleGet i) [a] => match iexpr G n a with Some (PTuple ps) => nth_error ps i | _ => None end
+  | X (XIsKind _) [a] => match iexpr G n a with Some _ => Some PBool | None => None end
+  | X (XDictNew kt vt) _ => Some (PFixed (TDict kt vt))
+  | X XDictGet [d; _] => match iexpr G n d with Some (PFixed (TDict _ vt)) => Some (of_ty vt) | _ => None end
+  | X XDictSet _ => Some PNone
+  | X XDictHas _ => Some PBool
+  | X XDictLen _ => Some PInt
+  | X (XAnyGet k) [a] =>
+    match iexpr G n a with Some (PFixed TAny) => option_map of_ty (kind_ty k) | _ => None end
   | Global _ | X _ _ => None
   end.
 
 Definition passign_narrow (x : nat) (t : pty) (n : list fact) : list fact :=
-  (match t with PClass _ => [FIsNot x KNone] | _ => [] end) ++ forget x n.
+  (match t with PClass _ => [FIsNot x VKNone] | _ => [] end) ++ forget x n.
 
 Definition pelem (G : list pty) (x : nat) : pty :=
   match nth_error G x with Some (PList a) => a | _ => PAny end.
@@ -398,7 +433,7 @@ Definition elem_of (t : option ty) : option ty :=
 
 (** A list literal's element type with nothing expected: what its elements give. *)
 Definition lit_default (es : list expr) : ty :=
-  match iexpr cl sg (map of_ty locals) [] (ListLit TNone es) with
+  match iexpr cl (map (fun s => of_ty (snd s)) sg) (map of_ty locals) [] (ListLit TNone es) with
   | Some (PList a) => default_ty a
   | _ => TInt
   end.
@@ -409,6 +444,9 @@ Fixpoint elab (ex : option ty) (e : expr) : expr :=
   | X XTuple args =>
     X XTuple (elabs elab (match ex with Some (TTuple ts) => map Some ts | _ => [] end) args)
   | X (XTupleGet i) args => X (XTupleGet i) (elabs elab [] args)
+  | X (XDictNew kt vt) args => X (XDictNew kt vt) (elabs elab (map Some (alt kt vt (length args))) args)
+  | X XDictGet args => X XDictGet (elabs elab [] args)
+  | X XDictSet args => X XDictSet (elabs elab [] args)
   | Int _ | Bool _ | None_ | Local _ | Str _ | Global _ | X _ _ => e
   | Arith op a b => Arith op (elab None a) (elab None b)
   | Neg a => Neg (elab None a)
@@ -489,7 +527,7 @@ Definition infer_func (cl : list cls) (sg : list sig) (ef : efunc) : option func
   let free := map (fun _ => false) (eparams ef) ++ map (fun o => match o with None => true | Some _ => false end) (eextra ef) in
   let G0 := map of_ty (eparams ef) ++ map (fun o => match o with Some t => of_ty t | None => PAny end) (eextra ef) in
   let fuel := 3 * length (eextra ef) + 2 in
-  match iterate cl sg free fuel (ebody ef) G0 with
+  match iterate cl (map (fun s => of_ty (snd s)) sg) free fuel (ebody ef) G0 with
   | Some G =>
     match complete (eextra ef) (skipn (length (eparams ef)) G) with
     | Some extra =>
@@ -631,6 +669,266 @@ Proof.
   intro H. inversion H. subst. split.
   - apply check_func_sound. exact Hc.
   - eapply infer_func_refines. exact Hg.
+Qed.
+
+(** ** Signatures from the calls
+
+    A program whose functions may leave parameters and return types unannotated, as Python
+    lets them: each parameter takes the join of what its calls pass, each return type the join
+    of what its [return]s give ([None] where the body may end without one); a parameter no call
+    in the program constrains is a type parameter, used only as itself (the bare [T] the
+    compiler's generalisation writes). Untrusted, as the locals' inference: the signatures it
+    finds are only a guess each function is then checked against, by the verified checker. *)
+
+Record pfunc : Type := {
+  pparams : list (option ty);  (** [None] for a parameter left to inference *)
+  pextra : list (option ty);
+  pret : option ty;
+  pbody : list stmt;
+}.
+
+Inductive event : Type :=
+| ECall (f : nat) (args : list (option pty))  (** a call, with what it passes *)
+| ERet (t : option pty).  (** a [return] (or the end of the body), with what it gives *)
+
+Section Calls.
+
+Variable cl : list cls.
+Variable rets : list pty.
+Variable G : list pty.  (** the locals, as the flow analysis left them *)
+
+Fixpoint ecalls (n : list fact) (e : expr) : list event :=
+  let fix all (es : list expr) : list event :=
+      match es with [] => [] | e' :: es' => ecalls n e' ++ all es' end in
+  match e with
+  | Int _ | Bool _ | None_ | Local _ | Str _ | Global _ => []
+  | Arith _ a b | Compare _ a b | And a b | Or a b | Concat a b | StrCompare _ a b
+  | Index a b | Append a b => ecalls n a ++ ecalls n b
+  | Neg a | Not a | IsNone a _ | NotNone a | Len a | Field a _ _ => ecalls n a
+  | IfExp c a b => ecalls n c ++ ecalls (narrow true c ++ n) a ++ ecalls (narrow false c ++ n) b
+  | Call (Func f) args => ECall f (map (iexpr cl rets G n) args) :: all args
+  | Call (Ctor _ _) args | Format args | ListLit _ args | X _ args => all args
+  end.
+
+Fixpoint cstmt (n : list fact) (s : stmt) : list event * (list fact * bool) :=
+  let fix go (n : list fact) (l : list stmt) : list event * (list fact * bool) :=
+      match l with
+      | [] => ([], (n, false))
+      | x :: l' =>
+        let '(e1, (n1, a1)) := cstmt n x in
+        let '(e2, (n2, a2)) := go n1 l' in
+        (e1 ++ e2, (n2, a1 || a2))
+      end in
+  let fix goh (l : list (list exc * list stmt)) : list event * list (list fact * bool) :=
+      match l with
+      | [] => ([], [])
+      | (_, b) :: l' =>
+        let '(e1, r) := go [] b in
+        let '(e2, rs) := goh l' in
+        (e1 ++ e2, r :: rs)
+      end in
+  match s with
+  | Assign x e =>
+    (ecalls n e, (match iexpr cl rets G n e with Some t => passign_narrow x t n | None => forget x n end, false))
+  | SetField o _ _ e => (ecalls n o ++ ecalls n e, (n, false))
+  | ExprStmt e | SetGlobal _ e => (ecalls n e, (n, false))
+  | SetIndex l i e => (ecalls n e ++ ecalls n l ++ ecalls n i, (n, false))
+  | Print args => (flat_map (ecalls n) args, (n, false))
+  | If c s1 s2 =>
+    let '(e1, (n1, a1)) := go (narrow true c ++ n) s1 in
+    let '(e2, (n2, a2)) := go (narrow false c ++ n) s2 in
+    (ecalls n c ++ e1 ++ e2, (join_narrow n1 a1 n2 a2, a1 && a2))
+  | While c body =>
+    let inv := loop_inv n body in
+    (ecalls inv c ++ fst (go (narrow true c ++ inv) body), (inv, false))
+  | ForRange x a b _ body =>
+    let inv := range_inv n x body in
+    (ecalls n a ++ ecalls n b ++ fst (go inv body), (inv, false))
+  | ListLoop x _ k body =>
+    let inv := list_inv n x k body in
+    (fst (go inv body), (inv, false))
+  | Return (Some e) => (ecalls n e ++ [ERet (iexpr cl rets G n e)], (n, true))
+  | Return None => ([ERet (Some PNone)], (n, true))
+  | Raise _ | Break | Continue => ([], (n, true))
+  | Try body hs orelse fin =>
+    let '(e1, (nb, ab)) := go n body in
+    let '(e2, rs) := goh hs in
+    let '(e3, (no, ao)) := go nb orelse in
+    let nj := join_all ((no, ao) :: rs) in
+    let '(e4, (nf, af)) := go nj fin in
+    (e1 ++ e2 ++ e3 ++ e4, (nf, af || ((ab || ao) && forallb snd rs)))
+  | Pass => ([], (n, false))
+  end.
+
+Fixpoint cstmts (n : list fact) (l : list stmt) : list event * (list fact * bool) :=
+  match l with
+  | [] => ([], (n, false))
+  | x :: l' =>
+    let '(e1, (n1, a1)) := cstmt n x in
+    let '(e2, (n2, a2)) := cstmts n1 l' in
+    (e1 ++ e2, (n2, a1 || a2))
+  end.
+
+Definition is_ret (ev : event) : bool := match ev with ERet _ => true | ECall _ _ => false end.
+
+(** The body's events: an end it may reach without a [return] gives [None], unless a [return]
+    gives something (mypy's "missing return statement", which the checker judges). *)
+Definition cbody (body : list stmt) : list event :=
+  let '(es, (_, a)) := cstmts [] body in
+  if a || existsb is_ret es then es else es ++ [ERet (Some PNone)].
+
+End Calls.
+
+Definition opt_pty (o : option ty) : pty := match o with Some t => of_ty t | None => PAny end.
+Definition is_hole (o : option ty) : bool := match o with None => true | Some _ => false end.
+
+(** [p] joined with what [o] gives, where the slot is left to inference; a join that fails
+    leaves it (the checker judges the call). *)
+Definition pconstrain (free : bool) (p : pty) (o : option pty) : pty :=
+  if free then match o with Some t => match pjoin p t with Some p' => p' | None => p end | None => p end
+  else p.
+
+Fixpoint add_args (os : list (option ty)) (ps : list pty) (args : list (option pty)) : list pty :=
+  match os, ps with
+  | o :: os', p :: ps' => pconstrain (is_hole o) p (hd None args) :: add_args os' ps' (tl args)
+  | _, _ => ps
+  end.
+
+Fixpoint map2 {A B C} (f : A -> B -> C) (l1 : list A) (l2 : list B) : list C :=
+  match l1, l2 with
+  | a :: l1', b :: l2' => f a b :: map2 f l1' l2'
+  | _, _ => []
+  end.
+
+(** What the program knows of each function's parameters and return type. *)
+Definition sig_state : Type := list (list pty * pty).
+
+(** One function's events, its locals inferred under what is known. *)
+Definition fn_events (cl : list cls) (st : sig_state) (pf : pfunc) (ps : list pty) : list event :=
+  let rets := map snd st in
+  let free := map (fun _ => false) (pparams pf) ++ map is_hole (pextra pf) in
+  let G0 := ps ++ map opt_pty (pextra pf) in
+  match iterate cl rets free (3 * length (pextra pf) + 2) (pbody pf) G0 with
+  | Some G => cbody cl rets G (pbody pf)
+  | None => []
+  end.
+
+Fixpoint fold_calls (i : nat) (os : list (option ty)) (ps : list pty) (evs : list event) : list pty :=
+  match evs with
+  | [] => ps
+  | ECall f args :: evs' => fold_calls i os (if Nat.eqb f i then add_args os ps args else ps) evs'
+  | ERet _ :: evs' => fold_calls i os ps evs'
+  end.
+
+Fixpoint fold_rets (free : bool) (r : pty) (evs : list event) : pty :=
+  match evs with
+  | [] => r
+  | ERet t :: evs' => fold_rets free (pconstrain free r t) evs'
+  | ECall _ _ :: evs' => fold_rets free r evs'
+  end.
+
+Fixpoint index_from {A} (i : nat) (l : list A) : list (nat * A) :=
+  match l with [] => [] | x :: l' => (i, x) :: index_from (S i) l' end.
+
+(** One pass over the program: every call joined into its callee's parameters, every function's
+    [return]s into its return type. [given]: calls the program makes outside what inference
+    sees (the bridge's, from functions outside the slice, typed by the compiler): guesses as
+    good as any, the checker judging what they lead to. *)
+Definition round (cl : list cls) (given : list event) (pfs : list pfunc) (st : sig_state) : sig_state :=
+  let evss := map2 (fun pf s => fn_events cl st pf (fst s)) pfs st in
+  let calls := given ++ concat evss in
+  map2 (fun ipf es =>
+          let '(i, pf) := ipf in
+          let '(s, evs) := es in
+          (fold_calls i (pparams pf) (fst s) calls, fold_rets (is_hole (pret pf)) (snd s) evs))
+       (index_from 0 pfs) (combine st evss).
+
+Definition state_eqb (a b : sig_state) : bool :=
+  (Nat.eqb (length a) (length b) &&
+   forallb (fun xy => ptys_eqb (fst (fst xy)) (fst (snd xy)) && pty_eqb (snd (fst xy)) (snd (snd xy))) (combine a b))%bool.
+
+Fixpoint sig_iterate (cl : list cls) (given : list event) (pfs : list pfunc) (fuel : nat) (st : sig_state) : sig_state :=
+  match fuel with
+  | 0 => st
+  | S k => let st' := round cl given pfs st in if state_eqb st st' then st else sig_iterate cl given pfs k st'
+  end.
+
+(** A slot's type: its annotation, else what inference found (a parameter nothing constrains a
+    type parameter, numbered by its position; a return type nothing gives [None]). *)
+Fixpoint fill_params (j : nat) (os : list (option ty)) (ps : list pty) : list ty :=
+  match os with
+  | [] => []
+  | Some t :: os' => t :: fill_params (S j) os' (tl ps)
+  | None :: os' =>
+    (match hd PAny ps with PAny => TParam j | p => default_ty p end) :: fill_params (S j) os' (tl ps)
+  end.
+
+Definition fill_ret (o : option ty) (r : pty) : ty :=
+  match o with Some t => t | None => match r with PAny => TNone | _ => default_ty r end end.
+
+Definition holes_count (pfs : list pfunc) : nat :=
+  fold_right (fun pf k => length (filter is_hole (pparams pf)) + (if is_hole (pret pf) then 1 else 0) + k) 0 pfs.
+
+Definition call_sigs (cl : list cls) (given : list event) (pfs : list pfunc) : list sig :=
+  let st0 := map (fun pf => (map opt_pty (pparams pf), opt_pty (pret pf))) pfs in
+  let st := sig_iterate cl given pfs (3 * holes_count pfs + 2) st0 in
+  map2 (fun pf s => (fill_params 0 (pparams pf) (fst s), fill_ret (pret pf) (snd s))) pfs st.
+
+Definition ef_of (pf : pfunc) (s : sig) : efunc :=
+  {| eparams := fst s; eextra := pextra pf; eret := snd s; ebody := pbody pf |}.
+
+(** Each function with the signatures found, its locals inferred, checked by the verified
+    checker against all the signatures. *)
+Definition infer_program (cl : list cls) (given : list event) (pfs : list pfunc) : list (option func) :=
+  let sg := call_sigs cl given pfs in
+  map2 (fun pf s => infer_check_func cl sg (ef_of pf s)) pfs sg.
+
+(** [f] is [pf] with its holes filled. *)
+Definition refines_pfunc (f : func) (pf : pfunc) : Prop :=
+  Forall2 (fun t o => fills o t) (fparams f) (pparams pf) /\ fills (pret pf) (fret f) /\
+  Forall2 (fun t o => fills o t) (fextra f) (pextra pf) /\
+  map erase_stmt (fbody f) = map erase_stmt (pbody pf).
+
+Lemma fill_params_fills j os ps : Forall2 (fun t o => fills o t) (fill_params j os ps) os.
+Proof.
+  revert j ps. induction os as [| [t |] os IH]; intros j ps; simpl; constructor; simpl; auto.
+Qed.
+
+Lemma fill_ret_fills o r : fills o (fill_ret o r).
+Proof. destruct o; simpl; auto. Qed.
+
+Lemma nth_map2 {A B C} (f : A -> B -> C) l1 l2 i c :
+  nth_error (map2 f l1 l2) i = Some c ->
+  exists a b, nth_error l1 i = Some a /\ nth_error l2 i = Some b /\ c = f a b.
+Proof.
+  revert l2 i. induction l1 as [| a l1 IH]; intros [| b l2] [| i] H; simpl in *; try discriminate.
+  - inversion H. eauto.
+  - eauto.
+Qed.
+
+(** Soundness: a function inference gives back is well typed under the signatures found, its
+    own signature among them, and it is its source with the holes filled. *)
+Theorem infer_program_sound cl given pfs i f :
+  nth_error (infer_program cl given pfs) i = Some (Some f) ->
+  exists pf, nth_error pfs i = Some pf /\
+    wt_func cl (call_sigs cl given pfs) f /\
+    nth_error (call_sigs cl given pfs) i = Some (fparams f, fret f) /\
+    refines_pfunc f pf.
+Proof.
+  unfold infer_program. intro H.
+  destruct (nth_map2 _ _ _ _ _ H) as (pf & s & Hpf & Hs & Hf).
+  symmetry in Hf. destruct (infer_check_func_sound _ _ _ _ Hf) as [Hwt (Hp & Hr & Hx & Hb)].
+  exists pf. split; [exact Hpf |]. split; [exact Hwt |].
+  pose proof Hs as Hs2. unfold call_sigs in Hs2.
+  destruct (nth_map2 _ _ _ _ _ Hs2) as (pf' & s' & Hpf' & _ & Hss).
+  rewrite Hpf in Hpf'. inversion Hpf'. subst pf'.
+  simpl in Hp, Hr, Hx, Hb. split.
+  - rewrite Hs. destruct s as [ps r]. simpl in Hp, Hr. subst. reflexivity.
+  - rewrite Hss in Hp, Hr. simpl in Hp, Hr. repeat split.
+    + rewrite Hp. apply fill_params_fills.
+    + rewrite Hr. apply fill_ret_fills.
+    + exact Hx.
+    + exact Hb.
 Qed.
 
 (** ** Examples *)

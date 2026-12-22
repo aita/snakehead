@@ -34,7 +34,11 @@ Inductive ty : Type :=
 | TClass (c : nat)
 | TOptional (c : nat)
 | TList (t : ty)  (** [list[t]]: a mutable object of the heap *)
-| TTuple (ts : list ty).  (** [tuple[t1, ..., tn]]: a value *)
+| TTuple (ts : list ty)  (** [tuple[t1, ..., tn]]: a value *)
+| TUnion (ts : list ty)  (** [t1 | ... | tn]: a value of one of them *)
+| TAny  (** [Any]: a value of any type, read as one only after a test *)
+| TDict (kt vt : ty)  (** [dict[kt, vt]]: a mutable object of the heap *)
+| TParam (i : nat).  (** a type parameter (a generic function's, or a [Protocol] parameter's): any value, used only as itself *)
 
 (** An exception's class. [XB n]: the built-in class [n] (CPython 3.14's hierarchy without the
     groups, numbered as the compiler's [Exceptions.classes]: [builtin_bases] gives each one's
@@ -277,11 +281,31 @@ Inductive prim : Type :=
    codecs by number (0 encode, 1 decode, 2 fromhex, 3 hex) *)
 | PBytes | PBytesOf | PByteArrayOf | PCodec (n : nat).
 
+(** A value's kind: what a run-time test of it (`is None`, [isinstance]) can tell apart. *)
+Inductive kind : Type := VKInt | VKBool | VKNone | VKStr | VKFloat | VKTuple | VKRef | VKOther.
+
+Definition kind_eqb (a b : kind) : bool :=
+  match a, b with
+  | VKInt, VKInt | VKBool, VKBool | VKNone, VKNone | VKStr, VKStr | VKFloat, VKFloat | VKTuple, VKTuple
+  | VKRef, VKRef | VKOther, VKOther => true
+  | _, _ => false
+  end.
+
+Lemma kind_eqb_eq a b : kind_eqb a b = true <-> a = b.
+Proof. destruct a, b; simpl; split; congruence. Qed.
+
 (** What only the interpreter runs ([X]): each takes its arguments' values. *)
 Inductive xop : Type :=
 | XFloat (f : float)  (** a float literal *)
 | XTuple  (** a tuple of the arguments: the typed slice's tuple literal *)
 | XTupleGet (i : nat)  (** item [i] of a tuple of more than [i] items *)
+| XIsKind (k : kind)  (** whether the argument is of kind [k]: an [isinstance] of a union *)
+| XAnyGet (k : kind)  (** an [Any] read as the type of kind [k]: TypeError when it holds another *)
+| XDictNew (kt vt : ty)  (** a dict display: its keys and values, alternating *)
+| XDictGet  (** [d[k]]: KeyError when [k] is not a key *)
+| XDictSet  (** [d[k] = v] *)
+| XDictHas  (** [k in d] *)
+| XDictLen  (** [len(d)] *)
 | XPrim (op : prim)  (** a runtime operation (Prims) *)
 | XInvoke (m : nat)  (** method [m] of the first argument's class: virtual dispatch *)
 | XCurExc  (** the exception the handler entered took, as an object *)
