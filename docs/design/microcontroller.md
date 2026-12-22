@@ -380,7 +380,43 @@ The bytecode leaves room for a JIT later:
 - **Shared slow paths.** Each opcode's slow path (a failed type check, the `Any` operation, a raise)
   is one C++ function. The interpreter and JIT code both call it, so the two cannot disagree.
 - **Where a JIT would run.** A method JIT is more likely than tracing on the RP2350 (520 KiB of RAM,
-  Cortex-M33 with an FPU). On a desktop, the ahead-of-time C++ path fills that role.
+  Cortex-M33 with an FPU). On a desktop, the ahead-of-time C++ path fills that role, and the
+  JIT below runs code that arrives at run time through it.
+
+### A JIT through the C++ compiler (planned, desktops and hosts)
+
+A second JIT mode, beside the method JIT above: hot code of the VM compiled by the C++ path and a
+C++ compiler on the machine, as Ruby's MJIT compiled C, with no code generator of its own (no
+LLVM, as 5.3 T5 of SPEC.md keeps generated code C++). Where it runs: a desktop shvm, the REPL's
+host, a host that embeds the VM, wherever clang or GCC is installed; never on a microcontroller.
+
+- **What is compiled.** A function (or a module's body) whose `LOOP` counter or call count
+  passes a threshold, from its **source**, not its bytecode: the image keeps each function's
+  typed HIR, or the host keeps the chunk's source, as the REPL does. The C++ path's own
+  lowering and emitter make the C++ (dynamic code through the C++ path of 9.8), so the JIT's
+  code means what ahead-of-time code means and needs no tests of its own beyond the corpus run
+  through it.
+- **How it joins the VM.** As the host glue of 9.13 does: the compiled function is a native
+  `void (*)(Slot* args, Slot* ret)` with the same conversions between words and C++ values
+  (`vm_host.hpp`), built into a shared library, loaded with `dlopen`, and patched into the
+  function's entry, so that a `CALL` to it becomes a `CALLN`. The objects are the same objects
+  (one runtime, one heap: section 6), so nothing is copied across.
+- **When.** Compiling takes from a tenth of a second to seconds, so it runs on a thread of its
+  own while the interpreter goes on; the next call takes the compiled code. A cache keyed as
+  the build cache's (the source, the headers, the compiler and its flags) keeps the libraries
+  between runs, so a program's second run starts compiled.
+- **What stays the interpreter's.** A frame already running (no on-stack replacement: the next
+  call enters the compiled code), a generator suspended in the interpreter, and a function
+  whose source changed (the REPL redefines it: its entry goes back to the bytecode and the
+  library is dropped once no frame runs it). A failed compile leaves the function interpreted
+  and says why once.
+- **Type feedback.** Dynamic code's cache slots tell which types a call sees; the C++ made from
+  them would be specialized with a guard that returns to the interpreter's code at the call when
+  it fails, as the method JIT's side exits do. Later than the first form, which compiles the
+  typed code alone.
+- **Open:** the threshold and how it is measured; whether the compiler is found on PATH or named
+  by the host; a library per function or per batch (fewer `dlopen`s, one compile for several
+  functions); whether a release build may ship with it.
 
 ## 8. The REPL (tethered)
 
