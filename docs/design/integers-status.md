@@ -20,17 +20,18 @@ built" and section 7. The last steps were:
 - A dict key's hash no longer makes an `Int` (it allocated past the small range, which broke a
   host lookup's no-allocation contract), and clang 18's lost vtable of a module's host class
   (`docs/hosts.md`).
+- `**` with a constant exponent on machine integers (`snakehead::pow64`,
+  `tests/cases/int_machine_ops.py`).
 - A `u64` dict key at or above 2**63 hashes as the int it is, not as the negative `int64` its
   bits read as (`tests/runtime/int_release.cpp`).
 
 ## Left, smallest first
 
-1. **`**` on machine integers** (it stays on `snakehead::Int`).
-2. **`super().m()` of a host class's method** ("not supported yet").
-3. **A raw `range()` counter past 64 bits**: an `OverflowError` fault after 2**46 steps or
+1. **`super().m()` of a host class's method** ("not supported yet").
+2. **A raw `range()` counter past 64 bits**: an `OverflowError` fault after 2**46 steps or
    more, where CPython goes on.
-4. **The `RangeLoop` of section 8**: what is built is the simpler base and offset.
-5. **Not measured**: WebAssembly, MSVC, arm64, numbers past a few thousand digits, a
+3. **The `RangeLoop` of section 8**: what is built is the simpler base and offset.
+4. **Not measured**: WebAssembly, MSVC, arm64, numbers past a few thousand digits, a
    `range()` with a big bound, clang 19 and later on the vtable; CI was not run.
 
 Found while merging the VM work, outside big integers, each with a test that holds it:

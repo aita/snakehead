@@ -422,7 +422,7 @@ void main()
                 133);
     snakehead::print(snk_u_3, snk_u_4, lshift_1,
                      snakehead::truediv(static_cast<std::int64_t>(static_cast<std::uint32_t>(7)), 2),
-                     snakehead::ipow(snakehead::Int(static_cast<std::int64_t>(static_cast<std::uint8_t>(3))), 2));
+                     snakehead::pow64(static_cast<std::int64_t>(static_cast<std::uint8_t>(3)), 2));
     snakehead::print(snakehead::Int::from_u64(snakehead::fixed_rshift<std::uint64_t>(h8, 1)) + 1,
                      static_cast<std::int64_t>(static_cast<std::uint8_t>(255)) * 2,
                      snakehead::format(snakehead::format_u64(h8, "x"), " ", ALL),

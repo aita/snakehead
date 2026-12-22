@@ -930,13 +930,13 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
           let r = Semantic.Ranges.of_expr (Lazy.force fx.place.ranges) e in
           (pre, proven ~line:e.loc.line r (C.Bin (binop_text op, to64 ca ka, to64 cb kb))
                   (C.Bin (binop_text op, as_int_k ca ka, as_int_k cb kb)), KRaw)
-        | Syntax.Ast.(FloorDiv | Mod | LShift | RShift)
+        | Syntax.Ast.(FloorDiv | Mod | LShift | RShift | Pow)
           when machine64 fx.place e && machine64 fx.place a && machine64 fx.place b
                && not (!Syntax.Int_mode.assert_ranges && Semantic.Effects.arith_tested e) ->
-          (* // % << >> proven to fit 64 bits, the operands too: snakehead::floordiv64 and the
+          (* // % << >> ** proven to fit 64 bits, the operands too: snakehead::floordiv64 and the
              rest (C9b), Python's floor and counts; one that may raise is made the tested form
              (tested_arith), and is not checked against its range with --assert-ranges *)
-          let f = match op with FloorDiv -> "floordiv64" | Mod -> "mod64" | LShift -> "lshift64" | _ -> "rshift64" in
+          let f = match op with FloorDiv -> "floordiv64" | Mod -> "mod64" | LShift -> "lshift64" | Pow -> "pow64" | _ -> "rshift64" in
           let call = C.Call (C.Id ("snakehead::" ^ f), [ to64 ca ka; to64 cb kb ]) in
           if Semantic.Effects.arith_tested e then (pre, call, KRaw)
           else
@@ -944,6 +944,7 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
               | FloorDiv -> C.Call (C.Id "snakehead::floordiv", [ as_int_k ca ka; as_int_k cb kb ])
               | Mod -> C.Bin ("%", as_int_k ca ka, as_int_k cb kb)
               | LShift -> C.Call (C.Id "snakehead::lshift", [ as_int_k ca ka; as_int_k cb kb ])
+              | Pow -> C.Call (C.Id "snakehead::ipow", [ as_int_k ca ka; as_int_k cb kb ])
               | _ -> C.Call (C.Id "snakehead::rshift", [ as_int_k ca ka; as_int_k cb kb ]) in
             let r = Semantic.Ranges.of_expr (Lazy.force fx.place.ranges) e in
             (pre, proven ~line:e.loc.line r call exact, KRaw)
@@ -1432,7 +1433,7 @@ and tested_arith fx sx (e : expr) ((pre, c, k) : C.stmt list * C.expr * ik) =
     match base with
     | "fixed_floordiv" | "fixed_mod" | "fixed_lshift" | "fixed_rshift" -> (cty e.ty, KNone)
     | "ipow" | "lshift" | "rshift" | "lshift_masked" -> ("snakehead::Int", KInt)
-    | "floordiv64" | "mod64" | "lshift64" | "rshift64" -> ("std::int64_t", KRaw)
+    | "floordiv64" | "mod64" | "lshift64" | "rshift64" | "pow64" -> ("std::int64_t", KRaw)
     | "truediv" | "div" | "fpow" | "param_truediv" -> ("double", KNone)
     | "floordiv" | "mod" -> (
       match e.ty with

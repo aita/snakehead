@@ -129,8 +129,8 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
       | Some i -> proven ~line:s.sloc.line i.range (to64 c k) (as_int_k c k)
       | None -> to64 c k in
     split pre [ (if decl then C.s (C.Decl (var_ty v, v.cname_, C.Eq c)) else C.s (C.ExprS (C.Bin ("=", C.Id (var_id v), c)))) ]
-  | AugLocal (v, (Syntax.Ast.(FloorDiv | Mod | LShift | RShift) as op), x) when v.raw ->
-    (* v //= x, %=, <<=, >>= of a std::int64_t local (C9b), the result proven 64-bit:
+  | AugLocal (v, (Syntax.Ast.(FloorDiv | Mod | LShift | RShift | Pow) as op), x) when v.raw ->
+    (* v //= x, %=, <<=, >>=, **= of a std::int64_t local (C9b), the result proven 64-bit:
        snakehead::floordiv64 and the rest where x is proven a machine integer too, else the
        operation on snakehead::Int (x may pass 64 bits: h %= 10**30); the form that raises where
        x may be zero or a negative count, tested into a temporary before the store. With
@@ -142,14 +142,14 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
         ((C.s (C.Decl ("std::int64_t", o, C.Eq target))) :: pre, C.Id o)
       end else (pre, target) in
     let tested = Semantic.Effects.arith_raises op v.vty (Some x) <> [] in
-    let name = match op with FloorDiv -> "floordiv" | Mod -> "mod" | LShift -> "lshift" | _ -> "rshift" in
+    let name = match op with FloorDiv -> "floordiv" | Mod -> "mod" | LShift -> "lshift" | Pow -> "pow" | _ -> "rshift" in
     let range = match Semantic.Ranges.aug (Lazy.force fx.place.ranges) s with
       | Some r when !Syntax.Int_mode.assert_ranges && proven_bounds r <> None -> Some r
       | _ -> None in
     let machine = range = None && machine64 fx.place x in
     let f, args, ty =
       if machine then ("snakehead::" ^ name ^ "64", [ old; to64 c k ], "std::int64_t")
-      else ("snakehead::" ^ name, [ C.Call (C.Id "snakehead::Int", [ old ]); as_int_k c k ], "snakehead::Int") in
+      else ("snakehead::" ^ (if op = Pow then "ipow" else name), [ C.Call (C.Id "snakehead::Int", [ old ]); as_int_k c k ], "snakehead::Int") in
     let result r = match range with
       | Some rg -> proven ~line:s.sloc.line rg target r
       | None -> if machine then r else C.Call (C.Dot (r, "value"), []) in

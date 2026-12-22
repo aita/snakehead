@@ -1,6 +1,6 @@
-"""// % << >> on machine integers (C9b, docs/design/integers.md 2.7): where I2 proves the
+"""// % << >> ** on machine integers (C9b, docs/design/integers.md 2.7): where I2 proves the
 operands and the result 64-bit, the compiler computes them as std::int64_t
-(snakehead::floordiv64, mod64, lshift64, rshift64), with Python's floor, the sign of the
+(snakehead::floordiv64, mod64, lshift64, rshift64, pow64), with Python's floor, the sign of the
 divisor for %, and shift counts past 63. A divisor or a count that may be zero or negative
 keeps its ZeroDivisionError and ValueError (the tested form).
 """
@@ -38,6 +38,18 @@ def shifts() -> int:
     for a in range(-5, 6):
         for n in range(0, 70, 3):
             total += (a >> n) + (n << 2) + ((a & 15) << (n % 40) >> 5)
+    return total
+
+
+def powers() -> int:
+    # a constant exponent: proven 64-bit, squared on unsigned words; up to the edges of 64 bits
+    total = 0
+    for a in range(-2000, 2001, 7):
+        total += a**0 + a**1 + a**2 - a**3 + a**5 // 1000 + (a % 7) ** 10
+    for k in range(3037000490, 3037000500):
+        total ^= k**2
+    for m in range(-2097152, -2097148):
+        total ^= m**3
     return total
 
 
@@ -114,6 +126,7 @@ def main() -> None:
     print(by_constant())
     print(hashing("the quick brown fox jumps over the lazy dog" * 3))
     print(shifts())
+    print(powers())
     print(divide(-(2**70), 7), divide(10**30, -(10**15) - 3))
     print(zero(3))
     print(negative_count(3))

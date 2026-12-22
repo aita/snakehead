@@ -1482,7 +1482,9 @@ tasks:
   is (`v %= 97`, `v &= 0xFF`) counts as a base definition, and `v //= e` with `e` at least 1
   and `v >>= e` with `e` not negative (which move `v` toward 0) put 0 into the hull of the
   rest. `tests/cases/int_machine_ops.py` compares them with CPython.
-  Not in the width of their result: `**` (it stays on `snakehead::Int`). Left tagged by
+  `**` with a constant exponent that is not negative (the only one I2 ranges) is
+  `snakehead::pow64` where its result is proven 64-bit: squares on unsigned words, exact
+  because a square is taken only while a higher bit needs it. Left tagged by
   decision (C9b, accepted): a parameter and a field of plain `int`, as 2.7 says, since their ranges would
   come from every caller and every store (a whole-program rule 3.3 does not have) and a machine
   parameter would change the C++ signature that overrides, host calls and function values
