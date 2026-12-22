@@ -53,6 +53,7 @@ let tuple_types (ts : ty list) =
 type call =
   | Fn of func * extern
   | Meth of meth * extern
+  | SuperMeth of meth * extern  (** super().m(...) of a host method: the host's own, named with its class *)
   | New of cls
   | Get of cls * field
   | Set of cls * field
@@ -74,6 +75,7 @@ let host_name (c : cls) = Option.get c.chost
 let native_name = function
   | Fn (_, x) -> "host:" ^ x.cpp
   | Meth (_, x) -> "host:m:" ^ x.cpp
+  | SuperMeth (_, x) -> "host:s:" ^ x.cpp
   | New c -> "host:new:" ^ host_name c
   | Get (c, f) -> "host:get:" ^ host_name c ^ "." ^ f.fname
   | Set (c, f) -> "host:set:" ^ host_name c ^ "." ^ f.fname
@@ -92,7 +94,7 @@ let sub_cpp link =
 let same a b =
   match a, b with
   | Fn (f, _), Fn (g, _) -> f == g
-  | Meth (m, _), Meth (n, _) -> m == n
+  | Meth (m, _), Meth (n, _) | SuperMeth (m, _), SuperMeth (n, _) -> m == n
   | _ -> native_name a = native_name b
 
 (* the native being written: its copied containers' write-backs, after the call *)
@@ -138,10 +140,11 @@ let native i (c : call) =
    | Fn (f, x) ->
      let args, kargs = read_params b f.floc_ 0 f.fsig.params in
      result ~n:(List.length f.fsig.params) ~sig_types:(List.map (fun (p : param) -> p.pty) f.fsig.params) b f.fsig.ret (Cppgen.Emit.expr (Lowering.Lexpr.host_call f x args kargs))
-   | Meth (m, x) ->
+   | Meth (m, x) | SuperMeth (m, x) ->
+     let super = (match c with SuperMeth _ -> true | _ -> false) in
      Printf.bprintf b "    %s* const a0 = snakehead::vm::host::pointer_from_word<%s*>(a[0]);\n" (host_name m.mcls) (host_name m.mcls);
      let args, kargs = read_params b m.mloc 1 m.msig.params in
-     result ~n:(1 + List.length m.msig.params) ~sig_types:(List.map (fun (p : param) -> p.pty) m.msig.params) b m.msig.ret (Cppgen.Emit.expr (Lowering.Lexpr.host_method_call m x (C.Id "a0") args kargs))
+     result ~n:(1 + List.length m.msig.params) ~sig_types:(List.map (fun (p : param) -> p.pty) m.msig.params) b m.msig.ret (Cppgen.Emit.expr (Lowering.Lexpr.host_method_call ~super m x (C.Id "a0") args kargs))
    | New c ->
      let params = Semantic.Check.ctor_params c in
      let args, kargs = read_params b c.cloc 0 params in

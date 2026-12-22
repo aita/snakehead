@@ -1572,6 +1572,14 @@ and call fc loc ty callee args order d =
     abx fc "CALLN" base (List.length args + tuple_args fc loc base (List.length args) (List.map (fun (p : param) -> p.pty) m.msig.params @ [ m.msig.ret ]));
     word fc (native (host_native (Host_glue.Meth (m, x))));
     if base <> d then abc fc "MOV" d base 0
+  | Super ({ mhost = Some x; _ } as m) ->
+    (* super().m(...) of a host method: the host's own (the glue's native names its class) *)
+    host_check_sig loc "a host method" m.msig.params m.msig.ret;
+    if List.length args <> 1 + List.length m.msig.params then unsupported loc "this call of a host method in the VM";
+    let base = window fc loc args order in
+    abx fc "CALLN" base (List.length args + tuple_args fc loc base (List.length args) (List.map (fun (p : param) -> p.pty) m.msig.params @ [ m.msig.ret ]));
+    word fc (native (host_native (Host_glue.SuperMeth (m, x))));
+    if base <> d then abc fc "MOV" d base 0
   | Ctor (c, _) when is_host_class c ->
     (* a host class's object, made with its constructor (the glue's native) *)
     let params = Semantic.Check.ctor_params c in
