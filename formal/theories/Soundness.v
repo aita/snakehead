@@ -798,6 +798,13 @@ Proof.
       match goal with Hu : forall t', In t' _ -> compat _ _ t' = true -> t' = _ |- _ =>
         rewrite (Hu t0 Hi (compat_of _ _ _ _ _ _ Hn E Hv0)) in Hv0 end.
       eauto with ext.
+    + (* a union local narrowed to the members its facts allow *)
+      simpl. destruct (st x) as [v |] eqn:E; simpl; [| raise_here].
+      destruct (Hst x v E) as (t' & Ht' & Hv). rewrite H in Ht'. inversion Ht'. subst.
+      apply has_type_union_inv in Hv as (u & Hi & Hu).
+      split; [assumption | split; [eauto with ext |]].
+      apply HT_Union with u; [| eauto with ext].
+      apply filter_In. split; [exact Hi | eapply compat_of; eauto].
     + simpl. step IHe. step IHe. eauto with ext.
       match goal with Ha : has_type _ ?va TInt, Hb : has_type _ ?vb TInt |- _ =>
         inversion Ha; inversion Hb; subst end.
@@ -859,6 +866,14 @@ Proof.
       match goal with Ha : has_type _ _ (TOptional _) |- _ => inversion Ha; subst end;
         simpl; [raise_here |].
       split; auto; split; auto; constructor; auto.
+    + (* not None of a union of classes and None *)
+      simpl. step IHe.
+      match goal with Ha : has_type _ ?va (TUnion _), Hf : Forall _ _ |- _ =>
+        pose proof Ha as Ha2; apply has_type_union_inv in Ha2 as (u & Hi & Hu);
+        destruct (proj1 (Forall_forall _ _) Hf u Hi) as [-> | (d & ->)] end.
+      * inversion Hu. subst. simpl. raise_here.
+      * inversion Hu. subst. simpl. split; auto. split; auto.
+        apply HT_Union with (TClass d); [| assumption]. apply filter_In. auto.
     + simpl. split; [auto | split; [auto with ext | constructor]].
     + simpl. step IHe. step IHe. eauto with ext.
       match goal with Ha : has_type _ ?va TStr, Hb : has_type _ ?vb TStr |- _ =>

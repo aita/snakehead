@@ -449,7 +449,7 @@ Fixpoint check_expr (n : list fact) (e : expr) : option ty :=
   | Local x =>
     match nth_error locals x with
     | Some (TOptional c) => if fmem (FIsNot x VKNone) n then Some (TClass c) else Some (TOptional c)
-    | Some (TUnion ts) => match filter (compat n x) ts with [t] => Some t | _ => Some (TUnion ts) end
+    | Some (TUnion ts) => match filter (compat n x) ts with [t] => Some t | [] => Some (TUnion ts) | l => Some (TUnion l) end
     | t => t
     end
   | Arith _ a b =>
@@ -506,6 +506,9 @@ Fixpoint check_expr (n : list fact) (e : expr) : option ty :=
   | NotNone a =>
     match check_expr n a with
     | Some (TOptional c | TClass c) => Some (TClass c)
+    | Some (TUnion ts) =>
+      if forallb (fun t => match t with TNone | TClass _ => true | _ => false end) ts
+      then Some (TUnion (filter (fun t => match t with TNone => false | _ => true end) ts)) else None
     | _ => None
     end
   | Str _ => Some TStr
@@ -687,8 +690,9 @@ Proof.
     destruct (fmem (FIsNot x VKNone) n) eqn:Hm; inversion Hc; subst.
     + apply WT_LocalNarrowed; [exact Hx | apply fmem_In; exact Hm].
     + constructor. exact Hx.
-    + destruct (filter (compat n x) ts) as [| t0 [| ? ?]] eqn:Ef; inversion Hc; subst;
-        try (constructor; exact Hx).
+    + destruct (filter (compat n x) ts) as [| t0 [| t1 l]] eqn:Ef; inversion Hc; subst;
+        try (constructor; exact Hx);
+        [| rewrite <- Ef; apply WT_LocalMembers; exact Hx].
       eapply WT_LocalMember; [exact Hx | |].
       * assert (Hi : In t (filter (compat n x) ts)) by (rewrite Ef; left; reflexivity).
         apply filter_In in Hi. tauto.
@@ -737,6 +741,11 @@ Proof.
       inversion Hc; subst.
     + apply (WT_NotNone _ _ _ _ _ c). eapply WT_Sub; [apply IHe; exact He | constructor].
     + apply (WT_NotNone _ _ _ _ _ c). apply IHe; exact He.
+    + match goal with Hc : (if forallb ?p ?l then _ else _) = _ |- _ =>
+        destruct (forallb p l) eqn:Ef; try discriminate end.
+      inversion Hc. subst. apply WT_NotNoneUnion; [apply IHe; exact He |].
+      apply Forall_forall. intros t Ht. rewrite forallb_forall in Ef. specialize (Ef t Ht).
+      destruct t; try discriminate; eauto.
   - inversion Hc. constructor.
   - simpl in Hc.
     destruct (check_expr n e1) as [[] |] eqn:H1; try discriminate;

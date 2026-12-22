@@ -268,8 +268,11 @@ sets the base's fields. A class hierarchy is inside with all its classes: an obj
 its base's then its own (as the C++ struct derives), so a field is at the same place in every
 class below the one declaring it, and the type of a class with subclasses is the union of its
 class and those below it (`Typing.v`'s `WT_FieldUnion` / `WT_SetFieldUnion`: a field of an object
-of one of several classes, the same type in each). A method is a function taking the object
-first; a call of one that no subclass overrides, or through `super()`, is a call of that
+of one of several classes, the same type in each). A subclass with no `__init__` of its own (and
+no field of its own) inherits its base's: the bridge makes one that only calls it. `C | None` of
+a class with subclasses is the union with `None`; `is not None` narrows a union local to the
+members its facts allow (`WT_LocalMembers`), and a narrowed read of one (`NotNone`) to the
+classes (`WT_NotNoneUnion`). A method is a function taking the object first; a call of one that no subclass overrides, or through `super()`, is a call of that
 function; a virtual call is an opaque part. `C(args)` of a class with its own `__init__` calls a function made from it: the
 object built with the values the `__init__` first stores (the compiler allocates it whole, too),
 then the rest of the `__init__` run on it, returning the object. So the frame placement of such

@@ -227,6 +227,11 @@ Inductive wt_expr (n : list fact) : expr -> ty -> Prop :=
     In t ts ->
     (forall t', In t' ts -> compat n x t' = true -> t' = t) ->
     wt_expr n (Local x) t
+| WT_LocalMembers x ts :
+    (** a union local narrowed to the members its facts allow (an object of a class hierarchy,
+        not None) *)
+    nth_error locals x = Some (TUnion ts) ->
+    wt_expr n (Local x) (TUnion (filter (compat n x) ts))
 | WT_Arith op a b :
     wt_expr n a TInt -> wt_expr n b TInt ->
     wt_expr n (Arith op a b) TInt
@@ -275,6 +280,11 @@ Inductive wt_expr (n : list fact) : expr -> ty -> Prop :=
 | WT_NotNone a c :
     wt_expr n a (TOptional c) ->
     wt_expr n (NotNone a) (TClass c)
+| WT_NotNoneUnion a ts :
+    (** an object of one of several classes, or None: the classes *)
+    wt_expr n a (TUnion ts) ->
+    Forall (fun t => t = TNone \/ exists d, t = TClass d) ts ->
+    wt_expr n (NotNone a) (TUnion (filter (fun t => match t with TNone => false | _ => true end) ts))
 | WT_Str s : wt_expr n (Str s) TStr
 | WT_Concat a b :
     wt_expr n a TStr -> wt_expr n b TStr ->

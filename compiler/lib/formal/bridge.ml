@@ -51,6 +51,27 @@ let index_of eq x l =
 
 let own_method (c : cls) name = List.find_opt (fun (m : meth) -> m.mname = name) c.methods
 
+(* The __init__ of a subclass that inherits its base's (and declares no field): one made as
+   `def __init__(self, <the base's parameters>): super().__init__(<them>)`, the same for every
+   use (the units are compared physically) *)
+let inherited_inits : (cls * meth) list ref = ref []
+
+let inherited_init (c : cls) =
+  match List.assq_opt c !inherited_inits with
+  | Some m -> Some m
+  | None -> (
+    match c.base, Hir.init_source c with
+    | Some b, `Own bm when own_method c "__init__" = None && c.fields = [] && not c.dataclass && not b.dataclass ->
+      let args = List.map (fun (p : param) -> Hir.mk (Local p.pvar) p.pty bm.mloc) bm.msig.params in
+      let call = { s = BaseInit (bm, args, List.init (List.length args) Fun.id); id = -1; sloc = bm.mloc } in
+      let m = { bm with mcls = c; mbody = [ call ]; moverrides = []; mvirtual = false } in
+      inherited_inits := (c, m) :: !inherited_inits;
+      Some m
+    | _ -> None)
+
+(* A class's __init__: its own, or one inheriting its base's *)
+let init_of (c : cls) = match own_method c "__init__" with Some m -> Some m | None -> inherited_init c
+
 (* The classes inside the slice: plain classes (no base or subclass, not generic, not a host's,
    not a NamedTuple or a TypedDict) that are either a dataclass whose fields its generated
    __init__ sets, in order (with no __post_init__), or a class with its own __init__ that no
@@ -69,7 +90,7 @@ let class_fits (c : cls) =
         own_method c "__init__" = None && own_method c "__post_init__" = None
         && List.length c.fields = List.length c.dfields && List.for_all2 ( == ) c.fields c.dfields
         && List.for_all (fun (f : field) -> f.fopts.finit && f.fdefault = None) c.fields
-      else own_method c "__init__" <> None && c.maybe_unset = [] && not c.init_skipped)
+      else init_of c <> None && c.maybe_unset = [] && not c.init_skipped)
 
 (* What the slice translates into a function of the Rocq HIR: a module function, a method (the
    object its first parameter), or a class's own __init__ as the function that makes the
@@ -268,7 +289,8 @@ let rec ty env (t : ty) : F.ty =
   (* a class with subclasses: an object of any of them *)
   | TClass c -> F.TUnion (List.map (fun d -> F.TClass (cls_index env d)) (subtree c))
   | TOptional (TClass c) when c.subclasses = [] -> F.TOptional (cls_index env c)
-  | TOptional (TClass c) -> outside "an optional object of a class with subclasses (%s | None)" c.cname
+  (* an object of one of the classes below it, or None *)
+  | TOptional (TClass c) -> F.TUnion (List.map (fun d -> F.TClass (cls_index env d)) (subtree c) @ [ F.TNone ])
   | TFloat -> F.TFloat
   | TList t -> F.TList (ty env t)
   (* a dict of int or str keys: equal as CPython's are, without __eq__ or __hash__ *)
@@ -596,9 +618,9 @@ and expr_in env ls (x : expr) : F.expr =
   | Call (Method m, args, order) when m.moverrides = [] && not m.mvirtual -> call env ls (UMeth m) args order
   (* super().m(...): the base class's method itself, never virtual *)
   | Call (Super m, args, order) when m.mname <> "__init__" -> call env ls (UMeth m) args order
-  | Call (Ctor (c, _), args, order) when own_method c "__init__" <> None ->
+  | Call (Ctor (c, _), args, order) when init_of c <> None ->
     ignore (cls_index env c);
-    call env ls (UInit (Option.get (own_method c "__init__"))) args order
+    call env ls (UInit (Option.get (init_of c))) args order
   | Call (Ctor (c, site), args, order) ->
     if not (in_order order) then outside "arguments evaluated out of parameter order";
     F.Call (F.Ctor (cls_index env c, site), List.map (expr env ls) args)
@@ -1194,7 +1216,8 @@ let program_units (p : program) =
             UFunc g) ms
       | None -> [ UFunc f ]) (program_funcs p)
   @ List.concat_map (fun (c : cls) ->
-      List.map (fun (m : meth) -> if m.mname = "__init__" then UInit m else UMeth m) c.methods) classes
+      (match inherited_init c with Some m -> [ UInit m ] | None -> [])
+      @ List.map (fun (m : meth) -> if m.mname = "__init__" then UInit m else UMeth m) c.methods) classes
 
 let slice ?(run = false) ?(opq = 0) (p : program) : sliced =
   let all = program_units p in
@@ -1511,7 +1534,7 @@ let given_calls env all inside : F.event list =
                   Some (UFunc (Option.get (mono_copy f tys)), List.map (fun (a : expr) -> a.ty) args)
                 | Call (Method m, args, _) when outside_unit -> Some (UMeth m, List.map (fun (a : expr) -> a.ty) args)
                 | Call (Ctor (c, _), args, _) when outside_unit ->
-                  Option.map (fun m -> (UInit m, List.map (fun (a : expr) -> a.ty) args)) (own_method c "__init__")
+                  Option.map (fun m -> (UInit m, List.map (fun (a : expr) -> a.ty) args)) (init_of c)
                 (* calls no caller shows as one: an operator's method, `==` of a class with __eq__,
                    a function passed as a value (called as its Callable type says) *)
                 | Operator (_, _, m, a, b) -> Some (UMeth m, [ a.ty; b.ty ])

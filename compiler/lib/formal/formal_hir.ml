@@ -37791,10 +37791,10 @@ let rec check_expr cl sg locals n0 e =
          | TUnion ts ->
            (match filter (compat n0 x) ts with
             | [] -> Some (TUnion ts)
-            | t1 :: l ->
-              (match l with
+            | t1 :: l0 ->
+              (match l0 with
                | [] -> Some t1
-               | _ :: _ -> Some (TUnion ts)))
+               | t2 :: l1 -> Some (TUnion (t1 :: (t2 :: l1)))))
          | x0 -> Some x0)
       | None -> None)
    | Arith (_, a, b) ->
@@ -37899,6 +37899,18 @@ let rec check_expr cl sg locals n0 e =
         (match t0 with
          | TClass c -> Some (TClass c)
          | TOptional c -> Some (TClass c)
+         | TUnion ts ->
+           if forallb (fun t1 ->
+                match t1 with
+                | TNone -> true
+                | TClass _ -> true
+                | _ -> false) ts
+           then Some (TUnion
+                  (filter (fun t1 -> match t1 with
+                                     | TNone -> false
+                                     | _ -> true)
+                    ts))
+           else None
          | _ -> None)
       | None -> None)
    | Str _ -> Some TStr
