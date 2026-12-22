@@ -1525,7 +1525,16 @@ let given_calls env all inside : F.event list =
                 | Some i -> F.ECall (i, List.map arg_ty tys) :: acc
                 | None -> acc)
               | None -> acc) [] x)
-        (block_exprs (unit_body u))) all
+        (block_exprs (unit_body u))
+      (* super().__init__(args): a call of the base's __init__ (inlined in the subclass's) *)
+      @ (let acc = ref [] in
+         List.iter (iter_stmt (fun (s : stmt) -> match[@warning "-4"] s.s with
+             | BaseInit (bm, args, _) -> (
+               match unit_index env (UInit bm) with
+               | Some i -> acc := F.ECall (i, List.map (fun (a : expr) -> arg_ty a.ty) args) :: !acc
+               | None -> ())
+             | _ -> ())) (unit_body u);
+         List.rev !acc)) all
 
 let inference (p : program) : (unit_ * inferred) list =
   let { all; env; inside; fp } = slice ~opq:1 p in

@@ -143,8 +143,7 @@ def differs(r: subprocess.CompletedProcess, python: str, f: Path, snakehead: Pat
 
 def verified_infer(snakehead: Path, update: bool) -> int:
     """`snakehead check --verified-infer` on the programs of tests/infer (written without hints):
-    its note, or the error it gives where the verified inference finds no type, against
-    tests/formal/verified_infer.txt."""
+    its note against tests/formal/verified_infer.txt; none may stop."""
     got = ""
     for f in sorted((ROOT / "tests" / "infer").glob("*.py")):
         r = subprocess.run([str(snakehead), "check", "--no-ast-compare", "--verified-infer", str(f.relative_to(ROOT))],
@@ -152,6 +151,10 @@ def verified_infer(snakehead: Path, update: bool) -> int:
         lines = [l for l in r.stderr.splitlines() if ": error: " in l or l.startswith("note: verified inference")]
         got += f"{f.name}: exit {r.returncode}\n" + "".join("  " + l.replace("\\", "/") + "\n" for l in lines)
     expected = ROOT / "tests" / "formal" / "verified_infer.txt"
+    # every program of tests/infer is typed (even with --update, which must not take a stop in)
+    if ": exit 1" in got:
+        print(f"FAIL --verified-infer stops on a program of tests/infer\n{got}")
+        return 1
     if update:
         expected.write_text(got, encoding="utf-8", newline="\n")
         return 0
