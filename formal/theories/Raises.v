@@ -303,6 +303,7 @@ Fixpoint er (A : list nat) (e : expr) : list exc :=
   | IfExp c a b => er A c ++ er A a ++ er A b
   | Call (Func f) args => flat_map (er A) args ++ claims f
   | Call (Ctor _ _) args => flat_map (er A) args
+  | Call (Virt tbl _) args => flat_map (er A) args ++ flat_map claims (map snd tbl)
   | Field o _ _ => er A o
   | IsNone a _ => er A a
   | NotNone a => er A a ++ [TypeError]
@@ -656,12 +657,20 @@ Proof.
       destruct va as [| [] | | | | | | |]; try exact I. eapply Hsub; eauto; incl_tac.
     + eapply ok_bind; [eapply Hsub; eauto; incl_tac |]. intros [va h1] _ _.
       destruct va as [| [] | | | | | | |]; try exact I; eapply Hsub; eauto; incl_tac.
-    + destruct f as [f | c].
+    + destruct f as [f | c | tbl r].
       * eapply ok_bind; [eapply Hsubs; eauto; incl_tac |]. intros [vs h1] _ _.
         eapply ok_mono; [apply IHc | | auto]. intros x. apply covers_app_r.
       * eapply ok_bind; [eapply Hsubs; eauto; incl_tac |]. intros [vs h1] _ _.
         destruct (nth_error (classes p) c); try exact I.
         destruct (Nat.eqb _ _); exact I.
+      * eapply ok_bind; [eapply Hsubs; eauto; incl_tac |]. intros [vs h1] _ _.
+        destruct vs as [| [] ?]; try exact I.
+        destruct (oget h1 l) as [[[] ?] |]; try exact I.
+        destruct (vlookup tbl c) as [f |] eqn:Ev; try exact I.
+        eapply ok_mono; [apply IHc | | auto]. intros x. apply covers_incl.
+        intros y Hy. apply in_or_app. right. apply in_flat_map. exists f. split; [| exact Hy].
+        unfold vlookup in Ev. destruct (find _ tbl) as [[c' f'] |] eqn:Ef; try discriminate.
+        injection Ev as <-. apply find_some in Ef as [Ein _]. apply in_map_iff. exists (c', f'). auto.
     + eapply ok_bind; [eapply Hsub; eauto; incl_tac |]. intros [vo h1] _ _.
       apply (ok_bind _ (fun _ : value => True)); [| intros; exact I].
       unfold read_field. destruct vo; simpl; auto.

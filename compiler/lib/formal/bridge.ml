@@ -616,6 +616,18 @@ and expr_in env ls (x : expr) : F.expr =
   (* a constrained generic function's call: its combination's copy, a function of those types *)
   | Call (Generic (f, tys), args, order) when mono_copy f tys <> None -> call env ls (UFunc (Option.get (mono_copy f tys))) args order
   | Call (Method m, args, order) when m.moverrides = [] && not m.mvirtual -> call env ls (UMeth m) args order
+  (* a virtual call: the method of the receiver's class, of each class its type may hold *)
+  | Call (Method m, (({ ty = TClass rc; _ } :: _) as args), order) ->
+    if not (in_order order) then outside "arguments evaluated out of parameter order";
+    let rec resolve (d : cls) =
+      match own_method d m.mname with
+      | Some md -> md
+      | None -> (match d.base with Some b -> resolve b | None -> outside "a virtual call with no method for %s" d.cname) in
+    let tbl = List.map (fun d ->
+        match unit_index env (UMeth (resolve d)) with
+        | Some i -> (cls_index env d, i)
+        | None -> outside "a virtual call of a method outside the slice") (subtree rc) in
+    F.Call (F.Virt (tbl, ty env x.ty), List.map (expr env ls) args)
   (* super().m(...): the base class's method itself, never virtual *)
   | Call (Super m, args, order) when m.mname <> "__init__" -> call env ls (UMeth m) args order
   | Call (Ctor (c, _), args, order) when init_of c <> None ->
@@ -1126,7 +1138,7 @@ type raises = Raises_verified | Raises_beyond of string list
 let rec sites_e acc (e : F.expr) =
   match e with
   | F.Call (F.Ctor (_, s), args) -> List.fold_left sites_e (s :: acc) args
-  | F.Call (F.Func _, args) -> List.fold_left sites_e acc args
+  | F.Call ((F.Func _ | F.Virt _), args) -> List.fold_left sites_e acc args
   | F.Arith (_, a, b) | F.Compare (_, a, b) | F.And (a, b) | F.Or (a, b) -> sites_e (sites_e acc a) b
   | F.Concat (a, b) | F.StrCompare (_, a, b) -> sites_e (sites_e acc a) b
   | F.Neg a | F.Not a | F.Field (a, _, _) | F.IsNone (a, _) | F.NotNone a | F.Len a -> sites_e acc a

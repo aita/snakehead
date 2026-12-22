@@ -104,6 +104,16 @@ Fixpoint eval_expr (fuel : nat) (st : store) (h : heap) (e : expr) {struct fuel}
     | Call (Func f) args =>
       let* (vs, h1) := eval_args fuel' st h args in
       call fuel' f vs h1
+    | Call (Virt tbl _) args =>
+      let* (vs, h1) := eval_args fuel' st h args in
+      match vs with
+      | VRef l :: _ =>
+        match oget h1 l with
+        | Some (OClass c, _) => match vlookup tbl c with Some f => call fuel' f vs h1 | None => Stuck end
+        | _ => Stuck
+        end
+      | _ => Stuck
+      end
     | Call (Ctor c s) args =>
       let* (vs, h1) := eval_args fuel' st h args in
       match nth_error (classes p) c with

@@ -402,6 +402,9 @@ val exc_mro : exc -> exc list
 type callee =
 | Func of int
 | Ctor of int * int
+| Virt of (int * int) list * ty
+
+val vlookup : (int * int) list -> int -> int option
 
 type binop =
 | Add
@@ -1315,6 +1318,8 @@ val show :
 val no_opq :
   ty -> exc list -> bool list -> value list -> heap -> (value * heap) outcome
 
+val classes_of : ty -> int list option
+
 type sig0 = ty list * ty
 
 val fsig : func -> sig0
@@ -1380,6 +1385,13 @@ val list_inv : fact list -> int -> int -> stmt list -> fact list
 val printable_b : ty -> bool
 
 val union_field : cls list -> ty list -> int -> ty option
+
+val virt_entry : sig0 list -> (int * int) list -> ty -> int -> ty list option
+
+val tys_eqb : ty list -> ty list -> bool
+
+val virt_ps :
+  sig0 list -> (int * int) list -> ty -> int list -> ty list option
 
 val check_expr :
   cls list -> sig0 list -> ty list -> fact list -> expr -> ty option

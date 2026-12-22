@@ -2505,6 +2505,12 @@ let rec exc_mro = function
 type callee =
 | Func of int
 | Ctor of int * int
+| Virt of (int * int) list * ty
+
+(** val vlookup : (int * int) list -> int -> int option **)
+
+let vlookup tbl c =
+  option_map snd (find (fun p -> (=) (fst p) c) tbl)
 
 type binop =
 | Add
@@ -35118,7 +35124,26 @@ let call p opq =
                 then Ok ((VRef (olen h1)),
                        (alloc h1 ((OClass c), vs) (Some s)))
                 else Stuck
-              | None -> Stuck)))
+              | None -> Stuck))
+         | Virt (tbl, _) ->
+           bind (eval_args fuel' st h args) (fun pat ->
+             let (vs, h1) = pat in
+             (match vs with
+              | [] -> Stuck
+              | v :: _ ->
+                (match v with
+                 | VRef l ->
+                   (match oget h1 l with
+                    | Some o ->
+                      let (o0, _) = o in
+                      (match o0 with
+                       | OClass c ->
+                         (match vlookup tbl c with
+                          | Some f -> call0 fuel' f vs h1
+                          | None -> Stuck)
+                       | _ -> Stuck)
+                    | None -> Stuck)
+                 | _ -> Stuck))))
       | Field (o, _, i) ->
         bind (eval_expr fuel' st h o) (fun pat ->
           let (vo, h1) = pat in
@@ -36305,7 +36330,26 @@ let show p opq =
                 then Ok ((VRef (olen h1)),
                        (alloc h1 ((OClass c), vs) (Some s)))
                 else Stuck
-              | None -> Stuck)))
+              | None -> Stuck))
+         | Virt (tbl, _) ->
+           bind (eval_args fuel' st h args) (fun pat ->
+             let (vs, h1) = pat in
+             (match vs with
+              | [] -> Stuck
+              | v :: _ ->
+                (match v with
+                 | VRef l ->
+                   (match oget h1 l with
+                    | Some o ->
+                      let (o0, _) = o in
+                      (match o0 with
+                       | OClass c ->
+                         (match vlookup tbl c with
+                          | Some f -> call0 fuel' f vs h1
+                          | None -> Stuck)
+                       | _ -> Stuck)
+                    | None -> Stuck)
+                 | _ -> Stuck))))
       | Field (o, _, i) ->
         bind (eval_expr fuel' st h o) (fun pat ->
           let (vo, h1) = pat in
@@ -37403,6 +37447,19 @@ let show p opq =
 let no_opq _ _ _ _ _ =
   Timeout
 
+(** val classes_of : ty -> int list option **)
+
+let classes_of = function
+| TClass d -> Some (d :: [])
+| TUnion ts ->
+  fold_right (fun u acc ->
+    match u with
+    | TClass d -> (match acc with
+                   | Some ds -> Some (d :: ds)
+                   | None -> None)
+    | _ -> None) (Some []) ts
+| _ -> None
+
 type sig0 = ty list * ty
 
 (** val fsig : func -> sig0 **)
@@ -37748,6 +37805,50 @@ let union_field cl ts i =
         | None -> None)
      | _ -> None)
 
+(** val virt_entry :
+    sig0 list -> (int * int) list -> ty -> int -> ty list option **)
+
+let virt_entry sg tbl r d =
+  match vlookup tbl d with
+  | Some f ->
+    (match nth_error sg f with
+     | Some s ->
+       let (l, r') = s in
+       (match l with
+        | [] -> None
+        | p0 :: ps ->
+          if (&&) (subb (TClass d) p0) (subb r' r) then Some ps else None)
+     | None -> None)
+  | None -> None
+
+(** val tys_eqb : ty list -> ty list -> bool **)
+
+let rec tys_eqb a b =
+  match a with
+  | [] -> (match b with
+           | [] -> true
+           | _ :: _ -> false)
+  | x :: a' ->
+    (match b with
+     | [] -> false
+     | y :: b' -> (&&) (ty_eqb x y) (tys_eqb a' b'))
+
+(** val virt_ps :
+    sig0 list -> (int * int) list -> ty -> int list -> ty list option **)
+
+let rec virt_ps sg tbl r = function
+| [] -> None
+| d :: ds' ->
+  (match ds' with
+   | [] -> virt_entry sg tbl r d
+   | _ :: _ ->
+     (match virt_entry sg tbl r d with
+      | Some ps ->
+        (match virt_ps sg tbl r ds' with
+         | Some ps' -> if tys_eqb ps ps' then Some ps else None
+         | None -> None)
+      | None -> None))
+
 (** val check_expr :
     cls list -> sig0 list -> ty list -> fact list -> expr -> ty option **)
 
@@ -37880,7 +37981,20 @@ let rec check_expr cl sg locals n0 e =
       | Ctor (c, _) ->
         (match nth_error cl c with
          | Some k -> if args_ok args k then Some (TClass c) else None
-         | None -> None))
+         | None -> None)
+      | Virt (tbl, r) ->
+        (match args with
+         | [] -> None
+         | a0 :: args0 ->
+           (match check_expr cl sg locals n0 a0 with
+            | Some t0 ->
+              (match classes_of t0 with
+               | Some ds ->
+                 (match virt_ps sg tbl r ds with
+                  | Some ps -> if args_ok args0 ps then Some r else None
+                  | None -> None)
+               | None -> None)
+            | None -> None)))
    | Field (o, c, i) ->
      (match check_expr cl sg locals n0 o with
       | Some t0 ->
@@ -38512,7 +38626,9 @@ let rec er t0 a = function
 | Call (f0, args) ->
   (match f0 with
    | Func f -> app (flat_map (er t0 a) args) (claims t0 f)
-   | Ctor (_, _) -> flat_map (er t0 a) args)
+   | Ctor (_, _) -> flat_map (er t0 a) args
+   | Virt (tbl, _) ->
+     app (flat_map (er t0 a) args) (flat_map (claims t0) (map snd tbl)))
 | Field (o, _, _) -> er t0 a o
 | IsNone (a0, _) -> er t0 a a0
 | NotNone a0 ->
@@ -38737,8 +38853,8 @@ let rec sens fS k = function
 | Or (_, b) -> sens fS k b
 | IfExp (_, a, b) -> (||) (sens fS k a) (sens fS k b)
 | Call (f, _) -> (match f with
-                  | Func _ -> false
-                  | Ctor (_, s) -> mem s fS)
+                  | Ctor (_, s) -> mem s fS
+                  | _ -> false)
 | NotNone a -> sens fS k a
 | X (op, args) ->
   (match op with
@@ -38791,6 +38907,9 @@ let rec eok fS b k = function
    | Func f -> (&&) (pass_ok fS b k f 0 args) (forallb (eok fS b k) args)
    | Ctor (_, _) ->
      (&&) (forallb (fun a -> negb (sens fS k a)) args)
+       (forallb (eok fS b k) args)
+   | Virt (tbl, _) ->
+     (&&) (forallb (fun pr -> pass_ok fS b k (snd pr) 0 args) tbl)
        (forallb (eok fS b k) args))
 | Field (a, _, _) -> eok fS b k a
 | IsNone (a, _) -> eok fS b k a
@@ -39270,10 +39389,10 @@ let rec iexpr cl rets g n0 e =
             | TUnion ts ->
               (match filter (compat n0 x) ts with
                | [] -> Some (PFixed (TUnion ts))
-               | t1 :: l ->
-                 (match l with
+               | t1 :: l0 ->
+                 (match l0 with
                   | [] -> Some (of_ty t1)
-                  | _ :: _ -> Some (PFixed (TUnion ts))))
+                  | t2 :: l1 -> Some (PFixed (TUnion (t1 :: (t2 :: l1))))))
             | x0 -> Some (PFixed x0))
          | x0 -> Some x0)
       | None -> None)
@@ -39294,7 +39413,8 @@ let rec iexpr cl rets g n0 e =
                       | PAny0 -> None
                       | x -> Some x)
          | None -> None)
-      | Ctor (c, _) -> Some (PClass c))
+      | Ctor (c, _) -> Some (PClass c)
+      | Virt (_, r) -> Some (of_ty r))
    | Field (_, c, i) -> option_map of_ty (field_ty cl c i)
    | NotNone a ->
      (match iexpr cl rets g n0 a with
@@ -39576,7 +39696,22 @@ let rec elab cl sg locals ex e = match e with
        | Some k -> map (fun x -> Some x) k
        | None -> []
      in
-     Call ((Ctor (c, s)), (elabs (elab cl sg locals) fs args)))
+     Call ((Ctor (c, s)), (elabs (elab cl sg locals) fs args))
+   | Virt (tbl, r) ->
+     let ps =
+       match tbl with
+       | [] -> []
+       | p :: _ ->
+         let (_, f) = p in
+         (match nth_error sg f with
+          | Some s ->
+            let (l, _) = s in
+            (match l with
+             | [] -> []
+             | _ :: ps -> None :: (map (fun x -> Some x) ps))
+          | None -> [])
+     in
+     Call ((Virt (tbl, r)), (elabs (elab cl sg locals) ps args)))
 | Field (o, c, i) -> Field ((elab cl sg locals None o), c, i)
 | IsNone (a, is_) -> IsNone ((elab cl sg locals None a), is_)
 | NotNone a -> NotNone (elab cl sg locals None a)
@@ -39755,7 +39890,12 @@ let rec ecalls cl rets g n0 e =
    | Call (f0, args) ->
      (match f0 with
       | Func f -> (ECall (f, (map (iexpr cl rets g n0) args))) :: (all args)
-      | Ctor (_, _) -> all args)
+      | Ctor (_, _) -> all args
+      | Virt (tbl, _) ->
+        app
+          (map (fun p -> ECall ((snd p), (map (iexpr cl rets g n0) args)))
+            tbl)
+          (all args))
    | Field (a, _, _) -> ecalls cl rets g n0 a
    | IsNone (a, _) -> ecalls cl rets g n0 a
    | NotNone a -> ecalls cl rets g n0 a

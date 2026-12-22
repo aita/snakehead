@@ -1,5 +1,6 @@
 # A class hierarchy: a base class's type is an object of it or of a class below it (a union
-# of those classes), each field at the same place in each; a virtual call stays an opaque part.
+# of those classes), each field at the same place in each; a virtual call picks the method of
+# the receiver's class.
 # A subclass without an __init__ of its own inherits its base's; `Shape | None` is the union
 # with None, narrowed by `is not None` to the classes.
 class Shape:

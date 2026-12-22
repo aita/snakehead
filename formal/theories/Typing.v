@@ -35,6 +35,15 @@ Inductive sub : ty -> ty -> Prop :=
 (** What each object in the heap is. That never changes, so this only grows. *)
 Definition tags (h : heap) : list otag := map fst (olist h).
 
+(** The classes whose objects a value of [t] may be: of a class, or of a union of classes. *)
+Definition classes_of (t : ty) : option (list nat) :=
+  match t with
+  | TClass d => Some [d]
+  | TUnion ts =>
+    fold_right (fun u acc => match u, acc with TClass d, Some ds => Some (d :: ds) | _, _ => None end) (Some []) ts
+  | _ => None
+  end.
+
 (** [has_type tg v t]: [v] is a value of [t] in a heap whose objects have the classes [tg]. *)
 Inductive has_type (tg : list otag) : value -> ty -> Prop :=
 | HT_Int n : has_type tg (VInt n) TInt
@@ -257,6 +266,16 @@ Inductive wt_expr (n : list fact) : expr -> ty -> Prop :=
     nth_error sg f = Some (ps, r) ->
     Forall2 (wt_expr n) args ps ->
     wt_expr n (Call (Func f) args) r
+| WT_CallVirt tbl r a0 args t0 ds ps :
+    (** a virtual call: the receiver an object of one of classes [ds], each of which the table
+        gives a function taking an object of it first, the rest [ps], and giving a subtype of
+        [r] *)
+    wt_expr n a0 t0 ->
+    classes_of t0 = Some ds ->
+    Forall (fun d => exists f p0 r', vlookup tbl d = Some f /\ nth_error sg f = Some (p0 :: ps, r')
+                                     /\ sub (TClass d) p0 /\ sub r' r) ds ->
+    Forall2 (wt_expr n) args ps ->
+    wt_expr n (Call (Virt tbl r) (a0 :: args)) r
 | WT_Ctor c s k args :
     nth_error cl c = Some k ->
     Forall2 (wt_expr n) args (cfields k) ->

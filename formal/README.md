@@ -273,7 +273,11 @@ no field of its own) inherits its base's: the bridge makes one that only calls i
 a class with subclasses is the union with `None`; `is not None` narrows a union local to the
 members its facts allow (`WT_LocalMembers`), and a narrowed read of one (`NotNone`) to the
 classes (`WT_NotNoneUnion`). A method is a function taking the object first; a call of one that no subclass overrides, or through `super()`, is a call of that
-function; a virtual call is an opaque part. `C(args)` of a class with its own `__init__` calls a function made from it: the
+function. A virtual call is `Call (Virt tbl r)`: the receiver's class picks the function from the
+table (`Semantics.v`), and `WT_CallVirt` asks, for every class the receiver's type may hold, a
+function taking an object of it first, the same other parameters, and a result below `r`; its
+raise set is the table's functions' (`Raises.v`), and each of them must take its arguments as
+the escape check asks (`Escape.v`). `C(args)` of a class with its own `__init__` calls a function made from it: the
 object built with the values the `__init__` first stores (the compiler allocates it whole, too),
 then the rest of the `__init__` run on it, returning the object. So the frame placement of such
 an object is the `__init__` function's, not its caller's: a function that places one in its

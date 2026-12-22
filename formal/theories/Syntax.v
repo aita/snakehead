@@ -224,7 +224,14 @@ Fixpoint exc_mro (x : exc) : list exc :=
 (** What a call calls: a module function, or a class's constructor. *)
 Inductive callee : Type :=
 | Func (f : nat)
-| Ctor (c : nat) (site : nat).  (** the allocation site ([Hir.Ctor]'s id): the escape analysis's key *)
+| Ctor (c : nat) (site : nat)  (** the allocation site ([Hir.Ctor]'s id): the escape analysis's key *)
+| Virt (tbl : list (nat * nat)) (ret : ty).
+    (** a virtual call: the function [tbl] gives the class of the first argument's object (the
+        receiver's); [ret] the type the call gives (the overridden method's) *)
+
+(** The function a virtual call's table gives class [c]. *)
+Definition vlookup (tbl : list (nat * nat)) (c : nat) : option nat :=
+  option_map snd (find (fun p => Nat.eqb (fst p) c) tbl).
 
 (** [Syntax.Ast.binop], the operators an [int] takes here. *)
 Inductive binop : Type :=

@@ -6275,6 +6275,7 @@ let rec dump_e (e : F.expr) : string =
   | F.Str s -> Printf.sprintf "%S" (Runtime.utf_8 s)
   | F.Call (F.Func f, es) -> Printf.sprintf "f%d(%s)" f (l es)
   | F.Call (F.Ctor (c, _), es) -> Printf.sprintf "C%d(%s)" c (l es)
+  | F.Call (F.Virt (tbl, _), es) -> Printf.sprintf "v[%s](%s)" (String.concat "," (List.map (fun (c, f) -> Printf.sprintf "%d:f%d" c f) tbl)) (l es)
   | F.Field (o, _, i) -> Printf.sprintf "%s.%d" (dump_e o) i
   | F.And (a, b) -> Printf.sprintf "(%s and %s)" (dump_e a) (dump_e b)
   | F.Or (a, b) -> Printf.sprintf "(%s or %s)" (dump_e a) (dump_e b)

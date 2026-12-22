@@ -77,6 +77,7 @@ Fixpoint eok (K : list nat) (e : expr) : bool :=
   | Format parts => forallb (eok K) parts
   | IfExp c a b => eok K c && eok K a && eok K b
   | Call (Func f) args => pass_ok K f 0 args && forallb (eok K) args
+  | Call (Virt tbl _) args => forallb (fun pr => pass_ok K (snd pr) 0 args) tbl && forallb (eok K) args
   | Call (Ctor _ _) args => forallb (fun a => negb (sens K a)) args && forallb (eok K) args
   | ListLit _ es => forallb (fun a => negb (sens K a)) es && forallb (eok K) es
   | Index a b => eok K a && eok K b
@@ -616,7 +617,7 @@ Proof.
         destruct H2 as [Hk2 Hv]. split; [eauto using hok_trans |].
         intro Hs. apply orb_false_iff in Hs as [_ Hs]. auto.
     + (* calls *)
-      destruct f as [f | c s].
+      destruct f as [f | c s | tbl r].
       * apply andb_true_iff in He as [Hp Hes].
         pose proof (IHa K st h args HG Hst Hes) as Ha.
         destruct (eval_args p opq fuel st h args) as [[vs h1] | x h1 | ?hm ?hh | |]; simpl in Ha |- *; auto.
@@ -635,6 +636,24 @@ Proof.
         destruct (Nat.eqb _ _); simpl; auto.
         destruct (alloc_esc h1 (OClass c) vs (Some s) (proj1 Hk1) (notsens_all K args vs h1 Hn Hvs)) as [Hk2 Hv].
         split; [eauto using hok_trans | exact Hv].
+      * (* a virtual call: as a call of the function the table gives *)
+        apply andb_true_iff in He as [Hps Hes].
+        pose proof (IHa K st h args HG Hst Hes) as Ha.
+        destruct (eval_args p opq fuel st h args) as [[vs h1] | x h1 | ?hm ?hh | |]; simpl in Ha |- *; auto.
+        destruct Ha as [Hk1 Hvs].
+        destruct vs as [| [] ?]; simpl; auto.
+        destruct (oget h1 l) as [[[] ?] |]; simpl; auto.
+        destruct (vlookup tbl c) as [f |] eqn:Ev; simpl; auto.
+        assert (Hp : pass_ok K f 0 args = true).
+        { unfold vlookup in Ev. destruct (find _ tbl) as [[c' f'] |] eqn:Ef; try discriminate.
+          injection Ev as <-. apply find_some in Ef as [Ein _].
+          rewrite forallb_forall in Hps. exact (Hps _ Ein). }
+        assert (Hb : forall i v, nth_error (VRef l :: vs) i = Some v -> borrowed f i = false -> notframe h1 v).
+        { intros i v Hi Hb. eapply (pass_ok_nth K f 0 args _ h1 i v Hp Hvs Hi). exact Hb. }
+        pose proof (IHc f _ h1 (proj1 Hk1) Hb) as Hc.
+        destruct (call p opq fuel f _ h1) as [[v h2] | x h2 | ?hm ?hh | |]; simpl in Hc |- *; auto;
+          [| eauto using hok_trans].
+        destruct Hc as [Hk2 Hv]. split; [eauto using hok_trans | auto].
     + (* field *)
       destruct (eval_expr p opq fuel st h e) as [[vo h1] | x h1 | ?hm ?hh | |] eqn:E1; simpl; auto;
         sub IHe K st h e E1 He; [| exact Hsub].

@@ -265,6 +265,26 @@ Qed.
 Lemma has_type_union_inv tg v ts : has_type tg v (TUnion ts) -> exists u, In u ts /\ has_type tg v u.
 Proof. intro H. inversion H; subst; eauto. Qed.
 
+Lemma classes_of_has_type tg v t ds :
+  has_type tg v t -> classes_of t = Some ds ->
+  exists l d, v = VRef l /\ nth_error tg l = Some (OClass d) /\ In d ds.
+Proof.
+  intros Hv Hc. destruct t; simpl in Hc; try discriminate.
+  - injection Hc as <-. inversion Hv. subst.
+    match goal with H : nth_error tg ?l = Some (OClass ?d) |- _ =>
+      exists l, d; split; [reflexivity | split; [exact H | left; reflexivity]] end.
+  - apply has_type_union_inv in Hv as (u & Hi & Hu). revert ds Hc.
+    match type of Hi with In _ ?l0 => induction l0 as [| u0 ts IH] end; intros ds Hc; [destruct Hi |].
+    simpl in Hc. destruct u0; try discriminate.
+    destruct (fold_right _ (Some []) ts) as [ds' |] eqn:E; try discriminate.
+    injection Hc as <-. destruct Hi as [<- | Hi].
+    + inversion Hu. subst.
+      match goal with H : nth_error tg ?l = Some (OClass ?d) |- _ =>
+        exists l, d; split; [reflexivity | split; [exact H | left; reflexivity]] end.
+    + destruct (IH Hi ds' eq_refl) as (l' & d & -> & Hl & Hd).
+      exists l', d. split; [reflexivity | split; [exact Hl | right; exact Hd]].
+Qed.
+
 Lemma read_field_ok R h vo c i t :
   heap_ok cl h ->
   has_type (tags h) vo (TClass c) ->
@@ -840,6 +860,21 @@ Proof.
     + simpl. step IHa.
       eapply sound_mono; [eapply IHc; eauto with ext |].
       fin. eauto with ext.
+    + (* a virtual call: the receiver's class picks the function *)
+      simpl. eapply sound_bind_eq.
+      { eapply IHa with (ts := t0 :: ps); eauto with ext. }
+      intros [vs h1] _ (Hh1 & Hx1 & Hvs). simpl.
+      inversion Hvs as [| v0 ? vs' ? Hv0 Hvs']. subst.
+      match goal with Hc : classes_of _ = Some _ |- _ =>
+        destruct (classes_of_has_type _ _ _ _ Hv0 Hc) as (l & d & -> & Hl & Hd) end.
+      destruct (tags_lookup h1 l (OClass d) Hl) as (ovs & Hobj). rewrite oget_spec, Hobj.
+      match goal with HF : Forall (fun d => exists f p0 r', vlookup _ d = Some f /\ _) _ |- _ =>
+        destruct (proj1 (Forall_forall _ _) HF d Hd) as (f & p0 & r' & Hf & Hsg & Hs0 & Hsr) end.
+      rewrite Hf.
+      eapply sound_mono.
+      { eapply IHc with (ps := p0 :: ps); eauto with ext.
+        constructor; [| exact Hvs']. eapply has_type_sub; [| exact Hs0]. constructor. exact Hl. }
+      fin. eauto using has_type_sub with ext.
     + simpl. step IHa. rewrite H.
       match goal with Hvs : Forall2 (has_type _) _ (cfields k) |- _ =>
         rewrite (proj2 (Nat.eqb_eq _ _) (Forall2_length Hvs)) end.

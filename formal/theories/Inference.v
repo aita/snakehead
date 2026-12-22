@@ -281,7 +281,7 @@ Fixpoint iexpr (G : list pty) (n : list fact) (e : expr) : option pty :=
     match nth_error G x with
     | Some (POpt c) => if fmem (FIsNot x VKNone) n then Some (PClass c) else Some (POpt c)
     | Some (PFixed (TUnion ts)) =>
-      match filter (compat n x) ts with [t] => Some (of_ty t) | _ => Some (PFixed (TUnion ts)) end
+      match filter (compat n x) ts with [t] => Some (of_ty t) | [] => Some (PFixed (TUnion ts)) | l => Some (PFixed (TUnion l)) end
     | p => p
     end
   | IfExp c a b =>
@@ -291,6 +291,7 @@ Fixpoint iexpr (G : list pty) (n : list fact) (e : expr) : option pty :=
     end
   | Call (Func f) _ => match nth_error rets f with Some PAny | None => None | r => r end
   | Call (Ctor c _) _ => Some (PClass c)
+  | Call (Virt _ r) _ => Some (of_ty r)
   | Field _ c i => option_map of_ty (field_ty cl c i)
   | NotNone a =>
     match iexpr G n a with
@@ -461,6 +462,13 @@ Fixpoint elab (ex : option ty) (e : expr) : expr :=
   | Call (Ctor c s) args =>
     let fs := match nth_error cl c with Some k => map Some (cfields k) | None => [] end in
     Call (Ctor c s) (elabs elab fs args)
+  | Call (Virt tbl r) args =>
+    (* the receiver as itself, the rest as the first entry's function takes them *)
+    let ps := match tbl with
+              | (_, f) :: _ => match nth_error sg f with Some (_ :: ps, _) => None :: map Some ps | _ => [] end
+              | [] => []
+              end in
+    Call (Virt tbl r) (elabs elab ps args)
   | Field o c i => Field (elab None o) c i
   | IsNone a is_ => IsNone (elab None a) is_
   | NotNone a => NotNone (elab None a)
@@ -708,6 +716,7 @@ Fixpoint ecalls (n : list fact) (e : expr) : list event :=
   | Neg a | Not a | IsNone a _ | NotNone a | Len a | Field a _ _ => ecalls n a
   | IfExp c a b => ecalls n c ++ ecalls (narrow true c ++ n) a ++ ecalls (narrow false c ++ n) b
   | Call (Func f) args => ECall f (map (iexpr cl rets G n) args) :: all args
+  | Call (Virt tbl _) args => map (fun p => ECall (snd p) (map (iexpr cl rets G n) args)) tbl ++ all args
   | Call (Ctor _ _) args | Format args | ListLit _ args | X _ args => all args
   end.
 

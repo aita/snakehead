@@ -420,6 +420,66 @@ Proof.
     apply ty_eqb_eq in Ef; subst; eauto end.
 Qed.
 
+(** The parameters after the receiver a virtual call's table gives class [d]'s function, when
+    that function takes an object of [d] first and gives a subtype of [r]. *)
+Definition virt_entry (tbl : list (nat * nat)) (r : ty) (d : nat) : option (list ty) :=
+  match vlookup tbl d with
+  | Some f =>
+    match nth_error sg f with
+    | Some (p0 :: ps, r') => if subb (TClass d) p0 && subb r' r then Some ps else None
+    | _ => None
+    end
+  | None => None
+  end.
+
+Fixpoint tys_eqb (a b : list ty) : bool :=
+  match a, b with
+  | [], [] => true
+  | x :: a', y :: b' => ty_eqb x y && tys_eqb a' b'
+  | _, _ => false
+  end.
+
+Lemma tys_eqb_eq a b : tys_eqb a b = true -> a = b.
+Proof.
+  revert b. induction a as [| x a IH]; destruct b as [| y b]; simpl; try congruence.
+  intro H. apply andb_true_iff in H as [H1 H2]. apply ty_eqb_eq in H1. f_equal; auto.
+Qed.
+
+(** The parameters every class of [ds] takes the same. *)
+Fixpoint virt_ps (tbl : list (nat * nat)) (r : ty) (ds : list nat) : option (list ty) :=
+  match ds with
+  | [] => None
+  | [d] => virt_entry tbl r d
+  | d :: ds' =>
+    match virt_entry tbl r d, virt_ps tbl r ds' with
+    | Some ps, Some ps' => if tys_eqb ps ps' then Some ps else None
+    | _, _ => None
+    end
+  end.
+
+Lemma virt_ps_sound tbl r ds ps :
+  virt_ps tbl r ds = Some ps ->
+  Forall (fun d => exists f p0 r', vlookup tbl d = Some f /\ nth_error sg f = Some (p0 :: ps, r')
+                                   /\ sub (TClass d) p0 /\ sub r' r) ds.
+Proof.
+  assert (He : forall d ps, virt_entry tbl r d = Some ps ->
+             exists f p0 r', vlookup tbl d = Some f /\ nth_error sg f = Some (p0 :: ps, r')
+                             /\ sub (TClass d) p0 /\ sub r' r).
+  { intros d ps0 H. unfold virt_entry in H.
+    destruct (vlookup tbl d) as [f |]; [| discriminate].
+    destruct (nth_error sg f) as [[[| p0 ps1] r'] |] eqn:Ef; try discriminate.
+    destruct (subb (TClass d) p0) eqn:E1; [| discriminate].
+    destruct (subb r' r) eqn:E2; [| discriminate]. simpl in H. injection H as <-.
+    exists f, p0, r'. repeat split; auto using subb_sound. }
+  revert ps. induction ds as [| d ds IH]; intros ps H; [discriminate |].
+  destruct ds as [| d' ds''].
+  - constructor; [eauto | constructor].
+  - simpl in H. destruct (virt_entry tbl r d) as [ps1 |] eqn:E1; [| discriminate].
+    destruct (match ds'' with [] => virt_entry tbl r d' | _ => _ end) as [ps2 |] eqn:E2; [| discriminate].
+    destruct (tys_eqb ps1 ps2) eqn:E3; [| discriminate]. injection H as <-.
+    apply tys_eqb_eq in E3. subst. constructor; [eauto |]. apply IH. exact E2.
+Qed.
+
 (** [check_expr n e]: the type of [e] where the locals in [n] are not None, the least the rules
     give it. *)
 Fixpoint check_expr (n : list fact) (e : expr) : option ty :=
@@ -492,6 +552,16 @@ Fixpoint check_expr (n : list fact) (e : expr) : option ty :=
     | Some k => if args_ok args (cfields k) then Some (TClass c) else None
     | None => None
     end
+  | Call (Virt tbl r) (a0 :: args) =>
+    match check_expr n a0 with
+    | Some t0 =>
+      match classes_of t0 with
+      | Some ds => match virt_ps tbl r ds with Some ps => if args_ok args ps then Some r else None | None => None end
+      | None => None
+      end
+    | None => None
+    end
+  | Call (Virt _ _) [] => None
   | Field o c i =>
     match check_expr n o with
     | Some (TClass d) => if Nat.eqb d c then field_ty cl c i else None
@@ -635,10 +705,23 @@ Lemma check_expr_call n f args :
     | Some k => if check_args n args (cfields k) then Some (TClass c) else None
     | None => None
     end
+  | Virt tbl r =>
+    match args with
+    | a0 :: rest =>
+      match check_expr n a0 with
+      | Some t0 =>
+        match classes_of t0 with
+        | Some ds => match virt_ps tbl r ds with Some ps => if check_args n rest ps then Some r else None | None => None end
+        | None => None
+        end
+      | None => None
+      end
+    | [] => None
+    end
   end.
 Proof.
-  destruct f; simpl; [destruct (nth_error sg f) as [[ps r] |] | destruct (nth_error cl c)];
-    reflexivity.
+  destruct f; simpl; [destruct (nth_error sg f) as [[ps r] |] | destruct (nth_error cl c) | destruct args];
+    try reflexivity.
 Qed.
 
 (** [e] checks against [t]: its type is a subtype of [t]. *)
@@ -724,13 +807,22 @@ Proof.
     destruct (check_expr (narrow false e1 ++ n) e3) as [tb |] eqn:H3; try discriminate.
     destruct (join_sound _ _ _ Hc) as [Ha Hb].
     constructor; [auto | eapply WT_Sub; eauto | eapply WT_Sub; eauto].
-  - rewrite check_expr_call in Hc. destruct f as [f | c].
+  - rewrite check_expr_call in Hc. destruct f as [f | c | tbl ret].
     + destruct (nth_error sg f) as [[ps r] |] eqn:Hf; try discriminate.
       destruct (check_args n args ps) eqn:Ha; try discriminate.
       inversion Hc. subst. econstructor; [exact Hf |]. eapply args_sound_of; eauto.
     + destruct (nth_error cl c) as [k |] eqn:Hk; try discriminate.
       destruct (check_args n args (cfields k)) eqn:Ha; try discriminate.
       inversion Hc. subst. econstructor; [exact Hk |]. eapply args_sound_of; eauto.
+    + destruct args as [| a0 rest]; try discriminate.
+      match goal with HF : Forall _ (a0 :: rest) |- _ => inversion HF as [| ? ? Ha0 Hrest]; subst end.
+      destruct (check_expr n a0) as [t0 |] eqn:H0; try discriminate.
+      destruct (classes_of t0) as [ds |] eqn:Hds; try discriminate.
+      destruct (virt_ps tbl ret ds) as [ps |] eqn:Hps; try discriminate.
+      destruct (check_args n rest ps) eqn:Ha; try discriminate.
+      inversion Hc. subst. eapply WT_CallVirt; [apply Ha0; exact H0 | exact Hds | | ].
+      * apply virt_ps_sound. exact Hps.
+      * eapply args_sound_of; eauto.
   - simpl in Hc. destruct (check_expr n e) as [[] |] eqn:He; try discriminate.
     + destruct (Nat.eqb c0 c) eqn:E; try discriminate. apply Nat.eqb_eq in E. subst.
       eapply WT_Field; [apply IHe; exact He | exact Hc].
