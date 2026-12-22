@@ -864,6 +864,41 @@ nodes.
      taken up, mini-C++ to Clight could be validated and CompCert used past it. Not planned.
    - This agrees with "no C backend as the main one": it is one more output, not the main path.
 
+### Roots: what must be rooted, apart from how
+
+**Decided (owner, 2026-12-22):** mini-C++ says which references the collector must see; how
+they are made visible is a separate pass.
+
+- **In the language.**
+  - Layer 2's `Safepoint` means a collection may run there.
+  - Every reference live across a safe point must be a root.
+  - After a safe point, a reference's value may change, so the meaning allows a moving collector.
+- **The shadow stack is a pass from mini-C++ to mini-C++** (today's `compiler/lib/lower/shadow.ml`).
+  - It adds explicit `RootFrame` and `RootStore` nodes, printed as today's `SNK_ROOTS` and
+    `root<k>`.
+  - It also adds the temporaries that split calls into statements, `Erased` slots, the frames of
+    `stack<T>` objects and generator bodies, and the slot stores after calls that may write a
+    local.
+- **The checking interpreter checks the roots.**
+  - The reader reads `SNK_ROOTS` and `root<k>` back as nodes.
+  - At every safe point, the interpreter collects with the slots as the only roots, and marks
+    what it frees as dead. Reading a dead object later is reported where it happens.
+  - So a slot the pass forgot, or a reference held only inside a C++ expression, is found every
+    time, not only when `--stress` happens to collect there.
+- **Each backend chooses how roots are kept.**
+  - Lowering to MIR (P2) takes the tree before the shadow-stack pass.
+  - WebAssembly keeps the shadow stack, since it has no stack to read (WasmGC, where the engine
+    keeps the roots, is a later choice).
+  - The native backend uses stack maps (P3).
+  - The C++ backend through clang keeps today's output: its collector moves nothing, so slots
+    are not read back.
+- **The runtime's side is layer 3**: `step_wanted`, the head put back by `Recovery`, `Unrooted`,
+  a job's `shadow_base`, and threads stopping at safe points (SPEC.md 5.3 T5 (c)), all given by
+  pre- and postconditions.
+- **A moving mode** (proposed, not decided): the interpreter moves every live object at each safe
+  point, to show that code is ready for the fully moving collector of P3. Proposed for P1, beside
+  the collecting mode.
+
 ### The reference runs as an interpreter
 
 **Decided (owner, 2026-12-22):** the reference of 1 is an interpreter of the tree first.
