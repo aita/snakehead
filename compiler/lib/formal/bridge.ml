@@ -916,6 +916,11 @@ let rec stmt env ls (s : stmt) : F.stmt =
 
 (* `for v in xs`: the list and the next position in two hidden locals, then the loop. *)
 and stmts env ls (s : stmt) : F.stmt list =
+  match hoist_stmt s with
+  | [], _ -> stmts_of env ls s
+  | pre, s' -> block env ls pre @ stmts env ls s'
+
+and stmts_of env ls (s : stmt) : F.stmt list =
   let dict_set d k v =
     (* `d[k] = v` evaluates v first, then d and k: v into a new local *)
     let e = expr env ls v in
@@ -998,6 +1003,45 @@ and stmts env ls (s : stmt) : F.stmt list =
   | BaseInit _ -> [ stmt env ls s ]
 
 and block env ls l = List.concat_map (stmts env ls) l
+
+(* A comprehension (Comp: the statements that build its hidden local, then the local) where the
+   slice's expressions cannot have statements: run before the statement, when nothing the
+   statement evaluates before it can tell (only literals and locals: the comprehension's
+   statements assign only its own locals), so the order of effects and exceptions is CPython's.
+   The comprehensions of [x] evaluated first, and [x] with each of them its hidden local. *)
+and hoist_expr (x : expr) : stmt list * expr =
+  let pre = ref [] and ok = ref true in
+  let rec go (x : expr) : expr =
+    match[@warning "-4"] x.e with
+    | Comp (ss, h) when !ok -> pre := !pre @ ss; Hir.mk (Local h) x.ty x.loc
+    | Int _ | Bool _ | Str _ | None_ | Float _ -> x
+    | Local v when v.vglobal = None -> x
+    | Call (c, args, order) when in_order order && (match[@warning "-4"] c with Func _ | Generic _ | Method _ | Super _ | Builtin _ | Ctor _ -> true | _ -> false) ->
+      let args = List.map go args in
+      ok := false;
+      { x with e = Call (c, args, order) }
+    | Arith (op, a, b) -> let a = go a in let b = go b in ok := false; { x with e = Arith (op, a, b) }
+    | Compare (op, a, b) -> let a = go a in let b = go b in ok := false; { x with e = Compare (op, a, b) }
+    | Neg a -> let a = go a in ok := false; { x with e = Neg a }
+    | Not a -> let a = go a in ok := false; { x with e = Not a }
+    | Truth a -> let a = go a in ok := false; { x with e = Truth a }
+    | ToFloat a -> let a = go a in ok := false; { x with e = ToFloat a }
+    | Field (o, c, f) -> let o = go o in ok := false; { x with e = Field (o, c, f) }
+    | ListLit es -> let es = List.map go es in ok := false; { x with e = ListLit es }
+    | _ -> ok := false; x in
+  let x = go x in
+  (!pre, x)
+
+and hoist_stmt (s : stmt) : stmt list * stmt =
+  let with_ x mk = match hoist_expr x with [], _ -> ([], s) | pre, x' -> (pre, { s with s = mk x' }) in
+  match[@warning "-4"] s.s with
+  | Assign (v, x) -> with_ x (fun x -> Assign (v, x))
+  | AugLocal (v, op, x) when v.vglobal = None -> with_ x (fun x -> AugLocal (v, op, x))
+  | ExprStmt x -> with_ x (fun x -> ExprStmt x)
+  | Return (Some x) -> with_ x (fun x -> Return (Some x))
+  | If (c, a, b) -> with_ c (fun c -> If (c, a, b))
+  | ForList (v, xs, body) -> with_ xs (fun xs -> ForList (v, xs, body))
+  | _ -> ([], s)
 
 let params env ls (sg : signature) =
   List.map (fun (p : param) ->

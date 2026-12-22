@@ -283,6 +283,13 @@ then the rest of the `__init__` run on it, returning the object. So the frame pl
 an object is the `__init__` function's, not its caller's: a function that places one in its
 frame is reported (`its placement not checked`) and not counted as verified.
 
+A comprehension (the HIR's `Comp`: the statements that build its hidden local, then the local)
+is run before its statement when nothing the statement evaluates before it can tell: only
+literals and locals come first (the comprehension's statements assign only its own locals, and a
+local the compiler's definite-assignment pass accepts is set), so effects and exceptions keep
+CPython's order. Elsewhere (after a call, under `and` / `or`, in a `while` condition) it stays
+outside the slice.
+
 The bridge also maps a condition that is not a `bool` (the HIR's `Truth`): an `int` is
 `x != 0`, an object of a plain dataclass `x is not None`.
 
