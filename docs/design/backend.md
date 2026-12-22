@@ -11,7 +11,7 @@ targets, with a C compiler of the project's own. The steps are named by track: L
 (WebAssembly), N (native), J (JIT), B (the backend as a library), X (what sets it apart:
 readability, extensions, plugins, unusual CPUs), G (GPUs), C (the C compiler), P (mini-C++), R
 (the runtime); the decisions are D1 to D16, the questions Q1 to Q23, decided on 2026-12-20 and
-2026-12-22 but Q13, which is the kernel design's, and Q23, open.
+2026-12-22 but Q13, which is the kernel design's.
 
 Several of these subjects were decided earlier, in other design work; the next section lists what
 this note follows. Where this note and those decisions disagree, the decisions are right.
@@ -884,7 +884,16 @@ nodes.
 | **P4** | Translation to C |
 | **P5** | A checked output, after P2 |
 
-Placement among "The order of the work": Q23.
+Placement (owner, 2026-12-22; Q23), in "The order of the work":
+- **P0 in 0.4**, while the C++ backend is ported to Snakehead. The Snakehead tree is typed from
+  the start; the OCaml compiler's tree is left as it is and is the reference the printed C++ is
+  compared with, byte for byte.
+- **P1 in 0.5**, written in Snakehead beside MIR's foundation. It needs no MIR, and written in
+  OCaml before self-hosting it would be thrown away.
+- **P2 after WebAssembly (5)**: it needs a backend to lower into.
+- **P3 with the native backend (8)**, which lays out frames and so gives the stack maps.
+- **P4 any time after P1**, when a program asks: it does not depend on MIR.
+- **P5 after P2.**
 
 ## The order of the work
 
@@ -894,13 +903,13 @@ Placement among "The order of the work": Q23.
 | # | Work | Release |
 |---|---|---|
 | 1 | Threads on the shared heap (the collector's safe points); a fuller standard library; Snakehead code shipped as shared libraries; the runtime's layers split and the parts rebuilt written in C (D13) | 0.3 |
-| 2 | Self-hosting, from the HIR JSON (the self-hosting plan's stage 1, L1) to self-compiling, with the OCaml compiler kept as the reference compiler | 0.4 |
+| 2 | Self-hosting, from the HIR JSON (the self-hosting plan's stage 1, L1) to self-compiling, with the OCaml compiler kept as the reference compiler; the ported C++ backend's output tree typed (P0) | 0.4 |
 | 3 | The rest of the runtime's core in C or Python, RC4 (D13); R0 | 0.5 |
-| 4 | **MIR's foundation**: HIR JSON → LIR → MIR in Snakehead; the instruction table, interpreter, text form and pass manager (B0, B1, X1, G0); MIR to C and the conformance kit (X2) | 0.5 |
-| 5 | **WebAssembly, written directly** (W1 to W3), then the seed (W4): self-hosting is done by then | 0.5 and on |
+| 4 | **MIR's foundation**: HIR JSON → LIR → MIR in Snakehead; the instruction table, interpreter, text form and pass manager (B0, B1, X1, G0); MIR to C and the conformance kit (X2); beside it, mini-C++'s reader and checking interpreter (P1) | 0.5 |
+| 5 | **WebAssembly, written directly** (W1 to W3), then the seed (W4): self-hosting is done by then; then mini-C++ to MIR (P2, then P5) | 0.5 and on |
 | 6 | Cython (the multiple-backends plan) | after 5 |
 | 7 | JS (the multiple-backends plan) | after 6 |
-| 8 | **The native backend**, x86-64 Windows, development mode (N1); hot reload (N2, J1); the C and Python APIs (B3) | after 7 |
+| 8 | **The native backend**, x86-64 Windows, development mode (N1); hot reload (N2, J1); the C and Python APIs (B3); the collector as a build option (P3) | after 7 |
 | 9 | C# (the multiple-backends plan) | after 8 |
 | 10 | Lua (the multiple-backends plan) | after 9 |
 | 11 | **The C compiler** (C1 to C3); **the AVR sample** and the backend API 1.0 (X3 to X5); MIR 1.0 (B4); SPIR-V if the kernel design takes it (G1) | after 10 |
@@ -922,8 +931,8 @@ The kernel design's outputs (C++ without the runtime, then GLSL) come **after se
 (owner, 2026-12-20), written in Snakehead like every other backend; their place among 3 to 11 is
 not decided.
 
-Waiting on other work, not placed: the VM's second tier (Q20) when the VM's JIT reaches it; J2, N3, N4, C4, C5, G2
-when a program asks.
+Waiting on other work, not placed: the VM's second tier (Q20) when the VM's JIT reaches it; J2, N3, N4, C4, C5, G2,
+and P4 (after P1) when a program asks.
 
 ## Questions
 
@@ -1015,5 +1024,7 @@ when a program asks.
   sample would prove little more for its cost (an emulator and its tests). Revisit after the AVR
   sample and the backend API 1.0 (X5), with RL78 first, if an outside plugin's author needs an
   example of register banks or segments.
-- **Q23.** Where mini-C++'s steps (P0 to P5) fall in "The order of the work", and whether P1 is
-  written in OCaml beside today's compiler or in Snakehead after self-hosting. Open.
+- ~~**Q23.** Where mini-C++'s steps fall in "The order of the work", and P1's language~~
+  **Decided (owner, 2026-12-22): as proposed** ("Mini-C++"): P0 in 0.4 with the port, P1 in 0.5
+  in Snakehead, P2 after WebAssembly, P3 with the native backend, P4 when asked after P1, P5
+  after P2.
