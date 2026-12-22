@@ -7,7 +7,8 @@ HIR; the C++ lowering is out of scope. Not part of the compiler's build.
 ## What is here
 
 A slice of the HIR (`compiler/lib/hir/hir.ml`): `int`, `bool`, `None`, `str` and `float` (its
-literals; its operations are opaque parts), locals,
+literals; its operations are opaque parts), tuples of those types (literals, an item at a
+constant index, unpacking into locals), locals,
 arithmetic and comparisons, `and` / `or`, conditional expressions, calls of module functions,
 `if`, `while`, `for` over a `range`, `break`, `continue` and `return`, `print` of `int`,
 `bool`, `None` and `str` values; `str` literals, `+`, comparisons, `len()`, `str()` and
@@ -84,7 +85,7 @@ the input with its holes filled). Each function of the slice the verified checke
 as holes its locals the source leaves unannotated (a hint the compiler's inference wrote in
 counts as unannotated) and its list literals' element types; the inferred types are then
 compared with the compiler's. `tests/formal_test.py --corpus` fails on a function they differ on.
-The corpus gives 918 functions typed the same (125 with locals to infer), none different, none
+The corpus gives 960 functions typed the same (148 with locals to infer), none different, none
 the verified inference fails on.
 
 Not covered yet: the compiler's call-site inference of unannotated parameters and TypeVar
@@ -130,7 +131,10 @@ allocation sites its escape analysis puts in their function's frame (`snakehead:
 each function's parameters summarised as borrowed or kept. A local is kept when it may hold an
 object that must not escape (a borrowed parameter, or a local assigned a frame object); no such
 value may be returned, stored in a field, in a new object or in a list (an element, a literal's
-or an appended one), or passed to a parameter the callee keeps. Theorem `frame_objects_unreferenced`: no field ever refers to a frame object and a call
+or an appended one, or an item of a tuple literal), or passed to a parameter the callee keeps. A
+value that is no frame object holds none either: a tuple's items are looked into. A parameter of
+a type whose values hold no object (`int`, `float`, `str`, tuples of those...) is taken as kept,
+whatever the compiler's summary, since no frame object can be passed to it. Theorem `frame_objects_unreferenced`: no field ever refers to a frame object and a call
 never returns one, so nothing refers to it once the function that made it returns. A function
 where the placement fails that is reported (`FRAME OBJECT MAY ESCAPE`). Not modelled: in a loop
 the compiler reuses a frame object's storage at the next iteration, and its frame budget; both

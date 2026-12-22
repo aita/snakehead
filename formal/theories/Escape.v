@@ -50,6 +50,7 @@ Fixpoint sens (K : list nat) (e : expr) : bool :=
   | IfExp _ a b => sens K a || sens K b
   | And _ b | Or _ b => sens K b
   | NotNone a => sens K a
+  | X (XTupleGet _) [a] => sens K a
   | _ => false
   end.
 
@@ -82,7 +83,8 @@ Fixpoint eok (K : list nat) (e : expr) : bool :=
   | Append a b => eok K a && eok K b && negb (sens K b)
   | Global _ => false  (* not yet checked *)
   | X (XOpaque _ _ _ bs) args => pass_bs K bs 0 args && forallb (eok K) args
-  | X (XFloat _) args => forallb (eok K) args
+  | X (XFloat _) args | X (XTupleGet _) args => forallb (eok K) args
+  | X XTuple args => forallb (fun a => negb (sens K a)) args && forallb (eok K) args
   | X _ _ => false
   end.
 
@@ -158,11 +160,49 @@ Definition frame_site (s : option nat) : bool :=
   match s with Some s => mem s FS | None => false end.
 
 (** [v] is no object made at a frame site. *)
-Definition notframe (h : heap) (v : value) : Prop :=
+Fixpoint notframe (h : heap) (v : value) : Prop :=
   match v with
   | VRef l => exists s, nth_error (vlist (sites h)) l = Some s /\ frame_site s = false
+  | VTuple vs =>
+    (fix all (vs : list value) : Prop :=
+       match vs with [] => True | w :: ws => notframe h w /\ all ws end) vs
   | _ => True
   end.
+
+(** A tuple is no frame object, nor holds one, when its items are not and do not. *)
+Lemma notframe_tuple h vs : notframe h (VTuple vs) <-> Forall (notframe h) vs.
+Proof.
+  induction vs as [| w ws IH]; simpl; split; auto.
+  - intros [Hw Hws]. constructor; [exact Hw | apply IH; exact Hws].
+  - intros Hf. inversion Hf; subst. split; [assumption | apply IH; assumption].
+Qed.
+
+(** An induction principle that sees inside a tuple's items. *)
+Section ValueInd.
+  Variable P : value -> Prop.
+  Hypothesis HTuple : forall vs, Forall P vs -> P (VTuple vs).
+  Hypothesis HInt : forall n, P (VInt n).
+  Hypothesis HBool : forall b, P (VBool b).
+  Hypothesis HNone : P VNone.
+  Hypothesis HStr : forall s, P (VStr s).
+  Hypothesis HRef : forall l, P (VRef l).
+  Hypothesis HFloat : forall f, P (VFloat f).
+  Hypothesis HFun : forall f env, P (VFun f env).
+  Hypothesis HBytes : forall s, P (VBytes s).
+
+  Fixpoint value_ind' (v : value) : P v :=
+    match v with
+    | VTuple vs =>
+      HTuple vs
+        ((fix go (l : list value) : Forall P l :=
+            match l with
+            | [] => Forall_nil P
+            | x :: l' => Forall_cons x (value_ind' x) (go l')
+            end) vs)
+    | VInt n => HInt n | VBool b => HBool b | VNone => HNone | VStr s => HStr s
+    | VRef l => HRef l | VFloat f => HFloat f | VFun f env => HFun f env | VBytes s => HBytes s
+    end.
+End ValueInd.
 
 (** No field refers to an object made at a frame site. *)
 Definition G (h : heap) : Prop :=
@@ -183,8 +223,11 @@ Proof. intros [r1 E1] [r2 E2]. exists (r1 ++ r2). rewrite E2, E1, app_assoc. ref
 
 Lemma notframe_grow h h' v : hgrow h h' -> notframe h v -> notframe h' v.
 Proof.
-  intros [r E] H. destruct v; simpl in *; auto. destruct H as (s & Hs & Hm).
-  exists s. split; auto. rewrite E. rewrite nth_error_app1; auto. apply nth_error_Some. congruence.
+  intros [r E]. induction v using value_ind'; simpl; auto.
+  - intros H'. apply notframe_tuple in H'. apply notframe_tuple.
+    induction H as [| w ws Hw Hws IH]; constructor; inversion H'; subst; auto.
+  - intros (s & Hs & Hm).
+    exists s. split; auto. rewrite E. rewrite nth_error_app1; auto. apply nth_error_Some. congruence.
 Qed.
 
 Lemma Forall_notframe_grow h h' vs : hgrow h h' -> Forall (notframe h) vs -> Forall (notframe h') vs.
@@ -203,7 +246,7 @@ Lemma emit_ok h vs : G h -> hok h (emit h vs).
 Proof.
   intros [Hl Ho]. split; [split |].
   - exact Hl.
-  - intros l c ws Hw. exact (Ho l c ws Hw).
+  - intros l c ws Hw. eapply Forall_notframe_grow; [exists []; simpl; rewrite app_nil_r; reflexivity | exact (Ho l c ws Hw)].
   - exists []. simpl. rewrite app_nil_r. reflexivity.
 Qed.
 
@@ -211,7 +254,7 @@ Lemma set_cur_ok h x : G h -> hok h (set_cur h x).
 Proof.
   intros [Hl Ho]. split; [split |].
   - exact Hl.
-  - intros l c ws Hw. exact (Ho l c ws Hw).
+  - intros l c ws Hw. eapply Forall_notframe_grow; [exists []; simpl; rewrite app_nil_r; reflexivity | exact (Ho l c ws Hw)].
   - exists []. simpl. rewrite app_nil_r. reflexivity.
 Qed.
 
@@ -650,6 +693,24 @@ Proof.
         pose proof (IHa K st h args HG Hst He) as Ha.
         destruct (eval_args p opq fuel st h args) as [[vs h1] | x h1 | ?hm ?hh | |]; simpl in Ha |- *; auto.
         destruct Ha as [Hk1 _]. split; [exact Hk1 | intros; simpl; auto]. }
+      { (* a tuple: of values that are no frame objects *)
+        apply andb_true_iff in He as [Hn Hes].
+        pose proof (IHa K st h args HG Hst Hes) as Ha.
+        destruct (eval_args p opq fuel st h args) as [[vs h1] | x h1 | ?hm ?hh | |]; simpl in Ha |- *; auto.
+        destruct Ha as [Hk1 Hvs]. split; [exact Hk1 | intros _].
+        apply notframe_tuple. exact (notsens_all K args vs h1 Hn Hvs). }
+      { (* an item of a tuple: no frame object unless the tuple may hold one *)
+        pose proof (IHa K st h args HG Hst He) as Ha.
+        destruct (eval_args p opq fuel st h args) as [[vs h1] | x h1 | ?hm ?hh | |]; simpl in Ha |- *; auto.
+        destruct Ha as [Hk1 Hvs].
+        destruct vs as [| v0 rest]; simpl; auto.
+        destruct v0 as [? | ? | | ? | ? | ? | xs | ? ? | ?]; simpl; auto.
+        destruct rest; simpl; auto.
+        destruct (nth_error xs i) as [v |] eqn:Ev; simpl; auto.
+        split; [exact Hk1 | intros Hs].
+        inversion Hvs as [| a v0 args' vs' Hv0 Hrest]; subst. inversion Hrest; subst.
+        simpl in Hs. specialize (Hv0 Hs). apply notframe_tuple in Hv0.
+        eapply Forall_forall; [exact Hv0 | eapply nth_error_In; exact Ev]. }
       apply andb_true_iff in He as [Hp Hes].
       pose proof (IHa K st h args HG Hst Hes) as Ha.
       destruct (eval_args p opq fuel st h args) as [[vs h1] | x h1 | ?hm ?hh | |]; simpl in Ha |- *; auto.
@@ -831,7 +892,7 @@ Proof.
           destruct H0 as (Hk1 & Hst1 & _). eapply ok_s_lift; [exact Hk1 |].
           assert (Hc : hok h1 (set_cur h1 x)) by (apply set_cur_ok; apply Hk1).
           eapply ok_s_lift; [exact Hc |].
-          apply IHss; [apply Hc | exact Hst1 |].
+          apply IHss; [apply Hc | eapply sto_ok_grow; [apply Hc | exact Hst1] |].
           destruct (find_handler_in x hs hb Efh) as (cs & Hin).
           rewrite forallb_forall in Hh. exact (Hh (cs, hb) Hin). }
       intros r _ Hr.

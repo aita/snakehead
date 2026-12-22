@@ -1929,6 +1929,7 @@ type ty =
 | TClass of int
 | TOptional of int
 | TList of ty
+| TTuple of ty list
 
 type exc =
 | XB of int
@@ -2640,6 +2641,8 @@ type prim =
 
 type xop =
 | XFloat of float
+| XTuple
+| XTupleGet of int
 | XPrim of prim
 | XInvoke of int
 | XCurExc
@@ -35111,6 +35114,20 @@ let call p opq =
           let (vs, h1) = pat in
           (match op with
            | XFloat f -> Ok ((VFloat f), h1)
+           | XTuple -> Ok ((VTuple vs), h1)
+           | XTupleGet i ->
+             (match vs with
+              | [] -> Stuck
+              | v :: l ->
+                (match v with
+                 | VTuple xs ->
+                   (match l with
+                    | [] ->
+                      (match nth_error xs i with
+                       | Some v0 -> Ok (v0, h1)
+                       | None -> Stuck)
+                    | _ :: _ -> Stuck)
+                 | _ -> Stuck))
            | XPrim q -> eval_prim p q vs h1
            | XInvoke m ->
              (match vs with
@@ -36142,6 +36159,20 @@ let show p opq =
           let (vs, h1) = pat in
           (match op with
            | XFloat f -> Ok ((VFloat f), h1)
+           | XTuple -> Ok ((VTuple vs), h1)
+           | XTupleGet i ->
+             (match vs with
+              | [] -> Stuck
+              | v :: l ->
+                (match v with
+                 | VTuple xs ->
+                   (match l with
+                    | [] ->
+                      (match nth_error xs i with
+                       | Some v0 -> Ok (v0, h1)
+                       | None -> Stuck)
+                    | _ :: _ -> Stuck)
+                 | _ -> Stuck))
            | XPrim q -> eval_prim p q vs h1
            | XInvoke m ->
              (match vs with
@@ -37053,6 +37084,20 @@ let rec ty_eqb a b =
   | TList a' -> (match b with
                  | TList b' -> ty_eqb a' b'
                  | _ -> false)
+  | TTuple xs ->
+    (match b with
+     | TTuple ys ->
+       let rec go xs0 ys0 =
+         match xs0 with
+         | [] -> (match ys0 with
+                  | [] -> true
+                  | _ :: _ -> false)
+         | x :: xs' ->
+           (match ys0 with
+            | [] -> false
+            | y :: ys' -> (&&) (ty_eqb x y) (go xs' ys'))
+       in go xs ys
+     | _ -> false)
 
 (** val subb : ty -> ty -> bool **)
 
@@ -37363,6 +37408,31 @@ let rec check_expr cl sg locals n0 e =
       | XFloat _ -> (match args with
                      | [] -> Some TFloat
                      | _ :: _ -> None)
+      | XTuple ->
+        option_map (fun x -> TTuple x)
+          (let rec types = function
+           | [] -> Some []
+           | e' :: es' ->
+             (match check_expr cl sg locals n0 e' with
+              | Some t0 ->
+                (match types es' with
+                 | Some ts -> Some (t0 :: ts)
+                 | None -> None)
+              | None -> None)
+           in types args)
+      | XTupleGet i ->
+        (match args with
+         | [] -> None
+         | a :: l ->
+           (match l with
+            | [] ->
+              (match check_expr cl sg locals n0 a with
+               | Some t0 ->
+                 (match t0 with
+                  | TTuple ts -> nth_error ts i
+                  | _ -> None)
+               | None -> None)
+            | _ :: _ -> None))
       | XOpaque (t0, ts, _, _) -> if args_ok args ts then Some t0 else None
       | _ -> None))
 
@@ -37797,6 +37867,8 @@ let rec er t0 a = function
 | X (op, args) ->
   (match op with
    | XFloat _ -> flat_map (er t0 a) args
+   | XTuple -> flat_map (er t0 a) args
+   | XTupleGet _ -> flat_map (er t0 a) args
    | XOpaque (_, _, rs0, _) -> app (flat_map (er t0 a) args) rs0
    | _ -> (XB 0) :: [])
 | _ -> []
@@ -37956,6 +38028,15 @@ let rec sens fS k = function
                   | Func _ -> false
                   | Ctor (_, s) -> mem s fS)
 | NotNone a -> sens fS k a
+| X (op, args) ->
+  (match op with
+   | XTupleGet _ ->
+     (match args with
+      | [] -> false
+      | a :: l -> (match l with
+                   | [] -> sens fS k a
+                   | _ :: _ -> false))
+   | _ -> false)
 | _ -> false
 
 (** val pass_ok :
@@ -38009,6 +38090,10 @@ let rec eok fS b k = function
 | X (op, args) ->
   (match op with
    | XFloat _ -> forallb (eok fS b k) args
+   | XTuple ->
+     (&&) (forallb (fun a -> negb (sens fS k a)) args)
+       (forallb (eok fS b k) args)
+   | XTupleGet _ -> forallb (eok fS b k) args
    | XOpaque (_, _, _, bs) ->
      (&&) (pass_bs fS k bs 0 args) (forallb (eok fS b k) args)
    | _ -> false)
@@ -38103,6 +38188,7 @@ type pty =
 | PClass of int
 | POpt of int
 | PList0 of pty
+| PTuple0 of pty list
 
 (** val of_ty : ty -> pty **)
 
@@ -38115,6 +38201,7 @@ let rec of_ty = function
 | TClass c -> PClass c
 | TOptional c -> POpt c
 | TList a -> PList0 (of_ty a)
+| TTuple ts -> PTuple0 (map of_ty ts)
 
 (** val to_ty : pty -> ty option **)
 
@@ -38128,6 +38215,18 @@ let rec to_ty = function
 | PClass c -> Some (TClass c)
 | POpt c -> Some (TOptional c)
 | PList0 a -> option_map (fun x -> TList x) (to_ty a)
+| PTuple0 ps ->
+  option_map (fun x -> TTuple x)
+    (let rec go = function
+     | [] -> Some []
+     | q :: ps' ->
+       (match to_ty q with
+        | Some t0 ->
+          (match go ps' with
+           | Some ts -> Some (t0 :: ts)
+           | None -> None)
+        | None -> None)
+     in go ps)
 
 (** val default_ty : pty -> ty **)
 
@@ -38139,6 +38238,7 @@ let rec default_ty = function
 | PClass c -> TClass c
 | POpt c -> TOptional c
 | PList0 a -> TList (default_ty a)
+| PTuple0 ps -> TTuple (map default_ty ps)
 | _ -> TInt
 
 (** val pty_eqb : pty -> pty -> bool **)
@@ -38172,6 +38272,20 @@ let rec pty_eqb a b =
   | PList0 a' -> (match b with
                   | PList0 b' -> pty_eqb a' b'
                   | _ -> false)
+  | PTuple0 xs ->
+    (match b with
+     | PTuple0 ys ->
+       let rec go xs0 ys0 =
+         match xs0 with
+         | [] -> (match ys0 with
+                  | [] -> true
+                  | _ :: _ -> false)
+         | x :: xs' ->
+           (match ys0 with
+            | [] -> false
+            | y :: ys' -> (&&) (pty_eqb x y) (go xs' ys'))
+       in go xs ys
+     | _ -> false)
 
 (** val ptys_eqb : pty list -> pty list -> bool **)
 
@@ -38188,6 +38302,28 @@ let rec punify a b =
     (match b with
      | PAny0 -> Some a
      | PList0 b' -> option_map (fun x -> PList0 x) (punify a' b')
+     | _ -> if pty_eqb a b then Some a else None)
+  | PTuple0 xs ->
+    (match b with
+     | PAny0 -> Some a
+     | PTuple0 ys ->
+       option_map (fun x -> PTuple0 x)
+         (let rec go xs0 ys0 =
+            match xs0 with
+            | [] -> (match ys0 with
+                     | [] -> Some []
+                     | _ :: _ -> None)
+            | x :: xs' ->
+              (match ys0 with
+               | [] -> None
+               | y :: ys' ->
+                 (match punify x y with
+                  | Some z0 ->
+                    (match go xs' ys' with
+                     | Some zs -> Some (z0 :: zs)
+                     | None -> None)
+                  | None -> None))
+          in go xs ys)
      | _ -> if pty_eqb a b then Some a else None)
   | _ ->
     (match b with
@@ -38323,6 +38459,31 @@ let rec iexpr cl sg g n0 e =
       | XFloat _ -> (match args with
                      | [] -> Some PFloat
                      | _ :: _ -> None)
+      | XTuple ->
+        option_map (fun x -> PTuple0 x)
+          (let rec items = function
+           | [] -> Some []
+           | e' :: es' ->
+             (match iexpr cl sg g n0 e' with
+              | Some a ->
+                (match items es' with
+                 | Some b -> Some (a :: b)
+                 | None -> None)
+              | None -> None)
+           in items args)
+      | XTupleGet i ->
+        (match args with
+         | [] -> None
+         | a :: l ->
+           (match l with
+            | [] ->
+              (match iexpr cl sg g n0 a with
+               | Some p ->
+                 (match p with
+                  | PTuple0 ps -> nth_error ps i
+                  | _ -> None)
+               | None -> None)
+            | _ :: _ -> None))
       | XOpaque (t0, _, _, _) -> Some (of_ty t0)
       | _ -> None)
    | _ -> Some PBool)
@@ -38525,6 +38686,17 @@ let rec elab cl sg locals ex e = match e with
   Append (a', (elab cl sg locals (elem_of (check_expr cl sg locals [] a')) b))
 | X (op, args) ->
   (match op with
+   | XTuple ->
+     X (XTuple,
+       (elabs (elab cl sg locals)
+         (match ex with
+          | Some t0 ->
+            (match t0 with
+             | TTuple ts -> map (fun x -> Some x) ts
+             | _ -> [])
+          | None -> [])
+         args))
+   | XTupleGet i -> X ((XTupleGet i), (elabs (elab cl sg locals) [] args))
    | XOpaque (t0, ts, rs0, bs) ->
      X ((XOpaque (t0, ts, rs0, bs)),
        (elabs (elab cl sg locals) (map (fun x -> Some x) ts) args))

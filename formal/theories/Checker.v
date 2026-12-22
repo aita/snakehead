@@ -13,14 +13,53 @@ Fixpoint ty_eqb (a b : ty) : bool :=
   | TInt, TInt | TBool, TBool | TNone, TNone | TStr, TStr | TFloat, TFloat => true
   | TClass c, TClass d | TOptional c, TOptional d => Nat.eqb c d
   | TList a', TList b' => ty_eqb a' b'
+  | TTuple xs, TTuple ys =>
+    (fix go (xs ys : list ty) : bool :=
+       match xs, ys with
+       | [], [] => true
+       | x :: xs', y :: ys' => ty_eqb x y && go xs' ys'
+       | _, _ => false
+       end) xs ys
   | _, _ => false
   end.
 
+(** An induction principle that sees inside a tuple type's items. *)
+Section TyInd.
+  Variable P : ty -> Prop.
+  Hypothesis HInt : P TInt.
+  Hypothesis HBool : P TBool.
+  Hypothesis HNone : P TNone.
+  Hypothesis HStr : P TStr.
+  Hypothesis HFloat : P TFloat.
+  Hypothesis HClass : forall c, P (TClass c).
+  Hypothesis HOptional : forall c, P (TOptional c).
+  Hypothesis HList : forall t, P t -> P (TList t).
+  Hypothesis HTuple : forall ts, Forall P ts -> P (TTuple ts).
+
+  Fixpoint ty_ind' (t : ty) : P t :=
+    match t with
+    | TInt => HInt | TBool => HBool | TNone => HNone | TStr => HStr | TFloat => HFloat
+    | TClass c => HClass c | TOptional c => HOptional c
+    | TList a => HList a (ty_ind' a)
+    | TTuple ts =>
+      HTuple ts
+        ((fix go (l : list ty) : Forall P l :=
+            match l with
+            | [] => Forall_nil P
+            | x :: l' => Forall_cons x (ty_ind' x) (go l')
+            end) ts)
+    end.
+End TyInd.
+
 Lemma ty_eqb_eq a b : ty_eqb a b = true -> a = b.
 Proof.
-  revert b. induction a; destruct b; simpl; try congruence; intro H;
-    try (apply Nat.eqb_eq in H; subst; reflexivity).
-  f_equal. auto.
+  revert b. induction a using ty_ind'; destruct b; simpl; try congruence; intro H';
+    try (apply Nat.eqb_eq in H'; subst; reflexivity).
+  - f_equal. auto.
+  - match goal with Hf : Forall _ ?xs |- TTuple ?xs = TTuple ?ys => revert ys H'; induction Hf as [| x xs Hx Hxs IH] end;
+      intros [| y ys] Hb; simpl in Hb; try discriminate; auto.
+    apply andb_true_iff in Hb as [Hb1 Hb2].
+    apply Hx in Hb1. specialize (IH ys Hb2). injection IH as IH. subst. reflexivity.
 Qed.
 
 (** [subb t t']: [t] is a subtype of [t']. *)
@@ -407,8 +446,27 @@ Fixpoint check_expr (n : list nat) (e : expr) : option ty :=
   | Global _ => None  (* the interpreter's only, not yet typed *)
   | X (XOpaque t ts _ _) args => if args_ok args ts then Some t else None
   | X (XFloat _) [] => Some TFloat
+  | X XTuple args =>
+    option_map TTuple
+      ((fix types (es : list expr) : option (list ty) :=
+          match es with
+          | [] => Some []
+          | e' :: es' => match check_expr n e', types es' with Some t, Some ts => Some (t :: ts) | _, _ => None end
+          end) args)
+  | X (XTupleGet i) [a] =>
+    match check_expr n a with Some (TTuple ts) => nth_error ts i | _ => None end
   | X _ _ => None
   end.
+
+Definition check_types (n : list nat) : list expr -> option (list ty) :=
+  fix types (es : list expr) : option (list ty) :=
+    match es with
+    | [] => Some []
+    | e' :: es' => match check_expr n e', types es' with Some t, Some ts => Some (t :: ts) | _, _ => None end
+    end.
+
+Lemma check_expr_tuple n args : check_expr n (X XTuple args) = option_map TTuple (check_types n args).
+Proof. reflexivity. Qed.
 
 Definition check_parts (n : list nat) : list expr -> bool :=
   fix parts_ok (es : list expr) : bool :=
@@ -485,6 +543,17 @@ Proof.
   - destruct (check_expr n e) as [t |] eqn:Ht; try discriminate.
     apply andb_true_iff in Ha as [Hp Ha]. destruct (IH Ha) as (ts & Hts & Hps).
     exists (t :: ts). split; constructor; auto using printable_b_sound.
+Qed.
+
+Lemma types_sound_of n args :
+  Forall (fun e => forall n t, check_expr n e = Some t -> wt_expr cl sg locals n e t) args ->
+  forall ts, check_types n args = Some ts -> Forall2 (wt_expr cl sg locals n) args ts.
+Proof.
+  induction 1 as [| e es He Hes IH]; intros ts Hc; simpl in Hc.
+  - injection Hc as <-. constructor.
+  - destruct (check_expr n e) as [t |] eqn:E; try discriminate.
+    destruct (check_types n es) as [ts' |] eqn:Es; try discriminate.
+    injection Hc as <-. constructor; auto.
 Qed.
 
 Theorem check_expr_sound e : forall n t, check_expr n e = Some t -> wt_expr cl sg locals n e t.
@@ -567,12 +636,25 @@ Proof.
   - simpl in Hc. destruct (check_expr n e1) as [[] |] eqn:H1; try discriminate;
     destruct (check_expr n e2) as [[] |] eqn:H2; try discriminate.
     inversion Hc. subst. eapply WT_Index; eauto.
-  - simpl in Hc. destruct (check_expr n e1) as [[ | | | | | ? | ? | et] |] eqn:H1; try discriminate;
+  - simpl in Hc. destruct (check_expr n e1) as [[ | | | | | ? | ? | et | ?] |] eqn:H1; try discriminate;
     destruct (check_expr n e2) as [t' |] eqn:H2; try discriminate.
     destruct (subb t' et) eqn:Hs; try discriminate. inversion Hc. subst.
     eapply WT_Append; [eauto | eapply WT_Sub; [eauto | apply subb_sound; exact Hs]].
   - discriminate.
   - destruct op; try discriminate.
+    all: try match goal with
+         | [ Hc : check_expr ?n (X XTuple ?args) = Some _ |- _ ] =>
+           (* a tuple *)
+           rewrite check_expr_tuple in Hc; destruct (check_types n args) as [ts |] eqn:Ht; try discriminate;
+           injection Hc as <-; apply WT_Tuple; exact (types_sound_of n args H _ Ht)
+         end.
+    all: try match goal with
+         | [ Hc : check_expr ?n (X (XTupleGet ?i) ?args) = Some _ |- _ ] =>
+           (* an item of a tuple *)
+           destruct args as [| a [| ? ?]]; simpl in Hc; try discriminate;
+           destruct (check_expr n a) as [[ | | | | | ? | ? | ? | ts] |] eqn:Ha; try discriminate;
+           eapply WT_TupleGet; [exact (Forall_inv H n _ Ha) | exact Hc]
+         end.
     all: try (destruct args; [simpl in Hc; inversion Hc; subst; constructor | discriminate]).
     all: match goal with
          | [ Hc : check_expr ?n (X (XOpaque ?t0 ?ts ?rs ?bs) ?args) = Some _ |- _ ] =>
@@ -969,12 +1051,12 @@ Proof.
     inversion Hc. subst. econstructor; eauto using range_inv_incl, range_inv_notin,
       check_against_sound, check_stmts_sound_of.
     apply orb_true_iff in Hd as [Hd | Hd]; [left; exact Hd | right; apply incl_b_sound; exact Hd].
-  - destruct (check_expr n sl) as [[ | | | | | ? | ? | et] |] eqn:Hl; try discriminate.
+  - destruct (check_expr n sl) as [[ | | | | | ? | ? | et | ?] |] eqn:Hl; try discriminate.
     destruct (check_against n si TInt && check_against n se et) eqn:Hie; try discriminate.
     apply andb_true_iff in Hie as [Hi He].
     inversion Hc. subst. eapply WT_SetIndex; eauto using check_expr_sound, check_against_sound.
   - simpl in Hc.
-    destruct (nth_error locals ltmp) as [[ | | | | | ? | ? | et] |] eqn:Ht; try discriminate;
+    destruct (nth_error locals ltmp) as [[ | | | | | ? | ? | et | ?] |] eqn:Ht; try discriminate;
     destruct (nth_error locals lk) as [[] |] eqn:Hk; try discriminate.
     destruct (nth_error locals lx) as [tx |] eqn:Hx; try discriminate.
     destruct (ty_eqb tx et) eqn:Hte; try discriminate. apply ty_eqb_eq in Hte. subst.

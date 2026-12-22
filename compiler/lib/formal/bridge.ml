@@ -119,7 +119,8 @@ let rec ty env (t : ty) : F.ty =
   | TFloat -> F.TFloat
   | TList t -> F.TList (ty env t)
   | TDict _ -> outside "a dict type"
-  | TTuple _ | TTupleOf _ -> outside "a tuple type"
+  | TTuple ts -> F.TTuple (List.map (ty env) ts)
+  | TTupleOf _ -> outside "a tuple[T, ...] type"
   | ( TBytes
     | TByteArray
     | TOptional _
@@ -464,6 +465,13 @@ and expr_in env ls (x : expr) : F.expr =
     | TType _
     | TLiteral _ -> outside "a list literal of no list type")
   | Index (({ ty = TList _; _ } as l), i) when i.ty = TInt -> F.Index (expr env ls l, expr env ls i)
+  (* an item of a tuple at a constant index: in range, as the compiler checks *)
+  | Index (({ ty = TTuple ts; _ } as a), { e = Int k; _ }) ->
+    let n = List.length ts in
+    let k = Int64.to_int k in
+    let k = if k < 0 then n + k else k in
+    if k < 0 || k >= n then outside "a tuple index out of range";
+    F.X (F.XTupleGet k, [ expr env ls a ])
   | Call (Builtin { bk = Append; _ }, [ l; a ], order) ->
     if not (in_order order) then outside "arguments evaluated out of parameter order";
     F.Append (expr env ls l, expr env ls a)
@@ -484,11 +492,18 @@ and expr_in env ls (x : expr) : F.expr =
   | Truth a when a.ty = TInt -> F.Compare (F.NotEq, expr env ls a, F.Int Big_int_Z.zero_big_int)
   | Truth a when a.ty = TStr -> F.StrCompare (F.NotEq, expr env ls a, F.Str [])
   | Truth ({ ty = TClass _ | TOptional (TClass _); _ } as a) -> F.IsNone (expr env ls a, false)
+  (* t[k] of a tuple, k a constant within it (Check.tuple_item) *)
+  | Call (Builtin { bk = Runtime; info = { bcall = CFunc fn; _ }; _ }, [ ({ ty = TTuple ts; _ } as a) ], _)
+    when String.length fn > 9 && String.sub fn 0 9 = "std::get<" ->
+    let k = int_of_string (String.sub fn 9 (String.length fn - 10)) in
+    if k < 0 || k >= List.length ts then outside "a tuple index out of range";
+    F.X (F.XTupleGet k, [ expr env ls a ])
   | Call (Builtin b, _, _) -> outside "a built-in call (%s)" (builtin_name b.bk)
   | Call ((Method _ | GenericMethod _ | Super _), _, _) -> outside "a method call that may be overridden"
   | Float (f, _) -> F.X (F.XFloat f, [])
   | ToFloat _ -> outside "a conversion to float"
   | Index _ -> outside "an index of something other than a list"
+  | TupleLit es when (match[@warning "-4"] x.ty with TTuple _ -> true | _ -> false) -> F.X (F.XTuple, List.map (expr env ls) es)
   | TupleLit _ -> outside "a tuple"
   | Closure _ | FuncRef _ | CallValue _ -> outside "a function value"
   | Comp _ -> outside "a comprehension"
@@ -618,7 +633,7 @@ let rec stmt env ls (s : stmt) : F.stmt =
     F.SetIndex (expr env ls l, expr env ls i, expr env ls x)
   | SetIndex _ -> outside "an index store into something other than a list"
   | AugIndex _ -> outside "an augmented index store"
-  | Unpack _ -> outside "an unpacking assignment"
+  | Unpack _ -> outside "an unpacking assignment of something other than a tuple"
   | With _ -> outside "a with statement"
   | AugLocal _
   | AugField _
@@ -632,7 +647,16 @@ let rec stmt env ls (s : stmt) : F.stmt =
 
 (* `for v in xs`: the list and the next position in two hidden locals, then the loop. *)
 and stmts env ls (s : stmt) : F.stmt list =
-  match s.s with
+  match[@warning "-4"] s.s with
+  (* `a, b = t` of a tuple: t into a new local, then each item in order (CPython unpacks the
+     whole tuple first, but a tuple's items are read without effects) *)
+  | Unpack (vs, ({ ty = TTuple ts; _ } as x)) when List.length vs = List.length ts ->
+    let e = expr env ls x in
+    let tmp = fresh_local ls x.ty in
+    F.Assign (tmp, e)
+    :: List.mapi (fun i (v : var) ->
+        if v.vglobal <> None then outside "an unpacking into a module variable";
+        F.Assign (local env ls v, F.X (F.XTupleGet i, [ F.Local tmp ]))) vs
   | ForList (v, xs, body) -> (
     match xs.ty with
     | TList t ->
@@ -848,10 +872,17 @@ let unit_raises = function UFunc f -> f.raises | UMeth m | UInit m -> m.mraises
 (* Its parameters the compiler lets borrow (Escape): a method's object is the first. *)
 let unit_borrowed u =
   let open Semantic.Escape in
+  (* a parameter whose values hold no object is taken as kept: no frame object can be one *)
+  let rec no_refs (t : ty) = match[@warning "-4"] t with
+    | TInt | TBool | TNone | TStr | TFloat -> true
+    | TTuple ts -> List.for_all no_refs ts
+    | _ -> false in
+  let b (p : param) e = e && not (no_refs p.pty) in
   match u with
-  | UFunc f -> List.mapi (fun i _ -> not (arg_escapes (Func f) i)) f.fsig.params
-  | UMeth m -> List.init (List.length m.msig.params + 1) (fun i -> not (arg_escapes (Method m) i))
-  | UInit m -> List.mapi (fun i _ -> not (arg_escapes (Ctor (m.mcls, 0)) i)) m.msig.params
+  | UFunc f -> List.mapi (fun i p -> b p (not (arg_escapes (Func f) i))) f.fsig.params
+  | UMeth m -> not (arg_escapes (Method m) 0)
+               :: List.mapi (fun i p -> b p (not (arg_escapes (Method m) (i + 1)))) m.msig.params
+  | UInit m -> List.mapi (fun i p -> b p (not (arg_escapes (Ctor (m.mcls, 0)) i))) m.msig.params
 
 (* Whether its body places in a frame an object an __init__ makes. *)
 let uncovered u =
@@ -1029,6 +1060,7 @@ let rec ty_text (cs : cls list) (t : F.ty) =
   let cname c = match List.nth_opt cs c with Some (k : cls) -> k.cname | None -> "?" in
   match t with
   | F.TInt -> "int" | F.TBool -> "bool" | F.TNone -> "None" | F.TStr -> "str" | F.TFloat -> "float"
+  | F.TTuple ts -> "tuple[" ^ String.concat ", " (List.map (ty_text cs) ts) ^ "]"
   | F.TClass c -> cname c | F.TOptional c -> cname c ^ " | None" | F.TList a -> "list[" ^ ty_text cs a ^ "]"
 
 (* The names a function's source annotates (x: T = ..., x: T), not in its nested functions or

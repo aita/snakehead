@@ -173,6 +173,12 @@ Fixpoint eval_expr (fuel : nat) (st : store) (h : heap) (e : expr) {struct fuel}
       let* (vs, h1) := eval_args fuel' st h args in
       match op with
       | XFloat f => Ok (VFloat f, h1)
+      | XTuple => Ok (VTuple vs, h1)
+      | XTupleGet i =>
+        match vs with
+        | [VTuple xs] => match nth_error xs i with Some v => Ok (v, h1) | None => Stuck end
+        | _ => Stuck
+        end
       | XPrim q => eval_prim p q vs h1
       | XInvoke m =>
         match vs with

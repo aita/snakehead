@@ -123,12 +123,14 @@ Inductive pty : Type :=
 | PFloat
 | PClass (c : nat)
 | POpt (c : nat)
-| PList (a : pty).
+| PList (a : pty)
+| PTuple (ps : list pty).
 
 Fixpoint of_ty (t : ty) : pty :=
   match t with
   | TInt => PInt | TBool => PBool | TNone => PNone | TStr => PStr | TFloat => PFloat
   | TClass c => PClass c | TOptional c => POpt c | TList a => PList (of_ty a)
+  | TTuple ts => PTuple (map of_ty ts)
   end.
 
 (** The type, if it has no hole. *)
@@ -138,6 +140,13 @@ Fixpoint to_ty (p : pty) : option ty :=
   | PInt => Some TInt | PBool => Some TBool | PNone => Some TNone | PStr => Some TStr | PFloat => Some TFloat
   | PClass c => Some (TClass c) | POpt c => Some (TOptional c)
   | PList a => option_map TList (to_ty a)
+  | PTuple ps =>
+    option_map TTuple
+      ((fix go (ps : list pty) : option (list ty) :=
+          match ps with
+          | [] => Some []
+          | q :: ps' => match to_ty q, go ps' with Some t, Some ts => Some (t :: ts) | _, _ => None end
+          end) ps)
   end.
 
 (** The type, a hole made [int] (a list literal nothing constrains). *)
@@ -146,6 +155,7 @@ Fixpoint default_ty (p : pty) : ty :=
   | PAny | PInt => TInt | PBool => TBool | PNone => TNone | PStr => TStr | PFloat => TFloat
   | PClass c => TClass c | POpt c => TOptional c
   | PList a => TList (default_ty a)
+  | PTuple ps => TTuple (map default_ty ps)
   end.
 
 Fixpoint pty_eqb (a b : pty) : bool :=
@@ -153,6 +163,13 @@ Fixpoint pty_eqb (a b : pty) : bool :=
   | PAny, PAny | PInt, PInt | PBool, PBool | PNone, PNone | PStr, PStr | PFloat, PFloat => true
   | PClass c, PClass d | POpt c, POpt d => Nat.eqb c d
   | PList a', PList b' => pty_eqb a' b'
+  | PTuple xs, PTuple ys =>
+    (fix go (xs ys : list pty) : bool :=
+       match xs, ys with
+       | [], [] => true
+       | x :: xs', y :: ys' => pty_eqb x y && go xs' ys'
+       | _, _ => false
+       end) xs ys
   | _, _ => false
   end.
 
@@ -165,6 +182,14 @@ Fixpoint punify (a b : pty) : option pty :=
   | PAny, _ => Some b
   | _, PAny => Some a
   | PList a', PList b' => option_map PList (punify a' b')
+  | PTuple xs, PTuple ys =>
+    option_map PTuple
+      ((fix go (xs ys : list pty) : option (list pty) :=
+          match xs, ys with
+          | [], [] => Some []
+          | x :: xs', y :: ys' => match punify x y, go xs' ys' with Some z, Some zs => Some (z :: zs) | _, _ => None end
+          | _, _ => None
+          end) xs ys)
   | _, _ => if pty_eqb a b then Some a else None
   end.
 
@@ -249,6 +274,14 @@ Fixpoint iexpr (G : list pty) (n : list nat) (e : expr) : option pty :=
   | Index a _ => match iexpr G n a with Some (PList t) => Some t | _ => None end
   | X (XOpaque t _ _ _) _ => Some (of_ty t)  (** a part the slice leaves out: its type *)
   | X (XFloat _) [] => Some PFloat
+  | X XTuple args =>
+    option_map PTuple
+      ((fix items (es : list expr) : option (list pty) :=
+          match es with
+          | [] => Some []
+          | e' :: es' => match iexpr G n e', items es' with Some a, Some b => Some (a :: b) | _, _ => None end
+          end) args)
+  | X (XTupleGet i) [a] => match iexpr G n a with Some (PTuple ps) => nth_error ps i | _ => None end
   | Global _ | X _ _ => None
   end.
 
@@ -373,6 +406,9 @@ Definition lit_default (es : list expr) : ty :=
 Fixpoint elab (ex : option ty) (e : expr) : expr :=
   match e with
   | X (XOpaque t ts rs bs) args => X (XOpaque t ts rs bs) (elabs elab (map Some ts) args)
+  | X XTuple args =>
+    X XTuple (elabs elab (match ex with Some (TTuple ts) => map Some ts | _ => [] end) args)
+  | X (XTupleGet i) args => X (XTupleGet i) (elabs elab [] args)
   | Int _ | Bool _ | None_ | Local _ | Str _ | Global _ | X _ _ => e
   | Arith op a b => Arith op (elab None a) (elab None b)
   | Neg a => Neg (elab None a)

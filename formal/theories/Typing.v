@@ -42,7 +42,45 @@ Inductive has_type (tg : list otag) : value -> ty -> Prop :=
 | HT_Ref l c : nth_error tg l = Some (OClass c) -> has_type tg (VRef l) (TClass c)
 | HT_OptNone c : has_type tg VNone (TOptional c)
 | HT_OptRef l c : nth_error tg l = Some (OClass c) -> has_type tg (VRef l) (TOptional c)
-| HT_List l t : nth_error tg l = Some (OList t) -> has_type tg (VRef l) (TList t).
+| HT_List l t : nth_error tg l = Some (OList t) -> has_type tg (VRef l) (TList t)
+| HT_Tuple vs ts : Forall2 (has_type tg) vs ts -> has_type tg (VTuple vs) (TTuple ts).
+
+(** An induction principle that sees inside a tuple's items. *)
+Section HasTypeInd.
+  Variable tg : list otag.
+  Variable P : value -> ty -> Prop.
+  Hypothesis HInt : forall n, P (VInt n) TInt.
+  Hypothesis HBool : forall b, P (VBool b) TBool.
+  Hypothesis HNone : P VNone TNone.
+  Hypothesis HStr : forall s, P (VStr s) TStr.
+  Hypothesis HFloat : forall f, P (VFloat f) TFloat.
+  Hypothesis HRef : forall l c, nth_error tg l = Some (OClass c) -> P (VRef l) (TClass c).
+  Hypothesis HOptNone : forall c, P VNone (TOptional c).
+  Hypothesis HOptRef : forall l c, nth_error tg l = Some (OClass c) -> P (VRef l) (TOptional c).
+  Hypothesis HList : forall l t, nth_error tg l = Some (OList t) -> P (VRef l) (TList t).
+  Hypothesis HTuple : forall vs ts, Forall2 (has_type tg) vs ts -> Forall2 P vs ts -> P (VTuple vs) (TTuple ts).
+
+  Fixpoint has_type_ind' (v : value) (t : ty) (H : has_type tg v t) {struct H} : P v t :=
+    match H in has_type _ v t return P v t with
+    | HT_Int _ n => HInt n
+    | HT_Bool _ b => HBool b
+    | HT_None _ => HNone
+    | HT_Str _ s => HStr s
+    | HT_Float _ f => HFloat f
+    | HT_Ref _ l c E => HRef l c E
+    | HT_OptNone _ c => HOptNone c
+    | HT_OptRef _ l c E => HOptRef l c E
+    | HT_List _ l t E => HList l t E
+    | HT_Tuple _ vs ts Hf =>
+      HTuple vs ts Hf
+        ((fix go (vs : list value) (ts : list ty) (Hf : Forall2 (has_type tg) vs ts) {struct Hf}
+            : Forall2 P vs ts :=
+            match Hf in Forall2 _ vs ts return Forall2 P vs ts with
+            | @Forall2_nil _ _ _ => Forall2_nil P
+            | @Forall2_cons _ _ _ v t vs' ts' Hv Hvs => Forall2_cons v t (has_type_ind' v t Hv) (go vs' ts' Hvs)
+            end) vs ts Hf)
+    end.
+End HasTypeInd.
 
 (** A function's signature: its parameter types and its return type. *)
 Definition sig : Type := (list ty * ty)%type.
@@ -169,6 +207,12 @@ Inductive wt_expr (n : list nat) : expr -> ty -> Prop :=
     wt_expr n a (TList t) -> wt_expr n b t ->
     wt_expr n (Append a b) TNone
 | WT_Float f : wt_expr n (X (XFloat f) []) TFloat
+| WT_Tuple args ts :
+    Forall2 (wt_expr n) args ts ->
+    wt_expr n (X XTuple args) (TTuple ts)
+| WT_TupleGet e ts i t :
+    wt_expr n e (TTuple ts) -> nth_error ts i = Some t ->
+    wt_expr n (X (XTupleGet i) [e]) t
 | WT_Opaque t ts rs bs args :
     Forall2 (wt_expr n) args ts ->
     wt_expr n (X (XOpaque t ts rs bs) args) t.

@@ -33,7 +33,8 @@ Inductive ty : Type :=
 | TFloat  (** [float]: an IEEE 754 binary64 *)
 | TClass (c : nat)
 | TOptional (c : nat)
-| TList (t : ty).  (** [list[t]]: a mutable object of the heap *)
+| TList (t : ty)  (** [list[t]]: a mutable object of the heap *)
+| TTuple (ts : list ty).  (** [tuple[t1, ..., tn]]: a value *)
 
 (** An exception's class. [XB n]: the built-in class [n] (CPython 3.14's hierarchy without the
     groups, numbered as the compiler's [Exceptions.classes]: [builtin_bases] gives each one's
@@ -279,6 +280,8 @@ Inductive prim : Type :=
 (** What only the interpreter runs ([X]): each takes its arguments' values. *)
 Inductive xop : Type :=
 | XFloat (f : float)  (** a float literal *)
+| XTuple  (** a tuple of the arguments: the typed slice's tuple literal *)
+| XTupleGet (i : nat)  (** item [i] of a tuple of more than [i] items *)
 | XPrim (op : prim)  (** a runtime operation (Prims) *)
 | XInvoke (m : nat)  (** method [m] of the first argument's class: virtual dispatch *)
 | XCurExc  (** the exception the handler entered took, as an object *)

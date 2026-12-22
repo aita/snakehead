@@ -6283,7 +6283,7 @@ let rec dump_e (e : F.expr) : string =
   | F.Format es -> Printf.sprintf "fmt(%s)" (l es)
   | F.X (op, es) ->
     let o = match op with
-      | F.XFloat f -> string_of_float f | F.XPrim _ -> "prim" | F.XInvoke m -> Printf.sprintf "invoke%d" m
+      | F.XFloat f -> string_of_float f | F.XTuple -> "tuple" | F.XTupleGet i -> Printf.sprintf "item%d" i | F.XPrim _ -> "prim" | F.XInvoke m -> Printf.sprintf "invoke%d" m
       | F.XCurExc -> "curexc" | F.XFn f -> Printf.sprintf "fn%d" f | F.XCallV -> "callv"
       | F.XShow r -> if r then "repr" else "str" | F.XRaise -> "raise" | F.XExc _ -> "exc" | F.XOpaque _ -> "opaque" in
     Printf.sprintf "%s(%s)" o (l es)

@@ -379,6 +379,7 @@ type ty =
 | TClass of int
 | TOptional of int
 | TList of ty
+| TTuple of ty list
 
 type exc =
 | XB of int
@@ -532,6 +533,8 @@ type prim =
 
 type xop =
 | XFloat of float
+| XTuple
+| XTupleGet of int
 | XPrim of prim
 | XInvoke of int
 | XCurExc
@@ -1413,6 +1416,7 @@ type pty =
 | PClass of int
 | POpt of int
 | PList0 of pty
+| PTuple0 of pty list
 
 val of_ty : ty -> pty
 
