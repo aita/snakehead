@@ -357,6 +357,7 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/hunted.py::accumulate_twice": GENERATOR_KINDS,
     "tests/cases/int_eager.py::Manager.__exit__": WITH_UNHINTED,
     "tests/cases/int_eager.py::main": MODULE_VAR_UNTYPED,
+    "tests/cases/int_bits.py::main": MODULE_VAR_UNTYPED,
     "tests/cases/int_to_float.py::Mover.__init__": INT_FOR_FLOAT,
     "tests/cases/int_to_float.py::scale": INT_FOR_FLOAT,
     "tests/cases/int_to_float.py::half": INT_FOR_FLOAT,
