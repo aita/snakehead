@@ -899,6 +899,38 @@ they are made visible is a separate pass.
   point, to show that code is ready for the fully moving collector of P3. Proposed for P1, beside
   the collecting mode.
 
+### Containers and the standard library in C
+
+**Decided (owner, 2026-12-22)**, for the translation to C (P4):
+
+- **No RC3.** The C++ layer's templates serve the C++ backend alone (D13). Layer 3's opaque
+  `list<T>`, `dict<K,V>` and the rest need another implementation in C.
+- **Containers come from RC2, by the same path, monomorphised by representation.**
+  - The Python layer's containers are translated with the program, through mini-C++ to C.
+  - Each instantiation becomes a C struct with its own functions: `snk_list_i64`,
+    `snk_list_i64_append`.
+  - Instantiations whose elements share a representation (their size, and whether they are
+    references) share one: every `list` of references is `snk_list_ref`, as Go shares code
+    across GC shapes.
+  - Typed, readable and fast. The other backends compile the same RC2 code, so there is nothing
+    more to keep up.
+- **RC1, the C core, is linked as it is**: the collector, the inner big-integer primitives, the
+  `str` and `bytes` primitives, the Unicode tables and the ffi loader.
+- **S1, the typed standard library**, is Snakehead, so it takes the program's path: a `.c` and a
+  `.h` per module.
+- **S2, CPython's library run as dynamic code**, needs the VM. It is not available in the
+  translation to C until the VM is part of the C core. A program that uses it is rejected when it
+  is translated, with the reason.
+- **Names**: `snk_` names that read well; small functions are `static inline`.
+- **8-bit CPUs (SDCC and the like)**: with the bare-metal design's profile without the collector.
+  If sharing by representation is still too large, a type-erased container (one implementation,
+  called with the element's size and descriptor) may be added later as an option
+  (`--c-containers=erased`). Not planned.
+- **Rejected**:
+  - type-erased containers as the default: slower, weaker types, and a second implementation
+    beside RC2;
+  - translating RC3: it lies outside mini-C++ and uses the C++ standard library.
+
 ### The reference runs as an interpreter
 
 **Decided (owner, 2026-12-22):** the reference of 1 is an interpreter of the tree first.
