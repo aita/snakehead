@@ -60,8 +60,9 @@ bool two::snk_h_step(std::pair<snakehead::Int, snakehead::Int>& out)
         k_to_1 = n;
         k_a_1 = 0;
         k_b_1 = 0;
-        snakehead::range_bounds(k_from_1, k_to_1, 1, k_a_1, k_b_1, nullptr);
-        for (k = k_a_1; k < k_b_1; k++) {
+        k_cut_1 = false;
+        snakehead::range_bounds(k_from_1, k_to_1, 1, k_a_1, k_b_1, nullptr, &k_cut_1);
+        for (k = k_a_1; k < k_b_1 || snakehead::range_cut(k_cut_1); k++) {
             if (!SNK_POLL()) {
                 state = -1;
                 return snakehead::raised_out(this);
@@ -115,6 +116,7 @@ void two::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->k_to_1);
     snakehead::trace(t, this->k_a_1);
     snakehead::trace(t, this->k_b_1);
+    snakehead::trace(t, this->k_cut_1);
 }
 
 const snakehead::GcType two::gc_type{sizeof(two), &snakehead::trace_object<two>, nullptr, true, 0,

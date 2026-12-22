@@ -80,9 +80,10 @@ snakehead::list<snakehead::Int> squares(snakehead::Int n)
     snakehead::Int snk_h_v_i_28_11_to_1 = n;
     std::int64_t snk_h_v_i_28_11_a_1 = 0;
     std::int64_t snk_h_v_i_28_11_b_1 = 0;
+    bool snk_h_v_i_28_11_cut_1 = false;
     snakehead::range_bounds(snk_h_v_i_28_11_from_1, snk_h_v_i_28_11_to_1, 1, snk_h_v_i_28_11_a_1,
-                            snk_h_v_i_28_11_b_1, nullptr);
-    for (std::int64_t snk_h_v_i_28_11 = snk_h_v_i_28_11_a_1; snk_h_v_i_28_11 < snk_h_v_i_28_11_b_1; ) {
+                            snk_h_v_i_28_11_b_1, nullptr, &snk_h_v_i_28_11_cut_1);
+    for (std::int64_t snk_h_v_i_28_11 = snk_h_v_i_28_11_a_1; snk_h_v_i_28_11 < snk_h_v_i_28_11_b_1 || snakehead::range_cut(snk_h_v_i_28_11_cut_1); ) {
         SNK_SAFEPOINT(28);
         const std::int64_t snk_h_v_i_28_11_end_1 = snakehead::range_block_end(snk_h_v_i_28_11,
                                                                               snk_h_v_i_28_11_b_1,
@@ -106,9 +107,10 @@ Tally* tally(snakehead::str name, snakehead::Int n, snakehead::Int step)
     snakehead::Int snk_h_v_i_32_12_to_1 = n;
     std::int64_t snk_h_v_i_32_12_a_1 = 0;
     std::int64_t snk_h_v_i_32_12_b_1 = 0;
+    bool snk_h_v_i_32_12_cut_1 = false;
     snakehead::range_bounds(snk_h_v_i_32_12_from_1, snk_h_v_i_32_12_to_1, 1, snk_h_v_i_32_12_a_1,
-                            snk_h_v_i_32_12_b_1, nullptr);
-    for (std::int64_t snk_h_v_i_32_12 = snk_h_v_i_32_12_a_1; snk_h_v_i_32_12 < snk_h_v_i_32_12_b_1; ) {
+                            snk_h_v_i_32_12_b_1, nullptr, &snk_h_v_i_32_12_cut_1);
+    for (std::int64_t snk_h_v_i_32_12 = snk_h_v_i_32_12_a_1; snk_h_v_i_32_12 < snk_h_v_i_32_12_b_1 || snakehead::range_cut(snk_h_v_i_32_12_cut_1); ) {
         SNK_SAFEPOINT(32);
         const std::int64_t snk_h_v_i_32_12_end_1 = snakehead::range_block_end(snk_h_v_i_32_12,
                                                                               snk_h_v_i_32_12_b_1,
@@ -187,9 +189,10 @@ void nothing(snakehead::Int n)
     snakehead::Int snk_h_v_i_57_9_to_1 = n;
     std::int64_t snk_h_v_i_57_9_a_1 = 0;
     std::int64_t snk_h_v_i_57_9_b_1 = 0;
+    bool snk_h_v_i_57_9_cut_1 = false;
     snakehead::range_bounds(snk_h_v_i_57_9_from_1, snk_h_v_i_57_9_to_1, 1, snk_h_v_i_57_9_a_1,
-                            snk_h_v_i_57_9_b_1, nullptr);
-    for (std::int64_t snk_h_v_i_57_9 = snk_h_v_i_57_9_a_1; snk_h_v_i_57_9 < snk_h_v_i_57_9_b_1; ) {
+                            snk_h_v_i_57_9_b_1, nullptr, &snk_h_v_i_57_9_cut_1);
+    for (std::int64_t snk_h_v_i_57_9 = snk_h_v_i_57_9_a_1; snk_h_v_i_57_9 < snk_h_v_i_57_9_b_1 || snakehead::range_cut(snk_h_v_i_57_9_cut_1); ) {
         SNK_SAFEPOINT(57);
         const std::int64_t snk_h_v_i_57_9_end_1 = snakehead::range_block_end(snk_h_v_i_57_9,
                                                                              snk_h_v_i_57_9_b_1, 1);

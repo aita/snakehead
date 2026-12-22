@@ -22,14 +22,18 @@ built" and section 7. The last steps were:
   (`docs/hosts.md`).
 - `**` with a constant exponent on machine integers (`snakehead::pow64`,
   `tests/cases/int_machine_ops.py`).
+- `range()` past the 64-bit edge: a counter that is not raw counts from its base, exact; a raw
+  one faults at the edge, no longer at the loop's start or by stopping silently
+  (`tests/runtime/int_release.cpp`, `int_word.cpp`).
 - A `u64` dict key at or above 2**63 hashes as the int it is, not as the negative `int64` its
   bits read as (`tests/runtime/int_release.cpp`).
 
 ## Left, smallest first
 
 1. **`super().m()` of a host class's method** ("not supported yet").
-2. **A raw `range()` counter past 64 bits**: an `OverflowError` fault after 2**46 steps or
-   more, where CPython goes on.
+2. **A raw `range()` counter past 64 bits**: an `OverflowError` fault at the 64-bit edge,
+   after 2**46 steps or more, where CPython goes on (going on would need the loop's body twice,
+   once on `snakehead::Int`).
 3. **The `RangeLoop` of section 8**: what is built is the simpler base and offset.
 4. **Not measured**: WebAssembly, MSVC, arm64, numbers past a few thousand digits, a
    `range()` with a big bound, clang 19 and later on the vtable; CI was not run.

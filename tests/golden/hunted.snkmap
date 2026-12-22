@@ -172,32 +172,32 @@ f 783 811 256 none_sent
 814 264 def triangle(n: int) -> list[list[int]]:
 819 265 rows: list[list[int]] = [[1]]
 823 266 for _ in range(n - 1):
-832 267 prev = rows[-1]
-834 268 rows.append([1] + [prev[i] + prev[i + 1] for i in range(len(prev) - 1)] + [1])
-849 269 return rows
-f 815 850 264 triangle
-853 272 def negative_literal_index() -> None:
-859 277 print(triangle(6)[-1], triangle(60)[-1][30], triangle(3)[-2][-1])
-f 854 869 272 negative_literal_index
-872 280 def constant_indexes() -> None:
-878 282 print(triangle(5)[1 + 1], triangle(5)[0 - 1][2 * 2 - 5], triangle(4)[7 // 2][-(1)])
-f 873 888 280 constant_indexes
-891 285 def main() -> None:
-896 286 narrowed_updates()
-898 287 removed_between_reads()
-900 288 repeated_text()
-902 289 zero_padding()
-904 290 smallest_int()
-906 291 flag_updates()
-908 292 narrowed_in_values()
-910 293 subclass_branches()
-912 294 literal_chains()
-914 295 empty_strs()
-916 296 empty_into_unions()
-918 297 unicode_decimals()
-920 298 converted_with_spec()
-922 299 self_holding_dataclass()
-924 300 none_sent()
-926 301 negative_literal_index()
-928 302 constant_indexes()
-f 892 930 285 main
+833 267 prev = rows[-1]
+835 268 rows.append([1] + [prev[i] + prev[i + 1] for i in range(len(prev) - 1)] + [1])
+850 269 return rows
+f 815 851 264 triangle
+854 272 def negative_literal_index() -> None:
+860 277 print(triangle(6)[-1], triangle(60)[-1][30], triangle(3)[-2][-1])
+f 855 870 272 negative_literal_index
+873 280 def constant_indexes() -> None:
+879 282 print(triangle(5)[1 + 1], triangle(5)[0 - 1][2 * 2 - 5], triangle(4)[7 // 2][-(1)])
+f 874 889 280 constant_indexes
+892 285 def main() -> None:
+897 286 narrowed_updates()
+899 287 removed_between_reads()
+901 288 repeated_text()
+903 289 zero_padding()
+905 290 smallest_int()
+907 291 flag_updates()
+909 292 narrowed_in_values()
+911 293 subclass_branches()
+913 294 literal_chains()
+915 295 empty_strs()
+917 296 empty_into_unions()
+919 297 unicode_decimals()
+921 298 converted_with_spec()
+923 299 self_holding_dataclass()
+925 300 none_sent()
+927 301 negative_literal_index()
+929 302 constant_indexes()
+f 893 931 285 main

@@ -286,8 +286,9 @@ tree::TreeNode* build(snakehead::Int count)
     snakehead::Int i_to_1 = count;
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
-    snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr);
-    for (std::int64_t i = i_a_1; i < i_b_1; ) {
+    bool i_cut_1 = false;
+    snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
+    for (std::int64_t i = i_a_1; i < i_b_1 || snakehead::range_cut(i_cut_1); ) {
         SNK_SAFEPOINT(94);
         const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
         for (; i < i_end_1; i++) {
@@ -607,8 +608,9 @@ snakehead::Int shrinking()
     snakehead::Int i_to_1 = snakehead::len(xs);
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
-    snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr);
-    for (std::int64_t i = i_a_1; i < i_b_1; ) {
+    bool i_cut_1 = false;
+    snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
+    for (std::int64_t i = i_a_1; i < i_b_1 || snakehead::range_cut(i_cut_1); ) {
         SNK_SAFEPOINT(199);
         const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
         for (; i < i_end_1; i++) {

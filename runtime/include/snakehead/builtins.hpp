@@ -1028,7 +1028,7 @@ Iterator<detail::source_t<decltype(detail::as_source(std::declval<S>()))>>* filt
 
 #if SNAKEHEAD_BIGINT
 namespace detail {
-void range_bounds_big(Int from, Int to, std::int64_t step, std::int64_t& a, std::int64_t& b, Int* base);
+void range_bounds_big(Int from, Int to, std::int64_t step, std::int64_t& a, std::int64_t& b, Int* base, bool* cut);
 void range_reversed_big(Int start, Int stop, Int step, std::int64_t& last, std::uint64_t& count);
 // A range() loop with a large step (|step| >= 2**12) and a bound that may be big (generated
 // code): counted by its steps, 0 to n, the value base + k * step, so that values past 64 bits a
@@ -1040,17 +1040,30 @@ void range_steps(Int from, Int to, std::int64_t step, std::int64_t& n, Int& base
 // A range() loop's bounds as its 64-bit counter runs them (big integers on: either may be past
 // 64 bits; docs/design/integers.md section 8): the counter runs from a to b by step, and the
 // loop's value is *base + the counter (base stays 0 unless a value is past 64 bits). An empty
-// range runs not at all; a stop past 64 bits is cut to the 64-bit edge where the counter needs
-// 2**50 steps or more to reach it (days); otherwise a range past 64 bits counts from its start
-// as the base. A counter that is the variable itself (base null) cannot: an OverflowError.
-SNAKEHEAD_INLINE void range_bounds(Int from, Int to, std::int64_t step, std::int64_t& a, std::int64_t& b, Int* base)
+// range runs not at all; a range past 64 bits counts from its start as the base, every value
+// exact (more than 2**63 - 1 steps are cut there, never reached). A counter that is the variable
+// itself (base null; generated code passes cut instead) runs to the 64-bit edge with *cut set:
+// the loop's condition then faults where it ends there (range_cut), a value past 64 bits being
+// one the counter cannot hold; a start past 64 bits faults at once.
+SNAKEHEAD_INLINE void range_bounds(Int from, Int to, std::int64_t step, std::int64_t& a, std::int64_t& b, Int* base,
+                                   bool* cut = nullptr)
 {
     if (from.is_small() && to.is_small()) [[likely]] {
         a = from.value();
         b = to.value();
         return;
     }
-    detail::range_bounds_big(from, to, step, a, b, base);
+    detail::range_bounds_big(from, to, step, a, b, base, cut);
+}
+// The end of a range() loop whose 64-bit counter range_bounds cut at the edge: the next value
+// passes 64 bits (OverflowError); false (the loop ends) where it was not cut. A break leaves the
+// loop without it.
+[[noreturn]] void range_cut_fault();
+SNAKEHEAD_INLINE bool range_cut(bool cut)
+{
+    if (cut) [[unlikely]]
+        range_cut_fault();
+    return false;
 }
 #endif
 

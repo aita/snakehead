@@ -36,8 +36,9 @@ snakehead::Int triangle(snakehead::Int n)
     snakehead::Int i_to_1 = n;
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
-    snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr);
-    for (std::int64_t i = i_a_1; i < i_b_1; ) {
+    bool i_cut_1 = false;
+    snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
+    for (std::int64_t i = i_a_1; i < i_b_1 || snakehead::range_cut(i_cut_1); ) {
         SNK_SAFEPOINT(18);
         const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
         for (; i < i_end_1; i++) {
@@ -60,8 +61,9 @@ double mixed(snakehead::Int n)
     snakehead::Int i_to_1 = n;
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
-    snakehead::range_bounds(i_from_1, i_to_1, 2, i_a_1, i_b_1, nullptr);
-    for (std::int64_t i = i_a_1; i < i_b_1; ) {
+    bool i_cut_1 = false;
+    snakehead::range_bounds(i_from_1, i_to_1, 2, i_a_1, i_b_1, nullptr, &i_cut_1);
+    for (std::int64_t i = i_a_1; i < i_b_1 || snakehead::range_cut(i_cut_1); ) {
         SNK_SAFEPOINT(25);
         const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 2);
         for (; i < i_end_1; i = snakehead::range_step(i, 2, i_end_1)) {
@@ -100,8 +102,9 @@ snakehead::Int weighted(snakehead::list<snakehead::Int> xs)
     snakehead::Int i_to_1 = snakehead::len(xs);
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
-    snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr);
-    for (std::int64_t i = i_a_1; i < i_b_1; ) {
+    bool i_cut_1 = false;
+    snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
+    for (std::int64_t i = i_a_1; i < i_b_1 || snakehead::range_cut(i_cut_1); ) {
         SNK_SAFEPOINT(37);
         const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
         for (; i < i_end_1; i++) {
@@ -125,8 +128,9 @@ snakehead::Int last_index(snakehead::list<snakehead::Int> xs, snakehead::Int tar
     snakehead::Int i_to_1 = snakehead::len(xs);
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
-    snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr);
-    for (std::int64_t i = i_a_1; i < i_b_1; ) {
+    bool i_cut_1 = false;
+    snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
+    for (std::int64_t i = i_a_1; i < i_b_1 || snakehead::range_cut(i_cut_1); ) {
         SNK_SAFEPOINT(44);
         const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
         for (; i < i_end_1; i++) {

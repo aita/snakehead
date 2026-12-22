@@ -669,10 +669,12 @@ and lfor_range fx sx (s : stmt) v start stop step b =
        C.Call (C.Id "snakehead::range_last", args), KInt)
     | _ -> lexpr_k fx sx start in
   (* with big integers, an int bound may be past 64 bits: both are read once, in Python's order,
-     and given to the counter by snakehead::range_bounds, which cuts a stop past 64 bits where
-     that is exact and stops at a start past them (Lexpr's bound faults otherwise) *)
+     and given to the counter by snakehead::range_bounds, which counts a range past 64 bits from
+     a base, or, for a counter that is the variable itself, cuts it at the 64-bit edge with a
+     flag the loop's condition faults on there (snakehead::range_cut) *)
   let pre_b, cb, kb = if reversed <> None then ([], C.Id "0", KLit) else lexpr_k fx sx stop in
   let base_name = fresh fx (v.cname_ ^ "_base") in
+  let cut_name = lazy (fresh fx (v.cname_ ^ "_cut")) in
   let big_bounds = !Syntax.Int_mode.bigint && reversed = None && (ka = KInt || kb = KInt) in
   (* a large step (|step| >= 2**12) with such a bound, counter not the variable: counted by
      steps, 0 to n by 1, the value base + k * step (snakehead::detail::range_steps), since a
@@ -689,13 +691,13 @@ and lfor_range fx sx (s : stmt) v start stop step b =
       let as_int c k = if k = KInt then c else C.Call (C.Id "snakehead::Int", [ c ]) in
       (* a counter that is not the variable itself counts from a base, which a range past 64
          bits sets (the value is base + counter); a raw one is the value *)
-      let base_decl, base_arg =
-        if raw then ([], C.Id "nullptr")
-        else ([ C.s (C.Decl ("snakehead::Int", base_name, C.Eq (C.Id "0"))) ], C.Un ("&", C.Id base_name)) in
+      let base_decl, base_args =
+        if raw then ([ C.s (C.Decl ("bool", Lazy.force cut_name, C.Eq (C.Id "false"))) ], [ C.Id "nullptr"; C.Un ("&", C.Id (Lazy.force cut_name)) ])
+        else ([ C.s (C.Decl ("snakehead::Int", base_name, C.Eq (C.Id "0"))) ], [ C.Un ("&", C.Id base_name) ]) in
       (* the start is evaluated first: held while the stop is *)
       let fill =
         if by_steps then C.Call (C.Id "snakehead::detail::range_steps", [ C.Id from; C.Id upto; C.Id (int_literal real_step); C.Id hi; C.Id base_name ])
-        else C.Call (C.Id "snakehead::range_bounds", [ C.Id from; C.Id upto; C.Id (int_literal step); C.Id lo; C.Id hi; base_arg ]) in
+        else C.Call (C.Id "snakehead::range_bounds", [ C.Id from; C.Id upto; C.Id (int_literal step); C.Id lo; C.Id hi ] @ base_args) in
       (pre_a @ [ C.s (C.Decl ("snakehead::Int", from, C.Eq (as_int ca ka))) ] @ pre_b
        @ [ C.s (C.Decl ("snakehead::Int", upto, C.Eq (as_int cb kb)));
            C.s (C.Decl ("std::int64_t", lo, C.Eq (C.Id "0")));
@@ -743,12 +745,16 @@ and lfor_range fx sx (s : stmt) v start stop step b =
     else if far then C.Bin ("+=", C.Id n, lit step)
     else C.Bin ("=", C.Id n, C.Call (C.Id "snakehead::range_step", [ C.Id n; lit step; stop ]))
   in
+  (* the loop's end: past a cut stop (a raw counter's range past 64 bits), the fault *)
+  let cond n =
+    if raw && bounds then C.Bin ("||", C.Bin (cmp, C.Id n, cb), C.Call (C.Id "snakehead::range_cut", [ C.Id (Lazy.force cut_name) ]))
+    else C.Bin (cmp, C.Id n, cb) in
   let head ~ty n =
     match left with
     | Some left ->
       { C.ftype = ty; fvar = n; fstart = ca; fcond = C.Bin ("!=", C.Post ("--", C.Id left), C.Id "0");
         fstep = C.Bin ("=", C.Id n, C.Call (C.Id "snakehead::range_next", [ C.Id n; C.Id (int_literal step) ])) }
-    | None -> { C.ftype = ty; fvar = n; fstart = ca; fcond = C.Bin (cmp, C.Id n, cb); fstep = incr n } in
+    | None -> { C.ftype = ty; fvar = n; fstart = ca; fcond = cond n; fstep = incr n } in
   (* the loop, strip-mined where [strip]: the outer loop polls and takes the next block (the
      steps left, at most poll_block_steps, counted down on the trip count where it is counted;
      elsewhere the block's last value, which snakehead::range_block_end finds without overflow);
@@ -772,7 +778,7 @@ and lfor_range fx sx (s : stmt) v start stop step b =
       | None ->
         let e = fresh fx (n ^ "_end") in
         let stop64 = if kb = KInt then C.Call (C.Dot (cb, "value"), []) else cb in
-        C.s (C.For ({ C.ftype = ty; fvar = n; fstart = ca; fcond = C.Bin (cmp, C.Id n, cb); fstep = none },
+        C.s (C.For ({ C.ftype = ty; fvar = n; fstart = ca; fcond = cond n; fstep = none },
                     [ sp;
                       C.s (C.Decl ("const std::int64_t", e,
                                    C.Eq (C.Call (C.Id "snakehead::range_block_end", [ C.Id n; stop64; C.Id (int_literal step) ]))));

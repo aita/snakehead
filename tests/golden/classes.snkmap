@@ -26,36 +26,36 @@ f 90 97 34 __init__
 114 41 def __init__(self, n: int) -> None:
 119 42 self.boxes: list[Box] = []
 122 43 for i in range(n):
-132 44 self.boxes.append(Box(i + 1))
-138 45 self.total = n
-f 115 139 41 __init__
-155 49 def __init__(self, tag: int) -> None:
-160 50 self.tag = tag
-f 156 161 49 __init__
-164 52 def describe(self) -> int:
-169 53 return self.tag * 10
-f 165 170 52 describe
-185 57 def twice(self) -> int:
-191 58 return self.describe() * 2
-f 186 194 57 twice
-211 62 def __init__(self) -> None:
-216 63 self.x = 0
-f 212 217 62 __init__
-220 65 def move(self, x: int) -> int:
-225 66 self.x += x
-226 67 return self.x
-f 221 227 65 move
-242 70 def main() -> None:
-251 71 p = P(1.0, -2.0) + P(0.5, 0.5)
-253 72 print(p.x, p.y, p.norm1())
-256 73 b = Box(3)
-258 74 b.items.append(Item(2))
-259 75 b.items.append(Item(5, 0.25))
-261 76 print(b.size, len(b.items), b.items[1], b.opened)
-268 77 s = Shelf(3)
-270 78 print(s.total, s.boxes[2].size)
-272 79 print(Derived(4).twice())
-277 80 c = Cursor()
-279 81 c.move(3)
-282 82 print(c.move(4))
-f 243 285 70 main
+133 44 self.boxes.append(Box(i + 1))
+139 45 self.total = n
+f 115 140 41 __init__
+156 49 def __init__(self, tag: int) -> None:
+161 50 self.tag = tag
+f 157 162 49 __init__
+165 52 def describe(self) -> int:
+170 53 return self.tag * 10
+f 166 171 52 describe
+186 57 def twice(self) -> int:
+192 58 return self.describe() * 2
+f 187 195 57 twice
+212 62 def __init__(self) -> None:
+217 63 self.x = 0
+f 213 218 62 __init__
+221 65 def move(self, x: int) -> int:
+226 66 self.x += x
+227 67 return self.x
+f 222 228 65 move
+243 70 def main() -> None:
+252 71 p = P(1.0, -2.0) + P(0.5, 0.5)
+254 72 print(p.x, p.y, p.norm1())
+257 73 b = Box(3)
+259 74 b.items.append(Item(2))
+260 75 b.items.append(Item(5, 0.25))
+262 76 print(b.size, len(b.items), b.items[1], b.opened)
+269 77 s = Shelf(3)
+271 78 print(s.total, s.boxes[2].size)
+273 79 print(Derived(4).twice())
+278 80 c = Cursor()
+280 81 c.move(3)
+283 82 print(c.move(4))
+f 244 286 70 main

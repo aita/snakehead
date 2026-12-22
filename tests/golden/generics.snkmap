@@ -33,26 +33,26 @@ f 105 113 44 get_or
 116 50 def repeat[T](x: T, n: int) -> list[T]:
 121 51 out: list[T] = []
 124 52 for _ in range(n):
-133 53 out.append(x)
-136 54 return out
-f 117 137 50 repeat
-140 57 def ends[T](xs: list[T]) -> list[T]:
-146 58 return [first(xs), last(xs)]
-f 141 151 57 ends
-154 61 def reversed_copy[T](xs: list[T]) -> list[T]:
-159 62 out: list[T] = []
-160 63 i = len(xs) - 1
-161 64 while i >= 0:
-163 65 out.append(xs[i])
-164 66 i -= 1
-166 67 return out
-f 155 167 61 reversed_copy
-170 73 print(map_list(nums, lambda x: x * 10), map_list(nums, lambda x: str(x) + "!"))
-184 74 print(map_list(["ab", "cde"], lambda s: len(s)))
-191 76 alive = keep(units, lambda u: u.hp > 0)
-198 77 print(len(alive), map_list(alive, lambda u: u.name))
-205 85 print(first(map_list(units, lambda u: u.hp)))
-212 87 print(len(sys.argv), first(keep(nums, lambda x: x > 100)) if len(empty) > 0 else last(empty))
+134 53 out.append(x)
+137 54 return out
+f 117 138 50 repeat
+141 57 def ends[T](xs: list[T]) -> list[T]:
+147 58 return [first(xs), last(xs)]
+f 142 152 57 ends
+155 61 def reversed_copy[T](xs: list[T]) -> list[T]:
+160 62 out: list[T] = []
+161 63 i = len(xs) - 1
+162 64 while i >= 0:
+164 65 out.append(xs[i])
+165 66 i -= 1
+167 67 return out
+f 156 168 61 reversed_copy
+171 73 print(map_list(nums, lambda x: x * 10), map_list(nums, lambda x: str(x) + "!"))
+185 74 print(map_list(["ab", "cde"], lambda s: len(s)))
+192 76 alive = keep(units, lambda u: u.hp > 0)
+199 77 print(len(alive), map_list(alive, lambda u: u.name))
+206 85 print(first(map_list(units, lambda u: u.hp)))
+213 87 print(len(sys.argv), first(keep(nums, lambda x: x > 100)) if len(empty) > 0 else last(empty))
 file generics.impl.cpp generics.py
 0 91 main()
 43 73 print(map_list(nums, lambda x: x * 10), map_list(nums, lambda x: str(x) + "!"))

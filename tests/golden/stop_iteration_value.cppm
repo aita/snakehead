@@ -30,6 +30,7 @@ struct counted final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
     snakehead::Int i_to_1;
     std::int64_t i_a_1;
     std::int64_t i_b_1;
+    bool i_cut_1;
 
     explicit counted(snakehead::Int n);
 

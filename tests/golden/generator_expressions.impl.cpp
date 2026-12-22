@@ -338,8 +338,9 @@ bool summer::snk_h_step(snakehead::Int& out)
         v_to_1 = sent_11;
         v_a_1 = 0;
         v_b_1 = 0;
-        snakehead::range_bounds(v_from_1, v_to_1, 1, v_a_1, v_b_1, nullptr);
-        for (v = v_a_1; v < v_b_1; v++) {
+        v_cut_1 = false;
+        snakehead::range_bounds(v_from_1, v_to_1, 1, v_a_1, v_b_1, nullptr, &v_cut_1);
+        for (v = v_a_1; v < v_b_1 || snakehead::range_cut(v_cut_1); v++) {
             if (!SNK_POLL()) {
                 state = -1;
                 return snakehead::raised_out(this);
@@ -424,6 +425,7 @@ void summer::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->v_to_1);
     snakehead::trace(t, this->v_a_1);
     snakehead::trace(t, this->v_b_1);
+    snakehead::trace(t, this->v_cut_1);
 }
 
 const snakehead::GcType summer::gc_type{sizeof(summer), &snakehead::trace_object<summer>, nullptr,

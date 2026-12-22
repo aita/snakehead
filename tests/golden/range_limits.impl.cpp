@@ -220,9 +220,10 @@ void main()
     snakehead::Int i_to_1 = snakehead::len(xs);
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
+    bool i_cut_1 = false;
     snakehead::range_bounds(i_from_1, i_to_1, std::int64_t{9223372036854775807}, i_a_1, i_b_1,
-                            nullptr);
-    for (std::int64_t i = i_a_1; i < i_b_1; ) {
+                            nullptr, &i_cut_1);
+    for (std::int64_t i = i_a_1; i < i_b_1 || snakehead::range_cut(i_cut_1); ) {
         SNK_SAFEPOINT(55);
         const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1,
                                                                 std::int64_t{9223372036854775807});

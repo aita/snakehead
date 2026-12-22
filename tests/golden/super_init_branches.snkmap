@@ -114,34 +114,34 @@ f 447 457 134 show
 466 140 bad = 0
 467 141 kept: list[Checked] = []
 479 142 for i in range(count):
-488 143 try:
-492 144 p: Checked = Picky(i)
-495 145 if i % 5 == 0:
-497 146 p = Lazy(i)
-501 147 made += 1
-502 148 if i % 997 == 0:
-503 149 kept.append(p)
-l 489 505
-507 151 bad += e.code % 7
-l 506 508
-509 143 try:
-512 152 t = 0
-513 153 for p in kept:
-516 154 if isinstance(p, Lazy):
-517 155 t += len(p.mine)
-520 157 t += len(p.names) + len(p.tail)
-530 158 print(made, bad, len(kept), t)
-f 461 531 138 churn
-534 161 def main() -> None:
-557 162 h = Half(True)
-560 163 print(h.n, h.on)
-562 164 h.label = "late"
-564 165 print(show(h), Half(False).label)
-572 166 print(show(Matched("one")), Matched("two").n)
-581 167 print(show(Tried(4)), Tried(4).ok, Tried(-3).n, Tried(-3).ok)
-597 168 print(show(Within(3)), Within(3).extra)
-605 169 print(Holder("a", True).n, len(Holder(1, False).items), Holder[int](2, True).label)
-619 170 print(C(True).a, C(False).a, D().d, B().a)
-635 171 churn(30000)
-638 172 print(Half(True).label)
-f 535 642 161 main
+489 143 try:
+493 144 p: Checked = Picky(i)
+496 145 if i % 5 == 0:
+498 146 p = Lazy(i)
+502 147 made += 1
+503 148 if i % 997 == 0:
+504 149 kept.append(p)
+l 490 506
+508 151 bad += e.code % 7
+l 507 509
+510 143 try:
+513 152 t = 0
+514 153 for p in kept:
+517 154 if isinstance(p, Lazy):
+518 155 t += len(p.mine)
+521 157 t += len(p.names) + len(p.tail)
+531 158 print(made, bad, len(kept), t)
+f 461 532 138 churn
+535 161 def main() -> None:
+558 162 h = Half(True)
+561 163 print(h.n, h.on)
+563 164 h.label = "late"
+565 165 print(show(h), Half(False).label)
+573 166 print(show(Matched("one")), Matched("two").n)
+582 167 print(show(Tried(4)), Tried(4).ok, Tried(-3).n, Tried(-3).ok)
+598 168 print(show(Within(3)), Within(3).extra)
+606 169 print(Holder("a", True).n, len(Holder(1, False).items), Holder[int](2, True).label)
+620 170 print(C(True).a, C(False).a, D().d, B().a)
+636 171 churn(30000)
+639 172 print(Half(True).label)
+f 536 643 161 main

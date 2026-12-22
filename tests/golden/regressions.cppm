@@ -186,6 +186,7 @@ struct generator_with_check final : snakehead::Generator<snakehead::Int, snakehe
     snakehead::Int i_to_1;
     std::int64_t i_a_1;
     std::int64_t i_b_1;
+    bool i_cut_1;
     snakehead::Int trace_1;
 
     explicit generator_with_check(snakehead::Int n);

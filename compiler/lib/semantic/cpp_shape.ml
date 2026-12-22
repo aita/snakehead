@@ -312,8 +312,8 @@ let place ?(raw = true) (body : stmt list) ~(params : var list) : placement =
          a start that I2's ranges prove 64-bit, or reversed()'s last value (which faults
          otherwise), and a stop that keeps the values 64-bit: one I2 proves inside 64 bits
          (past the last value by a step), or one that only a loop of 2**46 steps or more can
-         pass (range(n) of a parameter n: the values pass 64 bits only after that many, which
-         is snakehead::range_bounds's OverflowError). A stop past 64 bits that a shorter loop
+         pass (range(n) of a parameter n: the values pass 64 bits only after that many, where
+         the loop's condition faults, snakehead::range_cut's OverflowError). A stop past 64 bits that a shorter loop
          reaches (range(2**63 - 2, 2**63 + 2)) counts from a base, as any other loop does. *)
       let values_64 start stop step =
         let r x = Ranges.of_expr (Lazy.force ranges) x in

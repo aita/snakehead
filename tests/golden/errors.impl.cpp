@@ -146,8 +146,9 @@ snakehead::Int total(snakehead::Int limit)
     snakehead::Int i_to_1 = limit;
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
-    snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr);
-    for (std::int64_t i = i_a_1; i < i_b_1; i++) {
+    bool i_cut_1 = false;
+    snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
+    for (std::int64_t i = i_a_1; i < i_b_1 || snakehead::range_cut(i_cut_1); i++) {
         bool breaking = false;
         bool continuing = false;
         SNK_SAFEPOINT(41);

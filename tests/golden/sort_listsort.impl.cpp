@@ -129,8 +129,9 @@ snakehead::list<double> make(snakehead::str kind, snakehead::Int n, snakehead::I
     snakehead::Int i_to_1 = n;
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
-    snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr);
-    for (std::int64_t i = i_a_1; i < i_b_1; ) {
+    bool i_cut_1 = false;
+    snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
+    for (std::int64_t i = i_a_1; i < i_b_1 || snakehead::range_cut(i_cut_1); ) {
         SNK_SAFEPOINT(44);
         const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
         for (; i < i_end_1; i++) {
@@ -426,9 +427,11 @@ void big_cases()
             snakehead::Int snk_h_v_i_112_18_to_1 = n;
             std::int64_t snk_h_v_i_112_18_a_1 = 0;
             std::int64_t snk_h_v_i_112_18_b_1 = 0;
+            bool snk_h_v_i_112_18_cut_1 = false;
             snakehead::range_bounds(snk_h_v_i_112_18_from_1, snk_h_v_i_112_18_to_1, 1,
-                                    snk_h_v_i_112_18_a_1, snk_h_v_i_112_18_b_1, nullptr);
-            for (std::int64_t snk_h_v_i_112_18 = snk_h_v_i_112_18_a_1; snk_h_v_i_112_18 < snk_h_v_i_112_18_b_1; ) {
+                                    snk_h_v_i_112_18_a_1, snk_h_v_i_112_18_b_1, nullptr,
+                                    &snk_h_v_i_112_18_cut_1);
+            for (std::int64_t snk_h_v_i_112_18 = snk_h_v_i_112_18_a_1; snk_h_v_i_112_18 < snk_h_v_i_112_18_b_1 || snakehead::range_cut(snk_h_v_i_112_18_cut_1); ) {
                 SNK_SAFEPOINT(112);
                 const std::int64_t snk_h_v_i_112_18_end_1 = snakehead::range_block_end(snk_h_v_i_112_18,
                                                                                        snk_h_v_i_112_18_b_1,
@@ -450,9 +453,11 @@ void big_cases()
             snakehead::Int snk_h_v_i_115_18_to_1 = n;
             std::int64_t snk_h_v_i_115_18_a_1 = 0;
             std::int64_t snk_h_v_i_115_18_b_1 = 0;
+            bool snk_h_v_i_115_18_cut_1 = false;
             snakehead::range_bounds(snk_h_v_i_115_18_from_1, snk_h_v_i_115_18_to_1, 1,
-                                    snk_h_v_i_115_18_a_1, snk_h_v_i_115_18_b_1, nullptr);
-            for (std::int64_t snk_h_v_i_115_18 = snk_h_v_i_115_18_a_1; snk_h_v_i_115_18 < snk_h_v_i_115_18_b_1; ) {
+                                    snk_h_v_i_115_18_a_1, snk_h_v_i_115_18_b_1, nullptr,
+                                    &snk_h_v_i_115_18_cut_1);
+            for (std::int64_t snk_h_v_i_115_18 = snk_h_v_i_115_18_a_1; snk_h_v_i_115_18 < snk_h_v_i_115_18_b_1 || snakehead::range_cut(snk_h_v_i_115_18_cut_1); ) {
                 SNK_SAFEPOINT(115);
                 const std::int64_t snk_h_v_i_115_18_end_1 = snakehead::range_block_end(snk_h_v_i_115_18,
                                                                                        snk_h_v_i_115_18_b_1,

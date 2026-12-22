@@ -15,20 +15,20 @@ f 35 44 16 __init__
 65 28 self.name = name
 f 61 66 27 __init__
 94 22 for i in range(n):
-105 23 yield i * step
-c 84 118 21 numbers
-162 7 def __init__(self, n: int, step: int = 10) -> None:
-167 8 self.items = numbers(n, step)
-169 9 self.tag = Tag("bag")
-f 163 172 7 __init__
-175 11 def take(self) -> int:
-181 12 return next(self.items)
-f 176 184 11 take
-187 31 def main() -> None:
-193 32 b = Bag(3)
-196 33 print(b.take(), b.take(), b.tag.name)
-201 34 c = Bag(2, step=7)
-204 35 print(c.take(), c.take())
-209 36 s = Shelf()
-212 37 print(s.bag.take(), s.count)
-f 188 215 31 main
+106 23 yield i * step
+c 84 119 21 numbers
+164 7 def __init__(self, n: int, step: int = 10) -> None:
+169 8 self.items = numbers(n, step)
+171 9 self.tag = Tag("bag")
+f 165 174 7 __init__
+177 11 def take(self) -> int:
+183 12 return next(self.items)
+f 178 186 11 take
+189 31 def main() -> None:
+195 32 b = Bag(3)
+198 33 print(b.take(), b.take(), b.tag.name)
+203 34 c = Bag(2, step=7)
+206 35 print(c.take(), c.take())
+211 36 s = Shelf()
+214 37 print(s.bag.take(), s.count)
+f 190 217 31 main

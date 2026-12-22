@@ -358,7 +358,7 @@ namespace {
 
 }  // namespace
 
-void range_bounds_big(Int from, Int to, std::int64_t step, std::int64_t& a, std::int64_t& b, Int* base)
+void range_bounds_big(Int from, Int to, std::int64_t step, std::int64_t& a, std::int64_t& b, Int* base, bool* cut)
 {
     const bool empty = step > 0 ? !(from < to) : !(to < from);
     if (empty) {
@@ -373,13 +373,12 @@ void range_bounds_big(Int from, Int to, std::int64_t step, std::int64_t& a, std:
             b = t;
             return;
         }
-        // the stop past 64 bits: cut to the edge, where the counter cannot get in practice
-        const std::uint64_t room = step > 0 ? static_cast<std::uint64_t>(INT64_MAX) - static_cast<std::uint64_t>(f)
-                                            : static_cast<std::uint64_t>(f) - static_cast<std::uint64_t>(INT64_MIN);
-        const std::uint64_t mag = step > 0 ? static_cast<std::uint64_t>(step) : std::uint64_t(0) - static_cast<std::uint64_t>(step);
-        if (room / mag >= (std::uint64_t{1} << 50)) {
+        // the stop past 64 bits, the counter the variable: every value to the edge, then the
+        // loop's condition faults (range_cut)
+        if (base == nullptr && cut != nullptr) {
             a = f;
             b = edge;
+            *cut = true;
             return;
         }
     }
@@ -432,6 +431,11 @@ void range_reversed_big(Int start, Int stop, Int step, std::int64_t& last, std::
 }
 
 }  // namespace detail
+
+void range_cut_fault()
+{
+    fault(FaultKind::OverflowError, "a range() whose values pass 64 bits, in a for loop whose counter is a 64-bit integer");
+}
 #endif
 
 }  // namespace snakehead

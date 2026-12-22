@@ -479,6 +479,7 @@ struct pairs final : snakehead::Generator<std::pair<K, V>, snakehead::NoneType, 
     snakehead::Int i_to_1;
     std::int64_t i_a_1;
     std::int64_t i_b_1;
+    bool i_cut_1;
 
     pairs(snakehead::list<K> ks, snakehead::list<V> vs);
 
@@ -516,8 +517,9 @@ template <class K, class V> bool pairs<K, V>::snk_h_step(std::pair<K, V>& out)
         i_to_1 = snakehead::min_of<snakehead::Int>(snakehead::len(ks), snakehead::len(vs));
         i_a_1 = 0;
         i_b_1 = 0;
-        snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr);
-        for (i = i_a_1; i < i_b_1; i++) {
+        i_cut_1 = false;
+        snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
+        for (i = i_a_1; i < i_b_1 || snakehead::range_cut(i_cut_1); i++) {
             if (!SNK_POLL()) {
                 state = -1;
                 return snakehead::raised_out(this);
@@ -571,6 +573,7 @@ template <class K, class V> void pairs<K, V>::trace_fields(snakehead::Tracer& t)
     snakehead::trace(t, this->i_to_1);
     snakehead::trace(t, this->i_a_1);
     snakehead::trace(t, this->i_b_1);
+    snakehead::trace(t, this->i_cut_1);
 }
 
 template <class K, class V> const snakehead::GcType pairs<K, V>::gc_type{sizeof(pairs<K, V>),
@@ -740,6 +743,7 @@ struct Bag_twice final : snakehead::Generator<T, snakehead::NoneType, snakehead:
     snakehead::Int _to_1;
     std::int64_t _a_1;
     std::int64_t _b_1;
+    bool _cut_1;
     snakehead::Iterator<T>* inner_1 = nullptr;
 
     Bag_twice(Bag<T>* self, snakehead::Int n);
@@ -775,8 +779,9 @@ template <class T> bool Bag_twice<T>::snk_h_step(T& out)
         _to_1 = n;
         _a_1 = 0;
         _b_1 = 0;
-        snakehead::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr);
-        for (_ = _a_1; _ < _b_1; _++) {
+        _cut_1 = false;
+        snakehead::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
+        for (_ = _a_1; _ < _b_1 || snakehead::range_cut(_cut_1); _++) {
             if (!SNK_POLL()) {
                 state = -1;
                 return snakehead::raised_out(this);
@@ -832,6 +837,7 @@ template <class T> void Bag_twice<T>::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->_to_1);
     snakehead::trace(t, this->_a_1);
     snakehead::trace(t, this->_b_1);
+    snakehead::trace(t, this->_cut_1);
     snakehead::trace(t, this->inner_1);
 }
 

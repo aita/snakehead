@@ -24,132 +24,132 @@ f 69 75 27 reset
 84 33 self.kids = []
 88 35 self.kids.append(-1)
 94 36 for i in range(n):
-104 37 self.kids.append(i)
-110 38 return len(self.kids)
-f 79 113 30 fill
-116 40 def pick(self, s: bool) -> str:
-121 42 if s:
-122 43 self.val = "s"
-125 44 return self.val + "!"
-129 45 self.val = 3
-132 46 return str(self.val + 1)
-f 117 135 40 pick
-138 48 def refill(self) -> int:
-143 50 self.leaf = Leaf(5)
-144 51 self.reset()
-147 52 return self.leaf.v
-f 139 149 48 refill
-152 54 def guarded(self, fail: bool) -> int:
-158 55 try:
-161 56 self.leaf = Leaf(4)
-163 57 n = self.leaf.v + step(fail)
-l 159 168
-170 59 n = -1
-l 169 171
-172 55 try:
-173 60 return n
-f 153 174 54 guarded
-g 198
-g 210
-g 216
-g 243
-g 256
-276 124 def __init__(self, n: str) -> None:
-281 125 self.n = n
-f 277 282 124 __init__
-285 127 def __repr__(self) -> str:
-291 128 return "Named(" + self.n + ")"
-f 286 292 127 __repr__
-g 313
-g 319
-337 15 def step(fail: bool) -> int:
-342 16 if fail:
-344 17 raise Oops()
-346 18 return 1
-f 338 347 15 step
-350 63 def link(a: Box, b: Box) -> int:
-355 65 a.leaf = Leaf(1)
-357 66 x = a.leaf.v
-359 67 b.leaf = Leaf(2)
-361 68 return x * 10 + b.leaf.v
-f 351 363 63 link
-366 71 def tested_again(b: Box, n: int | None, u: int | str | None) -> str:
-372 73 b.leaf = Leaf(3)
-373 74 s = "set" if b.leaf is not None else "unset"
-374 75 if n is not None and u is not None and isinstance(u, int):
-375 76 if n is None or u is None:
-376 77 return "never"
-378 78 return s + str(n + u)
-380 79 return s
-f 368 381 71 tested_again
-384 82 def assigned_fields() -> None:
-389 83 b = Box()
-392 84 print(b.fill(3), b.fill(2), b.kids)
-398 85 print(b.pick(True), b.pick(False), b.val)
-404 86 print(b.refill(), b.guarded(False), b.guarded(True))
-412 87 print(link(b, Box()), link(b, b))
-420 88 print(tested_again(b, 1, 2), tested_again(b, None, "x"))
-f 385 433 82 assigned_fields
-435 104 print(sorted([(n % 3, n) for n in range(7)], key=lambda k: k), sorted([(n % 3, n) for n in range(7)]))
-f 437 442 104 <lambda>
-447 91 def sorted_without_key() -> None:
-452 93 xs = [(3, "c"), (1, "b"), (1, "a"), (2, "z"), (1, "B"), (-4, "é")]
-464 94 print(sorted(xs))
-465 95 print(sorted(xs, reverse=True))
-467 96 print(min(xs), max(xs))
-472 97 xs.sort()
-473 98 print(xs)
-474 99 xs.sort(reverse=True)
-475 100 print(xs)
-476 101 flags = [(True, 2), (False, 3), (True, 1)]
-481 102 flags.sort()
-483 103 print(flags, sorted([(b, n) for n, b in flags]))
-491 104 print(sorted([(n % 3, n) for n in range(7)], key=lambda k: k), sorted([(n % 3, n) for n in range(7)]))
-507 105 print(sorted([True, False, True]), min([True, False]))
-512 106 empty: list[tuple[int, str]] = []
-513 107 print(sorted(empty), max(empty, default=(0, "none")))
-f 448 515 91 sorted_without_key
-518 136 def optional_fields_printed() -> None:
-526 138 a = Tree(1)
-527 139 b = Tree(2, a)
-528 140 print(a)
-529 141 print(b)
-530 142 print(repr(b), str(b))
-531 143 print(f"{b} {b!r} {b.parent}")
-533 144 print(b.parent, a.parent, str(a.parent), repr(b.parent))
-535 145 p = Pair(a, Pair(None, None, [None, b]), [])
-538 146 print(p)
-539 147 print([a.parent, b.parent], p.kids)
-542 148 print(Holder(Named("x")), Holder(None))
-549 149 xs: list[Tree | None] = [None, a]
-550 150 print(xs, (a.parent, 3))
-f 519 551 136 optional_fields_printed
-554 153 def pick(n: int) -> list[int]:
-559 154 return [n] if n else []
-f 555 560 153 pick
-563 157 def table(n: int) -> dict[str, int]:
-568 158 return {} if n == 0 else {"n": n}
-f 564 570 157 table
-573 161 def nothing() -> list[str]:
-578 162 return []
-f 574 579 161 nothing
-582 165 def empty_branches() -> None:
-588 167 print(pick(3), pick(0))
-594 168 print(table(0), table(2), nothing())
-601 169 n = 4
-602 170 ys = [n] if n else []
-603 171 ys.append(5)
-604 172 zs = [] if len(ys) > 3 else [1.5]
-605 173 ws = set() if n > 9 else {"a"}
-606 174 ds = {"k": [1]} if n else dict()
-608 175 print(ys, zs, sorted(ws), ds)
-609 176 for k in range(3):
-610 177 row = [] if k == 0 else [str(k)] * k
-611 178 print(row, len(row))
-f 583 613 165 empty_branches
-616 181 def main() -> None:
-621 182 assigned_fields()
-623 183 sorted_without_key()
-625 184 optional_fields_printed()
-627 185 empty_branches()
-f 617 629 181 main
+105 37 self.kids.append(i)
+111 38 return len(self.kids)
+f 79 114 30 fill
+117 40 def pick(self, s: bool) -> str:
+122 42 if s:
+123 43 self.val = "s"
+126 44 return self.val + "!"
+130 45 self.val = 3
+133 46 return str(self.val + 1)
+f 118 136 40 pick
+139 48 def refill(self) -> int:
+144 50 self.leaf = Leaf(5)
+145 51 self.reset()
+148 52 return self.leaf.v
+f 140 150 48 refill
+153 54 def guarded(self, fail: bool) -> int:
+159 55 try:
+162 56 self.leaf = Leaf(4)
+164 57 n = self.leaf.v + step(fail)
+l 160 169
+171 59 n = -1
+l 170 172
+173 55 try:
+174 60 return n
+f 154 175 54 guarded
+g 199
+g 211
+g 217
+g 244
+g 257
+277 124 def __init__(self, n: str) -> None:
+282 125 self.n = n
+f 278 283 124 __init__
+286 127 def __repr__(self) -> str:
+292 128 return "Named(" + self.n + ")"
+f 287 293 127 __repr__
+g 314
+g 320
+338 15 def step(fail: bool) -> int:
+343 16 if fail:
+345 17 raise Oops()
+347 18 return 1
+f 339 348 15 step
+351 63 def link(a: Box, b: Box) -> int:
+356 65 a.leaf = Leaf(1)
+358 66 x = a.leaf.v
+360 67 b.leaf = Leaf(2)
+362 68 return x * 10 + b.leaf.v
+f 352 364 63 link
+367 71 def tested_again(b: Box, n: int | None, u: int | str | None) -> str:
+373 73 b.leaf = Leaf(3)
+374 74 s = "set" if b.leaf is not None else "unset"
+375 75 if n is not None and u is not None and isinstance(u, int):
+376 76 if n is None or u is None:
+377 77 return "never"
+379 78 return s + str(n + u)
+381 79 return s
+f 369 382 71 tested_again
+385 82 def assigned_fields() -> None:
+390 83 b = Box()
+393 84 print(b.fill(3), b.fill(2), b.kids)
+399 85 print(b.pick(True), b.pick(False), b.val)
+405 86 print(b.refill(), b.guarded(False), b.guarded(True))
+413 87 print(link(b, Box()), link(b, b))
+421 88 print(tested_again(b, 1, 2), tested_again(b, None, "x"))
+f 386 434 82 assigned_fields
+436 104 print(sorted([(n % 3, n) for n in range(7)], key=lambda k: k), sorted([(n % 3, n) for n in range(7)]))
+f 438 443 104 <lambda>
+448 91 def sorted_without_key() -> None:
+453 93 xs = [(3, "c"), (1, "b"), (1, "a"), (2, "z"), (1, "B"), (-4, "é")]
+465 94 print(sorted(xs))
+466 95 print(sorted(xs, reverse=True))
+468 96 print(min(xs), max(xs))
+473 97 xs.sort()
+474 98 print(xs)
+475 99 xs.sort(reverse=True)
+476 100 print(xs)
+477 101 flags = [(True, 2), (False, 3), (True, 1)]
+482 102 flags.sort()
+484 103 print(flags, sorted([(b, n) for n, b in flags]))
+492 104 print(sorted([(n % 3, n) for n in range(7)], key=lambda k: k), sorted([(n % 3, n) for n in range(7)]))
+508 105 print(sorted([True, False, True]), min([True, False]))
+513 106 empty: list[tuple[int, str]] = []
+514 107 print(sorted(empty), max(empty, default=(0, "none")))
+f 449 516 91 sorted_without_key
+519 136 def optional_fields_printed() -> None:
+527 138 a = Tree(1)
+528 139 b = Tree(2, a)
+529 140 print(a)
+530 141 print(b)
+531 142 print(repr(b), str(b))
+532 143 print(f"{b} {b!r} {b.parent}")
+534 144 print(b.parent, a.parent, str(a.parent), repr(b.parent))
+536 145 p = Pair(a, Pair(None, None, [None, b]), [])
+539 146 print(p)
+540 147 print([a.parent, b.parent], p.kids)
+543 148 print(Holder(Named("x")), Holder(None))
+550 149 xs: list[Tree | None] = [None, a]
+551 150 print(xs, (a.parent, 3))
+f 520 552 136 optional_fields_printed
+555 153 def pick(n: int) -> list[int]:
+560 154 return [n] if n else []
+f 556 561 153 pick
+564 157 def table(n: int) -> dict[str, int]:
+569 158 return {} if n == 0 else {"n": n}
+f 565 571 157 table
+574 161 def nothing() -> list[str]:
+579 162 return []
+f 575 580 161 nothing
+583 165 def empty_branches() -> None:
+589 167 print(pick(3), pick(0))
+595 168 print(table(0), table(2), nothing())
+602 169 n = 4
+603 170 ys = [n] if n else []
+604 171 ys.append(5)
+605 172 zs = [] if len(ys) > 3 else [1.5]
+606 173 ws = set() if n > 9 else {"a"}
+607 174 ds = {"k": [1]} if n else dict()
+609 175 print(ys, zs, sorted(ws), ds)
+610 176 for k in range(3):
+611 177 row = [] if k == 0 else [str(k)] * k
+612 178 print(row, len(row))
+f 584 614 165 empty_branches
+617 181 def main() -> None:
+622 182 assigned_fields()
+624 183 sorted_without_key()
+626 184 optional_fields_printed()
+628 185 empty_branches()
+f 618 630 181 main

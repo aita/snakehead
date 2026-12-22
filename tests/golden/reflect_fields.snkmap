@@ -110,11 +110,11 @@ f 297 322 92 names
 496 160 xs = [10, 20, 30]
 497 161 total = 0
 501 162 for i in range(len(xs)):
-510 163 setattr(d, key, xs[i])
-512 164 total += xs[i] + d.hp
-515 165 print("total", total)
-516 167 cargo: Any = getattr(d, "cargo")
-517 168 if isinstance(cargo, list):
-519 169 cargo.append(1)
-523 170 print("cargo", len(d.cargo))
-f 326 524 100 main
+511 163 setattr(d, key, xs[i])
+513 164 total += xs[i] + d.hp
+516 165 print("total", total)
+517 167 cargo: Any = getattr(d, "cargo")
+518 168 if isinstance(cargo, list):
+520 169 cargo.append(1)
+524 170 print("cargo", len(d.cargo))
+f 326 525 100 main

@@ -485,9 +485,10 @@ template <class T> snakehead::list<T> nsmallest(snakehead::Int n, snakehead::Ite
     snakehead::Int snk_h_v_i_108_13_to_1 = n;
     std::int64_t snk_h_v_i_108_13_a_1 = 0;
     std::int64_t snk_h_v_i_108_13_b_1 = 0;
+    bool snk_h_v_i_108_13_cut_1 = false;
     snakehead::range_bounds(snk_h_v_i_108_13_from_1, snk_h_v_i_108_13_to_1, 1, snk_h_v_i_108_13_a_1,
-                            snk_h_v_i_108_13_b_1, nullptr);
-    for (std::int64_t snk_h_v_i_108_13 = snk_h_v_i_108_13_a_1; snk_h_v_i_108_13 < snk_h_v_i_108_13_b_1; snk_h_v_i_108_13++) {
+                            snk_h_v_i_108_13_b_1, nullptr, &snk_h_v_i_108_13_cut_1);
+    for (std::int64_t snk_h_v_i_108_13 = snk_h_v_i_108_13_a_1; snk_h_v_i_108_13 < snk_h_v_i_108_13_b_1 || snakehead::range_cut(snk_h_v_i_108_13_cut_1); snk_h_v_i_108_13++) {
         snk_h_comp_108_13.append(snk_h_v_i_108_13);
     }
     snakehead::list<snakehead::Int> orders = snk_h_comp_108_13;
@@ -497,9 +498,10 @@ template <class T> snakehead::list<T> nsmallest(snakehead::Int n, snakehead::Ite
     snakehead::Int snk_h_v_i_109_8_to_1 = n;
     std::int64_t snk_h_v_i_109_8_a_1 = 0;
     std::int64_t snk_h_v_i_109_8_b_1 = 0;
+    bool snk_h_v_i_109_8_cut_1 = false;
     snakehead::range_bounds(snk_h_v_i_109_8_from_1, snk_h_v_i_109_8_to_1, 1, snk_h_v_i_109_8_a_1,
-                            snk_h_v_i_109_8_b_1, nullptr);
-    for (std::int64_t snk_h_v_i_109_8 = snk_h_v_i_109_8_a_1; snk_h_v_i_109_8 < snk_h_v_i_109_8_b_1; snk_h_v_i_109_8++) {
+                            snk_h_v_i_109_8_b_1, nullptr, &snk_h_v_i_109_8_cut_1);
+    for (std::int64_t snk_h_v_i_109_8 = snk_h_v_i_109_8_a_1; snk_h_v_i_109_8 < snk_h_v_i_109_8_b_1 || snakehead::range_cut(snk_h_v_i_109_8_cut_1); snk_h_v_i_109_8++) {
         snk_h_comp_109_8.append(snk_h_v_i_109_8);
     }
     snakehead::list<snakehead::Int> h = snk_h_comp_109_8;
@@ -576,9 +578,10 @@ template <class T> snakehead::list<T> nlargest(snakehead::Int n, snakehead::Iter
     snakehead::Int snk_h_v_i_143_13_to_1 = n;
     std::int64_t snk_h_v_i_143_13_a_1 = 0;
     std::int64_t snk_h_v_i_143_13_b_1 = 0;
+    bool snk_h_v_i_143_13_cut_1 = false;
     snakehead::range_bounds(snk_h_v_i_143_13_from_1, snk_h_v_i_143_13_to_1, 1, snk_h_v_i_143_13_a_1,
-                            snk_h_v_i_143_13_b_1, nullptr);
-    for (std::int64_t snk_h_v_i_143_13 = snk_h_v_i_143_13_a_1; snk_h_v_i_143_13 < snk_h_v_i_143_13_b_1; snk_h_v_i_143_13++) {
+                            snk_h_v_i_143_13_b_1, nullptr, &snk_h_v_i_143_13_cut_1);
+    for (std::int64_t snk_h_v_i_143_13 = snk_h_v_i_143_13_a_1; snk_h_v_i_143_13 < snk_h_v_i_143_13_b_1 || snakehead::range_cut(snk_h_v_i_143_13_cut_1); snk_h_v_i_143_13++) {
         snk_h_comp_143_13.append(-snk_h_v_i_143_13);
     }
     snakehead::list<snakehead::Int> orders = snk_h_comp_143_13;
@@ -588,9 +591,10 @@ template <class T> snakehead::list<T> nlargest(snakehead::Int n, snakehead::Iter
     snakehead::Int snk_h_v_i_144_8_to_1 = n;
     std::int64_t snk_h_v_i_144_8_a_1 = 0;
     std::int64_t snk_h_v_i_144_8_b_1 = 0;
+    bool snk_h_v_i_144_8_cut_1 = false;
     snakehead::range_bounds(snk_h_v_i_144_8_from_1, snk_h_v_i_144_8_to_1, 1, snk_h_v_i_144_8_a_1,
-                            snk_h_v_i_144_8_b_1, nullptr);
-    for (std::int64_t snk_h_v_i_144_8 = snk_h_v_i_144_8_a_1; snk_h_v_i_144_8 < snk_h_v_i_144_8_b_1; snk_h_v_i_144_8++) {
+                            snk_h_v_i_144_8_b_1, nullptr, &snk_h_v_i_144_8_cut_1);
+    for (std::int64_t snk_h_v_i_144_8 = snk_h_v_i_144_8_a_1; snk_h_v_i_144_8 < snk_h_v_i_144_8_b_1 || snakehead::range_cut(snk_h_v_i_144_8_cut_1); snk_h_v_i_144_8++) {
         snk_h_comp_144_8.append(snk_h_v_i_144_8);
     }
     snakehead::list<snakehead::Int> h = snk_h_comp_144_8;
@@ -705,8 +709,9 @@ template <class T> snakehead::list<T> _sorted_entries(snakehead::list<snakehead:
     snakehead::Int r_to_1 = snakehead::len(ranked);
     std::int64_t r_a_1 = 0;
     std::int64_t r_b_1 = 0;
-    snakehead::range_bounds(r_from_1, r_to_1, 1, r_a_1, r_b_1, nullptr);
-    for (std::int64_t r = r_a_1; r < r_b_1; r++) {
+    bool r_cut_1 = false;
+    snakehead::range_bounds(r_from_1, r_to_1, 1, r_a_1, r_b_1, nullptr, &r_cut_1);
+    for (std::int64_t r = r_a_1; r < r_b_1 || snakehead::range_cut(r_cut_1); r++) {
         rank.store(ranked.unchecked(r)) = static_cast<double>(r);
     }
     snakehead::list<snakehead::Int> snk_h_comp_169_14;

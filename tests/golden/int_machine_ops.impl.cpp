@@ -161,8 +161,9 @@ snakehead::str zero(snakehead::Int n)
             snakehead::Int a_to_1 = n;
             std::int64_t a_a_1 = 0;
             std::int64_t a_b_1 = 0;
-            snakehead::range_bounds(a_from_1, a_to_1, 1, a_a_1, a_b_1, nullptr);
-            for (std::int64_t a = a_a_1; a < a_b_1; ) {
+            bool a_cut_1 = false;
+            snakehead::range_bounds(a_from_1, a_to_1, 1, a_a_1, a_b_1, nullptr, &a_cut_1);
+            for (std::int64_t a = a_a_1; a < a_b_1 || snakehead::range_cut(a_cut_1); ) {
                 SNK_SAFEPOINT(64);
                 const std::int64_t a_end_1 = snakehead::range_block_end(a, a_b_1, 1);
                 for (; a < a_end_1; a++) {
@@ -209,8 +210,9 @@ snakehead::str negative_count(snakehead::Int n)
             snakehead::Int a_to_1 = n;
             std::int64_t a_a_1 = 0;
             std::int64_t a_b_1 = 0;
-            snakehead::range_bounds(a_from_1, a_to_1, 1, a_a_1, a_b_1, nullptr);
-            for (std::int64_t a = a_a_1; a < a_b_1; ) {
+            bool a_cut_1 = false;
+            snakehead::range_bounds(a_from_1, a_to_1, 1, a_a_1, a_b_1, nullptr, &a_cut_1);
+            for (std::int64_t a = a_a_1; a < a_b_1 || snakehead::range_cut(a_cut_1); ) {
                 SNK_SAFEPOINT(75);
                 const std::int64_t a_end_1 = snakehead::range_block_end(a, a_b_1, 1);
                 for (; a < a_end_1; a++) {
