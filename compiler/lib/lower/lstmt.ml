@@ -673,36 +673,35 @@ and lfor_range fx sx (s : stmt) v start stop step b =
      a base, or, for a counter that is the variable itself, cuts it at the 64-bit edge with a
      flag the loop's condition faults on there (snakehead::range_cut) *)
   let pre_b, cb, kb = if reversed <> None then ([], C.Id "0", KLit) else lexpr_k fx sx stop in
-  let base_name = fresh fx (v.cname_ ^ "_base") in
   let cut_name = lazy (fresh fx (v.cname_ ^ "_cut")) in
   let big_bounds = !Syntax.Int_mode.bigint && reversed = None && (ka = KInt || kb = KInt) in
-  (* a large step (|step| >= 2**12) with such a bound, counter not the variable: counted by
-     steps, 0 to n by 1, the value base + k * step (snakehead::detail::range_steps), since a
-     counter moved by the step itself could pass 64 bits within a few steps (range(0, 2**65,
-     2**62)), where counting by steps needs 2**51 of them *)
-  let by_steps = big_bounds && (not raw) && (Int64.compare step 4096L >= 0 || Int64.compare step (-4096L) <= 0) in
-  let real_step = step in
-  let step = if by_steps then 1L else step in
+  (* a counter that is not the variable itself, with such a bound: a snakehead::RangeLoop
+     (integers.md section 8), whose counter is a machine integer while the values are small and
+     whose cold path goes on with big integers, the body written once *)
+  let range_loop = if big_bounds && not raw then Some (fresh fx (v.cname_ ^ "_range")) else None in
   let pre_a, ca, ka, pre_b, cb, kb, bounds =
     if not big_bounds then (pre_a, ca, ka, pre_b, cb, kb, false)
     else begin
       let from = fresh fx (v.cname_ ^ "_from") and upto = fresh fx (v.cname_ ^ "_to") in
       let lo = fresh fx (v.cname_ ^ "_a") and hi = fresh fx (v.cname_ ^ "_b") in
       let as_int c k = if k = KInt then c else C.Call (C.Id "snakehead::Int", [ c ]) in
-      (* a counter that is not the variable itself counts from a base, which a range past 64
-         bits sets (the value is base + counter); a raw one is the value *)
+      (* a raw counter (the variable itself, a RangeLoop otherwise): cut at the 64-bit edge,
+         with a flag its loop's condition faults on there *)
       let base_decl, base_args =
-        if raw then ([ C.s (C.Decl ("bool", Lazy.force cut_name, C.Eq (C.Id "false"))) ], [ C.Id "nullptr"; C.Un ("&", C.Id (Lazy.force cut_name)) ])
-        else ([ C.s (C.Decl ("snakehead::Int", base_name, C.Eq (C.Id "0"))) ], [ C.Un ("&", C.Id base_name) ]) in
+        if range_loop <> None then ([], [])
+        else ([ C.s (C.Decl ("bool", Lazy.force cut_name, C.Eq (C.Id "false"))) ], [ C.Id "nullptr"; C.Un ("&", C.Id (Lazy.force cut_name)) ]) in
       (* the start is evaluated first: held while the stop is *)
-      let fill =
-        if by_steps then C.Call (C.Id "snakehead::detail::range_steps", [ C.Id from; C.Id upto; C.Id (int_literal real_step); C.Id hi; C.Id base_name ])
-        else C.Call (C.Id "snakehead::range_bounds", [ C.Id from; C.Id upto; C.Id (int_literal step); C.Id lo; C.Id hi ] @ base_args) in
+      let bounds_decls = match range_loop with
+        | Some rl ->
+          [ C.s (C.Decl (Printf.sprintf "snakehead::RangeLoop<%b>" (Int64.compare step 0L > 0), rl,
+                         C.Eq (C.Call (C.Id (Printf.sprintf "snakehead::RangeLoop<%b>" (Int64.compare step 0L > 0)),
+                                       [ C.Id from; C.Id upto; C.Id (int_literal step) ])))) ]
+        | None ->
+          [ C.s (C.Decl ("std::int64_t", lo, C.Eq (C.Id "0")));
+            C.s (C.Decl ("std::int64_t", hi, C.Eq (C.Id "0"))) ] @ base_decl
+          @ [ C.s (C.ExprS (C.Call (C.Id "snakehead::range_bounds", [ C.Id from; C.Id upto; C.Id (int_literal step); C.Id lo; C.Id hi ] @ base_args))) ] in
       (pre_a @ [ C.s (C.Decl ("snakehead::Int", from, C.Eq (as_int ca ka))) ] @ pre_b
-       @ [ C.s (C.Decl ("snakehead::Int", upto, C.Eq (as_int cb kb)));
-           C.s (C.Decl ("std::int64_t", lo, C.Eq (C.Id "0")));
-           C.s (C.Decl ("std::int64_t", hi, C.Eq (C.Id "0"))) ] @ base_decl
-       @ [ C.s (C.ExprS fill) ],
+       @ [ C.s (C.Decl ("snakehead::Int", upto, C.Eq (as_int cb kb))) ] @ bounds_decls,
        C.Id lo, KRaw, [], C.Id hi, KRaw, true)
     end in
   (* the counter is a std::int64_t: a snakehead::Int start gives its value (no implicit conversion back) *)
@@ -792,12 +791,25 @@ and lfor_range fx sx (s : stmt) v start stop step b =
     let pre = pre_a @ pre_b in
     (if pre <> [] || stop_pre <> [] then C.s (C.Comment (stmt_comment fx.src s.sloc)) :: [] else [])
     @ with_src s.id (pre @ out)
+  end else if range_loop <> None then begin
+    (* while (r.next(i)) { body }: the variable set by next(); one declared in the loop's header
+       is declared in a block of its own around it *)
+    let rl = Option.get range_loop in
+    let header = Hashtbl.find_opt fx.place.decisions v.vid = Some (An.Header s.id) && fx.gen = None in
+    let target = if header then C.Id v.cname_ else C.Id (var_id v) in
+    let poll = if strip then begin
+        uses_tests := true;
+        [ { (C.s (C.Test (C.TSafepoint s.sloc.line))) with C.src = Some s.id } ]
+      end else [] in
+    let none = C.Id "" in
+    let loop = C.s (C.For ({ C.ftype = None; fvar = ""; fstart = none; fcond = C.Call (C.Dot (C.Id rl, "next"), [ target ]); fstep = none },
+                           poll @ body)) in
+    with_src s.id
+      (pre_a @ pre_b @ stop_pre
+       @ (if header then [ C.s (C.Block [ C.s (C.Decl ("snakehead::Int", v.cname_, C.NoInit)); loop ]) ] else [ loop ]))
   end else begin
     let counter = fresh fx (v.cname_ ^ "_i") in
-    let value =
-      if by_steps then
-        C.Bin ("+", C.Id base_name, C.Bin ("*", C.Call (C.Id "snakehead::Int", [ C.Id counter ]), C.Call (C.Id "snakehead::Int", [ C.Id (int_literal real_step) ])))
-      else if bounds then C.Bin ("+", C.Id base_name, C.Call (C.Id "snakehead::Int", [ C.Id counter ])) else C.Id counter in
+    let value = C.Id counter in
     let set =
       if Hashtbl.find_opt fx.place.decisions v.vid = Some (An.Header s.id) && fx.gen = None
       then C.s (C.Decl ("snakehead::Int", v.cname_, C.Eq value))

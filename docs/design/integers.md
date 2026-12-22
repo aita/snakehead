@@ -1450,20 +1450,25 @@ tasks:
   (`Types.int_folded`).
 - **`@noalloc`** (`effects.ml`): an `int` operation whose result I2 does not prove to be in
   the small range breaks the claim, with the reason (the range found, or why there is none).
-- **`range()` loops** (section 8, simplified): the counter stays a machine integer. Where a
-  bound may be big, the bounds are read once and `snakehead::range_bounds` gives the counter's
-  64-bit span, or a big base plus a 64-bit offset when the values pass 64 bits. A step of
-  2**12 or more with such a bound is counted by steps instead (`detail::range_steps`, the value
-  `base + k * step`), as an offset could itself pass 64 bits within a few steps (`range(0,
-  2**65, 2**62)`), in a generator's frame too. A raw counter (one the body reads as a machine
-  integer) needs a start that I2 proves 64-bit and a stop that keeps the values 64-bit: one I2
-  proves so, or one that only 2**46 steps or more can pass; a stop past 64 bits that a short
-  loop reaches (`range(2**63 - 2, 2**63 + 2)`) makes the counter count from a base. A counter
-  that is not raw counts any range past 64 bits from its base, every value exact (it is no
-  longer cut at the 64-bit edge). A raw one runs every value below the edge and then faults
+- **`range()` loops** (section 8, as designed): where a bound may be big and the variable is
+  an int the body holds tagged, the loop is a `snakehead::RangeLoop<Up>` (`builtins.hpp`): the
+  bounds read once and kept, a machine counter while the values are in the small range, each
+  value made by a shift, and a cold `more()` that goes on with big-integer arithmetic past it,
+  through the one body, to the true stop (a step past 2**61 runs on big integers throughout); in
+  a generator's frame it is a field, its words traced. `tests/cases/int_big.py` (`edges`,
+  `wide`, `down`) compares crossing the small range and 64 bits both ways, a big start, empty
+  ranges and a break on the big path with CPython.
+  A raw counter (the variable itself a `std::int64_t`, so that the body's arithmetic on it is
+  machine arithmetic) needs a start that I2 proves 64-bit and a stop that keeps the values
+  64-bit: one I2 proves so, or one that only 2**46 steps or more can pass; a stop past 64 bits
+  that a short loop reaches (`range(2**63 - 2, 2**63 + 2)`) makes it a `RangeLoop`. With a stop
+  past 64 bits at run time a raw counter runs every value below the edge and then faults
   (`OverflowError`) in its loop's condition (`snakehead::range_cut`; a `break` leaves without
-  it), where CPython would go on: after 2**46 steps or more (days), no longer at the loop's
-  start, and never by stopping silently.
+  it), where CPython would go on, after 2**46 steps or more. **Kept by decision**: making such
+  loops `RangeLoop`s would make them exact past the edge, but measured (clang 18, `--release`,
+  `range(n)` of a parameter `n`, best of 15) a nested loop of `(i ^ j) & 3` took 6.53 ms
+  against 3.16 ms raw, the body's arithmetic tagged; a sum of `i * i % 7`, an index sum and a
+  list fill were the same within 4%.
 - **The debugger views** (section 1, item 8; C9c): `runtime/debug/snakehead.natvis` for
   Visual Studio, `snakehead_gdb.py` (a pretty-printer) and `snakehead_lldb.py` (a summary),
   which show a big int's whole value, read from its digits; `tests/debug_test.py` runs gdb and

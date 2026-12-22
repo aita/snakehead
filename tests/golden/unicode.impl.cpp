@@ -66,15 +66,11 @@ snakehead::Int block(snakehead::Int start, snakehead::Int stop)
     snakehead::Int h = 0;
     snakehead::Int c_from_1 = start;
     snakehead::Int c_to_1 = stop;
-    std::int64_t c_a_1 = 0;
-    std::int64_t c_b_1 = 0;
-    snakehead::Int c_base_1 = 0;
-    snakehead::range_bounds(c_from_1, c_to_1, 1, c_a_1, c_b_1, &c_base_1);
-    for (std::int64_t c_i_1 = c_a_1; c_i_1 < c_b_1; ) {
-        SNK_SAFEPOINT(31);
-        const std::int64_t c_i_1_end_1 = snakehead::range_block_end(c_i_1, c_b_1, 1);
-        for (; c_i_1 < c_i_1_end_1; c_i_1++) {
-            snakehead::Int c = c_base_1 + snakehead::Int(c_i_1);
+    snakehead::RangeLoop<true> c_range_1 = snakehead::RangeLoop<true>(c_from_1, c_to_1, 1);
+    {
+        snakehead::Int c;
+        for (; c_range_1.next(c); ) {
+            SNK_SAFEPOINT(31);
             snakehead::str ch = snakehead::chr(c);
             SNK_CHECK(32);
             for (snakehead::str s : snakehead::list<snakehead::str>{ch, "A" + ch, ch + "Σ",

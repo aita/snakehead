@@ -1030,11 +1030,6 @@ Iterator<detail::source_t<decltype(detail::as_source(std::declval<S>()))>>* filt
 namespace detail {
 void range_bounds_big(Int from, Int to, std::int64_t step, std::int64_t& a, std::int64_t& b, Int* base, bool* cut);
 void range_reversed_big(Int start, Int stop, Int step, std::int64_t& last, std::uint64_t& count);
-// A range() loop with a large step (|step| >= 2**12) and a bound that may be big (generated
-// code): counted by its steps, 0 to n, the value base + k * step, so that values past 64 bits a
-// few steps apart (range(0, 2**65, 2**62)) run as CPython's, where range_bounds's counter would
-// itself pass 64 bits. More than 2**63 - 1 steps are cut there (never reached).
-void range_steps(Int from, Int to, std::int64_t step, std::int64_t& n, Int& base);
 }  // namespace detail
 
 // A range() loop's bounds as its 64-bit counter runs them (big integers on: either may be past
@@ -1055,6 +1050,78 @@ SNAKEHEAD_INLINE void range_bounds(Int from, Int to, std::int64_t step, std::int
     }
     detail::range_bounds_big(from, to, step, a, b, base, cut);
 }
+// A range() loop whose bounds may be big integers and whose variable is an int (docs/design/
+// integers.md section 8): the counter is a machine integer while the values are in the small
+// range, the body gets each value as a tagged word made by a shift, and the cold more() goes on
+// with big-integer arithmetic past it, through the same body, to the true stop (range(2**70,
+// 2**70 + 3) runs three times through more()). Up is the step's sign (a constant). The bounds
+// are read once and kept; in a generator's frame the loop is a field, its words traced.
+template <bool Up>
+class RangeLoop {
+public:
+    RangeLoop() = default;
+    RangeLoop(Int from, Int to, std::int64_t step) : step_(step), stop_(to)
+    {
+        // a step past 2**61 could carry the counter past 64 bits from the small range's edge:
+        // such a loop runs on big integers throughout (a few values at most)
+        const bool fast_step = step >= -(std::int64_t{1} << 61) && step <= (std::int64_t{1} << 61);
+        if (!from.is_small() || !fast_step) {
+            slow_ = true;
+            nxt_ = from;
+            return;
+        }
+        cur_ = from.value();
+        if (to.is_small())
+            lim_ = to.value();
+        else if (Up ? to.sign() > 0 : to.sign() < 0) {
+            // the stop past the small range: the counter runs to its edge, more() goes on
+            lim_ = Up ? bigint::small_max + 1 : bigint::small_min - 1;
+            pending_ = true;
+        }
+        else
+            lim_ = cur_;   // past it the other way: empty
+    }
+    SNAKEHEAD_INLINE bool next(Int& i)
+    {
+        if (Up ? cur_ < lim_ : cur_ > lim_) [[likely]] {
+            i = Int::of_word(bigint::from_small(cur_));
+            cur_ += step_;
+            return true;
+        }
+        return more(i);
+    }
+    SNAKEHEAD_COLD bool more(Int& i)
+    {
+        if (pending_) {
+            // the counter left the small range: the next value is cur_ (at most 2**62 + 2**61)
+            pending_ = false;
+            slow_ = true;
+            nxt_ = Int(cur_);
+        }
+        if (!slow_)
+            return false;
+        if (Up ? nxt_ < stop_ : stop_ < nxt_) {
+            i = nxt_;
+            nxt_ = nxt_ + Int(step_);
+            return true;
+        }
+        slow_ = false;
+        return false;
+    }
+    void trace_words(Tracer& t) const
+    {
+        trace(t, nxt_);
+        trace(t, stop_);
+    }
+
+private:
+    std::int64_t cur_ = 0, lim_ = 0, step_ = 1;
+    bool pending_ = false, slow_ = false;
+    Int nxt_, stop_;
+};
+template <bool Up>
+SNAKEHEAD_INLINE void trace(Tracer& t, const RangeLoop<Up>& r) { r.trace_words(t); }
+
 // The end of a range() loop whose 64-bit counter range_bounds cut at the edge: the next value
 // passes 64 bits (OverflowError); false (the loop ends) where it was not cut. A break leaves the
 // loop without it.
