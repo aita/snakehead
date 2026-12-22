@@ -384,7 +384,9 @@ let () =
       Vm_cmd.vm ~project ?runtime:o.runtime ~out:o.out ~run:o.vm_run ~args:o.args file
     | "cpp" ->
       let modules = Option.value o.modules ~default:project.modules in
-      let g = Driver.Build.generate ~project ~modules file in
+      let g = try Driver.Build.generate ~project ~modules file
+        with Driver.Build.Runtime_header_host why ->
+          failwith (why ^ ": the module form imports the runtime as a module, so it needs the header form (build falls back to it)") in
       let cppms, main_cpp, smap, spis = Driver.Build.write_generated (Option.value o.out ~default:".") g in
       List.iter print_endline (List.map snd cppms @ Option.to_list main_cpp @ [ smap ] @ spis)
     | "build" | "run" ->

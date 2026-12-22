@@ -232,6 +232,53 @@ def gen(k: int) -> Iterator[int]:
         x = x + BIG
 
 
+def fib_pairs(n: int) -> int:
+    # a parallel assignment of exclusive locals: the old b moves to a, the old a is given back
+    a = 0
+    b = 1
+    for _ in range(n):
+        a, b = b, a + b
+    return a
+
+
+def rotations(n: int) -> list[int]:
+    # three targets moved around, a swap, a literal item and a new value
+    a = BIG + 1
+    b = BIG * 2
+    c = BIG * 3
+    for _ in range(n):
+        a, b, c = b, c, a
+        a, b = b, a
+        c, a = a * 2 - a, 5
+        a, c = c + BIG, a
+    return [a, b, c]
+
+
+def raising(n: int) -> list[int]:
+    # an item that raises: no target changed, nothing given back
+    a = BIG * 3
+    b = BIG * 5
+    out: list[int] = []
+    for d in range(n, -2, -1):
+        try:
+            a, b = b // d, a + b
+        except ZeroDivisionError:
+            out.append(-1)
+        out.append(a % 1000003)
+    return out + [b % 1000003]
+
+
+def held_elsewhere(n: int) -> list[int]:
+    # a target that a list also holds: not exclusive, so neither target is
+    keep: list[int] = []
+    a = BIG + 2
+    b = BIG + 3
+    for _ in range(n):
+        keep.append(a)
+        a, b = b, a + b
+    return [x % 1000003 for x in keep] + [a % 1000003, b % 1000003]
+
+
 def main() -> None:
     print(accumulate(1000))
     print(accumulate_aug(1000))
@@ -261,6 +308,7 @@ def main() -> None:
     small = big - big
     big = big * big
     print(big, small, -big + big * 2)
+    print(fib_pairs(400) % 1000003, fib_pairs(2), rotations(7), raising(3), held_elsewhere(6))
 
 
 main()

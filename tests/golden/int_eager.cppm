@@ -11,6 +11,7 @@
 module;
 
 #include <cstdint>
+#include <tuple>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -138,7 +139,19 @@ snakehead::str divided_by_zero(snakehead::Int k);
 // L218: def large(n: int) -> int:
 snakehead::Int large(snakehead::Int n);
 
-// L235: def main() -> None:
+// L235: def fib_pairs(n: int) -> int:
+snakehead::Int fib_pairs(snakehead::Int n);
+
+// L244: def rotations(n: int) -> list[int]:
+snakehead::list<snakehead::Int> rotations(snakehead::Int n);
+
+// L257: def raising(n: int) -> list[int]:
+snakehead::list<snakehead::Int> raising(snakehead::Int n);
+
+// L271: def held_elsewhere(n: int) -> list[int]:
+snakehead::list<snakehead::Int> held_elsewhere(snakehead::Int n);
+
+// L282: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.

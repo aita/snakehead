@@ -66,6 +66,31 @@ let moves : (int, unit) Hashtbl.t = Hashtbl.create 64
 
 let is_move (s : stmt) = Hashtbl.mem moves s.id
 
+(* -- parallel assignments ----------------------------------------------------------
+
+   `a, b = b, a + b` of exclusive locals: every item a new integer (as an assignment's) or
+   another target's value, which moves to its new target. Every item is evaluated first, then
+   each target stored; a target's old value is given back unless it moved to another target
+   (fib's old b goes to a, its old a back to the heap). Exclusive only together: one target
+   that is not makes none of them so. *)
+let parallels : (int, unit) Hashtbl.t = Hashtbl.create 16
+
+let is_parallel (s : stmt) = Hashtbl.mem parallels s.id
+
+(* The items of such an assignment, or None: distinct int locals, as many int items *)
+let parallel_items (vs : var list) (x : expr) =
+  match x.e with
+  | TupleLit xs when List.length xs = List.length vs && List.length vs >= 2
+                     && List.for_all (fun (v : var) -> v.vty = TInt) vs
+                     && List.for_all (fun (x : expr) -> x.ty = TInt) xs
+                     && List.length (List.sort_uniq compare (List.map (fun (v : var) -> v.vid) vs)) = List.length vs ->
+    Some xs
+  | _ -> None
+
+(* A target whose old value an item moves to another target *)
+let moved_out (vs : var list) (xs : expr list) (v : var) =
+  List.exists2 (fun (t : var) (x : expr) -> match x.e with Local w -> w.vid = v.vid && t.vid <> v.vid | _ -> false) vs xs
+
 (* Every local an expression reads, its comprehensions' statements included. *)
 let uses (x : expr) =
   let acc = ref IS.empty in
@@ -134,6 +159,7 @@ let compute ~(params : var list) ~generator (body : stmt list) =
     let dead = if guarded then Hashtbl.create 1 else liveness ~all body in
     (* the moves: (statement, v, w) *)
     let found = ref [] in
+    let groups = ref [] in
     (* the reads: a local anywhere but where [ok] says is not exclusive *)
     let rec scan ok (x : expr) =
       (match x.e with
@@ -161,6 +187,14 @@ let compute ~(params : var list) ~generator (body : stmt list) =
           if int_op op && x.ty = TInt then cand v else no v;
           scan (int_op op) x
         | Return (Some ({ e = Local _; _ } as x)) when not cleanup -> scan true x
+        | Unpack (vs, x) when parallel_items vs x <> None ->
+          let xs = Option.get (parallel_items vs x) in
+          List.iter2 (fun (v : var) (x : expr) ->
+              match x.e with
+              | Local w when w.vid <> v.vid && List.exists (fun (t : var) -> t.vid = w.vid) vs -> cand v
+              | _ when owned x || literal x -> cand v; scan false x
+              | _ -> no v; scan false x) vs xs;
+          groups := (s, vs) :: !groups
         | Unpack (vs, _) -> List.iter no vs; List.iter (scan false) (stmt_exprs s)
         | ForRange (v, _, _, _, _) | ForList (v, _, _) | ForIter (v, _, _) | With (_, Some v, _, _, _)
         | Yield (_, Some v) | YieldFrom (_, Some v) | Await (_, Some v) | Raise (_, Some v) ->
@@ -176,9 +210,13 @@ let compute ~(params : var list) ~generator (body : stmt list) =
     let rec settle () =
       let changed = List.exists (fun (_, (v : var), (w : var)) ->
           if exclusive v && not (exclusive w) then (Hashtbl.remove exclusive_vars v.vid; true) else false) !found in
-      if changed then settle () in
+      let changed_group = List.exists (fun (_, vs) ->
+          if List.exists exclusive vs && not (List.for_all exclusive vs)
+          then (List.iter (fun (v : var) -> Hashtbl.remove exclusive_vars v.vid) vs; true) else false) !groups in
+      if changed || changed_group then settle () in
     settle ();
-    List.iter (fun ((s : stmt), _, (w : var)) -> if exclusive w then Hashtbl.replace moves s.id ()) !found
+    List.iter (fun ((s : stmt), _, (w : var)) -> if exclusive w then Hashtbl.replace moves s.id ()) !found;
+    List.iter (fun ((s : stmt), vs) -> if List.for_all exclusive vs then Hashtbl.replace parallels s.id ()) !groups
   end
 
 (* An exclusive local declared by an assignment inside a loop is declared before the innermost

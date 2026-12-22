@@ -672,11 +672,7 @@ def lcm(*integers: int) -> int:
 
 def _bit_length(n: int) -> int:
     """n.bit_length() of an n >= 0."""
-    bits = 0
-    while n != 0:
-        n >>= 1
-        bits += 1
-    return bits
+    return n.bit_length()
 
 
 def isqrt(n: int, /) -> int:

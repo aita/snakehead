@@ -228,9 +228,10 @@ snakehead::Int fib(snakehead::Int n)
         const std::int64_t _end_1 = snakehead::range_block_end(_, _b_1, 1);
         for (; _ < _end_1; _++) {
             // L30: a, b = b, a + b
-            auto values_1 = std::pair<snakehead::Int, snakehead::Int>{b, a + b};
-            a = values_1.first;
-            b = values_1.second;
+            const snakehead::Int item_1 = b;
+            const snakehead::Int item_2 = a + b;
+            snakehead::replace(a, item_1);
+            b = item_2;
         }
     }
     return a;
@@ -503,7 +504,7 @@ void main()
                      ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 1048576u}}; return snakehead::bigint::constant_int(k); }()));
     snakehead::print(([]() noexcept { static constexpr snakehead::bigint::Constant<4> k{&snakehead::bigint::Big::gc_type, 4, 4, {0u, 0u, 0u, 1024u}}; return snakehead::bigint::constant_int(k); }()),
                      ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, -3, {1073741819u, 1073741823u, 1023u}}; return snakehead::bigint::constant_int(k); }()),
-                     BACK, Limits::HUGE,
+                     BACK, Limits::HUGE_,
                      ([]() noexcept { static constexpr snakehead::bigint::Constant<4> k{&snakehead::bigint::Big::gc_type, 4, 4, {357913941u, 357913941u, 357913941u, 341u}}; return snakehead::bigint::constant_int(k); }()),
                      2,
                      ([]() noexcept { static constexpr snakehead::bigint::Constant<4> k{&snakehead::bigint::Big::gc_type, 4, 4, {0u, 0u, 0u, 1024u}}; return snakehead::bigint::constant_int(k); }()) > x);

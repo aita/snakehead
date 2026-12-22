@@ -945,6 +945,14 @@ and `continue` to the loop's exit and head); a function with a `try` or a `with`
 since a handler or a clean-up could read `w` after the move, where it is 0. So
 `t = a + b; a = b; b = t`, the loop of Fibonacci numbers, gives back every old value.
 
+**Parallel assignments.** `a, b = b, a + b` of int locals, each item a new integer (as an
+assignment's) or another target's value: every item is evaluated first, then each target
+stored, and a target's old value is given back unless an item moves it to another target
+(`Eager.parallels`; the old `b` goes to `a`, the old `a` back). The targets are exclusive
+together or not at all (one that a list also holds makes none of them so). An item that
+raises leaves every target as it was (`tests/cases/int_eager.py`: rotations, a swap, a
+literal item, a raising one, a target held elsewhere; the corpus with `--poison-freed`).
+
 **Declared in a loop.** An exclusive local that an assignment in a loop's body declares (it is
 used only after that assignment, in each round) is declared before the innermost loop instead
 (`Eager.hoist`, `Cpp_shape.Before`), so that each round's assignment is `replace` and gives
@@ -1526,15 +1534,29 @@ until the next collection (SPEC.md 8.1 item 2). The host boundary's message is o
 ## Not measured, not verified
 
 - **Big-integer arithmetic** (I1, built): measured on five programs (section 7), against
-  CPython, natively with clang 18 on Linux only; not on WebAssembly, not with MSVC, not on
-  numbers past a few thousand digits (where CPython's Karatsuba and its sub-quadratic decimal
-  conversion matter; I1 has the first, not the second).
+  CPython, natively with clang 18 on Linux; not with MSVC. **Checked since** (clang 18,
+  December 2026): the runtime's int tests (`tests/runtime/int_big.cpp`, `int_i128.cpp`,
+  `int_release.cpp`, `int_word.cpp`, `int_wrap.cpp` without big integers) and ten int programs
+  of `tests/cases` give CPython's output on **arm64** (cross-built, run under qemu-user) and on
+  **32-bit WebAssembly** (Emscripten 4, node 22). WebAssembly found two faults, fixed: a
+  constant past 64 bits lost its sign (`bigint::Constant` was not laid out as a `Big` where the
+  header's padding holds the fields), and a Python name `HUGE` met Emscripten's `<math.h>`
+  macro (`tools/gen_c_macros.sh` now reads Emscripten's headers too); `tests/cases/int_bits.py`
+  holds both. **Numbers of tens of thousands of digits** (20000!, the 200000th Fibonacci
+  number, 3**200000, their quotient, square root, gcd, shifts and bit operations, compared by
+  `hex()`) give CPython's values; release profile, against CPython 3.14: a factorial 94 ms
+  (78), a product of two 300k-bit numbers 15 ms (14), a division 137 ms (31), `math.isqrt`
+  46 ms (23), gcd 100 ms (63), the Fibonacci loop 0.58 s (0.49). Two faults found there,
+  fixed: `math.isqrt` found the bit length one shift at a time (3.9 s; `int.bit_length()` is
+  now built), and `a, b = b, a + b` gave nothing back (1.66 s, most of it page faults: section
+  7's parallel assignments). Division is CPython's schoolbook algorithm, as CPython's below
+  its own threshold; the decimal conversion past 4300 digits is CPython's limit.
 - **Eager freeing** (section 7): measured on those programs and on one loop (peak memory and
-  time, release profile); not on WebAssembly and not with several heaps.
-- **The `range()` loop of section 8**: its fast path as designed was measured in one session
-  on a busy machine. What is built is simpler ("What C9a, C9c and C9b built"): no
-  `RangeLoop`, but the bounds read once and a base; it runs in a generator's frame
-  (`tests/cases/int_big.py`). Its cost with a big bound was not measured.
+  time, release profile); not with several heaps. Run on WebAssembly by the int programs above.
+- **The `range()` loop of section 8**: built as designed (`snakehead::RangeLoop`), its cost
+  measured against a raw counter (the `range()` item of "What C9a, C9c and C9b built"); a
+  loop with a big bound runs on big integers past the small range, exact
+  (`tests/cases/int_big.py`).
 - **Several mutator threads, a concurrent marker**: nothing here was designed or measured
   for them; section 7 lists what assumes their absence.
 - **The design's own lowering.** No compiler emits machine integers by range: the "machine"

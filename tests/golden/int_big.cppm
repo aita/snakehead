@@ -38,10 +38,10 @@ constexpr std::int64_t TOP = std::int64_t{9223372036854775807};
 struct Limits : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    static inline const snakehead::Int HUGE = ([]() noexcept { static constexpr snakehead::bigint::Constant<4> k{&snakehead::bigint::Big::gc_type,
-                                                                                                                 4,
-                                                                                                                 4,
-                                                                                                                 {0u, 433305513u, 852086020u, 807u}}; return snakehead::bigint::constant_int(k); }());
+    static inline const snakehead::Int HUGE_ = ([]() noexcept { static constexpr snakehead::bigint::Constant<4> k{&snakehead::bigint::Big::gc_type,
+                                                                                                                  4,
+                                                                                                                  4,
+                                                                                                                  {0u, 433305513u, 852086020u, 807u}}; return snakehead::bigint::constant_int(k); }());
 
     void trace_fields(snakehead::Tracer&) const;
 };

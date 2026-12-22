@@ -1,0 +1,7 @@
+snakehead-interface 1
+module math (../../stdlib/math.py)
+imports 
+def _bit_length(n: int) -> int: noalloc; escapes n
+def isqrt(n: int) -> int: may raise ValueError, ZeroDivisionError; may allocate; escapes n
+def $init() -> None: may raise ValueError; noalloc
+cpp-interface e80fd8804e8a9e7c7b6f6639694eb22d

@@ -11,6 +11,7 @@ module;
 #include <algorithm>
 #include <atomic>
 #include <array>
+#include <bit>
 #include <cmath>
 #include <compare>
 #include <csetjmp>

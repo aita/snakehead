@@ -306,6 +306,19 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
     (* a bytearray's byte: read as an int, written back through store(), which checks the range *)
     let read = if bytearray then Some (C.Index (cl, ci)) else None in
     aug fx sx s ?read target target_h op x (pre @ pre') split
+  | Unpack (vs, x) when Eager.is_parallel s && fx.gen = None
+                       && List.for_all (fun (v : var) -> Hashtbl.find_opt fx.place.decisions v.vid <> Some (An.Init s.id)) vs ->
+    (* a parallel assignment of exclusive locals (Eager): the items evaluated in order, then each
+       target stored, its old value given back unless it moved to another target *)
+    let xs = Option.get (Eager.parallel_items vs x) in
+    let items = List.map (fun (x : expr) ->
+        let t = fresh fx "item" in
+        let pre, c, k = lexpr_k fx sx x in
+        (t, pre @ [ C.s (C.Decl ("const snakehead::Int", t, C.Eq (as_int_k c k))) ])) xs in
+    let stores = List.map2 (fun (v : var) (t, _) ->
+        if Eager.moved_out vs xs v then C.s (C.ExprS (C.Bin ("=", C.Id (var_id v), C.Id t)))
+        else C.s (C.ExprS (C.Call (C.Id "snakehead::replace", [ C.Id (var_id v); C.Id t ])))) vs items in
+    split (List.concat_map snd items) stores
   | Unpack (vs, x) ->
     let all_init = List.for_all (fun v -> Hashtbl.find_opt fx.place.decisions v.vid = Some (An.Init s.id)) vs && fx.gen = None in
     let pre, cx = match x.e with Call (c, a, o) -> lcall fx sx ~top:true x c a o | _ -> lexpr fx sx x in
