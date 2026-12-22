@@ -479,6 +479,10 @@ MINI_ARENA_NEEDS = {
     # churn(5000) holds 2500 distinct big ints (2**100 + i) and the list of 5000 at once; the
     # dev build runs out of 256 KiB (its release build fits)
     "int_big": 384 << 10,
+    # numbers of up to 60,000 bits, their products and quotients live at once, and the blocks
+    # they leave too small for the next: out of 1 MiB with 745 KiB live (the shadow stack on
+    # or off)
+    "int_divide_big": 2 << 20,
 }
 
 RESERVED_FLAGS = "-Wreserved-identifier -Werror=reserved-identifier -Werror=return-type -Werror=tautological-compare"
