@@ -10,8 +10,8 @@ works with a JIT, and serves other compilers too, GPUs and CPUs that LLVM serves
 targets, with a C compiler of the project's own. The steps are named by track: L (the IRs), W
 (WebAssembly), N (native), J (JIT), B (the backend as a library), X (what sets it apart:
 readability, extensions, plugins, unusual CPUs), G (GPUs), C (the C compiler), P (mini-C++), R
-(the runtime); the decisions are D1 to D16, the questions Q1 to Q23, decided on 2026-12-20 and
-2026-12-22 but Q13, which is the kernel design's.
+(the runtime); the decisions are D1 to D16, the questions Q1 to Q24, decided on 2026-12-20 and
+2026-12-22 but Q13, which is the kernel design's, and Q24, on hold.
 
 Several of these subjects were decided earlier, in other design work; the next section lists what
 this note follows. Where this note and those decisions disagree, the decisions are right.
@@ -895,9 +895,12 @@ they are made visible is a separate pass.
 - **The runtime's side is layer 3**: `step_wanted`, the head put back by `Recovery`, `Unrooted`,
   a job's `shadow_base`, and threads stopping at safe points (SPEC.md 5.3 T5 (c)), all given by
   pre- and postconditions.
-- **A moving mode** (proposed, not decided): the interpreter moves every live object at each safe
-  point, to show that code is ready for the fully moving collector of P3. Proposed for P1, beside
-  the collecting mode.
+- **A moving mode: on hold** (owner, 2026-12-22; Q24). At each safe point the interpreter would
+  move every live object and make the old places dead, so a stale pointer used after a safe
+  point, or a reference whose new place is never written back, is reported. Today's printed C++
+  does not read slots back (its collector moves nothing), so the mode checks only trees with the
+  reloads in them: P2's lowering and P3's fully moving collector. When it is built (with P1, or
+  with P3) is decided later.
 
 ### Containers and the standard library in C
 
@@ -1095,3 +1098,6 @@ and P4 (after P1) when a program asks.
   **Decided (owner, 2026-12-22): as proposed** ("Mini-C++"): P0 in 0.4 with the port, P1 in 0.5
   in Snakehead, P2 after WebAssembly, P3 with the native backend, P4 when asked after P1, P5
   after P2.
+- **Q24.** When the checking interpreter's moving mode ("Roots: what must be rooted, apart from
+  how") is built: with P1 (little work beside the collecting mode) or with P3 (when it is first
+  used). **On hold (owner, 2026-12-22):** decided later.
