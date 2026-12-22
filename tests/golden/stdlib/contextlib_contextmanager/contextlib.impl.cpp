@@ -53,6 +53,7 @@ void GeneratorContextManagerNone_::init_(snakehead::Generator<snakehead::NoneTyp
 void GeneratorContextManagerNone_::enter_()
 {
     SNK_LIB_FRAME(void);
+    snakehead::Unrooted unrooted_;
     snakehead::try_(
         [&] {
             SNK_LIB_FRAME(void);
@@ -74,8 +75,11 @@ bool GeneratorContextManagerNone_::exit_(const snakehead::Descriptor*,
                                          snakehead::Traceback* traceback)
 {
     SNK_LIB_FRAME(bool);
+    snakehead::Unrooted unrooted_;
     bool result = false;
     bool returning = false;
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     if (value == nullptr) {
         // L122: return self._finish()
         bool _finish_1 = _finish();

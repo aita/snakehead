@@ -19,6 +19,10 @@
 // this repository). Changes: type annotations; min()/max() without default=, and dedent's margin
 // loop as a while loop; indent's two loops as one; no TypeError for a value other than a str (the
 // checker refuses one).
+module;
+
+#include "snakehead/check.hpp"
+
 module textwrap;
 
 import snakehead;
@@ -36,11 +40,23 @@ snakehead::str indent(snakehead::str text, snakehead::str prefix,
                       snakehead::fn<bool(snakehead::str)> predicate)
 {
     snakehead::list<snakehead::str> prefixed_lines;
+    SNK_ROOTS(snakehead::ctx(), decltype(text), decltype(prefix), decltype(predicate),
+              snakehead::list<snakehead::str>, snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, text);
+    snakehead::shadow::root<1>(snk_roots_, prefix);
+    snakehead::shadow::root<2>(snk_roots_, predicate);
+    snakehead::shadow::root<3>(snk_roots_, prefixed_lines);
     for (snakehead::str line : text.splitlines(true)) {
+        snakehead::shadow::root<4>(snk_roots_, line);
         if (predicate == nullptr ? !line.isspace_() : predicate(line)) {
+            snakehead::shadow::root<4>(snk_roots_, line);
             prefixed_lines.append(prefix);
+            snakehead::shadow::root<1>(snk_roots_, prefix);
+        } else {
+            snakehead::shadow::root<4>(snk_roots_, line);
         }
         prefixed_lines.append(line);
+        snakehead::shadow::root<4>(snk_roots_, line);
     }
     return snakehead::str("").join(prefixed_lines);
 }

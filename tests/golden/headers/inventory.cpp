@@ -40,6 +40,8 @@ snakehead::Int Stock::take(snakehead::Int n)
     static constexpr snakehead::Function fn_{"take", "inventory.py", 34};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(n));
+    snakehead::shadow::root<0>(snk_roots_, n);
     if (n > count) {
         // L36: raise StockError()
         SNK_RAISE(snakehead::make<StockError>(), 36);
@@ -114,6 +116,7 @@ SNK_ALWAYS_INLINE bool counts::snk_h_next(snakehead::Int& out)
 // The next value into `out`, or false when the generator is finished.
 bool counts::next(snakehead::Int& out)
 {
+    snakehead::Unrooted unrooted_;
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
@@ -222,6 +225,7 @@ SNK_ALWAYS_INLINE bool guarded::snk_h_next(snakehead::Int& out)
 // The next value into `out`, or false when the generator is finished.
 bool guarded::next(snakehead::Int& out)
 {
+    snakehead::Unrooted unrooted_;
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);

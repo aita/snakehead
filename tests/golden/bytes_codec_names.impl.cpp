@@ -25,24 +25,40 @@ void encode(snakehead::str s, snakehead::str enc, snakehead::str errors)
     static constexpr snakehead::Function fn_{"encode", "bytes_codec_names.py", 7};
     SNK_FRAME(void);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(s), decltype(enc), decltype(errors), snakehead::bytes);
+    snakehead::shadow::root<0>(snk_roots_, s);
+    snakehead::shadow::root<1>(snk_roots_, enc);
+    snakehead::shadow::root<2>(snk_roots_, errors);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             // L9: print(enc, s.encode(enc, errors))
             snakehead::bytes tmp_1 = snakehead::encode_named(s, enc, errors);
+            snakehead::shadow::root<3>(snk_roots_, tmp_1);
+            snakehead::shadow::root<0>(snk_roots_, s);
+            snakehead::shadow::root<1>(snk_roots_, enc);
+            snakehead::shadow::root<2>(snk_roots_, errors);
             SNK_CHECK(9);
+            snakehead::shadow::safe_point();
             snakehead::print(enc, tmp_1);
+            snakehead::shadow::root<1>(snk_roots_, enc);
+            snakehead::shadow::root<3>(snk_roots_, tmp_1);
+            snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::LookupError>([&](snakehead::LookupError* e) {
             snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)));
+            snakehead::shadow::safe_point();
         }),
         snakehead::except<snakehead::UnicodeEncodeError>([&](snakehead::UnicodeEncodeError* e) {
             snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)));
+            snakehead::shadow::safe_point();
         }),
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
             snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)));
+            snakehead::shadow::safe_point();
         }));
     snakehead::onward_if_raised();
+    snakehead::shadow::safe_point();
 }
 
 // L18: def decode(b: bytes, enc: str, errors: str = "strict") -> None:
@@ -51,26 +67,48 @@ void decode(snakehead::bytes b, snakehead::str enc, snakehead::str errors)
     static constexpr snakehead::Function fn_{"decode", "bytes_codec_names.py", 18};
     SNK_FRAME(void);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(b), decltype(enc), decltype(errors), snakehead::str,
+              snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, b);
+    snakehead::shadow::root<1>(snk_roots_, enc);
+    snakehead::shadow::root<2>(snk_roots_, errors);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             // L20: print(enc, b.decode(enc, errors), bytearray(b).decode(encoding=enc, errors=errors))
             snakehead::str tmp_1 = b.decode_named(enc, errors);
+            snakehead::shadow::root<3>(snk_roots_, tmp_1);
+            snakehead::shadow::root<1>(snk_roots_, enc);
+            snakehead::shadow::root<2>(snk_roots_, errors);
             SNK_CHECK(20);
+            snakehead::shadow::safe_point();
             snakehead::str tmp_2 = snakehead::bytearray::of_view(b).decode_named(enc, errors);
+            snakehead::shadow::root<4>(snk_roots_, tmp_2);
+            snakehead::shadow::root<0>(snk_roots_, b);
+            snakehead::shadow::root<1>(snk_roots_, enc);
+            snakehead::shadow::root<2>(snk_roots_, errors);
             SNK_CHECK(20);
+            snakehead::shadow::safe_point();
             snakehead::print(enc, tmp_1, tmp_2);
+            snakehead::shadow::root<1>(snk_roots_, enc);
+            snakehead::shadow::root<3>(snk_roots_, tmp_1);
+            snakehead::shadow::root<4>(snk_roots_, tmp_2);
+            snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::LookupError>([&](snakehead::LookupError* e) {
             snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)));
+            snakehead::shadow::safe_point();
         }),
         snakehead::except<snakehead::UnicodeDecodeError>([&](snakehead::UnicodeDecodeError* e) {
             snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)));
+            snakehead::shadow::safe_point();
         }),
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
             snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)));
+            snakehead::shadow::safe_point();
         }));
     snakehead::onward_if_raised();
+    snakehead::shadow::safe_point();
 }
 
 // L29: def main() -> None:
@@ -84,69 +122,123 @@ void main()
                                           "latin-1", "Latin_1", "iso-8859-1", "iso.8859.1", "l1",
                                           "ibm819", "utf-8é", "éutf8", "utf.8", "latin.1", "",
                                           "bogus", "ütf-8"};
+    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::str>, snakehead::str, snakehead::str,
+              snakehead::shadow::ErasedWide, snakehead::str, snakehead::bytes, snakehead::bytes,
+              snakehead::bytearray, snakehead::bytes, snakehead::bytes, snakehead::str,
+              snakehead::bytes, snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, names);
     snakehead::str enc;
+    snakehead::shadow::root<1>(snk_roots_, enc);
     for (snakehead::str enc_item_1 : names) {
-        enc = enc_item_1;
+        snakehead::shadow::root<2>(snk_roots_, enc_item_1);
+        snakehead::shadow::safe_point();
+        snakehead::shadow::root<1>(snk_roots_, enc = enc_item_1);
         SNK_SAFEPOINT(33);
         ::snk::bytes_codec_names::encode("café", enc, "strict");
+        snakehead::shadow::root<1>(snk_roots_, enc);
         SNK_CHECK(34);
         ::snk::bytes_codec_names::decode(snakehead::bytes(std::string_view("caf\303\251", 5)), enc,
                                          "strict");
+        snakehead::shadow::root<1>(snk_roots_, enc);
         SNK_CHECK(35);
     }
-    for (snakehead::str enc_item_2 : snakehead::list<snakehead::str>{"ascii", "latin-1"}) {
-        enc = enc_item_2;
-        SNK_SAFEPOINT(36);
-        ::snk::bytes_codec_names::encode("caf€", enc, "strict");
-        SNK_CHECK(37);
+    {
+        auto&& snk_held_1 = snakehead::list<snakehead::str>{"ascii", "latin-1"};
+        snakehead::shadow::root<3>(snk_roots_, snk_held_1);
+        for (snakehead::str enc_item_2 : snk_held_1) {
+            snakehead::shadow::root<4>(snk_roots_, enc_item_2);
+            snakehead::shadow::safe_point();
+            snakehead::shadow::root<1>(snk_roots_, enc = enc_item_2);
+            SNK_SAFEPOINT(36);
+            ::snk::bytes_codec_names::encode("caf€", enc, "strict");
+            snakehead::shadow::root<1>(snk_roots_, enc);
+            SNK_CHECK(37);
+        }
     }
     ::snk::bytes_codec_names::encode("abc", "ascii", "bogus");
     SNK_CHECK(38);
+    snakehead::shadow::safe_point();
     ::snk::bytes_codec_names::encode("café", "ascii", "bogus");
     SNK_CHECK(39);
+    snakehead::shadow::safe_point();
     ::snk::bytes_codec_names::decode(snakehead::bytes(std::string_view("\377", 1)), "utf-8",
                                      "bogus");
     SNK_CHECK(40);
+    snakehead::shadow::safe_point();
     ::snk::bytes_codec_names::decode(snakehead::bytes(std::string_view("\377", 1)), "latin-1",
                                      "bogus");
     SNK_CHECK(41);
+    snakehead::shadow::safe_point();
     ::snk::bytes_codec_names::encode("abc", snakehead::str(std::string_view("utf\0008", 5)),
                                      "strict");
     SNK_CHECK(42);
+    snakehead::shadow::safe_point();
     ::snk::bytes_codec_names::encode("abc", "utf-8",
                                      snakehead::str(std::string_view("str\000ict", 7)));
     SNK_CHECK(43);
-    enc = "latin-1";
+    snakehead::shadow::safe_point();
+    snakehead::shadow::root<1>(snk_roots_, enc = "latin-1");
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             // L46: print(bytes("caf\xe9", enc), bytearray("caf\xe9", enc, "strict"), bytes("x", encoding=enc, errors="strict"))
             snakehead::bytes tmp_1 = snakehead::encode_named("café", enc, "strict");
+            snakehead::shadow::root<5>(snk_roots_, tmp_1);
+            snakehead::shadow::root<1>(snk_roots_, enc);
             SNK_CHECK(46);
+            snakehead::shadow::safe_point();
             snakehead::bytes tmp_2 = snakehead::encode_named("café", enc, "strict");
+            snakehead::shadow::root<6>(snk_roots_, tmp_2);
+            snakehead::shadow::root<1>(snk_roots_, enc);
             SNK_CHECK(46);
+            snakehead::shadow::safe_point();
             snakehead::bytearray snk_u = snakehead::bytearray::of_view(tmp_2);
+            snakehead::shadow::root<7>(snk_roots_, snk_u);
+            snakehead::shadow::root<6>(snk_roots_, tmp_2);
+            snakehead::shadow::safe_point();
             snakehead::bytes tmp_3 = snakehead::encode_named("x", enc, "strict");
+            snakehead::shadow::root<8>(snk_roots_, tmp_3);
+            snakehead::shadow::root<1>(snk_roots_, enc);
             SNK_CHECK(46);
+            snakehead::shadow::safe_point();
             snakehead::print(tmp_1, snk_u, tmp_3);
+            snakehead::shadow::root<7>(snk_roots_, snk_u);
+            snakehead::shadow::root<5>(snk_roots_, tmp_1);
+            snakehead::shadow::root<8>(snk_roots_, tmp_3);
+            snakehead::shadow::safe_point();
             snakehead::str bad = "nope";
             // L48: print(bytes("caf\xe9", bad))
             snakehead::bytes tmp_4 = snakehead::encode_named("café", bad, "strict");
+            snakehead::shadow::root<9>(snk_roots_, tmp_4);
             SNK_CHECK(48);
+            snakehead::shadow::safe_point();
             snakehead::print(tmp_4);
+            snakehead::shadow::root<9>(snk_roots_, tmp_4);
+            snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::LookupError>([&](snakehead::LookupError* e) {
             snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)));
+            snakehead::shadow::safe_point();
         }));
     SNK_PASS
     snakehead::str errs = "strict";
+    snakehead::shadow::root<10>(snk_roots_, errs);
     // L52: print("caf\xe9".encode("utf-8", errs), b"caf\xe9".decode("latin-1", errs))
     snakehead::bytes tmp_5 = snakehead::encode_named("café", "utf-8", errs);
+    snakehead::shadow::root<11>(snk_roots_, tmp_5);
+    snakehead::shadow::root<10>(snk_roots_, errs);
     SNK_CHECK(52);
+    snakehead::shadow::safe_point();
     snakehead::str tmp_6 = snakehead::bytes(std::string_view("caf\351",
                                                              4)).decode_named("latin-1", errs);
+    snakehead::shadow::root<12>(snk_roots_, tmp_6);
+    snakehead::shadow::root<10>(snk_roots_, errs);
     SNK_CHECK(52);
+    snakehead::shadow::safe_point();
     snakehead::print(tmp_5, tmp_6);
+    snakehead::shadow::root<11>(snk_roots_, tmp_5);
+    snakehead::shadow::root<12>(snk_roots_, tmp_6);
+    snakehead::shadow::safe_point();
 }
 
 }  // namespace snk::bytes_codec_names

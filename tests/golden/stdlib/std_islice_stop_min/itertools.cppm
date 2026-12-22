@@ -138,6 +138,9 @@ template <class T> bool _islice<T>::snk_h_step(T& out)
 {
     const int snk_h_resume = state;
     state = snakehead::running_state;
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, out);
     switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
@@ -181,7 +184,7 @@ template <class T> bool _islice<T>::snk_h_step(T& out)
                 at = stop;
             }
             // L355: yield found[0]
-            out = found[0];
+            snakehead::shadow::root<1>(snk_roots_, out = found[0]);
             state = 1;
             return true;
         case 1:;
@@ -205,6 +208,7 @@ template <class T> SNK_ALWAYS_INLINE bool _islice<T>::snk_h_next(T& out)
 // The next value into `out`, or false when the generator is finished.
 template <class T> bool _islice<T>::next(T& out)
 {
+    snakehead::Unrooted unrooted_;
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
@@ -256,7 +260,13 @@ template <class T> snakehead::Iterator<T>* islice(snakehead::Iterator<T>* iterab
                                                   std::monostate>> args)
 {
     SNK_LIB_FRAME(snakehead::Iterator<T>*);
+    SNK_ROOTS(snakehead::ctx(), decltype(iterable), decltype(args), std::variant<snakehead::Int,
+              std::monostate>, std::variant<snakehead::Int, std::monostate>,
+              std::variant<snakehead::Int, std::monostate>, snakehead::Int, snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, iterable);
+    snakehead::shadow::root<1>(snk_roots_, args);
     std::int64_t count = snakehead::len(args).value();
+    snakehead::shadow::root<1>(snk_roots_, args);
     if (count < 1) {
         // L315: raise TypeError(f"islice expected at least 2 arguments, got {count + 1}")
         SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::format("islice expected at least 2 arguments, got ", count + 1))),
@@ -268,20 +278,33 @@ template <class T> snakehead::Iterator<T>* islice(snakehead::Iterator<T>* iterab
                   317);
     }
     std::variant<snakehead::Int, std::monostate> start = count == 1 ? std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>} : args[0];
+    snakehead::shadow::root<2>(snk_roots_, start);
     std::variant<snakehead::Int, std::monostate> stop = count == 1 ? args[0] : args[1];
+    snakehead::shadow::root<3>(snk_roots_, stop);
     std::variant<snakehead::Int, std::monostate> step = count < 3 ? std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>} : args[2];
+    snakehead::shadow::root<4>(snk_roots_, step);
     if (stop.index() != 1 && *std::get_if<0>(&stop) < 0) {
+        snakehead::shadow::root<3>(snk_roots_, stop);
         if (*std::get_if<0>(&stop) == -1) {
+            snakehead::shadow::root<3>(snk_roots_, stop);
             // L324: raise ValueError("Stop argument for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
             SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("Stop argument for islice() must be None or an integer: 0 <= x <= sys.maxsize."))),
                       324);
+        } else {
+            snakehead::shadow::root<3>(snk_roots_, stop);
         }
         // L325: raise ValueError("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize."))),
                   325);
+    } else {
+        snakehead::shadow::root<3>(snk_roots_, stop);
     }
     snakehead::Int first = start.index() == 1 ? snakehead::Int(0) : *std::get_if<0>(&start);
+    snakehead::shadow::root<5>(snk_roots_, first);
+    snakehead::shadow::root<2>(snk_roots_, start);
     snakehead::Int by = step.index() == 1 ? snakehead::Int(1) : *std::get_if<0>(&step);
+    snakehead::shadow::root<6>(snk_roots_, by);
+    snakehead::shadow::root<4>(snk_roots_, step);
     if (first < 0) {
         // L329: raise ValueError("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize."))),
@@ -321,12 +344,17 @@ template <class T> snakehead::list<T> _take(snakehead::Iterator<T>* it)
 {
     SNK_LIB_FRAME(snakehead::list<T>);
     T x;
+    SNK_ROOTS(snakehead::ctx(), T, snakehead::Iterator<T>*);
+    snakehead::shadow::root<0>(snk_roots_, x);
     // L365: for x in it:
     //           return [x]
     snakehead::Iterator<T>* generator_1 = it;
+    snakehead::shadow::root<1>(snk_roots_, generator_1);
     while (generator_1->next(x)) {
+        snakehead::shadow::root<0>(snk_roots_, x);
         return snakehead::list<T>{x};
     }
+    snakehead::shadow::root<0>(snk_roots_, x);
     SNK_CHECK(365);
     return snakehead::list<T>();
 }

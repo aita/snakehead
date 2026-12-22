@@ -121,25 +121,46 @@ void show(Rect* o, snakehead::str n)
     static constexpr snakehead::Function fn_{"show", "reflect_properties.py", 42};
     SNK_FRAME(void);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(o), decltype(n), snakehead::Any, snakehead::Any,
+              snakehead::Any);
+    snakehead::shadow::root<0>(snk_roots_, o);
+    snakehead::shadow::root<1>(snk_roots_, n);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             snakehead::Any v = snakehead::reflect::getattr(o, n);
+            snakehead::shadow::root<2>(snk_roots_, v);
+            snakehead::shadow::root<0>(snk_roots_, o);
+            snakehead::shadow::root<1>(snk_roots_, n);
             SNK_CHECK(44);
+            snakehead::shadow::safe_point();
             if (snakehead::any_is_float(v)) {
+                snakehead::shadow::root<2>(snk_roots_, v);
                 // L46: print(n, "=", v)
                 double tmp_1 = snakehead::unbox_float(v, nullptr);
+                snakehead::shadow::root<2>(snk_roots_, v);
                 SNK_CHECK(46);
+                snakehead::shadow::safe_point();
                 snakehead::print(n, "=", tmp_1);
+                snakehead::shadow::root<1>(snk_roots_, n);
+                snakehead::shadow::safe_point();
             } else {
+                snakehead::shadow::root<2>(snk_roots_, v);
                 snakehead::print(n, "is something");
+                snakehead::shadow::root<1>(snk_roots_, n);
+                snakehead::shadow::safe_point();
             }
+            snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::AttributeError>([&](snakehead::AttributeError* e) {
             snakehead::print(n, "AttributeError", snakehead::exception_str(e));
+            snakehead::shadow::root<1>(snk_roots_, n);
+            snakehead::shadow::safe_point();
         }),
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
             snakehead::print(n, "ValueError", snakehead::exception_str(e));
+            snakehead::shadow::root<1>(snk_roots_, n);
+            snakehead::shadow::safe_point();
         }));
     SNK_PASS
     snakehead::try_(
@@ -147,23 +168,42 @@ void show(Rect* o, snakehead::str n)
             SNK_FRAME(void);
             // L54: print("has", n, hasattr(o, n))
             bool tmp_2 = snakehead::reflect::hasattr(o, n);
+            snakehead::shadow::root<0>(snk_roots_, o);
+            snakehead::shadow::root<1>(snk_roots_, n);
             SNK_CHECK(54);
+            snakehead::shadow::safe_point();
             snakehead::print("has", n, tmp_2);
+            snakehead::shadow::root<1>(snk_roots_, n);
+            snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
             snakehead::print("has", n, "ValueError", snakehead::exception_str(e));
+            snakehead::shadow::root<1>(snk_roots_, n);
+            snakehead::shadow::safe_point();
         }));
     SNK_PASS
     snakehead::Any d = snakehead::box(snakehead::str("dflt"));
+    snakehead::shadow::root<3>(snk_roots_, d);
+    snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             snakehead::Any w = snakehead::reflect::getattr_or(o, n, d);
+            snakehead::shadow::root<4>(snk_roots_, w);
+            snakehead::shadow::root<0>(snk_roots_, o);
+            snakehead::shadow::root<1>(snk_roots_, n);
+            snakehead::shadow::root<3>(snk_roots_, d);
             SNK_CHECK(59);
+            snakehead::shadow::safe_point();
             snakehead::print("or", n, snakehead::any_is_str(w));
+            snakehead::shadow::root<1>(snk_roots_, n);
+            snakehead::shadow::root<4>(snk_roots_, w);
+            snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
             snakehead::print("or", n, "ValueError", snakehead::exception_str(e));
+            snakehead::shadow::root<1>(snk_roots_, n);
+            snakehead::shadow::safe_point();
         }));
     SNK_PASS
 }
@@ -174,14 +214,21 @@ void write(Rect* o, snakehead::str n)
     static constexpr snakehead::Function fn_{"write", "reflect_properties.py", 71};
     SNK_FRAME(void);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(o), decltype(n));
+    snakehead::shadow::root<0>(snk_roots_, o);
+    snakehead::shadow::root<1>(snk_roots_, n);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             snakehead::reflect::setattr(o, n, snakehead::box(3.0));
+            snakehead::shadow::root<1>(snk_roots_, n);
+            snakehead::shadow::root<0>(snk_roots_, o);
             SNK_CHECK(73);
+            snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::AttributeError>([&](snakehead::AttributeError* e) {
             snakehead::print(snakehead::exception_str(e));
+            snakehead::shadow::safe_point();
         }));
     SNK_PASS
 }
@@ -195,36 +242,61 @@ void snk_h_top()
     // L65: for o in [Rect(2.0, 3.0), Square(4.0)]:
     //          for n in ["area", "broken", "bad", "w"]:
     //              show(o, n)
-    Rect* rect_1 = snakehead::init(snakehead::make<Rect>(), 2.0, 3.0);
+    Rect* rect_1 = snakehead::init_rooted(snakehead::make<Rect>(), 2.0, 3.0);
+    SNK_ROOTS(depth_.context(), Rect*, Square*, snakehead::shadow::ErasedWide, Rect*,
+              snakehead::shadow::ErasedWide, snakehead::str, snakehead::list<snakehead::str>,
+              snakehead::list<snakehead::reflect::FieldInfo*>, snakehead::reflect::FieldInfo*,
+              snakehead::dict<snakehead::str, snakehead::Any>, snakehead::shadow::ErasedWide,
+              std::pair<snakehead::str, snakehead::Any>, std::pair<snakehead::str, snakehead::Any>);
+    snakehead::shadow::root<0>(snk_roots_, rect_1);
+    snakehead::shadow::safe_point();
     Square* square_1 = snakehead::init(snakehead::make<Square>(), 4.0);
+    snakehead::shadow::root<1>(snk_roots_, square_1);
     SNK_CHECK(65);
-    for (Rect* o_item_1 : snakehead::list<Rect*>{rect_1, square_1}) {
-        ::snk::reflect_properties::o = o_item_1;
-        SNK_SAFEPOINT(65);
-        ::snk::reflect_properties::snk_h_set_o = true;
-        for (snakehead::str n_item_1 : snakehead::list<snakehead::str>{"area", "broken", "bad",
-                                                                       "w"}) {
-            ::snk::reflect_properties::n = n_item_1;
-            SNK_SAFEPOINT(66);
-            ::snk::reflect_properties::snk_h_set_n = true;
-            ::snk::reflect_properties::show(::snk::reflect_properties::o,
-                                            ::snk::reflect_properties::n);
-            SNK_CHECK(67);
+    snakehead::shadow::safe_point();
+    {
+        auto&& snk_held_1 = snakehead::list<Rect*>{rect_1, square_1};
+        snakehead::shadow::root<2>(snk_roots_, snk_held_1);
+        for (Rect* o_item_1 : snk_held_1) {
+            snakehead::shadow::root<3>(snk_roots_, o_item_1);
+            snakehead::shadow::safe_point();
+            ::snk::reflect_properties::o = o_item_1;
+            SNK_SAFEPOINT(65);
+            ::snk::reflect_properties::snk_h_set_o = true;
+            {
+                auto&& snk_held_2 = snakehead::list<snakehead::str>{"area", "broken", "bad", "w"};
+                snakehead::shadow::root<4>(snk_roots_, snk_held_2);
+                for (snakehead::str n_item_1 : snk_held_2) {
+                    snakehead::shadow::root<5>(snk_roots_, n_item_1);
+                    snakehead::shadow::safe_point();
+                    ::snk::reflect_properties::n = n_item_1;
+                    SNK_SAFEPOINT(66);
+                    ::snk::reflect_properties::snk_h_set_n = true;
+                    ::snk::reflect_properties::show(::snk::reflect_properties::o,
+                                                    ::snk::reflect_properties::n);
+                    SNK_CHECK(67);
+                }
+            }
         }
     }
-    ::snk::reflect_properties::r = snakehead::stored_global<Rect*>(snakehead::init(snakehead::make<Rect>(),
-                                                                                   1.0, 1.0));
+    ::snk::reflect_properties::r = snakehead::stored_global<Rect*>(snakehead::init_rooted(snakehead::make<Rect>(),
+                                                                                          1.0,
+                                                                                          1.0));
+    snakehead::shadow::safe_point();
     ::snk::reflect_properties::write(::snk::reflect_properties::r, "area");
     SNK_CHECK(78);
+    snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             snakehead::reflect::set(::snk::reflect_properties::r, "area", snakehead::box(3.0));
             SNK_CHECK(80);
+            snakehead::shadow::safe_point();
         },
         snakehead::except_as<snakehead::Exception, snakehead::AttributeError, snakehead::TypeError>([&](snakehead::Exception* e) {
             snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)),
                              snakehead::exception_str(e));
+            snakehead::shadow::safe_point();
         }));
     SNK_PASS
     snakehead::try_(
@@ -233,35 +305,54 @@ void snk_h_top()
             snakehead::reflect::get<double, double>(::snk::reflect_properties::r, "area",
                                                     &snakehead::float_type);
             SNK_CHECK(84);
+            snakehead::shadow::safe_point();
         },
         snakehead::except_as<snakehead::Exception, snakehead::AttributeError, snakehead::TypeError>([&](snakehead::Exception* e) {
             snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)),
                              snakehead::exception_str(e));
+            snakehead::shadow::safe_point();
         }));
     SNK_PASS
     // L87: print([f.name for f in reflect.fields(r)])
     snakehead::list<snakehead::str> snk_h_comp_87_6;
+    snakehead::shadow::root<6>(snk_roots_, snk_h_comp_87_6);
     // L87: [f.name for f in reflect.fields(r)])
     snakehead::list<snakehead::reflect::FieldInfo*> tmp_1 = snakehead::reflect::fields(::snk::reflect_properties::r);
+    snakehead::shadow::root<7>(snk_roots_, tmp_1);
     SNK_CHECK(87);
+    snakehead::shadow::safe_point();
     for (snakehead::reflect::FieldInfo* snk_h_v_f_87_6 : tmp_1) {
+        snakehead::shadow::root<8>(snk_roots_, snk_h_v_f_87_6);
+        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(87);
         snk_h_comp_87_6.append(snk_h_v_f_87_6->name);
     }
     snakehead::print(snk_h_comp_87_6);
+    snakehead::shadow::root<6>(snk_roots_, snk_h_comp_87_6);
+    snakehead::shadow::safe_point();
     // L88: for k, v in vars(r).items():
     //          print(k)
     snakehead::dict<snakehead::str, snakehead::Any> tmp_2 = snakehead::reflect::vars(::snk::reflect_properties::r);
+    snakehead::shadow::root<9>(snk_roots_, tmp_2);
     SNK_CHECK(88);
-    for (std::pair<snakehead::str, snakehead::Any> snk_h_item88_4 : tmp_2.items()) {
-        SNK_SAFEPOINT(88);
-        // L88: for k, v in vars(r).items():
-        std::pair<snakehead::str, snakehead::Any> values_1 = snk_h_item88_4;
-        ::snk::reflect_properties::k = snakehead::stored_global<snakehead::str>(values_1.first);
-        ::snk::reflect_properties::v = snakehead::stored_global<snakehead::Any>(values_1.second);
-        ::snk::reflect_properties::snk_h_set_k = true;
-        ::snk::reflect_properties::snk_h_set_v = true;
-        snakehead::print(::snk::reflect_properties::k);
+    snakehead::shadow::safe_point();
+    {
+        auto&& snk_held_3 = tmp_2.items();
+        snakehead::shadow::root<10>(snk_roots_, snk_held_3);
+        snakehead::shadow::safe_point();
+        for (std::pair<snakehead::str, snakehead::Any> snk_h_item88_4 : snk_held_3) {
+            snakehead::shadow::root<11>(snk_roots_, snk_h_item88_4);
+            snakehead::shadow::safe_point();
+            SNK_SAFEPOINT(88);
+            // L88: for k, v in vars(r).items():
+            std::pair<snakehead::str, snakehead::Any> values_1 = snk_h_item88_4;
+            snakehead::shadow::root<12>(snk_roots_, values_1);
+            ::snk::reflect_properties::k = snakehead::stored_global<snakehead::str>(values_1.first);
+            ::snk::reflect_properties::v = snakehead::stored_global<snakehead::Any>(values_1.second);
+            ::snk::reflect_properties::snk_h_set_k = true;
+            ::snk::reflect_properties::snk_h_set_v = true;
+            snakehead::print(::snk::reflect_properties::k);
+        }
     }
 }
 

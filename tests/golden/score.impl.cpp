@@ -33,6 +33,7 @@ void Board::reset()
     SNK_ENTER();
     ::snk::score::SCORE = 0;
     ::snk::score::HISTORY = snakehead::stored_global<snakehead::list<snakehead::Int>>(snakehead::list<snakehead::Int>{0});
+    snakehead::shadow::safe_point();
 }
 
 ticker::ticker(snakehead::Int n) : n(n) {}
@@ -43,14 +44,20 @@ bool ticker::snk_h_step(snakehead::Int& out)
     [[maybe_unused]] static constexpr snakehead::Function fn_{"ticker", "score.py", 21};
     const int snk_h_resume = state;
     state = snakehead::running_state;
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, out);
     switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
         _from_1 = snakehead::Int(0);
+        snakehead::shadow::safe_point();
         _to_1 = n;
         _range_1 = snakehead::RangeLoop<true>(_from_1, _to_1, 1);
+        snakehead::shadow::safe_point();
         for (; _range_1.next(_); ) {
+            snakehead::shadow::safe_point();
             if (!SNK_POLL()) {
                 state = -1;
                 return snakehead::raised_out(this);
@@ -58,7 +65,7 @@ bool ticker::snk_h_step(snakehead::Int& out)
             ::snk::score::TICKS += 1;
             ::snk::score::TICKS = snakehead::stored_global<snakehead::Int>(::snk::score::TICKS);
             // L25: yield TICKS
-            out = ::snk::score::TICKS;
+            snakehead::shadow::root<1>(snk_roots_, out = ::snk::score::TICKS);
             state = 1;
             return true;
         case 1:;
@@ -68,6 +75,7 @@ bool ticker::snk_h_step(snakehead::Int& out)
                 return snakehead::raised_out(this);
             }
         }
+        snakehead::shadow::safe_point();
     }
     state = -1;
     return false;
@@ -89,6 +97,7 @@ SNK_ALWAYS_INLINE bool ticker::snk_h_next(snakehead::Int& out)
 // The next value into `out`, or false when the generator is finished.
 bool ticker::next(snakehead::Int& out)
 {
+    snakehead::Unrooted unrooted_;
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
@@ -120,7 +129,9 @@ void add(snakehead::Int n)
     SNK_ENTER();
     ::snk::score::SCORE += n;
     ::snk::score::SCORE = snakehead::stored_global<snakehead::Int>(::snk::score::SCORE);
+    snakehead::shadow::safe_point();
     ::snk::score::HISTORY.append(::snk::score::SCORE);
+    snakehead::shadow::safe_point();
 }
 
 // L16: def rename(s: str) -> None:
@@ -139,6 +150,7 @@ void bump_closure_0::operator()()
     SNK_ENTER();
     ::snk::score::TICKS += 10;
     ::snk::score::TICKS = snakehead::stored_global<snakehead::Int>(::snk::score::TICKS);
+    snakehead::shadow::safe_point();
 }
 
 void bump_closure_0::trace_fields(snakehead::Tracer&) const {}
@@ -150,8 +162,11 @@ snakehead::Int counter()
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::fn<void()> bump = bump_closure_0{};
+    SNK_ROOTS(depth_.context(), snakehead::fn<void()>);
+    snakehead::shadow::root<0>(snk_roots_, bump);
     bump();
     SNK_CHECK(33);
+    snakehead::shadow::safe_point();
     return ::snk::score::TICKS;
 }
 
@@ -163,7 +178,9 @@ void snk_h_top()
     SNK_ENTER();
     ::snk::score::SCORE = 0;
     ::snk::score::HISTORY = snakehead::stored_global<snakehead::list<snakehead::Int>>(snakehead::list<snakehead::Int>());
+    snakehead::shadow::safe_point();
     ::snk::score::NAME = snakehead::stored_global<snakehead::str>("none");
+    snakehead::shadow::safe_point();
     ::snk::score::TICKS = 0;
 }
 

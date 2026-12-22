@@ -26,12 +26,22 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::str text = snakehead::third_party_notices();
+    SNK_ROOTS(depth_.context(), snakehead::str, snakehead::list<snakehead::str>);
+    snakehead::shadow::root<0>(snk_roots_, text);
+    snakehead::shadow::safe_point();
     snakehead::list<snakehead::str> lines = text.split("\n");
+    snakehead::shadow::root<1>(snk_roots_, lines);
     SNK_CHECK(13);
+    snakehead::shadow::safe_point();
     snakehead::print(lines[0]);
+    snakehead::shadow::safe_point();
     snakehead::print(text.contains("Copyright (c) 2001 Python Software Foundation; All Rights Reserved."));
+    snakehead::shadow::safe_point();
     snakehead::print(text.contains("UNICODE LICENSE V3"));
+    snakehead::shadow::safe_point();
     snakehead::print(snakehead::len(text) > 1000);
+    snakehead::shadow::root<0>(snk_roots_, text);
+    snakehead::shadow::safe_point();
 }
 
 }  // namespace snk::notices

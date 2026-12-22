@@ -78,20 +78,36 @@ void snk_h_top()
     SNK_ENTER();
     // L17: c = C(5)
     C* c_1 = snakehead::init(snakehead::make<C>(), 5);
+    SNK_ROOTS(depth_.context(), C*, D*, snakehead::Int, snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, c_1);
     SNK_CHECK(17);
+    snakehead::shadow::safe_point();
     ::snk::inherited_field_top::c = snakehead::stored_global<C*>(c_1);
+    snakehead::shadow::root<0>(snk_roots_, c_1);
     SNK_CHECK(17);
+    snakehead::shadow::safe_point();
     snakehead::print(::snk::inherited_field_top::c->n);
+    snakehead::shadow::safe_point();
     // L19: d = D(7)
     D* d_1 = snakehead::init(snakehead::make<D>(), 7);
+    snakehead::shadow::root<1>(snk_roots_, d_1);
     SNK_CHECK(19);
+    snakehead::shadow::safe_point();
     ::snk::inherited_field_top::d = snakehead::stored_global<D*>(d_1);
+    snakehead::shadow::root<1>(snk_roots_, d_1);
     SNK_CHECK(19);
+    snakehead::shadow::safe_point();
     // L20: print(d.n, d.label())
     snakehead::Int snk_u = ::snk::inherited_field_top::d->n;
+    snakehead::shadow::root<2>(snk_roots_, snk_u);
     snakehead::str label_1 = ::snk::inherited_field_top::d->label();
+    snakehead::shadow::root<3>(snk_roots_, label_1);
     SNK_CHECK(20);
+    snakehead::shadow::safe_point();
     snakehead::print(snk_u, label_1);
+    snakehead::shadow::root<3>(snk_roots_, label_1);
+    snakehead::shadow::root<2>(snk_roots_, snk_u);
+    snakehead::shadow::safe_point();
 }
 
 // The module's initialisation (inherited_field_top.py's top): it runs once, at the first import of the module (again after one that raised).

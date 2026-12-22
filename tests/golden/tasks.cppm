@@ -674,33 +674,43 @@ template <class T> bool twice<T>::snk_h_step(snakehead::Awaitable*& out)
     [[maybe_unused]] static constexpr snakehead::Function fn_{"twice", "tasks.py", 187};
     const int snk_h_resume = state;
     state = snakehead::running_state;
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, out);
     switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
         // L189: await sleep(1)
         sleep_1 = snakehead::host_call_allocating(mockcore::sleep, 1);
+        snakehead::shadow::safe_point();
         if (snakehead::raised()) {
             snakehead::tb_here(&fn_, 189);
+            snakehead::shadow::safe_point();
             state = -1;
             return snakehead::raised_out(this);
         }
+        snakehead::shadow::safe_point();
         awaiting_1 = sleep_1;
         if (!awaiting_1->ready()) {
-            out = awaiting_1;
+            snakehead::shadow::root<1>(snk_roots_, out = awaiting_1);
             state = 1;
             return true;
         }
+        snakehead::shadow::safe_point();
     case 1:;
         if (snakehead::raised()) {
             snakehead::tb_here(&fn_, 189);
+            snakehead::shadow::safe_point();
             state = -1;
             return snakehead::raised_out(this);
         }
+        snakehead::shadow::safe_point();
         if (snakehead::await_failed(awaiting_1)) {
             state = -1;
             return snakehead::raised_out(this);
         }
+        snakehead::shadow::safe_point();
         // L190: return [x, x]
         returned = snakehead::list<T>{x, x};
         state = -1;
@@ -726,6 +736,7 @@ template <class T> SNK_ALWAYS_INLINE bool twice<T>::snk_h_next(snakehead::Awaita
 // The next value into `out`, or false when the generator is finished.
 template <class T> bool twice<T>::next(snakehead::Awaitable*& out)
 {
+    snakehead::Unrooted unrooted_;
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
@@ -850,12 +861,16 @@ template <class U> bool tagged<snakehead::Int, U>::snk_h_step(snakehead::Awaitab
     [[maybe_unused]] static constexpr snakehead::Function fn_{"tagged", "tasks.py", 199};
     const int snk_h_resume = state;
     state = snakehead::running_state;
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, out);
     switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
         // L201: return x * 2 + len([tag, tag])
         returned = snakehead::own::add<1>(x_1 * 2, snakehead::len(snakehead::list<U>{tag, tag}));
+        snakehead::shadow::safe_point();
         state = -1;
         return false;
     }
@@ -879,6 +894,7 @@ template <class U> SNK_ALWAYS_INLINE bool tagged<snakehead::Int, U>::snk_h_next(
 // The next value into `out`, or false when the generator is finished.
 template <class U> bool tagged<snakehead::Int, U>::next(snakehead::Awaitable*& out)
 {
+    snakehead::Unrooted unrooted_;
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
@@ -944,12 +960,16 @@ template <class U> bool tagged<double, U>::snk_h_step(snakehead::Awaitable*& out
     [[maybe_unused]] static constexpr snakehead::Function fn_{"tagged", "tasks.py", 199};
     const int snk_h_resume = state;
     state = snakehead::running_state;
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, out);
     switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
         // L201: return x * 2 + len([tag, tag])
         returned = x_2 * 2.0 + snakehead::to_float(snakehead::len(snakehead::list<U>{tag, tag}));
+        snakehead::shadow::safe_point();
         state = -1;
         return false;
     }
@@ -973,6 +993,7 @@ template <class U> SNK_ALWAYS_INLINE bool tagged<double, U>::snk_h_next(snakehea
 // The next value into `out`, or false when the generator is finished.
 template <class U> bool tagged<double, U>::next(snakehead::Awaitable*& out)
 {
+    snakehead::Unrooted unrooted_;
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);

@@ -53,17 +53,40 @@ void Part::init_(snakehead::str name, snakehead::Int size, snakehead::list<Part*
     static constexpr snakehead::Function fn_{"__init__", "init_raises_midway.py", 16};
     SNK_FRAME(void);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(name), decltype(size), decltype(seen),
+              snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, name);
+    snakehead::shadow::root<2>(snk_roots_, size);
+    snakehead::shadow::root<3>(snk_roots_, seen);
     this->name = snakehead::stored<snakehead::str>(this, name);
+    snakehead::shadow::root<1>(snk_roots_, name);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::safe_point();
     this->size = 0;
     parts = snakehead::stored<snakehead::list<snakehead::Int>>(this,
                                                                snakehead::list<snakehead::Int>());
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::safe_point();
     seen.append(this);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::safe_point();
     parts.append(size);
+    snakehead::shadow::root<2>(snk_roots_, size);
+    snakehead::shadow::safe_point();
     // L22: self.size = self.check(size)
     snakehead::Int check_1 = check(size);
+    snakehead::shadow::root<4>(snk_roots_, check_1);
+    snakehead::shadow::root<2>(snk_roots_, size);
     SNK_CHECK(22);
+    snakehead::shadow::safe_point();
     this->size = snakehead::stored<snakehead::Int>(this, check_1);
+    snakehead::shadow::root<4>(snk_roots_, check_1);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::safe_point();
     this->name = snakehead::stored<snakehead::str>(this, name + "!");
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::safe_point();
 }
 
 // L25: def check(self, size: int) -> int:
@@ -104,6 +127,7 @@ void Strict::init_(snakehead::str name, snakehead::Int size, snakehead::list<Par
     limit = 10;
     Part::init_(name, size, seen);
     SNK_CHECK(34);
+    snakehead::shadow::safe_point();
     limit = 20;
 }
 
@@ -113,10 +137,14 @@ snakehead::Int Strict::check(snakehead::Int size)
     static constexpr snakehead::Function fn_{"check", "init_raises_midway.py", 37};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(size), Refused*);
+    snakehead::shadow::root<0>(snk_roots_, size);
     if (size > limit) {
         // L39: raise Refused("too big " + self.name)
         Refused* refused_1 = snakehead::init(snakehead::make<Refused>(), "too big " + name);
+        snakehead::shadow::root<1>(snk_roots_, refused_1);
         SNK_CHECK(39);
+        snakehead::shadow::safe_point();
         SNK_RAISE(refused_1, 39);
     }
     return size * 2;
@@ -142,15 +170,30 @@ Part* build(snakehead::str name, snakehead::Int size, snakehead::list<Part*> see
     static constexpr snakehead::Function fn_{"build", "init_raises_midway.py", 43};
     SNK_FRAME(Part*);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(name), decltype(size), decltype(seen), Strict*, Part*);
+    snakehead::shadow::root<0>(snk_roots_, name);
+    snakehead::shadow::root<1>(snk_roots_, size);
+    snakehead::shadow::root<2>(snk_roots_, seen);
     if (name.startswith("s")) {
         // L45: return Strict(name, size, seen)
-        Strict* strict_1 = snakehead::init(snakehead::make<Strict>(), name, size, seen);
+        Strict* strict_1 = snakehead::init_rooted(snakehead::make<Strict>(), name, size, seen);
+        snakehead::shadow::root<3>(snk_roots_, strict_1);
+        snakehead::shadow::root<0>(snk_roots_, name);
+        snakehead::shadow::root<1>(snk_roots_, size);
+        snakehead::shadow::root<2>(snk_roots_, seen);
         SNK_CHECK(45);
+        snakehead::shadow::safe_point();
         return strict_1;
     }
+    snakehead::shadow::safe_point();
     // L46: return Part(name, size, seen)
-    Part* part_1 = snakehead::init(snakehead::make<Part>(), name, size, seen);
+    Part* part_1 = snakehead::init_rooted(snakehead::make<Part>(), name, size, seen);
+    snakehead::shadow::root<4>(snk_roots_, part_1);
+    snakehead::shadow::root<0>(snk_roots_, name);
+    snakehead::shadow::root<1>(snk_roots_, size);
+    snakehead::shadow::root<2>(snk_roots_, seen);
     SNK_CHECK(46);
+    snakehead::shadow::safe_point();
     return part_1;
 }
 
@@ -161,55 +204,94 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::list<Part*> seen;
+    SNK_ROOTS(depth_.context(), snakehead::list<Part*>, Part*, snakehead::shadow::ErasedWide, Part*,
+              snakehead::list<Strict*>, Part*, snakehead::list<Strict*>,
+              snakehead::list<snakehead::Int>, Strict*, snakehead::Int,
+              snakehead::list<snakehead::Int>, Part*, snakehead::Int,
+              snakehead::list<snakehead::Int>, Part*, snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, seen);
     Part* p;
-    for (auto [name, size] : snakehead::list<std::pair<snakehead::str,
-         snakehead::Int>>{std::pair<snakehead::str, snakehead::Int>{"a", 1}, std::pair<snakehead::str, snakehead::Int>{"b", -1}, std::pair<snakehead::str, snakehead::Int>{"s1", 3}, std::pair<snakehead::str, snakehead::Int>{"s2", 30}, std::pair<snakehead::str, snakehead::Int>{"c", 2}}) {
-        SNK_SAFEPOINT(51);
-        snakehead::try_(
-            [&] {
-                SNK_FRAME(void);
-                // L53: p = build(name, size, seen)
-                Part* build_1 = ::snk::init_raises_midway::build(name, size, seen);
-                SNK_CHECK(53);
-                p = build_1;
-                snakehead::print("made", p->name, p->size, p->parts);
-            },
-            snakehead::except<Refused>([&](Refused* e) {
-                snakehead::print("refused", e->why);
-            }));
-        SNK_PASS
+    {
+        auto&& snk_held_1 = snakehead::list<std::pair<snakehead::str, snakehead::Int>>{std::pair<snakehead::str,
+                                                                                       snakehead::Int>{"a", 1},
+                                                                                       std::pair<snakehead::str,
+                                                                                       snakehead::Int>{"b", -1},
+                                                                                       std::pair<snakehead::str,
+                                                                                       snakehead::Int>{"s1", 3},
+                                                                                       std::pair<snakehead::str,
+                                                                                       snakehead::Int>{"s2", 30},
+                                                                                       std::pair<snakehead::str,
+                                                                                       snakehead::Int>{"c", 2}};
+        snakehead::shadow::root<2>(snk_roots_, snk_held_1);
+        for (auto [name, size] : snk_held_1) {
+            snakehead::shadow::safe_point();
+            SNK_SAFEPOINT(51);
+            snakehead::try_(
+                [&] {
+                    SNK_FRAME(void);
+                    // L53: p = build(name, size, seen)
+                    Part* build_1 = ::snk::init_raises_midway::build(name, size, seen);
+                    snakehead::shadow::root<0>(snk_roots_, seen);
+                    SNK_CHECK(53);
+                    snakehead::shadow::root<1>(snk_roots_, p = build_1);
+                    snakehead::print("made", p->name, p->size, p->parts);
+                },
+                snakehead::except<Refused>([&](Refused* e) {
+                    snakehead::print("refused", e->why);
+                }));
+            SNK_PASS
+        }
     }
     for (Part* p_item_1 : seen) {
-        p = p_item_1;
+        snakehead::shadow::root<3>(snk_roots_, p_item_1);
+        snakehead::shadow::safe_point();
+        snakehead::shadow::root<1>(snk_roots_, p = p_item_1);
         SNK_SAFEPOINT(57);
         snakehead::print(p->name, p->size, p->parts);
     }
     snakehead::list<Strict*> snk_h_comp_59_13;
+    snakehead::shadow::root<4>(snk_roots_, snk_h_comp_59_13);
     for (Part* snk_h_v_p_59_13 : seen) {
+        snakehead::shadow::root<5>(snk_roots_, snk_h_v_p_59_13);
+        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(59);
         if (snakehead::is<Strict>(snk_h_v_p_59_13)) {
+            snakehead::shadow::root<5>(snk_roots_, snk_h_v_p_59_13);
             snk_h_comp_59_13.append(static_cast<Strict*>(snk_h_v_p_59_13));
+            snakehead::shadow::root<5>(snk_roots_, snk_h_v_p_59_13);
+        } else {
+            snakehead::shadow::root<5>(snk_roots_, snk_h_v_p_59_13);
         }
     }
     snakehead::list<Strict*> strict = snk_h_comp_59_13;
+    snakehead::shadow::root<6>(snk_roots_, strict);
     // L60: print([s.limit for s in strict])
     snakehead::list<snakehead::Int> snk_h_comp_60_10;
+    snakehead::shadow::root<7>(snk_roots_, snk_h_comp_60_10);
     for (Strict* snk_h_v_s_60_10 : strict) {
+        snakehead::shadow::root<8>(snk_roots_, snk_h_v_s_60_10);
+        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(60);
         snk_h_comp_60_10.append(snk_h_v_s_60_10->limit);
     }
     snakehead::print(snk_h_comp_60_10);
+    snakehead::shadow::root<7>(snk_roots_, snk_h_comp_60_10);
+    snakehead::shadow::safe_point();
     seen.clear();
+    snakehead::shadow::safe_point();
     std::int64_t refused = 0;
     for (std::int64_t i = 0; i < 20000; ) {
+        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(63);
         const std::int64_t i_end_1 = snakehead::range_block_end(i, 20000, 1);
         for (; i < i_end_1; i++) {
+            snakehead::shadow::safe_point();
             snakehead::try_(
                 [&] {
                     SNK_FRAME(void);
                     ::snk::init_raises_midway::build("s" + snakehead::to_str(snakehead::Int(i)),
                                                      snakehead::mod64(i, 40), seen);
+                    snakehead::shadow::root<0>(snk_roots_, seen);
                     SNK_CHECK(65);
                 },
                 snakehead::quiet(snakehead::except<Refused>([&](Refused*) {
@@ -224,19 +306,38 @@ void main()
     }
     // L70: print(len(seen), refused, sum(p.size for p in seen), sum(len(p.parts) for p in seen))
     snakehead::Int snk_u = snakehead::len(seen);
+    snakehead::shadow::root<9>(snk_roots_, snk_u);
+    snakehead::shadow::root<0>(snk_roots_, seen);
+    snakehead::shadow::safe_point();
     snakehead::list<snakehead::Int> snk_h_comp_70_33;
+    snakehead::shadow::root<10>(snk_roots_, snk_h_comp_70_33);
     for (Part* snk_h_v_p_70_33 : seen) {
+        snakehead::shadow::root<11>(snk_roots_, snk_h_v_p_70_33);
+        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(70);
         snk_h_comp_70_33.append(snk_h_v_p_70_33->size);
     }
     snakehead::Int snk_u_1 = snakehead::list_sum(snk_h_comp_70_33);
+    snakehead::shadow::root<12>(snk_roots_, snk_u_1);
+    snakehead::shadow::root<10>(snk_roots_, snk_h_comp_70_33);
+    snakehead::shadow::safe_point();
     snakehead::list<snakehead::Int> snk_h_comp_70_60;
+    snakehead::shadow::root<13>(snk_roots_, snk_h_comp_70_60);
     for (Part* snk_h_v_p_70_60 : seen) {
+        snakehead::shadow::root<14>(snk_roots_, snk_h_v_p_70_60);
+        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(70);
         snk_h_comp_70_60.append(snakehead::len(snk_h_v_p_70_60->parts));
     }
     snakehead::Int snk_u_2 = snakehead::list_sum(snk_h_comp_70_60);
+    snakehead::shadow::root<15>(snk_roots_, snk_u_2);
+    snakehead::shadow::root<13>(snk_roots_, snk_h_comp_70_60);
+    snakehead::shadow::safe_point();
     snakehead::print(snk_u, refused, snk_u_1, snk_u_2);
+    snakehead::shadow::root<9>(snk_roots_, snk_u);
+    snakehead::shadow::root<12>(snk_roots_, snk_u_1);
+    snakehead::shadow::root<15>(snk_roots_, snk_u_2);
+    snakehead::shadow::safe_point();
 }
 
 }  // namespace snk::init_raises_midway

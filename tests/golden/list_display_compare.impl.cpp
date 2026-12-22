@@ -43,6 +43,8 @@ bool f(snakehead::list<A*> xs, B* b)
     static constexpr snakehead::Function fn_{"f", "list_display_compare.py", 11};
     SNK_FRAME(bool);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(b));
+    snakehead::shadow::root<0>(snk_roots_, b);
     return snakehead::py_eq(xs, snakehead::list<A*>{b});
 }
 
@@ -52,6 +54,8 @@ bool g(snakehead::list<A*> xs, B* b)
     static constexpr snakehead::Function fn_{"g", "list_display_compare.py", 15};
     SNK_FRAME(bool);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(b));
+    snakehead::shadow::root<0>(snk_roots_, b);
     return !snakehead::py_eq(xs, snakehead::list<A*>{b, b});
 }
 
@@ -62,20 +66,26 @@ void snk_h_top()
     SNK_FRAME(void);
     SNK_ENTER();
     ::snk::list_display_compare::b = snakehead::stored_global<B*>(snakehead::make<B>());
+    snakehead::shadow::safe_point();
     // L20: print(f([b], b), f([A()], b), g([b], b), g([b, b], b))
     bool f_1 = ::snk::list_display_compare::f(snakehead::list<A*>{::snk::list_display_compare::b},
                                               ::snk::list_display_compare::b);
     SNK_CHECK(20);
+    snakehead::shadow::safe_point();
     bool f_2 = ::snk::list_display_compare::f(snakehead::list<A*>{snakehead::make<A>()},
                                               ::snk::list_display_compare::b);
     SNK_CHECK(20);
+    snakehead::shadow::safe_point();
     bool g_1 = ::snk::list_display_compare::g(snakehead::list<A*>{::snk::list_display_compare::b},
                                               ::snk::list_display_compare::b);
     SNK_CHECK(20);
+    snakehead::shadow::safe_point();
     bool g_2 = ::snk::list_display_compare::g(snakehead::list<A*>{::snk::list_display_compare::b, ::snk::list_display_compare::b},
                                               ::snk::list_display_compare::b);
     SNK_CHECK(20);
+    snakehead::shadow::safe_point();
     snakehead::print(f_1, f_2, g_1, g_2);
+    snakehead::shadow::safe_point();
 }
 
 // The module's initialisation (list_display_compare.py's top): it runs once, at the first import of the module (again after one that raised).

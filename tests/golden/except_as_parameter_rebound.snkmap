@@ -3,32 +3,32 @@ file except_as_parameter_rebound.cppm except_as_parameter_rebound.py
 file except_as_parameter_rebound.impl.cpp except_as_parameter_rebound.py
 21 6 def parse(e: str) -> int:
 26 7 n = -1
-27 8 try:
-31 9 n = int(e)
-l 28 34
-36 11 print("bad", str(err))
-l 35 37
-38 8 try:
-39 12 e = "fallback"
-40 13 print("then", e)
-41 14 return n
-f 22 42 6 parse
-45 17 def first(words: list[str]) -> str:
-52 18 w = "none"
-53 19 for x in words:
-55 20 try:
-59 21 return str(int(x))
-l 56 63
-66 23 print("skip", x, str(err))
-l 64 67
-68 20 try:
-71 24 w = "after " + x
-72 25 print("last", w)
-74 26 return "none"
-f 46 75 17 first
-78 29 def main() -> None:
-84 30 print(parse("3"), parse("x"))
-90 31 print(first(["a", "b", "7"]))
-f 79 95 29 main
-98 34 main()
-f 99 105 1 <module>
+30 8 try:
+34 9 n = int(e)
+l 31 40
+42 11 print("bad", str(err))
+l 41 44
+45 8 try:
+47 12 e = "fallback"
+48 13 print("then", e)
+51 14 return n
+f 22 52 6 parse
+55 17 def first(words: list[str]) -> str:
+65 18 w = "none"
+67 19 for x in words:
+71 20 try:
+75 21 return str(int(x))
+l 72 80
+83 23 print("skip", x, str(err))
+l 81 85
+86 20 try:
+89 24 w = "after " + x
+90 25 print("last", w)
+93 26 return "none"
+f 56 94 17 first
+97 29 def main() -> None:
+103 30 print(parse("3"), parse("x"))
+117 31 print(first(["a", "b", "7"]))
+f 98 126 29 main
+129 34 main()
+f 130 137 1 <module>

@@ -24,8 +24,11 @@ void snk_h_top()
     ::snk::module_var_t::t = snakehead::stored_global<snakehead::list<snakehead::Int>>(snakehead::list<snakehead::Int>{1,
                                                                                                                        2,
                                                                                                                        3});
+    snakehead::shadow::safe_point();
     snakehead::print(::snk::module_var_t::t);
+    snakehead::shadow::safe_point();
     snakehead::print(::snk::module_var_t::t[0] + ::snk::module_var_t::t[2]);
+    snakehead::shadow::safe_point();
 }
 
 // The module's initialisation (module_var_t.py's top): it runs once, at the first import of the module (again after one that raised).

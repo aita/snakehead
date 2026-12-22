@@ -295,7 +295,8 @@ a thread and a heap of its own, under CPython's own names, a subset of `concurre
   taking the value, the exception and a fault's kind and message into fields of its own), when it
   is collected untaken, or at once when the submit is an expression statement (lowered as
   `snakehead::drop_job(snakehead::submit_job(...))`). So no collection is needed to free a job's
-  heap: a stand-alone program, which never collects, runs any number of jobs.
+  heap. (A stand-alone program and a job collect at their safe points since Snakehead 0.2,
+  SPEC.md 10.)
   `seal_heap` gives back the heap's empty pages and spares first, so an adopted heap brings only
   pages that hold objects (SPEC.md 5.3 J2: what those cost is open). A program waits for its jobs,
   queued ones too, before it exits, as CPython waits for its threads and `concurrent.futures` for

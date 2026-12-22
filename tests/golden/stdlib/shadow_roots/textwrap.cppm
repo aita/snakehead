@@ -19,6 +19,10 @@
 // this repository). Changes: type annotations; min()/max() without default=, and dedent's margin
 // loop as a while loop; indent's two loops as one; no TypeError for a value other than a str (the
 // checker refuses one).
+module;
+
+#include "snakehead/check.hpp"
+
 export module textwrap;
 
 import snakehead;

@@ -60,6 +60,8 @@ snakehead::str Upper::shout(snakehead::str word)
     static constexpr snakehead::Function fn_{"shout", "addons.py", 17};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(word));
+    snakehead::shadow::root<0>(snk_roots_, word);
     return word.upper();
 }
 

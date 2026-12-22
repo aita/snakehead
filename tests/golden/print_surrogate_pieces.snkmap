@@ -3,8 +3,8 @@ file print_surrogate_pieces.cppm print_surrogate_pieces.py
 file print_surrogate_pieces.impl.cpp print_surrogate_pieces.py
 22 8 def main() -> None:
 28 9 print("x", chr(0xD800), "y" + chr(0xDFFF), file=sys.stderr)
-33 10 print("a", "b", sep="-", end="!\n")
-35 11 print("ab", "c" + chr(0xD800))
-f 23 38 8 main
-41 14 main()
-f 42 48 1 <module>
+40 10 print("a", "b", sep="-", end="!\n")
+43 11 print("ab", "c" + chr(0xD800))
+f 23 49 8 main
+52 14 main()
+f 53 60 1 <module>

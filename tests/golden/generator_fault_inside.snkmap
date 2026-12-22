@@ -27,28 +27,28 @@ c 110 135 21 inner
 c 139 157 21 inner
 164 28 print("inner step", i)
 c 161 165 21 inner
-180 22 try:
-c 169 196 21 inner
-270 35 for v in inner(xs):
-c 264 285 33 middle
-292 39 print("middle finally")
-c 289 293 33 middle
-303 35 for v in inner(xs):
-308 36 with Scope("middle"):
-c 297 340 33 middle
-350 37 yield v * 10
-c 344 362 33 middle
-377 34 try:
-c 366 393 33 middle
-455 42 def main() -> None:
-460 43 try:
-464 44 for m in middle([1, 2]):
-471 45 print("got", m)
-l 467 474
-l 475 477
-478 44 for m in middle([1, 2]):
-l 461 479
-481 47 print("main finally")
-l 480 482
-483 43 try:
-f 456 484 42 main
+183 22 try:
+c 169 210 21 inner
+285 35 for v in inner(xs):
+c 279 300 33 middle
+307 39 print("middle finally")
+c 304 308 33 middle
+318 35 for v in inner(xs):
+323 36 with Scope("middle"):
+c 312 355 33 middle
+365 37 yield v * 10
+c 359 377 33 middle
+395 34 try:
+c 381 422 33 middle
+485 42 def main() -> None:
+491 43 try:
+496 44 for m in middle([1, 2]):
+507 45 print("got", m)
+l 501 513
+l 514 518
+519 44 for m in middle([1, 2]):
+l 492 520
+522 47 print("main finally")
+l 521 524
+525 43 try:
+f 486 526 42 main

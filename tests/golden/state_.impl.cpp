@@ -34,6 +34,7 @@ void snk_h_top()
     SNK_FRAME(void);
     SNK_ENTER();
     ::snk::state_::TRIES = snakehead::stored_global<snakehead::list<snakehead::Int>>(snakehead::list<snakehead::Int>());
+    snakehead::shadow::safe_point();
 }
 
 // The module's initialisation (state.py's top): it runs once, at the first import of the module (again after one that raised).

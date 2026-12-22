@@ -152,20 +152,50 @@ void main()
     static constexpr snakehead::Function fn_{"main", "get_type_hints.py", 52};
     SNK_FRAME(void);
     SNK_ENTER();
-    for (auto [k, v] : snakehead::dict<snakehead::str,
-         const snakehead::Descriptor*>{{"x", &snakehead::float_type}, {"y", &snakehead::float_type}, {"label", snakehead::type_form("str | None")}, {"tags", snakehead::type_form("list[str]")}, {"counts", snakehead::type_form("dict[str, int]")}, {"color", &Color_type_}, {"owner", snakehead::type_form("__main__.Shape | None")}, {"kind", snakehead::type_form("type[__main__.Shape]")}, {"mode", snakehead::type_form("typing.Literal['a', 'b']")}, {"pair", snakehead::type_form("tuple[int, str]")}, {"small", snakehead::type_form("<class 'snakehead.i32'>")}, {"note", &snakehead::int_type}, {"opt", snakehead::type_form("int | None")}, {"either", snakehead::type_form("int | str")}, {"seq", snakehead::type_form("list[__main__.Point]")}, {"LIMIT", snakehead::type_form("typing.ClassVar[int]")}, {"anything", snakehead::type_form("typing.Any")}, {"flag", &snakehead::bool_type}}.items()) {
-        SNK_SAFEPOINT(53);
-        snakehead::print(k, snakehead::type_repr(v));
+    SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide,
+              snakehead::list<snakehead::reflect::FieldInfo*>, snakehead::reflect::FieldInfo*);
+    {
+        auto&& snk_held_1 = snakehead::dict<snakehead::str, const snakehead::Descriptor*>{{"x", &snakehead::float_type},
+                                                                                          {"y", &snakehead::float_type},
+                                                                                          {"label", snakehead::type_form("str | None")},
+                                                                                          {"tags", snakehead::type_form("list[str]")},
+                                                                                          {"counts", snakehead::type_form("dict[str, int]")},
+                                                                                          {"color", &Color_type_},
+                                                                                          {"owner", snakehead::type_form("__main__.Shape | None")},
+                                                                                          {"kind", snakehead::type_form("type[__main__.Shape]")},
+                                                                                          {"mode", snakehead::type_form("typing.Literal['a', 'b']")},
+                                                                                          {"pair", snakehead::type_form("tuple[int, str]")},
+                                                                                          {"small", snakehead::type_form("<class 'snakehead.i32'>")},
+                                                                                          {"note", &snakehead::int_type},
+                                                                                          {"opt", snakehead::type_form("int | None")},
+                                                                                          {"either", snakehead::type_form("int | str")},
+                                                                                          {"seq", snakehead::type_form("list[__main__.Point]")},
+                                                                                          {"LIMIT", snakehead::type_form("typing.ClassVar[int]")},
+                                                                                          {"anything", snakehead::type_form("typing.Any")},
+                                                                                          {"flag", &snakehead::bool_type}}.items();
+        snakehead::shadow::root<0>(snk_roots_, snk_held_1);
+        snakehead::shadow::safe_point();
+        for (auto [k, v] : snk_held_1) {
+            snakehead::shadow::safe_point();
+            SNK_SAFEPOINT(53);
+            snakehead::print(k, snakehead::type_repr(v));
+        }
     }
     snakehead::print(snakehead::dict<snakehead::str,
                      const snakehead::Descriptor*>{{"a", &snakehead::int_type}, {"b", &snakehead::StrObject::descriptor}, {"c", &snakehead::float_type}});
+    snakehead::shadow::safe_point();
     snakehead::print(snakehead::dict<snakehead::str,
                      const snakehead::Descriptor*>{{"name", &snakehead::StrObject::descriptor}, {"sides", &snakehead::int_type}}["name"] == &snakehead::StrObject::descriptor);
+    snakehead::shadow::safe_point();
     // L57: for f in reflect.fields(Point):
     //          print(f.name, f.cls)
     snakehead::list<snakehead::reflect::FieldInfo*> tmp_1 = snakehead::reflect::fields_of(&Point::descriptor);
+    snakehead::shadow::root<1>(snk_roots_, tmp_1);
     SNK_CHECK(57);
+    snakehead::shadow::safe_point();
     for (snakehead::reflect::FieldInfo* f : tmp_1) {
+        snakehead::shadow::root<2>(snk_roots_, f);
+        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(57);
         snakehead::print(f->name, f->cls);
     }

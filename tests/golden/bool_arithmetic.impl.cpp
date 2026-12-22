@@ -29,6 +29,7 @@ void main()
                      -snakehead::Int(true).value(), snakehead::Int(true), snakehead::Int(true),
                      5 > three && three == snakehead::Int(true),
                      5 > one && one == snakehead::Int(true));
+    snakehead::shadow::safe_point();
     bool t = true;
     bool f = false;
     snakehead::print(snakehead::Int(t).value() + 1, snakehead::to_float(snakehead::Int(t)) * 2.5,
@@ -40,40 +41,76 @@ void main()
                      snakehead::lshift64(snakehead::Int(t).value(), 3),
                      snakehead::Int(t).value() & 3, bool(t | f), bool(t ^ t),
                      7 - snakehead::Int(t).value());
+    snakehead::shadow::safe_point();
     // L12: print(float(t), int(f), abs(f), -f, +t, t < 2, f < t, t == 1, 1 == t, t >= f, 1 < t + t <= 2)
     double snk_u = snakehead::to_float(snakehead::Int(t));
+    snakehead::shadow::safe_point();
     snakehead::Int snk_u_1 = snakehead::Int(f);
+    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int, snakehead::Int,
+              snakehead::list<bool>, snakehead::list<snakehead::Int>, snakehead::Int,
+              snakehead::list<snakehead::Int>);
+    snakehead::shadow::root<0>(snk_roots_, snk_u_1);
+    snakehead::shadow::safe_point();
     snakehead::Int snk_u_2 = snakehead::Int(f);
+    snakehead::shadow::root<1>(snk_roots_, snk_u_2);
+    snakehead::shadow::safe_point();
     std::int64_t snk_u_3 = -snakehead::Int(f).value();
+    snakehead::shadow::safe_point();
     snakehead::Int snk_u_4 = snakehead::Int(t);
+    snakehead::shadow::root<2>(snk_roots_, snk_u_4);
+    snakehead::shadow::safe_point();
     bool snk_u_5 = snakehead::Int(t) < 2;
+    snakehead::shadow::safe_point();
     bool snk_u_6 = snakehead::Int(f) < snakehead::Int(t);
+    snakehead::shadow::safe_point();
     bool snk_u_7 = snakehead::Int(t) == 1;
+    snakehead::shadow::safe_point();
     bool snk_u_8 = 1 == snakehead::Int(t);
+    snakehead::shadow::safe_point();
     bool snk_u_9 = snakehead::Int(t) >= snakehead::Int(f);
+    snakehead::shadow::safe_point();
     std::int64_t tmp_1 = snakehead::Int(t).value() + snakehead::Int(t).value();
+    snakehead::shadow::safe_point();
     snakehead::print(snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4, snk_u_5, snk_u_6, snk_u_7, snk_u_8,
                      snk_u_9, 1 < tmp_1 && tmp_1 <= 2);
+    snakehead::shadow::root<0>(snk_roots_, snk_u_1);
+    snakehead::shadow::root<1>(snk_roots_, snk_u_2);
+    snakehead::shadow::root<2>(snk_roots_, snk_u_4);
+    snakehead::shadow::safe_point();
     std::int64_t n = 3;
     n += snakehead::Int(t).value();
+    snakehead::shadow::safe_point();
     n -= snakehead::Int(f).value();
+    snakehead::shadow::safe_point();
     snakehead::print(n,
                      snakehead::list_sum(snakehead::list<snakehead::Int>{snakehead::Int(t), snakehead::Int(f), snakehead::Int(t)}),
                      2.0 == snakehead::Int(snakehead::Int(t).value() + snakehead::Int(t).value()));
+    snakehead::shadow::safe_point();
     snakehead::list<bool> flags{true, false, true};
+    snakehead::shadow::root<3>(snk_roots_, flags);
     // L18: print(sum(int(x) for x in flags), [x * 10 for x in flags])
     snakehead::list<snakehead::Int> snk_h_comp_18_13;
+    snakehead::shadow::root<4>(snk_roots_, snk_h_comp_18_13);
     for (bool snk_h_v_x_18_13 : flags) {
+        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(18);
         snk_h_comp_18_13.append(snakehead::Int(snk_h_v_x_18_13));
     }
     snakehead::Int snk_u_10 = snakehead::list_sum(snk_h_comp_18_13);
+    snakehead::shadow::root<5>(snk_roots_, snk_u_10);
+    snakehead::shadow::root<4>(snk_roots_, snk_h_comp_18_13);
+    snakehead::shadow::safe_point();
     snakehead::list<snakehead::Int> snk_h_comp_18_38;
+    snakehead::shadow::root<6>(snk_roots_, snk_h_comp_18_38);
     for (bool snk_h_v_x_18_38 : flags) {
+        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(18);
         snk_h_comp_18_38.append(snakehead::Int(snk_h_v_x_18_38).value() * 10);
     }
     snakehead::print(snk_u_10, snk_h_comp_18_38);
+    snakehead::shadow::root<6>(snk_roots_, snk_h_comp_18_38);
+    snakehead::shadow::root<5>(snk_roots_, snk_u_10);
+    snakehead::shadow::safe_point();
 }
 
 // bool_arithmetic.py's top, which the initialisation runs.
@@ -84,6 +121,7 @@ void snk_h_top()
     SNK_ENTER();
     ::snk::bool_arithmetic::main();
     SNK_CHECK(21);
+    snakehead::shadow::safe_point();
 }
 
 // The module's initialisation (bool_arithmetic.py's top): it runs once, at the first import of the module (again after one that raised).

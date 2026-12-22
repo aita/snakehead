@@ -27,7 +27,12 @@ std::pair<double, double> grow(std::pair<double, double> v)
     SNK_ENTER();
     std::pair<double, double> g = std::pair<double, double>{std::get<0>(v) * ::snk::alias_beside_module_var::scale,
                                                             std::get<1>(v) * ::snk::alias_beside_module_var::scale};
+    SNK_ROOTS(depth_.context(), std::pair<double, double>);
+    snakehead::shadow::root<0>(snk_roots_, g);
+    snakehead::shadow::safe_point();
     ::snk::alias_beside_module_var::history.append(g);
+    snakehead::shadow::root<0>(snk_roots_, g);
+    snakehead::shadow::safe_point();
     return g;
 }
 
@@ -49,15 +54,28 @@ void main()
     // L25: print(grow((1.0, 2.0)), grow((0.5, 0.5)))
     std::pair<double, double> grow_1 = ::snk::alias_beside_module_var::grow(std::pair<double,
                                                                             double>{1.0, 2.0});
+    SNK_ROOTS(depth_.context(), std::pair<double, double>, std::pair<double, double>,
+              snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, grow_1);
     SNK_CHECK(25);
+    snakehead::shadow::safe_point();
     std::pair<double, double> grow_2 = ::snk::alias_beside_module_var::grow(std::pair<double,
                                                                             double>{0.5, 0.5});
+    snakehead::shadow::root<1>(snk_roots_, grow_2);
     SNK_CHECK(25);
+    snakehead::shadow::safe_point();
     snakehead::print(grow_1, grow_2);
+    snakehead::shadow::root<0>(snk_roots_, grow_1);
+    snakehead::shadow::root<1>(snk_roots_, grow_2);
+    snakehead::shadow::safe_point();
     // L26: print(count(history), history)
     snakehead::Int count_1 = ::snk::alias_beside_module_var::count(::snk::alias_beside_module_var::history);
+    snakehead::shadow::root<2>(snk_roots_, count_1);
     SNK_CHECK(26);
+    snakehead::shadow::safe_point();
     snakehead::print(count_1, ::snk::alias_beside_module_var::history);
+    snakehead::shadow::root<2>(snk_roots_, count_1);
+    snakehead::shadow::safe_point();
 }
 
 // alias_beside_module_var.py's top, which the initialisation runs.
@@ -70,6 +88,7 @@ void snk_h_top()
     ::snk::alias_beside_module_var::scale = ::snk::alias_beside_module_var::scale * 1.5;
     ::snk::alias_beside_module_var::history = snakehead::stored_global<snakehead::list<std::pair<double, double>>>(snakehead::list<std::pair<double,
                                                                                                                    double>>());
+    snakehead::shadow::safe_point();
 }
 
 // The module's initialisation (alias_beside_module_var.py's top): it runs once, at the first import of the module (again after one that raised).

@@ -31,13 +31,15 @@ release build), and CPython 3.13 or later. Builds go to `build/bench/`.
 - **Times** are the program's own, printed on its stderr (the work, not process start).
 - **Two sizes.** Small: every implementation, CPython included, and every output must equal
   CPython's. Large: CPython is left out, and the compiled outputs must equal each other.
-- **Only the collector form of bintrees includes the collector's work.** A stand-alone
-  Snakehead program has no idle point, so its collector never runs; the plain bintrees row
-  is allocation only, which is why it is faster than C++'s `new`/`delete`. Compare the
-  collector row with C++.
+- **Both forms of bintrees include the collector's work** since Snakehead 0.2: a stand-alone
+  program collects at the safe points of its compiled code (docs/memory.md, "The shadow
+  stack"), the plain row's as it runs, the collector row's also at its host's steps after each
+  tree. Under Snakehead 0.1 a stand-alone program never collected, and the plain row was
+  allocation only.
 
 `bench/shadow_stack/` measures something else: the cost of a shadow stack in generated code
-(docs/memory.md, "A shadow stack, measured"), each program built with and without frames.
+(docs/memory.md, "A shadow stack, measured"), each program built with and without frames
+(`measure.py`), and Snakehead 0.2 against 0.1 on the same programs (`versus.py`).
 
 ## Results (one run of the script)
 

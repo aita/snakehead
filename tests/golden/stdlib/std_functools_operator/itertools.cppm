@@ -147,6 +147,9 @@ template <class T> bool accumulate<T>::snk_h_step(T& out)
 {
     const int snk_h_resume = state;
     state = snakehead::running_state;
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, out);
     switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
@@ -169,7 +172,7 @@ template <class T> bool accumulate<T>::snk_h_step(T& out)
             total = first[0];
         }
         // L102: yield total
-        out = total;
+        snakehead::shadow::root<1>(snk_roots_, out = total);
         state = 1;
         return true;
     case 1:;
@@ -181,8 +184,11 @@ template <class T> bool accumulate<T>::snk_h_step(T& out)
         generator_1 = it;
     case 2:;
         if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); }, [] {})) {
+            snakehead::shadow::root<0>(snk_roots_, this);
             state = 2;
             return true;
+        } else {
+            snakehead::shadow::root<0>(snk_roots_, this);
         }
         if (snakehead::raised()) {
             state = -1;
@@ -203,6 +209,7 @@ template <class T> SNK_ALWAYS_INLINE bool accumulate<T>::snk_h_next(T& out)
 // The next value into `out`, or false when the generator is finished.
 template <class T> bool accumulate<T>::next(T& out)
 {
+    snakehead::Unrooted unrooted_;
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
@@ -256,12 +263,17 @@ template <class T> snakehead::list<T> _take(snakehead::Iterator<T>* it)
 {
     SNK_LIB_FRAME(snakehead::list<T>);
     T x;
+    SNK_ROOTS(snakehead::ctx(), T, snakehead::Iterator<T>*);
+    snakehead::shadow::root<0>(snk_roots_, x);
     // L365: for x in it:
     //           return [x]
     snakehead::Iterator<T>* generator_1 = it;
+    snakehead::shadow::root<1>(snk_roots_, generator_1);
     while (generator_1->next(x)) {
+        snakehead::shadow::root<0>(snk_roots_, x);
         return snakehead::list<T>{x};
     }
+    snakehead::shadow::root<0>(snk_roots_, x);
     SNK_CHECK(365);
     return snakehead::list<T>();
 }

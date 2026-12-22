@@ -2,12 +2,12 @@ snakehead-sourcemap 1
 file system_exit_alias.cppm system_exit_alias.py
 file system_exit_alias.impl.cpp system_exit_alias.py
 21 6 def plus_one(v: int | None) -> int:
-26 7 if v is None:
-28 8 s.exit(4)
-30 9 return v + 1
-f 22 31 6 plus_one
-34 12 print(plus_one(1))
-45 13 print(plus_one(None))
-49 14 print("not reached")
-f 35 50 1 <module>
-53 12 print(plus_one(1))
+28 7 if v is None:
+30 8 s.exit(4)
+33 9 return v + 1
+f 22 34 6 plus_one
+37 12 print(plus_one(1))
+53 13 print(plus_one(None))
+61 14 print("not reached")
+f 38 63 1 <module>
+66 12 print(plus_one(1))

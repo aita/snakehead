@@ -11,8 +11,8 @@ f 21 26 4 __init__
 58 14 return "d" + str(self.n)
 f 54 59 13 label
 74 17 c = C(5)
-84 18 print(c.n)
-86 19 d = D(7)
-91 20 print(d.n, d.label())
-f 75 95 1 <module>
-98 17 c = C(5)
+89 18 print(c.n)
+92 19 d = D(7)
+101 20 print(d.n, d.label())
+f 75 111 1 <module>
+114 17 c = C(5)

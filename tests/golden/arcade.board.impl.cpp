@@ -23,9 +23,14 @@ void Board::init_()
     static constexpr snakehead::Function fn_{"__init__", "arcade/board.py", 6};
     SNK_FRAME(void);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     cells = snakehead::stored<snakehead::list<snakehead::Int>>(this,
                                                                snakehead::list<snakehead::Int>());
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::safe_point();
     for (std::int64_t _ = 0; _ < ::snk::arcade::SIZE * ::snk::arcade::SIZE; _++) {
+        snakehead::shadow::safe_point();
         cells.append(0);
     }
 }
@@ -36,7 +41,14 @@ void Board::put(snakehead::Int row, snakehead::Int col, snakehead::Int value)
     static constexpr snakehead::Function fn_{"put", "arcade/board.py", 11};
     SNK_FRAME(void);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(row), decltype(col), decltype(value));
+    snakehead::shadow::root<0>(snk_roots_, row);
+    snakehead::shadow::root<1>(snk_roots_, col);
+    snakehead::shadow::root<2>(snk_roots_, value);
     cells.set(snakehead::own::add<1>(row * snakehead::Int(::snk::arcade::SIZE), col), value);
+    snakehead::shadow::root<1>(snk_roots_, col);
+    snakehead::shadow::root<2>(snk_roots_, value);
+    snakehead::shadow::safe_point();
 }
 
 // L14: def get(self, row: int, col: int) -> int:
@@ -45,6 +57,9 @@ snakehead::Int Board::get(snakehead::Int row, snakehead::Int col)
     static constexpr snakehead::Function fn_{"get", "arcade/board.py", 14};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(row), decltype(col));
+    snakehead::shadow::root<0>(snk_roots_, row);
+    snakehead::shadow::root<1>(snk_roots_, col);
     return cells[snakehead::own::add<1>(row * snakehead::Int(::snk::arcade::SIZE), col)];
 }
 

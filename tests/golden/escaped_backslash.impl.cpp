@@ -24,23 +24,59 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::str a = "a\\ub";
+    SNK_ROOTS(depth_.context(), snakehead::str, snakehead::str, snakehead::bytes, snakehead::str,
+              snakehead::str, snakehead::str, snakehead::str, snakehead::bytes, snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, a);
     snakehead::print(a, snakehead::len(a));
+    snakehead::shadow::root<0>(snk_roots_, a);
+    snakehead::shadow::safe_point();
     snakehead::str b = "\\x41 \\N{BULLET} \\U0001F600 \\u00e9";
+    snakehead::shadow::root<1>(snk_roots_, b);
     snakehead::print(b, snakehead::len(b));
+    snakehead::shadow::root<1>(snk_roots_, b);
+    snakehead::shadow::safe_point();
     snakehead::bytes c = snakehead::bytes(std::string_view("a\\ub \\x41 \\N{x}", 15));
+    snakehead::shadow::root<2>(snk_roots_, c);
+    snakehead::shadow::safe_point();
     snakehead::print(c, snakehead::len(c));
+    snakehead::shadow::root<2>(snk_roots_, c);
+    snakehead::shadow::safe_point();
     snakehead::str d = "a\\\\ub \\x41 \\N{x}";
+    snakehead::shadow::root<3>(snk_roots_, d);
     snakehead::print(d, snakehead::len(d));
+    snakehead::shadow::root<3>(snk_roots_, d);
+    snakehead::shadow::safe_point();
     snakehead::str e = "\\u1234\n\\x";
+    snakehead::shadow::root<4>(snk_roots_, e);
     snakehead::print(e, snakehead::len(e));
+    snakehead::shadow::root<4>(snk_roots_, e);
+    snakehead::shadow::safe_point();
     snakehead::str f = snakehead::format("\\u", a, "\\x", snakehead::len(b), "\\N");
+    snakehead::shadow::root<5>(snk_roots_, f);
+    snakehead::shadow::root<0>(snk_roots_, a);
+    snakehead::shadow::root<1>(snk_roots_, b);
+    snakehead::shadow::safe_point();
     snakehead::print(f, snakehead::len(f));
+    snakehead::shadow::root<5>(snk_roots_, f);
+    snakehead::shadow::safe_point();
     snakehead::str g = snakehead::format("\\", a);
+    snakehead::shadow::root<6>(snk_roots_, g);
+    snakehead::shadow::root<0>(snk_roots_, a);
+    snakehead::shadow::safe_point();
     snakehead::print(g, snakehead::len(g));
+    snakehead::shadow::root<6>(snk_roots_, g);
+    snakehead::shadow::safe_point();
     snakehead::bytes h = snakehead::bytes(std::string_view("\\\\u\\x41", 7));
+    snakehead::shadow::root<7>(snk_roots_, h);
+    snakehead::shadow::safe_point();
     snakehead::print(h, snakehead::len(h));
+    snakehead::shadow::root<7>(snk_roots_, h);
+    snakehead::shadow::safe_point();
     snakehead::str i = "\\é\\\\u";
+    snakehead::shadow::root<8>(snk_roots_, i);
     snakehead::print(i, snakehead::len(i), snakehead::repr(i));
+    snakehead::shadow::root<8>(snk_roots_, i);
+    snakehead::shadow::safe_point();
 }
 
 // escaped_backslash.py's top, which the initialisation runs.
@@ -51,6 +87,7 @@ void snk_h_top()
     SNK_ENTER();
     ::snk::escaped_backslash::main();
     SNK_CHECK(27);
+    snakehead::shadow::safe_point();
 }
 
 // The module's initialisation (escaped_backslash.py's top): it runs once, at the first import of the module (again after one that raised).

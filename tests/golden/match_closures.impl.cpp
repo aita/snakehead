@@ -49,20 +49,37 @@ void describe_all(snakehead::list<std::variant<snakehead::Int, snakehead::str>> 
     static constexpr snakehead::Function fn_{"describe_all", "match_closures.py", 6};
     SNK_FRAME(void);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(xs), snakehead::Cell<snakehead::Int>*,
+              snakehead::Cell<snakehead::str>*, snakehead::list<snakehead::fn<snakehead::str()>>,
+              std::variant<snakehead::Int, snakehead::str>, snakehead::fn<snakehead::str()>);
+    snakehead::shadow::root<0>(snk_roots_, xs);
     snakehead::Cell<snakehead::Int>* n = snakehead::make<snakehead::Cell<snakehead::Int>>();
+    snakehead::shadow::root<1>(snk_roots_, n);
+    snakehead::shadow::safe_point();
     snakehead::Cell<snakehead::str>* s = snakehead::make<snakehead::Cell<snakehead::str>>();
+    snakehead::shadow::root<2>(snk_roots_, s);
+    snakehead::shadow::safe_point();
     snakehead::list<snakehead::fn<snakehead::str()>> fs;
+    snakehead::shadow::root<3>(snk_roots_, fs);
     for (std::variant<snakehead::Int, snakehead::str> x : xs) {
+        snakehead::shadow::root<4>(snk_roots_, x);
+        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(8);
         if (x.index() == 0) {
             n->value = snakehead::stored<snakehead::Int>(n, *std::get_if<0>(&x));
+            snakehead::shadow::root<1>(snk_roots_, n);
+            snakehead::shadow::root<4>(snk_roots_, x);
             fs.append(lambda_closure_0{n});
         } else {
             s->value = snakehead::stored<snakehead::str>(s, *std::get_if<1>(&x));
+            snakehead::shadow::root<2>(snk_roots_, s);
+            snakehead::shadow::root<4>(snk_roots_, x);
             fs.append(lambda_closure_1{s});
         }
     }
     for (snakehead::fn<snakehead::str()> g : fs) {
+        snakehead::shadow::root<5>(snk_roots_, g);
+        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(14);
         // L15: print(g())
         snakehead::str result_1 = g();
@@ -80,6 +97,7 @@ void main()
     ::snk::match_closures::describe_all(snakehead::list<std::variant<snakehead::Int,
                                         snakehead::str>>{std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 1}, std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "a"}, std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 2}, std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "b"}});
     SNK_CHECK(19);
+    snakehead::shadow::safe_point();
 }
 
 }  // namespace snk::match_closures

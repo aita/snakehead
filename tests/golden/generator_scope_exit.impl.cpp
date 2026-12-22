@@ -106,6 +106,7 @@ SNK_ALWAYS_INLINE bool gen::snk_h_next(snakehead::Int& out)
 // The next value into `out`, or false when the generator is finished.
 bool gen::next(snakehead::Int& out)
 {
+    snakehead::Unrooted unrooted_;
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
@@ -145,16 +146,26 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::Iterator<snakehead::Int>* g = snakehead::make<::snk::generator_scope_exit::gen>();
+    SNK_ROOTS(depth_.context(), snakehead::Iterator<snakehead::Int>*, snakehead::Int,
+              snakehead::Iterator<snakehead::Int>*);
+    snakehead::shadow::root<0>(snk_roots_, g);
+    snakehead::shadow::safe_point();
     snakehead::Int x;
+    snakehead::shadow::root<1>(snk_roots_, x);
     // L20: for x in g:
     //          break
     snakehead::Iterator<snakehead::Int>* generator_1 = g;
+    snakehead::shadow::root<2>(snk_roots_, generator_1);
     while (generator_1->next(x)) {
+        snakehead::shadow::root<1>(snk_roots_, x);
         SNK_SAFEPOINT(20);
         break;
     }
+    snakehead::shadow::root<1>(snk_roots_, x);
     SNK_CHECK(20);
+    snakehead::shadow::safe_point();
     snakehead::print("after loop");
+    snakehead::shadow::safe_point();
 }
 
 // generator_scope_exit.py's top, which the initialisation runs.
@@ -165,7 +176,9 @@ void snk_h_top()
     SNK_ENTER();
     ::snk::generator_scope_exit::main();
     SNK_CHECK(26);
+    snakehead::shadow::safe_point();
     snakehead::print("module end");
+    snakehead::shadow::safe_point();
 }
 
 // The module's initialisation (generator_scope_exit.py's top): it runs once, at the first import of the module (again after one that raised).

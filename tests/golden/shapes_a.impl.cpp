@@ -41,10 +41,18 @@ const snakehead::Descriptor Shape::descriptor{"shapes_a.Shape", nullptr, &Shape:
     SNK_FRAME(::snk::shapes_b::Square*);
     SNK_ENTER();
     ::snk::shapes_a::count += 1;
+    SNK_ROOTS(depth_.context(), decltype(n), ::snk::shapes_b::Square*);
+    snakehead::shadow::root<0>(snk_roots_, n);
     ::snk::shapes_a::count = snakehead::stored_global<snakehead::Int>(::snk::shapes_a::count);
+    snakehead::shadow::safe_point();
     ::snk::shapes_b::Square* s = snakehead::init(snakehead::make<::snk::shapes_b::Square>(), n);
+    snakehead::shadow::root<1>(snk_roots_, s);
+    snakehead::shadow::root<0>(snk_roots_, n);
     SNK_CHECK(20);
+    snakehead::shadow::safe_point();
     ::snk::shapes_a::registry.append(s);
+    snakehead::shadow::root<1>(snk_roots_, s);
+    snakehead::shadow::safe_point();
     return s;
 }
 
@@ -55,10 +63,17 @@ snakehead::str describe(Shape* s)
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     // L26: return shapes_b.label(s) + " of area " + str(s.area())
+    SNK_ROOTS(depth_.context(), decltype(s), snakehead::str, snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, s);
     snakehead::str label_1 = ::snk::shapes_b::label(s);
+    snakehead::shadow::root<1>(snk_roots_, label_1);
+    snakehead::shadow::root<0>(snk_roots_, s);
     SNK_CHECK(26);
+    snakehead::shadow::safe_point();
     snakehead::Int area_1 = s->area();
+    snakehead::shadow::root<2>(snk_roots_, area_1);
     SNK_CHECK(26);
+    snakehead::shadow::safe_point();
     return label_1 + " of area " + snakehead::to_str(area_1);
 }
 
@@ -69,12 +84,17 @@ snakehead::Int total_area()
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Int total = 0;
+    SNK_ROOTS(depth_.context(), snakehead::Int, Shape*);
+    snakehead::shadow::root<0>(snk_roots_, total);
     for (Shape* s : ::snk::shapes_a::registry) {
+        snakehead::shadow::root<1>(snk_roots_, s);
+        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(31);
         // L32: total += s.area()
         snakehead::Int area_1 = s->area();
         SNK_CHECK(32);
-        total = snakehead::own::add<1>(total, area_1);
+        snakehead::shadow::root<0>(snk_roots_, total = snakehead::own::add<1>(total, area_1));
+        snakehead::shadow::root<0>(snk_roots_, total);
     }
     return total;
 }
@@ -86,11 +106,15 @@ void snk_h_top()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::print("shapes_a: start");
+    snakehead::shadow::safe_point();
     ::snk::shapes_b::snk_h_init();
     SNK_CHECK(11);
+    snakehead::shadow::safe_point();
     ::snk::shapes_a::registry = snakehead::stored_global<snakehead::list<Shape*>>(snakehead::list<Shape*>());
+    snakehead::shadow::safe_point();
     ::snk::shapes_a::count = 0;
     snakehead::print("shapes_a: end");
+    snakehead::shadow::safe_point();
 }
 
 // The module's initialisation (shapes_a.py's top): it runs once, at the first import of the module (again after one that raised).

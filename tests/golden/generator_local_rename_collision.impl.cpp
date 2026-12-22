@@ -80,13 +80,18 @@ bool steps::snk_h_step(snakehead::str& out)
                                                               8};
     const int snk_h_resume = state;
     state = snakehead::running_state;
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, out);
     switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
         w_seq_1 = words;
         w_it_1 = w_seq_1.begin();
+        snakehead::shadow::safe_point();
         while (w_it_1 != w_seq_1.end()) {
+            snakehead::shadow::safe_point();
             w = *w_it_1;
             ++w_it_1;
             if (!SNK_POLL()) {
@@ -97,15 +102,20 @@ bool steps::snk_h_step(snakehead::str& out)
         case 1:;
             if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); },
                                        [] {})) {
+                snakehead::shadow::root<0>(snk_roots_, this);
                 state = 1;
                 return true;
+            } else {
+                snakehead::shadow::root<0>(snk_roots_, this);
             }
             if (snakehead::raised_is<snakehead::ValueError>()) {
                 // L12: except ValueError as e:
                 e = snakehead::take_raised<snakehead::ValueError>();
                 snakehead::generator_handle(this, e, hprev_1);
+                snakehead::shadow::root<0>(snk_roots_, this);
                 // L13: yield "value " + str(e)
-                out = "value " + snakehead::exception_str(e);
+                snakehead::shadow::root<1>(snk_roots_,
+                                           out = "value " + snakehead::exception_str(e));
                 state = 2;
                 return true;
             case 2:;
@@ -115,6 +125,7 @@ bool steps::snk_h_step(snakehead::str& out)
                     return snakehead::raised_out(this);
                 }
                 snakehead::generator_unhandle(this, hprev_1);
+                snakehead::shadow::root<0>(snk_roots_, this);
             } else if (snakehead::raised()) {
                 state = -1;
                 return snakehead::raised_out(this);
@@ -123,16 +134,21 @@ bool steps::snk_h_step(snakehead::str& out)
         case 3:;
             if (snakehead::region_step(this, tstate_2, hexc_2, [&] { return body_2(out); },
                                        [] {})) {
+                snakehead::shadow::root<0>(snk_roots_, this);
                 state = 3;
                 return true;
+            } else {
+                snakehead::shadow::root<0>(snk_roots_, this);
             }
             if (snakehead::raised_is<snakehead::KeyError>()) {
                 // L16: except KeyError as e:
                 e_2 = snakehead::take_raised<snakehead::KeyError>();
                 snakehead::generator_handle(this, e_2, hprev_2);
+                snakehead::shadow::root<0>(snk_roots_, this);
                 e_1 = snakehead::exception_with<snakehead::KeyError>(snakehead::box(snakehead::str("mine")));
                 // L18: yield "key " + str(e) + " " + str(e_1)
-                out = "key " + snakehead::exception_str(e_2) + " " + snakehead::exception_str(e_1);
+                snakehead::shadow::root<1>(snk_roots_,
+                                           out = "key " + snakehead::exception_str(e_2) + " " + snakehead::exception_str(e_1));
                 state = 4;
                 return true;
             case 4:;
@@ -142,11 +158,13 @@ bool steps::snk_h_step(snakehead::str& out)
                     return snakehead::raised_out(this);
                 }
                 snakehead::generator_unhandle(this, hprev_2);
+                snakehead::shadow::root<0>(snk_roots_, this);
             } else if (snakehead::raised()) {
                 state = -1;
                 return snakehead::raised_out(this);
             }
         }
+        snakehead::shadow::safe_point();
     }
     state = -1;
     return false;
@@ -168,6 +186,7 @@ SNK_ALWAYS_INLINE bool steps::snk_h_next(snakehead::str& out)
 // The next value into `out`, or false when the generator is finished.
 bool steps::next(snakehead::str& out)
 {
+    snakehead::Unrooted unrooted_;
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
@@ -217,14 +236,23 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::str s;
+    SNK_ROOTS(depth_.context(), snakehead::str, ::snk::generator_local_rename_collision::steps*);
+    snakehead::shadow::root<0>(snk_roots_, s);
     ::snk::generator_local_rename_collision::steps* steps_1 = snakehead::make<::snk::generator_local_rename_collision::steps>(snakehead::list<snakehead::str>{"1",
                                                                                                                                                               "a",
                                                                                                                                                               "b"});
+    snakehead::shadow::root<1>(snk_roots_, steps_1);
+    snakehead::shadow::safe_point();
     while (steps_1->snk_h_next(s)) {
+        snakehead::shadow::root<0>(snk_roots_, s);
+        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(22);
         snakehead::print(s);
+        snakehead::shadow::root<0>(snk_roots_, s);
     }
+    snakehead::shadow::root<0>(snk_roots_, s);
     SNK_CHECK(22);
+    snakehead::shadow::safe_point();
 }
 
 // generator_local_rename_collision.py's top, which the initialisation runs.
@@ -235,6 +263,7 @@ void snk_h_top()
     SNK_ENTER();
     ::snk::generator_local_rename_collision::main();
     SNK_CHECK(26);
+    snakehead::shadow::safe_point();
 }
 
 // The module's initialisation (generator_local_rename_collision.py's top): it runs once, at the first import of the module (again after one that raised).

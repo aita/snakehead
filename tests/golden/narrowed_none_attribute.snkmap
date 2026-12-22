@@ -11,28 +11,28 @@ file narrowed_none_attribute.impl.cpp narrowed_none_attribute.py
 f 31 36 11 __init__
 53 16 def __init__(self) -> None:
 59 17 self.item: Shape | None = Circle(2.0)
-f 54 62 16 __init__
-65 19 def clear(self) -> None:
-70 20 self.item = None
-f 66 71 19 clear
-86 23 def main() -> None:
-92 24 h = Holder()
-94 25 if isinstance(h.item, Circle):
-96 26 print(h.item.r)
-99 27 h.clear()
-101 28 try:
-105 29 print(h.item.r)
-l 102 108
-110 31 print("AttributeError:", e)
-l 109 111
-112 28 try:
-115 32 h.item = Circle(3.0)
-124 33 if isinstance(h.item, Circle):
-126 34 h.clear()
-128 35 try:
-132 36 h.item.r = 1.0
-l 129 135
-137 38 print("AttributeError:", e)
-l 136 138
-139 35 try:
-f 87 141 23 main
+f 54 65 16 __init__
+68 19 def clear(self) -> None:
+73 20 self.item = None
+f 69 74 19 clear
+89 23 def main() -> None:
+97 24 h = Holder()
+101 25 if isinstance(h.item, Circle):
+103 26 print(h.item.r)
+108 27 h.clear()
+111 28 try:
+115 29 print(h.item.r)
+l 112 120
+122 31 print("AttributeError:", e)
+l 121 124
+125 28 try:
+129 32 h.item = Circle(3.0)
+140 33 if isinstance(h.item, Circle):
+143 34 h.clear()
+146 35 try:
+150 36 h.item.r = 1.0
+l 147 155
+157 38 print("AttributeError:", e)
+l 156 159
+160 35 try:
+f 90 163 23 main

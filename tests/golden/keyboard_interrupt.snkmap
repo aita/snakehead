@@ -4,41 +4,41 @@ file keyboard_interrupt.cppm keyboard_interrupt.py
 file keyboard_interrupt.impl.cpp keyboard_interrupt.py
 34 10 def work(n: int) -> int:
 39 11 total = 0
-44 12 for i in range(n):
-55 13 if i == 3:
-57 14 raise Stop("at", i)
-60 15 total += i
-64 12 for i in range(n):
-67 13 if i == 3:
-69 14 raise Stop("at", i)
-72 15 total += i
-76 16 return total
-f 35 77 10 work
-80 19 def guarded(n: int) -> str:
-86 20 try:
-90 21 return str(work(n))
-l 87 93
-95 23 return "caught by except Exception"
-l 94 96
-98 25 print("finally ran")
-l 97 99
-100 20 try:
-f 81 102 19 guarded
-105 28 def main() -> None:
-110 29 try:
-114 30 print(guarded(10))
-l 111 117
-119 32 print("interrupted:", type(e).__name__, len(e.args), str(e), isinstance(e, BaseException), isinstance(e, Exception))
-l 118 122
-123 29 try:
-125 33 print(guarded(2))
-128 34 try:
-132 35 raise KeyboardInterrupt
-l 129 133
-135 37 print(repr(e), str(e) == "")
-l 134 136
-137 34 try:
-139 38 print(work(5))
-f 106 142 28 main
-145 41 main()
-f 146 152 1 <module>
+48 12 for i in range(n):
+73 13 if i == 3:
+75 14 raise Stop("at", i)
+78 15 total += i
+86 12 for i in range(n):
+90 13 if i == 3:
+92 14 raise Stop("at", i)
+95 15 total += i
+101 16 return total
+f 35 102 10 work
+105 19 def guarded(n: int) -> str:
+114 20 try:
+118 21 return str(work(n))
+l 115 126
+128 23 return "caught by except Exception"
+l 127 129
+131 25 print("finally ran")
+l 130 133
+134 20 try:
+f 106 136 19 guarded
+139 28 def main() -> None:
+145 29 try:
+149 30 print(guarded(10))
+l 146 156
+158 32 print("interrupted:", type(e).__name__, len(e.args), str(e), isinstance(e, BaseException), isinstance(e, Exception))
+l 157 162
+163 29 try:
+165 33 print(guarded(2))
+172 34 try:
+176 35 raise KeyboardInterrupt
+l 173 177
+179 37 print(repr(e), str(e) == "")
+l 178 181
+182 34 try:
+185 38 print(work(5))
+f 140 192 28 main
+195 41 main()
+f 196 203 1 <module>

@@ -68,8 +68,11 @@ void snk_h_top()
     SNK_ENTER();
     ::snk::shapes_a::snk_h_init();
     SNK_CHECK(3);
+    snakehead::shadow::safe_point();
     snakehead::print("shapes_b: start");
+    snakehead::shadow::safe_point();
     snakehead::print("shapes_b: end");
+    snakehead::shadow::safe_point();
 }
 
 // The module's initialisation (shapes_b.py's top): it runs once, at the first import of the module (again after one that raised).

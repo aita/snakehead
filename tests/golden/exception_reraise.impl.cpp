@@ -47,6 +47,9 @@ snakehead::str handled()
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     snakehead::BaseException* e = snakehead::handling();
+    SNK_ROOTS(depth_.context(), snakehead::BaseException*);
+    snakehead::shadow::root<0>(snk_roots_, e);
+    snakehead::shadow::safe_point();
     return e == nullptr ? "nothing" : "handling " + snakehead::exception_repr(e);
 }
 
@@ -70,11 +73,13 @@ void main()
                     SNK_FRAME(void);
                     ::snk::exception_reraise::again();
                     SNK_CHECK(25);
+                    snakehead::shadow::safe_point();
                 }));
             SNK_PASS
         },
         snakehead::except<snakehead::KeyError>([&](snakehead::KeyError* e) {
             snakehead::print("got", snakehead::exception_repr(e));
+            snakehead::shadow::safe_point();
         }));
     SNK_PASS
     snakehead::try_(
@@ -82,11 +87,18 @@ void main()
             SNK_FRAME(void);
             ::snk::exception_reraise::again();
             SNK_CHECK(29);
+            snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::RuntimeError>([&](snakehead::RuntimeError* e) {
             snakehead::print("RuntimeError:", snakehead::exception_str(e));
+            snakehead::shadow::safe_point();
         }));
     SNK_PASS
+    SNK_ROOTS(depth_.context(), snakehead::str, snakehead::str, snakehead::str, snakehead::str,
+              snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str,
+              snakehead::list<snakehead::str>, Note*, snakehead::list<snakehead::str>,
+              snakehead::list<snakehead::str>, snakehead::list<snakehead::str>,
+              snakehead::list<snakehead::str>);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -101,11 +113,16 @@ void main()
                     SNK_FRAME(void);
                     // L36: print(handled())
                     snakehead::str handled_1 = ::snk::exception_reraise::handled();
+                    snakehead::shadow::root<0>(snk_roots_, handled_1);
                     SNK_CHECK(36);
+                    snakehead::shadow::safe_point();
                     snakehead::print(handled_1);
+                    snakehead::shadow::root<0>(snk_roots_, handled_1);
+                    snakehead::shadow::safe_point();
                     // L37: raise
                     SNK_REQUIRE(snakehead::reraise(), 37);
                     SNK_PASS
+                    snakehead::shadow::safe_point();
                 }));
             SNK_PASS
         },
@@ -113,15 +130,26 @@ void main()
             SNK_FRAME(void);
             // L39: print("again", e, handled())
             snakehead::str snk_h_print_arg2_39_8 = ::snk::exception_reraise::handled();
+            snakehead::shadow::root<1>(snk_roots_, snk_h_print_arg2_39_8);
             SNK_CHECK(39);
+            snakehead::shadow::safe_point();
             snakehead::str snk_h_print_text1_39_8 = snakehead::exception_str(e);
+            snakehead::shadow::root<2>(snk_roots_, snk_h_print_text1_39_8);
+            snakehead::shadow::safe_point();
             snakehead::print("again", snk_h_print_text1_39_8, snk_h_print_arg2_39_8);
+            snakehead::shadow::root<1>(snk_roots_, snk_h_print_arg2_39_8);
+            snakehead::shadow::root<2>(snk_roots_, snk_h_print_text1_39_8);
+            snakehead::shadow::safe_point();
         }));
     SNK_PASS
     // L40: print(handled())
     snakehead::str handled_2 = ::snk::exception_reraise::handled();
+    snakehead::shadow::root<3>(snk_roots_, handled_2);
     SNK_CHECK(40);
+    snakehead::shadow::safe_point();
     snakehead::print(handled_2);
+    snakehead::shadow::root<3>(snk_roots_, handled_2);
+    snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -142,14 +170,22 @@ void main()
                     SNK_FRAME(void);
                     // L47: print(handled())
                     snakehead::str handled_3 = ::snk::exception_reraise::handled();
+                    snakehead::shadow::root<4>(snk_roots_, handled_3);
                     SNK_CHECK(47);
+                    snakehead::shadow::safe_point();
                     snakehead::print(handled_3);
+                    snakehead::shadow::root<4>(snk_roots_, handled_3);
+                    snakehead::shadow::safe_point();
                 }));
             SNK_PASS
             // L48: print(handled())
             snakehead::str handled_4 = ::snk::exception_reraise::handled();
+            snakehead::shadow::root<5>(snk_roots_, handled_4);
             SNK_CHECK(48);
+            snakehead::shadow::safe_point();
             snakehead::print(handled_4);
+            snakehead::shadow::root<5>(snk_roots_, handled_4);
+            snakehead::shadow::safe_point();
         }));
     SNK_PASS
     snakehead::try_(
@@ -166,8 +202,12 @@ void main()
                     SNK_FRAME(void);
                     // L53: print(handled())
                     snakehead::str handled_5 = ::snk::exception_reraise::handled();
+                    snakehead::shadow::root<6>(snk_roots_, handled_5);
                     SNK_CHECK(53);
+                    snakehead::shadow::safe_point();
                     snakehead::print(handled_5);
+                    snakehead::shadow::root<6>(snk_roots_, handled_5);
+                    snakehead::shadow::safe_point();
                 }));
             SNK_PASS
         },
@@ -175,8 +215,12 @@ void main()
             SNK_FRAME(void);
             // L55: print(handled())
             snakehead::str handled_6 = ::snk::exception_reraise::handled();
+            snakehead::shadow::root<7>(snk_roots_, handled_6);
             SNK_CHECK(55);
+            snakehead::shadow::safe_point();
             snakehead::print(handled_6);
+            snakehead::shadow::root<7>(snk_roots_, handled_6);
+            snakehead::shadow::safe_point();
         }));
     SNK_PASS
     snakehead::try_(
@@ -192,9 +236,11 @@ void main()
                 snakehead::except_as<snakehead::LookupError, snakehead::KeyError, snakehead::IndexError>([&](snakehead::LookupError* e) {
                     SNK_FRAME(void);
                     snakehead::exception_add_note(e, "re-raised");
+                    snakehead::shadow::safe_point();
                     // L61: raise
                     snakehead::raise(e);
                     SNK_PASS
+                    snakehead::shadow::safe_point();
                 }));
             SNK_PASS
         },
@@ -202,32 +248,61 @@ void main()
             SNK_FRAME(void);
             // L63: print(repr(e), e.__notes__)
             snakehead::str snk_u = snakehead::exception_repr(e);
+            snakehead::shadow::root<8>(snk_roots_, snk_u);
+            snakehead::shadow::safe_point();
             snakehead::list<snakehead::str> tmp_1 = snakehead::exception_notes(e);
+            snakehead::shadow::root<9>(snk_roots_, tmp_1);
             SNK_CHECK(63);
+            snakehead::shadow::safe_point();
             snakehead::print(snk_u, tmp_1);
+            snakehead::shadow::root<8>(snk_roots_, snk_u);
+            snakehead::shadow::root<9>(snk_roots_, tmp_1);
+            snakehead::shadow::safe_point();
         }));
     SNK_PASS
     Note* n = snakehead::exception_with<Note>(snakehead::box(snakehead::str("with notes")));
+    snakehead::shadow::root<10>(snk_roots_, n);
+    snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             // L66: print(n.__notes__)
             snakehead::list<snakehead::str> tmp_2 = snakehead::exception_notes(n);
+            snakehead::shadow::root<11>(snk_roots_, tmp_2);
+            snakehead::shadow::root<10>(snk_roots_, n);
             SNK_CHECK(66);
+            snakehead::shadow::safe_point();
             snakehead::print(tmp_2);
+            snakehead::shadow::root<11>(snk_roots_, tmp_2);
+            snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::AttributeError>([&](snakehead::AttributeError* a) {
             snakehead::print("AttributeError:", snakehead::exception_str(a));
+            snakehead::shadow::safe_point();
         }));
     snakehead::onward_if_raised();
+    snakehead::shadow::safe_point();
     snakehead::exception_add_note(n, "first");
+    snakehead::shadow::root<10>(snk_roots_, n);
+    snakehead::shadow::safe_point();
     snakehead::exception_add_note(n, "second");
+    snakehead::shadow::root<10>(snk_roots_, n);
+    snakehead::shadow::safe_point();
     // L71: print(n.__notes__, len(n.__notes__))
     snakehead::list<snakehead::str> tmp_3 = snakehead::exception_notes(n);
+    snakehead::shadow::root<12>(snk_roots_, tmp_3);
+    snakehead::shadow::root<10>(snk_roots_, n);
     SNK_CHECK(71);
+    snakehead::shadow::safe_point();
     snakehead::list<snakehead::str> tmp_4 = snakehead::exception_notes(n);
+    snakehead::shadow::root<13>(snk_roots_, tmp_4);
+    snakehead::shadow::root<10>(snk_roots_, n);
     SNK_CHECK(71);
+    snakehead::shadow::safe_point();
     snakehead::print(tmp_3, snakehead::len(tmp_4));
+    snakehead::shadow::root<12>(snk_roots_, tmp_3);
+    snakehead::shadow::root<13>(snk_roots_, tmp_4);
+    snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -238,9 +313,15 @@ void main()
             SNK_FRAME(void);
             // L75: print(caught is n, caught.__notes__)
             bool snk_u_1 = snakehead::same_object(caught, n);
+            snakehead::shadow::root<10>(snk_roots_, n);
+            snakehead::shadow::safe_point();
             snakehead::list<snakehead::str> tmp_5 = snakehead::exception_notes(caught);
+            snakehead::shadow::root<14>(snk_roots_, tmp_5);
             SNK_CHECK(75);
+            snakehead::shadow::safe_point();
             snakehead::print(snk_u_1, tmp_5);
+            snakehead::shadow::root<14>(snk_roots_, tmp_5);
+            snakehead::shadow::safe_point();
         }));
     SNK_PASS
 }
@@ -253,6 +334,7 @@ void snk_h_top()
     SNK_ENTER();
     ::snk::exception_reraise::main();
     SNK_CHECK(78);
+    snakehead::shadow::safe_point();
 }
 
 // The module's initialisation (exception_reraise.py's top): it runs once, at the first import of the module (again after one that raised).

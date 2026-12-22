@@ -22,8 +22,12 @@ void World::init_()
     static constexpr snakehead::Function fn_{"__init__", "cyclepkg/world.py", 7};
     SNK_FRAME(void);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     units = snakehead::stored<snakehead::list<::snk::cyclepkg::units::Unit*>>(this,
                                                                               snakehead::list<::snk::cyclepkg::units::Unit*>());
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::safe_point();
 }
 
 // L10: def add(self, u: Unit) -> None:
@@ -33,6 +37,7 @@ void World::add(::snk::cyclepkg::units::Unit* u)
     SNK_FRAME(void);
     SNK_ENTER();
     units.append(u);
+    snakehead::shadow::safe_point();
 }
 
 // L13: def spawn(self, name: str) -> Unit:
@@ -41,11 +46,19 @@ void World::add(::snk::cyclepkg::units::Unit* u)
     static constexpr snakehead::Function fn_{"spawn", "cyclepkg/world.py", 13};
     SNK_FRAME(::snk::cyclepkg::units::Unit*);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(name), ::snk::cyclepkg::units::Unit*);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, name);
     ::snk::cyclepkg::units::Unit* u = snakehead::init(snakehead::make<::snk::cyclepkg::units::Unit>(),
                                                       name);
+    snakehead::shadow::root<2>(snk_roots_, u);
+    snakehead::shadow::root<1>(snk_roots_, name);
     SNK_CHECK(14);
+    snakehead::shadow::safe_point();
     u->place(this);
+    snakehead::shadow::root<0>(snk_roots_, this);
     SNK_CHECK(15);
+    snakehead::shadow::safe_point();
     return u;
 }
 
@@ -57,7 +70,11 @@ snakehead::str World::names()
     SNK_ENTER();
     // L19: return ", ".join(u.name for u in self.units)
     snakehead::list<snakehead::str> snk_h_comp_19_24;
+    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::str>, ::snk::cyclepkg::units::Unit*);
+    snakehead::shadow::root<0>(snk_roots_, snk_h_comp_19_24);
     for (::snk::cyclepkg::units::Unit* snk_h_v_u_19_24 : units) {
+        snakehead::shadow::root<1>(snk_roots_, snk_h_v_u_19_24);
+        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(19);
         snk_h_comp_19_24.append(snk_h_v_u_19_24->name);
     }

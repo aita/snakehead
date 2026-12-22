@@ -63,8 +63,13 @@ void main()
     SNK_ENTER();
     // L37: print(report(), CFG)
     snakehead::str report_1 = ::snk::module_var_paths::report();
+    SNK_ROOTS(depth_.context(), snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, report_1);
     SNK_CHECK(37);
+    snakehead::shadow::safe_point();
     snakehead::print(report_1, ::snk::module_var_paths::CFG);
+    snakehead::shadow::root<0>(snk_roots_, report_1);
+    snakehead::shadow::safe_point();
 }
 
 // module_var_paths.py's top, which the initialisation runs.
@@ -75,36 +80,53 @@ void snk_h_top()
     SNK_ENTER();
     if (snakehead::len(snakehead::sys::argv) < 100) {
         ::snk::module_var_paths::MODE = snakehead::stored_global<snakehead::str>("short");
+        snakehead::shadow::safe_point();
         ::snk::module_var_paths::snk_h_set_MODE = true;
     } else {
         ::snk::module_var_paths::OTHER = snakehead::stored_global<snakehead::str>("long");
+        snakehead::shadow::safe_point();
         ::snk::module_var_paths::snk_h_set_OTHER = true;
     }
-    for (snakehead::Int ITEM_item_1 : snakehead::list<snakehead::Int>{1, 2, 3}) {
-        ::snk::module_var_paths::ITEM = ITEM_item_1;
-        SNK_SAFEPOINT(21);
-        ::snk::module_var_paths::snk_h_set_ITEM = true;
+    snakehead::shadow::safe_point();
+    SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::Int);
+    {
+        auto&& snk_held_1 = snakehead::list<snakehead::Int>{1, 2, 3};
+        snakehead::shadow::root<0>(snk_roots_, snk_held_1);
+        for (snakehead::Int ITEM_item_1 : snk_held_1) {
+            ::snk::module_var_paths::ITEM = ITEM_item_1;
+            SNK_SAFEPOINT(21);
+            ::snk::module_var_paths::snk_h_set_ITEM = true;
+        }
     }
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             // L24: VALUE: int = parse("x")
             snakehead::Int parse_1 = ::snk::module_var_paths::parse("x");
+            snakehead::shadow::root<1>(snk_roots_, parse_1);
             SNK_CHECK(24);
+            snakehead::shadow::safe_point();
             ::snk::module_var_paths::VALUE = snakehead::stored_global<snakehead::Int>(parse_1);
+            snakehead::shadow::root<1>(snk_roots_, parse_1);
             SNK_CHECK(24);
+            snakehead::shadow::safe_point();
         },
         snakehead::quiet(snakehead::except<Skip>([&](Skip*) {
             ::snk::module_var_paths::VALUE = snakehead::stored_global<snakehead::Int>(-1);
+            snakehead::shadow::safe_point();
         })));
     SNK_PASS
     ::snk::module_var_paths::WHOLE = snakehead::stored_global<snakehead::list<snakehead::Int>>(snakehead::list<snakehead::Int>());
+    snakehead::shadow::safe_point();
     if (snakehead::len(snakehead::sys::argv) >= 0) {
         ::snk::module_var_paths::WHOLE.append(1);
+        snakehead::shadow::safe_point();
     }
+    snakehead::shadow::safe_point();
     ::snk::module_var_paths::CFG = 3;
     ::snk::module_var_paths::main();
     SNK_CHECK(42);
+    snakehead::shadow::safe_point();
 }
 
 // The module's initialisation (module_var_paths.py's top): it runs once, at the first import of the module (again after one that raised).

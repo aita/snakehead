@@ -105,27 +105,47 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::stack<Strict> strict_obj;
+    SNK_ROOTS(depth_.context(), snakehead::stack<Strict>, snakehead::stack<Strict>,
+              snakehead::stack<Strict>, snakehead::stack<Strict>, snakehead::stack<Strict>,
+              snakehead::stack<Strict>, snakehead::stack<Strict>, snakehead::stack<Strict>, Strict*,
+              Strict*, Strict*, Strict*, Strict*, Strict*, Strict*, Strict*);
+    snakehead::shadow::root<0>(snk_roots_, strict_obj);
     snakehead::stack<Strict> strict_obj_1;
+    snakehead::shadow::root<1>(snk_roots_, strict_obj_1);
     snakehead::stack<Strict> strict_obj_2;
+    snakehead::shadow::root<2>(snk_roots_, strict_obj_2);
     snakehead::stack<Strict> strict_obj_3;
+    snakehead::shadow::root<3>(snk_roots_, strict_obj_3);
     snakehead::stack<Strict> strict_obj_4;
+    snakehead::shadow::root<4>(snk_roots_, strict_obj_4);
     snakehead::stack<Strict> strict_obj_5;
+    snakehead::shadow::root<5>(snk_roots_, strict_obj_5);
     snakehead::stack<Strict> strict_obj_6;
+    snakehead::shadow::root<6>(snk_roots_, strict_obj_6);
     snakehead::stack<Strict> strict_obj_7;
+    snakehead::shadow::root<7>(snk_roots_, strict_obj_7);
     Strict* a = snakehead::init(strict_obj.make(), 1);
+    snakehead::shadow::root<8>(snk_roots_, a);
     SNK_CHECK(29);
+    snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             // L31: print(a == Strict(-1))
             Strict* strict_1 = snakehead::init(strict_obj_1.make(), -1);
+            snakehead::shadow::root<9>(snk_roots_, strict_1);
             SNK_CHECK(31);
+            snakehead::shadow::safe_point();
             bool eq_1 = a->eq_(strict_1);
+            snakehead::shadow::root<9>(snk_roots_, strict_1);
             SNK_CHECK(31);
+            snakehead::shadow::safe_point();
             snakehead::print(eq_1);
+            snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
             snakehead::print("caught", snakehead::exception_str(e));
+            snakehead::shadow::safe_point();
         }));
     SNK_PASS
     snakehead::try_(
@@ -133,50 +153,82 @@ void main()
             SNK_FRAME(void);
             // L35: r = a != Strict(0)
             Strict* strict_2 = snakehead::init(strict_obj_2.make(), 0);
+            snakehead::shadow::root<10>(snk_roots_, strict_2);
             SNK_CHECK(35);
+            snakehead::shadow::safe_point();
             bool ne_1 = a->ne_(snakehead::box(strict_2));
+            snakehead::shadow::root<10>(snk_roots_, strict_2);
             SNK_CHECK(35);
+            snakehead::shadow::safe_point();
             bool r = ne_1;
             snakehead::print("no", r);
+            snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::KeyError>([&](snakehead::KeyError* e) {
             snakehead::print("caught", snakehead::exception_str(e));
+            snakehead::shadow::safe_point();
         }));
     SNK_PASS
     // L39: print(a == Strict(1), a != Strict(2))
     Strict* strict_3 = snakehead::init(strict_obj_3.make(), 1);
+    snakehead::shadow::root<11>(snk_roots_, strict_3);
     SNK_CHECK(39);
+    snakehead::shadow::safe_point();
     bool eq_2 = a->eq_(strict_3);
+    snakehead::shadow::root<11>(snk_roots_, strict_3);
     SNK_CHECK(39);
+    snakehead::shadow::safe_point();
     Strict* strict_4 = snakehead::init(strict_obj_4.make(), 2);
+    snakehead::shadow::root<12>(snk_roots_, strict_4);
     SNK_CHECK(39);
+    snakehead::shadow::safe_point();
     bool ne_2 = a->ne_(snakehead::box(strict_4));
+    snakehead::shadow::root<12>(snk_roots_, strict_4);
     SNK_CHECK(39);
+    snakehead::shadow::safe_point();
     snakehead::print(eq_2, ne_2);
+    snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             // L41: print(check(a, Strict(1)), check(a, Strict(-5)))
             Strict* strict_5 = snakehead::init(strict_obj_5.make(), 1);
+            snakehead::shadow::root<13>(snk_roots_, strict_5);
             SNK_CHECK(41);
+            snakehead::shadow::safe_point();
             bool check_1 = ::snk::eq_raises_checked::check(a, strict_5);
+            snakehead::shadow::root<8>(snk_roots_, a);
+            snakehead::shadow::root<13>(snk_roots_, strict_5);
             SNK_CHECK(41);
+            snakehead::shadow::safe_point();
             Strict* strict_6 = snakehead::init(strict_obj_6.make(), -5);
+            snakehead::shadow::root<14>(snk_roots_, strict_6);
             SNK_CHECK(41);
+            snakehead::shadow::safe_point();
             bool check_2 = ::snk::eq_raises_checked::check(a, strict_6);
+            snakehead::shadow::root<8>(snk_roots_, a);
+            snakehead::shadow::root<14>(snk_roots_, strict_6);
             SNK_CHECK(41);
+            snakehead::shadow::safe_point();
             snakehead::print(check_1, check_2);
+            snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
             snakehead::print("caught in call", snakehead::exception_str(e));
+            snakehead::shadow::safe_point();
         }));
     SNK_PASS
     // L44: print(a == Strict(-2) or True)
     Strict* strict_7 = snakehead::init(strict_obj_7.make(), -2);
+    snakehead::shadow::root<15>(snk_roots_, strict_7);
     SNK_CHECK(44);
+    snakehead::shadow::safe_point();
     bool eq_3 = a->eq_(strict_7);
+    snakehead::shadow::root<15>(snk_roots_, strict_7);
     SNK_CHECK(44);
+    snakehead::shadow::safe_point();
     snakehead::print(eq_3 || true);
+    snakehead::shadow::safe_point();
 }
 
 // eq_raises_checked.py's top, which the initialisation runs.
@@ -187,6 +239,7 @@ void snk_h_top()
     SNK_ENTER();
     ::snk::eq_raises_checked::main();
     SNK_CHECK(47);
+    snakehead::shadow::safe_point();
 }
 
 // The module's initialisation (eq_raises_checked.py's top): it runs once, at the first import of the module (again after one that raised).

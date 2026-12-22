@@ -53,10 +53,14 @@ void describe(snakehead::BaseException* e)
     static constexpr snakehead::Function fn_{"describe", "exception_chaining.py", 7};
     SNK_FRAME(void);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(e));
+    snakehead::shadow::root<0>(snk_roots_, e);
     snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)),
                      snakehead::exception_repr_or_none(snakehead::exception_cause(e)),
                      snakehead::exception_repr_or_none(snakehead::exception_context(e)),
                      snakehead::exception_suppress_context(e));
+    snakehead::shadow::root<0>(snk_roots_, e);
+    snakehead::shadow::safe_point();
 }
 
 // L11: def fail_inside() -> None:
@@ -98,8 +102,10 @@ void main()
             SNK_FRAME(void);
             ::snk::exception_chaining::describe(v);
             SNK_CHECK(30);
+            snakehead::shadow::safe_point();
             snakehead::print(snakehead::same_object(snakehead::exception_cause(v),
                                                     snakehead::exception_context(v)));
+            snakehead::shadow::safe_point();
         }));
     SNK_PASS
     snakehead::try_(
@@ -124,26 +130,36 @@ void main()
             SNK_FRAME(void);
             ::snk::exception_chaining::describe(v);
             SNK_CHECK(38);
+            snakehead::shadow::safe_point();
         }));
     SNK_PASS
+    SNK_ROOTS(depth_.context(), snakehead::ValueError*, snakehead::KeyError*, snakehead::OSError*,
+              snakehead::shadow::ErasedWide, snakehead::ValueError*);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             // L40: raise ValueError("v") from KeyError
             snakehead::ValueError* snk_u = snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("v")));
+            snakehead::shadow::root<0>(snk_roots_, snk_u);
+            snakehead::shadow::safe_point();
             snakehead::KeyError* snk_u_1 = snakehead::exception_with<snakehead::KeyError>();
+            snakehead::shadow::root<1>(snk_roots_, snk_u_1);
+            snakehead::shadow::safe_point();
             SNK_RAISE(snakehead::with_cause(snk_u, snk_u_1), 40);
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* v) {
             SNK_FRAME(void);
             ::snk::exception_chaining::describe(v);
             SNK_CHECK(42);
+            snakehead::shadow::safe_point();
         }));
     SNK_PASS
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             snakehead::OSError* cause = snakehead::exception_with<snakehead::OSError>(snakehead::box(snakehead::str("disk")));
+            snakehead::shadow::root<2>(snk_roots_, cause);
+            snakehead::shadow::safe_point();
             // L45: raise ValueError("v") from cause
             SNK_RAISE(snakehead::with_cause(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("v"))), cause),
                       45);
@@ -152,6 +168,7 @@ void main()
             SNK_FRAME(void);
             ::snk::exception_chaining::describe(v);
             SNK_CHECK(47);
+            snakehead::shadow::safe_point();
         }));
     SNK_PASS
     snakehead::try_(
@@ -176,6 +193,7 @@ void main()
             SNK_FRAME(void);
             ::snk::exception_chaining::describe(v);
             SNK_CHECK(54);
+            snakehead::shadow::safe_point();
         }));
     SNK_PASS
     snakehead::try_(
@@ -192,6 +210,7 @@ void main()
                     SNK_FRAME(void);
                     ::snk::exception_chaining::fail_inside();
                     SNK_CHECK(59);
+                    snakehead::shadow::safe_point();
                 }));
             SNK_PASS
         },
@@ -199,6 +218,7 @@ void main()
             SNK_FRAME(void);
             ::snk::exception_chaining::describe(r);
             SNK_CHECK(61);
+            snakehead::shadow::safe_point();
         }));
     SNK_PASS
     snakehead::try_(
@@ -223,23 +243,30 @@ void main()
             SNK_FRAME(void);
             ::snk::exception_chaining::describe(v);
             SNK_CHECK(68);
+            snakehead::shadow::safe_point();
         }));
     SNK_PASS
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            snakehead::with_(snk_fn_, 70, snakehead::make<Exit>(), [&](Exit*) {
-                SNK_FRAME(void);
-                // L71: raise KeyError("in with")
-                SNK_RAISE(snakehead::exception_with<snakehead::KeyError>(snakehead::box(snakehead::str("in with"))),
-                          71);
-            });
+            {
+                auto&& snk_held_1 = snakehead::make<Exit>();
+                snakehead::shadow::root<3>(snk_roots_, snk_held_1);
+                snakehead::shadow::safe_point();
+                snakehead::with_(snk_fn_, 70, snk_held_1, [&](Exit*) {
+                    SNK_FRAME(void);
+                    // L71: raise KeyError("in with")
+                    SNK_RAISE(snakehead::exception_with<snakehead::KeyError>(snakehead::box(snakehead::str("in with"))),
+                              71);
+                });
+            }
             SNK_PASS
         },
         snakehead::except<snakehead::LookupError>([&](snakehead::LookupError* e) {
             SNK_FRAME(void);
             ::snk::exception_chaining::describe(e);
             SNK_CHECK(73);
+            snakehead::shadow::safe_point();
         }));
     SNK_PASS
     snakehead::try_(
@@ -262,11 +289,17 @@ void main()
         snakehead::except<snakehead::KeyError>([&](snakehead::KeyError* again) {
             snakehead::print(snakehead::same_object(snakehead::exception_cause(again), again),
                              snakehead::exception_str_or_none(snakehead::exception_context(again)));
+            snakehead::shadow::safe_point();
         }));
     snakehead::onward_if_raised();
+    snakehead::shadow::safe_point();
     snakehead::ValueError* plain = snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("never raised")));
+    snakehead::shadow::root<4>(snk_roots_, plain);
+    snakehead::shadow::safe_point();
     ::snk::exception_chaining::describe(plain);
+    snakehead::shadow::root<4>(snk_roots_, plain);
     SNK_CHECK(82);
+    snakehead::shadow::safe_point();
 }
 
 // exception_chaining.py's top, which the initialisation runs.
@@ -277,6 +310,7 @@ void snk_h_top()
     SNK_ENTER();
     ::snk::exception_chaining::main();
     SNK_CHECK(85);
+    snakehead::shadow::safe_point();
 }
 
 // The module's initialisation (exception_chaining.py's top): it runs once, at the first import of the module (again after one that raised).

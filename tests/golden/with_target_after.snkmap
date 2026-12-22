@@ -19,46 +19,46 @@ f 61 66 22 __enter__
 69 25 def __exit__(self, et: type[BaseException] | None, ev: BaseException | None, tb: Any) -> bool:
 74 26 return True
 f 70 75 25 __exit__
-99 58 yield 1
-108 59 with N() as n:
-111 60 raise KeyError("x")
-l 108 113
+103 58 yield 1
 114 59 with N() as n:
-119 61 yield n
-c 90 131 57 gen
-169 29 def plain() -> int:
-177 30 with Res() as r:
-181 31 print(1)
-l 179 182
-183 30 with Res() as r:
-184 32 return r.n
-f 170 185 29 plain
-188 35 def swallowed() -> int:
-195 36 with N() as n:
-199 37 raise KeyError("sw")
-l 195 201
-202 36 with N() as n:
-203 38 return n + 10
-f 189 204 35 swallowed
-207 41 def maybe(flag: bool) -> int:
-214 42 with N() as n:
-217 43 if flag:
-219 44 raise KeyError("sw")
-222 45 print("ran", n * 2)
-l 214 223
-224 42 with N() as n:
-225 46 return n + 20
-f 208 226 41 maybe
-228 51 def get() -> int:
-233 52 return r.n * 3
-f 229 234 51 get
-242 49 def shared() -> int:
-252 50 with Res() as r:
-256 51 def get() -> int:
-l 254 257
-258 50 with Res() as r:
-259 53 r.n = 5
-261 54 return get() + r.n
-f 243 264 49 shared
-267 64 print(plain(), swallowed(), maybe(True), maybe(False), shared(), list(gen()))
-f 268 292 1 <module>
+122 60 raise KeyError("x")
+l 118 126
+128 59 with N() as n:
+134 61 yield n
+c 90 148 57 gen
+187 29 def plain() -> int:
+195 30 with Res() as r:
+203 31 print(1)
+l 200 205
+206 30 with Res() as r:
+207 32 return r.n
+f 188 208 29 plain
+211 35 def swallowed() -> int:
+222 36 with N() as n:
+231 37 raise KeyError("sw")
+l 226 233
+235 36 with N() as n:
+236 38 return n + 10
+f 212 237 35 swallowed
+240 41 def maybe(flag: bool) -> int:
+251 42 with N() as n:
+259 43 if flag:
+261 44 raise KeyError("sw")
+264 45 print("ran", n * 2)
+l 255 266
+268 42 with N() as n:
+269 46 return n + 20
+f 241 270 41 maybe
+272 51 def get() -> int:
+277 52 return r.n * 3
+f 273 278 51 get
+286 49 def shared() -> int:
+298 50 with Res() as r:
+305 51 def get() -> int:
+l 302 306
+307 50 with Res() as r:
+308 53 r.n = 5
+310 54 return get() + r.n
+f 287 315 49 shared
+318 64 print(plain(), swallowed(), maybe(True), maybe(False), shared(), list(gen()))
+f 319 372 1 <module>

@@ -28,80 +28,151 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::dict<double, snakehead::str> d;
+    SNK_ROOTS(depth_.context(), snakehead::dict<double, snakehead::str>, snakehead::str,
+              snakehead::dict<std::pair<snakehead::Int, snakehead::Int>, snakehead::str>,
+              snakehead::shadow::ErasedWide, snakehead::set<std::pair<snakehead::Int,
+              snakehead::str>>, snakehead::set<double>, snakehead::dict<std::pair<snakehead::Int,
+              snakehead::Int>, snakehead::Int>, snakehead::dict<std::pair<Side, double>,
+              snakehead::Int>, snakehead::Int, snakehead::Int,
+              snakehead::set<std::tuple<snakehead::Int, snakehead::Int, snakehead::Int>>,
+              snakehead::list<std::tuple<snakehead::Int, snakehead::Int, snakehead::Int>>,
+              snakehead::dict<std::tuple<snakehead::Int, double, snakehead::str>, bool>,
+              snakehead::dict<double, snakehead::Int>, snakehead::dict<double, snakehead::Int>);
+    snakehead::shadow::root<0>(snk_roots_, d);
     d.set(0.5, "half");
+    snakehead::shadow::safe_point();
     d.set(0.0, "zero");
+    snakehead::shadow::safe_point();
     d.set(-0.0, "minus zero");
+    snakehead::shadow::safe_point();
     d.set(1e300 * 10.0, "inf");
+    snakehead::shadow::safe_point();
     d.set(2.5, "x");
+    snakehead::shadow::safe_point();
     snakehead::print(d, snakehead::len(d), d.contains(0.5), d.contains(-0.0), d.get(3.0, "none"),
                      d[0.0]);
+    snakehead::shadow::root<0>(snk_roots_, d);
+    snakehead::shadow::safe_point();
     d.erase(0.5);
     SNK_CHECK(19);
+    snakehead::shadow::safe_point();
     // L20: print(d, d.pop(2.5), d)
     snakehead::str tmp_1 = d.pop(2.5);
+    snakehead::shadow::root<1>(snk_roots_, tmp_1);
     SNK_CHECK(20);
+    snakehead::shadow::safe_point();
     snakehead::print(d, tmp_1, d);
+    snakehead::shadow::root<0>(snk_roots_, d);
+    snakehead::shadow::root<1>(snk_roots_, tmp_1);
+    snakehead::shadow::safe_point();
     snakehead::dict<std::pair<snakehead::Int, snakehead::Int>, snakehead::str> grid = snakehead::dict<std::pair<snakehead::Int, snakehead::Int>, snakehead::str>{{std::pair<snakehead::Int, snakehead::Int>{0, 0}, "origin"},
                                                                                                                                                                  {std::pair<snakehead::Int, snakehead::Int>{1, 2}, "a"}};
+    snakehead::shadow::root<2>(snk_roots_, grid);
     grid.set(std::pair<snakehead::Int, snakehead::Int>{2, 1}, "b");
+    snakehead::shadow::safe_point();
     grid.set(std::pair<snakehead::Int, snakehead::Int>{1, 2}, "c");
+    snakehead::shadow::safe_point();
     snakehead::print(grid, grid.contains(std::pair<snakehead::Int, snakehead::Int>{1, 2}),
                      grid.contains(std::pair<snakehead::Int, snakehead::Int>{2, 2}),
                      grid[std::pair<snakehead::Int, snakehead::Int>{2, 1}]);
-    for (auto [key, name] : grid.items()) {
-        SNK_SAFEPOINT(25);
-        snakehead::print(key, name);
+    snakehead::shadow::root<2>(snk_roots_, grid);
+    snakehead::shadow::safe_point();
+    {
+        auto&& snk_held_1 = grid.items();
+        snakehead::shadow::root<3>(snk_roots_, snk_held_1);
+        snakehead::shadow::safe_point();
+        for (auto [key, name] : snk_held_1) {
+            snakehead::shadow::safe_point();
+            SNK_SAFEPOINT(25);
+            snakehead::print(key, name);
+        }
     }
     snakehead::set<std::pair<snakehead::Int, snakehead::str>> seen;
+    snakehead::shadow::root<4>(snk_roots_, seen);
     seen.add(std::pair<snakehead::Int, snakehead::str>{1, "a"});
+    snakehead::shadow::safe_point();
     seen.add(std::pair<snakehead::Int, snakehead::str>{1, "a"});
+    snakehead::shadow::safe_point();
     seen.add(std::pair<snakehead::Int, snakehead::str>{0, "b"});
+    snakehead::shadow::safe_point();
     snakehead::print(snakehead::len(seen), seen.sorted(),
                      seen.contains(std::pair<snakehead::Int, snakehead::str>{0, "b"}));
+    snakehead::shadow::root<4>(snk_roots_, seen);
+    snakehead::shadow::safe_point();
     snakehead::set<double> fs = snakehead::set<double>{1.5, -0.0, 0.0, 2.25, 1.5};
+    snakehead::shadow::root<5>(snk_roots_, fs);
     snakehead::print(fs.sorted(), snakehead::len(fs));
+    snakehead::shadow::root<5>(snk_roots_, fs);
+    snakehead::shadow::safe_point();
     snakehead::dict<std::pair<snakehead::Int, snakehead::Int>, snakehead::Int> snk_h_comp_34_13;
+    snakehead::shadow::root<6>(snk_roots_, snk_h_comp_34_13);
     for (std::int64_t snk_h_v_x_34_13 = 0; snk_h_v_x_34_13 < 10; snk_h_v_x_34_13++) {
+        snakehead::shadow::safe_point();
         snk_h_comp_34_13.set(std::pair<snakehead::Int,
                              snakehead::Int>{snakehead::mod64(snk_h_v_x_34_13, 2), snakehead::mod64(snk_h_v_x_34_13, 3)},
                              snk_h_v_x_34_13);
     }
     snakehead::dict<std::pair<snakehead::Int, snakehead::Int>, snakehead::Int> counts = snk_h_comp_34_13;
     snakehead::print(counts);
+    snakehead::shadow::safe_point();
     snakehead::dict<std::pair<Side, double>, snakehead::Int> sides = snakehead::dict<std::pair<Side, double>, snakehead::Int>{{std::pair<Side,
                                                                                                                                double>{Side::LEFT, 0.5},
                                                                                                                                1}};
+    snakehead::shadow::root<7>(snk_roots_, sides);
     sides.set(std::pair<Side, double>{Side::RIGHT, 0.5}, 2);
+    snakehead::shadow::safe_point();
     // L38: print(len(sides), sides[(Side.LEFT, 0.5)], sorted({(a, b, a + b) for a in range(2) for b in range(2)}))
     snakehead::Int snk_u = snakehead::len(sides);
+    snakehead::shadow::root<8>(snk_roots_, snk_u);
+    snakehead::shadow::root<7>(snk_roots_, sides);
+    snakehead::shadow::safe_point();
     snakehead::Int snk_u_1 = sides[std::pair<Side, double>{Side::LEFT, 0.5}];
+    snakehead::shadow::root<9>(snk_roots_, snk_u_1);
     snakehead::set<std::tuple<snakehead::Int, snakehead::Int, snakehead::Int>> snk_h_comp_38_54;
+    snakehead::shadow::root<10>(snk_roots_, snk_h_comp_38_54);
     for (std::int64_t snk_h_v_a_38_54 = 0; snk_h_v_a_38_54 < 2; ) {
+        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(38);
         const std::int64_t snk_h_v_a_38_54_end_1 = snakehead::range_block_end(snk_h_v_a_38_54, 2,
                                                                               1);
         for (; snk_h_v_a_38_54 < snk_h_v_a_38_54_end_1; snk_h_v_a_38_54++) {
+            snakehead::shadow::safe_point();
             for (std::int64_t snk_h_v_b_38_54 = 0; snk_h_v_b_38_54 < 2; snk_h_v_b_38_54++) {
+                snakehead::shadow::safe_point();
                 snk_h_comp_38_54.add(std::tuple<snakehead::Int, snakehead::Int,
                                      snakehead::Int>{snk_h_v_a_38_54, snk_h_v_b_38_54, snk_h_v_a_38_54 + snk_h_v_b_38_54});
             }
         }
     }
     snakehead::list<std::tuple<snakehead::Int, snakehead::Int, snakehead::Int>> snk_u_2 = snk_h_comp_38_54.sorted();
+    snakehead::shadow::root<11>(snk_roots_, snk_u_2);
+    snakehead::shadow::safe_point();
     snakehead::print(snk_u, snk_u_1, snk_u_2);
+    snakehead::shadow::root<8>(snk_roots_, snk_u);
+    snakehead::shadow::root<9>(snk_roots_, snk_u_1);
+    snakehead::shadow::root<11>(snk_roots_, snk_u_2);
+    snakehead::shadow::safe_point();
     snakehead::dict<std::tuple<snakehead::Int, double, snakehead::str>, bool> tri = snakehead::dict<std::tuple<snakehead::Int, double, snakehead::str>, bool>{{std::tuple<snakehead::Int,
                                                                                                                                                                double,
                                                                                                                                                                snakehead::str>{1, 2.5, "x"},
                                                                                                                                                                true}};
+    snakehead::shadow::root<12>(snk_roots_, tri);
     snakehead::print(tri,
                      tri.get(std::tuple<snakehead::Int, double, snakehead::str>{1, 2.5, "x"}, false),
                      tri.get(std::tuple<snakehead::Int, double, snakehead::str>{1, 2.5, "y"}, false));
+    snakehead::shadow::root<12>(snk_roots_, tri);
+    snakehead::shadow::safe_point();
     snakehead::dict<double, snakehead::Int> snk_h_comp_41_9;
+    snakehead::shadow::root<13>(snk_roots_, snk_h_comp_41_9);
     for (std::int64_t snk_h_v_x_41_9 = 0; snk_h_v_x_41_9 < 5; snk_h_v_x_41_9++) {
+        snakehead::shadow::safe_point();
         snk_h_comp_41_9.set(snakehead::truediv(snk_h_v_x_41_9, 2), snk_h_v_x_41_9 * snk_h_v_x_41_9);
     }
     snakehead::dict<double, snakehead::Int> sq = snk_h_comp_41_9;
+    snakehead::shadow::root<14>(snk_roots_, sq);
     snakehead::print(sq, sq.setdefault(9.5, 0), sq);
+    snakehead::shadow::root<14>(snk_roots_, sq);
+    snakehead::shadow::safe_point();
 }
 
 }  // namespace snk::keys

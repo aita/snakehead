@@ -414,94 +414,184 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::stack<Tag> tag_obj;
+    SNK_ROOTS(depth_.context(), snakehead::stack<Tag>, snakehead::stack<Tag>, snakehead::stack<Tag>,
+              snakehead::stack<Version>, snakehead::stack<Version>, snakehead::stack<Version>,
+              snakehead::stack<Version>, snakehead::stack<Release>, snakehead::stack<Release>,
+              snakehead::stack<Release>, snakehead::stack<Release>, snakehead::set<Card>,
+              snakehead::dict<Cell, snakehead::str>, snakehead::dict<Move, snakehead::Int>,
+              snakehead::set<Tag*>, snakehead::dict<Tag*, snakehead::Int>,
+              snakehead::shadow::ErasedWide, Tag*, Version*, Version*, Release*, Release*, Stamp,
+              Handle*, Handle*, Group*, Group*, Group*);
+    snakehead::shadow::root<0>(snk_roots_, tag_obj);
     snakehead::stack<Tag> tag_obj_1;
+    snakehead::shadow::root<1>(snk_roots_, tag_obj_1);
     snakehead::stack<Tag> tag_obj_2;
+    snakehead::shadow::root<2>(snk_roots_, tag_obj_2);
     snakehead::stack<Version> version_obj;
+    snakehead::shadow::root<3>(snk_roots_, version_obj);
     snakehead::stack<Version> version_obj_1;
+    snakehead::shadow::root<4>(snk_roots_, version_obj_1);
     snakehead::stack<Version> version_obj_2;
+    snakehead::shadow::root<5>(snk_roots_, version_obj_2);
     snakehead::stack<Version> version_obj_3;
+    snakehead::shadow::root<6>(snk_roots_, version_obj_3);
     snakehead::stack<Release> release_obj;
+    snakehead::shadow::root<7>(snk_roots_, release_obj);
     snakehead::stack<Release> release_obj_1;
+    snakehead::shadow::root<8>(snk_roots_, release_obj_1);
     snakehead::stack<Release> release_obj_2;
+    snakehead::shadow::root<9>(snk_roots_, release_obj_2);
     snakehead::stack<Release> release_obj_3;
+    snakehead::shadow::root<10>(snk_roots_, release_obj_3);
     snakehead::set<Card> hand = snakehead::set<Card>{Card{10, Suit::HEARTS}, Card{1, Suit::SPADES},
                                                      Card{10, Suit::HEARTS}};
+    snakehead::shadow::root<11>(snk_roots_, hand);
     snakehead::print(snakehead::len(hand), hand.contains(Card{10, Suit::HEARTS}),
                      hand.contains(Card{2, Suit::HEARTS}));
+    snakehead::shadow::root<11>(snk_roots_, hand);
+    snakehead::shadow::safe_point();
     snakehead::dict<Cell, snakehead::str> seen = snakehead::dict<Cell, snakehead::str>{{Cell{0, 0, 1},
                                                                                         "origin"}};
+    snakehead::shadow::root<12>(snk_roots_, seen);
     seen.set(Cell{0, 0, 2}, "again");
+    snakehead::shadow::safe_point();
     seen.set(Cell{1, 2, 0}, "other");
+    snakehead::shadow::safe_point();
     snakehead::print(snakehead::len(seen), seen[Cell{0, 0, 0}], seen.contains(Cell{1, 2, 9}), seen);
+    snakehead::shadow::root<12>(snk_roots_, seen);
+    snakehead::shadow::safe_point();
     snakehead::dict<Move, snakehead::Int> moves = snakehead::dict<Move, snakehead::Int>{{Move{Cell{0, 0, 0}, Cell{0, 1, 0}},
                                                                                          1}};
+    snakehead::shadow::root<13>(snk_roots_, moves);
     moves.update(Move{Cell{0, 0, 5}, Cell{0, 1, 0}}, snakehead::aug_add{}, 1);
+    snakehead::shadow::safe_point();
     snakehead::print(moves, moves.contains(Move{Cell{1, 1, 0}, Cell{0, 0, 0}}));
-    snakehead::set<Tag*> tags = snakehead::set<Tag*>{snakehead::init(snakehead::make<Tag>(), "a", "red", 0),
-                                                     snakehead::init(snakehead::make<Tag>(), "a", "blue", 0),
-                                                     snakehead::init(snakehead::make<Tag>(), "b", "", 0)};
+    snakehead::shadow::root<13>(snk_roots_, moves);
+    snakehead::shadow::safe_point();
+    snakehead::set<Tag*> tags = snakehead::set<Tag*>{snakehead::init_rooted(snakehead::make<Tag>(), "a", "red", 0),
+                                                     snakehead::init_rooted(snakehead::make<Tag>(), "a", "blue", 0),
+                                                     snakehead::init_rooted(snakehead::make<Tag>(), "b", "", 0)};
+    snakehead::shadow::root<14>(snk_roots_, tags);
+    snakehead::shadow::safe_point();
     snakehead::print(snakehead::len(tags),
-                     tags.contains(snakehead::init(tag_obj.make(), "a", "green", 0)),
-                     tags.contains(snakehead::init(tag_obj_1.make(), "a", "red", 3)),
-                     !tags.contains(snakehead::init(tag_obj_2.make(), "c", "", 0)));
+                     tags.contains(snakehead::init_rooted(tag_obj.make(), "a", "green", 0)),
+                     tags.contains(snakehead::init_rooted(tag_obj_1.make(), "a", "red", 3)),
+                     !tags.contains(snakehead::init_rooted(tag_obj_2.make(), "c", "", 0)));
+    snakehead::shadow::root<14>(snk_roots_, tags);
+    snakehead::shadow::safe_point();
     snakehead::dict<Tag*, snakehead::Int> by_tag;
-    for (Tag* t : snakehead::list<Tag*>{snakehead::init(snakehead::make<Tag>(), "x", "", 0),
-                                        snakehead::init(snakehead::make<Tag>(), "y", "", 0),
-                                        snakehead::init(snakehead::make<Tag>(), "x", "", 4)}) {
-        SNK_SAFEPOINT(84);
-        by_tag.set(t, by_tag.get(t, 0) + 1);
+    snakehead::shadow::root<15>(snk_roots_, by_tag);
+    {
+        auto&& snk_held_1 = snakehead::list<Tag*>{snakehead::init_rooted(snakehead::make<Tag>(), "x", "", 0),
+                                                  snakehead::init_rooted(snakehead::make<Tag>(), "y", "", 0),
+                                                  snakehead::init_rooted(snakehead::make<Tag>(), "x", "", 4)};
+        snakehead::shadow::root<16>(snk_roots_, snk_held_1);
+        snakehead::shadow::safe_point();
+        for (Tag* t : snk_held_1) {
+            snakehead::shadow::root<17>(snk_roots_, t);
+            snakehead::shadow::safe_point();
+            SNK_SAFEPOINT(84);
+            by_tag.set(t, by_tag.get(t, 0) + 1);
+            snakehead::shadow::root<17>(snk_roots_, t);
+        }
     }
     snakehead::print(by_tag);
-    Version* v1 = snakehead::init(snakehead::make<Version>(), 1, 2, "beta");
-    Version* v2 = snakehead::init(version_obj.make(), 1, 10, "");
+    snakehead::shadow::root<15>(snk_roots_, by_tag);
+    snakehead::shadow::safe_point();
+    Version* v1 = snakehead::init_rooted(snakehead::make<Version>(), 1, 2, "beta");
+    snakehead::shadow::root<18>(snk_roots_, v1);
+    snakehead::shadow::safe_point();
+    Version* v2 = snakehead::init_rooted(version_obj.make(), 1, 10, "");
+    snakehead::shadow::root<19>(snk_roots_, v2);
+    snakehead::shadow::safe_point();
     snakehead::print(v1->lt_(v2), v1->le_(v2), v1->gt_(v2), v1->ge_(v2),
-                     v1->eq_(snakehead::init(version_obj_1.make(), 1, 2, "")),
-                     v1->le_(snakehead::init(version_obj_2.make(), 1, 2, "")),
-                     v1->lt_(snakehead::init(version_obj_3.make(), 1, 2, "")));
-    Release* r1 = snakehead::init(release_obj.make(), v1, 0.5);
-    Release* r2 = snakehead::init(release_obj_1.make(),
-                                  snakehead::init(snakehead::make<Version>(), 1, 2, "rc"), 0.25);
+                     v1->eq_(snakehead::init_rooted(version_obj_1.make(), 1, 2, "")),
+                     v1->le_(snakehead::init_rooted(version_obj_2.make(), 1, 2, "")),
+                     v1->lt_(snakehead::init_rooted(version_obj_3.make(), 1, 2, "")));
+    snakehead::shadow::root<19>(snk_roots_, v2);
+    snakehead::shadow::safe_point();
+    Release* r1 = snakehead::init_rooted(release_obj.make(), v1, 0.5);
+    snakehead::shadow::root<20>(snk_roots_, r1);
+    snakehead::shadow::root<18>(snk_roots_, v1);
+    snakehead::shadow::safe_point();
+    Release* r2 = snakehead::init_rooted(release_obj_1.make(),
+                                         snakehead::init_rooted(snakehead::make<Version>(), 1, 2, "rc"),
+                                         0.25);
+    snakehead::shadow::root<21>(snk_roots_, r2);
+    snakehead::shadow::safe_point();
     snakehead::print(r1->lt_(r2), r1->gt_(r2),
-                     r1->ge_(snakehead::init(release_obj_2.make(), snakehead::init(snakehead::make<Version>(), 1, 2, ""), 0.5)),
-                     snakehead::init(release_obj_3.make(), snakehead::init(snakehead::make<Version>(), 0, 9, ""), 9.0)->lt_(r1),
+                     r1->ge_(snakehead::init_rooted(release_obj_2.make(), snakehead::init_rooted(snakehead::make<Version>(), 1, 2, ""), 0.5)),
+                     snakehead::init_rooted(release_obj_3.make(), snakehead::init_rooted(snakehead::make<Version>(), 0, 9, ""), 9.0)->lt_(r1),
                      r1->le_(r1));
+    snakehead::shadow::root<20>(snk_roots_, r1);
+    snakehead::shadow::root<21>(snk_roots_, r2);
+    snakehead::shadow::safe_point();
     Stamp s1{1, 0.5};
+    snakehead::shadow::root<22>(snk_roots_, s1);
     double nan = snakehead::parse_float("nan");
     SNK_CHECK(95);
+    snakehead::shadow::safe_point();
     snakehead::print(s1.lt_(Stamp{1, 0.75}), s1.ge_(Stamp{0, 9.0}), Stamp{1, nan}.lt_(s1),
                      Stamp{1, nan}.gt_(s1), Stamp{1, nan}.le_(s1));
-    Handle* h1 = snakehead::init(snakehead::make<Handle>(), 1);
-    Handle* h2 = snakehead::init(snakehead::make<Handle>(), 1);
+    snakehead::shadow::root<22>(snk_roots_, s1);
+    snakehead::shadow::safe_point();
+    Handle* h1 = snakehead::init_rooted(snakehead::make<Handle>(), 1);
+    snakehead::shadow::root<23>(snk_roots_, h1);
+    snakehead::shadow::safe_point();
+    Handle* h2 = snakehead::init_rooted(snakehead::make<Handle>(), 1);
+    snakehead::shadow::root<24>(snk_roots_, h2);
+    snakehead::shadow::safe_point();
     snakehead::print(h1 == h2, true, h1 != h2,
                      snakehead::py_contains(snakehead::list<Handle*>{h2}, h1),
                      snakehead::py_contains(snakehead::list<Handle*>{h2, h1}, h1));
-    Group* g1 = snakehead::init(snakehead::make<Group>(),
-                                snakehead::set<snakehead::str>{"ann", "bob"},
-                                std::variant<snakehead::Int,
-                                snakehead::str>{std::in_place_index<0>, 1}, nullptr);
-    Group* g2 = snakehead::init(snakehead::make<Group>(),
-                                snakehead::set<snakehead::str>{"bob", "ann"},
-                                std::variant<snakehead::Int,
-                                snakehead::str>{std::in_place_index<0>, 1}, nullptr);
-    Group* g3 = snakehead::init(snakehead::make<Group>(), snakehead::set<snakehead::str>{"ann"},
-                                std::variant<snakehead::Int,
-                                snakehead::str>{std::in_place_index<1>, "1"}, nullptr);
+    snakehead::shadow::root<23>(snk_roots_, h1);
+    snakehead::shadow::safe_point();
+    Group* g1 = snakehead::init_rooted(snakehead::make<Group>(),
+                                       snakehead::set<snakehead::str>{"ann", "bob"},
+                                       std::variant<snakehead::Int,
+                                       snakehead::str>{std::in_place_index<0>, 1}, nullptr);
+    snakehead::shadow::root<25>(snk_roots_, g1);
+    snakehead::shadow::safe_point();
+    Group* g2 = snakehead::init_rooted(snakehead::make<Group>(),
+                                       snakehead::set<snakehead::str>{"bob", "ann"},
+                                       std::variant<snakehead::Int,
+                                       snakehead::str>{std::in_place_index<0>, 1}, nullptr);
+    snakehead::shadow::root<26>(snk_roots_, g2);
+    snakehead::shadow::safe_point();
+    Group* g3 = snakehead::init_rooted(snakehead::make<Group>(),
+                                       snakehead::set<snakehead::str>{"ann"},
+                                       std::variant<snakehead::Int,
+                                       snakehead::str>{std::in_place_index<1>, "1"}, nullptr);
+    snakehead::shadow::root<27>(snk_roots_, g3);
+    snakehead::shadow::safe_point();
     // L105: print(g1 == g2, g1 == g3, Group({"ann"}, "x", g1) == Group({"ann"}, "x", g2), Group(set(), 1, g3) == Group(set(), 1, g1))
     bool eq_1 = g1->eq_(g2);
+    snakehead::shadow::root<26>(snk_roots_, g2);
     SNK_CHECK(105);
+    snakehead::shadow::safe_point();
     bool eq_2 = g1->eq_(g3);
+    snakehead::shadow::root<27>(snk_roots_, g3);
     SNK_CHECK(105);
-    bool eq_3 = snakehead::init(snakehead::make<Group>(), snakehead::set<snakehead::str>{"ann"},
-                                std::variant<snakehead::Int,
-                                snakehead::str>{std::in_place_index<1>, "x"},
-                                g1)->eq_(snakehead::init(snakehead::make<Group>(), snakehead::set<snakehead::str>{"ann"}, std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "x"}, g2));
+    snakehead::shadow::safe_point();
+    bool eq_3 = snakehead::init_rooted(snakehead::make<Group>(),
+                                       snakehead::set<snakehead::str>{"ann"},
+                                       std::variant<snakehead::Int,
+                                       snakehead::str>{std::in_place_index<1>, "x"},
+                                       g1)->eq_(snakehead::init_rooted(snakehead::make<Group>(), snakehead::set<snakehead::str>{"ann"}, std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "x"}, g2));
+    snakehead::shadow::root<25>(snk_roots_, g1);
+    snakehead::shadow::root<26>(snk_roots_, g2);
     SNK_CHECK(105);
-    bool eq_4 = snakehead::init(snakehead::make<Group>(), snakehead::set<snakehead::str>(),
-                                std::variant<snakehead::Int,
-                                snakehead::str>{std::in_place_index<0>, 1},
-                                g3)->eq_(snakehead::init(snakehead::make<Group>(), snakehead::set<snakehead::str>(), std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 1}, g1));
+    snakehead::shadow::safe_point();
+    bool eq_4 = snakehead::init_rooted(snakehead::make<Group>(), snakehead::set<snakehead::str>(),
+                                       std::variant<snakehead::Int,
+                                       snakehead::str>{std::in_place_index<0>, 1},
+                                       g3)->eq_(snakehead::init_rooted(snakehead::make<Group>(), snakehead::set<snakehead::str>(), std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 1}, g1));
+    snakehead::shadow::root<27>(snk_roots_, g3);
+    snakehead::shadow::root<25>(snk_roots_, g1);
     SNK_CHECK(105);
+    snakehead::shadow::safe_point();
     snakehead::print(eq_1, eq_2, eq_3, eq_4);
+    snakehead::shadow::safe_point();
 }
 
 }  // namespace snk::dataclass_compare

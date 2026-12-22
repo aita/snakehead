@@ -7,7 +7,7 @@ file features_structural.cppm features_structural.py
 183 49 class Options(TypedDict, total=False):
 200 32 def describe(s: Shape) -> str:
 206 33 return s.name + "=" + str(s.area())
-f 201 211 32 describe
+f 201 217 32 describe
 file features_structural.impl.cpp features_structural.py
 30 15 def __init__(self, side: float) -> None:
 35 16 self.name = "square"
@@ -36,44 +36,44 @@ f 119 124 40 norm1
 234 63 assert_never(m)
 f 225 238 57 speed
 241 70 def double(x: int | str) -> int | str:
-246 71 if isinstance(x, int):
-247 72 return x * 2
-250 73 return x + x
-f 242 252 70 double
-255 80 def find(k: int, missing_ok: bool = False) -> str | None:
-260 81 if k > 0:
-261 82 return "v" + str(k)
-264 83 if missing_ok:
-265 84 return None
-267 85 return "none"
-f 256 268 80 find
-271 88 def main() -> None:
-282 89 print(describe(Square(3.0)), describe(Circle(2.0)))
-292 90 shapes: list[Shape] = [Square(2.0), Circle(1.0)]
-299 91 print([describe(s) for s in shapes])
-308 93 p = Point(1, 2)
-310 94 print(p, p[0], p[-1], p.norm1(), p == Point(1, 2), Point(1) < Point(1, 1))
-313 95 print(p._replace(y=9))
-314 96 seen = {p: "a"}
-315 97 print(seen[Point(1, 2)])
-316 99 m: Movie = {"title": "T"}
-317 100 print(m, "year" in m, m.get("year"), m.get("year", 0))
-320 101 m["year"] = 2020
-322 102 print(m, len(m), m["year"])
-326 103 o: Options = {"name": "n"}
-327 104 o["verbose"] = True
-328 105 print(o, "verbose" in o)
-329 106 del o["verbose"]
-331 107 print(o)
-332 108 print(m == {"title": "T", "year": 2020})
-334 110 print(speed("fast"), speed("slow"))
-340 111 print(double(4), double("ab"))
-352 112 print(find(1), find(-1, True), find(-1))
-366 114 v: Literal[1, 2] = 2
-367 115 if v == 1:
-368 116 print("one")
-369 117 elif v == 2:
-370 118 print("two")
-f 272 372 88 main
-375 121 main()
-f 376 382 1 <module>
+248 71 if isinstance(x, int):
+249 72 return x * 2
+253 73 return x + x
+f 242 255 70 double
+258 80 def find(k: int, missing_ok: bool = False) -> str | None:
+265 81 if k > 0:
+266 82 return "v" + str(k)
+269 83 if missing_ok:
+270 84 return None
+272 85 return "none"
+f 259 273 80 find
+276 88 def main() -> None:
+302 89 print(describe(Square(3.0)), describe(Circle(2.0)))
+325 90 shapes: list[Shape] = [Square(2.0), Circle(1.0)]
+342 91 print([describe(s) for s in shapes])
+357 93 p = Point(1, 2)
+360 94 print(p, p[0], p[-1], p.norm1(), p == Point(1, 2), Point(1) < Point(1, 1))
+368 95 print(p._replace(y=9))
+370 96 seen = {p: "a"}
+372 97 print(seen[Point(1, 2)])
+374 99 m: Movie = {"title": "T"}
+377 100 print(m, "year" in m, m.get("year"), m.get("year", 0))
+382 101 m["year"] = 2020
+386 102 print(m, len(m), m["year"])
+399 103 o: Options = {"name": "n"}
+402 104 o["verbose"] = True
+405 105 print(o, "verbose" in o)
+408 106 del o["verbose"]
+412 107 print(o)
+415 108 print(m == {"title": "T", "year": 2020})
+418 110 print(speed("fast"), speed("slow"))
+431 111 print(double(4), double("ab"))
+456 112 print(find(1), find(-1, True), find(-1))
+486 114 v: Literal[1, 2] = 2
+488 115 if v == 1:
+489 116 print("one")
+491 117 elif v == 2:
+492 118 print("two")
+f 277 495 88 main
+498 121 main()
+f 499 506 1 <module>

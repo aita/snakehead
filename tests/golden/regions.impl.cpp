@@ -33,12 +33,23 @@ void Payload::init_(snakehead::Int seed)
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::list<snakehead::Int> snk_h_comp_19_22;
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(seed), snakehead::list<snakehead::Int>);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, seed);
+    snakehead::shadow::root<2>(snk_roots_, snk_h_comp_19_22);
     for (std::int64_t snk_h_v_k_19_22 = 0; snk_h_v_k_19_22 < 6; snk_h_v_k_19_22++) {
+        snakehead::shadow::safe_point();
         snk_h_comp_19_22.append(snakehead::own::add<1>(seed * snakehead::Int(snk_h_v_k_19_22),
                                                        snakehead::Int(1)));
     }
     values = snakehead::stored<snakehead::list<snakehead::Int>>(this, snk_h_comp_19_22);
+    snakehead::shadow::root<2>(snk_roots_, snk_h_comp_19_22);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::safe_point();
     name = snakehead::stored<snakehead::str>(this, snakehead::format("payload", seed));
+    snakehead::shadow::root<1>(snk_roots_, seed);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::safe_point();
 }
 
 // L22: def total(self) -> int:
@@ -112,14 +123,24 @@ bool Scope::exit_(snakehead::BaseException*)
     static constexpr snakehead::Function fn_{"__exit__", "regions.py", 39};
     SNK_FRAME(bool);
     SNK_ENTER();
+    snakehead::Unrooted unrooted_;
     // L41: print("exit", self.payload.name, self.payload.total())
     snakehead::str snk_u = payload->name;
+    SNK_ROOTS(depth_.context(), snakehead::str, snakehead::Int, snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, snk_u);
     snakehead::Int total_1 = payload->total();
+    snakehead::shadow::root<1>(snk_roots_, total_1);
     SNK_CHECK(41);
+    snakehead::shadow::safe_point();
     snakehead::print("exit", snk_u, total_1);
+    snakehead::shadow::root<0>(snk_roots_, snk_u);
+    snakehead::shadow::root<1>(snk_roots_, total_1);
+    snakehead::shadow::safe_point();
     // L42: return self.payload.total() < 0   # never swallows
     snakehead::Int total_2 = payload->total();
+    snakehead::shadow::root<2>(snk_roots_, total_2);
     SNK_CHECK(42);
+    snakehead::shadow::safe_point();
     return total_2 < 0;
 }
 
@@ -141,7 +162,11 @@ void Saved::init_()
     static constexpr snakehead::Function fn_{"__init__", "regions.py", 92};
     SNK_FRAME(void);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     payloads = snakehead::stored<snakehead::list<Payload*>>(this, snakehead::list<Payload*>());
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::safe_point();
 }
 
 void Saved::trace_fields(snakehead::Tracer& t) const
@@ -211,7 +236,7 @@ bool held::body_2(snakehead::Int& out)
     switch (tstate_2) {
     case 0:
         // L50: raise Boom(Payload(seed))
-        payload_1 = snakehead::init(snakehead::make<Payload>(), seed);
+        payload_1 = snakehead::init_rooted(snakehead::make<Payload>(), seed);
         if (snakehead::raised()) {
             snakehead::tb_here(&fn_, 50);
             tstate_2 = 0;
@@ -248,6 +273,9 @@ bool held::snk_h_step(snakehead::Int& out)
     [[maybe_unused]] static constexpr snakehead::Function fn_{"held", "regions.py", 45};
     const int snk_h_resume = state;
     state = snakehead::running_state;
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, out);
     switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
@@ -255,37 +283,56 @@ bool held::snk_h_step(snakehead::Int& out)
         // L48: try:
     case 1:;
         if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); }, [] {})) {
+            snakehead::shadow::root<0>(snk_roots_, this);
             state = 1;
             return true;
+        } else {
+            snakehead::shadow::root<0>(snk_roots_, this);
         }
+        snakehead::shadow::safe_point();
         if (snakehead::raised_is<Boom>()) {
             // L54: except Boom as e:
             e = snakehead::take_raised<Boom>();
+            snakehead::shadow::safe_point();
             snakehead::generator_handle(this, e, hprev_1);
+            snakehead::shadow::root<0>(snk_roots_, this);
+            snakehead::shadow::safe_point();
             // L55: print("caught", e.payload.name, e.payload.total())
             snk_u = e->payload->name;
             total_1 = e->payload->total();
+            snakehead::shadow::safe_point();
             if (snakehead::raised()) {
                 snakehead::tb_here(&fn_, 55);
+                snakehead::shadow::safe_point();
                 state = -1;
                 return snakehead::raised_out(this);
             }
+            snakehead::shadow::safe_point();
             snakehead::print("caught", snk_u, total_1);
+            snakehead::shadow::safe_point();
             snakehead::generator_unhandle(this, hprev_1);
-        } else if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
+            snakehead::shadow::root<0>(snk_roots_, this);
+            snakehead::shadow::safe_point();
+        } else {
+            if (snakehead::raised()) {
+                state = -1;
+                return snakehead::raised_out(this);
+            }
+            snakehead::shadow::safe_point();
         }
+        snakehead::shadow::safe_point();
         // L56: yield 3
-        out = 3;
+        snakehead::shadow::root<1>(snk_roots_, out = 3);
         state = 2;
         return true;
     case 2:;
         if (snakehead::raised()) {
             snakehead::tb_here(&fn_, 56);
+            snakehead::shadow::safe_point();
             state = -1;
             return snakehead::raised_out(this);
         }
+        snakehead::shadow::safe_point();
     }
     state = -1;
     return false;
@@ -307,6 +354,7 @@ SNK_ALWAYS_INLINE bool held::snk_h_next(snakehead::Int& out)
 // The next value into `out`, or false when the generator is finished.
 bool held::next(snakehead::Int& out)
 {
+    snakehead::Unrooted unrooted_;
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
@@ -381,50 +429,69 @@ bool scoped::snk_h_step(snakehead::Int& out)
     [[maybe_unused]] static constexpr snakehead::Function fn_{"scoped", "regions.py", 59};
     const int snk_h_resume = state;
     state = snakehead::running_state;
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, out);
     switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
         // L61: with Scope(Payload(seed)):
-        payload_1 = snakehead::init(snakehead::make<Payload>(), seed);
+        payload_1 = snakehead::init_rooted(snakehead::make<Payload>(), seed);
+        snakehead::shadow::safe_point();
         if (snakehead::raised()) {
             snakehead::tb_here(&fn_, 61);
+            snakehead::shadow::safe_point();
             state = -1;
             return snakehead::raised_out(this);
         }
+        snakehead::shadow::safe_point();
         scope_1 = snakehead::init(snakehead::make<Scope>(), payload_1);
+        snakehead::shadow::safe_point();
         if (snakehead::raised()) {
             snakehead::tb_here(&fn_, 61);
+            snakehead::shadow::safe_point();
             state = -1;
             return snakehead::raised_out(this);
         }
+        snakehead::shadow::safe_point();
         with_1 = scope_1;
         with_1->enter_();
+        snakehead::shadow::safe_point();
         if (snakehead::raised()) {
             snakehead::tb_here(&fn_, 61);
+            snakehead::shadow::safe_point();
             state = -1;
             return snakehead::raised_out(this);
         }
+        snakehead::shadow::safe_point();
     case 1:;
         if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); },
                                    [&] { with_1->exit_(nullptr); })) {
+            snakehead::shadow::root<0>(snk_roots_, this);
             state = 1;
             return true;
+        } else {
+            snakehead::shadow::root<0>(snk_roots_, this);
         }
+        snakehead::shadow::safe_point();
         if (snakehead::exit_with(with_1)) {
             state = -1;
             return snakehead::raised_out(this);
         }
+        snakehead::shadow::safe_point();
         // L64: yield -1
-        out = -1;
+        snakehead::shadow::root<1>(snk_roots_, out = -1);
         state = 2;
         return true;
     case 2:;
         if (snakehead::raised()) {
             snakehead::tb_here(&fn_, 64);
+            snakehead::shadow::safe_point();
             state = -1;
             return snakehead::raised_out(this);
         }
+        snakehead::shadow::safe_point();
     }
     state = -1;
     return false;
@@ -446,6 +513,7 @@ SNK_ALWAYS_INLINE bool scoped::snk_h_next(snakehead::Int& out)
 // The next value into `out`, or false when the generator is finished.
 bool scoped::next(snakehead::Int& out)
 {
+    snakehead::Unrooted unrooted_;
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
@@ -532,33 +600,50 @@ bool inner::snk_h_step(snakehead::Int& out)
     [[maybe_unused]] static constexpr snakehead::Function fn_{"inner", "regions.py", 67};
     const int snk_h_resume = state;
     state = snakehead::running_state;
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, out);
     switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
         // L68: p = Payload(seed)
-        payload_1 = snakehead::init(snakehead::make<Payload>(), seed);
+        payload_1 = snakehead::init_rooted(snakehead::make<Payload>(), seed);
+        snakehead::shadow::safe_point();
         if (snakehead::raised()) {
             snakehead::tb_here(&fn_, 68);
+            snakehead::shadow::safe_point();
             state = -1;
             return snakehead::raised_out(this);
         }
+        snakehead::shadow::safe_point();
         p = payload_1;
         // L69: try:
     case 1:;
         if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); },
                                    [&] { finally_1(); })) {
+            snakehead::shadow::root<0>(snk_roots_, this);
             state = 1;
             return true;
+        } else {
+            snakehead::shadow::root<0>(snk_roots_, this);
         }
+        snakehead::shadow::safe_point();
         held_1 = snakehead::take_raised();
+        snakehead::shadow::safe_point();
         snakehead::generator_handle(this, held_1, fprev_1);
+        snakehead::shadow::root<0>(snk_roots_, this);
+        snakehead::shadow::safe_point();
         finally_1();
+        snakehead::shadow::safe_point();
         snakehead::generator_unhandle(this, fprev_1);
+        snakehead::shadow::root<0>(snk_roots_, this);
+        snakehead::shadow::safe_point();
         if (snakehead::after_finally(held_1)) {
             state = -1;
             return snakehead::raised_out(this);
         }
+        snakehead::shadow::safe_point();
     }
     state = -1;
     return false;
@@ -580,6 +665,7 @@ SNK_ALWAYS_INLINE bool inner::snk_h_next(snakehead::Int& out)
 // The next value into `out`, or false when the generator is finished.
 bool inner::next(snakehead::Int& out)
 {
+    snakehead::Unrooted unrooted_;
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
@@ -692,6 +778,9 @@ bool outer::snk_h_step(snakehead::Int& out)
     [[maybe_unused]] static constexpr snakehead::Function fn_{"outer", "regions.py", 76};
     const int snk_h_resume = state;
     state = snakehead::running_state;
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, out);
     switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
@@ -700,27 +789,40 @@ bool outer::snk_h_step(snakehead::Int& out)
     case 1:;
         if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); },
                                    [&] { finally_1(); })) {
+            snakehead::shadow::root<0>(snk_roots_, this);
             state = 1;
             return true;
+        } else {
+            snakehead::shadow::root<0>(snk_roots_, this);
         }
+        snakehead::shadow::safe_point();
         held_1 = snakehead::take_raised();
+        snakehead::shadow::safe_point();
         snakehead::generator_handle(this, held_1, fprev_1);
+        snakehead::shadow::root<0>(snk_roots_, this);
+        snakehead::shadow::safe_point();
         finally_1();
+        snakehead::shadow::safe_point();
         snakehead::generator_unhandle(this, fprev_1);
+        snakehead::shadow::root<0>(snk_roots_, this);
+        snakehead::shadow::safe_point();
         if (snakehead::after_finally(held_1)) {
             state = -1;
             return snakehead::raised_out(this);
         }
+        snakehead::shadow::safe_point();
         // L86: yield 0
-        out = 0;
+        snakehead::shadow::root<1>(snk_roots_, out = 0);
         state = 2;
         return true;
     case 2:;
         if (snakehead::raised()) {
             snakehead::tb_here(&fn_, 86);
+            snakehead::shadow::safe_point();
             state = -1;
             return snakehead::raised_out(this);
         }
+        snakehead::shadow::safe_point();
     }
     state = -1;
     return false;
@@ -742,6 +844,7 @@ SNK_ALWAYS_INLINE bool outer::snk_h_next(snakehead::Int& out)
 // The next value into `out`, or false when the generator is finished.
 bool outer::next(snakehead::Int& out)
 {
+    snakehead::Unrooted unrooted_;
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
@@ -854,33 +957,50 @@ bool dropped::snk_h_step(snakehead::Int& out)
     [[maybe_unused]] static constexpr snakehead::Function fn_{"dropped", "regions.py", 100};
     const int snk_h_resume = state;
     state = snakehead::running_state;
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, out);
     switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
         // L104: p = Payload(seed)
-        payload_1 = snakehead::init(snakehead::make<Payload>(), seed);
+        payload_1 = snakehead::init_rooted(snakehead::make<Payload>(), seed);
+        snakehead::shadow::safe_point();
         if (snakehead::raised()) {
             snakehead::tb_here(&fn_, 104);
+            snakehead::shadow::safe_point();
             state = -1;
             return snakehead::raised_out(this);
         }
+        snakehead::shadow::safe_point();
         p = payload_1;
         // L105: try:
     case 1:;
         if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); },
                                    [&] { finally_1(); })) {
+            snakehead::shadow::root<0>(snk_roots_, this);
             state = 1;
             return true;
+        } else {
+            snakehead::shadow::root<0>(snk_roots_, this);
         }
+        snakehead::shadow::safe_point();
         held_1 = snakehead::take_raised();
+        snakehead::shadow::safe_point();
         snakehead::generator_handle(this, held_1, fprev_1);
+        snakehead::shadow::root<0>(snk_roots_, this);
+        snakehead::shadow::safe_point();
         finally_1();
+        snakehead::shadow::safe_point();
         snakehead::generator_unhandle(this, fprev_1);
+        snakehead::shadow::root<0>(snk_roots_, this);
+        snakehead::shadow::safe_point();
         if (snakehead::after_finally(held_1)) {
             state = -1;
             return snakehead::raised_out(this);
         }
+        snakehead::shadow::safe_point();
     }
     state = -1;
     return false;
@@ -902,6 +1022,7 @@ SNK_ALWAYS_INLINE bool dropped::snk_h_next(snakehead::Int& out)
 // The next value into `out`, or false when the generator is finished.
 bool dropped::next(snakehead::Int& out)
 {
+    snakehead::Unrooted unrooted_;
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
@@ -982,6 +1103,9 @@ bool nest::snk_h_step(snakehead::Int& out)
     [[maybe_unused]] static constexpr snakehead::Function fn_{"nest", "regions.py", 114};
     const int snk_h_resume = state;
     state = snakehead::running_state;
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, out);
     switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
@@ -990,17 +1114,28 @@ bool nest::snk_h_step(snakehead::Int& out)
     case 1:;
         if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); },
                                    [&] { finally_1(); })) {
+            snakehead::shadow::root<0>(snk_roots_, this);
             state = 1;
             return true;
+        } else {
+            snakehead::shadow::root<0>(snk_roots_, this);
         }
+        snakehead::shadow::safe_point();
         held_1 = snakehead::take_raised();
+        snakehead::shadow::safe_point();
         snakehead::generator_handle(this, held_1, fprev_1);
+        snakehead::shadow::root<0>(snk_roots_, this);
+        snakehead::shadow::safe_point();
         finally_1();
+        snakehead::shadow::safe_point();
         snakehead::generator_unhandle(this, fprev_1);
+        snakehead::shadow::root<0>(snk_roots_, this);
+        snakehead::shadow::safe_point();
         if (snakehead::after_finally(held_1)) {
             state = -1;
             return snakehead::raised_out(this);
         }
+        snakehead::shadow::safe_point();
     }
     state = -1;
     return false;
@@ -1022,6 +1157,7 @@ SNK_ALWAYS_INLINE bool nest::snk_h_next(snakehead::Int& out)
 // The next value into `out`, or false when the generator is finished.
 bool nest::next(snakehead::Int& out)
 {
+    snakehead::Unrooted unrooted_;
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
@@ -1097,6 +1233,9 @@ bool faulty::snk_h_step(snakehead::Int& out)
     [[maybe_unused]] static constexpr snakehead::Function fn_{"faulty", "regions.py", 122};
     const int snk_h_resume = state;
     state = snakehead::running_state;
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, out);
     switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
@@ -1105,17 +1244,28 @@ bool faulty::snk_h_step(snakehead::Int& out)
     case 1:;
         if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); },
                                    [&] { finally_1(); })) {
+            snakehead::shadow::root<0>(snk_roots_, this);
             state = 1;
             return true;
+        } else {
+            snakehead::shadow::root<0>(snk_roots_, this);
         }
+        snakehead::shadow::safe_point();
         held_1 = snakehead::take_raised();
+        snakehead::shadow::safe_point();
         snakehead::generator_handle(this, held_1, fprev_1);
+        snakehead::shadow::root<0>(snk_roots_, this);
+        snakehead::shadow::safe_point();
         finally_1();
+        snakehead::shadow::safe_point();
         snakehead::generator_unhandle(this, fprev_1);
+        snakehead::shadow::root<0>(snk_roots_, this);
+        snakehead::shadow::safe_point();
         if (snakehead::after_finally(held_1)) {
             state = -1;
             return snakehead::raised_out(this);
         }
+        snakehead::shadow::safe_point();
     }
     state = -1;
     return false;
@@ -1137,6 +1287,7 @@ SNK_ALWAYS_INLINE bool faulty::snk_h_next(snakehead::Int& out)
 // The next value into `out`, or false when the generator is finished.
 bool faulty::next(snakehead::Int& out)
 {
+    snakehead::Unrooted unrooted_;
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
@@ -1179,8 +1330,11 @@ Saved* new_saved()
     SNK_FRAME(Saved*);
     SNK_ENTER();
     // L97: return Saved()
-    Saved* saved_1 = snakehead::init(snakehead::make<Saved>());
+    Saved* saved_1 = snakehead::init_rooted(snakehead::make<Saved>());
+    SNK_ROOTS(depth_.context(), Saved*);
+    snakehead::shadow::root<0>(snk_roots_, saved_1);
     SNK_CHECK(97);
+    snakehead::shadow::safe_point();
     return saved_1;
 }
 
@@ -1191,12 +1345,18 @@ snakehead::Int saved_total(Saved* sink)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Int total = 0;
+    SNK_ROOTS(depth_.context(), decltype(sink), snakehead::Int, Payload*);
+    snakehead::shadow::root<0>(snk_roots_, sink);
+    snakehead::shadow::root<1>(snk_roots_, total);
     for (Payload* p : sink->payloads) {
+        snakehead::shadow::root<2>(snk_roots_, p);
+        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(136);
         // L137: total += p.total()
         snakehead::Int total_1 = p->total();
         SNK_CHECK(137);
-        total = snakehead::own::add<1>(total, total_1);
+        snakehead::shadow::root<1>(snk_roots_, total = snakehead::own::add<1>(total, total_1));
+        snakehead::shadow::root<1>(snk_roots_, total);
     }
     return total;
 }
@@ -1209,8 +1369,13 @@ Payload* garbage(snakehead::Int seed)
     SNK_FRAME(Payload*);
     SNK_ENTER();
     // L143: return Payload(seed)
-    Payload* payload_1 = snakehead::init(snakehead::make<Payload>(), seed);
+    SNK_ROOTS(depth_.context(), decltype(seed), Payload*);
+    snakehead::shadow::root<0>(snk_roots_, seed);
+    Payload* payload_1 = snakehead::init_rooted(snakehead::make<Payload>(), seed);
+    snakehead::shadow::root<1>(snk_roots_, payload_1);
+    snakehead::shadow::root<0>(snk_roots_, seed);
     SNK_CHECK(143);
+    snakehead::shadow::safe_point();
     return payload_1;
 }
 
@@ -1222,13 +1387,25 @@ snakehead::Int churn(snakehead::Int r)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::list<snakehead::str> junk;
+    SNK_ROOTS(depth_.context(), decltype(r), snakehead::list<snakehead::str>, snakehead::Int,
+              snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, r);
+    snakehead::shadow::root<1>(snk_roots_, junk);
     for (std::int64_t k = 0; k < 200; k++) {
+        snakehead::shadow::safe_point();
         junk.append(snakehead::format("j", r, "-", k));
+        snakehead::shadow::root<0>(snk_roots_, r);
     }
     snakehead::Int total = 0;
+    snakehead::shadow::root<2>(snk_roots_, total);
     for (snakehead::str s : junk) {
+        snakehead::shadow::root<3>(snk_roots_, s);
+        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(152);
-        total = snakehead::own::add<1>(total, snakehead::len(s));
+        snakehead::shadow::root<2>(snk_roots_,
+                                   total = snakehead::own::add<1>(total, snakehead::len(s)));
+        snakehead::shadow::root<3>(snk_roots_, s);
+        snakehead::shadow::root<2>(snk_roots_, total);
     }
     return total;
 }

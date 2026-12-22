@@ -62,8 +62,16 @@ template <class T> void Box<T>::init_(T item)
     static constexpr snakehead::Function fn_{"__init__", "generic_classes.py", 10};
     SNK_FRAME(void);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(item));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, item);
     this->item = snakehead::stored<T>(this, item);
+    snakehead::shadow::root<1>(snk_roots_, item);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::safe_point();
     history = snakehead::stored<snakehead::list<T>>(this, snakehead::list<T>{item});
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::safe_point();
 }
 
 // L14: def get(self) -> T:
@@ -81,8 +89,14 @@ template <class T> void Box<T>::put(T item)
     static constexpr snakehead::Function fn_{"put", "generic_classes.py", 17};
     SNK_FRAME(void);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(item));
+    snakehead::shadow::root<0>(snk_roots_, item);
     this->item = snakehead::stored<T>(this, item);
+    snakehead::shadow::root<0>(snk_roots_, item);
+    snakehead::shadow::safe_point();
     history.append(item);
+    snakehead::shadow::root<0>(snk_roots_, item);
+    snakehead::shadow::safe_point();
 }
 
 // L21: def apply(self, f: Callable[[T], T]) -> None:
@@ -92,10 +106,16 @@ template <class T> void Box<T>::apply(snakehead::fn<T(T)> f)
     SNK_FRAME(void);
     SNK_ENTER();
     // L22: self.put(f(self.item))
+    SNK_ROOTS(depth_.context(), decltype(f), T);
+    snakehead::shadow::root<0>(snk_roots_, f);
     T result_1 = f(item);
+    snakehead::shadow::root<1>(snk_roots_, result_1);
     SNK_CHECK(22);
+    snakehead::shadow::safe_point();
     put(result_1);
+    snakehead::shadow::root<1>(snk_roots_, result_1);
     SNK_CHECK(22);
+    snakehead::shadow::safe_point();
 }
 
 // L27: def copy(self) -> "Box[T]":
@@ -105,8 +125,11 @@ template <class T> Box<T>* Box<T>::copy()
     SNK_FRAME(Box<T>*);
     SNK_ENTER();
     // L28: return Box(self.item)
-    Box<T>* box_1 = snakehead::init(snakehead::make<Box<T>>(), item);
+    Box<T>* box_1 = snakehead::init_rooted(snakehead::make<Box<T>>(), item);
+    SNK_ROOTS(depth_.context(), Box<T>*);
+    snakehead::shadow::root<0>(snk_roots_, box_1);
     SNK_CHECK(28);
+    snakehead::shadow::safe_point();
     return box_1;
 }
 
@@ -153,7 +176,11 @@ template <class T> void Stack<T>::init_()
     static constexpr snakehead::Function fn_{"__init__", "generic_classes.py", 32};
     SNK_FRAME(void);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     items = snakehead::stored<snakehead::list<T>>(this, snakehead::list<T>());
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::safe_point();
 }
 
 // L35: def push(self, x: T) -> None:
@@ -163,6 +190,7 @@ template <class T> void Stack<T>::push(T x)
     SNK_FRAME(void);
     SNK_ENTER();
     items.append(x);
+    snakehead::shadow::safe_point();
 }
 
 // L38: def pop(self) -> T:
@@ -374,10 +402,18 @@ template <class T> void Tagged<T>::init_(T v)
     SNK_FRAME(void);
     SNK_ENTER();
     // L101: self.tag = Tag("x")
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(v), Tag*);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, v);
     Tag* tag_1 = snakehead::init(snakehead::make<Tag>(), "x");
+    snakehead::shadow::root<2>(snk_roots_, tag_1);
     SNK_CHECK(101);
+    snakehead::shadow::safe_point();
     tag = tag_1;
     this->v = snakehead::stored<T>(this, v);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, v);
+    snakehead::shadow::safe_point();
 }
 
 // L57: def unbox[T](b: Box[T]) -> T:
@@ -398,9 +434,15 @@ template <class T> Stack<T>* fill(Stack<T>* s, snakehead::list<T> xs)
     static constexpr snakehead::Function fn_{"fill", "generic_classes.py", 61};
     SNK_FRAME(Stack<T>*);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(s), decltype(xs), T);
+    snakehead::shadow::root<0>(snk_roots_, s);
+    snakehead::shadow::root<1>(snk_roots_, xs);
     for (T x : xs) {
+        snakehead::shadow::root<2>(snk_roots_, x);
+        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(62);
         s->push(x);
+        snakehead::shadow::root<2>(snk_roots_, x);
         SNK_CHECK(63);
     }
     return s;

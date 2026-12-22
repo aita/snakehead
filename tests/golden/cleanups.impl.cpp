@@ -64,13 +64,17 @@ void main()
     snakehead::try_(
         [&] {
             snakehead::print("calm", 7);
+            snakehead::shadow::safe_point();
         },
         snakehead::finally([&] {
             snakehead::print("calm cleanup");
+            snakehead::shadow::safe_point();
         }));
     snakehead::onward_if_raised();
+    snakehead::shadow::safe_point();
     ::snk::cleanups::outer(snakehead::list<snakehead::Int>{1, 2}, 0);
     SNK_CHECK(25);
+    snakehead::shadow::safe_point();
 }
 
 }  // namespace snk::cleanups

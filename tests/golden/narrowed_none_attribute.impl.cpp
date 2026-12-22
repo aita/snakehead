@@ -57,7 +57,10 @@ void Holder::init_()
     SNK_ENTER();
     // L17: self.item: Shape | None = Circle(2.0)
     Circle* circle_1 = snakehead::init(snakehead::make<Circle>(), 2.0);
+    SNK_ROOTS(depth_.context(), Circle*);
+    snakehead::shadow::root<0>(snk_roots_, circle_1);
     SNK_CHECK(17);
+    snakehead::shadow::safe_point();
     item = circle_1;
 }
 
@@ -89,31 +92,44 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::stack<Holder> holder_obj;
-    Holder* h = snakehead::init(holder_obj.make());
+    SNK_ROOTS(depth_.context(), snakehead::stack<Holder>, Holder*, Circle*);
+    snakehead::shadow::root<0>(snk_roots_, holder_obj);
+    Holder* h = snakehead::init_rooted(holder_obj.make());
+    snakehead::shadow::root<1>(snk_roots_, h);
     SNK_CHECK(24);
+    snakehead::shadow::safe_point();
     if (snakehead::is<Circle>(h->item)) {
         // L26: print(h.item.r)
         SNK_REQUIRE((snakehead::narrowed_ok<Circle, Shape>(h->item, "field 'item' of 'Holder'", "r", false)),
                     26);
+        snakehead::shadow::safe_point();
         snakehead::print(snakehead::narrowed_cast<Circle, Shape>(h->item)->r);
+        snakehead::shadow::safe_point();
         h->clear();
         SNK_CHECK(27);
+        snakehead::shadow::safe_point();
         snakehead::try_(
             [&] {
                 SNK_FRAME(void);
                 // L29: print(h.item.r)
                 SNK_REQUIRE((snakehead::narrowed_ok<Circle, Shape>(h->item, "field 'item' of 'Holder'", "r", false)),
                             29);
+                snakehead::shadow::safe_point();
                 snakehead::print(snakehead::narrowed_cast<Circle, Shape>(h->item)->r);
+                snakehead::shadow::safe_point();
             },
             snakehead::except<snakehead::AttributeError>([&](snakehead::AttributeError* e) {
                 snakehead::print("AttributeError:", snakehead::exception_str(e));
+                snakehead::shadow::safe_point();
             }));
         SNK_PASS
     }
+    snakehead::shadow::safe_point();
     // L32: h.item = Circle(3.0)
     Circle* circle_1 = snakehead::init(snakehead::make<Circle>(), 3.0);
+    snakehead::shadow::root<2>(snk_roots_, circle_1);
     SNK_CHECK(32);
+    snakehead::shadow::safe_point();
     h->item = circle_1;
     // L33: if isinstance(h.item, Circle):
     //          h.clear()
@@ -122,22 +138,28 @@ void main()
     //          except AttributeError as e:
     //              print("AttributeError:", e)
     SNK_REQUIRE(snakehead::not_none_ok(h->item, "field 'item' of 'Holder'", "Shape"), 33);
+    snakehead::shadow::safe_point();
     if (snakehead::is<Circle>(snakehead::not_none(h->item))) {
         h->clear();
         SNK_CHECK(34);
+        snakehead::shadow::safe_point();
         snakehead::try_(
             [&] {
                 SNK_FRAME(void);
                 // L36: h.item.r = 1.0
                 SNK_REQUIRE((snakehead::narrowed_ok<Circle, Shape>(h->item, "field 'item' of 'Holder'", "r", true)),
                             36);
+                snakehead::shadow::safe_point();
                 snakehead::narrowed_cast<Circle, Shape>(h->item)->r = 1.0;
+                snakehead::shadow::safe_point();
             },
             snakehead::except<snakehead::AttributeError>([&](snakehead::AttributeError* e) {
                 snakehead::print("AttributeError:", snakehead::exception_str(e));
+                snakehead::shadow::safe_point();
             }));
         SNK_PASS
     }
+    snakehead::shadow::safe_point();
 }
 
 }  // namespace snk::narrowed_none_attribute

@@ -19,9 +19,9 @@ and every output must equal CPython's. At the large size CPython is left out (it
 minutes) and the compiled outputs must equal each other. A cell is the median of the runs, with
 the fastest in brackets; the time is the program's own (printed on stderr), not the process's.
 
-binary-trees is measured twice: as a plain program (no host, so the collector never runs and
-nothing is freed) and driven by a host that takes a collector step after every tree
-(bench/bintrees_gc), which is the form whose time includes the collector.
+binary-trees is measured twice: as a plain program (no host: it collects at the safe points of
+its compiled code, Snakehead 0.2) and driven by a host that takes a collector step after every
+tree too (bench/bintrees_gc).
 """
 from __future__ import annotations
 
@@ -62,7 +62,7 @@ PROGRAMS = [
             ROOT / "tests" / "corpus" / "aobench.py", LANGS / "cpp" / "aobench.cpp", ["32", "1"], ["256", "2"]),
     Program("nbody", "float fields, pairwise loop",
             LANGS / "snakehead" / "nbody.py", LANGS / "cpp" / "nbody.cpp", ["20000"], ["5000000"]),
-    Program("bintrees", "allocation; no host, so the collector never runs",
+    Program("bintrees", "allocation; no host, collected at safe points",
             LANGS / "snakehead" / "bintrees.py", LANGS / "cpp" / "bintrees.cpp", ["12"], ["18"]),
     Program("bintrees, collector", "the same work driven by a host, a collector step after every tree",
             BENCH / "bintrees_gc" / "run.py", LANGS / "cpp" / "bintrees.cpp", ["12"], ["18"],

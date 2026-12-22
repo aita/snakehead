@@ -11,40 +11,40 @@ file recursion.impl.cpp recursion.py
 f 21 28 6 __init__
 31 11 def size(self) -> int:
 36 12 n = 1
-37 13 left = self.left
-38 14 if left is not None:
-40 15 n += left.size()
-44 16 right = self.right
-45 17 if right is not None:
-47 18 n += right.size()
-51 19 return n
-f 32 52 11 size
-69 22 def build(depth: int) -> Tree:
-74 23 t = Tree(depth)
-76 24 if depth > 0:
-78 25 t.left = build(depth - 1)
-82 26 t.right = build(depth - 1)
-86 27 return t
-f 70 87 22 build
-90 30 def fib(n: int) -> int:
-95 31 if n < 2:
-96 32 return n
-99 33 return fib(n - 1) + fib(n - 2)
-f 91 104 30 fib
-107 36 def is_even(n: int) -> bool:
-112 37 if n == 0:
-113 38 return True
-116 39 return is_odd(n - 1)
-f 108 119 36 is_even
-122 42 def is_odd(n: int) -> bool:
-127 43 if n == 0:
-128 44 return False
-131 45 return is_even(n - 1)
-f 123 134 42 is_odd
-137 48 def square(n: int) -> int:
-142 49 return n * n
-f 138 143 48 square
-146 52 def main() -> None:
-152 53 print(fib(20), is_even(10), is_odd(7), square(9))
-162 54 print(build(6).size())
-f 147 167 52 main
+41 13 left = self.left
+43 14 if left is not None:
+45 15 n += left.size()
+54 16 right = self.right
+56 17 if right is not None:
+58 18 n += right.size()
+67 19 return n
+f 32 68 11 size
+85 22 def build(depth: int) -> Tree:
+92 23 t = Tree(depth)
+97 24 if depth > 0:
+99 25 t.left = build(depth - 1)
+105 26 t.right = build(depth - 1)
+111 27 return t
+f 86 112 22 build
+115 30 def fib(n: int) -> int:
+120 31 if n < 2:
+121 32 return n
+126 33 return fib(n - 1) + fib(n - 2)
+f 116 135 30 fib
+138 36 def is_even(n: int) -> bool:
+143 37 if n == 0:
+144 38 return True
+149 39 return is_odd(n - 1)
+f 139 153 36 is_even
+156 42 def is_odd(n: int) -> bool:
+161 43 if n == 0:
+162 44 return False
+167 45 return is_even(n - 1)
+f 157 171 42 is_odd
+174 48 def square(n: int) -> int:
+179 49 return n * n
+f 175 180 48 square
+183 52 def main() -> None:
+189 53 print(fib(20), is_even(10), is_odd(7), square(9))
+209 54 print(build(6).size())
+f 184 220 52 main

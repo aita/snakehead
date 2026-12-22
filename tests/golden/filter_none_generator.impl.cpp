@@ -68,6 +68,7 @@ SNK_ALWAYS_INLINE bool gen::snk_h_next(snakehead::Int& out)
 // The next value into `out`, or false when the generator is finished.
 bool gen::next(snakehead::Int& out)
 {
+    snakehead::Unrooted unrooted_;
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
@@ -100,20 +101,26 @@ bool sgen::snk_h_step(snakehead::str& out)
                                                               8};
     const int snk_h_resume = state;
     state = snakehead::running_state;
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, out);
     switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
         i_from_1 = snakehead::Int(0);
+        snakehead::shadow::safe_point();
         i_to_1 = n;
         i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
+        snakehead::shadow::safe_point();
         for (; i_range_1.next(i); ) {
+            snakehead::shadow::safe_point();
             if (!SNK_POLL()) {
                 state = -1;
                 return snakehead::raised_out(this);
             }
             // L10: yield "" if i == 1 else str(i)
-            out = i == 1 ? "" : snakehead::to_str(i);
+            snakehead::shadow::root<1>(snk_roots_, out = i == 1 ? "" : snakehead::to_str(i));
             state = 1;
             return true;
         case 1:;
@@ -123,6 +130,7 @@ bool sgen::snk_h_step(snakehead::str& out)
                 return snakehead::raised_out(this);
             }
         }
+        snakehead::shadow::safe_point();
     }
     state = -1;
     return false;
@@ -144,6 +152,7 @@ SNK_ALWAYS_INLINE bool sgen::snk_h_next(snakehead::str& out)
 // The next value into `out`, or false when the generator is finished.
 bool sgen::next(snakehead::str& out)
 {
+    snakehead::Unrooted unrooted_;
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
@@ -195,93 +204,174 @@ void snk_h_top()
     SNK_ENTER();
     // L12: print(list(filter(None, [0, 1, 2])))
     snakehead::list<snakehead::Int> snk_h_comp_12_11;
+    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>, snakehead::Int,
+              snakehead::Iterator<snakehead::Int>*, snakehead::list<snakehead::Int>, snakehead::Int,
+              snakehead::Iterator<snakehead::Int>*, snakehead::list<snakehead::str>, snakehead::str,
+              snakehead::Iterator<snakehead::str>*, snakehead::list<snakehead::Int>, snakehead::Int,
+              snakehead::fn<snakehead::Int(snakehead::Int)>, snakehead::Iterator<snakehead::Int>*,
+              snakehead::Iterator<snakehead::Int>*, snakehead::list<snakehead::Int>, snakehead::Int,
+              snakehead::fn<bool(snakehead::Int)>, snakehead::Iterator<snakehead::Int>*,
+              snakehead::Iterator<snakehead::Int>*);
+    snakehead::shadow::root<0>(snk_roots_, snk_h_comp_12_11);
     snakehead::Int snk_h_elt_12_11;
+    snakehead::shadow::root<1>(snk_roots_, snk_h_elt_12_11);
     // L12: filter(None, [0, 1, 2])))
     snakehead::Iterator<snakehead::Int>* generator_1 = snakehead::filter_true(snakehead::iter_list(snakehead::list<snakehead::Int>{0,
                                                                                                                                    1,
                                                                                                                                    2}));
+    snakehead::shadow::root<2>(snk_roots_, generator_1);
+    snakehead::shadow::safe_point();
     while (generator_1->next(snk_h_elt_12_11)) {
+        snakehead::shadow::root<1>(snk_roots_, snk_h_elt_12_11);
+        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(12);
         snk_h_comp_12_11.append(snk_h_elt_12_11);
+        snakehead::shadow::root<1>(snk_roots_, snk_h_elt_12_11);
     }
+    snakehead::shadow::root<1>(snk_roots_, snk_h_elt_12_11);
     SNK_CHECK(12);
+    snakehead::shadow::safe_point();
     snakehead::print(snk_h_comp_12_11);
+    snakehead::shadow::root<0>(snk_roots_, snk_h_comp_12_11);
+    snakehead::shadow::safe_point();
     // L13: print(list(filter(None, gen(3))))
     snakehead::list<snakehead::Int> snk_h_comp_13_11;
+    snakehead::shadow::root<3>(snk_roots_, snk_h_comp_13_11);
     snakehead::Int snk_h_elt_13_11;
+    snakehead::shadow::root<4>(snk_roots_, snk_h_elt_13_11);
     // L13: filter(None, gen(3))))
     snakehead::Iterator<snakehead::Int>* generator_2 = snakehead::filter_true(snakehead::make<::snk::filter_none_generator::gen>(3));
+    snakehead::shadow::root<5>(snk_roots_, generator_2);
+    snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             while (generator_2->next(snk_h_elt_13_11)) {
+                snakehead::shadow::root<4>(snk_roots_, snk_h_elt_13_11);
+                snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(13);
                 snk_h_comp_13_11.append(snk_h_elt_13_11);
+                snakehead::shadow::root<4>(snk_roots_, snk_h_elt_13_11);
             }
+            snakehead::shadow::root<4>(snk_roots_, snk_h_elt_13_11);
+            snakehead::shadow::safe_point();
         },
         snakehead::finally([&] {
             snakehead::close_generator(generator_2);
+            snakehead::shadow::root<5>(snk_roots_, generator_2);
+            snakehead::shadow::safe_point();
         }));
     SNK_CHECK(13);
     snakehead::print(snk_h_comp_13_11);
+    snakehead::shadow::root<3>(snk_roots_, snk_h_comp_13_11);
+    snakehead::shadow::safe_point();
     // L14: print(list(filter(None, sgen(3))))
     snakehead::list<snakehead::str> snk_h_comp_14_11;
+    snakehead::shadow::root<6>(snk_roots_, snk_h_comp_14_11);
     snakehead::str snk_h_elt_14_11;
+    snakehead::shadow::root<7>(snk_roots_, snk_h_elt_14_11);
     // L14: filter(None, sgen(3))))
     snakehead::Iterator<snakehead::str>* generator_3 = snakehead::filter_true(snakehead::make<::snk::filter_none_generator::sgen>(3));
+    snakehead::shadow::root<8>(snk_roots_, generator_3);
+    snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             while (generator_3->next(snk_h_elt_14_11)) {
+                snakehead::shadow::root<7>(snk_roots_, snk_h_elt_14_11);
+                snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(14);
                 snk_h_comp_14_11.append(snk_h_elt_14_11);
+                snakehead::shadow::root<7>(snk_roots_, snk_h_elt_14_11);
             }
+            snakehead::shadow::root<7>(snk_roots_, snk_h_elt_14_11);
+            snakehead::shadow::safe_point();
         },
         snakehead::finally([&] {
             snakehead::close_generator(generator_3);
+            snakehead::shadow::root<8>(snk_roots_, generator_3);
+            snakehead::shadow::safe_point();
         }));
     SNK_CHECK(14);
     snakehead::print(snk_h_comp_14_11);
+    snakehead::shadow::root<6>(snk_roots_, snk_h_comp_14_11);
+    snakehead::shadow::safe_point();
     // L15: print(list(map(abs, gen(3))))
     snakehead::list<snakehead::Int> snk_h_comp_15_11;
+    snakehead::shadow::root<9>(snk_roots_, snk_h_comp_15_11);
     snakehead::Int snk_h_elt_15_11;
+    snakehead::shadow::root<10>(snk_roots_, snk_h_elt_15_11);
     // L15: map(abs, gen(3))))
     snakehead::fn<snakehead::Int(snakehead::Int)> snk_u = lambda_closure_0{};
+    snakehead::shadow::root<11>(snk_roots_, snk_u);
     snakehead::Iterator<snakehead::Int>* snk_u_1 = snakehead::make<::snk::filter_none_generator::gen>(3);
+    snakehead::shadow::root<12>(snk_roots_, snk_u_1);
+    snakehead::shadow::safe_point();
     snakehead::Iterator<snakehead::Int>* generator_4 = snakehead::map_iter(snk_u, snk_u_1);
+    snakehead::shadow::root<13>(snk_roots_, generator_4);
+    snakehead::shadow::root<11>(snk_roots_, snk_u);
+    snakehead::shadow::root<12>(snk_roots_, snk_u_1);
+    snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             while (generator_4->next(snk_h_elt_15_11)) {
+                snakehead::shadow::root<10>(snk_roots_, snk_h_elt_15_11);
+                snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(15);
                 snk_h_comp_15_11.append(snk_h_elt_15_11);
+                snakehead::shadow::root<10>(snk_roots_, snk_h_elt_15_11);
             }
+            snakehead::shadow::root<10>(snk_roots_, snk_h_elt_15_11);
+            snakehead::shadow::safe_point();
         },
         snakehead::finally([&] {
             snakehead::close_generator(generator_4);
+            snakehead::shadow::root<13>(snk_roots_, generator_4);
+            snakehead::shadow::safe_point();
         }));
     SNK_CHECK(15);
     snakehead::print(snk_h_comp_15_11);
+    snakehead::shadow::root<9>(snk_roots_, snk_h_comp_15_11);
+    snakehead::shadow::safe_point();
     // L16: print(list(filter(lambda v: v > 0, gen(3))))
     snakehead::list<snakehead::Int> snk_h_comp_16_11;
+    snakehead::shadow::root<14>(snk_roots_, snk_h_comp_16_11);
     snakehead::Int snk_h_elt_16_11;
+    snakehead::shadow::root<15>(snk_roots_, snk_h_elt_16_11);
     // L16: filter(lambda v: v > 0, gen(3))))
     snakehead::fn<bool(snakehead::Int)> snk_u_2 = lambda_closure_1{};
+    snakehead::shadow::root<16>(snk_roots_, snk_u_2);
     snakehead::Iterator<snakehead::Int>* snk_u_3 = snakehead::make<::snk::filter_none_generator::gen>(3);
+    snakehead::shadow::root<17>(snk_roots_, snk_u_3);
+    snakehead::shadow::safe_point();
     snakehead::Iterator<snakehead::Int>* generator_5 = snakehead::filter_iter(snk_u_2, snk_u_3);
+    snakehead::shadow::root<18>(snk_roots_, generator_5);
+    snakehead::shadow::root<16>(snk_roots_, snk_u_2);
+    snakehead::shadow::root<17>(snk_roots_, snk_u_3);
+    snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             while (generator_5->next(snk_h_elt_16_11)) {
+                snakehead::shadow::root<15>(snk_roots_, snk_h_elt_16_11);
+                snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(16);
                 snk_h_comp_16_11.append(snk_h_elt_16_11);
+                snakehead::shadow::root<15>(snk_roots_, snk_h_elt_16_11);
             }
+            snakehead::shadow::root<15>(snk_roots_, snk_h_elt_16_11);
+            snakehead::shadow::safe_point();
         },
         snakehead::finally([&] {
             snakehead::close_generator(generator_5);
+            snakehead::shadow::root<18>(snk_roots_, generator_5);
+            snakehead::shadow::safe_point();
         }));
     SNK_CHECK(16);
     snakehead::print(snk_h_comp_16_11);
+    snakehead::shadow::root<14>(snk_roots_, snk_h_comp_16_11);
+    snakehead::shadow::safe_point();
 }
 
 // The module's initialisation (filter_none_generator.py's top): it runs once, at the first import of the module (again after one that raised).

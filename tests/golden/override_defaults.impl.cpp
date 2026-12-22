@@ -19,6 +19,8 @@ snakehead::str A::f(snakehead::Int x, snakehead::str y)
     static constexpr snakehead::Function fn_{"f", "override_defaults.py", 5};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(y));
+    snakehead::shadow::root<0>(snk_roots_, y);
     return "A" + snakehead::to_str(x) + y;
 }
 
@@ -54,16 +56,23 @@ snakehead::str A::snk_h_dflt_f(snakehead::Int snk_h_mask, snakehead::Int x, snak
 {
     SNK_LIB_FRAME(snakehead::str);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(x), decltype(y), snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, x);
+    snakehead::shadow::root<1>(snk_roots_, y);
     if ((snk_h_mask & 1) != 0) {
-        x = 1;
+        snakehead::shadow::root<0>(snk_roots_, x = 1);
     }
     if ((snk_h_mask & 2) != 0) {
-        y = "a";
+        snakehead::shadow::root<1>(snk_roots_, y = "a");
     }
     // L5: def f(self, x: int = 1, y: str = "a") -> str:
     //         return "A" + str(x) + y
     snakehead::str f_1 = f(x, y);
+    snakehead::shadow::root<2>(snk_roots_, f_1);
+    snakehead::shadow::root<0>(snk_roots_, x);
+    snakehead::shadow::root<1>(snk_roots_, y);
     SNK_CHECK(5);
+    snakehead::shadow::safe_point();
     return f_1;
 }
 
@@ -87,13 +96,18 @@ snakehead::Int A::snk_h_dflt_h(snakehead::Int snk_h_mask, snakehead::Int k)
 {
     SNK_LIB_FRAME(snakehead::Int);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(k), snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, k);
     if ((snk_h_mask & 1) != 0) {
-        k = 0;
+        snakehead::shadow::root<0>(snk_roots_, k = 0);
     }
     // L11: def h(self, *, k: int = 0) -> int:
     //          return k
     snakehead::Int h_1 = h(k);
+    snakehead::shadow::root<1>(snk_roots_, h_1);
+    snakehead::shadow::root<0>(snk_roots_, k);
     SNK_CHECK(11);
+    snakehead::shadow::safe_point();
     return h_1;
 }
 
@@ -124,6 +138,8 @@ snakehead::str B::f(snakehead::Int x, snakehead::str y)
     static constexpr snakehead::Function fn_{"f", "override_defaults.py", 19};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(y));
+    snakehead::shadow::root<0>(snk_roots_, y);
     return "B" + snakehead::to_str(x) + y;
 }
 
@@ -159,16 +175,23 @@ snakehead::str B::snk_h_dflt_f(snakehead::Int snk_h_mask, snakehead::Int x, snak
 {
     SNK_LIB_FRAME(snakehead::str);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(x), decltype(y), snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, x);
+    snakehead::shadow::root<1>(snk_roots_, y);
     if ((snk_h_mask & 1) != 0) {
-        x = 5;
+        snakehead::shadow::root<0>(snk_roots_, x = 5);
     }
     if ((snk_h_mask & 2) != 0) {
-        y = "a";
+        snakehead::shadow::root<1>(snk_roots_, y = "a");
     }
     // L19: def f(self, x: int = 5, y: str = "a") -> str:
     //          return "B" + str(x) + y
     snakehead::str f_1 = f(x, y);
+    snakehead::shadow::root<2>(snk_roots_, f_1);
+    snakehead::shadow::root<0>(snk_roots_, x);
+    snakehead::shadow::root<1>(snk_roots_, y);
     SNK_CHECK(19);
+    snakehead::shadow::safe_point();
     return f_1;
 }
 
@@ -192,13 +215,18 @@ snakehead::Int B::snk_h_dflt_h(snakehead::Int snk_h_mask, snakehead::Int k)
 {
     SNK_LIB_FRAME(snakehead::Int);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(k), snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, k);
     if ((snk_h_mask & 1) != 0) {
-        k = 3;
+        snakehead::shadow::root<0>(snk_roots_, k = 3);
     }
     // L25: def h(self, *, k: int = 3) -> int:
     //          return k + 100
     snakehead::Int h_1 = h(k);
+    snakehead::shadow::root<1>(snk_roots_, h_1);
+    snakehead::shadow::root<0>(snk_roots_, k);
     SNK_CHECK(25);
+    snakehead::shadow::safe_point();
     return h_1;
 }
 
@@ -232,6 +260,8 @@ snakehead::str C::f(snakehead::Int x, snakehead::str y)
     static constexpr snakehead::Function fn_{"f", "override_defaults.py", 33};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(y));
+    snakehead::shadow::root<0>(snk_roots_, y);
     return "C" + snakehead::to_str(x) + y;
 }
 
@@ -240,16 +270,23 @@ snakehead::str C::snk_h_dflt_f(snakehead::Int snk_h_mask, snakehead::Int x, snak
 {
     SNK_LIB_FRAME(snakehead::str);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(x), decltype(y), snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, x);
+    snakehead::shadow::root<1>(snk_roots_, y);
     if ((snk_h_mask & 1) != 0) {
-        x = 9;
+        snakehead::shadow::root<0>(snk_roots_, x = 9);
     }
     if ((snk_h_mask & 2) != 0) {
-        y = "c";
+        snakehead::shadow::root<1>(snk_roots_, y = "c");
     }
     // L33: def f(self, x: int = 9, y: str = "c") -> str:
     //          return "C" + str(x) + y
     snakehead::str f_1 = f(x, y);
+    snakehead::shadow::root<2>(snk_roots_, f_1);
+    snakehead::shadow::root<0>(snk_roots_, x);
+    snakehead::shadow::root<1>(snk_roots_, y);
     SNK_CHECK(33);
+    snakehead::shadow::safe_point();
     return f_1;
 }
 
@@ -272,22 +309,43 @@ void through(A* a)
     SNK_FRAME(void);
     SNK_ENTER();
     // L38: print(a.f(), a.f(2), a.f(y="z"), a.g(), a.h(), a.h(k=1))
+    SNK_ROOTS(depth_.context(), decltype(a), snakehead::str, snakehead::str, snakehead::str,
+              snakehead::Int, snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, a);
     snakehead::str snk_h_dflt_f_1 = a->snk_h_dflt_f(3, 1, "a");
+    snakehead::shadow::root<1>(snk_roots_, snk_h_dflt_f_1);
     SNK_CHECK(38);
+    snakehead::shadow::safe_point();
     snakehead::str snk_h_dflt_f_2 = a->snk_h_dflt_f(2, 2, "a");
+    snakehead::shadow::root<2>(snk_roots_, snk_h_dflt_f_2);
     SNK_CHECK(38);
+    snakehead::shadow::safe_point();
     snakehead::str snk_h_dflt_f_3 = a->snk_h_dflt_f(1, 1, "z");
+    snakehead::shadow::root<3>(snk_roots_, snk_h_dflt_f_3);
     SNK_CHECK(38);
+    snakehead::shadow::safe_point();
     double snk_h_dflt_g_1 = a->snk_h_dflt_g(1, 1.5);
     SNK_CHECK(38);
+    snakehead::shadow::safe_point();
     snakehead::Int snk_h_dflt_h_1 = a->snk_h_dflt_h(1, 0);
+    snakehead::shadow::root<4>(snk_roots_, snk_h_dflt_h_1);
     SNK_CHECK(38);
+    snakehead::shadow::safe_point();
     snakehead::Int h_1 = a->h(1);
+    snakehead::shadow::root<5>(snk_roots_, h_1);
     SNK_CHECK(38);
+    snakehead::shadow::safe_point();
     snakehead::print(snk_h_dflt_f_1, snk_h_dflt_f_2, snk_h_dflt_f_3, snk_h_dflt_g_1, snk_h_dflt_h_1,
                      h_1);
+    snakehead::shadow::root<5>(snk_roots_, h_1);
+    snakehead::shadow::root<1>(snk_roots_, snk_h_dflt_f_1);
+    snakehead::shadow::root<2>(snk_roots_, snk_h_dflt_f_2);
+    snakehead::shadow::root<3>(snk_roots_, snk_h_dflt_f_3);
+    snakehead::shadow::root<4>(snk_roots_, snk_h_dflt_h_1);
+    snakehead::shadow::safe_point();
     a->snk_h_dflt_show(1, 7);
     SNK_CHECK(39);
+    snakehead::shadow::safe_point();
 }
 
 // L42: def main() -> None:
@@ -297,41 +355,77 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::stack<A> a_obj;
+    SNK_ROOTS(depth_.context(), snakehead::stack<A>, snakehead::stack<B>, snakehead::stack<C>,
+              snakehead::stack<B>, snakehead::stack<C>, B*, snakehead::str, snakehead::Int, B*,
+              snakehead::str, snakehead::str, snakehead::list<A*>, A*, snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, a_obj);
     snakehead::stack<B> b_obj;
+    snakehead::shadow::root<1>(snk_roots_, b_obj);
     snakehead::stack<C> c_obj;
+    snakehead::shadow::root<2>(snk_roots_, c_obj);
     snakehead::stack<B> b_obj_1;
+    snakehead::shadow::root<3>(snk_roots_, b_obj_1);
     snakehead::stack<C> c_obj_1;
+    snakehead::shadow::root<4>(snk_roots_, c_obj_1);
     ::snk::override_defaults::through(a_obj.make());
     SNK_CHECK(43);
+    snakehead::shadow::safe_point();
     ::snk::override_defaults::through(b_obj.make());
     SNK_CHECK(44);
+    snakehead::shadow::safe_point();
     ::snk::override_defaults::through(c_obj.make());
     SNK_CHECK(45);
+    snakehead::shadow::safe_point();
     B* b = b_obj_1.make();
+    snakehead::shadow::root<5>(snk_roots_, b);
+    snakehead::shadow::safe_point();
     // L47: print(b.f(), b.g(), b.h())
     snakehead::str snk_h_dflt_f_1 = b->snk_h_dflt_f(3, 5, "a");
+    snakehead::shadow::root<6>(snk_roots_, snk_h_dflt_f_1);
     SNK_CHECK(47);
+    snakehead::shadow::safe_point();
     double g_1 = b->g(2.5);
     SNK_CHECK(47);
+    snakehead::shadow::safe_point();
     snakehead::Int h_1 = b->h(3);
+    snakehead::shadow::root<7>(snk_roots_, h_1);
     SNK_CHECK(47);
+    snakehead::shadow::safe_point();
     snakehead::print(snk_h_dflt_f_1, g_1, h_1);
+    snakehead::shadow::root<7>(snk_roots_, h_1);
+    snakehead::shadow::root<6>(snk_roots_, snk_h_dflt_f_1);
+    snakehead::shadow::safe_point();
     B* c = c_obj_1.make();
+    snakehead::shadow::root<8>(snk_roots_, c);
+    snakehead::shadow::safe_point();
     // L49: print(c.f(), c.f(x=4))
     snakehead::str snk_h_dflt_f_2 = c->snk_h_dflt_f(3, 5, "a");
+    snakehead::shadow::root<9>(snk_roots_, snk_h_dflt_f_2);
     SNK_CHECK(49);
+    snakehead::shadow::safe_point();
     snakehead::str snk_h_dflt_f_3 = c->snk_h_dflt_f(2, 4, "a");
+    snakehead::shadow::root<10>(snk_roots_, snk_h_dflt_f_3);
     SNK_CHECK(49);
+    snakehead::shadow::safe_point();
     snakehead::print(snk_h_dflt_f_2, snk_h_dflt_f_3);
+    snakehead::shadow::root<9>(snk_roots_, snk_h_dflt_f_2);
+    snakehead::shadow::root<10>(snk_roots_, snk_h_dflt_f_3);
+    snakehead::shadow::safe_point();
     snakehead::list<A*> items{snakehead::make<A>(), snakehead::make<B>(), snakehead::make<C>()};
+    snakehead::shadow::root<11>(snk_roots_, items);
+    snakehead::shadow::safe_point();
     for (A* it : items) {
+        snakehead::shadow::root<12>(snk_roots_, it);
+        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(51);
         // L52: print(it.f(), it.g())
         snakehead::str snk_h_dflt_f_4 = it->snk_h_dflt_f(3, 1, "a");
+        snakehead::shadow::root<13>(snk_roots_, snk_h_dflt_f_4);
         SNK_CHECK(52);
         double snk_h_dflt_g_1 = it->snk_h_dflt_g(1, 1.5);
         SNK_CHECK(52);
         snakehead::print(snk_h_dflt_f_4, snk_h_dflt_g_1);
+        snakehead::shadow::root<13>(snk_roots_, snk_h_dflt_f_4);
     }
 }
 
@@ -343,6 +437,7 @@ void snk_h_top()
     SNK_ENTER();
     ::snk::override_defaults::main();
     SNK_CHECK(55);
+    snakehead::shadow::safe_point();
 }
 
 // The module's initialisation (override_defaults.py's top): it runs once, at the first import of the module (again after one that raised).

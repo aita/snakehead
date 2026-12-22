@@ -22,9 +22,9 @@ f 44 56 13 inner
 59 20 def main() -> None:
 64 21 try:
 66 22 print("calm", 7 // 1)
-l 65 67
-69 24 print("calm cleanup")
-l 68 70
-71 21 try:
-72 25 outer([1, 2], 0)
-f 60 74 20 main
+l 65 68
+70 24 print("calm cleanup")
+l 69 72
+73 21 try:
+75 25 outer([1, 2], 0)
+f 60 78 20 main

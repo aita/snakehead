@@ -50,6 +50,9 @@ bool count::snk_h_step(snakehead::Int& out)
 {
     const int snk_h_resume = state;
     state = snakehead::running_state;
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, out);
     switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
@@ -57,7 +60,7 @@ bool count::snk_h_step(snakehead::Int& out)
         n = start;
         while (true) {
             // L60: yield n
-            out = n;
+            snakehead::shadow::root<1>(snk_roots_, out = n);
             state = 1;
             return true;
         case 1:;
@@ -82,6 +85,7 @@ SNK_ALWAYS_INLINE bool count::snk_h_next(snakehead::Int& out)
 // The next value into `out`, or false when the generator is finished.
 bool count::next(snakehead::Int& out)
 {
+    snakehead::Unrooted unrooted_;
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);

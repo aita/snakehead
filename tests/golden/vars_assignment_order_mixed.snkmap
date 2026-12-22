@@ -37,22 +37,22 @@ g 142
 f 167 174 58 __init__
 190 44 def names(o: Root) -> list[str]:
 195 45 out: list[str] = []
-198 46 for k, v in vars(o).items():
-202 47 out.append(k)
-204 48 return out
-f 191 205 44 names
-208 63 def main() -> None:
-216 64 a = Leaf(True)
-218 65 b = Leaf(False)
-221 66 print(names(a), names(b), names(Root()))
-230 67 retag(b, "p")
-233 68 print(names(b), b.tag)
-237 69 retag(a, "q")
-240 70 print(names(a), a.tag)
-244 71 s: Slot = Skips(True)
-246 72 t: Slot = Skips(False)
-249 73 print(repr(s), s == Skips(True), hasattr(t, "a"))
-254 74 t.b = 2
-255 75 t.a = 1
-256 76 print(repr(t), s == t)
-f 209 257 63 main
+201 46 for k, v in vars(o).items():
+212 47 out.append(k)
+215 48 return out
+f 191 216 44 names
+219 63 def main() -> None:
+235 64 a = Leaf(True)
+239 65 b = Leaf(False)
+244 66 print(names(a), names(b), names(Root()))
+268 67 retag(b, "p")
+273 68 print(names(b), b.tag)
+285 69 retag(a, "q")
+290 70 print(names(a), a.tag)
+302 71 s: Slot = Skips(True)
+306 72 t: Slot = Skips(False)
+311 73 print(repr(s), s == Skips(True), hasattr(t, "a"))
+326 74 t.b = 2
+329 75 t.a = 1
+332 76 print(repr(t), s == t)
+f 220 335 63 main

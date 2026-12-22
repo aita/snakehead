@@ -27,28 +27,41 @@ void main()
     snakehead::dict<std::pair<snakehead::Int, snakehead::Int>, snakehead::Int> d = snakehead::dict<std::pair<snakehead::Int, snakehead::Int>, snakehead::Int>{{std::pair<snakehead::Int,
                                                                                                                                                                snakehead::Int>{1, 2},
                                                                                                                                                                1}};
+    SNK_ROOTS(depth_.context(), snakehead::dict<std::pair<snakehead::Int, snakehead::Int>,
+              snakehead::Int>, snakehead::dict<std::tuple<snakehead::Int, snakehead::str, bool>,
+              snakehead::Int>);
+    snakehead::shadow::root<0>(snk_roots_, d);
     snakehead::try_(
         [&] {
             snakehead::print(d[std::pair<snakehead::Int, snakehead::Int>{2, 1}]);
+            snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::KeyError>([&](snakehead::KeyError* e) {
             snakehead::print(snakehead::exception_str(e));
+            snakehead::shadow::safe_point();
             snakehead::print(snakehead::exception_repr(e));
+            snakehead::shadow::safe_point();
         }));
     snakehead::onward_if_raised();
+    snakehead::shadow::safe_point();
     snakehead::dict<std::tuple<snakehead::Int, snakehead::str, bool>, snakehead::Int> d3 = snakehead::dict<std::tuple<snakehead::Int, snakehead::str, bool>, snakehead::Int>{{std::tuple<snakehead::Int,
                                                                                                                                                                               snakehead::str,
                                                                                                                                                                               bool>{1, "a", true},
                                                                                                                                                                               1}};
+    snakehead::shadow::root<1>(snk_roots_, d3);
     snakehead::try_(
         [&] {
             snakehead::print(d3[std::tuple<snakehead::Int, snakehead::str, bool>{1, "b", false}]);
+            snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::KeyError>([&](snakehead::KeyError* e) {
             snakehead::print(snakehead::exception_str(e));
+            snakehead::shadow::safe_point();
             snakehead::print(snakehead::exception_repr(e));
+            snakehead::shadow::safe_point();
         }));
     snakehead::onward_if_raised();
+    snakehead::shadow::safe_point();
 }
 
 }  // namespace snk::keyerror_tuple_key

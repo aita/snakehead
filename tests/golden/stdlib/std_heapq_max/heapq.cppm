@@ -44,8 +44,11 @@ export namespace snk::heapq {
 template <class T> void heappush_max(snakehead::list<T> heap, T item)
 {
     SNK_LIB_FRAME(void);
+    SNK_ROOTS(snakehead::ctx(), decltype(heap));
+    snakehead::shadow::root<0>(snk_roots_, heap);
     heap.append(item);
     ::snk::heapq::_siftdown_max<T>(heap, 0, snakehead::len(heap).value() - 1);
+    snakehead::shadow::root<0>(snk_roots_, heap);
     SNK_CHECK(237);
 }
 
@@ -54,19 +57,31 @@ template <class T> void heappush_max(snakehead::list<T> heap, T item)
 template <class T> T heappop_max(snakehead::list<T> heap)
 {
     SNK_LIB_FRAME(T);
+    SNK_ROOTS(snakehead::ctx(), decltype(heap), T, T);
+    snakehead::shadow::root<0>(snk_roots_, heap);
     if (snakehead::len(heap) == 0) {
+        snakehead::shadow::root<0>(snk_roots_, heap);
         // L243: raise IndexError("index out of range")  # CPython's _heapq message
         SNK_RAISE(snakehead::exception_with<snakehead::IndexError>(snakehead::box(snakehead::str("index out of range"))),
                   243);
+    } else {
+        snakehead::shadow::root<0>(snk_roots_, heap);
     }
     T lastelt = heap.pop();
+    snakehead::shadow::root<1>(snk_roots_, lastelt);
     SNK_CHECK(244);
     if (snakehead::len(heap) != 0) {
+        snakehead::shadow::root<0>(snk_roots_, heap);
         T returnitem = heap[0];
+        snakehead::shadow::root<2>(snk_roots_, returnitem);
         heap.set(0, lastelt);
+        snakehead::shadow::root<1>(snk_roots_, lastelt);
         ::snk::heapq::_siftup_max<T>(heap, 0);
+        snakehead::shadow::root<0>(snk_roots_, heap);
         SNK_CHECK(248);
         return returnitem;
+    } else {
+        snakehead::shadow::root<0>(snk_roots_, heap);
     }
     return lastelt;
 }
@@ -76,14 +91,23 @@ template <class T> T heappop_max(snakehead::list<T> heap)
 template <class T> T heapreplace_max(snakehead::list<T> heap, T item)
 {
     SNK_LIB_FRAME(T);
+    SNK_ROOTS(snakehead::ctx(), decltype(heap), decltype(item), T);
+    snakehead::shadow::root<0>(snk_roots_, heap);
+    snakehead::shadow::root<1>(snk_roots_, item);
     if (snakehead::len(heap) == 0) {
+        snakehead::shadow::root<0>(snk_roots_, heap);
         // L256: raise IndexError("index out of range")  # CPython's _heapq message
         SNK_RAISE(snakehead::exception_with<snakehead::IndexError>(snakehead::box(snakehead::str("index out of range"))),
                   256);
+    } else {
+        snakehead::shadow::root<0>(snk_roots_, heap);
     }
     T returnitem = heap[0];
+    snakehead::shadow::root<2>(snk_roots_, returnitem);
     heap.set(0, item);
+    snakehead::shadow::root<1>(snk_roots_, item);
     ::snk::heapq::_siftup_max<T>(heap, 0);
+    snakehead::shadow::root<0>(snk_roots_, heap);
     SNK_CHECK(259);
     return returnitem;
 }
@@ -96,12 +120,21 @@ template <class T> T heapreplace_max(snakehead::list<T> heap, T item)
 template <class T> T heappushpop_max(snakehead::list<T> heap, T item)
 {
     SNK_LIB_FRAME(T);
+    SNK_ROOTS(snakehead::ctx(), decltype(heap), decltype(item), T);
+    snakehead::shadow::root<0>(snk_roots_, heap);
+    snakehead::shadow::root<1>(snk_roots_, item);
     if (snakehead::len(heap) != 0 && item < heap[0]) {
+        snakehead::shadow::root<0>(snk_roots_, heap);
         T returnitem = heap[0];
+        snakehead::shadow::root<2>(snk_roots_, returnitem);
         heap.set(0, item);
+        snakehead::shadow::root<1>(snk_roots_, item);
         ::snk::heapq::_siftup_max<T>(heap, 0);
+        snakehead::shadow::root<0>(snk_roots_, heap);
         SNK_CHECK(272);
         return returnitem;
+    } else {
+        snakehead::shadow::root<0>(snk_roots_, heap);
     }
     return item;
 }
@@ -111,16 +144,26 @@ template <class T> T heappushpop_max(snakehead::list<T> heap, T item)
 template <class T> void heapify_max(snakehead::list<T> heap)
 {
     SNK_LIB_FRAME(void);
+    SNK_ROOTS(snakehead::ctx(), decltype(heap), snakehead::Int, snakehead::Int, snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, heap);
     std::int64_t n = snakehead::len(heap).value();
+    snakehead::shadow::root<0>(snk_roots_, heap);
     // L280: for i in reversed(range(n // 2)):
     //           _siftup_max(heap, i)
     snakehead::Int i_from_1 = snakehead::Int(0);
+    snakehead::shadow::root<1>(snk_roots_, i_from_1);
     snakehead::Int i_to_1 = snakehead::Int(snakehead::floordiv64(n, 2));
+    snakehead::shadow::root<2>(snk_roots_, i_to_1);
     snakehead::Int i_by_1 = snakehead::Int(1);
+    snakehead::shadow::root<3>(snk_roots_, i_by_1);
     std::uint64_t i_left_1 = snakehead::range_count(i_from_1, i_to_1, i_by_1);
+    snakehead::shadow::root<1>(snk_roots_, i_from_1);
+    snakehead::shadow::root<2>(snk_roots_, i_to_1);
+    snakehead::shadow::root<3>(snk_roots_, i_by_1);
     for (std::int64_t i = snakehead::range_last(i_from_1, i_to_1,
                                                 i_by_1).value(); i_left_1-- != 0; i = snakehead::range_next(i, -1)) {
         ::snk::heapq::_siftup_max<T>(heap, i);
+        snakehead::shadow::root<0>(snk_roots_, heap);
         SNK_CHECK(281);
     }
 }
@@ -134,38 +177,64 @@ template <class T> void _siftdown_max(snakehead::list<T> heap, snakehead::Int st
                                       snakehead::Int pos)
 {
     T newitem = heap[pos];
+    SNK_ROOTS(snakehead::ctx(), decltype(heap), decltype(startpos), decltype(pos), T,
+              snakehead::Int, T);
+    snakehead::shadow::root<0>(snk_roots_, heap);
+    snakehead::shadow::root<1>(snk_roots_, startpos);
+    snakehead::shadow::root<2>(snk_roots_, pos);
+    snakehead::shadow::root<3>(snk_roots_, newitem);
     while (pos > startpos) {
         snakehead::Int parentpos = snakehead::rshift(pos - 1, snakehead::Int(1));
+        snakehead::shadow::root<4>(snk_roots_, parentpos);
         T parent = heap[parentpos];
+        snakehead::shadow::root<5>(snk_roots_, parent);
         if (parent < newitem) {
             heap.set(pos, parent);
-            pos = parentpos;
+            snakehead::shadow::root<5>(snk_roots_, parent);
+            snakehead::shadow::root<2>(snk_roots_, pos);
+            snakehead::shadow::root<2>(snk_roots_, pos = parentpos);
             continue;
         }
         break;
     }
     heap.set(pos, newitem);
+    snakehead::shadow::root<3>(snk_roots_, newitem);
+    snakehead::shadow::root<2>(snk_roots_, pos);
 }
 
 // L329: def _siftup_max[T: Ordered](heap: list[T], pos: int) -> None:
 template <class T> void _siftup_max(snakehead::list<T> heap, snakehead::Int pos)
 {
     SNK_LIB_FRAME(void);
+    SNK_ROOTS(snakehead::ctx(), decltype(heap), decltype(pos), snakehead::Int, T, snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, heap);
+    snakehead::shadow::root<1>(snk_roots_, pos);
     std::int64_t endpos = snakehead::len(heap).value();
+    snakehead::shadow::root<0>(snk_roots_, heap);
     snakehead::Int startpos = pos;
+    snakehead::shadow::root<2>(snk_roots_, startpos);
     T newitem = heap[pos];
+    snakehead::shadow::root<3>(snk_roots_, newitem);
     snakehead::Int childpos = snakehead::own::add<1>(2 * pos, snakehead::Int(1));
+    snakehead::shadow::root<4>(snk_roots_, childpos);
     while (childpos < endpos) {
         snakehead::Int rightpos = childpos + 1;
         if (rightpos < endpos && !(heap[rightpos] < heap[childpos])) {
-            childpos = rightpos;
+            snakehead::shadow::root<4>(snk_roots_, childpos = rightpos);
         }
         heap.set(pos, heap[childpos]);
-        pos = childpos;
-        childpos = snakehead::own::add<1>(2 * pos, snakehead::Int(1));
+        snakehead::shadow::root<1>(snk_roots_, pos);
+        snakehead::shadow::root<1>(snk_roots_, pos = childpos);
+        snakehead::shadow::root<4>(snk_roots_,
+                                   childpos = snakehead::own::add<1>(2 * pos, snakehead::Int(1)));
     }
     heap.set(pos, newitem);
+    snakehead::shadow::root<3>(snk_roots_, newitem);
+    snakehead::shadow::root<1>(snk_roots_, pos);
     ::snk::heapq::_siftdown_max<T>(heap, startpos, pos);
+    snakehead::shadow::root<0>(snk_roots_, heap);
+    snakehead::shadow::root<1>(snk_roots_, pos);
+    snakehead::shadow::root<2>(snk_roots_, startpos);
     SNK_CHECK(342);
 }
 

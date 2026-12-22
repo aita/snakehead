@@ -27,14 +27,24 @@ void Mover::init_(snakehead::Int i)
     static constexpr snakehead::Function fn_{"__init__", "reentry.py", 12};
     SNK_FRAME(void);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(i));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, i);
     x = snakehead::to_float(i % 100);
+    snakehead::shadow::safe_point();
     y = snakehead::to_float(snakehead::own::mod<1>(snakehead::floordiv(i, snakehead::Int(100)),
                                                    snakehead::Int(100)));
+    snakehead::shadow::root<1>(snk_roots_, i);
+    snakehead::shadow::safe_point();
     vx = snakehead::to_float(i % 13) * 6.0 - 36.0;
+    snakehead::shadow::safe_point();
     vy = snakehead::to_float(i % 11) * 3.0 - 15.0;
+    snakehead::shadow::safe_point();
     hits = 0;
     slots = snakehead::stored<snakehead::list<snakehead::Int>>(this,
                                                                snakehead::list<snakehead::Int>{0, 0, 0});
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::safe_point();
 }
 
 // L21: def update(self, dt: float) -> None:
@@ -45,12 +55,16 @@ void Mover::update(double dt)
     SNK_ENTER_POLL();
     x += vx * dt;
     y += vy * dt;
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     if (x < 0.0 || x > 100.0) {
         vx = -vx;
         // L26: emit(self)
         if (snakehead::host_call_allocating(host::emit, this))
             snakehead::reentry_failed();
+        snakehead::shadow::root<0>(snk_roots_, this);
         SNK_CHECK(26);
+        snakehead::shadow::safe_point();
     }
     if (y < 0.0 || y > 100.0) {
         vy = -vy;
@@ -66,8 +80,11 @@ void Mover::on_bounce()
     hits += 1;
     // L32: self.slots[self.hits] += 1
     snakehead::list<snakehead::Int> target_1 = slots;
+    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>);
+    snakehead::shadow::root<0>(snk_roots_, target_1);
     snakehead::Int target_2 = hits;
     target_1.set(target_2, target_1[target_2] + 1);
+    snakehead::shadow::safe_point();
 }
 
 void Mover::trace_fields(snakehead::Tracer& t) const

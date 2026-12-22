@@ -29,6 +29,8 @@ snakehead::Int small_repeats()
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::list<double> row = snakehead::list<double>{0.5} * 4;
+    SNK_ROOTS(depth_.context(), snakehead::list<double>);
+    snakehead::shadow::root<0>(snk_roots_, row);
     return snakehead::len(row).value() + snakehead::len(snakehead::str("-") * 3).value() + snakehead::len(2 * snakehead::bytes(std::string_view("ab",
                                                                                                                                                 2))).value();
 }
@@ -39,8 +41,14 @@ void show(snakehead::str what, snakehead::Exception* e)
     static constexpr snakehead::Function fn_{"show", "memory_sizes.py", 16};
     SNK_FRAME(void);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(what), decltype(e));
+    snakehead::shadow::root<0>(snk_roots_, what);
+    snakehead::shadow::root<1>(snk_roots_, e);
     snakehead::print(what, snakehead::type_attr_name(snakehead::type_of(e)),
                      snakehead::repr(snakehead::exception_str(e)));
+    snakehead::shadow::root<1>(snk_roots_, e);
+    snakehead::shadow::root<0>(snk_roots_, what);
+    snakehead::shadow::safe_point();
 }
 
 // L20: def lists(n: int) -> None:
@@ -49,62 +57,80 @@ void lists(snakehead::Int n)
     static constexpr snakehead::Function fn_{"lists", "memory_sizes.py", 20};
     SNK_FRAME(void);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(n), snakehead::list<snakehead::Int>,
+              snakehead::list<snakehead::str>, snakehead::list<snakehead::Int>);
+    snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::try_(
         [&] {
             snakehead::print(snakehead::len(snakehead::list<snakehead::Int>{0} * n));
+            snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::MemoryError>([&](snakehead::MemoryError* e) {
             SNK_FRAME(void);
             ::snk::memory_sizes::show("[0] * n", e);
             SNK_CHECK(24);
+            snakehead::shadow::safe_point();
         }));
     SNK_PASS
     snakehead::try_(
         [&] {
             snakehead::print(snakehead::len(snakehead::list<snakehead::Int>{0, 0} * (2 * n)));
+            snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::MemoryError>([&](snakehead::MemoryError* e) {
             SNK_FRAME(void);
             ::snk::memory_sizes::show("[0, 0] * 2n", e);
             SNK_CHECK(28);
+            snakehead::shadow::safe_point();
         }));
     SNK_PASS
     snakehead::try_(
         [&] {
             snakehead::print(snakehead::len(n * snakehead::list<double>{1.5}));
+            snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::MemoryError>([&](snakehead::MemoryError* e) {
             SNK_FRAME(void);
             ::snk::memory_sizes::show("n * [1.5]", e);
             SNK_CHECK(32);
+            snakehead::shadow::safe_point();
         }));
     SNK_PASS
     snakehead::list<snakehead::Int> xs{1, 2, 3};
+    snakehead::shadow::root<1>(snk_roots_, xs);
     snakehead::try_(
         [&] {
-            xs *= n;
+            snakehead::shadow::root<1>(snk_roots_, xs *= n);
         },
         snakehead::except<snakehead::MemoryError>([&](snakehead::MemoryError* e) {
             SNK_FRAME(void);
             ::snk::memory_sizes::show("xs *= n", e);
             SNK_CHECK(37);
+            snakehead::shadow::safe_point();
         }));
     SNK_PASS
     snakehead::print(xs);
+    snakehead::shadow::root<1>(snk_roots_, xs);
+    snakehead::shadow::safe_point();
     snakehead::list<snakehead::str> words{"a", "b"};
+    snakehead::shadow::root<2>(snk_roots_, words);
     snakehead::try_(
         [&] {
             snakehead::print(snakehead::len(words * std::int64_t{2305843009213693952}));
+            snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::MemoryError>([&](snakehead::MemoryError* e) {
             SNK_FRAME(void);
             ::snk::memory_sizes::show("words * 2**61", e);
             SNK_CHECK(43);
+            snakehead::shadow::safe_point();
         }));
     SNK_PASS
     snakehead::list<snakehead::Int> empty = snakehead::list<snakehead::Int>{5} * 0;
+    snakehead::shadow::root<3>(snk_roots_, empty);
     snakehead::print(snakehead::len(empty * n),
                      snakehead::len(snakehead::list<snakehead::Int>{7} * -n));
+    snakehead::shadow::safe_point();
 }
 
 // L48: def strs(n: int) -> None:
@@ -113,78 +139,96 @@ void strs(snakehead::Int n)
     static constexpr snakehead::Function fn_{"strs", "memory_sizes.py", 48};
     SNK_FRAME(void);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(n), snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::try_(
         [&] {
             snakehead::print(snakehead::len(snakehead::str("a") * n));
+            snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::MemoryError>([&](snakehead::MemoryError* e) {
             SNK_FRAME(void);
             ::snk::memory_sizes::show("'a' * n", e);
             SNK_CHECK(52);
+            snakehead::shadow::safe_point();
         }));
     SNK_PASS
     snakehead::try_(
         [&] {
             snakehead::print(snakehead::len(snakehead::str("abcd") * std::int64_t{4611686018427387904}));
+            snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::OverflowError>([&](snakehead::OverflowError* e) {
             SNK_FRAME(void);
             ::snk::memory_sizes::show("'abcd' * 2**62", e);
             SNK_CHECK(56);
+            snakehead::shadow::safe_point();
         }));
     SNK_PASS
     snakehead::try_(
         [&] {
             snakehead::print(snakehead::len(snakehead::str("abc") * std::int64_t{3074457345618258603}));
+            snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::OverflowError>([&](snakehead::OverflowError* e) {
             SNK_FRAME(void);
             ::snk::memory_sizes::show("'abc' * (2**63 // 3 + 1)", e);
             SNK_CHECK(60);
+            snakehead::shadow::safe_point();
         }));
     SNK_PASS
     snakehead::try_(
         [&] {
             snakehead::print(snakehead::len(snakehead::str("abc") * std::int64_t{3074457345618258602}));
+            snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::MemoryError>([&](snakehead::MemoryError* e) {
             SNK_FRAME(void);
             ::snk::memory_sizes::show("'abc' * (2**63 // 3)", e);
             SNK_CHECK(64);
+            snakehead::shadow::safe_point();
         }));
     SNK_PASS
     snakehead::try_(
         [&] {
             snakehead::print(snakehead::len(snakehead::str("é") * std::int64_t{2305843009213693952}));
+            snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::MemoryError>([&](snakehead::MemoryError* e) {
             SNK_FRAME(void);
             ::snk::memory_sizes::show("'\\u00e9' * 2**61", e);
             SNK_CHECK(68);
+            snakehead::shadow::safe_point();
         }));
     SNK_PASS
     snakehead::try_(
         [&] {
             snakehead::print(snakehead::len(snakehead::str("😀") * std::int64_t{576460752303423488}));
+            snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::MemoryError>([&](snakehead::MemoryError* e) {
             SNK_FRAME(void);
             ::snk::memory_sizes::show("emoji * 2**59", e);
             SNK_CHECK(72);
+            snakehead::shadow::safe_point();
         }));
     SNK_PASS
     snakehead::str s = "xy";
+    snakehead::shadow::root<1>(snk_roots_, s);
     snakehead::try_(
         [&] {
-            s *= std::int64_t{4611686018427387904};
+            snakehead::shadow::root<1>(snk_roots_, s *= std::int64_t{4611686018427387904});
         },
         snakehead::except<snakehead::OverflowError>([&](snakehead::OverflowError* e) {
             SNK_FRAME(void);
             ::snk::memory_sizes::show("s *= 2**62", e);
             SNK_CHECK(77);
+            snakehead::shadow::safe_point();
         }));
     SNK_PASS
     snakehead::print(s, snakehead::str("") * n == "");
+    snakehead::shadow::root<1>(snk_roots_, s);
+    snakehead::shadow::safe_point();
 }
 
 // L81: def byte_seqs(n: int) -> None:
@@ -193,64 +237,84 @@ void byte_seqs(snakehead::Int n)
     static constexpr snakehead::Function fn_{"byte_seqs", "memory_sizes.py", 81};
     SNK_FRAME(void);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(n), snakehead::bytearray, snakehead::bytes,
+              snakehead::bytes, snakehead::bytearray);
+    snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::try_(
         [&] {
             snakehead::print(snakehead::len(snakehead::bytes(std::string_view("a", 1)) * n));
+            snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::MemoryError>([&](snakehead::MemoryError* e) {
             SNK_FRAME(void);
             ::snk::memory_sizes::show("b'a' * n", e);
             SNK_CHECK(85);
+            snakehead::shadow::safe_point();
         }));
     SNK_PASS
     snakehead::try_(
         [&] {
             snakehead::print(snakehead::len(snakehead::bytes(std::string_view("ab",
                                                                               2)) * std::int64_t{4611686018427387904}));
+            snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::OverflowError>([&](snakehead::OverflowError* e) {
             SNK_FRAME(void);
             ::snk::memory_sizes::show("b'ab' * 2**62", e);
             SNK_CHECK(89);
+            snakehead::shadow::safe_point();
         }));
     SNK_PASS
     snakehead::try_(
         [&] {
             snakehead::print(snakehead::len(snakehead::bytearray::of_view(snakehead::bytes(std::string_view("ab",
                                                                                                             2))) * std::int64_t{4611686018427387904}));
+            snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::MemoryError>([&](snakehead::MemoryError* e) {
             SNK_FRAME(void);
             ::snk::memory_sizes::show("bytearray(b'ab') * 2**62", e);
             SNK_CHECK(93);
+            snakehead::shadow::safe_point();
         }));
     SNK_PASS
     snakehead::bytearray ba = snakehead::bytearray::of_view(snakehead::bytes(std::string_view("xyz",
                                                                                               3)));
+    snakehead::shadow::root<1>(snk_roots_, ba);
+    snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
-            ba *= n;
+            snakehead::shadow::root<1>(snk_roots_, ba *= n);
         },
         snakehead::except<snakehead::MemoryError>([&](snakehead::MemoryError* e) {
             SNK_FRAME(void);
             ::snk::memory_sizes::show("ba *= n", e);
             SNK_CHECK(98);
+            snakehead::shadow::safe_point();
         }));
     SNK_PASS
     snakehead::print(ba,
                      snakehead::bytes(std::string_view("", 0)) * n == snakehead::bytes(std::string_view("", 0)));
+    snakehead::shadow::root<1>(snk_roots_, ba);
+    snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             // L101: print(len(bytes(n)))
             snakehead::bytes tmp_1 = snakehead::bytes::of_count(n);
+            snakehead::shadow::root<2>(snk_roots_, tmp_1);
+            snakehead::shadow::root<0>(snk_roots_, n);
             SNK_CHECK(101);
+            snakehead::shadow::safe_point();
             snakehead::print(snakehead::len(tmp_1));
+            snakehead::shadow::root<2>(snk_roots_, tmp_1);
+            snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::MemoryError>([&](snakehead::MemoryError* e) {
             SNK_FRAME(void);
             ::snk::memory_sizes::show("bytes(n)", e);
             SNK_CHECK(103);
+            snakehead::shadow::safe_point();
         }));
     SNK_PASS
     snakehead::try_(
@@ -258,13 +322,18 @@ void byte_seqs(snakehead::Int n)
             SNK_FRAME(void);
             // L105: print(len(bytes(9223372036854775807)))
             snakehead::bytes tmp_2 = snakehead::bytes::of_count(std::int64_t{9223372036854775807});
+            snakehead::shadow::root<3>(snk_roots_, tmp_2);
             SNK_CHECK(105);
+            snakehead::shadow::safe_point();
             snakehead::print(snakehead::len(tmp_2));
+            snakehead::shadow::root<3>(snk_roots_, tmp_2);
+            snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::OverflowError>([&](snakehead::OverflowError* e) {
             SNK_FRAME(void);
             ::snk::memory_sizes::show("bytes(2**63 - 1)", e);
             SNK_CHECK(107);
+            snakehead::shadow::safe_point();
         }));
     SNK_PASS
     snakehead::try_(
@@ -272,13 +341,18 @@ void byte_seqs(snakehead::Int n)
             SNK_FRAME(void);
             // L109: print(len(bytearray(9223372036854775807)))
             snakehead::bytearray tmp_3 = snakehead::bytearray::of_count(std::int64_t{9223372036854775807});
+            snakehead::shadow::root<4>(snk_roots_, tmp_3);
             SNK_CHECK(109);
+            snakehead::shadow::safe_point();
             snakehead::print(snakehead::len(tmp_3));
+            snakehead::shadow::root<4>(snk_roots_, tmp_3);
+            snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::MemoryError>([&](snakehead::MemoryError* e) {
             SNK_FRAME(void);
             ::snk::memory_sizes::show("bytearray(2**63 - 1)", e);
             SNK_CHECK(111);
+            snakehead::shadow::safe_point();
         }));
     SNK_PASS
 }
@@ -291,15 +365,23 @@ void main()
     SNK_ENTER();
     // L115: print(small_repeats())
     snakehead::Int small_repeats_1 = ::snk::memory_sizes::small_repeats();
+    SNK_ROOTS(depth_.context(), snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, small_repeats_1);
     SNK_CHECK(115);
+    snakehead::shadow::safe_point();
     snakehead::print(small_repeats_1);
+    snakehead::shadow::root<0>(snk_roots_, small_repeats_1);
+    snakehead::shadow::safe_point();
     std::int64_t n = std::int64_t{1000000000000000000};
     ::snk::memory_sizes::lists(n);
     SNK_CHECK(117);
+    snakehead::shadow::safe_point();
     ::snk::memory_sizes::strs(std::int64_t{2305843009213693952});
     SNK_CHECK(118);
+    snakehead::shadow::safe_point();
     ::snk::memory_sizes::byte_seqs(std::int64_t{2305843009213693952});
     SNK_CHECK(119);
+    snakehead::shadow::safe_point();
 }
 
 }  // namespace snk::memory_sizes

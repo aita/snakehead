@@ -43,30 +43,30 @@ f 59 67 36 is_or_s
 83 47 return None
 f 71 84 42 is_s_or_none
 87 55 def maybe_node(n: int) -> Node | None:
-92 56 if n > 2:
-94 57 return Node(n)
-98 58 return None
-f 88 99 55 maybe_node
-102 61 def node_text(n: Node | None) -> str:
-107 62 if n is None:
-108 63 return "none"
-110 64 return "node " + str(n.v)
-f 103 111 61 node_text
-114 67 def main() -> None:
-120 68 print(opt(3, 4))
-126 69 print(opt(None, "z"))
-132 70 print(opt("a", "b"))
-138 71 print(opt(maybe(5), 7), opt(maybe(1), 7))
-148 72 print(lst([5], 0))
-154 73 print(lst(None, 1.5))
-159 74 empty: list[str] = []
-161 75 print(lst(empty, "empty"))
-166 76 words: list[str] | None = ["x", "y"]
-169 77 print(lst(words, "none"))
-173 78 print(opt(is_or_s(2), is_or_s(1)), opt(is_or_s(0), is_or_s(5)))
-197 79 print(first(is_or_s(2)), first(is_or_s(0)))
-209 80 print(later(maybe(1), maybe(5)), later(maybe(1), maybe(0)))
-229 81 print(node_text(later(maybe_node(1), maybe_node(5))), node_text(later(maybe_node(4), maybe_node(0))))
-251 82 print(node_text(first(maybe_node(3))), node_text(first(maybe_node(0))))
-267 83 print(opt(is_s_or_none(3), 0), opt(is_s_or_none(1), 0), opt(is_s_or_none(0), "d"))
-f 115 292 67 main
+94 56 if n > 2:
+96 57 return Node(n)
+103 58 return None
+f 88 104 55 maybe_node
+107 61 def node_text(n: Node | None) -> str:
+112 62 if n is None:
+113 63 return "none"
+117 64 return "node " + str(n.v)
+f 108 118 61 node_text
+121 67 def main() -> None:
+127 68 print(opt(3, 4))
+161 69 print(opt(None, "z"))
+171 70 print(opt("a", "b"))
+181 71 print(opt(maybe(5), 7), opt(maybe(1), 7))
+204 72 print(lst([5], 0))
+214 73 print(lst(None, 1.5))
+221 74 empty: list[str] = []
+224 75 print(lst(empty, "empty"))
+233 76 words: list[str] | None = ["x", "y"]
+237 77 print(lst(words, "none"))
+246 78 print(opt(is_or_s(2), is_or_s(1)), opt(is_or_s(0), is_or_s(5)))
+295 79 print(first(is_or_s(2)), first(is_or_s(0)))
+320 80 print(later(maybe(1), maybe(5)), later(maybe(1), maybe(0)))
+359 81 print(node_text(later(maybe_node(1), maybe_node(5))), node_text(later(maybe_node(4), maybe_node(0))))
+406 82 print(node_text(first(maybe_node(3))), node_text(first(maybe_node(0))))
+441 83 print(opt(is_s_or_none(3), 0), opt(is_s_or_none(1), 0), opt(is_s_or_none(0), "d"))
+f 122 485 67 main

@@ -27,9 +27,12 @@ snakehead::str f(bool flag)
     SNK_ENTER();
     std::variant<snakehead::str, std::monostate> z = flag ? std::variant<snakehead::str, std::monostate>{std::in_place_index<0>,
                                                                                                          "q"} : std::variant<snakehead::str, std::monostate>{std::in_place_index<1>};
+    SNK_ROOTS(depth_.context(), std::variant<snakehead::str, std::monostate>);
+    snakehead::shadow::root<0>(snk_roots_, z);
     if (z.index() == 1) {
         return "none";
     }
+    snakehead::shadow::safe_point();
     return *std::get_if<0>(&z) * 2;
 }
 
@@ -40,20 +43,32 @@ void snk_h_top()
     SNK_FRAME(void);
     SNK_ENTER();
     ::snk::ifexp_none_union::c = snakehead::len(snakehead::sys::argv) > 5;
+    snakehead::shadow::safe_point();
     ::snk::ifexp_none_union::x = snakehead::stored_global<std::variant<snakehead::str, std::monostate>>(::snk::ifexp_none_union::c ? std::variant<snakehead::str,
                                                                                                         std::monostate>{std::in_place_index<0>, "b"} : std::variant<snakehead::str,
                                                                                                         std::monostate>{std::in_place_index<1>});
+    snakehead::shadow::safe_point();
     ::snk::ifexp_none_union::y = snakehead::stored_global<std::variant<snakehead::Int, std::monostate>>(::snk::ifexp_none_union::c ? std::variant<snakehead::Int,
                                                                                                         std::monostate>{std::in_place_index<1>} : std::variant<snakehead::Int,
                                                                                                         std::monostate>{std::in_place_index<0>, 3});
+    snakehead::shadow::safe_point();
     snakehead::print(union_text_(::snk::ifexp_none_union::x),
                      union_text_(::snk::ifexp_none_union::y));
+    snakehead::shadow::safe_point();
     // L18: print(f(True), f(False))
     snakehead::str f_1 = ::snk::ifexp_none_union::f(true);
+    SNK_ROOTS(depth_.context(), snakehead::str, snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, f_1);
     SNK_CHECK(18);
+    snakehead::shadow::safe_point();
     snakehead::str f_2 = ::snk::ifexp_none_union::f(false);
+    snakehead::shadow::root<1>(snk_roots_, f_2);
     SNK_CHECK(18);
+    snakehead::shadow::safe_point();
     snakehead::print(f_1, f_2);
+    snakehead::shadow::root<0>(snk_roots_, f_1);
+    snakehead::shadow::root<1>(snk_roots_, f_2);
+    snakehead::shadow::safe_point();
 }
 
 // The module's initialisation (ifexp_none_union.py's top): it runs once, at the first import of the module (again after one that raised).

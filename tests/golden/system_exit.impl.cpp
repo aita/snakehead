@@ -83,24 +83,40 @@ void main()
                                                                                         std::variant<snakehead::Int,
                                                                                         snakehead::str,
                                                                                         std::monostate>{std::in_place_index<2>}};
+    SNK_ROOTS(depth_.context(), snakehead::list<std::variant<snakehead::Int, snakehead::str,
+              std::monostate>>, std::variant<snakehead::Int, snakehead::str, std::monostate>,
+              std::variant<snakehead::Int, snakehead::str, std::monostate>,
+              std::variant<snakehead::Int, snakehead::str, std::monostate>,
+              std::variant<snakehead::Int, snakehead::str, std::monostate>,
+              std::variant<snakehead::Int, snakehead::str, std::monostate>, snakehead::str,
+              std::variant<snakehead::Int, snakehead::str, std::monostate>,
+              std::variant<snakehead::Int, snakehead::str, std::monostate>, snakehead::str,
+              std::variant<snakehead::Int, snakehead::str, std::monostate>);
+    snakehead::shadow::root<0>(snk_roots_, codes);
     std::variant<snakehead::Int, snakehead::str, std::monostate> code;
+    snakehead::shadow::root<1>(snk_roots_, code);
     for (std::variant<snakehead::Int, snakehead::str, std::monostate> code_item_1 : codes) {
-        code = code_item_1;
+        snakehead::shadow::root<2>(snk_roots_, code_item_1);
+        snakehead::shadow::safe_point();
+        snakehead::shadow::root<1>(snk_roots_, code = code_item_1);
         SNK_SAFEPOINT(27);
         snakehead::try_(
             [&] {
                 SNK_FRAME(void);
                 ::snk::system_exit::leave(code);
+                snakehead::shadow::root<1>(snk_roots_, code);
                 SNK_CHECK(29);
             },
             snakehead::except<snakehead::SystemExit>([&](snakehead::SystemExit* e) {
                 SNK_FRAME(void);
                 // L31: print("caught", e.code, len(e.args), repr(e))
                 std::variant<snakehead::Int, snakehead::str, std::monostate> tmp_1 = snakehead::exception_code(e);
+                snakehead::shadow::root<3>(snk_roots_, tmp_1);
                 SNK_CHECK(31);
                 snakehead::print("caught", union_text_(tmp_1),
                                  snakehead::len(snakehead::exception_args(e)),
                                  snakehead::exception_repr(e));
+                snakehead::shadow::root<3>(snk_roots_, tmp_1);
             }));
         SNK_PASS
     }
@@ -114,8 +130,11 @@ void main()
             SNK_FRAME(void);
             // L35: print(e.code is None, len(e.args))
             std::variant<snakehead::Int, snakehead::str, std::monostate> tmp_2 = snakehead::exception_code(e);
+            snakehead::shadow::root<4>(snk_roots_, tmp_2);
             SNK_CHECK(35);
+            snakehead::shadow::safe_point();
             snakehead::print(tmp_2.index() == 2, snakehead::len(snakehead::exception_args(e)));
+            snakehead::shadow::safe_point();
         }));
     SNK_PASS
     snakehead::try_(
@@ -129,13 +148,16 @@ void main()
                 },
                 snakehead::quiet(snakehead::except<snakehead::Exception>([&](snakehead::Exception*) {
                     snakehead::print("not here");
+                    snakehead::shadow::safe_point();
                 })));
             SNK_PASS
         },
         snakehead::except<snakehead::BaseException>([&](snakehead::BaseException* e) {
             snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)));
+            snakehead::shadow::safe_point();
         }));
     snakehead::onward_if_raised();
+    snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -147,8 +169,12 @@ void main()
             SNK_FRAME(void);
             // L46: print(e.code)
             std::variant<snakehead::Int, snakehead::str, std::monostate> tmp_3 = snakehead::exception_code(e);
+            snakehead::shadow::root<5>(snk_roots_, tmp_3);
             SNK_CHECK(46);
+            snakehead::shadow::safe_point();
             snakehead::print(union_text_(tmp_3));
+            snakehead::shadow::root<5>(snk_roots_, tmp_3);
+            snakehead::shadow::safe_point();
         }));
     SNK_PASS
     snakehead::try_(
@@ -162,9 +188,16 @@ void main()
             SNK_FRAME(void);
             // L50: print(type(e).__name__, e.code, str(e))
             snakehead::str snk_u = snakehead::type_attr_name(snakehead::type_of(e));
+            snakehead::shadow::root<6>(snk_roots_, snk_u);
+            snakehead::shadow::safe_point();
             std::variant<snakehead::Int, snakehead::str, std::monostate> tmp_4 = snakehead::exception_code(e);
+            snakehead::shadow::root<7>(snk_roots_, tmp_4);
             SNK_CHECK(50);
+            snakehead::shadow::safe_point();
             snakehead::print(snk_u, union_text_(tmp_4), snakehead::exception_str(e));
+            snakehead::shadow::root<6>(snk_roots_, snk_u);
+            snakehead::shadow::root<7>(snk_roots_, tmp_4);
+            snakehead::shadow::safe_point();
         }));
     SNK_PASS
     snakehead::try_(
@@ -177,29 +210,43 @@ void main()
             SNK_FRAME(void);
             // L54: print(e.code)
             std::variant<snakehead::Int, snakehead::str, std::monostate> tmp_5 = snakehead::exception_code(e);
+            snakehead::shadow::root<8>(snk_roots_, tmp_5);
             SNK_CHECK(54);
+            snakehead::shadow::safe_point();
             snakehead::print(union_text_(tmp_5));
+            snakehead::shadow::root<8>(snk_roots_, tmp_5);
+            snakehead::shadow::safe_point();
         }));
     SNK_PASS
     // L55: print(classify(1))
     snakehead::str classify_1 = ::snk::system_exit::classify(1);
+    snakehead::shadow::root<9>(snk_roots_, classify_1);
     SNK_CHECK(55);
+    snakehead::shadow::safe_point();
     snakehead::print(classify_1);
+    snakehead::shadow::root<9>(snk_roots_, classify_1);
+    snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             ::snk::system_exit::classify(-1);
             SNK_CHECK(57);
+            snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::SystemExit>([&](snakehead::SystemExit* e) {
             SNK_FRAME(void);
             // L59: code = e.code
             std::variant<snakehead::Int, snakehead::str, std::monostate> tmp_6 = snakehead::exception_code(e);
+            snakehead::shadow::root<10>(snk_roots_, tmp_6);
             SNK_CHECK(59);
-            code = tmp_6;
+            snakehead::shadow::safe_point();
+            snakehead::shadow::root<1>(snk_roots_, code = tmp_6);
             if (code.index() == 1) {
                 snakehead::print((*std::get_if<1>(&code)).upper());
+                snakehead::shadow::root<1>(snk_roots_, code);
+                snakehead::shadow::safe_point();
             }
+            snakehead::shadow::safe_point();
         }));
     SNK_PASS
     bool flag = true;
@@ -211,9 +258,12 @@ void main()
         },
         snakehead::except<snakehead::SystemExit>([&](snakehead::SystemExit* e) {
             snakehead::print(snakehead::len(snakehead::exception_args(e)));
+            snakehead::shadow::safe_point();
         }));
     snakehead::onward_if_raised();
+    snakehead::shadow::safe_point();
     snakehead::print("leaving");
+    snakehead::shadow::safe_point();
     // L68: sys.exit(3)
     SNK_RAISE(snakehead::system_exit(snakehead::box(snakehead::Int(3))), 68);
 }
@@ -226,7 +276,9 @@ void snk_h_top()
     SNK_ENTER();
     ::snk::system_exit::main();
     SNK_CHECK(72);
+    snakehead::shadow::safe_point();
     snakehead::print("not reached");
+    snakehead::shadow::safe_point();
 }
 
 // The module's initialisation (system_exit.py's top): it runs once, at the first import of the module (again after one that raised).

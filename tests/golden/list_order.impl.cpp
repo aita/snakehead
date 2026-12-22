@@ -34,42 +34,75 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::list<snakehead::Int> a{1, 2};
+    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>, snakehead::list<snakehead::Int>,
+              snakehead::list<snakehead::Int>, snakehead::list<snakehead::list<snakehead::str>>,
+              snakehead::list<snakehead::str>, snakehead::list<snakehead::str>,
+              snakehead::list<snakehead::Int>, snakehead::list<snakehead::Int>,
+              snakehead::list<snakehead::list<std::pair<snakehead::Int, snakehead::str>>>);
+    snakehead::shadow::root<0>(snk_roots_, a);
     snakehead::list<snakehead::Int> b{1, 3};
+    snakehead::shadow::root<1>(snk_roots_, b);
     snakehead::print(a < b, a <= b, a > b, a >= b, a < a, a <= a);
+    snakehead::shadow::safe_point();
     snakehead::print(snakehead::list<snakehead::Int>{1, 2} < snakehead::list<snakehead::Int>{1, 2, 0},
                      snakehead::list<snakehead::Int>{2} > snakehead::list<snakehead::Int>{1, 9, 9},
                      snakehead::list<snakehead::str>{"b"} >= snakehead::list<snakehead::str>{"a", "z"},
                      snakehead::list<double>{1.5} < snakehead::list<double>{2.0});
+    snakehead::shadow::safe_point();
     // L10: print(max([a, b]), min(a, b), max(a, b, [0]), sorted([b, a]))
     snakehead::list<snakehead::Int> tmp_1 = snakehead::list_max(snakehead::list<snakehead::list<snakehead::Int>>{a,
                                                                                                                  b});
+    snakehead::shadow::root<2>(snk_roots_, tmp_1);
     SNK_CHECK(10);
+    snakehead::shadow::safe_point();
     snakehead::print(tmp_1, snakehead::min_of(a, b),
                      snakehead::max_of(snakehead::max_of(a, b), snakehead::list<snakehead::Int>{0}),
                      snakehead::sorted(snakehead::list<snakehead::list<snakehead::Int>>{b, a}, false));
+    snakehead::shadow::root<0>(snk_roots_, a);
+    snakehead::shadow::root<1>(snk_roots_, b);
+    snakehead::shadow::root<2>(snk_roots_, tmp_1);
+    snakehead::shadow::safe_point();
     snakehead::list<snakehead::list<snakehead::str>> xs{snakehead::list<snakehead::str>{"b"},
                                                         snakehead::list<snakehead::str>{"a", "z"},
                                                         snakehead::list<snakehead::str>{"a"}};
+    snakehead::shadow::root<3>(snk_roots_, xs);
     xs.sort(false);
+    snakehead::shadow::safe_point();
     // L13: print(xs, max(xs), min(xs, key=lambda x: len(x)), sorted(xs, reverse=True))
     snakehead::list<snakehead::str> tmp_2 = snakehead::list_max(xs);
+    snakehead::shadow::root<4>(snk_roots_, tmp_2);
+    snakehead::shadow::root<3>(snk_roots_, xs);
     SNK_CHECK(13);
+    snakehead::shadow::safe_point();
     snakehead::list<snakehead::str> tmp_3 = snakehead::list_min_by(xs, lambda_closure_0{});
+    snakehead::shadow::root<5>(snk_roots_, tmp_3);
+    snakehead::shadow::root<3>(snk_roots_, xs);
     SNK_CHECK(13);
+    snakehead::shadow::safe_point();
     snakehead::print(xs, tmp_2, tmp_3, snakehead::sorted(xs, true));
+    snakehead::shadow::root<4>(snk_roots_, tmp_2);
+    snakehead::shadow::root<5>(snk_roots_, tmp_3);
+    snakehead::shadow::root<3>(snk_roots_, xs);
+    snakehead::shadow::safe_point();
     // L14: print([[1], [2]] < [[1], [3]], a < b < [5], [1, 2] <= [1, 2] <= [1, 3])
     bool snk_u = snakehead::list<snakehead::list<snakehead::Int>>{snakehead::list<snakehead::Int>{1},
                                                                   snakehead::list<snakehead::Int>{2}} < snakehead::list<snakehead::list<snakehead::Int>>{snakehead::list<snakehead::Int>{1}, snakehead::list<snakehead::Int>{3}};
     bool snk_u_1 = a < b && b < snakehead::list<snakehead::Int>{5};
     snakehead::list<snakehead::Int> tmp_4 = snakehead::list<snakehead::Int>{1, 2};
+    snakehead::shadow::root<6>(snk_roots_, tmp_4);
     snakehead::list<snakehead::Int> tmp_5 = snakehead::list<snakehead::Int>{1, 2};
+    snakehead::shadow::root<7>(snk_roots_, tmp_5);
     snakehead::print(snk_u, snk_u_1,
                      tmp_4 <= tmp_5 && tmp_5 <= snakehead::list<snakehead::Int>{1, 3});
+    snakehead::shadow::safe_point();
     snakehead::list<snakehead::list<std::pair<snakehead::Int, snakehead::str>>> pairs{snakehead::list<std::pair<snakehead::Int,
                                                                                       snakehead::str>>{std::pair<snakehead::Int, snakehead::str>{2, "x"}},
                                                                                       snakehead::list<std::pair<snakehead::Int,
                                                                                       snakehead::str>>{std::pair<snakehead::Int, snakehead::str>{1, "y"}, std::pair<snakehead::Int, snakehead::str>{0, "z"}}};
+    snakehead::shadow::root<8>(snk_roots_, pairs);
     snakehead::print(snakehead::sorted(pairs, false));
+    snakehead::shadow::root<8>(snk_roots_, pairs);
+    snakehead::shadow::safe_point();
 }
 
 // list_order.py's top, which the initialisation runs.
@@ -80,6 +113,7 @@ void snk_h_top()
     SNK_ENTER();
     ::snk::list_order::main();
     SNK_CHECK(19);
+    snakehead::shadow::safe_point();
 }
 
 // The module's initialisation (list_order.py's top): it runs once, at the first import of the module (again after one that raised).

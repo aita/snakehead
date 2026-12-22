@@ -31,29 +31,29 @@ f 69 77 40 first
 88 49 return s.name
 f 81 89 46 describe
 92 52 def show(x: Score) -> str:
-97 53 if isinstance(x, int):
-98 54 return "int " + str(x)
-100 55 return "str " + x
-f 93 101 52 show
-104 58 def mode_name(m: Mode) -> str:
-109 59 return m
-f 105 110 58 mode_name
-113 62 def main() -> None:
-119 63 print(add((1.0, 2.0), (0.5, 0.25)))
-125 64 print(length([(1.0, -1.0), (2.0, 0.5)]))
-129 65 g: Grid = {(0, 0): 1}
-132 66 g[(1, 2)] = 3
-133 67 print(g[(1, 2)], len(g))
-135 68 print(describe(first([Ship("a"), Ship("b")])), describe(first([])))
-149 69 print(show(3), show("x"))
-157 70 bs: Boxes = [Box(1), Box(2)]
-163 71 print(sum(b.item for b in bs))
-170 72 names: Named = {"s": Ship("s")}
-175 73 print(names["s"].name, mode_name("run"))
-179 74 o: Optional[int] = None
-180 75 u: Union[int, None] = 4
-182 76 print(o, u)
-183 77 w: Other = None
-184 78 k: Tally = 3
-186 79 print(w is None, k + 1, describe(first([Ship("z")])))
-f 114 193 62 main
+99 53 if isinstance(x, int):
+100 54 return "int " + str(x)
+103 55 return "str " + x
+f 93 104 52 show
+107 58 def mode_name(m: Mode) -> str:
+112 59 return m
+f 108 113 58 mode_name
+116 62 def main() -> None:
+122 63 print(add((1.0, 2.0), (0.5, 0.25)))
+139 64 print(length([(1.0, -1.0), (2.0, 0.5)]))
+145 65 g: Grid = {(0, 0): 1}
+149 66 g[(1, 2)] = 3
+151 67 print(g[(1, 2)], len(g))
+155 68 print(describe(first([Ship("a"), Ship("b")])), describe(first([])))
+186 69 print(show(3), show("x"))
+201 70 bs: Boxes = [Box(1), Box(2)]
+212 71 print(sum(b.item for b in bs))
+224 72 names: Named = {"s": Ship("s")}
+231 73 print(names["s"].name, mode_name("run"))
+241 74 o: Optional[int] = None
+243 75 u: Union[int, None] = 4
+246 76 print(o, u)
+250 77 w: Other = None
+252 78 k: Tally = 3
+254 79 print(w is None, k + 1, describe(first([Ship("z")])))
+f 117 270 62 main

@@ -24,27 +24,27 @@ f 52 65 16 __eq__
 f 81 94 23 __ne__
 g 116
 134 35 def main() -> None:
-147 36 a = Key(1)
-149 37 b = Key(1)
-151 38 c = Key(2)
-154 39 print(a == b, a == c, a != b, a != c)
-167 40 s = {a}
-168 41 print(b in s, c in s)
-169 42 s.discard(b)
-170 43 print(len(s))
-171 44 d = {a: 1}
-172 45 print(b in d, d[b], d.get(b), len(d))
-173 46 d[b] = 2
-174 47 print(len(d), d[a])
-175 48 xs = [a, c]
-177 49 print(b in xs, xs.index(b), xs.count(b))
-182 50 xs.remove(b)
-184 51 print(len(xs), xs[0].v)
-185 52 n1 = Ne(1)
-187 53 n2 = Ne(1)
-190 54 print(n1 != n2, n1 == n2)
-196 55 print(Box(a) == Box(b), Box(a) == Box(c), Box(a) != Box(b))
-203 56 print(Box(a) in [Box(b)], [a] == [b], (a, 1) == (b, 1), {1: a} == {1: b})
-f 135 207 35 main
-210 59 main()
-f 211 217 1 <module>
+160 36 a = Key(1)
+164 37 b = Key(1)
+168 38 c = Key(2)
+173 39 print(a == b, a == c, a != b, a != c)
+199 40 s = {a}
+201 41 print(b in s, c in s)
+205 42 s.discard(b)
+208 43 print(len(s))
+211 44 d = {a: 1}
+213 45 print(b in d, d[b], d.get(b), len(d))
+217 46 d[b] = 2
+220 47 print(len(d), d[a])
+223 48 xs = [a, c]
+226 49 print(b in xs, xs.index(b), xs.count(b))
+245 50 xs.remove(b)
+250 51 print(len(xs), xs[0].v)
+253 52 n1 = Ne(1)
+257 53 n2 = Ne(1)
+262 54 print(n1 != n2, n1 == n2)
+273 55 print(Box(a) == Box(b), Box(a) == Box(c), Box(a) != Box(b))
+293 56 print(Box(a) in [Box(b)], [a] == [b], (a, 1) == (b, 1), {1: a} == {1: b})
+f 135 300 35 main
+303 59 main()
+f 304 311 1 <module>

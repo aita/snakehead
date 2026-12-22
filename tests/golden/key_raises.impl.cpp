@@ -53,6 +53,8 @@ snakehead::Int key(snakehead::Int n)
     static constexpr snakehead::Function fn_{"key", "key_raises.py", 7};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(n));
+    snakehead::shadow::root<0>(snk_roots_, n);
     if (n == 2) {
         // L9: raise ValueError("no key for 2")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("no key for 2"))),
@@ -68,8 +70,12 @@ snakehead::Int deep(snakehead::Int n)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER_POLL();
     // L14: return deep(n + 1)
+    SNK_ROOTS(depth_.context(), decltype(n), snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::Int deep_1 = ::snk::key_raises::deep(n + 1);
+    snakehead::shadow::root<1>(snk_roots_, deep_1);
     SNK_CHECK(14);
+    snakehead::shadow::safe_point();
     return deep_1;
 }
 
@@ -81,12 +87,17 @@ snakehead::Int deep_key(snakehead::Int n)
     SNK_ENTER();
     // L18: return deep(0) if n == 1 else n
     snakehead::Int value_1;
+    SNK_ROOTS(depth_.context(), decltype(n), snakehead::Int, snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, n);
+    snakehead::shadow::root<1>(snk_roots_, value_1);
     if (n == 1) {
         snakehead::Int deep_1 = ::snk::key_raises::deep(0);
+        snakehead::shadow::root<2>(snk_roots_, deep_1);
         SNK_CHECK(18);
-        value_1 = deep_1;
+        snakehead::shadow::safe_point();
+        snakehead::shadow::root<1>(snk_roots_, value_1 = deep_1);
     } else {
-        value_1 = n;
+        snakehead::shadow::root<1>(snk_roots_, value_1 = n);
     }
     return value_1;
 }
@@ -108,14 +119,20 @@ void sorts()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::list<snakehead::Int> xs{3, 2, 1, 4};
+    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>, snakehead::list<snakehead::Int>,
+              snakehead::Int, snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, xs);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             xs.sort_by(::snk::key_raises::key, false);
             SNK_CHECK(24);
+            snakehead::shadow::safe_point();
         },
         snakehead::quiet(snakehead::except<snakehead::ValueError>([&](snakehead::ValueError*) {
             snakehead::print("sort: ValueError", xs);
+            snakehead::shadow::root<0>(snk_roots_, xs);
+            snakehead::shadow::safe_point();
         })));
     SNK_PASS
     snakehead::try_(
@@ -123,9 +140,12 @@ void sorts()
             SNK_FRAME(void);
             xs.sort_by(::snk::key_raises::key, true);
             SNK_CHECK(28);
+            snakehead::shadow::safe_point();
         },
         snakehead::quiet(snakehead::except<snakehead::ValueError>([&](snakehead::ValueError*) {
             snakehead::print("sort reverse: ValueError", xs);
+            snakehead::shadow::root<0>(snk_roots_, xs);
+            snakehead::shadow::safe_point();
         })));
     SNK_PASS
     snakehead::try_(
@@ -133,9 +153,12 @@ void sorts()
             SNK_FRAME(void);
             xs.sort_by(::snk::key_raises::deep_key, false);
             SNK_CHECK(32);
+            snakehead::shadow::safe_point();
         },
         snakehead::quiet(snakehead::except<snakehead::RecursionError>([&](snakehead::RecursionError*) {
             snakehead::print("sort deep:", xs);
+            snakehead::shadow::root<0>(snk_roots_, xs);
+            snakehead::shadow::safe_point();
         })));
     SNK_PASS
     snakehead::try_(
@@ -144,11 +167,18 @@ void sorts()
             // L36: print(sorted(xs, key=key))
             snakehead::list<snakehead::Int> tmp_1 = snakehead::sorted_by(xs, ::snk::key_raises::key,
                                                                          false);
+            snakehead::shadow::root<1>(snk_roots_, tmp_1);
+            snakehead::shadow::root<0>(snk_roots_, xs);
             SNK_CHECK(36);
+            snakehead::shadow::safe_point();
             snakehead::print(tmp_1);
+            snakehead::shadow::root<1>(snk_roots_, tmp_1);
+            snakehead::shadow::safe_point();
         },
         snakehead::quiet(snakehead::except<snakehead::ValueError>([&](snakehead::ValueError*) {
             snakehead::print("sorted: ValueError", xs);
+            snakehead::shadow::root<0>(snk_roots_, xs);
+            snakehead::shadow::safe_point();
         })));
     SNK_PASS
     snakehead::try_(
@@ -156,11 +186,17 @@ void sorts()
             SNK_FRAME(void);
             // L40: print(min(xs, key=key))
             snakehead::Int tmp_2 = snakehead::list_min_by(xs, ::snk::key_raises::key);
+            snakehead::shadow::root<2>(snk_roots_, tmp_2);
+            snakehead::shadow::root<0>(snk_roots_, xs);
             SNK_CHECK(40);
+            snakehead::shadow::safe_point();
             snakehead::print(tmp_2);
+            snakehead::shadow::root<2>(snk_roots_, tmp_2);
+            snakehead::shadow::safe_point();
         },
         snakehead::quiet(snakehead::except<snakehead::ValueError>([&](snakehead::ValueError*) {
             snakehead::print("min: ValueError");
+            snakehead::shadow::safe_point();
         })));
     SNK_PASS
     snakehead::try_(
@@ -168,16 +204,24 @@ void sorts()
             SNK_FRAME(void);
             // L44: print(max(5, 2, 7, key=key))
             snakehead::Int tmp_3 = snakehead::max_by(::snk::key_raises::key, 5, 2, 7);
+            snakehead::shadow::root<3>(snk_roots_, tmp_3);
             SNK_CHECK(44);
+            snakehead::shadow::safe_point();
             snakehead::print(tmp_3);
+            snakehead::shadow::root<3>(snk_roots_, tmp_3);
+            snakehead::shadow::safe_point();
         },
         snakehead::quiet(snakehead::except<snakehead::ValueError>([&](snakehead::ValueError*) {
             snakehead::print("max: ValueError");
+            snakehead::shadow::safe_point();
         })));
     SNK_PASS
     xs.sort_by(lambda_closure_0{}, false);
     SNK_CHECK(47);
+    snakehead::shadow::safe_point();
     snakehead::print("sorted after", xs);
+    snakehead::shadow::root<0>(snk_roots_, xs);
+    snakehead::shadow::safe_point();
 }
 
 // L51: def note(s: str) -> None:
@@ -210,8 +254,10 @@ void main()
     SNK_ENTER();
     ::snk::key_raises::sorts();
     SNK_CHECK(70);
+    snakehead::shadow::safe_point();
     ::snk::key_raises::exits();
     SNK_CHECK(71);
+    snakehead::shadow::safe_point();
 }
 
 // key_raises.py's top, which the initialisation runs.
@@ -222,6 +268,7 @@ void snk_h_top()
     SNK_ENTER();
     ::snk::key_raises::main();
     SNK_CHECK(74);
+    snakehead::shadow::safe_point();
 }
 
 // The module's initialisation (key_raises.py's top): it runs once, at the first import of the module (again after one that raised).

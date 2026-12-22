@@ -10,22 +10,22 @@ g 25
 46 22 self.expected = expected
 f 41 47 20 __init__
 67 26 def __init__(self, kind: Kind, where: tuple[int, int]) -> None:
-72 27 super().__init__(kind.name, where[0])
-74 28 self.kind = kind
-f 68 75 26 __init__
-93 31 def main() -> None:
-98 32 try:
-102 33 raise ParseError(Pos(1, 2), ["a", "b"])
-l 99 106
-108 35 print(e.pos, e.expected)
-l 107 109
-110 32 try:
-111 36 try:
-115 37 raise KindError(Kind.PARSE, (3, 4))
-l 112 120
-123 39 print(k.kind, k, repr(k), len(k.args))
-l 121 129
-130 36 try:
-f 94 131 31 main
-134 42 main()
-f 135 141 1 <module>
+75 27 super().__init__(kind.name, where[0])
+80 28 self.kind = kind
+f 68 81 26 __init__
+99 31 def main() -> None:
+105 32 try:
+109 33 raise ParseError(Pos(1, 2), ["a", "b"])
+l 106 115
+117 35 print(e.pos, e.expected)
+l 116 119
+120 32 try:
+121 36 try:
+125 37 raise KindError(Kind.PARSE, (3, 4))
+l 122 132
+135 39 print(k.kind, k, repr(k), len(k.args))
+l 133 151
+152 36 try:
+f 100 153 31 main
+156 42 main()
+f 157 164 1 <module>

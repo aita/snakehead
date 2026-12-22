@@ -29,13 +29,17 @@ void main()
                 snakehead::raise_assertion(snakehead::str(snakehead::str(std::string_view("a\000b",
                                                                                           3))));
                 SNK_CHECK(7);
+                snakehead::shadow::safe_point();
             }
         },
         snakehead::except<snakehead::AssertionError>([&](snakehead::AssertionError* e) {
             snakehead::print(snakehead::repr(snakehead::exception_str(e)));
+            snakehead::shadow::safe_point();
             snakehead::print(snakehead::len(snakehead::exception_str(e)));
+            snakehead::shadow::safe_point();
         }));
     snakehead::onward_if_raised();
+    snakehead::shadow::safe_point();
 }
 
 }  // namespace snk::assert_nul_message

@@ -58,7 +58,10 @@ snakehead::list<snakehead::Int> squares()
     SNK_FRAME(snakehead::list<snakehead::Int>);
     SNK_ENTER();
     snakehead::list<snakehead::Int> snk_h_comp_32_11;
+    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>);
+    snakehead::shadow::root<0>(snk_roots_, snk_h_comp_32_11);
     for (std::int64_t snk_h_v_math_32_11 = 0; snk_h_v_math_32_11 < 4; snk_h_v_math_32_11++) {
+        snakehead::shadow::safe_point();
         snk_h_comp_32_11.append(snk_h_v_math_32_11 * snk_h_v_math_32_11);
     }
     return snk_h_comp_32_11;
@@ -71,16 +74,29 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::stack<Page> page_obj;
-    Page* page = snakehead::init(page_obj.make(), nullptr,
-                                 snakehead::list<::snk::string::Template*>());
+    SNK_ROOTS(depth_.context(), snakehead::stack<Page>, Page*, snakehead::Int,
+              snakehead::list<snakehead::Int>);
+    snakehead::shadow::root<0>(snk_roots_, page_obj);
+    Page* page = snakehead::init_rooted(page_obj.make(), nullptr,
+                                        snakehead::list<::snk::string::Template*>());
+    snakehead::shadow::root<1>(snk_roots_, page);
+    snakehead::shadow::safe_point();
     snakehead::print(page->title == nullptr, snakehead::len(page->parts),
                      ::snk::type_checking_annotations::shown == nullptr);
+    snakehead::shadow::safe_point();
     // L38: print(shifted(2), squares())
     snakehead::Int shifted_1 = ::snk::type_checking_annotations::shifted(2);
+    snakehead::shadow::root<2>(snk_roots_, shifted_1);
     SNK_CHECK(38);
+    snakehead::shadow::safe_point();
     snakehead::list<snakehead::Int> squares_1 = ::snk::type_checking_annotations::squares();
+    snakehead::shadow::root<3>(snk_roots_, squares_1);
     SNK_CHECK(38);
+    snakehead::shadow::safe_point();
     snakehead::print(shifted_1, squares_1);
+    snakehead::shadow::root<2>(snk_roots_, shifted_1);
+    snakehead::shadow::root<3>(snk_roots_, squares_1);
+    snakehead::shadow::safe_point();
 }
 
 // type_checking_annotations.py's top, which the initialisation runs.

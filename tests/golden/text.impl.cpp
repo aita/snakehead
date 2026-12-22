@@ -26,46 +26,105 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::str s = "Hello, World 42";
+    SNK_ROOTS(depth_.context(), snakehead::str, snakehead::str, snakehead::str, snakehead::str,
+              snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str,
+              snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
+              snakehead::list<snakehead::str>, snakehead::shadow::ErasedWide, snakehead::str,
+              snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, s);
     snakehead::print(s.upper(), s.lower(), s.swapcase(), snakehead::str("hello wORLD").capitalize(),
                      snakehead::str("the quick-brown fox").title());
+    snakehead::shadow::safe_point();
     snakehead::print(snakehead::str("123").isdigit_(), snakehead::str("12a").isdigit_(),
                      snakehead::str("").isdigit_(), snakehead::str("abc").isalpha_(),
                      snakehead::str("ab1").isalnum_(), snakehead::str("a b").isalnum_());
+    snakehead::shadow::safe_point();
     snakehead::print(snakehead::str("ABC1").isupper_(), snakehead::str("AbC").isupper_(),
                      snakehead::str("123").isupper_(), snakehead::str("abc!").islower_(),
                      snakehead::str(" \t\n").isspace_(), snakehead::str("").isspace_());
+    snakehead::shadow::safe_point();
     snakehead::print(snakehead::str("héllo").isascii_(), snakehead::str("hello").isascii_(),
                      snakehead::str("　").isspace_(), snakehead::str("5").isdecimal_(),
                      snakehead::str("7").isnumeric_());
+    snakehead::shadow::safe_point();
     // L14: print("42".zfill(5), "-42".zfill(6), "abc".zfill(2), repr("ab".center(7)), repr("ab".center(6, "*")))
     snakehead::str snk_u = snakehead::str("42").zfill(5);
+    snakehead::shadow::root<1>(snk_roots_, snk_u);
+    snakehead::shadow::safe_point();
     snakehead::str snk_u_1 = snakehead::str("-42").zfill(6);
+    snakehead::shadow::root<2>(snk_roots_, snk_u_1);
+    snakehead::shadow::safe_point();
     snakehead::str snk_u_2 = snakehead::str("abc").zfill(2);
+    snakehead::shadow::root<3>(snk_roots_, snk_u_2);
+    snakehead::shadow::safe_point();
     snakehead::str snk_u_3 = snakehead::repr(snakehead::str("ab").center(7));
+    snakehead::shadow::root<4>(snk_roots_, snk_u_3);
+    snakehead::shadow::safe_point();
     snakehead::str tmp_1 = snakehead::str("ab").center(6, "*");
+    snakehead::shadow::root<5>(snk_roots_, tmp_1);
     SNK_CHECK(14);
+    snakehead::shadow::safe_point();
     snakehead::print(snk_u, snk_u_1, snk_u_2, snk_u_3, snakehead::repr(tmp_1));
+    snakehead::shadow::root<1>(snk_roots_, snk_u);
+    snakehead::shadow::root<2>(snk_roots_, snk_u_1);
+    snakehead::shadow::root<3>(snk_roots_, snk_u_2);
+    snakehead::shadow::root<4>(snk_roots_, snk_u_3);
+    snakehead::shadow::root<5>(snk_roots_, tmp_1);
+    snakehead::shadow::safe_point();
     // L15: print(repr("ab".center(5)), repr("abc".center(6)), repr("x".ljust(4, "-")), repr("x".rjust(3)))
     snakehead::str snk_u_4 = snakehead::repr(snakehead::str("ab").center(5));
+    snakehead::shadow::root<6>(snk_roots_, snk_u_4);
+    snakehead::shadow::safe_point();
     snakehead::str snk_u_5 = snakehead::repr(snakehead::str("abc").center(6));
+    snakehead::shadow::root<7>(snk_roots_, snk_u_5);
+    snakehead::shadow::safe_point();
     snakehead::str tmp_2 = snakehead::str("x").ljust(4, "-");
+    snakehead::shadow::root<8>(snk_roots_, tmp_2);
     SNK_CHECK(15);
+    snakehead::shadow::safe_point();
     snakehead::print(snk_u_4, snk_u_5, snakehead::repr(tmp_2),
                      snakehead::repr(snakehead::str("x").rjust(3)));
+    snakehead::shadow::root<6>(snk_roots_, snk_u_4);
+    snakehead::shadow::root<7>(snk_roots_, snk_u_5);
+    snakehead::shadow::root<8>(snk_roots_, tmp_2);
+    snakehead::shadow::safe_point();
     // L16: print("banana".rfind("an"), "banana".rfind("z"), "banana".index("na"), "banana".rindex("a"))
     snakehead::Int snk_u_6 = snakehead::str("banana").rfind("an");
+    snakehead::shadow::root<9>(snk_roots_, snk_u_6);
+    snakehead::shadow::safe_point();
     snakehead::Int snk_u_7 = snakehead::str("banana").rfind("z");
+    snakehead::shadow::root<10>(snk_roots_, snk_u_7);
+    snakehead::shadow::safe_point();
     snakehead::Int tmp_3 = snakehead::str("banana").index("na");
+    snakehead::shadow::root<11>(snk_roots_, tmp_3);
     SNK_CHECK(16);
+    snakehead::shadow::safe_point();
     snakehead::Int tmp_4 = snakehead::str("banana").rindex("a");
+    snakehead::shadow::root<12>(snk_roots_, tmp_4);
     SNK_CHECK(16);
+    snakehead::shadow::safe_point();
     snakehead::print(snk_u_6, snk_u_7, tmp_3, tmp_4);
+    snakehead::shadow::root<9>(snk_roots_, snk_u_6);
+    snakehead::shadow::root<10>(snk_roots_, snk_u_7);
+    snakehead::shadow::root<11>(snk_roots_, tmp_3);
+    snakehead::shadow::root<12>(snk_roots_, tmp_4);
+    snakehead::shadow::safe_point();
     snakehead::list<snakehead::str> letters;
-    for (snakehead::str ch : snakehead::str("añb").chars()) {
-        SNK_SAFEPOINT(18);
-        letters.append(ch + "!");
+    snakehead::shadow::root<13>(snk_roots_, letters);
+    {
+        auto&& snk_held_1 = snakehead::str("añb").chars();
+        snakehead::shadow::root<14>(snk_roots_, snk_held_1);
+        snakehead::shadow::safe_point();
+        for (snakehead::str ch : snk_held_1) {
+            snakehead::shadow::root<15>(snk_roots_, ch);
+            snakehead::shadow::safe_point();
+            SNK_SAFEPOINT(18);
+            letters.append(ch + "!");
+        }
     }
     snakehead::print(letters, snakehead::len(letters));
+    snakehead::shadow::root<13>(snk_roots_, letters);
+    snakehead::shadow::safe_point();
     std::int64_t n = 1234567;
     double x = -3.14159;
     snakehead::print(snakehead::format("[", snakehead::format_int(n, ">10"), "] [",
@@ -77,6 +136,7 @@ void main()
                                        snakehead::format_int(-n, " "), "] [",
                                        snakehead::format_int(n, "010"), "] [",
                                        snakehead::format_int(-n, "010"), "]"));
+    snakehead::shadow::safe_point();
     snakehead::print(snakehead::format("[", snakehead::format_int(255, "x"), "] [",
                                        snakehead::format_int(255, "#X"), "] [",
                                        snakehead::format_int(255, "o"), "] [",
@@ -85,6 +145,7 @@ void main()
                                        snakehead::format_int(65, "c"), "] [",
                                        snakehead::format_int(n, "e"), "] [",
                                        snakehead::format_int(n, ".2%"), "]"));
+    snakehead::shadow::safe_point();
     snakehead::print(snakehead::format("[", snakehead::fixed(x, 2), "] [",
                                        snakehead::format_float(x, "10.3f"), "] [",
                                        snakehead::format_float(x, "<10.1f"), "] [",
@@ -94,28 +155,49 @@ void main()
                                        snakehead::format_float(x, "g"), "] [",
                                        snakehead::format_float(1e20, "g"), "] [",
                                        snakehead::format_float(0.000012345, "g"), "]"));
+    snakehead::shadow::safe_point();
     // L26: print(f"[{x}] [{x:12}] [{2.0:.3}] [{1234.5:.3}] [{0.5:%}] [{1234567.891:,.2f}] [{-0.0:.1f}] [{float('inf'):F}]")
     snakehead::str tmp_5 = snakehead::format_float(x, "12");
+    snakehead::shadow::root<16>(snk_roots_, tmp_5);
+    snakehead::shadow::safe_point();
     snakehead::str tmp_6 = snakehead::format_float(2.0, ".3");
+    snakehead::shadow::root<17>(snk_roots_, tmp_6);
+    snakehead::shadow::safe_point();
     snakehead::str tmp_7 = snakehead::format_float(1234.5, ".3");
+    snakehead::shadow::root<18>(snk_roots_, tmp_7);
+    snakehead::shadow::safe_point();
     snakehead::str tmp_8 = snakehead::format_float(0.5, "%");
+    snakehead::shadow::root<19>(snk_roots_, tmp_8);
+    snakehead::shadow::safe_point();
     snakehead::str tmp_9 = snakehead::format_float(1234567.891, ",.2f");
+    snakehead::shadow::root<20>(snk_roots_, tmp_9);
+    snakehead::shadow::safe_point();
     double tmp_10 = snakehead::parse_float("inf");
     SNK_CHECK(26);
+    snakehead::shadow::safe_point();
     snakehead::print(snakehead::format("[", x, "] [", tmp_5, "] [", tmp_6, "] [", tmp_7, "] [",
                                        tmp_8, "] [", tmp_9, "] [", snakehead::fixed(-0.0, 1), "] [",
                                        snakehead::format_float(tmp_10, "F"), "]"));
+    snakehead::shadow::root<16>(snk_roots_, tmp_5);
+    snakehead::shadow::root<17>(snk_roots_, tmp_6);
+    snakehead::shadow::root<18>(snk_roots_, tmp_7);
+    snakehead::shadow::root<19>(snk_roots_, tmp_8);
+    snakehead::shadow::root<20>(snk_roots_, tmp_9);
+    snakehead::shadow::safe_point();
     snakehead::print(snakehead::format("[", snakehead::format_str("ab", ">5"), "] [",
                                        snakehead::format_str("ab", "*^7"), "] [",
                                        snakehead::format_str("abcdef", ".3"), "] [",
                                        snakehead::format_str("ab", "<4"), "|] [",
                                        snakehead::format_bool(true, ">5"), "] [",
                                        snakehead::format_bool(false, "d"), "] [", true, "]"));
+    snakehead::shadow::safe_point();
     snakehead::print(snakehead::format("[", snakehead::format_str("x", "é^5"), "] [",
                                        snakehead::format_int(12, "=+6"), "] [",
                                        snakehead::format_float(3.5, "08.2f"), "] [",
                                        snakehead::format_int(-7, "#06x"), "]"));
+    snakehead::shadow::safe_point();
     snakehead::print(s[snakehead::len(snakehead::sys::argv).value() + 100]);
+    snakehead::shadow::safe_point();
 }
 
 }  // namespace snk::text

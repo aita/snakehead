@@ -25,7 +25,14 @@ template <> inline snakehead::list<snakehead::Int> scale<snakehead::Int>(snakehe
     SNK_FRAME(snakehead::list<snakehead::Int>);
     SNK_ENTER();
     snakehead::list<snakehead::Int> snk_h_comp_6_11;
+    SNK_ROOTS(depth_.context(), decltype(xs), decltype(k), snakehead::list<snakehead::Int>,
+              snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, xs);
+    snakehead::shadow::root<1>(snk_roots_, k);
+    snakehead::shadow::root<2>(snk_roots_, snk_h_comp_6_11);
     for (snakehead::Int snk_h_v_x_6_11 : xs) {
+        snakehead::shadow::root<3>(snk_roots_, snk_h_v_x_6_11);
+        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(6);
         snk_h_comp_6_11.append(snk_h_v_x_6_11 * k);
     }
@@ -39,9 +46,15 @@ template <> inline snakehead::list<double> scale<double>(snakehead::list<double>
     SNK_FRAME(snakehead::list<double>);
     SNK_ENTER();
     snakehead::list<double> snk_h_comp_6_11;
+    SNK_ROOTS(depth_.context(), decltype(xs), decltype(k), snakehead::list<double>);
+    snakehead::shadow::root<0>(snk_roots_, xs);
+    snakehead::shadow::root<1>(snk_roots_, k);
+    snakehead::shadow::root<2>(snk_roots_, snk_h_comp_6_11);
     for (double snk_h_v_x_6_11 : xs) {
+        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(6);
         snk_h_comp_6_11.append(snk_h_v_x_6_11 * snakehead::to_float(k));
+        snakehead::shadow::root<1>(snk_roots_, k);
     }
     return snk_h_comp_6_11;
 }
@@ -54,6 +67,9 @@ template <> inline snakehead::Int shift<snakehead::Int>(snakehead::Int x, snakeh
     static constexpr snakehead::Function fn_{"shift", "constrained_default.py", 9};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(x), decltype(by));
+    snakehead::shadow::root<0>(snk_roots_, x);
+    snakehead::shadow::root<1>(snk_roots_, by);
     return snakehead::own::mul<1>(x + by, scale);
 }
 

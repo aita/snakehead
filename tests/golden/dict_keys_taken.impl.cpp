@@ -37,37 +37,92 @@ void main()
     snakehead::dict<snakehead::str, snakehead::Int> d = snakehead::dict<snakehead::str, snakehead::Int>{{"b", 1},
                                                                                                         {"a", 2},
                                                                                                         {"c", 0}};
+    SNK_ROOTS(depth_.context(), snakehead::dict<snakehead::str, snakehead::Int>,
+              snakehead::list<snakehead::str>, snakehead::list<snakehead::str>,
+              snakehead::list<snakehead::str>, snakehead::list<snakehead::str>,
+              snakehead::list<snakehead::str>, snakehead::tuple_of<snakehead::str>,
+              snakehead::set<snakehead::str>, snakehead::list<snakehead::str>, snakehead::str,
+              snakehead::str, snakehead::list<snakehead::str>, snakehead::dict<snakehead::Int,
+              double>, snakehead::list<snakehead::Int>, snakehead::Int,
+              snakehead::dict<snakehead::Int, snakehead::Int>);
+    snakehead::shadow::root<0>(snk_roots_, d);
     // L6: print(sorted(d), sorted(d, reverse=True), sorted(d, key=lambda k: d[k]))
     snakehead::list<snakehead::str> snk_u_1 = snakehead::sorted(d.keys_view().list(), false);
+    snakehead::shadow::root<1>(snk_roots_, snk_u_1);
+    snakehead::shadow::safe_point();
     snakehead::list<snakehead::str> snk_u_2 = snakehead::sorted(d.keys_view().list(), true);
+    snakehead::shadow::root<2>(snk_roots_, snk_u_2);
+    snakehead::shadow::safe_point();
     snakehead::list<snakehead::str> snk_u = d.keys_view().list();
+    snakehead::shadow::root<3>(snk_roots_, snk_u);
+    snakehead::shadow::safe_point();
     snakehead::fn<snakehead::Int(snakehead::str)> snk_u_3 = lambda_closure_0{d};
     snakehead::list<snakehead::str> tmp_1 = snakehead::sorted_by(snk_u, snk_u_3, false);
+    snakehead::shadow::root<4>(snk_roots_, tmp_1);
+    snakehead::shadow::root<3>(snk_roots_, snk_u);
     SNK_CHECK(6);
+    snakehead::shadow::safe_point();
     snakehead::print(snk_u_1, snk_u_2, tmp_1);
+    snakehead::shadow::root<1>(snk_roots_, snk_u_1);
+    snakehead::shadow::root<2>(snk_roots_, snk_u_2);
+    snakehead::shadow::root<4>(snk_roots_, tmp_1);
+    snakehead::shadow::safe_point();
     // L7: print(list(d), tuple(d), sorted(set(d)), min(d), max(d))
     snakehead::list<snakehead::str> snk_u_4 = d.keys_view().list();
+    snakehead::shadow::root<5>(snk_roots_, snk_u_4);
+    snakehead::shadow::safe_point();
     snakehead::tuple_of<snakehead::str> snk_u_5 = snakehead::to_tuple(d.keys_view().list());
+    snakehead::shadow::root<6>(snk_roots_, snk_u_5);
+    snakehead::shadow::safe_point();
     snakehead::set<snakehead::str> tmp_2 = snakehead::set_of(d.keys_view().list());
+    snakehead::shadow::root<7>(snk_roots_, tmp_2);
     SNK_CHECK(7);
+    snakehead::shadow::safe_point();
     snakehead::list<snakehead::str> snk_u_6 = tmp_2.sorted();
+    snakehead::shadow::root<8>(snk_roots_, snk_u_6);
+    snakehead::shadow::safe_point();
     snakehead::str tmp_3 = snakehead::list_min(d.keys_view().list());
+    snakehead::shadow::root<9>(snk_roots_, tmp_3);
     SNK_CHECK(7);
+    snakehead::shadow::safe_point();
     snakehead::str tmp_4 = snakehead::list_max(d.keys_view().list());
+    snakehead::shadow::root<10>(snk_roots_, tmp_4);
     SNK_CHECK(7);
+    snakehead::shadow::safe_point();
     snakehead::print(snk_u_4, snk_u_5, snk_u_6, tmp_3, tmp_4);
+    snakehead::shadow::root<5>(snk_roots_, snk_u_4);
+    snakehead::shadow::root<6>(snk_roots_, snk_u_5);
+    snakehead::shadow::root<8>(snk_roots_, snk_u_6);
+    snakehead::shadow::root<9>(snk_roots_, tmp_3);
+    snakehead::shadow::root<10>(snk_roots_, tmp_4);
+    snakehead::shadow::safe_point();
     snakehead::list<snakehead::str> ks = d.keys_view().list();
+    snakehead::shadow::root<11>(snk_roots_, ks);
+    snakehead::shadow::safe_point();
     d.set("z", 9);
+    snakehead::shadow::safe_point();
     snakehead::print(ks, d.keys_view().list());
+    snakehead::shadow::root<11>(snk_roots_, ks);
+    snakehead::shadow::safe_point();
     snakehead::dict<snakehead::Int, double> e = snakehead::dict<snakehead::Int, double>{{3, 0.5},
                                                                                         {1, 1.5}};
+    snakehead::shadow::root<12>(snk_roots_, e);
     // L12: print(sorted(e), max(e), list(e))
     snakehead::list<snakehead::Int> snk_u_7 = snakehead::sorted(e.keys_view().list(), false);
+    snakehead::shadow::root<13>(snk_roots_, snk_u_7);
+    snakehead::shadow::safe_point();
     snakehead::Int tmp_5 = snakehead::list_max(e.keys_view().list());
+    snakehead::shadow::root<14>(snk_roots_, tmp_5);
     SNK_CHECK(12);
+    snakehead::shadow::safe_point();
     snakehead::print(snk_u_7, tmp_5, e.keys_view().list());
+    snakehead::shadow::root<13>(snk_roots_, snk_u_7);
+    snakehead::shadow::root<14>(snk_roots_, tmp_5);
+    snakehead::shadow::safe_point();
     snakehead::dict<snakehead::Int, snakehead::Int> empty;
+    snakehead::shadow::root<15>(snk_roots_, empty);
     snakehead::print(empty.keys_view().list(), snakehead::sorted(empty.keys_view().list(), false));
+    snakehead::shadow::safe_point();
 }
 
 // dict_keys_taken.py's top, which the initialisation runs.
@@ -78,6 +133,7 @@ void snk_h_top()
     SNK_ENTER();
     ::snk::dict_keys_taken::main();
     SNK_CHECK(17);
+    snakehead::shadow::safe_point();
 }
 
 // The module's initialisation (dict_keys_taken.py's top): it runs once, at the first import of the module (again after one that raised).

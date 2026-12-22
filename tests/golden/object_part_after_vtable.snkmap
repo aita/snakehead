@@ -24,30 +24,30 @@ f 182 187 42 area
 f 206 211 47 area
 228 51 def names(p: Point) -> list[str]:
 233 52 out: list[str] = []
-236 53 for k, v in vars(p).items():
-240 54 out.append(k)
-242 55 return out
-f 229 243 51 names
-246 58 def main() -> None:
-251 59 kept: list[Labelled] = []
-253 60 shapes: list[Shape] = [Shape(0)]
-256 61 for i in range(200):
-260 62 kept.append(Labelled(i, i * 0.25, "l" + str(i)))
-263 63 if i % 3 != 2:
-265 64 kept.append(Skipping())
-269 66 kept.append(Tagged(i))
-271 67 if i % 2 == 0:
-273 68 shapes.append(Square(i))
-278 70 shapes.append(Shape(i))
-285 71 print(repr(kept[2]), names(kept[2]), repr(kept[5]), names(Point(4)))
-294 72 s = kept[3]
-295 73 label = getattr(s, ["label"][0], "?")
-300 74 print(repr(s), names(s), label if isinstance(label, str) else "", isinstance(s, Labelled))
-313 75 print(sum((sh.area() for sh in shapes), 0.0))
-322 76 total = 0
-323 77 for p in kept:
-326 78 total += p.x if isinstance(p, Labelled) and not isinstance(p, Skipping) else 0
-335 79 print(total)
-f 247 336 58 main
-339 82 main()
-f 340 346 1 <module>
+239 53 for k, v in vars(p).items():
+250 54 out.append(k)
+253 55 return out
+f 229 254 51 names
+257 58 def main() -> None:
+262 59 kept: list[Labelled] = []
+270 60 shapes: list[Shape] = [Shape(0)]
+276 61 for i in range(200):
+282 62 kept.append(Labelled(i, i * 0.25, "l" + str(i)))
+285 63 if i % 3 != 2:
+287 64 kept.append(Skipping())
+291 66 kept.append(Tagged(i))
+293 67 if i % 2 == 0:
+295 68 shapes.append(Square(i))
+300 70 shapes.append(Shape(i))
+307 71 print(repr(kept[2]), names(kept[2]), repr(kept[5]), names(Point(4)))
+329 72 s = kept[3]
+331 73 label = getattr(s, ["label"][0], "?")
+339 74 print(repr(s), names(s), label if isinstance(label, str) else "", isinstance(s, Labelled))
+369 75 print(sum((sh.area() for sh in shapes), 0.0))
+383 76 total = 0
+385 77 for p in kept:
+390 78 total += p.x if isinstance(p, Labelled) and not isinstance(p, Skipping) else 0
+405 79 print(total)
+f 258 408 58 main
+411 82 main()
+f 412 419 1 <module>

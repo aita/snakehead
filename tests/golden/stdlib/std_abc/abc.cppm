@@ -19,6 +19,10 @@
 // Copyright (c) 2001 Python Software Foundation; All Rights Reserved. Used under the PSF License
 // Agreement, with the rest of CPython's LICENSE (stdlib/LICENSE-CPYTHON in this repository).
 // Changes: a note where Snakehead is narrower.
+module;
+
+#include "snakehead/check.hpp"
+
 export module abc;
 
 import snakehead;

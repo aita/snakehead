@@ -12,21 +12,21 @@ f 37 47 9 split
 f 51 56 13 negated
 59 17 def mean[N: (int, float)](xs: list[N]) -> float:
 64 18 total = xs[0] - xs[0]
-65 19 for x in xs:
-67 20 total = total + x
-70 21 return sum_ratio(total, xs)
-f 60 73 17 mean
-76 24 def sum_ratio[N: (int, float)](total: N, xs: list[N]) -> float:
-82 25 count = xs[0] // xs[0]
-85 26 for _ in xs[1:]:
-88 27 count = count + xs[0] // xs[0]
-93 28 return total / count
-f 77 96 24 sum_ratio
+67 19 for x in xs:
+69 20 total = total + x
+72 21 return sum_ratio(total, xs)
+f 60 77 17 mean
+80 24 def sum_ratio[N: (int, float)](total: N, xs: list[N]) -> float:
+86 25 count = xs[0] // xs[0]
+97 26 for _ in xs[1:]:
+105 27 count = count + xs[0] // xs[0]
+113 28 return total / count
+f 81 119 24 sum_ratio
 file generic_constrained_ops.impl.cpp generic_constrained_ops.py
 0 39 main()
 22 31 def main() -> None:
 28 32 print(ratio(7, 2), ratio(7.5, 2.5), ratio(-7, 2))
-36 33 print(split(7, 2), split(-7, 2), split(7.5, 2.0), split(-7.5, 2.0))
-48 34 print(negated(3), negated(-2.5))
-54 35 print(mean([1, 2, 4]), mean([0.5, 1.5]))
-f 23 61 31 main
+40 33 print(split(7, 2), split(-7, 2), split(7.5, 2.0), split(-7.5, 2.0))
+68 34 print(negated(3), negated(-2.5))
+79 35 print(mean([1, 2, 4]), mean([0.5, 1.5]))
+f 23 89 31 main

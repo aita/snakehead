@@ -31,9 +31,16 @@ snakehead::Int Counter::bump()
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     // L22: self.n = helper(self.n)
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::Int helper_1 = ::snk::tools::helper(n);
+    snakehead::shadow::root<1>(snk_roots_, helper_1);
     SNK_CHECK(22);
+    snakehead::shadow::safe_point();
     n = snakehead::stored<snakehead::Int>(this, helper_1);
+    snakehead::shadow::root<1>(snk_roots_, helper_1);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::safe_point();
     return n;
 }
 

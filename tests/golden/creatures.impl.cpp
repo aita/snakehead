@@ -214,6 +214,8 @@ snakehead::str kind(Animal* a)
     static constexpr snakehead::Function fn_{"kind", "creatures.py", 53};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(a));
+    snakehead::shadow::root<0>(snk_roots_, a);
     return snakehead::type_attr_module(snakehead::type_of(a)) + "." +
            snakehead::type_attr_name(snakehead::type_of(a));
 }

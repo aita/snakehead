@@ -3,23 +3,23 @@ file escaped_backslash.cppm escaped_backslash.py
 file escaped_backslash.impl.cpp escaped_backslash.py
 21 5 def main() -> None:
 26 6 a = "a\\ub"
-27 7 print(a, len(a))
-28 8 b = "\\x41 \\N{BULLET} \\U0001F600 \\u00e9"
-29 9 print(b, len(b))
-30 10 c = b"a\\ub \\x41 \\N{x}"
-31 11 print(c, len(c))
-32 12 d = r"a\\ub \x41 \N{x}"
-33 13 print(d, len(d))
-34 14 e = """\\u1234
-35 16 print(e, len(e))
-36 17 f = f"\\u{a}\\x{len(b)}\\N"
-37 18 print(f, len(f))
-38 19 g = f"\\{a}"
-39 20 print(g, len(g))
-40 21 h = rb"\\u\x41"
-41 22 print(h, len(h))
-42 23 i = "\\\u00e9\\\\u"
-43 24 print(i, len(i), repr(i))
-f 22 44 5 main
-47 27 main()
-f 48 54 1 <module>
+30 7 print(a, len(a))
+33 8 b = "\\x41 \\N{BULLET} \\U0001F600 \\u00e9"
+35 9 print(b, len(b))
+38 10 c = b"a\\ub \\x41 \\N{x}"
+41 11 print(c, len(c))
+44 12 d = r"a\\ub \x41 \N{x}"
+46 13 print(d, len(d))
+49 14 e = """\\u1234
+51 16 print(e, len(e))
+54 17 f = f"\\u{a}\\x{len(b)}\\N"
+59 18 print(f, len(f))
+62 19 g = f"\\{a}"
+66 20 print(g, len(g))
+69 21 h = rb"\\u\x41"
+72 22 print(h, len(h))
+75 23 i = "\\\u00e9\\\\u"
+77 24 print(i, len(i), repr(i))
+f 22 80 5 main
+83 27 main()
+f 84 91 1 <module>

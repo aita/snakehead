@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 """The cost of a shadow stack (docs/memory.md, "A shadow stack, measured"): each program built
-in each mode of MODES (default "off live alloc all"; "ctx" too), SNAKEHEAD_SHADOW_STACK unset for "off"
+in each mode of MODES (default "off live alloc all"; "ctx" too), as SNAKEHEAD_SHADOW_STACK
 (compiler/lib/lower/shadow.ml), its outputs checked equal, its time measured (the median of
 RUNS runs, the modes interleaved), its peak resident memory taken from one more run, and its
 instructions counted under valgrind at a small size. Since the safe points (Snakehead 0.2,
@@ -42,9 +42,7 @@ RUNS = int(os.environ.get("RUNS", "7"))
 def build(name, src, proj, mode):
     out = BUILD / f"{name}-{mode}"
     env = dict(os.environ, SNAKEHEAD_NO_CACHE="1")
-    env.pop("SNAKEHEAD_SHADOW_STACK", None)
-    if mode != "off":
-        env["SNAKEHEAD_SHADOW_STACK"] = mode
+    env["SNAKEHEAD_SHADOW_STACK"] = mode
     cmd = [str(SNK), "build", str(src), "--cc", "clang", "--release", "--no-debug", "-o", str(out)]
     if proj:
         cmd += ["--project", str(proj)]
@@ -77,23 +75,24 @@ def instr(exe, args):
     m = re.search(r"I\s+refs:\s+([\d,]+)", r.stderr)
     return int(m.group(1).replace(",", ""))
 
-res = {}
-only = sys.argv[1:] or [p[0] for p in PROGS]
-for name, src, proj, big, small in PROGS:
-    if name not in only: continue
-    exes = {m: build(name, src, proj, m) for m in MODES}
-    outs = {m: run(exes[m][0], small)[0] for m in MODES}
-    assert len(set(outs.values())) == 1, name
-    row = {}
-    for m in MODES:
-        row[m] = {"frames": exes[m][1], "instr": instr(exes[m][0], small), "times": []}
-    for _ in range(RUNS):          # interleaved, so drift hits each mode alike
+if __name__ == "__main__":
+    res = {}
+    only = sys.argv[1:] or [p[0] for p in PROGS]
+    for name, src, proj, big, small in PROGS:
+        if name not in only: continue
+        exes = {m: build(name, src, proj, m) for m in MODES}
+        outs = {m: run(exes[m][0], small)[0] for m in MODES}
+        assert len(set(outs.values())) == 1, name
+        row = {}
         for m in MODES:
-            row[m]["times"].append(run(exes[m][0], big)[1])
-    for m in MODES:
-        row[m]["median"] = statistics.median(row[m]["times"])
-        row[m]["peak_mb"] = peak_mb(exes[m][0], big)
-    res[name] = row
-    b = row["off"]
-    print(name, " ".join(f"{m}: frames {row[m]['frames']} instr {row[m]['instr']/b['instr']-1:+.1%} time {row[m]['median']:.3f} ({row[m]['median']/b['median']-1:+.1%}) peak {row[m]['peak_mb']} MB" for m in MODES), flush=True)
-(BUILD / "results.json").write_text(json.dumps(res, indent=1, default=str))
+            row[m] = {"frames": exes[m][1], "instr": instr(exes[m][0], small), "times": []}
+        for _ in range(RUNS):          # interleaved, so drift hits each mode alike
+            for m in MODES:
+                row[m]["times"].append(run(exes[m][0], big)[1])
+        for m in MODES:
+            row[m]["median"] = statistics.median(row[m]["times"])
+            row[m]["peak_mb"] = peak_mb(exes[m][0], big)
+        res[name] = row
+        b = row["off"]
+        print(name, " ".join(f"{m}: frames {row[m]['frames']} instr {row[m]['instr']/b['instr']-1:+.1%} time {row[m]['median']:.3f} ({row[m]['median']/b['median']-1:+.1%}) peak {row[m]['peak_mb']} MB" for m in MODES), flush=True)
+    (BUILD / "results.json").write_text(json.dumps(res, indent=1, default=str))

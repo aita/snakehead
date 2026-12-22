@@ -5,56 +5,56 @@ file range_limits.impl.cpp range_limits.py
 0 74 main()
 24 13 def forward(start: int, stop: int, step: int) -> list[int]:
 30 14 out: list[int] = []
-32 15 if step == 3:
-33 16 for i in range(start, stop, 3):
-38 17 out.append(i)
-40 18 elif step == -3:
-41 19 for i in range(start, stop, -3):
-46 20 out.append(i)
-48 21 elif step > 0:
-49 22 for i in range(start, stop, HI):
-55 23 out.append(i)
-58 25 for i in range(start, stop, LO):
-64 26 out.append(i)
-67 27 return out
-f 26 68 13 forward
-71 30 def backward(start: int, stop: int) -> list[int]:
-76 31 return [i for i in reversed(range(start, stop))]
-f 72 96 30 backward
-99 34 def backward_by(start: int, stop: int, step: int) -> list[int]:
-105 35 out: list[int] = []
-107 36 if step == 2:
-110 37 for i in reversed(range(start, stop, 2)):
-120 38 out.append(i)
-123 39 elif step == -1:
-126 40 for i in reversed(range(start, stop, -1)):
-136 41 out.append(i)
-139 42 elif step > 0:
-142 43 for i in reversed(range(start, stop, HI)):
-153 44 out.append(i)
-159 46 for i in reversed(range(start, stop, LO)):
-170 47 out.append(i)
-174 48 return out
-f 101 175 34 backward_by
-178 51 def main() -> None:
-183 52 xs = [0] * (2 + len(sys.argv))
-185 54 big: list[int] = []
-189 55 for i in range(1, len(xs), HI):
-202 56 big.append(i)
-206 55 for i in range(1, len(xs), HI):
-211 56 big.append(i)
-215 57 print(big)
-217 58 print(forward(HI - 7, HI, 3), forward(LO + 7, LO, -3))
-223 59 print(forward(0, HI, 1), forward(-5, HI, 1), forward(5, LO, -1), forward(0, LO, -1))
-233 60 print(backward(LO, LO + 5), backward(HI - 5, HI), backward(LO, LO + 1), backward(HI - 1, HI))
-243 61 print(backward_by(HI, HI - 10, -1), backward_by(LO + 10, LO, -1))
-251 62 print(backward_by(LO, LO + 9, 2), backward_by(HI - 9, HI, 2))
-257 63 print(backward_by(LO + 5, HI, 9), backward_by(HI, LO, -9), backward_by(LO, HI, 9))
-265 64 print(backward(3, 3), backward_by(LO, LO, 2), backward_by(HI, HI, -1))
-272 65 total = 0
-275 66 for i in reversed(range(LO, LO + 5)):
-285 67 total += 1
-290 68 for i in reversed(range(len(xs))):
-300 69 total += i
-303 70 print(total)
-f 179 304 51 main
+41 15 if step == 3:
+42 16 for i in range(start, stop, 3):
+52 17 out.append(i)
+56 18 elif step == -3:
+57 19 for i in range(start, stop, -3):
+67 20 out.append(i)
+71 21 elif step > 0:
+72 22 for i in range(start, stop, HI):
+83 23 out.append(i)
+88 25 for i in range(start, stop, LO):
+103 26 out.append(i)
+108 27 return out
+f 26 109 13 forward
+112 30 def backward(start: int, stop: int) -> list[int]:
+117 31 return [i for i in reversed(range(start, stop))]
+f 113 151 30 backward
+154 34 def backward_by(start: int, stop: int, step: int) -> list[int]:
+160 35 out: list[int] = []
+170 36 if step == 2:
+173 37 for i in reversed(range(start, stop, 2)):
+193 38 out.append(i)
+197 39 elif step == -1:
+200 40 for i in reversed(range(start, stop, -1)):
+220 41 out.append(i)
+224 42 elif step > 0:
+227 43 for i in reversed(range(start, stop, HI)):
+248 44 out.append(i)
+255 46 for i in reversed(range(start, stop, LO)):
+276 47 out.append(i)
+281 48 return out
+f 156 282 34 backward_by
+285 51 def main() -> None:
+290 52 xs = [0] * (2 + len(sys.argv))
+308 54 big: list[int] = []
+313 55 for i in range(1, len(xs), HI):
+342 56 big.append(i)
+349 55 for i in range(1, len(xs), HI):
+355 56 big.append(i)
+359 57 print(big)
+363 58 print(forward(HI - 7, HI, 3), forward(LO + 7, LO, -3))
+376 59 print(forward(0, HI, 1), forward(-5, HI, 1), forward(5, LO, -1), forward(0, LO, -1))
+399 60 print(backward(LO, LO + 5), backward(HI - 5, HI), backward(LO, LO + 1), backward(HI - 1, HI))
+422 61 print(backward_by(HI, HI - 10, -1), backward_by(LO + 10, LO, -1))
+437 62 print(backward_by(LO, LO + 9, 2), backward_by(HI - 9, HI, 2))
+450 63 print(backward_by(LO + 5, HI, 9), backward_by(HI, LO, -9), backward_by(LO, HI, 9))
+468 64 print(backward(3, 3), backward_by(LO, LO, 2), backward_by(HI, HI, -1))
+485 65 total = 0
+489 66 for i in reversed(range(LO, LO + 5)):
+510 67 total += 1
+516 68 for i in reversed(range(len(xs))):
+538 69 total += i
+542 70 print(total)
+f 286 545 51 main

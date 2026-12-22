@@ -47,35 +47,58 @@ template <class T> T reduce(snakehead::fn<T(T, T)> function, snakehead::Iterator
                             snakehead::tuple_of<T> args)
 {
     SNK_LIB_FRAME(T);
+    SNK_ROOTS(snakehead::ctx(), decltype(function), decltype(iterable), decltype(args),
+              snakehead::Iterator<T>*, T, snakehead::list<T>, T, snakehead::Iterator<T>*);
+    snakehead::shadow::root<0>(snk_roots_, function);
+    snakehead::shadow::root<1>(snk_roots_, iterable);
+    snakehead::shadow::root<2>(snk_roots_, args);
     if (snakehead::len(args) > 1) {
+        snakehead::shadow::root<2>(snk_roots_, args);
         // L38: raise TypeError(f"reduce() takes at most 3 arguments ({len(args) + 2} given)")
         SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::format("reduce() takes at most 3 arguments (", snakehead::len(args).value() + 2, " given)"))),
                   38);
+    } else {
+        snakehead::shadow::root<2>(snk_roots_, args);
     }
     snakehead::Iterator<T>* it = iterable;
+    snakehead::shadow::root<3>(snk_roots_, it);
     T value;
+    snakehead::shadow::root<4>(snk_roots_, value);
     if (snakehead::len(args) == 1) {
-        value = args[0];
+        snakehead::shadow::root<2>(snk_roots_, args);
+        snakehead::shadow::root<4>(snk_roots_, value = args[0]);
     } else {
+        snakehead::shadow::root<2>(snk_roots_, args);
         snakehead::list<T> first = ::snk::functools::_take<T>(it);
+        snakehead::shadow::root<5>(snk_roots_, first);
+        snakehead::shadow::root<3>(snk_roots_, it);
         SNK_CHECK(43);
         if (snakehead::len(first) == 0) {
+            snakehead::shadow::root<5>(snk_roots_, first);
             // L45: raise TypeError("reduce() of empty iterable with no initial value")
             SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::str("reduce() of empty iterable with no initial value"))),
                       45);
+        } else {
+            snakehead::shadow::root<5>(snk_roots_, first);
         }
-        value = first[0];
+        snakehead::shadow::root<4>(snk_roots_, value = first[0]);
     }
     T element;
+    snakehead::shadow::root<6>(snk_roots_, element);
     // L47: for element in it:
     //          value = function(value, element)
     snakehead::Iterator<T>* generator_1 = it;
+    snakehead::shadow::root<7>(snk_roots_, generator_1);
     while (generator_1->next(element)) {
+        snakehead::shadow::root<6>(snk_roots_, element);
         // L48: value = function(value, element)
         T result_1 = function(value, element);
+        snakehead::shadow::root<4>(snk_roots_, value);
+        snakehead::shadow::root<6>(snk_roots_, element);
         SNK_CHECK(48);
-        value = result_1;
+        snakehead::shadow::root<4>(snk_roots_, value = result_1);
     }
+    snakehead::shadow::root<6>(snk_roots_, element);
     SNK_CHECK(47);
     return value;
 }
@@ -89,12 +112,17 @@ template <class T> snakehead::list<T> _take(snakehead::Iterator<T>* it)
 {
     SNK_LIB_FRAME(snakehead::list<T>);
     T x;
+    SNK_ROOTS(snakehead::ctx(), T, snakehead::Iterator<T>*);
+    snakehead::shadow::root<0>(snk_roots_, x);
     // L53: for x in it:
     //          return [x]
     snakehead::Iterator<T>* generator_1 = it;
+    snakehead::shadow::root<1>(snk_roots_, generator_1);
     while (generator_1->next(x)) {
+        snakehead::shadow::root<0>(snk_roots_, x);
         return snakehead::list<T>{x};
     }
+    snakehead::shadow::root<0>(snk_roots_, x);
     SNK_CHECK(53);
     return snakehead::list<T>();
 }

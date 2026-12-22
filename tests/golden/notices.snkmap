@@ -5,9 +5,9 @@ file notices.impl.cpp notices.py
 0 21 main()
 23 11 def main() -> None:
 28 12 text = third_party_notices()
-29 13 lines = text.split("\n")
-31 14 print(lines[0])
-32 15 print("Copyright (c) 2001 Python Software Foundation; All Rights Reserved." in text)
-33 16 print("UNICODE LICENSE V3" in text)
-34 17 print(len(text) > 1000)
-f 24 35 11 main
+32 13 lines = text.split("\n")
+36 14 print(lines[0])
+38 15 print("Copyright (c) 2001 Python Software Foundation; All Rights Reserved." in text)
+40 16 print("UNICODE LICENSE V3" in text)
+42 17 print(len(text) > 1000)
+f 24 45 11 main

@@ -5,23 +5,23 @@ file int_eager_jobs.impl.cpp int_eager_jobs.py
 0 29 main()
 23 7 def total(k: int, n: int) -> int:
 28 8 s = 0
-29 9 p = 2**90 * k
-35 10 for i in range(n):
-46 11 s = s + p * (i + 1)
-47 12 s = s - (i + 1)
-51 10 for i in range(n):
-54 11 s = s + p * (i + 1)
-55 12 s = s - (i + 1)
-59 13 return s
-f 24 60 7 total
-63 16 def main() -> None:
-68 17 ex = InterpreterPoolExecutor()
-70 18 futures = [ex.submit(total, 2**70 + k, 20000) for k in range(1, 9)]
-81 19 whole = 0
-82 20 for f in futures:
-84 21 r = f.result()
-86 22 whole = whole + r
-87 23 print(r % 1000000007)
-89 24 print(whole)
-90 25 ex.shutdown()
-f 64 91 16 main
+34 9 p = 2**90 * k
+42 10 for i in range(n):
+67 11 s = s + p * (i + 1)
+71 12 s = s - (i + 1)
+78 10 for i in range(n):
+82 11 s = s + p * (i + 1)
+86 12 s = s - (i + 1)
+92 13 return s
+f 24 93 7 total
+96 16 def main() -> None:
+101 17 ex = InterpreterPoolExecutor()
+109 18 futures = [ex.submit(total, 2**70 + k, 20000) for k in range(1, 9)]
+124 19 whole = 0
+126 20 for f in futures:
+130 21 r = f.result()
+133 22 whole = whole + r
+134 23 print(r % 1000000007)
+136 24 print(whole)
+139 25 ex.shutdown()
+f 97 141 16 main

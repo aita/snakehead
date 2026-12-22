@@ -8,24 +8,24 @@ file composed_names.impl.cpp composed_names.py
 45 18 yield 1
 55 19 yield 2
 c 36 67 17 Foo_gen
-105 17 def gen(self) -> Iterator[int]:
-f 106 111 17 gen
-114 22 def enum_case() -> str:
-119 23 _Suit_str = 1
-121 24 return str(Suit.HEARTS) + " " + str(_Suit_str)
-f 115 124 22 enum_case
-127 27 def generator_case() -> int:
-132 28 Foo_gen = 5
-133 29 total = Foo_gen
-135 30 for x in Foo().gen():
-138 31 total += x
-140 30 for x in Foo().gen():
-141 32 return total
-f 128 142 27 generator_case
-145 35 def main() -> None:
-151 36 print(enum_case())
-155 37 print(generator_case())
-f 146 158 35 main
-161 12 def __str__(self) -> str:
-166 13 return "suit " + self.name.lower()
-f 162 167 12 Suit_str_
+106 17 def gen(self) -> Iterator[int]:
+f 107 112 17 gen
+115 22 def enum_case() -> str:
+120 23 _Suit_str = 1
+122 24 return str(Suit.HEARTS) + " " + str(_Suit_str)
+f 116 128 22 enum_case
+131 27 def generator_case() -> int:
+136 28 Foo_gen = 5
+137 29 total = Foo_gen
+142 30 for x in Foo().gen():
+148 31 total += x
+151 30 for x in Foo().gen():
+153 32 return total
+f 132 154 27 generator_case
+157 35 def main() -> None:
+163 36 print(enum_case())
+172 37 print(generator_case())
+f 158 179 35 main
+182 12 def __str__(self) -> str:
+187 13 return "suit " + self.name.lower()
+f 183 188 12 Suit_str_

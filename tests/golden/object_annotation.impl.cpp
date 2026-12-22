@@ -49,18 +49,34 @@ snakehead::str f(snakehead::Any x)
     static constexpr snakehead::Function fn_{"f", "object_annotation.py", 14};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(x), snakehead::Int, snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, x);
     if (snakehead::any_is_int(x)) {
+        snakehead::shadow::root<0>(snk_roots_, x);
         // L16: return "int " + str(x + 1)
         snakehead::Int tmp_1 = snakehead::unbox_int(x, nullptr);
+        snakehead::shadow::root<1>(snk_roots_, tmp_1);
+        snakehead::shadow::root<0>(snk_roots_, x);
         SNK_CHECK(16);
+        snakehead::shadow::safe_point();
         return "int " + snakehead::to_str(tmp_1 + 1);
+    } else {
+        snakehead::shadow::root<0>(snk_roots_, x);
     }
+    snakehead::shadow::safe_point();
     if (snakehead::any_is_str(x)) {
+        snakehead::shadow::root<0>(snk_roots_, x);
         // L18: return "str " + x
         snakehead::str tmp_2 = snakehead::unbox_str(x, nullptr);
+        snakehead::shadow::root<2>(snk_roots_, tmp_2);
+        snakehead::shadow::root<0>(snk_roots_, x);
         SNK_CHECK(18);
+        snakehead::shadow::safe_point();
         return "str " + tmp_2;
+    } else {
+        snakehead::shadow::root<0>(snk_roots_, x);
     }
+    snakehead::shadow::safe_point();
     return "other";
 }
 
@@ -89,29 +105,64 @@ void snk_h_top()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::stack<N> n_obj;
+    SNK_ROOTS(depth_.context(), snakehead::stack<N>, snakehead::shadow::ErasedWide, snakehead::Int,
+              snakehead::str, snakehead::str, snakehead::str, snakehead::Int, snakehead::Any,
+              snakehead::str, snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, n_obj);
     ::snk::object_annotation::y = snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::Int(3)));
-    snakehead::with_(snk_fn_, 31, n_obj.make(), [&](snakehead::Int n_1) {
-        ::snk::object_annotation::n = snakehead::stored_global<snakehead::Int>(n_1);
-        snakehead::print(::snk::object_annotation::n);
-    });
+    snakehead::shadow::safe_point();
+    {
+        auto&& snk_held_1 = n_obj.make();
+        snakehead::shadow::root<1>(snk_roots_, snk_held_1);
+        snakehead::shadow::safe_point();
+        snakehead::with_(snk_fn_, 31, snk_held_1, [&](snakehead::Int n_1) {
+            snakehead::shadow::root<2>(snk_roots_, n_1);
+            ::snk::object_annotation::n = snakehead::stored_global<snakehead::Int>(n_1);
+            snakehead::shadow::safe_point();
+            snakehead::print(::snk::object_annotation::n);
+            snakehead::shadow::safe_point();
+        });
+    }
     SNK_PASS
     // L33: print(f(1), f("a"), f(1.5), g([1, "b"]), f(h(4)), f(y))
     snakehead::str f_1 = ::snk::object_annotation::f(snakehead::box(snakehead::Int(1)));
+    snakehead::shadow::root<3>(snk_roots_, f_1);
     SNK_CHECK(33);
+    snakehead::shadow::safe_point();
     snakehead::str f_2 = ::snk::object_annotation::f(snakehead::box(snakehead::str("a")));
+    snakehead::shadow::root<4>(snk_roots_, f_2);
     SNK_CHECK(33);
+    snakehead::shadow::safe_point();
     snakehead::str f_3 = ::snk::object_annotation::f(snakehead::box(1.5));
+    snakehead::shadow::root<5>(snk_roots_, f_3);
     SNK_CHECK(33);
+    snakehead::shadow::safe_point();
     snakehead::Int g_1 = ::snk::object_annotation::g(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(1)),
                                                                                      snakehead::box(snakehead::str("b"))});
+    snakehead::shadow::root<6>(snk_roots_, g_1);
     SNK_CHECK(33);
+    snakehead::shadow::safe_point();
     snakehead::Any h_1 = ::snk::object_annotation::h(snakehead::box(snakehead::Int(4)));
+    snakehead::shadow::root<7>(snk_roots_, h_1);
     SNK_CHECK(33);
+    snakehead::shadow::safe_point();
     snakehead::str f_4 = ::snk::object_annotation::f(h_1);
+    snakehead::shadow::root<8>(snk_roots_, f_4);
+    snakehead::shadow::root<7>(snk_roots_, h_1);
     SNK_CHECK(33);
+    snakehead::shadow::safe_point();
     snakehead::str f_5 = ::snk::object_annotation::f(::snk::object_annotation::y);
+    snakehead::shadow::root<9>(snk_roots_, f_5);
     SNK_CHECK(33);
+    snakehead::shadow::safe_point();
     snakehead::print(f_1, f_2, f_3, g_1, f_4, f_5);
+    snakehead::shadow::root<3>(snk_roots_, f_1);
+    snakehead::shadow::root<4>(snk_roots_, f_2);
+    snakehead::shadow::root<5>(snk_roots_, f_3);
+    snakehead::shadow::root<8>(snk_roots_, f_4);
+    snakehead::shadow::root<9>(snk_roots_, f_5);
+    snakehead::shadow::root<6>(snk_roots_, g_1);
+    snakehead::shadow::safe_point();
 }
 
 // The module's initialisation (object_annotation.py's top): it runs once, at the first import of the module (again after one that raised).

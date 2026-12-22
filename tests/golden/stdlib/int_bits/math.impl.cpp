@@ -55,6 +55,10 @@ namespace snk::math {
 snakehead::Int isqrt(snakehead::Int n)
 {
     SNK_LIB_FRAME(snakehead::Int);
+    SNK_ROOTS(snakehead::ctx(), decltype(n), snakehead::Int, snakehead::Int, snakehead::Int,
+              snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
+              snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, n);
     if (n < 0) {
         // L683: raise ValueError("isqrt() argument must be nonnegative")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("isqrt() argument must be nonnegative"))),
@@ -65,39 +69,76 @@ snakehead::Int isqrt(snakehead::Int n)
     }
     snakehead::Int c = snakehead::own::floordiv<1>(::snk::math::_bit_length(n) - 1,
                                                    snakehead::Int(2));
+    snakehead::shadow::root<1>(snk_roots_, c);
+    snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::Int a = 1;
+    snakehead::shadow::root<2>(snk_roots_, a);
     snakehead::Int d = 0;
+    snakehead::shadow::root<3>(snk_roots_, d);
     snakehead::Int prev;
+    snakehead::shadow::root<4>(snk_roots_, prev);
     // L689: for s in reversed(range(_bit_length(c))):
     //           prev = d
     //           d = c >> s
     //           a = (a << d - prev - 1) + (n >> 2 * c - prev - d + 1) // a
     snakehead::Int s_from_1 = snakehead::Int(0);
+    snakehead::shadow::root<5>(snk_roots_, s_from_1);
     snakehead::Int s_to_1 = ::snk::math::_bit_length(c);
+    snakehead::shadow::root<6>(snk_roots_, s_to_1);
+    snakehead::shadow::root<1>(snk_roots_, c);
     snakehead::Int s_by_1 = snakehead::Int(1);
+    snakehead::shadow::root<7>(snk_roots_, s_by_1);
     std::uint64_t s_left_1 = snakehead::range_count(s_from_1, s_to_1, s_by_1);
+    snakehead::shadow::root<5>(snk_roots_, s_from_1);
+    snakehead::shadow::root<6>(snk_roots_, s_to_1);
+    snakehead::shadow::root<7>(snk_roots_, s_by_1);
     for (std::int64_t s = snakehead::range_last(s_from_1, s_to_1,
                                                 s_by_1).value(); s_left_1-- != 0; s = snakehead::range_next(s, -1)) {
         snakehead::replace(prev, d);
-        d = snakehead::Int();
+        snakehead::shadow::root<3>(snk_roots_, d);
+        snakehead::shadow::root<4>(snk_roots_, prev);
+        snakehead::shadow::root<3>(snk_roots_, d = snakehead::Int());
         // L691: d = c >> s
         snakehead::Int rshift_1{};
+        snakehead::shadow::root<8>(snk_roots_, rshift_1);
         SNK_REQUIRE(snakehead::rshift(c, snakehead::Int(s), rshift_1), 691);
+        snakehead::shadow::root<1>(snk_roots_, c);
+        snakehead::shadow::root<8>(snk_roots_, rshift_1);
         snakehead::replace(d, rshift_1);
+        snakehead::shadow::root<3>(snk_roots_, d);
+        snakehead::shadow::root<8>(snk_roots_, rshift_1);
         // L692: a = (a << d - prev - 1) + (n >> 2 * c - prev - d + 1) // a
         snakehead::Int lshift_1{};
+        snakehead::shadow::root<9>(snk_roots_, lshift_1);
         SNK_REQUIRE(snakehead::lshift(a, snakehead::own::sub<1>(d - prev, snakehead::Int(1)), lshift_1),
                     692);
+        snakehead::shadow::root<2>(snk_roots_, a);
+        snakehead::shadow::root<9>(snk_roots_, lshift_1);
         snakehead::Int rshift_2{};
+        snakehead::shadow::root<10>(snk_roots_, rshift_2);
         SNK_REQUIRE(snakehead::rshift(n, snakehead::own::add<1>(snakehead::own::sub<1>(snakehead::own::sub<1>(2 * c, prev), d), snakehead::Int(1)), rshift_2),
                     692);
+        snakehead::shadow::root<3>(snk_roots_, d);
+        snakehead::shadow::root<0>(snk_roots_, n);
+        snakehead::shadow::root<4>(snk_roots_, prev);
+        snakehead::shadow::root<10>(snk_roots_, rshift_2);
         snakehead::Int floordiv_1{};
+        snakehead::shadow::root<11>(snk_roots_, floordiv_1);
         SNK_REQUIRE(snakehead::own::floordiv<1>(rshift_2, a, floordiv_1), 692);
-        a = snakehead::own::add<3>(lshift_1, floordiv_1);
+        snakehead::shadow::root<2>(snk_roots_, a);
+        snakehead::shadow::root<11>(snk_roots_, floordiv_1);
+        snakehead::shadow::root<10>(snk_roots_, rshift_2);
+        snakehead::shadow::root<2>(snk_roots_, a = snakehead::own::add<3>(lshift_1, floordiv_1));
+        snakehead::shadow::root<11>(snk_roots_, floordiv_1);
+        snakehead::shadow::root<9>(snk_roots_, lshift_1);
     }
     // L694: return a - 1 if a > n // a else a
     snakehead::Int floordiv_2{};
+    snakehead::shadow::root<12>(snk_roots_, floordiv_2);
     SNK_REQUIRE(snakehead::floordiv(n, a, floordiv_2), 694);
+    snakehead::shadow::root<2>(snk_roots_, a);
+    snakehead::shadow::root<12>(snk_roots_, floordiv_2);
+    snakehead::shadow::root<0>(snk_roots_, n);
     return a > floordiv_2 ? a - 1 : a;
 }
 

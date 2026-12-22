@@ -182,9 +182,13 @@ template <class T> void GBox<T>::init_(T item)
     static constexpr snakehead::Function fn_{"__init__", "init_dispatch_more.py", 64};
     SNK_FRAME(void);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(item));
+    snakehead::shadow::root<0>(snk_roots_, item);
     items = snakehead::stored<snakehead::list<T>>(this, snakehead::list<T>{item, item});
+    snakehead::shadow::safe_point();
     Labelled::init_();
     SNK_CHECK(66);
+    snakehead::shadow::safe_point();
 }
 
 // L68: def show(self) -> str:

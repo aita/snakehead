@@ -10,19 +10,19 @@ f 18 23 7 join
 31 12 return a + b
 f 27 32 11 total
 35 15 def pick(xs: list[str], i: int) -> str:
-42 16 return join(xs[0],
-43 17 xs[i])
-44 16 return join(xs[0],
-f 36 46 15 pick
-49 20 def main() -> None:
-54 21 try:
-59 22 print(total(1,
-60 23 [1, 2][5]))
-61 22 print(total(1,
-l 55 63
-65 25 print("caught", e)
-l 64 66
-67 21 try:
-70 26 print(pick(["a", "b"],
-75 28 print(pick(["a", "b"], 7))
-f 50 79 20 main
+45 16 return join(xs[0],
+46 17 xs[i])
+48 16 return join(xs[0],
+f 36 51 15 pick
+54 20 def main() -> None:
+60 21 try:
+65 22 print(total(1,
+66 23 [1, 2][5]))
+68 22 print(total(1,
+l 61 73
+75 25 print("caught", e)
+l 74 77
+78 21 try:
+81 26 print(pick(["a", "b"],
+90 28 print(pick(["a", "b"], 7))
+f 55 98 20 main

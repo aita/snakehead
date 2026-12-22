@@ -7,27 +7,27 @@ file list_of_generator_method.cppm list_of_generator_method.py
 file list_of_generator_method.impl.cpp list_of_generator_method.py
 46 23 yield 3
 c 36 58 22 gen
-108 11 yield 1
-118 12 yield 2
-c 98 130 10 C_gen
-180 15 for i in range(self.n):
-189 16 yield str(i)
-c 171 202 14 C_it
-244 7 def __init__(self) -> None:
-249 8 self.n = 3
-f 245 250 7 __init__
-253 10 def gen(self) -> Generator[int, None, None]:
-f 254 259 10 gen
-262 14 def it(self) -> Iterator[str]:
-f 263 268 14 it
-271 18 def both(self) -> list[int]:
-277 19 return list(self.gen()) + [len(set(self.it()))]
-f 272 294 18 both
-297 26 def local() -> list[str]:
-302 27 c = C()
-305 28 return list(c.it())
-f 298 314 26 local
-317 31 obj = C()
-328 32 print(list(obj.gen()), list(gen()), local(), obj.both(), sorted(set(obj.it())))
-f 318 358 1 <module>
-361 31 obj = C()
+109 11 yield 1
+119 12 yield 2
+c 99 131 10 C_gen
+185 15 for i in range(self.n):
+197 16 yield str(i)
+c 173 211 14 C_it
+254 7 def __init__(self) -> None:
+259 8 self.n = 3
+f 255 260 7 __init__
+263 10 def gen(self) -> Generator[int, None, None]:
+f 264 269 10 gen
+272 14 def it(self) -> Iterator[str]:
+f 273 278 14 it
+281 18 def both(self) -> list[int]:
+287 19 return list(self.gen()) + [len(set(self.it()))]
+f 282 328 18 both
+331 26 def local() -> list[str]:
+336 27 c = C()
+343 28 return list(c.it())
+f 332 362 26 local
+365 31 obj = C()
+386 32 print(list(obj.gen()), list(gen()), local(), obj.both(), sorted(set(obj.it())))
+f 366 452 1 <module>
+455 31 obj = C()

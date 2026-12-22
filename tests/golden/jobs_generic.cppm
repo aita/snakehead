@@ -51,7 +51,10 @@ template <class T> T Holder<T>::get()
     SNK_ENTER();
     // L13: return self.f.result()
     T tmp_1 = f->result();
+    SNK_ROOTS(depth_.context(), T);
+    snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(13);
+    snakehead::shadow::safe_point();
     return tmp_1;
 }
 
@@ -78,7 +81,12 @@ template <class T> snakehead::list<T> gather(snakehead::list<snakehead::Future<T
     SNK_FRAME(snakehead::list<T>);
     SNK_ENTER();
     snakehead::list<T> snk_h_comp_17_11;
+    SNK_ROOTS(depth_.context(), decltype(fs), snakehead::list<T>, snakehead::Future<T>*);
+    snakehead::shadow::root<0>(snk_roots_, fs);
+    snakehead::shadow::root<1>(snk_roots_, snk_h_comp_17_11);
     for (snakehead::Future<T>* snk_h_v_f_17_11 : fs) {
+        snakehead::shadow::root<2>(snk_roots_, snk_h_v_f_17_11);
+        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(17);
         // L17: [f.result() for f in fs]
         T tmp_1 = snk_h_v_f_17_11->result();
@@ -95,8 +103,12 @@ template <class T> T one(snakehead::Future<T>* f)
     SNK_FRAME(T);
     SNK_ENTER();
     // L21: return f.result()
+    SNK_ROOTS(depth_.context(), decltype(f), T);
+    snakehead::shadow::root<0>(snk_roots_, f);
     T tmp_1 = f->result();
+    snakehead::shadow::root<1>(snk_roots_, tmp_1);
     SNK_CHECK(21);
+    snakehead::shadow::safe_point();
     return tmp_1;
 }
 

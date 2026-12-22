@@ -4,13 +4,13 @@ file int_wide_products.cppm int_wide_products.py
 file int_wide_products.impl.cpp int_wide_products.py
 0 26 main()
 23 12 def mix(seed: int) -> int:
-28 13 return (seed * 2654435761) % 4294967296
-f 24 30 12 mix
-33 16 def main() -> None:
-38 17 x = 3
-39 18 print(x * 2654435761, 2654435761 * x, x * -2654435761)
-41 19 print(x * GOLDEN, GOLDEN * x)
-43 20 print(mix(1), mix(12345))
-48 21 for i in range(3000000000, 3000000002):
-49 22 print(i * x, x * i, 3 * i, i * 3)
-f 34 51 16 main
+30 13 return (seed * 2654435761) % 4294967296
+f 24 32 12 mix
+35 16 def main() -> None:
+40 17 x = 3
+41 18 print(x * 2654435761, 2654435761 * x, x * -2654435761)
+44 19 print(x * GOLDEN, GOLDEN * x)
+47 20 print(mix(1), mix(12345))
+60 21 for i in range(3000000000, 3000000002):
+62 22 print(i * x, x * i, 3 * i, i * 3)
+f 36 64 16 main

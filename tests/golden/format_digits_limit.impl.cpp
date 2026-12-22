@@ -23,18 +23,27 @@ void show(double v, snakehead::str spec)
     static constexpr snakehead::Function fn_{"show", "format_digits_limit.py", 6};
     SNK_FRAME(void);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(spec), snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, spec);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             // L8: print(f"{v:{spec}}")
             snakehead::str tmp_1 = snakehead::format_float(v, snakehead::format(spec));
+            snakehead::shadow::root<1>(snk_roots_, tmp_1);
+            snakehead::shadow::root<0>(snk_roots_, spec);
             SNK_CHECK(8);
+            snakehead::shadow::safe_point();
             snakehead::print(snakehead::format(tmp_1));
+            snakehead::shadow::root<1>(snk_roots_, tmp_1);
+            snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
             snakehead::print("ValueError", snakehead::exception_str(e));
+            snakehead::shadow::safe_point();
         }));
     snakehead::onward_if_raised();
+    snakehead::shadow::safe_point();
 }
 
 // L13: def main() -> None:
@@ -45,21 +54,28 @@ void main()
     SNK_ENTER();
     ::snk::format_digits_limit::show(1.5, "8.2f");
     SNK_CHECK(14);
+    snakehead::shadow::safe_point();
     ::snk::format_digits_limit::show(1.5, "9999999999999999999");
     SNK_CHECK(15);
+    snakehead::shadow::safe_point();
     ::snk::format_digits_limit::show(1.5, ".99999999999999999999f");
     SNK_CHECK(16);
+    snakehead::shadow::safe_point();
     ::snk::format_digits_limit::show(1.5, "9223372036854775808");
     SNK_CHECK(17);
+    snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
             snakehead::print(snakehead::format(snakehead::format_float(2.5,
                                                                        ".9000000000000000000f")));
+            snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
             snakehead::print("ValueError", snakehead::exception_str(e));
+            snakehead::shadow::safe_point();
         }));
     snakehead::onward_if_raised();
+    snakehead::shadow::safe_point();
 }
 
 // format_digits_limit.py's top, which the initialisation runs.
@@ -70,6 +86,7 @@ void snk_h_top()
     SNK_ENTER();
     ::snk::format_digits_limit::main();
     SNK_CHECK(24);
+    snakehead::shadow::safe_point();
 }
 
 // The module's initialisation (format_digits_limit.py's top): it runs once, at the first import of the module (again after one that raised).

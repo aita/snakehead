@@ -34,8 +34,12 @@ snakehead::Int P::get()
     SNK_ENTER();
     // L15: return self.__priv + self.__helper()
     snakehead::Int tmp_1 = snk_u_ZuP_Zupriv;
+    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, tmp_1);
     snakehead::Int P_helper_1 = snk_u_ZuP_Zuhelper();
+    snakehead::shadow::root<1>(snk_roots_, P_helper_1);
     SNK_CHECK(15);
+    snakehead::shadow::safe_point();
     return tmp_1 + P_helper_1;
 }
 
@@ -55,6 +59,9 @@ snakehead::str P::repr_()
     SNK_FRAME(snakehead::str);
     snakehead::runtime_called snk_onward_;
     SNK_ENTER();
+    snakehead::Unrooted unrooted_;
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     return snakehead::format("P(", snk_u_ZuP_Zupriv, ")");
 }
 
@@ -217,39 +224,82 @@ void run()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::stack<Q> q_obj;
+    SNK_ROOTS(depth_.context(), snakehead::stack<Q>, snakehead::stack<Q>, snakehead::stack<Under_>,
+              snakehead::stack<Under_>, snakehead::stack<D>, Q*, snakehead::Int, snakehead::Int, Q*,
+              snakehead::Int, snakehead::Int, Under_*, snakehead::Int, Under_*, D*, snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, q_obj);
     snakehead::stack<Q> q_obj_1;
+    snakehead::shadow::root<1>(snk_roots_, q_obj_1);
     snakehead::stack<Under_> _under_obj;
+    snakehead::shadow::root<2>(snk_roots_, _under_obj);
     snakehead::stack<Under_> _under_obj_1;
+    snakehead::shadow::root<3>(snk_roots_, _under_obj_1);
     snakehead::stack<D> d_obj;
+    snakehead::shadow::root<4>(snk_roots_, d_obj);
     Q* q = snakehead::init(q_obj.make());
+    snakehead::shadow::root<5>(snk_roots_, q);
     SNK_CHECK(61);
+    snakehead::shadow::safe_point();
     // L62: print(q.get(), q.get2(), q.peek(Q()), q.count())
     snakehead::Int get_1 = q->get();
+    snakehead::shadow::root<6>(snk_roots_, get_1);
     SNK_CHECK(62);
+    snakehead::shadow::safe_point();
     snakehead::Int get2_1 = q->get2();
+    snakehead::shadow::root<7>(snk_roots_, get2_1);
     SNK_CHECK(62);
+    snakehead::shadow::safe_point();
     Q* q_1 = snakehead::init(q_obj_1.make());
+    snakehead::shadow::root<8>(snk_roots_, q_1);
     SNK_CHECK(62);
+    snakehead::shadow::safe_point();
     snakehead::Int peek_1 = q->peek(q_1);
+    snakehead::shadow::root<9>(snk_roots_, peek_1);
+    snakehead::shadow::root<8>(snk_roots_, q_1);
     SNK_CHECK(62);
+    snakehead::shadow::safe_point();
     snakehead::Int count_1 = q->count();
+    snakehead::shadow::root<10>(snk_roots_, count_1);
     SNK_CHECK(62);
+    snakehead::shadow::safe_point();
     snakehead::print(get_1, get2_1, peek_1, count_1);
+    snakehead::shadow::root<10>(snk_roots_, count_1);
+    snakehead::shadow::root<7>(snk_roots_, get2_1);
+    snakehead::shadow::root<6>(snk_roots_, get_1);
+    snakehead::shadow::root<9>(snk_roots_, peek_1);
+    snakehead::shadow::safe_point();
     snakehead::print(q->snk_u_ZuP_Zupriv, q->snk_u_ZuQ_Zupriv, snakehead::str(repr_text(q)));
+    snakehead::shadow::root<5>(snk_roots_, q);
+    snakehead::shadow::safe_point();
     // L64: print(_Under().x(), getattr(_Under(), "_Under__x"))
     Under_* _under_1 = snakehead::init(_under_obj.make());
+    snakehead::shadow::root<11>(snk_roots_, _under_1);
     SNK_CHECK(64);
+    snakehead::shadow::safe_point();
     snakehead::Int x_1 = _under_1->x();
+    snakehead::shadow::root<12>(snk_roots_, x_1);
     SNK_CHECK(64);
+    snakehead::shadow::safe_point();
     Under_* _under_2 = snakehead::init(_under_obj_1.make());
+    snakehead::shadow::root<13>(snk_roots_, _under_2);
     SNK_CHECK(64);
+    snakehead::shadow::safe_point();
     snakehead::print(x_1, _under_2->snk_u_ZuUnder_Zux);
-    D* d = snakehead::init(d_obj.make(), 5, 2);
+    snakehead::shadow::root<12>(snk_roots_, x_1);
+    snakehead::shadow::safe_point();
+    D* d = snakehead::init_rooted(d_obj.make(), 5, 2);
+    snakehead::shadow::root<14>(snk_roots_, d);
+    snakehead::shadow::safe_point();
     // L66: print(d.total(), d)
     snakehead::Int total_1 = d->total();
+    snakehead::shadow::root<15>(snk_roots_, total_1);
     SNK_CHECK(66);
+    snakehead::shadow::safe_point();
     snakehead::print(total_1, d->str_());
+    snakehead::shadow::root<15>(snk_roots_, total_1);
+    snakehead::shadow::safe_point();
     snakehead::print(q->snk_u_ZuQ_Zupriv, true);
+    snakehead::shadow::safe_point();
 }
 
 // private_names.py's top, which the initialisation runs.
@@ -260,6 +310,7 @@ void snk_h_top()
     SNK_ENTER();
     ::snk::private_names::run();
     SNK_CHECK(70);
+    snakehead::shadow::safe_point();
 }
 
 // The module's initialisation (private_names.py's top): it runs once, at the first import of the module (again after one that raised).

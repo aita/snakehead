@@ -188,72 +188,135 @@ void run()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::stack<A> a_obj;
+    SNK_ROOTS(depth_.context(), snakehead::stack<A>, snakehead::stack<B>, snakehead::stack<B>,
+              snakehead::stack<B>, snakehead::stack<A>, A*, B*, A*, B*, B*, B*, C*,
+              snakehead::list<A*>, snakehead::list<bool>, A*, A*);
+    snakehead::shadow::root<0>(snk_roots_, a_obj);
     snakehead::stack<B> b_obj;
+    snakehead::shadow::root<1>(snk_roots_, b_obj);
     snakehead::stack<B> b_obj_1;
+    snakehead::shadow::root<2>(snk_roots_, b_obj_1);
     snakehead::stack<B> b_obj_2;
+    snakehead::shadow::root<3>(snk_roots_, b_obj_2);
     snakehead::stack<A> a_obj_1;
+    snakehead::shadow::root<4>(snk_roots_, a_obj_1);
     A* a = snakehead::init(snakehead::make<A>(), 1);
+    snakehead::shadow::root<5>(snk_roots_, a);
     SNK_CHECK(34);
+    snakehead::shadow::safe_point();
     B* b = snakehead::init(snakehead::make<B>(), 1, 2);
+    snakehead::shadow::root<6>(snk_roots_, b);
     SNK_CHECK(35);
+    snakehead::shadow::safe_point();
     // L36: print(a == A(1), a == b, b == a, b == B(1, 2), b == B(1, 3), b != B(1, 3))
     A* a_1 = snakehead::init(a_obj.make(), 1);
+    snakehead::shadow::root<7>(snk_roots_, a_1);
     SNK_CHECK(36);
+    snakehead::shadow::safe_point();
     bool eq_1 = snakehead::reflected(a, a_1,
                                      [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
+    snakehead::shadow::root<5>(snk_roots_, a);
+    snakehead::shadow::root<7>(snk_roots_, a_1);
     SNK_CHECK(36);
+    snakehead::shadow::safe_point();
     bool eq_2 = snakehead::reflected(a, static_cast<A*>(b),
                                      [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
+    snakehead::shadow::root<5>(snk_roots_, a);
+    snakehead::shadow::root<6>(snk_roots_, b);
     SNK_CHECK(36);
+    snakehead::shadow::safe_point();
     bool eq_3 = snakehead::reflected(static_cast<A*>(b), a,
                                      [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
+    snakehead::shadow::root<6>(snk_roots_, b);
+    snakehead::shadow::root<5>(snk_roots_, a);
     SNK_CHECK(36);
+    snakehead::shadow::safe_point();
     B* b_1 = snakehead::init(b_obj.make(), 1, 2);
+    snakehead::shadow::root<8>(snk_roots_, b_1);
     SNK_CHECK(36);
+    snakehead::shadow::safe_point();
     bool eq_4 = snakehead::reflected(b, b_1,
                                      [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
+    snakehead::shadow::root<6>(snk_roots_, b);
+    snakehead::shadow::root<8>(snk_roots_, b_1);
     SNK_CHECK(36);
+    snakehead::shadow::safe_point();
     B* b_2 = snakehead::init(b_obj_1.make(), 1, 3);
+    snakehead::shadow::root<9>(snk_roots_, b_2);
     SNK_CHECK(36);
+    snakehead::shadow::safe_point();
     bool eq_5 = snakehead::reflected(b, b_2,
                                      [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
+    snakehead::shadow::root<6>(snk_roots_, b);
+    snakehead::shadow::root<9>(snk_roots_, b_2);
     SNK_CHECK(36);
+    snakehead::shadow::safe_point();
     B* b_3 = snakehead::init(b_obj_2.make(), 1, 3);
+    snakehead::shadow::root<10>(snk_roots_, b_3);
     SNK_CHECK(36);
+    snakehead::shadow::safe_point();
     bool ne_1 = snakehead::reflected(b, b_3,
                                      [](auto* snk_l, auto* snk_r) { return snk_l->ne_(snakehead::box(snk_r)); });
+    snakehead::shadow::root<6>(snk_roots_, b);
+    snakehead::shadow::root<10>(snk_roots_, b_3);
     SNK_CHECK(36);
+    snakehead::shadow::safe_point();
     snakehead::print(eq_1, eq_2, eq_3, eq_4, eq_5, ne_1);
+    snakehead::shadow::safe_point();
     C* c = snakehead::init(snakehead::make<C>(), 0, 0);
+    snakehead::shadow::root<11>(snk_roots_, c);
     SNK_CHECK(37);
+    snakehead::shadow::safe_point();
     // L38: print(c == a, a == c, b == c, c != b)
     bool eq_6 = snakehead::reflected(static_cast<A*>(c), a,
                                      [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
+    snakehead::shadow::root<11>(snk_roots_, c);
+    snakehead::shadow::root<5>(snk_roots_, a);
     SNK_CHECK(38);
+    snakehead::shadow::safe_point();
     bool eq_7 = snakehead::reflected(a, static_cast<A*>(c),
                                      [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
+    snakehead::shadow::root<5>(snk_roots_, a);
+    snakehead::shadow::root<11>(snk_roots_, c);
     SNK_CHECK(38);
+    snakehead::shadow::safe_point();
     bool eq_8 = snakehead::reflected(b, static_cast<B*>(c),
                                      [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
+    snakehead::shadow::root<6>(snk_roots_, b);
+    snakehead::shadow::root<11>(snk_roots_, c);
     SNK_CHECK(38);
+    snakehead::shadow::safe_point();
     bool ne_2 = snakehead::reflected(static_cast<B*>(c), b,
                                      [](auto* snk_l, auto* snk_r) { return snk_l->ne_(snakehead::box(snk_r)); });
+    snakehead::shadow::root<11>(snk_roots_, c);
+    snakehead::shadow::root<6>(snk_roots_, b);
     SNK_CHECK(38);
+    snakehead::shadow::safe_point();
     snakehead::print(eq_6, eq_7, eq_8, ne_2);
+    snakehead::shadow::safe_point();
     snakehead::list<A*> xs{a, b, c};
+    snakehead::shadow::root<12>(snk_roots_, xs);
     // L40: print([x == A(1) for x in xs])
     snakehead::list<bool> snk_h_comp_40_10;
+    snakehead::shadow::root<13>(snk_roots_, snk_h_comp_40_10);
     for (A* snk_h_v_x_40_10 : xs) {
+        snakehead::shadow::root<14>(snk_roots_, snk_h_v_x_40_10);
+        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(40);
         // L40: [x == A(1) for x in xs])
         A* a_2 = snakehead::init(a_obj_1.make(), 1);
+        snakehead::shadow::root<15>(snk_roots_, a_2);
         SNK_CHECK(40);
         bool eq_9 = snakehead::reflected(snk_h_v_x_40_10, a_2,
                                          [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
+        snakehead::shadow::root<14>(snk_roots_, snk_h_v_x_40_10);
+        snakehead::shadow::root<15>(snk_roots_, a_2);
         SNK_CHECK(40);
         snk_h_comp_40_10.append(eq_9);
     }
     snakehead::print(snk_h_comp_40_10);
+    snakehead::shadow::root<13>(snk_roots_, snk_h_comp_40_10);
+    snakehead::shadow::safe_point();
 }
 
 // eq_override.py's top, which the initialisation runs.
@@ -263,18 +326,28 @@ void snk_h_top()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::stack<A2> a2_obj;
+    SNK_ROOTS(depth_.context(), snakehead::stack<A2>, snakehead::stack<B2>, snakehead::stack<B2>,
+              snakehead::stack<B2>);
+    snakehead::shadow::root<0>(snk_roots_, a2_obj);
     snakehead::stack<B2> b2_obj;
+    snakehead::shadow::root<1>(snk_roots_, b2_obj);
     snakehead::stack<B2> b2_obj_1;
+    snakehead::shadow::root<2>(snk_roots_, b2_obj_1);
     snakehead::stack<B2> b2_obj_2;
+    snakehead::shadow::root<3>(snk_roots_, b2_obj_2);
     ::snk::eq_override::run();
     SNK_CHECK(53);
+    snakehead::shadow::safe_point();
     // L54: print(A2() == B2(), B2() == B2())
     bool eq_1 = snakehead::reflected(a2_obj.make(), b2_obj.make(),
                                      [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
     SNK_CHECK(54);
+    snakehead::shadow::safe_point();
     bool eq_2 = b2_obj_1.make()->eq_(b2_obj_2.make());
     SNK_CHECK(54);
+    snakehead::shadow::safe_point();
     snakehead::print(eq_1, eq_2);
+    snakehead::shadow::safe_point();
 }
 
 // The module's initialisation (eq_override.py's top): it runs once, at the first import of the module (again after one that raised).

@@ -8,14 +8,14 @@ file visibility.impl.cpp visibility.py
 26 11 self.base = base
 f 22 27 10 __init__
 30 13 def apply(self, x: int) -> int:
-35 14 return self.base + x * SCALE
-f 31 36 13 apply
-51 17 def _shifted(x: int) -> int:
-56 18 return x + _OFFSET
-f 52 57 17 _shifted
-64 21 def compute(x: int) -> int:
-71 22 return _Helper(_shifted(x)).apply(x)
-f 65 78 21 compute
-81 25 def main() -> None:
-87 26 print(compute(2), compute(-1))
-f 82 92 25 main
+37 14 return self.base + x * SCALE
+f 31 38 13 apply
+53 17 def _shifted(x: int) -> int:
+58 18 return x + _OFFSET
+f 54 59 17 _shifted
+66 21 def compute(x: int) -> int:
+77 22 return _Helper(_shifted(x)).apply(x)
+f 67 93 21 compute
+96 25 def main() -> None:
+102 26 print(compute(2), compute(-1))
+f 97 115 25 main

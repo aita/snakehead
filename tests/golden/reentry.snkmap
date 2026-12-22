@@ -3,23 +3,23 @@ file reentry.cppm reentry.py
 25 11 class Mover(Node):
 file reentry.impl.cpp reentry.py
 25 12 def __init__(self, i: int) -> None:
-30 14 self.x = float(i % 100)
-31 15 self.y = float(i // 100 % 100)
-33 16 self.vx = float(i % 13) * 6.0 - 36.0
-34 17 self.vy = float(i % 11) * 3.0 - 15.0
-35 18 self.hits = 0
-36 19 self.slots = [0, 0, 0]
-f 26 38 12 __init__
-41 21 def update(self, dt: float) -> None:
-46 22 self.x += self.vx * dt
-47 23 self.y += self.vy * dt
-48 24 if self.x < 0.0 or self.x > 100.0:
-49 25 self.vx = -self.vx
-51 26 emit(self)
-55 27 if self.y < 0.0 or self.y > 100.0:
-56 28 self.vy = -self.vy
-f 42 58 21 update
-61 30 def on_bounce(self) -> None:
-66 31 self.hits += 1
-68 32 self.slots[self.hits] += 1
-f 62 71 30 on_bounce
+33 14 self.x = float(i % 100)
+35 15 self.y = float(i // 100 % 100)
+39 16 self.vx = float(i % 13) * 6.0 - 36.0
+41 17 self.vy = float(i % 11) * 3.0 - 15.0
+43 18 self.hits = 0
+44 19 self.slots = [0, 0, 0]
+f 26 48 12 __init__
+51 21 def update(self, dt: float) -> None:
+56 22 self.x += self.vx * dt
+57 23 self.y += self.vy * dt
+60 24 if self.x < 0.0 or self.x > 100.0:
+61 25 self.vx = -self.vx
+63 26 emit(self)
+69 27 if self.y < 0.0 or self.y > 100.0:
+70 28 self.vy = -self.vy
+f 52 72 21 update
+75 30 def on_bounce(self) -> None:
+80 31 self.hits += 1
+82 32 self.slots[self.hits] += 1
+f 76 88 30 on_bounce

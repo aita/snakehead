@@ -36,13 +36,23 @@ void snk_h_top()
     SNK_ENTER();
     // L11: print(check([4]))
     snakehead::Int check_1 = ::snk::system_exit_zero::check(snakehead::list<snakehead::Int>{4});
+    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, check_1);
     SNK_CHECK(11);
+    snakehead::shadow::safe_point();
     snakehead::print(check_1);
+    snakehead::shadow::root<0>(snk_roots_, check_1);
+    snakehead::shadow::safe_point();
     // L12: print(check([]))
     snakehead::Int check_2 = ::snk::system_exit_zero::check(snakehead::list<snakehead::Int>());
+    snakehead::shadow::root<1>(snk_roots_, check_2);
     SNK_CHECK(12);
+    snakehead::shadow::safe_point();
     snakehead::print(check_2);
+    snakehead::shadow::root<1>(snk_roots_, check_2);
+    snakehead::shadow::safe_point();
     snakehead::print("not reached");
+    snakehead::shadow::safe_point();
 }
 
 // The module's initialisation (system_exit_zero.py's top): it runs once, at the first import of the module (again after one that raised).

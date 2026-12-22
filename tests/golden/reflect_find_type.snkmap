@@ -19,23 +19,23 @@ f 53 58 16 run
 88 28 return 1
 f 84 89 27 helper
 92 31 def load(name: str) -> None:
-101 32 try:
-106 33 t = reflect.find_type(name, Plugin)
-l 102 174
-176 35 print("TypeError:", e)
-177 36 return
-l 175 178
-179 32 try:
-182 37 if t is None:
-183 38 print(name, "not found")
-187 40 p = t(7)
-202 41 print(name, t.__name__, p.run())
-f 93 207 31 load
-210 44 def main() -> None:
-215 45 for name in ["Echo", "__main__.Plugin", "Other", "helper", "LIMIT", "Missing", "nomodule.Echo", "__name__", "typing.Any", "Plugin"]:
-220 46 load(name)
-f 211 223 44 main
-226 24 LIMIT = 3
-f 227 232 1 <module>
-254 44 def main() -> None:
-259 50 main()
+108 32 try:
+113 33 t = reflect.find_type(name, Plugin)
+l 109 191
+193 35 print("TypeError:", e)
+195 36 return
+l 192 196
+197 32 try:
+201 37 if t is None:
+202 38 print(name, "not found")
+208 40 p = t(7)
+229 41 print(name, t.__name__, p.run())
+f 93 243 31 load
+246 44 def main() -> None:
+252 45 for name in ["Echo", "__main__.Plugin", "Other", "helper", "LIMIT", "Missing", "nomodule.Echo", "__name__", "typing.Any", "Plugin"]:
+262 46 load(name)
+f 247 267 44 main
+270 24 LIMIT = 3
+f 271 276 1 <module>
+298 44 def main() -> None:
+303 50 main()

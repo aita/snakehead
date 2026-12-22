@@ -225,9 +225,13 @@ struct Holder : snakehead::Object {
         SNK_FRAME(T);
         SNK_ENTER();
         snakehead::fn<T()> same = same_closure_0<T>{x};
+        SNK_ROOTS(depth_.context(), snakehead::fn<T()>, T);
+        snakehead::shadow::root<0>(snk_roots_, same);
         // L39: return same()
         T result_1 = same();
+        snakehead::shadow::root<1>(snk_roots_, result_1);
         SNK_CHECK(39);
+        snakehead::shadow::safe_point();
         return result_1;
     }
 
@@ -247,8 +251,11 @@ struct Holder : snakehead::Object {
         SNK_FRAME(snakehead::Int);
         SNK_ENTER();
         snakehead::fn<void()> bump = bump_closure_2<T>{this, xs};
+        SNK_ROOTS(depth_.context(), snakehead::fn<void()>);
+        snakehead::shadow::root<0>(snk_roots_, bump);
         bump();
         SNK_CHECK(47);
+        snakehead::shadow::safe_point();
         return n;
     }
 
@@ -365,6 +372,7 @@ template <class T> void bump_closure_2<T>::operator()()
     SNK_FRAME(void);
     SNK_ENTER();
     self_->n += snakehead::len(xs);
+    snakehead::shadow::safe_point();
 }
 // L56: lambda:
 template <class T> T lambda_closure_3<T>::operator()()

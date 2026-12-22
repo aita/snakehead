@@ -183,83 +183,190 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::stack<Lazy> lazy_obj;
+    SNK_ROOTS(depth_.context(), snakehead::stack<Lazy>, snakehead::stack<Plain>,
+              snakehead::stack<Later>, snakehead::stack<Named_of<Lazy*>>,
+              snakehead::stack<Named_of<Plain*>>, snakehead::stack<Lazy>,
+              snakehead::stack<Named_of<Lazy*>>, Lazy*, snakehead::str, Plain*, snakehead::str,
+              Later*, snakehead::str, Lazy*, Named*, Plain*, Named*, Lazy*, snakehead::str,
+              snakehead::str, Lazy*, Labelled*, Plain*, Labelled*, Later*, Labelled*,
+              snakehead::list<Labelled*>, Labelled*, snakehead::str, Named*, snakehead::str, Lazy*,
+              Named*);
+    snakehead::shadow::root<0>(snk_roots_, lazy_obj);
     snakehead::stack<Plain> plain_obj;
+    snakehead::shadow::root<1>(snk_roots_, plain_obj);
     snakehead::stack<Later> later_obj;
+    snakehead::shadow::root<2>(snk_roots_, later_obj);
     snakehead::stack<Named_of<Lazy*>> named_of_obj;
+    snakehead::shadow::root<3>(snk_roots_, named_of_obj);
     snakehead::stack<Named_of<Plain*>> named_of_obj_1;
+    snakehead::shadow::root<4>(snk_roots_, named_of_obj_1);
     snakehead::stack<Lazy> lazy_obj_1;
+    snakehead::shadow::root<5>(snk_roots_, lazy_obj_1);
     snakehead::stack<Named_of<Lazy*>> named_of_obj_2;
+    snakehead::shadow::root<6>(snk_roots_, named_of_obj_2);
     // L74: print(show(Lazy(True)), show(Plain()), show(Later()))
     Lazy* lazy_1 = snakehead::init(lazy_obj.make(), true);
+    snakehead::shadow::root<7>(snk_roots_, lazy_1);
     SNK_CHECK(74);
+    snakehead::shadow::safe_point();
     snakehead::str show_1 = ::snk::super_init_skipped_protocol::show<Lazy*>(lazy_1);
+    snakehead::shadow::root<8>(snk_roots_, show_1);
+    snakehead::shadow::root<7>(snk_roots_, lazy_1);
     SNK_CHECK(74);
+    snakehead::shadow::safe_point();
     Plain* plain_1 = snakehead::init(plain_obj.make());
+    snakehead::shadow::root<9>(snk_roots_, plain_1);
     SNK_CHECK(74);
+    snakehead::shadow::safe_point();
     snakehead::str show_2 = ::snk::super_init_skipped_protocol::show<Plain*>(plain_1);
+    snakehead::shadow::root<10>(snk_roots_, show_2);
+    snakehead::shadow::root<9>(snk_roots_, plain_1);
     SNK_CHECK(74);
+    snakehead::shadow::safe_point();
     Later* later_1 = snakehead::init(later_obj.make());
+    snakehead::shadow::root<11>(snk_roots_, later_1);
     SNK_CHECK(74);
+    snakehead::shadow::safe_point();
     snakehead::str show_3 = ::snk::super_init_skipped_protocol::show<Later*>(later_1);
+    snakehead::shadow::root<12>(snk_roots_, show_3);
+    snakehead::shadow::root<11>(snk_roots_, later_1);
     SNK_CHECK(74);
+    snakehead::shadow::safe_point();
     snakehead::print(show_1, show_2, show_3);
+    snakehead::shadow::root<8>(snk_roots_, show_1);
+    snakehead::shadow::root<10>(snk_roots_, show_2);
+    snakehead::shadow::root<12>(snk_roots_, show_3);
+    snakehead::shadow::safe_point();
     // L75: a: Named = Lazy(True)
     Lazy* lazy_2 = snakehead::init(snakehead::make<Lazy>(), true);
+    snakehead::shadow::root<13>(snk_roots_, lazy_2);
     SNK_CHECK(75);
+    snakehead::shadow::safe_point();
     Named* a = named_of_obj.make(lazy_2);
+    snakehead::shadow::root<14>(snk_roots_, a);
+    snakehead::shadow::root<13>(snk_roots_, lazy_2);
+    snakehead::shadow::safe_point();
     // L76: print(a.name)
     SNK_REQUIRE(snakehead::proto_ready(Named_name_(a), "name"), 76);
+    snakehead::shadow::root<14>(snk_roots_, a);
+    snakehead::shadow::safe_point();
     snakehead::print(snakehead::proto_get(Named_name_(a), "name"));
+    snakehead::shadow::root<14>(snk_roots_, a);
+    snakehead::shadow::safe_point();
     // L77: p: Named = Plain()
     Plain* plain_2 = snakehead::init(snakehead::make<Plain>());
+    snakehead::shadow::root<15>(snk_roots_, plain_2);
     SNK_CHECK(77);
+    snakehead::shadow::safe_point();
     Named* p = named_of_obj_1.make(plain_2);
+    snakehead::shadow::root<16>(snk_roots_, p);
+    snakehead::shadow::root<15>(snk_roots_, plain_2);
+    snakehead::shadow::safe_point();
     // L78: print(p.name)
     SNK_REQUIRE(snakehead::proto_ready(Named_name_(p), "name"), 78);
+    snakehead::shadow::root<16>(snk_roots_, p);
+    snakehead::shadow::safe_point();
     snakehead::print(snakehead::proto_get(Named_name_(p), "name"));
+    snakehead::shadow::root<16>(snk_roots_, p);
+    snakehead::shadow::safe_point();
     Lazy* late = snakehead::init(lazy_obj_1.make(), false);
+    snakehead::shadow::root<17>(snk_roots_, late);
     SNK_CHECK(79);
+    snakehead::shadow::safe_point();
     ::snk::super_init_skipped_protocol::rename<Lazy*>(late, "set later");
+    snakehead::shadow::root<17>(snk_roots_, late);
     SNK_CHECK(80);
+    snakehead::shadow::safe_point();
     // L81: print(late.name, show(late))
     SNK_REQUIRE(snakehead::field_set_ok(late, &Base::fields_set_, 0, "name"), 81);
+    snakehead::shadow::root<17>(snk_roots_, late);
+    snakehead::shadow::safe_point();
     snakehead::str snk_u = snakehead::get_field(late, &Base::name, &Base::fields_set_, 0, "name");
+    snakehead::shadow::root<18>(snk_roots_, snk_u);
+    snakehead::shadow::root<17>(snk_roots_, late);
+    snakehead::shadow::safe_point();
     snakehead::str show_4 = ::snk::super_init_skipped_protocol::show<Lazy*>(late);
+    snakehead::shadow::root<19>(snk_roots_, show_4);
+    snakehead::shadow::root<17>(snk_roots_, late);
     SNK_CHECK(81);
+    snakehead::shadow::safe_point();
     snakehead::print(snk_u, show_4);
+    snakehead::shadow::root<19>(snk_roots_, show_4);
+    snakehead::shadow::root<18>(snk_roots_, snk_u);
+    snakehead::shadow::safe_point();
     // L82: held: list[Labelled] = [Lazy(True), Plain(), Later()]
     Lazy* lazy_3 = snakehead::init(snakehead::make<Lazy>(), true);
+    snakehead::shadow::root<20>(snk_roots_, lazy_3);
     SNK_CHECK(82);
+    snakehead::shadow::safe_point();
     Labelled* labelled_of_1 = snakehead::make<Labelled_of<Lazy*>>(lazy_3);
+    snakehead::shadow::root<21>(snk_roots_, labelled_of_1);
+    snakehead::shadow::root<20>(snk_roots_, lazy_3);
+    snakehead::shadow::safe_point();
     Plain* plain_3 = snakehead::init(snakehead::make<Plain>());
+    snakehead::shadow::root<22>(snk_roots_, plain_3);
     SNK_CHECK(82);
+    snakehead::shadow::safe_point();
     Labelled* labelled_of_2 = snakehead::make<Labelled_of<Plain*>>(plain_3);
+    snakehead::shadow::root<23>(snk_roots_, labelled_of_2);
+    snakehead::shadow::root<22>(snk_roots_, plain_3);
+    snakehead::shadow::safe_point();
     Later* later_2 = snakehead::init(snakehead::make<Later>());
+    snakehead::shadow::root<24>(snk_roots_, later_2);
     SNK_CHECK(82);
+    snakehead::shadow::safe_point();
     Labelled* labelled_of_3 = snakehead::make<Labelled_of<Later*>>(later_2);
+    snakehead::shadow::root<25>(snk_roots_, labelled_of_3);
+    snakehead::shadow::root<24>(snk_roots_, later_2);
+    snakehead::shadow::safe_point();
     snakehead::list<Labelled*> held{labelled_of_1, labelled_of_2, labelled_of_3};
+    snakehead::shadow::root<26>(snk_roots_, held);
     for (Labelled* h : held) {
+        snakehead::shadow::root<27>(snk_roots_, h);
+        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(83);
         // L84: print(both(h), keep(h).name, show(h))
         snakehead::str both_1 = ::snk::super_init_skipped_protocol::both<Labelled*>(h);
+        snakehead::shadow::root<28>(snk_roots_, both_1);
+        snakehead::shadow::root<27>(snk_roots_, h);
         SNK_CHECK(84);
         Named* keep_1 = ::snk::super_init_skipped_protocol::keep<Labelled*>(h);
+        snakehead::shadow::root<29>(snk_roots_, keep_1);
+        snakehead::shadow::root<27>(snk_roots_, h);
         SNK_CHECK(84);
         SNK_REQUIRE(snakehead::proto_ready(Named_name_(keep_1), "name"), 84);
+        snakehead::shadow::root<29>(snk_roots_, keep_1);
         snakehead::str snk_u_1 = snakehead::proto_get(Named_name_(keep_1), "name");
+        snakehead::shadow::root<30>(snk_roots_, snk_u_1);
+        snakehead::shadow::root<29>(snk_roots_, keep_1);
         snakehead::str show_5 = ::snk::super_init_skipped_protocol::show<Labelled*>(h);
+        snakehead::shadow::root<27>(snk_roots_, h);
         SNK_CHECK(84);
         snakehead::print(both_1, snk_u_1, show_5);
+        snakehead::shadow::root<28>(snk_roots_, both_1);
+        snakehead::shadow::root<30>(snk_roots_, snk_u_1);
     }
     // L85: b: Named = Lazy(False)
     Lazy* lazy_4 = snakehead::init(snakehead::make<Lazy>(), false);
+    snakehead::shadow::root<31>(snk_roots_, lazy_4);
     SNK_CHECK(85);
+    snakehead::shadow::safe_point();
     Named* b = named_of_obj_2.make(lazy_4);
+    snakehead::shadow::root<32>(snk_roots_, b);
+    snakehead::shadow::root<31>(snk_roots_, lazy_4);
+    snakehead::shadow::safe_point();
     snakehead::proto_set(Named_name_(b)) = snakehead::stored<snakehead::str>(b, "via the protocol");
+    snakehead::shadow::root<32>(snk_roots_, b);
+    snakehead::shadow::safe_point();
     // L87: print(b.name, hasattr(late, "size"))
     SNK_REQUIRE(snakehead::proto_ready(Named_name_(b), "name"), 87);
+    snakehead::shadow::root<32>(snk_roots_, b);
+    snakehead::shadow::safe_point();
     snakehead::print(snakehead::proto_get(Named_name_(b), "name"),
                      snakehead::field_is_set(late, &Base::fields_set_, 1));
+    snakehead::shadow::root<32>(snk_roots_, b);
+    snakehead::shadow::root<17>(snk_roots_, late);
+    snakehead::shadow::safe_point();
 }
 
 }  // namespace snk::super_init_skipped_protocol

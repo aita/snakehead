@@ -134,6 +134,7 @@ SNK_ALWAYS_INLINE bool fragile::snk_h_next(snakehead::Int& out)
 // The next value into `out`, or false when the generator is finished.
 bool fragile::next(snakehead::Int& out)
 {
+    snakehead::Unrooted unrooted_;
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
@@ -173,44 +174,67 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::Int n;
+    SNK_ROOTS(depth_.context(), snakehead::Int, ::snk::generator_close_raises::fragile*,
+              ::snk::generator_close_raises::fragile*);
+    snakehead::shadow::root<0>(snk_roots_, n);
     ::snk::generator_close_raises::fragile* fragile_1 = snakehead::make<::snk::generator_close_raises::fragile>();
+    snakehead::shadow::root<1>(snk_roots_, fragile_1);
+    snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             while (fragile_1->snk_h_next(n)) {
+                snakehead::shadow::root<0>(snk_roots_, n);
+                snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(25);
                 snakehead::print(n);
+                snakehead::shadow::root<0>(snk_roots_, n);
                 break;
             }
+            snakehead::shadow::root<0>(snk_roots_, n);
             SNK_CHECK(25);
+            snakehead::shadow::safe_point();
         },
         snakehead::finally([&] {
             snakehead::close_generator(fragile_1);
+            snakehead::shadow::root<1>(snk_roots_, fragile_1);
+            snakehead::shadow::safe_point();
         }));
     SNK_PASS
     snakehead::print("went on");
+    snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             ::snk::generator_close_raises::fragile* fragile_2 = snakehead::make<::snk::generator_close_raises::fragile>();
+            snakehead::shadow::root<2>(snk_roots_, fragile_2);
+            snakehead::shadow::safe_point();
             snakehead::try_(
                 [&] {
                     SNK_FRAME(void);
                     while (fragile_2->snk_h_next(n)) {
+                        snakehead::shadow::root<0>(snk_roots_, n);
+                        snakehead::shadow::safe_point();
                         SNK_SAFEPOINT(30);
                         snakehead::print(n);
+                        snakehead::shadow::root<0>(snk_roots_, n);
                         // L32: raise Stop()
                         SNK_RAISE(snakehead::make<Stop>(), 32);
                     }
+                    snakehead::shadow::root<0>(snk_roots_, n);
                     SNK_CHECK(30);
+                    snakehead::shadow::safe_point();
                 },
                 snakehead::finally([&] {
                     snakehead::close_generator(fragile_2);
+                    snakehead::shadow::root<2>(snk_roots_, fragile_2);
+                    snakehead::shadow::safe_point();
                 }));
             SNK_PASS
         },
         snakehead::quiet(snakehead::except<Stop>([&](Stop*) {
             snakehead::print("stop, not oops");
+            snakehead::shadow::safe_point();
         })));
     SNK_PASS
 }

@@ -24,26 +24,51 @@ void main()
     static constexpr snakehead::Function fn_{"main", "unicode_error_attributes.py", 6};
     SNK_FRAME(void);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int, snakehead::str, snakehead::str,
+              snakehead::bytes, snakehead::Int, snakehead::Int, snakehead::str, snakehead::bytes,
+              snakehead::bytes, snakehead::str, snakehead::Int, snakehead::Int, snakehead::str,
+              snakehead::Int, snakehead::Int, snakehead::str, snakehead::str, snakehead::str,
+              snakehead::Int, snakehead::Int, snakehead::str, snakehead::str, snakehead::Int,
+              snakehead::Int, snakehead::str, snakehead::str, snakehead::str, snakehead::Int,
+              snakehead::Int, snakehead::str, snakehead::str, snakehead::str, snakehead::Int,
+              snakehead::Int, snakehead::str, snakehead::str);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             snakehead::bytes(std::string_view("\377", 1)).decode_utf8();
             SNK_CHECK(8);
+            snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::UnicodeDecodeError>([&](snakehead::UnicodeDecodeError* e) {
             SNK_FRAME(void);
             // L10: print(e.start, e.end, e.reason, e.encoding, e.object)
             snakehead::Int tmp_1 = snakehead::unicode_error_start(e);
+            snakehead::shadow::root<0>(snk_roots_, tmp_1);
             SNK_CHECK(10);
+            snakehead::shadow::safe_point();
             snakehead::Int tmp_2 = snakehead::unicode_error_end(e);
+            snakehead::shadow::root<1>(snk_roots_, tmp_2);
             SNK_CHECK(10);
+            snakehead::shadow::safe_point();
             snakehead::str tmp_3 = snakehead::unicode_error_reason(e);
+            snakehead::shadow::root<2>(snk_roots_, tmp_3);
             SNK_CHECK(10);
+            snakehead::shadow::safe_point();
             snakehead::str tmp_4 = snakehead::unicode_error_encoding(e);
+            snakehead::shadow::root<3>(snk_roots_, tmp_4);
             SNK_CHECK(10);
+            snakehead::shadow::safe_point();
             snakehead::bytes tmp_5 = snakehead::unicode_error_decode_object(e);
+            snakehead::shadow::root<4>(snk_roots_, tmp_5);
             SNK_CHECK(10);
+            snakehead::shadow::safe_point();
             snakehead::print(tmp_1, tmp_2, tmp_3, tmp_4, tmp_5);
+            snakehead::shadow::root<0>(snk_roots_, tmp_1);
+            snakehead::shadow::root<1>(snk_roots_, tmp_2);
+            snakehead::shadow::root<2>(snk_roots_, tmp_3);
+            snakehead::shadow::root<3>(snk_roots_, tmp_4);
+            snakehead::shadow::root<4>(snk_roots_, tmp_5);
+            snakehead::shadow::safe_point();
         }));
     SNK_PASS
     snakehead::try_(
@@ -51,22 +76,39 @@ void main()
             SNK_FRAME(void);
             snakehead::bytes(std::string_view("ab\303", 3)).decode_utf8();
             SNK_CHECK(12);
+            snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::UnicodeDecodeError>([&](snakehead::UnicodeDecodeError* e) {
             SNK_FRAME(void);
             // L14: print(e.start, e.end, e.reason, e.object, len(e.object), e)
             snakehead::Int tmp_6 = snakehead::unicode_error_start(e);
+            snakehead::shadow::root<5>(snk_roots_, tmp_6);
             SNK_CHECK(14);
+            snakehead::shadow::safe_point();
             snakehead::Int tmp_7 = snakehead::unicode_error_end(e);
+            snakehead::shadow::root<6>(snk_roots_, tmp_7);
             SNK_CHECK(14);
+            snakehead::shadow::safe_point();
             snakehead::str tmp_8 = snakehead::unicode_error_reason(e);
+            snakehead::shadow::root<7>(snk_roots_, tmp_8);
             SNK_CHECK(14);
+            snakehead::shadow::safe_point();
             snakehead::bytes tmp_9 = snakehead::unicode_error_decode_object(e);
+            snakehead::shadow::root<8>(snk_roots_, tmp_9);
             SNK_CHECK(14);
+            snakehead::shadow::safe_point();
             snakehead::bytes tmp_10 = snakehead::unicode_error_decode_object(e);
+            snakehead::shadow::root<9>(snk_roots_, tmp_10);
             SNK_CHECK(14);
+            snakehead::shadow::safe_point();
             snakehead::print(tmp_6, tmp_7, tmp_8, tmp_9, snakehead::len(tmp_10),
                              snakehead::exception_str(e));
+            snakehead::shadow::root<9>(snk_roots_, tmp_10);
+            snakehead::shadow::root<5>(snk_roots_, tmp_6);
+            snakehead::shadow::root<6>(snk_roots_, tmp_7);
+            snakehead::shadow::root<7>(snk_roots_, tmp_8);
+            snakehead::shadow::root<8>(snk_roots_, tmp_9);
+            snakehead::shadow::safe_point();
         }));
     SNK_PASS
     snakehead::try_(
@@ -74,19 +116,33 @@ void main()
             SNK_FRAME(void);
             snakehead::bytes(std::string_view("ok\200\201", 4)).decode_ascii();
             SNK_CHECK(16);
+            snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::UnicodeDecodeError>([&](snakehead::UnicodeDecodeError* e) {
             SNK_FRAME(void);
             // L18: print(e.encoding, e.start, e.end, e.reason)
             snakehead::str tmp_11 = snakehead::unicode_error_encoding(e);
+            snakehead::shadow::root<10>(snk_roots_, tmp_11);
             SNK_CHECK(18);
+            snakehead::shadow::safe_point();
             snakehead::Int tmp_12 = snakehead::unicode_error_start(e);
+            snakehead::shadow::root<11>(snk_roots_, tmp_12);
             SNK_CHECK(18);
+            snakehead::shadow::safe_point();
             snakehead::Int tmp_13 = snakehead::unicode_error_end(e);
+            snakehead::shadow::root<12>(snk_roots_, tmp_13);
             SNK_CHECK(18);
+            snakehead::shadow::safe_point();
             snakehead::str tmp_14 = snakehead::unicode_error_reason(e);
+            snakehead::shadow::root<13>(snk_roots_, tmp_14);
             SNK_CHECK(18);
+            snakehead::shadow::safe_point();
             snakehead::print(tmp_11, tmp_12, tmp_13, tmp_14);
+            snakehead::shadow::root<10>(snk_roots_, tmp_11);
+            snakehead::shadow::root<11>(snk_roots_, tmp_12);
+            snakehead::shadow::root<12>(snk_roots_, tmp_13);
+            snakehead::shadow::root<13>(snk_roots_, tmp_14);
+            snakehead::shadow::safe_point();
         }));
     SNK_PASS
     snakehead::try_(
@@ -94,21 +150,38 @@ void main()
             SNK_FRAME(void);
             snakehead::encode_ascii("é");
             SNK_CHECK(20);
+            snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::UnicodeEncodeError>([&](snakehead::UnicodeEncodeError* e) {
             SNK_FRAME(void);
             // L22: print(e.start, e.end, e.reason, e.encoding, e.object)
             snakehead::Int tmp_15 = snakehead::unicode_error_start(e);
+            snakehead::shadow::root<14>(snk_roots_, tmp_15);
             SNK_CHECK(22);
+            snakehead::shadow::safe_point();
             snakehead::Int tmp_16 = snakehead::unicode_error_end(e);
+            snakehead::shadow::root<15>(snk_roots_, tmp_16);
             SNK_CHECK(22);
+            snakehead::shadow::safe_point();
             snakehead::str tmp_17 = snakehead::unicode_error_reason(e);
+            snakehead::shadow::root<16>(snk_roots_, tmp_17);
             SNK_CHECK(22);
+            snakehead::shadow::safe_point();
             snakehead::str tmp_18 = snakehead::unicode_error_encoding(e);
+            snakehead::shadow::root<17>(snk_roots_, tmp_18);
             SNK_CHECK(22);
+            snakehead::shadow::safe_point();
             snakehead::str tmp_19 = snakehead::unicode_error_encode_object(e);
+            snakehead::shadow::root<18>(snk_roots_, tmp_19);
             SNK_CHECK(22);
+            snakehead::shadow::safe_point();
             snakehead::print(tmp_15, tmp_16, tmp_17, tmp_18, tmp_19);
+            snakehead::shadow::root<14>(snk_roots_, tmp_15);
+            snakehead::shadow::root<15>(snk_roots_, tmp_16);
+            snakehead::shadow::root<16>(snk_roots_, tmp_17);
+            snakehead::shadow::root<17>(snk_roots_, tmp_18);
+            snakehead::shadow::root<18>(snk_roots_, tmp_19);
+            snakehead::shadow::safe_point();
         }));
     SNK_PASS
     snakehead::try_(
@@ -116,26 +189,47 @@ void main()
             SNK_FRAME(void);
             snakehead::encode_latin1("a€€b");
             SNK_CHECK(24);
+            snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::UnicodeError>([&](snakehead::UnicodeError* e) {
             SNK_FRAME(void);
             snakehead::print(snakehead::exception_str(e));
+            snakehead::shadow::safe_point();
             if (snakehead::is<snakehead::UnicodeEncodeError>(e)) {
                 // L28: print(e.start, e.end, e.object, e.object[e.start:e.end])
                 snakehead::Int tmp_20 = snakehead::unicode_error_start(static_cast<snakehead::UnicodeEncodeError*>(e));
+                snakehead::shadow::root<19>(snk_roots_, tmp_20);
                 SNK_CHECK(28);
+                snakehead::shadow::safe_point();
                 snakehead::Int tmp_21 = snakehead::unicode_error_end(static_cast<snakehead::UnicodeEncodeError*>(e));
+                snakehead::shadow::root<20>(snk_roots_, tmp_21);
                 SNK_CHECK(28);
+                snakehead::shadow::safe_point();
                 snakehead::str tmp_22 = snakehead::unicode_error_encode_object(static_cast<snakehead::UnicodeEncodeError*>(e));
+                snakehead::shadow::root<21>(snk_roots_, tmp_22);
                 SNK_CHECK(28);
+                snakehead::shadow::safe_point();
                 snakehead::str tmp_23 = snakehead::unicode_error_encode_object(static_cast<snakehead::UnicodeEncodeError*>(e));
+                snakehead::shadow::root<22>(snk_roots_, tmp_23);
                 SNK_CHECK(28);
+                snakehead::shadow::safe_point();
                 snakehead::Int tmp_24 = snakehead::unicode_error_start(static_cast<snakehead::UnicodeEncodeError*>(e));
+                snakehead::shadow::root<23>(snk_roots_, tmp_24);
                 SNK_CHECK(28);
+                snakehead::shadow::safe_point();
                 snakehead::Int tmp_25 = snakehead::unicode_error_end(static_cast<snakehead::UnicodeEncodeError*>(e));
+                snakehead::shadow::root<24>(snk_roots_, tmp_25);
                 SNK_CHECK(28);
+                snakehead::shadow::safe_point();
                 snakehead::print(tmp_20, tmp_21, tmp_22, tmp_23.slice(tmp_24, tmp_25));
+                snakehead::shadow::root<19>(snk_roots_, tmp_20);
+                snakehead::shadow::root<20>(snk_roots_, tmp_21);
+                snakehead::shadow::root<21>(snk_roots_, tmp_22);
+                snakehead::shadow::root<23>(snk_roots_, tmp_24);
+                snakehead::shadow::root<24>(snk_roots_, tmp_25);
+                snakehead::shadow::safe_point();
             }
+            snakehead::shadow::safe_point();
         }));
     SNK_PASS
     snakehead::try_(
@@ -143,25 +237,46 @@ void main()
             SNK_FRAME(void);
             // L30: print("ab" + chr(0xD800) + chr(0xDC00) + "c")
             snakehead::str tmp_26 = snakehead::chr(55296);
+            snakehead::shadow::root<25>(snk_roots_, tmp_26);
             SNK_CHECK(30);
+            snakehead::shadow::safe_point();
             snakehead::str tmp_27 = snakehead::chr(56320);
+            snakehead::shadow::root<26>(snk_roots_, tmp_27);
             SNK_CHECK(30);
+            snakehead::shadow::safe_point();
             snakehead::print("ab" + tmp_26 + tmp_27 + "c");
+            snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::UnicodeEncodeError>([&](snakehead::UnicodeEncodeError* e) {
             SNK_FRAME(void);
             // L32: print(e.encoding, e.start, e.end, e.reason, len(e.object))
             snakehead::str tmp_28 = snakehead::unicode_error_encoding(e);
+            snakehead::shadow::root<27>(snk_roots_, tmp_28);
             SNK_CHECK(32);
+            snakehead::shadow::safe_point();
             snakehead::Int tmp_29 = snakehead::unicode_error_start(e);
+            snakehead::shadow::root<28>(snk_roots_, tmp_29);
             SNK_CHECK(32);
+            snakehead::shadow::safe_point();
             snakehead::Int tmp_30 = snakehead::unicode_error_end(e);
+            snakehead::shadow::root<29>(snk_roots_, tmp_30);
             SNK_CHECK(32);
+            snakehead::shadow::safe_point();
             snakehead::str tmp_31 = snakehead::unicode_error_reason(e);
+            snakehead::shadow::root<30>(snk_roots_, tmp_31);
             SNK_CHECK(32);
+            snakehead::shadow::safe_point();
             snakehead::str tmp_32 = snakehead::unicode_error_encode_object(e);
+            snakehead::shadow::root<31>(snk_roots_, tmp_32);
             SNK_CHECK(32);
+            snakehead::shadow::safe_point();
             snakehead::print(tmp_28, tmp_29, tmp_30, tmp_31, snakehead::len(tmp_32));
+            snakehead::shadow::root<27>(snk_roots_, tmp_28);
+            snakehead::shadow::root<28>(snk_roots_, tmp_29);
+            snakehead::shadow::root<29>(snk_roots_, tmp_30);
+            snakehead::shadow::root<30>(snk_roots_, tmp_31);
+            snakehead::shadow::root<31>(snk_roots_, tmp_32);
+            snakehead::shadow::safe_point();
         }));
     SNK_PASS
     snakehead::try_(
@@ -175,16 +290,32 @@ void main()
             SNK_FRAME(void);
             // L36: print(e.encoding, e.start, e.end, e.reason, e.object)
             snakehead::str tmp_33 = snakehead::unicode_error_encoding(e);
+            snakehead::shadow::root<32>(snk_roots_, tmp_33);
             SNK_CHECK(36);
+            snakehead::shadow::safe_point();
             snakehead::Int tmp_34 = snakehead::unicode_error_start(e);
+            snakehead::shadow::root<33>(snk_roots_, tmp_34);
             SNK_CHECK(36);
+            snakehead::shadow::safe_point();
             snakehead::Int tmp_35 = snakehead::unicode_error_end(e);
+            snakehead::shadow::root<34>(snk_roots_, tmp_35);
             SNK_CHECK(36);
+            snakehead::shadow::safe_point();
             snakehead::str tmp_36 = snakehead::unicode_error_reason(e);
+            snakehead::shadow::root<35>(snk_roots_, tmp_36);
             SNK_CHECK(36);
+            snakehead::shadow::safe_point();
             snakehead::str tmp_37 = snakehead::unicode_error_encode_object(e);
+            snakehead::shadow::root<36>(snk_roots_, tmp_37);
             SNK_CHECK(36);
+            snakehead::shadow::safe_point();
             snakehead::print(tmp_33, tmp_34, tmp_35, tmp_36, tmp_37);
+            snakehead::shadow::root<32>(snk_roots_, tmp_33);
+            snakehead::shadow::root<33>(snk_roots_, tmp_34);
+            snakehead::shadow::root<34>(snk_roots_, tmp_35);
+            snakehead::shadow::root<35>(snk_roots_, tmp_36);
+            snakehead::shadow::root<36>(snk_roots_, tmp_37);
+            snakehead::shadow::safe_point();
         }));
     SNK_PASS
 }
@@ -197,6 +328,7 @@ void snk_h_top()
     SNK_ENTER();
     ::snk::unicode_error_attributes::main();
     SNK_CHECK(39);
+    snakehead::shadow::safe_point();
 }
 
 // The module's initialisation (unicode_error_attributes.py's top): it runs once, at the first import of the module (again after one that raised).

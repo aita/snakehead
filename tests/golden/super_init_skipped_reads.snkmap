@@ -22,28 +22,28 @@ f 57 66 19 __init__
 93 30 self.extra = 7
 f 84 94 26 __init__
 111 33 def main() -> None:
-120 34 a = Lazy(True)
-122 35 b = Lazy(False)
-124 36 print(hasattr(a, "n"), hasattr(b, "n"), hasattr(b, "ready"), hasattr(b, "label"))
-128 37 print(getattr(a, "n", -1), getattr(b, "n", -1), getattr(b, "label", "none"))
-150 38 b.label = "direct"
-153 39 print(hasattr(b, "label"), getattr(b, "label", "none"))
-162 40 x: Base = Late(1)
-164 41 y: Base = Late(0)
-167 42 print(hasattr(x, "extra"), hasattr(y, "extra"), getattr(x, "extra", -1), getattr(y, "extra", -1))
-210 44 name = "la" + "bel"
-211 45 ok = Base(1)
-213 46 v = getattr(ok, name)
-215 47 if isinstance(v, str):
-217 48 print(v)
-223 49 for k, w in vars(ok).items():
-227 50 print(k)
-229 51 c = Lazy(False)
-231 52 u = getattr(c, "n" + "", -1)
-234 53 if isinstance(u, int):
-236 54 print(hasattr(c, name), u)
-242 55 setattr(c, "n", 9)
-244 56 print(c.n, hasattr(c, "n"))
-247 57 setattr(c, name, "dyn")
-250 58 print(c.label, hasattr(c, "label"))
-f 112 253 33 main
+130 34 a = Lazy(True)
+134 35 b = Lazy(False)
+138 36 print(hasattr(a, "n"), hasattr(b, "n"), hasattr(b, "ready"), hasattr(b, "label"))
+145 37 print(getattr(a, "n", -1), getattr(b, "n", -1), getattr(b, "label", "none"))
+200 38 b.label = "direct"
+205 39 print(hasattr(b, "label"), getattr(b, "label", "none"))
+227 40 x: Base = Late(1)
+231 41 y: Base = Late(0)
+236 42 print(hasattr(x, "extra"), hasattr(y, "extra"), getattr(x, "extra", -1), getattr(y, "extra", -1))
+330 44 name = "la" + "bel"
+333 45 ok = Base(1)
+337 46 v = getattr(ok, name)
+343 47 if isinstance(v, str):
+346 48 print(v)
+360 49 for k, w in vars(ok).items():
+372 50 print(k)
+375 51 c = Lazy(False)
+379 52 u = getattr(c, "n" + "", -1)
+385 53 if isinstance(u, int):
+388 54 print(hasattr(c, name), u)
+405 55 setattr(c, "n", 9)
+409 56 print(c.n, hasattr(c, "n"))
+416 57 setattr(c, name, "dyn")
+422 58 print(c.label, hasattr(c, "label"))
+f 112 429 33 main

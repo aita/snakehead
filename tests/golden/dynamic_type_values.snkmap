@@ -7,16 +7,16 @@ file dynamic_type_values.impl.cpp dynamic_type_values.py
 22 4 self.x = x
 f 18 23 3 __init__
 51 11 def make(t, v):
-57 12 return t(v)
-f 52 60 11 make
-63 0 
-71 15 t = Q
-73 16 print(t.__name__, t)
-78 17 print(type(Q(1)) is t, t == Q, t is P)
-89 18 print(make(P, 3).x)
-96 19 print([P, Q])
-101 20 d = {P: 1, Q: 2}
-107 21 print(d[Q])
-112 22 print(hasattr(t, "nothing"))
-f 64 116 1 <module>
-119 0 
+60 12 return t(v)
+f 52 65 11 make
+68 0 
+81 15 t = Q
+84 16 print(t.__name__, t)
+93 17 print(type(Q(1)) is t, t == Q, t is P)
+110 18 print(make(P, 3).x)
+123 19 print([P, Q])
+132 20 d = {P: 1, Q: 2}
+142 21 print(d[Q])
+151 22 print(hasattr(t, "nothing"))
+f 69 159 1 <module>
+162 0 

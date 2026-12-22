@@ -80,14 +80,19 @@ template <class T> T GeneratorContextManager_<T>::enter_()
 {
     SNK_LIB_FRAME(T);
     SNK_ENTER_POLL();
+    snakehead::Unrooted unrooted_;
     T result = {};
+    SNK_ROOTS(depth_.context(), T, T);
+    snakehead::shadow::root<0>(snk_roots_, result);
     snakehead::try_(
         [&] {
             SNK_LIB_FRAME(void);
             // L51: return next(self.gen)
             T tmp_1 = snakehead::next_or_stop(gen);
+            snakehead::shadow::root<1>(snk_roots_, tmp_1);
             SNK_CHECK(51);
-            result = tmp_1;
+            snakehead::shadow::safe_point();
+            snakehead::shadow::root<0>(snk_roots_, result = tmp_1);
         },
         snakehead::except<snakehead::StopIteration>([&](snakehead::StopIteration*) {
             SNK_LIB_FRAME(void);
@@ -106,12 +111,16 @@ template <class T> bool GeneratorContextManager_<T>::exit_(const snakehead::Desc
 {
     SNK_LIB_FRAME(bool);
     SNK_ENTER_POLL();
+    snakehead::Unrooted unrooted_;
     bool result = false;
     bool returning = false;
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     if (value == nullptr) {
         // L58: return self._finish()
         bool _finish_1 = _finish();
         SNK_CHECK(58);
+        snakehead::shadow::safe_point();
         return _finish_1;
     }
     snakehead::try_(
@@ -119,29 +128,36 @@ template <class T> bool GeneratorContextManager_<T>::exit_(const snakehead::Desc
             SNK_LIB_FRAME(void);
             snakehead::throw_into(gen, value);
             SNK_CHECK(60);
+            snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::StopIteration>([&](snakehead::StopIteration* exc) {
             result = !snakehead::same_object(exc, value);
+            snakehead::shadow::safe_point();
             returning = true;
         }),
         snakehead::except<snakehead::RuntimeError>([&](snakehead::RuntimeError* exc) {
             SNK_LIB_FRAME(void);
             if (snakehead::same_object(exc, value)) {
                 snakehead::with_traceback(exc, traceback);
+                snakehead::shadow::safe_point();
                 result = false;
                 returning = true;
                 return;
             }
+            snakehead::shadow::safe_point();
             if (snakehead::is<snakehead::StopIteration>(value) && snakehead::same_object(snakehead::exception_cause(exc),
                                                                                          static_cast<snakehead::StopIteration*>(value))) {
                 snakehead::with_traceback(static_cast<snakehead::StopIteration*>(value), traceback);
+                snakehead::shadow::safe_point();
                 result = false;
                 returning = true;
                 return;
             }
+            snakehead::shadow::safe_point();
             // L77: raise
             snakehead::raise(exc);
             SNK_PASS
+            snakehead::shadow::safe_point();
         }),
         snakehead::except<snakehead::BaseException>([&](snakehead::BaseException* exc) {
             SNK_LIB_FRAME(void);
@@ -149,8 +165,11 @@ template <class T> bool GeneratorContextManager_<T>::exit_(const snakehead::Desc
                 // L84: raise
                 snakehead::raise(exc);
                 SNK_PASS
+                snakehead::shadow::safe_point();
             }
+            snakehead::shadow::safe_point();
             snakehead::with_traceback(exc, traceback);
+            snakehead::shadow::safe_point();
             result = false;
             returning = true;
         }));
@@ -168,6 +187,7 @@ template <class T> bool GeneratorContextManager_<T>::exit_(const snakehead::Desc
             SNK_LIB_FRAME(void);
             snakehead::close_by_hand(gen);
             SNK_CHECK(90);
+            snakehead::shadow::safe_point();
         }));
     SNK_PASS
     return result;
@@ -186,6 +206,7 @@ template <class T> bool GeneratorContextManager_<T>::_finish()
             SNK_LIB_FRAME(void);
             snakehead::next_or_stop(gen);
             SNK_CHECK(95);
+            snakehead::shadow::safe_point();
         },
         snakehead::quiet(snakehead::except<snakehead::StopIteration>([&](snakehead::StopIteration*) {
             result = false;
@@ -205,6 +226,7 @@ template <class T> bool GeneratorContextManager_<T>::_finish()
             SNK_LIB_FRAME(void);
             snakehead::close_by_hand(gen);
             SNK_CHECK(101);
+            snakehead::shadow::safe_point();
         }));
     SNK_PASS
     return result;

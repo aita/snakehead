@@ -9,39 +9,39 @@ file jobs_ordered.impl.cpp jobs_ordered.py
 29 12 self.n = n
 f 24 30 10 __init__
 47 15 def count(name: str, n: int) -> list[int]:
-52 16 print(name, "starts", end="; ")
-53 17 out: list[int] = []
-57 18 for i in range(n):
-68 19 print(i, end=" " if i < n - 1 else "\n")
-69 20 out.append(i * i)
-73 18 for i in range(n):
-76 19 print(i, end=" " if i < n - 1 else "\n")
-77 20 out.append(i * i)
-81 21 return out
-f 48 82 15 count
-85 24 def check(n: int) -> int:
-90 25 print("check", n)
-91 26 if n % 2 == 1:
-93 27 raise Odd(n)
-97 28 return n // 2
-f 86 98 24 check
-101 31 def main() -> None:
-106 32 ex = InterpreterPoolExecutor()
-108 33 print("main", end=": ")
-109 34 a = ex.submit(count, "a", 3)
-113 35 print("submitted a", a.done())
-114 36 bs = [ex.submit(count, f"b{k}", k + 1) for k in range(3)]
-125 37 cs = [ex.submit(check, n) for n in [4, 7, 10]]
-136 38 print("all submitted")
-143 39 for c in reversed(cs):
-146 40 try:
-150 41 print("half", c.result())
-l 147 153
-155 43 print("odd", err.n)
-l 154 156
-157 40 try:
-159 39 for c in reversed(cs):
-160 44 for b in bs:
-163 45 print(sum(b.result()))
-168 46 print(a.result())
-f 102 171 31 main
+55 16 print(name, "starts", end="; ")
+57 17 out: list[int] = []
+62 18 for i in range(n):
+87 19 print(i, end=" " if i < n - 1 else "\n")
+89 20 out.append(i * i)
+95 18 for i in range(n):
+99 19 print(i, end=" " if i < n - 1 else "\n")
+100 20 out.append(i * i)
+104 21 return out
+f 48 105 15 count
+108 24 def check(n: int) -> int:
+115 25 print("check", n)
+118 26 if n % 2 == 1:
+120 27 raise Odd(n)
+127 28 return n // 2
+f 109 128 24 check
+131 31 def main() -> None:
+136 32 ex = InterpreterPoolExecutor()
+150 33 print("main", end=": ")
+152 34 a = ex.submit(count, "a", 3)
+159 35 print("submitted a", a.done())
+161 36 bs = [ex.submit(count, f"b{k}", k + 1) for k in range(3)]
+176 37 cs = [ex.submit(check, n) for n in [4, 7, 10]]
+197 38 print("all submitted")
+205 39 for c in reversed(cs):
+213 40 try:
+217 41 print("half", c.result())
+l 214 220
+222 43 print("odd", err.n)
+l 221 223
+224 40 try:
+227 39 for c in reversed(cs):
+229 44 for b in bs:
+234 45 print(sum(b.result()))
+241 46 print(a.result())
+f 132 248 31 main

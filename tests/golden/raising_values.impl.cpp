@@ -98,11 +98,16 @@ snakehead::Int check_positive(snakehead::Int x)
     static constexpr snakehead::Function fn_{"check_positive", "raising_values.py", 18};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(x), Stop*);
+    snakehead::shadow::root<0>(snk_roots_, x);
     if (x <= 0) {
         // L20: raise Stop("not positive: " + str(x))
         Stop* stop_1 = snakehead::init(snakehead::make<Stop>(),
                                        "not positive: " + snakehead::to_str(x));
+        snakehead::shadow::root<1>(snk_roots_, stop_1);
+        snakehead::shadow::root<0>(snk_roots_, x);
         SNK_CHECK(20);
+        snakehead::shadow::safe_point();
         SNK_RAISE(stop_1, 20);
     }
     return x * 2;
@@ -115,8 +120,12 @@ snakehead::Int apply(snakehead::fn<snakehead::Int(snakehead::Int)> f, snakehead:
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     // L25: return f(x) + 1
+    SNK_ROOTS(depth_.context(), decltype(f), snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, f);
     snakehead::Int result_1 = f(x);
+    snakehead::shadow::root<1>(snk_roots_, result_1);
     SNK_CHECK(25);
+    snakehead::shadow::safe_point();
     return result_1 + 1;
 }
 
@@ -128,13 +137,21 @@ snakehead::list<snakehead::Int> apply_all(snakehead::list<snakehead::fn<snakehea
     SNK_FRAME(snakehead::list<snakehead::Int>);
     SNK_ENTER();
     snakehead::list<snakehead::Int> out_;
+    SNK_ROOTS(depth_.context(), decltype(fs), decltype(x), snakehead::list<snakehead::Int>,
+              snakehead::fn<snakehead::Int(snakehead::Int)>);
+    snakehead::shadow::root<0>(snk_roots_, fs);
+    snakehead::shadow::root<1>(snk_roots_, x);
+    snakehead::shadow::root<2>(snk_roots_, out_);
     for (snakehead::fn<snakehead::Int(snakehead::Int)> f : fs) {
+        snakehead::shadow::root<3>(snk_roots_, f);
+        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(30);
         snakehead::try_(
             [&] {
                 SNK_FRAME(void);
                 // L32: out.append(f(x))
                 snakehead::Int result_1 = f(x);
+                snakehead::shadow::root<1>(snk_roots_, x);
                 SNK_CHECK(32);
                 out_.append(result_1);
             },
@@ -154,15 +171,19 @@ snakehead::str run(snakehead::fn<void()> action)
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     snakehead::str result = {};
+    SNK_ROOTS(depth_.context(), decltype(action), snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, action);
+    snakehead::shadow::root<1>(snk_roots_, result);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             action();
             SNK_CHECK(41);
-            result = "ok";
+            snakehead::shadow::safe_point();
+            snakehead::shadow::root<1>(snk_roots_, result = "ok");
         },
         snakehead::quiet(snakehead::except<Retry>([&](Retry*) {
-            result = "retry";
+            snakehead::shadow::root<1>(snk_roots_, result = "retry");
         })));
     SNK_PASS
     return result;
@@ -241,77 +262,139 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::Cell<snakehead::Int>* attempts = snakehead::make<snakehead::Cell<snakehead::Int>>();
+    SNK_ROOTS(depth_.context(), snakehead::Cell<snakehead::Int>*, snakehead::Int, snakehead::Int,
+              snakehead::fn<snakehead::Int(snakehead::Int)>,
+              snakehead::fn<snakehead::Int(snakehead::Int)>,
+              snakehead::fn<snakehead::Int(snakehead::Int)>, snakehead::list<snakehead::Int>,
+              snakehead::list<snakehead::Int>, snakehead::fn<void()>, snakehead::str,
+              snakehead::str, Gate*, snakehead::fn<snakehead::Int(snakehead::Int)>, snakehead::Int,
+              snakehead::Int, snakehead::Int, snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, attempts);
+    snakehead::shadow::safe_point();
     // L65: print(apply(check_positive, 3))
     snakehead::Int apply_1 = ::snk::raising_values::apply(::snk::raising_values::check_positive, 3);
+    snakehead::shadow::root<1>(snk_roots_, apply_1);
     SNK_CHECK(65);
+    snakehead::shadow::safe_point();
     snakehead::print(apply_1);
+    snakehead::shadow::root<1>(snk_roots_, apply_1);
+    snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             // L67: print(apply(check_positive, -1))
             snakehead::Int apply_2 = ::snk::raising_values::apply(::snk::raising_values::check_positive,
                                                                   -1);
+            snakehead::shadow::root<2>(snk_roots_, apply_2);
             SNK_CHECK(67);
+            snakehead::shadow::safe_point();
             snakehead::print(apply_2);
+            snakehead::shadow::root<2>(snk_roots_, apply_2);
+            snakehead::shadow::safe_point();
         },
         snakehead::except<Stop>([&](Stop* e) {
             snakehead::print("caught", e->why);
+            snakehead::shadow::safe_point();
         }));
     SNK_PASS
     std::int64_t limit = 10;
     snakehead::fn<snakehead::Int(snakehead::Int)> capped = capped_closure_0{limit};
+    snakehead::shadow::root<3>(snk_roots_, capped);
     // L76: print(apply_all([check_positive, capped, lambda x: x - 1], 20))
     snakehead::fn<snakehead::Int(snakehead::Int)> tmp_1 = ::snk::raising_values::check_positive;
+    snakehead::shadow::root<4>(snk_roots_, tmp_1);
     snakehead::fn<snakehead::Int(snakehead::Int)> tmp_2 = lambda_closure_1{};
+    snakehead::shadow::root<5>(snk_roots_, tmp_2);
     snakehead::list<snakehead::Int> apply_all_1 = ::snk::raising_values::apply_all(snakehead::list<snakehead::fn<snakehead::Int(snakehead::Int)>>{tmp_1, capped, tmp_2},
                                                                                    20);
+    snakehead::shadow::root<6>(snk_roots_, apply_all_1);
     SNK_CHECK(76);
+    snakehead::shadow::safe_point();
     snakehead::print(apply_all_1);
+    snakehead::shadow::root<6>(snk_roots_, apply_all_1);
+    snakehead::shadow::safe_point();
     // L77: print(apply_all([check_positive, capped], -5))
     snakehead::list<snakehead::Int> apply_all_2 = ::snk::raising_values::apply_all(snakehead::list<snakehead::fn<snakehead::Int(snakehead::Int)>>{::snk::raising_values::check_positive, capped},
                                                                                    -5);
+    snakehead::shadow::root<7>(snk_roots_, apply_all_2);
     SNK_CHECK(77);
+    snakehead::shadow::safe_point();
     snakehead::print(apply_all_2);
+    snakehead::shadow::root<7>(snk_roots_, apply_all_2);
+    snakehead::shadow::safe_point();
     attempts->value = 0;
     snakehead::fn<void()> flaky = flaky_closure_2{attempts};
+    snakehead::shadow::root<8>(snk_roots_, flaky);
     // L85: print(run(flaky), run(flaky), attempts)
     snakehead::str run_1 = ::snk::raising_values::run(flaky);
+    snakehead::shadow::root<9>(snk_roots_, run_1);
+    snakehead::shadow::root<8>(snk_roots_, flaky);
     SNK_CHECK(85);
+    snakehead::shadow::safe_point();
     snakehead::str run_2 = ::snk::raising_values::run(flaky);
+    snakehead::shadow::root<10>(snk_roots_, run_2);
+    snakehead::shadow::root<8>(snk_roots_, flaky);
     SNK_CHECK(85);
+    snakehead::shadow::safe_point();
     snakehead::print(run_1, run_2, attempts->value);
+    snakehead::shadow::root<9>(snk_roots_, run_1);
+    snakehead::shadow::root<10>(snk_roots_, run_2);
+    snakehead::shadow::safe_point();
     Gate* g = snakehead::init(snakehead::make<Gate>(), 5);
+    snakehead::shadow::root<11>(snk_roots_, g);
     SNK_CHECK(86);
+    snakehead::shadow::safe_point();
     snakehead::fn<snakehead::Int(snakehead::Int)> check = snakehead::bind_method(g, &Gate::pass_);
+    snakehead::shadow::root<12>(snk_roots_, check);
+    snakehead::shadow::root<11>(snk_roots_, g);
+    snakehead::shadow::safe_point();
     // L88: print(check(4), apply(g.pass_, 5))
     snakehead::Int result_1 = check(snakehead::Int(4));
+    snakehead::shadow::root<13>(snk_roots_, result_1);
     SNK_CHECK(88);
+    snakehead::shadow::safe_point();
     snakehead::Int apply_3 = ::snk::raising_values::apply(snakehead::bind_method(g, &Gate::pass_),
                                                           5);
+    snakehead::shadow::root<14>(snk_roots_, apply_3);
+    snakehead::shadow::root<11>(snk_roots_, g);
     SNK_CHECK(88);
+    snakehead::shadow::safe_point();
     snakehead::print(result_1, apply_3);
+    snakehead::shadow::root<14>(snk_roots_, apply_3);
+    snakehead::shadow::root<13>(snk_roots_, result_1);
+    snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             check(snakehead::Int(6));
             SNK_CHECK(90);
+            snakehead::shadow::safe_point();
         },
         snakehead::except<Stop>([&](Stop* e) {
             snakehead::print("gate:", e->why);
+            snakehead::shadow::safe_point();
         }));
     SNK_PASS
     // L93: print(first_of([1, 5, 9], lambda x: x > 4))
     snakehead::list<snakehead::Int> xs = snakehead::list<snakehead::Int>{1, 5, 9};
     snakehead::fn<bool(snakehead::Int)> test = lambda_closure_3{};
     snakehead::Int first_of_1 = ::snk::raising_values::first_of<snakehead::Int>(xs, test);
+    snakehead::shadow::root<15>(snk_roots_, first_of_1);
     SNK_CHECK(93);
+    snakehead::shadow::safe_point();
     snakehead::print(first_of_1);
+    snakehead::shadow::root<15>(snk_roots_, first_of_1);
+    snakehead::shadow::safe_point();
     // L94: print(first_of(["a", "b"], lambda s: s == "z"))
     snakehead::list<snakehead::str> xs_1 = snakehead::list<snakehead::str>{"a", "b"};
     snakehead::fn<bool(snakehead::str)> test_1 = lambda_closure_4{};
     snakehead::str first_of_2 = ::snk::raising_values::first_of<snakehead::str>(xs_1, test_1);
+    snakehead::shadow::root<16>(snk_roots_, first_of_2);
     SNK_CHECK(94);
+    snakehead::shadow::safe_point();
     snakehead::print(first_of_2);
+    snakehead::shadow::root<16>(snk_roots_, first_of_2);
+    snakehead::shadow::safe_point();
 }
 
 }  // namespace snk::raising_values

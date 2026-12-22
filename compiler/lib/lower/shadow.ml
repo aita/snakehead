@@ -1,17 +1,19 @@
 (* SPDX-License-Identifier: MIT *)
 (* The shadow stack (SPEC.md 10, Snakehead 0.2; runtime/include/snakehead/gc/shadow.hpp): the
    frames of typed slots in which compiled functions keep the references they hold across a
-   call, so that the collector traces them as roots while compiled code runs. Off unless the
-   compiler's environment sets SNAKEHEAD_SHADOW_STACK, until Snakehead 0.2 turns it on:
+   call, so that the collector traces them as roots while compiled code runs. On by default
+   (Snakehead 0.2); the compiler's environment may set SNAKEHEAD_SHADOW_STACK to another mode:
 
-   - "live" (also "ctx", its name while it was measured): a frame in each function that may
+   - "live" (the default; also "ctx", its name while it was measured): a frame in each function that may
      allocate (Semantic.Effects: the function's unsafe site, as @noalloc reads it), with a
      slot for each local that holds a reference and may be used after a call made while it
      holds its value (Live below), and for each object in the function's frame; no frame
      without a slot; the frame pushed at the first statement of the body that needs it;
    - "alloc": as "live", but a slot for every local of a type that is not a number, and the
      frame pushed at the function's start (measured: docs/memory.md);
-   - "all": as "alloc", in every function, allocating or not (measured).
+   - "all": as "alloc", in every function, allocating or not (measured);
+   - "off": no frames and no safe points (Snakehead 0.1's code: a stand-alone program then
+     collects only at its idle points, which it has none of; for measuring and for bisecting).
 
    A slot has the local's C++ type, or snakehead::shadow::Erased where the lowering did not
    spell it (auto). The local is stored into its slot where it is declared or assigned. The
@@ -25,9 +27,9 @@ type mode = Off | Alloc | Live | All
 let mode =
   lazy (match Sys.getenv_opt "SNAKEHEAD_SHADOW_STACK" with
       | Some "alloc" -> Alloc
-      | Some ("live" | "ctx") -> Live
       | Some "all" -> All
-      | _ -> Off)
+      | Some "off" -> Off
+      | _ -> Live)
 
 let enabled () = Lazy.force mode <> Off
 

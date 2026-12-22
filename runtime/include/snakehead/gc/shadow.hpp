@@ -6,8 +6,8 @@
 // writes a local into its slot where the local is declared or assigned (root<k>). Objects do
 // not move, so a slot is only written, never read back by the program.
 //
-// Built by the compiler when its environment sets SNAKEHEAD_SHADOW_STACK
-// (compiler/lib/lower/shadow.ml) until Snakehead 0.2 turns it on.
+// Built by the compiler by default (compiler/lib/lower/shadow.ml; SNAKEHEAD_SHADOW_STACK=off in
+// its environment builds without frames or safe points, as Snakehead 0.1 did).
 #pragma once
 
 // Included at the end of core.hpp, which has included what it uses (<cstdint>, <cstring>,

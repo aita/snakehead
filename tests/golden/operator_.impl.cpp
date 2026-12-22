@@ -42,7 +42,10 @@ snakehead::Int lshift(snakehead::Int a, snakehead::Int b)
     SNK_LIB_FRAME(snakehead::Int);
     // L113: return a << b
     snakehead::Int lshift_1{};
+    SNK_ROOTS(snakehead::ctx(), snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, lshift_1);
     SNK_REQUIRE(snakehead::lshift(a, b, lshift_1), 113);
+    snakehead::shadow::root<0>(snk_roots_, lshift_1);
     return lshift_1;
 }
 
@@ -53,7 +56,10 @@ snakehead::Int rshift(snakehead::Int a, snakehead::Int b)
     SNK_LIB_FRAME(snakehead::Int);
     // L118: return a >> b
     snakehead::Int rshift_1{};
+    SNK_ROOTS(snakehead::ctx(), snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, rshift_1);
     SNK_REQUIRE(snakehead::rshift(a, b, rshift_1), 118);
+    snakehead::shadow::root<0>(snk_roots_, rshift_1);
     return rshift_1;
 }
 

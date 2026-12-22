@@ -1,8 +1,8 @@
 snakehead-sourcemap 1
 file abc.cppm ../../stdlib/abc.py
-31 22 class ABC:
-56 30 def abstractmethod[F](funcobj: F, /) -> F:
-58 49 return funcobj
+35 22 class ABC:
+60 30 def abstractmethod[F](funcobj: F, /) -> F:
+62 49 return funcobj
 file abc.impl.cpp ../../stdlib/abc.py
 file std_abc.cppm std_abc.py
 0 62 main()
@@ -19,31 +19,31 @@ f 21 27 10 area
 f 32 40 13 name
 43 17 def describe(self) -> str:
 49 18 return f"{self.name()} of area {self.area():.2f}"
-f 44 54 17 describe
-72 22 def __init__(self, side: float) -> None:
-77 23 self.side = side
-f 73 78 22 __init__
-81 25 def area(self) -> float:
-86 26 return self.side * self.side
-f 82 87 25 area
-90 28 def name(self) -> str:
-95 29 return "square"
-f 91 96 28 name
-119 36 def area(self) -> float:
-124 37 return 3.14159 * self.r * self.r
-f 120 125 36 area
-128 39 def name(self) -> str:
-133 40 return "circle"
-f 129 134 39 name
-151 45 def label(self) -> str: ...
-f 152 158 45 label
-176 49 def label(self) -> str:
-181 50 return "tag"
-f 177 182 49 label
-198 53 def main() -> None:
-205 54 shapes: list[Shape] = [Square(2.0), Circle(1.0)]
-208 55 for s in shapes:
-211 56 print(s.describe())
-216 57 print(Tag().label())
-219 58 print(isinstance(shapes[0], ABC))
-f 199 220 53 main
+f 44 58 17 describe
+76 22 def __init__(self, side: float) -> None:
+81 23 self.side = side
+f 77 82 22 __init__
+85 25 def area(self) -> float:
+90 26 return self.side * self.side
+f 86 91 25 area
+94 28 def name(self) -> str:
+99 29 return "square"
+f 95 100 28 name
+123 36 def area(self) -> float:
+128 37 return 3.14159 * self.r * self.r
+f 124 129 36 area
+132 39 def name(self) -> str:
+137 40 return "circle"
+f 133 138 39 name
+155 45 def label(self) -> str: ...
+f 156 162 45 label
+180 49 def label(self) -> str:
+185 50 return "tag"
+f 181 186 49 label
+202 53 def main() -> None:
+212 54 shapes: list[Shape] = [Square(2.0), Circle(1.0)]
+220 55 for s in shapes:
+225 56 print(s.describe())
+230 57 print(Tag().label())
+237 58 print(isinstance(shapes[0], ABC))
+f 203 239 53 main

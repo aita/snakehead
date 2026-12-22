@@ -5,63 +5,63 @@ file item_aug_values.impl.cpp item_aug_values.py
 0 59 main()
 24 7 def main() -> None:
 29 8 xs: list[int] = [1, 2, 3]
-30 9 xs[0] = 10
-31 10 xs[-1] += 5
-34 11 for i in range(len(xs)):
-45 12 xs[i] *= 2
-49 11 for i in range(len(xs)):
-52 12 xs[i] *= 2
-56 13 inner = [1, 2]
-57 14 ll: list[list[int]] = [inner, [3]]
-59 15 ll[0] += [9]
-62 16 ll[1] = [7, 8]
-64 17 ll[0] *= 2
-67 18 print(xs, ll, inner)
-68 19 fs: list[float] = [1.0, 2.0]
-69 20 fs[1] /= 4.0
-70 21 d: dict[str, int] = {"a": 1}
-72 22 d["a"] += 41
-73 23 d["b"] = 2
-74 24 runs: dict[str, list[int]] = {"r": inner}
-77 25 runs["r"] += [0]
-80 26 tags: dict[str, set[str]] = {"t": {"x"}}
-82 27 alias = tags["t"]
-84 28 tags["t"] |= {"y"}
-87 29 b = bytearray(b"abc")
-89 30 b[0] = 65
-90 31 b[1] += 1
-91 32 ss: list[str] = ["x"]
-92 33 ss[0] += "y"
-93 34 print(fs, d, inner, sorted(alias), b, ss)
-94 35 try:
-97 36 fs[0] /= 0.0
-l 95 100
-102 38 print("ZeroDivisionError", e)
-l 101 103
-104 35 try:
-105 39 try:
-107 40 xs[5] = 1
-l 106 108
-110 42 print("IndexError", e)
-l 109 111
-112 39 try:
-113 43 try:
-115 44 xs[-9] += 1
-l 114 116
-118 46 print("IndexError", e)
-l 117 119
-120 43 try:
-121 47 try:
-123 48 d["zz"] += 1
-l 122 124
-126 50 print("KeyError", e)
-l 125 127
-128 47 try:
-129 51 try:
-131 52 b[2] += 300
-l 130 132
-134 54 print("ValueError", e)
-l 133 135
-136 51 try:
-137 55 print(xs, d, b)
-f 25 138 7 main
+38 9 xs[0] = 10
+40 10 xs[-1] += 5
+44 11 for i in range(len(xs)):
+71 12 xs[i] *= 2
+77 11 for i in range(len(xs)):
+81 12 xs[i] *= 2
+85 13 inner = [1, 2]
+87 14 ll: list[list[int]] = [inner, [3]]
+90 15 ll[0] += [9]
+94 16 ll[1] = [7, 8]
+97 17 ll[0] *= 2
+101 18 print(xs, ll, inner)
+106 19 fs: list[float] = [1.0, 2.0]
+108 20 fs[1] /= 4.0
+110 21 d: dict[str, int] = {"a": 1}
+113 22 d["a"] += 41
+115 23 d["b"] = 2
+117 24 runs: dict[str, list[int]] = {"r": inner}
+121 25 runs["r"] += [0]
+125 26 tags: dict[str, set[str]] = {"t": {"x"}}
+128 27 alias = tags["t"]
+131 28 tags["t"] |= {"y"}
+135 29 b = bytearray(b"abc")
+139 30 b[0] = 65
+141 31 b[1] += 1
+143 32 ss: list[str] = ["x"]
+145 33 ss[0] += "y"
+147 34 print(fs, d, inner, sorted(alias), b, ss)
+154 35 try:
+157 36 fs[0] /= 0.0
+l 155 162
+164 38 print("ZeroDivisionError", e)
+l 163 166
+167 35 try:
+168 39 try:
+170 40 xs[5] = 1
+l 169 172
+174 42 print("IndexError", e)
+l 173 176
+177 39 try:
+179 43 try:
+181 44 xs[-9] += 1
+l 180 183
+185 46 print("IndexError", e)
+l 184 187
+188 43 try:
+190 47 try:
+192 48 d["zz"] += 1
+l 191 194
+196 50 print("KeyError", e)
+l 195 198
+199 47 try:
+201 51 try:
+203 52 b[2] += 300
+l 202 205
+207 54 print("ValueError", e)
+l 206 209
+210 51 try:
+211 55 print(xs, d, b)
+f 25 216 7 main

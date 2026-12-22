@@ -232,31 +232,39 @@ template <class U> bool doubles<snakehead::Int, U>::snk_h_step(snakehead::Int& o
                                                               "generic_constrained_shapes.py", 48};
     const int snk_h_resume = state;
     state = snakehead::running_state;
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, out);
     switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
         snakehead::print(snakehead::len(snakehead::list<U>{y, y}));
+        snakehead::shadow::safe_point();
         // L50: yield x * 2
-        out = x_1 * 2;
+        snakehead::shadow::root<1>(snk_roots_, out = x_1 * 2);
         state = 1;
         return true;
     case 1:;
         if (snakehead::raised()) {
             snakehead::tb_here(&fn_, 50);
+            snakehead::shadow::safe_point();
             state = -1;
             return snakehead::raised_out(this);
         }
+        snakehead::shadow::safe_point();
         // L51: yield x * 3
-        out = x_1 * 3;
+        snakehead::shadow::root<1>(snk_roots_, out = x_1 * 3);
         state = 2;
         return true;
     case 2:;
         if (snakehead::raised()) {
             snakehead::tb_here(&fn_, 51);
+            snakehead::shadow::safe_point();
             state = -1;
             return snakehead::raised_out(this);
         }
+        snakehead::shadow::safe_point();
     }
     state = -1;
     return false;
@@ -278,6 +286,7 @@ template <class U> SNK_ALWAYS_INLINE bool doubles<snakehead::Int, U>::snk_h_next
 // The next value into `out`, or false when the generator is finished.
 template <class U> bool doubles<snakehead::Int, U>::next(snakehead::Int& out)
 {
+    snakehead::Unrooted unrooted_;
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
@@ -345,31 +354,39 @@ template <class U> bool doubles<double, U>::snk_h_step(double& out)
                                                               "generic_constrained_shapes.py", 48};
     const int snk_h_resume = state;
     state = snakehead::running_state;
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, out);
     switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
         snakehead::print(snakehead::len(snakehead::list<U>{y, y}));
+        snakehead::shadow::safe_point();
         // L50: yield x * 2
-        out = x_2 * 2.0;
+        snakehead::shadow::root<1>(snk_roots_, out = x_2 * 2.0);
         state = 1;
         return true;
     case 1:;
         if (snakehead::raised()) {
             snakehead::tb_here(&fn_, 50);
+            snakehead::shadow::safe_point();
             state = -1;
             return snakehead::raised_out(this);
         }
+        snakehead::shadow::safe_point();
         // L51: yield x * 3
-        out = x_2 * 3.0;
+        snakehead::shadow::root<1>(snk_roots_, out = x_2 * 3.0);
         state = 2;
         return true;
     case 2:;
         if (snakehead::raised()) {
             snakehead::tb_here(&fn_, 51);
+            snakehead::shadow::safe_point();
             state = -1;
             return snakehead::raised_out(this);
         }
+        snakehead::shadow::safe_point();
     }
     state = -1;
     return false;
@@ -391,6 +408,7 @@ template <class U> SNK_ALWAYS_INLINE bool doubles<double, U>::snk_h_next(double&
 // The next value into `out`, or false when the generator is finished.
 template <class U> bool doubles<double, U>::next(double& out)
 {
+    snakehead::Unrooted unrooted_;
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);

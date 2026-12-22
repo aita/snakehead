@@ -26,14 +26,22 @@ void main()
     SNK_ENTER();
     ::snk::launch::snk_h_init();
     SNK_CHECK(7);
+    snakehead::shadow::safe_point();
     ::snk::launch::parts::snk_h_init();
     SNK_CHECK(7);
+    snakehead::shadow::safe_point();
     ::snk::launch::snk_h_init();
     SNK_CHECK(8);
+    snakehead::shadow::safe_point();
     // L9: print(describe(2), launch.STEPS)
     snakehead::str describe_1 = ::snk::launch::parts::describe(2);
+    SNK_ROOTS(depth_.context(), snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, describe_1);
     SNK_CHECK(9);
+    snakehead::shadow::safe_point();
     snakehead::print(describe_1, ::snk::launch::STEPS);
+    snakehead::shadow::root<0>(snk_roots_, describe_1);
+    snakehead::shadow::safe_point();
 }
 
 // launch/__main__.py's top, which the initialisation runs.
@@ -44,7 +52,9 @@ void snk_h_top()
     SNK_ENTER();
     ::snk::launch::snk_h_init();
     SNK_CHECK(1);
+    snakehead::shadow::safe_point();
     snakehead::print("launch.__main__: starts");
+    snakehead::shadow::safe_point();
 }
 
 // The module's initialisation (launch/__main__.py's top): it runs once, at the first import of the module (again after one that raised).

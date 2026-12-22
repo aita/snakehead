@@ -14,16 +14,16 @@ file std_time.impl.cpp std_time.py
 0 25 main()
 23 8 def main() -> None:
 28 9 a = perf_counter()
-29 10 b = time.perf_counter_ns()
-30 11 m = monotonic()
-31 12 n = time.monotonic_ns()
-32 13 sleep(0.02)
-34 14 time.sleep(0)
-37 15 print(perf_counter() - a >= 0.015, time.perf_counter_ns() - b >= 15_000_000)
-41 16 print(monotonic() - m >= 0.015, time.monotonic_ns() >= n, monotonic() >= m)
-45 17 t = time.time()
-46 18 ns = time.time_ns()
-47 19 print(t > 1.7e9, ns > 1_700_000_000 * 1_000_000_000, abs(ns / 1e9 - t) < 60.0)
-49 20 clock = time.perf_counter
-50 21 print(clock() >= a)
-f 24 51 8 main
+30 10 b = time.perf_counter_ns()
+35 11 m = monotonic()
+37 12 n = time.monotonic_ns()
+40 13 sleep(0.02)
+43 14 time.sleep(0)
+47 15 print(perf_counter() - a >= 0.015, time.perf_counter_ns() - b >= 15_000_000)
+54 16 print(monotonic() - m >= 0.015, time.monotonic_ns() >= n, monotonic() >= m)
+62 17 t = time.time()
+64 18 ns = time.time_ns()
+67 19 print(t > 1.7e9, ns > 1_700_000_000 * 1_000_000_000, abs(ns / 1e9 - t) < 60.0)
+71 20 clock = time.perf_counter
+73 21 print(clock() >= a)
+f 24 75 8 main

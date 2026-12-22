@@ -5,24 +5,24 @@ file text.impl.cpp text.py
 0 33 main()
 23 8 def main() -> None:
 28 9 s = "Hello, World 42"
-29 10 print(s.upper(), s.lower(), s.swapcase(), "hello wORLD".capitalize(), "the quick-brown fox".title())
-31 11 print("123".isdigit(), "12a".isdigit(), "".isdigit(), "abc".isalpha(), "ab1".isalnum(), "a b".isalnum())
-34 12 print("ABC1".isupper(), "AbC".isupper(), "123".isupper(), "abc!".islower(), " \t\n".isspace(), "".isspace())
-37 13 print("héllo".isascii(), "hello".isascii(), "　".isspace(), "5".isdecimal(), "7".isnumeric())
-41 14 print("42".zfill(5), "-42".zfill(6), "abc".zfill(2), repr("ab".center(7)), repr("ab".center(6, "*")))
-49 15 print(repr("ab".center(5)), repr("abc".center(6)), repr("x".ljust(4, "-")), repr("x".rjust(3)))
-56 16 print("banana".rfind("an"), "banana".rfind("z"), "banana".index("na"), "banana".rindex("a"))
-63 17 letters: list[str] = []
-64 18 for ch in "añb":
-66 19 letters.append(ch + "!")
-68 20 print(letters, len(letters))
-69 21 n = 1234567
-70 22 x = -3.14159
-71 23 print(f"[{n:>10}] [{n:<10}] [{n:^11}] [{n:,}] [{n:_}] [{n:+}] [{-n: }] [{n:010}] [{-n:010}]")
-80 24 print(f"[{255:x}] [{255:#X}] [{255:o}] [{255:#b}] [{255:_b}] [{65:c}] [{n:e}] [{n:.2%}]")
-88 25 print(f"[{x:.2f}] [{x:10.3f}] [{x:<10.1f}] [{x:+.0f}] [{x:e}] [{x:.3E}] [{x:g}] [{1e20:g}] [{0.000012345:g}]")
-98 26 print(f"[{x}] [{x:12}] [{2.0:.3}] [{1234.5:.3}] [{0.5:%}] [{1234567.891:,.2f}] [{-0.0:.1f}] [{float('inf'):F}]")
-108 27 print(f"[{'ab':>5}] [{'ab':*^7}] [{'abcdef':.3}] [{'ab':<4}|] [{True:>5}] [{False:d}] [{True}]")
-114 28 print(f"[{'x':é^5}] [{12:=+6}] [{3.5:08.2f}] [{-7:#06x}]")
-118 29 print(s[len(sys.argv) + 100])
-f 24 119 8 main
+35 10 print(s.upper(), s.lower(), s.swapcase(), "hello wORLD".capitalize(), "the quick-brown fox".title())
+38 11 print("123".isdigit(), "12a".isdigit(), "".isdigit(), "abc".isalpha(), "ab1".isalnum(), "a b".isalnum())
+42 12 print("ABC1".isupper(), "AbC".isupper(), "123".isupper(), "abc!".islower(), " \t\n".isspace(), "".isspace())
+46 13 print("héllo".isascii(), "hello".isascii(), "　".isspace(), "5".isdecimal(), "7".isnumeric())
+51 14 print("42".zfill(5), "-42".zfill(6), "abc".zfill(2), repr("ab".center(7)), repr("ab".center(6, "*")))
+75 15 print(repr("ab".center(5)), repr("abc".center(6)), repr("x".ljust(4, "-")), repr("x".rjust(3)))
+92 16 print("banana".rfind("an"), "banana".rfind("z"), "banana".index("na"), "banana".rindex("a"))
+112 17 letters: list[str] = []
+114 18 for ch in "añb":
+122 19 letters.append(ch + "!")
+125 20 print(letters, len(letters))
+128 21 n = 1234567
+129 22 x = -3.14159
+130 23 print(f"[{n:>10}] [{n:<10}] [{n:^11}] [{n:,}] [{n:_}] [{n:+}] [{-n: }] [{n:010}] [{-n:010}]")
+140 24 print(f"[{255:x}] [{255:#X}] [{255:o}] [{255:#b}] [{255:_b}] [{65:c}] [{n:e}] [{n:.2%}]")
+149 25 print(f"[{x:.2f}] [{x:10.3f}] [{x:<10.1f}] [{x:+.0f}] [{x:e}] [{x:.3E}] [{x:g}] [{1e20:g}] [{0.000012345:g}]")
+160 26 print(f"[{x}] [{x:12}] [{2.0:.3}] [{1234.5:.3}] [{0.5:%}] [{1234567.891:,.2f}] [{-0.0:.1f}] [{float('inf'):F}]")
+187 27 print(f"[{'ab':>5}] [{'ab':*^7}] [{'abcdef':.3}] [{'ab':<4}|] [{True:>5}] [{False:d}] [{True}]")
+194 28 print(f"[{'x':é^5}] [{12:=+6}] [{3.5:08.2f}] [{-7:#06x}]")
+199 29 print(s[len(sys.argv) + 100])
+f 24 201 8 main
