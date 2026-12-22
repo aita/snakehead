@@ -338,10 +338,13 @@ let host_call (f : func) (x : extern) (args : expr list) (kargs : (C.expr * ik) 
    the host reported. (Not a pointer to the member: clang 18 crashes on one of a class of
    another module.) A method the stub claims @noraise (B5) is wrapped in snakehead::host_noraise:
    the caller does not test for the host's own exception, so one is the fatal error. *)
-let host_method_call (m : meth) (x : extern) recv (args : expr list) (kargs : (C.expr * ik) list) =
-  let target = C.Id (Printf.sprintf "[](const auto& o, auto... a) { return o->%s(a...); }" m.mname) in
+let host_method_call ?(super = false) (m : meth) (x : extern) recv (args : expr list) (kargs : (C.expr * ik) list) =
+  (* super().m(...) of a host method: the host's own, named with its class (no override takes
+     it), a host call as a non-virtual method's is *)
+  let name = match (super, m.mcls.chost) with true, Some q -> q ^ "::" ^ m.mname | _ -> m.mname in
+  let target = C.Id (Printf.sprintf "[](const auto& o, auto... a) { return o->%s(a...); }" name) in
   let target = if m.mnoraise <> None then C.Call (C.Id "snakehead::host_noraise", [ target ]) else target in
-  if m.mvirtual then C.Call (C.Id "snakehead::host_method_virtual", target :: recv :: List.map fst kargs)
+  if m.mvirtual && not super then C.Call (C.Id "snakehead::host_method_virtual", target :: recv :: List.map fst kargs)
   else begin
     let cargs = host_args m.msig.params args kargs in
     let via = if x.allocates then "snakehead::host_call_allocating" else "snakehead::host_call" in
@@ -1581,6 +1584,9 @@ and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik 
            | _ -> (match r.ty with TClass c when c.value -> C.Dot (cr, name) | _ -> C.Arrow (cr, name))
          in
          C.Call (target, List.tl cargs))
+    | Super ({ mhost = Some x; _ } as m) ->
+      let r, cr = Option.get recv in
+      host_method_call ~super:true m x (match r.e with Self -> self_expr fx | _ -> cr) (List.tl args) (List.tl kargs)
     | Super m ->
       (* the base's own method, named with its class: a call no override takes *)
       let r, cr = Option.get recv in

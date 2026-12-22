@@ -24,10 +24,12 @@ class Crate(Shelf):
         return self.room() + self.extra
 
     def score(self) -> float:
-        return float(self.extra) / 2
+        # super() of a host's virtual method: the host's own, not this override again
+        return super().score() + float(self.extra) / 2
 
     def grow(self, by: i64) -> None:
         # the host's std::int64_t is i64 (its stub's), in the override's signature too
+        super().grow(by)
         self.extra += int(by) * 2
 
 

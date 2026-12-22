@@ -4169,7 +4169,8 @@ and super_call fs loc attr args kws =
   match find_method b attr with
   | None -> error loc "the base classes of %s have no method %s (CPython raises AttributeError)" c.cname attr
   | Some m when is_property m -> error loc "super().%s of a property is not supported yet" attr
-  | Some m when m.mhost <> None -> error loc "super().%s() of a host class's method is not supported yet" attr
+  | Some m when m.mhost <> None && Hashtbl.mem Stdmods.abstract (Stdmods.abstract_key m.mcls attr) ->
+    error loc "super().%s() of an abstract host method: it has no implementation to call (CPython raises NotImplementedError or runs the stub's body)" attr
   | Some m when implicit_meth m -> error loc "super().%s() of a method without hints is not supported yet: annotate %s.%s" attr m.mcls.cname attr
   | Some m when m.mast.type_params <> [] -> error loc "super().%s() of a generic method is not supported yet" attr
   | Some m ->
