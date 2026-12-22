@@ -9,8 +9,9 @@ and how the native backend among them earns its place by what it gives besides o
 works with a JIT, and serves other compilers too, GPUs and CPUs that LLVM serves badly among its
 targets, with a C compiler of the project's own. The steps are named by track: L (the IRs), W
 (WebAssembly), N (native), J (JIT), B (the backend as a library), X (what sets it apart:
-readability, extensions, plugins, unusual CPUs), G (GPUs), C (the C compiler), R (the runtime);
-the decisions are D1 to D15, the questions Q1 to Q22, all decided on 2026-12-20 but Q13, which is the kernel design's.
+readability, extensions, plugins, unusual CPUs), G (GPUs), C (the C compiler), P (mini-C++), R
+(the runtime); the decisions are D1 to D16, the questions Q1 to Q23, decided on 2026-12-20 and
+2026-12-22 but Q13, which is the kernel design's, and Q23, open.
 
 Several of these subjects were decided earlier, in other design work; the next section lists what
 this note follows. Where this note and those decisions disagree, the decisions are right.
@@ -133,8 +134,10 @@ LIR that the JIT design left open, and the only one other front ends see. LIR to
 - **D11. MIR has a logical addressing mode from the start.** Typed aggregates and access chains are
   in the core, and a target says whether raw pointer arithmetic is allowed; GPUs ("GPUs") forbid
   it, and adding it after B1 would redesign MIR.
-- **D12. The project's front ends are Snakehead and C; no C++.** C++'s front end is too large for
-  what it would give; C++ code meets these backends through the C ABI.
+- **D12. The project's front ends are Snakehead and C, plus mini-C++; no C++ in general.** C++'s
+  front end is too large for what it would give; C++ code meets these backends through the C ABI.
+  Mini-C++, the closed language of the C++ backend's output, is the one exception (owner,
+  2026-12-22; D16).
 - **D13. The runtime's core is C and Python; generated code stays C++** (owner, 2026-12-20;
   Q16, revising the same day's "the runtime stays C++"). The runtime has three layers:
   - **RC1. A core in C** (C11; no C++ standard library, exceptions or RTTI): the collector with
@@ -175,6 +178,10 @@ LIR that the JIT design left open, and the only one other front ends see. LIR to
   work (the LIR's semantics, the pseudo-assembly, register allocation checked by a validator)
   covering the AOT backends too.
 - **D15. One sample target: AVR** (owner, 2026-12-20; Q9). No other unusual CPU is a sample.
+- **D16. The project compiles mini-C++** (owner, 2026-12-22): the C++ backend's output, made a
+  closed, typed language ("Mini-C++"). In order of purpose: a checking reference for testing (an
+  interpreter first), builds with no outside C++ compiler, the collector as a build option, and
+  translation to C.
 ## MIR
 
 A sketch, to be settled in its own specification (B1).
@@ -735,7 +742,7 @@ the backend API serve other languages (B).
 ### What it covers
 
 - **C17 first**, the parts of C23 that programs use next (`bool`, `nullptr`, `typeof`,
-  `[[attributes]]`, `#embed`); no C++ (D12).
+  `[[attributes]]`, `#embed`); no C++ but mini-C++ (D12, "Mini-C++").
 - **The extensions system headers need:** of GNU C, `__attribute__` (the common ones),
   `__builtin_*` (the common ones), statement expressions, `__typeof__`; of Microsoft C,
   `__declspec`, `__int64`, the SAL annotations ignored. Inline assembly: not in the core; a target
@@ -760,6 +767,124 @@ checking and the diagnostics included). Not measured.
 | **C3** | `snakehead.ffi` and hosts from real headers; the C libraries of a project built by it |
 | **C4** | The checking interpreter and checked builds |
 | **C5** | The small libc; C on the AVR sample; SDL3 |
+
+## Mini-C++ (P)
+
+**Decided (owner, 2026-12-22; D16):** the project compiles mini-C++, the closed, typed language
+the C++ backend's output is written in. It does not take C++ in general (D12).
+
+### What mini-C++ is
+
+The language of the C++ backend's output tree (`compiler/lib/cpp/cpp.ml`), made closed and typed.
+The printed C++ stays byte-identical, and so stays as readable as today. The language has three
+layers:
+
+1. **A core close to Clight** (CompCert's structured C):
+   - Types:
+     - `bool` and `double`;
+     - fixed-width ints, which wrap through unsigned arithmetic;
+     - GC references `T*`;
+     - the runtime's templates (`list<T>`, `dict<K,V>`, `str`, `Int`, `fn<Sig>`) as opaque types.
+   - Statements: structured only (`if`, `while`, C-style `for`, `break`, `continue`, `return`,
+     blocks).
+   - Declarations:
+     - `namespace`;
+     - `struct` whose base is only the runtime's `Object` or `Generator<...>`;
+     - member functions;
+     - constructors with member initialisers.
+2. **Snakehead's constructs as nodes**, each with its own meaning:
+   - the frame (`SNK_FRAME`/`SNK_ENTER`);
+   - the pending-exception test (`SNK_CHECK`);
+   - the safe point;
+   - `Try` and `With` (`snakehead::try_`);
+   - `Raise`;
+   - generator bodies with `Yield` points (the printer writes the `switch` state machine);
+   - closures.
+3. **The runtime's functions as specified externals**: pre- and postconditions only, for example
+   `unchecked(i)` requires `0 <= i < len`.
+
+Left out:
+- templates the runtime does not provide;
+- user overloads;
+- pointer arithmetic;
+- casts beyond a fixed few;
+- `goto`;
+- C++ `throw`;
+- general RAII.
+
+Decided earlier (2026-12-11): the C++ backend's lowering is covered by differential testing and
+fuzzing, not by proof. Typing the output tree is worth doing on its own: names, literals,
+operators and types become typed nodes instead of strings, and generators and closures become
+nodes.
+
+### What compiling it is for, in order
+
+1. **A reference implementation for testing** (first).
+   - Printed `.cpp` is read back into the tree:
+     - the reader recognises layer 2's fixed forms, and reads the generator's `switch` back as
+       a body with `Yield`;
+     - text outside the subset is an error.
+   - The tree runs by mini-C++'s meaning, and every undefined behaviour stops with a report:
+     - an `unchecked` index out of range;
+     - use after free;
+     - a missing `SNK_CHECK`;
+     - an uninitialised read.
+   - It is a fourth implementation beside clang, GCC and MSVC for the same text, with the HIR
+     interpreter and CPython as the oracles.
+   - Print, read back, compare: the round trip takes the printer out of what must be trusted.
+2. **Builds with no outside C++ compiler.**
+   - The tree is lowered to MIR and shares the WebAssembly and native backends.
+   - The runtime's C++ layer (RC3) is not read as headers. Its templates are built-in generic
+     types of the compiler, whose operations are linked to the C core (RC1) and the Python layer
+     (RC2) compiled through MIR.
+   - Hosts written in full C++ still need clang or MSVC. This path serves stand-alone programs
+     and hosts that meet Snakehead through the C ABI.
+3. **Other collectors.**
+   - With an outside C++ compiler, the shadow stack is the only way the collector finds
+     references (no LLVM).
+   - Through this compiler every reference's place is known, so the collector becomes a build
+     option:
+     - **Roots:** the shadow stack, or exact stack maps on MIR's native path, where the compiler
+       lays out the frame.
+     - **Barriers:** incremental, generational (card marking) or concurrent marking, inserted to
+       suit the collector.
+     - **Moving:** every reference exact, so a fully moving collector instead of the mostly
+       moving one of the boards.
+   - The C++ backend through clang keeps the shadow stack and today's collector.
+4. **Translation to C.**
+   - Readable, structured C straight from the tree:
+     - templates monomorphised;
+     - single inheritance and virtual calls as written-out vtables;
+     - `try_`'s `[&]` lambdas and closures as an environment struct and a function;
+     - generators keep their `switch`.
+   - What it reaches:
+     - targets with only a C compiler (SDCC for 8051 and STM8);
+     - work that requires a certified C compiler.
+   - The core is close to Clight, so the C can be Clight. Should Rocq work on mini-C++ ever be
+     taken up, mini-C++ to Clight could be validated and CompCert used past it. Not planned.
+   - This agrees with "no C backend as the main one": it is one more output, not the main path.
+
+### The reference runs as an interpreter
+
+**Decided (owner, 2026-12-22):** the reference of 1 is an interpreter of the tree first.
+- It is the quickest to build, and undefined behaviour is easiest to check there. It plays the
+  part Cerberus plays for C and CompCert's Clight interpreter for Clight.
+- Lowering to MIR (2) is checked against it when it is built.
+- A checked output (checks compiled into the code, for fuzzing large programs) is added once 2
+  exists.
+
+### Steps
+
+| Step | What |
+|---|---|
+| **P0** | Type the output tree; printed C++ unchanged (byte-identical) |
+| **P1** | The reader of printed mini-C++ and the checking interpreter; the round trip and the differential tests in CI |
+| **P2** | Mini-C++ to MIR, checked against P1; builds with no outside C++ compiler |
+| **P3** | The collector as a build option: stack maps, barriers, the fully moving collector |
+| **P4** | Translation to C |
+| **P5** | A checked output, after P2 |
+
+Placement among "The order of the work": Q23.
 
 ## The order of the work
 
@@ -890,3 +1015,5 @@ when a program asks.
   sample would prove little more for its cost (an emulator and its tests). Revisit after the AVR
   sample and the backend API 1.0 (X5), with RL78 first, if an outside plugin's author needs an
   example of register banks or segments.
+- **Q23.** Where mini-C++'s steps (P0 to P5) fall in "The order of the work", and whether P1 is
+  written in OCaml beside today's compiler or in Snakehead after self-hosting. Open.
