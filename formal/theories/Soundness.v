@@ -437,10 +437,10 @@ Qed.
 (** ** Narrowing *)
 
 Lemma narrow_ok_nil st : narrow_ok [] st.
-Proof. intros x []. Qed.
+Proof. intros f []. Qed.
 
 Lemma narrow_ok_app a b st : narrow_ok a st -> narrow_ok b st -> narrow_ok (a ++ b) st.
-Proof. intros Ha Hb x Hx. apply in_app_or in Hx as [Hx | Hx]; auto. Qed.
+Proof. intros Ha Hb x Hx. apply in_app_or in Hx as [Hx | Hx]; [apply Ha | apply Hb]; exact Hx. Qed.
 
 Lemma narrow_ok_incl a b st : incl a b -> narrow_ok b st -> narrow_ok a st.
 Proof. intros Hi Hb x Hx. apply Hb, Hi, Hx. Qed.
@@ -448,18 +448,21 @@ Proof. intros Hi Hb x Hx. apply Hb, Hi, Hx. Qed.
 Lemma narrow_ok_assign tg n st x v t :
   narrow_ok n st -> has_type tg v t -> narrow_ok (assign_narrow x t n) (update st x v).
 Proof.
-  unfold assign_narrow. intros Hn Hv y Hy. rewrite sget_update. apply in_app_or in Hy as [Hy | Hy].
-  - destruct t; simpl in Hy; try contradiction.
-    destruct Hy as [<- | []]. rewrite Nat.eqb_refl. inversion Hv. eauto.
-  - apply in_remove in Hy as [Hy Hne]. apply Nat.eqb_neq in Hne. rewrite Hne. auto.
+  unfold assign_narrow. intros Hn Hv f Hf. apply in_app_or in Hf as [Hf | Hf].
+  - destruct t; simpl in Hf; try contradiction.
+    destruct Hf as [<- | []]. simpl. rewrite sget_update, Nat.eqb_refl. inversion Hv; subst.
+    eexists. split; [reflexivity | discriminate].
+  - unfold forget in Hf. apply filter_In in Hf as [Hf Hne]. apply negb_true_iff, Nat.eqb_neq in Hne.
+    pose proof (Hn f Hf) as H. destruct f; simpl in *; rewrite sget_update;
+      apply Nat.eqb_neq in Hne; rewrite Hne; exact H.
 Qed.
 
 Lemma narrow_ok_update_notin n st x v :
-  ~ In x n -> narrow_ok n st -> narrow_ok n (update st x v).
+  Forall (fun f => fact_local f <> x) n -> narrow_ok n st -> narrow_ok n (update st x v).
 Proof.
-  intros Hx Hn y Hy. rewrite sget_update. destruct (Nat.eqb y x) eqn:E.
-  - apply Nat.eqb_eq in E. subst. contradiction.
-  - auto.
+  intros Hx Hn f Hf. pose proof (Hn f Hf) as H.
+  pose proof (proj1 (Forall_forall _ _) Hx f Hf) as Hne.
+  destruct f; simpl in *; rewrite sget_update; apply Nat.eqb_neq in Hne; rewrite Hne; exact H.
 Qed.
 
 Lemma bind_ok {A B : Type} (o : outcome A) (k : A -> outcome B) r :
@@ -492,7 +495,7 @@ Proof.
     destruct fuel as [| fuel']; [discriminate |]. simpl in Ea.
     destruct (st x) as [v |] eqn:Sx; [| discriminate]. inversion Ea. subst.
     destruct va; try discriminate; destruct is_, b; simpl in E |- *; inversion E; subst;
-      try apply narrow_ok_nil; intros y [<- | []]; eauto.
+      try apply narrow_ok_nil; intros f [<- | []]; simpl; eexists; split; try eassumption; discriminate.
 Qed.
 
 
@@ -556,7 +559,7 @@ Hypothesis Hopq : forall t rs bs vs h0 h,
 
 (** How a statement may end, given its judgement. *)
 Definition result_ok (tg : list otag) (locals : list ty) (ret : ty) (lp : loop_ctx)
-  (n' : list nat) (abrupt : bool) (r : result) : Prop :=
+  (n' : list fact) (abrupt : bool) (r : result) : Prop :=
   match r with
   | RNormal st h =>
     heap_ok cl h /\ extends tg (tags h) /\ store_ok (tags h) locals st /\
@@ -684,9 +687,9 @@ Proof.
     + simpl. destruct (st x) as [v |] eqn:E; simpl; [| raise_here].
       destruct (Hst x v E) as (t' & Ht' & Hv). rewrite H in Ht'. inversion Ht'. subst.
       eauto with ext.
-    + simpl. destruct (Hn x H1) as (l & E). rewrite E. simpl.
+    + simpl. destruct (Hn _ H1) as (v & E & Hk). rewrite E. simpl.
       destruct (Hst x _ E) as (t' & Ht' & Hv). rewrite H in Ht'. inversion Ht'. subst.
-      inversion Hv. subst. eauto with ext.
+      inversion Hv; subst; [simpl in Hk; congruence |]. eauto with ext.
     + simpl. step IHe. step IHe. eauto with ext.
       match goal with Ha : has_type _ ?va TInt, Hb : has_type _ ?vb TInt |- _ =>
         inversion Ha; inversion Hb; subst end.
@@ -842,7 +845,7 @@ Proof.
       * simpl. intuition eauto with ext.
     + (* for range *)
       match goal with
-      | Hx : nth_error locals x = Some TInt, Hni : ~ In x inv,
+      | Hx : nth_error locals x = Some TInt, Hni : Forall (fun f => fact_local f <> x) inv,
         Hbody : wt_stmts _ _ _ _ _ inv body nb ab, Hd : ab = true \/ _ |- _ =>
           rename Hx into Hxt, Hni into Hxi, Hbody into Hbd, Hd into Hdi
       end.
@@ -885,7 +888,7 @@ Proof.
     + (* a list loop *)
       match goal with
       | Hx : nth_error locals x = Some ?t, Ht : nth_error locals tmp = Some (TList ?t),
-        Hk : nth_error locals k = Some TInt, Hxi : ~ In x inv, Hki : ~ In k inv,
+        Hk : nth_error locals k = Some TInt, Hxi : Forall (fun f => fact_local f <> x) inv, Hki : Forall (fun f => fact_local f <> k) inv,
         Hbody : wt_stmts _ _ _ _ _ inv body nb ab, Hd : ab = true \/ _ |- _ =>
           rename Hx into Hxt, Ht into Htt, Hk into Hkt, Hxi into Hxn, Hki into Hkn,
             Hbody into Hbd, Hd into Hdi

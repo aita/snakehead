@@ -237,7 +237,7 @@ Definition constrain_elem (G : list pty) (x : nat) (t : pty) : list pty :=
     end
   else G.
 
-Fixpoint iexpr (G : list pty) (n : list nat) (e : expr) : option pty :=
+Fixpoint iexpr (G : list pty) (n : list fact) (e : expr) : option pty :=
   let fix elems (es : list expr) : option pty :=
       match es with
       | [] => Some PAny
@@ -254,7 +254,7 @@ Fixpoint iexpr (G : list pty) (n : list nat) (e : expr) : option pty :=
   | Str _ | Concat _ _ | Format _ => Some PStr
   | Local x =>
     match nth_error G x with
-    | Some (POpt c) => if mem x n then Some (PClass c) else Some (POpt c)
+    | Some (POpt c) => if fmem (FIsNot x KNone) n then Some (PClass c) else Some (POpt c)
     | p => p
     end
   | IfExp c a b =>
@@ -285,16 +285,16 @@ Fixpoint iexpr (G : list pty) (n : list nat) (e : expr) : option pty :=
   | Global _ | X _ _ => None
   end.
 
-Definition passign_narrow (x : nat) (t : pty) (n : list nat) : list nat :=
-  (match t with PClass _ => [x] | _ => [] end) ++ remove Nat.eq_dec x n.
+Definition passign_narrow (x : nat) (t : pty) (n : list fact) : list fact :=
+  (match t with PClass _ => [FIsNot x KNone] | _ => [] end) ++ forget x n.
 
 Definition pelem (G : list pty) (x : nat) : pty :=
   match nth_error G x with Some (PList a) => a | _ => PAny end.
 
 (** One pass over a statement: the locals' knowledge grown, and the narrowing and abruptness
     after it (as the checker's, for [y = x] after [x is not None]). *)
-Fixpoint istmt (G : list pty) (n : list nat) (s : stmt) : list pty * (list nat * bool) :=
-  let fix go (G : list pty) (n : list nat) (l : list stmt) : list pty * (list nat * bool) :=
+Fixpoint istmt (G : list pty) (n : list fact) (s : stmt) : list pty * (list fact * bool) :=
+  let fix go (G : list pty) (n : list fact) (l : list stmt) : list pty * (list fact * bool) :=
       match l with
       | [] => (G, (n, false))
       | x :: l' =>
@@ -303,7 +303,7 @@ Fixpoint istmt (G : list pty) (n : list nat) (s : stmt) : list pty * (list nat *
         (G2, (n2, a1 || a2))
       end in
   let fix goh (G : list pty) (l : list (list exc * list stmt))
-      : list pty * list (list nat * bool) :=
+      : list pty * list (list fact * bool) :=
       match l with
       | [] => (G, [])
       | (_, b) :: l' =>
@@ -315,7 +315,7 @@ Fixpoint istmt (G : list pty) (n : list nat) (s : stmt) : list pty * (list nat *
   | Assign x e =>
     match iexpr G n e with
     | Some t => (constrain G x t, (passign_narrow x t n, false))
-    | None => (G, (remove Nat.eq_dec x n, false))
+    | None => (G, (forget x n, false))
     end
   | ExprStmt (Append (Local x) e) =>
     match iexpr G n e with
@@ -354,7 +354,7 @@ Fixpoint istmt (G : list pty) (n : list nat) (s : stmt) : list pty * (list nat *
   | _ => (G, (n, false))
   end.
 
-Fixpoint istmts (G : list pty) (n : list nat) (l : list stmt) : list pty * (list nat * bool) :=
+Fixpoint istmts (G : list pty) (n : list fact) (l : list stmt) : list pty * (list fact * bool) :=
   match l with
   | [] => (G, (n, false))
   | x :: l' =>

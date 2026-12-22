@@ -243,20 +243,37 @@ Proof.
   apply Nat.eqb_eq in E. subst. exact Hy.
 Qed.
 
-Definition incl_b (a b : list nat) : bool := forallb (fun x => mem x b) a.
+(** The same for sets of locals. *)
+Definition inter_nat (a b : list nat) : list nat := filter (fun x => mem x b) a.
+
+Lemma inter_nat_incl_l a b : incl (inter_nat a b) a.
+Proof. intros x Hx. unfold inter_nat in Hx. apply filter_In in Hx. tauto. Qed.
+
+Lemma inter_nat_incl_r a b : incl (inter_nat a b) b.
+Proof. intros x Hx. unfold inter_nat in Hx. apply filter_In in Hx as [_ H]. apply mem_In. exact H. Qed.
+
+Definition fmem (f : fact) (l : list fact) : bool := existsb (fact_eqb f) l.
+
+Lemma fmem_In f l : fmem f l = true -> In f l.
+Proof.
+  unfold fmem. intro H. apply existsb_exists in H as (g & Hg & E).
+  apply fact_eqb_eq in E. subst. exact Hg.
+Qed.
+
+Definition incl_b (a b : list fact) : bool := forallb (fun f => fmem f b) a.
 
 Lemma incl_b_sound a b : incl_b a b = true -> incl a b.
 Proof.
-  unfold incl_b. intros H x Hx. rewrite forallb_forall in H. apply mem_In. auto.
+  unfold incl_b. intros H x Hx. rewrite forallb_forall in H. apply fmem_In. auto.
 Qed.
 
-Definition inter (a b : list nat) : list nat := filter (fun x => mem x b) a.
+Definition inter (a b : list fact) : list fact := filter (fun f => fmem f b) a.
 
 Lemma inter_incl_l a b : incl (inter a b) a.
 Proof. intros x Hx. unfold inter in Hx. apply filter_In in Hx. tauto. Qed.
 
 Lemma inter_incl_r a b : incl (inter a b) b.
-Proof. intros x Hx. unfold inter in Hx. apply filter_In in Hx as [_ H]. apply mem_In. exact H. Qed.
+Proof. intros x Hx. unfold inter in Hx. apply filter_In in Hx as [_ H]. apply fmem_In. exact H. Qed.
 
 (** The locals a statement list assigns. *)
 Fixpoint assigned_stmt (s : stmt) : list nat :=
@@ -283,30 +300,33 @@ Fixpoint assigned (l : list stmt) : list nat :=
   end.
 
 (** A loop's invariant narrowing: what held before it, less the locals its body assigns. *)
-Definition loop_inv (n : list nat) (body : list stmt) : list nat :=
-  filter (fun x => negb (mem x (assigned body))) n.
+Definition loop_inv (n : list fact) (body : list stmt) : list fact :=
+  filter (fun f => negb (mem (fact_local f) (assigned body))) n.
 
 Lemma loop_inv_incl n body : incl (loop_inv n body) n.
 Proof. intros x Hx. unfold loop_inv in Hx. apply filter_In in Hx. tauto. Qed.
 
 (** A [for] loop's: also less its variable. *)
-Definition range_inv (n : list nat) (x : nat) (body : list stmt) : list nat :=
-  filter (fun y => negb (Nat.eqb y x)) (loop_inv n body).
+Definition range_inv (n : list fact) (x : nat) (body : list stmt) : list fact :=
+  forget x (loop_inv n body).
 
 Lemma range_inv_incl n x body : incl (range_inv n x body) n.
 Proof.
-  intros y Hy. unfold range_inv in Hy. apply filter_In in Hy as [Hy _].
+  intros y Hy. unfold range_inv, forget in Hy. apply filter_In in Hy as [Hy _].
   apply loop_inv_incl in Hy. exact Hy.
 Qed.
 
-Lemma range_inv_notin n x body : ~ In x (range_inv n x body).
+Lemma forget_notin x n : Forall (fun f => fact_local f <> x) (forget x n).
 Proof.
-  intro Hx. unfold range_inv in Hx. apply filter_In in Hx as [_ Hx].
-  rewrite Nat.eqb_refl in Hx. discriminate.
+  apply Forall_forall. intros f Hf E. unfold forget in Hf. apply filter_In in Hf as [_ Hf].
+  rewrite E, Nat.eqb_refl in Hf. discriminate.
 Qed.
 
+Lemma range_inv_notin n x body : Forall (fun f => fact_local f <> x) (range_inv n x body).
+Proof. apply forget_notin. Qed.
+
 (** A list loop's: also less its position local. *)
-Definition list_inv (n : list nat) (x k : nat) (body : list stmt) : list nat :=
+Definition list_inv (n : list fact) (x k : nat) (body : list stmt) : list fact :=
   range_inv (range_inv n x body) k body.
 
 Lemma list_inv_incl n x k body : incl (list_inv n x k body) n.
@@ -314,10 +334,13 @@ Proof.
   intros y Hy. unfold list_inv in Hy. apply range_inv_incl in Hy. apply range_inv_incl in Hy. exact Hy.
 Qed.
 
-Lemma list_inv_notin_x n x k body : ~ In x (list_inv n x k body).
-Proof. intro Hx. unfold list_inv in Hx. apply range_inv_incl in Hx. exact (range_inv_notin _ _ _ Hx). Qed.
+Lemma list_inv_notin_x n x k body : Forall (fun f => fact_local f <> x) (list_inv n x k body).
+Proof.
+  apply Forall_forall. intros f Hf. unfold list_inv in Hf. apply range_inv_incl in Hf.
+  exact (proj1 (Forall_forall _ _) (range_inv_notin n x body) f Hf).
+Qed.
 
-Lemma list_inv_notin_k n x k body : ~ In k (list_inv n x k body).
+Lemma list_inv_notin_k n x k body : Forall (fun f => fact_local f <> k) (list_inv n x k body).
 Proof. unfold list_inv. apply range_inv_notin. Qed.
 
 Definition printable_b (t : ty) : bool :=
@@ -334,7 +357,7 @@ Variable locals : list ty.
 
 (** [check_expr n e]: the type of [e] where the locals in [n] are not None, the least the rules
     give it. *)
-Fixpoint check_expr (n : list nat) (e : expr) : option ty :=
+Fixpoint check_expr (n : list fact) (e : expr) : option ty :=
   let fix args_ok (es : list expr) (ts : list ty) : bool :=
       match es, ts with
       | [], [] => true
@@ -360,7 +383,7 @@ Fixpoint check_expr (n : list nat) (e : expr) : option ty :=
   | None_ => Some TNone
   | Local x =>
     match nth_error locals x with
-    | Some (TOptional c) => if mem x n then Some (TClass c) else Some (TOptional c)
+    | Some (TOptional c) => if fmem (FIsNot x KNone) n then Some (TClass c) else Some (TOptional c)
     | t => t
     end
   | Arith _ a b =>
@@ -458,7 +481,7 @@ Fixpoint check_expr (n : list nat) (e : expr) : option ty :=
   | X _ _ => None
   end.
 
-Definition check_types (n : list nat) : list expr -> option (list ty) :=
+Definition check_types (n : list fact) : list expr -> option (list ty) :=
   fix types (es : list expr) : option (list ty) :=
     match es with
     | [] => Some []
@@ -468,7 +491,7 @@ Definition check_types (n : list nat) : list expr -> option (list ty) :=
 Lemma check_expr_tuple n args : check_expr n (X XTuple args) = option_map TTuple (check_types n args).
 Proof. reflexivity. Qed.
 
-Definition check_parts (n : list nat) : list expr -> bool :=
+Definition check_parts (n : list fact) : list expr -> bool :=
   fix parts_ok (es : list expr) : bool :=
     match es with
     | [] => true
@@ -483,7 +506,7 @@ Lemma check_expr_format n parts :
   check_expr n (Format parts) = if check_parts n parts then Some TStr else None.
 Proof. reflexivity. Qed.
 
-Definition check_args (n : list nat) : list expr -> list ty -> bool :=
+Definition check_args (n : list fact) : list expr -> list ty -> bool :=
   fix args_ok (es : list expr) (ts : list ty) : bool :=
     match es, ts with
     | [], [] => true
@@ -519,7 +542,7 @@ Proof.
 Qed.
 
 (** [e] checks against [t]: its type is a subtype of [t]. *)
-Definition check_against (n : list nat) (e : expr) (t : ty) : bool :=
+Definition check_against (n : list fact) (e : expr) (t : ty) : bool :=
   match check_expr n e with Some t' => subb t' t | None => false end.
 
 Lemma args_sound_of n args :
@@ -564,8 +587,8 @@ Proof.
   - inversion Hc. constructor.
   - simpl in Hc. destruct (nth_error locals x) as [[] |] eqn:Hx; try discriminate;
       try (inversion Hc; subst; constructor; exact Hx).
-    destruct (mem x n) eqn:Hm; inversion Hc; subst.
-    + apply WT_LocalNarrowed; [exact Hx | apply mem_In; exact Hm].
+    destruct (fmem (FIsNot x KNone) n) eqn:Hm; inversion Hc; subst.
+    + apply WT_LocalNarrowed; [exact Hx | apply fmem_In; exact Hm].
     + constructor. exact Hx.
   - simpl in Hc.
     destruct (check_expr n e1) as [[] |] eqn:H1; try discriminate;
@@ -670,7 +693,7 @@ Proof.
   intro Hs. eapply WT_Sub; [apply check_expr_sound; exact H | apply subb_sound; exact Hs].
 Qed.
 
-Definition check_class (n : list nat) (e : expr) (c : nat) : bool :=
+Definition check_class (n : list fact) (e : expr) (c : nat) : bool :=
   match check_expr n e with Some (TClass d) => Nat.eqb d c | _ => false end.
 
 Lemma check_class_sound n e c : check_class n e c = true -> wt_expr cl sg locals n e (TClass c).
@@ -680,7 +703,7 @@ Proof.
 Qed.
 
 (** The narrowing after an [if]: a branch that never completes normally does not count. *)
-Definition join_narrow (n1 : list nat) (a1 : bool) (n2 : list nat) (a2 : bool) : list nat :=
+Definition join_narrow (n1 : list fact) (a1 : bool) (n2 : list fact) (a2 : bool) : list fact :=
   if a1 then n2 else if a2 then n1 else inter n1 n2.
 
 Lemma join_narrow_l n1 a1 n2 a2 : a1 = true \/ incl (join_narrow n1 a1 n2 a2) n1.
@@ -697,14 +720,14 @@ Qed.
 
 (** The narrowing after a [try] body and its handlers: what holds at every normal end. The
     checker checks the inclusions it needs again, so this needs no proof. *)
-Definition join_all (rs : list (list nat * bool)) : list nat :=
+Definition join_all (rs : list (list fact * bool)) : list fact :=
   match filter (fun r => negb (snd r)) rs with
   | [] => []
   | (n1, _) :: rest => fold_left (fun acc r => inter acc (fst r)) rest n1
   end.
 
 (** The [finally] entered by a [break] or a [continue] keeps what the loop requires. *)
-Definition fin_loop_ok (lp : loop_ctx) (rb rc : option (list nat * bool)) : bool :=
+Definition fin_loop_ok (lp : loop_ctx) (rb rc : option (list fact * bool)) : bool :=
   match lp, rb, rc with
   | None, _, _ => true
   | Some (lc, lb), Some (nfb, afb), Some (nfc, afc) =>
@@ -712,13 +735,13 @@ Definition fin_loop_ok (lp : loop_ctx) (rb rc : option (list nat * bool)) : bool
   | Some _, _, _ => false
   end.
 
-Definition loop_lb (lp : loop_ctx) : list nat := match lp with Some (_, lb) => lb | None => [] end.
-Definition loop_lc (lp : loop_ctx) : list nat := match lp with Some (lc, _) => lc | None => [] end.
+Definition loop_lb (lp : loop_ctx) : list fact := match lp with Some (_, lb) => lb | None => [] end.
+Definition loop_lc (lp : loop_ctx) : list fact := match lp with Some (lc, _) => lc | None => [] end.
 
-Definition handlers_ok (nj : list nat) (rs : list (list nat * bool)) : bool :=
+Definition handlers_ok (nj : list fact) (rs : list (list fact * bool)) : bool :=
   forallb (fun r => snd r || incl_b nj (fst r)) rs.
 
-Definition print_ok (n : list nat) (args : list expr) : bool :=
+Definition print_ok (n : list fact) (args : list expr) : bool :=
   forallb (fun a => match check_expr n a with Some t => printable_b t | None => false end) args.
 
 Lemma print_ok_sound n args :
@@ -738,8 +761,8 @@ Section Stmt.
 Variable ret : ty.
 
 (** [check_stmt lp n s]: [Some (n', abrupt)] when [s] is well typed. *)
-Fixpoint check_stmt (lp : loop_ctx) (n : list nat) (s : stmt) : option (list nat * bool) :=
-  let fix go (lp : loop_ctx) (n : list nat) (l : list stmt) : option (list nat * bool) :=
+Fixpoint check_stmt (lp : loop_ctx) (n : list fact) (s : stmt) : option (list fact * bool) :=
+  let fix go (lp : loop_ctx) (n : list fact) (l : list stmt) : option (list fact * bool) :=
       match l with
       | [] => Some (n, false)
       | x :: l' =>
@@ -753,7 +776,7 @@ Fixpoint check_stmt (lp : loop_ctx) (n : list nat) (s : stmt) : option (list nat
         end
       end in
   let fix goh (lp : loop_ctx) (l : list (list exc * list stmt))
-      : option (list (list nat * bool)) :=
+      : option (list (list fact * bool)) :=
       match l with
       | [] => Some []
       | (_, b) :: l' =>
@@ -859,7 +882,7 @@ Fixpoint check_stmt (lp : loop_ctx) (n : list nat) (s : stmt) : option (list nat
   | Pass => Some (n, false)
   end.
 
-Fixpoint check_stmts (lp : loop_ctx) (n : list nat) (l : list stmt) : option (list nat * bool) :=
+Fixpoint check_stmts (lp : loop_ctx) (n : list fact) (l : list stmt) : option (list fact * bool) :=
   match l with
   | [] => Some (n, false)
   | x :: l' =>
@@ -874,7 +897,7 @@ Fixpoint check_stmts (lp : loop_ctx) (n : list nat) (l : list stmt) : option (li
   end.
 
 Fixpoint check_handlers (lp : loop_ctx) (l : list (list exc * list stmt))
-  : option (list (list nat * bool)) :=
+  : option (list (list fact * bool)) :=
   match l with
   | [] => Some []
   | (_, b) :: l' =>

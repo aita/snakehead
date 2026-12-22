@@ -101,9 +101,52 @@ Definition field_ty (cl : list cls) (c i : nat) : option ty :=
     as mypy does: inside [if x is not None:], after [x is not None and], after
     [if x is None: return], and so on. A narrowing set lists the locals known not to be None;
     [narrow b e] is what the condition [e] having the value [b] shows. *)
-Fixpoint narrow (b : bool) (e : expr) : list nat :=
+(** A value's kind: what a run-time test of it (`is None`, [isinstance]) can tell apart. *)
+Inductive kind : Type := KInt | KBool | KNone | KStr | KFloat | KTuple | KRef | KOther.
+
+Definition vkind (v : value) : kind :=
+  match v with
+  | VInt _ => KInt | VBool _ => KBool | VNone => KNone | VStr _ => KStr | VFloat _ => KFloat
+  | VTuple _ => KTuple | VRef _ => KRef | VFun _ _ | VBytes _ => KOther
+  end.
+
+Definition kind_eqb (a b : kind) : bool :=
+  match a, b with
+  | KInt, KInt | KBool, KBool | KNone, KNone | KStr, KStr | KFloat, KFloat | KTuple, KTuple
+  | KRef, KRef | KOther, KOther => true
+  | _, _ => false
+  end.
+
+Lemma kind_eqb_eq a b : kind_eqb a b = true <-> a = b.
+Proof. destruct a, b; simpl; split; congruence. Qed.
+
+(** A narrowing fact: local [x] holds a value of kind [k] ([FIs]), or of another kind ([FIsNot]). *)
+Inductive fact : Type :=
+| FIs (x : nat) (k : kind)
+| FIsNot (x : nat) (k : kind).
+
+Definition fact_local (f : fact) : nat := match f with FIs x _ | FIsNot x _ => x end.
+
+Definition fact_eqb (a b : fact) : bool :=
+  match a, b with
+  | FIs x k, FIs y j | FIsNot x k, FIsNot y j => Nat.eqb x y && kind_eqb k j
+  | _, _ => false
+  end.
+
+Lemma fact_eqb_eq a b : fact_eqb a b = true <-> a = b.
+Proof.
+  destruct a, b; simpl; split; intro H; try discriminate;
+    try (apply andb_true_iff in H as [H1 H2]; apply Nat.eqb_eq in H1; apply kind_eqb_eq in H2; subst; reflexivity);
+    try (injection H as <- <-; apply andb_true_iff; split; [apply Nat.eqb_refl | apply kind_eqb_eq; reflexivity]).
+Qed.
+
+(** The facts not about [x]. *)
+Definition forget (x : nat) (n : list fact) : list fact :=
+  filter (fun f => negb (Nat.eqb (fact_local f) x)) n.
+
+Fixpoint narrow (b : bool) (e : expr) : list fact :=
   match e with
-  | IsNone (Local x) is_ => if Bool.eqb b is_ then [] else [x]
+  | IsNone (Local x) is_ => if Bool.eqb b is_ then [] else [FIsNot x KNone]
   | Not a => narrow (negb b) a
   | And a c => if b then narrow true a ++ narrow true c else []
   | Or a c => if b then [] else narrow false a ++ narrow false c
@@ -114,8 +157,8 @@ Definition is_class (t : ty) : bool :=
   match t with TClass _ => true | _ => false end.
 
 (** The narrowing after [x = e], [e] of type [t]: [x] is not None when [t] is a class. *)
-Definition assign_narrow (x : nat) (t : ty) (n : list nat) : list nat :=
-  (if is_class t then [x] else []) ++ remove Nat.eq_dec x n.
+Definition assign_narrow (x : nat) (t : ty) (n : list fact) : list fact :=
+  (if is_class t then [FIsNot x KNone] else []) ++ forget x n.
 
 (** What [print] and an f-string take here: [int], [bool], [None] and [str] values. *)
 Definition printable (t : ty) : Prop := t = TInt \/ t = TBool \/ t = TNone \/ t = TStr.
@@ -127,7 +170,7 @@ Variable sg : list sig.
 Variable locals : list ty.
 
 (** [wt_expr n e t]: [e] has type [t] where the locals in [n] are known not to be None. *)
-Inductive wt_expr (n : list nat) : expr -> ty -> Prop :=
+Inductive wt_expr (n : list fact) : expr -> ty -> Prop :=
 | WT_Sub e t t' :
     wt_expr n e t -> sub t t' ->
     wt_expr n e t'
@@ -139,7 +182,7 @@ Inductive wt_expr (n : list nat) : expr -> ty -> Prop :=
     wt_expr n (Local x) t
 | WT_LocalNarrowed x c :
     nth_error locals x = Some (TOptional c) ->
-    In x n ->
+    In (FIsNot x KNone) n ->
     wt_expr n (Local x) (TClass c)
 | WT_Arith op a b :
     wt_expr n a TInt -> wt_expr n b TInt ->
@@ -218,12 +261,12 @@ Inductive wt_expr (n : list nat) : expr -> ty -> Prop :=
     wt_expr n (X (XOpaque t ts rs bs) args) t.
 
 (** The enclosing loop, if any: what a [continue] and a [break] must leave narrowed. *)
-Definition loop_ctx : Type := option (list nat * list nat).
+Definition loop_ctx : Type := option (list fact * list fact).
 
 (** [wt_stmt ret lp n s n' abrupt]: [s] is well typed in a function returning [ret], in the
     loop [lp], starting with the narrowing [n]; it completes normally with the narrowing [n'],
     unless [abrupt]: then it never completes normally. *)
-Inductive wt_stmt (ret : ty) : loop_ctx -> list nat -> stmt -> list nat -> bool -> Prop :=
+Inductive wt_stmt (ret : ty) : loop_ctx -> list fact -> stmt -> list fact -> bool -> Prop :=
 | WT_Assign lp n x e t tx :
     nth_error locals x = Some tx ->
     wt_expr n e t ->
@@ -253,7 +296,7 @@ Inductive wt_stmt (ret : ty) : loop_ctx -> list nat -> stmt -> list nat -> bool 
 | WT_ForRange lp n inv x a b step body nb ab :
     nth_error locals x = Some TInt ->
     wt_expr n a TInt -> wt_expr n b TInt ->
-    incl inv n -> ~ In x inv ->
+    incl inv n -> Forall (fun f => fact_local f <> x) inv ->
     wt_stmts ret (Some (inv, inv)) inv body nb ab ->
     (ab = true \/ incl inv nb) ->
     wt_stmt ret lp n (ForRange x a b step body) inv false
@@ -264,7 +307,7 @@ Inductive wt_stmt (ret : ty) : loop_ctx -> list nat -> stmt -> list nat -> bool 
     nth_error locals x = Some t ->
     nth_error locals tmp = Some (TList t) ->
     nth_error locals k = Some TInt ->
-    incl inv n -> ~ In x inv -> ~ In k inv ->
+    incl inv n -> Forall (fun f => fact_local f <> x) inv -> Forall (fun f => fact_local f <> k) inv ->
     wt_stmts ret (Some (inv, inv)) inv body nb ab ->
     (ab = true \/ incl inv nb) ->
     wt_stmt ret lp n (ListLoop x tmp k body) inv false
@@ -297,7 +340,7 @@ Inductive wt_stmt (ret : ty) : loop_ctx -> list nat -> stmt -> list nat -> bool 
 | WT_Pass lp n :
     wt_stmt ret lp n Pass n false
 
-with wt_stmts (ret : ty) : loop_ctx -> list nat -> list stmt -> list nat -> bool -> Prop :=
+with wt_stmts (ret : ty) : loop_ctx -> list fact -> list stmt -> list fact -> bool -> Prop :=
 | WT_Nil lp n :
     wt_stmts ret lp n [] n false
 | WT_Cons lp n s ss n1 n2 a1 a2 :
@@ -307,7 +350,7 @@ with wt_stmts (ret : ty) : loop_ctx -> list nat -> list stmt -> list nat -> bool
 
 (** [wt_handlers ret lp hs nj a]: each handler is well typed, starting with no narrowing, and
     leaves at least [nj] if it completes normally; [a]: none completes normally. *)
-with wt_handlers (ret : ty) : loop_ctx -> list (list exc * list stmt) -> list nat -> bool -> Prop :=
+with wt_handlers (ret : ty) : loop_ctx -> list (list exc * list stmt) -> list fact -> bool -> Prop :=
 | WTH_Nil lp nj :
     wt_handlers ret lp [] nj true
 | WTH_Cons lp cs b hs nj nh ah a :
@@ -355,8 +398,12 @@ Definition heap_ok (cl : list cls) (h : heap) : Prop :=
     end.
 
 (** The locals in [n] hold objects (are not None). *)
-Definition narrow_ok (n : list nat) (st : store) : Prop :=
-  forall x, In x n -> exists l, st x = Some (VRef l).
+Definition narrow_ok (n : list fact) (st : store) : Prop :=
+  forall f, In f n ->
+    match f with
+    | FIs x k => exists v, st x = Some v /\ vkind v = k
+    | FIsNot x k => exists v, st x = Some v /\ vkind v <> k
+    end.
 
 (** The heap only grows: objects are added at the end. *)
 Definition extends (tg tg' : list otag) : Prop := exists rest, tg' = tg ++ rest.

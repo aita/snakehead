@@ -285,8 +285,6 @@ val tl : 'a1 list -> 'a1 list
 
 val nth_error : 'a1 list -> int -> 'a1 option
 
-val remove : ('a1 -> 'a1 -> bool) -> 'a1 -> 'a1 list -> 'a1 list
-
 val rev : 'a1 list -> 'a1 list
 
 val rev_append : 'a1 list -> 'a1 list -> 'a1 list
@@ -1291,13 +1289,35 @@ val sigs : program -> sig0 list
 
 val field_ty : cls list -> int -> int -> ty option
 
-val narrow : bool -> expr -> int list
+type kind =
+| KInt
+| KBool
+| KNone
+| KStr0
+| KFloat
+| KTuple
+| KRef
+| KOther
+
+val kind_eqb : kind -> kind -> bool
+
+type fact =
+| FIs of int * kind
+| FIsNot of int * kind
+
+val fact_local : fact -> int
+
+val fact_eqb : fact -> fact -> bool
+
+val forget : int -> fact list -> fact list
+
+val narrow : bool -> expr -> fact list
 
 val is_class : ty -> bool
 
-val assign_narrow : int -> ty -> int list -> int list
+val assign_narrow : int -> ty -> fact list -> fact list
 
-type loop_ctx = (int list * int list) option
+type loop_ctx = (fact list * fact list) option
 
 val ty_eqb : ty -> ty -> bool
 
@@ -1307,54 +1327,58 @@ val join : ty -> ty -> ty option
 
 val mem : int -> int list -> bool
 
-val incl_b : int list -> int list -> bool
+val inter_nat : int list -> int list -> int list
 
-val inter : int list -> int list -> int list
+val fmem : fact -> fact list -> bool
+
+val incl_b : fact list -> fact list -> bool
+
+val inter : fact list -> fact list -> fact list
 
 val assigned_stmt : stmt -> int list
 
 val assigned : stmt list -> int list
 
-val loop_inv : int list -> stmt list -> int list
+val loop_inv : fact list -> stmt list -> fact list
 
-val range_inv : int list -> int -> stmt list -> int list
+val range_inv : fact list -> int -> stmt list -> fact list
 
-val list_inv : int list -> int -> int -> stmt list -> int list
+val list_inv : fact list -> int -> int -> stmt list -> fact list
 
 val printable_b : ty -> bool
 
 val check_expr :
-  cls list -> sig0 list -> ty list -> int list -> expr -> ty option
+  cls list -> sig0 list -> ty list -> fact list -> expr -> ty option
 
 val check_against :
-  cls list -> sig0 list -> ty list -> int list -> expr -> ty -> bool
+  cls list -> sig0 list -> ty list -> fact list -> expr -> ty -> bool
 
 val check_class :
-  cls list -> sig0 list -> ty list -> int list -> expr -> int -> bool
+  cls list -> sig0 list -> ty list -> fact list -> expr -> int -> bool
 
-val join_narrow : int list -> bool -> int list -> bool -> int list
+val join_narrow : fact list -> bool -> fact list -> bool -> fact list
 
-val join_all : (int list * bool) list -> int list
+val join_all : (fact list * bool) list -> fact list
 
 val fin_loop_ok :
-  loop_ctx -> (int list * bool) option -> (int list * bool) option -> bool
+  loop_ctx -> (fact list * bool) option -> (fact list * bool) option -> bool
 
-val loop_lb : loop_ctx -> int list
+val loop_lb : loop_ctx -> fact list
 
-val loop_lc : loop_ctx -> int list
+val loop_lc : loop_ctx -> fact list
 
-val handlers_ok : int list -> (int list * bool) list -> bool
+val handlers_ok : fact list -> (fact list * bool) list -> bool
 
 val print_ok :
-  cls list -> sig0 list -> ty list -> int list -> expr list -> bool
+  cls list -> sig0 list -> ty list -> fact list -> expr list -> bool
 
 val check_stmt :
-  cls list -> sig0 list -> ty list -> ty -> loop_ctx -> int list -> stmt ->
-  (int list * bool) option
+  cls list -> sig0 list -> ty list -> ty -> loop_ctx -> fact list -> stmt ->
+  (fact list * bool) option
 
 val check_stmts :
-  cls list -> sig0 list -> ty list -> ty -> loop_ctx -> int list -> stmt list
-  -> (int list * bool) option
+  cls list -> sig0 list -> ty list -> ty -> loop_ctx -> fact list -> stmt list
+  -> (fact list * bool) option
 
 val check_func : cls list -> sig0 list -> func -> bool
 
@@ -1441,19 +1465,19 @@ val constrain : bool list -> pty list -> int -> pty -> pty list
 val constrain_elem : bool list -> pty list -> int -> pty -> pty list
 
 val iexpr :
-  cls list -> sig0 list -> pty list -> int list -> expr -> pty option
+  cls list -> sig0 list -> pty list -> fact list -> expr -> pty option
 
-val passign_narrow : int -> pty -> int list -> int list
+val passign_narrow : int -> pty -> fact list -> fact list
 
 val pelem : pty list -> int -> pty
 
 val istmt :
-  cls list -> sig0 list -> bool list -> pty list -> int list -> stmt -> pty
-  list * (int list * bool)
+  cls list -> sig0 list -> bool list -> pty list -> fact list -> stmt -> pty
+  list * (fact list * bool)
 
 val istmts :
-  cls list -> sig0 list -> bool list -> pty list -> int list -> stmt list ->
-  pty list * (int list * bool)
+  cls list -> sig0 list -> bool list -> pty list -> fact list -> stmt list ->
+  pty list * (fact list * bool)
 
 val iterate :
   cls list -> sig0 list -> bool list -> int -> stmt list -> pty list -> pty

@@ -1694,13 +1694,6 @@ let tl = function
 
 let rec nth_error = (fun l n -> List.nth_opt l n)
 
-(** val remove : ('a1 -> 'a1 -> bool) -> 'a1 -> 'a1 list -> 'a1 list **)
-
-let rec remove eq_dec x = function
-| [] -> []
-| y :: tl0 ->
-  if eq_dec x y then remove eq_dec x tl0 else y :: (remove eq_dec x tl0)
-
 (** val rev : 'a1 list -> 'a1 list **)
 
 let rec rev = function
@@ -33955,13 +33948,13 @@ let eval_prim_raw p op vs h =
            | VStr spec ->
              (match l0 with
               | [] ->
-                let kind =
+                let kind0 =
                   match v with
                   | VStr _ -> 0
                   | VFloat _ -> Stdlib.Int.succ 0
                   | _ -> Stdlib.Int.succ (Stdlib.Int.succ 0)
                 in
-                let (code, m) = p.rt.fmt_check spec kind in
+                let (code, m) = p.rt.fmt_check spec kind0 in
                 ((fun fO fS n -> if n=0 then fO () else fS (n-1))
                    (fun _ ->
                    let r =
@@ -37031,7 +37024,74 @@ let field_ty cl c i =
   | Some k -> nth_error k i
   | None -> None
 
-(** val narrow : bool -> expr -> int list **)
+type kind =
+| KInt
+| KBool
+| KNone
+| KStr0
+| KFloat
+| KTuple
+| KRef
+| KOther
+
+(** val kind_eqb : kind -> kind -> bool **)
+
+let kind_eqb a b =
+  match a with
+  | KInt -> (match b with
+             | KInt -> true
+             | _ -> false)
+  | KBool -> (match b with
+              | KBool -> true
+              | _ -> false)
+  | KNone -> (match b with
+              | KNone -> true
+              | _ -> false)
+  | KStr0 -> (match b with
+              | KStr0 -> true
+              | _ -> false)
+  | KFloat -> (match b with
+               | KFloat -> true
+               | _ -> false)
+  | KTuple -> (match b with
+               | KTuple -> true
+               | _ -> false)
+  | KRef -> (match b with
+             | KRef -> true
+             | _ -> false)
+  | KOther -> (match b with
+               | KOther -> true
+               | _ -> false)
+
+type fact =
+| FIs of int * kind
+| FIsNot of int * kind
+
+(** val fact_local : fact -> int **)
+
+let fact_local = function
+| FIs (x, _) -> x
+| FIsNot (x, _) -> x
+
+(** val fact_eqb : fact -> fact -> bool **)
+
+let fact_eqb a b =
+  match a with
+  | FIs (x, k) ->
+    (match b with
+     | FIs (y, j) -> (&&) ((=) x y) (kind_eqb k j)
+     | FIsNot (_, _) -> false)
+  | FIsNot (x, k) ->
+    (match b with
+     | FIs (_, _) -> false
+     | FIsNot (y, j) -> (&&) ((=) x y) (kind_eqb k j))
+
+(** val forget : int -> fact list -> fact list **)
+
+let forget x n0 =
+  filter (fun f -> negb ((=) (fact_local f) x)) n0
+
+(** val narrow : bool -> expr -> fact list **)
 
 let rec narrow b = function
 | Not a -> narrow (negb b) a
@@ -37039,7 +37099,7 @@ let rec narrow b = function
 | Or (a, c) -> if b then [] else app (narrow false a) (narrow false c)
 | IsNone (a, is_) ->
   (match a with
-   | Local x -> if eqb b is_ then [] else x :: []
+   | Local x -> if eqb b is_ then [] else (FIsNot (x, KNone)) :: []
    | _ -> [])
 | _ -> []
 
@@ -37049,12 +37109,12 @@ let is_class = function
 | TClass _ -> true
 | _ -> false
 
-(** val assign_narrow : int -> ty -> int list -> int list **)
+(** val assign_narrow : int -> ty -> fact list -> fact list **)
 
 let assign_narrow x t0 n0 =
-  app (if is_class t0 then x :: [] else []) (remove (=) x n0)
+  app (if is_class t0 then (FIsNot (x, KNone)) :: [] else []) (forget x n0)
 
-type loop_ctx = (int list * int list) option
+type loop_ctx = (fact list * fact list) option
 
 (** val ty_eqb : ty -> ty -> bool **)
 
@@ -37135,15 +37195,25 @@ let join a b =
 let mem x l =
   existsb ((=) x) l
 
-(** val incl_b : int list -> int list -> bool **)
+(** val inter_nat : int list -> int list -> int list **)
+
+let inter_nat a b =
+  filter (fun x -> mem x b) a
+
+(** val fmem : fact -> fact list -> bool **)
+
+let fmem f l =
+  existsb (fact_eqb f) l
+
+(** val incl_b : fact list -> fact list -> bool **)
 
 let incl_b a b =
-  forallb (fun x -> mem x b) a
+  forallb (fun f -> fmem f b) a
 
-(** val inter : int list -> int list -> int list **)
+(** val inter : fact list -> fact list -> fact list **)
 
 let inter a b =
-  filter (fun x -> mem x b) a
+  filter (fun f -> fmem f b) a
 
 (** val assigned_stmt : stmt -> int list **)
 
@@ -37172,17 +37242,17 @@ let rec assigned = function
 | [] -> []
 | x :: l' -> app (assigned_stmt x) (assigned l')
 
-(** val loop_inv : int list -> stmt list -> int list **)
+(** val loop_inv : fact list -> stmt list -> fact list **)
 
 let loop_inv n0 body =
-  filter (fun x -> negb (mem x (assigned body))) n0
+  filter (fun f -> negb (mem (fact_local f) (assigned body))) n0
 
-(** val range_inv : int list -> int -> stmt list -> int list **)
+(** val range_inv : fact list -> int -> stmt list -> fact list **)
 
 let range_inv n0 x body =
-  filter (fun y -> negb ((=) y x)) (loop_inv n0 body)
+  forget x (loop_inv n0 body)
 
-(** val list_inv : int list -> int -> int -> stmt list -> int list **)
+(** val list_inv : fact list -> int -> int -> stmt list -> fact list **)
 
 let list_inv n0 x k body =
   range_inv (range_inv n0 x body) k body
@@ -37197,7 +37267,7 @@ let printable_b = function
 | _ -> false
 
 (** val check_expr :
-    cls list -> sig0 list -> ty list -> int list -> expr -> ty option **)
+    cls list -> sig0 list -> ty list -> fact list -> expr -> ty option **)
 
 let rec check_expr cl sg locals n0 e =
   let args_ok =
@@ -37233,7 +37303,9 @@ let rec check_expr cl sg locals n0 e =
       | Some t0 ->
         (match t0 with
          | TOptional c ->
-           if mem x n0 then Some (TClass c) else Some (TOptional c)
+           if fmem (FIsNot (x, KNone)) n0
+           then Some (TClass c)
+           else Some (TOptional c)
          | x0 -> Some x0)
       | None -> None)
    | Arith (_, a, b) ->
@@ -37437,7 +37509,7 @@ let rec check_expr cl sg locals n0 e =
       | _ -> None))
 
 (** val check_against :
-    cls list -> sig0 list -> ty list -> int list -> expr -> ty -> bool **)
+    cls list -> sig0 list -> ty list -> fact list -> expr -> ty -> bool **)
 
 let check_against cl sg locals n0 e t0 =
   match check_expr cl sg locals n0 e with
@@ -37445,7 +37517,7 @@ let check_against cl sg locals n0 e t0 =
   | None -> false
 
 (** val check_class :
-    cls list -> sig0 list -> ty list -> int list -> expr -> int -> bool **)
+    cls list -> sig0 list -> ty list -> fact list -> expr -> int -> bool **)
 
 let check_class cl sg locals n0 e c =
   match check_expr cl sg locals n0 e with
@@ -37454,12 +37526,12 @@ let check_class cl sg locals n0 e c =
                 | _ -> false)
   | None -> false
 
-(** val join_narrow : int list -> bool -> int list -> bool -> int list **)
+(** val join_narrow : fact list -> bool -> fact list -> bool -> fact list **)
 
 let join_narrow n1 a1 n2 a2 =
   if a1 then n2 else if a2 then n1 else inter n1 n2
 
-(** val join_all : (int list * bool) list -> int list **)
+(** val join_all : (fact list * bool) list -> fact list **)
 
 let join_all rs0 =
   match filter (fun r -> negb (snd r)) rs0 with
@@ -37468,7 +37540,7 @@ let join_all rs0 =
     let (n1, _) = p in fold_left (fun acc r -> inter acc (fst r)) rest n1
 
 (** val fin_loop_ok :
-    loop_ctx -> (int list * bool) option -> (int list * bool) option -> bool **)
+    loop_ctx -> (fact list * bool) option -> (fact list * bool) option -> bool **)
 
 let fin_loop_ok lp rb rc =
   match lp with
@@ -37485,25 +37557,25 @@ let fin_loop_ok lp rb rc =
      | None -> false)
   | None -> true
 
-(** val loop_lb : loop_ctx -> int list **)
+(** val loop_lb : loop_ctx -> fact list **)
 
 let loop_lb = function
 | Some p -> let (_, lb) = p in lb
 | None -> []
 
-(** val loop_lc : loop_ctx -> int list **)
+(** val loop_lc : loop_ctx -> fact list **)
 
 let loop_lc = function
 | Some p -> let (lc, _) = p in lc
 | None -> []
 
-(** val handlers_ok : int list -> (int list * bool) list -> bool **)
+(** val handlers_ok : fact list -> (fact list * bool) list -> bool **)
 
 let handlers_ok nj rs0 =
   forallb (fun r -> (||) (snd r) (incl_b nj (fst r))) rs0
 
 (** val print_ok :
-    cls list -> sig0 list -> ty list -> int list -> expr list -> bool **)
+    cls list -> sig0 list -> ty list -> fact list -> expr list -> bool **)
 
 let print_ok cl sg locals n0 args =
   forallb (fun a ->
@@ -37512,8 +37584,8 @@ let print_ok cl sg locals n0 args =
     | None -> false) args
 
 (** val check_stmt :
-    cls list -> sig0 list -> ty list -> ty -> loop_ctx -> int list -> stmt ->
-    (int list * bool) option **)
+    cls list -> sig0 list -> ty list -> ty -> loop_ctx -> fact list -> stmt ->
+    (fact list * bool) option **)
 
 let rec check_stmt cl sg locals ret lp n0 s =
   let go =
@@ -37687,8 +37759,8 @@ let rec check_stmt cl sg locals ret lp n0 s =
    | Pass -> Some (n0, false))
 
 (** val check_stmts :
-    cls list -> sig0 list -> ty list -> ty -> loop_ctx -> int list -> stmt
-    list -> (int list * bool) option **)
+    cls list -> sig0 list -> ty list -> ty -> loop_ctx -> fact list -> stmt
+    list -> (fact list * bool) option **)
 
 let rec check_stmts cl sg locals ret lp n0 = function
 | [] -> Some (n0, false)
@@ -37890,7 +37962,7 @@ let loop_locals a tmp k =
 let join0 a b =
   match a with
   | Some a0 -> (match b with
-                | Some b0 -> Some (inter a0 b0)
+                | Some b0 -> Some (inter_nat a0 b0)
                 | None -> a)
   | None -> b
 
@@ -38392,7 +38464,7 @@ let constrain_elem free g x t0 =
   else g
 
 (** val iexpr :
-    cls list -> sig0 list -> pty list -> int list -> expr -> pty option **)
+    cls list -> sig0 list -> pty list -> fact list -> expr -> pty option **)
 
 let rec iexpr cl sg g n0 e =
   let elems =
@@ -38413,7 +38485,10 @@ let rec iexpr cl sg g n0 e =
      (match nth_error g x with
       | Some p0 ->
         (match p0 with
-         | POpt c -> if mem x n0 then Some (PClass c) else Some (POpt c)
+         | POpt c ->
+           if fmem (FIsNot (x, KNone)) n0
+           then Some (PClass c)
+           else Some (POpt c)
          | x0 -> Some x0)
       | None -> None)
    | Arith (_, _, _) -> Some PInt
@@ -38488,12 +38563,13 @@ let rec iexpr cl sg g n0 e =
       | _ -> None)
    | _ -> Some PBool)
 
-(** val passign_narrow : int -> pty -> int list -> int list **)
+(** val passign_narrow : int -> pty -> fact list -> fact list **)
 
 let passign_narrow x t0 n0 =
   app (match t0 with
-       | PClass _ -> x :: []
-       | _ -> []) (remove (=) x n0)
+       | PClass _ -> (FIsNot (x, KNone)) :: []
+       | _ -> [])
+    (forget x n0)
 
 (** val pelem : pty list -> int -> pty **)
 
@@ -38505,8 +38581,8 @@ let pelem g x =
   | None -> PAny0
 
 (** val istmt :
-    cls list -> sig0 list -> bool list -> pty list -> int list -> stmt -> pty
-    list * (int list * bool) **)
+    cls list -> sig0 list -> bool list -> pty list -> fact list -> stmt -> pty
+    list * (fact list * bool) **)
 
 let rec istmt cl sg free g n0 s =
   let go =
@@ -38533,7 +38609,7 @@ let rec istmt cl sg free g n0 s =
      (match iexpr cl sg g n0 e with
       | Some t0 ->
         ((constrain free g x t0), ((passign_narrow x t0 n0), false))
-      | None -> (g, ((remove (=) x n0), false)))
+      | None -> (g, ((forget x n0), false)))
    | SetField (_, _, _, _) -> (g, (n0, false))
    | ExprStmt e0 ->
      (match e0 with
@@ -38585,8 +38661,8 @@ let rec istmt cl sg free g n0 s =
    | _ -> (g, (n0, true)))
 
 (** val istmts :
-    cls list -> sig0 list -> bool list -> pty list -> int list -> stmt list ->
-    pty list * (int list * bool) **)
+    cls list -> sig0 list -> bool list -> pty list -> fact list -> stmt list
+    -> pty list * (fact list * bool) **)
 
 let rec istmts cl sg free g n0 = function
 | [] -> (g, (n0, false))

@@ -328,7 +328,7 @@ Definition join (a b : option (list nat)) : option (list nat) :=
   match a, b with
   | None, o => o
   | o, None => o
-  | Some a, Some b => Some (inter a b)
+  | Some a, Some b => Some (inter_nat a b)
   end.
 
 (** Whether a handler of [hs] catches every instance of [c]. *)
@@ -499,12 +499,12 @@ Definition call_sound fuel := forall f vs h,
 
 Lemma join_l a b A : a = Some A -> exists A', join a b = Some A' /\ incl A' A.
 Proof.
-  intros ->. destruct b as [B |]; simpl; eexists; split; eauto using inter_incl_l, incl_refl.
+  intros ->. destruct b as [B |]; simpl; eexists; split; eauto using inter_nat_incl_l, incl_refl.
 Qed.
 
 Lemma join_r a b A : b = Some A -> exists A', join a b = Some A' /\ incl A' A.
 Proof.
-  intros ->. destruct a as [B |]; simpl; eexists; split; eauto using inter_incl_r, incl_refl.
+  intros ->. destruct a as [B |]; simpl; eexists; split; eauto using inter_nat_incl_r, incl_refl.
 Qed.
 
 Lemma find_handler_in x hs hb : find_handler x hs = Some hb -> exists cs, In (cs, hb) hs.
