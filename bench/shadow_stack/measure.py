@@ -23,8 +23,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 S = Path(__file__).resolve().parent
-BUILD = ROOT / "build" / "shadow_stack"
-SNK = ROOT / "_build/default/compiler/bin/main.exe"
+BUILD = ROOT / "build" / ("shadow_stack" + os.environ.get("BUILD_SUFFIX", ""))
+SNK = Path(os.environ.get("SNK", ROOT / "_build/default/compiler/bin/main.exe"))
 L = ROOT / "tools/bench_drafts/langs/snakehead"
 TIME = re.compile(r"(?:render|step|time): ([\d.]+) s")
 # name, source, project, timed args, small args (valgrind)

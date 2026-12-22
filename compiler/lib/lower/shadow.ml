@@ -240,23 +240,32 @@ let hoist (x : C.stmt) : C.stmt list =
     [ { x with st = C.Decl ("auto", v, C.Eq e) }; { x with st = C.Decl ("auto&", n, C.Eq (C.Id v)) } ]
   | _ -> [ x ]
 
-let rec with_safe_points (xs : C.stmt list) : C.stmt list =
+(* Safe points: outside a loop, after each statement that calls something (they run once per
+   call of the function, which also covers recursion with no loop); inside a loop, one at the
+   head of each body that calls anything, before its statements, so once per iteration rather
+   than once per statement (step 4: a safe point is only where a step may start, so one fewer
+   delays a collection and never misses a root, the liveness counting every call) *)
+let rec with_safe_points ?(in_loop = false) (xs : C.stmt list) : C.stmt list =
+  let body a =
+    let a = with_safe_points ~in_loop:true a in
+    if List.exists stmt_calls a then safe_point () :: a else a in
   List.concat_map (fun (x : C.stmt) ->
       List.concat_map (fun (x : C.stmt) ->
+      let sp = with_safe_points ~in_loop in
       let x = { x with st = (match x.st with
-          | C.If (c, a, d) -> C.If (c, with_safe_points a, with_safe_points d)
-          | C.While (c, a) -> C.While (c, with_safe_points a)
-          | C.For (h, a) -> C.For (h, with_safe_points a)
-          | C.ForEach (t, n, r, a) -> C.ForEach (t, n, r, with_safe_points a)
-          | C.Block a -> C.Block (with_safe_points a)
-          | C.Switch (c, a) -> C.Switch (c, with_safe_points a)
+          | C.If (c, a, d) -> C.If (c, sp a, sp d)
+          | C.While (c, a) -> C.While (c, body a)
+          | C.For (h, a) -> C.For (h, body a)
+          | C.ForEach (t, n, r, a) -> C.ForEach (t, n, r, body a)
+          | C.Block a -> C.Block (sp a)
+          | C.Switch (c, a) -> C.Switch (c, sp a)
           | C.TryGuard (a, hs, o, fin) ->
-            C.TryGuard (with_safe_points a, List.map (fun (t, v, q, h) -> (t, v, q, with_safe_points h)) hs,
-                        Option.map with_safe_points o, Option.map with_safe_points fin)
-          | C.WithGuard (m, t, v, a, c, l) -> C.WithGuard (m, t, v, with_safe_points a, with_safe_points c, l)
+            C.TryGuard (sp a, List.map (fun (t, v, q, h) -> (t, v, q, sp h)) hs,
+                        Option.map sp o, Option.map sp fin)
+          | C.WithGuard (m, t, v, a, c, l) -> C.WithGuard (m, t, v, sp a, sp c, l)
           | st -> st) } in
       let leaves = match x.st with C.Return _ | C.Test (C.TRaise _) -> true | _ -> false in
-      if (not leaves) && List.exists calls (own_exprs x) then [ x; safe_point () ] else [ x ]) (hoist x)) xs
+      if (not in_loop) && (not leaves) && List.exists calls (own_exprs x) then [ x; safe_point () ] else [ x ]) (hoist x)) xs
   |> after_tests
 
 (* a safe point after the tests that follow its call (SNK_CHECK, SNK_REQUIRE): an exception the
