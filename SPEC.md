@@ -231,6 +231,16 @@ A value struct's or an Enum's descriptor is a constant the compiler generates (N
 | 5 | build options (N2, N3, N4, N6), after measuring |
 | 6 | registration output for hosts (9.5 S3) |
 
+### 3.7 Refined types (`snakehead.refine`)
+
+- **[Proposed]** **R1. A refinement is an `Annotated` extra of `snakehead.refine`**, a module of the support package of its own, as `snakehead.reflect` is: `Range(lo, hi)` (an int in `range(lo, hi)`: `lo` included, `hi` not) on `int` and the fixed-width integer types, and `Len(n)` on a tuple of any length, a `str` and a `bytes`, the immutable sequences. `Byte = Annotated[int, Range(0, 256)]` is an alias like any other. mypy and CPython see the type alone (`int`), so the program stays the same program for them (3.1); the extras are constants (3.6 N5).
+- **[Proposed]** **R2. The compiler guarantees it when compiling.** Where a value is passed to a refined parameter, returned from a refined result, or assigned to a refined local or field, the compiler proves the refinement by the range rules of 3.3, neither more nor less, as `@noalloc` uses them (4.5): `pixel(x & 255)`, `pixel(n)` inside `if 0 <= n < 256:` and a constant are proven; `pixel(int(text))` is not, and is a compile error that names the refinement, the range found, and the two ways out: narrowing by a test, or `refine.check`. The compiler only rejects (3.1): a program it accepts satisfies every refinement under CPython too, since the proof holds there.
+  - **Inside** a function a refined parameter has its range from the refinement: a range rule's source beside those of 3.3 rule 1, so it is a machine integer, an index it bounds is not checked again, and `@noalloc` may accept by it.
+  - **`refine.check(T, x)`** is the checked form, as `snakehead.narrow` (3.4) is: `x` as a `T`, or `ValueError` when `x` does not satisfy `T`'s refinements, under CPython and compiled alike.
+- **[Proposed]** **R3. Where a value comes from outside compiled code** it is checked at run time, with the same `ValueError` as `refine.check`: a call from a host (9) or from dynamic code (3.2), a store by reflection (`setattr`, `reflect.set`, 3.6), a value narrowed from `Any`. **[Open]** Whether the support package checks the same entries under CPython (a host's call into the program through it), so that both sides raise, or whether 8.1 lists the difference.
+- **[Proposed]** **R4. What it is not.** No predicate beyond a range and a length (no "sorted", no relation between two parameters), no length of a mutable container (a `list` changes through another reference, and under 5.3 another thread), and no type that depends on a value (dependent types): each would need proofs mypy cannot see, or checks CPython does not make. A refinement the range rules cannot prove is written as a test or a `refine.check`, never assumed.
+- **[Open]** **R5. When.** After Snakehead 0.3 (10). Whether an argument the rules cannot prove is a compile error (recommended: R2, so that every check a program pays is written) or is checked at the call.
+
 ## 4. Errors
 
 **[Decided]** Errors follow CPython. Not all of this section is built yet: COMPILER.md describes what is; where it and the sources' comments name sections 4.1 to 4.4, they mean this section as it stood before. The points left to this text are **[Proposed]**.
@@ -986,6 +996,7 @@ Every point of this text that is not decided, once each, by where it stands. **[
 
 - 3.1: the type of `x ** n` where the sign of `n` is not known when compiling: an `Any` nobody wrote, against 3.2 (also `BaseException.args`, 4.2).
 - 3.4: `hash()` of a `str`.
+- 3.7: refined types under CPython at a host's entry (R3); when, and an unproven argument an error or a check (R5).
 - 4.2, 9.4 C2: what a `SystemExit` that leaves a task, or reaches a host entry, asks of the host.
 - 4.4: catching some data races.
 - 4.5: `RecursionError` under `@noraise`; `@inline` and `@pure`.
@@ -999,6 +1010,7 @@ Every point of this text that is not decided, once each, by where it stands. **[
 - 3.1: what "CPython 3.14" means (64-bit, default flags); the type of `int ** int` for a proven sign.
 - 3.3: interval arithmetic in the range rules (rule 2); a big integer as an ordinary object of the one heap.
 - 3.4: what "proves" means for `typing.cast`; which types `snakehead.narrow` takes.
+- 3.7: refined types, `snakehead.refine` (R1 to R4).
 - 4.2: the `as` name of an `except` clause after the clause; `sys.exception()`; the supported part of `traceback`; `contextlib` as a module written in Snakehead; `break` / `continue` / `return` inside a `finally`; the number, order and operands of `__eq__` / `__hash__` / `__lt__` calls in sequences and sorts (among keys of equal hash it is decided); reading `AttributeError.obj` and `.name` (with 5.1).
 - 4.3: a change by another thread seen after a synchronisation point; how module code and `stdlib/` count towards the recursion depth; the size above which a request raises `MemoryError`, and the low-memory warning; the messages of the exceptions the table adds; the places beyond the decided rows where a nan is compared by value (row 8a); row 11's other uses; a float an `f32` field would round (row 21); the two kinds of reflective fault.
 - 4.4, 4.8: the output before a fatal error; its exit status and report; stdout flushed before a report; a build shipped without its source map.
