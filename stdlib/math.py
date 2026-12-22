@@ -643,15 +643,17 @@ def factorial(n: int, /) -> int:
     return r
 
 
+@cpp("snakehead::math::gcd2", raises=False, pure=True)
+def _gcd2(a: int, b: int, /) -> int: ...
+
+
 def gcd(*integers: int) -> int:
     """Greatest Common Divisor."""
-    # Euclid's steps on the signed values (Python's % keeps them in range), abs() at the end
-    # only: abs(-2**63) passes 64 bits (it wraps), gcd(-2**63, 6) does not
+    # the runtime's, pairwise: Lehmer's algorithm on big integers, as CPython's
     g = 0
     for a in integers:
-        while a != 0:
-            g, a = a, g % a
-    return abs(g)
+        g = _gcd2(g, a)
+    return g
 
 
 def lcm(*integers: int) -> int:

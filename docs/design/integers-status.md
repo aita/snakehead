@@ -33,6 +33,9 @@ built" and section 7. The last steps were:
 - WebAssembly and arm64 (integers.md, "Not measured, not verified"): a constant past 64 bits
   keeps its sign on 32-bit targets, a Python `HUGE` is escaped (`tests/cases/int_bits.py`).
 - `int.bit_length()` (native and VM), which `math.isqrt` now uses (3.9 s to 46 ms at 256k bits).
+- Division past CPython's threshold is its recursive division, and `math.gcd` is Lehmer's
+  algorithm in the runtime: both now at or below CPython's time
+  (`tests/modules/int_divide_big`).
 - Parallel assignments give back old values (`a, b = b, a + b`: 1.66 s to 0.58 s for 200000
   rounds, section 7; `tests/cases/int_eager.py`).
 - A `u64` dict key at or above 2**63 hashes as the int it is, not as the negative `int64` its
@@ -44,8 +47,8 @@ built" and section 7. The last steps were:
    here), several heaps; the repository has no CI workflow. arm64, 32-bit WebAssembly and
    numbers of tens of thousands of digits were measured (integers.md, "Not measured, not
    verified"): three faults found there are fixed.
-2. **Division of large numbers** is 4.5 times CPython's time at 256k bits by 128k (CPython's
-   own algorithm, but its digits through a `std::vector`); `math.gcd` 1.6 times.
+2. **A shift of a large int** builds its result in a `std::vector` and copies it into its
+   cell: a loop growing an int by `x = (x << k) | y` takes 2.4 times CPython's time.
 
 Found while merging the VM work, outside big integers, each with a test that holds it:
 

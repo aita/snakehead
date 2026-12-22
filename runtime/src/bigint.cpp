@@ -7,7 +7,8 @@
 // x_divrem, _PyLong_Frexp and PyLong_AsDouble, long_hash, long_true_divide, PyLong_FromDouble,
 // long_to_decimal_string_internal (with its 4300-digit checks), long_format_binary,
 // long_from_binary_base and long_from_non_binary_base's checks, long_invmod and long_pow's
-// handling of a modulus, long_rshift1 and long_bitwise. Copyright (c) 2001 Python Software
+// handling of a modulus, long_rshift1, long_bitwise and _PyLong_GCD; and Lib/_pylong.py's
+// _divmod_pos, _div2n1n and _div3n2n (the recursive division). Copyright (c) 2001 Python Software
 // Foundation; All Rights Reserved. Used under the PSF License Agreement, with the rest of
 // CPython's LICENSE (snakehead/runtime/LICENSE-CPYTHON). Changes: C++ over spans of digits and
 // std::vector scratch, the result made a word at the end (small, or a Big on the collector's
@@ -516,8 +517,10 @@ Mag x_divrem(Span v1, Span w1, Mag& rem)
     return a;
 }
 
-// |a| = q * |b| + r, b not zero
-void divrem_mag(Span a, Span b, Mag& q, Mag& r)
+void divrem_bz(Span a, Span b, Mag& q, Mag& r);
+
+// |a| = q * |b| + r, b not zero, by the schoolbook algorithm (x_divrem)
+void divrem_school(Span a, Span b, Mag& q, Mag& r)
 {
     if (cmp_mag(a, b) < 0) {
         q.clear();
@@ -534,6 +537,18 @@ void divrem_mag(Span a, Span b, Mag& q, Mag& r)
         return;
     }
     q = x_divrem(a, b, r);
+}
+
+// |a| = q * |b| + r, b not zero. Past CPython's threshold (longobject.c, long_divrem: a
+// divisor of more than 300 digits and a quotient of more than 150) the recursive division of
+// CPython's _pylong.int_divmod (divrem_bz), whose products are Karatsuba's; below it the
+// schoolbook algorithm, which is CPython's there.
+void divrem_mag(Span a, Span b, Mag& q, Mag& r)
+{
+    if (b.n > 300 && a.n > b.n + 150)
+        divrem_bz(a, b, q, r);
+    else
+        divrem_school(a, b, q, r);
 }
 
 Mag shl_mag(Span a, std::uint64_t n)
@@ -567,6 +582,201 @@ Mag shr_mag(Span a, std::uint64_t n, bool* lost)
     if (v_rshift(z.data(), a.d + dd, a.n - dd, bits) != 0)
         *lost = true;
     normalize(z);
+    return z;
+}
+
+// -- the recursive division (CPython 3.14's Lib/_pylong.py: _divmod_pos, _div2n1n,
+// _div3n2n; Burnikel and Ziegler's), on magnitudes, so that nothing it computes is on the
+// collector's heap; its digits base 2**n, n the divisor's bit length ----------------------
+
+namespace bz {
+
+Mag shl(const Mag& a, std::uint64_t n) { return shl_mag(span(a), n); }
+Mag shr(const Mag& a, std::uint64_t n)
+{
+    bool lost = false;
+    return shr_mag(span(a), n, &lost);
+}
+// a & (2**n - 1)
+Mag low(const Mag& a, std::uint64_t n)
+{
+    const std::size_t digits = static_cast<std::size_t>(n / shift);
+    if (digits >= a.size())
+        return a;
+    Mag z(a.begin(), a.begin() + static_cast<std::ptrdiff_t>(digits) + 1);
+    z[digits] &= (digit{1} << (n % shift)) - 1;
+    normalize(z);
+    return z;
+}
+Mag add(const Mag& a, const Mag& b) { return x_add(span(a), span(b)); }
+Mag sub(const Mag& a, const Mag& b) { return x_sub(span(a), span(b)); }   // a >= b
+Mag mul(const Mag& a, const Mag& b) { return a.empty() || b.empty() ? Mag() : k_mul(span(a), span(b)); }
+int cmp(const Mag& a, const Mag& b) { return cmp_mag(span(a), span(b)); }
+std::uint64_t bits(const Mag& a) { return static_cast<std::uint64_t>(bit_length_mag(span(a))); }
+
+// _DIV_LIMIT: past it a quotient's bits are found by recursion
+constexpr std::uint64_t limit = 4000;
+
+void div2n1n(Mag a, Mag b, std::uint64_t n, Mag& q, Mag& r);
+
+// a12 * 2**n + a3 divided by b = b1 * 2**n + b2, the quotient below 2**n
+void div3n2n(const Mag& a12, const Mag& a3, const Mag& b, const Mag& b1, const Mag& b2, std::uint64_t n, Mag& q, Mag& r)
+{
+    if (cmp(shr(a12, n), b1) == 0) {
+        // q = 2**n - 1, r = a12 - b1 * 2**n + b1
+        q = sub(shl(Mag{1}, n), Mag{1});
+        r = add(sub(a12, shl(b1, n)), b1);
+    } else {
+        div2n1n(a12, b1, n, q, r);
+    }
+    // r * 2**n + a3 - q * b2, made not negative by taking b back from q (twice at most)
+    Mag t = add(shl(r, n), a3);
+    const Mag d = mul(q, b2);
+    while (cmp(t, d) < 0) {
+        q = sub(q, Mag{1});
+        t = add(t, b);
+    }
+    r = sub(t, d);
+}
+
+// a < 2**n * b, b of n bits exactly
+void div2n1n(Mag a, Mag b, std::uint64_t n, Mag& q, Mag& r)
+{
+    const std::uint64_t ab = bits(a);
+    if (ab <= n || ab - n <= limit) {
+        divrem_school(span(a), span(b), q, r);
+        return;
+    }
+    const bool pad = (n & 1) != 0;
+    if (pad) {
+        a = shl(a, 1);
+        b = shl(b, 1);
+        ++n;
+    }
+    const std::uint64_t half = n >> 1;
+    const Mag b1 = shr(b, half), b2 = low(b, half);
+    Mag q1, q2, r1;
+    div3n2n(shr(a, n), low(shr(a, half), half), b, b1, b2, half, q1, r1);
+    div3n2n(r1, low(a, half), b, b1, b2, half, q2, r);
+    if (pad)
+        r = shr(r, 1);
+    q = add(shl(q1, half), q2);
+}
+
+}  // namespace bz
+
+void divrem_bz(Span a0, Span b0, Mag& q, Mag& r)
+{
+    const Mag a(a0.d, a0.d + a0.n), b(b0.d, b0.d + b0.n);
+    const std::uint64_t n = bz::bits(b);
+    const std::uint64_t k = (bz::bits(a) + n - 1) / n;   // a's digits base 2**n
+    Mag rem;
+    q.clear();
+    for (std::uint64_t i = k; i-- > 0;) {
+        Mag qi, ri;
+        bz::div2n1n(bz::add(bz::shl(rem, n), bz::low(bz::shr(a, i * n), n)), b, n, qi, ri);
+        q = bz::add(bz::shl(q, n), qi);
+        rem = std::move(ri);
+    }
+    r = std::move(rem);
+}
+
+// -- gcd: Lehmer's algorithm (CPython 3.14's longobject.c, _PyLong_GCD), on magnitudes ----
+
+Mag gcd_mag(Mag a, Mag b)
+{
+    if (cmp_mag(span(a), span(b)) < 0)
+        std::swap(a, b);
+    Mag c, d, q, r;
+    std::size_t size_a;
+    while ((size_a = a.size()) > 2) {
+        const int nbits = bit_length_digit(a[size_a - 1]);
+        const std::size_t size_b = b.size();
+        if (size_b == 0)
+            return a;
+        // the top 2 * shift bits of a into x, and the bits of b at the same places into y
+        stwodigits x = static_cast<stwodigits>((static_cast<twodigits>(a[size_a - 1]) << (2 * shift - nbits))
+                                               | (static_cast<twodigits>(a[size_a - 2]) << (shift - nbits))
+                                               | (a[size_a - 3] >> nbits));
+        stwodigits y = static_cast<stwodigits>((size_b >= size_a - 2 ? b[size_a - 3] >> nbits : 0)
+                                               | (size_b >= size_a - 1 ? static_cast<twodigits>(b[size_a - 2]) << (shift - nbits) : 0)
+                                               | (size_b >= size_a ? static_cast<twodigits>(b[size_a - 1]) << (2 * shift - nbits) : 0));
+        // the inner loop: A, B, C, D never grow past the digit mask
+        stwodigits A = 1, B = 0, C = 0, D = 1;
+        int k = 0;
+        for (;; ++k) {
+            if (y - C == 0)
+                break;
+            const stwodigits qq = (x + (A - 1)) / (y - C);
+            const stwodigits s = B + qq * D;
+            stwodigits t = x - qq * y;
+            if (s > t)
+                break;
+            x = y;
+            y = t;
+            t = A + qq * C;
+            A = D;
+            B = C;
+            C = s;
+            D = t;
+        }
+        if (k == 0) {
+            // no progress: a Euclidean step
+            divrem_mag(span(a), span(b), q, r);
+            a = std::move(b);
+            b = std::move(r);
+            continue;
+        }
+        // a, b = A*b - B*a, D*a - C*b if k is odd; A*a - B*b, D*b - C*a if even
+        if (k & 1) {
+            stwodigits T = -A;
+            A = -B;
+            B = T;
+            T = -C;
+            C = -D;
+            D = T;
+        }
+        c.assign(size_a, 0);
+        d.assign(size_a, 0);
+        stwodigits c_carry = 0, d_carry = 0;
+        std::size_t i = 0;
+        for (; i < size_b; ++i) {
+            c_carry += A * static_cast<stwodigits>(a[i]) - B * static_cast<stwodigits>(b[i]);
+            d_carry += D * static_cast<stwodigits>(b[i]) - C * static_cast<stwodigits>(a[i]);
+            c[i] = static_cast<digit>(c_carry & digit_mask);
+            d[i] = static_cast<digit>(d_carry & digit_mask);
+            c_carry >>= shift;
+            d_carry >>= shift;
+        }
+        for (; i < size_a; ++i) {
+            c_carry += A * static_cast<stwodigits>(a[i]);
+            d_carry -= C * static_cast<stwodigits>(a[i]);
+            c[i] = static_cast<digit>(c_carry & digit_mask);
+            d[i] = static_cast<digit>(d_carry & digit_mask);
+            c_carry >>= shift;
+            d_carry >>= shift;
+        }
+        normalize(c);
+        normalize(d);
+        std::swap(a, c);
+        std::swap(b, d);
+    }
+    // a fits 60 bits, so b does: Euclid on machine words
+    twodigits x = 0, y = 0;
+    for (std::size_t i = a.size(); i-- > 0;)
+        x = (x << shift) | a[i];
+    for (std::size_t i = b.size(); i-- > 0;)
+        y = (y << shift) | b[i];
+    while (y != 0) {
+        const twodigits t = y;
+        y = x % y;
+        x = t;
+    }
+    Mag z;
+    while (x != 0) {
+        z.push_back(static_cast<digit>(x & digit_mask));
+        x >>= shift;
+    }
     return z;
 }
 
@@ -946,6 +1156,13 @@ std::int64_t bit_length(word w)
 {
     const View v(w);
     return bit_length_mag(v.m);
+}
+
+word gcd(word a, word b)
+{
+    const View x(a), y(b);
+    const Mag g = gcd_mag(Mag(x.m.d, x.m.d + x.m.n), Mag(y.m.d, y.m.d + y.m.n));
+    return make(1, g);
 }
 
 // -- arithmetic --------------------------------------------------------------------------

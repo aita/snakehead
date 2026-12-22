@@ -30,6 +30,25 @@
 // exponent a 64-bit int.
 SNAKEHEAD_EXPORT namespace snakehead::math {
 
+// gcd(|a|, |b|) (math.gcd's step): Euclid on machine words while both are small, else
+// bigint::gcd, Lehmer's algorithm as CPython's. With SNAKEHEAD_BIGINT 0 the magnitudes are
+// 64-bit, and a gcd of 2**63 wraps, as abs() of the most negative int does.
+inline Int gcd2(Int a, Int b)
+{
+#if SNAKEHEAD_BIGINT
+    if (!a.is_small() || !b.is_small()) [[unlikely]]
+        return Int::of_word(bigint::gcd(a.word(), b.word()));
+#endif
+    const auto mag = [](std::int64_t v) { return v < 0 ? std::uint64_t{0} - static_cast<std::uint64_t>(v) : static_cast<std::uint64_t>(v); };
+    std::uint64_t x = mag(a.value()), y = mag(b.value());
+    while (y != 0) {
+        const std::uint64_t t = y;
+        y = x % y;
+        x = t;
+    }
+    return Int(static_cast<std::int64_t>(x));
+}
+
 namespace detail {
 
 // math_1's domain error naming the argument ("expected a nonnegative input, got -1.0"), pending

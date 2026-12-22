@@ -422,11 +422,22 @@ double fsum(snakehead::Iterator<double>* seq);
 // Find n!.
 snakehead::Int factorial(snakehead::Int n);
 
-// L646: def gcd(*integers: int) -> int:
+}  // namespace snk::math
+
+namespace snk::math {
+
+// L647: def _gcd2(a: int, b: int, /) -> int:
+snakehead::Int _gcd2(snakehead::Int a, snakehead::Int b);
+
+}  // namespace snk::math
+
+export namespace snk::math {
+
+// L650: def gcd(*integers: int) -> int:
 // Greatest Common Divisor.
 snakehead::Int gcd(snakehead::tuple_of<snakehead::Int> integers);
 
-// L657: def lcm(*integers: int) -> int:
+// L659: def lcm(*integers: int) -> int:
 // Least Common Multiple.
 snakehead::Int lcm(snakehead::tuple_of<snakehead::Int> integers);
 
@@ -434,7 +445,7 @@ snakehead::Int lcm(snakehead::tuple_of<snakehead::Int> integers);
 
 namespace snk::math {
 
-// L673: def _bit_length(n: int) -> int:
+// L675: def _bit_length(n: int) -> int:
 // n.bit_length() of an n >= 0.
 snakehead::Int _bit_length(snakehead::Int n);
 
@@ -442,11 +453,11 @@ snakehead::Int _bit_length(snakehead::Int n);
 
 export namespace snk::math {
 
-// L678: def isqrt(n: int, /) -> int:
+// L680: def isqrt(n: int, /) -> int:
 // Return the integer part of the square root of the input.
 snakehead::Int isqrt(snakehead::Int n);
 
-// L695: def comb(n: int, k: int, /) -> int:
+// L697: def comb(n: int, k: int, /) -> int:
 // Number of ways to choose k items from n items without repetition and without order.
 //
 // Evaluates to n! / (k! * (n - k)!) when k <= n and evaluates
@@ -460,7 +471,7 @@ snakehead::Int isqrt(snakehead::Int n);
 // Raises ValueError if either of the arguments are negative.
 snakehead::Int comb(snakehead::Int n, snakehead::Int k);
 
-// L746: def perm(n: int, k: int | None = None, /) -> int:
+// L748: def perm(n: int, k: int | None = None, /) -> int:
 // Number of ways to choose k items from n items without repetition and with order.
 //
 // Evaluates to n! / (n - k)! when k <= n and evaluates

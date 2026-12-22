@@ -128,6 +128,7 @@ bool to_u64(word w, std::uint64_t& out);
 std::uint64_t low_bits(word w);
 int sign(word w);
 std::int64_t bit_length(word w);
+word gcd(word a, word b);   // gcd(|a|, |b|)
 word add(word a, word b);
 word sub(word a, word b);
 word mul(word a, word b);

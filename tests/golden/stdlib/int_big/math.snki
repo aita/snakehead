@@ -3,10 +3,11 @@ module math (../../stdlib/math.py)
 imports 
 const e: float
 def factorial(n: int) -> int: may raise ValueError; may allocate
-def gcd(integers: tuple[int, ...]) -> int: may raise ZeroDivisionError; may allocate
+def _gcd2(a: int, b: int) -> int: noalloc
+def gcd(integers: tuple[int, ...]) -> int: noalloc
 def lcm(integers: tuple[int, ...]) -> int: may raise ZeroDivisionError; may allocate
 def _bit_length(n: int) -> int: noalloc; escapes n
 def isqrt(n: int) -> int: may raise ValueError, ZeroDivisionError; may allocate; escapes n
 def comb(n: int, k: int) -> int: may raise ValueError, MemoryError, IndexError, ZeroDivisionError; may allocate; escapes k
 def $init() -> None: may raise ValueError; noalloc
-cpp-interface 27260a7a8c205ee99a48cc9b9269cc3e
+cpp-interface a1f674325fbcc1663af735bcc62d6d85

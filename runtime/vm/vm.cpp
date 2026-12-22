@@ -1868,6 +1868,7 @@ const NativeEntry native_table[] = {
     {"str.swapcase", NV(x) *r = of_str(as_str(a[0]).swapcase()); NE},
     {"str.split_whitespace", NV(x) *r = list_of_strs(as_str(a[0]).split_whitespace(iv(a[1]), n > 2 && a[2].i != 0)); NE},
     {"str.splitlines", NV(x) *r = list_of_strs(as_str(a[0]).splitlines(n > 1 && a[1].i != 0)); NE},
+    {"math.gcd2", NV(x) *r = wI(snakehead::math::gcd2(iv(a[0]), iv(a[1]))); NE},
     {"math.floor", NV(x) *r = wI(snakehead::math::floor(a[0].f)); NE},
     {"math.ceil", NV(x) *r = wI(snakehead::math::ceil(a[0].f)); NE},
     {"math.trunc", NV(x) *r = wI(snakehead::math::trunc(a[0].f)); NE},

@@ -1079,27 +1079,32 @@ snakehead::Int factorial(snakehead::Int n)
     return r;
 }
 
-// L646: def gcd(*integers: int) -> int:
+}  // namespace snk::math
+
+namespace snk::math {
+
+// L647: def _gcd2(a: int, b: int, /) -> int:
+snakehead::Int _gcd2(snakehead::Int a, snakehead::Int b)
+{
+    return snakehead::math::gcd2(a, b);
+}
+
+}  // namespace snk::math
+
+namespace snk::math {
+
+// L650: def gcd(*integers: int) -> int:
 // Greatest Common Divisor.
 snakehead::Int gcd(snakehead::tuple_of<snakehead::Int> integers)
 {
-    SNK_LIB_FRAME(snakehead::Int);
     snakehead::Int g = 0;
     for (snakehead::Int a : integers) {
-        while (a != 0) {
-            // L653: g, a = a, g % a
-            snakehead::Int mod_1{};
-            SNK_REQUIRE(snakehead::mod(g, a, mod_1), 653);
-            std::pair<snakehead::Int, snakehead::Int> values_1 = std::pair<snakehead::Int, snakehead::Int>{a,
-                                                                                                           mod_1};
-            g = values_1.first;
-            a = values_1.second;
-        }
+        g = snakehead::math::gcd2(g, a);
     }
-    return snakehead::abs_int(g);
+    return g;
 }
 
-// L657: def lcm(*integers: int) -> int:
+// L659: def lcm(*integers: int) -> int:
 // Least Common Multiple.
 snakehead::Int lcm(snakehead::tuple_of<snakehead::Int> integers)
 {
@@ -1114,11 +1119,10 @@ snakehead::Int lcm(snakehead::tuple_of<snakehead::Int> integers)
     snakehead::Int r = 1;
     for (snakehead::Int a_item_2 : integers) {
         a = a_item_2;
-        // L668: q = r // gcd(r, a)
-        snakehead::Int gcd_1 = ::snk::math::gcd(snakehead::tuple_of<snakehead::Int>{r, a});
-        SNK_CHECK(668);
+        // L670: q = r // gcd(r, a)
         snakehead::Int floordiv_1{};
-        SNK_REQUIRE(snakehead::floordiv(r, gcd_1, floordiv_1), 668);
+        SNK_REQUIRE(snakehead::floordiv(r, ::snk::math::gcd(snakehead::tuple_of<snakehead::Int>{r, a}), floordiv_1),
+                    670);
         snakehead::Int q = floordiv_1;
         r = (q < 0 ? -q : q) * snakehead::abs_int(a);
     }
@@ -1129,7 +1133,7 @@ snakehead::Int lcm(snakehead::tuple_of<snakehead::Int> integers)
 
 namespace snk::math {
 
-// L673: def _bit_length(n: int) -> int:
+// L675: def _bit_length(n: int) -> int:
 // n.bit_length() of an n >= 0.
 snakehead::Int _bit_length(snakehead::Int n)
 {
@@ -1140,15 +1144,15 @@ snakehead::Int _bit_length(snakehead::Int n)
 
 namespace snk::math {
 
-// L678: def isqrt(n: int, /) -> int:
+// L680: def isqrt(n: int, /) -> int:
 // Return the integer part of the square root of the input.
 snakehead::Int isqrt(snakehead::Int n)
 {
     SNK_LIB_FRAME(snakehead::Int);
     if (n < 0) {
-        // L681: raise ValueError("isqrt() argument must be nonnegative")
+        // L683: raise ValueError("isqrt() argument must be nonnegative")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("isqrt() argument must be nonnegative"))),
-                  681);
+                  683);
     }
     if (n == 0) {
         return 0;
@@ -1158,7 +1162,7 @@ snakehead::Int isqrt(snakehead::Int n)
     snakehead::Int a = 1;
     snakehead::Int d = 0;
     snakehead::Int prev;
-    // L687: for s in reversed(range(_bit_length(c))):
+    // L689: for s in reversed(range(_bit_length(c))):
     //           prev = d
     //           d = c >> s
     //           a = (a << d - prev - 1) + (n >> 2 * c - prev - d + 1) // a
@@ -1170,28 +1174,28 @@ snakehead::Int isqrt(snakehead::Int n)
                                                 s_by_1).value(); s_left_1-- != 0; s = snakehead::range_next(s, -1)) {
         snakehead::replace(prev, d);
         d = snakehead::Int();
-        // L689: d = c >> s
+        // L691: d = c >> s
         snakehead::Int rshift_1{};
-        SNK_REQUIRE(snakehead::rshift(c, snakehead::Int(s), rshift_1), 689);
+        SNK_REQUIRE(snakehead::rshift(c, snakehead::Int(s), rshift_1), 691);
         snakehead::replace(d, rshift_1);
-        // L690: a = (a << d - prev - 1) + (n >> 2 * c - prev - d + 1) // a
+        // L692: a = (a << d - prev - 1) + (n >> 2 * c - prev - d + 1) // a
         snakehead::Int lshift_1{};
         SNK_REQUIRE(snakehead::lshift(a, snakehead::own::sub<1>(d - prev, snakehead::Int(1)), lshift_1),
-                    690);
+                    692);
         snakehead::Int rshift_2{};
         SNK_REQUIRE(snakehead::rshift(n, snakehead::own::add<1>(snakehead::own::sub<1>(snakehead::own::sub<1>(2 * c, prev), d), snakehead::Int(1)), rshift_2),
-                    690);
+                    692);
         snakehead::Int floordiv_1{};
-        SNK_REQUIRE(snakehead::own::floordiv<1>(rshift_2, a, floordiv_1), 690);
+        SNK_REQUIRE(snakehead::own::floordiv<1>(rshift_2, a, floordiv_1), 692);
         a = snakehead::own::add<3>(lshift_1, floordiv_1);
     }
-    // L692: return a - 1 if a > n // a else a
+    // L694: return a - 1 if a > n // a else a
     snakehead::Int floordiv_2{};
-    SNK_REQUIRE(snakehead::floordiv(n, a, floordiv_2), 692);
+    SNK_REQUIRE(snakehead::floordiv(n, a, floordiv_2), 694);
     return a > floordiv_2 ? a - 1 : a;
 }
 
-// L695: def comb(n: int, k: int, /) -> int:
+// L697: def comb(n: int, k: int, /) -> int:
 // Number of ways to choose k items from n items without repetition and without order.
 //
 // Evaluates to n! / (k! * (n - k)!) when k <= n and evaluates
@@ -1207,36 +1211,36 @@ snakehead::Int comb(snakehead::Int n, snakehead::Int k)
 {
     SNK_LIB_FRAME(snakehead::Int);
     if (n < 0) {
-        // L709: raise ValueError("n must be a non-negative integer")
+        // L711: raise ValueError("n must be a non-negative integer")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("n must be a non-negative integer"))),
-                  709);
+                  711);
     }
     if (k < 0) {
-        // L711: raise ValueError("k must be a non-negative integer")
+        // L713: raise ValueError("k must be a non-negative integer")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("k must be a non-negative integer"))),
-                  711);
+                  713);
     }
     if (k > n) {
         return 0;
     }
     k = snakehead::min_of<snakehead::Int>(k, n - k);
-    snakehead::list<snakehead::Int> snk_h_comp_719_14;
-    // L719: [n - k + j for j in range(1, k + 1)]
-    snakehead::Int snk_h_v_j_719_14_from_1 = snakehead::Int(1);
-    snakehead::Int snk_h_v_j_719_14_to_1 = k + 1;
-    std::int64_t snk_h_v_j_719_14_a_1 = 0;
-    std::int64_t snk_h_v_j_719_14_b_1 = 0;
-    bool snk_h_v_j_719_14_cut_1 = false;
-    snakehead::range_bounds(snk_h_v_j_719_14_from_1, snk_h_v_j_719_14_to_1, 1, snk_h_v_j_719_14_a_1,
-                            snk_h_v_j_719_14_b_1, nullptr, &snk_h_v_j_719_14_cut_1);
-    for (std::int64_t snk_h_v_j_719_14 = snk_h_v_j_719_14_a_1; snk_h_v_j_719_14 < snk_h_v_j_719_14_b_1 || snakehead::range_cut(snk_h_v_j_719_14_cut_1); snk_h_v_j_719_14++) {
-        snk_h_comp_719_14.append(snakehead::own::add<1>(n - k, snakehead::Int(snk_h_v_j_719_14)));
+    snakehead::list<snakehead::Int> snk_h_comp_721_14;
+    // L721: [n - k + j for j in range(1, k + 1)]
+    snakehead::Int snk_h_v_j_721_14_from_1 = snakehead::Int(1);
+    snakehead::Int snk_h_v_j_721_14_to_1 = k + 1;
+    std::int64_t snk_h_v_j_721_14_a_1 = 0;
+    std::int64_t snk_h_v_j_721_14_b_1 = 0;
+    bool snk_h_v_j_721_14_cut_1 = false;
+    snakehead::range_bounds(snk_h_v_j_721_14_from_1, snk_h_v_j_721_14_to_1, 1, snk_h_v_j_721_14_a_1,
+                            snk_h_v_j_721_14_b_1, nullptr, &snk_h_v_j_721_14_cut_1);
+    for (std::int64_t snk_h_v_j_721_14 = snk_h_v_j_721_14_a_1; snk_h_v_j_721_14 < snk_h_v_j_721_14_b_1 || snakehead::range_cut(snk_h_v_j_721_14_cut_1); snk_h_v_j_721_14++) {
+        snk_h_comp_721_14.append(snakehead::own::add<1>(n - k, snakehead::Int(snk_h_v_j_721_14)));
     }
-    snakehead::list<snakehead::Int> factors = snk_h_comp_719_14;
+    snakehead::list<snakehead::Int> factors = snk_h_comp_721_14;
     snakehead::list<bool> composite = snakehead::list<bool>{false} * (k + 1);
     snakehead::Int first = snakehead::own::add<1>(n - k, snakehead::Int(1));
     snakehead::Int e;
-    // L722: for p in range(2, k + 1):
+    // L724: for p in range(2, k + 1):
     //           if composite[p]:
     //               continue
     //           m = 2 * p
@@ -1273,32 +1277,32 @@ snakehead::Int comb(snakehead::Int n, snakehead::Int k)
         snakehead::Int q = k;
         while (q > 0) {
             snakehead::Int r_1{};
-            SNK_REQUIRE(snakehead::floordiv(q, snakehead::Int(p), r_1), 732);
+            SNK_REQUIRE(snakehead::floordiv(q, snakehead::Int(p), r_1), 734);
             q = r_1;
             e = snakehead::own::add<1>(e, q);
         }
-        // L734: j = (p - first % p) % p   # the first factor p divides; then every p-th
+        // L736: j = (p - first % p) % p   # the first factor p divides; then every p-th
         snakehead::Int mod_1{};
-        SNK_REQUIRE(snakehead::mod(first, p, mod_1), 734);
+        SNK_REQUIRE(snakehead::mod(first, p, mod_1), 736);
         snakehead::Int mod_2{};
         SNK_REQUIRE(snakehead::own::mod<1>(snakehead::own::sub<2>(snakehead::Int(p), mod_1), snakehead::Int(p), mod_2),
-                    734);
+                    736);
         snakehead::Int j = mod_2;
         while (e > 0) {
-            // L736: while e > 0 and factors[j] % p == 0:
+            // L738: while e > 0 and factors[j] % p == 0:
             //           factors[j] //= p
             //           e -= 1
             while (true) {
                 bool and_1 = e > 0;
                 if (and_1) {
                     snakehead::Int mod_3{};
-                    SNK_REQUIRE(snakehead::mod(factors[j], p, mod_3), 736);
+                    SNK_REQUIRE(snakehead::mod(factors[j], p, mod_3), 738);
                     and_1 = mod_3 == 0;
                 }
                 if (!and_1)
                     break;
                 snakehead::Int r_2{};
-                SNK_REQUIRE(snakehead::floordiv(factors[j], snakehead::Int(p), r_2), 737);
+                SNK_REQUIRE(snakehead::floordiv(factors[j], snakehead::Int(p), r_2), 739);
                 factors.set(j, r_2);
                 e = snakehead::own::sub<1>(e, snakehead::Int(1));
             }
@@ -1312,7 +1316,7 @@ snakehead::Int comb(snakehead::Int n, snakehead::Int k)
     return r;
 }
 
-// L746: def perm(n: int, k: int | None = None, /) -> int:
+// L748: def perm(n: int, k: int | None = None, /) -> int:
 // Number of ways to choose k items from n items without repetition and with order.
 //
 // Evaluates to n! / (n - k)! when k <= n and evaluates
@@ -1327,26 +1331,26 @@ snakehead::Int perm(snakehead::Int n, std::variant<snakehead::Int, std::monostat
 {
     SNK_LIB_FRAME(snakehead::Int);
     if (k.index() == 1) {
-        // L759: return factorial(n)
+        // L761: return factorial(n)
         snakehead::Int factorial_1 = ::snk::math::factorial(n);
-        SNK_CHECK(759);
+        SNK_CHECK(761);
         return factorial_1;
     }
     if (n < 0) {
-        // L761: raise ValueError("n must be a non-negative integer")
+        // L763: raise ValueError("n must be a non-negative integer")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("n must be a non-negative integer"))),
-                  761);
+                  763);
     }
     if (*std::get_if<0>(&k) < 0) {
-        // L763: raise ValueError("k must be a non-negative integer")
+        // L765: raise ValueError("k must be a non-negative integer")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("k must be a non-negative integer"))),
-                  763);
+                  765);
     }
     if (*std::get_if<0>(&k) > n) {
         return 0;
     }
     snakehead::Int r = 1;
-    // L768: for i in range(k):
+    // L770: for i in range(k):
     //           r *= n - i
     snakehead::Int i_from_1 = snakehead::Int(0);
     snakehead::Int i_to_1 = *std::get_if<0>(&k);
