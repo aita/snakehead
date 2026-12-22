@@ -5,36 +5,40 @@ file keyboard_interrupt.impl.cpp keyboard_interrupt.py
 34 10 def work(n: int) -> int:
 39 11 total = 0
 44 12 for i in range(n):
-54 13 if i == 3:
-56 14 raise Stop("at", i)
-59 15 total += i
-62 16 return total
-f 35 63 10 work
-66 19 def guarded(n: int) -> str:
-72 20 try:
-76 21 return str(work(n))
-l 73 79
-81 23 return "caught by except Exception"
-l 80 82
-84 25 print("finally ran")
-l 83 85
+55 13 if i == 3:
+57 14 raise Stop("at", i)
+60 15 total += i
+64 12 for i in range(n):
+67 13 if i == 3:
+69 14 raise Stop("at", i)
+72 15 total += i
+76 16 return total
+f 35 77 10 work
+80 19 def guarded(n: int) -> str:
 86 20 try:
-f 67 88 19 guarded
-91 28 def main() -> None:
-96 29 try:
-100 30 print(guarded(10))
-l 97 103
-105 32 print("interrupted:", type(e).__name__, len(e.args), str(e), isinstance(e, BaseException), isinstance(e, Exception))
-l 104 108
-109 29 try:
-111 33 print(guarded(2))
-114 34 try:
-118 35 raise KeyboardInterrupt
-l 115 119
-121 37 print(repr(e), str(e) == "")
-l 120 122
-123 34 try:
-125 38 print(work(5))
-f 92 128 28 main
-131 41 main()
-f 132 138 1 <module>
+90 21 return str(work(n))
+l 87 93
+95 23 return "caught by except Exception"
+l 94 96
+98 25 print("finally ran")
+l 97 99
+100 20 try:
+f 81 102 19 guarded
+105 28 def main() -> None:
+110 29 try:
+114 30 print(guarded(10))
+l 111 117
+119 32 print("interrupted:", type(e).__name__, len(e.args), str(e), isinstance(e, BaseException), isinstance(e, Exception))
+l 118 122
+123 29 try:
+125 33 print(guarded(2))
+128 34 try:
+132 35 raise KeyboardInterrupt
+l 129 133
+135 37 print(repr(e), str(e) == "")
+l 134 136
+137 34 try:
+139 38 print(work(5))
+f 106 142 28 main
+145 41 main()
+f 146 152 1 <module>

@@ -163,26 +163,51 @@ snakehead::str zero(snakehead::Int n)
             std::int64_t a_b_1 = 0;
             bool a_cut_1 = false;
             snakehead::range_bounds(a_from_1, a_to_1, 1, a_a_1, a_b_1, nullptr, &a_cut_1);
-            for (std::int64_t a = a_a_1; a < a_b_1 || snakehead::range_cut(a_cut_1); ) {
-                SNK_SAFEPOINT(64);
-                const std::int64_t a_end_1 = snakehead::range_block_end(a, a_b_1, 1);
-                for (; a < a_end_1; a++) {
+            if (a_cut_1) {
+                snakehead::RangeLoop<true> a_range_1 = snakehead::RangeLoop<true>(a_from_1, a_to_1,
+                                                                                  1);
+                snakehead::Int a_big_1;
+                for (; a_range_1.next(a_big_1); ) {
+                    SNK_SAFEPOINT(64);
                     snakehead::try_(
                         [&] {
                             SNK_FRAME(void);
                             // L66: out += str(a // b) + str(a % b) + ","
                             snakehead::Int floordiv_1{};
-                            SNK_REQUIRE(snakehead::floordiv(snakehead::Int(a), snakehead::Int(b), floordiv_1),
+                            SNK_REQUIRE(snakehead::floordiv(a_big_1, snakehead::Int(b), floordiv_1),
                                         66);
                             snakehead::str tmp_1 = snakehead::to_str(floordiv_1);
                             snakehead::Int mod_1{};
-                            SNK_REQUIRE(snakehead::mod(snakehead::Int(a), b, mod_1), 66);
+                            SNK_REQUIRE(snakehead::mod(a_big_1, b, mod_1), 66);
                             out_ += tmp_1 + snakehead::to_str(mod_1) + ",";
                         },
                         snakehead::quiet(snakehead::except<snakehead::ZeroDivisionError>([&](snakehead::ZeroDivisionError*) {
                             out_ += "z,";
                         })));
                     snakehead::onward_if_raised();
+                }
+            } else {
+                for (std::int64_t a = a_a_1; a < a_b_1; ) {
+                    SNK_SAFEPOINT(64);
+                    const std::int64_t a_end_1 = snakehead::range_block_end(a, a_b_1, 1);
+                    for (; a < a_end_1; a++) {
+                        snakehead::try_(
+                            [&] {
+                                SNK_FRAME(void);
+                                // L66: out += str(a // b) + str(a % b) + ","
+                                snakehead::Int floordiv_2{};
+                                SNK_REQUIRE(snakehead::floordiv(snakehead::Int(a), snakehead::Int(b), floordiv_2),
+                                            66);
+                                snakehead::str tmp_2 = snakehead::to_str(floordiv_2);
+                                snakehead::Int mod_2{};
+                                SNK_REQUIRE(snakehead::mod(snakehead::Int(a), b, mod_2), 66);
+                                out_ += tmp_2 + snakehead::to_str(mod_2) + ",";
+                            },
+                            snakehead::quiet(snakehead::except<snakehead::ZeroDivisionError>([&](snakehead::ZeroDivisionError*) {
+                                out_ += "z,";
+                            })));
+                        snakehead::onward_if_raised();
+                    }
                 }
             }
         }
@@ -212,20 +237,22 @@ snakehead::str negative_count(snakehead::Int n)
             std::int64_t a_b_1 = 0;
             bool a_cut_1 = false;
             snakehead::range_bounds(a_from_1, a_to_1, 1, a_a_1, a_b_1, nullptr, &a_cut_1);
-            for (std::int64_t a = a_a_1; a < a_b_1 || snakehead::range_cut(a_cut_1); ) {
-                SNK_SAFEPOINT(75);
-                const std::int64_t a_end_1 = snakehead::range_block_end(a, a_b_1, 1);
-                for (; a < a_end_1; a++) {
+            if (a_cut_1) {
+                snakehead::RangeLoop<true> a_range_1 = snakehead::RangeLoop<true>(a_from_1, a_to_1,
+                                                                                  1);
+                snakehead::Int a_big_1;
+                for (; a_range_1.next(a_big_1); ) {
+                    SNK_SAFEPOINT(75);
                     snakehead::try_(
                         [&] {
                             SNK_FRAME(void);
                             // L77: out += str(a << c) + str(a >> c) + ","
                             snakehead::Int lshift_1{};
-                            SNK_REQUIRE(snakehead::lshift(snakehead::Int(a), snakehead::Int(c), lshift_1),
+                            SNK_REQUIRE(snakehead::lshift(a_big_1, snakehead::Int(c), lshift_1),
                                         77);
                             snakehead::str tmp_1 = snakehead::to_str(lshift_1);
                             snakehead::Int rshift_1{};
-                            SNK_REQUIRE(snakehead::rshift(snakehead::Int(a), snakehead::Int(c), rshift_1),
+                            SNK_REQUIRE(snakehead::rshift(a_big_1, snakehead::Int(c), rshift_1),
                                         77);
                             out_ += tmp_1 + snakehead::to_str(rshift_1) + ",";
                         },
@@ -233,6 +260,30 @@ snakehead::str negative_count(snakehead::Int n)
                             out_ += "v,";
                         })));
                     snakehead::onward_if_raised();
+                }
+            } else {
+                for (std::int64_t a = a_a_1; a < a_b_1; ) {
+                    SNK_SAFEPOINT(75);
+                    const std::int64_t a_end_1 = snakehead::range_block_end(a, a_b_1, 1);
+                    for (; a < a_end_1; a++) {
+                        snakehead::try_(
+                            [&] {
+                                SNK_FRAME(void);
+                                // L77: out += str(a << c) + str(a >> c) + ","
+                                snakehead::Int lshift_2{};
+                                SNK_REQUIRE(snakehead::lshift(snakehead::Int(a), snakehead::Int(c), lshift_2),
+                                            77);
+                                snakehead::str tmp_2 = snakehead::to_str(lshift_2);
+                                snakehead::Int rshift_2{};
+                                SNK_REQUIRE(snakehead::rshift(snakehead::Int(a), snakehead::Int(c), rshift_2),
+                                            77);
+                                out_ += tmp_2 + snakehead::to_str(rshift_2) + ",";
+                            },
+                            snakehead::quiet(snakehead::except<snakehead::ValueError>([&](snakehead::ValueError*) {
+                                out_ += "v,";
+                            })));
+                        snakehead::onward_if_raised();
+                    }
                 }
             }
         }

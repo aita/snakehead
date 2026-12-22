@@ -336,15 +336,10 @@ bool cleanup::body_1(snakehead::Int& out)
                                                               100};
     switch (tstate_1) {
     case 0:
-        // L102: for i in range(n):
-        //           yield i
         i_from_1 = snakehead::Int(0);
         i_to_1 = n;
-        i_a_1 = 0;
-        i_b_1 = 0;
-        i_cut_1 = false;
-        snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-        for (i = i_a_1; i < i_b_1 || snakehead::range_cut(i_cut_1); i++) {
+        i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
+        for (; i_range_1.next(i); ) {
             if (!SNK_POLL()) {
                 tstate_1 = 0;
                 return false;
@@ -445,9 +440,7 @@ void cleanup::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->i);
     snakehead::trace(t, this->i_from_1);
     snakehead::trace(t, this->i_to_1);
-    snakehead::trace(t, this->i_a_1);
-    snakehead::trace(t, this->i_b_1);
-    snakehead::trace(t, this->i_cut_1);
+    snakehead::trace(t, this->i_range_1);
     snakehead::trace(t, this->tstate_1);
     snakehead::trace(t, this->hexc_1);
     snakehead::trace(t, this->held_1);
@@ -475,21 +468,16 @@ bool inner::snk_h_step(snakehead::Int& out)
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
-        // L109: for i in range(n):
-        //           yield i * 10
         i_from_1 = snakehead::Int(0);
         i_to_1 = n;
-        i_a_1 = 0;
-        i_b_1 = 0;
-        i_cut_1 = false;
-        snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-        for (i = i_a_1; i < i_b_1 || snakehead::range_cut(i_cut_1); i++) {
+        i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
+        for (; i_range_1.next(i); ) {
             if (!SNK_POLL()) {
                 state = -1;
                 return snakehead::raised_out(this);
             }
             // L110: yield i * 10
-            out = snakehead::Int(i) * 10;
+            out = i * 10;
             state = 1;
             return true;
         case 1:;
@@ -534,9 +522,7 @@ void inner::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->i);
     snakehead::trace(t, this->i_from_1);
     snakehead::trace(t, this->i_to_1);
-    snakehead::trace(t, this->i_a_1);
-    snakehead::trace(t, this->i_b_1);
-    snakehead::trace(t, this->i_cut_1);
+    snakehead::trace(t, this->i_range_1);
 }
 
 const snakehead::GcType inner::gc_type{sizeof(inner), &snakehead::trace_object<inner>, nullptr,

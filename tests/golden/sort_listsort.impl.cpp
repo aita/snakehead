@@ -131,10 +131,11 @@ snakehead::list<double> make(snakehead::str kind, snakehead::Int n, snakehead::I
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    for (std::int64_t i = i_a_1; i < i_b_1 || snakehead::range_cut(i_cut_1); ) {
-        SNK_SAFEPOINT(44);
-        const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
-        for (; i < i_end_1; i++) {
+    if (i_cut_1) {
+        snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
+        snakehead::Int i_big_1;
+        for (; i_range_1.next(i_big_1); ) {
+            SNK_SAFEPOINT(44);
             snakehead::Int r = rng->next();
             SNK_CHECK(45);
             if (kind == "random") {
@@ -142,15 +143,39 @@ snakehead::list<double> make(snakehead::str kind, snakehead::Int n, snakehead::I
             } else if (kind == "dups") {
                 out_.append(snakehead::to_float(r % 8));
             } else if (kind == "sorted") {
-                out_.append(static_cast<double>(i));
+                out_.append(snakehead::to_float(i_big_1));
             } else if (kind == "reversed") {
-                out_.append(snakehead::to_float(n - i));
+                out_.append(snakehead::to_float(n - i_big_1));
             } else if (kind == "sawtooth") {
-                out_.append(snakehead::to_float(snakehead::Int(i) % 23));
+                out_.append(snakehead::to_float(i_big_1 % 23));
             } else if (kind == "nan") {
                 out_.append(r % 9 == 0 ? nan : snakehead::to_float(r % 1000));
             } else {
                 out_.append(r % 3 == 0 ? nan : snakehead::to_float(r % 4));
+            }
+        }
+    } else {
+        for (std::int64_t i = i_a_1; i < i_b_1; ) {
+            SNK_SAFEPOINT(44);
+            const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
+            for (; i < i_end_1; i++) {
+                snakehead::Int r = rng->next();
+                SNK_CHECK(45);
+                if (kind == "random") {
+                    out_.append(snakehead::to_float(r % 100000));
+                } else if (kind == "dups") {
+                    out_.append(snakehead::to_float(r % 8));
+                } else if (kind == "sorted") {
+                    out_.append(static_cast<double>(i));
+                } else if (kind == "reversed") {
+                    out_.append(snakehead::to_float(n - i));
+                } else if (kind == "sawtooth") {
+                    out_.append(snakehead::to_float(snakehead::Int(i) % 23));
+                } else if (kind == "nan") {
+                    out_.append(r % 9 == 0 ? nan : snakehead::to_float(r % 1000));
+                } else {
+                    out_.append(r % 3 == 0 ? nan : snakehead::to_float(r % 4));
+                }
             }
         }
     }
@@ -431,13 +456,24 @@ void big_cases()
             snakehead::range_bounds(snk_h_v_i_112_18_from_1, snk_h_v_i_112_18_to_1, 1,
                                     snk_h_v_i_112_18_a_1, snk_h_v_i_112_18_b_1, nullptr,
                                     &snk_h_v_i_112_18_cut_1);
-            for (std::int64_t snk_h_v_i_112_18 = snk_h_v_i_112_18_a_1; snk_h_v_i_112_18 < snk_h_v_i_112_18_b_1 || snakehead::range_cut(snk_h_v_i_112_18_cut_1); ) {
-                SNK_SAFEPOINT(112);
-                const std::int64_t snk_h_v_i_112_18_end_1 = snakehead::range_block_end(snk_h_v_i_112_18,
-                                                                                       snk_h_v_i_112_18_b_1,
-                                                                                       1);
-                for (; snk_h_v_i_112_18 < snk_h_v_i_112_18_end_1; snk_h_v_i_112_18++) {
-                    snk_h_comp_112_18.append(snk_h_v_i_112_18);
+            if (snk_h_v_i_112_18_cut_1) {
+                snakehead::RangeLoop<true> snk_h_v_i_112_18_range_1 = snakehead::RangeLoop<true>(snk_h_v_i_112_18_from_1,
+                                                                                                 snk_h_v_i_112_18_to_1,
+                                                                                                 1);
+                snakehead::Int snk_h_v_i_112_18_big_1;
+                for (; snk_h_v_i_112_18_range_1.next(snk_h_v_i_112_18_big_1); ) {
+                    SNK_SAFEPOINT(112);
+                    snk_h_comp_112_18.append(snk_h_v_i_112_18_big_1);
+                }
+            } else {
+                for (std::int64_t snk_h_v_i_112_18 = snk_h_v_i_112_18_a_1; snk_h_v_i_112_18 < snk_h_v_i_112_18_b_1; ) {
+                    SNK_SAFEPOINT(112);
+                    const std::int64_t snk_h_v_i_112_18_end_1 = snakehead::range_block_end(snk_h_v_i_112_18,
+                                                                                           snk_h_v_i_112_18_b_1,
+                                                                                           1);
+                    for (; snk_h_v_i_112_18 < snk_h_v_i_112_18_end_1; snk_h_v_i_112_18++) {
+                        snk_h_comp_112_18.append(snk_h_v_i_112_18);
+                    }
                 }
             }
             snakehead::list<snakehead::Int> idx = snk_h_comp_112_18;
@@ -457,13 +493,24 @@ void big_cases()
             snakehead::range_bounds(snk_h_v_i_115_18_from_1, snk_h_v_i_115_18_to_1, 1,
                                     snk_h_v_i_115_18_a_1, snk_h_v_i_115_18_b_1, nullptr,
                                     &snk_h_v_i_115_18_cut_1);
-            for (std::int64_t snk_h_v_i_115_18 = snk_h_v_i_115_18_a_1; snk_h_v_i_115_18 < snk_h_v_i_115_18_b_1 || snakehead::range_cut(snk_h_v_i_115_18_cut_1); ) {
-                SNK_SAFEPOINT(115);
-                const std::int64_t snk_h_v_i_115_18_end_1 = snakehead::range_block_end(snk_h_v_i_115_18,
-                                                                                       snk_h_v_i_115_18_b_1,
-                                                                                       1);
-                for (; snk_h_v_i_115_18 < snk_h_v_i_115_18_end_1; snk_h_v_i_115_18++) {
-                    snk_h_comp_115_18.append(snk_h_v_i_115_18);
+            if (snk_h_v_i_115_18_cut_1) {
+                snakehead::RangeLoop<true> snk_h_v_i_115_18_range_1 = snakehead::RangeLoop<true>(snk_h_v_i_115_18_from_1,
+                                                                                                 snk_h_v_i_115_18_to_1,
+                                                                                                 1);
+                snakehead::Int snk_h_v_i_115_18_big_1;
+                for (; snk_h_v_i_115_18_range_1.next(snk_h_v_i_115_18_big_1); ) {
+                    SNK_SAFEPOINT(115);
+                    snk_h_comp_115_18.append(snk_h_v_i_115_18_big_1);
+                }
+            } else {
+                for (std::int64_t snk_h_v_i_115_18 = snk_h_v_i_115_18_a_1; snk_h_v_i_115_18 < snk_h_v_i_115_18_b_1; ) {
+                    SNK_SAFEPOINT(115);
+                    const std::int64_t snk_h_v_i_115_18_end_1 = snakehead::range_block_end(snk_h_v_i_115_18,
+                                                                                           snk_h_v_i_115_18_b_1,
+                                                                                           1);
+                    for (; snk_h_v_i_115_18 < snk_h_v_i_115_18_end_1; snk_h_v_i_115_18++) {
+                        snk_h_comp_115_18.append(snk_h_v_i_115_18);
+                    }
                 }
             }
             idx = snk_h_comp_115_18;

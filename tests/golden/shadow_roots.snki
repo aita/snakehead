@@ -24,4 +24,4 @@ def big(i: int) -> int: may raise KeyboardInterrupt, RecursionError; may allocat
 def bigints() -> int: may raise KeyboardInterrupt, RecursionError; may allocate
 def $init() -> None: may raise MemoryError, OverflowError, KeyboardInterrupt, RecursionError, IndexError, ValueError; may allocate
 def $start() -> None: may raise MemoryError, OverflowError, KeyboardInterrupt, RecursionError, IndexError, ValueError; may allocate
-cpp-interface b74240bb7d3899be3d026ad8c4418285
+cpp-interface db457594743d5817cb21c625486e6fa3

@@ -54,22 +54,16 @@ bool two::snk_h_step(std::pair<snakehead::Int, snakehead::Int>& out)
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
-        // L125: for k in range(n):
-        //           yield (k, k * k)
         k_from_1 = snakehead::Int(0);
         k_to_1 = n;
-        k_a_1 = 0;
-        k_b_1 = 0;
-        k_cut_1 = false;
-        snakehead::range_bounds(k_from_1, k_to_1, 1, k_a_1, k_b_1, nullptr, &k_cut_1);
-        for (k = k_a_1; k < k_b_1 || snakehead::range_cut(k_cut_1); k++) {
+        k_range_1 = snakehead::RangeLoop<true>(k_from_1, k_to_1, 1);
+        for (; k_range_1.next(k); ) {
             if (!SNK_POLL()) {
                 state = -1;
                 return snakehead::raised_out(this);
             }
             // L126: yield (k, k * k)
-            out = std::pair<snakehead::Int, snakehead::Int>{k,
-                                                            snakehead::Int(k) * snakehead::Int(k)};
+            out = std::pair<snakehead::Int, snakehead::Int>{k, k * k};
             state = 1;
             return true;
         case 1:;
@@ -114,9 +108,7 @@ void two::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->k);
     snakehead::trace(t, this->k_from_1);
     snakehead::trace(t, this->k_to_1);
-    snakehead::trace(t, this->k_a_1);
-    snakehead::trace(t, this->k_b_1);
-    snakehead::trace(t, this->k_cut_1);
+    snakehead::trace(t, this->k_range_1);
 }
 
 const snakehead::GcType two::gc_type{sizeof(two), &snakehead::trace_object<two>, nullptr, true, 0,

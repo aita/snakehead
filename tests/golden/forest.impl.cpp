@@ -288,19 +288,36 @@ tree::TreeNode* build(snakehead::Int count)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    for (std::int64_t i = i_a_1; i < i_b_1 || snakehead::range_cut(i_cut_1); ) {
-        SNK_SAFEPOINT(94);
-        const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
-        for (; i < i_end_1; i++) {
-            Item* it = snakehead::init(snakehead::make<Item>(), snakehead::format("n", i), i);
+    if (i_cut_1) {
+        snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
+        snakehead::Int i_big_1;
+        for (; i_range_1.next(i_big_1); ) {
+            SNK_SAFEPOINT(94);
+            Item* it = snakehead::init(snakehead::make<Item>(), snakehead::format("n", i_big_1),
+                                       i_big_1);
             SNK_CHECK(95);
             // L96: link(made[(i * 7) % len(made)], it)
             snakehead::Int mod_1{};
-            SNK_REQUIRE(snakehead::own::mod<1>(snakehead::Int(i) * 7, snakehead::len(made), mod_1),
-                        96);
+            SNK_REQUIRE(snakehead::own::mod<1>(i_big_1 * 7, snakehead::len(made), mod_1), 96);
             snakehead::host_call_allocating(tree::link, made[mod_1], it);
             SNK_CHECK(96);
             made.append(it);
+        }
+    } else {
+        for (std::int64_t i = i_a_1; i < i_b_1; ) {
+            SNK_SAFEPOINT(94);
+            const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
+            for (; i < i_end_1; i++) {
+                Item* it = snakehead::init(snakehead::make<Item>(), snakehead::format("n", i), i);
+                SNK_CHECK(95);
+                // L96: link(made[(i * 7) % len(made)], it)
+                snakehead::Int mod_2{};
+                SNK_REQUIRE(snakehead::own::mod<1>(snakehead::Int(i) * 7, snakehead::len(made), mod_2),
+                            96);
+                snakehead::host_call_allocating(tree::link, made[mod_2], it);
+                SNK_CHECK(96);
+                made.append(it);
+            }
         }
     }
     return root;
@@ -610,13 +627,24 @@ snakehead::Int shrinking()
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    for (std::int64_t i = i_a_1; i < i_b_1 || snakehead::range_cut(i_cut_1); ) {
-        SNK_SAFEPOINT(199);
-        const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
-        for (; i < i_end_1; i++) {
-            total = snakehead::own::add<1>(total, xs[i]);
+    if (i_cut_1) {
+        snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
+        snakehead::Int i_big_1;
+        for (; i_range_1.next(i_big_1); ) {
+            SNK_SAFEPOINT(199);
+            total = snakehead::own::add<1>(total, xs[i_big_1]);
             snakehead::host_call(tree::take_last, xs);
             SNK_CHECK(201);
+        }
+    } else {
+        for (std::int64_t i = i_a_1; i < i_b_1; ) {
+            SNK_SAFEPOINT(199);
+            const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
+            for (; i < i_end_1; i++) {
+                total = snakehead::own::add<1>(total, xs[i]);
+                snakehead::host_call(tree::take_last, xs);
+                SNK_CHECK(201);
+            }
         }
     }
     return total;

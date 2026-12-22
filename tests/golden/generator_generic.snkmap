@@ -30,16 +30,16 @@ c 506 541 36 pairs
 670 47 yield x
 c 651 683 45 Bag_each
 729 49 def twice(self, n: int) -> Iterator[T]:
-778 50 for _ in range(n):
-790 51 yield from self.each()
-c 767 805 49 Bag_twice
-857 42 def __init__(self, items: list[T]) -> None:
-862 43 self.items = items
-f 858 863 42 __init__
-866 45 def each(self) -> Iterator[T]:
-f 867 872 45 each
-875 49 def twice(self, n: int) -> Iterator[T]:
-f 876 881 49 twice
+774 50 for _ in range(n):
+783 51 yield from self.each()
+c 765 798 49 Bag_twice
+848 42 def __init__(self, items: list[T]) -> None:
+853 43 self.items = items
+f 849 854 42 __init__
+857 45 def each(self) -> Iterator[T]:
+f 858 863 45 each
+866 49 def twice(self, n: int) -> Iterator[T]:
+f 867 872 49 twice
 file generator_generic.impl.cpp generator_generic.py
 0 85 main()
 g 25

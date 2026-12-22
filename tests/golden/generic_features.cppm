@@ -287,14 +287,26 @@ template <class T> snakehead::list<T> map_with(snakehead::list<T> xs, snakehead:
         std::int64_t _b_1 = 0;
         bool _cut_1 = false;
         snakehead::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
-        for (std::int64_t _ = _a_1; _ < _b_1 || snakehead::range_cut(_cut_1); ) {
-            SNK_SAFEPOINT(89);
-            const std::int64_t _end_1 = snakehead::range_block_end(_, _b_1, 1);
-            for (; _ < _end_1; _++) {
+        if (_cut_1) {
+            snakehead::RangeLoop<true> _range_1 = snakehead::RangeLoop<true>(_from_1, _to_1, 1);
+            snakehead::Int _big_1;
+            for (; _range_1.next(_big_1); ) {
+                SNK_SAFEPOINT(89);
                 // L90: y = step(y)
                 T result_1 = step(y);
                 SNK_CHECK(90);
                 y = result_1;
+            }
+        } else {
+            for (std::int64_t _ = _a_1; _ < _b_1; ) {
+                SNK_SAFEPOINT(89);
+                const std::int64_t _end_1 = snakehead::range_block_end(_, _b_1, 1);
+                for (; _ < _end_1; _++) {
+                    // L90: y = step(y)
+                    T result_2 = step(y);
+                    SNK_CHECK(90);
+                    y = result_2;
+                }
             }
         }
         out_.append(y);

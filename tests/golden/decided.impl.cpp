@@ -102,14 +102,26 @@ snakehead::Int Box::fill(snakehead::Int n)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    for (std::int64_t i = i_a_1; i < i_b_1 || snakehead::range_cut(i_cut_1); ) {
-        SNK_SAFEPOINT(36);
-        const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
-        for (; i < i_end_1; i++) {
+    if (i_cut_1) {
+        snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
+        snakehead::Int i_big_1;
+        for (; i_range_1.next(i_big_1); ) {
+            SNK_SAFEPOINT(36);
             // L37: self.kids.append(i)
             SNK_REQUIRE(snakehead::holds_member<0>(kids, "field 'kids' of 'Box'", "list", "list|NoneType"),
                         37);
-            (*std::get_if<0>(&kids)).append(i);
+            (*std::get_if<0>(&kids)).append(i_big_1);
+        }
+    } else {
+        for (std::int64_t i = i_a_1; i < i_b_1; ) {
+            SNK_SAFEPOINT(36);
+            const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
+            for (; i < i_end_1; i++) {
+                // L37: self.kids.append(i)
+                SNK_REQUIRE(snakehead::holds_member<0>(kids, "field 'kids' of 'Box'", "list", "list|NoneType"),
+                            37);
+                (*std::get_if<0>(&kids)).append(i);
+            }
         }
     }
     // L38: return len(self.kids)

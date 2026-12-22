@@ -65,12 +65,10 @@ struct chunks final : snakehead::Generator<snakehead::list<snakehead::str>, snak
     static constexpr bool holds_exc = false;
     snakehead::Int n;
     snakehead::list<snakehead::str> acc;
-    std::int64_t i = 0;
+    snakehead::Int i;
     snakehead::Int i_from_1;
     snakehead::Int i_to_1;
-    std::int64_t i_a_1;
-    std::int64_t i_b_1;
-    bool i_cut_1;
+    snakehead::RangeLoop<true> i_range_1;
 
     explicit chunks(snakehead::Int n);
 
@@ -94,13 +92,11 @@ struct pairs final : snakehead::Generator<std::pair<snakehead::str, snakehead::l
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
     snakehead::Int n;
-    std::int64_t i = 0;
+    snakehead::Int i;
     snakehead::str name;
     snakehead::Int i_from_1;
     snakehead::Int i_to_1;
-    std::int64_t i_a_1;
-    std::int64_t i_b_1;
-    bool i_cut_1;
+    snakehead::RangeLoop<true> i_range_1;
 
     explicit pairs(snakehead::Int n);
 

@@ -4,14 +4,14 @@ file generator_nested.cppm generator_nested.py
 24 11 def each(extra: int) -> Iterator[int]:
 54 21 def walk() -> Iterator[str]:
 95 37 def count(n: int) -> Iterator[int]:
-125 48 def inner() -> Iterator[str]:
-152 61 def avg() -> Generator[float, float, None]:
-183 11 def each(extra: int) -> Iterator[int]:
-196 21 def walk() -> Iterator[str]:
-208 37 def count(n: int) -> Iterator[int]:
-219 48 def inner() -> Iterator[str]:
-228 47 def middle() -> None:
-240 61 def avg() -> Generator[float, float, None]:
+123 48 def inner() -> Iterator[str]:
+150 61 def avg() -> Generator[float, float, None]:
+181 11 def each(extra: int) -> Iterator[int]:
+194 21 def walk() -> Iterator[str]:
+206 37 def count(n: int) -> Iterator[int]:
+217 48 def inner() -> Iterator[str]:
+226 47 def middle() -> None:
+238 61 def avg() -> Generator[float, float, None]:
 file generator_nested.impl.cpp generator_nested.py
 0 86 main()
 42 12 for x in xs:
@@ -24,83 +24,83 @@ c 114 142 21 walk_gen
 c 146 150 21 walk_gen
 165 22 try:
 c 154 181 21 walk_gen
-251 38 for i in range(n):
-263 39 yield start + i
-c 240 276 37 count_gen
-337 49 for n in names:
-347 50 yield prefix + n
-c 328 360 48 inner_gen
-413 62 total = 0.0
-414 63 n = 0
-415 64 while True:
-421 65 x = yield total / n * scale if n > 0 else 0.0
-446 66 total += x
-447 67 n += 1
-c 405 452 61 avg_gen
-498 11 def each(extra: int) -> Iterator[int]:
-f 499 504 11 each
-514 8 def scaled(xs: list[int], k: int) -> list[int]:
-519 9 offset = k * 100
-520 11 def each(extra: int) -> Iterator[int]:
-523 15 return [y for y in each(1)]
-l 530 536
-l 537 539
-f 515 542 8 scaled
-544 21 def walk() -> Iterator[str]:
-f 545 550 21 walk
-559 18 def first_two(xs: list[str]) -> None:
-564 19 label = "item"
-565 21 def walk() -> Iterator[str]:
-566 28 n = 0
-573 29 for s in walk():
-581 30 print(s)
-582 31 n += 1
-583 32 if n == 2:
-584 33 break
-l 577 587
-l 588 590
-591 29 for s in walk():
-f 560 592 18 first_two
-594 37 def count(n: int) -> Iterator[int]:
-f 595 600 37 count
-608 36 def make_counter(start: int) -> Callable[[int], Iterator[int]]:
-613 37 def count(n: int) -> Iterator[int]:
-614 41 return count
-f 609 615 36 make_counter
-617 48 def inner() -> Iterator[str]:
-f 618 623 48 inner
-631 47 def middle() -> None:
-636 48 def inner() -> Iterator[str]:
-640 52 for s in inner():
-648 53 print(s)
-l 644 650
-l 651 653
-654 52 for s in inner():
-f 632 655 47 middle
-664 44 def outer(names: list[str]) -> None:
-669 45 prefix = ">"
-670 47 def middle() -> None:
-671 55 middle()
-f 665 673 44 outer
-675 61 def avg() -> Generator[float, float, None]:
-f 676 681 61 avg
-689 58 def averages() -> None:
-694 59 scale = 2.0
-695 61 def avg() -> Generator[float, float, None]:
-697 69 g = avg()
-701 70 print(next(g))
-705 71 print(g.send(1.0))
-709 72 print(g.send(3.0))
-f 690 712 58 averages
-715 75 def main() -> None:
-721 76 print(scaled([1, 2, 3], 2))
-725 77 first_two(["a", "b", "c"])
-727 78 c = make_counter(10)
-732 79 for v in c(3):
-740 80 print("count", v)
-l 736 742
-l 743 745
-746 79 for v in c(3):
-747 81 outer(["x", "y"])
-749 82 averages()
-f 716 751 75 main
+249 38 for i in range(n):
+258 39 yield start + i
+c 240 271 37 count_gen
+330 49 for n in names:
+340 50 yield prefix + n
+c 321 353 48 inner_gen
+406 62 total = 0.0
+407 63 n = 0
+408 64 while True:
+414 65 x = yield total / n * scale if n > 0 else 0.0
+439 66 total += x
+440 67 n += 1
+c 398 445 61 avg_gen
+491 11 def each(extra: int) -> Iterator[int]:
+f 492 497 11 each
+507 8 def scaled(xs: list[int], k: int) -> list[int]:
+512 9 offset = k * 100
+513 11 def each(extra: int) -> Iterator[int]:
+516 15 return [y for y in each(1)]
+l 523 529
+l 530 532
+f 508 535 8 scaled
+537 21 def walk() -> Iterator[str]:
+f 538 543 21 walk
+552 18 def first_two(xs: list[str]) -> None:
+557 19 label = "item"
+558 21 def walk() -> Iterator[str]:
+559 28 n = 0
+566 29 for s in walk():
+574 30 print(s)
+575 31 n += 1
+576 32 if n == 2:
+577 33 break
+l 570 580
+l 581 583
+584 29 for s in walk():
+f 553 585 18 first_two
+587 37 def count(n: int) -> Iterator[int]:
+f 588 593 37 count
+601 36 def make_counter(start: int) -> Callable[[int], Iterator[int]]:
+606 37 def count(n: int) -> Iterator[int]:
+607 41 return count
+f 602 608 36 make_counter
+610 48 def inner() -> Iterator[str]:
+f 611 616 48 inner
+624 47 def middle() -> None:
+629 48 def inner() -> Iterator[str]:
+633 52 for s in inner():
+641 53 print(s)
+l 637 643
+l 644 646
+647 52 for s in inner():
+f 625 648 47 middle
+657 44 def outer(names: list[str]) -> None:
+662 45 prefix = ">"
+663 47 def middle() -> None:
+664 55 middle()
+f 658 666 44 outer
+668 61 def avg() -> Generator[float, float, None]:
+f 669 674 61 avg
+682 58 def averages() -> None:
+687 59 scale = 2.0
+688 61 def avg() -> Generator[float, float, None]:
+690 69 g = avg()
+694 70 print(next(g))
+698 71 print(g.send(1.0))
+702 72 print(g.send(3.0))
+f 683 705 58 averages
+708 75 def main() -> None:
+714 76 print(scaled([1, 2, 3], 2))
+718 77 first_two(["a", "b", "c"])
+720 78 c = make_counter(10)
+725 79 for v in c(3):
+733 80 print("count", v)
+l 729 735
+l 736 738
+739 79 for v in c(3):
+740 81 outer(["x", "y"])
+742 82 averages()
+f 709 744 75 main

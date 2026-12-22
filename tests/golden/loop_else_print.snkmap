@@ -5,62 +5,66 @@ file loop_else_print.impl.cpp loop_else_print.py
 0 76 main()
 22 7 def find(xs: list[int], x: int) -> int:
 27 8 for i in range(len(xs)):
-42 9 if xs[i] == x:
-43 10 print("found at", i)
-44 11 break
-48 8 for i in range(len(xs)):
-49 13 return -1
-52 14 return xs.index(x)
-f 23 55 7 find
-58 17 def first_square_above(n: int) -> int:
-63 18 k = 0
-64 19 while k * k <= n:
-67 20 k += 1
-68 21 if k > 100:
-69 22 break
-73 19 while k * k <= n:
-74 24 print("found without a break")
-76 25 return k * k
-f 59 77 17 first_square_above
-80 28 def main() -> None:
-86 29 print(find([3, 1, 4], 4), find([3, 1, 4], 9))
-94 30 print(first_square_above(10))
-97 31 for row in [[1, 2], [3, 4]]:
-100 32 for v in row:
-103 33 if v == 2:
-104 34 break
-108 32 for v in row:
-109 36 print("row without 2:", row)
-112 37 for a in [1, 2, 3]:
-115 38 for b in [10, 20]:
-118 41 if a == 2:
-119 42 break
-122 43 print("after inner", a)
-124 37 for a in [1, 2, 3]:
-125 45 print("not reached")
-127 46 none: list[int] = []
-128 47 for x in none:
-130 48 print(x)
-132 50 print("empty loop: else runs")
-133 51 n = 0
-134 52 while n < 3:
-136 53 n += 1
-137 54 if n == 2:
-138 55 continue
-140 56 print("n", n)
-142 58 print("while done", n)
-143 59 print("a", "b", "c", sep="-")
-144 60 print("no newline", end="")
-145 61 print(" ...then this")
-146 62 print(1, 2.5, True, None, sep=", ", end=".\n")
-147 63 print("x", "y", sep=None, end=None)
-148 64 print(1, 2, 3, sep="")
-149 65 print(end="")
-150 66 print("", end="|")
-151 67 print()
-152 68 for i in range(3):
-153 69 print(i, end=" " if i < 2 else "\n")
-155 70 print("to", "stderr", sep="_", end="!\n", file=sys.stderr)
-156 71 print("multi\nline", "text", sep="\n")
-157 72 print("last without newline", end="")
-f 81 158 28 main
+45 9 if xs[i] == x:
+46 10 print("found at", i)
+47 11 break
+53 8 for i in range(len(xs)):
+54 9 if xs[i] == x:
+55 10 print("found at", i)
+56 11 break
+61 8 for i in range(len(xs)):
+62 13 return -1
+65 14 return xs.index(x)
+f 23 68 7 find
+71 17 def first_square_above(n: int) -> int:
+76 18 k = 0
+77 19 while k * k <= n:
+80 20 k += 1
+81 21 if k > 100:
+82 22 break
+86 19 while k * k <= n:
+87 24 print("found without a break")
+89 25 return k * k
+f 72 90 17 first_square_above
+93 28 def main() -> None:
+99 29 print(find([3, 1, 4], 4), find([3, 1, 4], 9))
+107 30 print(first_square_above(10))
+110 31 for row in [[1, 2], [3, 4]]:
+113 32 for v in row:
+116 33 if v == 2:
+117 34 break
+121 32 for v in row:
+122 36 print("row without 2:", row)
+125 37 for a in [1, 2, 3]:
+128 38 for b in [10, 20]:
+131 41 if a == 2:
+132 42 break
+135 43 print("after inner", a)
+137 37 for a in [1, 2, 3]:
+138 45 print("not reached")
+140 46 none: list[int] = []
+141 47 for x in none:
+143 48 print(x)
+145 50 print("empty loop: else runs")
+146 51 n = 0
+147 52 while n < 3:
+149 53 n += 1
+150 54 if n == 2:
+151 55 continue
+153 56 print("n", n)
+155 58 print("while done", n)
+156 59 print("a", "b", "c", sep="-")
+157 60 print("no newline", end="")
+158 61 print(" ...then this")
+159 62 print(1, 2.5, True, None, sep=", ", end=".\n")
+160 63 print("x", "y", sep=None, end=None)
+161 64 print(1, 2, 3, sep="")
+162 65 print(end="")
+163 66 print("", end="|")
+164 67 print()
+165 68 for i in range(3):
+166 69 print(i, end=" " if i < 2 else "\n")
+168 70 print("to", "stderr", sep="_", end="!\n", file=sys.stderr)
+169 71 print("multi\nline", "text", sep="\n")
+170 72 print("last without newline", end="")
+f 94 171 28 main

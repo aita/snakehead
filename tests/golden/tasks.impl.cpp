@@ -455,16 +455,10 @@ bool Counter_tick::snk_h_step(snakehead::Awaitable*& out)
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
-        // L43: for _ in range(n):
-        //          woke = await sleep(1)
-        //          self.ticks.append(woke)
         _from_1 = snakehead::Int(0);
         _to_1 = n;
-        _a_1 = 0;
-        _b_1 = 0;
-        _cut_1 = false;
-        snakehead::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
-        for (_ = _a_1; _ < _b_1 || snakehead::range_cut(_cut_1); _++) {
+        _range_1 = snakehead::RangeLoop<true>(_from_1, _to_1, 1);
+        for (; _range_1.next(_); ) {
             if (!SNK_POLL()) {
                 state = -1;
                 return snakehead::raised_out(this);
@@ -536,9 +530,7 @@ void Counter_tick::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->woke);
     snakehead::trace(t, this->_from_1);
     snakehead::trace(t, this->_to_1);
-    snakehead::trace(t, this->_a_1);
-    snakehead::trace(t, this->_b_1);
-    snakehead::trace(t, this->_cut_1);
+    snakehead::trace(t, this->_range_1);
     snakehead::trace(t, this->sleep_1);
     snakehead::trace(t, this->awaiting_1);
 }

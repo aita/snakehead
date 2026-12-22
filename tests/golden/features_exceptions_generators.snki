@@ -25,4 +25,4 @@ def throwing() -> Generator[int, None, None]: generator; may raise RecursionErro
 def main() -> None: may raise RecursionError, AppError, ValueError, RuntimeError, BaseException, TypeError, KeyboardInterrupt, StopIteration, AssertionError; may allocate
 def $init() -> None: may raise RecursionError, AppError, ValueError, RuntimeError, BaseException, TypeError, KeyboardInterrupt, StopIteration, AssertionError; may allocate
 def $start() -> None: may raise RecursionError, AppError, ValueError, RuntimeError, BaseException, TypeError, KeyboardInterrupt, StopIteration, AssertionError; may allocate
-cpp-interface f7174f64d1c5e9c81bee6d6331ff4f5e
+cpp-interface b881457763ec8a05e337d2f4727d0645

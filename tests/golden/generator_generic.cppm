@@ -738,12 +738,10 @@ struct Bag_twice final : snakehead::Generator<T, snakehead::NoneType, snakehead:
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::returned;
     Bag<T>* self = nullptr;
     snakehead::Int n;
-    std::int64_t _ = 0;
+    snakehead::Int _;
     snakehead::Int _from_1;
     snakehead::Int _to_1;
-    std::int64_t _a_1;
-    std::int64_t _b_1;
-    bool _cut_1;
+    snakehead::RangeLoop<true> _range_1;
     snakehead::Iterator<T>* inner_1 = nullptr;
 
     Bag_twice(Bag<T>* self, snakehead::Int n);
@@ -773,15 +771,10 @@ template <class T> bool Bag_twice<T>::snk_h_step(T& out)
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
-        // L50: for _ in range(n):
-        //          yield from self.each()
         _from_1 = snakehead::Int(0);
         _to_1 = n;
-        _a_1 = 0;
-        _b_1 = 0;
-        _cut_1 = false;
-        snakehead::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
-        for (_ = _a_1; _ < _b_1 || snakehead::range_cut(_cut_1); _++) {
+        _range_1 = snakehead::RangeLoop<true>(_from_1, _to_1, 1);
+        for (; _range_1.next(_); ) {
             if (!SNK_POLL()) {
                 state = -1;
                 return snakehead::raised_out(this);
@@ -835,9 +828,7 @@ template <class T> void Bag_twice<T>::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->_);
     snakehead::trace(t, this->_from_1);
     snakehead::trace(t, this->_to_1);
-    snakehead::trace(t, this->_a_1);
-    snakehead::trace(t, this->_b_1);
-    snakehead::trace(t, this->_cut_1);
+    snakehead::trace(t, this->_range_1);
     snakehead::trace(t, this->inner_1);
 }
 

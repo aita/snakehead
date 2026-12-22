@@ -490,25 +490,26 @@ void churn(snakehead::Int count)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    for (std::int64_t i = i_a_1; i < i_b_1 || snakehead::range_cut(i_cut_1); ) {
-        SNK_SAFEPOINT(142);
-        const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
-        for (; i < i_end_1; i++) {
+    if (i_cut_1) {
+        snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
+        snakehead::Int i_big_1;
+        for (; i_range_1.next(i_big_1); ) {
+            SNK_SAFEPOINT(142);
             snakehead::try_(
                 [&] {
                     SNK_FRAME(void);
                     // L144: p: Checked = Picky(i)
-                    Picky* picky_1 = snakehead::init(snakehead::make<Picky>(), i);
+                    Picky* picky_1 = snakehead::init(snakehead::make<Picky>(), i_big_1);
                     SNK_CHECK(144);
                     p = picky_1;
-                    if (snakehead::Int(i) % 5 == 0) {
+                    if (i_big_1 % 5 == 0) {
                         // L146: p = Lazy(i)
-                        Lazy* lazy_1 = snakehead::init(snakehead::make<Lazy>(), i);
+                        Lazy* lazy_1 = snakehead::init(snakehead::make<Lazy>(), i_big_1);
                         SNK_CHECK(146);
                         p = lazy_1;
                     }
                     made += 1;
-                    if (snakehead::Int(i) % 997 == 0) {
+                    if (i_big_1 % 997 == 0) {
                         kept.append(p);
                     }
                 },
@@ -516,6 +517,35 @@ void churn(snakehead::Int count)
                     bad += e->code % 7;
                 }));
             SNK_PASS
+        }
+    } else {
+        for (std::int64_t i = i_a_1; i < i_b_1; ) {
+            SNK_SAFEPOINT(142);
+            const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
+            for (; i < i_end_1; i++) {
+                snakehead::try_(
+                    [&] {
+                        SNK_FRAME(void);
+                        // L144: p: Checked = Picky(i)
+                        Picky* picky_2 = snakehead::init(snakehead::make<Picky>(), i);
+                        SNK_CHECK(144);
+                        p = picky_2;
+                        if (snakehead::Int(i) % 5 == 0) {
+                            // L146: p = Lazy(i)
+                            Lazy* lazy_2 = snakehead::init(snakehead::make<Lazy>(), i);
+                            SNK_CHECK(146);
+                            p = lazy_2;
+                        }
+                        made += 1;
+                        if (snakehead::Int(i) % 997 == 0) {
+                            kept.append(p);
+                        }
+                    },
+                    snakehead::except<Bad>([&](Bad* e) {
+                        bad += e->code % 7;
+                    }));
+                SNK_PASS
+            }
         }
     }
     snakehead::Int t = 0;

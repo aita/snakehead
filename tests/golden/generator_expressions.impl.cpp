@@ -333,15 +333,10 @@ bool summer::snk_h_step(snakehead::Int& out)
             state = -1;
             return snakehead::raised_out(this);
         }
-        // L68: for v in range((yield 11)):
-        //          print("v", v)
         v_from_1 = snakehead::Int(0);
         v_to_1 = sent_11;
-        v_a_1 = 0;
-        v_b_1 = 0;
-        v_cut_1 = false;
-        snakehead::range_bounds(v_from_1, v_to_1, 1, v_a_1, v_b_1, nullptr, &v_cut_1);
-        for (v = v_a_1; v < v_b_1 || snakehead::range_cut(v_cut_1); v++) {
+        v_range_1 = snakehead::RangeLoop<true>(v_from_1, v_to_1, 1);
+        for (; v_range_1.next(v); ) {
             if (!SNK_POLL()) {
                 state = -1;
                 return snakehead::raised_out(this);
@@ -424,9 +419,7 @@ void summer::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->show_1);
     snakehead::trace(t, this->v_from_1);
     snakehead::trace(t, this->v_to_1);
-    snakehead::trace(t, this->v_a_1);
-    snakehead::trace(t, this->v_b_1);
-    snakehead::trace(t, this->v_cut_1);
+    snakehead::trace(t, this->v_range_1);
 }
 
 const snakehead::GcType summer::gc_type{sizeof(summer), &snakehead::trace_object<summer>, nullptr,

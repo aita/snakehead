@@ -239,7 +239,7 @@ type placement = { decisions : (int, decision) Hashtbl.t; raw_loops : (int, unit
 
 (* Where each local is declared; [raw] (the lowering): also mark the range()-proven counters
    (Hir.var.raw) and their loops. *)
-let place ?(raw = true) (body : stmt list) ~(params : var list) : placement =
+let place ?(raw = true) ?(generator = false) (body : stmt list) ~(params : var list) : placement =
   let occ : (int, (var * (int * int) list) list) Hashtbl.t = Hashtbl.create 32 in
   let stmts : (int, stmt) Hashtbl.t = Hashtbl.create 64 in
   let vars : (int, var) Hashtbl.t = Hashtbl.create 32 in
@@ -312,9 +312,11 @@ let place ?(raw = true) (body : stmt list) ~(params : var list) : placement =
          a start that I2's ranges prove 64-bit, or reversed()'s last value (which faults
          otherwise), and a stop that keeps the values 64-bit: one I2 proves inside 64 bits
          (past the last value by a step), or one that only a loop of 2**46 steps or more can
-         pass (range(n) of a parameter n: the values pass 64 bits only after that many, where
-         the loop's condition faults, snakehead::range_cut's OverflowError). A stop past 64 bits that a shorter loop
-         reaches (range(2**63 - 2, 2**63 + 2)) counts from a base, as any other loop does. *)
+         pass (range(n) of a parameter n), outside a generator: where such a stop is past 64
+         bits when the loop starts, the loop runs as a snakehead::RangeLoop instead, the body
+         lowered a second time with the variable an int (Lstmt.lfor_range). A stop past 64
+         bits that a shorter loop reaches (range(2**63 - 2, 2**63 + 2)) counts from a base, as
+         any other loop does. *)
       let values_64 start stop step =
         let r x = Ranges.of_expr (Lazy.force ranges) x in
         let module B = Syntax.Bigint in
@@ -322,10 +324,10 @@ let place ?(raw = true) (body : stmt list) ~(params : var list) : placement =
         let far = B.mul (B.of_int64 (Int64.abs step)) (B.pow2 46) in
         if Int64.compare step 0L > 0 then
           (match rt.hi with Ranges.Fin h -> B.compare h (B.pow2 63) <= 0 | _ -> false)
-          || (match rs.hi with Ranges.Fin h -> B.compare (B.sub (B.pow2 63) h) far >= 0 | _ -> false)
+          || (not generator) && (match rs.hi with Ranges.Fin h -> B.compare (B.sub (B.pow2 63) h) far >= 0 | _ -> false)
         else
           (match rt.lo with Ranges.Fin l -> B.compare l (B.pred Ranges.i64_lo) >= 0 | _ -> false)
-          || (match rs.lo with Ranges.Fin l -> B.compare (B.sub l (B.pred Ranges.i64_lo)) far >= 0 | _ -> false) in
+          || (not generator) && (match rs.lo with Ranges.Fin l -> B.compare (B.sub l (B.pred Ranges.i64_lo)) far >= 0 | _ -> false) in
       let start_64 =
         (not !Syntax.Int_mode.bigint)
         || Hashtbl.fold (fun _ (s : stmt) ok -> ok && match s.s with

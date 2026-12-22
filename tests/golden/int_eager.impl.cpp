@@ -134,11 +134,20 @@ snakehead::Int accumulate(snakehead::Int n)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    for (std::int64_t i = i_a_1; i < i_b_1 || snakehead::range_cut(i_cut_1); ) {
-        SNK_SAFEPOINT(17);
-        const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
-        for (; i < i_end_1; i++) {
-            s = snakehead::own::add<3>(s, snakehead::own::mul<2>(p, snakehead::Int(i) + 1));
+    if (i_cut_1) {
+        snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
+        snakehead::Int i_big_1;
+        for (; i_range_1.next(i_big_1); ) {
+            SNK_SAFEPOINT(17);
+            s = snakehead::own::add<3>(s, snakehead::own::mul<2>(p, i_big_1 + 1));
+        }
+    } else {
+        for (std::int64_t i = i_a_1; i < i_b_1; ) {
+            SNK_SAFEPOINT(17);
+            const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
+            for (; i < i_end_1; i++) {
+                s = snakehead::own::add<3>(s, snakehead::own::mul<2>(p, snakehead::Int(i) + 1));
+            }
         }
     }
     return s;
@@ -163,12 +172,22 @@ snakehead::Int accumulate_aug(snakehead::Int n)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    for (std::int64_t i = i_a_1; i < i_b_1 || snakehead::range_cut(i_cut_1); ) {
-        SNK_SAFEPOINT(25);
-        const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
-        for (; i < i_end_1; i++) {
-            s = snakehead::own::add<3>(s, snakehead::own::mul<2>(p, snakehead::Int(i) + 1));
+    if (i_cut_1) {
+        snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
+        snakehead::Int i_big_1;
+        for (; i_range_1.next(i_big_1); ) {
+            SNK_SAFEPOINT(25);
+            s = snakehead::own::add<3>(s, snakehead::own::mul<2>(p, i_big_1 + 1));
             s = snakehead::own::sub<1>(s, p);
+        }
+    } else {
+        for (std::int64_t i = i_a_1; i < i_b_1; ) {
+            SNK_SAFEPOINT(25);
+            const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
+            for (; i < i_end_1; i++) {
+                s = snakehead::own::add<3>(s, snakehead::own::mul<2>(p, snakehead::Int(i) + 1));
+                s = snakehead::own::sub<1>(s, p);
+            }
         }
     }
     return s;
@@ -189,11 +208,20 @@ snakehead::Int doubled(snakehead::Int n)
     std::int64_t _b_1 = 0;
     bool _cut_1 = false;
     snakehead::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
-    for (std::int64_t _ = _a_1; _ < _b_1 || snakehead::range_cut(_cut_1); ) {
-        SNK_SAFEPOINT(33);
-        const std::int64_t _end_1 = snakehead::range_block_end(_, _b_1, 1);
-        for (; _ < _end_1; _++) {
+    if (_cut_1) {
+        snakehead::RangeLoop<true> _range_1 = snakehead::RangeLoop<true>(_from_1, _to_1, 1);
+        snakehead::Int _big_1;
+        for (; _range_1.next(_big_1); ) {
+            SNK_SAFEPOINT(33);
             s += s;
+        }
+    } else {
+        for (std::int64_t _ = _a_1; _ < _b_1; ) {
+            SNK_SAFEPOINT(33);
+            const std::int64_t _end_1 = snakehead::range_block_end(_, _b_1, 1);
+            for (; _ < _end_1; _++) {
+                s += s;
+            }
         }
     }
     return s;
@@ -408,14 +436,26 @@ snakehead::Int inplace(snakehead::Int n)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    for (std::int64_t i = i_a_1; i < i_b_1 || snakehead::range_cut(i_cut_1); ) {
-        SNK_SAFEPOINT(143);
-        const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
-        for (; i < i_end_1; i++) {
+    if (i_cut_1) {
+        snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
+        snakehead::Int i_big_1;
+        for (; i_range_1.next(i_big_1); ) {
+            SNK_SAFEPOINT(143);
             s = snakehead::own::mul<1>(s, snakehead::Int(3));
             s = snakehead::own::sub<1>(s, ::snk::int_eager::BIG);
             s = snakehead::own::add<1>(s, s);
             snakehead::replace(s, snakehead::floordiv(s, snakehead::Int(2)));
+        }
+    } else {
+        for (std::int64_t i = i_a_1; i < i_b_1; ) {
+            SNK_SAFEPOINT(143);
+            const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
+            for (; i < i_end_1; i++) {
+                s = snakehead::own::mul<1>(s, snakehead::Int(3));
+                s = snakehead::own::sub<1>(s, ::snk::int_eager::BIG);
+                s = snakehead::own::add<1>(s, s);
+                snakehead::replace(s, snakehead::floordiv(s, snakehead::Int(2)));
+            }
         }
     }
     return s;
@@ -440,15 +480,28 @@ snakehead::Int fib(snakehead::Int n)
     std::int64_t _b_1 = 0;
     bool _cut_1 = false;
     snakehead::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
-    for (std::int64_t _ = _a_1; _ < _b_1 || snakehead::range_cut(_cut_1); ) {
-        SNK_SAFEPOINT(155);
-        const std::int64_t _end_1 = snakehead::range_block_end(_, _b_1, 1);
-        for (; _ < _end_1; _++) {
+    if (_cut_1) {
+        snakehead::RangeLoop<true> _range_1 = snakehead::RangeLoop<true>(_from_1, _to_1, 1);
+        snakehead::Int _big_1;
+        for (; _range_1.next(_big_1); ) {
+            SNK_SAFEPOINT(155);
             snakehead::replace(t, a + b);
             snakehead::replace(a, b);
             b = snakehead::Int();
             snakehead::replace(b, t);
             t = snakehead::Int();
+        }
+    } else {
+        for (std::int64_t _ = _a_1; _ < _b_1; ) {
+            SNK_SAFEPOINT(155);
+            const std::int64_t _end_1 = snakehead::range_block_end(_, _b_1, 1);
+            for (; _ < _end_1; _++) {
+                snakehead::replace(t, a + b);
+                snakehead::replace(a, b);
+                b = snakehead::Int();
+                snakehead::replace(b, t);
+                t = snakehead::Int();
+            }
         }
     }
     return a;
@@ -487,14 +540,26 @@ snakehead::Int moved_in_loop(snakehead::Int n)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    for (std::int64_t i = i_a_1; i < i_b_1 || snakehead::range_cut(i_cut_1); ) {
-        SNK_SAFEPOINT(175);
-        const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
-        for (; i < i_end_1; i++) {
+    if (i_cut_1) {
+        snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
+        snakehead::Int i_big_1;
+        for (; i_range_1.next(i_big_1); ) {
+            SNK_SAFEPOINT(175);
             total = snakehead::own::add<1>(total, y);
             snakehead::replace(x, y);
             y = snakehead::Int();
-            snakehead::replace(y, x + i);
+            snakehead::replace(y, x + i_big_1);
+        }
+    } else {
+        for (std::int64_t i = i_a_1; i < i_b_1; ) {
+            SNK_SAFEPOINT(175);
+            const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
+            for (; i < i_end_1; i++) {
+                total = snakehead::own::add<1>(total, y);
+                snakehead::replace(x, y);
+                y = snakehead::Int();
+                snakehead::replace(y, x + i);
+            }
         }
     }
     return total + y;
@@ -519,13 +584,26 @@ snakehead::Int moved_then_break(snakehead::Int n)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    for (std::int64_t i = i_a_1; i < i_b_1 || snakehead::range_cut(i_cut_1); i++) {
-        SNK_SAFEPOINT(186);
-        a = b;
-        if (i == 2) {
-            break;
+    if (i_cut_1) {
+        snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
+        snakehead::Int i_big_1;
+        for (; i_range_1.next(i_big_1); ) {
+            SNK_SAFEPOINT(186);
+            a = b;
+            if (i_big_1 == 2) {
+                break;
+            }
+            b = a * 2;
         }
-        b = a * 2;
+    } else {
+        for (std::int64_t i = i_a_1; i < i_b_1; i++) {
+            SNK_SAFEPOINT(186);
+            a = b;
+            if (i == 2) {
+                break;
+            }
+            b = a * 2;
+        }
     }
     return a + b;
 }
@@ -547,12 +625,22 @@ snakehead::Int declared_in_loop(snakehead::Int n)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    for (std::int64_t i = i_a_1; i < i_b_1 || snakehead::range_cut(i_cut_1); ) {
-        SNK_SAFEPOINT(197);
-        const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
-        for (; i < i_end_1; i++) {
-            snakehead::replace(y, ::snk::int_eager::BIG + i);
+    if (i_cut_1) {
+        snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
+        snakehead::Int i_big_1;
+        for (; i_range_1.next(i_big_1); ) {
+            SNK_SAFEPOINT(197);
+            snakehead::replace(y, ::snk::int_eager::BIG + i_big_1);
             total = snakehead::own::add<3>(total, y & 255);
+        }
+    } else {
+        for (std::int64_t i = i_a_1; i < i_b_1; ) {
+            SNK_SAFEPOINT(197);
+            const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
+            for (; i < i_end_1; i++) {
+                snakehead::replace(y, ::snk::int_eager::BIG + i);
+                total = snakehead::own::add<3>(total, y & 255);
+            }
         }
     }
     return total;
@@ -618,11 +706,20 @@ snakehead::Int large(snakehead::Int n)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    for (std::int64_t i = i_a_1; i < i_b_1 || snakehead::range_cut(i_cut_1); ) {
-        SNK_SAFEPOINT(221);
-        const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
-        for (; i < i_end_1; i++) {
-            snakehead::replace(x, snakehead::own::add<1>(x * 7, snakehead::Int(i)));
+    if (i_cut_1) {
+        snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
+        snakehead::Int i_big_1;
+        for (; i_range_1.next(i_big_1); ) {
+            SNK_SAFEPOINT(221);
+            snakehead::replace(x, snakehead::own::add<1>(x * 7, i_big_1));
+        }
+    } else {
+        for (std::int64_t i = i_a_1; i < i_b_1; ) {
+            SNK_SAFEPOINT(221);
+            const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
+            for (; i < i_end_1; i++) {
+                snakehead::replace(x, snakehead::own::add<1>(x * 7, snakehead::Int(i)));
+            }
         }
     }
     snakehead::Int y = ([]() noexcept { static constexpr snakehead::bigint::Constant<3096> k{&snakehead::bigint::Big::gc_type,
@@ -649,15 +746,28 @@ snakehead::Int fib_pairs(snakehead::Int n)
     std::int64_t _b_1 = 0;
     bool _cut_1 = false;
     snakehead::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
-    for (std::int64_t _ = _a_1; _ < _b_1 || snakehead::range_cut(_cut_1); ) {
-        SNK_SAFEPOINT(239);
-        const std::int64_t _end_1 = snakehead::range_block_end(_, _b_1, 1);
-        for (; _ < _end_1; _++) {
+    if (_cut_1) {
+        snakehead::RangeLoop<true> _range_1 = snakehead::RangeLoop<true>(_from_1, _to_1, 1);
+        snakehead::Int _big_1;
+        for (; _range_1.next(_big_1); ) {
+            SNK_SAFEPOINT(239);
             // L240: a, b = b, a + b
-            const snakehead::Int item_1 = b;
-            const snakehead::Int item_2 = a + b;
-            snakehead::replace(a, item_1);
-            b = item_2;
+            const snakehead::Int item_3 = b;
+            const snakehead::Int item_4 = a + b;
+            snakehead::replace(a, item_3);
+            b = item_4;
+        }
+    } else {
+        for (std::int64_t _ = _a_1; _ < _b_1; ) {
+            SNK_SAFEPOINT(239);
+            const std::int64_t _end_1 = snakehead::range_block_end(_, _b_1, 1);
+            for (; _ < _end_1; _++) {
+                // L240: a, b = b, a + b
+                const snakehead::Int item_1 = b;
+                const snakehead::Int item_2 = a + b;
+                snakehead::replace(a, item_1);
+                b = item_2;
+            }
         }
     }
     return a;
@@ -683,32 +793,62 @@ snakehead::list<snakehead::Int> rotations(snakehead::Int n)
     std::int64_t _b_1 = 0;
     bool _cut_1 = false;
     snakehead::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
-    for (std::int64_t _ = _a_1; _ < _b_1 || snakehead::range_cut(_cut_1); ) {
-        SNK_SAFEPOINT(249);
-        const std::int64_t _end_1 = snakehead::range_block_end(_, _b_1, 1);
-        for (; _ < _end_1; _++) {
+    if (_cut_1) {
+        snakehead::RangeLoop<true> _range_1 = snakehead::RangeLoop<true>(_from_1, _to_1, 1);
+        snakehead::Int _big_1;
+        for (; _range_1.next(_big_1); ) {
+            SNK_SAFEPOINT(249);
             // L250: a, b, c = b, c, a
-            std::tuple<snakehead::Int, snakehead::Int, snakehead::Int> values_1 = std::tuple<snakehead::Int, snakehead::Int, snakehead::Int>{b,
+            std::tuple<snakehead::Int, snakehead::Int, snakehead::Int> values_5 = std::tuple<snakehead::Int, snakehead::Int, snakehead::Int>{b,
                                                                                                                                              c,
                                                                                                                                              a};
-            a = std::get<0>(values_1);
-            b = std::get<1>(values_1);
-            c = std::get<2>(values_1);
+            a = std::get<0>(values_5);
+            b = std::get<1>(values_5);
+            c = std::get<2>(values_5);
             // L251: a, b = b, a
-            std::pair<snakehead::Int, snakehead::Int> values_2 = std::pair<snakehead::Int, snakehead::Int>{b,
+            std::pair<snakehead::Int, snakehead::Int> values_6 = std::pair<snakehead::Int, snakehead::Int>{b,
                                                                                                            a};
-            a = values_2.first;
-            b = values_2.second;
+            a = values_6.first;
+            b = values_6.second;
             // L252: c, a = a * 2 - a, 5
-            std::pair<snakehead::Int, snakehead::Int> values_3 = std::pair<snakehead::Int, snakehead::Int>{snakehead::own::sub<1>(a * 2, a),
+            std::pair<snakehead::Int, snakehead::Int> values_7 = std::pair<snakehead::Int, snakehead::Int>{snakehead::own::sub<1>(a * 2, a),
                                                                                                            5};
-            c = values_3.first;
-            a = values_3.second;
+            c = values_7.first;
+            a = values_7.second;
             // L253: a, c = c + BIG, a
-            std::pair<snakehead::Int, snakehead::Int> values_4 = std::pair<snakehead::Int, snakehead::Int>{c + ::snk::int_eager::BIG,
+            std::pair<snakehead::Int, snakehead::Int> values_8 = std::pair<snakehead::Int, snakehead::Int>{c + ::snk::int_eager::BIG,
                                                                                                            a};
-            a = values_4.first;
-            c = values_4.second;
+            a = values_8.first;
+            c = values_8.second;
+        }
+    } else {
+        for (std::int64_t _ = _a_1; _ < _b_1; ) {
+            SNK_SAFEPOINT(249);
+            const std::int64_t _end_1 = snakehead::range_block_end(_, _b_1, 1);
+            for (; _ < _end_1; _++) {
+                // L250: a, b, c = b, c, a
+                std::tuple<snakehead::Int, snakehead::Int, snakehead::Int> values_1 = std::tuple<snakehead::Int, snakehead::Int, snakehead::Int>{b,
+                                                                                                                                                 c,
+                                                                                                                                                 a};
+                a = std::get<0>(values_1);
+                b = std::get<1>(values_1);
+                c = std::get<2>(values_1);
+                // L251: a, b = b, a
+                std::pair<snakehead::Int, snakehead::Int> values_2 = std::pair<snakehead::Int, snakehead::Int>{b,
+                                                                                                               a};
+                a = values_2.first;
+                b = values_2.second;
+                // L252: c, a = a * 2 - a, 5
+                std::pair<snakehead::Int, snakehead::Int> values_3 = std::pair<snakehead::Int, snakehead::Int>{snakehead::own::sub<1>(a * 2, a),
+                                                                                                               5};
+                c = values_3.first;
+                a = values_3.second;
+                // L253: a, c = c + BIG, a
+                std::pair<snakehead::Int, snakehead::Int> values_4 = std::pair<snakehead::Int, snakehead::Int>{c + ::snk::int_eager::BIG,
+                                                                                                               a};
+                a = values_4.first;
+                c = values_4.second;
+            }
         }
     }
     return snakehead::list<snakehead::Int>{a, b, c};
@@ -769,16 +909,30 @@ snakehead::list<snakehead::Int> held_elsewhere(snakehead::Int n)
     std::int64_t _b_1 = 0;
     bool _cut_1 = false;
     snakehead::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
-    for (std::int64_t _ = _a_1; _ < _b_1 || snakehead::range_cut(_cut_1); ) {
-        SNK_SAFEPOINT(276);
-        const std::int64_t _end_1 = snakehead::range_block_end(_, _b_1, 1);
-        for (; _ < _end_1; _++) {
+    if (_cut_1) {
+        snakehead::RangeLoop<true> _range_1 = snakehead::RangeLoop<true>(_from_1, _to_1, 1);
+        snakehead::Int _big_1;
+        for (; _range_1.next(_big_1); ) {
+            SNK_SAFEPOINT(276);
             keep.append(a);
             // L278: a, b = b, a + b
-            std::pair<snakehead::Int, snakehead::Int> values_1 = std::pair<snakehead::Int, snakehead::Int>{b,
+            std::pair<snakehead::Int, snakehead::Int> values_2 = std::pair<snakehead::Int, snakehead::Int>{b,
                                                                                                            a + b};
-            a = values_1.first;
-            b = values_1.second;
+            a = values_2.first;
+            b = values_2.second;
+        }
+    } else {
+        for (std::int64_t _ = _a_1; _ < _b_1; ) {
+            SNK_SAFEPOINT(276);
+            const std::int64_t _end_1 = snakehead::range_block_end(_, _b_1, 1);
+            for (; _ < _end_1; _++) {
+                keep.append(a);
+                // L278: a, b = b, a + b
+                std::pair<snakehead::Int, snakehead::Int> values_1 = std::pair<snakehead::Int, snakehead::Int>{b,
+                                                                                                               a + b};
+                a = values_1.first;
+                b = values_1.second;
+            }
         }
     }
     // L279: return [x % 1000003 for x in keep] + [a % 1000003, b % 1000003]
@@ -826,11 +980,21 @@ snakehead::Int masked_or(snakehead::Int n)
     std::int64_t _b_1 = 0;
     bool _cut_1 = false;
     snakehead::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
-    for (std::int64_t _ = _a_1; _ < _b_1 || snakehead::range_cut(_cut_1); ) {
-        SNK_SAFEPOINT(296);
-        const std::int64_t _end_1 = snakehead::range_block_end(_, _b_1, 1);
-        for (; _ < _end_1; _++) {
+    if (_cut_1) {
+        snakehead::RangeLoop<true> _range_1 = snakehead::RangeLoop<true>(_from_1, _to_1, 1);
+        snakehead::Int _big_1;
+        for (; _range_1.next(_big_1); ) {
+            SNK_SAFEPOINT(296);
             x = snakehead::own::or_<1>(snakehead::lshift(x, snakehead::Int(7)), snakehead::Int(5));
+        }
+    } else {
+        for (std::int64_t _ = _a_1; _ < _b_1; ) {
+            SNK_SAFEPOINT(296);
+            const std::int64_t _end_1 = snakehead::range_block_end(_, _b_1, 1);
+            for (; _ < _end_1; _++) {
+                x = snakehead::own::or_<1>(snakehead::lshift(x, snakehead::Int(7)),
+                                           snakehead::Int(5));
+            }
         }
     }
     std::int64_t y = snakehead::lshift_masked(x, snakehead::Int(3), 255).value();

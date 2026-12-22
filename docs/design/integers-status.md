@@ -23,7 +23,8 @@ built" and section 7. The last steps were:
 - `**` with a constant exponent on machine integers (`snakehead::pow64`,
   `tests/cases/int_machine_ops.py`).
 - `range()` past the 64-bit edge: a counter that is not raw counts from its base, exact; a raw
-  one faults at the edge, no longer at the loop's start or by stopping silently
+  one whose bound is past 64 bits when its loop starts runs as a `RangeLoop`, its body lowered
+  twice, exact too (`tests/cases/int_range_edge.py`)
   (`tests/runtime/int_release.cpp`, `int_word.cpp`).
 - `super().m()` of a host class's method, a host call to the host's own (`tests/hosts/tables/ledger.py`,
   SPEC.md 5.2 B18).

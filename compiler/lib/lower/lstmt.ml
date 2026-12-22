@@ -739,10 +739,13 @@ and lfor_range fx sx (s : stmt) v start stop step b =
      (integers.md section 8), whose counter is a machine integer while the values are small and
      whose cold path goes on with big integers, the body written once *)
   let range_loop = if big_bounds && not raw then Some (fresh fx (v.cname_ ^ "_range")) else None in
+  (* the bounds' temporaries, for a raw counter's RangeLoop where it is cut (below) *)
+  let bound_names = ref None in
   let pre_a, ca, ka, pre_b, cb, kb, bounds =
     if not big_bounds then (pre_a, ca, ka, pre_b, cb, kb, false)
     else begin
       let from = fresh fx (v.cname_ ^ "_from") and upto = fresh fx (v.cname_ ^ "_to") in
+      bound_names := Some (from, upto);
       let lo = fresh fx (v.cname_ ^ "_a") and hi = fresh fx (v.cname_ ^ "_b") in
       let as_int c k = if k = KInt then c else C.Call (C.Id "snakehead::Int", [ c ]) in
       (* a raw counter (the variable itself, a RangeLoop otherwise): cut at the 64-bit edge,
@@ -806,7 +809,7 @@ and lfor_range fx sx (s : stmt) v start stop step b =
   in
   (* the loop's end: past a cut stop (a raw counter's range past 64 bits), the fault *)
   let cond n =
-    if raw && bounds then C.Bin ("||", C.Bin (cmp, C.Id n, cb), C.Call (C.Id "snakehead::range_cut", [ C.Id (Lazy.force cut_name) ]))
+    if raw && bounds && fx.gen <> None then C.Bin ("||", C.Bin (cmp, C.Id n, cb), C.Call (C.Id "snakehead::range_cut", [ C.Id (Lazy.force cut_name) ]))
     else C.Bin (cmp, C.Id n, cb) in
   let head ~ty n =
     match left with
@@ -848,6 +851,33 @@ and lfor_range fx sx (s : stmt) v start stop step b =
   if raw then begin
     let ty = if fx.gen <> None then None else Some "std::int64_t" in   (* a generator's counter is a field *)
     let out = stop_pre @ [ loop ~ty v.cname_ body ] in
+    (* a stop or a start past 64 bits when the loop starts (the cut flag; outside a generator):
+       the loop is a snakehead::RangeLoop over the same bounds, its body lowered again with the
+       variable an int of its own (a std::int64_t cannot hold the values) *)
+    let out = match !bound_names with
+      | Some (from, upto) when bounds && fx.gen = None ->
+        let rl = fresh fx (v.cname_ ^ "_range") and big = fresh fx (v.cname_ ^ "_big") in
+        let saved = v.cname_ in
+        let body2 =
+          v.raw <- false;
+          v.cname_ <- big;
+          Fun.protect ~finally:(fun () -> v.raw <- true; v.cname_ <- saved) (fun () ->
+              let lp2 = { break_flag = None; cont_flag = None } in
+              let sx2 = { sx with loop = Some lp2; crossed = false } in
+              loop_flags lp2 (if strip then lblock fx sx2 b else polled fx sx2 s (lblock fx sx2 b))) in
+        let poll = if strip then begin
+            uses_tests := true;
+            [ { (C.s (C.Test (C.TSafepoint s.sloc.line))) with C.src = Some s.id } ]
+          end else [] in
+        let up = Int64.compare step 0L > 0 in
+        let ty = Printf.sprintf "snakehead::RangeLoop<%b>" up in
+        let cold =
+          [ C.s (C.Decl (ty, rl, C.Eq (C.Call (C.Id ty, [ C.Id from; C.Id upto; C.Id (int_literal step) ]))));
+            C.s (C.Decl ("snakehead::Int", big, C.NoInit));
+            C.s (C.For ({ C.ftype = None; fvar = ""; fstart = C.Id ""; fcond = C.Call (C.Dot (C.Id rl, "next"), [ C.Id big ]); fstep = C.Id "" },
+                        poll @ body2)) ] in
+        [ C.s (C.If (C.Id (Lazy.force cut_name), cold, out)) ]
+      | _ -> out in
     let pre = pre_a @ pre_b in
     (if pre <> [] || stop_pre <> [] then C.s (C.Comment (stmt_comment fx.src s.sloc)) :: [] else [])
     @ with_src s.id (pre @ out)

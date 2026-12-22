@@ -83,13 +83,24 @@ snakehead::list<snakehead::Int> squares(snakehead::Int n)
     bool snk_h_v_i_28_11_cut_1 = false;
     snakehead::range_bounds(snk_h_v_i_28_11_from_1, snk_h_v_i_28_11_to_1, 1, snk_h_v_i_28_11_a_1,
                             snk_h_v_i_28_11_b_1, nullptr, &snk_h_v_i_28_11_cut_1);
-    for (std::int64_t snk_h_v_i_28_11 = snk_h_v_i_28_11_a_1; snk_h_v_i_28_11 < snk_h_v_i_28_11_b_1 || snakehead::range_cut(snk_h_v_i_28_11_cut_1); ) {
-        SNK_SAFEPOINT(28);
-        const std::int64_t snk_h_v_i_28_11_end_1 = snakehead::range_block_end(snk_h_v_i_28_11,
-                                                                              snk_h_v_i_28_11_b_1,
-                                                                              1);
-        for (; snk_h_v_i_28_11 < snk_h_v_i_28_11_end_1; snk_h_v_i_28_11++) {
-            snk_h_comp_28_11.append(snakehead::Int(snk_h_v_i_28_11) * snakehead::Int(snk_h_v_i_28_11));
+    if (snk_h_v_i_28_11_cut_1) {
+        snakehead::RangeLoop<true> snk_h_v_i_28_11_range_1 = snakehead::RangeLoop<true>(snk_h_v_i_28_11_from_1,
+                                                                                        snk_h_v_i_28_11_to_1,
+                                                                                        1);
+        snakehead::Int snk_h_v_i_28_11_big_1;
+        for (; snk_h_v_i_28_11_range_1.next(snk_h_v_i_28_11_big_1); ) {
+            SNK_SAFEPOINT(28);
+            snk_h_comp_28_11.append(snk_h_v_i_28_11_big_1 * snk_h_v_i_28_11_big_1);
+        }
+    } else {
+        for (std::int64_t snk_h_v_i_28_11 = snk_h_v_i_28_11_a_1; snk_h_v_i_28_11 < snk_h_v_i_28_11_b_1; ) {
+            SNK_SAFEPOINT(28);
+            const std::int64_t snk_h_v_i_28_11_end_1 = snakehead::range_block_end(snk_h_v_i_28_11,
+                                                                                  snk_h_v_i_28_11_b_1,
+                                                                                  1);
+            for (; snk_h_v_i_28_11 < snk_h_v_i_28_11_end_1; snk_h_v_i_28_11++) {
+                snk_h_comp_28_11.append(snakehead::Int(snk_h_v_i_28_11) * snakehead::Int(snk_h_v_i_28_11));
+            }
         }
     }
     return snk_h_comp_28_11;
@@ -110,13 +121,24 @@ Tally* tally(snakehead::str name, snakehead::Int n, snakehead::Int step)
     bool snk_h_v_i_32_12_cut_1 = false;
     snakehead::range_bounds(snk_h_v_i_32_12_from_1, snk_h_v_i_32_12_to_1, 1, snk_h_v_i_32_12_a_1,
                             snk_h_v_i_32_12_b_1, nullptr, &snk_h_v_i_32_12_cut_1);
-    for (std::int64_t snk_h_v_i_32_12 = snk_h_v_i_32_12_a_1; snk_h_v_i_32_12 < snk_h_v_i_32_12_b_1 || snakehead::range_cut(snk_h_v_i_32_12_cut_1); ) {
-        SNK_SAFEPOINT(32);
-        const std::int64_t snk_h_v_i_32_12_end_1 = snakehead::range_block_end(snk_h_v_i_32_12,
-                                                                              snk_h_v_i_32_12_b_1,
-                                                                              1);
-        for (; snk_h_v_i_32_12 < snk_h_v_i_32_12_end_1; snk_h_v_i_32_12++) {
-            snk_h_comp_32_12.append(snakehead::Int(snk_h_v_i_32_12) * step);
+    if (snk_h_v_i_32_12_cut_1) {
+        snakehead::RangeLoop<true> snk_h_v_i_32_12_range_1 = snakehead::RangeLoop<true>(snk_h_v_i_32_12_from_1,
+                                                                                        snk_h_v_i_32_12_to_1,
+                                                                                        1);
+        snakehead::Int snk_h_v_i_32_12_big_1;
+        for (; snk_h_v_i_32_12_range_1.next(snk_h_v_i_32_12_big_1); ) {
+            SNK_SAFEPOINT(32);
+            snk_h_comp_32_12.append(snk_h_v_i_32_12_big_1 * step);
+        }
+    } else {
+        for (std::int64_t snk_h_v_i_32_12 = snk_h_v_i_32_12_a_1; snk_h_v_i_32_12 < snk_h_v_i_32_12_b_1; ) {
+            SNK_SAFEPOINT(32);
+            const std::int64_t snk_h_v_i_32_12_end_1 = snakehead::range_block_end(snk_h_v_i_32_12,
+                                                                                  snk_h_v_i_32_12_b_1,
+                                                                                  1);
+            for (; snk_h_v_i_32_12 < snk_h_v_i_32_12_end_1; snk_h_v_i_32_12++) {
+                snk_h_comp_32_12.append(snakehead::Int(snk_h_v_i_32_12) * step);
+            }
         }
     }
     snakehead::list<snakehead::Int> parts = snk_h_comp_32_12;
@@ -192,12 +214,24 @@ void nothing(snakehead::Int n)
     bool snk_h_v_i_57_9_cut_1 = false;
     snakehead::range_bounds(snk_h_v_i_57_9_from_1, snk_h_v_i_57_9_to_1, 1, snk_h_v_i_57_9_a_1,
                             snk_h_v_i_57_9_b_1, nullptr, &snk_h_v_i_57_9_cut_1);
-    for (std::int64_t snk_h_v_i_57_9 = snk_h_v_i_57_9_a_1; snk_h_v_i_57_9 < snk_h_v_i_57_9_b_1 || snakehead::range_cut(snk_h_v_i_57_9_cut_1); ) {
-        SNK_SAFEPOINT(57);
-        const std::int64_t snk_h_v_i_57_9_end_1 = snakehead::range_block_end(snk_h_v_i_57_9,
-                                                                             snk_h_v_i_57_9_b_1, 1);
-        for (; snk_h_v_i_57_9 < snk_h_v_i_57_9_end_1; snk_h_v_i_57_9++) {
-            snk_h_comp_57_9.append(snakehead::to_str(snakehead::Int(snk_h_v_i_57_9)));
+    if (snk_h_v_i_57_9_cut_1) {
+        snakehead::RangeLoop<true> snk_h_v_i_57_9_range_1 = snakehead::RangeLoop<true>(snk_h_v_i_57_9_from_1,
+                                                                                       snk_h_v_i_57_9_to_1,
+                                                                                       1);
+        snakehead::Int snk_h_v_i_57_9_big_1;
+        for (; snk_h_v_i_57_9_range_1.next(snk_h_v_i_57_9_big_1); ) {
+            SNK_SAFEPOINT(57);
+            snk_h_comp_57_9.append(snakehead::to_str(snk_h_v_i_57_9_big_1));
+        }
+    } else {
+        for (std::int64_t snk_h_v_i_57_9 = snk_h_v_i_57_9_a_1; snk_h_v_i_57_9 < snk_h_v_i_57_9_b_1; ) {
+            SNK_SAFEPOINT(57);
+            const std::int64_t snk_h_v_i_57_9_end_1 = snakehead::range_block_end(snk_h_v_i_57_9,
+                                                                                 snk_h_v_i_57_9_b_1,
+                                                                                 1);
+            for (; snk_h_v_i_57_9 < snk_h_v_i_57_9_end_1; snk_h_v_i_57_9++) {
+                snk_h_comp_57_9.append(snakehead::to_str(snakehead::Int(snk_h_v_i_57_9)));
+            }
         }
     }
     snakehead::list<snakehead::str> xs = snk_h_comp_57_9;

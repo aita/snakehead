@@ -373,14 +373,22 @@ void range_bounds_big(Int from, Int to, std::int64_t step, std::int64_t& a, std:
             b = t;
             return;
         }
-        // the stop past 64 bits, the counter the variable: every value to the edge, then the
-        // loop's condition faults (range_cut)
+        // the stop past 64 bits, the counter the variable: the loop runs as a RangeLoop
+        // (lstmt.ml lfor_range), or in a generator to the edge, where its condition faults
+        // (range_cut)
         if (base == nullptr && cut != nullptr) {
             a = f;
             b = edge;
             *cut = true;
             return;
         }
+    }
+    // a counter that is the variable itself, with a start past 64 bits: the loop runs as a
+    // RangeLoop (*cut)
+    if (base == nullptr && cut != nullptr) {
+        a = b = 0;
+        *cut = true;
+        return;
     }
     // values past 64 bits: counted from the start, as the base
     if (base == nullptr)

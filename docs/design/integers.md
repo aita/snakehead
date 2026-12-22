@@ -1469,14 +1469,15 @@ tasks:
   A raw counter (the variable itself a `std::int64_t`, so that the body's arithmetic on it is
   machine arithmetic) needs a start that I2 proves 64-bit and a stop that keeps the values
   64-bit: one I2 proves so, or one that only 2**46 steps or more can pass; a stop past 64 bits
-  that a short loop reaches (`range(2**63 - 2, 2**63 + 2)`) makes it a `RangeLoop`. With a stop
-  past 64 bits at run time a raw counter runs every value below the edge and then faults
-  (`OverflowError`) in its loop's condition (`snakehead::range_cut`; a `break` leaves without
-  it), where CPython would go on, after 2**46 steps or more. **Kept by decision**: making such
-  loops `RangeLoop`s would make them exact past the edge, but measured (clang 18, `--release`,
-  `range(n)` of a parameter `n`, best of 15) a nested loop of `(i ^ j) & 3` took 6.53 ms
-  against 3.16 ms raw, the body's arithmetic tagged; a sum of `i * i % 7`, an index sum and a
-  list fill were the same within 4%.
+  that a short loop reaches (`range(2**63 - 2, 2**63 + 2)`) makes it a `RangeLoop`. Where a
+  bound is past 64 bits when the loop starts (`snakehead::range_bounds` sets the cut flag), a
+  raw counter's loop runs as a `RangeLoop` over the same bounds, its body lowered a second time
+  with the variable an int of its own; the raw loop is unchanged, so `range(n)` keeps its
+  machine arithmetic (measured: a nested loop of `(i ^ j) & 3`, 3.16 ms raw against 6.53 ms as
+  a `RangeLoop`), and the values past the edge are CPython's (`tests/cases/int_range_edge.py`).
+  In a generator, whose body cannot be lowered twice (its resumption points), a counter is
+  raw only for a stop proven 64-bit; the cut flag stays there as a fault that cannot be
+  reached.
 - **The debugger views** (section 1, item 8; C9c): `runtime/debug/snakehead.natvis` for
   Visual Studio, `snakehead_gdb.py` (a pretty-printer) and `snakehead_lldb.py` (a summary),
   which show a big int's whole value, read from its digits; `tests/debug_test.py` runs gdb and

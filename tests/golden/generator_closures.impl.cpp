@@ -47,21 +47,15 @@ bool counter::snk_h_step(snakehead::Int& out)
         total = snakehead::make<snakehead::Cell<snakehead::Int>>();
         total->value = 0;
         add = add_closure_0{total};
-        // L14: for i in range(n):
-        //          add(i)
-        //          yield total
         i_from_1 = snakehead::Int(0);
         i_to_1 = n;
-        i_a_1 = 0;
-        i_b_1 = 0;
-        i_cut_1 = false;
-        snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-        for (i = i_a_1; i < i_b_1 || snakehead::range_cut(i_cut_1); i++) {
+        i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
+        for (; i_range_1.next(i); ) {
             if (!SNK_POLL()) {
                 state = -1;
                 return snakehead::raised_out(this);
             }
-            add(snakehead::Int(i));
+            add(i);
             if (snakehead::raised()) {
                 snakehead::tb_here(&fn_, 15);
                 state = -1;
@@ -115,9 +109,7 @@ void counter::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->i);
     snakehead::trace(t, this->i_from_1);
     snakehead::trace(t, this->i_to_1);
-    snakehead::trace(t, this->i_a_1);
-    snakehead::trace(t, this->i_b_1);
-    snakehead::trace(t, this->i_cut_1);
+    snakehead::trace(t, this->i_range_1);
 }
 
 const snakehead::GcType counter::gc_type{sizeof(counter), &snakehead::trace_object<counter>,

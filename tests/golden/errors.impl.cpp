@@ -148,40 +148,80 @@ snakehead::Int total(snakehead::Int limit)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    for (std::int64_t i = i_a_1; i < i_b_1 || snakehead::range_cut(i_cut_1); i++) {
-        bool breaking = false;
-        bool continuing = false;
-        SNK_SAFEPOINT(41);
-        snakehead::try_(
-            [&] {
-                SNK_FRAME(void);
-                // L43: s += check(i)
-                snakehead::Int check_1 = ::snk::errors::check(i);
-                SNK_CHECK(43);
-                s += check_1;
-            },
-            snakehead::except<Worse>([&](Worse* e) {
-                snakehead::print("worse", e->code);
-                if (e->code > 10) {
-                    breaking = true;
-                    return;
-                }
-                continuing = true;
-            }),
-            snakehead::except<Oops>([&](Oops* e) {
-                snakehead::print("oops", e->code);
-            }),
-            snakehead::otherwise([&] {
-                snakehead::print("fine", i);
-            }),
-            snakehead::finally([&] {
-                s += 1;
-            }));
-        SNK_PASS
-        if (breaking)
-            break;
-        if (continuing)
-            continue;
+    if (i_cut_1) {
+        snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
+        snakehead::Int i_big_1;
+        for (; i_range_1.next(i_big_1); ) {
+            bool breaking_1 = false;
+            bool continuing_1 = false;
+            SNK_SAFEPOINT(41);
+            snakehead::try_(
+                [&] {
+                    SNK_FRAME(void);
+                    // L43: s += check(i)
+                    snakehead::Int check_1 = ::snk::errors::check(i_big_1);
+                    SNK_CHECK(43);
+                    s += check_1;
+                },
+                snakehead::except<Worse>([&](Worse* e) {
+                    snakehead::print("worse", e->code);
+                    if (e->code > 10) {
+                        breaking_1 = true;
+                        return;
+                    }
+                    continuing_1 = true;
+                }),
+                snakehead::except<Oops>([&](Oops* e) {
+                    snakehead::print("oops", e->code);
+                }),
+                snakehead::otherwise([&] {
+                    snakehead::print("fine", i_big_1);
+                }),
+                snakehead::finally([&] {
+                    s += 1;
+                }));
+            SNK_PASS
+            if (breaking_1)
+                break;
+            if (continuing_1)
+                continue;
+        }
+    } else {
+        for (std::int64_t i = i_a_1; i < i_b_1; i++) {
+            bool breaking = false;
+            bool continuing = false;
+            SNK_SAFEPOINT(41);
+            snakehead::try_(
+                [&] {
+                    SNK_FRAME(void);
+                    // L43: s += check(i)
+                    snakehead::Int check_2 = ::snk::errors::check(i);
+                    SNK_CHECK(43);
+                    s += check_2;
+                },
+                snakehead::except<Worse>([&](Worse* e) {
+                    snakehead::print("worse", e->code);
+                    if (e->code > 10) {
+                        breaking = true;
+                        return;
+                    }
+                    continuing = true;
+                }),
+                snakehead::except<Oops>([&](Oops* e) {
+                    snakehead::print("oops", e->code);
+                }),
+                snakehead::otherwise([&] {
+                    snakehead::print("fine", i);
+                }),
+                snakehead::finally([&] {
+                    s += 1;
+                }));
+            SNK_PASS
+            if (breaking)
+                break;
+            if (continuing)
+                continue;
+        }
     }
     return s;
 }

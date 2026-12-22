@@ -125,15 +125,28 @@ void Shelf::init_(snakehead::Int n)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    for (std::int64_t i = i_a_1; i < i_b_1 || snakehead::range_cut(i_cut_1); ) {
-        SNK_SAFEPOINT(43);
-        const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
-        for (; i < i_end_1; i++) {
+    if (i_cut_1) {
+        snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
+        snakehead::Int i_big_1;
+        for (; i_range_1.next(i_big_1); ) {
+            SNK_SAFEPOINT(43);
             // L44: self.boxes.append(Box(i + 1))
-            snakehead::list<Box*> snk_u = boxes;
-            Box* box_1 = snakehead::init(snakehead::make<Box>(), snakehead::Int(i) + 1);
+            snakehead::list<Box*> snk_u_1 = boxes;
+            Box* box_1 = snakehead::init(snakehead::make<Box>(), i_big_1 + 1);
             SNK_CHECK(44);
-            snk_u.append(box_1);
+            snk_u_1.append(box_1);
+        }
+    } else {
+        for (std::int64_t i = i_a_1; i < i_b_1; ) {
+            SNK_SAFEPOINT(43);
+            const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
+            for (; i < i_end_1; i++) {
+                // L44: self.boxes.append(Box(i + 1))
+                snakehead::list<Box*> snk_u = boxes;
+                Box* box_2 = snakehead::init(snakehead::make<Box>(), snakehead::Int(i) + 1);
+                SNK_CHECK(44);
+                snk_u.append(box_2);
+            }
         }
     }
     total = snakehead::stored<snakehead::Int>(this, n);

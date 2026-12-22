@@ -195,13 +195,11 @@ struct Counter_tick final : snakehead::Generator<snakehead::Awaitable*, snakehea
     static constexpr bool holds_exc = false;
     Counter* self = nullptr;
     snakehead::Int n;
-    std::int64_t _ = 0;
+    snakehead::Int _;
     snakehead::Int woke;
     snakehead::Int _from_1;
     snakehead::Int _to_1;
-    std::int64_t _a_1;
-    std::int64_t _b_1;
-    bool _cut_1;
+    snakehead::RangeLoop<true> _range_1;
     mockcore::Sleep* sleep_1 = nullptr;
     mockcore::Sleep* awaiting_1 = nullptr;
 

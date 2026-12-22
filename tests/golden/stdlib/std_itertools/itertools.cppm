@@ -354,12 +354,10 @@ struct repeat final : snakehead::Generator<T, snakehead::NoneType, snakehead::No
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::returned;
     T object;
     std::variant<snakehead::Int, std::monostate> times;
-    std::int64_t _ = 0;
+    snakehead::Int _;
     snakehead::Int _from_1;
     snakehead::Int _to_1;
-    std::int64_t _a_1;
-    std::int64_t _b_1;
-    bool _cut_1;
+    snakehead::RangeLoop<true> _range_1;
 
     repeat(T object, std::variant<snakehead::Int,
            std::monostate> times = std::variant<snakehead::Int,
@@ -405,15 +403,10 @@ template <class T> bool repeat<T>::snk_h_step(T& out)
                 }
             }
         } else {
-            // L84: for _ in range(times):
-            //          yield object
             _from_1 = snakehead::Int(0);
             _to_1 = *std::get_if<0>(&times);
-            _a_1 = 0;
-            _b_1 = 0;
-            _cut_1 = false;
-            snakehead::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
-            for (_ = _a_1; _ < _b_1 || snakehead::range_cut(_cut_1); _++) {
+            _range_1 = snakehead::RangeLoop<true>(_from_1, _to_1, 1);
+            for (; _range_1.next(_); ) {
                 // L85: yield object
                 out = object;
                 state = 2;
@@ -455,9 +448,7 @@ template <class T> void repeat<T>::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->_);
     snakehead::trace(t, this->_from_1);
     snakehead::trace(t, this->_to_1);
-    snakehead::trace(t, this->_a_1);
-    snakehead::trace(t, this->_b_1);
-    snakehead::trace(t, this->_cut_1);
+    snakehead::trace(t, this->_range_1);
 }
 
 template <class T> const snakehead::GcType repeat<T>::gc_type{sizeof(repeat<T>),
@@ -2220,7 +2211,7 @@ struct _product final : snakehead::Generator<snakehead::tuple_of<T>, snakehead::
     snakehead::list<snakehead::list<T>> given;
     snakehead::Int repeat;
     snakehead::list<snakehead::list<T>> pools;
-    std::int64_t _ = 0;
+    snakehead::Int _;
     snakehead::list<T> p;
     snakehead::list<snakehead::list<T>> result;
     snakehead::list<T> pool;
@@ -2230,9 +2221,7 @@ struct _product final : snakehead::Generator<snakehead::tuple_of<T>, snakehead::
     snakehead::list<T> prod;
     snakehead::Int _from_1;
     snakehead::Int _to_1;
-    std::int64_t _a_1;
-    std::int64_t _b_1;
-    bool _cut_1;
+    snakehead::RangeLoop<true> _range_1;
     snakehead::list<snakehead::list<T>> p_seq_1;
     snakehead::iterator_of<snakehead::list<snakehead::list<T>>> p_it_1;
     snakehead::list<snakehead::list<T>> pool_seq_1;
@@ -2275,16 +2264,10 @@ template <class T> bool _product<T>::snk_h_step(snakehead::tuple_of<T>& out)
         return snakehead::detail::already_running();
     case 0:
         pools = snakehead::list<snakehead::list<T>>();
-        // L458: for _ in range(repeat):
-        //           for p in given:
-        //               pools.append(p)
         _from_1 = snakehead::Int(0);
         _to_1 = repeat;
-        _a_1 = 0;
-        _b_1 = 0;
-        _cut_1 = false;
-        snakehead::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
-        for (_ = _a_1; _ < _b_1 || snakehead::range_cut(_cut_1); _++) {
+        _range_1 = snakehead::RangeLoop<true>(_from_1, _to_1, 1);
+        for (; _range_1.next(_); ) {
             p_seq_1 = given;
             p_it_1 = p_seq_1.begin();
             while (p_it_1 != p_seq_1.end()) {
@@ -2368,9 +2351,7 @@ template <class T> void _product<T>::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->prod);
     snakehead::trace(t, this->_from_1);
     snakehead::trace(t, this->_to_1);
-    snakehead::trace(t, this->_a_1);
-    snakehead::trace(t, this->_b_1);
-    snakehead::trace(t, this->_cut_1);
+    snakehead::trace(t, this->_range_1);
     snakehead::trace(t, this->p_seq_1);
     snakehead::trace(t, this->p_it_1);
     snakehead::trace(t, this->pool_seq_1);
@@ -2900,7 +2881,7 @@ struct _combinations_with_replacement final : snakehead::Generator<snakehead::tu
     snakehead::list<T> pool;
     snakehead::Int r;
     std::int64_t n = 0;
-    std::int64_t snk_h_v_ZuZu559_14 = 0;
+    snakehead::Int snk_h_v_ZuZu559_14;
     snakehead::list<snakehead::Int> snk_h_comp_559_14;
     snakehead::list<snakehead::Int> indices;
     snakehead::Int snk_h_v_i_560_21;
@@ -2913,9 +2894,7 @@ struct _combinations_with_replacement final : snakehead::Generator<snakehead::tu
     snakehead::list<T> snk_h_comp_572_25;
     snakehead::Int snk_h_v_ZuZu559_14_from_1;
     snakehead::Int snk_h_v_ZuZu559_14_to_1;
-    std::int64_t snk_h_v_ZuZu559_14_a_1;
-    std::int64_t snk_h_v_ZuZu559_14_b_1;
-    bool snk_h_v_ZuZu559_14_cut_1;
+    snakehead::RangeLoop<true> snk_h_v_ZuZu559_14_range_1;
     snakehead::list<snakehead::Int> snk_h_v_i_560_21_seq_1;
     snakehead::iterator_of<snakehead::list<snakehead::Int>> snk_h_v_i_560_21_it_1;
     snakehead::Int i_from_1;
@@ -2964,16 +2943,11 @@ template <class T> bool _combinations_with_replacement<T>::snk_h_step(snakehead:
             return false;
         }
         snk_h_comp_559_14 = snakehead::list<snakehead::Int>();
-        // L559: [0 for _ in range(r)]
         snk_h_v_ZuZu559_14_from_1 = snakehead::Int(0);
         snk_h_v_ZuZu559_14_to_1 = r;
-        snk_h_v_ZuZu559_14_a_1 = 0;
-        snk_h_v_ZuZu559_14_b_1 = 0;
-        snk_h_v_ZuZu559_14_cut_1 = false;
-        snakehead::range_bounds(snk_h_v_ZuZu559_14_from_1, snk_h_v_ZuZu559_14_to_1, 1,
-                                snk_h_v_ZuZu559_14_a_1, snk_h_v_ZuZu559_14_b_1, nullptr,
-                                &snk_h_v_ZuZu559_14_cut_1);
-        for (snk_h_v_ZuZu559_14 = snk_h_v_ZuZu559_14_a_1; snk_h_v_ZuZu559_14 < snk_h_v_ZuZu559_14_b_1 || snakehead::range_cut(snk_h_v_ZuZu559_14_cut_1); snk_h_v_ZuZu559_14++) {
+        snk_h_v_ZuZu559_14_range_1 = snakehead::RangeLoop<true>(snk_h_v_ZuZu559_14_from_1,
+                                                                snk_h_v_ZuZu559_14_to_1, 1);
+        for (; snk_h_v_ZuZu559_14_range_1.next(snk_h_v_ZuZu559_14); ) {
             snk_h_comp_559_14.append(0);
         }
         indices = snk_h_comp_559_14;
@@ -3081,9 +3055,7 @@ template <class T> void _combinations_with_replacement<T>::trace_fields(snakehea
     snakehead::trace(t, this->snk_h_comp_572_25);
     snakehead::trace(t, this->snk_h_v_ZuZu559_14_from_1);
     snakehead::trace(t, this->snk_h_v_ZuZu559_14_to_1);
-    snakehead::trace(t, this->snk_h_v_ZuZu559_14_a_1);
-    snakehead::trace(t, this->snk_h_v_ZuZu559_14_b_1);
-    snakehead::trace(t, this->snk_h_v_ZuZu559_14_cut_1);
+    snakehead::trace(t, this->snk_h_v_ZuZu559_14_range_1);
     snakehead::trace(t, this->snk_h_v_i_560_21_seq_1);
     snakehead::trace(t, this->snk_h_v_i_560_21_it_1);
     snakehead::trace(t, this->i_from_1);
@@ -3752,8 +3724,16 @@ template <class T> snakehead::tuple_of<snakehead::Iterator<T>*> tee(snakehead::I
     std::int64_t _b_1 = 0;
     bool _cut_1 = false;
     snakehead::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
-    for (std::int64_t _ = _a_1; _ < _b_1 || snakehead::range_cut(_cut_1); _++) {
-        its.append(shared->reader());
+    if (_cut_1) {
+        snakehead::RangeLoop<true> _range_1 = snakehead::RangeLoop<true>(_from_1, _to_1, 1);
+        snakehead::Int _big_1;
+        for (; _range_1.next(_big_1); ) {
+            its.append(shared->reader());
+        }
+    } else {
+        for (std::int64_t _ = _a_1; _ < _b_1; _++) {
+            its.append(shared->reader());
+        }
     }
     return ::snk::itertools::_as_tuple<snakehead::Iterator<T>*>(snakehead::tuple_of<snakehead::Iterator<T>*>::of(snakehead::spread(its)));
 }

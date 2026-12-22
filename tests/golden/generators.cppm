@@ -60,12 +60,10 @@ struct squares final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
     snakehead::Int n;
-    std::int64_t i = 0;
+    snakehead::Int i;
     snakehead::Int i_from_1;
     snakehead::Int i_to_1;
-    std::int64_t i_a_1;
-    std::int64_t i_b_1;
-    bool i_cut_1;
+    snakehead::RangeLoop<true> i_range_1;
 
     explicit squares(snakehead::Int n);
 
@@ -112,12 +110,10 @@ struct framed final : snakehead::Generator<snakehead::Int, snakehead::NoneType, 
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
     snakehead::Int n;
-    std::int64_t i = 0;
+    snakehead::Int i;
     snakehead::Int i_from_1;
     snakehead::Int i_to_1;
-    std::int64_t i_a_1;
-    std::int64_t i_b_1;
-    bool i_cut_1;
+    snakehead::RangeLoop<true> i_range_1;
 
     explicit framed(snakehead::Int n);
 
@@ -364,14 +360,12 @@ struct scoped final : snakehead::Generator<snakehead::Int, snakehead::NoneType, 
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
     snakehead::Int n;
-    std::int64_t i = 0;
+    snakehead::Int i;
     Scope* sc = nullptr;
     snakehead::Int v;
     snakehead::Int i_from_1;
     snakehead::Int i_to_1;
-    std::int64_t i_a_1;
-    std::int64_t i_b_1;
-    bool i_cut_1;
+    snakehead::RangeLoop<true> i_range_1;
     Scope* scope_1 = nullptr;
 
     explicit scoped(snakehead::Int n);

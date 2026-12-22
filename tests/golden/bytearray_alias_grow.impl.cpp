@@ -36,12 +36,22 @@ snakehead::Int grow(snakehead::bytearray ba)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    for (std::int64_t i = i_a_1; i < i_b_1 || snakehead::range_cut(i_cut_1); ) {
-        SNK_SAFEPOINT(11);
-        const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
-        for (; i < i_end_1; i++) {
+    if (i_cut_1) {
+        snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
+        snakehead::Int i_big_1;
+        for (; i_range_1.next(i_big_1); ) {
+            SNK_SAFEPOINT(11);
             other += snakehead::bytes(std::string_view("x", 1));
-            n = snakehead::own::add<1>(n, ba[i]);
+            n = snakehead::own::add<1>(n, ba[i_big_1]);
+        }
+    } else {
+        for (std::int64_t i = i_a_1; i < i_b_1; ) {
+            SNK_SAFEPOINT(11);
+            const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
+            for (; i < i_end_1; i++) {
+                other += snakehead::bytes(std::string_view("x", 1));
+                n = snakehead::own::add<1>(n, ba[i]);
+            }
         }
     }
     return n;
@@ -69,13 +79,24 @@ void main()
     std::int64_t _b_1 = 0;
     bool _cut_1 = false;
     snakehead::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
-    for (std::int64_t _ = _a_1; _ < _b_1 || snakehead::range_cut(_cut_1); ) {
-        SNK_SAFEPOINT(21);
-        const std::int64_t _end_1 = snakehead::range_block_end(_, _b_1, 1);
-        for (; _ < _end_1; _++) {
+    if (_cut_1) {
+        snakehead::RangeLoop<true> _range_1 = snakehead::RangeLoop<true>(_from_1, _to_1, 1);
+        snakehead::Int _big_1;
+        for (; _range_1.next(_big_1); ) {
+            SNK_SAFEPOINT(21);
             other *= 1;
             other.append(33);
             SNK_CHECK(23);
+        }
+    } else {
+        for (std::int64_t _ = _a_1; _ < _b_1; ) {
+            SNK_SAFEPOINT(21);
+            const std::int64_t _end_1 = snakehead::range_block_end(_, _b_1, 1);
+            for (; _ < _end_1; _++) {
+                other *= 1;
+                other.append(33);
+                SNK_CHECK(23);
+            }
         }
     }
     snakehead::print(ba);

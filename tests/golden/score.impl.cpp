@@ -47,16 +47,10 @@ bool ticker::snk_h_step(snakehead::Int& out)
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
-        // L23: for _ in range(n):
-        //          TICKS += 1
-        //          yield TICKS
         _from_1 = snakehead::Int(0);
         _to_1 = n;
-        _a_1 = 0;
-        _b_1 = 0;
-        _cut_1 = false;
-        snakehead::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
-        for (_ = _a_1; _ < _b_1 || snakehead::range_cut(_cut_1); _++) {
+        _range_1 = snakehead::RangeLoop<true>(_from_1, _to_1, 1);
+        for (; _range_1.next(_); ) {
             if (!SNK_POLL()) {
                 state = -1;
                 return snakehead::raised_out(this);
@@ -109,9 +103,7 @@ void ticker::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->_);
     snakehead::trace(t, this->_from_1);
     snakehead::trace(t, this->_to_1);
-    snakehead::trace(t, this->_a_1);
-    snakehead::trace(t, this->_b_1);
-    snakehead::trace(t, this->_cut_1);
+    snakehead::trace(t, this->_range_1);
 }
 
 const snakehead::GcType ticker::gc_type{sizeof(ticker), &snakehead::trace_object<ticker>, nullptr,

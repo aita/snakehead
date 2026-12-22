@@ -174,15 +174,28 @@ void main()
     std::int64_t k_b_1 = 0;
     bool k_cut_1 = false;
     snakehead::range_bounds(k_from_1, k_to_1, 1, k_a_1, k_b_1, nullptr, &k_cut_1);
-    for (std::int64_t k = k_a_1; k < k_b_1 || snakehead::range_cut(k_cut_1); ) {
-        SNK_SAFEPOINT(77);
-        const std::int64_t k_end_1 = snakehead::range_block_end(k, k_b_1, 1);
-        for (; k < k_end_1; k++) {
+    if (k_cut_1) {
+        snakehead::RangeLoop<true> k_range_1 = snakehead::RangeLoop<true>(k_from_1, k_to_1, 1);
+        snakehead::Int k_big_1;
+        for (; k_range_1.next(k_big_1); ) {
+            SNK_SAFEPOINT(77);
             // L78: print(starts[k], block(starts[k], stops[k]))
-            snakehead::Int snk_u_5 = starts[k];
-            snakehead::Int block_1 = ::snk::unicode::block(starts[k], stops[k]);
+            snakehead::Int snk_u_5 = starts[k_big_1];
+            snakehead::Int block_1 = ::snk::unicode::block(starts[k_big_1], stops[k_big_1]);
             SNK_CHECK(78);
             snakehead::print(snk_u_5, block_1);
+        }
+    } else {
+        for (std::int64_t k = k_a_1; k < k_b_1; ) {
+            SNK_SAFEPOINT(77);
+            const std::int64_t k_end_1 = snakehead::range_block_end(k, k_b_1, 1);
+            for (; k < k_end_1; k++) {
+                // L78: print(starts[k], block(starts[k], stops[k]))
+                snakehead::Int snk_u_6 = starts[k];
+                snakehead::Int block_2 = ::snk::unicode::block(starts[k], stops[k]);
+                SNK_CHECK(78);
+                snakehead::print(snk_u_6, block_2);
+            }
         }
     }
 }

@@ -105,24 +105,15 @@ bool chunks::snk_h_step(snakehead::list<snakehead::str>& out)
         return snakehead::detail::already_running();
     case 0:
         acc = snakehead::list<snakehead::str>();
-        // L23: for i in range(n):
-        //          acc.append(str(i) * 2)
-        //          churn(2)
-        //          if len(acc) == 4:
-        //              yield acc
-        //              acc = []
         i_from_1 = snakehead::Int(0);
         i_to_1 = n;
-        i_a_1 = 0;
-        i_b_1 = 0;
-        i_cut_1 = false;
-        snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-        for (i = i_a_1; i < i_b_1 || snakehead::range_cut(i_cut_1); i++) {
+        i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
+        for (; i_range_1.next(i); ) {
             if (!SNK_POLL()) {
                 state = -1;
                 return snakehead::raised_out(this);
             }
-            acc.append(snakehead::to_str(snakehead::Int(i)) * 2);
+            acc.append(snakehead::to_str(i) * 2);
             ::snk::shadow_roots::churn(2);
             if (snakehead::raised()) {
                 snakehead::tb_here(&fn_, 25);
@@ -191,9 +182,7 @@ void chunks::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->i);
     snakehead::trace(t, this->i_from_1);
     snakehead::trace(t, this->i_to_1);
-    snakehead::trace(t, this->i_a_1);
-    snakehead::trace(t, this->i_b_1);
-    snakehead::trace(t, this->i_cut_1);
+    snakehead::trace(t, this->i_range_1);
 }
 
 const snakehead::GcType chunks::gc_type{sizeof(chunks), &snakehead::trace_object<chunks>, nullptr,
@@ -214,24 +203,18 @@ bool pairs::snk_h_step(std::pair<snakehead::str, snakehead::list<snakehead::Int>
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
-        // L34: for i in range(n):
-        //          name = "p" + str(i)
-        //          yield (name, [i] * (i % 5 + 1))
         i_from_1 = snakehead::Int(0);
         i_to_1 = n;
-        i_a_1 = 0;
-        i_b_1 = 0;
-        i_cut_1 = false;
-        snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-        for (i = i_a_1; i < i_b_1 || snakehead::range_cut(i_cut_1); i++) {
+        i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
+        for (; i_range_1.next(i); ) {
             if (!SNK_POLL()) {
                 state = -1;
                 return snakehead::raised_out(this);
             }
-            name = "p" + snakehead::to_str(snakehead::Int(i));
+            name = "p" + snakehead::to_str(i);
             // L36: yield (name, [i] * (i % 5 + 1))
             out = std::pair<snakehead::str, snakehead::list<snakehead::Int>>{name,
-                                                                             snakehead::list<snakehead::Int>{i} * ((snakehead::Int(i) % 5).value() + 1)};
+                                                                             snakehead::list<snakehead::Int>{i} * ((i % 5).value() + 1)};
             state = 1;
             return true;
         case 1:;
@@ -278,9 +261,7 @@ void pairs::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->name);
     snakehead::trace(t, this->i_from_1);
     snakehead::trace(t, this->i_to_1);
-    snakehead::trace(t, this->i_a_1);
-    snakehead::trace(t, this->i_b_1);
-    snakehead::trace(t, this->i_cut_1);
+    snakehead::trace(t, this->i_range_1);
 }
 
 const snakehead::GcType pairs::gc_type{sizeof(pairs), &snakehead::trace_object<pairs>, nullptr,
@@ -305,12 +286,22 @@ snakehead::Int churn(snakehead::Int n)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    for (std::int64_t i = i_a_1; i < i_b_1 || snakehead::range_cut(i_cut_1); ) {
-        SNK_SAFEPOINT(15);
-        const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
-        for (; i < i_end_1; i++) {
-            snakehead::list<snakehead::str> xs = snakehead::list<snakehead::str>{snakehead::to_str(snakehead::Int(i))} * 20;
+    if (i_cut_1) {
+        snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
+        snakehead::Int i_big_1;
+        for (; i_range_1.next(i_big_1); ) {
+            SNK_SAFEPOINT(15);
+            snakehead::list<snakehead::str> xs = snakehead::list<snakehead::str>{snakehead::to_str(i_big_1)} * 20;
             t = snakehead::own::add<1>(t, snakehead::len(xs));
+        }
+    } else {
+        for (std::int64_t i = i_a_1; i < i_b_1; ) {
+            SNK_SAFEPOINT(15);
+            const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
+            for (; i < i_end_1; i++) {
+                snakehead::list<snakehead::str> xs = snakehead::list<snakehead::str>{snakehead::to_str(snakehead::Int(i))} * 20;
+                t = snakehead::own::add<1>(t, snakehead::len(xs));
+            }
         }
     }
     return t;

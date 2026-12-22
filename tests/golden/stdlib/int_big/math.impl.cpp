@@ -58,8 +58,16 @@ snakehead::Int factorial(snakehead::Int n)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    for (std::int64_t i = i_a_1; i < i_b_1 || snakehead::range_cut(i_cut_1); i++) {
-        r = snakehead::own::mul<1>(r, snakehead::Int(i));
+    if (i_cut_1) {
+        snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
+        snakehead::Int i_big_1;
+        for (; i_range_1.next(i_big_1); ) {
+            r = snakehead::own::mul<1>(r, i_big_1);
+        }
+    } else {
+        for (std::int64_t i = i_a_1; i < i_b_1; i++) {
+            r = snakehead::own::mul<1>(r, snakehead::Int(i));
+        }
     }
     return r;
 }
@@ -218,8 +226,19 @@ snakehead::Int comb(snakehead::Int n, snakehead::Int k)
     bool snk_h_v_j_721_14_cut_1 = false;
     snakehead::range_bounds(snk_h_v_j_721_14_from_1, snk_h_v_j_721_14_to_1, 1, snk_h_v_j_721_14_a_1,
                             snk_h_v_j_721_14_b_1, nullptr, &snk_h_v_j_721_14_cut_1);
-    for (std::int64_t snk_h_v_j_721_14 = snk_h_v_j_721_14_a_1; snk_h_v_j_721_14 < snk_h_v_j_721_14_b_1 || snakehead::range_cut(snk_h_v_j_721_14_cut_1); snk_h_v_j_721_14++) {
-        snk_h_comp_721_14.append(snakehead::own::add<1>(n - k, snakehead::Int(snk_h_v_j_721_14)));
+    if (snk_h_v_j_721_14_cut_1) {
+        snakehead::RangeLoop<true> snk_h_v_j_721_14_range_1 = snakehead::RangeLoop<true>(snk_h_v_j_721_14_from_1,
+                                                                                         snk_h_v_j_721_14_to_1,
+                                                                                         1);
+        snakehead::Int snk_h_v_j_721_14_big_1;
+        for (; snk_h_v_j_721_14_range_1.next(snk_h_v_j_721_14_big_1); ) {
+            snk_h_comp_721_14.append(snakehead::own::add<1>(n - k, snk_h_v_j_721_14_big_1));
+        }
+    } else {
+        for (std::int64_t snk_h_v_j_721_14 = snk_h_v_j_721_14_a_1; snk_h_v_j_721_14 < snk_h_v_j_721_14_b_1; snk_h_v_j_721_14++) {
+            snk_h_comp_721_14.append(snakehead::own::add<1>(n - k,
+                                                            snakehead::Int(snk_h_v_j_721_14)));
+        }
     }
     snakehead::list<snakehead::Int> factors = snk_h_comp_721_14;
     snakehead::list<bool> composite = snakehead::list<bool>{false} * (k + 1);
@@ -249,49 +268,99 @@ snakehead::Int comb(snakehead::Int n, snakehead::Int k)
     std::int64_t p_b_1 = 0;
     bool p_cut_1 = false;
     snakehead::range_bounds(p_from_1, p_to_1, 1, p_a_1, p_b_1, nullptr, &p_cut_1);
-    for (std::int64_t p = p_a_1; p < p_b_1 || snakehead::range_cut(p_cut_1); p++) {
-        if (composite[p]) {
-            continue;
-        }
-        snakehead::Int m = snakehead::Int(2) * snakehead::Int(p);
-        while (m <= k) {
-            composite.set(m, true);
-            m += p;
-        }
-        snakehead::replace(e, snakehead::Int(0));
-        snakehead::Int q = k;
-        while (q > 0) {
-            snakehead::Int r_1{};
-            SNK_REQUIRE(snakehead::floordiv(q, snakehead::Int(p), r_1), 734);
-            q = r_1;
-            e = snakehead::own::add<1>(e, q);
-        }
-        // L736: j = (p - first % p) % p   # the first factor p divides; then every p-th
-        snakehead::Int mod_1{};
-        SNK_REQUIRE(snakehead::mod(first, p, mod_1), 736);
-        snakehead::Int mod_2{};
-        SNK_REQUIRE(snakehead::own::mod<1>(snakehead::own::sub<2>(snakehead::Int(p), mod_1), snakehead::Int(p), mod_2),
-                    736);
-        snakehead::Int j = mod_2;
-        while (e > 0) {
-            // L738: while e > 0 and factors[j] % p == 0:
-            //           factors[j] //= p
-            //           e -= 1
-            while (true) {
-                bool and_1 = e > 0;
-                if (and_1) {
-                    snakehead::Int mod_3{};
-                    SNK_REQUIRE(snakehead::mod(factors[j], p, mod_3), 738);
-                    and_1 = mod_3 == 0;
-                }
-                if (!and_1)
-                    break;
-                snakehead::Int r_2{};
-                SNK_REQUIRE(snakehead::floordiv(factors[j], snakehead::Int(p), r_2), 739);
-                factors.set(j, r_2);
-                e = snakehead::own::sub<1>(e, snakehead::Int(1));
+    if (p_cut_1) {
+        snakehead::RangeLoop<true> p_range_1 = snakehead::RangeLoop<true>(p_from_1, p_to_1, 1);
+        snakehead::Int p_big_1;
+        for (; p_range_1.next(p_big_1); ) {
+            if (composite[p_big_1]) {
+                continue;
             }
-            j += p;
+            snakehead::Int m = 2 * p_big_1;
+            while (m <= k) {
+                composite.set(m, true);
+                m += p_big_1;
+            }
+            snakehead::replace(e, snakehead::Int(0));
+            snakehead::Int q = k;
+            while (q > 0) {
+                snakehead::Int r_1{};
+                SNK_REQUIRE(snakehead::floordiv(q, snakehead::Int(p_big_1), r_1), 734);
+                q = r_1;
+                e = snakehead::own::add<1>(e, q);
+            }
+            // L736: j = (p - first % p) % p   # the first factor p divides; then every p-th
+            snakehead::Int mod_1{};
+            SNK_REQUIRE(snakehead::mod(first, p_big_1, mod_1), 736);
+            snakehead::Int mod_2{};
+            SNK_REQUIRE(snakehead::own::mod<1>(snakehead::own::sub<2>(p_big_1, mod_1), p_big_1, mod_2),
+                        736);
+            snakehead::Int j = mod_2;
+            while (e > 0) {
+                // L738: while e > 0 and factors[j] % p == 0:
+                //           factors[j] //= p
+                //           e -= 1
+                while (true) {
+                    bool and_1 = e > 0;
+                    if (and_1) {
+                        snakehead::Int mod_3{};
+                        SNK_REQUIRE(snakehead::mod(factors[j], p_big_1, mod_3), 738);
+                        and_1 = mod_3 == 0;
+                    }
+                    if (!and_1)
+                        break;
+                    snakehead::Int r_2{};
+                    SNK_REQUIRE(snakehead::floordiv(factors[j], snakehead::Int(p_big_1), r_2), 739);
+                    factors.set(j, r_2);
+                    e = snakehead::own::sub<1>(e, snakehead::Int(1));
+                }
+                j += p_big_1;
+            }
+        }
+    } else {
+        for (std::int64_t p = p_a_1; p < p_b_1; p++) {
+            if (composite[p]) {
+                continue;
+            }
+            snakehead::Int m = snakehead::Int(2) * snakehead::Int(p);
+            while (m <= k) {
+                composite.set(m, true);
+                m += p;
+            }
+            snakehead::replace(e, snakehead::Int(0));
+            snakehead::Int q = k;
+            while (q > 0) {
+                snakehead::Int r_3{};
+                SNK_REQUIRE(snakehead::floordiv(q, snakehead::Int(p), r_3), 734);
+                q = r_3;
+                e = snakehead::own::add<1>(e, q);
+            }
+            // L736: j = (p - first % p) % p   # the first factor p divides; then every p-th
+            snakehead::Int mod_4{};
+            SNK_REQUIRE(snakehead::mod(first, p, mod_4), 736);
+            snakehead::Int mod_5{};
+            SNK_REQUIRE(snakehead::own::mod<1>(snakehead::own::sub<2>(snakehead::Int(p), mod_4), snakehead::Int(p), mod_5),
+                        736);
+            snakehead::Int j = mod_5;
+            while (e > 0) {
+                // L738: while e > 0 and factors[j] % p == 0:
+                //           factors[j] //= p
+                //           e -= 1
+                while (true) {
+                    bool and_2 = e > 0;
+                    if (and_2) {
+                        snakehead::Int mod_6{};
+                        SNK_REQUIRE(snakehead::mod(factors[j], p, mod_6), 738);
+                        and_2 = mod_6 == 0;
+                    }
+                    if (!and_2)
+                        break;
+                    snakehead::Int r_4{};
+                    SNK_REQUIRE(snakehead::floordiv(factors[j], snakehead::Int(p), r_4), 739);
+                    factors.set(j, r_4);
+                    e = snakehead::own::sub<1>(e, snakehead::Int(1));
+                }
+                j += p;
+            }
         }
     }
     snakehead::Int r = 1;

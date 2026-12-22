@@ -172,32 +172,35 @@ f 789 817 256 none_sent
 820 264 def triangle(n: int) -> list[list[int]]:
 825 265 rows: list[list[int]] = [[1]]
 829 266 for _ in range(n - 1):
-839 267 prev = rows[-1]
-841 268 rows.append([1] + [prev[i] + prev[i + 1] for i in range(len(prev) - 1)] + [1])
-856 269 return rows
-f 821 857 264 triangle
-860 272 def negative_literal_index() -> None:
-866 277 print(triangle(6)[-1], triangle(60)[-1][30], triangle(3)[-2][-1])
-f 861 876 272 negative_literal_index
-879 280 def constant_indexes() -> None:
-885 282 print(triangle(5)[1 + 1], triangle(5)[0 - 1][2 * 2 - 5], triangle(4)[7 // 2][-(1)])
-f 880 895 280 constant_indexes
-898 285 def main() -> None:
-903 286 narrowed_updates()
-905 287 removed_between_reads()
-907 288 repeated_text()
-909 289 zero_padding()
-911 290 smallest_int()
-913 291 flag_updates()
-915 292 narrowed_in_values()
-917 293 subclass_branches()
-919 294 literal_chains()
-921 295 empty_strs()
-923 296 empty_into_unions()
-925 297 unicode_decimals()
-927 298 converted_with_spec()
-929 299 self_holding_dataclass()
-931 300 none_sent()
-933 301 negative_literal_index()
-935 302 constant_indexes()
-f 899 937 285 main
+840 267 prev = rows[-1]
+842 268 rows.append([1] + [prev[i] + prev[i + 1] for i in range(len(prev) - 1)] + [1])
+858 266 for _ in range(n - 1):
+861 267 prev = rows[-1]
+863 268 rows.append([1] + [prev[i] + prev[i + 1] for i in range(len(prev) - 1)] + [1])
+879 269 return rows
+f 821 880 264 triangle
+883 272 def negative_literal_index() -> None:
+889 277 print(triangle(6)[-1], triangle(60)[-1][30], triangle(3)[-2][-1])
+f 884 899 272 negative_literal_index
+902 280 def constant_indexes() -> None:
+908 282 print(triangle(5)[1 + 1], triangle(5)[0 - 1][2 * 2 - 5], triangle(4)[7 // 2][-(1)])
+f 903 918 280 constant_indexes
+921 285 def main() -> None:
+926 286 narrowed_updates()
+928 287 removed_between_reads()
+930 288 repeated_text()
+932 289 zero_padding()
+934 290 smallest_int()
+936 291 flag_updates()
+938 292 narrowed_in_values()
+940 293 subclass_branches()
+942 294 literal_chains()
+944 295 empty_strs()
+946 296 empty_into_unions()
+948 297 unicode_decimals()
+950 298 converted_with_spec()
+952 299 self_holding_dataclass()
+954 300 none_sent()
+956 301 negative_literal_index()
+958 302 constant_indexes()
+f 922 960 285 main

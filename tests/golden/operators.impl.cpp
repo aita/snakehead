@@ -34,12 +34,24 @@ snakehead::list<snakehead::Int> squares(snakehead::Int n)
     bool snk_h_v_i_9_11_cut_1 = false;
     snakehead::range_bounds(snk_h_v_i_9_11_from_1, snk_h_v_i_9_11_to_1, 1, snk_h_v_i_9_11_a_1,
                             snk_h_v_i_9_11_b_1, nullptr, &snk_h_v_i_9_11_cut_1);
-    for (std::int64_t snk_h_v_i_9_11 = snk_h_v_i_9_11_a_1; snk_h_v_i_9_11 < snk_h_v_i_9_11_b_1 || snakehead::range_cut(snk_h_v_i_9_11_cut_1); ) {
-        SNK_SAFEPOINT(9);
-        const std::int64_t snk_h_v_i_9_11_end_1 = snakehead::range_block_end(snk_h_v_i_9_11,
-                                                                             snk_h_v_i_9_11_b_1, 1);
-        for (; snk_h_v_i_9_11 < snk_h_v_i_9_11_end_1; snk_h_v_i_9_11++) {
-            snk_h_comp_9_11.append(snakehead::Int(snk_h_v_i_9_11) * snakehead::Int(snk_h_v_i_9_11));
+    if (snk_h_v_i_9_11_cut_1) {
+        snakehead::RangeLoop<true> snk_h_v_i_9_11_range_1 = snakehead::RangeLoop<true>(snk_h_v_i_9_11_from_1,
+                                                                                       snk_h_v_i_9_11_to_1,
+                                                                                       1);
+        snakehead::Int snk_h_v_i_9_11_big_1;
+        for (; snk_h_v_i_9_11_range_1.next(snk_h_v_i_9_11_big_1); ) {
+            SNK_SAFEPOINT(9);
+            snk_h_comp_9_11.append(snk_h_v_i_9_11_big_1 * snk_h_v_i_9_11_big_1);
+        }
+    } else {
+        for (std::int64_t snk_h_v_i_9_11 = snk_h_v_i_9_11_a_1; snk_h_v_i_9_11 < snk_h_v_i_9_11_b_1; ) {
+            SNK_SAFEPOINT(9);
+            const std::int64_t snk_h_v_i_9_11_end_1 = snakehead::range_block_end(snk_h_v_i_9_11,
+                                                                                 snk_h_v_i_9_11_b_1,
+                                                                                 1);
+            for (; snk_h_v_i_9_11 < snk_h_v_i_9_11_end_1; snk_h_v_i_9_11++) {
+                snk_h_comp_9_11.append(snakehead::Int(snk_h_v_i_9_11) * snakehead::Int(snk_h_v_i_9_11));
+            }
         }
     }
     return snk_h_comp_9_11;
