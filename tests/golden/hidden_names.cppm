@@ -55,6 +55,7 @@ struct two final : snakehead::Generator<std::pair<snakehead::Int, snakehead::Int
     snakehead::Int k_to_1;
     std::int64_t k_a_1;
     std::int64_t k_b_1;
+    bool k_cut_1;
 
     explicit two(snakehead::Int n);
 

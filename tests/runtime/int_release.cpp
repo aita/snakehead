@@ -57,6 +57,23 @@ int main()
             expect(hash_key(u) == hash_key(Int::from_u64(u)), "a u64's key hash is its int's");
     }
     {
+        // range() past 64 bits, its start 2**51 steps from the edge: counted from a base, every
+        // value exact (no longer cut at the edge); a counter that is the variable runs to the
+        // edge and its loop faults there (range_cut), not at the start
+        const Int from = Int((std::int64_t{1} << 62)) * Int(2) - Int(std::int64_t{1} << 51);
+        const Int to = Int((std::int64_t{1} << 62)) * Int(4);
+        std::int64_t a = -1, b = -1;
+        Int base = 0;
+        range_bounds(from, to, 1, a, b, &base);
+        expect(base == from && a == 0 && b == INT64_MAX, "a range past 64 bits counts from its start");
+        bool cut = false;
+        range_bounds(from, to, 1, a, b, nullptr, &cut);
+        expect(cut && a == from.value() && b == INT64_MAX, "a raw counter's range past 64 bits is cut, flagged");
+        cut = false;
+        range_bounds(Int(3), Int(10), 1, a, b, nullptr, &cut);
+        expect(!cut && a == 3 && b == 10 && !range_cut(cut), "a 64-bit range is not cut");
+    }
+    {
         // a released cell is the next its class gives, and the count goes back
         const Int a = big(100);
         const void* at = cell(a);

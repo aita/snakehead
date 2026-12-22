@@ -44,6 +44,7 @@ struct ticker final : snakehead::Generator<snakehead::Int, snakehead::NoneType, 
     snakehead::Int _to_1;
     std::int64_t _a_1;
     std::int64_t _b_1;
+    bool _cut_1;
 
     explicit ticker(snakehead::Int n);
 

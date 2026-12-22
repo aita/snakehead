@@ -44,5 +44,5 @@ f 62 104 29 block
 167 74 print("_x1".isidentifier(), "1x".isidentifier(), "ℕ".isidentifier(), "x·y".isidentifier(),
 172 76 print(repr("\u00a0\u00ad\u2028\u200b\ue000\U000f0000\u0378\ufdd0 é ✓ 字"))
 175 77 for k in range(len(starts)):
-185 78 print(starts[k], block(starts[k], stops[k]))
-f 108 191 44 main
+186 78 print(starts[k], block(starts[k], stops[k]))
+f 108 192 44 main

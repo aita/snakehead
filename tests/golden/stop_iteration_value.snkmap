@@ -1,81 +1,81 @@
 snakehead-sourcemap 1
 file stop_iteration_value.cppm stop_iteration_value.py
 22 6 def counted(n: int) -> Generator[int, None, int]:
-50 12 def named() -> Generator[int, None, str]:
-72 17 def plain() -> Iterator[int]:
+51 12 def named() -> Generator[int, None, str]:
+73 17 def plain() -> Iterator[int]:
 file stop_iteration_value.impl.cpp stop_iteration_value.py
 35 7 for i in range(n):
-46 8 yield i
-57 9 return n * 10
-c 24 63 6 counted
-119 13 yield 1
-129 14 return "done"
-c 109 135 12 named
-185 18 yield 1
-c 175 197 17 plain
-234 21 def show(v: Any) -> str:
-239 22 if v is None:
-240 23 return "None"
-242 24 if isinstance(v, int):
-244 25 return f"int {v}"
-248 26 if isinstance(v, str):
-250 27 return f"str {v}"
-254 28 return "other"
-f 235 255 21 show
-258 31 def drain(g: Iterator[int]) -> None:
-263 32 while True:
-266 33 try:
-269 34 next(g)
-l 267 271
-275 36 print(show(e.value), len(e.args))
-278 37 break
-l 272 279
-280 33 try:
-f 259 284 31 drain
-287 40 def main() -> None:
-292 41 try:
-296 42 raise StopIteration(5)
-l 293 298
-302 44 print(show(e.value), len(e.args))
-l 299 305
-306 41 try:
-307 45 try:
-311 46 raise StopIteration
-l 308 312
-316 48 print(show(e.value))
-l 313 319
-320 45 try:
-321 49 try:
-325 50 raise StopIteration("a", "b")
-l 322 327
-331 52 print(show(e.value), len(e.args))
-l 328 334
-335 49 try:
-336 53 g = counted(2)
-337 54 drain(g)
-339 55 try:
-342 56 next(g)
-l 340 344
-348 58 print("again", show(e.value))
-l 345 351
-352 55 try:
-353 59 drain(named())
-355 60 drain(plain())
-357 61 h = counted(0)
-358 62 try:
-361 63 next(h)
-l 359 363
-367 65 print("empty", show(e.value))
-l 364 370
-371 62 try:
-372 66 k = counted(1)
-374 67 print(next(k))
-377 68 try:
-380 69 k.send(None)
-l 378 382
-386 71 print("send", show(e.value))
-l 383 389
-390 68 try:
-f 288 391 40 main
-394 74 main()
-f 395 401 1 <module>
+47 8 yield i
+58 9 return n * 10
+c 24 64 6 counted
+121 13 yield 1
+131 14 return "done"
+c 111 137 12 named
+187 18 yield 1
+c 177 199 17 plain
+236 21 def show(v: Any) -> str:
+241 22 if v is None:
+242 23 return "None"
+244 24 if isinstance(v, int):
+246 25 return f"int {v}"
+250 26 if isinstance(v, str):
+252 27 return f"str {v}"
+256 28 return "other"
+f 237 257 21 show
+260 31 def drain(g: Iterator[int]) -> None:
+265 32 while True:
+268 33 try:
+271 34 next(g)
+l 269 273
+277 36 print(show(e.value), len(e.args))
+280 37 break
+l 274 281
+282 33 try:
+f 261 286 31 drain
+289 40 def main() -> None:
+294 41 try:
+298 42 raise StopIteration(5)
+l 295 300
+304 44 print(show(e.value), len(e.args))
+l 301 307
+308 41 try:
+309 45 try:
+313 46 raise StopIteration
+l 310 314
+318 48 print(show(e.value))
+l 315 321
+322 45 try:
+323 49 try:
+327 50 raise StopIteration("a", "b")
+l 324 329
+333 52 print(show(e.value), len(e.args))
+l 330 336
+337 49 try:
+338 53 g = counted(2)
+339 54 drain(g)
+341 55 try:
+344 56 next(g)
+l 342 346
+350 58 print("again", show(e.value))
+l 347 353
+354 55 try:
+355 59 drain(named())
+357 60 drain(plain())
+359 61 h = counted(0)
+360 62 try:
+363 63 next(h)
+l 361 365
+369 65 print("empty", show(e.value))
+l 366 372
+373 62 try:
+374 66 k = counted(1)
+376 67 print(next(k))
+379 68 try:
+382 69 k.send(None)
+l 380 384
+388 71 print("send", show(e.value))
+l 385 391
+392 68 try:
+f 290 393 40 main
+396 74 main()
+f 397 403 1 <module>

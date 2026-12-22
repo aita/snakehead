@@ -96,6 +96,7 @@ struct C_it final : snakehead::Generator<snakehead::str, snakehead::NoneType, sn
     snakehead::Int i_to_1;
     std::int64_t i_a_1;
     std::int64_t i_b_1;
+    bool i_cut_1;
 
     explicit C_it(C* self);
 

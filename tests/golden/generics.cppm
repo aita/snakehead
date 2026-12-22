@@ -125,8 +125,9 @@ template <class T> snakehead::list<T> repeat(T x, snakehead::Int n)
     snakehead::Int _to_1 = n;
     std::int64_t _a_1 = 0;
     std::int64_t _b_1 = 0;
-    snakehead::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr);
-    for (std::int64_t _ = _a_1; _ < _b_1; ) {
+    bool _cut_1 = false;
+    snakehead::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
+    for (std::int64_t _ = _a_1; _ < _b_1 || snakehead::range_cut(_cut_1); ) {
         SNK_SAFEPOINT(52);
         const std::int64_t _end_1 = snakehead::range_block_end(_, _b_1, 1);
         for (; _ < _end_1; _++) {

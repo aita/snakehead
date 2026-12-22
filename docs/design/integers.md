@@ -1458,9 +1458,12 @@ tasks:
   2**65, 2**62)`), in a generator's frame too. A raw counter (one the body reads as a machine
   integer) needs a start that I2 proves 64-bit and a stop that keeps the values 64-bit: one I2
   proves so, or one that only 2**46 steps or more can pass; a stop past 64 bits that a short
-  loop reaches (`range(2**63 - 2, 2**63 + 2)`) makes the counter count from a base. What is
-  left is a range whose values pass 64 bits after 2**46 steps or more (days), with a raw
-  counter: an `OverflowError` fault where CPython would go on.
+  loop reaches (`range(2**63 - 2, 2**63 + 2)`) makes the counter count from a base. A counter
+  that is not raw counts any range past 64 bits from its base, every value exact (it is no
+  longer cut at the 64-bit edge). A raw one runs every value below the edge and then faults
+  (`OverflowError`) in its loop's condition (`snakehead::range_cut`; a `break` leaves without
+  it), where CPython would go on: after 2**46 steps or more (days), no longer at the loop's
+  start, and never by stopping silently.
 - **The debugger views** (section 1, item 8; C9c): `runtime/debug/snakehead.natvis` for
   Visual Studio, `snakehead_gdb.py` (a pretty-printer) and `snakehead_lldb.py` (a summary),
   which show a big int's whole value, read from its digits; `tests/debug_test.py` runs gdb and

@@ -442,10 +442,12 @@ struct _permutations final : snakehead::Generator<snakehead::tuple_of<T>, snakeh
     snakehead::Int snk_h_v_i_491_13_to_1;
     std::int64_t snk_h_v_i_491_13_a_1;
     std::int64_t snk_h_v_i_491_13_b_1;
+    bool snk_h_v_i_491_13_cut_1;
     snakehead::Int snk_h_v_k_492_21_from_1;
     snakehead::Int snk_h_v_k_492_21_to_1;
     std::int64_t snk_h_v_k_492_21_a_1;
     std::int64_t snk_h_v_k_492_21_b_1;
+    bool snk_h_v_k_492_21_cut_1;
     snakehead::Int i_from_1;
     snakehead::Int i_to_1;
     snakehead::Int i_by_1;
@@ -454,6 +456,7 @@ struct _permutations final : snakehead::Generator<snakehead::tuple_of<T>, snakeh
     snakehead::Int snk_h_v_k_508_33_to_1;
     std::int64_t snk_h_v_k_508_33_a_1;
     std::int64_t snk_h_v_k_508_33_b_1;
+    bool snk_h_v_k_508_33_cut_1;
     std::int64_t k_i_1;
 
     _permutations(snakehead::list<T> pool, snakehead::Int r);
@@ -501,9 +504,11 @@ template <class T> bool _permutations<T>::snk_h_step(snakehead::tuple_of<T>& out
         snk_h_v_i_491_13_to_1 = r;
         snk_h_v_i_491_13_a_1 = 0;
         snk_h_v_i_491_13_b_1 = 0;
+        snk_h_v_i_491_13_cut_1 = false;
         snakehead::range_bounds(snk_h_v_i_491_13_from_1, snk_h_v_i_491_13_to_1, 1,
-                                snk_h_v_i_491_13_a_1, snk_h_v_i_491_13_b_1, nullptr);
-        for (snk_h_v_i_491_13 = snk_h_v_i_491_13_a_1; snk_h_v_i_491_13 < snk_h_v_i_491_13_b_1; snk_h_v_i_491_13++) {
+                                snk_h_v_i_491_13_a_1, snk_h_v_i_491_13_b_1, nullptr,
+                                &snk_h_v_i_491_13_cut_1);
+        for (snk_h_v_i_491_13 = snk_h_v_i_491_13_a_1; snk_h_v_i_491_13 < snk_h_v_i_491_13_b_1 || snakehead::range_cut(snk_h_v_i_491_13_cut_1); snk_h_v_i_491_13++) {
             snk_h_comp_491_13.append(n - snk_h_v_i_491_13);
         }
         cycles = snk_h_comp_491_13;
@@ -514,9 +519,11 @@ template <class T> bool _permutations<T>::snk_h_step(snakehead::tuple_of<T>& out
         snk_h_v_k_492_21_to_1 = r;
         snk_h_v_k_492_21_a_1 = 0;
         snk_h_v_k_492_21_b_1 = 0;
+        snk_h_v_k_492_21_cut_1 = false;
         snakehead::range_bounds(snk_h_v_k_492_21_from_1, snk_h_v_k_492_21_to_1, 1,
-                                snk_h_v_k_492_21_a_1, snk_h_v_k_492_21_b_1, nullptr);
-        for (snk_h_v_k_492_21 = snk_h_v_k_492_21_a_1; snk_h_v_k_492_21 < snk_h_v_k_492_21_b_1; snk_h_v_k_492_21++) {
+                                snk_h_v_k_492_21_a_1, snk_h_v_k_492_21_b_1, nullptr,
+                                &snk_h_v_k_492_21_cut_1);
+        for (snk_h_v_k_492_21 = snk_h_v_k_492_21_a_1; snk_h_v_k_492_21 < snk_h_v_k_492_21_b_1 || snakehead::range_cut(snk_h_v_k_492_21_cut_1); snk_h_v_k_492_21++) {
             snk_h_comp_492_21.append(pool[indices[snk_h_v_k_492_21]]);
         }
         out = ::snk::itertools::_as_tuple<T>(snakehead::tuple_of<T>::of(snakehead::spread(snk_h_comp_492_21)));
@@ -572,9 +579,11 @@ template <class T> bool _permutations<T>::snk_h_step(snakehead::tuple_of<T>& out
                     snk_h_v_k_508_33_to_1 = r;
                     snk_h_v_k_508_33_a_1 = 0;
                     snk_h_v_k_508_33_b_1 = 0;
+                    snk_h_v_k_508_33_cut_1 = false;
                     snakehead::range_bounds(snk_h_v_k_508_33_from_1, snk_h_v_k_508_33_to_1, 1,
-                                            snk_h_v_k_508_33_a_1, snk_h_v_k_508_33_b_1, nullptr);
-                    for (snk_h_v_k_508_33 = snk_h_v_k_508_33_a_1; snk_h_v_k_508_33 < snk_h_v_k_508_33_b_1; snk_h_v_k_508_33++) {
+                                            snk_h_v_k_508_33_a_1, snk_h_v_k_508_33_b_1, nullptr,
+                                            &snk_h_v_k_508_33_cut_1);
+                    for (snk_h_v_k_508_33 = snk_h_v_k_508_33_a_1; snk_h_v_k_508_33 < snk_h_v_k_508_33_b_1 || snakehead::range_cut(snk_h_v_k_508_33_cut_1); snk_h_v_k_508_33++) {
                         snk_h_comp_508_33.append(pool[indices[snk_h_v_k_508_33]]);
                     }
                     out = ::snk::itertools::_as_tuple<T>(snakehead::tuple_of<T>::of(snakehead::spread(snk_h_comp_508_33)));
@@ -642,10 +651,12 @@ template <class T> void _permutations<T>::trace_fields(snakehead::Tracer& t) con
     snakehead::trace(t, this->snk_h_v_i_491_13_to_1);
     snakehead::trace(t, this->snk_h_v_i_491_13_a_1);
     snakehead::trace(t, this->snk_h_v_i_491_13_b_1);
+    snakehead::trace(t, this->snk_h_v_i_491_13_cut_1);
     snakehead::trace(t, this->snk_h_v_k_492_21_from_1);
     snakehead::trace(t, this->snk_h_v_k_492_21_to_1);
     snakehead::trace(t, this->snk_h_v_k_492_21_a_1);
     snakehead::trace(t, this->snk_h_v_k_492_21_b_1);
+    snakehead::trace(t, this->snk_h_v_k_492_21_cut_1);
     snakehead::trace(t, this->i_from_1);
     snakehead::trace(t, this->i_to_1);
     snakehead::trace(t, this->i_by_1);
@@ -654,6 +665,7 @@ template <class T> void _permutations<T>::trace_fields(snakehead::Tracer& t) con
     snakehead::trace(t, this->snk_h_v_k_508_33_to_1);
     snakehead::trace(t, this->snk_h_v_k_508_33_a_1);
     snakehead::trace(t, this->snk_h_v_k_508_33_b_1);
+    snakehead::trace(t, this->snk_h_v_k_508_33_cut_1);
     snakehead::trace(t, this->k_i_1);
 }
 
@@ -697,6 +709,7 @@ struct _combinations final : snakehead::Generator<snakehead::tuple_of<T>, snakeh
     snakehead::Int snk_h_v_i_529_14_to_1;
     std::int64_t snk_h_v_i_529_14_a_1;
     std::int64_t snk_h_v_i_529_14_b_1;
+    bool snk_h_v_i_529_14_cut_1;
     snakehead::list<snakehead::Int> snk_h_v_i_530_21_seq_1;
     snakehead::iterator_of<snakehead::list<snakehead::Int>> snk_h_v_i_530_21_it_1;
     snakehead::Int i_from_1;
@@ -752,9 +765,11 @@ template <class T> bool _combinations<T>::snk_h_step(snakehead::tuple_of<T>& out
         snk_h_v_i_529_14_to_1 = r;
         snk_h_v_i_529_14_a_1 = 0;
         snk_h_v_i_529_14_b_1 = 0;
+        snk_h_v_i_529_14_cut_1 = false;
         snakehead::range_bounds(snk_h_v_i_529_14_from_1, snk_h_v_i_529_14_to_1, 1,
-                                snk_h_v_i_529_14_a_1, snk_h_v_i_529_14_b_1, nullptr);
-        for (snk_h_v_i_529_14 = snk_h_v_i_529_14_a_1; snk_h_v_i_529_14 < snk_h_v_i_529_14_b_1; snk_h_v_i_529_14++) {
+                                snk_h_v_i_529_14_a_1, snk_h_v_i_529_14_b_1, nullptr,
+                                &snk_h_v_i_529_14_cut_1);
+        for (snk_h_v_i_529_14 = snk_h_v_i_529_14_a_1; snk_h_v_i_529_14 < snk_h_v_i_529_14_b_1 || snakehead::range_cut(snk_h_v_i_529_14_cut_1); snk_h_v_i_529_14++) {
             snk_h_comp_529_14.append(snk_h_v_i_529_14);
         }
         indices = snk_h_comp_529_14;
@@ -867,6 +882,7 @@ template <class T> void _combinations<T>::trace_fields(snakehead::Tracer& t) con
     snakehead::trace(t, this->snk_h_v_i_529_14_to_1);
     snakehead::trace(t, this->snk_h_v_i_529_14_a_1);
     snakehead::trace(t, this->snk_h_v_i_529_14_b_1);
+    snakehead::trace(t, this->snk_h_v_i_529_14_cut_1);
     snakehead::trace(t, this->snk_h_v_i_530_21_seq_1);
     snakehead::trace(t, this->snk_h_v_i_530_21_it_1);
     snakehead::trace(t, this->i_from_1);

@@ -65,6 +65,7 @@ struct squares final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
     snakehead::Int i_to_1;
     std::int64_t i_a_1;
     std::int64_t i_b_1;
+    bool i_cut_1;
 
     explicit squares(snakehead::Int n);
 
@@ -116,6 +117,7 @@ struct framed final : snakehead::Generator<snakehead::Int, snakehead::NoneType, 
     snakehead::Int i_to_1;
     std::int64_t i_a_1;
     std::int64_t i_b_1;
+    bool i_cut_1;
 
     explicit framed(snakehead::Int n);
 
@@ -369,6 +371,7 @@ struct scoped final : snakehead::Generator<snakehead::Int, snakehead::NoneType, 
     snakehead::Int i_to_1;
     std::int64_t i_a_1;
     std::int64_t i_b_1;
+    bool i_cut_1;
     Scope* scope_1 = nullptr;
 
     explicit scoped(snakehead::Int n);
@@ -400,6 +403,7 @@ struct indexed final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
     snakehead::Int i_to_1;
     std::int64_t i_a_1;
     std::int64_t i_b_1;
+    bool i_cut_1;
     std::int64_t j_i_1;
 
     explicit indexed(snakehead::list<snakehead::Int> xs);

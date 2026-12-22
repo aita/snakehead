@@ -112,16 +112,17 @@ int main()
         snakehead::collect();
         expect(text(keep.get()[0]) == text(ipow(Int(7), std::int64_t(50))), "a traced Big survives");
     }
-    // a range() loop's bounds past 64 bits (section 8): counted from a base, or cut at the edge
+    // a range() loop's bounds past 64 bits (section 8): counted from a base, or a raw counter's cut at the edge
     {
         const Int big = lshift(one, Int(64));
         std::int64_t a = 1, b = 1;
         Int base(0);
         range_bounds(big, big + Int(5), 2, a, b, &base);
         expect(base == big && a == 0 && b == 6, "a range past 64 bits counts from its start");
-        range_bounds(Int(0), big, 1, a, b, nullptr);
-        expect(a == 0 && b == INT64_MAX, "a stop past 64 bits far from the start: cut at the edge");
-        range_bounds(big, Int(0), 1, a, b, nullptr);
+        bool cut = false;
+        range_bounds(Int(0), big, 1, a, b, nullptr, &cut);
+        expect(a == 0 && b == INT64_MAX && cut, "a raw counter's stop past 64 bits: cut at the edge, flagged");
+        range_bounds(big, Int(0), 1, a, b, nullptr, &cut);
         expect(a == 0 && b == 0, "an empty range past 64 bits runs not at all");
         base = Int(0);
         range_bounds(Int(top) - Int(2), big, 1, a, b, &base);

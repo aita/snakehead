@@ -31,9 +31,10 @@ snakehead::list<snakehead::Int> squares(snakehead::Int n)
     snakehead::Int snk_h_v_i_9_11_to_1 = n;
     std::int64_t snk_h_v_i_9_11_a_1 = 0;
     std::int64_t snk_h_v_i_9_11_b_1 = 0;
+    bool snk_h_v_i_9_11_cut_1 = false;
     snakehead::range_bounds(snk_h_v_i_9_11_from_1, snk_h_v_i_9_11_to_1, 1, snk_h_v_i_9_11_a_1,
-                            snk_h_v_i_9_11_b_1, nullptr);
-    for (std::int64_t snk_h_v_i_9_11 = snk_h_v_i_9_11_a_1; snk_h_v_i_9_11 < snk_h_v_i_9_11_b_1; ) {
+                            snk_h_v_i_9_11_b_1, nullptr, &snk_h_v_i_9_11_cut_1);
+    for (std::int64_t snk_h_v_i_9_11 = snk_h_v_i_9_11_a_1; snk_h_v_i_9_11 < snk_h_v_i_9_11_b_1 || snakehead::range_cut(snk_h_v_i_9_11_cut_1); ) {
         SNK_SAFEPOINT(9);
         const std::int64_t snk_h_v_i_9_11_end_1 = snakehead::range_block_end(snk_h_v_i_9_11,
                                                                              snk_h_v_i_9_11_b_1, 1);

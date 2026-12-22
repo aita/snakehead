@@ -183,8 +183,9 @@ bool C_it::snk_h_step(snakehead::str& out)
         i_to_1 = self->n;
         i_a_1 = 0;
         i_b_1 = 0;
-        snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr);
-        for (i = i_a_1; i < i_b_1; i++) {
+        i_cut_1 = false;
+        snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
+        for (i = i_a_1; i < i_b_1 || snakehead::range_cut(i_cut_1); i++) {
             if (!SNK_POLL()) {
                 state = -1;
                 return snakehead::raised_out(this);
@@ -237,6 +238,7 @@ void C_it::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->i_to_1);
     snakehead::trace(t, this->i_a_1);
     snakehead::trace(t, this->i_b_1);
+    snakehead::trace(t, this->i_cut_1);
 }
 
 const snakehead::GcType C_it::gc_type{sizeof(C_it), &snakehead::trace_object<C_it>, nullptr, true,

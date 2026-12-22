@@ -4,15 +4,15 @@ file generator_kinds.cppm generator_kinds.py
 54 17 class Animal:
 69 25 class Dog(Animal):
 81 8 def count(n: int) -> Iterator[int]:
-109 13 def words() -> Iterator[str]:
-131 30 def dogs() -> Generator[Dog, None, int]:
-155 36 def animals() -> Iterator[Animal]:
-180 42 def mixed() -> Iterator[int | str]:
-204 48 def maybe() -> Iterator[int | str | None]:
-228 53 def stubborn() -> Iterator[Dog]:
-266 61 def wrapper() -> Generator[Animal, None, None]:
-290 65 def greeter() -> Generator[str, Animal, None]:
-315 71 def dog_greeter() -> Generator[str, Dog, None]:
+110 13 def words() -> Iterator[str]:
+132 30 def dogs() -> Generator[Dog, None, int]:
+156 36 def animals() -> Iterator[Animal]:
+181 42 def mixed() -> Iterator[int | str]:
+205 48 def maybe() -> Iterator[int | str | None]:
+229 53 def stubborn() -> Iterator[Dog]:
+267 61 def wrapper() -> Generator[Animal, None, None]:
+291 65 def greeter() -> Generator[str, Animal, None]:
+316 71 def dog_greeter() -> Generator[str, Dog, None]:
 file generator_kinds.impl.cpp generator_kinds.py
 0 105 main()
 26 18 def __init__(self, name: str) -> None:
@@ -25,67 +25,67 @@ f 36 41 21 sound
 61 27 return "woof"
 f 57 62 26 sound
 91 9 for i in range(n):
-102 10 yield i
-c 81 115 8 count
-170 14 yield "one"
-c 161 182 13 words
-231 31 yield Dog("rex")
-247 32 yield Dog("fido")
-263 33 return 2
-c 222 269 30 dogs
-320 37 yield Animal("cat")
-336 38 n = yield from dogs()
-348 39 print("dogs", n)
-c 311 352 36 animals
-404 43 yield from count(2)
-416 44 yield from words()
-428 45 yield "end"
-c 395 440 42 mixed
-491 49 yield None
-501 50 yield from mixed()
-c 482 515 48 maybe
-562 55 yield Dog("a")
-578 56 yield Dog("b")
-c 557 596 53 stubborn
-602 58 print("stubborn closed")
-c 600 603 53 stubborn
-617 54 try:
-c 607 633 53 stubborn
-698 62 yield from stubborn()
-c 689 712 61 wrapper
-763 66 a = yield "ready"
-777 67 while True:
-783 68 a = yield a.name + " says " + a.sound()
-c 754 808 65 greeter
-861 73 yield from greeter()
-c 851 877 71 dog_greeter
-916 76 def main() -> None:
-921 77 g = count(2)
-922 78 a = next(g, None)
-926 79 b = next(g, None)
-930 80 c = next(g, None)
-934 81 print(a, b, c)
-935 82 if a is not None:
-936 83 print("first", a + 1)
-938 84 if c is None:
-939 85 print("finished")
-941 86 w = words()
-943 87 print(next(w, 0), next(w, 0))
-953 88 for an in animals():
-957 89 print(an.name, an.sound())
-962 88 for an in animals():
-964 90 for m in mixed():
-967 91 print("mixed", m)
-969 90 for m in mixed():
-971 92 for v in maybe():
-974 93 print("maybe", v)
-976 92 for v in maybe():
-977 94 dg = dog_greeter()
-979 95 print(next(dg))
-983 96 print(dg.send(Dog("rex")))
-989 97 print(dg.send(Dog("max")))
-994 98 wr = wrapper()
-996 99 print(next(wr).name)
-999 100 wr.close()
-1001 101 print("closed")
-f 917 1002 76 main
+103 10 yield i
+c 81 116 8 count
+172 14 yield "one"
+c 163 184 13 words
+233 31 yield Dog("rex")
+249 32 yield Dog("fido")
+265 33 return 2
+c 224 271 30 dogs
+322 37 yield Animal("cat")
+338 38 n = yield from dogs()
+350 39 print("dogs", n)
+c 313 354 36 animals
+406 43 yield from count(2)
+418 44 yield from words()
+430 45 yield "end"
+c 397 442 42 mixed
+493 49 yield None
+503 50 yield from mixed()
+c 484 517 48 maybe
+564 55 yield Dog("a")
+580 56 yield Dog("b")
+c 559 598 53 stubborn
+604 58 print("stubborn closed")
+c 602 605 53 stubborn
+619 54 try:
+c 609 635 53 stubborn
+700 62 yield from stubborn()
+c 691 714 61 wrapper
+765 66 a = yield "ready"
+779 67 while True:
+785 68 a = yield a.name + " says " + a.sound()
+c 756 810 65 greeter
+863 73 yield from greeter()
+c 853 879 71 dog_greeter
+918 76 def main() -> None:
+923 77 g = count(2)
+924 78 a = next(g, None)
+928 79 b = next(g, None)
+932 80 c = next(g, None)
+936 81 print(a, b, c)
+937 82 if a is not None:
+938 83 print("first", a + 1)
+940 84 if c is None:
+941 85 print("finished")
+943 86 w = words()
+945 87 print(next(w, 0), next(w, 0))
+955 88 for an in animals():
+959 89 print(an.name, an.sound())
+964 88 for an in animals():
+966 90 for m in mixed():
+969 91 print("mixed", m)
+971 90 for m in mixed():
+973 92 for v in maybe():
+976 93 print("maybe", v)
+978 92 for v in maybe():
+979 94 dg = dog_greeter()
+981 95 print(next(dg))
+985 96 print(dg.send(Dog("rex")))
+991 97 print(dg.send(Dog("max")))
+996 98 wr = wrapper()
+998 99 print(next(wr).name)
+1001 100 wr.close()
+1003 101 print("closed")
+f 919 1004 76 main
