@@ -338,11 +338,12 @@ kept in registers, but clang offers them to no C++ source, so the compiler would
 second backend. WasmGC, where the engine keeps the roots, is left as a later choice for
 WebAssembly alone, since the object model would change with it.
 
-#### The shadow stack (Snakehead 0.2, being built)
+#### The shadow stack (Snakehead 0.2)
 
 SPEC.md 10 puts collection while compiled code runs in Snakehead 0.2, with the frames measured
-above. Built so far (steps 1 to 3 of its order), still behind `SNAKEHEAD_SHADOW_STACK` (`live`,
-which `ctx` now names too):
+above. Built (the four steps of its order), and on by default: the compiler builds `live` (which
+`ctx` names too) unless its environment sets `SNAKEHEAD_SHADOW_STACK` to another mode (`off`:
+none, Snakehead 0.1's code; `alloc`, `all`: measured above):
 
 - **Typed slots** (`runtime/include/snakehead/gc/shadow.hpp`). `SNK_ROOTS(context, T0, T1, ...)`
   declares a frame whose slot k holds a local of C++ type Tk, as its bytes: a reference is one
@@ -360,18 +361,22 @@ which `ctx` now names too):
 - **The roots.** `core.cpp` registers `snakehead::shadow::trace_frames`, which traces every frame
   of the collecting thread's list. A job's heap traces only the frames above the job's start
   (`JobState::shadow_base`): below it, on the caller's thread, they are the caller's heap's.
-- **Safe points** (`compiler/lib/lower/shadow.ml`, `with_safe_points`): `snakehead::shadow::
-  safe_point()` after each statement whose own expressions call something, at every level of a
-  function that may allocate and counts its depth (below), after the tests that follow the call (an exception the call left
-  pending is tested first), none after a return or a raise. They are put in before the liveness,
+- **Safe points** (`compiler/lib/lower/shadow.ml`, `with_safe_points`), in a function that may
+  allocate and counts its depth (below): `snakehead::shadow::safe_point()` outside a loop after
+  each statement whose own expressions call something (after the tests that follow the call: an
+  exception the call left pending is tested first; none after a return or a raise), and inside
+  a loop one at the head of each body that calls anything, before its statements, instead of
+  one after each (step 4). Outside loops they run once per call, which also covers a recursion
+  with no loop. They are put in before the liveness,
   which counts each as a call, so a reference live across one is in a slot. A safe point is two
   loads and a compare: `snakehead::gc::step_wanted()`, the bytes allocated against the mark
   `collect_step()` set (`State::step_at`: 64 KiB on while a mark, a sweep or the walk is under
   way, otherwise the allocation that makes a mark due). When it answers true, `shadow::step()`
   (`core.cpp`) takes the step if every frame under way is rooted: the unrooted frames are those
   up to the program's main entry (`Context::rooted_depth`, which `enter_as` sets for
-  `RecoveryRole::main` and puts back after it). Under a host's entry, or outside any entry, it
-  does nothing. It closes no dropped generator and calls no low-memory callback, which run
+  `RecoveryRole::main` and puts back after it), or up to a job's entry (`run_job_here` sets it
+  there: step 4), whose safe points then take steps of the job's heap. Under a host's entry, or
+  outside any entry, it does nothing. It closes no dropped generator and calls no low-memory callback, which run
   script or host code: those wait for an idle point or the program's end.
 - **No reference only in a C++ expression across a safe point.** A function with safe points
   counts its depth, so every call of it may raise RecursionError: the lowering makes each such
@@ -387,6 +392,14 @@ which `ctx` now names too):
   entries faster than that, and the first mark never ended (one collection in 540 MB). The
   budget now doubles every 16 steps of one mark (`Records::mark_steps`), up to the whole heap at
   once: bintrees at depth 17 finishes 18 marks and peaks at 77 MB instead of 941 MB.
+- **A sweep ends** (step 4). The lazy sweep passed a fixed 16 pages or large objects per 64 KiB
+  allocated, and counted against that the large objects made during the sweep, which it only
+  passes over: a loop that builds a list of a thousand ints at a time (three large buffers a
+  list) kept its first sweep open for 1.3 GB and peaked at 3.6 GB with 3.8 MB live. Those are
+  passed over without counting, and the budget doubles every 16 steps of one sweep
+  (`Records::sweep_steps`), as the mark's does: 12 MB, and the loop runs twice as fast. Four
+  jobs doing the same on workers, which before step 4 never collected: 7.3 GB to 29 MB, 4.0 s
+  to 0.7 s.
 - **Where the frames hold what C++ alone held.** The pass also stores a slot where a local
   changes without an assignment the pass sees: a local declared with no initialiser (a default
   `list` is a new one; a raw pointer is left null), one passed by name to a call that may write
@@ -475,18 +488,43 @@ which `ctx` now names too):
   faster than one that keeps taking new pages (interp, pixels). bintrees pays for its marks of
   the long-lived tree, and for the frames and safe points themselves: a build whose safe points
   never take a step counts +18% instructions at depth 14 against `off` (444 M), and
-  about +6% time at depth 18. Fewer safe points (none after a call of compiled code, whose own
-  safe points ran; one at a loop's back edge) are step 4's.
+  about +6% time at depth 18. Step 4's one safe point a loop iteration (against one a
+  statement) took instructions from +13.4% to +10.8% on pixels and from +10.1% to +8.3% on
+  words, and left bintrees (+85%, most of it the collector's marks) where it was.
 
 Stress-tested (step 3): the corpus, the cases and the modules under clang and GCC in the header
 form and under clang in the module form, the expect cases under clang: CPython's results, but
 for `ledger`, whose host is a C++ module that clang 18 does not link in the module form, with
 the shadow stack off too and on main as well (`vtable for tables::Shelf` undefined).
 
-Not built yet (step 4, and what step 3 left): jobs' heaps collect only at their seal (their
-entries are not the main one); the stress mode on WebAssembly (no Emscripten here); fewer safe
-points (none after a call of compiled code, whose own safe points ran; one at a loop's back
-edge), on by default, with the benchmarks against Snakehead 0.1.
+Step 4: fewer safe points, jobs collecting and the sweep's pacing (above); the stress mode on
+WebAssembly (`tests/corpus_test.py --cc wasm --stress`, Emscripten 7.0.5): no program differs
+from the same run without the stress mode or with the shadow stack off. Where those runs differ
+from CPython, they do so with the shadow stack on or off: the module hosts are refused there, as
+before, and four tracebacks name other lines (`std_traceback`, `rep_tb_reread`, `rep_tb_shared`,
+`rep_traceback_module`), not looked into yet. On by
+default, with the benchmarks against Snakehead 0.1:
+
+(`bench/shadow_stack/versus.py`: each program built by the 0.1 tag's compiler and by this one,
+each from its own checkout, clang 18, release; the time the median of 7 runs, interleaved; the
+instructions counted at the small size, where the collector does less of the work)
+
+| program | time, 0.1 → 0.2 | instructions | peak, 0.1 → 0.2 |
+|---|---|---|---|
+| aobench | 0.139 → 0.139 s (+0.4%) | +1.9% | 13 → 13 MB |
+| nbody | 0.284 → 0.283 s (−0.2%) | +2.2% | 13 → 13 MB |
+| bintrees | 1.626 → 1.984 s (+22.0%) | +106.8% | 2141 → 138 MB |
+| pixels | 1.218 → 1.128 s (−7.4%) | +75.0% | 1472 → 222 MB |
+| words | 0.368 → 0.311 s (−15.3%) | +47.7% | 429 → 16 MB |
+| interp | 1.862 → 1.255 s (−32.6%) | +22.9% | 1957 → 13 MB |
+
+The two versions differ in more than the shadow stack: 0.2's `int` is of any size, and its
+programs collect, so the instructions include the collector's marks and sweeps, which 0.1 never
+ran. Code that does not allocate (aobench, nbody) pays about 2%. A program that makes garbage
+now runs in a heap the size of what it keeps, 12 to 150 times smaller, and is faster where it
+reuses that heap's cells rather than taking new pages (interp, words, pixels). bintrees, whose
+long-lived tree each mark traces again, is 22% slower for 16 times less memory; the host form of
+bench/bintrees_gc already paid that under 0.1.
 
 ## Objects in their function's frame (escape analysis)
 
