@@ -95,7 +95,19 @@ let class_fits (c : cls) =
 (* What the slice translates into a function of the Rocq HIR: a module function, a method (the
    object its first parameter), or a class's own __init__ as the function that makes the
    object. *)
-type unit_ = UFunc of func | UMeth of meth | UInit of meth
+type unit_ = UFunc of func | UMeth of meth | UInit of meth | UVal of fv
+
+(* A function value, defunctionalised: a closure (a nested def or a lambda, with the outer
+   locals it captures) or a module function as a value. Each kind is a class of the Rocq HIR
+   (after the program's classes) whose fields are the captured values, and a call of a value a
+   virtual call (Virt) over the kinds of its Callable type, each to the kind's function taking
+   the object first (UVal). *)
+and fv = FClo of func | FRef of func
+
+(* The program's function values, each with its Callable type (program_units finds them) *)
+let fv_list : (fv * ty) list ref = ref []
+
+let same_fv a b = match a, b with FClo f, FClo g | FRef f, FRef g -> f == g | (FClo _ | FRef _), (FClo _ | FRef _) -> false
 
 (* The combinations of constrained generic functions the slice takes (Hir.func.mono): each copy,
    with its generic function and its types *)
@@ -180,6 +192,8 @@ let unit_qual = function
   | UFunc f -> f.name
   | UMeth m -> m.mcls.cname ^ "." ^ m.mname
   | UInit m -> m.mcls.cname ^ ".__init__"
+  | UVal (FClo f) -> f.name ^ " (value)"
+  | UVal (FRef f) -> f.name ^ " (value)"
 
 (* How reports name a unit: a combination's with its types (add[int]) *)
 let unit_name u =
@@ -188,13 +202,14 @@ let unit_name u =
     match List.assq_opt g !mono_copies with
     | Some (_, tys) -> unit_qual u ^ "[" ^ String.concat ", " (List.map ty_name tys) ^ "]"
     | None -> unit_qual u)
-  | UMeth _ | UInit _ -> unit_qual u
+  | UMeth _ | UInit _ | UVal _ -> unit_qual u
 
 let same_unit a b =
   match (a, b) with
   | UFunc f, UFunc g -> f == g
   | UMeth m, UMeth n | UInit m, UInit n -> m == n
-  | (UFunc _ | UMeth _ | UInit _), (UFunc _ | UMeth _ | UInit _) -> false
+  | UVal a, UVal b -> same_fv a b
+  | (UFunc _ | UMeth _ | UInit _ | UVal _), (UFunc _ | UMeth _ | UInit _ | UVal _) -> false
 
 (* run: translating for the interpreter, which also takes what the proofs do not cover yet;
    globals: each module variable's number, by its module and name. *)
@@ -276,7 +291,28 @@ let sub_ty (t : ty) =
   go t
 
 
-let rec ty env (t : ty) : F.ty =
+(* A function value's allocation site: none of the compiler's (not a frame object) *)
+let init_site_fv = -1
+
+(* The kinds of function value of type [t], as class numbers: none (a type no value of the
+   program has) or one whose captured values are outside the slice makes it outside too. *)
+let rec fv_kinds env (t : ty) : int list =
+  let ks = List.filter_map (fun (i, (k, t')) -> if equal_ty t t' then Some (i, k) else None)
+      (List.mapi (fun i x -> (i, x)) !fv_list) in
+  if ks = [] then outside "a function type no function value of the program has (%s)" (ty_name t);
+  List.iter (fun (_, k) -> ignore (fv_fields env k)) ks;
+  List.map (fun (i, _) -> List.length env.classes + i) ks
+
+(* A kind's fields: its captured values' types *)
+and fv_fields env (k : fv) : F.ty list =
+  match k with
+  | FRef _ -> []
+  | FClo f ->
+    if f.captures_self <> None then outside "a closure that reads self";
+    if List.exists (fun (v : var) -> v.vglobal <> None) f.captures then outside "a closure capturing a module variable";
+    List.map (fun (v : var) -> match[@warning "-4"] v.vty with TFunc _ -> outside "a closure capturing a function value" | t -> ty env t) f.captures
+
+and ty env (t : ty) : F.ty =
   match t with
   | TInt -> F.TInt
   | TBool -> F.TBool
@@ -313,9 +349,13 @@ let rec ty env (t : ty) : F.ty =
     | TTraceback
     | TEnum _
     | TFixed _
-    | TFunc _
     | TType _
     | TLiteral _ ) as t -> outside "the type %s" (ty_name t)
+  (* a function value: an object of one of the kinds of that type (fv_kinds) *)
+  | TFunc (ps, r) -> (
+    match fv_kinds env (TFunc (List.map sub_ty ps, sub_ty r)) with
+    | [ k ] -> F.TClass k
+    | ks -> F.TUnion (List.map (fun k -> F.TClass k) ks))
   | TAny -> F.TAny
   (* a type parameter (a generic function's, or a Protocol parameter's): any value, used only as
      itself; a call of the function stays an opaque part *)
@@ -768,7 +808,23 @@ and expr_in env ls (x : expr) : F.expr =
   | Index _ -> outside "an index of something other than a list"
   | TupleLit es when (match[@warning "-4"] x.ty with TTuple _ -> true | _ -> false) -> F.X (F.XTuple, List.map (expr env ls) es)
   | TupleLit _ -> outside "a tuple"
-  | Closure _ | FuncRef _ | CallValue _ -> outside "a function value"
+  (* a function value: an object of its kind, its captured values read now *)
+  | Closure f | FuncRef f -> fv_new env ls x f
+  | GenericRef (g, tys) -> (
+    match mono_copy g (List.map sub_ty tys) with
+    | Some g' -> fv_new env ls x g'
+    | None -> outside "a generic function as a value")
+  (* a call of a function value: the function of the value's kind *)
+  | CallValue (({ ty = TFunc (_, r); _ } as fx), args, order) ->
+    if not (in_order order) then outside "arguments evaluated out of parameter order";
+    let ks = fv_kinds env (sub_ty fx.ty) in
+    let tbl = List.map (fun k ->
+        let kind = fst (List.nth !fv_list (k - List.length env.classes)) in
+        match unit_index env (UVal kind) with
+        | Some i -> (k, i)
+        | None -> outside "a call of a function value whose function is outside the slice") ks in
+    F.Call (F.Virt (tbl, ty env r), expr env ls fx :: List.map (expr env ls) args)
+  | CallValue _ -> outside "a call of a function value"
   | Comp _ -> outside "a comprehension"
   | Const _
   | Call _
@@ -785,13 +841,21 @@ and expr_in env ls (x : expr) : F.expr =
   | NarrowedAs _
   | TypeOf _
   | TypeRef _
-  | GenericRef _
   | BoundMethod _
   | HasField _
   | Truth _
   | Operator _
   | EnumMember _
   | Bytes _ -> outside "an expression outside the slice"
+
+and fv_new env ls (x : expr) (f : func) =
+  match index_of (fun a (b, _) -> same_fv a b) (match[@warning "-4"] x.e with Closure _ -> FClo f | _ -> FRef f) !fv_list with
+  | None -> outside "a function value the slice did not find"
+  | Some i ->
+    let kind, _ = List.nth !fv_list i in
+    ignore (fv_kinds env (sub_ty x.ty));
+    let caps = match kind with FClo f -> f.captures | FRef _ -> [] in
+    F.Call (F.Ctor (List.length env.classes + i, init_site_fv), List.map (fun (v : var) -> F.Local (local env ls v)) caps)
 
 and call env ls u args order =
   if not (in_order order) then outside "arguments evaluated out of parameter order";
@@ -1118,9 +1182,9 @@ and sub_stmt (st : stmt) : stmt =
 let unit_fn env (u : unit_) : F.func =
   let bounded_of (ps : Syntax.Ast.type_param list) = List.filter_map (fun (p : Syntax.Ast.type_param) -> if p.tbound <> None then Some p.tname else None) ps in
   bounded := (match u with
-      | UFunc f -> bounded_of f.fast.type_params
+      | UFunc f | UVal (FClo f | FRef f) -> bounded_of f.fast.type_params
       | UMeth m | UInit m -> bounded_of m.mast.type_params @ bounded_of (generic_of m.mcls).tparams);
-  tsubst := (match u with UFunc f -> Option.value (List.assq_opt f !mono_binding) ~default:[] | UMeth _ | UInit _ -> []);
+  tsubst := (match u with UFunc f | UVal (FRef f) -> Option.value (List.assq_opt f !mono_binding) ~default:[] | UMeth _ | UInit _ | UVal (FClo _) -> []);
   let new_locals init = { tbl = Hashtbl.create 8; tys = []; self = None; init; names = [] } in
   match u with
   | UFunc f ->
@@ -1171,6 +1235,24 @@ let unit_fn env (u : unit_) : F.func =
     ls.self <- Some s;
     let rest = block env ls rest in
     finish env ls ps (ty env (TClass c)) ((pre @ mk :: rest) @ [ F.Return (Some (F.Local s)) ])
+  | UVal kind ->
+    (* a function value's function: its object first (the captured values its fields) *)
+    let i = match index_of same_fv kind (List.map fst !fv_list) with Some i -> i | None -> outside "a function value the slice did not find" in
+    let k = List.length env.classes + i in
+    let ls = new_locals false in
+    let s = fresh_local ls TNone in
+    (match kind with
+     | FClo f ->
+       if f.generator <> None then outside "a generator";
+       let ps = params env ls f.fsig in
+       let caps = List.mapi (fun j (v : var) -> F.Assign (local env ls v, F.Field (F.Local s, k, j))) f.captures in
+       ignore (fv_fields env kind);
+       finish env ls (F.TClass k :: ps) (ty env f.fsig.ret) (caps @ block env ls f.body)
+     | FRef g ->
+       let ps = params env ls g.fsig in
+       let args = List.map (fun (p : param) -> F.Local (local env ls p.pvar)) g.fsig.params in
+       let gi = match unit_index env (UFunc g) with Some gi -> gi | None -> outside "a function value of a function outside the slice" in
+       finish env ls (F.TClass k :: ps) (ty env g.fsig.ret) [ F.Return (Some (F.Call (F.Func gi, args))) ])
 
 let exc_name (x : F.exc) = match List.find_opt (fun (_, y, _) -> y = x) excs with Some (n, _, _) -> n | None -> "?"
 
@@ -1274,6 +1356,24 @@ let program_units (p : program) =
   @ List.concat_map (fun (c : cls) ->
       (match inherited_init c with Some m -> [ UInit m ] | None -> [])
       @ List.map (fun (m : meth) -> if m.mname = "__init__" then UInit m else UMeth m) c.methods) classes
+  |> fun units ->
+  (* the program's function values, each kind with its type, and a unit for each kind *)
+  List.iter (fun u ->
+      let body, binding = match u with
+        | UFunc f -> (f.body, Option.value (List.assq_opt f !mono_binding) ~default:[])
+        | UMeth m | UInit m -> (m.mbody, [])
+        | UVal _ -> ([], []) in
+      tsubst := binding;
+      let add k t = if not (List.exists (fun (k', _) -> same_fv k k') !fv_list) then fv_list := !fv_list @ [ (k, t) ] in
+      List.iter (iter_expr (fun (e : expr) -> match[@warning "-4"] e.e with
+          (* one kind per function: not a closure in a generic function, whose type each
+             instantiation reads with its own types *)
+          | Closure f when concrete e.ty && List.for_all (fun (v : var) -> concrete v.vty) f.captures -> add (FClo f) e.ty
+          | FuncRef g when concrete e.ty -> add (FRef g) e.ty
+          | GenericRef (g, tys) -> (match mono_copy g (List.map sub_ty tys) with Some g' -> add (FRef g') (sub_ty e.ty) | None -> ())
+          | _ -> ())) (block_exprs body);
+      tsubst := []) units;
+  units @ List.map (fun (k, _) -> UVal k) !fv_list
 
 let slice ?(run = false) ?(opq = 0) (p : program) : sliced =
   let all = program_units p in
@@ -1297,14 +1397,15 @@ let slice ?(run = false) ?(opq = 0) (p : program) : sliced =
   in
   let env, inside = settle all in
   let translated = List.map (unit_fn env) inside in
-  let fp = { F.classes = List.map (fun (c : cls) -> List.map (fun (f : field) -> ty env f.fty) (layout c)) classes;
+  let fp = { F.classes = List.map (fun (c : cls) -> List.map (fun (f : field) -> ty env f.fty) (layout c)) classes
+                         @ List.map (fun (k, _) -> try fv_fields env k with Outside _ -> []) !fv_list;
              funcs = translated; meta = []; rt = Runtime.runtime } in
   { all; env; inside; fp }
 
-let unit_body = function UFunc f -> f.body | UMeth m | UInit m -> m.mbody
+let unit_body = function UFunc f | UVal (FClo f) -> f.body | UMeth m | UInit m -> m.mbody | UVal (FRef _) -> []
 
 (* The compiler's raise set of a function of the slice: an __init__'s is its C(...)'s. *)
-let unit_raises = function UFunc f -> (base_func f).raises | UMeth m | UInit m -> m.mraises
+let unit_raises = function UFunc f | UVal (FRef f) -> (base_func f).raises | UMeth m | UInit m -> m.mraises | UVal (FClo f) -> f.raises
 
 (* Its parameters the compiler lets borrow (Escape): a method's object is the first. *)
 let unit_borrowed u =
@@ -1320,6 +1421,9 @@ let unit_borrowed u =
   | UMeth m -> not (arg_escapes (Method m) 0)
                :: List.mapi (fun i p -> b p (not (arg_escapes (Method m) (i + 1)))) m.msig.params
   | UInit m -> List.mapi (fun i p -> b p (not (arg_escapes (Ctor (m.mcls, 0)) i))) m.msig.params
+  (* a function value's: its object only lent (its body reads its fields first; the escape check
+     verifies it) *)
+  | UVal (FClo f | FRef f) -> true :: List.mapi (fun i p -> b p (not (arg_escapes (Func (base_func f)) i))) f.fsig.params
 
 (* Whether its body places in a frame an object an __init__ makes. *)
 let uncovered u =
@@ -1498,7 +1602,9 @@ type inferred =
   | Infer_outside of string
 
 let rec ty_text (cs : cls list) (t : F.ty) =
-  let cname c = match List.nth_opt cs c with Some (k : cls) -> k.cname | None -> "?" in
+  let cname c = match List.nth_opt cs c with
+    | Some (k : cls) -> k.cname
+    | None -> (match List.nth_opt !fv_list (c - List.length cs) with Some ((FClo f | FRef f), _) -> "function value " ^ f.name | None -> "?") in
   match t with
   | F.TInt -> "int" | F.TBool -> "bool" | F.TNone -> "None" | F.TStr -> "str" | F.TFloat -> "float"
   | F.TUnion ts -> String.concat " | " (List.map (ty_text cs) ts)
@@ -1526,7 +1632,7 @@ let annotated (fd : Syntax.Ast.funcdef) =
   go fd.body;
   !names
 
-let unit_ast = function UFunc f -> f.fast | UMeth m | UInit m -> m.mast
+let unit_ast = function UFunc f | UVal (FClo f | FRef f) -> f.fast | UMeth m | UInit m -> m.mast
 
 (* The source as inference found it (Infer.last): the function's own definition, before the
    hints it wrote in *)
@@ -1539,7 +1645,7 @@ let source_def u =
    slice's makes the object itself) *)
 let source_params u (fd : Syntax.Ast.funcdef) =
   let ps = fd.fargs.posonlyargs @ fd.fargs.args in
-  match u with UInit _ -> (match ps with _ :: r -> r | [] -> []) | UFunc _ | UMeth _ -> ps
+  match u with UInit _ -> (match ps with _ :: r -> r | [] -> []) | UFunc _ | UMeth _ | UVal _ -> ps
 
 (* The parameters and return type the source leaves unannotated: holes, as the locals' (a
    method's self never: it is its class) *)
@@ -1551,9 +1657,9 @@ let sig_holes u (fn : F.func) : bool list * bool =
     let ps = source_params u fd in
     if fd.fargs.vararg <> None || fd.fargs.kwonlyargs <> [] || fd.fargs.kwarg <> None || List.length ps <> List.length fn.fparams then none
     else
-      let self = match u with UMeth _ -> true | UFunc _ | UInit _ -> false in
+      let self = match u with UMeth _ -> true | UFunc _ | UInit _ | UVal _ -> false in
       (List.mapi (fun k (x : Syntax.Ast.arg) -> x.annotation = None && not (self && k = 0)) ps,
-       fd.returns = None && (match u with UInit _ -> false | UFunc _ | UMeth _ -> true))
+       fd.returns = None && (match u with UInit _ | UVal _ -> false | UFunc _ | UMeth _ -> true))
 
 (* Types equal, any two type parameters taken as one (inference numbers its own by position) *)
 let rec same_ty (a : F.ty) (b : F.ty) =
@@ -1625,8 +1731,19 @@ let inference (p : program) : (unit_ * inferred) list =
       ignore (unit_fn env u);
       let names = !last_names and written = annotated (unit_ast u) in
       let np = List.length fn.fparams in
-      let hole k = match List.assoc_opt (np + k) names with Some n -> not (List.mem n written) | None -> false in
+      (* a function value's type is the compiler's: inference would find the kind of the value
+         made, not the Callable type every kind of it shares *)
+      let rec fv_ty (t : F.ty) = match[@warning "-4"] t with
+        | F.TClass c -> c >= List.length env.classes
+        | F.TUnion ts | F.TTuple ts -> List.exists fv_ty ts
+        | F.TList a -> fv_ty a
+        | F.TDict (a, b) -> fv_ty a || fv_ty b
+        | _ -> false in
+      let hole k = match List.assoc_opt (np + k) names with
+        | Some n -> not (List.mem n written) && not (fv_ty (List.nth fn.fextra k))
+        | None -> false in
       let pholes, rhole = sig_holes u fn in
+      let pholes = List.map2 (fun h t -> h && not (fv_ty t)) pholes fn.fparams and rhole = rhole && not (fv_ty fn.fret) in
       let pf = { F.pparams = List.map2 (fun h t -> if h then None else Some t) pholes fn.fparams;
                  pextra = List.mapi (fun k t -> if hole k then None else Some t) fn.fextra;
                  pret = (if rhole then None else Some fn.fret); pbody = fn.fbody } in

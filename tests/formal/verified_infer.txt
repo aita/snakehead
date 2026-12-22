@@ -5,7 +5,7 @@ basics.py: exit 0
 classes.py: exit 0
   note: verified inference: 15 functions typed by it, 1 outside its slice (the compiler's inference)
 closures.py: exit 0
-  note: verified inference: 1 function typed by it, 8 outside its slice (the compiler's inference)
+  note: verified inference: 3 functions typed by it, 8 outside its slice (the compiler's inference)
 containers.py: exit 0
   note: verified inference: 5 functions typed by it, 3 outside its slice (the compiler's inference)
 forward.py: exit 0

@@ -1,0 +1,15 @@
+apply: accepted, raise set verified
+twice: accepted, raise set verified
+adder: accepted, raise set verified
+scaled: accepted, raise set verified
+main: accepted, raise set verified
+$init: accepted, raise set verified
+$start: accepted, raise set verified
+add: outside the slice (a closure)
+lambda: outside the slice (a closure)
+lambda: accepted, raise set verified
+add (value): accepted, raise set verified
+lambda (value): accepted, raise set verified
+lambda (value): accepted, raise set verified
+twice (value): accepted, raise set verified
+formal: 12 accepted (12 raise sets, 12 frame placements verified), 0 rejected, 2 outside the slice

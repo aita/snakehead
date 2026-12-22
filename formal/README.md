@@ -283,6 +283,19 @@ then the rest of the `__init__` run on it, returning the object. So the frame pl
 an object is the `__init__` function's, not its caller's: a function that places one in its
 frame is reported (`its placement not checked`) and not counted as verified.
 
+Function values are defunctionalised by the bridge, so the proofs need nothing new: each kind
+of function value (a nested def or a lambda with the outer locals it captures, a module
+function or a generic function's instantiation as a value) is a class after the program's,
+whose fields are the captured values, read when the value is made (as the compiler's closures
+capture them). A `Callable` type is the union of the kinds of that type in the whole program
+(closed world: a type with a kind outside the slice is outside too), and a call of a value is a
+virtual call (`Virt`) over them, each to the kind's function: its object first, which sets the
+captured locals from its fields, then the closure's body (or a call of the module function).
+The object's parameter is only lent, which the escape check verifies. A closure sharing a local
+with its function (`nonlocal`), reading `self` or capturing a function value stays outside; a
+local, parameter or return of a function value's type is not a hole for inference (it would
+find the kind made, not the type every kind shares), the compiler's type is checked instead.
+
 A comprehension (the HIR's `Comp`: the statements that build its hidden local, then the local)
 is run before its statement when nothing the statement evaluates before it can tell: only
 literals and locals come first (the comprehension's statements assign only its own locals, and a
