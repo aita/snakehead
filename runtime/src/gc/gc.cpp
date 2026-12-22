@@ -265,6 +265,9 @@ struct Records {
     /* The steps the mark under way has taken (collect_step()): its budget doubles every 16 of
      * them, so that a mark ends while the program allocates faster than a step traces. */
     std::uint32_t mark_steps = 0;
+    /* The same for the sweep under way: a program that makes garbage faster than a step sweeps
+     * would otherwise keep a sweep open, and take new memory, for many times its live size. */
+    std::uint32_t sweep_steps = 0;
     /* The lazy sweep: its number (a page it passed records it), and the pages still to sweep. */
     std::uint64_t sweep_number = 0;
     std::size_t sweep_next = 0;
@@ -1085,6 +1088,7 @@ void sweep_page(Heap &h, Records &r, PageHeader *pg) noexcept
 void start_sweep(Heap &h, Records &r) noexcept
 {
     r.sweep_number += 1;
+    r.sweep_steps = 0;
     r.sweep_next = 0;
     r.sweep_end = r.pages.size();
     r.sweep_objects = 0;
@@ -1140,12 +1144,15 @@ std::int64_t sweep_larges(Records &r, std::int64_t budget, std::uint64_t *freed)
     if (r.larges_left) {
         auto it = r.larges.lower_bound(r.large_next);
         while (it != r.larges.end() && n != budget) {
-            n += 1;
             Large &l = it->second;
-            if (l.swept == r.sweep_number) {  /* made during this sweep */
+            /* made during this sweep: passed over without counting against the budget, each
+             * once a sweep, so that a program making large objects faster than the budget
+             * passes them (a list's buffers, a few per step) cannot keep the sweep from ending */
+            if (l.swept == r.sweep_number) {
                 ++it;
                 continue;
             }
+            n += 1;
             l.swept = r.sweep_number;
             const Cell c = cell_of(reinterpret_cast<void *>(it->first));
             Bits *bits = bits_of(c.page);
@@ -1826,7 +1833,13 @@ Status step_once() noexcept
         walk_some(h, r, r.test_mode ? 1 : 256, 1024);
     if (s.sweeping) {
         /* A few pages: about one per 4 KiB allocated since the last step, at least 16. */
-        sweep_some(h, r, r.test_mode ? 1 : static_cast<std::int64_t>(since_step / 4096 > 16 ? since_step / 4096 : 16));
+        /* doubled every 16 steps of one sweep, as a mark's budget is */
+        std::int64_t pages = since_step / 4096 > 16 ? static_cast<std::int64_t>(since_step / 4096) : 16;
+        if (!r.test_mode) {
+            pages <<= (r.sweep_steps / 16 < 24 ? r.sweep_steps / 16 : 24);
+            r.sweep_steps += 1;
+        }
+        sweep_some(h, r, r.test_mode ? 1 : pages);
         return Status::ok;
     }
     if (!s.marking) {
