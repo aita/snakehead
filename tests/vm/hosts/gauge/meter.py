@@ -10,12 +10,18 @@ against its twin gauge.py:
 from gauge import Dial, Panel, make_dial, sum_levels
 
 
-def churn(n: int) -> list[str]:
-    # garbage between the objects kept, so that collections run while they are held
+def churn(n: int) -> int:
+    # garbage between the objects kept, so that collections run while they are held; dropped
+    # a hundred at a time, so that it stays garbage (all 20000 at once are a MiB, more than the
+    # mini collector's arena of corpus_test --gc-mini)
     out: list[str] = []
+    made = 0
     for i in range(n):
         out.append("x" * (i % 50))
-    return out
+        if len(out) == 100:
+            made += len(out)
+            out = []
+    return made + len(out)
 
 
 def main() -> None:
@@ -52,7 +58,7 @@ def main() -> None:
         q = Panel()
         q.attach(make_dial(float(i) * 0.5))
         panels.append(q)
-    print(len(churn(20000)))
+    print(churn(20000))
     total = 0.0
     for x in dials:
         total += x.level
