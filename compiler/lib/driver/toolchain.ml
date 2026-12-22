@@ -380,7 +380,8 @@ let compile_steps t ~include_dir ?(extra_includes = []) ?(defines = []) ?deps ~b
   | Emscripten exe ->
     (* -g: DWARF, which emsymbolizer reads to turn an error's wasm offset into a line *)
     let debug = (if t.debug then "-g" :: "-DSNAKEHEAD_DEBUG" :: no_tail_merge else []) @ int_mode_defines "-D" in
-    [ step exe (clang_flags @ opt_flags t @ gen_flags @ emscripten_flags @ debug @ clang_modules () @ includes @ dep_args @ [ "-c"; src; "-o"; obj ]) ]
+    (* SNAKEHEAD_CLANG_FLAGS too: em++ is clang (the stress mode's defines, tests/corpus_test.py --stress) *)
+    [ step exe (clang_flags @ opt_flags t @ gen_flags @ emscripten_flags @ extra_clang_flags () @ debug @ clang_modules () @ includes @ dep_args @ [ "-c"; src; "-o"; obj ]) ]
   | Msvc { cl; env } ->
     let debug = (if t.debug then [ "/Zi"; "/DSNAKEHEAD_DEBUG"; "/Fd" ^ Filename.remove_extension obj ^ ".pdb" ] else []) @ int_mode_defines "/D" in
     let modules =

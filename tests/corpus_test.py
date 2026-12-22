@@ -527,8 +527,8 @@ def main() -> int:
         os.environ["SNAKEHEAD_SHADOW_STACK"] = os.environ.get("SNAKEHEAD_SHADOW_STACK", "live")
         os.environ["SNAKEHEAD_NO_CACHE"] = "1"
     if defines:
-        if any(cc.split("=")[0] not in ("clang", "gcc") for cc in toolchains):
-            ap.error("--poison-frames, --poison-freed, --store-entry and --stress take clang and GCC toolchains only (SNAKEHEAD_CLANG_FLAGS)")
+        if any(cc.split("=")[0] not in ("clang", "gcc", "wasm") for cc in toolchains):
+            ap.error("--poison-frames, --poison-freed, --store-entry and --stress take clang, GCC and Emscripten toolchains only (SNAKEHEAD_CLANG_FLAGS)")
         build_env = {**os.environ, "SNAKEHEAD_CLANG_FLAGS": " ".join([os.environ.get("SNAKEHEAD_CLANG_FLAGS", ""), *defines]).strip()}
     if args.gc_mini is not None:
         if any(cc.split("=")[0] not in ("clang", "gcc") for cc in toolchains):
