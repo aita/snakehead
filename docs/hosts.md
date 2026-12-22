@@ -19,8 +19,12 @@ implemented and tested.
   forms; one that includes the runtime's C++ headers (`snakehead/snakehead.hpp`, for classes
   deriving `snakehead::Object`, as `tests/vm/hosts/gauge/gauge.hpp`) needs the header form: the
   module form imports the runtime as the module `snakehead`, and the header would declare its
-  entities again outside it. `snakehead build --modules` builds such a program in the header
-  form, with a note, as it does for `--cc gcc`; `snakehead cpp --modules` reports it
+  entities again outside it. From clang 19 the runtime module's entities are attached to the
+  global module (`runtime/modules/snakehead.cppm`: a linkage specification in its purview), so
+  the header's declarations are the same entities, which the compiler merges, and such a program
+  builds in the module form. With clang 18 (which fails to merge a class with inline virtual
+  members) and MSVC (not measured), `snakehead build --modules` builds it in the header form,
+  with a note, as it does for `--cc gcc`; `snakehead cpp --modules` reports it
   (`tests/corpus_test.py`, RUNTIME_HEADER_HOSTS).
 - **An `int` at the boundary** is the host's `std::int64_t`. An argument is converted where the
   call stands, after every argument is evaluated and before the host function is entered

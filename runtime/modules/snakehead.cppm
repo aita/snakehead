@@ -4,47 +4,31 @@
 //
 // The headers stay the one source of the runtime: this interface includes them
 // with SNAKEHEAD_EXPORT set to `export`. The standard headers they use are included
-// first, in the global module fragment, so that they are not attached to the
-// module (their include guards keep the headers from including them again).
+// first (snakehead_gmf.inc), so that they are not attached to the module (their include
+// guards keep the headers from including them again): in the global module fragment, or
+// from clang 19 with the runtime in a linkage specification (below).
 module;
 
-#include <algorithm>
-#include <atomic>
-#include <array>
-#include <bit>
-#include <cmath>
-#include <compare>
-#include <csetjmp>
-#include <cstddef>
-#include <cstdint>
-#include <cstdio>
-#include <cstring>
-#include <functional>
-#include <initializer_list>
-#include <iterator>
-#include <limits>
-#include <new>
-#include <optional>
-#include <string>
-#include <string_view>
-#include <tuple>
-#include <type_traits>
-#include <utility>
-#include <variant>
-#include <vector>
-#if defined(_MSC_VER) && !defined(__clang__)
-#include <intrin.h>
+#if !(defined(__clang__) && __clang_major__ >= 19)
+#include "snakehead_gmf.inc"
 #endif
-// the collector (snakehead::gc, snakehead/gc/gc.hpp): plain headers, not attached to the module; Snakehead's
-// headers name it as snakehead::gc. Its debug checks are on with Snakehead's.
-#if defined(SNAKEHEAD_DEBUG) && !defined(SNAKEHEAD_GC_DEBUG)
-#define SNAKEHEAD_GC_DEBUG 1
-#endif
-#include "snakehead/gc/gc.hpp"
-#include "snakehead/gc/ref.hpp"
 
 export module snakehead;
 
 #define SNAKEHEAD_EXPORT export
 #define SNAKEHEAD_IN_MODULE
+// From clang 19 the runtime's entities are attached to the global module (a linkage
+// specification in the purview, C++20 [module.unit]): a host header that includes the
+// runtime's headers declares them again, and the compiler merges the two (docs/hosts.md).
+// Clang 18 fails to merge a class with inline virtual members, so they stay the module's.
+#if defined(__clang__) && __clang_major__ >= 19
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Winclude-angled-in-module-purview"
+extern "C++" {
+#include "snakehead_gmf.inc"
+#endif
 #include "snakehead/snakehead.hpp"
+#if defined(__clang__) && __clang_major__ >= 19
+}
+#pragma clang diagnostic pop
+#endif

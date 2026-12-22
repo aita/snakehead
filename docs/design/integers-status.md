@@ -34,6 +34,11 @@ built" and section 7. The last steps were:
 - WebAssembly and arm64 (integers.md, "Not measured, not verified"): a constant past 64 bits
   keeps its sign on 32-bit targets, a Python `HUGE` is escaped (`tests/cases/int_bits.py`).
 - `int.bit_length()` (native and VM), which `math.isqrt` now uses (3.9 s to 46 ms at 256k bits).
+- From clang 19 a host header that includes the runtime's headers builds in the module form:
+  the runtime module is attached to the global module (`runtime/modules/snakehead.cppm`), the
+  standard headers in the same linkage specification (in the global module fragment, an
+  importer's instantiation lost their operators: clang 19, measured); clang 18 keeps the
+  header-form fallback (it fails to merge a class with inline virtual members).
 - Division past CPython's threshold is its recursive division, and `math.gcd` is Lehmer's
   algorithm in the runtime: both now at or below CPython's time
   (`tests/modules/int_divide_big`).

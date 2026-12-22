@@ -36,7 +36,8 @@ By default every program is built in the header form (a header and a source per 
 --modules it is built with C++20 modules (`snakehead build --modules`). The programs against a host given as
 a C++ module (MODULE_HOSTS) must then fail to build with the error that says so, and in the module
 form those against a header that includes the runtime's C++ headers (RUNTIME_HEADER_HOSTS) are
-built in the header form, with a note, and run as the others. GCC
+built in the header form, with a note, before clang 19, and in the module form from clang 19
+(the runtime module attached to the global module), and run as the others. GCC
 (`--cc gcc`, not among the defaults) builds only the header form, so it is tested as with
 --no-modules.
 
@@ -79,6 +80,7 @@ the executable, "lto true") says so, also when the build found nothing to do and
 from __future__ import annotations
 
 import argparse
+import functools
 import os
 import re
 import shutil
@@ -262,6 +264,22 @@ MODULE_HOST_ERROR = "needs its host API as a header (__cpp_header__)"
 # the header form, with a note, and runs them as any other
 RUNTIME_HEADER_HOSTS = {"meter", "host_values"}
 RUNTIME_HEADER_HOST_NOTE = "so the program is built in the header form"
+
+
+@functools.cache
+def clang_major(cc: str) -> int:
+    """The major version of a --cc clang[=PATH] toolchain, 0 for another: from clang 19 the
+    runtime module is attached to the global module, and RUNTIME_HEADER_HOSTS build in the
+    module form, with no note (docs/hosts.md)."""
+    if cc.split("=")[0] != "clang":
+        return 0
+    exe = cc.split("=", 1)[1] if "=" in cc else (shutil.which("clang++") or "clang++")
+    try:
+        first = subprocess.run([exe, "--version"], capture_output=True, text=True).stdout.splitlines()[0]
+    except (OSError, IndexError):
+        return 0
+    m = re.search(r"version (\d+)", first)
+    return int(m.group(1)) if m else 0
 
 # more directories CPython needs on PYTHONPATH for a program (snakehead.build's paths= for Snakehead)
 SEARCH_PATHS = {"shelf": ["tests/modules/shared"]}
@@ -589,9 +607,10 @@ def main() -> int:
                 if not rejected:
                     sys.stderr.write(b.stdout + b.stderr)
                 continue
-            if not headers and program in RUNTIME_HEADER_HOSTS and b.returncode == 0 and RUNTIME_HEADER_HOST_NOTE not in b.stderr:
+            if not headers and program in RUNTIME_HEADER_HOSTS and b.returncode == 0 \
+                    and (RUNTIME_HEADER_HOST_NOTE in b.stderr) != (clang_major(cc) < 19):
                 ok = False
-                rows.append(f"| {program} | {label} | BUILT WITHOUT THE HEADER-FORM NOTE | | |")
+                rows.append(f"| {program} | {label} | {'BUILT WITHOUT' if clang_major(cc) < 19 else 'BUILT WITH'} THE HEADER-FORM NOTE | | |")
                 continue
             if b.returncode != 0:
                 ok = False

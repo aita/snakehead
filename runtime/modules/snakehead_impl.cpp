@@ -83,6 +83,10 @@ module;
 module snakehead;
 
 #define SNAKEHEAD_IN_MODULE
+// attached as snakehead.cppm attaches the declarations: from clang 19, the global module
+#if defined(__clang__) && __clang_major__ >= 19
+extern "C++" {
+#endif
 #include "../src/bigint.cpp"
 #include "../src/builtins.cpp"
 #include "../src/bytes.cpp"
@@ -100,3 +104,6 @@ module snakehead;
 #include "../src/str.cpp"
 #include "../src/text.cpp"
 #include "../src/unicode_data.cpp"
+#if defined(__clang__) && __clang_major__ >= 19
+}
+#endif
