@@ -469,7 +469,8 @@ Fixpoint elab (ex : option ty) (e : expr) : expr :=
   | Len a => Len (elab None a)
   | Format parts => Format (elabs elab [] parts)
   | ListLit _ es =>
-    let t := match elem_of ex with Some t => t | None => lit_default es end in
+    (* where an Any is expected, a list[Any] (the list an Any can hold, as the compiler's) *)
+    let t := match ex with Some TAny => TAny | _ => match elem_of ex with Some t => t | None => lit_default es end end in
     ListLit t (elabs elab (repeat (Some t) (length es)) es)
   | Index a b => Index (elab None a) (elab None b)
   | Append a b =>

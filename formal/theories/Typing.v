@@ -260,6 +260,12 @@ Inductive wt_expr (n : list fact) : expr -> ty -> Prop :=
     wt_expr n o (TClass c) ->
     field_ty cl c i = Some t ->
     wt_expr n (Field o c i) t
+| WT_FieldUnion o ts c i t :
+    (** a field of an object of one of several classes (a base class's type: its subclasses),
+        at the same place and of the same type in each *)
+    wt_expr n o (TUnion ts) ->
+    Forall (fun u => exists d, u = TClass d /\ field_ty cl d i = Some t) ts ->
+    wt_expr n (Field o c i) t
 | WT_IsNone a c is_ :
     wt_expr n a (TOptional c) ->
     wt_expr n (IsNone a is_) TBool
@@ -339,6 +345,13 @@ Inductive wt_stmt (ret : ty) : loop_ctx -> list fact -> stmt -> list fact -> boo
 | WT_SetField lp n o c i e t :
     wt_expr n o (TClass c) ->
     field_ty cl c i = Some t ->
+    wt_expr n e t ->
+    wt_stmt ret lp n (SetField o c i e) n false
+| WT_SetFieldUnion lp n o ts c i e t :
+    (** a field of an object of one of several classes, at the same place and of the same type
+        in each *)
+    wt_expr n o (TUnion ts) ->
+    Forall (fun u => exists d, u = TClass d /\ field_ty cl d i = Some t) ts ->
     wt_expr n e t ->
     wt_stmt ret lp n (SetField o c i e) n false
 | WT_ExprStmt lp n e t :

@@ -58,8 +58,12 @@ let own_method (c : cls) name = List.find_opt (fun (m : meth) -> m.mname = name)
    the object first; an __init__ is a function that makes the object (see [init]). *)
 let class_fits (c : cls) =
   (* (physical comparisons only: a class's records are cyclic) *)
-  c.ckind = CKPlain && Option.is_none c.base && c.subclasses = [] && c.tparams = [] && c.targs = []
+  c.ckind = CKPlain && c.tparams = [] && c.targs = []
   && Option.is_none c.chost
+  (* a class hierarchy: plain classes with their own __init__ (a dataclass's fields are not in
+     the order of the base's then its own) *)
+  && ((Option.is_none c.base && c.subclasses = []) || not c.dataclass)
+  && (match c.base with Some b -> (not b.cbuiltin) && Option.is_none b.chost | None -> true)
   && (not c.cbuiltin) && (not c.value)
   && (if c.dataclass then
         own_method c "__init__" = None && own_method c "__post_init__" = None
@@ -193,6 +197,13 @@ let global env (v : var) =
 
 let unit_index env u = index_of same_unit u env.funcs
 
+(* An object's fields: its base class's, then its own (as the C++ struct derives), so that a
+   field is at the same place in an object of every class below the one declaring it *)
+let rec layout (c : cls) = (match c.base with Some b -> layout b | None -> []) @ c.fields
+
+(* A class and the classes below it, in preorder: the classes an object of its type may have *)
+let rec subtree (c : cls) = c :: List.concat_map subtree c.subclasses
+
 let cls_index env (c : cls) =
   match index_of ( == ) c env.classes with Some i -> i | None -> outside "the class %s" c.cname
 
@@ -253,8 +264,11 @@ let rec ty env (t : ty) : F.ty =
   | TClass c when protocol_class c <> None ->
     let p = Option.get (protocol_class c) in
     F.TParam (tvar_index ("Protocol " ^ p.cname) (TClass p))
-  | TClass c -> F.TClass (cls_index env c)
-  | TOptional (TClass c) -> F.TOptional (cls_index env c)
+  | TClass c when c.subclasses = [] -> F.TClass (cls_index env c)
+  (* a class with subclasses: an object of any of them *)
+  | TClass c -> F.TUnion (List.map (fun d -> F.TClass (cls_index env d)) (subtree c))
+  | TOptional (TClass c) when c.subclasses = [] -> F.TOptional (cls_index env c)
+  | TOptional (TClass c) -> outside "an optional object of a class with subclasses (%s | None)" c.cname
   | TFloat -> F.TFloat
   | TList t -> F.TList (ty env t)
   (* a dict of int or str keys: equal as CPython's are, without __eq__ or __hash__ *)
@@ -301,7 +315,7 @@ let rec ty env (t : ty) : F.ty =
 
 let field_index env (c : cls) (f : field) =
   ignore (cls_index env c);
-  match index_of ( == ) f c.fields with Some i -> i | None -> outside "the field %s" f.fname
+  match index_of ( == ) f (layout c) with Some i -> i | None -> outside "the field %s" f.fname
 
 let builtin_name (b : bkind) =
   match b with
@@ -580,6 +594,8 @@ and expr_in env ls (x : expr) : F.expr =
   (* a constrained generic function's call: its combination's copy, a function of those types *)
   | Call (Generic (f, tys), args, order) when mono_copy f tys <> None -> call env ls (UFunc (Option.get (mono_copy f tys))) args order
   | Call (Method m, args, order) when m.moverrides = [] && not m.mvirtual -> call env ls (UMeth m) args order
+  (* super().m(...): the base class's method itself, never virtual *)
+  | Call (Super m, args, order) when m.mname <> "__init__" -> call env ls (UMeth m) args order
   | Call (Ctor (c, _), args, order) when own_method c "__init__" <> None ->
     ignore (cls_index env c);
     call env ls (UInit (Option.get (own_method c "__init__"))) args order
@@ -1054,13 +1070,29 @@ let unit_fn env (u : unit_) : F.func =
     let c = m.mcls in
     let ls = new_locals true in
     let ps = params env ls m.msig in
-    let inits, rest = field_inits c.fields m.mbody in
-    let inits = List.map (expr env ls) inits in
+    (* a subclass's: first its base's __init__ (super().__init__(args)), its parameters set to
+       the arguments, which sets the base's fields and does nothing else *)
+    let rec base_part (c : cls) body =
+      match[@warning "-4"] c.base, body with
+      | None, _ -> ([], [], body)
+      | Some _, { s = BaseInit (bm, args, order); _ } :: rest ->
+        if not (in_order order) then outside "arguments evaluated out of parameter order";
+        if List.length args <> List.length bm.msig.params then outside "a base __init__ call with defaults";
+        let sets = List.map2 (fun (p : param) a -> F.Assign (local env ls p.pvar, expr env ls a)) bm.msig.params args in
+        let pre, vals, brest = base_part bm.mcls bm.mbody in
+        let own, brest = field_inits bm.mcls.fields brest in
+        if brest <> [] then outside "a base __init__ that does more than set its fields";
+        (sets @ pre, vals @ own, rest)
+      | Some _, _ -> outside "a subclass's __init__ that does not first call its base's"
+    in
+    let pre, base_vals, body = base_part c m.mbody in
+    let inits, rest = field_inits c.fields body in
+    let inits = List.map (expr env ls) (base_vals @ inits) in
     let s = fresh_local ls (TClass c) in
     let mk = F.Assign (s, F.Call (F.Ctor (cls_index env c, init_site c), inits)) in
     ls.self <- Some s;
     let rest = block env ls rest in
-    finish env ls ps (ty env (TClass c)) ((mk :: rest) @ [ F.Return (Some (F.Local s)) ])
+    finish env ls ps (ty env (TClass c)) ((pre @ mk :: rest) @ [ F.Return (Some (F.Local s)) ])
 
 let exc_name (x : F.exc) = match List.find_opt (fun (_, y, _) -> y = x) excs with Some (n, _, _) -> n | None -> "?"
 
@@ -1169,7 +1201,11 @@ let slice ?(run = false) ?(opq = 0) (p : program) : sliced =
   (* the classes whose fields' types are inside the slice, given the classes kept *)
   let rec settle_classes cs =
     let env = { classes = cs; funcs = []; run; globals = Hashtbl.create 8; opq } in
-    let ok (c : cls) = List.for_all (fun (f : field) -> match ty env f.fty with _ -> true | exception Outside _ -> false) c.fields in
+    (* a class of a hierarchy only with its base and its subclasses (else a value of its type
+       could be an object of a class the slice does not know) *)
+    let kept (d : cls) = List.memq d cs in
+    let ok (c : cls) = List.for_all (fun (f : field) -> match ty env f.fty with _ -> true | exception Outside _ -> false) c.fields
+                       && (match c.base with Some b -> kept b | None -> true) && List.for_all kept c.subclasses in
     let cs' = List.filter ok cs in
     if List.length cs' = List.length cs then cs else settle_classes cs'
   in
@@ -1182,7 +1218,7 @@ let slice ?(run = false) ?(opq = 0) (p : program) : sliced =
   in
   let env, inside = settle all in
   let translated = List.map (unit_fn env) inside in
-  let fp = { F.classes = List.map (fun (c : cls) -> List.map (fun (f : field) -> ty env f.fty) c.fields) classes;
+  let fp = { F.classes = List.map (fun (c : cls) -> List.map (fun (f : field) -> ty env f.fty) (layout c)) classes;
              funcs = translated; meta = []; rt = Runtime.runtime } in
   { all; env; inside; fp }
 

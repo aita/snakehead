@@ -262,6 +262,9 @@ Proof.
   - auto.
 Qed.
 
+Lemma has_type_union_inv tg v ts : has_type tg v (TUnion ts) -> exists u, In u ts /\ has_type tg v u.
+Proof. intro H. inversion H; subst; eauto. Qed.
+
 Lemma read_field_ok R h vo c i t :
   heap_ok cl h ->
   has_type (tags h) vo (TClass c) ->
@@ -838,6 +841,13 @@ Proof.
       eauto with ext.
     + simpl. step IHe.
       eapply sound_bind; [eapply read_field_ok; eauto |]. intros vf Hvf. simpl. eauto with ext.
+    + (* a field of an object of one of several classes *)
+      simpl. step IHe.
+      match goal with Ha : has_type _ _ (TUnion _) |- _ =>
+        inversion Ha as [| | | | | | | | | | v0 u ts0 Hi Hv0 | | |]; subst end.
+      match goal with Hf : Forall _ ?ts, Hi : In ?u ?ts |- _ =>
+        destruct (proj1 (Forall_forall _ _) Hf u Hi) as (d & -> & Hd) end.
+      eapply sound_bind; [eapply read_field_ok; eauto |]. intros vf Hvf. simpl. eauto with ext.
     + simpl. step IHe.
       match goal with Ha : has_type _ _ (TOptional _) |- _ => inversion Ha; subst end;
         simpl; split; auto; split; auto; constructor.
@@ -973,6 +983,14 @@ Proof.
       * eapply store_ok_update; eauto using has_type_sub with ext.
       * eapply narrow_ok_assign; eauto.
     + step_s IHe h. step_s IHe h.
+      eapply sound_bind; [eapply write_field_ok; eauto with ext |].
+      intros h3 (Hh3 & Htg). simpl. rewrite Htg.
+      split; auto. split; [eauto with ext | split; [eauto with ext | auto]].
+    + (* a field of an object of one of several classes *)
+      step_s IHe h. step_s IHe h.
+      match goal with Ha : has_type _ ?vo (TUnion ?ts), Hf : Forall _ ?ts |- context [write_field _ ?vo _ _] =>
+        apply has_type_union_inv in Ha as (u & Hi & Hu);
+        destruct (proj1 (Forall_forall _ _) Hf u Hi) as (d & -> & Hd) end.
       eapply sound_bind; [eapply write_field_ok; eauto with ext |].
       intros h3 (Hh3 & Htg). simpl. rewrite Htg.
       split; auto. split; [eauto with ext | split; [eauto with ext | auto]].

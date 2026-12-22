@@ -1379,6 +1379,8 @@ val list_inv : fact list -> int -> int -> stmt list -> fact list
 
 val printable_b : ty -> bool
 
+val union_field : cls list -> ty list -> int -> ty option
+
 val check_expr :
   cls list -> sig0 list -> ty list -> fact list -> expr -> ty option
 

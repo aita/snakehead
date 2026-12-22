@@ -260,11 +260,17 @@ exit 1), none different and none not run.
 The interpreter is the reference semantics, not a fast one: its frames and heap are lists, so a
 program building a million-element list is not run (out of time).
 
-Classes: a plain class (no base or subclass, not generic) is inside the slice when it is a
-dataclass whose generated `__init__` sets its fields, or has its own `__init__` that first sets
-every field, in field order (the compiler's Unset finds no field read before it is set). A method
-is a function taking the object first; a call of one that no subclass overrides is a call of
-that function. `C(args)` of a class with its own `__init__` calls a function made from it: the
+Classes: a plain class (not generic) is inside the slice when it is a dataclass with no base or
+subclass whose generated `__init__` sets its fields, or has its own `__init__` that first sets
+every field, in field order (the compiler's Unset finds no field read before it is set); a
+subclass's `__init__` first calls its base's (`super().__init__(args)`), whose `__init__` only
+sets the base's fields. A class hierarchy is inside with all its classes: an object's fields are
+its base's then its own (as the C++ struct derives), so a field is at the same place in every
+class below the one declaring it, and the type of a class with subclasses is the union of its
+class and those below it (`Typing.v`'s `WT_FieldUnion` / `WT_SetFieldUnion`: a field of an object
+of one of several classes, the same type in each). A method is a function taking the object
+first; a call of one that no subclass overrides, or through `super()`, is a call of that
+function; a virtual call is an opaque part. `C(args)` of a class with its own `__init__` calls a function made from it: the
 object built with the values the `__init__` first stores (the compiler allocates it whole, too),
 then the rest of the `__init__` run on it, returning the object. So the frame placement of such
 an object is the `__init__` function's, not its caller's: a function that places one in its

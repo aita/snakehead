@@ -2,8 +2,8 @@ aliases.py: exit 0
   note: verified inference: 4 functions typed by it, 3 outside its slice (the compiler's inference)
 basics.py: exit 0
   note: verified inference: 7 functions typed by it, 0 outside its slice (the compiler's inference)
-classes.py: exit 0
-  note: verified inference: 7 functions typed by it, 2 outside its slice (the compiler's inference)
+classes.py: exit 1
+  tests/infer/classes.py:28:24: error: parameter name of Shape.__init__: no call the verified inference sees gives it a type (its calls are through a function value, an operator or a generic function); write its hint (name: str, the compiler's inference's)
 closures.py: exit 0
   note: verified inference: 1 function typed by it, 8 outside its slice (the compiler's inference)
 containers.py: exit 0

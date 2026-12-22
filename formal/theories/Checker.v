@@ -388,6 +388,38 @@ Variable cl : list cls.
 Variable sg : list sig.
 Variable locals : list ty.
 
+(** Field [i] of an object of one of [ts]'s classes: of one type in each, else [None]. *)
+Definition union_field (ts : list ty) (i : nat) : option ty :=
+  match ts with
+  | TClass d :: rest =>
+    match field_ty cl d i with
+    | Some t =>
+      if forallb (fun u => match u with
+                           | TClass e => match field_ty cl e i with Some t' => ty_eqb t t' | None => false end
+                           | _ => false
+                           end) rest
+      then Some t else None
+    | None => None
+    end
+  | _ => None
+  end.
+
+Lemma union_field_sound ts i t :
+  union_field ts i = Some t -> Forall (fun u => exists d, u = TClass d /\ field_ty cl d i = Some t) ts.
+Proof.
+  unfold union_field. intro H. destruct ts as [| u0 rest]; [discriminate |].
+  destruct u0; try discriminate.
+  match goal with H : match field_ty cl ?d i with _ => _ end = _ |- _ =>
+    destruct (field_ty cl d i) as [t0 |] eqn:E0; [| discriminate] end.
+  destruct (forallb _ rest) eqn:Ef; [| discriminate]. injection H as <-.
+  constructor; [eauto |].
+  apply Forall_forall. intros u Hu. rewrite forallb_forall in Ef. specialize (Ef u Hu).
+  destruct u; try discriminate.
+  match goal with Ef : match field_ty cl ?d i with _ => _ end = true |- _ =>
+    destruct (field_ty cl d i) as [t' |] eqn:E'; [| discriminate];
+    apply ty_eqb_eq in Ef; subst; eauto end.
+Qed.
+
 (** [check_expr n e]: the type of [e] where the locals in [n] are not None, the least the rules
     give it. *)
 Fixpoint check_expr (n : list fact) (e : expr) : option ty :=
@@ -463,6 +495,7 @@ Fixpoint check_expr (n : list fact) (e : expr) : option ty :=
   | Field o c i =>
     match check_expr n o with
     | Some (TClass d) => if Nat.eqb d c then field_ty cl c i else None
+    | Some (TUnion ts) => union_field ts i
     | _ => None
     end
   | IsNone a _ =>
@@ -695,8 +728,9 @@ Proof.
       destruct (check_args n args (cfields k)) eqn:Ha; try discriminate.
       inversion Hc. subst. econstructor; [exact Hk |]. eapply args_sound_of; eauto.
   - simpl in Hc. destruct (check_expr n e) as [[] |] eqn:He; try discriminate.
-    destruct (Nat.eqb c0 c) eqn:E; try discriminate. apply Nat.eqb_eq in E. subst.
-    eapply WT_Field; [apply IHe; exact He | exact Hc].
+    + destruct (Nat.eqb c0 c) eqn:E; try discriminate. apply Nat.eqb_eq in E. subst.
+      eapply WT_Field; [apply IHe; exact He | exact Hc].
+    + eapply WT_FieldUnion; [apply IHe; exact He | eapply union_field_sound; exact Hc].
   - simpl in Hc. destruct (check_expr n e) as [te |] eqn:He; try discriminate.
     inversion Hc; subst. eapply WT_IsNoneAny. apply IHe; exact He.
   - simpl in Hc. destruct (check_expr n e) as [[] |] eqn:He; try discriminate;
@@ -922,9 +956,17 @@ Fixpoint check_stmt (lp : loop_ctx) (n : list fact) (s : stmt) : option (list fa
     | _, _ => None
     end
   | SetField o c i e =>
-    match field_ty cl c i with
-    | Some t => if check_class n o c && check_against n e t then Some (n, false) else None
-    | None => None
+    match check_expr n o with
+    | Some (TUnion ts) =>
+      match union_field ts i with
+      | Some t => if check_against n e t then Some (n, false) else None
+      | None => None
+      end
+    | _ =>
+      match field_ty cl c i with
+      | Some t => if check_class n o c && check_against n e t then Some (n, false) else None
+      | None => None
+      end
     end
   | ExprStmt e =>
     match check_expr n e with Some _ => Some (n, false) | None => None end
@@ -1046,9 +1088,17 @@ Lemma check_stmt_unfold lp n s :
     | _, _ => None
     end
   | SetField o c i e =>
-    match field_ty cl c i with
-    | Some t => if check_class n o c && check_against n e t then Some (n, false) else None
-    | None => None
+    match check_expr n o with
+    | Some (TUnion ts) =>
+      match union_field ts i with
+      | Some t => if check_against n e t then Some (n, false) else None
+      | None => None
+      end
+    | _ =>
+      match field_ty cl c i with
+      | Some t => if check_class n o c && check_against n e t then Some (n, false) else None
+      | None => None
+      end
     end
   | ExprStmt e =>
     match check_expr n e with Some _ => Some (n, false) | None => None end
@@ -1176,10 +1226,19 @@ Proof.
     destruct (check_expr n e) as [t |] eqn:He; try discriminate.
     destruct (subb t tx) eqn:Hs; try discriminate.
     inversion Hc. subst. econstructor; eauto using check_expr_sound, subb_sound.
-  - destruct (field_ty cl c i) as [t |] eqn:Hf; try discriminate.
-    destruct (check_class n o c && check_against n e t) eqn:He; try discriminate.
-    apply andb_true_iff in He as [Ho He].
-    inversion Hc. subst. econstructor; eauto using check_class_sound, check_against_sound.
+  - destruct (check_expr n o) as [to |] eqn:Hto.
+    1: destruct to; try (destruct (field_ty cl c i) as [t |] eqn:Hf; try discriminate;
+      destruct (check_class n o c && check_against n e t) eqn:He; try discriminate;
+      apply andb_true_iff in He as [Ho He];
+      inversion Hc; subst; econstructor; eauto using check_class_sound, check_against_sound; fail).
+    + match goal with Hc : match union_field ?l i with _ => _ end = _ |- _ =>
+        destruct (union_field l i) as [t |] eqn:Hu; try discriminate end.
+      destruct (check_against n e t) eqn:He; try discriminate.
+      inversion Hc. subst. eapply WT_SetFieldUnion; eauto using check_expr_sound, union_field_sound, check_against_sound.
+    + destruct (field_ty cl c i) as [t |] eqn:Hf; try discriminate.
+      destruct (check_class n o c && check_against n e t) eqn:He; try discriminate.
+      apply andb_true_iff in He as [Ho He].
+      inversion Hc. subst. econstructor; eauto using check_class_sound, check_against_sound.
   - destruct (check_expr n e) as [t |] eqn:He; try discriminate.
     inversion Hc. subst. econstructor. apply check_expr_sound. exact He.
   - destruct (check_against n c TBool) eqn:Hcc; try discriminate.

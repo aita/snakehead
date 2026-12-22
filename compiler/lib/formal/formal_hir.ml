@@ -37726,6 +37726,28 @@ let printable_b = function
 | TStr -> true
 | _ -> false
 
+(** val union_field : cls list -> ty list -> int -> ty option **)
+
+let union_field cl ts i =
+  match ts with
+  | [] -> None
+  | t0 :: rest ->
+    (match t0 with
+     | TClass d ->
+       (match field_ty cl d i with
+        | Some t1 ->
+          if forallb (fun u ->
+               match u with
+               | TClass e ->
+                 (match field_ty cl e i with
+                  | Some t' -> ty_eqb t1 t'
+                  | None -> false)
+               | _ -> false) rest
+          then Some t1
+          else None
+        | None -> None)
+     | _ -> None)
+
 (** val check_expr :
     cls list -> sig0 list -> ty list -> fact list -> expr -> ty option **)
 
@@ -37864,6 +37886,7 @@ let rec check_expr cl sg locals n0 e =
       | Some t0 ->
         (match t0 with
          | TClass d -> if (=) d c then field_ty cl c i else None
+         | TUnion ts -> union_field cl ts i
          | _ -> None)
       | None -> None)
    | IsNone (a, _) ->
@@ -38183,13 +38206,32 @@ let rec check_stmt cl sg locals ret lp n0 s =
          | None -> None)
       | None -> None)
    | SetField (o, c, i, e) ->
-     (match field_ty cl c i with
+     (match check_expr cl sg locals n0 o with
       | Some t0 ->
-        if (&&) (check_class cl sg locals n0 o c)
-             (check_against cl sg locals n0 e t0)
-        then Some (n0, false)
-        else None
-      | None -> None)
+        (match t0 with
+         | TUnion ts ->
+           (match union_field cl ts i with
+            | Some t1 ->
+              if check_against cl sg locals n0 e t1
+              then Some (n0, false)
+              else None
+            | None -> None)
+         | _ ->
+           (match field_ty cl c i with
+            | Some t1 ->
+              if (&&) (check_class cl sg locals n0 o c)
+                   (check_against cl sg locals n0 e t1)
+              then Some (n0, false)
+              else None
+            | None -> None))
+      | None ->
+        (match field_ty cl c i with
+         | Some t0 ->
+           if (&&) (check_class cl sg locals n0 o c)
+                (check_against cl sg locals n0 e t0)
+           then Some (n0, false)
+           else None
+         | None -> None))
    | ExprStmt e ->
      (match check_expr cl sg locals n0 e with
       | Some _ -> Some (n0, false)
@@ -39534,9 +39576,18 @@ let rec elab cl sg locals ex e = match e with
 | Format parts -> Format (elabs (elab cl sg locals) [] parts)
 | ListLit (_, es) ->
   let t0 =
-    match elem_of ex with
-    | Some t0 -> t0
-    | None -> lit_default cl sg locals es
+    match ex with
+    | Some t0 ->
+      (match t0 with
+       | TAny -> TAny
+       | _ ->
+         (match elem_of ex with
+          | Some t1 -> t1
+          | None -> lit_default cl sg locals es))
+    | None ->
+      (match elem_of ex with
+       | Some t0 -> t0
+       | None -> lit_default cl sg locals es)
   in
   ListLit (t0, (elabs (elab cl sg locals) (repeat (Some t0) (length es)) es))
 | Index (a, b) ->
