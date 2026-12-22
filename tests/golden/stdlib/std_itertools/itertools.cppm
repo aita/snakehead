@@ -2703,10 +2703,7 @@ struct _combinations final : snakehead::Generator<snakehead::tuple_of<T>, snakeh
     std::uint64_t i_left_1;
     snakehead::Int j_from_1;
     snakehead::Int j_to_1;
-    std::int64_t j_a_1;
-    std::int64_t j_b_1;
-    snakehead::Int j_base_1;
-    std::int64_t j_i_1;
+    snakehead::RangeLoop<true> j_range_1;
     snakehead::list<snakehead::Int> snk_h_v_i_542_25_seq_1;
     snakehead::iterator_of<snakehead::list<snakehead::Int>> snk_h_v_i_542_25_it_1;
 
@@ -2799,12 +2796,8 @@ template <class T> bool _combinations<T>::snk_h_step(snakehead::tuple_of<T>& out
             indices[found] += 1;
             j_from_1 = found + 1;
             j_to_1 = r;
-            j_a_1 = 0;
-            j_b_1 = 0;
-            j_base_1 = 0;
-            snakehead::range_bounds(j_from_1, j_to_1, 1, j_a_1, j_b_1, &j_base_1);
-            for (j_i_1 = j_a_1; j_i_1 < j_b_1; j_i_1++) {
-                j = j_base_1 + snakehead::Int(j_i_1);
+            j_range_1 = snakehead::RangeLoop<true>(j_from_1, j_to_1, 1);
+            for (; j_range_1.next(j); ) {
                 indices.store(j) = snakehead::shaded(indices[j.value() - 1] + 1);
             }
             // L542: yield _as_tuple(*[pool[i] for i in indices])
@@ -2876,10 +2869,7 @@ template <class T> void _combinations<T>::trace_fields(snakehead::Tracer& t) con
     snakehead::trace(t, this->i_left_1);
     snakehead::trace(t, this->j_from_1);
     snakehead::trace(t, this->j_to_1);
-    snakehead::trace(t, this->j_a_1);
-    snakehead::trace(t, this->j_b_1);
-    snakehead::trace(t, this->j_base_1);
-    snakehead::trace(t, this->j_i_1);
+    snakehead::trace(t, this->j_range_1);
     snakehead::trace(t, this->snk_h_v_i_542_25_seq_1);
     snakehead::trace(t, this->snk_h_v_i_542_25_it_1);
 }
@@ -2934,10 +2924,7 @@ struct _combinations_with_replacement final : snakehead::Generator<snakehead::tu
     std::uint64_t i_left_1;
     snakehead::Int j_from_1;
     snakehead::Int j_to_1;
-    std::int64_t j_a_1;
-    std::int64_t j_b_1;
-    snakehead::Int j_base_1;
-    std::int64_t j_i_1;
+    snakehead::RangeLoop<true> j_range_1;
     snakehead::list<snakehead::Int> snk_h_v_i_572_25_seq_1;
     snakehead::iterator_of<snakehead::list<snakehead::Int>> snk_h_v_i_572_25_it_1;
 
@@ -3031,12 +3018,8 @@ template <class T> bool _combinations_with_replacement<T>::snk_h_step(snakehead:
             v = indices[found] + 1;
             j_from_1 = found;
             j_to_1 = r;
-            j_a_1 = 0;
-            j_b_1 = 0;
-            j_base_1 = 0;
-            snakehead::range_bounds(j_from_1, j_to_1, 1, j_a_1, j_b_1, &j_base_1);
-            for (j_i_1 = j_a_1; j_i_1 < j_b_1; j_i_1++) {
-                j = j_base_1 + snakehead::Int(j_i_1);
+            j_range_1 = snakehead::RangeLoop<true>(j_from_1, j_to_1, 1);
+            for (; j_range_1.next(j); ) {
                 indices.store(j) = snakehead::shaded(v);
             }
             // L572: yield _as_tuple(*[pool[i] for i in indices])
@@ -3109,10 +3092,7 @@ template <class T> void _combinations_with_replacement<T>::trace_fields(snakehea
     snakehead::trace(t, this->i_left_1);
     snakehead::trace(t, this->j_from_1);
     snakehead::trace(t, this->j_to_1);
-    snakehead::trace(t, this->j_a_1);
-    snakehead::trace(t, this->j_b_1);
-    snakehead::trace(t, this->j_base_1);
-    snakehead::trace(t, this->j_i_1);
+    snakehead::trace(t, this->j_range_1);
     snakehead::trace(t, this->snk_h_v_i_572_25_seq_1);
     snakehead::trace(t, this->snk_h_v_i_572_25_it_1);
 }

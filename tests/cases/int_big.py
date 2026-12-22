@@ -59,8 +59,8 @@ def counted(a: int, b: int) -> Iterator[int]:
 
 
 def wide(a: int, b: int) -> Iterator[int]:
-    # a large step with a bound that may be big: counted by steps (range_steps), here in a
-    # generator's frame
+    # a large step with a bound that may be big: a RangeLoop on big integers throughout (a step
+    # past 2**61), here in a generator's frame
     for i in range(a, b, 2**62):
         yield i
 
@@ -125,6 +125,56 @@ def main() -> None:
     n = len(keep) * 10
     print(math.factorial(n), math.comb(4 * n, n), math.gcd(3**n * 2**70, 6**n), math.lcm(3**n, 2**n), math.isqrt(3**n))
     ranges()
+    edges()
+
+
+def walk(a: int, b: int, keep: list[int]) -> int:
+    # bounds only known when it runs (snakehead::RangeLoop): the counter a machine integer
+    # while the values are small, then big integers past the small range, through one body
+    n = 0
+    for i in range(a, b):
+        keep.append(i)
+        n += 1
+    return n
+
+
+def walk_down(a: int, b: int, keep: list[int]) -> int:
+    n = 0
+    for i in range(a, b, -3):
+        keep.append(i)
+        n += 1
+    return n
+
+
+def leap(a: int, b: int) -> list[int]:
+    # a step past 2**61: big integers throughout
+    out: list[int] = []
+    for i in range(a, b, 2**62 + 5):
+        out.append(i)
+    return out
+
+
+def first_past(a: int, b: int, limit: int) -> int:
+    # a break on the big path
+    for i in range(a, b):
+        if i > limit:
+            return i
+    return -1
+
+
+def edges() -> None:
+    keep: list[int] = []
+    print(walk(2**62 - 3, 2**62 + 3, keep), keep)
+    keep.clear()
+    print(walk(2**63 - 2, 2**63 + 2, keep), keep)
+    keep.clear()
+    print(walk(2**80, 2**80 + 2, keep), keep, walk(5, -(2**70), keep), walk(2**70, 3, keep))
+    keep.clear()
+    print(walk_down(-(2**62) + 4, -(2**62) - 6, keep), keep)
+    keep.clear()
+    print(walk_down(3, 2**70, keep), walk_down(2**70, 2**70 - 7, keep), keep)
+    print(leap(0, 2**64), leap(-(2**63), 1))
+    print(first_past(2**62 - 2, 2**90, 2**62 + 1))
 
 
 if __name__ == "__main__":

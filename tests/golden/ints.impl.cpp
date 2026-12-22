@@ -151,15 +151,11 @@ snakehead::Int countdown(snakehead::Int n)
     snakehead::Int steps = 0;
     snakehead::Int k_from_1 = n;
     snakehead::Int k_to_1 = snakehead::Int(0);
-    std::int64_t k_a_1 = 0;
-    std::int64_t k_b_1 = 0;
-    snakehead::Int k_base_1 = 0;
-    snakehead::range_bounds(k_from_1, k_to_1, -1, k_a_1, k_b_1, &k_base_1);
-    for (std::int64_t k_i_1 = k_a_1; k_i_1 > k_b_1; ) {
-        SNK_SAFEPOINT(52);
-        const std::int64_t k_i_1_end_1 = snakehead::range_block_end(k_i_1, k_b_1, -1);
-        for (; k_i_1 > k_i_1_end_1; k_i_1--) {
-            snakehead::Int k = k_base_1 + snakehead::Int(k_i_1);
+    snakehead::RangeLoop<false> k_range_1 = snakehead::RangeLoop<false>(k_from_1, k_to_1, -1);
+    {
+        snakehead::Int k;
+        for (; k_range_1.next(k); ) {
+            SNK_SAFEPOINT(52);
             steps = snakehead::own::add<3>(steps, k % STEP);
         }
     }

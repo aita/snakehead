@@ -21,6 +21,8 @@ import snakehead;
 
 export namespace snk::int_big {
 
+void edges();
+
 inline const snakehead::Int BIG = ([]() noexcept { static constexpr snakehead::bigint::Constant<4> k{&snakehead::bigint::Big::gc_type,
                                                                                                      4,
                                                                                                      4,
@@ -56,10 +58,7 @@ struct counted final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
     snakehead::Int i;
     snakehead::Int i_from_1;
     snakehead::Int i_to_1;
-    std::int64_t i_a_1;
-    std::int64_t i_b_1;
-    snakehead::Int i_base_1;
-    std::int64_t i_i_1;
+    snakehead::RangeLoop<true> i_range_1;
 
     counted(snakehead::Int a, snakehead::Int b);
 
@@ -87,10 +86,7 @@ struct wide final : snakehead::Generator<snakehead::Int, snakehead::NoneType, sn
     snakehead::Int i;
     snakehead::Int i_from_1;
     snakehead::Int i_to_1;
-    std::int64_t i_a_1;
-    std::int64_t i_b_1;
-    snakehead::Int i_base_1;
-    std::int64_t i_i_1;
+    snakehead::RangeLoop<true> i_range_1;
 
     wide(snakehead::Int a, snakehead::Int b);
 
@@ -126,6 +122,21 @@ void ranges();
 
 // L101: def main() -> None:
 void main();
+
+// L131: def walk(a: int, b: int, keep: list[int]) -> int:
+snakehead::Int walk(snakehead::Int a, snakehead::Int b, snakehead::list<snakehead::Int> keep);
+
+// L141: def walk_down(a: int, b: int, keep: list[int]) -> int:
+snakehead::Int walk_down(snakehead::Int a, snakehead::Int b, snakehead::list<snakehead::Int> keep);
+
+// L149: def leap(a: int, b: int) -> list[int]:
+snakehead::list<snakehead::Int> leap(snakehead::Int a, snakehead::Int b);
+
+// L157: def first_past(a: int, b: int, limit: int) -> int:
+snakehead::Int first_past(snakehead::Int a, snakehead::Int b, snakehead::Int limit);
+
+// L165: def edges() -> None:
+void edges();
 
 // int_big.py's top, which the initialisation runs.
 void snk_h_top();

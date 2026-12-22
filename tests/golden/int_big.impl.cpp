@@ -45,12 +45,8 @@ bool counted::snk_h_step(snakehead::Int& out)
     case 0:
         i_from_1 = a;
         i_to_1 = b;
-        i_a_1 = 0;
-        i_b_1 = 0;
-        i_base_1 = 0;
-        snakehead::range_bounds(i_from_1, i_to_1, 3, i_a_1, i_b_1, &i_base_1);
-        for (i_i_1 = i_a_1; i_i_1 < i_b_1; i_i_1 = snakehead::range_step(i_i_1, 3, i_b_1)) {
-            i = i_base_1 + snakehead::Int(i_i_1);
+        i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 3);
+        for (; i_range_1.next(i); ) {
             if (!SNK_POLL()) {
                 state = -1;
                 return snakehead::raised_out(this);
@@ -102,10 +98,7 @@ void counted::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->i);
     snakehead::trace(t, this->i_from_1);
     snakehead::trace(t, this->i_to_1);
-    snakehead::trace(t, this->i_a_1);
-    snakehead::trace(t, this->i_b_1);
-    snakehead::trace(t, this->i_base_1);
-    snakehead::trace(t, this->i_i_1);
+    snakehead::trace(t, this->i_range_1);
 }
 
 const snakehead::GcType counted::gc_type{sizeof(counted), &snakehead::trace_object<counted>,
@@ -128,14 +121,8 @@ bool wide::snk_h_step(snakehead::Int& out)
     case 0:
         i_from_1 = a;
         i_to_1 = b;
-        i_a_1 = 0;
-        i_b_1 = 0;
-        i_base_1 = 0;
-        snakehead::detail::range_steps(i_from_1, i_to_1, std::int64_t{4611686018427387904}, i_b_1,
-                                       i_base_1);
-        for (i_i_1 = i_a_1; i_i_1 < i_b_1; i_i_1++) {
-            i = i_base_1 + snakehead::Int(i_i_1) *
-                snakehead::Int(std::int64_t{4611686018427387904});
+        i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, std::int64_t{4611686018427387904});
+        for (; i_range_1.next(i); ) {
             if (!SNK_POLL()) {
                 state = -1;
                 return snakehead::raised_out(this);
@@ -187,10 +174,7 @@ void wide::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->i);
     snakehead::trace(t, this->i_from_1);
     snakehead::trace(t, this->i_to_1);
-    snakehead::trace(t, this->i_a_1);
-    snakehead::trace(t, this->i_b_1);
-    snakehead::trace(t, this->i_base_1);
-    snakehead::trace(t, this->i_i_1);
+    snakehead::trace(t, this->i_range_1);
 }
 
 const snakehead::GcType wide::gc_type{sizeof(wide), &snakehead::trace_object<wide>, nullptr, true,
@@ -291,12 +275,8 @@ snakehead::list<snakehead::Int> first(snakehead::Int a, snakehead::Int b, snakeh
     if (step == 1) {
         snakehead::Int i_from_1 = a;
         snakehead::Int i_to_1 = b;
-        std::int64_t i_a_1 = 0;
-        std::int64_t i_b_1 = 0;
-        snakehead::Int i_base_1 = 0;
-        snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, &i_base_1);
-        for (std::int64_t i_i_1 = i_a_1; i_i_1 < i_b_1; i_i_1++) {
-            i = i_base_1 + snakehead::Int(i_i_1);
+        snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
+        for (; i_range_1.next(i); ) {
             SNK_SAFEPOINT(44);
             out_.append(i);
             if (snakehead::len(out_) > 3) {
@@ -306,13 +286,8 @@ snakehead::list<snakehead::Int> first(snakehead::Int a, snakehead::Int b, snakeh
     } else {
         snakehead::Int i_from_2 = a;
         snakehead::Int i_to_2 = b;
-        std::int64_t i_a_2 = 0;
-        std::int64_t i_b_2 = 0;
-        snakehead::Int i_base_2 = 0;
-        snakehead::range_bounds(i_from_2, i_to_2, -3, i_a_2, i_b_2, &i_base_2);
-        for (std::int64_t i_i_2 = i_a_2; i_i_2 > i_b_2; i_i_2 = snakehead::range_step(i_i_2, -3,
-                                                                                      i_b_2)) {
-            i = i_base_2 + snakehead::Int(i_i_2);
+        snakehead::RangeLoop<false> i_range_2 = snakehead::RangeLoop<false>(i_from_2, i_to_2, -3);
+        for (; i_range_2.next(i); ) {
             SNK_SAFEPOINT(49);
             out_.append(i);
             if (snakehead::len(out_) > 3) {
@@ -332,15 +307,11 @@ snakehead::list<snakehead::Int> down(snakehead::Int a, snakehead::Int b)
     snakehead::list<snakehead::Int> out_;
     snakehead::Int i_from_1 = a;
     snakehead::Int i_to_1 = b;
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    snakehead::Int i_base_1 = 0;
-    snakehead::detail::range_steps(i_from_1, i_to_1, -5000, i_b_1, i_base_1);
-    for (std::int64_t i_i_1 = i_a_1; i_i_1 < i_b_1; ) {
-        SNK_SAFEPOINT(70);
-        const std::int64_t i_i_1_end_1 = snakehead::range_block_end(i_i_1, i_b_1, 1);
-        for (; i_i_1 < i_i_1_end_1; i_i_1++) {
-            snakehead::Int i = i_base_1 + snakehead::Int(i_i_1) * snakehead::Int(-5000);
+    snakehead::RangeLoop<false> i_range_1 = snakehead::RangeLoop<false>(i_from_1, i_to_1, -5000);
+    {
+        snakehead::Int i;
+        for (; i_range_1.next(i); ) {
+            SNK_SAFEPOINT(70);
             out_.append(i);
         }
     }
@@ -408,34 +379,20 @@ void ranges()
     snakehead::Int _to_1 = ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type,
                                                                                               3, 3,
                                                                                               {1073741819u, 1073741823u, 15u}}; return snakehead::bigint::constant_int(k); }());
-    std::int64_t _a_1 = 0;
-    std::int64_t _b_1 = 0;
-    snakehead::Int _base_1 = 0;
-    snakehead::range_bounds(_from_1, _to_1, -1, _a_1, _b_1, &_base_1);
-    for (std::int64_t _i_1 = _a_1; _i_1 > _b_1; ) {
+    snakehead::RangeLoop<false> _range_1 = snakehead::RangeLoop<false>(_from_1, _to_1, -1);
+    for (; _range_1.next(_); ) {
         SNK_SAFEPOINT(80);
-        const std::int64_t _i_1_end_1 = snakehead::range_block_end(_i_1, _b_1, -1);
-        for (; _i_1 > _i_1_end_1; _i_1--) {
-            _ = _base_1 + snakehead::Int(_i_1);
-            total += 1;
-        }
+        total += 1;
     }
     snakehead::Int _from_2 = ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type,
                                                                                                 3,
                                                                                                 3,
                                                                                                 {0u, 0u, 16u}}; return snakehead::bigint::constant_int(k); }());
     snakehead::Int _to_2 = snakehead::Int(0);
-    std::int64_t _a_2 = 0;
-    std::int64_t _b_2 = 0;
-    snakehead::Int _base_2 = 0;
-    snakehead::range_bounds(_from_2, _to_2, 1, _a_2, _b_2, &_base_2);
-    for (std::int64_t _i_2 = _a_2; _i_2 < _b_2; ) {
+    snakehead::RangeLoop<true> _range_2 = snakehead::RangeLoop<true>(_from_2, _to_2, 1);
+    for (; _range_2.next(_); ) {
         SNK_SAFEPOINT(82);
-        const std::int64_t _i_2_end_1 = snakehead::range_block_end(_i_2, _b_2, 1);
-        for (; _i_2 < _i_2_end_1; _i_2++) {
-            _ = _base_2 + snakehead::Int(_i_2);
-            total += 1;
-        }
+        total += 1;
     }
     std::int64_t snk_h_start84_22 = std::int64_t{9223372036854775804};
     snakehead::Int i;
@@ -461,56 +418,34 @@ void ranges()
     snakehead::Int i_to_2 = ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type,
                                                                                                3, 3,
                                                                                                {2u, 0u, 8u}}; return snakehead::bigint::constant_int(k); }());
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    snakehead::Int i_base_2 = 0;
-    snakehead::range_bounds(i_from_2, i_to_2, 1, i_a_1, i_b_1, &i_base_2);
-    for (std::int64_t i_i_2 = i_a_1; i_i_2 < i_b_1; ) {
+    snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_2, i_to_2, 1);
+    for (; i_range_1.next(i); ) {
         SNK_SAFEPOINT(90);
-        const std::int64_t i_i_2_end_1 = snakehead::range_block_end(i_i_2, i_b_1, 1);
-        for (; i_i_2 < i_i_2_end_1; i_i_2++) {
-            i = i_base_2 + snakehead::Int(i_i_2);
-            seen.append(i - ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type,
-                                                                                               3, 3,
-                                                                                               {0u, 0u, 8u}}; return snakehead::bigint::constant_int(k); }()));
-        }
+        seen.append(i - ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type,
+                                                                                           3, 3,
+                                                                                           {0u, 0u, 8u}}; return snakehead::bigint::constant_int(k); }()));
     }
     snakehead::Int i_from_3 = snakehead::Int(std::int64_t{-9223372036854775807});
     snakehead::Int i_to_3 = ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type,
                                                                                                3,
                                                                                                -3,
                                                                                                {2u, 0u, 8u}}; return snakehead::bigint::constant_int(k); }());
-    std::int64_t i_a_2 = 0;
-    std::int64_t i_b_2 = 0;
-    snakehead::Int i_base_3 = 0;
-    snakehead::range_bounds(i_from_3, i_to_3, -1, i_a_2, i_b_2, &i_base_3);
-    for (std::int64_t i_i_3 = i_a_2; i_i_3 > i_b_2; ) {
+    snakehead::RangeLoop<false> i_range_2 = snakehead::RangeLoop<false>(i_from_3, i_to_3, -1);
+    for (; i_range_2.next(i); ) {
         SNK_SAFEPOINT(92);
-        const std::int64_t i_i_3_end_1 = snakehead::range_block_end(i_i_3, i_b_2, -1);
-        for (; i_i_3 > i_i_3_end_1; i_i_3--) {
-            i = i_base_3 + snakehead::Int(i_i_3);
-            seen.append(i + ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type,
-                                                                                               3, 3,
-                                                                                               {0u, 0u, 8u}}; return snakehead::bigint::constant_int(k); }()));
-        }
+        seen.append(i + ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type,
+                                                                                           3, 3,
+                                                                                           {0u, 0u, 8u}}; return snakehead::bigint::constant_int(k); }()));
     }
     snakehead::Int i_from_4 = snakehead::Int(0);
     snakehead::Int i_to_4 = ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type,
                                                                                                3, 3,
                                                                                                {0u, 0u, 32u}}; return snakehead::bigint::constant_int(k); }());
-    std::int64_t i_a_3 = 0;
-    std::int64_t i_b_3 = 0;
-    snakehead::Int i_base_4 = 0;
-    snakehead::detail::range_steps(i_from_4, i_to_4, std::int64_t{4611686018427387904}, i_b_3,
-                                   i_base_4);
-    for (std::int64_t i_i_4 = i_a_3; i_i_4 < i_b_3; ) {
+    snakehead::RangeLoop<true> i_range_3 = snakehead::RangeLoop<true>(i_from_4, i_to_4,
+                                                                      std::int64_t{4611686018427387904});
+    for (; i_range_3.next(i); ) {
         SNK_SAFEPOINT(94);
-        const std::int64_t i_i_4_end_1 = snakehead::range_block_end(i_i_4, i_b_3, 1);
-        for (; i_i_4 < i_i_4_end_1; i_i_4++) {
-            i = i_base_4 + snakehead::Int(i_i_4) *
-                snakehead::Int(std::int64_t{4611686018427387904});
-            seen.append(snakehead::rshift(i, snakehead::Int(62)));
-        }
+        seen.append(snakehead::rshift(i, snakehead::Int(62)));
     }
     snakehead::print(seen);
     // L97: print(list(wide(0, 2**65)), list(wide(-(2**64), 2**63)), list(wide(5, 3)))
@@ -691,6 +626,159 @@ void main()
     snakehead::print(factorial_4, comb_1, gcd_1, lcm_1, isqrt_1);
     ::snk::int_big::ranges();
     SNK_CHECK(127);
+    ::snk::int_big::edges();
+    SNK_CHECK(128);
+}
+
+// L131: def walk(a: int, b: int, keep: list[int]) -> int:
+snakehead::Int walk(snakehead::Int a, snakehead::Int b, snakehead::list<snakehead::Int> keep)
+{
+    static constexpr snakehead::Function fn_{"walk", "int_big.py", 131};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
+    snakehead::Int n = 0;
+    snakehead::Int i_from_1 = a;
+    snakehead::Int i_to_1 = b;
+    snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
+    {
+        snakehead::Int i;
+        for (; i_range_1.next(i); ) {
+            SNK_SAFEPOINT(135);
+            keep.append(i);
+            n = snakehead::own::add<1>(n, snakehead::Int(1));
+        }
+    }
+    return n;
+}
+
+// L141: def walk_down(a: int, b: int, keep: list[int]) -> int:
+snakehead::Int walk_down(snakehead::Int a, snakehead::Int b, snakehead::list<snakehead::Int> keep)
+{
+    static constexpr snakehead::Function fn_{"walk_down", "int_big.py", 141};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
+    snakehead::Int n = 0;
+    snakehead::Int i_from_1 = a;
+    snakehead::Int i_to_1 = b;
+    snakehead::RangeLoop<false> i_range_1 = snakehead::RangeLoop<false>(i_from_1, i_to_1, -3);
+    {
+        snakehead::Int i;
+        for (; i_range_1.next(i); ) {
+            SNK_SAFEPOINT(143);
+            keep.append(i);
+            n = snakehead::own::add<1>(n, snakehead::Int(1));
+        }
+    }
+    return n;
+}
+
+// L149: def leap(a: int, b: int) -> list[int]:
+snakehead::list<snakehead::Int> leap(snakehead::Int a, snakehead::Int b)
+{
+    static constexpr snakehead::Function fn_{"leap", "int_big.py", 149};
+    SNK_FRAME(snakehead::list<snakehead::Int>);
+    SNK_ENTER();
+    snakehead::list<snakehead::Int> out_;
+    snakehead::Int i_from_1 = a;
+    snakehead::Int i_to_1 = b;
+    snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1,
+                                                                      std::int64_t{4611686018427387909});
+    {
+        snakehead::Int i;
+        for (; i_range_1.next(i); ) {
+            SNK_SAFEPOINT(152);
+            out_.append(i);
+        }
+    }
+    return out_;
+}
+
+// L157: def first_past(a: int, b: int, limit: int) -> int:
+snakehead::Int first_past(snakehead::Int a, snakehead::Int b, snakehead::Int limit)
+{
+    static constexpr snakehead::Function fn_{"first_past", "int_big.py", 157};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
+    snakehead::Int i_from_1 = a;
+    snakehead::Int i_to_1 = b;
+    snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
+    {
+        snakehead::Int i;
+        for (; i_range_1.next(i); ) {
+            SNK_SAFEPOINT(159);
+            if (i > limit) {
+                return i;
+            }
+        }
+    }
+    return -1;
+}
+
+// L165: def edges() -> None:
+void edges()
+{
+    static constexpr snakehead::Function fn_{"edges", "int_big.py", 165};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    snakehead::list<snakehead::Int> keep;
+    // L167: print(walk(2**62 - 3, 2**62 + 3, keep), keep)
+    snakehead::Int walk_1 = ::snk::int_big::walk(std::int64_t{4611686018427387901},
+                                                 std::int64_t{4611686018427387907}, keep);
+    SNK_CHECK(167);
+    snakehead::print(walk_1, keep);
+    keep.clear();
+    // L169: print(walk(2**63 - 2, 2**63 + 2, keep), keep)
+    snakehead::Int walk_2 = ::snk::int_big::walk(std::int64_t{9223372036854775806},
+                                                 ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {2u, 0u, 8u}}; return snakehead::bigint::constant_int(k); }()),
+                                                 keep);
+    SNK_CHECK(169);
+    snakehead::print(walk_2, keep);
+    keep.clear();
+    // L171: print(walk(2**80, 2**80 + 2, keep), keep, walk(5, -(2**70), keep), walk(2**70, 3, keep))
+    snakehead::Int walk_3 = ::snk::int_big::walk(([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 1048576u}}; return snakehead::bigint::constant_int(k); }()),
+                                                 ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {2u, 0u, 1048576u}}; return snakehead::bigint::constant_int(k); }()),
+                                                 keep);
+    SNK_CHECK(171);
+    snakehead::Int walk_4 = ::snk::int_big::walk(5,
+                                                 ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, -3, {0u, 0u, 1024u}}; return snakehead::bigint::constant_int(k); }()),
+                                                 keep);
+    SNK_CHECK(171);
+    snakehead::Int walk_5 = ::snk::int_big::walk(([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 1024u}}; return snakehead::bigint::constant_int(k); }()),
+                                                 3, keep);
+    SNK_CHECK(171);
+    snakehead::print(walk_3, keep, walk_4, walk_5);
+    keep.clear();
+    // L173: print(walk_down(-(2**62) + 4, -(2**62) - 6, keep), keep)
+    snakehead::Int walk_down_1 = ::snk::int_big::walk_down(std::int64_t{-4611686018427387900},
+                                                           std::int64_t{-4611686018427387910},
+                                                           keep);
+    SNK_CHECK(173);
+    snakehead::print(walk_down_1, keep);
+    keep.clear();
+    // L175: print(walk_down(3, 2**70, keep), walk_down(2**70, 2**70 - 7, keep), keep)
+    snakehead::Int walk_down_2 = ::snk::int_big::walk_down(3,
+                                                           ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 1024u}}; return snakehead::bigint::constant_int(k); }()),
+                                                           keep);
+    SNK_CHECK(175);
+    snakehead::Int walk_down_3 = ::snk::int_big::walk_down(([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 1024u}}; return snakehead::bigint::constant_int(k); }()),
+                                                           ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {1073741817u, 1073741823u, 1023u}}; return snakehead::bigint::constant_int(k); }()),
+                                                           keep);
+    SNK_CHECK(175);
+    snakehead::print(walk_down_2, walk_down_3, keep);
+    // L176: print(leap(0, 2**64), leap(-(2**63), 1))
+    snakehead::list<snakehead::Int> leap_1 = ::snk::int_big::leap(0,
+                                                                  ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 16u}}; return snakehead::bigint::constant_int(k); }()));
+    SNK_CHECK(176);
+    snakehead::list<snakehead::Int> leap_2 = ::snk::int_big::leap((-std::int64_t{9223372036854775807} - 1),
+                                                                  1);
+    SNK_CHECK(176);
+    snakehead::print(leap_1, leap_2);
+    // L177: print(first_past(2**62 - 2, 2**90, 2**62 + 1))
+    snakehead::Int first_past_1 = ::snk::int_big::first_past(std::int64_t{4611686018427387902},
+                                                             ([]() noexcept { static constexpr snakehead::bigint::Constant<4> k{&snakehead::bigint::Big::gc_type, 4, 4, {0u, 0u, 0u, 1u}}; return snakehead::bigint::constant_int(k); }()),
+                                                             std::int64_t{4611686018427387905});
+    SNK_CHECK(177);
+    snakehead::print(first_past_1);
 }
 
 // int_big.py's top, which the initialisation runs.
@@ -724,7 +812,7 @@ void snk_h_start()
     ::snk::int_big::snk_h_init();
     SNK_CHECK(101);
     ::snk::int_big::main();
-    SNK_CHECK(131);
+    SNK_CHECK(181);
 }
 
 }  // namespace snk::int_big
