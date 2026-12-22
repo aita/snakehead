@@ -72,10 +72,77 @@ let class_fits (c : cls) =
    object. *)
 type unit_ = UFunc of func | UMeth of meth | UInit of meth
 
-let unit_name = function
+(* The combinations of constrained generic functions the slice takes (Hir.func.mono): each copy,
+   with its generic function and its types *)
+let mono_copies : (func * (func * ty list)) list ref = ref []
+
+(* Each combination the slice makes itself: the copy, and its type parameters' types *)
+let mono_binding : (func * (string * ty) list) list ref = ref []
+
+(* A type the constraint names (T: (int, str)): the slice's own scalar types only *)
+let constraint_ty (e : Syntax.Ast.expr) =
+  match[@warning "-4"] e.desc with
+  | Name "int" -> Some TInt | Name "str" -> Some TStr | Name "float" -> Some TFloat | Name "bool" -> Some TBool
+  | _ -> None
+
+(* A constrained generic function every type parameter of which is constrained: its copies are
+   functions of concrete types, one per combination; the checker's own (Check.monomorphise), or,
+   where the checker checked the body once with the constraints, copies the slice makes, each
+   translated with the type parameters read as the combination's types (tsubst) *)
+let made : (func * (ty list * func) list) list ref = ref []
+
+let rec mono_of (f : func) =
+  match List.assq_opt f !made with
+  | Some ms -> Some ms
+  | None ->
+    let r = mono_new f in
+    Option.iter (fun ms -> made := (f, ms) :: !made) r;
+    r
+
+and mono_new (f : func) =
+  match f.mono with
+  | (_, g) :: _ when g.fast.type_params = [] -> Some f.mono
+  | _ :: _ -> None
+  | [] ->
+    let cs = List.map (fun (p : Syntax.Ast.type_param) ->
+        match[@warning "-4"] p.tbound with
+        | Some { desc = Tuple es; _ } ->
+          let ts = List.filter_map constraint_ty es in
+          if List.length ts = List.length es then Some (p.tname, ts) else None
+        | _ -> None) f.fast.type_params in
+    if f.fast.type_params = [] || List.mem None cs then None
+    else
+      let rec combos = function
+        | [] -> [ [] ]
+        | (n, ts) :: rest -> List.concat_map (fun t -> List.map (fun c -> (n, t) :: c) (combos rest)) ts in
+      Some (List.map (fun binding ->
+          let g = { f with name = f.name } in
+          mono_binding := (g, binding) :: !mono_binding;
+          (List.map snd binding, g)) (combos (List.filter_map Fun.id cs)))
+
+(* The copy of [f] for type arguments [tys], of those program_units made *)
+let mono_copy (f : func) (tys : ty list) =
+  List.find_map (fun (g, (f', k)) ->
+      if f' == f && List.length k = List.length tys && List.for_all2 equal_ty k tys then Some g else None) !mono_copies
+
+(* A combination's generic function, whose summaries (raise set, escapes) cover every
+   combination (the lowering gives them to its copies) *)
+let base_func (g : func) = match List.assq_opt g !mono_copies with Some (f, _) -> f | None -> g
+
+(* The name the source gives a unit (Infer's qual) *)
+let unit_qual = function
   | UFunc f -> f.name
   | UMeth m -> m.mcls.cname ^ "." ^ m.mname
   | UInit m -> m.mcls.cname ^ ".__init__"
+
+(* How reports name a unit: a combination's with its types (add[int]) *)
+let unit_name u =
+  match u with
+  | UFunc g -> (
+    match List.assq_opt g !mono_copies with
+    | Some (_, tys) -> unit_qual u ^ "[" ^ String.concat ", " (List.map ty_name tys) ^ "]"
+    | None -> unit_qual u)
+  | UMeth _ | UInit _ -> unit_qual u
 
 let same_unit a b =
   match (a, b) with
@@ -147,6 +214,15 @@ let member_kinds (t : ty) : F.kind list =
   | TOptional (TClass _) -> [ F.VKNone; F.VKRef ]
   | t -> outside "a union member of type %s" (ty_name t)
 
+(* The constrained type parameters of the combination being translated, each with its type *)
+let tsubst : (string * Hir.ty) list ref = ref []
+
+(* A HIR type with the combination's types for its type parameters *)
+let sub_ty (t : ty) =
+  let rec go t = match[@warning "-4"] t with TVar n when List.mem_assoc n !tsubst -> List.assoc n !tsubst | t -> Semantic.Types.map_ty go t in
+  go t
+
+
 let rec ty env (t : ty) : F.ty =
   match t with
   | TInt -> F.TInt
@@ -186,6 +262,7 @@ let rec ty env (t : ty) : F.ty =
   | TAny -> F.TAny
   (* a type parameter (a generic function's, or a Protocol parameter's): any value, used only as
      itself; a call of the function stays an opaque part *)
+  | TVar n when List.mem_assoc n !tsubst -> ty env (List.assoc n !tsubst)
   | TVar n -> (
     (* a Protocol parameter's (def f(s: Shape) is a template of Shape_s): the Protocol's *)
     match Hashtbl.find_opt protocol_tvars n with
@@ -399,9 +476,16 @@ let rec expr env ls (x : expr) : F.expr =
    object. *)
 and opaque env ls (x : expr) : F.expr option =
   let call = match[@warning "-4"] x.e with
-    | Call (((Func _ | Generic _ | Method _ | GenericMethod _ | Super _ | Builtin _) as c), args, order) -> Some (c, args, order)
-    | Call ((Ctor (_, site) as c), args, order) when not (Semantic.Escape.is_frame site) -> Some (c, args, order)
-    | Operator (_, _, m, a, b) -> Some (Method m, [ a; b ], [ 0; 1 ])
+    | Call (((Func _ | Generic _ | Method _ | GenericMethod _ | Super _ | Builtin _) as c), args, order) -> Some (Some c, args, order)
+    | Call ((Ctor (_, site) as c), args, order) when not (Semantic.Escape.is_frame site) -> Some (Some c, args, order)
+    | Operator (_, _, m, a, b) -> Some (Some (Method m), [ a; b ], [ 0; 1 ])
+    (* float arithmetic and comparisons (the slice takes float literals only): no callee, their
+       operands numbers *)
+    | Arith (_, a, b) | Compare (_, a, b) when List.for_all (fun (y : expr) -> y.ty = TInt || y.ty = TFloat || y.ty = TBool) [ a; b ]
+                                               && (a.ty = TFloat || b.ty = TFloat || x.ty = TFloat) ->
+      Some (None, [ a; b ], [ 0; 1 ])
+    | Neg a when a.ty = TFloat -> Some (None, [ a ], [ 0 ])
+    | ToFloat a when a.ty = TInt || a.ty = TBool -> Some (None, [ a ], [ 0 ])
     | Int _
     | Float _
     | Bool _
@@ -459,7 +543,7 @@ and opaque env ls (x : expr) : F.expr option =
       (* an argument of a type with no references cannot be an object of the frame: lent *)
       let plain i = match (List.nth args i).ty with TInt | TBool | TNone | TStr | TFloat -> true | (TBytes | TByteArray | TList _ | TTuple _ | TTupleOf _ | TClass _ | TOptional _ | TIter _ | TGen _ | TCoro _ | TJob _ | TExecutor | TDict _ | TDictView _ | TSet _ | TFrozenSet _ | TExcType | TTraceback | TEnum _ | TFixed _ | TFunc _ | TVar _ | TUnion _ | TAny | TType _ | TLiteral _) -> false in
       let rs, bs = if env.opq = 1 then ([ exc_of Semantic.Exceptions.base_exc ], List.map (fun (i, _, _) -> plain i) hoisted)
-        else (opaque_raises x, List.map (fun (i, _, _) -> plain i || not (Semantic.Escape.arg_escapes c i)) hoisted) in
+        else (opaque_raises x, List.map (fun (i, _, _) -> plain i || (match c with Some c -> not (Semantic.Escape.arg_escapes c i) | None -> false)) hoisted) in
       Some (F.X (F.XOpaque (t, List.map (fun (_, _, t) -> t) hoisted, rs, bs), List.map (fun (_, e, _) -> e) hoisted))
     with Outside _ -> None)
 
@@ -472,6 +556,8 @@ and expr_in env ls (x : expr) : F.expr =
   | Local v -> F.Local (local env ls v)
   | Field (o, c, f) -> F.Field (expr env ls o, cls_index env c, field_index env c f)
   | Call (Func f, args, order) -> call env ls (UFunc f) args order
+  (* a constrained generic function's call: its combination's copy, a function of those types *)
+  | Call (Generic (f, tys), args, order) when mono_copy f tys <> None -> call env ls (UFunc (Option.get (mono_copy f tys))) args order
   | Call (Method m, args, order) when m.moverrides = [] && not m.mvirtual -> call env ls (UMeth m) args order
   | Call (Ctor (c, _), args, order) when own_method c "__init__" <> None ->
     ignore (cls_index env c);
@@ -656,16 +742,26 @@ let rec stmt env ls (s : stmt) : F.stmt =
   match[@warning "-4"] s.s with
   | Assign (v, x) when v.vglobal <> None -> F.SetGlobal (global env v, expr env ls x)
   | Assign (v, x) -> F.Assign (local env ls v, expr env ls x)
-  | AugLocal (v, op, x) when v.vty = TInt && v.vglobal <> None ->
+  | AugLocal (v, op, x) when sub_ty v.vty = TInt && v.vglobal <> None ->
     let g = global env v in
     F.SetGlobal (g, F.Arith (binop op, F.Global g, expr env ls x))
-  | AugLocal (v, op, x) when v.vty = TInt ->
+  | AugLocal (v, op, x) when sub_ty v.vty = TInt ->
     let i = local env ls v in
     F.Assign (i, F.Arith (binop op, F.Local i, expr env ls x))
+  (* `v op= x` of a float or a str: `v = v op x` (an immutable value: no in-place operator) *)
+  | AugLocal (v, op, x) when v.vglobal = None && (sub_ty v.vty = TFloat || sub_ty v.vty = TStr) ->
+    let t = sub_ty v.vty in
+    let i = local env ls v in
+    F.Assign (i, expr env ls { e = Arith (op, { e = Local v; ty = t; loc = x.loc }, x); ty = t; loc = x.loc })
   | SetField (o, c, f, x) -> F.SetField (target env ls o, cls_index env c, field_index env c f, expr env ls x)
   | AugField (o, c, f, op, x) when f.fty = TInt ->
     let o' = target env ls o and ci = cls_index env c and fi = field_index env c f in
     F.SetField (o', ci, fi, F.Arith (binop op, F.Field (o', ci, fi), expr env ls x))
+  (* a print of other values: for the checker, an opaque part over its arguments (the
+     interpreter's text of them is Prims', not the typed slice's) *)
+  | ExprStmt ({ e = Call (Builtin { bk = Print (false, false); _ }, args, _); _ } as x)
+    when env.opq > 0 && (not env.run) && not (List.for_all (fun (a : expr) -> printable a.ty) args) ->
+    (match opaque env ls x with Some e -> F.ExprStmt e | None -> outside "a print of a value outside the slice")
   | ExprStmt { e = Call (Builtin { bk = Print (false, false); _ }, args, order); _ } ->
     if not (in_order order) then outside "arguments evaluated out of parameter order";
     List.iter (fun (a : expr) ->
@@ -703,7 +799,7 @@ let rec stmt env ls (s : stmt) : F.stmt =
       match opaque env ls { x with ty = TNone } with Some e -> F.ExprStmt e | None -> raise out))
   | If (c, a, b) -> F.If (expr env ls c, block env ls a, block env ls b)
   | While (c, b) -> F.While (expr env ls c, block env ls b)
-  | ForRange (v, a, b, step, body) when v.vty = TInt ->
+  | ForRange (v, a, b, step, body) when sub_ty v.vty = TInt ->
     let i = local env ls v in
     F.ForRange (i, expr env ls a, expr env ls b, Big_int_Z.big_int_of_int64 step, block env ls body)
   (* an __init__ returns the object it made *)
@@ -773,7 +869,7 @@ and stmts env ls (s : stmt) : F.stmt list =
       let x = local env ls v in
       let l = expr env ls xs in
       let tmp = fresh_local ls (TList t) and k = fresh_local ls TInt in
-      if not (equal_ty v.vty t) then outside "a for whose variable is not of the element type";
+      if not (equal_ty (sub_ty v.vty) t) then outside "a for whose variable is not of the element type";
       [ F.Assign (tmp, l); F.Assign (k, F.Int Big_int_Z.zero_big_int); F.ListLoop (x, tmp, k, block env ls body) ]
     | TInt
     | TFloat
@@ -858,14 +954,62 @@ let rec field_inits (fields : field list) (body : stmt list) =
    [uncovered]). *)
 let init_site (_ : cls) = -1
 
+(* The HIR with the combination's types for its type parameters (tsubst): each expression's
+   type, and the type arguments of the calls in it. Expressions the slice does not take keep
+   their own (the slice then leaves them out). *)
+let rec sub_expr (x : expr) : expr =
+  let e = match[@warning "-4"] x.e with
+    | Call (c, xs, o) ->
+      let c = match[@warning "-4"] c with Generic (f, tys) -> Generic (f, List.map sub_ty tys) | c -> c in
+      Call (c, List.map sub_expr xs, o)
+    | And xs -> And (List.map sub_expr xs)
+    | Or xs -> Or (List.map sub_expr xs)
+    | ListLit xs -> ListLit (List.map sub_expr xs)
+    | TupleLit xs -> TupleLit (List.map sub_expr xs)
+    | Chain (xs, ops) -> Chain (List.map sub_expr xs, ops)
+    | Field (y, c, f) -> Field (sub_expr y, c, f)
+    | Neg y -> Neg (sub_expr y)
+    | Not y -> Not (sub_expr y)
+    | ToFloat y -> ToFloat (sub_expr y)
+    | Widen y -> Widen (sub_expr y)
+    | Truth y -> Truth (sub_expr y)
+    | IsNone (y, b) -> IsNone (sub_expr y, b)
+    | NotNone (y, k) -> NotNone (sub_expr y, k)
+    | Arith (op, a, b) -> Arith (op, sub_expr a, sub_expr b)
+    | Compare (op, a, b) -> Compare (op, sub_expr a, sub_expr b)
+    | Index (a, b) -> Index (sub_expr a, sub_expr b)
+    | IfExp (a, b, c) -> IfExp (sub_expr a, sub_expr b, sub_expr c)
+    | Format ps -> Format (List.map (function FLit l -> FLit l | FValue y -> FValue (sub_expr y) | FFixed (y, k) -> FFixed (sub_expr y, k)) ps)
+    | e -> e in
+  { x with e; ty = sub_ty x.ty }
+
+and sub_stmt (st : stmt) : stmt =
+  let b = List.map sub_stmt in
+  let s = match[@warning "-4"] st.s with
+    | Assign (v, x) -> Assign (v, sub_expr x)
+    | SetField (o, c, f, x) -> SetField (sub_expr o, c, f, sub_expr x)
+    | SetIndex (l, i, x) -> SetIndex (sub_expr l, sub_expr i, sub_expr x)
+    | AugLocal (v, op, x) -> AugLocal (v, op, sub_expr x)
+    | ExprStmt x -> ExprStmt (sub_expr x)
+    | If (c, s1, s2) -> If (sub_expr c, b s1, b s2)
+    | While (c, s1) -> While (sub_expr c, b s1)
+    | ForRange (v, x, y, k, s1) -> ForRange (v, sub_expr x, sub_expr y, k, b s1)
+    | ForList (v, x, s1) -> ForList (v, sub_expr x, b s1)
+    | Return x -> Return (Option.map sub_expr x)
+    | Try (s1, hs, s2, s3) -> Try (b s1, List.map (fun h -> { h with hbody = b h.hbody }) hs, b s2, b s3)
+    | s -> s in
+  { st with s }
+
 let unit_fn env (u : unit_) : F.func =
   let bounded_of (ps : Syntax.Ast.type_param list) = List.filter_map (fun (p : Syntax.Ast.type_param) -> if p.tbound <> None then Some p.tname else None) ps in
   bounded := (match u with
       | UFunc f -> bounded_of f.fast.type_params
       | UMeth m | UInit m -> bounded_of m.mast.type_params @ bounded_of (generic_of m.mcls).tparams);
+  tsubst := (match u with UFunc f -> Option.value (List.assq_opt f !mono_binding) ~default:[] | UMeth _ | UInit _ -> []);
   let new_locals init = { tbl = Hashtbl.create 8; tys = []; self = None; init; names = [] } in
   match u with
   | UFunc f ->
+    let f = if !tsubst = [] then f else { f with body = List.map sub_stmt f.body } in
     if f.generator <> None then outside "a generator";
     if f.extern <> None then outside "a host function";
     if f.captures <> [] || f.captures_self <> None then outside "a closure";
@@ -952,7 +1096,13 @@ type sliced = { all : unit_ list; env : env; inside : unit_ list; fp : F.program
 
 let program_units (p : program) =
   let classes = List.filter class_fits (program_classes p) in
-  List.map (fun f -> UFunc f) (program_funcs p)
+  List.concat_map (fun f ->
+      match mono_of f with
+      | Some ms ->
+        List.map (fun (tys, g) ->
+            if not (List.mem_assq g !mono_copies) then mono_copies := (g, (f, tys)) :: !mono_copies;
+            UFunc g) ms
+      | None -> [ UFunc f ]) (program_funcs p)
   @ List.concat_map (fun (c : cls) ->
       List.map (fun (m : meth) -> if m.mname = "__init__" then UInit m else UMeth m) c.methods) classes
 
@@ -981,7 +1131,7 @@ let slice ?(run = false) ?(opq = 0) (p : program) : sliced =
 let unit_body = function UFunc f -> f.body | UMeth m | UInit m -> m.mbody
 
 (* The compiler's raise set of a function of the slice: an __init__'s is its C(...)'s. *)
-let unit_raises = function UFunc f -> f.raises | UMeth m | UInit m -> m.mraises
+let unit_raises = function UFunc f -> (base_func f).raises | UMeth m | UInit m -> m.mraises
 
 (* Its parameters the compiler lets borrow (Escape): a method's object is the first. *)
 let unit_borrowed u =
@@ -993,7 +1143,7 @@ let unit_borrowed u =
     | _ -> false in
   let b (p : param) e = e && not (no_refs p.pty) in
   match u with
-  | UFunc f -> List.mapi (fun i p -> b p (not (arg_escapes (Func f) i))) f.fsig.params
+  | UFunc f -> List.mapi (fun i p -> b p (not (arg_escapes (Func (base_func f)) i))) f.fsig.params
   | UMeth m -> not (arg_escapes (Method m) 0)
                :: List.mapi (fun i p -> b p (not (arg_escapes (Method m) (i + 1)))) m.msig.params
   | UInit m -> List.mapi (fun i p -> b p (not (arg_escapes (Ctor (m.mcls, 0)) i))) m.msig.params
@@ -1210,7 +1360,7 @@ let unit_ast = function UFunc f -> f.fast | UMeth m | UInit m -> m.mast
 let source_def u =
   match !Semantic.Infer.last with
   | None -> None
-  | Some r -> List.find_map (fun (ff : Semantic.Infer.fn_fill) -> if ff.qual = unit_name u then Some ff.fdef else None) r.fns
+  | Some r -> List.find_map (fun (ff : Semantic.Infer.fn_fill) -> if ff.qual = unit_qual u then Some ff.fdef else None) r.fns
 
 (* The source's parameters, as the slice's function takes them: an __init__'s without self (the
    slice's makes the object itself) *)
@@ -1254,24 +1404,34 @@ let rec has_param (t : F.ty) =
 (* The calls the functions outside the slice make of those inside, each argument typed by the
    compiler (None where the slice has no such type): what inference cannot see, given *)
 let given_calls env all inside : F.event list =
+  let arg_ty (t : Hir.ty) = try Some (F.of_ty (ty env t)) with Outside _ -> None in
   List.concat_map (fun u ->
-      if index_of ( == ) u inside <> None then []
-      else
-        List.concat_map (fun x ->
-            fold_expr (fun acc (e : expr) ->
-                let callee = match[@warning "-4"] e.e with
-                  | Call (Func f, args, _) -> Some (UFunc f, args)
-                  | Call (Method m, args, _) -> Some (UMeth m, args)
-                  | Call (Ctor (c, _), args, _) -> Option.map (fun m -> (UInit m, args)) (own_method c "__init__")
-                  | Operator (_, _, m, a, b) -> Some (UMeth m, [ a; b ])
-                  | _ -> None in
-                match callee with
-                | Some (cu, args) -> (
-                  match unit_index env cu with
-                  | Some i -> F.ECall (i, List.map (fun (a : expr) -> try Some (F.of_ty (ty env a.ty)) with Outside _ -> None) args) :: acc
-                  | None -> acc)
-                | None -> acc) [] x)
-          (block_exprs (unit_body u))) all
+      let outside_unit = index_of ( == ) u inside = None in
+      List.concat_map (fun x ->
+          fold_expr (fun acc (e : expr) ->
+              (* each callee, with what each argument is typed *)
+              let callee = match[@warning "-4"] e.e with
+                (* calls the slice translates: seen by inference itself where the caller is inside *)
+                | Call (Func f, args, _) when outside_unit -> Some (UFunc f, List.map (fun (a : expr) -> a.ty) args)
+                | Call (Generic (f, tys), args, _) when outside_unit && mono_copy f tys <> None ->
+                  Some (UFunc (Option.get (mono_copy f tys)), List.map (fun (a : expr) -> a.ty) args)
+                | Call (Method m, args, _) when outside_unit -> Some (UMeth m, List.map (fun (a : expr) -> a.ty) args)
+                | Call (Ctor (c, _), args, _) when outside_unit ->
+                  Option.map (fun m -> (UInit m, List.map (fun (a : expr) -> a.ty) args)) (own_method c "__init__")
+                (* calls no caller shows as one: an operator's method, `==` of a class with __eq__,
+                   a function passed as a value (called as its Callable type says) *)
+                | Operator (_, _, m, a, b) -> Some (UMeth m, [ a.ty; b.ty ])
+                | Compare ((Eq | NotEq), ({ ty = TClass c; _ } as a), b) ->
+                  Option.map (fun m -> (UMeth m, [ a.ty; b.ty ])) (own_method c "__eq__")
+                | FuncRef f -> (match[@warning "-4"] e.ty with TFunc (ps, _) -> Some (UFunc f, ps) | _ -> None)
+                | _ -> None in
+              match callee with
+              | Some (cu, tys) -> (
+                match unit_index env cu with
+                | Some i -> F.ECall (i, List.map arg_ty tys) :: acc
+                | None -> acc)
+              | None -> acc) [] x)
+        (block_exprs (unit_body u))) all
 
 let inference (p : program) : (unit_ * inferred) list =
   let { all; env; inside; fp } = slice ~opq:1 p in
@@ -1354,7 +1514,7 @@ let inference_report (p : program) : string list * bool =
 let def_loc u =
   match !Semantic.Infer.last with
   | Some r -> (
-    match List.find_opt (fun (ff : Semantic.Infer.fn_fill) -> ff.qual = unit_name u) r.fns with
+    match List.find_opt (fun (ff : Semantic.Infer.fn_fill) -> ff.qual = unit_qual u) r.fns with
     | Some ff -> ff.fstmt.sloc
     | None -> Syntax.Ast.no_loc)
   | None -> Syntax.Ast.no_loc
@@ -1393,7 +1553,7 @@ let verified_inference (p : program) : int * int =
         (* the signature the compiler's inference wrote, as --show-inferred prints it *)
         let written = match !Semantic.Infer.last with
           | Some r ->
-            let q = "def " ^ unit_name u in
+            let q = "def " ^ unit_qual u in
             let find l =
               let n = String.length l and m = String.length q in
               let rec go k = if k + m >= n then None else if String.sub l k m = q && (l.[k + m] = '(' || l.[k + m] = '[') then Some k else go (k + 1) in

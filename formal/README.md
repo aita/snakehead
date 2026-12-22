@@ -7,7 +7,7 @@ HIR; the C++ lowering is out of scope. Not part of the compiler's build.
 ## What is here
 
 A slice of the HIR (`compiler/lib/hir/hir.ml`): `int`, `bool`, `None`, `str` and `float` (its
-literals; its operations are opaque parts), tuples of those types (literals, an item at a
+literals; its arithmetic, comparisons and conversions from `int` are opaque parts), tuples of those types (literals, an item at a
 constant index, unpacking into locals), unions whose members a run-time test tells apart
 (`int | str`, `int | None`, `C | float`; not `int | bool`): a member is the union by
 subtyping, `isinstance()` of a local and `is None` narrow it, and a local reads as the one member
@@ -23,7 +23,8 @@ used only as itself: a generic function's body is checked once, and calls of it 
 through a `Protocol` stay opaque parts, locals,
 arithmetic and comparisons, `and` / `or`, conditional expressions, calls of module functions,
 `if`, `while`, `for` over a `range`, `break`, `continue` and `return`, `print` of `int`,
-`bool`, `None` and `str` values; `str` literals, `+`, comparisons, `len()`, `str()` and
+`bool`, `None` and `str` values (for the checker, a `print` of others is an opaque part over its
+arguments); `v += x` of a `float` or `str` local as `v = v + x`; `str` literals, `+`, comparisons, `len()`, `str()` and
 f-strings (without format specs) of those values; classes as records of fields (a dataclass's
 constructor), field reads and writes, `C | None` with `is None` / `is not None` and the HIR's
 checked read of a narrowed value (`NotNone`), and the subtyping `C`, `None` <: `C | None`;
@@ -127,10 +128,16 @@ The functions outside the slice keep the compiler's inference; a note says how m
 `tests/formal_test.py` holds it on `tests/infer` (`tests/formal/verified_infer.txt`), and with
 `--corpus` on every program: none of the corpus may stop.
 
-Not covered yet: constrained or bounded generalisation (`def add[T: (int, str)]`, which the
-compiler checks once per constraint and the slice leaves out), a parameter whose type holds a
-type parameter (`xs: list[T]`), calls through a function value or an operator, and element
-types constrained by anything but `append` and `xs[i] = v` on a local (the compiler's inference
+A constrained generic function (`def add[T: (int, str)]`) is checked once per combination of its
+constraints, as the compiler's monomorphised ones are: each combination a function of concrete
+types (`add[int]`, `add[str]`), its calls the matching copy's; where the compiler checked the
+body once with the constraints, the bridge makes the copies, the type parameters read as the
+combination's types. Calls no caller shows as one (an operator's method, `==` of a class with
+`__eq__`, a function passed as a value, typed as its `Callable` says) are given calls too.
+
+Not covered yet: a bounded type parameter (`N: int`, which a bool may fill), a parameter whose
+type holds a type parameter (`xs: list[T]`), and element types constrained by anything but
+`append` and `xs[i] = v` on a local (the compiler's inference
 stays outside the trusted base: the gate compares, the checker judges).
 
 ## The checker and the interpreter on the compiler's HIR

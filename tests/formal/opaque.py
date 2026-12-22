@@ -8,7 +8,8 @@ class Box:
 
 
 def half(x: int) -> float:
-    return x / 2
+    tag = b"half"  # bytes: keeps the function outside the slice
+    return x / 2 + len(tag) - 4
 
 
 def keep(b: Box, out: list[Box]) -> bytes:  # bytes: outside the slice
@@ -17,7 +18,8 @@ def keep(b: Box, out: list[Box]) -> bytes:  # bytes: outside the slice
 
 
 def peek(b: Box) -> float:
-    return b.n / 2
+    tag = b"peek"  # bytes: keeps the function outside the slice
+    return b.n / 2 + len(tag) - 4
 
 
 # raise set verified even with the worst case: the opaque part's exception is caught
