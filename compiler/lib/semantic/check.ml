@@ -1150,6 +1150,10 @@ and field_access fs loc (b : expr) attr =
       mk (Const k) k.kty loc
     | None -> (
       match find_method c attr with
+      | Some m when is_property m && implicit_meth m ->
+        (* a getter without hints: inferred as a call of it with no arguments is (its result
+           from its body) *)
+        implicit_method_call fs loc b m [] []
       | Some m when is_property m ->
         (* a property (a host class's, or a script class's @property): a call of its method on
            the object *)
