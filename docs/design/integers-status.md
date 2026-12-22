@@ -25,17 +25,18 @@ built" and section 7. The last steps were:
 - `range()` past the 64-bit edge: a counter that is not raw counts from its base, exact; a raw
   one faults at the edge, no longer at the loop's start or by stopping silently
   (`tests/runtime/int_release.cpp`, `int_word.cpp`).
+- `super().m()` of a host class's method, a host call to the host's own (`tests/hosts/tables/ledger.py`,
+  SPEC.md 5.2 B18).
 - A `u64` dict key at or above 2**63 hashes as the int it is, not as the negative `int64` its
   bits read as (`tests/runtime/int_release.cpp`).
 
 ## Left, smallest first
 
-1. **`super().m()` of a host class's method** ("not supported yet").
-2. **A raw `range()` counter past 64 bits**: an `OverflowError` fault at the 64-bit edge,
+1. **A raw `range()` counter past 64 bits**: an `OverflowError` fault at the 64-bit edge,
    after 2**46 steps or more, where CPython goes on (going on would need the loop's body twice,
    once on `snakehead::Int`).
-3. **The `RangeLoop` of section 8**: what is built is the simpler base and offset.
-4. **Not measured**: WebAssembly, MSVC, arm64, numbers past a few thousand digits, a
+2. **The `RangeLoop` of section 8**: what is built is the simpler base and offset.
+3. **Not measured**: WebAssembly, MSVC, arm64, numbers past a few thousand digits, a
    `range()` with a big bound, clang 19 and later on the vtable; CI was not run.
 
 Found while merging the VM work, outside big integers, each with a test that holds it:
