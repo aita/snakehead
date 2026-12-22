@@ -8,6 +8,8 @@
 // keeping what the slots hold; under an unrooted frame of the runtime (Unrooted) or a host entry
 // (enter()), and outside any entry, they do nothing. Built and run by tests/runtime_test.py;
 // exits 0 when every check holds.
+// runtime_test: not gc-mini (the precise collector's contract: the mini collector scans the C stack
+// conservatively, so a frame's old slots may still keep what it held)
 #include "snakehead/snakehead.hpp"
 
 #include <cstdint>
