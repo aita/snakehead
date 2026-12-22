@@ -91,6 +91,16 @@ let constraint_ty (e : Syntax.Ast.expr) =
    translated with the type parameters read as the combination's types (tsubst) *)
 let made : (func * (ty list * func) list) list ref = ref []
 
+(* No type parameter of [f] constrained to a list of types (T: (int, str)): unbounded ones, or
+   bounded (N: int) *)
+let not_constrained (f : func) =
+  List.for_all (fun (p : Syntax.Ast.type_param) ->
+      match[@warning "-4"] p.tbound with Some { desc = Tuple _; _ } -> false | _ -> true) f.fast.type_params
+
+(* The instantiations of generic functions of unbounded type parameters the program makes:
+   each function with its concrete type arguments (program_units finds them) *)
+let insts : (func * ty list) list ref = ref []
+
 let rec mono_of (f : func) =
   match List.assq_opt f !made with
   | Some ms -> Some ms
@@ -110,7 +120,18 @@ and mono_new (f : func) =
           let ts = List.filter_map constraint_ty es in
           if List.length ts = List.length es then Some (p.tname, ts) else None
         | _ -> None) f.fast.type_params in
-    if f.fast.type_params = [] || List.mem None cs then None
+    if f.fast.type_params <> [] && not_constrained f then
+      (* type parameters any type (or any of a bound's) may fill: a copy per instantiation the
+         program makes (as C++ instantiates the template), each a function of concrete types *)
+      match List.filter_map (fun (h, tys) -> if h == f then Some tys else None) !insts with
+      | [] -> None
+      | tyss ->
+        Some (List.map (fun tys ->
+            let binding = List.map2 (fun (p : Syntax.Ast.type_param) t -> (p.tname, t)) f.fast.type_params tys in
+            let g = { f with name = f.name } in
+            mono_binding := (g, binding) :: !mono_binding;
+            (tys, g)) tyss)
+    else if f.fast.type_params = [] || List.mem None cs then None
     else
       let rec combos = function
         | [] -> [ [] ]
@@ -1094,8 +1115,45 @@ and partial = Worst | Trusted | Unverified | Uncovered
 (* The program in the slice: the classes and functions inside it, and the translation. *)
 type sliced = { all : unit_ list; env : env; inside : unit_ list; fp : F.program }
 
+(* A type with no type parameter left *)
+let concrete (t : ty) =
+  let found = ref false in
+  let rec go t = match[@warning "-4"] t with TVar _ -> found := true; t | t -> Semantic.Types.map_ty go t in
+  ignore (go t);
+  not !found
+
+(* The instantiations of generic functions the program makes, transitively: those its
+   functions' calls name, then those of each instantiation's body (its type parameters read as
+   its types); a bounded number of them, so that polymorphic recursion ends *)
+let find_insts (bodies : stmt list list) =
+  let found = ref [] and work = Queue.create () in
+  let add f tys =
+    if f.fast.type_params <> [] && not_constrained f && f.mono = [] && List.length tys = List.length f.fast.type_params && List.for_all concrete tys
+       && List.length !found < 64
+       && not (List.exists (fun (h, k) -> h == f && List.for_all2 equal_ty k tys) !found) then begin
+      found := (f, tys) :: !found;
+      Queue.add (f, tys) work
+    end in
+  let scan binding body =
+    let saved = !tsubst in
+    tsubst := binding;
+    List.iter (fun x ->
+        iter_expr (fun (e : expr) -> match[@warning "-4"] e.e with
+            | Call (Generic (g, tys), _, _) | GenericRef (g, tys) -> add g (List.map sub_ty tys)
+            | _ -> ()) x) (block_exprs body);
+    tsubst := saved in
+  List.iter (scan []) bodies;
+  while not (Queue.is_empty work) do
+    let f, tys = Queue.pop work in
+    scan (List.map2 (fun (p : Syntax.Ast.type_param) t -> (p.tname, t)) f.fast.type_params tys) f.body
+  done;
+  List.rev !found
+
 let program_units (p : program) =
   let classes = List.filter class_fits (program_classes p) in
+  if !insts = [] then
+    insts := find_insts (List.map (fun (f : func) -> f.body) (program_funcs p)
+                         @ List.concat_map (fun (c : cls) -> List.map (fun (m : meth) -> m.mbody) c.methods) (program_classes p));
   List.concat_map (fun f ->
       match mono_of f with
       | Some ms ->

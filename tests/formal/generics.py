@@ -1,6 +1,7 @@
-# Generic functions and Protocol parameters: type parameters as abstract types; calls of them and
-# method calls through a Protocol stay opaque parts. A constrained one is checked once per
-# combination of its constraints (double[int], double[str]), its calls those copies'.
+# Generic functions: one copy per instantiation the program makes (ident[int], wrap[float]),
+# as C++ instantiates the template; a constrained one once per combination of its constraints
+# (double[int], double[str]). Protocol parameters and values are abstract types: method calls
+# through a Protocol stay opaque parts.
 from typing import Protocol
 
 

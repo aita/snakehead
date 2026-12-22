@@ -17,10 +17,12 @@ the tests leave (the narrowing is facts about a local's kind, `x` is / is not of
 tests it again, raising `TypeError`), dicts of `int` or `str` keys (`dict[K, V]` as objects of
 the heap: displays, where a later key's value replaces an earlier one's, `d[k]` raising
 `KeyError`, `d[k] = v` with `v` evaluated first, `k in d` of a dict in a local, `len()`),
-type parameters (a generic function's `T`, and a `Protocol` parameter's, which the compiler
-makes a template parameter; a value of a `Protocol` type too) as abstract types any value has,
-used only as itself: a generic function's body is checked once, and calls of it and method calls
-through a `Protocol` stay opaque parts, locals,
+generic functions as C++ instantiates them: a copy of concrete types per instantiation the
+program makes (`first[int]`, `first[str]`; a bounded `N: int` too), per combination for a
+constrained one (`T: (int, str)`), its calls the matching copy's; type parameters left (a
+generic function no call instantiates, a `Protocol` parameter, which the compiler makes a
+template parameter, a value of a `Protocol` type) as abstract types any value has, used only as
+itself, method calls through a `Protocol` staying opaque parts; locals,
 arithmetic and comparisons, `and` / `or`, conditional expressions, calls of module functions,
 `if`, `while`, `for` over a `range`, `break`, `continue` and `return`, `print` of `int`,
 `bool`, `None` and `str` values (for the checker, a `print` of others is an opaque part over its
@@ -128,15 +130,16 @@ The functions outside the slice keep the compiler's inference; a note says how m
 `tests/formal_test.py` holds it on `tests/infer` (`tests/formal/verified_infer.txt`), and with
 `--corpus` on every program: none of the corpus may stop.
 
-A constrained generic function (`def add[T: (int, str)]`) is checked once per combination of its
-constraints, as the compiler's monomorphised ones are: each combination a function of concrete
-types (`add[int]`, `add[str]`), its calls the matching copy's; where the compiler checked the
-body once with the constraints, the bridge makes the copies, the type parameters read as the
-combination's types. Calls no caller shows as one (an operator's method, `==` of a class with
+A generic function is inferred and checked per instantiation (`first[int]` with `xs:
+list[int]`), its copies' holes compared with the compiler's types read with the instantiation's;
+a constrained one per combination of its constraints, as the compiler's monomorphised ones are
+(where the compiler checked the body once with the constraints, the bridge makes the copies, the
+type parameters read as the combination's types). Instantiations are found transitively, a
+generic body's calls read with its own (64 at most, so that polymorphic recursion ends). Calls no caller shows as one (an operator's method, `==` of a class with
 `__eq__`, a function passed as a value, typed as its `Callable` says) are given calls too.
 
-Not covered yet: a bounded type parameter (`N: int`, which a bool may fill), a parameter whose
-type holds a type parameter (`xs: list[T]`), and element types constrained by anything but
+Not covered yet: a generic function's own signature as one judgement (its instantiations are
+checked, not the generic body for every type: no parametricity proof), and element types constrained by anything but
 `append` and `xs[i] = v` on a local (the compiler's inference
 stays outside the trusted base: the gate compares, the checker judges).
 

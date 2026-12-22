@@ -5,13 +5,13 @@ basics.py: exit 0
 classes.py: exit 0
   note: verified inference: 7 functions typed by it, 2 outside its slice (the compiler's inference)
 closures.py: exit 0
-  note: verified inference: 1 function typed by it, 7 outside its slice (the compiler's inference)
+  note: verified inference: 1 function typed by it, 8 outside its slice (the compiler's inference)
 containers.py: exit 0
   note: verified inference: 5 functions typed by it, 3 outside its slice (the compiler's inference)
 forward.py: exit 0
   note: verified inference: 3 functions typed by it, 0 outside its slice (the compiler's inference)
-generic_calls.py: exit 1
-  tests/infer/generic_calls.py:9:1: error: first: the verified inference finds no types for its unannotated names that the checker accepts; write their hints (the compiler's inference's: def first[T](xs: list[T]) -> T)
+generic_calls.py: exit 0
+  note: verified inference: 13 functions typed by it, 0 outside its slice (the compiler's inference)
 generic_constrained.py: exit 0
   note: verified inference: 1 function typed by it, 1 outside its slice (the compiler's inference)
 joins.py: exit 0
