@@ -35,8 +35,8 @@ const snakehead::Descriptor Point::descriptor{"Point", nullptr, nullptr, "__main
 // (the __init__ @dataclass generates)
 void Circle::init_(const Point& center, snakehead::Int radius)
 {
-    this->center = snakehead::shaded(center);
-    this->radius = snakehead::shaded(radius);
+    this->center = snakehead::stored<Point>(this, center);
+    this->radius = snakehead::stored<snakehead::Int>(this, radius);
 }
 
 void Circle::trace_fields(snakehead::Tracer& t) const
@@ -55,8 +55,8 @@ const snakehead::Descriptor Circle::descriptor{"Circle", nullptr, &Circle::gc_ty
 // (the __init__ @dataclass generates)
 void Rect::init_(snakehead::Int w, snakehead::Int h)
 {
-    this->w = snakehead::shaded(w);
-    this->h = snakehead::shaded(h);
+    this->w = snakehead::stored<snakehead::Int>(this, w);
+    this->h = snakehead::stored<snakehead::Int>(this, h);
 }
 
 void Rect::trace_fields(snakehead::Tracer& t) const

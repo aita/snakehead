@@ -978,7 +978,7 @@ double fsum(snakehead::Iterator<double>* seq)
             y = partials.unchecked(j);
             if (snakehead::math::fabs(x) < snakehead::math::fabs(y)) {
                 // L578: x, y = y, x
-                auto values_1 = std::pair<double, double>{y, x};
+                std::pair<double, double> values_1 = std::pair<double, double>{y, x};
                 x = values_1.first;
                 y = values_1.second;
             }
@@ -1090,7 +1090,8 @@ snakehead::Int gcd(snakehead::tuple_of<snakehead::Int> integers)
             // L653: g, a = a, g % a
             snakehead::Int mod_1{};
             SNK_REQUIRE(snakehead::mod(g, a, mod_1), 653);
-            auto values_1 = std::pair<snakehead::Int, snakehead::Int>{a, mod_1};
+            std::pair<snakehead::Int, snakehead::Int> values_1 = std::pair<snakehead::Int, snakehead::Int>{a,
+                                                                                                           mod_1};
             g = values_1.first;
             a = values_1.second;
         }
@@ -1289,9 +1290,22 @@ snakehead::Int comb(snakehead::Int n, snakehead::Int k)
                     738);
         snakehead::Int j = mod_2;
         while (e > 0) {
-            while (e > 0 && factors[j] % p == 0) {
-                factors.set(j, snakehead::floordiv(factors[j], snakehead::Int(p)));
-                e -= 1;
+            // L740: while e > 0 and factors[j] % p == 0:
+            //           factors[j] //= p
+            //           e -= 1
+            while (true) {
+                bool and_1 = e > 0;
+                if (and_1) {
+                    snakehead::Int mod_3{};
+                    SNK_REQUIRE(snakehead::mod(factors[j], p, mod_3), 740);
+                    and_1 = mod_3 == 0;
+                }
+                if (!and_1)
+                    break;
+                snakehead::Int r_2{};
+                SNK_REQUIRE(snakehead::floordiv(factors[j], snakehead::Int(p), r_2), 741);
+                factors.set(j, r_2);
+                e = snakehead::own::sub<1>(e, snakehead::Int(1));
             }
             j += p;
         }

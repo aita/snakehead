@@ -88,7 +88,7 @@ void Widget::init_(snakehead::Int n)
     static constexpr snakehead::Function fn_{"__init__", "init_dispatch.py", 29};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->n = n;
+    this->n = snakehead::stored<snakehead::Int>(this, n);
     label = snakehead::stored<snakehead::str>(this, "");
     size = 0;
     // L33: self.label = label_of(self)
@@ -99,7 +99,7 @@ void Widget::init_(snakehead::Int n)
     // L38: self.size = grow(n)
     snakehead::Int result_1 = grow(n);
     SNK_CHECK(38);
-    size = snakehead::shaded(result_1);
+    size = snakehead::stored<snakehead::Int>(this, result_1);
 }
 
 // L40: def kind(self) -> str:
@@ -422,7 +422,7 @@ void Box::init_(snakehead::list<snakehead::Int> xs)
     snakehead::Int tmp_1 = xs[0];
     snakehead::Int grow_list_1 = ::snk::init_dispatch::grow_list(xs);
     SNK_CHECK(124);
-    n = snakehead::shaded(tmp_1 + grow_list_1);
+    n = snakehead::stored<snakehead::Int>(this, tmp_1 + grow_list_1);
 }
 
 void Box::trace_fields(snakehead::Tracer& t) const
@@ -443,7 +443,7 @@ void Counted::init_(snakehead::Int n)
     static constexpr snakehead::Function fn_{"__init__", "init_dispatch.py", 128};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->n = snakehead::shaded(n);
+    this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
 void Counted::trace_fields(snakehead::Tracer& t) const

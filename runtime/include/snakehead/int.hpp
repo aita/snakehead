@@ -200,6 +200,14 @@ SNAKEHEAD_INLINE bool word_mul(std::int64_t a, std::int64_t b, std::int64_t& r)
 class Int {
 public:
     constexpr Int() = default;
+    // Assigned only as a variable, never as a temporary: a container gives an element as a
+    // value, and xs[i] = v on it would store nothing (set() stores; SPEC.md 5.3 T7).
+    Int(const Int&) = default;
+    Int(Int&&) = default;
+    Int& operator=(const Int&) & = default;
+    Int& operator=(Int&&) & = default;
+    Int& operator=(const Int&) && = delete;
+    Int& operator=(Int&&) && = delete;
     // A value of any 64-bit size: the small word, or a Big made for it (outside the small range).
     inline constexpr Int(std::int64_t v) : w_(bigint::fits_small(v) ? bigint::from_small(v) : bigint::from_i64(v)) {}
     // No silent float to int: int(x) is snakehead::to_int, which checks the range.
@@ -726,6 +734,14 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int rshift(Int a, Int n)
 class Int {
 public:
     constexpr Int() = default;
+    // Assigned only as a variable, never as a temporary: a container gives an element as a
+    // value, and xs[i] = v on it would store nothing (set() stores; SPEC.md 5.3 T7).
+    Int(const Int&) = default;
+    Int(Int&&) = default;
+    Int& operator=(const Int&) & = default;
+    Int& operator=(Int&&) & = default;
+    Int& operator=(const Int&) && = delete;
+    Int& operator=(Int&&) && = delete;
     inline constexpr Int(std::int64_t v) : v_(v) {}
     // No silent float to int: int(x) is snakehead::to_int, which checks the range.
     template <class F>

@@ -25,7 +25,7 @@ namespace snk::hunted {
 // (the __init__ @dataclass generates)
 void Item::init_(snakehead::Int v)
 {
-    this->v = snakehead::shaded(v);
+    this->v = snakehead::stored<snakehead::Int>(this, v);
 }
 
 // (the __eq__ @dataclass generates)
@@ -72,7 +72,7 @@ const snakehead::Descriptor Perms::descriptor{"Perms", nullptr, &Perms::gc_type,
 // (the __init__ @dataclass generates)
 void Link::init_(snakehead::Int v, Link* nxt)
 {
-    this->v = snakehead::shaded(v);
+    this->v = snakehead::stored<snakehead::Int>(this, v);
     this->nxt = nxt;
 }
 
@@ -190,7 +190,7 @@ const snakehead::Descriptor Tree::descriptor{"Tree", nullptr, &Tree::gc_type, "_
 // (the __init__ @dataclass generates)
 void Twig::init_(snakehead::Int v, snakehead::list<Twig*> kids)
 {
-    this->v = v;
+    this->v = snakehead::stored<snakehead::Int>(this, v);
     this->kids = snakehead::stored<snakehead::list<Twig*>>(this, kids);
 }
 

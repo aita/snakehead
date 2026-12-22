@@ -29,9 +29,17 @@ void main()
     snakehead::list<snakehead::Int> xs{1, 2, 3};
     xs.set(0, 10);
     xs.set(-1, xs[-1] + 5);
-    for (std::int64_t i = 0; i < snakehead::len(xs); ) {
+    // L11: for i in range(len(xs)):
+    //          xs[i] *= 2
+    snakehead::Int i_from_1 = snakehead::Int(0);
+    snakehead::Int i_to_1 = snakehead::len(xs);
+    std::int64_t i_a_1 = 0;
+    std::int64_t i_b_1 = 0;
+    bool i_cut_1 = false;
+    snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
+    for (std::int64_t i = i_a_1; i < i_b_1 || snakehead::range_cut(i_cut_1); ) {
         SNK_SAFEPOINT(11);
-        const std::int64_t i_end_1 = snakehead::range_block_end(i, snakehead::len(xs).value(), 1);
+        const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
         for (; i < i_end_1; i++) {
             xs.set_unchecked(i, xs.unchecked(i) * 2);
         }
@@ -76,7 +84,10 @@ void main()
     snakehead::print(fs, d, inner, alias.sorted(), b, ss);
     snakehead::try_(
         [&] {
-            fs.set(0, snakehead::div(fs[0], 0.0));
+            SNK_FRAME(void);
+            double r_1{};
+            SNK_REQUIRE(snakehead::div(fs[0], 0.0, r_1), 36);
+            fs.set(0, r_1);
         },
         snakehead::except<snakehead::ZeroDivisionError>([&](snakehead::ZeroDivisionError* e) {
             snakehead::print("ZeroDivisionError", snakehead::exception_str(e));

@@ -128,7 +128,7 @@ void Cube::init_(double side, snakehead::Int depth)
     SNK_ENTER();
     Square::init_(side);
     SNK_CHECK(39);
-    this->depth = snakehead::shaded(depth);
+    this->depth = snakehead::stored<snakehead::Int>(this, depth);
 }
 
 void Cube::trace_fields(snakehead::Tracer& t) const
@@ -235,7 +235,7 @@ const snakehead::Descriptor Unit::descriptor{"Unit", nullptr, &Unit::gc_type, "_
 void Tank::init_(snakehead::str name, snakehead::Int armor)
 {
     this->name = snakehead::stored<snakehead::str>(this, name);
-    this->armor = armor;
+    this->armor = snakehead::stored<snakehead::Int>(this, armor);
 }
 
 // (the __repr__ @dataclass generates)
@@ -412,7 +412,8 @@ void attributes(Shape* s)
     }
     snakehead::print(result_1, snakehead::is<Circle>(s), value_1, s->name);
     if (snakehead::is<Cube>(s)) {
-        static_cast<Cube*>(s)->depth = snakehead::shaded(static_cast<Cube*>(s)->depth + 1);
+        static_cast<Cube*>(s)->depth = snakehead::stored<snakehead::Int>(static_cast<Cube*>(s),
+                                                                         static_cast<Cube*>(s)->depth + 1);
         snakehead::print("depth", static_cast<Cube*>(s)->depth);
     }
 }

@@ -22,7 +22,7 @@ void Shape::init_(snakehead::Int size)
     static constexpr snakehead::Function fn_{"__init__", "type_values.py", 7};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->size = snakehead::shaded(size);
+    this->size = snakehead::stored<snakehead::Int>(this, size);
 }
 
 // L10: def area(self) -> int:
@@ -94,7 +94,7 @@ const snakehead::Descriptor Line::descriptor{"Line", &Shape::descriptor, &Line::
 void Factory::init_(const snakehead::Descriptor* kind, const snakehead::Descriptor* fallback)
 {
     this->kind = kind;
-    this->fallback = snakehead::shaded(fallback);
+    this->fallback = snakehead::stored<const snakehead::Descriptor*>(this, fallback);
 }
 
 // (the __repr__ @dataclass generates)

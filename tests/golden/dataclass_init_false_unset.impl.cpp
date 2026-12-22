@@ -138,7 +138,7 @@ void main()
     for (std::pair<snakehead::str, snakehead::Any> snk_h_item35_8 : tmp_1.items()) {
         SNK_SAFEPOINT(35);
         // L35: for k, val in vars(t).items():
-        auto values_1 = snk_h_item35_8;
+        std::pair<snakehead::str, snakehead::Any> values_1 = snk_h_item35_8;
         k = values_1.first;
         val = values_1.second;
         keys.append(k);
@@ -154,7 +154,7 @@ void main()
     for (std::pair<snakehead::str, snakehead::Any> snk_h_item40_8 : tmp_2.items()) {
         SNK_SAFEPOINT(40);
         // L40: for k, val in vars(t).items():
-        auto values_2 = snk_h_item40_8;
+        std::pair<snakehead::str, snakehead::Any> values_2 = snk_h_item40_8;
         k = values_2.first;
         val = values_2.second;
         keys2.append(k);
@@ -162,6 +162,8 @@ void main()
     snakehead::print(keys2);
     snakehead::set_field(t, &Temp::tags, &Temp::fields_set_, 2, &Temp::fields_order_,
                          3) = snakehead::stored<snakehead::list<snakehead::str>>(t, snakehead::list<snakehead::str>{"a", "b"});
+    // L44: print(t.tags, repr(t))
+    SNK_REQUIRE(snakehead::field_set_ok(t, &Temp::fields_set_, 2, "tags"), 44);
     snakehead::print(snakehead::get_field(t, &Temp::tags, &Temp::fields_set_, 2, "tags"),
                      snakehead::str(repr_text(t)));
     Temp* v = snakehead::init(temp_obj.make(), 20.0);

@@ -256,6 +256,8 @@ void main()
     SNK_CHECK(85);
     Named* b = named_of_obj_2.make(lazy_4);
     snakehead::proto_set(Named_name_(b)) = snakehead::stored<snakehead::str>(b, "via the protocol");
+    // L87: print(b.name, hasattr(late, "size"))
+    SNK_REQUIRE(snakehead::proto_ready(Named_name_(b), "name"), 87);
     snakehead::print(snakehead::proto_get(Named_name_(b), "name"),
                      snakehead::field_is_set(late, &Base::fields_set_, 1));
 }

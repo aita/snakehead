@@ -67,7 +67,7 @@ void FrameSummary::init_(snakehead::str filename, std::variant<snakehead::Int,
 {
     SNK_LIB_FRAME(void);
     this->filename = snakehead::stored<snakehead::str>(this, filename);
-    this->lineno = lineno;
+    this->lineno = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(this, lineno);
     this->name = snakehead::stored<snakehead::str>(this, name);
     std::variant<snakehead::str, std::monostate> text = std::variant<snakehead::str, std::monostate>{std::in_place_index<1>};
     if (line.index() != 1) {

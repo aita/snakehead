@@ -26,8 +26,8 @@ namespace snk::match_flow {
 // (the __init__ @dataclass generates)
 void Move::init_(snakehead::Int dx, snakehead::Int dy)
 {
-    this->dx = snakehead::shaded(dx);
-    this->dy = snakehead::shaded(dy);
+    this->dx = snakehead::stored<snakehead::Int>(this, dx);
+    this->dy = snakehead::stored<snakehead::Int>(this, dy);
 }
 
 void Move::trace_fields(snakehead::Tracer& t) const
@@ -64,7 +64,7 @@ const snakehead::Descriptor Say::descriptor{"Say", nullptr, &Say::gc_type, "__ma
 // (the __init__ @dataclass generates)
 void Quit::init_(snakehead::Int code)
 {
-    this->code = snakehead::shaded(code);
+    this->code = snakehead::stored<snakehead::Int>(this, code);
 }
 
 void Quit::trace_fields(snakehead::Tracer& t) const

@@ -38,19 +38,19 @@ struct Resource : snakehead::Object {
     // L44: def __enter__(self) -> list[str]:
     snakehead::list<snakehead::str> enter_();
 
-    // L47: def __exit__(self, kind: type[BaseException] | None, value: BaseException | None, tb: TracebackType | None) -> bool:
+    // L47: def __exit__(self, kind: type[BaseException] | None, value: BaseException | None, tb: TracebackType | None) -> None:
     bool exit_(snakehead::BaseException*);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L53: class Boom(Exception):
+// L52: class Boom(Exception):
 struct Boom : snakehead::Exception {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::str tag{};
 
-    // L54: def __init__(self, tag: str) -> None:
+    // L53: def __init__(self, tag: str) -> None:
     void init_(snakehead::str tag);
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -70,6 +70,7 @@ struct chunks final : snakehead::Generator<snakehead::list<snakehead::str>, snak
     snakehead::Int i_to_1;
     std::int64_t i_a_1;
     std::int64_t i_b_1;
+    bool i_cut_1;
 
     explicit chunks(snakehead::Int n);
 
@@ -99,6 +100,7 @@ struct pairs final : snakehead::Generator<std::pair<snakehead::str, snakehead::l
     snakehead::Int i_to_1;
     std::int64_t i_a_1;
     std::int64_t i_b_1;
+    bool i_cut_1;
 
     explicit pairs(snakehead::Int n);
 
@@ -118,31 +120,31 @@ struct pairs final : snakehead::Generator<std::pair<snakehead::str, snakehead::l
 // L13: def churn(n: int) -> int:
 snakehead::Int churn(snakehead::Int n);
 
-// L59: def inner(i: int) -> int:
+// L58: def inner(i: int) -> int:
 snakehead::Int inner(snakehead::Int i);
 
-// L66: def both(a: list[int], b: list[int]) -> int:
+// L65: def both(a: list[int], b: list[int]) -> int:
 snakehead::Int both(snakehead::list<snakehead::Int> a, snakehead::list<snakehead::Int> b);
 
-// L70: def made(i: int) -> list[int]:
+// L69: def made(i: int) -> list[int]:
 snakehead::list<snakehead::Int> made(snakehead::Int i);
 
-// L76: def generators() -> int:
+// L75: def generators() -> int:
 snakehead::Int generators();
 
-// L90: def withs() -> int:
+// L89: def withs() -> int:
 snakehead::Int withs();
 
-// L103: def excepts() -> int:
+// L102: def excepts() -> int:
 snakehead::Int excepts();
 
-// L120: def calls() -> int:
+// L119: def calls() -> int:
 snakehead::Int calls();
 
-// L129: def big(i: int) -> int:
+// L128: def big(i: int) -> int:
 snakehead::Int big(snakehead::Int i);
 
-// L134: def bigints() -> int:
+// L133: def bigints() -> int:
 snakehead::Int bigints();
 
 // shadow_roots.py's top, which the initialisation runs.

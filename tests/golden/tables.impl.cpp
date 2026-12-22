@@ -50,7 +50,7 @@ void Walker::init_()
     static constexpr snakehead::Function fn_{"__init__", "tables.py", 30};
     SNK_FRAME(void);
     SNK_ENTER();
-    at = snakehead::shaded(::snk::tables::ORIGIN);
+    at = snakehead::stored<Vec>(this, ::snk::tables::ORIGIN);
 }
 
 // L33: def where(self) -> str:
@@ -137,10 +137,11 @@ void snk_h_top()
     SNK_CHECK(9);
     ::snk::rules::snk_h_init();
     SNK_CHECK(11);
-    ::snk::tables::ORIGIN = Vec{1, 2};
+    ::snk::tables::ORIGIN = snakehead::stored_global<Vec>(Vec{1, 2});
     ::snk::tables::NAMES = snakehead::stored_global<snakehead::list<snakehead::str>>(snakehead::list<snakehead::str>{"a",
                                                                                                                      "b"});
-    ::snk::tables::SIZES = std::pair<snakehead::Int, snakehead::Int>{3, 4};
+    ::snk::tables::SIZES = snakehead::stored_global<std::pair<snakehead::Int, snakehead::Int>>(std::pair<snakehead::Int,
+                                                                                               snakehead::Int>{3, 4});
     ::snk::tables::SCALE = 2.5;
     snakehead::dict<snakehead::str, snakehead::Int> snk_h_comp_24_9;
     for (snakehead::str snk_h_v_n_24_9 : ::snk::tables::NAMES) {
@@ -152,7 +153,7 @@ void snk_h_top()
     // L26: START = log("tables")
     snakehead::Int log_1 = ::snk::registry::log("tables");
     SNK_CHECK(26);
-    ::snk::tables::START = snakehead::shaded(log_1);
+    ::snk::tables::START = snakehead::stored_global<snakehead::Int>(log_1);
     SNK_CHECK(26);
 }
 

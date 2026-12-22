@@ -24,7 +24,7 @@ namespace snk::sequences {
 void Unit::init_(snakehead::str name, snakehead::Int hp, double speed)
 {
     this->name = snakehead::stored<snakehead::str>(this, name);
-    this->hp = hp;
+    this->hp = snakehead::stored<snakehead::Int>(this, hp);
     this->speed = speed;
 }
 

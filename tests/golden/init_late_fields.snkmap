@@ -30,59 +30,59 @@ f 80 92 31 __init__
 f 96 102 37 describe
 105 41 def grow(self, k: int) -> None:
 110 42 self.late = k
-111 43 self.items = [k]
-f 106 113 41 grow
-132 47 def __init__(self, seen: list[Base], short: bool) -> None:
-137 48 super().__init__(seen, False)
-139 49 if short:
-140 50 return
-142 51 self.extra = 3
-f 133 143 47 __init__
-146 53 def describe(self) -> None:
-151 54 print("shortened describe", self.name)
-f 147 152 53 describe
-171 58 def __init__(self, seen: list[Base]) -> None:
-176 59 super().__init__(seen, False)
-178 60 self.depth = 3
-f 172 179 58 __init__
-182 62 def describe(self) -> None:
-187 63 print("grand describe", self.early)
-f 183 188 62 describe
-205 66 def main() -> None:
-210 67 seen: list[Base] = []
-211 68 c = Child(seen, False)
-214 69 print(c.late, c.items, c.early)
-220 70 c.late += 1
-223 71 print(c.late)
-225 72 try:
-228 73 Child(seen, True)
-l 226 230
-232 75 print("refused")
-l 231 233
-234 72 try:
-235 76 p = seen[1]
-236 77 print(p.name)
-237 78 if isinstance(p, Child):
-239 79 print(p.early, p.late)   # set by describe() before the raise
-244 80 p.grow(7)
-247 81 print(p.late, p.items)
-256 82 p.late += 1
-261 83 print(p.late)
-266 84 try:
-269 85 Child(seen, True)
-l 267 271
-273 87 print("refused again")
-l 272 274
-275 84 try:
-276 88 q = seen[2]
-277 89 if isinstance(q, Child):
-278 90 setattr(q, "items", [4, 2])
-281 91 print(q.items)
-286 92 o = Shortened(seen, False)
-289 93 print(o.extra)
-292 94 s = Shortened(seen, True)
-294 95 s.extra = 9
-296 96 print(s.extra)
-299 97 g = Grand(seen)
-302 98 print(g.early, g.late, g.depth, len(seen))
-f 206 309 66 main
+112 43 self.items = [k]
+f 106 114 41 grow
+133 47 def __init__(self, seen: list[Base], short: bool) -> None:
+138 48 super().__init__(seen, False)
+140 49 if short:
+141 50 return
+143 51 self.extra = 3
+f 134 144 47 __init__
+147 53 def describe(self) -> None:
+152 54 print("shortened describe", self.name)
+f 148 153 53 describe
+172 58 def __init__(self, seen: list[Base]) -> None:
+177 59 super().__init__(seen, False)
+179 60 self.depth = 3
+f 173 180 58 __init__
+183 62 def describe(self) -> None:
+188 63 print("grand describe", self.early)
+f 184 189 62 describe
+206 66 def main() -> None:
+211 67 seen: list[Base] = []
+212 68 c = Child(seen, False)
+215 69 print(c.late, c.items, c.early)
+221 70 c.late += 1
+224 71 print(c.late)
+226 72 try:
+229 73 Child(seen, True)
+l 227 231
+233 75 print("refused")
+l 232 234
+235 72 try:
+236 76 p = seen[1]
+237 77 print(p.name)
+238 78 if isinstance(p, Child):
+240 79 print(p.early, p.late)   # set by describe() before the raise
+245 80 p.grow(7)
+248 81 print(p.late, p.items)
+257 82 p.late += 1
+262 83 print(p.late)
+267 84 try:
+270 85 Child(seen, True)
+l 268 272
+274 87 print("refused again")
+l 273 275
+276 84 try:
+277 88 q = seen[2]
+278 89 if isinstance(q, Child):
+279 90 setattr(q, "items", [4, 2])
+282 91 print(q.items)
+287 92 o = Shortened(seen, False)
+290 93 print(o.extra)
+293 94 s = Shortened(seen, True)
+295 95 s.extra = 9
+297 96 print(s.extra)
+300 97 g = Grand(seen)
+303 98 print(g.early, g.late, g.depth, len(seen))
+f 207 310 66 main

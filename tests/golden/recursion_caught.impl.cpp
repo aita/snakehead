@@ -60,7 +60,7 @@ void Deep::init_(snakehead::Int n)
     static constexpr snakehead::Function fn_{"__init__", "recursion_caught.py", 112};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->n = snakehead::shaded(n);
+    this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
 // L115: def __repr__(self) -> str:
@@ -330,7 +330,7 @@ snakehead::Int down(snakehead::Int n)
     static constexpr snakehead::Function fn_{"down", "recursion_caught.py", 11};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER_POLL();
-    ::snk::recursion_caught::reached = snakehead::shaded(n);
+    ::snk::recursion_caught::reached = snakehead::stored_global<snakehead::Int>(n);
     // L14: return down(n + 1) + 1
     snakehead::Int down_1 = ::snk::recursion_caught::down(n + 1);
     SNK_CHECK(14);

@@ -116,7 +116,7 @@ void Holder::init_(std::variant<Spot, snakehead::Int> p)
     static constexpr snakehead::Function fn_{"__init__", "union_features.py", 99};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->p = snakehead::shaded(p);
+    this->p = snakehead::stored<std::variant<Spot, snakehead::Int>>(this, p);
 }
 
 void Holder::trace_fields(snakehead::Tracer& t) const

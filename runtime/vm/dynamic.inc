@@ -1617,7 +1617,7 @@ void dyn_setitem(Word v, Word key, Word x)
             i += n;
         if (i < 0 || i >= n)
             throw_text<IndexError>("list assignment index out of range");
-        l.store(Int(i)) = x;
+        l.set(Int(i), x);
         return;
     }
     if (is_dict_a(v)) {
@@ -2718,21 +2718,21 @@ void sort_by_keys(Object* xs, Object* keys, bool reverse)
             std::int64_t i = lo, j = mid, k = lo;
             while (i < mid && j < hi) {
                 const std::int64_t a = idx.unchecked(i).i, b = idx.unchecked(j).i;
-                if (less(b, a)) { tmp.store(Int(k++)) = wraw(b); j++; }
-                else { tmp.store(Int(k++)) = wraw(a); i++; }
+                if (less(b, a)) { tmp.set(Int(k++), wraw(b)); j++; }
+                else { tmp.set(Int(k++), wraw(a)); i++; }
             }
-            while (i < mid) tmp.store(Int(k++)) = idx.unchecked(i++);
-            while (j < hi) tmp.store(Int(k++)) = idx.unchecked(j++);
+            while (i < mid) tmp.set(Int(k++), idx.unchecked(i++));
+            while (j < hi) tmp.set(Int(k++), idx.unchecked(j++));
         }
         for (std::int64_t i = 0; i < n; i++)
-            idx.store(Int(i)) = tmp.unchecked(i);
+            idx.set(Int(i), tmp.unchecked(i));
     }
     list<Word> sorted_l;
     for (std::int64_t i = 0; i < n; i++)
         sorted_l.append(any_of_element(xs, idx.unchecked(i).i));
     auto out = list_at<Word>(xs);
     for (std::int64_t i = 0; i < n; i++)
-        out.store(Int(i)) = sorted_l.unchecked(i);
+        out.set(Int(i), sorted_l.unchecked(i));
 }
 
 // xs sorted in place by key (None: the values) and reverse: list.sort and sorted()

@@ -78,10 +78,11 @@ f 83 121 47 main
 133 20 ORIGIN = Vec(1, 2)
 134 21 NAMES: list[str] = ["a", "b"]
 136 22 SIZES: Final = (3, 4)
-137 23 SCALE = 2.5
-138 24 LOOKUP = {n: len(n) * 2 for n in NAMES}
-144 25 _hidden = [10]
-146 26 START = log("tables")
-f 125 150 1 <module>
-153 9 import registry
-172 47 def main() -> None:
+138 23 SCALE = 2.5
+139 24 LOOKUP = {n: len(n) * 2 for n in NAMES}
+145 25 _hidden = [10]
+147 26 START = log("tables")
+f 125 151 1 <module>
+154 9 import registry
+173 47 def main() -> None:
+178 61 main()

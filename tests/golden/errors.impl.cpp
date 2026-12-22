@@ -24,7 +24,7 @@ void Oops::init_(snakehead::Int code)
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::set_exception_args(this);
-    this->code = snakehead::shaded(code);
+    this->code = snakehead::stored<snakehead::Int>(this, code);
 }
 
 void Oops::trace_fields(snakehead::Tracer& t) const

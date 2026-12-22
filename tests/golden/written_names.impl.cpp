@@ -83,8 +83,8 @@ const snakehead::Descriptor Words::descriptor{"Words", nullptr, &Words::gc_type,
 // (the __init__ @dataclass generates)
 void Pair::init_(snakehead::Int snk_u_this_, snakehead::Int other)
 {
-    this->snk_u_this_ = snakehead::shaded(snk_u_this_);
-    this->other = snakehead::shaded(other);
+    this->snk_u_this_ = snakehead::stored<snakehead::Int>(this, snk_u_this_);
+    this->other = snakehead::stored<snakehead::Int>(this, other);
 }
 
 // (the __eq__ @dataclass generates)
@@ -170,7 +170,7 @@ const snakehead::Descriptor Pair::descriptor{"Pair", nullptr, &Pair::gc_type, "_
 // (the __init__ @dataclass generates)
 void Base::init_(snakehead::Int other_)
 {
-    this->other_ = snakehead::shaded(other_);
+    this->other_ = snakehead::stored<snakehead::Int>(this, other_);
 }
 
 // (the __eq__ @dataclass generates)
@@ -194,8 +194,8 @@ const snakehead::Descriptor Base::descriptor{"Base", nullptr, &Base::gc_type, "_
 // (the __init__ @dataclass generates)
 void Derived::init_(snakehead::Int other_, snakehead::Int other)
 {
-    this->other_ = snakehead::shaded(other_);
-    this->other = snakehead::shaded(other);
+    this->other_ = snakehead::stored<snakehead::Int>(this, other_);
+    this->other = snakehead::stored<snakehead::Int>(this, other);
 }
 
 // (the __eq__ @dataclass generates)

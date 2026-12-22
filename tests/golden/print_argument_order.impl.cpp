@@ -23,7 +23,7 @@ void P::init_(snakehead::Int n)
     static constexpr snakehead::Function fn_{"__init__", "print_argument_order.py", 7};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->n = snakehead::shaded(n);
+    this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
 // L10: def __str__(self) -> str:

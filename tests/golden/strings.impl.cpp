@@ -21,7 +21,7 @@ namespace snk::strings {
 void Named::init_(snakehead::str name, snakehead::Int size)
 {
     this->name = snakehead::stored<snakehead::str>(this, name);
-    this->size = size;
+    this->size = snakehead::stored<snakehead::Int>(this, size);
 }
 
 // (the __repr__ @dataclass generates)

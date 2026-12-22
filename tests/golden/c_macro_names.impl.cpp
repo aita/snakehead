@@ -24,7 +24,7 @@ void CLOCK_REALTIME_::init_(snakehead::Int EPERM_)
     static constexpr snakehead::Function fn_{"__init__", "c_macro_names.py", 22};
     SNK_FRAME(void);
     SNK_ENTER();
-    EACCES_ = snakehead::shaded(EPERM_ + 1);
+    EACCES_ = snakehead::stored<snakehead::Int>(this, EPERM_ + 1);
     M_E_ = 2.71;
 }
 

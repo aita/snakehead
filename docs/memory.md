@@ -419,20 +419,33 @@ which `ctx` now names too):
   the runtime's own on the shadow stack (`shadow::HeldException`, `errors.hpp`) instead of
   counting as unrooted: their bodies collect. (An exception raised there has the set-aside one
   as its `__context__` too, so the frame is seldom the only root.)
-- **The stress mode**: `SNAKEHEAD_GC_STRESS` makes a safe point take a whole collection, at every
-  one while less than 4 MiB is live and, past that, once a quarter of what is live was allocated
-  since the last (a program that builds a chain of a million objects stays linear); the
-  default profile poisons freed cells. `tests/corpus_test.py --stress` and
-  `tests/expect_test.py --stress` build with it and `SNAKEHEAD_SHADOW_STACK=live`. What it found,
-  in this order, and what fixed each: the locals above (a default `list`, a generator's `out`,
-  `+=`), a range-for over a list display, a structured binding's tuple (`auto [a, b] = f()`), a
-  new object during its `__init__`, an except clause's name shadowing a local of another type
-  (a compile error). The corpus, the cases and the modules then gave CPython's results. Step 3,
-  with generators' bodies and the guards rooted: a with's `as` value, a yield's value between its
-  assignment and the caller's store, and, with 0.2's big integers merged, an `int` local: a
-  `snakehead::Int` past 64 bits refers to its `Big` on the heap, so it has a slot like a
-  reference (a local proven 64-bit is a `std::int64_t` and has none) (`tests/cases/
-  shadow_roots.py` has each, and fails without its fix).
+- **The stress mode**: `SNAKEHEAD_GC_STRESS` makes a safe point take a whole collection, at
+  every one while less than 4 MiB is live and, past that, once a quarter of what is live was
+  allocated since the last (a program that builds a chain of a million objects stays linear);
+  the default profile poisons freed cells. `tests/corpus_test.py --stress` and
+  `tests/expect_test.py --stress` build with it and `SNAKEHEAD_SHADOW_STACK=live`. What it
+  found, in this order, and what fixed each: the locals above (a default `list`, a generator's
+  `out`, `+=`), a range-for over a list display, a structured binding's tuple (`auto [a, b] =
+  f()`), a new object during its `__init__`, an except clause's name shadowing a local of
+  another type (a compile error). The corpus, the cases and the modules then gave CPython's
+  results. Step 3, with generators' bodies and the guards rooted: a with's `as` value, a yield's
+  value between its assignment and the caller's store, and, with 0.2's big integers merged, an
+  `int` local: a `snakehead::Int` past 64 bits refers to its `Big` on the heap, so it has a slot
+  like a reference (a local proven 64-bit is a `std::int64_t` and has none)
+  (`tests/cases/shadow_roots.py` has each, and fails without its fix). With 0.2's dynamic code
+  merged: an unpacking's temporary of a tuple of `Any` (`a, b, c = t`), wider than an erased
+  slot, now declared with its type and kept in a slot of it; and the runtime's dynamic code,
+  which holds its operands and a sort's lists in no root while a method or a function value of
+  the program runs (`call_bound`, `call_function`, `runtime/src/dynamic.cpp`), counts as
+  unrooted there (the `dynamic_cpp*` cases and the VM's dynamic cases built as C++).
+- **Eager freeing** (0.2's big integers, `docs/design/integers.md` section 7) gives a `Big` back
+  to the heap where the compiler shows nothing holds it any more. A slot is not a holder of its
+  own: a local's slot is stored again in the statement that replaces the local
+  (`snakehead::replace`, `v = own::op<1>(v, ...)`), before any safe point; the local that holds
+  an old value until `snakehead::drop` has a slot (a collection before the drop would free it
+  first), and the pass clears that slot after the drop (`root<k>(..., snakehead::Int())`). A
+  slot left holding a given-back cell would not break the mark, which passes over a cell that is
+  not allocated, but would keep the object later made in it.
 - **Tested** by `tests/cases/shadow_roots.py` under the stress mode (a generator's body, a with's
   `as` value, nested except clauses and a finally, calls' arguments) and by
   `tests/runtime/shadow_frames.cpp`: each kind of slot alone keeps an 800 KB list

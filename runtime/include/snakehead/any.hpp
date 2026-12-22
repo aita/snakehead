@@ -29,6 +29,14 @@ SNAKEHEAD_EXPORT namespace snakehead {
 class Any {
 public:
     Any() = default;   // None
+    // Assigned only as a variable, never as a temporary: a container gives an element as a
+    // value, and xs[i] = v on it would store nothing (set() stores; SPEC.md 5.3 T7).
+    Any(const Any&) = default;
+    Any(Any&&) = default;
+    Any& operator=(const Any&) & = default;
+    Any& operator=(Any&&) & = default;
+    Any& operator=(const Any&) && = delete;
+    Any& operator=(Any&&) && = delete;
 
     inline bool is_none() const { return type_ == nullptr; }
     inline const Descriptor* type() const { return type_; }

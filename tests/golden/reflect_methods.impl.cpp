@@ -23,7 +23,7 @@ void Shape::init_(snakehead::Int size)
     static constexpr snakehead::Function fn_{"__init__", "reflect_methods.py", 9};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->size = snakehead::shaded(size);
+    this->size = snakehead::stored<snakehead::Int>(this, size);
 }
 
 // L12: def area(self) -> int:

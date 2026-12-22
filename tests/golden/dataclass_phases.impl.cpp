@@ -133,7 +133,7 @@ void Dial::init_(snakehead::str name, double value, snakehead::Int ticks)
     this->name = snakehead::stored<snakehead::str>(this, name);
     this->value = value;
     this->history = snakehead::stored<snakehead::list<double>>(this, snakehead::list<double>());
-    this->ticks = ticks;
+    this->ticks = snakehead::stored<snakehead::Int>(this, ticks);
     post_init_();
 }
 

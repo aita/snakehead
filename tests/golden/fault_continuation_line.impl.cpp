@@ -42,7 +42,7 @@ void main()
     std::int64_t floordiv64_1{};
     SNK_REQUIRE(snakehead::floordiv64(a, b, floordiv64_1), 18);
     snakehead::print("start", snk_u,
-            snakehead::line_arg(floordiv_1));
+            snakehead::line_arg(floordiv64_1));
     // L19: print(pick(xs,
     //                 2))
     snakehead::Int pick_1 = ::snk::fault_continuation_line::pick(xs, 2);

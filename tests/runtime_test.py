@@ -2,7 +2,7 @@
 """The runtime's own C++ tests (tests/runtime/*.cpp): each built with the runtime's sources and
 the collector (runtime/src/gc) in the header form, then run; a test exits 0 when it passes.
 
-    python tests/runtime_test.py [--cc clang|gcc] [--sanitize | --tsan] [--store-entry]
+    python tests/runtime_test.py [--cc clang|gcc] [--sanitize | --tsan] [--store-entry] [--gc-mini[=BYTES]]
 
 With clang it also checks that the runtime as the module `snakehead` (runtime/modules/snakehead.cppm)
 defines no function of its own in the interface: such a function is not inline, and generated
@@ -14,6 +14,11 @@ threads checked for races.
 
 --store-entry builds the runtime and the tests with SNAKEHEAD_GC_STORE_ENTRY (SPEC.md 5.3 T7's store
 entry): every store into a shared holder publishes its value (store_entry.cpp tests it).
+--gc-mini[=BYTES] builds them with the mini collector of the microcontrollers (runtime/src/gc/mini.cpp,
+docs/design/microcontroller.md) in an arena of BYTES (default 4 MiB), so that they collect often;
+with SNAKEHEAD_GC_MINI_STRESS=N in the environment, before every N-th allocation as well. A test
+whose text names GC_MINI_SKIP_MARK is of the precise collector's own contract (its threads, its
+statistics) and is not run there.
 """
 from __future__ import annotations
 
@@ -73,11 +78,14 @@ def main() -> int:
     ap.add_argument("--sanitize", action="store_true")
     ap.add_argument("--tsan", action="store_true")
     ap.add_argument("--store-entry", action="store_true")
+    ap.add_argument("--gc-mini", type=int, nargs="?", const=MINI_ARENA, metavar="BYTES",
+                    help=f"build with the mini collector in an arena of BYTES (default {MINI_ARENA})")
     args = ap.parse_args()
     if args.sanitize and args.tsan:
         ap.error("--sanitize and --tsan cannot be combined")
     cxx = "clang++" if args.cc == "clang" else "g++"
-    out = OUT / (args.cc + ("-san" if args.sanitize else "-tsan" if args.tsan else "") + ("-store" if args.store_entry else ""))
+    out = OUT / (args.cc + ("-san" if args.sanitize else "-tsan" if args.tsan else "") + ("-store" if args.store_entry else "")
+                 + (f"-mini{args.gc_mini}" if args.gc_mini is not None else ""))
     out.mkdir(parents=True, exist_ok=True)
     # (-DSNAKEHEAD_DEBUG as the driver's builds with debug information: the runtime's checks and
     # the collector's, its poisoning of freed cells included)

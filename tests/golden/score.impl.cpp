@@ -62,7 +62,7 @@ bool ticker::snk_h_step(snakehead::Int& out)
                 return snakehead::raised_out(this);
             }
             ::snk::score::TICKS += 1;
-            ::snk::score::TICKS = snakehead::shaded(::snk::score::TICKS);
+            ::snk::score::TICKS = snakehead::stored_global<snakehead::Int>(::snk::score::TICKS);
             // L25: yield TICKS
             out = ::snk::score::TICKS;
             state = 1;
@@ -127,7 +127,7 @@ void add(snakehead::Int n)
     SNK_FRAME(void);
     SNK_ENTER();
     ::snk::score::SCORE += n;
-    ::snk::score::SCORE = snakehead::shaded(::snk::score::SCORE);
+    ::snk::score::SCORE = snakehead::stored_global<snakehead::Int>(::snk::score::SCORE);
     ::snk::score::HISTORY.append(::snk::score::SCORE);
 }
 
@@ -146,7 +146,7 @@ void bump_closure_0::operator()()
     SNK_FRAME(void);
     SNK_ENTER();
     ::snk::score::TICKS += 10;
-    ::snk::score::TICKS = snakehead::shaded(::snk::score::TICKS);
+    ::snk::score::TICKS = snakehead::stored_global<snakehead::Int>(::snk::score::TICKS);
 }
 
 void bump_closure_0::trace_fields(snakehead::Tracer&) const {}

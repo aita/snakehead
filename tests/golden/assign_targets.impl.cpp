@@ -157,7 +157,7 @@ void main()
                                                                                                                                                 double>>{3, std::pair<snakehead::Int, double>{4, 0.25}}};
     a = snk_h_unpacked49_4_0;
     auto [snk_h_unpacked49_8_0, snk_h_unpacked49_16_1] = snk_h_unpacked49_7_1;
-    b->hits = snakehead::shaded(snk_h_unpacked49_8_0);
+    b->hits = snakehead::stored<snakehead::Int>(b, snk_h_unpacked49_8_0);
     auto [snk_h_unpacked49_17_0, snk_h_unpacked49_24_1] = snk_h_unpacked49_16_1;
     xs.set(2, snk_h_unpacked49_17_0);
     f = snk_h_unpacked49_24_1;
@@ -180,7 +180,7 @@ void main()
         SNK_SAFEPOINT(56);
         n = snk_h_unpacked56_8_0;
         // L56: for n, (s, f) in pairs():
-        auto values_1 = snk_h_unpacked56_11_1;
+        std::pair<snakehead::str, double> values_1 = snk_h_unpacked56_11_1;
         s = values_1.first;
         f = values_1.second;
         snakehead::print(n, s, f);
@@ -193,7 +193,7 @@ void main()
         SNK_SAFEPOINT(58);
         n = snk_h_unpacked58_9_0;
         // L58: for [n, (s, f)] in pairs():
-        auto values_2 = snk_h_unpacked58_12_1;
+        std::pair<snakehead::str, double> values_2 = snk_h_unpacked58_12_1;
         s = values_2.first;
         f = values_2.second;
         snakehead::print(n + 1, s);
@@ -234,7 +234,7 @@ void main()
     snakehead::print(m, k, calls);
     snakehead::Int snk_h_chained68_4 = ::snk::assign_targets::noted(calls, "again", 7);
     SNK_CHECK(68);
-    b->hits = snk_h_chained68_4;
+    b->hits = snakehead::stored<snakehead::Int>(b, snk_h_chained68_4);
     xs.set(1, snk_h_chained68_4);
     snakehead::print(b->hits, xs, calls);
     std::pair<snakehead::Int, snakehead::Int> snk_h_chained70_4 = std::pair<snakehead::Int, snakehead::Int>{1,

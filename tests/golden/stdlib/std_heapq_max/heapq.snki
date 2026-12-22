@@ -2,10 +2,10 @@ snakehead-interface 1
 module heapq (../../stdlib/heapq.py)
 imports 
 def heappush_max[T](heap: list[T], item: T) -> None: may raise IndexError; may allocate; escapes item
-def heappop_max[T](heap: list[T]) -> T: may raise IndexError, KeyError, ValueError; noalloc
-def heapreplace_max[T](heap: list[T], item: T) -> T: may raise IndexError; noalloc; escapes item
-def heappushpop_max[T](heap: list[T], item: T) -> T: may raise IndexError; noalloc; escapes item
-def heapify_max[T](heap: list[T]) -> None: may raise IndexError; noalloc
-def _siftdown_max[T](heap: list[T], startpos: int, pos: int) -> None: may raise IndexError; noalloc
-def _siftup_max[T](heap: list[T], pos: int) -> None: may raise IndexError; noalloc
-cpp-interface 6058aaa72e9e171a79d664183314c4ff
+def heappop_max[T](heap: list[T]) -> T: may raise IndexError, KeyError, ValueError; may allocate
+def heapreplace_max[T](heap: list[T], item: T) -> T: may raise IndexError; may allocate; escapes item
+def heappushpop_max[T](heap: list[T], item: T) -> T: may raise IndexError; may allocate; escapes item
+def heapify_max[T](heap: list[T]) -> None: may raise IndexError; may allocate
+def _siftdown_max[T](heap: list[T], startpos: int, pos: int) -> None: may raise IndexError; may allocate
+def _siftup_max[T](heap: list[T], pos: int) -> None: may raise IndexError; may allocate
+cpp-interface 620dea6bc25f6a7bd4fcb6dee040b36c

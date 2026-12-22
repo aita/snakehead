@@ -24,7 +24,7 @@ namespace snk::reflect_containers {
 // (the __init__ @dataclass generates)
 void Point::init_(snakehead::Int x)
 {
-    this->x = snakehead::shaded(x);
+    this->x = snakehead::stored<snakehead::Int>(this, x);
 }
 
 void Point::trace_fields(snakehead::Tracer& t) const
@@ -48,15 +48,16 @@ void Bag::init_(snakehead::list<snakehead::Int> xs, snakehead::dict<snakehead::s
                 snakehead::str> counts, std::variant<snakehead::list<snakehead::str>,
                 std::monostate> maybe, snakehead::Int n, snakehead::Any loose)
 {
-    this->xs = snakehead::shaded(xs);
-    this->names = snakehead::shaded(names);
-    this->anys = snakehead::shaded(anys);
-    this->points = snakehead::shaded(points);
-    this->colors = snakehead::shaded(colors);
-    this->counts = snakehead::shaded(counts);
-    this->maybe = snakehead::shaded(maybe);
-    this->n = snakehead::shaded(n);
-    this->loose = snakehead::shaded(loose);
+    this->xs = snakehead::stored<snakehead::list<snakehead::Int>>(this, xs);
+    this->names = snakehead::stored<snakehead::dict<snakehead::str, double>>(this, names);
+    this->anys = snakehead::stored<snakehead::list<snakehead::Any>>(this, anys);
+    this->points = snakehead::stored<snakehead::list<Point*>>(this, points);
+    this->colors = snakehead::stored<snakehead::list<Color>>(this, colors);
+    this->counts = snakehead::stored<snakehead::dict<snakehead::Int, snakehead::str>>(this, counts);
+    this->maybe = snakehead::stored<std::variant<snakehead::list<snakehead::str>, std::monostate>>(this,
+                                                                                                   maybe);
+    this->n = snakehead::stored<snakehead::Int>(this, n);
+    this->loose = snakehead::stored<snakehead::Any>(this, loose);
 }
 
 void Bag::trace_fields(snakehead::Tracer& t) const
@@ -110,24 +111,25 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "reflect_containers.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::snk::reflect_containers::b = snakehead::shaded(snakehead::init(snakehead::make<Bag>(),
-                                                                     snakehead::list<snakehead::Int>(),
-                                                                     snakehead::dict<snakehead::str,
-                                                                     double>(),
-                                                                     snakehead::list<snakehead::Any>(),
-                                                                     snakehead::list<Point*>(),
-                                                                     snakehead::list<Color>(),
-                                                                     snakehead::dict<snakehead::Int,
-                                                                     snakehead::str>(),
-                                                                     std::variant<snakehead::list<snakehead::str>,
-                                                                     std::monostate>{std::in_place_index<1>},
-                                                                     0, snakehead::Any()));
+    ::snk::reflect_containers::b = snakehead::stored_global<Bag*>(snakehead::init(snakehead::make<Bag>(),
+                                                                                  snakehead::list<snakehead::Int>(),
+                                                                                  snakehead::dict<snakehead::str,
+                                                                                  double>(),
+                                                                                  snakehead::list<snakehead::Any>(),
+                                                                                  snakehead::list<Point*>(),
+                                                                                  snakehead::list<Color>(),
+                                                                                  snakehead::dict<snakehead::Int,
+                                                                                  snakehead::str>(),
+                                                                                  std::variant<snakehead::list<snakehead::str>,
+                                                                                  std::monostate>{std::in_place_index<1>},
+                                                                                  0,
+                                                                                  snakehead::Any()));
     // L41: xs = reflect.get_list(b, "xs", int)
     snakehead::list<snakehead::Int> tmp_1 = snakehead::reflect::get_list<snakehead::list<snakehead::Int>>(::snk::reflect_containers::b,
                                                                                                           "xs",
                                                                                                           "list[int]");
     SNK_CHECK(41);
-    ::snk::reflect_containers::xs = snakehead::shaded(tmp_1);
+    ::snk::reflect_containers::xs = snakehead::stored_global<snakehead::list<snakehead::Int>>(tmp_1);
     SNK_CHECK(41);
     ::snk::reflect_containers::xs.append(3);
     ::snk::reflect_containers::xs.append(4);
@@ -137,7 +139,7 @@ void snk_h_top()
                                                                                                                           "names",
                                                                                                                           "dict[str, float]");
     SNK_CHECK(45);
-    ::snk::reflect_containers::d = snakehead::shaded(tmp_2);
+    ::snk::reflect_containers::d = snakehead::stored_global<snakehead::dict<snakehead::str, double>>(tmp_2);
     SNK_CHECK(45);
     ::snk::reflect_containers::d.set("a", 1.5);
     snakehead::print(::snk::reflect_containers::b->names);
@@ -146,7 +148,7 @@ void snk_h_top()
                                                                                                           "anys",
                                                                                                           "list[Any]");
     SNK_CHECK(48);
-    ::snk::reflect_containers::a = snakehead::shaded(tmp_3);
+    ::snk::reflect_containers::a = snakehead::stored_global<snakehead::list<snakehead::Any>>(tmp_3);
     SNK_CHECK(48);
     ::snk::reflect_containers::a.append(snakehead::box(snakehead::str("s")));
     snakehead::print(snakehead::len(::snk::reflect_containers::b->anys));
@@ -155,7 +157,7 @@ void snk_h_top()
                                                                                           "points",
                                                                                           "list[Point]");
     SNK_CHECK(51);
-    ::snk::reflect_containers::ps = snakehead::shaded(tmp_4);
+    ::snk::reflect_containers::ps = snakehead::stored_global<snakehead::list<Point*>>(tmp_4);
     SNK_CHECK(51);
     ::snk::reflect_containers::ps.append(snakehead::init(snakehead::make<Point>(), 7));
     snakehead::print(::snk::reflect_containers::b->points[0]->x);
@@ -164,7 +166,7 @@ void snk_h_top()
                                                                                         "colors",
                                                                                         "list[Color]");
     SNK_CHECK(54);
-    ::snk::reflect_containers::cs = snakehead::shaded(tmp_5);
+    ::snk::reflect_containers::cs = snakehead::stored_global<snakehead::list<Color>>(tmp_5);
     SNK_CHECK(54);
     ::snk::reflect_containers::cs.append(Color::BLUE);
     snakehead::print(::snk::reflect_containers::b->colors);
@@ -173,11 +175,12 @@ void snk_h_top()
                                                                                                                                           "counts",
                                                                                                                                           "dict[int, str]");
     SNK_CHECK(57);
-    ::snk::reflect_containers::c = snakehead::shaded(tmp_6);
+    ::snk::reflect_containers::c = snakehead::stored_global<snakehead::dict<snakehead::Int, snakehead::str>>(tmp_6);
     SNK_CHECK(57);
     ::snk::reflect_containers::c.set(2, "two");
     snakehead::print(::snk::reflect_containers::b->counts);
-    ::snk::reflect_containers::b->loose = snakehead::shaded(snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(1))}));
+    ::snk::reflect_containers::b->loose = snakehead::stored<snakehead::Any>(::snk::reflect_containers::b,
+                                                                            snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(1))}));
     for (snakehead::str name_item_1 : snakehead::list<snakehead::str>{"xs", "n", "maybe", "nope",
                                                                       "names", "colors", "loose",
                                                                       "__dict__"}) {
@@ -188,14 +191,15 @@ void snk_h_top()
                                             ::snk::reflect_containers::name);
         SNK_CHECK(62);
     }
-    ::snk::reflect_containers::b->maybe = snakehead::shaded(std::variant<snakehead::list<snakehead::str>,
-                                                            std::monostate>{std::in_place_index<0>, snakehead::list<snakehead::str>{"q"}});
+    ::snk::reflect_containers::b->maybe = snakehead::stored<std::variant<snakehead::list<snakehead::str>, std::monostate>>(::snk::reflect_containers::b,
+                                                                                                                           std::variant<snakehead::list<snakehead::str>,
+                                                                                                                           std::monostate>{std::in_place_index<0>, snakehead::list<snakehead::str>{"q"}});
     // L64: m = reflect.get_list(b, "maybe", str)
     snakehead::list<snakehead::str> tmp_7 = snakehead::reflect::get_list<snakehead::list<snakehead::str>>(::snk::reflect_containers::b,
                                                                                                           "maybe",
                                                                                                           "list[str]");
     SNK_CHECK(64);
-    ::snk::reflect_containers::m = snakehead::shaded(tmp_7);
+    ::snk::reflect_containers::m = snakehead::stored_global<snakehead::list<snakehead::str>>(tmp_7);
     SNK_CHECK(64);
     ::snk::reflect_containers::m.append("r");
     // L66: print(b.maybe)

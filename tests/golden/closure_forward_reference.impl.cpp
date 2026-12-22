@@ -43,7 +43,7 @@ void Node::init_(snakehead::Int value)
     static constexpr snakehead::Function fn_{"__init__", "closure_forward_reference.py", 160};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->value = snakehead::shaded(value);
+    this->value = snakehead::stored<snakehead::Int>(this, value);
 }
 
 void Node::trace_fields(snakehead::Tracer& t) const
@@ -233,7 +233,7 @@ snakehead::Int outer5()
     snakehead::list<snakehead::fn<snakehead::Int()>> fs;
     std::int64_t base = 1;
     for (std::int64_t k_value = 0; k_value < 3; k_value++) {
-        k->value = snakehead::shaded(k_value);
+        k->value = snakehead::stored<snakehead::Int>(k, k_value);
         fs.append(lambda_closure_4{base, m, snk_h_bound_m, k});
     }
     m->value = 100;
@@ -549,7 +549,7 @@ snakehead::str called_in_loop()
         SNK_SAFEPOINT(102);
         const std::int64_t k_value_end_1 = snakehead::range_block_end(k_value, 2, 1);
         for (; k_value < k_value_end_1; k_value++) {
-            k->value = snakehead::shaded(k_value);
+            k->value = snakehead::stored<snakehead::Int>(k, k_value);
             fs.append(lambda_closure_13{m, snk_h_bound_m, k});
             snakehead::try_(
                 [&] {

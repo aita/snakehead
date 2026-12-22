@@ -30,7 +30,7 @@ void Node::init_(snakehead::Int v)
     static constexpr snakehead::Function fn_{"__init__", "nonlocal_narrowed.py", 10};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->v = snakehead::shaded(v);
+    this->v = snakehead::stored<snakehead::Int>(this, v);
 }
 
 void Node::trace_fields(snakehead::Tracer& t) const
@@ -53,7 +53,7 @@ void Big::init_(snakehead::Int v)
     SNK_ENTER();
     Node::init_(v);
     SNK_CHECK(16);
-    w = snakehead::shaded(v * 2);
+    w = snakehead::stored<snakehead::Int>(this, v * 2);
 }
 
 void Big::trace_fields(snakehead::Tracer& t) const
@@ -77,7 +77,7 @@ void AppError::init_(snakehead::Int v)
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::set_exception_args(this, snakehead::box(v));
-    this->v = snakehead::shaded(v);
+    this->v = snakehead::stored<snakehead::Int>(this, v);
 }
 
 void AppError::trace_fields(snakehead::Tracer& t) const
@@ -103,7 +103,8 @@ void BigError::init_(snakehead::Int v)
     SNK_ENTER();
     AppError::init_(v);
     SNK_CHECK(28);
-    snakehead::set_field(this, &BigError::w, &BigError::fields_set_, 0) = snakehead::shaded(v * 2);
+    snakehead::set_field(this, &BigError::w, &BigError::fields_set_,
+                         0) = snakehead::stored<snakehead::Int>(this, v * 2);
 }
 
 void BigError::trace_fields(snakehead::Tracer& t) const

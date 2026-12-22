@@ -25,7 +25,7 @@ namespace snk::reflect_errors {
 // (the __init__ @dataclass generates)
 void Packed::init_(snakehead::Int n, double scale)
 {
-    this->n = snakehead::shaded(n);
+    this->n = snakehead::stored<snakehead::Int>(this, n);
     post_init_(scale);
 }
 
@@ -68,7 +68,7 @@ const snakehead::Descriptor Packed::descriptor{"Packed", nullptr, &Packed::gc_ty
 void Plain::init_(snakehead::Int n, snakehead::str tag, std::variant<snakehead::Int,
                   std::monostate> count, snakehead::Int raw)
 {
-    this->n = snakehead::shaded(n);
+    this->n = snakehead::stored<snakehead::Int>(this, n);
     post_init_(tag, count, raw);
 }
 
@@ -100,7 +100,7 @@ const snakehead::Descriptor Plain::descriptor{"Plain", nullptr, &Plain::gc_type,
 void Label::init_(snakehead::str name, snakehead::Int size)
 {
     this->name = snakehead::stored<snakehead::str>(this, name);
-    this->size = size;
+    this->size = snakehead::stored<snakehead::Int>(this, size);
 }
 
 // L41: def show(self) -> str:
@@ -130,7 +130,7 @@ const snakehead::Descriptor Label::descriptor{"Label", nullptr, &Label::gc_type,
 // (the __init__ @dataclass generates)
 void Drone::init_(snakehead::Int hp, double speed, float small, Packed* owner)
 {
-    this->hp = snakehead::shaded(hp);
+    this->hp = snakehead::stored<snakehead::Int>(this, hp);
     this->speed = speed;
     this->small = small;
     this->owner = owner;

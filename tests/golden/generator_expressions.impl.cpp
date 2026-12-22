@@ -234,7 +234,7 @@ bool summer::snk_h_step(snakehead::Int& out)
             return snakehead::raised_out(this);
         }
         current_1 += sent_6;
-        box->n = snakehead::shaded(current_1);
+        box->n = snakehead::stored<snakehead::Int>(box, current_1);
         operand_3 = box->items;
         current_2 = operand_3[0];
         // L54: yield 7

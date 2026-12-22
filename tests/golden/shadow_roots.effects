@@ -8,14 +8,14 @@ Resource.__init__: noraise; noalloc
 Resource.__enter__: noraise; may allocate: line 45 allocates a str
 Resource.__exit__: noraise; may allocate: line 49 makes an int that has no range (`self.closed` is a field of plain int), which may be a big int, which allocates
 Boom.__init__: noraise; noalloc
-inner: noraise; may allocate: line 63 calls churn, which allocates a str (line 16)
-both: may raise IndexError; may allocate: line 67 makes an int that has no range (`a[0]` is an element of plain int), which may be a big int, which allocates
-made: noraise; may allocate: line 71 makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates
-generators: may raise MemoryError, OverflowError, IndexError, ValueError; may allocate: line 78 creates a generator, which allocates its frame
-withs: may raise IndexError; may allocate: line 93 allocates a str
-excepts: may raise MemoryError, OverflowError; may allocate: line 109 calls inner, which calls churn, which allocates a str (line 16)
-calls: may raise IndexError; may allocate: line 123 allocates a list
-big: noraise; may allocate: line 130 calls churn, which allocates a str (line 16)
-bigints: noraise; may allocate: line 137 may make an int outside the small range ([2**100, 2**100]), a big int, which allocates
-$init: may raise MemoryError, OverflowError, IndexError, ValueError; may allocate: line 144 calls generators, which creates a generator, which allocates its frame (line 78)
-$start: may raise MemoryError, OverflowError, IndexError, ValueError; may allocate: line 8 calls $init, which calls generators, which creates a generator, which allocates its frame (line 78)
+inner: noraise; may allocate: line 62 calls churn, which allocates a str (line 16)
+both: may raise IndexError; may allocate: line 66 makes an int that has no range (`a[0]` is an element of plain int), which may be a big int, which allocates
+made: noraise; may allocate: line 70 makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates
+generators: may raise MemoryError, OverflowError, IndexError, ValueError; may allocate: line 77 creates a generator, which allocates its frame
+withs: may raise IndexError; may allocate: line 92 allocates a str
+excepts: may raise MemoryError, OverflowError; may allocate: line 108 calls inner, which calls churn, which allocates a str (line 16)
+calls: may raise IndexError; may allocate: line 122 allocates a list
+big: noraise; may allocate: line 129 calls churn, which allocates a str (line 16)
+bigints: noraise; may allocate: line 136 may make an int outside the small range ([2**100, 2**100]), a big int, which allocates
+$init: may raise MemoryError, OverflowError, IndexError, ValueError; may allocate: line 143 calls generators, which creates a generator, which allocates its frame (line 77)
+$start: may raise MemoryError, OverflowError, IndexError, ValueError; may allocate: line 8 calls $init, which calls generators, which creates a generator, which allocates its frame (line 77)

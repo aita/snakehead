@@ -23,7 +23,7 @@ namespace snk::closures {
 void Item::init_(snakehead::str name, snakehead::Int price)
 {
     this->name = snakehead::stored<snakehead::str>(this, name);
-    this->price = price;
+    this->price = snakehead::stored<snakehead::Int>(this, price);
 }
 
 void Item::trace_fields(snakehead::Tracer& t) const
@@ -102,7 +102,7 @@ void Counter::init_(snakehead::Int step)
     static constexpr snakehead::Function fn_{"__init__", "closures.py", 70};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->step = snakehead::shaded(step);
+    this->step = snakehead::stored<snakehead::Int>(this, step);
     total = 0;
 }
 

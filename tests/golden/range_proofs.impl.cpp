@@ -350,8 +350,7 @@ void smooth(snakehead::list<snakehead::Int> xs)
                                                                 1);
         for (; i < i_end_1; i++) {
             xs.set_unchecked(i, xs.unchecked(i) * 2);
-            xs.set_unchecked((snakehead::Int(i) + 1).value(),
-                             xs.unchecked((snakehead::Int(i) + 1).value()) + 1);
+            xs.set_unchecked(i + 1, xs.unchecked(i + 1) + 1);
         }
     }
 }

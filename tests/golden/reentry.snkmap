@@ -5,21 +5,21 @@ file reentry.impl.cpp reentry.py
 25 12 def __init__(self, i: int) -> None:
 30 14 self.x = float(i % 100)
 31 15 self.y = float(i // 100 % 100)
-32 16 self.vx = float(i % 13) * 6.0 - 36.0
-33 17 self.vy = float(i % 11) * 3.0 - 15.0
-34 18 self.hits = 0
-35 19 self.slots = [0, 0, 0]
-f 26 37 12 __init__
-40 21 def update(self, dt: float) -> None:
-45 22 self.x += self.vx * dt
-46 23 self.y += self.vy * dt
-47 24 if self.x < 0.0 or self.x > 100.0:
-48 25 self.vx = -self.vx
-50 26 emit(self)
-54 27 if self.y < 0.0 or self.y > 100.0:
-55 28 self.vy = -self.vy
-f 41 57 21 update
-60 30 def on_bounce(self) -> None:
-65 31 self.hits += 1
-67 32 self.slots[self.hits] += 1
-f 61 70 30 on_bounce
+33 16 self.vx = float(i % 13) * 6.0 - 36.0
+34 17 self.vy = float(i % 11) * 3.0 - 15.0
+35 18 self.hits = 0
+36 19 self.slots = [0, 0, 0]
+f 26 38 12 __init__
+41 21 def update(self, dt: float) -> None:
+46 22 self.x += self.vx * dt
+47 23 self.y += self.vy * dt
+48 24 if self.x < 0.0 or self.x > 100.0:
+49 25 self.vx = -self.vx
+51 26 emit(self)
+55 27 if self.y < 0.0 or self.y > 100.0:
+56 28 self.vy = -self.vy
+f 42 58 21 update
+61 30 def on_bounce(self) -> None:
+66 31 self.hits += 1
+68 32 self.slots[self.hits] += 1
+f 62 71 30 on_bounce

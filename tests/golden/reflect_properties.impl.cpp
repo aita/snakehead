@@ -212,8 +212,8 @@ void snk_h_top()
             SNK_CHECK(67);
         }
     }
-    ::snk::reflect_properties::r = snakehead::shaded(snakehead::init(snakehead::make<Rect>(), 1.0,
-                                                                     1.0));
+    ::snk::reflect_properties::r = snakehead::stored_global<Rect*>(snakehead::init(snakehead::make<Rect>(),
+                                                                                   1.0, 1.0));
     ::snk::reflect_properties::write(::snk::reflect_properties::r, "area");
     SNK_CHECK(78);
     snakehead::try_(
@@ -256,9 +256,9 @@ void snk_h_top()
     for (std::pair<snakehead::str, snakehead::Any> snk_h_item88_4 : tmp_2.items()) {
         SNK_SAFEPOINT(88);
         // L88: for k, v in vars(r).items():
-        auto values_1 = snk_h_item88_4;
-        ::snk::reflect_properties::k = snakehead::shaded(values_1.first);
-        ::snk::reflect_properties::v = snakehead::shaded(values_1.second);
+        std::pair<snakehead::str, snakehead::Any> values_1 = snk_h_item88_4;
+        ::snk::reflect_properties::k = snakehead::stored_global<snakehead::str>(values_1.first);
+        ::snk::reflect_properties::v = snakehead::stored_global<snakehead::Any>(values_1.second);
         ::snk::reflect_properties::snk_h_set_k = true;
         ::snk::reflect_properties::snk_h_set_v = true;
         snakehead::print(::snk::reflect_properties::k);

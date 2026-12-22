@@ -23,7 +23,7 @@ namespace snk::str_tables {
 // (the __init__ @dataclass generates)
 void Point::init_(snakehead::Int x, double y, snakehead::str name)
 {
-    this->x = snakehead::shaded(x);
+    this->x = snakehead::stored<snakehead::Int>(this, x);
     this->y = y;
     this->name = snakehead::stored<snakehead::str>(this, name);
 }

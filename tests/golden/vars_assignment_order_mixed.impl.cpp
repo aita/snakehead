@@ -124,8 +124,10 @@ const snakehead::Descriptor Leaf::descriptor{"Leaf", &Mid::descriptor, &Leaf::gc
 void Slot::init_(snakehead::Int a, snakehead::Int b)
 {
     this->fields_order_.mark_each({0, 1});
-    snakehead::set_field(this, &Slot::a, &Slot::fields_set_, 0) = snakehead::shaded(a);
-    snakehead::set_field(this, &Slot::b, &Slot::fields_set_, 1) = snakehead::shaded(b);
+    snakehead::set_field(this, &Slot::a, &Slot::fields_set_,
+                         0) = snakehead::stored<snakehead::Int>(this, a);
+    snakehead::set_field(this, &Slot::b, &Slot::fields_set_,
+                         1) = snakehead::stored<snakehead::Int>(this, b);
 }
 
 // (the __repr__ @dataclass generates)

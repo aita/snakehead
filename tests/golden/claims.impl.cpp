@@ -75,7 +75,7 @@ void Body::step(double dt)
     pos = tmp_1 + scaled_1;
     snakehead::Int n = steps;
     if (0 <= n && n < 1000000) {
-        steps = snakehead::shaded(n.value() + 1);
+        steps = snakehead::stored<snakehead::Int>(this, n.value() + 1);
     }
 }
 

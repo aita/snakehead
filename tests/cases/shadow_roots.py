@@ -45,9 +45,8 @@ class Resource:
         return [self.name + "!"] * 3
 
     def __exit__(self, kind: type[BaseException] | None, value: BaseException | None,
-                 tb: TracebackType | None) -> bool:
+                 tb: TracebackType | None) -> None:
         self.closed += 1
-        return False
 
 
 class Boom(Exception):

@@ -31,13 +31,13 @@ void Lam::init_(snakehead::Int n)
     static constexpr snakehead::Function fn_{"__init__", "init_dispatch_more.py", 11};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->n = snakehead::shaded(n);
+    this->n = snakehead::stored<snakehead::Int>(this, n);
     out_ = 0;
     snakehead::fn<snakehead::Int(snakehead::Int)> f = lambda_closure_0{this};
     // L15: self.out = f(n)
     snakehead::Int result_1 = f(n);
     SNK_CHECK(15);
-    out_ = snakehead::shaded(result_1);
+    out_ = snakehead::stored<snakehead::Int>(this, result_1);
 }
 
 // L17: def step(self) -> int:

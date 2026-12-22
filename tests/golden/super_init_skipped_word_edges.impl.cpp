@@ -1233,7 +1233,7 @@ void Late65::peek()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::set_field(this, &Late65::b64, &Late65::fields_set_, 64, &Late65::fields_order_,
-                         65) = snakehead::shaded(-1);
+                         65) = snakehead::stored<snakehead::Int>(this, -1);
     snakehead::print("peek", snakehead::field_is_set(this, &Late65::fields_set_, 63),
                      snakehead::field_is_set(this, &Late65::fields_set_, 64));
 }
@@ -1334,7 +1334,7 @@ std::tuple<snakehead::Int, snakehead::str, snakehead::str> count(std::variant<Ba
         for (std::pair<snakehead::str, snakehead::Any> snk_h_item523_12 : tmp_1.items()) {
             SNK_SAFEPOINT(523);
             // L523: for k, v in vars(o).items():
-            auto values_1 = snk_h_item523_12;
+            std::pair<snakehead::str, snakehead::Any> values_1 = snk_h_item523_12;
             k = values_1.first;
             v = values_1.second;
             names.append(k);
@@ -1347,7 +1347,7 @@ std::tuple<snakehead::Int, snakehead::str, snakehead::str> count(std::variant<Ba
         for (std::pair<snakehead::str, snakehead::Any> snk_h_item526_12 : tmp_2.items()) {
             SNK_SAFEPOINT(526);
             // L526: for k, v in vars(o).items():
-            auto values_2 = snk_h_item526_12;
+            std::pair<snakehead::str, snakehead::Any> values_2 = snk_h_item526_12;
             k = values_2.first;
             v = values_2.second;
             names.append(k);
@@ -1360,7 +1360,7 @@ std::tuple<snakehead::Int, snakehead::str, snakehead::str> count(std::variant<Ba
         for (std::pair<snakehead::str, snakehead::Any> snk_h_item529_12 : tmp_3.items()) {
             SNK_SAFEPOINT(529);
             // L529: for k, v in vars(o).items():
-            auto values_3 = snk_h_item529_12;
+            std::pair<snakehead::str, snakehead::Any> values_3 = snk_h_item529_12;
             k = values_3.first;
             v = values_3.second;
             names.append(k);
@@ -1373,7 +1373,7 @@ std::tuple<snakehead::Int, snakehead::str, snakehead::str> count(std::variant<Ba
         for (std::pair<snakehead::str, snakehead::Any> snk_h_item532_12 : tmp_4.items()) {
             SNK_SAFEPOINT(532);
             // L532: for k, v in vars(o).items():
-            auto values_4 = snk_h_item532_12;
+            std::pair<snakehead::str, snakehead::Any> values_4 = snk_h_item532_12;
             k = values_4.first;
             v = values_4.second;
             names.append(k);
@@ -1386,7 +1386,7 @@ std::tuple<snakehead::Int, snakehead::str, snakehead::str> count(std::variant<Ba
         for (std::pair<snakehead::str, snakehead::Any> snk_h_item535_12 : tmp_5.items()) {
             SNK_SAFEPOINT(535);
             // L535: for k, v in vars(o).items():
-            auto values_5 = snk_h_item535_12;
+            std::pair<snakehead::str, snakehead::Any> values_5 = snk_h_item535_12;
             k = values_5.first;
             v = values_5.second;
             names.append(k);

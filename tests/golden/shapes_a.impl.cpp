@@ -41,7 +41,7 @@ const snakehead::Descriptor Shape::descriptor{"shapes_a.Shape", nullptr, &Shape:
     SNK_FRAME(::snk::shapes_b::Square*);
     SNK_ENTER();
     ::snk::shapes_a::count += 1;
-    ::snk::shapes_a::count = snakehead::shaded(::snk::shapes_a::count);
+    ::snk::shapes_a::count = snakehead::stored_global<snakehead::Int>(::snk::shapes_a::count);
     ::snk::shapes_b::Square* s = snakehead::init(snakehead::make<::snk::shapes_b::Square>(), n);
     SNK_CHECK(20);
     ::snk::shapes_a::registry.append(s);

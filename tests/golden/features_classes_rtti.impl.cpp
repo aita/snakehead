@@ -134,7 +134,7 @@ void Counter::init_(snakehead::Int n)
     static constexpr snakehead::Function fn_{"__init__", "features_classes_rtti.py", 40};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->n = snakehead::shaded(n);
+    this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
 // L43: def __eq__(self, other: object) -> bool:
@@ -200,8 +200,8 @@ const snakehead::Descriptor Counter::descriptor{"Counter", nullptr, &Counter::gc
 // (the __init__ @dataclass generates)
 void Point::init_(snakehead::Int x, snakehead::Int y)
 {
-    this->x = snakehead::shaded(x);
-    this->y = snakehead::shaded(y);
+    this->x = snakehead::stored<snakehead::Int>(this, x);
+    this->y = snakehead::stored<snakehead::Int>(this, y);
     post_init_();
 }
 
@@ -289,7 +289,7 @@ const snakehead::Descriptor Bag::descriptor{"Bag", nullptr, &Bag::gc_type, "__ma
 // (the __init__ @dataclass generates)
 void Rank::init_(snakehead::Int score, snakehead::str name)
 {
-    this->score = score;
+    this->score = snakehead::stored<snakehead::Int>(this, score);
     this->name = snakehead::stored<snakehead::str>(this, name);
 }
 
@@ -384,7 +384,7 @@ const snakehead::Descriptor Rank::descriptor{"Rank", nullptr, &Rank::gc_type, "_
 void Options::init_(bool verbose, snakehead::Int level)
 {
     this->verbose = verbose;
-    this->level = snakehead::shaded(level);
+    this->level = snakehead::stored<snakehead::Int>(this, level);
 }
 
 // (the __repr__ @dataclass generates)
@@ -417,7 +417,7 @@ const snakehead::Descriptor Options::descriptor{"Options", nullptr, &Options::gc
 // (the __init__ @dataclass generates)
 void WithInitVar::init_(snakehead::Int x, snakehead::Int scale)
 {
-    this->x = snakehead::shaded(x);
+    this->x = snakehead::stored<snakehead::Int>(this, x);
     post_init_(scale);
 }
 
@@ -439,7 +439,7 @@ void WithInitVar::post_init_(snakehead::Int scale)
     static constexpr snakehead::Function fn_{"__post_init__", "features_classes_rtti.py", 92};
     SNK_FRAME(void);
     SNK_ENTER();
-    x = snakehead::shaded(x * scale);
+    x = snakehead::stored<snakehead::Int>(this, x * scale);
 }
 
 void WithInitVar::trace_fields(snakehead::Tracer& t) const

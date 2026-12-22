@@ -42,7 +42,7 @@ const snakehead::Descriptor Named::descriptor{"Named", nullptr, &Named::gc_type,
 void Shape::init_(snakehead::str name, snakehead::Int sides)
 {
     this->name = snakehead::stored<snakehead::str>(this, name);
-    this->sides = sides;
+    this->sides = snakehead::stored<snakehead::Int>(this, sides);
     post_init_();
 }
 
@@ -103,7 +103,7 @@ const snakehead::Descriptor Shape::descriptor{"Shape", &Named::descriptor, &Shap
 void Polygon::init_(snakehead::str name, snakehead::Int sides, snakehead::str color)
 {
     this->name = snakehead::stored<snakehead::str>(this, name);
-    this->sides = sides;
+    this->sides = snakehead::stored<snakehead::Int>(this, sides);
     this->color = snakehead::stored<snakehead::str>(this, color);
     post_init_();
 }
@@ -143,7 +143,7 @@ void Square::init_(snakehead::str name, snakehead::Int sides, snakehead::str col
                    double scale)
 {
     this->name = snakehead::stored<snakehead::str>(this, name);
-    this->sides = sides;
+    this->sides = snakehead::stored<snakehead::Int>(this, sides);
     this->color = snakehead::stored<snakehead::str>(this, color);
     this->size = size;
     post_init_(scale);
@@ -195,9 +195,9 @@ void Tagged::init_(snakehead::str name, snakehead::Int sides, snakehead::list<sn
                    snakehead::Int hidden)
 {
     this->name = snakehead::stored<snakehead::str>(this, name);
-    this->sides = sides;
+    this->sides = snakehead::stored<snakehead::Int>(this, sides);
     this->tags = snakehead::stored<snakehead::list<snakehead::str>>(this, tags);
-    this->hidden = hidden;
+    this->hidden = snakehead::stored<snakehead::Int>(this, hidden);
     post_init_();
 }
 
@@ -235,7 +235,7 @@ const snakehead::Descriptor Tagged::descriptor{"Tagged", &Shape::descriptor, &Ta
 void Labeled::init_(snakehead::str name, snakehead::Int sides, snakehead::str label)
 {
     this->name = snakehead::stored<snakehead::str>(this, name);
-    this->sides = sides;
+    this->sides = snakehead::stored<snakehead::Int>(this, sides);
     this->label = snakehead::stored<snakehead::str>(this, label);
     post_init_();
 }
@@ -299,7 +299,8 @@ void Custom::init_(snakehead::str name, snakehead::Int depth)
     SNK_FRAME(void);
     SNK_ENTER();
     Polygon::init_(name, 5, "blue");
-    snakehead::set_field(this, &Custom::depth, &Custom::fields_set_, 0) = snakehead::shaded(depth);
+    snakehead::set_field(this, &Custom::depth, &Custom::fields_set_,
+                         0) = snakehead::stored<snakehead::Int>(this, depth);
 }
 
 // L66: def describe(self) -> str:
@@ -328,8 +329,8 @@ const snakehead::Descriptor Custom::descriptor{"Custom", &Polygon::descriptor, &
 // (the __init__ @dataclass generates)
 void Base::init_(snakehead::Int x, snakehead::Int y)
 {
-    this->x = snakehead::shaded(x);
-    this->y = snakehead::shaded(y);
+    this->x = snakehead::stored<snakehead::Int>(this, x);
+    this->y = snakehead::stored<snakehead::Int>(this, y);
 }
 
 // (the __repr__ @dataclass generates)
@@ -367,9 +368,9 @@ const snakehead::Descriptor Base::descriptor{"Base", nullptr, &Base::gc_type, "_
 // (the __init__ @dataclass generates)
 void Derived::init_(snakehead::Int x, snakehead::Int y, snakehead::Int z)
 {
-    this->x = snakehead::shaded(x);
-    this->y = snakehead::shaded(y);
-    this->z = snakehead::shaded(z);
+    this->x = snakehead::stored<snakehead::Int>(this, x);
+    this->y = snakehead::stored<snakehead::Int>(this, y);
+    this->z = snakehead::stored<snakehead::Int>(this, z);
 }
 
 // (the __repr__ @dataclass generates)
@@ -404,7 +405,7 @@ const snakehead::Descriptor Derived::descriptor{"Derived", &Base::descriptor, &D
 // (the __init__ @dataclass generates)
 void Node::init_(snakehead::Int value, Node* parent)
 {
-    this->value = snakehead::shaded(value);
+    this->value = snakehead::stored<snakehead::Int>(this, value);
     this->parent = parent;
 }
 
@@ -442,7 +443,7 @@ const snakehead::Descriptor Node::descriptor{"Node", nullptr, &Node::gc_type, "_
 // (the __init__ @dataclass generates)
 void Leaf::init_(snakehead::Int value, Node* parent, double weight)
 {
-    this->value = snakehead::shaded(value);
+    this->value = snakehead::stored<snakehead::Int>(this, value);
     this->parent = parent;
     this->weight = weight;
 }

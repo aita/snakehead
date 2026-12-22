@@ -22,7 +22,7 @@ void C::init_(snakehead::Int v)
     static constexpr snakehead::Function fn_{"__init__", "global_aug_order.py", 6};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->v = snakehead::shaded(v);
+    this->v = snakehead::stored<snakehead::Int>(this, v);
 }
 
 void C::trace_fields(snakehead::Tracer& t) const
@@ -83,7 +83,7 @@ void snk_h_top()
     snakehead::Int bump_1 = ::snk::global_aug_order::bump();
     SNK_CHECK(19);
     ::snk::global_aug_order::gx = old_1 + bump_1;
-    ::snk::global_aug_order::gx = snakehead::shaded(::snk::global_aug_order::gx);
+    ::snk::global_aug_order::gx = snakehead::stored_global<snakehead::Int>(::snk::global_aug_order::gx);
     snakehead::print(::snk::global_aug_order::gx);
     // L22: gv: C = C(10)
     C* c_1 = snakehead::init(snakehead::make<C>(), 10);

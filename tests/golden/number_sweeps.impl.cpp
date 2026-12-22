@@ -122,8 +122,9 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "number_sweeps.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::snk::number_sweeps::TOP = std::int64_t{9223372036854775807};
-    ::snk::number_sweeps::BOTTOM = -::snk::number_sweeps::TOP - 1;
+    ::snk::number_sweeps::TOP = snakehead::stored_global<snakehead::Int>(std::int64_t{9223372036854775807});
+    ::snk::number_sweeps::BOTTOM = snakehead::stored_global<snakehead::Int>(snakehead::own::sub<1>(-::snk::number_sweeps::TOP,
+                                                                                                   snakehead::Int(1)));
     ::snk::number_sweeps::INTS = snakehead::stored_global<snakehead::list<snakehead::Int>>(snakehead::list<snakehead::Int>{0,
                                                                                                                            1,
                                                                                                                            -1,

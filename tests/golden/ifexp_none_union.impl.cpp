@@ -43,8 +43,9 @@ void snk_h_top()
     ::snk::ifexp_none_union::x = snakehead::stored_global<std::variant<snakehead::str, std::monostate>>(::snk::ifexp_none_union::c ? std::variant<snakehead::str,
                                                                                                         std::monostate>{std::in_place_index<0>, "b"} : std::variant<snakehead::str,
                                                                                                         std::monostate>{std::in_place_index<1>});
-    ::snk::ifexp_none_union::y = ::snk::ifexp_none_union::c ? std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>} : std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
-                                                                                                                                                                                  3};
+    ::snk::ifexp_none_union::y = snakehead::stored_global<std::variant<snakehead::Int, std::monostate>>(::snk::ifexp_none_union::c ? std::variant<snakehead::Int,
+                                                                                                        std::monostate>{std::in_place_index<1>} : std::variant<snakehead::Int,
+                                                                                                        std::monostate>{std::in_place_index<0>, 3});
     snakehead::print(union_text_(::snk::ifexp_none_union::x),
                      union_text_(::snk::ifexp_none_union::y));
     // L18: print(f(True), f(False))

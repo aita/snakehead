@@ -130,7 +130,7 @@ void Chain::init_(snakehead::Int n)
     static constexpr snakehead::Function fn_{"__init__", "cycles.py", 54};
     SNK_FRAME(void);
     SNK_ENTER_POLL();
-    this->n = snakehead::shaded(n);
+    this->n = snakehead::stored<snakehead::Int>(this, n);
     next = nullptr;
     if (n > 0) {
         // L58: self.next = Chain(n - 1)

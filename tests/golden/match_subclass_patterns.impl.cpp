@@ -42,7 +42,7 @@ void B::init_(snakehead::Int k)
     static constexpr snakehead::Function fn_{"__init__", "match_subclass_patterns.py", 13};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->k = snakehead::shaded(k);
+    this->k = snakehead::stored<snakehead::Int>(this, k);
 }
 
 // L16: def name(self) -> str:
@@ -70,7 +70,7 @@ const snakehead::Descriptor B::descriptor{"B", &A::descriptor, &B::gc_type, "__m
 // (the __init__ @dataclass generates)
 void P::init_(snakehead::Int x)
 {
-    this->x = snakehead::shaded(x);
+    this->x = snakehead::stored<snakehead::Int>(this, x);
 }
 
 void P::trace_fields(snakehead::Tracer& t) const
@@ -88,8 +88,8 @@ const snakehead::Descriptor P::descriptor{"P", nullptr, &P::gc_type, "__main__",
 // (the __init__ @dataclass generates)
 void Q::init_(snakehead::Int x, snakehead::Int y)
 {
-    this->x = snakehead::shaded(x);
-    this->y = snakehead::shaded(y);
+    this->x = snakehead::stored<snakehead::Int>(this, x);
+    this->y = snakehead::stored<snakehead::Int>(this, y);
 }
 
 void Q::trace_fields(snakehead::Tracer& t) const
@@ -108,7 +108,7 @@ const snakehead::Descriptor Q::descriptor{"Q", &P::descriptor, &Q::gc_type, "__m
 // (the __init__ @dataclass generates)
 void K::init_(snakehead::Int p, snakehead::str q)
 {
-    this->p = p;
+    this->p = snakehead::stored<snakehead::Int>(this, p);
     this->q = snakehead::stored<snakehead::str>(this, q);
 }
 

@@ -37,7 +37,7 @@ void Oops::init_(snakehead::Int code)
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::set_exception_args(this);
-    this->code = snakehead::shaded(code);
+    this->code = snakehead::stored<snakehead::Int>(this, code);
 }
 
 void Oops::trace_fields(snakehead::Tracer& t) const
@@ -146,7 +146,7 @@ void Lost::init_(snakehead::Int code)
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::set_exception_args(this);
-    this->code = snakehead::shaded(code);
+    this->code = snakehead::stored<snakehead::Int>(this, code);
 }
 
 void Lost::trace_fields(snakehead::Tracer& t) const
@@ -2476,7 +2476,7 @@ bool scorer::snk_h_step(snakehead::Awaitable*& out)
         }
         awaited_4 = awaiting_2->result();
         current_1 += awaited_4;
-        sc->points = snakehead::shaded(current_1);
+        sc->points = snakehead::stored<snakehead::Int>(sc, current_1);
         // L211: print("scorer points", sc.points, sc.log, frame())
         snk_u = sc->points;
         snk_u_1 = sc->log;

@@ -25,7 +25,7 @@ void Counter::init_(snakehead::Int n)
     SNK_FRAME(void);
     SNK_ENTER();
     i = 0;
-    this->n = snakehead::shaded(n);
+    this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
 // L13: def step(self) -> int:

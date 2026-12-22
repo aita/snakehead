@@ -57,7 +57,7 @@ void Dog::init_(snakehead::str name, snakehead::Int tricks)
     SNK_ENTER();
     Animal::init_(name);
     SNK_CHECK(17);
-    this->tricks = snakehead::shaded(tricks);
+    this->tricks = snakehead::stored<snakehead::Int>(this, tricks);
 }
 
 // L20: def sound(self) -> str:
@@ -149,7 +149,7 @@ const snakehead::Descriptor Tag::descriptor{"creatures.Tag", nullptr, &Tag::gc_t
 void Badge::init_(snakehead::str label, snakehead::Int level)
 {
     this->label = snakehead::stored<snakehead::str>(this, label);
-    this->level = level;
+    this->level = snakehead::stored<snakehead::Int>(this, level);
 }
 
 // (the __repr__ @dataclass generates)

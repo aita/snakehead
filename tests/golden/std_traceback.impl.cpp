@@ -30,7 +30,7 @@ void Tagged::init_(snakehead::Int n)
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::set_exception_args(this, snakehead::box(n));
-    this->n = snakehead::shaded(n);
+    this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
 // L15: def __str__(self) -> str:

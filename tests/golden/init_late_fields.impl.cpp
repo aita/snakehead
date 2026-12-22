@@ -107,7 +107,8 @@ void Child::grow(snakehead::Int k)
     static constexpr snakehead::Function fn_{"grow", "init_late_fields.py", 41};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::set_field(this, &Child::late, &Child::fields_set_, 0) = snakehead::shaded(k);
+    snakehead::set_field(this, &Child::late, &Child::fields_set_,
+                         0) = snakehead::stored<snakehead::Int>(this, k);
     snakehead::set_field(this, &Child::items, &Child::fields_set_,
                          1) = snakehead::stored<snakehead::list<snakehead::Int>>(this, snakehead::list<snakehead::Int>{k});
 }
@@ -277,8 +278,11 @@ void main()
     if (snakehead::is<Child>(q)) {
         snakehead::set_field(static_cast<Child*>(q), &Child::items, &Child::fields_set_,
                              1) = snakehead::stored<snakehead::list<snakehead::Int>>(static_cast<Child*>(q), snakehead::list<snakehead::Int>{4, 2});
-        snakehead::print(snakehead::get_field(static_cast<Child*>(q), &Child::items,
-                                              &Child::fields_set_, 1, "items"));
+        // L91: print(q.items)
+        Child* value_5 = static_cast<Child*>(q);
+        SNK_REQUIRE(snakehead::field_set_ok(value_5, &Child::fields_set_, 1, "items"), 91);
+        snakehead::print(snakehead::get_field(value_5, &Child::items, &Child::fields_set_, 1,
+                                              "items"));
     }
     Shortened* o = snakehead::init(snakehead::make<Shortened>(), seen, false);
     SNK_CHECK(92);

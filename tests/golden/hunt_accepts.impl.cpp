@@ -248,7 +248,7 @@ void snk_h_top()
     SNK_ENTER();
     ::snk::hunt_accepts::late = snakehead::stored_global<snakehead::list<snakehead::fn<snakehead::Int()>>>(snakehead::list<snakehead::fn<snakehead::Int()>>());
     for (std::int64_t n_value = 0; n_value < 3; n_value++) {
-        ::snk::hunt_accepts::n = snakehead::shaded(n_value);
+        ::snk::hunt_accepts::n = snakehead::stored_global<snakehead::Int>(n_value);
         ::snk::hunt_accepts::snk_h_set_n = true;
         ::snk::hunt_accepts::late.append(lambda_closure_0{});
     }

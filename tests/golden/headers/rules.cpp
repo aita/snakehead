@@ -32,7 +32,7 @@ void snk_h_top()
     // L5: DONE = registry.log("rules")
     snakehead::Int log_1 = ::snk::registry::log("rules");
     SNK_CHECK(5);
-    ::snk::rules::DONE = snakehead::shaded(log_1);
+    ::snk::rules::DONE = snakehead::stored_global<snakehead::Int>(log_1);
     SNK_CHECK(5);
 }
 

@@ -266,6 +266,13 @@ let unchecked_at (cl : C.expr) (ci : C.expr) k = C.Call (C.Dot (cl, "unchecked")
 let stored (ty : ty) (holder : C.expr) (cv : C.expr) = C.Call (C.Id ("snakehead::stored<" ^ cty ty ^ ">"), [ holder; cv ])
 let stored_global (ty : ty) (cv : C.expr) = C.Call (C.Id ("snakehead::stored_global<" ^ cty ty ^ ">"), [ cv ])
 
+(* A store of [cv] into the heap or a root: through the barrier and T7's store entry where its
+   type holds references and it is not a literal (Cnames.shaded_store says which), otherwise as
+   it is. *)
+let barrier_needed ty (cv : C.expr) = shaded_store ty cv != cv
+let store_into ty holder cv = if barrier_needed ty cv then stored ty holder cv else cv
+let store_global_into ty cv = if barrier_needed ty cv then stored_global ty cv else cv
+
 (* Whether `t op= v` on a target of type ty makes a new object (an immutable type holding
    references), which goes through T7's store entry; a mutable one (a list, a bytearray, a class
    with __iadd__) changes in place, its own stores publishing what it takes in *)

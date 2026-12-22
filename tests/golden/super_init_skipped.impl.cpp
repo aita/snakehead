@@ -26,7 +26,8 @@ void Base::init_(snakehead::Int n)
     static constexpr snakehead::Function fn_{"__init__", "super_init_skipped.py", 9};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::set_field(this, &Base::n, &Base::fields_set_, 0) = n;
+    snakehead::set_field(this, &Base::n, &Base::fields_set_,
+                         0) = snakehead::stored<snakehead::Int>(this, n);
     snakehead::set_field(this, &Base::label, &Base::fields_set_,
                          1) = snakehead::stored<snakehead::str>(this, "");
     // L12: self.label = self.describe()
@@ -106,7 +107,7 @@ void Retry::init_(snakehead::Int tries)
     static constexpr snakehead::Function fn_{"__init__", "super_init_skipped.py", 29};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->tries = snakehead::shaded(tries);
+    this->tries = snakehead::stored<snakehead::Int>(this, tries);
     // L31: for i in range(tries):
     //          super().__init__(i * 10)
     snakehead::Int i_from_1 = snakehead::Int(0);

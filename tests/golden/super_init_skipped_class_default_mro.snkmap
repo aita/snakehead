@@ -34,89 +34,89 @@ file super_init_skipped_class_default_mro.cppm super_init_skipped_class_default_
 f 1109 1117 183 y_of
 file super_init_skipped_class_default_mro.impl.cpp super_init_skipped_class_default_mro.py
 0 223 main()
-g 87
-111 39 def __init__(self) -> None:
-117 40 self.s = 1
-f 112 118 39 __init__
-190 54 def __init__(self) -> None:
-196 55 self.s = 1
-f 191 197 54 __init__
-241 64 def __init__(self) -> None:
-247 65 self.s = 1
-f 242 248 64 __init__
-294 74 def __init__(self) -> None:
-300 75 self.s = 1
-f 295 301 74 __init__
-352 84 def __init__(self) -> None:
-358 85 self.s = 1
-f 353 359 84 __init__
-g 398
-g 440
-465 99 def __init__(self) -> None:
-471 100 self.s = 1
-f 466 472 99 __init__
-494 104 def __init__(self) -> None:
-500 105 self.s = 1
-f 495 501 104 __init__
-570 118 def __init__(self) -> None:
-576 119 self.s = 1
-f 571 577 118 __init__
-598 123 def __init__(self) -> None:
-604 124 self.s = 1
-f 599 605 123 __init__
-651 134 def __init__(self) -> None:
-657 135 self.s = 1
-f 652 658 134 __init__
-711 144 def __init__(self) -> None:
-717 145 self.s = 1
-f 712 718 144 __init__
-808 159 def __init__(self) -> None:
-814 160 self.s = 1
-f 809 815 159 __init__
-837 164 def __init__(self) -> None:
-843 165 self.s = 1
-f 838 844 164 __init__
-868 168 def names_b(o: B) -> list[str]:
-874 169 out: list[str] = []
-877 170 for k, v in vars(o).items():
-881 171 out.append(k)
-883 172 return out
-f 869 884 168 names_b
-887 175 def shape(o: B) -> str:
-893 177 case B(y=yy):
-895 178 return "y=" + yy
-897 180 return "no y"
-f 888 899 175 shape
-902 187 def show(name: str, o: B) -> None:
-908 188 y = o.y if hasattr(o, "y") else "-"
-910 189 by_name = getattr(o, ["y"][0], "?")
-915 190 print(name, hasattr(o, "y"), hasattr(o, ["y"][0]), y, getattr(o, "y", "?"), shape(o), names_b(o))
-926 191 print("  by name", by_name if isinstance(by_name, str) else "", "protocol", y_of(o) if hasattr(o, "y") else "-")
-f 903 943 187 show
-946 194 def main() -> None:
-957 195 show("override", SkipOverride())
-961 196 t: OverrideT = SkipOverride()
-963 197 print("override as T", t.y)
-964 198 a: NoDefault = SkipAdd()
-966 199 print("add", hasattr(a, "x"), a.x if hasattr(a, "x") else -1)
-969 200 show("redeclare", SkipRedeclare())
-974 201 show("factory", SkipFactory())
-979 202 show("init=False", SkipInitFalse())
-984 203 show("level2", SkipLevel2())
-989 204 show("level3", SkipLevel3())
-994 205 show("plain", SkipPlain())
-999 206 show("over plain", SkipOverPlain())
-1003 207 sb: B = SkipSlotsOverB()
-1006 208 print("slots over B", hasattr(sb, "y"), hasattr(sb, ["y"][0]), getattr(sb, "y", "?"), shape(sb))
-1014 209 s: Slots = SkipSlots()
-1017 210 print("slots", hasattr(s, "y"), hasattr(s, ["y"][0]))
-1021 211 o: Slots = SkipOverSlots()
-1023 212 print("over slots", hasattr(o, "y"), hasattr(o, "z"), o.z if hasattr(o, "z") else -1)
-1026 213 g: Slots = SkipOverSlotsAgain()
-1028 214 print("over slots again", hasattr(g, "y"), g.y if hasattr(g, "y") else "-")
-1030 215 r = SkipOverride()
-1032 216 r.x = 1
-1034 217 print(repr(r), names_b(r))
-1038 218 r.y += "!"
-1041 219 print(repr(r), names_b(r))
-f 947 1045 194 main
+g 89
+113 39 def __init__(self) -> None:
+119 40 self.s = 1
+f 114 120 39 __init__
+194 54 def __init__(self) -> None:
+200 55 self.s = 1
+f 195 201 54 __init__
+246 64 def __init__(self) -> None:
+252 65 self.s = 1
+f 247 253 64 __init__
+300 74 def __init__(self) -> None:
+306 75 self.s = 1
+f 301 307 74 __init__
+359 84 def __init__(self) -> None:
+365 85 self.s = 1
+f 360 366 84 __init__
+g 407
+g 451
+476 99 def __init__(self) -> None:
+482 100 self.s = 1
+f 477 483 99 __init__
+505 104 def __init__(self) -> None:
+511 105 self.s = 1
+f 506 512 104 __init__
+582 118 def __init__(self) -> None:
+588 119 self.s = 1
+f 583 589 118 __init__
+610 123 def __init__(self) -> None:
+616 124 self.s = 1
+f 611 617 123 __init__
+664 134 def __init__(self) -> None:
+670 135 self.s = 1
+f 665 671 134 __init__
+726 144 def __init__(self) -> None:
+732 145 self.s = 1
+f 727 733 144 __init__
+826 159 def __init__(self) -> None:
+832 160 self.s = 1
+f 827 833 159 __init__
+855 164 def __init__(self) -> None:
+861 165 self.s = 1
+f 856 862 164 __init__
+886 168 def names_b(o: B) -> list[str]:
+892 169 out: list[str] = []
+895 170 for k, v in vars(o).items():
+899 171 out.append(k)
+901 172 return out
+f 887 902 168 names_b
+905 175 def shape(o: B) -> str:
+911 177 case B(y=yy):
+915 178 return "y=" + yy
+917 180 return "no y"
+f 906 919 175 shape
+922 187 def show(name: str, o: B) -> None:
+929 188 y = o.y if hasattr(o, "y") else "-"
+937 189 by_name = getattr(o, ["y"][0], "?")
+942 190 print(name, hasattr(o, "y"), hasattr(o, ["y"][0]), y, getattr(o, "y", "?"), shape(o), names_b(o))
+958 191 print("  by name", by_name if isinstance(by_name, str) else "", "protocol", y_of(o) if hasattr(o, "y") else "-")
+f 923 975 187 show
+978 194 def main() -> None:
+989 195 show("override", SkipOverride())
+993 196 t: OverrideT = SkipOverride()
+996 197 print("override as T", t.y)
+998 198 a: NoDefault = SkipAdd()
+1001 199 print("add", hasattr(a, "x"), a.x if hasattr(a, "x") else -1)
+1011 200 show("redeclare", SkipRedeclare())
+1016 201 show("factory", SkipFactory())
+1021 202 show("init=False", SkipInitFalse())
+1026 203 show("level2", SkipLevel2())
+1031 204 show("level3", SkipLevel3())
+1036 205 show("plain", SkipPlain())
+1041 206 show("over plain", SkipOverPlain())
+1045 207 sb: B = SkipSlotsOverB()
+1048 208 print("slots over B", hasattr(sb, "y"), hasattr(sb, ["y"][0]), getattr(sb, "y", "?"), shape(sb))
+1061 209 s: Slots = SkipSlots()
+1064 210 print("slots", hasattr(s, "y"), hasattr(s, ["y"][0]))
+1068 211 o: Slots = SkipOverSlots()
+1071 212 print("over slots", hasattr(o, "y"), hasattr(o, "z"), o.z if hasattr(o, "z") else -1)
+1094 213 g: Slots = SkipOverSlotsAgain()
+1097 214 print("over slots again", hasattr(g, "y"), g.y if hasattr(g, "y") else "-")
+1106 215 r = SkipOverride()
+1108 216 r.x = 1
+1110 217 print(repr(r), names_b(r))
+1115 218 r.y += "!"
+1119 219 print(repr(r), names_b(r))
+f 979 1123 194 main

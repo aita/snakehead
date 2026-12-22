@@ -52,7 +52,7 @@ template <class T> void Pair<T>::init_(T a, snakehead::Int n)
     SNK_FRAME(void);
     SNK_ENTER();
     this->a = snakehead::stored<T>(this, a);
-    this->n = n;
+    this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
 // L20: def first(self, limit: int) -> T:

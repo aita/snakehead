@@ -252,7 +252,7 @@ snakehead::dict<snakehead::Int, snakehead::Int> keyed(snakehead::Int a, snakehea
     SNK_ENTER();
     snakehead::dict<snakehead::Int, snakehead::Int> d;
     d.set(a * b, 1);
-    d[a * b] += 1;
+    d.update(a * b, snakehead::aug_add{}, 1);
     return d;
 }
 
@@ -762,10 +762,10 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "int_eager.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::snk::int_eager::BIG = snakehead::shaded(([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type,
-                                                                                                                 3,
-                                                                                                                 3,
-                                                                                                                 {0u, 0u, 1048576u}}; return snakehead::bigint::constant_int(k); }()));
+    ::snk::int_eager::BIG = snakehead::stored_global<snakehead::Int>(([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type,
+                                                                                                                                        3,
+                                                                                                                                        3,
+                                                                                                                                        {0u, 0u, 1048576u}}; return snakehead::bigint::constant_int(k); }()));
     ::snk::int_eager::main();
     SNK_CHECK(266);
 }

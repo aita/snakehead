@@ -104,7 +104,7 @@ const snakehead::Descriptor Point::descriptor{"Point", nullptr, nullptr, "__main
 void Person::init_(snakehead::str name, snakehead::Int age, snakehead::list<snakehead::str> tags)
 {
     this->name = snakehead::stored<snakehead::str>(this, name);
-    this->age = age;
+    this->age = snakehead::stored<snakehead::Int>(this, age);
     this->tags = snakehead::stored<snakehead::list<snakehead::str>>(this, tags);
 }
 
@@ -140,7 +140,7 @@ const snakehead::Descriptor Person::descriptor{"Person", nullptr, &Person::gc_ty
 void Grade::init_(snakehead::str subject, snakehead::Int score)
 {
     this->subject = snakehead::stored<snakehead::str>(this, subject);
-    this->score = score;
+    this->score = snakehead::stored<snakehead::Int>(this, score);
 }
 
 // (the __repr__ @dataclass generates)

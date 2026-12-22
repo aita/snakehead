@@ -29,7 +29,7 @@ void Cat::init_(snakehead::str name, snakehead::Int lives)
     SNK_ENTER();
     ::snk::creatures::Animal::init_(name);
     SNK_CHECK(15);
-    this->lives = snakehead::shaded(lives);
+    this->lives = snakehead::stored<snakehead::Int>(this, lives);
 }
 
 // L18: def sound(self) -> str:
@@ -86,7 +86,7 @@ const snakehead::Descriptor Lion::descriptor{"Lion", &Cat::descriptor, &Lion::gc
 void Medal::init_(snakehead::str label, snakehead::Int level, snakehead::str metal)
 {
     this->label = snakehead::stored<snakehead::str>(this, label);
-    this->level = level;
+    this->level = snakehead::stored<snakehead::Int>(this, level);
     this->metal = snakehead::stored<snakehead::str>(this, metal);
 }
 
@@ -170,7 +170,8 @@ void attributes(::snk::creatures::Animal* a)
     snakehead::print("tricks:", value_1, snakehead::is<Lion>(a),
                      snakehead::is<::snk::creatures::Puppy>(a));
     if (snakehead::is<Cat>(a)) {
-        static_cast<Cat*>(a)->lives = snakehead::shaded(static_cast<Cat*>(a)->lives - 1);
+        static_cast<Cat*>(a)->lives = snakehead::stored<snakehead::Int>(static_cast<Cat*>(a),
+                                                                        static_cast<Cat*>(a)->lives - 1);
         snakehead::print("now", static_cast<Cat*>(a)->lives);
     }
     a->name = snakehead::stored<snakehead::str>(a, a->name.upper());

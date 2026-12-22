@@ -80,7 +80,9 @@ void Counter::init_()
     static constexpr snakehead::Function fn_{"__init__", "union_operations.py", 26};
     SNK_FRAME(void);
     SNK_ENTER();
-    count = std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>};
+    count = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(this,
+                                                                            std::variant<snakehead::Int,
+                                                                            std::monostate>{std::in_place_index<1>});
     label = snakehead::stored<std::variant<snakehead::Int, snakehead::str>>(this,
                                                                             std::variant<snakehead::Int,
                                                                             snakehead::str>{std::in_place_index<0>, 0});
@@ -94,19 +96,22 @@ void Counter::bump()
     SNK_FRAME(void);
     SNK_ENTER();
     if (count.index() == 1) {
-        count = snakehead::shaded(std::variant<snakehead::Int,
-                                  std::monostate>{std::in_place_index<0>, 0});
+        count = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(this,
+                                                                                std::variant<snakehead::Int,
+                                                                                std::monostate>{std::in_place_index<0>, 0});
     }
     // L34: self.count += 1
     SNK_REQUIRE(snakehead::holds_member<0>(count, "field 'count' of 'Counter'", "int", "int|NoneType"),
                 34);
-    count = snakehead::shaded(std::variant<snakehead::Int,
-                              std::monostate>{std::in_place_index<0>, *std::get_if<0>(&count) + 1});
+    count = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(this,
+                                                                            std::variant<snakehead::Int,
+                                                                            std::monostate>{std::in_place_index<0>, *std::get_if<0>(&count) + 1});
     // L35: self.count *= 2
     SNK_REQUIRE(snakehead::holds_member<0>(count, "field 'count' of 'Counter'", "int", "int|NoneType"),
                 35);
-    count = snakehead::shaded(std::variant<snakehead::Int,
-                              std::monostate>{std::in_place_index<0>, *std::get_if<0>(&count) * 2});
+    count = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(this,
+                                                                            std::variant<snakehead::Int,
+                                                                            std::monostate>{std::in_place_index<0>, *std::get_if<0>(&count) * 2});
 }
 
 // L37: def relabel(self) -> None:
@@ -116,13 +121,19 @@ void Counter::relabel()
     SNK_FRAME(void);
     SNK_ENTER();
     if (label.index() == 1) {
+        // L39: self.label += "!"
+        SNK_REQUIRE(snakehead::holds_member<1>(label, "field 'label' of 'Counter'", "str", "int|str"),
+                    39);
         label = snakehead::stored<std::variant<snakehead::Int, snakehead::str>>(this,
                                                                                 std::variant<snakehead::Int,
-                                                                                snakehead::str>{std::in_place_index<1>, snakehead::narrowed_member<1>(label, "field 'label' of 'Counter'", "str", "int|str") + "!"});
+                                                                                snakehead::str>{std::in_place_index<1>, *std::get_if<1>(&label) + "!"});
     } else {
+        // L41: self.label += 10
+        SNK_REQUIRE(snakehead::holds_member<0>(label, "field 'label' of 'Counter'", "int", "int|str"),
+                    41);
         label = snakehead::stored<std::variant<snakehead::Int, snakehead::str>>(this,
                                                                                 std::variant<snakehead::Int,
-                                                                                snakehead::str>{std::in_place_index<0>, snakehead::narrowed_member<0>(label, "field 'label' of 'Counter'", "int", "int|str") + 10});
+                                                                                snakehead::str>{std::in_place_index<0>, *std::get_if<0>(&label) + 10});
     }
 }
 

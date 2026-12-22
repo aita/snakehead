@@ -96,7 +96,7 @@ void Point::init_(snakehead::Int v)
     static constexpr snakehead::Function fn_{"__init__", "initorder.py", 40};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->v = snakehead::shaded(v);
+    this->v = snakehead::stored<snakehead::Int>(this, v);
 }
 
 // L43: def __eq__(self, other: object) -> bool:
@@ -254,10 +254,10 @@ void snk_h_top()
                                                                                                                         2,
                                                                                                                         3});
     ::snk::initorder::BASE = 3;
-    ::snk::initorder::NEXT = ::snk::initorder::BASE + 1;
+    ::snk::initorder::NEXT = snakehead::stored_global<snakehead::Int>(::snk::initorder::BASE + 1);
     ::snk::initorder::PICK = snakehead::stored_global<snakehead::fn<snakehead::Int(snakehead::Int)>>(lambda_closure_0{});
-    ::snk::initorder::DOUBLE = ::snk::sizes::SIZE * 2;
-    ::snk::initorder::TRIPLE = ::snk::sizes::SIZE * 3;
+    ::snk::initorder::DOUBLE = snakehead::stored_global<snakehead::Int>(::snk::sizes::SIZE * 2);
+    ::snk::initorder::TRIPLE = snakehead::stored_global<snakehead::Int>(::snk::sizes::SIZE * 3);
     ::snk::initorder::NOTHING = snakehead::stored_global<std::variant<snakehead::list<snakehead::Int>, std::monostate>>(std::variant<snakehead::list<snakehead::Int>,
                                                                                                                         std::monostate>{std::in_place_index<1>});
     // L25: KINDS: frozenset[str] = frozenset(["a", "b"])
@@ -294,22 +294,22 @@ void snk_h_top()
     // L62: FROM_HANDLER: int = HANDLERS["a"]()
     snakehead::Int result_1 = ::snk::initorder::HANDLERS["a"]();
     SNK_CHECK(62);
-    ::snk::initorder::FROM_HANDLER = snakehead::shaded(result_1);
+    ::snk::initorder::FROM_HANDLER = snakehead::stored_global<snakehead::Int>(result_1);
     // L63: FROM_CALLBACK: int = CALLBACKS[0]()
     snakehead::Int result_2 = ::snk::initorder::CALLBACKS[0]();
     SNK_CHECK(63);
-    ::snk::initorder::FROM_CALLBACK = snakehead::shaded(result_2);
+    ::snk::initorder::FROM_CALLBACK = snakehead::stored_global<snakehead::Int>(result_2);
     // L71: NO_LATER = no_later()
     snakehead::Int no_later_1 = ::snk::initorder::no_later();
     SNK_CHECK(71);
-    ::snk::initorder::NO_LATER = snakehead::shaded(no_later_1);
+    ::snk::initorder::NO_LATER = snakehead::stored_global<snakehead::Int>(no_later_1);
     SNK_CHECK(71);
     ::snk::initorder::main();
     SNK_CHECK(102);
     // L104: AFTER = log("after the main guard")
     snakehead::Int log_1 = ::snk::initorder::log("after the main guard");
     SNK_CHECK(104);
-    ::snk::initorder::AFTER = snakehead::shaded(log_1);
+    ::snk::initorder::AFTER = snakehead::stored_global<snakehead::Int>(log_1);
     SNK_CHECK(104);
 }
 

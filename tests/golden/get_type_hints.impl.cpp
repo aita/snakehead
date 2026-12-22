@@ -22,8 +22,8 @@ namespace snk::get_type_hints {
 // (the __init__ @dataclass generates)
 void Shape::init_(snakehead::str name, snakehead::Int sides)
 {
-    this->name = snakehead::shaded(name);
-    this->sides = snakehead::shaded(sides);
+    this->name = snakehead::stored<snakehead::str>(this, name);
+    this->sides = snakehead::stored<snakehead::Int>(this, sides);
 }
 
 void Shape::trace_fields(snakehead::Tracer& t) const
@@ -53,20 +53,20 @@ void Point::init_(double x, double y, std::variant<snakehead::str, std::monostat
 {
     this->x = x;
     this->y = y;
-    this->label = snakehead::shaded(label);
-    this->tags = snakehead::shaded(tags);
-    this->counts = snakehead::shaded(counts);
+    this->label = snakehead::stored<std::variant<snakehead::str, std::monostate>>(this, label);
+    this->tags = snakehead::stored<snakehead::list<snakehead::str>>(this, tags);
+    this->counts = snakehead::stored<snakehead::dict<snakehead::str, snakehead::Int>>(this, counts);
     this->color = color;
     this->owner = owner;
     this->kind = kind;
-    this->mode = snakehead::shaded(mode);
-    this->pair = snakehead::shaded(pair);
+    this->mode = snakehead::stored<snakehead::str>(this, mode);
+    this->pair = snakehead::stored<std::pair<snakehead::Int, snakehead::str>>(this, pair);
     this->small = small;
-    this->note = snakehead::shaded(note);
-    this->opt = snakehead::shaded(opt);
-    this->either = snakehead::shaded(either);
-    this->seq = snakehead::shaded(seq);
-    this->anything = snakehead::shaded(anything);
+    this->note = snakehead::stored<snakehead::Int>(this, note);
+    this->opt = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(this, opt);
+    this->either = snakehead::stored<std::variant<snakehead::Int, snakehead::str>>(this, either);
+    this->seq = snakehead::stored<snakehead::list<Point*>>(this, seq);
+    this->anything = snakehead::stored<snakehead::Any>(this, anything);
     this->flag = flag;
 }
 
@@ -103,8 +103,8 @@ const snakehead::Descriptor Point::descriptor{"Point", nullptr, &Point::gc_type,
 // (the __init__ @dataclass generates)
 void Base::init_(snakehead::Int a, snakehead::str b)
 {
-    this->a = snakehead::shaded(a);
-    this->b = snakehead::shaded(b);
+    this->a = snakehead::stored<snakehead::Int>(this, a);
+    this->b = snakehead::stored<snakehead::str>(this, b);
 }
 
 void Base::trace_fields(snakehead::Tracer& t) const
@@ -125,8 +125,8 @@ const snakehead::Descriptor Base::descriptor{"Base", nullptr, &Base::gc_type, "_
 // (the __init__ @dataclass generates)
 void Derived::init_(snakehead::Int a, snakehead::str b, double c)
 {
-    this->a = snakehead::shaded(a);
-    this->b = snakehead::shaded(b);
+    this->a = snakehead::stored<snakehead::Int>(this, a);
+    this->b = snakehead::stored<snakehead::str>(this, b);
     this->c = c;
 }
 

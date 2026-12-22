@@ -89,18 +89,18 @@ f 243 387 110 chains
 390 124 def flags() -> None:
 395 125 v = Color.BLUE | Color.RED
 397 126 print(len(v), len(Color(0)), len(Color.PURPLE), len(Color.GREEN))
-404 127 for c in v:
-406 128 print(c)
-409 129 print([c for c in Color.PURPLE | Color.GREEN])
-416 130 p = Perm.R | Perm.X | 8
-423 131 print(len(p), [m for m in p])
-f 391 430 124 flags
-433 134 def main() -> None:
-438 135 equality()
-440 136 keys()
-442 137 fixed()
-444 138 no_key()
-446 139 empty()
-448 140 chains()
-450 141 flags()
-f 434 452 134 main
+405 127 for c in v:
+407 128 print(c)
+410 129 print([c for c in Color.PURPLE | Color.GREEN])
+417 130 p = Perm.R | Perm.X | 8
+425 131 print(len(p), [m for m in p])
+f 391 432 124 flags
+435 134 def main() -> None:
+440 135 equality()
+442 136 keys()
+444 137 fixed()
+446 138 no_key()
+448 139 empty()
+450 140 chains()
+452 141 flags()
+f 436 454 134 main

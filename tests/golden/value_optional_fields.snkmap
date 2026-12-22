@@ -32,5 +32,5 @@ f 118 129 29 describe
 162 44 s = Slot()
 165 45 print(s, s.reg is None)
 168 46 s.reg = Reg(7)
-169 47 print(s)
-f 133 170 35 main
+170 47 print(s)
+f 133 171 35 main

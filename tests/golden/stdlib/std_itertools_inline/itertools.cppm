@@ -561,11 +561,12 @@ template <class T> bool _permutations<T>::snk_h_step(snakehead::tuple_of<T>& out
                 cycles.set(i, cycles[i] - 1);
                 if (cycles[i] == 0) {
                     moved = indices[i];
-                    for (k = i; k < n - 1; k++) {
-                        indices.set(k, indices[snakehead::Int(k) + 1]);
+                    for (k_i_1 = i; k_i_1 < n - 1; k_i_1++) {
+                        k = k_i_1;
+                        indices.set(k, indices[k.value() + 1]);
                     }
                     indices.set(n - 1, moved);
-                    cycles.set(i, n - i);
+                    cycles.set(i, snakehead::Int(n) - i);
                 } else {
                     j = cycles[i];
                     swapped = indices[i];
@@ -811,8 +812,15 @@ template <class T> bool _combinations<T>::snk_h_step(snakehead::tuple_of<T>& out
                 return false;
             }
             indices.set(found, indices[found] + 1);
-            for (j = (found + 1).value(); j < r; j++) {
-                indices.set(j, indices[snakehead::Int(j) - 1] + 1);
+            j_from_1 = found + 1;
+            j_to_1 = r;
+            j_a_1 = 0;
+            j_b_1 = 0;
+            j_base_1 = 0;
+            snakehead::range_bounds(j_from_1, j_to_1, 1, j_a_1, j_b_1, &j_base_1);
+            for (j_i_1 = j_a_1; j_i_1 < j_b_1; j_i_1++) {
+                j = j_base_1 + snakehead::Int(j_i_1);
+                indices.set(j, indices[j.value() - 1] + 1);
             }
             // L542: yield _as_tuple(*[pool[i] for i in indices])
             snk_h_comp_542_25 = snakehead::list<T>();

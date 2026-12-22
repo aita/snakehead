@@ -198,28 +198,28 @@ f 691 718 146 uncaught_message
 720 165 def peek() -> int:
 727 166 if node is not None:
 731 167 return node.value
-736 168 return -1
-f 721 737 165 peek
-746 164 def narrowed() -> str:
-753 165 def peek() -> int:
-754 170 out = ""
-755 171 try:
-759 172 out = str(peek())
-l 756 762
-764 174 out = type(e).__name__
-l 763 765
-766 171 try:
-768 175 node: Node | None = Node(8)
-774 176 return out + " " + str(peek())
-f 747 777 164 narrowed
-780 117 saved: list[Callable[[], int]] = []
-787 179 print(narrowed())
-791 180 print(two_closures())
-795 181 print(called_in_loop())
-799 182 print(via_global())
-803 183 print(via_attribute())
-807 184 print(uncaught_message())
-811 185 print(annotated(), mutual(10), mutual(7), nested_levels(), rebound())
-823 186 print(outer(), outer2(), outer4(), outer5())
-f 781 832 1 <module>
-835 117 saved: list[Callable[[], int]] = []
+737 168 return -1
+f 721 738 165 peek
+747 164 def narrowed() -> str:
+754 165 def peek() -> int:
+755 170 out = ""
+756 171 try:
+760 172 out = str(peek())
+l 757 763
+765 174 out = type(e).__name__
+l 764 766
+767 171 try:
+769 175 node: Node | None = Node(8)
+775 176 return out + " " + str(peek())
+f 748 778 164 narrowed
+781 117 saved: list[Callable[[], int]] = []
+788 179 print(narrowed())
+792 180 print(two_closures())
+796 181 print(called_in_loop())
+800 182 print(via_global())
+804 183 print(via_attribute())
+808 184 print(uncaught_message())
+812 185 print(annotated(), mutual(10), mutual(7), nested_levels(), rebound())
+824 186 print(outer(), outer2(), outer4(), outer5())
+f 782 833 1 <module>
+836 117 saved: list[Callable[[], int]] = []

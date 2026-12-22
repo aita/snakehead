@@ -27,7 +27,7 @@ void Shape::init_(snakehead::str name, snakehead::Int sides)
     SNK_FRAME(void);
     SNK_ENTER();
     this->name = snakehead::stored<snakehead::str>(this, name);
-    this->sides = sides;
+    this->sides = snakehead::stored<snakehead::Int>(this, sides);
 }
 
 // L14: def describe(self) -> str:
@@ -142,8 +142,8 @@ const snakehead::Descriptor Labelled::descriptor{"Labelled", &Square::descriptor
 // (the __init__ @dataclass generates)
 void Point::init_(snakehead::Int x, snakehead::Int y)
 {
-    this->x = snakehead::shaded(x);
-    this->y = snakehead::shaded(y);
+    this->x = snakehead::stored<snakehead::Int>(this, x);
+    this->y = snakehead::stored<snakehead::Int>(this, y);
 }
 
 // (the __repr__ @dataclass generates)

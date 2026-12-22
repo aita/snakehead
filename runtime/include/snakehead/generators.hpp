@@ -144,8 +144,8 @@ struct Generator : Iterator<Y> {
     {
         trace(t, sent);
         trace(t, returned);
-        t.mark(exc_);
-        t.mark(caller_exc_);
+        t.edge(exc_);
+        t.edge(caller_exc_);
     }
 
     Object* stop_args() override

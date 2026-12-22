@@ -76,7 +76,8 @@ snakehead::Int gcd(snakehead::tuple_of<snakehead::Int> integers)
             // L653: g, a = a, g % a
             snakehead::Int mod_1{};
             SNK_REQUIRE(snakehead::mod(g, a, mod_1), 653);
-            auto values_1 = std::pair<snakehead::Int, snakehead::Int>{a, mod_1};
+            std::pair<snakehead::Int, snakehead::Int> values_1 = std::pair<snakehead::Int, snakehead::Int>{a,
+                                                                                                           mod_1};
             g = values_1.first;
             a = values_1.second;
         }
@@ -256,7 +257,7 @@ snakehead::Int comb(snakehead::Int n, snakehead::Int k)
         }
         snakehead::Int m = snakehead::Int(2) * snakehead::Int(p);
         while (m <= k) {
-            composite.store(m) = true;
+            composite.set(m, true);
             m += p;
         }
         snakehead::replace(e, snakehead::Int(0));
@@ -289,7 +290,7 @@ snakehead::Int comb(snakehead::Int n, snakehead::Int k)
                     break;
                 snakehead::Int r_2{};
                 SNK_REQUIRE(snakehead::floordiv(factors[j], snakehead::Int(p), r_2), 741);
-                factors[j] = r_2;
+                factors.set(j, r_2);
                 e = snakehead::own::sub<1>(e, snakehead::Int(1));
             }
             j += p;

@@ -46,38 +46,38 @@ f 275 280 57 area
 296 62 def __init__(self, name: str, depth: int) -> None:
 301 63 super().__init__(name, 5, "blue")
 302 64 self.depth = depth
-f 297 303 62 __init__
-306 66 def describe(self) -> str:
-311 67 return "custom " + self.name
-f 307 312 66 describe
-g 336
-g 342
-g 348
-g 376
-g 382
-g 412
-g 424
-g 451
-478 92 def show(s: Shape) -> None:
-484 93 print(s, s.describe())
-f 479 488 92 show
-491 96 def main() -> None:
-506 97 s = Shape("blob")
-508 98 p = Polygon("tri")
-510 99 q = Square("sq", 4, "green", 2.0, 3.0)
-512 100 t = Tagged("tag", 1, ["a"], hidden=5)
-515 101 lab = Labeled("lab", label="L")
-517 102 for x in [s, p, q, t, lab]:
-519 103 show(x)
-522 104 pl = Plain("plain", size=2.0)
-525 105 print(pl, pl.area(), pl.describe())
-531 106 c = Custom("cu", 7)
-535 107 print(c, c.depth, c.describe())
-542 108 print(Base(1) == Base(1, 0), Derived(1) == Derived(1, 0, 0), Derived(1, 2, 3))
-546 109 shapes: list[Shape] = [Shape("a", 3), Polygon("a", 3, "red")]
-552 110 print(shapes[0] == shapes[1], shapes[0] == Shape("a", 3), shapes[1] == Polygon("a", 3, "red"))
-563 111 print(Shape("a", 3) in shapes)
-566 112 root = Node(1)
-567 113 leaf = Leaf(2, root, 0.5)
-569 114 print(leaf, leaf.parent, Leaf(3, leaf))
-f 492 574 96 main
+f 297 304 62 __init__
+307 66 def describe(self) -> str:
+312 67 return "custom " + self.name
+f 308 313 66 describe
+g 337
+g 343
+g 349
+g 377
+g 383
+g 413
+g 425
+g 452
+479 92 def show(s: Shape) -> None:
+485 93 print(s, s.describe())
+f 480 489 92 show
+492 96 def main() -> None:
+507 97 s = Shape("blob")
+509 98 p = Polygon("tri")
+511 99 q = Square("sq", 4, "green", 2.0, 3.0)
+513 100 t = Tagged("tag", 1, ["a"], hidden=5)
+516 101 lab = Labeled("lab", label="L")
+518 102 for x in [s, p, q, t, lab]:
+520 103 show(x)
+523 104 pl = Plain("plain", size=2.0)
+526 105 print(pl, pl.area(), pl.describe())
+532 106 c = Custom("cu", 7)
+536 107 print(c, c.depth, c.describe())
+543 108 print(Base(1) == Base(1, 0), Derived(1) == Derived(1, 0, 0), Derived(1, 2, 3))
+547 109 shapes: list[Shape] = [Shape("a", 3), Polygon("a", 3, "red")]
+553 110 print(shapes[0] == shapes[1], shapes[0] == Shape("a", 3), shapes[1] == Polygon("a", 3, "red"))
+564 111 print(Shape("a", 3) in shapes)
+567 112 root = Node(1)
+568 113 leaf = Leaf(2, root, 0.5)
+570 114 print(leaf, leaf.parent, Leaf(3, leaf))
+f 493 575 96 main

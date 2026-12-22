@@ -21,8 +21,8 @@ void Money::init_(snakehead::Any cents, snakehead::Any cur)
     static constexpr snakehead::Function fn_{"__init__", "dynamic_cpp_classes.py", 11};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->cents = snakehead::shaded(cents);
-    this->cur = snakehead::shaded(cur);
+    this->cents = snakehead::stored<snakehead::Any>(this, cents);
+    this->cur = snakehead::stored<snakehead::Any>(this, cur);
 }
 
 // L15: def __add__(self, other):
@@ -270,7 +270,7 @@ void Bag::init_()
     snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(41), "",
                                                 {snakehead::box(snakehead::list<snakehead::Any>())});
     SNK_CHECK(51);
-    items = snakehead::shaded(tmp_1);
+    items = snakehead::stored<snakehead::Any>(this, tmp_1);
 }
 
 // L53: def add(self, x, times=1):
@@ -408,7 +408,7 @@ void Shape::init_(snakehead::Any size)
     static constexpr snakehead::Function fn_{"__init__", "dynamic_cpp_classes.py", 87};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->size = snakehead::shaded(size);
+    this->size = snakehead::stored<snakehead::Any>(this, size);
 }
 
 // L90: def describe(self):
@@ -946,16 +946,16 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "dynamic_cpp_classes.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::snk::dynamic_cpp_classes::snk_u_Zudyncls_Money_Zurate = snakehead::shaded(snakehead::Any());
-    ::snk::dynamic_cpp_classes::snk_u_Zudyncls_Shape_Zusides = snakehead::shaded(snakehead::Any());
-    ::snk::dynamic_cpp_classes::snk_u_Zudyncls_Shape_Zuname = snakehead::shaded(snakehead::Any());
-    ::snk::dynamic_cpp_classes::snk_u_Zudyncls_Square_Zusides = snakehead::shaded(snakehead::Any());
-    ::snk::dynamic_cpp_classes::snk_u_Zudyncls_Square_Zuname = snakehead::shaded(snakehead::Any());
-    ::snk::dynamic_cpp_classes::snk_u_Zudyncls_Money_Zurate = snakehead::shaded(snakehead::box(snakehead::Int(1)));
-    ::snk::dynamic_cpp_classes::snk_u_Zudyncls_Shape_Zusides = snakehead::shaded(snakehead::box(snakehead::Int(0)));
-    ::snk::dynamic_cpp_classes::snk_u_Zudyncls_Shape_Zuname = snakehead::shaded(snakehead::box(snakehead::str("shape")));
-    ::snk::dynamic_cpp_classes::snk_u_Zudyncls_Square_Zusides = snakehead::shaded(snakehead::box(snakehead::Int(4)));
-    ::snk::dynamic_cpp_classes::snk_u_Zudyncls_Square_Zuname = snakehead::shaded(snakehead::box(snakehead::str("square")));
+    ::snk::dynamic_cpp_classes::snk_u_Zudyncls_Money_Zurate = snakehead::stored_global<snakehead::Any>(snakehead::Any());
+    ::snk::dynamic_cpp_classes::snk_u_Zudyncls_Shape_Zusides = snakehead::stored_global<snakehead::Any>(snakehead::Any());
+    ::snk::dynamic_cpp_classes::snk_u_Zudyncls_Shape_Zuname = snakehead::stored_global<snakehead::Any>(snakehead::Any());
+    ::snk::dynamic_cpp_classes::snk_u_Zudyncls_Square_Zusides = snakehead::stored_global<snakehead::Any>(snakehead::Any());
+    ::snk::dynamic_cpp_classes::snk_u_Zudyncls_Square_Zuname = snakehead::stored_global<snakehead::Any>(snakehead::Any());
+    ::snk::dynamic_cpp_classes::snk_u_Zudyncls_Money_Zurate = snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::Int(1)));
+    ::snk::dynamic_cpp_classes::snk_u_Zudyncls_Shape_Zusides = snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::Int(0)));
+    ::snk::dynamic_cpp_classes::snk_u_Zudyncls_Shape_Zuname = snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::str("shape")));
+    ::snk::dynamic_cpp_classes::snk_u_Zudyncls_Square_Zusides = snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::Int(4)));
+    ::snk::dynamic_cpp_classes::snk_u_Zudyncls_Square_Zuname = snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::str("square")));
     ::snk::dynamic_cpp_classes::money();
     SNK_CHECK(192);
     ::snk::dynamic_cpp_classes::bags();

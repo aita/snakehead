@@ -95,7 +95,7 @@ void Range::init_(snakehead::Int high)
                   25);
     }
     low = 0;
-    this->high = snakehead::shaded(high);
+    this->high = snakehead::stored<snakehead::Int>(this, high);
 }
 
 // L29: def size(self) -> int:

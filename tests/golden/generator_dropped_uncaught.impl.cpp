@@ -24,7 +24,7 @@ void Box::init_(snakehead::Int value)
     static constexpr snakehead::Function fn_{"__init__", "generator_dropped_uncaught.py", 9};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->value = snakehead::shaded(value);
+    this->value = snakehead::stored<snakehead::Int>(this, value);
 }
 
 void Box::trace_fields(snakehead::Tracer& t) const

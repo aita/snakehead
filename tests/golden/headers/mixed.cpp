@@ -14,9 +14,9 @@ namespace snk::mixed {
 // (the __init__ @dataclass generates)
 void Item::init_(snakehead::Int name_len, double weight, snakehead::Int tag)
 {
-    this->name_len = snakehead::shaded(name_len);
+    this->name_len = snakehead::stored<snakehead::Int>(this, name_len);
     this->weight = weight;
-    this->tag = snakehead::shaded(tag);
+    this->tag = snakehead::stored<snakehead::Int>(this, tag);
 }
 
 // (the __repr__ @dataclass generates)
@@ -51,7 +51,7 @@ void Node::init_(snakehead::Int value)
     static constexpr snakehead::Function fn_{"__init__", "mixed.py", 21};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->value = snakehead::shaded(value);
+    this->value = snakehead::stored<snakehead::Int>(this, value);
     next = nullptr;
 }
 

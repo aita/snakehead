@@ -77,7 +77,7 @@ void snk_h_top()
     // L20: FIRST = log("registry")
     snakehead::Int log_1 = ::snk::registry::log("registry");
     SNK_CHECK(20);
-    ::snk::registry::FIRST = snakehead::shaded(log_1);
+    ::snk::registry::FIRST = snakehead::stored_global<snakehead::Int>(log_1);
     SNK_CHECK(20);
 }
 

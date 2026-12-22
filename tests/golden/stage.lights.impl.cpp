@@ -23,7 +23,7 @@ void snk_h_top()
     ::snk::stage::snk_h_init();
     SNK_CHECK(1);
     ::snk::stage::OPENED_AT.append("lights");
-    ::snk::stage::lights::BRIGHT = snakehead::shaded(snakehead::len(::snk::stage::OPENED_AT));
+    ::snk::stage::lights::BRIGHT = snakehead::stored_global<snakehead::Int>(snakehead::len(::snk::stage::OPENED_AT));
 }
 
 // The module's initialisation (stage/lights.py's top): it runs once, at the first import of the module (again after one that raised).

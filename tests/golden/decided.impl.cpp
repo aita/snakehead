@@ -24,7 +24,7 @@ namespace snk::decided {
 // (the __init__ @dataclass generates)
 void Leaf::init_(snakehead::Int v)
 {
-    this->v = snakehead::shaded(v);
+    this->v = snakehead::stored<snakehead::Int>(this, v);
 }
 
 void Leaf::trace_fields(snakehead::Tracer& t) const
@@ -129,15 +129,19 @@ snakehead::str Box::pick(bool s)
                                                                                               std::variant<snakehead::Int,
                                                                                               snakehead::str,
                                                                                               std::monostate>{std::in_place_index<1>, "s"});
-        return snakehead::narrowed_member<1>(val, "field 'val' of 'Box'", "str",
-                                             "int|str|NoneType") + "!";
+        // L44: return self.val + "!"
+        SNK_REQUIRE(snakehead::holds_member<1>(val, "field 'val' of 'Box'", "str", "int|str|NoneType"),
+                    44);
+        return *std::get_if<1>(&val) + "!";
     }
     val = snakehead::stored<std::variant<snakehead::Int, snakehead::str, std::monostate>>(this,
                                                                                           std::variant<snakehead::Int,
                                                                                           snakehead::str,
                                                                                           std::monostate>{std::in_place_index<0>, 3});
-    return snakehead::to_str(snakehead::narrowed_member<0>(val, "field 'val' of 'Box'", "int",
-                                                           "int|str|NoneType") + 1);
+    // L46: return str(self.val + 1)
+    SNK_REQUIRE(snakehead::holds_member<0>(val, "field 'val' of 'Box'", "int", "int|str|NoneType"),
+                46);
+    return snakehead::to_str(*std::get_if<0>(&val) + 1);
 }
 
 // L48: def refill(self) -> int:
@@ -196,7 +200,7 @@ const snakehead::Descriptor Box::descriptor{"Box", nullptr, &Box::gc_type, "__ma
 // (the __init__ @dataclass generates)
 void Tree::init_(snakehead::Int v, Tree* parent)
 {
-    this->v = snakehead::shaded(v);
+    this->v = snakehead::stored<snakehead::Int>(this, v);
     this->parent = parent;
 }
 

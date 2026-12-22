@@ -228,7 +228,8 @@ snakehead::Int fib(snakehead::Int n)
         const std::int64_t _end_1 = snakehead::range_block_end(_, _b_1, 1);
         for (; _ < _end_1; _++) {
             // L30: a, b = b, a + b
-            auto values_1 = std::pair<snakehead::Int, snakehead::Int>{b, a + b};
+            std::pair<snakehead::Int, snakehead::Int> values_1 = std::pair<snakehead::Int, snakehead::Int>{b,
+                                                                                                           a + b};
             a = values_1.first;
             b = values_1.second;
         }

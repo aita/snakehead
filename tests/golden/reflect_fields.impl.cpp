@@ -39,7 +39,7 @@ void Drone::init_(double speed, snakehead::str label, snakehead::Int hp, Team te
 {
     this->speed = speed;
     this->label = snakehead::stored<snakehead::str>(this, label);
-    this->hp = hp;
+    this->hp = snakehead::stored<snakehead::Int>(this, hp);
     this->team = team;
     this->armour = armour;
     this->cargo = snakehead::stored<snakehead::list<snakehead::Any>>(this, cargo);
@@ -80,7 +80,7 @@ void Scout::init_(double speed, snakehead::str label, snakehead::Int hp, Team te
 {
     this->speed = speed;
     this->label = snakehead::stored<snakehead::str>(this, label);
-    this->hp = hp;
+    this->hp = snakehead::stored<snakehead::Int>(this, hp);
     this->team = team;
     this->armour = armour;
     this->cargo = snakehead::stored<snakehead::list<snakehead::Any>>(this, cargo);
@@ -110,8 +110,8 @@ void Point::init_(snakehead::Int x, snakehead::Int y)
     static constexpr snakehead::Function fn_{"__init__", "reflect_fields.py", 43};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->x = x;
-    this->y = y;
+    this->x = snakehead::stored<snakehead::Int>(this, x);
+    this->y = snakehead::stored<snakehead::Int>(this, y);
     note = snakehead::stored<snakehead::str>(this, "p");
 }
 
@@ -137,7 +137,7 @@ void Point3::init_(snakehead::Int x, snakehead::Int y, snakehead::Int z)
     static constexpr snakehead::Function fn_{"__init__", "reflect_fields.py", 50};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->z = snakehead::shaded(z);
+    this->z = snakehead::stored<snakehead::Int>(this, z);
     Point::init_(x, y);
     SNK_CHECK(52);
     tag = snakehead::stored<snakehead::str>(this, "p3");

@@ -21,7 +21,7 @@ namespace snk::future_annotations {
 // (the __init__ @dataclass generates)
 void Node::init_(snakehead::Int value, Tree* tree, snakehead::list<Node*> children)
 {
-    this->value = snakehead::shaded(value);
+    this->value = snakehead::stored<snakehead::Int>(this, value);
     this->tree = tree;
     this->children = snakehead::stored<snakehead::list<Node*>>(this, children);
 }

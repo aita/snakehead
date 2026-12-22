@@ -28,7 +28,7 @@ void Point::init_(snakehead::Int x)
     static constexpr snakehead::Function fn_{"__init__", "generator_errors.py", 10};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->x = snakehead::shaded(x);
+    this->x = snakehead::stored<snakehead::Int>(this, x);
 }
 
 void Point::trace_fields(snakehead::Tracer& t) const

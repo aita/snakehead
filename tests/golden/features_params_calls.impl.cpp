@@ -55,7 +55,7 @@ void Plain::init_(snakehead::Int n)
     static constexpr snakehead::Function fn_{"__init__", "features_params_calls.py", 95};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->n = snakehead::shaded(n);
+    this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
 // L98: def add(self, x: int) -> int:
@@ -86,7 +86,7 @@ snakehead::Int bump(snakehead::Int step)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     ::snk::features_params_calls::COUNTER += step;
-    ::snk::features_params_calls::COUNTER = snakehead::shaded(::snk::features_params_calls::COUNTER);
+    ::snk::features_params_calls::COUNTER = snakehead::stored_global<snakehead::Int>(::snk::features_params_calls::COUNTER);
     return ::snk::features_params_calls::COUNTER;
 }
 
@@ -168,7 +168,7 @@ snakehead::fn<snakehead::Int(snakehead::Int)> make_counter(snakehead::Int start)
     SNK_FRAME(snakehead::fn<snakehead::Int(snakehead::Int)>);
     SNK_ENTER();
     snakehead::Cell<snakehead::Int>* count = snakehead::make<snakehead::Cell<snakehead::Int>>();
-    count->value = snakehead::shaded(start);
+    count->value = snakehead::stored<snakehead::Int>(count, start);
     snakehead::fn<snakehead::Int(snakehead::Int)> step = step_closure_0{count};
     return step;
 }

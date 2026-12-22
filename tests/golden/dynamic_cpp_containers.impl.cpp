@@ -50,8 +50,9 @@ void pairs()
     SNK_CHECK(8);
     t = snakehead::box(std::tuple<snakehead::Int, snakehead::str, double>{1, "a", 2.5});
     // L9: a, b, c = t
-    auto values_1 = [](const snakehead::Any& t) { return std::tuple<snakehead::Any, snakehead::Any,
-                                                 snakehead::Any>{snakehead::dyn::item(t, 0), snakehead::dyn::item(t, 1), snakehead::dyn::item(t, 2)}; }(snakehead::dyn::eval(snakehead::dyn::Op(48), "3", {t}));
+    std::tuple<snakehead::Any, snakehead::Any, snakehead::Any> values_1 = [](const snakehead::Any& t) { return std::tuple<snakehead::Any,
+                                                                                                       snakehead::Any,
+                                                                                                       snakehead::Any>{snakehead::dyn::item(t, 0), snakehead::dyn::item(t, 1), snakehead::dyn::item(t, 2)}; }(snakehead::dyn::eval(snakehead::dyn::Op(48), "3", {t}));
     SNK_CHECK(9);
     a = std::get<0>(values_1);
     b = std::get<1>(values_1);
@@ -97,11 +98,11 @@ void pairs()
     std::pair<snakehead::Any, snakehead::Any> snk_h_chained12_4 = std::pair<snakehead::Any, snakehead::Any>{snakehead::box(snakehead::Int(3)),
                                                                                                             snakehead::box(snakehead::Int(4))};
     // L12: x, y = y, x = 3, 4
-    auto values_2 = snk_h_chained12_4;
+    std::pair<snakehead::Any, snakehead::Any> values_2 = snk_h_chained12_4;
     x = values_2.first;
     y = values_2.second;
     // L12: x, y = y, x = 3, 4
-    auto values_3 = snk_h_chained12_4;
+    std::pair<snakehead::Any, snakehead::Any> values_3 = snk_h_chained12_4;
     y = values_3.first;
     x = values_3.second;
     // L13: print(x, y, "%s-%d" % ("k", 9), divmod(17, 5), divmod(-7.5, 2), isinstance(t, tuple))
@@ -123,14 +124,16 @@ void pairs()
     snakehead::Any tmp_15 = snakehead::dyn::eval(snakehead::dyn::Op(49), "divmod",
                                                  {snakehead::box(snakehead::Int(23)), snakehead::box(snakehead::Int(4))});
     SNK_CHECK(14);
-    auto values_4 = snakehead::dyn::as_pair(snakehead::dyn::eval(snakehead::dyn::Op(48), "2",
-                                                                 {tmp_15}));
+    std::pair<snakehead::Any, snakehead::Any> values_4 = snakehead::dyn::as_pair(snakehead::dyn::eval(snakehead::dyn::Op(48),
+                                                                                                      "2",
+                                                                                                      {tmp_15}));
     SNK_CHECK(14);
     q = values_4.first;
     r = values_4.second;
     // L15: first, second = "hi"
-    auto values_5 = snakehead::dyn::as_pair(snakehead::dyn::eval(snakehead::dyn::Op(48), "2",
-                                                                 {snakehead::box(snakehead::str("hi"))}));
+    std::pair<snakehead::Any, snakehead::Any> values_5 = snakehead::dyn::as_pair(snakehead::dyn::eval(snakehead::dyn::Op(48),
+                                                                                                      "2",
+                                                                                                      {snakehead::box(snakehead::str("hi"))}));
     SNK_CHECK(15);
     first = values_5.first;
     second = values_5.second;
@@ -152,8 +155,9 @@ void pairs()
             snakehead::Any tmp_19 = snakehead::dyn::eval(snakehead::dyn::Op(41), "",
                                                          {snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::Int(2)), snakehead::box(snakehead::Int(3))})});
             SNK_CHECK(18);
-            auto values_6 = snakehead::dyn::as_pair(snakehead::dyn::eval(snakehead::dyn::Op(48),
-                                                                         "2", {tmp_19}));
+            std::pair<snakehead::Any, snakehead::Any> values_6 = snakehead::dyn::as_pair(snakehead::dyn::eval(snakehead::dyn::Op(48),
+                                                                                                              "2",
+                                                                                                              {tmp_19}));
             SNK_CHECK(18);
             u = values_6.first;
             v = values_6.second;
@@ -166,9 +170,9 @@ void pairs()
         [&] {
             SNK_FRAME(void);
             // L22: u, v, w = (1,)
-            auto values_7 = [](const snakehead::Any& t) { return std::tuple<snakehead::Any,
-                                                         snakehead::Any,
-                                                         snakehead::Any>{snakehead::dyn::item(t, 0), snakehead::dyn::item(t, 1), snakehead::dyn::item(t, 2)}; }(snakehead::dyn::eval(snakehead::dyn::Op(48), "3", {snakehead::box(std::tuple<snakehead::Any>{snakehead::box(snakehead::Int(1))})}));
+            std::tuple<snakehead::Any, snakehead::Any, snakehead::Any> values_7 = [](const snakehead::Any& t) { return std::tuple<snakehead::Any,
+                                                                                                               snakehead::Any,
+                                                                                                               snakehead::Any>{snakehead::dyn::item(t, 0), snakehead::dyn::item(t, 1), snakehead::dyn::item(t, 2)}; }(snakehead::dyn::eval(snakehead::dyn::Op(48), "3", {snakehead::box(std::tuple<snakehead::Any>{snakehead::box(snakehead::Int(1))})}));
             SNK_CHECK(22);
             u = std::get<0>(values_7);
             v = std::get<1>(values_7);

@@ -77,7 +77,7 @@ void Later::init_(snakehead::Int v)
     static constexpr snakehead::Function fn_{"__init__", "regressions.py", 28};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->v = snakehead::shaded(v);
+    this->v = snakehead::stored<snakehead::Int>(this, v);
 }
 
 // L31: def twice(self) -> int:
@@ -147,7 +147,7 @@ void Link::init_(snakehead::Int n, Link* prev)
     static constexpr snakehead::Function fn_{"__init__", "regressions.py", 125};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->n = snakehead::shaded(n);
+    this->n = snakehead::stored<snakehead::Int>(this, n);
     this->prev = prev;
 }
 
@@ -170,7 +170,7 @@ void Bag::init_(snakehead::Int n)
     static constexpr snakehead::Function fn_{"__init__", "regressions.py", 174};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->n = snakehead::shaded(n);
+    this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
 // L177: def items(self) -> list[int]:
@@ -240,11 +240,11 @@ void Relay::init_(snakehead::fn<snakehead::Int(snakehead::Int)> cb, snakehead::I
     SNK_CHECK(215);
     snakehead::Int result_1 = cb(tmp_1);
     SNK_CHECK(215);
-    y = snakehead::shaded(result_1);
+    y = snakehead::stored<snakehead::Int>(this, result_1);
     // L216: self.z = self.cb(3)
     snakehead::Int result_2 = this->cb(snakehead::Int(3));
     SNK_CHECK(216);
-    z = snakehead::shaded(result_2);
+    z = snakehead::stored<snakehead::Int>(this, result_2);
 }
 
 void Relay::trace_fields(snakehead::Tracer& t) const

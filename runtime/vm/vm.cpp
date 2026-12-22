@@ -422,7 +422,7 @@ inline void list_set_checked(Object* o, Int i, Word w)
 {
     visit_list(o, [&](auto l) {
         using T = std::remove_cvref_t<decltype(l.pop())>;
-        l.store(i) = from_w<T>(w);
+        l.set(i, from_w<T>(w));
     });
 }
 // The elements, each as a Word.
@@ -1143,7 +1143,7 @@ void sort_with(Object* o, bool (*less)(const Word&, const Word&), bool reverse)
     visit_list(o, [&](auto l) {
         using T = std::remove_cvref_t<decltype(l.pop())>;
         for (std::size_t i = 0; i < v.size(); i++)
-            l.unchecked(static_cast<std::int64_t>(i)) = from_w<T>(v[i]);
+            l.set_unchecked(static_cast<std::int64_t>(i), from_w<T>(v[i]));
     });
 }
 Object* list_copy(Object* o)
@@ -1222,7 +1222,7 @@ void sort_t(Object* o, std::uint32_t t, bool reverse)
     visit_list(o, [&](auto l) {
         using T = std::remove_cvref_t<decltype(l.pop())>;
         for (std::size_t i = 0; i < v.size(); i++)
-            l.unchecked(static_cast<std::int64_t>(i)) = from_w<T>(v[i]);
+            l.set_unchecked(static_cast<std::int64_t>(i), from_w<T>(v[i]));
     });
 }
 Word extreme_t(Object* o, std::uint32_t t, bool max)
@@ -1544,7 +1544,7 @@ const NativeEntry native_table[] = {
     {"ue.encode_object", NV(x) *r = of_str(snakehead::unicode_error_encode_object(static_cast<UnicodeError*>(a[0].p))); NE},
     {"b.len", NV(x) *r = wI(static_cast<std::int64_t>(bview(a[0]).size)); NE},
     {"b.get", NV(x) on_bytes(a[0], [&](auto b) { *r = wI(b[iv(a[1])]); }); NE},
-    {"b.set", NV(x) bytearray::of_object(static_cast<ByteArrayObject*>(a[0].p)).store(iv(a[1])) = iv(a[2]); *r = wp(nullptr); NE},
+    {"b.set", NV(x) bytearray::of_object(static_cast<ByteArrayObject*>(a[0].p)).set(iv(a[1]), iv(a[2])); *r = wp(nullptr); NE},
     {"b.eq", NV(x) *r = wi(bview(a[0]).view() == bview(a[1]).view()); NE},
     {"b.cmp", NV(x) const int c = bview(a[0]).view().compare(bview(a[1]).view()); *r = wI(c < 0 ? -1 : c > 0 ? 1 : 0); NE},
     {"b.add", NV(x) on_bytes(a[0], [&](auto b) { *r = wbytes(decltype(b)::from(std::string(b.view()) + std::string(bview(a[1]).view()))); }); NE},
@@ -5766,7 +5766,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
         }
 #define SH_LIST_OPS(SUFFIX, T)                                                                         \
     case LGET##SUFFIX: L_LGET##SUFFIX: R[a] = to_w(list_at<T>(R[opB(ins)].p)[iv(R[opC(ins)])]); break; \
-    case LSET##SUFFIX: L_LSET##SUFFIX: list_at<T>(R[a].p).store(iv(R[opB(ins)])) = from_w<T>(R[opC(ins)]); break; \
+    case LSET##SUFFIX: L_LSET##SUFFIX: list_at<T>(R[a].p).set(iv(R[opB(ins)]), from_w<T>(R[opC(ins)])); break; \
     case LAPPEND##SUFFIX: L_LAPPEND##SUFFIX: list_at<T>(R[a].p).append(from_w<T>(R[opB(ins)])); break;
         SH_LIST_OPS(, Word)
         SH_LIST_OPS(I, Int)

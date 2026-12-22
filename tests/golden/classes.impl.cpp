@@ -56,7 +56,7 @@ const snakehead::Descriptor P::descriptor{"P", nullptr, nullptr, "__main__",
 // (the __init__ @dataclass generates)
 void Item::init_(snakehead::Int count, double weight)
 {
-    this->count = snakehead::shaded(count);
+    this->count = snakehead::stored<snakehead::Int>(this, count);
     this->weight = weight;
 }
 
@@ -91,7 +91,7 @@ void Box::init_(snakehead::Int size)
     static constexpr snakehead::Function fn_{"__init__", "classes.py", 34};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->size = size;
+    this->size = snakehead::stored<snakehead::Int>(this, size);
     items = snakehead::stored<snakehead::list<Item*>>(this, snakehead::list<Item*>());
     opened = false;
 }
@@ -117,7 +117,15 @@ void Shelf::init_(snakehead::Int n)
     SNK_FRAME(void);
     SNK_ENTER();
     boxes = snakehead::stored<snakehead::list<Box*>>(this, snakehead::list<Box*>());
-    for (std::int64_t i = 0; i < n; ) {
+    // L43: for i in range(n):
+    //          self.boxes.append(Box(i + 1))
+    snakehead::Int i_from_1 = snakehead::Int(0);
+    snakehead::Int i_to_1 = n;
+    std::int64_t i_a_1 = 0;
+    std::int64_t i_b_1 = 0;
+    bool i_cut_1 = false;
+    snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
+    for (std::int64_t i = i_a_1; i < i_b_1 || snakehead::range_cut(i_cut_1); ) {
         SNK_SAFEPOINT(43);
         const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
         for (; i < i_end_1; i++) {
@@ -128,7 +136,7 @@ void Shelf::init_(snakehead::Int n)
             snk_u.append(box_1);
         }
     }
-    total = snakehead::shaded(n);
+    total = snakehead::stored<snakehead::Int>(this, n);
 }
 
 void Shelf::trace_fields(snakehead::Tracer& t) const
@@ -150,7 +158,7 @@ void Base::init_(snakehead::Int tag)
     static constexpr snakehead::Function fn_{"__init__", "classes.py", 49};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->tag = snakehead::shaded(tag);
+    this->tag = snakehead::stored<snakehead::Int>(this, tag);
 }
 
 // L52: def describe(self) -> int:
