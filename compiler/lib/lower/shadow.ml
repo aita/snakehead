@@ -232,9 +232,10 @@ let hoist (x : C.stmt) : C.stmt list =
   match x.st with
   | C.ForEach (t, n, r, a) when made r -> bind r (fun r -> { x with st = C.ForEach (t, n, r, a) })
   | C.WithGuard (m, t, v, a, c, l) when made m -> bind m (fun m -> { x with st = C.WithGuard (m, t, v, a, c, l) })
-  (* a structured binding (auto [a, b] = f()): the value it unpacks, kept whole in a local of
-     its own, the names bound to its parts *)
-  | C.Decl (_, n, C.Eq e) when n <> "" && n.[0] = '[' && made e ->
+  (* a structured binding (auto [a, b] = f(), or of a local: C++ copies it into a hidden
+     variable): the value it unpacks, kept whole in a local of its own, the names bound to its
+     parts *)
+  | C.Decl (_, n, C.Eq e) when n <> "" && n.[0] = '[' ->
     let v = fresh () in
     [ { x with st = C.Decl ("auto", v, C.Eq e) }; { x with st = C.Decl ("auto&", n, C.Eq (C.Id v)) } ]
   | _ -> [ x ]
@@ -337,6 +338,19 @@ let frame ?(context = "") ?(always = []) ~allocates ~enter ~(params : (string * 
         | None -> f ()
         | Some v -> Hashtbl.add hidden v (); let r = f () in Hashtbl.remove hidden v; r in
       let index name = fst (Hashtbl.find slots name) in
+      (* the names a structured binding binds to the parts of a held value (auto& [a, b] =
+         snk_held_1): an assignment to one changes the held value, which is stored again after
+         it, its slot holding a copy *)
+      let bound : (string, string) Hashtbl.t = Hashtbl.create 4 in
+      let rec bindings (xs : C.stmt list) =
+        List.iter (fun (x : C.stmt) ->
+            (match x.st with
+             | C.Decl (_, n, C.Eq (C.Id v)) when n <> "" && n.[0] = '[' && is_held v ->
+               String.sub n 1 (String.length n - 2) |> String.split_on_char ','
+               |> List.iter (fun b -> Hashtbl.replace bound (String.trim b) v)
+             | _ -> ());
+            bindings (sub_stmts x)) xs in
+      bindings body;
       let rec ex (e : C.expr) : C.expr =
         match e with
         | C.Bin (op, (C.Id name as l), r) when assigns op && slotted name -> root (index name) (C.Bin (op, l, ex r))
@@ -369,7 +383,45 @@ let frame ?(context = "") ?(always = []) ~allocates ~enter ~(params : (string * 
           | C.Id _ | C.Line _ -> () in
         go e;
         List.rev !acc in
-      let restore es = List.concat_map outs es |> List.sort_uniq compare |> List.map store in
+      (* the locals an expression gives back to the heap by eager freeing (snakehead::drop(old,
+         now), integers.md section 7: the old value of a local, held until then by a local of
+         its own): their slots are cleared after it, or a collection would trace the freed
+         cell *)
+      let dropped (e : C.expr) =
+        let acc = ref [] in
+        let rec go (e : C.expr) = match e with
+          | C.Call (C.Id "snakehead::drop", C.Id v :: rest) ->
+            if slotted v && not (List.mem v !acc) then acc := v :: !acc; List.iter go rest
+          | C.Call (g, xs) -> go g; List.iter go xs
+          | C.Bin (_, a, b) | C.Index (a, b) -> go a; go b
+          | C.Un (_, a) | C.Dot (a, _) | C.Arrow (a, _) | C.Post (_, a) | C.Lined (_, a) -> go a
+          | C.Cond (a, b, c) -> go a; go b; go c
+          | C.Braced (_, xs) -> List.iter go xs
+          | C.Id _ | C.Line _ -> () in
+        go e;
+        List.rev !acc in
+      let clear name = C.s (C.ExprS (root (index name) (C.Call (C.Id "snakehead::Int", [])))) in
+      let rebound (e : C.expr) =
+        let acc = ref [] in
+        let rec go (e : C.expr) = match e with
+          | C.Bin (op, C.Id b, r) when assigns op ->
+            (match Hashtbl.find_opt bound b with
+             | Some v when slotted v && not (List.mem v !acc) -> acc := v :: !acc
+             | _ -> ());
+            go r
+          | C.Call (g, xs) -> go g; List.iter go xs
+          | C.Bin (_, a, b) | C.Index (a, b) -> go a; go b
+          | C.Un (_, a) | C.Dot (a, _) | C.Arrow (a, _) | C.Post (_, a) | C.Lined (_, a) -> go a
+          | C.Cond (a, b, c) -> go a; go b; go c
+          | C.Braced (_, xs) -> List.iter go xs
+          | C.Id _ | C.Line _ -> () in
+        go e;
+        List.rev !acc in
+      let restore es =
+        let gone = List.concat_map dropped es |> List.sort_uniq compare in
+        (List.concat_map outs es @ List.concat_map rebound es |> List.sort_uniq compare
+         |> List.filter (fun v -> not (List.mem v gone)) |> List.map store)
+        @ List.map clear gone in
       let pointer t = let t = String.trim t in String.length t > 0 && t.[String.length t - 1] = '*' in
       let rec blk (xs : C.stmt list) = List.concat_map st xs
       and one (x : C.stmt) = match st x with [ y ] -> y | ys -> { x with st = C.Block ys }
