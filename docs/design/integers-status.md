@@ -43,8 +43,10 @@ built" and section 7. The last steps were:
 
 ## Left, smallest first
 
-1. **Not measured**: MSVC (no Windows here), clang 19 and later on the vtable (clang 18 only
-   here), several heaps; the repository has no CI workflow. arm64, 32-bit WebAssembly and
+1. **Not measured**: MSVC (no Windows here), several heaps; the repository has no CI
+   workflow. Clang 19.1 was measured: it emits a module host class's vtable, so the key
+   function that clang 18 cannot link builds with it (`docs/hosts.md`); the whole corpus in
+   the module form gives CPython's output with clang 19.1 (`tests/corpus_test.py --modules`). arm64, 32-bit WebAssembly and
    numbers of tens of thousands of digits were measured (integers.md, "Not measured, not
    verified"): three faults found there are fixed.
 2. **A shift of a large int** builds its result in a `std::vector` and copies it into its

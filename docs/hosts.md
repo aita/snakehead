@@ -96,7 +96,9 @@ implemented and tested.
   in a C++ module (`__cpp_module__`) has no key function with clang 18: every virtual method
   defined in the class or marked `inline` (`Shelf::audit`). Clang 18 emits such a class's
   vtable neither in the module's object nor in an importer's, and the link fails (seen with
-  clang 18.1; later versions not tried).
+  clang 18.1: `undefined symbol: vtable for tables::Shelf`). Clang 19.1 emits it in the
+  module's own object: `tests/hosts/tables` with `Shelf::audit` defined out of the class (a key
+  function) links and runs with it (measured December 2026); the rule stays for clang 18.
   Stubgen also leaves out a static method, one that is not `noexcept` (non-virtual) and one
   marked `@reenters`; the stub reader rejects `@reenters` on a method of a hand-written stub.
   (A host method never re-enters script code, B19: what a host call causes a script to be

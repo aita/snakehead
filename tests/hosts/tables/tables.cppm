@@ -337,7 +337,8 @@ void Shelf::take(Counts wanted) noexcept
 std::int64_t Shelf::sneaky_count() noexcept { return snakehead::len(contents()).value(); }
 
 // inline: a class of a named module with a key function (its first virtual function not
-// inline) gets no vtable from clang 18, in its own object or an importer's (docs/hosts.md)
+// inline) gets no vtable from clang 18, in its own object or an importer's (docs/hosts.md;
+// clang 19 emits it in the module's object)
 inline snakehead::Int Shelf::audit()
 {
     if (used == 0) {
