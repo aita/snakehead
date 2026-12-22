@@ -28,7 +28,9 @@ fib_pairs: noraise; may allocate: line 240 makes an int that has no range (`a` h
 rotations: noraise; may allocate: line 246 makes an int that has no range (`BIG` is a module variable), which may be a big int, which allocates
 raising: noraise; may allocate: line 259 makes an int that has no range (`BIG` is a module variable), which may be a big int, which allocates
 held_elsewhere: noraise; may allocate: line 273 allocates a list
-main: may raise KeyError, ZeroDivisionError; may allocate: line 283 calls accumulate, which may make an int outside the small range ([12157665459056928801, 12157665459056928801]), a big int, which allocates (line 15)
+packed: may raise ZeroDivisionError; may allocate: line 288 may make an int outside the small range ([0, 117397592171526113260752102854268453075]), a big int, which allocates
+masked_or: noraise; may allocate: line 297 makes an int that has no range (`x` has no range), which may be a big int, which allocates
+main: may raise KeyError, ZeroDivisionError; may allocate: line 303 calls accumulate, which may make an int outside the small range ([12157665459056928801, 12157665459056928801]), a big int, which allocates (line 15)
 $init: may raise KeyError, ZeroDivisionError; may allocate: line 10 may make an int outside the small range ([2**80, 2**80]), a big int, which allocates
 $start: may raise KeyError, ZeroDivisionError; may allocate: line 10 calls $init, which may make an int outside the small range ([2**80, 2**80]), a big int, which allocates (line 10)
 f (line 102): noraise; may allocate: line 103 makes an int that has no range (`x` is a local of the enclosing function), which may be a big int, which allocates

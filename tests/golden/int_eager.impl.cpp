@@ -790,140 +790,197 @@ snakehead::list<snakehead::Int> held_elsewhere(snakehead::Int n)
     return snk_h_comp_279_11 + snakehead::list<snakehead::Int>{a % 1000003, b % 1000003};
 }
 
-// L282: def main() -> None:
+// L282: def packed(bits: int) -> int:
+snakehead::Int packed(snakehead::Int bits)
+{
+    static constexpr snakehead::Function fn_{"packed", "int_eager.py", 282};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
+    snakehead::Int x = 1;
+    snakehead::Int state_ = std::int64_t{88172645463325252};
+    while (snakehead::int_bit_length(x) < bits) {
+        SNK_SAFEPOINT(287);
+        // L288: state = (state * 6364136223846793005 + 1442695040888963407) % (2**64)
+        snakehead::Int mod_1{};
+        SNK_REQUIRE(snakehead::own::mod<1>(snakehead::own::add<1>(state_ * snakehead::Int(std::int64_t{6364136223846793005}), snakehead::Int(std::int64_t{1442695040888963407})), ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 16u}}; return snakehead::bigint::constant_int(k); }()), mod_1),
+                    288);
+        snakehead::replace(state_, mod_1);
+        snakehead::replace(x,
+                           snakehead::own::or_<3>(snakehead::lshift(x, snakehead::Int(61)), snakehead::rshift(state_, snakehead::Int(3))));
+    }
+    return snakehead::own::add<1>(x % 1000003, snakehead::int_bit_length(x));
+}
+
+// L293: def masked_or(n: int) -> int:
+snakehead::Int masked_or(snakehead::Int n)
+{
+    static constexpr snakehead::Function fn_{"masked_or", "int_eager.py", 293};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
+    snakehead::Int x = ::snk::int_eager::BIG;
+    // L296: for _ in range(n):
+    //           x = (x << 7) | 5
+    snakehead::Int _from_1 = snakehead::Int(0);
+    snakehead::Int _to_1 = n;
+    std::int64_t _a_1 = 0;
+    std::int64_t _b_1 = 0;
+    bool _cut_1 = false;
+    snakehead::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
+    for (std::int64_t _ = _a_1; _ < _b_1 || snakehead::range_cut(_cut_1); ) {
+        SNK_SAFEPOINT(296);
+        const std::int64_t _end_1 = snakehead::range_block_end(_, _b_1, 1);
+        for (; _ < _end_1; _++) {
+            x = snakehead::own::or_<1>(snakehead::lshift(x, snakehead::Int(7)), snakehead::Int(5));
+        }
+    }
+    std::int64_t y = snakehead::lshift_masked(x, snakehead::Int(3), 255).value();
+    return (x % 1000003).value() + y;
+}
+
+// L302: def main() -> None:
 void main()
 {
-    static constexpr snakehead::Function fn_{"main", "int_eager.py", 282};
+    static constexpr snakehead::Function fn_{"main", "int_eager.py", 302};
     SNK_FRAME(void);
     SNK_ENTER();
-    // L283: print(accumulate(1000))
+    // L303: print(accumulate(1000))
     snakehead::Int accumulate_1 = ::snk::int_eager::accumulate(1000);
-    SNK_CHECK(283);
+    SNK_CHECK(303);
     snakehead::print(accumulate_1);
-    // L284: print(accumulate_aug(1000))
+    // L304: print(accumulate_aug(1000))
     snakehead::Int accumulate_aug_1 = ::snk::int_eager::accumulate_aug(1000);
-    SNK_CHECK(284);
+    SNK_CHECK(304);
     snakehead::print(accumulate_aug_1);
-    // L285: print(doubled(100))
+    // L305: print(doubled(100))
     snakehead::Int doubled_1 = ::snk::int_eager::doubled(100);
-    SNK_CHECK(285);
+    SNK_CHECK(305);
     snakehead::print(doubled_1);
-    // L286: print(finally_after_return(3))
+    // L306: print(finally_after_return(3))
     snakehead::Int finally_after_return_1 = ::snk::int_eager::finally_after_return(3);
-    SNK_CHECK(286);
+    SNK_CHECK(306);
     snakehead::print(finally_after_return_1);
-    // L287: print(with_after_return(5))
+    // L307: print(with_after_return(5))
     snakehead::Int with_after_return_1 = ::snk::int_eager::with_after_return(5);
-    SNK_CHECK(287);
+    SNK_CHECK(307);
     snakehead::print(with_after_return_1);
-    // L288: print(chained(BIG, 7), chained(-BIG, 7))
+    // L308: print(chained(BIG, 7), chained(-BIG, 7))
     bool chained_1 = ::snk::int_eager::chained(::snk::int_eager::BIG, 7);
-    SNK_CHECK(288);
+    SNK_CHECK(308);
     bool chained_2 = ::snk::int_eager::chained(-::snk::int_eager::BIG, 7);
-    SNK_CHECK(288);
+    SNK_CHECK(308);
     snakehead::print(chained_1, chained_2);
-    // L289: print(keyed(BIG, 3))
+    // L309: print(keyed(BIG, 3))
     snakehead::dict<snakehead::Int, snakehead::Int> keyed_1 = ::snk::int_eager::keyed(::snk::int_eager::BIG,
                                                                                       3);
-    SNK_CHECK(289);
+    SNK_CHECK(309);
     snakehead::print(keyed_1);
-    // L290: print(tupled(BIG * 7, BIG))
+    // L310: print(tupled(BIG * 7, BIG))
     std::pair<snakehead::Int, snakehead::Int> tupled_1 = ::snk::int_eager::tupled(::snk::int_eager::BIG * 7,
                                                                                   ::snk::int_eager::BIG);
-    SNK_CHECK(290);
+    SNK_CHECK(310);
     snakehead::print(tupled_1);
-    // L291: print(aliased(2))
+    // L311: print(aliased(2))
     snakehead::list<snakehead::Int> aliased_1 = ::snk::int_eager::aliased(2);
-    SNK_CHECK(291);
+    SNK_CHECK(311);
     snakehead::print(aliased_1);
-    // L292: print(stored(2))
+    // L312: print(stored(2))
     snakehead::list<snakehead::Int> stored_1 = ::snk::int_eager::stored(2);
-    SNK_CHECK(292);
+    SNK_CHECK(312);
     snakehead::print(stored_1);
-    // L293: print(captured(4))
+    // L313: print(captured(4))
     snakehead::Int captured_1 = ::snk::int_eager::captured(4);
-    SNK_CHECK(293);
+    SNK_CHECK(313);
     snakehead::print(captured_1);
-    // L294: print(counts(1))
+    // L314: print(counts(1))
     snakehead::list<snakehead::Int> counts_1 = ::snk::int_eager::counts(1);
-    SNK_CHECK(294);
+    SNK_CHECK(314);
     snakehead::print(counts_1);
-    // L295: print(squares(BIG, 5))
+    // L315: print(squares(BIG, 5))
     snakehead::Int squares_1 = ::snk::int_eager::squares(::snk::int_eager::BIG, 5);
-    SNK_CHECK(295);
+    SNK_CHECK(315);
     snakehead::print(squares_1);
-    // L296: print(list(gen(2)))
-    snakehead::list<snakehead::Int> snk_h_comp_296_15;
-    snakehead::Int snk_h_elt_296_15;
+    // L316: print(list(gen(2)))
+    snakehead::list<snakehead::Int> snk_h_comp_316_15;
+    snakehead::Int snk_h_elt_316_15;
     ::snk::int_eager::gen* gen_1 = snakehead::make<::snk::int_eager::gen>(2);
-    while (gen_1->snk_h_next(snk_h_elt_296_15)) {
-        SNK_SAFEPOINT(296);
-        snk_h_comp_296_15.append(snk_h_elt_296_15);
+    while (gen_1->snk_h_next(snk_h_elt_316_15)) {
+        SNK_SAFEPOINT(316);
+        snk_h_comp_316_15.append(snk_h_elt_316_15);
     }
-    SNK_CHECK(296);
-    snakehead::print(snk_h_comp_296_15);
-    // L297: print(shrinking(5))
+    SNK_CHECK(316);
+    snakehead::print(snk_h_comp_316_15);
+    // L317: print(shrinking(5))
     snakehead::list<snakehead::Int> shrinking_1 = ::snk::int_eager::shrinking(5);
-    SNK_CHECK(297);
+    SNK_CHECK(317);
     snakehead::print(shrinking_1);
-    // L298: print(inplace(40))
+    // L318: print(inplace(40))
     snakehead::Int inplace_1 = ::snk::int_eager::inplace(40);
-    SNK_CHECK(298);
+    SNK_CHECK(318);
     snakehead::print(inplace_1);
-    // L299: print(fib(300), fib(1))
+    // L319: print(fib(300), fib(1))
     snakehead::Int fib_1 = ::snk::int_eager::fib(300);
-    SNK_CHECK(299);
+    SNK_CHECK(319);
     snakehead::Int fib_2 = ::snk::int_eager::fib(1);
-    SNK_CHECK(299);
+    SNK_CHECK(319);
     snakehead::print(fib_1, fib_2);
-    // L300: print(moved_then_read(2, True), moved_then_read(2, False))
+    // L320: print(moved_then_read(2, True), moved_then_read(2, False))
     snakehead::Int moved_then_read_1 = ::snk::int_eager::moved_then_read(2, true);
-    SNK_CHECK(300);
+    SNK_CHECK(320);
     snakehead::Int moved_then_read_2 = ::snk::int_eager::moved_then_read(2, false);
-    SNK_CHECK(300);
+    SNK_CHECK(320);
     snakehead::print(moved_then_read_1, moved_then_read_2);
-    // L301: print(moved_in_loop(5))
+    // L321: print(moved_in_loop(5))
     snakehead::Int moved_in_loop_1 = ::snk::int_eager::moved_in_loop(5);
-    SNK_CHECK(301);
+    SNK_CHECK(321);
     snakehead::print(moved_in_loop_1);
-    // L302: print(moved_then_break(5), moved_then_break(1))
+    // L322: print(moved_then_break(5), moved_then_break(1))
     snakehead::Int moved_then_break_1 = ::snk::int_eager::moved_then_break(5);
-    SNK_CHECK(302);
+    SNK_CHECK(322);
     snakehead::Int moved_then_break_2 = ::snk::int_eager::moved_then_break(1);
-    SNK_CHECK(302);
+    SNK_CHECK(322);
     snakehead::print(moved_then_break_1, moved_then_break_2);
-    // L303: print(declared_in_loop(50))
+    // L323: print(declared_in_loop(50))
     snakehead::Int declared_in_loop_1 = ::snk::int_eager::declared_in_loop(50);
-    SNK_CHECK(303);
+    SNK_CHECK(323);
     snakehead::print(declared_in_loop_1);
-    // L304: print(divided(5))
+    // L324: print(divided(5))
     snakehead::Int divided_1 = ::snk::int_eager::divided(5);
-    SNK_CHECK(304);
+    SNK_CHECK(324);
     snakehead::print(divided_1);
-    // L305: print(divided_by_zero(3))
+    // L325: print(divided_by_zero(3))
     snakehead::str divided_by_zero_1 = ::snk::int_eager::divided_by_zero(3);
-    SNK_CHECK(305);
+    SNK_CHECK(325);
     snakehead::print(divided_by_zero_1);
-    // L306: print(large(50))
+    // L326: print(large(50))
     snakehead::Int large_1 = ::snk::int_eager::large(50);
-    SNK_CHECK(306);
+    SNK_CHECK(326);
     snakehead::print(large_1);
     snakehead::Int big = ::snk::int_eager::BIG * 9;
     snakehead::Int small = big - big;
     big = big * big;
     snakehead::print(big, small, snakehead::own::add<3>(-big, big * 2));
-    // L311: print(fib_pairs(400) % 1000003, fib_pairs(2), rotations(7), raising(3), held_elsewhere(6))
+    // L331: print(fib_pairs(400) % 1000003, fib_pairs(2), rotations(7), raising(3), held_elsewhere(6))
     snakehead::Int fib_pairs_1 = ::snk::int_eager::fib_pairs(400);
-    SNK_CHECK(311);
+    SNK_CHECK(331);
     snakehead::Int fib_pairs_2 = ::snk::int_eager::fib_pairs(2);
-    SNK_CHECK(311);
+    SNK_CHECK(331);
     snakehead::list<snakehead::Int> rotations_1 = ::snk::int_eager::rotations(7);
-    SNK_CHECK(311);
+    SNK_CHECK(331);
     snakehead::list<snakehead::Int> raising_1 = ::snk::int_eager::raising(3);
-    SNK_CHECK(311);
+    SNK_CHECK(331);
     snakehead::list<snakehead::Int> held_elsewhere_1 = ::snk::int_eager::held_elsewhere(6);
-    SNK_CHECK(311);
+    SNK_CHECK(331);
     snakehead::print(fib_pairs_1 % 1000003, fib_pairs_2, rotations_1, raising_1, held_elsewhere_1);
+    // L332: print(packed(20000), packed(10), masked_or(40), masked_or(0))
+    snakehead::Int packed_1 = ::snk::int_eager::packed(20000);
+    SNK_CHECK(332);
+    snakehead::Int packed_2 = ::snk::int_eager::packed(10);
+    SNK_CHECK(332);
+    snakehead::Int masked_or_1 = ::snk::int_eager::masked_or(40);
+    SNK_CHECK(332);
+    snakehead::Int masked_or_2 = ::snk::int_eager::masked_or(0);
+    SNK_CHECK(332);
+    snakehead::print(packed_1, packed_2, masked_or_1, masked_or_2);
 }
 
 // int_eager.py's top, which the initialisation runs.
@@ -937,7 +994,7 @@ void snk_h_top()
                                                                                                                                         3,
                                                                                                                                         {0u, 0u, 1048576u}}; return snakehead::bigint::constant_int(k); }()));
     ::snk::int_eager::main();
-    SNK_CHECK(314);
+    SNK_CHECK(335);
 }
 
 // The module's initialisation (int_eager.py's top): it runs once, at the first import of the module (again after one that raised).

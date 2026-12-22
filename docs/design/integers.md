@@ -1554,9 +1554,13 @@ until the next collection (SPEC.md 8.1 item 2). The host boundary's message is o
   150) it is now CPython's recursive division (`Lib/_pylong.py`, Burnikel and Ziegler's, on
   magnitudes outside the heap), 13 ms against CPython's 33 at 256k by 128k bits; `math.gcd`
   was Euclid in Python (100 ms), now the runtime's Lehmer algorithm, CPython's `_PyLong_GCD`
-  (`tests/modules/int_divide_big`). Still slower: a loop growing an int by `x = (x << k) | y`
-  (2.4 times CPython's: the shift's result goes through a `std::vector` before its cell); the
-  decimal conversion past 4300 digits is CPython's limit.
+  (`tests/modules/int_divide_big`). A loop growing an int by `x = (x << 61) | y` to 400k bits
+  took 195 ms (CPython 36): x was not exclusive (a read by `x.bit_length()`, and `(x << k) | c`
+  taken for section 4's masked shift, which is `&` only), so no old value went back before a
+  collection (95,000 page faults); a shift and a `|` went through `std::vector`s. Now x is
+  given back, the shift writes its cell, and `|` of an owned big int writes into it
+  (`or_into`): 53 ms, the rest the collector's zeroing of each new cell. The decimal
+  conversion past 4300 digits is CPython's limit.
 - **Eager freeing** (section 7): measured on those programs and on one loop (peak memory and
   time, release profile); not with several heaps. Run on WebAssembly by the int programs above.
 - **The `range()` loop of section 8**: built as designed (`snakehead::RangeLoop`), its cost

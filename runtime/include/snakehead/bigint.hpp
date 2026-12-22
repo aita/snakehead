@@ -125,6 +125,7 @@ word add_into(word a, word b);
 word copy(word a);
 word sub_into(word a, word b);
 word mul_into(word a, word b);
+word or_into(word a, word b);
 word neg(word a);
 word abs(word a);
 word invert(word a);   // ~a

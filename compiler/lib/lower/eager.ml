@@ -10,7 +10,7 @@
      a generator, not shared with a closure, not a parameter or a module variable), every
      definition an operation's result as above or a literal (a small word or a constant outside
      the heap, which release leaves alone), every read an operand of those operations, of a
-     comparison or a truth test, or `return v` in a function with no finally and no with
+     comparison, a truth test or `int.bit_length()`, or `return v` in a function with no finally and no with
      (whose clean-up would run after the return took the value).
 
    Never at a return and never at a declaration (a fresh C++ variable, which holds nothing); an
@@ -38,7 +38,8 @@ let owned (x : expr) =
   x.ty = TInt && (not (Semantic.Types.int_folded x))
   && match x.e with
   | Arith (op, a, b) ->
-    int_op op && a.ty = TInt && b.ty = TInt && Semantic.Types.masked_shift x a b = None
+    int_op op && a.ty = TInt && b.ty = TInt
+    && not (op = Syntax.Ast.BitAnd && Semantic.Types.masked_shift x a b <> None)
   | Neg a -> a.ty = TInt
   | _ -> false
 
@@ -170,6 +171,8 @@ let compute ~(params : var list) ~generator (body : stmt list) =
         | Arith (op, _, _) -> (int_op op || op = Syntax.Ast.Div) && (x.ty = TInt || x.ty = TFloat)
         | Neg _ -> x.ty = TInt
         | Compare _ | Truth _ -> true
+        (* int.bit_length() reads its argument and keeps nothing *)
+        | Call (Builtin { info = { bcall = CFunc "snakehead::int_bit_length"; _ }; _ }, _, _) -> true
         | _ -> false in
       List.iter (scan child_ok) (children x)
     in

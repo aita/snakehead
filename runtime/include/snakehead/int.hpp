@@ -141,6 +141,7 @@ word add_into(word a, word b);
 word copy(word a);
 word sub_into(word a, word b);
 word mul_into(word a, word b);
+word or_into(word a, word b);
 word neg(word a);
 word abs(word a);
 word invert(word a);
@@ -451,7 +452,13 @@ template <unsigned M> SNAKEHEAD_INLINE Int mul(const Int& a, const Int& b)
     return settle<M>(a * b, a, b);
 }
 template <unsigned M> SNAKEHEAD_INLINE Int and_(const Int& a, const Int& b) { return settle<M>(a & b, a, b); }
-template <unsigned M> SNAKEHEAD_INLINE Int or_(const Int& a, const Int& b) { return settle<M>(a | b, a, b); }
+template <unsigned M> SNAKEHEAD_INLINE Int or_(const Int& a, const Int& b)
+{
+    if constexpr ((M & 1) != 0)
+        if (bigint::is_big(a.word())) [[unlikely]]
+            return settle<M>(Int::of_word(bigint::or_into(a.word(), b.word())), a, b);
+    return settle<M>(a | b, a, b);
+}
 template <unsigned M> SNAKEHEAD_INLINE Int xor_(const Int& a, const Int& b) { return settle<M>(a ^ b, a, b); }
 SNAKEHEAD_INLINE Int neg(const Int& a) { return settle<1>(-a, a, a); }
 }  // namespace own

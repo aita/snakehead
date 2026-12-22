@@ -279,6 +279,26 @@ def held_elsewhere(n: int) -> list[int]:
     return [x % 1000003 for x in keep] + [a % 1000003, b % 1000003]
 
 
+def packed(bits: int) -> int:
+    # x = (x << k) | y with x.bit_length() in the loop's condition: x exclusive, the | built
+    # in the shift's new cell (bigint.cpp or_into)
+    x = 1
+    state = 88172645463325252
+    while x.bit_length() < bits:
+        state = (state * 6364136223846793005 + 1442695040888963407) % (2**64)
+        x = (x << 61) | (state >> 3)
+    return x % 1000003 + x.bit_length()
+
+
+def masked_or(n: int) -> int:
+    # (x << k) | constant: owned, as any |; (x << k) & mask stays the unchecked shift
+    x = BIG
+    for _ in range(n):
+        x = (x << 7) | 5
+    y = (x << 3) & 255
+    return x % 1000003 + y
+
+
 def main() -> None:
     print(accumulate(1000))
     print(accumulate_aug(1000))
@@ -309,6 +329,7 @@ def main() -> None:
     big = big * big
     print(big, small, -big + big * 2)
     print(fib_pairs(400) % 1000003, fib_pairs(2), rotations(7), raising(3), held_elsewhere(6))
+    print(packed(20000), packed(10), masked_or(40), masked_or(0))
 
 
 main()

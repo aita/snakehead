@@ -49,8 +49,9 @@ built" and section 7. The last steps were:
    the module form gives CPython's output with clang 19.1 (`tests/corpus_test.py --modules`). arm64, 32-bit WebAssembly and
    numbers of tens of thousands of digits were measured (integers.md, "Not measured, not
    verified"): three faults found there are fixed.
-2. **A shift of a large int** builds its result in a `std::vector` and copies it into its
-   cell: a loop growing an int by `x = (x << k) | y` takes 2.4 times CPython's time.
+2. **A loop growing a large int** by `x = (x << k) | y` takes 1.45 times CPython's time
+   (53 ms against 36 at 400k bits; 195 ms before): what is left is the collector zeroing each
+   new cell, which a big int's digits do not need.
 
 Found while merging the VM work, outside big integers, each with a test that holds it:
 

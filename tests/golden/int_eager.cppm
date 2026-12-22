@@ -151,7 +151,13 @@ snakehead::list<snakehead::Int> raising(snakehead::Int n);
 // L271: def held_elsewhere(n: int) -> list[int]:
 snakehead::list<snakehead::Int> held_elsewhere(snakehead::Int n);
 
-// L282: def main() -> None:
+// L282: def packed(bits: int) -> int:
+snakehead::Int packed(snakehead::Int bits);
+
+// L293: def masked_or(n: int) -> int:
+snakehead::Int masked_or(snakehead::Int n);
+
+// L302: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.

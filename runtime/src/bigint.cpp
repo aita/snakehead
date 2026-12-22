@@ -99,6 +99,22 @@ struct View {
     View& operator=(const View&) = delete;
 };
 
+// A new Big of the current heap with room for n digits, its size not set: an operation
+// writing its result's digits there itself (lshift, bitwise), with no copy through a Mag.
+static Big* new_big(std::size_t n)
+{
+    if (n > max_digits)
+        out_of_memory();
+    snakehead::gc::Heap& heap = snakehead::gc::current_heap();
+    void* p = allocate(heap, sizeof(Big) + n * sizeof(digit));
+    Object* base = snakehead::detail::typed_cell<Big>(p);
+    snakehead::detail::adopt(heap, p, base);
+    Big* b = snakehead::detail::construct_typed<Big>(heap, p);
+    b->capacity = static_cast<std::uint32_t>(n);
+    b->size = 0;
+    return b;
+}
+
 // The word of sign * m: small when it fits, else a new Big.
 word make(int sign, const digit* d, std::size_t n)
 {
@@ -114,14 +130,7 @@ word make(int sign, const digit* d, std::size_t n)
         if (u < (std::uint64_t{1} << 62) || (sign < 0 && u == (std::uint64_t{1} << 62)))
             return from_small(sign < 0 ? static_cast<std::int64_t>(0 - u) : static_cast<std::int64_t>(u));
     }
-    if (n > max_digits)
-        out_of_memory();
-    snakehead::gc::Heap& heap = snakehead::gc::current_heap();
-    void* p = allocate(heap, sizeof(Big) + n * sizeof(digit));
-    Object* base = snakehead::detail::typed_cell<Big>(p);
-    snakehead::detail::adopt(heap, p, base);
-    Big* b = snakehead::detail::construct_typed<Big>(heap, p);
-    b->capacity = static_cast<std::uint32_t>(n);
+    Big* b = new_big(n);
     b->size = sign < 0 ? -static_cast<std::int32_t>(n) : static_cast<std::int32_t>(n);
     std::memcpy(b->digits(), d, n * sizeof(digit));
     return word_of(b);
@@ -876,6 +885,18 @@ word bitwise(word a, word b, BitOp op)
             return from_small(static_cast<std::int64_t>(low_bits(other) & static_cast<std::uint64_t>(small_value(s))));
     }
     const View va(a), vb(b);
+    // | of two non-negative ints, one of more than 3 digits: its digits are the result's top,
+    // so the result is big; written in its cell, with no two's complements
+    if (op == BitOp::Or && va.sign >= 0 && vb.sign >= 0 && std::max(va.m.n, vb.m.n) > 3) {
+        const Span lo = va.m.n < vb.m.n ? va.m : vb.m, hi = va.m.n < vb.m.n ? vb.m : va.m;
+        Big* r = new_big(hi.n);
+        digit* z = r->digits();
+        for (std::size_t i = 0; i < lo.n; ++i)
+            z[i] = hi.d[i] | lo.d[i];
+        std::memcpy(z + lo.n, hi.d + lo.n, (hi.n - lo.n) * sizeof(digit));
+        r->size = static_cast<std::int32_t>(hi.n);
+        return word_of(r);
+    }
     const std::size_t n = std::max(va.m.n, vb.m.n) + 1;
     const Mag x = twos(va, n), y = twos(vb, n);
     const bool nx = va.sign < 0, ny = vb.sign < 0;
@@ -1220,6 +1241,24 @@ static word make_into(word a, int sign, const digit* d, std::size_t n)
     return make(sign, d, n);
 }
 
+// a | b in a's cell: a non-negative, b non-negative and no longer (the result a's length);
+// otherwise as or_
+word or_into(word a, word b)
+{
+    if (is_big(a) && !is_bool(b)) {
+        Big* r = big_of(a);
+        const View y(b);
+        if (r->size > 0 && y.sign >= 0 && y.m.n <= static_cast<std::size_t>(r->size)
+            && snakehead::gc::contains(snakehead::gc::current_heap(), r)) {
+            digit* z = r->digits();
+            for (std::size_t i = 0; i < y.m.n; ++i)
+                z[i] |= y.m.d[i];
+            return a;
+        }
+    }
+    return or_(a, b);
+}
+
 word copy(word a)
 {
     const View x(a);
@@ -1352,6 +1391,21 @@ word lshift(word a, word n)
     if (!to_i64(n, count)) {
         raise_kind(FaultKind::OverflowError, "too many digits in integer");
         return from_small(0);
+    }
+    // a result of more than 3 digits is big: shifted straight into its cell
+    const std::uint64_t digits = static_cast<std::uint64_t>(count) / shift;
+    const int bits = static_cast<int>(static_cast<std::uint64_t>(count) % shift);
+    if (x.m.n + digits > 3) {
+        if (digits >= max_digits - x.m.n - 1)
+            out_of_memory();
+        const std::size_t n = x.m.n + static_cast<std::size_t>(digits) + 1;
+        Big* r = new_big(n);
+        digit* z = r->digits();
+        std::memset(z, 0, static_cast<std::size_t>(digits) * sizeof(digit));
+        z[n - 1] = v_lshift(z + digits, x.m.d, x.m.n, bits);
+        const std::size_t used = z[n - 1] == 0 ? n - 1 : n;
+        r->size = x.sign < 0 ? -static_cast<std::int32_t>(used) : static_cast<std::int32_t>(used);
+        return word_of(r);
     }
     return make(x.sign, shl_mag(x.m, static_cast<std::uint64_t>(count)));
 }
