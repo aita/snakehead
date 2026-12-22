@@ -100,7 +100,6 @@ OVERRIDE_DEFAULTS_UNHINTED = "an override family whose default values differ: it
 ALIASED_IMPORT = "a hint naming a type imported `as` another name (Future as F): inference writes the type's own name, which the module does not bind"
 DYNAMIC_MODULE = "by design: a module of dynamic code (`# snakehead: dynamic`, SPEC.md 3.2): a name left unannotated there is an Any, so a stripped hint gives an Any, never an inferred type"
 BOOL_INT_JOIN = "a bool and an int meeting in a function without its hints (a parameter inferred from call sites that give a bool and an int): inference does not join them as a constrained type parameter does, so the comparison or the operation is rejected"
-PROPERTY_UNCALLED = "a @property getter is read as an attribute, never called: its result is not inferred, so a read of it has no type"
 REFLECTION_ONLY = "a method reached only by name through reflection (reflect.method, getattr, a name list), never called directly: it is not inferred"
 BY_DESIGN_RAISE_ONLY = "by design: a body that only raises gives no result type (inference writes None); its hint declares what a caller reads"
 BY_DESIGN_TYPE_VALUE = "by design: a type[...] parameter called with one class; inference writes that class, not the base the hint names"
@@ -394,11 +393,6 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/parsing.py::Box.__init__": PLACEHOLDER_USE,
     "tests/cases/parsing.py::biggest:best": PARTIAL_TYPES,
     "tests/cases/parsing.py::describe": PLACEHOLDER_USE,
-    "tests/cases/properties.py::Rect.area": PROPERTY_UNCALLED,
-    "tests/cases/properties.py::Rect.label": PROPERTY_UNCALLED,
-    "tests/cases/properties.py::Counter.total": PROPERTY_UNCALLED,
-    "tests/cases/properties.py::Counter.first": PROPERTY_UNCALLED,
-    "tests/cases/properties.py::Counter.last": PROPERTY_UNCALLED,
     "tests/cases/protocols.py::Square.area": PROTOCOL_CONFORMANCE,
     "tests/cases/protocols.py::Square.scale": PROTOCOL_CONFORMANCE,
     "tests/cases/protocols.py::Circle.area": PROTOCOL_CONFORMANCE,

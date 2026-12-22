@@ -41,8 +41,8 @@ built" and section 7. The last steps were:
 
 Found while merging the VM work, outside big integers, each with a test that holds it:
 
-- **A `@property` getter's result is not inferred**: a getter is read, never called, so with its
-  hint taken out a read of it has no type (`tests/infer_roundtrip_test.py`, PROPERTY_UNCALLED).
+- **A `@property` getter's result was not inferred** (a getter is read, never called): fixed, a
+  read of one without hints is inferred as a call of it with no arguments.
 - **A host header that includes the runtime builds in the header form only**: the module form
   refuses it (`docs/hosts.md`; `tests/corpus_test.py`, RUNTIME_HEADER_HOSTS). Making
   `tests/vm/hosts/gauge` build there too means writing it as a C++ module.
