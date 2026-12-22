@@ -25,7 +25,7 @@ namespace snk::dataclass_fields {
 // (the __init__ @dataclass generates)
 void Item::init_(snakehead::str name, Kind kind, double weight)
 {
-    this->name = snakehead::shaded(name);
+    this->name = snakehead::stored<snakehead::str>(this, name);
     this->kind = kind;
     this->weight = weight;
 }
@@ -63,13 +63,14 @@ void Inventory::init_(snakehead::str owner, snakehead::list<Item*> items,
                       snakehead::Int> counts, snakehead::list<Item*> starters,
                       snakehead::list<snakehead::Int> slots)
 {
-    this->owner = snakehead::shaded(owner);
-    this->items = snakehead::shaded(items);
-    this->tags = snakehead::shaded(tags);
-    this->counts = snakehead::shaded(counts);
-    this->starters = snakehead::shaded(starters);
-    this->slots = snakehead::shaded(slots);
-    this->log = snakehead::shaded(snakehead::list<snakehead::str>());
+    this->owner = snakehead::stored<snakehead::str>(this, owner);
+    this->items = snakehead::stored<snakehead::list<Item*>>(this, items);
+    this->tags = snakehead::stored<snakehead::set<snakehead::str>>(this, tags);
+    this->counts = snakehead::stored<snakehead::dict<snakehead::str, snakehead::Int>>(this, counts);
+    this->starters = snakehead::stored<snakehead::list<Item*>>(this, starters);
+    this->slots = snakehead::stored<snakehead::list<snakehead::Int>>(this, slots);
+    this->log = snakehead::stored<snakehead::list<snakehead::str>>(this,
+                                                                   snakehead::list<snakehead::str>());
     this->version = 1;
 }
 
@@ -133,9 +134,9 @@ const snakehead::Descriptor Inventory::descriptor{"Inventory", nullptr, &Invento
 // (the __init__ @dataclass generates)
 void Options::init_(snakehead::Int width, snakehead::Int height, snakehead::str title)
 {
-    this->width = snakehead::shaded(width);
-    this->height = snakehead::shaded(height);
-    this->title = snakehead::shaded(title);
+    this->width = snakehead::stored<snakehead::Int>(this, width);
+    this->height = snakehead::stored<snakehead::Int>(this, height);
+    this->title = snakehead::stored<snakehead::str>(this, title);
 }
 
 // (the __repr__ @dataclass generates)
@@ -168,9 +169,9 @@ const snakehead::Descriptor Options::descriptor{"Options", nullptr, &Options::gc
 // (the __init__ @dataclass generates)
 void Window::init_(snakehead::str name, snakehead::Int x, snakehead::Int y, bool visible)
 {
-    this->name = snakehead::shaded(name);
-    this->x = snakehead::shaded(x);
-    this->y = snakehead::shaded(y);
+    this->name = snakehead::stored<snakehead::str>(this, name);
+    this->x = snakehead::stored<snakehead::Int>(this, x);
+    this->y = snakehead::stored<snakehead::Int>(this, y);
     this->visible = visible;
 }
 
@@ -206,9 +207,9 @@ const snakehead::Descriptor Window::descriptor{"Window", nullptr, &Window::gc_ty
 void Account::init_(snakehead::str owner, snakehead::Int cents, snakehead::str secret, double rate,
                     snakehead::Int bonus)
 {
-    this->owner = snakehead::shaded(owner);
-    this->cents = snakehead::shaded(cents);
-    this->secret = snakehead::shaded(secret);
+    this->owner = snakehead::stored<snakehead::str>(this, owner);
+    this->cents = snakehead::stored<snakehead::Int>(this, cents);
+    this->secret = snakehead::stored<snakehead::str>(this, secret);
     post_init_(rate, bonus);
 }
 
@@ -240,7 +241,7 @@ void Account::post_init_(double rate, snakehead::Int bonus)
     snakehead::Int tmp_1 = cents;
     snakehead::Int tmp_2 = snakehead::to_int(snakehead::to_float(cents) * rate);
     SNK_CHECK(75);
-    cents = snakehead::shaded(snakehead::own::add<1>(tmp_1 + tmp_2, bonus));
+    cents = snakehead::stored<snakehead::Int>(this, snakehead::own::add<1>(tmp_1 + tmp_2, bonus));
 }
 
 void Account::trace_fields(snakehead::Tracer& t) const
@@ -260,9 +261,9 @@ const snakehead::Descriptor Account::descriptor{"Account", nullptr, &Account::gc
 // (the __init__ @dataclass generates)
 void Size::init_(snakehead::Int w, snakehead::Int h, snakehead::str unit)
 {
-    this->w = snakehead::shaded(w);
-    this->h = snakehead::shaded(h);
-    this->unit = snakehead::shaded(unit);
+    this->w = snakehead::stored<snakehead::Int>(this, w);
+    this->h = snakehead::stored<snakehead::Int>(this, h);
+    this->unit = snakehead::stored<snakehead::str>(this, unit);
 }
 
 // (the __repr__ @dataclass generates)
@@ -325,9 +326,9 @@ const snakehead::Descriptor Point::descriptor{"Point", nullptr, nullptr, "__main
 // (the __init__ @dataclass generates)
 void Rgb::init_(snakehead::Int r, snakehead::Int g, snakehead::Int b)
 {
-    this->r = snakehead::shaded(r);
-    this->g = snakehead::shaded(g);
-    this->b = snakehead::shaded(b);
+    this->r = snakehead::stored<snakehead::Int>(this, r);
+    this->g = snakehead::stored<snakehead::Int>(this, g);
+    this->b = snakehead::stored<snakehead::Int>(this, b);
 }
 
 // (the __repr__ @dataclass generates)
@@ -418,7 +419,7 @@ void main()
     a->add(snakehead::init(snakehead::make<Item>(), "rope", Kind::TOOL, 1.0));
     SNK_CHECK(112);
     a->items[0]->weight = 2.5;
-    a->slots.store(0) = 5;
+    a->slots.set(0, 5);
     a->tags.add("red");
     a->counts.set("rope", 1);
     snakehead::print(a->items, b->items, a->slots, b->slots, a->tags.sorted(), b->tags.sorted(),

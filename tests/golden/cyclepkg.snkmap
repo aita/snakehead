@@ -13,20 +13,20 @@ f 54 60 1 <module>
 file cyclepkg.world.impl.cpp cyclepkg/world.py
 20 7 def __init__(self) -> None:
 25 8 self.units: list[Unit] = []
-f 21 26 7 __init__
-29 10 def add(self, u: Unit) -> None:
-34 11 self.units.append(u)
-f 30 35 10 add
-38 13 def spawn(self, name: str) -> Unit:
-43 14 u = units.Unit(name)
-46 15 u.place(self)
-48 16 return u
-f 39 49 13 spawn
-52 18 def names(self) -> str:
-58 19 return ", ".join(u.name for u in self.units)
-f 53 64 18 names
-80 2 from . import units
-f 81 87 1 <module>
+f 21 27 7 __init__
+30 10 def add(self, u: Unit) -> None:
+35 11 self.units.append(u)
+f 31 36 10 add
+39 13 def spawn(self, name: str) -> Unit:
+44 14 u = units.Unit(name)
+47 15 u.place(self)
+49 16 return u
+f 40 50 13 spawn
+53 18 def names(self) -> str:
+59 19 return ", ".join(u.name for u in self.units)
+f 54 65 18 names
+81 2 from . import units
+f 82 88 1 <module>
 file cyclepkg.snk_u_main.cppm cyclepkg/__main__.py
 0 13 main()
 file cyclepkg.snk_u_main.impl.cpp cyclepkg/__main__.py

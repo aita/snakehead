@@ -89,9 +89,9 @@ const snakehead::Descriptor Move::descriptor{"Move", nullptr, nullptr, "__main__
 // (the __init__ @dataclass generates)
 void Tag::init_(snakehead::str name, snakehead::str color, snakehead::Int uses)
 {
-    this->name = snakehead::shaded(name);
-    this->color = snakehead::shaded(color);
-    this->uses = snakehead::shaded(uses);
+    this->name = snakehead::stored<snakehead::str>(this, name);
+    this->color = snakehead::stored<snakehead::str>(this, color);
+    this->uses = snakehead::stored<snakehead::Int>(this, uses);
 }
 
 // (the __repr__ @dataclass generates)
@@ -124,9 +124,9 @@ const snakehead::Descriptor Tag::descriptor{"Tag", nullptr, &Tag::gc_type, "__ma
 // (the __init__ @dataclass generates)
 void Version::init_(snakehead::Int major, snakehead::Int minor, snakehead::str label)
 {
-    this->major = snakehead::shaded(major);
-    this->minor = snakehead::shaded(minor);
-    this->label = snakehead::shaded(label);
+    this->major = snakehead::stored<snakehead::Int>(this, major);
+    this->minor = snakehead::stored<snakehead::Int>(this, minor);
+    this->label = snakehead::stored<snakehead::str>(this, label);
 }
 
 // (the __eq__ @dataclass generates)
@@ -361,7 +361,7 @@ const snakehead::Descriptor Stamp::descriptor{"Stamp", nullptr, nullptr, "__main
 // (the __init__ @dataclass generates)
 void Handle::init_(snakehead::Int n)
 {
-    this->n = snakehead::shaded(n);
+    this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
 void Handle::trace_fields(snakehead::Tracer& t) const
@@ -380,8 +380,8 @@ const snakehead::Descriptor Handle::descriptor{"Handle", nullptr, &Handle::gc_ty
 void Group::init_(snakehead::set<snakehead::str> members, std::variant<snakehead::Int,
                   snakehead::str> owner, Group* parent)
 {
-    this->members = snakehead::shaded(members);
-    this->owner = snakehead::shaded(owner);
+    this->members = snakehead::stored<snakehead::set<snakehead::str>>(this, members);
+    this->owner = snakehead::stored<std::variant<snakehead::Int, snakehead::str>>(this, owner);
     this->parent = parent;
 }
 
@@ -435,7 +435,7 @@ void main()
     snakehead::print(snakehead::len(seen), seen[Cell{0, 0, 0}], seen.contains(Cell{1, 2, 9}), seen);
     snakehead::dict<Move, snakehead::Int> moves = snakehead::dict<Move, snakehead::Int>{{Move{Cell{0, 0, 0}, Cell{0, 1, 0}},
                                                                                          1}};
-    moves[Move{Cell{0, 0, 5}, Cell{0, 1, 0}}] += 1;
+    moves.update(Move{Cell{0, 0, 5}, Cell{0, 1, 0}}, snakehead::aug_add{}, 1);
     snakehead::print(moves, moves.contains(Move{Cell{1, 1, 0}, Cell{0, 0, 0}}));
     snakehead::set<Tag*> tags = snakehead::set<Tag*>{snakehead::init(snakehead::make<Tag>(), "a", "red", 0),
                                                      snakehead::init(snakehead::make<Tag>(), "a", "blue", 0),

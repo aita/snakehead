@@ -16,11 +16,11 @@ f 46 51 23 bump
 54 15 EVENTS: list[str] = []
 60 16 REGISTRY: list[Player] = []
 61 17 LEVELS: tuple[int, ...] = (1, 2, 3)
-62 18 items: list[int] = [1, 2]
-64 19 HERO = Player("hero")
-69 20 FIRST = log("registry")
-f 55 73 1 <module>
-76 15 EVENTS: list[str] = []
+64 18 items: list[int] = [1, 2]
+67 19 HERO = Player("hero")
+72 20 FIRST = log("registry")
+f 55 76 1 <module>
+79 15 EVENTS: list[str] = []
 file rules.hpp rules.py
 file rules.cpp rules.py
 14 8 def rule_count() -> int:
@@ -77,12 +77,12 @@ f 83 121 47 main
 131 11 from rules import RULES, rule_count
 133 20 ORIGIN = Vec(1, 2)
 134 21 NAMES: list[str] = ["a", "b"]
-135 22 SIZES: Final = (3, 4)
-136 23 SCALE = 2.5
-137 24 LOOKUP = {n: len(n) * 2 for n in NAMES}
-143 25 _hidden = [10]
-145 26 START = log("tables")
-f 125 149 1 <module>
-152 9 import registry
-171 47 def main() -> None:
-176 61 main()
+136 22 SIZES: Final = (3, 4)
+138 23 SCALE = 2.5
+139 24 LOOKUP = {n: len(n) * 2 for n in NAMES}
+145 25 _hidden = [10]
+147 26 START = log("tables")
+f 125 151 1 <module>
+154 9 import registry
+173 47 def main() -> None:
+178 61 main()

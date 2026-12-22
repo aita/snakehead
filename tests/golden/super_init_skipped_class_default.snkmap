@@ -8,64 +8,64 @@ file super_init_skipped_class_default.cppm super_init_skipped_class_default.py
 192 62 class Late(Point):
 file super_init_skipped_class_default.impl.cpp super_init_skipped_class_default.py
 0 99 main()
-g 43
-g 52
-76 20 def __init__(self, ready: bool) -> None:
-81 21 self.ready = ready
-82 22 if ready:
-83 23 super().__init__(1, "a")
-f 77 85 20 __init__
-121 50 def __post_init__(self) -> None:
-129 51 if self.x > 5:
-131 52 self.w = 9
-f 122 133 50 __post_init__
-152 56 def __init__(self, go: bool, x: int) -> None:
-157 57 self.s = 1
-158 58 if go:
-159 59 super().__init__(x)
-f 153 161 56 __init__
-178 63 def __init__(self) -> None:
-183 64 self.f = 0
-184 65 super().__init__(8)
-185 66 self.g = 3
-186 67 self.z = 4
-f 179 187 63 __init__
-206 26 def names(p: Pair) -> list[str]:
-211 27 out: list[str] = []
-214 28 for k, v in vars(p).items():
-218 29 out.append(k)
-220 30 return out
-f 207 221 26 names
-224 33 def what(p: Pair) -> str:
-231 35 case Pair(1, yy):
-243 36 return "one, y=" + yy
-244 37 case Pair(y=yy):
-248 38 return "y=" + yy
-250 40 return "none"
-f 225 252 33 what
-255 70 def pnames(p: Point) -> list[str]:
-260 71 out: list[str] = []
-263 72 for k, v in vars(p).items():
-267 73 out.append(k)
-269 74 return out
-f 256 270 70 pnames
-273 77 def main() -> None:
-281 78 c: Pair = Maybe(False)
-283 79 d: Pair = Maybe(False)
-286 80 print(hasattr(c, "y"), hasattr(c, ["y"][0]), c.y, names(c), what(c))
-296 81 c.x = 1
-297 82 d.x = 1
-299 83 print(repr(c), c == d, names(c), what(c))
-306 84 c.y += "e"
-310 85 print(c.y, names(c), what(c), c == d)
-318 86 print(repr(Maybe(True)), what(Maybe(True)), names(Maybe(True)))
-330 87 a: Point = Some(True, 7)
-332 88 b: Point = Some(True, 3)
-334 89 e: Point = Some(False, 0)
-337 90 print(pnames(a), pnames(b), pnames(e), a.w, b.w, e.w, e.y)
-352 91 b.w = 4
-353 92 setattr(e, ["w"][0], 1)
-357 93 print(pnames(b), pnames(e), e.w, hasattr(e, "y"))
-365 94 late: Point = Late()
-368 95 print(pnames(late), late.w)
-f 274 373 77 main
+g 45
+g 54
+78 20 def __init__(self, ready: bool) -> None:
+83 21 self.ready = ready
+84 22 if ready:
+85 23 super().__init__(1, "a")
+f 79 87 20 __init__
+126 50 def __post_init__(self) -> None:
+134 51 if self.x > 5:
+136 52 self.w = 9
+f 127 138 50 __post_init__
+157 56 def __init__(self, go: bool, x: int) -> None:
+162 57 self.s = 1
+163 58 if go:
+164 59 super().__init__(x)
+f 158 166 56 __init__
+183 63 def __init__(self) -> None:
+188 64 self.f = 0
+189 65 super().__init__(8)
+190 66 self.g = 3
+191 67 self.z = 4
+f 184 192 63 __init__
+211 26 def names(p: Pair) -> list[str]:
+216 27 out: list[str] = []
+219 28 for k, v in vars(p).items():
+223 29 out.append(k)
+225 30 return out
+f 212 226 26 names
+229 33 def what(p: Pair) -> str:
+236 35 case Pair(1, yy):
+248 36 return "one, y=" + yy
+249 37 case Pair(y=yy):
+253 38 return "y=" + yy
+255 40 return "none"
+f 230 257 33 what
+260 70 def pnames(p: Point) -> list[str]:
+265 71 out: list[str] = []
+268 72 for k, v in vars(p).items():
+272 73 out.append(k)
+274 74 return out
+f 261 275 70 pnames
+278 77 def main() -> None:
+286 78 c: Pair = Maybe(False)
+288 79 d: Pair = Maybe(False)
+291 80 print(hasattr(c, "y"), hasattr(c, ["y"][0]), c.y, names(c), what(c))
+301 81 c.x = 1
+302 82 d.x = 1
+304 83 print(repr(c), c == d, names(c), what(c))
+311 84 c.y += "e"
+315 85 print(c.y, names(c), what(c), c == d)
+323 86 print(repr(Maybe(True)), what(Maybe(True)), names(Maybe(True)))
+335 87 a: Point = Some(True, 7)
+337 88 b: Point = Some(True, 3)
+339 89 e: Point = Some(False, 0)
+342 90 print(pnames(a), pnames(b), pnames(e), a.w, b.w, e.w, e.y)
+357 91 b.w = 4
+358 92 setattr(e, ["w"][0], 1)
+362 93 print(pnames(b), pnames(e), e.w, hasattr(e, "y"))
+370 94 late: Point = Late()
+373 95 print(pnames(late), late.w)
+f 279 378 77 main

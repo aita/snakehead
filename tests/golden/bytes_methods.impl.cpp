@@ -56,8 +56,8 @@ void main()
     snakehead::str tmp_6 = snakehead::bytes(std::string_view("x", 1)).decode_utf8();
     SNK_CHECK(14);
     snakehead::print(
-            tmp_4, snk_u,
-            tmp_6);
+            snakehead::line_arg(tmp_4), snk_u,
+            snakehead::line_arg(tmp_6));
     // L16: print("Ünï".encode("utf-8").decode("latin-1"))
     snakehead::bytes tmp_7 = snakehead::encode_utf8("Ünï");
     SNK_CHECK(16);
@@ -96,7 +96,7 @@ void main()
     snakehead::Int tmp_12 = s.find(116);
     SNK_CHECK(27);
     snakehead::print(snk_u_1, snk_u_2, snk_u_3, snk_u_4,
-            tmp_12, s.find(snakehead::bytes(std::string_view("", 0))));
+            snakehead::line_arg(tmp_12), s.find(snakehead::bytes(std::string_view("", 0))));
     // L30: print(
     //          s.index(b"on"),
     //          s.index(115),
@@ -114,9 +114,9 @@ void main()
     snakehead::Int tmp_15 = s.count(97, 0, 10);
     SNK_CHECK(35);
     snakehead::print(
-            tmp_13,
-            tmp_14, snk_u_5, snk_u_6,
-            tmp_15, s.count(snakehead::bytes(std::string_view("", 0))));
+            snakehead::line_arg(tmp_13),
+            snakehead::line_arg(tmp_14), snk_u_5, snk_u_6,
+            snakehead::line_arg(tmp_15), s.count(snakehead::bytes(std::string_view("", 0))));
     snakehead::print(s.find(snakehead::bytes(std::string_view("at", 2)), -4),
                      s.count(snakehead::bytes(std::string_view("at", 2)), -100, 100));
     snakehead::print(s.startswith(snakehead::bytes(std::string_view("the", 3))),
@@ -176,8 +176,8 @@ void main()
                                                                                               2)));
     SNK_CHECK(65);
     snakehead::print(snk_u_10, snk_u_11, snk_u_12, snk_u_13,
-            tmp_20, ba.replace(snakehead::bytes(std::string_view("l", 1)),
-                               snakehead::bytes(std::string_view("L", 1))));
+            snakehead::line_arg(tmp_20), ba.replace(snakehead::bytes(std::string_view("l", 1)),
+                                                    snakehead::bytes(std::string_view("L", 1))));
     // L68: print(
     //          ba.startswith(b"Hell"),
     //          ba.endswith(bytearray(b"ld")),
@@ -193,7 +193,7 @@ void main()
     snakehead::str tmp_21 = ba.decode_utf8();
     SNK_CHECK(73);
     snakehead::print(snk_u_14, snk_u_15, snk_u_16, snk_u_17,
-            tmp_21);
+            snakehead::line_arg(tmp_21));
     // L75: print(b"o" in ba, 87 in ba, bytearray(b"or") in ba, ba.index(b"W"))
     bool snk_u_18 = ba.contains(snakehead::bytes(std::string_view("o", 1)));
     bool tmp_22 = ba.contains(87);

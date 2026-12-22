@@ -22,7 +22,7 @@ void C::init_(snakehead::Int v)
     static constexpr snakehead::Function fn_{"__init__", "global_aug_order.py", 6};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->v = snakehead::shaded(v);
+    this->v = snakehead::stored<snakehead::Int>(this, v);
 }
 
 void C::trace_fields(snakehead::Tracer& t) const
@@ -56,7 +56,7 @@ snakehead::Int rebind()
     // L27: gv = C(100)
     C* c_1 = snakehead::init(snakehead::make<C>(), 100);
     SNK_CHECK(27);
-    ::snk::global_aug_order::gv = snakehead::shaded(c_1);
+    ::snk::global_aug_order::gv = snakehead::stored_global<C*>(c_1);
     SNK_CHECK(27);
     return 1;
 }
@@ -67,7 +67,7 @@ snakehead::Int rebind_list()
     static constexpr snakehead::Function fn_{"rebind_list", "global_aug_order.py", 37};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    ::snk::global_aug_order::gl = snakehead::shaded(snakehead::list<snakehead::Int>{100});
+    ::snk::global_aug_order::gl = snakehead::stored_global<snakehead::list<snakehead::Int>>(snakehead::list<snakehead::Int>{100});
     return 1;
 }
 
@@ -83,12 +83,12 @@ void snk_h_top()
     snakehead::Int bump_1 = ::snk::global_aug_order::bump();
     SNK_CHECK(19);
     ::snk::global_aug_order::gx = old_1 + bump_1;
-    ::snk::global_aug_order::gx = snakehead::shaded(::snk::global_aug_order::gx);
+    ::snk::global_aug_order::gx = snakehead::stored_global<snakehead::Int>(::snk::global_aug_order::gx);
     snakehead::print(::snk::global_aug_order::gx);
     // L22: gv: C = C(10)
     C* c_1 = snakehead::init(snakehead::make<C>(), 10);
     SNK_CHECK(22);
-    ::snk::global_aug_order::gv = snakehead::shaded(c_1);
+    ::snk::global_aug_order::gv = snakehead::stored_global<C*>(c_1);
     SNK_CHECK(22);
     // L31: gv.v += rebind()
     C* target_1 = ::snk::global_aug_order::gv;
@@ -97,13 +97,13 @@ void snk_h_top()
     SNK_CHECK(31);
     target_1->v = old_2 + rebind_1;
     snakehead::print(::snk::global_aug_order::gv->v);
-    ::snk::global_aug_order::gl = snakehead::shaded(snakehead::list<snakehead::Int>{10});
+    ::snk::global_aug_order::gl = snakehead::stored_global<snakehead::list<snakehead::Int>>(snakehead::list<snakehead::Int>{10});
     // L43: gl[0] += rebind_list()
     snakehead::list<snakehead::Int> target_2 = ::snk::global_aug_order::gl;
     snakehead::Int old_3 = target_2[0];
     snakehead::Int rebind_list_1 = ::snk::global_aug_order::rebind_list();
     SNK_CHECK(43);
-    target_2[0] = old_3 + rebind_list_1;
+    target_2.set(0, old_3 + rebind_list_1);
     snakehead::print(::snk::global_aug_order::gl[0]);
 }
 

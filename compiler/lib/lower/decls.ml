@@ -273,10 +273,23 @@ let template_head (tps : Syntax.Ast.type_param list) =
 
 let template_prefix (f : func) = template_head f.fast.type_params
 
+(* The shadow stack's frame, when the measurement asks for one (Shadow): the parameters that
+   are references (not a boxed one, whose cell is a local), and `this` in a method of a class
+   that is not a value. *)
+let shadow_frame ?(this = false) ~allocates ~enter (params : param list) body =
+  if not (Shadow.enabled ()) then body
+  else
+    (* SNK_ROOTS is a macro of snakehead/check.hpp too, which a module then includes *)
+    let () = uses_tests := true in
+    let ps = List.filter_map (fun (p : param) ->
+        if holds_references p.pty && not p.pvar.boxed then Some (p.pvar.cname_, "decltype(" ^ p.pvar.cname_ ^ ")") else None) params in
+    Shadow.frame ~allocates ~enter ~params:((if this then [ ("this", "decltype(this)") ] else []) @ ps) body
+
 let lower_func (m : module_) src (f : func) : C.decl =
   in_fact_scope (fact_owner_func f) @@ fun () ->
   let fx = make_fctx m src ~ret:f.fsig.ret ~self_cls:None ~params:f.fsig.params ~body:f.body ~gen:None ~is_exit:false in
   let body = finish_body fx (lblock fx top_sx f.body) in
+  let body = shadow_frame ~allocates:(f.unsafe <> None) ~enter:(Semantic.Effects.counts_func f) f.fsig.params body in
   let name, line = if !Lctx.init_of <> None then ("<module>", 1) else (f.name, f.floc_.line) in
   let hidden = !Lctx.init_of = None && Semantic.Names.is_hidden f.name in
   let body = with_frame ~hidden ~enter:(Semantic.Effects.counts_func f) ~poll:(Semantic.Effects.polls_at_entry_func f) m ~name ~line ~ret:(cty f.fsig.ret) body in
@@ -349,6 +362,7 @@ let lower_closure ?(out_of_line = false) (m : module_) src (f : func) : C.decl *
   (* in a method: self is the field self_ *)
   let fx = if f.captures_self <> None then { fx with self_via = Some "self_" } else fx in
   let body = finish_body fx (lblock fx top_sx f.body) in
+  let body = shadow_frame ~allocates:(f.unsafe <> None) ~enter:(Semantic.Effects.counts_func f) f.fsig.params body in
   let body = with_frame ~enter:(Semantic.Effects.counts_func f) ~poll:(Semantic.Effects.polls_at_entry_func f) m ~name:(if f.name = "lambda" then "<lambda>" else f.name) ~line:f.floc_.line ~ret:(cty f.fsig.ret) body in
   let name = closure_struct f in
   (* in a generic function: a template of its type parameters *)
@@ -534,15 +548,32 @@ let lower_generator ?(deferred = false) ?(specialise : string list option = None
                   body = start; fsrc = None; prefix = "SNK_ALWAYS_INLINE " } in
   let next = { C.comment = [ "The next value into `out`, or false when the generator is finished." ];
                ret = "bool"; name = "next"; params = [ targ elt ^ "& out" ]; qual = " override"; inits = [];
-               body = [ C.s (C.Decl ("snakehead::RunningLink", "running_", C.NoInit));
+               (* next_ is called by compiled code alone, from a loop that holds the generator in
+                  its frame, and the body's frame roots the rest (step_ below). next() is the
+                  runtime's way in too (list(g), a key function's generator), whose frame may hold
+                  what it made in no root: an unrooted frame while the body runs, so that what
+                  the body calls collects nothing. *)
+               body = (if Shadow.enabled () then [ C.s (C.Decl ("snakehead::Unrooted", "unrooted_", C.NoInit)) ] else [])
+                      @ [ C.s (C.Decl ("snakehead::RunningLink", "running_", C.NoInit));
                         C.s (C.ExprS (C.Call (C.Id "snakehead::link_running", [ C.Id "this"; C.Id "running_" ])));
                         C.s (C.Decl ("const bool", "yielded_", C.Eq (C.Call (C.Id next_, [ C.Id "out" ]))));
                         C.s (C.ExprS (C.Call (C.Id "snakehead::unlink_running", [ C.Id "running_" ])));
                         C.s (C.Return (Some (C.Id "yielded_"))) ];
                fsrc = None; prefix = "" } in
+  (* the machine's frame on the shadow stack: `this` (the body names its fields, its locals,
+     without it), `out` (a yield's value, which the caller's slot keeps only once next_ has
+     returned: a safe point comes after the yield's assignment) and the locals of the C++ body,
+     pushed before the switch (a case label may not jump past it); its safe points where the
+     generator counts its depth *)
+  let step_frame body =
+    if not (Shadow.enabled ()) then body
+    else
+      let () = uses_tests := true in
+      Shadow.frame ~context:"snakehead::ctx()" ~always:[ "this"; "out" ] ~allocates:(f.unsafe <> None)
+        ~enter:(Semantic.Effects.counts_func f) ~params:[ ("this", "decltype(this)"); ("out", "decltype(out)") ] body in
   let step_fn = { C.comment = [ "The machine: runs to the next yield (true) or to the end (false)." ];
                   ret = "bool"; name = step; params = [ targ elt ^ "& out" ]; qual = ""; inits = [];
-                  body = gfn @ [
+                  body = gfn @ step_frame [
                            C.s (C.Decl ("const int", resume, C.Eq (C.Id "state")));
                            C.s (C.ExprS (C.Bin ("=", C.Id "state", C.Id "snakehead::running_state")));
                            C.s (C.Switch (C.Id resume,
@@ -656,6 +687,12 @@ let lower_method_one ?(out_of_line = false) (m : module_) src (c : cls) (me : me
     else param_decls ~by_value:(assigned_params me.msig.params me.mbody) ~defaults:false me.msig.params in
   let body =
     if is_exit && me.msig.ret = TNone then body @ [ C.s (C.Return (Some (C.Id "false"))) ] else body in
+  let body = shadow_frame ~this:(not c.value) ~allocates:(me.munsafe <> None) ~enter:(Semantic.Effects.counts_meth me) (if is_exit then [] else me.msig.params) body in
+  (* a method the runtime calls (dict keys, printing, a with statement) runs as an unrooted
+     frame: the runtime's frame under it may hold references in no root (SPEC.md 10, 0.2) *)
+  let body =
+    if Shadow.enabled () && me.munsafe <> None && (runtime_called me || is_exit || me.mname = "__enter__")
+    then C.s (C.Decl ("snakehead::Unrooted", "unrooted_", C.NoInit)) :: body else body in
   let body = with_frame ~enter:(Semantic.Effects.counts_meth me) ~poll:(Semantic.Effects.polls_at_entry_meth me) ~onward:(runtime_called me) ~hidden:(Semantic.Decl.trampoline_of_name me.mname) m ~name:me.mname ~line:me.mloc.line ~ret body in
   let f = { C.comment = header_comment src ~decorators:(claim_locs me.mnoalloc me.mnoraise) me.mloc @ doc_comment me.mdoc; ret; name = method_cpp_name me;
              params; qual = (if c.value then " const" else if overrides_host c me then " override" else ""); inits = []; body;
@@ -839,7 +876,7 @@ let dc_init_method (c : cls) =
   let set (f : field) =
     let n = Semantic.Names.cpp f.fname in
     let v = dc_value c f.fname in
-    let v = if is_member_field f.fty then v else shaded_store f.fty v in
+    let v = if is_member_field f.fty then v else store_into f.fty (C.Id "this") v in
     (* a field that may be read before it is set (a subclass's __init__ may skip this one):
        its bit set, as every write of it does (Lexpr.field_cpp) *)
     let target = match bit_field c f.fname with

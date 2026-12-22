@@ -21,7 +21,7 @@ void Plugin::init_(snakehead::Int n)
     static constexpr snakehead::Function fn_{"__init__", "addons.py", 6};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->n = snakehead::shaded(n);
+    this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
 // L9: def run(self) -> str:
@@ -79,7 +79,7 @@ const snakehead::Descriptor Upper::descriptor{"addons.Upper", &Plugin::descripto
 // (the __init__ @dataclass generates)
 void Settings::init_(snakehead::Int level)
 {
-    this->level = snakehead::shaded(level);
+    this->level = snakehead::stored<snakehead::Int>(this, level);
 }
 
 void Settings::trace_fields(snakehead::Tracer& t) const

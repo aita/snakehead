@@ -154,7 +154,7 @@ template <> inline snakehead::Int Counter::add<snakehead::Int>(snakehead::Int x)
     static constexpr snakehead::Function fn_{"add", "generic_constrained_methods.py", 31};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    n = snakehead::shaded(n + 1);
+    n = snakehead::stored<snakehead::Int>(this, n + 1);
     return x * 2;
 }
 // L31: def add[T: (int, float)](self, x: T) -> T:
@@ -163,7 +163,7 @@ template <> inline double Counter::add<double>(double x)
     static constexpr snakehead::Function fn_{"add", "generic_constrained_methods.py", 31};
     SNK_FRAME(double);
     SNK_ENTER();
-    n = snakehead::shaded(n + 1);
+    n = snakehead::stored<snakehead::Int>(this, n + 1);
     return x * 2.0;
 }
 

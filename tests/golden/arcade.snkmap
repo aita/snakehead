@@ -6,12 +6,12 @@ file arcade.board.cppm arcade/board.py
 file arcade.board.impl.cpp arcade/board.py
 21 6 def __init__(self) -> None:
 26 7 self.cells: list[int] = []
-27 8 for _ in range(SIZE * SIZE):
-28 9 self.cells.append(0)
-f 22 30 6 __init__
-33 11 def put(self, row: int, col: int, value: int) -> None:
-38 12 self.cells[row * SIZE + col] = value
-f 34 40 11 put
+28 8 for _ in range(SIZE * SIZE):
+29 9 self.cells.append(0)
+f 22 31 6 __init__
+34 11 def put(self, row: int, col: int, value: int) -> None:
+39 12 self.cells[row * SIZE + col] = value
+f 35 40 11 put
 43 14 def get(self, row: int, col: int) -> int:
 48 15 return self.cells[row * SIZE + col]
 f 44 49 14 get

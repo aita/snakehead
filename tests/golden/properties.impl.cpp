@@ -106,7 +106,8 @@ void Counter::init_()
     static constexpr snakehead::Function fn_{"__init__", "properties.py", 30};
     SNK_FRAME(void);
     SNK_ENTER();
-    items = snakehead::shaded(snakehead::list<snakehead::Int>());
+    items = snakehead::stored<snakehead::list<snakehead::Int>>(this,
+                                                               snakehead::list<snakehead::Int>());
 }
 
 // L34: def total(self) -> int:
@@ -159,7 +160,8 @@ void snk_h_top()
     Rect* rect_1 = snakehead::init(snakehead::make<Rect>(), 2.0, 3.0);
     Square* square_1 = snakehead::init(snakehead::make<Square>(), 4.0);
     SNK_CHECK(46);
-    ::snk::properties::shapes = snakehead::shaded(snakehead::list<Rect*>{rect_1, square_1});
+    ::snk::properties::shapes = snakehead::stored_global<snakehead::list<Rect*>>(snakehead::list<Rect*>{rect_1,
+                                                                                                        square_1});
     for (Rect* s_item_1 : ::snk::properties::shapes) {
         ::snk::properties::s = s_item_1;
         SNK_SAFEPOINT(47);
@@ -182,7 +184,7 @@ void snk_h_top()
     // L50: c = Counter()
     Counter* counter_1 = snakehead::init(snakehead::make<Counter>());
     SNK_CHECK(50);
-    ::snk::properties::c = snakehead::shaded(counter_1);
+    ::snk::properties::c = snakehead::stored_global<Counter*>(counter_1);
     SNK_CHECK(50);
     // L51: print(c.total, c.first)
     snakehead::Int total_1 = ::snk::properties::c->total();
@@ -203,7 +205,7 @@ void snk_h_top()
     // L55: c2 = Counter()
     Counter* counter_2 = snakehead::init(snakehead::make<Counter>());
     SNK_CHECK(55);
-    ::snk::properties::c2 = snakehead::shaded(counter_2);
+    ::snk::properties::c2 = snakehead::stored_global<Counter*>(counter_2);
     SNK_CHECK(55);
     snakehead::try_(
         [&] {

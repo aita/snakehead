@@ -30,7 +30,7 @@ void Bad::init_(snakehead::Int code)
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::set_exception_args(this);
-    this->code = snakehead::shaded(code);
+    this->code = snakehead::stored<snakehead::Int>(this, code);
 }
 
 void Bad::trace_fields(snakehead::Tracer& t) const
@@ -53,12 +53,15 @@ void Base::init_(snakehead::Int n)
     static constexpr snakehead::Function fn_{"__init__", "super_init_branches.py", 19};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::set_field(this, &Base::n, &Base::fields_set_, 0) = snakehead::shaded(n);
-    snakehead::set_field(this, &Base::label, &Base::fields_set_, 1) = snakehead::shaded("");
+    snakehead::set_field(this, &Base::n, &Base::fields_set_,
+                         0) = snakehead::stored<snakehead::Int>(this, n);
+    snakehead::set_field(this, &Base::label, &Base::fields_set_,
+                         1) = snakehead::stored<snakehead::str>(this, "");
     // L22: self.label = self.describe()
     snakehead::str describe_1 = describe();
     SNK_CHECK(22);
-    snakehead::set_field(this, &Base::label, &Base::fields_set_, 1) = snakehead::shaded(describe_1);
+    snakehead::set_field(this, &Base::label, &Base::fields_set_,
+                         1) = snakehead::stored<snakehead::str>(this, describe_1);
 }
 
 // L24: def describe(self) -> str:
@@ -96,7 +99,8 @@ void Half::init_(bool on)
     if (on) {
         snakehead::set_field(this, &Base::n, &Base::fields_set_, 0) = 5;
     } else {
-        snakehead::set_field(this, &Base::label, &Base::fields_set_, 1) = snakehead::shaded("off");
+        snakehead::set_field(this, &Base::label, &Base::fields_set_,
+                             1) = snakehead::stored<snakehead::str>(this, "off");
     }
 }
 
@@ -129,12 +133,13 @@ void Matched::init_(snakehead::str kind)
     static constexpr snakehead::Function fn_{"__init__", "super_init_branches.py", 41};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->kind = snakehead::shaded(kind);
+    this->kind = snakehead::stored<snakehead::str>(this, kind);
     if (kind == "one") {
         Base::init_(1);
         SNK_CHECK(45);
     } else {
-        snakehead::set_field(this, &Base::n, &Base::fields_set_, 0) = snakehead::shaded(-1);
+        snakehead::set_field(this, &Base::n, &Base::fields_set_,
+                             0) = snakehead::stored<snakehead::Int>(this, -1);
     }
 }
 
@@ -175,7 +180,7 @@ void Tried::init_(snakehead::Int n)
         },
         snakehead::except<Bad>([&](Bad* e) {
             snakehead::set_field(this, &Base::n, &Base::fields_set_,
-                                 0) = snakehead::shaded(e->code);
+                                 0) = snakehead::stored<snakehead::Int>(this, e->code);
         }));
     SNK_PASS
 }
@@ -227,7 +232,7 @@ void Within::init_(snakehead::Int n)
     static constexpr snakehead::Function fn_{"__init__", "super_init_branches.py", 72};
     SNK_FRAME(void);
     SNK_ENTER();
-    extra = snakehead::shaded(n);
+    extra = snakehead::stored<snakehead::Int>(this, n);
     snakehead::with_(snk_fn_, 74, snakehead::make<Quiet>(), [&](Quiet*) {
         SNK_FRAME(void);
         Base::init_(n * 2);
@@ -321,7 +326,8 @@ void D::init_()
     SNK_CHECK(105);
     // L106: self.d = self.a + self.c
     SNK_REQUIRE(snakehead::field_set_ok(this, &A::fields_set_, 0, "a"), 106);
-    d = snakehead::shaded(snakehead::get_field(this, &A::a, &A::fields_set_, 0, "a") + c);
+    d = snakehead::stored<snakehead::Int>(this,
+                                          snakehead::get_field(this, &A::a, &A::fields_set_, 0, "a") + c);
 }
 
 void D::trace_fields(snakehead::Tracer& t) const
@@ -343,11 +349,12 @@ void Checked::init_(snakehead::Int n)
     static constexpr snakehead::Function fn_{"__init__", "super_init_branches.py", 110};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::set_field(this, &Checked::n, &Checked::fields_set_, 0) = snakehead::shaded(n);
+    snakehead::set_field(this, &Checked::n, &Checked::fields_set_,
+                         0) = snakehead::stored<snakehead::Int>(this, n);
     snakehead::set_field(this, &Checked::names, &Checked::fields_set_,
-                         1) = snakehead::shaded(snakehead::list<snakehead::str>{"n" + snakehead::to_str(n)});
+                         1) = snakehead::stored<snakehead::list<snakehead::str>>(this, snakehead::list<snakehead::str>{"n" + snakehead::to_str(n)});
     snakehead::set_field(this, &Checked::tail, &Checked::fields_set_,
-                         2) = snakehead::shaded(snakehead::list<snakehead::Int>{n, n});
+                         2) = snakehead::stored<snakehead::list<snakehead::Int>>(this, snakehead::list<snakehead::Int>{n, n});
     check();
     SNK_CHECK(114);
 }
@@ -421,7 +428,8 @@ void Lazy::init_(snakehead::Int n)
     static constexpr snakehead::Function fn_{"__init__", "super_init_branches.py", 128};
     SNK_FRAME(void);
     SNK_ENTER();
-    mine = snakehead::shaded(snakehead::list<snakehead::str>{snakehead::to_str(n)} * 3);
+    mine = snakehead::stored<snakehead::list<snakehead::str>>(this,
+                                                              snakehead::list<snakehead::str>{snakehead::to_str(n)} * 3);
     if (n % 2 == 0) {
         Checked::init_(n);
         SNK_CHECK(131);
@@ -560,7 +568,8 @@ void main()
     // L163: print(h.n, h.on)
     SNK_REQUIRE(snakehead::field_set_ok(h, &Base::fields_set_, 0, "n"), 163);
     snakehead::print(snakehead::get_field(h, &Base::n, &Base::fields_set_, 0, "n"), h->on);
-    snakehead::set_field(h, &Base::label, &Base::fields_set_, 1) = snakehead::shaded("late");
+    snakehead::set_field(h, &Base::label, &Base::fields_set_,
+                         1) = snakehead::stored<snakehead::str>(h, "late");
     // L165: print(show(h), Half(False).label)
     snakehead::str show_1 = ::snk::super_init_branches::show(h);
     SNK_CHECK(165);

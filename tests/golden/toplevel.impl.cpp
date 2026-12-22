@@ -60,9 +60,9 @@ void snk_h_top()
         ::snk::toplevel::i = i_i_1;
         ::snk::toplevel::snk_h_set_i = true;
         ::snk::toplevel::TOTAL += ::snk::toplevel::i;
-        ::snk::toplevel::TOTAL = snakehead::shaded(::snk::toplevel::TOTAL);
+        ::snk::toplevel::TOTAL = snakehead::stored_global<snakehead::Int>(::snk::toplevel::TOTAL);
     }
-    ::snk::toplevel::NAMES = snakehead::shaded(snakehead::list<snakehead::str>());
+    ::snk::toplevel::NAMES = snakehead::stored_global<snakehead::list<snakehead::str>>(snakehead::list<snakehead::str>());
     for (snakehead::str w_item_1 : snakehead::list<snakehead::str>{"a", "bb", "ccc"}) {
         ::snk::toplevel::w = w_item_1;
         SNK_SAFEPOINT(14);
@@ -70,25 +70,26 @@ void snk_h_top()
         ::snk::toplevel::NAMES.append(::snk::toplevel::w);
     }
     // L16: A, B = 1, "two"
-    auto values_1 = std::pair<snakehead::Int, snakehead::str>{1, "two"};
-    ::snk::toplevel::A = snakehead::shaded(values_1.first);
-    ::snk::toplevel::B = snakehead::shaded(values_1.second);
+    std::pair<snakehead::Int, snakehead::str> values_1 = std::pair<snakehead::Int, snakehead::str>{1,
+                                                                                                   "two"};
+    ::snk::toplevel::A = snakehead::stored_global<snakehead::Int>(values_1.first);
+    ::snk::toplevel::B = snakehead::stored_global<snakehead::str>(values_1.second);
     snakehead::list<snakehead::Int> snk_h_chained17_0{0};
-    ::snk::toplevel::C = snakehead::shaded(snk_h_chained17_0);
-    ::snk::toplevel::D = snakehead::shaded(snk_h_chained17_0);
-    ::snk::toplevel::WORDS = snakehead::shaded("x");
+    ::snk::toplevel::C = snakehead::stored_global<snakehead::list<snakehead::Int>>(snk_h_chained17_0);
+    ::snk::toplevel::D = snakehead::stored_global<snakehead::list<snakehead::Int>>(snk_h_chained17_0);
+    ::snk::toplevel::WORDS = snakehead::stored_global<snakehead::str>("x");
     ::snk::toplevel::WORDS += "yz";
-    ::snk::toplevel::WORDS = snakehead::shaded(::snk::toplevel::WORDS);
+    ::snk::toplevel::WORDS = snakehead::stored_global<snakehead::str>(::snk::toplevel::WORDS);
     ::snk::toplevel::k = 0;
     while (::snk::toplevel::k < 3) {
         SNK_SAFEPOINT(21);
         ::snk::toplevel::k += 1;
-        ::snk::toplevel::k = snakehead::shaded(::snk::toplevel::k);
+        ::snk::toplevel::k = snakehead::stored_global<snakehead::Int>(::snk::toplevel::k);
     }
     if (::snk::toplevel::TOTAL > 3) {
-        ::snk::toplevel::MODE = snakehead::shaded("big");
+        ::snk::toplevel::MODE = snakehead::stored_global<snakehead::str>("big");
     } else {
-        ::snk::toplevel::MODE = snakehead::shaded("small");
+        ::snk::toplevel::MODE = snakehead::stored_global<snakehead::str>("small");
     }
     snakehead::try_(
         [&] {
@@ -96,7 +97,7 @@ void snk_h_top()
             // L28: VAL = int("12")
             snakehead::Int tmp_1 = snakehead::parse_int("12");
             SNK_CHECK(28);
-            ::snk::toplevel::VAL = snakehead::shaded(tmp_1);
+            ::snk::toplevel::VAL = snakehead::stored_global<snakehead::Int>(tmp_1);
             SNK_CHECK(28);
         },
         snakehead::finally([&] {

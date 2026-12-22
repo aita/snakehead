@@ -27,8 +27,9 @@ void Box::init_()
     SNK_FRAME(void);
     SNK_ENTER();
     n = 0;
-    items = snakehead::shaded(snakehead::list<snakehead::Int>());
-    label = snakehead::shaded("box");
+    items = snakehead::stored<snakehead::list<snakehead::Int>>(this,
+                                                               snakehead::list<snakehead::Int>());
+    label = snakehead::stored<snakehead::str>(this, "box");
 }
 
 void Box::trace_fields(snakehead::Tracer& t) const
@@ -52,7 +53,7 @@ void Shout::init_(snakehead::str text)
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::set_exception_args(this);
-    this->text = snakehead::shaded(text);
+    this->text = snakehead::stored<snakehead::str>(this, text);
 }
 
 void Shout::trace_fields(snakehead::Tracer& t) const
@@ -76,7 +77,7 @@ void Manager::init_(snakehead::str name)
     static constexpr snakehead::Function fn_{"__init__", "generator_expressions.py", 24};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->name = snakehead::shaded(name);
+    this->name = snakehead::stored<snakehead::str>(this, name);
 }
 
 // L27: def __enter__(self) -> str:
@@ -233,7 +234,7 @@ bool summer::snk_h_step(snakehead::Int& out)
             return snakehead::raised_out(this);
         }
         current_1 += sent_6;
-        box->n = snakehead::shaded(current_1);
+        box->n = snakehead::stored<snakehead::Int>(box, current_1);
         operand_3 = box->items;
         current_2 = operand_3[0];
         // L54: yield 7
@@ -252,7 +253,7 @@ bool summer::snk_h_step(snakehead::Int& out)
             return snakehead::raised_out(this);
         }
         current_2 += sent_7;
-        operand_3.store(0) = snakehead::shaded(current_2);
+        operand_3.set(0, current_2);
         snakehead::print("box", box->n, box->items);
         // L57: yield 8)}"
         out = 8;
@@ -269,7 +270,7 @@ bool summer::snk_h_step(snakehead::Int& out)
             state = -1;
             return snakehead::raised_out(this);
         }
-        box->label = snakehead::shaded(snakehead::format("label", sent_8));
+        box->label = snakehead::stored<snakehead::str>(box, snakehead::format("label", sent_8));
         snakehead::print(box->label);
         // L60: yield 9) > 5:
         out = 9;
@@ -918,7 +919,7 @@ void main()
     snakehead::Int tmp_8 = snakehead::send(g, 3);
     SNK_CHECK(118);
     snakehead::print(tmp_8);
-    box->items.store(0) = 500;
+    box->items.set(0, 500);
     // L120: print(g.send(9))
     snakehead::Int tmp_9 = snakehead::send(g, 9);
     SNK_CHECK(120);

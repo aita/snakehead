@@ -32,9 +32,9 @@ void Base::init_(snakehead::Int n)
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::set_field(this, &Base::n, &Base::fields_set_, 0, &Base::fields_order_,
-                         0) = snakehead::shaded(n);
+                         0) = snakehead::stored<snakehead::Int>(this, n);
     snakehead::set_field(this, &Base::label, &Base::fields_set_, 1, &Base::fields_order_,
-                         1) = snakehead::shaded("b");
+                         1) = snakehead::stored<snakehead::str>(this, "b");
 }
 
 void Base::trace_fields(snakehead::Tracer& t) const
@@ -148,7 +148,7 @@ void main()
     }
     snakehead::print(value_1, value_2, value_3);
     snakehead::set_field(b, &Base::label, &Base::fields_set_, 1, &Base::fields_order_,
-                         1) = snakehead::shaded("direct");
+                         1) = snakehead::stored<snakehead::str>(b, "direct");
     // L39: print(hasattr(b, "label"), getattr(b, "label", "none"))
     bool snk_u = snakehead::field_is_set(b, &Base::fields_set_, 1);
     snakehead::str value_4;

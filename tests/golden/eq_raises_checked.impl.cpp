@@ -23,7 +23,7 @@ void Strict::init_(snakehead::Int v)
     static constexpr snakehead::Function fn_{"__init__", "eq_raises_checked.py", 8};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->v = snakehead::shaded(v);
+    this->v = snakehead::stored<snakehead::Int>(this, v);
 }
 
 // L11: def __eq__(self, other: object) -> bool:

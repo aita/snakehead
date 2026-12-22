@@ -292,8 +292,8 @@ void kept()
     snakehead::dict<snakehead::Int, snakehead::Int> dd = snakehead::dict<snakehead::Int, snakehead::Int>{{1, 2},
                                                                                                          {3, 4}};
     std::uint64_t k3 = static_cast<std::uint64_t>(3);
-    snakehead::getitem_u64(dd, k3) += 1;
-    snakehead::getitem_u64(dd, k3) *= 2;
+    snakehead::setitem_u64(dd, k3, snakehead::getitem_u64(dd, k3) + 1);
+    snakehead::setitem_u64(dd, k3, snakehead::getitem_u64(dd, k3) * 2);
     snakehead::print(dd, snakehead::getitem_u64(dd, k3));
     snakehead::delitem_u64(dd, k3);
     SNK_CHECK(107);
@@ -429,7 +429,7 @@ void main()
                      snakehead::to_str(RANK_8), snakehead::to_str(static_cast<std::uint64_t>(9)));
     snakehead::list<std::uint8_t> counts{static_cast<std::uint8_t>(254),
                                          static_cast<std::uint8_t>(1)};
-    counts[0] = snakehead::fixed_add<std::uint8_t>(counts[0], static_cast<std::uint8_t>(3));
+    counts.set(0, snakehead::fixed_add<std::uint8_t>(counts[0], static_cast<std::uint8_t>(3)));
     snakehead::print(counts,
                      snakehead::sorted(snakehead::list<std::uint64_t>{h8, static_cast<std::uint64_t>(1), ALL}, false));
     Drone* d = snakehead::init(snakehead::make<Drone>(), static_cast<std::int32_t>(5));

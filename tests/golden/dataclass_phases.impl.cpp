@@ -26,7 +26,7 @@ void BadValue::init_(snakehead::str what)
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::set_exception_args(this);
-    this->what = snakehead::shaded(what);
+    this->what = snakehead::stored<snakehead::str>(this, what);
 }
 
 void BadValue::trace_fields(snakehead::Tracer& t) const
@@ -47,9 +47,9 @@ const snakehead::Descriptor BadValue::descriptor{"BadValue", &snakehead::Excepti
 // (the __init__ @dataclass generates)
 void Meter::init_(snakehead::str name, double value)
 {
-    this->name = snakehead::shaded(name);
+    this->name = snakehead::stored<snakehead::str>(this, name);
     this->value = value;
-    this->history = snakehead::shaded(snakehead::list<double>());
+    this->history = snakehead::stored<snakehead::list<double>>(this, snakehead::list<double>());
     post_init_();
 }
 
@@ -98,10 +98,10 @@ const snakehead::Descriptor Meter::descriptor{"Meter", nullptr, &Meter::gc_type,
 // (the __init__ @dataclass generates)
 void Gauge::init_(snakehead::str name, double value, snakehead::str unit)
 {
-    this->name = snakehead::shaded(name);
+    this->name = snakehead::stored<snakehead::str>(this, name);
     this->value = value;
-    this->history = snakehead::shaded(snakehead::list<double>());
-    this->unit = snakehead::shaded(unit);
+    this->history = snakehead::stored<snakehead::list<double>>(this, snakehead::list<double>());
+    this->unit = snakehead::stored<snakehead::str>(this, unit);
     post_init_();
 }
 
@@ -130,10 +130,10 @@ const snakehead::Descriptor Gauge::descriptor{"Gauge", &Meter::descriptor, &Gaug
 // (the __init__ @dataclass generates)
 void Dial::init_(snakehead::str name, double value, snakehead::Int ticks)
 {
-    this->name = snakehead::shaded(name);
+    this->name = snakehead::stored<snakehead::str>(this, name);
     this->value = value;
-    this->history = snakehead::shaded(snakehead::list<double>());
-    this->ticks = snakehead::shaded(ticks);
+    this->history = snakehead::stored<snakehead::list<double>>(this, snakehead::list<double>());
+    this->ticks = snakehead::stored<snakehead::Int>(this, ticks);
     post_init_();
 }
 
@@ -173,7 +173,7 @@ void Panel::init_(snakehead::str name, double value)
     static constexpr snakehead::Function fn_{"__init__", "dataclass_phases.py", 41};
     SNK_FRAME(void);
     SNK_ENTER();
-    label = snakehead::shaded(name.upper());
+    label = snakehead::stored<snakehead::str>(this, name.upper());
     Gauge::init_(name, value, "A");
 }
 

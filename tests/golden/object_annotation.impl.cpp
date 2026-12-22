@@ -89,9 +89,9 @@ void snk_h_top()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::stack<N> n_obj;
-    ::snk::object_annotation::y = snakehead::shaded(snakehead::box(snakehead::Int(3)));
+    ::snk::object_annotation::y = snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::Int(3)));
     snakehead::with_(snk_fn_, 31, n_obj.make(), [&](snakehead::Int n_1) {
-        ::snk::object_annotation::n = snakehead::shaded(n_1);
+        ::snk::object_annotation::n = snakehead::stored_global<snakehead::Int>(n_1);
         snakehead::print(::snk::object_annotation::n);
     });
     SNK_PASS

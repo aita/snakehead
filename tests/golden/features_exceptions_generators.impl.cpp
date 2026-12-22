@@ -43,7 +43,7 @@ void NotFound::init_(snakehead::str key)
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::set_exception_args(this, snakehead::box("missing " + key));
-    this->key = snakehead::shaded(key);
+    this->key = snakehead::stored<snakehead::str>(this, key);
 }
 
 void NotFound::trace_fields(snakehead::Tracer& t) const
@@ -69,7 +69,7 @@ void Session::init_(snakehead::str name, bool swallow)
     static constexpr snakehead::Function fn_{"__init__", "features_exceptions_generators.py", 23};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->name = snakehead::shaded(name);
+    this->name = snakehead::stored<snakehead::str>(this, name);
     this->swallow = swallow;
 }
 

@@ -329,7 +329,7 @@ void snk_h_top()
     // L31: obj = C()
     C* c_1 = snakehead::init(snakehead::make<C>());
     SNK_CHECK(31);
-    ::snk::list_of_generator_method::obj = snakehead::shaded(c_1);
+    ::snk::list_of_generator_method::obj = snakehead::stored_global<C*>(c_1);
     SNK_CHECK(31);
     // L32: print(list(obj.gen()), list(gen()), local(), obj.both(), sorted(set(obj.it())))
     snakehead::list<snakehead::Int> snk_h_comp_32_11;

@@ -96,7 +96,7 @@ void snk_h_top()
     // L5: BUFFER = bytearray(2)
     snakehead::bytearray tmp_1 = snakehead::bytearray::of_count(2);
     SNK_CHECK(5);
-    ::snk::bytearray_alias_grow::BUFFER = snakehead::shaded(tmp_1);
+    ::snk::bytearray_alias_grow::BUFFER = snakehead::stored_global<snakehead::bytearray>(tmp_1);
     SNK_CHECK(5);
 }
 

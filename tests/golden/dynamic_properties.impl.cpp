@@ -19,7 +19,7 @@ void P::init_(snakehead::Any x)
     static constexpr snakehead::Function fn_{"__init__", "dynamic_properties.py", 3};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->x = snakehead::shaded(x);
+    this->x = snakehead::stored<snakehead::Any>(this, x);
 }
 
 // L7: def double(self):
@@ -116,8 +116,8 @@ void snk_h_top()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::stack<P> p_obj;
-    ::snk::dynamic_properties::p = snakehead::shaded(snakehead::Any());
-    ::snk::dynamic_properties::q = snakehead::shaded(snakehead::Any());
+    ::snk::dynamic_properties::p = snakehead::stored_global<snakehead::Any>(snakehead::Any());
+    ::snk::dynamic_properties::q = snakehead::stored_global<snakehead::Any>(snakehead::Any());
     // L19: print(f(P(4)))
     P* p_1 = snakehead::init(snakehead::make<P>(), snakehead::box(snakehead::Int(4)));
     SNK_CHECK(19);
@@ -133,7 +133,7 @@ void snk_h_top()
     // L21: p = P(3)
     P* p_3 = snakehead::init(snakehead::make<P>(), snakehead::box(snakehead::Int(3)));
     SNK_CHECK(21);
-    ::snk::dynamic_properties::p = snakehead::shaded(snakehead::box(p_3));
+    ::snk::dynamic_properties::p = snakehead::stored_global<snakehead::Any>(snakehead::box(p_3));
     // L22: print(getattr(p, "double"))
     snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "getattr",
                                                 {::snk::dynamic_properties::p, snakehead::box(snakehead::str("double"))});
@@ -190,7 +190,7 @@ void snk_h_top()
     // L48: q = Q(5)
     Q* q_1 = snakehead::init(snakehead::make<Q>(), snakehead::box(snakehead::Int(5)));
     SNK_CHECK(48);
-    ::snk::dynamic_properties::q = snakehead::shaded(snakehead::box(q_1));
+    ::snk::dynamic_properties::q = snakehead::stored_global<snakehead::Any>(snakehead::box(q_1));
     // L49: print(q.double, q.triple, f(q))
     snakehead::Any tmp_6 = snakehead::dyn::eval(snakehead::dyn::Op(34), "double",
                                                 {::snk::dynamic_properties::q});

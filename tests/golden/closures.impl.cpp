@@ -22,8 +22,8 @@ namespace snk::closures {
 // (the __init__ @dataclass generates)
 void Item::init_(snakehead::str name, snakehead::Int price)
 {
-    this->name = snakehead::shaded(name);
-    this->price = snakehead::shaded(price);
+    this->name = snakehead::stored<snakehead::str>(this, name);
+    this->price = snakehead::stored<snakehead::Int>(this, price);
 }
 
 void Item::trace_fields(snakehead::Tracer& t) const
@@ -45,8 +45,8 @@ void Button::init_(snakehead::str label, snakehead::fn<void()> on_click)
     static constexpr snakehead::Function fn_{"__init__", "closures.py", 60};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->label = snakehead::shaded(label);
-    this->on_click = snakehead::shaded(on_click);
+    this->label = snakehead::stored<snakehead::str>(this, label);
+    this->on_click = snakehead::stored<snakehead::fn<void()>>(this, on_click);
 }
 
 // L64: def click(self) -> None:
@@ -102,7 +102,7 @@ void Counter::init_(snakehead::Int step)
     static constexpr snakehead::Function fn_{"__init__", "closures.py", 70};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->step = snakehead::shaded(step);
+    this->step = snakehead::stored<snakehead::Int>(this, step);
     total = 0;
 }
 

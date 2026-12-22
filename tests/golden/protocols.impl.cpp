@@ -32,7 +32,7 @@ void Square::init_(double side)
     static constexpr snakehead::Function fn_{"__init__", "protocols.py", 24};
     SNK_FRAME(void);
     SNK_ENTER();
-    name = snakehead::shaded("square");
+    name = snakehead::stored<snakehead::str>(this, "square");
     this->side = side;
 }
 
@@ -70,7 +70,7 @@ const snakehead::Descriptor Square::descriptor{"Square", nullptr, &Square::gc_ty
 // (the __init__ @dataclass generates)
 void Circle::init_(snakehead::str name, double r)
 {
-    this->name = snakehead::shaded(name);
+    this->name = snakehead::stored<snakehead::str>(this, name);
     this->r = r;
 }
 
@@ -145,7 +145,7 @@ void Fragile::init_()
     static constexpr snakehead::Function fn_{"__init__", "protocols.py", 57};
     SNK_FRAME(void);
     SNK_ENTER();
-    name = snakehead::shaded("fragile");
+    name = snakehead::stored<snakehead::str>(this, "fragile");
 }
 
 // L60: def area(self) -> float:
@@ -185,7 +185,7 @@ void Scene::init_(Shape* main)
     SNK_FRAME(void);
     SNK_ENTER();
     this->main = main;
-    all = snakehead::shaded(snakehead::list<Shape*>{main});
+    all = snakehead::stored<snakehead::list<Shape*>>(this, snakehead::list<Shape*>{main});
 }
 
 // L72: def add(self, s: Shape) -> None:

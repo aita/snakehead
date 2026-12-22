@@ -32,7 +32,7 @@ void Square::init_(double side)
     static constexpr snakehead::Function fn_{"__init__", "features_structural.py", 15};
     SNK_FRAME(void);
     SNK_ENTER();
-    name = snakehead::shaded("square");
+    name = snakehead::stored<snakehead::str>(this, "square");
     this->side = side;
 }
 
@@ -64,7 +64,7 @@ void Circle::init_(double r)
     static constexpr snakehead::Function fn_{"__init__", "features_structural.py", 24};
     SNK_FRAME(void);
     SNK_ENTER();
-    name = snakehead::shaded("circle");
+    name = snakehead::stored<snakehead::str>(this, "circle");
     this->r = r;
 }
 

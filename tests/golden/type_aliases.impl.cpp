@@ -26,7 +26,7 @@ void Ship::init_(snakehead::str name)
     static constexpr snakehead::Function fn_{"__init__", "type_aliases.py", 6};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->name = snakehead::shaded(name);
+    this->name = snakehead::stored<snakehead::str>(this, name);
 }
 
 void Ship::trace_fields(snakehead::Tracer& t) const

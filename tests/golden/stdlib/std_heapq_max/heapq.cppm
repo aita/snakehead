@@ -63,7 +63,7 @@ template <class T> T heappop_max(snakehead::list<T> heap)
     SNK_CHECK(244);
     if (snakehead::len(heap) != 0) {
         T returnitem = heap[0];
-        heap.store(0) = snakehead::shaded(lastelt);
+        heap.set(0, lastelt);
         ::snk::heapq::_siftup_max<T>(heap, 0);
         SNK_CHECK(248);
         return returnitem;
@@ -82,7 +82,7 @@ template <class T> T heapreplace_max(snakehead::list<T> heap, T item)
                   256);
     }
     T returnitem = heap[0];
-    heap.store(0) = snakehead::shaded(item);
+    heap.set(0, item);
     ::snk::heapq::_siftup_max<T>(heap, 0);
     SNK_CHECK(259);
     return returnitem;
@@ -98,7 +98,7 @@ template <class T> T heappushpop_max(snakehead::list<T> heap, T item)
     SNK_LIB_FRAME(T);
     if (snakehead::len(heap) != 0 && item < heap[0]) {
         T returnitem = heap[0];
-        heap.store(0) = snakehead::shaded(item);
+        heap.set(0, item);
         ::snk::heapq::_siftup_max<T>(heap, 0);
         SNK_CHECK(272);
         return returnitem;
@@ -138,13 +138,13 @@ template <class T> void _siftdown_max(snakehead::list<T> heap, snakehead::Int st
         snakehead::Int parentpos = snakehead::rshift(pos - 1, snakehead::Int(1));
         T parent = heap[parentpos];
         if (parent < newitem) {
-            heap.store(pos) = snakehead::shaded(parent);
+            heap.set(pos, parent);
             pos = parentpos;
             continue;
         }
         break;
     }
-    heap.store(pos) = snakehead::shaded(newitem);
+    heap.set(pos, newitem);
 }
 
 // L329: def _siftup_max[T: Ordered](heap: list[T], pos: int) -> None:
@@ -160,11 +160,11 @@ template <class T> void _siftup_max(snakehead::list<T> heap, snakehead::Int pos)
         if (rightpos < endpos && !(heap[rightpos] < heap[childpos])) {
             childpos = rightpos;
         }
-        heap.store(pos) = snakehead::shaded(heap[childpos]);
+        heap.set(pos, heap[childpos]);
         pos = childpos;
         childpos = snakehead::own::add<1>(2 * pos, snakehead::Int(1));
     }
-    heap.store(pos) = snakehead::shaded(newitem);
+    heap.set(pos, newitem);
     ::snk::heapq::_siftdown_max<T>(heap, startpos, pos);
     SNK_CHECK(342);
 }

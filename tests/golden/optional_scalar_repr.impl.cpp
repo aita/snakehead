@@ -28,8 +28,8 @@ void A::init_(std::variant<double, std::monostate> score, std::variant<snakehead
               std::monostate> b)
 {
     this->score = score;
-    this->n = snakehead::shaded(n);
-    this->s = snakehead::shaded(s);
+    this->n = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(this, n);
+    this->s = snakehead::stored<std::variant<snakehead::str, std::monostate>>(this, s);
     this->b = b;
 }
 
@@ -64,8 +64,8 @@ const snakehead::Descriptor A::descriptor{"A", nullptr, &A::gc_type, "__main__",
 // (the __init__ @dataclass generates)
 void Span::init_(std::pair<snakehead::Int, snakehead::Int> ends, snakehead::str name)
 {
-    this->ends = snakehead::shaded(ends);
-    this->name = snakehead::shaded(name);
+    this->ends = snakehead::stored<std::pair<snakehead::Int, snakehead::Int>>(this, ends);
+    this->name = snakehead::stored<snakehead::str>(this, name);
 }
 
 // (the __repr__ @dataclass generates)

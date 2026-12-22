@@ -21,7 +21,7 @@ namespace snk::generic_class_more {
 // (the __init__ @dataclass generates)
 void Leaf::init_(snakehead::str name)
 {
-    this->name = snakehead::shaded(name);
+    this->name = snakehead::stored<snakehead::str>(this, name);
 }
 
 // (the __repr__ @dataclass generates)
@@ -51,8 +51,8 @@ const snakehead::Descriptor Leaf::descriptor{"Leaf", nullptr, &Leaf::gc_type, "_
 // (the __init__ @dataclass generates)
 void Branch::init_(snakehead::str label, snakehead::list<Leaf*> leaves)
 {
-    this->label = snakehead::shaded(label);
-    this->leaves = snakehead::shaded(leaves);
+    this->label = snakehead::stored<snakehead::str>(this, label);
+    this->leaves = snakehead::stored<snakehead::list<Leaf*>>(this, leaves);
 }
 
 // (the __repr__ @dataclass generates)
@@ -158,7 +158,7 @@ void main()
     SNK_CHECK(78);
     snakehead::fn<snakehead::str()> g = b->getter();
     SNK_CHECK(79);
-    b->item = snakehead::shaded("y");
+    b->item = snakehead::stored<snakehead::str>(b, "y");
     // L81: print(g(), b.pair_with(3)())
     snakehead::str result_2 = g();
     SNK_CHECK(81);

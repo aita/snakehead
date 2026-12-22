@@ -25,7 +25,7 @@ void Rng::init_(snakehead::Int seed)
     static constexpr snakehead::Function fn_{"__init__", "masked_shift.py", 16};
     SNK_FRAME(void);
     SNK_ENTER();
-    state_ = snakehead::shaded(seed);
+    state_ = snakehead::stored<snakehead::Int>(this, seed);
 }
 
 // L19: def next(self) -> int:
@@ -40,7 +40,7 @@ snakehead::Int Rng::next()
     x = x ^ snakehead::Int(snakehead::rshift(x, snakehead::Int(17)));
     x = x ^ snakehead::Int(snakehead::lshift_masked(x, snakehead::Int(5),
                                                     std::int64_t{4294967295}));
-    state_ = snakehead::shaded(x);
+    state_ = snakehead::stored<snakehead::Int>(this, x);
     return x;
 }
 

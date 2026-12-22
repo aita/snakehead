@@ -949,6 +949,9 @@ Any call_bound(const Any& self, const Method* m, const Any* args, std::size_t np
         not_yet("the method " + shown + "()");
     Any bound[max_params];
     bind_args(shown, m->params, m->nparams, 1, args, npos, kw, nkw, bound);
+    // the runtime's dynamic code holds what it works on (the operands, a sort's lists) in no
+    // root while the method runs (SPEC.md 10, Snakehead 0.2)
+    const Unrooted held;
     return m->call(self.object(), bound);
 }
 
@@ -957,6 +960,7 @@ Any call_function(FuncObj* f, const Any* args, std::size_t npos, const std::stri
 {
     Any bound[max_params];
     bind_args(f->info->name, f->info->params, f->info->nparams, 0, args, npos, kw, nkw, bound);
+    const Unrooted held;   // (as call_bound's)
     return f->invoke(f, bound);
 }
 
@@ -2043,8 +2047,11 @@ void sort_list(list<Any> l, bool reverse, const Any& key = Any())
     const std::int64_t m = a.size().value();
     if (reverse) {   // CPython reverses, sorts stably, and reverses back
         for (std::int64_t i = 0; i < m / 2; i++) {
-            std::swap(a[Int(i)], a[Int(m - 1 - i)]);
-            std::swap(ka[Int(i)], ka[Int(m - 1 - i)]);
+            const Any t = a[Int(i)], kt = ka[Int(i)];
+            a.set(Int(i), a[Int(m - 1 - i)]);
+            a.set(Int(m - 1 - i), t);
+            ka.set(Int(i), ka[Int(m - 1 - i)]);
+            ka.set(Int(m - 1 - i), kt);
         }
     }
     for (std::int64_t width = 1; width < m; width *= 2) {
@@ -2058,15 +2065,15 @@ void sort_list(list<Any> l, bool reverse, const Any& key = Any())
                 if (raised())
                     return;
                 const std::int64_t from = take_right ? j++ : i++;
-                b[Int(k)] = a[Int(from)];
-                kb[Int(k++)] = ka[Int(from)];
+                b.set(Int(k), a[Int(from)]);
+                kb.set(Int(k++), ka[Int(from)]);
             }
         }
         std::swap(a, b);
         std::swap(ka, kb);
     }
     for (std::int64_t i = 0; i < m; i++)
-        l[Int(i)] = reverse ? a[Int(m - 1 - i)] : a[Int(i)];
+        l.set(Int(i), reverse ? a[Int(m - 1 - i)] : a[Int(i)]);
 }
 
 // "name/k1,k2": the name, and the keywords whose values are the last arguments
@@ -2198,8 +2205,8 @@ Any list_method(const Any& self, std::string_view name, const Any* args, std::si
         const std::int64_t m = l.size().value();
         for (std::int64_t i = 0; i < m / 2; i++) {
             const Any t = l[Int(i)];
-            l[Int(i)] = l[Int(m - 1 - i)];
-            l[Int(m - 1 - i)] = t;
+            l.set(Int(i), l[Int(m - 1 - i)]);
+            l.set(Int(m - 1 - i), t);
         }
         return Any();
     }
@@ -2977,7 +2984,7 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
             const std::int64_t i = int_of(x[1]) < 0 ? int_of(x[1]) + size : int_of(x[1]);
             if (i < 0 || i >= size)
                 fault(FaultKind::IndexError, "list assignment index out of range");
-            l[Int(i)] = x[2];
+            l.set(Int(i), x[2]);
             return Any();
         }
         if (is_dict(x[0])) {

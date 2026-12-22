@@ -109,7 +109,7 @@ void main()
     SNK_CHECK(26);
     snakehead::print(m->ready);
     snakehead::set_field(m, &::snk::parts::Part::label, &::snk::parts::Part::fields_set_,
-                         1) = snakehead::shaded("set later");
+                         1) = snakehead::stored<snakehead::str>(m, "set later");
     snakehead::set_field(m, &::snk::parts::Part::n, &::snk::parts::Part::fields_set_, 0) = 6;
     // L30: print(show(m))
     snakehead::str show_3 = ::snk::parts::show(m);

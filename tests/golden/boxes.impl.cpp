@@ -24,7 +24,7 @@ template <> void Box<snakehead::Int>::init_(snakehead::Int x)
     static constexpr snakehead::Function fn_{"__init__", "boxes.py", 9};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->x = snakehead::shaded(x * 2);
+    this->x = snakehead::stored<snakehead::Int>(this, x * 2);
 }
 
 // L9: def __init__(self, x: T) -> None:
@@ -33,7 +33,7 @@ template <> void Box<double>::init_(double x)
     static constexpr snakehead::Function fn_{"__init__", "boxes.py", 9};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->x = snakehead::shaded(x * 2.0);
+    this->x = snakehead::stored<double>(this, x * 2.0);
 }
 
 // L12: def twice(self) -> T:
@@ -60,8 +60,8 @@ template <> void Grid<snakehead::Int, snakehead::Int>::init_(snakehead::Int x, s
     static constexpr snakehead::Function fn_{"__init__", "boxes.py", 25};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->x = snakehead::shaded(x * 2);
-    this->y = snakehead::shaded(y * 3);
+    this->x = snakehead::stored<snakehead::Int>(this, x * 2);
+    this->y = snakehead::stored<snakehead::Int>(this, y * 3);
 }
 
 // L25: def __init__(self, x: T, y: U) -> None:
@@ -70,8 +70,8 @@ template <> void Grid<snakehead::Int, double>::init_(snakehead::Int x, double y)
     static constexpr snakehead::Function fn_{"__init__", "boxes.py", 25};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->x = snakehead::shaded(x * 2);
-    this->y = snakehead::shaded(y * 3.0);
+    this->x = snakehead::stored<snakehead::Int>(this, x * 2);
+    this->y = snakehead::stored<double>(this, y * 3.0);
 }
 
 // L25: def __init__(self, x: T, y: U) -> None:
@@ -80,8 +80,8 @@ template <> void Grid<double, snakehead::Int>::init_(double x, snakehead::Int y)
     static constexpr snakehead::Function fn_{"__init__", "boxes.py", 25};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->x = snakehead::shaded(x * 2.0);
-    this->y = snakehead::shaded(y * 3);
+    this->x = snakehead::stored<double>(this, x * 2.0);
+    this->y = snakehead::stored<snakehead::Int>(this, y * 3);
 }
 
 // L25: def __init__(self, x: T, y: U) -> None:
@@ -90,8 +90,8 @@ template <> void Grid<double, double>::init_(double x, double y)
     static constexpr snakehead::Function fn_{"__init__", "boxes.py", 25};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->x = snakehead::shaded(x * 2.0);
-    this->y = snakehead::shaded(y * 3.0);
+    this->x = snakehead::stored<double>(this, x * 2.0);
+    this->y = snakehead::stored<double>(this, y * 3.0);
 }
 
 // L29: def total(self) -> float:

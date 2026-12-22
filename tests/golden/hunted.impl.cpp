@@ -25,7 +25,7 @@ namespace snk::hunted {
 // (the __init__ @dataclass generates)
 void Item::init_(snakehead::Int v)
 {
-    this->v = snakehead::shaded(v);
+    this->v = snakehead::stored<snakehead::Int>(this, v);
 }
 
 // (the __eq__ @dataclass generates)
@@ -53,7 +53,7 @@ void Perms::init_()
     SNK_FRAME(void);
     SNK_ENTER();
     p = Perm::R;
-    all = snakehead::shaded(snakehead::list<Perm>{Perm::R, Perm::W});
+    all = snakehead::stored<snakehead::list<Perm>>(this, snakehead::list<Perm>{Perm::R, Perm::W});
 }
 
 void Perms::trace_fields(snakehead::Tracer& t) const
@@ -72,7 +72,7 @@ const snakehead::Descriptor Perms::descriptor{"Perms", nullptr, &Perms::gc_type,
 // (the __init__ @dataclass generates)
 void Link::init_(snakehead::Int v, Link* nxt)
 {
-    this->v = snakehead::shaded(v);
+    this->v = snakehead::stored<snakehead::Int>(this, v);
     this->nxt = nxt;
 }
 
@@ -148,11 +148,14 @@ void Tree::init_(snakehead::str name)
     static constexpr snakehead::Function fn_{"__init__", "hunted.py", 188};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->name = snakehead::shaded(name);
-    kids = snakehead::shaded(std::variant<snakehead::list<Tree*>,
-                             std::monostate>{std::in_place_index<1>});
-    tags = snakehead::shaded(std::variant<snakehead::dict<snakehead::str, snakehead::Int>,
-                             std::monostate>{std::in_place_index<1>});
+    this->name = snakehead::stored<snakehead::str>(this, name);
+    kids = snakehead::stored<std::variant<snakehead::list<Tree*>, std::monostate>>(this,
+                                                                                   std::variant<snakehead::list<Tree*>,
+                                                                                   std::monostate>{std::in_place_index<1>});
+    tags = snakehead::stored<std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate>>(this,
+                                                                                                            std::variant<snakehead::dict<snakehead::str,
+                                                                                                            snakehead::Int>,
+                                                                                                            std::monostate>{std::in_place_index<1>});
 }
 
 // L193: def reset(self) -> None:
@@ -161,10 +164,13 @@ void Tree::reset()
     static constexpr snakehead::Function fn_{"reset", "hunted.py", 193};
     SNK_FRAME(void);
     SNK_ENTER();
-    kids = snakehead::shaded(std::variant<snakehead::list<Tree*>,
-                             std::monostate>{std::in_place_index<0>, snakehead::list<Tree*>()});
-    tags = snakehead::shaded(std::variant<snakehead::dict<snakehead::str, snakehead::Int>,
-                             std::monostate>{std::in_place_index<0>, snakehead::dict<snakehead::str, snakehead::Int>()});
+    kids = snakehead::stored<std::variant<snakehead::list<Tree*>, std::monostate>>(this,
+                                                                                   std::variant<snakehead::list<Tree*>,
+                                                                                   std::monostate>{std::in_place_index<0>, snakehead::list<Tree*>()});
+    tags = snakehead::stored<std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate>>(this,
+                                                                                                            std::variant<snakehead::dict<snakehead::str,
+                                                                                                            snakehead::Int>,
+                                                                                                            std::monostate>{std::in_place_index<0>, snakehead::dict<snakehead::str, snakehead::Int>()});
 }
 
 void Tree::trace_fields(snakehead::Tracer& t) const
@@ -184,8 +190,8 @@ const snakehead::Descriptor Tree::descriptor{"Tree", nullptr, &Tree::gc_type, "_
 // (the __init__ @dataclass generates)
 void Twig::init_(snakehead::Int v, snakehead::list<Twig*> kids)
 {
-    this->v = snakehead::shaded(v);
-    this->kids = snakehead::shaded(kids);
+    this->v = snakehead::stored<snakehead::Int>(this, v);
+    this->kids = snakehead::stored<snakehead::list<Twig*>>(this, kids);
 }
 
 // (the __repr__ @dataclass generates)
@@ -528,7 +534,7 @@ void flag_updates()
     o->p = o->p | Perm::W;
     // L115: o.all[1] ^= Perm.W | Perm.X
     snakehead::list<Perm> target_1 = o->all;
-    target_1[1] = target_1[1] ^ (Perm::W | Perm::X);
+    target_1.set(1, target_1[1] ^ (Perm::W | Perm::X));
     Bits g = Bits::ONE;
     g = g | Bits::TWO;
     // L118: g |= 4

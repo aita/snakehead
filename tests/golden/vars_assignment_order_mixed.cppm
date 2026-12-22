@@ -258,7 +258,7 @@ template <HasTag_protocol HasTag_h> void retag(HasTag_h h, snakehead::str t)
     static constexpr snakehead::Function fn_{"retag", "vars_assignment_order_mixed.py", 40};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::proto_set(HasTag_tag_(h)) = snakehead::shaded(t);
+    snakehead::proto_set(HasTag_tag_(h)) = snakehead::stored<snakehead::str>(h, t);
 }
 
 // L44: def names(o: Root) -> list[str]:

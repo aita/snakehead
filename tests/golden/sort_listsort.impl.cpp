@@ -31,7 +31,7 @@ void Lcg::init_(snakehead::Int seed)
     static constexpr snakehead::Function fn_{"__init__", "sort_listsort.py", 16};
     SNK_FRAME(void);
     SNK_ENTER();
-    state_ = snakehead::shaded(seed);
+    state_ = snakehead::stored<snakehead::Int>(this, seed);
 }
 
 // L19: def next(self) -> int:
@@ -40,8 +40,8 @@ snakehead::Int Lcg::next()
     static constexpr snakehead::Function fn_{"next", "sort_listsort.py", 19};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    state_ = snakehead::shaded(snakehead::own::mod<1>(snakehead::own::add<1>(state_ * 1103515245, snakehead::Int(12345)),
-                                                      snakehead::Int(std::int64_t{2147483648})));
+    state_ = snakehead::stored<snakehead::Int>(this,
+                                               snakehead::own::mod<1>(snakehead::own::add<1>(state_ * 1103515245, snakehead::Int(12345)), snakehead::Int(std::int64_t{2147483648})));
     return snakehead::floordiv(state_, snakehead::Int(65536));
 }
 
@@ -409,7 +409,7 @@ void big_cases()
             snakehead::list<double> make_1 = ::snk::sort_listsort::make(kind, n,
                                                                         snakehead::own::add<1>(7 * n, snakehead::len(kind)));
             SNK_CHECK(109);
-            xs->value = snakehead::shaded(make_1);
+            xs->value = snakehead::stored<snakehead::list<double>>(xs, make_1);
             SNK_CHECK(109);
             // L110: row.append(signature(sorted(xs)))
             snakehead::Int signature_1 = ::snk::sort_listsort::signature(snakehead::sorted(xs->value,

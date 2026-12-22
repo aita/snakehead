@@ -240,7 +240,7 @@ template <class T> T getitem(snakehead::list<T> a, snakehead::Int b)
 // Same as a[b] = c.
 template <class T> void setitem(snakehead::list<T> a, snakehead::Int b, T c)
 {
-    a.store(b) = snakehead::shaded(c);
+    a.set(b, c);
 }
 
 // L172: def delitem[T](a: list[T], b: int, /) -> None:

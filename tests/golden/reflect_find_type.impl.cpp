@@ -24,7 +24,7 @@ void Plugin::init_(snakehead::Int n)
     static constexpr snakehead::Function fn_{"__init__", "reflect_find_type.py", 8};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->n = snakehead::shaded(n);
+    this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
 // L11: def run(self) -> str:

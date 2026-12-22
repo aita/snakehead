@@ -43,8 +43,8 @@ l 131 133
 141 41 h.clear()
 143 42 try:
 147 43 h.item.name = "d"
-l 144 149
-151 45 print("AttributeError:", e)
-l 150 152
-153 42 try:
-f 85 155 22 main
+l 144 150
+152 45 print("AttributeError:", e)
+l 151 153
+154 42 try:
+f 85 156 22 main

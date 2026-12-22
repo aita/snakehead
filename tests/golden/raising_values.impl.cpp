@@ -26,7 +26,7 @@ void Stop::init_(snakehead::str why)
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::set_exception_args(this);
-    this->why = snakehead::shaded(why);
+    this->why = snakehead::stored<snakehead::str>(this, why);
 }
 
 void Stop::trace_fields(snakehead::Tracer& t) const
@@ -62,7 +62,7 @@ void Gate::init_(snakehead::Int limit)
     static constexpr snakehead::Function fn_{"__init__", "raising_values.py", 55};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->limit = snakehead::shaded(limit);
+    this->limit = snakehead::stored<snakehead::Int>(this, limit);
 }
 
 // L58: def pass_(self, x: int) -> int:

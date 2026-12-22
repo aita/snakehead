@@ -25,7 +25,7 @@ void BadSize::init_(snakehead::Int size)
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::set_exception_args(this);
-    this->size = snakehead::shaded(size);
+    this->size = snakehead::stored<snakehead::Int>(this, size);
 }
 
 void BadSize::trace_fields(snakehead::Tracer& t) const
@@ -55,9 +55,10 @@ void Grid::init_(snakehead::Int w, snakehead::Int h)
         SNK_CHECK(17);
         SNK_RAISE(badsize_1, 17);
     }
-    this->w = snakehead::shaded(w);
-    this->h = snakehead::shaded(h);
-    cells = snakehead::shaded(snakehead::list<snakehead::Int>{0} * (w * h));
+    this->w = snakehead::stored<snakehead::Int>(this, w);
+    this->h = snakehead::stored<snakehead::Int>(this, h);
+    cells = snakehead::stored<snakehead::list<snakehead::Int>>(this,
+                                                               snakehead::list<snakehead::Int>{0} * (w * h));
 }
 
 // L22: def area(self) -> int:
@@ -89,10 +90,10 @@ void LabelledGrid::init_(snakehead::str label, snakehead::Int side)
     static constexpr snakehead::Function fn_{"__init__", "two_phase.py", 27};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->label = snakehead::shaded(label.upper());
+    this->label = snakehead::stored<snakehead::str>(this, label.upper());
     Grid::init_(side, side);
     SNK_CHECK(29);
-    title = snakehead::shaded(this->label + " " + snakehead::to_str(w * h));
+    title = snakehead::stored<snakehead::str>(this, this->label + " " + snakehead::to_str(w * h));
 }
 
 void LabelledGrid::trace_fields(snakehead::Tracer& t) const
@@ -119,8 +120,8 @@ void Shape::init_(snakehead::str name, snakehead::Int sides)
     static constexpr snakehead::Function fn_{"__init__", "two_phase.py", 34};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->name = snakehead::shaded(name);
-    this->sides = snakehead::shaded(sides);
+    this->name = snakehead::stored<snakehead::str>(this, name);
+    this->sides = snakehead::stored<snakehead::Int>(this, sides);
 }
 
 void Shape::trace_fields(snakehead::Tracer& t) const
@@ -167,7 +168,7 @@ void Polygon::init_(snakehead::Int sides)
     static constexpr snakehead::Function fn_{"__init__", "two_phase.py", 46};
     SNK_FRAME(void);
     SNK_ENTER();
-    extra = snakehead::shaded(sides * 2);
+    extra = snakehead::stored<snakehead::Int>(this, sides * 2);
     Shape::init_("polygon", snakehead::floordiv(extra, snakehead::Int(2)));
     SNK_CHECK(48);
 }
@@ -190,8 +191,8 @@ const snakehead::Descriptor Polygon::descriptor{"Polygon", &Shape::descriptor, &
 // (the __init__ @dataclass generates)
 void Range::init_(snakehead::Int lo, snakehead::Int hi)
 {
-    this->lo = snakehead::shaded(lo);
-    this->hi = snakehead::shaded(hi);
+    this->lo = snakehead::stored<snakehead::Int>(this, lo);
+    this->hi = snakehead::stored<snakehead::Int>(this, hi);
     post_init_();
 }
 

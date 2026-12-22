@@ -23,7 +23,7 @@ void K::init_(snakehead::Int v)
     static constexpr snakehead::Function fn_{"__init__", "eq_none_container.py", 10};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->v = snakehead::shaded(v);
+    this->v = snakehead::stored<snakehead::Int>(this, v);
 }
 
 // L13: def __eq__(self, other: Any) -> bool:

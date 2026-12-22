@@ -26,7 +26,7 @@ template <> void Box<snakehead::Int>::init_(snakehead::Int x)
     static constexpr snakehead::Function fn_{"__init__", "generic_class_constrained.py", 11};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->x = snakehead::shaded(x * 2);
+    this->x = snakehead::stored<snakehead::Int>(this, x * 2);
 }
 
 // L11: def __init__(self, x: T) -> None:
@@ -35,7 +35,7 @@ template <> void Box<double>::init_(double x)
     static constexpr snakehead::Function fn_{"__init__", "generic_class_constrained.py", 11};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->x = snakehead::shaded(x * 2.0);
+    this->x = snakehead::stored<double>(this, x * 2.0);
 }
 
 // L14: def twice(self) -> T:
@@ -62,7 +62,7 @@ template <> void Box<snakehead::Int>::bump()
     static constexpr snakehead::Function fn_{"bump", "generic_class_constrained.py", 17};
     SNK_FRAME(void);
     SNK_ENTER();
-    x = snakehead::shaded(x + 1);
+    x = snakehead::stored<snakehead::Int>(this, x + 1);
 }
 
 // L17: def bump(self) -> None:
@@ -71,7 +71,7 @@ template <> void Box<double>::bump()
     static constexpr snakehead::Function fn_{"bump", "generic_class_constrained.py", 17};
     SNK_FRAME(void);
     SNK_ENTER();
-    x = snakehead::shaded(x + 1.0);
+    x = snakehead::stored<double>(this, x + 1.0);
 }
 
 // L20: def show(self) -> str:
@@ -132,8 +132,8 @@ template <> void Grid<snakehead::Int, snakehead::Int>::init_(snakehead::Int x, s
     static constexpr snakehead::Function fn_{"__init__", "generic_class_constrained.py", 42};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->x = snakehead::shaded(x * 2);
-    this->y = snakehead::shaded(y * 3);
+    this->x = snakehead::stored<snakehead::Int>(this, x * 2);
+    this->y = snakehead::stored<snakehead::Int>(this, y * 3);
 }
 
 // L42: def __init__(self, x: T, y: U) -> None:
@@ -142,8 +142,8 @@ template <> void Grid<snakehead::Int, double>::init_(snakehead::Int x, double y)
     static constexpr snakehead::Function fn_{"__init__", "generic_class_constrained.py", 42};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->x = snakehead::shaded(x * 2);
-    this->y = snakehead::shaded(y * 3.0);
+    this->x = snakehead::stored<snakehead::Int>(this, x * 2);
+    this->y = snakehead::stored<double>(this, y * 3.0);
 }
 
 // L42: def __init__(self, x: T, y: U) -> None:
@@ -152,8 +152,8 @@ template <> void Grid<double, snakehead::Int>::init_(double x, snakehead::Int y)
     static constexpr snakehead::Function fn_{"__init__", "generic_class_constrained.py", 42};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->x = snakehead::shaded(x * 2.0);
-    this->y = snakehead::shaded(y * 3);
+    this->x = snakehead::stored<double>(this, x * 2.0);
+    this->y = snakehead::stored<snakehead::Int>(this, y * 3);
 }
 
 // L42: def __init__(self, x: T, y: U) -> None:
@@ -162,8 +162,8 @@ template <> void Grid<double, double>::init_(double x, double y)
     static constexpr snakehead::Function fn_{"__init__", "generic_class_constrained.py", 42};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->x = snakehead::shaded(x * 2.0);
-    this->y = snakehead::shaded(y * 3.0);
+    this->x = snakehead::stored<double>(this, x * 2.0);
+    this->y = snakehead::stored<double>(this, y * 3.0);
 }
 
 // L46: def total(self) -> float:
@@ -208,8 +208,8 @@ template <> void Show<snakehead::Int>::init_(snakehead::Int x)
     static constexpr snakehead::Function fn_{"__init__", "generic_class_constrained.py", 51};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->x = snakehead::shaded(snakehead::abs_int(x));
-    tag = snakehead::shaded("v=" + snakehead::to_str(x));
+    this->x = snakehead::stored<snakehead::Int>(this, snakehead::abs_int(x));
+    tag = snakehead::stored<snakehead::str>(this, "v=" + snakehead::to_str(x));
 }
 
 // L51: def __init__(self, x: T) -> None:
@@ -218,8 +218,8 @@ template <> void Show<double>::init_(double x)
     static constexpr snakehead::Function fn_{"__init__", "generic_class_constrained.py", 51};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->x = snakehead::shaded(snakehead::abs(x));
-    tag = snakehead::shaded("v=" + snakehead::to_str(x));
+    this->x = snakehead::stored<double>(this, snakehead::abs(x));
+    tag = snakehead::stored<snakehead::str>(this, "v=" + snakehead::to_str(x));
 }
 
 // L55: def doubled(self) -> T:

@@ -24,7 +24,7 @@ void Oops::init_(snakehead::Int code)
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::set_exception_args(this);
-    this->code = snakehead::shaded(code);
+    this->code = snakehead::stored<snakehead::Int>(this, code);
 }
 
 void Oops::trace_fields(snakehead::Tracer& t) const
@@ -62,7 +62,7 @@ void Scope::init_(snakehead::str name)
     static constexpr snakehead::Function fn_{"__init__", "errors.py", 17};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->name = snakehead::shaded(name);
+    this->name = snakehead::stored<snakehead::str>(this, name);
     depth = 0;
 }
 

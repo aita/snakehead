@@ -22,8 +22,8 @@ void Tag::init_(snakehead::str name, snakehead::list<snakehead::str> log)
     static constexpr snakehead::Function fn_{"__init__", "contains_eq.py", 7};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->name = snakehead::shaded(name);
-    this->log = snakehead::shaded(log);
+    this->name = snakehead::stored<snakehead::str>(this, name);
+    this->log = snakehead::stored<snakehead::list<snakehead::str>>(this, log);
 }
 
 // L11: def __eq__(self, other: object) -> bool:

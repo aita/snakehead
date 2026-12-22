@@ -78,7 +78,8 @@
  *     bare-metal collector may each have one, behind a common API where
  *     that helps (C1); the API and the code they share are open (C2, C3).
  * shared.hpp's shared space is region model (promotion between regions'
- * heaps), which jobs do not use; it is not the shared heap of threads.
+ * heaps), which jobs do not use; threads, not built yet, are to be its
+ * regions (SPEC.md 5.3 T1).
  *
  * **Where it is.** The headers are here (gc.hpp; ref.hpp, Ref<T>, a reference
  * field whose assignment is the write barrier; shared.hpp, the shared heap and
@@ -427,6 +428,8 @@ struct SizeClass {
 struct State {
     SizeClass classes[size_classes] = {};
     std::uint64_t allocated_bytes = 0;
+    /* step_wanted() once allocated_bytes reaches it (collect_step() sets it). */
+    std::uint64_t step_at = 0;
     const Type *constructing = nullptr;
     std::uint32_t unrooted_frames = 0;
     /* The heap's id in the side table (0 until its first use). */
@@ -935,6 +938,17 @@ inline bool in_finalizer() noexcept { return detail::current->state.in_finalizer
 
 /* A whole collection at once (a mark under way is finished first). */
 [[nodiscard]] Status collect() noexcept;
+
+/* Whether collect_step() has work to do: a mark is due, or one or a sweep is
+ * under way and enough was allocated since the last step (64 KiB); always in
+ * test mode. Two loads and a compare, for a safe point in compiled code
+ * (Snakehead SPEC.md 10, 0.2), which calls collect_step() when it answers true
+ * and its frames are rooted. collect_step() sets what it compares against. */
+inline bool step_wanted() noexcept
+{
+    const detail::State &s = detail::current->state;
+    return s.allocated_bytes >= s.step_at;
+}
 
 /* -- objects kept for their user (Type::keep) ----------------------------------
  *

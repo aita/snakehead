@@ -41,6 +41,6 @@ l 109 112
 118 51 xs.sort(key=add_pop, reverse=True)
 f 88 120 42 main
 123 7 xs: list[int] = [3, 1, 2]
-129 54 main()
-f 124 131 1 <module>
-134 7 xs: list[int] = [3, 1, 2]
+131 54 main()
+f 124 133 1 <module>
+136 7 xs: list[int] = [3, 1, 2]

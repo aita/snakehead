@@ -1,0 +1,4 @@
+join: noraise; may allocate: line 8 allocates a str
+total: noraise; may allocate: line 12 makes an int that has no range (`a` is a parameter of plain int), which may be a big int, which allocates
+pick: may raise IndexError; may allocate: line 16 calls join, which allocates a str (line 8)
+main: may raise IndexError; may allocate: line 23 allocates a list

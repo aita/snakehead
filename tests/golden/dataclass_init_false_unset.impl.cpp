@@ -138,14 +138,14 @@ void main()
     for (std::pair<snakehead::str, snakehead::Any> snk_h_item35_8 : tmp_1.items()) {
         SNK_SAFEPOINT(35);
         // L35: for k, val in vars(t).items():
-        auto values_1 = snk_h_item35_8;
+        std::pair<snakehead::str, snakehead::Any> values_1 = snk_h_item35_8;
         k = values_1.first;
         val = values_1.second;
         keys.append(k);
     }
     snakehead::print(keys);
     snakehead::set_field(t, &Temp::label, &Temp::fields_set_, 0, &Temp::fields_order_,
-                         1) = snakehead::shaded("z");
+                         1) = snakehead::stored<snakehead::str>(t, "z");
     snakehead::list<snakehead::str> keys2;
     // L40: for k, val in vars(t).items():
     //          keys2.append(k)
@@ -154,14 +154,14 @@ void main()
     for (std::pair<snakehead::str, snakehead::Any> snk_h_item40_8 : tmp_2.items()) {
         SNK_SAFEPOINT(40);
         // L40: for k, val in vars(t).items():
-        auto values_2 = snk_h_item40_8;
+        std::pair<snakehead::str, snakehead::Any> values_2 = snk_h_item40_8;
         k = values_2.first;
         val = values_2.second;
         keys2.append(k);
     }
     snakehead::print(keys2);
     snakehead::set_field(t, &Temp::tags, &Temp::fields_set_, 2, &Temp::fields_order_,
-                         3) = snakehead::shaded(snakehead::list<snakehead::str>{"a", "b"});
+                         3) = snakehead::stored<snakehead::list<snakehead::str>>(t, snakehead::list<snakehead::str>{"a", "b"});
     // L44: print(t.tags, repr(t))
     SNK_REQUIRE(snakehead::field_set_ok(t, &Temp::fields_set_, 2, "tags"), 44);
     snakehead::print(snakehead::get_field(t, &Temp::tags, &Temp::fields_set_, 2, "tags"),
@@ -169,9 +169,9 @@ void main()
     Temp* v = snakehead::init(temp_obj.make(), 20.0);
     SNK_CHECK(45);
     snakehead::set_field(v, &Temp::label, &Temp::fields_set_, 0, &Temp::fields_order_,
-                         1) = snakehead::shaded("z");
+                         1) = snakehead::stored<snakehead::str>(v, "z");
     snakehead::set_field(v, &Temp::tags, &Temp::fields_set_, 2, &Temp::fields_order_,
-                         3) = snakehead::shaded(snakehead::list<snakehead::str>{"a", "b"});
+                         3) = snakehead::stored<snakehead::list<snakehead::str>>(v, snakehead::list<snakehead::str>{"a", "b"});
     snakehead::print(t->eq_(v));
     Temp* u = snakehead::init(temp_obj_1.make(), 1.0);
     SNK_CHECK(49);
@@ -184,9 +184,9 @@ void main()
         }));
     snakehead::onward_if_raised();
     snakehead::set_field(u, &Temp::label, &Temp::fields_set_, 0, &Temp::fields_order_,
-                         1) = snakehead::shaded("z");
+                         1) = snakehead::stored<snakehead::str>(u, "z");
     snakehead::set_field(u, &Temp::tags, &Temp::fields_set_, 2, &Temp::fields_order_,
-                         3) = snakehead::shaded(snakehead::list<snakehead::str>{"a", "b"});
+                         3) = snakehead::stored<snakehead::list<snakehead::str>>(u, snakehead::list<snakehead::str>{"a", "b"});
     snakehead::print(u->eq_(t), snakehead::str(repr_text(u)));
 }
 

@@ -29,7 +29,7 @@ void A::init_(snakehead::Int n)
     static constexpr snakehead::Function fn_{"__init__", "eq_override.py", 5};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->n = snakehead::shaded(n);
+    this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
 // L8: def __eq__(self, other: object) -> bool:
@@ -65,7 +65,7 @@ void B::init_(snakehead::Int n, snakehead::Int m)
     SNK_ENTER();
     A::init_(n);
     SNK_CHECK(16);
-    this->m = snakehead::shaded(m);
+    this->m = snakehead::stored<snakehead::Int>(this, m);
 }
 
 // L19: def __eq__(self, other: object) -> bool:

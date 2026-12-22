@@ -922,12 +922,19 @@ text). A fatal error inside it still stops the script: the traceback module's ca
 at the innermost host entry after the state is restored (`exception_report_str`), and the report
 of an uncaught exception writes the fatal error's message, then the report with `<exception str()
 failed>`, and exits with status 1 (`tests/expect/memory/str_fatal_*`). The `traceback` module is
-`stdlib/traceback.py` (Standard modules). On WebAssembly the stack is still not walked, so
-`__traceback__` and the module hold only the constant entries (the frames a test passed); the
-frames a jump left are missing there, and the report keeps its `in <function> (wasm offset ...)`
-line for `snakehead run` and `snakehead symbolize` to rewrite. A table from code offsets to
-frames (names, files, lines only) built with the web export could fill them in later; it is
-optional, decided with the export (review, question B). Measured (WSL, clang 21,
+`stdlib/traceback.py` (Standard modules). On WebAssembly under node the jump walks V8's
+JavaScript stack instead: its wasm offsets are the native entry's addresses, and
+`llvm-symbolizer`, run by node with the code section's offset as its base (as `emsymbolizer`
+runs it), resolves them when the report or a script reads them. That stack has no addresses to
+compare with the record's, so the walk ends at the frame of a function holding a record (each
+`SNAKEHEAD_NOINLINE`, a wasm function of its own) found by count: `Context::holders` counts the
+holders' frames alive (`HolderFrame`; a finally or `__exit__` runs in its holder's frame after
+the pop), a record keeps the count when it is pushed, and the frame holding it is the holder
+past those entered since. Where the symboliser cannot run (a browser), `__traceback__` and the
+module hold only the constant entries, and the report keeps its `in <function> (wasm offset
+...)` line for `snakehead run` and `snakehead symbolize` to rewrite; a table from code offsets
+to frames built with the web export could fill them in there (review, question B). Measured
+(WSL, clang 21,
 `--release`, 5 runs interleaved, against the code before): a `KeyError` taken by a quiet clause 188
 to 237 ns before, 184 to 222 ns with this; by a clause with `as e`, 886 to 1293 ns and 862 to
 989 ns; a raise whose clause reads `e.__traceback__.tb_lineno`, 2.9 to 3.5 us once the addresses

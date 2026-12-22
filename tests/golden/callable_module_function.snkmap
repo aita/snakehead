@@ -29,21 +29,21 @@ f 115 120 11 no
 123 42 c = Cell()
 135 43 print(c.f())
 138 44 c.f = yes
-140 45 print(c.f(), c.flip())
-145 47 fs: list[Callable[[], bool]] = [yes, no]
-147 48 fs.append(yes)
-149 49 print([f() for f in fs])
-158 51 table: dict[str, Callable[[], bool]] = {"y": yes, "n": no}
-160 52 table["z"] = yes
-162 53 print(sorted((k, v()) for k, v in table.items()))
-171 55 o = Opts(yes)
-175 56 print(o.check(), Opts(no).check())
-182 58 k = Counter()
-186 59 c.f = k.bump
-189 60 print(c.f(), c.f(), k.n)
-194 62 g: Callable[[int], int] = ident
-196 63 print(g(4))
-199 64 h: list[Callable[[str], str]] = [ident, ident]
-202 65 print(h[1]("s"))
-f 124 205 1 <module>
-208 42 c = Cell()
+141 45 print(c.f(), c.flip())
+146 47 fs: list[Callable[[], bool]] = [yes, no]
+148 48 fs.append(yes)
+150 49 print([f() for f in fs])
+159 51 table: dict[str, Callable[[], bool]] = {"y": yes, "n": no}
+161 52 table["z"] = yes
+163 53 print(sorted((k, v()) for k, v in table.items()))
+172 55 o = Opts(yes)
+176 56 print(o.check(), Opts(no).check())
+183 58 k = Counter()
+187 59 c.f = k.bump
+190 60 print(c.f(), c.f(), k.n)
+195 62 g: Callable[[int], int] = ident
+197 63 print(g(4))
+200 64 h: list[Callable[[str], str]] = [ident, ident]
+203 65 print(h[1]("s"))
+f 124 206 1 <module>
+209 42 c = Cell()

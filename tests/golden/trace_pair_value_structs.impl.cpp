@@ -43,14 +43,23 @@ void Move::init_()
     static constexpr snakehead::Function fn_{"__init__", "trace_pair_value_structs.py", 15};
     SNK_FRAME(void);
     SNK_ENTER();
-    pair = snakehead::shaded(std::variant<std::pair<Reg, Reg>,
-                             std::monostate>{std::in_place_index<1>});
-    nested = snakehead::shaded(std::pair<std::pair<Reg, Reg>,
-                               snakehead::Int>{std::pair<Reg, Reg>{Reg{0, 0}, Reg{1, 1}}, 0});
-    triple = snakehead::shaded(std::variant<std::tuple<Reg, Reg, Reg>,
-                               std::monostate>{std::in_place_index<1>});
-    wide = snakehead::shaded(std::tuple<std::pair<Reg, Reg>, snakehead::Int,
-                             snakehead::Int>{std::pair<Reg, Reg>{Reg{0, 0}, Reg{0, 1}}, 0, 0});
+    pair = snakehead::stored<std::variant<std::pair<Reg, Reg>, std::monostate>>(this,
+                                                                                std::variant<std::pair<Reg,
+                                                                                Reg>,
+                                                                                std::monostate>{std::in_place_index<1>});
+    nested = snakehead::stored<std::pair<std::pair<Reg, Reg>, snakehead::Int>>(this,
+                                                                               std::pair<std::pair<Reg,
+                                                                               Reg>,
+                                                                               snakehead::Int>{std::pair<Reg, Reg>{Reg{0, 0}, Reg{1, 1}}, 0});
+    triple = snakehead::stored<std::variant<std::tuple<Reg, Reg, Reg>, std::monostate>>(this,
+                                                                                        std::variant<std::tuple<Reg,
+                                                                                        Reg, Reg>,
+                                                                                        std::monostate>{std::in_place_index<1>});
+    wide = snakehead::stored<std::tuple<std::pair<Reg, Reg>, snakehead::Int, snakehead::Int>>(this,
+                                                                                              std::tuple<std::pair<Reg,
+                                                                                              Reg>,
+                                                                                              snakehead::Int,
+                                                                                              snakehead::Int>{std::pair<Reg, Reg>{Reg{0, 0}, Reg{0, 1}}, 0, 0});
 }
 
 // L22: def assign(self, src: Reg, dst: Reg) -> None:
@@ -59,14 +68,23 @@ void Move::assign(const Reg& src, const Reg& dst)
     static constexpr snakehead::Function fn_{"assign", "trace_pair_value_structs.py", 22};
     SNK_FRAME(void);
     SNK_ENTER();
-    pair = snakehead::shaded(std::variant<std::pair<Reg, Reg>,
-                             std::monostate>{std::in_place_index<0>, std::pair<Reg, Reg>{src, dst}});
-    nested = snakehead::shaded(std::pair<std::pair<Reg, Reg>,
-                               snakehead::Int>{std::pair<Reg, Reg>{dst, src}, std::get<1>(nested) + 1});
-    triple = snakehead::shaded(std::variant<std::tuple<Reg, Reg, Reg>,
-                               std::monostate>{std::in_place_index<0>, std::tuple<Reg, Reg, Reg>{src, dst, src}});
-    wide = snakehead::shaded(std::tuple<std::pair<Reg, Reg>, snakehead::Int,
-                             snakehead::Int>{std::pair<Reg, Reg>{src, dst}, std::get<1>(wide) + 1, src.index});
+    pair = snakehead::stored<std::variant<std::pair<Reg, Reg>, std::monostate>>(this,
+                                                                                std::variant<std::pair<Reg,
+                                                                                Reg>,
+                                                                                std::monostate>{std::in_place_index<0>, std::pair<Reg, Reg>{src, dst}});
+    nested = snakehead::stored<std::pair<std::pair<Reg, Reg>, snakehead::Int>>(this,
+                                                                               std::pair<std::pair<Reg,
+                                                                               Reg>,
+                                                                               snakehead::Int>{std::pair<Reg, Reg>{dst, src}, std::get<1>(nested) + 1});
+    triple = snakehead::stored<std::variant<std::tuple<Reg, Reg, Reg>, std::monostate>>(this,
+                                                                                        std::variant<std::tuple<Reg,
+                                                                                        Reg, Reg>,
+                                                                                        std::monostate>{std::in_place_index<0>, std::tuple<Reg, Reg, Reg>{src, dst, src}});
+    wide = snakehead::stored<std::tuple<std::pair<Reg, Reg>, snakehead::Int, snakehead::Int>>(this,
+                                                                                              std::tuple<std::pair<Reg,
+                                                                                              Reg>,
+                                                                                              snakehead::Int,
+                                                                                              snakehead::Int>{std::pair<Reg, Reg>{src, dst}, std::get<1>(wide) + 1, src.index});
 }
 
 void Move::trace_fields(snakehead::Tracer& t) const

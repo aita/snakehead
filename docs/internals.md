@@ -140,10 +140,16 @@ python tests/corpus_test.py --poison-freed          # the same with every freed 
                                                     # freeing's test: a value read after it was given back shows)
 python tests/debug_test.py                          # runtime/debug: gdb's and lldb's views of snakehead::Int on tests/debug/ints.py
 python3 tests/corpus_test.py --cc gcc [--cc gcc=PATH]  # GCC (Linux; the header form)
+python tests/corpus_test.py --store-entry           # with T7's store entry on (SNAKEHEAD_GC_STORE_ENTRY): a store that passes it
+                                                    # by is the fatal error at the program's end (docs/memory.md)
+python tests/corpus_test.py --stress                # the shadow stack on (SNAKEHEAD_SHADOW_STACK=live) and a whole collection at
+                                                    # every safe point (SNAKEHEAD_GC_STRESS), freed cells poisoned (docs/memory.md)
 python3 tests/corpus_test.py --cc wasm              # the same under node (where emsdk is: WSL here)
+python tests/runtime_test.py [--sanitize | --tsan] [--store-entry]  # the runtime's C++ tests (tests/runtime); --store-entry
+                                                    # also runs store_entry.cpp's containers and its raw-store control
 python tests/rejects_test.py                        # tests/rejects: the expected error at the expected place, by check and by cpp
 python tests/ffi_test.py [--cc msvc] [--cc wasm] [--no-modules]  # snakehead.ffi: tests/ffi against CPython's cffi (or tests/ffi/expected.json), with a library built from tests/ffi/tiny.c
-python tests/expect_test.py [--cc msvc] [--no-modules] [--python EXE]  # tests/expect: runtime checks that stop a program, at their line; CPython stops alike where marked
+python tests/expect_test.py [--cc msvc] [--no-modules] [--python EXE] [--stress]  # tests/expect: runtime checks that stop a program, at their line; CPython stops alike where marked
                                                     # (`# python: >= 3.14` among the header lines: an older CPython skips that check)
 python tests/escapes_test.py [--update]             # tests/escapes: where each object lives (--escapes)
 python tests/checks_test.py [--update]              # tests/checks: the list indexes that keep their bounds check, and why (--checks)

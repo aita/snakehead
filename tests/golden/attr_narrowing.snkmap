@@ -27,156 +27,156 @@ f 77 82 27 __init__
 97 32 def __init__(self, leaf: Leaf | None) -> None:
 102 33 self.leaf = leaf
 103 34 self.tag: int | str = "mid"
-f 98 105 32 __init__
-121 38 def __init__(self, shape: Shape) -> None:
-126 39 self.shape = shape
-f 122 127 38 __init__
-142 43 def __init__(self, mode: Literal["run", "swim", "walk"], gear: Gear) -> None:
-147 44 self.mode: Literal["run", "swim", "walk"] = mode
-148 45 self.gear = gear
-f 143 149 43 __init__
-165 49 def __init__(self, leaf: Leaf | None, mode: Literal["run", "swim", "walk"]) -> None:
-171 50 self.mid = Mid(leaf)
-175 51 self.body = Body(Circle(2.0))
-181 52 self.cfg = Config(mode, Gear.HIGH)
-184 53 self.mode: Literal["run", "swim", "walk"] = mode
-f 166 185 49 __init__
-188 55 def leaf_value(self) -> int:
-193 56 if self.mid.leaf is not None:
-195 57 return self.mid.leaf.v
-198 58 return -1
-f 189 199 55 leaf_value
-202 60 def leaf_or_zero(self) -> int:
-207 61 if self.mid.leaf is None:
-208 62 return 0
-211 63 return self.mid.leaf.v * 10
-f 203 213 60 leaf_or_zero
-216 65 def radius(self) -> float:
-221 66 if isinstance(self.body.shape, Circle):
-223 67 return self.body.shape.r
-227 68 return 0.0
-f 217 228 65 radius
-231 70 def tag_length(self) -> int:
-236 71 if isinstance(self.mid.tag, str):
-238 72 return len(self.mid.tag)
-243 73 return self.mid.tag
-f 232 245 70 tag_length
-248 75 def speed(self) -> int:
-253 76 if self.mode == "walk":
-255 77 return walk_speed(self.mode)
-258 78 elif self.mode == "run":
-259 79 return 8
-260 80 elif self.mode == "swim":
-261 81 return 2
-263 83 assert_never(self.mode)
-f 249 267 75 speed
-270 85 def deep_speed(self) -> int:
-275 86 if self.cfg.mode in ("walk", "run"):
-277 87 return on_land(self.cfg.mode)
-281 88 return 1
-f 271 282 85 deep_speed
-285 90 def gear_name(self) -> str:
-290 91 if self.cfg.gear == Gear.LOW:
-292 92 return low_name(self.cfg.gear)
-296 93 return "high"
-f 286 297 90 gear_name
-300 95 def not_swimming(self) -> str:
-305 96 if self.mode != "swim":
-307 97 return land_name(self.mode)
-311 98 return "wet"
-f 301 312 95 not_swimming
-330 140 def __init__(self, v: int, next: "Node | None") -> None:
-335 141 self.v = v
-336 142 self.next = next
-f 331 337 140 __init__
-353 146 def __init__(self, at: Node) -> None:
-358 147 self.at = at
-f 354 359 146 __init__
-362 149 def walk_to_end(self) -> int:
-367 151 while self.at.next is not None:
-370 152 self.at = self.at.next
-373 153 return self.at.v
-f 363 374 149 walk_to_end
-389 101 def walk_speed(m: Literal["walk"]) -> int:
-394 102 return len(m)
-f 390 395 101 walk_speed
-398 105 def on_land(m: Literal["run", "walk"]) -> int:
-403 106 return len(m) * 2
-f 399 404 105 on_land
-407 109 def low_name(g: Literal[Gear.LOW]) -> str:
-412 110 return g.name.lower()
-f 408 413 109 low_name
-416 113 def land_name(m: Literal["run", "walk"]) -> str:
-421 114 return m.upper()
-f 417 422 113 land_name
-425 117 def early(t: Top) -> str:
-430 118 if t.mode == "swim":
-431 119 return "swim"
-434 120 return land_name(t.mode)
-f 426 437 117 early
-440 123 def through_union(x: Mid | int) -> int:
-445 125 if isinstance(x, Mid):
-446 126 if x.leaf is not None:
-448 127 return x.leaf.v
-452 128 return 0
-454 129 return x
-f 441 455 123 through_union
-458 132 def chained(t: Top) -> int:
-465 134 if t.mid.leaf is not None and t.mid.leaf.v > 2:
-472 135 return t.mid.leaf.v
-475 136 return 0
-f 459 476 132 chained
-479 156 def leaf_else(t: Top) -> int:
-484 157 if t.mid.leaf is None:
-485 158 return -1
-488 160 return t.mid.leaf.v
-f 480 491 156 leaf_else
-494 163 def assigned_path(t: Top) -> int:
-500 165 t.mid.leaf = Leaf(8)
-504 166 return t.mid.leaf.v
-f 495 506 163 assigned_path
-509 169 def survives_plain_code(t: Top, xs: list[int]) -> str:
-514 171 if t.mode == "walk":
-515 172 print("walking")
-516 173 n = len(xs) + 1
-517 174 print(str(n), len(xs))
-519 175 return land_name(t.mode) + str(n)
-523 176 return "-"
-f 510 524 169 survives_plain_code
-527 179 def one_constant(t: Top) -> int:
-532 180 if t.mode in ("walk",):
-534 181 return walk_speed(t.mode)
-538 182 return 0
-f 528 539 179 one_constant
-542 185 def leaving_branch_runs_code(t: Top) -> str:
-547 187 if t.mode == "swim":
-549 188 print("swimming", t.leaf_value())
-552 189 return "s"
-555 190 return land_name(t.mode)
-f 543 558 185 leaving_branch_runs_code
-561 193 def elif_after_call(t: Top) -> int:
-566 195 if t.mode == "swim":
-567 196 t.mid.leaf = None
-569 197 return t.leaf_value()
-572 198 elif t.mode == "run":
-573 199 return 8
-576 201 return walk_speed(t.mode)
-f 562 580 193 elif_after_call
-583 204 def show(t: Top) -> None:
-589 205 print(t.leaf_value(), t.leaf_or_zero(), t.radius(), t.tag_length())
-599 206 print(t.speed(), t.deep_speed(), t.gear_name(), t.not_swimming(), early(t), chained(t))
-612 207 if t.mid.leaf is not None:
-614 208 print("leaf", t.mid.leaf.v + 1)
-617 209 t.cfg.gear = Gear.LOW
-619 210 print(t.gear_name(), through_union(t.mid), through_union(5))
-f 584 628 204 show
-631 213 def more(t: Top) -> None:
-637 214 print(leaf_else(t), survives_plain_code(t, [1, 2]), one_constant(t))
-646 215 print(leaving_branch_runs_code(t), elif_after_call(t), assigned_path(t))
-f 632 653 213 more
-656 218 def main() -> None:
-665 219 for t in [Top(Leaf(3), "walk"), Top(None, "run"), Top(Leaf(7), "swim")]:
-677 220 show(t)
-679 221 more(t)
-683 222 print(Cursor(Node(1, Node(2, Node(3, None)))).walk_to_end())
-f 657 694 218 main
+f 98 106 32 __init__
+122 38 def __init__(self, shape: Shape) -> None:
+127 39 self.shape = shape
+f 123 128 38 __init__
+143 43 def __init__(self, mode: Literal["run", "swim", "walk"], gear: Gear) -> None:
+148 44 self.mode: Literal["run", "swim", "walk"] = mode
+149 45 self.gear = gear
+f 144 150 43 __init__
+166 49 def __init__(self, leaf: Leaf | None, mode: Literal["run", "swim", "walk"]) -> None:
+172 50 self.mid = Mid(leaf)
+176 51 self.body = Body(Circle(2.0))
+182 52 self.cfg = Config(mode, Gear.HIGH)
+185 53 self.mode: Literal["run", "swim", "walk"] = mode
+f 167 186 49 __init__
+189 55 def leaf_value(self) -> int:
+194 56 if self.mid.leaf is not None:
+196 57 return self.mid.leaf.v
+199 58 return -1
+f 190 200 55 leaf_value
+203 60 def leaf_or_zero(self) -> int:
+208 61 if self.mid.leaf is None:
+209 62 return 0
+212 63 return self.mid.leaf.v * 10
+f 204 214 60 leaf_or_zero
+217 65 def radius(self) -> float:
+222 66 if isinstance(self.body.shape, Circle):
+224 67 return self.body.shape.r
+228 68 return 0.0
+f 218 229 65 radius
+232 70 def tag_length(self) -> int:
+237 71 if isinstance(self.mid.tag, str):
+239 72 return len(self.mid.tag)
+244 73 return self.mid.tag
+f 233 246 70 tag_length
+249 75 def speed(self) -> int:
+254 76 if self.mode == "walk":
+256 77 return walk_speed(self.mode)
+259 78 elif self.mode == "run":
+260 79 return 8
+261 80 elif self.mode == "swim":
+262 81 return 2
+264 83 assert_never(self.mode)
+f 250 268 75 speed
+271 85 def deep_speed(self) -> int:
+276 86 if self.cfg.mode in ("walk", "run"):
+278 87 return on_land(self.cfg.mode)
+282 88 return 1
+f 272 283 85 deep_speed
+286 90 def gear_name(self) -> str:
+291 91 if self.cfg.gear == Gear.LOW:
+293 92 return low_name(self.cfg.gear)
+297 93 return "high"
+f 287 298 90 gear_name
+301 95 def not_swimming(self) -> str:
+306 96 if self.mode != "swim":
+308 97 return land_name(self.mode)
+312 98 return "wet"
+f 302 313 95 not_swimming
+331 140 def __init__(self, v: int, next: "Node | None") -> None:
+336 141 self.v = v
+337 142 self.next = next
+f 332 338 140 __init__
+354 146 def __init__(self, at: Node) -> None:
+359 147 self.at = at
+f 355 360 146 __init__
+363 149 def walk_to_end(self) -> int:
+368 151 while self.at.next is not None:
+371 152 self.at = self.at.next
+374 153 return self.at.v
+f 364 375 149 walk_to_end
+390 101 def walk_speed(m: Literal["walk"]) -> int:
+395 102 return len(m)
+f 391 396 101 walk_speed
+399 105 def on_land(m: Literal["run", "walk"]) -> int:
+404 106 return len(m) * 2
+f 400 405 105 on_land
+408 109 def low_name(g: Literal[Gear.LOW]) -> str:
+413 110 return g.name.lower()
+f 409 414 109 low_name
+417 113 def land_name(m: Literal["run", "walk"]) -> str:
+422 114 return m.upper()
+f 418 423 113 land_name
+426 117 def early(t: Top) -> str:
+431 118 if t.mode == "swim":
+432 119 return "swim"
+435 120 return land_name(t.mode)
+f 427 438 117 early
+441 123 def through_union(x: Mid | int) -> int:
+446 125 if isinstance(x, Mid):
+447 126 if x.leaf is not None:
+449 127 return x.leaf.v
+453 128 return 0
+455 129 return x
+f 442 456 123 through_union
+459 132 def chained(t: Top) -> int:
+466 134 if t.mid.leaf is not None and t.mid.leaf.v > 2:
+473 135 return t.mid.leaf.v
+476 136 return 0
+f 460 477 132 chained
+480 156 def leaf_else(t: Top) -> int:
+485 157 if t.mid.leaf is None:
+486 158 return -1
+489 160 return t.mid.leaf.v
+f 481 492 156 leaf_else
+495 163 def assigned_path(t: Top) -> int:
+501 165 t.mid.leaf = Leaf(8)
+505 166 return t.mid.leaf.v
+f 496 507 163 assigned_path
+510 169 def survives_plain_code(t: Top, xs: list[int]) -> str:
+515 171 if t.mode == "walk":
+516 172 print("walking")
+517 173 n = len(xs) + 1
+518 174 print(str(n), len(xs))
+520 175 return land_name(t.mode) + str(n)
+524 176 return "-"
+f 511 525 169 survives_plain_code
+528 179 def one_constant(t: Top) -> int:
+533 180 if t.mode in ("walk",):
+535 181 return walk_speed(t.mode)
+539 182 return 0
+f 529 540 179 one_constant
+543 185 def leaving_branch_runs_code(t: Top) -> str:
+548 187 if t.mode == "swim":
+550 188 print("swimming", t.leaf_value())
+553 189 return "s"
+556 190 return land_name(t.mode)
+f 544 559 185 leaving_branch_runs_code
+562 193 def elif_after_call(t: Top) -> int:
+567 195 if t.mode == "swim":
+568 196 t.mid.leaf = None
+570 197 return t.leaf_value()
+573 198 elif t.mode == "run":
+574 199 return 8
+577 201 return walk_speed(t.mode)
+f 563 581 193 elif_after_call
+584 204 def show(t: Top) -> None:
+590 205 print(t.leaf_value(), t.leaf_or_zero(), t.radius(), t.tag_length())
+600 206 print(t.speed(), t.deep_speed(), t.gear_name(), t.not_swimming(), early(t), chained(t))
+613 207 if t.mid.leaf is not None:
+615 208 print("leaf", t.mid.leaf.v + 1)
+618 209 t.cfg.gear = Gear.LOW
+620 210 print(t.gear_name(), through_union(t.mid), through_union(5))
+f 585 629 204 show
+632 213 def more(t: Top) -> None:
+638 214 print(leaf_else(t), survives_plain_code(t, [1, 2]), one_constant(t))
+647 215 print(leaving_branch_runs_code(t), elif_after_call(t), assigned_path(t))
+f 633 654 213 more
+657 218 def main() -> None:
+666 219 for t in [Top(Leaf(3), "walk"), Top(None, "run"), Top(Leaf(7), "swim")]:
+678 220 show(t)
+680 221 more(t)
+684 222 print(Cursor(Node(1, Node(2, Node(3, None)))).walk_to_end())
+f 658 695 218 main

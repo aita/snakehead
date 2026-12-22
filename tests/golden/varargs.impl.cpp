@@ -30,7 +30,7 @@ void Part::init_(snakehead::str text)
     static constexpr snakehead::Function fn_{"__init__", "varargs.py", 64};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->text = snakehead::shaded(text);
+    this->text = snakehead::stored<snakehead::str>(this, text);
 }
 
 void Part::trace_fields(snakehead::Tracer& t) const
@@ -261,8 +261,8 @@ void Logger::init_(snakehead::str prefix, snakehead::tuple_of<snakehead::str> ta
     static constexpr snakehead::Function fn_{"__init__", "varargs.py", 69};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->prefix = snakehead::shaded(prefix);
-    this->tags = snakehead::shaded(tags);
+    this->prefix = snakehead::stored<snakehead::str>(this, prefix);
+    this->tags = snakehead::stored<snakehead::tuple_of<snakehead::str>>(this, tags);
 }
 
 // L73: def log(self, *parts: Part, level: int = 0) -> None:

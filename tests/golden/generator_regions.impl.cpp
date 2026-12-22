@@ -26,7 +26,7 @@ void Stop::init_(snakehead::Int code)
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::set_exception_args(this);
-    this->code = snakehead::shaded(code);
+    this->code = snakehead::stored<snakehead::Int>(this, code);
 }
 
 void Stop::trace_fields(snakehead::Tracer& t) const
@@ -62,7 +62,7 @@ void Scope::init_(snakehead::str name, bool swallow)
     static constexpr snakehead::Function fn_{"__init__", "generator_regions.py", 21};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->name = snakehead::shaded(name);
+    this->name = snakehead::stored<snakehead::str>(this, name);
     this->swallow = swallow;
 }
 

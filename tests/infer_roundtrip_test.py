@@ -675,6 +675,9 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/std_itertools_inline.py::add": FUNCTION_VALUE_ONLY,
     "tests/cases/std_itertools_inline.py::label": FUNCTION_VALUE_ONLY,
     "tests/cases/tuple_of_ops.py::collect": VARARGS,
+    "tests/cases/field_aug_stores.py::main": MODULE_VAR_UNTYPED,
+    "tests/cases/shadow_roots.py::Resource.__enter__": PLACEHOLDER_USE,
+    "tests/cases/shadow_roots.py::Resource.__exit__": WITH_UNHINTED,
 }
 
 # the calls that leave a local's type partial, settled by its first use (COMPILER.md, Inference)

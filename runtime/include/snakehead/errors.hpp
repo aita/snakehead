@@ -190,11 +190,17 @@ struct Recovery {
     std::uint32_t outer_level = 0;       // the states kept aside (save_outer) when it was pushed
     RunningLink* running = nullptr;      // the innermost generator running when it was pushed
     std::uint32_t repr_level = 0;        // the reprs under way (repr_guard) when it was pushed
+    void* shadow_frames = nullptr;       // the shadow stack's innermost frame, to go back to
     RecoveryRole role = RecoveryRole::cleanup;
     // A try's record: whether the clause that takes e cannot show its traceback (no `as` name,
     // a body that cannot raise or read the exception: the compiler's snakehead::quiet); then the
     // jump records no frames (null: it always does)
     bool (*quiet)(const BaseException* e) = nullptr;
+#if defined(__EMSCRIPTEN__)
+    // The frames of record holders alive when it was pushed, its own included (Context::holders):
+    // the walk of the JavaScript stack finds the frame holding it by this count (report.cpp)
+    std::uint32_t holders = 0;
+#endif
 };
 
 // FaultInfo and Context have no default member initializers: the one Context of each thread
@@ -250,6 +256,20 @@ struct Context {
     // The objects whose generated __repr__ is under way on this thread (repr_guard), counted:
     // a fault's jump puts the count back to its record's, dropping the entries it jumped past.
     std::uint32_t repr_level;
+#if defined(__EMSCRIPTEN__)
+    // The frames alive of the functions that hold a recovery record (HolderFrame), whether or not
+    // their record is still pushed (a finally or __exit__ runs in its holder's frame after the pop).
+    // A jump puts it back to its record's.
+    std::uint32_t holders;
+#endif
+    // The innermost frame of the shadow stack (snakehead/gc/shadow.hpp: measured only, under
+    // SNAKEHEAD_SHADOW_STACK=ctx). A jump to a record puts back the record's, as it puts back
+    // the depth: the frames it jumps past run no destructor that would unlink them.
+    void* shadow_frames;
+    // The unrooted frames (script_depth()) at which every frame under way is rooted, so that a
+    // safe point of compiled code may collect (snakehead::shadow::safe_point): the depth inside
+    // the program's main entry (run_main), whose frames are all compiled code; ~0 when none.
+    std::uint32_t rooted_depth;
 };
 // The heap's state is the collector's (snakehead::gc): the host entries under way are its unrooted
 // frames (script_depth(): 0 at an idle point, where it may run, specification 5), whether a
@@ -292,6 +312,11 @@ inline constinit thread_local Context context = {
     .outer_level = 0,
     .running = nullptr,
     .repr_level = 0,
+#if defined(__EMSCRIPTEN__)
+    .holders = 0,
+#endif
+    .shadow_frames = nullptr,
+    .rooted_depth = ~std::uint32_t{0},
 };
 SNAKEHEAD_INLINE Context& ctx() { return context; }
 
@@ -306,6 +331,10 @@ inline void push_recovery(Recovery* r)
     r->outer_level = c.outer_level;
     r->running = c.running;
     r->repr_level = c.repr_level;
+#if defined(__EMSCRIPTEN__)
+    r->holders = c.holders;
+#endif
+    r->shadow_frames = c.shadow_frames;
     c.recovery = r;
 }
 
@@ -470,6 +499,24 @@ inline void pop_recovery(Recovery* r)
     ctx().recovery = r->outer;
 }
 
+// The frame of a function that holds a recovery record (try_finally, catching_faults,
+// with_entered, enter_as, enter_each, region_step), counted while it is alive: on WebAssembly the
+// walk of the JavaScript stack, which has no stack addresses to compare with the record's, tells
+// the frame holding the record a jump goes to by this count (report.cpp, walk_stack). Declared
+// before the setjmp; a jump out of the frame skips the destructor, and the record it lands on puts
+// the count back.
+#if defined(__EMSCRIPTEN__)
+struct HolderFrame {
+    HolderFrame() { ++ctx().holders; }
+    ~HolderFrame() { --ctx().holders; }
+    HolderFrame(const HolderFrame&) = delete;
+    HolderFrame& operator=(const HolderFrame&) = delete;
+};
+#define SNAKEHEAD_HOLDER_FRAME() ::snakehead::HolderFrame snk_holder_frame_
+#else
+#define SNAKEHEAD_HOLDER_FRAME() static_cast<void>(0)
+#endif
+
 // The compiler declares one at the entry of each function on a recursive cycle
 // (`snakehead::recursion_guard depth;`): past ctx().depth_limit nested calls it
 // faults with RecursionError. A fault does not run the destructor; the recovery
@@ -561,6 +608,7 @@ public:
     // the context kept, as recursion_guard keeps it: the destructor looks up no thread-local
     SNAKEHEAD_INLINE activation() : c_(ctx()) {}
     SNAKEHEAD_INLINE ~activation() { --c_.depth; }
+    SNAKEHEAD_INLINE Context& context() const { return c_; }
     activation(const activation&) = delete;
     activation& operator=(const activation&) = delete;
 
@@ -623,6 +671,62 @@ SNAKEHEAD_INLINE void onward_unless_closing()
     }
     return true;
 }
+
+// A frame that runs script code while it holds references in no root (SPEC.md 10, Snakehead
+// 0.2): a frame of the runtime (a key function's caller, map()'s iterator, a generator resumed by
+// next()), or one of compiled code the runtime calls by name (a method such as __eq__). Counted as an unrooted frame while it lives, so that the
+// safe points of the script code it runs take no step (snakehead::shadow::safe_point); `on`
+// false counts nothing. A jump past it puts the count back, as for a host entry.
+class Unrooted {
+public:
+    SNAKEHEAD_INLINE explicit Unrooted(bool on = true) : on_(on)
+    {
+        if (on_)
+            snakehead::gc::set_unrooted_frames(snakehead::gc::unrooted_frames() + 1);
+    }
+    SNAKEHEAD_INLINE ~Unrooted()
+    {
+        if (on_)
+            snakehead::gc::set_unrooted_frames(snakehead::gc::unrooted_frames() - 1);
+    }
+    Unrooted(const Unrooted&) = delete;
+    Unrooted& operator=(const Unrooted&) = delete;
+
+private:
+    bool on_;
+};
+
+namespace shadow {
+
+// A frame's head on the shadow stack (gc/shadow.hpp): the next frame out, and how to trace this
+// one. Here, before the guards, for the runtime's own frame below.
+struct Frame {
+    Frame* prev;
+    void (*trace)(const Frame* f, gc::Tracer& t) noexcept;
+};
+
+// A frame of the runtime's own: the handled exception a guard sets aside (`handling` before it)
+// while an except clause's body, a cleanup or an __exit__ runs, which nothing else holds then.
+// Linked in from its declaration to its end; a fault's jump past it puts the head back
+// (Recovery::shadow_frames).
+class HeldException : public Frame {
+public:
+    SNAKEHEAD_INLINE HeldException(Context& c, BaseException* e) noexcept
+        : Frame{static_cast<Frame*>(c.shadow_frames), &trace_held}, c_(c), e_(e)
+    {
+        c.shadow_frames = static_cast<Frame*>(this);
+    }
+    SNAKEHEAD_INLINE ~HeldException() { c_.shadow_frames = prev; }
+    HeldException(const HeldException&) = delete;
+    HeldException& operator=(const HeldException&) = delete;
+
+private:
+    static void trace_held(const Frame* f, gc::Tracer& t) noexcept;   // errors.cpp
+    Context& c_;
+    BaseException* e_;
+};
+
+}  // namespace shadow
 
 // Until Q1 the runtime calls some of the program's methods without a test after them:
 // a class's __eq__, __hash__, __repr__, __str__, __format__, __lt__ and arithmetic operators (dict
@@ -693,7 +797,10 @@ template <class Cleanup>
     Context& c = ctx();
     BaseException* const outer = c.handling;
     c.handling = c.fault_object;
-    cleanup();
+    {
+        const shadow::HeldException held(c, outer);   // (outer is in no other root while the cleanup runs)
+        cleanup();
+    }
     c.handling = outer;
     refault();
 }
@@ -706,7 +813,10 @@ SNAKEHEAD_NOINLINE void cleanup_or_replace(Cleanup& cleanup)
     Context& c = ctx();
     BaseException* const outer = c.handling;
     c.handling = c.fault_object;
-    cleanup();
+    {
+        const shadow::HeldException held(c, outer);
+        cleanup();
+    }
     c.handling = outer;
     if (c.raised == nullptr)
         refault();
@@ -723,7 +833,10 @@ SNAKEHEAD_INLINE void cleanup_with(BaseException* pending, Cleanup& cleanup)
     Context& c = ctx();
     BaseException* const outer = c.handling;
     c.handling = pending;
-    cleanup();
+    {
+        const shadow::HeldException held(c, outer);
+        cleanup();
+    }
     c.handling = outer;
 }
 }  // namespace detail
@@ -731,6 +844,7 @@ SNAKEHEAD_INLINE void cleanup_with(BaseException* pending, Cleanup& cleanup)
 template <class Body, class Cleanup>
 SNAKEHEAD_NOINLINE void try_finally(Body&& body, Cleanup&& cleanup)
 {
+    SNAKEHEAD_HOLDER_FRAME();
     Recovery r;
     if (setjmp(r.jump) == 0) {
         push_recovery(&r);
@@ -826,7 +940,10 @@ SNAKEHEAD_INLINE void run_handler(F& handler, BaseException* e)
     BaseException* const outer = c.handling;
     c.handling = e;
     c.raised = nullptr;
-    handler(static_cast<E*>(e));
+    {
+        const shadow::HeldException held(c, outer);
+        handler(static_cast<E*>(e));
+    }
     c.handling = outer;
 }
 template <class T, class F>
@@ -918,6 +1035,7 @@ namespace detail {
 template <class Body>
 SNAKEHEAD_NOINLINE void catching_faults(Body& body, bool (*quiet)(const BaseException*))
 {
+    SNAKEHEAD_HOLDER_FRAME();
     Recovery r;
     if (setjmp(r.jump) == 0) {
         r.role = RecoveryRole::handler;
@@ -993,6 +1111,7 @@ bool call_exit(Manager* manager, BaseException* e)
     BaseException* const outer = c.handling;
     if (e != nullptr)
         c.handling = e;
+    const shadow::HeldException held(c, outer);
     bool suppress = false;
     if constexpr (requires { manager->exit_(static_cast<const Descriptor*>(nullptr), e, static_cast<Traceback*>(nullptr)); }) {
         const Descriptor* type = exception_type(e);
@@ -1050,6 +1169,7 @@ namespace detail {
 template <class Manager, class Run>
 SNAKEHEAD_NOINLINE bool with_entered(const Function* fn, std::int32_t line, Manager* manager, Run&& run)
 {
+    SNAKEHEAD_HOLDER_FRAME();
     if (raised()) {   // __enter__ raised
         if (fn != nullptr)
             tb_here(fn, line);
@@ -1203,6 +1323,7 @@ SNAKEHEAD_INLINE bool host_left() { return ctx().host_fault ? host_left_() : fal
 template <class F>
 SNAKEHEAD_NOINLINE Outcome enter_as(RecoveryRole role, F& f)
 {
+    SNAKEHEAD_HOLDER_FRAME();
     Recovery r;
 #if defined(SNAKEHEAD_DEBUG)
     if (snakehead::gc::in_finalizer()) [[unlikely]]
@@ -1213,6 +1334,7 @@ SNAKEHEAD_NOINLINE Outcome enter_as(RecoveryRole role, F& f)
     // (set before setjmp and not changed after: read after a longjmp)
     const std::uint32_t outer = ctx().fault.pending ? save_outer(false) : 0;
     const std::uint32_t host = save_host();
+    const std::uint32_t rooted = ctx().rooted_depth;   // (as outer and host)
     ctx().fault_object = nullptr;
     Outcome out;
     switch (setjmp(r.jump)) {
@@ -1220,6 +1342,9 @@ SNAKEHEAD_NOINLINE Outcome enter_as(RecoveryRole role, F& f)
         r.role = role;
         push_recovery(&r);
         snakehead::gc::set_unrooted_frames(snakehead::gc::unrooted_frames() + 1);
+        // the program's main: its frames are compiled code, kept in the shadow stack
+        if (role == RecoveryRole::main)
+            ctx().rooted_depth = snakehead::gc::unrooted_frames();
         f();
         snakehead::gc::set_unrooted_frames(snakehead::gc::unrooted_frames() - 1);
         pop_recovery(&r);
@@ -1234,6 +1359,7 @@ SNAKEHEAD_NOINLINE Outcome enter_as(RecoveryRole role, F& f)
         out = Outcome{ctx().fault_object, Fatal::none, true};
     }
     restore_host(host);
+    ctx().rooted_depth = rooted;
     if (outer != 0) [[unlikely]]
         restore_outer(outer);
     return out;
@@ -1256,6 +1382,7 @@ template <class B, class E>
 SNAKEHEAD_NOINLINE Fatal enter_each(std::int64_t n, B&& body, E&& on_raised)
 {
     volatile std::int64_t i = 0;   // a local of the setjmp caller, read after longjmp
+    SNAKEHEAD_HOLDER_FRAME();
     Recovery r;
 #if defined(SNAKEHEAD_DEBUG)
     if (snakehead::gc::in_finalizer()) [[unlikely]]

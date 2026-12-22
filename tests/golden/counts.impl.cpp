@@ -19,7 +19,7 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "counts.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::snk::counts::COUNTS = snakehead::shaded(snakehead::list<snakehead::Int>{0});
+    ::snk::counts::COUNTS = snakehead::stored_global<snakehead::list<snakehead::Int>>(snakehead::list<snakehead::Int>{0});
     snakehead::print("counts", snakehead::len(::snk::counts::COUNTS));
 }
 

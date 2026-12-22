@@ -125,7 +125,9 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "sort_modified_empty.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::snk::sort_modified_empty::xs = snakehead::shaded(snakehead::list<snakehead::Int>{3, 1, 2});
+    ::snk::sort_modified_empty::xs = snakehead::stored_global<snakehead::list<snakehead::Int>>(snakehead::list<snakehead::Int>{3,
+                                                                                                                               1,
+                                                                                                                               2});
     ::snk::sort_modified_empty::main();
     SNK_CHECK(54);
 }

@@ -109,11 +109,82 @@ void trace_raised(Tracer& t, void*) noexcept
     t.edge(ctx().raised);
 }
 [[maybe_unused]] const bool raised_rooted = (snakehead::add_root_tracer(&trace_raised, nullptr), true);
+// The compiled frames' references (the shadow stack, snakehead/gc/shadow.hpp).
+[[maybe_unused]] const bool frames_rooted = (snakehead::add_root_tracer(&snakehead::shadow::trace_frames, nullptr), true);
 }  // namespace
 
 void add_root_tracer(RootTracerFn fn, void* data)
 {
     const snakehead::gc::Status status = snakehead::gc::add_root_tracer(fn, data);
+    if (status != snakehead::gc::Status::ok)
+        gc_failed(status);
+}
+
+#if defined(SNAKEHEAD_GC_STORE_ENTRY)
+namespace {
+// T7's store entry (SPEC.md 5.3): a refused publication (a value that may not be shared) is the
+// runtime's broken invariant.
+[[noreturn]] void publish_fault(snakehead::gc::Access, const snakehead::gc::Object*)
+{
+    fatal(Fatal::host_contract, "a store into a shared object refused its value (the store entry)");
+}
+[[maybe_unused]] const bool publish_fault_set = (snakehead::gc::set_publish_fault(&publish_fault), true);
+
+// The shared heap's work at a boundary where the program's one region is idle: a cycle begun if
+// one is due (or `force`), run to its end, then its sweep.
+void shared_boundary(bool force)
+{
+    namespace gc = snakehead::gc;
+    gc::shared_boundary_begin(force);
+    for (int round = 0; round < 8 && gc::shared_marking(); ++round) {
+        if (gc::owes_shared_mark()) {
+            const gc::Status status = gc::collect();
+            if (status != gc::Status::ok)
+                gc_failed(status);
+        }
+        gc::shared_collect_until(INT64_MAX);
+        gc::shared_boundary_end();
+    }
+    gc::SharedBoxReport rep;
+    do {
+        gc::shared_collect_until(INT64_MAX, &rep);
+    } while (rep.sweeping);
+}
+}  // namespace
+
+void detail::check_store_entry()
+{
+    shared_boundary(true);
+    if (snakehead::gc::shared_stats().violations != 0)
+        fatal(Fatal::host_contract, "a shared object refers to an unshared one: a store passed the store entry by");
+}
+#endif
+
+// A safe point's step (snakehead/gc/shadow.hpp): taken only where every frame under way is
+// rooted. The unrooted frames are set to 0 for it, as the collector refuses otherwise, and put
+// back. Nothing here runs script code: the generators it finds dropped are closed at an idle
+// point or at the program's end, and the low-memory callback is called there too.
+void shadow::step()
+{
+    const std::uint32_t depth = snakehead::gc::unrooted_frames();
+    if (depth != ctx().rooted_depth)
+        return;
+#if defined(SNAKEHEAD_GC_STRESS)
+    // The stress mode: a whole collection at every safe point while the heap is small (4 MiB
+    // live); past that, once a quarter of what is live was allocated since the last one, so that a
+    // program that builds a large heap (a chain of a million objects) stays linear.
+    static thread_local std::uint64_t stressed_at = 0;
+    const std::uint64_t live = snakehead::gc::stats().live_bytes;
+    if (live > (std::uint64_t{4} << 20) && snakehead::gc::allocated_bytes() - stressed_at < live / 4)
+        return;
+    stressed_at = snakehead::gc::allocated_bytes();
+    snakehead::gc::set_unrooted_frames(0);
+    const snakehead::gc::Status status = snakehead::gc::collect();
+#else
+    snakehead::gc::set_unrooted_frames(0);
+    const snakehead::gc::Status status = snakehead::gc::collect_step();
+#endif
+    snakehead::gc::set_unrooted_frames(depth);
     if (status != snakehead::gc::Status::ok)
         gc_failed(status);
 }
@@ -137,6 +208,9 @@ bool collect()
         return false;
     if (status != snakehead::gc::Status::ok)
         gc_failed(status);
+#if defined(SNAKEHEAD_GC_STORE_ENTRY)
+    shared_boundary(false);
+#endif
     close_dropped_generators();
     check_low_memory();
     return true;

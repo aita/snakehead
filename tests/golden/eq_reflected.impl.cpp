@@ -38,7 +38,7 @@ void Base::init_(snakehead::Int v)
     static constexpr snakehead::Function fn_{"__init__", "eq_reflected.py", 15};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->v = snakehead::shaded(v);
+    this->v = snakehead::stored<snakehead::Int>(this, v);
 }
 
 // L18: def __hash__(self) -> int:
@@ -158,7 +158,7 @@ void Left::init_(snakehead::Int v)
     static constexpr snakehead::Function fn_{"__init__", "eq_reflected.py", 46};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->v = snakehead::shaded(v);
+    this->v = snakehead::stored<snakehead::Int>(this, v);
 }
 
 // L49: def __eq__(self, other: Any) -> bool:

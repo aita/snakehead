@@ -33,7 +33,8 @@ void Mover::init_(snakehead::Int i)
     vx = snakehead::to_float(i % 13) * 6.0 - 36.0;
     vy = snakehead::to_float(i % 11) * 3.0 - 15.0;
     hits = 0;
-    slots = snakehead::shaded(snakehead::list<snakehead::Int>{0, 0, 0});
+    slots = snakehead::stored<snakehead::list<snakehead::Int>>(this,
+                                                               snakehead::list<snakehead::Int>{0, 0, 0});
 }
 
 // L21: def update(self, dt: float) -> None:
@@ -63,7 +64,10 @@ void Mover::on_bounce()
     SNK_FRAME(void);
     SNK_ENTER();
     hits += 1;
-    slots[hits] += 1;
+    // L32: self.slots[self.hits] += 1
+    snakehead::list<snakehead::Int> target_1 = slots;
+    snakehead::Int target_2 = hits;
+    target_1.set(target_2, target_1[target_2] + 1);
 }
 
 void Mover::trace_fields(snakehead::Tracer& t) const

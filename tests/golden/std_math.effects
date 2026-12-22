@@ -60,12 +60,13 @@ isfinite: noraise; noalloc
 isclose: may raise ValueError; noalloc
 fsum: may raise ValueError, IndexError, OverflowError; may allocate: line 568 allocates a list
 factorial: may raise ValueError; may allocate: line 641 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
-gcd: may raise ZeroDivisionError; may allocate: line 653 makes an int that has no range (`a` has no range), which may be a big int, which allocates
-lcm: may raise ZeroDivisionError; may allocate: line 668 allocates the tuple of *args
+_gcd2: noraise; noalloc
+gcd: noraise; noalloc
+lcm: may raise ZeroDivisionError; may allocate: line 670 allocates the tuple of *args
 _bit_length: noraise; noalloc
-isqrt: may raise ValueError, ZeroDivisionError; may allocate: line 684 makes an int that has no range (`_bit_length(n)` is a call's result of plain int), which may be a big int, which allocates
-comb: may raise ValueError, MemoryError, IndexError, ZeroDivisionError; may allocate: line 714 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
-perm: may raise ValueError; may allocate: line 759 calls factorial, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 641)
+isqrt: may raise ValueError, ZeroDivisionError; may allocate: line 686 makes an int that has no range (`_bit_length(n)` is a call's result of plain int), which may be a big int, which allocates
+comb: may raise ValueError, MemoryError, IndexError, ZeroDivisionError; may allocate: line 716 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+perm: may raise ValueError; may allocate: line 761 calls factorial, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 641)
 $init: may raise ValueError; noalloc
 [std_math.py]
 show: noraise; may allocate: line 10 allocates a str

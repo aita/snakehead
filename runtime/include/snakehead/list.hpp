@@ -145,7 +145,9 @@ public:
 
     Int size() const { return static_cast<std::int64_t>(o_->items.size()); }
 
-    SNAKEHEAD_INLINE T& operator[](Int index) const
+    // Elements are given and taken as values, never as references into the storage, which a
+    // resize or a pop (another thread's too, SPEC.md 5.3 T7) would leave pointing at a stale slot.
+    SNAKEHEAD_INLINE T operator[](Int index) const
     {
         const auto n = static_cast<std::int64_t>(o_->items.size());
         std::int64_t i = index.value();
@@ -156,8 +158,8 @@ public:
         return Slot::get(o_->items[static_cast<std::size_t>(i)]);
     }
 
-    // xs[i] = v: the slot, with CPython's message for an index out of range in a store
-    SNAKEHEAD_INLINE T& store(Int index) const
+    // xs[i] = v, with CPython's message for an index out of range in a store; through the barrier
+    SNAKEHEAD_INLINE void set(Int index, T value) const
     {
         const auto n = static_cast<std::int64_t>(o_->items.size());
         std::int64_t i = index.value();
@@ -165,10 +167,12 @@ public:
             i += n;
         if (static_cast<std::uint64_t>(i) >= static_cast<std::uint64_t>(n)) [[unlikely]]
             fault_store_index(index.value(), n);
-        return Slot::get(o_->items[static_cast<std::size_t>(i)]);
+        Slot::get(o_->items[static_cast<std::size_t>(i)]) = stored(o_, std::move(value));
     }
 
-    T& unchecked(std::int64_t i) const { return Slot::get(o_->items[static_cast<std::size_t>(i)]); }
+    T unchecked(std::int64_t i) const { return Slot::get(o_->items[static_cast<std::size_t>(i)]); }
+    // xs[i] = v for an index proven in range
+    void set_unchecked(std::int64_t i, T value) const { Slot::get(o_->items[static_cast<std::size_t>(i)]) = stored(o_, std::move(value)); }
     void append(T value) const { o_->items.push_back(shaded(value)); }
 
     // x in xs (heap objects by identity, which is what a class without __eq__ has)
@@ -371,6 +375,8 @@ public:
     void sort_by(F key, bool descending = false) const
     {
         moving();
+        // the elements and their keys are in this frame's blocks only while the keys run
+        const Unrooted held;
         if (const char* error = sort_keyed_(key, descending)) [[unlikely]]
             fault(FaultKind::ValueError, error);
     }
@@ -505,7 +511,7 @@ public:
     public:
         iterator() = default;  // a generator's field, set before it is used
         iterator(ListObject<T>* o, std::size_t i) : o_(o), i_(i) {}
-        T& operator*() const { return Slot::get(o_->items[i_]); }
+        T operator*() const { return Slot::get(o_->items[i_]); }
         iterator& operator++()
         {
             ++i_;
@@ -644,6 +650,7 @@ list<double> list_as_floats(const list<T>& xs)
 template <class T, class F>
 T list_min_by_(const list<T>& xs, F key)
 {
+    const Unrooted held;   // (best and its key are in no root while the next key runs)
     T best = xs.unchecked(0);
     auto best_key = key(best);
     if (raised()) [[unlikely]]
@@ -663,6 +670,7 @@ T list_min_by_(const list<T>& xs, F key)
 template <class T, class F>
 T list_max_by_(const list<T>& xs, F key)
 {
+    const Unrooted held;   // (best and its key are in no root while the next key runs)
     T best = xs.unchecked(0);
     auto best_key = key(best);
     if (raised()) [[unlikely]]
@@ -719,6 +727,7 @@ T list_max_or(const list<T>& xs, std::type_identity_t<T> fallback)
 template <class F, class T, class... Ts>
 T min_by(F key, T first, Ts... rest)
 {
+    const Unrooted held;
     T best = first;
     auto best_key = key(best);
     if (raised()) [[unlikely]]
@@ -739,6 +748,7 @@ T min_by(F key, T first, Ts... rest)
 template <class F, class T, class... Ts>
 T max_by(F key, T first, Ts... rest)
 {
+    const Unrooted held;
     T best = first;
     auto best_key = key(best);
     if (raised()) [[unlikely]]
@@ -812,7 +822,7 @@ public:
     }
 
     // args[i]: with CPython's message for a tuple
-    SNAKEHEAD_INLINE T& operator[](Int index) const
+    SNAKEHEAD_INLINE T operator[](Int index) const
     {
         const std::int64_t n = this->size().value();
         std::int64_t i = index.value();

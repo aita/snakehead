@@ -23,8 +23,8 @@ namespace snk::sequences {
 // (the __init__ @dataclass generates)
 void Unit::init_(snakehead::str name, snakehead::Int hp, double speed)
 {
-    this->name = snakehead::shaded(name);
-    this->hp = snakehead::shaded(hp);
+    this->name = snakehead::stored<snakehead::str>(this, name);
+    this->hp = snakehead::stored<snakehead::Int>(this, hp);
     this->speed = speed;
 }
 

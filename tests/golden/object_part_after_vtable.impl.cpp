@@ -38,7 +38,8 @@ Point::Point()
 void Point::init_(snakehead::Int x, double y)
 {
     this->fields_order_.mark_each({0, 1});
-    snakehead::set_field(this, &Point::x, &Point::fields_set_, 0) = snakehead::shaded(x);
+    snakehead::set_field(this, &Point::x, &Point::fields_set_,
+                         0) = snakehead::stored<snakehead::Int>(this, x);
     snakehead::set_field(this, &Point::y, &Point::fields_set_, 1) = y;
 }
 
@@ -68,10 +69,11 @@ Labelled::Labelled()
 void Labelled::init_(snakehead::Int x, double y, snakehead::str label)
 {
     this->fields_order_.mark_each({0, 1, 2});
-    snakehead::set_field(this, &Point::x, &Point::fields_set_, 0) = snakehead::shaded(x);
+    snakehead::set_field(this, &Point::x, &Point::fields_set_,
+                         0) = snakehead::stored<snakehead::Int>(this, x);
     snakehead::set_field(this, &Point::y, &Point::fields_set_, 1) = y;
     snakehead::set_field(this, &Labelled::label, &Labelled::fields_set_,
-                         0) = snakehead::shaded(label);
+                         0) = snakehead::stored<snakehead::str>(this, label);
 }
 
 // (the __repr__ @dataclass generates)
@@ -104,11 +106,12 @@ const snakehead::Descriptor Labelled::descriptor{"Labelled", &Point::descriptor,
 void Tagged::init_(snakehead::Int x, double y, snakehead::str label, snakehead::Int tag)
 {
     this->fields_order_.mark_each({0, 1, 2, 3});
-    snakehead::set_field(this, &Point::x, &Point::fields_set_, 0) = snakehead::shaded(x);
+    snakehead::set_field(this, &Point::x, &Point::fields_set_,
+                         0) = snakehead::stored<snakehead::Int>(this, x);
     snakehead::set_field(this, &Point::y, &Point::fields_set_, 1) = y;
     snakehead::set_field(this, &Labelled::label, &Labelled::fields_set_,
-                         0) = snakehead::shaded(label);
-    this->tag = snakehead::shaded(tag);
+                         0) = snakehead::stored<snakehead::str>(this, label);
+    this->tag = snakehead::stored<snakehead::Int>(this, tag);
 }
 
 // (the __repr__ @dataclass generates)
@@ -170,7 +173,7 @@ void Shape::init_(snakehead::Int n)
     static constexpr snakehead::Function fn_{"__init__", "object_part_after_vtable.py", 38};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->n = snakehead::shaded(n);
+    this->n = snakehead::stored<snakehead::Int>(this, n);
     w = 1.25;
 }
 

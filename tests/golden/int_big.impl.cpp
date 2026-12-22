@@ -611,9 +611,8 @@ void main()
     SNK_REQUIRE(snakehead::ipow(snakehead::Int(3), n, ipow_1), 126);
     snakehead::Int ipow_2{};
     SNK_REQUIRE(snakehead::ipow(snakehead::Int(6), n, ipow_2), 126);
-    snakehead::Int gcd_1 = ::snk::math::gcd(snakehead::tuple_of<snakehead::Int>{snakehead::own::mul<1>(ipow_1, ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 1024u}}; return snakehead::bigint::constant_int(k); }())),
-                                                                                ipow_2});
-    SNK_CHECK(126);
+    snakehead::Int snk_u_1 = ::snk::math::gcd(snakehead::tuple_of<snakehead::Int>{snakehead::own::mul<1>(ipow_1, ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 1024u}}; return snakehead::bigint::constant_int(k); }())),
+                                                                                  ipow_2});
     snakehead::Int ipow_3{};
     SNK_REQUIRE(snakehead::ipow(snakehead::Int(3), n, ipow_3), 126);
     snakehead::Int ipow_4{};
@@ -624,7 +623,7 @@ void main()
     SNK_REQUIRE(snakehead::ipow(snakehead::Int(3), n, ipow_5), 126);
     snakehead::Int isqrt_1 = ::snk::math::isqrt(ipow_5);
     SNK_CHECK(126);
-    snakehead::print(factorial_4, comb_1, gcd_1, lcm_1, isqrt_1);
+    snakehead::print(factorial_4, comb_1, snk_u_1, lcm_1, isqrt_1);
     ::snk::int_big::ranges();
     SNK_CHECK(127);
     ::snk::int_big::edges();

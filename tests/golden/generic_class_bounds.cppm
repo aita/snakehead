@@ -78,7 +78,7 @@ template <class S> void Gallery<S>::init_(S first)
     static constexpr snakehead::Function fn_{"__init__", "generic_class_bounds.py", 24};
     SNK_FRAME(void);
     SNK_ENTER();
-    items = snakehead::shaded(snakehead::list<S>{first});
+    items = snakehead::stored<snakehead::list<S>>(this, snakehead::list<S>{first});
 }
 
 // L27: def add(self, s: S) -> None:
@@ -185,7 +185,7 @@ template <class N> void Tally<N>::init_(N start)
     static constexpr snakehead::Function fn_{"__init__", "generic_class_bounds.py", 48};
     SNK_FRAME(void);
     SNK_ENTER();
-    total = snakehead::shaded(start);
+    total = snakehead::stored<N>(this, start);
 }
 
 // L51: def add(self, n: N) -> None:
@@ -194,7 +194,7 @@ template <class N> void Tally<N>::add(N n)
     static constexpr snakehead::Function fn_{"add", "generic_class_bounds.py", 51};
     SNK_FRAME(void);
     SNK_ENTER();
-    total = snakehead::shaded(total + n);
+    total = snakehead::stored<N>(this, total + n);
 }
 
 // L54: def over(self, limit: N) -> bool:

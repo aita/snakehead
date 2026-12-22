@@ -262,6 +262,9 @@ struct Records {
     bool cross_heap = false;  /* test mode: the mark under way reached another heap's object */
     std::uint64_t allocated_at_cycle = 0;  /* allocated_bytes when the last mark ended */
     std::uint64_t allocated_at_step = 0;
+    /* The steps the mark under way has taken (collect_step()): its budget doubles every 16 of
+     * them, so that a mark ends while the program allocates faster than a step traces. */
+    std::uint32_t mark_steps = 0;
     /* The lazy sweep: its number (a page it passed records it), and the pages still to sweep. */
     std::uint64_t sweep_number = 0;
     std::size_t sweep_next = 0;
@@ -1334,6 +1337,7 @@ bool is_marked(Records &, const Object *o) noexcept
 
 void start_mark(Heap &h, Records &r) noexcept
 {
+    r.mark_steps = 0;
     r.grey.clear();
     r.log.clear();  /* (empty: the last mark's end left no entry) */
     r.log_closed = false;
@@ -1776,7 +1780,39 @@ void remove_root_tracer(RootTracerFn fn, void *data) noexcept
         }
 }
 
+namespace {
+
+/* What collect_step() paces a safe point by: a step 64 KiB on while a mark, a
+ * sweep or the walk is under way, otherwise at the allocation that makes a mark
+ * due; every safe point in test mode. */
+constexpr std::uint64_t step_quantum = 64 * 1024;
+
+void plan_step(Heap &h, const Records &r) noexcept
+{
+    detail::State &s = h.state;
+    if (r.test_mode)
+        s.step_at = s.allocated_bytes;
+    else if (s.marking || s.sweeping || walk_pending(h, r) || owes_mark(h))
+        s.step_at = s.allocated_bytes + step_quantum;
+    else
+        s.step_at = r.allocated_at_cycle + live_floor(r);
+}
+
+Status step_once() noexcept;
+
+}  // namespace
+
 Status collect_step() noexcept
+{
+    const Status st = step_once();
+    if (st != Status::not_idle)
+        plan_step(*detail::current, records(*detail::current));
+    return st;
+}
+
+namespace {
+
+Status step_once() noexcept
 {
     Heap &h = *detail::current;
     detail::State &s = h.state;
@@ -1805,6 +1841,14 @@ Status collect_step() noexcept
      * step kept the mark open a step per dropped generator), but runs at most one pass over the
      * roots and the rescans (the finish's long part). */
     std::uint64_t budget = r.test_mode ? 1 : (since_step / 16 > 256 ? since_step / 16 : 256);
+    /* What the program allocates meanwhile is grey too (new objects, and what the barrier logs
+     * for their fields), and may outrun that: the budget doubles every 16 steps of one mark, up
+     * to the whole heap's worth at once. */
+    if (!r.test_mode) {
+        const std::uint32_t doublings = r.mark_steps / 16 < 24 ? r.mark_steps / 16 : 24;
+        budget <<= doublings;
+        r.mark_steps += 1;
+    }
     std::uint64_t logged = 0;
     std::uint64_t traced = 0;
     for (;;) {
@@ -1828,6 +1872,8 @@ Status collect_step() noexcept
     log_lap(h, r, logged, traced);
     return Status::ok;
 }
+
+}  // namespace
 
 Object *take_kept() noexcept
 {

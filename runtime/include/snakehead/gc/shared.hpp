@@ -135,6 +135,58 @@ bool is_shared(const Object *o) noexcept;
 /* Whether o is promoted and its region's walk has not handled it yet. */
 bool is_unscanned(const Object *o) noexcept;
 
+/* -- T7's store entry (SPEC.md 5.3) ------------------------------------------- */
+
+namespace detail {
+bool shared_at_slow(const void *p, std::uint16_t entry) noexcept;
+}  // namespace detail
+
+/* Whether the object at p is shared: p is its address or any address inside it
+ * (a field's, a container's storage member), so that a holder that does not
+ * know where its object starts (a Ref<T>, a container's vector) can ask. The
+ * fast path is the store entry's: a page of the current heap with no promoted
+ * object in it. Memory outside every heap (null, a stack, a static) is not
+ * shared. */
+SNAKEHEAD_GC_INLINE bool shared_at(const void *p) noexcept
+{
+    const std::uint16_t e = detail::entry_of(p);
+    if (e == detail::current->state.id) [[likely]]
+        return false;
+    return detail::shared_at_slow(p, e);
+}
+
+/* T7's promotion at a store (SPEC.md 5.3): value, a data object of the current
+ * region stored into a shared holder, is promoted together with every
+ * unpromoted data object of the region it reaches, each one marked scanned, so
+ * that a shared object never refers to an unpromoted one and no load needs a
+ * check. A region-bound object it reaches (a generator) is put into the
+ * region's inbound set and not entered; a local one, and another region's
+ * unshared one, are refused (what was promoted before stays promoted). Null,
+ * memory outside every heap and shared objects are ok at once. */
+[[nodiscard]] Access promote_graph(const Object *value) noexcept;
+
+/* What a refused publication does: fn(access, value) (it does not return: a
+ * fatal error), set by the program's runtime; std::abort() while none is set. */
+using PublishFaultFn = void (*)(Access access, const Object *value);
+void set_publish_fault(PublishFaultFn fn) noexcept;
+
+namespace detail {
+[[noreturn]] void publish_refused(Access access, const Object *value);
+/* A Tracer::VisitFn: promote_graph(o), a refusal to the fault handler. */
+void publish_visit(const Object *o, void *data) noexcept;
+}  // namespace detail
+
+/* The store entry of a holder that knows an address inside itself (a field's,
+ * a container's member): value promote_graph()'d when the holder is shared. */
+SNAKEHEAD_GC_INLINE void publish_at(const void *holder, const Object *value)
+{
+    if (shared_at(holder)) [[unlikely]] {
+        const Access a = promote_graph(value);
+        if (a != Access::ok) [[unlikely]]
+            detail::publish_refused(a, value);
+    }
+}
+
 /* -- allocation in the shared heap --------------------------------------------- */
 
 /* As allocate() and adopt(), for an object shared from birth. Its type may not

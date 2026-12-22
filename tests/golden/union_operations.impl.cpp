@@ -25,8 +25,10 @@ namespace snk::union_operations {
 void Tagged::init_(std::variant<snakehead::Int, snakehead::str, std::monostate> tag,
                    snakehead::list<std::variant<snakehead::Int, snakehead::str>> items)
 {
-    this->tag = snakehead::shaded(tag);
-    this->items = snakehead::shaded(items);
+    this->tag = snakehead::stored<std::variant<snakehead::Int, snakehead::str, std::monostate>>(this,
+                                                                                                tag);
+    this->items = snakehead::stored<snakehead::list<std::variant<snakehead::Int, snakehead::str>>>(this,
+                                                                                                   items);
 }
 
 // (the __eq__ @dataclass generates)
@@ -55,7 +57,7 @@ void Node::init_(snakehead::str name, Node* next)
     static constexpr snakehead::Function fn_{"__init__", "union_operations.py", 20};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->name = snakehead::shaded(name);
+    this->name = snakehead::stored<snakehead::str>(this, name);
     this->next = next;
 }
 
@@ -78,9 +80,12 @@ void Counter::init_()
     static constexpr snakehead::Function fn_{"__init__", "union_operations.py", 26};
     SNK_FRAME(void);
     SNK_ENTER();
-    count = snakehead::shaded(std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
-    label = snakehead::shaded(std::variant<snakehead::Int,
-                              snakehead::str>{std::in_place_index<0>, 0});
+    count = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(this,
+                                                                            std::variant<snakehead::Int,
+                                                                            std::monostate>{std::in_place_index<1>});
+    label = snakehead::stored<std::variant<snakehead::Int, snakehead::str>>(this,
+                                                                            std::variant<snakehead::Int,
+                                                                            snakehead::str>{std::in_place_index<0>, 0});
     head = nullptr;
 }
 
@@ -91,19 +96,22 @@ void Counter::bump()
     SNK_FRAME(void);
     SNK_ENTER();
     if (count.index() == 1) {
-        count = snakehead::shaded(std::variant<snakehead::Int,
-                                  std::monostate>{std::in_place_index<0>, 0});
+        count = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(this,
+                                                                                std::variant<snakehead::Int,
+                                                                                std::monostate>{std::in_place_index<0>, 0});
     }
     // L34: self.count += 1
     SNK_REQUIRE(snakehead::holds_member<0>(count, "field 'count' of 'Counter'", "int", "int|NoneType"),
                 34);
-    count = snakehead::shaded(std::variant<snakehead::Int,
-                              std::monostate>{std::in_place_index<0>, *std::get_if<0>(&count) + 1});
+    count = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(this,
+                                                                            std::variant<snakehead::Int,
+                                                                            std::monostate>{std::in_place_index<0>, *std::get_if<0>(&count) + 1});
     // L35: self.count *= 2
     SNK_REQUIRE(snakehead::holds_member<0>(count, "field 'count' of 'Counter'", "int", "int|NoneType"),
                 35);
-    count = snakehead::shaded(std::variant<snakehead::Int,
-                              std::monostate>{std::in_place_index<0>, *std::get_if<0>(&count) * 2});
+    count = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(this,
+                                                                            std::variant<snakehead::Int,
+                                                                            std::monostate>{std::in_place_index<0>, *std::get_if<0>(&count) * 2});
 }
 
 // L37: def relabel(self) -> None:
@@ -116,14 +124,16 @@ void Counter::relabel()
         // L39: self.label += "!"
         SNK_REQUIRE(snakehead::holds_member<1>(label, "field 'label' of 'Counter'", "str", "int|str"),
                     39);
-        label = snakehead::shaded(std::variant<snakehead::Int,
-                                  snakehead::str>{std::in_place_index<1>, *std::get_if<1>(&label) + "!"});
+        label = snakehead::stored<std::variant<snakehead::Int, snakehead::str>>(this,
+                                                                                std::variant<snakehead::Int,
+                                                                                snakehead::str>{std::in_place_index<1>, *std::get_if<1>(&label) + "!"});
     } else {
         // L41: self.label += 10
         SNK_REQUIRE(snakehead::holds_member<0>(label, "field 'label' of 'Counter'", "int", "int|str"),
                     41);
-        label = snakehead::shaded(std::variant<snakehead::Int,
-                                  snakehead::str>{std::in_place_index<0>, *std::get_if<0>(&label) + 10});
+        label = snakehead::stored<std::variant<snakehead::Int, snakehead::str>>(this,
+                                                                                std::variant<snakehead::Int,
+                                                                                snakehead::str>{std::in_place_index<0>, *std::get_if<0>(&label) + 10});
     }
 }
 
@@ -273,8 +283,9 @@ void main()
     c->relabel();
     SNK_CHECK(77);
     snakehead::print(union_text_(c->label));
-    c->label = snakehead::shaded(std::variant<snakehead::Int,
-                                 snakehead::str>{std::in_place_index<1>, "x"});
+    c->label = snakehead::stored<std::variant<snakehead::Int, snakehead::str>>(c,
+                                                                               std::variant<snakehead::Int,
+                                                                               snakehead::str>{std::in_place_index<1>, "x"});
     c->relabel();
     SNK_CHECK(80);
     c->relabel();

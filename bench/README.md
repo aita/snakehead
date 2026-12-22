@@ -36,6 +36,9 @@ release build), and CPython 3.13 or later. Builds go to `build/bench/`.
   is allocation only, which is why it is faster than C++'s `new`/`delete`. Compare the
   collector row with C++.
 
+`bench/shadow_stack/` measures something else: the cost of a shadow stack in generated code
+(docs/memory.md, "A shadow stack, measured"), each program built with and without frames.
+
 ## Results (one run of the script)
 
 Windows 11, Ryzen 9 8945HS (16 logical CPUs), clang 18.1.7, CPython 3.14.4. Five runs per cell:

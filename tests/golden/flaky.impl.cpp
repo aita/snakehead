@@ -42,7 +42,7 @@ void snk_h_top()
     // L13: VALUE = check()
     snakehead::Int check_1 = ::snk::flaky::check();
     SNK_CHECK(13);
-    ::snk::flaky::VALUE = snakehead::shaded(check_1);
+    ::snk::flaky::VALUE = snakehead::stored_global<snakehead::Int>(check_1);
     SNK_CHECK(13);
 }
 

@@ -1,0 +1,65 @@
+snakehead-sourcemap 1
+file item_aug_values.cppm item_aug_values.py
+0 59 main()
+file item_aug_values.impl.cpp item_aug_values.py
+0 59 main()
+24 7 def main() -> None:
+29 8 xs: list[int] = [1, 2, 3]
+30 9 xs[0] = 10
+31 10 xs[-1] += 5
+34 11 for i in range(len(xs)):
+44 12 xs[i] *= 2
+47 13 inner = [1, 2]
+48 14 ll: list[list[int]] = [inner, [3]]
+50 15 ll[0] += [9]
+53 16 ll[1] = [7, 8]
+55 17 ll[0] *= 2
+58 18 print(xs, ll, inner)
+59 19 fs: list[float] = [1.0, 2.0]
+60 20 fs[1] /= 4.0
+61 21 d: dict[str, int] = {"a": 1}
+63 22 d["a"] += 41
+64 23 d["b"] = 2
+65 24 runs: dict[str, list[int]] = {"r": inner}
+68 25 runs["r"] += [0]
+71 26 tags: dict[str, set[str]] = {"t": {"x"}}
+73 27 alias = tags["t"]
+75 28 tags["t"] |= {"y"}
+78 29 b = bytearray(b"abc")
+80 30 b[0] = 65
+81 31 b[1] += 1
+82 32 ss: list[str] = ["x"]
+83 33 ss[0] += "y"
+84 34 print(fs, d, inner, sorted(alias), b, ss)
+85 35 try:
+88 36 fs[0] /= 0.0
+l 86 91
+93 38 print("ZeroDivisionError", e)
+l 92 94
+95 35 try:
+96 39 try:
+98 40 xs[5] = 1
+l 97 99
+101 42 print("IndexError", e)
+l 100 102
+103 39 try:
+104 43 try:
+106 44 xs[-9] += 1
+l 105 107
+109 46 print("IndexError", e)
+l 108 110
+111 43 try:
+112 47 try:
+114 48 d["zz"] += 1
+l 113 115
+117 50 print("KeyError", e)
+l 116 118
+119 47 try:
+120 51 try:
+122 52 b[2] += 300
+l 121 123
+125 54 print("ValueError", e)
+l 124 126
+127 51 try:
+128 55 print(xs, d, b)
+f 25 129 7 main

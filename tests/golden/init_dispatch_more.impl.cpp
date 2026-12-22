@@ -31,13 +31,13 @@ void Lam::init_(snakehead::Int n)
     static constexpr snakehead::Function fn_{"__init__", "init_dispatch_more.py", 11};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->n = snakehead::shaded(n);
+    this->n = snakehead::stored<snakehead::Int>(this, n);
     out_ = 0;
     snakehead::fn<snakehead::Int(snakehead::Int)> f = lambda_closure_0{this};
     // L15: self.out = f(n)
     snakehead::Int result_1 = f(n);
     SNK_CHECK(15);
-    out_ = snakehead::shaded(result_1);
+    out_ = snakehead::stored<snakehead::Int>(this, result_1);
 }
 
 // L17: def step(self) -> int:
@@ -102,19 +102,19 @@ void Shown::init_()
     static constexpr snakehead::Function fn_{"__init__", "init_dispatch_more.py", 27};
     SNK_FRAME(void);
     SNK_ENTER();
-    r = snakehead::shaded("");
-    f = snakehead::shaded("");
-    s = snakehead::shaded("");
-    r = snakehead::shaded(snakehead::str(repr_text(this)));
+    r = snakehead::stored<snakehead::str>(this, "");
+    f = snakehead::stored<snakehead::str>(this, "");
+    s = snakehead::stored<snakehead::str>(this, "");
+    r = snakehead::stored<snakehead::str>(this, snakehead::str(repr_text(this)));
     // L32: self.f = f"{self!r}|{self}"
     snakehead::str tmp_1 = snakehead::str(repr_text(this));
     snakehead::str _format_1 = format_("");
     SNK_CHECK(32);
-    f = snakehead::shaded(snakehead::format(tmp_1, "|", _format_1));
+    f = snakehead::stored<snakehead::str>(this, snakehead::format(tmp_1, "|", _format_1));
     // L33: self.s = str(self)
     snakehead::str _str_1 = str_();
     SNK_CHECK(33);
-    s = snakehead::shaded(_str_1);
+    s = snakehead::stored<snakehead::str>(this, _str_1);
 }
 
 // L35: def __repr__(self) -> str:
@@ -170,11 +170,11 @@ void Labelled::init_()
     static constexpr snakehead::Function fn_{"__init__", "init_dispatch_more.py", 55};
     SNK_FRAME(void);
     SNK_ENTER();
-    label = snakehead::shaded("");
+    label = snakehead::stored<snakehead::str>(this, "");
     // L57: self.label = self.show()
     snakehead::str show_1 = show();
     SNK_CHECK(57);
-    label = snakehead::shaded(show_1);
+    label = snakehead::stored<snakehead::str>(this, show_1);
 }
 
 // L59: def show(self) -> str:
@@ -205,11 +205,11 @@ void Root::init_()
     static constexpr snakehead::Function fn_{"__init__", "init_dispatch_more.py", 73};
     SNK_FRAME(void);
     SNK_ENTER();
-    tag = snakehead::shaded("");
+    tag = snakehead::stored<snakehead::str>(this, "");
     // L75: self.tag = self.kind()
     snakehead::str kind_1 = kind();
     SNK_CHECK(75);
-    tag = snakehead::shaded(kind_1);
+    tag = snakehead::stored<snakehead::str>(this, kind_1);
 }
 
 // L77: def kind(self) -> str:
@@ -261,7 +261,7 @@ void Tip::init_(snakehead::str k)
     static constexpr snakehead::Function fn_{"__init__", "init_dispatch_more.py", 87};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->k = snakehead::shaded(k);
+    this->k = snakehead::stored<snakehead::str>(this, k);
     Root::init_();
     SNK_CHECK(89);
 }

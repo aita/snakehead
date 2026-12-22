@@ -278,8 +278,9 @@ void Entity::init_(snakehead::str name)
     static constexpr snakehead::Function fn_{"__init__", "super_calls.py", 9};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->name = snakehead::shaded(name);
-    log = snakehead::shaded(snakehead::list<snakehead::str>());
+    this->name = snakehead::stored<snakehead::str>(this, name);
+    log = snakehead::stored<snakehead::list<snakehead::str>>(this,
+                                                             snakehead::list<snakehead::str>());
 }
 
 // L13: def update(self, dt: float) -> float:

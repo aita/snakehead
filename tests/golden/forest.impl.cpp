@@ -38,8 +38,8 @@ void Payload::init_(snakehead::Int seed)
         snk_h_comp_19_22.append(snakehead::own::mod<1>(seed * snakehead::Int(snk_h_v_k_19_22),
                                                        snakehead::Int(97)));
     }
-    values = snakehead::shaded(snk_h_comp_19_22);
-    label = snakehead::shaded(snakehead::format("p", seed));
+    values = snakehead::stored<snakehead::list<snakehead::Int>>(this, snk_h_comp_19_22);
+    label = snakehead::stored<snakehead::str>(this, snakehead::format("p", seed));
 }
 
 void Payload::trace_fields(snakehead::Tracer& t) const
@@ -61,9 +61,9 @@ void Item::init_(snakehead::str name, snakehead::Int seed)
     static constexpr snakehead::Function fn_{"__init__", "forest.py", 24};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->name = snakehead::shaded(name);
-    tags = snakehead::shaded(snakehead::list<snakehead::str>{snakehead::format("t", seed % 5),
-                                                             snakehead::format("u", seed % 3)});
+    this->name = snakehead::stored<snakehead::str>(this, name);
+    tags = snakehead::stored<snakehead::list<snakehead::str>>(this,
+                                                              snakehead::list<snakehead::str>{snakehead::format("t", seed % 5), snakehead::format("u", seed % 3)});
     // L28: self.payload = Payload(seed)
     Payload* payload_1 = snakehead::init(snakehead::make<Payload>(), seed);
     SNK_CHECK(28);

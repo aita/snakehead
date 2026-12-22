@@ -1,0 +1,148 @@
+snakehead-sourcemap 1
+file textwrap.cppm ../../stdlib/textwrap.py
+file textwrap.impl.cpp ../../stdlib/textwrap.py
+35 53 def indent(text: str, prefix: str, predicate: Callable[[str], bool] | None = None) -> str:
+38 63 prefixed_lines: list[str] = []
+39 64 for line in text.splitlines(True):
+40 65 if (not line.isspace()) if predicate is None else predicate(line):
+41 66 prefixed_lines.append(prefix)
+43 67 prefixed_lines.append(line)
+45 68 return "".join(prefixed_lines)
+file shadow_roots.cppm shadow_roots.py
+29 39 class Resource:
+48 52 class Boom(Exception):
+61 21 def chunks(n: int) -> Iterator[list[str]]:
+91 33 def pairs(n: int) -> Iterator[tuple[str, list[int]]]:
+file shadow_roots.impl.cpp shadow_roots.py
+28 40 def __init__(self, name: str) -> None:
+33 41 self.name = name
+34 42 self.closed = 0
+f 29 35 40 __init__
+38 44 def __enter__(self) -> list[str]:
+43 45 return [self.name + "!"] * 3
+f 39 44 44 __enter__
+47 47 def __exit__(self, kind: type[BaseException] | None, value: BaseException | None,
+52 49 self.closed += 1
+f 48 54 47 __exit__
+71 53 def __init__(self, tag: str) -> None:
+76 54 super().__init__(tag)
+77 55 self.tag = tag
+f 72 78 53 __init__
+107 22 acc: list[str] = []
+114 23 for i in range(n):
+125 24 acc.append(str(i) * 2)
+126 25 churn(2)
+132 26 if len(acc) == 4:
+134 27 yield acc
+143 28 acc = []
+146 29 if acc:
+148 30 yield acc
+c 99 161 21 chunks
+220 34 for i in range(n):
+231 35 name = "p" + str(i)
+233 36 yield (name, [i] * (i % 5 + 1))
+c 209 247 33 pairs
+293 13 def churn(n: int) -> int:
+298 14 t = 0
+302 15 for i in range(n):
+312 16 xs = [str(i)] * 20
+313 17 t += len(xs)
+316 18 return t
+f 294 317 13 churn
+320 58 def inner(i: int) -> int:
+326 59 try:
+330 60 raise Boom("inner" + str(i))
+l 327 333
+337 62 return churn(3) + len(e.tag)
+l 334 340
+341 59 try:
+f 321 343 58 inner
+346 65 def both(a: list[int], b: list[int]) -> int:
+351 66 return a[0] + b[-1]
+f 347 352 65 both
+355 69 def made(i: int) -> list[int]:
+360 70 ys = [i, i + 1]
+361 71 churn(1)
+363 72 return ys
+f 356 364 69 made
+367 75 def generators() -> int:
+372 76 total = 0
+374 77 for c in chunks(400):
+377 78 total += len(c[0]) + len(c[-1])
+380 77 for c in chunks(400):
+382 79 for name, xs in pairs(300):
+386 80 churn(1)
+388 81 total += len(name) + sum(xs)
+390 79 for name, xs in pairs(300):
+391 82 g = chunks(40)
+394 83 for c in g:
+397 84 total += len(c)
+399 83 for c in g:
+401 85 total += sum(len(c) for c in chunks(80))
+410 86 return total
+f 368 411 75 generators
+414 89 def withs() -> int:
+421 90 total = 0
+422 91 for i in range(200):
+426 92 r = Resource(str(i))
+429 93 with r as names:
+432 94 total += churn(4)
+435 95 total += len(names[0]) + len(names)
+l 429 436
+437 93 with r as names:
+440 96 with Resource("n" + str(i)) as more:
+446 97 total += churn(2) + len(more[2])
+l 443 449
+450 96 with Resource("n" + str(i)) as more:
+451 98 total += r.closed
+454 99 return total
+f 415 455 89 withs
+458 102 def excepts() -> int:
+463 103 total = 0
+464 104 for i in range(200):
+468 105 try:
+472 106 raise Boom("outer" + str(i) * 3)
+l 469 476
+480 108 total += inner(i)
+483 109 try:
+487 110 raise ValueError("v" + str(i))
+l 484 489
+493 112 total += churn(2) + len(str(v))
+l 490 496
+500 114 total += churn(1)
+l 497 503
+504 109 try:
+505 115 total += len(e.tag)
+l 477 506
+507 105 try:
+510 116 return total
+f 459 511 102 excepts
+514 119 def calls() -> int:
+519 120 total = 0
+520 121 for i in range(300):
+525 122 total += both([i, i, i], made(i))
+532 123 total += both(made(i), made(i + 1))
+540 124 total += len(str(i) + textwrap.indent("a\nb", "> " + str(i)))
+547 125 return total
+f 515 548 119 calls
+551 128 def big(i: int) -> int:
+556 129 churn(1)
+558 130 return 3 ** 70 + i
+f 552 561 128 big
+564 133 def bigints() -> int:
+569 134 total = 0
+570 135 for i in range(200):
+574 136 x = 2 ** 100 + i
+578 137 y = big(i)
+580 138 churn(2)
+582 139 total += (x * y) % 1000003 + len(str(x)) + len(str(y))
+586 140 return total
+f 565 587 133 bigints
+590 8 import textwrap
+596 143 print(generators())
+600 144 print(withs())
+604 145 print(excepts())
+608 146 print(calls())
+612 147 print(bigints())
+f 591 615 1 <module>
+618 8 import textwrap

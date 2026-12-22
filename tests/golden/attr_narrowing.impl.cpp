@@ -78,7 +78,7 @@ void Leaf::init_(snakehead::Int v)
     static constexpr snakehead::Function fn_{"__init__", "attr_narrowing.py", 27};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->v = snakehead::shaded(v);
+    this->v = snakehead::stored<snakehead::Int>(this, v);
 }
 
 void Leaf::trace_fields(snakehead::Tracer& t) const
@@ -100,8 +100,9 @@ void Mid::init_(Leaf* leaf)
     SNK_FRAME(void);
     SNK_ENTER();
     this->leaf = leaf;
-    tag = snakehead::shaded(std::variant<snakehead::Int,
-                            snakehead::str>{std::in_place_index<1>, "mid"});
+    tag = snakehead::stored<std::variant<snakehead::Int, snakehead::str>>(this,
+                                                                          std::variant<snakehead::Int,
+                                                                          snakehead::str>{std::in_place_index<1>, "mid"});
 }
 
 void Mid::trace_fields(snakehead::Tracer& t) const
@@ -144,7 +145,7 @@ void Config::init_(snakehead::str mode, Gear gear)
     static constexpr snakehead::Function fn_{"__init__", "attr_narrowing.py", 43};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->mode = snakehead::shaded(mode);
+    this->mode = snakehead::stored<snakehead::str>(this, mode);
     this->gear = gear;
 }
 
@@ -181,7 +182,7 @@ void Top::init_(Leaf* leaf, snakehead::str mode)
     Config* config_1 = snakehead::init(snakehead::make<Config>(), mode, Gear::HIGH);
     SNK_CHECK(52);
     cfg = config_1;
-    this->mode = snakehead::shaded(mode);
+    this->mode = snakehead::stored<snakehead::str>(this, mode);
 }
 
 // L55: def leaf_value(self) -> int:
@@ -332,7 +333,7 @@ void Node::init_(snakehead::Int v, Node* next)
     static constexpr snakehead::Function fn_{"__init__", "attr_narrowing.py", 140};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->v = snakehead::shaded(v);
+    this->v = snakehead::stored<snakehead::Int>(this, v);
     this->next = next;
 }
 

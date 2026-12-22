@@ -23,8 +23,8 @@ namespace snk::generics {
 // (the __init__ @dataclass generates)
 void Unit::init_(snakehead::str name, snakehead::Int hp)
 {
-    this->name = snakehead::shaded(name);
-    this->hp = snakehead::shaded(hp);
+    this->name = snakehead::stored<snakehead::str>(this, name);
+    this->hp = snakehead::stored<snakehead::Int>(this, hp);
 }
 
 void Unit::trace_fields(snakehead::Tracer& t) const

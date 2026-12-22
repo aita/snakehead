@@ -87,26 +87,26 @@ f 233 238 58 <lambda>
 250 15 from state import Flaky
 252 17 name = "module"
 253 18 count: list[int] = [1, 2, 3]
-254 19 BASE: int = 3
-255 20 NEXT: Final = BASE + 1
-256 21 PICK: Callable[[int], int] = lambda n: n * 2
-257 22 DOUBLE: Final = SIZE * 2
-258 23 TRIPLE: Final = sizes.SIZE * 3
-259 24 NOTHING: list[int] | None = None
-262 25 KINDS: frozenset[str] = frozenset(["a", "b"])
-267 54 HANDLERS: dict[str, Callable[[], int]] = {"a": lambda: len(STATE)}
-269 55 CALLBACKS: list[Callable[[], int]] = [helper]
-271 56 ONE = Point(1)
-275 57 BY_NAME = {"one": ONE}
-278 58 SORTED = sorted([Point(2), ONE], key=lambda p: p.v)
-286 59 STATE: list[int] = [1, 2]
-287 60 LATE: list[int] = [3, 4, 5]
-288 61 ORIGIN: list[int] = [0]
-290 62 FROM_HANDLER: int = HANDLERS["a"]()
-294 63 FROM_CALLBACK: int = CALLBACKS[0]()
-298 71 NO_LATER = no_later()
-302 102 if __name__ == "__main__":
-305 104 AFTER = log("after the main guard")
-f 244 309 1 <module>
-312 13 import sizes
-331 89 def main() -> None:
+256 19 BASE: int = 3
+257 20 NEXT: Final = BASE + 1
+258 21 PICK: Callable[[int], int] = lambda n: n * 2
+259 22 DOUBLE: Final = SIZE * 2
+260 23 TRIPLE: Final = sizes.SIZE * 3
+261 24 NOTHING: list[int] | None = None
+264 25 KINDS: frozenset[str] = frozenset(["a", "b"])
+269 54 HANDLERS: dict[str, Callable[[], int]] = {"a": lambda: len(STATE)}
+271 55 CALLBACKS: list[Callable[[], int]] = [helper]
+273 56 ONE = Point(1)
+277 57 BY_NAME = {"one": ONE}
+280 58 SORTED = sorted([Point(2), ONE], key=lambda p: p.v)
+288 59 STATE: list[int] = [1, 2]
+290 60 LATE: list[int] = [3, 4, 5]
+293 61 ORIGIN: list[int] = [0]
+295 62 FROM_HANDLER: int = HANDLERS["a"]()
+299 63 FROM_CALLBACK: int = CALLBACKS[0]()
+303 71 NO_LATER = no_later()
+307 102 if __name__ == "__main__":
+310 104 AFTER = log("after the main guard")
+f 244 314 1 <module>
+317 13 import sizes
+336 89 def main() -> None:

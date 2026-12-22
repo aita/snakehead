@@ -128,6 +128,7 @@ bool to_u64(word w, std::uint64_t& out);
 std::uint64_t low_bits(word w);
 int sign(word w);
 std::int64_t bit_length(word w);
+word gcd(word a, word b);   // gcd(|a|, |b|)
 word add(word a, word b);
 word sub(word a, word b);
 word mul(word a, word b);
@@ -201,6 +202,14 @@ SNAKEHEAD_INLINE bool word_mul(std::int64_t a, std::int64_t b, std::int64_t& r)
 class Int {
 public:
     constexpr Int() = default;
+    // Assigned only as a variable, never as a temporary: a container gives an element as a
+    // value, and xs[i] = v on it would store nothing (set() stores; SPEC.md 5.3 T7).
+    Int(const Int&) = default;
+    Int(Int&&) = default;
+    Int& operator=(const Int&) & = default;
+    Int& operator=(Int&&) & = default;
+    Int& operator=(const Int&) && = delete;
+    Int& operator=(Int&&) && = delete;
     // A value of any 64-bit size: the small word, or a Big made for it (outside the small range).
     inline constexpr Int(std::int64_t v) : w_(bigint::fits_small(v) ? bigint::from_small(v) : bigint::from_i64(v)) {}
     // No silent float to int: int(x) is snakehead::to_int, which checks the range.
@@ -403,9 +412,14 @@ SNAKEHEAD_INLINE void replace(Int& v, Int now) noexcept
 }
 // a op b, where the operands M names (1: a, 2: b) are temporaries this operation owns: they
 // are given back once the result is made.
+// The operands are references: GCC (13, 14) records an inlined call whose class result is
+// passed by value as a call's argument at the line where that call starts, so a fault in an
+// operand on a continuation line (snakehead::own::add<1>(xs[0] + xs[1],\n xs[i]), the element
+// read inlined) would be reported at the statement's first line. Bound to a reference, the
+// operand keeps its own line, as with clang.
 namespace own {
 template <unsigned M>
-SNAKEHEAD_INLINE Int settle(Int r, Int a, Int b) noexcept
+SNAKEHEAD_INLINE Int settle(Int r, const Int& a, const Int& b) noexcept
 {
     if constexpr ((M & 1) != 0)
         drop(a, r);
@@ -415,31 +429,31 @@ SNAKEHEAD_INLINE Int settle(Int r, Int a, Int b) noexcept
 }
 // An owned first operand that is big: the result built in its cell where it fits (bigint.hpp
 // add_into), which settle() then keeps, as the result's own.
-template <unsigned M> SNAKEHEAD_INLINE Int add(Int a, Int b)
+template <unsigned M> SNAKEHEAD_INLINE Int add(const Int& a, const Int& b)
 {
     if constexpr ((M & 1) != 0)
         if (bigint::is_big(a.word())) [[unlikely]]
             return settle<M>(Int::of_word(bigint::add_into(a.word(), b.word())), a, b);
     return settle<M>(a + b, a, b);
 }
-template <unsigned M> SNAKEHEAD_INLINE Int sub(Int a, Int b)
+template <unsigned M> SNAKEHEAD_INLINE Int sub(const Int& a, const Int& b)
 {
     if constexpr ((M & 1) != 0)
         if (bigint::is_big(a.word())) [[unlikely]]
             return settle<M>(Int::of_word(bigint::sub_into(a.word(), b.word())), a, b);
     return settle<M>(a - b, a, b);
 }
-template <unsigned M> SNAKEHEAD_INLINE Int mul(Int a, Int b)
+template <unsigned M> SNAKEHEAD_INLINE Int mul(const Int& a, const Int& b)
 {
     if constexpr ((M & 1) != 0)
         if (bigint::is_big(a.word())) [[unlikely]]
             return settle<M>(Int::of_word(bigint::mul_into(a.word(), b.word())), a, b);
     return settle<M>(a * b, a, b);
 }
-template <unsigned M> SNAKEHEAD_INLINE Int and_(Int a, Int b) { return settle<M>(a & b, a, b); }
-template <unsigned M> SNAKEHEAD_INLINE Int or_(Int a, Int b) { return settle<M>(a | b, a, b); }
-template <unsigned M> SNAKEHEAD_INLINE Int xor_(Int a, Int b) { return settle<M>(a ^ b, a, b); }
-SNAKEHEAD_INLINE Int neg(Int a) { return settle<1>(-a, a, a); }
+template <unsigned M> SNAKEHEAD_INLINE Int and_(const Int& a, const Int& b) { return settle<M>(a & b, a, b); }
+template <unsigned M> SNAKEHEAD_INLINE Int or_(const Int& a, const Int& b) { return settle<M>(a | b, a, b); }
+template <unsigned M> SNAKEHEAD_INLINE Int xor_(const Int& a, const Int& b) { return settle<M>(a ^ b, a, b); }
+SNAKEHEAD_INLINE Int neg(const Int& a) { return settle<1>(-a, a, a); }
 }  // namespace own
 
 // The operations that can raise have two forms (COMPILER.md "Exceptions", question 1, "The
@@ -722,6 +736,14 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int rshift(Int a, Int n)
 class Int {
 public:
     constexpr Int() = default;
+    // Assigned only as a variable, never as a temporary: a container gives an element as a
+    // value, and xs[i] = v on it would store nothing (set() stores; SPEC.md 5.3 T7).
+    Int(const Int&) = default;
+    Int(Int&&) = default;
+    Int& operator=(const Int&) & = default;
+    Int& operator=(Int&&) & = default;
+    Int& operator=(const Int&) && = delete;
+    Int& operator=(Int&&) && = delete;
     inline constexpr Int(std::int64_t v) : v_(v) {}
     // No silent float to int: int(x) is snakehead::to_int, which checks the range.
     template <class F>

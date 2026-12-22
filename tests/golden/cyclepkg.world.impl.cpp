@@ -22,7 +22,8 @@ void World::init_()
     static constexpr snakehead::Function fn_{"__init__", "cyclepkg/world.py", 7};
     SNK_FRAME(void);
     SNK_ENTER();
-    units = snakehead::shaded(snakehead::list<::snk::cyclepkg::units::Unit*>());
+    units = snakehead::stored<snakehead::list<::snk::cyclepkg::units::Unit*>>(this,
+                                                                              snakehead::list<::snk::cyclepkg::units::Unit*>());
 }
 
 // L10: def add(self, u: Unit) -> None:

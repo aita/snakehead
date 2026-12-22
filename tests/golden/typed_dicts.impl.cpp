@@ -219,7 +219,7 @@ void main()
     snakehead::print(late, late->eq_(movie_obj_1.make(snakehead::KeyOrder<2>{0, 1}, "Late", 2001)),
                      late->eq_(m));
     Movie* alias = late;
-    alias->title = snakehead::shaded("Later");
+    alias->title = snakehead::stored<snakehead::str>(alias, "Later");
     snakehead::print(late->title, late->title);
     Options* o = options_obj.make(snakehead::KeyOrder<3>{1, 2}, bool{}, "run", 2);
     snakehead::print(o, snakehead::has_key(o, 0));

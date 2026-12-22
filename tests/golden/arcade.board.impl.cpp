@@ -23,7 +23,8 @@ void Board::init_()
     static constexpr snakehead::Function fn_{"__init__", "arcade/board.py", 6};
     SNK_FRAME(void);
     SNK_ENTER();
-    cells = snakehead::shaded(snakehead::list<snakehead::Int>());
+    cells = snakehead::stored<snakehead::list<snakehead::Int>>(this,
+                                                               snakehead::list<snakehead::Int>());
     for (std::int64_t _ = 0; _ < ::snk::arcade::SIZE * ::snk::arcade::SIZE; _++) {
         cells.append(0);
     }
@@ -35,8 +36,7 @@ void Board::put(snakehead::Int row, snakehead::Int col, snakehead::Int value)
     static constexpr snakehead::Function fn_{"put", "arcade/board.py", 11};
     SNK_FRAME(void);
     SNK_ENTER();
-    cells.store(snakehead::own::add<1>(row * snakehead::Int(::snk::arcade::SIZE),
-                                       col)) = snakehead::shaded(value);
+    cells.set(snakehead::own::add<1>(row * snakehead::Int(::snk::arcade::SIZE), col), value);
 }
 
 // L14: def get(self, row: int, col: int) -> int:

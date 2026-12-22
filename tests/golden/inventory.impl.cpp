@@ -40,7 +40,7 @@ void Stock::init_(Kind kind, snakehead::Int count)
     SNK_FRAME(void);
     SNK_ENTER();
     this->kind = kind;
-    this->count = snakehead::shaded(count);
+    this->count = snakehead::stored<snakehead::Int>(this, count);
 }
 
 // L34: def take(self, n: int) -> int:

@@ -353,23 +353,6 @@ private:
     BytesObject* o_;
 };
 
-class bytearray;
-
-// ba[i] = v and ba[i] op= v: the slot, which takes an int in range(256)
-class ByteSlot {
-public:
-    inline explicit ByteSlot(std::uint8_t* p) : p_(p) {}
-    SNAKEHEAD_INLINE ByteSlot& operator=(Int v)
-    {
-        *p_ = detail::byte_of(v);
-        return *this;
-    }
-    inline operator Int() const { return *p_; }
-
-private:
-    std::uint8_t* p_;
-};
-
 class bytearray : public ByteMethods<bytearray> {
 public:
     inline bytearray() : o_(make<ByteArrayObject>()) {}
@@ -416,7 +399,8 @@ public:
 
     SNAKEHEAD_INLINE Int operator[](Int index) const { return o_->items[position(index, "bytearray index out of range")]; }
     inline Int unchecked(std::int64_t i) const { return o_->items[static_cast<std::size_t>(i)]; }
-    SNAKEHEAD_INLINE ByteSlot store(Int index) const { return ByteSlot(&o_->items[position(index, "bytearray index out of range")]); }
+    // b[i] = v: the index checked, then the byte (ValueError outside 0..255)
+    SNAKEHEAD_INLINE void set(Int index, Int value) const { o_->items[position(index, "bytearray index out of range")] = detail::byte_of(value); }
 
     SNAKEHEAD_INLINE void append(Int value) const { o_->items.push_back(detail::byte_of(value)); }
     inline void extend(ByteView b) const { o_->items.insert(o_->items.end(), b.data, b.data + b.size); }   // safe when b is this one

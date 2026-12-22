@@ -301,13 +301,20 @@ void finish_running(Context& c, const Recovery* r)
     finish_running(c, r);
     c.recovery = r->outer;
     c.depth = r->depth;
+    c.shadow_frames = r->shadow_frames;
     c.handling = r->handling;
     drop_reprs(c, r->repr_level);
+#if defined(__EMSCRIPTEN__)
+    c.holders = r->holders;   // the frames the jump leaves (the record's own holder stays)
+#endif
     c.raised = nullptr;
     c.fault.pending = false;
     c.fault_object = nullptr;
     making_fault_object = false;   // (out of memory while one was being made)
     snakehead::gc::set_unrooted_frames(r->script_depth);
+#if defined(__EMSCRIPTEN__)
+    wasm_forget_stack();
+#endif
     std::longjmp(r->jump, 2);
 }
 
@@ -363,6 +370,7 @@ void restart()
     c.host_fault = false;
     c.host_raised = nullptr;
     c.depth = 0;
+    c.shadow_frames = nullptr;
     drop_reprs(c, 0);
 }
 
@@ -512,6 +520,15 @@ BaseException* make_of_kind(FaultKind kind)
     }
     return make<RuntimeError>();
 }
+
+}  // namespace
+
+void shadow::HeldException::trace_held(const Frame* f, Tracer& t) noexcept
+{
+    t.mark(static_cast<const HeldException*>(f)->e_);
+}
+
+namespace {
 
 // The exceptions a thread holds outside the heap are roots: the one being handled and a fault's
 // object (the pending one is core.cpp's root).
@@ -816,14 +833,14 @@ void set_text_args(BaseException* e, const char* text, std::size_t size)
     }
     tuple_of<Any> args;
     args.append(box(str(std::string_view(text, size))));
-    e->args_ = shaded(static_cast<Object*>(args.object()));
+    e->args_ = stored(e, static_cast<Object*>(args.object()));
 }
 
 void add_note(BaseException* e, const char* text, std::size_t size)
 {
     if (e->notes_ == nullptr) {
         list<str> notes;
-        e->notes_ = shaded(static_cast<Object*>(notes.object()));
+        e->notes_ = stored(e, static_cast<Object*>(notes.object()));
     }
     list<str>::of_object(static_cast<ListObject<str>*>(e->notes_)).append(str(std::string_view(text, size)));
 }
@@ -834,10 +851,10 @@ void tb_here(const Function* f, std::int32_t line)
     if (f == nullptr || e == nullptr)
         return;
     Traceback* tb = make<Traceback>();
-    tb->next = shaded(e->traceback);
+    tb->next = stored(tb, e->traceback);
     tb->function = f;
     tb->line = line;
-    e->traceback = shaded(tb);
+    e->traceback = stored(e, tb);
 }
 
 void raise_kind(FaultKind kind, const char* text) { raise_kind(kind, text, std::strlen(text)); }
@@ -871,7 +888,7 @@ void detail::stop_iteration_left(bool coroutine)
     BaseException* stop = take_raised();
     RuntimeError* e = exception_of<RuntimeError>(coroutine ? "coroutine raised StopIteration" : "generator raised StopIteration",
                                                  30);   // (both 30 characters)
-    e->cause = shaded(stop);
+    e->cause = stored(e, stop);
     e->suppress_context = true;
     BaseException* const outer = c.handling;
     c.handling = stop;   // (its __context__ too, as CPython's _PyErr_FormatFromCause sets it)
@@ -884,7 +901,7 @@ void raise_key_error(const Any& key)
     KeyError* e = make<KeyError>();
     tuple_of<Any> args;
     args.append(key);
-    e->args_ = shaded(static_cast<Object*>(args.object()));
+    e->args_ = stored(e, static_cast<Object*>(args.object()));
     raise(e);
 }
 
@@ -1034,11 +1051,18 @@ namespace {
     // uncatchable fault, an int's overflow, is taken by no clause)
     if (r->quiet == nullptr || c.fault_object == nullptr || uncatchable_fault || !r->quiet(c.fault_object))
         native_leg(c.fault_object, r);
+#if defined(__EMSCRIPTEN__)
+    wasm_forget_stack();   // (a fault's: native_leg read it, or nothing did)
+#endif
     finish_running(c, r);
     c.recovery = r->outer;
     c.depth = r->depth;
+    c.shadow_frames = r->shadow_frames;
     c.handling = r->handling;
     drop_reprs(c, r->repr_level);
+#if defined(__EMSCRIPTEN__)
+    c.holders = r->holders;   // the frames the jump leaves (the record's own holder stays)
+#endif
     if (c.outer_level != r->outer_level) {   // (a try_ in a cleanup the fault jumped out of)
         outer_states.resize(r->outer_level);
         c.outer_level = r->outer_level;
@@ -1063,7 +1087,7 @@ void set_context(BaseException* e, BaseException* handled)
         }
         o = o->context;
     }
-    e->context = shaded(handled);
+    e->context = stored(e, handled);
 }
 
 // The exception object of a fault: of its kind's class, args = (message,) or the given tuple,
@@ -1093,7 +1117,7 @@ void record_fault(BaseException* e, FaultKind kind, const char* message, std::si
         return;
     making_fault_object = true;
     e->fault_kind_ = kind;
-    e->fault_text_ = shaded(static_cast<Object*>(str(std::string_view(message, size)).object()));
+    e->fault_text_ = stored(e, static_cast<Object*>(str(std::string_view(message, size)).object()));
     making_fault_object = false;
 }
 
@@ -1109,7 +1133,7 @@ BaseException* make_fault_object(FaultKind kind, const char* message, std::size_
     making_fault_object = true;
     BaseException* e = make_of_kind(kind);
     if (args != nullptr)
-        e->args_ = shaded(args);
+        e->args_ = stored(e, args);
     else
         set_text_args(e, message, size);
     if (kind == FaultKind::UnicodeDecodeError || kind == FaultKind::UnicodeEncodeError)
@@ -1181,6 +1205,7 @@ BaseException* make_fault_object(FaultKind kind, const char* message, std::size_
     c.fault.message_size = size;
     c.fault.address = address;
 #if defined(__EMSCRIPTEN__)
+    wasm_keep_stack();
     wasm_location();
     wasm_all_frames = false;
 #endif

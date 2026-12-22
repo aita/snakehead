@@ -26,12 +26,15 @@ void Base::init_(snakehead::Int n)
     static constexpr snakehead::Function fn_{"__init__", "super_init_skipped.py", 9};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::set_field(this, &Base::n, &Base::fields_set_, 0) = snakehead::shaded(n);
-    snakehead::set_field(this, &Base::label, &Base::fields_set_, 1) = snakehead::shaded("");
+    snakehead::set_field(this, &Base::n, &Base::fields_set_,
+                         0) = snakehead::stored<snakehead::Int>(this, n);
+    snakehead::set_field(this, &Base::label, &Base::fields_set_,
+                         1) = snakehead::stored<snakehead::str>(this, "");
     // L12: self.label = self.describe()
     snakehead::str describe_1 = describe();
     SNK_CHECK(12);
-    snakehead::set_field(this, &Base::label, &Base::fields_set_, 1) = snakehead::shaded(describe_1);
+    snakehead::set_field(this, &Base::label, &Base::fields_set_,
+                         1) = snakehead::stored<snakehead::str>(this, describe_1);
 }
 
 // L14: def describe(self) -> str:
@@ -104,7 +107,7 @@ void Retry::init_(snakehead::Int tries)
     static constexpr snakehead::Function fn_{"__init__", "super_init_skipped.py", 29};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->tries = snakehead::shaded(tries);
+    this->tries = snakehead::stored<snakehead::Int>(this, tries);
     // L31: for i in range(tries):
     //          super().__init__(i * 10)
     snakehead::Int i_from_1 = snakehead::Int(0);
@@ -247,7 +250,8 @@ void main()
     // L60: print(b.n)
     SNK_REQUIRE(snakehead::field_set_ok(b, &Base::fields_set_, 0, "n"), 60);
     snakehead::print(snakehead::get_field(b, &Base::n, &Base::fields_set_, 0, "n"));
-    snakehead::set_field(b, &Base::label, &Base::fields_set_, 1) = snakehead::shaded("set later");
+    snakehead::set_field(b, &Base::label, &Base::fields_set_,
+                         1) = snakehead::stored<snakehead::str>(b, "set later");
     // L62: print(show(b))
     snakehead::str show_4 = ::snk::super_init_skipped::show(b);
     SNK_CHECK(62);

@@ -12,10 +12,26 @@
 #if defined(_MSC_VER) && !defined(__clang__)
 #include <intrin.h>   // _ReturnAddress
 #endif
+#if defined(__EMSCRIPTEN__)
+#include <emscripten.h>
+#endif
 #endif
 
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, the interface is already imported
 #include "snakehead/core.hpp"
+#endif
+
+#if defined(__EMSCRIPTEN__)
+// Under node: the process kills itself with SIGINT, which ends it at once while node has no
+// listener for the signal (as a program of the native targets ends); nothing where it cannot (a
+// browser, Windows, where node has no SIGINT to send).
+EM_JS(void, snakehead_wasm_kill_sigint, (), {
+    try {
+        if (typeof process !== "undefined" && process.platform != "win32" && process.listenerCount("SIGINT") == 0)
+            process.kill(process.pid, "SIGINT");
+    } catch (e) {
+    }
+});
 #endif
 
 namespace snakehead {
@@ -138,7 +154,10 @@ void catch_sigint()
 // status STATUS_CONTROL_C_EXIT. Called after the report and the closes.
 int detail::interrupted_exit()
 {
-#if defined(__EMSCRIPTEN__) || defined(SNAKEHEAD_MCU)
+#if defined(__EMSCRIPTEN__)
+    snakehead_wasm_kill_sigint();
+    return 130;   // (it could not: 128 + 2)
+#elif defined(SNAKEHEAD_MCU)
     return 130;
 #elif defined(_WIN32)
     return static_cast<int>(0xC000013AL);

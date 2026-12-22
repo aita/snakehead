@@ -28,7 +28,7 @@ void Point::init_(snakehead::Int x)
     static constexpr snakehead::Function fn_{"__init__", "generator_errors.py", 10};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->x = snakehead::shaded(x);
+    this->x = snakehead::stored<snakehead::Int>(this, x);
 }
 
 void Point::trace_fields(snakehead::Tracer& t) const
@@ -49,7 +49,8 @@ void Holder::init_()
     static constexpr snakehead::Function fn_{"__init__", "generator_errors.py", 46};
     SNK_FRAME(void);
     SNK_ENTER();
-    g = snakehead::shaded(nullptr);
+    g = snakehead::stored<snakehead::Generator<snakehead::Int, snakehead::Int, snakehead::NoneType>*>(this,
+                                                                                                      nullptr);
 }
 
 void Holder::trace_fields(snakehead::Tracer& t) const
@@ -765,7 +766,8 @@ void main()
         })));
     SNK_PASS
     snakehead::Generator<snakehead::Int, snakehead::Int, snakehead::NoneType>* s = snakehead::make<::snk::generator_errors::selfish>();
-    ::snk::generator_errors::holder->g = snakehead::shaded(s);
+    ::snk::generator_errors::holder->g = snakehead::stored<snakehead::Generator<snakehead::Int, snakehead::Int, snakehead::NoneType>*>(::snk::generator_errors::holder,
+                                                                                                                                       s);
     // L130: print(next(s))
     snakehead::Int tmp_10 = snakehead::next_or_stop(s);
     SNK_CHECK(130);
@@ -846,7 +848,7 @@ void snk_h_top()
     // L50: holder = Holder()
     Holder* holder_1 = snakehead::init(snakehead::make<Holder>());
     SNK_CHECK(50);
-    ::snk::generator_errors::holder = snakehead::shaded(holder_1);
+    ::snk::generator_errors::holder = snakehead::stored_global<Holder*>(holder_1);
     SNK_CHECK(50);
 }
 

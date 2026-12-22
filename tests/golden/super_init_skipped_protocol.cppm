@@ -248,7 +248,7 @@ template <Named_protocol Named_n> void rename(Named_n n, snakehead::str to)
     static constexpr snakehead::Function fn_{"rename", "super_init_skipped_protocol.py", 61};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::proto_set(Named_name_(n)) = snakehead::shaded(to);
+    snakehead::proto_set(Named_name_(n)) = snakehead::stored<snakehead::str>(n, to);
 }
 
 // L65: def both(x: Labelled) -> str:

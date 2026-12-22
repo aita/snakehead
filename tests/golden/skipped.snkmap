@@ -4,15 +4,15 @@ file parts.cppm parts.py
 file parts.impl.cpp parts.py
 21 6 def __init__(self, n: int) -> None:
 26 7 self.n = n
-27 8 self.label = ""
-29 9 self.label = self.describe()
-f 22 32 6 __init__
-35 11 def describe(self) -> str:
-41 12 return "part " + str(self.n)
-f 36 44 11 describe
-60 15 def show(p: Part) -> str:
-66 16 return p.label + " / " + str(p.n)
-f 61 71 15 show
+28 8 self.label = ""
+31 9 self.label = self.describe()
+f 22 35 6 __init__
+38 11 def describe(self) -> str:
+44 12 return "part " + str(self.n)
+f 39 47 11 describe
+63 15 def show(p: Part) -> str:
+69 16 return p.label + " / " + str(p.n)
+f 64 74 15 show
 file skipped.cppm skipped.py
 0 37 main()
 24 9 class Maybe(Part):

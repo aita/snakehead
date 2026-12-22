@@ -204,7 +204,7 @@ void dicts()
     for (std::pair<snakehead::str, snakehead::Int> snk_h_item60_8 : d1.items()) {
         SNK_SAFEPOINT(60);
         // L60: for k, v in d1.items():
-        auto values_1 = snk_h_item60_8;
+        std::pair<snakehead::str, snakehead::Int> values_1 = snk_h_item60_8;
         k = values_1.first;
         snakehead::Int v = values_1.second;
         snakehead::print("item", k, v);

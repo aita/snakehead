@@ -428,12 +428,12 @@ void values()
     // L43: p = power
     snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "unbound", {});
     SNK_CHECK(43);
-    p->value = snakehead::shaded(tmp_1);
+    p->value = snakehead::stored<snakehead::Any>(p, tmp_1);
     SNK_CHECK(43);
     // L43: p = power
     snakehead::Any tmp_2 = snakehead::dyn::eval(snakehead::dyn::Op(49), "unbound", {});
     SNK_CHECK(43);
-    inc->value = snakehead::shaded(tmp_2);
+    inc->value = snakehead::stored<snakehead::Any>(inc, tmp_2);
     SNK_CHECK(43);
     snakehead::Any twice = snakehead::dyn::eval(snakehead::dyn::Op(49), "unbound", {});
     SNK_CHECK(43);
@@ -443,9 +443,8 @@ void values()
     SNK_CHECK(43);
     snakehead::Any call = snakehead::dyn::eval(snakehead::dyn::Op(49), "unbound", {});
     SNK_CHECK(43);
-    p->value = snakehead::shaded(snakehead::dyn::function(snakehead::fn<snakehead::Any(snakehead::Any, snakehead::Any, snakehead::Any)>(::snk::dynamic_cpp_functions::power),
-                                                          []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::Param ps[] = {{"base", 0, false}, {"exp", 0, true}, {"scale", 2, true}}; static constexpr snakehead::dyn::FuncInfo info{"power", ps, 3}; return &info; }(),
-                                                          [](const snakehead::fn<snakehead::Any(snakehead::Any, snakehead::Any, snakehead::Any)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(a[0], (snakehead::dyn::missing(a[1]) ? snakehead::Any(snakehead::box(snakehead::Int(2))) : a[1]), (snakehead::dyn::missing(a[2]) ? snakehead::Any(snakehead::box(snakehead::Int(1))) : a[2])); }));
+    p->value = snakehead::stored<snakehead::Any>(p,
+                                                 snakehead::dyn::function(snakehead::fn<snakehead::Any(snakehead::Any, snakehead::Any, snakehead::Any)>(::snk::dynamic_cpp_functions::power), []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::Param ps[] = {{"base", 0, false}, {"exp", 0, true}, {"scale", 2, true}}; static constexpr snakehead::dyn::FuncInfo info{"power", ps, 3}; return &info; }(), [](const snakehead::fn<snakehead::Any(snakehead::Any, snakehead::Any, snakehead::Any)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(a[0], (snakehead::dyn::missing(a[1]) ? snakehead::Any(snakehead::box(snakehead::Int(2))) : a[1]), (snakehead::dyn::missing(a[2]) ? snakehead::Any(snakehead::box(snakehead::Int(1))) : a[2])); }));
     // L44: print(p(3), p(3, 3), p(2, exp=5), p(base=4), p(2, scale=10), p(2, 3, scale=2))
     snakehead::Any tmp_3 = snakehead::dyn::eval(snakehead::dyn::Op(37), "",
                                                 {p->value, snakehead::box(snakehead::Int(3))});
@@ -466,9 +465,8 @@ void values()
                                                 {p->value, snakehead::box(snakehead::Int(2)), snakehead::box(snakehead::Int(3)), snakehead::box(snakehead::Int(2))});
     SNK_CHECK(44);
     snakehead::print(tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8);
-    inc->value = snakehead::shaded(snakehead::dyn::function(snakehead::fn<snakehead::Any(snakehead::Any, snakehead::Any)>(lambda_closure_1{}),
-                                                            []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::Param ps[] = {{"v", 0, false}, {"by", 0, true}}; static constexpr snakehead::dyn::FuncInfo info{"values.<locals>.<lambda>", ps, 2}; return &info; }(),
-                                                            [](const snakehead::fn<snakehead::Any(snakehead::Any, snakehead::Any)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(a[0], (snakehead::dyn::missing(a[1]) ? snakehead::Any(snakehead::box(snakehead::Int(1))) : a[1])); }));
+    inc->value = snakehead::stored<snakehead::Any>(inc,
+                                                   snakehead::dyn::function(snakehead::fn<snakehead::Any(snakehead::Any, snakehead::Any)>(lambda_closure_1{}), []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::Param ps[] = {{"v", 0, false}, {"by", 0, true}}; static constexpr snakehead::dyn::FuncInfo info{"values.<locals>.<lambda>", ps, 2}; return &info; }(), [](const snakehead::fn<snakehead::Any(snakehead::Any, snakehead::Any)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(a[0], (snakehead::dyn::missing(a[1]) ? snakehead::Any(snakehead::box(snakehead::Int(1))) : a[1])); }));
     twice = ::snk::dynamic_cpp_functions::compose(inc->value, inc->value);
     SNK_CHECK(46);
     // L47: print(inc(1), inc(1, by=5), twice(10), compose(p, inc)(2))
@@ -795,8 +793,9 @@ void generators()
     snakehead::print(tmp_6, tmp_7, tmp_8);
     g = snakehead::dyn::from_iterator(snakehead::make<::snk::dynamic_cpp_functions::evens>(5));
     // L79: a, b, c3 = g
-    auto values_1 = [](const snakehead::Any& t) { return std::tuple<snakehead::Any, snakehead::Any,
-                                                 snakehead::Any>{snakehead::dyn::item(t, 0), snakehead::dyn::item(t, 1), snakehead::dyn::item(t, 2)}; }(snakehead::dyn::eval(snakehead::dyn::Op(48), "3", {g}));
+    std::tuple<snakehead::Any, snakehead::Any, snakehead::Any> values_1 = [](const snakehead::Any& t) { return std::tuple<snakehead::Any,
+                                                                                                       snakehead::Any,
+                                                                                                       snakehead::Any>{snakehead::dyn::item(t, 0), snakehead::dyn::item(t, 1), snakehead::dyn::item(t, 2)}; }(snakehead::dyn::eval(snakehead::dyn::Op(48), "3", {g}));
     SNK_CHECK(79);
     a = std::get<0>(values_1);
     b = std::get<1>(values_1);
@@ -806,9 +805,9 @@ void generators()
         [&] {
             SNK_FRAME(void);
             // L82: x, y = evens(8)
-            auto values_2 = snakehead::dyn::as_pair(snakehead::dyn::eval(snakehead::dyn::Op(48),
-                                                                         "2",
-                                                                         {snakehead::dyn::from_iterator(snakehead::make<::snk::dynamic_cpp_functions::evens>(8))}));
+            std::pair<snakehead::Any, snakehead::Any> values_2 = snakehead::dyn::as_pair(snakehead::dyn::eval(snakehead::dyn::Op(48),
+                                                                                                              "2",
+                                                                                                              {snakehead::dyn::from_iterator(snakehead::make<::snk::dynamic_cpp_functions::evens>(8))}));
             SNK_CHECK(82);
             x = values_2.first;
             y = values_2.second;

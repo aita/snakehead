@@ -11,93 +11,93 @@ file super_init_skipped_pattern.impl.cpp super_init_skipped_pattern.py
 0 137 main()
 37 22 def __init__(self, n: int) -> None:
 42 23 self.n = n
-f 38 43 22 __init__
-58 27 def __init__(self, k: int) -> None:
-63 28 self.k = k
-64 29 if k > 0:
-65 30 super().__init__(k * 10)
-f 59 68 27 __init__
-85 71 def __init__(self) -> None:
-90 72 self.n = 5
-f 86 91 71 __init__
-106 76 def __init__(self, k: int) -> None:
-111 77 self.extra = 2
-112 78 if k == 1:
-113 79 super().__init__()
-f 107 116 76 __init__
-133 83 def __init__(self) -> None:
-138 84 self.ready = True
-139 85 self.show()
-f 134 141 83 __init__
-144 87 def show(self) -> None:
-149 88 print("shown")
-f 145 150 87 show
-165 92 def __init__(self) -> None:
-170 93 super().__init__()
-172 94 self.late = 3
-f 166 173 92 __init__
-176 96 def show(self) -> None:
-181 97 match self:
-182 98 case Later(late=v):
-188 99 print("late is", v)
-189 100 case Later(ready=True):
-190 101 print("ready, late not set yet")
-192 103 print("neither")
-f 177 194 96 show
-211 33 def first(v: Say | int) -> str:
-216 35 case Say(n=m):
-221 36 return "say " + str(m)
-222 37 case int():
-223 38 return "int"
-225 40 return "a Say without n"
-f 212 227 33 first
-230 43 def last(v: Say | None) -> str:
-235 45 case None:
-236 46 return "none"
-237 47 case Say(n=m):
-241 48 return "say " + str(m)
-243 49 return "no case matched"
-f 231 244 43 last
-247 52 def again(v: Say) -> str:
-253 54 case Say(n=0):
-259 55 return "zero"
-260 56 case Say(n=m):
-264 57 return "say " + str(m)
-266 59 return "a Say all the same"
-f 248 268 52 again
-271 62 def of_any(v: Any) -> str:
-276 63 match v:
-277 64 case Say(n=m):
-287 65 return "say " + str(m)
-290 64 case Say(n=m):
-291 67 return "other"
-293 63 match v:
-f 272 294 62 of_any
-297 106 def main() -> None:
-306 107 vs: list[Say | int] = [Say(1), Quiet(2), Quiet(0), 7]
-320 108 for v in vs:
-323 109 print(first(v))
-328 110 ws: list[Say | None] = [Say(0), Quiet(3), Quiet(0), None]
-335 111 for w in ws:
-338 112 print(last(w))
-344 113 for x in [Say(0), Say(5), Quiet(1), Quiet(0)]:
-355 114 print(again(x))
-359 115 match Quiet(0):
-362 116 case Say(n=m) if m > 0:
-369 117 print("guarded")
-373 116 case Say(n=m) if m > 0:
-374 118 case Quiet(k=k):
-375 119 print("quiet", k)
-377 120 for k in [0, 1]:
-380 121 d: Base = Child(k)
-383 123 case Base(n=0):
-389 124 print("zero")
-392 125 case Base(n=5):
-398 126 print("five")
-400 128 print("other")
-404 129 o = Later()
-406 130 o.show()
-409 131 anys: list[Any] = [Say(1), Quiet(0), 3]
-416 132 for y in anys:
-419 133 print(of_any(y))
-f 298 423 106 main
+f 38 44 22 __init__
+59 27 def __init__(self, k: int) -> None:
+64 28 self.k = k
+65 29 if k > 0:
+66 30 super().__init__(k * 10)
+f 60 69 27 __init__
+86 71 def __init__(self) -> None:
+91 72 self.n = 5
+f 87 92 71 __init__
+107 76 def __init__(self, k: int) -> None:
+112 77 self.extra = 2
+113 78 if k == 1:
+114 79 super().__init__()
+f 108 117 76 __init__
+134 83 def __init__(self) -> None:
+139 84 self.ready = True
+140 85 self.show()
+f 135 142 83 __init__
+145 87 def show(self) -> None:
+150 88 print("shown")
+f 146 151 87 show
+166 92 def __init__(self) -> None:
+171 93 super().__init__()
+173 94 self.late = 3
+f 167 174 92 __init__
+177 96 def show(self) -> None:
+182 97 match self:
+183 98 case Later(late=v):
+189 99 print("late is", v)
+190 100 case Later(ready=True):
+191 101 print("ready, late not set yet")
+193 103 print("neither")
+f 178 195 96 show
+212 33 def first(v: Say | int) -> str:
+217 35 case Say(n=m):
+222 36 return "say " + str(m)
+223 37 case int():
+224 38 return "int"
+226 40 return "a Say without n"
+f 213 228 33 first
+231 43 def last(v: Say | None) -> str:
+236 45 case None:
+237 46 return "none"
+238 47 case Say(n=m):
+242 48 return "say " + str(m)
+244 49 return "no case matched"
+f 232 245 43 last
+248 52 def again(v: Say) -> str:
+254 54 case Say(n=0):
+260 55 return "zero"
+261 56 case Say(n=m):
+265 57 return "say " + str(m)
+267 59 return "a Say all the same"
+f 249 269 52 again
+272 62 def of_any(v: Any) -> str:
+277 63 match v:
+278 64 case Say(n=m):
+288 65 return "say " + str(m)
+291 64 case Say(n=m):
+292 67 return "other"
+294 63 match v:
+f 273 295 62 of_any
+298 106 def main() -> None:
+307 107 vs: list[Say | int] = [Say(1), Quiet(2), Quiet(0), 7]
+321 108 for v in vs:
+324 109 print(first(v))
+329 110 ws: list[Say | None] = [Say(0), Quiet(3), Quiet(0), None]
+336 111 for w in ws:
+339 112 print(last(w))
+345 113 for x in [Say(0), Say(5), Quiet(1), Quiet(0)]:
+356 114 print(again(x))
+360 115 match Quiet(0):
+363 116 case Say(n=m) if m > 0:
+370 117 print("guarded")
+374 116 case Say(n=m) if m > 0:
+375 118 case Quiet(k=k):
+376 119 print("quiet", k)
+378 120 for k in [0, 1]:
+381 121 d: Base = Child(k)
+384 123 case Base(n=0):
+390 124 print("zero")
+393 125 case Base(n=5):
+399 126 print("five")
+401 128 print("other")
+405 129 o = Later()
+407 130 o.show()
+410 131 anys: list[Any] = [Say(1), Quiet(0), 3]
+417 132 for y in anys:
+420 133 print(of_any(y))
+f 299 424 106 main

@@ -22,7 +22,7 @@ void Holder::init_()
     static constexpr snakehead::Function fn_{"__init__", "closure_forward_reference.py", 113};
     SNK_FRAME(void);
     SNK_ENTER();
-    cb = snakehead::shaded(lambda_closure_18{});
+    cb = snakehead::stored<snakehead::fn<snakehead::Int()>>(this, lambda_closure_18{});
 }
 
 void Holder::trace_fields(snakehead::Tracer& t) const
@@ -43,7 +43,7 @@ void Node::init_(snakehead::Int value)
     static constexpr snakehead::Function fn_{"__init__", "closure_forward_reference.py", 160};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->value = snakehead::shaded(value);
+    this->value = snakehead::stored<snakehead::Int>(this, value);
 }
 
 void Node::trace_fields(snakehead::Tracer& t) const
@@ -191,7 +191,7 @@ snakehead::Int outer4()
     snakehead::Cell<snakehead::Int>* w = snakehead::make<snakehead::Cell<snakehead::Int>>();
     snakehead::Cell<bool>* snk_h_bound_w = snakehead::make<snakehead::Cell<bool>>();
     snakehead::fn<snakehead::Int()> a = a_closure_2{b, snk_h_bound_b};
-    b->value = snakehead::shaded(b_closure_3{w, snk_h_bound_w});
+    b->value = snakehead::stored<snakehead::fn<snakehead::Int()>>(b, b_closure_3{w, snk_h_bound_w});
     snk_h_bound_b->value = true;
     w->value = 7;
     snk_h_bound_w->value = true;
@@ -233,7 +233,7 @@ snakehead::Int outer5()
     snakehead::list<snakehead::fn<snakehead::Int()>> fs;
     std::int64_t base = 1;
     for (std::int64_t k_value = 0; k_value < 3; k_value++) {
-        k->value = snakehead::shaded(k_value);
+        k->value = snakehead::stored<snakehead::Int>(k, k_value);
         fs.append(lambda_closure_4{base, m, snk_h_bound_m, k});
     }
     m->value = 100;
@@ -279,9 +279,9 @@ snakehead::str annotated()
     snakehead::Cell<bool>* snk_h_bound_prefix = snakehead::make<snakehead::Cell<bool>>();
     snakehead::fn<snakehead::str()> greet = greet_closure_5{name, snk_h_bound_name, prefix,
                                                             snk_h_bound_prefix};
-    prefix->value = snakehead::shaded("hello, ");
+    prefix->value = snakehead::stored<snakehead::str>(prefix, "hello, ");
     snk_h_bound_prefix->value = true;
-    name->value = snakehead::shaded("world");
+    name->value = snakehead::stored<snakehead::str>(name, "world");
     snk_h_bound_name->value = true;
     // L48: return greet()
     snakehead::str result_1 = greet();
@@ -343,7 +343,8 @@ bool mutual(snakehead::Int n)
     snakehead::Cell<snakehead::fn<bool(snakehead::Int)>>* is_odd = snakehead::make<snakehead::Cell<snakehead::fn<bool(snakehead::Int)>>>();
     snakehead::Cell<bool>* snk_h_bound_is_odd = snakehead::make<snakehead::Cell<bool>>();
     snakehead::fn<bool(snakehead::Int)> is_even = is_even_closure_6{is_odd, snk_h_bound_is_odd};
-    is_odd->value = snakehead::shaded(is_odd_closure_7{is_even});
+    is_odd->value = snakehead::stored<snakehead::fn<bool(snakehead::Int)>>(is_odd,
+                                                                           is_odd_closure_7{is_even});
     snk_h_bound_is_odd->value = true;
     // L58: return is_even(n)
     bool result_1 = is_even(n);
@@ -548,7 +549,7 @@ snakehead::str called_in_loop()
         SNK_SAFEPOINT(102);
         const std::int64_t k_value_end_1 = snakehead::range_block_end(k_value, 2, 1);
         for (; k_value < k_value_end_1; k_value++) {
-            k->value = snakehead::shaded(k_value);
+            k->value = snakehead::stored<snakehead::Int>(k, k_value);
             fs.append(lambda_closure_13{m, snk_h_bound_m, k});
             snakehead::try_(
                 [&] {
@@ -646,7 +647,8 @@ snakehead::str via_attribute()
     snakehead::stack<Holder> holder_obj;
     Holder* obj = snakehead::init(holder_obj.make());
     SNK_CHECK(135);
-    obj->cb = snakehead::shaded(lambda_closure_15{val, snk_h_bound_val});
+    obj->cb = snakehead::stored<snakehead::fn<snakehead::Int()>>(obj,
+                                                                 lambda_closure_15{val, snk_h_bound_val});
     snakehead::str msg = "";
     snakehead::try_(
         [&] {
@@ -766,7 +768,7 @@ snakehead::str narrowed()
     // L175: node: Node | None = Node(8)
     Node* node_1 = snakehead::init(snakehead::make<Node>(), 8);
     SNK_CHECK(175);
-    node->value = snakehead::shaded(node_1);
+    node->value = snakehead::stored<Node*>(node, node_1);
     SNK_CHECK(175);
     snk_h_bound_node->value = true;
     // L176: return out + " " + str(peek())
@@ -781,7 +783,7 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "closure_forward_reference.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::snk::closure_forward_reference::saved = snakehead::shaded(snakehead::list<snakehead::fn<snakehead::Int()>>());
+    ::snk::closure_forward_reference::saved = snakehead::stored_global<snakehead::list<snakehead::fn<snakehead::Int()>>>(snakehead::list<snakehead::fn<snakehead::Int()>>());
     // L179: print(narrowed())
     snakehead::str narrowed_1 = ::snk::closure_forward_reference::narrowed();
     SNK_CHECK(179);

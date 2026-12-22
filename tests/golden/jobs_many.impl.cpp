@@ -27,7 +27,7 @@ void Odd::init_(snakehead::Int n)
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::set_exception_args(this, snakehead::box(snakehead::format("odd ", n)));
-    this->n = snakehead::shaded(n);
+    this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
 void Odd::trace_fields(snakehead::Tracer& t) const

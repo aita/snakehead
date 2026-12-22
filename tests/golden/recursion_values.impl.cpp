@@ -41,7 +41,7 @@ void Square::init_(snakehead::Int side)
     static constexpr snakehead::Function fn_{"__init__", "recursion_values.py", 34};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->side = snakehead::shaded(side);
+    this->side = snakehead::stored<snakehead::Int>(this, side);
 }
 
 // L37: def area(self) -> int:

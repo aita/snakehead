@@ -32,8 +32,8 @@ void snk_h_top()
     SNK_ENTER();
     ::snk::counter_a::snk_h_init();
     SNK_CHECK(2);
-    ::snk::counter_b::count = snakehead::shaded(::snk::counter_a::count);
-    ::snk::counter_b::first = snakehead::shaded(::snk::counter_b::count);
+    ::snk::counter_b::count = snakehead::stored_global<snakehead::Int>(::snk::counter_a::count);
+    ::snk::counter_b::first = snakehead::stored_global<snakehead::Int>(::snk::counter_b::count);
 }
 
 // The module's initialisation (counter_b.py's top): it runs once, at the first import of the module (again after one that raised).

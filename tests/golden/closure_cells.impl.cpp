@@ -32,9 +32,9 @@ void Button::init_(snakehead::str label)
     static constexpr snakehead::Function fn_{"__init__", "closure_cells.py", 79};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->label = snakehead::shaded(label);
+    this->label = snakehead::stored<snakehead::str>(this, label);
     clicks = 0;
-    on_click = snakehead::shaded(lambda_closure_12{this});
+    on_click = snakehead::stored<snakehead::fn<snakehead::str()>>(this, lambda_closure_12{this});
 }
 
 // L84: def click(self) -> str:
@@ -98,7 +98,7 @@ void Account::init_(snakehead::str owner)
     static constexpr snakehead::Function fn_{"__init__", "closure_cells.py", 102};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->owner = snakehead::shaded(owner);
+    this->owner = snakehead::stored<snakehead::str>(this, owner);
     balance = 0;
 }
 
@@ -210,7 +210,7 @@ std::pair<snakehead::fn<snakehead::Int()>, snakehead::fn<snakehead::Int()>> make
     SNK_FRAME(std::pair<snakehead::fn<snakehead::Int()>, snakehead::fn<snakehead::Int()>>);
     SNK_ENTER();
     snakehead::Cell<snakehead::Int>* count = snakehead::make<snakehead::Cell<snakehead::Int>>();
-    count->value = snakehead::shaded(start);
+    count->value = snakehead::stored<snakehead::Int>(count, start);
     snakehead::fn<snakehead::Int()> bump = bump_closure_0{count};
     snakehead::fn<snakehead::Int()> peek = peek_closure_1{count};
     return {bump, peek};
@@ -222,9 +222,9 @@ snakehead::str add_closure_2::operator()(snakehead::str s)
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     if (snakehead::len(text->value) != 0) {
-        text->value = snakehead::shaded(text->value + "," + s);
+        text->value = snakehead::stored<snakehead::str>(text, text->value + "," + s);
     } else {
-        text->value = snakehead::shaded(s);
+        text->value = snakehead::stored<snakehead::str>(text, s);
     }
     return text->value;
 }
@@ -241,7 +241,7 @@ snakehead::fn<snakehead::str(snakehead::str)> running_text()
     SNK_FRAME(snakehead::fn<snakehead::str(snakehead::str)>);
     SNK_ENTER();
     snakehead::Cell<snakehead::str>* text = snakehead::make<snakehead::Cell<snakehead::str>>();
-    text->value = snakehead::shaded("");
+    text->value = snakehead::stored<snakehead::str>(text, "");
     snakehead::fn<snakehead::str(snakehead::str)> add = add_closure_2{text};
     return add;
 }
@@ -305,7 +305,8 @@ snakehead::Int factorial(snakehead::Int n)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Cell<snakehead::fn<snakehead::Int(snakehead::Int)>>* fact = snakehead::make<snakehead::Cell<snakehead::fn<snakehead::Int(snakehead::Int)>>>();
-    fact->value = snakehead::shaded(fact_closure_4{fact});
+    fact->value = snakehead::stored<snakehead::fn<snakehead::Int(snakehead::Int)>>(fact,
+                                                                                   fact_closure_4{fact});
     // L49: return fact(n)
     snakehead::Int result_1 = fact->value(n);
     SNK_CHECK(49);
@@ -347,7 +348,8 @@ snakehead::Int fib_memo(snakehead::Int n)
     SNK_ENTER();
     snakehead::Cell<snakehead::fn<snakehead::Int(snakehead::Int)>>* fib = snakehead::make<snakehead::Cell<snakehead::fn<snakehead::Int(snakehead::Int)>>>();
     snakehead::dict<snakehead::Int, snakehead::Int> memo;
-    fib->value = snakehead::shaded(fib_closure_5{memo, fib});
+    fib->value = snakehead::stored<snakehead::fn<snakehead::Int(snakehead::Int)>>(fib,
+                                                                                  fib_closure_5{memo, fib});
     // L63: return fib(n)
     snakehead::Int result_1 = fib->value(n);
     SNK_CHECK(63);
@@ -557,7 +559,7 @@ void setk_closure_9::operator()(snakehead::Int v)
     static constexpr snakehead::Function fn_{"setk", "closure_cells.py", 169};
     SNK_FRAME(void);
     SNK_ENTER();
-    k->value = snakehead::shaded(v);
+    k->value = snakehead::stored<snakehead::Int>(k, v);
 }
 
 void setk_closure_9::trace_fields(snakehead::Tracer& t) const

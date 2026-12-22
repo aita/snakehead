@@ -88,10 +88,10 @@ void snk_h_top()
     SNK_ENTER();
     ::snk::math::snk_h_init();
     SNK_CHECK(4);
-    ::snk::int_bits::HUGE_ = snakehead::shaded(([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type,
-                                                                                                                  3,
-                                                                                                                  -3,
-                                                                                                                  {0u, 0u, 1024u}}; return snakehead::bigint::constant_int(k); }()));
+    ::snk::int_bits::HUGE_ = snakehead::stored_global<snakehead::Int>(([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type,
+                                                                                                                                         3,
+                                                                                                                                         -3,
+                                                                                                                                         {0u, 0u, 1024u}}; return snakehead::bigint::constant_int(k); }()));
     ::snk::int_bits::main();
     SNK_CHECK(22);
 }

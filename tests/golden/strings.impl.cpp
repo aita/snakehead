@@ -20,8 +20,8 @@ namespace snk::strings {
 // (the __init__ @dataclass generates)
 void Named::init_(snakehead::str name, snakehead::Int size)
 {
-    this->name = snakehead::shaded(name);
-    this->size = snakehead::shaded(size);
+    this->name = snakehead::stored<snakehead::str>(this, name);
+    this->size = snakehead::stored<snakehead::Int>(this, size);
 }
 
 // (the __repr__ @dataclass generates)
@@ -102,7 +102,7 @@ void main()
     acc *= 2;
     snakehead::dict<snakehead::str, snakehead::str> tags = snakehead::dict<snakehead::str, snakehead::str>{{"k",
                                                                                                             "x"}};
-    tags["k"] += "y";
+    tags.update("k", snakehead::aug_add{}, "y");
     snakehead::print(acc, tags);
     snakehead::print(nullptr, "None", "None", snakehead::format("<", nullptr, ">"),
                      snakehead::str(repr_text(snakehead::list<snakehead::Int>{1, 2})),

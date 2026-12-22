@@ -1,0 +1,1 @@
+main: may raise IndexError, MemoryError, KeyError, ValueError; may allocate: line 8 allocates a list

@@ -19,7 +19,7 @@ void P::init_(snakehead::Any x)
     static constexpr snakehead::Function fn_{"__init__", "dynamic_type_values.py", 3};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->x = snakehead::shaded(x);
+    this->x = snakehead::stored<snakehead::Any>(this, x);
 }
 
 void P::trace_fields(snakehead::Tracer& t) const
@@ -66,9 +66,9 @@ void snk_h_top()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::stack<Q> q_obj;
-    ::snk::dynamic_type_values::t = snakehead::shaded(snakehead::Any());
-    ::snk::dynamic_type_values::d = snakehead::shaded(snakehead::Any());
-    ::snk::dynamic_type_values::t = snakehead::shaded(snakehead::box(&Q::descriptor));
+    ::snk::dynamic_type_values::t = snakehead::stored_global<snakehead::Any>(snakehead::Any());
+    ::snk::dynamic_type_values::d = snakehead::stored_global<snakehead::Any>(snakehead::Any());
+    ::snk::dynamic_type_values::t = snakehead::stored_global<snakehead::Any>(snakehead::box(&Q::descriptor));
     // L16: print(t.__name__, t)
     snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(34), "__name__",
                                                 {::snk::dynamic_type_values::t});
@@ -101,7 +101,7 @@ void snk_h_top()
     snakehead::Any tmp_6 = snakehead::dyn::eval(snakehead::dyn::Op(49), "dict_of",
                                                 {snakehead::box(&P::descriptor), snakehead::box(snakehead::Int(1)), snakehead::box(&Q::descriptor), snakehead::box(snakehead::Int(2))});
     SNK_CHECK(20);
-    ::snk::dynamic_type_values::d = snakehead::shaded(tmp_6);
+    ::snk::dynamic_type_values::d = snakehead::stored_global<snakehead::Any>(tmp_6);
     SNK_CHECK(20);
     // L21: print(d[Q])
     snakehead::Any tmp_7 = snakehead::dyn::eval(snakehead::dyn::Op(38), "",

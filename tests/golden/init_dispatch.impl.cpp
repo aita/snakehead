@@ -26,11 +26,11 @@ void Base::init_()
     static constexpr snakehead::Function fn_{"__init__", "init_dispatch.py", 11};
     SNK_FRAME(void);
     SNK_ENTER();
-    name = snakehead::shaded("");
+    name = snakehead::stored<snakehead::str>(this, "");
     // L13: self.name = self.describe()
     snakehead::str describe_1 = describe();
     SNK_CHECK(13);
-    name = snakehead::shaded(describe_1);
+    name = snakehead::stored<snakehead::str>(this, describe_1);
 }
 
 // L15: def describe(self) -> str:
@@ -88,18 +88,18 @@ void Widget::init_(snakehead::Int n)
     static constexpr snakehead::Function fn_{"__init__", "init_dispatch.py", 29};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->n = snakehead::shaded(n);
-    label = snakehead::shaded("");
+    this->n = snakehead::stored<snakehead::Int>(this, n);
+    label = snakehead::stored<snakehead::str>(this, "");
     size = 0;
     // L33: self.label = label_of(self)
     snakehead::str label_of_1 = ::snk::init_dispatch::label_of(this);
     SNK_CHECK(33);
-    label = snakehead::shaded(label_of_1);
+    label = snakehead::stored<snakehead::str>(this, label_of_1);
     snakehead::fn<snakehead::Int(snakehead::Int)> grow = grow_closure_0{this};
     // L38: self.size = grow(n)
     snakehead::Int result_1 = grow(n);
     SNK_CHECK(38);
-    size = snakehead::shaded(result_1);
+    size = snakehead::stored<snakehead::Int>(this, result_1);
 }
 
 // L40: def kind(self) -> str:
@@ -173,11 +173,11 @@ void Named::init_()
     static constexpr snakehead::Function fn_{"__init__", "init_dispatch.py", 56};
     SNK_FRAME(void);
     SNK_ENTER();
-    text = snakehead::shaded("");
+    text = snakehead::stored<snakehead::str>(this, "");
     // L58: self.text = "<" + str(self) + ">"
     snakehead::str _str_1 = str_();
     SNK_CHECK(58);
-    text = snakehead::shaded("<" + _str_1 + ">");
+    text = snakehead::stored<snakehead::str>(this, "<" + _str_1 + ">");
 }
 
 // L60: def __str__(self) -> str:
@@ -229,7 +229,7 @@ const snakehead::Descriptor Special::descriptor{"Special", &Named::descriptor, &
 // (the __init__ @dataclass generates)
 void Shape::init_(snakehead::str name, double area)
 {
-    this->name = snakehead::shaded(name);
+    this->name = snakehead::stored<snakehead::str>(this, name);
     this->area = area;
     post_init_();
 }
@@ -271,7 +271,7 @@ const snakehead::Descriptor Shape::descriptor{"Shape", nullptr, &Shape::gc_type,
 // (the __init__ @dataclass generates)
 void Square::init_(snakehead::str name, double area, double side)
 {
-    this->name = snakehead::shaded(name);
+    this->name = snakehead::stored<snakehead::str>(this, name);
     this->area = area;
     this->side = side;
     post_init_();
@@ -328,11 +328,11 @@ void Root::init_()
     static constexpr snakehead::Function fn_{"__init__", "init_dispatch.py", 95};
     SNK_FRAME(void);
     SNK_ENTER();
-    tag = snakehead::shaded("");
+    tag = snakehead::stored<snakehead::str>(this, "");
     // L97: self.tag = self.kind()
     snakehead::str kind_1 = kind();
     SNK_CHECK(97);
-    tag = snakehead::shaded(kind_1);
+    tag = snakehead::stored<snakehead::str>(this, kind_1);
 }
 
 // L99: def kind(self) -> str:
@@ -362,7 +362,7 @@ void Middle::init_(snakehead::str k)
     static constexpr snakehead::Function fn_{"__init__", "init_dispatch.py", 104};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->k = snakehead::shaded(k);
+    this->k = snakehead::stored<snakehead::str>(this, k);
     Root::init_();
     SNK_CHECK(106);
 }
@@ -422,7 +422,7 @@ void Box::init_(snakehead::list<snakehead::Int> xs)
     snakehead::Int tmp_1 = xs[0];
     snakehead::Int grow_list_1 = ::snk::init_dispatch::grow_list(xs);
     SNK_CHECK(124);
-    n = snakehead::shaded(tmp_1 + grow_list_1);
+    n = snakehead::stored<snakehead::Int>(this, tmp_1 + grow_list_1);
 }
 
 void Box::trace_fields(snakehead::Tracer& t) const
@@ -443,7 +443,7 @@ void Counted::init_(snakehead::Int n)
     static constexpr snakehead::Function fn_{"__init__", "init_dispatch.py", 128};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->n = snakehead::shaded(n);
+    this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
 void Counted::trace_fields(snakehead::Tracer& t) const

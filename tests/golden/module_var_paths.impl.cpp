@@ -74,10 +74,10 @@ void snk_h_top()
     SNK_FRAME(void);
     SNK_ENTER();
     if (snakehead::len(snakehead::sys::argv) < 100) {
-        ::snk::module_var_paths::MODE = snakehead::shaded("short");
+        ::snk::module_var_paths::MODE = snakehead::stored_global<snakehead::str>("short");
         ::snk::module_var_paths::snk_h_set_MODE = true;
     } else {
-        ::snk::module_var_paths::OTHER = snakehead::shaded("long");
+        ::snk::module_var_paths::OTHER = snakehead::stored_global<snakehead::str>("long");
         ::snk::module_var_paths::snk_h_set_OTHER = true;
     }
     for (snakehead::Int ITEM_item_1 : snakehead::list<snakehead::Int>{1, 2, 3}) {
@@ -91,14 +91,14 @@ void snk_h_top()
             // L24: VALUE: int = parse("x")
             snakehead::Int parse_1 = ::snk::module_var_paths::parse("x");
             SNK_CHECK(24);
-            ::snk::module_var_paths::VALUE = snakehead::shaded(parse_1);
+            ::snk::module_var_paths::VALUE = snakehead::stored_global<snakehead::Int>(parse_1);
             SNK_CHECK(24);
         },
         snakehead::quiet(snakehead::except<Skip>([&](Skip*) {
-            ::snk::module_var_paths::VALUE = snakehead::shaded(-1);
+            ::snk::module_var_paths::VALUE = snakehead::stored_global<snakehead::Int>(-1);
         })));
     SNK_PASS
-    ::snk::module_var_paths::WHOLE = snakehead::shaded(snakehead::list<snakehead::Int>());
+    ::snk::module_var_paths::WHOLE = snakehead::stored_global<snakehead::list<snakehead::Int>>(snakehead::list<snakehead::Int>());
     if (snakehead::len(snakehead::sys::argv) >= 0) {
         ::snk::module_var_paths::WHOLE.append(1);
     }

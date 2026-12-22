@@ -154,7 +154,7 @@ template <class T> template <class U> inline snakehead::Int Box<T>::snk_h_bump_m
     static constexpr snakehead::Function fn_{"bump", "boxes.py", 15};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    x = snakehead::shaded(x + 1);
+    x = snakehead::stored<snakehead::Int>(this, x + 1);
     snakehead::print(snakehead::len(snakehead::list<U>{u, u}));
     return x * 3;
 }
@@ -164,7 +164,7 @@ template <class T> template <class U> inline double Box<T>::snk_h_bump_mono(snak
     static constexpr snakehead::Function fn_{"bump", "boxes.py", 15};
     SNK_FRAME(double);
     SNK_ENTER();
-    x = snakehead::shaded(x + 1.0);
+    x = snakehead::stored<double>(this, x + 1.0);
     snakehead::print(snakehead::len(snakehead::list<U>{u, u}));
     return x * 3.0;
 }

@@ -62,7 +62,7 @@ void Tag::init_(snakehead::str name)
     static constexpr snakehead::Function fn_{"__init__", "init_names_later.py", 27};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->name = snakehead::shaded(name);
+    this->name = snakehead::stored<snakehead::str>(this, name);
 }
 
 void Tag::trace_fields(snakehead::Tracer& t) const
@@ -166,7 +166,8 @@ void Bag::init_(snakehead::Int n, snakehead::Int step)
     static constexpr snakehead::Function fn_{"__init__", "init_names_later.py", 7};
     SNK_FRAME(void);
     SNK_ENTER();
-    items = snakehead::shaded(snakehead::make<::snk::init_names_later::numbers>(n, step));
+    items = snakehead::stored<snakehead::Iterator<snakehead::Int>*>(this,
+                                                                    snakehead::make<::snk::init_names_later::numbers>(n, step));
     // L9: self.tag = Tag("bag")
     Tag* tag_1 = snakehead::init(snakehead::make<Tag>(), "bag");
     SNK_CHECK(9);

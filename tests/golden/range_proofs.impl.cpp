@@ -40,7 +40,7 @@ void Bag::init_(snakehead::list<snakehead::Int> items)
     static constexpr snakehead::Function fn_{"__init__", "range_proofs.py", 110};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->items = snakehead::shaded(items);
+    this->items = snakehead::stored<snakehead::list<snakehead::Int>>(this, items);
 }
 
 // L113: def total(self) -> int:
@@ -349,8 +349,8 @@ void smooth(snakehead::list<snakehead::Int> xs)
         const std::int64_t i_end_1 = snakehead::range_block_end(i, snakehead::len(xs).value() - 1,
                                                                 1);
         for (; i < i_end_1; i++) {
-            xs.unchecked(i) = snakehead::shaded(xs.unchecked(i) * 2);
-            xs.unchecked(i + 1) += 1;
+            xs.set_unchecked(i, xs.unchecked(i) * 2);
+            xs.set_unchecked(i + 1, xs.unchecked(i + 1) + 1);
         }
     }
 }

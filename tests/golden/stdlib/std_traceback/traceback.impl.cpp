@@ -66,9 +66,9 @@ void FrameSummary::init_(snakehead::str filename, std::variant<snakehead::Int,
                          std::monostate> line)
 {
     SNK_LIB_FRAME(void);
-    this->filename = snakehead::shaded(filename);
-    this->lineno = snakehead::shaded(lineno);
-    this->name = snakehead::shaded(name);
+    this->filename = snakehead::stored<snakehead::str>(this, filename);
+    this->lineno = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(this, lineno);
+    this->name = snakehead::stored<snakehead::str>(this, name);
     std::variant<snakehead::str, std::monostate> text = std::variant<snakehead::str, std::monostate>{std::in_place_index<1>};
     if (line.index() != 1) {
         // L111: text = line.split("\n", 1)[0].strip()
@@ -79,7 +79,7 @@ void FrameSummary::init_(snakehead::str filename, std::variant<snakehead::Int,
     } else if (lineno.index() != 1) {
         text = std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, ""};
     }
-    this->line = snakehead::shaded(text);
+    this->line = snakehead::stored<std::variant<snakehead::str, std::monostate>>(this, text);
 }
 
 // L116: def __eq__(self, other: object) -> bool:
@@ -444,8 +444,8 @@ snakehead::str format_exc(std::variant<snakehead::Int, std::monostate> limit, bo
 void snk_h_top()
 {
     ::snk::traceback::RECURSIVE_CUTOFF_ = 3;
-    ::snk::traceback::CAUSE_ = snakehead::shaded("\nThe above exception was the direct cause of the following exception:\n\n");
-    ::snk::traceback::CONTEXT_ = snakehead::shaded("\nDuring handling of the above exception, another exception occurred:\n\n");
+    ::snk::traceback::CAUSE_ = snakehead::stored_global<snakehead::str>("\nThe above exception was the direct cause of the following exception:\n\n");
+    ::snk::traceback::CONTEXT_ = snakehead::stored_global<snakehead::str>("\nDuring handling of the above exception, another exception occurred:\n\n");
 }
 
 // The module's initialisation (../../stdlib/traceback.py's top): it runs once, at the first import of the module (again after one that raised).

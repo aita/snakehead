@@ -5,33 +5,33 @@ file super_init_skipped_dataclass.cppm super_init_skipped_dataclass.py
 79 19 class Maybe(Pair):
 file super_init_skipped_dataclass.impl.cpp super_init_skipped_dataclass.py
 0 51 main()
-g 36
-g 45
-g 51
-75 20 def __init__(self, ready: bool) -> None:
-80 21 self.ready = ready
-81 22 if ready:
-82 23 super().__init__(1, "a")
-f 76 84 20 __init__
-101 26 def names(p: Pair) -> list[str]:
-106 27 out: list[str] = []
-109 28 for k, v in vars(p).items():
-113 29 out.append(k)
-115 30 return out
-f 102 116 26 names
-119 33 def main() -> None:
-126 34 p = Pair(3, "c")
-128 35 print(p, p == Pair(3, "c"), names(p))
-133 36 a: Pair = Maybe(True)
-135 37 b: Pair = Maybe(True)
-138 38 print(a, a == b, names(a))
-143 39 c: Pair = Maybe(False)
-146 40 print(hasattr(c, "x"), hasattr(c, "y"), names(c))
-151 41 c.y = "b"
-153 42 c.x = 1
-155 43 print(c, c == a, names(c))
-160 44 d: Pair = Maybe(False)
-162 45 d.y = "z"
-165 46 print(names(d))
-168 47 print(repr(d))
-f 120 169 33 main
+g 38
+g 47
+g 53
+77 20 def __init__(self, ready: bool) -> None:
+82 21 self.ready = ready
+83 22 if ready:
+84 23 super().__init__(1, "a")
+f 78 86 20 __init__
+103 26 def names(p: Pair) -> list[str]:
+108 27 out: list[str] = []
+111 28 for k, v in vars(p).items():
+115 29 out.append(k)
+117 30 return out
+f 104 118 26 names
+121 33 def main() -> None:
+128 34 p = Pair(3, "c")
+130 35 print(p, p == Pair(3, "c"), names(p))
+135 36 a: Pair = Maybe(True)
+137 37 b: Pair = Maybe(True)
+140 38 print(a, a == b, names(a))
+145 39 c: Pair = Maybe(False)
+148 40 print(hasattr(c, "x"), hasattr(c, "y"), names(c))
+153 41 c.y = "b"
+155 42 c.x = 1
+157 43 print(c, c == a, names(c))
+162 44 d: Pair = Maybe(False)
+164 45 d.y = "z"
+167 46 print(names(d))
+170 47 print(repr(d))
+f 122 171 33 main

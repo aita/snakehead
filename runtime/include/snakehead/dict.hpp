@@ -73,8 +73,8 @@ struct Table {
     // Insert or replace (a replaced key keeps its position); the entry's position.
     std::int64_t insert(const K& key, V value)
     {
-        shaded(key);   // the write barrier
-        shaded(value);
+        (void)stored(this, key);   // the write barrier (and T7's store entry: the table is its dict's member)
+        (void)stored(this, value);
         const std::int64_t at = find(key);
         if (at >= 0) {
             entries[static_cast<std::size_t>(at)].value = std::move(value);
@@ -168,6 +168,32 @@ class dict_values;
 template <class K, class V>
 class dict_items;
 
+// The operators of dict::update: each gives the value's own type.
+struct aug_add {
+    template <class A, class B>
+    A operator()(const A& a, const B& b) const { return A(a + b); }
+};
+struct aug_sub {
+    template <class A, class B>
+    A operator()(const A& a, const B& b) const { return A(a - b); }
+};
+struct aug_mul {
+    template <class A, class B>
+    A operator()(const A& a, const B& b) const { return A(a * b); }
+};
+struct aug_and {
+    template <class A, class B>
+    A operator()(const A& a, const B& b) const { return A(a & A(b)); }
+};
+struct aug_or {
+    template <class A, class B>
+    A operator()(const A& a, const B& b) const { return A(a | A(b)); }
+};
+struct aug_xor {
+    template <class A, class B>
+    A operator()(const A& a, const B& b) const { return A(a ^ A(b)); }
+};
+
 template <class K, class V>
 class dict {
 public:
@@ -182,9 +208,9 @@ public:
 
     Int size() const { return o_->table.used; }
 
-    // d[key]: a KeyError fault when absent. The reference lasts until the next
-    // insertion of a new key.
-    SNAKEHEAD_INLINE V& operator[](const K& key) const
+    // d[key]: a KeyError fault when absent. A value, not a reference into the table, which an
+    // insertion (another thread's too, SPEC.md 5.3 T7) may move.
+    SNAKEHEAD_INLINE V operator[](const K& key) const
     {
         check_key(key);
         const std::int64_t at = o_->table.find(key);
@@ -198,6 +224,21 @@ public:
     {
         check_key(key);
         o_->table.insert(key, std::move(value));
+    }
+
+    // d[key] op= x in one lookup, for an operator (aug_add and the others below) that combines
+    // the value with x without user code and without an error: an int's, a float's, a str's.
+    // What runs here is what may run under the dict's lock (SPEC.md 5.3 T7); any other
+    // augmented assignment reads d[key] and stores back with set(), as CPython does.
+    template <class Op, class X>
+    SNAKEHEAD_INLINE void update(const K& key, Op op, const X& x) const
+    {
+        check_key(key);
+        const std::int64_t at = o_->table.find(key);
+        if (at < 0) [[unlikely]]
+            detail::fault_key(key);
+        V& slot = o_->table.entries[static_cast<std::size_t>(at)].value;
+        slot = stored(o_, op(static_cast<const V&>(slot), x));
     }
     SNAKEHEAD_INLINE bool contains(const K& key) const
     {
@@ -1283,11 +1324,19 @@ SNAKEHEAD_INLINE void discard_u64(const set<T>& s, std::uint64_t m)
         s.discard(static_cast<std::int64_t>(m));
 }
 template <class K, class V>
-SNAKEHEAD_INLINE V& getitem_u64(const dict<K, V>& d, std::uint64_t m)
+SNAKEHEAD_INLINE V getitem_u64(const dict<K, V>& d, std::uint64_t m)
 {
     if (m > detail::int_max_u64) [[unlikely]]
         detail::fault_key_u64(m);
     return d[static_cast<std::int64_t>(m)];
+}
+// d[m] = v of a key read as a u64 that d[m] found (an augmented assignment's store)
+template <class K, class V>
+SNAKEHEAD_INLINE void setitem_u64(const dict<K, V>& d, std::uint64_t m, std::type_identity_t<V> value)
+{
+    if (m > detail::int_max_u64) [[unlikely]]
+        detail::fault_key_u64(m);
+    d.set(static_cast<std::int64_t>(m), std::move(value));
 }
 template <class K, class V>
 SNAKEHEAD_INLINE void delitem_u64(const dict<K, V>& d, std::uint64_t m)

@@ -24,7 +24,7 @@ void snk_h_top()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::print("launch: __init__ runs first");
-    ::snk::launch::STEPS = snakehead::shaded(snakehead::list<snakehead::str>{"init"});
+    ::snk::launch::STEPS = snakehead::stored_global<snakehead::list<snakehead::str>>(snakehead::list<snakehead::str>{"init"});
 }
 
 // The module's initialisation (launch/__init__.py's top): it runs once, at the first import of the module (again after one that raised).

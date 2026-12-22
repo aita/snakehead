@@ -245,7 +245,7 @@ template <Shape_protocol Shape_s> Shape* grow(Shape_s s)
     SNK_ENTER();
     s->scale(2.0);
     SNK_CHECK(85);
-    s->name = snakehead::shaded(s->name.upper());
+    s->name = snakehead::stored<snakehead::str>(s, s->name.upper());
     return snakehead::make<Shape_of<Shape_s>>(s);
 }
 

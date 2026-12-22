@@ -38,11 +38,11 @@ void Drone::init_(double speed, snakehead::str label, snakehead::Int hp, Team te
                   std::int32_t armour, snakehead::list<snakehead::Any> cargo)
 {
     this->speed = speed;
-    this->label = snakehead::shaded(label);
-    this->hp = snakehead::shaded(hp);
+    this->label = snakehead::stored<snakehead::str>(this, label);
+    this->hp = snakehead::stored<snakehead::Int>(this, hp);
     this->team = team;
     this->armour = armour;
-    this->cargo = snakehead::shaded(cargo);
+    this->cargo = snakehead::stored<snakehead::list<snakehead::Any>>(this, cargo);
 }
 
 // L32: def describe(self) -> str:
@@ -79,11 +79,11 @@ void Scout::init_(double speed, snakehead::str label, snakehead::Int hp, Team te
                   Drone* target)
 {
     this->speed = speed;
-    this->label = snakehead::shaded(label);
-    this->hp = snakehead::shaded(hp);
+    this->label = snakehead::stored<snakehead::str>(this, label);
+    this->hp = snakehead::stored<snakehead::Int>(this, hp);
     this->team = team;
     this->armour = armour;
-    this->cargo = snakehead::shaded(cargo);
+    this->cargo = snakehead::stored<snakehead::list<snakehead::Any>>(this, cargo);
     this->range_km = range_km;
     this->target = target;
 }
@@ -110,9 +110,9 @@ void Point::init_(snakehead::Int x, snakehead::Int y)
     static constexpr snakehead::Function fn_{"__init__", "reflect_fields.py", 43};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->x = snakehead::shaded(x);
-    this->y = snakehead::shaded(y);
-    note = snakehead::shaded("p");
+    this->x = snakehead::stored<snakehead::Int>(this, x);
+    this->y = snakehead::stored<snakehead::Int>(this, y);
+    note = snakehead::stored<snakehead::str>(this, "p");
 }
 
 void Point::trace_fields(snakehead::Tracer& t) const
@@ -137,10 +137,10 @@ void Point3::init_(snakehead::Int x, snakehead::Int y, snakehead::Int z)
     static constexpr snakehead::Function fn_{"__init__", "reflect_fields.py", 50};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->z = snakehead::shaded(z);
+    this->z = snakehead::stored<snakehead::Int>(this, z);
     Point::init_(x, y);
     SNK_CHECK(52);
-    tag = snakehead::shaded("p3");
+    tag = snakehead::stored<snakehead::str>(this, "p3");
 }
 
 void Point3::trace_fields(snakehead::Tracer& t) const
@@ -166,7 +166,7 @@ void Secret::init_()
     SNK_FRAME(void);
     SNK_ENTER();
     snk_u_ZuSecret_Zupin = 7;
-    _hint = snakehead::shaded("h");
+    _hint = snakehead::stored<snakehead::str>(this, "h");
 }
 
 // L61: def pin(self) -> int:

@@ -27,12 +27,12 @@ void snk_h_top()
     SNK_ENTER();
     ::snk::registry::snk_h_init();
     SNK_CHECK(2);
-    ::snk::rules::RULES = snakehead::shaded(snakehead::dict<snakehead::str,
-                                            snakehead::Int>{{"levels", snakehead::len(::snk::registry::LEVELS)}, {"players", snakehead::len(::snk::registry::REGISTRY)}});
+    ::snk::rules::RULES = snakehead::stored_global<snakehead::dict<snakehead::str, snakehead::Int>>(snakehead::dict<snakehead::str,
+                                                                                                    snakehead::Int>{{"levels", snakehead::len(::snk::registry::LEVELS)}, {"players", snakehead::len(::snk::registry::REGISTRY)}});
     // L5: DONE = registry.log("rules")
     snakehead::Int log_1 = ::snk::registry::log("rules");
     SNK_CHECK(5);
-    ::snk::rules::DONE = snakehead::shaded(log_1);
+    ::snk::rules::DONE = snakehead::stored_global<snakehead::Int>(log_1);
     SNK_CHECK(5);
 }
 

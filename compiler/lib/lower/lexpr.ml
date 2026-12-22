@@ -253,8 +253,46 @@ let u64_key (l : expr) (i : expr) =
 let unchecked_index (l : expr) (_ : expr) = An.unchecked l
 
 (* xs.unchecked(i) takes a std::int64_t: a snakehead::Int index (i + 1) gives its value. *)
-let unchecked_at (cl : C.expr) (ci : C.expr) k =
-  C.Call (C.Dot (cl, "unchecked"), [ (if k = KInt then C.Call (C.Dot (ci, "value"), []) else ci) ])
+let unchecked_arg (ci : C.expr) k = if k = KInt then C.Call (C.Dot (ci, "value"), []) else ci
+let unchecked_at (cl : C.expr) (ci : C.expr) k = C.Call (C.Dot (cl, "unchecked"), [ unchecked_arg ci k ])
+
+(* xs[i] = v as a call: containers take values, never give references into their storage
+   (SPEC.md 5.3 T7). set() and set_unchecked() run the write barrier themselves. *)
+(* T7's store entry (SPEC.md 5.3; snakehead::stored): the value cv stored into a holder, given
+   by its address or the address of anything inside it; a module variable's (stored_global) is
+   always a shared holder. Built without SNAKEHEAD_GC_STORE_ENTRY, both are the write barrier.
+   The target's type ty is named, so that a conversion that makes an object (a function to a
+   snakehead::fn, a literal to a str) runs before the value is published, not after. *)
+let stored (ty : ty) (holder : C.expr) (cv : C.expr) = C.Call (C.Id ("snakehead::stored<" ^ cty ty ^ ">"), [ holder; cv ])
+let stored_global (ty : ty) (cv : C.expr) = C.Call (C.Id ("snakehead::stored_global<" ^ cty ty ^ ">"), [ cv ])
+
+(* A store of [cv] into the heap or a root: through the barrier and T7's store entry where its
+   type holds references and it is not a literal (Cnames.shaded_store says which), otherwise as
+   it is. *)
+let barrier_needed ty (cv : C.expr) = shaded_store ty cv != cv
+let store_into ty holder cv = if barrier_needed ty cv then stored ty holder cv else cv
+let store_global_into ty cv = if barrier_needed ty cv then stored_global ty cv else cv
+
+(* Whether `t op= v` on a target of type ty makes a new object (an immutable type holding
+   references), which goes through T7's store entry; a mutable one (a list, a bytearray, a class
+   with __iadd__) changes in place, its own stores publishing what it takes in *)
+let new_object_aug (ty : ty) = match ty with TStr | TBytes | TTuple _ | TTupleOf _ | TFrozenSet _ -> true | _ -> false
+
+(* A field's type as the object's class has it (a generic class's T, from outside, is its
+   argument) *)
+let stored_field_ty (objh : expr) (f : field) =
+  match objh.ty with TClass c -> Semantic.Types.member_ty c f.fty | _ -> f.fty
+
+(* The holder of a field store: the object (co) of a heap class, else the field's own address
+   (a value class's field is inside whatever holds the value) *)
+let field_holder (objh : expr) (co : C.expr) (target : C.expr) =
+  match objh.ty with
+  | TClass c when not c.value -> co
+  | _ -> C.Un ("&", target)
+
+let set_at (cl : C.expr) (ci : C.expr) (cv : C.expr) = C.ExprS (C.Call (C.Dot (cl, "set"), [ ci; cv ]))
+let set_unchecked_at (cl : C.expr) (ci : C.expr) k (cv : C.expr) =
+  C.ExprS (C.Call (C.Dot (cl, "set_unchecked"), [ unchecked_arg ci k; cv ]))
 
 (* A temporary's name for a call's value. *)
 let callee_name = function
@@ -362,7 +400,12 @@ let ctor_call ?(boxed = []) fx (c : cls) (site : int) (cargs : C.expr list) =
   let n = match c.chost with Some q -> q | None -> cls_cpp c in
   (* made in two phases: allocated, then its init_ (the caller checks raised() after) *)
   let two_phase = init_two_phase c in
-  let cargs, wrap = if two_phase then ([], fun made -> C.Call (C.Id "snakehead::init", made :: cargs)) else (cargs, fun made -> made) in
+  (* an __init__ that may allocate reaches safe points (SPEC.md 10, 0.2) while only init's
+     frame holds the new object, which it returns: snakehead::init_rooted keeps it in a slot *)
+  let init_fn =
+    let allocates = match init_source c with `Own m -> m.munsafe <> None | `Gen _ -> true | `None -> false in
+    if Shadow.enabled () && allocates then "snakehead::init_rooted" else "snakehead::init" in
+  let cargs, wrap = if two_phase then ([], fun made -> C.Call (C.Id init_fn, made :: cargs)) else (cargs, fun made -> made) in
   (* a program's exception class keeps its positional arguments as args, set before its __init__ *)
   let wrap = if boxed = [] then wrap else fun made -> wrap (C.Call (C.Id "snakehead::exception_new", made :: boxed)) in
   if c.value then begin

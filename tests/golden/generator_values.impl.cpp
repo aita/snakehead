@@ -29,7 +29,7 @@ void Stop::init_(snakehead::Int code)
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::set_exception_args(this);
-    this->code = snakehead::shaded(code);
+    this->code = snakehead::stored<snakehead::Int>(this, code);
 }
 
 void Stop::trace_fields(snakehead::Tracer& t) const
@@ -1667,8 +1667,8 @@ void Tree::init_(snakehead::Int value, snakehead::list<Tree*> kids)
     static constexpr snakehead::Function fn_{"__init__", "generator_values.py", 103};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->value = snakehead::shaded(value);
-    this->kids = snakehead::shaded(kids);
+    this->value = snakehead::stored<snakehead::Int>(this, value);
+    this->kids = snakehead::stored<snakehead::list<Tree*>>(this, kids);
 }
 
 // L107: def walk(self) -> Iterator[int]:

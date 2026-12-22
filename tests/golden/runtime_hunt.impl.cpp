@@ -29,7 +29,7 @@ void Boom::init_(snakehead::Int i)
     static constexpr snakehead::Function fn_{"__init__", "runtime_hunt.py", 103};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->i = snakehead::shaded(i);
+    this->i = snakehead::stored<snakehead::Int>(this, i);
 }
 
 // L106: def __repr__(self) -> str:
@@ -57,9 +57,9 @@ const snakehead::Descriptor Boom::descriptor{"Boom", nullptr, &Boom::gc_type, "_
 // (the __init__ @dataclass generates)
 void N::init_(snakehead::Int v, N* nxt, snakehead::list<N*> kids, Boom* boom)
 {
-    this->v = snakehead::shaded(v);
+    this->v = snakehead::stored<snakehead::Int>(this, v);
     this->nxt = nxt;
-    this->kids = snakehead::shaded(kids);
+    this->kids = snakehead::stored<snakehead::list<N*>>(this, kids);
     this->boom = boom;
 }
 
@@ -101,8 +101,8 @@ const snakehead::Descriptor N::descriptor{"N", nullptr, &N::gc_type, "__main__",
 void Spelled::init_(snakehead::Int snk_u_repr_running_, snakehead::Int snk_u_recursion_depth_,
                     Spelled* other)
 {
-    this->snk_u_repr_running_ = snakehead::shaded(snk_u_repr_running_);
-    this->snk_u_recursion_depth_ = snakehead::shaded(snk_u_recursion_depth_);
+    this->snk_u_repr_running_ = snakehead::stored<snakehead::Int>(this, snk_u_repr_running_);
+    this->snk_u_recursion_depth_ = snakehead::stored<snakehead::Int>(this, snk_u_recursion_depth_);
     this->other = other;
 }
 

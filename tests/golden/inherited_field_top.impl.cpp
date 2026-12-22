@@ -22,7 +22,7 @@ void B::init_(snakehead::Int n)
     static constexpr snakehead::Function fn_{"__init__", "inherited_field_top.py", 4};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->n = snakehead::shaded(n);
+    this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
 void B::trace_fields(snakehead::Tracer& t) const
@@ -79,13 +79,13 @@ void snk_h_top()
     // L17: c = C(5)
     C* c_1 = snakehead::init(snakehead::make<C>(), 5);
     SNK_CHECK(17);
-    ::snk::inherited_field_top::c = snakehead::shaded(c_1);
+    ::snk::inherited_field_top::c = snakehead::stored_global<C*>(c_1);
     SNK_CHECK(17);
     snakehead::print(::snk::inherited_field_top::c->n);
     // L19: d = D(7)
     D* d_1 = snakehead::init(snakehead::make<D>(), 7);
     SNK_CHECK(19);
-    ::snk::inherited_field_top::d = snakehead::shaded(d_1);
+    ::snk::inherited_field_top::d = snakehead::stored_global<D*>(d_1);
     SNK_CHECK(19);
     // L20: print(d.n, d.label())
     snakehead::Int snk_u = ::snk::inherited_field_top::d->n;

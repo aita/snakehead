@@ -1,6 +1,6 @@
 [../../stdlib/math.py]
 _bit_length: noraise; noalloc
-isqrt: may raise ValueError, ZeroDivisionError; may allocate: line 684 makes an int that has no range (`_bit_length(n)` is a call's result of plain int), which may be a big int, which allocates
+isqrt: may raise ValueError, ZeroDivisionError; may allocate: line 686 makes an int that has no range (`_bit_length(n)` is a call's result of plain int), which may be a big int, which allocates
 $init: may raise ValueError; noalloc
 [int_bits.py]
 bits: noraise; noalloc

@@ -73,7 +73,7 @@ void main()
     for (std::pair<snakehead::str, snakehead::Int> snk_h_item19_8 : its) {
         SNK_SAFEPOINT(19);
         // L19: for k, v in its:
-        auto values_1 = snk_h_item19_8;
+        std::pair<snakehead::str, snakehead::Int> values_1 = snk_h_item19_8;
         k = values_1.first;
         v = values_1.second;
         snakehead::print("item", k, v);
@@ -172,8 +172,8 @@ void main()
     for (snakehead::str snk_h_counted32_16 : ks) {
         SNK_SAFEPOINT(32);
         // L32: for i, k in enumerate(ks):
-        auto values_2 = std::pair<snakehead::Int, snakehead::str>{snk_h_count32_16,
-                                                                  snk_h_counted32_16};
+        std::pair<snakehead::Int, snakehead::str> values_2 = std::pair<snakehead::Int, snakehead::str>{snk_h_count32_16,
+                                                                                                       snk_h_counted32_16};
         snakehead::Int i = values_2.first;
         k = values_2.second;
         snk_h_count32_16 += 1;
@@ -190,7 +190,7 @@ void main()
             while (generator_1->next(snk_h_item34_8)) {
                 SNK_SAFEPOINT(34);
                 // L34: for k, v in zip(ks, vs):
-                auto values_3 = snk_h_item34_8;
+                std::pair<snakehead::str, snakehead::Int> values_3 = snk_h_item34_8;
                 k = values_3.first;
                 v = values_3.second;
                 snakehead::print(k, v);
@@ -308,7 +308,7 @@ void main()
                     while (generator_6->next(snk_h_item47_12)) {
                         SNK_SAFEPOINT(47);
                         // L47: for k, v in zip(ks, vs):
-                        auto values_4 = snk_h_item47_12;
+                        std::pair<snakehead::str, snakehead::Int> values_4 = snk_h_item47_12;
                         k = values_4.first;
                         v = values_4.second;
                         d.erase(k);

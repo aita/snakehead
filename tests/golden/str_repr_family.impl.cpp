@@ -39,11 +39,11 @@ void Shown::init_()
     static constexpr snakehead::Function fn_{"__init__", "str_repr_family.py", 10};
     SNK_FRAME(void);
     SNK_ENTER();
-    s = snakehead::shaded("");
+    s = snakehead::stored<snakehead::str>(this, "");
     // L12: self.s = str(self)
     snakehead::str _str_1 = str_();
     SNK_CHECK(12);
-    s = snakehead::shaded(_str_1);
+    s = snakehead::stored<snakehead::str>(this, _str_1);
 }
 
 // L14: def __repr__(self) -> str:
@@ -259,7 +259,7 @@ void Money::init_(snakehead::Int cents)
     static constexpr snakehead::Function fn_{"__init__", "str_repr_family.py", 78};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->cents = snakehead::shaded(cents);
+    this->cents = snakehead::stored<snakehead::Int>(this, cents);
 }
 
 // L81: def __repr__(self) -> str:
@@ -330,8 +330,8 @@ const snakehead::Descriptor Euros::descriptor{"Euros", &Money::descriptor, &Euro
 // (the __init__ @dataclass generates)
 void Point::init_(snakehead::Int x, snakehead::Int y)
 {
-    this->x = snakehead::shaded(x);
-    this->y = snakehead::shaded(y);
+    this->x = snakehead::stored<snakehead::Int>(this, x);
+    this->y = snakehead::stored<snakehead::Int>(this, y);
 }
 
 // (the __repr__ @dataclass generates)

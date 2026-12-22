@@ -498,20 +498,12 @@ void integers()
     snakehead::Int factorial_4 = ::snk::math::factorial(20);
     SNK_CHECK(66);
     snakehead::print(factorial_1, factorial_2, factorial_3, factorial_4);
-    // L67: print(gcd(), gcd(12), gcd(-12, 18), gcd(0, 0), gcd(12, 18, 27), gcd(7, 0))
-    snakehead::Int gcd_1 = ::snk::math::gcd(snakehead::tuple_of<snakehead::Int>());
-    SNK_CHECK(67);
-    snakehead::Int gcd_2 = ::snk::math::gcd(snakehead::tuple_of<snakehead::Int>{12});
-    SNK_CHECK(67);
-    snakehead::Int gcd_3 = ::snk::math::gcd(snakehead::tuple_of<snakehead::Int>{-12, 18});
-    SNK_CHECK(67);
-    snakehead::Int gcd_4 = ::snk::math::gcd(snakehead::tuple_of<snakehead::Int>{0, 0});
-    SNK_CHECK(67);
-    snakehead::Int gcd_5 = ::snk::math::gcd(snakehead::tuple_of<snakehead::Int>{12, 18, 27});
-    SNK_CHECK(67);
-    snakehead::Int gcd_6 = ::snk::math::gcd(snakehead::tuple_of<snakehead::Int>{7, 0});
-    SNK_CHECK(67);
-    snakehead::print(gcd_1, gcd_2, gcd_3, gcd_4, gcd_5, gcd_6);
+    snakehead::print(::snk::math::gcd(snakehead::tuple_of<snakehead::Int>()),
+                     ::snk::math::gcd(snakehead::tuple_of<snakehead::Int>{12}),
+                     ::snk::math::gcd(snakehead::tuple_of<snakehead::Int>{-12, 18}),
+                     ::snk::math::gcd(snakehead::tuple_of<snakehead::Int>{0, 0}),
+                     ::snk::math::gcd(snakehead::tuple_of<snakehead::Int>{12, 18, 27}),
+                     ::snk::math::gcd(snakehead::tuple_of<snakehead::Int>{7, 0}));
     // L68: print(math.lcm(), math.lcm(4, 6), math.lcm(-4, 6), math.lcm(3, 0, 5), math.lcm(2, 3, 4))
     snakehead::Int lcm_1 = ::snk::math::lcm(snakehead::tuple_of<snakehead::Int>());
     SNK_CHECK(68);
@@ -653,17 +645,13 @@ void arguments()
     SNK_CHECK(87);
     snakehead::print(perm_1, perm_2, comb_1, comb_2);
     // L88: print(gcd(-big - 1, 6), gcd(-4, -6), gcd(-big - 1, -1), gcd(0, -5), math.lcm(-big - 1, 0))
-    snakehead::Int gcd_1 = ::snk::math::gcd(snakehead::tuple_of<snakehead::Int>{-big - 1, 6});
-    SNK_CHECK(88);
-    snakehead::Int gcd_2 = ::snk::math::gcd(snakehead::tuple_of<snakehead::Int>{-4, -6});
-    SNK_CHECK(88);
-    snakehead::Int gcd_3 = ::snk::math::gcd(snakehead::tuple_of<snakehead::Int>{-big - 1, -1});
-    SNK_CHECK(88);
-    snakehead::Int gcd_4 = ::snk::math::gcd(snakehead::tuple_of<snakehead::Int>{0, -5});
-    SNK_CHECK(88);
+    snakehead::Int snk_u = ::snk::math::gcd(snakehead::tuple_of<snakehead::Int>{-big - 1, 6});
+    snakehead::Int snk_u_1 = ::snk::math::gcd(snakehead::tuple_of<snakehead::Int>{-4, -6});
+    snakehead::Int snk_u_2 = ::snk::math::gcd(snakehead::tuple_of<snakehead::Int>{-big - 1, -1});
+    snakehead::Int snk_u_3 = ::snk::math::gcd(snakehead::tuple_of<snakehead::Int>{0, -5});
     snakehead::Int lcm_1 = ::snk::math::lcm(snakehead::tuple_of<snakehead::Int>{-big - 1, 0});
     SNK_CHECK(88);
-    snakehead::print(gcd_1, gcd_2, gcd_3, gcd_4, lcm_1);
+    snakehead::print(snk_u, snk_u_1, snk_u_2, snk_u_3, lcm_1);
 }
 
 // L91: def values() -> None:

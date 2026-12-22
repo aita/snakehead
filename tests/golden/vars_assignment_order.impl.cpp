@@ -115,9 +115,9 @@ void Point::init_(snakehead::Int x)
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::set_field(this, &Point::x, &Point::fields_set_, 0, &Point::fields_order_,
-                         0) = snakehead::shaded(x);
+                         0) = snakehead::stored<snakehead::Int>(this, x);
     snakehead::set_field(this, &Point::label, &Point::fields_set_, 1, &Point::fields_order_,
-                         1) = snakehead::shaded("p");
+                         1) = snakehead::stored<snakehead::str>(this, "p");
     snakehead::set_field(this, &Point::y, &Point::fields_set_, 2, &Point::fields_order_, 2) = 0;
 }
 
@@ -170,7 +170,8 @@ void Twice::init_(snakehead::Int k)
     static constexpr snakehead::Function fn_{"__init__", "vars_assignment_order.py", 50};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::stamp_field(this->k, this->fields_order_, 3) = snakehead::shaded(k);
+    snakehead::stamp_field(this->k, this->fields_order_,
+                           3) = snakehead::stored<snakehead::Int>(this, k);
     if (k == 0) {
         snakehead::set_field(this, &Point::y, &Point::fields_set_, 2, &Point::fields_order_, 2) = 0;
         Point::init_(5);
@@ -316,7 +317,7 @@ snakehead::list<snakehead::str> names(std::variant<Base*, Point*, Root*> o)
         for (std::pair<snakehead::str, snakehead::Any> snk_h_item88_12 : tmp_1.items()) {
             SNK_SAFEPOINT(88);
             // L88: for k, v in vars(o).items():
-            auto values_1 = snk_h_item88_12;
+            std::pair<snakehead::str, snakehead::Any> values_1 = snk_h_item88_12;
             k = values_1.first;
             v = values_1.second;
             out_.append(k);
@@ -329,7 +330,7 @@ snakehead::list<snakehead::str> names(std::variant<Base*, Point*, Root*> o)
         for (std::pair<snakehead::str, snakehead::Any> snk_h_item91_12 : tmp_2.items()) {
             SNK_SAFEPOINT(91);
             // L91: for k, v in vars(o).items():
-            auto values_2 = snk_h_item91_12;
+            std::pair<snakehead::str, snakehead::Any> values_2 = snk_h_item91_12;
             k = values_2.first;
             v = values_2.second;
             out_.append(k);
@@ -342,7 +343,7 @@ snakehead::list<snakehead::str> names(std::variant<Base*, Point*, Root*> o)
         for (std::pair<snakehead::str, snakehead::Any> snk_h_item94_12 : tmp_3.items()) {
             SNK_SAFEPOINT(94);
             // L94: for k, v in vars(o).items():
-            auto values_3 = snk_h_item94_12;
+            std::pair<snakehead::str, snakehead::Any> values_3 = snk_h_item94_12;
             k = values_3.first;
             v = values_3.second;
             out_.append(k);
@@ -388,7 +389,7 @@ void main()
     SNK_CHECK(107);
     snakehead::set_field(b, &Point::y, &Point::fields_set_, 2, &Point::fields_order_, 2) = 7;
     snakehead::set_field(b, &Point::label, &Point::fields_set_, 1, &Point::fields_order_,
-                         1) = snakehead::shaded("late");
+                         1) = snakehead::stored<snakehead::str>(b, "late");
     ::snk::vars_assignment_order::show("Lazy", std::variant<Base*, Point*,
                                        Root*>{std::in_place_index<1>, b});
     SNK_CHECK(110);

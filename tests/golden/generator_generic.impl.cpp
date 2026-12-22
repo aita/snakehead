@@ -33,7 +33,7 @@ void Point::init_(snakehead::Int x)
     static constexpr snakehead::Function fn_{"__init__", "generator_generic.py", 10};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->x = snakehead::shaded(x);
+    this->x = snakehead::stored<snakehead::Int>(this, x);
 }
 
 // L13: def __repr__(self) -> str:

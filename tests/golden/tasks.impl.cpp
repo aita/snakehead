@@ -37,7 +37,7 @@ void Oops::init_(snakehead::Int code)
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::set_exception_args(this);
-    this->code = snakehead::shaded(code);
+    this->code = snakehead::stored<snakehead::Int>(this, code);
 }
 
 void Oops::trace_fields(snakehead::Tracer& t) const
@@ -61,7 +61,7 @@ void Span::init_(snakehead::str name)
     static constexpr snakehead::Function fn_{"__init__", "tasks.py", 27};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->name = snakehead::shaded(name);
+    this->name = snakehead::stored<snakehead::str>(this, name);
 }
 
 // L30: def __enter__(self) -> None:
@@ -122,7 +122,8 @@ void Score::init_()
     SNK_FRAME(void);
     SNK_ENTER();
     points = 0;
-    log = snakehead::shaded(snakehead::list<snakehead::str>());
+    log = snakehead::stored<snakehead::list<snakehead::str>>(this,
+                                                             snakehead::list<snakehead::str>());
 }
 
 void Score::trace_fields(snakehead::Tracer& t) const
@@ -145,7 +146,7 @@ void Lost::init_(snakehead::Int code)
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::set_exception_args(this);
-    this->code = snakehead::shaded(code);
+    this->code = snakehead::stored<snakehead::Int>(this, code);
 }
 
 void Lost::trace_fields(snakehead::Tracer& t) const
@@ -2475,7 +2476,7 @@ bool scorer::snk_h_step(snakehead::Awaitable*& out)
         }
         awaited_4 = awaiting_2->result();
         current_1 += awaited_4;
-        sc->points = snakehead::shaded(current_1);
+        sc->points = snakehead::stored<snakehead::Int>(sc, current_1);
         // L211: print("scorer points", sc.points, sc.log, frame())
         snk_u = sc->points;
         snk_u_1 = sc->log;
@@ -3134,7 +3135,8 @@ void Counter::init_()
     static constexpr snakehead::Function fn_{"__init__", "tasks.py", 39};
     SNK_FRAME(void);
     SNK_ENTER();
-    ticks = snakehead::shaded(snakehead::list<snakehead::Int>());
+    ticks = snakehead::stored<snakehead::list<snakehead::Int>>(this,
+                                                               snakehead::list<snakehead::Int>());
 }
 
 // L42: async def tick(self, n: int) -> int:

@@ -92,7 +92,7 @@ long checksum(const L& l)
 {
     long s = 0;
     for (std::int64_t i = 0; i < l.size().value(); ++i) {
-        Elem& e = l.unchecked(i);
+        const Elem e = l.unchecked(i);
         s += static_cast<long>(e.unchecked(0).value());
     }
     return s;
@@ -146,8 +146,9 @@ int main()
     const std::int64_t N = 5000;
     // control: an unbarriered move of a suffix element into the prefix, the suffix slot cleared
     scenario("control: raw move (expect miss)", N, 3, [](L& l, L&) {
-        l.unchecked(0) = l.unchecked(N - 1);           // no shaded(): the barrier skipped
-        l.unchecked(N - 1) = l.unchecked(1);
+        auto& items = l.object()->items;               // the slots themselves: the barrier skipped
+        items[0] = items[N - 1];
+        items[N - 1] = items[1];
     }, true);
     scenario("erase(0)", N, 3, [](L& l, L&) { l.erase(Int(0)); });
     scenario("pop(0)", N, 3, [](L& l, L&) { (void)l.pop(Int(0)); });

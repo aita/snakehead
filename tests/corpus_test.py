@@ -2,7 +2,7 @@
 """The corpus, compiled by Snakehead, against CPython (specification 8).
 
     python tests/corpus_test.py [--cc clang] [--cc clang=PATH] [--cc msvc] [--cc wasm] [--cc gcc[=PATH]] [--snakehead PATH] [--no-modules]
-                                [--poison-frames] [--poison-freed] [--assert-ranges] [--release [--require-lld]]
+                                [--poison-frames] [--poison-freed] [--store-entry] [--stress] [--gc-mini [BYTES]] [--assert-ranges] [--release [--require-lld]]
 
 Builds every corpus program, tests/cases/* and tests/infer/* (written without hints) with `snakehead build` for each toolchain (default:
 clang++ on PATH, the clang 23 install if present, MSVC if found, Emscripten if em++ is on PATH,
@@ -50,6 +50,17 @@ With --poison-freed (clang or GCC) the collector fills every cell it frees with 
 (SNAKEHEAD_GC_POISON=1), the cells eager freeing gives back included (docs/design/integers.md
 section 7): a value read after it was given back prints as garbage or faults. Its builds go to
 their own directories.
+
+With --store-entry (clang or GCC) the runtime and the programs are built with SNAKEHEAD_GC_STORE_ENTRY
+(SPEC.md 5.3 T7's store entry): every store into a shared holder publishes its value, and each
+program runs a whole shared cycle at its end, a fatal error if a store passed the entry by
+(docs/memory.md). Its builds go to their own directories too.
+
+With --stress (clang or GCC) the programs keep their references in the shadow stack and collect at
+every safe point (SPEC.md 10, Snakehead 0.2: SNAKEHEAD_SHADOW_STACK=live, unless the environment
+names another mode, and SNAKEHEAD_GC_STRESS, a whole collection at each), with freed cells poisoned
+(SNAKEHEAD_GC_POISON=1, in the release profile too), so that a reference no slot keeps reads poison. Built without the cache,
+in their own directories.
 
 With --assert-ranges every operation the compiler computes as a machine integer because the range
 rules (docs/design/integers.md section 2) proved its range is computed as an int and checked
@@ -177,6 +188,9 @@ PROGRAMS += [
     # statistics from stdlib/statistics.py: in a directory of its own, since CPython's statistics
     # imports fractions and numbers, and tests/cases/numbers.py would shadow numbers for a case
     ("std_statistics", "tests/modules/std_statistics/std_statistics.py", "tests/modules/std_statistics/std_statistics.py", []),
+    # division and gcd of large integers: in a directory of its own, since CPython's division past
+    # its threshold (_pylong) imports decimal, and tests/cases/numbers.py would shadow numbers
+    ("int_divide_big", "tests/modules/int_divide_big/int_divide_big.py", "tests/modules/int_divide_big/int_divide_big.py", []),
     # modules named like the C library's dup2, getpid and stdout (namespaces under snk::, not at global scope)
     ("libcnames", "tests/modules/libcnames/libcnames.py", "tests/modules/libcnames/libcnames.py", []),
     # modules named like C++ keywords (default, template, a package delete) and names
@@ -333,7 +347,9 @@ PY_ENV = {**os.environ, "PYTHONPATH": str(ROOT / "cpython-compat"), "PYTHONHASHS
 
 
 def run(cmd: list[str], env: dict[str, str] | None = None, cwd: Path | None = None) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(cmd, capture_output=True, text=True, env=env, cwd=cwd)
+    # (bytes that are not UTF-8, which a program that reads freed memory may print, show as
+    # replacement characters in the comparison instead of stopping the test)
+    return subprocess.run(cmd, capture_output=True, text=True, errors="replace", env=env, cwd=cwd)
 
 
 def linked_with_lto(exe: str) -> bool:
@@ -351,7 +367,7 @@ def linked_with_lto(exe: str) -> bool:
 # "Continuation lines in the source map"). The program's innermost frame then names the line
 # given here (its number, or its source text under CPython's number) instead of CPython's; any
 # other line, or a difference in another frame, is still a difference.
-WINDOWS_STATEMENT_LINES: dict[str, int] = {"fault_continuation_line": 7}
+WINDOWS_STATEMENT_LINES: dict[str, int] = {"fault_continuation_line": 7, "fault_continuation_arg": 16}
 
 
 def innermost_source(report: str) -> str | None:
@@ -402,6 +418,12 @@ KNOWN_STDOUT: dict[str, tuple[str, str]] = {
 KNOWN_WASM_STDOUT: dict[str, tuple[str, str]] = {
     "recursion_caught": ("caught at 196\nagain at 196 RecursionError\n", "caught at 996\nagain at 996 RecursionError\n"),
 }
+
+
+# The programs whose recursion goes past that limit on purpose, deeper than 200 and not as deep
+# as 1000: on WebAssembly they end with RecursionError (its exception and report are the known
+# difference; their stdout and exit status are still compared).
+KNOWN_WASM_DEPTH = {"rep_deep_leg"}
 
 
 def known_wasm_stdout(program: str, out: str, cpython_out: str) -> bool:
@@ -479,7 +501,11 @@ def main() -> int:
                     help="build frame objects in storage of ones (SNAKEHEAD_POISON_FRAMES; clang and GCC)")
     ap.add_argument("--poison-freed", action="store_true",
                     help="fill every freed cell with a pattern (SNAKEHEAD_GC_POISON=1; clang and GCC)")
+    ap.add_argument("--store-entry", action="store_true",
+                    help="build with T7's store entry on (SNAKEHEAD_GC_STORE_ENTRY; clang and GCC)")
     ap.add_argument("--release", action="store_true", help="build in the release profile (snakehead build --release)")
+    ap.add_argument("--stress", action="store_true",
+                    help="collect at every safe point of the shadow stack (SNAKEHEAD_GC_STRESS, SNAKEHEAD_SHADOW_STACK=live; clang and GCC)")
     ap.add_argument("--gc-mini", type=int, nargs="?", const=MINI_ARENA, metavar="BYTES",
                     help="build with the mini collector (--gc mini) in an arena of BYTES (default "
                          f"{MINI_ARENA}), so that it collects often; clang and GCC")
@@ -492,11 +518,18 @@ def main() -> int:
     toolchains = args.cc or default_toolchains()
     form = (["--modules"] if args.modules else []) + (["--release"] if args.release else []) + (["--assert-ranges"] if args.assert_ranges else [])
     build_env = None
-    extra = (["-DSNAKEHEAD_POISON_FRAMES"] if args.poison_frames else []) + (["-DSNAKEHEAD_GC_POISON=1"] if args.poison_freed else [])
-    if extra:
+    defines = ((["-DSNAKEHEAD_POISON_FRAMES"] if args.poison_frames else []) + (["-DSNAKEHEAD_GC_STORE_ENTRY"] if args.store_entry else [])
+               + (["-DSNAKEHEAD_GC_STRESS"] if args.stress else [])
+               + (["-DSNAKEHEAD_GC_POISON=1"] if args.poison_freed or args.stress else []))
+    if args.stress:
+        # the shadow stack's frames and safe points in the generated code, each safe point a
+        # whole collection, freed cells poisoned
+        os.environ["SNAKEHEAD_SHADOW_STACK"] = os.environ.get("SNAKEHEAD_SHADOW_STACK", "live")
+        os.environ["SNAKEHEAD_NO_CACHE"] = "1"
+    if defines:
         if any(cc.split("=")[0] not in ("clang", "gcc") for cc in toolchains):
-            ap.error("--poison-frames and --poison-freed take clang and GCC toolchains only (SNAKEHEAD_CLANG_FLAGS)")
-        build_env = {**os.environ, "SNAKEHEAD_CLANG_FLAGS": " ".join([os.environ.get("SNAKEHEAD_CLANG_FLAGS", ""), *extra]).strip()}
+            ap.error("--poison-frames, --poison-freed, --store-entry and --stress take clang and GCC toolchains only (SNAKEHEAD_CLANG_FLAGS)")
+        build_env = {**os.environ, "SNAKEHEAD_CLANG_FLAGS": " ".join([os.environ.get("SNAKEHEAD_CLANG_FLAGS", ""), *defines]).strip()}
     if args.gc_mini is not None:
         if any(cc.split("=")[0] not in ("clang", "gcc") for cc in toolchains):
             ap.error("--gc-mini takes clang and GCC toolchains only (SNAKEHEAD_CLANG_FLAGS)")
@@ -538,6 +571,7 @@ def main() -> int:
                 label += " release"
             headers = not args.modules or cc.split("=")[0] == "gcc"
             out = BUILD / (label.replace(" ", "-") + ("-headers" if headers else "") + ("-poison" if args.poison_frames else "") + ("-freed" if args.poison_freed else "")
+                         + ("-store" if args.store_entry else "") + ("-stress" if args.stress else "")
                          + (f"-mini{args.gc_mini}" if args.gc_mini is not None else "")
                          + ("-asserted" if args.assert_ranges else ""))
             cmd = [str(args.snakehead), "build", str(ROOT / snakehead_file), "--cc", cc, "-o", str(out), *form,
@@ -569,7 +603,8 @@ def main() -> int:
             if exe.endswith(".js"):   # WebAssembly: node runs it
                 r = run([os.environ.get("EMSDK_NODE") or "node", exe, *pargs], env=run_env)
                 if "wasm offset" in r.stderr:
-                    # a fault: `snakehead run` turns its wasm offset into the Python line
+                    # a fault the runtime could not resolve itself (no llvm-symbolizer): `snakehead
+                    # run` turns its wasm offset into the Python line
                     r = run([*cmd[:1], "run", *cmd[2:], "--", *pargs], env={**(cc_env or os.environ), **extra_env})
             else:
                 r = run([exe, *pargs], env=run_env)
@@ -599,28 +634,35 @@ def main() -> int:
                     and MINI_ARENA_NEEDS.get(program, 0) > args.gc_mini):
                 rows.append(f"| {program} | {label} | arena too small: needs {MINI_ARENA_NEEDS[program] >> 10} KiB | | | |")
                 continue
+            # on WebAssembly, a recursion past its limit (KNOWN_WASM_DEPTH)
+            depth_known = (exe.endswith(".js") and program in KNOWN_WASM_DEPTH
+                           and exception_type(r.stderr) == "RecursionError")
             same = (r.stdout == py.stdout or stdout_known, r.returncode == py.returncode,
-                    exception_type(r.stderr) == exception_type(py.stderr), report == py_report or message_known)
+                    exception_type(r.stderr) == exception_type(py.stderr) or depth_known,
+                    report == py_report or message_known or depth_known)
             ok = ok and all(same)
             exc = exception_type(py.stderr) or "none"
             stdout_text = ("same" if r.stdout == py.stdout
                            else "known difference (SPEC.md 8.1 item 3)" if wasm_known
                            else "known difference (SPEC.md 8.1 item 1)" if stdout_known else "DIFFERENT")
             report_text = "" if not compared or not py_report else (
-                "known difference (CodeView)" if known and same[3]
+                "known difference (SPEC.md 8.1 item 3: RecursionError at 200)" if depth_known
+                else "known difference (CodeView)" if known and same[3]
                 else f"known difference ({KNOWN_MESSAGES[program]})" if message_known
                 else "same" if same[3] else f"DIFFERENT ({first_difference(report, py_report)})")
-            if compared and not same[3]:
+            if compared and not same[3] and not depth_known:
                 sys.stderr.write(f"--- {program} ({label}): the report\n{report}\n--- CPython's\n{py_report}\n")
             rows.append(f"| {program} | {label} | {stdout_text} | "
                         f"{'same' if same[1] else 'DIFFERENT'} ({r.returncode}) | "
-                        f"{'same' if same[2] else 'DIFFERENT'} ({exc}) | {report_text} |")
+                        f"{'known difference' if depth_known else 'same' if same[2] else 'DIFFERENT'} ({exc}) | {report_text} |")
     if args.modules:
         rows.insert(0, "Built with C++20 modules (--modules).\n")
     if args.release:
         rows.insert(0, "Built in the release profile (--release).\n")
     if args.poison_frames:
         rows.insert(0, "Frame objects built in storage of ones (--poison-frames).\n")
+    if args.store_entry:
+        rows.insert(0, "Built with T7's store entry on (--store-entry).\n")
     if args.gc_mini is not None:
         rows.insert(0, f"Built with the mini collector in an arena of {args.gc_mini} bytes (--gc-mini).\n")
     if args.poison_freed:

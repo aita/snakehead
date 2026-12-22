@@ -18,31 +18,31 @@ f 26 34 9 __init__
 f 53 62 15 __init__
 79 22 def __init__(self, k: int) -> None:
 84 23 self.k = k
-85 24 if k == 1:
-86 25 self.n = 8
-f 80 88 22 __init__
-105 29 def __init__(self) -> None:
-110 30 super().__init__(False)
-112 31 self.top = True
-f 106 113 29 __init__
-130 34 def show(o: Base) -> None:
-135 35 names: list[str] = []
-138 36 for k, v in vars(o).items():
-142 37 names.append(k)
-144 38 print(type(o).__name__, names)
-f 131 145 34 show
-148 41 def main() -> None:
-153 42 a = Lazy(True)
-155 43 b = Lazy(False)
-157 44 show(a)
-159 45 show(b)
-161 46 setattr(b, "n", 9)
-162 47 show(b)
-164 48 c = Lazy(False)
-166 49 c.label = "direct"
-168 50 show(c)
-171 51 show(Patch(1))
-176 52 show(Patch(0))
-181 53 show(Top())
-186 54 show(Base(2))
-f 149 190 41 main
+86 24 if k == 1:
+87 25 self.n = 8
+f 80 89 22 __init__
+106 29 def __init__(self) -> None:
+111 30 super().__init__(False)
+113 31 self.top = True
+f 107 114 29 __init__
+131 34 def show(o: Base) -> None:
+136 35 names: list[str] = []
+139 36 for k, v in vars(o).items():
+143 37 names.append(k)
+145 38 print(type(o).__name__, names)
+f 132 146 34 show
+149 41 def main() -> None:
+154 42 a = Lazy(True)
+156 43 b = Lazy(False)
+158 44 show(a)
+160 45 show(b)
+162 46 setattr(b, "n", 9)
+163 47 show(b)
+165 48 c = Lazy(False)
+167 49 c.label = "direct"
+169 50 show(c)
+172 51 show(Patch(1))
+177 52 show(Patch(0))
+182 53 show(Top())
+187 54 show(Base(2))
+f 150 191 41 main

@@ -165,6 +165,10 @@ struct JobState {
     std::string fault_message;
     bool fault_uncatchable = false;       // an int's overflow: uncaught in the caller too
     BaseException* fault_object = nullptr;   // in the job's heap (null: it has none)
+    // The shadow stack's head when the job began (snakehead/gc/shadow.hpp): the frames above it
+    // are the job's, roots of its heap; those below, of the caller's heap when the job runs on
+    // the caller's thread, are not.
+    void* shadow_base = nullptr;
 
     JobState();   // (jobs.cpp: counted, live_job_states())
     JobState(const JobState&) = delete;
@@ -272,7 +276,7 @@ struct Future final : Object {
                 // and the copy is made once, so result() still gives the same value every time.
                 if (s->raised == nullptr && !s->faulted && s->result && detail::copy_out(s)) {
                     value = send(*s->result);
-                    shaded(*value);
+                    (void)stored(this, *value);
                     copied = true;
                 }
             }
@@ -280,15 +284,15 @@ struct Future final : Object {
                 detail::adopt_job(s);
                 value = s->result;
                 if (value)
-                    shaded(*value);
-                error = shaded(s->raised);
-                fault_error = shaded(s->fault_object);
+                    (void)stored(this, *value);
+                error = stored(this, s->raised);
+                fault_error = stored(this, s->fault_object);
             }
             if (s->faulted) [[unlikely]] {
                 faulted = true;
                 fault_kind = s->fault_kind;
                 fault_uncatchable = s->fault_uncatchable;
-                fault_message = shaded(str(std::string_view(s->fault_message)));
+                fault_message = stored(this, str(std::string_view(s->fault_message)));
             }
             taken = true;
             state = nullptr;

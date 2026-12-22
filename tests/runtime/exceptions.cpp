@@ -464,6 +464,55 @@ void fatal_status()
 
 }  // namespace
 
+// The shadow stack's head (snakehead/gc/shadow.hpp, Context::shadow_frames) after a jump: the
+// frames a fault or a fatal error jumps past run no destructor, so the record they land on puts
+// the head back, as it puts back the depth. An except clause's body and a cleanup run under a
+// frame of their guard's (shadow::HeldException, the handled exception it set aside).
+void frames_then_fault(int n)
+{
+    SNK_ROOTS(snakehead::ctx(), Object*);
+    if (n == 0)
+        fault(FaultKind::IndexError, "deep");
+    frames_then_fault(n - 1);
+}
+
+void shadow_frames_after_jumps()
+{
+    Outcome o = enter([] {
+        SNK_ROOTS(snakehead::ctx(), Object*);
+        void* const outer = ctx().shadow_frames;
+        expect(outer == static_cast<snakehead::shadow::Frame*>(&snk_roots_), "a frame is the head while it is pushed");
+        int caught = 0;
+        try_([] { frames_then_fault(4); }, except<IndexError>([&](IndexError*) {
+                 caught = 1;
+                 // (the guard's own frame, which holds the handled exception it set aside, is
+                 // the head; the try's is under it)
+                 expect(static_cast<snakehead::shadow::Frame*>(ctx().shadow_frames)->prev == outer,
+                        "in the clause, the head is the guard's frame on the try's");
+             }));
+        expect(caught == 1 && ctx().shadow_frames == outer, "after a fault caught by a try, the head is the try's");
+        bool cleaned = false;
+        try_([&] {
+            try_finally([] { frames_then_fault(2); }, [&] {
+                cleaned = true;
+                expect(static_cast<snakehead::shadow::Frame*>(ctx().shadow_frames)->prev == outer,
+                       "in a finally a fault runs, the head is the guard's frame on its record's");
+            });
+        }, except<IndexError>([](IndexError*) {}));
+        expect(cleaned && ctx().shadow_frames == outer, "after a finally and a try, the head is the try's");
+    });
+    expect(static_cast<bool>(o) && ctx().shadow_frames == nullptr, "after the entry, no frame");
+    o = enter([] { frames_then_fault(3); });
+    expect(!o && ctx().shadow_frames == nullptr, "a fault that reaches the entry leaves no frame");
+    o = enter([] {
+        SNK_ROOTS(snakehead::ctx(), Object*);
+        try_finally([] { fatal(Fatal::value, "a value the subset cannot represent (test)"); }, [] {});
+    });
+    expect(o.stopped == Fatal::value && ctx().shadow_frames == nullptr, "a fatal error leaves no frame");
+    snakehead_restart();
+    expect(ctx().shadow_frames == nullptr, "restart leaves no frame");
+}
+
 int main()
 {
     snakehead::gc::set_test_mode(true);
@@ -476,6 +525,7 @@ int main()
     collected();
     fatal_under_a_host();
     fatal_status();
+    shadow_frames_after_jumps();
     if (failures != 0) {
         std::fprintf(stderr, "%d failures\n", failures);
         return 1;

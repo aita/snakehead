@@ -1544,13 +1544,19 @@ until the next collection (SPEC.md 8.1 item 2). The host boundary's message is o
   macro (`tools/gen_c_macros.sh` now reads Emscripten's headers too); `tests/cases/int_bits.py`
   holds both. **Numbers of tens of thousands of digits** (20000!, the 200000th Fibonacci
   number, 3**200000, their quotient, square root, gcd, shifts and bit operations, compared by
-  `hex()`) give CPython's values; release profile, against CPython 3.14: a factorial 94 ms
-  (78), a product of two 300k-bit numbers 15 ms (14), a division 137 ms (31), `math.isqrt`
-  46 ms (23), gcd 100 ms (63), the Fibonacci loop 0.58 s (0.49). Two faults found there,
-  fixed: `math.isqrt` found the bit length one shift at a time (3.9 s; `int.bit_length()` is
-  now built), and `a, b = b, a + b` gave nothing back (1.66 s, most of it page faults: section
-  7's parallel assignments). Division is CPython's schoolbook algorithm, as CPython's below
-  its own threshold; the decimal conversion past 4300 digits is CPython's limit.
+  `hex()`) give CPython's values; release profile, against CPython 3.14: a factorial 86 ms
+  (78), a product of two 300k-bit numbers 11 ms (11), a division of 256k bits by 128k 25 ms
+  (27), `math.isqrt` 14 ms (17), gcd 51 ms (63), the Fibonacci loop 0.57 s (0.48). Faults
+  found there, fixed: `math.isqrt` found the bit length one shift at a time (3.9 s;
+  `int.bit_length()` is now built); `a, b = b, a + b` gave nothing back (1.66 s, most of it
+  page faults: section 7's parallel assignments); division was schoolbook at every size (137
+  ms): past CPython's threshold (a divisor of more than 300 digits, a quotient of more than
+  150) it is now CPython's recursive division (`Lib/_pylong.py`, Burnikel and Ziegler's, on
+  magnitudes outside the heap), 13 ms against CPython's 33 at 256k by 128k bits; `math.gcd`
+  was Euclid in Python (100 ms), now the runtime's Lehmer algorithm, CPython's `_PyLong_GCD`
+  (`tests/modules/int_divide_big`). Still slower: a loop growing an int by `x = (x << k) | y`
+  (2.4 times CPython's: the shift's result goes through a `std::vector` before its cell); the
+  decimal conversion past 4300 digits is CPython's limit.
 - **Eager freeing** (section 7): measured on those programs and on one loop (peak memory and
   time, release profile); not with several heaps. Run on WebAssembly by the int programs above.
 - **The `range()` loop of section 8**: built as designed (`snakehead::RangeLoop`), its cost

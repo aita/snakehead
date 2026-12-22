@@ -84,7 +84,7 @@ void substitution()
                                                        "no placeholders")->safe_substitute(std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate>{std::in_place_index<1>});
     SNK_CHECK(15);
     snakehead::print(substitute_2, substitute_3,
-            safe_substitute_3);
+            snakehead::line_arg(safe_substitute_3));
     // L16: print(Template("$a$b$a").substitute({"a": "x", "b": "y"}))
     snakehead::str substitute_4 = snakehead::init(template_obj_4.make(),
                                                   "$a$b$a")->substitute(std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate>{std::in_place_index<0>, snakehead::dict<snakehead::str, snakehead::str>{{"a", "x"}, {"b", "y"}}});
@@ -110,7 +110,7 @@ void substitution()
                                                   "a$$b")->substitute(std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate>{std::in_place_index<1>});
     SNK_CHECK(19);
     snakehead::print(substitute_6, substitute_7,
-            safe_substitute_4, substitute_8);
+            snakehead::line_arg(safe_substitute_4), substitute_8);
     // L21: print(Template("$_a1_2").substitute({"_a1_2": "u"}), Template("$A").substitute({"A": "upper"}))
     snakehead::str substitute_9 = snakehead::init(template_obj_10.make(),
                                                   "$_a1_2")->substitute(std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate>{std::in_place_index<0>, snakehead::dict<snakehead::str, snakehead::str>{{"_a1_2", "u"}}});
@@ -142,7 +142,7 @@ void substitution()
                                                        "${}")->safe_substitute(std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate>{std::in_place_index<1>});
     SNK_CHECK(24);
     snakehead::print(safe_substitute_5, safe_substitute_6,
-            safe_substitute_7, safe_substitute_8);
+            snakehead::line_arg(safe_substitute_7), safe_substitute_8);
     // L26: print(Template("$").safe_substitute(), Template("${").safe_substitute(),
     //            Template("${x").safe_substitute(), Template("${x!r}").safe_substitute(),
     //            Template("a$b$").safe_substitute({"b": "B"}), Template("$é").safe_substitute())
@@ -165,8 +165,8 @@ void substitution()
                                                         "$é")->safe_substitute(std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate>{std::in_place_index<1>});
     SNK_CHECK(28);
     snakehead::print(safe_substitute_9, safe_substitute_10,
-            safe_substitute_11, safe_substitute_12,
-            safe_substitute_13, safe_substitute_14);
+            snakehead::line_arg(safe_substitute_11), safe_substitute_12,
+            snakehead::line_arg(safe_substitute_13), safe_substitute_14);
     // L30: print(Template("100$ and 5$").safe_substitute(), Template("$$$").safe_substitute(),
     //            Template("$$$$").safe_substitute())
     snakehead::str safe_substitute_15 = snakehead::init(template_obj_24.make(),
@@ -179,7 +179,7 @@ void substitution()
                                                         "$$$$")->safe_substitute(std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate>{std::in_place_index<1>});
     SNK_CHECK(31);
     snakehead::print(safe_substitute_15, safe_substitute_16,
-            safe_substitute_17);
+            snakehead::line_arg(safe_substitute_17));
     // L33: print(Template("plain").substitute(), Template("plain").safe_substitute())
     snakehead::str substitute_13 = snakehead::init(template_obj_27.make(),
                                                    "plain")->substitute(std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate>{std::in_place_index<1>});

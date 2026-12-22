@@ -24,7 +24,7 @@ void Greeter::init_(snakehead::str prefix)
     static constexpr snakehead::Function fn_{"__init__", "features_params_calls.py", 86};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->prefix = snakehead::shaded(prefix);
+    this->prefix = snakehead::stored<snakehead::str>(this, prefix);
 }
 
 // L89: def greet(self, name: str, *, loud: bool = False) -> str:
@@ -55,7 +55,7 @@ void Plain::init_(snakehead::Int n)
     static constexpr snakehead::Function fn_{"__init__", "features_params_calls.py", 95};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->n = snakehead::shaded(n);
+    this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
 // L98: def add(self, x: int) -> int:
@@ -86,7 +86,7 @@ snakehead::Int bump(snakehead::Int step)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     ::snk::features_params_calls::COUNTER += step;
-    ::snk::features_params_calls::COUNTER = snakehead::shaded(::snk::features_params_calls::COUNTER);
+    ::snk::features_params_calls::COUNTER = snakehead::stored_global<snakehead::Int>(::snk::features_params_calls::COUNTER);
     return ::snk::features_params_calls::COUNTER;
 }
 
@@ -96,7 +96,7 @@ snakehead::str set_label(snakehead::str text)
     static constexpr snakehead::Function fn_{"set_label", "features_params_calls.py", 17};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    ::snk::features_params_calls::LABEL = snakehead::shaded(text);
+    ::snk::features_params_calls::LABEL = snakehead::stored_global<snakehead::str>(text);
     return ::snk::features_params_calls::LABEL;
 }
 
@@ -168,7 +168,7 @@ snakehead::fn<snakehead::Int(snakehead::Int)> make_counter(snakehead::Int start)
     SNK_FRAME(snakehead::fn<snakehead::Int(snakehead::Int)>);
     SNK_ENTER();
     snakehead::Cell<snakehead::Int>* count = snakehead::make<snakehead::Cell<snakehead::Int>>();
-    count->value = snakehead::shaded(start);
+    count->value = snakehead::stored<snakehead::Int>(count, start);
     snakehead::fn<snakehead::Int(snakehead::Int)> step = step_closure_0{count};
     return step;
 }
@@ -283,7 +283,8 @@ snakehead::Int fact(snakehead::Int n)
     SNK_ENTER();
     snakehead::Cell<snakehead::fn<snakehead::Int(snakehead::Int,
                                                  snakehead::Int)>>* go = snakehead::make<snakehead::Cell<snakehead::fn<snakehead::Int(snakehead::Int, snakehead::Int)>>>();
-    go->value = snakehead::shaded(go_closure_4{go});
+    go->value = snakehead::stored<snakehead::fn<snakehead::Int(snakehead::Int,
+                                                               snakehead::Int)>>(go, go_closure_4{go});
     // L78: return go(n)
     snakehead::Int result_1 = go->value(n, snakehead::Int(1));
     SNK_CHECK(78);
@@ -540,7 +541,7 @@ void snk_h_top()
     SNK_FRAME(void);
     SNK_ENTER();
     ::snk::features_params_calls::COUNTER = 0;
-    ::snk::features_params_calls::LABEL = snakehead::shaded("start");
+    ::snk::features_params_calls::LABEL = snakehead::stored_global<snakehead::str>("start");
     ::snk::features_params_calls::main();
     SNK_CHECK(143);
 }

@@ -253,7 +253,7 @@ snakehead::dict<snakehead::Int, snakehead::Int> keyed(snakehead::Int a, snakehea
     SNK_ENTER();
     snakehead::dict<snakehead::Int, snakehead::Int> d;
     d.set(a * b, 1);
-    d[a * b] += 1;
+    d.update(a * b, snakehead::aug_add{}, 1);
     return d;
 }
 
@@ -688,21 +688,25 @@ snakehead::list<snakehead::Int> rotations(snakehead::Int n)
         const std::int64_t _end_1 = snakehead::range_block_end(_, _b_1, 1);
         for (; _ < _end_1; _++) {
             // L250: a, b, c = b, c, a
-            auto values_1 = std::tuple<snakehead::Int, snakehead::Int, snakehead::Int>{b, c, a};
+            std::tuple<snakehead::Int, snakehead::Int, snakehead::Int> values_1 = std::tuple<snakehead::Int, snakehead::Int, snakehead::Int>{b,
+                                                                                                                                             c,
+                                                                                                                                             a};
             a = std::get<0>(values_1);
             b = std::get<1>(values_1);
             c = std::get<2>(values_1);
             // L251: a, b = b, a
-            auto values_2 = std::pair<snakehead::Int, snakehead::Int>{b, a};
+            std::pair<snakehead::Int, snakehead::Int> values_2 = std::pair<snakehead::Int, snakehead::Int>{b,
+                                                                                                           a};
             a = values_2.first;
             b = values_2.second;
             // L252: c, a = a * 2 - a, 5
-            auto values_3 = std::pair<snakehead::Int, snakehead::Int>{snakehead::own::sub<1>(a * 2, a),
-                                                                      5};
+            std::pair<snakehead::Int, snakehead::Int> values_3 = std::pair<snakehead::Int, snakehead::Int>{snakehead::own::sub<1>(a * 2, a),
+                                                                                                           5};
             c = values_3.first;
             a = values_3.second;
             // L253: a, c = c + BIG, a
-            auto values_4 = std::pair<snakehead::Int, snakehead::Int>{c + ::snk::int_eager::BIG, a};
+            std::pair<snakehead::Int, snakehead::Int> values_4 = std::pair<snakehead::Int, snakehead::Int>{c + ::snk::int_eager::BIG,
+                                                                                                           a};
             a = values_4.first;
             c = values_4.second;
         }
@@ -771,7 +775,8 @@ snakehead::list<snakehead::Int> held_elsewhere(snakehead::Int n)
         for (; _ < _end_1; _++) {
             keep.append(a);
             // L278: a, b = b, a + b
-            auto values_1 = std::pair<snakehead::Int, snakehead::Int>{b, a + b};
+            std::pair<snakehead::Int, snakehead::Int> values_1 = std::pair<snakehead::Int, snakehead::Int>{b,
+                                                                                                           a + b};
             a = values_1.first;
             b = values_1.second;
         }
@@ -927,10 +932,10 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "int_eager.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::snk::int_eager::BIG = snakehead::shaded(([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type,
-                                                                                                                 3,
-                                                                                                                 3,
-                                                                                                                 {0u, 0u, 1048576u}}; return snakehead::bigint::constant_int(k); }()));
+    ::snk::int_eager::BIG = snakehead::stored_global<snakehead::Int>(([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type,
+                                                                                                                                        3,
+                                                                                                                                        3,
+                                                                                                                                        {0u, 0u, 1048576u}}; return snakehead::bigint::constant_int(k); }()));
     ::snk::int_eager::main();
     SNK_CHECK(314);
 }

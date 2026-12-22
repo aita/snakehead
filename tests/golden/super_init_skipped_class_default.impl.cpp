@@ -35,8 +35,10 @@ Pair::Pair()
 void Pair::init_(snakehead::Int x, snakehead::str y)
 {
     this->fields_order_.mark_each({0, 1});
-    snakehead::set_field(this, &Pair::x, &Pair::fields_set_, 0) = snakehead::shaded(x);
-    snakehead::set_field(this, &Pair::y, &Pair::fields_set_, 1) = snakehead::shaded(y);
+    snakehead::set_field(this, &Pair::x, &Pair::fields_set_,
+                         0) = snakehead::stored<snakehead::Int>(this, x);
+    snakehead::set_field(this, &Pair::y, &Pair::fields_set_,
+                         1) = snakehead::stored<snakehead::str>(this, y);
 }
 
 // (the __repr__ @dataclass generates)
@@ -111,9 +113,12 @@ Point::Point()
 void Point::init_(snakehead::Int x, snakehead::Int y, snakehead::Int tags)
 {
     this->fields_order_.mark_each({0, 2, 3});
-    snakehead::set_field(this, &Point::x, &Point::fields_set_, 0) = snakehead::shaded(x);
-    snakehead::set_field(this, &Point::y, &Point::fields_set_, 2) = snakehead::shaded(y);
-    snakehead::set_field(this, &Point::tags, &Point::fields_set_, 3) = snakehead::shaded(tags);
+    snakehead::set_field(this, &Point::x, &Point::fields_set_,
+                         0) = snakehead::stored<snakehead::Int>(this, x);
+    snakehead::set_field(this, &Point::y, &Point::fields_set_,
+                         2) = snakehead::stored<snakehead::Int>(this, y);
+    snakehead::set_field(this, &Point::tags, &Point::fields_set_,
+                         3) = snakehead::stored<snakehead::Int>(this, tags);
     post_init_();
 }
 
@@ -305,7 +310,7 @@ void main()
     // L84: c.y += "e"
     SNK_REQUIRE(snakehead::field_readable_ok(c, &Pair::fields_set_, 1, 1, "y"), 84);
     snakehead::touch_field(c, &Pair::y, &Pair::fields_set_, 1, 1, "y", &Pair::fields_order_,
-                           1) += "e";
+                           1) = snakehead::stored<snakehead::str>(c, snakehead::touch_field(c, &Pair::y, &Pair::fields_set_, 1, 1, "y", &Pair::fields_order_, 1) + "e");
     // L85: print(c.y, names(c), what(c), c == d)
     SNK_REQUIRE(snakehead::field_readable_ok(c, &Pair::fields_set_, 1, 1, "y"), 85);
     snakehead::str snk_u_3 = snakehead::get_field_d(c, &Pair::y, &Pair::fields_set_, 1, 1, "y");

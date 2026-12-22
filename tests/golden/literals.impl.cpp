@@ -23,8 +23,8 @@ namespace snk::literals {
 // (the __init__ @dataclass generates)
 void Job::init_(snakehead::str name, snakehead::str mode)
 {
-    this->name = snakehead::shaded(name);
-    this->mode = snakehead::shaded(mode);
+    this->name = snakehead::stored<snakehead::str>(this, name);
+    this->mode = snakehead::stored<snakehead::str>(this, mode);
 }
 
 // (the __repr__ @dataclass generates)
@@ -204,7 +204,7 @@ void main()
     snakehead::print(first_word_1, first_word_2);
     Job* j = snakehead::init(snakehead::make<Job>(), "build", "slow");
     snakehead::print(j->str_());
-    j->mode = snakehead::shaded("fast");
+    j->mode = snakehead::stored<snakehead::str>(j, "fast");
     // L89: print(j.mode, speed(j.mode))
     snakehead::str snk_u = j->mode;
     snakehead::Int speed_4 = ::snk::literals::speed(j->mode);

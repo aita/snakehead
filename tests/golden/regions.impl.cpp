@@ -37,8 +37,8 @@ void Payload::init_(snakehead::Int seed)
         snk_h_comp_19_22.append(snakehead::own::add<1>(seed * snakehead::Int(snk_h_v_k_19_22),
                                                        snakehead::Int(1)));
     }
-    values = snakehead::shaded(snk_h_comp_19_22);
-    name = snakehead::shaded(snakehead::format("payload", seed));
+    values = snakehead::stored<snakehead::list<snakehead::Int>>(this, snk_h_comp_19_22);
+    name = snakehead::stored<snakehead::str>(this, snakehead::format("payload", seed));
 }
 
 // L22: def total(self) -> int:
@@ -141,7 +141,7 @@ void Saved::init_()
     static constexpr snakehead::Function fn_{"__init__", "regions.py", 92};
     SNK_FRAME(void);
     SNK_ENTER();
-    payloads = snakehead::shaded(snakehead::list<Payload*>());
+    payloads = snakehead::stored<snakehead::list<Payload*>>(this, snakehead::list<Payload*>());
 }
 
 void Saved::trace_fields(snakehead::Tracer& t) const

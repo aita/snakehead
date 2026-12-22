@@ -29,6 +29,14 @@ SNAKEHEAD_EXPORT namespace snakehead {
 class Any {
 public:
     Any() = default;   // None
+    // Assigned only as a variable, never as a temporary: a container gives an element as a
+    // value, and xs[i] = v on it would store nothing (set() stores; SPEC.md 5.3 T7).
+    Any(const Any&) = default;
+    Any(Any&&) = default;
+    Any& operator=(const Any&) & = default;
+    Any& operator=(Any&&) & = default;
+    Any& operator=(const Any&) && = delete;
+    Any& operator=(Any&&) && = delete;
 
     inline bool is_none() const { return type_ == nullptr; }
     inline const Descriptor* type() const { return type_; }
@@ -259,9 +267,9 @@ inline void unicode_error_of_args(UnicodeError* e, const tuple_of<Any>& args)
     if (decode || !any_is_str(encoding) || !any_is_str(object) || start.kind() != Kind::Int || end.kind() != Kind::Int
         || !any_is_str(reason))
         return;
-    e->encoding_ = shaded(static_cast<Object*>(unbox_str(encoding).object()));
-    e->object_ = shaded(static_cast<Object*>(unbox_str(object).object()));
-    e->reason_ = shaded(static_cast<Object*>(unbox_str(reason).object()));
+    e->encoding_ = stored(e, static_cast<Object*>(unbox_str(encoding).object()));
+    e->object_ = stored(e, static_cast<Object*>(unbox_str(object).object()));
+    e->reason_ = stored(e, static_cast<Object*>(unbox_str(reason).object()));
     e->start_ = unbox_int(start).value();
     e->end_ = unbox_int(end).value();
     e->filled_ = true;
@@ -277,7 +285,7 @@ E* exception_with(const A&... a)
     if constexpr (sizeof...(A) > 0) {
         tuple_of<Any> args;
         (args.append(box(a)), ...);
-        e->args_ = shaded(static_cast<Object*>(args.object()));
+        e->args_ = stored(e, static_cast<Object*>(args.object()));
         if constexpr (std::is_base_of_v<UnicodeError, E> && sizeof...(A) == 5)
             detail::unicode_error_of_args(e, args);
     }
@@ -299,7 +307,7 @@ void set_exception_args(BaseException* e, const A&... a)
     if constexpr (sizeof...(A) > 0) {
         tuple_of<Any> args;
         (args.append(box(a)), ...);
-        e->args_ = shaded(static_cast<Object*>(args.object()));
+        e->args_ = stored(e, static_cast<Object*>(args.object()));
     } else {
         e->args_ = nullptr;
     }
@@ -320,7 +328,7 @@ inline tuple_of<Any> exception_args(BaseException* e)
 {
     if (e->args_ == nullptr) {
         tuple_of<Any> args;
-        e->args_ = shaded(static_cast<Object*>(args.object()));
+        e->args_ = stored(e, static_cast<Object*>(args.object()));
     }
     return tuple_of<Any>(list<Any>::of_object(static_cast<ListObject<Any>*>(e->args_)));
 }
@@ -420,7 +428,7 @@ inline void exception_add_note(BaseException* e, const str& note)
 template <class E>
 E* with_traceback(E* e, Traceback* tb)
 {
-    e->traceback = shaded(tb);
+    e->traceback = stored(e, tb);
     return e;
 }
 
@@ -429,7 +437,7 @@ E* with_traceback(E* e, Traceback* tb)
 template <class E>
 E* with_cause(E* e, BaseException* cause)
 {
-    e->cause = shaded(cause);
+    e->cause = stored(e, cause);
     e->suppress_context = true;
     return e;
 }

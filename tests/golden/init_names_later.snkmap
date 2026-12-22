@@ -19,16 +19,16 @@ f 61 66 27 __init__
 c 84 119 21 numbers
 164 7 def __init__(self, n: int, step: int = 10) -> None:
 169 8 self.items = numbers(n, step)
-171 9 self.tag = Tag("bag")
-f 165 174 7 __init__
-177 11 def take(self) -> int:
-183 12 return next(self.items)
-f 178 186 11 take
-189 31 def main() -> None:
-195 32 b = Bag(3)
-198 33 print(b.take(), b.take(), b.tag.name)
-203 34 c = Bag(2, step=7)
-206 35 print(c.take(), c.take())
-211 36 s = Shelf()
-214 37 print(s.bag.take(), s.count)
-f 190 217 31 main
+172 9 self.tag = Tag("bag")
+f 165 175 7 __init__
+178 11 def take(self) -> int:
+184 12 return next(self.items)
+f 179 187 11 take
+190 31 def main() -> None:
+196 32 b = Bag(3)
+199 33 print(b.take(), b.take(), b.tag.name)
+204 34 c = Bag(2, step=7)
+207 35 print(c.take(), c.take())
+212 36 s = Shelf()
+215 37 print(s.bag.take(), s.count)
+f 191 218 31 main
