@@ -54,9 +54,11 @@ let check_no_module_hosts (project : Semantic.Project.t) (p : Hir.program) =
 (* The module form imports the runtime as the module `snakehead`, whose entities are attached to
    it: a host header that includes the runtime's C++ headers (snakehead/snakehead.hpp and the
    like, for host classes deriving snakehead::Object) would declare them again in the global
-   module, which clang refuses ("different definitions in different modules"). Such a host needs
-   the header form, or its API as a C++ module that imports snakehead. A header that includes
-   only snakehead/host.h (the C interface) builds in both forms. *)
+   module, which clang refuses ("different definitions in different modules"). Such a program
+   is built in the header form, with a note (build); `snakehead cpp --modules` reports it. A
+   header that includes only snakehead/host.h (the C interface) builds in both forms. *)
+exception Runtime_header_host of string
+
 let runtime_include_of file =
   match open_in_bin file with
   | exception Sys_error _ -> None
@@ -77,10 +79,8 @@ let check_header_hosts_in_modules (p : Hir.program) =
           | Hir.HostHeader h ->
             (match runtime_include_of h with
              | Some inc ->
-               failwith (Printf.sprintf "the host header %s that %s imports includes the runtime's %s: the module form \
-                                         (--modules, build(modules=True)) imports the runtime as the module snakehead, so \
-                                         such a host needs the header form, or its API as a C++ module (__cpp_module__)"
-                           (Filename.basename h) m.file inc)
+               raise (Runtime_header_host (Printf.sprintf "the host header %s that %s imports includes the runtime's %s"
+                                             (Filename.basename h) m.file inc))
              | None -> ())
           | Hir.HostModule _ -> ())
         m.host_imports) p.modules
@@ -802,7 +802,15 @@ let copy_ffi_libraries dir =
    away), a define like the project's, so it keys their objects; it builds in its own directory
    (<toolchain>-<profile>-shipping); the generated C++, the analyses and the runtime are those of
    every other kind. *)
-let build (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(explain = false) ?(modules = false) ?(shipping = false) ?jobs ~build_dir file =
+let rec build (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(explain = false) ?(modules = false) ?(shipping = false) ?jobs ~build_dir file =
+  try build_form t ~project ?runtime ~explain ~modules ~shipping ?jobs ~build_dir file
+  with Runtime_header_host why when modules ->
+    (* the module form imports the runtime as the module snakehead, whose entities such a header
+       would declare again outside it: the program is built in the header form, as --cc gcc's is *)
+    prerr_endline ("note: " ^ why ^ ": the module form imports the runtime as a module, so the program is built in the header form");
+    build t ~project ?runtime ~explain ~modules:false ~shipping ?jobs ~build_dir file
+
+and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(explain = false) ?(modules = false) ?(shipping = false) ?jobs ~build_dir file =
   if !Syntax.Timing.enabled then Syntax.Timing.reset ();
   reset_file_digests ();
   if shipping && project.main = None && project.runner = None then

@@ -127,6 +127,7 @@ bool to_i64(word w, std::int64_t& out);
 bool to_u64(word w, std::uint64_t& out);
 std::uint64_t low_bits(word w);
 int sign(word w);
+std::int64_t bit_length(word w);
 word add(word a, word b);
 word sub(word a, word b);
 word mul(word a, word b);
@@ -1152,6 +1153,19 @@ inline int cmp3_big_(Int a, std::uint64_t b) { return bigint::compare(a.word(), 
 inline int cmp3_big_(Int a, double d) { return bigint::compare_double(a.word(), d); }
 }  // namespace detail
 #endif
+// int.bit_length(): the bits of abs(x), 0 for 0 (a bool's as its int's).
+inline Int int_bit_length(Int x)
+{
+#if SNAKEHEAD_BIGINT
+    if (!x.is_small()) [[unlikely]]
+        return Int(bigint::bit_length(x.word()));
+#endif
+    const std::int64_t v = x.value();
+    // the magnitude as unsigned: the most negative int's is 2**63
+    const std::uint64_t m = v < 0 ? std::uint64_t{0} - static_cast<std::uint64_t>(v) : static_cast<std::uint64_t>(v);
+    return Int(static_cast<std::int64_t>(std::bit_width(m)));
+}
+
 template <class A, class B>
 SNAKEHEAD_INLINE int cmp3_(A a0, B b0)
 {

@@ -35,7 +35,8 @@ print comes in the same order each run).
 By default every program is built in the header form (a header and a source per module); with
 --modules it is built with C++20 modules (`snakehead build --modules`). The programs against a host given as
 a C++ module (MODULE_HOSTS) must then fail to build with the error that says so, and in the module
-form so must those against a header that includes the runtime's C++ headers (RUNTIME_HEADER_HOSTS). GCC
+form those against a header that includes the runtime's C++ headers (RUNTIME_HEADER_HOSTS) are
+built in the header form, with a note, and run as the others. GCC
 (`--cc gcc`, not among the defaults) builds only the header form, so it is tested as with
 --no-modules.
 
@@ -254,9 +255,10 @@ PROGRAMS += [(f"cycle_faults_{w}", "tests/cycles/faults/faults.py", "tests/cycle
 MODULE_HOSTS = {"reentry", "entries", "churn", "forest", "tasks", "ledger", "attrs", "points", "optionals", "boundary"}
 MODULE_HOST_ERROR = "needs its host API as a header (__cpp_header__)"
 # the programs against a host header that includes the runtime's C++ headers (its classes derive
-# snakehead::Object): the module form imports the runtime as a module, so they need the header form
+# snakehead::Object): the module form imports the runtime as a module, so the build falls back to
+# the header form, with a note, and runs them as any other
 RUNTIME_HEADER_HOSTS = {"meter", "host_values"}
-RUNTIME_HEADER_HOST_ERROR = "such a host needs the header form"
+RUNTIME_HEADER_HOST_NOTE = "so the program is built in the header form"
 
 # more directories CPython needs on PYTHONPATH for a program (snakehead.build's paths= for Snakehead)
 SEARCH_PATHS = {"shelf": ["tests/modules/shared"]}
@@ -580,12 +582,9 @@ def main() -> int:
                 if not rejected:
                     sys.stderr.write(b.stdout + b.stderr)
                 continue
-            if not headers and program in RUNTIME_HEADER_HOSTS:
-                rejected = b.returncode != 0 and RUNTIME_HEADER_HOST_ERROR in b.stderr
-                ok = ok and rejected
-                rows.append(f"| {program} | {label} | {'runtime header host, rejected' if rejected else 'NOT REJECTED'} | | | |")
-                if not rejected:
-                    sys.stderr.write(b.stdout + b.stderr)
+            if not headers and program in RUNTIME_HEADER_HOSTS and b.returncode == 0 and RUNTIME_HEADER_HOST_NOTE not in b.stderr:
+                ok = False
+                rows.append(f"| {program} | {label} | BUILT WITHOUT THE HEADER-FORM NOTE | | |")
                 continue
             if b.returncode != 0:
                 ok = False

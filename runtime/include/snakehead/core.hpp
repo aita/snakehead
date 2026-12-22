@@ -10,6 +10,7 @@
 #pragma once
 
 #ifndef SNAKEHEAD_IN_MODULE   // as the module snakehead, these are in its global module fragment
+#include <bit>
 #include <cmath>
 #include <compare>
 #include <csetjmp>

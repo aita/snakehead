@@ -13,7 +13,7 @@ built" and section 7. The last steps were:
 - `// % << >>` on machine integers where I2 proves the range, raw locals' `//= %= <<= >>=`,
   `ord()`'s range and rule 3's `%=`, `//=`, `>>=` (`tests/cases/int_machine_ops.py`).
 - `range()` past 64 bits: a raw counter only where its values stay 64-bit, a large step
-  counted by steps (`detail::range_steps`), a constant-expression step
+  counted by steps (since replaced by `RangeLoop`, below), a constant-expression step
   (`tests/cases/int_big.py`).
 - The host boundary: a virtual method's `std::int64_t` is `i64` in its stub
   (`tests/hosts/tables`, `Shelf::grow`).
@@ -30,21 +30,31 @@ built" and section 7. The last steps were:
 - `snakehead::RangeLoop` (section 8): a `range()` whose bound may be big, exact past 64 bits
   through one body. A raw counter keeps its fault at the 64-bit edge, by decision, measured
   (integers.md, the `range()` item).
+- WebAssembly and arm64 (integers.md, "Not measured, not verified"): a constant past 64 bits
+  keeps its sign on 32-bit targets, a Python `HUGE` is escaped (`tests/cases/int_bits.py`).
+- `int.bit_length()` (native and VM), which `math.isqrt` now uses (3.9 s to 46 ms at 256k bits).
+- Parallel assignments give back old values (`a, b = b, a + b`: 1.66 s to 0.58 s for 200000
+  rounds, section 7; `tests/cases/int_eager.py`).
 - A `u64` dict key at or above 2**63 hashes as the int it is, not as the negative `int64` its
   bits read as (`tests/runtime/int_release.cpp`).
 
 ## Left, smallest first
 
-1. **Not measured**: WebAssembly, MSVC, arm64, numbers past a few thousand digits, a
-   `range()` with a big bound, clang 19 and later on the vtable; CI was not run.
+1. **Not measured**: MSVC (no Windows here), clang 19 and later on the vtable (clang 18 only
+   here), several heaps; the repository has no CI workflow. arm64, 32-bit WebAssembly and
+   numbers of tens of thousands of digits were measured (integers.md, "Not measured, not
+   verified"): three faults found there are fixed.
+2. **Division of large numbers** is 4.5 times CPython's time at 256k bits by 128k (CPython's
+   own algorithm, but its digits through a `std::vector`); `math.gcd` 1.6 times.
 
 Found while merging the VM work, outside big integers, each with a test that holds it:
 
 - **A `@property` getter's result was not inferred** (a getter is read, never called): fixed, a
   read of one without hints is inferred as a call of it with no arguments.
-- **A host header that includes the runtime builds in the header form only**: the module form
-  refuses it (`docs/hosts.md`; `tests/corpus_test.py`, RUNTIME_HEADER_HOSTS). Making
-  `tests/vm/hosts/gauge` build there too means writing it as a C++ module.
+- **A host header that includes the runtime builds in the header form only**: `snakehead build
+  --modules` now builds such a program in the header form, with a note, and `snakehead cpp
+  --modules` says why it cannot (`docs/hosts.md`; `tests/corpus_test.py`, RUNTIME_HEADER_HOSTS).
+  A module form of it would mean writing the host as a C++ module.
 
 ## Building and checking here
 

@@ -24,7 +24,11 @@ divided: may raise ZeroDivisionError; may allocate: line 205 makes an int that h
 divided_by_zero: noraise; may allocate: line 213 makes an int that has no range (`BIG` is a module variable), which may be a big int, which allocates
 large: noraise; may allocate: line 220 makes an int that has no range (leaves 128 bits), which may be a big int, which allocates
 gen: noraise; may allocate: line 228 is a generator, whose call allocates its frame
-main: may raise KeyError, ZeroDivisionError; may allocate: line 236 calls accumulate, which may make an int outside the small range ([12157665459056928801, 12157665459056928801]), a big int, which allocates (line 15)
+fib_pairs: noraise; may allocate: line 240 makes an int that has no range (`a` has no range), which may be a big int, which allocates
+rotations: noraise; may allocate: line 246 makes an int that has no range (`BIG` is a module variable), which may be a big int, which allocates
+raising: noraise; may allocate: line 259 makes an int that has no range (`BIG` is a module variable), which may be a big int, which allocates
+held_elsewhere: noraise; may allocate: line 273 allocates a list
+main: may raise KeyError, ZeroDivisionError; may allocate: line 283 calls accumulate, which may make an int outside the small range ([12157665459056928801, 12157665459056928801]), a big int, which allocates (line 15)
 $init: may raise KeyError, ZeroDivisionError; may allocate: line 10 may make an int outside the small range ([2**80, 2**80]), a big int, which allocates
 $start: may raise KeyError, ZeroDivisionError; may allocate: line 10 calls $init, which may make an int outside the small range ([2**80, 2**80]), a big int, which allocates (line 10)
 f (line 102): noraise; may allocate: line 103 makes an int that has no range (`x` is a local of the enclosing function), which may be a big int, which allocates

@@ -69,11 +69,11 @@ snakehead::Int _bit_length(snakehead::Int n);
 
 export namespace snk::math {
 
-// L682: def isqrt(n: int, /) -> int:
+// L678: def isqrt(n: int, /) -> int:
 // Return the integer part of the square root of the input.
 snakehead::Int isqrt(snakehead::Int n);
 
-// L699: def comb(n: int, k: int, /) -> int:
+// L695: def comb(n: int, k: int, /) -> int:
 // Number of ways to choose k items from n items without repetition and without order.
 //
 // Evaluates to n! / (k! * (n - k)!) when k <= n and evaluates

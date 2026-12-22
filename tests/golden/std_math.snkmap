@@ -199,73 +199,69 @@ file math.impl.cpp ../../stdlib/math.py
 1123 669 r = (-q if q < 0 else q) * abs(a)
 1125 670 return r
 1134 673 def _bit_length(n: int) -> int:
-1136 675 bits = 0
-1137 676 while n != 0:
-1138 677 n >>= 1
-1139 678 bits += 1
-1141 679 return bits
-1150 682 def isqrt(n: int, /) -> int:
-1153 684 if n < 0:
-1155 685 raise ValueError("isqrt() argument must be nonnegative")
-1158 686 if n == 0:
-1159 687 return 0
-1161 688 c = (_bit_length(n) - 1) // 2
-1163 689 a = 1
-1164 690 d = 0
-1170 691 for s in reversed(range(_bit_length(c))):
-1176 692 prev = d
-1179 693 d = c >> s
-1183 694 a = (a << d - prev - 1) + (n >> 2 * c - prev - d + 1) // a
-1194 696 return a - 1 if a > n // a else a
-1211 699 def comb(n: int, k: int, /) -> int:
-1214 712 if n < 0:
-1216 713 raise ValueError("n must be a non-negative integer")
-1219 714 if k < 0:
-1221 715 raise ValueError("k must be a non-negative integer")
-1224 716 if k > n:
-1225 717 return 0
-1227 718 k = min(k, n - k)
-1228 723 factors = [n - k + j for j in range(1, k + 1)]
-1241 724 composite = [False] * (k + 1)
-1242 725 first = n - k + 1
-1262 726 for p in range(2, k + 1):
-1269 727 if composite[p]:
-1270 728 continue
-1272 729 m = 2 * p
-1273 730 while m <= k:
-1274 731 composite[m] = True
-1275 732 m += p
-1277 733 e = 0
-1278 734 q = k
-1279 735 while q > 0:
-1280 736 q //= p
-1283 737 e += q
-1286 738 j = (p - first % p) % p   # the first factor p divides; then every p-th
-1292 739 while e > 0:
-1296 740 while e > 0 and factors[j] % p == 0:
-1305 741 factors[j] //= p
-1308 742 e -= 1
-1310 743 j += p
-1313 744 r = 1
-1314 745 for f in factors:
-1315 746 r *= f
-1317 747 return r
-1331 750 def perm(n: int, k: int | None = None, /) -> int:
-1334 762 if k is None:
-1336 763 return factorial(n)
-1340 764 if n < 0:
-1342 765 raise ValueError("n must be a non-negative integer")
-1345 766 if k < 0:
-1347 767 raise ValueError("k must be a non-negative integer")
-1350 768 if k > n:
-1351 769 return 0
-1353 771 r = 1
-1356 772 for i in range(k):
-1363 773 r *= n - i
-1365 774 return r
-1369 46 inf: Final = float("inf")
-1378 47 nan: Final = float("nan")
-1385 46 inf: Final = float("inf")
+1136 675 return n.bit_length()
+1145 678 def isqrt(n: int, /) -> int:
+1148 680 if n < 0:
+1150 681 raise ValueError("isqrt() argument must be nonnegative")
+1153 682 if n == 0:
+1154 683 return 0
+1156 684 c = (_bit_length(n) - 1) // 2
+1158 685 a = 1
+1159 686 d = 0
+1165 687 for s in reversed(range(_bit_length(c))):
+1171 688 prev = d
+1174 689 d = c >> s
+1178 690 a = (a << d - prev - 1) + (n >> 2 * c - prev - d + 1) // a
+1189 692 return a - 1 if a > n // a else a
+1206 695 def comb(n: int, k: int, /) -> int:
+1209 708 if n < 0:
+1211 709 raise ValueError("n must be a non-negative integer")
+1214 710 if k < 0:
+1216 711 raise ValueError("k must be a non-negative integer")
+1219 712 if k > n:
+1220 713 return 0
+1222 714 k = min(k, n - k)
+1223 719 factors = [n - k + j for j in range(1, k + 1)]
+1236 720 composite = [False] * (k + 1)
+1237 721 first = n - k + 1
+1257 722 for p in range(2, k + 1):
+1264 723 if composite[p]:
+1265 724 continue
+1267 725 m = 2 * p
+1268 726 while m <= k:
+1269 727 composite[m] = True
+1270 728 m += p
+1272 729 e = 0
+1273 730 q = k
+1274 731 while q > 0:
+1275 732 q //= p
+1278 733 e += q
+1281 734 j = (p - first % p) % p   # the first factor p divides; then every p-th
+1287 735 while e > 0:
+1291 736 while e > 0 and factors[j] % p == 0:
+1300 737 factors[j] //= p
+1303 738 e -= 1
+1305 739 j += p
+1308 740 r = 1
+1309 741 for f in factors:
+1310 742 r *= f
+1312 743 return r
+1326 746 def perm(n: int, k: int | None = None, /) -> int:
+1329 758 if k is None:
+1331 759 return factorial(n)
+1335 760 if n < 0:
+1337 761 raise ValueError("n must be a non-negative integer")
+1340 762 if k < 0:
+1342 763 raise ValueError("k must be a non-negative integer")
+1345 764 if k > n:
+1346 765 return 0
+1348 767 r = 1
+1351 768 for i in range(k):
+1358 769 r *= n - i
+1360 770 return r
+1364 46 inf: Final = float("inf")
+1373 47 nan: Final = float("nan")
+1380 46 inf: Final = float("inf")
 file std_math.cppm std_math.py
 0 109 main()
 file std_math.impl.cpp std_math.py

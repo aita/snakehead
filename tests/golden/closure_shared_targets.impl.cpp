@@ -299,10 +299,10 @@ snakehead::fn<snakehead::Int()> unpacked()
     b->value = snakehead::stored<snakehead::Int>(b, b_value);
     snakehead::fn<snakehead::Int()> get = lambda_closure_7{b, a};
     // L55: a, b = 10, 20
-    std::pair<snakehead::Int, snakehead::Int> values_1 = std::pair<snakehead::Int, snakehead::Int>{10,
-                                                                                                   20};
-    a_value = values_1.first;
-    b_value = values_1.second;
+    const snakehead::Int item_1 = snakehead::Int(10);
+    const snakehead::Int item_2 = snakehead::Int(20);
+    snakehead::replace(a_value, item_1);
+    snakehead::replace(b_value, item_2);
     a->value = snakehead::stored<snakehead::Int>(a, a_value);
     b->value = snakehead::stored<snakehead::Int>(b, b_value);
     return get;

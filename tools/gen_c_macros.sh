@@ -12,6 +12,12 @@
 #     Visual Studio 2022 Community and the Windows Kits on C:, seen from WSL). Without them the
 #     Windows names would be missing: the script says so and stops, unless WITHOUT_WINDOWS=1.
 #
+#   - against Emscripten's libc (musl's headers, WebAssembly), when EMXX names its em++ (or em++
+#     is on the PATH): its <math.h> defines HUGE, which glibc's does not; without it the script
+#     says so and stops, unless WITHOUT_EMSCRIPTEN=1;
+#   - KEEP=1 adds the names the file already has, for a run where one of these is not available
+#     (WITHOUT_WINDOWS=1 KEEP=1 keeps the Windows names of the last full run).
+#
 # Not covered: the macOS SDK's headers (not available where this is run): a name only they define
 # (TARGET_OS_*, ...) is not escaped there.
 #
@@ -66,11 +72,24 @@ elif [ -z "$WITHOUT_WINDOWS" ]; then
   exit 1
 fi
 
-LC_ALL=C sort -u $tmp/linux $tmp/windows > $tmp/names
+: > $tmp/emscripten
+EMXX=${EMXX:-$(command -v em++ || true)}
+if [ -n "$EMXX" ]; then
+  unit "$STD $POSIX" $tmp/em.cpp
+  "$EMXX" -x c++ -std=c++20 -dM -E -w -I runtime/include $tmp/em.cpp | names > $tmp/emscripten
+elif [ -z "$WITHOUT_EMSCRIPTEN" ]; then
+  echo "gen_c_macros.sh: em++ is not found (EMXX): the Emscripten names would be missing; WITHOUT_EMSCRIPTEN=1 goes on without them" >&2
+  exit 1
+fi
+
+: > $tmp/kept
+if [ -n "$KEEP" ]; then sed -n 's/^  "\(.*\)";$/\1/p' compiler/lib/semantic/c_macros.ml > $tmp/kept; fi
+
+LC_ALL=C sort -u $tmp/linux $tmp/windows $tmp/emscripten $tmp/kept > $tmp/names
 {
   echo "(* SPDX-License-Identifier: MIT *)"
   echo "(* The preprocessor macros the generated C++ meets, one name each: written by"
-  echo "   tools/gen_c_macros.sh (Linux and the MSVC CRT with the Windows SDK; not macOS); do not edit."
+  echo "   tools/gen_c_macros.sh (Linux, the MSVC CRT with the Windows SDK and Emscripten; not macOS); do not edit."
   echo "   Names.cpp escapes a Python name found here. *)"
   echo
   echo "let names = ["

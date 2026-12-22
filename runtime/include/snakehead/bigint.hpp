@@ -62,12 +62,15 @@ inline word word_of(const Big* b) { return static_cast<word>(reinterpret_cast<st
 // Big's layout (the header's type, then capacity, size and digits), aligned as a heap cell, so
 // that reading it is loading a word. It is outside every heap: the collector's mark ignores
 // it (no root, never freed), and no operation writes into a Big it did not make.
+// Its fields fall where a Big's do on every target: after the type, capacity and size are packed
+// as the derived Big's are (a 32-bit target puts them in the 8-byte header's padding, at 4 and
+// 8), and the digits start at sizeof(Big), 16 (constant_int checks both).
 template <std::size_t N>
 struct alignas(16) Constant {
-    alignas(8) const snakehead::gc::Type* type;
-    alignas(8) std::uint32_t capacity;
+    const snakehead::gc::Type* type;
+    std::uint32_t capacity;
     std::int32_t size;
-    digit digits[N];
+    alignas(16) digit digits[N];
 };
 
 #if SNAKEHEAD_BIGINT
@@ -75,6 +78,8 @@ template <std::size_t N>
 inline snakehead::Int constant_int(const Constant<N>& k)
 {
     static_assert(sizeof(Big) == 16 && alignof(Big) <= 16, "a Constant has a Big's layout");
+    static_assert(offsetof(Constant<N>, digits) == sizeof(Big), "a Constant's digits are where a Big's are");
+    static_assert(offsetof(Constant<N>, size) == sizeof(void*) + 4, "a Constant's size is where a Big's is");
     return snakehead::Int::of_word(word_of(reinterpret_cast<const Big*>(&k)));
 }
 #endif
