@@ -76,6 +76,7 @@ note and the sections above disagree about what is built, the sections above are
 | Exceptions (planned) | [docs/design/exceptions.md](docs/design/exceptions.md) |
 | Integers (planned) | [docs/design/integers.md](docs/design/integers.md) |
 | Build speed (planned) | [docs/design/build-speed.md](docs/design/build-speed.md) |
+| Compiled modules seen from a VM, and loading them (planned) | [docs/design/vm-modules.md](docs/design/vm-modules.md) |
 
 ## Titles inside a section
 
