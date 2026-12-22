@@ -8,6 +8,6 @@ looping: noraise; may allocate: line 51 is a generator, whose call allocates its
 holder: may raise ValueError, BaseException; may allocate: line 59 is a generator, whose call allocates its frame
 caught: may raise BaseException; may allocate: line 68 is a generator, whose call allocates its frame
 fragile: may raise ValueError; may allocate: line 76 is a generator, whose call allocates its frame
-main: may raise ValueError, BaseException, StopIteration; may allocate: line 89 resumes a generator, which may do anything
+main: may raise ValueError, BaseException, StopIteration; may allocate: line 88 resumes a generator, which may do anything
 $init: noraise; may allocate: line 84 creates a generator, which allocates its frame
-$start: may raise ValueError, BaseException, StopIteration; may allocate: line 88 calls $init, which creates a generator, which allocates its frame (line 84)
+$start: may raise ValueError, BaseException, StopIteration; may allocate: line 87 calls $init, which creates a generator, which allocates its frame (line 84)

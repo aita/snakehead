@@ -1,9 +1,9 @@
 """Generators dropped while suspended inside a try/finally or a with (SPEC.md 5.2 A8, G1):
 CPython closes each as its last reference goes, Snakehead when the collector reclaims it or, in a
 stand-alone program, when main returns (8.1 item 1). Nothing is printed after main returns here,
-so the two print the same: main's locals closed the last made first, then what module globals
-still hold in the order they were made; a with's __exit__ sees GeneratorExit; a generator inside
-another closes with it; one that a dropped generator holds is closed after it (here the
+so the two print the same: main's locals closed the last made first, then what a module global
+still holds (only one: CPython's free-threaded build clears a module's globals in no fixed
+order); a with's __exit__ sees GeneratorExit; a generator inside another closes with it; one that a dropped generator holds is closed after it (here the
 first made of main's: made later, CPython would close it before the others); one that never
 started, or finished, runs nothing; a finally that raises is reported and dropped."""
 from collections.abc import Iterator
@@ -82,11 +82,10 @@ def fragile() -> Iterator[int]:
 
 
 first = counted("global first")
-second = scoped("global second")
 
 
 def main() -> None:
-    print(next(first), next(second))
+    print(next(first))
     h = holder("holder")
     print(next(h))
     unstarted = counted("unstarted")
