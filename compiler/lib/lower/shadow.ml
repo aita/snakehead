@@ -367,12 +367,21 @@ let frame ?(context = "") ?(always = []) ~allocates ~enter ~(params : (string * 
         | C.Lined (id, a) -> C.Lined (id, ex a) in
       let store name = C.s (C.ExprS (root (index name) (C.Id name))) in
       (* the locals an expression passes to a call by name, which the callee may write (an
-         out parameter: a generator's next into `out`): stored again after it *)
+         out parameter: a generator's next into `out`): stored again after it. Also a value
+         whose method changes it in place, held in its slot by value: a range() loop's
+         snakehead::RangeLoop, whose next() moves its counter (a big integer past the edge) *)
+      let in_place v =
+        match Hashtbl.find_opt slots v with
+        | Some (_, t) -> String.length t >= 20 && String.sub t 0 20 = "snakehead::RangeLoop"
+        | None -> false in
       let outs (e : C.expr) =
         let acc = ref [] in
         let add v = if slotted v && not (List.mem v !acc) then acc := v :: !acc in
         let rec go (e : C.expr) = match e with
           | C.Call (C.Id f, xs) when is_root_fn f -> List.iter go xs
+          | C.Call (C.Dot (C.Id v, _), xs) when in_place v ->
+            add v;
+            List.iter (fun (a : C.expr) -> (match a with C.Id v | C.Un ("&", C.Id v) -> add v | _ -> ()); go a) xs
           | C.Call (g, xs) ->
             go g;
             List.iter (fun (a : C.expr) -> (match a with C.Id v | C.Un ("&", C.Id v) -> add v | _ -> ()); go a) xs
@@ -441,7 +450,9 @@ let frame ?(context = "") ?(always = []) ~allocates ~enter ~(params : (string * 
         | C.Check (c, s) -> { x with st = C.Check (ex c, one s) } :: restore [ c ]
         | C.Test (C.TRequire (ok, l)) -> { x with st = C.Test (C.TRequire (ex ok, l)) } :: restore [ ok ]
         | C.While (c, a) -> let r = restore [ c ] in { x with st = C.While (ex c, r @ blk a) } :: r
-        | C.For (h, a) -> [ { x with st = C.For (h, blk a) } ]
+        (* what its condition and step write (the variable a RangeLoop's next() gives, the
+           loop itself): stored first in the body, before its safe points *)
+        | C.For (h, a) -> [ { x with st = C.For (h, restore [ h.fcond; h.fstep ] @ blk a) } ]
         | C.ForEach (t, name, r, a) ->
           let a = blk a in
           [ { x with st = C.ForEach (t, name, ex r, if slotted name then store name :: a else a) } ]
