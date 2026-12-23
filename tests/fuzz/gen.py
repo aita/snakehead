@@ -1883,7 +1883,7 @@ class Bag:
         self.items = items
 
     def __len__(self) -> int:
-        return tr(81, len(self.items))
+        return len(self.items)      # (not logged: CPython's list(o) and sorted(o) ask for it as a hint)
 
     def __getitem__(self, i: int) -> int:
         return tr(82, self.items[i])

@@ -2751,6 +2751,17 @@ and store_reg fc loc (v : var) r =
   | None -> if reg_of loc fc v <> r then abc fc "MOV" (reg_of loc fc v) r 0
   | Some _ -> abx fc "SETG" r (global_index loc v)
 
+(* The value that `place op= v` stores back, into r: cur (in register t) is what was read of it. A
+   set's, a list's, a dict's and a bytearray's own in-place operator changes the object read, which
+   is stored back, as CPython's, even where v changes the place. *)
+and aug_value fc loc op (cur : expr) v t r =
+  match cur.ty, base_ty cur.ty, op with
+  | TSet _, _, _ -> set_inplace fc loc op cur v; abc fc "MOV" r t 0
+  | _, TList _, (A.Add | A.Mult) -> list_inplace fc loc op cur v; abc fc "MOV" r t 0
+  | _, TDict (k, _), A.BitOr when dict_key_ok k -> list_inplace fc loc op cur v; abc fc "MOV" r t 0
+  | _, TByteArray, (A.Add | A.Mult) -> bytes_native fc loc (if op = A.Add then "b.iadd" else "b.imul") [ cur; v ] [ 0; 1 ] r
+  | _ -> into fc { e = Arith (op, cur, v); ty = cur.ty; loc } r
+
 and stmt fc (s : stmt) =
   let loc = s.sloc in
   at_line fc loc;
@@ -2758,9 +2769,6 @@ and stmt fc (s : stmt) =
   (match s.s with
    | Assign (v, e) -> assign fc loc v e
    | AugLocal (v, o, e) when (match v.vty with TSet _ -> true | _ -> false) -> set_inplace fc loc o { e = Local v; ty = v.vty; loc } e
-   | AugIndex (c, i, op, v) when (match base_ty c.ty with TList (TSet _) | TDict (_, TSet _) -> true | _ -> false) ->
-     let elt = match base_ty c.ty with TList t | TDict (_, t) -> t | _ -> assert false in
-     set_inplace fc loc op { e = Index (c, i); ty = elt; loc } v
    | AugLocal (v, ((A.Add | A.Mult) as o), e) when base_ty v.vty = TByteArray ->
      (* b += x, b *= n: the bytearray itself changed (an alias sees it) *)
      assign fc loc v (Semantic.Builtin_facts.(call_rt (runtime (CMethod (if o = A.Add then "iadd" else "imul")))) TByteArray loc
@@ -2769,9 +2777,6 @@ and stmt fc (s : stmt) =
      list_inplace fc loc o { e = Local v; ty = v.vty; loc } e
    | AugLocal (v, (A.BitOr as o), e) when (match v.vty with TDict (k, _) -> dict_key_ok k | _ -> false) ->
      list_inplace fc loc o { e = Local v; ty = v.vty; loc } e
-   | AugIndex (c, i, ((A.Add | A.Mult) as op), v) when not (is_adict c.ty) && (match base_ty c.ty with TList (TList _) | TDict (_, TList _) -> true | _ -> false) ->
-     let elt = match base_ty c.ty with TList t | TDict (_, t) -> t | _ -> assert false in
-     list_inplace fc loc op { e = Index (c, i); ty = elt; loc } v
    | AugLocal (v, o, e) -> assign fc loc v { e = Arith (o, { e = Local v; ty = v.vty; loc }, e); ty = v.vty; loc }
    | SetField (o, c, f, v) when host_field_owner c f <> None ->
      (* (the value, then the object: CPython's order) *)
@@ -2808,14 +2813,7 @@ and stmt fc (s : stmt) =
                                 vmaybe = false; vforward = None }; ty = f.fty; loc } in
      (match cur.e with Local tv -> Hashtbl.replace fc.vars tv.vid t | _ -> ());
      let r = temp loc fc in
-     (* (a set's, a list's and a dict's own in-place operator: the object read, changed, stored
-        back, as CPython's, even where v rebinds the field) *)
-     (match f.fty, base_ty f.fty, op with
-      | TSet _, _, _ -> set_inplace fc loc op cur v; abc fc "MOV" r t 0
-      | _, TList _, (A.Add | A.Mult) -> list_inplace fc loc op cur v; abc fc "MOV" r t 0
-      | _, TDict (k, _), A.BitOr when dict_key_ok k -> list_inplace fc loc op cur v; abc fc "MOV" r t 0
-      | _, TByteArray, (A.Add | A.Mult) -> bytes_native fc loc (if op = A.Add then "b.iadd" else "b.imul") [ cur; v ] [ 0; 1 ] r
-      | _ -> into fc { e = Arith (op, cur, v); ty = f.fty; loc } r);
+     aug_value fc loc op cur v t r;
      (match c with
       | Some c -> abc fc (setf_op c) ro (field_index loc c f.fname) r
       | None -> attr_native fc loc "attr.set" [ o'; name; reg_local fc r f.fty loc ] [ 0; 1; 2 ] (temp loc fc))
@@ -2828,9 +2826,10 @@ and stmt fc (s : stmt) =
      let rc = expr fc c and ri = expr fc i in
      let c' = reg_local fc rc c.ty loc and i' = reg_local fc ri i.ty loc in
      let _, vt = adict_kv c.ty in
-     let cur = { e = Index (c', i'); ty = vt; loc } in
+     let t = temp loc fc in
+     into fc { e = Index (c', i'); ty = vt; loc } t;
      let r = temp loc fc in
-     into fc { e = Arith (op, cur, v); ty = vt; loc } r;
+     aug_value fc loc op (reg_local fc t vt loc) v t r;
      let nv = reg_local fc r vt loc in
      into fc (Semantic.Builtin_facts.call (Dyn "setitem") TNone loc [ c'; any_box i'; any_box nv ]) (temp loc fc)
    | AugIndex (c, i, op, v) when base_ty c.ty = TByteArray ->
@@ -2861,7 +2860,7 @@ and stmt fc (s : stmt) =
      let tv = { vname = "$t"; vty = elt; vid = -1000 - t; raw = false; boxed = false; cname_ = ""; vglobal = None; vmaybe = false; vforward = None } in
      Hashtbl.replace fc.vars tv.vid t;
      let r = temp loc fc in
-     into fc { e = Arith (op, { e = Local tv; ty = elt; loc }, v); ty = elt; loc } r;
+     aug_value fc loc op { e = Local tv; ty = elt; loc } v t r;
      abc fc (match base_ty c.ty with TList e -> list_op "LSET" e | _ -> "DSET") rc ri r
    | Unpack (vs, e) ->
      let r = expr fc e in
