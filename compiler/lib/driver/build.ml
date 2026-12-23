@@ -891,6 +891,7 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
   let opts = object_opts @
              [ "libraries " ^ String.concat " " project.libraries;
                "link " ^ Toolchain.link_flags_key t ~libraries:project.libraries ~undefined:[];
+               "dynamic " ^ Semantic.Project.dynamic_key project.dynamic;
                "snakeheadpath " ^ Option.value (Sys.getenv_opt "SNAKEHEADPATH") ~default:"";
                "snakehead " ^ file_digest Sys.executable_name;
                "runtime " ^ Printf.sprintf "%.0f" runtime_time;

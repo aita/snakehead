@@ -105,7 +105,7 @@ type unit_ = {
 let builtin_modules = [ "random"; "sys"; "typing"; "dataclasses"; "collections"; "enum"; "types"; "concurrent"; "snakehead" ]
 
 type state = { root_dir : string; root_py : string  (** the first module's Python name *); dirs : string list;
-               stubs : Project.stubspec list; units : (string, unit_) Hashtbl.t;
+               stubs : Project.stubspec list; dynamic : Project.dynamic; units : (string, unit_) Hashtbl.t;
                mutable order : unit_ list; mutable stack : string list;
                mutable hoisted : A.stmt list  (** imports of built-in modules made inside functions *);
                provisional : (string, unit) Hashtbl.t;
@@ -550,7 +550,8 @@ and load_unit ?(again = false) st (u : unit_) =
          the rewrite imports what it uses *)
       let ast = Syntax.Ctxmgr.module_ ast in
       (* the program's own decorators (Syntax.Decorate) *)
-      let dynamic = Dynamic.is_dynamic_source src || List.mem u.path !Dynamic.forced in
+      let dynamic = Dynamic.is_dynamic_source src || List.mem u.path !Dynamic.forced
+                    || Project.takes_as_dynamic st.dynamic ~name:u.pyname ~path:u.path in
       let ast = Syntax.Decorate.module_ ~dynamic ast in
       (* private names in class bodies: `self.__x` in class C is `self._C__x`, as CPython
          compiles it (Syntax.Mangle) *)
@@ -2302,12 +2303,18 @@ and load_program_once ~again ~project source : program =
   ne_defaults := [];
   Type_args.reset (); Closed_world.reset ();
   let path, root_dir, pyname, package, prog_name, rel = root_of source in
-  let st = { root_dir; root_py = pyname; dirs = search_dirs ~project source; stubs = project.stubs; units = Hashtbl.create 8;
+  let st = { root_dir; root_py = pyname; dirs = search_dirs ~project source; stubs = project.stubs; dynamic = project.dynamic; units = Hashtbl.create 8;
              order = []; stack = []; hoisted = []; provisional = Hashtbl.create 8; incomplete = Hashtbl.create 8; strict = false } in
   let cname = if package = None then top_level (module_name source) else cpp_module_name pyname in
   let root = new_unit ~pyname ~cname ~path ~display:path ~rel ~package (A.{ body = [] }) in
   (* parsing every module and resolving the imports (snakehead build --timings: "parse") *)
   Syntax.Timing.phase "parse" (fun () -> load st root; settle st);
+  (match project.dynamic with
+   | Project.Named ns ->
+     List.iter (fun n -> if not (Hashtbl.mem st.units n) then
+                   failwith (Printf.sprintf "--dynamic (build(dynamic=...)): the program has no module %s (it has %s)" n
+                               (String.concat ", " (List.filter_map (fun (u : unit_) -> if Project.own_module u.path then Some u.pyname else None) st.order)))) ns
+   | Marked | Every -> ());
   (* a class attribute some module assigns: a variable where the class is (Class_consts) *)
   if Class_consts.found_assigned () then load_program ~again:true ~project source else
   let cycles = cycles st.order in

@@ -175,10 +175,11 @@ let update_record ~read ~write (r : I.result) =
 
 (* snakehead annotate: each program's modules written with their hints (or, with --check, listed;
    with --diff, the change printed). The number of files that change, or would. *)
-let run ?project ~check ~diff (files : string list) =
+let run ?project ?dynamic ~check ~diff (files : string list) =
   let changed = ref 0 in
   List.iter (fun file ->
       let project = Semantic.Project.load ?project file in
+      let project = match dynamic with Some d -> { project with dynamic = d } | None -> project in
       ignore (Semantic.Front.load_program ~project file);
       match !I.last with
       | None -> ()

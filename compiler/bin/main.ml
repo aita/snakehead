@@ -63,6 +63,11 @@ options:
                      default one; the same as SNAKEHEAD_CLANG_FLAGS=-DSNAKEHEAD_GC_MINI
   --no-bigint        int is 64 bits that wrap (SPEC.md 3.3), not Python's int of any size; the
                      project file's build(bigint=False) is the same
+  --dynamic[=NAME,...]
+                     check, build, run, vm, cpp, hir, annotate: every module of the program is dynamic
+                     code (SPEC.md 3.2), as if each had the line `# snakehead: dynamic`, the standard
+                     library and installed packages excepted; with names, those modules alone (as
+                     Python imports them). Also build(dynamic=True) or build(dynamic=["NAME", ...])
   --assert-ranges    cpp, build, run: check each range the compiler proved and computes on as a
                      machine integer when the program runs (a fault where one does not hold)
   --no-eager-free    cpp, build, run: leave every big integer to the collector, none given back
@@ -132,6 +137,7 @@ type opts = {
   mutable device : string option;  (** repl --device CMD *)
   mutable typed_repl : bool;  (** repl --typed *)
   mutable bigint : bool option;  (** --no-bigint; the project's build(bigint=...) otherwise *)
+  mutable dynamic : Semantic.Project.dynamic option;  (** --dynamic; the project's build(dynamic=...) otherwise *)
   mutable from_hir : bool;  (** cpp, vm, hir --from-hir *)
   mutable analyse : bool;  (** hir --from-hir --analyse *)
 }
@@ -141,10 +147,20 @@ let jobs_count n =
   | Some k when k > 0 -> k
   | _ -> prerr_endline ("-j takes a number of jobs, not " ^ n); exit 2
 
+(* --dynamic, --dynamic=NAME[,NAME] *)
+let dynamic_option x =
+  let p = "--dynamic=" in
+  if x = "--dynamic" then Some Semantic.Project.Every
+  else if String.starts_with ~prefix:p x then
+    match Semantic.Project.dynamic_named (String.sub x (String.length p) (String.length x - String.length p)) with
+    | Named [] -> prerr_endline "--dynamic= takes the names of modules: --dynamic=NAME[,NAME]"; exit 2
+    | d -> Some d
+  else None
+
 let parse_opts args =
   let o = { file = None; out = None; cc = "clang"; runtime = None; debug = true; release = None; shipping = false; ast_compare = true; effects = false; escapes = false; checks = false; ranges = false; args = []; project = None; explain = false;
             modules = None; show_inferred = false; emit_annotated = false; write_record = None; jobs = None; bigint = None;
-            vm_run = false; device = None; typed_repl = false; from_hir = false; analyse = false } in
+            vm_run = false; device = None; typed_repl = false; dynamic = None; from_hir = false; analyse = false } in
   let rec go = function
     | [] -> ()
     | "--" :: rest -> o.args <- rest
@@ -160,6 +176,7 @@ let parse_opts args =
     | "--analyse" :: rest -> o.analyse <- true; go rest
     | "--typed" :: rest -> o.typed_repl <- true; go rest
     | "--no-bigint" :: rest -> o.bigint <- Some false; go rest
+    | x :: rest when dynamic_option x <> None -> o.dynamic <- dynamic_option x; go rest
     | "--assert-ranges" :: rest -> Syntax.Int_mode.assert_ranges := true; go rest
     | "--no-eager-free" :: rest -> Syntax.Int_mode.eager_free := false; go rest
     | "--release" :: rest -> o.release <- Some true; go rest
@@ -223,7 +240,9 @@ let () =
        over each program, and the hints it filled written into its modules; --check lists the
        files that lack hints (exit 1), --diff prints the change *)
     let check = List.mem "--check" rest and diff = List.mem "--diff" rest in
+    let dynamic = List.find_map dynamic_option rest in
     let rec opts project = function
+      | x :: r when dynamic_option x <> None -> opts project r
       | "--project" :: p :: r -> opts (Some p) r
       | "--record" :: f :: r -> Semantic.Infer.record_file := Some f; opts project r
       | ("--check" | "--diff") :: r -> opts project r
@@ -234,7 +253,7 @@ let () =
     if files = [] then (prerr_string usage; exit 2);
     try
 
-      let changed = Driver.Annotate.run ?project ~check ~diff files in
+      let changed = Driver.Annotate.run ?project ?dynamic ~check ~diff files in
       if (check || diff) && changed > 0 then
         prerr_endline (Printf.sprintf "%d file%s would be annotated" changed (if changed = 1 then "" else "s"));
       exit (if (check || diff) && changed > 0 then 1 else 0)
@@ -356,6 +375,10 @@ let () =
     prerr_endline "--no-bigint is of a program's check: its HIR says what int is";
     exit 2
   end;
+  if o.from_hir && o.dynamic <> None then begin
+    prerr_endline "--dynamic is of a program's check: its HIR says which modules are dynamic code";
+    exit 2
+  end;
   if o.analyse && not (cmd = "hir" && o.from_hir) then begin
     prerr_endline "--analyse goes with hir --from-hir (a program just checked is analysed)";
     exit 2
@@ -370,6 +393,7 @@ let () =
         if cmd <> "hir" || o.analyse then Hirjson.Read.analyse p;
         (Some p, source) in
     let project = Semantic.Project.load ?project:o.project file in
+    let project = match o.dynamic with Some d -> { project with dynamic = d } | None -> project in
     if program = None then Syntax.Int_mode.bigint := Option.value o.bigint ~default:project.bigint;
     match cmd with
     | "check" ->

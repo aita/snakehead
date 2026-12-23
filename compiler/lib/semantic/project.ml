@@ -161,6 +161,11 @@ let ffi_library_path dir l =
     String.map (fun c -> if c = Char.chr 92 then '/' else c) f
   end
 
+(* Which modules are dynamic code (Dynamic) besides those that say so in a line of their own:
+   build(dynamic=True) and --dynamic, every module of the program; dynamic=["a", "b.c"] and
+   --dynamic=a,b.c, those *)
+type dynamic = Marked | Every | Named of string list
+
 type t = {
   pfile : string option;
   entry : string option;  (** the C++ function the generated main calls *)
@@ -182,6 +187,7 @@ type t = {
   libraries : string list;  (** more libraries it is linked with: a path, or a name the linker finds *)
   release : bool;  (** the release profile by default: build(release=True) (--dev overrides it) *)
   bigint : bool;  (** Python's int of any size, or with build(bigint=False) (--no-bigint) 64 bits that wrap *)
+  dynamic : dynamic;
   notices : string list;
       (** the hosts' third-party notices (text files): snakehead build appends them to the
           runtime's in the THIRD-PARTY-NOTICES.txt it writes beside the program *)
@@ -200,7 +206,24 @@ type t = {
 }
 
 let empty = { pfile = None; entry = None; runner = None; source_path = false; main = None; sources = []; stubs = []; paths = Stdmods.search_dirs (); modules = false;
-          include_dirs = []; defines = []; libraries = []; release = false; bigint = true; notices = []; ffi_libraries = []; cffi_modules = []; vm_profile = None; vm_options = [] }
+          include_dirs = []; defines = []; libraries = []; release = false; bigint = true; dynamic = Marked; notices = []; ffi_libraries = []; cffi_modules = []; vm_profile = None; vm_options = [] }
+
+(* The modules of --dynamic=NAME[,NAME] *)
+let dynamic_named text = Named (List.filter (( <> ) "") (List.map String.trim (String.split_on_char ',' text)))
+
+let dynamic_key = function Marked -> "marked" | Every -> "every" | Named ns -> String.concat "," ns
+
+(* Whether a module found at [path] is the program's: no standard module, nor one of an installed package *)
+let own_module path =
+  let parts = String.split_on_char '/' (String.map (fun c -> if c = '\\' then '/' else c) path) in
+  not (Stdmods.in_dir path || List.mem "site-packages" parts || List.mem "dist-packages" parts)
+
+(* Whether the module [name], a file at [path], is dynamic code by the option *)
+let takes_as_dynamic d ~name ~path =
+  match d with
+  | Marked -> false
+  | Every -> own_module path
+  | Named ns -> List.mem name ns
 
 let read path : t =
   let dir = Filename.dirname path in
@@ -222,6 +245,10 @@ let read path : t =
             | "modules" -> p := { !p with modules = bool_ loc "modules" v }
             | "release" -> p := { !p with release = bool_ loc "release" v }
             | "bigint" -> p := { !p with bigint = bool_ loc "bigint" v }
+            | "dynamic" ->
+              p := { !p with dynamic = (match v with
+                  | VList _ | VStr _ -> Named (strs loc "dynamic" v)
+                  | _ -> if bool_ loc "dynamic" v then Every else Marked) }
             | "vm_profile" ->
               let prof = str loc "vm_profile" v in
               if not (List.mem prof [ "desktop"; "mcu"; "mcu-fast" ]) then

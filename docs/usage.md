@@ -27,6 +27,7 @@ snakehead run tests/modules/arcade/arcade               # a whole package, as `p
 snakehead run tests/modules/zoo/zoo.py --no-modules     # the header form explicitly (the default; below)
 snakehead run app.py --cc gcc                 # g++ on PATH (Linux): always the header form
 snakehead run app.py --no-bigint              # int as 64 bits that wrap: no big integers (below)
+snakehead run app.py --dynamic                # every module of the program as dynamic code (below)
 snakehead run app.py --assert-ranges          # check every proven int range where it runs (a test mode)
 snakehead run app.py --no-eager-free          # leave every big int to the collector (none given back at once)
 ```
@@ -36,6 +37,13 @@ modules and the runtime, with `int` as Snakehead 0.1's 64-bit integer that wraps
 (`SNAKEHEAD_BIGINT=0`): no tag test, no promotion and no allocation, so `@noalloc` accepts
 int arithmetic it would otherwise reject; results past 64 bits are not CPython's (SPEC.md 3.3,
 8.1 item 20). Arbitrary precision is the default (docs/design/integers.md).
+
+`--dynamic` (`check`, `build`, `run`, `vm`, `cpp`, `hir`, `annotate`; or `build(dynamic=True)` in
+`snakehead.build`) takes every module of the program as dynamic code (SPEC.md 3.2), as if each had the
+line `# snakehead: dynamic`, so that a program written for CPython need not be changed. The standard
+library's modules and those of installed packages (in a `site-packages` or `dist-packages` directory) are
+left as they are. `--dynamic=NAME[,NAME]` (`build(dynamic=["NAME", ...])`) takes those modules alone, named as
+Python imports them; the option replaces the project file's.
 
 Where the range rules prove an `int` fits 64 bits, the compiler computes it as a machine integer
 (docs/design/integers.md, C9b); `--assert-ranges` instead computes each such value as an int of
