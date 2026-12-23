@@ -171,14 +171,14 @@ using PublishFaultFn = void (*)(Access access, const Object *value);
 void set_publish_fault(PublishFaultFn fn) noexcept;
 
 namespace detail {
-[[noreturn]] void publish_refused(Access access, const Object *value);
+[[noreturn]] void publish_refused(Access access, const Object *value) noexcept;
 /* A Tracer::VisitFn: promote_graph(o), a refusal to the fault handler. */
 void publish_visit(const Object *o, void *data) noexcept;
 }  // namespace detail
 
 /* The store entry of a holder that knows an address inside itself (a field's,
  * a container's member): value promote_graph()'d when the holder is shared. */
-SNAKEHEAD_GC_INLINE void publish_at(const void *holder, const Object *value)
+SNAKEHEAD_GC_INLINE void publish_at(const void *holder, const Object *value) noexcept
 {
     if (shared_at(holder)) [[unlikely]] {
         const Access a = promote_graph(value);

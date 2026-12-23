@@ -1,11 +1,11 @@
 snakehead-sourcemap 1
 file hidden_names.cppm hidden_names.py
 0 185 main()
-33 78 class Point:
-47 124 def two(n: int) -> Iterator[tuple[int, int]]:
-74 137 def inner() -> Generator[int, None, str]:
-96 142 def outer() -> Generator[int, None, str]:
-141 74 print(sorted(xs, key=len), _key)
+32 78 class Point:
+46 124 def two(n: int) -> Iterator[tuple[int, int]]:
+73 137 def inner() -> Generator[int, None, str]:
+95 142 def outer() -> Generator[int, None, str]:
+140 74 print(sorted(xs, key=len), _key)
 file hidden_names.impl.cpp hidden_names.py
 0 185 main()
 60 125 for k in range(n):

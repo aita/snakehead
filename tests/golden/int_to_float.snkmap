@@ -1,8 +1,8 @@
 snakehead-sourcemap 1
 file int_to_float.cppm int_to_float.py
 0 64 main()
-54 6 class Body:
-68 11 class Mover:
+53 6 class Body:
+67 11 class Mover:
 file int_to_float.impl.cpp int_to_float.py
 0 64 main()
 45 12 def __init__(self, x: float, y: float = 0) -> None:

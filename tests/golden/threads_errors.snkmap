@@ -250,8 +250,8 @@ l 911 916
 938 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_errors.cppm threads_errors.py
 0 112 main()
-24 7 class Oops(Exception):
-32 48 class Worker(Thread):
+23 7 class Oops(Exception):
+31 48 class Worker(Thread):
 file threads_errors.impl.cpp threads_errors.py
 0 112 main()
 36 49 def __init__(self, n: int) -> None:

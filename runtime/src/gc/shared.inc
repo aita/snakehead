@@ -1072,7 +1072,7 @@ void set_publish_fault(PublishFaultFn fn) noexcept
     publish_fault.store(fn, std::memory_order_release);
 }
 
-void detail::publish_refused(Access access, const Object *value)
+void detail::publish_refused(Access access, const Object *value) noexcept
 {
     if (const PublishFaultFn fn = publish_fault.load(std::memory_order_acquire))
         fn(access, value);

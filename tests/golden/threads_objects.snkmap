@@ -258,10 +258,10 @@ file time.impl.cpp ../../stdlib/time.py
 35 78 def sleep(secs: int | float, /) -> None:
 file threads_objects.cppm threads_objects.py
 0 160 main()
-22 8 class Point:
-42 14 class Account:
-62 34 class Worker(Thread):
-79 47 class Queue:
+21 8 class Point:
+41 14 class Account:
+61 34 class Worker(Thread):
+78 47 class Queue:
 file threads_objects.impl.cpp threads_objects.py
 0 160 main()
 g 30

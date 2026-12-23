@@ -9,7 +9,6 @@
 // and the class found is constructed by calling it.
 module;
 
-#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module reflect_find_type;

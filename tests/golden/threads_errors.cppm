@@ -8,7 +8,6 @@
 // recursion's own depth per thread, and a subclass of Thread.
 module;
 
-#include <cstdint>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"

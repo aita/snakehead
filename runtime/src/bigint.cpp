@@ -249,20 +249,21 @@ std::size_t x_sub_to(digit* z, Span a, Span b)
     return n;
 }
 
-// The most digits a sum or a difference computes on the stack (add, sub): past it, a Mag.
+// The operands under it compute on the stack; past it a result is written in its own cell
+// (sum_in_cell, product_in_cell) or, for a division and Karatsuba's products, in a Mag.
 constexpr std::size_t stack_digits = 64;
 
-// sa * |a| + sb * |b| into z (stack_digits + 1 digits at least, |a| and |b| under
-// stack_digits): the result's sign, its count in *n.
+// sa * |a| + sb * |b| into z (a digit more than the longer of the two; it may be a's own or
+// b's): the result's sign, its count in *n.
 int add_to(digit* z, std::size_t* n, int sa, Span a, int sb, Span b)
 {
     if (sa == 0) {
-        std::memcpy(z, b.d, b.n * sizeof(digit));
+        std::memmove(z, b.d, b.n * sizeof(digit));
         *n = b.n;
         return sb;
     }
     if (sb == 0) {
-        std::memcpy(z, a.d, a.n * sizeof(digit));
+        std::memmove(z, a.d, a.n * sizeof(digit));
         *n = a.n;
         return sa;
     }
@@ -278,6 +279,8 @@ int add_to(digit* z, std::size_t* n, int sa, Span a, int sb, Span b)
     *n = c > 0 ? x_sub_to(z, a, b) : x_sub_to(z, b, a);
     return c > 0 ? sa : sb;
 }
+
+// (mul_to and fdivmod_to, the same for a product and a division, are below x_mul and x_divrem)
 
 // v_iadd: x[0:m] += y[0:n], m >= n; the carry out
 digit v_iadd(digit* x, std::size_t m, const digit* y, std::size_t n)
@@ -342,15 +345,16 @@ digit v_rshift(digit* z, const digit* a, std::size_t m, int d)
     return carry;
 }
 
-// x_mul: grade-school multiplication, squaring when a and b are the same digits (HAC 14.16)
-Mag x_mul(Span a, Span b)
+// x_mul: grade-school multiplication, squaring when a and b are the same digits (HAC 14.16),
+// into z (a.n + b.n digits, whatever they hold): the digits' count, no zero on top
+std::size_t x_mul_to(digit* z, Span a, Span b)
 {
-    Mag z(a.n + b.n, 0);
     if (a.d == b.d && a.n == b.n) {
+        std::memset(z, 0, (a.n + b.n) * sizeof(digit));
         const digit* paend = a.d + a.n;
         for (std::size_t i = 0; i < a.n; ++i) {
             twodigits f = a[i];
-            digit* pz = z.data() + (i << 1);
+            digit* pz = z + (i << 1);
             const digit* pa = a.d + i + 1;
             twodigits carry = *pz + f * f;
             *pz++ = static_cast<digit>(carry & digit_mask);
@@ -370,20 +374,39 @@ Mag x_mul(Span a, Span b)
             }
         }
     } else {
+        // the first row is written, each later one added to it, its last carry a digit no
+        // earlier row reached: nothing to zero first
+        std::memset(z, 0, (a.n == 0 ? b.n : 0) * sizeof(digit));
         for (std::size_t i = 0; i < a.n; ++i) {
             twodigits carry = 0;
             const twodigits f = a[i];
-            digit* pz = z.data() + i;
-            for (std::size_t j = 0; j < b.n; ++j) {
-                carry += *pz + b[j] * f;
-                *pz++ = static_cast<digit>(carry & digit_mask);
-                carry >>= shift;
+            digit* pz = z + i;
+            if (i == 0) {
+                for (std::size_t j = 0; j < b.n; ++j) {
+                    carry += b[j] * f;
+                    *pz++ = static_cast<digit>(carry & digit_mask);
+                    carry >>= shift;
+                }
+            } else {
+                for (std::size_t j = 0; j < b.n; ++j) {
+                    carry += *pz + b[j] * f;
+                    *pz++ = static_cast<digit>(carry & digit_mask);
+                    carry >>= shift;
+                }
             }
-            if (carry)
-                *pz += static_cast<digit>(carry & digit_mask);
+            *pz = static_cast<digit>(carry);
         }
     }
-    normalize(z);
+    std::size_t n = a.n + b.n;
+    while (n > 0 && z[n - 1] == 0)
+        --n;
+    return n;
+}
+
+Mag x_mul(Span a, Span b)
+{
+    Mag z(a.n + b.n);
+    z.resize(x_mul_to(z.data(), a, b));
     return z;
 }
 
@@ -453,6 +476,11 @@ Mag k_mul(Span a, Span b)
 
 Mag mul_mag(Span a, Span b) { return k_mul(a, b); }
 
+// |a| * |b| into z (a.n + b.n digits) by the schoolbook algorithm, for magnitudes one of
+// which is within Karatsuba's cut-off (as both are under stack_digits): the digits' count
+static_assert(stack_digits <= karatsuba_cutoff);
+std::size_t mul_to(digit* z, Span a, Span b) { return a.n > b.n ? x_mul_to(z, b, a) : x_mul_to(z, a, b); }
+
 // inplace_divrem1: z = a / n (z may be a), the remainder; 0 < n < digit_base
 digit divrem1(digit* z, const digit* a, std::size_t size, digit n)
 {
@@ -466,25 +494,26 @@ digit divrem1(digit* z, const digit* a, std::size_t size, digit n)
     return static_cast<digit>(rem);
 }
 
-// x_divrem: Knuth's algorithm D, |v| = q * |w| + r with |w| of two digits or more, |v| >= |w|
-Mag x_divrem(Span v1, Span w1, Mag& rem)
+// x_divrem: Knuth's algorithm D, |v| = q * |w| + r with |w| of two digits or more, |v| >= |w|.
+// The quotient into a (v1.n - w1.n + 1 digits), its digits written counted in the result; the
+// remainder into rem (w1.n digits), zeros on top left in both; v (v1.n + 1 digits) and w (w1.n)
+// are scratch. a may be null where the quotient is not wanted.
+std::size_t x_divrem_to(digit* a, digit* rem, digit* v, digit* w, Span v1, Span w1)
 {
     std::size_t size_v = v1.n;
     const std::size_t size_w = w1.n;
-    Mag v(size_v + 1, 0), w(size_w, 0);
     // normalize: w's top digit gets its top bit set; v shifted by as much
     const int d = shift - bit_length_digit(w1[size_w - 1]);
-    v_lshift(w.data(), w1.d, size_w, d);
-    const digit carry = v_lshift(v.data(), v1.d, size_v, d);
+    v_lshift(w, w1.d, size_w, d);
+    const digit carry = v_lshift(v, v1.d, size_v, d);
     if (carry != 0 || v[size_v - 1] >= w[size_w - 1]) {
         v[size_v] = carry;
         size_v++;
     }
     // v[size_v-1] < w[size_w-1]: the quotient has k = size_v - size_w digits
     const std::size_t k = size_v - size_w;
-    Mag a(k, 0);
-    digit* v0 = v.data();
-    const digit* w0 = w.data();
+    digit* v0 = v;
+    const digit* w0 = w;
     const digit wm1 = w0[size_w - 1];
     const digit wm2 = w0[size_w - 2];
     for (std::size_t j = k; j-- > 0;) {
@@ -517,10 +546,18 @@ Mag x_divrem(Span v1, Span w1, Mag& rem)
             }
             --q;
         }
-        a[j] = q;
+        if (a != nullptr)
+            a[j] = q;
     }
-    rem.assign(size_w, 0);
-    v_rshift(rem.data(), v0, size_w, d);
+    v_rshift(rem, v0, size_w, d);
+    return k;
+}
+
+Mag x_divrem(Span v1, Span w1, Mag& rem)
+{
+    Mag a(v1.n - w1.n + 1), v(v1.n + 1), w(w1.n);
+    rem.resize(w1.n);
+    a.resize(x_divrem_to(a.data(), rem.data(), v.data(), w.data(), v1, w1));
     normalize(rem);
     normalize(a);
     return a;
@@ -825,17 +862,56 @@ Num num_mul(const Num& a, const Num& b) { return num(a.sign * b.sign, mul_mag(a.
 Num num_sub(const Num& a, const Num& b) { return num_add(a.sign, a.s(), -b.sign, b.s()); }
 
 // floor division and modulo (l_divmod): the remainder takes the divisor's sign
-void num_fdivmod(const Num& a, const Num& b, Num& q, Num& r)
+void num_fdivmod(int sa, Span a, int sb, Span b, Num& q, Num& r)
 {
     Mag qm, rm;
-    divrem_mag(a.s(), b.s(), qm, rm);
-    q = num(a.sign * b.sign, std::move(qm));
-    r = num(a.sign, std::move(rm));
-    if (r.sign != 0 && r.sign != b.sign) {
+    divrem_mag(a, b, qm, rm);
+    q = num(sa * sb, std::move(qm));
+    r = num(sa, std::move(rm));
+    if (r.sign != 0 && r.sign != sb) {
         const digit one = 1;
         q = num_add(q.sign, q.s(), -1, Span{&one, 1});
-        r = num_add(r.sign, r.s(), b.sign, b.s());
+        r = num_add(r.sign, r.s(), sb, b);
     }
+}
+
+void num_fdivmod(const Num& a, const Num& b, Num& q, Num& r) { num_fdivmod(a.sign, a.s(), b.sign, b.s(), q, r); }
+
+// num_fdivmod on the stack, |a| and |b| under stack_digits, b not zero: the quotient (of sign
+// sa * sb) into q, null where it is not wanted, and the remainder into r (stack_digits + 1
+// digits each), their counts in *nq and *nr; the remainder's sign.
+int fdivmod_to(digit* q, std::size_t* nq, digit* r, std::size_t* nr, int sa, Span a, int sb, Span b)
+{
+    std::size_t n = 0;   // the quotient's digits
+    if (cmp_mag(a, b) < 0) {
+        std::memcpy(r, a.d, a.n * sizeof(digit));
+        *nr = a.n;
+    } else if (b.n == 1) {
+        digit scratch[stack_digits];
+        r[0] = divrem1(q != nullptr ? q : scratch, a.d, a.n, b[0]);
+        *nr = 1;
+        n = a.n;
+    } else {
+        digit v[stack_digits + 1], w[stack_digits];
+        n = x_divrem_to(q, r, v, w, a, b);
+        *nr = b.n;
+    }
+    while (*nr > 0 && r[*nr - 1] == 0)
+        --*nr;
+    if (*nr == 0 || sa == sb) {
+        *nq = n;   // make() drops the zeros on top
+        return *nr == 0 ? 0 : sa;
+    }
+    // rounded toward zero, floor is one below: |q| + 1, and |b| - |r| with b's sign
+    *nr = x_sub_to(r, b, Span{r, *nr});
+    if (q != nullptr) {
+        q[n] = 0;
+        for (std::size_t i = 0; (q[i] = (q[i] + 1) & digit_mask) == 0; ++i) {
+        }
+        ++n;
+    }
+    *nq = n;
+    return sb;
 }
 
 Num num_mod(const Num& a, const Num& b)
@@ -1188,6 +1264,44 @@ word gcd(word a, word b)
 
 // -- arithmetic --------------------------------------------------------------------------
 
+// The n digits written in the new cell r (zeros on top allowed), of sign: r's word, or a small
+// one where the value is small, r given back.
+static word settle_cell(Big* r, int sign, std::size_t n)
+{
+    const digit* z = r->digits();
+    while (n > 0 && z[n - 1] == 0)
+        --n;
+    if (n <= 3) {   // small, perhaps
+        const word w = make(sign, z, n);
+        snakehead::gc::release(r);
+        return w;
+    }
+    r->size = sign < 0 ? -static_cast<std::int32_t>(n) : static_cast<std::int32_t>(n);
+    return word_of(r);
+}
+
+// sa * |a| + sb * |b|, written in the result's cell
+static word sum_in_cell(int sa, Span a, int sb, Span b)
+{
+    Big* r = new_big(std::max(a.n, b.n) + 1);
+    std::size_t n = 0;
+    const int sign = add_to(r->digits(), &n, sa, a, sb, b);
+    return settle_cell(r, sign, n);
+}
+
+// The product of two magnitudes the schoolbook algorithm multiplies, written in its cell
+static bool schoolbook(Span a, Span b)
+{
+    const bool same = a.d == b.d && a.n == b.n;
+    return std::min(a.n, b.n) <= (same ? karatsuba_square_cutoff : karatsuba_cutoff);
+}
+
+static word product_in_cell(int sign, Span a, Span b)
+{
+    Big* r = new_big(a.n + b.n);
+    return settle_cell(r, sign, mul_to(r->digits(), a, b));
+}
+
 word add(word a, word b)
 {
     if (is_small(a) && is_small(b)) {
@@ -1203,7 +1317,7 @@ word add(word a, word b)
         const int sign = add_to(z, &n, x.sign, x.m, y.sign, y.m);
         return make(sign, z, n);
     }
-    return make(num_add(x.sign, x.m, y.sign, y.m));
+    return sum_in_cell(x.sign, x.m, y.sign, y.m);
 }
 
 word sub(word a, word b)
@@ -1221,7 +1335,7 @@ word sub(word a, word b)
         const int sign = add_to(z, &n, x.sign, x.m, -y.sign, y.m);
         return make(sign, z, n);
     }
-    return make(num_add(x.sign, x.m, -y.sign, y.m));
+    return sum_in_cell(x.sign, x.m, -y.sign, y.m);
 }
 
 // sign * the n digits at d, in a's cell where it is big, of the current heap and holds them
@@ -1265,6 +1379,20 @@ word copy(word a)
     return make(x.sign, x.m.d, x.m.n);
 }
 
+// sa * |a| + sb * |b| for the word w of a (add_into): in its cell where that has the room
+static word sum_into(word w, int sa, Span a, int sb, Span b)
+{
+    Big* r = big_of(w);
+    if (r->capacity <= std::max(a.n, b.n) || !snakehead::gc::contains(snakehead::gc::current_heap(), r))
+        return sum_in_cell(sa, a, sb, b);
+    std::size_t n = 0;
+    const int sign = add_to(r->digits(), &n, sa, a, sb, b);
+    if (n <= 3)
+        return make(sign, r->digits(), n);
+    r->size = sign < 0 ? -static_cast<std::int32_t>(n) : static_cast<std::int32_t>(n);
+    return w;
+}
+
 word add_into(word a, word b)
 {
     if (!is_big(a))
@@ -1276,8 +1404,7 @@ word add_into(word a, word b)
         const int sign = add_to(z, &n, x.sign, x.m, y.sign, y.m);
         return make_into(a, sign, z, n);
     }
-    const Num r = num_add(x.sign, x.m, y.sign, y.m);
-    return make_into(a, r.sign, r.m.data(), r.m.size());
+    return sum_into(a, x.sign, x.m, y.sign, y.m);
 }
 
 word sub_into(word a, word b)
@@ -1291,8 +1418,7 @@ word sub_into(word a, word b)
         const int sign = add_to(z, &n, x.sign, x.m, -y.sign, y.m);
         return make_into(a, sign, z, n);
     }
-    const Num r = num_add(x.sign, x.m, -y.sign, y.m);
-    return make_into(a, r.sign, r.m.data(), r.m.size());
+    return sum_into(a, x.sign, x.m, -y.sign, y.m);
 }
 
 word mul_into(word a, word b)
@@ -1302,6 +1428,12 @@ word mul_into(word a, word b)
     const View x(a), y(b);
     if (y.sign == 0)
         return from_small(0);
+    if (x.m.n < stack_digits && y.m.n < stack_digits) {
+        digit z[2 * stack_digits];
+        return make_into(a, x.sign * y.sign, z, mul_to(z, x.m, y.m));
+    }
+    if (schoolbook(x.m, y.m))
+        return product_in_cell(x.sign * y.sign, x.m, y.m);
     const Mag m = mul_mag(x.m, y.m);
     return make_into(a, x.sign * y.sign, m.data(), m.size());
 }
@@ -1311,6 +1443,12 @@ word mul(word a, word b)
     const View x(a), y(b);
     if (x.sign == 0 || y.sign == 0)
         return from_small(0);
+    if (x.m.n < stack_digits && y.m.n < stack_digits) {
+        digit z[2 * stack_digits];
+        return make(x.sign * y.sign, z, mul_to(z, x.m, y.m));
+    }
+    if (schoolbook(x.m, y.m))
+        return product_in_cell(x.sign * y.sign, x.m, y.m);
     return make(x.sign * y.sign, mul_mag(x.m, y.m));
 }
 
@@ -1340,14 +1478,18 @@ word and_(word a, word b) { return bitwise(a, b, BitOp::And); }
 word or_(word a, word b) { return bitwise(a, b, BitOp::Or); }
 word xor_(word a, word b) { return bitwise(a, b, BitOp::Xor); }
 
-word divmod(word a, word b, word* rem)
+// a // b into *quo and a % b into *rem, each where it is not null: a quotient or a remainder
+// nobody reads is not made
+static void divmod_words(word a, word b, word* quo, word* rem)
 {
     const View x(a), y(b);
     if (y.sign == 0) {
         raise_zero_division();
         if (rem != nullptr)
             *rem = from_small(0);
-        return from_small(0);
+        if (quo != nullptr)
+            *quo = from_small(0);
+        return;
     }
     if (is_small(a) && is_small(b)) {
         // both below 2**62 in magnitude: C++'s division cannot overflow
@@ -1359,13 +1501,40 @@ word divmod(word a, word b, word* rem)
         }
         if (rem != nullptr)
             *rem = from_small(m);
-        return from_i64(d);   // small_min // -1 leaves the small range
+        if (quo != nullptr)
+            *quo = from_i64(d);   // small_min // -1 leaves the small range
+        return;
+    }
+    if (x.m.n < stack_digits && y.m.n < stack_digits) {
+        digit q[stack_digits + 1], r[stack_digits + 1];
+        std::size_t nq = 0, nr = 0;
+        const int sr = fdivmod_to(quo != nullptr ? q : nullptr, &nq, r, &nr, x.sign, x.m, y.sign, y.m);
+        if (rem != nullptr)
+            *rem = make(sr, r, nr);
+        if (quo != nullptr)
+            *quo = make(x.sign * y.sign, q, nq);
+        return;
+    }
+    if (x.sign * y.sign >= 0 && cmp_mag(x.m, y.m) < 0) {   // 0 and a itself
+        if (rem != nullptr)
+            *rem = make(x.sign, x.m.d, x.m.n);
+        if (quo != nullptr)
+            *quo = from_small(0);
+        return;
     }
     Num q, r;
-    num_fdivmod(num_of(x), num_of(y), q, r);
+    num_fdivmod(x.sign, x.m, y.sign, y.m, q, r);
     if (rem != nullptr)
         *rem = make(r);
-    return make(q);
+    if (quo != nullptr)
+        *quo = make(q);
+}
+
+word divmod(word a, word b, word* rem)
+{
+    word q = from_small(0);
+    divmod_words(a, b, &q, rem);
+    return q;
 }
 
 word floordiv(word a, word b) { return divmod(a, b, nullptr); }
@@ -1373,7 +1542,7 @@ word floordiv(word a, word b) { return divmod(a, b, nullptr); }
 word mod(word a, word b)
 {
     word r = from_small(0);
-    divmod(a, b, &r);
+    divmod_words(a, b, nullptr, &r);
     return r;
 }
 

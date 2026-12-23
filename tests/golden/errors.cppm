@@ -8,7 +8,6 @@
 // else clauses, re-raising, nested handlers and raising calls inside expressions.
 module;
 
-#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module errors;

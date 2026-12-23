@@ -2,7 +2,7 @@
 """The corpus, compiled by Snakehead, against CPython (specification 8).
 
     python tests/corpus_test.py [--cc clang] [--cc clang=PATH] [--cc msvc] [--cc wasm] [--cc gcc[=PATH]] [--snakehead PATH] [--no-modules]
-                                [--poison-frames] [--poison-freed] [--store-entry] [--stress] [--sanitize thread|address] [--threads] [--gc-mini [BYTES]] [--assert-ranges] [--release [--require-lld]]
+                                [--poison-frames] [--poison-freed] [--store-entry] [--stress] [--sanitize thread|address] [--threads] [--gc-mini [BYTES]] [--assert-ranges] [--release [--require-lld]] [--shard K/N]
 
 Builds every corpus program, tests/cases/* and tests/infer/* (written without hints) with `snakehead build` for each toolchain (default:
 clang++ on PATH, the clang 23 install if present, MSVC if found, Emscripten if em++ is on PATH,
@@ -84,6 +84,9 @@ build whose executable was not linked with link-time optimisation fails, so that
 tests ThinLTO and not the fallback: the build's record of its options (`<program>.inputs` beside
 the executable, "lto true") says so, also when the build found nothing to do and linked nothing
 (Snakehead's note "... not found: linking with the platform's linker" is printed only at a link).
+
+With --shard K/N only every N-th program is run, from the K-th (shard.py), in build directories of
+the part's own, so that the parts can run at once.
 """
 from __future__ import annotations
 
@@ -96,6 +99,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+import shard
 from oracle import require_oracle
 from reports import first_difference, has_report, normalize
 
@@ -558,17 +562,12 @@ def main() -> int:
                     help="check every range the compiler proved where it runs (snakehead build --assert-ranges): the range rules' soundness test")
     ap.add_argument("--require-lld", action="store_true",
                     help="fail a build that links without lld (no link-time optimisation with clang)")
-    ap.add_argument("--shard", metavar="K/N", help="only every N-th program, from the K-th on (1 to N): N runs at once, each with build directories of its own")
+    shard.add_option(ap)
     ap.add_argument("--only", metavar="TEXT", help="only the programs whose name holds TEXT")
     args = ap.parse_args()
     programs = [p for p in PROGRAMS if args.only is None or args.only in p[0]]
     if args.threads:
         programs = [p for p in programs if uses_threads(p[1])]
-    shard = ""
-    if args.shard:
-        k, n = (int(x) for x in args.shard.split("/"))
-        programs = programs[k - 1::n]
-        shard = f"-shard{k}of{n}"
     require_oracle("tests/corpus_test.py")
     toolchains = args.cc or default_toolchains()
     form = (["--modules"] if args.modules else []) + (["--release"] if args.release else []) + (["--assert-ranges"] if args.assert_ranges else [])
@@ -596,9 +595,10 @@ def main() -> int:
                      + ("" if args.gc_mini_grow else " -DSNAKEHEAD_GC_MINI_NO_GROW")).strip()}
     rows = ["| program | toolchain | stdout | exit status | exception | report |", "|---|---|---|---|---|---|"]
     ok = True
+    programs = args.shard.of(programs)
     # stubgen reads C++ with clang: checked when a clang toolchain is tested
     clang_tested = any(cc == "clang" or cc.startswith("clang=") for cc in toolchains)
-    for project in sorted((ROOT / "tests" / "hosts").glob("*/snakehead.build")) if clang_tested else []:
+    for project in sorted((ROOT / "tests" / "hosts").glob("*/snakehead.build")) if clang_tested and args.shard.k == 1 else []:
         r = run([str(args.snakehead), "stubgen", "--check", "--project", str(project)])
         if r.returncode != 0:
             ok = False
@@ -636,7 +636,7 @@ def main() -> int:
                          + (f"-mini{args.gc_mini}" if args.gc_mini is not None else "")
                          + (f"-large{args.gc_mini_large}" if args.gc_mini is not None and args.gc_mini_large else "")
                          + ("-grow" if args.gc_mini is not None and args.gc_mini_grow else "")
-                         + ("-asserted" if args.assert_ranges else "") + shard)
+                         + ("-asserted" if args.assert_ranges else "") + args.shard.suffix)
             cmd = [str(args.snakehead), "build", str(ROOT / snakehead_file), "--cc", cc, "-o", str(out), *form,
                    *(["--release"] if release and not args.release else [])]
             cc_env = reserved_env(cc, build_env)
@@ -743,6 +743,8 @@ def main() -> int:
         rows.insert(0, "Freed cells filled with a pattern (--poison-freed).\n")
     if args.assert_ranges:
         rows.insert(0, "Every proven range checked where it runs (--assert-ranges).\n")
+    if args.shard.n > 1:
+        rows.insert(0, f"Part {args.shard.k} of {args.shard.n}: {len(programs)} of {len(PROGRAMS)} programs (--shard).\n")
     print("\n".join(rows))
     print("\nAll equal." if ok else "\n**Differences found.**")
     return 0 if ok else 1

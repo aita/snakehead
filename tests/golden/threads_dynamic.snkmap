@@ -79,7 +79,7 @@ l 357 362
 384 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_dynamic.cppm threads_dynamic.py
 0 61 main()
-23 7 class Box:
+22 7 class Box:
 file threads_dynamic.impl.cpp threads_dynamic.py
 0 61 main()
 24 8 def __init__(self) -> None:

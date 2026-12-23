@@ -672,7 +672,7 @@ template <class A, class B>
 inline bool operator==(const A& a, const B& b) { return a.view() == b.view(); }
 template <class A, class B>
     requires(is_byte_seq<A> && is_byte_seq<B>)
-inline bool operator!=(const A& a, const B& b) { return a.view() != b.view(); }
+inline bool operator!=(const A& a, const B& b) { return !(a == b); }
 template <class A, class B>
     requires(is_byte_seq<A> && is_byte_seq<B>)
 inline bool operator<(const A& a, const B& b) { return detail::compare_bytes(a.view(), b.view()) < 0; }

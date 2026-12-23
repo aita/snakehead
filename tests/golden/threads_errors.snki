@@ -16,4 +16,4 @@ def chain(lock: Lock) -> None: may raise KeyboardInterrupt, RuntimeError, ValueE
 def main() -> None: may raise KeyboardInterrupt, RuntimeError, RecursionError, SystemExit, ValueError, OverflowError, AssertionError, IndexError, KeyError; may allocate
 def $init() -> None: may raise RecursionError; may allocate
 def $start() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, SystemExit, ValueError, OverflowError, AssertionError, IndexError, KeyError; may allocate
-cpp-interface f71cf0c74d523c3c4e837e3821a97751
+cpp-interface 812379c0041da1416f465b4f6808ae11

@@ -355,12 +355,16 @@ let frame ?(context = "") ?(always = []) ~allocates ~enter ~(params : (string * 
     let slots, n =
       if m <> Live then (slots, !n)
       else begin
+        (* a program with cdata (snakehead.ffi): every local that may hold a reference keeps it
+           until its function returns, as CPython's locals do. C memory may hold a pointer into
+           memory that a local alone keeps (s.name = name), which no trace sees *)
+        let all = Semantic.Ffi.used () <> [] in
         let need = counting_polls (fun () -> needed ~params:(List.map fst params) body) in
         let kept = Hashtbl.create 16 and n' = ref 0 in
         let names = Hashtbl.fold (fun name (k, t) acc -> (k, name, t) :: acc) slots [] |> List.sort compare in
         List.iter (fun (_, name, t) ->
             (* a bound value: what the names bound to its parts read, or the range a loop runs over *)
-            if Hashtbl.mem need name || Hashtbl.mem stacks name || is_held name || is_as name || List.mem name always then (Hashtbl.replace kept name (!n', t); incr n')) names;
+            if all || Hashtbl.mem need name || Hashtbl.mem stacks name || is_held name || is_as name || List.mem name always then (Hashtbl.replace kept name (!n', t); incr n')) names;
         (kept, !n')
       end in
     let params = List.filter (fun (p, _) -> Hashtbl.mem slots p) params in

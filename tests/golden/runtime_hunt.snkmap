@@ -1,8 +1,8 @@
 snakehead-sourcemap 1
 file runtime_hunt.cppm runtime_hunt.py
-27 102 class Boom:
-43 111 class N:
-65 119 class Spelled:
+26 102 class Boom:
+42 111 class N:
+64 119 class Spelled:
 file runtime_hunt.impl.cpp runtime_hunt.py
 27 103 def __init__(self, i: int) -> None:
 32 104 self.i = i

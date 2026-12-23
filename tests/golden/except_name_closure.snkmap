@@ -1,8 +1,8 @@
 snakehead-sourcemap 1
 file except_name_closure.cppm except_name_closure.py
-23 10 def g() -> str:
-35 23 fs.append(lambda: str(e))
-47 38 def g() -> str:
+22 10 def g() -> str:
+34 23 fs.append(lambda: str(e))
+46 38 def g() -> str:
 file except_name_closure.impl.cpp except_name_closure.py
 20 10 def g() -> str:
 26 11 return repr(e)

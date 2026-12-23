@@ -1,0 +1,26 @@
+; extensions: a backend that knows neither compiles them by their library functions
+; run $sat(120, 10) = 127
+; run $sat(-120, -10) = -128
+; run $sat(5, -10) = -5
+; run $sat64(0x7fffffffffffffff, 1) = 0x7fffffffffffffff
+; run $sat64(-0x8000000000000000, -1) = -0x8000000000000000
+; run $barrier(7) = 7
+; shade
+export fn $sat(i8 %a, i8 %b) -> i8 {
+@entry:
+    %r = sat.add %a, %b
+    ret %r
+}
+export fn $sat64(i64 %a, i64 %b) -> i64 {
+@entry:
+    %r = sat.add %a, %b
+    ret %r
+}
+export fn $barrier(i32 %n) -> i32 {
+@entry:
+    %cell = slot i32
+    store %n, %cell
+    gc.shade %cell
+    %v = load i32 %cell
+    ret %v
+}

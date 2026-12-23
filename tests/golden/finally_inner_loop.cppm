@@ -8,7 +8,6 @@
 // function defined in it leaves only that function: both accepted (C6, SPEC.md 4.2).
 module;
 
-#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module finally_inner_loop;

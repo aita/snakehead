@@ -1,0 +1,138 @@
+# SPDX-License-Identifier: MIT
+"""Every instruction that computes, on every type and on edge values, from the table alone.
+
+For each entry without effects whose operands are scalars, each type it takes (and each source
+type, for a conversion) and each predicate, a function of one instruction is written and called
+with every combination of edge values; a combination the interpreter finds undefined is left out.
+A new entry of the table is tested with nothing written here.
+
+    python tests/conformance.py [--backend wasm|c]
+"""
+
+from __future__ import annotations
+
+import argparse
+import itertools
+import math
+import tempfile
+from pathlib import Path
+
+import harness
+from harness import Call, Program
+from snkbe.bits import f32_round
+from snkbe.ext import full_table
+from snkbe.interp import Interpreter
+from snkbe.ir import Block, Function, Inst, Module, Operand, Value
+from snkbe.layout import DataLayout, MirError
+from snkbe.machine import Scalar, Undefined
+from snkbe.printer import show_module
+from snkbe.table import Arg, Class, Effect, InstDef, Part, Table, in_class
+from snkbe.ty import F32, F64, I8, I16, I32, I64, PTR, Type, is_float, is_ptr, show_type
+from snkbe.verify import verify
+
+TYPES = [I8, I16, I32, I64, F32, F64, PTR]
+
+
+def edges(t: Type) -> list[Scalar]:
+    if is_float(t):
+        out: list[Scalar] = []
+        for x in [0.0, 0.5, 1.5, 2.5, 127.5, 128.0, 255.0, 256.0, 32768.0, 65535.5, 2.0**31, 2.0**32,
+                  2.0**63, 2.0**64, 1e-40, 3e38, 1e300, math.inf]:  # fmt: skip
+            x = f32_round(x) if t == F32 else x
+            out += [x, -x]
+        return [*out, math.nan]
+    half = 1 << (t.bits - 1)
+    return [0, 1, 2, 3, 7, t.bits - 1, half // 2, half - 1, -1, -2, -5, -half, -half + 1]
+
+
+def sources(d: InstDef) -> list[Type | None]:
+    if d.source is None:
+        return [None]
+    return [t for t in TYPES if in_class(t, d.source) and not is_ptr(t)]
+
+
+def operand_types(d: InstDef, t: Type, source: Type | None) -> list[Type]:
+    out: list[Type] = []
+    for a in d.args:
+        if a == Arg.SOURCE:
+            assert source is not None
+            out.append(source)
+        else:
+            out.append(I8 if a == Arg.COND else t)
+    return out
+
+
+def programs(table: Table, d: InstDef) -> list[Program]:
+    """One module for the entry, a function for each type and predicate."""
+    module = Module(DataLayout(), [], [], [])
+    wanted: dict[str, list[Type]] = {}
+    for t in TYPES:
+        if d.of is None or not in_class(t, d.of) or is_ptr(t):
+            continue
+        for source in sources(d):
+            for pred in d.preds or [""]:
+                types = operand_types(d, t, source)
+                name = "_".join(["op", show_type(t), show_type(source) if source else "", pred])
+                params = [Value(f"a{i}", types[i]) for i in range(len(types))]
+                results = [I8 if r == Arg.COND else t for r in d.results]
+                made = [Value(f"r{i}", results[i]) for i in range(len(results))]
+                args: list[Operand] = list(params)
+                got: list[Operand] = list(made)
+                body = [Inst(d.name, t, args, made, pred), Inst("ret", None, got)]
+                fn = Function(name, params, results, [Block("entry", [], body)], "export")
+                module.functions.append(fn)
+                try:
+                    verify(module, table)
+                except MirError:  # the entry's rule: such as a widening to a narrower type
+                    module.functions.pop()
+                    continue
+                wanted[name] = types
+    calls: list[Call] = []
+    want: list[str] = []
+    it = Interpreter(module, table, {})
+    for name in wanted:
+        for values in itertools.product(*[edges(t) for t in wanted[name]]):
+            try:
+                got_values = it.run(name, list(values))
+            except Undefined:
+                continue
+            calls.append(Call(name, list(values)))
+            want.append(f"{name} = " + ", ".join([harness.show(v) for v in got_values]))
+    text = show_module(module, table)
+    step = 2000
+    return [
+        Program(f"{d.name.replace('.', '_')}_{k}", text, calls[k : k + step], want[k : k + step])
+        for k in range(0, len(calls), step)
+    ]
+
+
+def tested(d: InstDef) -> bool:
+    scalar = all(a in [Arg.T, Arg.SOURCE, Arg.COND] for a in d.args)
+    return d.effect == Effect.PURE and scalar and Part.LAYOUT not in d.syntax and d.of != Class.PTR
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--backend", choices=["wasm", "c"], action="append")
+    opts = ap.parse_args()
+    table = full_table()
+    entries = [d for d in table.defs.values() if tested(d) and d.source != Class.PTR]
+    work = [p for d in entries for p in programs(table, d)]
+    bad = 0
+    for backend in opts.backend or ["wasm", "c"]:
+        with tempfile.TemporaryDirectory() as tmp:
+            faults = harness.compare(backend, work, table, Path(tmp))
+        for f in faults:
+            print(f)
+        bad += len(faults)
+        wrong = {f.split(":")[0].rsplit("_", 1)[0] for f in faults}
+        calls = sum(len(p.calls) for p in work)
+        print(f"{backend}: {len(entries) - len(wrong)} of {len(entries)} operations, {calls} calls")
+    if bad:
+        raise SystemExit(1)
+
+
+if __name__ == "__main__":
+    main()
+
+

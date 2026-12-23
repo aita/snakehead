@@ -13,7 +13,6 @@
 // its uses, so that a collection runs in between.
 module;
 
-#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 

@@ -38,10 +38,11 @@
 #endif
 
 // The traceback entry of this frame, at a Python line: none in a library frame (snk_fn_ null),
-// decided per function at compile time (the address of a static object is a constant, never null).
+// decided per function at compile time (snk_named_, and not snk_fn_ != nullptr: GCC finds that no
+// constant with -fsanitize=undefined).
 #define SNK_HERE_(line)                                                                            \
     do {                                                                                           \
-        if constexpr (snk_fn_ != nullptr)                                                          \
+        if constexpr (snk_named_)                                                                  \
             snakehead::tb_here(snk_fn_, (line));                                                   \
     } while (0)
 
@@ -50,11 +51,13 @@
 // template arguments may hold commas, hence `...`.
 #define SNK_FRAME(...)                                                                             \
     using snk_ret_ = __VA_ARGS__;                                                                  \
+    [[maybe_unused]] static constexpr bool snk_named_ = true;                                      \
     [[maybe_unused]] static constexpr const snakehead::Function* snk_fn_ = &fn_
 
 // The same in a module of stdlib/ and in runtime code, which have no fn_ and add no entries.
 #define SNK_LIB_FRAME(...)                                                                         \
     using snk_ret_ = __VA_ARGS__;                                                                  \
+    [[maybe_unused]] static constexpr bool snk_named_ = false;                                     \
     [[maybe_unused]] static constexpr const snakehead::Function* snk_fn_ = nullptr
 
 // Right under SNK_FRAME in a function that counts its depth.

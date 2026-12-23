@@ -13,7 +13,6 @@
 // - `x is not None` narrows x in the if and in a while.
 module;
 
-#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 

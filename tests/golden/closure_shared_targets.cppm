@@ -8,7 +8,6 @@
 // assigned parameter: each lives in one cell, so a closure reads it as it is when it runs.
 module;
 
-#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 

@@ -252,10 +252,13 @@ let param_placeholder = TVar "?param"
 let equal_hook : (ty -> ty -> bool) ref = ref ( = )
 let union_hook : (ty list -> ty) ref = ref (fun ts -> TUnion ts)
 
+(* Two cdata of different C types as one that takes both (Cdata_check) *)
+let cdata_join : (ty -> ty -> ty option) ref = ref (fun _ _ -> None)
+
 let rec bases (c : cls) = c :: (match c.base with Some b -> bases b | None -> [])
 
-(* The joins of the revised design: T | None, and the nearest common user base class. Numbers
-   and container elements never join. *)
+(* The joins of the revised design: T | None, and the nearest common user base class; an array of
+   C's and a pointer to its items. Numbers and container elements never join. *)
 let join (a : ty) (b : ty) : ty option =
   let eq = !equal_hook in
   if eq a b then Some a
@@ -267,6 +270,7 @@ let join (a : ty) (b : ty) : ty option =
     match (a', b') with
     | TNone, t | t, TNone -> Some (opt t true)
     | _ when eq a' b' -> Some (opt a' (an || bn))
+    | _ when !cdata_join a' b' <> None -> Some (opt (Option.get (!cdata_join a' b')) (an || bn))
     | TClass c, TClass d when c.cbuiltin = false && d.cbuiltin = false && c.tparams = [] && d.tparams = [] -> (
       match List.find_opt (fun k -> List.memq k (bases d)) (bases c) with
       | Some k when not k.cbuiltin -> Some (opt (TClass k) (an || bn))

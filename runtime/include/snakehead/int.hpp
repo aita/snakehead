@@ -1174,6 +1174,18 @@ inline Int int_bit_length(Int x)
     return Int(static_cast<std::int64_t>(std::bit_width(m)));
 }
 
+// A u64, or an int's 64 bits (dynamic code compares those too): a negative one by its magnitude.
+template <class T>
+SNAKEHEAD_INLINE int cmp3_int_float_(T v, double d)
+{
+    if constexpr (std::is_signed_v<T>) {
+        if (v < 0) {
+            const int r = cmp3_u64_float_(std::uint64_t{0} - static_cast<std::uint64_t>(v), -d);
+            return r == 2 ? 2 : -r;
+        }
+    }
+    return cmp3_u64_float_(static_cast<std::uint64_t>(v), d);
+}
 template <class A, class B>
 SNAKEHEAD_INLINE int cmp3_(A a0, B b0)
 {
@@ -1191,9 +1203,9 @@ SNAKEHEAD_INLINE int cmp3_(A a0, B b0)
     const auto a = cmp_operand_(a0);
     const auto b = cmp_operand_(b0);
     if constexpr (std::is_floating_point_v<decltype(b)>) {
-        return cmp3_u64_float_(a, b);   // a is the u64 (one side always is)
+        return cmp3_int_float_(a, b);
     } else if constexpr (std::is_floating_point_v<decltype(a)>) {
-        const int r = cmp3_u64_float_(b, a);
+        const int r = cmp3_int_float_(b, a);
         return r == 2 ? 2 : -r;
     } else {
         return std::cmp_less(a, b) ? -1 : std::cmp_equal(a, b) ? 0 : 1;
