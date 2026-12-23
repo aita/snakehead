@@ -142,6 +142,8 @@ PROGRAMS = [
     ("cells", "tests/hosts/vectors/cells.py", "tests/hosts/vectors/cells.py", []),
     # host functions with *args, keyword-only and `T | list[T]` parameters (tests/hosts/controls)
     ("presses", "tests/hosts/controls/presses.py", "tests/hosts/controls/presses.py", []),
+    # the worked example of docs/hosts.md, whose host has main() (tests/hosts/stage)
+    ("bounce", "tests/hosts/stage/run.py", "tests/hosts/stage/bounce.py", []),
     # host functions and methods as values (lambdas calling them, SPEC.md 5.2 B19)
     ("host_values", "tests/vm/hosts/gauge/values.py", "tests/vm/hosts/gauge/values.py", []),
     # a host's own driver calling the program's functions (the VM's embedding too: tests/vm/hosts/driven)
@@ -315,8 +317,10 @@ MODULE_HOST_ERROR = "needs its host API as a header (__cpp_header__)"
 # the programs against a host header that includes the runtime's C++ headers (its classes derive
 # snakehead::Object): the module form imports the runtime as a module, so the build falls back to
 # the header form, with a note, and runs them as any other
-RUNTIME_HEADER_HOSTS = {"meter", "host_values", "players", "motion", "cells", "presses"}
+RUNTIME_HEADER_HOSTS = {"meter", "host_values", "players", "motion", "cells", "presses", "bounce"}
 RUNTIME_HEADER_HOST_NOTE = "so the program is built in the header form"
+# those of them whose host has main() (runner=): in the header form with clang 19 and 20 too
+RUNTIME_HEADER_RUNNERS = {"bounce"}
 
 
 @functools.cache
@@ -765,9 +769,9 @@ def main() -> int:
                     sys.stderr.write(b.stdout + b.stderr)
                 continue
             if not headers and program in RUNTIME_HEADER_HOSTS and b.returncode == 0 \
-                    and (RUNTIME_HEADER_HOST_NOTE in b.stderr) != (clang_major(cc) not in (19, 20)):
+                    and (RUNTIME_HEADER_HOST_NOTE in b.stderr) != (noted := program in RUNTIME_HEADER_RUNNERS or clang_major(cc) not in (19, 20)):
                 ok = False
-                rows.append(f"| {program} | {label} | {'BUILT WITHOUT' if clang_major(cc) not in (19, 20) else 'BUILT WITH'} THE HEADER-FORM NOTE | | |")
+                rows.append(f"| {program} | {label} | {'BUILT WITHOUT' if noted else 'BUILT WITH'} THE HEADER-FORM NOTE | | |")
                 continue
             if b.returncode != 0 and cc == "msvc" and not headers and program in MSVC_MODULES_NOT_BUILT:
                 rows.append(f"| {program} | {label} | known not to build: {MSVC_MODULES_NOT_BUILT[program]} | | | |")
