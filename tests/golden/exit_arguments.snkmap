@@ -11,55 +11,55 @@ f 21 26 8 __init__
 34 12 return self
 f 30 35 11 __enter__
 38 14 def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None,
-45 16 if exc_type is None:
-46 17 print(self.name, "clean:", exc is None, tb is None)
-48 18 return False
-50 20 shown = tb is not None or exc_type.__name__ == "GeneratorExit"
-53 21 print(self.name, exc_type, exc_type.__name__, repr(exc), shown)
-72 22 return self.name == "swallow"
-f 40 73 14 __exit__
-88 26 def __enter__(self) -> "Quiet":
-93 27 return self
-f 89 94 26 __enter__
-97 29 def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None,
-102 31 if tb is not None:
-103 32 print("traceback")
-f 98 106 29 __exit__
-126 37 yield 1
-136 38 yield 2
-c 121 148 35 numbers
-164 36 with Manager("in generator"):
-c 152 201 35 numbers
-251 41 def main() -> None:
-258 42 with Manager("swallow"):
-268 43 raise KeyError("x")
-l 265 270
-271 42 with Manager("swallow"):
-274 44 with Manager("plain"):
-279 45 print("body")
-l 278 281
-282 44 with Manager("plain"):
-283 46 try:
-288 47 with Manager("keep"):
+46 16 if exc_type is None:
+47 17 print(self.name, "clean:", exc is None, tb is None)
+49 18 return False
+51 20 shown = tb is not None or exc_type.__name__ == "GeneratorExit"
+54 21 print(self.name, exc_type, exc_type.__name__, repr(exc), shown)
+76 22 return self.name == "swallow"
+f 40 77 14 __exit__
+92 26 def __enter__(self) -> "Quiet":
+97 27 return self
+f 93 98 26 __enter__
+101 29 def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None,
+106 31 if tb is not None:
+107 32 print("traceback")
+f 102 110 29 __exit__
+130 37 yield 1
+140 38 yield 2
+c 125 152 35 numbers
+168 36 with Manager("in generator"):
+c 156 204 35 numbers
+254 41 def main() -> None:
+261 42 with Manager("swallow"):
+270 43 raise KeyError("x")
+l 267 272
+273 42 with Manager("swallow"):
+276 44 with Manager("plain"):
+280 45 print("body")
+l 279 282
+283 44 with Manager("plain"):
+284 46 try:
+289 47 with Manager("keep"):
 295 48 raise ValueError("y")
 l 292 297
 298 47 with Manager("keep"):
-l 284 299
+l 285 299
 301 50 print("outside", e)
 l 300 303
 304 46 try:
 305 51 with Quiet():
-310 52 print(1)
-l 309 312
-314 51 with Quiet():
-317 53 for n in numbers():
-327 54 print(n)
-l 321 333
-l 334 338
-339 53 for n in numbers():
-340 55 g = numbers()
-344 56 print(next(g))
-352 57 g.close()
-f 252 356 41 main
-359 60 main()
-f 360 367 1 <module>
+309 52 print(1)
+l 308 311
+313 51 with Quiet():
+316 53 for n in numbers():
+325 54 print(n)
+l 319 331
+l 332 336
+338 53 for n in numbers():
+339 55 g = numbers()
+342 56 print(next(g))
+350 57 g.close()
+f 255 355 41 main
+358 60 main()
+f 359 366 1 <module>

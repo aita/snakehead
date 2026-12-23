@@ -54,6 +54,7 @@ snakehead::Int k2(snakehead::Int v)
     snakehead::shadow::root<1>(snk_roots_, floordiv_1);
     SNK_REQUIRE(snakehead::own::floordiv<2>(snakehead::Int(1), v - 4, floordiv_1), 16);
     snakehead::shadow::root<1>(snk_roots_, floordiv_1);
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
     return floordiv_1;
 }
@@ -128,6 +129,7 @@ void main()
             snakehead::shadow::root<0>(snk_roots_, ys);
             snakehead::shadow::safe_point();
         })));
+    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_PASS
     snakehead::list<snakehead::Int> zs{5, 3, 4};
     snakehead::shadow::root<1>(snk_roots_, zs);
@@ -158,6 +160,7 @@ void main()
             snakehead::shadow::root<2>(snk_roots_, ws);
             snakehead::shadow::safe_point();
         })));
+    snakehead::shadow::unroot<2>(snk_roots_);
     SNK_PASS
     snakehead::list<snakehead::str> ss{"abc", "d", "ef", "g"};
     snakehead::shadow::root<3>(snk_roots_, ss);
@@ -173,6 +176,7 @@ void main()
             snakehead::shadow::root<3>(snk_roots_, ss);
             snakehead::shadow::safe_point();
         })));
+    snakehead::shadow::unroot<3>(snk_roots_);
     SNK_PASS
     snakehead::try_(
         [&] {
@@ -187,6 +191,7 @@ void main()
             snakehead::shadow::safe_point();
             snakehead::print(tmp_1);
             snakehead::shadow::root<4>(snk_roots_, tmp_1);
+            snakehead::shadow::unroot<4>(snk_roots_);
             snakehead::shadow::safe_point();
         },
         snakehead::quiet(snakehead::except<snakehead::ZeroDivisionError>([&](snakehead::ZeroDivisionError*) {
@@ -210,6 +215,7 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::print("ok", tmp_2);
     snakehead::shadow::root<5>(snk_roots_, tmp_2);
+    snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::safe_point();
     std::int64_t n = 0;
     for (std::int64_t i = 0; i < 1000; i++) {
@@ -229,6 +235,7 @@ void main()
     snakehead::shadow::root<1>(snk_roots_, zs);
     snakehead::shadow::safe_point();
     zs.sort_by(::snk::sort_key_fault::k2, false);
+    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(54);
     snakehead::shadow::safe_point();
 }

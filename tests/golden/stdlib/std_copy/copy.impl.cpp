@@ -123,6 +123,7 @@ snakehead::Any copy(snakehead::Any x)
         SNK_CHECK(80);
         bool tmp_4 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(21), "",
                                                                   {cls, tmp_3}));
+        snakehead::shadow::unroot<5>(snk_roots_);
         SNK_CHECK(80);
         or_1 = tmp_4;
     }
@@ -133,6 +134,7 @@ snakehead::Any copy(snakehead::Any x)
         SNK_CHECK(80);
         bool tmp_6 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(21), "",
                                                                   {cls, tmp_5}));
+        snakehead::shadow::unroot<6>(snk_roots_);
         SNK_CHECK(80);
         or_1 = tmp_6;
     }
@@ -167,7 +169,6 @@ snakehead::Any copy(snakehead::Any x)
     }
     snakehead::shadow::root<3>(snk_roots_,
                                rv = ::snk::copy::_reduced(x, snakehead::box(snakehead::str("shallow"))));
-    snakehead::shadow::root<0>(snk_roots_, x);
     SNK_CHECK(89);
     if (rv.is_none()) {
         // L91: return __clone__(x)
@@ -264,10 +265,18 @@ snakehead::Any _reduced(snakehead::Any x, snakehead::Any how)
             snakehead::shadow::root<8>(snk_roots_, snk_u_1);
             snakehead::Any tmp_6 = snakehead::dyn::eval(snakehead::dyn::Op(6), "",
                                                         {snk_u, snk_u_1});
+            snakehead::shadow::unroot<6>(snk_roots_);
+            snakehead::shadow::unroot<8>(snk_roots_);
+            snakehead::shadow::unroot<7>(snk_roots_);
             SNK_CHECK(107);
             SNK_RAISE(snakehead::exception_with<Error>(tmp_6), 107);
         }
+        snakehead::shadow::unroot<5>(snk_roots_);
     }
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<3>(snk_roots_);
+    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::unroot<0>(snk_roots_);
     return snakehead::Any();
 }
 
@@ -295,9 +304,8 @@ snakehead::Any deepcopy(snakehead::Any x, snakehead::Any memo)
     } else {
         snakehead::shadow::root<2>(snk_roots_, value_1 = memo);
     }
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::Any _deepcopy_1 = ::snk::copy::_deepcopy(x, value_1);
-    snakehead::shadow::root<0>(snk_roots_, x);
-    snakehead::shadow::root<2>(snk_roots_, value_1);
     SNK_CHECK(116);
     return _deepcopy_1;
 }
@@ -381,6 +389,7 @@ snakehead::Any _deepcopy(snakehead::Any x, snakehead::Any memo)
         snakehead::shadow::safe_point();
         bool tmp_6 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(21), "",
                                                                   {cls, tmp_5}));
+        snakehead::shadow::unroot<7>(snk_roots_);
         SNK_CHECK(122);
         snakehead::shadow::safe_point();
         or_1 = tmp_6;
@@ -445,10 +454,7 @@ snakehead::Any _deepcopy(snakehead::Any x, snakehead::Any memo)
     snakehead::shadow::safe_point();
     if (tmp_10) {
         snakehead::shadow::root<4>(snk_roots_, y = ::snk::copy::_deepcopy_list(x, memo));
-        snakehead::shadow::root<1>(snk_roots_, memo);
-        snakehead::shadow::root<0>(snk_roots_, x);
         SNK_CHECK(130);
-        snakehead::shadow::safe_point();
     } else {
         // L131: elif cls is dict:
         //           y = _deepcopy_dict(x, memo)
@@ -483,10 +489,7 @@ snakehead::Any _deepcopy(snakehead::Any x, snakehead::Any memo)
         snakehead::shadow::safe_point();
         if (tmp_12) {
             snakehead::shadow::root<4>(snk_roots_, y = ::snk::copy::_deepcopy_dict(x, memo));
-            snakehead::shadow::root<1>(snk_roots_, memo);
-            snakehead::shadow::root<0>(snk_roots_, x);
             SNK_CHECK(132);
-            snakehead::shadow::safe_point();
         } else {
             // L133: elif cls is tuple:
             //           y = _deepcopy_tuple(x, memo)
@@ -519,10 +522,7 @@ snakehead::Any _deepcopy(snakehead::Any x, snakehead::Any memo)
             snakehead::shadow::safe_point();
             if (tmp_14) {
                 snakehead::shadow::root<4>(snk_roots_, y = ::snk::copy::_deepcopy_tuple(x, memo));
-                snakehead::shadow::root<1>(snk_roots_, memo);
-                snakehead::shadow::root<0>(snk_roots_, x);
                 SNK_CHECK(134);
-                snakehead::shadow::safe_point();
             } else {
                 // L135: elif cls is set:
                 //           y = set([_deepcopy(a, memo) for a in x])
@@ -572,14 +572,11 @@ snakehead::Any _deepcopy(snakehead::Any x, snakehead::Any memo)
                         SNK_SAFEPOINT(136);
                         // L136: [_deepcopy(a, memo) for a in x])
                         snakehead::Any _deepcopy_1 = ::snk::copy::_deepcopy(snk_h_v_a_136_16, memo);
-                        snakehead::shadow::root<14>(snk_roots_, snk_h_v_a_136_16);
-                        snakehead::shadow::root<1>(snk_roots_, memo);
                         SNK_CHECK(136);
                         snk_h_comp_136_16.append(_deepcopy_1);
                     }
                     snakehead::shadow::root<14>(snk_roots_, snk_h_v_a_136_16);
                     SNK_CHECK(136);
-                    snakehead::shadow::safe_point();
                     snakehead::Any tmp_18 = snakehead::dyn::eval(snakehead::dyn::Op(41), "",
                                                                  {snakehead::box(snk_h_comp_136_16)});
                     snakehead::shadow::root<17>(snk_roots_, tmp_18);
@@ -588,6 +585,11 @@ snakehead::Any _deepcopy(snakehead::Any x, snakehead::Any memo)
                     snakehead::shadow::safe_point();
                     snakehead::shadow::root<4>(snk_roots_,
                                                y = snakehead::dyn::eval(snakehead::dyn::Op(49), "set", {tmp_18}));
+                    snakehead::shadow::unroot<16>(snk_roots_);
+                    snakehead::shadow::unroot<13>(snk_roots_);
+                    snakehead::shadow::unroot<14>(snk_roots_);
+                    snakehead::shadow::unroot<15>(snk_roots_);
+                    snakehead::shadow::unroot<17>(snk_roots_);
                     SNK_CHECK(136);
                     snakehead::shadow::safe_point();
                 } else {
@@ -638,14 +640,11 @@ snakehead::Any _deepcopy(snakehead::Any x, snakehead::Any memo)
                             // L138: [_deepcopy(a, memo) for a in x])
                             snakehead::Any _deepcopy_2 = ::snk::copy::_deepcopy(snk_h_v_a_138_22,
                                                                                 memo);
-                            snakehead::shadow::root<20>(snk_roots_, snk_h_v_a_138_22);
-                            snakehead::shadow::root<1>(snk_roots_, memo);
                             SNK_CHECK(138);
                             snk_h_comp_138_22.append(_deepcopy_2);
                         }
                         snakehead::shadow::root<20>(snk_roots_, snk_h_v_a_138_22);
                         SNK_CHECK(138);
-                        snakehead::shadow::safe_point();
                         snakehead::Any tmp_22 = snakehead::dyn::eval(snakehead::dyn::Op(41), "",
                                                                      {snakehead::box(snk_h_comp_138_22)});
                         snakehead::shadow::root<23>(snk_roots_, tmp_22);
@@ -654,6 +653,11 @@ snakehead::Any _deepcopy(snakehead::Any x, snakehead::Any memo)
                         snakehead::shadow::safe_point();
                         snakehead::shadow::root<4>(snk_roots_,
                                                    y = snakehead::dyn::eval(snakehead::dyn::Op(49), "frozenset", {tmp_22}));
+                        snakehead::shadow::unroot<22>(snk_roots_);
+                        snakehead::shadow::unroot<19>(snk_roots_);
+                        snakehead::shadow::unroot<20>(snk_roots_);
+                        snakehead::shadow::unroot<21>(snk_roots_);
+                        snakehead::shadow::unroot<23>(snk_roots_);
                         SNK_CHECK(138);
                         snakehead::shadow::safe_point();
                     } else {
@@ -699,16 +703,12 @@ snakehead::Any _deepcopy(snakehead::Any x, snakehead::Any memo)
                             } else {
                                 snakehead::shadow::root<6>(snk_roots_,
                                                            rv = ::snk::copy::_reduced(x, snakehead::box(snakehead::str("deep"))));
-                                snakehead::shadow::root<0>(snk_roots_, x);
                                 SNK_CHECK(146);
                                 snakehead::shadow::safe_point();
                                 if (rv.is_none()) {
                                     snakehead::shadow::root<4>(snk_roots_,
                                                                y = ::snk::copy::_deepcopy_object(x, memo));
-                                    snakehead::shadow::root<1>(snk_roots_, memo);
-                                    snakehead::shadow::root<0>(snk_roots_, x);
                                     SNK_CHECK(148);
-                                    snakehead::shadow::safe_point();
                                 } else {
                                     if (snakehead::any_is_str(rv)) {
                                         snakehead::shadow::root<6>(snk_roots_, rv);
@@ -734,6 +734,9 @@ snakehead::Any _deepcopy(snakehead::Any x, snakehead::Any memo)
                                         snakehead::shadow::safe_point();
                                         snakehead::shadow::root<4>(snk_roots_,
                                                                    y = snakehead::dyn::eval(snakehead::dyn::Op(37), "/*", {snk_u, tmp_25, tmp_26}));
+                                        snakehead::shadow::unroot<25>(snk_roots_);
+                                        snakehead::shadow::unroot<26>(snk_roots_);
+                                        snakehead::shadow::unroot<27>(snk_roots_);
                                         SNK_CHECK(152);
                                         snakehead::shadow::safe_point();
                                     }
@@ -743,10 +746,15 @@ snakehead::Any _deepcopy(snakehead::Any x, snakehead::Any memo)
                             }
                             snakehead::shadow::safe_point();
                         }
+                        snakehead::shadow::unroot<24>(snk_roots_);
                     }
+                    snakehead::shadow::unroot<18>(snk_roots_);
                 }
+                snakehead::shadow::unroot<12>(snk_roots_);
             }
+            snakehead::shadow::unroot<11>(snk_roots_);
         }
+        snakehead::shadow::unroot<10>(snk_roots_);
     }
     // L155: if y is not x:
     //           memo[d] = y
@@ -759,10 +767,7 @@ snakehead::Any _deepcopy(snakehead::Any x, snakehead::Any memo)
         SNK_CHECK(156);
         snakehead::shadow::safe_point();
         ::snk::copy::_keep_alive(x, memo);
-        snakehead::shadow::root<1>(snk_roots_, memo);
-        snakehead::shadow::root<0>(snk_roots_, x);
         SNK_CHECK(157);
-        snakehead::shadow::safe_point();
     }
     return y;
 }
@@ -825,15 +830,13 @@ snakehead::Any _deepcopy_list(snakehead::Any x, snakehead::Any memo)
         // L166: append(_deepcopy(a, memo))
         snakehead::Any _deepcopy_1 = ::snk::copy::_deepcopy(a, memo);
         snakehead::shadow::root<9>(snk_roots_, _deepcopy_1);
-        snakehead::shadow::root<4>(snk_roots_, a);
-        snakehead::shadow::root<1>(snk_roots_, memo);
         SNK_CHECK(166);
         snakehead::dyn::eval(snakehead::dyn::Op(37), "", {append, _deepcopy_1});
+        snakehead::shadow::unroot<9>(snk_roots_);
         SNK_CHECK(166);
     }
     snakehead::shadow::root<6>(snk_roots_, _dyn_a_165_4);
     SNK_CHECK(165);
-    snakehead::shadow::safe_point();
     return y;
 }
 
@@ -881,14 +884,11 @@ snakehead::Any _deepcopy_tuple(snakehead::Any x, snakehead::Any memo)
         SNK_SAFEPOINT(171);
         // L171: [_deepcopy(a, memo) for a in x]
         snakehead::Any _deepcopy_1 = ::snk::copy::_deepcopy(snk_h_v_a_171_8, memo);
-        snakehead::shadow::root<6>(snk_roots_, snk_h_v_a_171_8);
-        snakehead::shadow::root<1>(snk_roots_, memo);
         SNK_CHECK(171);
         snk_h_comp_171_8.append(_deepcopy_1);
     }
     snakehead::shadow::root<6>(snk_roots_, snk_h_v_a_171_8);
     SNK_CHECK(171);
-    snakehead::shadow::safe_point();
     snakehead::shadow::root<2>(snk_roots_,
                                y = snakehead::dyn::eval(snakehead::dyn::Op(41), "", {snakehead::box(snk_h_comp_171_8)}));
     snakehead::shadow::root<5>(snk_roots_, snk_h_comp_171_8);
@@ -912,6 +912,7 @@ snakehead::Any _deepcopy_tuple(snakehead::Any x, snakehead::Any memo)
         snakehead::shadow::safe_point();
         snakehead::Any tmp_5 = snakehead::dyn::eval(snakehead::dyn::Op(38), "", {memo, tmp_4});
         snakehead::shadow::root<11>(snk_roots_, tmp_5);
+        snakehead::shadow::unroot<10>(snk_roots_);
         SNK_CHECK(175);
         snakehead::shadow::safe_point();
         return tmp_5;
@@ -958,7 +959,6 @@ snakehead::Any _deepcopy_tuple(snakehead::Any x, snakehead::Any memo)
     }
     snakehead::shadow::root<12>(snk_roots_, snk_h_item176_8);
     SNK_CHECK(176);
-    snakehead::shadow::safe_point();
     return x;
 }
 
@@ -1027,20 +1027,17 @@ snakehead::Any _deepcopy_dict(snakehead::Any x, snakehead::Any memo)
         // L186: y[_deepcopy(key, memo)] = _deepcopy(value, memo)
         snakehead::Any _deepcopy_1 = ::snk::copy::_deepcopy(value, memo);
         snakehead::shadow::root<11>(snk_roots_, _deepcopy_1);
-        snakehead::shadow::root<4>(snk_roots_, value);
-        snakehead::shadow::root<1>(snk_roots_, memo);
         SNK_CHECK(186);
         snakehead::Any _deepcopy_2 = ::snk::copy::_deepcopy(key, memo);
         snakehead::shadow::root<12>(snk_roots_, _deepcopy_2);
-        snakehead::shadow::root<3>(snk_roots_, key);
-        snakehead::shadow::root<1>(snk_roots_, memo);
         SNK_CHECK(186);
         snakehead::dyn::eval(snakehead::dyn::Op(39), "", {y, _deepcopy_2, _deepcopy_1});
+        snakehead::shadow::unroot<11>(snk_roots_);
+        snakehead::shadow::unroot<12>(snk_roots_);
         SNK_CHECK(186);
     }
     snakehead::shadow::root<6>(snk_roots_, snk_h_item185_8);
     SNK_CHECK(185);
-    snakehead::shadow::safe_point();
     return y;
 }
 
@@ -1112,16 +1109,16 @@ snakehead::Any _deepcopy_object(snakehead::Any x, snakehead::Any memo)
             SNK_CHECK(195);
             snakehead::Any _deepcopy_1 = ::snk::copy::_deepcopy(tmp_6, memo);
             snakehead::shadow::root<11>(snk_roots_, _deepcopy_1);
-            snakehead::shadow::root<10>(snk_roots_, tmp_6);
-            snakehead::shadow::root<1>(snk_roots_, memo);
             SNK_CHECK(195);
             snakehead::dyn::eval(snakehead::dyn::Op(49), "setattr", {y, name, _deepcopy_1});
+            snakehead::shadow::unroot<11>(snk_roots_);
+            snakehead::shadow::unroot<10>(snk_roots_);
             SNK_CHECK(195);
         }
+        snakehead::shadow::unroot<9>(snk_roots_);
     }
     snakehead::shadow::root<5>(snk_roots_, _dyn_name_193_4);
     SNK_CHECK(193);
-    snakehead::shadow::safe_point();
     return y;
 }
 
@@ -1259,17 +1256,18 @@ snakehead::Any _reconstruct(snakehead::Any x, snakehead::Any memo, snakehead::An
             SNK_SAFEPOINT(220);
             // L220: [_deepcopy(arg, memo) for arg in args]
             snakehead::Any _deepcopy_1 = ::snk::copy::_deepcopy(snk_h_v_arg_220_15, memo);
-            snakehead::shadow::root<14>(snk_roots_, snk_h_v_arg_220_15);
-            snakehead::shadow::root<1>(snk_roots_, memo);
             SNK_CHECK(220);
             snk_h_comp_220_15.append(_deepcopy_1);
         }
         snakehead::shadow::root<14>(snk_roots_, snk_h_v_arg_220_15);
         SNK_CHECK(220);
-        snakehead::shadow::safe_point();
         snakehead::shadow::root<3>(snk_roots_,
                                    args = snakehead::dyn::eval(snakehead::dyn::Op(41), "", {snakehead::box(snk_h_comp_220_15)}));
         snakehead::shadow::root<13>(snk_roots_, snk_h_comp_220_15);
+        snakehead::shadow::unroot<16>(snk_roots_);
+        snakehead::shadow::unroot<13>(snk_roots_);
+        snakehead::shadow::unroot<14>(snk_roots_);
+        snakehead::shadow::unroot<15>(snk_roots_);
         SNK_CHECK(220);
         snakehead::shadow::safe_point();
     }
@@ -1298,6 +1296,7 @@ snakehead::Any _reconstruct(snakehead::Any x, snakehead::Any memo, snakehead::An
         SNK_CHECK(223);
         snakehead::shadow::safe_point();
         snakehead::dyn::eval(snakehead::dyn::Op(39), "", {memo, tmp_7, y});
+        snakehead::shadow::unroot<19>(snk_roots_);
         SNK_CHECK(223);
         snakehead::shadow::safe_point();
     }
@@ -1310,10 +1309,7 @@ snakehead::Any _reconstruct(snakehead::Any x, snakehead::Any memo, snakehead::An
         snakehead::shadow::safe_point();
         if (tmp_8) {
             snakehead::shadow::root<4>(snk_roots_, state_ = ::snk::copy::_deepcopy(state_, memo));
-            snakehead::shadow::root<1>(snk_roots_, memo);
-            snakehead::shadow::root<4>(snk_roots_, state_);
             SNK_CHECK(227);
-            snakehead::shadow::safe_point();
         }
         // L228: if hasattr(y, '__setstate__'):
         //           y.__setstate__(state)
@@ -1370,6 +1366,7 @@ snakehead::Any _reconstruct(snakehead::Any x, snakehead::Any memo, snakehead::An
                 snakehead::shadow::safe_point();
                 snakehead::shadow::root<4>(snk_roots_, state_ = values_1.first);
                 snakehead::shadow::root<9>(snk_roots_, slotstate = values_1.second);
+                snakehead::shadow::unroot<22>(snk_roots_);
             } else {
                 snakehead::shadow::root<9>(snk_roots_, slotstate = snakehead::Any());
                 snakehead::shadow::safe_point();
@@ -1408,8 +1405,11 @@ snakehead::Any _reconstruct(snakehead::Any x, snakehead::Any memo, snakehead::An
                     SNK_CHECK(237);
                 }
                 snakehead::shadow::root<23>(snk_roots_, snk_h_item236_20);
+                snakehead::shadow::unroot<26>(snk_roots_);
+                snakehead::shadow::unroot<23>(snk_roots_);
+                snakehead::shadow::unroot<24>(snk_roots_);
+                snakehead::shadow::unroot<25>(snk_roots_);
                 SNK_CHECK(236);
-                snakehead::shadow::safe_point();
             }
             snakehead::shadow::safe_point();
             if (!slotstate.is_none()) {
@@ -1446,11 +1446,15 @@ snakehead::Any _reconstruct(snakehead::Any x, snakehead::Any memo, snakehead::An
                     SNK_CHECK(240);
                 }
                 snakehead::shadow::root<28>(snk_roots_, snk_h_item239_20);
+                snakehead::shadow::unroot<31>(snk_roots_);
+                snakehead::shadow::unroot<28>(snk_roots_);
+                snakehead::shadow::unroot<29>(snk_roots_);
+                snakehead::shadow::unroot<30>(snk_roots_);
                 SNK_CHECK(239);
-                snakehead::shadow::safe_point();
             }
             snakehead::shadow::safe_point();
         }
+        snakehead::shadow::unroot<20>(snk_roots_);
     }
     snakehead::shadow::safe_point();
     if (!listiter.is_none()) {
@@ -1485,15 +1489,15 @@ snakehead::Any _reconstruct(snakehead::Any x, snakehead::Any memo, snakehead::An
                 SNK_SAFEPOINT(244);
                 snakehead::shadow::root<12>(snk_roots_, item = _dyn_item_244_12);
                 snakehead::shadow::root<12>(snk_roots_, item = ::snk::copy::_deepcopy(item, memo));
-                snakehead::shadow::root<12>(snk_roots_, item);
-                snakehead::shadow::root<1>(snk_roots_, memo);
                 SNK_CHECK(245);
                 snakehead::dyn::eval(snakehead::dyn::Op(36), "append", {y, item});
                 SNK_CHECK(246);
             }
             snakehead::shadow::root<33>(snk_roots_, _dyn_item_244_12);
+            snakehead::shadow::unroot<33>(snk_roots_);
+            snakehead::shadow::unroot<35>(snk_roots_);
+            snakehead::shadow::unroot<34>(snk_roots_);
             SNK_CHECK(244);
-            snakehead::shadow::safe_point();
         } else {
             snakehead::Any _dyn_item_248_12;
             snakehead::shadow::root<36>(snk_roots_, _dyn_item_248_12);
@@ -1516,8 +1520,10 @@ snakehead::Any _reconstruct(snakehead::Any x, snakehead::Any memo, snakehead::An
                 SNK_CHECK(249);
             }
             snakehead::shadow::root<36>(snk_roots_, _dyn_item_248_12);
+            snakehead::shadow::unroot<36>(snk_roots_);
+            snakehead::shadow::unroot<38>(snk_roots_);
+            snakehead::shadow::unroot<37>(snk_roots_);
             SNK_CHECK(248);
-            snakehead::shadow::safe_point();
         }
     }
     snakehead::shadow::safe_point();
@@ -1553,29 +1559,27 @@ snakehead::Any _reconstruct(snakehead::Any x, snakehead::Any memo, snakehead::An
                 snakehead::shadow::root<39>(snk_roots_, snk_h_item252_16);
                 snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(252);
-                auto snk_held_6 = snakehead::dyn::as_pair(snakehead::dyn::eval(snakehead::dyn::Op(48),
+                auto snk_held_5 = snakehead::dyn::as_pair(snakehead::dyn::eval(snakehead::dyn::Op(48),
                                                                                "2",
                                                                                {snk_h_item252_16}));
-                snakehead::shadow::root<42>(snk_roots_, snk_held_6);
-                auto& [_dyn_key_252_12, _dyn_value_252_12] = snk_held_6;
+                snakehead::shadow::root<42>(snk_roots_, snk_held_5);
+                auto& [_dyn_key_252_12, _dyn_value_252_12] = snk_held_5;
                 SNK_CHECK(252);
                 snakehead::shadow::root<10>(snk_roots_, key = _dyn_key_252_12);
                 snakehead::shadow::root<11>(snk_roots_, value = _dyn_value_252_12);
                 snakehead::shadow::root<10>(snk_roots_, key = ::snk::copy::_deepcopy(key, memo));
-                snakehead::shadow::root<10>(snk_roots_, key);
-                snakehead::shadow::root<1>(snk_roots_, memo);
                 SNK_CHECK(253);
                 snakehead::shadow::root<11>(snk_roots_,
                                             value = ::snk::copy::_deepcopy(value, memo));
-                snakehead::shadow::root<1>(snk_roots_, memo);
-                snakehead::shadow::root<11>(snk_roots_, value);
                 SNK_CHECK(254);
                 snakehead::dyn::eval(snakehead::dyn::Op(39), "", {y, key, value});
                 SNK_CHECK(255);
             }
             snakehead::shadow::root<39>(snk_roots_, snk_h_item252_16);
+            snakehead::shadow::unroot<41>(snk_roots_);
+            snakehead::shadow::unroot<39>(snk_roots_);
+            snakehead::shadow::unroot<40>(snk_roots_);
             SNK_CHECK(252);
-            snakehead::shadow::safe_point();
         } else {
             snakehead::Any snk_h_item257_16;
             snakehead::shadow::root<43>(snk_roots_, snk_h_item257_16);
@@ -1593,11 +1597,11 @@ snakehead::Any _reconstruct(snakehead::Any x, snakehead::Any memo, snakehead::An
                 snakehead::shadow::root<43>(snk_roots_, snk_h_item257_16);
                 snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(257);
-                auto snk_held_5 = snakehead::dyn::as_pair(snakehead::dyn::eval(snakehead::dyn::Op(48),
+                auto snk_held_6 = snakehead::dyn::as_pair(snakehead::dyn::eval(snakehead::dyn::Op(48),
                                                                                "2",
                                                                                {snk_h_item257_16}));
-                snakehead::shadow::root<46>(snk_roots_, snk_held_5);
-                auto& [_dyn_key_257_12, _dyn_value_257_12] = snk_held_5;
+                snakehead::shadow::root<46>(snk_roots_, snk_held_6);
+                auto& [_dyn_key_257_12, _dyn_value_257_12] = snk_held_6;
                 SNK_CHECK(257);
                 snakehead::shadow::root<10>(snk_roots_, key = _dyn_key_257_12);
                 snakehead::shadow::root<11>(snk_roots_, value = _dyn_value_257_12);
@@ -1605,10 +1609,26 @@ snakehead::Any _reconstruct(snakehead::Any x, snakehead::Any memo, snakehead::An
                 SNK_CHECK(258);
             }
             snakehead::shadow::root<43>(snk_roots_, snk_h_item257_16);
+            snakehead::shadow::unroot<45>(snk_roots_);
+            snakehead::shadow::unroot<43>(snk_roots_);
+            snakehead::shadow::unroot<44>(snk_roots_);
             SNK_CHECK(257);
-            snakehead::shadow::safe_point();
         }
     }
+    snakehead::shadow::unroot<3>(snk_roots_);
+    snakehead::shadow::unroot<7>(snk_roots_);
+    snakehead::shadow::unroot<6>(snk_roots_);
+    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::unroot<12>(snk_roots_);
+    snakehead::shadow::unroot<10>(snk_roots_);
+    snakehead::shadow::unroot<5>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<9>(snk_roots_);
+    snakehead::shadow::unroot<4>(snk_roots_);
+    snakehead::shadow::unroot<17>(snk_roots_);
+    snakehead::shadow::unroot<18>(snk_roots_);
+    snakehead::shadow::unroot<11>(snk_roots_);
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
     return y;
 }

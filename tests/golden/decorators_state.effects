@@ -1,0 +1,13 @@
+note: noraise; may allocate: line 10 allocates a str
+counted: noraise; may allocate: line 22 makes a function value, which allocates
+_decorated_one: noraise; noalloc
+_decorated_two: noraise; noalloc
+outer: noraise; may allocate: line 42 makes a function value, which allocates
+main: noraise; may allocate: line 57 calls a function value, which may do anything
+$init: noraise; may allocate: line 6 allocates a list
+$start: noraise; may allocate: line 56 calls $init, which allocates a list (line 6)
+deco (line 12): noraise; may allocate: line 13 allocates a str
+wrapper (line 22): noraise; may allocate: line 24 makes an int that has no range (`calls` is shared with a closure that assigns it), which may be a big int, which allocates
+wrapper (line 43): noraise; may allocate: line 44 calls a function value, which may do anything
+scaled (line 42): noraise; may allocate: line 43 makes a function value, which allocates
+_decorated_inner (line 48): noraise; may allocate: line 51 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates

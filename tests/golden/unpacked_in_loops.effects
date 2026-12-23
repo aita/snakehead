@@ -1,0 +1,4 @@
+Box.__init__: noraise; noalloc
+pick: may raise IndexError; may allocate: line 11 makes an int that has no range (`boxes[i].n` is a field of plain int), which may be a big int, which allocates
+run: may raise IndexError; may allocate: line 15 allocates a Box object (it escapes: stored in a literal at line 15)
+main: may raise IndexError; may allocate: line 37 calls run, which allocates a Box object (it escapes: stored in a literal at line 15) (line 15)

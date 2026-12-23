@@ -66,6 +66,7 @@ void Under::init_(snakehead::Int k)
         SNK_CHECK(19);
         snakehead::shadow::safe_point();
     }
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::set_field(this, &Under::c, &Under::fields_set_,
                          0) = snakehead::stored<snakehead::list<snakehead::Int>>(this, snakehead::list<snakehead::Int>{5});
     snakehead::shadow::root<0>(snk_roots_, this);
@@ -237,8 +238,8 @@ void main()
     static constexpr snakehead::Function fn_{"main", "super_init_late_nested.py", 60};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::stack<Tried> tried_obj;
     SNK_ROOTS(depth_.context(), snakehead::stack<Tried>, snakehead::stack<Named>, Under*, Tried*);
+    snakehead::stack<Tried> tried_obj;
     snakehead::shadow::root<0>(snk_roots_, tried_obj);
     snakehead::stack<Named> named_obj;
     snakehead::shadow::root<1>(snk_roots_, named_obj);
@@ -255,6 +256,7 @@ void main()
                     snakehead::shadow::root<2>(snk_roots_, u);
                     SNK_CHECK(63);
                     u->show();
+                    snakehead::shadow::unroot<2>(snk_roots_);
                     SNK_CHECK(64);
                 },
                 snakehead::except<snakehead::AttributeError>([&](snakehead::AttributeError* e) {
@@ -268,8 +270,8 @@ void main()
     SNK_CHECK(67);
     snakehead::shadow::safe_point();
     t->show();
+    snakehead::shadow::unroot<3>(snk_roots_);
     SNK_CHECK(68);
-    snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
             SNK_FRAME(void);

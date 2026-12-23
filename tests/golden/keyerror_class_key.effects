@@ -1,0 +1,3 @@
+classes: may raise IndexError, ValueError; may allocate: line 20 allocates a dict
+fixed: noraise; may allocate: line 42 may make an int outside the small range ([0, 2**64 - 1]), a big int, which allocates
+main: may raise IndexError, ValueError; may allocate: line 48 calls classes, which allocates a dict (line 20)

@@ -395,6 +395,7 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
     end
   | ExprStmt x -> (
     match x.e with
+    | Local { vglobal = None; vforward = None; _ } -> [ comment () ]   (* (a read alone does nothing: assigned, by Defassign) *)
     | Call ((Func { extern = Some { cpp; reenters = true; _ }; _ } as callee), args, order) ->
       (* true: the script code it ran failed; the fault it reported goes on outward
          (snakehead::reentry_failed) unless it handed the exception on (snakehead_host_raise,
@@ -447,7 +448,7 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
       let t = match l.e with
         | Call (Builtin { bk = DictView view; _ }, [ d ], _) ->
           let dt = cty d.ty in
-          Printf.sprintf "%s::view<%s::%s>" dt dt
+          Printf.sprintf (if has_type_var l.ty then "typename %s::template view<typename %s::%s>" else "%s::view<%s::%s>") dt dt
             (match view with "keys" -> "Key" | "values" -> "Value" | _ -> "Item")
         | _ -> cty l.ty in
       split pre

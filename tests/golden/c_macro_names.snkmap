@@ -8,40 +8,40 @@ file c_macro_names.impl.cpp c_macro_names.py
 0 54 main()
 22 22 def __init__(self, EPERM: int) -> None:
 29 23 self.EACCES = EPERM + 1
-31 24 self.M_E = 2.71
-f 23 32 22 __init__
-35 26 def stdout(self, R_OK: int) -> int:
-40 27 return self.EACCES + R_OK
-f 36 41 26 stdout
-59 31 def __init__(self) -> None:
-64 32 self.LC_ALL = 3
-f 60 65 31 __init__
-98 12 def FLT_MAX(EOF: int, NULL: int = 7) -> int:
-103 13 ULONG_MAX = EOF + NULL
-104 14 return ULONG_MAX
-f 99 105 12 FLT_MAX
-108 17 def errno(stdin: int) -> int:
-113 18 return stdin * 2
-f 109 114 17 errno
-117 39 def main() -> None:
-132 40 print(M_PI, DBL_MAX, EINVAL, SEEK_SET, PATH_MAX)
-137 41 print(FLT_MAX(1), FLT_MAX(1, NULL=2), errno(21))
-154 42 c = CLOCK_REALTIME(5)
-159 43 print(c.EACCES, c.M_E, c.stdout(10))
-170 44 d = INTPTR_MAX(1)
-175 45 print(d.EACCES, PATH_MAX_().LC_ALL)
-184 46 _environ = 1
-185 47 _doserrno = _environ + 1
-186 48 print(_environ, _doserrno)
-188 49 STDIN_FILENO = [EINVAL, SEEK_SET]
-192 50 print(STDIN_FILENO, [M_PI for M_PI in range(3)])
-f 118 202 39 main
-205 5 M_PI: float = 3.14159
-211 6 DBL_MAX: float = 1.5
-212 7 EINVAL: int = 22
-213 8 SEEK_SET: int = 0
-214 9 PATH_MAX: int = 4096
-f 206 215 1 <module>
-218 5 M_PI: float = 3.14159
-237 39 def main() -> None:
-242 54 main()
+32 24 self.M_E = 2.71
+f 23 33 22 __init__
+36 26 def stdout(self, R_OK: int) -> int:
+41 27 return self.EACCES + R_OK
+f 37 42 26 stdout
+60 31 def __init__(self) -> None:
+65 32 self.LC_ALL = 3
+f 61 66 31 __init__
+99 12 def FLT_MAX(EOF: int, NULL: int = 7) -> int:
+104 13 ULONG_MAX = EOF + NULL
+105 14 return ULONG_MAX
+f 100 106 12 FLT_MAX
+109 17 def errno(stdin: int) -> int:
+114 18 return stdin * 2
+f 110 115 17 errno
+118 39 def main() -> None:
+133 40 print(M_PI, DBL_MAX, EINVAL, SEEK_SET, PATH_MAX)
+138 41 print(FLT_MAX(1), FLT_MAX(1, NULL=2), errno(21))
+150 42 c = CLOCK_REALTIME(5)
+155 43 print(c.EACCES, c.M_E, c.stdout(10))
+164 44 d = INTPTR_MAX(1)
+169 45 print(d.EACCES, PATH_MAX_().LC_ALL)
+180 46 _environ = 1
+181 47 _doserrno = _environ + 1
+182 48 print(_environ, _doserrno)
+184 49 STDIN_FILENO = [EINVAL, SEEK_SET]
+188 50 print(STDIN_FILENO, [M_PI for M_PI in range(3)])
+f 119 200 39 main
+203 5 M_PI: float = 3.14159
+209 6 DBL_MAX: float = 1.5
+210 7 EINVAL: int = 22
+211 8 SEEK_SET: int = 0
+212 9 PATH_MAX: int = 4096
+f 204 213 1 <module>
+216 5 M_PI: float = 3.14159
+235 39 def main() -> None:
+240 54 main()

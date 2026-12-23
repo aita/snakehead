@@ -105,28 +105,28 @@ file itertools.cppm ../../stdlib/itertools.py
 1226 329 raise ValueError("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
 1229 330 if by < 1:
 1231 331 raise ValueError("Step for islice() must be a positive integer or None.")
-1234 332 return _islice(iter(iterable), first, -1 if stop is None else stop, by)
-1244 358 def _advance[T](it: Iterator[T]) -> bool:
-1250 359 for _ in it:
-1252 360 return True
-1254 359 for _ in it:
-1255 361 return False
-1259 364 def _take[T](it: Iterator[T]) -> list[T]:
-1267 365 for x in it:
-1271 366 return [x]
-1274 365 for x in it:
-1275 367 return []
-1286 472 def permutations[T](iterable: Iterable[T], r: int | None = None) -> Iterator[tuple[T, ...]]:
-1292 477 pool = [x for x in iterable]
-1311 478 n = len(pool)
-1313 479 k = n if r is None else r
-1316 480 if k < 0:
-1318 481 raise ValueError("r must be non-negative")
-1321 482 return _permutations(pool, k)
-1328 515 def combinations[T](iterable: Iterable[T], r: int) -> Iterator[tuple[T, ...]]:
-1336 520 if r < 0:
-1338 521 raise ValueError("r must be non-negative")
-1342 522 return _combinations([x for x in iterable], r)
+1237 332 return _islice(iter(iterable), first, -1 if stop is None else stop, by)
+1247 358 def _advance[T](it: Iterator[T]) -> bool:
+1253 359 for _ in it:
+1259 360 return True
+1262 359 for _ in it:
+1263 361 return False
+1267 364 def _take[T](it: Iterator[T]) -> list[T]:
+1273 365 for x in it:
+1279 366 return [x]
+1284 365 for x in it:
+1285 367 return []
+1296 472 def permutations[T](iterable: Iterable[T], r: int | None = None) -> Iterator[tuple[T, ...]]:
+1302 477 pool = [x for x in iterable]
+1324 478 n = len(pool)
+1326 479 k = n if r is None else r
+1329 480 if k < 0:
+1331 481 raise ValueError("r must be non-negative")
+1334 482 return _permutations(pool, k)
+1341 515 def combinations[T](iterable: Iterable[T], r: int) -> Iterator[tuple[T, ...]]:
+1349 520 if r < 0:
+1351 521 raise ValueError("r must be non-negative")
+1355 522 return _combinations([x for x in iterable], r)
 file itertools.impl.cpp ../../stdlib/itertools.py
 60 58 n = start
 61 59 while True:
@@ -145,40 +145,40 @@ f 33 38 12 label
 f 41 46 26 <lambda>
 51 16 def main() -> None:
 57 17 print(list(itertools.islice([1, 2, 3, 4], 2)))
-l 105 116
+l 106 116
 l 117 121
-127 18 print(list(itertools.combinations([1, 2, 3], 2)))
-l 140 151
-l 152 156
-162 19 print(list(itertools.permutations([1, 2, 3], 2)))
-l 176 187
-l 188 192
-198 20 print(list(itertools.batched([1, 2, 3, 4, 5], 2)))
-l 212 223
-l 224 228
-234 21 print(list(islice("abcdef", 1, 5, 2)), list(batched("abcde", 3)))
-l 248 259
-l 260 264
-l 280 291
-l 292 296
-303 22 print(sorted(itertools.permutations([3, 1], 2)), sum(itertools.islice([5, 6, 7], 2)))
-l 317 328
-l 329 333
-l 354 365
-l 366 370
-381 23 print(list(itertools.starmap(add, [(1, 2), (3, 4)])))
-l 390 402
-l 403 407
-413 24 print(list(starmap(label, [(2, "ab"), (0, "x"), (1, "y")])))
-l 422 434
-l 435 439
-445 25 print(list(starmap(add, zip([1, 2, 3], [10, 20, 30]))))
-l 454 466
-l 467 471
-477 26 it = starmap(lambda a, b: a * b, [(2, 3), (4, 5)])
-485 27 print(next(it), next(it), next(it, -1))
-f 52 505 16 main
-508 4 import itertools
-513 30 main()
-f 509 516 1 <module>
-519 4 import itertools
+129 18 print(list(itertools.combinations([1, 2, 3], 2)))
+l 143 153
+l 154 158
+167 19 print(list(itertools.permutations([1, 2, 3], 2)))
+l 182 192
+l 193 197
+206 20 print(list(itertools.batched([1, 2, 3, 4, 5], 2)))
+l 221 231
+l 232 236
+245 21 print(list(islice("abcdef", 1, 5, 2)), list(batched("abcde", 3)))
+l 260 270
+l 271 275
+l 294 304
+l 305 309
+320 22 print(sorted(itertools.permutations([3, 1], 2)), sum(itertools.islice([5, 6, 7], 2)))
+l 335 345
+l 346 350
+l 375 385
+l 386 390
+404 23 print(list(itertools.starmap(add, [(1, 2), (3, 4)])))
+l 413 424
+l 425 429
+437 24 print(list(starmap(label, [(2, "ab"), (0, "x"), (1, "y")])))
+l 446 457
+l 458 462
+471 25 print(list(starmap(add, zip([1, 2, 3], [10, 20, 30]))))
+l 480 491
+l 492 496
+504 26 it = starmap(lambda a, b: a * b, [(2, 3), (4, 5)])
+513 27 print(next(it), next(it), next(it, -1))
+f 52 534 16 main
+537 4 import itertools
+542 30 main()
+f 538 545 1 <module>
+548 4 import itertools

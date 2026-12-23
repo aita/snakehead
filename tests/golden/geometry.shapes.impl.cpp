@@ -44,11 +44,11 @@ snakehead::str Shape::describe()
     SNK_ENTER();
     // L14: return f"{self.name} at ({self.at.x}, {self.at.y}) area {self.area():.2f}"
     snakehead::str tmp_1 = name;
+    double tmp_2 = at.x;
+    double tmp_3 = at.y;
     SNK_ROOTS(depth_.context(), decltype(this), snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, tmp_1);
-    double tmp_2 = at.x;
-    double tmp_3 = at.y;
     double area_1 = area();
     SNK_CHECK(14);
     snakehead::shadow::safe_point();

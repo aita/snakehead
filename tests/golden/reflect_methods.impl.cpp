@@ -174,17 +174,20 @@ void call0(Shape* s, snakehead::str name)
                     SNK_RAISE(snakehead::exception_with<snakehead::AttributeError>(snakehead::box("'" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_39_12)) + "' object has no attribute '" + snk_h_rmeth_name_39_12 + "'")),
                               39);
                 }
-                snakehead::shadow::safe_point();
             } else {
                 // L39: reflect.method(s, name, int)
                 SNK_RAISE(snakehead::exception_with<snakehead::AttributeError>(snakehead::box("'" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_39_12)) + "' object has no attribute '" + snk_h_rmeth_name_39_12 + "'")),
                           39);
             }
+            snakehead::shadow::unroot<4>(snk_roots_);
+            snakehead::shadow::unroot<3>(snk_roots_);
             snakehead::fn<snakehead::Int()> m = snk_h_rmeth_value_39_12;
             snakehead::shadow::root<5>(snk_roots_, m);
+            snakehead::shadow::unroot<2>(snk_roots_);
             // L40: print(name, m())
             snakehead::Int result_1 = m();
             snakehead::shadow::root<6>(snk_roots_, result_1);
+            snakehead::shadow::unroot<5>(snk_roots_);
             SNK_CHECK(40);
             snakehead::shadow::safe_point();
             snakehead::print(name, result_1);
@@ -210,6 +213,11 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     Shape* s = snakehead::init(snakehead::make<Square>(), 3);
+    SNK_CHECK(48);
+    snakehead::fn<snakehead::Int(snakehead::Int)> snk_h_rmeth_value_49_35;
+    // L49: f: reflect.Method1[int, int] = reflect.method(s, "scaled", int, int)
+    Shape* snk_h_rmeth_obj_49_35 = s;
+    snakehead::str snk_h_rmeth_name_49_35 = "scaled";
     SNK_ROOTS(depth_.context(), Shape*, snakehead::fn<snakehead::Int(snakehead::Int)>, Shape*,
               snakehead::str, snakehead::fn<snakehead::Int(snakehead::Int)>, snakehead::Int,
               snakehead::fn<snakehead::str(snakehead::str, snakehead::Int)>, Shape*, snakehead::str,
@@ -224,14 +232,8 @@ void main()
               snakehead::str, snakehead::fn<snakehead::Int()>, Shape*, snakehead::str,
               snakehead::list<snakehead::fn<snakehead::Int()>>, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, s);
-    SNK_CHECK(48);
-    snakehead::shadow::safe_point();
-    snakehead::fn<snakehead::Int(snakehead::Int)> snk_h_rmeth_value_49_35;
     snakehead::shadow::root<1>(snk_roots_, snk_h_rmeth_value_49_35);
-    // L49: f: reflect.Method1[int, int] = reflect.method(s, "scaled", int, int)
-    Shape* snk_h_rmeth_obj_49_35 = s;
     snakehead::shadow::root<2>(snk_roots_, snk_h_rmeth_obj_49_35);
-    snakehead::str snk_h_rmeth_name_49_35 = "scaled";
     snakehead::shadow::root<3>(snk_roots_, snk_h_rmeth_name_49_35);
     if (snk_h_rmeth_name_49_35 == "area") {
         // L49: reflect.method(s, "scaled", int, int)
@@ -270,7 +272,6 @@ void main()
             SNK_RAISE(snakehead::exception_with<snakehead::AttributeError>(snakehead::box("'" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_49_35)) + "' object has no attribute '" + snk_h_rmeth_name_49_35 + "'")),
                       49);
         }
-        snakehead::shadow::safe_point();
     } else {
         // L49: reflect.method(s, "scaled", int, int)
         SNK_RAISE(snakehead::exception_with<snakehead::AttributeError>(snakehead::box("'" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_49_35)) + "' object has no attribute '" + snk_h_rmeth_name_49_35 + "'")),
@@ -330,7 +331,6 @@ void main()
             SNK_RAISE(snakehead::exception_with<snakehead::AttributeError>(snakehead::box("'" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_51_8)) + "' object has no attribute '" + snk_h_rmeth_name_51_8 + "'")),
                       51);
         }
-        snakehead::shadow::safe_point();
     } else {
         // L51: reflect.method(s, "describe", str, str, int)
         SNK_RAISE(snakehead::exception_with<snakehead::AttributeError>(snakehead::box("'" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_51_8)) + "' object has no attribute '" + snk_h_rmeth_name_51_8 + "'")),
@@ -355,8 +355,6 @@ void main()
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(53);
             ::snk::reflect_methods::call0(s, name);
-            snakehead::shadow::root<12>(snk_roots_, name);
-            snakehead::shadow::root<0>(snk_roots_, s);
             SNK_CHECK(54);
         }
     }
@@ -418,10 +416,14 @@ void main()
                 SNK_RAISE(snakehead::exception_with<snakehead::AttributeError>(snakehead::box("'" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_56_12)) + "' object has no attribute '" + snk_h_rmeth_name_56_12 + "'")),
                           56);
             }
+            snakehead::shadow::unroot<15>(snk_roots_);
+            snakehead::shadow::unroot<14>(snk_roots_);
             snakehead::fn<double()> g = snk_h_rmeth_value_56_12;
             snakehead::shadow::root<16>(snk_roots_, g);
+            snakehead::shadow::unroot<13>(snk_roots_);
             // L57: print(g())
             double result_3 = g();
+            snakehead::shadow::unroot<16>(snk_roots_);
             SNK_CHECK(57);
             snakehead::shadow::safe_point();
             snakehead::print(result_3);
@@ -441,7 +443,6 @@ void main()
             Shape* snk_h_rmeth_obj_61_8 = snakehead::init(snakehead::make<Shape>(), 2);
             snakehead::shadow::root<18>(snk_roots_, snk_h_rmeth_obj_61_8);
             SNK_CHECK(61);
-            snakehead::shadow::safe_point();
             snakehead::str snk_h_rmeth_name_61_8 = "diagonal";
             snakehead::shadow::root<19>(snk_roots_, snk_h_rmeth_name_61_8);
             if (snk_h_rmeth_name_61_8 == "area") {
@@ -492,6 +493,9 @@ void main()
                 SNK_RAISE(snakehead::exception_with<snakehead::AttributeError>(snakehead::box("'" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_61_8)) + "' object has no attribute '" + snk_h_rmeth_name_61_8 + "'")),
                           61);
             }
+            snakehead::shadow::unroot<19>(snk_roots_);
+            snakehead::shadow::unroot<18>(snk_roots_);
+            snakehead::shadow::unroot<17>(snk_roots_);
         },
         snakehead::except<snakehead::AttributeError>([&](snakehead::AttributeError* e) {
             snakehead::print("AttributeError:", snakehead::exception_str(e));
@@ -542,7 +546,6 @@ void main()
             SNK_RAISE(snakehead::exception_with<snakehead::AttributeError>(snakehead::box("'" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_64_8)) + "' object has no attribute '" + snk_h_rmeth_name_64_8 + "'")),
                       64);
         }
-        snakehead::shadow::safe_point();
     } else {
         // L64: reflect.method(s, "reset", None)
         SNK_RAISE(snakehead::exception_with<snakehead::AttributeError>(snakehead::box("'" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_64_8)) + "' object has no attribute '" + snk_h_rmeth_name_64_8 + "'")),
@@ -599,7 +602,6 @@ void main()
             SNK_RAISE(snakehead::exception_with<snakehead::AttributeError>(snakehead::box("'" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_67_8)) + "' object has no attribute '" + snk_h_rmeth_name_67_8 + "'")),
                       67);
         }
-        snakehead::shadow::safe_point();
     } else {
         // L67: reflect.as_method(getattr(s, "scaled"), int, int)
         SNK_RAISE(snakehead::exception_with<snakehead::AttributeError>(snakehead::box("'" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_67_8)) + "' object has no attribute '" + snk_h_rmeth_name_67_8 + "'")),
@@ -662,12 +664,14 @@ void main()
                     SNK_RAISE(snakehead::exception_with<snakehead::AttributeError>(snakehead::box("'" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_70_8)) + "' object has no attribute '" + snk_h_rmeth_name_70_8 + "'")),
                               70);
                 }
-                snakehead::shadow::safe_point();
             } else {
                 // L70: reflect.as_method(getattr(s, "size"), int)
                 SNK_RAISE(snakehead::exception_with<snakehead::AttributeError>(snakehead::box("'" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_70_8)) + "' object has no attribute '" + snk_h_rmeth_name_70_8 + "'")),
                           70);
             }
+            snakehead::shadow::unroot<31>(snk_roots_);
+            snakehead::shadow::unroot<30>(snk_roots_);
+            snakehead::shadow::unroot<29>(snk_roots_);
         },
         snakehead::except<snakehead::TypeError>([&](snakehead::TypeError* e) {
             snakehead::print("TypeError:", snakehead::exception_str(e));
@@ -731,15 +735,38 @@ void main()
                 SNK_RAISE(snakehead::exception_with<snakehead::AttributeError>(snakehead::box("'" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_73_38)) + "' object has no attribute '" + snk_h_rmeth_name_73_38 + "'")),
                           73);
             }
+            snakehead::shadow::unroot<37>(snk_roots_);
+            snakehead::shadow::unroot<36>(snk_roots_);
             snk_h_comp_73_37.append(snk_h_rmeth_value_73_38);
             snakehead::shadow::root<35>(snk_roots_, snk_h_rmeth_value_73_38);
+            snakehead::shadow::unroot<35>(snk_roots_);
         }
     }
+    snakehead::shadow::unroot<9>(snk_roots_);
+    snakehead::shadow::unroot<4>(snk_roots_);
+    snakehead::shadow::unroot<27>(snk_roots_);
+    snakehead::shadow::unroot<23>(snk_roots_);
+    snakehead::shadow::unroot<10>(snk_roots_);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<3>(snk_roots_);
+    snakehead::shadow::unroot<8>(snk_roots_);
+    snakehead::shadow::unroot<22>(snk_roots_);
+    snakehead::shadow::unroot<26>(snk_roots_);
+    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::unroot<7>(snk_roots_);
+    snakehead::shadow::unroot<21>(snk_roots_);
+    snakehead::shadow::unroot<25>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<6>(snk_roots_);
+    snakehead::shadow::unroot<20>(snk_roots_);
+    snakehead::shadow::unroot<24>(snk_roots_);
     snakehead::list<snakehead::fn<snakehead::Int()>> ms = snk_h_comp_73_37;
     snakehead::shadow::root<38>(snk_roots_, ms);
+    snakehead::shadow::unroot<32>(snk_roots_);
     // L74: print(ms[0]())
     snakehead::Int result_5 = ms[0]();
     snakehead::shadow::root<39>(snk_roots_, result_5);
+    snakehead::shadow::unroot<38>(snk_roots_);
     SNK_CHECK(74);
     snakehead::shadow::safe_point();
     snakehead::print(result_5);

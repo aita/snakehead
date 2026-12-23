@@ -1,0 +1,16 @@
+[decolib.py]
+twice: noraise; may allocate: line 8 appends to a list, which can allocate
+_decorated_inc: noraise; may allocate: line 18 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
+$init: noraise; may allocate: line 4 allocates a list
+wrapper (line 10): noraise; may allocate: line 11 calls a function value, which may do anything
+[classreg.py]
+register: noraise; may allocate: line 7 allocates a str
+$init: noraise; may allocate: line 3 allocates a list
+[decorated.py]
+_decorated_a: noraise; may allocate: line 10 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
+_decorated_b: noraise; may allocate: line 15 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
+K.m: noraise; may allocate: line 21 makes a function value, which allocates
+main: noraise; may allocate: line 29 calls a function value, which may do anything
+$init: noraise; may allocate: line 3 calls $init, which allocates a list (line 4)
+$start: noraise; may allocate: line 28 calls $init, which calls $init, which allocates a list (line 4)
+_decorated_local (line 21): noraise; may allocate: line 23 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates

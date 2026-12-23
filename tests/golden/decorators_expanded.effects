@@ -1,0 +1,24 @@
+[../../stdlib/functools.py]
+[decorators_expanded.py]
+twice: noraise; may allocate: line 14 makes a function value, which allocates
+add: noraise; may allocate: line 21 makes a function value, which allocates
+_decorated_inc: noraise; may allocate: line 56 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
+inc: noraise; may allocate: line 15 calls _decorated_inc, which makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates (line 56)
+_decorated_dec: noraise; may allocate: line 62 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
+_decorated_dec_2: noraise; may allocate: line 23 calls _decorated_dec, which makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates (line 62)
+dec: noraise; may allocate: line 15 calls _decorated_dec_2, which calls _decorated_dec, which makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates (line 62)
+_decorated_area: noraise; may allocate: line 67 makes an int that has no range (`w` is a parameter of plain int), which may be a big int, which allocates
+area: noraise; may allocate: line 37 calls _decorated_area, which makes an int that has no range (`w` is a parameter of plain int), which may be a big int, which allocates (line 67)
+_decorated_greet: noraise; may allocate: line 73 allocates a str
+_decorated_greet_2: noraise; may allocate: line 47 calls _decorated_greet, which allocates a str (line 73)
+greet: noraise; may allocate: line 37 calls _decorated_greet_2, which calls _decorated_greet, which allocates a str (line 73)
+_decorated_nothing: noraise; noalloc
+nothing: noraise; noalloc
+_decorated_down: noraise; may allocate: line 83 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+down: noraise; may allocate: line 15 calls _decorated_down, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 83)
+main: may raise ValueError; may allocate: line 87 calls inc, which calls _decorated_inc, which makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates (line 56)
+$init: may raise ValueError; may allocate: line 95 calls main, which calls inc, which calls _decorated_inc, which makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates (line 56)
+$start: may raise ValueError; may allocate: line 5 calls $init, which calls main, which calls inc, which calls _decorated_inc, which makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates (line 56)
+wrapper (line 14): noraise; may allocate: line 15 calls a function value, which may do anything
+inner (line 22): noraise; may allocate: line 23 calls a function value, which may do anything
+deco (line 21): noraise; may allocate: line 22 makes a function value, which allocates

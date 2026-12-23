@@ -50,8 +50,8 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     // L16: print(check(1))
-    snakehead::Int check_1 = ::snk::reraise_uncaught::check(1);
     SNK_ROOTS(depth_.context(), snakehead::Int);
+    snakehead::Int check_1 = ::snk::reraise_uncaught::check(1);
     snakehead::shadow::root<0>(snk_roots_, check_1);
     SNK_CHECK(16);
     snakehead::shadow::safe_point();
@@ -63,7 +63,6 @@ void main()
             SNK_FRAME(void);
             ::snk::reraise_uncaught::check(5);
             SNK_CHECK(18);
-            snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
             SNK_FRAME(void);
@@ -72,7 +71,6 @@ void main()
             snakehead::shadow::safe_point();
             ::snk::reraise_uncaught::rethrow();
             SNK_CHECK(21);
-            snakehead::shadow::safe_point();
         }));
     SNK_PASS
 }

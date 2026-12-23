@@ -46,9 +46,11 @@ snakehead::Int walk(::snk::arcade::board::Board* b, snakehead::list<Move> moves)
         SNK_CHECK(23);
         step += 1;
     }
+    snakehead::shadow::unroot<1>(snk_roots_);
     // L25: return b.score()
     snakehead::Int score_1 = b->score();
     snakehead::shadow::root<3>(snk_roots_, score_1);
+    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(25);
     snakehead::shadow::safe_point();
     return score_1;

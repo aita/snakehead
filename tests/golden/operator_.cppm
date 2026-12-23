@@ -109,7 +109,10 @@ template <class T> T floordiv(T a, T b)
     SNK_LIB_FRAME(T);
     // L78: return a // b
     T floordiv_1{};
+    SNK_ROOTS(snakehead::ctx(), T);
+    snakehead::shadow::root<0>(snk_roots_, floordiv_1);
     SNK_REQUIRE(snakehead::floordiv(a, b, floordiv_1), 78);
+    snakehead::shadow::root<0>(snk_roots_, floordiv_1);
     return floordiv_1;
 }
 
@@ -120,7 +123,10 @@ template <class T> T mod(T a, T b)
     SNK_LIB_FRAME(T);
     // L83: return a % b
     T mod_1{};
+    SNK_ROOTS(snakehead::ctx(), T);
+    snakehead::shadow::root<0>(snk_roots_, mod_1);
     SNK_REQUIRE(snakehead::mod(a, b, mod_1), 83);
+    snakehead::shadow::root<0>(snk_roots_, mod_1);
     return mod_1;
 }
 

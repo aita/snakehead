@@ -1,0 +1,7 @@
+show: noraise; may allocate: line 8 makes a function value, which allocates
+first: noraise; noalloc
+_decorated_main: noraise; noalloc
+_decorated_other: noraise; noalloc
+$init: noraise; may allocate: line 21 makes a function value, which allocates
+$start: noraise; may allocate: line 21 calls $init, which makes a function value, which allocates (line 21)
+wrapper (line 8): noraise; may allocate: line 10 calls a function value, which may do anything

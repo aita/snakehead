@@ -345,6 +345,13 @@ struct Method {
     Any (*call)(Object* self, const Any* args);
 };
 
+// A dataclass's field, and the generated methods it takes part in; which of them the class has.
+struct DataField {
+    const char* name;
+    std::uint8_t in;   // DataMethod's: repr, eq, hash
+};
+enum DataMethod : std::uint8_t { data_repr = 1, data_eq = 2, data_hash = 4 };
+
 struct ClassTable {
     const Descriptor* type;
     const Field* fields;
@@ -360,6 +367,11 @@ struct ClassTable {
     const Param* init_params = nullptr;
     std::uint16_t ninit = 0;
     Any (*make)(const Any* args) = nullptr;
+    // the methods @dataclass generates for it (DataMethod's; the order methods are not among them
+    // yet, on the VM neither), which the runtime runs over these fields, its bases' among them
+    std::uint8_t generated = 0;
+    const DataField* data = nullptr;
+    std::uint16_t ndata = 0;
     // an object like o, its fields holding the same values (copy.copy); null: of no plain class
     Any (*clone)(const Object* o) = nullptr;
 };

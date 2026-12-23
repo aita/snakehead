@@ -62,13 +62,14 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     // L37: print(report(), CFG)
-    snakehead::str report_1 = ::snk::module_var_paths::report();
     SNK_ROOTS(depth_.context(), snakehead::str);
+    snakehead::str report_1 = ::snk::module_var_paths::report();
     snakehead::shadow::root<0>(snk_roots_, report_1);
     SNK_CHECK(37);
     snakehead::shadow::safe_point();
     snakehead::print(report_1, ::snk::module_var_paths::CFG);
     snakehead::shadow::root<0>(snk_roots_, report_1);
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 
@@ -78,6 +79,7 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "module_var_paths.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide);
     if (snakehead::len(snakehead::sys::argv) < 100) {
         ::snk::module_var_paths::MODE = snakehead::stored_global<snakehead::str>("short");
         snakehead::shadow::safe_point();
@@ -88,7 +90,6 @@ void snk_h_top()
         ::snk::module_var_paths::snk_h_set_OTHER = true;
     }
     snakehead::shadow::safe_point();
-    SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::Int);
     {
         auto&& snk_held_1 = snakehead::list<snakehead::Int>{1, 2, 3};
         snakehead::shadow::root<0>(snk_roots_, snk_held_1);
@@ -103,11 +104,8 @@ void snk_h_top()
             SNK_FRAME(void);
             // L24: VALUE: int = parse("x")
             snakehead::Int parse_1 = ::snk::module_var_paths::parse("x");
-            snakehead::shadow::root<1>(snk_roots_, parse_1);
             SNK_CHECK(24);
-            snakehead::shadow::safe_point();
             ::snk::module_var_paths::VALUE = snakehead::stored_global<snakehead::Int>(parse_1);
-            snakehead::shadow::root<1>(snk_roots_, parse_1);
             SNK_CHECK(24);
             snakehead::shadow::safe_point();
         },
@@ -126,7 +124,6 @@ void snk_h_top()
     ::snk::module_var_paths::CFG = 3;
     ::snk::module_var_paths::main();
     SNK_CHECK(42);
-    snakehead::shadow::safe_point();
 }
 
 // The module's initialisation (module_var_paths.py's top): it runs once, at the first import of the module (again after one that raised).

@@ -174,6 +174,9 @@ void dump(snakehead::Any obj, snakehead::Any fp, bool skipkeys, bool ensure_asci
         SNK_CHECK(182);
         snakehead::shadow::root<7>(snk_roots_,
                                    iterable = snakehead::dyn::eval(snakehead::dyn::Op(36), "iterencode", {tmp_3, obj}));
+        snakehead::shadow::unroot<9>(snk_roots_);
+        snakehead::shadow::unroot<10>(snk_roots_);
+        snakehead::shadow::unroot<11>(snk_roots_);
         SNK_CHECK(182);
     }
     snakehead::Any _dyn_chunk_188_4;
@@ -286,6 +289,15 @@ snakehead::str dumps(snakehead::Any obj, bool skipkeys, bool ensure_ascii, bool 
     snakehead::shadow::root<8>(snk_roots_, tmp_5);
     SNK_CHECK(245);
     snakehead::Any tmp_6 = snakehead::dyn::eval(snakehead::dyn::Op(36), "encode", {tmp_5, obj});
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<4>(snk_roots_);
+    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::unroot<5>(snk_roots_);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<3>(snk_roots_);
+    snakehead::shadow::unroot<6>(snk_roots_);
+    snakehead::shadow::unroot<7>(snk_roots_);
+    snakehead::shadow::unroot<8>(snk_roots_);
     SNK_CHECK(245);
     snakehead::str text = snakehead::dyn::to_str(tmp_6);
     SNK_CHECK(245);
@@ -468,6 +480,8 @@ snakehead::Any loads(snakehead::str s, snakehead::Any cls, snakehead::Any object
 void snk_h_top()
 {
     SNK_LIB_FRAME(void);
+    SNK_ROOTS(snakehead::ctx(), ::snk::json::encoder::JSONEncoder*,
+              ::snk::json::decoder::JSONDecoder*);
     ::snk::json::decoder::snk_h_init();
     SNK_CHECK(112);
     ::snk::json::encoder::snk_h_init();
@@ -485,12 +499,11 @@ void snk_h_top()
                                                                               snakehead::Any(),
                                                                               snakehead::Any(),
                                                                               snakehead::Any());
-    SNK_ROOTS(snakehead::ctx(), ::snk::json::encoder::JSONEncoder*,
-              ::snk::json::decoder::JSONDecoder*);
     snakehead::shadow::root<0>(snk_roots_, jsonencoder_1);
     SNK_CHECK(123);
     ::snk::json::_default_encoder = snakehead::stored_global<snakehead::Any>(snakehead::box(jsonencoder_1));
     snakehead::shadow::root<0>(snk_roots_, jsonencoder_1);
+    snakehead::shadow::unroot<0>(snk_roots_);
     // L124: _default_decoder = JSONDecoder()
     ::snk::json::decoder::JSONDecoder* jsondecoder_1 = snakehead::init_rooted(snakehead::make<::snk::json::decoder::JSONDecoder>(),
                                                                               snakehead::Any(),

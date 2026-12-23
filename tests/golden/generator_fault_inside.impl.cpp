@@ -496,7 +496,6 @@ void main()
             ::snk::generator_fault_inside::middle* middle_1 = snakehead::make<::snk::generator_fault_inside::middle>(snakehead::list<snakehead::Int>{1,
                                                                                                                                                      2});
             snakehead::shadow::root<1>(snk_roots_, middle_1);
-            snakehead::shadow::safe_point();
             snakehead::try_(
                 [&] {
                     SNK_FRAME(void);

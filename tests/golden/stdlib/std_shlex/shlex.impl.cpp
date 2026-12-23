@@ -73,6 +73,12 @@ snakehead::Any Text_::read(snakehead::Any size)
     snakehead::shadow::root<8>(snk_roots_, snk_u_3);
     snakehead::shadow::root<7>(snk_roots_, tmp_2);
     snakehead::Any tmp_3 = snakehead::dyn::eval(snakehead::dyn::Op(0), "", {snk_u_2, snk_u_3});
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<3>(snk_roots_);
+    snakehead::shadow::unroot<4>(snk_roots_);
+    snakehead::shadow::unroot<6>(snk_roots_);
+    snakehead::shadow::unroot<8>(snk_roots_);
+    snakehead::shadow::unroot<5>(snk_roots_);
     SNK_CHECK(36);
     pos = snakehead::stored<snakehead::Any>(this, tmp_3);
     snakehead::shadow::root<0>(snk_roots_, this);
@@ -114,6 +120,7 @@ snakehead::Any Text_::readline()
     snakehead::shadow::root<1>(snk_roots_, end = value_1);
     snakehead::shadow::root<2>(snk_roots_,
                                line = snakehead::dyn::eval(snakehead::dyn::Op(44), "", {text, pos, end, snakehead::Any()}));
+    snakehead::shadow::unroot<3>(snk_roots_);
     SNK_CHECK(42);
     pos = snakehead::stored<snakehead::Any>(this, end);
     snakehead::shadow::root<1>(snk_roots_, end);
@@ -194,7 +201,6 @@ void shlex::init_(snakehead::Any instream, snakehead::Any infile, bool posix,
         snakehead::shadow::root<1>(snk_roots_, instream);
         snakehead::shadow::root<1>(snk_roots_,
                                    instream = snakehead::box(snakehead::init(snakehead::make<Text_>(), instream)));
-        snakehead::shadow::root<1>(snk_roots_, instream);
     } else {
         snakehead::shadow::root<1>(snk_roots_, instream);
     }
@@ -385,7 +391,6 @@ void shlex::push_source(snakehead::Any newstream, std::variant<snakehead::str,
         snakehead::shadow::root<1>(snk_roots_, newstream);
         snakehead::shadow::root<1>(snk_roots_,
                                    newstream = snakehead::box(snakehead::init(snakehead::make<Text_>(), newstream)));
-        snakehead::shadow::root<1>(snk_roots_, newstream);
     } else {
         snakehead::shadow::root<1>(snk_roots_, newstream);
     }
@@ -454,6 +459,7 @@ void shlex::pop_source()
         SNK_CHECK(141);
         snakehead::print(tmp_3);
     }
+    snakehead::shadow::unroot<1>(snk_roots_);
     state_ = snakehead::stored<snakehead::Any>(this, snakehead::box(snakehead::str(" ")));
     snakehead::shadow::root<0>(snk_roots_, this);
 }
@@ -514,6 +520,7 @@ std::variant<snakehead::str, std::monostate> shlex::get_token()
             SNK_CHECK(149);
             snakehead::shadow::safe_point();
             snakehead::print("shlex: popping token " + tmp_2);
+            snakehead::shadow::unroot<6>(snk_roots_);
             snakehead::shadow::safe_point();
         }
         // L150: return tok
@@ -525,6 +532,7 @@ std::variant<snakehead::str, std::monostate> shlex::get_token()
         std::variant<snakehead::str, std::monostate> tmp_4 = snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(tmp_3,
                                                                                                                                     "str | None");
         snakehead::shadow::root<8>(snk_roots_, tmp_4);
+        snakehead::shadow::unroot<7>(snk_roots_);
         SNK_CHECK(150);
         snakehead::shadow::safe_point();
         return tmp_4;
@@ -583,6 +591,8 @@ std::variant<snakehead::str, std::monostate> shlex::get_token()
                 SNK_CHECK(159);
                 std::variant<snakehead::str, std::monostate> tmp_8 = snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(tmp_7,
                                                                                                                                             "str | None");
+                snakehead::shadow::unroot<12>(snk_roots_);
+                snakehead::shadow::unroot<11>(snk_roots_);
                 SNK_CHECK(159);
                 push_source(newstream, tmp_8);
                 snakehead::shadow::root<5>(snk_roots_, newstream);
@@ -595,6 +605,8 @@ std::variant<snakehead::str, std::monostate> shlex::get_token()
             snakehead::shadow::root<2>(snk_roots_,
                                        raw = std::visit([](const auto& v) { return snakehead::box(v); }, get_token_1));
             snakehead::shadow::root<13>(snk_roots_, get_token_1);
+            snakehead::shadow::unroot<13>(snk_roots_);
+            snakehead::shadow::unroot<10>(snk_roots_);
         }
     }
     snakehead::shadow::safe_point();
@@ -628,6 +640,7 @@ std::variant<snakehead::str, std::monostate> shlex::get_token()
             SNK_CHECK(164);
             std::variant<snakehead::str, std::monostate> tmp_12 = snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(tmp_11,
                                                                                                                                          "str | None");
+            snakehead::shadow::unroot<14>(snk_roots_);
             SNK_CHECK(164);
             return tmp_12;
         } else {
@@ -640,6 +653,7 @@ std::variant<snakehead::str, std::monostate> shlex::get_token()
             snakehead::shadow::root<2>(snk_roots_,
                                        raw = std::visit([](const auto& v) { return snakehead::box(v); }, get_token_2));
             snakehead::shadow::root<15>(snk_roots_, get_token_2);
+            snakehead::shadow::unroot<15>(snk_roots_);
         }
     }
     if (debug >= 1) {
@@ -659,6 +673,7 @@ std::variant<snakehead::str, std::monostate> shlex::get_token()
             SNK_CHECK(171);
             snakehead::shadow::safe_point();
             snakehead::print("shlex: token=" + tmp_14);
+            snakehead::shadow::unroot<16>(snk_roots_);
             snakehead::shadow::safe_point();
         } else {
             snakehead::print("shlex: token=EOF");
@@ -674,6 +689,13 @@ std::variant<snakehead::str, std::monostate> shlex::get_token()
     std::variant<snakehead::str, std::monostate> tmp_16 = snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(tmp_15,
                                                                                                                                  "str | None");
     snakehead::shadow::root<18>(snk_roots_, tmp_16);
+    snakehead::shadow::unroot<4>(snk_roots_);
+    snakehead::shadow::unroot<5>(snk_roots_);
+    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::unroot<9>(snk_roots_);
+    snakehead::shadow::unroot<3>(snk_roots_);
+    snakehead::shadow::unroot<17>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(174);
     snakehead::shadow::safe_point();
     return tmp_16;
@@ -720,6 +742,7 @@ std::variant<snakehead::str, std::monostate> shlex::read_token()
             SNK_CHECK(180);
             bool tmp_3 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(27), "",
                                                                       {tmp_2}));
+            snakehead::shadow::unroot<5>(snk_roots_);
             SNK_CHECK(180);
             and_1 = tmp_3;
         }
@@ -732,6 +755,7 @@ std::variant<snakehead::str, std::monostate> shlex::read_token()
             SNK_CHECK(181);
             snakehead::shadow::root<3>(snk_roots_,
                                        nextchar = snakehead::dyn::eval(snakehead::dyn::Op(36), "pop", {tmp_4}));
+            snakehead::shadow::unroot<6>(snk_roots_);
             SNK_CHECK(181);
         } else {
             snakehead::shadow::root<3>(snk_roots_,
@@ -1214,11 +1238,15 @@ std::variant<snakehead::str, std::monostate> shlex::read_token()
                                                 }
                                             }
                                         }
+                                        snakehead::shadow::unroot<10>(snk_roots_);
                                     }
                                 }
+                                snakehead::shadow::unroot<9>(snk_roots_);
                             }
                         }
+                        snakehead::shadow::unroot<8>(snk_roots_);
                     }
+                    snakehead::shadow::unroot<7>(snk_roots_);
                 }
             } else {
                 // L228: elif self.state in self.quotes:
@@ -1527,6 +1555,7 @@ std::variant<snakehead::str, std::monostate> shlex::read_token()
                         // L259: self.token += nextchar
                         snakehead::Any tmp_38 = snakehead::dyn::eval(snakehead::dyn::Op(0), "",
                                                                      {token, nextchar});
+                        snakehead::shadow::unroot<13>(snk_roots_);
                         SNK_CHECK(259);
                         token = snakehead::stored<snakehead::Any>(this, tmp_38);
                         snakehead::shadow::root<0>(snk_roots_, this);
@@ -1912,10 +1941,12 @@ std::variant<snakehead::str, std::monostate> shlex::read_token()
                                                     snakehead::dyn::eval(snakehead::dyn::Op(36),
                                                                          "append",
                                                                          {tmp_55, nextchar});
+                                                    snakehead::shadow::unroot<17>(snk_roots_);
                                                     SNK_CHECK(287);
                                                 } else {
                                                     snakehead::shadow::root<16>(snk_roots_, tmp_54);
                                                 }
+                                                snakehead::shadow::unroot<16>(snk_roots_);
                                                 state_ = snakehead::stored<snakehead::Any>(this,
                                                                                            snakehead::box(snakehead::str(" ")));
                                                 snakehead::shadow::root<0>(snk_roots_, this);
@@ -2075,6 +2106,7 @@ std::variant<snakehead::str, std::monostate> shlex::read_token()
                                                             snakehead::dyn::eval(snakehead::dyn::Op(36),
                                                                                  "append",
                                                                                  {tmp_65, nextchar});
+                                                            snakehead::shadow::unroot<19>(snk_roots_);
                                                             SNK_CHECK(301);
                                                         } else {
                                                             snakehead::dyn::eval(snakehead::dyn::Op(36),
@@ -2119,15 +2151,20 @@ std::variant<snakehead::str, std::monostate> shlex::read_token()
                                                             continue;
                                                         }
                                                     }
+                                                    snakehead::shadow::unroot<18>(snk_roots_);
                                                 }
                                             }
                                         }
                                     }
+                                    snakehead::shadow::unroot<15>(snk_roots_);
                                 }
+                                snakehead::shadow::unroot<14>(snk_roots_);
                             }
                         }
                     }
+                    snakehead::shadow::unroot<12>(snk_roots_);
                 }
+                snakehead::shadow::unroot<11>(snk_roots_);
             }
         }
     }
@@ -2170,6 +2207,7 @@ std::variant<snakehead::str, std::monostate> shlex::read_token()
             snakehead::shadow::root<20>(snk_roots_, tmp_73);
             SNK_CHECK(317);
             snakehead::print("shlex: raw token=" + tmp_73);
+            snakehead::shadow::unroot<20>(snk_roots_);
         } else {
             snakehead::print("shlex: raw token=EOF");
         }
@@ -2214,6 +2252,7 @@ snakehead::str shlex::error_leader(std::variant<snakehead::str, std::monostate> 
         snakehead::shadow::root<1>(snk_roots_,
                                    infile = snakehead::dyn::to_union<std::variant<snakehead::str,
                                    std::monostate>>(tmp_1, "str | None"));
+        snakehead::shadow::unroot<3>(snk_roots_);
         SNK_CHECK(329);
     }
     if (lineno.index() == 1) {
@@ -2225,6 +2264,8 @@ snakehead::str shlex::error_leader(std::variant<snakehead::str, std::monostate> 
                                                 {snakehead::box(snakehead::str("\"%s\", line %d: ")), snakehead::box(std::pair<snakehead::Any, snakehead::Any>{std::visit([](const auto& v) { return snakehead::box(v); }, infile), std::visit([](const auto& v) { return snakehead::box(v); }, lineno)})});
     snakehead::shadow::root<1>(snk_roots_, infile);
     snakehead::shadow::root<2>(snk_roots_, lineno);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(332);
     snakehead::str tmp_3 = snakehead::dyn::to_str(tmp_2);
     SNK_CHECK(332);
@@ -2258,6 +2299,7 @@ snakehead::str shlex::snk_u_ZuZunext_Zu()
     //           raise StopIteration
     bool tmp_1 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(13), "",
                                                               {token, eof}));
+    snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(339);
     if (tmp_1) {
         // L340: raise StopIteration
@@ -2327,6 +2369,9 @@ snakehead::list<snakehead::str> split(snakehead::str s, bool comments, bool posi
     }
     // L350: return list(lex)
     snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "list", {lex});
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(350);
     snakehead::list<snakehead::str> tmp_2 = snakehead::dyn::to_list_str(tmp_1);
     SNK_CHECK(350);
@@ -2340,16 +2385,17 @@ snakehead::str join(snakehead::Any split_command)
     SNK_LIB_FRAME(snakehead::str);
     // L355: return ' '.join(quote(arg) for arg in split_command)
     snakehead::list<snakehead::str> snk_h_comp_355_19;
+    snakehead::Any snk_h_v_arg_355_19;
+    // L355: (quote(arg) for arg in split_command)
     SNK_ROOTS(snakehead::ctx(), decltype(split_command), snakehead::list<snakehead::str>,
               snakehead::Any, snakehead::Iterator<snakehead::Any>*);
     snakehead::shadow::root<0>(snk_roots_, split_command);
     snakehead::shadow::root<1>(snk_roots_, snk_h_comp_355_19);
-    snakehead::Any snk_h_v_arg_355_19;
     snakehead::shadow::root<2>(snk_roots_, snk_h_v_arg_355_19);
-    // L355: (quote(arg) for arg in split_command)
     snakehead::Iterator<snakehead::Any>* tmp_1 = snakehead::dyn::iterate(snakehead::dyn::eval(snakehead::dyn::Op(43),
                                                                                               "",
                                                                                               {split_command}));
+    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(355);
     snakehead::Iterator<snakehead::Any>* generator_1 = tmp_1;
     snakehead::shadow::root<3>(snk_roots_, generator_1);
@@ -2364,6 +2410,8 @@ snakehead::str join(snakehead::Any split_command)
         snk_h_comp_355_19.append(quote_1);
     }
     snakehead::shadow::root<2>(snk_roots_, snk_h_v_arg_355_19);
+    snakehead::shadow::unroot<3>(snk_roots_);
+    snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(355);
     return snakehead::str(" ").join(snk_h_comp_355_19);
 }
@@ -2446,6 +2494,9 @@ snakehead::str quote(snakehead::str s)
     // L370: if safe:
     //           return s
     bool tmp_6 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(27), "", {safe}));
+    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<3>(snk_roots_);
     SNK_CHECK(370);
     if (tmp_6) {
         return s;

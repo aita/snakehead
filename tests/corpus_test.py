@@ -172,6 +172,8 @@ PROGRAMS += [(f"infer_{p.stem}", f"tests/infer/{p.name}", f"tests/infer/{p.name}
 # package (python -m arcade), and two modules against a host API (snakehead.build)
 PROGRAMS += [
     ("zoo", "tests/modules/zoo/zoo.py", "tests/modules/zoo/zoo.py", []),
+    # classes below another module's, declared after its functions are checked
+    ("subclassed", "tests/modules/subclassed/main.py", "tests/modules/subclassed/main.py", []),
     # a module beside the program shadows the standard one of that name, but not for the
     # standard modules' own imports, and a sys.py beside it is ignored
     ("shadow", "tests/modules/shadow/shadow.py", "tests/modules/shadow/shadow.py", []),
@@ -208,6 +210,10 @@ PROGRAMS += [
     ("kinds", "tests/modules/kinds/kinds.py", "tests/modules/kinds/kinds.py", []),
     # reflect.find_type of another module's classes, their methods by name, get_type_hints across modules
     ("finder", "tests/modules/finder/finder.py", "tests/modules/finder/finder.py", []),
+    # decorators of another module, and a function another module decorates
+    ("decorated", "tests/modules/decorated/decorated.py", "tests/modules/decorated/decorated.py", []),
+    # a function on the line of another module's decorator, in a traceback
+    ("decorplaces", "tests/modules/decorplaces/decorplaces.py", "tests/modules/decorplaces/decorplaces.py", []),
     # super().__init__ of another module's base class skipped (item 6)
     ("skipped", "tests/modules/skipped/skipped.py", "tests/modules/skipped/skipped.py", []),
     # recursion across modules through an override, mutual and self recursion (Callgraph)
@@ -222,6 +228,8 @@ PROGRAMS += [
     # a module's call of its own function beside an imported module's function of the same
     # name taking the same class (C++ argument-dependent lookup found both)
     ("adl", "tests/modules/adl/main.py", "tests/modules/adl/main.py", []),
+    # a union of another module's classes, printed in both modules
+    ("unionmod", "tests/modules/unionmod/main.py", "tests/modules/unionmod/main.py", []),
     # statements at the top: loops, tuple and augmented assignments, if, try, with, and a main
     # guard with more than a call of main
     ("toplevel", "tests/modules/toplevel/toplevel.py", "tests/modules/toplevel/toplevel.py", []),
@@ -434,6 +442,8 @@ KNOWN_STDOUT: dict[str, tuple[str, str]] = {
     # a generator a named variable still holds is closed at the program's end, not when the
     # function holding the variable returns, so "closed" comes after the module's last statement
     "generator_scope_exit": ("after loop\nmodule end\nclosed\n", "after loop\nclosed\nmodule end\n"),
+    # a nan as a key or an element is a ValueError here (docs/builtins.md, "Dicts and sets")
+    "nan_elements_dynamic": ("ValueError: cannot use a nan as a dict key or a set element\nValueError: cannot use a nan as a dict key or a set element\n2 1 True\n", "2 1 True\n2 1 True\n2 1 True\n"),
 }
 
 # The same on WebAssembly only (SPEC.md 8.1 item 3): the recursion limit there is 200, a depth

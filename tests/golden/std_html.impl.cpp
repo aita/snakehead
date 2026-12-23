@@ -24,11 +24,11 @@ void main()
     static constexpr snakehead::Function fn_{"main", "std_html.py", 8};
     SNK_FRAME(void);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::str, snakehead::str);
     snakehead::print(::snk::html::escape("<a href='x'>\"Tom & Jerry\"</a>", true));
     snakehead::shadow::safe_point();
     snakehead::print(::snk::html::escape("<a href='x'>", false));
     snakehead::shadow::safe_point();
-    SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::str, snakehead::str);
     {
         auto&& snk_held_1 = snakehead::list<snakehead::str>{"&lt;p&gt; &amp;amp; &#38; &#x26;",
                                                             "&notit; &notin; &eacute &Eacuteric",
@@ -45,10 +45,10 @@ void main()
             // L19: print(repr(html.unescape(s)))
             snakehead::str unescape_1 = ::snk::html::unescape(s);
             snakehead::shadow::root<2>(snk_roots_, unescape_1);
-            snakehead::shadow::root<1>(snk_roots_, s);
             SNK_CHECK(19);
             snakehead::print(snakehead::repr(unescape_1));
             snakehead::shadow::root<2>(snk_roots_, unescape_1);
+            snakehead::shadow::unroot<2>(snk_roots_);
         }
     }
     snakehead::print(snakehead::len(::snk::html::entities::html5),
@@ -69,7 +69,6 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     ::snk::html::entities::snk_h_init();
     SNK_CHECK(5);
-    snakehead::shadow::safe_point();
 }
 
 // The module's initialisation (std_html.py's top): it runs once, at the first import of the module (again after one that raised).

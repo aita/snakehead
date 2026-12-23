@@ -33,14 +33,15 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::list<snakehead::Int> ys{1, 2};
+    // L12: print(say(1) + ys[5])
     SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, ys);
-    // L12: print(say(1) + ys[5])
     snakehead::Int say_1 = ::snk::fault_order::say(1);
     snakehead::shadow::root<1>(snk_roots_, say_1);
     SNK_CHECK(12);
     snakehead::shadow::safe_point();
     snakehead::print(say_1 + ys[5]);
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

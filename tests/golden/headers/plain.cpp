@@ -21,40 +21,27 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     // L8: print(shapes_a.describe(shapes_a.make_square(3)))
+    SNK_ROOTS(depth_.context(), ::snk::shapes_b::Square*);
     ::snk::shapes_b::Square* make_square_1 = ::snk::shapes_a::make_square(3);
-    SNK_ROOTS(depth_.context(), ::snk::shapes_b::Square*, snakehead::str, ::snk::shapes_b::Square*,
-              snakehead::str, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, make_square_1);
     SNK_CHECK(8);
     snakehead::shadow::safe_point();
     snakehead::str describe_1 = ::snk::shapes_a::describe(make_square_1);
-    snakehead::shadow::root<1>(snk_roots_, describe_1);
-    snakehead::shadow::root<0>(snk_roots_, make_square_1);
+    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(8);
-    snakehead::shadow::safe_point();
     snakehead::print(describe_1);
-    snakehead::shadow::root<1>(snk_roots_, describe_1);
     snakehead::shadow::safe_point();
     // L9: print(shapes_a.describe(shapes_a.make_square(2)))
     ::snk::shapes_b::Square* make_square_2 = ::snk::shapes_a::make_square(2);
-    snakehead::shadow::root<2>(snk_roots_, make_square_2);
     SNK_CHECK(9);
-    snakehead::shadow::safe_point();
     snakehead::str describe_2 = ::snk::shapes_a::describe(make_square_2);
-    snakehead::shadow::root<3>(snk_roots_, describe_2);
-    snakehead::shadow::root<2>(snk_roots_, make_square_2);
     SNK_CHECK(9);
-    snakehead::shadow::safe_point();
     snakehead::print(describe_2);
-    snakehead::shadow::root<3>(snk_roots_, describe_2);
     snakehead::shadow::safe_point();
     // L10: print(shapes_a.total_area())
     snakehead::Int total_area_1 = ::snk::shapes_a::total_area();
-    snakehead::shadow::root<4>(snk_roots_, total_area_1);
     SNK_CHECK(10);
-    snakehead::shadow::safe_point();
     snakehead::print(total_area_1);
-    snakehead::shadow::root<4>(snk_roots_, total_area_1);
     snakehead::shadow::safe_point();
 }
 

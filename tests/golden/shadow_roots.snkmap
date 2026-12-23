@@ -7,12 +7,18 @@ file textwrap.impl.cpp ../../stdlib/textwrap.py
 51 65 if (not line.isspace()) if predicate is None else predicate(line):
 53 66 prefixed_lines.append(prefix)
 58 67 prefixed_lines.append(line)
-61 68 return "".join(prefixed_lines)
+64 68 return "".join(prefixed_lines)
 file shadow_roots.cppm shadow_roots.py
 28 39 class Resource:
 47 52 class Boom(Exception):
-60 21 def chunks(n: int) -> Iterator[list[str]]:
-88 33 def pairs(n: int) -> Iterator[tuple[str, list[int]]]:
+59 168 class Quiet:
+73 176 class Res:
+85 181 class Mgr:
+99 200 class Named:
+117 233 class Box:
+132 21 def chunks(n: int) -> Iterator[list[str]]:
+160 33 def pairs(n: int) -> Iterator[tuple[str, list[int]]]:
+236 258 def swap() -> None:
 file shadow_roots.impl.cpp shadow_roots.py
 28 40 def __init__(self, name: str) -> None:
 33 41 self.name = name
@@ -28,124 +34,298 @@ f 49 56 47 __exit__
 78 54 super().__init__(tag)
 79 55 self.tag = tag
 f 74 80 53 __init__
-112 22 acc: list[str] = []
-114 23 for i in range(n):
-125 24 acc.append(str(i) * 2)
-126 25 churn(2)
-132 26 if len(acc) == 4:
-134 27 yield acc
-143 28 acc = []
-147 29 if acc:
-149 30 yield acc
-c 101 165 21 chunks
-223 34 for i in range(n):
-234 35 name = "p" + str(i)
-236 36 yield (name, [i] * (i % 5 + 1))
-c 212 251 33 pairs
-296 13 def churn(n: int) -> int:
-301 14 t = 0
-309 15 for i in range(n):
-334 16 xs = [str(i)] * 20
-337 17 t += len(xs)
-346 15 for i in range(n):
-350 16 xs = [str(i)] * 20
-352 17 t += len(xs)
-359 18 return t
-f 297 360 13 churn
-363 58 def inner(i: int) -> int:
-372 59 try:
-376 60 raise Boom("inner" + str(i))
-l 373 382
-386 62 return churn(3) + len(e.tag)
-l 383 392
-393 59 try:
-f 364 395 58 inner
-398 65 def both(a: list[int], b: list[int]) -> int:
-403 66 return a[0] + b[-1]
-f 399 404 65 both
-407 69 def made(i: int) -> list[int]:
-412 70 ys = [i, i + 1]
-415 71 churn(1)
-418 72 return ys
-f 408 419 69 made
-422 75 def generators() -> int:
-427 76 total = 0
-438 77 for c in chunks(400):
-445 78 total += len(c[0]) + len(c[-1])
-450 77 for c in chunks(400):
-454 79 for name, xs in pairs(300):
-464 80 churn(1)
-466 81 total += len(name) + sum(xs)
-471 79 for name, xs in pairs(300):
-473 82 g = chunks(40)
-478 83 for c in g:
-484 84 total += len(c)
-490 83 for c in g:
-493 85 total += sum(len(c) for c in chunks(80))
-515 86 return total
-f 423 516 75 generators
-519 89 def withs() -> int:
-531 90 total = 0
-533 91 for i in range(200):
-539 92 r = Resource(str(i))
-543 93 with r as names:
-547 94 total += churn(4)
-550 95 total += len(names[0]) + len(names)
-l 543 552
-553 93 with r as names:
-556 96 with Resource("n" + str(i)) as more:
-564 97 total += churn(2) + len(more[2])
-l 560 568
-569 96 with Resource("n" + str(i)) as more:
-570 98 total += r.closed
-573 99 return total
-f 520 574 89 withs
-577 102 def excepts() -> int:
-582 103 total = 0
-585 104 for i in range(200):
-591 105 try:
-595 106 raise Boom("outer" + str(i) * 3)
-l 592 599
-603 108 total += inner(i)
-606 109 try:
-610 110 raise ValueError("v" + str(i))
-l 607 612
-616 112 total += churn(2) + len(str(v))
-l 613 621
-625 114 total += churn(1)
-l 622 628
-629 109 try:
-630 115 total += len(e.tag)
-l 600 631
-632 105 try:
-635 116 return total
-f 578 636 102 excepts
-639 119 def calls() -> int:
-644 120 total = 0
-648 121 for i in range(300):
-655 122 total += both([i, i, i], made(i))
-665 123 total += both(made(i), made(i + 1))
-676 124 total += len(str(i) + textwrap.indent("a\nb", "> " + str(i)))
-687 125 return total
-f 640 688 119 calls
-691 128 def big(i: int) -> int:
-698 129 churn(1)
-701 130 return 3 ** 70 + i
-f 692 704 128 big
-707 133 def bigints() -> int:
-712 134 total = 0
-715 135 for i in range(200):
-721 136 x = 2 ** 100 + i
-726 137 y = big(i)
-729 138 churn(2)
-731 139 total += (x * y) % 1000003 + len(str(x)) + len(str(y))
-738 140 return total
-f 708 739 133 bigints
-742 8 import textwrap
-748 143 print(generators())
-758 144 print(withs())
-766 145 print(excepts())
-774 146 print(calls())
-782 147 print(bigints())
-f 743 789 1 <module>
-792 8 import textwrap
+98 169 def __enter__(self) -> str:
+103 170 return "quiet"
+f 99 104 169 __enter__
+107 172 def __exit__(self, a: object, b: object, c: object) -> None:
+f 108 112 172 __exit__
+124 177 def __init__(self, name: str) -> None:
+129 178 self.name = name
+f 125 130 177 __init__
+145 182 def __enter__(self) -> Res:
+153 183 return Res("res" + str(1))
+f 146 159 182 __enter__
+162 185 def __exit__(self, a: object, b: object, c: object) -> None:
+f 163 167 185 __exit__
+179 201 def __init__(self, name: str) -> None:
+184 202 self.name = name
+f 180 185 201 __init__
+188 204 def __enter__(self) -> str:
+193 205 return self.name
+f 189 194 204 __enter__
+197 207 def __exit__(self, a: object, b: object, c: object) -> None:
+202 208 print("exit " + self.name)
+f 198 204 207 __exit__
+219 234 def __init__(self) -> None:
+226 235 self.items: list[str] = []
+f 220 230 234 __init__
+259 22 acc: list[str] = []
+261 23 for i in range(n):
+272 24 acc.append(str(i) * 2)
+273 25 churn(2)
+279 26 if len(acc) == 4:
+281 27 yield acc
+290 28 acc = []
+294 29 if acc:
+296 30 yield acc
+c 248 312 21 chunks
+370 34 for i in range(n):
+381 35 name = "p" + str(i)
+383 36 yield (name, [i] * (i % 5 + 1))
+c 359 398 33 pairs
+443 13 def churn(n: int) -> int:
+448 14 t = 0
+456 15 for i in range(n):
+482 16 xs = [str(i)] * 20
+485 17 t += len(xs)
+495 15 for i in range(n):
+499 16 xs = [str(i)] * 20
+501 17 t += len(xs)
+509 18 return t
+f 444 510 13 churn
+513 58 def inner(i: int) -> int:
+522 59 try:
+526 60 raise Boom("inner" + str(i))
+l 523 532
+536 62 return churn(3) + len(e.tag)
+l 533 542
+543 59 try:
+f 514 545 58 inner
+548 65 def both(a: list[int], b: list[int]) -> int:
+553 66 return a[0] + b[-1]
+f 549 554 65 both
+557 69 def made(i: int) -> list[int]:
+562 70 ys = [i, i + 1]
+565 71 churn(1)
+568 72 return ys
+f 558 569 69 made
+572 75 def generators() -> int:
+577 76 total = 0
+579 77 for c in chunks(400):
+593 78 total += len(c[0]) + len(c[-1])
+599 77 for c in chunks(400):
+603 79 for name, xs in pairs(300):
+612 80 churn(1)
+614 81 total += len(name) + sum(xs)
+621 79 for name, xs in pairs(300):
+622 82 g = chunks(40)
+625 83 for c in g:
+631 84 total += len(c)
+639 83 for c in g:
+641 85 total += sum(len(c) for c in chunks(80))
+664 86 return total
+f 573 665 75 generators
+668 89 def withs() -> int:
+680 90 total = 0
+682 91 for i in range(200):
+688 92 r = Resource(str(i))
+692 93 with r as names:
+696 94 total += churn(4)
+699 95 total += len(names[0]) + len(names)
+l 692 701
+702 93 with r as names:
+705 96 with Resource("n" + str(i)) as more:
+713 97 total += churn(2) + len(more[2])
+l 709 717
+718 96 with Resource("n" + str(i)) as more:
+719 98 total += r.closed
+722 99 return total
+f 669 723 89 withs
+726 102 def excepts() -> int:
+731 103 total = 0
+734 104 for i in range(200):
+740 105 try:
+744 106 raise Boom("outer" + str(i) * 3)
+l 741 748
+752 108 total += inner(i)
+755 109 try:
+759 110 raise ValueError("v" + str(i))
+l 756 761
+765 112 total += churn(2) + len(str(v))
+l 762 770
+774 114 total += churn(1)
+l 771 777
+778 109 try:
+779 115 total += len(e.tag)
+l 749 780
+781 105 try:
+784 116 return total
+f 727 785 102 excepts
+788 119 def calls() -> int:
+793 120 total = 0
+797 121 for i in range(300):
+804 122 total += both([i, i, i], made(i))
+813 123 total += both(made(i), made(i + 1))
+824 124 total += len(str(i) + textwrap.indent("a\nb", "> " + str(i)))
+838 125 return total
+f 789 839 119 calls
+842 128 def big(i: int) -> int:
+849 129 churn(1)
+852 130 return 3 ** 70 + i
+f 843 855 128 big
+858 133 def bigints() -> int:
+863 134 total = 0
+866 135 for i in range(200):
+872 136 x = 2 ** 100 + i
+877 137 y = big(i)
+880 138 churn(2)
+882 139 total += (x * y) % 1000003 + len(str(x)) + len(str(y))
+889 140 return total
+f 859 890 133 bigints
+893 143 def dead(n: int, first: Resource) -> int:
+905 145 total = len(first.name)
+909 146 before = made(n)
+912 147 total += len(before)
+926 148 for i in range(n):
+952 149 a = made(i)
+955 150 if i % 3 == 0:
+956 151 total += len(a)
+958 152 continue
+960 153 b = a
+962 154 a = made(i + 1)
+965 155 total += both(a, b)
+968 156 churn(1)
+970 157 c = b if i % 2 == 0 else a
+975 158 total += churn(1) + len(c)
+986 148 for i in range(n):
+990 149 a = made(i)
+993 150 if i % 3 == 0:
+994 151 total += len(a)
+996 152 continue
+998 153 b = a
+1000 154 a = made(i + 1)
+1004 155 total += both(a, b)
+1007 156 churn(1)
+1009 157 c = b if i % 2 == 0 else a
+1014 158 total += churn(1) + len(c)
+1023 159 before = made(2)
+1025 160 churn(3)
+1027 161 return total + len(before)
+f 894 1028 143 dead
+1031 189 def nested(q: Quiet, m: Mgr, flag: bool) -> str:
+1037 190 t = 0
+1038 191 if flag:
+1039 192 with q:
+1040 193 t = 1
+l 1039 1041
+1042 192 with q:
+1047 194 with m as r:
+1050 195 churn(20 + t)
+1053 196 return r.name
+l 1047 1054
+1055 194 with m as r:
+f 1032 1057 189 nested
+1060 211 def text_first(q: Quiet, m: Mgr, flag: bool) -> str:
+1066 212 out = ""
+1067 213 if flag:
+1068 214 with q as x:
+1069 215 out = x
+l 1068 1070
+1071 214 with q as x:
+1077 216 with m as r:
+1080 217 churn(20)
+1083 218 return out + r.name
+l 1077 1084
+1085 216 with m as r:
+f 1061 1087 211 text_first
+1090 221 def replaced() -> str:
+1101 222 m = Named("first" + str(1))
+1107 223 with m as n:
+1114 224 m = Named("second")
+1120 225 churn(20)
+1122 226 out = n
+l 1110 1123
+1125 223 with m as n:
+1126 227 return out + m.name
+f 1091 1127 221 replaced
+1130 241 def fresh(k: int) -> list[str]:
+1135 242 return ["item" + str(k + i) for i in range(6)]
+f 1131 1144 241 fresh
+1147 245 def local() -> str:
+1155 246 q = fresh(0)
+1159 247 out = ""
+1162 248 for e in q:
+1169 249 q = ["other"]
+1170 250 churn(3)
+1172 251 out += e
+1178 252 return out + q[0]
+f 1148 1179 245 local
+1181 258 def swap() -> None:
+1186 260 q = ["other"]
+f 1182 1189 258 swap
+1197 255 def closure() -> str:
+1209 256 q = fresh(10)
+1219 258 def swap() -> None:
+1221 262 out = ""
+1224 263 for e in q:
+1231 264 swap()
+1233 265 churn(3)
+1235 266 out += e
+1241 267 return out + q[0]
+f 1198 1242 255 closure
+1245 270 def swap_global() -> None:
+1250 272 GLOBAL = ["other"]
+f 1246 1252 270 swap_global
+1255 275 def module_var() -> str:
+1264 277 GLOBAL = fresh(20)
+1273 278 out = ""
+1276 279 for e in GLOBAL:
+1283 280 swap_global()
+1285 281 churn(3)
+1287 282 out += e
+1293 283 return out
+f 1256 1294 275 module_var
+1297 286 def swap_field(b: Box) -> None:
+1302 287 b.items = ["other"]
+f 1298 1305 286 swap_field
+1308 290 def field(b: Box) -> str:
+1318 291 b.items = fresh(30)
+1327 292 out = ""
+1330 293 for e in b.items:
+1337 294 swap_field(b)
+1339 295 churn(3)
+1341 296 out += e
+1347 297 return out
+f 1309 1348 290 field
+1351 300 def mapping() -> int:
+1356 301 d = {"a" + str(i): fresh(i) for i in range(4)}
+1381 302 n = 0
+1383 303 for k, v in d.items():
+1390 304 d = {"z": ["y"]}
+1392 305 churn(3)
+1394 306 n += len(k) + len(v[0])
+1399 307 return n
+f 1352 1400 300 mapping
+1403 310 def text() -> str:
+1411 311 s = "abc" + str(123456)
+1414 312 out = ""
+1417 313 for c in s:
+1425 314 s = "x"
+1426 315 churn(3)
+1428 316 out += c
+1434 317 return out
+f 1404 1435 310 text
+1438 320 def numbered() -> str:
+1446 321 q = fresh(40)
+1450 322 out = ""
+1453 323 for i, e in enumerate(q):
+1466 324 q = ["other"]
+1467 325 churn(3)
+1469 326 out += e + str(i)
+1474 327 return out
+f 1439 1475 320 numbered
+1478 8 import textwrap
+1499 238 GLOBAL: list[str] = []
+1502 330 print(dead(100, Resource("first")))
+1512 331 print(generators())
+1517 332 print(withs())
+1522 333 print(excepts())
+1527 334 print(calls())
+1532 335 print(bigints())
+1537 336 print(nested(Quiet(), Mgr(), True))
+1546 337 print(text_first(Quiet(), Mgr(), True))
+1556 338 print(replaced())
+1561 339 print(local(), closure(), module_var(), field(Box()))
+1586 340 print(mapping(), text(), numbered())
+f 1479 1599 1 <module>
+1602 8 import textwrap

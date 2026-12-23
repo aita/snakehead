@@ -73,6 +73,7 @@ void Scanner::init_(snakehead::str text, bool strict)
     this->strict = strict;
     ascii = snakehead::len(data) == snakehead::len(text);
     snakehead::shadow::root<1>(snk_roots_, text);
+    snakehead::shadow::unroot<1>(snk_roots_);
     size = snakehead::stored<snakehead::Int>(this, snakehead::len(data));
     snakehead::shadow::root<0>(snk_roots_, this);
     keys = snakehead::stored<snakehead::dict<snakehead::str, snakehead::str>>(this,
@@ -90,13 +91,13 @@ snakehead::Int Scanner::place(snakehead::Int pos)
         return pos;
     }
     snakehead::Int n = 0;
+    // L59: for i in range(min(pos, self.size)):
+    //          if self.data[i] & 0xC0 != 0x80:
+    //              n += 1
     SNK_ROOTS(snakehead::ctx(), decltype(pos), snakehead::Int, snakehead::Int, snakehead::Int,
               snakehead::RangeLoop<true>, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, pos);
     snakehead::shadow::root<1>(snk_roots_, n);
-    // L59: for i in range(min(pos, self.size)):
-    //          if self.data[i] & 0xC0 != 0x80:
-    //              n += 1
     snakehead::Int i_from_1 = snakehead::Int(0);
     snakehead::shadow::root<2>(snk_roots_, i_from_1);
     snakehead::Int i_to_1 = snakehead::min_of<snakehead::Int>(pos, size);
@@ -144,15 +145,15 @@ snakehead::Int Scanner::byte_at(snakehead::Int place)
         return place;
     }
     snakehead::Int n = 0;
-    SNK_ROOTS(snakehead::ctx(), decltype(place), snakehead::Int, snakehead::Int, snakehead::Int,
-              snakehead::RangeLoop<true>, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, place);
-    snakehead::shadow::root<1>(snk_roots_, n);
     // L69: for i in range(self.size):
     //          if self.data[i] & 0xC0 != 0x80:
     //              if n == place:
     //                  return i
     //              n += 1
+    SNK_ROOTS(snakehead::ctx(), decltype(place), snakehead::Int, snakehead::Int, snakehead::Int,
+              snakehead::RangeLoop<true>, snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, place);
+    snakehead::shadow::root<1>(snk_roots_, n);
     snakehead::Int i_from_1 = snakehead::Int(0);
     snakehead::shadow::root<2>(snk_roots_, i_from_1);
     snakehead::Int i_to_1 = size;
@@ -237,16 +238,16 @@ snakehead::Any Scanner::value(snakehead::Int pos)
 {
     SNK_LIB_FRAME(snakehead::Any);
     SNK_ENTER_POLL();
-    SNK_ROOTS(depth_.context(), decltype(this), decltype(pos), snakehead::Int, snakehead::str,
-              snakehead::dict<snakehead::str, snakehead::Any>, snakehead::list<snakehead::Any>,
-              snakehead::Any);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<1>(snk_roots_, pos);
     if (pos >= size) {
         // L95: raise ScanError("", pos)
         SNK_RAISE(snakehead::init(snakehead::make<ScanError>(), "", pos), 95);
     }
     snakehead::Int c = data[pos];
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(pos), snakehead::Int, snakehead::str,
+              snakehead::dict<snakehead::str, snakehead::Any>, snakehead::list<snakehead::Any>,
+              snakehead::Any);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, pos);
     snakehead::shadow::root<2>(snk_roots_, c);
     if (c == 34) {
         // L98: return self.string(pos + 1)
@@ -367,15 +368,15 @@ snakehead::Any Scanner::number(snakehead::Int start)
 {
     SNK_LIB_FRAME(snakehead::Any);
     snakehead::bytes data = this->data;
+    snakehead::Int size = this->size;
+    snakehead::Int pos = start;
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(start), snakehead::bytes, snakehead::Int,
               snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
               snakehead::RangeLoop<true>, snakehead::Int, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, start);
     snakehead::shadow::root<2>(snk_roots_, data);
-    snakehead::Int size = this->size;
     snakehead::shadow::root<3>(snk_roots_, size);
-    snakehead::Int pos = start;
     snakehead::shadow::root<4>(snk_roots_, pos);
     if (data[pos] == 45) {
         snakehead::shadow::root<4>(snk_roots_, pos += 1);
@@ -476,10 +477,12 @@ snakehead::Any Scanner::number(snakehead::Int start)
         }
         return snakehead::box(data[start] == 45 ? -n : n);
     }
+    snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::str text = slice(start, pos);
     snakehead::shadow::root<10>(snk_roots_, text);
     snakehead::shadow::root<1>(snk_roots_, start);
     snakehead::shadow::root<4>(snk_roots_, pos);
+    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(158);
     if (real) {
         // L160: return float(text)
@@ -491,6 +494,7 @@ snakehead::Any Scanner::number(snakehead::Int start)
     // L161: return int(text)
     snakehead::Int tmp_6 = snakehead::parse_int(text);
     snakehead::shadow::root<10>(snk_roots_, text);
+    snakehead::shadow::unroot<10>(snk_roots_);
     SNK_CHECK(161);
     return snakehead::box(tmp_6);
 }
@@ -501,19 +505,19 @@ snakehead::str Scanner::string(snakehead::Int pos)
 {
     SNK_LIB_FRAME(snakehead::str);
     snakehead::bytes data = this->data;
+    snakehead::Int size = this->size;
+    snakehead::Int begin = pos - 1;
+    snakehead::list<snakehead::str> chunks;
+    snakehead::Int start = pos;
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(pos), snakehead::bytes, snakehead::Int,
               snakehead::Int, snakehead::list<snakehead::str>, snakehead::Int, snakehead::Int,
               snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, pos);
     snakehead::shadow::root<2>(snk_roots_, data);
-    snakehead::Int size = this->size;
     snakehead::shadow::root<3>(snk_roots_, size);
-    snakehead::Int begin = pos - 1;
     snakehead::shadow::root<4>(snk_roots_, begin);
-    snakehead::list<snakehead::str> chunks;
     snakehead::shadow::root<5>(snk_roots_, chunks);
-    snakehead::Int start = pos;
     snakehead::shadow::root<6>(snk_roots_, start);
     while (true) {
         snakehead::Int c;
@@ -547,6 +551,7 @@ snakehead::str Scanner::string(snakehead::Int pos)
             }
             chunks.append(last);
             snakehead::shadow::root<8>(snk_roots_, last);
+            snakehead::shadow::unroot<8>(snk_roots_);
             return snakehead::str("").join(chunks);
         }
         if (c != 92) {
@@ -574,6 +579,9 @@ snakehead::str Scanner::string(snakehead::Int pos)
         snakehead::shadow::root<1>(snk_roots_, pos = end);
         snakehead::shadow::root<6>(snk_roots_, start = pos);
     }
+    snakehead::shadow::unroot<5>(snk_roots_);
+    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::unreachable();
 }
 
@@ -583,19 +591,18 @@ snakehead::str Scanner::escape(snakehead::Int pos, snakehead::Int begin)
 {
     SNK_LIB_FRAME(snakehead::str);
     snakehead::bytes data = this->data;
-    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(pos), decltype(begin), snakehead::bytes,
-              snakehead::Int, snakehead::Int, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<1>(snk_roots_, pos);
-    snakehead::shadow::root<2>(snk_roots_, begin);
-    snakehead::shadow::root<3>(snk_roots_, data);
     if (pos >= size) {
         // L201: raise ScanError("Unterminated string starting at", begin)
         SNK_RAISE(snakehead::init(snakehead::make<ScanError>(), "Unterminated string starting at", begin),
                   201);
     }
     snakehead::Int c = data[pos];
-    snakehead::shadow::root<4>(snk_roots_, c);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(pos), snakehead::bytes, snakehead::Int,
+              snakehead::Int, snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, pos);
+    snakehead::shadow::root<2>(snk_roots_, data);
+    snakehead::shadow::root<3>(snk_roots_, c);
     end = snakehead::stored<snakehead::Int>(this, pos + 1);
     snakehead::shadow::root<0>(snk_roots_, this);
     if (c == 110) {
@@ -627,26 +634,28 @@ snakehead::str Scanner::escape(snakehead::Int pos, snakehead::Int begin)
         SNK_RAISE(snakehead::init(snakehead::make<ScanError>(), "Invalid \\escape", pos - 1), 221);
     }
     snakehead::Int code = hex4(pos);
-    snakehead::shadow::root<5>(snk_roots_, code);
+    snakehead::shadow::root<4>(snk_roots_, code);
     snakehead::shadow::root<1>(snk_roots_, pos);
     SNK_CHECK(222);
     snakehead::shadow::root<1>(snk_roots_, pos += 5);
     if (55296 <= code && code <= 56319 && pos + 1 < size && data[pos] == 92 && data[pos + 1] == 117) {
         snakehead::Int low = hex4(pos + 1);
-        snakehead::shadow::root<6>(snk_roots_, low);
+        snakehead::shadow::root<5>(snk_roots_, low);
         SNK_CHECK(225);
         if (56320 <= low && low <= 57343) {
-            snakehead::shadow::root<5>(snk_roots_,
+            snakehead::shadow::root<4>(snk_roots_,
                                        code = 65536 + (snakehead::lshift64(code.value() - 55296, 10) | low.value() - 56320));
             snakehead::shadow::root<1>(snk_roots_, pos += 6);
         }
     }
+    snakehead::shadow::unroot<2>(snk_roots_);
     end = snakehead::stored<snakehead::Int>(this, pos);
     snakehead::shadow::root<1>(snk_roots_, pos);
     snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::unroot<1>(snk_roots_);
     // L230: return chr(code)
     snakehead::str tmp_1 = snakehead::chr(code);
-    snakehead::shadow::root<5>(snk_roots_, code);
+    snakehead::shadow::root<4>(snk_roots_, code);
     SNK_CHECK(230);
     return tmp_1;
 }
@@ -656,18 +665,18 @@ snakehead::str Scanner::escape(snakehead::Int pos, snakehead::Int begin)
 snakehead::Int Scanner::hex4(snakehead::Int pos)
 {
     SNK_LIB_FRAME(snakehead::Int);
-    SNK_ROOTS(snakehead::ctx(), decltype(pos), snakehead::Int, snakehead::RangeLoop<true>,
-              snakehead::Int, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, pos);
     if (pos + 5 >= size) {
         // L235: raise ScanError("Invalid \\uXXXX escape", pos)
         SNK_RAISE(snakehead::init(snakehead::make<ScanError>(), "Invalid \\uXXXX escape", pos),
                   235);
     }
     snakehead::Int code = 0;
-    snakehead::shadow::root<1>(snk_roots_, code);
     snakehead::Int i_from_1 = pos + 1;
     snakehead::Int i_to_1 = pos + 5;
+    SNK_ROOTS(snakehead::ctx(), decltype(pos), snakehead::Int, snakehead::RangeLoop<true>,
+              snakehead::Int, snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, pos);
+    snakehead::shadow::root<1>(snk_roots_, code);
     snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
     snakehead::shadow::root<2>(snk_roots_, i_range_1);
     {
@@ -734,14 +743,14 @@ snakehead::list<snakehead::Any> Scanner::array(snakehead::Int pos)
     SNK_LIB_FRAME(snakehead::list<snakehead::Any>);
     SNK_ENTER_POLL();
     snakehead::bytes data = this->data;
+    snakehead::Int size = this->size;
+    snakehead::list<snakehead::Any> values;
     SNK_ROOTS(depth_.context(), decltype(this), decltype(pos), snakehead::bytes, snakehead::Int,
               snakehead::list<snakehead::Any>, snakehead::Int, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, pos);
     snakehead::shadow::root<2>(snk_roots_, data);
-    snakehead::Int size = this->size;
     snakehead::shadow::root<3>(snk_roots_, size);
-    snakehead::list<snakehead::Any> values;
     snakehead::shadow::root<4>(snk_roots_, values);
     snakehead::shadow::root<1>(snk_roots_, pos = space(pos));
     snakehead::shadow::root<1>(snk_roots_, pos);
@@ -785,6 +794,9 @@ snakehead::list<snakehead::Any> Scanner::array(snakehead::Int pos)
                       273);
         }
     }
+    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::unreachable();
     snakehead::shadow::safe_point();
 }
@@ -795,15 +807,15 @@ snakehead::dict<snakehead::str, snakehead::Any> Scanner::object(snakehead::Int p
     SNK_LIB_FRAME(snakehead::dict<snakehead::str, snakehead::Any>);
     SNK_ENTER_POLL();
     snakehead::bytes data = this->data;
+    snakehead::Int size = this->size;
+    snakehead::dict<snakehead::str, snakehead::Any> pairs;
     SNK_ROOTS(depth_.context(), decltype(this), decltype(pos), snakehead::bytes, snakehead::Int,
               snakehead::dict<snakehead::str, snakehead::Any>, snakehead::Int, snakehead::str,
               snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, pos);
     snakehead::shadow::root<2>(snk_roots_, data);
-    snakehead::Int size = this->size;
     snakehead::shadow::root<3>(snk_roots_, size);
-    snakehead::dict<snakehead::str, snakehead::Any> pairs;
     snakehead::shadow::root<4>(snk_roots_, pairs);
     snakehead::shadow::root<1>(snk_roots_, pos = space(pos));
     snakehead::shadow::root<1>(snk_roots_, pos);
@@ -845,6 +857,7 @@ snakehead::dict<snakehead::str, snakehead::Any> Scanner::object(snakehead::Int p
         SNK_CHECK(292);
         pairs.set(key, item_1);
         snakehead::shadow::root<6>(snk_roots_, key);
+        snakehead::shadow::unroot<6>(snk_roots_);
         snakehead::shadow::root<1>(snk_roots_, pos = space(end));
         SNK_CHECK(293);
         snakehead::shadow::root<5>(snk_roots_, c = pos < size ? data[pos] : snakehead::Int(0));
@@ -874,6 +887,9 @@ snakehead::dict<snakehead::str, snakehead::Any> Scanner::object(snakehead::Int p
                       306);
         }
     }
+    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::unroot<4>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::unreachable();
     snakehead::shadow::safe_point();
 }

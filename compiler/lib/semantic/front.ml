@@ -333,6 +333,8 @@ let no_name loc m x =
           "extract_stack"; "walk_stack"; "walk_tb"; "clear_frames"; "TracebackException"; "StackSummary" ] ) ] in
   match List.assoc_opt m not_yet with
   | Some names when List.mem x names -> error loc "%s.%s is not supported by Snakehead yet (SPEC.md 4.2)" m x
+  | _ when Hashtbl.mem Syntax.Decorate.left_out x ->
+    error loc "%s of module %s takes a ParamSpec's Callable: it is supported only as a decorator of its own module's functions (docs/design/decorators.md)" x m
   | _ -> error loc "module %s has no name %s" m x
 
 (* Where a module imports one of the program's modules, a marker of it in its place: the
@@ -534,13 +536,16 @@ and load_unit ?(again = false) st (u : unit_) =
       (* @contextmanager and nullcontext() (Syntax.Ctxmgr), before the imports are resolved:
          the rewrite imports what it uses *)
       let ast = Syntax.Ctxmgr.module_ ast in
+      (* the program's own decorators (Syntax.Decorate) *)
+      let dynamic = Dynamic.is_dynamic_source src || List.mem u.path !Dynamic.forced in
+      let ast = Syntax.Decorate.module_ ~dynamic ast in
       (* private names in class bodies: `self.__x` in class C is `self._C__x`, as CPython
          compiles it (Syntax.Mangle) *)
       let ast = Syntax.Mangle.module_ ast in
       (* dynamic code (Dynamic): a module marked `# snakehead: dynamic` has its unannotated
          names declared as Any, and its Any values used without narrowing *)
       let ast =
-        if Dynamic.is_dynamic_source src || List.mem u.path !Dynamic.forced then begin
+        if dynamic then begin
           Hashtbl.replace Types.dynamic_mods u.cname ();
           Dynamic.module_ ast
         end
@@ -2262,6 +2267,7 @@ let load_program ?(project : Project.t = Project.empty) source : program =
   attr_checks := [];
   program_reflects := false;
   ne_defaults := [];
+  Type_args.reset (); Closed_world.reset ();
   let path, root_dir, pyname, package, prog_name, rel = root_of source in
   let st = { root_dir; root_py = pyname; dirs = search_dirs ~project source; stubs = project.stubs; units = Hashtbl.create 8;
              order = []; stack = []; hoisted = []; provisional = Hashtbl.create 8; incomplete = Hashtbl.create 8; strict = false } in
@@ -2313,7 +2319,7 @@ let load_program ?(project : Project.t = Project.empty) source : program =
       Hashtbl.reset Context.overloads; Hashtbl.reset Stubs.cache; Hashtbl.reset Check.default_locals;
       Context.match_narrowing := []; Decl.dc_unsafe_hash := []; Decl.dc_kw_only := [];
       Hashtbl.reset Decl.final_methods; Hashtbl.reset Decl.override_methods; Hashtbl.reset Decl.final_classes;
-      all_classes := []; attr_checks := []; program_reflects := false; Hashtbl.reset exception_sites
+      all_classes := []; attr_checks := []; program_reflects := false; Type_args.reset (); Closed_world.reset (); Hashtbl.reset exception_sites
     end;
     fresh := false in
   (* each module's source, read once: every run of the checker takes it *)
@@ -2367,6 +2373,7 @@ let load_program ?(project : Project.t = Project.empty) source : program =
         | Some _ -> ()) st.order;
     let modules = List.map (fun (u : unit_) -> Hashtbl.find checked u.pyname) st.order in
     Check.recheck_attributes ();
+    Check.recheck_closed_world ();
     Check.check_type_ids ();
     modules in
   let units = List.map (fun (u : unit_) ->

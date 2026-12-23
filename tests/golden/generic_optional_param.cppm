@@ -83,9 +83,9 @@ template <class T> snakehead::Int Node<T>::total()
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Int n = 0;
+    Node<T>* cur = this;
     SNK_ROOTS(depth_.context(), snakehead::Int, Node<T>*);
     snakehead::shadow::root<0>(snk_roots_, n);
-    Node<T>* cur = this;
     snakehead::shadow::root<1>(snk_roots_, cur);
     while (cur != nullptr) {
         snakehead::shadow::safe_point();

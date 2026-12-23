@@ -74,6 +74,8 @@ snakehead::Int walk(Node* node, snakehead::Int depth)
     snakehead::shadow::root<1>(snk_roots_, depth);
     snakehead::Int visit_1 = node->visit(depth + 1);
     snakehead::shadow::root<2>(snk_roots_, visit_1);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(21);
     snakehead::shadow::safe_point();
     return visit_1;
@@ -85,8 +87,6 @@ snakehead::Int countdown(snakehead::Int n)
     static constexpr snakehead::Function fn_{"countdown", "walker.py", 24};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER_POLL();
-    SNK_ROOTS(depth_.context(), decltype(n), snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, n);
     if (n < 0) {
         // L26: raise Bad()
         SNK_RAISE(snakehead::make<Bad>(), 26);
@@ -95,8 +95,11 @@ snakehead::Int countdown(snakehead::Int n)
         return 0;
     }
     // L29: return countdown(n - 1)
+    SNK_ROOTS(depth_.context(), decltype(n), snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::Int countdown_1 = ::snk::walker::countdown(n - 1);
     snakehead::shadow::root<1>(snk_roots_, countdown_1);
+    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(29);
     snakehead::shadow::safe_point();
     return countdown_1;
@@ -118,16 +121,13 @@ snakehead::Int twice(snakehead::Int n)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     // L37: return leaf(leaf(n))
+    SNK_ROOTS(depth_.context(), snakehead::Int);
     snakehead::Int leaf_1 = ::snk::walker::leaf(n);
-    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, leaf_1);
     SNK_CHECK(37);
     snakehead::shadow::safe_point();
     snakehead::Int leaf_2 = ::snk::walker::leaf(leaf_1);
-    snakehead::shadow::root<1>(snk_roots_, leaf_2);
-    snakehead::shadow::root<0>(snk_roots_, leaf_1);
     SNK_CHECK(37);
-    snakehead::shadow::safe_point();
     return leaf_2;
 }
 

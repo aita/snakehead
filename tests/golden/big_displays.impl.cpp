@@ -46,10 +46,6 @@ void main()
                                          3, 10, 17, 24, 31, 38, 45, 52, 59, 66, 73, 80, 87, 94, 101,
                                          108, 115, 122, 129, 136, 143, 150, 157, 164, 171, 178, 185,
                                          192, 199, 206, 213, 220, 227};
-    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>, snakehead::dict<snakehead::str,
-              snakehead::Int>, snakehead::dict<std::pair<snakehead::Int, snakehead::Int>,
-              snakehead::Int>, snakehead::set<snakehead::Int>, snakehead::list<snakehead::str>);
-    snakehead::shadow::root<0>(snk_roots_, ints);
     snakehead::dict<snakehead::str, snakehead::Int> codes = snakehead::dict<snakehead::str, snakehead::Int>{{"k0", 0},
                                                                                                             {"k1", 1},
                                                                                                             {"k2", 2},
@@ -190,7 +186,6 @@ void main()
                                                                                                             {"k137", 137},
                                                                                                             {"k138", 138},
                                                                                                             {"k139", 139}};
-    snakehead::shadow::root<1>(snk_roots_, codes);
     snakehead::dict<std::pair<snakehead::Int, snakehead::Int>, snakehead::Int> pairs = snakehead::dict<std::pair<snakehead::Int, snakehead::Int>, snakehead::Int>{{std::pair<snakehead::Int, snakehead::Int>{0, 1}, 0},
                                                                                                                                                                   {std::pair<snakehead::Int, snakehead::Int>{1, 1}, 1},
                                                                                                                                                                   {std::pair<snakehead::Int, snakehead::Int>{2, 1}, 2},
@@ -331,7 +326,6 @@ void main()
                                                                                                                                                                   {std::pair<snakehead::Int, snakehead::Int>{137, 1}, 137},
                                                                                                                                                                   {std::pair<snakehead::Int, snakehead::Int>{138, 1}, 138},
                                                                                                                                                                   {std::pair<snakehead::Int, snakehead::Int>{139, 1}, 139}};
-    snakehead::shadow::root<2>(snk_roots_, pairs);
     snakehead::set<snakehead::Int> some = snakehead::set<snakehead::Int>{0, 7, 14, 21, 28, 35, 42,
                                                                          49, 56, 63, 70, 77, 84, 91,
                                                                          98, 105, 112, 119, 126,
@@ -387,7 +381,6 @@ void main()
                                                                          157, 164, 171, 178, 185,
                                                                          192, 199, 206, 213, 220,
                                                                          227};
-    snakehead::shadow::root<3>(snk_roots_, some);
     snakehead::list<snakehead::str> strs{"s0", "s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8", "s9",
                                          "s10", "s11", "s12", "s13", "s14", "s15", "s16", "s17",
                                          "s18", "s19", "s20", "s21", "s22", "s23", "s24", "s25",
@@ -429,11 +422,20 @@ void main()
                                          "s280", "s281", "s282", "s283", "s284", "s285", "s286",
                                          "s287", "s288", "s289", "s290", "s291", "s292", "s293",
                                          "s294", "s295", "s296", "s297", "s298", "s299"};
+    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>, snakehead::dict<snakehead::str,
+              snakehead::Int>, snakehead::dict<std::pair<snakehead::Int, snakehead::Int>,
+              snakehead::Int>, snakehead::set<snakehead::Int>, snakehead::list<snakehead::str>);
+    snakehead::shadow::root<0>(snk_roots_, ints);
+    snakehead::shadow::root<1>(snk_roots_, codes);
+    snakehead::shadow::root<2>(snk_roots_, pairs);
+    snakehead::shadow::root<3>(snk_roots_, some);
     snakehead::shadow::root<4>(snk_roots_, strs);
     snakehead::print(snakehead::len(::snk::big_displays::NAMES), ::snk::big_displays::NAMES[149],
                      snakehead::len(ints), snakehead::list_sum(ints), codes["k139"],
                      codes.keys_view().list().slice(70, 73));
     snakehead::shadow::root<0>(snk_roots_, ints);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::print(pairs[std::pair<snakehead::Int, snakehead::Int>{139, 1}],
                      snakehead::len(pairs), snakehead::len(some), some.contains(13),
@@ -441,6 +443,9 @@ void main()
     snakehead::shadow::root<2>(snk_roots_, pairs);
     snakehead::shadow::root<3>(snk_roots_, some);
     snakehead::shadow::root<4>(snk_roots_, strs);
+    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::unroot<3>(snk_roots_);
+    snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

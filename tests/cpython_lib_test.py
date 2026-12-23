@@ -50,7 +50,7 @@ class Suite:
 
 # reasons several tests share
 BYTES = "a bytes cannot be an Any yet"
-COLLECTIONS = "needs collections"
+COLLECTIONS = "gives dynamic code an object of collections' generic classes, or a namedtuple (no Any holds one yet)"
 RE = "needs re"
 PICKLE = "uses the pickle protocol"
 
@@ -158,7 +158,6 @@ SUITES: dict[str, Suite] = {
         "ShlexTest.testSplitNone": "split() takes a str: the error is Snakehead's TypeError",
         "ShlexTest.test_lazy_imports": "starts CPython as a process",
         "ShlexTest.testQuote": "quote() takes a str: None and an int are the compiler's errors",
-        "ShlexTest.testJoinRoundtrip": "unpacks into *split_command",
     }),
     # (each file's tests are a mixin of a case for the Python code and one for the C code: here the
     # mixin is the case. test_speedups tests the C code, test_tool the command line)

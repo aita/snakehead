@@ -931,7 +931,7 @@ inline const snakehead::dyn::Method snk_dyn_IllegalMonthError_methods_[] = {
     {"__str__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<IllegalMonthError*>(o)->str_()); }},
 };
 inline const snakehead::dyn::Param snk_dyn_IllegalMonthError_init_[] = {{"month", 0, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_IllegalMonthError_{&IllegalMonthError::descriptor, snk_dyn_IllegalMonthError_fields_, 1, snk_dyn_IllegalMonthError_methods_, 1, nullptr, 0, nullptr, snk_dyn_IllegalMonthError_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<IllegalMonthError>(), snakehead::dyn::to_int(a[0])))); }, &snakehead::dyn::clone_object<IllegalMonthError>};
+inline const snakehead::dyn::ClassTable snk_dyn_IllegalMonthError_{&IllegalMonthError::descriptor, snk_dyn_IllegalMonthError_fields_, 1, snk_dyn_IllegalMonthError_methods_, 1, nullptr, 0, nullptr, snk_dyn_IllegalMonthError_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<IllegalMonthError>(), snakehead::dyn::to_int(a[0])))); }, 0, nullptr, 0, &snakehead::dyn::clone_object<IllegalMonthError>};
 inline const bool snk_dyn_IllegalMonthError_registered_ = snakehead::dyn::register_class(&snk_dyn_IllegalMonthError_);
 
 // the names of class IllegalWeekdayError for dynamic code (snakehead::dyn::ClassTable)
@@ -942,7 +942,7 @@ inline const snakehead::dyn::Method snk_dyn_IllegalWeekdayError_methods_[] = {
     {"__str__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<IllegalWeekdayError*>(o)->str_()); }},
 };
 inline const snakehead::dyn::Param snk_dyn_IllegalWeekdayError_init_[] = {{"weekday", 0, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_IllegalWeekdayError_{&IllegalWeekdayError::descriptor, snk_dyn_IllegalWeekdayError_fields_, 1, snk_dyn_IllegalWeekdayError_methods_, 1, nullptr, 0, nullptr, snk_dyn_IllegalWeekdayError_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<IllegalWeekdayError>(), snakehead::dyn::to_int(a[0])))); }, &snakehead::dyn::clone_object<IllegalWeekdayError>};
+inline const snakehead::dyn::ClassTable snk_dyn_IllegalWeekdayError_{&IllegalWeekdayError::descriptor, snk_dyn_IllegalWeekdayError_fields_, 1, snk_dyn_IllegalWeekdayError_methods_, 1, nullptr, 0, nullptr, snk_dyn_IllegalWeekdayError_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<IllegalWeekdayError>(), snakehead::dyn::to_int(a[0])))); }, 0, nullptr, 0, &snakehead::dyn::clone_object<IllegalWeekdayError>};
 inline const bool snk_dyn_IllegalWeekdayError_registered_ = snakehead::dyn::register_class(&snk_dyn_IllegalWeekdayError_);
 
 // the names of class _Names for dynamic code (snakehead::dyn::ClassTable)
@@ -956,7 +956,7 @@ inline const snakehead::dyn::Method snk_dyn_Names_p_methods_[] = {
     {"__iter__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return static_cast<Names_*>(o)->snk_u_ZuZuiter_Zu(); }},
 };
 inline const snakehead::dyn::Param snk_dyn_Names_p_init_[] = {{"names", 0, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_Names_p_{&Names_::descriptor, snk_dyn_Names_p_fields_, 1, snk_dyn_Names_p_methods_, 3, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Names_*>(o)->dyn_attrs_; }, snk_dyn_Names_p_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Names_>(), a[0]))); }, &snakehead::dyn::clone_object<Names_>};
+inline const snakehead::dyn::ClassTable snk_dyn_Names_p_{&Names_::descriptor, snk_dyn_Names_p_fields_, 1, snk_dyn_Names_p_methods_, 3, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Names_*>(o)->dyn_attrs_; }, snk_dyn_Names_p_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Names_>(), a[0]))); }, 0, nullptr, 0, &snakehead::dyn::clone_object<Names_>};
 inline const bool snk_dyn_Names_p_registered_ = snakehead::dyn::register_class(&snk_dyn_Names_p_);
 
 // the names of class Calendar for dynamic code (snakehead::dyn::ClassTable)
@@ -986,7 +986,7 @@ inline const snakehead::dyn::Method snk_dyn_Calendar_methods_[] = {
     {"yeardayscalendar", snk_dyn_Calendar_params10_, 2, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Calendar*>(o)->yeardayscalendar(snakehead::dyn::to_int(a[0]), (snakehead::dyn::missing(a[1]) ? snakehead::Int(3) : snakehead::dyn::to_int(a[1])))); }},
 };
 inline const snakehead::dyn::Param snk_dyn_Calendar_init_[] = {{"firstweekday", 0, true}};
-inline const snakehead::dyn::ClassTable snk_dyn_Calendar_{&Calendar::descriptor, snk_dyn_Calendar_fields_, 1, snk_dyn_Calendar_methods_, 11, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Calendar*>(o)->dyn_attrs_; }, snk_dyn_Calendar_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Calendar>(), (snakehead::dyn::missing(a[0]) ? snakehead::Int(0) : snakehead::dyn::to_int(a[0]))))); }, &snakehead::dyn::clone_object<Calendar>};
+inline const snakehead::dyn::ClassTable snk_dyn_Calendar_{&Calendar::descriptor, snk_dyn_Calendar_fields_, 1, snk_dyn_Calendar_methods_, 11, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Calendar*>(o)->dyn_attrs_; }, snk_dyn_Calendar_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Calendar>(), (snakehead::dyn::missing(a[0]) ? snakehead::Int(0) : snakehead::dyn::to_int(a[0]))))); }, 0, nullptr, 0, &snakehead::dyn::clone_object<Calendar>};
 inline const bool snk_dyn_Calendar_registered_ = snakehead::dyn::register_class(&snk_dyn_Calendar_);
 
 // the names of class TextCalendar for dynamic code (snakehead::dyn::ClassTable)
@@ -1013,7 +1013,7 @@ inline const snakehead::dyn::Method snk_dyn_TextCalendar_methods_[] = {
     {"pryear", snk_dyn_TextCalendar_params9_, 5, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<TextCalendar*>(o)->pryear(snakehead::dyn::to_int(a[0]), (snakehead::dyn::missing(a[1]) ? snakehead::Int(0) : snakehead::dyn::to_int(a[1])), (snakehead::dyn::missing(a[2]) ? snakehead::Int(0) : snakehead::dyn::to_int(a[2])), (snakehead::dyn::missing(a[3]) ? snakehead::Int(6) : snakehead::dyn::to_int(a[3])), (snakehead::dyn::missing(a[4]) ? snakehead::Int(3) : snakehead::dyn::to_int(a[4]))); return snakehead::Any(); }},
 };
 inline const snakehead::dyn::Param snk_dyn_TextCalendar_init_[] = {{"firstweekday", 0, true}};
-inline const snakehead::dyn::ClassTable snk_dyn_TextCalendar_{&TextCalendar::descriptor, nullptr, 0, snk_dyn_TextCalendar_methods_, 10, nullptr, 0, nullptr, snk_dyn_TextCalendar_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<TextCalendar>(), (snakehead::dyn::missing(a[0]) ? snakehead::Int(0) : snakehead::dyn::to_int(a[0]))))); }, &snakehead::dyn::clone_object<TextCalendar>};
+inline const snakehead::dyn::ClassTable snk_dyn_TextCalendar_{&TextCalendar::descriptor, nullptr, 0, snk_dyn_TextCalendar_methods_, 10, nullptr, 0, nullptr, snk_dyn_TextCalendar_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<TextCalendar>(), (snakehead::dyn::missing(a[0]) ? snakehead::Int(0) : snakehead::dyn::to_int(a[0]))))); }, 0, nullptr, 0, &snakehead::dyn::clone_object<TextCalendar>};
 inline const bool snk_dyn_TextCalendar_registered_ = snakehead::dyn::register_class(&snk_dyn_TextCalendar_);
 
 // the names of class HTMLCalendar for dynamic code (snakehead::dyn::ClassTable)
@@ -1044,7 +1044,7 @@ inline const snakehead::dyn::Field snk_dyn_HTMLCalendar_attrs_[] = {
     {"cssclass_year", [](snakehead::Object* ) -> snakehead::Any { return ::snk::calendar::snk_u_Zudyncls_HTMLCalendar_Zucssclass_year; }, [](snakehead::Object* , const snakehead::Any& v) { ::snk::calendar::snk_u_Zudyncls_HTMLCalendar_Zucssclass_year = v; }},
 };
 inline const snakehead::dyn::Param snk_dyn_HTMLCalendar_init_[] = {{"firstweekday", 0, true}};
-inline const snakehead::dyn::ClassTable snk_dyn_HTMLCalendar_{&HTMLCalendar::descriptor, nullptr, 0, snk_dyn_HTMLCalendar_methods_, 8, snk_dyn_HTMLCalendar_attrs_, 7, nullptr, snk_dyn_HTMLCalendar_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<HTMLCalendar>(), (snakehead::dyn::missing(a[0]) ? snakehead::Int(0) : snakehead::dyn::to_int(a[0]))))); }, &snakehead::dyn::clone_object<HTMLCalendar>};
+inline const snakehead::dyn::ClassTable snk_dyn_HTMLCalendar_{&HTMLCalendar::descriptor, nullptr, 0, snk_dyn_HTMLCalendar_methods_, 8, snk_dyn_HTMLCalendar_attrs_, 7, nullptr, snk_dyn_HTMLCalendar_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<HTMLCalendar>(), (snakehead::dyn::missing(a[0]) ? snakehead::Int(0) : snakehead::dyn::to_int(a[0]))))); }, 0, nullptr, 0, &snakehead::dyn::clone_object<HTMLCalendar>};
 inline const bool snk_dyn_HTMLCalendar_registered_ = snakehead::dyn::register_class(&snk_dyn_HTMLCalendar_);
 
 }  // namespace snk::calendar

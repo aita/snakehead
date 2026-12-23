@@ -695,6 +695,19 @@ void args_repr_into(std::string& out, const BaseException* e)
     out += ')';
 }
 
+// repr(e.args[0]) of an exception with one argument. The KeyError of a missing key keeps the
+// key's repr as its message (dict.hpp's fault_key, made where the key's type is known): that
+// text, for a key the Any in args cannot print (an object's __repr__, a dataclass by value).
+void arg_repr_into(std::string& out, const BaseException* e)
+{
+    if (e->fault_kind_ == FaultKind::KeyError && e->fault_text_ != nullptr) {
+        const StrObject* kept = static_cast<const StrObject*>(e->fault_text_);
+        out.append(kept->data(), static_cast<std::size_t>(kept->size));
+        return;
+    }
+    any_repr_into(out, arg_at(e, 0), 0);
+}
+
 // BaseException.__repr__: the class's __name__, then (arg) for one argument, else repr(args)
 void exception_repr_into(std::string& out, const BaseException* e)
 {
@@ -704,7 +717,7 @@ void exception_repr_into(std::string& out, const BaseException* e)
     out += name;
     if (args_size(e) == 1) {
         out += '(';
-        any_repr_into(out, arg_at(e, 0), 0);
+        arg_repr_into(out, e);
         out += ')';
     } else {
         args_repr_into(out, e);
@@ -725,7 +738,7 @@ str exception_str(const BaseException* e)
             return unbox_str(a);
         if (!key && a.object() != nullptr && is_instance(a.object(), &BaseException::descriptor))
             return exception_str(static_cast<const BaseException*>(a.object()));   // str(arg)
-        any_repr_into(out, a, 0);
+        arg_repr_into(out, e);
     } else if (n > 1) {
         args_repr_into(out, e);
     }

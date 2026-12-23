@@ -32,13 +32,13 @@ snakehead::list<snakehead::str> order(snakehead::dict<snakehead::str, snakehead:
                                                                     snakehead::box(graph));
     snakehead::shadow::root<1>(snk_roots_, ts);
     snakehead::shadow::root<0>(snk_roots_, graph);
+    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(11);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::str> out_;
     snakehead::shadow::root<2>(snk_roots_, out_);
     ts->prepare();
     SNK_CHECK(13);
-    snakehead::shadow::safe_point();
     // L14: while ts.is_active():
     //          ready = ts.get_ready()
     //          for node in sorted([narrow(str, n) for n in ready]):
@@ -82,6 +82,7 @@ snakehead::list<snakehead::str> order(snakehead::dict<snakehead::str, snakehead:
         }
         ts->done(ready);
         snakehead::shadow::root<3>(snk_roots_, ready);
+        snakehead::shadow::unroot<3>(snk_roots_);
         SNK_CHECK(18);
     }
     return out_;
@@ -94,16 +95,17 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     // L23: print(order({"D": ["B", "C"], "C": ["A"], "B": ["A"]}))
-    snakehead::list<snakehead::str> order_1 = ::snk::std_graphlib::order(snakehead::dict<snakehead::str,
-                                                                         snakehead::Any>{{"D", snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::str("B")), snakehead::box(snakehead::str("C"))})}, {"C", snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::str("A"))})}, {"B", snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::str("A"))})}});
     SNK_ROOTS(depth_.context(), snakehead::list<snakehead::str>, snakehead::str, snakehead::str,
               ::snk::graphlib::TopologicalSorter*, snakehead::Any,
               ::snk::graphlib::TopologicalSorter_static_order*);
+    snakehead::list<snakehead::str> order_1 = ::snk::std_graphlib::order(snakehead::dict<snakehead::str,
+                                                                         snakehead::Any>{{"D", snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::str("B")), snakehead::box(snakehead::str("C"))})}, {"C", snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::str("A"))})}, {"B", snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::str("A"))})}});
     snakehead::shadow::root<0>(snk_roots_, order_1);
     SNK_CHECK(23);
     snakehead::shadow::safe_point();
     snakehead::print(order_1);
     snakehead::shadow::root<0>(snk_roots_, order_1);
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
@@ -126,6 +128,8 @@ void main()
             snakehead::print(snk_u, tmp_1);
             snakehead::shadow::root<1>(snk_roots_, snk_u);
             snakehead::shadow::root<2>(snk_roots_, tmp_1);
+            snakehead::shadow::unroot<1>(snk_roots_);
+            snakehead::shadow::unroot<2>(snk_roots_);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -143,7 +147,6 @@ void main()
     ::snk::graphlib::TopologicalSorter_static_order* TopologicalSorter_static_order_1 = snakehead::make<::snk::graphlib::TopologicalSorter_static_order>(ts);
     snakehead::shadow::root<5>(snk_roots_, TopologicalSorter_static_order_1);
     snakehead::shadow::root<3>(snk_roots_, ts);
-    snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -159,13 +162,14 @@ void main()
             }
             snakehead::shadow::root<4>(snk_roots_, n);
             SNK_CHECK(30);
-            snakehead::shadow::safe_point();
         },
         snakehead::finally([&] {
             snakehead::close_generator(TopologicalSorter_static_order_1);
             snakehead::shadow::root<5>(snk_roots_, TopologicalSorter_static_order_1);
             snakehead::shadow::safe_point();
         }));
+    snakehead::shadow::unroot<5>(snk_roots_);
+    snakehead::shadow::unroot<4>(snk_roots_);
     SNK_PASS
     snakehead::try_(
         [&] {

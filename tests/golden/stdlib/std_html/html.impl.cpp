@@ -103,12 +103,12 @@ std::pair<snakehead::Int, snakehead::Int> _digits(snakehead::str s, snakehead::I
                                                   snakehead::Int base)
 {
     snakehead::Int num = 0;
+    snakehead::Int i = start;
     SNK_ROOTS(snakehead::ctx(), decltype(s), decltype(base), snakehead::Int, snakehead::Int,
               snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, s);
     snakehead::shadow::root<1>(snk_roots_, base);
     snakehead::shadow::root<2>(snk_roots_, num);
-    snakehead::Int i = start;
     snakehead::shadow::root<3>(snk_roots_, i);
     while (i < snakehead::len(s)) {
         snakehead::shadow::root<0>(snk_roots_, s);
@@ -174,8 +174,6 @@ snakehead::str unescape(snakehead::str s)
             // L159: num, end = _digits(s, digits, base)
             std::pair<snakehead::Int, snakehead::Int> values_1 = ::snk::html::_digits(s, digits,
                                                                                       base);
-            snakehead::shadow::root<0>(snk_roots_, s);
-            snakehead::shadow::root<7>(snk_roots_, digits);
             SNK_CHECK(159);
             snakehead::Int num = values_1.first;
             snakehead::shadow::root<8>(snk_roots_, num);
@@ -184,7 +182,6 @@ snakehead::str unescape(snakehead::str s)
                 snakehead::shadow::root<5>(snk_roots_, end = start);
             } else {
                 snakehead::shadow::root<6>(snk_roots_, text = ::snk::html::_number(num));
-                snakehead::shadow::root<8>(snk_roots_, num);
                 SNK_CHECK(163);
                 if (s.slice(end, end + 1) == ";") {
                     snakehead::shadow::root<5>(snk_roots_, end);
@@ -195,7 +192,8 @@ snakehead::str unescape(snakehead::str s)
             }
         } else {
             snakehead::shadow::root<4>(snk_roots_, start);
-            while (end < snakehead::len(s) && end - start < 32 && !snakehead::str("\t\n\014 <&#;").contains(s[end])) {
+            while (end < snakehead::len(s) && end - start < 32 && !snakehead::text_has("\t\n\014 <&#;",
+                                                                                       s.code_at(end))) {
                 snakehead::shadow::root<0>(snk_roots_, s);
                 snakehead::shadow::root<5>(snk_roots_, end += 1);
             }
@@ -222,12 +220,14 @@ snakehead::str unescape(snakehead::str s)
             snakehead::shadow::root<6>(snk_roots_, text);
             snakehead::shadow::root<2>(snk_roots_, done = end);
         }
+        snakehead::shadow::unroot<6>(snk_roots_);
         snakehead::shadow::root<3>(snk_roots_, at = s.find("&", end));
         snakehead::shadow::root<5>(snk_roots_, end);
     }
     out_.append(s.slice(done, snakehead::len(s)));
     snakehead::shadow::root<2>(snk_roots_, done);
     snakehead::shadow::root<0>(snk_roots_, s);
+    snakehead::shadow::unroot<0>(snk_roots_);
     return snakehead::str("").join(out_);
 }
 

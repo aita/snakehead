@@ -56,6 +56,14 @@ let func_cname (f : func) = match f.fcname with Some n -> n | None -> Names.cpp 
 module Hidden = struct
   let h = Names.hidden
 
+  (* a built-in function or exception as the checker's own code names it: the program's names
+     cannot hide it (Check.check_call) *)
+  let builtin n = h ("builtin_" ^ n)
+
+  let builtin_named name =
+    let p = h "builtin_" in
+    if String.starts_with ~prefix:p name then Some (String.sub name (String.length p) (String.length name - String.length p)) else None
+
   (* the list (set, dict, answer) a comprehension builds *)
   let comp (loc : A.loc) = h (Printf.sprintf "comp_%d_%d" loc.line loc.col)
 
@@ -73,6 +81,20 @@ module Hidden = struct
   (* the object of `obj.prop op= v` and the value of `obj.prop = v` of a host property, evaluated
      once and in Python's order before the setter is called *)
   let prop_object (loc : A.loc) = h (Printf.sprintf "object%d_%d" loc.line loc.col)
+
+  (* k of `o[k] op= v` where o's class has a __getitem__ and k runs code, evaluated once *)
+  let item_key (loc : A.loc) = h (Printf.sprintf "key%d_%d" loc.line loc.col)
+
+  (* a condition's value read twice (`if o.p:` of a T | None whose class has a __bool__), and its answer *)
+  let tested (loc : A.loc) = h (Printf.sprintf "tested%d_%d" loc.line loc.col)
+
+  let test_answer (loc : A.loc) = h (Printf.sprintf "test_answer%d_%d" loc.line loc.col)
+
+  (* the text of the factory assigned to a defaultdict's default_factory *)
+  let shown_text = h "shown_text"
+
+  (* the item that statement changes *)
+  let aug_item (loc : A.loc) = h (Printf.sprintf "aug_item%d_%d" loc.line loc.col)
 
   let prop_value (loc : A.loc) = h (Printf.sprintf "value%d_%d" loc.line loc.col)
 
@@ -172,8 +194,18 @@ module Hidden = struct
      the target's place *)
   let unpacked (loc : A.loc) k = h (Printf.sprintf "unpacked%d_%d_%d" loc.line loc.col k)
 
+  (* the value of `a, *rest = v`, and the list of its items where v is another iterable *)
+  let unpacked_whole (loc : A.loc) = h (Printf.sprintf "unpacked%d_%d" loc.line loc.col)
+
+  let unpacked_parts (loc : A.loc) = h (Printf.sprintf "items%d_%d" loc.line loc.col)
+
   (* the value of `a = b = v`, evaluated once and assigned to each target *)
   let chained (loc : A.loc) = h (Printf.sprintf "chained%d_%d" loc.line loc.col)
+
+  (* the iterable list(), tuple() or set() takes every item of, and the list of a tuple's *)
+  let taken (loc : A.loc) = h (Printf.sprintf "taken%d_%d" loc.line loc.col)
+
+  let taken_items (loc : A.loc) = h (Printf.sprintf "taken_items%d_%d" loc.line loc.col)
 
   (* the element of any(it) and all(it) over an iterable *)
   let elt = h "elt"
@@ -198,6 +230,11 @@ module Hidden = struct
   (* whether a case of the match statement at [loc] has matched (where a later case cannot be
      an `elif`: one with a guard, or one whose pattern takes parts out first) *)
   let matched (loc : A.loc) = h (Printf.sprintf "matched_%d_%d" loc.line loc.col)
+
+  (* whether an alternative of the | pattern at [loc] has matched: a flag as [matched] *)
+  let matched_alt (loc : A.loc) = h (Printf.sprintf "matched_alt_%d_%d" loc.line loc.col)
+
+  let is_matched_alt name = String.starts_with ~prefix:(h "matched_alt_") name
 
   let is_matched name = String.starts_with ~prefix:(h "matched_") name
 
