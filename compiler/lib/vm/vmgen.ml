@@ -895,6 +895,15 @@ let family_tracked (c : cls) =
 
 let setf_op (c : cls) = if family_tracked c then "SETFS" else "SETF"
 
+(* The type here of [o], which the checker types as a type parameter's bound where it is a name of
+   that parameter's type: a class the parameter stands for. Another expression typed as a Protocol
+   may be a Protocol's value, of any class. *)
+let here_ty (o : expr) =
+  let is_protocol_ty t = match base_ty t with TClass c -> is_protocol c | _ -> false in
+  match o.e with
+  | Local v when not (is_protocol_ty (resolve v.vty)) -> resolve v.vty
+  | _ -> resolve o.ty
+
 (* The class whose field a read or write of [o]'s names: a Protocol's, through the class its
    type parameter is bound to here (the receiver typed as the Protocol). Also [o] typed so. None:
    a Protocol's value (an object of any class that conforms), its field read by name. *)
@@ -904,19 +913,10 @@ let rec field_cls_opt loc (c : cls) (o : expr) =
 
 and field_cls loc (c : cls) (o : expr) =
   if not (is_protocol c) then (c, o)
-  else match resolve o.ty with
+  else match here_ty o with
     | TClass k when not (is_protocol k) -> (k, { o with ty = TClass k })
     | TOptional (TClass k) when not (is_protocol k) -> (k, { o with ty = TOptional (TClass k) })
-    | t ->
-      (* (the type arguments here that have the field: one class) *)
-      let name_has (k : cls) = List.exists (fun (f : field) -> List.exists (fun (g : field) -> g.fname = f.fname) (all_fields k)) c.fields in
-      let cs = List.filter_map (fun (_, t) -> match base_ty t with
-          | TClass k when not (is_protocol k) && not k.cbuiltin && name_has k -> Some (inst k)
-          | _ -> None) !tsubst in
-      match List.sort_uniq (fun (x : cls) (y : cls) -> Stdlib.compare (class_link x) (class_link y)) cs, t with
-      | [ k ], TOptional _ -> (k, { o with ty = TOptional (TClass k) })
-      | [ k ], _ -> (k, { o with ty = TClass k })
-      | _ -> unsupported loc "a Protocol's attribute of a value not of a class in the VM"
+    | _ -> unsupported loc "a Protocol's attribute of a value not of a class in the VM"
 
 (* a read of field [name] of [o]: checked (GETFC) where it may not be set *)
 let getf_op loc (o : expr) name =
@@ -1678,16 +1678,9 @@ and call fc loc ty callee args order d =
      bound): the method of the class the parameter stands for here *)
   let callee = match callee, args with
     | Method m, recv :: _ when is_protocol m.mcls ->
-      let stands = match base_ty (resolve recv.ty) with
-        | TClass c when not (is_protocol c) -> Some c
-        | _ ->
-          (* (the type arguments here that have the method: one class) *)
-          let cs = List.filter_map (fun (_, t) -> match base_ty t with
-              | TClass c when not (is_protocol c) && not c.cbuiltin && find_method c m.mname <> None -> Some (inst c)
-              | _ -> None) !tsubst in
-          (match List.sort_uniq (fun (x : cls) (y : cls) -> Stdlib.compare (class_link x) (class_link y)) cs with
-           | [ c ] -> Some c
-           | _ -> None) in
+      let stands = match base_ty (here_ty recv) with
+        | TClass c when not (is_protocol c) && not c.cbuiltin -> Some c
+        | _ -> None in
       (match stands with
        | Some c -> (match find_method c m.mname with Some m' -> Method m' | None -> callee)
        | None -> callee)
