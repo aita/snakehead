@@ -83,6 +83,14 @@ let slot_type t =
 
 (* -- liveness ("live") ---------------------------------------------------------------- *)
 
+(* The atomic reads and stores of a program with threads (Lexpr.loaded, Lexpr.stores): no call, as
+   no collection runs in one. *)
+let is_access f =
+  match f with
+  | "snakehead::load" | "snakehead::load_global" | "snakehead::store" | "snakehead::store_global" | "snakehead::store_set_field"
+  | "snakehead::still_object" | "snakehead::set_field" | "snakehead::get_field" | "snakehead::get_field_d" -> Syntax.Threads.atomic ()
+  | _ -> false
+
 (* Whether an expression calls anything: any call may allocate, as far as this goes (a
    collection runs only at an allocation). A name with a parenthesis in it is code the
    lowering wrote as text (a lambda), counted as a call. *)
@@ -91,6 +99,7 @@ let rec calls (e : C.expr) =
   | C.Id s -> String.contains s '('
   | C.Line _ -> false
   | C.Call (C.Id f, _) when is_root_fn f -> false
+  | C.Call (C.Id f, xs) when is_access f -> List.exists calls xs
   | C.Call _ -> true
   | C.Bin (_, a, b) | C.Index (a, b) -> calls a || calls b
   | C.Un (_, a) | C.Dot (a, _) | C.Arrow (a, _) | C.Post (_, a) | C.Lined (_, a) -> calls a
@@ -131,7 +140,15 @@ let sub_stmts (x : C.stmt) =
   | C.WithGuard (_, _, _, a, c, _) -> a @ c
   | _ -> []
 
-let rec stmt_calls (x : C.stmt) = List.exists calls (own_exprs x) || List.exists stmt_calls (sub_stmts x)
+(* Whether a loop's interrupt check counts as a call: for the liveness, in a program with threads,
+   where it is a stopping point (SPEC.md 5.3 T5), at which this thread's frames may be traced;
+   not for where the safe points go. *)
+let polls_count = ref false
+let counting_polls f = polls_count := !Syntax.Threads.on; Fun.protect ~finally:(fun () -> polls_count := false) f
+
+let rec stmt_calls (x : C.stmt) =
+  List.exists calls (own_exprs x) || List.exists stmt_calls (sub_stmts x)
+  || (!polls_count && match x.st with C.Test (C.TSafepoint _) -> true | _ -> false)
 let rec stmt_uses v (x : C.stmt) = List.exists (uses v) (own_exprs x) || List.exists (stmt_uses v) (sub_stmts x)
 
 (* A statement that uses [v] once, as an argument of its only call: the callee keeps its
@@ -139,7 +156,7 @@ let rec stmt_uses v (x : C.stmt) = List.exists (uses v) (own_exprs x) || List.ex
 let passed_only v (x : C.stmt) =
   sub_stmts x = []
   && (let rec ncalls (e : C.expr) = match e with
-      | C.Call (C.Id f, xs) when is_root_fn f -> List.fold_left (fun n e -> n + ncalls e) 0 xs
+      | C.Call (C.Id f, xs) when is_root_fn f || is_access f -> List.fold_left (fun n e -> n + ncalls e) 0 xs
       | C.Call (g, xs) -> 1 + ncalls g + List.fold_left (fun n e -> n + ncalls e) 0 xs
       | C.Id s -> if String.contains s '(' then 2 else 0
       | C.Line _ -> 0
@@ -226,8 +243,13 @@ let safe_point () = C.s (C.ExprS (C.Call (C.Id safe_point_fn, [])))
 let hoisted = ref 0
 
 let hoist (x : C.stmt) : C.stmt list =
-  (* (C.Bin: a + b of two lists makes one, which only the loop over it holds) *)
-  let made (e : C.expr) = calls e || (match e with C.Braced _ | C.Bin _ -> true | _ -> false) in
+  (* (a value read from where another thread may store another: held by this frame alone) *)
+  let rec made (e : C.expr) = calls e || (match e with
+      | C.Braced _ -> true
+      | C.Bin _ -> true   (* a + b of two lists: a new one *)
+      | C.Call (C.Id f, _) -> is_access f
+      | C.Lined (_, a) -> made a
+      | _ -> false) in
   let fresh () = incr hoisted; Printf.sprintf "%s%d" held_prefix !hoisted in
   let bind e k =
     let v = fresh () in
@@ -280,7 +302,8 @@ and after_tests = function
   | [] -> []
 
 (* [params]: the parameters (and `this`) that are references, by C++ name, with their C++
-   types. [allocates]: the function may allocate. [enter]: it counts its depth (its
+   types. [allocates]: the function may allocate (or, in a program with threads, may stop:
+   Effects.may_stop_func). [enter]: it counts its depth (its
    snakehead::activation is depth_, unless [context] names the runtime context otherwise).
    [always]: names that have a slot whatever the liveness says (a generator's `this`, whose fields
    its body names without it). *)
@@ -332,7 +355,7 @@ let frame ?(context = "") ?(always = []) ~allocates ~enter ~(params : (string * 
     let slots, n =
       if m <> Live then (slots, !n)
       else begin
-        let need = needed ~params:(List.map fst params) body in
+        let need = counting_polls (fun () -> needed ~params:(List.map fst params) body) in
         let kept = Hashtbl.create 16 and n' = ref 0 in
         let names = Hashtbl.fold (fun name (k, t) acc -> (k, name, t) :: acc) slots [] |> List.sort compare in
         List.iter (fun (_, name, t) ->
@@ -504,7 +527,7 @@ let frame ?(context = "") ?(always = []) ~allocates ~enter ~(params : (string * 
           | [] -> head
           | x :: rest when point x -> head @ (x :: rest)
           | x :: rest -> x :: place rest in
-        place body
+        counting_polls (fun () -> place body)
       end
     end
   end

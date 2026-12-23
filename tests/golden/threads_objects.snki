@@ -1,0 +1,40 @@
+snakehead-interface 1
+module threads_objects (threads_objects.py)
+imports threading time
+class Point: heap dataclass
+  field x: int
+  field y: float
+  field name: str
+  dataclass eq repr; init(x: int, y: float, name: str)
+class Account: heap
+  field owner: str
+  field balance: int
+  field note: str | None
+  field last: Point | None
+  field lock: Lock
+  field history: list[tuple[int, str]]
+  def __init__(owner: str) -> None: may raise RecursionError; may allocate; escapes owner
+  def pay(n: int, who: str) -> None: may raise KeyboardInterrupt, RuntimeError, AssertionError, RecursionError; may allocate; escapes n, who
+class Worker(threading.Thread): heap
+  field account: Account
+  field n: int
+  field seen: dict[str, int]
+  def __init__(account: Account, n: int) -> None: may raise KeyboardInterrupt, RuntimeError, RecursionError; may allocate; escapes account, n
+  def run() -> None: may raise KeyboardInterrupt, RuntimeError, AssertionError, RecursionError; may allocate
+class Queue: heap
+  field items: list[str]
+  field size: int
+  field cond: Condition
+  field closed: bool
+  def __init__(size: int) -> None: may raise RecursionError; may allocate; escapes size
+  def put(s: str) -> None: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, KeyError, IndexError, RecursionError; may allocate; escapes s
+  def get() -> str | None: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, KeyError, IndexError, RecursionError; may allocate
+  def close() -> None: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, IndexError, KeyError, RecursionError; may allocate
+def produce(q: Queue, k: int) -> None: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, KeyError, IndexError, RecursionError; may allocate
+def consume(q: Queue, name: str) -> None: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, KeyError, IndexError, RecursionError; may allocate; escapes name
+def spin() -> None: may raise KeyboardInterrupt, RecursionError; may allocate
+def fail(n: int) -> None: may raise ValueError, RecursionError; noalloc
+def main() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, ValueError, OverflowError, AssertionError, IndexError, KeyError; may allocate
+def $init() -> None: may raise RecursionError; may allocate
+def $start() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, ValueError, OverflowError, AssertionError, IndexError, KeyError; may allocate
+cpp-interface 7b677d3b79583a5c2d8e4d1fe78e20d4

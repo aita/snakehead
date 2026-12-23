@@ -121,6 +121,15 @@ void add_root_tracer(RootTracerFn fn, void* data)
         gc_failed(status);
 }
 
+#if defined(SNAKEHEAD_THREADS)
+void add_module_roots(RootTracerFn fn, void* data)
+{
+    const snakehead::gc::Status status = snakehead::gc::add_shared_root_tracer(fn, data);
+    if (status != snakehead::gc::Status::ok)
+        gc_failed(status);
+}
+#endif
+
 #if defined(SNAKEHEAD_GC_STORE_ENTRY)
 namespace {
 // T7's store entry (SPEC.md 5.3): a refused publication (a value that may not be shared) is the

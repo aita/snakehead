@@ -319,10 +319,11 @@ void unpark(const void* key, bool all)
 void thread_main(Record* r)
 {
     self = r;
-    r->context = &ctx();
     snakehead::set_takes_interrupts(false);   // as CPython, the main thread takes Ctrl+C
     snakehead::detail::register_kept_states();
     leave_blocked(*r);
+    // (written once it runs: until then a stopped world's collector may be reading the record)
+    r->context = &ctx();
     {
         snakehead::gc::Heap::Scope in(r->own);
         const bool failed = guarded_call([r] {
@@ -514,7 +515,7 @@ PauseStats pause_stats() noexcept
 
 Int get_ident() { return self != nullptr ? self->ident : 0; }
 
-void detail::start(Object* thread, Word& done, const str& name, fn<void()> run)
+Int detail::start(Object* thread, Word& done, const str& name, fn<void()> run)
 {
     open_main();
     // a Thread's arguments are a shared holder (T7): what the thread is given is promoted whole
@@ -525,7 +526,8 @@ void detail::start(Object* thread, Word& done, const str& name, fn<void()> run)
     r->thread = thread;
     r->done = &done;
     r->name.assign(name.view());
-    r->ident = next_ident.fetch_add(1, std::memory_order_relaxed);
+    const std::int64_t ident = next_ident.fetch_add(1, std::memory_order_relaxed);
+    r->ident = ident;
     // (until its thread runs it is blocked, and what it holds is in its region's root tracer)
     r->state = State::blocked;
     {
@@ -539,7 +541,7 @@ void detail::start(Object* thread, Word& done, const str& name, fn<void()> run)
         link(w, r);
     }
     if (start_native(r))
-        return;
+        return ident;
     {
         std::lock_guard<std::mutex> hold(w.lock);
         unlink(w, r);
@@ -551,6 +553,7 @@ void detail::start(Object* thread, Word& done, const str& name, fn<void()> run)
     snakehead::gc::hand_over(r->own);
     delete r;
     raise_kind(FaultKind::RuntimeError, "can't start new thread");
+    return 0;
 }
 
 bool detail::acquire(Word& w, bool blocking, double timeout)
@@ -620,6 +623,8 @@ bool detail::wait_done(Word& done, double timeout)
 }  // namespace snakehead::threading
 
 namespace snakehead::detail {
+
+void loop_stop() { threading::stopping_point(snakehead::gc::unrooted_frames() == ctx().rooted_depth); }
 
 #if !defined(SNAKEHEAD_THREADS_RACY)
 // An operation's lock that another thread holds: its operation is short (no user code, no wait, no

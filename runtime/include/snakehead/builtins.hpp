@@ -139,7 +139,7 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int pow_mod(Int base, Int exp, Int mod)
 inline std::uint64_t identity_of(const snakehead::gc::Object* o)
 {
     std::uint64_t n = 0;
-    const snakehead::gc::Status status = snakehead::gc::identity(o, &n);
+    const snakehead::gc::Status status = object_identity(o, &n);
     if (status != snakehead::gc::Status::ok) [[unlikely]]
         gc_failed(status);
     return n;

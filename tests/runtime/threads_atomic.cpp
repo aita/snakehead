@@ -151,7 +151,7 @@ struct Work {
 
 void body()
 {
-    snakehead::add_root_tracer(&trace_globals, nullptr);
+    snakehead::add_module_roots(&trace_globals, nullptr);
     numbers = stored_global<list<Int>>(list<Int>());
     texts = stored_global<list<str>>(list<str>());
     counts = stored_global<dict<str, Int>>(dict<str, Int>());

@@ -53,6 +53,11 @@ static_assert(std::atomic<std::uint32_t>::is_always_lock_free);
 // A safe point found the state non-zero: delivers a request (KeyboardInterrupt pending, false),
 // or counts down to the poll callback. Not inlined.
 SNAKEHEAD_RAISES SNAKEHEAD_COLD bool safepoint_slow();
+#if defined(SNAKEHEAD_THREADS)
+// A loop's check, where a stop of every thread is asked for (threads.cpp): the compiler keeps
+// what the loop's function holds in a frame.
+SNAKEHEAD_COLD void loop_stop();
+#endif
 
 }  // namespace detail
 
@@ -91,8 +96,14 @@ void set_interrupt_poll(interrupt_poll poll, void* data, std::uint32_t every = 1
 // A safe point: true to go on; false with KeyboardInterrupt pending.
 [[nodiscard]] SNAKEHEAD_INLINE bool safepoint()
 {
-    if (detail::interrupt_state.load(std::memory_order_relaxed) != 0) [[unlikely]]
+    if (detail::interrupt_state.load(std::memory_order_relaxed) != 0) [[unlikely]] {
+#if defined(SNAKEHEAD_THREADS)
+        // (not at a function's entry, enter_and_poll: its arguments may be in no frame there)
+        if ((detail::interrupt_state.load(std::memory_order_relaxed) & detail::interrupt_stop) != 0)
+            detail::loop_stop();
+#endif
         return detail::safepoint_slow();
+    }
     return true;
 }
 

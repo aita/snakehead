@@ -534,6 +534,8 @@ and load_unit ?(again = false) st (u : unit_) =
       (* @contextmanager and nullcontext() (Syntax.Ctxmgr), before the imports are resolved:
          the rewrite imports what it uses *)
       let ast = Syntax.Ctxmgr.module_ ast in
+      (* Thread(target=f, args=(...)) (Syntax.Threads), the same way *)
+      let ast = Syntax.Threads.module_ ast in
       (* private names in class bodies: `self.__x` in class C is `self._C__x`, as CPython
          compiles it (Syntax.Mangle) *)
       let ast = Syntax.Mangle.module_ ast in
@@ -2265,6 +2267,8 @@ let load_program ?(project : Project.t = Project.empty) source : program =
   let root = new_unit ~pyname ~cname ~path ~display:path ~rel ~package (A.{ body = [] }) in
   (* parsing every module and resolving the imports (snakehead build --timings: "parse") *)
   Syntax.Timing.phase "parse" (fun () -> load st root; settle st);
+  (* a program that imports threading (T7): how its units are lowered and built *)
+  Syntax.Threads.on := Hashtbl.mem st.units "threading";
   let cycles = cycles st.order in
   (* a package's name and its submodule's would be one C++ namespace *)
   List.iter (fun (u : unit_) ->

@@ -83,7 +83,7 @@ inline Word& word_of(Int& field) noexcept
 }
 
 namespace detail {
-void start(Object* thread, Word& done, const str& name, fn<void()> run);
+Int start(Object* thread, Word& done, const str& name, fn<void()> run);
 bool acquire(Word& w, bool blocking, double timeout);
 void release(Word& w);
 bool wait_done(Word& done, double timeout);
@@ -109,11 +109,11 @@ bool lock_locked(L* lock)
     return word_of(lock->_state).load(std::memory_order_acquire) != 0;
 }
 
-// threading.Thread's: run() on a new thread, whose end sets the field _done (1).
+// threading.Thread's: run() on a new thread, whose end sets the field _done (1); its ident.
 template <class T>
-SNAKEHEAD_RAISES void thread_start(T* thread, const str& name, fn<void()> run)
+SNAKEHEAD_RAISES Int thread_start(T* thread, const str& name, fn<void()> run)
 {
-    detail::start(thread, word_of(thread->_done), name, run);
+    return detail::start(thread, word_of(thread->_done), name, run);
 }
 // Whether it ended (false: the time ran out, or KeyboardInterrupt is pending).
 template <class T>

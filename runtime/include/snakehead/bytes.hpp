@@ -782,7 +782,7 @@ inline bool key_equal(const bytes& a, const bytes& b) { return a.view() == b.vie
 inline Int id_of(const bytearray& b)
 {
     std::uint64_t n = 0;
-    const snakehead::gc::Status status = snakehead::gc::identity(b.object(), &n);
+    const snakehead::gc::Status status = object_identity(b.object(), &n);
     if (status != snakehead::gc::Status::ok) [[unlikely]]
         gc_failed(status);
     return Int(static_cast<std::int64_t>(n));

@@ -459,6 +459,13 @@ void trace(Tracer&, const char (&)[N])
 static_assert(sizeof(Int) == sizeof(bigint::word));
 SNAKEHEAD_INLINE void trace(Tracer& t, const Int& v)
 {
+#if defined(SNAKEHEAD_THREADS)
+    // (another thread may be storing into the field)
+    const bigint::word w = std::atomic_ref<bigint::word>(*const_cast<bigint::word*>(reinterpret_cast<const bigint::word*>(&v))).load(std::memory_order_acquire);
+    if (bigint::is_big(w)) [[unlikely]]
+        t.mark(reinterpret_cast<const snakehead::gc::Object*>(static_cast<std::uintptr_t>(w - 1)));
+    return;
+#endif
     if (!v.is_small()) [[unlikely]]
         t.tagged_edge(*const_cast<bigint::word*>(reinterpret_cast<const bigint::word*>(&v)), 3, 1);
 }
@@ -590,6 +597,12 @@ private:
 // Many roots at once (an engine's table of nodes): fn(t, data) traces them at each collection.
 using RootTracerFn = snakehead::gc::RootTracerFn;
 void add_root_tracer(RootTracerFn fn, void* data);
+#if defined(SNAKEHEAD_THREADS)
+// The module variables of a program with threads: roots of the shared heap, as every thread may
+// store into them, and not of the main thread's region (what stored_global() stores is shared, or
+// in its region's inbound set).
+void add_module_roots(RootTracerFn fn, void* data);
+#endif
 
 // The write barrier (Dijkstra's insertion barrier): a reference stored into the heap while a
 // mark is under way is shaded, so the mark cannot miss it. Generated code stores through it
@@ -647,6 +660,137 @@ SNAKEHEAD_INLINE const T& stored_global(const T& v)
     return shaded(v);
 }
 #endif
+
+// -- the fields of a shared object (T7) ----------------------------------------------------
+//
+// In a program with threads, generated code reads each field, module variable and closure cell with
+// load() and stores it with store(): one atomic access of a word (a number relaxed, a reference
+// with acquire and release, so that what a thread finds through one is there), and of a value of
+// several words (a union, a tuple, an Any) a copy under the object's lock. What is stored was
+// published by stored() or stored_global().
+namespace detail {
+template <std::size_t N>
+struct WordOf {
+    using type = void;
+};
+template <>
+struct WordOf<1> {
+    using type = std::uint8_t;
+};
+template <>
+struct WordOf<2> {
+    using type = std::uint16_t;
+};
+template <>
+struct WordOf<4> {
+    using type = std::uint32_t;
+};
+template <>
+struct WordOf<8> {
+    using type = std::uint64_t;
+};
+// (a type of one word whose bytes are its value; std::pair is no trivially copyable type, but its
+// copies are trivial)
+template <class T>
+inline constexpr bool one_word = !std::is_void_v<typename WordOf<sizeof(T)>::type> && alignof(T) == sizeof(T)
+                                 && std::is_trivially_copy_constructible_v<T>;
+#if defined(SNAKEHEAD_THREADS)
+template <class T>
+SNAKEHEAD_INLINE T load_word(const T& f) noexcept
+{
+    using W = typename WordOf<sizeof(T)>::type;
+    constexpr std::memory_order order = std::is_arithmetic_v<T> ? std::memory_order_relaxed : std::memory_order_acquire;
+    const W w = std::atomic_ref<W>(*reinterpret_cast<W*>(const_cast<T*>(&f))).load(order);
+    alignas(T) unsigned char bytes[sizeof(T)];
+    std::memcpy(bytes, &w, sizeof(T));
+    return *std::launder(reinterpret_cast<const T*>(bytes));
+}
+template <class T>
+SNAKEHEAD_INLINE void store_word(T& f, const T& v) noexcept
+{
+    using W = typename WordOf<sizeof(T)>::type;
+    constexpr std::memory_order order = std::is_arithmetic_v<T> ? std::memory_order_relaxed : std::memory_order_release;
+    W w;
+    std::memcpy(&w, static_cast<const void*>(&v), sizeof(T));
+    std::atomic_ref<W>(*reinterpret_cast<W*>(&f)).store(w, order);
+}
+#else
+template <class T>
+SNAKEHEAD_INLINE T load_word(const T& f) noexcept { return f; }
+template <class T>
+SNAKEHEAD_INLINE void store_word(T& f, const T& v) noexcept { f = v; }
+#endif
+}  // namespace detail
+template <class T>
+SNAKEHEAD_INLINE T load(const T& f) noexcept
+{
+    if constexpr (detail::one_word<T>) {
+        return detail::load_word(f);
+    } else {
+        const Locked hold(&f);
+        return f;
+    }
+}
+template <class T>
+SNAKEHEAD_INLINE void store(T& f, std::type_identity_t<T> v) noexcept
+{
+    if constexpr (detail::one_word<T>) {
+        detail::store_word(f, v);
+    } else {
+        const LockedWrite hold(&f);
+        f = std::move(v);
+    }
+}
+// a member<T> field, which publishes what it is given itself
+template <class T>
+SNAKEHEAD_INLINE T* load(const snakehead::gc::Ref<T>& f) noexcept
+{
+    static_assert(sizeof(f) == sizeof(T*));
+    return detail::load_word(reinterpret_cast<T* const&>(f));
+}
+template <class T>
+SNAKEHEAD_INLINE void store(snakehead::gc::Ref<T>& f, std::type_identity_t<T>* v) noexcept
+{
+    (void)stored(&f, v);
+    detail::store_word(reinterpret_cast<T*&>(f), v);
+}
+template <class T>
+SNAKEHEAD_INLINE T load_global(const T& f) noexcept
+{
+#if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
+    if constexpr (!detail::one_word<T>) {
+        std::atomic<std::uint8_t>& b = detail::global_lock(&f);
+        detail::lock_take(b);
+        const T v = f;
+        detail::lock_drop(b);
+        return v;
+    } else
+#endif
+        return load(f);
+}
+template <class T>
+SNAKEHEAD_INLINE void store_global(T& f, std::type_identity_t<T> v) noexcept
+{
+#if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
+    if constexpr (!detail::one_word<T>) {
+        std::atomic<std::uint8_t>& b = detail::global_lock(&f);
+        detail::lock_take(b);
+        f = std::move(v);
+        detail::lock_drop(b);
+        return;
+    } else
+#endif
+        store(f, std::move(v));
+}
+// An optional module variable a test found not None, read again: a TypeError where another thread
+// has stored None since.
+template <class T>
+SNAKEHEAD_INLINE T still_object(T v, const char* name)
+{
+    if (v == nullptr) [[unlikely]]
+        fault_built(FaultKind::TypeError, [&] { return std::string("name '") + name + "' is None: another thread changed it"; });
+    return v;
+}
 
 // A step of the collector's work, when no script code runs (script_depth() == 0; false, and
 // nothing done, otherwise): snakehead::gc::collect_step(). Called between frames.
@@ -932,6 +1076,19 @@ private:
 
 }  // namespace detail
 
+// An object's identity number, id(): the collector's (snakehead::gc::identity). In a program with
+// threads, its address: the shared heap's collector moves nothing, an object keeps its address when
+// it is promoted, and no table is shared.
+SNAKEHEAD_INLINE snakehead::gc::Status object_identity(const snakehead::gc::Object* o, std::uint64_t* out)
+{
+#if defined(SNAKEHEAD_THREADS)
+    *out = static_cast<std::uint64_t>(reinterpret_cast<std::uintptr_t>(o));
+    return snakehead::gc::Status::ok;
+#else
+    return snakehead::gc::identity(o, out);
+#endif
+}
+
 // The heap after the last collection: collections, live_objects, live_bytes, pages.
 using HeapStats = snakehead::gc::Stats;
 HeapStats heap_stats();
@@ -1100,7 +1257,13 @@ struct FnImpl final : FnObject<R, A...> {
     static const Descriptor descriptor;
     F f;
     explicit FnImpl(F callable) : f(callable) {}
-    R call(A... a) override { return f(a...); }
+    R call(A... a) override
+    {
+        if constexpr (std::is_void_v<R>)
+            (void)f(a...);   // (a function whose result its caller drops: a Thread's target)
+        else
+            return f(a...);
+    }
     void trace_fields(Tracer& t) const { trace(t, f); }
 };
 
@@ -1493,7 +1656,12 @@ SNAKEHEAD_INLINE std::uint64_t& set_word(B& bits, int bit)
 template <class B>
 SNAKEHEAD_INLINE std::uint64_t set_word(const B& bits, int bit)
 {
-    if constexpr (std::is_array_v<B>)
+    if constexpr (atomic_operations) {
+        if constexpr (std::is_array_v<B>)
+            return load(bits[bit >> 6]);
+        else
+            return load(bits);
+    } else if constexpr (std::is_array_v<B>)
         return bits[bit >> 6];
     else
         return bits;
@@ -1580,6 +1748,26 @@ SNAKEHEAD_INLINE T& stamp_field(T& f, FieldOrder<N>& order, int i)
 {
     order.mark(i);
     return f;
+}
+
+// store_set_field (a program with threads): v into field m of o, then recorded as set, so that a
+// thread that finds the bit set finds the value.
+template <class O, class C, class B, class T>
+void store_set_field(std::type_identity_t<T> v, O* o, T C::* m, B C::* bits, int bit)
+{
+    store(o->*m, std::move(v));
+    const Locked hold(o);
+    std::uint64_t& w = detail::set_word(o->*bits, bit);
+    store(w, w | detail::set_mask(bit));
+}
+template <class O, class C, class B, class T, class D, int N>
+void store_set_field(std::type_identity_t<T> v, O* o, T C::* m, B C::* bits, int bit, FieldOrder<N> D::* order, int i)
+{
+    {
+        const Locked hold(o);
+        (o->*order).mark(i);
+    }
+    store_set_field<O, C, B, T>(std::move(v), o, m, bits, bit);
 }
 
 // set_field: field m of o to assign, recorded as set (and, given the object's order, stamped).

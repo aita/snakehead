@@ -114,13 +114,13 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
     (* into the cell the function and its closures share *)
     let pre, cx = lexpr fx sx x in
     let cx = store_into v.vty (C.Id (var_id v)) cx in
-    split pre (C.s (C.ExprS (C.Bin ("=", C.Arrow (C.Id (var_id v), "value"), cx))) :: (if raises_call x then [ check_stmt fx sx ] else []))
+    split pre (C.s (stores (C.Arrow (C.Id (var_id v), "value")) cx) :: (if raises_call x then [ check_stmt fx sx ] else []))
   | Assign (v, x) when v.vglobal <> None ->
     (* a module variable, at namespace scope: a root of the collector, stored through the barrier
        (and T7's store entry: every thread can read it) *)
     let pre, cx = lexpr fx sx x in
     let cx = store_global_into v.vty cx in
-    split pre (C.s (C.ExprS (C.Bin ("=", C.Id (var_id v), cx))) :: (if raises_call x then [ check_stmt fx sx ] else []))
+    split pre (C.s (stores_global (C.Id (var_id v)) cx) :: (if raises_call x then [ check_stmt fx sx ] else []))
   | Assign (v, x) when v.raw ->
     (* a local held as a std::int64_t (C9b): the value, proven 64-bit; a call that may raise is
        tested in its temporary before the store (Lexpr.checked_call) *)
@@ -255,7 +255,7 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
         | Some i -> C.Call (C.Id "snakehead::stamp_field", [ target; C.Arrow (co, "fields_order_"); C.Id (string_of_int i) ])
         | None -> target)
       | _ -> target in
-    split pre [ C.s (C.ExprS (C.Bin ("=", target, cx))) ]
+    split pre [ C.s (stores target cx) ]
   | SetIndex (l, i, x) ->
     let pre, xks = seq_k fx sx [ (x, "", false); (l, "", false); (i, "", false) ] in
     let xs = List.map fst xks and ki = snd (List.nth xks 2) in
@@ -269,6 +269,13 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
         let cv = shaded_store x.ty cv in
         C.ExprS (C.Bin ("=", C.Index (cl, ci), cv)) in
     split pre [ C.s store ]
+  | AugLocal (v, op, x) when Syntax.Threads.atomic () && (v.vglobal <> None || v.boxed) ->
+    (* one atomic read, the operation, one atomic store (T7: `n += 1` as a whole is not atomic) *)
+    let target = if v.boxed then C.Arrow (C.Id (var_id v), "value") else C.Id (var_id v) in
+    let read = if v.boxed then loaded target else loaded_global target in
+    let write cv =
+      if v.boxed then stores target (store_into v.vty (C.Id (var_id v)) cv) else stores_global target (store_global_into v.vty cv) in
+    aug fx sx s ~read ~write target (mk (Local v) v.vty s.sloc) op x [] split
   | AugLocal (v, op, x) when v.vglobal <> None && holds_references v.vty ->
     (* a module variable holding references: the new value goes through the barrier, as a store does *)
     let reshade = C.s (C.ExprS (C.Bin ("=", C.Id (var_id v), stored_global v.vty (C.Id (var_id v))))) in
@@ -293,6 +300,12 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
         (pre' @ pre'', co, [ require_stmt fx sx (field_test co obj f) ]) in
     (* a field some class gives a class default: read (the default where it is not set), then
        recorded as set (snakehead::touch_field) *)
+    if Syntax.Threads.atomic () && (match obj.ty with TClass c -> not c.value | _ -> true) then
+      let target = field_cpp ~write:true fx co obj f in
+      let write cv =
+        stores target (if (not (is_member_field f.fty)) && holds_references f.fty then stored (stored_field_ty obj f) co cv else cv) in
+      aug fx sx s ~read:(field_read fx co obj f) ~write target target_h op x (pre @ pre' @ test) split
+    else
     let target = field_cpp ~update:true fx co obj f in
     let write = if (not (is_member_field f.fty)) && holds_references f.fty && new_object_aug f.fty then
         Some (fun cv -> C.ExprS (C.Bin ("=", target, stored (stored_field_ty obj f) (field_holder obj co target) cv)))

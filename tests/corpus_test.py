@@ -2,7 +2,7 @@
 """The corpus, compiled by Snakehead, against CPython (specification 8).
 
     python tests/corpus_test.py [--cc clang] [--cc clang=PATH] [--cc msvc] [--cc wasm] [--cc gcc[=PATH]] [--snakehead PATH] [--no-modules]
-                                [--poison-frames] [--poison-freed] [--store-entry] [--stress] [--gc-mini [BYTES]] [--assert-ranges] [--release [--require-lld]]
+                                [--poison-frames] [--poison-freed] [--store-entry] [--stress] [--sanitize thread|address] [--threads] [--gc-mini [BYTES]] [--assert-ranges] [--release [--require-lld]]
 
 Builds every corpus program, tests/cases/* and tests/infer/* (written without hints) with `snakehead build` for each toolchain (default:
 clang++ on PATH, the clang 23 install if present, MSVC if found, Emscripten if em++ is on PATH,
@@ -53,6 +53,12 @@ With --poison-freed (clang or GCC) the collector fills every cell it frees with 
 (SNAKEHEAD_GC_POISON=1), the cells eager freeing gives back included (docs/design/integers.md
 section 7): a value read after it was given back prints as garbage or faults. Its builds go to
 their own directories.
+
+With --sanitize thread or address (clang or GCC) the runtime and the programs are built with that
+sanitizer, and its report fails the program: the threaded programs (--threads: only those) are
+tested so, with --stress as well (a stop of every thread and a shared cycle at each safe point).
+Programs that import threading are not run with --store-entry (their store entry is always on),
+with the mini collector or on WebAssembly, which have no threads.
 
 With --store-entry (clang or GCC) the runtime and the programs are built with SNAKEHEAD_GC_STORE_ENTRY
 (SPEC.md 5.3 T7's store entry): every store into a shared holder publishes its value, and each
@@ -350,6 +356,13 @@ def needs_python(py_file: str) -> tuple[int, int] | None:
     return (int(m.group(1)), int(m.group(2))) if m else None
 
 
+def uses_threads(py_file: str) -> bool:
+    """Whether a program imports threading."""
+    path = ROOT / py_file
+    files = [path] if path.is_file() else sorted(path.rglob("*.py"))
+    return any(re.search(r"^\s*(import threading|from threading import)", f.read_text(encoding="utf-8"), re.M) for f in files)
+
+
 def program_env(py_file: str) -> dict[str, str]:
     """The environment variables a program's first line sets (`# env: NAME=VALUE ...`)."""
     path = ROOT / py_file
@@ -531,6 +544,9 @@ def main() -> int:
     ap.add_argument("--release", action="store_true", help="build in the release profile (snakehead build --release)")
     ap.add_argument("--stress", action="store_true",
                     help="collect at every safe point of the shadow stack (SNAKEHEAD_GC_STRESS, SNAKEHEAD_SHADOW_STACK=live; clang and GCC)")
+    ap.add_argument("--sanitize", choices=["thread", "address"],
+                    help="build with ThreadSanitizer or AddressSanitizer (clang and GCC); a report fails the program")
+    ap.add_argument("--threads", action="store_true", help="only the programs that import threading")
     ap.add_argument("--gc-mini", type=int, nargs="?", const=MINI_ARENA, metavar="BYTES",
                     help="build with the mini collector (--gc mini) in an arena of BYTES (default "
                          f"{MINI_ARENA}), so that it collects often; clang and GCC")
@@ -542,14 +558,25 @@ def main() -> int:
                     help="check every range the compiler proved where it runs (snakehead build --assert-ranges): the range rules' soundness test")
     ap.add_argument("--require-lld", action="store_true",
                     help="fail a build that links without lld (no link-time optimisation with clang)")
+    ap.add_argument("--shard", metavar="K/N", help="only every N-th program, from the K-th on (1 to N): N runs at once, each with build directories of its own")
+    ap.add_argument("--only", metavar="TEXT", help="only the programs whose name holds TEXT")
     args = ap.parse_args()
+    programs = [p for p in PROGRAMS if args.only is None or args.only in p[0]]
+    if args.threads:
+        programs = [p for p in programs if uses_threads(p[1])]
+    shard = ""
+    if args.shard:
+        k, n = (int(x) for x in args.shard.split("/"))
+        programs = programs[k - 1::n]
+        shard = f"-shard{k}of{n}"
     require_oracle("tests/corpus_test.py")
     toolchains = args.cc or default_toolchains()
     form = (["--modules"] if args.modules else []) + (["--release"] if args.release else []) + (["--assert-ranges"] if args.assert_ranges else [])
     build_env = None
     defines = ((["-DSNAKEHEAD_POISON_FRAMES"] if args.poison_frames else []) + (["-DSNAKEHEAD_GC_STORE_ENTRY"] if args.store_entry else [])
                + (["-DSNAKEHEAD_GC_STRESS"] if args.stress else [])
-               + (["-DSNAKEHEAD_GC_POISON=1"] if args.poison_freed or args.stress else []))
+               + (["-DSNAKEHEAD_GC_POISON=1"] if args.poison_freed or args.stress else [])
+               + ([f"-fsanitize={args.sanitize}"] if args.sanitize else []))
     if args.stress:
         # the shadow stack's frames and safe points in the generated code, each safe point a
         # whole collection, freed cells poisoned
@@ -557,7 +584,7 @@ def main() -> int:
         os.environ["SNAKEHEAD_NO_CACHE"] = "1"
     if defines:
         if any(cc.split("=")[0] not in ("clang", "gcc", "wasm") for cc in toolchains):
-            ap.error("--poison-frames, --poison-freed, --store-entry and --stress take clang, GCC and Emscripten toolchains only (SNAKEHEAD_CLANG_FLAGS)")
+            ap.error("--poison-frames, --poison-freed, --store-entry, --stress and --sanitize take clang, GCC and Emscripten toolchains only (SNAKEHEAD_CLANG_FLAGS)")
         build_env = {**os.environ, "SNAKEHEAD_CLANG_FLAGS": " ".join([os.environ.get("SNAKEHEAD_CLANG_FLAGS", ""), *defines]).strip()}
     if args.gc_mini is not None:
         if any(cc.split("=")[0] not in ("clang", "gcc") for cc in toolchains):
@@ -576,9 +603,12 @@ def main() -> int:
         if r.returncode != 0:
             ok = False
             print(f"stale stubs in {project.parent}:\n{r.stdout}{r.stderr}")
-    for program, py_file, snakehead_file, pargs in PROGRAMS:
+    for program, py_file, snakehead_file, pargs in programs:
         if args.gc_mini is not None and program in MINI_NOT_RUN:
             rows.append(f"| {program} | | not run with the mini collector: {MINI_NOT_RUN[program]} | | | |")
+            continue
+        if uses_threads(py_file) and (args.gc_mini is not None or args.store_entry or toolchains == ["wasm"]):
+            rows.append(f"| {program} | | not run: it imports threading (SPEC.md 5.3: no WebAssembly, no mini collector; T7's store entry is always on) | | | |")
             continue
         needs = needs_python(py_file)
         if needs is not None and sys.version_info < needs:
@@ -602,11 +632,11 @@ def main() -> int:
                 label += " release"
             headers = not args.modules or cc.split("=")[0] == "gcc"
             out = BUILD / (label.replace(" ", "-") + ("-headers" if headers else "") + ("-poison" if args.poison_frames else "") + ("-freed" if args.poison_freed else "")
-                         + ("-store" if args.store_entry else "") + ("-stress" if args.stress else "")
+                         + ("-store" if args.store_entry else "") + ("-stress" if args.stress else "") + (f"-{args.sanitize}" if args.sanitize else "")
                          + (f"-mini{args.gc_mini}" if args.gc_mini is not None else "")
                          + (f"-large{args.gc_mini_large}" if args.gc_mini is not None and args.gc_mini_large else "")
                          + ("-grow" if args.gc_mini is not None and args.gc_mini_grow else "")
-                         + ("-asserted" if args.assert_ranges else ""))
+                         + ("-asserted" if args.assert_ranges else "") + shard)
             cmd = [str(args.snakehead), "build", str(ROOT / snakehead_file), "--cc", cc, "-o", str(out), *form,
                    *(["--release"] if release and not args.release else [])]
             cc_env = reserved_env(cc, build_env)
@@ -675,6 +705,11 @@ def main() -> int:
             same = (r.stdout == py.stdout or stdout_known, r.returncode == py.returncode,
                     exception_type(r.stderr) == exception_type(py.stderr) or depth_known,
                     report == py_report or message_known or depth_known)
+            if args.sanitize and "Sanitizer" in r.stderr:
+                ok = False
+                sys.stderr.write(f"--- {program} ({label}): the sanitizer's report\n{r.stderr}\n")
+                rows.append(f"| {program} | {label} | SANITIZER REPORT | | | |")
+                continue
             ok = ok and all(same)
             exc = exception_type(py.stderr) or "none"
             stdout_text = ("same" if r.stdout == py.stdout
@@ -702,6 +737,8 @@ def main() -> int:
         rows.insert(0, f"Built with the mini collector in an arena of {args.gc_mini} bytes (--gc-mini)"
                     + (f", a large-object arena of {args.gc_mini_large}" if args.gc_mini_large else "")
                     + (", growing" if args.gc_mini_grow else "") + ".\n")
+    if args.sanitize:
+        rows.insert(0, f"Built with -fsanitize={args.sanitize} (--sanitize).\n")
     if args.poison_freed:
         rows.insert(0, "Freed cells filled with a pattern (--poison-freed).\n")
     if args.assert_ranges:

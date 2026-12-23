@@ -382,6 +382,8 @@ let index_verdict (ctx : rctx) (l : expr) (i : expr) : (unit, string) result =
         let c = List.fold_left max c rest in
         if Int64.compare c 1L >= 0 then
           match lp with
+          | PLocal _ when Syntax.Threads.atomic () && l.ty <> TStr ->
+            Error "the program has threads: another one may resize the list between the proof and the read"
           | PLocal _ -> Ok ()
           | PField _ -> Error "the list is a field, which another thread may resize between the proof and the read"
         else Error (Printf.sprintf "the index may reach len(%s)%s" (path_name lp) (if c = 0L then "" else Printf.sprintf " + %Ld" (Int64.neg c)))))

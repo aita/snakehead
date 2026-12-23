@@ -4646,6 +4646,11 @@ and infer_generic fs ?home ?(method_ = false) loc name (tps : A.type_param list)
         | TIter _, (TList _ | TTupleOf _ | TStr) when how <> `Spread && Option.fold ~none:false ~some:Stdmods.is_std_module home ->
           fst (iter_source x)
         | _ -> x in
+      (* a Thread's target (stdlib/threading.py's _call1 and the others, Syntax.Threads): what it
+         returns is dropped, as CPython drops it *)
+      let x = match x.ty with
+        | TFunc (ps, _) when i = 0 && home = Some "threading" && String.starts_with ~prefix:"_call" name -> { x with ty = TFunc (ps, TNone) }
+        | _ -> x in
       (match how with
        | `Spread -> (
          match x.ty with

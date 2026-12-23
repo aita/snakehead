@@ -189,7 +189,34 @@ SNAKEHEAD_RAISES SNAKEHEAD_COLD inline bool already_running()
 // PEP 479: the StopIteration pending where a generator's body ended becomes RuntimeError
 // ("generator raised StopIteration", "coroutine ..."), with it as cause and context.
 SNAKEHEAD_COLD void stop_iteration_left(bool coroutine);
+#if defined(SNAKEHEAD_THREADS)
+// RuntimeError: generator 'gen' was made on another thread
+SNAKEHEAD_RAISES SNAKEHEAD_COLD void made_elsewhere(const Object* g, bool coroutine);
+#endif
 }  // namespace detail
+
+// Whether another thread made the generator g (SPEC.md 5.3: only the one that made it resumes
+// it). It stays in its thread's region (region-bound, shared.hpp), or in the shared space once that
+// thread has ended. Always false in a program without threads.
+SNAKEHEAD_INLINE bool elsewhere([[maybe_unused]] const Object* g)
+{
+#if defined(SNAKEHEAD_THREADS)
+    const std::uint16_t id = snakehead::gc::detail::entry_of(g) & snakehead::gc::detail::id_mask;
+    return id != snakehead::gc::heap_id() && id != snakehead::gc::detail::no_id;
+#else
+    return false;
+#endif
+}
+
+// Its resumption there: RuntimeError, and false.
+template <class G>
+SNAKEHEAD_COLD bool resumed_elsewhere([[maybe_unused]] G* g)
+{
+#if defined(SNAKEHEAD_THREADS)
+    detail::made_elsewhere(g, std::is_base_of_v<Iterator<Awaitable*>, G>);
+#endif
+    return false;
+}
 
 // A generator's resumption. next() (virtual: a generator held as a value, which code it runs may
 // resume again, or which an error may leave and a later next() find) links itself as the running
@@ -352,6 +379,8 @@ template <class Y>
 void close_generator(Iterator<Y>* g)
 {
     const Unrooted held;   // (the exception pending before the close is in no root meanwhile)
+    if (elsewhere(g))   // (a loop over it raised: its own thread closes it)
+        return;
     if (g->state == running_state)
         return;
     if (g->state <= 0) {
@@ -388,6 +417,10 @@ bool keep_suspended(const snakehead::gc::Object* o) noexcept
 template <class Y>
 void close_by_hand(Iterator<Y>* g)
 {
+    if (elsewhere(g)) [[unlikely]] {
+        resumed_elsewhere(g);
+        return;
+    }
     if (g->state == running_state) {
         detail::already_executing();
         return;
@@ -488,6 +521,10 @@ SNAKEHEAD_INLINE bool take_sent(To& x, Slot& sent, [[maybe_unused]] const char* 
 template <class Y, class S, class R>
 Y send(Generator<Y, S, R>* g, const std::type_identity_t<S>& v)
 {
+    if (elsewhere(g)) [[unlikely]] {
+        resumed_elsewhere(g);
+        return Y{};
+    }
     if (g->state == running_state) [[unlikely]] {
         detail::already_executing();
         return Y{};
@@ -515,6 +552,10 @@ template <class Y, class S, class R>
 Y throw_into(Generator<Y, S, R>* g, BaseException* e)
 {
     Y out{};
+    if (elsewhere(g)) [[unlikely]] {
+        resumed_elsewhere(g);
+        return out;
+    }
     if (g->state == running_state) {
         detail::already_executing();
         return out;

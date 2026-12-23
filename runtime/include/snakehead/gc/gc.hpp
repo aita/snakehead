@@ -641,6 +641,12 @@ public:
     template <class T>
     void edge(T *const &field) noexcept
     {
+#if defined(SNAKEHEAD_GC_STORE_ENTRY) && defined(__cpp_lib_atomic_ref)
+        /* (a program with threads: another one may be storing into the field) */
+        T *const o = std::atomic_ref<T *>(const_cast<T *&>(field)).load(std::memory_order_acquire);
+        mark(o);
+        return;
+#endif
         edge_at(const_cast<void *>(static_cast<const void *>(&field)), field);
     }
     /* not a field: mark() */

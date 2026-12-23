@@ -48,6 +48,7 @@ let absolute f = if Filename.is_relative f then Filename.concat (Sys.getcwd ()) 
    imports the runtime as a C++ module (none where it calls none: the plain shvm runs it). *)
 let compile_file ~(project : Semantic.Project.t) file =
   let p = Semantic.Front.load_program ~project file in
+  if !Syntax.Threads.on then failwith "import of threading: the register VM runs one thread";
   let image = Vmgen.compile p in
   let glue = match !Vmgen.host_calls with
     | [] when project.main = None && project.runner = None -> None

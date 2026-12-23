@@ -62,6 +62,7 @@
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, the interface is already imported
 #include "snakehead/modules.hpp"
 #include "snakehead/threads.hpp"
+#include "snakehead/os.hpp"
 #endif
 
 namespace snakehead::random {
@@ -150,8 +151,15 @@ MT& generator()
 
 }  // namespace
 
+#if defined(SNAKEHEAD_THREADS)
+static snakehead::os::mutex generator_lock;
+#endif
+
 void seed(Int seed_value)
 {
+#if defined(SNAKEHEAD_THREADS)
+    std::lock_guard<snakehead::os::mutex> hold(generator_lock);
+#endif
     const std::int64_t n = seed_value.value();
     // CPython: the absolute value, split into 32-bit words, least significant first.
     std::uint64_t a = n < 0 ? static_cast<std::uint64_t>(-(n + 1)) + 1 : static_cast<std::uint64_t>(n);
@@ -166,6 +174,10 @@ void seed(Int seed_value)
 
 double random()
 {
+#if defined(SNAKEHEAD_THREADS)
+    // (one generator for the program: a number is one operation, as CPython's)
+    std::lock_guard<snakehead::os::mutex> hold(generator_lock);
+#endif
     MT& mt = generator();
     const std::uint32_t a = mt.next() >> 5;
     const std::uint32_t b = mt.next() >> 6;
@@ -224,7 +236,11 @@ snakehead::list<snakehead::str> argv{};
 
 namespace {
 // sys.argv is a root of the collector (a global)
+#if defined(SNAKEHEAD_THREADS)
+[[maybe_unused]] const bool argv_rooted = (snakehead::add_module_roots([](Tracer& t, void*) noexcept { trace(t, argv); }, nullptr), true);
+#else
 [[maybe_unused]] const bool argv_rooted = (snakehead::add_root_tracer([](Tracer& t, void*) noexcept { trace(t, argv); }, nullptr), true);
+#endif
 }  // namespace
 
 }  // namespace snakehead::sys
@@ -233,7 +249,7 @@ namespace snakehead {
 
 void init_argv(int argc, char** argv)
 {
-    sys::argv = snakehead::list<snakehead::str>();
+    sys::argv = stored_global(snakehead::list<snakehead::str>());
     for (int i = 0; i < argc; i++)
         sys::argv.append(snakehead::str(argv[i]));
 }

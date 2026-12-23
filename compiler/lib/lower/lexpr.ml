@@ -94,6 +94,27 @@ let field_cpp ?(write = false) ?(update = false) fx (obj : C.expr) (objh : expr)
     | Self -> self_member fx n
     | _ -> (match objh.ty with TClass c when c.value -> C.Dot (obj, n) | _ -> C.Arrow (obj, n))
 
+(* In a program with threads (T7, SPEC.md 5.3) each read of a field, a module variable or a cell a
+   closure shares is one atomic read (snakehead::load), and each store one atomic store
+   (snakehead::store): of a word, or under the object's lock. A read gives a value, so that what
+   was tested is what is used. Otherwise the member itself, and an assignment. *)
+let loaded (c : C.expr) = if Syntax.Threads.atomic () then C.Call (C.Id "snakehead::load", [ c ]) else c
+let loaded_global (c : C.expr) = if Syntax.Threads.atomic () then C.Call (C.Id "snakehead::load_global", [ c ]) else c
+
+let stores (target : C.expr) (cv : C.expr) =
+  if not (Syntax.Threads.atomic ()) then C.ExprS (C.Bin ("=", target, cv))
+  else match target with
+    | C.Call (C.Id "snakehead::set_field", args) -> C.ExprS (C.Call (C.Id "snakehead::store_set_field", cv :: args))
+    | _ -> C.ExprS (C.Call (C.Id "snakehead::store", [ target; cv ]))
+let stores_global (target : C.expr) (cv : C.expr) =
+  if Syntax.Threads.atomic () then C.ExprS (C.Call (C.Id "snakehead::store_global", [ target; cv ])) else C.ExprS (C.Bin ("=", target, cv))
+
+(* A field as a value read ([field_cpp]'s member): of a value class's value, which is this
+   thread's copy, the member. *)
+let field_read fx (obj : C.expr) (objh : expr) (f : field) =
+  let c = field_cpp fx obj objh f in
+  match objh.ty with TClass c' when c'.value -> c | _ -> loaded c
+
 (* The test before a read of a field that may be unset (Effects.checked, as field_cpp's): set,
    or given its class default; through a Protocol, its set bit. False leaves CPython's
    AttributeError pending. [obj] is read again by field_cpp. *)
@@ -403,7 +424,7 @@ let ctor_call ?(boxed = []) fx (c : cls) (site : int) (cargs : C.expr list) =
   (* an __init__ that may allocate reaches safe points (SPEC.md 10, 0.2) while only init's
      frame holds the new object, which it returns: snakehead::init_rooted keeps it in a slot *)
   let init_fn =
-    let allocates = match init_source c with `Own m -> m.munsafe <> None | `Gen _ -> true | `None -> false in
+    let allocates = match init_source c with `Own m -> m.munsafe <> None || Semantic.Effects.may_stop_meth m | `Gen _ -> true | `None -> false in
     if Shadow.enabled () && allocates then "snakehead::init_rooted" else "snakehead::init" in
   let cargs, wrap = if two_phase then ([], fun made -> C.Call (C.Id init_fn, made :: cargs)) else (cargs, fun made -> made) in
   (* a program's exception class keeps its positional arguments as args, set before its __init__ *)
@@ -800,9 +821,12 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
   | Local v when narrowed_class v.vty e.ty <> None ->
     (* narrowed to a subclass by isinstance() or `type(x) is C`, which tested it: a static_cast *)
     let d = Option.get (narrowed_class v.vty e.ty) in
-    let c = if v.boxed then C.Arrow (C.Id v.cname_, "value") else C.Id (var_id v) in
+    let c = if v.boxed then loaded (C.Arrow (C.Id v.cname_, "value"))
+      else if v.vglobal <> None then loaded_global (C.Id (var_id v)) else C.Id (var_id v) in
     ([], C.Call (C.Id ("static_cast<" ^ desc_owner d ^ "*>"), [ c ]), KNone)
-  | Local v when v.boxed -> ([], C.Arrow (C.Id v.cname_, "value"), int_k e)   (* in its cell *)
+  | Local v when v.boxed -> ([], loaded (C.Arrow (C.Id v.cname_, "value")), int_k e)   (* in its cell *)
+  | Local v when Semantic.Effects.optional_global e ->
+    ([], C.Call (C.Id "snakehead::still_object", [ loaded_global (C.Id (var_id v)); C.Id (c_string v.vname) ]), KNone)
   | Local ({ vmaybe = true; vglobal = Some md; _ } as v) when !init_of <> Some md ->
     (* a module variable the top may leave unassigned: its flag tested (Check.flag_var) *)
     let flag = module_var_cpp md (Semantic.Names.cpp (Semantic.Check.flag_name v)) in
@@ -810,8 +834,9 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
       if md = fx.m.mod_name then ("NameError", Printf.sprintf "name '%s' is not defined" v.vname)
       else ("AttributeError", Printf.sprintf "module '%s' has no attribute '%s'"
                                 (Option.value (Hashtbl.find_opt mod_pynames md) ~default:md) v.vname) in
-    ([], C.Call (C.Id "snakehead::module_var", [ C.Id (var_id v); C.Id flag; C.Id ("snakehead::FaultKind::" ^ kind); C.Id (c_string message) ]),
+    ([], loaded_global (C.Call (C.Id "snakehead::module_var", [ C.Id (var_id v); loaded_global (C.Id flag); C.Id ("snakehead::FaultKind::" ^ kind); C.Id (c_string message) ])),
      if v.raw then KRaw else int_k e)
+  | Local v when v.vglobal <> None -> ([], loaded_global (C.Id (var_id v)), if v.raw then KRaw else int_k e)
   | Local v -> ([], C.Id (var_id v), if v.raw then KRaw else int_k e)
   | TypeRef t -> ([], C.Id (type_desc t), KNone)
   | TypeOf x -> (
@@ -832,7 +857,7 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
   | Self -> ([], self_expr fx, KNone)
   | Field (obj, _, f) ->
     let pre, o = lexpr fx sx obj in
-    (pre, field_cpp fx o obj f, int_k e)
+    (pre, field_read fx o obj f, int_k e)
   | Call (Builtin { bk = (EnumOf en | EnumNamed en) as b; _ }, [ x ], _) ->
     (* Color(value), Color[name]: the error is raised here, so that it is reported at this line *)
     let by_name = (match b with EnumNamed _ -> true | _ -> false) in
@@ -1418,7 +1443,7 @@ and tested_read fx sx (e : expr) : C.stmt list * C.expr * ik =
     let pre, c = operand x in
     need "cstdint";
     (test pre (C.Call (C.Id "snakehead::fits_int", [ c ])), C.Call (C.Id "static_cast<std::int64_t>", [ c ]), KRaw)
-  | UnionGet (({ e = Field _ | Local { boxed = true; _ }; _ } as x), k) ->
+  | UnionGet (x, k) when Semantic.Effects.read_again x ->
     (* a field, or a local a nested function assigns: read again, it may hold another member by now *)
     let pre, c = operand x in
     (test pre (C.Call (C.Id (Printf.sprintf "snakehead::holds_member<%d>" k), [ c; field_where x; narrow_expected e.ty; union_names x.ty ])),
@@ -1460,7 +1485,7 @@ and tested_read fx sx (e : expr) : C.stmt list * C.expr * ik =
   | Field (obj, _, f) ->
     (* a field that may be unset: CPython's AttributeError *)
     let pre, o = operand obj in
-    (test pre (field_test o obj f), field_cpp fx o obj f, int_k e)
+    (test pre (field_test o obj f), field_read fx o obj f, int_k e)
   | _ -> internal "line %d: a tested read of no such operation" e.loc.line
 
 (* An operation that may raise (Effects.arith_tested), as lowered plainly ([c], an operator or

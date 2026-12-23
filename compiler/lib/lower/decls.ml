@@ -289,7 +289,7 @@ let lower_func (m : module_) src (f : func) : C.decl =
   in_fact_scope (fact_owner_func f) @@ fun () ->
   let fx = make_fctx m src ~ret:f.fsig.ret ~self_cls:None ~params:f.fsig.params ~body:f.body ~gen:None ~is_exit:false in
   let body = finish_body fx (lblock fx top_sx f.body) in
-  let body = shadow_frame ~allocates:(f.unsafe <> None) ~enter:(Semantic.Effects.counts_func f) f.fsig.params body in
+  let body = shadow_frame ~allocates:(f.unsafe <> None || Semantic.Effects.may_stop_func f) ~enter:(Semantic.Effects.counts_func f) f.fsig.params body in
   let name, line = if !Lctx.init_of <> None then ("<module>", 1) else (f.name, f.floc_.line) in
   let hidden = !Lctx.init_of = None && Semantic.Names.is_hidden f.name in
   let body = with_frame ~hidden ~enter:(Semantic.Effects.counts_func f) ~poll:(Semantic.Effects.polls_at_entry_func f) m ~name ~line ~ret:(cty f.fsig.ret) body in
@@ -362,7 +362,7 @@ let lower_closure ?(out_of_line = false) (m : module_) src (f : func) : C.decl *
   (* in a method: self is the field self_ *)
   let fx = if f.captures_self <> None then { fx with self_via = Some "self_" } else fx in
   let body = finish_body fx (lblock fx top_sx f.body) in
-  let body = shadow_frame ~allocates:(f.unsafe <> None) ~enter:(Semantic.Effects.counts_func f) f.fsig.params body in
+  let body = shadow_frame ~allocates:(f.unsafe <> None || Semantic.Effects.may_stop_func f) ~enter:(Semantic.Effects.counts_func f) f.fsig.params body in
   let body = with_frame ~enter:(Semantic.Effects.counts_func f) ~poll:(Semantic.Effects.polls_at_entry_func f) m ~name:(if f.name = "lambda" then "<lambda>" else f.name) ~line:f.floc_.line ~ret:(cty f.fsig.ret) body in
   let name = closure_struct f in
   (* in a generic function: a template of its type parameters *)
@@ -554,6 +554,11 @@ let lower_generator ?(deferred = false) ?(specialise : string list option = None
                   what it made in no root: an unrooted frame while the body runs, so that what
                   the body calls collects nothing. *)
                body = (if Shadow.enabled () then [ C.s (C.Decl ("snakehead::Unrooted", "unrooted_", C.NoInit)) ] else [])
+                      (* (SPEC.md 5.3: only the thread that made it resumes it) *)
+                      @ (if !Syntax.Threads.on then
+                           [ C.s (C.If (C.Call (C.Id "snakehead::elsewhere", [ C.Id "this" ]),
+                                        [ C.s (C.Return (Some (C.Call (C.Id "snakehead::resumed_elsewhere", [ C.Id "this" ])))) ], [])) ]
+                         else [])
                       @ [ C.s (C.Decl ("snakehead::RunningLink", "running_", C.NoInit));
                         C.s (C.ExprS (C.Call (C.Id "snakehead::link_running", [ C.Id "this"; C.Id "running_" ])));
                         C.s (C.Decl ("const bool", "yielded_", C.Eq (C.Call (C.Id next_, [ C.Id "out" ]))));
@@ -569,7 +574,7 @@ let lower_generator ?(deferred = false) ?(specialise : string list option = None
     if not (Shadow.enabled ()) then body
     else
       let () = uses_tests := true in
-      Shadow.frame ~context:"snakehead::ctx()" ~always:[ "this"; "out" ] ~allocates:(f.unsafe <> None)
+      Shadow.frame ~context:"snakehead::ctx()" ~always:[ "this"; "out" ] ~allocates:(f.unsafe <> None || Semantic.Effects.may_stop_func f)
         ~enter:(Semantic.Effects.counts_func f) ~params:[ ("this", "decltype(this)"); ("out", "decltype(out)") ] body in
   let step_fn = { C.comment = [ "The machine: runs to the next yield (true) or to the end (false)." ];
                   ret = "bool"; name = step; params = [ targ elt ^ "& out" ]; qual = ""; inits = [];
@@ -687,11 +692,11 @@ let lower_method_one ?(out_of_line = false) (m : module_) src (c : cls) (me : me
     else param_decls ~by_value:(assigned_params me.msig.params me.mbody) ~defaults:false me.msig.params in
   let body =
     if is_exit && me.msig.ret = TNone then body @ [ C.s (C.Return (Some (C.Id "false"))) ] else body in
-  let body = shadow_frame ~this:(not c.value) ~allocates:(me.munsafe <> None) ~enter:(Semantic.Effects.counts_meth me) (if is_exit then [] else me.msig.params) body in
+  let body = shadow_frame ~this:(not c.value) ~allocates:(me.munsafe <> None || Semantic.Effects.may_stop_meth me) ~enter:(Semantic.Effects.counts_meth me) (if is_exit then [] else me.msig.params) body in
   (* a method the runtime calls (dict keys, printing, a with statement) runs as an unrooted
      frame: the runtime's frame under it may hold references in no root (SPEC.md 10, 0.2) *)
   let body =
-    if Shadow.enabled () && me.munsafe <> None && (runtime_called me || is_exit || me.mname = "__enter__")
+    if Shadow.enabled () && (me.munsafe <> None || Semantic.Effects.may_stop_meth me) && (runtime_called me || is_exit || me.mname = "__enter__")
     then C.s (C.Decl ("snakehead::Unrooted", "unrooted_", C.NoInit)) :: body else body in
   let body = with_frame ~enter:(Semantic.Effects.counts_meth me) ~poll:(Semantic.Effects.polls_at_entry_meth me) ~onward:(runtime_called me) ~hidden:(Semantic.Decl.trampoline_of_name me.mname) m ~name:me.mname ~line:me.mloc.line ~ret body in
   let f = { C.comment = header_comment src ~decorators:(claim_locs me.mnoalloc me.mnoraise) me.mloc @ doc_comment me.mdoc; ret; name = method_cpp_name me;
@@ -923,6 +928,14 @@ let repr_running (c : cls) =
                  [ C.s (C.Return (Some (C.Call (C.Id "snakehead::str", [ C.Id "\"...\"" ])))) ], [])) ]
   else []
 
+(* The fields a generated method reads, each read once, atomically, into a local of its name, in a
+   program with threads (Lexpr.loaded); after their set bits were tested. *)
+let load_fields (c : cls) (fields : field list) =
+  if c.value || not (Syntax.Threads.atomic ()) then []
+  else List.map (fun (f : field) ->
+      let n = Semantic.Names.cpp f.fname in
+      C.s (C.Decl ("const auto", n, C.Eq (Lexpr.loaded (C.Arrow (C.Id "this", n)))))) fields
+
 let repr_method (c : cls) : C.member =
   let fields = List.filter (fun (f : field) -> f.fopts.frepr) (dc_fields c) in
   (* the object's own class's name, as CPython's __qualname__, where a subclass may inherit it *)
@@ -957,7 +970,7 @@ let repr_method (c : cls) : C.member =
   let prefix = if repr_above c then "" else if named then "virtual " else "" in
   C.MFunc { comment = [ "(the __repr__ @dataclass generates)" ]; ret = "snakehead::str"; name = "repr_"; params = [];
             qual = (if repr_above c then " const override" else " const"); inits = [];
-            body = generated_guard c "__repr__" (repr_running c @ using @ require_all c "this" fields @ [ C.s (C.Return (Some (C.Call (C.Id "snakehead::format", parts)))) ]);
+            body = generated_guard c "__repr__" (repr_running c @ using @ require_all c "this" fields @ load_fields c fields @ [ C.s (C.Return (Some (C.Call (C.Id "snakehead::format", parts)))) ]);
             fsrc = None; prefix }
 
 (* The default __ne__ of [c] (Hir.ne_defaults): object's, not eq_ (snakehead::default_ne),
@@ -999,7 +1012,7 @@ let default_text_methods (c : cls) : C.member list =
 let other = hidden_cpp "other"
 
 (* A field of [c] as `other` holds it. *)
-let other_field (c : cls) n = if c.value then C.Dot (C.Id other, n) else C.Arrow (C.Id other, n)
+let other_field (c : cls) n = if c.value then C.Dot (C.Id other, n) else Lexpr.loaded (C.Arrow (C.Id other, n))
 
 (* == between two values of a field, as CPython's tuple of fields compares them *)
 let field_eq (c : cls) (f : field) =
@@ -1024,6 +1037,13 @@ let other_param (c : cls) =
 let eq_method (c : cls) : C.member =
   (* a field that may be unset: tested on both objects before it is compared, as CPython's
      `self.x == other.x and ...` reads them (3.13 on; 3.12 builds two tuples first) *)
+  (* (a program with threads: this one's field read once, as other_field's is) *)
+  let field_eq c (f : field) =
+    if c.value || not (Syntax.Threads.atomic ()) then field_eq c f
+    else
+      let n = Semantic.Names.cpp f.fname in
+      C.Call (C.Id (Printf.sprintf "[&](const auto& %s) { return %s; }" n (Cppgen.Emit.expr (field_eq c f))),
+              [ Lexpr.loaded (C.Arrow (C.Id "this", n)) ]) in
   let field_eq c (f : field) =
     match (require_set c "this" f, require_set c other f) with
     | Some a, Some b -> C.Bin ("&&", C.Bin ("&&", a, b), field_eq c f)
@@ -1068,7 +1088,7 @@ let order_methods (c : cls) : C.member list =
       [ C.MBlank;
         C.MFunc { comment = [ Printf.sprintf "(the %s @dataclass(order=True) generates)" py ]; ret = "bool"; name;
                   params = [ other_param c ]; qual = " const"; inits = [];
-                  body = same @ List.map step fields @ [ C.s (C.Return (Some (C.Id on_equal))) ]; fsrc = None; prefix = "" } ])
+                  body = same @ load_fields c fields @ List.map step fields @ [ C.s (C.Return (Some (C.Id on_equal))) ]; fsrc = None; prefix = "" } ])
     [ ("lt_", "<", "__lt__", "false"); ("le_", "<=", "__le__", "true"); ("gt_", ">", "__gt__", "false"); ("ge_", ">=", "__ge__", "true") ]
 
 (* A ClassVar: a static constant of the struct. *)
@@ -1420,7 +1440,7 @@ let lower_init (m : module_) src (f : func) (vars : var list) : C.decl list =
       else [ C.s (C.Decl ("static bool", rooted, C.Eq (C.Id "false")));
              C.s (C.If (C.Un ("!", C.Id rooted),
                         [ C.s (C.ExprS (C.Bin ("=", C.Id rooted, C.Id "true")));
-                          C.s (C.ExprS (C.Call (C.Id "snakehead::add_root_tracer", [ C.Id ("&" ^ tracer_name); C.Id "nullptr" ]))) ], [])) ] in
+                          C.s (C.ExprS (C.Call (C.Id (if !Syntax.Threads.on then "snakehead::add_module_roots" else "snakehead::add_root_tracer"), [ C.Id ("&" ^ tracer_name); C.Id "nullptr" ]))) ], [])) ] in
     let body =
       [ C.s (C.Decl ("static bool", done_, C.Eq (C.Id "false")));
         C.s (C.If (C.Id done_, [ C.s (C.Return None) ], []));

@@ -898,6 +898,14 @@ void raise_zero_division() { raise_kind(FaultKind::ZeroDivisionError, "division 
 void raise_recursion() { raise_kind(FaultKind::RecursionError, "maximum recursion depth exceeded"); }
 
 // (generators.hpp)
+#if defined(SNAKEHEAD_THREADS)
+void detail::made_elsewhere(const Object* g, bool coroutine)
+{
+    const std::string text = std::string(coroutine ? "coroutine '" : "generator '") + descriptor_of(g)->name + "' was made on another thread";
+    raise_text<RuntimeError>(text.data(), text.size());
+}
+#endif
+
 void detail::already_executing() { raise_text<ValueError>("generator already executing"); }
 
 void detail::sent_none(const char* type_name)

@@ -1,0 +1,25 @@
+snakehead-interface 1
+module threads_races (threads_races.py)
+imports threading
+class Key: heap
+  field n: int
+  def __init__(n: int) -> None: may raise RecursionError; noalloc; escapes n
+  def __eq__(other: Key) -> bool: may raise RecursionError; noalloc
+  def __hash__() -> int: may raise RecursionError; noalloc
+class Cell: heap dataclass
+  field value: int | str | None
+  field pair: tuple[str, int]
+  field text: str
+  field link: Cell | None
+  dataclass eq repr; init(value: int | str | None, pair: tuple[str, int], text: str, link: Cell | None = None)
+def push(xs: list[int], table: dict[Key, int], names: dict[str, list[int]], who: int) -> None: may raise KeyboardInterrupt, RecursionError; may allocate; escapes table
+def take(xs: list[int], got: list[int]) -> None: may raise KeyError, ValueError, KeyboardInterrupt, RecursionError; may allocate
+def write(c: Cell, who: int, stop: Event) -> None: may raise MemoryError, OverflowError, KeyboardInterrupt, RecursionError; may allocate; escapes who
+def read(c: Cell, bad: list[str]) -> None: may raise KeyboardInterrupt, RecursionError; may allocate
+def spin(flag: list[bool], out: list[int]) -> None: may raise IndexError, KeyboardInterrupt, RecursionError; may allocate
+def churn(n: int) -> int: may raise IndexError, KeyError, ValueError, KeyboardInterrupt, RecursionError; may allocate
+def counted() -> None: may raise KeyboardInterrupt, RuntimeError, RecursionError, MemoryError, OverflowError, KeyError, ValueError, IndexError; may allocate
+def main() -> None: may raise KeyboardInterrupt, RuntimeError, RecursionError, MemoryError, OverflowError, KeyError, ValueError, IndexError, AssertionError; may allocate
+def $init() -> None: may raise RecursionError; may allocate
+def $start() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, MemoryError, OverflowError, KeyError, ValueError, IndexError, AssertionError; may allocate
+cpp-interface f2d7f627fc71741a249594b908314f23

@@ -49,6 +49,8 @@ options:
   --gc mini          build, run (clang): the mini collector, the microcontrollers' (stop-the-world,
                      scans RAM conservatively; docs/design/microcontroller.md) instead of the
                      default one; the same as SNAKEHEAD_CLANG_FLAGS=-DSNAKEHEAD_GC_MINI
+  --threads=racy     a program that imports threading: no lock and no atomic read, for one that
+                     synchronises its shared use itself (SPEC.md 5.3 T2: a data race has no guarantee)
   --no-bigint        int is 64 bits that wrap (SPEC.md 3.3), not Python's int of any size; the
                      project file's build(bigint=False) is the same
   --assert-ranges    cpp, build, run: check each range the compiler proved and computes on as a
@@ -143,6 +145,8 @@ let parse_opts args =
     | "--device" :: d :: rest -> o.device <- Some d; go rest
     | "--typed" :: rest -> o.typed_repl <- true; go rest
     | "--no-bigint" :: rest -> o.bigint <- Some false; go rest
+    | "--threads=racy" :: rest -> Syntax.Threads.racy := true; go rest
+    | "--threads=atomic" :: rest -> Syntax.Threads.racy := false; go rest
     | "--assert-ranges" :: rest -> Syntax.Int_mode.assert_ranges := true; go rest
     | "--no-eager-free" :: rest -> Syntax.Int_mode.eager_free := false; go rest
     | "--release" :: rest -> o.release <- Some true; go rest

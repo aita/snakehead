@@ -1,11 +1,11 @@
-# error: 6:5: import of threading: Snakehead does not support the module threading (write `from concurrent.futures import InterpreterPoolExecutor, Future`, or use async def and await of a host API's awaitables)
-"""from threading import Thread inside a function."""
+# error: 6:27: module threading has no name Timer
+"""from threading import Timer inside a function."""
 
 
 def main() -> None:
-    from threading import Thread
+    from threading import Timer
 
-    print(Thread)
+    print(Timer)
 
 
 if __name__ == "__main__":

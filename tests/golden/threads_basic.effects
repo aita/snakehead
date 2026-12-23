@@ -1,0 +1,31 @@
+[../../stdlib/threading.py]
+get_ident: noraise; noalloc
+_lock_acquire: noraise; noalloc
+_lock_release: may raise RuntimeError; noalloc
+_lock_locked: noraise; noalloc
+_thread_start: may raise RuntimeError; noalloc
+_thread_join: noraise; noalloc
+_thread_done: noraise; noalloc
+_check_timeout: may raise ValueError, OverflowError; noalloc
+Lock.__init__: noraise; noalloc
+Lock.acquire: may raise ValueError, OverflowError; noalloc
+Lock.release: may raise RuntimeError; noalloc
+Lock.locked: noraise; noalloc
+Lock.__enter__: noraise; noalloc
+Lock.__exit__: may raise RuntimeError; noalloc
+_newname: may raise RuntimeError; may allocate: line 392 makes an int that has no range (`_counter` is a module variable), which may be a big int, which allocates
+Thread.__init__: may raise RuntimeError; may allocate: line 416 calls _newname, which makes an int that has no range (`_counter` is a module variable), which may be a big int, which allocates (line 392)
+Thread.start: may raise RuntimeError; may allocate: line 430 makes a function value, which allocates
+Thread.run: may raise RuntimeError; may allocate: line 441 calls a function value, which may do anything
+Thread.join: may raise RuntimeError; noalloc
+Thread.name: noraise; noalloc
+Thread.ident: noraise; noalloc
+Thread.is_alive: noraise; noalloc
+_call2: noraise; may allocate: line 491 makes a function value, which allocates
+$init: noraise; may allocate: line 385 allocates a Lock object (it escapes: stored in a module variable at line 385)
+run (line 491): may raise RuntimeError; may allocate: line 492 calls a function value, which may do anything
+[threads_basic.py]
+add: may raise RuntimeError; may allocate: line 11 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+main: may raise RuntimeError, IndexError; may allocate: line 18 allocates a list
+$init: noraise; may allocate: line 1 calls $init, which allocates a Lock object (it escapes: stored in a module variable at line 385) (line 385)
+$start: may raise RuntimeError, IndexError; may allocate: line 17 calls $init, which calls $init, which allocates a Lock object (it escapes: stored in a module variable at line 385) (line 385)

@@ -1,0 +1,19 @@
+snakehead-interface 1
+module threads_errors (threads_errors.py)
+imports threading
+class Oops(Exception): heap
+def divide(out: list[str], n: int) -> None: may raise RecursionError; may allocate
+def deep(n: int) -> int: may raise RecursionError, KeyboardInterrupt; may allocate
+def endless(n: int) -> int: may raise RecursionError, KeyboardInterrupt; may allocate
+def recurse(out: list[str], gate: Event) -> None: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, KeyError, RecursionError; may allocate
+def leave(done: Event) -> None: may raise SystemExit, ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, IndexError, KeyError, RecursionError; may allocate
+class Worker(threading.Thread): heap
+  field n: int
+  field result: int
+  def __init__(n: int) -> None: may raise KeyboardInterrupt, RuntimeError, RecursionError; may allocate; escapes n
+  def run() -> None: may raise KeyboardInterrupt, RecursionError; may allocate
+def chain(lock: Lock) -> None: may raise KeyboardInterrupt, RuntimeError, ValueError, RecursionError; noalloc
+def main() -> None: may raise KeyboardInterrupt, RuntimeError, RecursionError, SystemExit, ValueError, OverflowError, AssertionError, IndexError, KeyError; may allocate
+def $init() -> None: may raise RecursionError; may allocate
+def $start() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, SystemExit, ValueError, OverflowError, AssertionError, IndexError, KeyError; may allocate
+cpp-interface f71cf0c74d523c3c4e837e3821a97751

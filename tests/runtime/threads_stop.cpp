@@ -50,7 +50,7 @@ struct Thread : Object {
 const GcType Thread::gc_type = heap_type<Thread>();
 const Descriptor Thread::descriptor = detail::runtime_descriptor<Thread>("Thread");
 
-// module variables: the main thread's heap's roots
+// module variables: roots of the shared heap
 constexpr int slots = 4;
 Node* published[slots];
 Lock* mutex_ = nullptr;
@@ -151,7 +151,7 @@ void run_churn(int n, int rounds)
 
 void body()
 {
-    snakehead::add_root_tracer(&trace_globals, nullptr);
+    snakehead::add_module_roots(&trace_globals, nullptr);
     mutex_ = stored_global<Lock*>(make<Lock>());
     gate = stored_global<Lock*>(make<Lock>());
     tally = stored_global<list<Int>>(list<Int>());

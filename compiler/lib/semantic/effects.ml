@@ -262,6 +262,11 @@ let pep479 (r : cls list) =
     union (List.filter (fun c -> not (subclass c Exceptions.stop_iteration)) r) [ Exceptions.runtime_error ]
   else r
 
+(* What the runtime raises for a resumption of any generator: ValueError for one that is running,
+   and in a program with threads RuntimeError for one another thread made (SPEC.md 5.3). *)
+let resumption_errors () =
+  if !Syntax.Threads.on then [ Exceptions.value_error; Exceptions.runtime_error ] else [ Exceptions.value_error ]
+
 (* What resuming the generator (or coroutine) an expression gives may raise: one known only by
    its type may be running already (ValueError, "generator already executing"). *)
 let resumed_raises (g : expr) =
@@ -271,7 +276,7 @@ let resumed_raises (g : expr) =
     f.raises
   | _ ->
     Facts.note "generator-raises" "-" (fun () -> fact_digest (fact_names !any_generator_raises));
-    union !any_generator_raises [ Exceptions.value_error ]
+    union !any_generator_raises (resumption_errors ())
 
 (* What a call of a function value may raise flows through its type: each function type the
    program makes values of (closures, functions, bound methods) with the user exceptions those
@@ -311,6 +316,8 @@ let runtime_raises (call : bcpp) =
   | "snakehead::py_remove" | "split" | "slice" | "set_slice" | "erase_slice" | "append" | "insert"
   | "snakehead::list_min" | "snakehead::list_max" | "snakehead::list_min_by" | "snakehead::list_max_by"
   | "snakehead::min_by" | "snakehead::max_by" | "rsplit" | "partition" | "rpartition" | "rindex" -> [ value_error ]
+  | "snakehead::threading::lock_acquire" | "snakehead::threading::thread_join" -> [ keyboard_interrupt ]
+  | "snakehead::threading::lock_release" | "snakehead::threading::thread_start" -> [ runtime_error ]
   | "snakehead::time::sleep" -> [ value_error; overflow ]   (* a negative time; one past the clock's range *)
   | "ljust" | "rjust" | "center" -> [ type_error ]
   | "find" | "count" -> [ value_error; type_error ]
@@ -404,10 +411,10 @@ and callee_raises_raw = function
   | Ctor (c, _) -> ( match ctor_meth c with Some m -> m.mraises | None -> [])
   (* each may find the generator running (ValueError) *)
   | Builtin { bk = GenOp "send"; _ } ->   (* a value sent to a just-started generator *)
-    union !any_generator_raises [ Exceptions.stop_iteration; Exceptions.type_error; Exceptions.value_error ]
-  | Builtin { bk = GenOp ("next" | "throw"); _ } -> union !any_generator_raises [ Exceptions.stop_iteration; Exceptions.value_error ]
+    union !any_generator_raises (union [ Exceptions.stop_iteration; Exceptions.type_error ] (resumption_errors ()))
+  | Builtin { bk = GenOp ("next" | "throw"); _ } -> union !any_generator_raises (union [ Exceptions.stop_iteration ] (resumption_errors ()))
   | Builtin { bk = GenOp "close"; _ } -> union !any_generator_raises [ Exceptions.runtime_error; Exceptions.value_error ]   (* GeneratorExit ignored *)
-  | Builtin { bk = GenOp _; _ } -> union !any_generator_raises [ Exceptions.value_error ]
+  | Builtin { bk = GenOp _; _ } -> union !any_generator_raises (resumption_errors ())
   | Builtin { bk = JobOp "result"; _ } -> union !job_raises [ Exceptions.runtime_error ]   (* a job a fatal error stopped *)
   | Builtin b -> builtin_raises b
 
@@ -549,6 +556,22 @@ let arith_tested (e : expr) =
   | Arith ((Syntax.Ast.Div | FloorDiv | Mod | Pow | LShift | RShift) as op, a, b) -> arith_raises op a.ty (Some b) <> []
   | _ -> false
 
+(* A variable or a field narrowed by a test whose value is read again after it, and may hold
+   another by then: a field, a local a nested function assigns, and in a program with threads a
+   module variable (T7). *)
+let read_again (x : expr) =
+  match x.e with
+  | Field _ | Local { boxed = true; _ } -> true
+  | Local { vglobal = Some _; _ } -> Syntax.Threads.atomic ()
+  | _ -> false
+
+(* An optional module variable read where a test found it not None, in a program with threads:
+   another thread may have stored None since (Lexpr: snakehead::still_object, a TypeError). *)
+let optional_global (e : expr) =
+  match e.e with
+  | Local { vglobal = Some _; vty = TOptional _; _ } -> Syntax.Threads.atomic () && (match e.ty with TOptional _ | TNone -> false | _ -> true)
+  | _ -> false
+
 (* An operation whose failure the lowering tests where it is, before its value is read
    (SNK_REQUIRE): arith_tested's, a u64 read as an int, a field read again after a narrowing (a
    union's member, a union narrowed, not None, a subclass), an overload's result, a field read
@@ -558,8 +581,9 @@ let op_tested (e : expr) =
   ||
   match e.e with
   | Widen { ty = TFixed U64; _ } -> not !Syntax.Int_mode.bigint   (* an int of any size holds it *)
-  | UnionGet ({ e = Field _ | Local { boxed = true; _ }; _ }, _) -> true
-  | UnionCast { e = Field _ | Local { boxed = true; _ } | Call (Func _, _, _); _ } -> true
+  | UnionGet (x, _) when read_again x -> true
+  | UnionCast { e = Call (Func _, _, _); _ } -> true
+  | UnionCast x when read_again x -> true
   | NotNone _ | NarrowedAs _ -> true
   | Field (o, _, f) -> checked o f
   | _ -> false
@@ -584,7 +608,9 @@ let op_raises (e : expr) =
     | TDict (k, _) -> if hashes_float k then [ key_error; value_error ] else [ key_error ]   (* a nan key *)
     | TList _ | TStr | TTuple _ | TTupleOf _ | TBytes | TByteArray -> [ index_error ]
     | _ -> [ index_error; key_error ])
-  | UnionGet ({ e = Field _ | Local { boxed = true; _ }; _ }, _) | UnionCast { e = Field _ | Local { boxed = true; _ }; _ }
+  | UnionGet (x, _) when read_again x -> [ type_error ]
+  | UnionCast x when read_again x -> [ type_error ]
+  | Local _ when optional_global e -> [ type_error ]
   | UnionCast { e = Call (Func _, _, _); _ } -> [ type_error ]   (* another member again; an overload's result *)
   | Widen { ty = TFixed U64; _ } when not !Syntax.Int_mode.bigint -> [ overflow ]   (* above 2**63 - 1 *)
   | NotNone (_, (Attr _ | AttrStore _)) -> [ attribute_error ]   (* None again, an attribute read or stored: CPython's *)
@@ -737,7 +763,9 @@ let rec expr_fails (e : expr) =
   | Arith ((Syntax.Ast.Div | Mod | FloorDiv), a, b) -> expr_fails a || not (nonzero b)   (* by zero: an error *)
   | Arith (Syntax.Ast.Pow, _, _) -> true   (* overflow, zero to a negative power *)
   | Neg x -> expr_fails x
-  | UnionGet ({ e = Field _ | Local { boxed = true; _ }; _ }, _) | UnionCast { e = Field _ | Local { boxed = true; _ }; _ }
+  | UnionGet (x, _) when read_again x -> true
+  | UnionCast x when read_again x -> true
+  | Local _ when optional_global e -> true
   | UnionCast { e = Call (Func _, _, _); _ } -> true   (* another member again, an overload's result: TypeError *)
   | Widen { ty = TFixed U64; _ } when not !Syntax.Int_mode.bigint -> true   (* above 2**63 - 1: OverflowError *)
   | Operator (_, _, m, a, b) -> m.mfails || any [ a; b ]
@@ -1621,3 +1649,64 @@ let report (m : module_) =
       | IConst _ | IEnum _ -> []) m.items
   @ List.map (fun ((c : func), _) -> line (Printf.sprintf "%s (line %d)" c.name c.floc_.line) c.raises c.fails c.unsafe) m.closures
   @ List.map (fun ((c : func), _) -> line (Printf.sprintf "%s (line %d)" c.name c.floc_.line) c.raises c.fails c.unsafe) m.method_closures
+
+(* -- where a thread may stop (SPEC.md 5.3 T5) -------------------------------------------------
+
+   In a program with threads the collector of the shared heap stops every thread: at a safe point
+   of a function that may allocate, at a loop's interrupt check, or in a wait of the runtime's (a
+   Lock's, a join's, a sleep, a job's result). A function that may stop, itself or in a call, keeps
+   its references in a frame as one that may allocate does (Lower.Shadow). Not at a function's
+   entry check: the caller's arguments may be in no slot there. Computed beside the @noalloc sites
+   and apart from them: a @noalloc function may stop. *)
+let stopping : (string, unit) Hashtbl.t = Hashtbl.create 64
+
+let may_stop_func (f : func) =
+  let r = !Syntax.Threads.on && Hashtbl.mem stopping (func_key f) in
+  if !Syntax.Threads.on then Facts.note "may-stop" (fact_func_key f) (fun () -> fact_bool r);
+  r
+
+let may_stop_meth (m : meth) =
+  let r = !Syntax.Threads.on && Hashtbl.mem stopping (meth_key m) in
+  if !Syntax.Threads.on then Facts.note "may-stop" (meth_key m) (fun () -> fact_bool r);
+  r
+
+(* the runtime's functions that may wait *)
+let waits = function
+  | "snakehead::threading::lock_acquire" | "snakehead::threading::thread_join" | "snakehead::time::sleep" -> true
+  | _ -> false
+
+let find_stops funcs meths =
+  Hashtbl.reset stopping;
+  if !Syntax.Threads.on then begin
+    let func (f : func) = f.unsafe <> None || Hashtbl.mem stopping (func_key f) in
+    let meth (m : meth) = List.exists (fun (m : meth) -> m.munsafe <> None || Hashtbl.mem stopping (meth_key m)) (m :: all_overrides m) in
+    let expr (x : expr) = match x.e with
+      | Call (c, _, _) -> (
+        match c with
+        | Func f | Generic (f, _) -> func f
+        | Method m | GenericMethod (m, _) | Super m -> meth m
+        | Ctor (c, _) -> (match ctor_meth c with Some m -> meth m | None -> false)
+        | Builtin { bk = JobOp ("result" | "shutdown") | JobSubmit | GenOp _; _ } -> true
+        | Builtin { info = { bcall = CFunc n; _ }; _ } -> waits n
+        | Builtin _ -> false)
+      | CallValue _ | Comp _ -> true
+      | Operator (_, _, m, _, _) -> meth m
+      | _ -> false in
+    let stmt (s : stmt) =
+      Hashtbl.mem polling_loops s.id
+      || (match s.s with
+          | ForIter _ | Yield _ | YieldFrom _ | Await _ -> true
+          | With (_, _, enter, exit, _) -> meth enter || meth exit
+          | BaseInit (m, _, _) -> meth m
+          | _ -> false)
+      || List.exists (exists_expr expr) (stmt_exprs s) in
+    let body b = List.exists (exists_stmt stmt) b in
+    let again = ref true in
+    while !again do
+      again := false;
+      List.iter (fun (f : func) ->
+          if not (Hashtbl.mem stopping (func_key f)) && f.extern = None && body f.body then (Hashtbl.replace stopping (func_key f) (); again := true)) funcs;
+      List.iter (fun (m : meth) ->
+          if not (Hashtbl.mem stopping (meth_key m)) && body m.mbody then (Hashtbl.replace stopping (meth_key m) (); again := true)) meths
+    done
+  end
