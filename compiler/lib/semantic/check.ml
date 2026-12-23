@@ -2422,7 +2422,15 @@ and dataclass_fn fs loc n (args : A.expr list) (kws : A.keyword list) =
     if List.length args <> 1 then error loc "replace() takes the object and keyword arguments: replace(obj, x=1)";
     let x, c = the_object ~held:true () in
     (* (the object first, once, then the changes; its fields read last) *)
-    bind_first "replaced" loc x @@ fun x ->
+    let always =
+      let runs (e : A.expr) = match e.desc with A.Constant _ | A.Name _ -> false | _ -> true in
+      let calls (e : A.expr) = match e.desc with A.Call _ | A.NamedExpr _ | A.Await _ | A.Yield _ | A.YieldFrom _ -> true | _ -> false in
+      (* a change that may give the variable another object (global, nonlocal, :=) *)
+      List.exists (fun (k : A.keyword) -> W.exists_expr calls k.value) kws
+      || (match x.e with
+          | Local v -> (v.vglobal <> None || v.boxed) && List.exists (fun (k : A.keyword) -> runs k.value) kws
+          | _ -> false) in
+    bind_first ~always fs "replaced" loc x @@ fun x ->
     let params = ctor_params c in
     let slots = Array.make (List.length params) None and order = ref [] in
     (* the changes in source order, then the fields not changed, read from the object *)

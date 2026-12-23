@@ -1,0 +1,29 @@
+snakehead-sourcemap 1
+file replace_rebinding.cppm replace_rebinding.py
+0 38 main()
+21 8 class P:
+45 25 def change() -> int:
+file replace_rebinding.impl.cpp replace_rebinding.py
+0 38 main()
+g 27
+g 33
+52 16 def move() -> int:
+57 18 origin = P(50, 60)
+60 19 return 9
+f 53 61 16 move
+63 25 def change() -> int:
+68 27 p = P(70, 80)
+70 28 return 5
+f 64 71 25 change
+79 22 def local() -> P:
+89 23 p = P(3, 4)
+92 25 def change() -> int:
+95 30 return replace(p, x=change())
+f 80 108 22 local
+111 33 def main() -> None:
+122 34 print(replace(origin, x=move()), origin, local())
+f 112 156 33 main
+159 13 origin = P(1, 2)
+f 160 167 1 <module>
+189 33 def main() -> None:
+194 38 main()
