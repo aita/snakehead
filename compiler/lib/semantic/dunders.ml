@@ -229,6 +229,18 @@ let order (op : A.cmpop) =
 (* The order whose method CPython asks the right operand for *)
 let mirrored (op : A.cmpop) = match op with A.Lt -> A.Gt | A.Gt -> A.Lt | A.LtE -> A.GtE | A.GtE -> A.LtE | op -> op
 
+(* Whether `a == b` of an [a] and a [b], of types no object has both of, is False as CPython finds it:
+   each class's __eq__, its own, inherited or below, answers NotImplemented or False for the other
+   (as the one @dataclass makes does, and the one every object has). The class of a __eq__ that may
+   answer otherwise, if there is one. *)
+let eq_other_type (a : ty) (b : ty) =
+  let one (t : ty) (other : ty) = match t with
+    | TClass c ->
+      List.find_map (fun ((k : cls), m) -> if declines_type ~or_false:true other m then None else Some k)
+        (rop_methods c "__eq__" @ rop_methods c "__ne__")
+    | _ -> None in
+  match one a b with Some k -> Some k | None -> one b a
+
 (* A name, or a field path from one: read twice, it runs nothing and gives the same object. *)
 let rec is_path (e : A.expr) = match e.desc with A.Name _ -> true | A.Attribute (b, _) -> is_path b | _ -> false
 

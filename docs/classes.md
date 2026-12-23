@@ -284,6 +284,10 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
     `__int__` (else `__index__`), `__float__` (else `__index__`), `__divmod__`
     (`Check.special_result`; `tests/cases/number_methods.py`). Not yet: `__rdivmod__`, `math.floor()`,
     `ceil()` and `trunc()` of objects, `hex()` and the like through `__index__`.
+  - `o == v` of a `v` of a type no object of o's class has (an int, a str, an object of an unrelated
+    class): False, and `o != v` True, both evaluated, where each side's `__eq__` begins by answering
+    NotImplemented or False for another type (`Dunders.eq_other_type` reads its isinstance() tests);
+    another `__eq__` there is a compile-time error (`tests/cases/eq_other_types.py`).
   - `sorted()`, `list.sort()`, `min()` and `max()` of objects (a list of them, or the arguments of
     `min(a, b)`) without `key=`: `<` (`>` in `max()`) of two of them, `__lt__` or the order of
     `@dataclass(order=True)`, made as `lambda a, b: a < b` where the call is (`Check.order_fn`) and

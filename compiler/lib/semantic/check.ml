@@ -2579,6 +2579,26 @@ and check_chain fs loc (a : A.expr) ops (cs : A.expr list) =
     check_dicts loc (List.hd ops) (dunder_of fs loc x (Option.get (Dunders.as_dict t)) "_as_dict" [] ~order:[ 0 ]) y
   | [ (A.Eq | A.NotEq) ], [ ({ ty = TDict _; _ } as x); ({ ty = (TClass _ as t); _ } as y) ] when Dunders.as_dict t <> None ->
     check_dicts loc (List.hd ops) x (dunder_of fs loc y (Option.get (Dunders.as_dict t)) "_as_dict" [] ~order:[ 0 ])
+  (* an object whose class defines an __eq__ of any object and a value of another type: not equal *)
+  | [ (A.Eq | A.NotEq) as op ], [ x; y ] when eq_apart x.ty y.ty ->
+    let refuse () = match Dunders.eq_other_type x.ty y.ty with
+      | Some k -> error loc "%s of %s and %s asks %s.__eq__, which is not known to answer NotImplemented or False for a value of another type: not supported yet (begin it with `if not isinstance(other, %s): return NotImplemented`)"
+                    (if op = A.Eq then "==" else "!=") (ty_name x.ty) (ty_name y.ty) k.cname k.cname
+      | None -> () in
+    Closed_world.check (Printf.sprintf "eq:%s:%s:%s" (ty_name x.ty) (ty_name y.ty) !cur_mod) refuse;
+    let answer = mk (Bool (op = A.NotEq)) TBool loc in
+    if plain_read x && plain_read y then answer
+    else begin
+      (* both evaluated *)
+      let hold k (e : expr) =
+        let v = new_var (Hidden.part (Printf.sprintf "compared_%d" k) loc) e.ty in
+        Hashtbl.replace fs.vars v.vname v;
+        (v, mk_stmt (Assign (v, e)) loc) in
+      let _, first = hold 0 x in
+      let _, second = hold 1 y in
+      let r, last = hold 2 answer in
+      mk (Comp ([ first; second; last ], r)) TBool loc
+    end
   | [ (A.Eq | A.NotEq) as op ], [ ({ ty = TClass c0; _ } as x); y ] when c0.dataclass || find_method c0 "__eq__" <> None || has_gen_eq c0 ->
     (* an object of a subclass compared as one of its base (eq_ dispatches to its class's) *)
     let x, y = match (x.ty, y.ty) with
@@ -4246,6 +4266,16 @@ and frozenset_method fs loc (b : expr) t attr (args : A.expr list) kws =
   | "isdisjoint" -> let y = other () in call_rt (runtime (CFunc "snakehead::frozenset_isdisjoint")) TBool loc [ b; y ]
   | "copy" when args = [] -> b
   | _ -> error loc "frozenset.%s() is not supported" attr
+
+(* Whether [a] and [b], one an object of a class with an __eq__, are types no value has both of *)
+and eq_apart (a : ty) (b : ty) =
+  let script = function TClass c -> not (c.cbuiltin || c.chost <> None || is_protocol c || is_typeddict c || is_namedtuple c || is_frame_summary c || Dunders.as_dict (TClass c) <> None) | _ -> false in
+  let compares t = match t with TClass c -> script t && (Dunders.find t "__eq__" <> None || c.dataclass || has_gen_eq c) | _ -> false in
+  let plain = function TInt | TFloat | TBool | TStr | TBytes | TList _ | TDict _ | TSet _ | TTuple _ | TTupleOf _ | TEnum _ -> true | t -> script t in
+  let related = match (a, b) with
+    | TClass c, TClass d -> let c = generic_of c and d = generic_of d in subclass c d || subclass d c
+    | _ -> false in
+  (not (dynamic_now ())) && (compares a || compares b) && plain a && plain b && not related
 
 (* Whether objects of a [t] are ordered by a method of their class (or by the order @dataclass
    makes), and the function value `lambda a, b: a < b` (or >) that a sort of them calls *)
