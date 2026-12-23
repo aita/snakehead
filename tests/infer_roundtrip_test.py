@@ -1236,6 +1236,8 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/assignment_expr_uses.py::early": PARTIAL_TYPES,
     "tests/cases/assignment_expr_uses.py::main:h": PARTIAL_BY_WALRUS,
     "tests/cases/assignment_expr_uses.py::main:z": BY_DESIGN_ANY,
+    "tests/cases/overload_methods.py::Delta.__init__": INIT_CALLED_LATER,
+    "tests/cases/overload_methods.py::Shelf.__init__": GENERIC_CLASSES,
     "tests/cases/unpack_other_types.py::f": NARROWED_UNIONS,
     "tests/cases/unpack_other_types.py::g": SUBCLASS_PARAMETER,
     "tests/cases/unpack_other_types.py::h": NARROWED_UNIONS,

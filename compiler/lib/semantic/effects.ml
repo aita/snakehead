@@ -599,7 +599,7 @@ let op_tested (e : expr) =
   match e.e with
   | Widen { ty = TFixed U64; _ } -> not !Syntax.Int_mode.bigint   (* an int of any size holds it *)
   | UnionGet (x, _) when may_change x -> true
-  | UnionCast { e = Call (Func _, _, _); _ } -> true
+  | UnionCast { e = (Call ((Func _ | Method _ | Super _), _, _) | Operator _); _ } -> true
   | UnionCast x when may_change x -> true
   | NotNone _ | NarrowedAs _ -> true
   | Field (o, _, f) -> checked o f
@@ -625,7 +625,7 @@ let op_raises (e : expr) =
     | TDict (k, _) -> if hashes_float k then [ key_error; value_error ] else [ key_error ]   (* a nan key *)
     | TList _ | TStr | TTuple _ | TTupleOf _ | TBytes | TByteArray -> [ index_error ]
     | _ -> [ index_error; key_error ])
-  | UnionCast { e = Call (Func _, _, _); _ } -> [ type_error ]   (* another member again; an overload's result *)
+  | UnionCast { e = (Call ((Func _ | Method _ | Super _), _, _) | Operator _); _ } -> [ type_error ]   (* another member again; an overload's result *)
   | (UnionGet (x, _) | UnionCast x) when may_change x -> [ type_error ]
   | Widen { ty = TFixed U64; _ } when not !Syntax.Int_mode.bigint -> [ overflow ]   (* above 2**63 - 1 *)
   | ToFloat x when float_overflows x -> [ overflow ]   (* the runtime's jump, as an index's (snakehead::to_float) *)
@@ -848,7 +848,7 @@ let rec expr_fails (e : expr) = Settled.ask fails_answers e @@ fun () ->
   | ToFloat x when float_overflows x -> true
   | Arith (Syntax.Ast.Pow, _, _) -> true   (* overflow, zero to a negative power *)
   | Neg x -> expr_fails x
-  | UnionCast { e = Call (Func _, _, _); _ } -> true   (* another member again, an overload's result: TypeError *)
+  | UnionCast { e = (Call ((Func _ | Method _ | Super _), _, _) | Operator _); _ } -> true   (* another member again, an overload's result: TypeError *)
   | (UnionGet (x, _) | UnionCast x) when may_change x -> true
   | Widen { ty = TFixed U64; _ } when not !Syntax.Int_mode.bigint -> true   (* above 2**63 - 1: OverflowError *)
   | Operator (_, _, m, a, b) -> m.mfails || any [ a; b ]

@@ -1755,6 +1755,7 @@ and field_access fs loc (b : expr) attr =
         (* a bound method as a value: the object is read now *)
         if String.length attr > 4 && String.sub attr 0 2 = "__" then error loc "%s as a value is not supported" attr;
         if m.mast.type_params <> [] then error loc "a generic method as a value is not supported yet";
+        if method_overloads c m <> None then error loc "the overloaded method %s.%s as a value is not supported yet: call it" c.cname attr;
         plain_params loc attr m.msig.params;
         if generic_of c != generic_of m.mcls && signature_names_self m.msig then
           error loc "%s.%s, whose signature names Self, as a value of an object of its subclass %s is not supported yet: write a lambda" m.mcls.cname attr (generic_of c).cname;
@@ -2120,6 +2121,9 @@ and check_binop fs loc op (a : expr) (b : expr) =
         (* an operator method whose types are inferred: its instance for the operand's type *)
         let b = unwiden b in
         mk (Operator (sym, c, m, a, b)) (instantiate_method fs loc m [ b.ty ]) loc
+      | Some m when method_overloads c m <> None ->
+        method_overload_call fs loc c m (Option.get (method_overloads c m)) [ unwiden b ] [] (fun xs _ ->
+            mk (Operator (sym, c, m, a, List.hd xs)))
       | Some m ->
         let p = List.hd m.msig.params in
         let b = expect_ty loc ~target:(member_ty c p.pty) b in
@@ -5389,6 +5393,11 @@ and super_call ?(read = false) fs loc attr args kws =
 and base_method_call fs loc (b : cls) (m : meth) _attr args kws =
     let self = match fctx.binding with Class _ -> class_receiver fs loc | _ -> check_expr fs (A.mk (A.Name "self") loc) in
     let sc = match self.ty with TClass k -> k | _ -> Option.get fs.self_cls in
+    match method_overloads b m with
+    | Some sigs ->
+      let pos, named = overload_args fs args kws in
+      method_overload_call fs loc b m sigs pos named (fun xs order -> mk (Call (Super m, self :: xs, 0 :: List.map (fun i -> i + 1) order)))
+    | None ->
     let of_self t = if mentions_self t then member_ty sc t else member_ty b t in
     List.iter (fun p -> no_inner_self loc sc m.mcls p.pty) m.msig.params;
     let params = List.map (fun p -> { p with pty = of_self p.pty }) m.msig.params in
@@ -5409,6 +5418,10 @@ and object_method_call fs loc (f : A.expr) (b : expr) (c : cls) attr args kws =
     if String.length attr > 4 && String.sub attr 0 2 = "__" then
       error loc "calling %s directly is not supported" attr;
     implicit_method_call fs loc b m args kws
+  | Some m when method_overloads c m <> None && not (String.starts_with ~prefix:"__" attr) ->
+    let pos, named = overload_args fs args kws in
+    method_overload_call fs loc c m (Option.get (method_overloads c m)) pos named (fun xs order ->
+        mk (Call (Method m, b :: xs, 0 :: List.map (fun i -> i + 1) order)))
   | Some m ->
     if String.length attr > 4 && String.sub attr 0 2 = "__" then
       error loc "calling %s directly is not supported" attr;
@@ -5482,7 +5495,7 @@ and constant_call fs loc (x : expr) (c : cls) attr args kws =
 and dunder fs loc (b : expr) (c : cls) name (args : A.expr list) ~order =
   let m = Option.get (find_method c name) in
   let xs =
-    if implicit_meth m || List.length m.msig.params < List.length args then List.map (fun (a : A.expr) -> (a.loc, check_expr fs a)) args
+    if implicit_meth m || method_overloads c m <> None || List.length m.msig.params < List.length args then List.map (fun (a : A.expr) -> (a.loc, check_expr fs a)) args
     else List.mapi (fun i (a : A.expr) -> (a.loc, check_expr fs ~expected:(member_ty c (List.nth m.msig.params i).pty) a)) args in
   dunder_of fs loc b c name xs ~order
 
@@ -5492,7 +5505,9 @@ and dunder_of fs loc (b : expr) (c : cls) name (args : (A.loc * expr) list) ~ord
   Dunders.check_shape loc c m (List.length args);
   if implicit_meth m then
     mk (Call (Method m, b :: List.map snd args, order)) (instantiate_method fs loc m (List.map (fun (_, (x : expr)) -> x.ty) args)) loc
-  else begin
+  else match method_overloads c m with
+  | Some sigs -> method_overload_call fs loc c m sigs (List.map snd args) [] (fun xs _ -> mk (Call (Method m, b :: xs, order)))
+  | None -> begin
     let xs = List.mapi (fun i (at, (x : expr)) ->
         let target = member_ty c (List.nth m.msig.params i).pty in
         (* d | other of two classes that are dicts in CPython: the other's dict *)
@@ -5503,6 +5518,14 @@ and dunder_of fs loc (b : expr) (c : cls) name (args : (A.loc * expr) list) ~ord
     List.iter (fun p -> no_inner_self loc c m.mcls p.pty) m.msig.params;
     self_result fs loc c m.mcls m.msig.ret (fun t -> mk (Call (Method m, b :: xs, order)) t loc)
   end
+
+(* A call of the overloaded method [m] of an object of a [c]: [call] makes it of the arguments
+   and their order (without self) *)
+and method_overload_call fs loc (c : cls) (m : meth) sigs pos named call =
+  let impl = { params = List.map (fun p -> { p with pty = member_ty c p.pty }) m.msig.params; ret = member_ty c m.msig.ret } in
+  List.iter (fun p -> no_inner_self loc c m.mcls p.pty) m.msig.params;
+  if mentions_self m.msig.ret then no_inner_self loc c m.mcls (TList m.msig.ret);
+  overload_pick fs loc (m.mcls.cname ^ "." ^ m.mname) ~std:(Dunders.trusted m.mcls) sigs impl pos named (fun xs order -> call xs order impl.ret loc)
 
 (* len(o): __len__'s result, checked as CPython's len() does (a standard module's own is not
    negative) *)
@@ -5764,12 +5787,29 @@ and overload_by_kind fs loc (fn : func) (args : A.expr list) kws =
    result type. The call is the implementation's, each argument converted to its parameter and
    the result from the implementation's type to the overload's. *)
 and overload_call fs loc (fn : func) (args : A.expr list) kws =
-  let sigs = Hashtbl.find overloads (func_key fn) in
-  let pos = List.map (fun a -> check_expr fs a) args in
-  let named = List.map (fun (k : A.keyword) ->
-      match k.arg with
-      | Some n -> (n, check_expr fs k.value)
-      | None -> error k.kloc "** arguments are not supported") kws in
+  let pos, named = overload_args fs args kws in
+  overload_pick fs loc fn.name ~std:(Stdmods.is_std_module fn.fmod) (List.map fst (Hashtbl.find overloads (func_key fn))) fn.fsig pos named
+    (fun slots order -> mk (Call (Func fn, slots, order)) fn.fsig.ret loc)
+
+(* The arguments of a call of overloads, checked without a type expected *)
+and overload_args fs (args : A.expr list) kws =
+  (List.map (fun a -> check_expr fs a) args,
+   List.map (fun (k : A.keyword) ->
+       match k.arg with
+       | Some n -> (n, check_expr fs k.value)
+       | None -> error k.kloc "** arguments are not supported") kws)
+
+(* The signatures of a method's overloads (Decl.declare_method_overloads), as class [c] sees them *)
+and method_overloads (c : cls) (m : meth) =
+  if implicit_meth m then None
+  else
+    Option.map (List.map (fun ((sg : signature), _) ->
+        { params = List.map (fun p -> { p with pty = member_ty c p.pty }) sg.params; ret = member_ty c sg.ret }))
+      (Hashtbl.find_opt overloads (meth_key m))
+
+(* The call of the overloads [sigs] of an implementation of signature [impl] with the arguments
+   [pos] and [named]; [call] makes it of the implementation's arguments and their order. *)
+and overload_pick fs loc name ~std (sigs : signature list) (impl : signature) (pos : expr list) (named : (string * expr) list) call =
   (* the arguments by the overload's parameters, converted to them, in source order *)
   let try_sig (sg : signature) =
     let n = List.length sg.params in
@@ -5783,19 +5823,18 @@ and overload_call fs loc (fn : func) (args : A.expr list) kws =
       let names = List.map (fun ((p : param), _) -> p.pname) given in
       if List.length (List.sort_uniq compare names) <> List.length names then raise Not_found;
       List.iter (fun p -> if p.pdefault = None && not (List.mem p.pname names) then raise Not_found) sg.params;
-      let floats = Stdmods.is_std_module fn.fmod in
-      Some (List.map (fun ((p : param), (x : expr)) ->
-          (p.pname, expect_ty x.loc ~target:p.pty (if floats then std_float fs p.pty x else x))) given)
+            Some (List.map (fun ((p : param), (x : expr)) ->
+          (p.pname, expect_ty x.loc ~target:p.pty (if std then std_float fs p.pty x else x))) given)
     with Not_found | Syntax.Diag.Error _ -> None in
   let rec pick = function
     | [] ->
-      error loc "no overload of %s takes (%s)%s" fn.name
+      error loc "no overload of %s takes (%s)%s" name
         (String.concat ", " (List.map (fun (x : expr) -> ty_name x.ty) pos @ List.map (fun (n, (x : expr)) -> n ^ "=" ^ ty_name x.ty) named))
         (if List.exists (fun (x : expr) -> x.ty = TAny) (pos @ List.map snd named)
          then ": an Any argument must be narrowed first (isinstance(x, T)), as for object" else "")
-    | (sg, _) :: rest -> (match try_sig sg with Some g -> (sg, g) | None -> pick rest) in
+    | sg :: rest -> (match try_sig sg with Some g -> (sg, g) | None -> pick rest) in
   let sg, given = pick sigs in
-  let params = fn.fsig.params in
+  let params = impl.params in
   let index nm = Option.get (List.find_index (fun (p : param) -> p.pname = nm) params) in
   let slots = List.map (fun (p : param) ->
       match List.assoc_opt p.pname given with
@@ -5803,11 +5842,11 @@ and overload_call fs loc (fn : func) (args : A.expr list) kws =
       | None -> (match p.pdefault with Some d -> d | None -> error loc "missing argument %s" p.pname)) params in
   let order = List.map (fun (nm, _) -> index nm) given in
   let order = order @ List.filter (fun i -> not (List.mem i order)) (List.init (List.length params) Fun.id) in
-  let call = mk (Call (Func fn, slots, order)) fn.fsig.ret loc in
+  let call = call slots order in
   (* the result as the overload gives it *)
-  if equal_ty sg.ret fn.fsig.ret then call
+  if equal_ty sg.ret impl.ret then call
   else
-    match (fn.fsig.ret, sg.ret) with
+    match (impl.ret, sg.ret) with
     | TUnion ts, TUnion _ -> mk (UnionCast call) sg.ret loc
     | TUnion ts, r ->
       let k = Option.get (List.find_index (equal_ty r) ts) in

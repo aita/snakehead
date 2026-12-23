@@ -632,7 +632,9 @@ let builtin_call (e : expr) (b : builtin) (args : expr list) (cargs : C.expr lis
   | CFunc n, _ when String.starts_with ~prefix:"snakehead::overload_" n ->
     (* an overloaded function's result as its chosen overload gives it (SPEC.md 4.3 row 12): the
        function's name and the types, for the TypeError's text *)
-    let fname = match args with { e = Call (Func fn, _, _); _ } :: _ -> fn.name | _ -> internal "%s of no call" n in
+    let fname = match args with { e = Call (Func fn, _, _); _ } :: _ -> fn.name
+      | { e = (Call ((Method m | Super m), _, _) | Operator (_, _, m, _, _)); _ } :: _ -> m.mcls.cname ^ "." ^ m.mname
+      | _ -> internal "%s of no call" n in
     let names = if n = "snakehead::overload_not_none" then [] else [ union_names first_ty ] in
     C.Call (C.Id n, cargs @ [ C.Id (c_string fname); narrow_expected e.ty ] @ names)
   (* a dynamic loop's iterator is its own (made for the loop): nothing to borrow *)

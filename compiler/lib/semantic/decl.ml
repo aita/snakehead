@@ -427,7 +427,7 @@ let declare_aliases menv ~ordered (body : A.stmt list) =
       | _ -> ()) body
 
 (* @overload (from typing) *)
-let is_overload_dec (d : A.expr) = match d.desc with A.Name "overload" | A.Attribute ({ desc = A.Name "typing"; _ }, "overload") -> true | _ -> false
+let is_overload_dec = Syntax.Overloads.is_overload
 
 (* What CPython runs when it imports the module, of every definition (reachable or not):
    module-level statements, class bodies, decorators, defaults. Only imports, definitions,
@@ -531,7 +531,6 @@ let module_shape ?(type_checking = false) (body : A.stmt list) =
                        | _ -> error st.sloc "a property's setter takes self and one value")
                     | A.Attribute ({ desc = A.Name _; _ }, "deleter") -> error d.loc "a property's deleter is not supported yet"
                     | _ -> ()) f.decorators;
-              List.iter (fun d -> if is_overload_dec d then error d.A.loc "overloaded methods are not supported yet (overloaded module functions are)") f.decorators;
               let setter (d : A.expr) = (not enum) && (match d.desc with A.Attribute ({ desc = A.Name _; _ }, "setter") -> true | _ -> false) in
               List.iter (fun d -> if not (is_claim d) && not (known d) && not (setter d) then error d.A.loc "method decorators are not supported yet") f.decorators;
               (* CPython evaluates a method's default in the class body, where the class's own
@@ -945,6 +944,67 @@ let sure_cls_calls (f : A.funcdef) =
    Lifetime: the process; a program's classes set theirs as they are declared. *)
 let class_method_calls : (string, (int * string list) list) Hashtbl.t = Hashtbl.create 8
 
+(* One overload [f] of a function or a method whose implementation has the signature [impl]: its
+   signature, its `...` defaults as defaults, checked against the implementation's, which takes
+   every call: each parameter is one of the implementation's by name, of a type it accepts, and
+   the result is the implementation's or part of it (a member of its union, its object where it
+   may be None), which a call converts it to (COMPILER.md, "Overloads"). *)
+let overload_signature menv ~const ~is_method (s : A.stmt) (f : A.funcdef) (impl : signature) : signature =
+  let nd = List.length f.fargs.defaults in
+  let sg = signature ~const ~loc:s.sloc ~none_params:true menv { f with fargs = { f.fargs with defaults = [] } } ~is_method in
+  let n = List.length sg.params in
+  let params = List.mapi (fun i p ->
+      if i >= n - nd then { p with pdefault = Some (mk None_ TNone s.sloc) } else p) sg.params in
+  List.iter (fun p ->
+      match List.find_opt (fun (q : param) -> q.pname = p.pname) impl.params with
+      | None -> error s.sloc "parameter %s of this overload is not a parameter of the implementation of %s" p.pname f.fname
+      | Some q ->
+        let probe = mk (Local p.pvar) p.pty s.sloc in
+        (try Syntax.Diag.quietly (fun () -> ignore (expect_ty s.sloc ~target:q.pty probe)) with Syntax.Diag.Error _ ->
+           error s.sloc "parameter %s of this overload is a %s, which the implementation's (%s) does not take" p.pname
+             (ty_name p.pty) (ty_name q.pty))) params;
+  List.iter (fun (q : param) ->
+      if q.pdefault = None && not (List.exists (fun p -> p.pname = q.pname) params) then
+        error s.sloc "this overload has no parameter %s, which the implementation needs" q.pname) impl.params;
+  let ok_ret = equal_ty sg.ret impl.ret
+               || (match impl.ret with
+                   | TUnion ts -> List.exists (equal_ty sg.ret) ts
+                                  || (match sg.ret with TUnion us -> List.for_all (fun u -> List.exists (equal_ty u) ts) us | _ -> false)
+                   | TOptional t -> equal_ty t sg.ret
+                   (* an implementation giving Any: its box read as the overload's type,
+                      its tag checked (a TypeError if it holds another) *)
+                   | TAny -> any_reads_as sg.ret
+                   | _ -> false) in
+  if not ok_ret && impl.ret = TAny then
+    error s.sloc "this overload gives a %s, which an Any the implementation returns cannot be read back as (int, float, bool, str, list[Any], dict[str, Any], a class or Any can)" (ty_name sg.ret);
+  if not ok_ret then
+    error s.sloc "this overload gives a %s, which is not the implementation's result (%s) nor part of it" (ty_name sg.ret) (ty_name impl.ret);
+  { params; ret = sg.ret }
+
+(* The overloads of method [m] (Syntax.Overloads), its def [f] *)
+let declare_method_overloads menv ~const (m : meth) (f : A.funcdef) (stubs : A.stmt list) =
+  let one (s : A.stmt) =
+    match s.s with
+    | A.FunctionDef o ->
+      if Hashtbl.find_opt menv.globals "overload" <> Some (GTyping "overload") then
+        error s.sloc "@overload needs `from typing import overload`";
+      let kind = List.find_map (fun (d : A.expr) ->
+          match d.desc with
+          | A.Name ("staticmethod" | "classmethod" | "property" as k) -> Some ("@" ^ k)
+          | _ -> None) (o.decorators @ f.decorators) in
+      Option.iter (fun k -> error s.sloc "overloads of a %s are not supported yet" k) kind;
+      List.iter (fun (d : A.expr) -> if not (is_overload_dec d) then error d.loc "an overload takes only the @overload decorator") o.decorators;
+      if m.mname = "__init__" then error s.sloc "overloads of __init__ are not supported yet";
+      if m.mcls.ckind = CKProtocol then error s.sloc "overloads in a Protocol are not supported yet";
+      if o.type_params <> [] || f.type_params <> [] then error s.sloc "generic overloads are not supported yet";
+      if W.contains_yield f.body then error s.sloc "overloads of a generator or coroutine are not supported yet";
+      if o.is_async || f.is_async then error s.sloc "async overloads are not supported";
+      let sg = overload_signature menv ~const ~is_method:true s o m.msig in
+      if signature_names_self sg then error s.sloc "an overload that names Self is not supported yet: write %s" m.mcls.cname;
+      (sg, s.sloc)
+    | _ -> assert false in
+  Hashtbl.replace overloads (meth_key m) (List.map one stubs)
+
 (* A method of [cls], declared (its signature). A generator or async method becomes the
    generator function Class_method (self first), which the method calls: that function's
    class, statement, definition and name come back. *)
@@ -1021,6 +1081,8 @@ let declare_method menv ~const cls (s : A.stmt) (f : A.funcdef) =
   let of_self = not (is_class_level m) && signature_names_self msig in
   if is_class_method m || of_self then Hashtbl.replace class_method_calls (meth_key m) (cls_calls ~of_self whole);
   cls.methods <- cls.methods @ [ m ];
+  if not (Hashtbl.mem Types.dynamic_mods cls.cmod) then
+    Option.iter (declare_method_overloads menv ~const m whole) (Hashtbl.find_opt Syntax.Overloads.of_methods (cls.cmod, s.sloc));
   !gen
 
 (* A property's setter (`@x.setter`), a method under a hidden name (Hir.property_setter): one
@@ -1399,15 +1461,14 @@ let class_members menv ~const (cls, (c : A.classdef), (_ : A.stmt)) =
         error s.sloc "a TypedDict has no methods"
       | A.FunctionDef f ->
         (* a method defined again (CPython keeps the later def; mypy --strict rejects it,
-           [no-redef]); overloads are answered below *)
-        let overload (g : A.funcdef) = List.exists is_overload_dec g.decorators in
+           [no-redef]); its overloads were taken out (Syntax.Overloads) *)
         let setter (g : A.funcdef) = List.exists (fun (d : A.expr) -> match d.desc with A.Attribute ({ desc = A.Name _; _ }, "setter") -> true | _ -> false) g.decorators in
         (match List.find_opt (fun (t : A.stmt) ->
-             t.sloc.line < s.sloc.line && (match t.s with A.FunctionDef g -> g.fname = f.fname && not (overload g) && setter g = setter f | _ -> false)) c.cbody with
-         | Some first when not (overload f) ->
+             t.sloc.line < s.sloc.line && (match t.s with A.FunctionDef g -> g.fname = f.fname && setter g = setter f | _ -> false)) c.cbody with
+         | Some first ->
            error s.sloc "%s is defined twice in class %s (first on line %d): CPython keeps the later def, and mypy --strict rejects it too (no-redef); rename one, or remove the earlier"
              f.fname c.cname first.sloc.line
-         | _ -> ());
+         | None -> ());
         if setter f then declare_setter menv ~const cls s f;
         if setter f then [] else Option.to_list (declare_method menv ~const cls s f)
       | _ -> error s.sloc "unsupported statement in a class body") c.cbody) in
@@ -2092,10 +2153,7 @@ let generator_method_functions menv ~const mod_name gen_methods =
 
 (* The overloads of the module's functions: each @overload def before its implementation (the
    last def of the name, which the module's own definitions hold), its signature read with its
-   `...` defaults as defaults, and checked against the implementation's, which takes every
-   call: each parameter is one of the implementation's by name, of a type it accepts, and the
-   result is the implementation's or part of it (a member of its union, its object where it may
-   be None), which a call converts it to (COMPILER.md, "Overloads"). *)
+   `...` defaults as defaults, and checked against the implementation's (overload_signature). *)
 let declare_overloads menv ~const (body : A.stmt list) =
   let last = Hashtbl.create 8 in
   List.iter (fun (s : A.stmt) -> match s.s with A.FunctionDef f -> Hashtbl.replace last f.fname s | _ -> ()) body;
@@ -2114,36 +2172,8 @@ let declare_overloads menv ~const (body : A.stmt list) =
           if f.type_params <> [] || fn.fast.type_params <> [] then error s.sloc "generic overloads are not supported yet";
           if fn.generator <> None then error s.sloc "overloads of a generator or coroutine are not supported yet";
           if f.is_async then error s.sloc "async overloads are not supported";
-          let nd = List.length f.fargs.defaults in
-          let sg = signature ~const ~loc:s.sloc ~none_params:true menv { f with fargs = { f.fargs with defaults = [] } } ~is_method:false in
-          let n = List.length sg.params in
-          let params = List.mapi (fun i p ->
-              if i >= n - nd then { p with pdefault = Some (mk None_ TNone s.sloc) } else p) sg.params in
-          List.iter (fun p ->
-              match List.find_opt (fun (q : param) -> q.pname = p.pname) fn.fsig.params with
-              | None -> error s.sloc "parameter %s of this overload is not a parameter of the implementation of %s" p.pname f.fname
-              | Some q ->
-                let probe = mk (Local p.pvar) p.pty s.sloc in
-                (try Syntax.Diag.quietly (fun () -> ignore (expect_ty s.sloc ~target:q.pty probe)) with Syntax.Diag.Error _ ->
-                   error s.sloc "parameter %s of this overload is a %s, which the implementation's (%s) does not take" p.pname
-                     (ty_name p.pty) (ty_name q.pty))) params;
-          List.iter (fun (q : param) ->
-              if q.pdefault = None && not (List.exists (fun p -> p.pname = q.pname) params) then
-                error s.sloc "this overload has no parameter %s, which the implementation needs" q.pname) fn.fsig.params;
-          let ok_ret = equal_ty sg.ret fn.fsig.ret
-                       || (match fn.fsig.ret with
-                           | TUnion ts -> List.exists (equal_ty sg.ret) ts
-                                          || (match sg.ret with TUnion us -> List.for_all (fun u -> List.exists (equal_ty u) ts) us | _ -> false)
-                           | TOptional t -> equal_ty t sg.ret
-                           (* an implementation giving Any: its box read as the overload's type,
-                              its tag checked (a TypeError if it holds another) *)
-                           | TAny -> any_reads_as sg.ret
-                           | _ -> false) in
-          if not ok_ret && fn.fsig.ret = TAny then
-            error s.sloc "this overload gives a %s, which an Any the implementation returns cannot be read back as (int, float, bool, str, list[Any], dict[str, Any], a class or Any can)" (ty_name sg.ret);
-          if not ok_ret then
-            error s.sloc "this overload gives a %s, which is not the implementation's result (%s) nor part of it" (ty_name sg.ret) (ty_name fn.fsig.ret);
+          let sg = overload_signature menv ~const ~is_method:false s f fn.fsig in
           let k = func_key fn in
-          Hashtbl.replace overloads k ((match Hashtbl.find_opt overloads k with Some l -> l | None -> []) @ [ ({ params; ret = sg.ret }, s.sloc) ])
+          Hashtbl.replace overloads k ((match Hashtbl.find_opt overloads k with Some l -> l | None -> []) @ [ (sg, s.sloc) ])
         | _ -> ())
       | _ -> ()) body

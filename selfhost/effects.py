@@ -1031,7 +1031,7 @@ class Effects:
                         return self.err("IndexError")
                     case _:
                         return self.err("IndexError", "KeyError")
-            case UnionCast(Expr(e=Call(CFunc(), _))):
+            case UnionCast(Expr(e=Call(CFunc() | CMethod() | CSuper(), _) | Operator())):
                 return self.err("TypeError")
             case (UnionGet(y) | UnionCast(y)) if may_change(y):
                 return self.err("TypeError")
@@ -1185,7 +1185,7 @@ class Effects:
                 return len(self.runtime_calls_raise(x)) > 0 or self.any_fails(children(x))
             case Index() | CallValue() | NotNone() | NarrowedAs():
                 return True
-            case UnionCast(Expr(e=Call(CFunc(), _))):
+            case UnionCast(Expr(e=Call(CFunc() | CMethod() | CSuper(), _) | Operator())):
                 return True
             case (UnionGet(y) | UnionCast(y)) if may_change(y):
                 return True

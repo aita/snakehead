@@ -1,5 +1,6 @@
-# error: 5:6: overloaded methods are not supported yet (overloaded module functions are)
+# error: 15:7: no overload of C.f takes (float)
 from typing import overload
+
 
 class C:
     @overload
@@ -8,3 +9,7 @@ class C:
     def f(self, x: str) -> str: ...
     def f(self, x: int | str) -> int | str:
         return x
+
+
+c = C()
+print(c.f(1.5))

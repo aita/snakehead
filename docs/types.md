@@ -1120,5 +1120,11 @@ smaller union, each given the function's name and the types' names. An implement
 another member than its overload says is a TypeError, which CPython would not notice (SPEC.md 4.3
 row 12): `pick() returned str, but the overload chosen for this call gives int`.
 
-Not yet: overloaded methods, generic overloads, an overloaded function as a value, an argument
+A method's overloads (a special one's too: `date - date` and `date - timedelta`) are taken out of
+the class body before the checker (`Syntax.Overloads`) and checked where the method is declared
+(`Decl.declare_method_overloads`); a call by name, through `super()` or of an operator picks one the
+same way (`Check.overload_pick`), and the method called is the object's own class's
+(`tests/cases/overload_methods.py`).
+
+Not yet: overloads of `__init__`, of static and class methods and properties, generic overloads, an overloaded function as a value, an argument
 that needs the type expected to be checked (a lambda, an empty literal).
