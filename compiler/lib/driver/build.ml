@@ -465,6 +465,15 @@ let cache_root () =
         | Some d -> Some (Filename.concat d "snakehead")
         | None -> Option.map (fun d -> Filename.concat d ".cache/snakehead") (Sys.getenv_opt "HOME")
 
+(* ThinLTO's cache in the shared cache, for the links of every build directory; None where there is
+   no shared cache, or none that can be written (the link then keeps one beside the executable) *)
+let lto_cache_dir () =
+  Option.bind (cache_root ()) (fun root ->
+      let dir = Filename.concat root "thinlto" in
+      match Toolchain.mkdir_p dir; Unix.access dir [ Unix.W_OK; Unix.X_OK ] with
+      | () -> Some dir
+      | exception (Unix.Unix_error _ | Sys_error _) -> None)
+
 let digest_file f =
   if Sys.file_exists f && not (Sys.is_directory f) then Digest.to_hex (Digest.file f) else "-"
 
@@ -1092,7 +1101,7 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
         if compiled || not (up_to_date exe link_key) then begin
           if explain then print_endline ("link " ^ Filename.basename exe);
           unmark exe;
-          Toolchain.link t ~libraries ~undefined objs exe;
+          Toolchain.link ?cache:(lto_cache_dir ()) t ~libraries ~undefined objs exe;
           mark_built exe link_key
         end);
     let record_start = Syntax.Timing.now () in

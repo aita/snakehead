@@ -584,7 +584,7 @@ let elf = lazy (not Sys.win32 && String.trim (try capture "uname" [ "-s" ] with 
    symbol nothing defines is a link error with lld. snakehead.ffi's looked-up functions
    (Ffi.c_unit) are weak references, which GNU ld and lld never resolve from an archive member
    alone. ELF only: Windows' /alternatename pulls the member from a .lib already. *)
-let link_command ?(note = false) t ~libraries ~undefined objs exe =
+let link_command ?(note = false) ?cache t ~libraries ~undefined objs exe =
   let debug = if t.debug then [ "-g" ] else [] in
   match t.kind with
   | Clang c | Gcc c ->
@@ -599,11 +599,17 @@ let link_command ?(note = false) t ~libraries ~undefined objs exe =
                             then ", without link-time optimisation" else ""));
         [] in
     let no_tail_merge_lld = if Sys.win32 then "-Wl,/mllvm:-enable-tail-merge=false" else "-Wl,-mllvm,-enable-tail-merge=false" in
-    (* ThinLTO's cache, beside the executable: a link after an edit generates code again only for
-       the modules whose summaries changed, not for the runtime *)
-    let cache = Filename.concat (Filename.dirname exe) "thinlto-cache" in
-    let lto_cache = if Sys.win32 then "-Wl,/lldltocache:" ^ cache else "-Wl,--thinlto-cache-dir=" ^ cache in
-    let lto_args = if lto t then [ "-flto=thin"; "-O2"; lto_cache ] @ (if t.debug then [ no_tail_merge_lld ] else []) else [] in
+    (* ThinLTO's cache, in the shared cache ([cache]; beside the executable without one): a link
+       generates code again only for the modules whose bitcode or imports changed, not for the
+       runtime. lld names an entry by everything it is made from, writes it beside and renames it, and
+       prunes the directory itself, at most every 20 minutes: what no link has used for 14 days, then
+       the oldest past 1 GB *)
+    let cache = match cache with Some c -> c | None -> Filename.concat (Filename.dirname exe) "thinlto-cache" in
+    let policy = "prune_interval=20m:prune_after=336h:cache_size_bytes=1g" in
+    let lto_cache =
+      if Sys.win32 then [ "-Wl,/lldltocache:" ^ cache; "-Wl,/lldltocachepolicy:" ^ policy ]
+      else [ "-Wl,--thinlto-cache-dir=" ^ cache; "-Wl,--thinlto-cache-policy=" ^ policy ] in
+    let lto_args = if lto t then [ "-flto=thin"; "-O2" ] @ lto_cache @ (if t.debug then [ no_tail_merge_lld ] else []) else [] in
     let pulls =
       if undefined = [] || not (Lazy.force elf) then []
       else
@@ -627,8 +633,8 @@ let link_command ?(note = false) t ~libraries ~undefined objs exe =
                     @ stack_link_flags t in
     (cl, Some env, false, [ "/nologo" ] @ objs @ libraries @ [ "/Fe" ^ exe; "/link" ] @ link_opts @ extra_link_flags ())
 
-let link t ?(libraries = []) ?(undefined = []) objs exe =
-  let prog, env, loud, args = link_command ~note:true t ~libraries ~undefined objs exe in
+let link ?cache t ?(libraries = []) ?(undefined = []) objs exe =
+  let prog, env, loud, args = link_command ~note:true ?cache t ~libraries ~undefined objs exe in
   run_exn ?env ~quiet:(not loud) prog args
 
 (* What decides how [link] links, besides the objects' own keys and the libraries' contents: the
