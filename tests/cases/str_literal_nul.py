@@ -7,7 +7,7 @@ def f(s: str) -> None:
         len(f"{s}\0b{s}\0"),
         len("a\0b"),
         len("a\0b" + s),
-        "a\0b" == "a",
+        "a\0b" == "a" + s[1:],
         repr(f"x\0{s}y"),
     )
     print(f"a\0b{s}")

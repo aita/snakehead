@@ -1194,6 +1194,7 @@ struct SeqIter final : DynIterator {
     static const Descriptor descriptor;
     Any items;   // a list or a tuple (a list of Anys); None once it ended (a list appended to stays ended)
     std::int64_t index = 0;
+    bool back = false;   // reversed(): from index down to 0
     Any source;   // the dict or the set whose values items are, and its size then
     std::int64_t size = 0;
     bool next(Any& out) override
@@ -1203,11 +1204,12 @@ struct SeqIter final : DynIterator {
         if (!source.is_none())
             check_size();
         const list<Any> l = list<Any>::of_object(static_cast<ListObject<Any>*>(items.object()));
-        if (index >= l.size().value()) {
+        if (index < 0 || index >= l.size().value()) {
             items = Any();
             return false;
         }
-        out = l[Int(index++)];
+        out = l[Int(index)];
+        index += back ? -1 : 1;
         return true;
     }
     void check_size();
@@ -1246,6 +1248,7 @@ struct TableIter final : DynIterator {
     static const Descriptor descriptor;
     Any over;                // the dict or the set; None once it ended
     int mode = 0;            // of a dict: 0 the keys, 1 the values, 2 the items
+    bool back = false;       // reversed(): from the entry index down to the first
     std::int64_t index = 0, used = 0, left = 0;
     bool next(Any& out) override;
     void trace_fields(Tracer& t) const { trace(t, over); }
@@ -1309,6 +1312,7 @@ struct GetItemIter final : DynIterator {
     static const Descriptor descriptor;
     Any seq;
     std::int64_t index = 0;   // -1 once it ended
+    bool back = false;        // reversed(): from index down to 0
     bool next(Any& out) override;
     void trace_fields(Tracer& t) const { trace(t, seq); }
 };
@@ -2619,7 +2623,7 @@ bool GetItemIter::next(Any& out)
         },
         except<IndexError>([&](IndexError*) { index = -1; }), except<StopIteration>([&](StopIteration*) { index = -1; }));
     if (got)
-        index++;
+        index += back ? -1 : 1;
     return got;
 }
 
@@ -2669,16 +2673,23 @@ bool dict_iter_next(TableIter& it, const T& t, KeyAny key_any, Any& out)
         fault_message(FaultKind::RuntimeError, "dictionary changed size during iteration", 40);
     }
     std::size_t i = std::max(static_cast<std::size_t>(it.index), t.front);
-    while (i < t.entries.size() && !t.entries[i].live)
-        ++i;
+    if (it.back) {   // (CPython's dictreviter: no "keys changed")
+        std::int64_t at = std::min(it.index, static_cast<std::int64_t>(t.entries.size()) - 1);
+        while (at >= 0 && !t.entries[static_cast<std::size_t>(at)].live)
+            --at;
+        i = at < 0 ? t.entries.size() : static_cast<std::size_t>(at);
+    } else {
+        while (i < t.entries.size() && !t.entries[i].live)
+            ++i;
+    }
     const bool more = i < t.entries.size();
-    if (!more || it.left == 0) {
+    if (!more || (it.left == 0 && !it.back)) {
         it.over = Any();   // ended
         if (more)
             fault_message(FaultKind::RuntimeError, "dictionary keys changed during iteration", 40);
         return false;
     }
-    it.index = static_cast<std::int64_t>(i) + 1;
+    it.index = static_cast<std::int64_t>(i) + (it.back ? -1 : 1);
     it.left--;
     const auto e = t.entries[i];
     out = it.mode == 0 ? key_any(e.key) : it.mode == 1 ? Any(e.value) : tuple_any(list<Any>{key_any(e.key), e.value});
@@ -3598,7 +3609,8 @@ Any list_method(const Any& self, std::string_view name, const Any* args, std::si
         for (std::int64_t i = 0; i < l.size().value(); i++)
             if (item_equal(l[Int(i)], args[0])) {
                 if (name == "remove") {
-                    l.erase(Int(i));
+                    if (i < l.size().value())   // (an __eq__ may have shortened it)
+                        l.erase(Int(i));
                     return Any();
                 }
                 count++;
@@ -3608,7 +3620,13 @@ Any list_method(const Any& self, std::string_view name, const Any* args, std::si
         fault(FaultKind::ValueError, "list.remove(x): x not in list");
     }
     if (name == "extend" && n == 1) {
-        for (const Any& x : values_of(args[0]))   // any iterable (itself, as it is now)
+        if (is_seq(args[0]) || args[0].kind() == Kind::Str || is_set(args[0]) || is_dict(args[0]) || view_kind(args[0]) >= 0) {
+            for (const Any& x : values_of(args[0]))   // (itself, as it is now)
+                l.append(x);
+            return Any();
+        }
+        const Any it = make_iter(args[0]);   // any iterable: each value appended as it comes
+        for (Any x; !raised() && next_of(it, x);)
             l.append(x);
         return Any();
     }
@@ -3707,10 +3725,8 @@ Any dict_method(const Any& self, std::string_view name, const Any* args, std::si
     if (name == "popitem" && n == 0) {
         if (dict_len(self) == 0)
             detail::fault_key(str("popitem(): dictionary is empty"));
-        const list<Any> items = dict_list(self, 2);
-        const Any last = items[Int(items.size().value() - 1)];
-        dict_del(self, list_of(last)[Int(0)]);
-        return last;
+        const auto [k, v] = sdict_of(self).popitem();
+        return tuple_any(list<Any>{of_str(k), v});
     }
     attribute_error(self, name);
 }
@@ -4402,10 +4418,8 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
         FloatSum floats;   // while acc is a float: its value
         if (acc.kind() == Kind::Float)
             floats.high = acc.float_value();
-        const list<Any> items = values_of(x[0]);
-        if (raised())
-            return Any();
-        for (const Any& v : items) {
+        const Any it = make_iter(x[0]);
+        for (Any v; !raised() && next_of(it, v);) {
             if (acc.kind() == Kind::Float) {
                 if (v.kind() == Kind::Float || is_intlike(v)) {
                     floats.add(float_of(v));
@@ -4419,6 +4433,8 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
             if (acc.kind() == Kind::Float)
                 floats = {acc.float_value(), 0};
         }
+        if (raised())
+            return Any();
         return acc.kind() == Kind::Float ? Any::of_float(floats.value()) : acc;
     }
     if (name == "min" || name == "max") {
@@ -4429,31 +4445,26 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
         const Any dflt = kw("default", Any(), &has_default);
         if (npos > 1 && has_default)
             type_error("Cannot specify a default for " + std::string(name) + "() with multiple positional arguments");
-        list<Any> l;
-        if (npos == 1)
-            l = values_of(x[0]);
-        else
-            for (std::size_t i = 0; i < npos; i++)
-                l.append(x[i]);
-        if (raised())
-            return Any();
-        if (l.size() == 0) {
-            if (has_default)
-                return dflt;
-            fault_built(FaultKind::ValueError, [&] { return std::string(name) + "() iterable argument is empty"; });
-        }
+        list<Any> given;
+        for (std::size_t i = 0; npos > 1 && i < npos; i++)
+            given.append(x[i]);
+        const Any it = npos == 1 ? make_iter(x[0]) : new_iter(given);
         const Any key = kw("key", Any());
-        Any best = l[Int(0)], best_key = key_of(key, best);
-        if (raised())
-            return Any();
-        for (std::int64_t i = 1; i < l.size().value() && !raised(); i++) {
-            const Any k = key_of(key, l[Int(i)]);
-            if (!raised() && order(name == "min" ? Op::Lt : Op::Gt, k, best_key)) {
-                best = l[Int(i)];
+        Any best, best_key;
+        bool any = false;
+        for (Any v; !raised() && next_of(it, v);) {   // (a step at a time: key may change what is walked)
+            const Any k = key_of(key, v);
+            if (!raised() && (!any || order(name == "min" ? Op::Lt : Op::Gt, k, best_key)) && !raised()) {
+                best = v;
                 best_key = k;
             }
+            any = true;
         }
-        return best;
+        if (raised())
+            return Any();
+        if (!any && !has_default)
+            fault_built(FaultKind::ValueError, [&] { return std::string(name) + "() iterable argument is empty"; });
+        return any ? best : dflt;
     }
     if (name == "any" || name == "all") {
         only({});
@@ -4586,21 +4597,34 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
             type_error("reversed expected 1 argument, got " + std::to_string(npos));
         if (Any r; dunder(x[0], "__reversed__", nullptr, 0, r))
             return r;
-        list<Any> l;
         if (has_method(x[0], "__getitem__") && has_method(x[0], "__len__")) {
-            for (std::int64_t i = 0, m = length(x[0]); i < m && !raised(); i++) {
-                Any v;
-                const Any at = Any::of_int(i);
-                (void)dunder(x[0], "__getitem__", &at, 1, v);
-                l.append(v);
-            }
+            const std::int64_t m = length(x[0]);
             if (raised())
                 return Any();
-        } else {
-            if (!is_seq(x[0]) && x[0].kind() != Kind::Str && !is_range(x[0]) && !is_dict(x[0]) && view_kind(x[0]) < 0)
-                type_error(quoted(x[0]) + " object is not reversible");
-            l = values_of(x[0]);
+            GetItemIter* it = make<GetItemIter>();
+            it->seq = shaded(x[0]);
+            it->index = m - 1;
+            it->back = true;
+            return iter_any(it);
         }
+        if (is_seq(x[0])) {
+            SeqIter* it = make<SeqIter>();
+            it->items = shaded(Any::of_object(list_desc(), x[0].object()));
+            it->index = list_of(x[0]).size().value() - 1;
+            it->back = true;
+            return iter_any(it);
+        }
+        if (is_dict(x[0]) || view_kind(x[0]) >= 0) {
+            const Any it = make_iter(x[0]);
+            auto* t = static_cast<TableIter*>(dyn_iter(it));
+            t->index = is_adict(t->over) ? static_cast<std::int64_t>(adict_of(t->over).object()->table.entries.size()) - 1
+                                         : static_cast<std::int64_t>(sdict_of(t->over).object()->table.entries.size()) - 1;
+            t->back = true;
+            return it;
+        }
+        if (x[0].kind() != Kind::Str && !is_range(x[0]))
+            type_error(quoted(x[0]) + " object is not reversible");
+        const list<Any> l = values_of(x[0]);
         list<Any> r;
         for (std::int64_t i = l.size().value() - 1; i >= 0; i--)
             r.append(l[Int(i)]);
