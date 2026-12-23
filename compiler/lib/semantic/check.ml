@@ -5985,7 +5985,7 @@ and base_method_call fs loc (b : cls) (m : meth) _attr args kws =
     let of_self t = if mentions_self t then member_ty sc t else member_ty b t in
     List.iter (fun p -> no_inner_self loc sc m.mcls p.pty) m.msig.params;
     let params = List.map (fun p -> { p with pty = of_self p.pty }) m.msig.params in
-    let xs, order = bind_args fs loc params args kws in
+    let xs, order = bind_args ~floats:(Stdmods.is_std_module m.mcls.cmod) fs loc params args kws in
     let call t = mk (Call (Super m, self :: xs, 0 :: List.map (fun i -> i + 1) order)) t loc in
     if mentions_self m.msig.ret then self_result fs loc sc m.mcls m.msig.ret call else call (member_ty b m.msig.ret)
 
@@ -6021,7 +6021,7 @@ and object_method_call fs loc (f : A.expr) (b : expr) (c : cls) attr args kws =
     end else
     let iters = if Dunders.trusted m.mcls then `Iter else `No in
     let args, kws = if iters = `Iter then mapping_args fs loc params args kws else (args, kws) in
-    let xs, order = bind_args ~iters ~recv:b fs loc params args kws in
+    let xs, order = bind_args ~floats:(Stdmods.is_std_module m.mcls.cmod) ~iters ~recv:b fs loc params args kws in
     (match memo_method fs m Syntax.Memo.cached with
     | Some g ->
       (* a method under functools.cache: the lookup, told how the call gives self and the others *)
@@ -6690,7 +6690,9 @@ and infer_generic fs ?home ?(method_ = false) ?(ctor = false) loc name (tps : A.
       let x = match (a.desc, how) with
         (* (and a standard module's function given a range or a tuple display: random.sample(range(100), 5)) *)
         | _ when (ctor || method_ || (match a.desc with A.Call ({ desc = A.Name "range"; _ }, _, []) -> builtin_name fs "range" | A.Tuple _ -> true | _ -> false))
-                 && how = `One && Dunders.iterable_param pt <> None && Option.fold ~none:false ~some:Stdmods.is_std_module home ->
+                 && how = `One && Dunders.iterable_param pt <> None && Option.fold ~none:false ~some:Stdmods.is_std_module home
+                 (* (a list of ints for an Iterable[float]: converted below) *)
+                 && not (Dunders.iterable_param pt = Some TFloat && match a.desc with A.List _ -> not ctor | _ -> false) ->
           let t = Option.get (Dunders.iterable_param pt) in
           iterable_arg fs ~whole:ctor ~open_:(open_ t) t a
         | A.Lambda _, _ -> check_expr fs ~expected:pt a
@@ -7770,7 +7772,7 @@ and construct fs loc (c : cls) args kws =
   let args0 = args in
   let args, kws = if iters = `Whole then mapping_args fs loc params args kws else (args, kws) in
   check_positional loc c args;
-  let xs, order = bind_args ~iters fs loc params args kws in
+  let xs, order = bind_args ~floats:(Stdmods.is_std_module (generic_of c).cmod) ~iters fs loc params args kws in
   let xs = if iters = `Whole then shown_class fs params args0 xs else xs in
   let xs = fill_factories c params xs in
   let site = fresh_site () in
