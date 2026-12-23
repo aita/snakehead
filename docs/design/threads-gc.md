@@ -245,6 +245,13 @@ when it is on, that holds for an object only while no other thread can reach it.
 that it is on and `--threads=racy` was not given, so that single operations are atomic (T7); racy
 turns no proof back on.
 
+**An object's identity** (`id()`, a dict keyed by objects with no `__hash__`) is its address in a program
+with threads: no table, no lock, and the same through promotion and the end of its thread. This holds
+only while nothing moves. With a collector that moves objects (the mini collector's moving mode, a
+compaction of this one) the address is no identity, and the shared space needs a table of numbers. So
+`snakehead::object_identity` (`core.hpp`) is the only door: nothing else takes an address, or asks
+`gc::identity()`, for an object's identity.
+
 **Open.** The bound on 8 cores (SPEC.md 5.3 T5). A handle to an unpromoted object used on another
 thread (T6). Threads under a host. A thread in a long call into
 C is neither running compiled code nor blocked, and holds a stop up until it returns.
