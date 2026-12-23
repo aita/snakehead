@@ -218,12 +218,15 @@ let string_char st start buf qt ~raw ~bytes =
     consume_newline st n
   | None ->
     let c = peek st 0 in
+    let ascii_only c = if bytes && Char.code c >= 0x80 then err st start "bytes can only contain ASCII literal characters" in
+    ascii_only c;
     if c = '\\' && raw then begin
       Buffer.add_char buf '\\';
       st.i <- st.i + 1;
       match newline_at st with
       | Some n -> Buffer.add_char buf '\n'; consume_newline st n
       | None ->
+        ascii_only (peek st 0);
         if st.i < st.stop then (Buffer.add_char buf (peek st 0); st.i <- st.i + 1)
     end else if c = '\\' then begin
       st.i <- st.i + 1;
@@ -253,7 +256,11 @@ let string_char st start buf qt ~raw ~bytes =
          | 'v' -> Buffer.add_char buf '\011'
          | 'x' -> code (hex 2)
          | 'u' when not bytes -> add_utf8 buf (hex 4)
-         | 'U' when not bytes -> add_utf8 buf (hex 8)
+         | 'U' when not bytes ->
+           let cp = hex 8 in
+           if cp > 0x10FFFF then
+             err st start (Printf.sprintf "\\U%08x is not a Unicode character (the last is \\U0010ffff)" cp);
+           add_utf8 buf cp
          | 'N' when not bytes -> err st start "\\N{...} escapes are not supported"
          | '0' .. '7' ->
            let first = st.i - 1 in
@@ -621,6 +628,8 @@ let check_utf8 src =
     if i < n then
       match src.[i] with
       | '\n' -> go (i + 1) (line + 1)
+      | '\000' ->
+        raise (Diag.Error ({ Ast.line; col = 0; end_line = line; end_col = 0 }, "source code cannot contain null bytes"))
       | c when Char.code c < 0x80 -> go (i + 1) line
       | c ->
         let d = String.get_utf_8_uchar src i in
