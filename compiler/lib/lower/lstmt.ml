@@ -949,9 +949,10 @@ and lfor_range fx sx (s : stmt) v start stop step b =
         let saved = v.cname_ in
         let body2 =
           v.raw <- false;
+          Semantic.Settled.forget ();   (* (an operation of v may be tested now) *)
           v.cname_ <- big;
           in_cold_copy := true;
-          Fun.protect ~finally:(fun () -> v.raw <- true; v.cname_ <- saved; in_cold_copy := cold_copy) (fun () ->
+          Fun.protect ~finally:(fun () -> v.raw <- true; Semantic.Settled.forget (); v.cname_ <- saved; in_cold_copy := cold_copy) (fun () ->
               let lp2 = { break_flag = None; cont_flag = None } in
               let sx2 = { sx with loop = Some lp2; crossed = false } in
               loop_flags lp2 (if strip then lblock fx sx2 b else polled fx sx2 s (lblock fx sx2 b))) in
