@@ -62,6 +62,38 @@ class E(A):
         return True
 
 
+class Typed:
+    def __enter__(self) -> None:
+        pass
+
+    def __exit__(
+        self,
+        a: type[BaseException] | None,
+        b: BaseException | None,
+        c: TracebackType | None,
+    ) -> None:
+        print("Typed", b)
+
+
+def made(text: str) -> TracebackType | None:
+    print("made", text)
+    return None
+
+
+class Closing(Typed):
+    """The base's __exit__, which uses the exception alone and is not overridden, from close()."""
+
+    def close(self) -> None:
+        super().__exit__(None, None, None)
+        super().__exit__(ValueError, ValueError(5), made("tb"))
+
+
+class ClosingObjects(A):
+    def close(self) -> bool:
+        super().__exit__(None, None, None)
+        return super().__exit__(KeyError, KeyError(6), None)
+
+
 def f(m: A, e: Exception | None) -> None:
     try:
         with m:
@@ -86,3 +118,7 @@ for m in ms:
     f(m, None)
     f(m, ValueError(1))
     f(m, KeyError(2))
+Closing().close()
+print(ClosingObjects().close())
+with Closing():
+    pass

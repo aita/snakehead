@@ -1,11 +1,14 @@
 snakehead-sourcemap 1
 file exit_super.cppm exit_super.py
-20 7 class A:
-35 16 class B(A):
-47 22 class C:
-62 36 class F(C):
-74 48 class D(A):
-86 59 class E(A):
+22 7 class A:
+37 16 class B(A):
+49 22 class C:
+64 36 class F(C):
+76 48 class D(A):
+88 59 class E(A):
+100 65 class Typed:
+115 83 class Closing(Typed):
+126 91 class ClosingObjects(A):
 file exit_super.impl.cpp exit_super.py
 20 8 def __enter__(self) -> None:
 f 21 25 8 __enter__
@@ -43,35 +46,56 @@ f 143 196 49 __exit__
 216 61 print("E")
 217 62 return True
 f 212 218 60 __exit__
-233 65 def f(m: A, e: Exception | None) -> None:
-241 66 try:
-244 67 with m:
-246 68 if e is not None:
-248 69 raise e
-l 244 250
-251 67 with m:
-l 242 252
-254 71 print("out", x)
-l 253 256
-257 66 try:
-f 234 258 65 f
-261 74 def g(m: C) -> None:
-268 75 try:
-271 76 with m:
-274 77 raise ValueError(3)
-l 271 276
-277 76 with m:
-l 269 278
-280 79 print("out", x)
-l 279 282
-283 75 try:
-f 262 284 74 g
-287 82 g(C())
-301 83 g(F())
-304 84 ms: list[A] = [A(), B(), D(), E()]
-309 85 for m in ms:
-318 86 f(m, None)
-320 87 f(m, ValueError(1))
-323 88 f(m, KeyError(2))
-f 288 328 1 <module>
-331 82 g(C())
+233 66 def __enter__(self) -> None:
+f 234 238 66 __enter__
+241 69 def __exit__(
+247 75 print("Typed", b)
+f 242 250 69 __exit__
+262 86 def close(self) -> None:
+268 87 super().__exit__(None, None, None)
+272 88 super().__exit__(ValueError, ValueError(5), made("tb"))
+f 263 281 86 close
+298 92 def close(self) -> bool:
+303 93 super().__exit__(None, None, None)
+307 94 return super().__exit__(KeyError, KeyError(6), None)
+f 299 313 92 close
+332 78 def made(text: str) -> TracebackType | None:
+337 79 print("made", text)
+338 80 return None
+f 333 339 78 made
+342 97 def f(m: A, e: Exception | None) -> None:
+350 98 try:
+353 99 with m:
+355 100 if e is not None:
+357 101 raise e
+l 353 359
+360 99 with m:
+l 351 361
+363 103 print("out", x)
+l 362 365
+366 98 try:
+f 343 367 97 f
+370 106 def g(m: C) -> None:
+377 107 try:
+380 108 with m:
+383 109 raise ValueError(3)
+l 380 385
+386 108 with m:
+l 378 387
+389 111 print("out", x)
+l 388 391
+392 107 try:
+f 371 393 106 g
+396 114 g(C())
+417 115 g(F())
+420 116 ms: list[A] = [A(), B(), D(), E()]
+425 117 for m in ms:
+434 118 f(m, None)
+436 119 f(m, ValueError(1))
+439 120 f(m, KeyError(2))
+444 121 Closing().close()
+448 122 print(ClosingObjects().close())
+453 123 with Closing():
+l 457 458
+f 397 461 1 <module>
+464 114 g(C())
