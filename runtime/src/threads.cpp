@@ -73,6 +73,8 @@ struct Record {
     // under the World's lock:
     State state = State::running;
     bool rooted = true;                         // blocked: whether what it holds is in roots
+    bool claimed = false;                       // blocked: another thread marks its region
+    bool ending = false;                        // its region is being handed over
     Record* prev = nullptr;
     Record* next = nullptr;
 };
@@ -155,7 +157,7 @@ void leave_blocked(Record& r) noexcept
 {
     World& w = world();
     std::unique_lock<std::mutex> hold(w.lock);
-    while (w.stopping)
+    while (w.stopping || r.claimed)
         w.resumed.wait(hold);
     r.state = State::running;
 }
@@ -200,7 +202,10 @@ bool stop_world(Record& me)
     }
 }
 
-void resume_world(std::uint64_t waited, std::uint64_t total)
+// What a stop was for (PauseStats).
+enum class Stop : std::uint8_t { full, begin, end };
+
+void resume_world(std::uint64_t waited, std::uint64_t total, Stop why)
 {
     World& w = world();
     std::lock_guard<std::mutex> hold(w.lock);
@@ -212,6 +217,8 @@ void resume_world(std::uint64_t waited, std::uint64_t total)
     s.wait_ns += waited;
     s.longest_ns = total > s.longest_ns ? total : s.longest_ns;
     s.longest_wait_ns = waited > s.longest_wait_ns ? waited : s.longest_wait_ns;
+    std::uint64_t& longest = why == Stop::full ? s.longest_full_ns : why == Stop::begin ? s.longest_begin_ns : s.longest_end_ns;
+    longest = total > longest ? total : longest;
     w.resumed.notify_all();
 }
 
@@ -348,8 +355,12 @@ void thread_main(Record* r)
         snakehead::gc::remove_root_tracer(&trace_record, r);
     }
     // (running until it left the list: no stop finds its region half handed over)
-    snakehead::gc::hand_over(r->own);
     World& w = world();
+    {
+        std::lock_guard<std::mutex> hold(w.lock);
+        r->ending = true;
+    }
+    snakehead::gc::hand_over(r->own);
     {
         std::lock_guard<std::mutex> hold(w.lock);
         r->done->store(Int(1).word(), std::memory_order_release);
@@ -426,6 +437,9 @@ void open_main()
     r->context = &ctx();
     r->ident = next_ident.fetch_add(1, std::memory_order_relaxed);
     r->name = "MainThread";
+#if !defined(SNAKEHEAD_THREADS_RACY)
+    snakehead::gc::set_lock_wake(&snakehead::detail::lock_wake);
+#endif
     snakehead::detail::register_kept_states();
     self = r;
     World& w = world();
@@ -464,47 +478,223 @@ void stopping_point(bool rooted) noexcept
     me->state = State::running;
 }
 
-bool collect_shared()
+namespace {
+
+// The last cycle's sweep, whole, outside a stop (another thread may be doing a part of it).
+void finish_sweep()
 {
-    Record* me = self;
-    if (me == nullptr)
-        return false;
-    // the last cycle's sweep first, outside the stop (another thread may be doing a part of it)
     while (!snakehead::gc::shared_sweep(16)) {
         if (stop_wanted())
             stopping_point(true);
         else
             std::this_thread::yield();
     }
+}
+
+// Every thread stopped, fn(regions), the threads let go. False when the stop was not had: the next
+// is asked for after a further part of the live size was promoted.
+template <class F>
+bool while_stopped(Record& me, Stop why, F&& fn)
+{
     const Clock::time_point asked = Clock::now();
-    if (!stop_world(*me)) {
+    if (!stop_world(me)) {
         const std::uint64_t live = snakehead::gc::shared_live();
         retry_at.store(snakehead::gc::shared_allocated() + (live / 4 > (1u << 18) ? live / 4 : (1u << 18)), std::memory_order_relaxed);
         return false;
     }
-    (void)snakehead::gc::shared_sweep(~std::uint32_t{0});   // (of another thread's cycle since, if any)
     const Clock::time_point stopped_at = Clock::now();
     snakehead::gc::Region* regions = nullptr;
     for (Record* r = world().first; r != nullptr; r = r->next) {
         r->region = snakehead::gc::Region{r->heap, &enter_region, &leave_region, r, regions};
         regions = &r->region;
     }
-    const snakehead::gc::Status status = snakehead::gc::collect_stopped(regions);
-    resume_world(ns_between(asked, stopped_at), ns_between(asked, Clock::now()));
+    const snakehead::gc::Status status = fn(regions);
+    resume_world(ns_between(asked, stopped_at), ns_between(asked, Clock::now()), why);
     if (status != snakehead::gc::Status::ok) [[unlikely]]
         gc_failed(status);
     return true;
 }
 
+}  // namespace
+
+bool collect_shared()
+{
+    if (self == nullptr)
+        return false;
+    finish_sweep();
+    return while_stopped(*self, Stop::full, [](snakehead::gc::Region* regions) {
+        if (snakehead::gc::shared_mark_under_way()) {
+            // the cycle the threads were marking ends here; what it kept too much the next one finds
+            const snakehead::gc::Status st = snakehead::gc::collect_stopped(regions);
+            if (st != snakehead::gc::Status::ok)
+                return st;
+        }
+        (void)snakehead::gc::shared_sweep(~std::uint32_t{0});   // (of another thread's cycle since, if any)
+        return snakehead::gc::collect_stopped(regions);
+    });
+}
+
+#if defined(SNAKEHEAD_THREADS_RACY) || defined(SNAKEHEAD_GC_FULL_STOP)
+
+// (the full stop: under T2 no lock lets the collector read an object another thread uses; and the
+// reference the concurrent marking below is tested against)
 void shared_step()
 {
     if (self == nullptr)
         return;
+#if defined(SNAKEHEAD_GC_STRESS)
+    (void)collect_shared();
+#else
     if (snakehead::gc::shared_sweep_pending())
         (void)snakehead::gc::shared_sweep(4);
     if (snakehead::gc::shared_cycle_due() && snakehead::gc::shared_allocated() >= retry_at.load(std::memory_order_relaxed))
         (void)collect_shared();
+#endif
 }
+
+#else
+
+// -- marking while the threads run (T5; snakehead/gc/shared.hpp) --------------------------------------
+
+namespace {
+
+std::atomic<bool> tracing{false};            // a thread is at the shared trace
+std::atomic<std::uint64_t> began_at{0};      // shared_allocated() at the cycle's start
+std::atomic<std::uint32_t> cut_ends{0};      // the cycle's ends that had too much left
+
+#if defined(SNAKEHEAD_GC_STRESS)
+constexpr bool stress = true;
+#else
+constexpr bool stress = false;
+#endif
+// What one safe point gives to the marking, and how soon the next one is.
+constexpr std::int64_t step_ns = 100'000;
+constexpr std::uint64_t step_every = 32 * 1024;
+// What the last stop may trace before it lets the threads go on and is tried again (references: a
+// few tens of microseconds), and how often.
+constexpr std::uint64_t end_marks = 8192;
+constexpr std::uint32_t most_cut_ends = 4;
+
+void begin_marking(Record& me)
+{
+    finish_sweep();
+    if (snakehead::gc::shared_mark_under_way())
+        return;   // (another thread's, meanwhile)
+    (void)while_stopped(me, Stop::begin, [](snakehead::gc::Region* regions) {
+        if (snakehead::gc::shared_mark_under_way() || snakehead::gc::shared_sweep_pending())
+            return snakehead::gc::Status::ok;
+        snakehead::gc::shared_mark_begin(regions);
+        began_at.store(snakehead::gc::shared_allocated(), std::memory_order_relaxed);
+        cut_ends.store(0, std::memory_order_relaxed);
+        return snakehead::gc::Status::ok;
+    });
+}
+
+void end_marking(Record& me, bool whole)
+{
+    (void)while_stopped(me, Stop::end, [whole](snakehead::gc::Region* regions) {
+        if (!snakehead::gc::shared_mark_under_way())
+            return snakehead::gc::Status::ok;
+        bool ended = false;
+        std::uint32_t in_stop = 0;
+        const snakehead::gc::Status st = snakehead::gc::shared_mark_end(
+            regions, whole || cut_ends.load(std::memory_order_relaxed) >= most_cut_ends ? ~std::uint64_t{0} : end_marks, stress, &ended, &in_stop);
+        World& w = world();
+        w.stats.marked_in_stop += in_stop;
+        if (ended) {
+            w.stats.cycles += 1;
+            snakehead::detail::interrupt_state.fetch_and(~snakehead::detail::interrupt_mark, std::memory_order_seq_cst);
+        } else {
+            cut_ends.fetch_add(1, std::memory_order_relaxed);
+        }
+        return st;
+    });
+}
+
+// A blocked thread's region, marked in its stead for as long as it stays blocked: a step of each.
+// Whether a region still owes its mark (`running`: a running thread's).
+bool help_blocked(Record& me, Clock::time_point until, bool* running)
+{
+    World& w = world();
+    std::unique_lock<std::mutex> hold(w.lock);
+    bool owed = false;
+    for (Record* r = w.first; r != nullptr; r = r->next) {
+        if (r->ending || !snakehead::gc::region_owes_mark(*r->heap))
+            continue;   // (one that ends owes nothing: what it leaves is the shared space's)
+        owed = true;
+        if (r == &me || r->claimed)
+            continue;
+        if (r->state != State::blocked) {
+            *running = true;
+            continue;
+        }
+        if (!r->rooted)
+            continue;
+        r->claimed = true;   // (it stays in the list, blocked)
+        hold.unlock();
+        snakehead::gc::Status st;
+        {
+            snakehead::gc::Heap::Scope in(*r->heap);
+            const std::uint32_t frames = snakehead::gc::unrooted_frames();
+            snakehead::gc::set_unrooted_frames(0);
+            enter_region(r);
+            do
+                st = snakehead::gc::collect_step();
+            while (st == snakehead::gc::Status::ok && snakehead::gc::region_owes_mark(*r->heap) && Clock::now() < until && !stop_wanted());
+            leave_region(r);
+            snakehead::gc::set_unrooted_frames(frames);
+        }
+        hold.lock();
+        r->claimed = false;
+        w.resumed.notify_all();
+        if (st != snakehead::gc::Status::ok) [[unlikely]]
+            gc_failed(st);
+    }
+    return owed;
+}
+
+void mark_step(Record& me)
+{
+    const Clock::time_point until = Clock::now() + std::chrono::nanoseconds(step_ns);
+    bool done = false;
+    if (!tracing.exchange(true, std::memory_order_acquire)) {
+        do
+            done = snakehead::gc::shared_mark_some(stress ? 1 : 64, stress ? 1 : 256);
+        while (!stress && !done && !stop_wanted() && Clock::now() < until);
+        tracing.store(false, std::memory_order_release);
+    }
+    const std::uint64_t live = snakehead::gc::shared_live();
+    const bool late = snakehead::gc::shared_allocated() - began_at.load(std::memory_order_relaxed) > (live > (1u << 20) ? live : (1u << 20));
+    if (stop_wanted() || (!done && !late))
+        return;
+    bool running = false;
+    const bool owed = help_blocked(me, until, &running);
+    if (late)   // the program outran it: the rest inside the stop, or the heap would grow on
+        end_marking(me, true);
+    else if (!owed)
+        end_marking(me, false);
+    else if (running)
+        snakehead::detail::interrupt_state.fetch_or(snakehead::detail::interrupt_mark, std::memory_order_seq_cst);
+}
+
+}  // namespace
+
+void shared_step()
+{
+    if (self == nullptr)
+        return;
+    if (snakehead::gc::shared_mark_under_way()) {
+        mark_step(*self);
+        snakehead::gc::step_within(step_every);
+        return;
+    }
+    if (snakehead::gc::shared_sweep_pending())
+        (void)snakehead::gc::shared_sweep(4);
+    if (stress || (snakehead::gc::shared_cycle_due() && snakehead::gc::shared_allocated() >= retry_at.load(std::memory_order_relaxed)))
+        begin_marking(*self);
+}
+
+#endif
 
 PauseStats pause_stats() noexcept
 {
@@ -624,7 +814,15 @@ bool detail::wait_done(Word& done, double timeout)
 
 namespace snakehead::detail {
 
-void loop_stop() { threading::stopping_point(snakehead::gc::unrooted_frames() == ctx().rooted_depth); }
+void loop_stop()
+{
+    const bool rooted = snakehead::gc::unrooted_frames() == ctx().rooted_depth;
+    if (threading::stop_wanted())
+        threading::stopping_point(rooted);
+    // (the region's mark, which a loop that allocates nothing would come to no safe point for)
+    if (rooted && threading::current() != nullptr && snakehead::gc::region_owes_mark(snakehead::gc::current_heap()))
+        shadow::step();
+}
 
 #if !defined(SNAKEHEAD_THREADS_RACY)
 // An operation's lock that another thread holds: its operation is short (no user code, no wait, no

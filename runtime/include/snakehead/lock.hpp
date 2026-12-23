@@ -21,7 +21,7 @@ SNAKEHEAD_EXPORT namespace snakehead {
 inline constexpr bool atomic_operations = true;
 
 namespace detail {
-inline constexpr std::uint8_t lock_free = 0, lock_held = 1, lock_waited = 2;
+using snakehead::gc::lock_free, snakehead::gc::lock_held, snakehead::gc::lock_waited;
 SNAKEHEAD_COLD void lock_wait(std::atomic<std::uint8_t>& b) noexcept;   // threads.cpp
 SNAKEHEAD_COLD void lock_wake(std::atomic<std::uint8_t>& b) noexcept;
 SNAKEHEAD_INLINE void lock_take(std::atomic<std::uint8_t>& b) noexcept
@@ -57,6 +57,9 @@ public:
     Locked(const Locked&) = delete;
     Locked& operator=(const Locked&) = delete;
 
+    // (the object is shared, and its lock taken)
+    SNAKEHEAD_INLINE bool taken() const noexcept { return b_ != nullptr; }
+
 private:
     std::atomic<std::uint8_t>* b_;
 };
@@ -90,15 +93,32 @@ private:
     std::atomic<std::uint8_t>* a_;
     std::atomic<std::uint8_t>* b_;
 };
+namespace detail {
+// The object p points into, just locked, is about to change: while the shared heap is being
+// marked, the collector first notes what it refers to (snakehead::gc::before_change).
+SNAKEHEAD_INLINE void changing(const void* p) noexcept
+{
+    if (snakehead::gc::shared_mark_under_way()) [[unlikely]]
+        snakehead::gc::before_change(p);
+}
+}  // namespace detail
 // The same, for an operation that changes the object.
 class LockedWrite : public Locked {
 public:
-    SNAKEHEAD_INLINE explicit LockedWrite(const void* p) noexcept : Locked(p) {}
+    SNAKEHEAD_INLINE explicit LockedWrite(const void* p) noexcept : Locked(p)
+    {
+        if (taken()) [[unlikely]]
+            detail::changing(p);
+    }
 };
 // a is changed, b only read.
 class LockedPairWrite : public LockedPair {
 public:
-    SNAKEHEAD_INLINE LockedPairWrite(const void* a, const void* b) noexcept : LockedPair(a, b) {}
+    SNAKEHEAD_INLINE LockedPairWrite(const void* a, const void* b) noexcept : LockedPair(a, b)
+    {
+        if (snakehead::gc::lock_byte(a) != nullptr) [[unlikely]]
+            detail::changing(a);
+    }
 };
 #else
 inline constexpr bool atomic_operations = false;

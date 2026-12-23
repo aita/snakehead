@@ -210,11 +210,7 @@ void shadow::step()
     if (status != snakehead::gc::Status::ok)
         gc_failed(status);
 #if defined(SNAKEHEAD_THREADS)
-#if defined(SNAKEHEAD_GC_STRESS)
-    (void)threading::collect_shared();   // a stop at every stopping point
-#else
     threading::shared_step();
-#endif
 #endif
 }
 

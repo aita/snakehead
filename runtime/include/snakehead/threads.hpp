@@ -69,6 +69,11 @@ struct PauseStats {
     std::uint64_t longest_ns = 0;
     std::uint64_t wait_ns = 0;      // of total_ns, until every thread was stopped
     std::uint64_t longest_wait_ns = 0;
+    std::uint64_t longest_full_ns = 0;    // the whole mark in one stop (collect_shared)
+    std::uint64_t longest_begin_ns = 0;   // the two of a mark the threads make beside their work
+    std::uint64_t longest_end_ns = 0;
+    std::uint64_t cycles = 0;             // such marks
+    std::uint64_t marked_in_stop = 0;     // regions whose own mark was left to the last stop
 };
 PauseStats pause_stats() noexcept;
 

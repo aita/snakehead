@@ -698,6 +698,14 @@ private:
  * by h's thread, or between frames (S1: a heap is used by one thread at a time). */
 bool contains(Heap &h, const void *p) noexcept;
 
+/* The current heap's next safe point that steps comes within `bytes` allocated. */
+inline void step_within(std::uint64_t bytes) noexcept
+{
+    detail::State &s = detail::current->state;
+    if (s.step_at > s.allocated_bytes + bytes)
+        s.step_at = s.allocated_bytes + bytes;
+}
+
 /* An object's identity number (Snakehead's id()): the same for the object's whole
  * life, and never that of another object alive at the same time; an object that
  * dies may leave its number to one made later, as CPython's id() may. It is not

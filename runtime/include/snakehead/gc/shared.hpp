@@ -484,6 +484,54 @@ struct Region {
  * the cycle before is done, outside the stop). */
 [[nodiscard]] Status collect_stopped(Region *regions) noexcept;
 
+/* -- the same cycle, marked while the threads run (T5; docs/design/threads-gc.md) --
+ *
+ * Two short stops, and between them the marking, a piece at a time, by whichever
+ * thread is at a safe point:
+ *
+ *   shared_mark_begin()   stopped: the shared roots traced, the barriers on; from
+ *                         here on every region owes a mark begun after it.
+ *   shared_mark_some()    the shared trace, one thread at a time.
+ *   collect_step()        each region's own mark (region_owes_mark() until it is
+ *                         done), by its thread, or by another while that one is
+ *                         blocked with its heap made current.
+ *   shared_mark_end()     stopped: what is left, and the mark's end.
+ *
+ * Why it is enough. A shared object alive at the end was reached from a shared
+ * root, or from what a region holds. The first are traced in the first stop, and
+ * a value stored in one later is shaded as it is stored (W1). A region's mark,
+ * begun after the first stop, shades every shared object the region holds (W2);
+ * what the thread loads afterwards comes out of a shared object that is marked,
+ * and is shaded by that object's trace, or, when the reference is overwritten or
+ * removed first, by the change: a store of one word shades the value it
+ * overwrites (shade_overwritten()), and any other change of an object first
+ * shades all the object refers to, once a cycle (before_change()).
+ *
+ * The trace of a shared object holds its lock byte (below), as an operation on it
+ * does, so it sees no change half made. A byte that is held is not waited for: the
+ * object is tried again. A long array (Type::trace_range) is traced in
+ * pieces, the byte let go between them: a change in between shades the rest first. */
+void shared_mark_begin(Region *regions) noexcept;
+/* Up to `objects` objects traced, `marks` references marked. True when nothing is
+ * left to trace for now. */
+bool shared_mark_some(std::uint32_t objects, std::uint64_t marks) noexcept;
+/* Within the budget (marks): false when it did not reach, with the cycle still
+ * under way. `verify`: a full stop's mark is made as well, and every object it
+ * reaches must have been marked (Status::mark_missed). `in_stop`: how many
+ * regions still owed their mark, which was made here. */
+[[nodiscard]] Status shared_mark_end(Region *regions, std::uint64_t marks, bool verify, bool *ended,
+                                     std::uint32_t *in_stop) noexcept;
+bool region_owes_mark(const Heap &heap) noexcept;
+
+inline bool shared_mark_under_way() noexcept { return detail::shared_marking.load(std::memory_order_relaxed); }
+
+/* The barriers of changes to a shared object while shared_mark_under_way() (a flag that
+ * changes only while every thread is stopped). before_change(p): the object p
+ * points into, whose lock byte the caller holds, is about to change otherwise than
+ * by a store of one word. shade_overwritten(o): o was overwritten in a field. */
+void before_change(const void *p) noexcept;
+void shade_overwritten(const Object *o, void *data = nullptr) noexcept;  /* (a Tracer::VisitFn) */
+
 /* Whether a shared cycle is due: as much was promoted since the last one as was
  * live after it (at least the settings' floor_bytes). Read by any thread. */
 bool shared_cycle_due() noexcept;
@@ -512,6 +560,12 @@ void hand_over(Heap &heap) noexcept;
  * lock a promoted object with (the collector gives it a place and no meaning):
  * null for an object that is not promoted, which no other thread can reach, and
  * for memory outside every heap. p is any address inside the object. */
+/* The byte's values, and what lets its waiters go: set by the runtime that locks
+ * with it, called by the collector when it held one that another thread waits for. */
+inline constexpr std::uint8_t lock_free = 0, lock_held = 1, lock_waited = 2;
+using LockWakeFn = void (*)(std::atomic<std::uint8_t> &byte) noexcept;
+void set_lock_wake(LockWakeFn fn) noexcept;
+
 namespace detail {
 std::atomic<std::uint8_t> *lock_byte_slow(const void *p, std::uint16_t entry) noexcept;
 }  // namespace detail

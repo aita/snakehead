@@ -705,6 +705,19 @@ SNAKEHEAD_INLINE T load_word(const T& f) noexcept
     std::memcpy(bytes, &w, sizeof(T));
     return *std::launder(reinterpret_cast<const T*>(bytes));
 }
+#if !defined(SNAKEHEAD_THREADS_RACY)
+// The store of a reference while the shared heap is being marked: the value it overwrites, which
+// another thread may have loaded from here, is shaded (snakehead/gc/shared.hpp).
+template <class T, class W>
+SNAKEHEAD_NOINLINE void store_marking(T& f, W w) noexcept
+{
+    const W old = std::atomic_ref<W>(*reinterpret_cast<W*>(&f)).exchange(w, std::memory_order_acq_rel);
+    alignas(T) unsigned char bytes[sizeof(T)];
+    std::memcpy(bytes, &old, sizeof(T));
+    Tracer t(&snakehead::gc::shade_overwritten, nullptr);
+    trace(t, *std::launder(reinterpret_cast<const T*>(bytes)));
+}
+#endif
 template <class T>
 SNAKEHEAD_INLINE void store_word(T& f, const T& v) noexcept
 {
@@ -712,6 +725,14 @@ SNAKEHEAD_INLINE void store_word(T& f, const T& v) noexcept
     constexpr std::memory_order order = std::is_arithmetic_v<T> ? std::memory_order_relaxed : std::memory_order_release;
     W w;
     std::memcpy(&w, static_cast<const void*>(&v), sizeof(T));
+#if !defined(SNAKEHEAD_THREADS_RACY)
+    if constexpr (!std::is_arithmetic_v<T> && !std::is_enum_v<T>) {
+        if (snakehead::gc::shared_mark_under_way()) [[unlikely]] {
+            store_marking(f, w);
+            return;
+        }
+    }
+#endif
     std::atomic_ref<W>(*reinterpret_cast<W*>(&f)).store(w, order);
 }
 #else

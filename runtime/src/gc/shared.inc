@@ -39,6 +39,13 @@ struct Bits {
     std::atomic<std::uint64_t> smark[bitmap_words];
     std::atomic<std::uint64_t> local[bitmap_words];
     std::atomic<std::uint64_t> dead[bitmap_words];
+    /* concurrent marking (world.inc): what the object refers to was shaded for
+     * the cycle under way, by its trace or before its first change; written
+     * under the object's lock byte */
+    std::atomic<std::uint64_t> traced[bitmap_words];
+    /* a promoted object's header is after a vtable pointer (PageHeader::shifted
+     * is its owner's alone to read) */
+    std::atomic<std::uint64_t> offset[bitmap_words];
     /* T7's locks, a byte for each cell (shared.hpp, lock_byte()) */
     std::atomic<std::uint8_t> locks[page_size / alignment];
 };
@@ -166,6 +173,8 @@ struct Shared {
     /* the cycle (the boundary's thread) */
     std::atomic<SharedPhase> phase{SharedPhase::idle};
     std::vector<Object *> grey;
+    Object *partial = nullptr;      /* the object concurrent marking is partway through (Type::trace_range) */
+    std::size_t partial_next = 0;
     std::uint64_t sweep_number = 0;
     std::size_t sweep_next = 0;     /* over pages, then block_pages, then runs */
     std::uint64_t sweep_objects = 0;
@@ -250,6 +259,11 @@ void forget_bits(PageHeader *pg) noexcept
             }
     }
     free_bits(pg);
+}
+
+const char *cell_start(const Cell &c) noexcept
+{
+    return reinterpret_cast<const char *>(c.page) + page_header + c.index * std::size_t{c.page->cell};
 }
 
 bool test_bit(const std::atomic<std::uint64_t> *words, const Cell &c) noexcept
@@ -353,6 +367,10 @@ void promote(const Object *o, std::uint16_t e, std::atomic<std::uint64_t> Counte
     bool grey = false;
     if (detail::shared_marking.load(std::memory_order_acquire) && !SNAKEHEAD_GC_MUT(8))
         grey = (b->smark[c.word()].fetch_or(c.bit(), std::memory_order_acq_rel) & c.bit()) == 0;
+    if (reinterpret_cast<const char *>(o) != cell_start(c))
+        b->offset[c.word()].fetch_or(c.bit(), std::memory_order_acq_rel);
+    else
+        b->offset[c.word()].fetch_and(~c.bit(), std::memory_order_acq_rel);
     const bool won = (b->shared[c.word()].fetch_or(c.bit(), std::memory_order_seq_cst) & c.bit()) == 0;
     Owner &w = owner(id);
     if (won && !SNAKEHEAD_GC_MUT(6)) {
@@ -692,7 +710,7 @@ bool is_unscanned(const Object *o) noexcept
 namespace {
 
 struct SharedTrace {
-    Shared *shared;
+    std::vector<Object *> *grey;  /* where what it shades goes */
     bool parent_unscanned;
 };
 
@@ -706,7 +724,7 @@ void shared_visit(SharedTrace &ctx, Object **slot, const Object *c) noexcept
 {
     const std::uint16_t e = detail::entry_of(c);
     if (e == shared_id) {
-        shade(c, &ctx.shared->grey);
+        shade(c, ctx.grey);
         return;
     }
     if (!heap_entry(e))
@@ -715,7 +733,7 @@ void shared_visit(SharedTrace &ctx, Object **slot, const Object *c) noexcept
     const Cell cc = cell_of(c);
     Bits *b = bits_of(cc.page);
     if (b != nullptr && test_bit(b->shared, cc)) {
-        shade(c, &ctx.shared->grey);
+        shade(c, ctx.grey);
         return;
     }
     Owner &w = owner(id);
@@ -810,7 +828,7 @@ bool mark_elsewhere(Heap &h, const Object *o, std::uint16_t entry) noexcept
 {
     const std::uint16_t id = entry & id_mask;
     if (id == shared_id) {
-        if (detail::shared_marking.load(std::memory_order_acquire))  /* W2 */
+        if (detail::shared_marking.load(std::memory_order_acquire) && !SNAKEHEAD_GC_MUT(9))  /* W2 */
             shade(o, nullptr);
         return false;
     }
@@ -821,7 +839,7 @@ bool mark_elsewhere(Heap &h, const Object *o, std::uint16_t entry) noexcept
     const bool is_promoted = b != nullptr && test_bit(b->shared, c);
     if (id != h.state.id) {
         if (is_promoted) {
-            if (detail::shared_marking.load(std::memory_order_acquire))
+            if (detail::shared_marking.load(std::memory_order_acquire) && !SNAKEHEAD_GC_MUT(9))
                 shade(o, nullptr);
         } else {
             Records &r = records(h);
@@ -1032,6 +1050,9 @@ Access promote_from(const Object *value, bool bound) noexcept
 
 Access promote_graph(const Object *value) noexcept
 {
+    /* (W1's half for the stored value: one shared already; promotion shades the rest) */
+    if (detail::shared_marking.load(std::memory_order_acquire) && !SNAKEHEAD_GC_MUT(50)) [[unlikely]]
+        shade_if_shared(value);
     const Access a = promote_from(value, false);
     /* a shared cycle is due: asked for at the storing thread's next safe point */
     if (shared_cycle_due()) [[unlikely]]
@@ -1519,6 +1540,7 @@ void finish_shared_mark(Shared &s) noexcept
                 const std::uint64_t sh = b->shared[i].load(std::memory_order_acquire) &
                                          ~b->dead[i].load(std::memory_order_acquire);
                 const std::uint64_t m = b->smark[i].exchange(0, std::memory_order_acq_rel);
+                b->traced[i].store(0, std::memory_order_relaxed);
                 const std::uint64_t d = sh & ~m;
                 if (d != 0) {
                     b->dead[i].fetch_or(d, std::memory_order_acq_rel);
@@ -1581,6 +1603,7 @@ bool sweep_shared_page(Shared &s, PageHeader *pg, bool taking) noexcept
     for (std::size_t i = 0; i < bitmap_words; ++i) {
         const std::uint64_t a = pg->alloc[i];
         const std::uint64_t m = b->smark[i].exchange(0, std::memory_order_acq_rel);
+        b->traced[i].store(0, std::memory_order_relaxed);
         /* (a page a heap is allocating from keeps its cells: they wait for a
          * cycle that finds the page given back) */
         std::uint64_t d = fresh || pg->held ? 0 : a & ~m;
@@ -1668,6 +1691,23 @@ bool sweep_shared_some(Shared &s, std::uint64_t budget, std::uint64_t *swept) no
 
 }  // namespace
 
+namespace {
+
+void trace_shared_roots(Shared &s) noexcept
+{
+    std::vector<std::pair<RootTracerFn, void *>> tracers;
+    {
+        std::lock_guard<std::mutex> g(s.lock);
+        tracers = s.root_tracers;
+    }
+    SharedTrace ctx{&s.grey, false};
+    Tracer t(*detail::current, Tracer::Mode::shared, &ctx);
+    for (auto &[fn, data] : tracers)
+        fn(t, data);
+}
+
+}  // namespace
+
 void shared_boundary_begin(bool force) noexcept
 {
     Shared &s = shared();
@@ -1688,15 +1728,7 @@ void shared_boundary_begin(bool force) noexcept
     });
     detail::shared_marking.store(true, std::memory_order_seq_cst);
     s.phase.store(SharedPhase::marking, std::memory_order_release);
-    std::vector<std::pair<RootTracerFn, void *>> tracers;
-    {
-        std::lock_guard<std::mutex> g(s.lock);
-        tracers = s.root_tracers;
-    }
-    SharedTrace ctx{&s, false};
-    Tracer t(*detail::current, Tracer::Mode::shared, &ctx);
-    for (auto &[fn, data] : tracers)
-        fn(t, data);
+    trace_shared_roots(s);
 }
 
 void shared_collect_until(std::int64_t deadline_ns, SharedBoxReport *report, ClockFn clock, void *clock_data) noexcept
@@ -1707,7 +1739,7 @@ void shared_collect_until(std::int64_t deadline_ns, SharedBoxReport *report, Clo
         clock = &steady_now;
     const std::int64_t start = clock(clock_data);
     std::int64_t now = start;
-    SharedTrace ctx{&s, false};
+    SharedTrace ctx{&s.grey, false};
     Tracer t(*detail::current, Tracer::Mode::shared, &ctx);
     while (now < deadline_ns) {
         const SharedPhase phase = s.phase.load(std::memory_order_acquire);
