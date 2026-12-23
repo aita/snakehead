@@ -38,6 +38,10 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   or of a value of another type); `vars()` is a new dict, not the live `__dict__`, iterated at
   once; `Annotated` extras and metadata are constants. Each is a fault or a rejection, in
   `tests/expect/reflect` and `tests/rejects/reflect_*`.
+- `cls(...)` and `-> Self` are checked where mypy trusts the program (SPEC.md 8.1 item 31): an argument
+  a subclass's `__init__` has another type for is a TypeError before the object is made, and the
+  result of a base's `-> Self` method that is no object of the receiver's class is one at the call.
+  CPython goes on in both, and fails where the value is used, if it does.
 - A loop's exit does not narrow: after `while isinstance(v, int): ...`, mypy takes `v` as a str
   and Snakehead still as the union (`tests/rejects/narrowing_after_while.py`). Test it again after
   the loop. (The negation of the whole condition, with `break` leaving the loop where it holds,

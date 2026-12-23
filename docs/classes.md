@@ -307,8 +307,12 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
     (`Decl.add_makers`): a hidden class method `$new_...` that returns `C(...)`, its parameters
     of the types C's own `__init__` takes, which every subclass overrides with a call of itself (in its
     own module: the class above need not know it). So a subclass's own `__init__` and defaults
-    apply, one that does not take the arguments raises CPython's TypeError, and one whose
-    parameter has another type is rejected. A value struct and a `@final` class have none of
+    apply, and one that does not take the arguments raises CPython's TypeError. Where a
+    parameter has another type than the argument, the maker passes a value the parameter takes (a member
+    of a union, a subclass's object: tested) and raises TypeError for any other before the object is made
+    ("B.__init__() argument 1 must be str, not int"), where CPython runs the `__init__` (SPEC.md 8.1
+    item 31; `tests/cases/class_make_types.py`, `tests/expect/classes`). `B.make()`, whose every call of
+    `cls(...)` would raise so, is a compile error. A value struct and a `@final` class have none of
     their own (a `@final` one overrides its bases'): there `cls(...)` is `C(...)`. No traceback shows a maker, as none shows a trampoline.
   - `@x.setter` declares the setter under a hidden name (`Hir.property_setter`): `o.x = v` is a
     call of it, the value evaluated before the object as CPython does, `o.x op= v` reads the property, then

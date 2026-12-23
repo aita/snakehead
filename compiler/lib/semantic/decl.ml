@@ -879,6 +879,36 @@ let cls_calls (f : A.funcdef) =
   body f.body;
   !found
 
+(* The shapes of the calls of cls that every call of the class method evaluates (or raises before):
+   none of a generator's or a coroutine's, whose call runs nothing. *)
+let sure_cls_calls (f : A.funcdef) =
+  let found = ref [] in
+  let rec expr (e : A.expr) =
+    match e.desc with
+    | A.Lambda _ | A.ListComp _ | A.SetComp _ | A.DictComp _ | A.GeneratorExp _ -> ()
+    | A.IfExp (c, _, _) -> expr c
+    | A.BoolOp (_, x :: _) -> expr x
+    | A.Compare (a, _, b :: _) -> expr a; expr b
+    | A.Call ({ desc = A.Name "cls"; _ }, args, kws) ->
+      if List.for_all (fun (a : A.expr) -> match a.desc with A.Starred _ -> false | _ -> true) args
+         && List.for_all (fun (k : A.keyword) -> k.arg <> None) kws then
+        found := (List.length args, List.map (fun (k : A.keyword) -> Option.get k.arg) kws) :: !found;
+      List.iter expr (W.children e)
+    | _ -> List.iter expr (W.children e) in
+  let rec leaves (s : A.stmt) = match s.s with
+    | A.Return _ | A.Raise _ -> true
+    | A.FunctionDef _ -> false
+    | _ -> List.exists (List.exists leaves) (W.blocks s) in
+  let rec body = function
+    | [] -> ()
+    | (s : A.stmt) :: rest -> (
+      match s.s with
+      | A.Return _ | A.Raise _ -> List.iter expr (W.stmt_exprs s)
+      | A.Expr _ | A.Assign _ | A.AnnAssign _ | A.AugAssign _ -> List.iter expr (W.stmt_exprs s); body rest
+      | _ -> if not (leaves s) then body rest) in
+  if not (f.is_async || W.contains_yield f.body) then body f.body;
+  !found
+
 (* Those of each class method, by Hir.meth_key (a generator's body moves to its function).
    Lifetime: the process; a program's classes set theirs as they are declared. *)
 let class_method_calls : (string, (int * string list) list) Hashtbl.t = Hashtbl.create 8
@@ -1470,6 +1500,10 @@ let overrides classes =
               | _ -> ()) cls.methods
       | _ -> ()) classes
 
+(* What a maker that always raises says, by its Hir.meth_key: its class's __init__ takes an
+   argument of the shape in another type. Lifetime: the process. *)
+let misfits : (string, string) Hashtbl.t = Hashtbl.create 8
+
 (* Each maker's call shape, by its name (add_makers). Lifetime: the process (the name says the
    shape). *)
 let makers : (string, int * string list) Hashtbl.t = Hashtbl.create 8
@@ -1696,33 +1730,105 @@ let bind_ctor (cls : cls) npos kws =
         | `Own m -> m.mcls.cname ^ ".__init__()" ^ msg
         | `Gen d -> d.cname ^ ".__init__()" ^ msg)
 
-let add_makers classes =
+(* The types a value of type [t] may be of, a union's members *)
+let members_of = function TUnion ts -> ts | TOptional t -> [ t; TNone ] | t -> [ t ]
+
+let add_makers menv classes =
+  (* a name for isinstance() of type [t] in the module, or none *)
+  let test_name (t : ty) =
+    let bound n g same =
+      if Option.fold ~none:false ~some:same (Hashtbl.find_opt menv.globals n) then Some n
+      else (let h = Names.hidden ("type_" ^ n) in Hashtbl.replace menv.globals h g; Some h) in
+    match t with
+    | TInt -> Some "int" | TFloat -> Some "float" | TBool -> Some "bool" | TStr -> Some "str"
+    | TList _ -> Some "list" | TDict _ -> Some "dict" | TSet _ -> Some "set" | TTuple _ -> Some "tuple"
+    | TClass c when c.tparams = [] && c.origin = None && c.ckind = CKPlain -> bound c.cname (GClass c) (function GClass d -> d == c | _ -> false)
+    | TEnum en -> bound en.ename (GEnum en) (function GEnum d -> d == en | _ -> false)
+    | _ -> None in
   let implicit (ps : param list) = List.exists (fun p -> Implicit.is_placeholder p.pty) ps in
   let maker (cls : cls) loc name npos kws (ptys : ty list) ret =
     let e d = A.mk d loc in
     let params = List.mapi (fun i ty ->
         let n = Hidden.maker_arg i in { pname = n; pty = ty; pdefault = None; pvar = new_var n ty; pkind = PosOnly }) ptys in
     let arg i = e (A.Name (Hidden.maker_arg i)) in
-    let raises msg = A.Raise (Some (e (A.Call (e (A.Name "TypeError"), [ e (A.Constant (A.Str msg)) ], []))), None) in
+    let raise_expr x = A.Raise (Some (e (A.Call (e (A.Name "TypeError"), [ x ], []))), None) in
+    let raises msg = raise_expr (e (A.Constant (A.Str msg))) in
+    let stmt s = { A.s; sloc = loc } in
     let body =
       match Stdmods.missing_abstract cls with
-      | Some msg when Stdmods.checks_abstract cls -> raises msg
+      | Some msg when Stdmods.checks_abstract cls -> [ stmt (raises msg) ]
       | Some msg -> error cls.cloc "%s, which cls(...) in a class method makes: not supported where the class does not derive from abc.ABC (CPython makes it)" msg
       | None -> (
         match bind_ctor cls npos kws with
-        | Error msg -> raises msg
+        | Error msg -> [ stmt (raises msg) ]
         | Ok ps ->
-          List.iter2 (fun (p : param) t ->
-              if not (Implicit.is_placeholder p.pty) && not (assignable ~target:p.pty t || (p.pty = TFloat && t = TInt)) then
+          (* [nones]: the arguments that are None there *)
+          let made nones =
+            let arg i = if List.mem i nones then e (A.Constant A.None_) else arg i in
+            let kw = List.mapi (fun i k -> { A.arg = Some k; value = arg (npos + i); kloc = loc }) kws in
+            [ stmt (A.Return (Some (e (A.Call (e (A.Name cls.cname), List.init npos arg, kw))))) ] in
+          (* each argument of a type the __init__'s parameter takes, tested where only the value
+             tells; another raises TypeError before the object is made *)
+          let owner = match init_source cls with `Own m -> m.mcls.cname | `Gen d -> d.cname | `None -> cls.cname in
+          let rec fit nones i = function
+            | [] -> made nones
+            | ((p : param), t) :: rest when Implicit.is_placeholder p.pty || assignable ~target:p.pty t || (p.pty = TFloat && t = TInt) -> fit nones (i + 1) rest
+            | (p, t) :: rest ->
+              let unsupported () =
                 error cls.cloc "the __init__ of %s takes %s: %s, where cls(...) in a class method of a class above passes %s: not supported yet"
-                  cls.cname p.pname (ty_name p.pty) (ty_name t)) ps ptys;
-          let pos = List.init npos arg in
-          let kw = List.mapi (fun i k -> { A.arg = Some k; value = arg (npos + i); kloc = loc }) kws in
-          A.Return (Some (e (A.Call (e (A.Name cls.cname), pos, kw))))) in
+                  cls.cname p.pname (ty_name p.pty) (ty_name t) in
+              let must = Printf.sprintf "%s.__init__() argument %s must be %s, not " owner
+                  (if i < npos then string_of_int (i + 1) else "'" ^ List.nth kws (i - npos) ^ "'") (ty_name p.pty) in
+              let is_a (m : ty) =
+                if m = TNone then e (A.Compare (arg i, [ A.Is ], [ e (A.Constant A.None_) ]))
+                else match test_name m with
+                  | Some n -> e (A.Call (e (A.Name "isinstance"), [ arg i; e (A.Name n) ], []))
+                  | None -> unsupported () in
+              let wrong (m : ty) = match m with
+                | TAny ->
+                  List.map (fun m -> stmt (A.If (is_a m, [ stmt (raises (must ^ ty_name m)) ], [])))
+                    (List.filter (fun m -> not (List.mem m (members_of p.pty))) [ TNone; TBool; TInt; TFloat; TStr ])
+                  @ [ stmt (raises (must ^ "a value of another type")) ]
+                | TClass _ ->
+                  let name = e (A.Attribute (e (A.Call (e (A.Name "type"), [ arg i ], [])), "__name__")) in
+                  [ stmt (raise_expr (e (A.BinOp (e (A.Constant (A.Str must)), A.Add, name)))) ]
+                | m -> [ stmt (raises (must ^ ty_name m)) ] in
+              let members = members_of t and wanted = members_of p.pty in
+              let takes m = List.exists (fun w -> equal_ty w m || assignable ~target:w m) (p.pty :: wanted) || (m = TInt && List.mem TFloat wanted) in
+              (* the types [m] may turn out to be that the parameter takes *)
+              let below (m : ty) = match m with
+                | TClass c -> List.filter (function TClass d -> not (is_protocol d) && derives d c | _ -> false) wanted
+                | TAny ->
+                  List.iter (function TInt | TFloat | TBool | TStr | TNone | TClass { origin = None; _ } -> () | _ -> unsupported ()) wanted;
+                  wanted @ (if List.mem TFloat wanted && not (List.mem TInt wanted) then [ TInt ] else [])
+                | _ -> [] in
+              let taken = List.filter takes members in
+              let tested = List.concat_map (fun m -> if takes m then [] else below m) members in
+              let refused = List.filter (fun m -> not (takes m) && below m = []) members in
+              if taken = [] && tested = [] then begin
+                Hashtbl.replace misfits (Printf.sprintf "m:%s:%s.%s" cls.cmod cls.cname name) (must ^ ty_name t);
+                let rec each = function
+                  | [] -> []
+                  | [ m ] -> wrong m
+                  | m :: ms -> stmt (A.If (is_a m, wrong m, [])) :: each ms in
+                each refused
+              end
+              else
+                List.map (fun m -> stmt (A.If (is_a m, wrong m, []))) refused
+                @ (match taken, tested with
+                    | _, [] -> fit nones (i + 1) rest
+                    | [], [ d ] ->
+                      let other = List.find (fun m -> below m <> []) members in
+                      stmt (A.If (e (A.UnaryOp (A.Not, is_a d)), wrong other, [])) :: fit nones (i + 1) rest
+                    | _ ->
+                      let other = List.find (fun m -> below m <> []) members in
+                      List.map (fun m -> stmt (A.If (is_a m, fit (if m = TNone then i :: nones else nones) (i + 1) rest, []))) (taken @ tested)
+                      @ wrong other) in
+          fit [] 0 (List.combine ps ptys)) in
     let arg n = { A.name = n; annotation = None; aloc = loc } in
     let fargs = { A.posonlyargs = []; args = arg "cls" :: List.map (fun p -> arg p.pname) params; vararg = None; kwonlyargs = [];
                   kw_defaults = []; kwarg = None; defaults = [] } in
-    let mast = { A.fname = name; fargs; body = [ { A.s = body; sloc = loc } ]; decorators = [ e (A.Name "classmethod") ]; returns = None;
+    let mast = { A.fname = name; fargs; body; decorators = [ e (A.Name "classmethod") ]; returns = None;
                  type_params = []; is_async = false } in
     { mname = name; mcls = cls; msig = { params; ret }; mbody = []; mloc = loc; mdoc = None; mast; mraises = []; mfails = false;
       mvirtual = false; moverrides = []; mnoalloc = None; mnoraise = None; munsafe = None; mhost = None; mmono = [] } in

@@ -4221,6 +4221,16 @@ and call_attribute fs loc (f : A.expr) (base : A.expr) attr args kws =
   | Some ({ ty = TClass c; _ } as recv) when find_method c attr <> None ->
     if not (is_class_level (Option.get (find_method c attr))) then
       error loc "%s.%s is a method of an object: calling it on the class is not supported (call it on an object)" c.cname attr;
+    (* C.m() of a class method that always calls cls(...), of arguments C's __init__ never takes *)
+    (match recv.e with
+     | Call (Builtin { bk = ClassObject _; _ }, _, _) ->
+       let m = Option.get (find_method c attr) in
+       if is_class_method m then
+         List.iter (fun (npos, kws) ->
+             Option.iter (fun k ->
+                 Option.iter (fun msg -> error loc "%s.%s() always raises TypeError: %s" c.cname attr msg) (Hashtbl.find_opt Decl.misfits (meth_key k)))
+               (find_method c (Decl.maker_name m.mcls npos kws))) (Decl.sure_cls_calls m.mast)
+     | _ -> ());
     method_call fs loc f recv attr args kws
   | Some { ty = TClass c; _ } when const_owner c attr <> None -> constant_call fs loc (check_attribute fs f.loc base attr) c attr args kws
   | _ ->
@@ -10007,7 +10017,7 @@ let module_phases ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) 
     overrides !classes;
     add_default_trampolines !classes;
     value_structs !classes;
-    add_makers !classes;
+    add_makers menv !classes;
     two_phase_classes !classes;
     resolve_tags menv !classes in
   (* the module's variables, and the initialisation's statements: a module alone declares them

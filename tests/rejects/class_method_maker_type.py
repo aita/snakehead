@@ -1,5 +1,5 @@
-# error: 14:1: the __init__ of D takes n: str, where cls(...) in a class method of a class above passes int: not supported yet
-"""cls(1) in a class method of C makes a D when it is called on D, whose __init__ takes a str."""
+# error: 20:7: D.one() always raises TypeError: D.__init__() argument 1 must be str, not int
+"""D.one() always raises: cls(1) makes a D, whose __init__ takes a str."""
 
 
 class C:
@@ -17,3 +17,4 @@ class D(C):
 
 
 print(C.one().n)
+print(D.one().n)
