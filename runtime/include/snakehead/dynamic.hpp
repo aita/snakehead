@@ -179,6 +179,122 @@ list<T> to_list_by(const Any& a, const char* type, F convert);
 // repr(a) of a dict of any key, a set, a dict view or a range into out (errors.cpp's report of an
 // exception's args); false for any other value
 bool repr_dynamic(std::string& out, const Any& a);
+// s.format(...) of dynamic code: the fields {name.attr[key]!r:spec} replaced. The engine gives the
+// values (V) and what is done with them: of.positional(i) and of.named(name) an argument,
+// of.attr(v, name) and of.item(v, key, is_index), and of.text(v, conversion, spec) its text.
+template <class V, class Of>
+struct FieldFormatter {
+    Of& of;
+    std::int64_t next = 0;   // the next {}'s argument; -1 once a field gave its number
+
+    [[noreturn]] static void bad(const char* message)
+    {
+        raise_text<ValueError>(message, std::char_traits<char>::length(message));
+        raise_onward();
+    }
+    V value(std::string_view field)
+    {
+        auto digits = [](std::string_view s) { return !s.empty() && s.find_first_not_of("0123456789") == std::string_view::npos; };
+        std::size_t end = field.find_first_of(".[");
+        if (end == std::string_view::npos)
+            end = field.size();
+        const std::string_view first = field.substr(0, end);
+        auto argument = [&]() -> V {
+            if (first.empty()) {
+                if (next < 0)
+                    bad("cannot switch from manual field specification to automatic field numbering");
+                return of.positional(next++);
+            }
+            if (digits(first)) {
+                if (next > 0)
+                    bad("cannot switch from automatic field numbering to manual field specification");
+                next = -1;
+                return of.positional(std::stoll(std::string(first)));
+            }
+            return of.named(first);
+        };
+        V v = argument();
+        while (end < field.size()) {
+            const bool attribute = field[end] == '.';
+            const std::size_t start = end + 1;
+            end = attribute ? field.find_first_of(".[", start) : field.find(']', start);
+            if (end == std::string_view::npos) {
+                if (!attribute)
+                    bad("Missing ']' in format string");
+                end = field.size();
+            }
+            const std::string_view name = field.substr(start, end - start);
+            if (name.empty())
+                bad("Empty attribute in format string");
+            if (attribute)
+                v = of.attr(v, name);
+            else {
+                v = of.item(v, name, digits(name));
+                end++;
+                if (end < field.size() && field[end] != '.' && field[end] != '[')
+                    bad("Only '.' or '[' may follow ']' in format field specifier");
+            }
+        }
+        return v;
+    }
+    std::string run(std::string_view fmt, int depth = 2)
+    {
+        if (depth == 0)
+            bad("Max string recursion exceeded");
+        std::string out;
+        for (std::size_t i = 0; i < fmt.size(); i++) {
+            const char c = fmt[i];
+            if (c != '{' && c != '}') {
+                out += c;
+                continue;
+            }
+            if (i + 1 < fmt.size() && fmt[i + 1] == c) {
+                out += fmt[i++];
+                continue;
+            }
+            if (c == '}')
+                bad("Single '}' encountered in format string");
+            if (i + 1 >= fmt.size())
+                bad("Single '{' encountered in format string");
+            // the field ends at the brace that closes it, those of a spec's own fields inside
+            std::size_t end = i + 1, mark = std::string_view::npos;
+            for (int open = 1; end < fmt.size(); end++) {
+                if (fmt[end] == '[' && mark == std::string_view::npos) {   // a key may hold any character
+                    while (end < fmt.size() && fmt[end] != ']')
+                        end++;
+                    continue;
+                }
+                open += fmt[end] == '{' ? 1 : fmt[end] == '}' ? -1 : 0;
+                if (open == 0)
+                    break;
+                if (mark == std::string_view::npos && (fmt[end] == ':' || fmt[end] == '!'))
+                    mark = end;
+            }
+            if (end >= fmt.size())
+                bad("expected '}' before end of string");
+            const V v = value(fmt.substr(i + 1, std::min(mark, end) - i - 1));
+            char conversion = 0;
+            std::string spec;
+            if (mark < end) {
+                if (fmt[mark] == '!') {
+                    if (mark + 1 >= end)
+                        bad("unmatched '{' in format spec");
+                    if (std::string_view("rsa").find(fmt[mark + 1]) == std::string_view::npos)
+                        bad(("Unknown conversion specifier " + std::string(1, fmt[mark + 1])).c_str());
+                    conversion = fmt[mark + 1];
+                    mark += 2;
+                    if (mark < end && fmt[mark] != ':')
+                        bad("expected ':' after conversion specifier");
+                }
+                if (mark < end)
+                    spec = run(fmt.substr(mark + 1, end - mark - 1), depth - 1);
+            }
+            out += of.text(v, conversion, spec);
+            i = end;
+        }
+        return out;
+    }
+};
 // a, b = v: the tuple eval(Op::Unpack) gives, as the pair or the items the C++ holds
 std::pair<Any, Any> as_pair(const Any& a);
 Any item(const Any& a, std::int64_t i);

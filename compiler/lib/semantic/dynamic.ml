@@ -404,6 +404,14 @@ let class_attrs (body : A.stmt list) =
         if attrs = [] then [ s ]
         else
           let cbody = if rest = [] then [ { A.s = A.Pass; sloc = s.sloc } ] else rest in
+          (* a value may read the attributes before it (b = a) *)
+          let seen = ref [] in
+          let attrs = List.map (fun (n, v, sloc) ->
+              let v = Ctxmgr.map_expr (fun (e : A.expr) -> match e.desc with
+                  | A.Name x when List.mem x !seen -> { e with desc = A.Name (class_attr_global c.cname x) }
+                  | _ -> e) v in
+              seen := n :: !seen;
+              (n, v, sloc)) attrs in
           { s with s = A.ClassDef { c with cbody } }
           :: List.map (fun (n, v, sloc) -> { A.s = A.Assign ([ A.mk (A.Name (class_attr_global c.cname n)) sloc ], v); sloc }) attrs
       | _ -> [ s ]) body

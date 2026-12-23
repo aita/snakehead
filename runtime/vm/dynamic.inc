@@ -2425,6 +2425,46 @@ snakehead::Any flat_dict(Word w)
     return snakehead::Any::of_object(&ListObject<snakehead::Any>::descriptor, flat.object());
 }
 
+Word dyn_exec(DOp op, std::string_view name, Word* x, std::uint32_t n);
+Word dyn_getitem(Word v, Word key);
+
+// What FieldFormatter asks of this engine
+struct FormatArgs {
+    const Word* args;   // the positional ones, then those by keyword
+    std::uint32_t npos;
+    const std::vector<std::string_view>& kws;
+    const Word* mapping;   // format_map's, or null
+    Word positional(std::int64_t i)
+    {
+        if (mapping != nullptr)
+            throw_text<ValueError>("Format string contains positional fields");
+        if (i >= static_cast<std::int64_t>(npos))
+            throw_text<IndexError>("Replacement index " + std::to_string(i) + " out of range for positional args tuple");
+        return args[i];
+    }
+    Word named(std::string_view name)
+    {
+        if (mapping != nullptr)
+            return dyn_getitem(*mapping, of_str(str(name)));
+        for (std::size_t i = 0; i < kws.size(); i++)
+            if (kws[i] == name)
+                return args[npos + i];
+        throw_key(of_str(str(name)));
+    }
+    Word attr(Word v, std::string_view name) { return dyn_getattr(v, name); }
+    Word item(Word v, std::string_view key, bool index)
+    {
+        return dyn_getitem(v, index ? box_int(std::stoll(std::string(key))) : of_str(str(key)));
+    }
+    std::string text(Word v, char conversion, const std::string& spec)
+    {
+        if (conversion == 'a')
+            throw_text<TypeError>("the conversion !a is not supported by Snakehead's dynamic code yet");
+        Word x = conversion == 0 ? v : of_str(str(any_text(v, conversion == 's')));
+        return std::string(as_str(dyn_exec(DOp::Format, spec, &x, 1)).view());
+    }
+};
+
 // args[0].name(args[1]...) of a str: the shared runtime's (dynamic_str.cpp)
 Word str_call(Word self, Word* args, std::uint32_t n, std::string_view name, const std::vector<std::string_view>& kws)
 {
@@ -2442,6 +2482,10 @@ Word str_call(Word self, Word* args, std::uint32_t n, std::string_view name, con
             to = to_any(dyn_getitem(table, k));
             return true;
         })));
+    }
+    if (name == "format" || (name == "format_map" && n == 2 && kws.empty())) {
+        FormatArgs of{args + 1, n - 1 - static_cast<std::uint32_t>(kws.size()), kws, name == "format" ? nullptr : &args[1]};
+        return of_str(str(snakehead::dyn::FieldFormatter<Word, FormatArgs>{of}.run(s.view())));
     }
     list<snakehead::Any> given;
     for (std::uint32_t i = 1; i < n; i++)

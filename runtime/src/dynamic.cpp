@@ -2368,8 +2368,49 @@ list<Any> strs_any(const list<str>& l)
 }
 
 // s.name(args...) of a str
+// What FieldFormatter asks of this engine
+struct FormatArgs {
+    const Spec& spec;
+    const Any* args;
+    Any mapping;   // format_map's
+    Any positional(std::int64_t i)
+    {
+        if (!mapping.is_none())
+            fault(FaultKind::ValueError, "Format string contains positional fields");
+        if (i >= static_cast<std::int64_t>(spec.npos))
+            fault_built(FaultKind::IndexError, [&] { return "Replacement index " + std::to_string(i) + " out of range for positional args tuple"; });
+        return args[i];
+    }
+    Any named(std::string_view name)
+    {
+        if (!mapping.is_none())
+            return eval(Op::GetItem, "", {mapping, of_str(str(name))});
+        for (std::size_t i = 0; i < spec.nkw; i++)
+            if (spec.kw[i] == name)
+                return args[spec.npos + i];
+        key_error(of_str(str(name)));
+    }
+    Any attr(const Any& v, std::string_view name) { return eval(Op::GetAttr, name, {v}); }
+    Any item(const Any& v, std::string_view key, bool index)
+    {
+        return eval(Op::GetItem, "", {v, index ? Any::of_int(Int(static_cast<std::int64_t>(std::stoll(std::string(key))))) : of_str(str(key))});
+    }
+    std::string text(const Any& v, char conversion, const std::string& s)
+    {
+        if (conversion == 'a')
+            not_yet("the conversion !a");
+        const Any x = conversion == 0 ? v : eval(conversion == 'r' ? Op::Repr : Op::Str, "", {v});
+        return std::string(str_of(eval(Op::Format, s, {x})).view());
+    }
+};
+
 bool str_call(const str& s, const Spec& spec, const Any* args, Any& out)
 {
+    if (spec.name == "format" || (spec.name == "format_map" && spec.npos == 1 && spec.nkw == 0)) {
+        FormatArgs of{spec, args, spec.name == "format" ? Any() : args[0]};
+        out = of_str(str(FieldFormatter<Any, FormatArgs>{of}.run(s.view())));
+        return true;
+    }
     if (spec.name == "translate" && spec.npos == 1 && spec.nkw == 0) {
         const Any table = args[0];
         out = of_str(str(translate(s, [&](const Any& code, Any& to) {

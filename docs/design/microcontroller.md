@@ -1156,6 +1156,9 @@ dict views (`dict_keys(['a'])`, live `len` and `in`); and `UnboundLocalError`.
 - **`"%(name)s" % d`**, `self.x = x = {}` (one new container for several targets), `a, _, _, b = v`,
   `range()` of a step known when it runs, typed strs, lists and tuples sliced by Anys, objects
   with `__iter__` unpacked, generator functions as values, and defaults of `int | None`.
+- **`s.format(...)` and `s.format_map(d)`** of a format known when it runs, class attributes read
+  through the class (`C.x`, a module's `m.C.x`), and a class attribute's value that reads the ones
+  before it (`b = a`).
 - **`NotImplemented`**: a method that gives it leaves the operator to the other operand's
   (reflected) method. A method whose result is typed bool (`__eq__`, `__lt__`) gives false and
   tells the operators' dispatch by a flag (`snakehead::dyn::declined`).

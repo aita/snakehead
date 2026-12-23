@@ -71,6 +71,19 @@ SUITES: dict[str, Suite] = {
         "FnmatchTestCase.test_warnings": "needs warnings", "TranslateTestCase.test_translate": RE,
         "TranslateTestCase.test_star_indices_locations": "imports a private name",
     }),
+    "calendar": Suite(["test_calendar.py"], changes=[
+        (r"\.format\(\*\*format_\)\.encode\(res\)", ".format(**format_)"),
+        (r"\bdatetime\.MAXYEAR\b", "9999"), (r"\bsys\.getdefaultencoding\(\)", "'utf-8'"),
+        (r"(?ms)^class CommandLineTestCase.*?(?=^class MiscTestCase)", "")], not_run={
+        "OutputTestCase.test_yeardatescalendar": "needs datetime", "OutputTestCase.test_illegal_month_error_bases": "a class of two bases",
+        **{f"OutputTestCase.test_{t}": "captures what print() writes" for t in ("prweek", "prmonth", "pryear", "format")},
+        "CalendarTestCase.test_deprecation_warning": "the module's __getattr__",
+        "CalendarTestCase.test_days": "a module as a value", "CalendarTestCase.test_months": "a module as a value",
+        **{f"CalendarTestCase.test_{t}": "needs locale" for t in (
+            "locale_text_calendar", "locale_html_calendar", "locale_calendars_reset_locale_properly", "locale_calendar_formatweekday",
+            "locale_calendar_formatmonthname", "locale_html_calendar_custom_css_class_month_name", "locale_html_calendar_custom_css_class_weekday")},
+        "TimegmTestCase.test_timegm": "needs time.gmtime()", "MiscTestCase.test__all__": "a module as a value",
+    }),
     "copy": Suite(["test_copy.py"], changes=[
         (r"(?m)^from operator import .*$", "eq, ne = lambda a, b: a == b, lambda a, b: a != b\nlt, le = lambda a, b: a < b, lambda a, b: a <= b\n"
                                            "gt, ge = lambda a, b: a > b, lambda a, b: a >= b\nattrgetter = lambda name: lambda x: getattr(x, name)")], not_run={

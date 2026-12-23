@@ -1246,6 +1246,7 @@ and field_access fs loc (b : expr) attr =
     | "__name__" | "__qualname__" ->
       call_rt (runtime ~allocates:"allocates a str" (CFunc "snakehead::type_attr_name")) TStr loc [ b ]
     | "__module__" -> call_rt (runtime ~allocates:"allocates a str" (CFunc "snakehead::type_attr_module")) TStr loc [ b ]
+    | _ when dynamic_now () -> dyn ("getattr:" ^ attr) TAny loc [ b ]   (* a class attribute, a method *)
     | _ -> (
       match b.e, b.ty with
       | TypeRef _, TType ((TInt | TFloat | TStr | TBool) as t) ->

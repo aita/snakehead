@@ -123,3 +123,33 @@ if __name__ == "__main__":
     strs("Hello world", "STRASSE \u00df")
     lists([1, 2])
     dicts({"a": 1, "b": 2})
+
+
+# str.format() of a format known when it runs
+class Point:
+    def __init__(self):
+        self.x = [1, {"k": 2.5}]
+    def __format__(self, s):
+        return "P<" + s + ">"
+
+
+def formatted(f, *a, **k):
+    try:
+        print(f.format(*a, **k))
+    except (ValueError, IndexError, KeyError, AttributeError) as e:
+        print(type(e).__name__, e)
+
+
+def formats(p):
+    formatted("{} {} {{}} {}", 1, "a", None)
+    formatted("{0}{1}{0}", 1, 2)
+    formatted("{a:>5}|{b!r:<6}|{c.x[1][k]:.2f}|{c:zz}", a=1, b="q", c=p)
+    formatted("{:{w}.{p}f}", 3.14159, w=8, p=2)
+    formatted("{0[1]} {0[0]}", [7, 8])
+    for bad in ("{", "}", "{0", "{} {0}", "{0} {}", "{2}", "{zz}", "{0!x}", "{0[1}", "{a.}", "{0.nope}"):
+        formatted(bad, 1, a=2)
+    s = "{x}-{y[0]}"
+    print(s.format_map({"x": 1, "y": "zw"}), s.format(x=1, y=[2]), "{}".format(p), "%s" % "{}".format(3))
+
+
+formats(Point())
