@@ -74,21 +74,26 @@ Measured with the two parts ported so far (December 2026, clang 18, release, one
 | the pass | 0.16 s | 0.51 s | 3.15 s |
 | `vmgen.ml`, the 629 images | 0.14 s | | |
 
-One document is 0.13 s of the pass's 0.51 (below). At the pass's ratio without it, 2.3, the port of the
-generator would take some 0.3 s, a third of what reading the documents takes.
+One document is 0.13 s of the pass's 0.51 (below). At the pass's ratios, 2.3 without it and 1.3 since, the
+port of the generator would take 0.2 to 0.3 s, less than a third of what reading the documents takes.
 
 Compile time: `snakehead check` 0.3 s (printer) and 0.8 s (pass); a clean release build, runtime included, 11.5 s
 and 21.1 s (4 cores), a dev one 5.0 s and 11.6 s.
 
-**The three costs that lead** in the pass, by `perf` (without that document):
+**The three costs that led** in the pass, by `perf` (without that document), and what became of them. Each was
+a place where the port did not do what the OCaml does, or made a list for each step of a walk:
 
-1. **The collector and allocation, 51%**, for lists that live for one call. 14% is under `union` alone, which
-   copies its first list each time, where the OCaml gives that list back when there is nothing to add (the
-   port could); it is 21% with its own work.
-2. **The walkers, 23%** with their share of the first: `children`, `stmt_exprs`, `sub_blocks` and `comp_blocks` give each node's parts
-   as a list. A generator has an arm for each node and needs them less.
-3. **Constant folding**: 5%, but nearly all of `int_eager.py`, whose chains of big constants are folded
-   again at each level: 0.13 s against 0.006 s in OCaml. The generator folds as well: it should keep a node's value.
+1. **The collector and allocation, 51%**, for lists that live for one call. 14% was under `union` alone, which
+   copied its first list each time, where the OCaml gives that list back when there is nothing to add. Now
+   the port does too: 0.49 s to 0.42 s.
+2. **The walkers, 23%** with their share of the first: `children`, `stmt_exprs`, `sub_blocks` and `comp_blocks` gave
+   each node's parts as a list. The blocks of comprehensions now go into one list the caller passes, and a
+   node without parts gives one empty list: 0.42 s to 0.37 s. A generator has an arm for each node and needs them less.
+3. **Constant folding**: 5%, but nearly all of `int_eager.py`, 0.13 s against 0.006 s in OCaml. The OCaml remembers
+   nothing here: it tries 64 bits first, looks at the right operand first (in a chain the short one, which
+   ends the walk where it is no constant) and squares for a power. The port did none of the three: 0.37 s to 0.21 s.
+
+So the pass now takes 1.3 times the OCaml's time, 0.21 s against 0.16 s; the table is from before.
 
 In reading, half of the reader's own part is the lookup of keys in the JSON's dicts.
 

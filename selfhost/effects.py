@@ -220,10 +220,8 @@ def fold(op: str, x: int, y: int) -> int | None:
                 return 1 if y % 2 == 0 and (x != 0 or y == 0) else x
             if x.bit_length() * y > FOLD_BITS:
                 return None
-            out = 1
-            for _ in range(y):
-                out *= x
-            return out
+            power: int = x**y  # (Any to mypy: a negative y gives a float)
+            return power
         case _:
             return None
 
@@ -247,8 +245,10 @@ def const_big(x: Expr) -> int | None:
             v = const_big(y)
             return None if v is None else -v
         case Arith(op, a, b):
-            left = const_big(a)
+            # (the right operand first: in a chain, n + m + ..., it is the short one, and one that is no
+            # constant ends the walk)
             right = const_big(b)
+            left = None if right is None else const_big(a)
             return None if left is None or right is None else fold(op, left, right)
         case _:
             return None
@@ -268,8 +268,8 @@ def const_value(x: Expr) -> int | None:
             inner = const_value(y)
             v = None if inner is None else -inner
         case Arith(op, a, b):
-            left = const_value(a)
             right = const_value(b)
+            left = None if right is None else const_value(a)
             if left is not None and right is not None:
                 v = fold(op, left, right)
         case _:
@@ -278,7 +278,7 @@ def const_value(x: Expr) -> int | None:
 
 
 def int_folded(x: Expr) -> bool:
-    return x.ty == TInt() and const_big(x) is not None
+    return x.ty == TInt() and (const_value(x) is not None or const_big(x) is not None)
 
 
 def masked_shift(whole: Expr, op: str, a: Expr, b: Expr) -> Arith | None:
