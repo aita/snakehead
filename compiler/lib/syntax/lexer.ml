@@ -106,6 +106,16 @@ let end_of_number st start kind =
   if Char.code c < 0x80 && is_ident_char c then
     err st start (Printf.sprintf "invalid %s literal (a SyntaxWarning in CPython before a keyword): put a space after the number" kind)
 
+(* The digits of a part of a number, as written: an underscore only between two digits
+   ([prefixed]: or right after a 0x, 0o or 0b), each digit one of the base's. *)
+let check_digits ?(prefixed = false) ?(base = 10) st start kind part =
+  let n = String.length part in
+  String.iteri (fun i c ->
+      if c = '_' then begin
+        if (i = 0 && not prefixed) || i = n - 1 || part.[i + 1] = '_' then err st start (Printf.sprintf "invalid %s literal" kind)
+      end
+      else if base < 10 && Char.code c - 48 >= base then err st start (Printf.sprintf "invalid digit '%c' in %s literal" c kind)) part
+
 let read_number st =
   let start = pos st in
   let i0 = st.i in
@@ -119,22 +129,28 @@ let read_number st =
       c = '_' || is_digit c || (base = 16 && ((c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F')))
     do st.i <- st.i + 1 done;
     let digits = strip_underscores (String.sub st.src d0 (st.i - d0)) in
-    if digits = "" then err st start "invalid number literal";
-    end_of_number st start (match base with 16 -> "hexadecimal" | 8 -> "octal" | _ -> "binary");
+    let kind = match base with 16 -> "hexadecimal" | 8 -> "octal" | _ -> "binary" in
+    if digits = "" then err st start (Printf.sprintf "invalid %s literal" kind);
+    check_digits ~prefixed:true ~base st start kind (String.sub st.src d0 (st.i - d0));
+    end_of_number st start kind;
     emit st (NUMBER (Ast.Int (to_decimal base digits))) start
   end else begin
     let is_float = ref false in
-    while is_digit (peek st 0) || peek st 0 = '_' do st.i <- st.i + 1 done;
+    let digits () =
+      let d0 = st.i in
+      while is_digit (peek st 0) || peek st 0 = '_' do st.i <- st.i + 1 done;
+      check_digits st start "decimal" (String.sub st.src d0 (st.i - d0)) in
+    digits ();
     if peek st 0 = '.' then begin
       is_float := true;
       st.i <- st.i + 1;
-      while is_digit (peek st 0) || peek st 0 = '_' do st.i <- st.i + 1 done
+      digits ()
     end;
     (match peek st 0 with
      | ('e' | 'E') when is_digit (peek st 1) || ((peek st 1 = '+' || peek st 1 = '-') && is_digit (peek st 2)) ->
        is_float := true;
-       st.i <- st.i + 2;
-       while is_digit (peek st 0) || peek st 0 = '_' do st.i <- st.i + 1 done
+       st.i <- st.i + (if is_digit (peek st 1) then 1 else 2);
+       digits ()
      | _ -> ());
     let text = strip_underscores (String.sub st.src i0 (st.i - i0)) in
     if peek st 0 = 'j' || peek st 0 = 'J' then begin
