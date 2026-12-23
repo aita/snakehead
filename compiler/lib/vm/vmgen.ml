@@ -1102,6 +1102,10 @@ and into fc (x : expr) d =
    | GenericRef (f, tys) when f.extern = None && f.captures = [] ->
      abc fc "FUNC" d 0 0; word fc (funcref (!request_func loc f (List.map resolve tys)))
    | BoundMethod (o, m) ->
+     let o, m = if not (is_protocol m.mcls) then (o, m) else match base_ty (here_ty o) with
+         | TClass c when not (is_protocol c) && not c.cbuiltin ->
+           ({ o with ty = TClass c }, match find_method c m.mname with Some m' -> m' | None -> m)
+         | _ -> unsupported loc "a method of a %s value bound as a value (which class's it is is not known)" m.mcls.cname in
      let r = expr fc o in
      if m.mvirtual || !late_bind then (abc fc "BINDV" d r 0; word fc (vslot loc m))
      else (abc fc "BIND" d r 0; word fc (funcref (link_on o m)))

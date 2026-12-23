@@ -930,7 +930,12 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
   | BoundMethod (x, m) ->
     (* the object read now, the method called through its pointer (virtual, as in Python) *)
     let pre, c = lexpr fx sx x in
-    (pre, C.Call (C.Id "snakehead::bind_method", [ c; C.Id ("&" ^ cls_cpp (seen_by x m.mcls) ^ "::" ^ method_cpp_name m) ]), KNone)
+    let owner = match x.e with
+      | Local ({ vty = TVar _; _ } as v) when is_protocol m.mcls ->
+        (* a parameter typed as a Protocol: the class it stands for *)
+        "std::remove_pointer_t<" ^ cty v.vty ^ ">"
+      | _ -> cls_cpp (seen_by x m.mcls) in
+    (pre, C.Call (C.Id "snakehead::bind_method", [ c; C.Id ("&" ^ owner ^ "::" ^ method_cpp_name m) ]), KNone)
   | Closure f ->
     (* its struct with the captured values, read now (self first, in a method) *)
     let self_ = if f.captures_self <> None then [ self_expr fx ] else [] in
