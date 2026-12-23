@@ -1248,7 +1248,7 @@ Access promote_graph(const Object *value) noexcept
     const Access a = promote_from(value, false);
     /* a shared cycle is due: asked for at the storing thread's next safe point */
     if (shared_cycle_due()) [[unlikely]]
-        detail::current->state.step_at = 0;
+        detail::set_step_at(detail::current->state, 0);
     return a;
 }
 

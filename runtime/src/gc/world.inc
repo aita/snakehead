@@ -52,7 +52,7 @@ Status mark_region(Heap &h) noexcept
         st = finish_mark(h, r, b);
     }
     /* its sweep is its own thread's, soon */
-    h.state.step_at = h.state.allocated_bytes;
+    detail::set_step_at(h.state, h.state.allocated_bytes);
     return st;
 }
 
@@ -74,7 +74,7 @@ Status end_region_mark(Heap &h) noexcept
         b.marks = unbounded;
         st = finish_mark(h, r, b);
     }
-    h.state.step_at = h.state.allocated_bytes;
+    detail::set_step_at(h.state, h.state.allocated_bytes);
     return st;
 }
 
@@ -106,7 +106,7 @@ Status mark_whole(Heap &h, std::uint32_t *) noexcept { return mark_region(h); }
 Status forget_mark(Heap &h, std::uint32_t *) noexcept
 {
     abandon_mark(h, records(h));
-    h.state.step_at = h.state.allocated_bytes;
+    detail::set_step_at(h.state, h.state.allocated_bytes);
     return Status::ok;
 }
 /* (`owed` counts the regions whose mark was made here) */

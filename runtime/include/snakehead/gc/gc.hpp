@@ -716,7 +716,7 @@ inline void step_within(std::uint64_t bytes) noexcept
 {
     detail::State &s = detail::current->state;
     if (s.step_at > s.allocated_bytes + bytes)
-        s.step_at = s.allocated_bytes + bytes;
+        detail::set_step_at(s, s.allocated_bytes + bytes);
 }
 
 /* An object's identity number (Snakehead's id()): the same for the object's whole
