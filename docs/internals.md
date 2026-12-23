@@ -214,14 +214,14 @@ python .github/ci/ci.py run corpus-gcc --shard 1/3  # what the CI's job "corpus-
 python .github/ci/ci.py run runtime-clang --repeat 20
 ```
 
-- **When it runs.** A push to `main` or `0.2`, and the nightly schedule, run the full set. A push to
+- **When it runs.** A push to `0.2` or `0.3`, and the nightly schedule, run the full set. A push to
   another branch runs nothing unless its last commit asks (below): `CI-Jobs: fast` for the front end,
   the runtime's tests, the corpus and the expected stops with clang in the header form, the build
   cache and `snakehead.ffi`. GitHub schedules only the default branch's workflow, and offers a run by
   hand only for a workflow the default branch has.
 - **Choosing the jobs, and repeating them.** A run by hand takes `fast`, `full` or the names of jobs
   (patterns too), and how many times to repeat their commands: a fault of threads shows rarely. So
-  does a line of the pushed commit's message, on any branch but `main` and `0.2`:
+  does a line of the pushed commit's message, on any branch but `0.2` and `0.3`:
   `CI-Jobs: runtime-* corpus-clang-stress x20`. A repeated job fails if one run fails, and its
   summary says how many did.
 - **Parts.** A slow test takes `--shard K/N` (`tests/shard.py`): a job divides it among several
