@@ -1,0 +1,46 @@
+snakehead-sourcemap 1
+file union_fields.cppm union_fields.py
+52 8 class A:
+66 14 class B:
+80 20 class C:
+89 29 class D:
+102 34 class Plain:
+file union_fields.impl.cpp union_fields.py
+91 35 def __init__(self, line: int) -> None:
+98 36 self.line = line
+101 37 self.kids: list[A | Plain] = []
+f 92 106 35 __init__
+109 39 def twice(self) -> int:
+114 40 return self.line * 2
+f 110 115 39 twice
+131 24 def f(r: A | B | C) -> int:
+138 25 return r.line + 1
+f 132 139 24 f
+142 43 def many(r: A | B | None, d: A | D, p: A | Plain | None) -> None:
+157 44 if r is not None:
+158 45 print(r.line)
+163 46 print(d.line)
+168 47 if p is None or p.line == 3:
+170 48 return
+175 49 both: list[A | Plain] = [p, p]
+184 50 print(p.line, [q.line for q in both])
+201 51 if not isinstance(p, A):
+202 52 for k in p.kids:
+211 53 print(k.line, end=" ")
+217 54 print(p.kids[0].line, p.kids[1].line + p.kids[0].line)
+f 144 248 43 many
+251 57 def pick(n: int) -> A | B:
+258 58 print("pick", n)
+261 59 return A(n, "") if n % 2 == 0 else B(n, n)
+f 252 263 57 pick
+266 62 def deep(d: D) -> str:
+272 63 return f"{d.next.line}" if d.next is not None else "end"
+f 267 294 62 deep
+297 66 print(f(A(1, "")), f(B(2, 1)), f(C(5)), pick(3).line, pick(4).line * 10)
+356 67 pl = Plain(9)
+365 68 pl.kids += [A(4, "x"), Plain(8)]
+376 69 many(A(7, ""), D("dd", None), pl)
+385 70 many(None, A(1, ""), Plain(3))
+400 71 print(deep(D("a", A(6, ""))), deep(D("a", D("in", None))), deep(D("a", None)))
+f 298 426 1 <module>
+429 66 print(f(A(1, "")), f(B(2, 1)), f(C(5)), pick(3).line, pick(4).line * 10)

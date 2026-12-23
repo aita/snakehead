@@ -467,6 +467,12 @@ instead, converted at the call ("The host API and the project file").
   equal (`k == 0 or k == "zero"`). A union with members whose values compare equal across
   types (int and float; a NamedTuple and a tuple; two NamedTuples; a set and a frozenset; bytes
   and a bytearray) is rejected.
+- `r.line` of a union whose members all have the attribute, a field or a property (of those a test
+  left, where it is narrowed): read of the member it holds, one `isinstance` test after another;
+  its type is the attributes', or their union where they differ. A store (`r.line = 1`) and a
+  method call want a narrowed `r`, and so does a union with a member that has none.
+- A list display added to a list, `xs + [x]` and `xs += [x]`, is a list of its type, as mypy types
+  it from the context: `[A(1)]` beside a `list[A | B]`, `[]` beside any.
 - A tuple display where a tuple is expected gives each item its own type there: None and a
   member's value for an item of a union or a `T | None` (`("a", None)` as a
   `tuple[str, int | None]`), an object of a subclass for one of a base class. `None if c else x`

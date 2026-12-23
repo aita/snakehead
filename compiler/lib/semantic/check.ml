@@ -1163,6 +1163,7 @@ and field_access fs loc (b : expr) attr =
   (* UnicodeDecodeError's and UnicodeEncodeError's own: encoding, object, start, end and reason, as
      typeshed types them (object: the bytes decoded, the str encoded), from the codec that raised it *)
   | TClass c when List.mem attr [ "encoding"; "object"; "start"; "end"; "reason" ]
+  let given = b in
                   && (subclass c (Exceptions.find "UnicodeDecodeError") || subclass c (Exceptions.find "UnicodeEncodeError"))
                   && (ensure_fields fs.menv c ~reader:fs; find_field c attr = None) ->
     let decode = subclass c (Exceptions.find "UnicodeDecodeError") in
@@ -1270,8 +1271,45 @@ and exception_method fs loc (b : expr) (c : cls) attr args kws =
   let x = match args with
     | [ a ] -> check_expr fs a
     | _ -> error loc "%s() takes exactly one argument (%d given)" attr (List.length args) in
+  | TUnion ts -> union_field fs loc given b ts attr
   match attr with
   | "add_note" ->
+(* r.line of a union whose members (those left by the narrowing) all have the attribute: read of
+   the member it holds, as mypy types it (the union of the types, where they differ). *)
+and union_field fs loc given (b : expr) ts attr =
+  let left = match List.assq_opt given fctx.narrowed_reads with Some (TUnion us) -> us | _ -> ts in
+  let has = function
+    | TClass c when not (is_typeddict c || is_protocol c) -> ensure_fields fs.menv c ~reader:fs; find_field c attr <> None
+    | _ -> false in
+  (match List.filter (fun t -> not (has t)) left with
+   | t :: _ -> error loc "%s has no attribute %s: a field is read of a union where each member's class has it, and %s has none" (ty_name (TUnion left)) attr (ty_name t)
+   | [] -> ());
+  bind_first "union" loc b (fun b ->
+      let reads = List.map (fun t ->
+          let k = Option.get (List.find_index (equal_ty t) ts) in
+          (k, field_access fs loc (mk (UnionGet (b, k)) t b.loc) attr)) left in
+      let types = List.fold_left (fun acc (_, (r : expr)) -> if List.exists (equal_ty r.ty) acc then acc else acc @ [ r.ty ]) [] reads in
+      let ty = match types with [ t ] -> t | ts -> Types.union_ty loc (List.map (fun t -> (loc, t)) ts) in
+      let rec chain = function
+        | [] -> assert false
+        | [ (_, r) ] -> expect_ty loc ~target:ty r
+        | (k, r) :: rest -> mk (IfExp (mk (IsInstance (b, k)) TBool loc, expect_ty loc ~target:ty r, chain rest)) ty loc in
+      chain reads)
+
+(* [k] of [x] held in a local, evaluated once and before what [k] makes evaluates: [x] itself where
+   it is a local already, else in a hidden one (the statements of an expression, Comp). *)
+and bind_first name loc (x : expr) (k : expr -> expr) =
+  match x.e with
+  | Local _ | Self -> k x
+  | _ ->
+    let v = new_var (Hidden.part name loc) x.ty in
+    (* (ids in order: Cpp_shape.place declares a local at the first statement by id) *)
+    let first = mk_stmt (Assign (v, x)) x.loc in
+    let r = k (mk (Local v) x.ty x.loc) in
+    let res = new_var (Hidden.part (name ^ "_result") loc) r.ty in
+    let second = mk_stmt (Assign (res, r)) loc in
+    mk (Comp ([ first; second ], res)) r.ty loc
+
     if x.ty <> TStr then error x.loc "add_note() takes a str (CPython raises TypeError for a %s)" (ty_name x.ty);
     call_rt (runtime ~level:Heap ~writes:true ~allocates:"allocates the list of notes"
                ~escape:(ArgsStored "stored in the exception's notes") (CFunc "snakehead::exception_add_note")) TNone loc [ b; x ]
