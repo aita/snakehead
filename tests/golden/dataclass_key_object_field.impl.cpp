@@ -6,6 +6,7 @@
 module;
 
 #include <cstdint>
+#include <variant>
 #include "snakehead/check.hpp"
 
 module dataclass_key_object_field;
