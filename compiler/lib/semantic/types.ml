@@ -48,6 +48,12 @@ let dict_keys_list (x : expr) =
                  (TDictView (VKeys, k, v)) x.loc [ x ])
   | _ -> x
 
+(* d.keys() of a dict: the live view of its keys, which iter(d) walks *)
+let dict_keys_view (x : expr) =
+  match x.ty with
+  | TDict (k, v) -> Builtin_facts.call_rt (Builtin_facts.method_fact ~writes:false ~fails:false "keys_view") (TDictView (VKeys, k, v)) x.loc [ x ]
+  | _ -> x
+
 (* as_seq, also of a dict (its keys) *)
 let as_seq_keys (x : expr) = as_seq (dict_keys_list x)
 
@@ -61,6 +67,7 @@ let instantiate (g : cls) (args : ty list) : cls =
     | None ->
       let i = { g with targs = args; origin = Some g; fields = []; methods = []; tparams = [] } in
       pctx.instances <- i :: pctx.instances;
+      Type_args.note args;
       i
 
 (* A type with [f] applied to the types directly inside it. *)
@@ -168,11 +175,19 @@ let wrap_of_name n =
     | _ -> None
   else None
 
+(* Whether a type parameter may stand for a class: one without a bound, or bounded by a class. *)
+let param_may_be_object n =
+  match bound_of n with
+  | None | Some (TBound (TClass _)) -> true
+  | Some (TConstraints cs) -> List.exists (function TClass _ -> true | _ -> false) cs
+  | Some _ -> false
+
 (* A type whose == CPython takes from an __eq__ (a dataclass's or a class's own), where the
    generated code would compare objects by identity: `in`, index(), count() and remove() on a
    list of it call each element's __eq__ in order (snakehead::py_contains). *)
 let rec compared_by_eq = function
   | TClass k -> k.dataclass || find_method k "__eq__" <> None
+  | TVar n -> param_may_be_object n
   | TTuple ts -> List.exists compared_by_eq ts
   | TOptional t -> compared_by_eq t
   | TUnion ts -> List.exists compared_by_eq ts
@@ -182,6 +197,7 @@ let rec compared_by_eq = function
    error): the runtime call comparing it is then ordered as a call and may fail. *)
 let rec own_eq = function
   | TClass k -> find_method k "__eq__" <> None
+  | TVar n -> param_may_be_object n
   | TTuple ts | TUnion ts -> List.exists own_eq ts
   | TOptional t -> own_eq t
   | _ -> false
@@ -250,7 +266,8 @@ let require_hashable ?(decl = false) what loc t =
      if not (generic_of c).hashed then Implicit.touch ();
      (generic_of c).hashed <- true
    | _ -> ());
-  if not (if decl then hashable_decl t else hashable t) then
+  ignore decl;
+  if not (hashable_decl t) then
     match what with
     | `Key -> error loc "dict keys must be %s yet" hashable_kinds
     | `Elt -> error loc "set elements must be %s yet" hashable_kinds
@@ -367,6 +384,10 @@ let rec ann_ty menv (e : A.expr) : ty =
   | A.Subscript ({ desc = A.Name "tuple"; _ }, { desc = A.Tuple ts; _ }) ->
     TTuple (List.map (ann_ty menv) ts)
   | A.Subscript ({ desc = A.Name "Iterator"; _ }, t) -> TIter (ann_ty menv t)
+  | A.Subscript ({ desc = A.Name (("dict_keys" | "dict_values" | "dict_items") as n); _ }, { desc = A.Tuple [ k; v ]; _ })
+    when Stdmods.in_std_module () && Hashtbl.find_opt menv.globals n = Some (GTyping n) ->
+    (* a standard module's method giving a view of the dict it holds (_collections_abc's names) *)
+    TDictView ((match n with "dict_keys" -> VKeys | "dict_values" -> VValues | _ -> VItems), ann_ty menv k, ann_ty menv v)
   | A.Subscript ({ desc = A.Name "Iterable"; _ }, t) when Stdmods.in_std_module () ->
     (* a standard module's parameter: an iterator, which a call makes of a list or a str
        (Check.infer_generic), as CPython's C code calls iter() on what it is given *)
@@ -437,6 +458,9 @@ let rec ann_ty menv (e : A.expr) : ty =
   | A.Attribute _ when W.dotted_name e <> None ->
     (* module.Class (in a string annotation: the module loader rewrote the others) *)
     ann_ty menv { e with desc = A.Name (Option.get (W.dotted_name e)) }
+  | A.Subscript (({ desc = A.Attribute _; _ } as f), args) when W.dotted_name f <> None ->
+    (* module.Class[T], as inference may write a generic class that `import module` gives *)
+    ann_ty menv { e with desc = A.Subscript ({ f with desc = A.Name (Option.get (W.dotted_name f)) }, args) }
   | _ -> error e.loc "unsupported type annotation"
 
 (* Literal[v, ...]: ints, strs, bools or members of one Enum, all of one type (mypy would

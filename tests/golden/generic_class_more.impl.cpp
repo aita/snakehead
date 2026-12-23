@@ -152,23 +152,45 @@ void main()
     Pair<snakehead::Int, snakehead::str>* a = snakehead::init_rooted(pair_obj.make(), 1, "a");
     snakehead::shadow::root<12>(snk_roots_, a);
     snakehead::shadow::safe_point();
-    snakehead::print(a->eq_(snakehead::init_rooted(pair_obj_1.make(), 1, "a")),
-                     a->eq_(snakehead::init_rooted(pair_obj_2.make(), 2, "a")),
-                     !a->eq_(snakehead::init_rooted(pair_obj_3.make(), 1, "b")));
+    // L66: print(a == Pair(1, "a"), a == Pair(2, "a"), a != Pair(1, "b"))
+    bool eq_1 = a->eq_(snakehead::init_rooted(pair_obj_1.make(), 1, "a"));
+    SNK_CHECK(66);
+    snakehead::shadow::safe_point();
+    bool eq_2 = a->eq_(snakehead::init_rooted(pair_obj_2.make(), 2, "a"));
+    SNK_CHECK(66);
+    snakehead::shadow::safe_point();
+    bool ne_1 = !a->eq_(snakehead::init_rooted(pair_obj_3.make(), 1, "b"));
+    SNK_CHECK(66);
+    snakehead::shadow::safe_point();
+    snakehead::print(eq_1, eq_2, ne_1);
     snakehead::shadow::safe_point();
     Pair<snakehead::list<snakehead::Int>, Pair<snakehead::str, double>*>* nested = snakehead::init_rooted(pair_obj_4.make(),
                                                                                                           snakehead::list<snakehead::Int>{1, 2},
                                                                                                           snakehead::init_rooted(snakehead::make<Pair<snakehead::str, double>>(), "x", 2.5));
     snakehead::shadow::root<13>(snk_roots_, nested);
     snakehead::shadow::safe_point();
-    snakehead::print(nested->eq_(snakehead::init_rooted(pair_obj_5.make(), snakehead::list<snakehead::Int>{1, 2}, snakehead::init_rooted(snakehead::make<Pair<snakehead::str, double>>(), "x", 2.5))),
-                     nested->eq_(snakehead::init_rooted(pair_obj_6.make(), snakehead::list<snakehead::Int>{1}, snakehead::init_rooted(snakehead::make<Pair<snakehead::str, double>>(), "x", 2.5))));
+    // L68: print(nested == Pair([1, 2], Pair("x", 2.5)), nested == Pair([1], Pair("x", 2.5)))
+    bool eq_3 = nested->eq_(snakehead::init_rooted(pair_obj_5.make(),
+                                                   snakehead::list<snakehead::Int>{1, 2},
+                                                   snakehead::init_rooted(snakehead::make<Pair<snakehead::str, double>>(), "x", 2.5)));
+    SNK_CHECK(68);
+    snakehead::shadow::safe_point();
+    bool eq_4 = nested->eq_(snakehead::init_rooted(pair_obj_6.make(),
+                                                   snakehead::list<snakehead::Int>{1},
+                                                   snakehead::init_rooted(snakehead::make<Pair<snakehead::str, double>>(), "x", 2.5)));
     snakehead::shadow::unroot<13>(snk_roots_);
+    SNK_CHECK(68);
+    snakehead::shadow::safe_point();
+    snakehead::print(eq_3, eq_4);
     snakehead::shadow::safe_point();
     Point<double>* p = snakehead::init_rooted(point_obj.make(), 1.5, 2.5);
     snakehead::shadow::root<14>(snk_roots_, p);
     snakehead::shadow::safe_point();
-    snakehead::print(p, p->eq_(snakehead::init_rooted(point_obj_1.make(), 1.5, 2.5)), p->x + p->y);
+    // L70: print(p, p == Point(1.5, 2.5), p.x + p.y)
+    bool eq_5 = p->eq_(snakehead::init_rooted(point_obj_1.make(), 1.5, 2.5));
+    SNK_CHECK(70);
+    snakehead::shadow::safe_point();
+    snakehead::print(p, eq_5, p->x + p->y);
     snakehead::shadow::root<14>(snk_roots_, p);
     snakehead::shadow::unroot<14>(snk_roots_);
     snakehead::shadow::safe_point();

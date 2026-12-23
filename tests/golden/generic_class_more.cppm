@@ -46,6 +46,7 @@ template <class A, class B> void Pair<A, B>::init_(A first, B second)
 // (the __eq__ @dataclass generates)
 template <class A, class B> bool Pair<A, B>::eq_(const Pair<A, B>* snk_h_other) const
 {
+    snakehead::recursion_guard recursion_depth_;
     return this == snk_h_other || snakehead::py_eq(first,
                                                    snk_h_other->first) && snakehead::py_eq(second, snk_h_other->second);
 }

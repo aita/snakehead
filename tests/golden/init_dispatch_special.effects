@@ -1,0 +1,8 @@
+Seq.__init__: may raise ValueError; may allocate: line 9 allocates a list
+Seq.__iter__: noraise; may allocate: line 17 allocates an iterator
+Seq.__len__: noraise; noalloc
+Other.__iter__: noraise; may allocate: line 25 allocates a list
+Longer.__len__: noraise; noalloc
+main: may raise ValueError; may allocate: line 34 calls Seq.__init__, which allocates a list (line 9)
+$init: may raise ValueError; may allocate: line 38 calls main, which calls Seq.__init__, which allocates a list (line 9)
+$start: may raise ValueError; may allocate: line 38 calls $init, which calls main, which calls Seq.__init__, which allocates a list (line 9)

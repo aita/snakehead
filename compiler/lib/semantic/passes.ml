@@ -86,6 +86,37 @@ let check_hashed (p : program) =
     end in
   List.iter (fun (cls : cls) -> if cls.hashed && cls.dhash then (enter_mod cls.cmod; hashed cls)) (program_classes p)
 
+(* What generic code does with the classes its type parameters stand for (Type_args): the
+   __eq__ and __repr__ dataclasses generate are written where it may run them, and an instance
+   printed through a __repr__ that shows values of its type parameters shows printable ones. *)
+let check_type_args (p : program) =
+  if !Type_args.compared then
+    List.iter (fun (c : cls) ->
+        if (not c.cbuiltin) && c.tparams = [] then
+          if Builtins.eq_comparable (TClass c) then Builtins.mark_compared (TClass c)
+          else if c.dataclass && c.deq then begin
+            enter_mod c.cmod;
+            Syntax.Diag.warn Syntax.Diag.May_diff c.cloc ~hint:"write an __eq__ on it"
+              "%s is held by a generic class or function, where it is compared as the same object: a field of it cannot be compared as CPython does" c.cname
+          end) !Type_args.classes;
+  let seen : cls list ref = ref [] in   (* a class may hold itself: @dataclass class N: c: deque["N"] *)
+  let rec shown () =
+    match !Type_args.printed with
+    | (_, _, c) :: rest when List.exists (fun (k : cls) -> generic_of k == generic_of c && List.for_all2 equal_ty k.targs c.targs) !seen ->
+      Type_args.printed := rest;
+      shown ()
+    | [] -> ()
+    | (m, loc, c) :: rest ->
+      Type_args.printed := rest;
+      seen := c :: !seen;
+      if List.memq (generic_of c) !Type_args.showing then begin
+        enter_mod m;
+        List.iter (Builtins.printable_check loc) c.targs
+      end;
+      shown () in
+  shown ();
+  ignore p
+
 (* The differences from CPython (SPEC.md 8.1) the compiler can see at a site, as warnings
    (Syntax.Diag.warn; COMPILER.md, Warnings): after the analyses, which say which functions are
    recursive. *)
@@ -238,6 +269,7 @@ let cpython_diffs (p : program) =
 
 let analyse (p : program) =
   check_hashed p;
+  check_type_args p;
   definite_assignment p;
   Jobs_check.program p;
   Unset.classes p;

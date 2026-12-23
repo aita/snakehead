@@ -246,6 +246,7 @@ let program =
   all_classes := [ host_cls; cls ];
   ne_defaults := [ (cls, meth) ];
   program_reflects := true;
+  Semantic.Type_args.classes := [ cls ];
   let m =
     { mod_name = "m"; file = "m.py"; source = "print('\u{e9}')\n"; doc = Some "doc"; main = Some func; private_names = [ "_p" ];
       items = all "item" ([ IClass cls; IFunc func; IConst (const "K" (int 1)); IEnum enum ] @ List.map (fun k -> IClass k) kinds);
