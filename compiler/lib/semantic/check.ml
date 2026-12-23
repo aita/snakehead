@@ -3413,7 +3413,7 @@ and builtin_enumerate fs loc args kws =
   let s, t = iter_source fs (check_expr fs src) in
   let st = match start with
     | None -> mk (Int 0L) TInt loc
-    | Some e -> let x = check_expr fs e in if x.ty <> TInt then error e.loc "enumerate()'s start must be an int"; x in
+    | Some e -> int_arg fs e "enumerate()'s start must be an int" in
   call_builtin (IterOp "enumerate") (TIter (TTuple [ TInt; t ])) loc [ s; st ]
 
 (* filter(f, xs): an iterator of the elements f finds true; filter(None, xs) of those true *)
@@ -7389,8 +7389,7 @@ and check_for_ fs loc (target : A.expr) (iter : A.expr) (source_body : A.stmt li
     List.iter (fun n -> Hashtbl.replace fs.local_names n ()) [ count; counted ];
     let first_line = { loc with end_line = loc.line; end_col = loc.col } in
     let st s = { A.s; sloc = first_line } in
-    let x = check_expr fs start in
-    if x.ty <> TInt then error start.loc "enumerate()'s start must be an int";
+    let x = int_arg fs start "enumerate()'s start must be an int" in
     let var = declare_var fs l count TInt in
     let init = mk_stmt (Assign (var, x)) loc in
     let step = [ st (A.Assign ([ target ], A.mk (A.Tuple [ a_name count l; a_name counted l ]) l));
@@ -7482,8 +7481,14 @@ and loop_body fs loc (body : A.stmt list) make =
 
 (* range(stop), range(start, stop), range(start, stop, step): ints, the step a constant (a
    constant expression folded). *)
+and int_arg fs (a : A.expr) message =
+  let x = check_expr fs a in
+  let x = if dyn_any [ x ] then dyn_to a.loc ~target:TInt x else x in   (* (a TypeError where it is no int) *)
+  if x.ty <> TInt then error a.loc "%s" message;
+  x
+
 and range_args fs loc (args : A.expr list) =
-  let ints = List.map (fun a -> let x = check_expr fs a in if x.ty <> TInt then error a.A.loc "range() takes ints"; x) args in
+  let ints = List.map (fun a -> int_arg fs a "range() takes ints") args in
   match ints with
   | [ stop ] -> (mk (Int 0L) TInt loc, stop, 1L)
   | [ start; stop ] -> (start, stop, 1L)

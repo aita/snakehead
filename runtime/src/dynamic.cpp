@@ -703,13 +703,14 @@ const Descriptor SeqIter::descriptor = iter_descriptor<SeqIter>("iterator");
 struct RangeIter final : DynIterator {
     static const GcType gc_type;
     static const Descriptor descriptor;
-    std::int64_t cur = 0, left = 0, step = 1;
+    std::int64_t cur = 0, step = 1;
+    std::uint64_t left = 0;
     bool next(Any& out) override
     {
-        if (left <= 0)
+        if (left == 0)
             return false;
         out = Any::of_int(cur);
-        cur += step;
+        cur = range_at(cur, step, 1);   // (past the last value it may wrap: not read)
         left--;
         return true;
     }
@@ -722,9 +723,13 @@ struct EnumIter final : DynIterator {
     static const GcType gc_type;
     static const Descriptor descriptor;
     Any it;
-    std::int64_t n = 0;
+    Any n;   // the next count: an int of any size
     bool next(Any& out) override;
-    void trace_fields(Tracer& t) const { trace(t, it); }
+    void trace_fields(Tracer& t) const
+    {
+        trace(t, it);
+        trace(t, n);
+    }
 };
 const GcType EnumIter::gc_type = heap_type<EnumIter>();
 const Descriptor EnumIter::descriptor = iter_descriptor<EnumIter>("enumerate");
@@ -1686,12 +1691,7 @@ bool set_issuperset(SetObj* so, const Any& other)
 
 // -- ranges and iterators --
 
-std::int64_t range_len(const RangeObj* r)
-{
-    if (r->step > 0)
-        return r->start < r->stop ? (r->stop - r->start - 1) / r->step + 1 : 0;
-    return r->start > r->stop ? (r->start - r->stop - 1) / -r->step + 1 : 0;
-}
+std::uint64_t range_len(const RangeObj* r) { return range_count(r->start, r->stop, r->step); }
 
 // an iterator over the values of a list (or a tuple: its list of Anys), read live
 Any seq_iter(const Any& items)
@@ -1711,7 +1711,8 @@ bool EnumIter::next(Any& out)
     Any v;
     if (!next_of(it, v))
         return false;
-    out = tuple_any(list<Any>{Any::of_int(n++), v});
+    out = tuple_any(list<Any>{n, v});
+    n = shaded(Any::of_int(n.int_value() + Int(1)));
     return true;
 }
 
@@ -1784,9 +1785,9 @@ list<Any> values_of(const Any& v)
         out = dict_list(view_dict(v), view_kind(v));
     } else if (is_range(v)) {
         const RangeObj* r = range_obj(v);
-        const std::int64_t n = range_len(r);
-        for (std::int64_t i = 0; i < n; i++)
-            out.append(Any::of_int(r->start + i * r->step));
+        const std::uint64_t n = range_len(r);
+        for (std::uint64_t i = 0; i < n; i++)
+            out.append(Any::of_int(range_at(r->start, r->step, i)));
     } else if (is_iter(v)) {
         for (Any x; next_of(v, x);)
             out.append(x);
@@ -1833,7 +1834,7 @@ bool equal(const Any& a, const Any& b)
         return set_obj(a)->used == set_obj(b)->used && set_issubset(set_obj(a), b);
     if (is_range(a) && is_range(b)) {   // the same values
         const RangeObj *x = range_obj(a), *y = range_obj(b);
-        const std::int64_t n = range_len(x);
+        const std::uint64_t n = range_len(x);
         return n == range_len(y) && (n == 0 || (x->start == y->start && (n == 1 || x->step == y->step)));
     }
     if (a.type() == &unbound_desc || b.type() == &unbound_desc)
@@ -2091,7 +2092,7 @@ std::int64_t length(const Any& a)
     if (view_kind(a) >= 0)
         return dict_len(view_dict(a));
     if (is_range(a))
-        return range_len(range_obj(a));
+        return range_len_of(range_len(range_obj(a)));
     Any r;
     if (unary(Op::Len, a, r))
         return r.int_value().value();
@@ -2809,8 +2810,13 @@ Any builtin(std::string_view spec, const Any* x, std::size_t n)
         if (npos > 3)
             type_error("range expected at most 3 arguments, got " + std::to_string(npos));
         std::int64_t v[3] = {0, 0, 1};
-        for (std::size_t i = 0; i < npos; i++)
-            v[npos == 1 ? 1 : i] = need_int(x[i]);
+        for (std::size_t i = 0; i < npos; i++) {
+            need_intlike(x[i]);
+            const Int n = int_val(x[i]);
+            if (n != Int(n.index()))
+                fault(FaultKind::OverflowError, range_past_64);
+            v[npos == 1 ? 1 : i] = n.value();
+        }
         if (v[2] == 0)
             fault(FaultKind::ValueError, "range() arg 3 must not be zero");
         RangeObj* r = make<RangeObj>();
@@ -2827,11 +2833,12 @@ Any builtin(std::string_view spec, const Any* x, std::size_t n)
     if (name == "enumerate") {
         only({"start"});
         arity(1, 2);
-        const std::int64_t i = need_int(npos == 2 ? x[1] : kw("start", Any::of_int(0)));
+        const Any start = npos == 2 ? x[1] : kw("start", Any::of_int(0));
+        need_intlike(start);
         const Any src = make_iter(x[0]);
         EnumIter* e = make<EnumIter>();
         e->it = shaded(src);
-        e->n = i;
+        e->n = shaded(Any::of_int(int_val(start)));
         return Any::of_object(&EnumIter::descriptor, static_cast<Object*>(static_cast<DynIterator*>(e)));
     }
     if (name == "zip") {
@@ -3075,7 +3082,12 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
         }
         if (is_range(x[0])) {
             const RangeObj* rg = range_obj(x[0]);
-            return Any::of_int(rg->start + index_in(x[1], range_len(rg), "range object") * rg->step);
+            if (!is_intlike(x[1]))
+                type_error(std::string("range indices must be integers or slices, not ") + type_name(x[1]));
+            Int value;
+            if (!range_item(int_val(x[1]), rg->start, rg->step, range_len(rg), value))
+                fault(FaultKind::IndexError, "range object index out of range");
+            return Any::of_int(value);
         }
         if (dunder(x[0], "__getitem__", x + 1, 1, r))
             return r;

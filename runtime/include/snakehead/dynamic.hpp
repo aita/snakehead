@@ -39,6 +39,24 @@ const char* type_name(const Any& a);
 // None, bool, int, float or str: a value these operations know
 bool known(const Any& a);
 
+inline constexpr const char* range_past_64 = "range() of an int past 64 bits is not supported in dynamic code (Snakehead)";
+// How many values range(start, stop, step) has (step is not 0): up to 2**64 - 1
+inline std::uint64_t range_count(std::int64_t start, std::int64_t stop, std::int64_t step)
+{
+    const auto from = static_cast<std::uint64_t>(start), to = static_cast<std::uint64_t>(stop), by = static_cast<std::uint64_t>(step);
+    if (step > 0)
+        return start < stop ? (to - from - 1) / by + 1 : 0;
+    return start > stop ? (from - to - 1) / (0 - by) + 1 : 0;
+}
+// its i-th value
+inline std::int64_t range_at(std::int64_t start, std::int64_t step, std::uint64_t i)
+{
+    return static_cast<std::int64_t>(static_cast<std::uint64_t>(start) + i * static_cast<std::uint64_t>(step));
+}
+inline Int range_size(std::uint64_t n) { return Int(static_cast<std::int64_t>(n >> 1)) * Int(2) + Int(static_cast<std::int64_t>(n & 1)); }
+// len() of it: CPython's OverflowError past a machine integer (the fault of Int::value())
+inline std::int64_t range_len_of(std::uint64_t n) { return range_size(n).value(); }
+
 // a op b of two values they know (false otherwise: an operand is the engine's). Raises
 // CPython's error where CPython raises one (1 + "a", 1 / 0).
 bool binary(Op op, const Any& a, const Any& b, Any& out);
@@ -54,13 +72,23 @@ bool getitem(const Any& a, const Any& key, Any& out);
 bool contains(const Any& a, const Any& x, bool& out);
 // x in the range of n values from start by step (a range object of dynamic code, both paths):
 // compared, not subtracted as machine integers, which may pass 64 bits
-inline bool range_holds(Int x, std::int64_t start, std::int64_t step, std::int64_t n)
+inline bool range_holds(Int x, std::int64_t start, std::int64_t step, std::uint64_t n)
 {
-    if (n <= 0)
+    if (n == 0)
         return false;
     const Int d = x - Int(start);
     const Int at = floordiv(d, Int(step));
-    return d % Int(step) == Int(0) && at >= Int(0) && at < Int(n);
+    return d % Int(step) == Int(0) && at >= Int(0) && at < range_size(n);
+}
+// range(start, stop, step)[key]: false where the key is outside
+inline bool range_item(Int key, std::int64_t start, std::int64_t step, std::uint64_t n, Int& out)
+{
+    if (key < Int(0))
+        key = key + range_size(n);
+    if (key < Int(0) || key >= range_size(n))
+        return false;
+    out = Int(start) + key * Int(step);
+    return true;
 }
 
 // fmt % args: CPython's printf-style formatting of n values. arg(i) is the i-th; text(i, repr)

@@ -91,7 +91,8 @@ Word box_as(Word v, const Image* im, std::uint32_t t)
 enum DynIterKind : std::int32_t { DI_SEQ, DI_GEN, DI_ENUM, DI_ZIP, DI_RANGE };
 struct DynIter : Object {
     Word src;              // the list, the generator, the inner iterator, or a tuple of them (zip)
-    std::int64_t index;    // the next position (DI_SEQ, DI_RANGE), or enumerate's count
+    Word count;            // enumerate's next count, an int of any size (an Any)
+    std::int64_t index;    // the next position (DI_SEQ, DI_RANGE)
     std::int64_t stop, step;   // DI_RANGE's
     std::int32_t kind;
 };
@@ -102,7 +103,9 @@ VClass range_class;
 
 void trace_dyniter(snakehead::gc::Object* g, Tracer& t) noexcept
 {
-    static_cast<DynIter*>(static_cast<Object*>(g))->src.trace_fields(t);   // (an Any)
+    auto* it = static_cast<DynIter*>(static_cast<Object*>(g));
+    it->src.trace_fields(t);   // (Anys)
+    it->count.trace_fields(t);
 }
 
 bool is_dyniter(Word w) { return any_kind(w) == A_OBJ && w.p->type == &dyniter_class.gctype; }
@@ -122,6 +125,7 @@ DynIter* new_dyniter_of(VClass& c, const char* name, Word src, DynIterKind kind,
     std::memcpy(p, &t, sizeof t);
     auto* it = static_cast<DynIter*>(static_cast<Object*>(p));
     it->src = src;
+    it->count = wp(nullptr);
     it->index = index;
     it->stop = it->step = 0;
     it->kind = kind;
@@ -129,12 +133,7 @@ DynIter* new_dyniter_of(VClass& c, const char* name, Word src, DynIterKind kind,
 }
 
 // a range's length, as CPython computes it
-std::int64_t range_len(const DynIter* r)
-{
-    if (r->step > 0)
-        return r->index < r->stop ? (r->stop - r->index - 1) / r->step + 1 : 0;
-    return r->index > r->stop ? (r->index - r->stop - 1) / -r->step + 1 : 0;
-}
+std::uint64_t range_len(const DynIter* r) { return snakehead::dyn::range_count(r->index, r->stop, r->step); }
 
 bool range_text(Object* o, std::string* out)
 {
@@ -1597,13 +1596,10 @@ Word dyn_getitem(Word v, Word key)
         const auto* r = static_cast<const DynIter*>(v.p);
         if (any_kind(key) != A_INT && any_kind(key) != A_BOOL)
             throw_text<TypeError>(std::string("range indices must be integers or slices, not ") + any_type_name(key));
-        std::int64_t i = position_of(key);
-        const std::int64_t n = range_len(r);
-        if (i < 0)
-            i += n;
-        if (i < 0 || i >= n)
+        Int value;
+        if (!snakehead::dyn::range_item(any_kind(key) == A_INT ? any_Int(key) : Int(index_of(key)), r->index, r->step, range_len(r), value))
             throw_text<IndexError>("range object index out of range");
-        return box_int(r->index + i * r->step);
+        return box_int(value);
     }
     if (is_tuple_w(v)) {
         if (any_kind(key) != A_INT && any_kind(key) != A_BOOL)
@@ -1753,7 +1749,7 @@ std::int64_t dyn_len(Word v)
     if (is_tuple_w(v))
         return tuple_size(v.p);
     if (is_range(v))
-        return range_len(static_cast<const DynIter*>(v.p));
+        return snakehead::dyn::range_len_of(range_len(static_cast<const DynIter*>(v.p)));
     if (any_kind(v) == A_OBJ && is_dict_s(v.p))
         return dict<str, Word>::of_object(static_cast<VDictS*>(v.p)).size().value();
     if (is_dict_a(v))
@@ -2592,14 +2588,19 @@ bool dyn_step(DynIter* it, Word* out)
         if (it->step > 0 ? it->index >= it->stop : it->index <= it->stop)
             return false;
         *out = box_int(it->index);
-        it->index += it->step;
+        // (after the last one, which may be near the end of 64 bits, stop itself)
+        if (it->step > 0)
+            it->index = static_cast<std::uint64_t>(it->stop) - static_cast<std::uint64_t>(it->index) > static_cast<std::uint64_t>(it->step) ? it->index + it->step : it->stop;
+        else
+            it->index = static_cast<std::uint64_t>(it->index) - static_cast<std::uint64_t>(it->stop) > 0 - static_cast<std::uint64_t>(it->step) ? it->index + it->step : it->stop;
         return true;
     case DI_ENUM: {
         Word x;
         if (!dyn_step(static_cast<DynIter*>(it->src.p), &x))
             return false;
         Object* t = new_tuple(2, TREF_ANY);
-        fields_of(t)[0] = box_int(it->index++);
+        fields_of(t)[0] = it->count;
+        it->count = snakehead::shaded(box_int(any_Int(it->count) + Int(1)));
         fields_of(t)[1] = x;
         *out = wp(t);
         return true;
@@ -2888,7 +2889,9 @@ Word dyn_builtin(std::string_view spec, Word* x, std::uint32_t n)
         const Word start = npos == 2 ? x[1] : kw("start", box_int(0));
         if (any_kind(start) != A_INT && any_kind(start) != A_BOOL)
             throw_text<TypeError>(std::string("'") + any_type_name(start) + "' object cannot be interpreted as an integer");
-        return new_dyniter(dyn_iter(x[0]), DI_ENUM, index_of(start));
+        const Word e = new_dyniter(dyn_iter(x[0]), DI_ENUM, 0);
+        static_cast<DynIter*>(e.p)->count = snakehead::shaded(any_kind(start) == A_INT ? start : box_int(index_of(start)));
+        return e;
     }
     if (name == "zip") {
         only({});
@@ -2907,7 +2910,10 @@ Word dyn_builtin(std::string_view spec, Word* x, std::uint32_t n)
         for (std::uint32_t i = 0; i < npos; i++) {
             if (any_kind(x[i]) != A_INT && any_kind(x[i]) != A_BOOL)
                 throw_text<TypeError>(std::string("'") + any_type_name(x[i]) + "' object cannot be interpreted as an integer");
-            v[npos == 1 ? 1 : i] = index_of(x[i]);
+            const Int n = any_kind(x[i]) == A_INT ? any_Int(x[i]) : Int(index_of(x[i]));
+            if (n != Int(n.index()))
+                throw_text<OverflowError>(snakehead::dyn::range_past_64);
+            v[npos == 1 ? 1 : i] = n.value();
         }
         if (v[2] == 0)
             throw_text<ValueError>("range() arg 3 must not be zero");
