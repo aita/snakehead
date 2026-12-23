@@ -249,7 +249,11 @@ namespace snakehead {
 
 void init_argv(int argc, char** argv)
 {
+#if defined(SNAKEHEAD_THREADS)
     sys::argv = stored_global(snakehead::list<snakehead::str>());
+#else
+    sys::argv = snakehead::list<snakehead::str>();   // (a root of the program's one heap)
+#endif
     for (int i = 0; i < argc; i++)
         sys::argv.append(snakehead::str(argv[i]));
 }
