@@ -404,6 +404,9 @@ and check_binop_expr fs loc (a : A.expr) op (b : A.expr) =
 (* -a, +a, not a, ~a *)
 and check_unary fs loc op (a : A.expr) =
   match op with
+  | A.USub | A.UAdd | A.Invert when Dunders.find (check_expr fs a).ty (Option.get (Dunders.unop op)) <> None ->
+    let x = check_expr fs a in
+    dunder_of fs loc x (match x.ty with TClass c -> c | _ -> assert false) (Option.get (Dunders.unop op)) [] ~order:[ 0 ]
   | A.USub -> (
     let a = enum_as_value (as_bound (check_expr fs a)) in
     if dyn_any [ a ] then dyn "neg" TAny loc [ a ] else
@@ -869,9 +872,26 @@ and check_cond fs (e : A.expr) : expr =
     | TClass c when Dunders.truth x.ty <> None -> dunder_truth fs e.loc x c
     | TOptional (TClass _ as t) when Dunders.truth t <> None ->
       (* `if d:` of a T | None: not None, and then the object's own truth *)
-      if not (Dunders.is_path e) then
-        error e.loc "a %s as a condition is supported on a name or a field yet: its %s decides, so it is read twice" (ty_name x.ty) (Option.get (Dunders.truth t));
-      check_cond fs (A.mk (A.BoolOp (A.And, [ a_cmp e A.IsNot (A.mk (A.Constant A.None_) e.loc) e.loc; e ])) e.loc)
+      let both e = check_cond fs (A.mk (A.BoolOp (A.And, [ a_cmp e A.IsNot (A.mk (A.Constant A.None_) e.loc) e.loc; e ])) e.loc) in
+      let narrows =
+        let saved = fs.narrowed in
+        let is_some = check_cond fs (a_cmp e A.IsNot (A.mk (A.Constant A.None_) e.loc) e.loc) in
+        fs.narrowed <- fst (narrowings fs is_some) @ saved;
+        let again = check_expr fs e in
+        fs.narrowed <- saved;
+        match again.ty with TOptional _ -> false | _ -> true in
+      if narrows then both e
+      else begin
+        (* what no test narrows (a global a function assigns, a property, a call): read once, into
+           a local *)
+        let v = new_var (Hidden.tested e.loc) x.ty in
+        Hashtbl.replace fs.vars v.vname v;
+        let first = mk_stmt (Assign (v, x)) e.loc in
+        let c = both (a_name v.vname e.loc) in
+        let r = new_var (Hidden.test_answer e.loc) TBool in
+        Hashtbl.replace fs.vars r.vname r;
+        mk (Comp ([ first; mk_stmt (Assign (r, c)) e.loc ], r)) TBool e.loc
+      end
     | TOptional (TClass c) when Dunders.truth_below c <> None ->
       let k, m = Option.get (Dunders.truth_below c) in
       error e.loc "a %s as a condition is not supported yet: %s, a class below %s, defines %s, which would decide: test `is not None`" (ty_name x.ty) k.cname c.cname m
@@ -1801,6 +1821,10 @@ and check_chain fs loc (a : A.expr) ops (cs : A.expr list) =
     if not (equal_ty x.ty y.ty) then error loc "comparing %s and %s is not supported" (ty_name x.ty) (ty_name y.ty);
     if c.value then error loc "== on %s (eq=False) compares identity, which a frozen dataclass (a value) does not have: not supported" c.cname;
     mk (Compare (op, x, y)) TBool loc
+  | [ (A.Eq | A.NotEq) ], [ ({ ty = TClass c; _ } as x); ({ ty = TClass c'; _ } as y) ]
+    when generic_of c != generic_of c' && Dunders.as_dict x.ty <> None && Dunders.as_dict y.ty <> None ->
+    (* two of different classes (a Counter and an OrderedDict): as dicts too *)
+    check_dicts loc (List.hd ops) (dunder_of fs loc x c "_as_dict" [] ~order:[ 0 ]) (dunder_of fs loc y c' "_as_dict" [] ~order:[ 0 ])
   | [ (A.Eq | A.NotEq) ], [ ({ ty = (TClass _ as t); _ } as x); ({ ty = TDict _; _ } as y) ] when Dunders.as_dict t <> None ->
     (* a Counter, a defaultdict or an OrderedDict and a dict: compared as dicts, as CPython's are *)
     check_dicts loc (List.hd ops) (dunder_of fs loc x (Option.get (Dunders.as_dict t)) "_as_dict" [] ~order:[ 0 ]) y
@@ -2155,12 +2179,18 @@ and shown_class fs (params : param list) (args : A.expr list) (xs : expr list) =
   | ({ desc = A.Name n; _ } as f) :: _ when class_as_callable fs n ->
     List.map2 (fun p (x : expr) ->
         if p.pname <> Dunders.shown_param then x
-        else
-          let name = match global_of fs n with
-            | Some (GClass c) when not (builtin_name fs n) -> py_module_of c ^ "." ^ c.cname
-            | _ -> n in
-          mk (Str ("<class '" ^ name ^ "'>")) TStr f.loc) params xs
+        else mk (Str (class_text fs n)) TStr f.loc) params xs
+  | ({ desc = A.Attribute (o, "default_factory"); _ } as f) :: _ when Dunders.is_path o && Dunders.as_dict (check_expr fs o).ty <> None ->
+    let shown = check_expr fs { f with desc = A.Attribute (o, "_shown") } in
+    List.map2 (fun p (x : expr) -> if p.pname = Dunders.shown_param then shown else x) params xs
   | _ -> xs
+
+(* repr() of the class [n] names *)
+and class_text fs n =
+  let name = match global_of fs n with
+    | Some (GClass c) when not (builtin_name fs n) -> py_module_of c ^ "." ^ c.cname
+    | _ -> n in
+  "<class '" ^ name ^ "'>"
 
 (* An argument for an Iterable[t] parameter of a standard module's class ([whole]: of its
    constructor, which takes every item before anything else sees the object): its iterator, as
@@ -4411,7 +4441,13 @@ and dunder_of fs loc (b : expr) (c : cls) name (args : (A.loc * expr) list) ~ord
   if implicit_meth m then
     mk (Call (Method m, b :: List.map snd args, order)) (instantiate_method fs loc m (List.map (fun (_, (x : expr)) -> x.ty) args)) loc
   else begin
-    let xs = List.mapi (fun i (at, x) -> expect_ty at ~target:(member_ty c (List.nth m.msig.params i).pty) x) args in
+    let xs = List.mapi (fun i (at, (x : expr)) ->
+        let target = member_ty c (List.nth m.msig.params i).pty in
+        (* d | other of two classes that are dicts in CPython: the other's dict *)
+        let x = match (target, Dunders.as_dict x.ty) with
+          | TDict _, Some k when Dunders.trusted c -> dunder_of fs at x k "_as_dict" [] ~order:[ 0 ]
+          | _ -> x in
+        expect_ty at ~target x) args in
     mk (Call (Method m, b :: xs, order)) (member_ty c m.msig.ret) loc
   end
 
@@ -6805,6 +6841,13 @@ and check_aug_assign fs loc (target : A.expr) op (value : A.expr) =
     [ mk_stmt (Assign (var, r)) loc ]
   | None ->
   let one s = [ mk_stmt s loc ] in
+  match target.desc with
+  | (A.Attribute _ | A.Subscript _)
+    when (match target.desc with
+        | A.Subscript (b, { desc = A.Slice _; _ }) -> Dunders.find (check_expr fs b).ty "__getitem__" <> None
+        | A.Subscript (b, _) when Dunders.find (check_expr fs b).ty "__getitem__" <> None -> true
+        | _ -> Dunders.aug (check_expr fs target).ty op) -> aug_by_item fs loc target op value
+  | _ ->
   let v = as_bound (check_expr fs value) in
   let combine (t : expr) =
     (* a fixed-width float target would store a plain float; an integer one keeps its type *)
@@ -6841,6 +6884,9 @@ and check_aug_assign fs loc (target : A.expr) op (value : A.expr) =
     if Dunders.iop t.ty op <> None then
       let _, x = assign_var fs loc n (Option.get (dunder_iop fs loc t op v)) in
       one (Assign (var, x))
+    else if Dunders.aug t.ty op then
+      let _, x = assign_var fs loc n (check_binop fs loc op t v) in
+      one (Assign (var, x))
     else
     let v' = combine t in
     (match t.e with
@@ -6871,10 +6917,6 @@ and check_aug_assign fs loc (target : A.expr) op (value : A.expr) =
     | _ ->
     fs.narrowed <- drop_field f fs.narrowed;
     match t.e with
-    | Field ({ e = Local _ | Self; _ } as obj, c, fld) when (not c.frozen) && Dunders.iop t.ty op <> None ->
-      one (SetField (obj, c, fld, expect_ty loc ~target:t.ty (Option.get (dunder_iop fs loc t op v))))
-    | Field (_, _, _) when Dunders.iop t.ty op <> None ->
-      error loc "an augmented assignment to a field holding a %s is supported on a field of a name yet" (ty_name t.ty)
     | Field (obj, c, fld) ->
       if c.frozen then error loc "%s is frozen" c.cname;
       one (AugField (obj, c, fld, op, combine t))
@@ -6895,20 +6937,6 @@ and check_aug_assign fs loc (target : A.expr) op (value : A.expr) =
     | Call (Method m, [ obj ], _) when is_property m ->
       error loc "%s is a read-only property of %s: it cannot be assigned (CPython: AttributeError: %s)" m.mname (property_owner m) (no_setter_text m obj)
     | _ -> error loc "unsupported target")
-  | A.Subscript (b, k) when Dunders.find (check_expr fs b).ty "__getitem__" <> None ->
-    (* o[k] op= v: o[k] = o[k] op v, o and k evaluated once *)
-    let once name (e : A.expr) =
-      if Dunders.runs_nothing e then ([], e)
-      else (check_stmt fs (a_assign name e loc), a_name name e.loc) in
-    let pre_b, b = once (Hidden.prop_object b.loc) b in
-    let pre_k, k = once (Hidden.item_key k.loc) k in
-    let target = { target with desc = A.Subscript (b, k) } in
-    (* the item in a local, changed in place where its type is (a list's +=), then stored *)
-    let item = Hidden.aug_item target.loc in
-    let get = check_stmt fs (a_assign item target loc) in
-    let change = check_stmt fs { A.s = A.AugAssign (a_name item target.loc, op, value); sloc = loc } in
-    let set = assign_item fs loc target (a_name item target.loc) in
-    pre_b @ pre_k @ get @ change @ set
   | A.Subscript _ -> (
     let t = check_expr_ fs target in
     match t.e with
@@ -6917,6 +6945,38 @@ and check_aug_assign fs loc (target : A.expr) op (value : A.expr) =
     | Index (l, i) -> one (AugIndex (l, i, op, combine t))
     | _ -> error loc "unsupported target")
   | _ -> error loc "unsupported target"
+
+(* o[k] op= v where o's class has a __getitem__, and o.f op= v and o[k] op= v where the item's
+   class has the operator's method: o and k evaluated once, first; the item into a local, changed
+   in place where its type is (a list's +=, an __iadd__); then stored where it was. *)
+and aug_by_item fs loc (target : A.expr) op (value : A.expr) =
+  (* what [value] may assign another object to while it runs is held: anything but a constant, and
+     a local that only this function's statements assign (kept as it is, for its narrowing) *)
+  let kept (e : A.expr) =
+    Dunders.is_constant e
+    || (match e.desc with
+        | A.Name "self" when fs.self_cls <> None && lookup_local fs "self" = None -> true
+        | A.Name n -> (
+          (not (Dunders.assigns_name value))
+          && match lookup_local fs n with
+          | Some v -> v.vglobal = None && not (Hashtbl.mem fs.cells v.vname) && not (List.mem n fs.nonlocals)
+          | None -> false)
+        | _ -> false) in
+  let once name (e : A.expr) = if kept e then ([], e) else (check_stmt fs (a_assign name e loc), a_name name e.loc) in
+  let pre, target = match target.desc with
+    | A.Subscript (b, k) ->
+      let pre_b, b = once (Hidden.prop_object b.loc) b in
+      let pre_k, k = once (Hidden.item_key k.loc) k in
+      (pre_b @ pre_k, { target with desc = A.Subscript (b, k) })
+    | A.Attribute (b, f) ->
+      let pre, b = once (Hidden.prop_object b.loc) b in
+      (pre, { target with desc = A.Attribute (b, f) })
+    | _ -> ([], target) in
+  let item = Hidden.aug_item target.loc in
+  let get = check_stmt fs (a_assign item target loc) in
+  let change = check_stmt fs { A.s = A.AugAssign (a_name item target.loc, op, value); sloc = loc } in
+  let set = check_stmt fs { A.s = A.Assign ([ target ], a_name item target.loc); sloc = loc } in
+  pre @ get @ change @ set
 
 (* An if statement: each branch sees what the condition narrows *)
 and check_if fs loc (test : A.expr) (body : A.stmt list) (orelse : A.stmt list) =
@@ -8440,6 +8500,32 @@ and a_runs_nothing (v : A.expr) =
 
 (* obj.f = v of a field declared already *)
 and assign_field fs loc (target : A.expr) f (value : A.expr) =
+  match target.desc with
+  | A.Attribute (b, "default_factory") when not (Stdmods.in_std_module ()) && Dunders.as_dict (check_expr fs b).ty <> None ->
+    (* a defaultdict's factory: what its repr shows of it changes with it (Dunders.shown_param) *)
+    let tmp = Hidden.prop_object b.loc in
+    let x = Hidden.prop_value value.loc in
+    let factory = { target with desc = A.Attribute (a_name tmp b.loc, "default_factory") } in
+    let shown = match value.desc with
+      | A.Name n when class_as_callable fs n -> A.mk (A.Constant (A.Str (class_text fs n))) value.loc
+      | A.Attribute (o, "default_factory") when Dunders.is_path o && Dunders.as_dict (check_expr fs o).ty <> None ->
+        A.mk (A.Attribute (o, "_shown")) value.loc
+      | _ -> A.mk (A.Constant (A.Str "<function>")) value.loc in
+    (* v first, then obj *)
+    let t = check_expr_ fs target in
+    let fty = match t.e with NotNone (y, _) -> y.ty | _ -> t.ty in
+    let v = expect_ty value.loc ~target:fty (check_expr fs ~expected:fty value) in
+    let var = declare_var fs loc x fty in
+    let hold = mk_stmt (Assign (var, v)) loc in
+    let text = check_stmt fs (a_assign Hidden.shown_text shown loc) in
+    let held = check_stmt fs (a_assign tmp b loc) in
+    let set = assign_field_ fs loc factory f (a_name x value.loc) in
+    let set_text = assign_field_ fs loc { target with desc = A.Attribute (a_name tmp b.loc, "_shown") } "_shown" (a_name Hidden.shown_text value.loc) in
+    fs.narrowed <- drop_field f fs.narrowed;
+    (hold :: text) @ held @ set @ set_text
+  | _ -> assign_field_ fs loc target f value
+
+and assign_field_ fs loc (target : A.expr) f (value : A.expr) =
   let one s = [ mk_stmt s loc ] in
   let t = check_expr_ fs target in
   (* the field itself, not what a narrowing reads it as *)

@@ -108,7 +108,7 @@ l 786 790
 875 106 c += Bag([9])
 884 107 print(list(c), list(d), c is d, list(c & Bag([9, 1])), b < c, c < b)
 966 108 h = Holder()
-971 109 h.bag += Bag([4])
+970 109 h.bag += Bag([4])
 984 110 print(list(h.bag))
 1005 111 print(maybe(None), maybe(Bag([])), maybe(b))
 1029 112 print(bool(Bag([])), bool(b), not b, bool(Flag(True)), "x" if Flag(False) else "y")

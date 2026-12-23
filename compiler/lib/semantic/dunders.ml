@@ -38,6 +38,9 @@ let check_shape loc (c : cls) (m : meth) n =
 (* Whether [c] is a standard module's class, whose __len__ is known not to be negative *)
 let trusted (c : cls) = Stdmods.is_std_module (generic_of c).cmod
 
+let unop (op : A.unaryop) =
+  match op with A.USub -> Some "__neg__" | A.UAdd -> Some "__pos__" | A.Invert -> Some "__invert__" | A.Not -> None
+
 let binop (op : A.binop) =
   match op with
   | A.Add -> Some "__add__" | A.Sub -> Some "__sub__" | A.Mult -> Some "__mul__" | A.Div -> Some "__truediv__"
@@ -53,16 +56,27 @@ let iop (t : ty) (op : A.binop) =
     if find t n <> None then Some n else None
   | None -> None
 
+(* Whether `x op= v` of an x of type [t] is a call of its class's method, in place or not (a
+   frozen value dataclass's operators are C++ operators). *)
+let aug (t : ty) (op : A.binop) =
+  match t with
+  | TClass c when not c.value -> iop t op <> None || (match binop op with Some n -> find t n <> None | None -> false)
+  | _ -> false
+
 let order (op : A.cmpop) =
   match op with A.Lt -> "__lt__" | A.LtE -> "__le__" | A.Gt -> "__gt__" | _ -> "__ge__"
 
 (* A name, or a field path from one: read twice, it runs nothing and gives the same object. *)
 let rec is_path (e : A.expr) = match e.desc with A.Name _ -> true | A.Attribute (b, _) -> is_path b | _ -> false
 
-let runs_nothing (e : A.expr) =
+(* Whether [e] assigns a name itself (`:=`). *)
+let rec assigns_name (e : A.expr) =
+  (match e.desc with A.NamedExpr _ -> true | _ -> false) || List.exists assigns_name (Syntax.Ast_walk.children e)
+
+let is_constant (e : A.expr) =
   match e.desc with
   | A.Constant _ | A.UnaryOp (A.USub, { desc = A.Constant _; _ }) -> true
-  | _ -> is_path e
+  | _ -> false
 
 (* Whether [e] may give an object with an __iter__ of its class, so that its type is worth asking
    (Check.iterator_arg): not a built-in's call, nor a display. *)

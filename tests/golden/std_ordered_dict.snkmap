@@ -1,194 +1,206 @@
 snakehead-sourcemap 1
 file collections.cppm ../../stdlib/collections.py
-54 437 class _Link[K]:
-69 440 def __init__(self, key: K) -> None:
-71 441 self.key = key
-72 442 self.prev: _Link[K] | None = None
-73 443 self.next: _Link[K] | None = None
-100 474 class odict_keys[K, V]:
+54 452 class _Link[K]:
+69 455 def __init__(self, key: K) -> None:
+71 456 self.key = key
+72 457 self.prev: _Link[K] | None = None
+73 458 self.next: _Link[K] | None = None
+100 489 class odict_keys[K, V]:
 g 125
-153 496 class odict_values[K, V]:
+153 511 class odict_values[K, V]:
 g 178
-206 518 class odict_items[K, V]:
+206 533 class odict_items[K, V]:
 g 229
-257 537 class OrderedDict[K, V]:
-g 332
-368 446 def _links[K, V](od: "OrderedDict[K, V]", curr: _Link[K] | None, state: int) -> Iterator[K]:
-413 447 while curr is not None:
-414 448 if od._state != state:
-416 449 raise RuntimeError("OrderedDict mutated during iteration")
-420 450 after = curr.next
-422 451 yield curr.key
-430 452 curr = after
-480 455 def _links_reversed[K, V](od: "OrderedDict[K, V]", curr: _Link[K] | None, state: int) -> Iterator[K]:
-526 456 while curr is not None:
-527 457 if od._state != state:
-529 458 raise RuntimeError("OrderedDict mutated during iteration")
-533 459 before = curr.prev
-535 460 yield curr.key
-543 461 curr = before
-596 464 def _values_of[K, V](od: "OrderedDict[K, V]", keys: Iterator[K]) -> Iterator[V]:
-648 466 yield od[key]
-681 465 for key in keys:
-754 469 def _items_of[K, V](od: "OrderedDict[K, V]", keys: Iterator[K]) -> Iterator[tuple[K, V]]:
-806 471 yield (key, od[key])
-839 470 for key in keys:
-915 477 def __init__(self, od: "OrderedDict[K, V]") -> None:
-917 478 self._od = od
-921 480 def __len__(self) -> int:
-923 481 return len(self._od)
-927 483 def __iter__(self) -> Iterator[K]:
-929 484 return _links(self._od, self._od._first, self._od._state)
-933 486 def __reversed__(self) -> Iterator[K]:
-935 487 return _links_reversed(self._od, self._od._last, self._od._state)
-939 489 def __contains__(self, key: K, /) -> bool:
-943 490 return key in self._od
-949 492 def __repr__(self) -> str:
-957 493 return f"odict_keys({list(self._od._as_dict())!r})"
-964 499 def __init__(self, od: "OrderedDict[K, V]") -> None:
-966 500 self._od = od
-970 502 def __len__(self) -> int:
-972 503 return len(self._od)
-976 505 def __iter__(self) -> Iterator[V]:
-979 506 return _values_of(self._od, _links(self._od, self._od._first, self._od._state))
-987 508 def __reversed__(self) -> Iterator[V]:
-990 509 return _values_of(self._od, _links_reversed(self._od, self._od._last, self._od._state))
-998 511 def __contains__(self, value: V, /) -> bool:
-1004 512 return value in list(self._od._as_dict().values())
-1011 514 def __repr__(self) -> str:
-1019 515 return f"odict_values({list(self._od._as_dict().values())!r})"
-1026 521 def __init__(self, od: "OrderedDict[K, V]") -> None:
-1028 522 self._od = od
-1032 524 def __len__(self) -> int:
-1034 525 return len(self._od)
-1038 527 def __iter__(self) -> Iterator[tuple[K, V]]:
-1041 528 return _items_of(self._od, _links(self._od, self._od._first, self._od._state))
-1049 530 def __reversed__(self) -> Iterator[tuple[K, V]]:
-1052 531 return _items_of(self._od, _links_reversed(self._od, self._od._last, self._od._state))
-1060 533 def __repr__(self) -> str:
-1068 534 return f"odict_items({list(self._od._as_dict().items())!r})"
-1075 544 def __init__(self, iterable: Iterable[tuple[K, V]] | None = None, /, *, _mapping: dict[K, V] | None = None) -> None:
-1085 545 self._d: dict[K, V] = {}
-1087 546 self._map: dict[K, _Link[K]] = {}
-1089 547 self._first: _Link[K] | None = None
-1090 548 self._last: _Link[K] | None = None
-1091 549 self._state = 0
-1092 550 self.update(iterable, _mapping=_mapping)
-1099 552 def _dict(self) -> dict[K, V]:
-1101 553 return self._d
-1105 555 def _as_dict(self) -> dict[K, V]:
-1108 556 return {key: self._d[key] for key in _links(self, self._first, self._state)}
-1128 558 def _append(self, link: _Link[K]) -> None:
-1130 559 last = self._last
-1131 560 link.prev = last
-1132 561 link.next = None
-1133 562 if last is None:
-1134 563 self._first = link
-1136 565 last.next = link
-1138 566 self._last = link
-1139 567 self._state += 1
-1143 569 def _unlink(self, link: _Link[K]) -> None:
-1145 570 before = link.prev
-1146 571 after = link.next
-1147 572 if before is None:
-1148 573 self._first = after
-1150 575 before.next = after
-1152 576 if after is None:
-1153 577 self._last = before
-1155 579 after.prev = before
-1157 580 self._state += 1
-1161 582 def __len__(self) -> int:
-1163 583 return len(self._d)
-1167 585 def __iter__(self) -> Iterator[K]:
-1169 586 return _links(self, self._first, self._state)
-1173 588 def __reversed__(self) -> Iterator[K]:
-1175 589 return _links_reversed(self, self._last, self._state)
-1179 591 def __contains__(self, key: K, /) -> bool:
-1181 592 return key in self._d
-1185 594 def __getitem__(self, key: K, /) -> V:
-1187 595 return self._d[key]
-1191 597 def __setitem__(self, key: K, value: V, /) -> None:
-1196 598 if key not in self._d:
-1198 599 link = _Link(key)
-1201 600 self._map[key] = link
-1204 601 self._append(link)
-1209 602 self._d[key] = value
-1215 604 def __delitem__(self, key: K, /) -> None:
-1220 605 del self._d[key]
-1224 606 self._unlink(self._map.pop(key))
-1231 608 def __repr__(self) -> str:
-1238 609 if not self._d:
-1239 610 return "OrderedDict()"
-1242 611 return f"OrderedDict({self._as_dict()!r})"
-1250 613 def keys(self) -> odict_keys[K, V]:
-1254 615 return odict_keys(self)
-1259 617 def values(self) -> odict_values[K, V]:
-1263 619 return odict_values(self)
-1268 621 def items(self) -> odict_items[K, V]:
-1272 623 return odict_items(self)
-1277 625 def update(self, iterable: Iterable[tuple[K, V]] | None = None, /, *, _mapping: dict[K, V] | None = None) -> None:
-1291 627 if iterable is not None:
-1296 628 for key, value in iterable:
-1304 629 self[key] = value
-1310 628 for key, value in iterable:
-1312 630 if _mapping is not None:
-1313 631 for key, value in _mapping.items():
-1319 632 self[key] = value
-1329 634 def clear(self) -> None:
-1331 636 self._d.clear()
-1332 637 self._map.clear()
-1333 638 self._first = None
-1334 639 self._last = None
-1335 640 self._state += 1
-1343 642 def pop(self, key: K, /, *default: V) -> V:
-1349 648 if key not in self._d and default:
-1352 649 return default[0]
-1357 650 value = self._d.pop(key)
-1362 651 self._unlink(self._map.pop(key))
-1366 652 return value
-1373 654 def popitem(self, last: bool = True) -> tuple[K, V]:
-1376 659 link = self._last if last else self._first
-1379 660 if link is None:
-1381 661 raise KeyError("dictionary is empty")
-1384 662 self._unlink(link)
-1386 663 del self._map[link.key]
-1389 664 return (link.key, self._d.pop(link.key))
-1400 666 def move_to_end(self, key: K, last: bool = True) -> None:
-1402 671 link = self._map[key]
-1405 672 if link is (self._last if last else self._first):
-1408 673 return
-1412 674 self._unlink(link)
-1414 675 if last:
-1415 676 self._append(link)
-1417 677 return
-1419 678 first = self._first
-1420 679 link.prev = None
-1421 680 link.next = first
-1422 681 if first is None:
-1423 682 self._last = link
-1425 684 first.prev = link
-1427 685 self._first = link
-1428 686 self._state += 1
-1435 688 def setdefault(self, key: K, default: V) -> V:
-1441 693 if key not in self._d:
-1443 694 self[key] = default
-1450 695 return self._d[key]
-1455 697 def copy(self) -> "OrderedDict[K, V]":
-1459 699 return OrderedDict(_mapping=self._as_dict())
-1473 701 def __copy__(self) -> "OrderedDict[K, V]":
-1477 703 return self.copy()
-1483 705 def __eq__(self, other: object) -> bool:
-1488 706 if not isinstance(other, OrderedDict):
-1489 707 return NotImplemented
-1495 708 return self._d == other._d and list(self) == list(other)
-l 1505 1512
-l 1513 1516
-l 1526 1533
-l 1534 1537
-1547 710 def __or__(self, value: "OrderedDict[K, V]", /) -> "OrderedDict[K, V]":
-1553 711 d = self.copy()
-1557 712 d.update(_mapping=value._as_dict())
-1563 713 return d
+257 552 class OrderedDict[K, V]:
+g 335
+372 461 def _links[K, V](od: "OrderedDict[K, V]", curr: _Link[K] | None, state: int) -> Iterator[K]:
+417 462 while curr is not None:
+418 463 if od._state != state:
+420 464 raise RuntimeError("OrderedDict mutated during iteration")
+424 465 after = curr.next
+426 466 yield curr.key
+434 467 curr = after
+484 470 def _links_reversed[K, V](od: "OrderedDict[K, V]", curr: _Link[K] | None, state: int) -> Iterator[K]:
+530 471 while curr is not None:
+531 472 if od._state != state:
+533 473 raise RuntimeError("OrderedDict mutated during iteration")
+537 474 before = curr.prev
+539 475 yield curr.key
+547 476 curr = before
+600 479 def _values_of[K, V](od: "OrderedDict[K, V]", keys: Iterator[K]) -> Iterator[V]:
+652 481 yield od[key]
+685 480 for key in keys:
+758 484 def _items_of[K, V](od: "OrderedDict[K, V]", keys: Iterator[K]) -> Iterator[tuple[K, V]]:
+810 486 yield (key, od[key])
+843 485 for key in keys:
+919 492 def __init__(self, od: "OrderedDict[K, V]") -> None:
+921 493 self._od = od
+925 495 def __len__(self) -> int:
+927 496 return len(self._od)
+931 498 def __iter__(self) -> Iterator[K]:
+933 499 return _links(self._od, self._od._first, self._od._state)
+937 501 def __reversed__(self) -> Iterator[K]:
+939 502 return _links_reversed(self._od, self._od._last, self._od._state)
+943 504 def __contains__(self, key: K, /) -> bool:
+947 505 return key in self._od
+953 507 def __repr__(self) -> str:
+961 508 return f"odict_keys({list(self._od._as_dict())!r})"
+968 514 def __init__(self, od: "OrderedDict[K, V]") -> None:
+970 515 self._od = od
+974 517 def __len__(self) -> int:
+976 518 return len(self._od)
+980 520 def __iter__(self) -> Iterator[V]:
+983 521 return _values_of(self._od, _links(self._od, self._od._first, self._od._state))
+991 523 def __reversed__(self) -> Iterator[V]:
+994 524 return _values_of(self._od, _links_reversed(self._od, self._od._last, self._od._state))
+1002 526 def __contains__(self, value: V, /) -> bool:
+1008 527 return value in list(self._od._as_dict().values())
+1015 529 def __repr__(self) -> str:
+1023 530 return f"odict_values({list(self._od._as_dict().values())!r})"
+1030 536 def __init__(self, od: "OrderedDict[K, V]") -> None:
+1032 537 self._od = od
+1036 539 def __len__(self) -> int:
+1038 540 return len(self._od)
+1042 542 def __iter__(self) -> Iterator[tuple[K, V]]:
+1045 543 return _items_of(self._od, _links(self._od, self._od._first, self._od._state))
+1053 545 def __reversed__(self) -> Iterator[tuple[K, V]]:
+1056 546 return _items_of(self._od, _links_reversed(self._od, self._od._last, self._od._state))
+1064 548 def __repr__(self) -> str:
+1072 549 return f"odict_items({list(self._od._as_dict().items())!r})"
+1079 559 def __init__(self, iterable: Iterable[tuple[K, V]] | None = None, /, *, _mapping: dict[K, V] | None = None) -> None:
+1089 560 self._d: dict[K, V] = {}
+1091 561 self._map: dict[K, _Link[K]] = {}
+1093 562 self._first: _Link[K] | None = None
+1094 563 self._last: _Link[K] | None = None
+1095 564 self._state = 0
+1096 565 self._in_repr = False
+1097 566 self.update(iterable, _mapping=_mapping)
+1104 568 def _dict(self) -> dict[K, V]:
+1106 569 return self._d
+1110 571 def _as_dict(self) -> dict[K, V]:
+1113 572 return {key: self._d[key] for key in _links(self, self._first, self._state)}
+1133 574 def _append(self, link: _Link[K]) -> None:
+1135 575 last = self._last
+1136 576 link.prev = last
+1137 577 link.next = None
+1138 578 if last is None:
+1139 579 self._first = link
+1141 581 last.next = link
+1143 582 self._last = link
+1144 583 self._state += 1
+1148 585 def _unlink(self, link: _Link[K]) -> None:
+1150 586 before = link.prev
+1151 587 after = link.next
+1152 588 if before is None:
+1153 589 self._first = after
+1155 591 before.next = after
+1157 592 if after is None:
+1158 593 self._last = before
+1160 595 after.prev = before
+1162 596 self._state += 1
+1166 598 def __len__(self) -> int:
+1168 599 return len(self._d)
+1172 601 def __iter__(self) -> Iterator[K]:
+1174 602 return _links(self, self._first, self._state)
+1178 604 def __reversed__(self) -> Iterator[K]:
+1180 605 return _links_reversed(self, self._last, self._state)
+1184 607 def __contains__(self, key: K, /) -> bool:
+1186 608 return key in self._d
+1190 610 def __getitem__(self, key: K, /) -> V:
+1192 611 return self._d[key]
+1196 613 def __setitem__(self, key: K, value: V, /) -> None:
+1201 614 if key not in self._d:
+1203 615 link = _Link(key)
+1206 616 self._map[key] = link
+1209 617 self._append(link)
+1214 618 self._d[key] = value
+1220 620 def __delitem__(self, key: K, /) -> None:
+1225 621 del self._d[key]
+1229 622 self._unlink(self._map.pop(key))
+1236 624 def __repr__(self) -> str:
+1245 625 if self._in_repr:   # it holds itself, as a value whose repr shows it
+1246 626 return "..."
+1248 627 if not self._d:
+1249 628 return "OrderedDict()"
+1251 629 self._in_repr = True
+1252 630 try:
+1256 631 return f"OrderedDict({self._as_dict()!r})"
+l 1253 1262
+1264 633 self._in_repr = False
+l 1263 1265
+1266 630 try:
+1272 635 def keys(self) -> odict_keys[K, V]:
+1276 637 return odict_keys(self)
+1281 639 def values(self) -> odict_values[K, V]:
+1285 641 return odict_values(self)
+1290 643 def items(self) -> odict_items[K, V]:
+1294 645 return odict_items(self)
+1299 647 def update(self, iterable: Iterable[tuple[K, V]] | None = None, /, *, _mapping: dict[K, V] | None = None) -> None:
+1313 649 if iterable is not None:
+1318 650 for key, value in iterable:
+1326 651 self[key] = value
+1332 650 for key, value in iterable:
+1334 652 if _mapping is not None:
+1335 653 for key, value in _mapping.items():
+1341 654 self[key] = value
+1351 656 def clear(self) -> None:
+1353 658 self._d.clear()
+1354 659 self._map.clear()
+1355 660 self._first = None
+1356 661 self._last = None
+1357 662 self._state += 1
+1365 664 def pop(self, key: K, /, *default: V) -> V:
+1371 670 if key not in self._d and default:
+1374 671 return default[0]
+1379 672 value = self._d.pop(key)
+1384 673 self._unlink(self._map.pop(key))
+1388 674 return value
+1395 676 def popitem(self, last: bool = True) -> tuple[K, V]:
+1398 681 link = self._last if last else self._first
+1401 682 if link is None:
+1403 683 raise KeyError("dictionary is empty")
+1406 684 self._unlink(link)
+1408 685 del self._map[link.key]
+1411 686 return (link.key, self._d.pop(link.key))
+1422 688 def move_to_end(self, key: K, last: bool = True) -> None:
+1424 693 link = self._map[key]
+1427 694 if link is (self._last if last else self._first):
+1430 695 return
+1434 696 self._unlink(link)
+1436 697 if last:
+1437 698 self._append(link)
+1439 699 return
+1441 700 first = self._first
+1442 701 link.prev = None
+1443 702 link.next = first
+1444 703 if first is None:
+1445 704 self._last = link
+1447 706 first.prev = link
+1449 707 self._first = link
+1450 708 self._state += 1
+1457 710 def setdefault(self, key: K, default: V) -> V:
+1463 715 if key not in self._d:
+1465 716 self[key] = default
+1472 717 return self._d[key]
+1477 719 def copy(self) -> "OrderedDict[K, V]":
+1481 721 return OrderedDict(_mapping=self._as_dict())
+1495 723 def __copy__(self) -> "OrderedDict[K, V]":
+1499 725 return self.copy()
+1505 727 def __eq__(self, other: object) -> bool:
+1510 728 if not isinstance(other, OrderedDict):
+1511 729 return NotImplemented
+1517 730 return self._d == other._d and list(self) == list(other)
+l 1527 1534
+l 1535 1538
+l 1548 1555
+l 1556 1559
+1569 732 def __or__(self, value: dict[K, V], /) -> "OrderedDict[K, V]":
+1575 733 d = self.copy()
+1578 734 d.update(_mapping=value)
+1581 735 return d
+1585 737 def __ior__(self, value: dict[K, V], /) -> "OrderedDict[K, V]":
+1592 738 self.update(_mapping=value)
+1595 739 return self
 file collections.impl.cpp ../../stdlib/collections.py
 file std_ordered_dict.cppm std_ordered_dict.py
 53 33 class LRU:

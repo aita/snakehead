@@ -331,6 +331,7 @@ let runtime_raises (call : bcpp) =
   | "snakehead::free_var" -> [ name_error ]   (* a closure's read of a local not assigned yet *)
   | "pop" | "erase" -> [ index_error; key_error; value_error ]   (* a nan key *)
   | "remove" -> [ value_error; key_error ]
+  | "popitem" -> [ key_error ]
   | "contains" | "extend" -> [ value_error; type_error ]
   | "snakehead::list_fsum" -> []
   | "snakehead::sorted" | "sort" -> []

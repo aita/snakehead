@@ -1,0 +1,40 @@
+snakehead-interface 1
+module special_methods_aug (special_methods_aug.py)
+imports collections
+class V: heap
+  field n: int
+  def __init__(n: int) -> None: may raise RecursionError; noalloc; escapes n
+  def __add__(other: V) -> V: may raise RecursionError; may allocate
+  def __neg__() -> V: may raise RecursionError; may allocate
+  def __pos__() -> V: may raise RecursionError; may allocate
+  def __invert__() -> V: may raise RecursionError; may allocate
+class Bag: heap
+  field xs: list[int]
+  def __init__(xs: list[int]) -> None: may raise RecursionError; noalloc; escapes xs
+  def __len__() -> int: may raise RecursionError; noalloc
+  def __getitem__(i: int) -> int: may raise IndexError, RecursionError; noalloc
+  def __setitem__(i: int, v: int) -> None: may raise IndexError, RecursionError; noalloc; escapes v
+  def __iadd__(other: list[int]) -> Bag: may raise RecursionError; noalloc; escapes self, other
+class Holder: heap
+  field v: V
+  field c: Counter[str]
+  field bag: Bag
+  field maybe: Bag | None
+  def __init__() -> None: may raise RecursionError, RuntimeError, IndexError, ValueError; may allocate
+  def p() -> Counter[str]: may raise RecursionError; noalloc
+  def opt() -> Bag | None: may raise RecursionError; noalloc
+class Outer: heap
+  field h: Holder
+  def __init__() -> None: may raise RecursionError, RuntimeError, IndexError, ValueError; may allocate
+def bump() -> int: may raise RecursionError; may allocate
+def swap(h: Holder) -> int: may raise RuntimeError, IndexError, ValueError, RecursionError; may allocate
+def replace(h: Holder) -> list[int]: may raise RecursionError; may allocate
+def drop() -> None: may raise RecursionError; noalloc
+def truth() -> str: may raise ValueError, RecursionError; may allocate
+def get(b: Bag | None) -> Bag | None: may raise RecursionError; noalloc; escapes b
+def once() -> None: may raise RecursionError, ValueError, RuntimeError, IndexError; may allocate
+def plain() -> None: may raise RecursionError, ValueError, RuntimeError, IndexError, KeyError, KeyboardInterrupt; may allocate
+def main() -> None: may raise RecursionError, ValueError, RuntimeError, IndexError, KeyError, KeyboardInterrupt, TypeError; may allocate
+def $init() -> None: may raise RecursionError, ValueError, RuntimeError, IndexError, KeyError, KeyboardInterrupt, TypeError; may allocate
+def $start() -> None: may raise RecursionError, ValueError, RuntimeError, IndexError, KeyError, KeyboardInterrupt, TypeError; may allocate
+cpp-interface 10539712396828f1ec9f26d19ff42387

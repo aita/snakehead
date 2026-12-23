@@ -2134,6 +2134,18 @@ const NativeEntry native_table[] = {
         else
             *r = n > 2 ? dict<Int, Word>::of_object(static_cast<VDictI*>(a[0].p)).pop(iv(a[1]), a[2])
                        : dict<Int, Word>::of_object(static_cast<VDictI*>(a[0].p)).pop(iv(a[1])); NE},
+    {"dict.popitem", NV(x)   // (d, the tuple's type): the last item, removed
+        Object* t = new_tuple(2, tref_of(native_image, static_cast<std::uint32_t>(iv(a[1]).value())));
+        if (is_dict_s(a[0].p)) {
+            const auto e = dict<str, Word>::of_object(static_cast<VDictS*>(a[0].p)).popitem();
+            fields_of(t)[0] = of_str(e.first);
+            fields_of(t)[1] = e.second;
+        } else {
+            const auto e = dict<Int, Word>::of_object(static_cast<VDictI*>(a[0].p)).popitem();
+            fields_of(t)[0] = wI(e.first);
+            fields_of(t)[1] = e.second;
+        }
+        *r = wp(t); NE},
     {"dict.copy", NV(x)   // the copy keeps the dict's variant (how its values are traced)
         Object* c = is_dict_s(a[0].p) ? static_cast<Object*>(dict<str, Word>::of_object(static_cast<VDictS*>(a[0].p)).copy().object())
                                       : static_cast<Object*>(dict<Int, Word>::of_object(static_cast<VDictI*>(a[0].p)).copy().object());
@@ -2205,7 +2217,7 @@ const NativeEntry native_table[] = {
                 return -1;
             }
             std::int64_t i = iv(a[1]).value() - 1;
-            while (i >= 0 && !t.entries[static_cast<std::size_t>(i)].live)
+            while (i >= 0 && (i >= static_cast<std::int64_t>(t.entries.size()) || !t.entries[static_cast<std::size_t>(i)].live))
                 --i;
             return i;
         };

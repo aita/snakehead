@@ -9,6 +9,7 @@ class deque: heap
   field _right: list[T]
   field _limit: int
   field _state: int
+  field _in_repr: bool
   def __init__(iterable: Iterator[T] | None, maxlen: int | None) -> None: may raise ValueError, RuntimeError, RecursionError, KeyboardInterrupt, IndexError, KeyError; may allocate; escapes maxlen
   def maxlen() -> int | None: noalloc
   def _fill_left() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, IndexError; may allocate
@@ -46,6 +47,7 @@ class deque: heap
 class defaultdict: heap
   field default_factory: Callable[[], V] | None
   field _shown: str
+  field _in_repr: bool
   field _d: dict[K, V]
   def __init__(default_factory: Callable[[], V] | None, iterable: Iterator[tuple[K, V]] | None, _mapping: dict[K, V] | None, _shown: str) -> None: may raise RuntimeError, IndexError, ValueError, RecursionError, KeyboardInterrupt; may allocate; escapes default_factory, _mapping, _shown
   def _dict() -> dict[K, V]: noalloc
@@ -58,9 +60,10 @@ class defaultdict: heap
   def __setitem__(key: K, value: V) -> None: may raise ValueError, RecursionError, KeyboardInterrupt; may allocate; escapes key, value
   def __delitem__(key: K) -> None: may raise ValueError, RecursionError, KeyboardInterrupt, IndexError, KeyError; noalloc; escapes key
   def __repr__() -> str: may raise ValueError, RecursionError, KeyboardInterrupt; may allocate
-  def popitem() -> tuple[K, V]: may raise KeyError, ValueError, RecursionError, KeyboardInterrupt, RuntimeError, StopIteration, IndexError; may allocate
+  def popitem() -> tuple[K, V]: may raise ValueError, RecursionError, KeyboardInterrupt, KeyError; noalloc
   def copy() -> defaultdict[K, V]: may raise RuntimeError, IndexError, ValueError, RecursionError, KeyboardInterrupt; may allocate
   def __copy__() -> defaultdict[K, V]: may raise RuntimeError, IndexError, ValueError, RecursionError, KeyboardInterrupt; may allocate
   def __eq__(other: defaultdict[K, V]) -> bool: may raise ValueError, RecursionError, KeyboardInterrupt; noalloc
-  def __or__(value: defaultdict[K, V]) -> defaultdict[K, V]: may raise RuntimeError, IndexError, ValueError, RecursionError, KeyboardInterrupt; may allocate
-cpp-interface c140bf1a2cb794666bb3484063d5d133
+  def __or__(value: dict[K, V]) -> defaultdict[K, V]: may raise RuntimeError, IndexError, ValueError, RecursionError, KeyboardInterrupt; may allocate; escapes value
+  def __ior__(value: dict[K, V]) -> defaultdict[K, V]: may raise ValueError, RecursionError, KeyboardInterrupt; may allocate; escapes self, value
+cpp-interface e86b87e4f9f0e4af19c130f76048ec08

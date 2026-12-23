@@ -239,7 +239,12 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
       `subtract()` are typeshed's overloads: `Check.mapping_args` passes a mapping, or the
       keyword arguments of `Counter(a=1)`, as the parameter `_mapping`; the two in one call are
       not supported yet. A class given as the factory is shown in the repr
-      (`Check.shown_class`).
+      (`Check.shown_class`), also after `d.default_factory = ...`. Two of different classes
+      compare as dicts (`OrderedDict(a=1) == Counter(a=1)`); `|` and `|=` of a `defaultdict` or an
+      `OrderedDict` take a dict or one of these classes, not an iterable of pairs. `popitem()` is
+      O(1) amortised (`dict.popitem()`, which plain dicts have too).
+    - One that holds itself shows itself as CPython's does (`deque([M([...])])`,
+      `defaultdict(..., {...})`, `...` in an `OrderedDict`).
     - `OrderedDict` is CPython's Python version: a linked list of the keys beside the dict, so
       `move_to_end()` and `popitem()` are O(1) at both ends; `keys()`, `values()` and `items()`
       give live views (`odict_keys`...: iterated, `len()`, `in` but for items, `reversed()`, repr;
@@ -249,7 +254,7 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
       generator expression, taken whole before the object is made (`d.extend(x for x in xs)` is an
       error, as a set is, whose order is CPython's hash order).
     - Tests: `tests/cases/std_deque.py`, `std_counter.py`, `std_defaultdict.py`,
-      `std_ordered_dict.py`, `std_collections.py`, `tests/rejects/deque_*.py`.
+      `std_ordered_dict.py`, `std_collections.py`, `std_collections_more.py`, `tests/rejects/deque_*.py`.
   - `bisect`: `bisect_left`, `bisect_right`, `bisect`, `insort_left`, `insort_right`,
     `insort` (lists, without `key=`).
   - `itertools`: `count` (ints), `cycle`, `repeat`, `chain`, `islice`, `accumulate`,

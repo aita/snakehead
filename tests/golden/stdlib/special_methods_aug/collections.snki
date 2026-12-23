@@ -1,0 +1,85 @@
+snakehead-interface 1
+module collections (../../stdlib/collections.py)
+imports 
+def _deque_items[T](d: deque[T], state: int) -> Iterator[T]: generator; may raise RuntimeError, IndexError; may allocate; escapes d, state
+def _deque_items_reversed[T](d: deque[T], state: int) -> Iterator[T]: generator; may raise RuntimeError, IndexError; may allocate; escapes d, state
+def _move[T](a: list[T], b: list[T], n: int) -> None: may raise IndexError, KeyError, ValueError; may allocate
+class deque: heap
+  field _left: list[T]
+  field _right: list[T]
+  field _limit: int
+  field _state: int
+  field _in_repr: bool
+  def __init__(iterable: Iterator[T] | None, maxlen: int | None) -> None: may raise ValueError, RuntimeError, IndexError, KeyError; may allocate; escapes maxlen
+  def maxlen() -> int | None: noalloc
+  def _fill_left() -> None: may raise IndexError, ValueError; may allocate
+  def _fill_right() -> None: may raise IndexError, ValueError; may allocate
+  def append(x: T) -> None: may raise IndexError, ValueError, KeyError; may allocate; escapes x
+  def appendleft(x: T) -> None: may raise IndexError, ValueError, KeyError; may allocate; escapes x
+  def pop() -> T: may raise IndexError, ValueError, KeyError; may allocate
+  def popleft() -> T: may raise IndexError, ValueError, KeyError; may allocate
+  def extend(iterable: Iterator[T]) -> None: may raise RuntimeError, ValueError, IndexError, KeyError; may allocate
+  def extendleft(iterable: Iterator[T]) -> None: may raise RuntimeError, ValueError, IndexError, KeyError; may allocate
+  def _items() -> list[T]: may raise ValueError; may allocate
+  def __len__() -> int: noalloc
+  def __iter__() -> Iterator[T]: may allocate; escapes self
+  def _iter_of(other: deque[T]) -> Iterator[T]: may raise ValueError; may allocate; escapes other
+  def __reversed__() -> Iterator[T]: may allocate; escapes self
+  def __getitem__(i: int) -> T: may raise IndexError; may allocate
+  def __setitem__(i: int, x: T) -> None: may raise IndexError; may allocate; escapes x
+  def __delitem__(i: int) -> None: may raise IndexError, KeyError, ValueError; may allocate
+  def __contains__(x: T) -> bool: may raise IndexError, RuntimeError; may allocate; escapes x
+  def __repr__() -> str: may raise ValueError; may allocate
+  def clear() -> None: may allocate
+  def copy() -> deque[T]: may raise ValueError, RuntimeError, IndexError, KeyError; may allocate
+  def __copy__() -> deque[T]: may raise ValueError, RuntimeError, IndexError, KeyError; may allocate
+  def reverse() -> None: noalloc
+  def rotate(n: int) -> None: may raise ZeroDivisionError, IndexError, ValueError, KeyError; may allocate; escapes n
+  def insert(i: int, x: T) -> None: may raise IndexError; may allocate; escapes x
+  def count(x: T) -> int: may raise IndexError, RuntimeError; may allocate; escapes x
+  def index(x: T, start: int, stop: int | None) -> int: may raise IndexError, RuntimeError, ValueError; may allocate; escapes x, stop
+  def remove(value: T) -> None: may raise IndexError, KeyError, ValueError; may allocate; escapes value
+  def __iadd__(value: Iterator[T]) -> deque[T]: may raise RuntimeError, ValueError, IndexError, KeyError; may allocate; escapes self
+  def __add__(value: deque[T]) -> deque[T]: may raise ValueError, RuntimeError, IndexError, KeyError; may allocate
+  def __mul__(value: int) -> deque[T]: may raise ValueError, RuntimeError, IndexError, KeyError; may allocate
+  def __imul__(value: int) -> deque[T]: may raise ValueError, IndexError, KeyError; may allocate; escapes self
+  def __eq__(other: deque[T]) -> bool: may raise ValueError; may allocate
+class Counter: heap
+  field _d: dict[K, int]
+  def __init__(iterable: Iterator[K] | None, _mapping: dict[K, int] | None) -> None: may raise RuntimeError, IndexError, ValueError; may allocate
+  def _dict() -> dict[K, int]: noalloc
+  def _as_dict() -> dict[K, int]: noalloc
+  def __len__() -> int: noalloc
+  def __iter__() -> Iterator[K]: may allocate
+  def __reversed__() -> Iterator[K]: may allocate
+  def __contains__(key: K) -> bool: may raise ValueError; noalloc
+  def __getitem__(key: K) -> int: may raise ValueError; noalloc; escapes key
+  def __setitem__(key: K, value: int) -> None: may raise ValueError; may allocate; escapes key, value
+  def __delitem__(elem: K) -> None: may raise ValueError, IndexError, KeyError; noalloc; escapes elem
+  def total() -> int: may allocate
+  def most_common(n: int | None) -> list[tuple[K, int]]: may raise ValueError; may allocate; escapes n
+  def elements() -> Iterator[K]: noalloc; escapes self
+  def update(iterable: Iterator[K] | None, _mapping: dict[K, int] | None) -> None: may raise RuntimeError, IndexError, ValueError; may allocate
+  def subtract(iterable: Iterator[K] | None, _mapping: dict[K, int] | None) -> None: may raise RuntimeError, IndexError, ValueError; may allocate
+  def popitem() -> tuple[K, int]: may raise KeyError; noalloc
+  def copy() -> Counter[K]: may raise RuntimeError, IndexError, ValueError; may allocate
+  def __copy__() -> Counter[K]: may raise RuntimeError, IndexError, ValueError; may allocate
+  def __repr__() -> str: may raise ValueError; may allocate
+  def __eq__(other: Counter[K]) -> bool: may raise RuntimeError, ValueError; noalloc
+  def __le__(other: Counter[K]) -> bool: may raise RuntimeError, ValueError; noalloc
+  def __lt__(other: Counter[K]) -> bool: may raise RuntimeError, ValueError; noalloc
+  def __ge__(other: Counter[K]) -> bool: may raise RuntimeError, ValueError; noalloc
+  def __gt__(other: Counter[K]) -> bool: may raise RuntimeError, ValueError; noalloc
+  def __add__(other: Counter[K]) -> Counter[K]: may raise RuntimeError, IndexError, ValueError; may allocate
+  def __sub__(other: Counter[K]) -> Counter[K]: may raise RuntimeError, IndexError, ValueError; may allocate
+  def __or__(other: Counter[K]) -> Counter[K]: may raise RuntimeError, IndexError, ValueError; may allocate
+  def __and__(other: Counter[K]) -> Counter[K]: may raise RuntimeError, IndexError, ValueError; may allocate
+  def __pos__() -> Counter[K]: may raise RuntimeError, IndexError, ValueError; may allocate
+  def __neg__() -> Counter[K]: may raise RuntimeError, IndexError, ValueError; may allocate
+  def _keep_positive() -> Counter[K]: may raise ValueError, IndexError, KeyError; may allocate; escapes self
+  def __iadd__(other: Counter[K]) -> Counter[K]: may raise RuntimeError, ValueError, IndexError, KeyError; may allocate; escapes self
+  def __isub__(other: Counter[K]) -> Counter[K]: may raise RuntimeError, ValueError, IndexError, KeyError; may allocate; escapes self
+  def __ior__(other: Counter[K]) -> Counter[K]: may raise RuntimeError, ValueError, IndexError, KeyError; may allocate; escapes self
+  def __iand__(other: Counter[K]) -> Counter[K]: may raise RuntimeError, ValueError, IndexError, KeyError; may allocate; escapes self
+def Counter_elements[K](self: Counter[K]) -> Iterator[K]: generator; noalloc; escapes self
+cpp-interface 037460dbc0ad3360ee204643c09510ee

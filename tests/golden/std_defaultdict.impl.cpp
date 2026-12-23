@@ -922,9 +922,8 @@ void main()
     snakehead::shadow::safe_point();
     // L69: print(m, m.default_factory is None, m | c)
     bool snk_h_print_arg1_69_4 = m->default_factory == nullptr;
-    ::snk::collections::defaultdict<snakehead::str, snakehead::Int>* snk_h_print_arg2_69_4 = m->snk_u_ZuZuor_Zu(c);
+    ::snk::collections::defaultdict<snakehead::str, snakehead::Int>* snk_h_print_arg2_69_4 = m->snk_u_ZuZuor_Zu(c->_as_dict());
     snakehead::shadow::root<93>(snk_roots_, snk_h_print_arg2_69_4);
-    snakehead::shadow::root<85>(snk_roots_, c);
     SNK_CHECK(69);
     snakehead::shadow::safe_point();
     snakehead::str snk_h_print_text0_69_4 = m->str_();

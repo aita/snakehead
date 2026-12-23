@@ -73,6 +73,7 @@ class deque[T]:
         self._right: list[T] = []
         self._limit = -1 if maxlen is None else maxlen
         self._state = 0
+        self._in_repr = False
         if iterable is not None:
             self.extend(iterable)
 
@@ -202,9 +203,15 @@ class deque[T]:
         return False
 
     def __repr__(self) -> str:
-        if self._limit < 0:
-            return f"deque({self._items()!r})"
-        return f"deque({self._items()!r}, maxlen={self._limit})"
+        if self._in_repr:   # it holds itself, as an item whose repr shows it
+            return "[...]"
+        self._in_repr = True
+        try:
+            if self._limit < 0:
+                return f"deque({self._items()!r})"
+            return f"deque({self._items()!r}, maxlen={self._limit})"
+        finally:
+            self._in_repr = False
 
     def clear(self) -> None:
         """Remove all elements from the deque."""
@@ -361,6 +368,7 @@ class defaultdict[K, V]:
                  *, _mapping: dict[K, V] | None = None, _shown: str = "<function>") -> None:
         self.default_factory = default_factory
         self._shown = _shown
+        self._in_repr = False
         self._d: dict[K, V] = {}
         if iterable is not None:
             for k, v in iterable:
@@ -402,7 +410,13 @@ class defaultdict[K, V]:
 
     def __repr__(self) -> str:
         shown = "None" if self.default_factory is None else self._shown
-        return f"defaultdict({shown}, {self._d!r})"
+        if self._in_repr:   # it holds itself, as a value whose repr shows it
+            return f"defaultdict({shown}, {{...}})"
+        self._in_repr = True
+        try:
+            return f"defaultdict({shown}, {self._d!r})"
+        finally:
+            self._in_repr = False
 
     def popitem(self) -> tuple[K, V]:
         """Remove and return a (key, value) pair as a 2-tuple.
@@ -410,10 +424,7 @@ class defaultdict[K, V]:
         Pairs are returned in LIFO (last-in, first-out) order.
         Raises KeyError if the dict is empty.
         """
-        if not self._d:
-            raise KeyError("popitem(): dictionary is empty")
-        key = next(reversed(self._d.keys()))
-        return (key, self._d.pop(key))
+        return self._d.popitem()
 
     def copy(self) -> "defaultdict[K, V]":
         """D.copy() -> a shallow copy of D."""
@@ -428,10 +439,14 @@ class defaultdict[K, V]:
             return NotImplemented
         return self._d == other._d
 
-    def __or__(self, value: "defaultdict[K, V]", /) -> "defaultdict[K, V]":
+    def __or__(self, value: dict[K, V], /) -> "defaultdict[K, V]":
         d = self.copy()
-        d._d.update(value._d)
+        d._d.update(value)
         return d
+
+    def __ior__(self, value: dict[K, V], /) -> "defaultdict[K, V]":
+        self._d.update(value)
+        return self
 
 
 class _Link[K]:
@@ -547,6 +562,7 @@ class OrderedDict[K, V]:
         self._first: _Link[K] | None = None
         self._last: _Link[K] | None = None
         self._state = 0
+        self._in_repr = False
         self.update(iterable, _mapping=_mapping)
 
     def _dict(self) -> dict[K, V]:
@@ -606,9 +622,15 @@ class OrderedDict[K, V]:
         self._unlink(self._map.pop(key))
 
     def __repr__(self) -> str:
+        if self._in_repr:   # it holds itself, as a value whose repr shows it
+            return "..."
         if not self._d:
             return "OrderedDict()"
-        return f"OrderedDict({self._as_dict()!r})"
+        self._in_repr = True
+        try:
+            return f"OrderedDict({self._as_dict()!r})"
+        finally:
+            self._in_repr = False
 
     def keys(self) -> odict_keys[K, V]:
         """D.keys() -> a set-like object providing a view on D's keys"""
@@ -707,10 +729,14 @@ class OrderedDict[K, V]:
             return NotImplemented
         return self._d == other._d and list(self) == list(other)
 
-    def __or__(self, value: "OrderedDict[K, V]", /) -> "OrderedDict[K, V]":
+    def __or__(self, value: dict[K, V], /) -> "OrderedDict[K, V]":
         d = self.copy()
-        d.update(_mapping=value._as_dict())
+        d.update(_mapping=value)
         return d
+
+    def __ior__(self, value: dict[K, V], /) -> "OrderedDict[K, V]":
+        self.update(_mapping=value)
+        return self
 
 
 class Counter[K]:
@@ -810,10 +836,7 @@ class Counter[K]:
         Pairs are returned in LIFO (last-in, first-out) order.
         Raises KeyError if the dict is empty.
         """
-        if not self._d:
-            raise KeyError("popitem(): dictionary is empty")
-        key = next(reversed(self._d.keys()))
-        return (key, self._d.pop(key))
+        return self._d.popitem()
 
     def copy(self) -> "Counter[K]":
         """Return a shallow copy."""
@@ -900,6 +923,24 @@ class Counter[K]:
             newcount = min(count, other[elem])
             if newcount > 0:
                 result[elem] = newcount
+        return result
+
+    def __pos__(self) -> "Counter[K]":
+        """Adds an empty counter, effectively stripping negative and zero counts"""
+        result: Counter[K] = Counter()
+        for elem, count in self._d.items():
+            if count > 0:
+                result[elem] = count
+        return result
+
+    def __neg__(self) -> "Counter[K]":
+        """Subtracts from an empty counter.  Strips positive and zero counts,
+        and flips the sign on negative counts.
+        """
+        result: Counter[K] = Counter()
+        for elem, count in self._d.items():
+            if count < 0:
+                result[elem] = 0 - count
         return result
 
     def _keep_positive(self) -> "Counter[K]":

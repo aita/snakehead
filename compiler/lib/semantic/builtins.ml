@@ -357,6 +357,7 @@ let container_method ~loc t name nargs =
   | TDict (k, v), "pop", 1 -> Some ([ k ], v, true, true)
   | TDict (k, v), "pop", 2 -> Some ([ k; v ], v, true, false)
   | TDict (k, v), "setdefault", 2 -> Some ([ k; v ], v, true, false)
+  | TDict (k, v), "popitem", 0 -> Some ([], TTuple [ k; v ], true, true)
   | TDict (k, v), "keys", 0 -> Some ([], TDictView (VKeys, k, v), false, false)   (* live views *)
   | TDict (k, v), "values", 0 -> Some ([], TDictView (VValues, k, v), false, false)
   | TDict (k, v), "items", 0 -> Some ([], TDictView (VItems, k, v), false, false)

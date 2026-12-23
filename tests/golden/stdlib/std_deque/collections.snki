@@ -9,6 +9,7 @@ class deque: heap
   field _right: list[T]
   field _limit: int
   field _state: int
+  field _in_repr: bool
   def __init__(iterable: Iterator[T] | None, maxlen: int | None) -> None: may raise ValueError, RuntimeError, RecursionError, KeyboardInterrupt, IndexError, KeyError; may allocate; escapes maxlen
   def maxlen() -> int | None: noalloc
   def _fill_left() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, IndexError, KeyError; may allocate
@@ -43,4 +44,4 @@ class deque: heap
   def __mul__(value: int) -> deque[T]: may raise ValueError, RecursionError, KeyboardInterrupt, IndexError, KeyError, RuntimeError; may allocate
   def __imul__(value: int) -> deque[T]: may raise ValueError, RecursionError, KeyboardInterrupt, IndexError, KeyError; may allocate; escapes self
   def __eq__(other: deque[T]) -> bool: may raise ValueError, RecursionError, KeyboardInterrupt, IndexError, KeyError; may allocate
-cpp-interface 517481210f90a3b53985a38dd3f1abf2
+cpp-interface 16af5ab2e75ad578f8385c5abcf0fb0f

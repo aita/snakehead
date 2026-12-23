@@ -99,11 +99,16 @@ let check_type_args (p : program) =
             Syntax.Diag.warn Syntax.Diag.May_diff c.cloc ~hint:"write an __eq__ on it"
               "%s is held by a generic class or function, where it is compared as the same object: a field of it cannot be compared as CPython does" c.cname
           end) !Type_args.classes;
+  let seen : cls list ref = ref [] in   (* a class may hold itself: @dataclass class N: c: deque["N"] *)
   let rec shown () =
     match !Type_args.printed with
+    | (_, _, c) :: rest when List.exists (fun (k : cls) -> generic_of k == generic_of c && List.for_all2 equal_ty k.targs c.targs) !seen ->
+      Type_args.printed := rest;
+      shown ()
     | [] -> ()
     | (m, loc, c) :: rest ->
       Type_args.printed := rest;
+      seen := c :: !seen;
       if List.memq (generic_of c) !Type_args.showing then begin
         enter_mod m;
         List.iter (Builtins.printable_check loc) c.targs

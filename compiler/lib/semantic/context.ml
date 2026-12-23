@@ -77,6 +77,14 @@ module Hidden = struct
   (* k of `o[k] op= v` where o's class has a __getitem__ and k runs code, evaluated once *)
   let item_key (loc : A.loc) = h (Printf.sprintf "key%d_%d" loc.line loc.col)
 
+  (* a condition's value read twice (`if o.p:` of a T | None whose class has a __bool__), and its answer *)
+  let tested (loc : A.loc) = h (Printf.sprintf "tested%d_%d" loc.line loc.col)
+
+  let test_answer (loc : A.loc) = h (Printf.sprintf "test_answer%d_%d" loc.line loc.col)
+
+  (* the text of the factory assigned to a defaultdict's default_factory *)
+  let shown_text = h "shown_text"
+
   (* the item that statement changes *)
   let aug_item (loc : A.loc) = h (Printf.sprintf "aug_item%d_%d" loc.line loc.col)
 

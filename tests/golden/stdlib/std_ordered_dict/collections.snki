@@ -39,6 +39,7 @@ class OrderedDict: heap
   field _first: _Link[K] | None
   field _last: _Link[K] | None
   field _state: int
+  field _in_repr: bool
   def __init__(iterable: Iterator[tuple[K, V]] | None, _mapping: dict[K, V] | None) -> None: may raise RuntimeError, ValueError, KeyError; may allocate
   def _dict() -> dict[K, V]: noalloc
   def _as_dict() -> dict[K, V]: may raise RuntimeError, ValueError, KeyError; may allocate; escapes self
@@ -64,5 +65,6 @@ class OrderedDict: heap
   def copy() -> OrderedDict[K, V]: may raise RuntimeError, ValueError, KeyError; may allocate; escapes self
   def __copy__() -> OrderedDict[K, V]: may raise RuntimeError, ValueError, KeyError; may allocate; escapes self
   def __eq__(other: OrderedDict[K, V]) -> bool: may raise RuntimeError, ValueError, KeyError; may allocate; escapes self, other
-  def __or__(value: OrderedDict[K, V]) -> OrderedDict[K, V]: may raise RuntimeError, ValueError, KeyError; may allocate; escapes self, value
-cpp-interface 248937c40834ec9e8ecb80cae64fbe14
+  def __or__(value: dict[K, V]) -> OrderedDict[K, V]: may raise RuntimeError, ValueError, KeyError; may allocate; escapes self
+  def __ior__(value: dict[K, V]) -> OrderedDict[K, V]: may raise RuntimeError, ValueError, KeyError; may allocate; escapes self
+cpp-interface 4e7286023f2f84d369b9b70162af87a8
