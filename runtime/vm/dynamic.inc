@@ -165,6 +165,8 @@ bool dyn_compare(DOp op, Word a, Word b);
 // keys equal as CPython's dict compares them: the same object, or == (a class's __eq__)
 bool key_equal(const AnyKey& a, const AnyKey& b) { return a.w.u == b.w.u || dyn_compare(DOp::Eq, a.w, b.w); }
 
+bool same_object(const AnyKey& a, const AnyKey& b) { return a.w.u == b.w.u; }
+
 std::string repr_text(const AnyKey& k) { return any_text(k.w, false); }
 
 int dicts_equal(Object* a, Object* b)
@@ -2472,10 +2474,11 @@ Word dyn_callmethod(Word* args, std::uint32_t n, std::string_view spec)
         if (name == "popitem" && n == 1) {
             if (d.size().value() == 0)
                 throw_text<KeyError>("popitem(): dictionary is empty");
-            const Word items = dict_a_list(v, 2);
-            const Word last = any_of_element(items.p, list_size(items.p) - 1);
-            d.pop(AnyKey{fields_of(last.p)[0]});
-            return last;
+            Object* t = new_tuple(2, TREF_ANY);   // (first: it may collect)
+            const auto e = d.popitem();
+            fields_of(t)[0] = e.first.w;
+            fields_of(t)[1] = e.second;
+            return wp(t);
         }
         no_method(v, name);
     }
