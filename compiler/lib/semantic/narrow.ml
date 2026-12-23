@@ -308,7 +308,9 @@ let ast_runs_code fs (e : A.expr) =
   | A.Dict (ks, _) -> not (List.for_all (function Some k -> plain k | None -> false) ks)   (* hashing the keys *)
   | A.Set xs -> not (List.for_all plain xs)
   | A.FormattedValue (v, _, _) -> not (plain v)
-  | A.NamedExpr _ | A.JoinedStr _ | A.Constant _ | A.Attribute _ | A.Starred _ | A.Name _ | A.List _ | A.Tuple _
+  | A.Attribute (_, f) -> List.exists (fun (c : cls) -> List.exists (fun m -> m.mname = f && is_property m) c.methods) !all_classes   (* a getter *)
+  | A.Starred x -> not (plain x)   (* its __iter__ *)
+  | A.NamedExpr _ | A.JoinedStr _ | A.Constant _ | A.Name _ | A.List _ | A.Tuple _
   | A.Slice _ -> false
 
 (* Whether an operation the read is an operand of runs its own code only after all its operands
@@ -318,7 +320,7 @@ let ast_runs_code fs (e : A.expr) =
    a lambda or a comprehension, whose code may run before the read. *)
 let runs_after_operands fs (e : A.expr) =
   match e.desc with
-  | A.BinOp _ | A.UnaryOp _ | A.Subscript _ | A.Dict _ | A.Set _ | A.FormattedValue _ | A.NamedExpr _ -> true
+  | A.BinOp _ | A.UnaryOp _ | A.Subscript _ | A.Dict _ | A.Set _ | A.FormattedValue _ | A.NamedExpr _ | A.Attribute _ -> true
   | A.Compare (_, [ _ ], _) -> true
   | A.Call _ -> not (builtin_call fs e)
   | _ -> false
