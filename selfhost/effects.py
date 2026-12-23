@@ -981,7 +981,7 @@ class Effects:
                 return ""
 
     def checked_field(self, o: Expr, f: FieldRec) -> bool:
-        return self.checked(Expr(Field(o, f), f.ty)) != ""
+        return self.reads_unset(o.ty, f.name)
 
     def arith_raises(self, op: str, t: Ty, b: Expr | None) -> list[Cls]:
         """What the arithmetic op on operands of type t raises of itself; b: the right operand."""

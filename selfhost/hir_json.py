@@ -71,6 +71,7 @@ from hir import (
     NotNone,
     Operator,
     Param,
+    Part,
     Program,
     Raise,
     Return,
@@ -159,6 +160,51 @@ def optional_text(o: JObj, key: str) -> str | None:
 def place(o: JObj) -> tuple[int, int]:
     loc = ints(o, "loc")
     return (loc[0], loc[1])
+
+
+def hex_int(digits: str) -> int:
+    return int(digits, 16)
+
+
+def text_bytes(v: Json) -> bytes:
+    """A str of the program's, in UTF-8; one that is none is written as {"hex": ...}."""
+    match v:
+        case JStr(s):
+            return s.encode("utf-8")
+        case _:
+            return bytes.fromhex(as_obj(v).text("hex"))
+
+
+def use_name(use: JObj) -> str:
+    return "" if use.text("k") == "passed" else use.text("name")
+
+
+def leading_args(v: Json) -> int:
+    """How many arguments of a constructor's call are the exception's args as well (Leading k)."""
+    if null(v):
+        return 0
+    o = as_obj(v)
+    return o.integer("count") if o.text("k") == "leading" else 0
+
+
+def builtin_flag(op: JObj) -> bool:
+    match op.text("k"):
+        case "print":
+            return op.flag("stderr")
+        case "contains":
+            return op.flag("negated")
+        case _:
+            return False
+
+
+def builtin_ref(op: JObj) -> int:
+    match op.text("k"):
+        case "enum_of" | "enum_named" | "enum_all":
+            return op.integer("enum")
+        case "class_object":
+            return op.integer("class")
+        case _:
+            return -1
 
 
 class Reader:
@@ -293,7 +339,7 @@ class Reader:
         op = o.obj("op")
         cpp = o.obj("cpp")
         form = cpp.text("k")
-        name = op.text("name") if "name" in op.values else ""
+        name = op.text("name") if "name" in op.values else op.text("fixed") if "fixed" in op.values else ""
         of: Ty | None = None
         if "of" in op.values:
             match op.at("of"):
@@ -302,7 +348,16 @@ class Reader:
                 case _:
                     pass
         return Builtin(
-            op.text("k"), name, of, form, "" if form == "form" else cpp.text("name"), o.flag("fails"), o.flag("writes_receiver")
+            op.text("k"),
+            name,
+            of,
+            form,
+            "" if form == "form" else cpp.text("name"),
+            o.flag("fails"),
+            o.flag("writes_receiver"),
+            builtin_flag(op),
+            "sep_end" in op.values and op.flag("sep_end"),
+            builtin_ref(op),
         )
 
     def read_enum(self, i: int, o: JObj) -> Enum:
@@ -478,33 +533,38 @@ class Reader:
         return [self.read_expr(as_obj(x)) for x in o.items(key)]
 
     def read_expr(self, o: JObj) -> Expr:
-        return Expr(self.desc(o.text("k"), o), self.ty(o, "type"))
+        loc = o.items("loc")
+        return Expr(self.desc(o.text("k"), o), self.ty(o, "type"), as_int(loc[0]), as_int(loc[1]))
 
     def desc(self, k: str, o: JObj) -> Desc:
         match k:
             case "int" | "big_int":
                 return IntLit(int(o.text("value")))
             case "float":
-                bits = o.text("bits")
-                return FloatLit(bits in ("0000000000000000", "8000000000000000"))
+                bits = hex_int(o.text("bits"))
+                return FloatLit(bits == 0 or bits == 1 << 63, bits)
             case "str":
-                match o.at("value"):
-                    case JStr(s):
-                        return StrLit(len(s.encode("utf-8")))
-                    case v:
-                        return StrLit(len(as_obj(v).text("hex")) // 2)
+                data = text_bytes(o.at("value"))
+                return StrLit(len(data), data, False)
             case "bytes":
-                return StrLit(len(o.text("hex")) // 2)
-            case "bool" | "none" | "self" | "enum_member" | "type_ref":
+                data = bytes.fromhex(o.text("hex"))
+                return StrLit(len(data), data, True)
+            case "bool":
+                return Leaf(k, 1 if o.flag("value") else 0)
+            case "enum_member":
+                return Leaf(k, o.integer("enum"), o.integer("member"))
+            case "type_ref":
+                return Leaf(k, 0, 0, self.ty(o, "of"))
+            case "none" | "self":
                 return Leaf(k)
             case "local":
                 return Local(self.variables[o.integer("var")])
             case "const":
                 return ConstRef(self.constants[o.integer("const")])
             case "field":
-                return Field(self.expr(o, "object"), self.fields[o.integer("field")])
+                return Field(self.expr(o, "object"), self.fields[o.integer("field")], self.classes[o.integer("class")])
             case "call":
-                return Call(self.callee(o.obj("callee")), self.exprs(o, "args"))
+                return Call(self.callee(o.obj("callee")), self.exprs(o, "args"), ints(o, "order"))
             case "arith":
                 return Arith(o.text("op"), self.expr(o, "left"), self.expr(o, "right"))
             case "neg":
@@ -516,7 +576,7 @@ class Reader:
             case "chain":
                 return Chain(self.exprs(o, "operands"), [as_text(x) for x in o.items("ops")])
             case "and" | "or":
-                return BoolOp(self.exprs(o, "operands"))
+                return BoolOp(self.exprs(o, "operands"), k == "and")
             case "if_exp":
                 return IfExp(self.expr(o, "test"), self.expr(o, "then"), self.expr(o, "else"))
             case "index":
@@ -524,12 +584,16 @@ class Reader:
             case "list":
                 return ListLit(self.exprs(o, "items"))
             case "tuple":
-                return Items(self.exprs(o, "items"))
+                return Items(self.exprs(o, "items"), False, [])
             case "pack":
-                return Items([self.expr(as_obj(x), "value") for x in o.items("items")])
+                return Items(
+                    [self.expr(as_obj(x), "value") for x in o.items("items")],
+                    True,
+                    [as_obj(x).flag("spread") for x in o.items("items")],
+                )
             case "format":
-                parts = [as_obj(p) for p in o.items("parts")]
-                return Format([self.expr(p, "value") for p in parts if p.text("k") != "text"])
+                parts = [self.part(as_obj(p)) for p in o.items("parts")]
+                return Format([p.value for p in parts if p.value is not None], parts)
             case "to_float":
                 return ToFloat(self.expr(o, "value"))
             case "widen":
@@ -537,29 +601,43 @@ class Reader:
             case "union_cast":
                 return UnionCast(self.expr(o, "value"))
             case "union_get":
-                return UnionGet(self.expr(o, "value"))
-            case "to_union" | "widen_union" | "is_instance" | "instance_of" | "type_of" | "truth" | "is_none":
+                return UnionGet(self.expr(o, "value"), o.integer("member"))
+            case "to_union" | "is_instance":
+                return Test(k, self.expr(o, "value"), o.integer("member"))
+            case "instance_of":
+                return Test(k, self.expr(o, "value"), 0, self.classes[o.integer("class")])
+            case "is_none":
+                return Test(k, self.expr(o, "value"), 0, None, None, o.flag("is"))
+            case "widen_union" | "type_of" | "truth":
                 return Test(k, self.expr(o, "value"))
             case "has_field":
-                return Test(k, self.expr(o, "object"))
+                return Test(k, self.expr(o, "object"), 0, None, self.fields[o.integer("field")], o.flag("optional"))
             case "narrowed_as":
-                return NarrowedAs(self.expr(o, "value"))
+                use = o.obj("use")
+                return NarrowedAs(
+                    self.expr(o, "value"),
+                    self.classes[o.integer("class")],
+                    optional_text(o, "attribute"),
+                    use.text("k"),
+                    use_name(use),
+                )
             case "not_none":
-                return NotNone(self.expr(o, "value"), o.obj("use").text("k"))
+                use = o.obj("use")
+                return NotNone(self.expr(o, "value"), use.text("k"), use_name(use))
             case "closure":
                 return Closure(self.func(o, "function"))
             case "func_ref":
                 return FuncRef(self.func(o, "function"))
             case "generic_ref":
-                return GenericRef(self.func(o, "function"))
+                return GenericRef(self.func(o, "function"), self.tys(o, "type_args"))
             case "bound_method":
                 return BoundMethod(self.expr(o, "object"), self.methods[o.integer("method")])
             case "call_value":
-                return CallValue(self.expr(o, "function"), self.exprs(o, "args"))
+                return CallValue(self.expr(o, "function"), self.exprs(o, "args"), ints(o, "order"))
             case "operator":
                 return Operator(self.methods[o.integer("method")], self.expr(o, "left"), self.expr(o, "right"))
             case "comp":
-                return Comp(self.block(o, "body"))
+                return Comp(self.block(o, "body"), self.variables[o.integer("result")])
             case _:
                 raise ValueError(f"unknown expression {k}")
 
@@ -572,20 +650,33 @@ class Reader:
             case "method":
                 return CMethod(self.methods[o.integer("method")])
             case "generic_method":
-                return CGenericMethod(self.methods[o.integer("method")])
+                return CGenericMethod(self.methods[o.integer("method")], self.tys(o, "type_args"))
             case "super":
                 return CSuper(self.methods[o.integer("method")])
             case "constructor":
-                return CCtor(self.classes[o.integer("class")])
+                return CCtor(self.classes[o.integer("class")], leading_args(o.at("exception_args")))
             case "builtin":
                 return CBuiltin(self.builtins[o.integer("builtin")])
             case k:
                 raise ValueError(f"unknown callee {k}")
 
+    def part(self, o: JObj) -> Part:
+        match o.text("k"):
+            case "text":
+                return Part(text_bytes(o.at("value")), None, -1)
+            case "fixed":
+                return Part(b"", self.expr(o, "value"), o.integer("digits"))
+            case _:
+                return Part(b"", self.expr(o, "value"), -1)
+
     # -- statements --
 
     def block(self, o: JObj, key: str) -> list[Stmt]:
-        return [Stmt(self.stmt(as_obj(s)), as_obj(s).integer("id")) for s in o.items(key)]
+        return [self.read_stmt(as_obj(s)) for s in o.items(key)]
+
+    def read_stmt(self, o: JObj) -> Stmt:
+        loc = o.items("loc")
+        return Stmt(self.stmt(o), o.integer("id"), as_int(loc[0]), as_int(loc[1]))
 
     def target(self, o: JObj) -> Var:
         return self.variables[o.integer("target")]
@@ -598,13 +689,24 @@ class Reader:
             case "assign":
                 return Assign(self.target(o), self.expr(o, "value"))
             case "set_field":
-                return SetField(self.expr(o, "object"), self.expr(o, "value"))
+                return SetField(
+                    self.expr(o, "object"),
+                    self.expr(o, "value"),
+                    self.classes[o.integer("class")],
+                    self.fields[o.integer("field")],
+                )
             case "set_index":
                 return SetIndex(self.expr(o, "object"), self.expr(o, "index"), self.expr(o, "value"))
             case "aug_local":
                 return AugLocal(self.target(o), o.text("op"), self.expr(o, "value"))
             case "aug_field":
-                return AugField(self.expr(o, "object"), self.fields[o.integer("field")], o.text("op"), self.expr(o, "value"))
+                return AugField(
+                    self.expr(o, "object"),
+                    self.fields[o.integer("field")],
+                    o.text("op"),
+                    self.expr(o, "value"),
+                    self.classes[o.integer("class")],
+                )
             case "aug_index":
                 return AugIndex(self.expr(o, "object"), self.expr(o, "index"), o.text("op"), self.expr(o, "value"))
             case "unpack":
@@ -636,11 +738,11 @@ class Reader:
             case "yield":
                 return Yield(self.expr(o, "value"), self.var(o, "target"))
             case "yield_from":
-                return YieldFrom(self.expr(o, "value"))
+                return YieldFrom(self.expr(o, "value"), self.var(o, "target"))
             case "await":
-                return Await(self.expr(o, "value"))
+                return Await(self.expr(o, "value"), self.var(o, "target"))
             case "base_init":
-                return BaseInit(self.methods[o.integer("method")], self.exprs(o, "args"))
+                return BaseInit(self.methods[o.integer("method")], self.exprs(o, "args"), ints(o, "order"))
             case "break" | "continue" | "pass" | "super_init" as k:
                 return Simple(k)
             case k:
@@ -668,6 +770,11 @@ class Reader:
         return Module(
             o.text("name"),
             "" if null(path) else as_text(path),
+            o.text("file"),
+            "" if null(o.at("python_name")) else o.text("python_name"),
+            o.flag("dynamic"),
+            o.text("source"),
+            None if null(o.at("main")) else self.func(o, "main"),
             funcs,
             classes,
             None if null(init) else self.functions[as_int(init)],
@@ -713,6 +820,8 @@ class Reader:
             called,
             given,
             self.enums,
+            doc.integer("root"),
+            doc.flag("reflects"),
         )
 
 

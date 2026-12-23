@@ -409,6 +409,11 @@ class Const:
 class Module:
     name: str
     path: str
+    file: str
+    python_name: str
+    dynamic: bool
+    source: str
+    main: Func | None
     funcs: list[Func]
     classes: list[Cls]
     init: Func | None
@@ -428,6 +433,8 @@ class Program:
     called_by_c: list[Func]  # snakehead.ffi's extern "Python" functions
     type_arguments: list[Cls]  # the classes given as type arguments
     enums: list[Enum]
+    root: int  # the module that runs
+    reflects: bool
 
 
 # -- callees ----------------------------------------------------------------------------------
@@ -442,6 +449,9 @@ class Builtin:
     cpp: str
     fails: bool
     writes_receiver: bool
+    flag: bool = False  # print to stderr; a negated contains
+    sep_end: bool = False  # print's sep= and end= come first
+    ref: int = -1  # the enum or the class an operation is of
 
 
 @dataclass(eq=False)
@@ -463,6 +473,7 @@ class CMethod:
 @dataclass(eq=False)
 class CGenericMethod:
     meth: Meth
+    targs: list[Ty]
 
 
 @dataclass(eq=False)
@@ -473,6 +484,7 @@ class CSuper:
 @dataclass(eq=False)
 class CCtor:
     cls: Cls
+    leading: int  # of a program's exception class: how many arguments are its args too (0: none)
 
 
 @dataclass(eq=False)
@@ -493,18 +505,24 @@ class IntLit:
 @dataclass(eq=False)
 class FloatLit:
     zero: bool
+    bits: int
 
 
 @dataclass(eq=False)
 class StrLit:
     length: int  # in bytes; a bytes literal's too
+    data: bytes
+    is_bytes: bool
 
 
 @dataclass(eq=False)
 class Leaf:
-    """A bool, None, self, an Enum's member, a type object: nothing in it the pass reads."""
+    """A bool, None, self, an Enum's member, a type object."""
 
     kind: str
+    number: int = 0  # a bool's value, the Enum
+    member: int = 0
+    of: Ty | None = None
 
 
 @dataclass(eq=False)
@@ -521,12 +539,14 @@ class ConstRef:
 class Field:
     obj: "Expr"
     field: FieldRec
+    cls: Cls
 
 
 @dataclass(eq=False)
 class Call:
     callee: Callee
     args: list["Expr"]
+    order: list[int]
 
 
 @dataclass(eq=False)
@@ -564,6 +584,7 @@ class BoolOp:
     """and, or."""
 
     operands: list["Expr"]
+    is_and: bool
 
 
 @dataclass(eq=False)
@@ -586,14 +607,26 @@ class ListLit:
 
 @dataclass(eq=False)
 class Items:
-    """A tuple, or the values of a *args parameter."""
+    """A tuple, or the values of a *args parameter (packed: which of them are spread)."""
 
     items: list["Expr"]
+    packed: bool
+    spread: list[bool]
+
+
+@dataclass(eq=False)
+class Part:
+    """A part of a format: text (value None), a value, or a float to a number of digits (-1: not)."""
+
+    text: bytes
+    value: "Expr | None"
+    digits: int
 
 
 @dataclass(eq=False)
 class Format:
     values: list["Expr"]  # those of its parts that are no text
+    parts: list[Part]
 
 
 @dataclass(eq=False)
@@ -614,6 +647,7 @@ class UnionCast:
 @dataclass(eq=False)
 class UnionGet:
     value: "Expr"
+    member: int
 
 
 @dataclass(eq=False)
@@ -622,17 +656,26 @@ class Test:
 
     kind: str
     value: "Expr"
+    member: int = 0  # to_union, is_instance
+    cls: Cls | None = None  # instance_of
+    field: FieldRec | None = None  # has_field
+    flag: bool = False  # is_none: is it; has_field: optional
 
 
 @dataclass(eq=False)
 class NarrowedAs:
     value: "Expr"
+    cls: Cls
+    attribute: str | None
+    use: str
+    name: str
 
 
 @dataclass(eq=False)
 class NotNone:
     value: "Expr"
     use: str
+    name: str
 
 
 @dataclass(eq=False)
@@ -648,6 +691,7 @@ class FuncRef:
 @dataclass(eq=False)
 class GenericRef:
     func: Func
+    targs: list[Ty]
 
 
 @dataclass(eq=False)
@@ -660,6 +704,7 @@ class BoundMethod:
 class CallValue:
     func: "Expr"
     args: list["Expr"]
+    order: list[int]
 
 
 @dataclass(eq=False)
@@ -672,6 +717,7 @@ class Operator:
 @dataclass(eq=False)
 class Comp:
     body: list["Stmt"]
+    result: Var
 
 
 Desc = (
@@ -715,6 +761,8 @@ Desc = (
 class Expr:
     e: Desc
     ty: Ty
+    line: int = 0
+    col: int = 0
 
 
 # -- statements -------------------------------------------------------------------------------
@@ -730,6 +778,8 @@ class Assign:
 class SetField:
     obj: Expr
     value: Expr
+    cls: Cls
+    field: FieldRec
 
 
 @dataclass(eq=False)
@@ -752,6 +802,7 @@ class AugField:
     field: FieldRec
     op: str
     value: Expr
+    cls: Cls
 
 
 @dataclass(eq=False)
@@ -853,11 +904,13 @@ class Yield:
 @dataclass(eq=False)
 class YieldFrom:
     value: Expr
+    target: Var | None
 
 
 @dataclass(eq=False)
 class Await:
     value: Expr
+    target: Var | None
 
 
 @dataclass(eq=False)
@@ -871,6 +924,7 @@ class Simple:
 class BaseInit:
     meth: Meth
     args: list[Expr]
+    order: list[int]
 
 
 StmtDesc = (
@@ -903,6 +957,8 @@ StmtDesc = (
 class Stmt:
     s: StmtDesc
     id: int
+    line: int = 0
+    col: int = 0
 
 
 # -- walking ----------------------------------------------------------------------------------
