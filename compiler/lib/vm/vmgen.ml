@@ -2380,6 +2380,15 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
   | FloatToInt -> one "F2I"
   | Abs -> one (if kind_of (arg 0).ty = KF then "ABSF" else "ABSI")
   | Round -> native_call "round"
+  (* the int of a float inside a fixed-width conversion (Builtins.float_bits): whole, then wrapped *)
+  | WrapFixed k when (match (arg 0).e with Call (Builtin { info = { bcall = CFunc ("snakehead::floor_bits" | "snakehead::ceil_bits" | "snakehead::trunc_bits" | "snakehead::round_bits"); _ }; _ }, _, _) -> true | _ -> false) ->
+    let x = arg 0 in
+    let name, y = match x.e with Call (Builtin { info = { bcall = CFunc n; _ }; _ }, [ y ], _) -> (n, y) | _ -> assert false in
+    let whole = Semantic.Builtin_facts.(match name with
+        | "snakehead::trunc_bits" -> call FloatToInt TInt x.loc [ y ]
+        | "snakehead::round_bits" -> call Round TInt x.loc [ y ]
+        | _ -> call_rt (runtime ~allocates:nothing ~fails:true (CFunc (if name = "snakehead::floor_bits" then "snakehead::math::floor" else "snakehead::math::ceil"))) TInt x.loc [ y ]) in
+    builtin fc loc ty { b with bk = WrapFixed k } [ whole ] [ 0 ] d
   | WrapFixed I64 when (match (arg 0).e with Int _ -> true | _ -> false)   (* a literal of 64 bits: itself *)
                       || (fixed_width loc (arg 0).ty = None && not !Syntax.Int_mode.bigint) -> into fc (arg 0) d   (* an int is an i64 *)
   | WrapFixed k -> fixed_call fc loc (Option.get (fixed_width loc (TFixed k))) 11 (arg 0) None d

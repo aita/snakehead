@@ -11,8 +11,8 @@ log: may raise ValueError, OverflowError, ZeroDivisionError; may allocate: line 
 pow: may raise ValueError, OverflowError; noalloc
 hypot: noraise; may allocate: line 308 allocates a list
 _vector_norm: noraise; noalloc
-_floor: may raise ValueError, OverflowError; may allocate: line 380 makes an int that has no range (`def _floor(x: float, /) -> int: ...` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
-floor: may raise ValueError, OverflowError; may allocate: line 406 makes an int that has no range (`_floor(x)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_floor: may raise ValueError, OverflowError; may allocate: line 380 makes an int of a float, which may be a big int, which allocates (a fixed-width conversion right around it, i32(...), makes none)
+floor: may raise ValueError, OverflowError; may allocate: line 406 makes an int of a float, which may be a big int, which allocates (a fixed-width conversion right around it, i32(...), makes none)
 fabs: noraise; noalloc
 fmod: may raise ValueError, OverflowError; noalloc
 ldexp: may raise ValueError, OverflowError; noalloc

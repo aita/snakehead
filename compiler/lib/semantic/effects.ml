@@ -290,7 +290,8 @@ let runtime_raises (call : bcpp) =
   | "ljust" | "rjust" | "center" -> [ type_error ]
   | "find" | "count" -> [ value_error; type_error ]
   | "snakehead::truediv_u64_int" -> [ zero_division ]
-  | "snakehead::to_int" | "snakehead::round_float" -> [ value_error; overflow ]
+  | "snakehead::to_int" | "snakehead::round_float" | "snakehead::floor_bits" | "snakehead::ceil_bits" | "snakehead::trunc_bits" | "snakehead::round_bits" ->
+    [ value_error; overflow ]
   | "snakehead::round_float_digits" -> [ overflow ]
   | "expandtabs" -> [ overflow ]   (* a tabsize past a C int *)
   | "snakehead::percent_chr" -> [ overflow ]
@@ -1078,7 +1079,12 @@ let big_int_site (e : expr) =
     let r = match !cur_ranges with
       | Some r when is_int_result e.ty -> Ranges.of_expr (Lazy.force r) e
       | _ -> Ranges.none "" in
-    Option.map (site e.loc) (big_range r)
+    (* an int of a float: there is a form that makes none (Builtins.float_bits) *)
+    let of_float = match e.e with
+      | Call (Builtin { bk = FloatToInt | Round; _ }, _, _)
+      | Call (Builtin { info = { bcall = CFunc ("snakehead::math::floor" | "snakehead::math::ceil" | "snakehead::math::trunc"); _ }; _ }, _, _) -> true
+      | _ -> false in
+    Option.map (fun why -> site e.loc (if of_float then "makes an int of a float, which may be a big int, which allocates (a fixed-width conversion right around it, i32(...), makes none)" else why)) (big_range r)
 
 (* The type parameters in scope where a body is looked at. *)
 let cur_tparams : Syntax.Ast.type_param list ref = ref []

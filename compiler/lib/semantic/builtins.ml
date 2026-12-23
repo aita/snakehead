@@ -658,6 +658,18 @@ let rec const_float (e : expr) : float option =
     | _ -> None in
   match r with Some v when Float.is_finite v -> Some v | _ -> None
 
+(* The int of a float right inside a fixed-width conversion, i32(math.floor(x)): its low 64 bits,
+   computed on the float (snakehead::floor_bits...), so that no big int is made, which @noalloc code may
+   not and which costs. Whole as before where the int is not (with --no-bigint it does not wrap, it fails). *)
+let float_bits (x : expr) =
+  let bits name y = Some (call_rt (runtime ~allocates:nothing ~fails:true ~escape:ArgsPrinted (CFunc ("snakehead::" ^ name ^ "_bits"))) (TFixed I64) x.loc [ y ]) in
+  if not !Syntax.Int_mode.bigint then None
+  else match x.e with
+    | Call (Builtin { bk = FloatToInt; _ }, [ y ], _) when y.ty = TFloat -> bits "trunc" y
+    | Call (Builtin { bk = Round; _ }, [ y ], _) when y.ty = TFloat -> bits "round" y
+    | Call (Func { fmod = "math"; name = ("floor" | "ceil" | "trunc") as name; _ }, [ { e = ToUnion (_, y); _ } ], _) when y.ty = TFloat -> bits name y
+    | _ -> None
+
 let fixed_cast loc n (x : expr) =
   match (fixed_of_name n, wrap_of_name n) with
   | Some k, _ when fixed_is_float k ->
@@ -688,7 +700,7 @@ let fixed_cast loc n (x : expr) =
     match (unwiden x).ty with
     | TFixed k' when k' = k -> unwiden x
     | TFixed k' when not (fixed_is_float k') -> call_builtin (WrapFixed k) (TFixed k) loc [ unwiden x ]
-    | TInt -> call_builtin (WrapFixed k) (TFixed k) loc [ x ]
+    | TInt -> call_builtin (WrapFixed k) (TFixed k) loc [ Option.value (float_bits x) ~default:x ]
     | _ -> error loc "%s() of a %s is not supported" n (ty_name x.ty))
   | None, None -> assert false
 

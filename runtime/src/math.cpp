@@ -140,3 +140,19 @@ double vector_norm(const snakehead::list<double>& v, double max, bool found_nan)
 }
 
 }  // namespace snakehead::math
+
+namespace snakehead {
+
+std::int64_t detail::whole_bits_past(double r)
+{
+    if (std::isnan(r))
+        return raise_kind(FaultKind::ValueError, "cannot convert float NaN to integer"), 0;
+    if (std::isinf(r))
+        return raise_kind(FaultKind::OverflowError, "cannot convert float infinity to integer"), 0;
+    double rest = std::fmod(r, 18446744073709551616.0);   // (exact, with the sign of r)
+    if (rest < 0)
+        rest += 18446744073709551616.0;
+    return static_cast<std::int64_t>(static_cast<std::uint64_t>(rest));
+}
+
+}  // namespace snakehead

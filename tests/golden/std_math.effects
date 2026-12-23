@@ -37,12 +37,12 @@ erf: noraise; noalloc
 erfc: noraise; noalloc
 gamma: may raise ValueError, OverflowError; noalloc
 lgamma: may raise ValueError, OverflowError; noalloc
-_floor: may raise ValueError, OverflowError; may allocate: line 380 makes an int that has no range (`def _floor(x: float, /) -> int: ...` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
-_ceil: may raise ValueError, OverflowError; may allocate: line 384 makes an int that has no range (`def _ceil(x: float, /) -> int: ...` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
-_trunc: may raise ValueError, OverflowError; may allocate: line 388 makes an int that has no range (`def _trunc(x: float, /) -> int: ...` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
-floor: may raise ValueError, OverflowError; may allocate: line 406 makes an int that has no range (`_floor(x)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
-ceil: may raise ValueError, OverflowError; may allocate: line 420 makes an int that has no range (`_ceil(x)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
-trunc: may raise ValueError, OverflowError; may allocate: line 434 makes an int that has no range (`_trunc(x)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_floor: may raise ValueError, OverflowError; may allocate: line 380 makes an int of a float, which may be a big int, which allocates (a fixed-width conversion right around it, i32(...), makes none)
+_ceil: may raise ValueError, OverflowError; may allocate: line 384 makes an int of a float, which may be a big int, which allocates (a fixed-width conversion right around it, i32(...), makes none)
+_trunc: may raise ValueError, OverflowError; may allocate: line 388 makes an int of a float, which may be a big int, which allocates (a fixed-width conversion right around it, i32(...), makes none)
+floor: may raise ValueError, OverflowError; may allocate: line 406 makes an int of a float, which may be a big int, which allocates (a fixed-width conversion right around it, i32(...), makes none)
+ceil: may raise ValueError, OverflowError; may allocate: line 420 makes an int of a float, which may be a big int, which allocates (a fixed-width conversion right around it, i32(...), makes none)
+trunc: may raise ValueError, OverflowError; may allocate: line 434 makes an int of a float, which may be a big int, which allocates (a fixed-width conversion right around it, i32(...), makes none)
 fabs: noraise; noalloc
 copysign: noraise; noalloc
 fmod: may raise ValueError, OverflowError; noalloc
@@ -77,7 +77,7 @@ show: noraise; may allocate: line 10 allocates a str
 powers: may raise ValueError, OverflowError, ZeroDivisionError; may allocate: line 14 calls show, which allocates a str (line 10)
 trigonometry: may raise ValueError, OverflowError, IndexError; may allocate: line 24 calls show, which allocates a str (line 10)
 special: may raise ValueError, OverflowError; may allocate: line 35 calls show, which allocates a str (line 10)
-parts: may raise ValueError, OverflowError; may allocate: line 40 calls floor, which makes an int that has no range (`_floor(x)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 406)
+parts: may raise ValueError, OverflowError; may allocate: line 40 calls floor, which makes an int of a float, which may be a big int, which allocates (a fixed-width conversion right around it, i32(...), makes none) (line 406)
 sums: may raise ValueError, IndexError, OverflowError, ZeroDivisionError; may allocate: line 58 allocates a list
 integers: may raise ValueError, ZeroDivisionError, MemoryError, IndexError; may allocate: line 66 calls factorial, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 676)
 arguments: may raise ValueError, IndexError, OverflowError, MemoryError, ZeroDivisionError; may allocate: line 76 allocates a list
