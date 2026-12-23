@@ -5,7 +5,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.
 
 `compiler/lib/vm/vmgen.ml` (4,440 lines) makes the image of a checked program (`runtime/vm`). The port reads the
 HIR's JSON ([hir-json.md](hir-json.md)) and must write the same bytes. What only the REPL uses (`compile_chunk`,
-`late_bind`, `line_base`, echo) and the host glue (`host_glue.ml`) are left out: no document describes them.
+`late_bind`, `chunk_line`, echo, and the device's names of what was defined twice: `device_name`, `link_ty`, `written_name`) and the host glue (`host_glue.ml`) are left out: no document describes them.
 
 ## Where it stands
 

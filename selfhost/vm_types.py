@@ -685,6 +685,15 @@ def typed_inside(g: Gen, t: Ty) -> bool:
             return False
 
 
+def union_boxes(t: Ty) -> bool:
+    """Whether a union holds its member t as another word than a t's own: a scalar's Any, a tuple of Anys."""
+    match base_ty(t):
+        case TTuple() | TTupleOf():
+            return True
+        case _:
+            return kind_of(t) != KR
+
+
 def typed_word(g: Gen, t: Ty) -> bool:
     """Whether an element of type t is such a word itself."""
     if enum_of(g, t) is not None or flag_of(g, t) is not None:
