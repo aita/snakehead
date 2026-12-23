@@ -61,13 +61,14 @@ A line moves down when the thing it names does: the right column's fifth and six
 with integers only, so a rounding mode, a wide intermediate register or the lack of a floating-point
 unit changes nothing, and it uses `mul_wide`, never a 128-bit type.
 
-- **The shortest digits** (`repr`) by Schubfach: three products of 64 by 128 bits.
-- **A text's double** by one or two such products, which decide for up to 19 digits. A longer text
+- **The shortest digits** (`repr`) by Schubfach, as Drachennest has it: three products of 64 by 128 bits.
+- **A text's double**, as fast_float has it, by one or two such products, which decide for up to 19 digits. A longer text
   whose first 19 leave two doubles is compared with the exact digits of their middle.
 - **So many digits** (`format`, `round`): up to 18 by one product whose error is known. More of them,
   or a value too close to a middle for that error, are made exactly, nineteen at a time.
 - **One table** serves all three: 10**k to 128 bits for k from -342 to 325, rebuilt from every 27th in
-  two more products. It takes 800 bytes instead of 10,688 (`tools/number_tables.py`).
+  two more products, a layout after Dragonbox's compact cache. It takes 800 bytes instead of 10,688
+  (`tools/number_tables.py`).
 
 ## Text of a size worked out first
 

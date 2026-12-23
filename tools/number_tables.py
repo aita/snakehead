@@ -7,6 +7,7 @@
 The conversions need 10**k for k from FIRST to LAST, its first 128 bits, cut off. They keep one in STEP of
 them, and 5**r for the r between. The product of the two is a few units short in the last bit at times:
 two bits per k say by how much, so that power() in runtime/src/core_number.cpp gives every one exactly.
+The layout is the idea of Dragonbox's compact cache (Junekey Jeon, https://github.com/jk-jeon/dragonbox).
 """
 from __future__ import annotations
 

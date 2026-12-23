@@ -998,60 +998,51 @@ snk_spec read_spec(std::string_view s, char aligned = '>')
     return p;
 }
 
-// (a width of the spec, and a fill of four bytes, can ask for more than a size_t holds)
-constexpr std::uint64_t max_text = std::numeric_limits<std::size_t>::max() / 4;
-
-// Room for a text of a size known first: the stack's, or a string's for a long one.
+// Room for a text of a size known first: the stack's, or a block for a long one.
 class Room {
 public:
-    char* of(std::uint64_t n)
+    Room() = default;
+    Room(const Room&) = delete;
+    Room& operator=(const Room&) = delete;
+    ~Room() { std::free(there_); }
+    char* of(std::size_t n)
     {
         if (n <= sizeof here_)
             return here_;
-        if (n > max_text)
-            snk_rt_out_of_memory();
-        there_.resize(static_cast<std::size_t>(n));
-        return there_.data();
+        there_ = static_cast<char*>(std::malloc(n));
+        if (there_ == nullptr)
+            detail::request_refused(n);
+        return there_;
     }
 
 private:
     char here_[200];
-    std::string there_;
+    char* there_ = nullptr;
 };
+
 // A sign (with a prefix) and a body of n code points together, padded to the width as the spec says
 str padded(const snk_spec& p, std::string_view spec_text, std::string_view sign, std::string_view body, std::int64_t n)
 {
     const snk_padding pad = snk_pad(p.width, p.align, n);
-    const std::uint64_t fills = static_cast<std::uint64_t>(pad.before) + static_cast<std::uint64_t>(pad.inside)
-                              + static_cast<std::uint64_t>(pad.after);
-    if (fills == 0 && sign.empty())
-        return str(body);
+    if (p.width <= n && sign.empty())
+        return str::of_object(new_str(body, n));
     const std::string_view fill = p.fill_size > 0 ? spec_text.substr(0, p.fill_size) : std::string_view(&p.fill, 1);
-    if (fills > max_text / 4)
-        snk_rt_out_of_memory();
-    Room room;
-    char* const out = room.of(sign.size() + body.size() + fills * fill.size());
-    char* at = out;
-    const auto put = [&](std::string_view t) {
-        if (!t.empty())
-            std::memcpy(at, t.data(), t.size());
-        at += t.size();
-    };
-    const auto put_fills = [&](std::int64_t k) {
-        if (fill.size() == 1) {
-            std::memset(at, fill[0], static_cast<std::size_t>(k));
-            at += k;
-        } else {
-            for (; k > 0; --k)
-                put(fill);
-        }
-    };
-    put_fills(pad.before);
-    put(sign);
-    put_fills(pad.inside);
-    put(body);
-    put_fills(pad.after);
-    return str(std::string_view(out, static_cast<std::size_t>(at - out)));
+    const std::int64_t length = (std::max)(p.width, n);
+    return written(size_with(sign.size() + body.size(), static_cast<std::uint64_t>(length - n), fill.size()), length, [&](char* at) {
+        const auto put = [&at](std::string_view t) {
+            snk_bytes_copy(at, t.data(), t.size());
+            at += t.size();
+        };
+        const auto put_fills = [&at, fill](std::int64_t k) {
+            snk_bytes_repeat(at, fill.data(), fill.size(), static_cast<std::size_t>(k));
+            at += static_cast<std::size_t>(k) * fill.size();
+        };
+        put_fills(pad.before);
+        put(sign);
+        put_fills(pad.inside);
+        put(body);
+        put_fills(pad.after);
+    });
 }
 
 // The digits of an integer part grouped as the spec says, and the rest after them, padded; zeros that pad
@@ -1063,15 +1054,20 @@ str grouped(const snk_spec& p, std::string_view spec_text, std::string_view sign
         width = p.width - static_cast<std::int64_t>(sign.size() + rest.size());
     const auto n = static_cast<std::int64_t>(digits.size());
     const std::int64_t shown = snk_group_digits(n, every, width);
-    if (static_cast<std::uint64_t>(shown) > max_text / 2)
-        snk_rt_out_of_memory();
-    const auto size = static_cast<std::size_t>(snk_group_size(shown, every));
+    const auto size = static_cast<std::uint64_t>(snk_group_size(shown, every));
+    const auto put = [&](char* out) {
+        snk_group(out, digits.data(), n, p.group, every, shown);
+        snk_bytes_copy(out + size, rest.data(), rest.size());
+    };
+    if (width > 0)   // the zeros fill the width
+        return written(size_with(sign.size() + rest.size(), size, 1), static_cast<std::int64_t>(sign.size() + size + rest.size()), [&](char* out) {
+            snk_bytes_copy(out, sign.data(), sign.size());
+            put(out + sign.size());
+        });
     Room room;
-    char* const out = room.of(size + rest.size());
-    snk_group(out, digits.data(), n, p.group, every, shown);
-    if (!rest.empty())
-        std::memcpy(out + size, rest.data(), rest.size());
-    const std::string_view body(out, size + rest.size());
+    char* const out = room.of(static_cast<std::size_t>(size) + rest.size());
+    put(out);
+    const std::string_view body(out, static_cast<std::size_t>(size) + rest.size());
     return padded(p, spec_text, sign, body, static_cast<std::int64_t>(sign.size() + body.size()));
 }
 
