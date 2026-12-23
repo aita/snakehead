@@ -49,6 +49,10 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   or of a value of another type); `vars()` is a new dict, not the live `__dict__`, iterated at
   once; `Annotated` extras and metadata are constants. Each is a fault or a rejection, in
   `tests/expect/reflect` and `tests/rejects/reflect_*`.
+- `cls(...)` and `-> Self` are checked where mypy trusts the program (SPEC.md 8.1 item 31): an argument
+  a subclass's `__init__` has another type for is a TypeError before the object is made, and the
+  result of a base's `-> Self` method that is no object of the receiver's class is one at the call.
+  CPython goes on in both, and fails where the value is used, if it does.
 - A loop's exit does not narrow: after `while isinstance(v, int): ...`, mypy takes `v` as a str
   and Snakehead still as the union (`tests/rejects/narrowing_after_while.py`). Test it again after
   the loop. (The negation of the whole condition, with `break` leaving the loop where it holds,
@@ -202,7 +206,18 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   dataclass, `return NotImplemented` in `__eq__` where it can be reached (it reads as False;
   CPython falls back to identity). A float field that is nan makes two dataclasses unequal
   even when CPython finds the same float object in both (its identity check); the same object
-  is equal to itself.
+  is equal to itself. Static and class methods and properties: `cls(*args)`, `cls(...)` in a
+  generic class, a static or class method called on a class deriving from a host class, one
+  overriding another kind of method or in a Protocol, `C.m(obj)` of an object's method, a
+  property's deleter, a setter of another type than the getter's, a property in a Protocol, and
+  `setattr()` with a computed name of a property with a setter. A class's
+  attributes are assigned only through the class that binds them (`C.count += 1`; not `B.count = v`
+  below it or `cls.count = v`), or on an object (`self.count = v`, a value of its own), not both ways, and are not bound
+  twice in one body, unpacked there (`A, B = 1, 2`), annotated without a value, a bare `x = None`, or a method in a base or
+  a subclass; one holding a function is not read through an object (CPython binds it), and a test
+  of one that a subclass gives another value (`if self.limit is not None`) does not narrow it. `typing.Self` inside another type (`list[Self]`, `Box[Self]`) or as a field's type is read on
+  objects of the class that names it only, not of a subclass; it is not supported in a Protocol, an
+  Enum or a parameter of an overridden method.
 - Dataclasses beyond the supported part: `@dataclass(init=False)` without an `__init__` of the
   class's own, `field(metadata=...)`, `fields()` (no run-time description of a class), a
   default factory outside `__init__` other than a literal, an InitVar with a factory or in a
@@ -211,16 +226,17 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   `asdict()` of an expression other than a variable, those and `replace()` of a class with
   subclasses, frozen dataclass inheritance (value structs), a dataclass deriving from a class
   with an `__init__` or from a host class, order comparisons of a class with subclasses or of
-  a generic dataclass, a generic dataclass or one with subclasses as a dict key, a ClassVar
-  of a type other than a constant's or in a generic class, a ClassVar read through an
-  expression other than a variable, `__eq__` written in a class below a dataclass compared
+  a generic dataclass, a generic dataclass or one with subclasses as a dict key, `Final`
+  without `ClassVar` (dataclasses takes it as a field), `__eq__` written in a class below a dataclass compared
   through the dataclass's type, and a generated `__repr__` or `__eq__` replacing one written
   in a base class.
 - Generics beyond the supported part: type parameter defaults (PEP 696), operators other than
   `+ - * / // %`, unary `-` and comparisons on constrained type parameters, a generic function as
   a value where the type expected has type parameters of the callee open once the call's
   other arguments are checked,
-  and deriving from a generic class.
+  a dataclass deriving from a generic dataclass, a type parameter named as a generic base's that
+  stands for another type, `isinstance()` of a `Box[T]` with a class deriving from `Box[int]`, and
+  `vars()` or `getattr()` with a computed name of the fields such a class inherits.
 - Closures beyond the supported part: `nonlocal` of a variable assigned only after the nested
   function; a closure in a generator sharing a parameter the generator changes (its cell, made
   when a function starts, is not one of the generator's fields yet); generic methods and host

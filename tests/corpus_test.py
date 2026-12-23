@@ -248,6 +248,14 @@ PROGRAMS += [
     # a constrained generic class's combinations used from another module: MSVC's module form
     # linked none of their explicit specialisations
     ("constrained", "tests/modules/constrained/constrained.py", "tests/modules/constrained/constrained.py", []),
+    # class methods inherited from another module's class, whose cls(...) makes this module's classes
+    ("classlevel", "tests/modules/classlevel/classlevel.py", "tests/modules/classlevel/classlevel.py", []),
+    # classes deriving from another module's generic classes
+    ("genericbase", "tests/modules/genericbase/genericbase.py", "tests/modules/genericbase/genericbase.py", []),
+    # class constants another module's subclasses give other values, read in the base's methods
+    ("classconsts", "tests/modules/classconsts/classconsts.py", "tests/modules/classconsts/classconsts.py", []),
+    ("classattrs", "tests/modules/classattrs/classattrs.py", "tests/modules/classattrs/classattrs.py", []),
+    ("selfmodules", "tests/modules/selfmodules/selfmodules.py", "tests/modules/selfmodules/selfmodules.py", []),
 ]
 
 # import cycles (PR 4b: one C++ unit per cycle, its modules initialised in CPython's order):
@@ -266,7 +274,7 @@ PROGRAMS += [(f"cycle_{d}", f"tests/cycles/{d}/{p}", f"tests/cycles/{d}/{p}", []
 # `global` by another module's call, a copy made by an import inside a generator, and a read from
 # another module while only the read module is still initialising
 PROGRAMS += [(f"cycle_{d}", f"tests/cycles/{d}/{d}.py", f"tests/cycles/{d}/{d}.py", [])
-             for d in ("early", "earlycall", "callback", "virtual", "pkgcycle", "copied", "flagok", "dynamic",
+             for d in ("early", "classread", "earlycall", "callback", "virtual", "pkgcycle", "copied", "flagok", "dynamic",
                        "globalset", "fncopy", "solo", "threeway", "paramdefault")]
 # an exception raised in a generic function (inline in the cycle's unit) of each module of a cycle:
 # the traceback's line comes from that module's section of the unit's source map

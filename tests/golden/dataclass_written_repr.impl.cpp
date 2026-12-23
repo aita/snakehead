@@ -192,7 +192,7 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "dataclass_written_repr.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::str);
+    SNK_ROOTS(depth_.context(), S*, snakehead::str);
     ::snk::dataclass_written_repr::show(snakehead::init_rooted(snakehead::make<P>(), 1));
     SNK_CHECK(36);
     snakehead::shadow::safe_point();
@@ -212,14 +212,17 @@ void snk_h_top()
                                                                                            5));
     snakehead::shadow::safe_point();
     // L42: print(r, repr(r))
+    S* snk_h_print_arg0_42_0 = ::snk::dataclass_written_repr::r;
+    snakehead::shadow::root<0>(snk_roots_, snk_h_print_arg0_42_0);
     snakehead::str snk_h_print_arg1_42_0 = snakehead::str(repr_text(::snk::dataclass_written_repr::r));
-    snakehead::shadow::root<0>(snk_roots_, snk_h_print_arg1_42_0);
+    snakehead::shadow::root<1>(snk_roots_, snk_h_print_arg1_42_0);
     snakehead::shadow::safe_point();
-    snakehead::str snk_h_print_text0_42_0 = ::snk::dataclass_written_repr::r->str_();
+    snakehead::str snk_h_print_text0_42_0 = snk_h_print_arg0_42_0->str_();
+    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(42);
     snakehead::print(snk_h_print_text0_42_0, snk_h_print_arg1_42_0);
-    snakehead::shadow::root<0>(snk_roots_, snk_h_print_arg1_42_0);
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::root<1>(snk_roots_, snk_h_print_arg1_42_0);
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

@@ -422,7 +422,7 @@ let aliases_in (u : unit_in) : (string * ty) list =
 let spelled_compound (t : ty) =
   match t with
   | TList _ | TTuple _ | TTupleOf _ | TOptional _ | TIter _ | TGen _ | TDict _ | TSet _ | TFrozenSet _ | TUnion _ | TFunc _ -> true
-  | TClass { origin = Some _; _ } -> true
+  | TClass { origin = Some _; targs = _ :: _; _ } -> true
   | _ -> false
 
 (* The hint text for [t] in module [u]: a class by the name the module knows it by, and a
@@ -460,7 +460,8 @@ and hint_spelled (u : unit_in) (t : ty) : string =
       | None ->
         raise (Unwritable (Printf.sprintf "it names %s, which %s does not import (import it there, or write the hint)" c.cname u.display)) in
   match t with
-  | TClass ({ origin = Some _; targs; _ } as c) -> cls_name c ^ "[" ^ String.concat ", " (List.map h targs) ^ "]"
+  | TClass { cself = true; _ } when List.exists (fun (n, (_, x)) -> n = "Self" && x = "Self") u.imports -> "Self"
+  | TClass ({ origin = Some _; targs = _ :: _ as targs; _ } as c) -> cls_name c ^ "[" ^ String.concat ", " (List.map h targs) ^ "]"
   | TClass c -> cls_name c
   | TEnum en -> en.ename
   | TList t -> "list[" ^ h t ^ "]"
@@ -896,6 +897,7 @@ let run ~(stubs : Project.stubspec list) ~(record : Record.t) ~(check : A.module
         if n > 500 then failwith "type inference did not settle";
         loop (n + 1) reuse
       | exception Syntax.Diag.Error (l, msg) when not (again ()) -> Implicit.active := false; raise (Syntax.Diag.Error (l, Implicit.reword msg))
+      | exception (Class_consts.Load_again as e) -> Implicit.active := false; raise e   (* (the program is loaded anew) *)
       | exception e -> Implicit.active := false; if again () then loop n false else raise e in
     loop 0 (Implicit.reuse_enabled ());
     (* SNAKEHEAD_INFER_STATS=1: how many runs the records took, and the instances they reused *)

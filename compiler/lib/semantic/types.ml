@@ -57,21 +57,33 @@ let dict_keys_view (x : expr) =
 (* as_seq, also of a dict (its keys) *)
 let as_seq_keys (x : expr) = as_seq (dict_keys_list x)
 
-(* The instance of generic class [g] at type arguments [args] (Box[int]): one record each. *)
-let instantiate (g : cls) (args : ty list) : cls =
+(* The instance of generic class [g] at type arguments [args] (Box[int]): one record each. Its base
+   is [g]'s, in the instance's arguments (`class Pair[T](Box[list[T]])`: Pair[int]'s is
+   Box[list[int]]). *)
+let rec instantiate (g : cls) (args : ty list) : cls =
   let own = List.map (fun (p : A.type_param) -> TVar p.tname) g.tparams in
   if (match fctx.cls with Some c -> c == g | None -> false) && List.length args = List.length own && List.for_all2 equal_ty own args then g   (* Box[T] in Box itself *)
   else
     match List.find_opt (fun i -> (match i.origin with Some g' -> g' == g | None -> false) && List.for_all2 equal_ty i.targs args) pctx.instances with
     | Some i -> i
     | None ->
-      let i = { g with targs = args; origin = Some g; fields = []; methods = []; tparams = [] } in
+      let i = { g with targs = args; origin = Some g; selfty = None; base = instance_base g args; fields = []; methods = []; tparams = [] } in
       pctx.instances <- i :: pctx.instances;
       Type_args.note args;
       i
 
+and instance_base (g : cls) args =
+  let sub = List.combine (List.map (fun (p : A.type_param) -> p.tname) g.tparams) args in
+  let rec go = function
+    | TVar n as t -> Option.value (List.assoc_opt n sub) ~default:t
+    | t -> map_ty go t in
+  match g.base with
+  | Some ({ origin = Some b; _ } as i) -> Some (instantiate b (List.map go i.targs))
+  | b -> b
+
 (* A type with [f] applied to the types directly inside it. *)
-let map_ty f = function
+and map_ty f = function
+  | TClass { cself = true; _ } as t -> t
   | TClass ({ origin = Some g; targs; _ }) -> TClass (instantiate g (List.map f targs))
   | TList t -> TList (f t)
   | TTupleOf t -> TTupleOf (f t)
@@ -90,17 +102,37 @@ let map_ty f = function
   | TFunc (ps, r) -> TFunc (List.map f ps, f r)
   | t -> t
 
+(* typing.Self in class [c]'s body: one record, an instance of [c] deriving from it (so that a Self
+   is a [c], and a [c] is no Self), whose fields and methods are [c]'s. *)
+let self_class (c : cls) : cls =
+  let g = generic_of c in
+  match g.selfty with
+  | Some s -> s
+  | None ->
+    let s = { g with targs = List.map (fun (p : A.type_param) -> TVar p.tname) g.tparams; origin = Some g; cself = true;
+                     base = Some g; fields = []; methods = []; tparams = [] } in
+    g.selfty <- Some s;
+    s
+
 (* A type of a generic class's member (a field's, a parameter's) as an instance [c] has it:
    its type parameters replaced by the instance's type arguments. *)
-let rec member_ty (c : cls) (t : ty) =
-  match c.origin with
-  | None -> t
-  | Some g -> (
-    let sub = List.combine (List.map (fun (p : Syntax.Ast.type_param) -> p.tname) g.tparams) c.targs in
-    match t with
-    | TVar n -> ( match List.assoc_opt n sub with Some a -> a | None -> t)
-    | TClass d when d == g -> TClass (instantiate g c.targs)   (* Box[T] in Box's own members *)
-    | t -> map_ty (member_ty c) t)
+let member_ty (c : cls) (t : ty) =
+  (* the instances of the chain: c itself, and the generic classes it derives from *)
+  let rec chain (k : cls) = (if is_instance_cls k then [ k ] else []) @ (match k.base with Some b -> chain b | None -> []) in
+  let instances = chain c in
+  if instances = [] && not (mentions_self t) then t
+  else
+    let sub = List.concat_map (fun (k : cls) ->
+        List.combine (List.map (fun (p : Syntax.Ast.type_param) -> p.tname) (generic_of k).tparams) k.targs) instances in
+    let rec go t =
+      match t with
+      | TVar n -> ( match List.assoc_opt n sub with Some a -> a | None -> t)
+      | TClass d when d.cself -> TClass c   (* Self: the class of the object *)
+      | TClass d when d.tparams <> [] && List.exists (fun k -> generic_of k == d) instances ->
+        (* Box[T] in Box's own members *)
+        TClass (List.find (fun k -> generic_of k == d) instances)
+      | t -> map_ty go t in
+    go t
 
 (* A type whose values are pointers (an object, a generator, a function...): `T | None` of it
    is a null pointer. *)
@@ -210,7 +242,7 @@ let rec own_eq = function
 (* Whether a class has the __eq__ @dataclass generates (its eq_). *)
 let gen_eq (c : cls) =
   let c = generic_of c in
-  c.dataclass && c.deq && not (List.exists (fun m -> m.mname = "__eq__") c.methods)
+  c.dataclass && c.deq && not (List.exists (fun m -> m.mname = "__eq__") (generic_of c).methods)
 
 (* The topmost class above [c] (or [c]) with a generated eq_: the one whose objects eq_ takes,
    virtual there where a dataclass below generates its own. *)
@@ -354,6 +386,12 @@ let rec ann_ty menv (e : A.expr) : ty =
   | A.Constant A.None_ -> TNone
   | A.Constant (A.Str s) -> ann_ty menv (W.parse_string_annotation e.loc s)
   | A.Name n when List.mem n fctx.type_vars -> TVar n
+  | A.Name n when Hashtbl.find_opt menv.globals n = Some (GTyping "Self") -> (
+    match (if fctx.self_of <> None then fctx.self_of else fctx.cls) with
+    | None -> error e.loc "Self type is only allowed in annotations within class definition (in an Enum's method it is not supported yet)"
+    | Some _ when fctx.self_ann = `Static -> error e.loc "Static methods cannot use Self type"
+    | Some c when c.ckind = CKProtocol -> error e.loc "Self in a Protocol is not supported yet"
+    | Some c -> TClass (self_class c))
   (* concurrent.futures's (jobs, SPEC.md 5.3) *)
   | A.Subscript ({ desc = A.Name n; _ }, t) when Hashtbl.find_opt menv.globals n = Some (GTyping "Future") -> TJob (ann_ty menv t)
   | A.Name n when Hashtbl.find_opt menv.globals n = Some (GTyping "Future") ->
@@ -593,6 +631,7 @@ let rec conform_error (c : cls) (p : cls) : string option =
     let field_err (pf : field) =
       match find_field c pf.fname with
       | None -> Some (Printf.sprintf "it has no attribute %s" pf.fname)
+      | Some _ when has_class_value c pf.fname -> Some (Printf.sprintf "its attribute %s is the class's where the object has none, which is not supported yet" pf.fname)
       | Some f ->
         let t = member_ty c f.fty in
         if equal_ty t pf.fty then None
@@ -718,7 +757,7 @@ let rec unboxable (t : ty) =
       Some (c.cname ^ " is a TypedDict: a dict at run time in CPython, where isinstance(x, dict) holds, but an object of its own type here")
     else if c.value then
       Some (c.cname ^ " is a value (a frozen dataclass or a NamedTuple whose fields are all values), a C++ value without a type of its own")
-    else if c.origin <> None || c.tparams <> [] then Some "an instance of a generic class could not be narrowed back (isinstance names no type arguments)"
+    else if is_instance_cls c || c.tparams <> [] then Some "an instance of a generic class could not be narrowed back (isinstance names no type arguments)"
     else if c.chost <> None then Some "a host class's object as Any is not supported yet"
     else None in
   match t with
@@ -1063,6 +1102,9 @@ let rec unify ~unknown ~bind ~leaf (p : ty) (t : ty) =
     when generic_of j == g && List.length ps = List.length ts -> List.iter2 unify ps ts
   | TClass { origin = Some g; targs = ps; _ }, TClass j when j == g ->
     List.iter2 unify ps (List.map (fun (p : A.type_param) -> TVar p.tname) g.tparams)
+  (* an object of a class below an instance of it: IntBox(Box[int]) for Box[T] *)
+  | TClass { origin = Some g; cself = false; _ }, TClass j when generic_of j != g && is_instance_cls (as_seen_from j g) ->
+    unify p (TClass (as_seen_from j g))
   | _ -> leaf p t
 
 (* -- constants ---------------------------------------------------------------------- *)

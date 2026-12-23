@@ -375,6 +375,13 @@ let place ?(raw = true) ?(generator = false) (body : stmt list) ~(params : var l
 let direct_gen (g : expr) : (func * expr) option =
   match g.e with
   | Call ((Func f | Generic (f, _)), _, _) when f.generator <> None -> Some (f, g)
+  | Call (Method ({ moverrides = []; mbody = [ { s = Return (Some { e = Call (Func f, _, _); _ }); _ } ]; _ } as m), recv :: args, order)
+    when f.generator <> None && is_static_method m ->
+    (* a static method's function takes no receiver, which must then be nothing to evaluate *)
+    (match recv.e with
+     | Local _ | Self | Call (Builtin { bk = ClassObject _; _ }, [], _) ->
+       Some (f, { g with e = Call (Func f, args, List.filter_map (fun i -> if i = 0 then None else Some (i - 1)) order) })
+     | _ -> None)
   | Call (Method { moverrides = []; mbody = [ { s = Return (Some { e = Call (Func f, _, _); _ }); _ } ]; _ }, args, order)
     when f.generator <> None ->
     Some (f, { g with e = Call (Func f, args, order) })
@@ -514,7 +521,7 @@ let deferred_generators (ordered : func list) =
 let order_classes (classes : cls list) : (cls list, cls) result =
   let in_module (d : cls) = List.memq d classes in
   let needs (c : cls) =
-    (match c.base with Some b when in_module b -> [ b ] | _ -> [])
+    (match c.base with Some b when in_module (generic_of b) -> [ generic_of b ] | _ -> [])
     @ List.concat_map (fun f -> List.filter (fun (d : cls) -> d.value && in_module d) (classes_in_ty [] f.fty)) c.fields
   in
   let sorted = ref [] and visiting = ref [] in

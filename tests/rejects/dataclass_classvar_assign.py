@@ -1,4 +1,4 @@
-# error: 12:9: LIMIT is a ClassVar: assigning it is not supported
+# error: 12:9: Cannot assign to class variable "LIMIT" via instance (a ClassVar of P)
 from dataclasses import dataclass
 from typing import ClassVar
 

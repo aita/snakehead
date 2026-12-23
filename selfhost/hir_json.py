@@ -164,7 +164,7 @@ class Reader:
             self.fields.append(FieldRec(o.text("name"), self.ty(o, "type")))
         for x in doc.items("variables"):
             o = as_obj(x)
-            self.variables.append(Var(o.integer("id"), self.ty(o, "type"), not null(o.at("global")), o.flag("boxed")))
+            self.variables.append(Var(o.integer("id"), self.ty(o, "type"), not null(o.at("global")), o.flag("boxed"), o.flag("rebound")))
         for i, x in enumerate(doc.items("functions")):
             o = as_obj(x)
             loc = ints(o, "loc")
@@ -536,8 +536,8 @@ class Reader:
 
     def program(self) -> Program:
         doc = self.doc
-        if doc.text("format") != "snakehead-hir" or doc.integer("version") != 5:
-            raise ValueError("not a version 5 snakehead-hir document")
+        if doc.text("format") != "snakehead-hir" or doc.integer("version") != 6:
+            raise ValueError("not a version 6 snakehead-hir document")
         if doc.text("int") != "big":
             raise ValueError("a program built with --no-bigint: this port folds ints of any size only")
         for c, o in zip(self.classes, doc.items("classes")):

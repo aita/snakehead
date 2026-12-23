@@ -284,7 +284,7 @@ and cls r j = entry r.classes (fun j ->
     let host = Option.map fst host in
     match own_class r ~name ~builtin ~host with
     | Some c -> c
-    | None -> { (Semantic.Context.builtin_class name None) with cloc = get o "loc" loc; cbuiltin = builtin; chost = host }) (int j)
+    | None -> { (Semantic.Context.builtin_class name None) with cloc = get o "loc" loc; cbuiltin = builtin; chost = host; cself = get o "is_self" bool }) (int j)
 
 and field r j = entry r.fields (fun j ->
     let o = peek j in
@@ -523,6 +523,7 @@ and bkind r j =
       | "job_submit" -> JobSubmit
       | "job_op" -> JobOp (name ())
       | "executor_new" -> ExecutorNew
+      | "class_object" -> ClassObject (get o "class" (cls r))
       | "reflect" -> Reflect (name (), get o "of" (opt (ty r)))
       | k -> unknown "built-in" k)
 
@@ -598,7 +599,7 @@ let fill_enum r (e : enum_) o =
   e.erepr <- get o "repr" (opt (func r))
 
 let fill_class r (c : cls) o =
-  made_from o [ "name"; "loc"; "builtin"; "host" ];
+  made_from o [ "name"; "loc"; "builtin"; "host"; "is_self" ];
   let cls = cls r and field = field r and meth = meth r in
   c.cmod <- get o "module" str;
   c.ckind <- get o "kind" (fun j -> node j (fun k o -> match k with
@@ -642,7 +643,11 @@ let fill_class r (c : cls) o =
   c.two_phase <- get o "two_phase" bool;
   c.init_skipped <- get o "init_skipped" bool;
   c.skips_base_init <- get o "skips_base_init" bool;
-  c.maybe_unset <- get o "maybe_unset" (list str)
+  c.maybe_unset <- get o "maybe_unset" (list str);
+  c.selfty <- get o "self_type" (opt cls);
+  c.moved <- get o "class_values" (list (fun j -> obj j (fun o -> (get o "name" str, get o "variable" str))));
+  c.finals <- get o "final_names" (list str);
+  List.iter (fun n -> Hashtbl.replace instance_attributes (c.cmod, c.cname, n) ()) (get o "object_values" (list str))
 
 let fill_field r (f : field) o =
   made_from o [ "name"; "type"; "loc"; "factory_syntax"; "init"; "repr"; "compare"; "hash"; "keyword_only"; "init_var"; "tags_syntax";
@@ -712,7 +717,7 @@ let module_ r j : module_ =
 
 (* The tables of one program (as Front.load_program resets them) *)
 let reset () =
-  Hashtbl.reset mod_files; Hashtbl.reset mod_private; Hashtbl.reset mod_pynames; Hashtbl.reset rebound_vars;
+  Hashtbl.reset mod_files; Hashtbl.reset mod_private; Hashtbl.reset mod_pynames; Hashtbl.reset rebound_vars; Hashtbl.reset instance_attributes;
   Hashtbl.reset host_pymods; Hashtbl.reset host_properties; Hashtbl.reset host_setters; Hashtbl.reset nt_order_used;
   Hashtbl.reset protocol_tvars; Hashtbl.reset pattern_fields; Hashtbl.reset exception_sites; Hashtbl.reset Semantic.Context.mod_inits;
   Hashtbl.reset Semantic.Types.dynamic_mods; Hashtbl.reset Semantic.Check.flags; Hashtbl.reset Syntax.Ctxmgr.source_names; Hashtbl.reset Syntax.Ctxmgr.passes_on;

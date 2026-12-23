@@ -52,7 +52,11 @@ let self_member fx n =
   match (fx.self_via, fx.self_cls) with
   | Some v, Some c when c.value -> C.Dot (C.Id v, n)
   | Some v, _ -> C.Arrow (C.Id v, n)
+  | None, Some { tparams = _ :: _; base = Some { origin = Some _; _ }; _ } -> C.Arrow (C.Id "this", n)   (* a member of a dependent base *)
   | None, _ -> if Hashtbl.mem fx.shadow n then C.Arrow (C.Id "this", n) else C.Id n
+
+(* A class above the object [o]'s, as the object's class names it (Box<Int> for Box) *)
+let seen_by (o : expr) (k : cls) = match o.ty with TClass c | TOptional (TClass c) -> as_seen_from c k | _ -> k
 
 (* A field of an object, to read or to write ([write]). A field that may be read before it is
    set (cls.maybe_unset, Semantic.Unset) goes through the runtime: snakehead::get_field checks that
@@ -74,7 +78,7 @@ let field_cpp ?(write = false) ?(update = false) fx (obj : C.expr) (objh : expr)
   match checked with
   | Some (g, bit) ->
     (* a generic class's own field: its instance's struct (Box<snakehead::Int>) *)
-    let cn = match objh.ty with TClass c when generic_of c == g -> cls_cpp c | _ -> cls_cpp g in
+    let cn = match objh.ty with TClass c -> cls_cpp (as_seen_from c g) | _ -> cls_cpp g in
     let member = C.Id ("&" ^ cn ^ "::" ^ n) and bits = C.Id ("&" ^ cn ^ "::fields_set_") and bit = C.Id (string_of_int bit) in
     (* a write also stamps it in the object's order of first assignments (Semantic.Unset) *)
     let order = match Semantic.Unset.order_index g f.fname with
@@ -108,7 +112,7 @@ let field_test (obj : C.expr) (objh : expr) (f : field) =
     | TClass c when not c.value -> (
       match bit_field c f.fname with
       | Some (g, bit) ->
-        let cn = if generic_of c == g then cls_cpp c else cls_cpp g in
+        let cn = cls_cpp (as_seen_from c g) in
         let bits = C.Id ("&" ^ cn ^ "::fields_set_") and bit = C.Id (string_of_int bit) in
         if is_defaultable g f.fname then
           C.Call (C.Id "snakehead::field_readable_ok", [ obj; bits; bit; C.Id (string_of_int (default_words g)); attr ])
@@ -610,6 +614,9 @@ let builtin_call (e : expr) (b : builtin) (args : expr list) (cargs : C.expr lis
       (* the message as the str holds it (a NUL is legal); raised, the statement's test after it *)
       C.Call (C.Id "snakehead::raise_assertion", [ C.Call (C.Id "snakehead::str", [ m ]) ])
     | _ -> C.Call (C.Id "snakehead::raise_kind", [ C.Id "snakehead::FaultKind::AssertionError"; C.Id "\"\"" ]))
+  (* the object a class's static and class methods run on when called on the class itself *)
+  | CForm, ClassObject c when c.value -> C.Id (cls_cpp c ^ "{}")
+  | CForm, ClassObject c -> C.Call (C.Id ("snakehead::class_object<" ^ cls_cpp c ^ ">"), [])
   | CForm, EnumAll en -> C.Call (C.Id "enum_members_", [ C.Id (enum_cpp en ^ "{}") ])
   | CForm, (EnumOf _ | EnumNamed _ | StoreFixed _ | WrapFixed _) -> assert false   (* lowered by lexpr_k *)
   (* Any (snakehead::Any, runtime/include/snakehead/any.hpp): a value boxed, tested and read back *)
@@ -858,7 +865,7 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
   | Const { kruntime = Some r; _ } -> ([], C.Id (runtime_const_cpp r), KNone)
   | Const { kcls = Some c; kname; _ } ->
     (* a ClassVar: a static constant of the struct *)
-    ([], C.Id (cls_cpp c ^ "::" ^ Semantic.Names.cpp kname), if e.ty = TInt then KRaw else KNone)
+    ([], C.Id (cls_cpp c ^ "::" ^ const_member c kname), if e.ty = TInt then KRaw else KNone)
   | Const { kvalue = { e = BigInt b; _ }; _ } -> ([], C.Id (big_literal b), KInt)   (* past 64 bits: the literal again *)
   | Const k -> ([], C.Id (const_cpp k), if e.ty = TInt then KRaw else KNone)   (* constexpr std::int64_t *)
   | Self -> ([], self_expr fx, KNone)
@@ -919,7 +926,7 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
   | BoundMethod (x, m) ->
     (* the object read now, the method called through its pointer (virtual, as in Python) *)
     let pre, c = lexpr fx sx x in
-    (pre, C.Call (C.Id "snakehead::bind_method", [ c; C.Id ("&" ^ cls_cpp m.mcls ^ "::" ^ method_cpp_name m) ]), KNone)
+    (pre, C.Call (C.Id "snakehead::bind_method", [ c; C.Id ("&" ^ cls_cpp (seen_by x m.mcls) ^ "::" ^ method_cpp_name m) ]), KNone)
   | Closure f ->
     (* its struct with the captured values, read now (self first, in a method) *)
     let self_ = if f.captures_self <> None then [ self_expr fx ] else [] in
@@ -1464,7 +1471,7 @@ and tested_read fx sx (e : expr) : C.stmt list * C.expr * ik =
     let pre, c = operand x in
     need "cstdint";
     (test pre (C.Call (C.Id "snakehead::fits_int", [ c ])), C.Call (C.Id "static_cast<std::int64_t>", [ c ]), KRaw)
-  | UnionGet (({ e = Field _ | Local { boxed = true; _ }; _ } as x), k) ->
+  | UnionGet (x, k) when may_change x ->
     (* a field, or a local a nested function assigns: read again, it may hold another member by now *)
     let pre, c = operand x in
     (test pre (C.Call (C.Id (Printf.sprintf "snakehead::holds_member<%d>" k), [ c; field_where x; narrow_expected e.ty; union_names x.ty ])),
@@ -1674,6 +1681,8 @@ and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik 
        | None ->
          let name = method_cpp_name m ^ targs in
          let target = match r.e with
+           (* a static method no subclass overrides is a static member *)
+           | Call (Builtin { bk = ClassObject c; _ }, [], _) when static_member m -> C.Id (cls_cpp c ^ "::" ^ name)
            | Self -> self_member fx name
            | _ -> (match r.ty with TClass c when c.value -> C.Dot (cr, name) | _ -> C.Arrow (cr, name))
          in
@@ -1684,7 +1693,7 @@ and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik 
     | Super m ->
       (* the base's own method, named with its class: a call no override takes *)
       let r, cr = Option.get recv in
-      let name = cls_cpp m.mcls ^ "::" ^ method_cpp_name m in
+      let name = cls_cpp (seen_by r m.mcls) ^ "::" ^ method_cpp_name m in
       C.Call ((match r.e with Self -> self_member fx name | _ -> C.Arrow (cr, name)), List.tl cargs)
     | Ctor (c, site) when is_typeddict c -> ctor_call fx c site (Structural.td_ctor_args c order cargs)
     (* a host class's constructor takes its arguments as a host function does (a str as

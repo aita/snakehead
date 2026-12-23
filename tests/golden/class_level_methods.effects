@@ -1,0 +1,55 @@
+Temperature.__init__: noraise; noalloc
+Temperature.to_celsius: noraise; noalloc
+Temperature.names: noraise; may allocate: line 19 allocates a list
+Temperature.from_fahrenheit: may raise TypeError; may allocate: line 23 calls Temperature.$new_0_Temperature_1_label, which allocates a Temperature object (it escapes: returned at line 22) (line 22)
+Temperature.zero: may raise TypeError; may allocate: line 27 calls Temperature.$new_0_Temperature_1, which allocates a Temperature object (it escapes: returned at line 26) (line 26)
+Temperature.many: may raise TypeError; may allocate: line 31 allocates a list
+Temperature.show: noraise; may allocate: line 39 allocates a str
+Temperature.$new_0_Temperature_1_label: noraise; may allocate: line 22 allocates a Temperature object (it escapes: returned at line 22)
+Temperature.$new_0_Temperature_1: noraise; may allocate: line 26 allocates a Temperature object (it escapes: returned at line 26)
+Reading.__init__: noraise; noalloc
+Reading.names: noraise; may allocate: line 49 allocates a str
+Reading.$new_0_Temperature_1_label: noraise; may allocate: line 42 allocates a Reading object (it escapes: returned at line 42)
+Reading.$new_0_Temperature_1: noraise; may allocate: line 42 allocates a Reading object (it escapes: returned at line 42)
+Strict.__init__: noraise; noalloc
+Strict.$new_0_Temperature_1_label: may raise TypeError; noalloc
+Strict.$new_0_Temperature_1: may raise TypeError; noalloc
+NoKeyword.__init__: noraise; noalloc
+NoKeyword.$new_0_Temperature_1_label: may raise TypeError; noalloc
+NoKeyword.$new_0_Temperature_1: noraise; may allocate: line 60 allocates a NoKeyword object (it escapes: returned at line 60)
+Shape.kind: noraise; noalloc
+Shape.describe: noraise; may allocate: line 72 calls Square.kind, which allocates a str (line 85)
+Shape.build: noraise; may allocate: line 76 calls Shape.$new_0_Shape_0, which allocates a Shape object (it escapes: returned at line 75) (line 75)
+Shape.about: noraise; may allocate: line 79 calls Shape.describe, which allocates a str (line 72)
+Shape.$new_0_Shape_0: noraise; may allocate: line 75 allocates a Shape object (it escapes: returned at line 75)
+Square.kind: noraise; may allocate: line 85 calls Square.kind, which allocates a str (line 85)
+Square.$new_0_Shape_0: noraise; may allocate: line 82 allocates a Square object (it escapes: returned at line 82)
+Unit.$new_0_Shape_0: noraise; may allocate: line 88 allocates a Unit object (it escapes: returned at line 88)
+Point.origin: noraise; may allocate: line 100 calls Point.$new_0_Point_2, which allocates a list (line 96)
+Point.on_axis: noraise; may allocate: line 104 calls Point.$new_0_Point_0_x, which allocates a list (line 96)
+Point.dist: noraise; may allocate: line 110 makes an int that has no range (`a.x` is a field of plain int), which may be a big int, which allocates
+Point.$new_0_Point_2: noraise; may allocate: line 96 allocates a list
+Point.$new_0_Point_0_x: noraise; may allocate: line 96 allocates a list
+Point3.$new_0_Point_2: noraise; may allocate: line 96 allocates a list
+Point3.$new_0_Point_0_x: noraise; may allocate: line 96 allocates a list
+Vec.unit: noraise; noalloc
+Vec.dot: noraise; noalloc
+Vec.norm2: noraise; noalloc
+Counter.__init__: noraise; may allocate: line 138 calls Counter.default_step, which allocates a str (line 146)
+Counter.clamp: noraise; noalloc
+Counter.default_step: noraise; may allocate: line 146 allocates a str
+Counter.upto: noraise; may allocate: line 149 creates a generator, which allocates its frame
+Counter.named: noraise; may allocate: line 154 creates a generator, which allocates its frame
+Counter.$new_0_Counter_1: noraise; may allocate: line 154 allocates a Counter object (it escapes: returned at line 154)
+Sub.$new_0_Counter_1: noraise; may allocate: line 160 allocates a Sub object (it escapes: returned at line 160)
+ParseError.at: noraise; may allocate: line 167 allocates a str
+ParseError.code: noraise; noalloc
+ParseError.$new_2_ParseError_1: noraise; may allocate: line 166 allocates a ParseError object (an exception)
+EmptyInput.$new_2_ParseError_1: noraise; may allocate: line 174 allocates a EmptyInput object (an exception)
+apply: noraise; may allocate: line 179 calls a function value, which may do anything
+attempt: noraise; may allocate: line 184 calls a function value, which may do anything
+main: may raise TypeError, ValueError; may allocate: line 190 calls Temperature.names, which allocates a list (line 19)
+Counter_upto: noraise; may allocate: line 149 is a generator, whose call allocates its frame
+Counter_named: noraise; may allocate: line 154 is a generator, whose call allocates its frame
+lambda (line 197): may raise TypeError; may allocate: line 197 calls Temperature.from_fahrenheit, which calls Temperature.$new_0_Temperature_1_label, which allocates a Temperature object (it escapes: returned at line 22) (line 22)
+lambda (line 198): may raise TypeError; may allocate: line 198 calls Temperature.from_fahrenheit, which calls Temperature.$new_0_Temperature_1_label, which allocates a Temperature object (it escapes: returned at line 22) (line 22)

@@ -460,7 +460,22 @@ are rejected.
   (reference fields, a base class): the checker rejects assignments to its fields. A closure
   in a method of a generic class, or in a generic method, is a struct template whose
   `operator()` is defined after the class (`template <class T> T same_closure<T>::operator()()`).
-  Not yet: deriving from a generic class (`class IntBox(Box[int])`).
+  A class may derive from an instance (below).
+- **Deriving from an instance of a generic class** (`tests/cases/generic_base.py`,
+  `generic_base_match.py`, `generic_base_members.py`, `tests/modules/genericbase`): `class IntBox(Box[int])`,
+  `class Pairs[K, V](Box[tuple[K, V]])`, a class below either. In C++ the base is the instance
+  (`struct IntBox : Box<Int>`). The class's base in the HIR is that instance (`cls.base`,
+  `Decl.generic_base`; an instance of a generic class has its base's in its own arguments,
+  `Types.instance_base`), and `Types.member_ty` reads an inherited member's type through the
+  instances of the chain. An `IntBox` is a `Box[int]`; an override has the base's signature with
+  `int` for `T` and is virtual in the template, so a method of `Box` calls it; `super()`, constants,
+  static and class methods, properties, generators, `isinstance` and `match` work as below an
+  ordinary class. An `IntBox` passed for a `Box[T]` of a generic function gives `int` for `T`.
+  Not yet: a dataclass deriving from a generic dataclass (an ordinary class may), `==` on objects of
+  a class below a generic dataclass, a type parameter that has the name of a base's and stands for
+  another type (`class Lists[T](Box[list[T]])`: name it U), `isinstance` or a class pattern of
+  a `Box[T]` with `IntBox` inside generic code, and reflection that needs the inherited fields (`vars()`,
+  `getattr` with a computed name): an instance has no table, so it is the TypeError of row 18.
 - **Objects behind a type parameter** (`semantic/type_args.ml`). `x in xs`, `xs.index(x)`,
   `xs.count(x)`, `xs.remove(x)` and `==` on a `list[T]` compare by the `__eq__` of the class T
   stands for (they compared addresses before), and a generic class's `__repr__` may show values
@@ -515,6 +530,12 @@ instead, converted at the call ("The host API and the project file").
   its class and the members' names (CPython's `__name__`) into the call, and the runtime picks
   the member held (an object's own class), the text built by one cold function
   (`detail::narrowed_type_fault`) at the caller's line.
+- A module variable that a function rebinds, a class attribute the program assigns and a local a nested
+  function assigns are read again with the same check. For an optional reference (`N | None`) the
+  check is left out where only forms known to run no code of the program stand between the test and the
+  read (`Narrow.silent`, `Narrow.silent_unit`: names, constants, plain fields, the operators and
+  comparisons of int, float, bool and str); any other form counts as running code
+  (`tests/cases/global_narrowed_dunders.py`). A field, and a member of a union, is always checked.
 - An assignment to a field narrows it to the value's type, as mypy does: after `self.kids = []`
   (a `list[Node] | None` field) or `if self.kids is None: self.kids = []`, `self.kids.append(k)`
   is accepted, each read checked again as above. The narrowing ends where a test's would: at an
