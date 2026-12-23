@@ -1438,8 +1438,31 @@ void set_exception_args_from(Word* a, std::uint32_t n)
         // UnicodeEncodeError(encoding, object, start, end, reason): its own attributes too
         if (n == 6 && is_instance(static_cast<BaseException*>(a[0].p), &UnicodeError::descriptor))
             snakehead::detail::unicode_error_of_args(static_cast<UnicodeError*>(a[0].p), t);
+        // OSError(errno, strerror...): the subclass of its errno, and an OSError's attributes
+        if (n >= 3 && n <= 6) {
+            if (snakehead::descriptor_of(static_cast<Object*>(a[0].p)) == &OSError::descriptor) {
+                a[0] = wp(snakehead::os_error_for(t));
+                return;
+            }
+            if (is_instance(static_cast<BaseException*>(a[0].p), &OSError::descriptor)) {
+                snakehead::os_error_of_args(static_cast<BaseException*>(a[0].p), t);
+                return;
+            }
+        }
     }
     static_cast<BaseException*>(a[0].p)->args_ = shaded(args);
+}
+
+// e.errno, e.strerror, e.filename and e.filename2 of an OSError; the typed ones raise as compiled
+// code's do where the value is of another type
+Word ose_attribute(Word* a, int which)
+{
+    const auto* e = static_cast<const BaseException*>(a[0].p);
+    if (which == 0)
+        (void)snakehead::os_error_errno(e);
+    else if (which == 1)
+        (void)snakehead::os_error_strerror(e);
+    return raised() ? wp(nullptr) : from_any(snakehead::os_error_attribute(e, which));
 }
 
 // An except clause's body, or a finally or __exit__ run with an exception in flight: e is the
@@ -1572,6 +1595,11 @@ const NativeEntry native_table[] = {
     {"ue.start", NV(x) *r = wI(snakehead::unicode_error_start(static_cast<UnicodeError*>(a[0].p))); NE},
     {"ue.end", NV(x) *r = wI(snakehead::unicode_error_end(static_cast<UnicodeError*>(a[0].p))); NE},
     {"ue.decode_object", NV(x) *r = wbytes(snakehead::unicode_error_decode_object(static_cast<UnicodeError*>(a[0].p))); NE},
+    {"ose.errno", NV(x) *r = ose_attribute(a, 0); NE},
+    {"ose.strerror", NV(x) *r = ose_attribute(a, 1); NE},
+    {"ose.filename", NV(x) *r = ose_attribute(a, 2); NE},
+    {"ose.filename2", NV(x) *r = ose_attribute(a, 3); NE},
+    {"ose.winerror", NV(x) *r = wI(snakehead::os_error_winerror(static_cast<BaseException*>(a[0].p))); NE},
     {"ue.encode_object", NV(x) *r = of_str(snakehead::unicode_error_encode_object(static_cast<UnicodeError*>(a[0].p))); NE},
     {"b.len", NV(x) *r = wI(static_cast<std::int64_t>(bview(a[0]).size)); NE},
     {"b.get", NV(x) on_bytes(a[0], [&](auto b) { *r = wI(b[iv(a[1])]); }); NE},
@@ -2330,7 +2358,8 @@ const NativeEntry native_table[] = {
     {"type.repr", NV(x) *r = of_str(snakehead::type_repr(descriptor_of(a[0].p))); NE},   // (an __exit__'s exc_type: the exception)
     {"type.name", NV(x) *r = of_str(str(a[0].p == nullptr ? "NoneType" : type_short_name(descriptor_of(a[0].p)))); NE},
     // exceptions' args (SPEC.md 4.2), shared with the C++ path's runtime
-    {"exc.setargs", NV(x) set_exception_args_from(a, n); *r = wi(0); NE},
+    // (gives the exception: OSError(errno, strerror) is an object of its errno's subclass)
+    {"exc.setargs", NV(x) set_exception_args_from(a, n); *r = a[0]; NE},
     {"exc.with_cause", NV(x) *r = exception_with_cause(a); NE},
     // e.args: its tuple of the shared runtime's Anys as a tuple[Any, ...] (a list of Any words)
     // reversed(range(a, z, k))'s first value (a for loop's start)

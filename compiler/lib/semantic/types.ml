@@ -916,11 +916,23 @@ let bool_as_int_hint (target : ty) (t : ty) =
     ": a bool where an int is expected is not supported yet (a compiled int cannot hold a bool, which CPython keeps and prints as True); write int(x), or annotate it bool"
   else ""
 
+(* An object of a class with a __next__ as the iterator compiled code walks: a call of the
+   generator method Syntax.Iterclass gave the class *)
+let iterate_object (e : expr) : expr option =
+  match e.ty with
+  | TClass c when not (is_protocol c) -> (
+    match find_method c Syntax.Iterclass.iterate_name with
+    | Some m -> Some (mk (Call (Method m, [ e ], [ 0 ])) (member_ty c m.msig.ret) e.loc)
+    | None -> None)
+  | _ -> None
+
 let rec expect_ty (loc : A.loc) ~target (e : expr) =
   if !Implicit.active && (Implicit.mentions_placeholder target || Implicit.is_placeholder e.ty) then expect_placeholder loc ~target e
   else
   match (target, e.e) with
   | TAny, _ -> to_any loc e
+  (* `return self` of a class with __next__ where an Iterator[T] is declared *)
+  | TIter t, _ when (match iterate_object e with Some { ty = TIter u; _ } -> equal_ty t u | _ -> false) -> Option.get (iterate_object e)
   | (TClass c | TOptional (TClass c)), _ when e.ty = TAny && (is_protocol c || is_typeddict c) ->
     error loc "an Any value where %s is expected: an Any cannot become a %s (isinstance() with one is not supported); narrow it to a class first"
       (ty_name target) (if is_protocol c then "Protocol" else "TypedDict")

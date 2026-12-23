@@ -26,6 +26,12 @@ let dir : string option Lazy.t =
 (* The directories the standard modules add to the search path: theirs. *)
 let search_dirs () = Option.to_list (Lazy.force dir)
 
+(* snakehead.ffi's build file of the standard library: _system, the C functions of the system that
+   io and os call (docs/design/files.md). *)
+let build_file = function
+  | "_system" -> Option.map (fun d -> Filename.concat d "_system_build.py") (Lazy.force dir)
+  | _ -> None
+
 (* Whether [path] is in the directory of the standard modules. *)
 let in_dir path =
   match Lazy.force dir with

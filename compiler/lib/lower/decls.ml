@@ -62,7 +62,12 @@ let def_id (m : module_) (loc : Syntax.Ast.loc) =
   Hashtbl.replace m.stmt_locs id loc;
   id
 
-let make_fctx ?(captured = []) (m : module_) src ~ret ~self_cls ~(params : param list) ~(body : stmt list) ~gen ~is_exit =
+(* Whether the generator [name] of [m] has no frame in a traceback: a module of stdlib/, and the
+   method that walks an iterator class (Syntax.Iterclass), which CPython has none of *)
+let frameless (m : module_) name =
+  Semantic.Stdmods.is_std_module m.mod_name || String.ends_with ~suffix:Syntax.Iterclass.iterate_name name
+
+let make_fctx ?(captured = []) ?(frameless = false) (m : module_) src ~ret ~self_cls ~(params : param list) ~(body : stmt list) ~gen ~is_exit =
   let names = Hashtbl.create 32 and shadow = Hashtbl.create 8 in
   let pvars = List.map (fun p -> p.pvar) params in
   let vars = collect_vars pvars body in
@@ -87,7 +92,7 @@ let make_fctx ?(captured = []) (m : module_) src ~ret ~self_cls ~(params : param
   let fx = { m; src; ret; self_cls; names; shadow; temps = Hashtbl.create 8; place; gen; is_exit;
              need_result = false; need_returning = false; result_name = "result"; returning_name = "returning";
              tail_guard; self_via = None; frames = Hashtbl.create 4; frame_decls = ref []; framed = gen = None;
-             entries = gen <> None && not (Semantic.Stdmods.is_std_module m.mod_name) } in
+             entries = gen <> None && not frameless } in
   let fx = { fx with result_name = fresh_plain fx "result" } in
   let fx = { fx with returning_name = fresh_plain fx "returning" } in
   (* the strs that grow in place, each with its room *)
@@ -420,7 +425,7 @@ let lower_generator ?(deferred = false) ?(specialise : string list option = None
   let base = Printf.sprintf "snakehead::Generator<%s, %s, %s>" (targ base_y) (targ base_s) (targ base_r) in
   let shared = { regions = 0; members = []; closes; sends = base_s <> TNone; elt_ty = targ elt; send_ty = base_s; handles = false } in
   let g = { next_state = 0; state_var = "state"; exit_value = "-1"; top = true; shared } in
-  let fx = make_fctx m src ~ret:TNone ~self_cls:None ~params:f.fsig.params ~body:f.body ~gen:(Some g) ~is_exit:false in
+  let fx = make_fctx ~frameless:(frameless m f.name) m src ~ret:TNone ~self_cls:None ~params:f.fsig.params ~body:f.body ~gen:(Some g) ~is_exit:false in
   let fx = { fx with tail_guard = None } in
   let body = lblock fx top_sx f.body in
   (* the cells of the locals a closure shares: made when the generator starts *)
@@ -454,7 +459,7 @@ let lower_generator ?(deferred = false) ?(specialise : string list option = None
      the tests' traceback entries name (Lctx.tb_entry) and which marks the function in the source
      map as part of the generator's frame ([[maybe_unused]]: Cppgen.Emit.fn_constant); none in a
      module of stdlib/, whose frames a traceback does not show (4.8) *)
-  let gfn = if Semantic.Stdmods.is_std_module m.mod_name then []
+  let gfn = if frameless m f.name then []
     else [ C.s (C.Decl ("[[maybe_unused]] static constexpr snakehead::Function", "fn_",
                         C.Brace [ C.Id (c_string (Option.value (Syntax.Ctxmgr.source_name f.name f.floc_.line) ~default:f.name));
                                   C.Id (c_string m.file); C.Line f.floc_.line ])) ] in

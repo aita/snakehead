@@ -240,6 +240,8 @@ void result_overflow()
 
 const GcType CMemory::gc_type = heap_type<CMemory, &CMemory::finalize>();
 const Descriptor CMemory::descriptor = snakehead::detail::runtime_descriptor<CMemory>("_cffi_backend.CMemory");
+const GcType CGuard::gc_type = heap_type<CGuard, &CGuard::finalize>();
+const Descriptor CGuard::descriptor = snakehead::detail::runtime_descriptor<CGuard>("_cffi_backend.CGuard");
 const GcType CData::gc_type = heap_type<CData>();
 const Descriptor CData::descriptor = snakehead::detail::runtime_descriptor<CData>("_cffi_backend._CDataBase");
 const GcType Buffer::gc_type = heap_type<Buffer>();
@@ -286,6 +288,23 @@ void CMemory::finalize(Object* o) noexcept
     CMemory* m = static_cast<CMemory*>(o);
     std::free(m->block);
     outside.live -= static_cast<std::int64_t>(m->bytes);
+}
+
+void CGuard::finalize(Object* o) noexcept
+{
+    CGuard* g = static_cast<CGuard*>(o);
+    if (g->destroy != nullptr)
+        g->destroy(g->data);
+}
+
+CData* guarded(const CData* c, void (*destroy)(void*) noexcept)
+{
+    CGuard* g = make<CGuard>();
+    g->owner = snakehead::shaded(c->owner);
+    CData* d = make_cdata(*c->type, c->data, c->length, g);
+    g->data = c->data;
+    g->destroy = destroy;   // (last: nothing after it can fail and run it twice)
+    return d;
 }
 
 CData* make_cdata(const CType& type, void* data, std::int64_t length, Object* owner)

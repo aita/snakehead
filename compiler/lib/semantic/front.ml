@@ -539,6 +539,8 @@ and load_unit ?(again = false) st (u : unit_) =
       (* the program's own decorators (Syntax.Decorate) *)
       let dynamic = Dynamic.is_dynamic_source src || List.mem u.path !Dynamic.forced in
       let ast = Syntax.Decorate.module_ ~dynamic ast in
+      (* the classes with a __next__ (Syntax.Iterclass); dynamic code walks its objects itself *)
+      let ast = if dynamic then ast else Syntax.Iterclass.module_ ast in
       (* private names in class bodies: `self.__x` in class C is `self._C__x`, as CPython
          compiles it (Syntax.Mangle) *)
       let ast = Syntax.Mangle.module_ ast in
@@ -2253,6 +2255,7 @@ let load_program ?(project : Project.t = Project.empty) source : program =
   (* snakehead.ffi's build files, read once for the program; each set_source library key
      resolved for the build's target (a WebAssembly build takes only web= entries) *)
   Ffi.reset ();
+  Ffi.std_build_file := Stdmods.build_file;
   List.iter (fun f ->
       let m = Ffi.read_build_file f in
       if Ffi.is_module m.mname then failwith (Printf.sprintf "snakehead.build: two build files generate the module %s" m.mname);

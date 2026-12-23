@@ -1643,8 +1643,11 @@ let declare_overloads menv ~const (body : A.stmt list) =
           let nd = List.length f.fargs.defaults in
           let sg = signature ~const ~loc:s.sloc ~none_params:true menv { f with fargs = { f.fargs with defaults = [] } } ~is_method:false in
           let n = List.length sg.params in
+          (* the positional ones with a default, then the keyword-only ones *)
+          let npos = n - List.length f.fargs.kwonlyargs in
+          let optional i = if i < npos then i >= npos - nd else List.nth f.fargs.kw_defaults (i - npos) <> None in
           let params = List.mapi (fun i p ->
-              if i >= n - nd then { p with pdefault = Some (mk None_ TNone s.sloc) } else p) sg.params in
+              if optional i then { p with pdefault = Some (mk None_ TNone s.sloc) } else { p with pdefault = None }) sg.params in
           List.iter (fun p ->
               match List.find_opt (fun (q : param) -> q.pname = p.pname) fn.fsig.params with
               | None -> error s.sloc "parameter %s of this overload is not a parameter of the implementation of %s" p.pname f.fname

@@ -425,7 +425,7 @@ let frame ?(context = "") ?(always = []) ~allocates ~enter ~(params : (string * 
         (* a program with cdata (snakehead.ffi): every local that may hold a reference keeps it
            until its function returns, as CPython's locals do. C memory may hold a pointer into
            memory that a local alone keeps (s.name = name), which no trace sees *)
-        let all = Semantic.Ffi.used () <> [] in
+        let all = Semantic.Ffi.program_uses () in
         let need = needed ~params:(List.map fst params) body in
         let kept = Hashtbl.create 16 and n' = ref 0 in
         let names = Hashtbl.fold (fun name (k, t) acc -> (k, name, t) :: acc) slots [] |> List.sort compare in
@@ -549,7 +549,7 @@ let frame ?(context = "") ?(always = []) ~allocates ~enter ~(params : (string * 
          is left (small, and most ints have none), and a name the lowering bound a reference to.
          Not in a program with cdata, whose locals keep what they hold until the function returns
          ([all] above). *)
-      let clears = m = Live && context = "" && Semantic.Ffi.used () = [] in
+      let clears = m = Live && context = "" && not (Semantic.Ffi.program_uses ()) in
       let referred =
         let acc = Hashtbl.create 4 in
         let rec go (xs : C.stmt list) = List.iter (fun (x : C.stmt) ->

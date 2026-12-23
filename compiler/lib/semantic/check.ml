@@ -1260,6 +1260,16 @@ and field_access fs loc (b : expr) attr =
     if attr = "code" then
       call_rt (runtime ~fails:true ~escape:ArgsPrinted (CFunc "snakehead::exception_code")) (TUnion [ TInt; TStr; TNone ]) loc [ b ]
     else call_rt (runtime ~escape:ArgsPrinted (CFunc "snakehead::exception_value")) TAny loc [ b ]
+  (* OSError's own, as typeshed types them (winerror is Windows') *)
+  | TClass c when List.mem attr [ "errno"; "strerror"; "filename"; "filename2"; "winerror" ]
+                  && subclass c (Exceptions.find "OSError")
+                  && (ensure_fields fs.menv c ~reader:fs; find_field c attr = None) ->
+    let fails, ty = match attr with
+      | "errno" -> (true, TUnion [ TInt; TNone ])
+      | "strerror" -> (true, TUnion [ TStr; TNone ])
+      | "winerror" -> (true, TInt)
+      | _ -> (false, TAny) in
+    call_rt (runtime ~fails ~escape:ArgsPrinted (CFunc ("snakehead::os_error_" ^ attr))) ty loc [ b ]
   (* UnicodeDecodeError's and UnicodeEncodeError's own: encoding, object, start, end and reason, as
      typeshed types them (object: the bytes decoded, the str encoded), from the codec that raised it *)
   | TClass c when List.mem attr [ "encoding"; "object"; "start"; "end"; "reason" ]
@@ -3080,10 +3090,14 @@ and builtin_next fs loc args kws =
     | [ g; d ] -> (g, Some d)
     | _ -> error loc "next() takes a generator and maybe a default" in
   let g' = check_expr fs g in
+  match (g'.ty, d) with
+  | TClass c, None when Dunders.find g'.ty "__next__" <> None -> dunder_of fs loc g' c "__next__" [] ~order:[ 0 ]
+  | _ ->
+  let g' = Option.value (iterate_object g') ~default:g' in
   if dyn_any [ g' ] then dyn "next" TAny loc (g' :: List.map (fun d -> as_bound (check_expr fs d)) (Option.to_list d)) else
   let y = match g'.ty with
     | TIter y | TGen (y, _, _) -> y
-    | t -> error g.loc "next() of a %s is not supported (only of a generator)" (ty_name t) in
+    | t -> error g.loc "next() of a %s is not supported (only of a generator or an object with __next__)" (ty_name t) in
   match d with
   | None -> call_builtin (GenOp "next") y loc [ g' ]
   | Some d ->
@@ -4251,6 +4265,7 @@ and std_float fs target (x : expr) =
     fst (iter_source fs (call_rt (runtime ~allocates:"allocates a list" ~escape:ArgsPrinted (CFunc "snakehead::list_as_floats")) (TList TFloat) x.loc [ x ]))
   | TIter t, TList _ -> fst (iter_source fs (expect_ty x.loc ~target:(TList t) x))   (* a list still being inferred too *)
   | TIter _, (TTupleOf _ | TStr) -> fst (iter_source fs x)
+  | TIter _, TClass _ when Dunders.find x.ty "__iter__" <> None -> fst (iter_source fs x)
   | TIter t, TTuple ts -> (
     (* a fixed tuple (math.dist((0.0, 1.0), (5.0, 1.0))): its items as a list, each converted
        and checked as an item of Iterable[T]; a literal's items, or a local's read one by one *)
@@ -4431,7 +4446,9 @@ and call_module_fn fs loc m attr args kws =
           (List.find (fun (f : Cdef.fn) -> f.name = attr) cmod.fns) fn args (fun ps xs -> fst (bind_args fs loc ps xs [])) in
       mk (Call (Func fn, xs, List.init n Fun.id)) fn.fsig.ret loc
     | None -> cffi_unknown loc cm m attr)
-  | GModule (MCffi (cm, false)), _ -> Cdata_check.ffi_call (fun ?expected a -> check_expr fs ?expected a) (Ffi.find cm) loc m attr args kws
+  | GModule (MCffi (cm, false)), _ -> 
+    let lib_module n = match Hashtbl.find_opt fs.menv.globals n with Some (GModule (MCffi (cm, true))) -> Some (Ffi.find cm) | _ -> None in
+    Cdata_check.ffi_call (fun ?expected a -> check_expr fs ?expected a) ~lib_module (Ffi.find cm) loc m attr args kws
   | _ -> error loc "%s.%s() is not supported" m attr
 
 (* lib.name of a generated module whose cdef has no function [attr] *)
@@ -4583,11 +4600,11 @@ and object_method_call fs loc (f : A.expr) (b : expr) (c : cls) attr args kws =
     error loc "a NamedTuple's %s is not supported yet" attr
   | Some m when is_property m -> error loc "%s is a property: read it without calling it" attr
   | Some m when implicit_meth m ->
-    if String.length attr > 4 && String.sub attr 0 2 = "__" then
+    if String.length attr > 4 && String.sub attr 0 2 = "__" && attr <> "__next__" then
       error loc "calling %s directly is not supported" attr;
     implicit_method_call fs loc b m args kws
   | Some m ->
-    if String.length attr > 4 && String.sub attr 0 2 = "__" then
+    if String.length attr > 4 && String.sub attr 0 2 = "__" && attr <> "__next__" then
       error loc "calling %s directly is not supported" attr;
     (* a generic class's method on an instance: in its type arguments *)
     let params = List.map (fun p -> { p with pty = member_ty c p.pty }) m.msig.params in
@@ -4665,9 +4682,10 @@ and dunder_truth fs loc (b : expr) (c : cls) =
 (* iter(o) and reversed(o): the iterator __iter__ (__reversed__) gives *)
 and dunder_iter fs ?(name = "__iter__") loc (b : expr) (c : cls) =
   let it = dunder_of fs loc b c name [] ~order:[ 0 ] in
-  match it.ty with
-  | TIter _ | TGen _ -> it
-  | _ -> error loc "%s of %s must give an Iterator[T] (a generator, or iter() of something): an iterator class (__next__) is not supported yet" name c.cname
+  match (it.ty, iterate_object it) with
+  | (TIter _ | TGen _), _ -> it
+  | _, Some it -> it
+  | _ -> error loc "%s of %s must give an iterator: an Iterator[T] (a generator, or iter() of something), or an object of a class with __next__" name c.cname
 
 (* x op= v where x's class has the in-place method (__iadd__): what x becomes *)
 and dunder_iop fs loc (x : expr) op (v : expr) =
@@ -4863,7 +4881,7 @@ and overload_call fs loc (fn : func) (args : A.expr list) kws =
       | None -> error k.kloc "** arguments are not supported") kws in
   (* the arguments by the overload's parameters, converted to them, in source order *)
   let try_sig (sg : signature) =
-    let n = List.length sg.params in
+    let n = List.length (List.filter (fun p -> p.pkind <> KwOnly) sg.params) in
     if List.length pos > n then None else
     try
       let given = List.mapi (fun i x -> (List.nth sg.params i, x)) pos
@@ -5116,6 +5134,8 @@ and infer_generic fs ?home ?(method_ = false) ?(ctor = false) loc name (tps : A.
       (* an Iterable[T] parameter of a standard module: a list's, a tuple's or a str's iterator *)
       let x = match (pt, x.ty) with
         | TIter _, (TList _ | TTupleOf _ | TStr) when how <> `Spread && Option.fold ~none:false ~some:Stdmods.is_std_module home ->
+          fst (iter_source fs x)
+        | TIter _, TClass _ when how <> `Spread && Dunders.find x.ty "__iter__" <> None && Option.fold ~none:false ~some:Stdmods.is_std_module home ->
           fst (iter_source fs x)
         | _ -> x in
       (match how with

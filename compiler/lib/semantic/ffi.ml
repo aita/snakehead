@@ -218,7 +218,14 @@ let on_reset (l : 'a list ref) = resets := (fun () -> l := []) :: !resets; l
 
 let reset () = Hashtbl.reset modules; Hashtbl.reset imports; Hashtbl.reset types_made; defined := []; read_called_by_c := None; List.iter (fun f -> f ()) !resets
 
-let is_module n = Hashtbl.mem modules n
+(* The standard library's own build file for the generated module of a name (Stdmods.build_file):
+   read when a module imports it, not named in snakehead.build. *)
+let std_build_file : (string -> string option) ref = ref (fun _ -> None)
+let is_module n =
+  Hashtbl.mem modules n
+  || (match !std_build_file n with
+      | Some path -> Hashtbl.replace modules n (read_build_file path); true
+      | None -> false)
 let find n = Hashtbl.find modules n
 let imports_of cname = Option.value (Hashtbl.find_opt imports cname) ~default:[]
 
@@ -228,6 +235,14 @@ let used () =
   Hashtbl.fold (fun _ ms acc -> ms :: acc) imports [] |> List.concat
   |> List.sort_uniq compare
   |> List.filter_map (fun n -> if Hashtbl.mem seen n then None else (Hashtbl.replace seen n (); Some (find n)))
+
+(* The build files of the standard library's that the program uses *)
+let std_files () = List.filter_map (fun m -> if !std_build_file m.mname = Some m.build_file then Some m.build_file else None) (used ())
+
+(* Whether the program's own code may leave a pointer in C memory, so that its locals keep what
+   they hold until their function returns (Lower.Shadow): not for the standard library's module,
+   whose C keeps no pointer it is given. *)
+let program_uses () = List.exists (fun m -> !std_build_file m.mname <> Some m.build_file) (used ())
 
 (* [m]'s libraries for the target: each key's ffi_library entry. *)
 let libs (m : cmod) =
@@ -456,7 +471,11 @@ let c_unit (m : cmod) =
   let file = Filename.basename m.build_file in
   p "/* The C of %s, which cffi generates from %s: written by snakehead; do not edit. */
 " m.mname m.build_file;
-  p "#include <stdbool.h>
+  p "/* as Python.h, which cffi's C includes first: everything the system declares */
+#ifndef _GNU_SOURCE
+#define _GNU_SOURCE 1
+#endif
+#include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
 

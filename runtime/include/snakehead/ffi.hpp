@@ -590,6 +590,28 @@ SNAKEHEAD_INLINE CData* of_literal()
 {
     return make_cdata(char_pointer_type, literal_bytes<S>.text, -1, nullptr);
 }
+// ffi.gc(c, lib.f): a cdata of its own over the same pointer, whose finalizer calls the C function
+// once the collector finds it unreachable (what c keeps alive lives until then). F is the
+// function's wrapper, which takes a cdata: one on the stack, as a finalizer allocates nothing.
+struct CGuard : Object {
+    static const GcType gc_type;
+    static const Descriptor descriptor;
+    void* data = nullptr;
+    void (*destroy)(void*) noexcept = nullptr;
+    Object* owner = nullptr;
+    inline void trace_fields(Tracer& t) const { t.edge(owner); }
+    static void finalize(Object* o) noexcept;
+};
+CData* guarded(const CData* c, void (*destroy)(void*) noexcept);
+template <auto F>
+SNAKEHEAD_INLINE CData* gc(const CData* c)
+{
+    return guarded(c, [](void* p) noexcept {
+        CData d;
+        d.data = static_cast<unsigned char*>(p);
+        static_cast<void>(F(&d));
+    });
+}
 // A C function's pointer result
 template <const CType& T>
 SNAKEHEAD_INLINE CData* of_pointer(const void* p)

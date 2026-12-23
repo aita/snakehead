@@ -1100,7 +1100,7 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
          (* the record of written hints: which of them are inferred again *)
          @ List.filter Sys.file_exists project.libraries
          (* snakehead.ffi's build files and library files *)
-         @ project.cffi_modules @ List.filter Sys.file_exists (Semantic.Ffi.files ())
+         @ project.cffi_modules @ Semantic.Ffi.std_files () @ List.filter Sys.file_exists (Semantic.Ffi.files ())
          @ List.concat_map (fun o -> List.map fst (dep_files o)) !all_objs
          @ Option.to_list !Semantic.Infer.record_used) in
     let dirs = List.sort_uniq compare (Semantic.Front.search_dirs ~project file @ List.map Filename.dirname module_files) in
