@@ -211,7 +211,7 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   never matches a str).
 - Unions beyond the supported part: `isinstance` on a value that is not a union, operations
   other than `==` and `!=` on a union before narrowing (CPython raises TypeError for most of
-  them across members), `==` on unions with float, list, tuple or class members, narrowing an
+  them across members), `==` on a union with a member whose class has an `__eq__` of its own, narrowing an
   expression other than a local or a field of a local or self (`m.name` of an Enum member),
   fixed-width members.
 - `Any` beyond the supported part: narrowing by `isinstance` with a tuple of types, by

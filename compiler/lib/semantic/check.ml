@@ -1765,6 +1765,10 @@ and check_chain fs loc (a : A.expr) ops (cs : A.expr list) =
     frame_summary_tuple loc x y;
     if not (equal_ty x.ty y.ty) then error loc "comparing %s and %s is not supported" (ty_name x.ty) (ty_name y.ty);
     if find_method c "__eq__" = None && not (dc_eq_dispatches c) then
+  | [ (A.Eq | A.NotEq) as op ], [ x; y ] when compared_as_union x.ty y.ty <> None ->
+    let u = union_operands loc x.ty y.ty in
+    let x = expect_ty loc ~target:u x and y = expect_ty loc ~target:u y in
+    mk (Compare (op, x, y)) TBool loc
       error loc "== on %s, a dataclass with a subclass that has an __eq__ written there, is not supported yet" c.cname;
     if not (eq_comparable x.ty) then error loc "== on %s is not supported yet: a field's type cannot be compared as CPython does" c.cname;
     mark_compared x.ty;
@@ -1817,11 +1821,9 @@ and check_chain fs loc (a : A.expr) ops (cs : A.expr list) =
     mark_compared x.ty;
     mk (Compare (op, x, y)) TBool loc
   | [ (A.Eq | A.NotEq) as op ], [ x; y ] when (match (x.ty, y.ty) with TUnion _, _ | _, TUnion _ -> true | _ -> false) ->
-    (* a union of members no value of one equals a value of another (those of a dict key): the
+    (* a union of ints, strs, bools, None and plain Enums (plain_union): the
        member, then its value, as CPython finds them equal; the other operand as the union *)
     let u = match (x.ty, y.ty) with TUnion _, _ -> x.ty | _ -> y.ty in
-    if not (hashable u) then
-      error loc "== on %s is not supported yet: only unions of int, str, bool, None and plain Enums compare as CPython does" (ty_name u);
     let x = expect_ty loc ~target:u x and y = expect_ty loc ~target:u y in
     mk (Compare (op, x, y)) TBool loc
   | [ (A.Lt | A.LtE | A.Gt | A.GtE) as op ], [ ({ ty = TClass c; _ } as x); y ] when is_namedtuple c ->

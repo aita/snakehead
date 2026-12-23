@@ -76,6 +76,7 @@ let check_hashed (p : program) =
             | TClass k when find_method k "__hash__" <> None -> true
             | TClass k when is_namedtuple k -> Types.hashable f.fty   (* as its tuple (Structural.nt_decls) *)
             | TClass k when (generic_of k).dhash -> hashed (generic_of k); true
+            | (TTuple _ | TTupleOf _ | TUnion _ | TOptional _) as t when Types.hashable t -> parts t; true
             | _ -> false in
           if not ok then
             Syntax.Diag.error f.floc "%s is a dict key or set element, hashed by its fields, but its field %s is a %s: not supported yet (int, str, bool, Enum and hashable objects are)"
@@ -83,7 +84,13 @@ let check_hashed (p : program) =
       Builtins.mark_compared (TClass cls);
       (* a missing key's KeyError shows its repr: generated where it can be *)
       (try Builtins.printable_check cls.cloc (TClass cls) with Syntax.Diag.Error _ -> ())
-    end in
+    end
+  (* the dataclasses a tuple or a union holds, hashed with it *)
+  and parts = function
+    | TClass k when Types.hashed_by_fields k -> hashed (generic_of k)
+    | TTuple ts | TUnion ts -> List.iter parts ts
+    | TTupleOf t | TOptional t -> parts t
+    | _ -> () in
   List.iter (fun (cls : cls) -> if cls.hashed && cls.dhash then (enter_mod cls.cmod; hashed cls)) (program_classes p)
 
 (* The differences from CPython (SPEC.md 8.1) the compiler can see at a site, as warnings

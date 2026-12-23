@@ -550,6 +550,10 @@ template <class A, class B>
 bool key_equal(const std::pair<A, B>& a, const std::pair<A, B>& b);
 template <class... Ts>
 bool key_equal(const std::tuple<Ts...>& a, const std::tuple<Ts...>& b);
+template <class T>
+std::uint64_t hash_key(const tuple_of<T>& t);
+template <class T>
+bool key_equal(const tuple_of<T>& a, const tuple_of<T>& b);
 
 // A tuple: its elements' hashes combined, its elements compared in turn.
 inline std::uint64_t hash_combine(std::uint64_t h, std::uint64_t x) { return detail::key_mix(detail::key_bits(static_cast<std::int64_t>(h * 31 + x))); }
@@ -564,6 +568,25 @@ std::uint64_t hash_key(const std::tuple<Ts...>& t)
     std::uint64_t h = 0;
     std::apply([&](const auto&... xs) { ((h = hash_combine(h, hash_key(xs))), ...); }, t);
     return h;
+}
+// tuple[T, ...]: as a fixed tuple of the same length
+template <class T>
+std::uint64_t hash_key(const tuple_of<T>& t)
+{
+    std::uint64_t h = 0;
+    for (std::int64_t i = 0; i < t.size().value(); i++)
+        h = hash_combine(h, hash_key(t.unchecked(i)));
+    return h;
+}
+template <class T>
+bool key_equal(const tuple_of<T>& a, const tuple_of<T>& b)
+{
+    if (a.size() != b.size())
+        return false;
+    for (std::int64_t i = 0; i < a.size().value(); i++)
+        if (!key_equal(a.unchecked(i), b.unchecked(i)))
+            return false;
+    return true;
 }
 // A dataclass's fields hashed together: the __hash__ @dataclass generates (frozen, or
 // unsafe_hash), which agrees with its __eq__ as a tuple of the fields would.

@@ -725,6 +725,7 @@ let rec expr_fails (e : expr) =
   | Call (c, xs, _) -> (callee_fails c && not (call_cannot_raise c xs)) || any xs
   (* a == b, a != b calling a method that may raise *)
   | Compare (((Syntax.Ast.Eq | NotEq) as op), ({ ty = TClass _; _ } as a), b) -> compare_raises op a <> [] || any [ a; b ]
+  | Compare ((Syntax.Ast.Eq | NotEq), ({ ty = TUnion _ | TOptional _; _ } as a), b) -> runtime_calls_raises e <> [] || any [ a; b ]
   | Index _ -> true
   (* int arithmetic wraps (SPEC.md 3.3), as a fixed width does: + - * never fail, a shift only
      on a negative count (a ValueError), ** with a constant exponent that is not negative never *)

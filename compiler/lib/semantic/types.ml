@@ -207,9 +207,21 @@ let dc_eq_dispatches (c : cls) =
 (* A union whose members' values never equal across members (1 == 1.0, True == 1, an IntEnum
    member equals its int, a StrEnum member its str): == compares the member held. *)
 let union_eq_ok ts =
-  let numeric = List.filter (function TInt | TFloat | TBool | TEnum { ekind = EIntEnum | EIntFlag; _ } -> true | _ -> false) ts in
-  let text = List.filter (function TStr | TEnum { ekind = EStrEnum; _ } -> true | _ -> false) ts in
-  List.length numeric <= 1 && List.length text <= 1
+  let one p = List.length (List.filter p ts) <= 1 in
+  one (function TInt | TFloat | TBool | TFixed _ | TEnum { ekind = EIntEnum | EIntFlag; _ } -> true | _ -> false)
+  && one (function TStr | TEnum { ekind = EStrEnum; _ } -> true | _ -> false)
+  (* a NamedTuple equals the tuple of its fields, and another NamedTuple of equal ones *)
+  && one (function TTuple _ | TTupleOf _ -> true | TClass c -> is_namedtuple c | _ -> false)
+  && one (function TSet _ | TFrozenSet _ -> true | _ -> false)
+  && one (function TBytes | TByteArray -> true | _ -> false)
+
+(* A union of ints, strs, bools, None and plain Enum members: a std::variant C++'s == compares
+   as it is. *)
+let plain_union ts = List.for_all (function TInt | TStr | TBool | TNone | TEnum { ekind = EPlain; _ } -> true | _ -> false) ts
+
+(* An object hashed and compared by its fields, as @dataclass generates both. *)
+let hashed_by_fields (c : cls) =
+  (generic_of c).dhash && find_method c "__hash__" = None && find_method c "__eq__" = None && not (is_namedtuple c)
 
 (* What can be a dict key or a set element yet: values whose CPython equality is what the
    runtime compares (a float nan, which CPython finds only as the same object, fails); a
@@ -219,18 +231,27 @@ let union_eq_ok ts =
 let rec hashable = function
   | TInt | TFloat | TStr | TBytes | TBool | TEnum _ | TFixed _ -> true
   | TLiteral (b, _) -> hashable b
-  | TTuple ts -> List.for_all (function TTuple _ as t -> hashable t | TInt | TFloat | TStr | TBool | TEnum _ | TFixed _ -> true | _ -> false) ts
+  | TTuple ts ->
+    List.for_all (function
+        | TTuple _ | TTupleOf _ | TUnion _ | TOptional _ as t -> hashable t
+        | TClass c -> hashed_by_fields c
+        | TInt | TFloat | TStr | TBool | TEnum _ | TFixed _ -> true
+        | _ -> false) ts
+  | TTupleOf (TFloat | TFixed F32) -> false   (* (a nan in one: check_key looks at a fixed tuple's items only) *)
+  | TTupleOf t -> hashable (TTuple [ t ])
   | TFrozenSet _ -> true   (* its elements are hashable already *)
   | TClass c when is_namedtuple c ->
     (* by its fields, as a tuple (snakehead::hash_key of its as_tuple_) *)
     List.for_all (fun f -> match base_ty (member_ty c f.fty) with TInt | TStr | TBool | TEnum _ -> true | _ -> false) (generic_of c).fields
   | TClass c -> find_method c "__hash__" <> None || (generic_of c).dhash   (* the __hash__ @dataclass generates *)
-  | TUnion ts -> List.for_all (function TInt | TStr | TBool | TNone | TEnum { ekind = EPlain; _ } -> true | _ -> false) ts
+  (* of those values and of frozen dataclasses, each hashed by its fields *)
+  | TUnion ts -> List.for_all (function TClass c -> hashed_by_fields c | t -> plain_union [ t ]) ts
+  | TOptional (TClass c) -> hashed_by_fields c
   | _ -> false
 
 (* What [hashable] accepts, for the messages. *)
 let hashable_kinds =
-  "int, float, str, bool, an Enum, a fixed-width number, a tuple of those, a frozenset, an object of a class with __hash__, or a union of int, str, bool, None and plain Enums"
+  "int, float, str, bool, an Enum, a fixed-width number, a tuple of those, a frozenset, an object of a class with __hash__, or a union of int, str, bool, None, plain Enums and frozen dataclasses"
 
 (* a dict key or set element in a generic function: a type parameter too, checked where it is
    called (generic_call) *)
@@ -241,11 +262,14 @@ let hashable_decl = function TVar _ -> true | t -> hashable t
 let require_hashable ?(decl = false) what loc t =
   (* a dataclass hashed by its fields: its hash_key is generated (its fields checked once the
      module is: Check.check_hashed) *)
-  (match t with
-   | TClass c when (generic_of c).dhash && find_method c "__hash__" = None ->
-     if not (generic_of c).hashed then Implicit.touch ();
-     (generic_of c).hashed <- true
-   | _ -> ());
+  let rec mark = function
+    | TClass c when (generic_of c).dhash && find_method c "__hash__" = None ->
+      if not (generic_of c).hashed then Implicit.touch ();
+      (generic_of c).hashed <- true
+    | TTuple ts | TUnion ts -> List.iter mark ts
+    | TTupleOf t | TOptional t -> mark t
+    | _ -> () in
+  mark t;
   if not (if decl then hashable_decl t else hashable t) then
     match what with
     | `Key -> error loc "dict keys must be %s yet" hashable_kinds

@@ -1133,8 +1133,12 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
     let pre, xs = seq fx sx [ (a, "", false); (b, "", false) ] in
     let ca, cb = match xs with [ x; y ] -> (x, y) | _ -> assert false in
     (pre, C.Bin (cmp_text op, ca, cb), KNone)
-  | Compare (op, ({ ty = TList _ | TDict _ | TSet _ | TTuple _ | TTupleOf _; _ } as a), b) ->
-    (* containers: as Python compares them (snakehead::py_eq) *)
+  | Compare (op, a, b)
+    when (match a.ty with
+        | TList _ | TDict _ | TSet _ | TTuple _ | TTupleOf _ | TOptional _ -> true
+        | TUnion ts -> not (Semantic.Types.plain_union ts)
+        | _ -> false) ->
+    (* containers, and unions that hold objects: as Python compares them (snakehead::py_eq) *)
     let pre, xs = seq fx sx [ (a, "", false); (b, "", false) ] in
     let ca, cb = match xs with [ x; y ] -> (x, y) | _ -> assert false in
     let eq = C.Call (C.Id "snakehead::py_eq", [ ca; cb ]) in

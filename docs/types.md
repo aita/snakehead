@@ -465,7 +465,15 @@ instead, converted at the call ("The host API and the project file").
   bool, None and plain Enum members): the other operand converts to the union, and the
   variants compare the member first, then its value, as CPython finds values of those types
   equal (`k == 0 or k == "zero"`). A union with members whose values compare equal across
-  types (int and float) is rejected.
+  types (int and float; a NamedTuple and a tuple; two NamedTuples; a set and a frozenset; bytes
+  and a bytearray) is rejected.
+- `==` and `!=` with a union that holds objects or containers, a recursive one too
+  (`Ty = TInt | TList | TFun`, `T | None` of a dataclass): the member first, then the two values
+  as `==` on that member compares them (`snakehead::py_eq`: a dataclass by its fields, a list
+  item by item, an object without `__eq__` by identity). Each side may be the union, a member,
+  None or a union of some of the members; both convert to the union of all
+  (`Builtins.union_operands`). Rejected where a member's class has an `__eq__` of its own:
+  CPython calls it with a value of another member, which it may find equal (tests/rejects/union_eq_own_eq.py).
 - A local narrowed to some of its members converts to the union of those where it is expected
   (`snakehead::union_cast`): `x: int | str | None`, after `if x is not None:`, passed as an
   `int | str`. A field so narrowed is checked again there: another member by then is a TypeError
@@ -473,7 +481,10 @@ instead, converted at the call ("The host API and the project file").
 - `isinstance(x, (A, B))` tests each type and narrows to those members.
 - `print`, `str()`, `repr()` and f-strings show the member it holds, as CPython does; so do
   containers of unions (`[1, 'two']`).
-- Unions of ints, strs, bools, plain Enum members and None are dict keys and set elements.
+- Unions of ints, strs, bools, plain Enum members, None and frozen dataclasses (those with the
+  `__hash__` and `__eq__` @dataclass generates) are dict keys and set elements, and so are tuples
+  of them, `tuple[T, ...]` included. A frozen dataclass may hold such unions and tuples in its
+  fields, itself among them (tests/cases/union_classes.py).
   Members whose values compare equal across types (an int and a float, an IntEnum member and an
   int) are rejected: the runtime compares the member first.
 - A conditional expression whose branches have different types is a union where one is
