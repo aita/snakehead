@@ -129,43 +129,8 @@ let is_script_recursive_meth (m : meth) = Hashtbl.mem script_recursive (meth_key
 
 let union a b = List.fold_left (fun acc c -> if List.memq c acc then acc else acc @ [ c ]) a b
 
-(* The classes whose objects a value of type [t] may hold, itself or inside: those of its
-   items and its type arguments, and of a dataclass's fields (which its generated __repr__,
-   __eq__ and __hash__ reach). *)
-let classes_in (t : ty) =
-  let seen = ref [] in
-  let rec go = function
-    | TClass c ->
-      List.iter go c.targs;
-      let g = generic_of c in
-      if not (List.memq g !seen) then begin
-        seen := g :: !seen;
-        if g.dataclass then List.iter (fun (f : field) -> go f.fty) g.dfields
-      end
-    | TList x | TTupleOf x | TOptional x | TSet x | TFrozenSet x -> go x
-    | TDict (k, v) | TDictView (_, k, v) -> go k; go v
-    | TTuple xs | TUnion xs -> List.iter go xs
-    | TVar _ -> List.iter (fun c -> go (TClass c)) !Type_args.classes   (* any class the program gives a type parameter *)
-    | _ -> () in
-  go t;
-  List.rev !seen
-
-(* What the runtime runs for the method [name] of an object of class [c] (str(), print and
-   f-strings call __str__, __repr__ and __format__; ==, dict keys and set elements __eq__ and
-   __hash__): the method [c] has, its own or inherited, as a virtual call; where it has none,
-   its subclasses'. *)
-let rec runtime_dunder (c : cls) name =
-  match find_method c name with
-  | Some m -> [ Callgraph.V m ]
-  | None -> List.concat_map (fun s -> runtime_dunder s name) (generic_of c).subclasses
-
-(* What a default __format__ or __str__ (Hir.is_default_text) runs: __str__, or __repr__, as
-   Callgraph's edges say (raises_and_fails); nothing for another method. *)
-let default_runs (m : meth) =
-  if not (is_default_text m) then []
-  else match m.mcls.dstr with
-    | Some d when d == m -> runtime_dunder m.mcls "__repr__"
-    | _ -> (match str_method m.mcls with Some s when s != m -> [ Callgraph.V s ] | _ -> [])
+(* What the runtime runs of the program's code: classes_in, runtime_dunder, default_runs *)
+include Runtime_calls
 
 (* The methods a dataclass generates (Hir.cls.deq, dhash, drepr: eq_, hash and repr_ in the C++),
    which have no HIR body: each a node of the recursion test (Callgraph.S, numbered below 0) whose

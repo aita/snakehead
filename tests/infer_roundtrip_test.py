@@ -810,6 +810,7 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/raising_operations.py::main": MODULE_VAR_UNTYPED,
     "tests/cases/text_changes_container.py::World.__init__:self.k": PARTIAL_TYPES,
     "tests/cases/text_changes_container.py::main": MODULE_VAR_UNTYPED,
+    "tests/cases/escape_kept_by_runtime.py::burn": RECURSION,
     "tests/cases/except_as_paths.py::Quiet.__exit__": WITH_UNHINTED,
     "tests/cases/except_as_paths.py::Swallow.__exit__": WITH_UNHINTED,
     "tests/cases/except_as_paths.py::quiet": NARROWED_UNIONS,

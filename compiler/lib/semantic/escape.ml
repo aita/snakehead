@@ -56,6 +56,10 @@ let rec arg_escapes callee i =
   match callee with
   | Func f | Generic (f, _) -> f.extern <> None || f.generator <> None || get (Callgraph.F f) i
   | Super m -> m.mcls.chost <> None || get (Callgraph.M m) i
+  | Method m when is_default_text m ->
+    (* a default __str__ or __format__ has no body: it runs another *)
+    List.exists (function Callgraph.V m' | M m' -> arg_escapes (Method m') i | F _ | S _ -> false) (Runtime_calls.default_runs m)
+    || List.exists (fun o -> arg_escapes (Method o) i) m.moverrides
   | Method m | GenericMethod (m, _) ->
     m.mcls.chost <> None || get (Callgraph.M m) i || List.exists (fun o -> arg_escapes (Method o) i) m.moverrides
   | Ctor (c, _) when subclass c Exceptions.base_exc -> true   (* kept in its args too (SPEC.md 4.2) *)
@@ -67,16 +71,13 @@ let rec arg_escapes callee i =
 
 let self_escapes (m : meth) = m.mcls.chost <> None || get (Callgraph.M m) 0
 
-(* The classes an object of type [t] may be of, by the type (a subclass's methods are the
-   overrides arg_escapes looks at). *)
-let rec classes_of (t : ty) =
-  match t with
-  | TClass c -> [ c ]
-  | TOptional t -> classes_of t
-  | TUnion ts -> List.concat_map classes_of ts
-  | _ -> []
-
-let methods_of names (x : expr) = List.concat_map (fun c -> List.filter_map (find_method c) names) (classes_of x.ty)
+(* The methods [names] the runtime calls on the objects [x] may hold, itself or inside: of the
+   class, or where it has none of those below it (a method's overrides are what arg_escapes looks
+   at). *)
+let methods_of names (x : expr) =
+  List.concat_map (fun c ->
+      List.concat_map (fun n -> List.filter_map (function Callgraph.V m | M m -> Some m | F _ | S _ -> None) (Runtime_calls.runtime_dunder c n)) names)
+    (Runtime_calls.classes_in x.ty)
 
 (* An object printed through a user __str__ / __repr__ that keeps self. *)
 let text_methods = methods_of [ "__str__"; "__repr__"; "__format__" ]
@@ -87,6 +88,11 @@ let printing_escapes (x : expr) = List.exists (fun m -> arg_escapes (Method m) 0
 let compare_methods = methods_of [ "__eq__"; "__ne__" ]
 let comparing_escapes (x : expr) (y : expr) =
   List.exists (fun m -> arg_escapes (Method m) 0) (compare_methods x) || List.exists (fun m -> arg_escapes (Method m) 1) (compare_methods y)
+
+(* x in c hashes x and compares it with the elements, either on the left *)
+let hash_methods = methods_of [ "__hash__" ]
+let searching_escapes (x : expr) (others : expr list) =
+  List.exists (fun m -> arg_escapes (Method m) 0) (hash_methods x) || List.exists (comparing_escapes x) others
 
 let is_dict (x : expr) = match x.ty with TDict _ -> true | _ -> false
 
@@ -145,6 +151,8 @@ let analyse (body : stmt list) : body_result =
         | _ -> ());
        match callee with
        | Builtin { bk = AnyBox | AnyIs _ | AnyGet _ | Narrow _; _ } -> ()   (* the object flows on with the box (flows) *)
+       | Builtin { bk = Contains _; _ } ->
+         List.iter (fun x -> if searching_escapes x args then esc_e (at "looked up by a __hash__ or an __eq__ that keeps it" e.loc) x) args
        | Builtin { info = { args_escape = ArgsPrinted; _ }; _ } ->
          List.iter (fun x -> if printing_escapes x then esc_e (at "printed by a __str__ that keeps it" e.loc) x) args
        | Builtin { info = { args_escape = ArgsStored what; _ }; _ } ->
@@ -252,7 +260,9 @@ let analyse (body : stmt list) : body_result =
    __post_init__). *)
 let reads_of (body : stmt list) =
   let acc = ref [] in
-  let add n = acc := n :: !acc in
+  let rec add n =
+    acc := n :: !acc;
+    match n with Callgraph.V m when is_default_text m -> List.iter add (Runtime_calls.default_runs m @ List.map (fun o -> Callgraph.V o) m.moverrides) | _ -> () in
   let runs methods (x : expr) = List.iter (fun m -> add (Callgraph.V m)) (methods x) in
   let printed = runs text_methods in
   let rec ex (e : expr) =
@@ -261,6 +271,7 @@ let reads_of (body : stmt list) =
      | Call ((Method m | GenericMethod (m, _)), _, _) -> add (Callgraph.V m)
      | Call (Super m, _, _) -> add (Callgraph.M m)
      | Call (Ctor (c, _), _, _) -> (match init_source c with `Own m -> add (M m) | _ -> ())
+     | Call (Builtin { bk = Contains _; _ }, args, _) -> List.iter (fun x -> runs hash_methods x; runs compare_methods x) args
      | Call (Builtin { info = { args_escape = ArgsPrinted; _ }; _ }, args, _) -> List.iter printed args
      | Format ps -> List.iter (function FValue x | FFixed (x, _) -> printed x | FLit _ -> ()) ps
      | Compare ((Syntax.Ast.Eq | NotEq), a, b) -> List.iter (runs compare_methods) [ a; b ]
