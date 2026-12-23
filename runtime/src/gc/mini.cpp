@@ -219,6 +219,7 @@ mini::Port port;
 mini::Figures fig;
 Stats last_stats;
 std::uint64_t since_mark = 0;
+bool test_mode = false;   /* set_test_mode() */
 HiddenTable finalizable, rescans, kept;
 IdTable ids;
 Root *roots = nullptr;
@@ -1219,6 +1220,27 @@ __attribute__((noinline)) void collect_spilled(bool compacting) noexcept
     mark_and_sweep(const_cast<std::uintptr_t *>(&keep), compacting);
 }
 
+/* What has to be allocated since the last collection before a step collects: a quarter of the
+ * arenas, or as much as is live. */
+std::uint64_t step_at() noexcept
+{
+    const std::uint64_t quarter = fig.arena_bytes / 4;
+    return fig.live_bytes > quarter ? fig.live_bytes : quarter;
+}
+
+/* On a microcontroller, how far the current heap is from its next step (State::to_step, negative
+ * until then; count_allocated() advances it), so that a safe point (step_due()) is a test of its
+ * sign: unplanned it is never negative, and each iteration of a loop calls collect_step() to learn
+ * that nothing is due. In test mode every step is due. */
+void plan_step() noexcept
+{
+#if defined(SNAKEHEAD_MCU)
+    detail::State &s = detail::current->state;
+    s.due_at = step_at();
+    s.to_step = test_mode ? 0 : static_cast<std::int64_t>(since_mark - s.due_at);
+#endif
+}
+
 void collect_locked(bool compacting = false) noexcept
 {
     if (collecting || detail::current->state.in_finalizer)
@@ -1243,6 +1265,7 @@ void collect_locked(bool compacting = false) noexcept
     last_stats.live_bytes = fig.live_bytes;
     last_stats.live_objects = live_objects;
     since_mark = 0;
+    plan_step();
     collecting = false;
 }
 
@@ -1613,7 +1636,6 @@ Status collect() noexcept
 /* Test mode (set_test_mode): the incremental collector's marks one object a step and checks each
  * mark; this one has no incremental mark, so a step collects whole every test_period steps, as
  * a mark finishing by steps would, so that a host's test of its steps sees collections. */
-static bool test_mode = false;
 static std::uint64_t test_steps = 0;
 constexpr std::uint64_t test_period = 64;
 
@@ -1625,12 +1647,9 @@ Status collect_step() noexcept
     ensure_arena();
     if (test_mode && ++test_steps % test_period == 0)
         return collect();
-    /* a collection once a quarter of the arenas (or as much as is live) was allocated since the last */
-    std::uint64_t due = fig.arena_bytes / 4;
-    if (fig.live_bytes > due)
-        due = fig.live_bytes;
-    if (since_mark >= due)
+    if (since_mark >= step_at())
         return collect();
+    plan_step();
     return Status::ok;
 }
 
@@ -1673,7 +1692,11 @@ Object *next_keeper(std::size_t &cursor) noexcept
 
 Status seal_heap() noexcept { return collect(); }
 Status adopt_heap(Heap &) noexcept { return Status::ok; }
-void set_test_mode(bool on) noexcept { test_mode = on; }
+void set_test_mode(bool on) noexcept
+{
+    test_mode = on;
+    plan_step();
+}
 
 Stats stats() noexcept { return last_stats; }
 std::uint64_t allocated_since_mark() noexcept { return since_mark; }
