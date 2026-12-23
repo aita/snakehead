@@ -277,7 +277,12 @@ let same_unit a b =
    more of the function: abstract in its body, and what it becomes (Iterator[int]) in an instance.
    An instance of a generic class that names one (Box[T]) is a class of the function's own,
    numbered after the program's [before_classes], and in an instance the program's Box[int].
-   [own]: those of the function being translated; [known]: each function's, as last found. *)
+   [own]: those of the function being translated; [known]: each function's, as last found.
+
+   A union with a type parameter in it (T | None) is a union of an abstract type; where T is a
+   class or a union itself, the instance's (one union of all the members) is not that one with T's type put
+   in. A function with such an instance is translated [whole]: the union a parameter more, like
+   Iterator[T], and what tells its members apart an opaque part. *)
 type own = {
   derived : (string * ty) list;  (* each with its name in the numbering (abs_index's) *)
   rows : (cls * ty list) list;   (* the generic class, its type arguments *)
@@ -287,6 +292,7 @@ type entries = {
   before : int;
   before_classes : int;
   known : (unit_ * own) list;
+  whole : bool;
   mutable calls : (int * (F.binding * int list)) list;
   mutable own : own;
 }
@@ -301,6 +307,20 @@ let is_generator u = match u with
 let generic_index (u : unit_) = match !entries with
   | Some e -> index_of same_unit u e.gens
   | None -> None
+
+(* No type parameter in [t], nor a generic class as its own methods name it *)
+let concrete (t : ty) =
+  let found = ref false in
+  let rec go t = match[@warning "-4"] t with
+    | TVar _ -> found := true; t
+    | TClass c when c.origin = None && c.tparams <> [] -> found := true; t
+    | t -> Semantic.Types.map_ty go t in
+  ignore (go t);
+  not !found
+
+let whole_union (t : ty) = match[@warning "-4"] !entries, t with
+  | Some { whole = true; _ }, (TOptional _ | TUnion _) -> not (concrete t)
+  | _, _ -> false
 
 let known_own known u = match List.find_opt (fun (v, _) -> same_unit u v) known with
   | Some (_, o) -> o
@@ -415,16 +435,6 @@ let norm_meth (m : meth) (tys : ty list) (args : expr list) : meth =
     match List.find_opt (fun ((m' : meth), (_, k)) -> m'.mcls == c && m'.mname = m.mname && same_tys k (ctys @ tys)) !meth_copies with
     | Some (m', _) -> m'
     | None -> m
-
-(* No type parameter in [t], nor a generic class as its own methods name it *)
-let concrete (t : ty) =
-  let found = ref false in
-  let rec go t = match[@warning "-4"] t with
-    | TVar _ -> found := true; t
-    | TClass c when c.origin = None && c.tparams <> [] -> found := true; t
-    | t -> Semantic.Types.map_ty go t in
-  ignore (go t);
-  not !found
 
 (* A generic class's instance that names type parameters, in a generic function translated once *)
 let own_class (c : cls) =
@@ -557,7 +567,7 @@ and fv_fields env (k : fv) : F.ty list =
 (* With opaque parts (env.opq), a type outside the slice is an abstract one *)
 and ty env (t : ty) : F.ty =
   let t = if !tsubst = [] then t else sub_ty t in
-  match ty_in env t with
+  match if whole_union t then outside "a union with a type parameter" else ty_in env t with
   | t' -> t'
   | exception (Outside _ as out) -> if env.opq = 0 then raise out else abstract env t
 
@@ -575,6 +585,7 @@ and abstract env (t : ty) : F.ty =
     let once = List.fold_left (fun acc t -> if List.mem t acc then acc else acc @ [ t ]) [] flat in
     match once with [ t ] -> t | _ -> F.TUnion once in
   match[@warning "-4"] t with
+  | t when whole_union t -> abs (ty_name t) t
   | TOptional u -> union [ u; TNone ]
   | TUnion ts -> union ts
   (* read as its underlying type (Widen does nothing) *)
@@ -619,7 +630,7 @@ and element (t : ty) = match[@warning "-4"] t with
   | _ -> None
 
 (* Whether the slice has the type itself, not an abstract one *)
-and has_ty env t = match ty_in env (sub_ty t) with _ -> true | exception Outside _ -> false
+and has_ty env t = not (whole_union (sub_ty t)) && match ty_in env (sub_ty t) with _ -> true | exception Outside _ -> false
 
 and ty_in env (t : ty) : F.ty =
   match t with
@@ -2641,14 +2652,14 @@ let generics (sl : sliced) (p : program) : (unit_ * generic_verdict) list * bool
     | UMeth m | UInit (m, _) -> unit_tparams u <> [] && not (List.mem_assq m !meth_binding)
     | UVal _ -> false in
   let find u l = List.find_map (fun (v, x) -> if same_unit u v then Some x else None) l in
-  let rec settle (gens : unit_ list) out =
+  let rec settle ?(whole = []) (gens : unit_ list) out =
     let of_gens u = Option.bind (instance_of u) (fun (g, k) -> Option.map (fun i -> (i, g, k, u)) (index_of same_unit g gens)) in
     let mono = List.filter (fun u -> of_gens u = None && not (template u)) sl.inside in
     let before = List.length mono in
     let insts = List.filter_map of_gens sl.all in
     let env = { sl.env with funcs = mono @ List.map (fun (_, _, _, u) -> u) insts } in
     let one known u =
-      let e = { gens; before; before_classes = List.length classes; known; calls = []; own = { derived = []; rows = [] } } in
+      let e = { gens; before; before_classes = List.length classes; known; whole = List.exists (same_unit u) whole; calls = []; own = { derived = []; rows = [] } } in
       entries := Some e;
       let r = match
           let env = { env with funcs = mono } in
@@ -2677,7 +2688,7 @@ let generics (sl : sliced) (p : program) : (unit_ * generic_verdict) list * bool
       let size = List.fold_left (fun n (_, o) -> n + List.length o.derived + List.length o.rows) 0 in
       if size known' = size known || k = 0 then (List.map (fun (u, (r, _)) -> (u, r)) l, known) else translate (k - 1) known' in
     let bodies, known = translate 8 [] in
-    let drop l = settle (List.filter (fun u -> find u l = None) gens) (l @ out) in
+    let drop l = settle ~whole (List.filter (fun u -> find u l = None) gens) (l @ out) in
     match List.filter_map (fun (u, r) -> match r with Error why -> Some (u, Per_instance why) | Ok _ -> None) bodies with
     | _ :: _ as l -> drop l
     | [] ->
@@ -2713,7 +2724,10 @@ let generics (sl : sliced) (p : program) : (unit_ * generic_verdict) list * bool
               then [ (f, Per_instance "an instance it calls is not among the program's") ]
               else []) insts) in
           let wrong = List.fold_left (fun l (u, v) -> if find u l <> None then l else (u, v) :: l) [] wrong in
-          if wrong <> [] then drop wrong
+          (* once more with its unions whole, and only then left out *)
+          let again = List.filter (fun u -> not (List.exists (same_unit u) whole)) (List.map fst wrong) in
+          if again <> [] then settle ~whole:(again @ whole) gens out
+          else if wrong <> [] then drop wrong
           else
             (* one the checker leaves out for its opaque parts (Left_out) is taken at its signature *)
             let sg = F.sigs sl.fp in

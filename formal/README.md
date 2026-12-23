@@ -254,12 +254,14 @@ in the instance. A value of a bounded parameter (`S: Shape`) read as its bound i
 proved of the bound's own operations there.
 
 `check` says for each `checked once for every type`, with its instances and opaque parts, or
-`checked per instance` and why: closures, a union with `None` (`T | None`, a `Callable |
-None` field) where the instance's is another type of the core HIR than the generic one's, and a
+`checked per instance` and why: closures, constructs outside the slice, and a
 method that names an instance of a larger type (the slice takes every method of a class's instance,
-called or not, so these would have no end). The program's functions the checker leaves out for
+called or not, so these would have no end). A union with a parameter in it (`T | None`, a `Callable[[],
+T] | None` field) is a union of an abstract type; where an instance's is another type of the core HIR
+than that one with `T`'s type put in (`T` a class, or a union itself), the function is translated
+once more with the union a parameter of its own, and a member read from it is an opaque part. The program's functions the checker leaves out for
 their opaque parts are taken at their signatures. Of the test programs' 929 generic functions and methods
-of this kind, 852 are checked once. The instances' own checks stay: raise sets, frame
+of this kind, 887 are checked once. The instances' own checks stay: raise sets, frame
 placements and the rest are verified on them.
 
 A generator's body, and an async function's, is a function that no call reaches (a call of the
