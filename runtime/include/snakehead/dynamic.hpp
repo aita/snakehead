@@ -531,6 +531,9 @@ template <class Sig>
 struct fn_signature<fn<Sig>> {
     using type = Sig;
 };
+// The Tag of a function (std::integral_constant, which generated modules do not see)
+template <auto F>
+struct FunctionTag;
 template <class Tag, class Fn, class F>
 Any module_function(F f, const FuncInfo* info, typename FnBox<typename fn_signature<Fn>::type>::Thunk thunk)
 {

@@ -2374,8 +2374,7 @@ void snk_h_top()
     ::snk::json::decoder::CONSTANTS_ = snakehead::stored_global<snakehead::Any>(tmp_4);
     SNK_CHECK(50);
     ::snk::json::decoder::WHITESPACE_STR = snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::str(" \t\n\r")));
-    ::snk::json::decoder::scanstring = snakehead::stored_global<snakehead::Any>(snakehead::dyn::module_function<std::integral_constant<decltype(&::snk::json::decoder::py_scanstring),
-                                                                                &::snk::json::decoder::py_scanstring>,
+    ::snk::json::decoder::scanstring = snakehead::stored_global<snakehead::Any>(snakehead::dyn::module_function<snakehead::dyn::FunctionTag<&::snk::json::decoder::py_scanstring>,
                                                                                 snakehead::fn<snakehead::Any(snakehead::Any, snakehead::Any, snakehead::Any)>>(::snk::json::decoder::py_scanstring, []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::Param ps[] = {{"s", 0, false}, {"end", 0, false}, {"strict", 0, true}}; static constexpr snakehead::dyn::FuncInfo info{"py_scanstring", ps, 3}; return &info; }(), [](const snakehead::fn<snakehead::Any(snakehead::Any, snakehead::Any, snakehead::Any)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(a[0], a[1], (snakehead::dyn::missing(a[2]) ? static_cast<snakehead::Any>(snakehead::box(true)) : a[2])); }));
 }
 

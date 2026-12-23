@@ -605,7 +605,7 @@ let box_value (x : expr) ((c : C.expr), k) =
     let tag = match x.e with
       | FuncRef { generator = Some _; _ } -> (match x.e with FuncRef f -> Some (func_cpp f) | _ -> None)
       | FuncRef { extern = None; captures = []; _ } | GenericRef ({ generator = None; _ }, _) ->
-        let c = Cppgen.Emit.expr c in Some (Printf.sprintf "std::integral_constant<decltype(&%s), &%s>" c c)
+        Some (Printf.sprintf "snakehead::dyn::FunctionTag<&%s>" (Cppgen.Emit.expr c))
       | _ -> None in
     C.Id (Dyn_conv.function_text ?tag ~fty:x.ty ~name ~params ~default_of (Cppgen.Emit.expr c))
   | TIter _ -> C.Call (C.Id "snakehead::dyn::from_iterator", [ c ])

@@ -11495,8 +11495,7 @@ void HtmlDiff::init_(snakehead::Int tabsize, std::variant<snakehead::Int,
     snakehead::shadow::root<2>(snk_roots_, wrapcolumn);
     _linejunk = snakehead::stored<snakehead::Any>(this, linejunk);
     _charjunk = snakehead::stored<snakehead::Any>(this,
-                                                  snakehead::any_is_str(charjunk) ? snakehead::dyn::module_function<std::integral_constant<decltype(&::snk::difflib::IS_CHARACTER_JUNK),
-                                                  &::snk::difflib::IS_CHARACTER_JUNK>,
+                                                  snakehead::any_is_str(charjunk) ? snakehead::dyn::module_function<snakehead::dyn::FunctionTag<&::snk::difflib::IS_CHARACTER_JUNK>,
                                                   snakehead::fn<bool(snakehead::str, snakehead::str)>>(::snk::difflib::IS_CHARACTER_JUNK, []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::Param ps[] = {{"ch", 0, false}, {"ws", 0, true}}; static constexpr snakehead::dyn::FuncInfo info{"IS_CHARACTER_JUNK", ps, 2}; return &info; }(), [](const snakehead::fn<bool(snakehead::str, snakehead::str)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(f(snakehead::dyn::to_str(a[0]), (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::str>(" \t") : snakehead::dyn::to_str(a[1])))); }) : charjunk);
     snakehead::shadow::root<4>(snk_roots_, charjunk);
 }

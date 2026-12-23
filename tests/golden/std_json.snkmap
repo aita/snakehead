@@ -543,7 +543,7 @@ l 1539 1540
 2370 50 _CONSTANTS = {
 2376 56 WHITESPACE_STR = ' \t\n\r'
 2377 88 scanstring = py_scanstring
-2383 18 from json._scan import ScanError, Scanner
+2382 18 from json._scan import ScanError, Scanner
 file json._encode.cppm ../../stdlib/json/_encode.py
 44 22 class _Other(Exception):
 56 93 class PlainEncoder:
