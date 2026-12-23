@@ -792,14 +792,15 @@ let rec exits ?(is_exit = fun (_ : A.stmt) -> false) (body : A.stmt list) =
   | { A.s = A.If (_, b, o); _ } :: _ -> exits ~is_exit b && exits ~is_exit o
   | _ -> false
 
-(* Narrowings that survive a block: those of variables the block does not assign. *)
+(* Narrowings that survive a block: those of variables the block does not assign. (peek_local: a name
+   the block binds for itself, a comprehension's, is no capture of the closure being checked.) *)
 let kill_assigned fs narrowed (body : A.stmt list) =
   let names = W.assigned_names body in
   let narrowed = List.filter (fun (id, _) ->
-      not (Hashtbl.fold (fun n () acc -> acc || (match lookup_local fs n with Some v -> v.vid = id | None -> false)) names false))
+      not (Hashtbl.fold (fun n () acc -> acc || (match peek_local fs n with Some v -> v.vid = id | None -> false)) names false))
       narrowed in
   (* fields of those locals, and fields of the names assigned there *)
-  let narrowed = Hashtbl.fold (fun n () acc -> match lookup_local fs n with Some v -> drop_var v.vid acc | None -> acc) names narrowed in
+  let narrowed = Hashtbl.fold (fun n () acc -> match peek_local fs n with Some v -> drop_var v.vid acc | None -> acc) names narrowed in
   List.fold_left (fun acc f -> drop_field f acc) narrowed (W.assigned_fields body)
 
 (* What holds where paths meet, from what holds at the end of each path that runs on ([ends]):
