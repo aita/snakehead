@@ -72,10 +72,6 @@ def f(w: int) -> int:
             return sum(x for x in bag) + cur.k
         if w == 11 and bag and cur.k:
             return 3
-        if w == 12:
-            g = lambda: cur.k if cur is not None else -1
-            len(bag)
-            return g()
         if w == 13:
             return [0, len(bag)][1] * cur.k
         if w == 14:

@@ -2,7 +2,6 @@ snakehead-sourcemap 1
 file global_narrowed_dunders.cppm global_narrowed_dunders.py
 21 7 class Bag:
 39 34 class N:
-56 76 g = lambda: cur.k if cur is not None else -1
 file global_narrowed_dunders.impl.cpp global_narrowed_dunders.py
 31 35 def __init__(self, k: int) -> None:
 36 36 self.k = k
@@ -27,62 +26,56 @@ f 84 91 23 __eq__
 99 30 cur = None
 100 31 return True
 f 95 101 28 __bool__
-103 76 g = lambda: cur.k if cur is not None else -1
-f 104 117 76 <lambda>
-122 43 def f(w: int) -> int:
-130 45 cur = N(5)
-143 46 if cur is not None:
-144 47 if w == 0:
-146 48 return len([len(bag), cur.k])
-157 49 if w == 1:
-159 50 return len(bag) + cur.k
-169 51 if w == 2:
-171 52 return bag[0] + cur.k
-178 53 if w == 3:
-180 54 return (1 if bag == bag else 0) + cur.k
-187 55 if w == 4:
-189 56 return cur.k if bag else 0
-208 57 if w == 5:
-211 58 for x in bag:
-223 59 return cur.k + x
-l 216 231
-l 232 236
-238 58 for x in bag:
-242 60 if w == 6:
-244 61 return max(len(bag), cur.k)
-255 62 if w == 7:
-257 63 t = (len(bag), cur.k)
-269 64 return t[1]
-271 65 if w == 8:
-274 66 if bag:
-278 67 return cur.k
-284 68 if w == 9:
-285 69 x = bag[1]
-289 70 return cur.k + x
-293 71 if w == 10:
-295 72 return sum(x for x in bag) + cur.k
-l 305 315
-l 316 320
-337 73 if w == 11 and bag and cur.k:
-350 74 return 3
-352 75 if w == 12:
-353 76 g = lambda: cur.k if cur is not None else -1
-356 77 len(bag)
-362 78 return g()
-369 79 if w == 13:
-371 80 return [0, len(bag)][1] * cur.k
-386 81 if w == 14:
-387 82 return 0
-390 83 return 0
-f 123 391 43 f
-394 39 cur: N | None = None
-401 40 bag = Bag()
-403 86 for w in range(15):
-411 87 try:
-415 88 print(w, f(w))
-l 412 418
-420 90 print(w, e)
-l 419 422
-423 87 try:
-f 395 426 1 <module>
-429 39 cur: N | None = None
+104 43 def f(w: int) -> int:
+112 45 cur = N(5)
+124 46 if cur is not None:
+125 47 if w == 0:
+127 48 return len([len(bag), cur.k])
+138 49 if w == 1:
+140 50 return len(bag) + cur.k
+150 51 if w == 2:
+152 52 return bag[0] + cur.k
+159 53 if w == 3:
+161 54 return (1 if bag == bag else 0) + cur.k
+168 55 if w == 4:
+170 56 return cur.k if bag else 0
+189 57 if w == 5:
+192 58 for x in bag:
+204 59 return cur.k + x
+l 197 212
+l 213 217
+219 58 for x in bag:
+223 60 if w == 6:
+225 61 return max(len(bag), cur.k)
+236 62 if w == 7:
+238 63 t = (len(bag), cur.k)
+250 64 return t[1]
+252 65 if w == 8:
+255 66 if bag:
+259 67 return cur.k
+265 68 if w == 9:
+266 69 x = bag[1]
+270 70 return cur.k + x
+274 71 if w == 10:
+276 72 return sum(x for x in bag) + cur.k
+l 286 296
+l 297 301
+318 73 if w == 11 and bag and cur.k:
+331 74 return 3
+333 75 if w == 13:
+335 76 return [0, len(bag)][1] * cur.k
+350 77 if w == 14:
+351 78 return 0
+354 79 return 0
+f 105 355 43 f
+358 39 cur: N | None = None
+365 40 bag = Bag()
+367 82 for w in range(15):
+375 83 try:
+379 84 print(w, f(w))
+l 376 382
+384 86 print(w, e)
+l 383 386
+387 83 try:
+f 359 390 1 <module>
+393 39 cur: N | None = None

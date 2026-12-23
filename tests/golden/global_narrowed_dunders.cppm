@@ -52,13 +52,6 @@ inline Bag* bag{};
 inline snakehead::Int w{};
 inline bool snk_h_set_w{};
 
-// L76: lambda:
-struct lambda_closure_0 {
-    snakehead::Int operator()();
-
-    void trace_fields(snakehead::Tracer&) const;
-};
-
 // L43: def f(w: int) -> int:
 snakehead::Int f(snakehead::Int w);
 

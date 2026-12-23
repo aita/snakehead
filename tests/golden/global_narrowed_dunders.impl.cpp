@@ -100,24 +100,6 @@ bool Bag::snk_u_ZuZubool_Zu()
     return true;
 }
 
-snakehead::Int lambda_closure_0::operator()()
-{
-    static constexpr snakehead::Function fn_{"<lambda>", "global_narrowed_dunders.py", 76};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
-    // L76: cur.k if cur is not None else -1
-    snakehead::Int value_1;
-    if (::snk::global_narrowed_dunders::cur != nullptr) {
-        SNK_REQUIRE(snakehead::not_none_attr_ok(::snk::global_narrowed_dunders::cur, "k"), 76);
-        value_1 = snakehead::not_none(::snk::global_narrowed_dunders::cur)->k;
-    } else {
-        value_1 = snakehead::Int(-1);
-    }
-    return value_1;
-}
-
-void lambda_closure_0::trace_fields(snakehead::Tracer&) const {}
-
 // L43: def f(w: int) -> int:
 snakehead::Int f(snakehead::Int w)
 {
@@ -133,8 +115,7 @@ snakehead::Int f(snakehead::Int w)
               snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Iterator<snakehead::Int>*,
               snakehead::Int, snakehead::Int, std::pair<snakehead::Int, snakehead::Int>,
               snakehead::list<snakehead::Int>, snakehead::Int, snakehead::Iterator<snakehead::Int>*,
-              snakehead::Int, snakehead::Int, snakehead::fn<snakehead::Int()>, snakehead::Int,
-              snakehead::Int, snakehead::Int, snakehead::Int);
+              snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, w);
     snakehead::shadow::root<1>(snk_roots_, result);
     ::snk::global_narrowed_dunders::cur = snakehead::stored_global<N*>(n_1);
@@ -349,37 +330,20 @@ snakehead::Int f(snakehead::Int w)
         if (and_1) {
             return 3;
         }
-        if (w == 12) {
-            snakehead::fn<snakehead::Int()> g = lambda_closure_0{};
-            snakehead::shadow::root<16>(snk_roots_, g);
-            // L77: len(bag)
-            snakehead::Int _len_5 = ::snk::global_narrowed_dunders::bag->snk_u_ZuZulen_Zu();
-            SNK_CHECK(77);
-            snakehead::len_result(_len_5);
-            SNK_CHECK(77);
-            snakehead::shadow::safe_point();
-            // L78: return g()
-            snakehead::Int result_1 = g();
-            snakehead::shadow::root<17>(snk_roots_, result_1);
-            snakehead::shadow::unroot<16>(snk_roots_);
-            SNK_CHECK(78);
-            snakehead::shadow::safe_point();
-            return result_1;
-        }
         if (w == 13) {
-            // L80: return [0, len(bag)][1] * cur.k
-            snakehead::Int _len_6 = ::snk::global_narrowed_dunders::bag->snk_u_ZuZulen_Zu();
-            SNK_CHECK(80);
-            snakehead::Int tmp_7 = snakehead::len_result(_len_6);
-            snakehead::shadow::root<18>(snk_roots_, tmp_7);
-            SNK_CHECK(80);
+            // L76: return [0, len(bag)][1] * cur.k
+            snakehead::Int _len_5 = ::snk::global_narrowed_dunders::bag->snk_u_ZuZulen_Zu();
+            SNK_CHECK(76);
+            snakehead::Int tmp_7 = snakehead::len_result(_len_5);
+            snakehead::shadow::root<16>(snk_roots_, tmp_7);
+            SNK_CHECK(76);
             snakehead::shadow::safe_point();
             snakehead::Int tmp_8 = snakehead::list<snakehead::Int>{0, tmp_7}[1];
-            snakehead::shadow::root<19>(snk_roots_, tmp_8);
-            SNK_REQUIRE(snakehead::not_none_attr_ok(::snk::global_narrowed_dunders::cur, "k"), 80);
+            snakehead::shadow::root<17>(snk_roots_, tmp_8);
+            SNK_REQUIRE(snakehead::not_none_attr_ok(::snk::global_narrowed_dunders::cur, "k"), 76);
             snakehead::shadow::safe_point();
             snakehead::Int tmp_9 = snakehead::not_none(::snk::global_narrowed_dunders::cur)->k;
-            snakehead::shadow::root<20>(snk_roots_, tmp_9);
+            snakehead::shadow::root<18>(snk_roots_, tmp_9);
             snakehead::shadow::safe_point();
             return tmp_8 * tmp_9;
         }
@@ -402,7 +366,7 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     for (std::int64_t w_i_1 = 0; w_i_1 < 15; ) {
         snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(86);
+        SNK_SAFEPOINT(82);
         const std::int64_t w_i_1_end_1 = snakehead::range_block_end(w_i_1, 15, 1);
         for (; w_i_1 < w_i_1_end_1; w_i_1++) {
             snakehead::shadow::safe_point();
@@ -411,9 +375,9 @@ void snk_h_top()
             snakehead::try_(
                 [&] {
                     SNK_FRAME(void);
-                    // L88: print(w, f(w))
+                    // L84: print(w, f(w))
                     snakehead::Int f_1 = ::snk::global_narrowed_dunders::f(::snk::global_narrowed_dunders::w);
-                    SNK_CHECK(88);
+                    SNK_CHECK(84);
                     snakehead::print(::snk::global_narrowed_dunders::w, f_1);
                 },
                 snakehead::except<snakehead::AttributeError>([&](snakehead::AttributeError* e) {
