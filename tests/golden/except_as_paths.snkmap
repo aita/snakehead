@@ -26,26 +26,26 @@ f 75 80 23 __init__
 l 111 118
 120 34 print("caught", e)
 l 119 121
-122 31 try:
-f 96 124 27 assigned_each_pass
-127 37 def quiet(n: Node | None) -> int:
-133 38 with Quiet():
-135 39 assert n is not None
-l 133 139
-140 38 with Quiet():
-141 40 return n.v
-f 128 142 37 quiet
-145 43 def swallowed(n: Node | None) -> int:
-151 44 if n is None:
-152 45 return -1
-154 46 with Swallow():
-157 47 raise ValueError("lost")
-l 154 159
-160 46 with Swallow():
-161 48 return n.v
-f 146 162 43 swallowed
-165 51 assigned_each_pass(["1", "x"])
-180 52 print(quiet(Node(4)))
-193 53 print(swallowed(Node(5)), swallowed(None))
-f 166 210 1 <module>
-213 51 assigned_each_pass(["1", "x"])
+123 31 try:
+f 96 125 27 assigned_each_pass
+128 37 def quiet(n: Node | None) -> int:
+134 38 with Quiet():
+136 39 assert n is not None
+l 134 140
+141 38 with Quiet():
+142 40 return n.v
+f 129 143 37 quiet
+146 43 def swallowed(n: Node | None) -> int:
+152 44 if n is None:
+153 45 return -1
+155 46 with Swallow():
+158 47 raise ValueError("lost")
+l 155 160
+161 46 with Swallow():
+162 48 return n.v
+f 147 163 43 swallowed
+166 51 assigned_each_pass(["1", "x"])
+181 52 print(quiet(Node(4)))
+191 53 print(swallowed(Node(5)), swallowed(None))
+f 167 204 1 <module>
+207 51 assigned_each_pass(["1", "x"])

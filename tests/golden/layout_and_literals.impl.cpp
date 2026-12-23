@@ -37,6 +37,8 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "layout_and_literals.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), snakehead::str, snakehead::str, snakehead::str, snakehead::bytes,
+              snakehead::bytes, snakehead::str);
     ::snk::layout_and_literals::tabs(true);
     SNK_CHECK(12);
     snakehead::shadow::safe_point();
@@ -45,8 +47,6 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     // L14: print(f"{f"{"#"}"}", f"{f"{d["}"]}"}", f"{f"{d["a"]:>{f"{4}"}}"}|")
     snakehead::str snk_u = snakehead::format(snakehead::format("#"));
-    SNK_ROOTS(depth_.context(), snakehead::str, snakehead::str, snakehead::str, snakehead::bytes,
-              snakehead::bytes, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, snk_u);
     snakehead::shadow::safe_point();
     snakehead::str snk_u_1 = snakehead::format(snakehead::format(::snk::layout_and_literals::d["}"]));
@@ -61,6 +61,9 @@ void snk_h_top()
     snakehead::shadow::root<0>(snk_roots_, snk_u);
     snakehead::shadow::root<1>(snk_roots_, snk_u_1);
     snakehead::shadow::root<2>(snk_roots_, tmp_1);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::print(255, 2, 15, 1000.50e10, 1e-03, .5, 5., 0);
     snakehead::shadow::safe_point();
@@ -78,6 +81,9 @@ void snk_h_top()
     snakehead::print(snk_u_2, snk_u_3, "􏿿" == tmp_2);
     snakehead::shadow::root<3>(snk_roots_, snk_u_2);
     snakehead::shadow::root<4>(snk_roots_, snk_u_3);
+    snakehead::shadow::unroot<3>(snk_roots_);
+    snakehead::shadow::unroot<4>(snk_roots_);
+    snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 
