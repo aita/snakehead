@@ -313,8 +313,7 @@ Proof. vm_compute. reflexivity. Qed.
 Example run_orelse : call prog3 no_opq 100 6 [] empty_heap = Ok (VInt 2, empty_heap).
 Proof. vm_compute. reflexivity. Qed.
 
-(** A handler starts knowing no narrowing, so this is rejected, where mypy accepts it (the body
-    does not assign [n]):
+(** A handler keeps the narrowing of the locals the body does not assign, as mypy's:
     <<
     def g(n: Node | None) -> int:
         if n is not None:
@@ -324,15 +323,20 @@ Proof. vm_compute. reflexivity. Qed.
                 return n.value
         return 0
     >> *)
-Example handler_forgets_narrowing :
-  check_program {| classes := [node];
-                   funcs := [{| fparams := [TOptional 0]; fextra := []; fret := TInt;
-                                fbody := [If (IsNone (Local 0) false)
-                                            [Try [Return (Some (Field (Local 0) 0 0))]
-                                                 [([Exception], [Return (Some (Field (Local 0) 0 0))])]
-                                                 [] []] [];
-                                          Return (Some (Int 0))] |}] ; meta := []; rt := ex_rt |}
-  = false.
+Definition handler_prog (first : list stmt) : program :=
+  {| classes := [node];
+     funcs := [{| fparams := [TOptional 0]; fextra := []; fret := TInt;
+                  fbody := [If (IsNone (Local 0) false)
+                              [Try (first ++ [Return (Some (Int 1))])
+                                   [([Exception], [Return (Some (Field (Local 0) 0 0))])]
+                                   [] []] [];
+                            Return (Some (Int 0))] |}] ; meta := []; rt := ex_rt |}.
+
+Example handler_keeps_narrowing : check_program (handler_prog []) = true.
+Proof. vm_compute. reflexivity. Qed.
+
+(** ... and not of one it assigns ([n = None] first): the handler may find it None. *)
+Example handler_forgets_assigned : check_program (handler_prog [Assign 0 None_]) = false.
 Proof. vm_compute. reflexivity. Qed.
 
 (** The narrowing a [break] needs survives a [finally] that does not assign the local:
@@ -641,3 +645,14 @@ Definition prog9 : program := {|
 Example run_main9 :
   match call prog9 no_opq 100 0 [] empty_heap with Exn IndexError _ => True | _ => False end.
 Proof. vm_compute. exact I. Qed.
+
+(** Subtyping: a tuple's items one by one (it never changes), a list's never (it may be written),
+    each member of a union. *)
+Example tuple_items : subb (TTuple [TInt; TClass 0]) (TTuple [TUnion [TInt; TNone]; TOptional 0]) = true.
+Proof. vm_compute. reflexivity. Qed.
+
+Example list_invariant : subb (TList TInt) (TList (TUnion [TInt; TNone])) = false.
+Proof. vm_compute. reflexivity. Qed.
+
+Example union_members : subb (TUnion [TClass 0; TNone]) (TOptional 0) = true.
+Proof. vm_compute. reflexivity. Qed.

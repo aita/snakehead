@@ -389,6 +389,10 @@ Definition key_eqb (a b : value) : bool :=
   end.
 
 (** The value at key [k] of [kvs] (keys and values alternating). *)
+(** The keys of a dict's keys and values, alternating. *)
+Fixpoint kkeys (kvs : list value) : list value :=
+  match kvs with k :: _ :: r => k :: kkeys r | _ => [] end.
+
 Fixpoint kget (k : value) (kvs : list value) : option value :=
   match kvs with
   | k' :: v :: r => if key_eqb k k' then Some v else kget k r

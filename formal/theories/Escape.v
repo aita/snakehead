@@ -86,7 +86,7 @@ Fixpoint eok (K : list nat) (e : expr) : bool :=
   | X (XOpaque _ _ _ bs) args => pass_bs K bs 0 args && forallb (eok K) args
   | X (XFloat _) args | X (XTupleGet _) args | X (XIsKind _) args | X (XAnyGet _) args => forallb (eok K) args
   | X XTuple args | X (XDictNew _ _) args => forallb (fun a => negb (sens K a)) args && forallb (eok K) args
-  | X XDictGet args | X XDictHas args | X XDictLen args => forallb (eok K) args
+  | X XDictGet args | X XDictHas args | X XDictLen args | X XDictKeys args => forallb (eok K) args
   | X XDictSet args =>
     forallb (eok K) args && match args with [_; k; v] => negb (sens K k) && negb (sens K v) | _ => false end
   | X _ _ => false
@@ -388,6 +388,12 @@ Proof.
     destruct (key_eqb k k').
     + constructor; [exact Hk' | constructor; [exact Hv | exact Hr]].
     + constructor; [exact Hk' | constructor; [exact Hv' | exact (IH r Hr)]].
+Qed.
+
+Lemma kkeys_notframe h : forall kvs, Forall (notframe h) kvs -> Forall (notframe h) (kkeys kvs).
+Proof.
+  fix IH 1. intros [| k [| v r]] H; simpl; [constructor | constructor |].
+  inversion H as [| ? ? Hk Hr]; subst. inversion Hr; subst. constructor; [exact Hk | apply IH; assumption].
 Qed.
 
 Lemma kbuild_notframe h : forall vs acc,
@@ -820,6 +826,17 @@ Proof.
         destruct Ha as [Hk1 _].
         repeat (match goal with |- context [match ?x with _ => _ end] => destruct x end; simpl; auto);
           try (split; [exact Hk1 | intros; exact I]). }
+      { (* a dict's keys: a new list of values of the heap *)
+        pose proof (IHa K st h args HG Hst He) as Ha.
+        destruct (eval_args p opq fuel st h args) as [[vs h1] | x h1 | ?hm ?hh | |]; simpl in Ha |- *; auto.
+        destruct Ha as [Hk1 _].
+        destruct vs as [| [] [| ? ?]]; simpl; auto.
+        destruct (oget h1 l) as [[o kvs] |] eqn:El; simpl; auto.
+        destruct o as [c | t | m | | b | | kt vt]; simpl; auto.
+        rewrite oget_spec in El.
+        destruct (alloc_esc h1 (OList kt) (kkeys kvs) None (proj1 Hk1)
+                    (kkeys_notframe h1 kvs (proj2 (proj1 Hk1) l _ _ El))) as [Hk2 Hv].
+        split; [eauto using hok_trans | intros _; apply Hv; reflexivity]. }
       apply andb_true_iff in He as [Hp Hes].
       pose proof (IHa K st h args HG Hst Hes) as Ha.
       destruct (eval_args p opq fuel st h args) as [[vs h1] | x h1 | ?hm ?hh | |]; simpl in Ha |- *; auto.

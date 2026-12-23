@@ -318,7 +318,7 @@ Fixpoint er (A : list nat) (e : expr) : list exc :=
   | X (XOpaque _ _ rs _) args => flat_map (er A) args ++ rs
   | X (XFloat _) args | X XTuple args | X (XTupleGet _) args | X (XIsKind _) args => flat_map (er A) args
   | X (XAnyGet _) args => flat_map (er A) args ++ [TypeError]
-  | X (XDictNew _ _) args | X XDictSet args | X XDictHas args | X XDictLen args => flat_map (er A) args
+  | X (XDictNew _ _) args | X XDictSet args | X XDictHas args | X XDictLen args | X XDictKeys args => flat_map (er A) args
   | X XDictGet args => flat_map (er A) args ++ [KeyError]
   | X _ _ => [BaseException]  (* the interpreter's only: anything *)
   end.

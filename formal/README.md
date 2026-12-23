@@ -16,7 +16,7 @@ the tests leave (the narrowing is facts about a local's kind, `x` is / is not of
 `bool` as CPython's does, and a read as `int`, `bool`, `float`, `str` or `None` after them that
 tests it again, raising `TypeError`), dicts of `int` or `str` keys (`dict[K, V]` as objects of
 the heap: displays, where a later key's value replaces an earlier one's, `d[k]` raising
-`KeyError`, `d[k] = v` with `v` evaluated first, `k in d` of a dict in a local, `len()`),
+`KeyError`, `list(d)`, `d[k] = v` with `v` evaluated first, `k in d` of a dict in a local, `len()`),
 generic functions as C++ instantiates them: a copy of concrete types per instantiation the
 program makes (`first[int]`, `first[str]`; a bounded `N: int` too), per combination for a
 constrained one (`T: (int, str)`), its calls the matching copy's; type parameters left (a
@@ -42,15 +42,18 @@ Locals of type `C | None` are narrowed as the checker narrows them: by `is None`
 branch that returns or breaks, and until the local is assigned; a true `or` (a false `and`)
 shows what both its sides show. A loop keeps the narrowing of
 the locals its body does not assign. Union locals are narrowed the same way, by `isinstance()`
-and `is None`. Fields are not narrowed: a union field read as a member, or a narrowed
+and `is None`. Subtyping goes into tuples (each item, since a tuple
+never changes) and unions (each member), never into a list or a dict; a conditional expression of
+two types has their union. Fields are not narrowed: a union field read as a member, or a narrowed
 `C | None` field read for an attribute (CPython's `AttributeError`), is outside the slice.
 
 Exceptions are a few built-in classes with CPython's hierarchy (`ZeroDivisionError` is an
 `ArithmeticError`, and so on), raised by `raise` and by the operations that fail, and caught by
 `try` with handlers, `else` and `finally`, as the HIR's `Try`. An exception keeps what ran
 before it (the frame and the heap); a `finally` runs on every way out of the `try`, and one that
-returns, breaks or raises overrides how the `try` ended. A handler starts knowing no narrowing,
-which rejects some programs mypy accepts; a `finally` is checked once for each way into it, so
+returns, breaks or raises overrides how the `try` ended. A handler starts
+with the narrowing that held before the `try` for the locals its body does not assign (lemma
+`exec_keeps`: a statement leaves the others as they were); a `finally` is checked once for each way into it, so
 it keeps the narrowing a `break` or `continue` needs unless it assigns the local. Handlers do not
 bind the exception (`except E as e`) and there is no bare `raise` yet.
 
@@ -64,27 +67,57 @@ bind the exception (`except E as e`) and there is no bare `raise` yet.
 | `theories/Raises.v` | what a function may raise, with definite assignment: a function's claimed raise set, checked, is sound |
 | `theories/Escape.v` | escape analysis: a checked placement of objects in their function's frame never lets one outlive it |
 | `theories/Examples.v` | the interpreter against CPython's results; the checker accepting and rejecting programs |
-| `theories/Inference.v` | inference of unannotated locals, parameters, return types and list literals' element types, proved sound |
+| `theories/Inference.v` | inference of unannotated locals, parameters, return types, class fields and displays' element types, proved sound |
 
 The checker is what makes inference safe to leave unverified: whatever filled in the types,
 a program the checker accepts is sound.
 
 ## Type inference
 
-`theories/Inference.v` is a first slice of soundness of type inference: when inference
-succeeds, the program it gives is well typed. Completeness (inference succeeds whenever a
-typing exists) is not claimed.
+`theories/Inference.v` proves type inference sound: when it succeeds, the program it gives is
+well typed. Completeness (inference succeeds whenever a typing exists) is not claimed.
 
-Its input is the HIR with holes: a function's locals after its parameters may be unannotated,
-and every list literal's element type is left open. Parameters, return types and class fields
-stay annotated. Inference runs in three steps:
+**Proved** (`infer_program_sound`, `infer_classes_sound`): for each function inference gives back,
+that it is well typed under the signatures and class fields found, its own among them, and that it
+is its source with the holes filled and nothing else changed. A hole is what the source leaves
+unannotated: a local, a parameter, a return type, a class field, the element type of a list
+display, the key and value types of a dict display. By type soundness, the function's values then
+have the types inferred, given that the other functions do too and that opaque parts keep to
+their types.
+
+**Only checked by running** (`--formal-infer`, the gate of `tests/formal_test.py`):
+
+- that these types are the ones the compiler's own inference finds. The compiler's inference is
+  not proved, nor is that the two agree on programs the tests do not have;
+- that the verified inference finds types at all where the compiler does.
+
+**Trusted**: that `compiler/lib/formal/bridge.ml` states the HIR faithfully; and, for a part of a
+function the slice has no rule for (a call of a built-in, say), the type the compiler gives it,
+as for the result of a virtual call or of a call of a function value. The report counts them
+(`inferred the same (5 holes, beside 1 part typed by the compiler)`): what is proved of such a
+function is that its types fit together with those parts', not that the parts have them. A
+function with none rests, inside it, on no type the compiler found; the calls functions outside
+the slice make of it are given as the compiler types them, and only guide the search.
+
+What the figures are: `tests/formal_test.py --hint-free` takes the hints out of the test programs
+(as `tests/infer_roundtrip_test.py` does, as many as the compiler still infers) and compares.
+Over 347 programs, 3775 functions are typed the same, 2502 of them with something to infer and
+1087 of those with no part typed by the compiler; 25 are not inferred; 48 definitions (93 types) are left to the
+compiler's inference (functions the verified checker does not accept with their opaque parts,
+generic functions instantiated only by way of another's constraints, reflection). Four functions
+are typed more narrowly: `typing.cast`, which the HIR does not keep. On the programs as they are
+written (`--corpus`) no definition is left to the compiler's inference.
+
+Inference runs in three steps:
 
 - a flow analysis over types with holes gives each unannotated local the join of what is
   assigned to it, through both branches of an `if` and through loops, repeated until nothing
   changes: `x = None` and `x = C()` give `C | None`; `xs = []` and `xs.append(1)` give
-  `list[int]`; a `for` variable is an `int` or the list's element type. An empty list nothing
+  `list[int]`; a store into a container found through others types them all
+  (`groups[k].append(w)`: `groups` is a dict of lists), and so does giving one to a function that
+  fills it (`note(log, "x")`); a `for` variable is an `int` or the list's element type. An empty list nothing
   fills fails, as mypy asks for an annotation;
-- elaboration fills the holes: the locals' types, and each list literal's element type from
+- elaboration fills the holes: the locals' types, and each list or dict display's types from
   what its context expects (the local it is assigned to, the parameter or field it is passed
   to, the list it is appended to, the return type) or else from its elements;
 - the verified checker judges the result, and inference succeeds only if it accepts.
@@ -127,9 +160,14 @@ with the hint that settles it (the type the compiler's inference found):
     tests/infer/closures.py:31:11: error: parameter x of twice: no call the verified inference
     sees gives it a type (...); write its hint (x: int, the compiler's inference's)
 
-For inference an exception object (of a built-in class), a traceback, or one of them or `None`,
-is a value of one abstract type, so that a function that binds or raises one is inside: what is
-inferred of its other names is verified, a name of such a type only that it is one.
+For inference, which compares types only, the bridge takes more than for the other checks. A set,
+an iterator, a generator, a `*args` tuple or a dict's view is a list of tuples whose first item is
+an abstract tag of its kind, so that what fills one (`add`, `yield`, a display) is an append and
+its element types are inferred as a list's are; a `Generator[Y, S, R]` is an iterator of `Y`. An
+`__init__` of any shape is a function that stores into an object; a method that may be overridden
+is a call of one of its overrides; a `with` runs its body; `raise` ends its block. An exception
+object of a built-in class or a traceback is a value of one abstract type: what is inferred of a
+name of such a type is only that it is one.
 
 The functions outside the slice keep the compiler's inference; `--formal-infer` lists each
 definition with types it left to it (`left to the compiler's inference: f (2 types)`).
@@ -145,9 +183,7 @@ generic body's calls read with its own (64 at most, so that polymorphic recursio
 `__eq__`, a function passed as a value, typed as its `Callable` says) are given calls too.
 
 Not covered yet: a generic function's own signature as one judgement (its instantiations are
-checked, not the generic body for every type: no parametricity proof), and element types constrained by anything but
-`append` and `xs[i] = v` on a local (the compiler's inference
-stays outside the trusted base: the gate compares, the checker judges).
+checked, not the generic body for every type: no parametricity proof).
 
 ## The checker and the interpreter on the compiler's HIR
 
@@ -162,14 +198,23 @@ $ snakehead check t.py --formal
 total: accepted, raise set verified
 safe_div: accepted, raise set verified
 g: REJECTED by the verified checker
-half: outside the slice (an expression outside the slice)
+half: outside the slice (a with statement)
 formal: 2 accepted (2 raise sets, 2 frame placements verified), 1 rejected, 1 outside the slice
 ```
 
 A function wholly inside the slice is translated (one that calls a function outside it is left
 out too); the translated functions are checked as one program. "Rejected" names a function the
 compiler accepted that the proofs do not cover: either the compiler's checker is unsound there,
-or the verified checker is stricter (a handler starts with no narrowing, for one).
+or the verified checker is stricter.
+
+What the slice has no rules for is taken abstractly rather than left out. A type (`bytes`,
+`set[int]`, an Enum, a class it leaves out: a hierarchy as one) is an abstract type, any value,
+used only as itself. An expression that evaluates its operands once each, in order, and then does
+something else is an opaque part over them (`XOpaque`): any value of its type, or any exception it
+may raise; so is a read of a module variable, and a store into one takes a value of its declared
+type. A `for` over something other than a list runs any number of times. Such a function is
+"accepted with N opaque parts", and its raise set and frame placement are each verified either with
+the parts' worst case or given the compiler's own word for them; the report says which.
 
 An accepted function's raise set, the one the compiler's effects analysis gave it (`Hir.func.raises`,
 which decides where the C++ checks for an error and what `@noraise` is checked against), is
@@ -367,8 +412,9 @@ done
 4. The other HIR passes: definite assignment and raise sets (done, `Raises.v`), unset fields,
    side-effect levels, realtime / `@noalloc`.
 5. Soundness of type inference: when inference succeeds, the program it annotates is well typed
-   (`Inference.v`: unannotated locals, list literals, parameters from their calls, return
-   types, class fields, nested functions).
+   (done, `Inference.v`: unannotated locals, list and dict displays, parameters from their calls,
+   return types, class fields, nested functions; what is only compared is under "Type
+   inference"). Left: a generic function's signature as one judgement.
 6. The checker itself written in Rocq.
 7. The parser through Menhir's Rocq backend.
 

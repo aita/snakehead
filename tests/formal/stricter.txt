@@ -1,5 +1,5 @@
-g: REJECTED by the verified checker
+g: accepted, raise set verified
 main: accepted, raise set verified
 $init: accepted, raise set verified
 $start: accepted, raise set verified
-formal: 3 accepted (3 raise sets, 3 frame placements verified), 1 rejected, 0 outside the slice
+formal: 4 accepted (4 raise sets, 4 frame placements verified), 0 rejected, 0 outside the slice

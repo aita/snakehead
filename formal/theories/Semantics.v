@@ -228,6 +228,15 @@ Fixpoint eval_expr (fuel : nat) (st : store) (h : heap) (e : expr) {struct fuel}
           end
         | _ => Stuck
         end
+      | XDictKeys =>
+        match vs with
+        | [VRef l] =>
+          match oget h1 l with
+          | Some (OMap kt _, kvs) => Ok (VRef (olen h1), alloc h1 (OList kt, kkeys kvs) None)
+          | _ => Stuck
+          end
+        | _ => Stuck
+        end
       | XAnyGet k =>
         match vs with [v] => if kind_eqb (vkind v) k then Ok (v, h1) else Exn TypeError h1 | _ => Stuck end
       | XTupleGet i =>

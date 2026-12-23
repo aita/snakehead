@@ -16,7 +16,10 @@ output and exit status (built with `snakehead build`).
 Then `snakehead check --verified-infer` on each program of tests/infer, its note or its error
 against tests/formal/verified_infer.txt; with --corpus, on every program, none may fail.
 
-    python tests/formal_test.py [--update] [--corpus [--reasons] [--jobs N]] [--snakehead PATH] [--python PATH]
+--hint-free runs the verified inference on the programs with their hints taken out, which is
+where it has most to infer: no function may be typed otherwise than by the compiler.
+
+    python tests/formal_test.py [--update] [--corpus] [--hint-free] [--reasons] [--jobs N] [--snakehead PATH] [--python PATH]
 """
 import argparse
 import os
@@ -40,10 +43,11 @@ def infer_check(snakehead: Path, f: Path) -> subprocess.CompletedProcess:
     return subprocess.run([str(snakehead), "check", "--no-ast-compare", "--formal-infer", str(f)], capture_output=True, text=True)
 
 
-def inferred_counts(r: subprocess.CompletedProcess) -> tuple[int, int]:
-    """(functions inferred the same, of them with holes to infer) of a --formal-infer run."""
-    m = re.search(r"formal inference: (\d+) the same \((\d+) with holes inferred\)", r.stdout)
-    return (int(m.group(1)), int(m.group(2))) if m else (0, 0)
+def inferred_counts(r: subprocess.CompletedProcess) -> tuple[int, int, int]:
+    """(functions inferred the same, of them with holes to infer, of those with no part typed by
+    the compiler) of a --formal-infer run."""
+    m = re.search(r"formal inference: (\d+) the same \((\d+) with holes inferred, (\d+) of them with no part typed by the compiler\)", r.stdout)
+    return (int(m.group(1)), int(m.group(2)), int(m.group(3))) if m else (0, 0, 0)
 
 
 def program_env(f: Path) -> dict[str, str]:
@@ -204,7 +208,7 @@ def corpus_program(snakehead: Path, python: str, f: Path) -> tuple[Counter[str],
         n["failed"] += 1
     # what the compiler's (unverified) inference still fills, outside the verified slice
     n["left"] = len(re.findall(r"^left to the compiler's inference", i.stdout, re.M))
-    n["same"], n["holes"] = inferred_counts(i)
+    n["same"], n["holes"], n["whole"] = inferred_counts(i)
     if f.parent == ROOT / "tests" / "corpus":  # demos: checked and typed, not run (they are long)
         return n, why, out
     i = interp(snakehead, f)
@@ -218,13 +222,76 @@ def corpus_program(snakehead: Path, python: str, f: Path) -> tuple[Counter[str],
     return n, why, out
 
 
+# What the verified inference types otherwise than the compiler on a program without its hints:
+# typing.cast, which the HIR does not keep (the value is one already), so that the verified
+# inference finds the value's own, narrower type.
+NARROWER = {("typing_cast.py", "pick"), ("typing_cast.py", "maybe"), ("typing_cast.py", "widen"), ("typing_cast.py", "describe")}
+
+
+def hint_free(snakehead: Path, jobs: int, reasons: bool) -> int:
+    """--formal-infer on the test programs with their hints taken out (as tests/infer_roundtrip_test.py
+    takes them, as many as the compiler still infers): how much of what a program leaves to
+    inference the verified one types, the same as the compiler's."""
+    import infer_roundtrip_test as roundtrip
+
+    n: Counter[str] = Counter()
+    why: Counter[str] = Counter()
+    failed = 0
+    with tempfile.TemporaryDirectory() as tmp:
+        def one(f: Path) -> tuple[Path, str]:
+            out = Path(tmp) / f.parent.name / f.name
+            out.parent.mkdir(exist_ok=True)
+            st = roundtrip.Stripper(f.read_text(encoding="utf-8"))
+
+            def checks(units: list[roundtrip.Unit]) -> bool:
+                out.write_text(st.stripped(units), encoding="utf-8", newline="\n")
+                return subprocess.run([str(snakehead), "check", "--no-ast-compare", out.name], capture_output=True, cwd=out.parent).returncode == 0
+
+            def most(kept: list[roundtrip.Unit], units: list[roundtrip.Unit]) -> list[roundtrip.Unit]:
+                if not units or checks(kept + units):
+                    return kept + units
+                half = len(units) // 2
+                return kept if half == 0 else most(most(kept, units[:half]), units[half:])
+
+            if not checks([]) or not checks(most([], st.units)):
+                return f, ""
+            return f, subprocess.run([str(snakehead), "check", "--no-ast-compare", "--formal-infer", out.name],
+                                     capture_output=True, text=True, cwd=out.parent).stdout
+
+        programs = [f for d in ("cases", "infer", "corpus") for f in sorted((ROOT / "tests" / d).glob("*.py"))]
+        with ThreadPoolExecutor(jobs) as pool:
+            for f, out in pool.map(one, programs):
+                a, b, c = inferred_counts(subprocess.CompletedProcess([], 0, out, ""))
+                n["same"] += a
+                n["holes"] += b
+                n["whole"] += c
+                verdicts = dict(re.findall(r"^(.+?): ((?:outside the slice|not inferred).*)$", out, re.M))
+                n["not inferred"] += sum(v.startswith("not inferred") for v in verdicts.values())
+                for name, k in re.findall(r"^left to the compiler's inference: (.+) \((\d+) types?\)$", out, re.M):
+                    n["left"] += 1
+                    n["types"] += int(k)
+                    why[verdicts.get(name, "no function of the slice")] += int(k)
+                for name, what in re.findall(r"^(.+?): DIFFERENT: (.*)$", out, re.M):
+                    if (f.name, name) not in NARROWER:
+                        print(f"FAIL {f.relative_to(ROOT)} without its hints: {name}: {what}")
+                        failed += 1
+    print(f"without hints: {len(programs)} programs, {n['same']} functions typed the same by the verified inference "
+          f"({n['holes']} with something to infer, {n['whole']} of them with no part typed by the compiler), {n['not inferred']} not inferred, "
+          f"{n['left']} definitions ({n['types']} types) left to the compiler's inference")
+    if reasons:
+        for w, k in why.most_common():
+            print(f"{k:5} {w}")
+    return failed
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "bin" / "main.exe")
     ap.add_argument("--python", default=sys.executable)
     ap.add_argument("--update", action="store_true")
     ap.add_argument("--corpus", action="store_true")
-    ap.add_argument("--reasons", action="store_true", help="with --corpus, why functions are outside the slice")
+    ap.add_argument("--hint-free", action="store_true", help="the verified inference on the test programs without their hints")
+    ap.add_argument("--reasons", action="store_true", help="with --corpus or --hint-free, why functions are outside the slice")
     ap.add_argument("--jobs", type=int, default=os.cpu_count() or 1, help="programs of the corpus checked at a time")
     args = ap.parse_args()
     failed = 0
@@ -265,10 +332,12 @@ def main() -> int:
               f"{n['verified']} raise sets verified (and {n['trusted_r']} given the compiler's for opaque parts), "
               f"{n['frames']} frame placements verified (and {n['trusted_f']} given the compiler's), {n['runs']} programs run by the verified interpreter "
               f"({n['by_expect']} of them held to their `# expect:` line), {n['same']} functions typed the same by the verified "
-              f"inference ({n['holes']} with something to infer), {n['left']} definitions with types left to the compiler's inference")
+              f"inference ({n['holes']} with something to infer, {n['whole']} of them with no part typed by the compiler), {n['left']} definitions with types left to the compiler's inference")
         if args.reasons:
             for why, k in reasons.most_common():
                 print(f"{k:5} {why}")
+    if args.hint_free:
+        failed += hint_free(args.snakehead.resolve(), args.jobs, args.reasons)
     return 1 if failed else 0
 
 

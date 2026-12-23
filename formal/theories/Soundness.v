@@ -117,11 +117,23 @@ Qed.
 
 Lemma has_type_sub tg v t t' : has_type tg v t -> sub t t' -> has_type tg v t'.
 Proof.
-  intros Hv Hs. destruct Hs; auto; try (eapply HT_Union; eassumption);
-    try (match goal with H1 : In (TClass _) _, H2 : In TNone _ |- _ =>
-           inversion Hv; subst;
-           [eapply HT_Union; [exact H2 | constructor] | eapply HT_Union; [exact H1 | econstructor; eassumption]] end; fail);
-    inversion Hv; subst; try (econstructor; eauto; fail); constructor; auto.
+  intros Hv Hs. revert v Hv. revert t t' Hs. fix IH 3. intros t t' Hs v Hv.
+  destruct Hs as [t | c | c | t ts Hi | ts ts' Hi | c ts H1 H2 | t | t u ts Hi Hs | ts u Hf | ts us Hf].
+  - exact Hv.
+  - inversion Hv; subst. constructor. assumption.
+  - inversion Hv; subst. constructor.
+  - eapply HT_Union; eassumption.
+  - inversion Hv; subst. eapply HT_Union; eauto.
+  - inversion Hv; subst; [eapply HT_Union; [exact H2 | constructor] | eapply HT_Union; [exact H1 | constructor; assumption]].
+  - eapply HT_Any. exact Hv.
+  - eapply HT_Union; [exact Hi | exact (IH _ _ Hs v Hv)].
+  - inversion Hv as [| | | | | | | | | | v' t ts' Hi Ht | | |]; subst. clear Hv.
+    induction Hf as [| t' ts Ht' Hf IHf]; [contradiction |].
+    destruct Hi as [<- | Hi]; [exact (IH _ _ Ht' v Ht) | exact (IHf Hi)].
+  - inversion Hv as [| | | | | | | | | vs ts' Hvs | | | |]; subst. constructor. clear Hv.
+    revert vs Hvs. induction Hf as [| t u ts us Ht Hf IHf]; intros vs Hvs; inversion Hvs; subst; constructor.
+    + eapply IH; eassumption.
+    + apply IHf. assumption.
 Qed.
 
 Create HintDb ext.
@@ -458,6 +470,12 @@ Qed.
 Lemma alt_length a b m : length (alt a b m) = m.
 Proof. revert a b. induction m; intros; simpl; auto. Qed.
 
+Lemma kv_ok_kkeys tg kt vt : forall kvs, kv_ok tg kt vt kvs -> Forall (fun v => has_type tg v kt) (kkeys kvs).
+Proof.
+  fix IH 1. intros [| k [| v r]] H; simpl in *; [constructor | contradiction |].
+  destruct H as (Hk & _ & Hr). constructor; [exact Hk | exact (IH r Hr)].
+Qed.
+
 Lemma kv_ok_kbuild tg kt vt : forall vs acc, kv_ok tg kt vt acc ->
   Forall2 (has_type tg) vs (alt kt vt (length vs)) -> kv_ok tg kt vt (kbuild acc vs).
 Proof.
@@ -599,13 +617,131 @@ Qed.
 
 (** ** Handlers and [finally] *)
 
-Lemma handler_typed cl sg locals ret lp x hs nj ah hb :
-  wt_handlers cl sg locals ret lp hs nj ah ->
+Lemma assigned_go l : (fix go (l : list stmt) : list nat :=
+    match l with [] => [] | x :: l' => assigned_stmt x ++ go l' end) l = assigned l.
+Proof. induction l as [| s l IH]; simpl; [reflexivity | rewrite IH; reflexivity]. Qed.
+
+Lemma find_handler_assigned x hs hb y : find_handler x hs = Some hb ->
+  In y (assigned hb) -> In y (concat (map (fun hd => assigned (snd hd)) hs)).
+Proof.
+  induction hs as [| [cs b] hs IH]; simpl; [discriminate |]. destruct (handles cs x); intros E Hy.
+  - injection E as <-. apply in_or_app. auto.
+  - apply in_or_app. auto.
+Qed.
+
+Definition res_store (r : result) : store := fst (res_state r).
+
+(** What an outcome's store keeps of [st] at [y], if it has one. *)
+Definition keeps (st : store) (y : nat) (o : outcome result) : Prop :=
+  match o with Ok r => sget (res_store r) y = sget st y | _ => True end.
+
+Lemma keeps_bind_s {A} st y (o : outcome A) (k : A -> outcome result) :
+  (forall a, keeps st y (k a)) -> keeps st y (bind_s st o k).
+Proof. intro H. destruct o; simpl; auto. Qed.
+
+Lemma keeps_bind {A} st y (o : outcome A) (k : A -> outcome result) :
+  (forall a, o = Ok a -> keeps st y (k a)) -> keeps st y (bind o k).
+Proof. intro H. destruct o; simpl; auto. Qed.
+
+(** A statement changes no local it does not assign, however it ends. *)
+Lemma exec_keeps p opq : forall fuel,
+  (forall s st h y, ~ In y (assigned_stmt s) -> keeps st y (exec_stmt p opq fuel st h s)) /\
+  (forall ss st h y, ~ In y (assigned ss) -> keeps st y (exec_stmts p opq fuel st h ss)).
+Proof.
+  induction fuel as [| fuel [IHs IHss]]; [split; intros; exact I |].
+  assert (Hup : forall st x v y, y <> x -> sget (update st x v) y = sget st y).
+  { intros st x v y Hn. rewrite sget_update. apply Nat.eqb_neq in Hn. rewrite Hn. reflexivity. }
+  assert (Htr : forall st st' y o, sget st' y = sget st y -> keeps st' y o -> keeps st y o).
+  { intros st st' y o E H. unfold keeps in *. destruct o; auto. congruence. }
+  (* the store after a block, from a store that agrees at [y] *)
+  assert (Hblock : forall st st0 h b y r, sget st0 y = sget st y -> ~ In y (assigned b) ->
+            exec_stmts p opq fuel st0 h b = Ok r -> sget (res_store r) y = sget st y).
+  { intros st st0 h b y r E Hn Er. pose proof (IHss b st0 h y Hn) as H. rewrite Er in H. simpl in H. congruence. }
+  split.
+  - intros s st h y Hy. destruct s; simpl in Hy |- *; rewrite ?assigned_go in Hy.
+    + (* assign *) apply keeps_bind_s. intros [v h1]. simpl. unfold res_store. simpl. apply Hup. intro. subst. auto.
+    + apply keeps_bind_s. intros [vo h1]. apply keeps_bind_s. intros [v h2]. apply keeps_bind. intros h3 _. reflexivity.
+    + apply keeps_bind_s. intros [v h1]. reflexivity.
+    + (* if *) apply keeps_bind_s. intros [vc h1]. destruct vc as [| [] | | | | | | |]; try exact I;
+        apply IHss; intro Hi; apply Hy; apply in_or_app; auto.
+    + (* while *) apply keeps_bind_s. intros [vc h1]. destruct vc as [| [] | | | | | | |]; try exact I; try reflexivity.
+      apply keeps_bind. intros r Er. pose proof (Hblock st st h1 body y r eq_refl Hy Er) as E.
+      destruct r as [st' h' | st' h' | st' h' | v st' h' | x st' h']; unfold res_store in E; simpl in E; try exact E;
+        (eapply Htr; [exact E | apply IHs; simpl; rewrite assigned_go; exact Hy]).
+    + (* for over a range *)
+      apply keeps_bind_s. intros [va h1]. apply keeps_bind_s. intros [vb h2].
+      destruct va; try exact I. destruct vb; try exact I.
+      destruct (Z.eqb step 0); [reflexivity |].
+      match goal with |- context [if ?c then _ else _] => destruct c end; [| reflexivity].
+      apply keeps_bind. intros r Er.
+      assert (Hx : y <> x) by (intro; subst; simpl in Hy; auto).
+      assert (Hb : ~ In y (assigned body)) by (intro; simpl in Hy; auto).
+      pose proof (Hblock st _ h2 body y r (Hup st x _ y Hx) Hb Er) as E.
+      destruct r as [st' h' | st' h' | st' h' | v st' h' | x' st' h']; unfold res_store in E; simpl in E; try exact E;
+        (eapply Htr; [exact E | apply IHs; simpl; rewrite assigned_go; exact Hy]).
+    + apply keeps_bind_s. intros [v h1]. apply keeps_bind_s. intros [va h2]. apply keeps_bind_s. intros [vb h3].
+      destruct vb; try exact I. apply keeps_bind_s. intros h4. reflexivity.
+    + (* a list's loop *)
+      destruct (sget st tmp) as [vl |]; [| reflexivity].
+      destruct (sget st k) as [[] |]; try exact I; try reflexivity.
+      destruct (list_next h vl n) as [v |]; [| reflexivity].
+      apply keeps_bind. intros r Er.
+      assert (Hx : y <> x) by (intro; subst; simpl in Hy; auto).
+      assert (Hk : y <> k) by (intro; subst; simpl in Hy; auto).
+      assert (Hb : ~ In y (assigned body)) by (intro; simpl in Hy; auto).
+      pose proof (Hblock st _ h body y r (eq_trans (Hup _ x _ y Hx) (Hup st k _ y Hk)) Hb Er) as E.
+      destruct r as [st' h' | st' h' | st' h' | w st' h' | x' st' h']; unfold res_store in E; simpl in E; try exact E;
+        (eapply Htr; [exact E | apply IHs; simpl; rewrite assigned_go; exact Hy]).
+    + apply keeps_bind_s. intros [v h1]. reflexivity.
+    + apply keeps_bind_s. intros [v h1]. reflexivity.
+    + destruct e as [e |]; [apply keeps_bind_s; intros [v h1]; reflexivity | reflexivity].
+    + reflexivity.
+    + (* try *)
+      rename handlers into hs.
+      rewrite (map_ext _ (fun hd : list exc * list stmt => assigned (snd hd)) (fun hd => assigned_go (snd hd))) in Hy.
+      assert (Hb : ~ In y (assigned body)) by (intro Hi; apply Hy; rewrite !in_app_iff; auto).
+      assert (Hh : ~ In y (concat (map (fun hd : list exc * list stmt => assigned (snd hd)) hs)))
+        by (intro Hi; apply Hy; rewrite !in_app_iff; auto).
+      assert (Ho : ~ In y (assigned orelse)) by (intro Hi; apply Hy; rewrite !in_app_iff; auto).
+      assert (Hf : ~ In y (assigned fin)) by (intro Hi; apply Hy; rewrite !in_app_iff; auto).
+      apply keeps_bind. intros r Er.
+      assert (E : sget (res_store r) y = sget st y).
+      { destruct (exec_stmts p opq fuel st h body) as [r0 | | | |] eqn:E0; simpl in Er; try discriminate.
+        pose proof (Hblock st st h body y r0 eq_refl Hb E0) as E.
+        destruct r0 as [st1 h1 | st1 h1 | st1 h1 | v st1 h1 | x st1 h1]; unfold res_store in E; simpl in E;
+          try (injection Er as <-; exact E).
+        - eapply Hblock; [exact E | exact Ho | exact Er].
+        - destruct (find_handler x hs) as [hb |] eqn:Fh; [| injection Er as <-; exact E].
+          eapply Hblock; [exact E | | exact Er]. intro Hi. apply Hh. eapply find_handler_assigned; eauto. }
+      unfold res_store in E. destruct (res_state r) as [st1 h1] eqn:Es. simpl in E.
+      apply keeps_bind. intros rf Erf. pose proof (Hblock st st1 h1 fin y rf E Hf Erf) as E2.
+      destruct rf as [st2 h2 | st2 h2 | st2 h2 | v st2 h2 | x st2 h2]; try exact E2.
+      unfold res_store in E2. simpl in E2 |- *. unfold res_store. destruct r; exact E2.
+    + reflexivity.
+    + reflexivity.
+    + reflexivity.
+  - intros ss st h y Hy. destruct ss as [| s ss]; simpl in Hy |- *; [reflexivity |].
+    apply keeps_bind. intros r Er.
+    assert (Hs : ~ In y (assigned_stmt s)) by (intro; apply Hy; apply in_or_app; auto).
+    pose proof (IHs s st h y Hs) as E. rewrite Er in E. simpl in E.
+    destruct r as [st1 h1 | st1 h1 | st1 h1 | v st1 h1 | x st1 h1]; unfold res_store in E; simpl in E; try exact E.
+    eapply Htr; [exact E | apply IHss; intro; apply Hy; apply in_or_app; auto].
+Qed.
+
+Lemma narrow_ok_same n st st' : Forall (fun f => sget st' (fact_local f) = sget st (fact_local f)) n ->
+  narrow_ok n st -> narrow_ok n st'.
+Proof.
+  intros Hs Hn f Hf. pose proof (proj1 (Forall_forall _ _) Hs f Hf) as E. pose proof (Hn f Hf) as H.
+  destruct f; simpl in *; rewrite E; exact H.
+Qed.
+
+Lemma handler_typed cl sg locals ret lp n0 x hs nj ah hb :
+  wt_handlers cl sg locals ret lp n0 hs nj ah ->
   find_handler x hs = Some hb ->
-  exists nh ah', wt_stmts cl sg locals ret lp [] hb nh ah' /\ (ah' = true \/ incl nj nh) /\
+  exists nh ah', wt_stmts cl sg locals ret lp n0 hb nh ah' /\ (ah' = true \/ incl nj nh) /\
     (ah' = false -> ah = false).
 Proof.
-  induction 1 as [lp nj | lp cs b hs nj nh ah' a Hb Hd Hs IH]; simpl; [discriminate |].
+  induction 1 as [lp n0 nj | lp n0 cs b hs nj nh ah' a Hb Hd Hs IH]; simpl; [discriminate |].
   destruct (handles cs x).
   - intro E. inversion E. subst. exists nh, ah'. split; [auto | split; [auto |]].
     intros ->. reflexivity.
@@ -1026,6 +1162,15 @@ Proof.
       match goal with Hh1 : heap_ok _ ?h1, Hl : nth_error (tags ?h1) ?l = Some (OMap _ _) |- _ =>
         destruct (dict_lookup cl h1 l _ _ Hh1 Hl) as (kvs & Hobj & Hkv); rewrite oget_spec, Hobj end.
       simpl. split; [auto | split; [eauto with ext | constructor]].
+    + (* a dict's keys *)
+      simpl. eapply sound_bind_eq;
+        [eapply IHa; eauto with ext; repeat (constructor; [eassumption |]); constructor | post].
+      inv_args.
+      match goal with Hd : has_type _ _ (TDict _ _) |- _ => inversion Hd; subst end.
+      match goal with Hh1 : heap_ok _ ?h1, Hl : nth_error (tags ?h1) ?l = Some (OMap _ _) |- _ =>
+        destruct (dict_lookup cl h1 l _ _ Hh1 Hl) as (kvs & Hobj & Hkv); rewrite oget_spec, Hobj;
+        destruct (alloc_obj_ok cl h1 (OList kt) (kkeys kvs) None Hh1 (kv_ok_kkeys _ _ _ _ Hkv)) as (? & ? & ?) end.
+      simpl. split; [auto | split; [eauto with ext | constructor; assumption]].
     + (* a kind test *)
       simpl. eapply sound_bind_eq;
         [eapply IHa; eauto with ext; try (constructor; [eassumption | constructor]) | post].
@@ -1181,7 +1326,7 @@ Proof.
     + (* raise *) split; auto. split; auto with ext.
     + (* try *)
       match goal with
-      | Hb : wt_stmts _ _ _ _ _ n body nb ab, Hh' : wt_handlers _ _ _ _ _ hs nj ah,
+      | Hb : wt_stmts _ _ _ _ _ n body nb ab, Hh' : wt_handlers _ _ _ _ _ n0 hs nj ah,
         Ho : wt_stmts _ _ _ _ _ nb orelse no ao, Hj' : ao = true \/ _,
         Hf : wt_stmts _ _ _ _ _ nj fin nf af, Hfs : wt_fin _ _ _ _ _ fin |- _ =>
           rename Hb into Hbody, Hh' into Hhs, Ho into Hor, Hj' into Hj, Hf into Hfin,
@@ -1189,8 +1334,8 @@ Proof.
       end.
       eapply sound_bind with
         (P := result_ok (tags h) locals ret lp nj ((ab || ao) && ah)).
-      { eapply sound_bind; [eapply IHss; eauto |].
-        intros [st1 h1 | st1 h1 | st1 h1 | v st1 h1 | x st1 h1] Hr; simpl in Hr |- *.
+      { eapply sound_bind_eq; [eapply IHss; eauto |].
+        intros [st1 h1 | st1 h1 | st1 h1 | v st1 h1 | x st1 h1] Er Hr; simpl in Hr |- *.
         - destruct Hr as (? & ? & ? & ? & ->).
           eapply sound_mono; [eapply IHss; eauto with ext |].
           intros [st2 h2 | st2 h2 | st2 h2 | v st2 h2 | x st2 h2] Hr2; simpl in Hr2 |- *;
@@ -1201,9 +1346,13 @@ Proof.
         - intuition eauto with ext.
         - intuition eauto with ext.
         - destruct (find_handler x hs) as [hb |] eqn:Fh; simpl; [| intuition eauto with ext].
-          destruct (handler_typed _ _ _ _ _ _ _ _ _ _ Hhs Fh) as (nh & ah' & Hhb & Hd & Ha).
+          destruct (handler_typed _ _ _ _ _ _ _ _ _ _ _ Hhs Fh) as (nh & ah' & Hhb & Hd & Ha).
           destruct Hr as (? & ? & ?).
-          eapply sound_mono; [eapply IHss; eauto using narrow_ok_nil with ext |].
+          assert (Hn0 : narrow_ok n0 st1).
+          { apply (narrow_ok_same n0 st); [| eapply narrow_ok_incl; eassumption].
+            eapply Forall_impl; [| eassumption]. intros f Hf. simpl in Hf.
+            pose proof (proj2 (exec_keeps p opq fuel) body st h (fact_local f) Hf) as Hk. rewrite Er in Hk. exact Hk. }
+          eapply sound_mono; [eapply IHss; eauto with ext |].
           intros [st2 h2 | st2 h2 | st2 h2 | v st2 h2 | x' st2 h2] Hr2; simpl in Hr2 |- *;
             try (intuition eauto with ext; fail).
           destruct Hr2 as (? & ? & ? & ? & ->). destruct Hd as [Hd | Hd]; [discriminate |].

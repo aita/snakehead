@@ -1,12 +1,12 @@
-half: outside the slice (an expression outside the slice (bytes))
-keep: outside the slice (the type bytes)
-peek: outside the slice (an expression outside the slice (bytes))
-caught: accepted with 1 opaque part, raise set verified, frame placement verified
-trusted: accepted with 1 opaque part, raise set verified given the compiler's for its opaque parts, frame placement verified
-kept: accepted with 1 opaque part, raise set verified given the compiler's for its opaque parts, frame placement verified given the compiler's for its opaque parts
-lent: accepted with 1 opaque part, raise set verified given the compiler's for its opaque parts (a frame object an __init__ makes: its placement not checked)
+half: accepted with 7 opaque parts, raise set verified given the compiler's for its opaque parts, frame placement verified
+keep: accepted with 1 opaque part, raise set verified given the compiler's for its opaque parts, frame placement verified
+peek: accepted with 7 opaque parts, raise set verified given the compiler's for its opaque parts, frame placement verified
+caught: accepted, raise set verified
+trusted: accepted, raise set verified
+kept: accepted, raise set verified
+lent: accepted, raise set verified (a frame object an __init__ makes: its placement not checked)
 main: accepted, raise set verified
 $init: accepted, raise set verified
 $start: accepted, raise set verified
 Box.__init__: accepted, raise set verified
-formal: 8 accepted (5 raise sets, 6 frame placements verified), 0 rejected, 3 outside the slice; 4 of the accepted with opaque parts (raise sets: 1 verified, 3 given the compiler's; frame placements: 2 verified, 1 given the compiler's)
+formal: 11 accepted (8 raise sets, 10 frame placements verified), 0 rejected, 0 outside the slice; 3 of the accepted with opaque parts (raise sets: 0 verified, 3 given the compiler's; frame placements: 3 verified, 0 given the compiler's)

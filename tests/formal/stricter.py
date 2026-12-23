@@ -1,5 +1,5 @@
-# The verified checker is stricter than the compiler here: a handler starts knowing no
-# narrowing, so n.value in the handler is rejected (mypy accepts it: the body does not assign n).
+# A handler keeps the narrowing of the locals the try body does not assign, as mypy's: n.value in
+# the handler is accepted. (The verified checker was stricter once: a handler knew nothing.)
 from dataclasses import dataclass
 
 

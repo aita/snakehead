@@ -82,72 +82,79 @@ Proof.
   - apply andb_true_iff in H' as [H1 H2]. f_equal; auto.
 Qed.
 
-(** [subb t t']: [t] is a subtype of [t']. *)
-Definition subb (t t' : ty) : bool :=
-  ty_eqb t t' ||
-  match t, t' with
-  | TClass c, TOptional d => Nat.eqb c d
-  | TNone, TOptional _ => true
-  | _, TAny => true
-  | TUnion xs, TUnion ys => forallb (fun x => existsb (ty_eqb x) ys) xs
-  | TOptional c, TUnion ts => existsb (ty_eqb t) ts || (existsb (ty_eqb (TClass c)) ts && existsb (ty_eqb TNone) ts)
-  | _, TUnion ts => existsb (ty_eqb t) ts
-  | _, _ => false
-  end.
-
 Lemma existsb_ty_In t ts : existsb (ty_eqb t) ts = true -> In t ts.
 Proof.
   intro H. apply existsb_exists in H as (t' & Hi & He). apply ty_eqb_eq in He. subst. exact Hi.
 Qed.
 
+(** How deep a type's tuples and unions nest: what [subb] recurs on. *)
+Fixpoint tdepth (t : ty) : nat :=
+  let fix all (ts : list ty) : nat := match ts with [] => 0 | a :: ts' => Nat.max (tdepth a) (all ts') end in
+  match t with TTuple ts | TUnion ts => S (all ts) | _ => 0 end.
+
+Fixpoint subn (n : nat) (t t' : ty) : bool :=
+  (ty_eqb t t' ||
+   match n with
+   | 0 => false
+   | S k =>
+     match t, t' with
+     | _, TAny => true
+     | TUnion xs, _ => forallb (fun x => subn k x t') xs
+     | TClass c, TOptional d => Nat.eqb c d
+     | TNone, TOptional _ => true
+     | TTuple xs, TTuple ys => Nat.eqb (length xs) (length ys) && forallb (fun xy => subn k (fst xy) (snd xy)) (combine xs ys)
+     | TOptional c, TUnion ts =>
+       (existsb (ty_eqb (TClass c)) ts && existsb (ty_eqb TNone) ts) || existsb (subn k t) ts
+     | _, TUnion ts => existsb (subn k t) ts
+     | _, _ => false
+     end
+   end)%bool.
+
+(** [subb t t']: [t] is a subtype of [t']. *)
+Definition subb (t t' : ty) : bool := subn (S (tdepth t + tdepth t')) t t'.
+
+Lemma subn_sound n : forall t t', subn n t t' = true -> sub t t'.
+Proof.
+  induction n as [| k IH]; intros t t' H; simpl in H; apply orb_true_iff in H as [H | H];
+    try discriminate; try (apply ty_eqb_eq in H; subst; constructor).
+  assert (Hm : forall ts, existsb (subn k t) ts = true -> sub t (TUnion ts)).
+  { intros ts E. apply existsb_exists in E as (u & Hi & E). eapply Sub_Member; [exact Hi | apply IH; exact E]. }
+  assert (He : forall ts, forallb (fun x => subn k x t') ts = true -> sub (TUnion ts) t').
+  { intros ts E. apply Sub_Each. apply Forall_forall. intros u Hi. apply IH. exact (proj1 (forallb_forall _ _) E u Hi). }
+  destruct t, t'; try discriminate; try (apply Sub_Any); try (apply Hm; exact H); try (apply He; exact H); try (apply Sub_NoneOpt).
+  - apply Nat.eqb_eq in H. subst. constructor.
+  - apply orb_true_iff in H as [H | H]; [| apply Hm; exact H].
+    apply andb_true_iff in H as [H1 H2]. apply Sub_OptUnion; apply existsb_ty_In; assumption.
+  - clear Hm He. apply andb_true_iff in H as [Hl H]. apply Nat.eqb_eq in Hl. constructor.
+    revert ts0 Hl H. induction ts as [| a ts IHts]; intros [| b us] Hl H; simpl in *; try discriminate; constructor.
+    + apply andb_true_iff in H as [H _]. apply IH. exact H.
+    + apply andb_true_iff in H as [_ H]. injection Hl as Hl. exact (IHts us Hl H).
+Qed.
+
 Lemma subb_sound t t' : subb t t' = true -> sub t t'.
+Proof. apply subn_sound. Qed.
+
+#[global] Arguments subb : simpl never.
+
+(** The types a value of [t] may be of, as members of a union. *)
+Definition members (t : ty) : list ty :=
+  match t with TOptional c => [TClass c; TNone] | TUnion ts => ts | _ => [t] end.
+
+Lemma members_sub t us : incl (members t) us -> sub t (TUnion us).
 Proof.
-  unfold subb. intro H. apply orb_true_iff in H as [H | H].
-  - apply ty_eqb_eq in H. subst. constructor.
-  - destruct t'; try (destruct t; discriminate).
-    + destruct t; try discriminate.
-      * constructor.
-      * apply Nat.eqb_eq in H. subst. constructor.
-    + destruct t; try (apply Sub_Union, existsb_ty_In; exact H).
-      * apply orb_true_iff in H as [H | H]; [apply Sub_Union, existsb_ty_In; exact H |].
-        apply andb_true_iff in H as [H1 H2]. apply Sub_OptUnion; apply existsb_ty_In; assumption.
-      * apply Sub_Unions. intros x Hx. apply existsb_ty_In.
-      exact (proj1 (forallb_forall _ _) H x Hx).
-    + apply Sub_Any.
+  destruct t; simpl; intro Hi; try (apply Sub_Union, Hi; simpl; auto; fail).
+  - apply Sub_OptUnion; apply Hi; simpl; auto.
+  - apply Sub_Unions. exact Hi.
 Qed.
 
-(** The classes an object of [t] may be of, and whether it may be [None], as members of a
-    union: [None] where [t] is anything else. *)
-Definition obj_members (t : ty) : option (list ty) :=
-  match t with
-  | TNone => Some [TNone]
-  | TClass c => Some [TClass c]
-  | TOptional c => Some [TClass c; TNone]
-  | TUnion ts => if forallb (fun u => match u with TClass _ | TNone => true | _ => false end) ts then Some ts else None
-  | _ => None
-  end.
-
-Lemma obj_members_sub t ts us : obj_members t = Some ts -> incl ts us -> sub t (TUnion us).
-Proof.
-  destruct t; simpl; try discriminate; intros H Hi.
-  - inversion H. subst. apply Sub_Union, Hi. simpl. auto.
-  - inversion H. subst. apply Sub_Union, Hi. simpl. auto.
-  - inversion H. subst. apply Sub_OptUnion; apply Hi; simpl; auto.
-  - match type of H with (if ?b then _ else _) = _ => destruct b end; inversion H; subst. apply Sub_Unions. exact Hi.
-Qed.
-
-(** The least type both branches of a conditional expression have: objects of different classes
-    a union of them. *)
+(** The least type both branches of a conditional expression have: where neither's is the
+    other's, their union. *)
 Definition join (a b : ty) : option ty :=
   if subb a b then Some b
   else if subb b a then Some a
   else match a, b with
        | TClass c, TNone | TNone, TClass c => Some (TOptional c)
-       | _, _ =>
-         match obj_members a, obj_members b with
-         | Some xs, Some ys => Some (TUnion (xs ++ filter (fun y => negb (existsb (ty_eqb y) xs)) ys))
-         | _, _ => None
-         end
+       | _, _ => Some (TUnion (members a ++ filter (fun y => negb (existsb (ty_eqb y) (members a))) (members b)))
        end.
 
 Lemma join_sound a b t : join a b = Some t -> sub a t /\ sub b t.
@@ -156,16 +163,11 @@ Proof.
   - intro H. inversion H. subst. split; [apply subb_sound; auto | constructor].
   - destruct (subb b a) eqn:Hba.
     + intro H. inversion H. subst. split; [constructor | apply subb_sound; auto].
-    + assert (Hm : forall r, match obj_members a, obj_members b with
-          | Some xs, Some ys => Some (TUnion (xs ++ filter (fun y => negb (existsb (ty_eqb y) xs)) ys))
-          | _, _ => None end = Some r -> sub a r /\ sub b r).
-      { intros r. destruct (obj_members a) as [xs |] eqn:Ha; [| discriminate].
-        destruct (obj_members b) as [ys |] eqn:Hb; [| discriminate].
-        intro H. inversion H. subst. split.
-        - eapply obj_members_sub; [exact Ha |]. intros x Hx. apply in_or_app. auto.
-        - eapply obj_members_sub; [exact Hb |]. intros x Hx. apply in_or_app.
-          destruct (existsb (ty_eqb x) xs) eqn:E; [left; apply existsb_ty_In; exact E |].
-          right. apply filter_In. split; [exact Hx |]. rewrite E. reflexivity. }
+    + assert (Hm : forall r, Some (TUnion (members a ++ filter (fun y => negb (existsb (ty_eqb y) (members a))) (members b))) = Some r ->
+          sub a r /\ sub b r).
+      { intros r H. inversion H. subst. split; apply members_sub; intros x Hx; apply in_or_app; [auto |].
+        destruct (existsb (ty_eqb x) (members a)) eqn:E; [left; apply existsb_ty_In; exact E |].
+        right. apply filter_In. split; [exact Hx |]. rewrite E. reflexivity. }
       destruct a, b; try (exact (Hm t)); intro H; inversion H; subst; split; constructor.
 Qed.
 
@@ -346,36 +348,21 @@ Proof. intros x Hx. unfold inter in Hx. apply filter_In in Hx. tauto. Qed.
 Lemma inter_incl_r a b : incl (inter a b) b.
 Proof. intros x Hx. unfold inter in Hx. apply filter_In in Hx as [_ H]. apply fmem_In. exact H. Qed.
 
-(** The locals a statement list assigns. *)
-Fixpoint assigned_stmt (s : stmt) : list nat :=
-  let fix go (l : list stmt) : list nat :=
-      match l with
-      | [] => []
-      | x :: l' => assigned_stmt x ++ go l'
-      end in
-  match s with
-  | Assign x _ => [x]
-  | If _ s1 s2 => go s1 ++ go s2
-  | While _ body => go body
-  | ForRange x _ _ _ body => x :: go body
-  | ListLoop x _ k body => x :: k :: go body
-  | Try body hs orelse fin =>
-    go body ++ concat (map (fun hd => go (snd hd)) hs) ++ go orelse ++ go fin
-  | _ => []
-  end.
-
-Fixpoint assigned (l : list stmt) : list nat :=
-  match l with
-  | [] => []
-  | x :: l' => assigned_stmt x ++ assigned l'
-  end.
-
 (** A loop's invariant narrowing: what held before it, less the locals its body assigns. *)
 Definition loop_inv (n : list fact) (body : list stmt) : list fact :=
   filter (fun f => negb (mem (fact_local f) (assigned body))) n.
 
 Lemma loop_inv_incl n body : incl (loop_inv n body) n.
 Proof. intros x Hx. unfold loop_inv in Hx. apply filter_In in Hx. tauto. Qed.
+
+Lemma loop_inv_notin n body : Forall (fun f => ~ In (fact_local f) (assigned body)) (loop_inv n body).
+Proof.
+  apply Forall_forall. intros f Hf Hi. unfold loop_inv in Hf. apply filter_In in Hf as [_ Hf].
+  apply negb_true_iff in Hf. unfold mem in Hf.
+  assert (E : existsb (Nat.eqb (fact_local f)) (assigned body) = true).
+  { apply existsb_exists. exists (fact_local f). split; [exact Hi | apply Nat.eqb_refl]. }
+  congruence.
+Qed.
 
 (** A [for] loop's: also less its variable. *)
 Definition range_inv (n : list fact) (x : nat) (body : list stmt) : list fact :=
@@ -666,6 +653,7 @@ Fixpoint check_expr (n : list fact) (e : expr) : option ty :=
   | X XDictHas [d; k] =>
     match check_expr n d with Some (TDict kt vt) => if args_ok [k] [kt] then Some TBool else None | _ => None end
   | X XDictLen [d] => match check_expr n d with Some (TDict _ _) => Some TInt | _ => None end
+  | X XDictKeys [d] => match check_expr n d with Some (TDict kt _) => Some (TList kt) | _ => None end
   | X _ _ => None
   end.
 
@@ -975,6 +963,13 @@ Proof.
            eapply WT_DictLen; exact (Forall_inv H n _ Hd)
          end.
     all: try match goal with
+         | [ Hc : check_expr ?n (X XDictKeys ?args) = Some _ |- _ ] =>
+           (* a dict's keys *)
+           destruct args as [| d [| ? ?]]; simpl in Hc; try discriminate;
+           destruct (check_expr n d) as [[] |] eqn:Hd; try discriminate; injection Hc as <-;
+           eapply WT_DictKeys; exact (Forall_inv H n _ Hd)
+         end.
+    all: try match goal with
          | [ Hc : check_expr ?n (X (XAnyGet ?k) ?args) = Some _ |- _ ] =>
            (* an Any read as a type *)
            destruct args as [| a [| ? ?]]; simpl in Hc; try discriminate;
@@ -1078,12 +1073,12 @@ Fixpoint check_stmt (lp : loop_ctx) (n : list fact) (s : stmt) : option (list fa
         | None => None
         end
       end in
-  let fix goh (lp : loop_ctx) (l : list (list exc * list stmt))
+  let fix goh (lp : loop_ctx) (n0 : list fact) (l : list (list exc * list stmt))
       : option (list (list fact * bool)) :=
       match l with
       | [] => Some []
       | (_, b) :: l' =>
-        match go lp [] b, goh lp l' with
+        match go lp n0 b, goh lp n0 l' with
         | Some r, Some rs => Some (r :: rs)
         | _, _ => None
         end
@@ -1165,7 +1160,7 @@ Fixpoint check_stmt (lp : loop_ctx) (n : list fact) (s : stmt) : option (list fa
   | Try body hs orelse fin =>
     match go lp n body with
     | Some (nb, ab) =>
-      match goh lp hs, go lp nb orelse with
+      match goh lp (loop_inv n body) hs, go lp nb orelse with
       | Some rs, Some (no, ao) =>
         let nj := join_all ((no, ao) :: rs) in
         if (ao || incl_b nj no) && handlers_ok nj rs then
@@ -1207,12 +1202,12 @@ Fixpoint check_stmts (lp : loop_ctx) (n : list fact) (l : list stmt) : option (l
     end
   end.
 
-Fixpoint check_handlers (lp : loop_ctx) (l : list (list exc * list stmt))
+Fixpoint check_handlers (lp : loop_ctx) (n0 : list fact) (l : list (list exc * list stmt))
   : option (list (list fact * bool)) :=
   match l with
   | [] => Some []
   | (_, b) :: l' =>
-    match check_stmts lp [] b, check_handlers lp l' with
+    match check_stmts lp n0 b, check_handlers lp n0 l' with
     | Some r, Some rs => Some (r :: rs)
     | _, _ => None
     end
@@ -1297,7 +1292,7 @@ Lemma check_stmt_unfold lp n s :
   | Try body hs orelse fin =>
     match check_stmts lp n body with
     | Some (nb, ab) =>
-      match check_handlers lp hs, check_stmts lp nb orelse with
+      match check_handlers lp (loop_inv n body) hs, check_stmts lp nb orelse with
       | Some rs, Some (no, ao) =>
         let nj := join_all ((no, ao) :: rs) in
         if (ao || incl_b nj no) && handlers_ok nj rs then
@@ -1343,13 +1338,13 @@ Qed.
 Lemma check_handlers_sound_of hs :
   Forall (fun hd => Forall (fun s => forall lp n n' a, check_stmt lp n s = Some (n', a) ->
                               wt_stmt cl sg locals ret lp n s n' a) (snd hd)) hs ->
-  forall lp rs nj, check_handlers lp hs = Some rs -> handlers_ok nj rs = true ->
-  wt_handlers cl sg locals ret lp hs nj (forallb snd rs).
+  forall lp n0 rs nj, check_handlers lp n0 hs = Some rs -> handlers_ok nj rs = true ->
+  wt_handlers cl sg locals ret lp n0 hs nj (forallb snd rs).
 Proof.
-  induction 1 as [| [cs b] hs Hb _ IH]; intros lp rs nj Hc Hok; simpl in Hc.
+  induction 1 as [| [cs b] hs Hb _ IH]; intros lp n0 rs nj Hc Hok; simpl in Hc.
   - inversion Hc. subst. constructor.
-  - destruct (check_stmts lp [] b) as [[nh ah] |] eqn:H1; try discriminate.
-    destruct (check_handlers lp hs) as [rs' |] eqn:H2; try discriminate.
+  - destruct (check_stmts lp n0 b) as [[nh ah] |] eqn:H1; try discriminate.
+    destruct (check_handlers lp n0 hs) as [rs' |] eqn:H2; try discriminate.
     inversion Hc. subst. simpl in Hok |- *. apply andb_true_iff in Hok as [Hok1 Hok2].
     eapply WTH_Cons with (nh := nh).
     + eapply check_stmts_sound_of; eauto.
@@ -1432,7 +1427,7 @@ Proof.
         rename Hb into IHb, Hh into IHh, Ho into IHo, Hf into IHf
     end.
     destruct (check_stmts lp n body) as [[nb ab] |] eqn:Hb; try discriminate.
-    destruct (check_handlers lp hs) as [rs |] eqn:Hh; try discriminate.
+    destruct (check_handlers lp (loop_inv n body) hs) as [rs |] eqn:Hh; try discriminate.
     destruct (check_stmts lp nb orelse) as [[no ao] |] eqn:Ho; try discriminate.
     cbv zeta in Hc. set (nj := join_all ((no, ao) :: rs)) in Hc.
     destruct ((ao || incl_b nj no) && handlers_ok nj rs) eqn:Hk; try discriminate.
@@ -1441,8 +1436,10 @@ Proof.
     destruct (fin_loop_ok lp (check_stmts lp (loop_lb lp) fin) (check_stmts lp (loop_lc lp) fin))
       eqn:Hl; try discriminate.
     inversion Hc. subst. apply andb_true_iff in Hk as [Hk1 Hk2].
-    eapply WT_Try with (nj := nj) (no := no).
+    eapply WT_Try with (n0 := loop_inv n body) (nj := nj) (no := no).
     + eapply check_stmts_sound_of; eauto.
+    + apply loop_inv_incl.
+    + apply loop_inv_notin.
     + eapply check_handlers_sound_of; eauto.
     + eapply check_stmts_sound_of; eauto.
     + apply orb_true_iff in Hk1 as [? | ?]; [left; auto | right; apply incl_b_sound; auto].

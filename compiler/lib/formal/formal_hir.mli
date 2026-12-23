@@ -560,6 +560,7 @@ type xop =
 | XDictSet
 | XDictHas
 | XDictLen
+| XDictKeys
 | XPrim of prim
 | XInvoke of int
 | XCurExc
@@ -789,6 +790,8 @@ val list_get : heap -> value -> Big_int_Z.big_int -> value outcome
 val list_set : heap -> value -> Big_int_Z.big_int -> value -> heap outcome
 
 val key_eqb : value -> value -> bool
+
+val kkeys : value list -> value list
 
 val kget : value -> value list -> value option
 
@@ -1357,13 +1360,21 @@ val is_class : ty -> bool
 
 val assign_narrow : int -> ty -> fact list -> fact list
 
+val assigned_stmt : stmt -> int list
+
+val assigned : stmt list -> int list
+
 type loop_ctx = (fact list * fact list) option
 
 val ty_eqb : ty -> ty -> bool
 
+val tdepth : ty -> int
+
+val subn : int -> ty -> ty -> bool
+
 val subb : ty -> ty -> bool
 
-val obj_members : ty -> ty list option
+val members : ty -> ty list
 
 val join : ty -> ty -> ty option
 
@@ -1376,10 +1387,6 @@ val fmem : fact -> fact list -> bool
 val incl_b : fact list -> fact list -> bool
 
 val inter : fact list -> fact list -> fact list
-
-val assigned_stmt : stmt -> int list
-
-val assigned : stmt list -> int list
 
 val loop_inv : fact list -> stmt list -> fact list
 
@@ -1492,6 +1499,7 @@ type pty =
 | POpt of int
 | PList0 of pty
 | PTuple0 of pty list
+| PDict0 of pty * pty
 | PFixed of ty
 
 val of_ty : ty -> pty
@@ -1522,36 +1530,68 @@ val pjoin_h : hierarchy -> pty -> pty -> pty option
 
 val set_nth0 : 'a1 list -> int -> 'a1 -> 'a1 list
 
+type step0 =
+| SElem
+| SVal
+| SItem of int
+
+type base =
+| BLocal of int
+| BField of int * int
+
+val place : expr -> (base * step0 list) option
+
+val refine : step0 list -> pty -> pty -> pty option
+
 val is_free : bool list -> int -> bool
 
 val constrain : bool list -> hierarchy -> pty list -> int -> pty -> pty list
 
-val constrain_elem : bool list -> pty list -> int -> pty -> pty list
+val constrain_at :
+  bool list -> pty list -> int -> step0 list -> pty -> pty list
 
 val iexpr :
   cls list -> pty list -> hierarchy -> pty list -> fact list -> expr -> pty
   option
+
+val expect : bool list -> pty list -> expr -> pty -> pty list
+
+val expects : bool list -> pty list -> expr list -> pty list -> pty list
+
+val back :
+  cls list -> pty list list -> bool list -> pty list -> expr -> pty list
+
+val stmt_back :
+  cls list -> pty list list -> bool list -> pty -> pty list -> stmt -> pty
+  list
 
 val passign_narrow : int -> pty -> fact list -> fact list
 
 val pelem : pty list -> int -> pty
 
 val istmt :
-  cls list -> pty list -> bool list -> hierarchy -> pty list -> fact list ->
-  stmt -> pty list * (fact list * bool)
+  cls list -> pty list -> pty list list -> bool list -> bool list ->
+  hierarchy -> pty -> pty list -> fact list -> stmt -> pty list * (fact
+  list * bool)
 
 val istmts :
-  cls list -> pty list -> bool list -> hierarchy -> pty list -> fact list ->
-  stmt list -> pty list * (fact list * bool)
+  cls list -> pty list -> pty list list -> bool list -> bool list ->
+  hierarchy -> pty -> pty list -> fact list -> stmt list -> pty list * (fact
+  list * bool)
 
 val iterate :
-  cls list -> pty list -> bool list -> hierarchy -> int -> stmt list -> pty
-  list -> pty list option
+  cls list -> pty list -> pty list list -> bool list -> bool list ->
+  hierarchy -> pty -> int -> stmt list -> pty list -> pty list option
 
 val elabs :
   (ty option -> expr -> expr) -> ty option list -> expr list -> expr list
 
 val elem_of : ty option -> ty option
+
+val items_of0 : ty option -> (ty * ty) option
+
+val dict_default :
+  cls list -> hierarchy -> sig0 list -> ty list -> expr list -> ty * ty
 
 val lit_default :
   cls list -> hierarchy -> sig0 list -> ty list -> expr list -> ty
@@ -1576,6 +1616,8 @@ type event =
 | ECall of int * pty option list
 | ERet of pty option
 | EField of int * int * pty option
+
+val field_store : expr -> pty option -> event list
 
 val ecalls :
   cls list -> pty list -> hierarchy -> pty list -> fact list -> expr -> event
@@ -1608,7 +1650,8 @@ val map2 : ('a1 -> 'a2 -> 'a3) -> 'a1 list -> 'a2 list -> 'a3 list
 type sig_state = (pty list * pty) list
 
 val fn_events :
-  hierarchy -> cls list -> sig_state -> pfunc -> pty list -> event list
+  hierarchy -> cls list -> sig_state -> pfunc -> pty list -> pty -> event
+  list * pty list
 
 val fold_calls :
   hierarchy -> int -> ty option list -> pty list -> event list -> pty list
@@ -1641,24 +1684,28 @@ val infer_program :
 
 type fields_state = pty list list
 
+val owner : int list list -> int -> int -> int
+
 val fold_fields :
-  hierarchy -> int -> ty option list -> pty list -> event list -> pty list
+  hierarchy -> int list list -> int -> ty option list -> pty list -> event
+  list -> pty list
 
 val fill_fields : ty option list -> pty list -> ty list
 
-val cl_of : ty option list list -> fields_state -> cls list
+val cl_of : int list list -> ty option list list -> fields_state -> cls list
 
 val round_cl :
-  hierarchy -> ty option list list -> event list -> pfunc list ->
-  (sig_state * fields_state) -> sig_state * fields_state
+  hierarchy -> int list list -> ty option list list -> event list -> pfunc
+  list -> (sig_state * fields_state) -> sig_state * fields_state
 
 val fields_eqb : fields_state -> fields_state -> bool
 
 val cl_iterate :
-  hierarchy -> ty option list list -> event list -> pfunc list -> int ->
-  (sig_state * fields_state) -> sig_state * fields_state
+  hierarchy -> int list list -> ty option list list -> event list -> pfunc
+  list -> int -> (sig_state * fields_state) -> sig_state * fields_state
 
 val field_holes : ty option list list -> int
 
 val infer_classes :
-  hierarchy -> ty option list list -> event list -> pfunc list -> cls list
+  hierarchy -> int list list -> ty option list list -> event list -> pfunc
+  list -> cls list

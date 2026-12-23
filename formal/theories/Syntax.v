@@ -313,6 +313,7 @@ Inductive xop : Type :=
 | XDictSet  (** [d[k] = v] *)
 | XDictHas  (** [k in d] *)
 | XDictLen  (** [len(d)] *)
+| XDictKeys  (** [list(d)]: a new list of the keys, in order *)
 | XPrim (op : prim)  (** a runtime operation (Prims) *)
 | XInvoke (m : nat)  (** method [m] of the first argument's class: virtual dispatch *)
 | XCurExc  (** the exception the handler entered took, as an object *)

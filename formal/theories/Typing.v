@@ -31,7 +31,11 @@ Inductive sub : ty -> ty -> Prop :=
 | Sub_Union t ts : In t ts -> sub t (TUnion ts)
 | Sub_Unions ts ts' : incl ts ts' -> sub (TUnion ts) (TUnion ts')
 | Sub_OptUnion c ts : In (TClass c) ts -> In TNone ts -> sub (TOptional c) (TUnion ts)
-| Sub_Any t : sub t TAny.
+| Sub_Any t : sub t TAny
+| Sub_Member t u ts : In u ts -> sub t u -> sub t (TUnion ts)  (** a subtype of a member *)
+| Sub_Each ts u : Forall (fun t => sub t u) ts -> sub (TUnion ts) u  (** every member a subtype *)
+| Sub_Tuple ts us : Forall2 sub ts us -> sub (TTuple ts) (TTuple us).
+    (** item by item: a tuple never changes *)
 
 (** What each object in the heap is. That never changes, so this only grows. *)
 Definition tags (h : heap) : list otag := map fst (olist h).
@@ -215,6 +219,30 @@ Definition assign_narrow (x : nat) (t : ty) (n : list fact) : list fact :=
 (** What [print] and an f-string take here: [int], [bool], [None] and [str] values. *)
 Definition printable (t : ty) : Prop := t = TInt \/ t = TBool \/ t = TNone \/ t = TStr.
 
+(** The locals a statement list assigns. *)
+Fixpoint assigned_stmt (s : stmt) : list nat :=
+  let fix go (l : list stmt) : list nat :=
+      match l with
+      | [] => []
+      | x :: l' => assigned_stmt x ++ go l'
+      end in
+  match s with
+  | Assign x _ => [x]
+  | If _ s1 s2 => go s1 ++ go s2
+  | While _ body => go body
+  | ForRange x _ _ _ body => x :: go body
+  | ListLoop x _ k body => x :: k :: go body
+  | Try body hs orelse fin =>
+    go body ++ concat (map (fun hd => go (snd hd)) hs) ++ go orelse ++ go fin
+  | _ => []
+  end.
+
+Fixpoint assigned (l : list stmt) : list nat :=
+  match l with
+  | [] => []
+  | x :: l' => assigned_stmt x ++ assigned l'
+  end.
+
 Section Rules.
 
 Variable cl : list cls.
@@ -357,6 +385,8 @@ Inductive wt_expr (n : list fact) : expr -> ty -> Prop :=
     wt_expr n d (TDict kt vt) -> wt_expr n k kt -> wt_expr n (X XDictHas [d; k]) TBool
 | WT_DictLen d kt vt :
     wt_expr n d (TDict kt vt) -> wt_expr n (X XDictLen [d]) TInt
+| WT_DictKeys d kt vt :
+    wt_expr n d (TDict kt vt) -> wt_expr n (X XDictKeys [d]) (TList kt)
 | WT_IsKind e t k :
     wt_expr n e t ->
     wt_expr n (X (XIsKind k) [e]) TBool
@@ -434,9 +464,11 @@ Inductive wt_stmt (ret : ty) : loop_ctx -> list fact -> stmt -> list fact -> boo
     wt_stmt ret lp n (Return (Some e)) n' true
 | WT_Raise lp n n' x :
     wt_stmt ret lp n (Raise x) n' true
-| WT_Try lp n body hs orelse fin nb ab nj ah no ao nf af :
+| WT_Try lp n n0 body hs orelse fin nb ab nj ah no ao nf af :
     wt_stmts ret lp n body nb ab ->
-    wt_handlers ret lp hs nj ah ->
+    (** a handler knows of the locals the body does not assign what held before the [try] *)
+    incl n0 n -> Forall (fun f => ~ In (fact_local f) (assigned body)) n0 ->
+    wt_handlers ret lp n0 hs nj ah ->
     wt_stmts ret lp nb orelse no ao ->
     (ao = true \/ incl nj no) ->
     wt_stmts ret lp nj fin nf af ->
@@ -459,16 +491,16 @@ with wt_stmts (ret : ty) : loop_ctx -> list fact -> list stmt -> list fact -> bo
     wt_stmts ret lp n1 ss n2 a2 ->
     wt_stmts ret lp n (s :: ss) n2 (a1 || a2)
 
-(** [wt_handlers ret lp hs nj a]: each handler is well typed, starting with no narrowing, and
+(** [wt_handlers ret lp n0 hs nj a]: each handler is well typed, starting with [n0], and
     leaves at least [nj] if it completes normally; [a]: none completes normally. *)
-with wt_handlers (ret : ty) : loop_ctx -> list (list exc * list stmt) -> list fact -> bool -> Prop :=
-| WTH_Nil lp nj :
-    wt_handlers ret lp [] nj true
-| WTH_Cons lp cs b hs nj nh ah a :
-    wt_stmts ret lp [] b nh ah ->
+with wt_handlers (ret : ty) : loop_ctx -> list fact -> list (list exc * list stmt) -> list fact -> bool -> Prop :=
+| WTH_Nil lp n0 nj :
+    wt_handlers ret lp n0 [] nj true
+| WTH_Cons lp n0 cs b hs nj nh ah a :
+    wt_stmts ret lp n0 b nh ah ->
     (ah = true \/ incl nj nh) ->
-    wt_handlers ret lp hs nj a ->
-    wt_handlers ret lp ((cs, b) :: hs) nj (ah && a)
+    wt_handlers ret lp n0 hs nj a ->
+    wt_handlers ret lp n0 ((cs, b) :: hs) nj (ah && a)
 
 (** [wt_fin ret lp fin]: [fin] is well typed when entered by a [return] or an exception, and
     by a [break] or a [continue], keeping what the loop requires. *)
