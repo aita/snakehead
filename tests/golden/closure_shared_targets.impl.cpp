@@ -342,8 +342,7 @@ snakehead::fn<snakehead::Int()> unpacked()
     SNK_ENTER();
     snakehead::Cell<snakehead::Int>* a = snakehead::make<snakehead::Cell<snakehead::Int>>();
     SNK_ROOTS(depth_.context(), snakehead::Cell<snakehead::Int>*, snakehead::Cell<snakehead::Int>*,
-              snakehead::shadow::ErasedWide, snakehead::fn<snakehead::Int()>, const snakehead::Int,
-              const snakehead::Int);
+              snakehead::shadow::ErasedWide, snakehead::fn<snakehead::Int()>);
     snakehead::shadow::root<0>(snk_roots_, a);
     snakehead::shadow::safe_point();
     snakehead::Cell<snakehead::Int>* b = snakehead::make<snakehead::Cell<snakehead::Int>>();
@@ -361,18 +360,12 @@ snakehead::fn<snakehead::Int()> unpacked()
     snakehead::fn<snakehead::Int()> get = lambda_closure_7{b, a};
     snakehead::shadow::root<3>(snk_roots_, get);
     // L55: a, b = 10, 20
-    const snakehead::Int item_1 = snakehead::Int(10);
-    snakehead::shadow::root<4>(snk_roots_, item_1);
-    snakehead::shadow::safe_point();
-    const snakehead::Int item_2 = snakehead::Int(20);
-    snakehead::shadow::root<5>(snk_roots_, item_2);
-    snakehead::shadow::safe_point();
-    snakehead::replace(a_value, item_1);
-    snakehead::shadow::root<4>(snk_roots_, item_1);
-    snakehead::shadow::safe_point();
-    snakehead::replace(b_value, item_2);
-    snakehead::shadow::root<5>(snk_roots_, item_2);
-    snakehead::shadow::safe_point();
+    std::pair<snakehead::Int, snakehead::Int> values_1 = std::pair<snakehead::Int, snakehead::Int>{10,
+                                                                                                   20};
+    a_value = values_1.first;
+    snakehead::shadow::root<2>(snk_roots_, snk_held_1);
+    b_value = values_1.second;
+    snakehead::shadow::root<2>(snk_roots_, snk_held_1);
     a->value = snakehead::stored<snakehead::Int>(a, a_value);
     snakehead::shadow::root<0>(snk_roots_, a);
     snakehead::shadow::safe_point();
