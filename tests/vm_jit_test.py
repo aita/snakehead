@@ -1,0 +1,257 @@
+# SPDX-License-Identifier: MIT
+"""The register VM's JIT (docs/design/jit.md) at the edges of its stencils: programs written here,
+each operation with its operands in every place a stencil reads them from (a register, the value
+just made, a constant), on values at the limits (small and big integers, the 48 bits of a dynamic
+int, zeros, NaN, infinities, indexes in and out of range), run by a shvm with the JIT, every
+function compiled at its first call, and by CPython, which must print the same.
+
+    python tests/vm_jit_test.py --shvm SHVM [--snakehead EXE]
+
+SHVM: runtime/vm/build.py --jit. (tests/vm_test.py --shvm SHVM runs the VM's whole suite with it.)
+"""
+from __future__ import annotations
+
+import argparse
+import concurrent.futures
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+from oracle import require_oracle
+
+ROOT = Path(__file__).resolve().parent.parent
+
+INTS = [0, 1, -1, 2, 3, -3, 7, 63, 64, -64, 100, 2**31 - 1, 2**31, -(2**31), 2**32, 2**32 + 1, 2**46 + 5, 2**47 - 1, 2**47,
+        -(2**47), -(2**47) - 1, 2**53 + 1, 2**61, 2**62 - 1, 2**62, -(2**62), -(2**62) - 1, 2**63, -(2**63), 3**50, -(3**50)]
+FLOATS = ["0.0", "-0.0", "1.5", "-2.25", "1e300", "-1e300", "1e-320", "float('inf')", "float('-inf')", "float('nan')", "4611686018427387904.0", "3.0"]
+CONSTS = [0, 1, 2, 7, 8, 1024, 2**20, 2**30, 2**30 + 1, 2**31, 2**40, 2**62, 5, -1, -8]
+ARITH = ["+", "-", "*", "//", "%", "&", "|", "^"]
+COMPARE = ["==", "!=", "<", "<=", ">", ">="]
+
+
+def program(dynamic: bool) -> str:
+    """Each operation as functions f(a, b), called on every pair of values; its result or error
+    printed (hashed into one line a function, so that the output stays short)."""
+    out = ["# snakehead: dynamic"] if dynamic else []
+    out += ["import math", "", ""]
+    calls = []
+
+    def ann(t: str) -> str:
+        return "" if dynamic else f": {t}"
+
+    def ret(t: str) -> str:
+        return "" if dynamic else f" -> {t}"
+
+    def function(name: str, params: list[tuple[str, str]], result: str, body: list[str], values: list[str]) -> None:
+        out.append(f"def {name}({', '.join(p + ann(t) for p, t in params)}){ret(result)}:")
+        out.extend("    " + ln for ln in body)
+        out.extend(["", ""])
+        loops = [f"for {p} in {v}:" for (p, _), v in zip(params, values)]
+        run = [f"def run_{name}(){ret('None')}:", "    parts: list[str] = []" if not dynamic else "    parts = []"]
+        depth = 1
+        for ln in loops:
+            run.append("    " * depth + ln)
+            depth += 1
+        pad = "    " * depth
+        run += [pad + "try:", pad + f"    parts.append(str({name}({', '.join(p for p, _ in params)})))",
+                pad + "except (ZeroDivisionError, OverflowError, IndexError, ValueError) as e:",
+                pad + "    parts.append(type(e).__name__)", f"    print('{name}', ' '.join(parts))", "", ""]
+        out.extend(run)
+        calls.append(f"run_{name}()")
+
+    for k, op in enumerate(ARITH):
+        if dynamic and op in "&|^":
+            continue
+        function(f"int{k}_mm", [("a", "int"), ("b", "int")], "int", [f"return a {op} b"], ["INTS", "INTS"])
+        # the left operand just made (in t), then the right, then both
+        function(f"int{k}_tm", [("a", "int"), ("b", "int")], "int", [f"return (a + 0) {op} b"], ["INTS", "INTS"])
+        function(f"int{k}_mt", [("a", "int"), ("b", "int")], "int", [f"return a {op} (b + 0)"], ["INTS", "INTS"])
+        function(f"int{k}_tt", [("a", "int")], "int", ["b = a + 0", f"return b {op} b"], ["INTS"])
+        for j, c in enumerate(CONSTS):
+            if op in "//%" and c == 0:
+                continue
+            function(f"int{k}_k{j}", [("a", "int")], "int", [f"x = a {op} {c}", f"y = (a + 1) {op} {c}", "return x ^ y" if not dynamic else "return x * 3 + y"], ["INTS"])
+    for k, op in enumerate(COMPARE):
+        function(f"cmp{k}", [("a", "int"), ("b", "int")], "int",
+                 [f"r = 0", f"if a {op} b:", "    r += 1", f"if (a + 0) {op} b:", "    r += 2", f"if a {op} (b + 0):", "    r += 4",
+                  f"if a {op} 7:", "    r += 8", f"x = a {op} b", "if x:", "    r += 16", f"while a {op} b:", "    r += 32", "    break",
+                  "return r"], ["INTS", "INTS"])
+        function(f"fcmp{k}", [("a", "float"), ("b", "float")], "int",
+                 [f"r = 0", f"if a {op} b:", "    r += 1", f"if (a * 1.0) {op} b:", "    r += 2", f"if a {op} (b * 1.0):", "    r += 4",
+                  f"x = a {op} b", "if x:", "    r += 8", f"if a {op} 1.5:", "    r += 16", "return r"], ["FLOATS", "FLOATS"])
+    for k, op in enumerate(["+", "-", "*", "/"]):
+        function(f"flt{k}", [("a", "float"), ("b", "float")], "float", [f"x = a {op} b", f"y = (a * 1.0) {op} b", f"z = a {op} (b * 1.0)",
+                                                                        "return x + y * z"], ["FLOATS", "FLOATS"])
+        if op == "/" or dynamic:
+            function(f"mix{k}", [("a", "int"), ("b", "int")], "float", [f"return a {op} b"], ["INTS", "INTS"])
+    if dynamic:
+        # (comparisons with a float: not the negative ints beyond 48 bits, for which the shared
+        # runtime's num_cmp, hence the interpreter too, answers wrongly today: they are not the JIT's)
+        for k, op in enumerate(["+", "-", "*", "/", "<", "=="]):
+            ints = "[i for i in INTS if i >= -(2**47)]" if op in ("<", "==") else "INTS"
+            function(f"both{k}", [("a", "Any"), ("b", "Any")], "Any", [f"x = a {op} b", "return x"], [ints, "FLOATS"])
+            function(f"both{k}r", [("a", "Any"), ("b", "Any")], "Any", [f"x = b {op} a", "return x"], [ints, "FLOATS"])
+            function(f"both{k}k", [("a", "Any")], "Any", [f"x = a {op} 1.5", f"y = a {op} 3", "return (x, y)"], ["FLOATS"])
+            function(f"both{k}i", [("a", "Any")], "Any", [f"x = a {op} 1.5", f"y = a {op} 3", "return (x, y)"], [ints])
+    function("unary", [("a", "int")], "int", ["r = -a", "r = r + abs(a)", "r = r + abs(a + 0) * 3", "r = r - (-(a + 0))",
+                                              "if not a:", "    r += 1", "return r"], ["INTS"])
+    if not dynamic:
+        function("invert", [("a", "int")], "int", ["return ~a ^ ~(a + 1)"], ["INTS"])
+        function("shifts", [("a", "int"), ("n", "int")], "int", ["return (a << n) ^ (a >> n) ^ ((a + 1) << 3) ^ ((a + 1) >> 3)"],
+                 ["INTS", "[0, 1, 5, 40, 61, 62, 63, 64, 100]"])
+        function("shift_error", [("a", "int"), ("n", "int")], "int", ["return a << n"], ["INTS", "[-1]"])
+        function("funary", [("a", "float")], "float", ["return -a + abs(a) * 2.0 - (-(a * 1.0))"], ["FLOATS"])
+        function("root", [("a", "float")], "float", ["return math.sqrt(a) + math.sqrt(a * 1.0)"], ["FLOATS"])
+        function("trunc", [("a", "float")], "int", ["return int(a) + int(a * 1.0)"], ["FLOATS"])
+        function("floats_of", [("a", "int")], "float", ["return float(a) + float(a + 1)"], ["INTS"])
+    for name, elem, items in (("li", "int", "[5, 6, 7]"), ("lf", "float", "[0.5, 1.5, 2.5]"), ("lb", "bool", "[True, False, True]"),
+                              ("ls", "str", "['a', 'b', 'c']")):
+        store = {"int": "9", "float": "9.5", "bool": "False", "str": "'z'"}[elem]
+        function(f"get_{name}", [("i", "int")], "str", [f"xs{ann(f'list[{elem}]')} = {items}", "j = i + 0", "return str(xs[i]) + str(xs[j]) + str(xs[i + 0])"],
+                 ["[0, 1, 2, 3, -1, -3, -4, 2**62, -(2**62)]"])
+        function(f"set_{name}", [("i", "int")], "str", [f"xs{ann(f'list[{elem}]')} = {items}", f"xs[i] = {store}", "xs[i + 0] = xs[0]", "return str(xs)"],
+                 ["[0, 1, 2, 3, -1, -3, -4, 2**62, -(2**62)]"])
+        function(f"app_{name}", [("n", "int")], "int", [f"xs{ann(f'list[{elem}]')} = []", "i = 0", "while i < n:", f"    xs.append({store})", "    i += 1",
+                                                       "return len(xs)"], ["[0, 1, 4, 5, 40]"])
+    if not dynamic:
+        function("steps", [("a", "int"), ("n", "int")], "int", ["t = 0", "for i in range(a, a + n):", "    t += i % 5", "for i in range(a + n, a, -1):",
+                                                                "    t += i % 7", "return t"], ["[0, -3, 2**47 - 2, 2**62 - 3]", "[0, 1, 5]"])
+    out.append(f"INTS{ann('list[int]')} = [{', '.join(map(str, INTS))}]")
+    out.append(f"FLOATS{ann('list[float]')} = [{', '.join(FLOATS)}]")
+    return "\n".join(out + calls) + "\n"
+
+
+CONTROL = '''# exceptions, handlers, generators, recursion, callbacks and the collector around compiled code
+class Node:
+    def __init__(self, v: int, nxt: "Node | None") -> None:
+        self.v = v
+        self.nxt = nxt
+
+    def total(self) -> int:
+        t = 0
+        n: Node | None = self
+        while n is not None:
+            t += n.v
+            n = n.nxt
+        return t
+
+
+class Leaf(Node):
+    def total(self) -> int:
+        return -1
+
+
+def deep(n: int) -> int:
+    if n == 0:
+        raise ValueError("bottom")
+    return deep(n - 1) + 1
+
+
+def endless(n: int) -> int:
+    return endless(n + 1) + 1
+
+
+def caught(xs: list[int], i: int) -> int:
+    r = 0
+    try:
+        r += xs[i]
+        r += 100 // xs[i]
+    except IndexError:
+        r = -1
+    except ZeroDivisionError as e:
+        print(e)
+        r = -2
+    finally:
+        r *= 2
+    return r
+
+
+def squares(n: int):
+    for i in range(n):
+        yield i * i
+
+
+def build(n: int) -> int:
+    t = 0
+    for i in range(n):
+        head: Node | None = None
+        for j in range(20):
+            head = Node(j * i, head)
+        assert head is not None
+        t += head.total()
+    return t
+
+
+def main() -> None:
+    for d in (0, 1, 5, 200):
+        try:
+            print(deep(d))
+        except ValueError as e:
+            print("caught", e, d)
+    try:
+        print(endless(0))
+    except RecursionError:
+        print("too deep")
+    print([caught([1, 0, 7], i) for i in range(-4, 5)])
+    print(sum(squares(50)), max(squares(9)))
+    print(build(300))
+    nodes: list[Node] = [Node(1, None), Leaf(2, None), Node(3, Node(4, None))]
+    print([n.total() for n in nodes])
+    names = ["pear", "fig", "banana"]
+    print(sorted(names, key=lambda s: len(s) * 10 - ord(s[0])))
+    big = 1
+    for i in range(1, 60):
+        big = big * i
+        if i % 7 == 0:
+            big -= 1
+    print(big)
+
+
+main()
+'''
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "bin" / "main.exe")
+    ap.add_argument("--shvm", type=Path, required=True)
+    a = ap.parse_args()
+    require_oracle("tests/vm_jit_test.py")
+    out = ROOT / "build" / "vm_jit_tests"
+    out.mkdir(parents=True, exist_ok=True)
+    failures = 0
+    for name, text in (("typed_edges", program(False)), ("dynamic_edges", program(True)), ("control", CONTROL),
+                       ("dynamic_control", "# snakehead: dynamic\n" + CONTROL)):
+        src, image = out / f"{name}.py", out / f"{name}.shbc"
+        src.write_text(text)
+        c = subprocess.run([str(a.snakehead), "vm", str(src), "-o", str(image)], capture_output=True, text=True)
+        if c.returncode != 0:
+            print(f"FAIL {name}: does not compile\n{c.stderr[-3000:]}")
+            failures += 1
+            continue
+        py = subprocess.run([sys.executable, str(src)], capture_output=True, text=True)
+        # compiled at once, compiled after a while (code entered in the middle), and with a
+        # collection before every allocation, the objects moved
+        ways = {"at once": {"SNAKEHEAD_VM_JIT": "1"}, "after 20": {"SNAKEHEAD_VM_JIT": "20"}, "interpreted": {"SNAKEHEAD_VM_JIT": "off"},
+                "collecting": {"SNAKEHEAD_VM_JIT": "3", "SNAKEHEAD_GC_MINI_STRESS": "7" if "control" in name else "211", "SNAKEHEAD_GC_MINI_MOVE": "1"}}
+        with concurrent.futures.ThreadPoolExecutor(os.cpu_count()) as ex:
+            runs = list(ex.map(lambda env: subprocess.run([str(a.shvm), str(image)], capture_output=True, text=True,
+                                                          env={**os.environ, **env}, timeout=300), ways.values()))
+        for how, vm in zip(ways, runs):
+            if vm.stdout != py.stdout or vm.returncode != py.returncode:
+                failures += 1
+                print(f"FAIL {name}, {how}: exit {vm.returncode}, CPython {py.returncode} {py.stderr[-300:]}{vm.stderr[-300:]}")
+                for x, y in zip(py.stdout.splitlines(), vm.stdout.splitlines()):
+                    if x != y:
+                        k = next((i for i, (p, q) in enumerate(zip(x.split(), y.split())) if p != q), -1)
+                        print(f"  {x.split()[0]}, item {k}: CPython {x.split()[k]}, the VM {y.split()[k]}")
+                        break
+            else:
+                print(f"ok   {name}, {how} ({len(py.stdout)} bytes)")
+    print("ALL OK" if failures == 0 else f"{failures} FAILED")
+    return 0 if failures == 0 else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
