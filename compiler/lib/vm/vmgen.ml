@@ -1971,7 +1971,7 @@ and box_reg fc loc ty r d =
   let member = if Hashtbl.mem Semantic.Types.dynamic_mods !cur_mod then 0 else 1 in
   match base_ty ty with
   | _ when enum_of ty <> None -> abc fc "BOX" d r member; word fc (type_index loc ty)   (* (an object of its type and position) *)
-  | TInt | TFloat | TBool | TTuple _ | TTupleOf _ | TType _ | TExcType | TOptional (TType _ | TExcType) -> abc fc "BOX" d r member; word fc (type_index loc ty)
+  | TInt | TFloat | TBool | TTuple _ | TTupleOf _ | TList (TTuple _) | TType _ | TExcType | TOptional (TType _ | TExcType) -> abc fc "BOX" d r member; word fc (type_index loc ty)
   | TNone -> abc fc "LOADNIL" d 0 0
   | TUnion _ when union_ok ty -> abc fc "MOV" d r 0
   | TUnion _ | TVar _ -> unsupported loc "a %s boxed as an Any in the VM" (ty_name ty)
@@ -2254,7 +2254,7 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
     | _ ->
     match base_ty x.ty with
     | _ when enum_of x.ty <> None -> let r = expr fc x in abc fc "BOX" d r 0; word fc (type_index loc x.ty)
-    | TInt | TFloat | TBool | TTuple _ | TTupleOf _ | TType _ | TExcType | TOptional (TType _ | TExcType) -> let r = expr fc x in abc fc "BOX" d r 0; word fc (type_index loc x.ty)
+    | TInt | TFloat | TBool | TTuple _ | TTupleOf _ | TList (TTuple _) | TType _ | TExcType | TOptional (TType _ | TExcType) -> let r = expr fc x in abc fc "BOX" d r 0; word fc (type_index loc x.ty)
     | TNone -> abc fc "LOADNIL" d 0 0
     | TUnion _ when union_ok x.ty -> into fc x d
     | TUnion _ | TVar _ -> unsupported loc "a %s boxed as an Any in the VM" (ty_name x.ty)
