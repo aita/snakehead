@@ -869,10 +869,8 @@ and check_cond fs (e : A.expr) : expr =
     let x = as_bound (check_expr fs e) in
     (* the test's code runs before what it guards (Narrow.code_ran) *)
     count_expr x;
+    Dunders.check_truth e.loc x.ty;
     match x.ty with
-    | TClass c | TOptional (TClass c) when Dunders.truth_below c <> None ->
-      let k, m = Option.get (Dunders.truth_below c) in
-      error e.loc "a %s as a condition is not supported yet: %s, a class below %s, defines %s, which would decide: define it in %s too" (ty_name x.ty) k.cname c.cname m c.cname
     | TClass c when Dunders.truth x.ty <> None -> dunder_truth fs e.loc x c
     | TOptional (TClass _ as t) when Dunders.truth t <> None ->
       (* `if d:` of a T | None: not None, and then the object's own truth *)
@@ -1729,13 +1727,14 @@ and check_in fs loc op (a : A.expr) (c : A.expr) =
     (match c'.ty with
      | TList _ | TTuple _ -> ()
      | t -> error c.loc "`in` on a %s of objects compared by __eq__ is not supported yet (on a list it is)" (ty_name t));
-    if not (eq_comparable elt) then error c.loc "`in` on a %s is not supported yet: an element's field cannot be compared as CPython does" (ty_name c'.ty);
-    mark_compared elt;
+    comparing elt (fun () -> error c.loc "`in` on a %s is not supported yet: an element's field cannot be compared as CPython does" (ty_name c'.ty));
     let has =
       if own_eq elt then call_rt_ (runtime ~fails:true ~level:Heap (CFunc "snakehead::py_contains")) TBool loc [ c'; x ] [ 1; 0 ]
       else call_rt_ (runtime (CFunc "snakehead::py_contains")) TBool loc [ c'; x ] [ 1; 0 ] in
     raise (Flag_in (if op = A.NotIn then mk (Not has) TBool loc else has))
   end;
+  compared_by_identity elt (fun () ->
+      error c.loc "`in` on a %s is not supported yet: a class below the elements' defines __eq__, which would compare them" (ty_name c'.ty));
   if in_fixed_tuple then begin
     (* x in (a, b): compared with each item by ==, as CPython's tuple containment does *)
     let has = call_rt_ (runtime (CFunc "snakehead::py_contains")) TBool loc [ c'; x ] [ 1; 0 ] in
@@ -1848,10 +1847,10 @@ and check_chain fs loc (a : A.expr) ops (cs : A.expr list) =
     let c = match x.ty with TClass c -> c | _ -> c0 in
     frame_summary_tuple loc x y;
     if not (equal_ty x.ty y.ty) then error loc "comparing %s and %s is not supported" (ty_name x.ty) (ty_name y.ty);
-    if find_method c "__eq__" = None && not (dc_eq_dispatches c) then
-      error loc "== on %s, a dataclass with a subclass that has an __eq__ written there, is not supported yet" c.cname;
-    if not (eq_comparable x.ty) then error loc "== on %s is not supported yet: a field's type cannot be compared as CPython does" c.cname;
-    mark_compared x.ty;
+    comparing x.ty (fun () ->
+        if find_method c "__eq__" = None && not (dc_eq_dispatches c) then
+          error loc "== on %s, a dataclass with a subclass that has an __eq__ written there, is not supported yet" c.cname;
+        error loc "== on %s is not supported yet: a field's type cannot be compared as CPython does" c.cname);
     mk (Compare (op, x, y)) TBool loc
   | [ (A.Lt | A.LtE | A.Gt | A.GtE) as op ], [ ({ ty = TTuple ts; _ } as x); y ] ->
     (* a tuple's order: item by item, as CPython compares them (a tuple of another length is
@@ -1888,8 +1887,7 @@ and check_chain fs loc (a : A.expr) ops (cs : A.expr list) =
     if not ok then error loc "comparing %s and %s is not supported" (ty_name x.ty) (ty_name y.ty);
     (match x.ty, y.ty with
      | TDictView (VItems, _, v), _ | _, TDictView (VItems, _, v) ->
-       if not (eq_comparable v) then error loc "== on %s is not supported yet: a value's type cannot be compared as CPython does" (ty_name x.ty);
-       mark_compared v
+       comparing v (fun () -> error loc "== on %s is not supported yet: a value's type cannot be compared as CPython does" (ty_name x.ty))
      | _ -> ());
     let same = call_rt (runtime ~fails:true (CFunc "snakehead::view_eq")) TBool loc [ x; y ] in
     if op = A.NotEq then mk (Not same) TBool loc else same
@@ -1897,8 +1895,7 @@ and check_chain fs loc (a : A.expr) ops (cs : A.expr list) =
     (* lists, dicts and tuples item by item, sets by their elements, as CPython compares them *)
     frame_summary_tuple loc x y;
     if not (equal_ty x.ty y.ty) then error loc "comparing %s and %s is not supported" (ty_name x.ty) (ty_name y.ty);
-    if not (eq_comparable x.ty) then error loc "== on %s is not supported yet: an item's type cannot be compared as CPython does" (ty_name x.ty);
-    mark_compared x.ty;
+    comparing x.ty (fun () -> error loc "== on %s is not supported yet: an item's type cannot be compared as CPython does" (ty_name x.ty));
     mk (Compare (op, x, y)) TBool loc
   | [ (A.Eq | A.NotEq) as op ], [ x; y ] when (match (x.ty, y.ty) with TUnion _, _ | _, TUnion _ -> true | _ -> false) ->
     (* a union of members no value of one equals a value of another (those of a dict key): the
@@ -1987,8 +1984,7 @@ and check_chain fs loc (a : A.expr) ops (cs : A.expr list) =
 (* x == y of two dicts of one type *)
 and check_dicts loc op (x : expr) (y : expr) =
   if not (equal_ty x.ty y.ty) then error loc "comparing %s and %s is not supported" (ty_name x.ty) (ty_name y.ty);
-  if not (eq_comparable x.ty) then error loc "== on %s is not supported yet: a value's type cannot be compared as CPython does" (ty_name x.ty);
-  mark_compared x.ty;
+  comparing x.ty (fun () -> error loc "== on %s is not supported yet: a value's type cannot be compared as CPython does" (ty_name x.ty));
   mk (Compare (op, x, y)) TBool loc
 
 (* < <= > >= of @dataclass(order=True): the fields compared as a tuple, of types C++ orders as
@@ -1997,8 +1993,8 @@ and order_check loc (c : cls) =
   let rec ok (k : cls) =
     let g = generic_of k in
     if g.tparams <> [] then error loc "order comparison of a generic dataclass is not supported yet";
-    if g.subclasses <> [] then
-      error loc "order comparison of %s, a class with subclasses, is not supported yet (CPython compares only objects of one class)" k.cname;
+    Closed_world.check ("order:" ^ g.cmod ^ "." ^ g.cname) (fun () -> if g.subclasses <> [] then
+      error loc "order comparison of %s, a class with subclasses, is not supported yet (CPython compares only objects of one class)" k.cname);
     List.iter (fun f ->
         match f.fty with
         | TInt | TFloat | TBool | TStr | TFixed _ | TEnum { ekind = EIntEnum | EIntFlag; _ } -> ()
@@ -2478,8 +2474,9 @@ and dataclass_fn fs loc n (args : A.expr list) (kws : A.keyword list) =
         (match x.e with
          | Local _ | Self -> ()
          | _ -> error a.loc "%s() of an expression other than a variable is not supported yet: assign it to a variable first" n);
-        if (generic_of c).subclasses <> [] then
-          error a.loc "%s() of a %s, a class with subclasses, is not supported yet (CPython takes the fields of the object's own class)" n c.cname;
+        Closed_world.check (n ^ ":" ^ c.cmod ^ "." ^ c.cname) (fun () ->
+            if (generic_of c).subclasses <> [] then
+              error a.loc "%s() of a %s, a class with subclasses, is not supported yet (CPython takes the fields of the object's own class)" n c.cname);
         (x, c)
       | t -> error a.loc "%s() takes a dataclass instance, not a %s" n (ty_name t))
     | [] -> error loc "%s() takes a dataclass instance" n in
@@ -2534,7 +2531,12 @@ and dataclass_fn fs loc n (args : A.expr list) (kws : A.keyword list) =
           match v.ty with
           | TInt | TFloat | TBool | TStr | TEnum _ -> v
           | TFixed _ -> widen v
-          | TClass k when k.dataclass && (generic_of k).subclasses = [] -> tuple_of v k
+          | TClass k when k.dataclass && (generic_of k).subclasses = [] ->
+            Closed_world.check ("astuple_in:" ^ k.cmod ^ "." ^ k.cname) (fun () ->
+                if (generic_of k).subclasses <> [] then
+                  error loc "astuple() of %s: its field %s is a %s, a class with subclasses: not supported yet (CPython takes the fields of the object's own class)"
+                    c.cname f.fname k.cname);
+            tuple_of v k
           | t ->
             error loc "astuple() of %s: its field %s is a %s, which astuple() would copy deeply: not supported yet" c.cname f.fname (ty_name t)) fields in
       mk (TupleLit es) (TTuple (List.map (fun (e : expr) -> e.ty) es)) loc in
@@ -2650,6 +2652,7 @@ and call_builtin_fn fs loc n args kws =
     | { ty = TTuple _; _ } -> error loc "bool() of a tuple is supported on a name, a field or a literal yet"
     | { ty = TClass _ | TOptional (TClass _) as t; _ }
       when Dunders.truth (match t with TOptional t -> t | t -> t) <> None -> check_cond fs (List.hd args)
+    | { ty = TOptional (TClass _); _ } as x -> Dunders.check_truth loc x.ty; bool_of loc x
     | x -> bool_of loc x)
   | "ord" -> ord_of loc (one ())
   | "chr" -> chr_of loc (one ())
@@ -3264,7 +3267,11 @@ and builtin_filter fs loc args kws =
   | _ -> error loc "filter() takes a function (or None) and an iterable"
 
 (* what filter() can take as true or false *)
-and truth_testable loc = function
+and truth_testable loc t =
+  Dunders.check_truth loc t;
+  match t with
+  | TClass _ | TOptional (TClass _) when Dunders.truth (match t with TOptional t -> t | t -> t) <> None ->
+    error loc "filter() testing a %s by its __bool__ or __len__ is not supported yet: write a comprehension with an if" (ty_name t)
   | TBool | TInt | TFloat | TStr | TBytes | TByteArray | TList _ | TDict _ | TSet _ | TOptional _ | TClass _ -> ()
   | t -> error loc "filter() testing a %s as true or false is not supported yet" (ty_name t)
 
@@ -4617,14 +4624,18 @@ and container_method_call fs loc (b : expr) (t : ty) attr args (kws : A.keyword 
   | Some (ptys, ret, writes, fails) when (match t with TList e -> compared_by_eq e | _ -> false) && List.mem attr [ "remove"; "index"; "count" ] ->
     (* elements compared by __eq__, as CPython does *)
     let e = match t with TList e -> e | _ -> assert false in
-    if not (eq_comparable e) then error loc "%s.%s() is not supported yet: an element's field cannot be compared as CPython does" (ty_name t) attr;
-    mark_compared e;
+    comparing e (fun () -> error loc "%s.%s() is not supported yet: an element's field cannot be compared as CPython does" (ty_name t) attr);
     let xs' = List.map2 (fun (a : A.expr) pt -> let x = check_expr fs ~expected:pt a in expect_ty a.loc ~target:pt x) xs ptys in
     (* remove() writes the list: Heap, so that the evaluation order keeps reads of it around it *)
     (* a class's own __eq__ may have effects and error: ordered as a call *)
     let own = own_eq e in
     call_rt (runtime ~fails:(fails || own) ~writes ~level:(if writes || own then Heap else Pure) (CFunc ("snakehead::py_" ^ attr))) ret loc (b :: xs')
   | Some (ptys, ret, writes, fails) ->
+    (match t with
+     | TList e when List.mem attr [ "remove"; "index"; "count" ] ->
+       compared_by_identity e (fun () ->
+           error loc "%s.%s() is not supported yet: a class below the elements' defines __eq__, which would compare them" (ty_name t) attr)
+     | _ -> ());
     let xs' = List.mapi (fun i ((a : A.expr), pt) ->
         let x = check_expr fs ~expected:pt a in
         (* str.join takes any iterable of str: a str, its characters (" ".join("abc")) *)
@@ -5825,6 +5836,13 @@ and reflect_method ?(as_method = false) fs loc (o : A.expr) (n : A.expr) (r : A.
   (* a subclass's own name (not c's): by isinstance(o, D), the subclass that declares it first *)
   let subs = List.filter (fun k -> k != generic_of c) (below (generic_of c)) in
   let sub_names = List.sort_uniq compare (List.filter (fun m -> not (List.mem m names_up)) (List.concat_map own subs)) in
+  Closed_world.check (Printf.sprintf "method:%s.%s:%d:%d" c.cmod c.cname loc.line loc.col) (fun () ->
+      let rec down (k : cls) = List.concat_map (fun (d : cls) -> d :: down d) k.subclasses in
+      match List.find_opt (fun (k : cls) -> not (List.memq k subs) && List.exists (fun m -> not (List.mem m names_up)) (own k)) (down (generic_of c)) with
+      | Some k ->
+        error loc "reflect.method() on a %s is not supported yet here: %s, a class below it declared in a module checked later, has members of its own"
+          c.cname (Dunders.below_name k c)
+      | None -> ());
   (* a subclass's method, on o narrowed to it (the subclass need not be a name here) *)
   let answer_sub (k : cls) (mname : string) =
     match find_field k mname, find_method k mname with
@@ -6318,7 +6336,8 @@ and set_counters (a : int array) =
 (* What an instance must leave as it found it to be recorded: the state an entry does not replay. *)
 and reuse_mark () =
   ( (pctx.instances, mctx.closures, mctx.method_closures, mctx.lifted, !attr_checks, !match_narrowing, !Implicit.swallowed),
-    [| !Implicit.impure; !Implicit.unresolved; Hashtbl.length Implicit.fvalues; Hashtbl.length Implicit.wanted;
+    [| List.length !Closed_world.checks; List.length !Type_args.classes; List.length !Type_args.showing; List.length !Type_args.printed;
+       Bool.to_int !Type_args.compared; !Implicit.impure; !Implicit.unresolved; Hashtbl.length Implicit.fvalues; Hashtbl.length Implicit.wanted;
        Hashtbl.length nt_order_used; Hashtbl.length erased; Hashtbl.length overloads; Hashtbl.length protocol_tvars;
        Bool.to_int !program_reflects |] )
 
@@ -9425,6 +9444,9 @@ let recheck_attributes () =
         Syntax.Diag.file := file;
         error loc "%s of module %s also has %s, but this module is checked before it: test isinstance() with the classes instead"
           k.cname (py_module_of k) a) (List.rev !attr_checks)
+
+(* The checks that depend on the classes below one, again over the whole program *)
+let recheck_closed_world () = Closed_world.run ~enter_mod
 
 (* The type ids of the whole program's types (its classes, its host classes, the runtime's
    types) are distinct: a collision of two fully qualified names under FNV-1a would make two

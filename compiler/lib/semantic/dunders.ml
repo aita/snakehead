@@ -29,12 +29,29 @@ let rec below (c : cls) name =
       if List.exists (fun (m : meth) -> m.mname = name) k.methods then Some k else below k name) (generic_of c).subclasses
 
 (* The class below [c] whose method decides the truth of its objects where [c] says otherwise. *)
+(* Class [k], with its module where it is not [c]'s. *)
+let below_name (k : cls) (c : cls) =
+  if k.cmod = (generic_of c).cmod then k.cname else Printf.sprintf "%s of module %s" k.cname (py_module_of k)
+
 let truth_below (c : cls) =
   let of_ n = Option.map (fun k -> (k, n)) (below c n) in
   match truth (TClass c) with
   | Some "__bool__" -> None   (* a virtual call *)
   | Some _ -> of_ "__bool__"   (* a class below decides by its __bool__, not the __len__ here *)
   | None -> (match of_ "__bool__" with Some r -> Some r | None -> of_ "__len__")
+
+(* An object of a [t] (or None) tested by its truth, where a class below [t]'s would decide: an
+   error, now or once every module is checked (Closed_world). *)
+let check_truth loc (t : ty) =
+  match t with
+  | TClass c | TOptional (TClass c) when not c.cbuiltin ->
+    Closed_world.check ("truth:" ^ c.cmod ^ "." ^ ty_name t) (fun () ->
+        match truth_below c with
+        | Some (k, m) ->
+          error loc "a %s as a condition is not supported yet: %s, a class below %s, defines %s, which would decide: define it in %s too"
+            (ty_name t) (below_name k c) c.cname m c.cname
+        | None -> ())
+  | _ -> ()
 
 (* The method must take the [n] arguments the operation gives it. *)
 let check_shape loc (c : cls) (m : meth) n =
@@ -68,12 +85,12 @@ let iop (t : ty) (op : A.binop) =
    of that class, where the static class says x = x op v. *)
 let check_iop_below loc (t : ty) (op : A.binop) =
   match (t, binop op) with
-  | TClass c, Some n when iop t op = None -> (
+  | TClass c, Some n when iop t op = None && not c.cbuiltin ->
     let n = "__i" ^ String.sub n 2 (String.length n - 2) in
-    match below c n with
+    Closed_world.check ("iop:" ^ n ^ c.cmod ^ "." ^ ty_name t) (fun () -> match below c n with
     | Some k ->
       error loc "an augmented assignment to a %s is not supported yet: %s, a class below it, defines %s, which would be called on an object of it (define %s in %s, or write x = x op v)"
-        c.cname k.cname n n c.cname
+        c.cname (below_name k c) n n c.cname
     | None -> ())
   | _ -> ()
 

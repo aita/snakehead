@@ -274,7 +274,16 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
     `__mod__`, `__pow__`, `__matmul__`, `__and__`, `__or__`, `__xor__`, `__lshift__`,
     `__rshift__`, the left operand's; `x op= v` calls the in-place form (`__iadd__`...) where the
     class has it and is `x = x op v` otherwise; where only a class below has it, a compile-time error, as is the
-    truth of an object that only a class below decides (its `__bool__`). `-o`, `+o`, `~o`: `__neg__`, `__pos__`, `__invert__`.
+    truth of an object that only a class below decides (its `__bool__`), in whichever module that
+    class is (below). `-o`, `+o`, `~o`: `__neg__`, `__pos__`, `__invert__`.
+  - What an operation does with an object may depend on the classes below its static class, some
+    declared in modules checked later (those that import this one). Every such check, of these
+    methods and of what `@dataclass` generates (printing, `==`, order, `astuple()`), runs where
+    the use is and again once every module is checked (`semantic/closed_world.ml`), with the
+    error at the use, naming the class below (`tests/modules/subclassed`,
+    `tests/rejects/modules/below_*.py`). Not yet: `str(e)` and `repr(e)` of an exception whose
+    class, with a `__str__` or `__repr__` of its own, is declared in a module checked later give
+    the text of its args.
   - Not yet: iterator classes (`__next__`), `in` through `__iter__` or `__getitem__`, slices, the
     reflected operators (`__radd__`), a comparison or an operator returning NotImplemented,
     `__call__`, `__missing__`, and calling one by name (`o.__len__()`).
