@@ -990,15 +990,15 @@ module Pos =
 
   (** val iter_op : ('a1 -> 'a1 -> 'a1) -> Big_int_Z.big_int -> 'a1 -> 'a1 **)
 
-  let rec iter_op op p a =
+  let rec iter_op op0 p a =
     (fun f2p1 f2p f1 p ->
   if Big_int_Z.le_big_int p Big_int_Z.unit_big_int then f1 () else
   let q = Big_int_Z.shift_right_big_int p 1 in
   if Big_int_Z.eq_big_int (Big_int_Z.and_big_int p Big_int_Z.unit_big_int)
        Big_int_Z.unit_big_int
   then f2p1 q else f2p q)
-      (fun p0 -> op a (iter_op op p0 (op a a)))
-      (fun p0 -> iter_op op p0 (op a a))
+      (fun p0 -> op0 a (iter_op op0 p0 (op0 a a)))
+      (fun p0 -> iter_op op0 p0 (op0 a a))
       (fun _ -> a)
       p
 
@@ -3044,8 +3044,8 @@ let bind_s st o k =
 (** val eval_arith :
     heap -> binop -> Big_int_Z.big_int -> Big_int_Z.big_int -> value outcome **)
 
-let eval_arith h op a b =
-  match op with
+let eval_arith h op0 a b =
+  match op0 with
   | Add -> Ok (VInt (Z.add a b))
   | Sub -> Ok (VInt (Z.sub a b))
   | Mult -> Ok (VInt (Z.mul a b))
@@ -3136,8 +3136,8 @@ let eval_arith h op a b =
 (** val eval_compare :
     cmpop -> Big_int_Z.big_int -> Big_int_Z.big_int -> bool **)
 
-let eval_compare op a b =
-  match op with
+let eval_compare op0 a b =
+  match op0 with
   | Eq0 -> Z.eqb a b
   | NotEq -> negb (Z.eqb a b)
   | Lt0 -> Z.ltb a b
@@ -3597,8 +3597,8 @@ let rec str_ltb a b =
 
 (** val eval_str_compare : cmpop -> int list -> int list -> bool **)
 
-let eval_str_compare op a b =
-  match op with
+let eval_str_compare op0 a b =
+  match op0 with
   | Eq0 -> str_eqb a b
   | NotEq -> negb (str_eqb a b)
   | Lt0 -> str_ltb a b
@@ -6442,8 +6442,8 @@ let rec vcmp p d h a b =
 
 (** val cmp_holds : cmpop -> comparison -> bool **)
 
-let cmp_holds op c =
-  match op with
+let cmp_holds op0 c =
+  match op0 with
   | Eq0 -> (match c with
             | Eq -> true
             | _ -> false)
@@ -6659,26 +6659,26 @@ let rec too_deep p d h v =
 (** val vord :
     program -> int -> heap -> cmpop -> value -> value -> bool option **)
 
-let rec vord p d h op a b =
+let rec vord p d h op0 a b =
   (fun fO fS n -> if n=0 then fO () else fS (n-1))
     (fun _ -> None)
     (fun d' ->
     let seq0 =
       let rec seq0 xs ys =
         match xs with
-        | [] -> Some (cmp_holds op (Nat.compare (length xs) (length ys)))
+        | [] -> Some (cmp_holds op0 (Nat.compare (length xs) (length ys)))
         | x :: xs' ->
           (match ys with
-           | [] -> Some (cmp_holds op (Nat.compare (length xs) (length ys)))
+           | [] -> Some (cmp_holds op0 (Nat.compare (length xs) (length ys)))
            | y :: ys' ->
-             if veq p d' h x y then seq0 xs' ys' else vord p d' h op x y)
+             if veq p d' h x y then seq0 xs' ys' else vord p d' h op0 x y)
       in seq0
     in
     let scalar =
       match cmp_mixed p a b with
       | Some c ->
         Some (match c with
-              | Some c0 -> cmp_holds op c0
+              | Some c0 -> cmp_holds op0 c0
               | None -> false)
       | None ->
         if (||) (is_float a) (is_float b)
@@ -6687,7 +6687,7 @@ let rec vord p d h op a b =
                 (match tofl p b with
                  | Some y ->
                    Some
-                     (match op with
+                     (match op0 with
                       | Lt0 -> ltb0 x y
                       | LtE -> leb0 x y
                       | Gt0 -> ltb0 y x
@@ -6695,14 +6695,14 @@ let rec vord p d h op a b =
                       | _ -> false)
                  | None ->
                    (match vcmp p d h a b with
-                    | Some c -> Some (cmp_holds op c)
+                    | Some c -> Some (cmp_holds op0 c)
                     | None -> None))
               | None ->
                 (match vcmp p d h a b with
-                 | Some c -> Some (cmp_holds op c)
+                 | Some c -> Some (cmp_holds op0 c)
                  | None -> None))
         else (match vcmp p d h a b with
-              | Some c -> Some (cmp_holds op c)
+              | Some c -> Some (cmp_holds op0 c)
               | None -> None)
     in
     (match a with
@@ -6738,14 +6738,14 @@ let vlt p d h a b =
 (** val cmp_vals :
     program -> heap -> cmpop -> value -> value -> bool outcome **)
 
-let cmp_vals p h op a b =
+let cmp_vals p h op0 a b =
   if (||) (too_deep p depth h a) (too_deep p depth h b)
   then Stuck
-  else (match op with
+  else (match op0 with
         | Eq0 -> Ok (veqd p h a b)
         | NotEq -> Ok (negb (veqd p h a b))
         | _ ->
-          (match vord p depth h op a b with
+          (match vord p depth h op0 a b with
            | Some r -> Ok r
            | None ->
              errm (XB (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
@@ -6769,7 +6769,7 @@ let cmp_vals p h op a b =
                  (msg
                    (append (String ((Ascii (true, true, true, false, false,
                      true, false, false)), EmptyString))
-                     (append (cmpop_text op) (String ((Ascii (true, true,
+                     (append (cmpop_text op0) (String ((Ascii (true, true,
                        true, false, false, true, false, false)), (String
                        ((Ascii (false, false, false, false, false, true,
                        false, false)), (String ((Ascii (false, true, true,
@@ -15969,8 +15969,8 @@ let seqop_name h = function
 (** val unsupported :
     program -> heap -> binop -> value -> value -> 'a1 outcome **)
 
-let unsupported p h op a b =
-  match op with
+let unsupported p h op0 a b =
+  match op0 with
   | Add ->
     (match seqop_name h a with
      | Some k ->
@@ -16107,7 +16107,7 @@ let unsupported p h op a b =
                       (String ((Ascii (false, false, false, false, false,
                       true, false, false)), EmptyString)))))))))))) k))))
               h
-     | None -> unsupported_sym p h (binop_sym op) a b)
+     | None -> unsupported_sym p h (binop_sym op0) a b)
   | Mult ->
     (match seqop_name h a with
      | Some _ ->
@@ -16261,8 +16261,8 @@ let unsupported p h op a b =
                 (msg (String ((Ascii (true, true, true, false, false, true,
                   false, false)), EmptyString)))))
             h
-        | None -> unsupported_sym p h (binop_sym op) a b))
-  | _ -> unsupported_sym p h (binop_sym op) a b
+        | None -> unsupported_sym p h (binop_sym op0) a b))
+  | _ -> unsupported_sym p h (binop_sym op0) a b
 
 (** val float_error : program -> int -> float list -> heap -> 'a1 outcome **)
 
@@ -16313,7 +16313,7 @@ let float_error p n0 xs h =
 (** val num_arith :
     program -> heap -> binop -> value -> value -> (value * heap) outcome **)
 
-let num_arith p h op a b =
+let num_arith p h op0 a b =
   match as_int a with
   | Some x ->
     (match as_int b with
@@ -16328,7 +16328,7 @@ let num_arith p h op a b =
                     | Some r -> Ok ((VFloat r), h)
                     | None -> float_error p n0 (x0 :: (y0 :: [])) h
                   in
-                  (match op with
+                  (match op0 with
                    | Add -> Ok ((VFloat (add0 x0 y0)), h)
                    | Sub -> Ok ((VFloat (sub0 x0 y0)), h)
                    | Mult -> Ok ((VFloat (mul0 x0 y0)), h)
@@ -16447,13 +16447,13 @@ let num_arith p h op a b =
                             EmptyString))))))))))))))))))))))))))))))))))))))))))))))))
                             h
                      else f (Stdlib.Int.succ (Stdlib.Int.succ 0))
-                   | _ -> unsupported p h op a b)
-                | None -> unsupported p h op a b)
-             | None -> unsupported p h op a b)
-       else (match eval_arith h op x y with
+                   | _ -> unsupported p h op0 a b)
+                | None -> unsupported p h op0 a b)
+             | None -> unsupported p h op0 a b)
+       else (match eval_arith h op0 x y with
              | Ok v -> Ok (v, h)
              | Exn (_, h') ->
-               (match op with
+               (match op0 with
                 | Pow ->
                   if Z.eqb x Big_int_Z.zero_big_int
                   then err (XB (Stdlib.Int.succ (Stdlib.Int.succ
@@ -16688,7 +16688,7 @@ let num_arith p h op a b =
                | Some r -> Ok ((VFloat r), h)
                | None -> float_error p n0 (x0 :: (y :: [])) h
              in
-             (match op with
+             (match op0 with
               | Add -> Ok ((VFloat (add0 x0 y)), h)
               | Sub -> Ok ((VFloat (sub0 x0 y)), h)
               | Mult -> Ok ((VFloat (mul0 x0 y)), h)
@@ -16795,9 +16795,9 @@ let num_arith p h op a b =
                        EmptyString))))))))))))))))))))))))))))))))))))))))))))))))
                        h
                 else f (Stdlib.Int.succ (Stdlib.Int.succ 0))
-              | _ -> unsupported p h op a b)
-           | None -> unsupported p h op a b)
-        | None -> unsupported p h op a b))
+              | _ -> unsupported p h op0 a b)
+           | None -> unsupported p h op0 a b)
+        | None -> unsupported p h op0 a b))
   | None ->
     (match tofl p a with
      | Some x ->
@@ -16808,7 +16808,7 @@ let num_arith p h op a b =
             | Some r -> Ok ((VFloat r), h)
             | None -> float_error p n0 (x :: (y :: [])) h
           in
-          (match op with
+          (match op0 with
            | Add -> Ok ((VFloat (add0 x y)), h)
            | Sub -> Ok ((VFloat (sub0 x y)), h)
            | Mult -> Ok ((VFloat (mul0 x y)), h)
@@ -16909,9 +16909,9 @@ let num_arith p h op a b =
                     EmptyString))))))))))))))))))))))))))))))))))))))))))))))))
                     h
              else f (Stdlib.Int.succ (Stdlib.Int.succ 0))
-           | _ -> unsupported p h op a b)
-        | None -> unsupported p h op a b)
-     | None -> unsupported p h op a b)
+           | _ -> unsupported p h op0 a b)
+        | None -> unsupported p h op0 a b)
+     | None -> unsupported p h op0 a b)
 
 (** val repeat_list : 'a1 list -> int -> 'a1 list **)
 
@@ -18253,8 +18253,8 @@ let str_width s =
 (** val bin_op :
     program -> heap -> binop -> value -> value -> (value * heap) outcome **)
 
-let bin_op p h op a b =
-  match op with
+let bin_op p h op0 a b =
+  match op0 with
   | Add ->
     (match bytes_of h a with
      | Some x ->
@@ -18264,13 +18264,13 @@ let bin_op p h op a b =
            | VBytes _ -> Ok ((VBytes (app x y)), h)
            | _ -> newv h (OBytes, (byte_ints (app x y))))
         | None ->
-          (match op with
+          (match op0 with
            | Add ->
              (match a with
               | VStr x0 ->
                 (match b with
                  | VStr y -> Ok ((VStr (app x0 y)), h)
-                 | _ -> num_arith p h op a b)
+                 | _ -> num_arith p h op0 a b)
               | VRef l ->
                 (match b with
                  | VRef m ->
@@ -18284,16 +18284,16 @@ let bin_op p h op a b =
                             let (o2, ys) = o1 in
                             (match o2 with
                              | OList _ -> newv h ((OList t0), (app xs ys))
-                             | _ -> unsupported p h op a b)
-                          | None -> unsupported p h op a b)
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
-                 | _ -> num_arith p h op a b)
+                             | _ -> unsupported p h op0 a b)
+                          | None -> unsupported p h op0 a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
+                 | _ -> num_arith p h op0 a b)
               | VTuple x0 ->
                 (match b with
                  | VTuple y -> Ok ((VTuple (app x0 y)), h)
-                 | _ -> num_arith p h op a b)
-              | _ -> num_arith p h op a b)
+                 | _ -> num_arith p h op0 a b)
+              | _ -> num_arith p h op0 a b)
            | Mult ->
              (match a with
               | VInt n0 ->
@@ -18316,8 +18316,8 @@ let bin_op p h op a b =
                          (match rep_error KByteArray (length xs) n0 h with
                           | Some r -> r
                           | None -> newv h (OBytes, (repeat_seq xs n0)))
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
                  | VTuple x0 ->
                    (match rep_error KItems (length x0) n0 h with
                     | Some r -> r
@@ -18326,7 +18326,7 @@ let bin_op p h op a b =
                    (match rep_error KBytes (length x0) n0 h with
                     | Some r -> r
                     | None -> Ok ((VBytes (repeat_seq x0 n0)), h))
-                 | _ -> num_arith p h op a b)
+                 | _ -> num_arith p h op0 a b)
               | VStr x0 ->
                 (match b with
                  | VInt n0 ->
@@ -18334,7 +18334,7 @@ let bin_op p h op a b =
                             (length x0) n0 h with
                     | Some r -> r
                     | None -> Ok ((VStr (repeat_seq x0 n0)), h))
-                 | _ -> num_arith p h op a b)
+                 | _ -> num_arith p h op0 a b)
               | VRef l ->
                 (match b with
                  | VInt n0 ->
@@ -18350,8 +18350,8 @@ let bin_op p h op a b =
                          (match rep_error KByteArray (length xs) n0 h with
                           | Some r -> r
                           | None -> newv h (OBytes, (repeat_seq xs n0)))
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
                  | VRef m ->
                    (match oget h l with
                     | Some o ->
@@ -18363,7 +18363,7 @@ let bin_op p h op a b =
                             let (o2, ys) = o1 in
                             (match o2 with
                              | ODict _ ->
-                               (match op with
+                               (match op0 with
                                 | BitOr ->
                                   let (m0, r) =
                                     dict_puts p h
@@ -18371,9 +18371,9 @@ let bin_op p h op a b =
                                       (pairs ys)
                                   in
                                   newv h ((ODict m0), r)
-                                | _ -> unsupported p h op a b)
-                             | _ -> unsupported p h op a b)
-                          | None -> unsupported p h op a b)
+                                | _ -> unsupported p h op0 a b)
+                             | _ -> unsupported p h op0 a b)
+                          | None -> unsupported p h op0 a b)
                        | OSet ->
                          (match oget h m with
                           | Some o1 ->
@@ -18382,7 +18382,7 @@ let bin_op p h op a b =
                              | OSet ->
                                let inn = fun x0 zs -> existsb (veqd p h x0) zs
                                in
-                               (match op with
+                               (match op0 with
                                 | Sub ->
                                   newv h (OSet,
                                     (filter (fun x0 -> negb (inn x0 ys)) xs))
@@ -18396,33 +18396,33 @@ let bin_op p h op a b =
                                     (app
                                       (filter (fun x0 -> negb (inn x0 ys)) xs)
                                       (filter (fun y -> negb (inn y xs)) ys)))
-                                | _ -> unsupported p h op a b)
-                             | _ -> unsupported p h op a b)
-                          | None -> unsupported p h op a b)
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
-                 | _ -> num_arith p h op a b)
+                                | _ -> unsupported p h op0 a b)
+                             | _ -> unsupported p h op0 a b)
+                          | None -> unsupported p h op0 a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
+                 | _ -> num_arith p h op0 a b)
               | VTuple x0 ->
                 (match b with
                  | VInt n0 ->
                    (match rep_error KItems (length x0) n0 h with
                     | Some r -> r
                     | None -> Ok ((VTuple (repeat_seq x0 n0)), h))
-                 | _ -> num_arith p h op a b)
+                 | _ -> num_arith p h op0 a b)
               | VBytes x0 ->
                 (match b with
                  | VInt n0 ->
                    (match rep_error KBytes (length x0) n0 h with
                     | Some r -> r
                     | None -> Ok ((VBytes (repeat_seq x0 n0)), h))
-                 | _ -> num_arith p h op a b)
-              | _ -> num_arith p h op a b)
+                 | _ -> num_arith p h op0 a b)
+              | _ -> num_arith p h op0 a b)
            | BitAnd ->
              (match a with
               | VBool x0 ->
                 (match b with
                  | VBool y -> Ok ((VBool ((&&) x0 y)), h)
-                 | _ -> num_arith p h op a b)
+                 | _ -> num_arith p h op0 a b)
               | VRef l ->
                 (match b with
                  | VRef m ->
@@ -18436,7 +18436,7 @@ let bin_op p h op a b =
                             let (o2, ys) = o1 in
                             (match o2 with
                              | ODict _ ->
-                               (match op with
+                               (match op0 with
                                 | BitOr ->
                                   let (m0, r) =
                                     dict_puts p h
@@ -18444,9 +18444,9 @@ let bin_op p h op a b =
                                       (pairs ys)
                                   in
                                   newv h ((ODict m0), r)
-                                | _ -> unsupported p h op a b)
-                             | _ -> unsupported p h op a b)
-                          | None -> unsupported p h op a b)
+                                | _ -> unsupported p h op0 a b)
+                             | _ -> unsupported p h op0 a b)
+                          | None -> unsupported p h op0 a b)
                        | OSet ->
                          (match oget h m with
                           | Some o1 ->
@@ -18455,7 +18455,7 @@ let bin_op p h op a b =
                              | OSet ->
                                let inn = fun x0 zs -> existsb (veqd p h x0) zs
                                in
-                               (match op with
+                               (match op0 with
                                 | Sub ->
                                   newv h (OSet,
                                     (filter (fun x0 -> negb (inn x0 ys)) xs))
@@ -18469,19 +18469,19 @@ let bin_op p h op a b =
                                     (app
                                       (filter (fun x0 -> negb (inn x0 ys)) xs)
                                       (filter (fun y -> negb (inn y xs)) ys)))
-                                | _ -> unsupported p h op a b)
-                             | _ -> unsupported p h op a b)
-                          | None -> unsupported p h op a b)
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
-                 | _ -> num_arith p h op a b)
-              | _ -> num_arith p h op a b)
+                                | _ -> unsupported p h op0 a b)
+                             | _ -> unsupported p h op0 a b)
+                          | None -> unsupported p h op0 a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
+                 | _ -> num_arith p h op0 a b)
+              | _ -> num_arith p h op0 a b)
            | BitOr ->
              (match a with
               | VBool x0 ->
                 (match b with
                  | VBool y -> Ok ((VBool ((||) x0 y)), h)
-                 | _ -> num_arith p h op a b)
+                 | _ -> num_arith p h op0 a b)
               | VRef l ->
                 (match b with
                  | VRef m ->
@@ -18495,7 +18495,7 @@ let bin_op p h op a b =
                             let (o2, ys) = o1 in
                             (match o2 with
                              | ODict _ ->
-                               (match op with
+                               (match op0 with
                                 | BitOr ->
                                   let (m0, r) =
                                     dict_puts p h
@@ -18503,9 +18503,9 @@ let bin_op p h op a b =
                                       (pairs ys)
                                   in
                                   newv h ((ODict m0), r)
-                                | _ -> unsupported p h op a b)
-                             | _ -> unsupported p h op a b)
-                          | None -> unsupported p h op a b)
+                                | _ -> unsupported p h op0 a b)
+                             | _ -> unsupported p h op0 a b)
+                          | None -> unsupported p h op0 a b)
                        | OSet ->
                          (match oget h m with
                           | Some o1 ->
@@ -18514,7 +18514,7 @@ let bin_op p h op a b =
                              | OSet ->
                                let inn = fun x0 zs -> existsb (veqd p h x0) zs
                                in
-                               (match op with
+                               (match op0 with
                                 | Sub ->
                                   newv h (OSet,
                                     (filter (fun x0 -> negb (inn x0 ys)) xs))
@@ -18528,19 +18528,19 @@ let bin_op p h op a b =
                                     (app
                                       (filter (fun x0 -> negb (inn x0 ys)) xs)
                                       (filter (fun y -> negb (inn y xs)) ys)))
-                                | _ -> unsupported p h op a b)
-                             | _ -> unsupported p h op a b)
-                          | None -> unsupported p h op a b)
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
-                 | _ -> num_arith p h op a b)
-              | _ -> num_arith p h op a b)
+                                | _ -> unsupported p h op0 a b)
+                             | _ -> unsupported p h op0 a b)
+                          | None -> unsupported p h op0 a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
+                 | _ -> num_arith p h op0 a b)
+              | _ -> num_arith p h op0 a b)
            | BitXor ->
              (match a with
               | VBool x0 ->
                 (match b with
                  | VBool y -> Ok ((VBool (xorb x0 y)), h)
-                 | _ -> num_arith p h op a b)
+                 | _ -> num_arith p h op0 a b)
               | VRef l ->
                 (match b with
                  | VRef m ->
@@ -18554,7 +18554,7 @@ let bin_op p h op a b =
                             let (o2, ys) = o1 in
                             (match o2 with
                              | ODict _ ->
-                               (match op with
+                               (match op0 with
                                 | BitOr ->
                                   let (m0, r) =
                                     dict_puts p h
@@ -18562,9 +18562,9 @@ let bin_op p h op a b =
                                       (pairs ys)
                                   in
                                   newv h ((ODict m0), r)
-                                | _ -> unsupported p h op a b)
-                             | _ -> unsupported p h op a b)
-                          | None -> unsupported p h op a b)
+                                | _ -> unsupported p h op0 a b)
+                             | _ -> unsupported p h op0 a b)
+                          | None -> unsupported p h op0 a b)
                        | OSet ->
                          (match oget h m with
                           | Some o1 ->
@@ -18573,7 +18573,7 @@ let bin_op p h op a b =
                              | OSet ->
                                let inn = fun x0 zs -> existsb (veqd p h x0) zs
                                in
-                               (match op with
+                               (match op0 with
                                 | Sub ->
                                   newv h (OSet,
                                     (filter (fun x0 -> negb (inn x0 ys)) xs))
@@ -18587,13 +18587,13 @@ let bin_op p h op a b =
                                     (app
                                       (filter (fun x0 -> negb (inn x0 ys)) xs)
                                       (filter (fun y -> negb (inn y xs)) ys)))
-                                | _ -> unsupported p h op a b)
-                             | _ -> unsupported p h op a b)
-                          | None -> unsupported p h op a b)
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
-                 | _ -> num_arith p h op a b)
-              | _ -> num_arith p h op a b)
+                                | _ -> unsupported p h op0 a b)
+                             | _ -> unsupported p h op0 a b)
+                          | None -> unsupported p h op0 a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
+                 | _ -> num_arith p h op0 a b)
+              | _ -> num_arith p h op0 a b)
            | _ ->
              (match a with
               | VRef l ->
@@ -18609,7 +18609,7 @@ let bin_op p h op a b =
                             let (o2, ys) = o1 in
                             (match o2 with
                              | ODict _ ->
-                               (match op with
+                               (match op0 with
                                 | BitOr ->
                                   let (m0, r) =
                                     dict_puts p h
@@ -18617,9 +18617,9 @@ let bin_op p h op a b =
                                       (pairs ys)
                                   in
                                   newv h ((ODict m0), r)
-                                | _ -> unsupported p h op a b)
-                             | _ -> unsupported p h op a b)
-                          | None -> unsupported p h op a b)
+                                | _ -> unsupported p h op0 a b)
+                             | _ -> unsupported p h op0 a b)
+                          | None -> unsupported p h op0 a b)
                        | OSet ->
                          (match oget h m with
                           | Some o1 ->
@@ -18628,7 +18628,7 @@ let bin_op p h op a b =
                              | OSet ->
                                let inn = fun x0 zs -> existsb (veqd p h x0) zs
                                in
-                               (match op with
+                               (match op0 with
                                 | Sub ->
                                   newv h (OSet,
                                     (filter (fun x0 -> negb (inn x0 ys)) xs))
@@ -18642,21 +18642,21 @@ let bin_op p h op a b =
                                     (app
                                       (filter (fun x0 -> negb (inn x0 ys)) xs)
                                       (filter (fun y -> negb (inn y xs)) ys)))
-                                | _ -> unsupported p h op a b)
-                             | _ -> unsupported p h op a b)
-                          | None -> unsupported p h op a b)
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
-                 | _ -> num_arith p h op a b)
-              | _ -> num_arith p h op a b)))
+                                | _ -> unsupported p h op0 a b)
+                             | _ -> unsupported p h op0 a b)
+                          | None -> unsupported p h op0 a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
+                 | _ -> num_arith p h op0 a b)
+              | _ -> num_arith p h op0 a b)))
      | None ->
-       (match op with
+       (match op0 with
         | Add ->
           (match a with
            | VStr x ->
              (match b with
               | VStr y -> Ok ((VStr (app x y)), h)
-              | _ -> num_arith p h op a b)
+              | _ -> num_arith p h op0 a b)
            | VRef l ->
              (match b with
               | VRef m ->
@@ -18670,16 +18670,16 @@ let bin_op p h op a b =
                          let (o2, ys) = o1 in
                          (match o2 with
                           | OList _ -> newv h ((OList t0), (app xs ys))
-                          | _ -> unsupported p h op a b)
-                       | None -> unsupported p h op a b)
-                    | _ -> unsupported p h op a b)
-                 | None -> unsupported p h op a b)
-              | _ -> num_arith p h op a b)
+                          | _ -> unsupported p h op0 a b)
+                       | None -> unsupported p h op0 a b)
+                    | _ -> unsupported p h op0 a b)
+                 | None -> unsupported p h op0 a b)
+              | _ -> num_arith p h op0 a b)
            | VTuple x ->
              (match b with
               | VTuple y -> Ok ((VTuple (app x y)), h)
-              | _ -> num_arith p h op a b)
-           | _ -> num_arith p h op a b)
+              | _ -> num_arith p h op0 a b)
+           | _ -> num_arith p h op0 a b)
         | Mult ->
           (match a with
            | VInt n0 ->
@@ -18702,8 +18702,8 @@ let bin_op p h op a b =
                       (match rep_error KByteArray (length xs) n0 h with
                        | Some r -> r
                        | None -> newv h (OBytes, (repeat_seq xs n0)))
-                    | _ -> unsupported p h op a b)
-                 | None -> unsupported p h op a b)
+                    | _ -> unsupported p h op0 a b)
+                 | None -> unsupported p h op0 a b)
               | VTuple x ->
                 (match rep_error KItems (length x) n0 h with
                  | Some r -> r
@@ -18712,7 +18712,7 @@ let bin_op p h op a b =
                 (match rep_error KBytes (length x) n0 h with
                  | Some r -> r
                  | None -> Ok ((VBytes (repeat_seq x n0)), h))
-              | _ -> num_arith p h op a b)
+              | _ -> num_arith p h op0 a b)
            | VStr x ->
              (match b with
               | VInt n0 ->
@@ -18720,7 +18720,7 @@ let bin_op p h op a b =
                          (length x) n0 h with
                  | Some r -> r
                  | None -> Ok ((VStr (repeat_seq x n0)), h))
-              | _ -> num_arith p h op a b)
+              | _ -> num_arith p h op0 a b)
            | VRef l ->
              (match b with
               | VInt n0 ->
@@ -18736,8 +18736,8 @@ let bin_op p h op a b =
                       (match rep_error KByteArray (length xs) n0 h with
                        | Some r -> r
                        | None -> newv h (OBytes, (repeat_seq xs n0)))
-                    | _ -> unsupported p h op a b)
-                 | None -> unsupported p h op a b)
+                    | _ -> unsupported p h op0 a b)
+                 | None -> unsupported p h op0 a b)
               | VRef m ->
                 (match oget h l with
                  | Some o ->
@@ -18749,7 +18749,7 @@ let bin_op p h op a b =
                          let (o2, ys) = o1 in
                          (match o2 with
                           | ODict _ ->
-                            (match op with
+                            (match op0 with
                              | BitOr ->
                                let (m0, r) =
                                  dict_puts p h
@@ -18757,9 +18757,9 @@ let bin_op p h op a b =
                                    (pairs ys)
                                in
                                newv h ((ODict m0), r)
-                             | _ -> unsupported p h op a b)
-                          | _ -> unsupported p h op a b)
-                       | None -> unsupported p h op a b)
+                             | _ -> unsupported p h op0 a b)
+                          | _ -> unsupported p h op0 a b)
+                       | None -> unsupported p h op0 a b)
                     | OSet ->
                       (match oget h m with
                        | Some o1 ->
@@ -18767,7 +18767,7 @@ let bin_op p h op a b =
                          (match o2 with
                           | OSet ->
                             let inn = fun x zs -> existsb (veqd p h x) zs in
-                            (match op with
+                            (match op0 with
                              | Sub ->
                                newv h (OSet,
                                  (filter (fun x -> negb (inn x ys)) xs))
@@ -18779,33 +18779,33 @@ let bin_op p h op a b =
                                newv h (OSet,
                                  (app (filter (fun x -> negb (inn x ys)) xs)
                                    (filter (fun y -> negb (inn y xs)) ys)))
-                             | _ -> unsupported p h op a b)
-                          | _ -> unsupported p h op a b)
-                       | None -> unsupported p h op a b)
-                    | _ -> unsupported p h op a b)
-                 | None -> unsupported p h op a b)
-              | _ -> num_arith p h op a b)
+                             | _ -> unsupported p h op0 a b)
+                          | _ -> unsupported p h op0 a b)
+                       | None -> unsupported p h op0 a b)
+                    | _ -> unsupported p h op0 a b)
+                 | None -> unsupported p h op0 a b)
+              | _ -> num_arith p h op0 a b)
            | VTuple x ->
              (match b with
               | VInt n0 ->
                 (match rep_error KItems (length x) n0 h with
                  | Some r -> r
                  | None -> Ok ((VTuple (repeat_seq x n0)), h))
-              | _ -> num_arith p h op a b)
+              | _ -> num_arith p h op0 a b)
            | VBytes x ->
              (match b with
               | VInt n0 ->
                 (match rep_error KBytes (length x) n0 h with
                  | Some r -> r
                  | None -> Ok ((VBytes (repeat_seq x n0)), h))
-              | _ -> num_arith p h op a b)
-           | _ -> num_arith p h op a b)
+              | _ -> num_arith p h op0 a b)
+           | _ -> num_arith p h op0 a b)
         | BitAnd ->
           (match a with
            | VBool x ->
              (match b with
               | VBool y -> Ok ((VBool ((&&) x y)), h)
-              | _ -> num_arith p h op a b)
+              | _ -> num_arith p h op0 a b)
            | VRef l ->
              (match b with
               | VRef m ->
@@ -18819,7 +18819,7 @@ let bin_op p h op a b =
                          let (o2, ys) = o1 in
                          (match o2 with
                           | ODict _ ->
-                            (match op with
+                            (match op0 with
                              | BitOr ->
                                let (m0, r) =
                                  dict_puts p h
@@ -18827,9 +18827,9 @@ let bin_op p h op a b =
                                    (pairs ys)
                                in
                                newv h ((ODict m0), r)
-                             | _ -> unsupported p h op a b)
-                          | _ -> unsupported p h op a b)
-                       | None -> unsupported p h op a b)
+                             | _ -> unsupported p h op0 a b)
+                          | _ -> unsupported p h op0 a b)
+                       | None -> unsupported p h op0 a b)
                     | OSet ->
                       (match oget h m with
                        | Some o1 ->
@@ -18837,7 +18837,7 @@ let bin_op p h op a b =
                          (match o2 with
                           | OSet ->
                             let inn = fun x zs -> existsb (veqd p h x) zs in
-                            (match op with
+                            (match op0 with
                              | Sub ->
                                newv h (OSet,
                                  (filter (fun x -> negb (inn x ys)) xs))
@@ -18849,19 +18849,19 @@ let bin_op p h op a b =
                                newv h (OSet,
                                  (app (filter (fun x -> negb (inn x ys)) xs)
                                    (filter (fun y -> negb (inn y xs)) ys)))
-                             | _ -> unsupported p h op a b)
-                          | _ -> unsupported p h op a b)
-                       | None -> unsupported p h op a b)
-                    | _ -> unsupported p h op a b)
-                 | None -> unsupported p h op a b)
-              | _ -> num_arith p h op a b)
-           | _ -> num_arith p h op a b)
+                             | _ -> unsupported p h op0 a b)
+                          | _ -> unsupported p h op0 a b)
+                       | None -> unsupported p h op0 a b)
+                    | _ -> unsupported p h op0 a b)
+                 | None -> unsupported p h op0 a b)
+              | _ -> num_arith p h op0 a b)
+           | _ -> num_arith p h op0 a b)
         | BitOr ->
           (match a with
            | VBool x ->
              (match b with
               | VBool y -> Ok ((VBool ((||) x y)), h)
-              | _ -> num_arith p h op a b)
+              | _ -> num_arith p h op0 a b)
            | VRef l ->
              (match b with
               | VRef m ->
@@ -18875,7 +18875,7 @@ let bin_op p h op a b =
                          let (o2, ys) = o1 in
                          (match o2 with
                           | ODict _ ->
-                            (match op with
+                            (match op0 with
                              | BitOr ->
                                let (m0, r) =
                                  dict_puts p h
@@ -18883,9 +18883,9 @@ let bin_op p h op a b =
                                    (pairs ys)
                                in
                                newv h ((ODict m0), r)
-                             | _ -> unsupported p h op a b)
-                          | _ -> unsupported p h op a b)
-                       | None -> unsupported p h op a b)
+                             | _ -> unsupported p h op0 a b)
+                          | _ -> unsupported p h op0 a b)
+                       | None -> unsupported p h op0 a b)
                     | OSet ->
                       (match oget h m with
                        | Some o1 ->
@@ -18893,7 +18893,7 @@ let bin_op p h op a b =
                          (match o2 with
                           | OSet ->
                             let inn = fun x zs -> existsb (veqd p h x) zs in
-                            (match op with
+                            (match op0 with
                              | Sub ->
                                newv h (OSet,
                                  (filter (fun x -> negb (inn x ys)) xs))
@@ -18905,19 +18905,19 @@ let bin_op p h op a b =
                                newv h (OSet,
                                  (app (filter (fun x -> negb (inn x ys)) xs)
                                    (filter (fun y -> negb (inn y xs)) ys)))
-                             | _ -> unsupported p h op a b)
-                          | _ -> unsupported p h op a b)
-                       | None -> unsupported p h op a b)
-                    | _ -> unsupported p h op a b)
-                 | None -> unsupported p h op a b)
-              | _ -> num_arith p h op a b)
-           | _ -> num_arith p h op a b)
+                             | _ -> unsupported p h op0 a b)
+                          | _ -> unsupported p h op0 a b)
+                       | None -> unsupported p h op0 a b)
+                    | _ -> unsupported p h op0 a b)
+                 | None -> unsupported p h op0 a b)
+              | _ -> num_arith p h op0 a b)
+           | _ -> num_arith p h op0 a b)
         | BitXor ->
           (match a with
            | VBool x ->
              (match b with
               | VBool y -> Ok ((VBool (xorb x y)), h)
-              | _ -> num_arith p h op a b)
+              | _ -> num_arith p h op0 a b)
            | VRef l ->
              (match b with
               | VRef m ->
@@ -18931,7 +18931,7 @@ let bin_op p h op a b =
                          let (o2, ys) = o1 in
                          (match o2 with
                           | ODict _ ->
-                            (match op with
+                            (match op0 with
                              | BitOr ->
                                let (m0, r) =
                                  dict_puts p h
@@ -18939,9 +18939,9 @@ let bin_op p h op a b =
                                    (pairs ys)
                                in
                                newv h ((ODict m0), r)
-                             | _ -> unsupported p h op a b)
-                          | _ -> unsupported p h op a b)
-                       | None -> unsupported p h op a b)
+                             | _ -> unsupported p h op0 a b)
+                          | _ -> unsupported p h op0 a b)
+                       | None -> unsupported p h op0 a b)
                     | OSet ->
                       (match oget h m with
                        | Some o1 ->
@@ -18949,7 +18949,7 @@ let bin_op p h op a b =
                          (match o2 with
                           | OSet ->
                             let inn = fun x zs -> existsb (veqd p h x) zs in
-                            (match op with
+                            (match op0 with
                              | Sub ->
                                newv h (OSet,
                                  (filter (fun x -> negb (inn x ys)) xs))
@@ -18961,13 +18961,13 @@ let bin_op p h op a b =
                                newv h (OSet,
                                  (app (filter (fun x -> negb (inn x ys)) xs)
                                    (filter (fun y -> negb (inn y xs)) ys)))
-                             | _ -> unsupported p h op a b)
-                          | _ -> unsupported p h op a b)
-                       | None -> unsupported p h op a b)
-                    | _ -> unsupported p h op a b)
-                 | None -> unsupported p h op a b)
-              | _ -> num_arith p h op a b)
-           | _ -> num_arith p h op a b)
+                             | _ -> unsupported p h op0 a b)
+                          | _ -> unsupported p h op0 a b)
+                       | None -> unsupported p h op0 a b)
+                    | _ -> unsupported p h op0 a b)
+                 | None -> unsupported p h op0 a b)
+              | _ -> num_arith p h op0 a b)
+           | _ -> num_arith p h op0 a b)
         | _ ->
           (match a with
            | VRef l ->
@@ -18983,7 +18983,7 @@ let bin_op p h op a b =
                          let (o2, ys) = o1 in
                          (match o2 with
                           | ODict _ ->
-                            (match op with
+                            (match op0 with
                              | BitOr ->
                                let (m0, r) =
                                  dict_puts p h
@@ -18991,9 +18991,9 @@ let bin_op p h op a b =
                                    (pairs ys)
                                in
                                newv h ((ODict m0), r)
-                             | _ -> unsupported p h op a b)
-                          | _ -> unsupported p h op a b)
-                       | None -> unsupported p h op a b)
+                             | _ -> unsupported p h op0 a b)
+                          | _ -> unsupported p h op0 a b)
+                       | None -> unsupported p h op0 a b)
                     | OSet ->
                       (match oget h m with
                        | Some o1 ->
@@ -19001,7 +19001,7 @@ let bin_op p h op a b =
                          (match o2 with
                           | OSet ->
                             let inn = fun x zs -> existsb (veqd p h x) zs in
-                            (match op with
+                            (match op0 with
                              | Sub ->
                                newv h (OSet,
                                  (filter (fun x -> negb (inn x ys)) xs))
@@ -19013,21 +19013,21 @@ let bin_op p h op a b =
                                newv h (OSet,
                                  (app (filter (fun x -> negb (inn x ys)) xs)
                                    (filter (fun y -> negb (inn y xs)) ys)))
-                             | _ -> unsupported p h op a b)
-                          | _ -> unsupported p h op a b)
-                       | None -> unsupported p h op a b)
-                    | _ -> unsupported p h op a b)
-                 | None -> unsupported p h op a b)
-              | _ -> num_arith p h op a b)
-           | _ -> num_arith p h op a b)))
+                             | _ -> unsupported p h op0 a b)
+                          | _ -> unsupported p h op0 a b)
+                       | None -> unsupported p h op0 a b)
+                    | _ -> unsupported p h op0 a b)
+                 | None -> unsupported p h op0 a b)
+              | _ -> num_arith p h op0 a b)
+           | _ -> num_arith p h op0 a b)))
   | Sub ->
-    (match op with
+    (match op0 with
      | Add ->
        (match a with
         | VStr x ->
           (match b with
            | VStr y -> Ok ((VStr (app x y)), h)
-           | _ -> num_arith p h op a b)
+           | _ -> num_arith p h op0 a b)
         | VRef l ->
           (match b with
            | VRef m ->
@@ -19041,16 +19041,16 @@ let bin_op p h op a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | OList _ -> newv h ((OList t0), (app xs ys))
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
-                 | _ -> unsupported p h op a b)
-              | None -> unsupported p h op a b)
-           | _ -> num_arith p h op a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
+                 | _ -> unsupported p h op0 a b)
+              | None -> unsupported p h op0 a b)
+           | _ -> num_arith p h op0 a b)
         | VTuple x ->
           (match b with
            | VTuple y -> Ok ((VTuple (app x y)), h)
-           | _ -> num_arith p h op a b)
-        | _ -> num_arith p h op a b)
+           | _ -> num_arith p h op0 a b)
+        | _ -> num_arith p h op0 a b)
      | Mult ->
        (match a with
         | VInt n0 ->
@@ -19073,8 +19073,8 @@ let bin_op p h op a b =
                    (match rep_error KByteArray (length xs) n0 h with
                     | Some r -> r
                     | None -> newv h (OBytes, (repeat_seq xs n0)))
-                 | _ -> unsupported p h op a b)
-              | None -> unsupported p h op a b)
+                 | _ -> unsupported p h op0 a b)
+              | None -> unsupported p h op0 a b)
            | VTuple x ->
              (match rep_error KItems (length x) n0 h with
               | Some r -> r
@@ -19083,7 +19083,7 @@ let bin_op p h op a b =
              (match rep_error KBytes (length x) n0 h with
               | Some r -> r
               | None -> Ok ((VBytes (repeat_seq x n0)), h))
-           | _ -> num_arith p h op a b)
+           | _ -> num_arith p h op0 a b)
         | VStr x ->
           (match b with
            | VInt n0 ->
@@ -19091,7 +19091,7 @@ let bin_op p h op a b =
                       n0 h with
               | Some r -> r
               | None -> Ok ((VStr (repeat_seq x n0)), h))
-           | _ -> num_arith p h op a b)
+           | _ -> num_arith p h op0 a b)
         | VRef l ->
           (match b with
            | VInt n0 ->
@@ -19107,8 +19107,8 @@ let bin_op p h op a b =
                    (match rep_error KByteArray (length xs) n0 h with
                     | Some r -> r
                     | None -> newv h (OBytes, (repeat_seq xs n0)))
-                 | _ -> unsupported p h op a b)
-              | None -> unsupported p h op a b)
+                 | _ -> unsupported p h op0 a b)
+              | None -> unsupported p h op0 a b)
            | VRef m ->
              (match oget h l with
               | Some o ->
@@ -19120,16 +19120,16 @@ let bin_op p h op a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | ODict _ ->
-                         (match op with
+                         (match op0 with
                           | BitOr ->
                             let (m0, r) =
                               dict_puts p h (dm_copy ma (length (pairs xs)))
                                 xs (pairs ys)
                             in
                             newv h ((ODict m0), r)
-                          | _ -> unsupported p h op a b)
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
+                          | _ -> unsupported p h op0 a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
                  | OSet ->
                    (match oget h m with
                     | Some o1 ->
@@ -19137,7 +19137,7 @@ let bin_op p h op a b =
                       (match o2 with
                        | OSet ->
                          let inn = fun x zs -> existsb (veqd p h x) zs in
-                         (match op with
+                         (match op0 with
                           | Sub ->
                             newv h (OSet,
                               (filter (fun x -> negb (inn x ys)) xs))
@@ -19148,33 +19148,33 @@ let bin_op p h op a b =
                             newv h (OSet,
                               (app (filter (fun x -> negb (inn x ys)) xs)
                                 (filter (fun y -> negb (inn y xs)) ys)))
-                          | _ -> unsupported p h op a b)
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
-                 | _ -> unsupported p h op a b)
-              | None -> unsupported p h op a b)
-           | _ -> num_arith p h op a b)
+                          | _ -> unsupported p h op0 a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
+                 | _ -> unsupported p h op0 a b)
+              | None -> unsupported p h op0 a b)
+           | _ -> num_arith p h op0 a b)
         | VTuple x ->
           (match b with
            | VInt n0 ->
              (match rep_error KItems (length x) n0 h with
               | Some r -> r
               | None -> Ok ((VTuple (repeat_seq x n0)), h))
-           | _ -> num_arith p h op a b)
+           | _ -> num_arith p h op0 a b)
         | VBytes x ->
           (match b with
            | VInt n0 ->
              (match rep_error KBytes (length x) n0 h with
               | Some r -> r
               | None -> Ok ((VBytes (repeat_seq x n0)), h))
-           | _ -> num_arith p h op a b)
-        | _ -> num_arith p h op a b)
+           | _ -> num_arith p h op0 a b)
+        | _ -> num_arith p h op0 a b)
      | BitAnd ->
        (match a with
         | VBool x ->
           (match b with
            | VBool y -> Ok ((VBool ((&&) x y)), h)
-           | _ -> num_arith p h op a b)
+           | _ -> num_arith p h op0 a b)
         | VRef l ->
           (match b with
            | VRef m ->
@@ -19188,16 +19188,16 @@ let bin_op p h op a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | ODict _ ->
-                         (match op with
+                         (match op0 with
                           | BitOr ->
                             let (m0, r) =
                               dict_puts p h (dm_copy ma (length (pairs xs)))
                                 xs (pairs ys)
                             in
                             newv h ((ODict m0), r)
-                          | _ -> unsupported p h op a b)
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
+                          | _ -> unsupported p h op0 a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
                  | OSet ->
                    (match oget h m with
                     | Some o1 ->
@@ -19205,7 +19205,7 @@ let bin_op p h op a b =
                       (match o2 with
                        | OSet ->
                          let inn = fun x zs -> existsb (veqd p h x) zs in
-                         (match op with
+                         (match op0 with
                           | Sub ->
                             newv h (OSet,
                               (filter (fun x -> negb (inn x ys)) xs))
@@ -19216,19 +19216,19 @@ let bin_op p h op a b =
                             newv h (OSet,
                               (app (filter (fun x -> negb (inn x ys)) xs)
                                 (filter (fun y -> negb (inn y xs)) ys)))
-                          | _ -> unsupported p h op a b)
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
-                 | _ -> unsupported p h op a b)
-              | None -> unsupported p h op a b)
-           | _ -> num_arith p h op a b)
-        | _ -> num_arith p h op a b)
+                          | _ -> unsupported p h op0 a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
+                 | _ -> unsupported p h op0 a b)
+              | None -> unsupported p h op0 a b)
+           | _ -> num_arith p h op0 a b)
+        | _ -> num_arith p h op0 a b)
      | BitOr ->
        (match a with
         | VBool x ->
           (match b with
            | VBool y -> Ok ((VBool ((||) x y)), h)
-           | _ -> num_arith p h op a b)
+           | _ -> num_arith p h op0 a b)
         | VRef l ->
           (match b with
            | VRef m ->
@@ -19242,16 +19242,16 @@ let bin_op p h op a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | ODict _ ->
-                         (match op with
+                         (match op0 with
                           | BitOr ->
                             let (m0, r) =
                               dict_puts p h (dm_copy ma (length (pairs xs)))
                                 xs (pairs ys)
                             in
                             newv h ((ODict m0), r)
-                          | _ -> unsupported p h op a b)
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
+                          | _ -> unsupported p h op0 a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
                  | OSet ->
                    (match oget h m with
                     | Some o1 ->
@@ -19259,7 +19259,7 @@ let bin_op p h op a b =
                       (match o2 with
                        | OSet ->
                          let inn = fun x zs -> existsb (veqd p h x) zs in
-                         (match op with
+                         (match op0 with
                           | Sub ->
                             newv h (OSet,
                               (filter (fun x -> negb (inn x ys)) xs))
@@ -19270,19 +19270,19 @@ let bin_op p h op a b =
                             newv h (OSet,
                               (app (filter (fun x -> negb (inn x ys)) xs)
                                 (filter (fun y -> negb (inn y xs)) ys)))
-                          | _ -> unsupported p h op a b)
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
-                 | _ -> unsupported p h op a b)
-              | None -> unsupported p h op a b)
-           | _ -> num_arith p h op a b)
-        | _ -> num_arith p h op a b)
+                          | _ -> unsupported p h op0 a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
+                 | _ -> unsupported p h op0 a b)
+              | None -> unsupported p h op0 a b)
+           | _ -> num_arith p h op0 a b)
+        | _ -> num_arith p h op0 a b)
      | BitXor ->
        (match a with
         | VBool x ->
           (match b with
            | VBool y -> Ok ((VBool (xorb x y)), h)
-           | _ -> num_arith p h op a b)
+           | _ -> num_arith p h op0 a b)
         | VRef l ->
           (match b with
            | VRef m ->
@@ -19296,16 +19296,16 @@ let bin_op p h op a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | ODict _ ->
-                         (match op with
+                         (match op0 with
                           | BitOr ->
                             let (m0, r) =
                               dict_puts p h (dm_copy ma (length (pairs xs)))
                                 xs (pairs ys)
                             in
                             newv h ((ODict m0), r)
-                          | _ -> unsupported p h op a b)
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
+                          | _ -> unsupported p h op0 a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
                  | OSet ->
                    (match oget h m with
                     | Some o1 ->
@@ -19313,7 +19313,7 @@ let bin_op p h op a b =
                       (match o2 with
                        | OSet ->
                          let inn = fun x zs -> existsb (veqd p h x) zs in
-                         (match op with
+                         (match op0 with
                           | Sub ->
                             newv h (OSet,
                               (filter (fun x -> negb (inn x ys)) xs))
@@ -19324,13 +19324,13 @@ let bin_op p h op a b =
                             newv h (OSet,
                               (app (filter (fun x -> negb (inn x ys)) xs)
                                 (filter (fun y -> negb (inn y xs)) ys)))
-                          | _ -> unsupported p h op a b)
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
-                 | _ -> unsupported p h op a b)
-              | None -> unsupported p h op a b)
-           | _ -> num_arith p h op a b)
-        | _ -> num_arith p h op a b)
+                          | _ -> unsupported p h op0 a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
+                 | _ -> unsupported p h op0 a b)
+              | None -> unsupported p h op0 a b)
+           | _ -> num_arith p h op0 a b)
+        | _ -> num_arith p h op0 a b)
      | _ ->
        (match a with
         | VRef l ->
@@ -19346,16 +19346,16 @@ let bin_op p h op a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | ODict _ ->
-                         (match op with
+                         (match op0 with
                           | BitOr ->
                             let (m0, r) =
                               dict_puts p h (dm_copy ma (length (pairs xs)))
                                 xs (pairs ys)
                             in
                             newv h ((ODict m0), r)
-                          | _ -> unsupported p h op a b)
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
+                          | _ -> unsupported p h op0 a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
                  | OSet ->
                    (match oget h m with
                     | Some o1 ->
@@ -19363,7 +19363,7 @@ let bin_op p h op a b =
                       (match o2 with
                        | OSet ->
                          let inn = fun x zs -> existsb (veqd p h x) zs in
-                         (match op with
+                         (match op0 with
                           | Sub ->
                             newv h (OSet,
                               (filter (fun x -> negb (inn x ys)) xs))
@@ -19374,21 +19374,21 @@ let bin_op p h op a b =
                             newv h (OSet,
                               (app (filter (fun x -> negb (inn x ys)) xs)
                                 (filter (fun y -> negb (inn y xs)) ys)))
-                          | _ -> unsupported p h op a b)
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
-                 | _ -> unsupported p h op a b)
-              | None -> unsupported p h op a b)
-           | _ -> num_arith p h op a b)
-        | _ -> num_arith p h op a b))
+                          | _ -> unsupported p h op0 a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
+                 | _ -> unsupported p h op0 a b)
+              | None -> unsupported p h op0 a b)
+           | _ -> num_arith p h op0 a b)
+        | _ -> num_arith p h op0 a b))
   | Mult ->
-    (match op with
+    (match op0 with
      | Add ->
        (match a with
         | VStr x ->
           (match b with
            | VStr y -> Ok ((VStr (app x y)), h)
-           | _ -> num_arith p h op a b)
+           | _ -> num_arith p h op0 a b)
         | VRef l ->
           (match b with
            | VRef m ->
@@ -19402,16 +19402,16 @@ let bin_op p h op a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | OList _ -> newv h ((OList t0), (app xs ys))
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
-                 | _ -> unsupported p h op a b)
-              | None -> unsupported p h op a b)
-           | _ -> num_arith p h op a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
+                 | _ -> unsupported p h op0 a b)
+              | None -> unsupported p h op0 a b)
+           | _ -> num_arith p h op0 a b)
         | VTuple x ->
           (match b with
            | VTuple y -> Ok ((VTuple (app x y)), h)
-           | _ -> num_arith p h op a b)
-        | _ -> num_arith p h op a b)
+           | _ -> num_arith p h op0 a b)
+        | _ -> num_arith p h op0 a b)
      | Mult ->
        (match a with
         | VInt n0 ->
@@ -19434,8 +19434,8 @@ let bin_op p h op a b =
                    (match rep_error KByteArray (length xs) n0 h with
                     | Some r -> r
                     | None -> newv h (OBytes, (repeat_seq xs n0)))
-                 | _ -> unsupported p h op a b)
-              | None -> unsupported p h op a b)
+                 | _ -> unsupported p h op0 a b)
+              | None -> unsupported p h op0 a b)
            | VTuple x ->
              (match rep_error KItems (length x) n0 h with
               | Some r -> r
@@ -19444,7 +19444,7 @@ let bin_op p h op a b =
              (match rep_error KBytes (length x) n0 h with
               | Some r -> r
               | None -> Ok ((VBytes (repeat_seq x n0)), h))
-           | _ -> num_arith p h op a b)
+           | _ -> num_arith p h op0 a b)
         | VStr x ->
           (match b with
            | VInt n0 ->
@@ -19452,7 +19452,7 @@ let bin_op p h op a b =
                       n0 h with
               | Some r -> r
               | None -> Ok ((VStr (repeat_seq x n0)), h))
-           | _ -> num_arith p h op a b)
+           | _ -> num_arith p h op0 a b)
         | VRef l ->
           (match b with
            | VInt n0 ->
@@ -19468,8 +19468,8 @@ let bin_op p h op a b =
                    (match rep_error KByteArray (length xs) n0 h with
                     | Some r -> r
                     | None -> newv h (OBytes, (repeat_seq xs n0)))
-                 | _ -> unsupported p h op a b)
-              | None -> unsupported p h op a b)
+                 | _ -> unsupported p h op0 a b)
+              | None -> unsupported p h op0 a b)
            | VRef m ->
              (match oget h l with
               | Some o ->
@@ -19481,16 +19481,16 @@ let bin_op p h op a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | ODict _ ->
-                         (match op with
+                         (match op0 with
                           | BitOr ->
                             let (m0, r) =
                               dict_puts p h (dm_copy ma (length (pairs xs)))
                                 xs (pairs ys)
                             in
                             newv h ((ODict m0), r)
-                          | _ -> unsupported p h op a b)
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
+                          | _ -> unsupported p h op0 a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
                  | OSet ->
                    (match oget h m with
                     | Some o1 ->
@@ -19498,7 +19498,7 @@ let bin_op p h op a b =
                       (match o2 with
                        | OSet ->
                          let inn = fun x zs -> existsb (veqd p h x) zs in
-                         (match op with
+                         (match op0 with
                           | Sub ->
                             newv h (OSet,
                               (filter (fun x -> negb (inn x ys)) xs))
@@ -19509,33 +19509,33 @@ let bin_op p h op a b =
                             newv h (OSet,
                               (app (filter (fun x -> negb (inn x ys)) xs)
                                 (filter (fun y -> negb (inn y xs)) ys)))
-                          | _ -> unsupported p h op a b)
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
-                 | _ -> unsupported p h op a b)
-              | None -> unsupported p h op a b)
-           | _ -> num_arith p h op a b)
+                          | _ -> unsupported p h op0 a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
+                 | _ -> unsupported p h op0 a b)
+              | None -> unsupported p h op0 a b)
+           | _ -> num_arith p h op0 a b)
         | VTuple x ->
           (match b with
            | VInt n0 ->
              (match rep_error KItems (length x) n0 h with
               | Some r -> r
               | None -> Ok ((VTuple (repeat_seq x n0)), h))
-           | _ -> num_arith p h op a b)
+           | _ -> num_arith p h op0 a b)
         | VBytes x ->
           (match b with
            | VInt n0 ->
              (match rep_error KBytes (length x) n0 h with
               | Some r -> r
               | None -> Ok ((VBytes (repeat_seq x n0)), h))
-           | _ -> num_arith p h op a b)
-        | _ -> num_arith p h op a b)
+           | _ -> num_arith p h op0 a b)
+        | _ -> num_arith p h op0 a b)
      | BitAnd ->
        (match a with
         | VBool x ->
           (match b with
            | VBool y -> Ok ((VBool ((&&) x y)), h)
-           | _ -> num_arith p h op a b)
+           | _ -> num_arith p h op0 a b)
         | VRef l ->
           (match b with
            | VRef m ->
@@ -19549,16 +19549,16 @@ let bin_op p h op a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | ODict _ ->
-                         (match op with
+                         (match op0 with
                           | BitOr ->
                             let (m0, r) =
                               dict_puts p h (dm_copy ma (length (pairs xs)))
                                 xs (pairs ys)
                             in
                             newv h ((ODict m0), r)
-                          | _ -> unsupported p h op a b)
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
+                          | _ -> unsupported p h op0 a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
                  | OSet ->
                    (match oget h m with
                     | Some o1 ->
@@ -19566,7 +19566,7 @@ let bin_op p h op a b =
                       (match o2 with
                        | OSet ->
                          let inn = fun x zs -> existsb (veqd p h x) zs in
-                         (match op with
+                         (match op0 with
                           | Sub ->
                             newv h (OSet,
                               (filter (fun x -> negb (inn x ys)) xs))
@@ -19577,19 +19577,19 @@ let bin_op p h op a b =
                             newv h (OSet,
                               (app (filter (fun x -> negb (inn x ys)) xs)
                                 (filter (fun y -> negb (inn y xs)) ys)))
-                          | _ -> unsupported p h op a b)
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
-                 | _ -> unsupported p h op a b)
-              | None -> unsupported p h op a b)
-           | _ -> num_arith p h op a b)
-        | _ -> num_arith p h op a b)
+                          | _ -> unsupported p h op0 a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
+                 | _ -> unsupported p h op0 a b)
+              | None -> unsupported p h op0 a b)
+           | _ -> num_arith p h op0 a b)
+        | _ -> num_arith p h op0 a b)
      | BitOr ->
        (match a with
         | VBool x ->
           (match b with
            | VBool y -> Ok ((VBool ((||) x y)), h)
-           | _ -> num_arith p h op a b)
+           | _ -> num_arith p h op0 a b)
         | VRef l ->
           (match b with
            | VRef m ->
@@ -19603,16 +19603,16 @@ let bin_op p h op a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | ODict _ ->
-                         (match op with
+                         (match op0 with
                           | BitOr ->
                             let (m0, r) =
                               dict_puts p h (dm_copy ma (length (pairs xs)))
                                 xs (pairs ys)
                             in
                             newv h ((ODict m0), r)
-                          | _ -> unsupported p h op a b)
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
+                          | _ -> unsupported p h op0 a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
                  | OSet ->
                    (match oget h m with
                     | Some o1 ->
@@ -19620,7 +19620,7 @@ let bin_op p h op a b =
                       (match o2 with
                        | OSet ->
                          let inn = fun x zs -> existsb (veqd p h x) zs in
-                         (match op with
+                         (match op0 with
                           | Sub ->
                             newv h (OSet,
                               (filter (fun x -> negb (inn x ys)) xs))
@@ -19631,19 +19631,19 @@ let bin_op p h op a b =
                             newv h (OSet,
                               (app (filter (fun x -> negb (inn x ys)) xs)
                                 (filter (fun y -> negb (inn y xs)) ys)))
-                          | _ -> unsupported p h op a b)
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
-                 | _ -> unsupported p h op a b)
-              | None -> unsupported p h op a b)
-           | _ -> num_arith p h op a b)
-        | _ -> num_arith p h op a b)
+                          | _ -> unsupported p h op0 a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
+                 | _ -> unsupported p h op0 a b)
+              | None -> unsupported p h op0 a b)
+           | _ -> num_arith p h op0 a b)
+        | _ -> num_arith p h op0 a b)
      | BitXor ->
        (match a with
         | VBool x ->
           (match b with
            | VBool y -> Ok ((VBool (xorb x y)), h)
-           | _ -> num_arith p h op a b)
+           | _ -> num_arith p h op0 a b)
         | VRef l ->
           (match b with
            | VRef m ->
@@ -19657,16 +19657,16 @@ let bin_op p h op a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | ODict _ ->
-                         (match op with
+                         (match op0 with
                           | BitOr ->
                             let (m0, r) =
                               dict_puts p h (dm_copy ma (length (pairs xs)))
                                 xs (pairs ys)
                             in
                             newv h ((ODict m0), r)
-                          | _ -> unsupported p h op a b)
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
+                          | _ -> unsupported p h op0 a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
                  | OSet ->
                    (match oget h m with
                     | Some o1 ->
@@ -19674,7 +19674,7 @@ let bin_op p h op a b =
                       (match o2 with
                        | OSet ->
                          let inn = fun x zs -> existsb (veqd p h x) zs in
-                         (match op with
+                         (match op0 with
                           | Sub ->
                             newv h (OSet,
                               (filter (fun x -> negb (inn x ys)) xs))
@@ -19685,13 +19685,13 @@ let bin_op p h op a b =
                             newv h (OSet,
                               (app (filter (fun x -> negb (inn x ys)) xs)
                                 (filter (fun y -> negb (inn y xs)) ys)))
-                          | _ -> unsupported p h op a b)
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
-                 | _ -> unsupported p h op a b)
-              | None -> unsupported p h op a b)
-           | _ -> num_arith p h op a b)
-        | _ -> num_arith p h op a b)
+                          | _ -> unsupported p h op0 a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
+                 | _ -> unsupported p h op0 a b)
+              | None -> unsupported p h op0 a b)
+           | _ -> num_arith p h op0 a b)
+        | _ -> num_arith p h op0 a b)
      | _ ->
        (match a with
         | VRef l ->
@@ -19707,16 +19707,16 @@ let bin_op p h op a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | ODict _ ->
-                         (match op with
+                         (match op0 with
                           | BitOr ->
                             let (m0, r) =
                               dict_puts p h (dm_copy ma (length (pairs xs)))
                                 xs (pairs ys)
                             in
                             newv h ((ODict m0), r)
-                          | _ -> unsupported p h op a b)
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
+                          | _ -> unsupported p h op0 a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
                  | OSet ->
                    (match oget h m with
                     | Some o1 ->
@@ -19724,7 +19724,7 @@ let bin_op p h op a b =
                       (match o2 with
                        | OSet ->
                          let inn = fun x zs -> existsb (veqd p h x) zs in
-                         (match op with
+                         (match op0 with
                           | Sub ->
                             newv h (OSet,
                               (filter (fun x -> negb (inn x ys)) xs))
@@ -19735,21 +19735,21 @@ let bin_op p h op a b =
                             newv h (OSet,
                               (app (filter (fun x -> negb (inn x ys)) xs)
                                 (filter (fun y -> negb (inn y xs)) ys)))
-                          | _ -> unsupported p h op a b)
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
-                 | _ -> unsupported p h op a b)
-              | None -> unsupported p h op a b)
-           | _ -> num_arith p h op a b)
-        | _ -> num_arith p h op a b))
+                          | _ -> unsupported p h op0 a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
+                 | _ -> unsupported p h op0 a b)
+              | None -> unsupported p h op0 a b)
+           | _ -> num_arith p h op0 a b)
+        | _ -> num_arith p h op0 a b))
   | FloorDiv ->
-    (match op with
+    (match op0 with
      | Add ->
        (match a with
         | VStr x ->
           (match b with
            | VStr y -> Ok ((VStr (app x y)), h)
-           | _ -> num_arith p h op a b)
+           | _ -> num_arith p h op0 a b)
         | VRef l ->
           (match b with
            | VRef m ->
@@ -19763,16 +19763,16 @@ let bin_op p h op a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | OList _ -> newv h ((OList t0), (app xs ys))
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
-                 | _ -> unsupported p h op a b)
-              | None -> unsupported p h op a b)
-           | _ -> num_arith p h op a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
+                 | _ -> unsupported p h op0 a b)
+              | None -> unsupported p h op0 a b)
+           | _ -> num_arith p h op0 a b)
         | VTuple x ->
           (match b with
            | VTuple y -> Ok ((VTuple (app x y)), h)
-           | _ -> num_arith p h op a b)
-        | _ -> num_arith p h op a b)
+           | _ -> num_arith p h op0 a b)
+        | _ -> num_arith p h op0 a b)
      | Mult ->
        (match a with
         | VInt n0 ->
@@ -19795,8 +19795,8 @@ let bin_op p h op a b =
                    (match rep_error KByteArray (length xs) n0 h with
                     | Some r -> r
                     | None -> newv h (OBytes, (repeat_seq xs n0)))
-                 | _ -> unsupported p h op a b)
-              | None -> unsupported p h op a b)
+                 | _ -> unsupported p h op0 a b)
+              | None -> unsupported p h op0 a b)
            | VTuple x ->
              (match rep_error KItems (length x) n0 h with
               | Some r -> r
@@ -19805,7 +19805,7 @@ let bin_op p h op a b =
              (match rep_error KBytes (length x) n0 h with
               | Some r -> r
               | None -> Ok ((VBytes (repeat_seq x n0)), h))
-           | _ -> num_arith p h op a b)
+           | _ -> num_arith p h op0 a b)
         | VStr x ->
           (match b with
            | VInt n0 ->
@@ -19813,7 +19813,7 @@ let bin_op p h op a b =
                       n0 h with
               | Some r -> r
               | None -> Ok ((VStr (repeat_seq x n0)), h))
-           | _ -> num_arith p h op a b)
+           | _ -> num_arith p h op0 a b)
         | VRef l ->
           (match b with
            | VInt n0 ->
@@ -19829,8 +19829,8 @@ let bin_op p h op a b =
                    (match rep_error KByteArray (length xs) n0 h with
                     | Some r -> r
                     | None -> newv h (OBytes, (repeat_seq xs n0)))
-                 | _ -> unsupported p h op a b)
-              | None -> unsupported p h op a b)
+                 | _ -> unsupported p h op0 a b)
+              | None -> unsupported p h op0 a b)
            | VRef m ->
              (match oget h l with
               | Some o ->
@@ -19842,16 +19842,16 @@ let bin_op p h op a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | ODict _ ->
-                         (match op with
+                         (match op0 with
                           | BitOr ->
                             let (m0, r) =
                               dict_puts p h (dm_copy ma (length (pairs xs)))
                                 xs (pairs ys)
                             in
                             newv h ((ODict m0), r)
-                          | _ -> unsupported p h op a b)
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
+                          | _ -> unsupported p h op0 a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
                  | OSet ->
                    (match oget h m with
                     | Some o1 ->
@@ -19859,7 +19859,7 @@ let bin_op p h op a b =
                       (match o2 with
                        | OSet ->
                          let inn = fun x zs -> existsb (veqd p h x) zs in
-                         (match op with
+                         (match op0 with
                           | Sub ->
                             newv h (OSet,
                               (filter (fun x -> negb (inn x ys)) xs))
@@ -19870,33 +19870,33 @@ let bin_op p h op a b =
                             newv h (OSet,
                               (app (filter (fun x -> negb (inn x ys)) xs)
                                 (filter (fun y -> negb (inn y xs)) ys)))
-                          | _ -> unsupported p h op a b)
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
-                 | _ -> unsupported p h op a b)
-              | None -> unsupported p h op a b)
-           | _ -> num_arith p h op a b)
+                          | _ -> unsupported p h op0 a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
+                 | _ -> unsupported p h op0 a b)
+              | None -> unsupported p h op0 a b)
+           | _ -> num_arith p h op0 a b)
         | VTuple x ->
           (match b with
            | VInt n0 ->
              (match rep_error KItems (length x) n0 h with
               | Some r -> r
               | None -> Ok ((VTuple (repeat_seq x n0)), h))
-           | _ -> num_arith p h op a b)
+           | _ -> num_arith p h op0 a b)
         | VBytes x ->
           (match b with
            | VInt n0 ->
              (match rep_error KBytes (length x) n0 h with
               | Some r -> r
               | None -> Ok ((VBytes (repeat_seq x n0)), h))
-           | _ -> num_arith p h op a b)
-        | _ -> num_arith p h op a b)
+           | _ -> num_arith p h op0 a b)
+        | _ -> num_arith p h op0 a b)
      | BitAnd ->
        (match a with
         | VBool x ->
           (match b with
            | VBool y -> Ok ((VBool ((&&) x y)), h)
-           | _ -> num_arith p h op a b)
+           | _ -> num_arith p h op0 a b)
         | VRef l ->
           (match b with
            | VRef m ->
@@ -19910,16 +19910,16 @@ let bin_op p h op a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | ODict _ ->
-                         (match op with
+                         (match op0 with
                           | BitOr ->
                             let (m0, r) =
                               dict_puts p h (dm_copy ma (length (pairs xs)))
                                 xs (pairs ys)
                             in
                             newv h ((ODict m0), r)
-                          | _ -> unsupported p h op a b)
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
+                          | _ -> unsupported p h op0 a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
                  | OSet ->
                    (match oget h m with
                     | Some o1 ->
@@ -19927,7 +19927,7 @@ let bin_op p h op a b =
                       (match o2 with
                        | OSet ->
                          let inn = fun x zs -> existsb (veqd p h x) zs in
-                         (match op with
+                         (match op0 with
                           | Sub ->
                             newv h (OSet,
                               (filter (fun x -> negb (inn x ys)) xs))
@@ -19938,19 +19938,19 @@ let bin_op p h op a b =
                             newv h (OSet,
                               (app (filter (fun x -> negb (inn x ys)) xs)
                                 (filter (fun y -> negb (inn y xs)) ys)))
-                          | _ -> unsupported p h op a b)
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
-                 | _ -> unsupported p h op a b)
-              | None -> unsupported p h op a b)
-           | _ -> num_arith p h op a b)
-        | _ -> num_arith p h op a b)
+                          | _ -> unsupported p h op0 a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
+                 | _ -> unsupported p h op0 a b)
+              | None -> unsupported p h op0 a b)
+           | _ -> num_arith p h op0 a b)
+        | _ -> num_arith p h op0 a b)
      | BitOr ->
        (match a with
         | VBool x ->
           (match b with
            | VBool y -> Ok ((VBool ((||) x y)), h)
-           | _ -> num_arith p h op a b)
+           | _ -> num_arith p h op0 a b)
         | VRef l ->
           (match b with
            | VRef m ->
@@ -19964,16 +19964,16 @@ let bin_op p h op a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | ODict _ ->
-                         (match op with
+                         (match op0 with
                           | BitOr ->
                             let (m0, r) =
                               dict_puts p h (dm_copy ma (length (pairs xs)))
                                 xs (pairs ys)
                             in
                             newv h ((ODict m0), r)
-                          | _ -> unsupported p h op a b)
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
+                          | _ -> unsupported p h op0 a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
                  | OSet ->
                    (match oget h m with
                     | Some o1 ->
@@ -19981,7 +19981,7 @@ let bin_op p h op a b =
                       (match o2 with
                        | OSet ->
                          let inn = fun x zs -> existsb (veqd p h x) zs in
-                         (match op with
+                         (match op0 with
                           | Sub ->
                             newv h (OSet,
                               (filter (fun x -> negb (inn x ys)) xs))
@@ -19992,19 +19992,19 @@ let bin_op p h op a b =
                             newv h (OSet,
                               (app (filter (fun x -> negb (inn x ys)) xs)
                                 (filter (fun y -> negb (inn y xs)) ys)))
-                          | _ -> unsupported p h op a b)
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
-                 | _ -> unsupported p h op a b)
-              | None -> unsupported p h op a b)
-           | _ -> num_arith p h op a b)
-        | _ -> num_arith p h op a b)
+                          | _ -> unsupported p h op0 a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
+                 | _ -> unsupported p h op0 a b)
+              | None -> unsupported p h op0 a b)
+           | _ -> num_arith p h op0 a b)
+        | _ -> num_arith p h op0 a b)
      | BitXor ->
        (match a with
         | VBool x ->
           (match b with
            | VBool y -> Ok ((VBool (xorb x y)), h)
-           | _ -> num_arith p h op a b)
+           | _ -> num_arith p h op0 a b)
         | VRef l ->
           (match b with
            | VRef m ->
@@ -20018,16 +20018,16 @@ let bin_op p h op a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | ODict _ ->
-                         (match op with
+                         (match op0 with
                           | BitOr ->
                             let (m0, r) =
                               dict_puts p h (dm_copy ma (length (pairs xs)))
                                 xs (pairs ys)
                             in
                             newv h ((ODict m0), r)
-                          | _ -> unsupported p h op a b)
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
+                          | _ -> unsupported p h op0 a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
                  | OSet ->
                    (match oget h m with
                     | Some o1 ->
@@ -20035,7 +20035,7 @@ let bin_op p h op a b =
                       (match o2 with
                        | OSet ->
                          let inn = fun x zs -> existsb (veqd p h x) zs in
-                         (match op with
+                         (match op0 with
                           | Sub ->
                             newv h (OSet,
                               (filter (fun x -> negb (inn x ys)) xs))
@@ -20046,13 +20046,13 @@ let bin_op p h op a b =
                             newv h (OSet,
                               (app (filter (fun x -> negb (inn x ys)) xs)
                                 (filter (fun y -> negb (inn y xs)) ys)))
-                          | _ -> unsupported p h op a b)
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
-                 | _ -> unsupported p h op a b)
-              | None -> unsupported p h op a b)
-           | _ -> num_arith p h op a b)
-        | _ -> num_arith p h op a b)
+                          | _ -> unsupported p h op0 a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
+                 | _ -> unsupported p h op0 a b)
+              | None -> unsupported p h op0 a b)
+           | _ -> num_arith p h op0 a b)
+        | _ -> num_arith p h op0 a b)
      | _ ->
        (match a with
         | VRef l ->
@@ -20068,16 +20068,16 @@ let bin_op p h op a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | ODict _ ->
-                         (match op with
+                         (match op0 with
                           | BitOr ->
                             let (m0, r) =
                               dict_puts p h (dm_copy ma (length (pairs xs)))
                                 xs (pairs ys)
                             in
                             newv h ((ODict m0), r)
-                          | _ -> unsupported p h op a b)
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
+                          | _ -> unsupported p h op0 a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
                  | OSet ->
                    (match oget h m with
                     | Some o1 ->
@@ -20085,7 +20085,7 @@ let bin_op p h op a b =
                       (match o2 with
                        | OSet ->
                          let inn = fun x zs -> existsb (veqd p h x) zs in
-                         (match op with
+                         (match op0 with
                           | Sub ->
                             newv h (OSet,
                               (filter (fun x -> negb (inn x ys)) xs))
@@ -20096,21 +20096,21 @@ let bin_op p h op a b =
                             newv h (OSet,
                               (app (filter (fun x -> negb (inn x ys)) xs)
                                 (filter (fun y -> negb (inn y xs)) ys)))
-                          | _ -> unsupported p h op a b)
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
-                 | _ -> unsupported p h op a b)
-              | None -> unsupported p h op a b)
-           | _ -> num_arith p h op a b)
-        | _ -> num_arith p h op a b))
+                          | _ -> unsupported p h op0 a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
+                 | _ -> unsupported p h op0 a b)
+              | None -> unsupported p h op0 a b)
+           | _ -> num_arith p h op0 a b)
+        | _ -> num_arith p h op0 a b))
   | Mod ->
-    (match op with
+    (match op0 with
      | Add ->
        (match a with
         | VStr x ->
           (match b with
            | VStr y -> Ok ((VStr (app x y)), h)
-           | _ -> num_arith p h op a b)
+           | _ -> num_arith p h op0 a b)
         | VRef l ->
           (match b with
            | VRef m ->
@@ -20124,16 +20124,16 @@ let bin_op p h op a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | OList _ -> newv h ((OList t0), (app xs ys))
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
-                 | _ -> unsupported p h op a b)
-              | None -> unsupported p h op a b)
-           | _ -> num_arith p h op a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
+                 | _ -> unsupported p h op0 a b)
+              | None -> unsupported p h op0 a b)
+           | _ -> num_arith p h op0 a b)
         | VTuple x ->
           (match b with
            | VTuple y -> Ok ((VTuple (app x y)), h)
-           | _ -> num_arith p h op a b)
-        | _ -> num_arith p h op a b)
+           | _ -> num_arith p h op0 a b)
+        | _ -> num_arith p h op0 a b)
      | Mult ->
        (match a with
         | VInt n0 ->
@@ -20156,8 +20156,8 @@ let bin_op p h op a b =
                    (match rep_error KByteArray (length xs) n0 h with
                     | Some r -> r
                     | None -> newv h (OBytes, (repeat_seq xs n0)))
-                 | _ -> unsupported p h op a b)
-              | None -> unsupported p h op a b)
+                 | _ -> unsupported p h op0 a b)
+              | None -> unsupported p h op0 a b)
            | VTuple x ->
              (match rep_error KItems (length x) n0 h with
               | Some r -> r
@@ -20166,7 +20166,7 @@ let bin_op p h op a b =
              (match rep_error KBytes (length x) n0 h with
               | Some r -> r
               | None -> Ok ((VBytes (repeat_seq x n0)), h))
-           | _ -> num_arith p h op a b)
+           | _ -> num_arith p h op0 a b)
         | VStr x ->
           (match b with
            | VInt n0 ->
@@ -20174,7 +20174,7 @@ let bin_op p h op a b =
                       n0 h with
               | Some r -> r
               | None -> Ok ((VStr (repeat_seq x n0)), h))
-           | _ -> num_arith p h op a b)
+           | _ -> num_arith p h op0 a b)
         | VRef l ->
           (match b with
            | VInt n0 ->
@@ -20190,8 +20190,8 @@ let bin_op p h op a b =
                    (match rep_error KByteArray (length xs) n0 h with
                     | Some r -> r
                     | None -> newv h (OBytes, (repeat_seq xs n0)))
-                 | _ -> unsupported p h op a b)
-              | None -> unsupported p h op a b)
+                 | _ -> unsupported p h op0 a b)
+              | None -> unsupported p h op0 a b)
            | VRef m ->
              (match oget h l with
               | Some o ->
@@ -20203,16 +20203,16 @@ let bin_op p h op a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | ODict _ ->
-                         (match op with
+                         (match op0 with
                           | BitOr ->
                             let (m0, r) =
                               dict_puts p h (dm_copy ma (length (pairs xs)))
                                 xs (pairs ys)
                             in
                             newv h ((ODict m0), r)
-                          | _ -> unsupported p h op a b)
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
+                          | _ -> unsupported p h op0 a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
                  | OSet ->
                    (match oget h m with
                     | Some o1 ->
@@ -20220,7 +20220,7 @@ let bin_op p h op a b =
                       (match o2 with
                        | OSet ->
                          let inn = fun x zs -> existsb (veqd p h x) zs in
-                         (match op with
+                         (match op0 with
                           | Sub ->
                             newv h (OSet,
                               (filter (fun x -> negb (inn x ys)) xs))
@@ -20231,33 +20231,33 @@ let bin_op p h op a b =
                             newv h (OSet,
                               (app (filter (fun x -> negb (inn x ys)) xs)
                                 (filter (fun y -> negb (inn y xs)) ys)))
-                          | _ -> unsupported p h op a b)
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
-                 | _ -> unsupported p h op a b)
-              | None -> unsupported p h op a b)
-           | _ -> num_arith p h op a b)
+                          | _ -> unsupported p h op0 a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
+                 | _ -> unsupported p h op0 a b)
+              | None -> unsupported p h op0 a b)
+           | _ -> num_arith p h op0 a b)
         | VTuple x ->
           (match b with
            | VInt n0 ->
              (match rep_error KItems (length x) n0 h with
               | Some r -> r
               | None -> Ok ((VTuple (repeat_seq x n0)), h))
-           | _ -> num_arith p h op a b)
+           | _ -> num_arith p h op0 a b)
         | VBytes x ->
           (match b with
            | VInt n0 ->
              (match rep_error KBytes (length x) n0 h with
               | Some r -> r
               | None -> Ok ((VBytes (repeat_seq x n0)), h))
-           | _ -> num_arith p h op a b)
-        | _ -> num_arith p h op a b)
+           | _ -> num_arith p h op0 a b)
+        | _ -> num_arith p h op0 a b)
      | BitAnd ->
        (match a with
         | VBool x ->
           (match b with
            | VBool y -> Ok ((VBool ((&&) x y)), h)
-           | _ -> num_arith p h op a b)
+           | _ -> num_arith p h op0 a b)
         | VRef l ->
           (match b with
            | VRef m ->
@@ -20271,16 +20271,16 @@ let bin_op p h op a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | ODict _ ->
-                         (match op with
+                         (match op0 with
                           | BitOr ->
                             let (m0, r) =
                               dict_puts p h (dm_copy ma (length (pairs xs)))
                                 xs (pairs ys)
                             in
                             newv h ((ODict m0), r)
-                          | _ -> unsupported p h op a b)
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
+                          | _ -> unsupported p h op0 a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
                  | OSet ->
                    (match oget h m with
                     | Some o1 ->
@@ -20288,7 +20288,7 @@ let bin_op p h op a b =
                       (match o2 with
                        | OSet ->
                          let inn = fun x zs -> existsb (veqd p h x) zs in
-                         (match op with
+                         (match op0 with
                           | Sub ->
                             newv h (OSet,
                               (filter (fun x -> negb (inn x ys)) xs))
@@ -20299,19 +20299,19 @@ let bin_op p h op a b =
                             newv h (OSet,
                               (app (filter (fun x -> negb (inn x ys)) xs)
                                 (filter (fun y -> negb (inn y xs)) ys)))
-                          | _ -> unsupported p h op a b)
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
-                 | _ -> unsupported p h op a b)
-              | None -> unsupported p h op a b)
-           | _ -> num_arith p h op a b)
-        | _ -> num_arith p h op a b)
+                          | _ -> unsupported p h op0 a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
+                 | _ -> unsupported p h op0 a b)
+              | None -> unsupported p h op0 a b)
+           | _ -> num_arith p h op0 a b)
+        | _ -> num_arith p h op0 a b)
      | BitOr ->
        (match a with
         | VBool x ->
           (match b with
            | VBool y -> Ok ((VBool ((||) x y)), h)
-           | _ -> num_arith p h op a b)
+           | _ -> num_arith p h op0 a b)
         | VRef l ->
           (match b with
            | VRef m ->
@@ -20325,16 +20325,16 @@ let bin_op p h op a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | ODict _ ->
-                         (match op with
+                         (match op0 with
                           | BitOr ->
                             let (m0, r) =
                               dict_puts p h (dm_copy ma (length (pairs xs)))
                                 xs (pairs ys)
                             in
                             newv h ((ODict m0), r)
-                          | _ -> unsupported p h op a b)
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
+                          | _ -> unsupported p h op0 a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
                  | OSet ->
                    (match oget h m with
                     | Some o1 ->
@@ -20342,7 +20342,7 @@ let bin_op p h op a b =
                       (match o2 with
                        | OSet ->
                          let inn = fun x zs -> existsb (veqd p h x) zs in
-                         (match op with
+                         (match op0 with
                           | Sub ->
                             newv h (OSet,
                               (filter (fun x -> negb (inn x ys)) xs))
@@ -20353,19 +20353,19 @@ let bin_op p h op a b =
                             newv h (OSet,
                               (app (filter (fun x -> negb (inn x ys)) xs)
                                 (filter (fun y -> negb (inn y xs)) ys)))
-                          | _ -> unsupported p h op a b)
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
-                 | _ -> unsupported p h op a b)
-              | None -> unsupported p h op a b)
-           | _ -> num_arith p h op a b)
-        | _ -> num_arith p h op a b)
+                          | _ -> unsupported p h op0 a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
+                 | _ -> unsupported p h op0 a b)
+              | None -> unsupported p h op0 a b)
+           | _ -> num_arith p h op0 a b)
+        | _ -> num_arith p h op0 a b)
      | BitXor ->
        (match a with
         | VBool x ->
           (match b with
            | VBool y -> Ok ((VBool (xorb x y)), h)
-           | _ -> num_arith p h op a b)
+           | _ -> num_arith p h op0 a b)
         | VRef l ->
           (match b with
            | VRef m ->
@@ -20379,16 +20379,16 @@ let bin_op p h op a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | ODict _ ->
-                         (match op with
+                         (match op0 with
                           | BitOr ->
                             let (m0, r) =
                               dict_puts p h (dm_copy ma (length (pairs xs)))
                                 xs (pairs ys)
                             in
                             newv h ((ODict m0), r)
-                          | _ -> unsupported p h op a b)
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
+                          | _ -> unsupported p h op0 a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
                  | OSet ->
                    (match oget h m with
                     | Some o1 ->
@@ -20396,7 +20396,7 @@ let bin_op p h op a b =
                       (match o2 with
                        | OSet ->
                          let inn = fun x zs -> existsb (veqd p h x) zs in
-                         (match op with
+                         (match op0 with
                           | Sub ->
                             newv h (OSet,
                               (filter (fun x -> negb (inn x ys)) xs))
@@ -20407,13 +20407,13 @@ let bin_op p h op a b =
                             newv h (OSet,
                               (app (filter (fun x -> negb (inn x ys)) xs)
                                 (filter (fun y -> negb (inn y xs)) ys)))
-                          | _ -> unsupported p h op a b)
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
-                 | _ -> unsupported p h op a b)
-              | None -> unsupported p h op a b)
-           | _ -> num_arith p h op a b)
-        | _ -> num_arith p h op a b)
+                          | _ -> unsupported p h op0 a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
+                 | _ -> unsupported p h op0 a b)
+              | None -> unsupported p h op0 a b)
+           | _ -> num_arith p h op0 a b)
+        | _ -> num_arith p h op0 a b)
      | _ ->
        (match a with
         | VRef l ->
@@ -20429,16 +20429,16 @@ let bin_op p h op a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | ODict _ ->
-                         (match op with
+                         (match op0 with
                           | BitOr ->
                             let (m0, r) =
                               dict_puts p h (dm_copy ma (length (pairs xs)))
                                 xs (pairs ys)
                             in
                             newv h ((ODict m0), r)
-                          | _ -> unsupported p h op a b)
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
+                          | _ -> unsupported p h op0 a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
                  | OSet ->
                    (match oget h m with
                     | Some o1 ->
@@ -20446,7 +20446,7 @@ let bin_op p h op a b =
                       (match o2 with
                        | OSet ->
                          let inn = fun x zs -> existsb (veqd p h x) zs in
-                         (match op with
+                         (match op0 with
                           | Sub ->
                             newv h (OSet,
                               (filter (fun x -> negb (inn x ys)) xs))
@@ -20457,21 +20457,21 @@ let bin_op p h op a b =
                             newv h (OSet,
                               (app (filter (fun x -> negb (inn x ys)) xs)
                                 (filter (fun y -> negb (inn y xs)) ys)))
-                          | _ -> unsupported p h op a b)
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
-                 | _ -> unsupported p h op a b)
-              | None -> unsupported p h op a b)
-           | _ -> num_arith p h op a b)
-        | _ -> num_arith p h op a b))
+                          | _ -> unsupported p h op0 a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
+                 | _ -> unsupported p h op0 a b)
+              | None -> unsupported p h op0 a b)
+           | _ -> num_arith p h op0 a b)
+        | _ -> num_arith p h op0 a b))
   | Pow ->
-    (match op with
+    (match op0 with
      | Add ->
        (match a with
         | VStr x ->
           (match b with
            | VStr y -> Ok ((VStr (app x y)), h)
-           | _ -> num_arith p h op a b)
+           | _ -> num_arith p h op0 a b)
         | VRef l ->
           (match b with
            | VRef m ->
@@ -20485,16 +20485,16 @@ let bin_op p h op a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | OList _ -> newv h ((OList t0), (app xs ys))
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
-                 | _ -> unsupported p h op a b)
-              | None -> unsupported p h op a b)
-           | _ -> num_arith p h op a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
+                 | _ -> unsupported p h op0 a b)
+              | None -> unsupported p h op0 a b)
+           | _ -> num_arith p h op0 a b)
         | VTuple x ->
           (match b with
            | VTuple y -> Ok ((VTuple (app x y)), h)
-           | _ -> num_arith p h op a b)
-        | _ -> num_arith p h op a b)
+           | _ -> num_arith p h op0 a b)
+        | _ -> num_arith p h op0 a b)
      | Mult ->
        (match a with
         | VInt n0 ->
@@ -20517,8 +20517,8 @@ let bin_op p h op a b =
                    (match rep_error KByteArray (length xs) n0 h with
                     | Some r -> r
                     | None -> newv h (OBytes, (repeat_seq xs n0)))
-                 | _ -> unsupported p h op a b)
-              | None -> unsupported p h op a b)
+                 | _ -> unsupported p h op0 a b)
+              | None -> unsupported p h op0 a b)
            | VTuple x ->
              (match rep_error KItems (length x) n0 h with
               | Some r -> r
@@ -20527,7 +20527,7 @@ let bin_op p h op a b =
              (match rep_error KBytes (length x) n0 h with
               | Some r -> r
               | None -> Ok ((VBytes (repeat_seq x n0)), h))
-           | _ -> num_arith p h op a b)
+           | _ -> num_arith p h op0 a b)
         | VStr x ->
           (match b with
            | VInt n0 ->
@@ -20535,7 +20535,7 @@ let bin_op p h op a b =
                       n0 h with
               | Some r -> r
               | None -> Ok ((VStr (repeat_seq x n0)), h))
-           | _ -> num_arith p h op a b)
+           | _ -> num_arith p h op0 a b)
         | VRef l ->
           (match b with
            | VInt n0 ->
@@ -20551,8 +20551,8 @@ let bin_op p h op a b =
                    (match rep_error KByteArray (length xs) n0 h with
                     | Some r -> r
                     | None -> newv h (OBytes, (repeat_seq xs n0)))
-                 | _ -> unsupported p h op a b)
-              | None -> unsupported p h op a b)
+                 | _ -> unsupported p h op0 a b)
+              | None -> unsupported p h op0 a b)
            | VRef m ->
              (match oget h l with
               | Some o ->
@@ -20564,16 +20564,16 @@ let bin_op p h op a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | ODict _ ->
-                         (match op with
+                         (match op0 with
                           | BitOr ->
                             let (m0, r) =
                               dict_puts p h (dm_copy ma (length (pairs xs)))
                                 xs (pairs ys)
                             in
                             newv h ((ODict m0), r)
-                          | _ -> unsupported p h op a b)
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
+                          | _ -> unsupported p h op0 a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
                  | OSet ->
                    (match oget h m with
                     | Some o1 ->
@@ -20581,7 +20581,7 @@ let bin_op p h op a b =
                       (match o2 with
                        | OSet ->
                          let inn = fun x zs -> existsb (veqd p h x) zs in
-                         (match op with
+                         (match op0 with
                           | Sub ->
                             newv h (OSet,
                               (filter (fun x -> negb (inn x ys)) xs))
@@ -20592,33 +20592,33 @@ let bin_op p h op a b =
                             newv h (OSet,
                               (app (filter (fun x -> negb (inn x ys)) xs)
                                 (filter (fun y -> negb (inn y xs)) ys)))
-                          | _ -> unsupported p h op a b)
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
-                 | _ -> unsupported p h op a b)
-              | None -> unsupported p h op a b)
-           | _ -> num_arith p h op a b)
+                          | _ -> unsupported p h op0 a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
+                 | _ -> unsupported p h op0 a b)
+              | None -> unsupported p h op0 a b)
+           | _ -> num_arith p h op0 a b)
         | VTuple x ->
           (match b with
            | VInt n0 ->
              (match rep_error KItems (length x) n0 h with
               | Some r -> r
               | None -> Ok ((VTuple (repeat_seq x n0)), h))
-           | _ -> num_arith p h op a b)
+           | _ -> num_arith p h op0 a b)
         | VBytes x ->
           (match b with
            | VInt n0 ->
              (match rep_error KBytes (length x) n0 h with
               | Some r -> r
               | None -> Ok ((VBytes (repeat_seq x n0)), h))
-           | _ -> num_arith p h op a b)
-        | _ -> num_arith p h op a b)
+           | _ -> num_arith p h op0 a b)
+        | _ -> num_arith p h op0 a b)
      | BitAnd ->
        (match a with
         | VBool x ->
           (match b with
            | VBool y -> Ok ((VBool ((&&) x y)), h)
-           | _ -> num_arith p h op a b)
+           | _ -> num_arith p h op0 a b)
         | VRef l ->
           (match b with
            | VRef m ->
@@ -20632,16 +20632,16 @@ let bin_op p h op a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | ODict _ ->
-                         (match op with
+                         (match op0 with
                           | BitOr ->
                             let (m0, r) =
                               dict_puts p h (dm_copy ma (length (pairs xs)))
                                 xs (pairs ys)
                             in
                             newv h ((ODict m0), r)
-                          | _ -> unsupported p h op a b)
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
+                          | _ -> unsupported p h op0 a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
                  | OSet ->
                    (match oget h m with
                     | Some o1 ->
@@ -20649,7 +20649,7 @@ let bin_op p h op a b =
                       (match o2 with
                        | OSet ->
                          let inn = fun x zs -> existsb (veqd p h x) zs in
-                         (match op with
+                         (match op0 with
                           | Sub ->
                             newv h (OSet,
                               (filter (fun x -> negb (inn x ys)) xs))
@@ -20660,19 +20660,19 @@ let bin_op p h op a b =
                             newv h (OSet,
                               (app (filter (fun x -> negb (inn x ys)) xs)
                                 (filter (fun y -> negb (inn y xs)) ys)))
-                          | _ -> unsupported p h op a b)
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
-                 | _ -> unsupported p h op a b)
-              | None -> unsupported p h op a b)
-           | _ -> num_arith p h op a b)
-        | _ -> num_arith p h op a b)
+                          | _ -> unsupported p h op0 a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
+                 | _ -> unsupported p h op0 a b)
+              | None -> unsupported p h op0 a b)
+           | _ -> num_arith p h op0 a b)
+        | _ -> num_arith p h op0 a b)
      | BitOr ->
        (match a with
         | VBool x ->
           (match b with
            | VBool y -> Ok ((VBool ((||) x y)), h)
-           | _ -> num_arith p h op a b)
+           | _ -> num_arith p h op0 a b)
         | VRef l ->
           (match b with
            | VRef m ->
@@ -20686,16 +20686,16 @@ let bin_op p h op a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | ODict _ ->
-                         (match op with
+                         (match op0 with
                           | BitOr ->
                             let (m0, r) =
                               dict_puts p h (dm_copy ma (length (pairs xs)))
                                 xs (pairs ys)
                             in
                             newv h ((ODict m0), r)
-                          | _ -> unsupported p h op a b)
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
+                          | _ -> unsupported p h op0 a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
                  | OSet ->
                    (match oget h m with
                     | Some o1 ->
@@ -20703,7 +20703,7 @@ let bin_op p h op a b =
                       (match o2 with
                        | OSet ->
                          let inn = fun x zs -> existsb (veqd p h x) zs in
-                         (match op with
+                         (match op0 with
                           | Sub ->
                             newv h (OSet,
                               (filter (fun x -> negb (inn x ys)) xs))
@@ -20714,19 +20714,19 @@ let bin_op p h op a b =
                             newv h (OSet,
                               (app (filter (fun x -> negb (inn x ys)) xs)
                                 (filter (fun y -> negb (inn y xs)) ys)))
-                          | _ -> unsupported p h op a b)
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
-                 | _ -> unsupported p h op a b)
-              | None -> unsupported p h op a b)
-           | _ -> num_arith p h op a b)
-        | _ -> num_arith p h op a b)
+                          | _ -> unsupported p h op0 a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
+                 | _ -> unsupported p h op0 a b)
+              | None -> unsupported p h op0 a b)
+           | _ -> num_arith p h op0 a b)
+        | _ -> num_arith p h op0 a b)
      | BitXor ->
        (match a with
         | VBool x ->
           (match b with
            | VBool y -> Ok ((VBool (xorb x y)), h)
-           | _ -> num_arith p h op a b)
+           | _ -> num_arith p h op0 a b)
         | VRef l ->
           (match b with
            | VRef m ->
@@ -20740,16 +20740,16 @@ let bin_op p h op a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | ODict _ ->
-                         (match op with
+                         (match op0 with
                           | BitOr ->
                             let (m0, r) =
                               dict_puts p h (dm_copy ma (length (pairs xs)))
                                 xs (pairs ys)
                             in
                             newv h ((ODict m0), r)
-                          | _ -> unsupported p h op a b)
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
+                          | _ -> unsupported p h op0 a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
                  | OSet ->
                    (match oget h m with
                     | Some o1 ->
@@ -20757,7 +20757,7 @@ let bin_op p h op a b =
                       (match o2 with
                        | OSet ->
                          let inn = fun x zs -> existsb (veqd p h x) zs in
-                         (match op with
+                         (match op0 with
                           | Sub ->
                             newv h (OSet,
                               (filter (fun x -> negb (inn x ys)) xs))
@@ -20768,13 +20768,13 @@ let bin_op p h op a b =
                             newv h (OSet,
                               (app (filter (fun x -> negb (inn x ys)) xs)
                                 (filter (fun y -> negb (inn y xs)) ys)))
-                          | _ -> unsupported p h op a b)
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
-                 | _ -> unsupported p h op a b)
-              | None -> unsupported p h op a b)
-           | _ -> num_arith p h op a b)
-        | _ -> num_arith p h op a b)
+                          | _ -> unsupported p h op0 a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
+                 | _ -> unsupported p h op0 a b)
+              | None -> unsupported p h op0 a b)
+           | _ -> num_arith p h op0 a b)
+        | _ -> num_arith p h op0 a b)
      | _ ->
        (match a with
         | VRef l ->
@@ -20790,16 +20790,16 @@ let bin_op p h op a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | ODict _ ->
-                         (match op with
+                         (match op0 with
                           | BitOr ->
                             let (m0, r) =
                               dict_puts p h (dm_copy ma (length (pairs xs)))
                                 xs (pairs ys)
                             in
                             newv h ((ODict m0), r)
-                          | _ -> unsupported p h op a b)
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
+                          | _ -> unsupported p h op0 a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
                  | OSet ->
                    (match oget h m with
                     | Some o1 ->
@@ -20807,7 +20807,7 @@ let bin_op p h op a b =
                       (match o2 with
                        | OSet ->
                          let inn = fun x zs -> existsb (veqd p h x) zs in
-                         (match op with
+                         (match op0 with
                           | Sub ->
                             newv h (OSet,
                               (filter (fun x -> negb (inn x ys)) xs))
@@ -20818,21 +20818,21 @@ let bin_op p h op a b =
                             newv h (OSet,
                               (app (filter (fun x -> negb (inn x ys)) xs)
                                 (filter (fun y -> negb (inn y xs)) ys)))
-                          | _ -> unsupported p h op a b)
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
-                 | _ -> unsupported p h op a b)
-              | None -> unsupported p h op a b)
-           | _ -> num_arith p h op a b)
-        | _ -> num_arith p h op a b))
+                          | _ -> unsupported p h op0 a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
+                 | _ -> unsupported p h op0 a b)
+              | None -> unsupported p h op0 a b)
+           | _ -> num_arith p h op0 a b)
+        | _ -> num_arith p h op0 a b))
   | LShift ->
-    (match op with
+    (match op0 with
      | Add ->
        (match a with
         | VStr x ->
           (match b with
            | VStr y -> Ok ((VStr (app x y)), h)
-           | _ -> num_arith p h op a b)
+           | _ -> num_arith p h op0 a b)
         | VRef l ->
           (match b with
            | VRef m ->
@@ -20846,16 +20846,16 @@ let bin_op p h op a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | OList _ -> newv h ((OList t0), (app xs ys))
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
-                 | _ -> unsupported p h op a b)
-              | None -> unsupported p h op a b)
-           | _ -> num_arith p h op a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
+                 | _ -> unsupported p h op0 a b)
+              | None -> unsupported p h op0 a b)
+           | _ -> num_arith p h op0 a b)
         | VTuple x ->
           (match b with
            | VTuple y -> Ok ((VTuple (app x y)), h)
-           | _ -> num_arith p h op a b)
-        | _ -> num_arith p h op a b)
+           | _ -> num_arith p h op0 a b)
+        | _ -> num_arith p h op0 a b)
      | Mult ->
        (match a with
         | VInt n0 ->
@@ -20878,8 +20878,8 @@ let bin_op p h op a b =
                    (match rep_error KByteArray (length xs) n0 h with
                     | Some r -> r
                     | None -> newv h (OBytes, (repeat_seq xs n0)))
-                 | _ -> unsupported p h op a b)
-              | None -> unsupported p h op a b)
+                 | _ -> unsupported p h op0 a b)
+              | None -> unsupported p h op0 a b)
            | VTuple x ->
              (match rep_error KItems (length x) n0 h with
               | Some r -> r
@@ -20888,7 +20888,7 @@ let bin_op p h op a b =
              (match rep_error KBytes (length x) n0 h with
               | Some r -> r
               | None -> Ok ((VBytes (repeat_seq x n0)), h))
-           | _ -> num_arith p h op a b)
+           | _ -> num_arith p h op0 a b)
         | VStr x ->
           (match b with
            | VInt n0 ->
@@ -20896,7 +20896,7 @@ let bin_op p h op a b =
                       n0 h with
               | Some r -> r
               | None -> Ok ((VStr (repeat_seq x n0)), h))
-           | _ -> num_arith p h op a b)
+           | _ -> num_arith p h op0 a b)
         | VRef l ->
           (match b with
            | VInt n0 ->
@@ -20912,8 +20912,8 @@ let bin_op p h op a b =
                    (match rep_error KByteArray (length xs) n0 h with
                     | Some r -> r
                     | None -> newv h (OBytes, (repeat_seq xs n0)))
-                 | _ -> unsupported p h op a b)
-              | None -> unsupported p h op a b)
+                 | _ -> unsupported p h op0 a b)
+              | None -> unsupported p h op0 a b)
            | VRef m ->
              (match oget h l with
               | Some o ->
@@ -20925,16 +20925,16 @@ let bin_op p h op a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | ODict _ ->
-                         (match op with
+                         (match op0 with
                           | BitOr ->
                             let (m0, r) =
                               dict_puts p h (dm_copy ma (length (pairs xs)))
                                 xs (pairs ys)
                             in
                             newv h ((ODict m0), r)
-                          | _ -> unsupported p h op a b)
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
+                          | _ -> unsupported p h op0 a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
                  | OSet ->
                    (match oget h m with
                     | Some o1 ->
@@ -20942,7 +20942,7 @@ let bin_op p h op a b =
                       (match o2 with
                        | OSet ->
                          let inn = fun x zs -> existsb (veqd p h x) zs in
-                         (match op with
+                         (match op0 with
                           | Sub ->
                             newv h (OSet,
                               (filter (fun x -> negb (inn x ys)) xs))
@@ -20953,33 +20953,33 @@ let bin_op p h op a b =
                             newv h (OSet,
                               (app (filter (fun x -> negb (inn x ys)) xs)
                                 (filter (fun y -> negb (inn y xs)) ys)))
-                          | _ -> unsupported p h op a b)
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
-                 | _ -> unsupported p h op a b)
-              | None -> unsupported p h op a b)
-           | _ -> num_arith p h op a b)
+                          | _ -> unsupported p h op0 a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
+                 | _ -> unsupported p h op0 a b)
+              | None -> unsupported p h op0 a b)
+           | _ -> num_arith p h op0 a b)
         | VTuple x ->
           (match b with
            | VInt n0 ->
              (match rep_error KItems (length x) n0 h with
               | Some r -> r
               | None -> Ok ((VTuple (repeat_seq x n0)), h))
-           | _ -> num_arith p h op a b)
+           | _ -> num_arith p h op0 a b)
         | VBytes x ->
           (match b with
            | VInt n0 ->
              (match rep_error KBytes (length x) n0 h with
               | Some r -> r
               | None -> Ok ((VBytes (repeat_seq x n0)), h))
-           | _ -> num_arith p h op a b)
-        | _ -> num_arith p h op a b)
+           | _ -> num_arith p h op0 a b)
+        | _ -> num_arith p h op0 a b)
      | BitAnd ->
        (match a with
         | VBool x ->
           (match b with
            | VBool y -> Ok ((VBool ((&&) x y)), h)
-           | _ -> num_arith p h op a b)
+           | _ -> num_arith p h op0 a b)
         | VRef l ->
           (match b with
            | VRef m ->
@@ -20993,16 +20993,16 @@ let bin_op p h op a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | ODict _ ->
-                         (match op with
+                         (match op0 with
                           | BitOr ->
                             let (m0, r) =
                               dict_puts p h (dm_copy ma (length (pairs xs)))
                                 xs (pairs ys)
                             in
                             newv h ((ODict m0), r)
-                          | _ -> unsupported p h op a b)
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
+                          | _ -> unsupported p h op0 a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
                  | OSet ->
                    (match oget h m with
                     | Some o1 ->
@@ -21010,7 +21010,7 @@ let bin_op p h op a b =
                       (match o2 with
                        | OSet ->
                          let inn = fun x zs -> existsb (veqd p h x) zs in
-                         (match op with
+                         (match op0 with
                           | Sub ->
                             newv h (OSet,
                               (filter (fun x -> negb (inn x ys)) xs))
@@ -21021,19 +21021,19 @@ let bin_op p h op a b =
                             newv h (OSet,
                               (app (filter (fun x -> negb (inn x ys)) xs)
                                 (filter (fun y -> negb (inn y xs)) ys)))
-                          | _ -> unsupported p h op a b)
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
-                 | _ -> unsupported p h op a b)
-              | None -> unsupported p h op a b)
-           | _ -> num_arith p h op a b)
-        | _ -> num_arith p h op a b)
+                          | _ -> unsupported p h op0 a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
+                 | _ -> unsupported p h op0 a b)
+              | None -> unsupported p h op0 a b)
+           | _ -> num_arith p h op0 a b)
+        | _ -> num_arith p h op0 a b)
      | BitOr ->
        (match a with
         | VBool x ->
           (match b with
            | VBool y -> Ok ((VBool ((||) x y)), h)
-           | _ -> num_arith p h op a b)
+           | _ -> num_arith p h op0 a b)
         | VRef l ->
           (match b with
            | VRef m ->
@@ -21047,16 +21047,16 @@ let bin_op p h op a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | ODict _ ->
-                         (match op with
+                         (match op0 with
                           | BitOr ->
                             let (m0, r) =
                               dict_puts p h (dm_copy ma (length (pairs xs)))
                                 xs (pairs ys)
                             in
                             newv h ((ODict m0), r)
-                          | _ -> unsupported p h op a b)
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
+                          | _ -> unsupported p h op0 a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
                  | OSet ->
                    (match oget h m with
                     | Some o1 ->
@@ -21064,7 +21064,7 @@ let bin_op p h op a b =
                       (match o2 with
                        | OSet ->
                          let inn = fun x zs -> existsb (veqd p h x) zs in
-                         (match op with
+                         (match op0 with
                           | Sub ->
                             newv h (OSet,
                               (filter (fun x -> negb (inn x ys)) xs))
@@ -21075,19 +21075,19 @@ let bin_op p h op a b =
                             newv h (OSet,
                               (app (filter (fun x -> negb (inn x ys)) xs)
                                 (filter (fun y -> negb (inn y xs)) ys)))
-                          | _ -> unsupported p h op a b)
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
-                 | _ -> unsupported p h op a b)
-              | None -> unsupported p h op a b)
-           | _ -> num_arith p h op a b)
-        | _ -> num_arith p h op a b)
+                          | _ -> unsupported p h op0 a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
+                 | _ -> unsupported p h op0 a b)
+              | None -> unsupported p h op0 a b)
+           | _ -> num_arith p h op0 a b)
+        | _ -> num_arith p h op0 a b)
      | BitXor ->
        (match a with
         | VBool x ->
           (match b with
            | VBool y -> Ok ((VBool (xorb x y)), h)
-           | _ -> num_arith p h op a b)
+           | _ -> num_arith p h op0 a b)
         | VRef l ->
           (match b with
            | VRef m ->
@@ -21101,16 +21101,16 @@ let bin_op p h op a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | ODict _ ->
-                         (match op with
+                         (match op0 with
                           | BitOr ->
                             let (m0, r) =
                               dict_puts p h (dm_copy ma (length (pairs xs)))
                                 xs (pairs ys)
                             in
                             newv h ((ODict m0), r)
-                          | _ -> unsupported p h op a b)
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
+                          | _ -> unsupported p h op0 a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
                  | OSet ->
                    (match oget h m with
                     | Some o1 ->
@@ -21118,7 +21118,7 @@ let bin_op p h op a b =
                       (match o2 with
                        | OSet ->
                          let inn = fun x zs -> existsb (veqd p h x) zs in
-                         (match op with
+                         (match op0 with
                           | Sub ->
                             newv h (OSet,
                               (filter (fun x -> negb (inn x ys)) xs))
@@ -21129,13 +21129,13 @@ let bin_op p h op a b =
                             newv h (OSet,
                               (app (filter (fun x -> negb (inn x ys)) xs)
                                 (filter (fun y -> negb (inn y xs)) ys)))
-                          | _ -> unsupported p h op a b)
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
-                 | _ -> unsupported p h op a b)
-              | None -> unsupported p h op a b)
-           | _ -> num_arith p h op a b)
-        | _ -> num_arith p h op a b)
+                          | _ -> unsupported p h op0 a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
+                 | _ -> unsupported p h op0 a b)
+              | None -> unsupported p h op0 a b)
+           | _ -> num_arith p h op0 a b)
+        | _ -> num_arith p h op0 a b)
      | _ ->
        (match a with
         | VRef l ->
@@ -21151,16 +21151,16 @@ let bin_op p h op a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | ODict _ ->
-                         (match op with
+                         (match op0 with
                           | BitOr ->
                             let (m0, r) =
                               dict_puts p h (dm_copy ma (length (pairs xs)))
                                 xs (pairs ys)
                             in
                             newv h ((ODict m0), r)
-                          | _ -> unsupported p h op a b)
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
+                          | _ -> unsupported p h op0 a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
                  | OSet ->
                    (match oget h m with
                     | Some o1 ->
@@ -21168,7 +21168,7 @@ let bin_op p h op a b =
                       (match o2 with
                        | OSet ->
                          let inn = fun x zs -> existsb (veqd p h x) zs in
-                         (match op with
+                         (match op0 with
                           | Sub ->
                             newv h (OSet,
                               (filter (fun x -> negb (inn x ys)) xs))
@@ -21179,21 +21179,21 @@ let bin_op p h op a b =
                             newv h (OSet,
                               (app (filter (fun x -> negb (inn x ys)) xs)
                                 (filter (fun y -> negb (inn y xs)) ys)))
-                          | _ -> unsupported p h op a b)
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
-                 | _ -> unsupported p h op a b)
-              | None -> unsupported p h op a b)
-           | _ -> num_arith p h op a b)
-        | _ -> num_arith p h op a b))
+                          | _ -> unsupported p h op0 a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
+                 | _ -> unsupported p h op0 a b)
+              | None -> unsupported p h op0 a b)
+           | _ -> num_arith p h op0 a b)
+        | _ -> num_arith p h op0 a b))
   | RShift ->
-    (match op with
+    (match op0 with
      | Add ->
        (match a with
         | VStr x ->
           (match b with
            | VStr y -> Ok ((VStr (app x y)), h)
-           | _ -> num_arith p h op a b)
+           | _ -> num_arith p h op0 a b)
         | VRef l ->
           (match b with
            | VRef m ->
@@ -21207,16 +21207,16 @@ let bin_op p h op a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | OList _ -> newv h ((OList t0), (app xs ys))
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
-                 | _ -> unsupported p h op a b)
-              | None -> unsupported p h op a b)
-           | _ -> num_arith p h op a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
+                 | _ -> unsupported p h op0 a b)
+              | None -> unsupported p h op0 a b)
+           | _ -> num_arith p h op0 a b)
         | VTuple x ->
           (match b with
            | VTuple y -> Ok ((VTuple (app x y)), h)
-           | _ -> num_arith p h op a b)
-        | _ -> num_arith p h op a b)
+           | _ -> num_arith p h op0 a b)
+        | _ -> num_arith p h op0 a b)
      | Mult ->
        (match a with
         | VInt n0 ->
@@ -21239,8 +21239,8 @@ let bin_op p h op a b =
                    (match rep_error KByteArray (length xs) n0 h with
                     | Some r -> r
                     | None -> newv h (OBytes, (repeat_seq xs n0)))
-                 | _ -> unsupported p h op a b)
-              | None -> unsupported p h op a b)
+                 | _ -> unsupported p h op0 a b)
+              | None -> unsupported p h op0 a b)
            | VTuple x ->
              (match rep_error KItems (length x) n0 h with
               | Some r -> r
@@ -21249,7 +21249,7 @@ let bin_op p h op a b =
              (match rep_error KBytes (length x) n0 h with
               | Some r -> r
               | None -> Ok ((VBytes (repeat_seq x n0)), h))
-           | _ -> num_arith p h op a b)
+           | _ -> num_arith p h op0 a b)
         | VStr x ->
           (match b with
            | VInt n0 ->
@@ -21257,7 +21257,7 @@ let bin_op p h op a b =
                       n0 h with
               | Some r -> r
               | None -> Ok ((VStr (repeat_seq x n0)), h))
-           | _ -> num_arith p h op a b)
+           | _ -> num_arith p h op0 a b)
         | VRef l ->
           (match b with
            | VInt n0 ->
@@ -21273,8 +21273,8 @@ let bin_op p h op a b =
                    (match rep_error KByteArray (length xs) n0 h with
                     | Some r -> r
                     | None -> newv h (OBytes, (repeat_seq xs n0)))
-                 | _ -> unsupported p h op a b)
-              | None -> unsupported p h op a b)
+                 | _ -> unsupported p h op0 a b)
+              | None -> unsupported p h op0 a b)
            | VRef m ->
              (match oget h l with
               | Some o ->
@@ -21286,16 +21286,16 @@ let bin_op p h op a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | ODict _ ->
-                         (match op with
+                         (match op0 with
                           | BitOr ->
                             let (m0, r) =
                               dict_puts p h (dm_copy ma (length (pairs xs)))
                                 xs (pairs ys)
                             in
                             newv h ((ODict m0), r)
-                          | _ -> unsupported p h op a b)
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
+                          | _ -> unsupported p h op0 a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
                  | OSet ->
                    (match oget h m with
                     | Some o1 ->
@@ -21303,7 +21303,7 @@ let bin_op p h op a b =
                       (match o2 with
                        | OSet ->
                          let inn = fun x zs -> existsb (veqd p h x) zs in
-                         (match op with
+                         (match op0 with
                           | Sub ->
                             newv h (OSet,
                               (filter (fun x -> negb (inn x ys)) xs))
@@ -21314,33 +21314,33 @@ let bin_op p h op a b =
                             newv h (OSet,
                               (app (filter (fun x -> negb (inn x ys)) xs)
                                 (filter (fun y -> negb (inn y xs)) ys)))
-                          | _ -> unsupported p h op a b)
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
-                 | _ -> unsupported p h op a b)
-              | None -> unsupported p h op a b)
-           | _ -> num_arith p h op a b)
+                          | _ -> unsupported p h op0 a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
+                 | _ -> unsupported p h op0 a b)
+              | None -> unsupported p h op0 a b)
+           | _ -> num_arith p h op0 a b)
         | VTuple x ->
           (match b with
            | VInt n0 ->
              (match rep_error KItems (length x) n0 h with
               | Some r -> r
               | None -> Ok ((VTuple (repeat_seq x n0)), h))
-           | _ -> num_arith p h op a b)
+           | _ -> num_arith p h op0 a b)
         | VBytes x ->
           (match b with
            | VInt n0 ->
              (match rep_error KBytes (length x) n0 h with
               | Some r -> r
               | None -> Ok ((VBytes (repeat_seq x n0)), h))
-           | _ -> num_arith p h op a b)
-        | _ -> num_arith p h op a b)
+           | _ -> num_arith p h op0 a b)
+        | _ -> num_arith p h op0 a b)
      | BitAnd ->
        (match a with
         | VBool x ->
           (match b with
            | VBool y -> Ok ((VBool ((&&) x y)), h)
-           | _ -> num_arith p h op a b)
+           | _ -> num_arith p h op0 a b)
         | VRef l ->
           (match b with
            | VRef m ->
@@ -21354,16 +21354,16 @@ let bin_op p h op a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | ODict _ ->
-                         (match op with
+                         (match op0 with
                           | BitOr ->
                             let (m0, r) =
                               dict_puts p h (dm_copy ma (length (pairs xs)))
                                 xs (pairs ys)
                             in
                             newv h ((ODict m0), r)
-                          | _ -> unsupported p h op a b)
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
+                          | _ -> unsupported p h op0 a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
                  | OSet ->
                    (match oget h m with
                     | Some o1 ->
@@ -21371,7 +21371,7 @@ let bin_op p h op a b =
                       (match o2 with
                        | OSet ->
                          let inn = fun x zs -> existsb (veqd p h x) zs in
-                         (match op with
+                         (match op0 with
                           | Sub ->
                             newv h (OSet,
                               (filter (fun x -> negb (inn x ys)) xs))
@@ -21382,19 +21382,19 @@ let bin_op p h op a b =
                             newv h (OSet,
                               (app (filter (fun x -> negb (inn x ys)) xs)
                                 (filter (fun y -> negb (inn y xs)) ys)))
-                          | _ -> unsupported p h op a b)
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
-                 | _ -> unsupported p h op a b)
-              | None -> unsupported p h op a b)
-           | _ -> num_arith p h op a b)
-        | _ -> num_arith p h op a b)
+                          | _ -> unsupported p h op0 a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
+                 | _ -> unsupported p h op0 a b)
+              | None -> unsupported p h op0 a b)
+           | _ -> num_arith p h op0 a b)
+        | _ -> num_arith p h op0 a b)
      | BitOr ->
        (match a with
         | VBool x ->
           (match b with
            | VBool y -> Ok ((VBool ((||) x y)), h)
-           | _ -> num_arith p h op a b)
+           | _ -> num_arith p h op0 a b)
         | VRef l ->
           (match b with
            | VRef m ->
@@ -21408,16 +21408,16 @@ let bin_op p h op a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | ODict _ ->
-                         (match op with
+                         (match op0 with
                           | BitOr ->
                             let (m0, r) =
                               dict_puts p h (dm_copy ma (length (pairs xs)))
                                 xs (pairs ys)
                             in
                             newv h ((ODict m0), r)
-                          | _ -> unsupported p h op a b)
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
+                          | _ -> unsupported p h op0 a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
                  | OSet ->
                    (match oget h m with
                     | Some o1 ->
@@ -21425,7 +21425,7 @@ let bin_op p h op a b =
                       (match o2 with
                        | OSet ->
                          let inn = fun x zs -> existsb (veqd p h x) zs in
-                         (match op with
+                         (match op0 with
                           | Sub ->
                             newv h (OSet,
                               (filter (fun x -> negb (inn x ys)) xs))
@@ -21436,19 +21436,19 @@ let bin_op p h op a b =
                             newv h (OSet,
                               (app (filter (fun x -> negb (inn x ys)) xs)
                                 (filter (fun y -> negb (inn y xs)) ys)))
-                          | _ -> unsupported p h op a b)
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
-                 | _ -> unsupported p h op a b)
-              | None -> unsupported p h op a b)
-           | _ -> num_arith p h op a b)
-        | _ -> num_arith p h op a b)
+                          | _ -> unsupported p h op0 a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
+                 | _ -> unsupported p h op0 a b)
+              | None -> unsupported p h op0 a b)
+           | _ -> num_arith p h op0 a b)
+        | _ -> num_arith p h op0 a b)
      | BitXor ->
        (match a with
         | VBool x ->
           (match b with
            | VBool y -> Ok ((VBool (xorb x y)), h)
-           | _ -> num_arith p h op a b)
+           | _ -> num_arith p h op0 a b)
         | VRef l ->
           (match b with
            | VRef m ->
@@ -21462,16 +21462,16 @@ let bin_op p h op a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | ODict _ ->
-                         (match op with
+                         (match op0 with
                           | BitOr ->
                             let (m0, r) =
                               dict_puts p h (dm_copy ma (length (pairs xs)))
                                 xs (pairs ys)
                             in
                             newv h ((ODict m0), r)
-                          | _ -> unsupported p h op a b)
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
+                          | _ -> unsupported p h op0 a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
                  | OSet ->
                    (match oget h m with
                     | Some o1 ->
@@ -21479,7 +21479,7 @@ let bin_op p h op a b =
                       (match o2 with
                        | OSet ->
                          let inn = fun x zs -> existsb (veqd p h x) zs in
-                         (match op with
+                         (match op0 with
                           | Sub ->
                             newv h (OSet,
                               (filter (fun x -> negb (inn x ys)) xs))
@@ -21490,13 +21490,13 @@ let bin_op p h op a b =
                             newv h (OSet,
                               (app (filter (fun x -> negb (inn x ys)) xs)
                                 (filter (fun y -> negb (inn y xs)) ys)))
-                          | _ -> unsupported p h op a b)
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
-                 | _ -> unsupported p h op a b)
-              | None -> unsupported p h op a b)
-           | _ -> num_arith p h op a b)
-        | _ -> num_arith p h op a b)
+                          | _ -> unsupported p h op0 a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
+                 | _ -> unsupported p h op0 a b)
+              | None -> unsupported p h op0 a b)
+           | _ -> num_arith p h op0 a b)
+        | _ -> num_arith p h op0 a b)
      | _ ->
        (match a with
         | VRef l ->
@@ -21512,16 +21512,16 @@ let bin_op p h op a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | ODict _ ->
-                         (match op with
+                         (match op0 with
                           | BitOr ->
                             let (m0, r) =
                               dict_puts p h (dm_copy ma (length (pairs xs)))
                                 xs (pairs ys)
                             in
                             newv h ((ODict m0), r)
-                          | _ -> unsupported p h op a b)
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
+                          | _ -> unsupported p h op0 a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
                  | OSet ->
                    (match oget h m with
                     | Some o1 ->
@@ -21529,7 +21529,7 @@ let bin_op p h op a b =
                       (match o2 with
                        | OSet ->
                          let inn = fun x zs -> existsb (veqd p h x) zs in
-                         (match op with
+                         (match op0 with
                           | Sub ->
                             newv h (OSet,
                               (filter (fun x -> negb (inn x ys)) xs))
@@ -21540,21 +21540,21 @@ let bin_op p h op a b =
                             newv h (OSet,
                               (app (filter (fun x -> negb (inn x ys)) xs)
                                 (filter (fun y -> negb (inn y xs)) ys)))
-                          | _ -> unsupported p h op a b)
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
-                 | _ -> unsupported p h op a b)
-              | None -> unsupported p h op a b)
-           | _ -> num_arith p h op a b)
-        | _ -> num_arith p h op a b))
+                          | _ -> unsupported p h op0 a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
+                 | _ -> unsupported p h op0 a b)
+              | None -> unsupported p h op0 a b)
+           | _ -> num_arith p h op0 a b)
+        | _ -> num_arith p h op0 a b))
   | BitAnd ->
-    (match op with
+    (match op0 with
      | Add ->
        (match a with
         | VStr x ->
           (match b with
            | VStr y -> Ok ((VStr (app x y)), h)
-           | _ -> num_arith p h op a b)
+           | _ -> num_arith p h op0 a b)
         | VRef l ->
           (match b with
            | VRef m ->
@@ -21568,16 +21568,16 @@ let bin_op p h op a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | OList _ -> newv h ((OList t0), (app xs ys))
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
-                 | _ -> unsupported p h op a b)
-              | None -> unsupported p h op a b)
-           | _ -> num_arith p h op a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
+                 | _ -> unsupported p h op0 a b)
+              | None -> unsupported p h op0 a b)
+           | _ -> num_arith p h op0 a b)
         | VTuple x ->
           (match b with
            | VTuple y -> Ok ((VTuple (app x y)), h)
-           | _ -> num_arith p h op a b)
-        | _ -> num_arith p h op a b)
+           | _ -> num_arith p h op0 a b)
+        | _ -> num_arith p h op0 a b)
      | Mult ->
        (match a with
         | VInt n0 ->
@@ -21600,8 +21600,8 @@ let bin_op p h op a b =
                    (match rep_error KByteArray (length xs) n0 h with
                     | Some r -> r
                     | None -> newv h (OBytes, (repeat_seq xs n0)))
-                 | _ -> unsupported p h op a b)
-              | None -> unsupported p h op a b)
+                 | _ -> unsupported p h op0 a b)
+              | None -> unsupported p h op0 a b)
            | VTuple x ->
              (match rep_error KItems (length x) n0 h with
               | Some r -> r
@@ -21610,7 +21610,7 @@ let bin_op p h op a b =
              (match rep_error KBytes (length x) n0 h with
               | Some r -> r
               | None -> Ok ((VBytes (repeat_seq x n0)), h))
-           | _ -> num_arith p h op a b)
+           | _ -> num_arith p h op0 a b)
         | VStr x ->
           (match b with
            | VInt n0 ->
@@ -21618,7 +21618,7 @@ let bin_op p h op a b =
                       n0 h with
               | Some r -> r
               | None -> Ok ((VStr (repeat_seq x n0)), h))
-           | _ -> num_arith p h op a b)
+           | _ -> num_arith p h op0 a b)
         | VRef l ->
           (match b with
            | VInt n0 ->
@@ -21634,8 +21634,8 @@ let bin_op p h op a b =
                    (match rep_error KByteArray (length xs) n0 h with
                     | Some r -> r
                     | None -> newv h (OBytes, (repeat_seq xs n0)))
-                 | _ -> unsupported p h op a b)
-              | None -> unsupported p h op a b)
+                 | _ -> unsupported p h op0 a b)
+              | None -> unsupported p h op0 a b)
            | VRef m ->
              (match oget h l with
               | Some o ->
@@ -21647,16 +21647,16 @@ let bin_op p h op a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | ODict _ ->
-                         (match op with
+                         (match op0 with
                           | BitOr ->
                             let (m0, r) =
                               dict_puts p h (dm_copy ma (length (pairs xs)))
                                 xs (pairs ys)
                             in
                             newv h ((ODict m0), r)
-                          | _ -> unsupported p h op a b)
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
+                          | _ -> unsupported p h op0 a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
                  | OSet ->
                    (match oget h m with
                     | Some o1 ->
@@ -21664,7 +21664,7 @@ let bin_op p h op a b =
                       (match o2 with
                        | OSet ->
                          let inn = fun x zs -> existsb (veqd p h x) zs in
-                         (match op with
+                         (match op0 with
                           | Sub ->
                             newv h (OSet,
                               (filter (fun x -> negb (inn x ys)) xs))
@@ -21675,33 +21675,33 @@ let bin_op p h op a b =
                             newv h (OSet,
                               (app (filter (fun x -> negb (inn x ys)) xs)
                                 (filter (fun y -> negb (inn y xs)) ys)))
-                          | _ -> unsupported p h op a b)
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
-                 | _ -> unsupported p h op a b)
-              | None -> unsupported p h op a b)
-           | _ -> num_arith p h op a b)
+                          | _ -> unsupported p h op0 a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
+                 | _ -> unsupported p h op0 a b)
+              | None -> unsupported p h op0 a b)
+           | _ -> num_arith p h op0 a b)
         | VTuple x ->
           (match b with
            | VInt n0 ->
              (match rep_error KItems (length x) n0 h with
               | Some r -> r
               | None -> Ok ((VTuple (repeat_seq x n0)), h))
-           | _ -> num_arith p h op a b)
+           | _ -> num_arith p h op0 a b)
         | VBytes x ->
           (match b with
            | VInt n0 ->
              (match rep_error KBytes (length x) n0 h with
               | Some r -> r
               | None -> Ok ((VBytes (repeat_seq x n0)), h))
-           | _ -> num_arith p h op a b)
-        | _ -> num_arith p h op a b)
+           | _ -> num_arith p h op0 a b)
+        | _ -> num_arith p h op0 a b)
      | BitAnd ->
        (match a with
         | VBool x ->
           (match b with
            | VBool y -> Ok ((VBool ((&&) x y)), h)
-           | _ -> num_arith p h op a b)
+           | _ -> num_arith p h op0 a b)
         | VRef l ->
           (match b with
            | VRef m ->
@@ -21715,16 +21715,16 @@ let bin_op p h op a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | ODict _ ->
-                         (match op with
+                         (match op0 with
                           | BitOr ->
                             let (m0, r) =
                               dict_puts p h (dm_copy ma (length (pairs xs)))
                                 xs (pairs ys)
                             in
                             newv h ((ODict m0), r)
-                          | _ -> unsupported p h op a b)
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
+                          | _ -> unsupported p h op0 a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
                  | OSet ->
                    (match oget h m with
                     | Some o1 ->
@@ -21732,7 +21732,7 @@ let bin_op p h op a b =
                       (match o2 with
                        | OSet ->
                          let inn = fun x zs -> existsb (veqd p h x) zs in
-                         (match op with
+                         (match op0 with
                           | Sub ->
                             newv h (OSet,
                               (filter (fun x -> negb (inn x ys)) xs))
@@ -21743,19 +21743,19 @@ let bin_op p h op a b =
                             newv h (OSet,
                               (app (filter (fun x -> negb (inn x ys)) xs)
                                 (filter (fun y -> negb (inn y xs)) ys)))
-                          | _ -> unsupported p h op a b)
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
-                 | _ -> unsupported p h op a b)
-              | None -> unsupported p h op a b)
-           | _ -> num_arith p h op a b)
-        | _ -> num_arith p h op a b)
+                          | _ -> unsupported p h op0 a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
+                 | _ -> unsupported p h op0 a b)
+              | None -> unsupported p h op0 a b)
+           | _ -> num_arith p h op0 a b)
+        | _ -> num_arith p h op0 a b)
      | BitOr ->
        (match a with
         | VBool x ->
           (match b with
            | VBool y -> Ok ((VBool ((||) x y)), h)
-           | _ -> num_arith p h op a b)
+           | _ -> num_arith p h op0 a b)
         | VRef l ->
           (match b with
            | VRef m ->
@@ -21769,16 +21769,16 @@ let bin_op p h op a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | ODict _ ->
-                         (match op with
+                         (match op0 with
                           | BitOr ->
                             let (m0, r) =
                               dict_puts p h (dm_copy ma (length (pairs xs)))
                                 xs (pairs ys)
                             in
                             newv h ((ODict m0), r)
-                          | _ -> unsupported p h op a b)
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
+                          | _ -> unsupported p h op0 a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
                  | OSet ->
                    (match oget h m with
                     | Some o1 ->
@@ -21786,7 +21786,7 @@ let bin_op p h op a b =
                       (match o2 with
                        | OSet ->
                          let inn = fun x zs -> existsb (veqd p h x) zs in
-                         (match op with
+                         (match op0 with
                           | Sub ->
                             newv h (OSet,
                               (filter (fun x -> negb (inn x ys)) xs))
@@ -21797,19 +21797,19 @@ let bin_op p h op a b =
                             newv h (OSet,
                               (app (filter (fun x -> negb (inn x ys)) xs)
                                 (filter (fun y -> negb (inn y xs)) ys)))
-                          | _ -> unsupported p h op a b)
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
-                 | _ -> unsupported p h op a b)
-              | None -> unsupported p h op a b)
-           | _ -> num_arith p h op a b)
-        | _ -> num_arith p h op a b)
+                          | _ -> unsupported p h op0 a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
+                 | _ -> unsupported p h op0 a b)
+              | None -> unsupported p h op0 a b)
+           | _ -> num_arith p h op0 a b)
+        | _ -> num_arith p h op0 a b)
      | BitXor ->
        (match a with
         | VBool x ->
           (match b with
            | VBool y -> Ok ((VBool (xorb x y)), h)
-           | _ -> num_arith p h op a b)
+           | _ -> num_arith p h op0 a b)
         | VRef l ->
           (match b with
            | VRef m ->
@@ -21823,16 +21823,16 @@ let bin_op p h op a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | ODict _ ->
-                         (match op with
+                         (match op0 with
                           | BitOr ->
                             let (m0, r) =
                               dict_puts p h (dm_copy ma (length (pairs xs)))
                                 xs (pairs ys)
                             in
                             newv h ((ODict m0), r)
-                          | _ -> unsupported p h op a b)
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
+                          | _ -> unsupported p h op0 a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
                  | OSet ->
                    (match oget h m with
                     | Some o1 ->
@@ -21840,7 +21840,7 @@ let bin_op p h op a b =
                       (match o2 with
                        | OSet ->
                          let inn = fun x zs -> existsb (veqd p h x) zs in
-                         (match op with
+                         (match op0 with
                           | Sub ->
                             newv h (OSet,
                               (filter (fun x -> negb (inn x ys)) xs))
@@ -21851,13 +21851,13 @@ let bin_op p h op a b =
                             newv h (OSet,
                               (app (filter (fun x -> negb (inn x ys)) xs)
                                 (filter (fun y -> negb (inn y xs)) ys)))
-                          | _ -> unsupported p h op a b)
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
-                 | _ -> unsupported p h op a b)
-              | None -> unsupported p h op a b)
-           | _ -> num_arith p h op a b)
-        | _ -> num_arith p h op a b)
+                          | _ -> unsupported p h op0 a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
+                 | _ -> unsupported p h op0 a b)
+              | None -> unsupported p h op0 a b)
+           | _ -> num_arith p h op0 a b)
+        | _ -> num_arith p h op0 a b)
      | _ ->
        (match a with
         | VRef l ->
@@ -21873,16 +21873,16 @@ let bin_op p h op a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | ODict _ ->
-                         (match op with
+                         (match op0 with
                           | BitOr ->
                             let (m0, r) =
                               dict_puts p h (dm_copy ma (length (pairs xs)))
                                 xs (pairs ys)
                             in
                             newv h ((ODict m0), r)
-                          | _ -> unsupported p h op a b)
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
+                          | _ -> unsupported p h op0 a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
                  | OSet ->
                    (match oget h m with
                     | Some o1 ->
@@ -21890,7 +21890,7 @@ let bin_op p h op a b =
                       (match o2 with
                        | OSet ->
                          let inn = fun x zs -> existsb (veqd p h x) zs in
-                         (match op with
+                         (match op0 with
                           | Sub ->
                             newv h (OSet,
                               (filter (fun x -> negb (inn x ys)) xs))
@@ -21901,21 +21901,21 @@ let bin_op p h op a b =
                             newv h (OSet,
                               (app (filter (fun x -> negb (inn x ys)) xs)
                                 (filter (fun y -> negb (inn y xs)) ys)))
-                          | _ -> unsupported p h op a b)
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
-                 | _ -> unsupported p h op a b)
-              | None -> unsupported p h op a b)
-           | _ -> num_arith p h op a b)
-        | _ -> num_arith p h op a b))
+                          | _ -> unsupported p h op0 a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
+                 | _ -> unsupported p h op0 a b)
+              | None -> unsupported p h op0 a b)
+           | _ -> num_arith p h op0 a b)
+        | _ -> num_arith p h op0 a b))
   | BitOr ->
-    (match op with
+    (match op0 with
      | Add ->
        (match a with
         | VStr x ->
           (match b with
            | VStr y -> Ok ((VStr (app x y)), h)
-           | _ -> num_arith p h op a b)
+           | _ -> num_arith p h op0 a b)
         | VRef l ->
           (match b with
            | VRef m ->
@@ -21929,16 +21929,16 @@ let bin_op p h op a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | OList _ -> newv h ((OList t0), (app xs ys))
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
-                 | _ -> unsupported p h op a b)
-              | None -> unsupported p h op a b)
-           | _ -> num_arith p h op a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
+                 | _ -> unsupported p h op0 a b)
+              | None -> unsupported p h op0 a b)
+           | _ -> num_arith p h op0 a b)
         | VTuple x ->
           (match b with
            | VTuple y -> Ok ((VTuple (app x y)), h)
-           | _ -> num_arith p h op a b)
-        | _ -> num_arith p h op a b)
+           | _ -> num_arith p h op0 a b)
+        | _ -> num_arith p h op0 a b)
      | Mult ->
        (match a with
         | VInt n0 ->
@@ -21961,8 +21961,8 @@ let bin_op p h op a b =
                    (match rep_error KByteArray (length xs) n0 h with
                     | Some r -> r
                     | None -> newv h (OBytes, (repeat_seq xs n0)))
-                 | _ -> unsupported p h op a b)
-              | None -> unsupported p h op a b)
+                 | _ -> unsupported p h op0 a b)
+              | None -> unsupported p h op0 a b)
            | VTuple x ->
              (match rep_error KItems (length x) n0 h with
               | Some r -> r
@@ -21971,7 +21971,7 @@ let bin_op p h op a b =
              (match rep_error KBytes (length x) n0 h with
               | Some r -> r
               | None -> Ok ((VBytes (repeat_seq x n0)), h))
-           | _ -> num_arith p h op a b)
+           | _ -> num_arith p h op0 a b)
         | VStr x ->
           (match b with
            | VInt n0 ->
@@ -21979,7 +21979,7 @@ let bin_op p h op a b =
                       n0 h with
               | Some r -> r
               | None -> Ok ((VStr (repeat_seq x n0)), h))
-           | _ -> num_arith p h op a b)
+           | _ -> num_arith p h op0 a b)
         | VRef l ->
           (match b with
            | VInt n0 ->
@@ -21995,8 +21995,8 @@ let bin_op p h op a b =
                    (match rep_error KByteArray (length xs) n0 h with
                     | Some r -> r
                     | None -> newv h (OBytes, (repeat_seq xs n0)))
-                 | _ -> unsupported p h op a b)
-              | None -> unsupported p h op a b)
+                 | _ -> unsupported p h op0 a b)
+              | None -> unsupported p h op0 a b)
            | VRef m ->
              (match oget h l with
               | Some o ->
@@ -22008,16 +22008,16 @@ let bin_op p h op a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | ODict _ ->
-                         (match op with
+                         (match op0 with
                           | BitOr ->
                             let (m0, r) =
                               dict_puts p h (dm_copy ma (length (pairs xs)))
                                 xs (pairs ys)
                             in
                             newv h ((ODict m0), r)
-                          | _ -> unsupported p h op a b)
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
+                          | _ -> unsupported p h op0 a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
                  | OSet ->
                    (match oget h m with
                     | Some o1 ->
@@ -22025,7 +22025,7 @@ let bin_op p h op a b =
                       (match o2 with
                        | OSet ->
                          let inn = fun x zs -> existsb (veqd p h x) zs in
-                         (match op with
+                         (match op0 with
                           | Sub ->
                             newv h (OSet,
                               (filter (fun x -> negb (inn x ys)) xs))
@@ -22036,33 +22036,33 @@ let bin_op p h op a b =
                             newv h (OSet,
                               (app (filter (fun x -> negb (inn x ys)) xs)
                                 (filter (fun y -> negb (inn y xs)) ys)))
-                          | _ -> unsupported p h op a b)
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
-                 | _ -> unsupported p h op a b)
-              | None -> unsupported p h op a b)
-           | _ -> num_arith p h op a b)
+                          | _ -> unsupported p h op0 a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
+                 | _ -> unsupported p h op0 a b)
+              | None -> unsupported p h op0 a b)
+           | _ -> num_arith p h op0 a b)
         | VTuple x ->
           (match b with
            | VInt n0 ->
              (match rep_error KItems (length x) n0 h with
               | Some r -> r
               | None -> Ok ((VTuple (repeat_seq x n0)), h))
-           | _ -> num_arith p h op a b)
+           | _ -> num_arith p h op0 a b)
         | VBytes x ->
           (match b with
            | VInt n0 ->
              (match rep_error KBytes (length x) n0 h with
               | Some r -> r
               | None -> Ok ((VBytes (repeat_seq x n0)), h))
-           | _ -> num_arith p h op a b)
-        | _ -> num_arith p h op a b)
+           | _ -> num_arith p h op0 a b)
+        | _ -> num_arith p h op0 a b)
      | BitAnd ->
        (match a with
         | VBool x ->
           (match b with
            | VBool y -> Ok ((VBool ((&&) x y)), h)
-           | _ -> num_arith p h op a b)
+           | _ -> num_arith p h op0 a b)
         | VRef l ->
           (match b with
            | VRef m ->
@@ -22076,16 +22076,16 @@ let bin_op p h op a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | ODict _ ->
-                         (match op with
+                         (match op0 with
                           | BitOr ->
                             let (m0, r) =
                               dict_puts p h (dm_copy ma (length (pairs xs)))
                                 xs (pairs ys)
                             in
                             newv h ((ODict m0), r)
-                          | _ -> unsupported p h op a b)
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
+                          | _ -> unsupported p h op0 a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
                  | OSet ->
                    (match oget h m with
                     | Some o1 ->
@@ -22093,7 +22093,7 @@ let bin_op p h op a b =
                       (match o2 with
                        | OSet ->
                          let inn = fun x zs -> existsb (veqd p h x) zs in
-                         (match op with
+                         (match op0 with
                           | Sub ->
                             newv h (OSet,
                               (filter (fun x -> negb (inn x ys)) xs))
@@ -22104,19 +22104,19 @@ let bin_op p h op a b =
                             newv h (OSet,
                               (app (filter (fun x -> negb (inn x ys)) xs)
                                 (filter (fun y -> negb (inn y xs)) ys)))
-                          | _ -> unsupported p h op a b)
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
-                 | _ -> unsupported p h op a b)
-              | None -> unsupported p h op a b)
-           | _ -> num_arith p h op a b)
-        | _ -> num_arith p h op a b)
+                          | _ -> unsupported p h op0 a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
+                 | _ -> unsupported p h op0 a b)
+              | None -> unsupported p h op0 a b)
+           | _ -> num_arith p h op0 a b)
+        | _ -> num_arith p h op0 a b)
      | BitOr ->
        (match a with
         | VBool x ->
           (match b with
            | VBool y -> Ok ((VBool ((||) x y)), h)
-           | _ -> num_arith p h op a b)
+           | _ -> num_arith p h op0 a b)
         | VRef l ->
           (match b with
            | VRef m ->
@@ -22130,16 +22130,16 @@ let bin_op p h op a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | ODict _ ->
-                         (match op with
+                         (match op0 with
                           | BitOr ->
                             let (m0, r) =
                               dict_puts p h (dm_copy ma (length (pairs xs)))
                                 xs (pairs ys)
                             in
                             newv h ((ODict m0), r)
-                          | _ -> unsupported p h op a b)
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
+                          | _ -> unsupported p h op0 a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
                  | OSet ->
                    (match oget h m with
                     | Some o1 ->
@@ -22147,7 +22147,7 @@ let bin_op p h op a b =
                       (match o2 with
                        | OSet ->
                          let inn = fun x zs -> existsb (veqd p h x) zs in
-                         (match op with
+                         (match op0 with
                           | Sub ->
                             newv h (OSet,
                               (filter (fun x -> negb (inn x ys)) xs))
@@ -22158,19 +22158,19 @@ let bin_op p h op a b =
                             newv h (OSet,
                               (app (filter (fun x -> negb (inn x ys)) xs)
                                 (filter (fun y -> negb (inn y xs)) ys)))
-                          | _ -> unsupported p h op a b)
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
-                 | _ -> unsupported p h op a b)
-              | None -> unsupported p h op a b)
-           | _ -> num_arith p h op a b)
-        | _ -> num_arith p h op a b)
+                          | _ -> unsupported p h op0 a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
+                 | _ -> unsupported p h op0 a b)
+              | None -> unsupported p h op0 a b)
+           | _ -> num_arith p h op0 a b)
+        | _ -> num_arith p h op0 a b)
      | BitXor ->
        (match a with
         | VBool x ->
           (match b with
            | VBool y -> Ok ((VBool (xorb x y)), h)
-           | _ -> num_arith p h op a b)
+           | _ -> num_arith p h op0 a b)
         | VRef l ->
           (match b with
            | VRef m ->
@@ -22184,16 +22184,16 @@ let bin_op p h op a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | ODict _ ->
-                         (match op with
+                         (match op0 with
                           | BitOr ->
                             let (m0, r) =
                               dict_puts p h (dm_copy ma (length (pairs xs)))
                                 xs (pairs ys)
                             in
                             newv h ((ODict m0), r)
-                          | _ -> unsupported p h op a b)
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
+                          | _ -> unsupported p h op0 a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
                  | OSet ->
                    (match oget h m with
                     | Some o1 ->
@@ -22201,7 +22201,7 @@ let bin_op p h op a b =
                       (match o2 with
                        | OSet ->
                          let inn = fun x zs -> existsb (veqd p h x) zs in
-                         (match op with
+                         (match op0 with
                           | Sub ->
                             newv h (OSet,
                               (filter (fun x -> negb (inn x ys)) xs))
@@ -22212,13 +22212,13 @@ let bin_op p h op a b =
                             newv h (OSet,
                               (app (filter (fun x -> negb (inn x ys)) xs)
                                 (filter (fun y -> negb (inn y xs)) ys)))
-                          | _ -> unsupported p h op a b)
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
-                 | _ -> unsupported p h op a b)
-              | None -> unsupported p h op a b)
-           | _ -> num_arith p h op a b)
-        | _ -> num_arith p h op a b)
+                          | _ -> unsupported p h op0 a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
+                 | _ -> unsupported p h op0 a b)
+              | None -> unsupported p h op0 a b)
+           | _ -> num_arith p h op0 a b)
+        | _ -> num_arith p h op0 a b)
      | _ ->
        (match a with
         | VRef l ->
@@ -22234,16 +22234,16 @@ let bin_op p h op a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | ODict _ ->
-                         (match op with
+                         (match op0 with
                           | BitOr ->
                             let (m0, r) =
                               dict_puts p h (dm_copy ma (length (pairs xs)))
                                 xs (pairs ys)
                             in
                             newv h ((ODict m0), r)
-                          | _ -> unsupported p h op a b)
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
+                          | _ -> unsupported p h op0 a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
                  | OSet ->
                    (match oget h m with
                     | Some o1 ->
@@ -22251,7 +22251,7 @@ let bin_op p h op a b =
                       (match o2 with
                        | OSet ->
                          let inn = fun x zs -> existsb (veqd p h x) zs in
-                         (match op with
+                         (match op0 with
                           | Sub ->
                             newv h (OSet,
                               (filter (fun x -> negb (inn x ys)) xs))
@@ -22262,21 +22262,21 @@ let bin_op p h op a b =
                             newv h (OSet,
                               (app (filter (fun x -> negb (inn x ys)) xs)
                                 (filter (fun y -> negb (inn y xs)) ys)))
-                          | _ -> unsupported p h op a b)
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
-                 | _ -> unsupported p h op a b)
-              | None -> unsupported p h op a b)
-           | _ -> num_arith p h op a b)
-        | _ -> num_arith p h op a b))
+                          | _ -> unsupported p h op0 a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
+                 | _ -> unsupported p h op0 a b)
+              | None -> unsupported p h op0 a b)
+           | _ -> num_arith p h op0 a b)
+        | _ -> num_arith p h op0 a b))
   | BitXor ->
-    (match op with
+    (match op0 with
      | Add ->
        (match a with
         | VStr x ->
           (match b with
            | VStr y -> Ok ((VStr (app x y)), h)
-           | _ -> num_arith p h op a b)
+           | _ -> num_arith p h op0 a b)
         | VRef l ->
           (match b with
            | VRef m ->
@@ -22290,16 +22290,16 @@ let bin_op p h op a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | OList _ -> newv h ((OList t0), (app xs ys))
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
-                 | _ -> unsupported p h op a b)
-              | None -> unsupported p h op a b)
-           | _ -> num_arith p h op a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
+                 | _ -> unsupported p h op0 a b)
+              | None -> unsupported p h op0 a b)
+           | _ -> num_arith p h op0 a b)
         | VTuple x ->
           (match b with
            | VTuple y -> Ok ((VTuple (app x y)), h)
-           | _ -> num_arith p h op a b)
-        | _ -> num_arith p h op a b)
+           | _ -> num_arith p h op0 a b)
+        | _ -> num_arith p h op0 a b)
      | Mult ->
        (match a with
         | VInt n0 ->
@@ -22322,8 +22322,8 @@ let bin_op p h op a b =
                    (match rep_error KByteArray (length xs) n0 h with
                     | Some r -> r
                     | None -> newv h (OBytes, (repeat_seq xs n0)))
-                 | _ -> unsupported p h op a b)
-              | None -> unsupported p h op a b)
+                 | _ -> unsupported p h op0 a b)
+              | None -> unsupported p h op0 a b)
            | VTuple x ->
              (match rep_error KItems (length x) n0 h with
               | Some r -> r
@@ -22332,7 +22332,7 @@ let bin_op p h op a b =
              (match rep_error KBytes (length x) n0 h with
               | Some r -> r
               | None -> Ok ((VBytes (repeat_seq x n0)), h))
-           | _ -> num_arith p h op a b)
+           | _ -> num_arith p h op0 a b)
         | VStr x ->
           (match b with
            | VInt n0 ->
@@ -22340,7 +22340,7 @@ let bin_op p h op a b =
                       n0 h with
               | Some r -> r
               | None -> Ok ((VStr (repeat_seq x n0)), h))
-           | _ -> num_arith p h op a b)
+           | _ -> num_arith p h op0 a b)
         | VRef l ->
           (match b with
            | VInt n0 ->
@@ -22356,8 +22356,8 @@ let bin_op p h op a b =
                    (match rep_error KByteArray (length xs) n0 h with
                     | Some r -> r
                     | None -> newv h (OBytes, (repeat_seq xs n0)))
-                 | _ -> unsupported p h op a b)
-              | None -> unsupported p h op a b)
+                 | _ -> unsupported p h op0 a b)
+              | None -> unsupported p h op0 a b)
            | VRef m ->
              (match oget h l with
               | Some o ->
@@ -22369,16 +22369,16 @@ let bin_op p h op a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | ODict _ ->
-                         (match op with
+                         (match op0 with
                           | BitOr ->
                             let (m0, r) =
                               dict_puts p h (dm_copy ma (length (pairs xs)))
                                 xs (pairs ys)
                             in
                             newv h ((ODict m0), r)
-                          | _ -> unsupported p h op a b)
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
+                          | _ -> unsupported p h op0 a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
                  | OSet ->
                    (match oget h m with
                     | Some o1 ->
@@ -22386,7 +22386,7 @@ let bin_op p h op a b =
                       (match o2 with
                        | OSet ->
                          let inn = fun x zs -> existsb (veqd p h x) zs in
-                         (match op with
+                         (match op0 with
                           | Sub ->
                             newv h (OSet,
                               (filter (fun x -> negb (inn x ys)) xs))
@@ -22397,33 +22397,33 @@ let bin_op p h op a b =
                             newv h (OSet,
                               (app (filter (fun x -> negb (inn x ys)) xs)
                                 (filter (fun y -> negb (inn y xs)) ys)))
-                          | _ -> unsupported p h op a b)
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
-                 | _ -> unsupported p h op a b)
-              | None -> unsupported p h op a b)
-           | _ -> num_arith p h op a b)
+                          | _ -> unsupported p h op0 a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
+                 | _ -> unsupported p h op0 a b)
+              | None -> unsupported p h op0 a b)
+           | _ -> num_arith p h op0 a b)
         | VTuple x ->
           (match b with
            | VInt n0 ->
              (match rep_error KItems (length x) n0 h with
               | Some r -> r
               | None -> Ok ((VTuple (repeat_seq x n0)), h))
-           | _ -> num_arith p h op a b)
+           | _ -> num_arith p h op0 a b)
         | VBytes x ->
           (match b with
            | VInt n0 ->
              (match rep_error KBytes (length x) n0 h with
               | Some r -> r
               | None -> Ok ((VBytes (repeat_seq x n0)), h))
-           | _ -> num_arith p h op a b)
-        | _ -> num_arith p h op a b)
+           | _ -> num_arith p h op0 a b)
+        | _ -> num_arith p h op0 a b)
      | BitAnd ->
        (match a with
         | VBool x ->
           (match b with
            | VBool y -> Ok ((VBool ((&&) x y)), h)
-           | _ -> num_arith p h op a b)
+           | _ -> num_arith p h op0 a b)
         | VRef l ->
           (match b with
            | VRef m ->
@@ -22437,16 +22437,16 @@ let bin_op p h op a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | ODict _ ->
-                         (match op with
+                         (match op0 with
                           | BitOr ->
                             let (m0, r) =
                               dict_puts p h (dm_copy ma (length (pairs xs)))
                                 xs (pairs ys)
                             in
                             newv h ((ODict m0), r)
-                          | _ -> unsupported p h op a b)
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
+                          | _ -> unsupported p h op0 a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
                  | OSet ->
                    (match oget h m with
                     | Some o1 ->
@@ -22454,7 +22454,7 @@ let bin_op p h op a b =
                       (match o2 with
                        | OSet ->
                          let inn = fun x zs -> existsb (veqd p h x) zs in
-                         (match op with
+                         (match op0 with
                           | Sub ->
                             newv h (OSet,
                               (filter (fun x -> negb (inn x ys)) xs))
@@ -22465,19 +22465,19 @@ let bin_op p h op a b =
                             newv h (OSet,
                               (app (filter (fun x -> negb (inn x ys)) xs)
                                 (filter (fun y -> negb (inn y xs)) ys)))
-                          | _ -> unsupported p h op a b)
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
-                 | _ -> unsupported p h op a b)
-              | None -> unsupported p h op a b)
-           | _ -> num_arith p h op a b)
-        | _ -> num_arith p h op a b)
+                          | _ -> unsupported p h op0 a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
+                 | _ -> unsupported p h op0 a b)
+              | None -> unsupported p h op0 a b)
+           | _ -> num_arith p h op0 a b)
+        | _ -> num_arith p h op0 a b)
      | BitOr ->
        (match a with
         | VBool x ->
           (match b with
            | VBool y -> Ok ((VBool ((||) x y)), h)
-           | _ -> num_arith p h op a b)
+           | _ -> num_arith p h op0 a b)
         | VRef l ->
           (match b with
            | VRef m ->
@@ -22491,16 +22491,16 @@ let bin_op p h op a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | ODict _ ->
-                         (match op with
+                         (match op0 with
                           | BitOr ->
                             let (m0, r) =
                               dict_puts p h (dm_copy ma (length (pairs xs)))
                                 xs (pairs ys)
                             in
                             newv h ((ODict m0), r)
-                          | _ -> unsupported p h op a b)
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
+                          | _ -> unsupported p h op0 a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
                  | OSet ->
                    (match oget h m with
                     | Some o1 ->
@@ -22508,7 +22508,7 @@ let bin_op p h op a b =
                       (match o2 with
                        | OSet ->
                          let inn = fun x zs -> existsb (veqd p h x) zs in
-                         (match op with
+                         (match op0 with
                           | Sub ->
                             newv h (OSet,
                               (filter (fun x -> negb (inn x ys)) xs))
@@ -22519,19 +22519,19 @@ let bin_op p h op a b =
                             newv h (OSet,
                               (app (filter (fun x -> negb (inn x ys)) xs)
                                 (filter (fun y -> negb (inn y xs)) ys)))
-                          | _ -> unsupported p h op a b)
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
-                 | _ -> unsupported p h op a b)
-              | None -> unsupported p h op a b)
-           | _ -> num_arith p h op a b)
-        | _ -> num_arith p h op a b)
+                          | _ -> unsupported p h op0 a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
+                 | _ -> unsupported p h op0 a b)
+              | None -> unsupported p h op0 a b)
+           | _ -> num_arith p h op0 a b)
+        | _ -> num_arith p h op0 a b)
      | BitXor ->
        (match a with
         | VBool x ->
           (match b with
            | VBool y -> Ok ((VBool (xorb x y)), h)
-           | _ -> num_arith p h op a b)
+           | _ -> num_arith p h op0 a b)
         | VRef l ->
           (match b with
            | VRef m ->
@@ -22545,16 +22545,16 @@ let bin_op p h op a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | ODict _ ->
-                         (match op with
+                         (match op0 with
                           | BitOr ->
                             let (m0, r) =
                               dict_puts p h (dm_copy ma (length (pairs xs)))
                                 xs (pairs ys)
                             in
                             newv h ((ODict m0), r)
-                          | _ -> unsupported p h op a b)
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
+                          | _ -> unsupported p h op0 a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
                  | OSet ->
                    (match oget h m with
                     | Some o1 ->
@@ -22562,7 +22562,7 @@ let bin_op p h op a b =
                       (match o2 with
                        | OSet ->
                          let inn = fun x zs -> existsb (veqd p h x) zs in
-                         (match op with
+                         (match op0 with
                           | Sub ->
                             newv h (OSet,
                               (filter (fun x -> negb (inn x ys)) xs))
@@ -22573,13 +22573,13 @@ let bin_op p h op a b =
                             newv h (OSet,
                               (app (filter (fun x -> negb (inn x ys)) xs)
                                 (filter (fun y -> negb (inn y xs)) ys)))
-                          | _ -> unsupported p h op a b)
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
-                 | _ -> unsupported p h op a b)
-              | None -> unsupported p h op a b)
-           | _ -> num_arith p h op a b)
-        | _ -> num_arith p h op a b)
+                          | _ -> unsupported p h op0 a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
+                 | _ -> unsupported p h op0 a b)
+              | None -> unsupported p h op0 a b)
+           | _ -> num_arith p h op0 a b)
+        | _ -> num_arith p h op0 a b)
      | _ ->
        (match a with
         | VRef l ->
@@ -22595,16 +22595,16 @@ let bin_op p h op a b =
                       let (o2, ys) = o1 in
                       (match o2 with
                        | ODict _ ->
-                         (match op with
+                         (match op0 with
                           | BitOr ->
                             let (m0, r) =
                               dict_puts p h (dm_copy ma (length (pairs xs)))
                                 xs (pairs ys)
                             in
                             newv h ((ODict m0), r)
-                          | _ -> unsupported p h op a b)
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
+                          | _ -> unsupported p h op0 a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
                  | OSet ->
                    (match oget h m with
                     | Some o1 ->
@@ -22612,7 +22612,7 @@ let bin_op p h op a b =
                       (match o2 with
                        | OSet ->
                          let inn = fun x zs -> existsb (veqd p h x) zs in
-                         (match op with
+                         (match op0 with
                           | Sub ->
                             newv h (OSet,
                               (filter (fun x -> negb (inn x ys)) xs))
@@ -22623,13 +22623,13 @@ let bin_op p h op a b =
                             newv h (OSet,
                               (app (filter (fun x -> negb (inn x ys)) xs)
                                 (filter (fun y -> negb (inn y xs)) ys)))
-                          | _ -> unsupported p h op a b)
-                       | _ -> unsupported p h op a b)
-                    | None -> unsupported p h op a b)
-                 | _ -> unsupported p h op a b)
-              | None -> unsupported p h op a b)
-           | _ -> num_arith p h op a b)
-        | _ -> num_arith p h op a b))
+                          | _ -> unsupported p h op0 a b)
+                       | _ -> unsupported p h op0 a b)
+                    | None -> unsupported p h op0 a b)
+                 | _ -> unsupported p h op0 a b)
+              | None -> unsupported p h op0 a b)
+           | _ -> num_arith p h op0 a b)
+        | _ -> num_arith p h op0 a b))
 
 (** val truth : heap -> value -> bool **)
 
@@ -27268,8 +27268,8 @@ let opt_int v dflt =
 (** val eval_prim_raw :
     program -> prim -> value list -> heap -> (value * heap) outcome **)
 
-let eval_prim_raw p op vs h =
-  match op with
+let eval_prim_raw p op0 vs h =
+  match op0 with
   | PTuple -> Ok ((VTuple vs), h)
   | PList -> newv h ((OList TNone), vs)
   | PDict ->
@@ -28500,7 +28500,7 @@ let eval_prim_raw p op vs h =
                            h)
                     | None -> no_assign p h c)
                  | _ :: _ -> Stuck)))))
-  | PBin op0 ->
+  | PBin op1 ->
     (match vs with
      | [] -> Stuck
      | a :: l ->
@@ -28508,7 +28508,7 @@ let eval_prim_raw p op vs h =
         | [] -> Stuck
         | b :: l0 ->
           (match l0 with
-           | [] -> bin_op p h op0 a b
+           | [] -> bin_op p h op1 a b
            | _ :: _ -> Stuck)))
   | PTrueDiv ->
     (match vs with
@@ -29641,7 +29641,7 @@ let eval_prim_raw p op vs h =
                            true, true, false, true, false, false)),
                            EmptyString)) a b))))
            | _ :: _ -> Stuck)))
-  | PCmp op0 ->
+  | PCmp op1 ->
     (match vs with
      | [] -> Stuck
      | a :: l ->
@@ -29649,7 +29649,7 @@ let eval_prim_raw p op vs h =
         | [] -> Stuck
         | b :: l0 ->
           (match l0 with
-           | [] -> with_h (cmp_vals p h op0 a b) h (fun x -> VBool x)
+           | [] -> with_h (cmp_vals p h op1 a b) h (fun x -> VBool x)
            | _ :: _ -> Stuck)))
   | PNeg ->
     (match vs with
@@ -34879,8 +34879,8 @@ let any_key_nan xs =
 
 (** val nan_key : heap -> prim -> value list -> bool **)
 
-let nan_key h op vs =
-  match op with
+let nan_key h op0 vs =
+  match op0 with
   | PDict -> any_key_nan (map fst (pairs vs))
   | PSet -> any_key_nan vs
   | PGetItem ->
@@ -35103,16 +35103,18 @@ let rec before_nan = function
 (** val eval_prim :
     program -> prim -> value list -> heap -> (value * heap) outcome **)
 
-let eval_prim p op vs h =
-  match op with
+let eval_prim p op0 vs h =
+  match op0 with
   | PUpdate ->
     (match vs with
      | [] ->
-       if nan_key h op vs then nan_key_error h else eval_prim_raw p op vs h
+       if nan_key h op0 vs then nan_key_error h else eval_prim_raw p op0 vs h
      | d :: l ->
        (match l with
         | [] ->
-          if nan_key h op vs then nan_key_error h else eval_prim_raw p op vs h
+          if nan_key h op0 vs
+          then nan_key_error h
+          else eval_prim_raw p op0 vs h
         | e :: l0 ->
           (match l0 with
            | [] ->
@@ -35125,17 +35127,17 @@ let eval_prim p op vs h =
                    then nan_key_error
                           (put h l1 (OSet,
                             (dedup p h [] (app xs (before_nan ys)))))
-                   else eval_prim_raw p op vs h
-                 | None -> eval_prim_raw p op vs h)
-              | None -> eval_prim_raw p op vs h)
+                   else eval_prim_raw p op0 vs h
+                 | None -> eval_prim_raw p op0 vs h)
+              | None -> eval_prim_raw p op0 vs h)
            | _ :: _ ->
-             if nan_key h op vs
+             if nan_key h op0 vs
              then nan_key_error h
-             else eval_prim_raw p op vs h)))
+             else eval_prim_raw p op0 vs h)))
   | PHash ->
     (match vs with
      | [] ->
-       if nan_key h op vs then nan_key_error h else eval_prim_raw p op vs h
+       if nan_key h op0 vs then nan_key_error h else eval_prim_raw p op0 vs h
      | v :: l ->
        (match l with
         | [] ->
@@ -35180,10 +35182,13 @@ let eval_prim p op vs h =
                  false, false, true, true, false)), (String ((Ascii (false,
                  true, true, true, false, true, true, false)),
                  EmptyString)))))))))))))))))))))))))))))))))) h
-          else eval_prim_raw p op vs h
+          else eval_prim_raw p op0 vs h
         | _ :: _ ->
-          if nan_key h op vs then nan_key_error h else eval_prim_raw p op vs h))
-  | _ -> if nan_key h op vs then nan_key_error h else eval_prim_raw p op vs h
+          if nan_key h op0 vs
+          then nan_key_error h
+          else eval_prim_raw p op0 vs h))
+  | _ ->
+    if nan_key h op0 vs then nan_key_error h else eval_prim_raw p op0 vs h
 
 (** val method_of : program -> int -> int -> int option **)
 
@@ -35286,7 +35291,7 @@ let call p opq =
              (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
              (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
              0)))))))))))))))))))))), h))
-      | Arith (op, a, b) ->
+      | Arith (op0, a, b) ->
         bind (eval_expr fuel' st h a) (fun pat ->
           let (va, h1) = pat in
           bind (eval_expr fuel' st h1 b) (fun pat0 ->
@@ -35295,7 +35300,7 @@ let call p opq =
              | VInt na ->
                (match vb with
                 | VInt nb ->
-                  bind (eval_arith h2 op na nb) (fun v -> Ok (v, h2))
+                  bind (eval_arith h2 op0 na nb) (fun v -> Ok (v, h2))
                 | _ -> Stuck)
              | _ -> Stuck)))
       | Neg a ->
@@ -35310,7 +35315,7 @@ let call p opq =
           (match va with
            | VBool b -> Ok ((VBool (negb b)), h1)
            | _ -> Stuck))
-      | Compare (op, a, b) ->
+      | Compare (op0, a, b) ->
         bind (eval_expr fuel' st h a) (fun pat ->
           let (va, h1) = pat in
           bind (eval_expr fuel' st h1 b) (fun pat0 ->
@@ -35318,7 +35323,7 @@ let call p opq =
             (match va with
              | VInt na ->
                (match vb with
-                | VInt nb -> Ok ((VBool (eval_compare op na nb)), h2)
+                | VInt nb -> Ok ((VBool (eval_compare op0 na nb)), h2)
                 | _ -> Stuck)
              | _ -> Stuck)))
       | And (a, b) ->
@@ -35422,7 +35427,7 @@ let call p opq =
                 | VStr y -> Ok ((VStr (app x y)), h2)
                 | _ -> Stuck)
              | _ -> Stuck)))
-      | StrCompare (op, a, b) ->
+      | StrCompare (op0, a, b) ->
         bind (eval_expr fuel' st h a) (fun pat ->
           let (va, h1) = pat in
           bind (eval_expr fuel' st h1 b) (fun pat0 ->
@@ -35430,7 +35435,7 @@ let call p opq =
             (match va with
              | VStr x ->
                (match vb with
-                | VStr y -> Ok ((VBool (eval_str_compare op x y)), h2)
+                | VStr y -> Ok ((VBool (eval_str_compare op0 x y)), h2)
                 | _ -> Stuck)
              | _ -> Stuck)))
       | Len a ->
@@ -35472,10 +35477,10 @@ let call p opq =
              (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
              (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
              (Stdlib.Int.succ (Stdlib.Int.succ 0))))))))))))))))))))), h))
-      | X (op, args) ->
+      | X (op0, args) ->
         bind (eval_args fuel' st h args) (fun pat ->
           let (vs, h1) = pat in
-          (match op with
+          (match op0 with
            | XFloat f -> Ok ((VFloat f), h1)
            | XTuple -> Ok ((VTuple vs), h1)
            | XTupleGet i ->
@@ -36519,7 +36524,7 @@ let show p opq =
              (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
              (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
              0)))))))))))))))))))))), h))
-      | Arith (op, a, b) ->
+      | Arith (op0, a, b) ->
         bind (eval_expr fuel' st h a) (fun pat ->
           let (va, h1) = pat in
           bind (eval_expr fuel' st h1 b) (fun pat0 ->
@@ -36528,7 +36533,7 @@ let show p opq =
              | VInt na ->
                (match vb with
                 | VInt nb ->
-                  bind (eval_arith h2 op na nb) (fun v -> Ok (v, h2))
+                  bind (eval_arith h2 op0 na nb) (fun v -> Ok (v, h2))
                 | _ -> Stuck)
              | _ -> Stuck)))
       | Neg a ->
@@ -36543,7 +36548,7 @@ let show p opq =
           (match va with
            | VBool b -> Ok ((VBool (negb b)), h1)
            | _ -> Stuck))
-      | Compare (op, a, b) ->
+      | Compare (op0, a, b) ->
         bind (eval_expr fuel' st h a) (fun pat ->
           let (va, h1) = pat in
           bind (eval_expr fuel' st h1 b) (fun pat0 ->
@@ -36551,7 +36556,7 @@ let show p opq =
             (match va with
              | VInt na ->
                (match vb with
-                | VInt nb -> Ok ((VBool (eval_compare op na nb)), h2)
+                | VInt nb -> Ok ((VBool (eval_compare op0 na nb)), h2)
                 | _ -> Stuck)
              | _ -> Stuck)))
       | And (a, b) ->
@@ -36655,7 +36660,7 @@ let show p opq =
                 | VStr y -> Ok ((VStr (app x y)), h2)
                 | _ -> Stuck)
              | _ -> Stuck)))
-      | StrCompare (op, a, b) ->
+      | StrCompare (op0, a, b) ->
         bind (eval_expr fuel' st h a) (fun pat ->
           let (va, h1) = pat in
           bind (eval_expr fuel' st h1 b) (fun pat0 ->
@@ -36663,7 +36668,7 @@ let show p opq =
             (match va with
              | VStr x ->
                (match vb with
-                | VStr y -> Ok ((VBool (eval_str_compare op x y)), h2)
+                | VStr y -> Ok ((VBool (eval_str_compare op0 x y)), h2)
                 | _ -> Stuck)
              | _ -> Stuck)))
       | Len a ->
@@ -36705,10 +36710,10 @@ let show p opq =
              (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
              (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
              (Stdlib.Int.succ (Stdlib.Int.succ 0))))))))))))))))))))), h))
-      | X (op, args) ->
+      | X (op0, args) ->
         bind (eval_args fuel' st h args) (fun pat ->
           let (vs, h1) = pat in
-          (match op with
+          (match op0 with
            | XFloat f -> Ok ((VFloat f), h1)
            | XTuple -> Ok ((VTuple vs), h1)
            | XTupleGet i ->
@@ -37815,8 +37820,8 @@ let rec narrow b = function
    | Local x ->
      if eqb b is_ then (FIs (x, VKNone)) :: [] else (FIsNot (x, VKNone)) :: []
    | _ -> [])
-| X (op, args) ->
-  (match op with
+| X (op0, args) ->
+  (match op0 with
    | XIsKind k ->
      (match args with
       | [] -> []
@@ -38441,8 +38446,8 @@ let rec check_expr cl sg locals n0 e =
          | _ -> None)
       | None -> None)
    | Global _ -> None
-   | X (op, args) ->
-     (match op with
+   | X (op0, args) ->
+     (match op0 with
       | XFloat _ -> (match args with
                      | [] -> Some TFloat
                      | _ :: _ -> None)
@@ -38902,8 +38907,8 @@ let nonneg = function
 
 (** val div_raises : binop -> expr -> exc list **)
 
-let div_raises op b =
-  match op with
+let div_raises op0 b =
+  match op0 with
   | FloorDiv ->
     if nonzero b
     then []
@@ -38998,7 +39003,7 @@ let rec er t0 a = function
          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
          (Stdlib.Int.succ (Stdlib.Int.succ 0)))))))))))))))))))))) :: []
-| Arith (op, a0, b) -> app (er t0 a a0) (app (er t0 a b) (div_raises op b))
+| Arith (op0, a0, b) -> app (er t0 a a0) (app (er t0 a b) (div_raises op0 b))
 | Neg a0 -> er t0 a a0
 | Not a0 -> er t0 a a0
 | Compare (_, a0, b) -> app (er t0 a a0) (er t0 a b)
@@ -39047,8 +39052,8 @@ let rec er t0 a = function
     (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
     (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
     0))))))))))))))))))))) :: []
-| X (op, args) ->
-  (match op with
+| X (op0, args) ->
+  (match op0 with
    | XAnyGet _ ->
      app (flat_map (er t0 a) args) ((XB (Stdlib.Int.succ (Stdlib.Int.succ
        (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
@@ -39245,8 +39250,8 @@ let rec sens fS mK k = function
    | Ctor (_, s) -> mem s fS
    | Virt (tbl, _) -> existsb (fun pr -> maker mK (snd pr)) tbl)
 | NotNone a -> sens fS mK k a
-| X (op, args) ->
-  (match op with
+| X (op0, args) ->
+  (match op0 with
    | XTupleGet _ ->
      (match args with
       | [] -> false
@@ -39317,8 +39322,8 @@ let rec eok fS b mK k = function
 | Append (a, b0) ->
   (&&) ((&&) (eok fS b mK k a) (eok fS b mK k b0)) (negb (sens fS mK k b0))
 | Global _ -> false
-| X (op, args) ->
-  (match op with
+| X (op0, args) ->
+  (match op0 with
    | XFloat _ -> forallb (eok fS b mK k) args
    | XTuple ->
      (&&) (forallb (fun a -> negb (sens fS mK k a)) args)
@@ -39516,6 +39521,198 @@ let reuse_ok p s0 b mK calm f x =
     (&&) ((&&) (esc_ok p (s0 :: []) b mK) (forallb ((=) x) k))
       (forallb (reuse_stmt s0 mK calm k x false) fn.fbody)
   | None -> false
+
+type op =
+| OMake of int
+| OCollection
+| OText
+| OWrite
+| OFresh
+| OPrint
+| OCatch
+| OOther of exc list * bool list
+
+(** val claimed : int list option list -> int -> bool **)
+
+let claimed claim f =
+  match nth f claim None with
+  | Some _ -> true
+  | None -> false
+
+(** val eff_e : (op -> bool) -> int list option list -> expr -> bool **)
+
+let rec eff_e allow claim = function
+| Arith (_, a, b) -> (&&) (eff_e allow claim a) (eff_e allow claim b)
+| Neg a -> eff_e allow claim a
+| Not a -> eff_e allow claim a
+| Compare (_, a, b) -> (&&) (eff_e allow claim a) (eff_e allow claim b)
+| And (a, b) -> (&&) (eff_e allow claim a) (eff_e allow claim b)
+| Or (a, b) -> (&&) (eff_e allow claim a) (eff_e allow claim b)
+| IfExp (c, a, b) ->
+  (&&) ((&&) (eff_e allow claim c) (eff_e allow claim a))
+    (eff_e allow claim b)
+| Call (f0, args) ->
+  (match f0 with
+   | Func f -> (&&) (forallb (eff_e allow claim) args) (claimed claim f)
+   | Ctor (_, s) -> (&&) (forallb (eff_e allow claim) args) (allow (OMake s))
+   | Virt (tbl, _) ->
+     (&&) (forallb (eff_e allow claim) args)
+       (forallb (fun pr -> claimed claim (snd pr)) tbl))
+| Field (a, _, _) -> eff_e allow claim a
+| IsNone (a, _) -> eff_e allow claim a
+| NotNone a -> eff_e allow claim a
+| Concat (a, b) ->
+  (&&) ((&&) (eff_e allow claim a) (eff_e allow claim b)) (allow OText)
+| StrCompare (_, a, b) -> (&&) (eff_e allow claim a) (eff_e allow claim b)
+| Len a -> eff_e allow claim a
+| Format args -> (&&) (forallb (eff_e allow claim) args) (allow OText)
+| ListLit (_, args) ->
+  (&&) (forallb (eff_e allow claim) args) (allow OCollection)
+| Index (a, b) -> (&&) (eff_e allow claim a) (eff_e allow claim b)
+| Append (a, b) ->
+  (&&) ((&&) (eff_e allow claim a) (eff_e allow claim b)) (allow OWrite)
+| X (op0, args) ->
+  (match op0 with
+   | XFloat _ -> forallb (eff_e allow claim) args
+   | XTuple -> forallb (eff_e allow claim) args
+   | XTupleGet _ -> forallb (eff_e allow claim) args
+   | XIsKind _ -> forallb (eff_e allow claim) args
+   | XAnyGet _ -> forallb (eff_e allow claim) args
+   | XDictNew (_, _) ->
+     (&&) (forallb (eff_e allow claim) args) (allow OCollection)
+   | XDictGet -> forallb (eff_e allow claim) args
+   | XDictSet -> (&&) (forallb (eff_e allow claim) args) (allow OWrite)
+   | XDictHas -> forallb (eff_e allow claim) args
+   | XDictLen -> forallb (eff_e allow claim) args
+   | XDictKeys -> (&&) (forallb (eff_e allow claim) args) (allow OCollection)
+   | XOpaque (_, _, rs0, bs) ->
+     (&&) (forallb (eff_e allow claim) args) (allow (OOther (rs0, bs)))
+   | _ -> false)
+| _ -> true
+
+(** val makes_new : expr -> bool **)
+
+let makes_new = function
+| Call (f, _) -> (match f with
+                  | Ctor (_, _) -> true
+                  | _ -> false)
+| _ -> false
+
+(** val eff_s :
+    (op -> bool) -> int list option list -> int list -> stmt -> bool **)
+
+let rec eff_s allow claim fr = function
+| Assign (x, e) ->
+  (&&) (eff_e allow claim e)
+    ((||) (negb (mem x fr)) ((&&) (makes_new e) (allow OFresh)))
+| SetField (o, _, _, e) ->
+  (&&) ((&&) (eff_e allow claim o) (eff_e allow claim e))
+    ((||) (allow OWrite)
+      (match o with
+       | Local x -> (&&) (mem x fr) (allow OFresh)
+       | _ -> false))
+| ExprStmt e -> eff_e allow claim e
+| If (c, s1, s2) ->
+  (&&) ((&&) (eff_e allow claim c) (forallb (eff_s allow claim fr) s1))
+    (forallb (eff_s allow claim fr) s2)
+| While (c, body) ->
+  (&&) (eff_e allow claim c) (forallb (eff_s allow claim fr) body)
+| ForRange (x, a, b, _, body) ->
+  (&&)
+    ((&&) ((&&) (eff_e allow claim a) (eff_e allow claim b))
+      (forallb (eff_s allow claim fr) body))
+    (negb (mem x fr))
+| SetIndex (a, b, e) ->
+  (&&)
+    ((&&) ((&&) (eff_e allow claim a) (eff_e allow claim b))
+      (eff_e allow claim e))
+    (allow OWrite)
+| ListLoop (x, _, k, body) ->
+  (&&) ((&&) (forallb (eff_s allow claim fr) body) (negb (mem x fr)))
+    (negb (mem k fr))
+| SetGlobal (_, _) -> false
+| Print args -> (&&) (forallb (eff_e allow claim) args) (allow OPrint)
+| Return e0 -> (match e0 with
+                | Some e -> eff_e allow claim e
+                | None -> true)
+| Try (body, hs, orelse, fin) ->
+  (&&)
+    ((&&)
+      ((&&)
+        ((&&) (forallb (eff_s allow claim fr) body)
+          (forallb (fun hd0 -> forallb (eff_s allow claim fr) (snd hd0)) hs))
+        (forallb (eff_s allow claim fr) orelse))
+      (forallb (eff_s allow claim fr) fin))
+    (match hs with
+     | [] -> true
+     | _ :: _ -> allow OCatch)
+| _ -> true
+
+(** val effs_ok :
+    (op -> bool) -> int list option list -> int list option list -> func list
+    -> bool **)
+
+let rec effs_ok allow claim cs fs =
+  match cs with
+  | [] -> true
+  | c :: cs' ->
+    (match fs with
+     | [] -> true
+     | fn :: fs' ->
+       (&&)
+         (match c with
+          | Some fr ->
+            (&&) (forallb (fun x -> (<=) (length fn.fparams) x) fr)
+              (forallb (eff_s allow claim fr) fn.fbody)
+          | None -> true)
+         (effs_ok allow claim cs' fs'))
+
+(** val effects_ok :
+    program -> (op -> bool) -> int list option list -> bool **)
+
+let effects_ok p allow claim =
+  effs_ok allow claim claim p.funcs
+
+(** val allow_pure : bool -> op -> bool **)
+
+let allow_pure calm = function
+| OWrite -> false
+| OPrint -> false
+| OCatch -> false
+| OOther (_, _) -> calm
+| _ -> true
+
+(** val pure_ok : program -> bool -> int list option list -> bool **)
+
+let pure_ok p calm claim =
+  effects_ok p (allow_pure calm) claim
+
+(** val allow_ordered : bool -> op -> bool **)
+
+let allow_ordered calm o = match o with
+| OPrint -> true
+| _ -> allow_pure calm o
+
+(** val ordered_ok : program -> bool -> int list option list -> bool **)
+
+let ordered_ok p calm claim =
+  effects_ok p (allow_ordered calm) claim
+
+(** val allow_noalloc : bool -> int list -> op -> bool **)
+
+let allow_noalloc calm fS = function
+| OMake s -> mem s fS
+| OCollection -> false
+| OText -> false
+| OFresh -> false
+| OOther (_, _) -> calm
+| _ -> true
+
+(** val noalloc_ok :
+    program -> bool -> int list -> int list option list -> bool **)
+
+let noalloc_ok p calm fS claim =
+  effects_ok p (allow_noalloc calm fS) claim
 
 type efunc = { eparams : ty list; eextra : ty option list; eret : ty;
                ebody : stmt list }
@@ -39925,8 +40122,8 @@ let rec place = function
   (match place a with
    | Some p0 -> let (b, p) = p0 in Some (b, (app p (SElem :: [])))
    | None -> None)
-| X (op, args) ->
-  (match op with
+| X (op0, args) ->
+  (match op0 with
    | XTupleGet i ->
      (match args with
       | [] -> None
@@ -40088,8 +40285,8 @@ let rec iexpr cl rets hier g n0 e =
       | None -> None)
    | Append (_, _) -> Some PNone
    | Global _ -> None
-   | X (op, args) ->
-     (match op with
+   | X (op0, args) ->
+     (match op0 with
       | XFloat _ -> (match args with
                      | [] -> Some PFloat
                      | _ :: _ -> None)
@@ -40274,8 +40471,8 @@ let rec back cl parts grows g e =
    | ListLit (_, args) -> all g args
    | Index (a, b) -> back cl parts grows (back cl parts grows g a) b
    | Append (a, b) -> back cl parts grows (back cl parts grows g a) b
-   | X (op, args) ->
-     (match op with
+   | X (op0, args) ->
+     (match op0 with
       | XOpaque (_, ts, _, _) ->
         expects grows (all g args) args (map of_ty ts)
       | _ -> all g args)
@@ -40369,8 +40566,8 @@ let rec istmt cl rets parts free grows hier ret g0 n0 s =
                | None -> (g, (n0, false)))
             | BField (_, _) -> (g, (n0, false)))
          | None -> (g, (n0, false)))
-      | X (op, args) ->
-        (match op with
+      | X (op0, args) ->
+        (match op0 with
          | XDictSet ->
            (match args with
             | [] -> (g, (n0, false))
@@ -40544,12 +40741,13 @@ let lit_default cl hier sg locals es =
     cls list -> hierarchy -> sig0 list -> ty list -> ty option -> expr -> expr **)
 
 let rec elab cl hier sg locals ex e = match e with
-| Arith (op, a, b) ->
-  Arith (op, (elab cl hier sg locals None a), (elab cl hier sg locals None b))
+| Arith (op0, a, b) ->
+  Arith (op0, (elab cl hier sg locals None a),
+    (elab cl hier sg locals None b))
 | Neg a -> Neg (elab cl hier sg locals None a)
 | Not a -> Not (elab cl hier sg locals None a)
-| Compare (op, a, b) ->
-  Compare (op, (elab cl hier sg locals None a),
+| Compare (op0, a, b) ->
+  Compare (op0, (elab cl hier sg locals None a),
     (elab cl hier sg locals None b))
 | And (a, b) ->
   And ((elab cl hier sg locals None a), (elab cl hier sg locals None b))
@@ -40594,8 +40792,8 @@ let rec elab cl hier sg locals ex e = match e with
 | NotNone a -> NotNone (elab cl hier sg locals None a)
 | Concat (a, b) ->
   Concat ((elab cl hier sg locals None a), (elab cl hier sg locals None b))
-| StrCompare (op, a, b) ->
-  StrCompare (op, (elab cl hier sg locals None a),
+| StrCompare (op0, a, b) ->
+  StrCompare (op0, (elab cl hier sg locals None a),
     (elab cl hier sg locals None b))
 | Len a -> Len (elab cl hier sg locals None a)
 | Format parts -> Format (elabs (elab cl hier sg locals) [] parts)
@@ -40622,8 +40820,8 @@ let rec elab cl hier sg locals ex e = match e with
   let a' = elab cl hier sg locals None a in
   Append (a',
   (elab cl hier sg locals (elem_of (check_expr cl sg locals [] a')) b))
-| X (op, args) ->
-  (match op with
+| X (op0, args) ->
+  (match op0 with
    | XTuple ->
      X (XTuple,
        (elabs (elab cl hier sg locals)
@@ -40681,7 +40879,7 @@ let rec elab cl hier sg locals ex e = match e with
    | XOpaque (t0, ts, rs0, bs) ->
      X ((XOpaque (t0, ts, rs0, bs)),
        (elabs (elab cl hier sg locals) (map (fun x -> Some x) ts) args))
-   | _ -> X (op, (elabs (elab cl hier sg locals) [] args)))
+   | _ -> X (op0, (elabs (elab cl hier sg locals) [] args)))
 | _ -> e
 
 (** val elab_stmt :
@@ -40868,8 +41066,8 @@ let rec ecalls cl rets hier g n0 e =
        (field_store a
          (option_map (fun x -> PList0 x) (iexpr cl rets hier g n0 b)))
        (app (ecalls cl rets hier g n0 a) (ecalls cl rets hier g n0 b))
-   | X (op, args) ->
-     (match op with
+   | X (op0, args) ->
+     (match op0 with
       | XDictSet ->
         (match args with
          | [] -> all args

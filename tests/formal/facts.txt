@@ -1,5 +1,5 @@
-red: accepted, raise set verified
-half: accepted, raise set verified
+red: accepted, raise set verified, pure verified
+half: accepted, raise set verified, pure verified
 rank_of: accepted, raise set verified
 main: accepted with 1 opaque part, raise set verified given the compiler's for its opaque parts, frame placement verified
 $init: accepted, raise set verified

@@ -67,6 +67,7 @@ bind the exception (`except E as e`) and there is no bare `raise` yet.
 | `theories/Raises.v` | what a function may raise, with definite assignment: a function's claimed raise set, checked, is sound |
 | `theories/Escape.v` | escape analysis: a checked placement of objects in their function's frame never lets one outlive it |
 | `theories/Reuse.v` | the reuse of a frame object's storage in a loop: nothing reads the old object |
+| `theories/Effects.v` | what a call leaves as it was: side-effect levels, and functions that allocate nothing |
 | `theories/Examples.v` | the interpreter against CPython's results; the checker accepting and rejecting programs |
 | `theories/Inference.v` | inference of unannotated locals, parameters, return types, class fields and displays' element types, proved sound |
 
@@ -256,8 +257,28 @@ storage was reused (`FRAME OBJECT MAY BE READ AFTER ITS STORAGE IS REUSED`). Thi
 the compiler: `a = C(a.n + 1)` in a loop cleared the storage before `a.n` was read
 (`tests/cases/frame_reuse_loop.py`).
 
-The command exits 1 if a function is rejected, a raise set misses a class, or a frame object may
-escape or be read after its storage is reused.
+The compiler's side-effect levels, which decide what the C++ may evaluate in another order, and
+its word that a function allocates nothing, which `@noalloc` reads, are checked by
+`theories/Effects.v`, for a call that returns and one that raises:
+
+- `pure_sound`: a call of a function of the level `Pure` leaves every object that was there as it
+  was and prints nothing. It may make objects, and write to those it made itself where a local
+  only ever holds such an object (an `__init__`, which stores in its own object).
+- `ordered_sound`: the same for `Ordered`, but it may print. The other things of that level (the
+  random stream, a clock) are opaque parts.
+- `noalloc_sound`: every object the call makes is at a site the compiler places in a frame. A
+  list or a dict is an object. A str is a value here, not an object: the check refuses what makes
+  one (`+`, an f-string), but the theorem says nothing of it. Whether an int stays in a machine
+  integer is the compiler's range analysis, which is not modelled.
+
+What an opaque part does is the compiler's word (`verified given the compiler's`). A function
+whose own statements break the claim is reported (`beyond the compiler's word`). This found a bug
+of the compiler: `@noalloc` accepted `a + b` on values of `T: (int, str)`, which makes a str or an
+int of no known range (`tests/rejects/noalloc_constrained.py`).
+
+The command exits 1 if a function is rejected, a raise set misses a class, a frame object may
+escape or be read after its storage is reused, or a function changes an object, prints or
+allocates beyond the compiler's word.
 
 `snakehead interp FILE` runs the whole program (its initialisation and `main`) through the
 extracted interpreter. `compiler/lib/formal/interp.ml` translates every function and method the
@@ -423,8 +444,8 @@ done
    `check --formal`), and the slice grown until most of the test programs are inside it.
 3. Escape-analysis safety, with a checker for the placements `--escapes` reports (done,
    `Escape.v`), and the reuse of a frame object's storage in a loop (done, `Reuse.v`).
-4. The other HIR passes: definite assignment and raise sets (done, `Raises.v`), unset fields,
-   side-effect levels, realtime / `@noalloc`.
+4. The other HIR passes: definite assignment and raise sets (done, `Raises.v`),
+   side-effect levels and `@noalloc` (done, `Effects.v`; not the range analysis), unset fields.
 5. Soundness of type inference: when inference succeeds, the program it annotates is well typed
    (done, `Inference.v`: unannotated locals, list and dict displays, parameters from their calls,
    return types, class fields, nested functions; what is only compared is under "Type
@@ -441,8 +462,8 @@ dune build --root formal
 ```
 
 There is no `Admitted` and no axiom but Rocq's primitive floats and integers (`Print
-Assumptions` on the theorems of `Soundness.v`, `Checker.v`, `Raises.v`, `Escape.v` and
-`Inference.v`). Another Rocq 9 release may wrap the extracted OCaml's lines elsewhere; the code
+Assumptions` on the theorems of `Soundness.v`, `Checker.v`, `Raises.v`, `Escape.v`, `Reuse.v`,
+`Effects.v` and `Inference.v`). Another Rocq 9 release may wrap the extracted OCaml's lines elsewhere; the code
 is the same but for white space.
 
 `tests/formal_test.py --corpus --reasons` runs the gate on every test program, as many at a time

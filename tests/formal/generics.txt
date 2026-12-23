@@ -1,11 +1,11 @@
-ident[int]: accepted, raise set verified
-pick[str]: accepted, raise set verified
-wrap[float]: accepted, raise set verified
-double[int]: accepted, raise set verified
-double[str]: accepted, raise set verified
+ident[int]: accepted, raise set verified, pure verified, allocating nothing verified
+pick[str]: accepted, raise set verified, pure verified, allocating nothing verified
+wrap[float]: accepted, raise set verified, pure verified
+double[int]: accepted, raise set verified, pure verified
+double[str]: accepted, raise set verified, pure verified
 total[Sq]: outside the slice (rejected by the verified checker with its opaque parts)
-keep[Sq]: accepted with 1 opaque part, raise set verified given the compiler's for its opaque parts, frame placement verified
+keep[Sq]: accepted with 1 opaque part, raise set verified given the compiler's for its opaque parts, frame placement verified, pure verified given the compiler's for its opaque parts
 main: accepted with 1 opaque part, raise set verified given the compiler's for its opaque parts, frame placement verified
-Sq.__init__: accepted, raise set verified
-Sq.area: accepted, raise set verified
+Sq.__init__: accepted, raise set verified, pure verified
+Sq.area: accepted, raise set verified, pure verified
 formal: 9 accepted (7 raise sets, 9 frame placements verified), 0 rejected, 1 outside the slice; 2 of the accepted with opaque parts (raise sets: 0 verified, 2 given the compiler's; frame placements: 2 verified, 0 given the compiler's)

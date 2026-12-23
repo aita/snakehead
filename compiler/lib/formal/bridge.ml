@@ -2038,6 +2038,11 @@ type verdict = Accepted of raises * frame * reuse | Rejected | Left_out of strin
    what it cannot type. *)
 and partial = Worst | Trusted | Unverified
 
+(* What the compiler says a function leaves as it was, where it says so, and how that fares
+   (Effects.v): its side-effect level below Heap, and that it allocates nothing. [breaks]: the
+   claims its own statements break, whatever the functions it calls do: a bug of the compiler *)
+type effects = { level : (level * partial) option; no_alloc : partial option; breaks : string list }
+
 (* The program in the slice: the classes and functions inside it, and the translation. *)
 type sliced = { all : unit_ list; env : env; inside : unit_ list; fp : F.program }
 
@@ -2252,10 +2257,70 @@ let unit_borrowed u =
   | UVal (FClo f | FRef f) -> true :: List.mapi (fun i p -> b p (not (arg_escapes (Func (base_func f)) i))) f.fsig.params
 
 (* The opaque constructs of a translated body. *)
+(* The compiler's side-effect level of a unit (Semantic.Levels) *)
+let unit_level u =
+  let of_key k = Option.value (Hashtbl.find_opt Semantic.Levels.func_levels k) ~default:Heap in
+  match u with
+  | UFunc f -> of_key (Semantic.Levels.key_func f)
+  | UMeth m | UInit (m, _) -> of_key (Semantic.Levels.key_meth m)
+  | UVal _ -> Heap
+
+(* Whether the compiler says a unit allocates nothing (an __init__: the one that makes its
+   object at a site in a frame) *)
+let unit_no_alloc = function
+  | UFunc f -> f.generator = None && (base_func f).unsafe = None   (* a combination of a constrained generic function: its own *)
+  | UMeth m -> m.munsafe = None
+  | UInit (m, s) -> s <> heap_site && m.munsafe = None
+  | UVal _ -> false
+
+(* The compiler's word on what each function changes and allocates, checked (Effects.v) for the
+   functions of [inside]: the largest set of those it makes the claim for whose bodies keep it,
+   calling only one another. With [calm], the claim is taken from the compiler for opaque parts.
+   For each: whether the level holds, whether it allocates nothing, and the claims its own
+   statements break. *)
+let side_effects (sl : sliced) frame ~calm =
+  let units = Array.of_list sl.inside in
+  let funcs = Array.of_list sl.fp.funcs in
+  let hold ok allow claimed =
+    (* the locals only ever given a new object: an __init__'s own *)
+    let fresh i (fn : F.func) =
+      if not (allow F.OFresh) then []
+      else
+        match units.(i) with
+        | UInit _ ->
+          let ass = List.concat_map F.assigns fn.fbody in
+          List.sort_uniq compare (List.filter_map (fun (x, e) -> match[@warning "-4"] e with F.Call (F.Ctor _, _) -> Some x | _ -> None) ass)
+          |> List.filter (fun x -> x >= List.length fn.fparams
+                                   && List.for_all (fun (y, e) -> y <> x || match[@warning "-4"] e with F.Call (F.Ctor _, _) -> true | _ -> false) ass)
+        | UFunc _ | UMeth _ | UVal _ -> [] in
+    let cs = Array.mapi (fun i u -> if claimed u then Some (fresh i funcs.(i)) else None) units in
+    let any = List.map (fun _ -> Some []) sl.inside in   (* every call taken as keeping the claim *)
+    let own = List.mapi (fun i c -> match c with
+        | Some fr -> List.for_all (F.eff_s allow any fr) funcs.(i).fbody
+        | None -> true) (Array.to_list cs) in
+    let again = ref true in
+    while !again do
+      again := false;
+      let l = Array.to_list cs in
+      Array.iteri (fun i c -> match c with
+          | Some fr when not (List.for_all (F.eff_s allow l fr) funcs.(i).fbody) -> cs.(i) <- None; again := true
+          | Some _ | None -> ()) cs
+    done;
+    let l = Array.to_list cs in
+    let held = ok l in
+    List.map2 (fun c own -> (held && c <> None, own)) l own in
+  let fp = sl.fp in
+  let pure = hold (F.pure_ok fp calm) (F.allow_pure calm) (fun u -> unit_level u = Pure) in
+  let ordered = hold (F.ordered_ok fp calm) (F.allow_ordered calm) (fun u -> unit_level u <> Heap) in
+  let noalloc = hold (F.noalloc_ok fp calm frame) (F.allow_noalloc calm frame) unit_no_alloc in
+  let level = List.map2 (fun u (p, o) -> match unit_level u with Pure -> p | Ordered -> o | Heap -> (false, true)) sl.inside (List.combine pure ordered) in
+  List.map2 (fun (l, lown) (a, aown) ->
+      (l, a, (if lown then [] else [ "CHANGES AN OBJECT OR PRINTS" ]) @ if aown then [] else [ "ALLOCATES" ])) level noalloc
+
 (* Each function of the program with its verdict, in the program's order: a construct outside
    the slice is taken as opaque (once with its worst case, once with the compiler's summaries
    of it), so only what the slice cannot express at all leaves a function out. *)
-let check (p : program) : (unit_ * verdict) list =
+let check (p : program) : (unit_ * verdict * effects) list =
   let worst = slice ~opq:1 p and trusted = slice ~opq:2 p in
   let { all; env; inside; fp } = worst in
   let sg = F.sigs fp in
@@ -2304,31 +2369,44 @@ let check (p : program) : (unit_ * verdict) list =
         else if List.for_all2 (fun a b -> a = `Ok || b = `Ok) worst given then Reuse_trusted n
         else Reuse_unverified n in
   let mk = List.map fst makers in
+  let eff_worst = side_effects worst frame ~calm:false in
+  let eff_given = if same then side_effects trusted (frame_of trusted.fp) ~calm:true else eff_worst in
+  let effects i u =
+    let of_pair claimed get =
+      if not claimed then None
+      else Some (if get (List.nth eff_worst i) then Worst else if get (List.nth eff_given i) then Trusted else Unverified) in
+    { level = Option.map (fun v -> (unit_level u, v)) (of_pair (unit_level u <> Heap) (fun (l, _, _) -> l));
+      no_alloc = of_pair (unit_no_alloc u) (fun (_, a, _) -> a);
+      breaks = (let _, _, b = List.nth eff_given i in b) } in
   List.map (fun u ->
-      match index_of ( == ) u inside with
-      | Some i ->
-        let fn = List.nth fp.funcs i in
-        let k = List.fold_left (fun n s -> n + opaques_s s) 0 fn.fbody in
-        if not (F.check_func fp.classes sg fn) then 
-          (u, if k = 0 then Rejected else Left_out "rejected by the verified checker with its opaque parts")
-        else if k = 0 then
-          let fr = if F.func_esc_ok frame borrowed mk i fn then Frame_safe else Frame_escapes in
-          (u, Accepted (raises i fn, fr, reuse i))
-        else
-          let tfn = if same then Some (List.nth trusted.fp.funcs i) else None in
-          let r = if F.func_raises_ok claims i fn then Worst
-            else match tfn with Some t when F.func_raises_ok claims i t -> Trusted | _ -> Unverified in
-          let f = if F.func_esc_ok frame borrowed mk i fn then Worst
-            else match tfn with Some t when F.func_esc_ok (frame_of trusted.fp) borrowed mk i t -> Trusted | _ -> Unverified in
-          (u, Partial (k, r, f, reuse i))
-      | None ->
-        let why = match unit_fn env u with _ -> "?" | exception Outside why -> why in
-        (u, Left_out why)) all
+      let u, v =
+        match index_of ( == ) u inside with
+        | Some i ->
+          let fn = List.nth fp.funcs i in
+          let k = List.fold_left (fun n s -> n + opaques_s s) 0 fn.fbody in
+          if not (F.check_func fp.classes sg fn) then 
+            (u, if k = 0 then Rejected else Left_out "rejected by the verified checker with its opaque parts")
+          else if k = 0 then
+            let fr = if F.func_esc_ok frame borrowed mk i fn then Frame_safe else Frame_escapes in
+            (u, Accepted (raises i fn, fr, reuse i))
+          else
+            let tfn = if same then Some (List.nth trusted.fp.funcs i) else None in
+            let r = if F.func_raises_ok claims i fn then Worst
+              else match tfn with Some t when F.func_raises_ok claims i t -> Trusted | _ -> Unverified in
+            let f = if F.func_esc_ok frame borrowed mk i fn then Worst
+              else match tfn with Some t when F.func_esc_ok (frame_of trusted.fp) borrowed mk i t -> Trusted | _ -> Unverified in
+            (u, Partial (k, r, f, reuse i))
+        | None ->
+          let why = match unit_fn env u with _ -> "?" | exception Outside why -> why in
+          (u, Left_out why) in
+      match index_of ( == ) u inside, v with
+      | Some i, (Accepted _ | Partial _) -> (u, v, effects i u)
+      | _, (Accepted _ | Partial _ | Rejected | Left_out _) -> (u, v, { level = None; no_alloc = None; breaks = [] })) all
 
 let report (p : program) : string list * bool =
   let vs = check p in
   (* a maker (an __init__'s function once more for a site in a frame) only where it fails *)
-  let vs = List.filter (fun (u, v) -> match u with
+  let vs = List.filter (fun (u, v, _) -> match u with
       | UInit (_, s) when s <> heap_site -> (match v with
           | Accepted (Raises_verified, Frame_safe, _) | Partial _ | Left_out _ -> false
           | Accepted ((Raises_verified | Raises_beyond _), (Frame_safe | Frame_escapes), _) | Rejected -> true)
@@ -2343,7 +2421,13 @@ let report (p : program) : string list * bool =
     | Reuse_trusted n -> Printf.sprintf ", storage reused in a loop verified given the compiler's for opaque parts (%d site%s)" n (if n = 1 then "" else "s")
     | Reuse_unverified n -> Printf.sprintf ", storage reused in a loop not verified (%d site%s)" n (if n = 1 then "" else "s")
     | Reuse_read -> ", and a FRAME OBJECT MAY BE READ AFTER ITS STORAGE IS REUSED (in a loop)" in
-  let line (u, v) = match v with
+  let effects { level; no_alloc; breaks } =
+    String.concat "" (List.map (fun b -> ", but " ^ b ^ " beyond the compiler's word") breaks)
+    ^ (match level with
+     | None -> ""
+     | Some (l, v) -> part (match l with Pure -> "pure" | Ordered -> "changing no object" | Heap -> "?") v)
+    ^ (match no_alloc with None -> "" | Some v -> part "allocating nothing" v) in
+  let line (u, v, e) = match v with
     | Accepted (r, frame, reuse) ->
       unit_name u ^ ": accepted"
       ^ (match r with
@@ -2352,13 +2436,13 @@ let report (p : program) : string list * bool =
       ^ (match frame with
           | Frame_safe -> ""
           | Frame_escapes -> ", and a FRAME OBJECT MAY ESCAPE (the compiler's placement)")
-      ^ in_loop reuse
+      ^ in_loop reuse ^ effects e
     | Partial (k, r, f, reuse) ->
-      Printf.sprintf "%s: accepted with %d opaque part%s%s%s%s" (unit_name u) k (if k = 1 then "" else "s")
-        (part "raise set" r) (part "frame placement" f) (in_loop reuse)
+      Printf.sprintf "%s: accepted with %d opaque part%s%s%s%s%s" (unit_name u) k (if k = 1 then "" else "s")
+        (part "raise set" r) (part "frame placement" f) (in_loop reuse) (effects e)
     | Rejected -> unit_name u ^ ": REJECTED by the verified checker"
     | Left_out why -> unit_name u ^ ": outside the slice (" ^ why ^ ")" in
-  let n k = List.length (List.filter (fun (_, v) -> k v) vs) in
+  let n k = List.length (List.filter (fun (_, v, _) -> k v) vs) in
   let bad = n (function[@warning "-4"] Accepted (Raises_beyond _, _, _) | Accepted (_, Frame_escapes, _) | Accepted (_, _, Reuse_read) | Partial (_, _, _, Reuse_read) | Rejected -> true | (Accepted _ | Left_out _ | Partial _) -> false) in
   let parts = n (function Partial _ -> true | (Accepted _ | Rejected | Left_out _) -> false) in
   let summary = Printf.sprintf "formal: %d accepted (%d raise sets, %d frame placements verified), %d rejected, %d outside the slice%s"
@@ -2371,7 +2455,8 @@ let report (p : program) : string list * bool =
            parts
            (n (function[@warning "-4"] Partial (_, Worst, _, _) -> true | (Accepted _ | Rejected | Left_out _ | Partial _) -> false)) (n (function[@warning "-4"] Partial (_, Trusted, _, _) -> true | (Accepted _ | Rejected | Left_out _ | Partial _) -> false))
            (n (function[@warning "-4"] Partial (_, _, Worst, _) -> true | (Accepted _ | Rejected | Left_out _ | Partial _) -> false)) (n (function[@warning "-4"] Partial (_, _, Trusted, _) -> true | (Accepted _ | Rejected | Left_out _ | Partial _) -> false))) in
-  (List.map line vs @ [ summary ], bad = 0)
+  let broken = List.exists (fun (_, _, e) -> e.breaks <> []) vs in
+  (List.map line vs @ [ summary ], bad = 0 && not broken)
 
 (* -- type inference ------------------------------------------------------------------ *)
 

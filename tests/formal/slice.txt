@@ -1,8 +1,8 @@
-total: accepted, raise set verified
+total: accepted, raise set verified, pure verified
 safe_div: accepted, raise set verified
-first: accepted, raise set verified
-half: accepted with 2 opaque parts, raise set verified given the compiler's for its opaque parts, frame placement verified
-uses_half: accepted, raise set verified
+first: accepted, raise set verified, pure verified, allocating nothing verified
+half: accepted with 2 opaque parts, raise set verified given the compiler's for its opaque parts, frame placement verified, pure verified given the compiler's for its opaque parts, allocating nothing verified given the compiler's for its opaque parts
+uses_half: accepted, raise set verified, pure verified given the compiler's for its opaque parts, allocating nothing verified given the compiler's for its opaque parts
 main: accepted, raise set verified
 $init: accepted, raise set verified
 $start: accepted, raise set verified

@@ -1507,6 +1507,42 @@ val reuse_stmt :
 val reuse_ok :
   program -> int -> bool list list -> int list -> bool -> int -> int -> bool
 
+type op =
+| OMake of int
+| OCollection
+| OText
+| OWrite
+| OFresh
+| OPrint
+| OCatch
+| OOther of exc list * bool list
+
+val claimed : int list option list -> int -> bool
+
+val eff_e : (op -> bool) -> int list option list -> expr -> bool
+
+val makes_new : expr -> bool
+
+val eff_s : (op -> bool) -> int list option list -> int list -> stmt -> bool
+
+val effs_ok :
+  (op -> bool) -> int list option list -> int list option list -> func list
+  -> bool
+
+val effects_ok : program -> (op -> bool) -> int list option list -> bool
+
+val allow_pure : bool -> op -> bool
+
+val pure_ok : program -> bool -> int list option list -> bool
+
+val allow_ordered : bool -> op -> bool
+
+val ordered_ok : program -> bool -> int list option list -> bool
+
+val allow_noalloc : bool -> int list -> op -> bool
+
+val noalloc_ok : program -> bool -> int list -> int list option list -> bool
+
 type efunc = { eparams : ty list; eextra : ty option list; eret : ty;
                ebody : stmt list }
 

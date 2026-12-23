@@ -1,12 +1,12 @@
-label: accepted, raise set verified
+label: accepted, raise set verified, pure verified, allocating nothing verified
 total: accepted, raise set verified
-name_or: accepted, raise set verified
+name_or: accepted, raise set verified, pure verified, allocating nothing verified
 main: accepted, raise set verified
 $init: accepted, raise set verified
 $start: accepted, raise set verified
-Shape.__init__: accepted, raise set verified
-Shape.area: accepted, raise set verified
-Rect.__init__: accepted, raise set verified
-Rect.area: accepted, raise set verified
+Shape.__init__: accepted, raise set verified, pure verified
+Shape.area: accepted, raise set verified, pure verified, allocating nothing verified
+Rect.__init__: accepted, raise set verified, pure verified
+Rect.area: accepted, raise set verified, pure verified
 Square.__init__: accepted, raise set verified
 formal: 11 accepted (11 raise sets, 11 frame placements verified), 0 rejected, 0 outside the slice

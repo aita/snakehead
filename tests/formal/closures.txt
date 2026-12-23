@@ -1,5 +1,5 @@
 apply: accepted, raise set verified
-twice: accepted, raise set verified
+twice: accepted, raise set verified, pure verified
 adder: accepted, raise set verified
 scaled: accepted, raise set verified
 main: accepted, raise set verified

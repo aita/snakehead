@@ -1,4 +1,4 @@
-describe: accepted, raise set verified
-width: accepted, raise set verified
-main: accepted, raise set verified
+describe: accepted, raise set verified, pure verified
+width: accepted, raise set verified, pure verified, allocating nothing verified
+main: accepted, raise set verified, changing no object verified
 formal: 3 accepted (3 raise sets, 3 frame placements verified), 0 rejected, 0 outside the slice

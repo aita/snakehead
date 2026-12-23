@@ -1,7 +1,7 @@
-pair: accepted, raise set verified
-swap: accepted, raise set verified
-first: accepted, raise set verified
-boxed: accepted, raise set verified
-main: accepted, raise set verified
-Box.__init__: accepted, raise set verified
+pair: accepted, raise set verified, pure verified, allocating nothing verified
+swap: accepted, raise set verified, pure verified, allocating nothing verified
+first: accepted, raise set verified, pure verified
+boxed: accepted, raise set verified, pure verified
+main: accepted, raise set verified, changing no object verified
+Box.__init__: accepted, raise set verified, pure verified
 formal: 6 accepted (6 raise sets, 6 frame placements verified), 0 rejected, 0 outside the slice

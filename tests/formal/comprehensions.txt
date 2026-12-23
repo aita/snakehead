@@ -1,7 +1,7 @@
 squares: accepted, raise set verified
 evens: accepted, raise set verified
 total: accepted, raise set verified
-noisy: accepted, raise set verified
+noisy: accepted, raise set verified, changing no object verified, allocating nothing verified
 late: outside the slice (a comprehension)
 main: accepted with 1 opaque part, raise set verified given the compiler's for its opaque parts, frame placement verified
 $init: accepted, raise set verified

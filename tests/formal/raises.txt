@@ -1,10 +1,10 @@
-div: accepted, raise set verified
-halve: accepted, raise set verified
+div: accepted, raise set verified, pure verified
+halve: accepted, raise set verified, pure verified
 caught: accepted, raise set verified
 wrong_handler: accepted, raise set verified
-raises_value: accepted, raise set verified
-assigned: accepted, raise set verified
-in_loop: accepted, raise set verified
+raises_value: accepted, raise set verified, allocating nothing verified
+assigned: accepted, raise set verified, pure verified, allocating nothing verified
+in_loop: accepted, raise set verified, pure verified
 after_try: accepted, raise set verified
 main: accepted, raise set verified
 $init: accepted, raise set verified

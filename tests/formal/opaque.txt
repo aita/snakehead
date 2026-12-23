@@ -1,12 +1,12 @@
-half: accepted with 7 opaque parts, raise set verified given the compiler's for its opaque parts, frame placement verified
+half: accepted with 7 opaque parts, raise set verified given the compiler's for its opaque parts, frame placement verified, pure verified given the compiler's for its opaque parts, allocating nothing verified given the compiler's for its opaque parts
 keep: accepted with 1 opaque part, raise set verified given the compiler's for its opaque parts, frame placement verified
-peek: accepted with 7 opaque parts, raise set verified given the compiler's for its opaque parts, frame placement verified
+peek: accepted with 7 opaque parts, raise set verified given the compiler's for its opaque parts, frame placement verified, pure verified given the compiler's for its opaque parts, allocating nothing verified given the compiler's for its opaque parts
 caught: accepted, raise set verified
-trusted: accepted, raise set verified
+trusted: accepted, raise set verified, pure verified given the compiler's for its opaque parts
 kept: accepted, raise set verified
-lent: accepted, raise set verified
+lent: accepted, raise set verified, pure verified given the compiler's for its opaque parts, allocating nothing verified given the compiler's for its opaque parts
 main: accepted, raise set verified
 $init: accepted, raise set verified
 $start: accepted, raise set verified
-Box.__init__: accepted, raise set verified
+Box.__init__: accepted, raise set verified, pure verified
 formal: 11 accepted (8 raise sets, 11 frame placements verified), 0 rejected, 0 outside the slice; 3 of the accepted with opaque parts (raise sets: 0 verified, 3 given the compiler's; frame placements: 3 verified, 0 given the compiler's)

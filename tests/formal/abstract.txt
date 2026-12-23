@@ -3,7 +3,7 @@ letters: accepted with 4 opaque parts, raise set verified given the compiler's f
 by_size: accepted, raise set verified
 note: accepted, raise set verified
 pairs: outside the slice (a generator)
-longest: accepted with 2 opaque parts, raise set verified given the compiler's for its opaque parts, frame placement verified given the compiler's for its opaque parts
+longest: accepted with 2 opaque parts, raise set verified given the compiler's for its opaque parts, frame placement verified given the compiler's for its opaque parts, pure verified given the compiler's for its opaque parts, allocating nothing verified given the compiler's for its opaque parts
 main: accepted with 8 opaque parts, raise set verified given the compiler's for its opaque parts, frame placement verified
 $init: accepted with 1 opaque part, raise set verified, frame placement verified
 $start: accepted, raise set verified

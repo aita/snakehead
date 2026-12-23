@@ -7,7 +7,8 @@ also every program of tests/cases, tests/expect, tests/infer and tests/corpus (t
 rejected by the verified checker, none typed otherwise by the inference proved sound (its
 unannotated locals, parameters and return types inferred again, --formal-infer), no compiler raise set may miss a class the verified analysis finds, no object
 the compiler places in a frame may escape by the verified escape analysis, or be read after a
-loop reuses its storage, and each
+loop reuses its storage, none may change an object, print or allocate where the compiler says it
+does not, and each
 program the verified interpreter runs must print what CPython prints. A tests/expect program where
 Snakehead stops and CPython does not (SPEC.md 4.3's rows, 8.1's machine-dependent limits) is held
 to its `# expect:` line instead, as tests/expect_test.py holds the compiled program: the
@@ -192,11 +193,15 @@ def corpus_program(snakehead: Path, python: str, f: Path) -> tuple[Counter[str],
     # the frame sites in loops whose storage each iteration reuses
     for m in re.finditer(r"storage reused in a loop (verified|not verified).*\((\d+) sites?\)", r.stdout):
         n["reused" if m.group(1) == "verified" else "reused_not"] += int(m.group(2))
+    # the compiler's side-effect levels below Heap, and its word that a function allocates nothing
+    for k, words in (("level", "(?:pure|changing no object)"), ("noalloc", "allocating nothing")):
+        for m in re.finditer(rf", {words} (verified given|verified|not verified)", r.stdout):
+            n[k + {"verified": "", "verified given": "_given", "not verified": "_not"}[m.group(1)]] += 1
     n["trusted_f"] = r.stdout.count("frame placement " + given)
     n["verified"] = r.stdout.count("raise set verified") - r.stdout.count("raise set " + given)
     n["frames"] = (r.stdout.count(": accepted") - r.stdout.count("FRAME OBJECT MAY ESCAPE")
                    - r.stdout.count("frame placement not verified") - r.stdout.count("frame placement " + given))
-    if "Fatal error: exception" in r.stderr or any(w in r.stdout for w in ("REJECTED", "RAISES", "FRAME")):
+    if "Fatal error: exception" in r.stderr or any(w in r.stdout for w in ("REJECTED", "RAISES", "FRAME", "beyond the compiler's word")):
         n["failed"] += 1
         return n, why, f"FAIL {f.relative_to(ROOT)}\n{r.stderr}{r.stdout}"
     if r.returncode != 0:  # a program the compiler rejects (run as a module of another)
@@ -335,7 +340,9 @@ def main() -> int:
               f"({n['opaque']} of them with opaque parts), {n['rejected']} rejected, {n['outside']} outside the slice, "
               f"{n['verified']} raise sets verified (and {n['trusted_r']} given the compiler's for opaque parts), "
               f"{n['frames']} frame placements verified (and {n['trusted_f']} given the compiler's), "
-              f"{n['reused']} reuses of a frame object's storage in a loop verified ({n['reused_not']} not), {n['runs']} programs run by the verified interpreter "
+              f"{n['reused']} reuses of a frame object's storage in a loop verified ({n['reused_not']} not), "
+              f"{n['level']} side-effect levels verified (and {n['level_given']} given the compiler's, {n['level_not']} not), "
+              f"{n['noalloc']} functions verified to allocate nothing (and {n['noalloc_given']} given the compiler's, {n['noalloc_not']} not), {n['runs']} programs run by the verified interpreter "
               f"({n['by_expect']} of them held to their `# expect:` line), {n['same']} functions typed the same by the verified "
               f"inference ({n['holes']} with something to infer, {n['whole']} of them with no part typed by the compiler), {n['left']} definitions with types left to the compiler's inference")
         if args.reasons:

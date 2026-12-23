@@ -1,5 +1,5 @@
-g: accepted, raise set verified
-main: accepted, raise set verified
-$init: accepted, raise set verified
-$start: accepted, raise set verified
+g: accepted, raise set verified, allocating nothing verified
+main: accepted, raise set verified, allocating nothing verified
+$init: accepted, raise set verified, allocating nothing verified
+$start: accepted, raise set verified, allocating nothing verified
 formal: 4 accepted (4 raise sets, 4 frame placements verified), 0 rejected, 0 outside the slice

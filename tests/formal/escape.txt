@@ -1,7 +1,7 @@
-norm1: accepted, raise set verified
-abs_: accepted, raise set verified
-make: accepted, raise set verified
-keep: accepted, raise set verified
+norm1: accepted, raise set verified, pure verified
+abs_: accepted, raise set verified, pure verified
+make: accepted, raise set verified, pure verified
+keep: accepted, raise set verified, allocating nothing verified
 main: accepted, raise set verified
 $init: accepted, raise set verified
 $start: accepted, raise set verified

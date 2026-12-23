@@ -1,6 +1,6 @@
-add: accepted, raise set verified
-fact: accepted, raise set verified
-find: accepted, raise set verified
-shout: accepted, raise set verified
-main: accepted, raise set verified
+add: accepted, raise set verified, pure verified
+fact: accepted, raise set verified, pure verified
+find: accepted, raise set verified, pure verified, allocating nothing verified
+shout: accepted, raise set verified, changing no object verified
+main: accepted, raise set verified, changing no object verified
 formal: 5 accepted (5 raise sets, 5 frame placements verified), 0 rejected, 0 outside the slice

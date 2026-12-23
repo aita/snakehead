@@ -1,5 +1,5 @@
 counts: accepted, raise set verified
-lookup: accepted, raise set verified
-first: accepted, raise set verified
+lookup: accepted, raise set verified, pure verified, allocating nothing verified
+first: accepted, raise set verified, pure verified, allocating nothing verified
 main: accepted, raise set verified
 formal: 4 accepted (4 raise sets, 4 frame placements verified), 0 rejected, 0 outside the slice
