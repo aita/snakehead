@@ -1345,18 +1345,23 @@ snakehead::Int saved_total(Saved* sink)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Int total = 0;
-    SNK_ROOTS(depth_.context(), decltype(sink), snakehead::Int, Payload*);
+    SNK_ROOTS(depth_.context(), decltype(sink), snakehead::Int, snakehead::shadow::ErasedWide,
+              Payload*);
     snakehead::shadow::root<0>(snk_roots_, sink);
     snakehead::shadow::root<1>(snk_roots_, total);
-    for (Payload* p : sink->payloads) {
-        snakehead::shadow::root<2>(snk_roots_, p);
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(136);
-        // L137: total += p.total()
-        snakehead::Int total_1 = p->total();
-        SNK_CHECK(137);
-        snakehead::shadow::root<1>(snk_roots_, total = snakehead::own::add<1>(total, total_1));
-        snakehead::shadow::root<1>(snk_roots_, total);
+    {
+        auto&& snk_held_1 = sink->payloads;
+        snakehead::shadow::root<2>(snk_roots_, snk_held_1);
+        for (Payload* p : snk_held_1) {
+            snakehead::shadow::root<3>(snk_roots_, p);
+            snakehead::shadow::safe_point();
+            SNK_SAFEPOINT(136);
+            // L137: total += p.total()
+            snakehead::Int total_1 = p->total();
+            SNK_CHECK(137);
+            snakehead::shadow::root<1>(snk_roots_, total = snakehead::own::add<1>(total, total_1));
+            snakehead::shadow::root<1>(snk_roots_, total);
+        }
     }
     return total;
 }

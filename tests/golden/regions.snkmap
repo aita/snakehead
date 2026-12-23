@@ -106,19 +106,19 @@ c 1232 1272 122 faulty
 f 1328 1339 96 new_saved
 1342 134 def saved_total(sink: Saved) -> int:
 1347 135 total = 0
-1351 136 for p in sink.payloads:
-1356 137 total += p.total()
-1361 138 return total
-f 1343 1362 134 saved_total
-1366 141 def garbage(seed: int) -> Payload:
-1374 143 return Payload(seed)
-f 1367 1380 141 garbage
-1384 146 def churn(r: int) -> int:
-1389 148 junk: list[str] = []
-1394 149 for k in range(200):
-1396 150 junk.append(f"j{r}-{k}")
-1400 151 total = 0
-1402 152 for s in junk:
-1406 153 total += len(s)
-1411 154 return total
-f 1385 1412 146 churn
+1352 136 for p in sink.payloads:
+1360 137 total += p.total()
+1366 138 return total
+f 1343 1367 134 saved_total
+1371 141 def garbage(seed: int) -> Payload:
+1379 143 return Payload(seed)
+f 1372 1385 141 garbage
+1389 146 def churn(r: int) -> int:
+1394 148 junk: list[str] = []
+1399 149 for k in range(200):
+1401 150 junk.append(f"j{r}-{k}")
+1405 151 total = 0
+1407 152 for s in junk:
+1411 153 total += len(s)
+1416 154 return total
+f 1390 1417 146 churn

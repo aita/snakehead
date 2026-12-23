@@ -141,25 +141,25 @@ f 613 708 138 report
 f 714 789 161 downcasts
 793 178 def boundary() -> None:
 798 180 kinds = [kind_name(k) for k in range(-1, 4)]
-818 181 print("kinds", kinds)
-821 182 print("count", count_in("abcabcab", "ab"), count_in("héllo wörld ö", "ö"), count_in("aaaa", "aa"))
-833 183 print("c length", c_length("plain"), c_length("nul\0inside"), c_length(""))
-845 184 sizes = [1]
-847 186 for s in sizes:
-851 187 if len(sizes) < 6:
-854 188 measure([kind_name(s % 3), "é" * s], sizes)
-868 189 print("sizes", sizes)
-872 190 xs = [5, 6, 7]
-875 191 print("took", take_last(xs), take_last(xs), xs)
-f 794 887 178 boundary
-892 194 def shrinking() -> int:
-897 197 xs = [10, 20, 30, 40, 50, 60]
-898 198 total = 0
-906 199 for i in range(len(xs)):
-933 200 total += xs[i]
-936 201 take_last(xs)
-944 199 for i in range(len(xs)):
-948 200 total += xs[i]
-951 201 take_last(xs)
-957 202 return total
-f 893 958 194 shrinking
+819 181 print("kinds", kinds)
+822 182 print("count", count_in("abcabcab", "ab"), count_in("héllo wörld ö", "ö"), count_in("aaaa", "aa"))
+834 183 print("c length", c_length("plain"), c_length("nul\0inside"), c_length(""))
+846 184 sizes = [1]
+848 186 for s in sizes:
+855 187 if len(sizes) < 6:
+858 188 measure([kind_name(s % 3), "é" * s], sizes)
+873 189 print("sizes", sizes)
+876 190 xs = [5, 6, 7]
+879 191 print("took", take_last(xs), take_last(xs), xs)
+f 794 891 178 boundary
+896 194 def shrinking() -> int:
+901 197 xs = [10, 20, 30, 40, 50, 60]
+902 198 total = 0
+910 199 for i in range(len(xs)):
+937 200 total += xs[i]
+940 201 take_last(xs)
+948 199 for i in range(len(xs)):
+952 200 total += xs[i]
+955 201 take_last(xs)
+961 202 return total
+f 897 962 194 shrinking

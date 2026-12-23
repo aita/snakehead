@@ -157,7 +157,8 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "tables.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::dict<snakehead::str, snakehead::Int>, snakehead::str);
+    SNK_ROOTS(depth_.context(), snakehead::dict<snakehead::str, snakehead::Int>,
+              snakehead::shadow::ErasedWide, snakehead::str);
     ::snk::registry::snk_h_init();
     SNK_CHECK(9);
     snakehead::shadow::safe_point();
@@ -174,12 +175,16 @@ void snk_h_top()
     ::snk::tables::SCALE = 2.5;
     snakehead::dict<snakehead::str, snakehead::Int> snk_h_comp_24_9;
     snakehead::shadow::root<0>(snk_roots_, snk_h_comp_24_9);
-    for (snakehead::str snk_h_v_n_24_9 : ::snk::tables::NAMES) {
-        snakehead::shadow::root<1>(snk_roots_, snk_h_v_n_24_9);
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(24);
-        snk_h_comp_24_9.set(snk_h_v_n_24_9, snakehead::len(snk_h_v_n_24_9).value() * 2);
-        snakehead::shadow::root<1>(snk_roots_, snk_h_v_n_24_9);
+    {
+        auto&& snk_held_1 = ::snk::tables::NAMES;
+        snakehead::shadow::root<1>(snk_roots_, snk_held_1);
+        for (snakehead::str snk_h_v_n_24_9 : snk_held_1) {
+            snakehead::shadow::root<2>(snk_roots_, snk_h_v_n_24_9);
+            snakehead::shadow::safe_point();
+            SNK_SAFEPOINT(24);
+            snk_h_comp_24_9.set(snk_h_v_n_24_9, snakehead::len(snk_h_v_n_24_9).value() * 2);
+            snakehead::shadow::root<2>(snk_roots_, snk_h_v_n_24_9);
+        }
     }
     ::snk::tables::LOOKUP = snakehead::stored_global<snakehead::dict<snakehead::str, snakehead::Int>>(snk_h_comp_24_9);
     snakehead::shadow::root<0>(snk_roots_, snk_h_comp_24_9);

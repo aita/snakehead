@@ -74,15 +74,15 @@ f 78 88 41 counted
 157 57 print(registry.EVENTS)
 f 92 159 47 main
 162 9 import registry
-171 11 from rules import RULES, rule_count
-173 20 ORIGIN = Vec(1, 2)
-175 21 NAMES: list[str] = ["a", "b"]
-178 22 SIZES: Final = (3, 4)
-181 23 SCALE = 2.5
-182 24 LOOKUP = {n: len(n) * 2 for n in NAMES}
-195 25 _hidden = [10]
-198 26 START = log("tables")
-f 163 203 1 <module>
-206 9 import registry
-225 47 def main() -> None:
-230 61 main()
+172 11 from rules import RULES, rule_count
+174 20 ORIGIN = Vec(1, 2)
+176 21 NAMES: list[str] = ["a", "b"]
+179 22 SIZES: Final = (3, 4)
+182 23 SCALE = 2.5
+183 24 LOOKUP = {n: len(n) * 2 for n in NAMES}
+200 25 _hidden = [10]
+203 26 START = log("tables")
+f 163 208 1 <module>
+211 9 import registry
+230 47 def main() -> None:
+235 61 main()

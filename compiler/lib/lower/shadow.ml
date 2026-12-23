@@ -252,18 +252,44 @@ let safe_point () = C.s (C.ExprS (C.Call (C.Id safe_point_fn, [])))
 (* A range or a with's manager the lowering wrote as an expression that makes it (a list
    display, a call): held by C++ alone (the range-for's hidden variable, with_'s parameter)
    while the body runs. Bound to a local of its own first, in a block with the statement, so
-   that a slot keeps it. *)
+   that a slot keeps it. So is one that something else may let go of meanwhile: a local the body
+   assigns (its slot then holds the new value), and anything but a local (a field, a module's
+   variable, a closure's cell: whatever the body calls may store another there). *)
 let hoisted = ref 0
 
 let hoist (x : C.stmt) : C.stmt list =
   let made (e : C.expr) = calls e || (match e with C.Braced _ -> true | _ -> false) in
+  let plain n = n <> "" && String.for_all (function 'a' .. 'z' | 'A' .. 'Z' | '0' .. '9' | '_' -> true | _ -> false) n in
+  (* whether the body may write the local n: an assignment, or n passed by name to a call of the
+     runtime's (an out parameter) *)
+  let rec writes n (e : C.expr) =
+    let go = writes n in
+    match e with
+    | C.Bin (op, C.Id m, r) when assigns op -> m = n || go r
+    | C.Call (g, xs) ->
+      go g || List.exists go xs
+      || (not (match g with C.Id f -> starts "::snk::" f | _ -> false)
+          && List.exists (function C.Id m | C.Un ("&", C.Id m) -> m = n | _ -> false) xs)
+    | C.Bin (_, a, b) | C.Index (a, b) -> go a || go b
+    | C.Un (_, a) | C.Dot (a, _) | C.Arrow (a, _) | C.Post (_, a) | C.Lined (_, a) -> go a
+    | C.Cond (a, b, c) -> go a || go b || go c
+    | C.Braced (_, xs) -> List.exists go xs
+    | C.Id t -> String.contains t '(' && mentions n t
+    | C.Line _ -> false in
+  let rec stmt_writes n (x : C.stmt) = List.exists (writes n) (own_exprs x) || List.exists (stmt_writes n) (sub_stmts x) in
+  let let_go (e : C.expr) body =
+    List.exists stmt_calls body
+    && (match e with
+        | C.Id "this" -> false
+        | C.Id n when plain n -> List.exists (stmt_writes n) body
+        | _ -> true) in
   let fresh () = incr hoisted; Printf.sprintf "%s%d" held_prefix !hoisted in
   let bind e k =
     let v = fresh () in
     [ { x with st = C.Block [ C.s (C.Decl ("auto&&", v, C.Eq e)); k (C.Id v) ] } ] in
   match x.st with
-  | C.ForEach (t, n, r, a) when made r -> bind r (fun r -> { x with st = C.ForEach (t, n, r, a) })
-  | C.WithGuard (m, t, v, a, c, l) when made m -> bind m (fun m -> { x with st = C.WithGuard (m, t, v, a, c, l) })
+  | C.ForEach (t, n, r, a) when made r || let_go r a -> bind r (fun r -> { x with st = C.ForEach (t, n, r, a) })
+  | C.WithGuard (m, t, v, a, c, l) when made m || let_go m a -> bind m (fun m -> { x with st = C.WithGuard (m, t, v, a, c, l) })
   (* a structured binding (auto [a, b] = f(), or of a local: C++ copies it into a hidden
      variable): the value it unpacks, kept whole in a local of its own, the names bound to its
      parts *)
@@ -362,8 +388,9 @@ let frame ?(context = "") ?(always = []) ~allocates ~enter ~(params : (string * 
       | Some (k, t') -> if t' <> t then Hashtbl.replace slots name (k, "snakehead::shadow::Erased")
       | None -> Hashtbl.replace slots name (!n, t); incr n in
     List.iter (fun (p, t) -> slot p t) params;
-    (* each with's `as` value, in the order of the walks below: its key, or "" for none *)
-    let as_keys = Queue.create () in
+    (* the slot of each with's `as` value, by the statement itself: the walks below need not
+       come to every one, nor in one order *)
+    let as_keys : (C.stmt * string) list ref = ref [] in
     (* the declared locals first, so that an assignment finds its slot *)
     let rec decls (xs : C.stmt list) =
       List.iter (fun (x : C.stmt) ->
@@ -381,9 +408,9 @@ let frame ?(context = "") ?(always = []) ~allocates ~enter ~(params : (string * 
           | C.WithGuard (_, t, v, a, c, _) ->
             (match v with
              | Some _ when not (scalar t) ->
-               let k = Printf.sprintf "%s%d" as_prefix (Queue.length as_keys) in
-               Queue.add k as_keys; slot k t
-             | _ -> Queue.add "" as_keys);
+               let k = Printf.sprintf "%s%d" as_prefix (List.length !as_keys) in
+               as_keys := (x, k) :: !as_keys; slot k t
+             | _ -> ());
             decls a; decls c
           | _ -> ()) xs in
     decls body;
@@ -553,9 +580,7 @@ let frame ?(context = "") ?(always = []) ~allocates ~enter ~(params : (string * 
           | [] -> []
           | (x, gone) :: rest ->
             let after = later || List.exists (fun (x, _) -> stmt_collects x) rest in
-            (* (in order: a with takes its key from the queue as the walk comes to it) *)
-            let first = st ~later:after x @ List.map (fun v -> C.s (C.ExprS (unroot (index v)))) gone in
-            first @ go rest in
+            st ~later:after x @ List.map (fun v -> C.s (C.ExprS (unroot (index v)))) gone @ go rest in
         go (ends ?held ~later xs)
       and one (x : C.stmt) = match st ~later:true x with [ y ] -> y | ys -> { x with st = C.Block ys }
       and st ~later (x : C.stmt) : C.stmt list =
@@ -594,9 +619,9 @@ let frame ?(context = "") ?(always = []) ~allocates ~enter ~(params : (string * 
           [ { x with st = C.TryGuard (a, hs, o, fin) } ]
         | C.WithGuard (mg, t, v, a, c, l) ->
           (* the `as` value, stored first in the body *)
-          let k = Queue.pop as_keys in
+          let k = Option.value (List.assq_opt x !as_keys) ~default:"" in
           let first = match v with
-            | Some v when k <> "" && Hashtbl.mem slots k -> [ C.s (C.ExprS (root (index k) (C.Id v))) ]
+            | Some v when Hashtbl.mem slots k -> [ C.s (C.ExprS (root (index k) (C.Id v))) ]
             | _ -> [] in
           let a = hiding v (fun () -> first @ blk a) in
           let c = blk c in
@@ -617,7 +642,6 @@ let frame ?(context = "") ?(always = []) ~allocates ~enter ~(params : (string * 
             when not (stmt_collects x)
               && (match x.st with
                   | C.Decl (t, name, i) -> not (slotted name && (is_stack t || (i = C.NoInit && pointer t)))
-                  | C.WithGuard _ -> false
                   | _ -> true) -> split (x :: before) rest
           | rest -> (List.rev before, rest) in
         let before, rest = split [] body in

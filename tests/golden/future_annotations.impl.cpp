@@ -302,20 +302,25 @@ snakehead::Int depth(Node* node)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER_POLL();
     snakehead::Int d = 1;
-    SNK_ROOTS(depth_.context(), decltype(node), snakehead::Int, Node*, snakehead::Int);
+    SNK_ROOTS(depth_.context(), decltype(node), snakehead::Int, snakehead::shadow::ErasedWide,
+              Node*, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, node);
     snakehead::shadow::root<1>(snk_roots_, d);
-    for (Node* c : node->children) {
-        snakehead::shadow::root<2>(snk_roots_, c);
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(64);
-        // L65: d = max(d, 1 + depth(c))
-        snakehead::Int depth_1 = ::snk::future_annotations::depth(c);
-        snakehead::shadow::root<3>(snk_roots_, depth_1);
-        SNK_CHECK(65);
-        snakehead::shadow::root<1>(snk_roots_,
-                                   d = snakehead::max_of<snakehead::Int>(d, 1 + depth_1));
-        snakehead::shadow::root<1>(snk_roots_, d);
+    {
+        auto&& snk_held_1 = node->children;
+        snakehead::shadow::root<2>(snk_roots_, snk_held_1);
+        for (Node* c : snk_held_1) {
+            snakehead::shadow::root<3>(snk_roots_, c);
+            snakehead::shadow::safe_point();
+            SNK_SAFEPOINT(64);
+            // L65: d = max(d, 1 + depth(c))
+            snakehead::Int depth_1 = ::snk::future_annotations::depth(c);
+            snakehead::shadow::root<4>(snk_roots_, depth_1);
+            SNK_CHECK(65);
+            snakehead::shadow::root<1>(snk_roots_,
+                                       d = snakehead::max_of<snakehead::Int>(d, 1 + depth_1));
+            snakehead::shadow::root<1>(snk_roots_, d);
+        }
     }
     return d;
 }

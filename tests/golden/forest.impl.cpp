@@ -797,7 +797,8 @@ void boundary()
     SNK_ENTER();
     snakehead::list<snakehead::str> snk_h_comp_180_12;
     SNK_ROOTS(depth_.context(), snakehead::list<snakehead::str>, snakehead::list<snakehead::Int>,
-              snakehead::Int, snakehead::str, snakehead::list<snakehead::Int>);
+              snakehead::shadow::ErasedWide, snakehead::Int, snakehead::str,
+              snakehead::list<snakehead::Int>);
     snakehead::shadow::root<0>(snk_roots_, snk_h_comp_180_12);
     for (std::int64_t snk_h_v_k_180_12 = -1; snk_h_v_k_180_12 < 4; ) {
         snakehead::shadow::safe_point();
@@ -844,45 +845,48 @@ void boundary()
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::Int> sizes{1};
     snakehead::shadow::root<1>(snk_roots_, sizes);
-    for (snakehead::Int s : sizes) {
-        snakehead::shadow::root<2>(snk_roots_, s);
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(186);
-        if (snakehead::len(sizes) < 6) {
-            snakehead::shadow::root<1>(snk_roots_, sizes);
-            // L188: measure([kind_name(s % 3), "é" * s], sizes)
-            snakehead::str kind_name_2 = snakehead::str(snakehead::host_call(tree::kind_name,
-                                                                             snakehead::host_int(s % 3)));
-            snakehead::shadow::root<3>(snk_roots_, kind_name_2);
-            SNK_CHECK(188);
-            snakehead::host_call_allocating(tree::measure,
-                                            snakehead::list<snakehead::str>{kind_name_2, snakehead::str("é") * s},
-                                            sizes);
-            snakehead::shadow::root<1>(snk_roots_, sizes);
-            snakehead::shadow::unroot<3>(snk_roots_);
-            SNK_CHECK(188);
-        } else {
-            snakehead::shadow::root<1>(snk_roots_, sizes);
+    {
+        auto&& snk_held_1 = sizes;
+        snakehead::shadow::root<2>(snk_roots_, snk_held_1);
+        for (snakehead::Int s : snk_held_1) {
+            snakehead::shadow::root<3>(snk_roots_, s);
+            snakehead::shadow::safe_point();
+            SNK_SAFEPOINT(186);
+            if (snakehead::len(sizes) < 6) {
+                snakehead::shadow::root<1>(snk_roots_, sizes);
+                // L188: measure([kind_name(s % 3), "é" * s], sizes)
+                snakehead::str kind_name_2 = snakehead::str(snakehead::host_call(tree::kind_name,
+                                                                                 snakehead::host_int(s % 3)));
+                snakehead::shadow::root<4>(snk_roots_, kind_name_2);
+                SNK_CHECK(188);
+                snakehead::host_call_allocating(tree::measure,
+                                                snakehead::list<snakehead::str>{kind_name_2, snakehead::str("é") * s},
+                                                sizes);
+                snakehead::shadow::root<1>(snk_roots_, sizes);
+                snakehead::shadow::unroot<4>(snk_roots_);
+                SNK_CHECK(188);
+            } else {
+                snakehead::shadow::root<1>(snk_roots_, sizes);
+            }
         }
     }
     snakehead::print("sizes", sizes);
     snakehead::shadow::root<1>(snk_roots_, sizes);
-    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::Int> xs{5, 6, 7};
-    snakehead::shadow::root<4>(snk_roots_, xs);
+    snakehead::shadow::root<5>(snk_roots_, xs);
     // L191: print("took", take_last(xs), take_last(xs), xs)
     std::int64_t take_last_1 = snakehead::host_call(tree::take_last, xs);
-    snakehead::shadow::root<4>(snk_roots_, xs);
+    snakehead::shadow::root<5>(snk_roots_, xs);
     SNK_CHECK(191);
     snakehead::shadow::safe_point();
     std::int64_t take_last_2 = snakehead::host_call(tree::take_last, xs);
-    snakehead::shadow::root<4>(snk_roots_, xs);
+    snakehead::shadow::root<5>(snk_roots_, xs);
     SNK_CHECK(191);
     snakehead::shadow::safe_point();
     snakehead::print("took", take_last_1, take_last_2, xs);
-    snakehead::shadow::root<4>(snk_roots_, xs);
-    snakehead::shadow::unroot<4>(snk_roots_);
+    snakehead::shadow::root<5>(snk_roots_, xs);
+    snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

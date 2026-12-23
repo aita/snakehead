@@ -171,7 +171,8 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), snakehead::stack<Box>, Box*, snakehead::str,
-              snakehead::list<snakehead::Int>, Point*, snakehead::Int);
+              snakehead::list<snakehead::Int>, snakehead::shadow::ErasedWide, Point*,
+              snakehead::Int);
     snakehead::stack<Box> box_obj;
     snakehead::shadow::root<0>(snk_roots_, box_obj);
     Box* box = snakehead::init(box_obj.make(), "field");
@@ -202,11 +203,15 @@ void main()
     SNK_CHECK(94);
     snakehead::list<snakehead::Int> snk_h_comp_94_62;
     snakehead::shadow::root<3>(snk_roots_, snk_h_comp_94_62);
-    for (Point* snk_h_v_p_94_62 : ::snk::initorder::SORTED) {
-        snakehead::shadow::root<4>(snk_roots_, snk_h_v_p_94_62);
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(94);
-        snk_h_comp_94_62.append(snk_h_v_p_94_62->v);
+    {
+        auto&& snk_held_1 = ::snk::initorder::SORTED;
+        snakehead::shadow::root<4>(snk_roots_, snk_held_1);
+        for (Point* snk_h_v_p_94_62 : snk_held_1) {
+            snakehead::shadow::root<5>(snk_roots_, snk_h_v_p_94_62);
+            snakehead::shadow::safe_point();
+            SNK_SAFEPOINT(94);
+            snk_h_comp_94_62.append(snk_h_v_p_94_62->v);
+        }
     }
     snakehead::print(::snk::initorder::FROM_HANDLER, ::snk::initorder::FROM_CALLBACK, eq_1,
                      snk_h_comp_94_62, ::snk::initorder::NO_LATER);
@@ -226,12 +231,12 @@ void main()
     SNK_PASS
     // L99: print(load(), load())
     snakehead::Int load_1 = ::snk::initorder::load();
-    snakehead::shadow::root<5>(snk_roots_, load_1);
+    snakehead::shadow::root<6>(snk_roots_, load_1);
     SNK_CHECK(99);
     snakehead::Int load_2 = ::snk::initorder::load();
     SNK_CHECK(99);
     snakehead::print(load_1, load_2);
-    snakehead::shadow::root<5>(snk_roots_, load_1);
+    snakehead::shadow::root<6>(snk_roots_, load_1);
     snakehead::shadow::safe_point();
 }
 

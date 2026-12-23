@@ -396,6 +396,14 @@ none, Snakehead 0.1's code; `alloc`, `all`: measured above):
   none. A collection runs only at a safe point, never at an allocation, so making an object
   whose `__init__` allocates nothing and int arithmetic (`bounded`) count as no call here and in
   the liveness: a local used after them alone needs no slot.
+- **What a loop runs over, and a with's manager**, are held by C++ alone while the body runs. The
+  pass binds one to a local of its own, with a slot, when an expression makes it, and also when
+  the body may let go of it: a local the body assigns (`for e in q: q = [...]`), and anything
+  that is no local (a field, a module variable, a closure's cell), as what the body calls may
+  store another there. Before, such a list was in no slot once replaced, and a collection in the
+  body freed it under the loop.
+- **A with's `as` value finds its slot by the statement**, not by its place in the walk: a with
+  before the frame is pushed is never walked, and shifted the slots of those after it.
 - **A slot is emptied once its local is not used again** (`unroot<k>(frame)`, after the statement
   that last uses it, in the block that declares it), where a collection may still run after it: in
   the rest of the function, or in the loop's next iteration. A slot is a root for as long as its

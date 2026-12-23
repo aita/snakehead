@@ -49,13 +49,13 @@ f 235 268 50 build
 f 272 296 58 total
 299 62 def depth(node: "Node") -> int:
 304 63 d = 1
-308 64 for c in node.children:
-313 65 d = max(d, 1 + depth(c))
-320 66 return d
-f 300 321 62 depth
-324 69 def main() -> None:
-331 70 tree = build([4, 1, 6, 3, 8])
-336 71 print(tree.count, total(tree))
-344 72 print(tree.deepest().value, depth(tree.root))
-354 73 print([n.value for n in tree.root.walk()])
-f 325 374 69 main
+309 64 for c in node.children:
+317 65 d = max(d, 1 + depth(c))
+325 66 return d
+f 300 326 62 depth
+329 69 def main() -> None:
+336 70 tree = build([4, 1, 6, 3, 8])
+341 71 print(tree.count, total(tree))
+349 72 print(tree.deepest().value, depth(tree.root))
+359 73 print([n.value for n in tree.root.walk()])
+f 330 379 69 main
