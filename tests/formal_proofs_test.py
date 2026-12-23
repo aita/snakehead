@@ -35,6 +35,8 @@ THEOREMS = {
     "Effects": ["effects_sound", "pure_sound", "ordered_sound", "noalloc_sound"],
     "Unset": ["unset_sound"],
     "Owner": ["owner_sound"],
+    "LowBits": ["low_ok_sound", "llow_ok", "mask_sound", "mod_sound", "wrap_sound", "low_bits_sound", "shift_masked_sound"],
+    "Frames": ["run_sound", "frames_sound", "quiet_sound"],
     "Inference": ["infer_sound", "infer_program_sound", "infer_classes_sound", "infer_classes_refines", "infer_check_func_sound"],
 }
 # an axiom's line in Print Assumptions: its name first, at the line's start

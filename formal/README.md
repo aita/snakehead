@@ -325,6 +325,27 @@ built-in function of plain values keeps none of its arguments is taken as given.
 to these strs led to `s *= 2`, which left the room of the object before (`tests/cases/str_grow.py`,
 `multiplied`), so that the next `+=` wrote past the end of the new one.
 
+Two rules of the lowering are proved as rules. **No output of the compiler is checked against them
+yet**: that it follows them is read from its code.
+
+- `theories/LowBits.v`: `E & m` with a constant mask below 2^64, `E % 2^k` and a conversion to a
+  fixed width need only the low 64 bits of `E`, computed in `std::uint64_t` arithmetic that wraps.
+  `low_ok` says which C++ expression may stand for which int expression, `llow` is the lowering's
+  function (`llow_ok`: what it writes is allowed, whatever it computes whole or folds). Theorem
+  `low_ok_sound`: the C++ expression is defined and its value is `E` modulo 2^64. `mask_sound`,
+  `mod_sound` and `wrap_sound`: what the program gets is Python's value, for operands of any size
+  and sign. `low_bits_sound`: so is what the runtime reads from a big integer's digits, and
+  `shift_masked_sound` covers `(x << n) & m` of a count known when the program runs. Taken as
+  given: that an operand computed whole is right, and C++'s arithmetic modulo 2^64.
+- `theories/Frames.v`: when a function needs no frame of the shadow stack, and what the others must
+  keep in their slots. `quiet_sound`: where `closed` holds of the compiler's word for each function,
+  no collection runs during a call of one that is said to reach no safe point. `frames_sound`: where
+  `frames_ok` holds too, no freed object is read, passed or returned, whatever a collection frees
+  that no slot holds. The model has the object under construction while its `__init__` runs, a call
+  that may reach any of several functions, and the frames of the runtime under which safe points do
+  nothing. It is a model of the generated C++, written by hand. Stating it brought out a call that
+  the compiler's analysis would have missed: `super().__init__()`, which is a statement.
+
 The command exits 1 if a function is rejected, a raise set misses a class, a frame object may
 escape or be read after its storage is reused, a function changes an object, prints or
 allocates beyond the compiler's word, a class has a field that may be read before it is set
@@ -514,14 +535,15 @@ slice, or keeps a claim in a way the check does not follow.
 
 1. HIR semantics and type soundness, grown from this core: classes and fields, `T | None`
    and narrowing, exceptions and `finally` (done), then binding the exception and re-raising,
-   fixed-width wrapping, evaluation order.
+   fixed-width wrapping (as a rule of the lowering: done, `LowBits.v`), evaluation order.
 2. The typed-HIR checker, extracted to OCaml and run on the compiler's HIR (done, as
    `snakehead-formal check`), and the slice grown until most of the test programs are inside it.
 3. Escape-analysis safety, with a checker for the placements `--escapes` reports (done,
    `Escape.v`), and the reuse of a frame object's storage in a loop (done, `Reuse.v`).
 4. The other HIR passes: definite assignment and raise sets (done, `Raises.v`),
    side-effect levels and `@noalloc` (done, `Effects.v`), unset fields (done, `Unset.v`), integers given
-   back early (done, `Owner.v`). Left: the range analysis.
+   back early (done, `Owner.v`), the shadow stack's frames (the rule, `Frames.v`; left: the generated C++
+   in its terms). Left: the range analysis.
 5. Soundness of type inference: when inference succeeds, the program it annotates is well typed
    (done, `Inference.v`: unannotated locals, list and dict displays, parameters from their calls,
    return types, class fields, nested functions; what is only compared is under "Type
