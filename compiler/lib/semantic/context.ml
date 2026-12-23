@@ -252,6 +252,10 @@ type fscope = {
    is the bound snakehead.Ordered: the types sorted() orders, compared with < <= > >= == !=. *)
 type tbound = TBound of ty | TConstraints of ty list | TOrdered
 
+(* The types of each constrained type parameter, by the file and place it is written at, for the
+   passes after the check (Effects), where its bounds are no longer in scope. *)
+let constraint_types : (string * loc, ty list) Hashtbl.t = Hashtbl.create 8
+
 (* -- the checker's state ------------------------------------------------------------ *)
 
 (* The body being declared or checked: a function's or a method's, or a class's

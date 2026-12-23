@@ -455,6 +455,7 @@ and type_param_bounds menv (tps : A.type_param list) =
         if List.length cs < 2 then error loc "a type parameter needs two constraints or more";
         let ts = List.map plain cs in
         List.iter (fun a -> if List.length (List.filter (equal_ty a) ts) > 1 then error loc "%s is given twice" (ty_name a)) ts;
+        Hashtbl.replace constraint_types (!Syntax.Diag.file, t.tloc) ts;
         Some (t.tname, TConstraints ts)
       | Some b -> Some (t.tname, TBound (plain b))) tps
 

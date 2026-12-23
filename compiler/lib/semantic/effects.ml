@@ -885,6 +885,25 @@ let big_int_site (e : expr) =
       | _ -> Ranges.none "" in
     Option.map (site e.loc) (big_range r)
 
+(* The type parameters in scope where a body is looked at. *)
+let cur_tparams : Syntax.Ast.type_param list ref = ref []
+
+(* An operation on values of a constrained type parameter gives a value of it (T: (int, str):
+   a + b): it does what it does for each of the constraints. An int of it has no range. *)
+let constrained_site at (t : ty) =
+  match t with
+  | TVar n ->
+    let cs =
+      match List.find_opt (fun (p : Syntax.Ast.type_param) -> p.tname = n) !cur_tparams with
+      | Some p -> Hashtbl.find_opt Context.constraint_types (!Syntax.Diag.file, p.tloc)
+      | None -> None in
+    let of_type c = Option.fold ~none:false ~some:(List.mem c) cs in
+    if of_type TStr then Some (site at (Printf.sprintf "allocates a str where %s is str" n))
+    else if !Syntax.Int_mode.bigint && of_type TInt then
+      Some (site at (Printf.sprintf "makes an int that has no range where %s is int, which may be a big int, which allocates" n))
+    else None
+  | _ -> None
+
 let aug_int_site (s : stmt) ty =
   if not (!Syntax.Int_mode.bigint && is_int_result ty) then None
   else
@@ -893,7 +912,12 @@ let aug_int_site (s : stmt) ty =
       | None -> Ranges.none "" in
     Option.map (site s.sloc) (big_range r)
 
-let rec expr_unsafe (e : expr) : unsafe option = first (expr_unsafe_ e) (lazy (big_int_site e))
+let aug_site (s : stmt) ty = first (aug_unsafe s.sloc ty) (lazy (first (aug_int_site s ty) (lazy (constrained_site s.sloc ty))))
+
+let rec expr_unsafe (e : expr) : unsafe option = 
+  first (expr_unsafe_ e) (lazy (match e.e with
+      | Arith _ | Neg _ -> first (big_int_site e) (lazy (constrained_site e.loc e.ty))
+      | _ -> big_int_site e))
 
 and expr_unsafe_ (e : expr) : unsafe option =
   let here why = Option.map (site e.loc) why in
@@ -962,10 +986,10 @@ and stmt_unsafe (s : stmt) =
   | _ ->
     first (first_of expr_unsafe (stmt_exprs s)) (lazy (
       match s.s with
-      | AugLocal (v, _, _) -> first (aug_unsafe s.sloc v.vty) (lazy (aug_int_site s v.vty))
-      | AugField (_, _, f, _, _) -> first (aug_unsafe s.sloc f.fty) (lazy (aug_int_site s f.fty))
+      | AugLocal (v, _, _) -> aug_site s v.vty
+      | AugField (_, _, f, _, _) -> aug_site s f.fty
       | AugIndex (l, _, _, _) -> (
-        match l.ty with TList t | TDict (_, t) -> first (aug_unsafe s.sloc t) (lazy (aug_int_site s t)) | _ -> None)
+        match l.ty with TList t | TDict (_, t) -> aug_site s t | _ -> None)
       | With (_, _, enter, exit, body) ->
         first (first (meth_unsafe s.sloc enter) (lazy (meth_unsafe s.sloc exit))) (lazy (block_unsafe body))
       | BaseInit (m, _, _) ->
@@ -1497,8 +1521,13 @@ let user_classes (cs : cls list) = List.filter (fun (c : cls) -> not c.cbuiltin)
 (* Which functions and methods may allocate, and the rules on effects: the claims @noalloc and
    @noraise, what the methods the runtime and the host call and generators may raise. After the
    escape analysis: an object in its function's frame is not an allocation. *)
-let func_unsafe (f : func) = with_ranges f.fsig.params f.body (fun () -> block_unsafe f.body)
-let meth_body_unsafe (me : meth) = with_ranges me.msig.params me.mbody (fun () -> block_unsafe me.mbody)
+let with_tparams tps k =
+  let saved = !cur_tparams in
+  cur_tparams := tps;
+  Fun.protect ~finally:(fun () -> cur_tparams := saved) k
+
+let func_unsafe (f : func) = with_tparams f.fast.type_params @@ fun () -> with_ranges f.fsig.params f.body (fun () -> block_unsafe f.body)
+let meth_body_unsafe (me : meth) = with_tparams (me.mast.type_params @ (generic_of me.mcls).tparams) @@ fun () -> with_ranges me.msig.params me.mbody (fun () -> block_unsafe me.mbody)
 
 let claims_and_rules (p : program) =
   Bodies.reset ranges_cache;
