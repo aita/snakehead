@@ -62,6 +62,51 @@ SNAKEHEAD_INLINE void lock_drop(std::atomic<LockWord>& b) noexcept
     if ((b.exchange(free, std::memory_order_release) & lock_state) == lock_waited) [[unlikely]]
         lock_wake(b);
 }
+// The same after an operation that changed nothing: the count stays, and a read without the lock that
+// was under way holds.
+SNAKEHEAD_INLINE void lock_drop_unchanged(std::atomic<LockWord>& b) noexcept
+{
+    --held_locks.n;
+    const LockWord free = b.load(std::memory_order_relaxed) & ~lock_state;
+    if ((b.exchange(free, std::memory_order_release) & lock_state) == lock_waited) [[unlikely]]
+        lock_wake(b);
+}
+
+// A read without the lock (docs/design/threads-gc.md section 10) looks at the count before and after, and
+// has to do it again when a change came between. Of an object that is written all the time most
+// reads fail, and the lock is the shorter way: each thread notes of the last object it failed on how
+// that goes, and takes its lock for a while when too many did. (The thread's own, not a note beside the
+// lock: that would be one more write to the line they all ask for.)
+struct FailedReads {
+    const std::atomic<LockWord>* of;
+    std::int32_t failed;   // the failures, less the reads that went well since
+    std::int32_t locked;   // the reads still to be made with the lock
+};
+inline constinit thread_local FailedReads failed_reads = {};
+// (a failure worth two, four or sixteen reads that go well was no better with many writes, and worse with one in ten)
+inline constexpr std::int32_t most_failures = 32, reads_with_lock = 256;
+SNAKEHEAD_INLINE bool read_with_lock(const std::atomic<LockWord>* b) noexcept
+{
+    FailedReads& f = failed_reads;
+    if (f.of != b || f.locked == 0) [[likely]]
+        return false;
+    --f.locked;
+    return true;
+}
+inline void read_failed(const std::atomic<LockWord>* b) noexcept
+{
+    FailedReads& f = failed_reads;
+    if (f.of != b)
+        f = {b, 0, 0};
+    if (++f.failed >= most_failures)
+        f = {b, most_failures / 2, reads_with_lock};
+}
+SNAKEHEAD_INLINE void read_went_well(const std::atomic<LockWord>* b) noexcept
+{
+    FailedReads& f = failed_reads;
+    if (f.of == b && --f.failed <= 0) [[unlikely]]
+        f = {};
+}
 // On a fault's way out, before the jump: no Locked that it leaves is destroyed.
 inline void drop_held_locks() noexcept
 {
@@ -94,6 +139,25 @@ public:
 
     // (the object is shared, and its lock taken)
     SNAKEHEAD_INLINE bool taken() const noexcept { return b_ != nullptr; }
+
+private:
+    std::atomic<detail::LockWord>* b_;
+};
+// The same, for an operation that only reads.
+class LockedRead {
+public:
+    SNAKEHEAD_INLINE explicit LockedRead(const void* p, Asked asked = {}) noexcept : b_(asked.unshared ? nullptr : snakehead::gc::lock_byte(p))
+    {
+        if (b_ != nullptr) [[unlikely]]
+            detail::lock_take(*b_);
+    }
+    SNAKEHEAD_INLINE ~LockedRead()
+    {
+        if (b_ != nullptr) [[unlikely]]
+            detail::lock_drop_unchanged(*b_);
+    }
+    LockedRead(const LockedRead&) = delete;
+    LockedRead& operator=(const LockedRead&) = delete;
 
 private:
     std::atomic<detail::LockWord>* b_;
@@ -180,6 +244,7 @@ public:
     SNAKEHEAD_INLINE LockedPair(const void*, const void*) noexcept {}
 };
 using LockedWrite = Locked;
+using LockedRead = Locked;
 using LockedPairWrite = LockedPair;
 #endif
 

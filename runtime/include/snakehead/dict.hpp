@@ -105,12 +105,27 @@ struct NoVersion {};
 template <class K, class V>
 struct Table : std::conditional_t<atomic_operations && !plain_key<K>, TableVersion, NoVersion> {
     static constexpr bool keeps_hash = atomic_operations && !plain_key<K>;
+    // Whether d[k], k in d and len(d) of a shared dict look without its lock: keys of one word
+    // that are compared without the program's code.
+    static constexpr bool reads_unlocked = atomic_operations && plain_key<K> && one_word<K>;
     struct Entry : std::conditional_t<keeps_hash, KeptHash, NoHash> {
         K key;
         V value;
         bool live;
         Entry(const K& k, V v, bool l) : key(k), value(std::move(v)), live(l) {}
+        // word by word, for read_unlocked()
+        static void write_whole(Entry* at, const Entry& e)
+            requires(reads_unlocked)
+        {
+            if constexpr (one_word<V>)
+                detail::write_whole(at->value, e.value);
+            else
+                ::new (static_cast<void*>(&at->value)) V(e.value);
+            detail::write_whole(at->key, e.key);
+            detail::write_whole(at->live, e.live);
+        }
     };
+    static_assert(!reads_unlocked || HeapVec<Entry>::whole_item);
     HeapVec<Entry> entries;
     HeapVec<std::int64_t> index;   // -1 empty, else a position in entries
     std::int64_t used = 0;             // live entries
@@ -169,7 +184,7 @@ struct Table : std::conditional_t<atomic_operations && !plain_key<K>, TableVersi
         if (at >= 0) {
             V& slot = entries[static_cast<std::size_t>(at)].value;
             dropping(slot);
-            slot = std::move(value);
+            put_value(slot, std::move(value));
             changed();
             return at;
         }
@@ -181,9 +196,17 @@ struct Table : std::conditional_t<atomic_operations && !plain_key<K>, TableVersi
         entries.push_back(e);
         const auto position = static_cast<std::int64_t>(entries.size() - 1);
         place(position);
-        used += 1;
+        set_used(used + 1);
         changed();
         return position;
+    }
+    // a value in its place, whole where a read without the lock may look at it
+    SNAKEHEAD_INLINE static void put_value(V& slot, V value)
+    {
+        if constexpr (reads_unlocked && one_word<V>)
+            write_whole(slot, value);
+        else
+            slot = std::move(value);
     }
 
     void remove_at(std::int64_t at)
@@ -191,8 +214,8 @@ struct Table : std::conditional_t<atomic_operations && !plain_key<K>, TableVersi
         Entry& e = entries[static_cast<std::size_t>(at)];
         dropping(e.key);
         dropping(e.value);
-        e.live = false;
-        used -= 1;
+        write_whole(e.live, false);
+        set_used(used - 1);
         changed();
         if (static_cast<std::size_t>(at) == front)
             skip_dead();
@@ -215,7 +238,7 @@ struct Table : std::conditional_t<atomic_operations && !plain_key<K>, TableVersi
         dropping(e.key);
         dropping(e.value);
         entries.pop_back();
-        used -= 1;
+        set_used(used - 1);
         changed();
         front = std::min(front, entries.size());
         return e;
@@ -225,7 +248,7 @@ struct Table : std::conditional_t<atomic_operations && !plain_key<K>, TableVersi
     {
         entries.clear();
         index.clear();
-        used = 0;
+        set_used(0);
         filled = 0;
         front = 0;
         changed();
@@ -236,12 +259,84 @@ struct Table : std::conditional_t<atomic_operations && !plain_key<K>, TableVersi
     {
         entries.assign(from.entries.begin(), from.entries.end());
         index.assign(from.index.begin(), from.index.end());
-        used = from.used;
+        set_used(from.used);
         filled = from.filled;
         front = from.front;
     }
 
+#if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
+    // Whether the table of a shared object has key, and its value into `out` (null: not asked for),
+    // without the lock (docs/design/threads-gc.md section 10). What is met on the way may be of two
+    // moments, but every word is one that was written, a block is as long as the length read
+    // with it, and a key an object that is still there (nothing is freed before this thread stops);
+    // whether it belongs together the lock's word says at the end. not_now: the lock is to be taken.
+    enum class Read { found, absent, not_now };
+    Read read_unlocked(const K& key, V* out) const
+        requires(reads_unlocked)
+    {
+        const std::atomic<LockWord>* const lock = snakehead::gc::lock_byte(this);
+        if (lock == nullptr || read_with_lock(lock)) [[unlikely]]
+            return Read::not_now;
+        const auto h = static_cast<std::size_t>(hash_key(key));
+        for (int tries = 0; tries < 12; ++tries) {
+            if (tries > 0) [[unlikely]] {
+                read_failed(lock);
+                read_again_after(tries);
+            }
+            const LockWord before = lock->load(std::memory_order_acquire);
+            if ((before & lock_state) != lock_free)
+                continue;
+            const std::int64_t* const slots = index.data_now();
+            const std::size_t size = index.size_now();
+            const Entry* const all = entries.data_now();
+            const std::size_t count = entries.size_now();
+            if (lock->load(std::memory_order_acquire) != before)   // (the four are of one moment)
+                continue;
+            Read r = Read::absent;
+            std::size_t left = size;   // (a table seen while it changes may have no empty place)
+            for (std::size_t slot = h & (size - 1); left != 0; slot = (slot + 1) & (size - 1), --left) {
+                const std::int64_t at = load_word_after(slots[slot]);
+                if (at < 0)
+                    break;
+                if (static_cast<std::size_t>(at) >= count) [[unlikely]]
+                    continue;
+                const Entry& e = all[static_cast<std::size_t>(at)];
+                if (!load_word_after(e.live) || !key_equal(load_word_after(e.key), key))
+                    continue;
+                r = Read::found;
+                if constexpr (one_word<V>)
+                    if (out != nullptr)
+                        ::new (static_cast<void*>(out)) V(load_word_after(e.value));
+                break;
+            }
+            if (lock->load(std::memory_order_relaxed) != before)
+                continue;
+            read_went_well(lock);
+            return r;
+        }
+        return Read::not_now;
+    }
+    // len(d) of a shared one, or -1
+    std::int64_t used_unlocked() const
+    {
+        // (one word that a change writes once, but for clear() and update(), whose end alone counts)
+        const std::atomic<LockWord>* const lock = snakehead::gc::lock_byte(this);
+        for (int tries = 0; lock != nullptr && tries < 12; ++tries) {
+            if (tries > 0) [[unlikely]]
+                read_again_after(tries);
+            const LockWord before = lock->load(std::memory_order_acquire);
+            if ((before & lock_state) != lock_free)
+                continue;
+            const std::int64_t n = load_word_after(used);
+            if (lock->load(std::memory_order_relaxed) == before)
+                return n;
+        }
+        return -1;
+    }
+#endif
+
 private:
+    SNAKEHEAD_INLINE void set_used(std::int64_t n) { write_whole(used, n); }
     SNAKEHEAD_INLINE void changed()
     {
         if constexpr (keeps_hash)
@@ -317,7 +412,7 @@ private:
         auto slot = static_cast<std::size_t>(hash_of(entries[static_cast<std::size_t>(position)])) & mask;
         while (index[slot] >= 0)
             slot = (slot + 1) & mask;
-        index[slot] = position;
+        index.write_item(&index[slot], position);
         filled += 1;
     }
 
@@ -899,7 +994,14 @@ public:
 
     Int size() const
     {
-        const Locked hold(o_);
+#if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
+        if (detail::shared_now(o_)) [[unlikely]] {
+            const std::int64_t n = o_->table.used_unlocked();
+            if (n >= 0)
+                return Int::of_size(static_cast<std::size_t>(n));
+        }
+#endif
+        const LockedRead hold(o_);
         return Int::of_size(static_cast<std::size_t>(o_->table.used));
     }
 
@@ -957,7 +1059,7 @@ public:
                     return;
                 V& slot = o_->table.entries[static_cast<std::size_t>(at)].value;
                 detail::dropping(slot);
-                slot = asked.unshared ? shaded(op(static_cast<const V&>(slot), x)) : stored(o_, op(static_cast<const V&>(slot), x));
+                o_->table.put_value(slot, asked.unshared ? shaded(op(static_cast<const V&>(slot), x)) : stored(o_, op(static_cast<const V&>(slot), x)));
                 found = true;
             }, asked);
             if (!found) [[unlikely]]
@@ -1350,8 +1452,39 @@ private:
     // The operations of a program with threads, each under the dict's lock (detail::Table::locked).
     SNAKEHEAD_INLINE std::optional<V> read(const K& key, Asked asked) const
     {
+#if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
+        if constexpr (detail::Table<K, V>::reads_unlocked && detail::one_word<V>)
+            if (!asked.unshared && detail::shared_now(o_)) [[unlikely]]
+                return read_shared(key);
+#endif
+        return read_locked(key, asked);
+    }
+#if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
+    // (apart, as list::at_shared)
+    SNAKEHEAD_NOINLINE std::optional<V> read_shared(const K& key) const
+        requires(detail::Table<K, V>::reads_unlocked && detail::one_word<V>)
+    {
+        using Read = typename detail::Table<K, V>::Read;
+        alignas(V) unsigned char bytes[sizeof(V)];
+        const Read r = o_->table.read_unlocked(key, reinterpret_cast<V*>(bytes));
+        if (r == Read::found) [[likely]]
+            return *std::launder(reinterpret_cast<const V*>(bytes));
+        if (r == Read::absent)
+            return std::nullopt;
+        return read_locked(key, {});
+    }
+    SNAKEHEAD_NOINLINE bool has_shared(const K& key) const
+        requires(detail::Table<K, V>::reads_unlocked)
+    {
+        using Read = typename detail::Table<K, V>::Read;
+        const Read r = o_->table.read_unlocked(key, nullptr);
+        return r == Read::not_now ? has_locked(key, {}) : r == Read::found;
+    }
+#endif
+    SNAKEHEAD_INLINE std::optional<V> read_locked(const K& key, Asked asked) const
+    {
         std::optional<V> v;
-        o_->table.template locked<Locked>(key, [&](std::int64_t at, std::uint64_t) {
+        o_->table.template locked<LockedRead>(key, [&](std::int64_t at, std::uint64_t) {
             if (at >= 0)
                 v = o_->table.entries[static_cast<std::size_t>(at)].value;
         }, asked);
@@ -1359,8 +1492,17 @@ private:
     }
     SNAKEHEAD_INLINE bool has(const K& key, Asked asked) const
     {
+#if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
+        if constexpr (detail::Table<K, V>::reads_unlocked)
+            if (!asked.unshared && detail::shared_now(o_)) [[unlikely]]
+                return has_shared(key);
+#endif
+        return has_locked(key, asked);
+    }
+    SNAKEHEAD_INLINE bool has_locked(const K& key, Asked asked) const
+    {
         bool found = false;
-        o_->table.template locked<Locked>(key, [&](std::int64_t at, std::uint64_t) { found = at >= 0; }, asked);
+        o_->table.template locked<LockedRead>(key, [&](std::int64_t at, std::uint64_t) { found = at >= 0; }, asked);
         return found;
     }
     void write(const K& key, V value, Asked asked = {}) const

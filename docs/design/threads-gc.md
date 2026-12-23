@@ -304,7 +304,7 @@ shared" holds until this thread next runs code that may publish the object.
 2 comes next. Both leave the guarantee of T7 as it is. What a loop reads from a field (`self.xs[i]`), a set, and
 a range-for over a dict still ask each time.
 
-## 10. Reads without the lock (a trial, off by default)
+## 10. Reads without the lock
 
 **The question.** Each operation of a shared container takes its lock, a read too. The lock's cache line
 then goes from core to core at each one, so threads that only read slow each other down. What does a read
@@ -368,54 +368,64 @@ what other runtimes need epochs or hazard pointers for.
   relaxed. Only if it is the same is anything followed or given back.
 
 **What it costs.** 12 KiB more for each page of 64 KiB with a promoted object in it (4 bytes for each 16,
-instead of one). A count of 30 bits comes round after a thousand million changes during one read:
-not guarded against. The work: the five reads that matter (`xs[i]`, `len`, `d[k]`, `d.get`, `in`), each with its
-retry; what walks a whole container keeps its copy under the lock.
+instead of one), of which a page of cells of 32 bytes touches half: a million promoted objects in a list take 48 MB, 45 with
+a byte for each lock. A count of 30 bits comes round after a thousand million changes during one read:
+not guarded against.
 
 **The other way, no version.** The last column is a list whose elements are one word: the block's capacity and
 an atomic load are enough, as in CPython without its global lock. It is as fast, needs no wider word, and does for
 a list only: a dict's lookup reads several words that belong together.
 
-**The trial**, in the runtime and off unless it is built with
-`SNAKEHEAD_CLANG_FLAGS=-DSNAKEHEAD_READS_UNLOCKED`: `xs[i]` of elements of one word, and `len(xs)`, with the lock's word as above; compiled
-code, 4 cores (x86-64), clang 18, `--release --no-debug`, a list of 1000 ints that all threads read and write at random
-places. Nanoseconds an operation in each thread, the loop around it taken off, best of three, the range
-of two passes or more; the machine's noise is 20 to 30% with 4 threads.
+**Built.** `xs[i]`, `len(xs)` and each step of a loop over a list, where its elements are one word (a number, a
+str, an object, an `int` of any size, another container); `d[k]`, `d.get(k)` and `k in d` where the keys are one word and
+compared without the program's code (ints, strs, enums) and, but for `in`, the values are one word; `len(d)` of any dict.
+Everything else takes the lock: elements of several words (a union, a tuple), a key with the program's `__eq__`, sets,
+`bytearray`, and what walks a whole container at once.
 
-| | threads | lock | version |
-|---|---|---|---|
-| `xs[i]`, no writes | 1 | 19-22 | 4-6 |
-| | 2 | 95-112 | 5-7 |
-| | 4 | 237-280 | 8 |
-| 1% writes | 1 | 18-19 | 7-8 |
-| | 4 | 242-280 | 37-43 |
-| 10% writes | 1 | 17-19 | 6-7 |
-| | 2 | 99-114 | 15-69 |
-| | 4 | 286-309 | 210-217 |
-| 50% writes | 4 | 325-359 | 419-448 |
-| `len(xs)`, 4 threads | 4 | 236-264 | 5 |
+- `HeapVec::write_item`, `write_size`, `write_data` and `detail::write_whole` are how the words of a container
+  are written; a dict's entry writes itself word by word (`Table::Entry::write_whole`).
+- `reverse()` and `sort()` work on a copy and store each element where it goes; so does `sort(key=)` on the block it set
+  aside, which a late read may still look at.
+- An operation that only reads and takes the lock all the same (`copy()`, a slice, `count`) leaves the count as it is
+  (`LockedRead`), so it makes no other read fail.
+- **A read that meets a change** waits, a little longer each time, and looks again, up to twelve times, then takes the
+  lock. **Of an object that is written all the time** most reads fail. Each thread notes how its reads of the last object it
+  failed on go (`detail::FailedReads`): when 32 more failed than went well, it makes the next 256 with the
+  lock. The note is the thread's own: one beside the lock would be another write to the line that they all ask for.
 
-- The model was right for reads alone and for one thread, and too kind once there are writes: at 1% it said 10
-  times, it is 6 to 7; at 10% it said 2.7, it is 1.4. At 50% the version is a fifth slower.
-- A read that meets a change must wait and look again, with pauses that grow, not take the lock after a few tries:
-  that is a change to the word too, and made the other readers fail (1% writes: 63-85 ns).
-- `len` needs the count as well: an assignment to the list writes its length twice, 0 in between.
-- **Memory** is less than feared: a million promoted objects in a list take 48 MB, 45 with a byte for each lock; five
-  million 282 and 270 MB. The array of words is 16 KiB a page, of which cells of 32 bytes
-  touch half.
-- **Right**: a thread that grows, shrinks and assigns the list while three read it: no wrong value in release, under
-  ThreadSanitizer, and with a collection at every safe point under AddressSanitizer.
-- **Not done in the trial**: `reverse()` and `sort()` write their elements plainly; elements of several words (a
-  union, a tuple) take the lock.
+**A late read of a replaced block**, place by place. A read holds a pointer to a block only inside `read_unlocked`, which has no
+stopping point and does not block: it spins, and when it gives up it drops the pointer before it takes the lock.
 
-**Next**: it is to be built, lists first, then dicts: it is worth it for tables that are read and seldom written,
-and for one thread that works on a shared object (3 to 4 times). Before it is on by itself:
+- *The collector frees a block* only in a sweep, and a sweep begins at a stop, in which every thread is at a stopping
+  point or blocked, so in no read. What a cycle found dead was unreachable at that stop; a read that begins later
+  starts from the object and finds the block it has now. With the full stop the same holds.
+- *A thread that ends* hands its pages on whole and frees nothing. *A region's own sweep* frees cells that are
+  not promoted, and the block of a shared object is promoted before the object refers to it (`publish_block`).
+- *A container gives a block to another* in one place, `sort(key=)`, whose elements change places there: stored word by word.
+- *A container writes again into the block it has* after `clear()`, an assignment or a removal: by the functions
+  above, so each word a read sees is one that was stored there, never half of one, and the count tells.
+- *Inside a block*: the pointer and the length are taken at one moment (the word is looked at after the two), and an
+  element is stored before the length that takes it in, so a read is within the block and of a word that was written.
+- *A key met on the way* may have left the dict. It is an object that was reachable when the read began, so it is
+  there until this thread stops, and following it is safe before the count is looked at.
 
-1. data that all threads change must not lose the fifth: readers of a list that is often written take the
-   lock (a small count of failed reads in the word), or it is shown that this cannot be had;
-2. `reverse()` and `sort()` write under the count as the others do;
-3. elements of several words keep the lock;
-4. the threaded programs under ThreadSanitizer and AddressSanitizer with it on, and random readers against
-   each kind of write;
-5. the argument for a late read of a replaced block (above, "Why the memory a late reader touches is still
-   there") held against each place that frees or reuses a block.
+**Measured**: compiled code, `--release --no-debug`, clang 18, 4 cores (x86-64), 1000 elements read and
+written at random places; nanoseconds an operation in each thread with the loop around it (about 10), the median of nine
+runs in turn. The noise with 4 threads and writes is 10 to 20%.
+
+| | 1 thread | 1, half writes | 2, 10% writes | 4, reads | 4, 1% | 4, 10% | 4, 30% | 4, 50% | 4, 90% |
+|---|---|---|---|---|---|---|---|---|---|
+| list, lock | 24 | 29 | 129 | 318 | 300 | 341 | 385 | 404 | 386 |
+| list, now | 14 | 22 | 82 | 19 | 49 | 220 | 404 | 449 | 362 |
+| `dict[int, int]`, lock | 28 | 42 | 184 | 295 | 344 | 504 | 626 | 730 | 866 |
+| now | 31 | 44 | 113 | 38 | 78 | 284 | 706 | 806 | 838 |
+| `dict[str, int]`, lock | 56 | 85 | 322 | 456 | 555 | 799 | 994 | 1100 | 1292 |
+| now | 56 | 76 | 164 | 61 | 110 | 692 | 1003 | 1169 | 1345 |
+
+- Reads alone go 8 to 17 times faster with 4 threads, one write in a hundred 4 to 6 times, one in ten 1.2 to 1.8 times.
+- With a third of writes and more it is the lock's speed: between 6% faster and 13% slower. (Without the note of the
+  failed reads a list with half writes was a fifth slower.)
+
+**Tested**: `tests/cases/threads_reads.py` and `threads_reads_dicts.py`: three threads read at random while one changes the
+containers in each way there is, with every program of the corpus that has threads under ThreadSanitizer and, with a collection at every
+safe point, AddressSanitizer. The first found that `sort(key=)` sorted a block a read could still see.

@@ -163,21 +163,13 @@ public:
     }
     SNAKEHEAD_NOINLINE Int size_shared() const
     {
-#if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY) && defined(SNAKEHEAD_READS_UNLOCKED)
+#if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
         // (one word, but a change may write it twice: an assignment empties the list first)
-        if (const std::atomic<detail::LockWord>* const lock = snakehead::gc::lock_byte(o_))
-            for (int tries = 0; tries < 12; ++tries) {
-                if (tries > 0) [[unlikely]]
-                    detail::read_again_after(tries);
-                const detail::LockWord before = lock->load(std::memory_order_acquire);
-                if ((before & detail::lock_state) != detail::lock_free)
-                    continue;
-                const std::size_t n = o_->items.size_now();
-                if (lock->load(std::memory_order_relaxed) == before)
-                    return Int::of_size(n);
-            }
+        std::int64_t n;
+        if (read_unlocked<false>(0, n, nullptr) != Read::not_now)
+            return Int(n);
 #endif
-        const Locked hold(o_);
+        const LockedRead hold(o_);
         return Int::of_size(o_->items.size());
     }
 
@@ -218,30 +210,18 @@ public:
     SNAKEHEAD_NOINLINE T at_shared(std::int64_t at) const
     {
         std::int64_t n;
-#if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY) && defined(SNAKEHEAD_READS_UNLOCKED)
+#if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
         if constexpr (detail::one_word<typename Slot::type>) {
-            const std::atomic<detail::LockWord>* const lock = snakehead::gc::lock_byte(o_);
-            for (int tries = 0; lock != nullptr && tries < 12; ++tries) {
-                if (tries > 0) [[unlikely]]
-                    detail::read_again_after(tries);
-                const detail::LockWord before = lock->load(std::memory_order_acquire);
-                if ((before & detail::lock_state) != detail::lock_free)
-                    continue;
-                const auto* const data = o_->items.data_now();
-                n = static_cast<std::int64_t>(o_->items.size_now());
-                if (lock->load(std::memory_order_acquire) != before)   // (the two are of one moment: i is inside the block)
-                    continue;
-                const std::int64_t i = at < 0 ? at + n : at;
-                if (static_cast<std::uint64_t>(i) >= static_cast<std::uint64_t>(n)) [[unlikely]]
-                    fault_index(at, n);
-                typename Slot::type v = detail::load_word_after(data[i]);
-                if (lock->load(std::memory_order_relaxed) == before)
-                    return Slot::get(v);
-            }
+            alignas(typename Slot::type) unsigned char bytes[sizeof(typename Slot::type)];
+            const Read r = read_unlocked<true>(at, n, bytes);
+            if (r == Read::found) [[likely]]
+                return Slot::get(*std::launder(reinterpret_cast<const typename Slot::type*>(bytes)));
+            if (r == Read::outside) [[unlikely]]
+                fault_index(at, n);
         }
 #endif
         {
-            const Locked hold(o_);
+            const LockedRead hold(o_);
             n = static_cast<std::int64_t>(o_->items.size());
             const std::int64_t i = at < 0 ? at + n : at;
             if (static_cast<std::uint64_t>(i) < static_cast<std::uint64_t>(n)) [[likely]]
@@ -310,7 +290,7 @@ public:
     // The element at i, if the list has one now: the question and the read are one operation.
     SNAKEHEAD_INLINE bool read_at(std::int64_t i, T& out) const
     {
-        const Locked hold(o_);
+        const LockedRead hold(o_);
         if (i < 0 || static_cast<std::uint64_t>(i) >= o_->items.size())
             return false;
         out = Slot::get(o_->items[static_cast<std::size_t>(i)]);
@@ -423,7 +403,7 @@ public:
 
     Int count(const T& value) const
     {
-        const Locked hold(o_);
+        const LockedRead hold(o_);
         std::int64_t n = 0;
         for (auto& s : o_->items)
             if (Slot::get(s) == value)
@@ -440,12 +420,12 @@ public:
     {
         const Locked hold(o_);
         moving();
-        std::reverse(o_->items.begin(), o_->items.end());
+        rearranged([](typename Slot::type* first, std::ptrdiff_t n) { std::reverse(first, first + n); });
     }
     list copy() const
     {
         list out;
-        const Locked hold(o_);
+        const LockedRead hold(o_);
         if (!o_->items.empty())
             out.o_->items.assign(o_->items.begin(), o_->items.end());
         return out;
@@ -478,22 +458,22 @@ public:
         // (a comparison of its elements runs no user code: under the lock)
         const LockedWrite hold(o_);
         moving();
-        auto& v = o_->items;
-        const auto n = static_cast<std::ptrdiff_t>(v.size());
-        if (n < 2)
-            return;
-        if (descending)
-            std::reverse(v.begin(), v.end());
-        detail::listsort(&*v.begin(), n, [](const auto& a, const auto& b) { return detail::sort_less(Slot::get(a), Slot::get(b)); });
-        if (descending)
-            std::reverse(v.begin(), v.end());
+        rearranged([descending](typename Slot::type* first, std::ptrdiff_t n) {
+            if (n < 2)
+                return;
+            if (descending)
+                std::reverse(first, first + n);
+            detail::listsort(first, n, [](const auto& a, const auto& b) { return detail::sort_less(Slot::get(a), Slot::get(b)); });
+            if (descending)
+                std::reverse(first, first + n);
+        });
     }
 
     // xs[start:stop]: a new list, the bounds clamped as CPython does
     list slice(Int start, Int stop) const
     {
         list out;
-        const Locked hold(o_);
+        const LockedRead hold(o_);
         const auto n = static_cast<std::int64_t>(o_->items.size());
         auto clamp = [n](std::int64_t i) {
             if (i < 0)
@@ -515,7 +495,7 @@ public:
     list slice_stepped(Bound start, Bound stop, Int step) const
     {
         list out;
-        const Locked hold(o_);
+        const LockedRead hold(o_);
         const SliceRange r = slice_range(start, stop, step, static_cast<std::int64_t>(o_->items.size()));
         out.o_->items.reserve(static_cast<std::size_t>(r.count));
         for (std::int64_t k = 0, i = r.start; k < r.count; ++k, i += r.step)
@@ -562,7 +542,7 @@ public:
         }
         for (std::int64_t k = 0, i = r.start; k < r.count; ++k, i += r.step) {
             (void)stored(o_, Slot::get(v[static_cast<std::size_t>(k)]));
-            o_->items[static_cast<std::size_t>(i)] = v[static_cast<std::size_t>(k)];
+            o_->items.write_item(&o_->items[static_cast<std::size_t>(i)], v[static_cast<std::size_t>(k)]);
         }
         return true;
     }
@@ -665,15 +645,17 @@ public:
         if (!computed)
             return nullptr;   // the key's exception pending
         const auto n = static_cast<std::ptrdiff_t>(items.size());
-        if (n >= 2) {
-            if (descending) {
-                std::reverse(keys.begin(), keys.end());
-                std::reverse(items.begin(), items.end());
-            }
-            detail::listsort(keys.begin(), items.begin(), n, [](const K& a, const K& b) { return a < b; });
-            if (descending)
-                std::reverse(items.begin(), items.end());
-        }
+        if (n >= 2)
+            // (a read without the lock that began before they were set aside may still look at the block)
+            rearranged(items, [&](typename Slot::type* first, std::ptrdiff_t) {
+                if (descending) {
+                    std::reverse(keys.begin(), keys.end());
+                    std::reverse(first, first + n);
+                }
+                detail::listsort(keys.begin(), first, n, [](const K& a, const K& b) { return a < b; });
+                if (descending)
+                    std::reverse(first, first + n);
+            });
         return put_back() ? "list modified during sort" : nullptr;
     }
 
@@ -787,7 +769,13 @@ public:
         }
         SNAKEHEAD_NOINLINE bool next_shared()
         {
-            const Locked hold(o_);
+            if constexpr (detail::one_word<typename Slot::type>) {
+                std::int64_t n;
+                const Read r = list(o_, detail::Adopt{}).template read_unlocked<true>(static_cast<std::int64_t>(i_), n, at_);
+                if (r != Read::not_now) [[likely]]
+                    return r == Read::found;
+            }
+            const LockedRead hold(o_);
             return next();
         }
         ListObject<T>* o_ = nullptr;
@@ -821,6 +809,67 @@ public:
     iterator end() const { return {o_, 0}; }
 
 private:
+    // f(first, n) puts the elements in another order, the list's lock held. Of a shared list it does so
+    // in a copy, and each then goes to its place whole: a read without the lock may be looking at it.
+    template <class F>
+    void rearranged(F&& f) const { rearranged(o_->items, std::forward<F>(f)); }
+    template <class F>
+    void rearranged(detail::HeapVec<typename Slot::type>& v, F&& f) const
+    {
+        const std::size_t n = v.size();
+        if constexpr (atomic_operations && detail::one_word<typename Slot::type>) {
+            if (detail::shared_now(o_)) [[unlikely]] {
+                std::vector<typename Slot::type> copy(v.begin(), v.end());
+                f(copy.data(), static_cast<std::ptrdiff_t>(n));
+                for (std::size_t k = 0; k < n; ++k)
+                    v.write_item(v.begin() + k, copy[k]);
+                return;
+            }
+        }
+        f(v.begin(), static_cast<std::ptrdiff_t>(n));
+    }
+#if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
+    // A shared list's length, and its element at `at` (from the end, if negative) into `out`, without the
+    // lock (docs/design/threads-gc.md section 10): what was read counts if the lock's word was free
+    // before and is the same after. not_now: the lock is to be taken.
+    enum class Read { found, outside, not_now };
+    template <bool Element>
+    SNAKEHEAD_INLINE Read read_unlocked(std::int64_t at, std::int64_t& n, void* out) const
+    {
+        const std::atomic<detail::LockWord>* const lock = snakehead::gc::lock_byte(o_);
+        if (lock == nullptr || detail::read_with_lock(lock)) [[unlikely]]
+            return Read::not_now;
+        for (int tries = 0; tries < 12; ++tries) {
+            if (tries > 0) [[unlikely]] {
+                detail::read_failed(lock);
+                detail::read_again_after(tries);
+            }
+            const detail::LockWord before = lock->load(std::memory_order_acquire);
+            if ((before & detail::lock_state) != detail::lock_free)
+                continue;
+            if constexpr (!Element) {
+                n = static_cast<std::int64_t>(o_->items.size_now());
+                if (lock->load(std::memory_order_relaxed) != before)
+                    continue;
+            } else {
+                const auto* const data = o_->items.data_now();
+                n = static_cast<std::int64_t>(o_->items.size_now());
+                if (lock->load(std::memory_order_acquire) != before)   // (the two are of one moment: i is inside the block)
+                    continue;
+                const std::int64_t i = at < 0 ? at + n : at;
+                if (static_cast<std::uint64_t>(i) >= static_cast<std::uint64_t>(n)) [[unlikely]]
+                    return Read::outside;
+                const typename Slot::type v = detail::load_word_after(data[i]);
+                if (lock->load(std::memory_order_relaxed) != before)
+                    continue;
+                ::new (out) typename Slot::type(v);
+            }
+            detail::read_went_well(lock);
+            return Read::found;
+        }
+        return Read::not_now;
+    }
+#endif
     // Before elements move down or around without the barrier: a long list may be partway
     // traced (ListObject::trace_from), and an element moved from its part not traced yet into
     // the part traced already would be missed, so the collector finishes its trace first.
@@ -845,7 +894,7 @@ private:
 
     std::int64_t find(const T& value) const
     {
-        const Locked hold(o_);
+        const LockedRead hold(o_);
         return find_held(value);
     }
     std::int64_t find_held(const T& value) const

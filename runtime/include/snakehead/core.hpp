@@ -1106,6 +1106,22 @@ inline constexpr std::uint64_t grown_capacity(std::uint64_t capacity, std::uint6
 // needs no finalizer. Growing allocates the new block first, so a fault leaves it unchanged;
 // the old block stays valid until the next collection (a reference into it stays readable
 // while the statement that made it runs). Elements have no destructors.
+//
+// A word of a container that a read without its lock may look at, written (the lock held): with
+// release, so that who sees it sees the lock's word taken, and the object it refers to whole.
+template <class T>
+SNAKEHEAD_INLINE void write_whole(T& at, const T& v) noexcept
+{
+#if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
+    using W = typename WordOf<sizeof(T)>::type;
+    W w;
+    std::memcpy(&w, static_cast<const void*>(&v), sizeof w);
+    word_ref(*reinterpret_cast<W*>(&at)).store(w, std::memory_order_release);
+#else
+    ::new (static_cast<void*>(&at)) T(v);
+#endif
+}
+
 template <class T>
 class HeapVec {
     static_assert(std::is_trivially_destructible_v<T>, "a container element has no destructor");
@@ -1255,8 +1271,12 @@ public:
     void swap(HeapVec& other) noexcept
     {
         std::swap(buffer_, other.buffer_);
-        std::swap(data_, other.data_);
-        std::swap(size_, other.size_);
+        T* const data = data_;
+        write_data(other.data_);
+        other.write_data(data);
+        const std::size_t size = size_;
+        write_size(other.size_);
+        other.write_size(size);
         std::swap(capacity_, other.capacity_);
         publish_all();
         other.publish_all();
@@ -1269,18 +1289,18 @@ public:
     std::size_t size_now() const { return word_ref(const_cast<std::size_t&>(size_)).load(std::memory_order_acquire); }
 #endif
 
-    // An element and the length written, for a read without the lock to see one value or the other.
+    // An element and the length written, for a read without the lock to see one value or the other
+    // (whole_item: an element of several words that such a read looks at writes itself, word by word).
+    static constexpr bool whole_item = requires(T* at, const T& v) { T::write_whole(at, v); };
     void write_item(T* at, const T& v)
     {
-#if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
         if constexpr (one_word<T>) {
-            using W = typename WordOf<sizeof(T)>::type;
-            W w;
-            std::memcpy(&w, static_cast<const void*>(&v), sizeof w);
-            word_ref(*reinterpret_cast<W*>(at)).store(w, std::memory_order_release);
+            write_whole(*at, v);
+            return;
+        } else if constexpr (whole_item) {
+            T::write_whole(at, v);
             return;
         }
-#endif
         ::new (static_cast<void*>(at)) T(v);
     }
     void write_size(std::size_t n)
@@ -1293,13 +1313,21 @@ public:
     }
 
 private:
+    void write_data(T* data)
+    {
+#if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
+        word_ref(reinterpret_cast<std::uintptr_t&>(data_)).store(reinterpret_cast<std::uintptr_t>(data), std::memory_order_release);
+#else
+        data_ = data;
+#endif
+    }
     // Elements whose copy is a copy of their bytes (an int, a str, an object, a pair of them)
     // are moved in one go. (A std::pair's assignment is its own, but its copy constructor is not.)
     static constexpr bool by_bytes = std::is_trivially_copy_constructible_v<T>;
     void move_items(T* to, const T* from, std::size_t n)
     {
 #if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
-        if constexpr (one_word<T>)
+        if constexpr (one_word<T> || whole_item)
             if (to >= data_ && to < data_ + capacity_ && shared_now(this)) [[unlikely]] {   // (read without the lock)
                 if (to <= from)
                     for (std::size_t k = 0; k < n; ++k)
@@ -1366,11 +1394,7 @@ private:
             for (std::size_t k = 0; k < size_; k++)
                 ::new (static_cast<void*>(data + k)) T(data_[k]);
         buffer_ = reinterpret_cast<Object*>(block);
-#if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
-        word_ref(reinterpret_cast<std::uintptr_t&>(data_)).store(reinterpret_cast<std::uintptr_t>(data), std::memory_order_release);
-#else
-        data_ = data;
-#endif
+        write_data(data);
         capacity_ = capacity;
     }
     T* data_ = nullptr;
