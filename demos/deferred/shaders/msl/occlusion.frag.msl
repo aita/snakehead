@@ -1,0 +1,143 @@
+#pragma clang diagnostic ignored "-Wmissing-prototypes"
+
+#include <metal_stdlib>
+#include <simd/simd.h>
+
+using namespace metal;
+
+// Implementation of the GLSL mod() function, which is slightly different than Metal fmod()
+template<typename Tx, typename Ty>
+inline Tx mod(Tx x, Ty y)
+{
+    return x - y * floor(x / y);
+}
+
+struct Frame
+{
+    float4x4 view_proj;
+    float4x4 view;
+    float4x4 inverse_view;
+    float4x4 steady_view_proj;
+    float4x4 last_view_proj;
+    float4x4 cascades[4];
+    float4 cascade_ends;
+    float4 cascade_texels;
+    float4 eye;
+    float4 sun;
+    float4 sun_color;
+    float4 screen;
+    float4 lens;
+    float4 counts;
+    float4 switches;
+};
+
+struct main0_out
+{
+    float out_open [[color(0)]];
+};
+
+struct main0_in
+{
+    float2 uv [[user(locn0)]];
+};
+
+static inline __attribute__((always_inline))
+float distance_of(thread const float& depth, constant Frame& _35)
+{
+    return _35.eye.w / fast::max(depth, 1.0000000116860974230803549289703e-07);
+}
+
+static inline __attribute__((always_inline))
+float3 view_point(thread const float2& uv, thread const float& along, constant Frame& _35)
+{
+    float2 clip = float2((uv.x * 2.0) - 1.0, 1.0 - (uv.y * 2.0)) - _35.lens.zw;
+    return float3(clip / _35.lens.xy, -1.0) * along;
+}
+
+static inline __attribute__((always_inline))
+float3 unpack_normal(thread const float2& e)
+{
+    float3 n = float3(e, (1.0 - abs(e.x)) - abs(e.y));
+    float t = fast::max(-n.z, 0.0);
+    float _106;
+    if (n.x >= 0.0)
+    {
+        _106 = -t;
+    }
+    else
+    {
+        _106 = t;
+    }
+    n.x += _106;
+    float _121;
+    if (n.y >= 0.0)
+    {
+        _121 = -t;
+    }
+    else
+    {
+        _121 = t;
+    }
+    n.y += _121;
+    return fast::normalize(n);
+}
+
+static inline __attribute__((always_inline))
+float dither(thread float2& pixel, constant Frame& _35)
+{
+    pixel += float2(5.588237762451171875 * mod(_35.counts.y, 64.0));
+    return fract(52.98291778564453125 * fract(dot(pixel, float2(0.067110560834407806396484375, 0.005837149918079376220703125))));
+}
+
+fragment main0_out main0(main0_in in [[stage_in]], constant Frame& _35 [[buffer(0)]], texture2d<float> normal_map [[texture(0)]], texture2d<float> depth_map [[texture(1)]], sampler normal_mapSmplr [[sampler(0)]], sampler depth_mapSmplr [[sampler(1)]], float4 gl_FragCoord [[position]])
+{
+    main0_out out = {};
+    float depth = depth_map.sample(depth_mapSmplr, in.uv, level(0.0)).x;
+    bool _170 = depth == 0.0;
+    bool _178;
+    if (!_170)
+    {
+        _178 = _35.switches.y == 0.0;
+    }
+    else
+    {
+        _178 = _170;
+    }
+    if (_178)
+    {
+        out.out_open = 1.0;
+        return out;
+    }
+    float param = depth;
+    float along = distance_of(param, _35);
+    float2 param_1 = in.uv;
+    float param_2 = along;
+    float3 p = view_point(param_1, param_2, _35);
+    float2 param_3 = normal_map.sample(normal_mapSmplr, in.uv, level(0.0)).xy;
+    float3 n = float3x3(_35.view[0].xyz, _35.view[1].xyz, _35.view[2].xyz) * unpack_normal(param_3);
+    p += ((n * 0.00200000009499490261077880859375) * along);
+    float2 size = fast::min(((_35.lens.xy * 1.2999999523162841796875) * 0.5) / float2(along), float2(0.25));
+    float2 param_4 = gl_FragCoord.xy;
+    float _242 = dither(param_4, _35);
+    float turn = (_242 * 2.0) * 3.1415927410125732421875;
+    float2 param_5 = gl_FragCoord.yx + float2(31.0);
+    float _253 = dither(param_5, _35);
+    float shift = _253;
+    float closed = 0.0;
+    for (int i = 0; i < 14; i++)
+    {
+        float r = (float(i) + shift) / 14.0;
+        float angle = turn + (float(i) * 2.399962902069091796875);
+        float2 at = in.uv + ((float2(cos(angle), sin(angle)) * size) * fast::max(r * r, 0.00999999977648258209228515625));
+        float param_6 = depth_map.sample(depth_mapSmplr, at, level(0.0)).x;
+        float2 param_7 = at;
+        float param_8 = distance_of(param_6, _35);
+        float3 q = view_point(param_7, param_8, _35) - p;
+        float d2 = dot(q, q);
+        float fade = fast::max(1.0 - (d2 / 1.690000057220458984375), 0.0);
+        closed += (fade * fast::max((dot(q, n) / sqrt(d2 + 9.9999999747524270787835121154785e-07)) - 0.07999999821186065673828125, 0.0));
+    }
+    out.out_open = powr(fast::clamp(1.0 - ((closed * 2.2000000476837158203125) / 14.0), 0.0, 1.0), 1.5);
+    return out;
+}
+

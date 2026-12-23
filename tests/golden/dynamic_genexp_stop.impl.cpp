@@ -804,25 +804,25 @@ void snk_h_top()
     //          tried(lambda: tuple(stop(x) for x in xs)),
     //      )
     snakehead::Any tried_1 = ::snk::dynamic_genexp_stop::tried(snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_0{}),
-                                                                                        []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"$init.<locals>.<lambda>", nullptr, 0}; return &info; }(),
+                                                                                        []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
                                                                                         [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); }));
     snakehead::shadow::root<0>(snk_roots_, tried_1);
     SNK_CHECK(20);
     snakehead::shadow::safe_point();
     snakehead::Any tried_2 = ::snk::dynamic_genexp_stop::tried(snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_1{}),
-                                                                                        []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"$init.<locals>.<lambda>", nullptr, 0}; return &info; }(),
+                                                                                        []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
                                                                                         [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); }));
     snakehead::shadow::root<1>(snk_roots_, tried_2);
     SNK_CHECK(21);
     snakehead::shadow::safe_point();
     snakehead::Any tried_3 = ::snk::dynamic_genexp_stop::tried(snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_2{}),
-                                                                                        []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"$init.<locals>.<lambda>", nullptr, 0}; return &info; }(),
+                                                                                        []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
                                                                                         [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); }));
     snakehead::shadow::root<2>(snk_roots_, tried_3);
     SNK_CHECK(22);
     snakehead::shadow::safe_point();
     snakehead::Any tried_4 = ::snk::dynamic_genexp_stop::tried(snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_3{}),
-                                                                                        []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"$init.<locals>.<lambda>", nullptr, 0}; return &info; }(),
+                                                                                        []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
                                                                                         [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); }));
     snakehead::shadow::root<3>(snk_roots_, tried_4);
     SNK_CHECK(23);
@@ -840,25 +840,25 @@ void snk_h_top()
     //          tried(lambda: all(stop(x) for x in xs)),
     //      )
     snakehead::Any tried_5 = ::snk::dynamic_genexp_stop::tried(snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_4{}),
-                                                                                        []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"$init.<locals>.<lambda>", nullptr, 0}; return &info; }(),
+                                                                                        []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
                                                                                         [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); }));
     snakehead::shadow::root<4>(snk_roots_, tried_5);
     SNK_CHECK(26);
     snakehead::shadow::safe_point();
     snakehead::Any tried_6 = ::snk::dynamic_genexp_stop::tried(snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_5{}),
-                                                                                        []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"$init.<locals>.<lambda>", nullptr, 0}; return &info; }(),
+                                                                                        []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
                                                                                         [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); }));
     snakehead::shadow::root<5>(snk_roots_, tried_6);
     SNK_CHECK(27);
     snakehead::shadow::safe_point();
     snakehead::Any tried_7 = ::snk::dynamic_genexp_stop::tried(snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_6{}),
-                                                                                        []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"$init.<locals>.<lambda>", nullptr, 0}; return &info; }(),
+                                                                                        []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
                                                                                         [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); }));
     snakehead::shadow::root<6>(snk_roots_, tried_7);
     SNK_CHECK(28);
     snakehead::shadow::safe_point();
     snakehead::Any tried_8 = ::snk::dynamic_genexp_stop::tried(snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_7{}),
-                                                                                        []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"$init.<locals>.<lambda>", nullptr, 0}; return &info; }(),
+                                                                                        []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
                                                                                         [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); }));
     snakehead::shadow::root<7>(snk_roots_, tried_8);
     SNK_CHECK(29);
@@ -876,19 +876,19 @@ void snk_h_top()
     //          sum(x for x in xs),
     //      )
     snakehead::Any tried_9 = ::snk::dynamic_genexp_stop::tried(snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_8{}),
-                                                                                        []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"$init.<locals>.<lambda>", nullptr, 0}; return &info; }(),
+                                                                                        []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
                                                                                         [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); }));
     snakehead::shadow::root<8>(snk_roots_, tried_9);
     SNK_CHECK(32);
     snakehead::shadow::safe_point();
     snakehead::Any tried_10 = ::snk::dynamic_genexp_stop::tried(snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_9{}),
-                                                                                         []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"$init.<locals>.<lambda>", nullptr, 0}; return &info; }(),
+                                                                                         []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
                                                                                          [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); }));
     snakehead::shadow::root<9>(snk_roots_, tried_10);
     SNK_CHECK(33);
     snakehead::shadow::safe_point();
     snakehead::Any tried_11 = ::snk::dynamic_genexp_stop::tried(snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_10{}),
-                                                                                         []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"$init.<locals>.<lambda>", nullptr, 0}; return &info; }(),
+                                                                                         []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
                                                                                          [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); }));
     snakehead::shadow::root<10>(snk_roots_, tried_11);
     SNK_CHECK(34);

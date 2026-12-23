@@ -39,6 +39,9 @@ void count_freed(Object* o) noexcept
 }
 const GcType Node::gc_type = heap_type<Node, &count_freed>();
 const Descriptor Node::descriptor = detail::runtime_descriptor<Node>("Node");
+// (a key by its value, as a class with an __eq__ and a __hash__ is)
+std::uint64_t hash_key(Node* n) { return snakehead::hash_key(Int(n->value)); }
+bool key_equal(Node* a, Node* b) { return a->value == b->value; }
 
 Node* node(std::int64_t v)
 {
@@ -87,6 +90,52 @@ void a_dict()
     CHECK(d.get().size() == static_cast<std::int64_t>(model.size()));
     for (const auto& [k, v] : model)
         CHECK(d.get()[k]->value == v);
+}
+
+// A table made anew partway through its trace, the first 60% of its entries dead: those not traced yet move
+// down to where the trace has been. Each key is reached by the table alone.
+template <class Table, class Enter, class Drop, class Each>
+void made_anew(Enter enter, Drop drop, Each each)
+{
+    for (int round = 0; round < 60; ++round) {
+        Handle<Table> t{Table()};
+        std::int64_t next = 0;
+        const auto enter_one = [&] {
+            const Handle<Node*> key{node(next++)};
+            enter(t.get(), key.get());
+        };
+        for (std::int64_t n = 5000 + random_below(6000); n > 0; --n)
+            enter_one();
+        const std::int64_t first = next * 6 / 10;
+        for (std::int64_t i = 0; i < first; ++i) {
+            const Handle<Node*> key{node(i)};
+            drop(t.get(), key.get());
+        }
+        CHECK(snakehead::collect());
+        snakehead::gc::request_mark();
+        for (std::int64_t i = random_below(40); i > 0; --i)
+            step();
+        for (int i = 0; i < 12000; ++i)
+            enter_one();
+        CHECK(snakehead::collect());
+        std::int64_t seen = 0, sum = 0;
+        each(t.get(), [&](Node* n) {
+            CHECK(n->value >= first && n->value < next);
+            ++seen;
+            sum += n->value;
+        });
+        CHECK(seen == next - first && sum == (first + next - 1) * seen / 2);
+    }
+}
+
+void made_anew_each()
+{
+    made_anew<dict<Int, Node*>>([](auto d, Node* n) { d.set(n->value, n); }, [](auto d, Node* n) { d.erase(n->value); },
+                                [](auto d, auto f) { for (Node* n : d.values()) f(n); });
+    made_anew<dict<Node*, Node*>>([](auto d, Node* n) { d.set(n, n); }, [](auto d, Node* n) { d.erase(n); },
+                                  [](auto d, auto f) { for (Node* n : d) f(n); });
+    made_anew<set<Node*>>([](auto s, Node* n) { s.add(n); }, [](auto s, Node* n) { s.remove(n); },
+                          [](auto s, auto f) { s.each_(f); });
 }
 
 void a_set()
@@ -258,6 +307,7 @@ int main()
     moved_to_a_root();
     a_dict();
     a_set();
+    made_anew_each();
     a_list();
     ints();
     CHECK(freed > 100000);

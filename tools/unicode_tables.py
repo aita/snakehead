@@ -168,6 +168,42 @@ def numbers(values: list[int], width: int = 100) -> str:
     return "\n".join(lines)
 
 
+RUNS_A_STEP = 64
+
+
+def printable_runs() -> tuple[list[int], list[int]]:
+    """isprintable() as the lengths of its runs, not printable first, seven bits a byte (the high
+    bit: more follow); and for every RUNS_A_STEP-th run its first code point << 12 | its byte."""
+    lengths: list[int] = []
+    at, state = 0, False
+    for c in range(sys.maxunicode + 1):
+        if chr(c).isprintable() != state:
+            lengths.append(c - at)
+            at, state = c, not state
+    assert not state   # (what is left is not printable)
+    data: list[int] = []
+    steps: list[int] = []
+    at = 0
+    for i, n in enumerate(lengths):
+        if i % RUNS_A_STEP == 0:
+            assert at < 1 << 20 and len(data) < 1 << 12
+            steps.append(at << 12 | len(data))
+        at += n
+        while n >= 0x80:
+            data.append(n & 0x7F | 0x80)
+            n >>= 7
+        data.append(n)
+    return data, steps
+
+
+def digit_zeros() -> list[int]:
+    """The first of each ten decimal digits, 0 to 9 in a row (a Unicode stability policy)."""
+    zeros = [c for c in range(0x80, sys.maxunicode + 1) if chr(c).isdecimal() and unicodedata.decimal(chr(c)) == 0]
+    assert sum(chr(c).isdecimal() for c in range(0x80, sys.maxunicode + 1)) == 10 * len(zeros)
+    assert all(unicodedata.decimal(chr(z + i)) == i for z in zeros for i in range(10))
+    return zeros
+
+
 def generate() -> tuple[str, str]:
     special: list[int] = []
     special_at: dict[tuple[int, ...], int] = {}
@@ -185,6 +221,9 @@ def generate() -> tuple[str, str]:
     flag_lines = "\n".join(f"    {name} = {value}," for name, value in FLAG_NAMES)
     record_lines = "\n".join(f"    {{{u}, {lo}, {t}, {f}, {fl}}}," for u, lo, t, f, fl in rows)
     t1, t2, t3 = c_type(max(level1)), c_type(max(level2)), c_type(max(level3))
+    runs, steps = printable_runs()
+    zeros = digit_zeros()
+    small_size = len(runs) + 4 * len(steps) + 4 * len(zeros)
     index_size = table_bytes(level1, level2, level3)
     size = index_size + len(rows) * 20 + len(special) * 4
     return f"""\
@@ -198,6 +237,9 @@ def generate() -> tuple[str, str]:
 // casings, and a three-level index up to U+{last:04X} (shifts {mid} and {low}; {len(level1)}, {len(level2)}
 // and {len(level3)} entries, {index_size} bytes). {size} bytes in all. The packing of the case mappings
 // follows CPython's Objects/unicodectype.c (see str.cpp's notice).
+//
+// Beside them, {small_size} bytes that answer the two questions of repr() and int() alone, for a
+// microcontroller's build: a program that calls no other method leaves the rest out.
 //
 // The tables are derived from the Unicode Character Database through CPython's str methods,
 // and so are used under the Unicode License v3 (snakehead/runtime/LICENSE-UNICODE):
@@ -244,6 +286,47 @@ const Record& record(char32_t c)
     return records[level3[(middle << {low}) + (c & {(1 << low) - 1})]];
 }}
 
+namespace {{
+const std::uint8_t printable_runs[{len(runs)}] = {{
+{numbers(runs)}
+}};
+const std::uint32_t printable_steps[{len(steps)}] = {{
+{numbers(steps)}
+}};
+const std::uint32_t digit_zeros[{len(zeros)}] = {{
+{numbers(zeros)}
+}};
+}}  // namespace
+
+bool is_printable(char32_t c)
+{{
+    std::uint32_t step = {len(steps) - 1};
+    while (c < printable_steps[step] >> 12)
+        --step;
+    std::uint32_t at = printable_steps[step] >> 12;
+    const std::uint8_t* p = printable_runs + (printable_steps[step] & 0xFFF);
+    for (bool printable = false; p < printable_runs + {len(runs)}; printable = !printable) {{
+        std::uint32_t n = 0;
+        for (int shift = 0;; shift += 7) {{
+            n |= (*p & 0x7Fu) << shift;
+            if (*p++ < 0x80)
+                break;
+        }}
+        at += n;
+        if (c < at)
+            return printable;
+    }}
+    return false;
+}}
+
+int decimal_value(char32_t c)
+{{
+    for (const std::uint32_t zero : digit_zeros)
+        if (c - zero < 10)
+            return static_cast<int>(c - zero);
+    return -1;
+}}
+
 }}  // namespace snakehead::unicode
 """, flag_lines
 
@@ -284,6 +367,11 @@ struct Record {{
 
 const Record& record(char32_t c);
 extern const char32_t special[];
+
+// record(c)'s printable flag, and the value of a decimal digit past ASCII (-1: none), from tables
+// of their own.
+bool is_printable(char32_t c);
+int decimal_value(char32_t c);
 
 }}  // namespace snakehead::unicode
 

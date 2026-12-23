@@ -1,0 +1,91 @@
+#pragma clang diagnostic ignored "-Wmissing-prototypes"
+
+#include <metal_stdlib>
+#include <simd/simd.h>
+
+using namespace metal;
+
+struct Pass
+{
+    float4 pass;
+    float4 pass_sun;
+};
+
+struct main0_out
+{
+    float4 out_color [[color(0)]];
+};
+
+struct main0_in
+{
+    float2 uv [[user(locn0)]];
+};
+
+static inline __attribute__((always_inline))
+float3 face_direction(thread const float2& uv, constant Pass& _37)
+{
+    float2 p = (uv * 2.0) - float2(1.0);
+    switch (int(_37.pass.x))
+    {
+        case 0:
+        {
+            return fast::normalize(float3(1.0, -p.y, -p.x));
+        }
+        case 1:
+        {
+            return fast::normalize(float3(-1.0, -p.y, p.x));
+        }
+        case 2:
+        {
+            return fast::normalize(float3(p.x, 1.0, p.y));
+        }
+        case 3:
+        {
+            return fast::normalize(float3(p.x, -1.0, -p.y));
+        }
+        case 4:
+        {
+            return fast::normalize(float3(p.x, -p.y, 1.0));
+        }
+        default:
+        {
+            return fast::normalize(float3(-p.x, -p.y, -1.0));
+        }
+    }
+}
+
+static inline __attribute__((always_inline))
+float3x3 around(thread const float3& n)
+{
+    float3 up = select(float3(1.0, 0.0, 0.0), float3(0.0, 1.0, 0.0), bool3(abs(n.y) < 0.9900000095367431640625));
+    float3 t = fast::normalize(cross(up, n));
+    return float3x3(float3(t), float3(cross(n, t)), float3(n));
+}
+
+static inline __attribute__((always_inline))
+float2 spread(thread const uint& i, thread const uint& n)
+{
+    uint b = reverse_bits(i);
+    return float2((float(i) + 0.5) / float(n), float(b) * 2.3283064365386962890625e-10);
+}
+
+fragment main0_out main0(main0_in in [[stage_in]], constant Pass& _37 [[buffer(1)]], texturecube<float> sky_map [[texture(0)]], sampler sky_mapSmplr [[sampler(0)]])
+{
+    main0_out out = {};
+    float2 param = in.uv;
+    float3 param_1 = face_direction(param, _37);
+    float3x3 frame = around(param_1);
+    float3 sum = float3(0.0);
+    for (uint i = 0u; i < 512u; i++)
+    {
+        uint param_2 = i;
+        uint param_3 = 512u;
+        float2 u = spread(param_2, param_3);
+        float r = sqrt(u.x);
+        float3 l = float3(r * cos(6.283185482025146484375 * u.y), r * sin(6.283185482025146484375 * u.y), sqrt(1.0 - u.x));
+        sum += sky_map.sample(sky_mapSmplr, (frame * l), level(0.0)).xyz;
+    }
+    out.out_color = float4(sum / float3(512.0), 1.0);
+    return out;
+}
+

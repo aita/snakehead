@@ -1,10 +1,10 @@
 (* SPDX-License-Identifier: MIT *)
 (* snakehead vm and snakehead repl: the register VM's commands (docs/design/microcontroller.md
    sections 3 to 8). `vm FILE` writes the program's image (FILE.shbc, -o PATH); `vm FILE --run`
-   runs it with shvm. `repl` is the tethered REPL: each chunk typed is compiled here, with the
-   chunks before it as its context, and runs on the device, which keeps the definitions and the
-   globals: shvm --repl by default, or any command that speaks the same protocol on its stdin and
-   stdout (--device CMD: a QEMU board, a serial port bridge). *)
+   runs it with shvm. `repl` is the tethered REPL (repl.ml): each chunk typed is compiled here and
+   runs on the device, which keeps the definitions and the globals: shvm --repl by default, or any
+   command that speaks the same protocol on its stdin and stdout (--device CMD: a QEMU board, a
+   serial port bridge). *)
 
 let runtime_root ?runtime () = Filename.dirname (Driver.Build.find_runtime ?runtime ())
 
@@ -133,123 +133,9 @@ let vm ?program ~project ?runtime ~out ~run ~args file =
       | _ -> exit 1
     end
 
-(* -- the REPL -------------------------------------------------------------------------- *)
-
-(* A chunk as typed: one line, or a block (a line ending with ':' and the indented lines after
-   it, ended by an empty line). None at the end of the input. *)
-let read_chunk () =
-  let prompt p = print_string p; flush stdout in
-  prompt ">>> ";
-  match In_channel.input_line stdin with
-  | None -> None
-  | Some first ->
-    let first = String.trim (String.concat "" [ first ]) |> fun _ -> first in
-    if String.trim first = "" then Some ""
-    else if String.length (String.trim first) > 0
-         && (let t = String.trim first in t.[String.length t - 1] = ':' || String.length t > 0 && t.[0] = '@') then begin
-      let lines = ref [ first ] in
-      let rec more () =
-        prompt "... ";
-        match In_channel.input_line stdin with
-        | None | Some "" -> ()
-        | Some l when String.trim l = "" -> ()
-        | Some l -> lines := l :: !lines; more () in
-      more ();
-      Some (String.concat "\n" (List.rev !lines))
-    end
-    else Some first
-
-(* The names a chunk defines at its top (def NAME, class NAME): their earlier definitions are
-   taken out of the program's text, as a later def rebinds the name. *)
-let defined_names chunk =
-  List.filter_map (fun l ->
-      let words = String.split_on_char ' ' l in
-      match words with
-      | ("def" | "class") :: n :: _ when l <> "" && l.[0] <> ' ' ->
-        let n = String.split_on_char '(' n |> List.hd in
-        let n = String.split_on_char ':' n |> List.hd in
-        Some n
-      | _ -> None) (String.split_on_char '\n' chunk)
-
-let drop_definitions names (lines : string list) =
-  let starts_def l = List.exists (fun n ->
-      let p1 = "def " ^ n and p2 = "class " ^ n in
-      let pre p = String.length l >= String.length p && String.sub l 0 (String.length p) = p in
-      (pre (p1 ^ "(") || pre (p2 ^ "(") || pre (p2 ^ ":"))) names in
-  let rec go acc skipping = function
-    | [] -> List.rev acc
-    | l :: rest ->
-      if starts_def l then go acc true rest
-      else if skipping && (l = "" || l.[0] = ' ' || l.[0] = '\t') then go acc true rest
-      else go (l :: acc) false rest in
-  go [] false lines
-
+(* The REPL (Repl) on shvm, or on another device: a command that speaks its protocol. *)
 let repl ~project ?runtime ~device ~dynamic () =
-  let dir = Filename.concat (Filename.get_temp_dir_name ()) (Printf.sprintf "snakehead-repl-%d" (Unix.getpid ())) in
-  (try Unix.mkdir dir 0o700 with Unix.Unix_error (Unix.EEXIST, _, _) -> ());
-  let file = Filename.concat dir "repl.py" in
-  (* dynamic code (docs/design/microcontroller.md, 9.8) unless --typed *)
-  if dynamic then Semantic.Dynamic.forced := [ file ];
-  Semantic.Class_consts.open_ended := true;
-  let cmd = match device with Some d -> "exec " ^ d | None -> Filename.quote_command (shvm ?runtime ~project ()) [ "--repl" ] in
-  let dev_out, dev_in = Unix.open_process cmd in
-  set_binary_mode_out dev_in true;
-  (* the lines so far: the definitions (def, class, import), then the statements, so that a
-     definition typed again goes before the statements that ran with the one it replaces *)
-  let defs = ref [] and stmts = ref [] in
-  let chunk_no = ref 0 in
-  let send image =
-    output_string dev_in "SHRP";
-    let n = String.length image in
-    output_string dev_in (String.init 4 (fun i -> Char.chr ((n lsr (8 * i)) land 0xff)));
-    output_string dev_in image;
-    flush dev_in;
-    (* the device's output until its end mark: "\x1e" and the status *)
-    let rec wait () =
-      match In_channel.input_line dev_out with
-      | None -> prerr_endline "repl: the device closed the connection"; exit 1
-      | Some l when String.length l >= 2 && l.[0] = '\x1e' -> int_of_string_opt (String.sub l 1 (String.length l - 1))
-      | Some l ->
-        (* a line may end with the mark (print(..., end="")) *)
-        (match String.index_opt l '\x1e' with
-         | Some i -> print_string (String.sub l 0 i); print_newline (); int_of_string_opt (String.sub l (i + 1) (String.length l - i - 1))
-         | None -> print_endline l; wait ()) in
-    wait () in
-  print_endline "Snakehead REPL (the register VM; an empty line ends a block, Ctrl-D quits)";
-  let rec loop () =
-    match read_chunk () with
-    | None -> print_newline ()
-    | Some "" -> loop ()
-    | Some chunk ->
-      let lines = String.split_on_char '\n' chunk in
-      let is_def = defined_names chunk <> [] || List.exists (fun p -> String.starts_with ~prefix:p chunk) [ "import "; "from "; "@" ] in
-      let defs' = drop_definitions (defined_names chunk) !defs in
-      let before, after = if is_def then (defs', !stmts) else (defs' @ !stmts, []) in
-      let from_line = List.length before + 1 in
-      let to_line = from_line + List.length lines - 1 in
-      let text = String.concat "\n" (before @ lines @ after) ^ "\n" in
-      Out_channel.with_open_bin file (fun oc -> output_string oc text);
-      let shift (l : Syntax.Ast.loc) = { l with Syntax.Ast.line = l.line - from_line + 1; end_line = l.end_line - from_line + 1 } in
-      Syntax.Diag.warning_view := (fun w ->
-          if w.wloc.line >= from_line && w.wloc.line <= to_line then Some { w with wfile = "<stdin>"; wloc = shift w.wloc } else None);
-      (match
-         incr chunk_no;
-         let p = Semantic.Front.load_program ~project file in
-         Vmgen.compile_chunk p ~from_line ~to_line ~chunk:!chunk_no
-       with
-       | exception Syntax.Diag.Error (l, msg) -> prerr_endline (Syntax.Diag.format ~file:"<stdin>" (shift l) msg)
-       | exception Vmgen.Unsupported (l, msg) ->
-         prerr_endline (Syntax.Diag.format ~file:"<stdin>" (shift l) ("not supported by the VM yet: " ^ msg))
-       | image -> (
-         match send image with
-         | Some (0 | 1) -> if is_def then defs := defs' @ lines else (defs := defs'; stmts := !stmts @ lines)
-         | _ -> ()));
-      flush stderr;
-      loop () in
-  loop ();
-  close_out dev_in;
-  (* a board's serial line has no end of input: the device stops when it is told to *)
-  (try Unix.kill (Unix.process_pid (dev_out, dev_in)) Sys.sigterm with Unix.Unix_error _ -> ());
-  ignore (Unix.close_process (dev_out, dev_in));
-  (try Sys.remove file; Unix.rmdir dir with _ -> ());
-  exit 0
+  let device = match device with
+    | Some d -> "exec " ^ d
+    | None -> Filename.quote_command (shvm ?runtime ~project ()) [ "--repl" ] in
+  Repl.run ~project ~device ~dynamic ()
