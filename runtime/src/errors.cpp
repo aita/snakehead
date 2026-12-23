@@ -613,10 +613,10 @@ bool exception_str_into(std::string& out, const BaseException* e);
 // function here that returns a bool).
 bool held_text_into(std::string& out, BaseException* e, bool as_str)
 {
-    // (counted; one that holds itself as its one argument goes on for ever in CPython)
-    repr_guard guard(e);
-    if (guard.running())
-        fault_repr_depth();
+    // counted, and not looked for: an exception met again inside its own text is shown again, down to
+    // a container that is under way (one that is its own argument goes on to the limit, as in CPython)
+    const char place = 0;
+    repr_guard guard(&place);
     if (str own; own_text_hook != nullptr && own_text_hook(e, as_str, own)) {
         if (raised())
             return false;
