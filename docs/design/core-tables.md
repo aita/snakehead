@@ -51,9 +51,10 @@ compares B, C, D.
 **A slot is a position and nothing else.** Zero is an unused slot, one a dropped one, and position `p` is stored as `p + 2`: an index is made by clearing its
 block, and the allocator's blocks are clear already. The bias goes into the address of the entries, so it costs no instruction.
 
-**The entry keeps the tag**: the low 32 bits of the mixed hash, for every kind of plain key (`hash_key`'s result after `key_mix`, a str's and a tuple's too). It lies in the
-bytes beside the entry's `live` mark that are padding today, so no entry of a key or a value of eight bytes grows. The core reads the tags as a column, an address and a step, and
-knows nothing else of an entry. The home slot is the tag under the mask, and the next slot is the one after.
+**The entry keeps the tag**: the low 32 bits of the mixed hash, for every kind of plain key (`hash_key`'s result after `key_mix`, a str's and a tuple's too). On a 64-bit target it lies in the
+bytes beside the entry's `live` mark that are padding today, so no entry of a key or a value of eight bytes grows. On a 32-bit one most entries have only three such bytes, and a tag of its own would add 4 bytes to
+each: there the mark and a tag of 31 bits are one word (a dict of 2**31 slots does not fit such a target). Then only an entry whose key and value leave less than a word grows, such as a `dict[str, bool]`'s, from 8 to 12 bytes.
+The core reads the tags as a column, an address and a step, and knows nothing else of an entry. The home slot is the tag under the mask, and the next slot is the one after.
 
 **Three sizes of an index:**
 
@@ -64,7 +65,7 @@ knows nothing else of an entry. The home slot is the tag under the mask, and the
 | long | 32 bits | 2**32 slots: 2,863,311,530 entries | a block |
 
 - **An empty dict needs no test**: its first index is there and clear.
-- The dict holds the address of its slots, which for the first index points into the dict itself. A collector that moves the dict moves the address with it, as it does for a list's elements.
+- The dict holds the address of its slots, which for the first index points into the dict itself (below).
 - **After a removal the first index is not filled to the brim again**: with three entries or more left at a refill, the next one has 32 slots. Otherwise a dict that stays at five entries
   would refill at every change.
 - **The limit** (accepted): homes come from 32 bits, so there are at most 2**32 slots, two thirds of them taken. Dead entries count until the next refill. Past it a dict full
@@ -72,6 +73,30 @@ knows nothing else of an entry. The home slot is the tag under the mask, and the
 - **Small targets** stay with 16 bits unless a dict passes 43,690 entries, and nothing in a probe multiplies. There the hash is made in 32 bits, as the 64-bit mixing costs two 64-bit
   multiplications a key.
 - The long form is out of line: one test of the form an operation.
+
+**The size of a dict's object**, which is all that an empty dict takes, today and then. The index's two addresses, its size and its two counts of 64 bits give way to one address and four numbers of 32 bits (mask, room used, live
+entries, `front`), which pays for the 16 bytes:
+
+| | Today | Then | The heap gives | A dict's first entry takes, besides the entries' block |
+|---|---|---|---|---|
+| 64-bit | 88 bytes | 80 | 96, then 80 (steps of 16) | 80 bytes for an index, then nothing |
+| 32-bit | 56 | 56 | 64, then 64 (steps of 16) | the same |
+| Cortex-M0+, M4 (the mini collector) | 56 | 56 | 56, then 56 (steps of 8) | the same |
+
+So an empty dict on a board pays nothing for the first index. Without the first index it could be 40 bytes there, and a dict that is not empty would take a block of 32 bytes or more besides: one form for every target is
+kept. (These are sizes the compilers give for the layout; the trial's own object had wider counts.)
+
+**The address into the dict itself** has four places where it could go wrong:
+
+- *Moving.* The mini collector's compaction moves an object and rewrites its fields. The trace hands it the address of the slots as a field (`edge_at`), which moves it by as much as the block it points into moves,
+  be that the dict or an index's block: no test, and no second field for the block. The other collector moves nothing, and marks the block only where the address is not the dict's own.
+- *Copying.* `copy()` makes a new dict, whose address is its own from the start, and copies slots, never the address. The table cannot be copied or assigned as a value: the compiler refuses it.
+- *Swapping.* No operation exchanges two dicts' tables, and there is no `swap`. A refill sets the address where it publishes the block; `clear()` sets it back to the first index.
+- *Reading.* A host reaches a dict through its handle and sees neither the index nor its address. Another thread reads the address under the dict's lock, as it does the entries, and a dict that becomes shared stays where it is.
+
+**Its cases in the tests**: dicts of 0, 1, 5 and 6 entries, made, copied, emptied, cleared and grown while others are dropped, each looked up again after a collection. The judge is the corpus with `--gc-mini`,
+`SNAKEHEAD_GC_MINI_STRESS=1` and `SNAKEHEAD_GC_MINI_MOVE=1`, which compacts at every collection; `--stress` runs them too, but moves nothing and would not find this fault. A small test beside
+`runtime/tests/gc_mini/test_tagged.cpp` holds the rule by itself. As a trial, such a test was right after six compactions, in 64 and 32 bits, and failed with the address left out of the trace.
 
 **The comparison depends on the key:**
 
@@ -103,7 +128,7 @@ A slot is a position of 32 bits.
 
 ## A set's slots
 
-Unchanged: 16 bytes, the 64-bit hash (CPython's order at the next growth depends on all of it) and a position, unused or a dummy. The core
+Unchanged: a set keeps CPython's slots and its object as it is, with no first index inside. A slot has 16 bytes, the 64-bit hash (CPython's order at the next growth depends on all of it) and a position, unused or a dummy. The core
 has four steps: the probe, the slot an added element takes (the last dummy passed), the insertion into a clean table, the size to grow to. The three copies become callers of them.
 
 What a union, an intersection or a difference does in which order is CPython's too, and runs `__eq__` between its steps, so it stays above the core, as one
@@ -201,7 +226,7 @@ key in turn, `make and empty` builds a dict and deletes each key, `queue` remove
 
 - **The limit of 3% holds** for the sizes tried, 1 to 1,000, but in one place: a str that is not in a dict of one or two entries, 5 to 6% with gcc (clang 6% less), since 8 slots are fuller than today's first index with so few
   bits of the hash.
-- **The first index in the object** is what makes a dict of one or two cheap: without it, making and emptying one takes 629 and 549 with an int. The object grows by those 16 bytes and loses 8 or more of a second vector.
+- **The first index in the object** is what makes a dict of one or two cheap: without it, making and emptying one takes 629 and 549 with an int. The object does not grow by it (above).
 - **The tag in the entry, not in the slot**, costs a look at an entry where a slot is taken by another key. In time (ns, gcc / clang) for 300,000 entries: int, find: today 33 / 47, tag in the slot 29 / 31, position
   alone 25 / 25; str, find: 117 / 119, 83 / 96, 98 / 87; str, not there: 168 / 183, 84 / 95, 98 / 103. At 30,000 and below the position alone is the best or equal, in a quarter of the memory.
 - **CPython's index**, with the hash in the entry, against `HashedTable` (str keys treated as keys that run code): a store to a key that is there takes 3 to 4% more with gcc and 8 to 9% less with clang; a find 5 to 6% and 1% more; a
