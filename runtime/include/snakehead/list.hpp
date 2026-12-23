@@ -700,7 +700,10 @@ public:
         try_finally(
             [&] {
                 for (auto& x : items) {
-                    keys.push_back(stored(scratch, key(Slot::get(x))));
+                    if constexpr (requires(Tracer& t, const K& k) { trace(t, k); })
+                        keys.push_back(stored(scratch, key(Slot::get(x))));
+                    else
+                        keys.push_back(key(Slot::get(x)));   // (a host's key, of no references)
                     if (raised()) [[unlikely]]
                         return;
                 }

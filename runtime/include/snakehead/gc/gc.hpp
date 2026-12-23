@@ -803,6 +803,14 @@ void release(const void *p) noexcept;
 
 /* -- allocation ------------------------------------------------------------ */
 
+#if defined(SNAKEHEAD_GC_STRESS)
+namespace detail {
+/* The allocations this thread asked for, in the stress mode alone: what a statement said to make nothing is
+ * tested against (snakehead::shadow::said_quiet). */
+inline constinit thread_local std::uint64_t allocations = 0;
+}
+#endif
+
 /* A zeroed cell of `bytes` bytes (at least 1) into *out, aligned to
  * `alignment`; out_of_memory when the heap cannot grow, in_finalizer while a
  * finalizer runs (checked when SNAKEHEAD_GC_DEBUG is defined). Inline: for a constant
@@ -810,6 +818,9 @@ void release(const void *p) noexcept;
  * cell or bumps a pointer. The object built in it is then given to adopt(). */
 [[nodiscard]] SNAKEHEAD_GC_INLINE Status allocate(Heap &heap, std::size_t bytes, void **out) noexcept
 {
+#if defined(SNAKEHEAD_GC_STRESS)
+    detail::allocations += 1;
+#endif
 #if defined(SNAKEHEAD_GC_MINI)
     return detail::mini_allocate(heap, bytes, out);
 #else

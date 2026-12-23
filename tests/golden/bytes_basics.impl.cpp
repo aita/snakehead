@@ -23,7 +23,15 @@ SNK_SMALL void show(snakehead::str label, snakehead::bytes b)
     static constexpr snakehead::Function fn_{"show", "bytes_basics.py", 4};
     SNK_FRAME(void);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(label), decltype(b));
+    snakehead::shadow::root<0>(snk_roots_, label);
+    snakehead::shadow::root<1>(snk_roots_, b);
     snakehead::print(label, b, snakehead::len(b));
+    snakehead::shadow::root<1>(snk_roots_, b);
+    snakehead::shadow::root<0>(snk_roots_, label);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::safe_point();
 }
 
 // L8: def total(b: bytes) -> int:

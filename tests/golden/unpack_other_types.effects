@@ -1,5 +1,5 @@
-f: noraise; noalloc
+f: noraise; may allocate: line 9 makes the text it prints, which allocates
 g: noraise; may allocate: line 25 allocates a A object (it escapes: stored in a literal at line 25)
 h: may raise OverflowError, IndexError; may allocate: line 45 makes an int that has no range (`n` has no range), which may be a big int, which allocates
-$init: may raise OverflowError, IndexError; may allocate: line 33 allocates a A object (it escapes: passed to g, which keeps it at line 33)
-$start: may raise OverflowError, IndexError; may allocate: line 30 calls $init, which allocates a A object (it escapes: passed to g, which keeps it at line 33) (line 33)
+$init: may raise OverflowError, IndexError; may allocate: line 30 calls f, which makes the text it prints, which allocates (line 9)
+$start: may raise OverflowError, IndexError; may allocate: line 30 calls $init, which calls f, which makes the text it prints, which allocates (line 9)

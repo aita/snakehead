@@ -982,7 +982,15 @@ let meth_steps (m : meth) =
   let r = Hashtbl.mem step_keys (meth_key m) || may_stop_meth m in
   Facts.note "steps" (meth_key m) (fun () -> fact_bool r); r
 let func_site (f : func) = if !for_steps && f.extern = None && not (func_steps f) then None else f.unsafe
-let meth_site (m : meth) = if !for_steps && m.mhost = None && not (meth_steps m) then None else m.munsafe
+(* What a method the compiler writes, which has no body here, makes: a __str__, __repr__ or __format__ its text. *)
+let made_without_body (m : meth) =
+  if m.mhost <> None || m.mbody <> [] then None
+  else match m.msig.ret with
+    | TStr when List.mem m.mname [ "__str__"; "__repr__"; "__format__" ] -> Some "allocates a str"
+    | _ -> None
+let meth_site (m : meth) =
+  if !for_steps && m.mhost = None && not (meth_steps m) then None
+  else if m.munsafe <> None then m.munsafe else Option.map (site m.mloc) (made_without_body m)
 
 let meth_unsafe at (m : meth) =
   first (Option.map (via at (meth_name m)) (meth_site m))
@@ -1140,6 +1148,12 @@ let runtime_calls_unsafe (e : expr) : unsafe option =
     runs [ "__eq__" ] r
   | _ -> None
 
+let rec printed_plainly (t : ty) =
+  match t with
+  | TInt | TFloat | TBool | TStr | TNone | TFixed _ | TEnum _ -> true
+  | TLiteral (t, _) -> printed_plainly t
+  | _ -> false
+
 let rec expr_unsafe (e : expr) : unsafe option =
   first (expr_unsafe_ e) (lazy (first (runtime_calls_unsafe e) (lazy (match e.e with
       | Arith _ | Neg _ -> first (big_int_site e) (lazy (constrained_site e.loc e.ty))
@@ -1155,8 +1169,10 @@ and expr_unsafe_ (e : expr) : unsafe option =
   | Call (c, xs, _) ->
     first (subs (Host_spans.evaluated c xs)) (lazy (
       match c with
+      (* numbers, strs and Enum members are written as they are; the text of anything else may be made first *)
+      | Builtin { bk = Print _; _ } when List.exists (fun (x : expr) -> not (printed_plainly x.ty)) xs -> here (Some "makes the text it prints, which allocates")
       | Builtin b -> here b.info.balloc
-      | Func { generator = Some _; _ } -> here (Some "creates a generator, which allocates its frame")
+      | Func { generator = Some _; _ } | Generic ({ generator = Some _; _ }, _) -> here (Some "creates a generator, which allocates its frame")
       | Func { extern = Some { reenters = true; _ }; name; _ } ->
         here (Some (Printf.sprintf "calls the host function %s, which can re-enter script code" name))
       | Func { extern = Some { allocates = true; _ }; name; _ } ->

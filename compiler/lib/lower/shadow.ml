@@ -202,12 +202,23 @@ let rec calls_but (skip : C.expr -> bool) (e : C.expr) =
 let calls = calls_but (function C.Lined (k, _) -> k = C.mark_int | _ -> false)
 (* whether it may allocate: then a loop's step has a safe point. What is not known to allocate nothing
    does: a display, a closure (Braced), a call of the runtime's not in no_room *)
+(* ([in_roots]: in the values stored into slots too, for the statements the pass has made: quiet_checks) *)
+let in_roots = ref false
 let rec allocates_any (e : C.expr) =
   let go = allocates_any in
+  (* An int's literal past the small ints is a big int each time (a str's is made once: snakehead::str::of_literal) *)
+  let literal = function
+    | C.Id s when starts "std::int64_t{" s ->
+      (match Int64.of_string_opt (String.sub s 13 (String.length s - 14)) with
+       | Some v -> Int64.compare v 0x3FFFFFFFFFFFFFFFL > 0 || Int64.compare v (-0x4000000000000000L) < 0
+       | None -> false)
+    | _ -> false in
   match e with
-  | C.Id s -> String.contains s '('
+  | C.Id s -> String.contains s '(' || literal e
+  (* (one compared is read where it is) *)
+  | C.Bin (("==" | "!=" | "<" | "<=" | ">" | ">="), a, b) -> (not (literal a) && go a) || (not (literal b) && go b)
   | C.Line _ -> false
-  | C.Call (C.Id f, _) when is_root_fn f -> false
+  | C.Call (C.Id f, xs) when is_root_fn f -> !in_roots && List.exists go xs
   | C.Lined (k, _) when k = C.mark_bulk || k = C.mark_int -> true
   | C.Call (C.Dot (a, "index"), []) -> go a
   | C.Call (C.Dot (s, ("code_at" | "code_unchecked")), xs) -> go s || List.exists go xs
@@ -575,7 +586,45 @@ and after_tests = function
    snakehead::activation is depth_, unless [context] names the runtime context otherwise).
    [always]: names that have a slot whatever the liveness says (a generator's `this`, whose fields
    its body names without it). *)
-let frame ?(context = "") ?(always = []) ?(recursive = false) ~allocates ~enter ~(params : (string * string) list) (body : C.stmt list) : C.stmt list =
+(* SNAKEHEAD_SHADOW_STACK=check: what is said to allocate nothing, tested. Each statement that calls something and
+   of which nothing is said to allocate (own_allocates, so no_room, Effects and the facts a built-in is
+   registered with) is put between two readings of the count of allocations, which end the program when it moved with no
+   exception pending: a raise makes its exception, which is not counted. After the frame's pass, which would take
+   the readings for calls. Not in a generator's machine, whose labels may not jump over a declaration, nor what a return gives. *)
+let quiet_checks (body : C.stmt list) : C.stmt list =
+  let rec labels (x : C.stmt) = (match x.st with C.Case _ | C.Switch _ -> true | _ -> false) || List.exists labels (sub_stmts x) in
+  if List.exists labels body then body
+  else begin
+    let n = ref 0 in
+    let around x k =
+      incr n;
+      let v = Printf.sprintf "snk_quiet_%d" !n in
+      let read = C.s (C.Decl ("const std::uint64_t", v, C.Eq (C.Call (C.Id "snakehead::shadow::allocations", [])))) in
+      let test = C.s (C.ExprS (C.Call (C.Id "snakehead::shadow::said_quiet", [ C.Id v; C.Id "__func__"; C.Id "__LINE__" ]))) in
+      ignore x; read :: k test in
+    let quiet (x : C.stmt) = List.exists calls (own_exprs x) && not (own_allocates x) in
+    let rec go xs = List.concat_map one xs
+    and one (x : C.stmt) = match x.st with
+      | C.Decl (t, _, (C.Eq _ | C.Brace _)) when not (starts "static" (String.trim t)) && quiet x -> around x (fun test -> [ x; test ])
+      | (C.ExprS _ | C.Test (C.TRequire _)) when quiet x -> around x (fun test -> [ x; test ])
+      | C.If (c, a, d) when quiet x -> around x (fun test -> [ { x with C.st = C.If (c, test :: go a, test :: go d) } ])
+      | C.If (c, a, d) -> [ { x with C.st = C.If (c, go a, go d) } ]
+      | C.While (c, a) -> [ { x with C.st = C.While (c, go a) } ]
+      | C.For (h, a) -> [ { x with C.st = C.For (h, go a) } ]
+      | C.ForEach (t, n, r, a) -> [ { x with C.st = C.ForEach (t, n, r, go a) } ]
+      | C.Block a -> [ { x with C.st = C.Block (go a) } ]
+      | C.TryGuard (a, hs, o, fin) ->
+        [ { x with C.st = C.TryGuard (go a, List.map (fun (t, v, q, h) -> (t, v, q, go h)) hs, Option.map go o, Option.map go fin) } ]
+      | C.WithGuard (m, t, v, a, c, l) -> [ { x with C.st = C.WithGuard (m, t, v, go a, go c, l) } ]
+      | _ -> [ x ] in
+    in_roots := true;
+    Fun.protect ~finally:(fun () -> in_roots := false) (fun () -> go body)
+  end
+
+let rec frame ?context ?always ?recursive ~allocates ~enter ~params body =
+  let out = frame_ ?context ?always ?recursive ~allocates ~enter ~params body in
+  if Lazy.force checked then quiet_checks out else out
+and frame_ ?(context = "") ?(always = []) ?(recursive = false) ~allocates ~enter ~(params : (string * string) list) (body : C.stmt list) : C.stmt list =
   let m = Lazy.force mode in
   on_cycle := recursive;
   if m = Off then body

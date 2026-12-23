@@ -661,71 +661,165 @@ void arithmetic()
     SNK_FRAME(void);
     SNK_ENTER();
     // L82: print(divmod(7, 2), divmod(-7, 2), divmod(7, -2), divmod(-7, -2), divmod(0, 5))
+    SNK_ROOTS(depth_.context(), std::pair<snakehead::Int, snakehead::Int>, std::pair<snakehead::Int,
+              snakehead::Int>, std::pair<snakehead::Int, snakehead::Int>, std::pair<snakehead::Int,
+              snakehead::Int>, std::pair<snakehead::Int, snakehead::Int>, std::pair<double, double>,
+              std::pair<double, double>, std::pair<double, double>, std::pair<double, double>,
+              std::pair<double, double>, snakehead::shadow::ErasedWide, snakehead::Int,
+              snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
+              snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
+              snakehead::Int);
     std::pair<snakehead::Int, snakehead::Int> tmp_1 = snakehead::divmod_int(7, 2);
+    snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(82);
+    snakehead::shadow::safe_point();
     std::pair<snakehead::Int, snakehead::Int> tmp_2 = snakehead::divmod_int(-7, 2);
+    snakehead::shadow::root<1>(snk_roots_, tmp_2);
     SNK_CHECK(82);
+    snakehead::shadow::safe_point();
     std::pair<snakehead::Int, snakehead::Int> tmp_3 = snakehead::divmod_int(7, -2);
+    snakehead::shadow::root<2>(snk_roots_, tmp_3);
     SNK_CHECK(82);
+    snakehead::shadow::safe_point();
     std::pair<snakehead::Int, snakehead::Int> tmp_4 = snakehead::divmod_int(-7, -2);
+    snakehead::shadow::root<3>(snk_roots_, tmp_4);
     SNK_CHECK(82);
+    snakehead::shadow::safe_point();
     std::pair<snakehead::Int, snakehead::Int> tmp_5 = snakehead::divmod_int(0, 5);
+    snakehead::shadow::root<4>(snk_roots_, tmp_5);
     SNK_CHECK(82);
+    snakehead::shadow::safe_point();
     snakehead::print(tmp_1, tmp_2, tmp_3, tmp_4, tmp_5);
+    snakehead::shadow::root<0>(snk_roots_, tmp_1);
+    snakehead::shadow::root<1>(snk_roots_, tmp_2);
+    snakehead::shadow::root<2>(snk_roots_, tmp_3);
+    snakehead::shadow::root<3>(snk_roots_, tmp_4);
+    snakehead::shadow::root<4>(snk_roots_, tmp_5);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::unroot<3>(snk_roots_);
+    snakehead::shadow::unroot<4>(snk_roots_);
+    snakehead::shadow::safe_point();
     // L83: print(divmod(7.5, 2), divmod(-7.5, 2), divmod(7, 2.5), divmod(-0.0, 1.0), divmod(1e300, 1e-300))
     std::pair<double, double> tmp_6 = snakehead::divmod_float(7.5, 2.0);
+    snakehead::shadow::root<5>(snk_roots_, tmp_6);
     SNK_CHECK(83);
+    snakehead::shadow::safe_point();
     std::pair<double, double> tmp_7 = snakehead::divmod_float(-7.5, 2.0);
+    snakehead::shadow::root<6>(snk_roots_, tmp_7);
     SNK_CHECK(83);
+    snakehead::shadow::safe_point();
     std::pair<double, double> tmp_8 = snakehead::divmod_float(7.0, 2.5);
+    snakehead::shadow::root<7>(snk_roots_, tmp_8);
     SNK_CHECK(83);
+    snakehead::shadow::safe_point();
     std::pair<double, double> tmp_9 = snakehead::divmod_float(-0.0, 1.0);
+    snakehead::shadow::root<8>(snk_roots_, tmp_9);
     SNK_CHECK(83);
+    snakehead::shadow::safe_point();
     std::pair<double, double> tmp_10 = snakehead::divmod_float(1e300, 1e-300);
+    snakehead::shadow::root<9>(snk_roots_, tmp_10);
     SNK_CHECK(83);
+    snakehead::shadow::safe_point();
     snakehead::print(tmp_6, tmp_7, tmp_8, tmp_9, tmp_10);
+    snakehead::shadow::root<9>(snk_roots_, tmp_10);
+    snakehead::shadow::root<5>(snk_roots_, tmp_6);
+    snakehead::shadow::root<6>(snk_roots_, tmp_7);
+    snakehead::shadow::root<7>(snk_roots_, tmp_8);
+    snakehead::shadow::root<8>(snk_roots_, tmp_9);
+    snakehead::shadow::unroot<9>(snk_roots_);
+    snakehead::shadow::unroot<5>(snk_roots_);
+    snakehead::shadow::unroot<6>(snk_roots_);
+    snakehead::shadow::unroot<7>(snk_roots_);
+    snakehead::shadow::unroot<8>(snk_roots_);
+    snakehead::shadow::safe_point();
     // L84: q, r = divmod(noisy(17), noisy(5))
     snakehead::Int noisy_1 = ::snk::builtins_more::noisy(17);
     SNK_CHECK(84);
     snakehead::Int noisy_2 = ::snk::builtins_more::noisy(5);
     SNK_CHECK(84);
-    auto [q, r] = snakehead::divmod_int(noisy_1, noisy_2);
+    auto snk_held_1 = snakehead::divmod_int(noisy_1, noisy_2);
+    snakehead::shadow::root<10>(snk_roots_, snk_held_1);
+    snakehead::shadow::safe_point();
+    auto& [q, r] = snk_held_1;
     SNK_CHECK(84);
     snakehead::print(q, r);
+    snakehead::shadow::safe_point();
     // L86: print(pow(2, 10), pow(2.0, -1), pow(3, 4, 5), pow(-3, 3, 7), pow(3, 3, -7), pow(2, 0, 1), pow(5, 0, 3))
     double fpow_1{};
     SNK_REQUIRE(snakehead::fpow(2.0, static_cast<double>(-1), fpow_1), 86);
+    snakehead::shadow::safe_point();
     snakehead::Int tmp_11 = snakehead::pow_mod(3, 4, 5);
+    snakehead::shadow::root<11>(snk_roots_, tmp_11);
     SNK_CHECK(86);
+    snakehead::shadow::safe_point();
     snakehead::Int tmp_12 = snakehead::pow_mod(-3, 3, 7);
+    snakehead::shadow::root<12>(snk_roots_, tmp_12);
     SNK_CHECK(86);
+    snakehead::shadow::safe_point();
     snakehead::Int tmp_13 = snakehead::pow_mod(3, 3, -7);
+    snakehead::shadow::root<13>(snk_roots_, tmp_13);
     SNK_CHECK(86);
+    snakehead::shadow::safe_point();
     snakehead::Int tmp_14 = snakehead::pow_mod(2, 0, 1);
+    snakehead::shadow::root<14>(snk_roots_, tmp_14);
     SNK_CHECK(86);
+    snakehead::shadow::safe_point();
     snakehead::Int tmp_15 = snakehead::pow_mod(5, 0, 3);
+    snakehead::shadow::root<15>(snk_roots_, tmp_15);
     SNK_CHECK(86);
+    snakehead::shadow::safe_point();
     snakehead::print(1024, fpow_1, tmp_11, tmp_12, tmp_13, tmp_14, tmp_15);
+    snakehead::shadow::root<11>(snk_roots_, tmp_11);
+    snakehead::shadow::root<12>(snk_roots_, tmp_12);
+    snakehead::shadow::root<13>(snk_roots_, tmp_13);
+    snakehead::shadow::root<14>(snk_roots_, tmp_14);
+    snakehead::shadow::root<15>(snk_roots_, tmp_15);
+    snakehead::shadow::safe_point();
     // L87: print(pow(3, -1, 7), pow(38, -1, 97), pow(2, -3, 9), pow(123456789, 987654321, 1000000007), pow(7, 2, -1))
     snakehead::Int tmp_16 = snakehead::pow_mod(3, -1, 7);
+    snakehead::shadow::root<16>(snk_roots_, tmp_16);
     SNK_CHECK(87);
+    snakehead::shadow::safe_point();
     snakehead::Int tmp_17 = snakehead::pow_mod(38, -1, 97);
+    snakehead::shadow::root<17>(snk_roots_, tmp_17);
     SNK_CHECK(87);
+    snakehead::shadow::safe_point();
     snakehead::Int tmp_18 = snakehead::pow_mod(2, -3, 9);
+    snakehead::shadow::root<18>(snk_roots_, tmp_18);
     SNK_CHECK(87);
+    snakehead::shadow::safe_point();
     snakehead::Int tmp_19 = snakehead::pow_mod(123456789, 987654321, 1000000007);
+    snakehead::shadow::root<19>(snk_roots_, tmp_19);
     SNK_CHECK(87);
+    snakehead::shadow::safe_point();
     snakehead::Int tmp_20 = snakehead::pow_mod(7, 2, -1);
+    snakehead::shadow::root<20>(snk_roots_, tmp_20);
     SNK_CHECK(87);
+    snakehead::shadow::safe_point();
     snakehead::print(tmp_16, tmp_17, tmp_18, tmp_19, tmp_20);
+    snakehead::shadow::root<16>(snk_roots_, tmp_16);
+    snakehead::shadow::root<17>(snk_roots_, tmp_17);
+    snakehead::shadow::root<18>(snk_roots_, tmp_18);
+    snakehead::shadow::root<19>(snk_roots_, tmp_19);
+    snakehead::shadow::root<20>(snk_roots_, tmp_20);
+    snakehead::shadow::safe_point();
     // L88: print(pow(9223372036854775807, 9223372036854775807, 9223372036854775806), pow(-1, -1, 5))
     snakehead::Int tmp_21 = snakehead::pow_mod(std::int64_t{9223372036854775807},
                                                std::int64_t{9223372036854775807},
                                                std::int64_t{9223372036854775806});
+    snakehead::shadow::root<21>(snk_roots_, tmp_21);
     SNK_CHECK(88);
+    snakehead::shadow::safe_point();
     snakehead::Int tmp_22 = snakehead::pow_mod(-1, -1, 5);
+    snakehead::shadow::root<22>(snk_roots_, tmp_22);
     SNK_CHECK(88);
+    snakehead::shadow::safe_point();
     snakehead::print(tmp_21, tmp_22);
+    snakehead::shadow::root<21>(snk_roots_, tmp_21);
+    snakehead::shadow::root<22>(snk_roots_, tmp_22);
+    snakehead::shadow::safe_point();
 }
 
 // L91: def text() -> None:
@@ -2260,10 +2354,10 @@ void frozensets()
     snakehead::list<snakehead::str> snk_h_comp_182_27;
     snakehead::shadow::root<13>(snk_roots_, snk_h_comp_182_27);
     {
-        auto&& snk_held_1 = snakehead::str("hello").chars();
-        snakehead::shadow::root<14>(snk_roots_, snk_held_1);
+        auto&& snk_held_2 = snakehead::str("hello").chars();
+        snakehead::shadow::root<14>(snk_roots_, snk_held_2);
         snakehead::shadow::safe_point();
-        for (snakehead::str snk_h_v_c_182_27 : snk_held_1) {
+        for (snakehead::str snk_h_v_c_182_27 : snk_held_2) {
             snakehead::shadow::root<15>(snk_roots_, snk_h_v_c_182_27);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(182);
@@ -2320,9 +2414,9 @@ void frozensets()
     snakehead::list<snakehead::Int> snk_h_comp_183_16;
     snakehead::shadow::root<23>(snk_roots_, snk_h_comp_183_16);
     {
-        auto&& snk_held_2 = snakehead::list<snakehead::Int>{1};
-        snakehead::shadow::root<24>(snk_roots_, snk_held_2);
-        for (snakehead::Int snk_h_v_x_183_16 : snk_held_2) {
+        auto&& snk_held_3 = snakehead::list<snakehead::Int>{1};
+        snakehead::shadow::root<24>(snk_roots_, snk_held_3);
+        for (snakehead::Int snk_h_v_x_183_16 : snk_held_3) {
             snakehead::shadow::root<25>(snk_roots_, snk_h_v_x_183_16);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(183);
@@ -2355,12 +2449,12 @@ void main()
     SNK_ENTER();
     ::snk::builtins_more::rounding();
     SNK_CHECK(189);
+    SNK_ROOTS(depth_.context(), snakehead::Int);
     ::snk::builtins_more::arithmetic();
     SNK_CHECK(190);
-    SNK_ROOTS(depth_.context(), snakehead::Int);
+    snakehead::shadow::safe_point();
     ::snk::builtins_more::text();
     SNK_CHECK(191);
-    snakehead::shadow::safe_point();
     ::snk::builtins_more::hashing();
     SNK_CHECK(192);
     ::snk::builtins_more::classes();

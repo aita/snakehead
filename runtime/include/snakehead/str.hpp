@@ -69,7 +69,7 @@ public:
     explicit str(std::string text);
     explicit str(std::string_view text);   // the host boundary: UTF-8 with a length
     // The str of a C string in an array of n + 1 chars. Where it fills the array (a literal does)
-    // and is short, the object is made once for the array's address, outside the heap, and found
+    // the object is made once for the array's address, outside the heap, and found
     // again by that address; its bytes are compared, so an array that changes is only slower.
     static str of_literal(const char* text, std::size_t n);
     std::string text() const;   // a copy (the bytes are view())

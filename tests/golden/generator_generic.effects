@@ -5,8 +5,8 @@ last_of: may raise IndexError; may allocate: line 22 is a generator, whose call 
 tagged: noraise; may allocate: line 28 is a generator, whose call allocates its frame
 pairs: may raise IndexError; may allocate: line 36 is a generator, whose call allocates its frame
 Bag.__init__: noraise; noalloc
-Bag.each: noraise; noalloc
-Bag.twice: noraise; noalloc
+Bag.each: noraise; may allocate: line 45 creates a generator, which allocates its frame
+Bag.twice: noraise; may allocate: line 49 creates a generator, which allocates its frame
 again: may raise IndexError; may allocate: line 54 is a generator, whose call allocates its frame
 main: may raise IndexError, ValueError, StopIteration; may allocate: line 61 allocates a list
 Bag_each: noraise; may allocate: line 45 is a generator, whose call allocates its frame

@@ -144,7 +144,7 @@ every heap class
   object, its UTF-8 bytes and a NUL after the header, then, where it was grown in place, room to
   spare, and in a long str that is not all ASCII the offsets of every 64th character, filled when
   first needed. Its text never changes while two places hold it. The empty str, those of one ASCII
-  character and a program's short literals are made once and lie outside the heap. The collector counts it
+  character and a program's literals are made once and lie outside the heap. The collector counts it
   all for pacing, and none of them needs a finalizer: only host classes may have one.
 - Finalizers (host classes only: their `gc_type`'s `finalize`). An object whose type has one
   is recorded when made; after a mark, at depth 0 and before the sweep, the unreached ones are
@@ -518,6 +518,10 @@ none, Snakehead 0.1's code; `alloc`, `all`: measured above):
   A function with such a try steps, for its callers too. What `Effects` says rests on what each built-in is registered
   with: `Builtin_facts.fact` has no default for what it allocates, nor has a standard module's `@cpp` that takes or gives more than
   numbers (`allocates=`), and an int it gives may be a big one unless `Effects.int_held_or_small` lists it.
+  The claim is tested: in the code `SNAKEHEAD_SHADOW_STACK=check` makes, each statement said to allocate nothing is put
+  between two readings of the count of allocations (`Shadow.quiet_checks`, `shadow::said_quiet`), and the stress mode
+  ends the program where it moved with no exception pending. It covers what the corpus runs: not a generator's body, nor what
+  a `return` gives or a loop's own condition evaluates.
 - **No reference only in a C++ expression across a safe point.** A function with safe points
   counts its depth, so every call of it may raise RecursionError: the lowering makes each such
   call its own statement, with its test after it, and binds what the expression evaluated
