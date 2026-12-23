@@ -76,9 +76,11 @@ def show(scene: Scene) -> None:
 
 def run_frames(frames: int) -> None:
     """The host's frame loop, for run.py: no part of the API."""
+    if _shown is None:
+        return
     for frame in range(frames):
-        for i, node in enumerate(_shown or []):
+        for i in range(len(_shown)):
             try:
-                node.update(1.0 / 64.0)
+                _shown[i].update(1.0 / 64.0)
             except Exception as e:
                 print("node", i, "in frame", frame, type(e).__name__)
