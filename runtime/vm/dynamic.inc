@@ -4328,13 +4328,17 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const std::
     }
     if (name == "union") {   // x where a union is expected: its text, and its members' types
         const snakehead::Any a = to_any(x[0]);
+        bool is_float = false;
         for (std::uint32_t i = 2; i < n; i++) {
             const auto* t = reinterpret_cast<const Descriptor*>(fields_of(x[i].p)[0].p);
             if (snakehead::dyn::instance_of(a, t))
                 return x[0];
-            if (t == &snakehead::float_type && (any_kind(x[0]) == A_INT || any_kind(x[0]) == A_BOOL))
-                return box_float(any_Int(x[0]).value());
+            is_float = is_float || t == &snakehead::float_type;
         }
+        // an int as a float only where no member is an int, which may come after float (float | int);
+        // a bool there is the TypeError, as on the C++ path
+        if (is_float && any_kind(x[0]) == A_INT)
+            return box_float(dyn_exec(DOp::Float, "", x, 1).f);
         const std::string expected(as_str(x[1]).view());
         snakehead::detail::raise_narrowed_type(snakehead::detail::NarrowForm::narrowed, nullptr, expected.c_str(), nullptr, 0,
                                                any_type_name(x[0]));
