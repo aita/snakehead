@@ -1562,6 +1562,17 @@ until the next collection (SPEC.md 8.1 item 2). The host boundary's message is o
   given back, the shift writes its cell, and `|` of an owned big int writes into it
   (`or_into`): 53 ms, the rest the collector's zeroing of each new cell. The decimal
   conversion past 4300 digits is CPython's limit.
+- **Scratch memory of products and divisions**: a product, a quotient and a remainder went
+  through `std::vector`s at every size, and `%` made a quotient object nobody read; past 64
+  digits a sum was computed in one and copied. Now under 64 digits a product and a division
+  compute on the stack, as sums did; past them a sum and a schoolbook product are written in
+  the result's cell; a division reads its operands where they are, answers `|a| < |b|` at once,
+  and makes only what is asked for. `x = (x * c + i) % m` at 90 bits, a million rounds: 504 ms
+  to 254 (CPython 3.14: 308); Fibonacci to 41,654 bits 60 to 51 (62); `6000!` 7.5 to 6.0 (9.4)
+  (release, clang 18, the least of seven runs). Not improved: a spigot of pi's digits, whose
+  numbers reach some kilobytes, 61 ms against CPython's 27: callgrind gives 31% of the
+  instructions of a longer run to `memset`, at that time the product's own zeroing (since taken
+  out) and the collector's of each new cell.
 - **Eager freeing** (section 7): measured on those programs and on one loop (peak memory and
   time, release profile); not with several heaps. Run on WebAssembly by the int programs above.
 - **The `range()` loop of section 8**: built as designed (`snakehead::RangeLoop`), its cost

@@ -128,7 +128,9 @@ struct DescFlags {
 // Every heap object derives from Object: the collector's header (its type: snakehead::gc::Object), in
 // namespace snakehead, so that a call in generated code finds the runtime's functions for a heap
 // class by argument-dependent lookup.
-struct Object : snakehead::gc::Object {};
+struct Object : snakehead::gc::Object {
+    using snakehead::gc::Object::Object;
+};
 
 // The tracer a trace function marks with, and the functions a descriptor names: a trace
 // function, which the collector calls, and a finalizer.
@@ -782,6 +784,14 @@ public:
         if (size_ + n > capacity_)
             grow(size_ + n);
         publish(first, last);
+        if constexpr (by_bytes && std::is_pointer_v<It>) {
+            if constexpr (std::is_same_v<std::remove_cv_t<std::remove_pointer_t<It>>, T>) {
+                move_items(data_ + at + n, data_ + at, size_ - at);
+                move_items(data_ + at, first, n);
+                size_ += n;
+                return;
+            }
+        }
         // from the top down: slots past the old end are made, the others assigned
         for (std::size_t k = size_ + n; k-- > at;) {
             const T& from = k >= at + n ? data_[k - n] : first[static_cast<std::ptrdiff_t>(k - at)];
@@ -795,8 +805,11 @@ public:
     T* erase(T* pos)
     {
         const auto at = static_cast<std::size_t>(pos - data_);
-        for (std::size_t k = at; k + 1 < size_; k++)
-            data_[k] = data_[k + 1];
+        if constexpr (by_bytes)
+            move_items(data_ + at, data_ + at + 1, size_ - at - 1);
+        else
+            for (std::size_t k = at; k + 1 < size_; k++)
+                data_[k] = data_[k + 1];
         --size_;
         return data_ + at;
     }
@@ -823,6 +836,13 @@ public:
         size_ = 0;
         reserve(static_cast<std::size_t>(std::distance(first, last)));
         publish(first, last);
+        if constexpr (by_bytes && std::is_pointer_v<It>) {
+            if constexpr (std::is_same_v<std::remove_cv_t<std::remove_pointer_t<It>>, T>) {
+                size_ = static_cast<std::size_t>(last - first);
+                move_items(data_, first, size_);
+                return;
+            }
+        }
         for (It x = first; x != last; ++x)
             ::new (static_cast<void*>(data_ + size_++)) T(*x);
     }
@@ -861,6 +881,15 @@ public:
     }
 
 private:
+    // Elements whose copy is a copy of their bytes (an int, a str, an object, a pair of them)
+    // are moved in one go. (A std::pair's assignment is its own, but its copy constructor is not.)
+    static constexpr bool by_bytes = std::is_trivially_copy_constructible_v<T>;
+    static void move_items(T* to, const T* from, std::size_t n)
+    {
+        if (n != 0)
+            std::memmove(static_cast<void*>(to), static_cast<const void*>(from), n * sizeof(T));
+    }
+
     // T7's store entry (stored()): when the holder is shared, the elements [first, last) about
     // to be stored, before they are; publish_block, a block about to be the holder's. Each
     // operation that brings elements in calls them; one that only moves them (erase, sort's
@@ -907,8 +936,11 @@ private:
         auto* block = static_cast<char*>(new_buffer(capacity * sizeof(T)));
         auto* data = reinterpret_cast<T*>(block + buffer_header);
         publish_block(reinterpret_cast<Object*>(block));  // (its elements are published already)
-        for (std::size_t k = 0; k < size_; k++)
-            ::new (static_cast<void*>(data + k)) T(data_[k]);
+        if constexpr (by_bytes)
+            move_items(data, data_, size_);
+        else
+            for (std::size_t k = 0; k < size_; k++)
+                ::new (static_cast<void*>(data + k)) T(data_[k]);
         buffer_ = reinterpret_cast<Object*>(block);
         data_ = data;
         capacity_ = capacity;

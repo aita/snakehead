@@ -81,6 +81,8 @@ note and the sections above disagree about what is built, the sections above are
 | A baseline JIT for the register VM (experiment) | [docs/design/jit.md](docs/design/jit.md) |
 | A moving mini collector: mostly-copying compaction (planned) | [docs/design/moving_gc.md](docs/design/moving_gc.md) |
 | MIR ahead of the plan: a report (experiment) | [docs/design/backend-experiment.md](docs/design/backend-experiment.md) |
+| The extent of mini-C++: program and system profiles (the runtime's core in it: decided; the rest proposed) | [docs/design/mini-cpp.md](docs/design/mini-cpp.md) |
+| Loading libraries while a program runs: C libraries, bytecode modules, development DLLs (proposed) | [docs/design/loading.md](docs/design/loading.md) |
 
 ## Titles inside a section
 

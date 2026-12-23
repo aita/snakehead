@@ -37,23 +37,23 @@ l 378 382
 384 27 return t
 f 346 385 23 total
 388 29 def names(self) -> str:
-393 30 out = ""
-398 31 for k in super().keys():
-404 32 out += k
-406 33 return out
-f 389 407 29 names
-410 35 def halves(self) -> list[float]:
-415 36 return [v for v in super().values()]
-l 428 436
-l 437 441
-f 411 444 35 halves
-447 39 def main() -> None:
-452 40 b = B()
-459 41 tens = [x for x in b.items()]
-l 468 480
-l 481 485
-490 42 print(b.total(), tens, b.names(), b.halves())
-508 43 d = {"x": 1}
-511 44 for k, v in d.items():
-518 45 print(k, v)
-f 448 521 39 main
+394 30 out = ""
+400 31 for k in super().keys():
+408 32 out += k
+412 33 return out
+f 389 413 29 names
+416 35 def halves(self) -> list[float]:
+421 36 return [v for v in super().values()]
+l 434 442
+l 443 447
+f 417 450 35 halves
+453 39 def main() -> None:
+458 40 b = B()
+465 41 tens = [x for x in b.items()]
+l 474 486
+l 487 491
+496 42 print(b.total(), tens, b.names(), b.halves())
+514 43 d = {"x": 1}
+517 44 for k, v in d.items():
+524 45 print(k, v)
+f 454 527 39 main
