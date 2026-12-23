@@ -1996,15 +1996,36 @@ std::int64_t length(const Any& a)
     type_error(std::string("object of type '") + type_name(a) + "' has no len()");
 }
 
-// a, b = v: v's values, as many as the targets (CPython's ValueErrors)
-Any unpack(const Any& v, std::int64_t n)
+// a, b = v: v's values, as many as the targets (CPython's ValueErrors). after >= 0 is
+// a, *b, c, d = v (n = 1, after = 2): the starred target's values are a list between the others.
+Any unpack(const Any& v, std::int64_t n, std::int64_t after = -1)
 {
-    if (is_tuple(v) && list_of(v).size() == n)
+    if (after < 0 && is_tuple(v) && list_of(v).size() == n)
         return v;
     if (!known(v) && !is_seq(v) && !is_dict(v) && !is_set(v) && view_kind(v) < 0 && !is_range(v) && !is_iter(v))
         not_yet(std::string("unpacking a '") + type_name(v) + "'");
     if (v.kind() != Kind::Str && known(v))
         type_error(std::string("cannot unpack non-iterable ") + type_name(v) + " object");
+    if (after >= 0) {   // every value is taken
+        const list<Any> items = values_of(v);
+        if (raised())
+            return Any();
+        const std::int64_t m = items.size().value();
+        if (m < n + after)
+            fault_built(FaultKind::ValueError, [&] {
+                return "not enough values to unpack (expected at least " + std::to_string(n + after) + ", got " + std::to_string(m) + ")";
+            });
+        list<Any> out;
+        list<Any> rest;
+        for (std::int64_t i = 0; i < n; i++)
+            out.append(items[Int(i)]);
+        for (std::int64_t i = n; i < m - after; i++)
+            rest.append(items[Int(i)]);
+        out.append(list_any(rest));
+        for (std::int64_t i = m - after; i < m; i++)
+            out.append(items[Int(i)]);
+        return tuple_any(out);
+    }
     if (is_iter(v)) {   // n values, and one more is too many (not drained)
         list<Any> got;
         Any x;
@@ -3062,7 +3083,11 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
         raise_text<StopIteration>("", 0);
         return Any();
     }
-    case Op::Unpack: return unpack(x[0], static_cast<std::int64_t>(std::stoll(std::string(name))));
+    case Op::Unpack: {
+        const std::size_t star = name.find('*');
+        return unpack(x[0], static_cast<std::int64_t>(std::stoll(std::string(name.substr(0, star)))),
+                      star == std::string_view::npos ? -1 : static_cast<std::int64_t>(std::stoll(std::string(name.substr(star + 1)))));
+    }
     case Op::CallMethod: return call_method(x[0], name, x + 1, n - 1);
     case Op::Builtin: return builtin(name, x, n);
     case Op::GetAttr:

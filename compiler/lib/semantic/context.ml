@@ -56,6 +56,14 @@ let func_cname (f : func) = match f.fcname with Some n -> n | None -> Names.cpp 
 module Hidden = struct
   let h = Names.hidden
 
+  (* a built-in function or exception as the checker's own code names it: the program's names
+     cannot hide it (Check.check_call) *)
+  let builtin n = h ("builtin_" ^ n)
+
+  let builtin_named name =
+    let p = h "builtin_" in
+    if String.starts_with ~prefix:p name then Some (String.sub name (String.length p) (String.length name - String.length p)) else None
+
   (* the list (set, dict, answer) a comprehension builds *)
   let comp (loc : A.loc) = h (Printf.sprintf "comp_%d_%d" loc.line loc.col)
 
@@ -163,6 +171,11 @@ module Hidden = struct
      tuple): v is unpacked into these first, then each is assigned to its target; named from
      the target's place *)
   let unpacked (loc : A.loc) k = h (Printf.sprintf "unpacked%d_%d_%d" loc.line loc.col k)
+
+  (* the value of `a, *rest = v`, and the list of its items where v is another iterable *)
+  let unpacked_whole (loc : A.loc) = h (Printf.sprintf "unpacked%d_%d" loc.line loc.col)
+
+  let unpacked_parts (loc : A.loc) = h (Printf.sprintf "items%d_%d" loc.line loc.col)
 
   (* the value of `a = b = v`, evaluated once and assigned to each target *)
   let chained (loc : A.loc) = h (Printf.sprintf "chained%d_%d" loc.line loc.col)

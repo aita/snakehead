@@ -2074,6 +2074,12 @@ and simple_args fs loc name (args : A.expr list) (kws : A.keyword list) k =
 
 and check_call fs ?expected loc (f : A.expr) args kws : expr =
   match f.desc with
+  (* a built-in the checker calls itself, whatever the program's names are *)
+  | A.Name n when Hidden.builtin_named n <> None ->
+    let n = Option.get (Hidden.builtin_named n) in
+    (match List.assoc_opt n Exceptions.classes with
+     | Some c -> builtin_exception fs loc c args kws
+     | None -> call_builtin_fn fs loc n args kws)
   | A.Name n when (match lookup_local fs n with Some v -> local_func fs v <> None | None -> false) ->
     call_local_func fs loc f (Option.get (lookup_local fs n)) args kws
   | A.Subscript ({ desc = A.Name n; _ }, _)
@@ -8348,7 +8354,7 @@ and assign_item fs loc (target : A.expr) (value : A.expr) =
 and assign_unpack fs loc (names : A.expr list) (value : A.expr) =
   let is_name (n : A.expr) = match n.desc with A.Name _ -> true | _ -> false in
   match List.find_opt (fun (n : A.expr) -> match n.desc with A.Starred _ -> true | _ -> false) names with
-  | Some s -> error s.loc "starred unpacking (first, *rest = xs) is not supported yet: index or slice the value"
+  | Some _ -> assign_starred fs loc names value
   | None when List.for_all is_name names -> assign_unpack_names fs loc names value
   | None ->
     (* self.x, self.y = v; xs[i], xs[j] = xs[j], xs[i]; a, (b, c) = v: as CPython does it, v
@@ -8371,6 +8377,84 @@ and assign_part fs loc (n : A.expr) (x : A.expr) =
     let v = declare_var fs n.loc nm x.ty in
     [ mk_stmt (Assign (v, x)) loc ]
   | _ -> check_stmt fs { A.s = A.Assign ([ n ], x); sloc = loc }
+
+(* a, *rest, z = v: v in a hidden name (a list as it is, another iterable as the list of its
+   items, as CPython takes them all), its length tested, then each target's part of it: an item,
+   and for the starred one the list of the items left. A tuple's items are known when compiling.
+   The parts go straight to targets that are all names; else into hidden names first, since a
+   store to a field or an item may change the list. *)
+and assign_starred fs loc (names : A.expr list) (value : A.expr) =
+  let star (n : A.expr) = match n.desc with A.Starred _ -> true | _ -> false in
+  let targets = List.map (fun (n : A.expr) -> match n.desc with A.Starred x -> x | _ -> n) names in
+  let count = List.length names - 1 in   (* the values the other targets need *)
+  let before = Option.get (List.find_index star names) in
+  (match List.filter star names with _ :: s :: _ -> error s.loc "multiple starred expressions in assignment" | _ -> ());
+  let whole = Hidden.unpacked_whole (List.hd names).loc in
+  Hashtbl.replace fs.local_names whole ();
+  let v = a_name whole value.loc in
+  let set x = check_stmt fs { A.s = A.Assign ([ v ], x); sloc = loc } in
+  let as_list (x : A.expr) = a_call (Hidden.builtin "list") [ x ] x.loc in
+  let ty () = (Option.get (lookup_local fs whole)).vty in
+  let first = match value.desc with
+    | A.Call ({ desc = A.Name "range"; _ }, _, _) when builtin_name fs "range" -> set (as_list value)
+    | _ -> set value in
+  let int_at k (l : A.loc) = if k >= 0 then a_int k l else A.mk (A.UnaryOp (A.USub, a_int (-k) l)) l in
+  let item v k (l : A.loc) = A.mk (A.Subscript (v, int_at k l)) l in
+  let of_list v =
+    let l = value.loc in
+    let len = a_call (Hidden.builtin "len") [ v ] l in
+    let short =
+      if count = 0 then []
+      else
+        let text = [ A.mk (A.Constant (A.Str (Printf.sprintf "not enough values to unpack (expected at least %d, got " count))) l;
+                     A.mk (A.FormattedValue (len, -1, None)) l; A.mk (A.Constant (A.Str ")")) l ] in
+        let raise_ = { A.s = A.Raise (Some (a_call (Hidden.builtin "ValueError") [ A.mk (A.JoinedStr text) l ] l), None); sloc = loc } in
+        check_stmt fs (a_if (a_cmp len A.Lt (a_int count l) l) [ raise_ ] [] loc) in
+    let after k = k - (count + 1) in   (* a target after the star: its item from the end *)
+    let part k (n : A.expr) =
+      if k < before then item v k n.loc
+      else if k > before then item v (after k) n.loc
+      else
+        let stop = if before = count then None else Some (int_at (after before + 1) n.loc) in
+        let start = if before = 0 then None else Some (a_int before n.loc) in
+        A.mk (A.Subscript (v, A.mk (A.Slice (start, stop, None)) n.loc)) n.loc in
+    (short, part) in
+  let checks, part = match ty () with
+    | TClass c when is_namedtuple c || is_frame_summary c ->
+      error value.loc "starred unpacking of a %s is not supported yet: name its fields" c.cname
+    | TTuple ts ->
+      let n = List.length ts in
+      if n < count then error loc "not enough values to unpack (expected at least %d, got %d)" count n;
+      ([], fun k (t : A.expr) ->
+          if k < before then item v k t.loc
+          else if k > before then item v (n - (count + 1) + k) t.loc
+          else A.mk (A.List (List.init (n - count) (fun j -> item v (before + j) t.loc))) t.loc)
+    | TList _ -> of_list v
+    | TStr -> error value.loc "unpacking a str is rejected by mypy --strict (str-unpack): unpack list(s)"
+    | TAny when dynamic_now () ->
+      (* CPython's errors at run time; a tuple of the items, the starred one's a list *)
+      let x = dyn (Printf.sprintf "unpack:%d*%d" before (count - before)) (TTuple (List.map (fun _ -> TAny) names)) loc
+          [ check_expr fs v ] in
+      let parts = Hidden.unpacked_parts (List.hd names).loc in
+      Hashtbl.replace fs.local_names parts ();
+      let var, x = assign_var fs loc parts x in
+      ([ mk_stmt (Assign (var, x)) loc ], fun k (t : A.expr) -> A.mk (A.Subscript (a_name parts value.loc, a_int k t.loc)) t.loc)
+    | _ ->
+      let items = Hidden.unpacked_parts (List.hd names).loc in
+      Hashtbl.replace fs.local_names items ();
+      let made = check_stmt fs { A.s = A.Assign ([ a_name items value.loc ], as_list v); sloc = loc } in
+      let checks, part = of_list (a_name items value.loc) in
+      (made @ checks, part) in
+  let parts = List.mapi (fun k t -> (t, part k t)) targets in
+  let all_names = List.for_all (fun (t : A.expr) -> match t.desc with A.Name _ -> true | _ -> false) targets in
+  first @ checks
+  @ if all_names then List.concat_map (fun (t, x) -> assign_part fs loc t x) parts
+  else begin
+    let held = List.mapi (fun k ((t : A.expr), x) -> (Hidden.unpacked t.loc k, t, x)) parts in
+    List.iter (fun (h, _, _) -> Hashtbl.replace fs.local_names h ()) held;
+    let holds = List.concat_map (fun (h, (t : A.expr), x) -> check_stmt fs { A.s = A.Assign ([ a_name h t.loc ], x); sloc = loc }) held in
+    holds @ List.concat_map (fun (h, (t : A.expr), _) -> assign_part fs loc t (a_name h t.loc)) held
+  end
 
 (* `a = b = v`: v evaluated once, then assigned to each target from left to right (a constant
    is assigned as itself) *)

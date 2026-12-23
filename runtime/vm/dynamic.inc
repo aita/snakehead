@@ -2637,17 +2637,35 @@ Word dyn_aslist(Word v)
     snakehead::dyn::not_iterable(to_any(v));
 }
 
-// a, b = v: v's values as a tuple of Anys, as many as the targets (CPython's ValueErrors)
+// a, b = v: v's values as a tuple of Anys, as many as the targets (CPython's ValueErrors).
+// "1*2" is a, *b, c, d = v: the values before and after the starred target, whose values are a
+// list between them.
 Word dyn_unpack(Word v, std::string_view count)
 {
-    const std::int64_t n = std::stoll(std::string(count));
-    if (is_tuple_w(v) && tuple_size(v.p) == n)
+    const std::size_t star = count.find('*');
+    const bool starred = star != std::string_view::npos;
+    const std::int64_t before = starred ? std::stoll(std::string(count.substr(0, star))) : 0;
+    const std::int64_t n = starred ? before + std::stoll(std::string(count.substr(star + 1))) : std::stoll(std::string(count));
+    if (!starred && is_tuple_w(v) && tuple_size(v.p) == n)
         return v;
     const AnyKind k = any_kind(v);
     const bool iterable = k == A_OBJ && (is_list_object(v.p) || is_tuple_object(v.p) || is_gen(v) || is_dyniter(v) || is_range(v)
                                          || v.p->type == &StrObject::gc_type || is_dict_s(v.p) || is_dict_a(v) || is_set(v) || is_dview(v));
     if (!iterable)
         throw_text<TypeError>(std::string("cannot unpack non-iterable ") + any_type_name(v) + " object");
+    if (starred) {   // every value is taken
+        Object* l = dyn_aslist(v).p;
+        const std::int64_t m = list_size(l);
+        if (m < n)
+            throw_text<ValueError>("not enough values to unpack (expected at least " + std::to_string(n) + ", got " + std::to_string(m) + ")");
+        list<Word> rest;
+        for (std::int64_t i = before; i < m - (n - before); i++)
+            rest.append(any_of_element(l, i));
+        Object* o = new_tuple(static_cast<std::uint32_t>(n + 1), TREF_ANY);
+        for (std::int64_t i = 0; i <= n; i++)
+            fields_of(o)[i] = i < before ? any_of_element(l, i) : i == before ? wp(rest.object()) : any_of_element(l, m - n - 1 + i);
+        return wp(o);
+    }
     Object* o = new_tuple(static_cast<std::uint32_t>(n), TREF_ANY);
     if (is_gen(v) || is_dyniter(v) || is_range(v)) {   // n values, and one more is too many (not drained)
         auto* g = static_cast<DynIter*>(dyn_iter(v).p);

@@ -420,7 +420,21 @@ assigned, which is CPython's order. In `__init__` a field assigned so is declare
 `self.x = v`. **Chained assignment** (`a = b = v`) evaluates `v` once into a hidden local
 (`Hidden.chained`; a constant is assigned as itself) and assigns the targets from left to
 right; an empty container there (`a = b = []`) is rejected, since its type would come from
-neither target. Starred targets (`first, *rest = xs`) are not supported yet.
+neither target.
+
+**Starred targets** (`first, *rest = xs`, `*init, last = xs`, `a, *mid, z = t`; in a `for`, a
+comprehension and a nested tuple too): the starred name takes the list of the items the other
+targets leave (`Check.assign_starred`). The value is held in a hidden local
+(`Hidden.unpacked_whole`): a list as it is, a `tuple[T, ...]`, an iterator, a dict (its keys), a
+`range()` as the list of all its items, which CPython takes too. Fewer items than the other
+targets need are CPython's `ValueError` (`not enough values to unpack (expected at least 2, got
+1)`), before anything is assigned. Of a fixed tuple the items are known when compiling: too few
+are a compile-time error, and the starred name's list is a list display of its items, so they
+need one type, as a display's do (mypy joins others to `object`), and none at all needs the
+name's type declared. A str is rejected, as mypy does (`str-unpack`), and a NamedTuple is not
+supported yet. Dynamic code unpacks at run time (`unpack:1*2`: one target before the star, two
+after). `tests/cases/star_targets.py`, `tests/cases/star_targets_module.py`,
+`tests/vm/cases/dynamic_star_targets.py`, `tests/rejects/unpack_starred_*.py`.
 
 `tuple(x)` makes a tuple of a list's items as they are then (`snakehead::to_tuple`, which
 copies them: a later change to the list does not reach it), of another iterable's (below), and of
