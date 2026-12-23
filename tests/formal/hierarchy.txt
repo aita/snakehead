@@ -8,7 +8,7 @@ Shape.__init__: accepted, raise set verified, pure verified
 Shape.area: accepted, raise set verified, pure verified, allocating nothing verified
 Rect.__init__: accepted, raise set verified, pure verified
 Rect.area: accepted, raise set verified, pure verified
-Square.__init__: accepted, raise set verified
+Square.__init__: accepted, raise set verified, pure verified
 class Shape: every field set before it is read, verified
 class Rect: every field set before it is read, verified
 class Square: every field set before it is read, verified

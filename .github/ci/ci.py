@@ -61,6 +61,7 @@ FFI = Tools(LINUX, ("llvm", "pip"))
 GCC = Tools(LINUX, ("llvm",))                       # the image's g++, with lld and llvm-symbolizer
 WASM = Tools(LINUX, ("emsdk", "pip"))
 MSVC = Tools(WINDOWS, ("pip",))
+ROCQ = Tools(LINUX, ("rocq",))                      # Rocq 9 and its dune, in an opam switch
 
 
 @dataclass(frozen=True)
@@ -103,7 +104,7 @@ JOBS = [
     Job("front-end", FAST, FRONT, [
         *FRONT_END,
         *(py(f"tests/{t}.py") for t in (
-            "spdx_test", "fmt_test", "infer_test", "annotate_test", "reuse_test", "cli_test", "mypy_test", "header_depth_test")),
+            "spdx_test", "formal_test", "fmt_test", "infer_test", "annotate_test", "reuse_test", "cli_test", "mypy_test", "header_depth_test")),
         py("-m", "unittest", "discover", "-s", "tests/cpython-compat"),
         py("tools/unicode_tables.py", "--check"),
     ]),
@@ -112,6 +113,10 @@ JOBS = [
         py("tests/hir_json_test.py"),
         py("tests/infer_roundtrip_test.py", "-j", "1", sharded=True),
     ]),
+    # the checks extracted from the proofs (formal/), on every test program; then the proofs
+    # themselves, and that the extraction the compiler is built with is theirs
+    Job("formal", FULL, FRONT, [py("tests/formal_test.py", "--corpus", "--hint-free")]),
+    Job("proofs", FULL, ROCQ, [py("tests/formal_proofs_test.py")]),
     # Linux, clang 18
     Job("runtime-clang", FAST, LLVM, [py("tests/runtime_test.py")]),
     Job("runtime-clang-variants", FULL, FFI, [

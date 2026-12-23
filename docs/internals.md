@@ -204,6 +204,9 @@ python .github/ci/ci.py run runtime-clang --repeat 20
   summary says how many did.
 - **Parts.** A slow test takes `--shard K/N` (`tests/shard.py`): a job divides it among several
   machines, and each machine among its processors.
+- **The proofs** (`formal/README.md`): the full set runs the checks extracted from them on every test
+  program (`formal`, which needs no Rocq), and builds the proofs with Rocq (`proofs`:
+  `tests/formal_proofs_test.py`).
 - **What is cached**: the opam switch and Emscripten's SDK, each keyed on its version. Snakehead's
   own build cache is not kept from one job to another: a stale entry would hide a fault.
 - **The oracle** on Linux is a pinned CPython 3.14 with `math` built in (`CPYTHON_VERSION`):

@@ -276,7 +276,9 @@ its word that a function allocates nothing, which `@noalloc` reads, are checked 
 What an opaque part does is the compiler's word (`verified given the compiler's`). A function
 whose own statements break the claim is reported (`beyond the compiler's word`). This found a bug
 of the compiler: `@noalloc` accepted `a + b` on values of `T: (int, str)`, which makes a str or an
-int of no known range (`tests/rejects/noalloc_constrained.py`).
+int of no known range (`tests/rejects/noalloc_constrained.py`). Another: `a == b`, `d[k]` and `k in xs`
+of objects run their `__eq__` and `__hash__`, which `@noalloc` did not look at
+(`tests/rejects/noalloc_eq.py`).
 
 An object may be seen before its `__init__` has set all its fields: by an override that the base's
 `__init__` calls, or after a `return`. The compiler names the fields that this can happen to and
@@ -475,6 +477,30 @@ for e in ml mli; do
 done
 ```
 
+## What is proved, and what is trusted
+
+Proved in Rocq, for any program of the core HIR: the theorems named above, each about a check that
+is extracted to OCaml and run on the compiler's own HIR. So a verdict of `--formal` rests on:
+
+- **Rocq and its extraction**, and Rocq's primitive floats and integers.
+- **The semantics** (`Semantics.v`): that it is Python's. The gate compares it with CPython on every
+  test program the interpreter runs.
+- **The bridge** (`bridge.ml`): that the core HIR says what the compiler's HIR says. For the checks
+  on a simpler model the same holds of the command it makes: of an `__init__` (`Unset.v`), and of
+  what a function does with its integers and strs (`Owner.v`).
+- **The compiler's word on opaque parts**, where a verdict says `given the compiler's`: their
+  types, what they raise, what they keep, whether they change an object or allocate. A verdict
+  without those words takes the worst case of them.
+- **What the runtime does**: that a comparison or a built-in of plain values keeps none of its
+  arguments, and that an int operation's result is a new object.
+
+Not modelled: the range analysis (that an int fits a machine word, so that it allocates nothing);
+that a str is an allocation (the check refuses what makes one, no theorem says so); and all that
+comes after the HIR, the C++ and the collector.
+
+What the gate counts as not verified is no refusal: the function calls one that is outside the
+slice, or keeps a claim in a way the check does not follow.
+
 ## Plan
 
 1. HIR semantics and type soundness, grown from this core: classes and fields, `T | None`
@@ -502,10 +528,11 @@ Needs Rocq 9 (`opam install rocq-prover`) and dune 3.21 or later:
 dune build --root formal
 ```
 
-There is no `Admitted` and no axiom but Rocq's primitive floats and integers (`Print
-Assumptions` on the theorems of `Soundness.v`, `Checker.v`, `Raises.v`, `Escape.v`, `Reuse.v`,
-`Effects.v`, `Unset.v`, `Owner.v` and `Inference.v`). Another Rocq 9 release may wrap the extracted OCaml's lines elsewhere; the code
-is the same but for white space.
+There is no `Admitted` and no axiom but Rocq's primitive floats and integers:
+`tests/formal_proofs_test.py` builds the proofs, asks Rocq for the main theorems' assumptions, and
+compares the extraction with the code the compiler is built with (but for white space: another
+Rocq 9 release may wrap its lines elsewhere). The CI's full set runs it, and the gate below
+(`proofs` and `formal` in `.github/ci/ci.py`).
 
 `tests/formal_test.py --corpus --reasons` runs the gate on every test program, as many at a time
 as the machine has cores, and lists why functions are outside the slice.

@@ -2262,7 +2262,14 @@ let unit_level u =
   let of_key k = Option.value (Hashtbl.find_opt Semantic.Levels.func_levels k) ~default:Heap in
   match u with
   | UFunc f -> of_key (Semantic.Levels.key_func f)
-  | UMeth m | UInit (m, _) -> of_key (Semantic.Levels.key_meth m)
+  | UMeth m | UInit (m, _) ->
+    (* a class's own, or (an inherited __init__) that of the nearest class above that has it *)
+    let rec find (k : cls) =
+      match Hashtbl.find_opt Semantic.Levels.func_levels (Semantic.Levels.key_meth { m with mcls = k }), k.base with
+      | Some l, _ -> l
+      | None, Some b -> find (generic_of b)
+      | None, None -> Heap in
+    find m.mcls
   | UVal _ -> Heap
 
 (* Whether the compiler says a unit allocates nothing (an __init__: the one that makes its
