@@ -74,7 +74,8 @@ class Generator:
         return [self.by_name[n].namespace for n in members]
 
     def print_interface(self, unit: str, f: File) -> Printed:
-        """An interface unit, importing of the program's modules only those its text names."""
+        """An interface unit, importing of the program's modules only those its text names, and
+        including <cstdint> only where it names a type of it (Build.without_body_cstdint)."""
         printed = print_file(f)
         needed: list[str] = []
         for i in f.imports:
@@ -84,7 +85,12 @@ class Generator:
                 or any("::" + ns + "::" in printed.text for ns in self.namespaces(i))
             ):
                 needed.append(i)
-        return printed if needed == f.imports else print_file(replace(f, imports=needed))
+        includes = f.includes
+        if not any("int" + w + "_t" in printed.text for w in ["8", "16", "32", "64", "ptr", "max"]):
+            includes = [h for h in includes if h != "cstdint"]
+        if needed == f.imports and includes == f.includes:
+            return printed
+        return print_file(replace(f, imports=needed, includes=includes))
 
     def unit(self, m: Module) -> Unit:
         u = self.owner.get(m.name)

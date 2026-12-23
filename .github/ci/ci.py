@@ -109,11 +109,12 @@ JOBS = [
     ]),
     Job("front-end-slow", FULL, FRONT, [
         py("tests/parser/diff_test.py", "--stdlib"),
+        py("tests/hir_json_test.py"),
         py("tests/infer_roundtrip_test.py", "-j", "1", sharded=True),
     ]),
     # Linux, clang 18
     Job("runtime-clang", FAST, LLVM, [py("tests/runtime_test.py")]),
-    Job("runtime-clang-variants", FULL, LLVM, [
+    Job("runtime-clang-variants", FULL, FFI, [
         py("tests/runtime_test.py", "--sanitize"),
         py("tests/runtime_test.py", "--store-entry"),
         py("tests/runtime_test.py", "--gc-mini"),
