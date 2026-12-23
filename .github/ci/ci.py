@@ -113,7 +113,7 @@ JOBS = [
         py("tests/infer_roundtrip_test.py", "-j", "1", sharded=True),
     ]),
     # Linux, clang 18
-    Job("runtime-clang", FAST, LLVM, [py("tests/runtime_test.py")]),
+    Job("runtime-clang", FAST, LLVM, [py("tests/runtime_test.py"), py("tests/memory_test.py")]),
     Job("runtime-clang-variants", FULL, FFI, [
         py("tests/runtime_test.py", "--sanitize"),
         py("tests/runtime_test.py", "--store-entry"),

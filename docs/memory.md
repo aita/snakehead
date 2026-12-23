@@ -415,7 +415,7 @@ none, Snakehead 0.1's code; `alloc`, `all`: measured above):
   `Big` is small, and eager freeing has its own rule), an object's storage, a value the pass bound, a
   local that another is a reference to, nor in a generator's machine, whose labels enter its
   blocks anywhere.
-- **A step of a stand-alone program is a time, not an amount** (`gc::collect_within`): 0.1 ms
+- **A step of a stand-alone program is a time, not an amount** (`gc::collect_paced`): 0.1 ms
   (`step_ns`, `core.cpp`), however much is live. "How long a step is", below, has the figures and
   what is not cut. The next two points are of `collect_step()`, which a host may still call and
   whose budget is an amount.
@@ -562,7 +562,7 @@ bench/bintrees_gc already paid that under 0.1. (That table is step 4's; what cam
 
 A step of the program's safe points was an amount of work, paced by what was allocated and doubled
 every 16 steps of one mark, so its longest grew with the heap: 143 ms with a million objects
-live. It is now a time box of 0.1 ms, `gc::collect_within(step_ns)`, in finer slices than
+live. It is now a time box of 0.1 ms in finer slices than
 `collect_until()`'s (64 objects, 256 references, one page, eight large objects between two reads
 of the clock). A mark that falls behind the program is stepped more often, not for longer:
 every 16 KiB allocated, and every 8, 4 and 2 KiB as what was allocated since it was due reaches an
@@ -582,40 +582,63 @@ traced yet to the part that is would be freed while the container holds it. One 
 an element stores it through the barrier and needs nothing else, wherever the element goes; nor does
 one that marks an entry dead or drops the last ones. `trace_from`'s position counts places of the array,
 not live entries, and may be past the end of an array that became shorter.
+Taking another's storage needs more than finishing the receiver's trace: the receiver may have been
+traced already, so the block taken and every reference in it are shaded as they come in, unless
+all of it was built under the barrier in the same operation, with no step between. A new block
+put in after the first piece was traced is no different.
 `tests/runtime/steps_in_pieces.cpp` changes each container during its trace; a new table, or a new
 operation that moves entries, is added there. A container may also leave `trace_from` out: then it is
 traced whole, 10 to 20 ns an element, which with a few thousand elements is well within a step.
 
-Measured on a virtual machine of 4 cores, clang 18, `--release --no-debug`, one run each; a list of
-N nodes of which one after another is replaced, then other programs. Longest step in ms of CPU
-time, before and after:
+**The bound on the heap** (`gc::collect_paced`, which the safe points call). Steps of a fixed time
+alone would let a program outrun its collector: `ys = xs[:]` in a loop allocates 800 KB a step, whose
+trace takes as long as the step, and the first mark never ended (3 GB with 5 MB live). So a
+mark, and then its sweep, each have a room: half of what was live (at least 512 KiB; what the last
+cycle let through does not count as live here; after an allocation much larger than what is live,
+half of that). A step after a large allocation is longer than 0.1 ms, by the part of the room it used:
+that part of half a nanosecond for each byte in use. When the room is used up the step
+ends the mark or the sweep, however long that is. So the program allocates at most about four times
+what is live from one collection's end to the next, whatever the clock says
+(`tests/runtime/steps_in_pieces.cpp`); in practice the peak is two to two and a half times what is live
+(`tests/memory_test.py`).
+
+Measured on a virtual machine of 4 cores, clang 18, `--release --no-debug`: a list of N nodes of which one
+after another is replaced (three runs or more), then other programs (one run). Longest step in ms
+of CPU time, before and after:
 
 | program | longest step | 99.9% of steps, after | time | peak memory |
 |---|---|---|---|---|
-| 100,000 nodes | 11.0, 0.16 | 0.14 | 0.50 s, 0.48 s | 24 MB, 28 MB |
-| 1,000,000 nodes | 143, 0.26 | 0.14 | 1.95 s, 1.91 s | 192 MB, 241 MB |
-| 10,000,000 nodes | 1060, 0.36 | 0.15 | 4.79 s, 5.24 s | 1108 MB, 1100 MB |
-| bintrees, depth 17 | 4.1, 0.25 | 0.13 | 0.83 s, 0.81 s | 52 MB, 36 MB |
-| bintrees, depth 20 | 39, 0.34 | 0.14 | 8.8 s, 8.9 s | 300 MB, 331 MB |
-| a dict of 1,000,000 strings to nodes | 22.9, 0.14 | 0.14 | 0.49 s, 0.47 s | 185 MB, 185 MB |
-| a set of 1,000,000 strings | 13.2, 0.13 | 0.13 | 0.35 s, 0.35 s | 197 MB, 225 MB |
-| 300,000 small dicts | 11.5, 0.21 | 0.21 | 0.15 s, 0.16 s | 151 MB, 160 MB |
+| 100,000 nodes | 11, 0.2-0.6 | 0.17 | 0.46 s, 0.51 s | 24 MB, 29 MB |
+| 1,000,000 nodes | 140, 0.2-0.5 | 0.17 | 1.90 s, 1.95 s | 192 MB, 241-248 MB |
+| 10,000,000 nodes | 1125, 0.3-1.3 | 0.16 | 4.90 s, 5.38 s | 1108 MB, 1100 MB |
+| bintrees, depth 17 | 4.0, 0.1-0.4 | 0.16 | 0.77 s, 0.79 s | 52 MB, 34 MB |
+| bintrees, depth 20 | 37, 0.33 | 0.13 | 8.8 s, 9.1 s | 300 MB, 315 MB |
+| a dict of 1,000,000 strings to nodes | 23, 0.20 | 0.20 | 0.49 s, 0.48 s | 185 MB, 186 MB |
+| `ys = xs[:]`, 100,000 objects, 4000 times | 0.9, 1.5 | 1.5 | 0.88 s, 1.04 s | 13 MB, 14 MB |
+| `ys = xs[:]`, 2,000,000 objects, 400 times | 21, 31 | 31 | 3.1 s, 3.4 s | 158 MB, 189 MB |
+| `d.copy()`, 500,000 entries, 60 times | 7.9, 16 | 16 | 2.9 s, 3.1 s | 270 MB, 228 MB |
 
-More may be live at the peak: what dies while a mark or a sweep is under way waits for the next
-one, and both now take longer.
+The peak of a program that replaces small objects is up to 30% above what it was: what dies while a
+mark or a sweep is under way waits for the next one, and both now take longer. A variant of the
+node list measured elsewhere gave 38%, with 10% more time.
+
+A host that has a part of a frame to give calls `snakehead::collect_within(ns)` between frames: the same
+slices, and never longer than its time but by a slice, whatever was allocated. So it has no bound on
+the heap: a host that gives less than its scripts need sees the heap grow, and calls
+`collect_step()` or `collect()` at a moment that suits it (`gc::over_heap_limit()` tells). Of a million nodes,
+200 replaced a frame: at most 0.53 ms with 500 us to give, 0.24 ms with 200. `collect_step()` is as it was.
 
 What is not cut, and how long it is:
 
-- the scan of the roots: the frames of a recursion 900 deep took less than 0.07 ms with the step;
-- the generators that are suspended, which are traced again at a mark's end: about 1 ms for
+- the scan of the roots: the frames of a recursion 900 deep took less than 0.07 ms with the step. What
+  the scan at a mark's end reaches is traced in slices and the roots are scanned again, up to
+  eight times; the ninth traces it whole (a program that keeps moving a structure between the heap
+  and its locals);
+- the generators that are suspended, which are traced again at a mark's end: 1 to 1.5 ms for
   100,000 of them, 0.2 ms for 10,000;
-- a large allocation made at once is given its time in the next step, a nanosecond for each four
-  bytes, or a program that makes nothing else would outrun its collector: after a list of ten
-  million ints (80 MB) one step took 12 ms, and making the list about 100;
+- the step after a large allocation (above): a few milliseconds for a list of ten million ints
+  (80 MB), beside about 100 for making it;
 - the operating system: these are CPU times, and a step may be interrupted as any code.
-
-A host that has a part of a frame to give calls `snakehead::collect_within(ns)` between frames, with
-the same bounds; `collect_step()` is as it was.
 
 #### The cost of 0.2's collection
 

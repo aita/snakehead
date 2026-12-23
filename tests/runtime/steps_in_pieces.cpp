@@ -1,10 +1,13 @@
 // The collector's steps of a given time (snakehead::collect_within): a large dict, set and list traced
 // over many steps while they change (entries moved down as a table is made anew, a list cut short), nothing
-// reached is freed; and a large list of ints takes more than one step.
+// reached is freed; and a large list of ints takes more than one step. The bound on what a
+// program allocates before a collection ends (collect_paced).
 // (runtime_test: not gc-mini: its collections are whole.)
 #include <cstdio>
 #include <cstdlib>
+#include <algorithm>
 #include <map>
+#include <string>
 #include <vector>
 
 #include "snakehead/snakehead.hpp"
@@ -51,7 +54,9 @@ std::int64_t random_below(std::int64_t n)
     return static_cast<std::int64_t>((seed >> 8) % static_cast<std::uint32_t>(n));
 }
 
-// A slice or a few (a nanosecond would be over before the first).
+// Two slices, whatever the machine's clock: this one moves on by a microsecond each time it is read.
+std::int64_t ticks = 0, tick = 1000;
+std::int64_t read_ticks(void* at) noexcept { return *static_cast<std::int64_t*>(at) += tick; }
 void step() { CHECK(collect_within(2000)); }
 
 void a_dict()
@@ -153,10 +158,104 @@ void ints()
     CHECK(xs.get().size() == 1000000 && xs.get()[999999] == 999999);
 }
 
+// A step after each round of a program that allocates `round()`, with a clock that lets a step do
+// next to nothing: the cycles end all the same, and none lets the program allocate more than a few
+// times what is live before it does.
+template <class F>
+void bounded(const char* what, F round)
+{
+    CHECK(snakehead::collect());
+    const std::uint64_t live = snakehead::gc::stats().live_bytes;
+    const std::uint64_t first = snakehead::gc::stats().collections;
+    std::uint64_t seen = first, at = snakehead::gc::allocated_bytes(), most = 0;
+    for (int i = 0; i < 400; ++i) {
+        round();
+        CHECK(snakehead::gc::collect_paced(1000) == snakehead::gc::Status::ok);
+        const std::uint64_t now = snakehead::gc::allocated_bytes();
+        most = std::max(most, now - at);
+        if (snakehead::gc::stats().collections != seen) {
+            seen = snakehead::gc::stats().collections;
+            at = now;
+        }
+    }
+    if (seen < first + 10 || most > 4 * live) {
+        std::fprintf(stderr, "%s: %llu collections, %llu bytes allocated in one of them, %llu live\n", what,
+                     static_cast<unsigned long long>(seen - first), static_cast<unsigned long long>(most),
+                     static_cast<unsigned long long>(live));
+        std::exit(1);
+    }
+}
+
+void large_rounds()
+{
+    constexpr int n = 50000;
+    Handle<list<Node*>> xs{list<Node*>()};
+    Handle<dict<Int, Node*>> d{dict<Int, Node*>()};
+    std::string text;
+    for (int i = 0; i < n; ++i) {
+        xs.get().append(node(i));
+        d.get().set(i, xs.get()[i]);
+        text += "word" + std::to_string(i) + " ";
+    }
+    const Handle<str> words{str(text.c_str())};
+    bounded("a list copied", [&] { CHECK(xs.get().copy().size() == n); });
+    bounded("a dict copied", [&] { CHECK(d.get().copy().size() == n); });
+    bounded("a text split", [&] { CHECK(words.get().split().size() == n); });
+}
+
+// A long list whose only reference is moved into a frame during the mark: what the mark's last scan of
+// the roots reaches is traced in slices too.
+struct Link : Object {
+    static const GcType gc_type;
+    static const Descriptor descriptor;
+    member<Link> next;
+    void trace_fields(Tracer& t) const { trace(t, next); }
+};
+const GcType Link::gc_type = heap_type<Link>();
+const Descriptor Link::descriptor = detail::runtime_descriptor<Link>("Link");
+
+void moved_to_a_root()
+{
+    Handle<Link*> head{make<Link>()};
+    for (int i = 0; i < 100000; ++i) {
+        Link* l = make<Link>();
+        l->next = head.get();
+        head = l;
+    }
+    Handle<Link*> holder{make<Link>()};
+    holder.get()->next = head.get();
+    head = nullptr;
+    CHECK(snakehead::collect());
+    snakehead::gc::request_mark();
+    step();
+    head = static_cast<Link*>(holder.get()->next);
+    holder.get()->next = nullptr;
+    std::uint32_t most = 0;
+    int steps = 0;
+    while (snakehead::gc::marking()) {
+        const std::int64_t before = ticks;
+        step();
+        most = std::max(most, static_cast<std::uint32_t>((ticks - before) / 1000));
+        ++steps;
+    }
+    CHECK(steps > 200);   // (about 100,000 objects, 64 a slice)
+    CHECK(most < 32);
+    CHECK(snakehead::collect());
+    int n = 0;
+    for (Link* l = head.get(); l != nullptr; l = l->next)
+        ++n;
+    CHECK(n == 100001);
+}
+
 }  // namespace
 
 int main()
 {
+    snakehead::gc::set_clock(&read_ticks, &ticks);
+    tick = 1'000'000'000;
+    large_rounds();
+    tick = 1000;
+    moved_to_a_root();
     a_dict();
     a_set();
     a_list();
