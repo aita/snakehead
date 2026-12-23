@@ -83,13 +83,9 @@ void snakehead_bare_main(void *floor)
     port.add_ranges = [](void (*add)(const void *, const void *)) noexcept { snakehead_board_ranges(add); };
     port.micros = micros;
     snakehead::gc::mini::set_port(port);
-    // The recursion limit is the stack's, not CPython's 1000: at 192 bytes an activation, which
-    // leaves room under a RecursionError's own work on the GBA's 12 KiB. An activation with a
-    // larger frame can still pass the end: nothing on these machines guards it.
-    snakehead::Context &context = snakehead::ctx();
-    const std::uint32_t activations = static_cast<std::uint32_t>(snakehead_stack_left() / 192);
-    if (activations < context.depth_limit)
-        context.depth_limit = activations;
+    // (the recursion guard tests this stack: a RecursionError before its last quarter is used)
+    char here;
+    snakehead::set_stack(floor, static_cast<std::size_t>(&here - stack_floor));
     static char name[] = "main";
     static char *argv[] = {name, nullptr};
 #if defined(SNAKEHEAD_BARE_STATS)
