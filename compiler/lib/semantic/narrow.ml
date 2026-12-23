@@ -446,6 +446,8 @@ let rec narrowings fs (c : expr) =
   | IsNone (({ ty = TUnion ts; _ } as x), is) when narrow_key x <> None ->
     let none, other = split (Option.get (narrow_key x)) ts TNone in
     if is then (none, other) else (other, none)
+  (* `if x:` of a `T | None`: a T where it holds (where it does not, an object may be false too) *)
+  | Truth ({ ty = TOptional t; _ } as x) when narrow_key x <> None -> ([ (Option.get (narrow_key x), t) ], [])
   | IsInstance (({ ty = TUnion ts; _ } as x), k) when narrow_key x <> None -> split (Option.get (narrow_key x)) ts (List.nth ts k)
   (* isinstance(x, D) of a union with a member class D derives from (Check.isinstance): a D where
      it holds; where it does not, x may still be that member *)

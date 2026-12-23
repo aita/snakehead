@@ -108,10 +108,13 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   rejected (`tests/rejects/raise_fault_*.py`, `builtin_exception_raised.py`).
 - An empty list, dict or set (`[]`, `{}`, `set()`, `dict()`) takes its type from where it goes,
   as mypy does: an annotated variable, a parameter, a field, a declared return type, or the other
-  branch of a conditional expression (`ys = [n] if n else []`). `x or []` is rejected: `and` and
-  `or` outside a condition give a bool only (write `x if x is not None else []`). `any()`,
-  `all()`, `len()` and `sum()` of an empty literal without a type give CPython's answer
+  branch of a conditional expression (`ys = [n] if n else []`) or the other operand of an `or`
+  (`x or []`). `any()`, `all()`, `len()` and `sum()` of an empty literal without a type give CPython's answer
   (`False`, `True`, `0`, `0`).
+- `x or y` and `x and y` of values that are not bools give the operand that decides, as CPython
+  does: `x if x else y` and `y if x else x`, `x` evaluated once into a hidden local
+  (`Check.bool_value`), so that `x or 10` of an `int | None` is an int. The operands' types join as
+  a conditional expression's branches do (`tests/cases/bool_values.py`).
 - A comparison chain `a < b < c`: each operand evaluated once, a later one only if the
   comparisons before it hold. Where a later operand needs statements before it (a raising
   call, a comprehension) or a middle one is read twice and is not stable (`a < f() < g() < c`),
@@ -433,6 +436,11 @@ assigned, which is CPython's order. In `__init__` a field assigned so is declare
 (`Hidden.chained`; a constant is assigned as itself) and assigns the targets from left to
 right; an empty container there (`a = b = []`) is rejected, since its type would come from
 neither target.
+
+**Unpacking a list or a `tuple[T, ...]`** (`a, b = line.split("=")`; in a `for`, a comprehension
+and a nested target too): its length is known only when the program runs, so it is held in a hidden
+local and tested first, with CPython's `ValueError` (`too many values to unpack (expected 2, got
+3)`), and each target takes its item (`tests/cases/unpack_list.py`).
 
 **Starred targets** (`first, *rest = xs`, `*init, last = xs`, `a, *mid, z = t`; in a `for`, a
 comprehension and a nested tuple too): the starred name takes the list of the items the other

@@ -305,20 +305,19 @@ and check_expr_ fs ?expected (e : A.expr) : expr =
       mk (Comp (chain cs, res)) TAny loc
     | Some cs -> mk (if op = A.And then And cs else Or cs) TBool loc
     | None ->
-    List.iter (fun (v : A.expr) -> match v.desc with
-        | A.List [] | A.Dict ([], []) | A.Call ({ desc = A.Name ("set" | "dict"); _ }, [], []) ->
-          error loc "`x or []` is not supported yet (`and`/`or` give a bool here): write `x if x is not None else []`"
-        | _ -> ()) vs;
+    let first = check_expr fs (List.hd vs) in
+    if first.ty <> TBool then bool_value fs ?expected loc op first vs else begin
     (* a later operand sees what the earlier ones narrow, as in a condition (check_cond):
        `x is not None and x.v > 0` as a value too *)
     let saved = fs.narrowed in
-    let vs = List.map (fun v ->
-        let c = check_expr fs v in
+    let vs = List.mapi (fun k v ->
+        let c = if k = 0 then first else check_expr fs v in
         if c.ty = TBool then fs.narrowed <- (if op = A.And then fst else snd) (narrowings fs c) @ fs.narrowed;
         c) vs in
     fs.narrowed <- saved;
     List.iter (fun (v : expr) -> if v.ty <> TBool then error v.loc "`and`/`or` on a %s is not supported outside a condition" (ty_name v.ty)) vs;
-    mk (if op = A.And then And vs else Or vs) TBool loc)
+    mk (if op = A.And then And vs else Or vs) TBool loc
+    end)
   (* type(x).__name__ and type(x) is T of an Any of dynamic code *)
   | A.Compare ({ desc = A.Call ({ desc = A.Name "type"; _ }, [ a ], []); _ }, [ (A.Is | A.IsNot | A.Eq | A.NotEq) as op ], [ { desc = A.Name t; _ } ])
     when dynamic_now () && builtin_name fs "type" && (check_expr fs a).ty = TAny ->
@@ -394,6 +393,19 @@ and check_expr_ fs ?expected (e : A.expr) : expr =
   | A.FormattedValue _ -> error loc "unexpected f-string part"
 
 (* A literal. *)
+(* `x or y`, `x and y` of values that are not bools: `x if x else y` and `y if x else x`, x
+   evaluated once, as CPython gives the operand that decides *)
+and bool_value fs ?expected loc op (x : expr) (vs : A.expr list) =
+  let a = List.hd vs in
+  let rest = match List.tl vs with [ y ] -> y | ys -> A.mk (A.BoolOp (op, ys)) loc in
+  let choose (h : A.expr) =
+    check_expr fs ?expected (A.mk (if op = A.Or then A.IfExp (h, h, rest) else A.IfExp (h, rest, h)) loc) in
+  match a.desc with
+  | A.Name n when lookup_local fs n <> None -> choose a
+  | _ ->
+    bind_first ~always:true fs "operand" a.loc (unwiden x) (fun x ->
+        match x.e with Local v -> choose (A.mk (A.Name v.vname) a.loc) | _ -> assert false)
+
 (* Whether [n] names a class whose call makes a value: a built-in type or one of the program's *)
 and class_as_callable fs n =
   (builtin_name fs n && List.mem n [ "list"; "dict"; "set"; "int"; "float"; "str"; "bool" ])
@@ -563,6 +575,10 @@ and check_ifexp fs ?expected loc (t : A.expr) (b : A.expr) (o : A.expr) =
            && (match (if b.ty = TNone then o.ty else b.ty) with TUnion _ | TOptional _ | TAny -> false | _ -> true) ->
     (* `"b" if c else None`: a str | None, as mypy infers it; each branch as a member *)
     let u = Types.union_ty loc [ (b.loc, b.ty); (o.loc, o.ty) ] in
+    mk (IfExp (t, expect_ty b.loc ~target:u b, expect_ty o.loc ~target:u o)) u loc
+  | _ when b.ty <> TNone && o.ty <> TNone && not (equal_ty b.ty o.ty) && (member_of_union ~target:b.ty o.ty || member_of_union ~target:o.ty b.ty) ->
+    (* `x if c else "none"` with x a str | None: a str | None, as mypy joins them *)
+    let u = if member_of_union ~target:b.ty o.ty then b.ty else o.ty in
     mk (IfExp (t, expect_ty b.loc ~target:u b, expect_ty o.loc ~target:u o)) u loc
   | _ when (b.ty = TNone) <> (o.ty = TNone) && (match (if b.ty = TNone then o.ty else b.ty) with TUnion _ | TOptional _ -> true | _ -> false) ->
     (* `None if c else x` of an x that may be None already, or of a union *)
@@ -958,7 +974,11 @@ and check_cond fs (e : A.expr) : expr =
     Dunders.check_truth e.loc x.ty;
     match x.ty with
     | TClass c when Dunders.truth x.ty <> None -> dunder_truth fs e.loc x c
-    | TOptional (TClass _ as t) when Dunders.truth t <> None ->
+    | (TUnion [ t; TNone ] | TOptional (TClass _ as t))
+      when (match x.ty, t with
+          | TUnion _, (TBool | TInt | TFloat | TStr | TBytes | TByteArray | TList _ | TDict _ | TSet _ | TFrozenSet _) -> true
+          | TUnion _, TEnum en -> is_flag en
+          | _ -> Dunders.truth t <> None) ->
       (* `if d:` of a T | None: not None, and then the object's own truth *)
       let both e = check_cond fs (A.mk (A.BoolOp (A.And, [ a_cmp e A.IsNot (A.mk (A.Constant A.None_) e.loc) e.loc; e ])) e.loc) in
       let narrows =
@@ -967,7 +987,7 @@ and check_cond fs (e : A.expr) : expr =
         fs.narrowed <- fst (narrowings fs is_some) @ saved;
         let again = check_expr fs e in
         fs.narrowed <- saved;
-        match again.ty with TOptional _ -> false | _ -> true in
+        match again.ty with TOptional _ | TUnion _ -> false | _ -> true in
       if narrows then both e
       else begin
         (* what no test narrows (a global a function assigns, a property, a call): read once, into
@@ -6343,6 +6363,10 @@ and assign_var fs (loc : A.loc) name (value : expr) : var * expr =
     if not (equal_ty given (match List.assoc_opt v.vid fs.narrowed with Some t -> t | None -> v.vty)) then
       fs.narrowed <- List.filter (fun (id, _) -> id <> v.vid) fs.narrowed;
     fs.narrowed <- drop_var v.vid fs.narrowed |> List.append (List.filter (fun (id, _) -> id = v.vid) fs.narrowed);
+    (* `x = x or 10` of an `int | None`: an int from here on, as mypy narrows it *)
+    (match assigned_narrowing v.vty given with
+     | Some t when not (List.mem_assoc v.vid fs.narrowed || Hashtbl.mem fs.cells name) -> fs.narrowed <- (v.vid, t) :: fs.narrowed
+     | _ -> ());
     (v, value)
   | None ->
     let value = unwiden value in   (* x = i32(3): x is an i32, as mypy infers *)
@@ -9255,7 +9279,24 @@ and assign_unpack_names fs loc (names : A.expr list) (value : A.expr) =
           | _ -> error n.loc "only names are supported when unpacking") names ts
     in
     one (Unpack (vars, x))
-  | TTupleOf _ -> error loc "unpacking a %s is not supported: its length is known only when the program runs (index it)" (ty_name x.ty)
+  | TTupleOf _ | TList _ ->
+    (* its length tested when it runs, then each item: held in a hidden name *)
+    let count = List.length names and l = value.loc in
+    let whole = Hidden.unpacked_whole (List.hd names).loc in
+    Hashtbl.replace fs.local_names whole ();
+    let var, x = assign_var fs loc whole x in
+    let v = a_name whole l in
+    let len = a_call (Hidden.builtin "len") [ v ] l in
+    let str s = A.mk (A.Constant (A.Str s)) l in
+    let fails op text =
+      let text = [ str (Printf.sprintf "%s (expected %d, got " text count); A.mk (A.FormattedValue (len, -1, None)) l; str ")" ] in
+      a_if (a_cmp len op (a_int count l) l)
+        [ { A.s = A.Raise (Some (a_call (Hidden.builtin "ValueError") [ A.mk (A.JoinedStr text) l ] l), None); sloc = loc } ] [] loc in
+    (* (ids in order: Cpp_shape.place declares a local at the first statement by id) *)
+    let first = mk_stmt (Assign (var, x)) loc in
+    let tests = List.concat_map (check_stmt fs) [ fails A.Lt "not enough values to unpack"; fails A.Gt "too many values to unpack" ] in
+    (first :: tests)
+    @ List.concat (List.mapi (fun k (n : A.expr) -> assign_part fs loc n (A.mk (A.Subscript (v, a_int k n.loc)) n.loc)) names)
   | TClass c when is_frame_summary c -> traceback_not_yet ~hint:"read its attributes" loc "unpacking a FrameSummary"
   | _ -> error loc "unpacking needs a tuple of %d values" (List.length names)
 

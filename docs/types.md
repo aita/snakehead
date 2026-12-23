@@ -191,8 +191,7 @@ order, with the order Python evaluates them in.
   it), and `==`, `!=`, `<`, `<=`, `>`, `>=` compare item by item as a list's do (above); the
   other operand may be a fixed tuple of `T`s of any length, converted, as mypy types it
   (`tests/cases/tuple_of_ops.py`). It cannot be changed (no store, no method that writes,
-  rejected), unpacked into names (its length is known only when the program runs), or be a dict
-  key yet. A written tuple of `T`s, `(1, 2)`, converts where a `tuple[int, ...]` is expected.
+  rejected), or be a dict key yet. A written tuple of `T`s, `(1, 2)`, converts where a `tuple[int, ...]` is expected.
 - `f(*xs)`: a list, a `tuple[T, ...]` or a tuple of `T`s spreads into `*args`
   (`snakehead::tuple_of<T>::of(1, snakehead::spread(xs))`), its elements of exactly the item type.
   `*t` of a `tuple[T, ...]` alone is `t` itself, as in CPython (a tuple is never changed); a
@@ -503,6 +502,11 @@ instead, converted at the call ("The host API and the project file").
   an `if` whose body returns, raises, breaks or continues. Narrowed to one
   member, the local reads as that member; narrowed to several, it is still the union, and later
   tests narrow further.
+- A `T | None` as a condition (`if x:`, `not x`, `x and x.n`): not None, and then the T's own truth
+  (an object without `__bool__` and `__len__` is true). Where it holds `x` is a T, as mypy narrows
+  it; where it does not, it is still a `T | None`. A union with more members is no condition yet.
+- An assignment to a local of a union (or a `T | None`) narrows it to the value's type, as mypy
+  does: after `n = n or 10` of an `int | None`, `n` is an int.
 - A field (of self or of a local) narrows as a local does, `if self.next is not None:
   self.next.name`; so does a field path through more objects, `if self.mid.leaf is not None:
   self.mid.leaf.v`, `isinstance(m.body.shape, Circle)` (item 3). An assignment to a field

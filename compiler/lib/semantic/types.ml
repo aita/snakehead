@@ -1004,6 +1004,7 @@ let rec expect_ty (loc : A.loc) ~target (e : expr) =
       | _ -> error loc "expected %s, got %s" (ty_name target) (ty_name e.ty)))
   | TFixed _, IfExp (c, a, b) when (match (a.e, b.e) with Widen _, Widen _ -> true | _ -> false) ->
     mk (IfExp (c, expect_ty loc ~target a, expect_ty loc ~target b)) target e.loc
+  | TUnion _, UnionGet (({ e = Local { boxed = false; _ }; _ } as x), _) when equal_ty x.ty target -> x   (* a member of it, passed on as the union it is in *)
   | TUnion ts, _ when (match e.ty with TUnion us -> List.for_all (fun u -> List.exists (equal_ty u) ts) us && not (equal_ty target e.ty) | _ -> false) ->
     mk (WidenUnion e) target e.loc   (* a union of some of the members *)
   | TUnion ts, _ when (match List.assq_opt e fctx.narrowed_reads with
