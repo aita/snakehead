@@ -7,10 +7,13 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 | Path | What |
 |---|---|
 | `compiler/lib/syntax/` | hand-written lexer (indentation, f-strings), Menhir grammar, syntax tree, normalised dump; `ast_walk.ml`: the children of every node and the walkers on them (names a body assigns, what a definition refers to, the main guard, `__all__`, docstrings); `bigint.ml`: exact integers of any size, Python's rules (design note "Integers", task I3) |
+| `compiler/lib/syntax/walrus.ml` | where an assignment expression may stand: CPython's errors of its scopes, and the places not supported yet |
 | `compiler/lib/syntax/decorate.ml` | the program's own decorators, rewritten on the tree: as values, or written into the functions they decorate (types.md, "Decorators") |
 | `compiler/lib/syntax/memo.ml` | `functools.cache` and `lru_cache`: the lookup written into the module (types.md, "Decorators") |
 | `compiler/lib/semantic/` | the loader (`front.ml`: modules, imports, reachability), the checker, definite assignment, effects (raises, faults, allocation), escapes, side-effect levels (`levels.ml`), `snakehead.build` (`project.ml`) |
-| `compiler/lib/semantic/passes.ml` | the passes after the checker, over the whole program in a stated order (`Passes.analyse`): definite assignment, the fields that may be read before they are set (`unset.ml`), raises and faults, escapes, the claims and the effect rules, side-effect levels, then the restrictions that depend on how the lowering writes C++ |
+| `compiler/lib/semantic/hold.ml` | once after the checker, in a program with `:=`: an operand that a later operand's `:=` would change is taken into a temporary, so that no analysis or lowering needs to know of the order |
+| `compiler/lib/semantic/passes.ml` | the passes after the checker, over the whole program in a stated order (`Passes.analyse`): generic functions whose instances have no end (`instances.ml`), definite assignment, the fields that may be read before they are set (`unset.ml`), raises and faults, escapes, the claims and the effect rules, side-effect levels, then the restrictions that depend on how the lowering writes C++ |
+| `compiler/lib/semantic/small.ml` | which functions are small enough that the C++ compiler is told to inline them (`SNK_SMALL`) |
 | `compiler/lib/semantic/restrictions.ml` | everything not supported yet, decided on the checked HIR before the lowering (below), so the lowering never rejects what the checker accepted and `snakehead check` need not lower |
 | `compiler/lib/semantic/cpp_shape.ml` | how the lowering writes C++, where a restriction depends on it, decided on the HIR and read by both the restrictions and the lowering: stable expressions, whether an expression needs statements before it (`needs_pre`), where locals are declared, a generator's regions and the generator a call makes, the order of a module's definitions and their C++ names, another module's private names |
 | `compiler/lib/semantic/check.ml` | the checker's core: expressions, calls, statements, closures, comprehensions, and the module driver (`check_module`) |
@@ -25,6 +28,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 | `compiler/lib/semantic/builtin_facts.ml` | each built-in's facts (`Builtins.info_of`, a `Hir.builtin_info`): how C++ calls it (a function, a method of the first argument, a form of the lowering's), whether it faults, what it allocates, its effect level, whether it writes its receiver, what it does with its arguments; the checker attaches them to every call and every later pass reads them there |
 | `compiler/lib/semantic/exceptions.ml` | the built-in exception classes (one record each for the program) |
 | `compiler/lib/semantic/format_parse.ml` | the `%`, `str.format()` and format-spec parsers |
+| `compiler/lib/semantic/class_consts.ml` | the constants of class bodies, rewritten as a module is loaded: a number stays in the class, another value, or one the program assigns, becomes a hidden variable of the module |
 | `compiler/lib/semantic/decl.ml` | declarations: signatures, Enums, classes (members, overrides, value structs), constants, `module_shape`, `init_shape` |
 | `compiler/lib/semantic/stubs.ml` | reading host API stubs (`.pyi`) |
 | `compiler/lib/semantic/stdmods.ml` | the standard modules (`stdlib/`): their directory, what a standard module may write, the built-in exceptions `raise` gives as faults, abc's abstract methods, the unsupported modules' errors |
@@ -151,15 +155,22 @@ python tests/corpus_test.py --shard K/N             # one of N parts of the list
                                                     # (expect_test and infer_roundtrip_test take it too: tests/shard.py)
 python tests/corpus_test.py --poison-freed          # the same with every freed cell filled with a pattern (eager
                                                     # freeing's test: a value read after it was given back shows)
+python tests/cpython_survey.py [--engine vm,cpp] [--only test_int]  # CPython 3.14's own test methods, one by one: a measure,
+                                                    # not a pass or fail (docs/cpython-survey.md)
 python tests/debug_test.py                          # runtime/debug: gdb's and lldb's views of snakehead::Int on tests/debug/ints.py
 python3 tests/corpus_test.py --cc gcc [--cc gcc=PATH]  # GCC (Linux; the header form)
 python tests/corpus_test.py --store-entry           # with T7's store entry on (SNAKEHEAD_GC_STORE_ENTRY): a store that passes it
                                                     # by is the fatal error at the program's end (docs/memory.md)
-python tests/corpus_test.py --stress                # the shadow stack on (SNAKEHEAD_SHADOW_STACK=live) and a whole collection at
+python tests/corpus_test.py --stress                # the shadow stack on (SNAKEHEAD_SHADOW_STACK=check) and a whole collection at
                                                     # every safe point (SNAKEHEAD_GC_STRESS), freed cells poisoned (docs/memory.md)
 python3 tests/corpus_test.py --cc wasm              # the same under node (where emsdk is: WSL here)
 python tests/runtime_test.py [--sanitize | --tsan] [--store-entry]  # the runtime's C++ tests (tests/runtime); --store-entry
                                                     # also runs store_entry.cpp's containers and its raw-store control
+python tests/int_fuzz_test.py [--release] [--count N] [--seed S]  # int arithmetic of random programs against CPython (docs/design/integers.md section 9)
+python tests/memory_test.py                         # the peak memory of loops that make and drop 1 MB a step, each way a value is made
+python tests/memory_rounds_test.py                  # the peak memory of programs that make one large object after another
+python bench/host_frames/speed.py [--update]        # instructions a frame of loads a host drives, against stored figures and the
+                                                    # release's (bench/README.md); the CI's job "speed"
 python tests/rejects_test.py                        # tests/rejects: the expected error at the expected place, by check and by cpp
 python tests/ffi_test.py [--cc msvc] [--cc wasm] [--no-modules]  # snakehead.ffi: tests/ffi against CPython's cffi (or tests/ffi/expected.json), with a library built from tests/ffi/tiny.c
 python tests/expect_test.py [--cc msvc] [--no-modules] [--python EXE] [--stress]  # tests/expect: runtime checks that stop a program, at their line; CPython stops alike where marked
@@ -174,11 +185,24 @@ python tests/golden_test.py [--update]              # tests/golden: generated C+
 python tests/fmt_test.py                            # snakehead fmt --no-infer writes what ruff format writes (cases, corpus, tests/fmt); idempotent
 python tests/infer_test.py [--update]               # tests/infer (no hints): --show-inferred, mypy over the hints, the same C++, the record, D7
 python tests/annotate_test.py                       # snakehead annotate on tests/infer: mypy, the same C++, idempotent, only hint lines; --check, --diff, the record
+python tests/model_test.py [NAME ...] [--seed S] [--count N] [--steps K] [--release] [--sanitize] [--stress] [--vm]
+                                                    # tests/model: random operations on strs, ints, floats, bytes, containers and object graphs,
+                                                    # by CPython and by a build of the same program; a difference is reduced to the steps it needs
+python tests/ranges_random_test.py [--seed S] [--count N]  # random functions on ints against CPython, with every proven range checked
 python tests/reuse_test.py                          # inference reusing instances across runs gives what whole-program restarts give
 python tests/cli_test.py                            # errors of no place (a missing file, an unknown toolchain, no entry point) in the one format
+python tests/stubgen_test.py [--cc clang=PATH]      # what [[clang::annotate("snakehead::...")]] says reaches the stub, with every clang found
+python tests/argv_test.py [--cc clang]                # sys.argv of a built program is CPython's, whatever characters the arguments hold
 python tests/notices_test.py [--cc clang] [--cc wasm]  # THIRD-PARTY-NOTICES.txt beside a built program: the runtime's, then notices(...) files
 python tests/cache_test.py [--cc msvc] [--no-modules]  # the build cache recompiles exactly what each edit concerns
 python tests/selfhost_test.py [--compiled]          # selfhost/: the port of the C++ printer writes what the OCaml one writes, byte for byte
+python tests/fuzz/fuzz.py --seeds 0:100 --out DIR [--target vm] [--target dev] [--target release] [--jobs N]
+                                                    # random well-typed programs (tests/fuzz/gen.py) on CPython and on each target: a
+                                                    # program that behaves otherwise is written to DIR; tests/fuzz/reduce.py makes it small,
+                                                    # tests/fuzz/coverage.py lists the HIR kinds the programs reach. --kind tables: operations of
+                                                    # dicts and sets whose keys' __hash__ and __eq__ log their calls and change the tables
+                                                    # (tests/fuzz/tables.py). Not in the CI
+python tests/dynamic_tables_test.py [--shard K/N]   # every program with classes, a dynamic module's import added: its C++ (the class tables) compiles
 python tests/mypy_test.py                           # mypy --strict: support package, stdlib/, corpus, cases, modules, expect, host tests
 python -m unittest discover -s tests/cpython-compat         # the support package
 python tools/unicode_tables.py --check              # the Unicode tables are what CPython 3.14 gives
@@ -198,14 +222,14 @@ python .github/ci/ci.py run corpus-gcc --shard 1/3  # what the CI's job "corpus-
 python .github/ci/ci.py run runtime-clang --repeat 20
 ```
 
-- **When it runs.** A push to `main` or `0.2`, and the nightly schedule, run the full set. A push to
+- **When it runs.** A push to `0.2` or `0.3`, and the nightly schedule, run the full set. A push to
   another branch runs nothing unless its last commit asks (below): `CI-Jobs: fast` for the front end,
   the runtime's tests, the corpus and the expected stops with clang in the header form, the build
   cache and `snakehead.ffi`. GitHub schedules only the default branch's workflow, and offers a run by
   hand only for a workflow the default branch has.
 - **Choosing the jobs, and repeating them.** A run by hand takes `fast`, `full` or the names of jobs
   (patterns too), and how many times to repeat their commands: a fault of threads shows rarely. So
-  does a line of the pushed commit's message, on any branch but `main` and `0.2`:
+  does a line of the pushed commit's message, on any branch but `0.2` and `0.3`:
   `CI-Jobs: runtime-* corpus-clang-stress x20`. A repeated job fails if one run fails, and its
   summary says how many did.
 - **Parts.** A slow test takes `--shard K/N` (`tests/shard.py`): a job divides it among several

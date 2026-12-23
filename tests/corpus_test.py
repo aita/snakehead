@@ -60,7 +60,7 @@ program runs a whole shared cycle at its end, a fatal error if a store passed th
 (docs/memory.md). Its builds go to their own directories too.
 
 With --stress (clang or GCC) the programs keep their references in the shadow stack and collect at
-every safe point (SPEC.md 10, Snakehead 0.2: SNAKEHEAD_SHADOW_STACK=live, unless the environment
+every safe point (SPEC.md 10, Snakehead 0.2: SNAKEHEAD_SHADOW_STACK=check, unless the environment
 names another mode, and SNAKEHEAD_GC_STRESS, a whole collection at each), with freed cells poisoned
 (SNAKEHEAD_GC_POISON=1, in the release profile too), so that a reference no slot keeps reads poison. Built without the cache,
 in their own directories.
@@ -172,6 +172,18 @@ PROGRAMS += [(f"infer_{p.stem}", f"tests/infer/{p.name}", f"tests/infer/{p.name}
 # package (python -m arcade), and two modules against a host API (snakehead.build)
 PROGRAMS += [
     ("zoo", "tests/modules/zoo/zoo.py", "tests/modules/zoo/zoo.py", []),
+    ("maybeset", "tests/modules/maybeset/maybeset.py", "tests/modules/maybeset/maybeset.py", []),
+    ("excshown", "tests/modules/excshown/excshown.py", "tests/modules/excshown/excshown.py", []),
+    # classes below another module's generic one, keyed by a third module's classes
+    ("repos", "tests/modules/repos/repos.py", "tests/modules/repos/repos.py", []),
+    ("dynexit", "tests/modules/dynexit/dynexit.py", "tests/modules/dynexit/dynexit.py", []),
+    # ints past 64 bits where the runtime reads a machine integer (functions called from a list)
+    ("intword", "tests/modules/intword/intword.py", "tests/modules/intword/intword.py", []),
+    ("lazyimport", "tests/modules/lazyimport/lazyimport.py", "tests/modules/lazyimport/lazyimport.py", []),
+    # a module named as a C macro
+    ("macromod", "tests/modules/macromod/macromod.py", "tests/modules/macromod/macromod.py", []),
+    # default values made of another module's private constants
+    ("privateconst", "tests/modules/privateconst/privateconst.py", "tests/modules/privateconst/privateconst.py", []),
     # classes below another module's, declared after its functions are checked
     ("subclassed", "tests/modules/subclassed/main.py", "tests/modules/subclassed/main.py", []),
     # a module beside the program shadows the standard one of that name, but not for the
@@ -242,6 +254,11 @@ PROGRAMS += [
     # `global` in functions, methods, a generator and a nested function; `from m import x` of a
     # variable m rebinds copies it at import time
     ("globals", "tests/modules/globals/globals.py", "tests/modules/globals/globals.py", []),
+    ("dyntyped", "tests/modules/dyntyped/dyntyped.py", "tests/modules/dyntyped/dyntyped.py", []),
+    ("dyneq", "tests/modules/dyneq/dyneq.py", "tests/modules/dyneq/dyneq.py", []),
+    ("dyntyped_refusals", "tests/modules/dyntyped/refusals.py", "tests/modules/dyntyped/refusals.py", []),
+    # names bound by := at a module's top, read and rebound across modules
+    ("walrus", "tests/modules/walrus/walrus.py", "tests/modules/walrus/walrus.py", []),
     # __name__ in each module and m.__name__ (python -m names), a package's __init__.py
     # importing its own submodule (from . import inner), and names.kin's submodule importing
     # its sibling while the package is still loading (from . import b, import names.kin.b)
@@ -252,6 +269,14 @@ PROGRAMS += [
     # a constrained generic class's combinations used from another module: MSVC's module form
     # linked none of their explicit specialisations
     ("constrained", "tests/modules/constrained/constrained.py", "tests/modules/constrained/constrained.py", []),
+    # class methods inherited from another module's class, whose cls(...) makes this module's classes
+    ("classlevel", "tests/modules/classlevel/classlevel.py", "tests/modules/classlevel/classlevel.py", []),
+    # classes deriving from another module's generic classes
+    ("genericbase", "tests/modules/genericbase/genericbase.py", "tests/modules/genericbase/genericbase.py", []),
+    # class constants another module's subclasses give other values, read in the base's methods
+    ("classconsts", "tests/modules/classconsts/classconsts.py", "tests/modules/classconsts/classconsts.py", []),
+    ("classattrs", "tests/modules/classattrs/classattrs.py", "tests/modules/classattrs/classattrs.py", []),
+    ("selfmodules", "tests/modules/selfmodules/selfmodules.py", "tests/modules/selfmodules/selfmodules.py", []),
 ]
 
 # import cycles (PR 4b: one C++ unit per cycle, its modules initialised in CPython's order):
@@ -262,7 +287,7 @@ PROGRAMS += [(f"cycle_{d}", f"tests/cycles/{d}/{p}", f"tests/cycles/{d}/{p}", []
              for d, p in [("plain", "plain.py"), ("classes", "classes.py"), ("cyclepkg", "cyclepkg"), ("fncycle", "fncycle.py"),
                           ("rex", "rex.py"), ("selfimp", "selfimp.py"), ("infer", "infer.py"), ("three", "three.py"),
                           ("initpkg", "initpkg.py"), ("ownlate", "ownlate.py"), ("applyok", "applyok.py"),
-                          ("method", "method.py"), ("methodfrom", "methodfrom.py")]]
+                          ("method", "method.py"), ("methodfrom", "methodfrom.py"), ("submodules", "submodules.py")]]
 # reads of a module still initialising, checked where they run (PR 4c): CPython's errors where
 # a name is not bound yet (a read at a top, through a call, a callback or a subclass's method),
 # caught in a package's modules, a variable copied by `from m import x` (D6), one assigned inside
@@ -270,7 +295,7 @@ PROGRAMS += [(f"cycle_{d}", f"tests/cycles/{d}/{p}", f"tests/cycles/{d}/{p}", []
 # `global` by another module's call, a copy made by an import inside a generator, and a read from
 # another module while only the read module is still initialising
 PROGRAMS += [(f"cycle_{d}", f"tests/cycles/{d}/{d}.py", f"tests/cycles/{d}/{d}.py", [])
-             for d in ("early", "earlycall", "callback", "virtual", "pkgcycle", "copied", "flagok", "dynamic",
+             for d in ("early", "classread", "earlycall", "callback", "virtual", "pkgcycle", "copied", "flagok", "dynamic",
                        "globalset", "fncopy", "solo", "threeway", "paramdefault")]
 # an exception raised in a generic function (inline in the cycle's unit) of each module of a cycle:
 # the traceback's line comes from that module's section of the unit's source map
@@ -448,6 +473,9 @@ KNOWN_STDOUT: dict[str, tuple[str, str]] = {
     # a generator a named variable still holds is closed at the program's end, not when the
     # function holding the variable returns, so "closed" comes after the module's last statement
     "generator_scope_exit": ("after loop\nmodule end\nclosed\n", "after loop\nclosed\nmodule end\n"),
+    # dynamic code reads a typed field's list as a copy, whose change is refused (docs/stdlib.md)
+    "dyntyped_refusals": ("append() here would change a copy: dynamic code reads the typed list of an object's field as a copy "
+                          "(change it in typed code, or assign the field a new list)\n10 [3, 2, 9] True\n", "0 [3, 2, 9] True\n"),
     # a nan stored as a key or an element is a ValueError here (docs/builtins.md, "Dicts and sets")
     "nan_elements_dynamic": (
         "False none gone False False\n"
@@ -501,6 +529,8 @@ KNOWN_STDOUT: dict[str, tuple[str, str]] = {
 # V8's default JavaScript stack holds (4.3), so a program that prints the depth it reached
 # prints another number. Each side starts with its pinned text; the rest of the two is the same.
 KNOWN_WASM_STDOUT: dict[str, tuple[str, str]] = {
+    "exception_text_deep": ("10 135 1\n235 225\n150 1815 1\n150 rec\n400 rec\n900 rec\n1300 rec\n",
+                            "10 135 1\n235 225\n150 1815 1\n3315 3305\n400 4815 1\n8815 8805\n900 10815 1\n13215 13205\n1300 15615 1\n"),
     "recursion_caught": ("caught at 196\nagain at 196 RecursionError\n", "caught at 996\nagain at 996 RecursionError\n"),
 }
 
@@ -508,7 +538,7 @@ KNOWN_WASM_STDOUT: dict[str, tuple[str, str]] = {
 # The programs whose recursion goes past that limit on purpose, deeper than 200 and not as deep
 # as 1000: on WebAssembly they end with RecursionError (its exception and report are the known
 # difference; their stdout and exit status are still compared).
-KNOWN_WASM_DEPTH = {"rep_deep_leg"}
+KNOWN_WASM_DEPTH = {"functools_cache_depth", "rep_deep_leg"}
 
 
 def known_wasm_stdout(program: str, out: str, cpython_out: str) -> bool:
@@ -545,6 +575,23 @@ def default_toolchains() -> list[str]:
 # --gc-mini's default arena: the Pico's 128 KiB, doubled for 64-bit pointers
 MINI_ARENA = 256 << 10
 
+# Programs that --store-entry does not run, and why. T7's store entry puts what a module's variable
+# holds into the shared space, whose objects have no identity number yet (gc::identity(); with
+# threads, SPEC.md 5.3).
+STORE_ENTRY_NOT_RUN: dict[str, str] = {
+    "generic_hashed": "a module's dict of objects without a hash of their own, keyed by identity",
+    "identity_keys": "a cached method's cache, a module's dict, hashes its self by identity",
+    "std_json": "json.encoder finds circular references by id()",
+    "std_pprint": "pprint finds recursion by id()",
+    "vm_dynamic_compat_objects": "the hash of a bound method, by its self's identity",
+    "vm_dynamic_function_identity": "id() of a module's function",
+}
+
+# Programs that --stress does not run, and why
+STRESS_NOT_RUN: dict[str, str] = {
+    "set_of_objects_hashes": "it checks its own time, with 50,000 objects live at every collection",
+}
+
 # Under --gc-mini: the host tests of the precise collector's own contract, not run
 MINI_NOT_RUN = {
     # reads an object through a raw pointer with no root: the mini collector's scan finds the
@@ -571,7 +618,8 @@ MINI_ARENA_NEEDS = {
     "int_divide_big": 2 << 20,
 }
 
-RESERVED_FLAGS = "-Wreserved-identifier -Werror=reserved-identifier -Werror=return-type -Werror=tautological-compare"
+# (-Wno-reserved-module-identifier: a module of the program may be named _scan)
+RESERVED_FLAGS = "-Wreserved-identifier -Werror=reserved-identifier -Werror=return-type -Werror=tautological-compare -Wno-reserved-module-identifier"
 
 
 def reserved_env(cc: str, env: dict[str, str] | None) -> dict[str, str] | None:
@@ -595,7 +643,7 @@ def main() -> int:
                     help="build with T7's store entry on (SNAKEHEAD_GC_STORE_ENTRY; clang and GCC)")
     ap.add_argument("--release", action="store_true", help="build in the release profile (snakehead build --release)")
     ap.add_argument("--stress", action="store_true",
-                    help="collect at every safe point of the shadow stack (SNAKEHEAD_GC_STRESS, SNAKEHEAD_SHADOW_STACK=live; clang and GCC)")
+                    help="collect at every safe point of the shadow stack (SNAKEHEAD_GC_STRESS, SNAKEHEAD_SHADOW_STACK=check; clang and GCC)")
     ap.add_argument("--gc-mini", type=int, nargs="?", const=MINI_ARENA, metavar="BYTES",
                     help="build with the mini collector (--gc mini) in an arena of BYTES (default "
                          f"{MINI_ARENA}), so that it collects often; clang and GCC")
@@ -619,7 +667,7 @@ def main() -> int:
     if args.stress:
         # the shadow stack's frames and safe points in the generated code, each safe point a
         # whole collection, freed cells poisoned
-        os.environ["SNAKEHEAD_SHADOW_STACK"] = os.environ.get("SNAKEHEAD_SHADOW_STACK", "live")
+        os.environ["SNAKEHEAD_SHADOW_STACK"] = os.environ.get("SNAKEHEAD_SHADOW_STACK", "check")
         os.environ["SNAKEHEAD_NO_CACHE"] = "1"
     if defines:
         if any(cc.split("=")[0] not in ("clang", "gcc", "wasm") for cc in toolchains):
@@ -646,6 +694,12 @@ def main() -> int:
     for program, py_file, snakehead_file, pargs in programs:
         if args.gc_mini is not None and program in MINI_NOT_RUN:
             rows.append(f"| {program} | | not run with the mini collector: {MINI_NOT_RUN[program]} | | | |")
+            continue
+        if args.store_entry and program in STORE_ENTRY_NOT_RUN:
+            rows.append(f"| {program} | | not run with the store entry: {STORE_ENTRY_NOT_RUN[program]} | | | |")
+            continue
+        if args.stress and program in STRESS_NOT_RUN:
+            rows.append(f"| {program} | | not run under --stress: {STRESS_NOT_RUN[program]} | | | |")
             continue
         needs = needs_python(py_file)
         if needs is not None and sys.version_info < needs:
@@ -746,7 +800,8 @@ def main() -> int:
             exc = exception_type(py.stderr) or "none"
             stdout_text = ("same" if r.stdout == py.stdout
                            else "known difference (SPEC.md 8.1 item 3)" if wasm_known
-                           else "known difference (SPEC.md 8.1 item 1)" if stdout_known else "DIFFERENT")
+                           else "known difference (SPEC.md 8.1 item 1)" if stdout_known
+                           else f"DIFFERENT ({first_difference(r.stdout, py.stdout)[:300].replace('|', '/')})")
             report_text = "" if not compared or not py_report else (
                 "known difference (SPEC.md 8.1 item 3: RecursionError at 200)" if depth_known
                 else "known difference (CodeView)" if known and same[3]

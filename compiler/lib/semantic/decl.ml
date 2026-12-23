@@ -15,6 +15,9 @@ let error = Syntax.Diag.error
 
 (* Whether two signatures take and give the same types (an override keeps its base's). *)
 let same_signature (a : signature) (b : signature) =
+  (* (a Self is the Self of either class) *)
+  let rec norm t = match t with TClass { cself = true; _ } -> TVar "Self" | t -> map_ty norm t in
+  let equal_ty x y = equal_ty x y || (mentions_self x && mentions_self y && equal_ty (norm x) (norm y)) in
   List.length a.params = List.length b.params
   && List.for_all2 (fun x y -> equal_ty x.pty y.pty && x.pkind = y.pkind && (x.pkind <> KwOnly || x.pname = y.pname)) a.params b.params
   && equal_ty a.ret b.ret
@@ -73,6 +76,14 @@ let rec const_shape (e : A.expr) =
 (* A parameter's default of a shape that is not a constant: the error says why. A list, dict
    or set is one object CPython makes when the def runs, which every call shares and may
    change. Module_shape and the signature both check with it. *)
+(* (a built-in as a value is a lambda, which no function holds here) *)
+let check_builtin_default (d : A.expr) =
+  match d.desc with
+  | A.Name (("int" | "float" | "str" | "bool" | "len" | "abs" | "repr" | "hash" | "min" | "max" | "sum" | "sorted" | "list" | "tuple"
+            | "dict" | "set" | "reversed" | "iter" | "next" | "print" | "ord" | "chr" | "round" | "range" | "enumerate" | "zip") as n)
+    when dynamic_now () -> error d.loc "the built-in %s as a default value is not supported yet" n
+  | _ -> ()
+
 let check_default (d : A.expr) =
   match d.desc with
   | A.List _ | A.Dict _ | A.Set _ | A.ListComp _ | A.DictComp _ | A.SetComp _ ->
@@ -130,7 +141,12 @@ let ctor_params c =
     | `Own m -> m.msig.params
     | `Gen d -> dc_init_params d
     | `None -> [] in
-  if c.origin = None then params else List.map (fun p -> { p with pty = member_ty c p.pty }) params
+  if List.for_all (fun (k : cls) -> k.origin = None) (c :: strict_ancestors c) && not (List.exists (fun p -> mentions_self p.pty) params) then params else List.map (fun p -> { p with pty = member_ty c p.pty }) params
+
+(* Whether [e] is `type(self)` *)
+let type_self (e : A.expr) = match e.desc with
+  | A.Call ({ desc = A.Name "type"; _ }, [ { desc = A.Name "self"; _ } ], []) -> true
+  | _ -> false
 
 (* __init__ must give every object all its fields before anything can see it:
    a new field is assigned at the top level of __init__ (not under an if or a
@@ -141,13 +157,16 @@ let init_shape (c : cls) (body : A.stmt list) =
   (* (a host class's properties are there as its fields are: `self.x = v` and `self.x` call
      the host once its __init__ ran) *)
   let rec base_fields (k : cls) =
+    let k = generic_of k in
     (match k.base with Some b -> base_fields b | None -> []) @ List.map (fun f -> f.fname) k.fields
     @ List.filter_map (fun (m : meth) -> if is_host_property m then Some m.mname else None) k.methods in
   let inherited = match c.base with Some b -> base_fields b | None -> [] in
   (* the base's fields exist once super().__init__ ran (from the start when it does not call it:
      a base without an __init__ of its own) *)
   let super_at = List.find_index W.is_super_init body in
-  let self_target (t : A.expr) = match t.desc with A.Attribute ({ desc = A.Name "self"; _ }, f) -> Some f | _ -> None in
+  (* (a property with a setter is no field: `self.x = v` calls a method on self) *)
+  let settable f = match find_method c f with Some m -> is_user_property m && property_setter m <> None | None -> false in
+  let self_target (t : A.expr) = match t.desc with A.Attribute ({ desc = A.Name "self"; _ }, f) when not (settable f) -> Some f | _ -> None in
   (* the targets a statement assigns, in order: those of `a = b = v` and the leaves of
      `self.x, (self.y, z) = v` too *)
   let rec leaves (t : A.expr) = match t.desc with
@@ -171,7 +190,7 @@ let init_shape (c : cls) (body : A.stmt list) =
         let ts = match st.s with A.AugAssign (t, _, _) -> [ t ] | _ -> targets st in
         List.iter (fun t ->
             match self_target t with
-            | Some f when not (List.mem f top_fields) && not (List.mem f inherited) ->
+            | Some f when not (List.mem f top_fields) && not (List.mem f inherited) && const_owner c f = None ->
               error st.sloc "self.%s is assigned only on some paths: assign every field at the top level of __init__" f
             | _ -> ()) ts;
         nested_assigns st)) (W.blocks s)
@@ -184,6 +203,11 @@ let init_shape (c : cls) (body : A.stmt list) =
   let rec uses_self (e : A.expr) =
     match e.desc with
     | A.Attribute ({ desc = A.Name "self"; _ }, f) when Hashtbl.mem assigned f -> ()
+    | A.Attribute (t, _) when type_self t -> ()   (* its class *)
+    (* its static and class methods read no field *)
+    | A.Attribute ({ desc = A.Name "self"; _ }, f)
+      when (match find_method c f with Some m -> is_class_level m | None -> false)
+        || const_owner c f <> None -> ()   (* (the class's, where the object has none) *)
     | A.Name "self" | A.Attribute ({ desc = A.Name "self"; _ }, _) ->
       error e.loc "self is used before every field is assigned: assign the fields first in __init__"
     | A.Call ({ desc = A.Attribute ({ desc = A.Call ({ desc = A.Name "super"; _ }, [], []); _ }, m); _ }, _, _) when m <> "__init__" ->
@@ -236,11 +260,19 @@ let rec signature ~const ?(loc = A.no_loc) ?none_params menv (f : A.funcdef) ~is
 and plain_signature ~const ?(loc = A.no_loc) ?(none_params = false) menv (f : A.funcdef) ~is_method : signature =
   let a = f.fargs in
   (match a.kwarg with
+   | Some _ when dynamic_now () -> ()   (* dynamic code: a dict[str, Any] (below) *)
    | Some k -> error k.aloc "**%s is not supported: name the keyword parameters (after * they can only be passed by keyword)" k.name
    | None -> ());
   (* by position: those before / only so; then *args, then the keyword-only ones *)
   let positional = List.map (fun x -> (x, PosOnly)) a.posonlyargs @ List.map (fun x -> (x, Positional)) a.args in
-  let positional = if is_method then (match positional with
+  let bound k = is_method && List.exists (fun (d : A.expr) -> d.desc = A.Name k) f.decorators in
+  let saved_ann = fctx.self_ann in
+  if bound "staticmethod" then fctx.self_ann <- `Static;
+  Fun.protect ~finally:(fun () -> fctx.self_ann <- saved_ann) @@ fun () ->
+  let positional = if bound "staticmethod" then positional else if bound "classmethod" then (match positional with
+      | ({ name = "cls"; _ }, _) :: rest -> rest
+      | (x, _) :: _ -> error x.aloc "a class method's first parameter must be cls"
+      | [] -> error loc "a class method needs cls") else if is_method then (match positional with
       | ({ name = "self"; _ }, _) :: rest -> rest
       | (x, _) :: _ -> error x.aloc "a method's first parameter must be self"
       | [] -> error loc "a method needs self") else positional in
@@ -291,7 +323,9 @@ and plain_signature ~const ?(loc = A.no_loc) ?(none_params = false) menv (f : A.
         error x.aloc "*%s: Unpack[...] is not supported: annotate *%s with the type of each argument" x.name x.name
       | _ -> [ make x (TTupleOf (param_ty npos x)) VarArgs None ]) in
   let kwonly = List.map2 (fun (x : A.arg) d -> make x (param_ty (-1) x) KwOnly d) a.kwonlyargs a.kw_defaults in
-  let params = params @ vararg @ kwonly in
+  let kwarg = List.map (fun (x : A.arg) -> make x (TDict (TStr, param_ty (-1) x)) KwArgs None) (Option.to_list a.kwarg) in
+  let params = params @ vararg @ kwonly @ kwarg in
+  if dynamic_now () then List.iter (fun p -> Hashtbl.replace dynamic_params p.pvar.vid ()) params;
   let ret =
     match f.returns with
     | Some r -> ann_ty menv r
@@ -426,6 +460,7 @@ let module_shape ?(type_checking = false) (body : A.stmt list) =
   let defaults (f : A.funcdef) =
     (* what would run at import time; the shapes pure_expr lets through are checked again with
        the signature *)
+    List.iter check_builtin_default (f.fargs.defaults @ List.filter_map Fun.id f.fargs.kw_defaults);
     List.iter (fun (d : A.expr) -> if not (pure d) then check_default d) f.fargs.defaults;
     List.iter (fun d -> match d with Some (d : A.expr) when not (pure d) -> check_default d | _ -> ()) f.fargs.kw_defaults
   in
@@ -462,27 +497,43 @@ let module_shape ?(type_checking = false) (body : A.stmt list) =
                     List.iter (fun (x : A.expr) -> if not (pure x) then error x.loc "a metadata value must be a constant")
                       (List.filter_map Fun.id ks @ vs)
                   | _ -> if not (pure k.value) then error k.value.loc "a field default must be a constant") kws
+            | A.AnnAssign (_, ann, Some _, _) when Class_consts.mark_of ann <> None -> ()
             | A.AnnAssign (_, _, Some v, _) -> if not (pure v) then error v.loc "a field default must be a constant"
             | A.FunctionDef f ->
               (* an Enum's static and class methods and properties: their decorators are known *)
               let known (d : A.expr) =
                 (enum && (match d.desc with A.Name ("staticmethod" | "classmethod" | "property") -> true | _ -> false))
                 || (match d.desc with A.Name ("abstractmethod" | "abc.abstractmethod") -> true | _ -> false)
-                || (match d.desc with A.Name "property" -> true | _ -> false) in
+                || (match d.desc with A.Name ("property" | "staticmethod" | "classmethod") -> true | _ -> false) in
               (* a script class's read-only property: a getter of self alone, not a dunder *)
               if not enum then
                 List.iter (fun (d : A.expr) ->
                     match d.desc with
+                    | A.Name ("staticmethod" | "classmethod" as k) ->
+                      if String.length f.fname > 1 && String.sub f.fname 0 2 = "__" then error d.loc "a @%s named %s is not supported" k f.fname;
+                      if List.length (List.filter (fun (d : A.expr) -> match d.desc with A.Name ("staticmethod" | "classmethod" | "property") -> true | _ -> false) f.decorators) > 1 then
+                        error d.loc "a method decorated with two of @staticmethod, @classmethod and @property is not supported"
                     | A.Name "property" ->
                       if String.length f.fname > 1 && String.sub f.fname 0 2 = "__" then error d.loc "a property named %s is not supported" f.fname;
                       (match f.fargs.args with
                        | [ { name = "self"; _ } ] when f.fargs.vararg = None && f.fargs.kwarg = None && f.fargs.kwonlyargs = [] -> ()
                        | _ -> error st.sloc "a property's getter takes self alone")
-                    | A.Attribute ({ desc = A.Name _; _ }, ("setter" | "deleter")) ->
-                      error d.loc "a property's setter and deleter are not supported yet (a read-only property is)"
+                    | A.Attribute ({ desc = A.Name p; _ }, "setter") ->
+                      if p <> f.fname then error st.sloc "@%s.setter decorates a method of another name, %s: not supported (def %s)" p f.fname p;
+                      let getter (g : A.stmt) = match g.s with
+                        | A.FunctionDef g -> g.fname = p && List.exists (fun (d : A.expr) -> d.desc = A.Name "property") g.decorators
+                        | _ -> false in
+                      if not (List.exists getter (List.filteri (fun i _ -> i < j) c.cbody)) then
+                        error d.loc "@%s.setter needs the @property %s before it in the same class" p p;
+                      if List.length f.decorators > 1 then error d.loc "a property's setter takes no other decorator";
+                      (match f.fargs.args with
+                       | [ { name = "self"; _ }; _ ] when f.fargs.posonlyargs = [] && f.fargs.vararg = None && f.fargs.kwarg = None && f.fargs.kwonlyargs = [] && f.fargs.defaults = [] -> ()
+                       | _ -> error st.sloc "a property's setter takes self and one value")
+                    | A.Attribute ({ desc = A.Name _; _ }, "deleter") -> error d.loc "a property's deleter is not supported yet"
                     | _ -> ()) f.decorators;
               List.iter (fun d -> if is_overload_dec d then error d.A.loc "overloaded methods are not supported yet (overloaded module functions are)") f.decorators;
-              List.iter (fun d -> if not (is_claim d) && not (known d) then error d.A.loc "method decorators are not supported yet") f.decorators;
+              let setter (d : A.expr) = (not enum) && (match d.desc with A.Attribute ({ desc = A.Name _; _ }, "setter") -> true | _ -> false) in
+              List.iter (fun d -> if not (is_claim d) && not (known d) && not (setter d) then error d.A.loc "method decorators are not supported yet") f.decorators;
               (* CPython evaluates a method's default in the class body, where the class's own
                  names (a field's default, a method) hide the module's *)
               let rec own_read (x : A.expr) =
@@ -655,6 +706,31 @@ let declare_classes menv mod_name (ordered : A.stmt list) =
 let dc_unsafe_hash : cls list ref = ref []
 let dc_kw_only : cls list ref = ref []
 
+(* `class IntBox(Box[int])`, `class Pair[T](Box[list[T]])`: the base is the instance the class names.
+   A type parameter of the class and one of a generic class above it may share a name only where they
+   are the same type (`class Sub[T](Box[T])`), since a member's type names its class's (Types.member_ty). *)
+let generic_base menv (cls : cls) loc (b : A.expr) =
+  let saved = fctx.type_vars and saved_b = fctx.type_bounds in
+  fctx.type_vars <- List.map (fun (t : A.type_param) -> t.tname) cls.tparams;
+  fctx.type_bounds <- type_param_bounds menv cls.tparams;
+  let t = Fun.protect ~finally:(fun () -> fctx.type_vars <- saved; fctx.type_bounds <- saved_b) (fun () -> ann_ty menv b) in
+  match t with
+  | TClass ({ origin = Some g; _ } as i) ->
+    if g == cls then error loc "%s cannot derive from itself" cls.cname;
+    if g.ckind <> CKPlain then error loc "deriving from %s is not supported" (ty_name t);
+    cls.base <- Some i;
+    let named = Hashtbl.create 4 in
+    let note n t =
+      match Hashtbl.find_opt named n with
+      | Some u when not (equal_ty t u) ->
+        error loc "the type parameter %s names %s in one class of %s's chain and %s in another: not supported yet; give the type parameter of %s another name"
+          n (ty_name t) cls.cname (ty_name u) cls.cname
+      | _ -> Hashtbl.replace named n t in
+    List.iter (fun (p : A.type_param) -> note p.tname (TVar p.tname)) cls.tparams;
+    List.iter (fun (k : cls) ->
+        if k.origin <> None then List.iter2 (fun (p : A.type_param) a -> note p.tname a) (generic_of k).tparams k.targs) (i :: strict_ancestors i)
+  | t -> error loc "deriving from %s is not supported" (ty_name t)
+
 (* A class's base and decorators (@dataclass, @dataclass(frozen=True, order=True, ...)). *)
 let class_header menv (cls, (c : A.classdef), (s : A.stmt)) =
   let structural = match c.bases with
@@ -692,11 +768,13 @@ let class_header menv (cls, (c : A.classdef), (s : A.stmt)) =
      | Some (GClass bc) ->
        let rec reaches (k : cls) = k == cls || (match k.base with Some x -> reaches x | None -> false) in
        if reaches bc then error loc "%s cannot derive from itself" cls.cname;
+       if bc.tparams <> [] then
+         error loc "the generic class %s needs its type arguments here: %s[%s]" b b (String.concat ", " (List.map (fun (p : A.type_param) -> p.tname) bc.tparams));
        cls.base <- Some bc
      | _ -> error loc "unknown base class %s" b)
-   | [ { desc = A.Subscript _; loc } ] -> error loc "deriving from a generic class is not supported yet"
+   | [ ({ desc = A.Subscript _; loc } as b) ] -> generic_base menv cls loc b
    | _ -> error s.sloc "multiple inheritance is not supported");
-  (match cls.base with Some b when not b.cbuiltin -> b.subclasses <- b.subclasses @ [ cls ] | _ -> ());
+  (match cls.base with Some b when not b.cbuiltin -> let b = generic_of b in b.subclasses <- b.subclasses @ [ cls ] | _ -> ());
   List.iter (fun (d : A.expr) ->
       cls.decorators <- cls.decorators @ [ d.loc ];
       match d.desc with
@@ -728,7 +806,16 @@ let class_header menv (cls, (c : A.classdef), (s : A.stmt)) =
   if cls.dorder && not cls.deq then error s.sloc "@dataclass(order=True) needs eq=True (CPython raises ValueError)";
   (* a generated __hash__ (an explicit one wins, class_members): eq and frozen, or unsafe_hash;
      a NamedTuple hashes as its tuple instead (Structural.nt_decls) *)
-  cls.dhash <- cls.dataclass && cls.ckind = CKPlain && (List.memq cls !dc_unsafe_hash || (cls.deq && cls.frozen))
+  cls.dhash <- cls.dataclass && cls.ckind = CKPlain && (List.memq cls !dc_unsafe_hash || (cls.deq && cls.frozen));
+  (* the instances made of it already (a class above it derives from `Box[Item[int]]`) *)
+  List.iter (fun (i : cls) ->
+      if (match i.origin with Some g -> g == cls | None -> false) then begin
+        i.base <- instance_base cls i.targs;
+        i.dataclass <- cls.dataclass; i.frozen <- cls.frozen; i.deq <- cls.deq; i.dorder <- cls.dorder; i.drepr <- cls.drepr;
+        i.dhash <- cls.dhash; i.dslots <- cls.dslots; i.dnoinit <- cls.dnoinit; i.ckind <- cls.ckind
+      end) pctx.instances;
+  if cls.dataclass && (match cls.base with Some b -> List.exists (fun (k : cls) -> k.origin <> None && k.dataclass) (b :: strict_ancestors b) | None -> false) then
+    error s.sloc "a dataclass deriving from a generic dataclass is not supported yet"
 
 (* The module's constants (NAME: Final = value of literals and constants); its other variables
    are the initialisation's (Check.module_init). *)
@@ -777,9 +864,14 @@ let check_special_method cls (s : A.stmt) (f : A.funcdef) (msig : signature) =
     error s.sloc "%s must be `def %s(self) -> str`" f.fname f.fname;
   (* the report of an uncaught exception and the traceback module call an exception class's own
      __str__ through a registration beside its descriptor, which a template has one of per
-     instantiation (E3) *)
+     instantiation (E3); so do str(e) and repr(e) where only the object tells the class *)
   if f.fname = "__str__" && cls.tparams <> [] && Hir.subclass cls Exceptions.base_exc then
     error s.sloc "a generic exception class's own __str__ is not supported by Snakehead yet: the report of an uncaught exception cannot call it (SPEC.md 4.2); define it on a class that is not generic";
+  if f.fname = "__repr__" && cls.tparams <> [] && Hir.subclass cls Exceptions.base_exc then
+    error s.sloc "a generic exception class's own __repr__ is not supported yet: repr(e) of a base class's variable cannot call it; define it on a class that is not generic";
+  (* an exception in an f-string or format() shows its str() (Builtins.exc_text) *)
+  if f.fname = "__format__" && Hir.subclass cls Exceptions.base_exc then
+    error s.sloc "a __format__ of an exception class is not supported yet: an f-string and format() show an exception by its __str__";
   if f.fname = "__format__" && ((match msig.params with [ p ] -> p.pty <> TStr || p.pkind = KwOnly | _ -> true) || msig.ret <> TStr) then
     error s.sloc "__format__ must be `def __format__(self, spec: str) -> str`";
   if f.fname = "__post_init__" && not cls.dataclass then error s.sloc "__post_init__ outside a dataclass is never called";
@@ -794,10 +886,64 @@ let check_special_method cls (s : A.stmt) (f : A.funcdef) (msig : signature) =
   if f.fname = "__init__" && (match f.returns with Some { desc = A.Constant A.None_; _ } -> false | _ -> true) then
     error s.sloc "__init__ must be annotated -> None";
   if f.fname = "__enter__" && List.length f.fargs.args <> 1 then error s.sloc "__enter__ takes only self";
+  (* compiled code reads and sets a field where it lies: these would never be called *)
+  if List.mem f.fname [ "__getattr__"; "__getattribute__"; "__setattr__"; "__delattr__" ] then
+    error s.sloc "%s is not supported: attributes are read and set directly, without calling it" f.fname;
   (* CPython calls __del__ when the last reference goes; compiled objects are freed by
      the collector, which runs no user code (specification 5) *)
   if f.fname = "__del__" then
     error s.sloc "__del__ is not supported: compiled objects are freed without running user code; release resources in __exit__ (a with statement)"
+
+(* The shapes of the calls of cls in a class method, or of `type(self)` ([of_self]). *)
+let cls_calls ?(of_self = false) (f : A.funcdef) =
+  let found = ref [] in
+  let rec expr (e : A.expr) =
+    (match e.desc with
+     | A.Call (callee, args, kws)
+       when (if of_self then type_self callee else callee.desc = A.Name "cls") && List.for_all (fun (a : A.expr) -> match a.desc with A.Starred _ -> false | _ -> true) args
+         && List.for_all (fun (k : A.keyword) -> k.arg <> None) kws ->
+       let shape = (List.length args, List.map (fun (k : A.keyword) -> Option.get k.arg) kws) in
+       if not (List.mem shape !found) then found := !found @ [ shape ]
+     | _ -> ());
+    List.iter expr (W.children e) in
+  let rec body b = List.iter (fun s -> List.iter expr (W.stmt_exprs s)) b; nested b
+  and nested b = List.iter (fun (s : A.stmt) -> match s.s with A.FunctionDef g -> body g.body | _ -> List.iter nested (W.blocks s)) b in
+  body f.body;
+  !found
+
+(* The shapes of the calls of cls that every call of the class method evaluates (or raises before):
+   none of a generator's or a coroutine's, whose call runs nothing. *)
+let sure_cls_calls (f : A.funcdef) =
+  let found = ref [] in
+  let rec expr (e : A.expr) =
+    match e.desc with
+    | A.Lambda _ | A.ListComp _ | A.SetComp _ | A.DictComp _ | A.GeneratorExp _ -> ()
+    | A.IfExp (c, _, _) -> expr c
+    | A.BoolOp (_, x :: _) -> expr x
+    | A.Compare (a, _, b :: _) -> expr a; expr b
+    | A.Call ({ desc = A.Name "cls"; _ }, args, kws) ->
+      if List.for_all (fun (a : A.expr) -> match a.desc with A.Starred _ -> false | _ -> true) args
+         && List.for_all (fun (k : A.keyword) -> k.arg <> None) kws then
+        found := (List.length args, List.map (fun (k : A.keyword) -> Option.get k.arg) kws) :: !found;
+      List.iter expr (W.children e)
+    | _ -> List.iter expr (W.children e) in
+  let rec leaves (s : A.stmt) = match s.s with
+    | A.Return _ | A.Raise _ -> true
+    | A.FunctionDef _ -> false
+    | _ -> List.exists (List.exists leaves) (W.blocks s) in
+  let rec body = function
+    | [] -> ()
+    | (s : A.stmt) :: rest -> (
+      match s.s with
+      | A.Return _ | A.Raise _ -> List.iter expr (W.stmt_exprs s)
+      | A.Expr _ | A.Assign _ | A.AnnAssign _ | A.AugAssign _ -> List.iter expr (W.stmt_exprs s); body rest
+      | _ -> if not (leaves s) then body rest) in
+  if not (f.is_async || W.contains_yield f.body) then body f.body;
+  !found
+
+(* Those of each class method, and of each method whose signature names Self, by Hir.meth_key (a generator's body moves to its function).
+   Lifetime: the process; a program's classes set theirs as they are declared. *)
+let class_method_calls : (string, (int * string list) list) Hashtbl.t = Hashtbl.create 8
 
 (* A method of [cls], declared (its signature). A generator or async method becomes the
    generator function Class_method (self first), which the method calls: that function's
@@ -807,7 +953,10 @@ let declare_method menv ~const cls (s : A.stmt) (f : A.funcdef) =
     (* a Protocol's method: a signature, its body `...` (or a docstring) *)
     if String.length f.fname > 1 && String.sub f.fname 0 2 = "__" then error s.sloc "a Protocol's %s is not supported yet (plain methods are)" f.fname;
     if f.type_params <> [] then error s.sloc "a generic method in a Protocol is not supported yet";
-    List.iter (fun (d : A.expr) -> match d.desc with A.Name "property" -> error d.loc "a property in a Protocol is not supported yet" | _ -> ()) f.decorators;
+    List.iter (fun (d : A.expr) -> match d.desc with
+        | A.Name "property" -> error d.loc "a property in a Protocol is not supported yet"
+        | A.Name ("staticmethod" | "classmethod" as k) -> error d.loc "a @%s in a Protocol is not supported yet" k
+        | _ -> ()) f.decorators;
     if f.fargs.defaults <> [] then error s.sloc "a default value in a Protocol's method is not supported yet";
     if f.is_async || W.contains_yield f.body then error s.sloc "a generator or async method in a Protocol is not supported yet";
     List.iter (fun (st : A.stmt) ->
@@ -824,18 +973,20 @@ let declare_method menv ~const cls (s : A.stmt) (f : A.funcdef) =
   if List.exists (fun (d : A.expr) -> match d.desc with A.Name "property" -> true | _ -> false) f.decorators
      && (f.is_async || W.contains_yield f.body || f.type_params <> []) then
     error s.sloc "a property that is a generator, a coroutine or generic is not supported";
-  let decorators = List.filter (fun (d : A.expr) -> match d.desc with A.Name "property" -> false | _ -> true) decorators in
+  let decorators = List.filter (fun (d : A.expr) -> match d.desc with A.Name ("property" | "staticmethod" | "classmethod") -> false | _ -> true) decorators in
   let claims = claims_of menv "method" decorators in
   let key = Stdmods.abstract_key cls f.fname in
   if claims.c_final <> None then Hashtbl.replace final_methods key ();
   if claims.c_override <> None then Hashtbl.replace override_methods key ();
   (* `other: object` of __eq__ is the class, or, in an override of a base's __eq__ that took it
      so, that base's class: the override keeps its base's signature, so that a == through the
-     base calls it (an `other` of a subclass is then narrowed with isinstance) *)
-  fctx.eq_other <- Some (match Option.bind cls.base (fun b -> find_method b "__eq__") with
-      | Some { mcls; msig = { params = [ { pty = TClass c; _ } ]; _ }; _ } when mcls.chost = None && not mcls.cbuiltin && subclass cls c -> c
-      | _ -> cls);
+     base calls it (an `other` of a subclass is then narrowed with isinstance). In dynamic code it
+     is what `object` is anywhere else, an Any: == there has operands of every type *)
+  fctx.eq_other <- (match Option.bind cls.base (fun b -> find_method b "__eq__") with
+      | Some { mcls; msig = { params = [ { pty = TClass c; _ } ]; _ }; _ } when mcls.chost = None && not mcls.cbuiltin && subclass cls c -> Some c
+      | _ -> if Hashtbl.mem Types.dynamic_mods cls.cmod then None else Some cls);
   let msig = Fun.protect ~finally:(fun () -> fctx.eq_other <- None) (fun () -> signature ~const ~loc:s.sloc menv f ~is_method:true) in
+  let whole = f in
   let mdoc = W.docstring f.body in
   let gen = ref None in
   let msig, f =
@@ -844,7 +995,7 @@ let declare_method menv ~const cls (s : A.stmt) (f : A.funcdef) =
       if Hashtbl.mem menv.globals gname then error s.sloc "%s.%s would clash with the name %s" cls.cname f.fname gname;
       gen := Some (cls, s, f, gname);
       (* the generator function takes the method's parameters (self first) as they came *)
-      let name (a : A.arg) = A.mk (A.Name a.name) s.sloc in
+      let name (a : A.arg) = A.mk (A.Name (if a.name = "cls" then Hidden.class_object else a.name)) s.sloc in
       let names = List.map name (f.fargs.posonlyargs @ f.fargs.args)
                   @ List.map (fun a -> A.mk (A.Starred (name a)) s.sloc) (Option.to_list f.fargs.vararg) in
       let kws = List.map (fun (a : A.arg) -> { A.arg = Some a.name; value = name a; kloc = s.sloc }) f.fargs.kwonlyargs in
@@ -867,8 +1018,31 @@ let declare_method menv ~const cls (s : A.stmt) (f : A.funcdef) =
   let m = { mname = f.fname; mcls = cls; msig; mbody = []; mloc = s.sloc; mdoc;
             mast = f; mraises = []; mfails = false; mvirtual = false; moverrides = [];
             mnoalloc = claims.c_noalloc; mnoraise = claims.c_noraise; munsafe = None; mhost = None; mmono = [] } in
+  let of_self = not (is_class_level m) && signature_names_self msig in
+  if is_class_method m || of_self then Hashtbl.replace class_method_calls (meth_key m) (cls_calls ~of_self whole);
   cls.methods <- cls.methods @ [ m ];
   !gen
+
+(* A property's setter (`@x.setter`), a method under a hidden name (Hir.property_setter): one
+   value, of the type the getter gives, and no result. *)
+let declare_setter menv ~const cls (s : A.stmt) (f : A.funcdef) =
+  if cls.ckind = CKProtocol then error s.sloc "a property in a Protocol is not supported yet";
+  if cls.frozen then error s.sloc "a property's setter in a frozen dataclass is not supported";
+  if Hashtbl.mem dynamic_mods cls.cmod then error s.sloc "a property's setter in a dynamic module is not supported yet";
+  if f.is_async || W.contains_yield f.body then error s.sloc "a property's setter that is a generator or a coroutine is not supported";
+  (match f.returns with
+   | Some { desc = A.Constant A.None_; _ } -> ()
+   | None when !Implicit.active -> ()
+   | _ -> error s.sloc "a property's setter must be annotated -> None");
+  Hashtbl.replace Syntax.Diag.shown_names (setter_prefix ^ f.fname) f.fname;
+  ignore (declare_method menv ~const cls s { f with fname = setter_prefix ^ f.fname; decorators = [] });
+  let last l = List.nth l (List.length l - 1) in
+  let m = last cls.methods in
+  let g = List.find (fun (g : meth) -> g.mname = f.fname) cls.methods in
+  match m.msig.params with
+  | [ p ] when not (Implicit.is_placeholder p.pty || Implicit.is_placeholder g.msig.ret || equal_ty p.pty g.msig.ret) ->
+    error s.sloc "the setter of %s takes %s and its getter gives %s: not supported yet (the same type in both)" f.fname (ty_name p.pty) (ty_name g.msig.ret)
+  | _ -> ()
 
 (* The __init__ that makes the base of [b]'s subclasses: its own or an inherited one, or the
    one a dataclass generates (Hir.init_source). *)
@@ -1058,6 +1232,11 @@ let dc_fields_of (cls : cls) (own : field list) =
   cls.fields <- List.filter (fun (f : field) -> not f.fopts.finitvar && not (redefined f)) own;
   List.iter (fun (k : const) ->
       if List.exists (fun (f : field) -> f.fname = k.kname) dfields then error k.kvalue.loc "%s is both a ClassVar and a field" k.kname) cls.classvars;
+  List.iter (fun (f : field) ->
+      match Option.bind cls.base (fun b -> const_owner b f.fname) with
+      | Some o -> error f.floc "the field %s of %s has the name of a constant of the class %s: not supported yet" f.fname cls.cname o.cname
+      | None -> ()) dfields;
+  List.iter (fun (n, _) -> if List.exists (fun (f : field) -> f.fname = n) dfields then error cls.cloc "%s is both a constant of the class %s and a field" n cls.cname) cls.moved;
   (* CPython's rule for the positional parameters of the generated __init__ *)
   let seen = ref None in
   List.iter (fun (f : field) ->
@@ -1153,6 +1332,35 @@ let class_members menv ~const (cls, (c : A.classdef), (_ : A.stmt)) =
            if not required then cls.ckind <- CKTypedDict (nr @ [ f ])
          | _ -> ());
         []
+      | A.AnnAssign ({ desc = A.Name f; loc }, ann, Some v, _) when Class_consts.mark_of ann <> None ->
+        (* a constant of the class (Class_consts): a number, or the module's variable holding it *)
+        let final, t = Option.get (Class_consts.mark_of ann) in
+        (match Option.bind cls.base (fun b -> Option.map (fun o -> (b, o)) (const_owner b f)) with
+         | Some (_, o) when List.mem f o.finals ->
+           error s.sloc "Cannot assign to final name \"%s\" (declared in base class \"%s\")" f o.cname
+         | _ -> ());
+        if final then cls.finals <- cls.finals @ [ f ];
+        let add_field fty = cls.fields <- cls.fields @ [ { fname = f; fty; fdefault = None; floc = loc; fopts = plain_fopts () } ] in
+        (match v.desc with
+         | A.Name h when Hashtbl.mem Class_consts.constant_of h ->
+           cls.moved <- cls.moved @ [ (f, h) ];
+           if is_instance_attribute cls f then begin
+             match t with
+             | Some t -> add_field (ann_ty menv t)
+             | None -> error s.sloc "an object is given a %s of its own over the class's: annotate it here (%s: T = ...)" f f
+           end
+         | _ ->
+           let x = at_def_time (fun () -> unwiden (const menv v)) in
+           let ty = match t with Some t -> ann_ty menv t | None -> x.ty in
+           let x = expect_ty v.loc ~target:ty x in
+           let x =
+             if x.ty = TInt && !Syntax.Int_mode.bigint && const_value x = None then
+               Option.value (exact_int_const x) ~default:x
+             else x in
+           cls.classvars <- cls.classvars @ [ { kname = f; kty = ty; kvalue = x; kint = (if ty = TInt then const_value x else None);
+                                                 kmod = cls.cmod; kruntime = None; kcls = Some cls } ];
+           if is_instance_attribute cls f then add_field ty);
+        []
       | A.AnnAssign ({ desc = A.Name f; loc }, ann, d, _) when wrapped_ann menv "ClassVar" ann <> None ->
         (* a class-level constant: a static member *)
         let t = Option.get (wrapped_ann menv "ClassVar" ann) in
@@ -1193,13 +1401,15 @@ let class_members menv ~const (cls, (c : A.classdef), (_ : A.stmt)) =
         (* a method defined again (CPython keeps the later def; mypy --strict rejects it,
            [no-redef]); overloads are answered below *)
         let overload (g : A.funcdef) = List.exists is_overload_dec g.decorators in
+        let setter (g : A.funcdef) = List.exists (fun (d : A.expr) -> match d.desc with A.Attribute ({ desc = A.Name _; _ }, "setter") -> true | _ -> false) g.decorators in
         (match List.find_opt (fun (t : A.stmt) ->
-             t.sloc.line < s.sloc.line && (match t.s with A.FunctionDef g -> g.fname = f.fname && not (overload g) | _ -> false)) c.cbody with
+             t.sloc.line < s.sloc.line && (match t.s with A.FunctionDef g -> g.fname = f.fname && not (overload g) && setter g = setter f | _ -> false)) c.cbody with
          | Some first when not (overload f) ->
            error s.sloc "%s is defined twice in class %s (first on line %d): CPython keeps the later def, and mypy --strict rejects it too (no-redef); rename one, or remove the earlier"
              f.fname c.cname first.sloc.line
          | _ -> ());
-        Option.to_list (declare_method menv ~const cls s f)
+        if setter f then declare_setter menv ~const cls s f;
+        if setter f then [] else Option.to_list (declare_method menv ~const cls s f)
       | _ -> error s.sloc "unsupported statement in a class body") c.cbody) in
   (match cls.ckind with CKTypedDict nr -> cls.ckind <- CKTypedDict (List.filter (( <> ) "") nr) | _ -> ());
   if cls.dataclass then begin
@@ -1252,6 +1462,17 @@ let check_bases classes =
 (* A method a subclass overrides is virtual: same signature (the "may raise" part is checked
    with the effects). *)
 let overrides classes =
+  (* a method over a base's constant, or the reverse *)
+  List.iter (fun ((cls : cls), _, (s : A.stmt)) ->
+      match cls.base with
+      | None -> ()
+      | Some b ->
+        List.iter (fun (m : meth) -> match const_owner b m.mname with
+            | Some o when m.mname <> "__init__" -> error m.mloc "%s overrides %s.%s, a constant of the class, with a method: not supported" m.mname o.cname m.mname
+            | _ -> ()) cls.methods;
+        List.iter (fun n -> match find_method b n with
+            | Some m -> error s.sloc "%s.%s, a constant of the class, overrides the method %s.%s: not supported" cls.cname n m.mcls.cname n
+            | None -> ()) (List.map (fun (k : const) -> k.kname) cls.classvars @ List.map fst cls.moved)) classes;
   (* typing's @final and @override, with mypy's messages: no class derives from a final class,
      no method overrides a final method, and an @override method overrides one (object's
      methods count) *)
@@ -1279,6 +1500,9 @@ let overrides classes =
             if m.mname <> "__init__" then
               match find_method b m.mname with
               | Some bm when own_post_init bm -> ()
+              | Some bm when is_user_property bm && is_user_property m && property_setter bm <> None && property_setter m = None ->
+                error m.mloc "%s overrides %s.%s, a property with a setter, without one: not supported (mypy: a read-only property cannot override a read-write one)"
+                  m.mname bm.mcls.cname m.mname
               | Some bm when (let memo (x : meth) =
                                 List.exists (fun (k : meth) -> k.mname = Syntax.Memo.method_impl (Option.value (Hashtbl.find_opt mod_files x.mcls.cmod) ~default:"") x.mcls.cname x.mname) x.mcls.methods in
                               memo bm || memo m) ->
@@ -1288,9 +1512,19 @@ let overrides classes =
               | Some bm when bm.mcls.chost = None && is_user_property bm <> is_user_property m ->
                 error m.mloc "%s overrides %s.%s, a %s, with a %s: not supported" m.mname bm.mcls.cname m.mname
                   (if is_user_property bm then "property" else "method") (if is_user_property m then "property" else "method")
+              | Some bm when bm.mcls.chost = None && (is_static_method bm <> is_static_method m || is_class_method bm <> is_class_method m) ->
+                let kind x = if is_static_method x then "static method" else if is_class_method x then "class method" else "method" in
+                error m.mloc "%s overrides %s.%s, a %s, with a %s: not supported" m.mname bm.mcls.cname m.mname (kind bm) (kind m)
               | Some bm when bm.mcls.chost = None ->
                 let implicit (s : signature) = List.exists (fun p -> Implicit.is_placeholder p.pty) s.params || Implicit.is_placeholder s.ret in
-                if not (overrides_signature bm.msig m.msig) && not (implicit bm.msig || implicit m.msig) then error m.mloc "%s overrides %s.%s with a different signature" m.mname bm.mcls.cname m.mname;
+                let seen = { params = List.map (fun p -> { p with pty = member_ty b p.pty }) bm.msig.params; ret = member_ty b bm.msig.ret } in
+                let seen = if signature_names_self bm.msig then bm.msig else seen in
+                if not (overrides_signature seen m.msig) && not (implicit bm.msig || implicit m.msig) then error m.mloc "%s overrides %s.%s with a different signature" m.mname bm.mcls.cname m.mname;
+                (* Self in an override: C++ takes another class's pointer as a result only *)
+                if List.exists (fun p -> mentions_self p.pty) (bm.msig.params @ m.msig.params) then
+                  error m.mloc "%s overrides %s.%s, one of whose parameters is a Self: not supported yet" m.mname bm.mcls.cname m.mname;
+                if self_inside bm.msig.ret || self_inside m.msig.ret then
+                  error m.mloc "%s overrides %s.%s, which gives a %s: a Self inside another type is not supported in an override yet" m.mname bm.mcls.cname m.mname (ty_name bm.msig.ret);
                 if bm.mast.type_params <> [] || m.mast.type_params <> [] then
                   error m.mloc "a generic method cannot be overridden yet (a C++ member template cannot be virtual)";
                 bm.mvirtual <- true;
@@ -1313,6 +1547,14 @@ let overrides classes =
               | _ -> ()) cls.methods
       | _ -> ()) classes
 
+(* What a maker that always raises says, by its Hir.meth_key: its class's __init__ takes an
+   argument of the shape in another type. Lifetime: the process. *)
+let misfits : (string, string) Hashtbl.t = Hashtbl.create 8
+
+(* Each maker's call shape, by its name (add_makers). Lifetime: the process (the name says the
+   shape). *)
+let makers : (string, int * string list) Hashtbl.t = Hashtbl.create 8
+
 (* -- default values of overrides ------------------------------------------------------ *)
 
 (* A call leaves an argument out: CPython fills it with the default of the function it calls, the
@@ -1330,7 +1572,12 @@ let trampoline_of (m : meth) = List.assq_opt m !default_trampolines
 (* A trampoline's name: its frame is hidden from a traceback (CPython's TypeError for a missing
    argument comes from the call's frame). *)
 let trampoline_prefix = Names.hidden "dflt_"
-let trampoline_of_name n = String.starts_with ~prefix:trampoline_prefix n
+
+(* The makers: what `cls(...)` in a class method calls (add_makers). *)
+let maker_prefix = Names.hidden "new_"
+
+(* a method the compiler made between a call and what it calls, which no traceback shows *)
+let trampoline_of_name n = String.starts_with ~prefix:trampoline_prefix n || String.starts_with ~prefix:maker_prefix n
 
 let rec family_members (m : meth) = m :: List.concat_map family_members m.moverrides
 
@@ -1353,7 +1600,8 @@ let varying_defaults (m : meth) =
    signature's order (by position, *args, keyword-only). *)
 let default_exprs (f : A.funcdef) =
   let a = f.fargs in
-  let positional = match a.posonlyargs @ a.args with _self :: rest -> rest | [] -> [] in
+  let static = List.exists (fun (d : A.expr) -> d.desc = A.Name "staticmethod") f.decorators in
+  let positional = match a.posonlyargs @ a.args with ps when static -> ps | _self :: rest -> rest | [] -> [] in
   let npos = List.length positional and nd = List.length a.defaults in
   List.mapi (fun i _ -> if i >= npos - nd then Some (List.nth a.defaults (i - (npos - nd))) else None) positional
   @ (match a.vararg with Some _ -> [ None ] | None -> [])
@@ -1390,7 +1638,7 @@ let make_trampoline (m : meth) =
       | Some (d : A.expr) when p.pkind <> VarArgs -> [ st (A.If (masked i, [ st (A.Assign ([ name p.pname ], d)) ], [])) ]
       | _ -> []) (List.combine params defaults)) in
   (* those it has none for: CPython's TypeError, positional ones reported first *)
-  let lacking = List.filter_map (fun (i, ((p : param), d)) -> if d = None && p.pkind <> VarArgs then Some (i, p) else None)
+  let lacking = List.filter_map (fun (i, ((p : param), d)) -> if d = None && p.pkind <> VarArgs && p.pkind <> KwArgs then Some (i, p) else None)
       (List.mapi (fun i x -> (i, x)) (List.combine params defaults)) in
   if List.length lacking > 6 then error loc "an override leaving out the defaults of more than 6 parameters is not supported by Snakehead yet";
   let qual = m.mcls.cname ^ "." ^ m.mname in
@@ -1410,9 +1658,10 @@ let make_trampoline (m : meth) =
       match p.pkind with
       | Positional | PosOnly -> Some (name p.pname)
       | VarArgs -> Some (e (A.Starred (name p.pname)))
-      | KwOnly -> None) params in
+      | KwOnly | KwArgs -> None) params in
   let kw_args = List.filter_map (fun (p : param) ->
-      if p.pkind = KwOnly then Some { A.arg = Some p.pname; value = name p.pname; kloc = loc } else None) params in
+      if p.pkind = KwOnly then Some { A.arg = Some p.pname; value = name p.pname; kloc = loc }
+      else if p.pkind = KwArgs then Some { A.arg = None; value = name p.pname; kloc = loc } else None) params in
   let call = e (A.Call (e (A.Attribute (name "self", m.mname)), pos_args, kw_args)) in
   let last = if m.msig.ret = TNone then [ st (A.Expr call) ] else [ st (A.Return (Some call)) ] in
   let arg n = { A.name = n; annotation = None; aloc = loc } in
@@ -1465,6 +1714,206 @@ let add_default_trampolines classes =
                     if subs <> [] then begin t.mvirtual <- true; t.moverrides <- subs end) pairs
               end) cls.methods) classes
 
+(* -- cls(...) in a class method ------------------------------------------------------- *)
+
+(* `cls(a, k=b)` makes an object of the class the method is called on, a subclass's too: its
+   __init__, its defaults. Class C whose class methods call cls gets, for each shape of
+   such a call (how many positional arguments, which keywords), a maker: a hidden class
+   method `$new_<n>_C_<shape>(args)` that returns C(args), its parameters of the types C's own
+   __init__ takes there (what mypy checks the call by); each class below C overrides it with
+   its own call. A class whose __init__ does not take the arguments raises CPython's TypeError. *)
+let depth (c : cls) = List.length (strict_ancestors (generic_of c))
+
+let maker_name (c : cls) npos kws =
+  Printf.sprintf "%s%d_%s_%s" maker_prefix (depth c) (generic_of c).cname (String.concat "_" (string_of_int npos :: kws))
+
+(* What the arguments of a shape bind to among [params]: each argument's parameter, or CPython's
+   TypeError (its text after the function's name). *)
+let bind_shape (params : param list) npos kws =
+  let positional = List.filter (fun p -> p.pkind = Positional || p.pkind = PosOnly) params in
+  let vararg = List.find_opt (fun p -> p.pkind = VarArgs) params in
+  let quoted (ps : param list) = List.map (fun p -> p.pname) ps in
+  let elt (p : param) = match p.pty with TTupleOf t -> { p with pty = t } | _ -> p in
+  let given = List.filteri (fun i _ -> i < npos) positional in
+  let n = List.length positional in
+  if npos > n && vararg = None then begin
+    let required = List.length (List.filter (fun p -> p.pdefault = None) positional) in
+    let takes = if required < n then Printf.sprintf "from %d to %d" (required + 1) (n + 1) else string_of_int (n + 1) in
+    Error (Printf.sprintf " takes %s positional argument%s but %d were given" takes (if n = 0 then "" else "s") (npos + 1))
+  end
+  else
+    let rec keywords acc = function
+      | [] -> Ok (List.rev acc)
+      | k :: rest -> (
+        match List.find_opt (fun p -> p.pname = k && (p.pkind = Positional || p.pkind = KwOnly)) params with
+        | None -> Error (Printf.sprintf " got an unexpected keyword argument '%s'" k)
+        | Some p when List.memq p given -> Error (Printf.sprintf " got multiple values for argument '%s'" k)
+        | Some p -> keywords (p :: acc) rest) in
+    match keywords [] kws with
+    | Error e -> Error e
+    | Ok byname -> (
+      let missing kind = List.filter (fun p -> kind p.pkind && p.pdefault = None && not (List.memq p given) && not (List.memq p byname)) params in
+      let tail kind ps = let full = missing_message "" kind (quoted ps) in String.sub full 2 (String.length full - 2) in
+      match (missing (fun k -> k = Positional || k = PosOnly), missing (fun k -> k = KwOnly)) with
+      | (_ :: _ as ps), _ -> Error (tail "positional" ps)
+      | [], (_ :: _ as ps) -> Error (tail "keyword-only" ps)
+      | [], [] ->
+        let extra = List.init (max 0 (npos - n)) (fun _ -> elt (Option.get vararg)) in
+        Ok (given @ extra @ byname))
+
+(* A class whose `cls(...)` is C(...) itself: nothing derives from it. *)
+let makes_itself (c : cls) = c.value || Hashtbl.mem final_classes (Stdmods.abstract_key (generic_of c) "")
+
+(* What a call of [cls] of a shape binds to: bind_shape of its __init__'s parameters, or, of an
+   exception class without one, any positional arguments (BaseException's *args: object). *)
+let bind_ctor (cls : cls) npos kws =
+  if init_source cls = `None && subclass cls Exceptions.base_exc then
+    if kws <> [] then Error (cls.cname ^ "() takes no keyword arguments")
+    else Ok (List.init npos (fun i -> let n = Hidden.maker_arg i in { pname = n; pty = TAny; pdefault = None; pvar = new_var n TAny; pkind = PosOnly }))
+  else
+    match bind_shape (ctor_params cls) npos kws with
+    | Ok ps -> Ok ps
+    | Error msg -> Error (match init_source cls with
+        | `None -> cls.cname ^ "() takes no arguments"
+        | `Own m -> m.mcls.cname ^ ".__init__()" ^ msg
+        | `Gen d -> d.cname ^ ".__init__()" ^ msg)
+
+(* The types a value of type [t] may be of, a union's members *)
+let members_of = function TUnion ts -> ts | TOptional t -> [ t; TNone ] | t -> [ t ]
+
+let add_makers menv classes =
+  (* a name for isinstance() of type [t] in the module, or none *)
+  let test_name (t : ty) =
+    let bound n g same =
+      if Option.fold ~none:false ~some:same (Hashtbl.find_opt menv.globals n) then Some n
+      else (let h = Names.hidden ("type_" ^ n) in Hashtbl.replace menv.globals h g; Some h) in
+    match t with
+    | TInt -> Some "int" | TFloat -> Some "float" | TBool -> Some "bool" | TStr -> Some "str"
+    | TList _ -> Some "list" | TDict _ -> Some "dict" | TSet _ -> Some "set" | TTuple _ -> Some "tuple"
+    | TClass c when c.tparams = [] && c.origin = None && c.ckind = CKPlain -> bound c.cname (GClass c) (function GClass d -> d == c | _ -> false)
+    | TEnum en -> bound en.ename (GEnum en) (function GEnum d -> d == en | _ -> false)
+    | _ -> None in
+  let implicit (ps : param list) = List.exists (fun p -> Implicit.is_placeholder p.pty) ps in
+  let maker (cls : cls) loc name npos kws (ptys : ty list) ret =
+    let e d = A.mk d loc in
+    let params = List.mapi (fun i ty ->
+        let n = Hidden.maker_arg i in { pname = n; pty = ty; pdefault = None; pvar = new_var n ty; pkind = PosOnly }) ptys in
+    let arg i = e (A.Name (Hidden.maker_arg i)) in
+    let raise_expr x = A.Raise (Some (e (A.Call (e (A.Name "TypeError"), [ x ], []))), None) in
+    let raises msg = raise_expr (e (A.Constant (A.Str msg))) in
+    let stmt s = { A.s; sloc = loc } in
+    let body =
+      match Stdmods.missing_abstract cls with
+      | Some msg when Stdmods.checks_abstract cls -> [ stmt (raises msg) ]
+      | Some msg -> error cls.cloc "%s, which cls(...) in a class method makes: not supported where the class does not derive from abc.ABC (CPython makes it)" msg
+      | None -> (
+        match bind_ctor cls npos kws with
+        | Error msg -> [ stmt (raises msg) ]
+        | Ok ps ->
+          (* [nones]: the arguments that are None there *)
+          let made nones =
+            let arg i = if List.mem i nones then e (A.Constant A.None_) else arg i in
+            let kw = List.mapi (fun i k -> { A.arg = Some k; value = arg (npos + i); kloc = loc }) kws in
+            [ stmt (A.Return (Some (e (A.Call (e (A.Name cls.cname), List.init npos arg, kw))))) ] in
+          (* each argument of a type the __init__'s parameter takes, tested where only the value
+             tells; another raises TypeError before the object is made *)
+          let owner = match init_source cls with `Own m -> m.mcls.cname | `Gen d -> d.cname | `None -> cls.cname in
+          let rec fit nones i = function
+            | [] -> made nones
+            | ((p : param), t) :: rest when Implicit.is_placeholder p.pty || assignable ~target:p.pty t || (p.pty = TFloat && t = TInt) -> fit nones (i + 1) rest
+            | (p, t) :: rest ->
+              let unsupported () =
+                error cls.cloc "the __init__ of %s takes %s: %s, where cls(...) in a class method of a class above passes %s: not supported yet"
+                  cls.cname p.pname (ty_name p.pty) (ty_name t) in
+              let must = Printf.sprintf "%s.__init__() argument %s must be %s, not " owner
+                  (if i < npos then string_of_int (i + 1) else "'" ^ List.nth kws (i - npos) ^ "'") (ty_name p.pty) in
+              let is_a (m : ty) =
+                if m = TNone then e (A.Compare (arg i, [ A.Is ], [ e (A.Constant A.None_) ]))
+                else match test_name m with
+                  | Some n -> e (A.Call (e (A.Name "isinstance"), [ arg i; e (A.Name n) ], []))
+                  | None -> unsupported () in
+              let wrong (m : ty) = match m with
+                | TAny ->
+                  List.map (fun m -> stmt (A.If (is_a m, [ stmt (raises (must ^ ty_name m)) ], [])))
+                    (List.filter (fun m -> not (List.mem m (members_of p.pty))) [ TNone; TBool; TInt; TFloat; TStr ])
+                  @ [ stmt (raises (must ^ "a value of another type")) ]
+                | TClass _ ->
+                  let name = e (A.Attribute (e (A.Call (e (A.Name "type"), [ arg i ], [])), "__name__")) in
+                  [ stmt (raise_expr (e (A.BinOp (e (A.Constant (A.Str must)), A.Add, name)))) ]
+                | m -> [ stmt (raises (must ^ ty_name m)) ] in
+              let members = members_of t and wanted = members_of p.pty in
+              let takes m = List.exists (fun w -> equal_ty w m || assignable ~target:w m) (p.pty :: wanted) || (m = TInt && List.mem TFloat wanted) in
+              (* the types [m] may turn out to be that the parameter takes *)
+              let below (m : ty) = match m with
+                | TClass c -> List.filter (function TClass d -> not (is_protocol d) && derives d c | _ -> false) wanted
+                | TAny ->
+                  List.iter (function TInt | TFloat | TBool | TStr | TNone | TClass { origin = None; _ } -> () | _ -> unsupported ()) wanted;
+                  wanted @ (if List.mem TFloat wanted && not (List.mem TInt wanted) then [ TInt ] else [])
+                | _ -> [] in
+              let taken = List.filter takes members in
+              let tested = List.concat_map (fun m -> if takes m then [] else below m) members in
+              let refused = List.filter (fun m -> not (takes m) && below m = []) members in
+              if taken = [] && tested = [] then begin
+                Hashtbl.replace misfits (Printf.sprintf "m:%s:%s.%s" cls.cmod cls.cname name) (must ^ ty_name t);
+                let rec each = function
+                  | [] -> []
+                  | [ m ] -> wrong m
+                  | m :: ms -> stmt (A.If (is_a m, wrong m, [])) :: each ms in
+                each refused
+              end
+              else
+                List.map (fun m -> stmt (A.If (is_a m, wrong m, []))) refused
+                @ (match taken, tested with
+                    | _, [] -> fit nones (i + 1) rest
+                    | [], [ d ] ->
+                      let other = List.find (fun m -> below m <> []) members in
+                      stmt (A.If (e (A.UnaryOp (A.Not, is_a d)), wrong other, [])) :: fit nones (i + 1) rest
+                    | _ ->
+                      let other = List.find (fun m -> below m <> []) members in
+                      List.map (fun m -> stmt (A.If (is_a m, fit (if m = TNone then i :: nones else nones) (i + 1) rest, []))) (taken @ tested)
+                      @ wrong other) in
+          fit [] 0 (List.combine ps ptys)) in
+    let arg n = { A.name = n; annotation = None; aloc = loc } in
+    let fargs = { A.posonlyargs = []; args = arg "cls" :: List.map (fun p -> arg p.pname) params; vararg = None; kwonlyargs = [];
+                  kw_defaults = []; kwarg = None; defaults = [] } in
+    let mast = { A.fname = name; fargs; body; decorators = [ e (A.Name "classmethod") ]; returns = None;
+                 type_params = []; is_async = false } in
+    { mname = name; mcls = cls; msig = { params; ret }; mbody = []; mloc = loc; mdoc = None; mast; mraises = []; mfails = false;
+      mvirtual = false; moverrides = []; mnoalloc = None; mnoraise = None; munsafe = None; mhost = None; mmono = [] } in
+  List.iter (fun ((cls : cls), _, _) ->
+      if not cls.value && cls.ckind = CKPlain then begin
+        (* the makers of the classes above, for this class (a @final one's too) *)
+        let rec above seen = function
+          | Some (b : cls) when b.chost = None && not b.cbuiltin ->
+            let b = generic_of b in
+            let own = List.filter (fun (m : meth) -> String.starts_with ~prefix:maker_prefix m.mname && not (List.mem m.mname seen)) b.methods in
+            own @ above (List.map (fun (m : meth) -> m.mname) own @ seen) b.base
+          | _ -> [] in
+        List.iter (fun (bm : meth) ->
+            if cls.tparams <> [] then
+              error cls.cloc "a generic class deriving from %s, whose class methods call cls(...), is not supported yet" bm.mcls.cname;
+            let npos, kws = Hashtbl.find makers bm.mname in
+            let m = maker cls cls.cloc bm.mname npos kws (List.map (fun p -> p.pty) bm.msig.params) bm.msig.ret in
+            cls.methods <- cls.methods @ [ m ];
+            bm.mvirtual <- true;
+            bm.moverrides <- bm.moverrides @ [ m ]) (above [] cls.base);
+        (* its own *)
+        if cls.tparams = [] && not (makes_itself cls) then
+          List.iter (fun (m : meth) ->
+              if not (String.starts_with ~prefix:maker_prefix m.mname) then
+                List.iter (fun (npos, kws) ->
+                    let name = maker_name cls npos kws in
+                    let params = ctor_params cls in
+                    if not (List.exists (fun (x : meth) -> x.mname = name) cls.methods) && not (implicit params) then
+                      match bind_ctor cls npos kws with
+                      | Error _ -> ()   (* the call's error is reported where it is *)
+                      | Ok ps ->
+                        Hashtbl.replace makers name (npos, kws);
+                        Hashtbl.replace Syntax.Diag.shown_names name "cls(...)";
+                        cls.methods <- cls.methods @ [ maker cls m.mloc name npos kws (List.map (fun p -> p.pty) ps) (TClass cls) ])
+                  (Option.value (Hashtbl.find_opt class_method_calls (meth_key m)) ~default:[])) cls.methods
+      end) classes
+
 (* Value structs, decided first from the field annotations alone, before class_members types
    the fields and methods: `T | None` of a value struct is a union (std::variant), of a heap
    class an optional pointer (Types.union_ty), so the classes' annotations need to know which
@@ -1515,6 +1964,8 @@ let value_structs classes =
    from and which has no __post_init__ yet), a TypedDict or a Protocol; a class with no
    __init__ of its own inherits its base's init_. *)
 let two_phase_classes classes =
+  (* a class's Self was made before its value struct was decided *)
+  List.iter (fun ((cls : cls), _, _) -> Option.iter (fun (s : cls) -> s.value <- cls.value; s.frozen <- cls.frozen) cls.selfty) classes;
   List.iter (fun (cls, _, _) ->
       let kind_ok = match cls.ckind with CKPlain | CKNamedTuple -> true | CKTypedDict _ | CKProtocol | CKErased _ -> false in
       if kind_ok && (not cls.value) && (cls.dataclass || List.exists (fun m -> m.mname = "__init__") cls.methods) then
@@ -1616,12 +2067,23 @@ let generator_method_functions menv ~const mod_name gen_methods =
         | tps ->
           let names = List.map (fun (t : A.type_param) -> A.mk (A.Name t.tname) s.sloc) tps in
           A.mk (A.Subscript (cname, (match names with [ n ] -> n | ns -> A.mk (A.Tuple ns) s.sloc))) s.sloc in
+      let bound k = List.exists (fun (d : A.expr) -> d.desc = A.Name k) f.decorators in
       let args = match f.fargs.args with
-        | self :: rest -> { self with A.annotation = Some self_ann } :: rest
+        | args when bound "staticmethod" -> args
+        | self :: rest ->
+          { self with A.annotation = Some self_ann; name = (if bound "classmethod" then Hidden.class_object else self.name) } :: rest
         | [] -> error s.sloc "a method needs self" in
       let f' = { f with fname = gname; fargs = { f.fargs with args }; decorators = []; type_params = cls.tparams @ f.type_params } in
       if Hashtbl.mem menv.globals gname then error s.sloc "%s.%s would clash with the name %s" cls.cname f.fname gname;
-      let fsig = signature ~const ~loc:s.sloc menv f' ~is_method:false in
+      let saved = fctx.self_of in
+      fctx.self_of <- Some cls;
+      let fsig = Fun.protect ~finally:(fun () -> fctx.self_of <- saved) (fun () -> signature ~const ~loc:s.sloc menv f' ~is_method:false) in
+      (* its self is a Self where the method names one *)
+      let fsig = match fsig.params with
+        | p :: rest when signature_names_self fsig && not (bound "staticmethod") ->
+          let ty = TClass (self_class cls) in
+          { fsig with params = { p with pty = ty; pvar = new_var p.pname ty } :: rest }
+        | _ -> fsig in
       let fsig, generator = generator_of s.sloc f' fsig in
       let fcname = Names.join (Names.cpp cls.cname) f.fname in
       let fn = make_func ?fdoc:(W.docstring f.body) ?generator ~fcname ~fmod:mod_name ~name:gname ~fsig ~floc:s.sloc f' in

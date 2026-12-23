@@ -51,7 +51,7 @@ export namespace snk::assign_reads_itself {
 inline bool g{};
 
 // L5: def no() -> bool:
-bool no();
+SNK_SMALL bool no();
 
 // L9: def bad(text: str) -> bool:
 bool bad(snakehead::str text);

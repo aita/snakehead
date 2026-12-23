@@ -17,7 +17,7 @@ import snakehead;
 export namespace snk::bytes_basics {
 
 // L4: def show(label: str, b: bytes) -> None:
-void show(snakehead::str label, snakehead::bytes b);
+SNK_SMALL void show(snakehead::str label, snakehead::bytes b);
 
 // L8: def total(b: bytes) -> int:
 snakehead::Int total(snakehead::bytes b);

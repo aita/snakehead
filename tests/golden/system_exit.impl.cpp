@@ -246,7 +246,6 @@ void main()
                 snakehead::shadow::root<1>(snk_roots_, code);
                 snakehead::shadow::safe_point();
             }
-            snakehead::shadow::safe_point();
         }));
     snakehead::shadow::unroot<1>(snk_roots_);
     SNK_PASS

@@ -23,7 +23,7 @@ import snakehead;
 namespace snk::order {
 
 // L13: def __init__(self) -> None:
-void Counter::init_()
+SNK_SMALL void Counter::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "order.py", 13};
     SNK_FRAME(void);
@@ -32,7 +32,7 @@ void Counter::init_()
 }
 
 // L16: def bump(self, by: int) -> int:
-snakehead::Int Counter::bump(snakehead::Int by)
+SNK_SMALL snakehead::Int Counter::bump(snakehead::Int by)
 {
     static constexpr snakehead::Function fn_{"bump", "order.py", 16};
     SNK_FRAME(snakehead::Int);
@@ -66,7 +66,7 @@ const snakehead::Descriptor Empty::descriptor{"Empty", &snakehead::Exception::de
                                               snakehead::Exception>};
 
 // L25: def trace(label: str, v: int) -> int:
-snakehead::Int trace(snakehead::str label, snakehead::Int v)
+SNK_SMALL snakehead::Int trace(snakehead::str label, snakehead::Int v)
 {
     static constexpr snakehead::Function fn_{"trace", "order.py", 25};
     SNK_FRAME(snakehead::Int);
@@ -76,7 +76,7 @@ snakehead::Int trace(snakehead::str label, snakehead::Int v)
 }
 
 // L30: def pair(first: int, second: int) -> int:
-snakehead::Int pair(snakehead::Int first, snakehead::Int second)
+SNK_SMALL snakehead::Int pair(snakehead::Int first, snakehead::Int second)
 {
     static constexpr snakehead::Function fn_{"pair", "order.py", 30};
     SNK_FRAME(snakehead::Int);
@@ -104,14 +104,12 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), snakehead::stack<Counter>, snakehead::Int, snakehead::Int,
-              snakehead::Int, snakehead::Int, snakehead::Int, Counter*, snakehead::Int);
+              snakehead::Int, Counter*);
     snakehead::stack<Counter> counter_obj;
     snakehead::shadow::root<0>(snk_roots_, counter_obj);
     // L41: print(pair(trace("a", 1), trace("b", 2)))
     snakehead::Int trace_1 = ::snk::order::trace("a", 1);
-    snakehead::shadow::root<1>(snk_roots_, trace_1);
     SNK_CHECK(41);
-    snakehead::shadow::safe_point();
     snakehead::Int trace_2 = ::snk::order::trace("b", 2);
     SNK_CHECK(41);
     snakehead::Int pair_1 = ::snk::order::pair(trace_1, trace_2);
@@ -120,7 +118,6 @@ void main()
     snakehead::shadow::safe_point();
     // L42: print(pair(second=trace("c", 3), first=trace("d", 4)))
     snakehead::Int trace_3 = ::snk::order::trace("c", 3);
-    snakehead::shadow::root<2>(snk_roots_, trace_3);
     SNK_CHECK(42);
     snakehead::Int trace_4 = ::snk::order::trace("d", 4);
     SNK_CHECK(42);
@@ -130,24 +127,22 @@ void main()
     snakehead::shadow::safe_point();
     // L43: print(trace("e", 5) - trace("f", 6) * trace("g", 7))
     snakehead::Int trace_5 = ::snk::order::trace("e", 5);
-    snakehead::shadow::root<3>(snk_roots_, trace_5);
+    snakehead::shadow::root<1>(snk_roots_, trace_5);
     SNK_CHECK(43);
     snakehead::Int trace_6 = ::snk::order::trace("f", 6);
-    snakehead::shadow::root<4>(snk_roots_, trace_6);
+    snakehead::shadow::root<2>(snk_roots_, trace_6);
     SNK_CHECK(43);
     snakehead::Int trace_7 = ::snk::order::trace("g", 7);
-    snakehead::shadow::root<5>(snk_roots_, trace_7);
+    snakehead::shadow::root<3>(snk_roots_, trace_7);
     SNK_CHECK(43);
     snakehead::print(snakehead::own::sub<2>(trace_5, trace_6 * trace_7));
-    snakehead::shadow::root<3>(snk_roots_, trace_5);
     snakehead::shadow::safe_point();
     Counter* c = snakehead::init(counter_obj.make());
-    snakehead::shadow::root<6>(snk_roots_, c);
+    snakehead::shadow::root<4>(snk_roots_, c);
     SNK_CHECK(44);
     snakehead::shadow::safe_point();
     // L45: c.n += c.bump(5)
     snakehead::Int old_1 = c->n;
-    snakehead::shadow::root<7>(snk_roots_, old_1);
     snakehead::Int bump_1 = c->bump(5);
     SNK_CHECK(45);
     c->n = old_1 + bump_1;
@@ -163,7 +158,7 @@ void main()
         chain_1 = tmp_1 < 20;
     }
     snakehead::print(chain_1, c->n);
-    snakehead::shadow::unroot<6>(snk_roots_);
+    snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {

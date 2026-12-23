@@ -17097,6 +17097,7 @@ let names = [
   "SNK_RAISE";
   "SNK_REQUIRE";
   "SNK_SAFEPOINT";
+  "SNK_SMALL";
   "SOCK_CLOEXEC";
   "SOCK_DCCP";
   "SOCK_DGRAM";

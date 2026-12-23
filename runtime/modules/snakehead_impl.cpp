@@ -28,6 +28,7 @@ module;
 #include <map>
 #include <memory>
 #include <mutex>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <thread>
@@ -63,6 +64,7 @@ module;
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
 #include <windows.h>
+#include <corecrt_startup.h>  // _configure_wide_argv (modules.cpp)
 #include <dbghelp.h>
 #include <malloc.h>
 #endif
@@ -92,6 +94,7 @@ extern "C++" {
 #include "../src/bytes.cpp"
 #include "../src/core.cpp"
 #include "../src/dynamic.cpp"
+#include "../src/dynamic_str.cpp"
 #include "../src/errors.cpp"
 #include "../src/interrupt.cpp"
 #include "../src/math.cpp"

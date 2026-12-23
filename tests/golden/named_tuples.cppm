@@ -47,7 +47,7 @@ struct Point {
     bool ge_(const Point& snk_h_other) const;
 
     // L14: def norm1(self) -> int:
-    snakehead::Int norm1() const;
+    SNK_SMALL snakehead::Int norm1() const;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -135,10 +135,12 @@ struct Marked {
 };
 // (the __hash__ @dataclass generates)
 inline std::uint64_t hash_key(const Marked& o) { return snakehead::hash_fields(o.at, o.rank); }
+inline std::int64_t tuple_hash(const Marked& o) { return snakehead::detail::hash_of_fields(o.at,
+                                                                                           o.rank); }
 inline bool key_equal(const Marked& a, const Marked& b) { return snakehead::py_eq(a, b); }
 
 // L35: def shift(p: Point, dx: int) -> Point:
-Point shift(const Point& p, snakehead::Int dx);
+SNK_SMALL Point shift(const Point& p, snakehead::Int dx);
 
 // L39: def main() -> None:
 void main();

@@ -49,6 +49,9 @@ bool count::snk_h_step(snakehead::Int& out)
                                                               24};
     const int snk_h_resume = state;
     state = snakehead::running_state;
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, out);
     switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
@@ -56,13 +59,15 @@ bool count::snk_h_step(snakehead::Int& out)
         i_from_1 = snakehead::Int(0);
         i_to_1 = n;
         i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
+        snakehead::shadow::safe_point();
         for (; i_range_1.next(i); ) {
+            snakehead::shadow::safe_point();
             if (!SNK_POLL()) {
                 state = -1;
                 return snakehead::raised_out(this);
             }
             // L26: yield i
-            out = i;
+            snakehead::shadow::root<1>(snk_roots_, out = i);
             state = 1;
             return true;
         case 1:;
@@ -72,6 +77,7 @@ bool count::snk_h_step(snakehead::Int& out)
                 return snakehead::raised_out(this);
             }
         }
+        snakehead::shadow::safe_point();
     }
     state = -1;
     return false;
@@ -173,11 +179,8 @@ bool doubled::snk_h_step(snakehead::Int& out)
         generator_1 = src;
     case 1:;
         if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); }, [] {})) {
-            snakehead::shadow::root<0>(snk_roots_, this);
             state = 1;
             return true;
-        } else {
-            snakehead::shadow::root<0>(snk_roots_, this);
         }
         snakehead::shadow::safe_point();
         if (snakehead::raised()) {
@@ -186,7 +189,6 @@ bool doubled::snk_h_step(snakehead::Int& out)
             state = -1;
             return snakehead::raised_out(this);
         }
-        snakehead::shadow::safe_point();
         // L34: yield -1
         snakehead::shadow::root<1>(snk_roots_, out = -1);
         state = 2;
@@ -198,7 +200,6 @@ bool doubled::snk_h_step(snakehead::Int& out)
             state = -1;
             return snakehead::raised_out(this);
         }
-        snakehead::shadow::safe_point();
     }
     state = -1;
     return false;
@@ -326,11 +327,8 @@ bool all_corners::snk_h_step(snakehead::Int& out)
         case 1:;
             if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); },
                                        [&] { snakehead::close_generator(generator_1); })) {
-                snakehead::shadow::root<0>(snk_roots_, this);
                 state = 1;
                 return true;
-            } else {
-                snakehead::shadow::root<0>(snk_roots_, this);
             }
             snakehead::close_generator(generator_1);
             if (snakehead::raised()) {
@@ -437,6 +435,9 @@ bool Shape_corners::snk_h_step(snakehead::Int& out)
                                                               "generator_value_loops.py", 8};
     const int snk_h_resume = state;
     state = snakehead::running_state;
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, out);
     switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
@@ -448,14 +449,20 @@ bool Shape_corners::snk_h_step(snakehead::Int& out)
             state = 1;
             return true;
         }
+        snakehead::shadow::safe_point();
         held_1 = snakehead::take_raised();
+        snakehead::shadow::safe_point();
         snakehead::generator_handle(this, held_1, fprev_1);
+        snakehead::shadow::safe_point();
         finally_1();
+        snakehead::shadow::safe_point();
         snakehead::generator_unhandle(this, fprev_1);
+        snakehead::shadow::safe_point();
         if (snakehead::after_finally(held_1)) {
             state = -1;
             return snakehead::raised_out(this);
         }
+        snakehead::shadow::safe_point();
     }
     state = -1;
     return false;
@@ -554,6 +561,9 @@ bool Square_corners::snk_h_step(snakehead::Int& out)
                                                               "generator_value_loops.py", 16};
     const int snk_h_resume = state;
     state = snakehead::running_state;
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, out);
     switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
@@ -565,14 +575,20 @@ bool Square_corners::snk_h_step(snakehead::Int& out)
             state = 1;
             return true;
         }
+        snakehead::shadow::safe_point();
         held_1 = snakehead::take_raised();
+        snakehead::shadow::safe_point();
         snakehead::generator_handle(this, held_1, fprev_1);
+        snakehead::shadow::safe_point();
         finally_1();
+        snakehead::shadow::safe_point();
         snakehead::generator_unhandle(this, fprev_1);
+        snakehead::shadow::safe_point();
         if (snakehead::after_finally(held_1)) {
             state = -1;
             return snakehead::raised_out(this);
         }
+        snakehead::shadow::safe_point();
     }
     state = -1;
     return false;
@@ -704,7 +720,6 @@ void main()
     snakehead::shadow::root<5>(snk_roots_, c);
     ::snk::generator_value_loops::all_corners* all_corners_1 = snakehead::make<::snk::generator_value_loops::all_corners>(shapes);
     snakehead::shadow::root<6>(snk_roots_, all_corners_1);
-    snakehead::shadow::root<4>(snk_roots_, shapes);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -727,7 +742,6 @@ void main()
     SNK_PASS
     ::snk::generator_value_loops::all_corners* all_corners_2 = snakehead::make<::snk::generator_value_loops::all_corners>(shapes);
     snakehead::shadow::root<7>(snk_roots_, all_corners_2);
-    snakehead::shadow::root<4>(snk_roots_, shapes);
     snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::try_(
         [&] {

@@ -26,7 +26,7 @@ struct Acc : snakehead::Object {
     snakehead::Int n{};
 
     // L9: def __init__(self, n: int, name: str) -> None:
-    void init_(snakehead::Int n, snakehead::str name);
+    SNK_SMALL void init_(snakehead::Int n, snakehead::str name);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -53,10 +53,10 @@ struct Peek : snakehead::Object {
     snakehead::Int seen{};
 
     // L25: def __init__(self, other: "Peek | None", k: int) -> None:
-    void init_(Peek* other, snakehead::Int k);
+    SNK_SMALL void init_(Peek* other, snakehead::Int k);
 
     // L30: def look(self, other: "Peek | None") -> int:
-    snakehead::Int look(Peek* other);
+    SNK_SMALL snakehead::Int look(Peek* other);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -68,7 +68,7 @@ struct Base : snakehead::Object {
     snakehead::Int k{};
 
     // L35: def __init__(self, k: int) -> None:
-    void init_(snakehead::Int k);
+    SNK_SMALL void init_(snakehead::Int k);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -80,7 +80,7 @@ struct Sub : Base {
     snakehead::Int last{};
 
     // L40: def __init__(self, prev: "Sub | None", k: int) -> None:
-    void init_(Sub* prev, snakehead::Int k);
+    SNK_SMALL void init_(Sub* prev, snakehead::Int k);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -98,7 +98,7 @@ struct Even : snakehead::Object {
 };
 
 // L20: def larger(a: Acc | None, k: int) -> int:
-snakehead::Int larger(Acc* a, snakehead::Int k);
+SNK_SMALL snakehead::Int larger(Acc* a, snakehead::Int k);
 
 // L45: def plain() -> None:
 void plain();

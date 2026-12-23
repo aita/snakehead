@@ -14,11 +14,11 @@ def h(x: str) -> int: may raise KeyError, RecursionError; may allocate; escapes 
 def $info_h() -> CacheInfo: may allocate
 def $clear_h() -> None: noalloc
 def len(x: str) -> int: may raise RecursionError; noalloc
-def g(cache: dict[int, int], k: int) -> int: may raise KeyError, RecursionError; noalloc
+def g(cache: dict[int, int], k: int) -> int: may raise KeyError, RecursionError; noalloc; escapes k
 def local() -> int: may raise KeyboardInterrupt, IndexError, RecursionError; may allocate
 class C: heap
   field cache: int
   def __init__(cache: int) -> None: may raise RecursionError; noalloc; escapes cache
 def $init() -> None: may raise IndexError, KeyError, ValueError, RecursionError, KeyboardInterrupt; may allocate
 def $start() -> None: may raise IndexError, KeyError, ValueError, RecursionError, KeyboardInterrupt; may allocate
-cpp-interface aa9a0178a27f9d63c8be96e1a93843e2
+cpp-interface 099d0f623f6c2e3f29c8872e345b521d

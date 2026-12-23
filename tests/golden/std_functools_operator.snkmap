@@ -13,63 +13,63 @@ file operator_.cppm ../../stdlib/operator.py
 68 51 def gt[T: Ordered](a: T, b: T, /) -> bool:
 70 53 return a > b
 75 56 def add[T: (int, float, str)](a: T, b: T, /) -> T:
-77 58 return a + b
-82 61 def sub[T: (int, float)](a: T, b: T, /) -> T:
-84 63 return a - b
-89 66 def mul[T: (int, float)](a: T, b: T, /) -> T:
-91 68 return a * b
-96 71 def truediv[T: (int, float)](a: T, b: T, /) -> float:
-100 73 return a / b
-107 76 def floordiv[T: (int, float)](a: T, b: T, /) -> T:
-111 78 return a // b
+80 58 return a + b
+85 61 def sub[T: (int, float)](a: T, b: T, /) -> T:
+87 63 return a - b
+92 66 def mul[T: (int, float)](a: T, b: T, /) -> T:
+94 68 return a * b
+99 71 def truediv[T: (int, float)](a: T, b: T, /) -> float:
+103 73 return a / b
+110 76 def floordiv[T: (int, float)](a: T, b: T, /) -> T:
+114 78 return a // b
 121 81 def mod[T: (int, float)](a: T, b: T, /) -> T:
 125 83 return a % b
-135 86 def neg[T: (int, float)](a: T, /) -> T:
-137 88 return -a
-142 91 def and_[T: (bool, int)](a: T, b: T, /) -> T:
-144 93 return a & b
-149 96 def or_[T: (bool, int)](a: T, b: T, /) -> T:
-151 98 return a | b
-156 101 def xor[T: (bool, int)](a: T, b: T, /) -> T:
-158 103 return a ^ b
-179 126 def pos[T: (int, float)](a: T, /) -> T:
-181 128 return +a
-184 126 def pos[T: (int, float)](a: T, /) -> T:
-186 128 return +a
-191 131 def abs[T: (int, float)](a: T, /) -> T:
-193 135 return a if a > 0 else 0 - a
-196 131 def abs[T: (int, float)](a: T, /) -> T:
-198 135 return a if a > 0 else 0 - a
-203 138 def contains[T: Ordered](a: list[T], b: T, /) -> bool:
-205 140 return b in a
-210 143 def countOf[T: Ordered](a: list[T], b: T, /) -> int:
-212 145 n = 0
-213 146 for x in a:
-214 147 if x == b:
-215 148 n += 1
-218 149 return n
-223 152 def indexOf[T: Ordered](a: list[T], b: T, /) -> int:
-226 154 i = 0
-227 155 for x in a:
-228 156 if x == b:
-229 157 return i
-231 158 i += 1
-234 159 raise ValueError("sequence.index(x): x not in sequence")
-240 162 def getitem[T](a: list[T], b: int, /) -> T:
-242 164 return a[b]
-247 167 def setitem[T](a: list[T], b: int, c: T, /) -> None:
-249 169 a[b] = c
-254 172 def delitem[T](a: list[T], b: int, /) -> None:
-257 174 del a[b]
+132 86 def neg[T: (int, float)](a: T, /) -> T:
+134 88 return -a
+139 91 def and_[T: (bool, int)](a: T, b: T, /) -> T:
+141 93 return a & b
+146 96 def or_[T: (bool, int)](a: T, b: T, /) -> T:
+148 98 return a | b
+153 101 def xor[T: (bool, int)](a: T, b: T, /) -> T:
+155 103 return a ^ b
+176 126 def pos[T: (int, float)](a: T, /) -> T:
+178 128 return +a
+181 126 def pos[T: (int, float)](a: T, /) -> T:
+183 128 return +a
+188 131 def abs[T: (int, float)](a: T, /) -> T:
+190 135 return a if a > 0 else 0 - a
+193 131 def abs[T: (int, float)](a: T, /) -> T:
+195 135 return a if a > 0 else 0 - a
+200 138 def contains[T: Ordered](a: list[T], b: T, /) -> bool:
+202 140 return b in a
+207 143 def countOf[T: Ordered](a: list[T], b: T, /) -> int:
+209 145 n = 0
+210 146 for x in a:
+211 147 if x == b:
+212 148 n += 1
+215 149 return n
+220 152 def indexOf[T: Ordered](a: list[T], b: T, /) -> int:
+223 154 i = 0
+224 155 for x in a:
+225 156 if x == b:
+226 157 return i
+228 158 i += 1
+231 159 raise ValueError("sequence.index(x): x not in sequence")
+237 162 def getitem[T](a: list[T], b: int, /) -> T:
+239 164 return a[b]
+244 167 def setitem[T](a: list[T], b: int, c: T, /) -> None:
+246 169 a[b] = c
+251 172 def delitem[T](a: list[T], b: int, /) -> None:
+254 174 del a[b]
 file operator_.impl.cpp ../../stdlib/operator.py
 33 106 def invert(a: int, /) -> int:
 35 108 return ~a
 40 111 def lshift(a: int, b: int, /) -> int:
 44 113 return a << b
-54 116 def rshift(a: int, b: int, /) -> int:
-58 118 return a >> b
-68 121 def index(a: int, /) -> int:
-70 123 return a
+51 116 def rshift(a: int, b: int, /) -> int:
+55 118 return a >> b
+62 121 def index(a: int, /) -> int:
+64 123 return a
 file string.cppm ../../stdlib/string.py
 file string.impl.cpp ../../stdlib/string.py
 44 34 def capwords(s: str, sep: str | None = None) -> str:
@@ -79,23 +79,23 @@ file string.impl.cpp ../../stdlib/string.py
 file functools.cppm ../../stdlib/functools.py
 48 33 def reduce[T](function: Callable[[T, T], T], iterable: Iterable[T], /, *args: T) -> T:
 57 47 if len(args) > 1:
-60 48 raise TypeError(f"reduce() takes at most 3 arguments ({len(args) + 2} given)")
-65 49 it = iter(iterable)
-69 50 if len(args) == 1:
-71 51 value = args[0]
-74 53 first = _take(it)
-77 54 if len(first) == 0:
-80 55 raise TypeError("reduce() of empty iterable with no initial value")
-85 56 value = first[0]
-94 57 for element in it:
-100 58 value = function(value, element)
-107 57 for element in it:
-108 59 return value
-116 62 def _take[T](it: Iterable[T]) -> list[T]:
-122 63 for x in it:
-128 64 return [x]
-133 63 for x in it:
-134 65 return []
+59 48 raise TypeError(f"reduce() takes at most 3 arguments ({len(args) + 2} given)")
+62 49 it = iter(iterable)
+66 50 if len(args) == 1:
+67 51 value = args[0]
+69 53 first = _take(it)
+72 54 if len(first) == 0:
+74 55 raise TypeError("reduce() of empty iterable with no initial value")
+77 56 value = first[0]
+86 57 for element in it:
+92 58 value = function(value, element)
+99 57 for element in it:
+100 59 return value
+108 62 def _take[T](it: Iterable[T]) -> list[T]:
+114 63 for x in it:
+120 64 return [x]
+125 63 for x in it:
+126 65 return []
 file functools.impl.cpp ../../stdlib/functools.py
 file itertools.cppm ../../stdlib/itertools.py
 53 91 def accumulate[T: (int, float, str)](iterable: Iterable[T], func: Callable[[T, T], T] | None = None, *,
@@ -110,11 +110,11 @@ file itertools.cppm ../../stdlib/itertools.py
 172 101 total = first[0]
 175 102 yield total
 184 103 for element in it:
-262 364 def _take[T](it: Iterator[T]) -> list[T]:
-268 365 for x in it:
-274 366 return [x]
-279 365 for x in it:
-280 367 return []
+259 364 def _take[T](it: Iterator[T]) -> list[T]:
+265 365 for x in it:
+271 366 return [x]
+276 365 for x in it:
+277 367 return []
 file itertools.impl.cpp ../../stdlib/itertools.py
 file std_functools_operator.cppm std_functools_operator.py
 0 57 main()
@@ -125,46 +125,46 @@ file std_functools_operator.impl.cpp std_functools_operator.py
 f 26 31 12 <lambda>
 36 10 def main() -> None:
 41 11 xs = [3, 1, 4, 1, 5, 9, 2, 6]
-53 12 print(reduce(operator.add, xs), reduce(operator.mul, xs, 1), reduce(lambda a, b: a if a > b else b, xs))
-82 13 print(reduce(operator.add, ["a", "b", "c"]), reduce(operator.sub, [10.0, 0.5], 1.0), reduce(operator.add, [7]))
-103 14 empty: list[int] = []
-106 15 print(reduce(operator.add, empty, 0))
-117 16 print([x for x in accumulate(xs, operator.mul)])
-l 129 140
-l 141 145
-150 17 print(operator.lt(1, 2), operator.le("b", "a"), operator.eq(2.0, 2.0), operator.ne((1, "a"), (1, "b")))
-156 18 print(operator.ge(3, 3), operator.gt(-1.5, -2.5))
-159 19 print(operator.add(2, 3), operator.add(0.5, 0.25), operator.add("x", "y"), operator.sub(7, 10), operator.mul(2.5, 4.0))
-166 20 print(operator.truediv(7, 2), operator.truediv(1.0, 4.0), operator.floordiv(-7, 2), operator.mod(-7, 3), operator.mod(7.5, -2.0))
-182 21 print(operator.neg(5), operator.neg(-0.0), operator.and_(12, 10), operator.or_(12, 10), operator.xor(12, 10))
-187 23 print(operator.and_(True, False), operator.or_(True, False), operator.xor(True, True), operator.xor(False, True))
-192 24 print(operator.and_(1, 3), operator.or_(2, 8), operator.xor(5, 3))
-196 26 print(operator.and_(True, 1), operator.and_(1, True), operator.or_(False, 2), operator.xor(True, 3))
-202 27 print(reduce(operator.and_, [True, False]), reduce(operator.or_, [True, False]), reduce(operator.xor, [True, True, True]))
-219 28 print(operator.add(1, 2.0), operator.add(2.5, 1), operator.add(1, 2), operator.add(True, 2.5))
-224 29 b = True
-225 30 c = False
-226 31 b &= c
-228 32 c |= True
-230 33 c ^= True
-232 34 print(b, c)
-235 35 print(True & False, True | False, True ^ True, [x & y for x in (True, False) for y in (True, False)])
-258 36 print(operator.invert(5), operator.lshift(1, 10), operator.rshift(-1024, 3), operator.index(42))
-271 37 print(string.ascii_letters, string.digits, string.hexdigits, string.octdigits)
-274 38 print(repr(string.whitespace), string.punctuation, len(string.printable))
-284 39 print(string.ascii_lowercase.upper() == string.ascii_uppercase)
-286 40 print(operator.pos(-3), operator.pos(2.5), operator.pos(-0.0), operator.abs(-3), operator.abs(0), operator.abs(-0.0), operator.abs(-2.5))
-291 41 print(operator.abs(0.0), operator.abs(1.0 - 1.0), operator.abs(-0.0) + 0.0)  # 0.0, never -0.0
-294 42 print(operator.contains([1, 2], 2), operator.contains(["a"], "b"), operator.contains([(1, "a")], (1, "a")))
-299 43 print(operator.countOf([1, 2, 1], 1), operator.countOf(["x"], "y"), operator.countOf([0.0, -0.0], 0.0))
-304 44 print(operator.indexOf([1, 2, 2], 2), operator.indexOf(["a", "b"], "a"), operator.getitem([1, 2, 3], -1), operator.getitem(["a"], 0))
-324 45 stored = [10, 20, 30]
-326 46 operator.setitem(stored, 0, 5)
-328 47 operator.setitem(stored, -1, 7)
-330 48 print(stored)
-333 49 operator.delitem(stored, 1)
-335 50 print(stored)
-338 51 operator.setitem(stored, 0, stored[1])
-340 52 print(stored)
-345 53 print(string.capwords("hello  world  "), string.capwords("a-b--c", "-"), string.capwords(" mIxed\tcase\n"), repr(string.capwords("")))
-f 37 373 10 main
+52 12 print(reduce(operator.add, xs), reduce(operator.mul, xs, 1), reduce(lambda a, b: a if a > b else b, xs))
+81 13 print(reduce(operator.add, ["a", "b", "c"]), reduce(operator.sub, [10.0, 0.5], 1.0), reduce(operator.add, [7]))
+102 14 empty: list[int] = []
+105 15 print(reduce(operator.add, empty, 0))
+116 16 print([x for x in accumulate(xs, operator.mul)])
+l 128 138
+l 139 143
+148 17 print(operator.lt(1, 2), operator.le("b", "a"), operator.eq(2.0, 2.0), operator.ne((1, "a"), (1, "b")))
+154 18 print(operator.ge(3, 3), operator.gt(-1.5, -2.5))
+157 19 print(operator.add(2, 3), operator.add(0.5, 0.25), operator.add("x", "y"), operator.sub(7, 10), operator.mul(2.5, 4.0))
+164 20 print(operator.truediv(7, 2), operator.truediv(1.0, 4.0), operator.floordiv(-7, 2), operator.mod(-7, 3), operator.mod(7.5, -2.0))
+180 21 print(operator.neg(5), operator.neg(-0.0), operator.and_(12, 10), operator.or_(12, 10), operator.xor(12, 10))
+185 23 print(operator.and_(True, False), operator.or_(True, False), operator.xor(True, True), operator.xor(False, True))
+190 24 print(operator.and_(1, 3), operator.or_(2, 8), operator.xor(5, 3))
+194 26 print(operator.and_(True, 1), operator.and_(1, True), operator.or_(False, 2), operator.xor(True, 3))
+200 27 print(reduce(operator.and_, [True, False]), reduce(operator.or_, [True, False]), reduce(operator.xor, [True, True, True]))
+217 28 print(operator.add(1, 2.0), operator.add(2.5, 1), operator.add(1, 2), operator.add(True, 2.5))
+222 29 b = True
+223 30 c = False
+224 31 b &= c
+226 32 c |= True
+228 33 c ^= True
+230 34 print(b, c)
+233 35 print(True & False, True | False, True ^ True, [x & y for x in (True, False) for y in (True, False)])
+256 36 print(operator.invert(5), operator.lshift(1, 10), operator.rshift(-1024, 3), operator.index(42))
+269 37 print(string.ascii_letters, string.digits, string.hexdigits, string.octdigits)
+272 38 print(repr(string.whitespace), string.punctuation, len(string.printable))
+282 39 print(string.ascii_lowercase.upper() == string.ascii_uppercase)
+284 40 print(operator.pos(-3), operator.pos(2.5), operator.pos(-0.0), operator.abs(-3), operator.abs(0), operator.abs(-0.0), operator.abs(-2.5))
+289 41 print(operator.abs(0.0), operator.abs(1.0 - 1.0), operator.abs(-0.0) + 0.0)  # 0.0, never -0.0
+292 42 print(operator.contains([1, 2], 2), operator.contains(["a"], "b"), operator.contains([(1, "a")], (1, "a")))
+297 43 print(operator.countOf([1, 2, 1], 1), operator.countOf(["x"], "y"), operator.countOf([0.0, -0.0], 0.0))
+302 44 print(operator.indexOf([1, 2, 2], 2), operator.indexOf(["a", "b"], "a"), operator.getitem([1, 2, 3], -1), operator.getitem(["a"], 0))
+316 45 stored = [10, 20, 30]
+318 46 operator.setitem(stored, 0, 5)
+320 47 operator.setitem(stored, -1, 7)
+322 48 print(stored)
+325 49 operator.delitem(stored, 1)
+327 50 print(stored)
+330 51 operator.setitem(stored, 0, stored[1])
+332 52 print(stored)
+337 53 print(string.capwords("hello  world  "), string.capwords("a-b--c", "-"), string.capwords(" mIxed\tcase\n"), repr(string.capwords("")))
+f 37 365 10 main

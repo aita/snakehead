@@ -13,6 +13,7 @@ module;
 
 #include <cstddef>
 #include <cstdint>
+#include <utility>
 #include "snakehead/check.hpp"
 
 export module super_init_skipped_vars;
@@ -38,7 +39,7 @@ struct Base : snakehead::Object {
     snakehead::FieldOrder<4> fields_order_;   // the order of first assignments, for vars()
 
     // L9: def __init__(self, n: int) -> None:
-    void init_(snakehead::Int n);
+    SNK_SMALL void init_(snakehead::Int n);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -67,7 +68,7 @@ struct Lazy : Base {
     bool ready{};
 
     // L15: def __init__(self, ready: bool) -> None:
-    void init_(bool ready);
+    SNK_SMALL void init_(bool ready);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -98,7 +99,7 @@ struct Patch : Base {
     snakehead::Int k{};
 
     // L22: def __init__(self, k: int) -> None:
-    void init_(snakehead::Int k);
+    SNK_SMALL void init_(snakehead::Int k);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -129,7 +130,7 @@ struct Top : Lazy {
     bool top{};
 
     // L29: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };

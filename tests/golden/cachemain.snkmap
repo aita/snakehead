@@ -10,33 +10,33 @@ file cachelib.impl.cpp cachelib.py
 g 24
 g 30
 36 27 @cache
-43 29 print("area", self.n, k)
-46 30 return self.n * k
-f 37 47 27 area
-50 27 @cache
-f 51 64 27 area
-79 7 @cache
-86 9 print("square", x, name)
-89 10 return x * x
-f 80 90 7 square
-97 7 @cache
-f 141 152 7 square
-177 13 @lru_cache(maxsize=1)
-182 15 print("private", x)
-183 16 return x
-f 178 184 13 _private
-191 13 @lru_cache(maxsize=1)
-f 253 264 13 _private
-290 19 def through(x: int) -> int:
-298 20 return _private(x) + square(x)
-f 291 305 19 through
-308 27 @cache
-374 1 """Cached functions another module calls."""
-379 7 @cache
-386 13 @lru_cache(maxsize=1)
-392 27 @cache
-f 375 399 1 <module>
-402 1 """Cached functions another module calls."""
+41 29 print("area", self.n, k)
+42 30 return self.n * k
+f 37 43 27 area
+46 27 @cache
+f 47 60 27 area
+75 7 @cache
+80 9 print("square", x, name)
+81 10 return x * x
+f 76 82 7 square
+89 7 @cache
+f 128 139 7 square
+164 13 @lru_cache(maxsize=1)
+169 15 print("private", x)
+170 16 return x
+f 165 171 13 _private
+178 13 @lru_cache(maxsize=1)
+f 236 247 13 _private
+273 19 def through(x: int) -> int:
+281 20 return _private(x) + square(x)
+f 274 288 19 through
+291 27 @cache
+351 1 """Cached functions another module calls."""
+356 7 @cache
+363 13 @lru_cache(maxsize=1)
+369 27 @cache
+f 352 376 1 <module>
+379 1 """Cached functions another module calls."""
 file cachemain.cppm cachemain.py
 file cachemain.impl.cpp cachemain.py
 21 3 import cachelib
@@ -46,8 +46,8 @@ file cachemain.impl.cpp cachemain.py
 72 10 cachelib.square.cache_clear()
 74 11 print(square.cache_info(), [f(4) for f in [through, through]])
 98 12 info = square.cache_info()
-100 13 print(info.hits, info.misses, info.maxsize is None, info.currsize)
-104 14 shape = cachelib.Shape(4)
-107 15 print(shape.area(), shape.area(), shape.area(k=2), cachelib.Shape(4).area(k=2))
-f 22 132 1 <module>
-135 3 import cachelib
+99 13 print(info.hits, info.misses, info.maxsize is None, info.currsize)
+103 14 shape = cachelib.Shape(4)
+105 15 print(shape.area(), shape.area(), shape.area(k=2), cachelib.Shape(4).area(k=2))
+f 22 130 1 <module>
+133 3 import cachelib

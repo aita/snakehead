@@ -396,6 +396,12 @@ are rejected.
   (when each type is ordered) and printing. Where the constraints are `int` and `float`, two
   values of `T` also take `/` (a float: `snakehead::param_truediv`, an overload for each), `//` and
   `%` (a `T`, with CPython's floor semantics for each type), and one takes unary `-`.
+- On a cycle of calls a type parameter may be passed on, swapped with another or replaced by a type
+  that does not name it, but not made larger: `def f[T](x: T): f([x])` needs `f<Int>`,
+  `f<list<Int>>` and so on with no end, where CPython, which has no instances, runs it
+  (`instances.ml`, `tests/rejects/generic_no_end.py`). A generic function nothing calls is not
+  instantiated, so it may. An unannotated function on such a cycle is rejected while its instances are
+  inferred (`tests/rejects/infer_no_end.py`).
 - A function whose type parameters are all constrained and whose body does not check with them
   left as they are (an operator with a constant, `x * 2` on `T: (int, float)`; a built-in or
   method of each type) is checked once per combination of its constraints, as mypy checks it
@@ -495,7 +501,22 @@ are rejected.
   (reference fields, a base class): the checker rejects assignments to its fields. A closure
   in a method of a generic class, or in a generic method, is a struct template whose
   `operator()` is defined after the class (`template <class T> T same_closure<T>::operator()()`).
-  Not yet: deriving from a generic class (`class IntBox(Box[int])`).
+  A class may derive from an instance (below).
+- **Deriving from an instance of a generic class** (`tests/cases/generic_base.py`,
+  `generic_base_match.py`, `generic_base_members.py`, `tests/modules/genericbase`): `class IntBox(Box[int])`,
+  `class Pairs[K, V](Box[tuple[K, V]])`, a class below either. In C++ the base is the instance
+  (`struct IntBox : Box<Int>`). The class's base in the HIR is that instance (`cls.base`,
+  `Decl.generic_base`; an instance of a generic class has its base's in its own arguments,
+  `Types.instance_base`), and `Types.member_ty` reads an inherited member's type through the
+  instances of the chain. An `IntBox` is a `Box[int]`; an override has the base's signature with
+  `int` for `T` and is virtual in the template, so a method of `Box` calls it; `super()`, constants,
+  static and class methods, properties, generators, `isinstance` and `match` work as below an
+  ordinary class. An `IntBox` passed for a `Box[T]` of a generic function gives `int` for `T`.
+  Not yet: a dataclass deriving from a generic dataclass (an ordinary class may), `==` on objects of
+  a class below a generic dataclass, a type parameter that has the name of a base's and stands for
+  another type (`class Lists[T](Box[list[T]])`: name it U), `isinstance` or a class pattern of
+  a `Box[T]` with `IntBox` inside generic code, and reflection that needs the inherited fields (`vars()`,
+  `getattr` with a computed name): an instance has no table, so it is the TypeError of row 18.
 - **Objects behind a type parameter** (`semantic/type_args.ml`). `x in xs`, `xs.index(x)`,
   `xs.count(x)`, `xs.remove(x)` and `==` on a `list[T]` compare by the `__eq__` of the class T
   stands for (they compared addresses before), and a generic class's `__repr__` may show values
@@ -550,6 +571,17 @@ instead, converted at the call ("The host API and the project file").
   its class and the members' names (CPython's `__name__`) into the call, and the runtime picks
   the member held (an object's own class), the text built by one cold function
   (`detail::narrowed_type_fault`) at the caller's line.
+- `if x is None: x = N()` leaves x an `N` after the if, for a local, a module variable and a class
+  attribute: where paths meet, an assignment of a narrower value stands for the other path's test
+  (`Narrow.meet`). An assignment alone does not narrow a variable, as it does a field.
+- A module variable that a function rebinds, a class attribute the program assigns and a local a nested
+  function assigns are read again with the same check. For an optional reference (`N | None`) the
+  check is left out where only forms known to run no code of the program stand between the test and the
+  read (`Narrow.silent`, `Narrow.silent_unit`: names, constants, plain fields, the operators and
+  comparisons of int, float, bool and str, `len()` and the truth of built-in containers, list and tuple
+  literals, `str()`, `int()`, `min()`, `max()`, `print()` and f-strings of such values, and loops over
+  `range()` or a list whose body holds nothing else); any other form counts as running code
+  (`tests/cases/global_narrowed_dunders.py`). A field, and a member of a union, is always checked.
 - An assignment to a field narrows it to the value's type, as mypy does: after `self.kids = []`
   (a `list[Node] | None` field) or `if self.kids is None: self.kids = []`, `self.kids.append(k)`
   is accepted, each read checked again as above. The narrowing ends where a test's would: at an
@@ -923,7 +955,9 @@ may raise what the Protocol method does not declare (a Protocol declares nothing
 
 Not yet: generic Protocols (`class SupportsLess[T](Protocol)`), Protocol dunder methods,
 methods with defaults, properties; a value struct (a frozen dataclass or NamedTuple of
-values) or a host class as a conformer; explicit inheritance from a Protocol. `isinstance(x,
+values) or a host class as a conformer; explicit inheritance from a Protocol; a value held as a
+Protocol where a union that also has a class conforming to it is expected (it is a wrapper, whose
+object `isinstance(x, C)` of the union would not see). `isinstance(x,
 P)` and `@runtime_checkable` are rejected: conformance is static. A closed-world runtime check
 (the classes that conform to P, which `conform_error` decides, as a membership on
 `snakehead::Descriptor`) is the hook the RTTI work can fill.

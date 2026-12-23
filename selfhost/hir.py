@@ -187,6 +187,7 @@ class Var:
     ty: Ty
     is_global: bool
     boxed: bool  # shared with a closure and changed
+    rebound: bool  # a module variable that a function assigns
 
 
 @dataclass(eq=False)
@@ -237,6 +238,7 @@ class Meth:
     index: int
     name: str
     cls: Cls
+    ret: Ty | None = None
     host: bool = False
     noraise: bool = False
     overrides: list["Meth"] = field(default_factory=list)
@@ -379,6 +381,7 @@ class Arith:
     op: str
     left: "Expr"
     right: "Expr"
+    overflows: bool
 
 
 @dataclass(eq=False)
@@ -444,6 +447,7 @@ class Format:
 @dataclass(eq=False)
 class ToFloat:
     value: "Expr"
+    overflows: bool
 
 
 @dataclass(eq=False)
@@ -708,11 +712,11 @@ def children(x: Expr) -> list[Expr]:
     match x.e:
         case Call(_, xs) | BoolOp(xs) | ListLit(xs) | Items(xs) | Chain(xs, _) | Format(xs):
             return xs
-        case Field(y, _) | Neg(y) | Not(y) | ToFloat(y) | Widen(y) | UnionCast(y) | UnionGet(y) | Test(_, y) | NarrowedAs(y):
+        case Field(y, _) | Neg(y) | Not(y) | ToFloat(y, _) | Widen(y) | UnionCast(y) | UnionGet(y) | Test(_, y) | NarrowedAs(y):
             return [y]
         case NotNone(y, _) | BoundMethod(y, _):
             return [y]
-        case Arith(_, a, b) | Compare(_, a, b) | Index(a, b) | Operator(_, a, b):
+        case Arith(_, a, b, _) | Compare(_, a, b) | Index(a, b) | Operator(_, a, b):
             return [a, b]
         case IfExp(a, b, c):
             return [a, b, c]

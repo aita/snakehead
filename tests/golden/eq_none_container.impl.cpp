@@ -18,7 +18,7 @@ import snakehead;
 namespace snk::eq_none_container {
 
 // L10: def __init__(self, v: int) -> None:
-void K::init_(snakehead::Int v)
+SNK_SMALL void K::init_(snakehead::Int v)
 {
     static constexpr snakehead::Function fn_{"__init__", "eq_none_container.py", 10};
     SNK_FRAME(void);
@@ -27,7 +27,7 @@ void K::init_(snakehead::Int v)
 }
 
 // L13: def __eq__(self, other: Any) -> bool:
-bool K::eq_(snakehead::Any other)
+SNK_SMALL bool K::eq_(snakehead::Any other)
 {
     static constexpr snakehead::Function fn_{"__eq__", "eq_none_container.py", 13};
     SNK_FRAME(bool);
@@ -134,13 +134,22 @@ void main()
     snakehead::shadow::root<10>(snk_roots_, ys);
     snakehead::list<K*> ks{k};
     snakehead::shadow::root<11>(snk_roots_, ks);
-    snakehead::print(snakehead::py_contains(ys, k), snakehead::py_eq(ys, ks),
-                     snakehead::py_eq(ks, ys));
+    // L29: print(k in ys, ys == ks, ks == ys)
+    bool snk_u_2 = snakehead::py_contains(ys, k);
+    snakehead::shadow::root<10>(snk_roots_, ys);
     snakehead::shadow::root<6>(snk_roots_, k);
+    snakehead::shadow::safe_point();
+    bool snk_u_3 = snakehead::py_eq(ys, ks);
+    snakehead::shadow::root<10>(snk_roots_, ys);
+    snakehead::shadow::root<11>(snk_roots_, ks);
+    snakehead::shadow::safe_point();
+    bool snk_u_4 = snakehead::py_eq(ks, ys);
     snakehead::shadow::root<11>(snk_roots_, ks);
     snakehead::shadow::root<10>(snk_roots_, ys);
     snakehead::shadow::unroot<11>(snk_roots_);
     snakehead::shadow::unroot<10>(snk_roots_);
+    snakehead::shadow::safe_point();
+    snakehead::print(snk_u_2, snk_u_3, snk_u_4);
     snakehead::shadow::safe_point();
     // L30: print(H(k) == H(None), H(None) == H(k), H(None) == H(None))
     bool eq_1 = snakehead::init_rooted(h_obj.make(),
@@ -167,9 +176,11 @@ void main()
     snakehead::shadow::root<12>(snk_roots_, zs);
     SNK_CHECK(32);
     snakehead::shadow::safe_point();
-    snakehead::print(snakehead::len(zs), zs[0] == nullptr);
-    snakehead::shadow::root<12>(snk_roots_, zs);
+    // L33: print(len(zs), zs[0] is None)
+    snakehead::Int snk_u_5 = snakehead::len(zs);
+    bool snk_u_6 = zs[0] == nullptr;
     snakehead::shadow::unroot<12>(snk_roots_);
+    snakehead::print(snk_u_5, snk_u_6);
     snakehead::shadow::safe_point();
 }
 

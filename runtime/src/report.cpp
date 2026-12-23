@@ -649,6 +649,9 @@ std::string location_lines(void* address)
 // it (decls.ml writes the registration beside the class's descriptor); the nearest class from
 // the object's up chooses, and the C++ call is virtual for the overrides below it.
 
+extern bool (*own_text_hook)(BaseException* e, bool as_str, str& out);   // errors.cpp
+extern bool (*object_text_hook)(Object* o, bool as_str, str& out);       // errors.cpp
+
 namespace {
 
 struct ExceptionStr {
@@ -664,6 +667,11 @@ std::vector<ExceptionStr>& exception_strs()
     static std::vector<ExceptionStr> table;
     return table;
 }
+std::vector<ExceptionStr>& exception_reprs()   // the same of __repr__
+{
+    static std::vector<ExceptionStr> table;
+    return table;
+}
 
 snakehead::os::mutex& exception_strs_mutex()
 {
@@ -671,10 +679,9 @@ snakehead::os::mutex& exception_strs_mutex()
     return m;
 }
 
-ExceptionStrFn exception_str_of(const BaseException* e)
+ExceptionStrFn exception_str_of(const BaseException* e, const std::vector<ExceptionStr>& table = exception_strs())
 {
     std::lock_guard<snakehead::os::mutex> hold(exception_strs_mutex());
-    const std::vector<ExceptionStr>& table = exception_strs();
     if (table.empty())
         return nullptr;
     for (const Descriptor* d = descriptor_of(e); d != nullptr; d = d->base)
@@ -686,16 +693,143 @@ ExceptionStrFn exception_str_of(const BaseException* e)
 
 }  // namespace
 
+namespace {
+
+// (own_text_hook is errors.cpp's.) A finalizer may not run script code.
+bool own_text(BaseException* e, bool as_str, str& out)
+{
+    const ExceptionStrFn call = snakehead::gc::in_finalizer() ? nullptr : exception_str_of(e, as_str ? exception_strs() : exception_reprs());
+    if (call == nullptr)
+        return false;
+    out = call(e);
+    return true;
+}
+
+// The registrations of other classes, whose objects an exception's args may hold
+struct ObjectText {
+    const Descriptor* cls;
+    ObjectTextFn call;
+    bool is_str;
+};
+std::vector<ObjectText>& object_texts()
+{
+    static std::vector<ObjectText> table;
+    return table;
+}
+
+// str(o)'s function: the nearest __str__ from the object's class up, else the nearest __repr__
+// (object.__str__ calls it)
+ObjectTextFn object_text_of(const Object* o, bool as_str)
+{
+    std::lock_guard<snakehead::os::mutex> hold(exception_strs_mutex());
+    for (const Descriptor* d = descriptor_of(o); d != nullptr; d = d->base)
+        for (const ObjectText& x : object_texts())
+            if (x.cls == d && x.is_str == as_str)
+                return x.call;
+    if (as_str)
+        for (const Descriptor* d = descriptor_of(o); d != nullptr; d = d->base)
+            for (const ObjectText& x : object_texts())
+                if (x.cls == d && !x.is_str)
+                    return x.call;
+    return nullptr;
+}
+
+// (object_text_hook is errors.cpp's.)
+bool object_text(Object* o, bool as_str, str& out)
+{
+    const ObjectTextFn call = snakehead::gc::in_finalizer() ? nullptr : object_text_of(o, as_str);
+    if (call == nullptr)
+        return false;
+    out = call(o);
+    return true;
+}
+
+#if SNAKEHEAD_BIGINT
+bool big_int(const Int& v) { return !v.is_small(); }
+#else
+bool big_int(const Int&) { return false; }
+#endif
+
+// Whether the text of a value in an exception's args runs script code or may raise: an exception of a class
+// with its own __str__ or __repr__, or another object whose class registered one, itself or inside
+bool runs_own_text(const Any& a, std::unordered_set<const void*>& seen)
+{
+    if (any_is_int(a) && !any_is_bool(a))
+        return big_int(unbox_int(a));   // past 4300 digits its text raises
+    // (each object once: a value may be held many times, and inside itself)
+    if (a.object() == nullptr || !seen.insert(a.object()).second)
+        return false;
+    if (seen.size() > repr_limit)
+        return true;   // (it may be too deep: RecursionError)
+    if (is_instance(a.object(), &BaseException::descriptor)) {
+        const auto* e = static_cast<const BaseException*>(a.object());
+        if (exception_str_of(e) != nullptr || exception_str_of(e, exception_reprs()) != nullptr)
+            return true;
+        return e->args_ != nullptr && runs_own_text(Any::of_object(&tuple_type, e->args_), seen);
+    }
+    if (a.type() == &ListObject<Any>::descriptor || a.type() == &tuple_type) {
+        for (const Any& x : list<Any>::of_object(static_cast<ListObject<Any>*>(a.object())))
+            if (runs_own_text(x, seen))
+                return true;
+    } else if (a.type() == &DictObject<str, Any>::descriptor) {
+        for (auto [k, v] : unbox_dict(a).items())
+            if (runs_own_text(v, seen))
+                return true;
+    } else if (object_text_hook != nullptr) {
+        return object_text_of(a.object(), true) != nullptr;
+    }
+    return false;
+}
+
+}  // namespace
+
 bool register_exception_str(const Descriptor* cls, ExceptionStrFn call)
 {
     std::lock_guard<snakehead::os::mutex> hold(exception_strs_mutex());
     exception_strs().push_back({cls, call});
+    own_text_hook = own_text;
     return true;
+}
+
+bool register_exception_repr(const Descriptor* cls, ExceptionStrFn call)
+{
+    std::lock_guard<snakehead::os::mutex> hold(exception_strs_mutex());
+    exception_reprs().push_back({cls, call});
+    own_text_hook = own_text;
+    return true;
+}
+
+bool register_object_str(const Descriptor* cls, ObjectTextFn call)
+{
+    std::lock_guard<snakehead::os::mutex> hold(exception_strs_mutex());
+    object_texts().push_back({cls, call, true});
+    object_text_hook = object_text;
+    return true;
+}
+
+bool register_object_repr(const Descriptor* cls, ObjectTextFn call)
+{
+    std::lock_guard<snakehead::os::mutex> hold(exception_strs_mutex());
+    object_texts().push_back({cls, call, false});
+    object_text_hook = object_text;
+    return true;
+}
+
+str exception_own_str(BaseException* e)
+{
+    const ExceptionStrFn call = exception_str_of(e);
+    return call != nullptr ? call(e) : exception_str(e);
+}
+
+str exception_own_repr(BaseException* e)
+{
+    const ExceptionStrFn call = exception_str_of(e, exception_reprs());
+    return call != nullptr ? call(e) : exception_repr(e);
 }
 
 // str(e) as the report and the traceback module write it (traceback._safe_string): the class's
 // own __str__ where it has one, run as script code under an entry of its own with the pending
-// exception and the fault being reported kept aside; CPython's "<exception str() failed>" when it
+// exception and the fault being reported kept aside (so is that of an exception in its args); CPython's "<exception str() failed>" when it
 // raises (or is stopped). BaseException's __str__ otherwise, and in a finalizer, which may not
 // run script code.
 std::string exception_text(const BaseException* e, Fatal* stopped)
@@ -703,7 +837,9 @@ std::string exception_text(const BaseException* e, Fatal* stopped)
     if (stopped != nullptr)
         *stopped = Fatal::none;
     const ExceptionStrFn call = exception_str_of(e);
-    if (call == nullptr || snakehead::gc::in_finalizer())
+    std::unordered_set<const void*> seen;
+    const bool held = call == nullptr && e->args_ != nullptr && runs_own_text(Any::of_object(&tuple_type, e->args_), seen);
+    if ((call == nullptr && !held) || snakehead::gc::in_finalizer())
         return std::string(exception_str(e).view());
     Context& c = ctx();
     BaseException* const raised = c.raised;
@@ -714,7 +850,7 @@ std::string exception_text(const BaseException* e, Fatal* stopped)
     std::string text;
     bool ok = false;
     auto run = [&] {
-        const str s = call(const_cast<BaseException*>(e));
+        const str s = call != nullptr ? call(const_cast<BaseException*>(e)) : exception_str(e);
         if (!snakehead::raised()) {
             text = std::string(s.view());
             ok = true;

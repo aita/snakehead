@@ -20,7 +20,7 @@ import snakehead;
 export namespace snk::features_operators {
 
 // L8: def noisy(x: int) -> int:
-snakehead::Int noisy(snakehead::Int x);
+SNK_SMALL snakehead::Int noisy(snakehead::Int x);
 
 // L13: def arithmetic() -> None:
 void arithmetic();
@@ -59,7 +59,7 @@ void builtins();
 void fixed_width();
 
 // L75: def main() -> None:
-void main();
+SNK_SMALL void main();
 
 // features_operators.py's top, which the initialisation runs.
 void snk_h_top();

@@ -28,10 +28,10 @@ struct Shape : snakehead::Object {
     snakehead::Int sides{};
 
     // L10: def __init__(self, name: str, sides: int) -> None:
-    void init_(snakehead::str name, snakehead::Int sides);
+    SNK_SMALL void init_(snakehead::str name, snakehead::Int sides);
 
     // L14: def describe(self) -> str:
-    snakehead::str describe();
+    SNK_SMALL snakehead::str describe();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -43,10 +43,10 @@ struct Square : Shape {
     double size{};
 
     // L19: def __init__(self, size: float) -> None:
-    void init_(double size);
+    SNK_SMALL void init_(double size);
 
     // L23: def area(self) -> float:
-    double area();
+    SNK_SMALL double area();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -61,13 +61,13 @@ struct Labelled : Square {
     snakehead::str format_(snakehead::str);
 
     // L28: def __init__(self, size: float, label: str) -> None:
-    void init_(double size, snakehead::str label);
+    SNK_SMALL void init_(double size, snakehead::str label);
 
     // L32: def __str__(self) -> str:
-    snakehead::str str_();
+    SNK_SMALL snakehead::str str_();
 
     // L35: def __repr__(self) -> str:
-    snakehead::str repr_();
+    SNK_SMALL snakehead::str repr_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -114,7 +114,7 @@ struct Segment : snakehead::Object {
     bool eq_(const Segment* snk_h_other) const;
 
     // L51: def __str__(self) -> str:
-    snakehead::str str_();
+    SNK_SMALL snakehead::str str_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };

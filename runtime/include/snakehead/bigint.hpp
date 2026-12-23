@@ -158,15 +158,16 @@ int compare_double(word a, double x);
 // hash(a): CPython's, modulo 2**61 - 1 with the sign of a, -1 made -2
 std::int64_t hash(word a);
 // float(a): the nearest float, ties to even; OverflowError "int too large to convert to float"
-SNAKEHEAD_RAISES double to_double(word a);
+double to_double(word a);
+bool fits_double(word a, double& out);   // the same, false past a float's range
 // a / b, correctly rounded: ZeroDivisionError "division by zero", OverflowError "integer
 // division result too large for a float"
-SNAKEHEAD_RAISES double truediv(word a, word b);
+double truediv(word a, word b);
 
 // -- text ---------------------------------------------------------------------------------
 
 // str(a): ValueError past 4300 digits (the sign not counted), CPython's text
-SNAKEHEAD_RAISES std::string to_decimal(word a);
+std::string to_decimal(word a);
 // hex(a), oct(a), bin(a) for base 16, 8, 2; with prefix false, the digits after the sign only
 // (format(a, "x")). No limit.
 std::string to_base(word a, int base, bool prefix);

@@ -5,7 +5,7 @@ file time.impl.cpp ../../stdlib/time.py
 file set_of_objects_hashes.cppm set_of_objects_hashes.py
 21 8 class Known:
 36 14 class Fields:
-53 18 class Hashed:
+54 18 class Hashed:
 file set_of_objects_hashes.impl.cpp set_of_objects_hashes.py
 22 9 def __init__(self, n: int) -> None:
 27 10 self.n = n
@@ -25,15 +25,15 @@ f 83 89 25 __eq__
 119 30 n = 50000
 120 31 start = time.perf_counter()
 122 32 items = [Known(i) for i in range(n)]
-140 33 known = {k for k in items}
-152 34 fields = {Fields(i % 40000) for i in range(n)}
-167 35 hashed = {Hashed(i % 30000) for i in range(n)}
-186 36 keys = {k: k.n for k in items}
-199 37 print(len(known), len(fields), len(hashed), len(keys))
-207 38 print(Fields(3) in fields, Hashed(3) in hashed, Known(3) in known)
-228 39 print(all(k in known for k in keys), time.perf_counter() - start < 20)
-f 105 245 29 main
-248 4 import time
-253 42 main()
-f 249 256 1 <module>
-259 4 import time
+141 33 known = {k for k in items}
+153 34 fields = {Fields(i % 40000) for i in range(n)}
+169 35 hashed = {Hashed(i % 30000) for i in range(n)}
+188 36 keys = {k: k.n for k in items}
+200 37 print(len(known), len(fields), len(hashed), len(keys))
+204 38 print(Fields(3) in fields, Hashed(3) in hashed, Known(3) in known)
+225 39 print(all(k in known for k in keys), time.perf_counter() - start < 20)
+f 105 242 29 main
+245 4 import time
+250 42 main()
+f 246 253 1 <module>
+256 4 import time

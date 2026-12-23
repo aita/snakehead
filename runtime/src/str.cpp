@@ -460,12 +460,15 @@ inline void copy_text(char* to, const char* from, std::size_t n)
     }
 }
 
+std::size_t search(std::string_view t, std::string_view s, bool last = false);
+std::size_t search_from(std::string_view t, std::string_view s, std::size_t from);
+
 // The next place of s in t from `from`: of one byte (a separator, mostly) by a look at the first
 // few bytes before memchr is called.
 inline std::size_t find_next(std::string_view t, std::string_view s, std::size_t from)
 {
     if (s.size() != 1)
-        return t.find(s, from);
+        return search_from(t, s, from);
     const char c = s[0];
     for (const std::size_t close = (std::min)(t.size(), from + 12); from < close; ++from)
         if (t[from] == c)
@@ -615,7 +618,7 @@ str str::slice(Int start, Int stop) const
             i += n;
         return i < 0 ? 0 : (i > n ? n : i);
     };
-    const std::int64_t a = clamp(start.value()), b = clamp(stop.value());
+    const std::int64_t a = clamp(start.clamped()), b = clamp(stop.clamped());
     if (b <= a)
         return str(std::string_view());
     const std::string_view t = view();
@@ -655,13 +658,72 @@ str str::slice_stepped(Bound start, Bound stop, Int step) const
     return str(std::move(out));
 }
 
-bool str::contains(const str& part) const { return view().find(part.view()) != std::string_view::npos; }
+namespace {
+// Where s is in t (its last place with `last`), as std::string_view finds it, in linear time:
+// the plain search takes the product of the two lengths on a text that nearly matches at every
+// place ("abcab" * n), so past a budget of compared bytes the search goes on by the needle's
+// borders (Knuth, Morris and Pratt).
+std::size_t search(std::string_view t, std::string_view s, bool last)
+{
+    constexpr std::size_t npos = std::string_view::npos;
+    const std::size_t n = t.size(), m = s.size();
+    if (m > n)
+        return npos;
+    if (m < 32 || n - m < 64)
+        return last ? t.rfind(s) : t.find(s);
+    // (from the end, both are read backwards)
+    auto at_t = [&](std::size_t i) { return last ? t[n - 1 - i] : t[i]; };
+    auto at_s = [&](std::size_t i) { return last ? s[m - 1 - i] : s[i]; };
+    std::size_t budget = 8 * n + 256, i = 0;
+    for (; i <= n - m && budget != 0; i++) {
+        if (!last) {
+            const void* p = std::memchr(t.data() + i, s[0], n - m - i + 1);
+            if (p == nullptr)
+                return npos;
+            i = static_cast<std::size_t>(static_cast<const char*>(p) - t.data());
+        }
+        std::size_t k = 0;
+        while (k < m && at_t(i + k) == at_s(k))
+            k++;
+        if (k == m)
+            return last ? n - m - i : i;
+        budget -= std::min(budget, k + 1);
+    }
+    if (i > n - m)
+        return npos;
+    std::vector<std::size_t> border(m, 0);   // of each prefix, its longest border
+    for (std::size_t j = 1, k = 0; j < m; j++) {
+        while (k > 0 && at_s(j) != at_s(k))
+            k = border[k - 1];
+        if (at_s(j) == at_s(k))
+            k++;
+        border[j] = k;
+    }
+    for (std::size_t k = 0; i < n; i++) {
+        while (k > 0 && at_t(i) != at_s(k))
+            k = border[k - 1];
+        if (at_t(i) == at_s(k))
+            k++;
+        if (k == m)
+            return last ? n - 1 - i : i + 1 - m;
+    }
+    return npos;
+}
+// the same from a place on
+std::size_t search_from(std::string_view t, std::string_view s, std::size_t from)
+{
+    const std::size_t at = search(t.substr(from), s);
+    return at == std::string_view::npos ? at : from + at;
+}
+}  // namespace
+
+bool str::contains(const str& part) const { return search(view(), part.view()) != std::string_view::npos; }
 bool str::startswith(const str& prefix) const { return view().starts_with(prefix.view()); }
 bool str::endswith(const str& suffix) const { return view().ends_with(suffix.view()); }
 
 Int str::find(const str& part) const
 {
-    const std::size_t at = view().find(part.view());
+    const std::size_t at = search(view(), part.view());
     return at == std::string_view::npos ? -1 : code_points(view().substr(0, at));
 }
 
@@ -671,7 +733,7 @@ Int str::count(const str& part) const
     if (p.empty())
         return size().value() + 1;
     std::int64_t n = 0;
-    for (std::size_t at = t.find(p); at != std::string_view::npos; at = t.find(p, at + p.size()))
+    for (std::size_t at = search(t, p); at != std::string_view::npos; at = search_from(t, p, at + p.size()))
         ++n;
     return n;
 }
@@ -889,9 +951,19 @@ char to_lower(char c) { return ascii_upper(c) ? static_cast<char>(c + 32) : c; }
 std::string repeated(std::string_view unit, std::int64_t n)
 {
     std::string out;
+    out.reserve(unit.size() * static_cast<std::size_t>(n > 0 ? n : 0));
     for (std::int64_t k = 0; k < n; ++k)
         out += unit;
     return out;
+}
+
+// Room for `total` code points of padding, of at most 4 bytes: past what a str can hold CPython's
+// MemoryError or the fatal error (SPEC.md 4.3's memory rule), before any is written
+void check_padding(std::int64_t total, std::size_t unit)
+{
+    const std::uint64_t bytes = request_bytes(unit, static_cast<std::uint64_t>(total));
+    if (bytes > detail::max_own_bytes) [[unlikely]]
+        check_request(bytes, bytes);
 }
 
 }  // namespace
@@ -1171,9 +1243,10 @@ bool str::isascii_() const
 // left when the width is odd
 str str::padded(Int width, std::string_view fill, char how) const
 {
-    const std::int64_t total = width.value() - size().value();
-    if (total <= 0)
+    if (width.value() <= size().value())
         return *this;
+    const std::int64_t total = width.value() - size().value();
+    check_padding(total, fill.size());
     std::int64_t left = 0;
     if (how == '>')
         left = total;
@@ -1185,17 +1258,18 @@ str str::padded(Int width, std::string_view fill, char how) const
 // zeros after a leading sign
 str str::zfill(Int width) const
 {
-    const std::string& t = text();
-    const std::int64_t total = width.value() - size().value();
-    if (total <= 0)
+    if (width.value() <= size().value())
         return *this;
+    const std::int64_t total = width.value() - size().value();
+    check_padding(total, 1);
+    const std::string& t = text();
     const bool sign = !t.empty() && (t[0] == '+' || t[0] == '-');
     return str((sign ? t.substr(0, 1) : std::string()) + std::string(static_cast<std::size_t>(total), '0') + t.substr(sign ? 1 : 0));
 }
 
 Int str::rfind(const str& part) const
 {
-    const auto at = view().rfind(part.view());
+    const auto at = search(view(), part.view(), true);
     return at == std::string_view::npos ? -1 : code_points(view().substr(0, at));
 }
 
@@ -1235,7 +1309,7 @@ Int str::find(const str& part, Bound start, Bound end) const
         return -1;
     const std::string_view t = view();
     const std::size_t from = offset_of(*this, a), to = offset_of(*this, b);
-    const std::size_t at = t.substr(from, to - from).find(part.view());
+    const std::size_t at = search(t.substr(from, to - from), part.view());
     return at == std::string_view::npos ? -1 : a + code_points(t.substr(from, at));
 }
 
@@ -1248,7 +1322,7 @@ Int str::rfind(const str& part, Bound start, Bound end) const
         return -1;
     const std::string_view t = view();
     const std::size_t from = offset_of(*this, a), to = offset_of(*this, b);
-    const std::size_t at = t.substr(from, to - from).rfind(part.view());
+    const std::size_t at = search(t.substr(from, to - from), part.view(), true);
     return at == std::string_view::npos ? -1 : a + code_points(t.substr(from, at));
 }
 
@@ -1265,7 +1339,7 @@ Int str::count(const str& part, Bound start, Bound end) const
     const std::size_t from = offset_of(*this, a), to = offset_of(*this, b);
     const std::string_view w = t.substr(from, to - from), p = part.view();
     std::int64_t k = 0;
-    for (std::size_t at = w.find(p); at != std::string_view::npos; at = w.find(p, at + p.size()))
+    for (std::size_t at = search(w, p); at != std::string_view::npos; at = search_from(w, p, at + p.size()))
         ++k;
     return k;
 }
@@ -1297,7 +1371,7 @@ bool str::endswith(const str& suffix, Bound start, Bound end) const
 str str::expandtabs(Int tabsize) const
 {
     // CPython's tabsize is a C int
-    if (tabsize.value() > INT32_MAX || tabsize.value() < INT32_MIN) [[unlikely]]
+    if (tabsize.clamped() > INT32_MAX || tabsize.clamped() < INT32_MIN) [[unlikely]]
         fault(FaultKind::OverflowError, "Python int too large to convert to C int");
     const std::string_view t = view();
     std::string out;
@@ -1357,7 +1431,7 @@ str str::replace(const str& old, const str& replacement, Int count) const
 std::tuple<str, str, str> str::partition_on(const str& separator, bool from_right) const
 {
     const std::string_view t = view(), s = separator.view();
-    const std::size_t at = from_right ? t.rfind(s) : t.find(s);
+    const std::size_t at = search(t, s, from_right);
     if (at == std::string_view::npos)
         return from_right ? std::tuple<str, str, str>{str(""), str(""), *this} : std::tuple<str, str, str>{*this, str(""), str("")};
     return {str(t.substr(0, at)), separator, str(t.substr(at + s.size()))};
@@ -1370,7 +1444,7 @@ list<str> str::split_at_most(const str& separator, Int maxsplit, bool from_right
     std::vector<std::string_view> parts;
     if (!from_right) {
         std::size_t from = 0;
-        for (std::size_t at = t.find(s); at != std::string_view::npos && left > 0; at = t.find(s, from), --left) {
+        for (std::size_t at = search(t, s); at != std::string_view::npos && left > 0; at = search_from(t, s, from), --left) {
             parts.push_back(t.substr(from, at - from));
             from = at + s.size();
         }
@@ -1378,7 +1452,7 @@ list<str> str::split_at_most(const str& separator, Int maxsplit, bool from_right
     } else {
         std::size_t to = t.size();
         while (left > 0 && to >= s.size()) {
-            const std::size_t at = t.substr(0, to).rfind(s);
+            const std::size_t at = search(t.substr(0, to), s, true);
             if (at == std::string_view::npos)
                 break;
             parts.push_back(t.substr(at + s.size(), to - at - s.size()));
@@ -1467,6 +1541,7 @@ struct Spec {
     std::int64_t width = -1;
     char group = 0;
     std::int64_t precision = -1;
+    char frac_group = 0;   // the separator between a fraction's digits (3.14)
     char type = 0;
 };
 
@@ -1522,9 +1597,12 @@ Spec parse_spec(std::string_view s, char default_align = '>')
         p.group = s[i++];
     if (i < s.size() && s[i] == '.') {
         ++i;
-        p.precision = 0;
+        if (i < s.size() && ascii_digit(s[i]))
+            p.precision = 0;
         while (i < s.size() && ascii_digit(s[i]))
             add_digit(p.precision, s[i++]);
+        if (i < s.size() && (s[i] == ',' || s[i] == '_'))
+            p.frac_group = s[i++];
     }
     if (i < s.size())
         p.type = s[i];
@@ -1570,7 +1648,10 @@ std::string grouped(const std::string& digits, char sep, int size, std::int64_t 
 // the width the integer part fills when zeros pad a grouped number (0 when they do not)
 std::int64_t zero_group_width(const Spec& p, std::int64_t others)
 {
-    return p.group && p.fill == "0" && p.align == '=' && p.width > 0 ? p.width - others : 0;
+    if (!(p.group && p.fill == "0" && p.align == '=' && p.width > 0))
+        return 0;
+    check_padding(p.width, 1);
+    return p.width - others;
 }
 
 // std::to_chars into a buffer sized from the precision: a fixed form writes at most 309 digits
@@ -1629,6 +1710,7 @@ std::string padded(const Spec& p, const std::string& sign, const std::string& bo
     const std::int64_t total = p.width - n;
     if (total <= 0)
         return sign + body;
+    check_padding(total, p.fill.size());
     const char align = p.align ? p.align : default_align;
     switch (align) {
     case '<':
@@ -1661,6 +1743,8 @@ str format_float(double v, std::string_view spec_text)
     auto chars = [&](std::chars_format f, int precision) { return to_chars_float(a, f, precision); };
     if (p.precision > std::numeric_limits<int>::max())
         fault_message(FaultKind::ValueError, "precision too big", sizeof "precision too big" - 1);
+    if (p.type == '%')
+        a *= 100.0;   // (an infinity past a float's range)
     if (std::isnan(a) || std::isinf(a)) {
         body = std::isnan(a) ? "nan" : "inf";
         if (p.type == '%')
@@ -1680,7 +1764,6 @@ str format_float(double v, std::string_view spec_text)
                 body.insert(1, ".");
             break;
         case '%':
-            a *= 100.0;
             body = chars(std::chars_format::fixed, static_cast<int>(p.precision < 0 ? 6 : p.precision));
             if (p.alt && body.find('.') == std::string::npos)
                 body += ".";
@@ -1708,12 +1791,22 @@ str format_float(double v, std::string_view spec_text)
     if (upper)
         for (char& c : body)
             c = to_upper(c);
-    if (p.group && !std::isnan(a) && !std::isinf(a)) {   // the integer part's digits
+    if ((p.group || p.frac_group) && !std::isnan(a) && !std::isinf(a)) {   // the integer part's digits
         const std::size_t end = body.find_first_of(".eE%");
         const std::string digits = body.substr(0, end);
-        const std::string rest = end == std::string::npos ? "" : body.substr(end);
+        std::string rest = end == std::string::npos ? "" : body.substr(end);
+        if (p.frac_group && !rest.empty() && rest[0] == '.') {   // the fraction's, from the point on
+            const std::size_t last = std::min(rest.find_first_not_of("0123456789", 1), rest.size());
+            std::string fraction;
+            for (std::size_t k = 1; k < last; ++k) {
+                if (k > 1 && (k - 1) % 3 == 0)
+                    fraction += p.frac_group;
+                fraction += rest[k];
+            }
+            rest = "." + fraction + rest.substr(last);
+        }
         const std::string sign = sign_of(p, negative);
-        body = grouped(digits, p.group, 3, zero_group_width(p, code_points(sign) + code_points(rest))) + rest;
+        body = (p.group ? grouped(digits, p.group, 3, zero_group_width(p, code_points(sign) + code_points(rest))) : digits) + rest;
     }
     return str(padded(p, sign_of(p, negative), body, '>'));
 }
@@ -1729,8 +1822,10 @@ str percent_spec(const str& flags, const str& conversion, const str& type, Int w
     std::int64_t w = width.value();
     if (w < 0) {
         minus = true;
-        w = -w;
+        w = w == std::numeric_limits<std::int64_t>::min() ? 0 : -w;
     }
+    if (precision.clamped() > INT32_MAX || precision.clamped() < INT32_MIN) [[unlikely]]   // CPython's precision is a C int
+        fault(FaultKind::OverflowError, "Python int too large to convert to C int");
     const std::int64_t p = precision.value() < 0 ? 0 : precision.value();
     const bool numeric = std::string_view("diuxXoeEfFgG").find(c) != std::string_view::npos;
     std::string out;
@@ -1798,6 +1893,9 @@ str format_int(Int v, std::string_view spec_text)
     case 'e': case 'E': case 'f': case 'F': case 'g': case 'G': case '%':
         return format_float(to_float(v), spec_text);   // CPython takes float(v)
     case 'c':
+        if (v.clamped() != v)   // (CPython reads a C long)
+            fault_message(FaultKind::OverflowError, "Python int too large to convert to C long",
+                          sizeof "Python int too large to convert to C long" - 1);
         if (v < 0 || v > 0x10FFFF)
             fault_message(FaultKind::OverflowError, "%c arg not in range(0x110000)",
                           sizeof "%c arg not in range(0x110000)" - 1);
@@ -1811,6 +1909,7 @@ str format_int(Int v, std::string_view spec_text)
         const Int m = negative ? -v : v;
         const int base = spec_base(p);
         std::string digits = base == 10 ? bigint::to_decimal(m.word()) : bigint::to_base(m.word(), base, false);
+        onward_if_raised();   // (past 4300 digits: as to_text(Int))
         if (p.type == 'X')
             for (char& c : digits)
                 c = static_cast<char>(std::toupper(static_cast<unsigned char>(c)));
@@ -1860,7 +1959,8 @@ namespace detail {
 // CPython's messages, for a spec made when the program runs.
 std::string spec_problem(char kind, std::string_view s)
 {
-    const char* type_name = kind == 'i' ? "int" : kind == 'f' ? "float" : "str";
+    // the order of CPython's parse_internal_render_format_spec, then of the type's own checks
+    const char* type_name = kind == 'i' ? "int" : kind == 'b' ? "bool" : kind == 'f' ? "float" : "str";
     const std::size_t n = s.size();
     std::size_t i = 0;
     auto is_align = [](char c) { return c == '<' || c == '>' || c == '=' || c == '^'; };
@@ -1877,63 +1977,94 @@ std::string spec_problem(char kind, std::string_view s)
         }
     }
     auto take = [&](auto pred) -> char { return i < n && pred(s[i]) ? s[i++] : 0; };
+    // the digits of a width or a precision: how many, -1 for one above sys.maxsize
+    auto number = [&]() -> std::int64_t {
+        const std::size_t start = i;
+        std::int64_t v = 0;
+        for (; i < n && ascii_digit(s[i]); ++i) {
+            const int d = s[i] - '0';
+            if (v > (std::numeric_limits<std::int64_t>::max() - d) / 10)
+                return -1;
+            v = v * 10 + d;
+        }
+        return static_cast<std::int64_t>(i - start);
+    };
+    const char* const too_many = "Too many decimal digits in format string";
+    const char* const both = "Cannot specify both ',' and '_'.";
     const char sign = take([](char c) { return c == '+' || c == '-' || c == ' '; });
     const bool z = take([](char c) { return c == 'z'; }) != 0;
     const bool alt = take([](char c) { return c == '#'; }) != 0;
     take([](char c) { return c == '0'; });   // zero padding: allowed for every type
-    while (i < n && ascii_digit(s[i]))
-        ++i;
-    const char group = take([](char c) { return c == ',' || c == '_'; });
+    if (number() < 0)
+        return too_many;
+    // a separator, of one kind: "_," and ",_" are errors, a second ',' is the type
+    auto separator = [&](char& group) {
+        group = take([](char c) { return c == ',' || c == '_'; });
+        return !(group == ',' && i < n && s[i] == '_') && !(group == '_' && i < n && s[i] == ',');
+    };
+    char group = 0, frac_group = 0;
+    if (!separator(group))
+        return both;
     bool precision = false;
+    char fraction = 0;
     if (take([](char c) { return c == '.'; })) {
-        const std::size_t start = i;
-        while (i < n && ascii_digit(s[i]))
-            ++i;
-        if (i == start)
+        const std::int64_t digits = number();
+        if (digits < 0)
+            return too_many;
+        if (!separator(frac_group))
+            return both;
+        if (digits == 0 && frac_group == 0)
             return "Format specifier missing precision";
-        precision = true;
+        precision = digits > 0;
     }
-    const char type = i < n ? s[i++] : 0;
-    if (i < n)
+    std::size_t after = i;
+    const std::uint32_t type = i < n ? static_cast<std::uint32_t>(decode(s, after)) : 0;
+    if (after < n)
         return "Invalid format specifier '" + std::string(s) + "' for object of type '" + type_name + "'";
-    auto unknown = [&] { return std::string("Unknown format code '") + type + "' for object of type '" + type_name + "'"; };
-    const std::string_view int_types = "bcdoxXn", float_types = "eEfFgGn%";
+    // a type as the messages show it
+    auto shown = [](std::uint32_t c) {
+        if (c > 32 && c < 128)
+            return std::string(1, static_cast<char>(c));
+        char hex[16];
+        std::snprintf(hex, sizeof hex, "\\x%x", static_cast<unsigned>(c));
+        return std::string(hex);
+    };
+    auto is_one_of = [&](std::string_view types) { return type != 0 && type < 128 && types.find(static_cast<char>(type)) != std::string_view::npos; };
+    auto not_with = [&](char g) {
+        return std::string("Cannot specify '") + g + "' with '" + shown(type != 0 ? type : static_cast<std::uint32_t>('s')) + "'.";
+    };
+    // (a str's type is 's' where none is given, a number's allows separators)
+    if (group && !((type == 0 && kind != 's') || is_one_of("defgEG%F") || (group == '_' && is_one_of("boxX"))))
+        return not_with(group);
+    if (type == 'n' && frac_group)
+        return not_with(frac_group);
+    auto unknown = [&] { return "Unknown format code '" + shown(type) + "' for object of type '" + type_name + "'"; };
     if (kind == 's') {
         if (type != 0 && type != 's')
             return unknown();
         if (sign)
-            return "Sign not allowed in string format specifier";
+            return std::string(sign == ' ' ? "Space" : "Sign") + " not allowed in string format specifier";
         if (z)
-            return "Negative zero coercion (z) not allowed in format specifier";
+            return "Negative zero coercion (z) not allowed in string format specifier";
         if (alt)
             return "Alternate form (#) not allowed in string format specifier";
-        if (group)
-            return std::string("Cannot specify '") + group + "' with 's'.";
         if (align == '=')
             return "'=' alignment not allowed in string format specifier";
         return "";
     }
-    if (kind == 'f') {
-        if (type != 0 && float_types.find(type) == std::string_view::npos)
-            return unknown();
-        if (type == 'n' && group)
-            return std::string("Cannot specify '") + group + "' with 'n'.";
-        return "";
-    }
-    if (type != 0 && int_types.find(type) == std::string_view::npos && float_types.find(type) == std::string_view::npos)
-        return unknown();
-    if (type != 0 && float_types.find(type) != std::string_view::npos && type != 'n')
+    const bool as_float = is_one_of("eEfFgG%");
+    if (kind == 'f')
+        return type == 0 || as_float || type == 'n' ? std::string() : unknown();
+    if (as_float)
         return "";   // the int as a float
-    if (z)
-        return "Negative zero coercion (z) not allowed in integer format specifier";
+    if (type != 0 && !is_one_of("bcdoxXn"))
+        return unknown();
     if (precision)
         return "Precision not allowed in integer format specifier";
+    if (z)
+        return "Negative zero coercion (z) not allowed in integer format specifier";
     if (type == 'c' && (sign || alt))
         return std::string(sign ? "Sign" : "Alternate form (#)") + " not allowed with integer format specifier 'c'";
-    if ((type == 'c' || type == 'n') && group)
-        return std::string("Cannot specify '") + group + "' with '" + type + "'.";
-    if ((type == 'b' || type == 'o' || type == 'x' || type == 'X') && group == ',')
-        return std::string("Cannot specify ',' with '") + type + "'.";
     return "";
 }
 
@@ -1975,6 +2106,10 @@ bool all_ascii(std::string_view text)
 {
     return std::all_of(text.begin(), text.end(), [](char c) { return static_cast<unsigned char>(c) < 0x80; });
 }
+
+// The whitespace int() and float() strip: str.isspace's less U+001C to U+001F, which CPython
+// leaves in the ASCII text its C parsers read (Py_ISSPACE has the six of C only).
+bool is_number_space(char32_t c) { return is_space(c) && (c < 0x1C || c > 0x1F); }
 
 int parse_int(std::string_view text, std::int64_t& out)
 {

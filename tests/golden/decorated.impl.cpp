@@ -66,7 +66,7 @@ snakehead::Int _decorated_local_closure_0::operator()(snakehead::Int x)
 namespace snk::decorated {
 
 // L8: @twice def a(x: int) -> int:
-snakehead::Int _decorated_a(snakehead::Int x)
+SNK_SMALL snakehead::Int _decorated_a(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"a", "decorated.py", 8};
     SNK_FRAME(snakehead::Int);
@@ -75,7 +75,7 @@ snakehead::Int _decorated_a(snakehead::Int x)
 }
 
 // L13: @decolib.twice def b(x: int) -> int:
-snakehead::Int _decorated_b(snakehead::Int x)
+SNK_SMALL snakehead::Int _decorated_b(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"b", "decorated.py", 13};
     SNK_FRAME(snakehead::Int);
@@ -88,7 +88,7 @@ snakehead::Int _decorated_b(snakehead::Int x)
 namespace snk::decorated {
 
 // L28: def main() -> None:
-void main()
+SNK_SMALL void main()
 {
     static constexpr snakehead::Function fn_{"main", "decorated.py", 28};
     SNK_FRAME(void);
@@ -105,15 +105,12 @@ void main()
     snakehead::Int result_2 = ::snk::decorated::b(snakehead::Int(1));
     snakehead::shadow::root<2>(snk_roots_, result_2);
     SNK_CHECK(29);
-    snakehead::shadow::safe_point();
     snakehead::Int result_3 = ::snk::decolib::inc(snakehead::Int(1));
     snakehead::shadow::root<3>(snk_roots_, result_3);
     SNK_CHECK(29);
-    snakehead::shadow::safe_point();
     snakehead::Int result_4 = ::snk::decolib::inc(snakehead::Int(5));
     snakehead::shadow::root<4>(snk_roots_, result_4);
     SNK_CHECK(29);
-    snakehead::shadow::safe_point();
     snakehead::Int m_1 = k_obj.make()->m(4);
     snakehead::shadow::root<5>(snk_roots_, m_1);
     SNK_CHECK(29);
@@ -134,8 +131,7 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "decorated.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::fn<snakehead::Int(snakehead::Int)>,
-              snakehead::fn<snakehead::Int(snakehead::Int)>);
+    SNK_ROOTS(depth_.context(), snakehead::fn<snakehead::Int(snakehead::Int)>);
     ::snk::decolib::snk_h_init();
     SNK_CHECK(3);
     snakehead::shadow::safe_point();
@@ -146,19 +142,13 @@ void snk_h_top()
     snakehead::shadow::root<0>(snk_roots_, twice_1);
     SNK_CHECK(8);
     ::snk::decorated::a = snakehead::stored_global<snakehead::fn<snakehead::Int(snakehead::Int)>>(twice_1);
-    snakehead::shadow::root<0>(snk_roots_, twice_1);
     SNK_CHECK(8);
-    snakehead::shadow::safe_point();
     // L13: decolib.twice
     snakehead::fn<snakehead::Int(snakehead::Int)> twice_2 = ::snk::decolib::twice(::snk::decorated::_decorated_b);
-    snakehead::shadow::root<1>(snk_roots_, twice_2);
     SNK_CHECK(13);
     ::snk::decorated::b = snakehead::stored_global<snakehead::fn<snakehead::Int(snakehead::Int)>>(twice_2);
-    snakehead::shadow::root<1>(snk_roots_, twice_2);
     snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(13);
-    snakehead::shadow::safe_point();
     ::snk::classreg::register_<K*>(&K::descriptor);
     SNK_CHECK(18);
 }

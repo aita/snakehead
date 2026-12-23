@@ -106,10 +106,10 @@ struct Plain : snakehead::Object {
     snakehead::list<std::variant<A*, Plain*>> kids{};
 
     // L35: def __init__(self, line: int) -> None:
-    void init_(snakehead::Int line);
+    SNK_SMALL void init_(snakehead::Int line);
 
     // L39: def twice(self) -> int:
-    snakehead::Int twice();
+    SNK_SMALL snakehead::Int twice();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -117,14 +117,14 @@ struct Plain : snakehead::Object {
 inline Plain* pl{};
 
 // L24: def f(r: A | B | C) -> int:
-snakehead::Int f(std::variant<A*, B*, C> r);
+SNK_SMALL snakehead::Int f(std::variant<A*, B*, C> r);
 
 // L43: def many(r: A | B | None, d: A | D, p: A | Plain | None) -> None:
 void many(std::variant<A*, B*, std::monostate> r, std::variant<A*, D*> d, std::variant<A*, Plain*,
           std::monostate> p);
 
 // L57: def pick(n: int) -> A | B:
-std::variant<A*, B*> pick(snakehead::Int n);
+SNK_SMALL std::variant<A*, B*> pick(snakehead::Int n);
 
 // L62: def deep(d: D) -> str:
 snakehead::str deep(D* d);

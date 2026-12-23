@@ -6,16 +6,16 @@ file closure_varargs.impl.cpp closure_varargs.py
 0 23 main()
 19 8 def f(a: int, /, *rest: int, k: int = scale, m: str = "x") -> str:
 30 9 return f"{a} {sum(rest)} {k} {m}"
-f 21 31 8 f
-36 5 def outer(base: int) -> None:
-41 6 scale = base * 2
-42 8 def f(a: int, /, *rest: int, k: int = scale, m: str = "x") -> str:
+f 21 32 8 f
+37 5 def outer(base: int) -> None:
+42 6 scale = base * 2
+43 8 def f(a: int, /, *rest: int, k: int = scale, m: str = "x") -> str:
 55 11 print(f(1))
 66 12 print(f(1, 2, 3, k=5))
 76 13 print(f(1, m="y"))
 86 14 xs = [4, 5]
 89 15 print(f(0, *xs))
-f 37 103 5 outer
+f 38 103 5 outer
 106 18 def main() -> None:
 111 19 outer(10)
 f 107 114 18 main

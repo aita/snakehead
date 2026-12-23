@@ -64,32 +64,32 @@ f 214 226 80 count_in
 241 92 for k in keys:
 245 93 try:
 247 94 found += d[k]
-l 246 249
-l 250 251
-252 93 try:
-254 97 return found
-f 232 255 90 count_safe
-259 101 def at(xs: list[int], i: int) -> int:
-265 102 try:
-269 103 return peak(xs, i)
-l 266 272
-274 105 return -1
-l 273 275
-276 102 try:
-f 260 278 101 at
-281 108 def main() -> None:
-292 109 b = Body(Vec(0.0, 0.0), Vec(1.5, -0.5))
-296 110 for _ in range(4):
-302 111 b.step(0.25)
-306 112 print(b.pos.x, b.pos.y, b.steps)
-309 113 print(clamp(3.5, 0.0, 1.0), clamp(-2.0, 0.0, 1.0), clamp(0.25, 0.0, 1.0))
-318 114 print(fib(20))
-323 115 print(count_in({"a": 1, "b": 2}, ["a", "c", "b", "b"]))
-330 116 print(count_safe({"a": 1, "b": 2}, ["a", "c", "b", "b"]))
-337 117 print(at([1, 2], 3), at([1, 2], 2))
-345 118 r = Rock(Vec(1.0, 1.0), Vec(-2.0, 0.5))
-350 119 print(r.label(), r.speed(), b.label())
-363 120 xs = [1, 2, 3]
-366 121 print(peak(xs, 3))
-371 122 print(peak(xs, 4))
-f 282 376 108 main
+l 246 248
+l 249 250
+251 93 try:
+253 97 return found
+f 232 254 90 count_safe
+258 101 def at(xs: list[int], i: int) -> int:
+264 102 try:
+268 103 return peak(xs, i)
+l 265 271
+273 105 return -1
+l 272 274
+275 102 try:
+f 259 277 101 at
+280 108 def main() -> None:
+291 109 b = Body(Vec(0.0, 0.0), Vec(1.5, -0.5))
+295 110 for _ in range(4):
+299 111 b.step(0.25)
+303 112 print(b.pos.x, b.pos.y, b.steps)
+306 113 print(clamp(3.5, 0.0, 1.0), clamp(-2.0, 0.0, 1.0), clamp(0.25, 0.0, 1.0))
+315 114 print(fib(20))
+320 115 print(count_in({"a": 1, "b": 2}, ["a", "c", "b", "b"]))
+327 116 print(count_safe({"a": 1, "b": 2}, ["a", "c", "b", "b"]))
+334 117 print(at([1, 2], 3), at([1, 2], 2))
+342 118 r = Rock(Vec(1.0, 1.0), Vec(-2.0, 0.5))
+347 119 print(r.label(), r.speed(), b.label())
+357 120 xs = [1, 2, 3]
+360 121 print(peak(xs, 3))
+365 122 print(peak(xs, 4))
+f 281 370 108 main

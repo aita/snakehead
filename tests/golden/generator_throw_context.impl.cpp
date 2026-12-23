@@ -43,6 +43,9 @@ bool in_except::snk_h_step(snakehead::Int& out)
                                                               "generator_throw_context.py", 7};
     const int snk_h_resume = state;
     state = snakehead::running_state;
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, out);
     switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
@@ -53,20 +56,24 @@ bool in_except::snk_h_step(snakehead::Int& out)
             state = 1;
             return true;
         }
+        snakehead::shadow::safe_point();
         if (snakehead::raised_is<snakehead::KeyError>()) {
             // L10: except KeyError:
             snakehead::generator_handle(this, snakehead::take_raised(), hprev_1);
+            snakehead::shadow::safe_point();
             // L11: yield 1
-            out = 1;
+            snakehead::shadow::root<1>(snk_roots_, out = 1);
             state = 2;
             return true;
         case 2:;
             if (snakehead::raised()) {
                 snakehead::tb_here(&fn_, 11);
+                snakehead::shadow::safe_point();
                 state = -1;
                 return snakehead::raised_out(this);
             }
             snakehead::generator_unhandle(this, hprev_1);
+            snakehead::shadow::safe_point();
         } else if (snakehead::raised()) {
             state = -1;
             return snakehead::raised_out(this);
@@ -157,6 +164,9 @@ bool in_finally::snk_h_step(snakehead::Int& out)
                                                               "generator_throw_context.py", 14};
     const int snk_h_resume = state;
     state = snakehead::running_state;
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, out);
     switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
@@ -168,24 +178,30 @@ bool in_finally::snk_h_step(snakehead::Int& out)
             state = 1;
             return true;
         }
+        snakehead::shadow::safe_point();
         held_1 = snakehead::take_raised();
+        snakehead::shadow::safe_point();
         snakehead::generator_handle(this, held_1, fprev_1);
+        snakehead::shadow::safe_point();
         // finally:
         // L18: yield 2
-        out = 2;
+        snakehead::shadow::root<1>(snk_roots_, out = 2);
         state = 2;
         return true;
     case 2:;
         if (snakehead::raised()) {
             snakehead::tb_here(&fn_, 18);
+            snakehead::shadow::safe_point();
             state = -1;
             return snakehead::raised_out(this);
         }
         snakehead::generator_unhandle(this, fprev_1);
+        snakehead::shadow::safe_point();
         if (snakehead::after_finally(held_1)) {
             state = -1;
             return snakehead::raised_out(this);
         }
+        snakehead::shadow::safe_point();
     }
     state = -1;
     return false;
@@ -250,17 +266,21 @@ bool inner::snk_h_step(snakehead::Int& out)
                                                               21};
     const int snk_h_resume = state;
     state = snakehead::running_state;
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, out);
     switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
         // L22: yield 3
-        out = 3;
+        snakehead::shadow::root<1>(snk_roots_, out = 3);
         state = 1;
         return true;
     case 1:;
         if (snakehead::raised()) {
             snakehead::tb_here(&fn_, 22);
+            snakehead::shadow::safe_point();
             state = -1;
             return snakehead::raised_out(this);
         }
@@ -340,17 +360,13 @@ bool outer::snk_h_step(snakehead::Int& out)
         // L26: try:
     case 1:;
         if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); }, [] {})) {
-            snakehead::shadow::root<0>(snk_roots_, this);
             state = 1;
             return true;
-        } else {
-            snakehead::shadow::root<0>(snk_roots_, this);
         }
         snakehead::shadow::safe_point();
         if (snakehead::raised_is<snakehead::KeyError>()) {
             // L28: except KeyError:
             snakehead::generator_handle(this, snakehead::take_raised(), hprev_1);
-            snakehead::shadow::root<0>(snk_roots_, this);
             snakehead::shadow::safe_point();
             // L29: yield from inner()
             inner_1 = snakehead::make<::snk::generator_throw_context::inner>();
@@ -369,18 +385,12 @@ bool outer::snk_h_step(snakehead::Int& out)
                 state = -1;
                 return snakehead::raised_out(this);
             }
-            snakehead::shadow::safe_point();
             snakehead::generator_unhandle(this, hprev_1);
-            snakehead::shadow::root<0>(snk_roots_, this);
             snakehead::shadow::safe_point();
-        } else {
-            if (snakehead::raised()) {
-                state = -1;
-                return snakehead::raised_out(this);
-            }
-            snakehead::shadow::safe_point();
+        } else if (snakehead::raised()) {
+            state = -1;
+            return snakehead::raised_out(this);
         }
-        snakehead::shadow::safe_point();
     }
     state = -1;
     return false;
@@ -442,17 +452,21 @@ bool plain::snk_h_step(snakehead::Int& out)
                                                               32};
     const int snk_h_resume = state;
     state = snakehead::running_state;
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, out);
     switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
         // L33: yield 4
-        out = 4;
+        snakehead::shadow::root<1>(snk_roots_, out = 4);
         state = 1;
         return true;
     case 1:;
         if (snakehead::raised()) {
             snakehead::tb_here(&fn_, 33);
+            snakehead::shadow::safe_point();
             state = -1;
             return snakehead::raised_out(this);
         }

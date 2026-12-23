@@ -25,10 +25,10 @@ struct CLOCK_REALTIME_ : snakehead::Object {
     double M_E_{};
 
     // L22: def __init__(self, EPERM: int) -> None:
-    void init_(snakehead::Int EPERM_);
+    SNK_SMALL void init_(snakehead::Int EPERM_);
 
     // L26: def stdout(self, R_OK: int) -> int:
-    snakehead::Int stdout_(snakehead::Int R_OK_);
+    SNK_SMALL snakehead::Int stdout_(snakehead::Int R_OK_);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -40,7 +40,7 @@ struct snk_u_PATH_MAX_ : snakehead::Object {
     snakehead::Int LC_ALL_{};
 
     // L31: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -60,10 +60,10 @@ inline snakehead::Int SEEK_SET_{};
 inline snakehead::Int PATH_MAX_{};
 
 // L12: def FLT_MAX(EOF: int, NULL: int = 7) -> int:
-snakehead::Int FLT_MAX_(snakehead::Int EOF_, snakehead::Int NULL_ = 7);
+SNK_SMALL snakehead::Int FLT_MAX_(snakehead::Int EOF_, snakehead::Int NULL_ = 7);
 
 // L17: def errno(stdin: int) -> int:
-snakehead::Int errno_(snakehead::Int stdin_);
+SNK_SMALL snakehead::Int errno_(snakehead::Int stdin_);
 
 // L39: def main() -> None:
 void main();

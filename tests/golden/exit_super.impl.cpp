@@ -17,7 +17,7 @@ import snakehead;
 namespace snk::exit_super {
 
 // L8: def __enter__(self) -> None:
-void A::enter_()
+SNK_SMALL void A::enter_()
 {
     static constexpr snakehead::Function fn_{"__enter__", "exit_super.py", 8};
     SNK_FRAME(void);
@@ -49,8 +49,8 @@ const snakehead::Descriptor A::descriptor{"A", nullptr, &A::gc_type, "__main__",
                                           snakehead::object_offset_of<A>};
 
 // L17: def __exit__(self, a: object, b: object, c: object) -> bool:
-bool B::exit_(const snakehead::Descriptor* a_given, snakehead::BaseException* b_given,
-              snakehead::Traceback* c_given)
+SNK_SMALL bool B::exit_(const snakehead::Descriptor* a_given, snakehead::BaseException* b_given,
+                        snakehead::Traceback* c_given)
 {
     static constexpr snakehead::Function fn_{"__exit__", "exit_super.py", 17};
     SNK_FRAME(bool);
@@ -78,7 +78,7 @@ const snakehead::Descriptor B::descriptor{"B", &A::descriptor, &B::gc_type, "__m
                                           1, snakehead::ancestors<A>};
 
 // L23: def __enter__(self) -> None:
-void C::enter_()
+SNK_SMALL void C::enter_()
 {
     static constexpr snakehead::Function fn_{"__enter__", "exit_super.py", 23};
     SNK_FRAME(void);
@@ -107,7 +107,8 @@ const snakehead::Descriptor C::descriptor{"C", nullptr, &C::gc_type, "__main__",
                                           snakehead::object_offset_of<C>};
 
 // L37: def __exit__(self, a: type[BaseException] | None, b: BaseException | None, c: TracebackType | None,) -> bool:
-bool F::exit_(const snakehead::Descriptor* a, snakehead::BaseException* b, snakehead::Traceback* c)
+SNK_SMALL bool F::exit_(const snakehead::Descriptor* a, snakehead::BaseException* b,
+                        snakehead::Traceback* c)
 {
     static constexpr snakehead::Function fn_{"__exit__", "exit_super.py", 37};
     SNK_FRAME(bool);
@@ -121,7 +122,6 @@ bool F::exit_(const snakehead::Descriptor* a, snakehead::BaseException* b, snake
     // L45: return super().__exit__(a, b, c)
     bool _exit_1 = C::exit_(a, b, c);
     SNK_CHECK(45);
-    snakehead::shadow::safe_point();
     return _exit_1;
 }
 
@@ -167,7 +167,6 @@ bool D::exit_(const snakehead::Descriptor* a_given, snakehead::BaseException* b_
         snakehead::shadow::safe_point();
         A::exit_(a_given, b_given, c_given);
         SNK_CHECK(52);
-        snakehead::shadow::safe_point();
     } else {
         snakehead::shadow::root<0>(snk_roots_, b);
     }
@@ -187,7 +186,6 @@ bool D::exit_(const snakehead::Descriptor* a_given, snakehead::BaseException* b_
             // L55: r = super().__exit__(None, None, c) or r
             bool _exit_1 = A::exit_(nullptr, nullptr, c_given);
             SNK_CHECK(55);
-            snakehead::shadow::safe_point();
             r = _exit_1 || r;
         });
     }
@@ -208,7 +206,8 @@ const snakehead::Descriptor D::descriptor{"D", &A::descriptor, &D::gc_type, "__m
                                           1, snakehead::ancestors<A>};
 
 // L60: def __exit__(self, a: object, b: object, c: object) -> bool:
-bool E::exit_(const snakehead::Descriptor*, snakehead::BaseException*, snakehead::Traceback*)
+SNK_SMALL bool E::exit_(const snakehead::Descriptor*, snakehead::BaseException*,
+                        snakehead::Traceback*)
 {
     static constexpr snakehead::Function fn_{"__exit__", "exit_super.py", 60};
     SNK_FRAME(bool);
@@ -230,7 +229,7 @@ const snakehead::Descriptor E::descriptor{"E", &A::descriptor, &E::gc_type, "__m
                                           1, snakehead::ancestors<A>};
 
 // L66: def __enter__(self) -> None:
-void Typed::enter_()
+SNK_SMALL void Typed::enter_()
 {
     static constexpr snakehead::Function fn_{"__enter__", "exit_super.py", 66};
     SNK_FRAME(void);
@@ -238,7 +237,7 @@ void Typed::enter_()
 }
 
 // L69: def __exit__(self, a: type[BaseException] | None, b: BaseException | None, c: TracebackType | None,) -> None:
-bool Typed::exit_(snakehead::BaseException* b)
+SNK_SMALL bool Typed::exit_(snakehead::BaseException* b)
 {
     static constexpr snakehead::Function fn_{"__exit__", "exit_super.py", 69};
     SNK_FRAME(bool);
@@ -329,7 +328,7 @@ const snakehead::Descriptor ClosingObjects::descriptor{"ClosingObjects", &A::des
                                                        1, snakehead::ancestors<A>};
 
 // L78: def made(text: str) -> TracebackType | None:
-snakehead::Traceback* made(snakehead::str text)
+SNK_SMALL snakehead::Traceback* made(snakehead::str text)
 {
     static constexpr snakehead::Function fn_{"made", "exit_super.py", 78};
     SNK_FRAME(snakehead::Traceback*);
@@ -421,7 +420,6 @@ void snk_h_top()
                                                                                               snakehead::make<B>(),
                                                                                               snakehead::make<D>(),
                                                                                               snakehead::make<E>()});
-    snakehead::shadow::safe_point();
     {
         auto&& snk_held_2 = ::snk::exit_super::ms;
         snakehead::shadow::root<5>(snk_roots_, snk_held_2);

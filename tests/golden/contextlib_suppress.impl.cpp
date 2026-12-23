@@ -49,7 +49,7 @@ const snakehead::Descriptor DiskError::descriptor{"DiskError", &AppError::descri
                                                   snakehead::Exception, AppError>};
 
 // L20: def __init__(self, name: str) -> None:
-void Resource::init_(snakehead::str name)
+SNK_SMALL void Resource::init_(snakehead::str name)
 {
     static constexpr snakehead::Function fn_{"__init__", "contextlib_suppress.py", 20};
     SNK_FRAME(void);
@@ -59,7 +59,7 @@ void Resource::init_(snakehead::str name)
 }
 
 // L24: def close(self) -> None:
-void Resource::close()
+SNK_SMALL void Resource::close()
 {
     static constexpr snakehead::Function fn_{"close", "contextlib_suppress.py", 24};
     SNK_FRAME(void);
@@ -83,7 +83,7 @@ const snakehead::Descriptor Resource::descriptor{"Resource", nullptr, &Resource:
                                                  snakehead::object_offset_of<Resource>};
 
 // L32: def __init__(self, kind: type[BaseException], other: type[BaseException]) -> None:
-void Only::init_(const snakehead::Descriptor* kind, const snakehead::Descriptor* other)
+SNK_SMALL void Only::init_(const snakehead::Descriptor* kind, const snakehead::Descriptor* other)
 {
     static constexpr snakehead::Function fn_{"__init__", "contextlib_suppress.py", 32};
     SNK_FRAME(void);
@@ -93,7 +93,7 @@ void Only::init_(const snakehead::Descriptor* kind, const snakehead::Descriptor*
 }
 
 // L36: def __enter__(self) -> "Only":
-Only* Only::enter_()
+SNK_SMALL Only* Only::enter_()
 {
     static constexpr snakehead::Function fn_{"__enter__", "contextlib_suppress.py", 36};
     SNK_FRAME(Only*);
@@ -186,11 +186,8 @@ bool lookups::snk_h_step(snakehead::Int& out)
         case 1:;
             if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); },
                                        [&] { with_1->exit_(nullptr, nullptr, nullptr); })) {
-                snakehead::shadow::root<0>(snk_roots_, this);
                 state = 1;
                 return true;
-            } else {
-                snakehead::shadow::root<0>(snk_roots_, this);
             }
             if (snakehead::exit_with(with_1)) {
                 state = -1;
@@ -208,7 +205,6 @@ bool lookups::snk_h_step(snakehead::Int& out)
             state = -1;
             return snakehead::raised_out(this);
         }
-        snakehead::shadow::safe_point();
     }
     state = -1;
     return false;
@@ -445,7 +441,6 @@ void main()
     }
     SNK_PASS
     std::int64_t zero = snakehead::len(snakehead::sys::argv).value() - 1;
-    snakehead::shadow::safe_point();
     {
         auto&& snk_held_8 = snakehead::init(suppress_obj_7.make(),
                                             snakehead::tuple_of<const snakehead::Descriptor*>{&snakehead::ZeroDivisionError::descriptor});
@@ -456,7 +451,6 @@ void main()
             // L82: print(1 // zero)
             std::int64_t floordiv64_1{};
             SNK_REQUIRE(snakehead::floordiv64(1, zero, floordiv64_1), 82);
-            snakehead::shadow::safe_point();
             snakehead::print(floordiv64_1);
             snakehead::shadow::safe_point();
         });
@@ -502,7 +496,6 @@ void main()
                 snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(87);
                 snk_h_comp_87_15.append(snk_h_elt_87_15);
-                snakehead::shadow::root<29>(snk_roots_, snk_h_elt_87_15);
             }
             snakehead::shadow::root<29>(snk_roots_, snk_h_elt_87_15);
             SNK_CHECK(87);
@@ -528,7 +521,6 @@ void main()
         snakehead::with_(snk_fn_, 89, snk_held_11, [&](Resource* same) {
             snakehead::shadow::root<33>(snk_roots_, same);
             snakehead::print("using", same->name, snakehead::same_object(same, r));
-            snakehead::shadow::root<31>(snk_roots_, r);
             snakehead::shadow::safe_point();
         });
     }

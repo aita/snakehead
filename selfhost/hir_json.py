@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""Reads a program's HIR from its JSON (docs/design/hir-json.md, version 4): what the effects pass
+"""Reads a program's HIR from its JSON (docs/design/hir-json.md, version 8): what the effects pass
 needs of it. The raise sets and fail flags in the document are kept apart (Found), to compare with."""
 
 from __future__ import annotations
@@ -164,7 +164,7 @@ class Reader:
             self.fields.append(FieldRec(o.text("name"), self.ty(o, "type")))
         for x in doc.items("variables"):
             o = as_obj(x)
-            self.variables.append(Var(o.integer("id"), self.ty(o, "type"), not null(o.at("global")), o.flag("boxed")))
+            self.variables.append(Var(o.integer("id"), self.ty(o, "type"), not null(o.at("global")), o.flag("boxed"), o.flag("rebound")))
         for i, x in enumerate(doc.items("functions")):
             o = as_obj(x)
             loc = ints(o, "loc")
@@ -316,6 +316,7 @@ class Reader:
         f.body = self.block(o, "body")
 
     def fill_meth(self, m: Meth, o: JObj) -> None:
+        m.ret = self.ty(o, "result")
         m.host = not null(o.at("host"))
         m.noraise = not null(o.at("noraise"))
         m.overrides = [self.methods[i] for i in ints(o, "overridden_by")]
@@ -361,7 +362,7 @@ class Reader:
             case "call":
                 return Call(self.callee(o.obj("callee")), self.exprs(o, "args"))
             case "arith":
-                return Arith(o.text("op"), self.expr(o, "left"), self.expr(o, "right"))
+                return Arith(o.text("op"), self.expr(o, "left"), self.expr(o, "right"), o.flag("overflows"))
             case "neg":
                 return Neg(self.expr(o, "value"))
             case "not":
@@ -386,7 +387,7 @@ class Reader:
                 parts = [as_obj(p) for p in o.items("parts")]
                 return Format([self.expr(p, "value") for p in parts if p.text("k") != "text"])
             case "to_float":
-                return ToFloat(self.expr(o, "value"))
+                return ToFloat(self.expr(o, "value"), o.flag("overflows"))
             case "widen":
                 return Widen(self.expr(o, "value"))
             case "union_cast":
@@ -536,8 +537,8 @@ class Reader:
 
     def program(self) -> Program:
         doc = self.doc
-        if doc.text("format") != "snakehead-hir" or doc.integer("version") != 4:
-            raise ValueError("not a version 4 snakehead-hir document")
+        if doc.text("format") != "snakehead-hir" or doc.integer("version") != 8:
+            raise ValueError("not a version 8 snakehead-hir document")
         if doc.text("int") != "big":
             raise ValueError("a program built with --no-bigint: this port folds ints of any size only")
         for c, o in zip(self.classes, doc.items("classes")):

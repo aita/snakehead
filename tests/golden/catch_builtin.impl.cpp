@@ -31,7 +31,7 @@ const snakehead::Descriptor Codes::descriptor{"Codes", &snakehead::ValueError::d
                                               snakehead::Exception, snakehead::ValueError>};
 
 // L13: def __init__(self, name: str, swallow: bool) -> None:
-void Manager::init_(snakehead::str name, bool swallow)
+SNK_SMALL void Manager::init_(snakehead::str name, bool swallow)
 {
     static constexpr snakehead::Function fn_{"__init__", "catch_builtin.py", 13};
     SNK_FRAME(void);
@@ -41,7 +41,7 @@ void Manager::init_(snakehead::str name, bool swallow)
 }
 
 // L17: def __enter__(self) -> "Manager":
-Manager* Manager::enter_()
+SNK_SMALL Manager* Manager::enter_()
 {
     static constexpr snakehead::Function fn_{"__enter__", "catch_builtin.py", 17};
     SNK_FRAME(Manager*);
@@ -51,7 +51,7 @@ Manager* Manager::enter_()
 }
 
 // L21: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> bool:
-bool Manager::exit_(snakehead::BaseException* exc)
+SNK_SMALL bool Manager::exit_(snakehead::BaseException* exc)
 {
     static constexpr snakehead::Function fn_{"__exit__", "catch_builtin.py", 21};
     SNK_FRAME(bool);
@@ -87,12 +87,15 @@ snakehead::Int lookup(snakehead::dict<snakehead::str, snakehead::Int> d, snakehe
         snakehead::quiet(snakehead::except<snakehead::KeyError>([&](snakehead::KeyError*) {
             result = -1;
         })));
+    SNK_ROOTS(depth_.context(), snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, result);
     snakehead::onward_if_raised();
+    snakehead::shadow::safe_point();
     return result;
 }
 
 // L34: def element(xs: list[int], i: int) -> int:
-snakehead::Int element(snakehead::list<snakehead::Int> xs, snakehead::Int i)
+SNK_SMALL snakehead::Int element(snakehead::list<snakehead::Int> xs, snakehead::Int i)
 {
     static constexpr snakehead::Function fn_{"element", "catch_builtin.py", 34};
     SNK_FRAME(snakehead::Int);
@@ -107,22 +110,16 @@ snakehead::Int nested(snakehead::list<snakehead::Int> xs, snakehead::Int i)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Int result = 0;
-    SNK_ROOTS(depth_.context(), decltype(xs), decltype(i), snakehead::Int, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, xs);
-    snakehead::shadow::root<1>(snk_roots_, i);
-    snakehead::shadow::root<2>(snk_roots_, result);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             // L41: return element(xs, i) * 2
             snakehead::Int element_1 = ::snk::catch_builtin::element(xs, i);
-            snakehead::shadow::root<3>(snk_roots_, element_1);
             SNK_CHECK(41);
-            snakehead::shadow::safe_point();
-            snakehead::shadow::root<2>(snk_roots_, result = element_1 * 2);
+            result = element_1 * 2;
         },
         snakehead::quiet(snakehead::except<snakehead::IndexError>([&](snakehead::IndexError*) {
-            snakehead::shadow::root<2>(snk_roots_, result = -2);
+            result = -2;
         })));
     SNK_PASS
     return result;
@@ -135,7 +132,7 @@ snakehead::Int divide(snakehead::Int a, snakehead::Int b)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Int result = 0;
-    SNK_ROOTS(depth_.context(), decltype(a), decltype(b), snakehead::Int, snakehead::Int);
+    SNK_ROOTS(depth_.context(), decltype(a), decltype(b), snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, a);
     snakehead::shadow::root<1>(snk_roots_, b);
     snakehead::shadow::root<2>(snk_roots_, result);
@@ -144,12 +141,7 @@ snakehead::Int divide(snakehead::Int a, snakehead::Int b)
             SNK_FRAME(void);
             // L48: return a // b
             snakehead::Int floordiv_1{};
-            snakehead::shadow::root<3>(snk_roots_, floordiv_1);
             SNK_REQUIRE(snakehead::floordiv(a, b, floordiv_1), 48);
-            snakehead::shadow::root<0>(snk_roots_, a);
-            snakehead::shadow::root<1>(snk_roots_, b);
-            snakehead::shadow::root<3>(snk_roots_, floordiv_1);
-            snakehead::shadow::safe_point();
             snakehead::shadow::root<2>(snk_roots_, result = floordiv_1);
         },
         snakehead::quiet(snakehead::except<snakehead::ArithmeticError>([&](snakehead::ArithmeticError*) {
@@ -213,9 +205,13 @@ snakehead::str anything(snakehead::list<snakehead::Int> xs)
             result = "bare";
             returning = true;
         })));
+    SNK_ROOTS(depth_.context(), snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, result);
     snakehead::onward_if_raised();
     if (returning)
         return result;
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::safe_point();
     return "none";
 }
 
@@ -274,7 +270,7 @@ snakehead::str checked(snakehead::Int n)
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     snakehead::str result = {};
-    SNK_ROOTS(depth_.context(), decltype(n), snakehead::str, snakehead::Int);
+    SNK_ROOTS(depth_.context(), decltype(n), snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::shadow::root<1>(snk_roots_, result);
     snakehead::try_(
@@ -282,11 +278,8 @@ snakehead::str checked(snakehead::Int n)
             SNK_FRAME(void);
             // L87: return str(check(n))
             snakehead::Int check_1 = ::snk::catch_builtin::check(n);
-            snakehead::shadow::root<2>(snk_roots_, check_1);
             SNK_CHECK(87);
-            snakehead::shadow::safe_point();
             snakehead::shadow::root<1>(snk_roots_, result = snakehead::to_str(check_1));
-            snakehead::shadow::root<2>(snk_roots_, check_1);
             snakehead::shadow::safe_point();
         },
         snakehead::quiet(snakehead::except<Codes>([&](Codes*) {
@@ -307,25 +300,31 @@ snakehead::Int cleanup(snakehead::list<snakehead::Int> xs)
     SNK_ENTER();
     snakehead::Int result = 0;
     bool returning = false;
+    SNK_ROOTS(depth_.context(), decltype(xs), snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, xs);
+    snakehead::shadow::root<1>(snk_roots_, result);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             snakehead::try_(
                 [&] {
-                    result = xs[5];
+                    snakehead::shadow::root<1>(snk_roots_, result = xs[5]);
                     returning = true;
                 },
                 snakehead::finally([&] {
                     snakehead::print("finally ran");
+                    snakehead::shadow::safe_point();
                 }));
             SNK_PASS
             if (returning)
                 return;
         },
         snakehead::quiet(snakehead::except<snakehead::IndexError>([&](snakehead::IndexError*) {
-            result = -4;
+            snakehead::shadow::root<1>(snk_roots_, result = -4);
         })));
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::onward_if_raised();
+    snakehead::shadow::safe_point();
     return result;
 }
 
@@ -400,7 +399,10 @@ snakehead::Int outer_catches(snakehead::dict<snakehead::str, snakehead::Int> d)
         snakehead::quiet(snakehead::except<snakehead::LookupError>([&](snakehead::LookupError*) {
             result = -8;
         })));
+    SNK_ROOTS(depth_.context(), snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, result);
     snakehead::onward_if_raised();
+    snakehead::shadow::safe_point();
     return result;
 }
 
@@ -411,19 +413,25 @@ snakehead::str asserts(snakehead::Int n)
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     snakehead::str result = {};
+    SNK_ROOTS(depth_.context(), decltype(n), snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, n);
+    snakehead::shadow::root<1>(snk_roots_, result);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             if (!(n > 0)) {
                 snakehead::raise_assertion(snakehead::str("must be positive"));
                 SNK_CHECK(126);
+                snakehead::shadow::safe_point();
             }
-            result = "ok";
+            snakehead::shadow::root<1>(snk_roots_, result = "ok");
         },
         snakehead::quiet(snakehead::except<snakehead::AssertionError>([&](snakehead::AssertionError*) {
-            result = "assert";
+            snakehead::shadow::root<1>(snk_roots_, result = "assert");
         })));
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::onward_if_raised();
+    snakehead::shadow::safe_point();
     return result;
 }
 

@@ -5,77 +5,77 @@ file stop_iteration_value.cppm stop_iteration_value.py
 70 17 def plain() -> Iterator[int]:
 file stop_iteration_value.impl.cpp stop_iteration_value.py
 36 7 for i in range(n):
-48 8 yield i
-60 9 return n * 10
-c 24 66 6 counted
-122 13 yield 1
-132 14 return "done"
-c 112 138 12 named
-189 18 yield 1
-c 179 201 17 plain
-239 21 def show(v: Any) -> str:
-246 22 if v is None:
-247 23 return "None"
-250 24 if isinstance(v, int):
-253 25 return f"int {v}"
-263 26 if isinstance(v, str):
-266 27 return f"str {v}"
-277 28 return "other"
-f 240 278 21 show
-281 31 def drain(g: Iterator[int]) -> None:
-288 32 while True:
-292 33 try:
-295 34 next(g)
-l 293 298
-302 36 print(show(e.value), len(e.args))
-308 37 break
-l 299 309
-310 33 try:
-f 282 314 31 drain
-317 40 def main() -> None:
-327 41 try:
-331 42 raise StopIteration(5)
-l 328 333
-337 44 print(show(e.value), len(e.args))
-l 334 345
-346 41 try:
-347 45 try:
-351 46 raise StopIteration
-l 348 352
-356 48 print(show(e.value))
-l 353 364
-365 45 try:
-366 49 try:
-370 50 raise StopIteration("a", "b")
-l 367 372
-376 52 print(show(e.value), len(e.args))
-l 373 384
-385 49 try:
-386 53 g = counted(2)
-388 54 drain(g)
-391 55 try:
-394 56 next(g)
-l 392 398
-402 58 print("again", show(e.value))
-l 399 410
-412 55 try:
-413 59 drain(named())
-415 60 drain(plain())
-417 61 h = counted(0)
-419 62 try:
-422 63 next(h)
-l 420 426
-430 65 print("empty", show(e.value))
-l 427 438
-440 62 try:
-441 66 k = counted(1)
-444 67 print(next(k))
-452 68 try:
-455 69 k.send(None)
-l 453 459
-463 71 print("send", show(e.value))
-l 460 471
-472 68 try:
-f 318 473 40 main
-476 74 main()
-f 477 484 1 <module>
+47 8 yield i
+59 9 return n * 10
+c 24 65 6 counted
+124 13 yield 1
+135 14 return "done"
+c 111 141 12 named
+195 18 yield 1
+c 182 208 17 plain
+246 21 def show(v: Any) -> str:
+253 22 if v is None:
+254 23 return "None"
+257 24 if isinstance(v, int):
+260 25 return f"int {v}"
+270 26 if isinstance(v, str):
+273 27 return f"str {v}"
+284 28 return "other"
+f 247 285 21 show
+288 31 def drain(g: Iterator[int]) -> None:
+295 32 while True:
+299 33 try:
+302 34 next(g)
+l 300 305
+309 36 print(show(e.value), len(e.args))
+315 37 break
+l 306 316
+317 33 try:
+f 289 321 31 drain
+324 40 def main() -> None:
+334 41 try:
+338 42 raise StopIteration(5)
+l 335 340
+344 44 print(show(e.value), len(e.args))
+l 341 352
+353 41 try:
+354 45 try:
+358 46 raise StopIteration
+l 355 359
+363 48 print(show(e.value))
+l 360 371
+372 45 try:
+373 49 try:
+377 50 raise StopIteration("a", "b")
+l 374 379
+383 52 print(show(e.value), len(e.args))
+l 380 391
+392 49 try:
+393 53 g = counted(2)
+395 54 drain(g)
+398 55 try:
+401 56 next(g)
+l 399 405
+409 58 print("again", show(e.value))
+l 406 417
+419 55 try:
+420 59 drain(named())
+422 60 drain(plain())
+424 61 h = counted(0)
+426 62 try:
+429 63 next(h)
+l 427 433
+437 65 print("empty", show(e.value))
+l 434 445
+447 62 try:
+448 66 k = counted(1)
+451 67 print(next(k))
+459 68 try:
+462 69 k.send(None)
+l 460 466
+470 71 print("send", show(e.value))
+l 467 478
+479 68 try:
+f 325 480 40 main
+483 74 main()
+f 484 491 1 <module>

@@ -60,7 +60,7 @@ snakehead::Int Rect::bad()
 }
 
 // L29: def nums(self) -> list[int]:
-snakehead::list<snakehead::Int> Rect::nums()
+SNK_SMALL snakehead::list<snakehead::Int> Rect::nums()
 {
     static constexpr snakehead::Function fn_{"nums", "reflect_properties.py", 29};
     SNK_FRAME(snakehead::list<snakehead::Int>);
@@ -84,7 +84,7 @@ const snakehead::Descriptor Rect::descriptor{"Rect", nullptr, &Rect::gc_type, "_
                                              &Rect_table_};
 
 // L34: def __init__(self, s: float) -> None:
-void Square::init_(double s)
+SNK_SMALL void Square::init_(double s)
 {
     static constexpr snakehead::Function fn_{"__init__", "reflect_properties.py", 34};
     SNK_FRAME(void);
@@ -93,7 +93,7 @@ void Square::init_(double s)
 }
 
 // L38: def area(self) -> float:
-double Square::area()
+SNK_SMALL double Square::area()
 {
     static constexpr snakehead::Function fn_{"area", "reflect_properties.py", 38};
     SNK_FRAME(double);
@@ -248,7 +248,7 @@ void snk_h_top()
               snakehead::shadow::ErasedWide, snakehead::str, snakehead::list<snakehead::str>,
               snakehead::list<snakehead::reflect::FieldInfo*>, snakehead::reflect::FieldInfo*,
               snakehead::dict<snakehead::str, snakehead::Any>, snakehead::shadow::ErasedWide,
-              std::pair<snakehead::str, snakehead::Any>, std::pair<snakehead::str, snakehead::Any>);
+              std::pair<snakehead::str, snakehead::Any>);
     Rect* rect_1 = snakehead::init_rooted(snakehead::make<Rect>(), 2.0, 3.0);
     snakehead::shadow::root<0>(snk_roots_, rect_1);
     snakehead::shadow::safe_point();
@@ -348,10 +348,8 @@ void snk_h_top()
             SNK_SAFEPOINT(88);
             // L88: for k, v in vars(r).items():
             std::pair<snakehead::str, snakehead::Any> values_1 = snk_h_item88_4;
-            snakehead::shadow::root<12>(snk_roots_, values_1);
             ::snk::reflect_properties::k = snakehead::stored_global<snakehead::str>(values_1.first);
             ::snk::reflect_properties::v = snakehead::stored_global<snakehead::Any>(values_1.second);
-            snakehead::shadow::unroot<12>(snk_roots_);
             ::snk::reflect_properties::snk_h_set_k = true;
             ::snk::reflect_properties::snk_h_set_v = true;
             snakehead::print(::snk::reflect_properties::k);

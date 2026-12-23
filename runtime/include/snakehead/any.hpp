@@ -127,7 +127,29 @@ inline Any box(NoneType) { return Any(); }
 inline Any box(const Any& a) { return a; }
 inline Any box(const str& s) { return Any::of_object(&StrObject::descriptor, s.object()); }
 inline Any box(const list<Any>& xs) { return Any::of_object(&ListObject<Any>::descriptor, xs.object()); }
+// A typed list (list[int]) of a typed object's field as dynamic code reads it: its items as Anys,
+// and the list they were read from, by which `is`, id() and copy.deepcopy tell it. A change of it
+// would not reach the field: dynamic code's operations refuse one (dynamic.cpp).
+struct FieldList final : ListObject<Any> {
+    static const GcType gc_type;
+    static const Descriptor descriptor;
+    Object* of = nullptr;
+    inline void trace_fields(Tracer& t) const
+    {
+        ListObject<Any>::trace_fields(t);
+        t.edge(of);
+    }
+    inline std::size_t trace_from(Tracer& t, std::size_t from, std::uint64_t max_marks) const
+    {
+        if (from == 0)
+            t.edge(of);
+        return ListObject<Any>::trace_from(t, from, max_marks);
+    }
+};
+// its items as a list of its own, for typed code that takes a list[Any]
+list<Any> field_list_items(const Any& a);
 // a type object (snakehead::Any::of_type)
+inline Any box(const tuple_of<Any>& xs) { return Any::of_object(&tuple_type, xs.object()); }   // *args
 inline Any box(const Descriptor* d) { return d == nullptr ? Any() : Any::of_type(d); }
 inline Any box(const dict<str, Any>& d) { return Any::of_object(&DictObject<str, Any>::descriptor, d.object()); }
 // An object of a class (None for a null pointer): its own type, a subclass's where it is one.
@@ -135,27 +157,53 @@ inline Any box(const Object* o)
 {
     return o == nullptr ? Any() : Any::of_object(descriptor_of(o), const_cast<Object*>(o));
 }
+// a union's value, by the member it holds (an element of a tuple: zip_longest's)
+template <class... Ts>
+    requires ((requires (const Ts& x) { box(x); }) && ...)
+inline Any box(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) { return box(x); }, v);
+}
 // A tuple key (dict[tuple[...], V] and the like): its elements boxed into a tuple, so that a
 // KeyError keeps the key itself and not its repr text. An element Any cannot box (a
 // frozenset) gives no box, and dict.hpp's key_args falls back to the repr.
+// (BoxOf: a tuple within a tuple too, which a box() would not find in its own declaration)
+namespace detail {
+template <class T>
+struct BoxOf {
+    static constexpr bool ok = requires (const T& x) { box(x); };
+    static Any make(const T& x) { return box(x); }
+};
 template <class... Ts>
-    requires ((requires (const Ts& x) { box(x); }) && ...)
-inline Any box(const std::tuple<Ts...>& t)
-{
-    tuple_of<Any> items;
-    std::apply([&](const auto&... xs) { (items.append(box(xs)), ...); }, t);
-    return Any::of_object(&tuple_type, items.object());
-}
+struct BoxOf<std::tuple<Ts...>> {
+    static constexpr bool ok = (BoxOf<Ts>::ok && ...);
+    static Any make(const std::tuple<Ts...>& t)
+    {
+        tuple_of<Any> items;
+        std::apply([&](const auto&... xs) { (items.append(BoxOf<std::remove_cvref_t<decltype(xs)>>::make(xs)), ...); }, t);
+        return Any::of_object(&tuple_type, items.object());
+    }
+};
 // a two-element tuple is a std::pair in the generated C++
 template <class A, class B>
-    requires ((requires (const A& x) { box(x); }) && (requires (const B& y) { box(y); }))
-inline Any box(const std::pair<A, B>& p)
-{
-    tuple_of<Any> items;
-    items.append(box(p.first));
-    items.append(box(p.second));
-    return Any::of_object(&tuple_type, items.object());
-}
+struct BoxOf<std::pair<A, B>> {
+    static constexpr bool ok = BoxOf<A>::ok && BoxOf<B>::ok;
+    static Any make(const std::pair<A, B>& p)
+    {
+        tuple_of<Any> items;
+        items.append(BoxOf<A>::make(p.first));
+        items.append(BoxOf<B>::make(p.second));
+        return Any::of_object(&tuple_type, items.object());
+    }
+};
+}  // namespace detail
+
+template <class... Ts>
+    requires (detail::BoxOf<std::tuple<Ts...>>::ok)
+inline Any box(const std::tuple<Ts...>& t) { return detail::BoxOf<std::tuple<Ts...>>::make(t); }
+template <class A, class B>
+    requires (detail::BoxOf<std::pair<A, B>>::ok)
+inline Any box(const std::pair<A, B>& p) { return detail::BoxOf<std::pair<A, B>>::make(p); }
 
 // x is obj: the box holds that very object (or both are None).
 inline bool any_is(const Any& a, const Any& b)
@@ -223,12 +271,21 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE str unbox_str(const Any& a, const char* where 
 }
 SNAKEHEAD_RAISES SNAKEHEAD_INLINE list<Any> unbox_list(const Any& a, const char* where = nullptr)
 {
-    if (a.type() != &ListObject<Any>::descriptor) [[unlikely]]
+    if (a.type() != &ListObject<Any>::descriptor) [[unlikely]] {
+        if (a.type() == &FieldList::descriptor)
+            return field_list_items(a);
         return detail::raise_unbox(a, "list", where), list<Any>{};
+    }
     return list<Any>::of_object(static_cast<ListObject<Any>*>(a.object()));
 }
+// A dict of dynamic code (of any keys) where a dict[str, Any] is read: a copy, when its keys are
+// all strs (dynamic.cpp sets the hook when such a dict can be); false for another value
+extern bool (*dyn_dict_hook)(const Any& a, dict<str, Any>& out);
 SNAKEHEAD_RAISES SNAKEHEAD_INLINE dict<str, Any> unbox_dict(const Any& a, const char* where = nullptr)
 {
+    if (a.type() != &DictObject<str, Any>::descriptor) [[unlikely]]
+        if (dict<str, Any> copy; dyn_dict_hook != nullptr && dyn_dict_hook(a, copy))
+            return copy;
     if (a.type() != &DictObject<str, Any>::descriptor) [[unlikely]]
         return detail::raise_unbox(a, "dict", where), dict<str, Any>{};
     return dict<str, Any>::of_object(static_cast<DictObject<str, Any>*>(a.object()));
@@ -241,7 +298,28 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE T* unbox_object(const Any& a, const char* wher
     return static_cast<T*>(a.object());
 }
 
-// dict.hpp's key_args: a KeyError's (key,), boxed. A union's: the member it holds.
+// dict.hpp's key_args: a KeyError's (key,), boxed; its repr text where Any cannot box the key, or
+// where the exception may not keep it: an object in its function's frame (the escape analysis lets
+// a key looked up live there), which the exception outlives.
+namespace detail {
+template <class T>
+bool outlives_frame(const T&) { return true; }
+template <class T>
+    requires std::is_base_of_v<Object, T>
+bool outlives_frame(T* const& o)
+{
+    std::uint64_t n = 0;   // (an object outside the heap has its address, even: gc::identity)
+    return o == nullptr || (snakehead::gc::identity(o, &n) == snakehead::gc::Status::ok && n % 2 != 0);
+}
+template <class A, class B>
+bool outlives_frame(const std::pair<A, B>& p) { return outlives_frame(p.first) && outlives_frame(p.second); }
+template <class... Ts>
+bool outlives_frame(const std::tuple<Ts...>& t)
+{
+    return std::apply([](const auto&... xs) { return (outlives_frame(xs) && ...); }, t);
+}
+}  // namespace detail
+// A union's key: the member it holds.
 template <class... Ts>
 Object* key_args(const std::variant<Ts...>& key)
 {
@@ -255,13 +333,17 @@ Object* key_args(const std::variant<Ts...>& key)
 template <class K>
 Object* key_args(const K& key)
 {
+    tuple_of<Any> args;
+    bool boxed = false;
     if constexpr (requires { box(key); }) {
-        tuple_of<Any> args;
-        args.append(box(key));
-        return args.object();
-    } else {
-        return nullptr;
+        if (detail::outlives_frame(key)) {
+            args.append(box(key));
+            boxed = true;
+        }
     }
+    if (!boxed)
+        args.append(box(str(std::string_view(repr_text(key)))));
+    return args.object();
 }
 
 namespace detail {
@@ -389,8 +471,10 @@ inline bool exception_suppress_context(const BaseException* e) { return e->suppr
 // str(e) and repr(e) of an exception, by CPython's rules from its args (BaseException's and
 // KeyError's __str__, BaseException's __repr__), and the same of an exception or None. A value
 // in args is shown as CPython shows it for None, bool, int, float, str, list, dict and an
-// exception; an object of another class as object.__repr__ does, with its address: a __repr__ of
-// its own is not called (the runtime cannot reach it through the box).
+// exception (by its class's own __str__ or __repr__ where it has one, whose raise is left
+// pending: Effects.exception_texts names those methods); so is an object of another class, where
+// the compiler registered them (Effects.held_classes), and else as object.__repr__ does, with its
+// address (a generic class's, a dataclass's whose fields have no text or lead back to it).
 str exception_str(const BaseException* e);
 str exception_repr(const BaseException* e);
 // traceback.format_exception(e) joined: the report CPython writes for e uncaught (SPEC.md 4.8; report.cpp)
@@ -399,6 +483,22 @@ str format_exception(const BaseException* e);
 // each exception class that defines __str__, a function calling it, beside its descriptor.
 using ExceptionStrFn = str (*)(BaseException*);
 bool register_exception_str(const Descriptor* cls, ExceptionStrFn call);
+// repr() of a value only dynamic code makes, held in an exception's args: false where the engine
+// (dynamic.cpp, the VM) does not know it either
+using DynamicReprFn = bool (*)(std::string& out, const Any& a);
+DynamicReprFn set_dynamic_repr(DynamicReprFn f);
+bool register_exception_repr(const Descriptor* cls, ExceptionStrFn call);
+// The same of another class whose objects an exception's args may hold
+using ObjectTextFn = str (*)(Object*);
+bool register_object_str(const Descriptor* cls, ObjectTextFn call);
+bool register_object_repr(const Descriptor* cls, ObjectTextFn call);
+// str(e) and repr(e) by the object's class: its own __str__ (__repr__) where it has one, called as
+// any function of the program is (its raise goes on); by its args otherwise. For a use whose
+// static class has none, a class below it, maybe in a module that imports the use's, having one.
+SNAKEHEAD_RAISES str exception_own_str(BaseException* e);
+SNAKEHEAD_RAISES str exception_own_repr(BaseException* e);
+SNAKEHEAD_RAISES inline str exception_own_str_or_none(BaseException* e) { return e != nullptr ? exception_own_str(e) : str("None"); }
+SNAKEHEAD_RAISES inline str exception_own_repr_or_none(BaseException* e) { return e != nullptr ? exception_own_repr(e) : str("None"); }
 // str(e) as the report of an uncaught exception and the traceback module write it: the class's
 // own __str__ where it has one (registered), "<exception str() failed>" when that raises;
 // exception_str otherwise (traceback._safe_string).
@@ -526,6 +626,8 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE list<Any> narrow_any_list(const Any& a)
 {
     if (a.type() == &ListObject<Any>::descriptor) [[likely]]
         return list<Any>::of_object(static_cast<ListObject<Any>*>(a.object()));
+    if (a.type() == &FieldList::descriptor)
+        return field_list_items(a);
     detail::narrow_any_failed("list", a);
     return list<Any>();
 }
@@ -612,6 +714,14 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE bool reraise()
     BaseException* e = handling();
     raise(e != nullptr ? e : no_active_exception());
     return e != nullptr;
+}
+
+// The __exit__ of dynamic code on the class of the exception leaving the block, the exception and
+// its traceback, each None where it is null (errors.hpp's run_exit).
+template <class Manager>
+decltype(auto) detail::run_exit_boxed(Manager* manager, const Descriptor* type, BaseException* e, Traceback* tb)
+{
+    return manager->exit_(box(type), box(static_cast<const Object*>(e)), box(static_cast<const Object*>(tb)));
 }
 
 }  // namespace snakehead

@@ -23,7 +23,7 @@ struct P : snakehead::Object {
     snakehead::Int n{};
 
     // L5: def __init__(self, n: int) -> None:
-    void init_(snakehead::Int n);
+    SNK_SMALL void init_(snakehead::Int n);
 
     void trace_fields(snakehead::Tracer& t) const;
 };

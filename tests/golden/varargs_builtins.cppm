@@ -34,6 +34,6 @@ struct lambda_closure_1 {
 void describe(snakehead::tuple_of<snakehead::Int> xs);
 
 // L13: def main() -> None:
-void main();
+SNK_SMALL void main();
 
 }  // namespace snk::varargs_builtins

@@ -1,0 +1,48 @@
+snakehead-sourcemap 1
+file dynamic_map_function_stops.cppm dynamic_map_function_stops.py
+19 15 def gen():
+file dynamic_map_function_stops.impl.cpp dynamic_map_function_stops.py
+26 17 for i in range(1, 13):
+29 18 yield i
+c 21 42 15 gen
+49 20 print("closed")
+c 46 50 15 gen
+71 16 try:
+c 54 104 15 gen
+159 3 def f(x):
+168 4 if x % 3 == 0:
+179 5 raise StopIteration(x, "why")
+184 6 if x == 8:
+190 7 raise StopIteration
+193 8 return x * 10
+f 160 201 3 f
+204 11 def keep(x):
+212 12 return f(x) != 10
+f 205 223 11 keep
+226 23 def drain(it):
+233 24 for _ in range(16):
+241 25 try:
+245 26 print(next(it), end=" ")
+l 242 248
+250 28 print(repr(e), end=" ")
+l 249 251
+252 25 try:
+256 29 print()
+f 227 258 23 drain
+261 32 def main():
+274 33 drain(map(f, gen()))
+302 34 drain(filter(keep, gen()))
+318 35 drain(map(f, [1, 2, 3, 4, 5]))
+331 36 m = map(f, [1, 2, 3, 4, 5, 6, 7])
+341 37 print(list(m), list(m), list(m), next(m, -1))
+365 38 m = map(f, [1, 2, 3, 4, 5, 6, 7])
+378 39 for v in m:
+391 40 print(v)
+395 39 for v in m:
+397 41 print(next(m, -1), next(m, -1), next(m, -1))
+418 42 print(sum(map(f, [1, 2, 3, 4])), 20 in map(f, [3, 2]))
+453 43 k = filter(keep, [1, 2, 3, 4, 6, 7])
+463 44 print(list(k), list(k), list(k))
+f 262 513 32 main
+516 47 main()
+f 517 524 1 <module>

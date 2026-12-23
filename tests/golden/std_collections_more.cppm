@@ -51,7 +51,7 @@ struct M : snakehead::Object {
     snakehead::Int which{};
 
     // L15: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     // L21: def __repr__(self) -> str:
     snakehead::str repr_();
@@ -103,9 +103,13 @@ template <class T> snakehead::str Tree<T>::repr_()
     snakehead::runtime_called snk_onward_;
     SNK_ENTER_POLL();
     snakehead::Unrooted unrooted_;
-    SNK_ROOTS(depth_.context(), decltype(this));
+    // L35: return f"Tree({self.v!r}, {self.kids!r})"
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, this);
-    return snakehead::format("Tree(", snakehead::str(repr_text(v)), ", ", kids, ")");
+    snakehead::str tmp_1 = snakehead::str(repr_text(v));
+    snakehead::shadow::root<1>(snk_roots_, tmp_1);
+    snakehead::shadow::safe_point();
+    return snakehead::format("Tree(", tmp_1, ", ", kids, ")");
 }
 
 template <class T> void Tree<T>::trace_fields(snakehead::Tracer& t) const
@@ -125,7 +129,7 @@ template <class T> const snakehead::Descriptor Tree<T>::descriptor{"Tree", nullp
                                                                    snakehead::object_offset_of<Tree<T>>};
 
 // L38: def one() -> int:
-snakehead::Int one();
+SNK_SMALL snakehead::Int one();
 
 // L43: int
 struct lambda_closure_0 {

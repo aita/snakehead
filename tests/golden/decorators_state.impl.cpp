@@ -85,7 +85,7 @@ snakehead::fn<snakehead::Int(snakehead::Int)> counted(snakehead::fn<snakehead::I
 namespace snk::decorators_state {
 
 // L30: @note("a") @note("b") def one(x: int) -> int:
-snakehead::Int _decorated_one(snakehead::Int x)
+SNK_SMALL snakehead::Int _decorated_one(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"one", "decorators_state.py", 30};
     SNK_FRAME(snakehead::Int);
@@ -94,7 +94,7 @@ snakehead::Int _decorated_one(snakehead::Int x)
 }
 
 // L36: @counted def two(x: int) -> int:
-snakehead::Int _decorated_two(snakehead::Int x)
+SNK_SMALL snakehead::Int _decorated_two(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"two", "decorators_state.py", 36};
     SNK_FRAME(snakehead::Int);
@@ -196,7 +196,7 @@ snakehead::Int outer(snakehead::Int k)
 }
 
 // L56: def main() -> None:
-void main()
+SNK_SMALL void main()
 {
     static constexpr snakehead::Function fn_{"main", "decorators_state.py", 56};
     SNK_FRAME(void);
@@ -210,11 +210,9 @@ void main()
     snakehead::Int result_2 = ::snk::decorators_state::two(snakehead::Int(1));
     snakehead::shadow::root<1>(snk_roots_, result_2);
     SNK_CHECK(57);
-    snakehead::shadow::safe_point();
     snakehead::Int result_3 = ::snk::decorators_state::two(snakehead::Int(1));
     snakehead::shadow::root<2>(snk_roots_, result_3);
     SNK_CHECK(57);
-    snakehead::shadow::safe_point();
     snakehead::Int outer_1 = ::snk::decorators_state::outer(3);
     SNK_CHECK(57);
     snakehead::print(::snk::decorators_state::seen, result_1, result_2, result_3, outer_1);
@@ -234,7 +232,6 @@ void snk_h_top()
               snakehead::fn<snakehead::fn<snakehead::Int(snakehead::Int)>(snakehead::fn<snakehead::Int(snakehead::Int)>)>,
               snakehead::fn<snakehead::fn<snakehead::Int(snakehead::Int)>(snakehead::fn<snakehead::Int(snakehead::Int)>)>,
               snakehead::fn<snakehead::Int(snakehead::Int)>,
-              snakehead::fn<snakehead::Int(snakehead::Int)>,
               snakehead::fn<snakehead::Int(snakehead::Int)>);
     ::snk::decorators_state::seen = snakehead::stored_global<snakehead::list<snakehead::str>>(snakehead::list<snakehead::str>());
     snakehead::shadow::safe_point();
@@ -243,44 +240,28 @@ void snk_h_top()
     snakehead::shadow::root<0>(snk_roots_, note_1);
     SNK_CHECK(30);
     ::snk::decorators_state::_decorated_one_2 = snakehead::stored_global<snakehead::fn<snakehead::fn<snakehead::Int(snakehead::Int)>(snakehead::fn<snakehead::Int(snakehead::Int)>)>>(note_1);
-    snakehead::shadow::root<0>(snk_roots_, note_1);
     SNK_CHECK(30);
-    snakehead::shadow::safe_point();
     // L31: note("b")
     snakehead::fn<snakehead::fn<snakehead::Int(snakehead::Int)>(snakehead::fn<snakehead::Int(snakehead::Int)>)> note_2 = ::snk::decorators_state::note("b");
     snakehead::shadow::root<1>(snk_roots_, note_2);
     SNK_CHECK(31);
     ::snk::decorators_state::_decorated_one_3 = snakehead::stored_global<snakehead::fn<snakehead::fn<snakehead::Int(snakehead::Int)>(snakehead::fn<snakehead::Int(snakehead::Int)>)>>(note_2);
-    snakehead::shadow::root<1>(snk_roots_, note_2);
     SNK_CHECK(31);
-    snakehead::shadow::safe_point();
     // L31: note("b")
     snakehead::fn<snakehead::Int(snakehead::Int)> result_1 = ::snk::decorators_state::_decorated_one_3(::snk::decorators_state::_decorated_one);
     snakehead::shadow::root<2>(snk_roots_, result_1);
     SNK_CHECK(31);
     ::snk::decorators_state::_decorated_one_4 = snakehead::stored_global<snakehead::fn<snakehead::Int(snakehead::Int)>>(result_1);
-    snakehead::shadow::root<2>(snk_roots_, result_1);
-    snakehead::shadow::safe_point();
     // L30: note("a")
     snakehead::fn<snakehead::Int(snakehead::Int)> result_2 = ::snk::decorators_state::_decorated_one_2(::snk::decorators_state::_decorated_one_4);
     snakehead::shadow::root<3>(snk_roots_, result_2);
     SNK_CHECK(30);
     ::snk::decorators_state::one = snakehead::stored_global<snakehead::fn<snakehead::Int(snakehead::Int)>>(result_2);
-    snakehead::shadow::root<3>(snk_roots_, result_2);
-    snakehead::shadow::safe_point();
     // L36: counted
     snakehead::fn<snakehead::Int(snakehead::Int)> counted_1 = ::snk::decorators_state::counted(::snk::decorators_state::_decorated_two);
-    snakehead::shadow::root<4>(snk_roots_, counted_1);
     SNK_CHECK(36);
     ::snk::decorators_state::two = snakehead::stored_global<snakehead::fn<snakehead::Int(snakehead::Int)>>(counted_1);
-    snakehead::shadow::root<4>(snk_roots_, counted_1);
-    snakehead::shadow::unroot<4>(snk_roots_);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::shadow::unroot<3>(snk_roots_);
     SNK_CHECK(36);
-    snakehead::shadow::safe_point();
 }
 
 // The module's initialisation (decorators_state.py's top): it runs once, at the first import of the module (again after one that raised).

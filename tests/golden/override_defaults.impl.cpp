@@ -5,6 +5,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module override_defaults;
@@ -56,10 +57,10 @@ snakehead::str A::snk_h_dflt_f(snakehead::Int snk_h_mask, snakehead::Int x, snak
 {
     SNK_LIB_FRAME(snakehead::str);
     SNK_ENTER();
-    if ((snk_h_mask & 1) != 0) {
+    if (static_cast<std::int64_t>(snk_h_mask.low_bits() & 1ULL) != 0) {
         x = 1;
     }
-    if ((snk_h_mask & 2) != 0) {
+    if (static_cast<std::int64_t>(snk_h_mask.low_bits() & 2ULL) != 0) {
         y = "a";
     }
     // L5: def f(self, x: int = 1, y: str = "a") -> str:
@@ -69,8 +70,6 @@ snakehead::str A::snk_h_dflt_f(snakehead::Int snk_h_mask, snakehead::Int x, snak
     snakehead::shadow::root<1>(snk_roots_, y);
     snakehead::str f_1 = f(x, y);
     snakehead::shadow::root<2>(snk_roots_, f_1);
-    snakehead::shadow::root<0>(snk_roots_, x);
-    snakehead::shadow::root<1>(snk_roots_, y);
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(5);
@@ -83,7 +82,7 @@ double A::snk_h_dflt_g(snakehead::Int snk_h_mask, double x)
 {
     SNK_LIB_FRAME(double);
     SNK_ENTER();
-    if ((snk_h_mask & 1) != 0) {
+    if (static_cast<std::int64_t>(snk_h_mask.low_bits() & 1ULL) != 0) {
         x = 1.5;
     }
     // L8: def g(self, x: float = 1.5) -> float:
@@ -98,19 +97,13 @@ snakehead::Int A::snk_h_dflt_h(snakehead::Int snk_h_mask, snakehead::Int k)
 {
     SNK_LIB_FRAME(snakehead::Int);
     SNK_ENTER();
-    if ((snk_h_mask & 1) != 0) {
+    if (static_cast<std::int64_t>(snk_h_mask.low_bits() & 1ULL) != 0) {
         k = 0;
     }
     // L11: def h(self, *, k: int = 0) -> int:
     //          return k
-    SNK_ROOTS(depth_.context(), decltype(k), snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, k);
     snakehead::Int h_1 = h(k);
-    snakehead::shadow::root<1>(snk_roots_, h_1);
-    snakehead::shadow::root<0>(snk_roots_, k);
-    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(11);
-    snakehead::shadow::safe_point();
     return h_1;
 }
 
@@ -119,7 +112,7 @@ void A::snk_h_dflt_show(snakehead::Int snk_h_mask, snakehead::Int x)
 {
     SNK_LIB_FRAME(void);
     SNK_ENTER();
-    if ((snk_h_mask & 1) != 0) {
+    if (static_cast<std::int64_t>(snk_h_mask.low_bits() & 1ULL) != 0) {
         x = 7;
     }
     show(x);
@@ -147,7 +140,7 @@ snakehead::str B::f(snakehead::Int x, snakehead::str y)
 }
 
 // L22: def g(self, x: float = 2.5) -> float:
-double B::g(double x)
+SNK_SMALL double B::g(double x)
 {
     static constexpr snakehead::Function fn_{"g", "override_defaults.py", 22};
     SNK_FRAME(double);
@@ -156,7 +149,7 @@ double B::g(double x)
 }
 
 // L25: def h(self, *, k: int = 3) -> int:
-snakehead::Int B::h(snakehead::Int k)
+SNK_SMALL snakehead::Int B::h(snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"h", "override_defaults.py", 25};
     SNK_FRAME(snakehead::Int);
@@ -165,7 +158,7 @@ snakehead::Int B::h(snakehead::Int k)
 }
 
 // L28: def show(self, x: int = 8) -> None:
-void B::show(snakehead::Int x)
+SNK_SMALL void B::show(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"show", "override_defaults.py", 28};
     SNK_FRAME(void);
@@ -178,10 +171,10 @@ snakehead::str B::snk_h_dflt_f(snakehead::Int snk_h_mask, snakehead::Int x, snak
 {
     SNK_LIB_FRAME(snakehead::str);
     SNK_ENTER();
-    if ((snk_h_mask & 1) != 0) {
+    if (static_cast<std::int64_t>(snk_h_mask.low_bits() & 1ULL) != 0) {
         x = 5;
     }
-    if ((snk_h_mask & 2) != 0) {
+    if (static_cast<std::int64_t>(snk_h_mask.low_bits() & 2ULL) != 0) {
         y = "a";
     }
     // L19: def f(self, x: int = 5, y: str = "a") -> str:
@@ -191,8 +184,6 @@ snakehead::str B::snk_h_dflt_f(snakehead::Int snk_h_mask, snakehead::Int x, snak
     snakehead::shadow::root<1>(snk_roots_, y);
     snakehead::str f_1 = f(x, y);
     snakehead::shadow::root<2>(snk_roots_, f_1);
-    snakehead::shadow::root<0>(snk_roots_, x);
-    snakehead::shadow::root<1>(snk_roots_, y);
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(19);
@@ -201,11 +192,11 @@ snakehead::str B::snk_h_dflt_f(snakehead::Int snk_h_mask, snakehead::Int x, snak
 }
 
 // L22: def g(self, x: float = 2.5) -> float:
-double B::snk_h_dflt_g(snakehead::Int snk_h_mask, double x)
+SNK_SMALL double B::snk_h_dflt_g(snakehead::Int snk_h_mask, double x)
 {
     SNK_LIB_FRAME(double);
     SNK_ENTER();
-    if ((snk_h_mask & 1) != 0) {
+    if (static_cast<std::int64_t>(snk_h_mask.low_bits() & 1ULL) != 0) {
         x = 2.5;
     }
     // L22: def g(self, x: float = 2.5) -> float:
@@ -216,32 +207,26 @@ double B::snk_h_dflt_g(snakehead::Int snk_h_mask, double x)
 }
 
 // L25: def h(self, *, k: int = 3) -> int:
-snakehead::Int B::snk_h_dflt_h(snakehead::Int snk_h_mask, snakehead::Int k)
+SNK_SMALL snakehead::Int B::snk_h_dflt_h(snakehead::Int snk_h_mask, snakehead::Int k)
 {
     SNK_LIB_FRAME(snakehead::Int);
     SNK_ENTER();
-    if ((snk_h_mask & 1) != 0) {
+    if (static_cast<std::int64_t>(snk_h_mask.low_bits() & 1ULL) != 0) {
         k = 3;
     }
     // L25: def h(self, *, k: int = 3) -> int:
     //          return k + 100
-    SNK_ROOTS(depth_.context(), decltype(k), snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, k);
     snakehead::Int h_1 = h(k);
-    snakehead::shadow::root<1>(snk_roots_, h_1);
-    snakehead::shadow::root<0>(snk_roots_, k);
-    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(25);
-    snakehead::shadow::safe_point();
     return h_1;
 }
 
 // L28: def show(self, x: int = 8) -> None:
-void B::snk_h_dflt_show(snakehead::Int snk_h_mask, snakehead::Int x)
+SNK_SMALL void B::snk_h_dflt_show(snakehead::Int snk_h_mask, snakehead::Int x)
 {
     SNK_LIB_FRAME(void);
     SNK_ENTER();
-    if ((snk_h_mask & 1) != 0) {
+    if (static_cast<std::int64_t>(snk_h_mask.low_bits() & 1ULL) != 0) {
         x = 8;
     }
     show(x);
@@ -261,7 +246,7 @@ const snakehead::Descriptor B::descriptor{"B", &A::descriptor, &B::gc_type, "__m
                                           1, snakehead::ancestors<A>};
 
 // L33: def f(self, x: int = 9, y: str = "c") -> str:
-snakehead::str C::f(snakehead::Int x, snakehead::str y)
+SNK_SMALL snakehead::str C::f(snakehead::Int x, snakehead::str y)
 {
     static constexpr snakehead::Function fn_{"f", "override_defaults.py", 33};
     SNK_FRAME(snakehead::str);
@@ -272,14 +257,15 @@ snakehead::str C::f(snakehead::Int x, snakehead::str y)
 }
 
 // L33: def f(self, x: int = 9, y: str = "c") -> str:
-snakehead::str C::snk_h_dflt_f(snakehead::Int snk_h_mask, snakehead::Int x, snakehead::str y)
+SNK_SMALL snakehead::str C::snk_h_dflt_f(snakehead::Int snk_h_mask, snakehead::Int x,
+                                         snakehead::str y)
 {
     SNK_LIB_FRAME(snakehead::str);
     SNK_ENTER();
-    if ((snk_h_mask & 1) != 0) {
+    if (static_cast<std::int64_t>(snk_h_mask.low_bits() & 1ULL) != 0) {
         x = 9;
     }
-    if ((snk_h_mask & 2) != 0) {
+    if (static_cast<std::int64_t>(snk_h_mask.low_bits() & 2ULL) != 0) {
         y = "c";
     }
     // L33: def f(self, x: int = 9, y: str = "c") -> str:
@@ -289,8 +275,6 @@ snakehead::str C::snk_h_dflt_f(snakehead::Int snk_h_mask, snakehead::Int x, snak
     snakehead::shadow::root<1>(snk_roots_, y);
     snakehead::str f_1 = f(x, y);
     snakehead::shadow::root<2>(snk_roots_, f_1);
-    snakehead::shadow::root<0>(snk_roots_, x);
-    snakehead::shadow::root<1>(snk_roots_, y);
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(33);
@@ -317,8 +301,7 @@ void through(A* a)
     SNK_FRAME(void);
     SNK_ENTER();
     // L38: print(a.f(), a.f(2), a.f(y="z"), a.g(), a.h(), a.h(k=1))
-    SNK_ROOTS(depth_.context(), decltype(a), snakehead::str, snakehead::str, snakehead::str,
-              snakehead::Int);
+    SNK_ROOTS(depth_.context(), decltype(a), snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, a);
     snakehead::str snk_h_dflt_f_1 = a->snk_h_dflt_f(3, 1, "a");
     snakehead::shadow::root<1>(snk_roots_, snk_h_dflt_f_1);
@@ -328,12 +311,10 @@ void through(A* a)
     snakehead::shadow::root<2>(snk_roots_, snk_h_dflt_f_2);
     SNK_CHECK(38);
     snakehead::str snk_h_dflt_f_3 = a->snk_h_dflt_f(1, 1, "z");
-    snakehead::shadow::root<3>(snk_roots_, snk_h_dflt_f_3);
     SNK_CHECK(38);
     double snk_h_dflt_g_1 = a->snk_h_dflt_g(1, 1.5);
     SNK_CHECK(38);
     snakehead::Int snk_h_dflt_h_1 = a->snk_h_dflt_h(1, 0);
-    snakehead::shadow::root<4>(snk_roots_, snk_h_dflt_h_1);
     SNK_CHECK(38);
     snakehead::Int h_1 = a->h(1);
     SNK_CHECK(38);
@@ -341,11 +322,8 @@ void through(A* a)
                      h_1);
     snakehead::shadow::root<1>(snk_roots_, snk_h_dflt_f_1);
     snakehead::shadow::root<2>(snk_roots_, snk_h_dflt_f_2);
-    snakehead::shadow::root<3>(snk_roots_, snk_h_dflt_f_3);
-    snakehead::shadow::root<4>(snk_roots_, snk_h_dflt_h_1);
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::safe_point();
     a->snk_h_dflt_show(1, 7);
     SNK_CHECK(39);
@@ -358,8 +336,8 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), snakehead::stack<A>, snakehead::stack<B>, snakehead::stack<C>,
-              snakehead::stack<B>, snakehead::stack<C>, B*, snakehead::str, B*, snakehead::str,
-              snakehead::list<A*>, A*, snakehead::str);
+              snakehead::stack<B>, snakehead::stack<C>, B*, B*, snakehead::str, snakehead::list<A*>,
+              A*);
     snakehead::stack<A> a_obj;
     snakehead::shadow::root<0>(snk_roots_, a_obj);
     snakehead::stack<B> b_obj;
@@ -384,7 +362,6 @@ void main()
     snakehead::shadow::safe_point();
     // L47: print(b.f(), b.g(), b.h())
     snakehead::str snk_h_dflt_f_1 = b->snk_h_dflt_f(3, 5, "a");
-    snakehead::shadow::root<6>(snk_roots_, snk_h_dflt_f_1);
     SNK_CHECK(47);
     double g_1 = b->g(2.5);
     SNK_CHECK(47);
@@ -392,38 +369,33 @@ void main()
     snakehead::shadow::unroot<5>(snk_roots_);
     SNK_CHECK(47);
     snakehead::print(snk_h_dflt_f_1, g_1, h_1);
-    snakehead::shadow::root<6>(snk_roots_, snk_h_dflt_f_1);
-    snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::shadow::safe_point();
     B* c = c_obj_1.make();
-    snakehead::shadow::root<7>(snk_roots_, c);
+    snakehead::shadow::root<6>(snk_roots_, c);
     snakehead::shadow::safe_point();
     // L49: print(c.f(), c.f(x=4))
     snakehead::str snk_h_dflt_f_2 = c->snk_h_dflt_f(3, 5, "a");
-    snakehead::shadow::root<8>(snk_roots_, snk_h_dflt_f_2);
+    snakehead::shadow::root<7>(snk_roots_, snk_h_dflt_f_2);
     SNK_CHECK(49);
     snakehead::str snk_h_dflt_f_3 = c->snk_h_dflt_f(2, 4, "a");
-    snakehead::shadow::unroot<7>(snk_roots_);
+    snakehead::shadow::unroot<6>(snk_roots_);
     SNK_CHECK(49);
     snakehead::print(snk_h_dflt_f_2, snk_h_dflt_f_3);
-    snakehead::shadow::root<8>(snk_roots_, snk_h_dflt_f_2);
-    snakehead::shadow::unroot<8>(snk_roots_);
+    snakehead::shadow::root<7>(snk_roots_, snk_h_dflt_f_2);
+    snakehead::shadow::unroot<7>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::list<A*> items{snakehead::make<A>(), snakehead::make<B>(), snakehead::make<C>()};
-    snakehead::shadow::root<9>(snk_roots_, items);
+    snakehead::shadow::root<8>(snk_roots_, items);
     for (A* it : items) {
-        snakehead::shadow::root<10>(snk_roots_, it);
+        snakehead::shadow::root<9>(snk_roots_, it);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(51);
         // L52: print(it.f(), it.g())
         snakehead::str snk_h_dflt_f_4 = it->snk_h_dflt_f(3, 1, "a");
-        snakehead::shadow::root<11>(snk_roots_, snk_h_dflt_f_4);
         SNK_CHECK(52);
         double snk_h_dflt_g_1 = it->snk_h_dflt_g(1, 1.5);
         SNK_CHECK(52);
         snakehead::print(snk_h_dflt_f_4, snk_h_dflt_g_1);
-        snakehead::shadow::root<11>(snk_roots_, snk_h_dflt_f_4);
-        snakehead::shadow::unroot<11>(snk_roots_);
     }
 }
 

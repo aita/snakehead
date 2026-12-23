@@ -15,18 +15,18 @@ f 71 77 11 __init__
 86 17 cur: Node[T] | None = self
 90 18 while cur is not None:
 93 19 n += 1
-95 20 cur = cur.nxt
-97 21 return n
-f 81 98 15 total
-117 24 class Holder[T]:
-130 25 def __init__(self, b: Box[T] | None) -> None:
-135 26 self.b = b
-f 131 136 25 __init__
-155 29 def get[T](b: Box[T] | None, d: T) -> T:
-160 30 if b is None:
-161 31 return d
-163 32 return b.v
-f 156 164 29 get
+94 20 cur = cur.nxt
+96 21 return n
+f 81 97 15 total
+116 24 class Holder[T]:
+129 25 def __init__(self, b: Box[T] | None) -> None:
+134 26 self.b = b
+f 130 135 25 __init__
+154 29 def get[T](b: Box[T] | None, d: T) -> T:
+159 30 if b is None:
+160 31 return d
+162 32 return b.v
+f 155 163 29 get
 file generic_optional_param.impl.cpp generic_optional_param.py
 0 46 main()
 17 35 def main() -> None:
@@ -37,4 +37,4 @@ file generic_optional_param.impl.cpp generic_optional_param.py
 88 40 print(s.v, s.nxt is None)
 92 41 h = Holder(Box(2.5))
 101 42 print(h.b is None, h.b.v if h.b is not None else 0.0)
-f 18 114 35 main
+f 18 112 35 main

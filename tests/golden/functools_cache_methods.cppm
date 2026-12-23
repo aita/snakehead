@@ -48,25 +48,27 @@ struct Grid {
                                                                snakehead::Int y) const;
 
     // L13: cache def ways(self, x: int, y: int) -> int:
-    snakehead::Int ways(snakehead::Int x, snakehead::Int y) const;
+    SNK_SMALL snakehead::Int ways(snakehead::Int x, snakehead::Int y) const;
 
     // L21: @lru_cache(maxsize=2) def name(self, p: str = "g", *, n: int = 1) -> str:
-    snakehead::str _cached_functools_cache_methods_4_Grid_name(snakehead::str p = "g",
-                                                               snakehead::Int n = 1) const;
+    SNK_SMALL snakehead::str _cached_functools_cache_methods_4_Grid_name(snakehead::str p = "g",
+                                                                         snakehead::Int n = 1) const;
 
     // L21: lru_cache(maxsize=2) def name(self, p: str = "g", *, n: int = 1) -> str:
-    snakehead::str name(snakehead::str p = "g", snakehead::Int n = 1) const;
+    SNK_SMALL snakehead::str name(snakehead::str p = "g", snakehead::Int n = 1) const;
 
     // L26: @cache def show(self) -> None:
-    void _cached_functools_cache_methods_4_Grid_show() const;
+    SNK_SMALL void _cached_functools_cache_methods_4_Grid_show() const;
 
     // L26: cache def show(self) -> None:
-    void show() const;
+    SNK_SMALL void show() const;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 // (the __hash__ @dataclass generates)
 inline std::uint64_t hash_key(const Grid& o) { return snakehead::hash_fields(o.w, o.h); }
+inline std::int64_t tuple_hash(const Grid& o) { return snakehead::detail::hash_of_fields(o.w,
+                                                                                         o.h); }
 inline bool key_equal(const Grid& a, const Grid& b) { return snakehead::py_eq(a, b); }
 
 // L31: class Node:
@@ -78,19 +80,19 @@ struct Node : snakehead::Object {
     static constexpr bool snk_reflects_eq_ = true;   // (snakehead::py_eq: CPython's reflected operand)
 
     // L32: def __init__(self, k: int) -> None:
-    void init_(snakehead::Int k);
+    SNK_SMALL void init_(snakehead::Int k);
 
     // L36: def __hash__(self) -> int:
-    snakehead::Int hash_();
+    SNK_SMALL snakehead::Int hash_();
 
     // L39: def __eq__(self, o: object) -> bool:
-    bool eq_(Node* o);
+    SNK_SMALL bool eq_(Node* o);
 
     // L42: @cache def total(self, n: int) -> int:
-    snakehead::Int _cached_functools_cache_methods_4_Node_total(snakehead::Int n);
+    SNK_SMALL snakehead::Int _cached_functools_cache_methods_4_Node_total(snakehead::Int n);
 
     // L42: cache def total(self, n: int) -> int:
-    snakehead::Int total(snakehead::Int n);
+    SNK_SMALL snakehead::Int total(snakehead::Int n);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -103,7 +105,7 @@ struct Leaf : Node {
     static const snakehead::Descriptor descriptor;
 
     // L49: def go(self) -> int:
-    snakehead::Int go();
+    SNK_SMALL snakehead::Int go();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -175,7 +177,7 @@ snakehead::Int snk_h_value_method_4_Node_total(Node* snk_h_self, snakehead::Int 
 void snk_h_clear_method_4_Node_total();
 
 // L53: def apply(f: Callable[[int], int], n: int) -> int:
-snakehead::Int apply(snakehead::fn<snakehead::Int(snakehead::Int)> f, snakehead::Int n);
+SNK_SMALL snakehead::Int apply(snakehead::fn<snakehead::Int(snakehead::Int)> f, snakehead::Int n);
 
 // L57: def main() -> None:
 void main();

@@ -1,0 +1,5 @@
+IntBox.twice: noraise; may allocate: line 12 makes an int that has no range (`self.x` is a field of plain int), which may be a big int, which allocates
+f: noraise; may allocate: line 26 calls IntBox.twice, which makes an int that has no range (`self.x` is a field of plain int), which may be a big int, which allocates (line 12)
+g: noraise; noalloc
+$init: noraise; may allocate: line 39 calls f, which allocates a str (line 26)
+$start: noraise; may allocate: line 39 calls $init, which calls f, which allocates a str (line 26)

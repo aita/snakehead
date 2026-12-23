@@ -63,10 +63,10 @@ struct Tagged : snakehead::Exception {
     snakehead::Int n{};
 
     // L11: def __init__(self, n: int) -> None:
-    void init_(snakehead::Int n);
+    SNK_SMALL void init_(snakehead::Int n);
 
     // L15: def __str__(self) -> str:
-    snakehead::str str_();
+    SNK_SMALL snakehead::str str_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -77,10 +77,11 @@ struct Watch : snakehead::Object {
     static const snakehead::Descriptor descriptor;
 
     // L60: def __enter__(self) -> "Watch":
-    Watch* enter_();
+    SNK_SMALL Watch* enter_();
 
     // L63: def __exit__(self, typ: type[BaseException] | None, value: BaseException | None, tb: TracebackType | None) -> bool:
-    bool exit_(const snakehead::Descriptor*, snakehead::BaseException*, snakehead::Traceback* tb);
+    SNK_SMALL bool exit_(const snakehead::Descriptor*, snakehead::BaseException*,
+                         snakehead::Traceback* tb);
 
     void trace_fields(snakehead::Tracer&) const;
 };
@@ -89,10 +90,12 @@ struct Watch : snakehead::Object {
 snakehead::list<snakehead::Int> lines(snakehead::Traceback* tb);
 
 // L27: def lookup(d: dict[str, int], k: str) -> int:
-snakehead::Int lookup(snakehead::dict<snakehead::str, snakehead::Int> d, snakehead::str k);
+SNK_SMALL snakehead::Int lookup(snakehead::dict<snakehead::str, snakehead::Int> d,
+                                snakehead::str k);
 
 // L31: def through(d: dict[str, int], k: str) -> int:
-snakehead::Int through(snakehead::dict<snakehead::str, snakehead::Int> d, snakehead::str k);
+SNK_SMALL snakehead::Int through(snakehead::dict<snakehead::str, snakehead::Int> d,
+                                 snakehead::str k);
 
 // L36: def reraise() -> None:
 void reraise();

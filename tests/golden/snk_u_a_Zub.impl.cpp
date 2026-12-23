@@ -14,7 +14,7 @@ import snakehead;
 namespace snk::snk_u_a_Zub {
 
 // L1: def twice(x: int) -> int:
-snakehead::Int twice(snakehead::Int x)
+SNK_SMALL snakehead::Int twice(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"twice", "a__b.py", 1};
     SNK_FRAME(snakehead::Int);

@@ -1,0 +1,19 @@
+Box.__init__: noraise; may allocate: line 11 allocates a list
+Box.size: noraise; noalloc
+Box.me: noraise; noalloc
+Box.when: noraise; noalloc
+Box.__enter__: noraise; noalloc
+Box.__exit__: noraise; noalloc
+IntBox.set: noraise; noalloc
+IntBox.add: noraise; may allocate: line 37 appends to a list, which can allocate
+Late.__init__: noraise; may allocate: line 43 calls Box.__init__, which allocates a list (line 11)
+Below.get: may raise TypeError; noalloc
+Below.again: may raise TypeError; noalloc
+Below.set: noraise; noalloc
+Pair.__init__: noraise; may allocate: line 65 calls Box.__init__, which allocates a list (line 11)
+swap_in: noraise; noalloc
+first: may raise IndexError; noalloc
+value_or: noraise; noalloc
+held: may raise TypeError; may allocate: line 103 allocates a IntBox object (it escapes: kept by its __enter__ or __exit__ at line 103)
+$init: may raise TypeError, IndexError; may allocate: line 83 allocates a IntBox object (it escapes: stored in a module variable at line 83)
+$start: may raise TypeError, IndexError; may allocate: line 83 calls $init, which allocates a IntBox object (it escapes: stored in a module variable at line 83) (line 83)

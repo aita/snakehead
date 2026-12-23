@@ -239,7 +239,7 @@ and cls_row w
     { cname; cloc; cbuiltin; chost; base; dataclass; frozen; value; fields; methods; fields_done; decorators; doc; printed;
       compared; host_export; cmod; two_phase; init_skipped; skips_base_init; maybe_unset; tparams; targs; origin; deq; dorder;
       dhash; drepr; dfields; classvars; subclasses; dinit; dnoinit; ordered; hashed; ckind; dslots; dstr; dstr_used; dfmt;
-      dfmt_used } : json =
+      dfmt_used; cself; selfty; moved; finals } : json =
   let kind = match ckind with
     | CKPlain -> node "plain" []
     | CKNamedTuple -> node "named_tuple" []
@@ -258,7 +258,11 @@ and cls_row w
            ("default_format", opt (meth w) dfmt); ("default_format_used", bool dfmt_used); ("fields_done", bool fields_done);
            ("printed", bool printed); ("compared", bool compared); ("ordered", bool ordered); ("hashed", bool hashed);
            ("host_export", bool host_export); ("two_phase", bool two_phase); ("init_skipped", bool init_skipped);
-           ("skips_base_init", bool skips_base_init); ("maybe_unset", list str maybe_unset) ]
+           ("skips_base_init", bool skips_base_init); ("maybe_unset", list str maybe_unset);
+           ("is_self", bool cself); ("self_type", opt (cls w) selfty);
+           ("class_values", list (fun (n, v) -> obj [ ("name", str n); ("variable", str v) ]) moved); ("final_names", list str finals);
+           ("object_values", list str (List.filter_map (fun (f : field) ->
+                if Hashtbl.mem instance_attributes (cmod, cname, f.fname) then Some f.fname else None) fields)) ]
 
 and field w f : json = entry w w.fields field_row f
 
@@ -289,6 +293,9 @@ and param w { pname; pty; pdefault; pvar; pkind } : json =
 and extern { cpp; reenters; allocates } =
   [ ("cpp", str cpp); ("reenters", bool reenters); ("allocates", bool allocates) ]
 
+(* a body, where float_overflows is what the raise sets were found with: the ranges of its ints *)
+and ranged w params body : json = fun b -> Semantic.Effects.with_ranges params body (fun () -> block w body b)
+
 and unsafe { at; path; root_at; root } : json =
   obj [ ("at", loc at); ("path", list str path); ("root_at", loc root_at); ("root", str root) ]
 
@@ -306,7 +313,7 @@ and meth_row w
               ("host", opt host mhost); ("virtual", bool mvirtual); ("overridden_by", list (meth w) moverrides);
               ("instances", list (fun (ts, m) -> obj [ ("type_args", list (ty w) ts); ("method", meth w m) ]) mmono);
               ("noalloc", opt loc mnoalloc); ("noraise", opt loc mnoraise); ("raises", list (cls w) mraises);
-              ("fails", bool mfails); ("allocation", opt unsafe munsafe); ("body", block w mbody) ])
+              ("fails", bool mfails); ("allocation", opt unsafe munsafe); ("body", ranged w msig.params mbody) ])
 
 and func w f : json = entry w w.functions func_row f
 
@@ -316,11 +323,12 @@ and func_row w
   obj ([ ("name", str name); ("module", str fmod); ("cpp_name", opt str fcname); ("loc", loc floc_) ] @ signature w fsig
           @ [ ("yields", opt (ty w) generator); ("doc", opt str fdoc) ] @ definition fast
           @ [ ("traceback_name", opt str (Syntax.Ctxmgr.source_name ?file:(Hashtbl.find_opt mod_files fmod) name floc_.line));
+              ("exceptions_pass", bool (Hashtbl.mem Syntax.Ctxmgr.passes_on (Option.value (Hashtbl.find_opt mod_files fmod) ~default:"", floc_)));
               ("host", opt (fun h -> obj (extern h)) host); ("captures", list (var w) captures);
               ("captures_self", opt (cls w) captures_self);
               ("instances", list (fun (ts, f) -> obj [ ("type_args", list (ty w) ts); ("function", func w f) ]) mono);
               ("noalloc", opt loc noalloc); ("noraise", opt loc noraise); ("raises", list (cls w) raises); ("fails", bool fails);
-              ("allocation", opt unsafe why); ("body", block w body) ])
+              ("allocation", opt unsafe why); ("body", ranged w fsig.params body) ])
 
 and var w v : json = entry w w.variables var_row v
 
@@ -357,7 +365,9 @@ and expr w ({ e; ty = t; loc = l } : expr) : json =
   | Self -> node "self" []
   | Field (x, c, f) -> node "field" [ ("object", expr x); ("class", cls w c); ("field", field w f) ]
   | Call (c, xs, order) -> node "call" [ ("callee", callee w c); ("args", exprs xs); ("order", list int order) ]
-  | Arith (op, a, b) -> node "arith" [ ("op", name Format.binop op); ("left", expr a); ("right", expr b) ]
+  | Arith (op, a, b) ->
+    node "arith" [ ("op", name Format.binop op); ("left", expr a); ("right", expr b);
+                   ("overflows", bool (op = A.Div && Semantic.Effects.float_overflows a)) ]
   | Neg x -> node "neg" [ ("value", expr x) ]
   | Not x -> node "not" [ ("value", expr x) ]
   | Compare (op, a, b) -> node "compare" [ ("op", name Format.cmpop op); ("left", expr a); ("right", expr b) ]
@@ -370,7 +380,7 @@ and expr w ({ e; ty = t; loc = l } : expr) : json =
   | TupleLit xs -> node "tuple" [ ("items", exprs xs) ]
   | Pack xs -> node "pack" [ ("items", list (fun (x, spread) -> obj [ ("value", expr x); ("spread", bool spread) ]) xs) ]
   | Format ps -> node "format" [ ("parts", list (fpart w) ps) ]
-  | ToFloat x -> node "to_float" [ ("value", expr x) ]
+  | ToFloat x -> node "to_float" [ ("value", expr x); ("overflows", bool (Semantic.Effects.float_overflows x)) ]
   | Widen x -> node "widen" [ ("value", expr x) ]
   | ToUnion (k, x) -> node "to_union" [ ("member", int k); ("value", expr x) ]
   | WidenUnion x -> node "widen_union" [ ("value", expr x) ]
@@ -484,6 +494,7 @@ and bkind w : bkind -> json =
   | JobSubmit -> node "job_submit" []
   | JobOp n -> op "job_op" n
   | ExecutorNew -> node "executor_new" []
+  | ClassObject c -> node "class_object" [ ("class", cls w c) ]
   | Reflect (n, t) -> node "reflect" [ ("name", str n); ("of", opt (ty w) t) ]
 
 (* -- statements -------------------------------------------------------------------------- *)

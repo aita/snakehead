@@ -43,20 +43,17 @@ const snakehead::Descriptor Unit::descriptor{"Unit", nullptr, &Unit::gc_type, "_
                                              snakehead::object_offset_of<Unit>};
 
 // L16: def score(u: Unit) -> int:
-snakehead::Int score(Unit* u)
+SNK_SMALL snakehead::Int score(Unit* u)
 {
     static constexpr snakehead::Function fn_{"score", "sequences.py", 16};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(u));
-    snakehead::shadow::root<0>(snk_roots_, u);
     snakehead::print("score", u->name);
-    snakehead::shadow::safe_point();
     return u->hp * 2;
 }
 
 // L21: def by_len(s: str) -> int:
-snakehead::Int by_len(snakehead::str s)
+SNK_SMALL snakehead::Int by_len(snakehead::str s)
 {
     static constexpr snakehead::Function fn_{"by_len", "sequences.py", 21};
     SNK_FRAME(snakehead::Int);
@@ -568,6 +565,7 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::list<double> fs = snakehead::list<double>{0.1} * 10;
     snakehead::shadow::root<44>(snk_roots_, fs);
+    snakehead::shadow::safe_point();
     snakehead::print(snakehead::list_fsum(fs, 0.0),
                      snakehead::list_fsum(snakehead::list<double>{1e100, 1.0, -1e100}, 0.0),
                      snakehead::list_fsum(snakehead::list<double>{0.1, 0.2, 0.3}, 0.0),
@@ -622,27 +620,27 @@ void main()
     // L69: print(2 ** k, (-3) ** k, 0 ** k, 7 ** (k - 3), 1 ** (k - 3))
     snakehead::Int ipow_1{};
     snakehead::shadow::root<46>(snk_roots_, ipow_1);
-    SNK_REQUIRE(snakehead::ipow(snakehead::Int(2), snakehead::Int(k), ipow_1), 69);
+    SNK_REQUIRE(snakehead::ipow(snakehead::Int(2), snakehead::small(k), ipow_1), 69);
     snakehead::shadow::root<46>(snk_roots_, ipow_1);
     snakehead::shadow::safe_point();
     snakehead::Int ipow_2{};
     snakehead::shadow::root<47>(snk_roots_, ipow_2);
-    SNK_REQUIRE(snakehead::ipow(snakehead::Int(-3), snakehead::Int(k), ipow_2), 69);
+    SNK_REQUIRE(snakehead::ipow(snakehead::Int(-3), snakehead::small(k), ipow_2), 69);
     snakehead::shadow::root<47>(snk_roots_, ipow_2);
     snakehead::shadow::safe_point();
     snakehead::Int ipow_3{};
     snakehead::shadow::root<48>(snk_roots_, ipow_3);
-    SNK_REQUIRE(snakehead::ipow(snakehead::Int(0), snakehead::Int(k), ipow_3), 69);
+    SNK_REQUIRE(snakehead::ipow(snakehead::Int(0), snakehead::small(k), ipow_3), 69);
     snakehead::shadow::root<48>(snk_roots_, ipow_3);
     snakehead::shadow::safe_point();
     snakehead::Int ipow_4{};
     snakehead::shadow::root<49>(snk_roots_, ipow_4);
-    SNK_REQUIRE(snakehead::ipow(snakehead::Int(7), snakehead::Int(k - 3), ipow_4), 69);
+    SNK_REQUIRE(snakehead::ipow(snakehead::Int(7), snakehead::small(k - 3), ipow_4), 69);
     snakehead::shadow::root<49>(snk_roots_, ipow_4);
     snakehead::shadow::safe_point();
     snakehead::Int ipow_5{};
     snakehead::shadow::root<50>(snk_roots_, ipow_5);
-    SNK_REQUIRE(snakehead::ipow(snakehead::Int(1), snakehead::Int(k - 3), ipow_5), 69);
+    SNK_REQUIRE(snakehead::ipow(snakehead::Int(1), snakehead::small(k - 3), ipow_5), 69);
     snakehead::shadow::root<50>(snk_roots_, ipow_5);
     snakehead::shadow::safe_point();
     snakehead::print(ipow_1, ipow_2, ipow_3, ipow_4, ipow_5);
@@ -653,12 +651,12 @@ void main()
     snakehead::shadow::root<50>(snk_roots_, ipow_5);
     snakehead::shadow::safe_point();
     for (std::int64_t i = -1; i < 2; i++) {
-        snakehead::shadow::safe_point();
         if (i >= 0) {
+            snakehead::shadow::safe_point();
             // L72: print(2 ** i)
             snakehead::Int ipow_6{};
             snakehead::shadow::root<51>(snk_roots_, ipow_6);
-            SNK_REQUIRE(snakehead::ipow(snakehead::Int(2), snakehead::Int(i), ipow_6), 72);
+            SNK_REQUIRE(snakehead::ipow(snakehead::Int(2), snakehead::small(i), ipow_6), 72);
             snakehead::shadow::root<51>(snk_roots_, ipow_6);
             snakehead::print(ipow_6);
             snakehead::shadow::root<51>(snk_roots_, ipow_6);
@@ -677,8 +675,6 @@ void main()
         SNK_CHECK(77);
         snakehead::shadow::safe_point();
     }
-    snakehead::shadow::unroot<52>(snk_roots_);
-    snakehead::shadow::safe_point();
 }
 
 }  // namespace snk::sequences

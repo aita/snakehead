@@ -1,0 +1,13 @@
+snakehead-interface 1
+module with_narrowing_kept (with_narrowing_kept.py)
+imports contextlib
+def f(x: int | str) -> str: may raise RecursionError; may allocate; escapes x
+class DB: heap
+  field log: list[str]
+  def __init__() -> None: may raise RecursionError; may allocate
+def _contextmanager_tx(db: DB) -> Generator[DB, None, None]: generator; may raise BaseException, RecursionError; may allocate; escapes db
+def tx(db: DB) -> _GeneratorContextManager[DB]: may raise RecursionError; may allocate; escapes db
+def use(db: DB, n: int | None) -> int: may raise RecursionError, ValueError, RuntimeError, BaseException; may allocate; escapes db
+def $init() -> None: may raise RecursionError, ValueError, RuntimeError, BaseException; may allocate
+def $start() -> None: may raise RecursionError, ValueError, RuntimeError, BaseException; may allocate
+cpp-interface 6d7870398931bface2dfe652182d09e5

@@ -6,7 +6,8 @@ another module's variable is a variable too. A function value is followed where 
 not where it is made: a table of functions reading variables assigned after the table. Keys
 call __hash__ and __eq__, a sort with a key compares the keys, and a value put in a dict calls
 nothing. A union holding None starts as None, a frozenset as null. A local variable's
-annotation naming a class defined later is not a use (CPython never evaluates it)."""
+annotation naming a class defined later is not a use (CPython never evaluates it). A module that
+a function imports has run for what that function calls."""
 from collections.abc import Callable
 from typing import Final
 
@@ -81,6 +82,15 @@ def load() -> int:
     return flaky.VALUE
 
 
+def late_count() -> int:
+    import late
+
+    return late.count()
+
+
+LATE_COUNT = late_count()
+
+
 def log(what: str) -> int:
     print("top:", what)
     return len(what)
@@ -97,6 +107,7 @@ def main() -> None:
     except Flaky:
         print("the first import failed")
     print(load(), load())
+    print(LATE_COUNT, late_count())
 
 
 if __name__ == "__main__":

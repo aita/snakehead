@@ -1,0 +1,10 @@
+snakehead-interface 1
+module functools (../../stdlib/functools.py)
+imports 
+class CacheInfo: heap dataclass frozen
+  field hits: int
+  field misses: int
+  field maxsize: int | None
+  field currsize: int
+  dataclass eq repr; init(hits: int, misses: int, maxsize: int | None, currsize: int)
+cpp-interface e5fbdd32a796a9791bcd9119e358be28

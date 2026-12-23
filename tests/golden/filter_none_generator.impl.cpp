@@ -24,6 +24,9 @@ bool gen::snk_h_step(snakehead::Int& out)
     [[maybe_unused]] static constexpr snakehead::Function fn_{"gen", "filter_none_generator.py", 4};
     const int snk_h_resume = state;
     state = snakehead::running_state;
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, out);
     switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
@@ -31,13 +34,15 @@ bool gen::snk_h_step(snakehead::Int& out)
         i_from_1 = snakehead::Int(0);
         i_to_1 = n;
         i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
+        snakehead::shadow::safe_point();
         for (; i_range_1.next(i); ) {
+            snakehead::shadow::safe_point();
             if (!SNK_POLL()) {
                 state = -1;
                 return snakehead::raised_out(this);
             }
             // L6: yield i
-            out = i;
+            snakehead::shadow::root<1>(snk_roots_, out = i);
             state = 1;
             return true;
         case 1:;
@@ -47,6 +52,7 @@ bool gen::snk_h_step(snakehead::Int& out)
                 return snakehead::raised_out(this);
             }
         }
+        snakehead::shadow::safe_point();
     }
     state = -1;
     return false;
@@ -109,7 +115,6 @@ bool sgen::snk_h_step(snakehead::str& out)
         return snakehead::detail::already_running();
     case 0:
         i_from_1 = snakehead::Int(0);
-        snakehead::shadow::safe_point();
         i_to_1 = n;
         i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
         snakehead::shadow::safe_point();
@@ -224,7 +229,6 @@ void snk_h_top()
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(12);
         snk_h_comp_12_11.append(snk_h_elt_12_11);
-        snakehead::shadow::root<1>(snk_roots_, snk_h_elt_12_11);
     }
     snakehead::shadow::root<1>(snk_roots_, snk_h_elt_12_11);
     snakehead::shadow::unroot<2>(snk_roots_);
@@ -250,7 +254,6 @@ void snk_h_top()
                 snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(13);
                 snk_h_comp_13_11.append(snk_h_elt_13_11);
-                snakehead::shadow::root<4>(snk_roots_, snk_h_elt_13_11);
             }
             snakehead::shadow::root<4>(snk_roots_, snk_h_elt_13_11);
         },
@@ -282,7 +285,6 @@ void snk_h_top()
                 snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(14);
                 snk_h_comp_14_11.append(snk_h_elt_14_11);
-                snakehead::shadow::root<7>(snk_roots_, snk_h_elt_14_11);
             }
             snakehead::shadow::root<7>(snk_roots_, snk_h_elt_14_11);
         },
@@ -317,7 +319,6 @@ void snk_h_top()
                 snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(15);
                 snk_h_comp_15_11.append(snk_h_elt_15_11);
-                snakehead::shadow::root<10>(snk_roots_, snk_h_elt_15_11);
             }
             snakehead::shadow::root<10>(snk_roots_, snk_h_elt_15_11);
         },
@@ -351,7 +352,6 @@ void snk_h_top()
                 snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(16);
                 snk_h_comp_16_11.append(snk_h_elt_16_11);
-                snakehead::shadow::root<13>(snk_roots_, snk_h_elt_16_11);
             }
             snakehead::shadow::root<13>(snk_roots_, snk_h_elt_16_11);
         },

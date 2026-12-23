@@ -119,6 +119,15 @@ outward everywhere; the uncaught report gives `Type: arg` for one
 `str`, `int`, `float`, `bool` or `None` argument only (E3); a tuple clause's `as` variable has
 the classes' nearest common base as its type.
 
+**The text of an int past 4300 digits** (`str(n)`, `print(n)`, an f-string's piece, the same inside a
+container's or a dataclass's repr) raises CPython's ValueError as those text dunders do: `to_text(Int)`
+sends it to the innermost guard at once (`onward_if_raised`), so the code that makes texts has no test
+and it is in no raise set. An f-string makes each piece's text before the next piece is evaluated:
+where a later piece may have effects or raise, an int not proven to fit in 64 bits is tested in its
+place (`snakehead::int_text`). `@noraise` refuses it (`Effects.check_noraise_texts`) unless the int is
+of a fixed width, a constant, or in a range the rules of 3.3 prove. The text of an exception whose args
+hold such an int is not looked at by that check.
+
 **What is built (C2: exception objects and statements).** `e.args` is a
 `tuple[Any, ...]` (`snakehead::exception_args`, `()` made at its first read). A class of the
 program's with no `__init__` takes any positional arguments, boxed, as its args
@@ -524,6 +533,21 @@ instantiations with records being gone. Compile time of the program's source did
 `-O2`. The right one fails first with MSVC, with clang on Windows and with g++; the left one
 with clang on Linux and with em++.
 
+**What an order of two failing operands would cost** (SPEC.md 4.1 says that checks may not be
+reordered; open). `Lexpr.seq_k` orders an operand that can fail against operands with effects, not
+against another that can only fail, so C++ decides between those two. `both(xs[9], d[5])` and
+`xs[9] + d[5]`, both missing: CPython and clang 18 on Linux raise `IndexError`, g++ 13 `KeyError`
+(dev and release); between braces (a tuple's or a list's items) C++ orders them itself. The pairs
+are two reads that keep their check (an index, a dict's key, a division, an `int()` of a str) among
+the operands of one operator or call. The fix is a temporary for each such operand but the last: no
+new test or branch, only a value named, so held in a register or a stack slot across the next
+check, and for a reference or a tagged int its shadow-stack slot as well. A trial put at most 350
+temporaries into the C++ of the 500 programs of `tests/corpus`, `tests/cases` and `bench` (340,000
+lines), in some 40 generated files. Two loops of indexed reads written with the temporaries by hand
+(`s += a[i] * a[j] + a[k] * 0.5` of floats, `a[i] * a[j]` of ints; release, best of 5, one machine
+with noise near 10%): clang +20% and +3%, g++ 0% and +4%; `.text` +0.1%. MSVC was not measured. The trial
+is not the change: `Cpp_shape.needs_pre` must know of the new statements too.
+
 **CPython 3.14.4**, for the rules of question 3: a bare `raise` adds no entry for its own
 frame, also in a function a handler calls (whose caller then adds one at the call's line);
 `raise e` adds a second entry for the frame that caught `e`; an exception that passes a
@@ -914,7 +938,8 @@ A class that defines `__str__` registers a call of it with the runtime beside it
 `static const bool <class>_str_registered_ = snakehead::register_exception_str(...)` of internal
 linkage, decls.ml, which `split.ml` keeps in the implementation unit; the registry is guarded by
 a mutex; the C++ call is virtual for overrides below); a generic exception class's own `__str__`
-is rejected, as it has no one descriptor to register with. The report's last line, the
+or `__repr__` is rejected, as it has no one descriptor to register with. The text of an exception
+held in another's args (`raise B(e)`) goes through the same registry. The report's last line, the
 unraisable report and the `traceback` module use it (`exception_text`), run under an entry of its
 own with the pending exception and the fault's state kept aside, and write CPython's
 `<exception str() failed>` when it raises or is stopped (in a finalizer, BaseException's own

@@ -1,0 +1,57 @@
+snakehead-sourcemap 1
+file class_attribute_defaults.cppm class_attribute_defaults.py
+25 5 class Base:
+54 26 class Low(Base):
+73 32 class Quiet(Base):
+file class_attribute_defaults.impl.cpp class_attribute_defaults.py
+39 26 class Low(Base):
+f 40 45 26 $get0_count
+f 49 54 26 $get0_label
+f 58 63 26 $get0_sides
+79 33 def __init__(self) -> None:
+84 34 self.label = "early"
+86 35 super().__init__()
+f 80 89 33 __init__
+105 12 def __init__(self) -> None:
+111 13 self.count = self.count + 1
+124 14 self.seen = self.label
+f 106 135 12 __init__
+138 16 def rename(self, s: str) -> None:
+143 17 self.label = s
+f 139 145 16 rename
+148 19 def add(self, n: int) -> None:
+154 20 self.count += n
+f 149 166 19 add
+169 22 def show(self) -> str:
+178 23 return f"{type(self).__name__} {self.count} {self.label} {self.scale} {self.sides} {self.owner is None}"
+f 170 245 22 show
+248 5 class Base:
+f 249 254 5 $get0_count
+f 258 263 5 $get0_label
+f 267 272 5 $get0_sides
+275 8 scale: float = 1.5
+289 9 owner: "Base | None" = None
+291 38 a, b, q = Base(), Low(), Quiet()
+320 39 print(a.show(), b.show(), q.show(), q.seen, b.seen)
+335 40 b.rename("B")
+337 41 a.add(5)
+339 42 b.add(7)
+341 43 a.scale = 2.5
+343 44 b.owner = a
+346 45 print(a.show(), b.show(), Base.count, Low.count, Base.label, Low.label)
+356 46 print(Low().show(), type(b).label)
+368 47 b.owner.label = "through"
+393 48 print(
+395 49 a.label,
+406 48 print(
+407 52 getattr(q, "scale"),
+417 48 print(
+419 53 getattr(b, "label", "none"),
+430 48 print(
+437 55 setattr(q, "sides", 9)
+440 56 print(q.sides, Quiet.sides, Quiet().sides)
+475 57 xs = [a, b]
+477 58 xs[1].sides = 77
+480 59 print([x.sides for x in xs])
+f 276 508 1 <module>
+511 8 scale: float = 1.5

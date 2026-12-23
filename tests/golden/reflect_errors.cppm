@@ -41,10 +41,10 @@ struct Packed : snakehead::Object {
     void init_(snakehead::Int n = 1, double scale = 2.0);
 
     // L18: def __post_init__(self, scale: float) -> None:
-    void post_init_(double scale);
+    SNK_SMALL void post_init_(double scale);
 
     // L21: def bump(self) -> None:
-    void bump();
+    SNK_SMALL void bump();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -84,8 +84,8 @@ struct Plain : snakehead::Object {
                std::monostate>{std::in_place_index<1>}, snakehead::Int raw = 0);
 
     // L32: def __post_init__(self, tag: str, count: int | None, raw: int) -> None:
-    void post_init_(snakehead::str tag, std::variant<snakehead::Int, std::monostate> count,
-                    snakehead::Int raw);
+    SNK_SMALL void post_init_(snakehead::str tag, std::variant<snakehead::Int,
+                              std::monostate> count, snakehead::Int raw);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -127,7 +127,7 @@ struct Label : snakehead::Object {
     void init_(snakehead::str name = "a", snakehead::Int size = 1);
 
     // L41: def show(self) -> str:
-    snakehead::str show();
+    SNK_SMALL snakehead::str show();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -191,7 +191,7 @@ inline constexpr snakehead::TypeTable Drone_table_{reflect_pool_, Drone_members_
 #endif
 
 // L53: def report(what: str, e: Exception) -> None:
-void report(snakehead::str what, snakehead::Exception* e);
+SNK_SMALL void report(snakehead::str what, snakehead::Exception* e);
 
 // L57: def text(v: Any) -> str:
 snakehead::str text(snakehead::Any v);

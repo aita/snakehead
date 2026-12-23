@@ -1,0 +1,12 @@
+snakehead-interface 1
+module functools_cache_depth (functools_cache_depth.py)
+imports functools
+def _decorated_deep(n: int) -> int: may raise KeyError, RecursionError, KeyboardInterrupt; may allocate
+def $cached_deep($how: int, n: int) -> int: may raise KeyError, RecursionError, KeyboardInterrupt; may allocate; escapes $how, n
+def $value_deep(n: int) -> int: may raise KeyError, RecursionError, KeyboardInterrupt; may allocate; escapes n
+def deep(n: int) -> int: may raise KeyError, RecursionError, KeyboardInterrupt; may allocate; escapes n
+def $info_deep() -> CacheInfo: may allocate
+def $clear_deep() -> None: noalloc
+def $init() -> None: may raise KeyError, RecursionError, KeyboardInterrupt; may allocate
+def $start() -> None: may raise KeyError, RecursionError, KeyboardInterrupt; may allocate
+cpp-interface 6b626f7f498c16e0823891c48c072a06

@@ -1,0 +1,3 @@
+main: may raise KeyError, IndexError; may allocate: line 26 allocates a list
+$init: noraise; may allocate: line 4 allocates a dict
+$start: may raise KeyError, IndexError; may allocate: line 25 calls $init, which allocates a dict (line 4)

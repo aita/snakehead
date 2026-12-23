@@ -66,7 +66,7 @@ std::int64_t hash_double(double v);   // not a nan
 SNAKEHEAD_RAISES SNAKEHEAD_INLINE double round_float_digits(double x, Int ndigits)
 {
     expect_clear();
-    const double r = detail::round_digits(x, ndigits.value());
+    const double r = detail::round_digits(x, ndigits.clamped());
     if (std::isinf(r) && !std::isinf(x)) [[unlikely]]
         return raise_kind(FaultKind::OverflowError, "rounded value too large to represent"), 0.0;
     return r;
@@ -80,7 +80,8 @@ inline Int round_int_digits(Int n, Int ndigits)
 {
     if (ndigits.sign() >= 0)
         return n;
-    if (!ndigits.is_small() || ndigits.value() < -100000)   // 10 ** k beyond any int that exists
+    // 10 ** k is above 2 ** (3 * k): past 2 * abs(n) the answer is 0, however large k is
+    if (!ndigits.is_small() || -ndigits.value() > bigint::bit_length(n.word()) / 3 + 1)
         return 0;
     const Int p = ipow(Int(10), -ndigits.value());
     Int q = floordiv(n, p);
@@ -224,8 +225,23 @@ std::int64_t hash_text(const str& s);
 std::int64_t hash_binary(const bytes& b);
 }  // namespace detail
 SNAKEHEAD_INLINE Int hash_bool(bool v) { return v ? 1 : 0; }
-// hash(obj) of an object with its own __hash__: what it gives, -1 made -2 as CPython makes it
-SNAKEHEAD_INLINE Int hash_result(Int h) { return h == Int(-1) ? Int(-2) : h; }
+// hash(obj) of an object with its own __hash__: what it gives, as CPython's slot_tp_hash takes it: as it
+// is in 64 bits, an int's hash above them, and -1 made -2
+namespace detail {
+inline std::int64_t hash_word(Int h)
+{
+    std::int64_t v;
+#if SNAKEHEAD_BIGINT
+    if (!h.is_small()) {
+        if (!bigint::to_i64(h.word(), v)) [[unlikely]]
+            v = bigint::hash(h.word());
+    } else
+#endif
+        v = h.value();
+    return v == -1 ? -2 : v;
+}
+}  // namespace detail
+SNAKEHEAD_INLINE Int hash_result(Int h) { return detail::hash_word(h); }
 
 namespace detail {
 inline std::int64_t hash_of(Int v) { return hash_int(v).value(); }
@@ -251,6 +267,26 @@ inline std::int64_t tuple_finish(std::uint64_t acc, std::uint64_t n)
         return 1546275796;
     return static_cast<std::int64_t>(acc);
 }
+// The __hash__ @dataclass generates: of the fields as a tuple hashes
+template <class T>
+std::int64_t field_hash(const T& v)
+{
+    return element_hash(v);
+}
+template <class T>
+std::int64_t field_hash(const member<T>& v)
+{
+    return element_hash(static_cast<T*>(v));
+}
+template <class... Ts>
+std::int64_t hash_of_fields(const Ts&... xs)
+{
+    std::uint64_t acc = 2870177450012600261ULL;
+    ((acc = tuple_lane(acc, field_hash(xs))), ...);
+    return tuple_finish(acc, sizeof...(Ts));
+}
+inline constexpr std::int64_t hash_of_none = 0xFCA86420;
+
 template <class A, class B>
 std::int64_t hash_of(const std::pair<A, B>& p)
 {
@@ -289,7 +325,7 @@ public:
     frozenset() : o_(make<SetObject<T>>()) {}
     explicit frozenset(SetObject<T>* o) : o_(o) {}
 
-    Int size() const { return o_->table.used; }
+    Int size() const { return Int::of_size(static_cast<std::size_t>(o_->table.used)); }
     SNAKEHEAD_INLINE bool contains(const T& item) const
     {
         check_key(item);
@@ -337,31 +373,15 @@ public:
         return out;
     }
     // ==: the same elements
-    friend bool operator==(const frozenset& a, const frozenset& b)
-    {
-        if (a.size() != b.size())
-            return false;
-        bool same = true;
-        a.each([&](const T& item) { same = same && b.contains(item); });
-        return same;
-    }
+    friend bool operator==(const frozenset& a, const frozenset& b) { return a.set_() == b.set_(); }
     // a <= b: a is a subset of b (issubset); a < b a proper one
-    friend bool operator<=(const frozenset& a, const frozenset& b)
-    {
-        bool sub = true;
-        a.each([&](const T& item) { sub = sub && b.contains(item); });
-        return sub;
-    }
+    friend bool operator<=(const frozenset& a, const frozenset& b) { return a.size() <= b.size() && a.set_().within(b.set_()); }
     friend bool operator<(const frozenset& a, const frozenset& b) { return a.size() < b.size() && a <= b; }
     friend bool operator>=(const frozenset& a, const frozenset& b) { return b <= a; }
     friend bool operator>(const frozenset& a, const frozenset& b) { return b < a; }
-    bool isdisjoint(const frozenset& b) const
-    {
-        bool none = true;
-        each([&](const T& item) { none = none && !b.contains(item); });
-        return none;
-    }
+    bool isdisjoint(const frozenset& b) const { return (set_() & b.set_()).size() == Int(0); }
 
+    // each element, and with its table's hash
     template <class F>
     void each(F&& f) const
     {
@@ -381,6 +401,8 @@ public:
     void trace_fields(Tracer& t) const { t.edge(o_); }
 
 private:
+    // the table's other class, and back: a set no program sees
+    set<T> set_() const { return set<T>::of_object(o_); }
     SetObject<T>* o_;
 };
 
@@ -513,11 +535,13 @@ std::int64_t element_hash(const T& v)
     else if constexpr (std::is_same_v<T, bytes>)
         return hash_binary(v);
     else if constexpr (std::is_same_v<T, std::monostate>)
-        return 0xFCA86420;
+        return hash_of_none;
+    else if constexpr (requires { tuple_hash(v); })   // a dataclass with a generated __hash__
+        return tuple_hash(v);
     else if constexpr (requires { v->hash_(); })
-        return hash_result(v->hash_()).value();
+        return hash_word(v->hash_());
     else if constexpr (requires { v.hash_(); })
-        return hash_result(v.hash_()).value();
+        return hash_word(v.hash_());
     else if constexpr (requires { std::variant_size<T>::value; })
         return std::visit([](const auto& x) -> std::int64_t { return element_hash(x); }, v);
     else if constexpr (std::is_pointer_v<T>)
@@ -605,8 +629,22 @@ template <class T>
 struct SourceType<Borrowed<T>> {
     using type = T;
 };
+// A source as map(), zip(), enumerate() and filter() hold it: a generator's own class pointer (a
+// call's, a Generator[Y, S, R] variable's) as the Iterator<T>* it derives from.
+template <class T>
+Iterator<T>* as_source(Iterator<T>* it)
+{
+    return it;
+}
+template <class T>
+Borrowed<T> as_source(const Borrowed<T>& b)
+{
+    return b;
+}
 template <class S>
-using source_t = typename SourceType<S>::type;
+using held_source_t = decltype(as_source(std::declval<S>()));
+template <class S>
+using source_t = typename SourceType<held_source_t<S>>::type;
 template <class T>
 void trace_source(Tracer& t, Iterator<T>* const& it)
 {
@@ -642,6 +680,12 @@ template <class T>
 bool truthy(T* p)
 {
     return p != nullptr;
+}
+// what an __exit__ returned, where it is no bool (errors.hpp's call_exit)
+template <class T>
+bool exit_suppresses(BaseException* e, const T& result)
+{
+    return e != nullptr && truthy(result);
 }
 }  // namespace detail
 
@@ -826,15 +870,29 @@ Iterator<std::pair<K, V>>* reversed_view(const dict_items<K, V>& v)
     return make<ReversedViewIter<dict_items<K, V>, std::pair<K, V>>>(v);
 }
 
+namespace detail {
+// The function of a map() or a filter() raised: a StopIteration ends the step as the iterator's end
+// does (CPython's tp_iternext gives no value, and what takes it cannot tell the two), and a later
+// step goes on with the next element. Its args are kept for a next() (Iterator::stop_args). False,
+// as next() gives.
+SNAKEHEAD_COLD inline bool function_stopped(Object* owner, Object*& args)
+{
+    if (raised_is<StopIteration>())
+        args = stored(owner, take_raised()->args_);
+    return false;
+}
+}  // namespace detail
+
 // map(f, *sources): f of the next element of each source, until one of them ends (the
-// sources taken in order, as CPython takes them). f may raise: the exception is pending
-// when next() gives false.
+// sources taken in order, as CPython takes them) or f raises StopIteration. Another exception of
+// f is pending when next() gives false.
 template <class F, class R, class... S>
 struct MapIter final : Iterator<R> {
     static const GcType gc_type;
     static const Descriptor descriptor;
     F f;
     std::tuple<S...> sources;
+    Object* stop = nullptr;   // the args of f's StopIteration in the last step
     explicit MapIter(F fn, S... srcs) : f(fn), sources(srcs...) {}
     bool next(R& out) override
     {
@@ -847,13 +905,16 @@ struct MapIter final : Iterator<R> {
             return false;
         }
         this->state = 1;
+        stop = nullptr;
         return take(out, std::index_sequence_for<S...>{});
     }
     void trace_fields(Tracer& t) const
     {
         trace(t, f);
+        t.edge(stop);
         std::apply([&](const auto&... s) { (detail::trace_source(t, s), ...); }, sources);
     }
+    Object* stop_args() override { return stop; }
 
 private:
     template <std::size_t... I>
@@ -870,7 +931,7 @@ private:
             return false;
         }
         out = f(std::get<I>(xs)...);
-        return !raised();
+        return !raised() || detail::function_stopped(this, stop);
     }
 };
 template <class F, class R, class... S>
@@ -882,7 +943,7 @@ template <class F, class... S>
 auto map_iter(F f, S... sources)
 {
     using R = std::decay_t<std::invoke_result_t<F&, detail::source_t<S>...>>;
-    return static_cast<Iterator<R>*>(make<MapIter<F, R, S...>>(f, sources...));
+    return static_cast<Iterator<R>*>(make<MapIter<F, R, detail::held_source_t<S>...>>(f, detail::as_source(sources)...));
 }
 
 namespace detail {
@@ -954,7 +1015,7 @@ template <class... S>
 auto zip_iter(S... sources)
 {
     using R = detail::py_tuple_t<detail::source_t<S>...>;
-    return static_cast<Iterator<R>*>(make<ZipIter<S...>>(sources...));
+    return static_cast<Iterator<R>*>(make<ZipIter<detail::held_source_t<S>...>>(detail::as_source(sources)...));
 }
 
 // enumerate(source, start): (count, element) pairs, the count from start up by one.
@@ -996,7 +1057,7 @@ template <class S>
 auto enumerate_iter(S source, Int start)
 {
     using T = detail::source_t<S>;
-    return static_cast<Iterator<std::pair<Int, T>>*>(make<EnumerateIter<S>>(source, start));
+    return static_cast<Iterator<std::pair<Int, T>>*>(make<EnumerateIter<detail::held_source_t<S>>>(detail::as_source(source), start));
 }
 
 // filter(f, source): the elements f finds true; filter(None, source) (filter_true) the
@@ -1008,6 +1069,7 @@ struct FilterIter final : Iterator<detail::source_t<S>> {
     static const Descriptor descriptor;
     F f;
     S source;
+    Object* stop = nullptr;   // the args of f's StopIteration in the last step
     explicit FilterIter(F fn, S src) : f(fn), source(src) {}
     bool next(T& out) override
     {
@@ -1020,14 +1082,15 @@ struct FilterIter final : Iterator<detail::source_t<S>> {
             return false;
         }
         this->state = 1;
+        stop = nullptr;
         while (detail::source(source)->next(out)) {
             bool keep;
             if constexpr (std::is_same_v<F, std::nullptr_t>)
                 keep = detail::truthy(out);
             else {
                 keep = detail::truthy(f(out));
-                if (raised())
-                    return false;
+                if (raised()) [[unlikely]]
+                    return detail::function_stopped(this, stop);
             }
             if (keep)
                 return true;
@@ -1039,8 +1102,10 @@ struct FilterIter final : Iterator<detail::source_t<S>> {
     {
         if constexpr (!std::is_same_v<F, std::nullptr_t>)
             trace(t, f);
+        t.edge(stop);
         detail::trace_source(t, source);
     }
+    Object* stop_args() override { return stop; }
 };
 template <class F, class S>
 const GcType FilterIter<F, S>::gc_type = heap_type<FilterIter<F, S>>();
@@ -1050,32 +1115,20 @@ const Descriptor FilterIter<F, S>::descriptor = detail::runtime_descriptor<Filte
 template <class F, class S>
 Iterator<detail::source_t<S>>* filter_iter(F f, S source)
 {
-    return make<FilterIter<F, S>>(f, source);
+    return make<FilterIter<F, detail::held_source_t<S>>>(f, detail::as_source(source));
 }
-namespace detail {
-// A generator call's own class pointer (filter(None, gen(3))) as the Iterator<T>* it derives from.
-template <class T>
-Iterator<T>* as_source(Iterator<T>* it)
-{
-    return it;
-}
-template <class T>
-Borrowed<T> as_source(const Borrowed<T>& b)
-{
-    return b;
-}
-}  // namespace detail
 template <class S>
-Iterator<detail::source_t<decltype(detail::as_source(std::declval<S>()))>>* filter_true(S source)
+Iterator<detail::source_t<S>>* filter_true(S source)
 {
-    using N = decltype(detail::as_source(source));
-    return make<FilterIter<std::nullptr_t, N>>(nullptr, detail::as_source(source));
+    return make<FilterIter<std::nullptr_t, detail::held_source_t<S>>>(nullptr, detail::as_source(source));
 }
 
 #if SNAKEHEAD_BIGINT
 namespace detail {
 void range_bounds_big(Int from, Int to, std::int64_t step, std::int64_t& a, std::int64_t& b, Int* base, bool* cut);
 void range_reversed_big(Int start, Int stop, Int step, std::int64_t& last, std::uint64_t& count);
+Int range_last_big(Int start, Int stop, Int step);
+bool range_past_big(Int start, Int stop, Int step);
 }  // namespace detail
 
 // A range() loop's bounds as its 64-bit counter runs them (big integers on: either may be past
@@ -1181,18 +1234,13 @@ SNAKEHEAD_INLINE bool range_cut(bool cut)
 #endif
 
 // reversed(range(start, stop, step)) in a for loop: the loop's first value, the last one
-// the range gives (start when it gives none: the loop, counted by range_count, runs not at
-// all and never reads it). The distance from start to stop is taken on 64 unsigned bits, where it always fits,
+// the range gives (start - step when it gives none, the stop of the loop back). The distance from start to stop is taken on 64 unsigned bits, where it always fits,
 // so a range across most of the 64-bit span gives CPython's value too.
 SNAKEHEAD_INLINE Int range_last(Int start, Int stop, Int step)
 {
 #if SNAKEHEAD_BIGINT
-    if (!(start.is_small() && stop.is_small() && step.is_small())) [[unlikely]] {
-        std::int64_t last = 0;
-        std::uint64_t count = 0;
-        detail::range_reversed_big(start, stop, step, last, count);
-        return last;
-    }
+    if (!(start.is_small() && stop.is_small() && step.is_small())) [[unlikely]]
+        return detail::range_last_big(start, stop, step);
 #endif
     const auto a = static_cast<std::uint64_t>(start.value()), b = static_cast<std::uint64_t>(stop.value());
     const auto s = static_cast<std::uint64_t>(step.value());
@@ -1201,8 +1249,17 @@ SNAKEHEAD_INLINE Int range_last(Int start, Int stop, Int step)
         const std::uint64_t k = step.value() > 0 ? (b - a - 1) / s : (a - b - 1) / (std::uint64_t(0) - s);
         return static_cast<std::int64_t>(a + k * s);
     }
-    return start;
+    return start - step;
 }
+
+#if SNAKEHEAD_BIGINT
+// Whether a value of range(start, stop, step) is past 64 bits (or how many there are): the loop
+// over reversed() of it is then a RangeLoop.
+SNAKEHEAD_INLINE bool range_past(Int start, Int stop, Int step)
+{
+    return !(start.is_small() && stop.is_small()) && detail::range_past_big(start, stop, step);
+}
+#endif
 
 // The number of values of range(start, stop, step), on 64 unsigned bits (at most 2**64 - 1):
 // reversed(range(...)) counts its loop down by it.

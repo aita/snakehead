@@ -27,7 +27,7 @@ struct Shape : snakehead::Object {
     snakehead::str name{};
 
     // L9: def __init__(self, name: str) -> None:
-    void init_(snakehead::str name);
+    SNK_SMALL void init_(snakehead::str name);
 
     // L12: def area(self) -> float:
     virtual double area();
@@ -42,10 +42,10 @@ struct Square : Shape {
     double side{};
 
     // L17: def __init__(self, side: float) -> None:
-    void init_(double side);
+    SNK_SMALL void init_(double side);
 
     // L21: def area(self) -> float:
-    double area() override;
+    SNK_SMALL double area() override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -57,10 +57,10 @@ struct Circle : Shape {
     double r{};
 
     // L26: def __init__(self, r: float) -> None:
-    void init_(double r);
+    SNK_SMALL void init_(double r);
 
     // L30: def area(self) -> float:
-    double area() override;
+    SNK_SMALL double area() override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -73,7 +73,7 @@ struct Labeler : snakehead::Object {
     snakehead::Int count{};
 
     // L96: def __init__(self, prefix: str) -> None:
-    void init_(snakehead::str prefix);
+    SNK_SMALL void init_(snakehead::str prefix);
 
     // L100: def tag[T](self, x: T) -> tuple[str, T]:
     template <class T> std::pair<snakehead::str, T> tag(T x)
@@ -138,14 +138,14 @@ template <class S> snakehead::str describe(S s)
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     // L43: return s.name + " " + str(s.area())
-    snakehead::str tmp_1 = s->name + " ";
     SNK_ROOTS(depth_.context(), decltype(s), snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, s);
+    snakehead::str tmp_1 = s->name + " ";
     snakehead::shadow::root<1>(snk_roots_, tmp_1);
+    snakehead::shadow::safe_point();
     double area_1 = s->area();
     snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(43);
-    snakehead::shadow::safe_point();
     snakehead::str tmp_2 = snakehead::to_str(area_1);
     snakehead::shadow::root<2>(snk_roots_, tmp_2);
     snakehead::shadow::safe_point();
@@ -167,8 +167,6 @@ template <class N> snakehead::Int total(snakehead::list<N> xs)
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(48);
         snakehead::shadow::root<1>(snk_roots_, t = snakehead::own::add<1>(t, x));
-        snakehead::shadow::root<1>(snk_roots_, t);
-        snakehead::shadow::root<2>(snk_roots_, x);
     }
     return t;
 }
@@ -179,6 +177,8 @@ template <class T> T twice(T x)
     static constexpr snakehead::Function fn_{"twice", "generic_features.py", 53};
     SNK_FRAME(T);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(x));
+    snakehead::shadow::root<0>(snk_roots_, x);
     return x + x;
 }
 
@@ -208,20 +208,13 @@ template <class T> snakehead::list<T> pad(snakehead::list<T> xs, T fill, snakehe
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(63);
         out_.append(x);
-        snakehead::shadow::root<4>(snk_roots_, x);
     }
     snakehead::shadow::unroot<0>(snk_roots_);
     while (snakehead::len(out_) < n) {
-        snakehead::shadow::root<3>(snk_roots_, out_);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(65);
         out_.append(fill);
-        snakehead::shadow::root<1>(snk_roots_, fill);
     }
-    snakehead::shadow::root<3>(snk_roots_, out_);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::shadow::safe_point();
     return out_;
 }
 
@@ -269,7 +262,7 @@ template <class T> snakehead::Int count_closure_0<T>::operator()(T y)
     SNK_ROOTS(depth_.context(), decltype(y), snakehead::list<T>);
     snakehead::shadow::root<0>(snk_roots_, y);
     snakehead::list<T> pad_1 = ::snk::generic_features::pad<T>(xs, y,
-                                                               snakehead::len(xs).value() + 2);
+                                                               snakehead::small(snakehead::len(xs).value() + 2));
     snakehead::shadow::root<1>(snk_roots_, pad_1);
     snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(80);
@@ -390,7 +383,6 @@ template <class T> snakehead::list<T> map_with(snakehead::list<T> xs, snakehead:
         }
         snakehead::shadow::unroot<5>(snk_roots_);
         out_.append(y);
-        snakehead::shadow::root<6>(snk_roots_, y);
         snakehead::shadow::unroot<6>(snk_roots_);
     }
     return out_;

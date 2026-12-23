@@ -1,0 +1,6 @@
+K.__init__: noraise; noalloc
+K.__hash__: noraise; may allocate: line 16 makes an int that has no range (`self.x` is a field of plain int), which may be a big int, which allocates
+K.__eq__: noraise; may allocate: line 21 makes an int that has no range (`self.x` is a field of plain int), which may be a big int, which allocates
+main: may raise KeyError, RuntimeError; may allocate: line 55 allocates a dict
+$init: may raise KeyError, RuntimeError; may allocate: line 26 allocates a list
+$start: may raise KeyError, RuntimeError; may allocate: line 26 calls $init, which allocates a list (line 26)

@@ -57,21 +57,33 @@ let dict_keys_view (x : expr) =
 (* as_seq, also of a dict (its keys) *)
 let as_seq_keys (x : expr) = as_seq (dict_keys_list x)
 
-(* The instance of generic class [g] at type arguments [args] (Box[int]): one record each. *)
-let instantiate (g : cls) (args : ty list) : cls =
+(* The instance of generic class [g] at type arguments [args] (Box[int]): one record each. Its base
+   is [g]'s, in the instance's arguments (`class Pair[T](Box[list[T]])`: Pair[int]'s is
+   Box[list[int]]). *)
+let rec instantiate (g : cls) (args : ty list) : cls =
   let own = List.map (fun (p : A.type_param) -> TVar p.tname) g.tparams in
   if (match fctx.cls with Some c -> c == g | None -> false) && List.length args = List.length own && List.for_all2 equal_ty own args then g   (* Box[T] in Box itself *)
   else
     match List.find_opt (fun i -> (match i.origin with Some g' -> g' == g | None -> false) && List.for_all2 equal_ty i.targs args) pctx.instances with
     | Some i -> i
     | None ->
-      let i = { g with targs = args; origin = Some g; fields = []; methods = []; tparams = [] } in
+      let i = { g with targs = args; origin = Some g; selfty = None; base = instance_base g args; fields = []; methods = []; tparams = [] } in
       pctx.instances <- i :: pctx.instances;
       Type_args.note args;
       i
 
+and instance_base (g : cls) args =
+  let sub = List.combine (List.map (fun (p : A.type_param) -> p.tname) g.tparams) args in
+  let rec go = function
+    | TVar n as t -> Option.value (List.assoc_opt n sub) ~default:t
+    | t -> map_ty go t in
+  match g.base with
+  | Some ({ origin = Some b; _ } as i) -> Some (instantiate b (List.map go i.targs))
+  | b -> b
+
 (* A type with [f] applied to the types directly inside it. *)
-let map_ty f = function
+and map_ty f = function
+  | TClass { cself = true; _ } as t -> t
   | TClass ({ origin = Some g; targs; _ }) -> TClass (instantiate g (List.map f targs))
   | TList t -> TList (f t)
   | TTupleOf t -> TTupleOf (f t)
@@ -90,17 +102,37 @@ let map_ty f = function
   | TFunc (ps, r) -> TFunc (List.map f ps, f r)
   | t -> t
 
+(* typing.Self in class [c]'s body: one record, an instance of [c] deriving from it (so that a Self
+   is a [c], and a [c] is no Self), whose fields and methods are [c]'s. *)
+let self_class (c : cls) : cls =
+  let g = generic_of c in
+  match g.selfty with
+  | Some s -> s
+  | None ->
+    let s = { g with targs = List.map (fun (p : A.type_param) -> TVar p.tname) g.tparams; origin = Some g; cself = true;
+                     base = Some g; fields = []; methods = []; tparams = [] } in
+    g.selfty <- Some s;
+    s
+
 (* A type of a generic class's member (a field's, a parameter's) as an instance [c] has it:
    its type parameters replaced by the instance's type arguments. *)
-let rec member_ty (c : cls) (t : ty) =
-  match c.origin with
-  | None -> t
-  | Some g -> (
-    let sub = List.combine (List.map (fun (p : Syntax.Ast.type_param) -> p.tname) g.tparams) c.targs in
-    match t with
-    | TVar n -> ( match List.assoc_opt n sub with Some a -> a | None -> t)
-    | TClass d when d == g -> TClass (instantiate g c.targs)   (* Box[T] in Box's own members *)
-    | t -> map_ty (member_ty c) t)
+let member_ty (c : cls) (t : ty) =
+  (* the instances of the chain: c itself, and the generic classes it derives from *)
+  let rec chain (k : cls) = (if is_instance_cls k then [ k ] else []) @ (match k.base with Some b -> chain b | None -> []) in
+  let instances = chain c in
+  if instances = [] && not (mentions_self t) then t
+  else
+    let sub = List.concat_map (fun (k : cls) ->
+        List.combine (List.map (fun (p : Syntax.Ast.type_param) -> p.tname) (generic_of k).tparams) k.targs) instances in
+    let rec go t =
+      match t with
+      | TVar n -> ( match List.assoc_opt n sub with Some a -> a | None -> t)
+      | TClass d when d.cself -> TClass c   (* Self: the class of the object *)
+      | TClass d when d.tparams <> [] && List.exists (fun k -> generic_of k == d) instances ->
+        (* Box[T] in Box's own members *)
+        TClass (List.find (fun k -> generic_of k == d) instances)
+      | t -> map_ty go t in
+    go t
 
 (* A type whose values are pointers (an object, a generator, a function...): `T | None` of it
    is a null pointer. *)
@@ -183,15 +215,28 @@ let param_may_be_object n =
   | Some (TConstraints cs) -> List.exists (function TClass _ -> true | _ -> false) cs
   | Some _ -> false
 
+(* The class whose generated method [name] an object of [c] has: [c], or the nearest class above it
+   that generates one ([flag]) with none written on the way (a dataclass made with eq=False, a
+   plain subclass: it inherits it). *)
+let rec generated_by flag name (c : cls) =
+  let g = generic_of c in
+  if List.exists (fun m -> m.mname = name) g.methods then None
+  else if g.dataclass && flag g then Some g
+  else match c.base with Some b when (not b.cbuiltin) && b.chost = None -> generated_by flag name b | _ -> None
+
+let has_gen_eq (c : cls) = generated_by (fun g -> g.deq) "__eq__" c <> None
+
 (* A type whose == CPython takes from an __eq__ (a dataclass's or a class's own), where the
    generated code would compare objects by identity: `in`, index(), count() and remove() on a
    list of it call each element's __eq__ in order (snakehead::py_contains). *)
 let rec compared_by_eq = function
-  | TClass k -> k.dataclass || find_method k "__eq__" <> None
+  | TClass k -> k.dataclass || has_gen_eq k || find_method k "__eq__" <> None
   | TVar n -> param_may_be_object n
   | TTuple ts -> List.exists compared_by_eq ts
   | TOptional t -> compared_by_eq t
   | TUnion ts -> List.exists compared_by_eq ts
+  (* a container in a list: compared item by item, which only the runtime's py_eq does *)
+  | TList _ | TTupleOf _ | TDict _ | TSet _ | TFrozenSet _ -> true
   | _ -> false
 
 (* Whether comparing it may call a class's own __eq__, which may do anything (have effects,
@@ -201,12 +246,14 @@ let rec own_eq = function
   | TVar n -> param_may_be_object n
   | TTuple ts | TUnion ts -> List.exists own_eq ts
   | TOptional t -> own_eq t
+  | TList t | TTupleOf t | TSet t | TFrozenSet t -> own_eq t
+  | TDict (k, v) -> own_eq k || own_eq v
   | _ -> false
 
 (* Whether a class has the __eq__ @dataclass generates (its eq_). *)
 let gen_eq (c : cls) =
   let c = generic_of c in
-  c.dataclass && c.deq && not (List.exists (fun m -> m.mname = "__eq__") c.methods)
+  c.dataclass && c.deq && not (List.exists (fun m -> m.mname = "__eq__") (generic_of c).methods)
 
 (* The topmost class above [c] (or [c]) with a generated eq_: the one whose objects eq_ takes,
    virtual there where a dataclass below generates its own. *)
@@ -373,6 +420,12 @@ let rec ann_ty menv (e : A.expr) : ty =
   | A.Constant A.None_ -> TNone
   | A.Constant (A.Str s) -> ann_ty menv (W.parse_string_annotation e.loc s)
   | A.Name n when List.mem n fctx.type_vars -> TVar n
+  | A.Name n when Hashtbl.find_opt menv.globals n = Some (GTyping "Self") -> (
+    match (if fctx.self_of <> None then fctx.self_of else fctx.cls) with
+    | None -> error e.loc "Self type is only allowed in annotations within class definition (in an Enum's method it is not supported yet)"
+    | Some _ when fctx.self_ann = `Static -> error e.loc "Static methods cannot use Self type"
+    | Some c when c.ckind = CKProtocol -> error e.loc "Self in a Protocol is not supported yet"
+    | Some c -> TClass (self_class c))
   (* concurrent.futures's (jobs, SPEC.md 5.3) *)
   | A.Subscript ({ desc = A.Name n; _ }, t) when Hashtbl.find_opt menv.globals n = Some (GTyping "Future") -> TJob (ann_ty menv t)
   | A.Name n when Hashtbl.find_opt menv.globals n = Some (GTyping "Future") ->
@@ -598,6 +651,14 @@ let rec assignable ~target (t : ty) =
   | b, TLiteral (b', _) -> equal_ty b b'   (* Literal['a'] where a str is expected *)
   | _ -> false
 
+(* Whether a value of type [t] is stored in the union [target] as it is: a member's value (or a
+   subclass's), or a union of some of the members. *)
+let member_of_union ~target (t : ty) =
+  match (target, t) with
+  | TUnion ts, TUnion us -> List.for_all (fun u -> List.exists (fun m -> assignable ~target:m u) ts) us
+  | TUnion ts, _ -> List.exists (fun m -> assignable ~target:m t) ts
+  | _ -> false
+
 (* -- Protocols ------------------------------------------------------------------------ *)
 
 (* Why class [c] does not conform to Protocol [p] (None when it does): every attribute of p is
@@ -615,6 +676,7 @@ let rec conform_error (c : cls) (p : cls) : string option =
     let field_err (pf : field) =
       match find_field c pf.fname with
       | None -> Some (Printf.sprintf "it has no attribute %s" pf.fname)
+      | Some _ when has_class_value c pf.fname -> Some (Printf.sprintf "its attribute %s is the class's where the object has none, which is not supported yet" pf.fname)
       | Some f ->
         let t = member_ty c f.fty in
         if equal_ty t pf.fty then None
@@ -740,7 +802,7 @@ let rec unboxable (t : ty) =
       Some (c.cname ^ " is a TypedDict: a dict at run time in CPython, where isinstance(x, dict) holds, but an object of its own type here")
     else if c.value then
       Some (c.cname ^ " is a value (a frozen dataclass or a NamedTuple whose fields are all values), a C++ value without a type of its own")
-    else if c.origin <> None || c.tparams <> [] then Some "an instance of a generic class could not be narrowed back (isinstance names no type arguments)"
+    else if is_instance_cls c || c.tparams <> [] then Some "an instance of a generic class could not be narrowed back (isinstance names no type arguments)"
     else if c.chost <> None then Some "a host class's object as Any is not supported yet"
     else None in
   match t with
@@ -770,12 +832,27 @@ let any_reads_as (t : ty) =
    each use a dynamic operation (Dyn) that only the register VM runs. *)
 let dynamic_mods : (string, unit) Hashtbl.t = Hashtbl.create 4
 
-let dynamic_now () = Hashtbl.length dynamic_mods > 0 && Hashtbl.mem dynamic_mods !cur_mod
+(* An __exit__ of dynamic code's: its parameters Anys, not (exc_type, exc, tb) as the C++'s with
+   passes them *)
+let is_dyn_exit (m : meth) =
+  Hashtbl.mem dynamic_mods m.mcls.cmod && m.mname = "__exit__" && List.for_all (fun p -> p.pty = TAny || p.pkind = VarArgs) m.msig.params
+
+(* Set while a typed module's argument is boxed for a function of dynamic code *)
+let boxing_for_dynamic = ref false
+
+let dynamic_now () = Hashtbl.length dynamic_mods > 0 && (!boxing_for_dynamic || Hashtbl.mem dynamic_mods !cur_mod)
+
+(* The parameters of dynamic modules' functions (their variables): an Any one takes what dynamic code
+   boxes, a tuple or a function too, from a typed caller *)
+let dynamic_params : (int, unit) Hashtbl.t = Hashtbl.create 16
+let is_dynamic_any (p : param) = p.pty = TAny && Hashtbl.mem dynamic_params p.pvar.vid
+let for_dynamic f = boxing_for_dynamic := true; Fun.protect ~finally:(fun () -> boxing_for_dynamic := false) f
 
 (* A field of a typed tuple that dynamic code boxes (the VM's box_as) *)
 let rec dyn_tuple_item (t : ty) =
   match t with
   | TTuple ts -> List.for_all dyn_tuple_item ts
+  | TTupleOf TAny -> true
   | TList e -> unboxable e = None
   | TOptional e -> dyn_tuple_item e
   | t -> unboxable t = None
@@ -788,9 +865,13 @@ let to_any loc (e : expr) =
      stays a bool, an object keeps its own class) *)
   | Call (Builtin { bk = AnyGet _; _ }, [ y ], _), _ -> y
   (* a typed list in dynamic code (str.split()'s): a list[Any] of its elements, a copy *)
-  | _, TList t when dynamic_now () && unboxable t = None -> Builtin_facts.call (Dyn "boxlist") TAny loc [ e ]
+  | _, TList t when dynamic_now () && t <> TAny && unboxable t = None -> Builtin_facts.call (Dyn "boxlist") TAny loc [ e ]
+  (* a typed list of typed tuples: a list[Any] of tuples of Anys, a copy (box_as) *)
+  | _, TList (TTuple ts) when dynamic_now () && List.for_all dyn_tuple_item ts -> Builtin_facts.call_ AnyBox TAny e.loc [ e ] [ 0 ]
   (* a typed tuple in dynamic code: a tuple of Anys, each field boxed (box_as) *)
   | _, TTuple ts when dynamic_now () && List.for_all dyn_tuple_item ts -> Builtin_facts.call_ AnyBox TAny e.loc [ e ] [ 0 ]
+  (* *args of dynamic code: the tuple it is *)
+  | _, TTupleOf TAny when dynamic_now () -> Builtin_facts.call_ AnyBox TAny e.loc [ e ] [ 0 ]
   (* a function or a generator in dynamic code: an object, as it is *)
   | _, (TFunc _ | TGen _ | TIter _) when dynamic_now () -> Builtin_facts.call_ AnyBox TAny e.loc [ e ] [ 0 ]
   | _, t -> (
@@ -819,24 +900,71 @@ let dyn_cmpop : Syntax.Ast.cmpop -> string = function
 (* Whether dynamic code uses one of these values: an Any among them, in a dynamic module *)
 let dyn_any (xs : expr list) = dynamic_now () && List.exists (fun (x : expr) -> x.ty = TAny) xs
 
+(* An object of a plain class in dynamic code: an operator on it is its dunder method's *)
+let dyn_object (x : expr) = dynamic_now () && (match x.ty with TClass _ -> unboxable x.ty = None | _ -> false)
+
+(* In typed code, an object of a dynamic module's class: its operators are run as dynamic code's,
+   their result an Any (a Fraction + an int) *)
+let of_dynamic_class (x : expr) =
+  not (dynamic_now ()) && (match x.ty with TClass c -> Hashtbl.mem dynamic_mods c.cmod && c.ckind = CKPlain && unboxable x.ty = None | _ -> false)
+
 (* Whether dynamic code can run an operation on these typed values as Anys (one the types
    refuse, as CPython's TypeError when it runs): each can be boxed. *)
 let dyn_boxable (xs : expr list) =
-  dynamic_now () && List.for_all (fun (x : expr) -> match x.ty with TList _ | TTuple _ -> dyn_tuple_item x.ty | TFunc _ | TGen _ | TIter _ -> true | t -> unboxable t = None) xs
+  dynamic_now () && List.for_all (fun (x : expr) -> match x.ty with TList _ | TTuple _ | TTupleOf _ -> dyn_tuple_item x.ty | TFunc _ | TGen _ | TIter _ -> true | t -> unboxable t = None) xs
 
 (* An Any of dynamic code where a [target] is expected: read as one, checked when it runs. *)
 let rec dyn_reads_as (t : ty) =
   match t with
-  | TInt | TFloat | TBool | TStr | TList TAny | TDict (TStr, TAny) | TNone -> true
+  | TAny | TInt | TFloat | TBool | TStr | TList TAny | TTupleOf TAny | TDict (TStr, TAny) | TNone -> true
   | TOptional t -> dyn_reads_as t
   | TList e -> dyn_reads_as e && (match e with TList _ | TDict _ | TOptional _ -> false | _ -> true)   (* a copy *)
-  | TFunc _ | TGen _ | TIter _ -> true   (* its type arguments not checked *)
+  (* a function or an iterator of dynamic code takes and gives Anys, which typed code would read as
+     its own types' values *)
+  | TFunc (ps, r) -> List.for_all (fun p -> p = TAny) ps && (r = TAny || r = TNone)
+  | TIter t | TGen (t, _, _) -> t = TAny
   | TClass _ -> unboxable t = None
   | TTuple ts -> List.for_all dyn_reads_as ts   (* a copy *)
+  | TUnion ts -> List.for_all dyn_union_member ts
   | _ -> false
 
+(* A member of a union an Any is read as: a type its value tells *)
+and dyn_union_member (t : ty) =
+  match t with
+  | TInt | TFloat | TBool | TStr | TNone | TList TAny | TTupleOf TAny | TDict (TStr, TAny) -> true
+  | TClass _ -> unboxable t = None
+  | _ -> false
+
+(* Values that no copy tells apart: a deep copy leaves a field of them as it is *)
+let rec immutable (t : ty) =
+  match t with
+  | TInt | TFloat | TBool | TStr | TNone | TBytes | TEnum _ | TFixed _ | TLiteral _ | TFunc _ | TType _ -> true
+  | TTuple ts | TUnion ts -> List.for_all immutable ts
+  | TTupleOf t | TOptional t | TFrozenSet t -> immutable t
+  | _ -> false
+
+(* Whether copy.deepcopy copies a field of type [t]: dynamic code reads it and writes it back *)
+let rec deep_copied (t : ty) =
+  has_type_var t   (* not inferred yet *)
+  || immutable t
+  || match t with
+     | TAny | TList TAny | TTupleOf TAny | TDict (TStr, TAny) -> true
+     | TClass _ | TOptional (TClass _) -> unboxable t = None
+     | TList e -> (match e with TList _ | TDict _ | TOptional _ | TUnion _ -> false | _ -> dyn_reads_as e && deep_copied e)
+     | TTuple ts -> List.for_all deep_copied ts
+     | TUnion _ -> dyn_reads_as t
+     | _ -> false
+
 let dyn_to loc ~target (e : expr) =
+  (* a union: the value checked to be of one of its members' types first *)
+  let e = match target with
+    | TUnion ts when dyn_reads_as target ->
+      let type_of t = mk (TypeRef (match t with TTupleOf _ -> TTuple [] | t -> t)) (TType t) loc in
+      dyn "builtin:union" TAny loc (e :: mk (Str (ty_name target)) TStr loc :: List.map type_of ts)
+    | _ -> e in
   if dyn_reads_as target then Builtin_facts.call (DynTo target) target loc [ e ]
+  else if (match target with TFunc _ | TOptional (TFunc _) -> true | _ -> false) then
+    error loc "a function held in an untyped name of dynamic code where %s is expected is not supported yet: it takes and gives Anys (write it there, as a lambda or as the name of a def with hints)" (ty_name target)
   else error loc "an Any value of dynamic code where %s is expected: only None, bool, int, float, str, lists of them, dict[str, Any] and objects of classes are converted (narrow it with isinstance)" (ty_name target)
 
 (* The Literal value a constant expression is: an int, str or bool literal, -n, an Enum member,
@@ -950,6 +1078,20 @@ let bool_as_int_hint (target : ty) (t : ty) =
     ": a bool where an int is expected is not supported yet (a compiled int cannot hold a bool, which CPython keeps and prints as True); write int(x), or annotate it bool"
   else ""
 
+(* A value held as the Protocol [p] (a wrapper of its object) where the union [ts] also has a class
+   that conforms to it: what the object is of is not known here, and isinstance(x, C) of the union
+   would answer by its member, False. [known]: the classes it was asked about before. *)
+let no_hidden_member loc (ts : ty list) ?(known = []) (p : cls) =
+  List.iter (function
+      | TClass c when not (is_protocol c) && not (List.exists (equal_ty (TClass c)) known) && conform_error c p = None ->
+        error loc "a value held as the Protocol %s where %s is expected is not supported yet: it may be a %s, which isinstance() would not see"
+          p.cname (ty_name (TUnion ts)) c.cname
+      | _ -> ()) ts
+
+(* The members [us] of a union as [ts], which has more *)
+let widened_union loc ts us =
+  List.iter (function TClass p when is_protocol p -> no_hidden_member loc ts ~known:us p | _ -> ()) us
+
 let rec expect_ty (loc : A.loc) ~target (e : expr) =
   if !Implicit.active && (Implicit.mentions_placeholder target || Implicit.is_placeholder e.ty) then expect_placeholder loc ~target e
   else
@@ -982,6 +1124,13 @@ let rec expect_ty (loc : A.loc) ~target (e : expr) =
     match conform_error c p with
     | None -> expect_ty loc ~target (erase p e)
     | Some why -> error loc "%s does not conform to the Protocol %s: %s" (ty_name e.ty) p.cname why)
+  | TUnion ts, _ when (match (e.ty, class_of_value e.ty) with
+      | TVar _, Some p -> is_protocol p && List.exists (equal_ty (TClass p)) ts
+      | _ -> false) ->
+    (* a Protocol parameter's value (of the class the call gave) as the union's Protocol *)
+    let p = Option.get (class_of_value e.ty) in
+    no_hidden_member loc ts p;
+    expect_ty loc ~target (erase p e)
   | _ when (match e.ty with TVar n -> not (equal_ty target e.ty) && (match bound_of n with Some (TBound _) -> true | _ -> false) | _ -> false) ->
     expect_ty loc ~target (as_bound e)   (* a bounded type parameter's value where its bound is expected *)
   | (TInt | TStr), _ when (match e.ty with TEnum { ekind = EIntEnum | EStrEnum | EIntFlag; _ } -> true | _ -> false)
@@ -1012,6 +1161,7 @@ let rec expect_ty (loc : A.loc) ~target (e : expr) =
   | TFixed _, IfExp (c, a, b) when (match (a.e, b.e) with Widen _, Widen _ -> true | _ -> false) ->
     mk (IfExp (c, expect_ty loc ~target a, expect_ty loc ~target b)) target e.loc
   | TUnion ts, _ when (match e.ty with TUnion us -> List.for_all (fun u -> List.exists (equal_ty u) ts) us && not (equal_ty target e.ty) | _ -> false) ->
+    widened_union loc ts (match e.ty with TUnion us -> us | _ -> []);
     mk (WidenUnion e) target e.loc   (* a union of some of the members *)
   | TUnion ts, _ when (match List.assq_opt e fctx.narrowed_reads with
       | Some (TUnion us) -> List.for_all (fun u -> List.exists (equal_ty u) ts) us && not (equal_ty target e.ty)
@@ -1019,7 +1169,10 @@ let rec expect_ty (loc : A.loc) ~target (e : expr) =
     (* narrowed to some members, which the union expected has: as that union *)
     let us = match List.assq_opt e fctx.narrowed_reads with Some (TUnion us) -> us | _ -> assert false in
     if List.for_all (fun t -> List.exists (equal_ty t) us) ts then mk (UnionCast e) target e.loc
-    else mk (WidenUnion (mk (UnionCast e) (TUnion us) e.loc)) target e.loc
+    else begin
+      widened_union loc ts us;
+      mk (WidenUnion (mk (UnionCast e) (TUnion us) e.loc)) target e.loc
+    end
   | TTuple ts, _ when (match e.ty with TClass c -> is_namedtuple c && nt_fits c ts | _ -> false) ->
     (* mypy allows it, but CPython keeps the NamedTuple (its repr is Point(x=1, y=2)), which a
        compiled tuple would not be *)
@@ -1031,7 +1184,9 @@ let rec expect_ty (loc : A.loc) ~target (e : expr) =
       | [] -> None
       | m :: rest -> if assignable ~target:m e.ty then Some (i, m) else find (i + 1) rest in
     match find 0 ts with
-    | Some (k, m) -> mk (ToUnion (k, expect_ty loc ~target:m e)) target e.loc
+    | Some (k, m) ->
+      (match m with TClass p when is_protocol p -> no_hidden_member loc ts p | _ -> ());
+      mk (ToUnion (k, expect_ty loc ~target:m e)) target e.loc
     | None when e.ty = TInt && List.mem TFloat ts ->
       (* an int where float | ... is expected: converted, as below *)
       let k = Option.get (List.find_index (fun t -> t = TFloat) ts) in
@@ -1064,7 +1219,7 @@ let widen (x : expr) =
 
 (* A widened fixed-width value as itself; int(u8(3)), a Widen of a widened value of the same
    type (Builtins.int_of), stays the plain int it reads as *)
-let unwiden (x : expr) = match x.e with Widen y when y.ty <> x.ty -> y | _ -> x
+let unwiden (x : expr) = match x.e with Widen y when not (equal_ty y.ty x.ty) -> y | _ -> x
 
 let to_float (e : expr) = match e.ty with TInt -> mk (ToFloat e) TFloat e.loc | _ -> e
 
@@ -1085,6 +1240,9 @@ let rec unify ~unknown ~bind ~leaf (p : ty) (t : ty) =
     when generic_of j == g && List.length ps = List.length ts -> List.iter2 unify ps ts
   | TClass { origin = Some g; targs = ps; _ }, TClass j when j == g ->
     List.iter2 unify ps (List.map (fun (p : A.type_param) -> TVar p.tname) g.tparams)
+  (* an object of a class below an instance of it: IntBox(Box[int]) for Box[T] *)
+  | TClass { origin = Some g; cself = false; _ }, TClass j when generic_of j != g && is_instance_cls (as_seen_from j g) ->
+    unify p (TClass (as_seen_from j g))
   | _ -> leaf p t
 
 (* -- constants ---------------------------------------------------------------------- *)
@@ -1152,7 +1310,10 @@ let rec const_value (e : expr) : int64 option =
   | Neg x when !Syntax.Int_mode.bigint -> (match const_value x with Some v when v <> Int64.min_int -> Some (Int64.neg v) | _ -> None)
   | Neg x -> Option.map Int64.neg (const_value x)   (* -(min_int) wraps to itself *)
   | Arith (op, a, b) -> (
-    match (const_value a, const_value b) with
+    (* (the right operand first: in a chain, n + m + ..., it is the short one, and one that is no
+       constant ends the walk) *)
+    let y = const_value b in
+    match ((if y = None then None else const_value a), y) with
     | Some x, Some y when !Syntax.Int_mode.bigint -> (
       (* with big integers a value past 64 bits is not folded: computed when the program runs *)
       match fold_int_wrapped e.loc op x y with Some (v, false) -> Some v | _ -> None)
@@ -1175,7 +1336,8 @@ let rec const_big (e : expr) : Syntax.Bigint.t option =
   | Const k -> (match (k.kint, k.kvalue.e) with Some n, _ -> Some (B.of_int64 n) | None, BigInt b -> Some b | _ -> None)
   | Neg x -> Option.map B.neg (const_big x)
   | Arith (op, a, b) -> (
-    match (const_big a, const_big b) with
+    let y = const_big b in   (* (first, as const_value's) *)
+    match ((if y = None then None else const_big a), y) with
     | Some x, Some y -> (
       let small_count y = match B.to_int y with Some k when k >= 0 -> Some k | _ -> None in
       match op with

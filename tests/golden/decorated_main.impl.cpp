@@ -46,7 +46,7 @@ snakehead::fn<void()> show(snakehead::fn<void()> f)
 }
 
 // L16: def first(f: Callable[[], None]) -> Callable[[], None]:
-snakehead::fn<void()> first(snakehead::fn<void()> f)
+SNK_SMALL snakehead::fn<void()> first(snakehead::fn<void()> f)
 {
     static constexpr snakehead::Function fn_{"first", "decorated_main.py", 16};
     SNK_FRAME(snakehead::fn<void()>);
@@ -60,7 +60,7 @@ snakehead::fn<void()> first(snakehead::fn<void()> f)
 namespace snk::decorated_main {
 
 // L21: @first def main() -> None:
-void _decorated_main()
+SNK_SMALL void _decorated_main()
 {
     static constexpr snakehead::Function fn_{"main", "decorated_main.py", 21};
     SNK_FRAME(void);
@@ -69,7 +69,7 @@ void _decorated_main()
 }
 
 // L26: @first def other() -> None:
-void _decorated_other()
+SNK_SMALL void _decorated_other()
 {
     static constexpr snakehead::Function fn_{"other", "decorated_main.py", 26};
     SNK_FRAME(void);
@@ -88,27 +88,18 @@ void snk_h_top()
     SNK_FRAME(void);
     SNK_ENTER();
     // L21: first
-    SNK_ROOTS(depth_.context(), snakehead::fn<void()>, snakehead::fn<void()>);
     snakehead::fn<void()> first_1 = ::snk::decorated_main::first(::snk::decorated_main::_decorated_main);
-    snakehead::shadow::root<0>(snk_roots_, first_1);
     SNK_CHECK(21);
-    snakehead::shadow::safe_point();
     ::snk::decorated_main::main = snakehead::stored_global<snakehead::fn<void()>>(first_1);
-    snakehead::shadow::root<0>(snk_roots_, first_1);
     SNK_CHECK(21);
-    snakehead::shadow::safe_point();
     // L26: first
     snakehead::fn<void()> first_2 = ::snk::decorated_main::first(::snk::decorated_main::_decorated_other);
-    snakehead::shadow::root<1>(snk_roots_, first_2);
     SNK_CHECK(26);
     ::snk::decorated_main::other = snakehead::stored_global<snakehead::fn<void()>>(first_2);
-    snakehead::shadow::root<1>(snk_roots_, first_2);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(26);
-    snakehead::shadow::safe_point();
     ::snk::decorated_main::other();
     SNK_CHECK(31);
+    snakehead::shadow::safe_point();
     ::snk::decorated_main::main();
     SNK_CHECK(34);
 }

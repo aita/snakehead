@@ -18,7 +18,7 @@ import snakehead;
 namespace snk::exception_chaining {
 
 // L16: def __enter__(self) -> "Exit":
-Exit* Exit::enter_()
+SNK_SMALL Exit* Exit::enter_()
 {
     static constexpr snakehead::Function fn_{"__enter__", "exception_chaining.py", 16};
     SNK_FRAME(Exit*);
@@ -48,7 +48,7 @@ const snakehead::Descriptor Exit::descriptor{"Exit", nullptr, &Exit::gc_type, "_
                                              snakehead::object_offset_of<Exit>};
 
 // L7: def describe(e: BaseException) -> None:
-void describe(snakehead::BaseException* e)
+SNK_SMALL void describe(snakehead::BaseException* e)
 {
     static constexpr snakehead::Function fn_{"describe", "exception_chaining.py", 7};
     SNK_FRAME(void);
@@ -211,7 +211,6 @@ void main()
                     SNK_FRAME(void);
                     ::snk::exception_chaining::fail_inside();
                     SNK_CHECK(59);
-                    snakehead::shadow::safe_point();
                 }));
             SNK_PASS
         },

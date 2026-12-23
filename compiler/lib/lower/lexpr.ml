@@ -52,7 +52,11 @@ let self_member fx n =
   match (fx.self_via, fx.self_cls) with
   | Some v, Some c when c.value -> C.Dot (C.Id v, n)
   | Some v, _ -> C.Arrow (C.Id v, n)
+  | None, Some { tparams = _ :: _; base = Some { origin = Some _; _ }; _ } -> C.Arrow (C.Id "this", n)   (* a member of a dependent base *)
   | None, _ -> if Hashtbl.mem fx.shadow n then C.Arrow (C.Id "this", n) else C.Id n
+
+(* A class above the object [o]'s, as the object's class names it (Box<Int> for Box) *)
+let seen_by (o : expr) (k : cls) = match o.ty with TClass c | TOptional (TClass c) -> as_seen_from c k | _ -> k
 
 (* A field of an object, to read or to write ([write]). A field that may be read before it is
    set (cls.maybe_unset, Semantic.Unset) goes through the runtime: snakehead::get_field checks that
@@ -74,7 +78,7 @@ let field_cpp ?(write = false) ?(update = false) fx (obj : C.expr) (objh : expr)
   match checked with
   | Some (g, bit) ->
     (* a generic class's own field: its instance's struct (Box<snakehead::Int>) *)
-    let cn = match objh.ty with TClass c when generic_of c == g -> cls_cpp c | _ -> cls_cpp g in
+    let cn = match objh.ty with TClass c -> cls_cpp (as_seen_from c g) | _ -> cls_cpp g in
     let member = C.Id ("&" ^ cn ^ "::" ^ n) and bits = C.Id ("&" ^ cn ^ "::fields_set_") and bit = C.Id (string_of_int bit) in
     (* a write also stamps it in the object's order of first assignments (Semantic.Unset) *)
     let order = match Semantic.Unset.order_index g f.fname with
@@ -108,7 +112,7 @@ let field_test (obj : C.expr) (objh : expr) (f : field) =
     | TClass c when not c.value -> (
       match bit_field c f.fname with
       | Some (g, bit) ->
-        let cn = if generic_of c == g then cls_cpp c else cls_cpp g in
+        let cn = cls_cpp (as_seen_from c g) in
         let bits = C.Id ("&" ^ cn ^ "::fields_set_") and bit = C.Id (string_of_int bit) in
         if is_defaultable g f.fname then
           C.Call (C.Id "snakehead::field_readable_ok", [ obj; bits; bit; C.Id (string_of_int (default_words g)); attr ])
@@ -136,6 +140,8 @@ type ik =
   | KLit  (** a literal of C++ int (or literal arithmetic that fits it) *)
   | KRaw  (** std::int64_t: a range() counter, a constant, a host function's result *)
   | KInt  (** snakehead::Int *)
+  | KLow  (** std::uint64_t: the low 64 bits of an int, which wrapping arithmetic keeps (llow); only an
+              operand of such arithmetic, never a value lexpr_k gives *)
   | KNone  (** not an int *)
 
 let int_k (e : expr) = match e.ty with TInt | TLiteral (TInt, _) -> KInt | _ -> KNone
@@ -172,6 +178,15 @@ let proven ~line (r : Semantic.Ranges.range) c exact =
     C.Call (C.Id "snakehead::proven", [ exact; C.Id (int_literal lo); C.Id (int_literal hi); C.Id (string_of_int line) ])
   | _ -> c
 
+(* The int expression [x], lowered to [c] of kind [k], where a snakehead::Int is wanted: a machine
+   integer proven to be in the small range is made one without the test for it (snakehead::small);
+   any other converts where it goes, as C++ does. Not with --assert-ranges. *)
+let int_value (place : Analysis.placement) (x : expr) (c, k) =
+  if k = KRaw && !Syntax.Int_mode.bigint && (not !Syntax.Int_mode.assert_ranges) && x.ty = TInt && Semantic.Types.const_value x = None
+     && Semantic.Ranges.in_small (Semantic.Ranges.of_expr (Lazy.force place.ranges) x)
+  then (C.Call (C.Id "snakehead::small", [ c ]), KInt)
+  else (c, k)
+
 let as_int_k c k = if k = KInt then c else C.Call (C.Id "snakehead::Int", [ c ])
 
 (* An int past 64 bits (big integers on): a constant with a Big's layout in the program's data
@@ -186,6 +201,49 @@ let big_literal (b : Syntax.Bigint.t) =
 let small_int v = Int64.compare v 2147483647L <= 0 && Int64.compare v (-2147483647L) >= 0
 
 let masked_shift = Semantic.Types.masked_shift
+
+(* a shift's count that is a constant and not negative *)
+let low_shift (n : expr) =
+  match Semantic.Types.const_value n with
+  | Some k when Semantic.Types.const_exact n && Int64.compare k 0L >= 0 -> Some k
+  | _ -> None
+
+(* `E & m` of a constant mask m from 0 to 2**64 - 1, or `E % 2**k`, which is `E & (2**k - 1)` of a
+   negative E too: E and the mask, where only E's low 64 bits are read (docs/design/integers.md
+   section 9). Not where E is a machine integer already, nor where the operation is tested ((x << n)
+   & m of a count known when it runs has a form of its own, which can raise), nor with --assert-ranges, which computes
+   every step on an int of any size. *)
+let low_mask (place : Analysis.placement) (e : expr) =
+  let module B = Syntax.Bigint in
+  let mask (m : expr) = if Semantic.Types.int_folded m then Semantic.Types.const_big m else None in
+  let wide x = Semantic.Types.const_big x = None && not (machine64 place x) in
+  let keep x m = if wide x && B.sign m >= 0 && B.compare m (B.pow2 64) < 0 then Some (x, m) else None in
+  if (not !Syntax.Int_mode.bigint) || !Syntax.Int_mode.assert_ranges || e.ty <> TInt || Semantic.Types.int_folded e || Semantic.Effects.arith_tested e then None
+  else match e.e with
+    | Arith (Syntax.Ast.BitAnd, a, b) when a.ty = TInt && b.ty = TInt -> (
+      match (mask a, mask b) with
+      | None, Some m -> keep a m
+      | Some m, None -> keep b m
+      | _ -> None)
+    | Arith (Syntax.Ast.Mod, a, b) when a.ty = TInt && b.ty = TInt -> (
+      match mask b with
+      | Some m when B.sign m > 0 && B.is_zero (B.logand m (B.pred m)) -> keep a (B.pred m)
+      | _ -> None)
+    | _ -> None
+
+(* The operations whose result's low 64 bits need only their operands' low 64 bits: `~x` is
+   `x ^ -1`, and `x << n` counts for a constant n that is not negative. *)
+let low_step (x : expr) =
+  x.ty = TInt
+  && match x.e with
+  | Arith (Syntax.Ast.(Add | Sub | Mult | BitAnd | BitOr | BitXor), a, b) -> a.ty = TInt && b.ty = TInt
+  | Arith (Syntax.Ast.LShift, a, n) -> a.ty = TInt && low_shift n <> None
+  | Neg a -> a.ty = TInt
+  | _ -> false
+
+let low_literal (b : Syntax.Bigint.t) =
+  need "cstdint";
+  Printf.sprintf "%LuULL" (Syntax.Bigint.to_int64_wrapped b)
 
 (* An integer of a fixed width (i8 ... u64), which wraps. *)
 let fixed_int_ty = function TFixed k -> not (fixed_is_float k) | _ -> false
@@ -206,7 +264,7 @@ let is_u64_read (x : expr) = match x.e with Widen { ty = TFixed U64; _ } -> true
 let u64_unread (x : expr) = match x.e with Widen ({ ty = TFixed U64; _ } as y) -> y | _ -> x
 
 (* The C++ type of a temporary holding an expression of this kind. *)
-let temp_ty (e : expr) k = match k with KRaw | KLit when e.ty = TInt -> need "cstdint"; "std::int64_t" | _ -> cty e.ty
+let temp_ty (e : expr) k = match k with KLow -> need "cstdint"; "std::uint64_t" | KRaw | KLit when e.ty = TInt -> need "cstdint"; "std::int64_t" | _ -> cty e.ty
 
 (* A str literal where a C++ string literal would mean something else: as the
    object of a method or an index, or with another literal across an operator. *)
@@ -241,7 +299,9 @@ let rec residual_done fx (c : C.expr) =
   | C.Bin (op, a, b) when op <> "=" && not (String.ends_with ~suffix:"=" op && String.length op = 2 && op <> "==" && op <> "!=" && op <> "<=" && op <> ">=") ->
     residual_done fx a && residual_done fx b
   | C.Un (_, a) -> residual_done fx a
-  | C.Call (C.Id ("snakehead::Int" | "snakehead::floordiv" | "snakehead::to_float" | "static_cast<double>"), xs) -> List.for_all (residual_done fx) xs
+  | C.Call (C.Dot (a, "low_bits"), []) -> residual_done fx a
+  | C.Call (C.Id ("snakehead::Int" | "snakehead::floordiv" | "snakehead::to_float" | "static_cast<double>" | "static_cast<std::uint64_t>"
+                 | "static_cast<std::int64_t>" | "snakehead::own::low_bits"), xs) -> List.for_all (residual_done fx) xs
   | _ -> false
 
 (* d[m] of a dict with a u64 read as an int (Check.u64_as_int): the u64, which
@@ -393,6 +453,24 @@ let host_method_call ?(super = false) (m : meth) (x : extern) recv (args : expr 
     else call
   end
 
+(* The first operand of an operator that may allocate any amount, marked so for the shadow stack's
+   pass (Cpp.mark_bulk) *)
+let bulk_operand (c : C.expr) = if Shadow.enabled () then C.Lined (C.mark_bulk, c) else c
+(* The same of an int operator, which may make a big int (Cpp.mark_int) *)
+let int_operand (c : C.expr) = if Shadow.enabled () && !Syntax.Int_mode.bigint then C.Lined (C.mark_int, c) else c
+
+(* The mark on the target of a call of a function or method of the program's, for the shadow
+   stack's pass: what its body, or for a method any override's, may do (Cpp.mark_pure ...). *)
+let call_mark (callee : callee) (target : C.expr) =
+  let module E = Semantic.Effects in
+  let mark steps allocates = C.Lined ((if steps then C.mark_steps else if allocates then C.mark_quiet else C.mark_pure), target) in
+  if not (Shadow.enabled ()) then target
+  else match callee with
+    | Func ({ extern = None; generator = None; _ } as f) | Generic (({ extern = None; generator = None; _ } as f), _) -> mark (E.func_steps f) (E.func_allocates f)
+    | Method ({ mhost = None; _ } as m) | GenericMethod ({ mhost = None; _ } as m, _) | Super ({ mhost = None; _ } as m) ->
+      mark (E.virtual_steps m) (E.virtual_allocates m)
+    | _ -> target
+
 (* Making an object: a value struct braced; one in the frame built in its storage,
    declared first in the body; others on the heap. *)
 let ctor_call ?(boxed = []) fx (c : cls) (site : int) (cargs : C.expr list) =
@@ -400,11 +478,11 @@ let ctor_call ?(boxed = []) fx (c : cls) (site : int) (cargs : C.expr list) =
   let n = match c.chost with Some q -> q | None -> cls_cpp c in
   (* made in two phases: allocated, then its init_ (the caller checks raised() after) *)
   let two_phase = init_two_phase c in
-  (* an __init__ that may allocate reaches safe points (SPEC.md 10, 0.2) while only init's
+  (* an __init__ that reaches safe points (Effects.meth_steps; SPEC.md 10, 0.2) does so while only init's
      frame holds the new object, which it returns: snakehead::init_rooted keeps it in a slot *)
   let init_fn =
-    let allocates = match init_source c with `Own m -> m.munsafe <> None | `Gen _ -> true | `None -> false in
-    if Shadow.enabled () && allocates then "snakehead::init_rooted" else "snakehead::init" in
+    let steps = match init_source c with `Own m -> Semantic.Effects.meth_steps m | `Gen _ -> true | `None -> false in
+    if Shadow.enabled () && steps then "snakehead::init_rooted" else "snakehead::init" in
   let cargs, wrap = if two_phase then ([], fun made -> C.Call (C.Id init_fn, made :: cargs)) else (cargs, fun made -> made) in
   (* a program's exception class keeps its positional arguments as args, set before its __init__ *)
   let wrap = if boxed = [] then wrap else fun made -> wrap (C.Call (C.Id "snakehead::exception_new", made :: boxed)) in
@@ -518,11 +596,18 @@ let box_value (x : expr) ((c : C.expr), k) =
       | Closure f ->
         let own = if f.name = "lambda" then "<lambda>" else f.name in
         ((match List.assq_opt f !closure_names with Some n -> n | None -> own), Some f.fsig.params)
+      | BoundMethod (_, m) -> (m.mcls.cname ^ "." ^ m.mname, Some m.msig.params)
       | _ -> ("function", None) in
     let default_of (p : param) = match p.pdefault with
       | None | Some { e = Local _; _ } -> None
       | Some d -> !lower_default d in
-    C.Id (Dyn_conv.function_text ~fty:x.ty ~name ~params ~default_of (Cppgen.Emit.expr c))
+    (* a module's function: one object, whoever reads it (a generator function's C++ is a class) *)
+    let tag = match x.e with
+      | FuncRef { generator = Some _; _ } -> (match x.e with FuncRef f -> Some (func_cpp f) | _ -> None)
+      | FuncRef { extern = None; captures = []; _ } | GenericRef ({ generator = None; _ }, _) ->
+        Some (Printf.sprintf "snakehead::dyn::FunctionTag<&%s>" (Cppgen.Emit.expr c))
+      | _ -> None in
+    C.Id (Dyn_conv.function_text ?tag ~fty:x.ty ~name ~params ~default_of (Cppgen.Emit.expr c))
   | TIter _ -> C.Call (C.Id "snakehead::dyn::from_iterator", [ c ])
   | TUnion _ ->
     (* the member it holds, boxed (std::monostate is None) *)
@@ -552,6 +637,10 @@ let builtin_call (e : expr) (b : builtin) (args : expr list) (cargs : C.expr lis
     C.Call (C.Id n, cargs @ [ C.Id (c_string fname); narrow_expected e.ty ] @ names)
   (* a dynamic loop's iterator is its own (made for the loop): nothing to borrow *)
   | _, IterOp "borrow" when (match args with [ { e = Call (Builtin { bk = Dyn _; _ }, _, _); _ } ] -> true | _ -> false) -> List.hd cargs
+  | CFunc n, _ when Semantic.Effects.exception_texts e <> [] ->
+    (* snakehead::exception_str -> snakehead::exception_own_str *)
+    let p = String.length "snakehead::exception_" in
+    C.Call (C.Id ("snakehead::exception_own_" ^ String.sub n p (String.length n - p)), cargs)
   | CFunc ("snakehead::set_constant" as f), SetLit ->
     let elt = match e.ty with TSet t -> cty t | _ -> assert false in
     C.Call (C.Id (f ^ "<" ^ elt ^ ">"), [ C.Braced (None, cargs) ])
@@ -606,6 +695,9 @@ let builtin_call (e : expr) (b : builtin) (args : expr list) (cargs : C.expr lis
       (* the message as the str holds it (a NUL is legal); raised, the statement's test after it *)
       C.Call (C.Id "snakehead::raise_assertion", [ C.Call (C.Id "snakehead::str", [ m ]) ])
     | _ -> C.Call (C.Id "snakehead::raise_kind", [ C.Id "snakehead::FaultKind::AssertionError"; C.Id "\"\"" ]))
+  (* the object a class's static and class methods run on when called on the class itself *)
+  | CForm, ClassObject c when c.value -> C.Id (cls_cpp c ^ "{}")
+  | CForm, ClassObject c -> C.Call (C.Id ("snakehead::class_object<" ^ cls_cpp c ^ ">"), [])
   | CForm, EnumAll en -> C.Call (C.Id "enum_members_", [ C.Id (enum_cpp en ^ "{}") ])
   | CForm, (EnumOf _ | EnumNamed _ | StoreFixed _ | WrapFixed _) -> assert false   (* lowered by lexpr_k *)
   (* Any (snakehead::Any, runtime/include/snakehead/any.hpp): a value boxed, tested and read back *)
@@ -688,10 +780,13 @@ let builtin_call (e : expr) (b : builtin) (args : expr list) (cargs : C.expr lis
        let items = List.mapi (fun i _ -> Printf.sprintf "snakehead::dyn::item(t, %d)" i) ts in
        C.Call (C.Id (Printf.sprintf "[](const snakehead::Any& t) { return %s{%s}; }" (cty e.ty) (String.concat ", " items)), [ call ])
      | t -> failwith (Printf.sprintf "line %d: dynamic code's %s() giving a %s does not compile to C++ yet (snakehead vm runs it)" e.loc.line op (ty_name t)))
+  | CForm, DynTo ((TUnion _ | TClass _ | TOptional (TClass _) | TList (TClass _ | TTuple _) | TTuple _) as t) when Dyn_conv.to_text t "" <> None ->
+    (match cargs with [ c ] -> C.Id (Option.get (Dyn_conv.to_text t (Cppgen.Emit.expr c))) | _ -> assert false)
   | CForm, DynTo t ->
     let f = match t with
       | TInt -> "to_int" | TFloat -> "to_float" | TBool -> "to_bool" | TStr -> "to_str"
       | TList TAny -> "to_list"
+      | TTupleOf TAny -> "to_tuple"
       | TList TInt -> "to_list_int" | TList TFloat -> "to_list_float" | TList TBool -> "to_list_bool" | TList TStr -> "to_list_str"
       | TDict (TStr, TAny) -> "to_dict"
       | t -> failwith (Printf.sprintf "line %d: dynamic code's Any used as a %s does not compile to C++ yet (snakehead vm runs it)" e.loc.line (ty_name t)) in
@@ -785,10 +880,19 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
     (pre @ [ C.s (C.Decl ("std::uint64_t", t, C.Eq c)) ], C.Id t, KNone)
   | Arith _ when (not raw) && Semantic.Effects.arith_tested e -> tested_arith fx sx e (lexpr_shape fx sx ~text ~raw:true e)
   | _ when (not raw) && Semantic.Effects.op_tested e -> tested_read fx sx e
+  | Arith _ when (not raw) && Semantic.Cpp_shape.chain_cut e && not (Semantic.Types.int_folded e) ->
+    let pre, c, k = lexpr_shape fx sx ~text ~raw:true e in
+    let t = fresh_temp fx "part" in
+    (pre @ [ C.s (C.Decl (temp_ty e k, t, C.Eq c)) ], C.Id t, k)
   | Comp (b, v) ->
     (* its loops come first, in Python's order with the operands around it (seq_k); its
        variables are declared in them *)
-    (!lblock_ref fx sx b, C.Id v.cname_, KNone)
+    let pre = !lblock_ref fx sx b in
+    if not (Semantic.Hold.reads_as_local v) then (pre, C.Id v.cname_, KNone)
+    else
+      (* (x := e), or what Hold took into a temporary: read as any other local *)
+      let more, c, k = lexpr_k fx sx ~text { e with e = Local v } in
+      (pre @ more, c, k)
   | BigInt b -> ([], C.Id (big_literal b), KInt)
   | (Arith _ | Neg _) when !Syntax.Int_mode.bigint && e.ty = TInt && Semantic.Types.const_value e = None
                            && Semantic.Types.const_big e <> None -> (
@@ -814,7 +918,8 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
   (* a local of dynamic code read where it may not be assigned yet: UnboundLocalError then (the
      read itself placed at line -1, so that it is not checked again) *)
   | Local v when e.loc.line >= 0 && Hashtbl.mem Semantic.Defassign.maybe_unbound (v.vid, e.loc) ->
-    lexpr_k fx sx (Semantic.Builtin_facts.call (Dyn "builtin:bound") TAny e.loc
+    let free = Hashtbl.find Semantic.Defassign.maybe_unbound (v.vid, e.loc) in
+    lexpr_k fx sx (Semantic.Builtin_facts.call (Dyn (if free then "builtin:free" else "builtin:bound")) TAny e.loc
                      [ { e with loc = { e.loc with line = -1 } }; { e = Str v.vname; ty = TStr; loc = e.loc } ])
   | Local v when narrowed_class v.vty e.ty <> None ->
     (* narrowed to a subclass by isinstance() or `type(x) is C`, which tested it: a static_cast *)
@@ -853,9 +958,11 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
   | Const { kruntime = Some r; _ } -> ([], C.Id (runtime_const_cpp r), KNone)
   | Const { kcls = Some c; kname; _ } ->
     (* a ClassVar: a static constant of the struct *)
-    ([], C.Id (cls_cpp c ^ "::" ^ Semantic.Names.cpp kname), if e.ty = TInt then KRaw else KNone)
+    ([], C.Id (cls_cpp c ^ "::" ^ const_member c kname), if e.ty = TInt then KRaw else KNone)
   | Const { kvalue = { e = BigInt b; _ }; _ } -> ([], C.Id (big_literal b), KInt)   (* past 64 bits: the literal again *)
-  | Const k -> ([], C.Id (qualify k.kmod (Semantic.Names.cpp k.kname)), if e.ty = TInt then KRaw else KNone)   (* constexpr std::int64_t *)
+  | Const k when Semantic.Cpp_shape.constant_by_value k ->
+    lexpr_k fx sx (match k.kint with Some n -> { e with e = Int n } | None -> { k.kvalue with loc = e.loc })
+  | Const k -> ([], C.Id (const_cpp k), if e.ty = TInt then KRaw else KNone)   (* constexpr std::int64_t *)
   | Self -> ([], self_expr fx, KNone)
   | Field (obj, _, f) ->
     let pre, o = lexpr fx sx obj in
@@ -901,7 +1008,12 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
       else Int64.to_string w in
     ([], C.Call (C.Id ("static_cast<" ^ fixed_cty k ^ ">"), [ C.Id lit ]), KNone)
   | Call (Builtin { bk = WrapFixed k; _ }, [ x ], _) ->
-    let px, cx = lint64 fx sx x in
+    let px, cx =
+      if !Syntax.Int_mode.bigint && x.ty = TInt && not (machine64 fx.place x) then begin
+        (* the width's bits are among the low 64 of an int of any size *)
+        let px, cx = llow fx sx x in
+        (px, C.Call (C.Id "static_cast<std::int64_t>", [ cx ]))
+      end else lint64 fx sx x in
     let unsigned = match k with I8 -> "std::uint8_t" | I16 -> "std::uint16_t" | I32 -> "std::uint32_t" | _ -> "" in
     (* modulo 2**N; the conversion to a signed type keeps the bits (C++20) *)
     let c = match k with
@@ -909,12 +1021,21 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
       | I64 | U8 | U16 | U32 | U64 -> C.Call (C.Id ("static_cast<" ^ fixed_cty k ^ ">"), [ cx ])
       | _ -> C.Call (C.Id ("static_cast<" ^ fixed_cty k ^ ">"), [ C.Call (C.Id ("static_cast<" ^ unsigned ^ ">"), [ cx ]) ]) in
     (px, c, KNone)
+  | FuncRef ({ generator = Some _; _ } as f) ->   (* a class in C++: what makes one *)
+    let ps = List.mapi (fun i (p : param) -> (cty p.pty, Printf.sprintf "a%d" i)) f.fsig.params in
+    ([], C.Id (Printf.sprintf "+[](%s) -> %s { return snakehead::make<%s>(%s); }" (String.concat ", " (List.map (fun (t, a) -> t ^ " " ^ a) ps))
+                 (cty f.fsig.ret) (func_cpp f) (String.concat ", " (List.map snd ps))), KNone)
   | FuncRef f -> ([], C.Id (func_cpp f), KNone)
   | GenericRef (f, tys) -> ([], C.Id (func_cpp f ^ "<" ^ String.concat ", " (List.map cty tys) ^ ">"), KNone)
   | BoundMethod (x, m) ->
     (* the object read now, the method called through its pointer (virtual, as in Python) *)
     let pre, c = lexpr fx sx x in
-    (pre, C.Call (C.Id "snakehead::bind_method", [ c; C.Id ("&" ^ cls_cpp m.mcls ^ "::" ^ method_cpp_name m) ]), KNone)
+    let owner = match x.e with
+      | Local ({ vty = TVar _; _ } as v) when is_protocol m.mcls ->
+        (* a parameter typed as a Protocol: the class it stands for *)
+        "std::remove_pointer_t<" ^ cty v.vty ^ ">"
+      | _ -> cls_cpp (seen_by x m.mcls) in
+    (pre, C.Call (C.Id "snakehead::bind_method", [ c; C.Id ("&" ^ owner ^ "::" ^ method_cpp_name m) ]), KNone)
   | Closure f ->
     (* its struct with the captured values, read now (self first, in a method) *)
     let self_ = if f.captures_self <> None then [ self_expr fx ] else [] in
@@ -966,7 +1087,8 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
     (* wraps modulo the width (Check.fixed_binop) *)
     let pre, xs = seq_k fx sx [ (a, "", false); (b, "", false) ] in
     let (ca, _), (cb, kb) = match xs with [ x; y ] -> (x, y) | _ -> assert false in
-    let cb = if kb = KInt then C.Call (C.Dot (cb, "value"), []) else cb in
+    (* a shift count of any size: past 64 bits it is past every width *)
+    let cb = if kb = KInt then C.Call (C.Dot (cb, "clamped"), []) else cb in
     let k = match e.ty with TFixed k -> k | _ -> assert false in
     (pre, fixed_arith k op ca cb, KNone)
   | Arith (Syntax.Ast.Add, a, b) when (match e.ty with TTuple _ -> true | _ -> false) ->
@@ -974,6 +1096,14 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
     let pre, xs = seq_k fx sx [ (a, "", false); (b, "", false) ] in
     let ca, cb = match xs with [ (x, _); (y, _) ] -> (x, y) | _ -> assert false in
     (pre, C.Call (C.Id "snakehead::tuple_concat", [ ca; cb ]), KNone)
+  | Arith _ when low_mask fx.place e <> None ->
+    (* only the low 64 bits are read: no intermediate is made, whatever its size *)
+    let module B = Syntax.Bigint in
+    let x, m = Option.get (low_mask fx.place e) in
+    let pre, c = llow fx sx x in
+    let c = if B.equal m (B.pred (B.pow2 64)) then c else C.Bin ("&", c, C.Id (low_literal m)) in
+    if B.fits_int64 m then (pre, C.Call (C.Id "static_cast<std::int64_t>", [ c ]), KRaw)
+    else (pre, C.Call (C.Id "snakehead::Int::from_u64", [ c ]), KInt)
   | Arith (Syntax.Ast.BitAnd, a, b) when masked_shift e a b <> None ->
     (* (x << n) & mask, the mask a constant that is not negative (Python's way to keep 32 bits
        of a shift): the mask's bits are below any overflow of x << n, so the shift is not
@@ -997,6 +1127,8 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
       | Some _ -> (pre, C.Bin (binop_text op, ca, cb), KRaw)   (* on constants: std::int64_t, proven *)
       | None -> (
         let as_int c k = if k = KInt then c else C.Call (C.Id "snakehead::Int", [ c ]) in
+        (* an operand of an operation on snakehead::Int *)
+        let ia, ika = int_value fx.place a (ca, ka) and ib, ikb = int_value fx.place b (cb, kb) in
         match op with
         | Syntax.Ast.(Add | Sub | Mult | BitAnd | BitOr | BitXor) when machine64 fx.place e && machine64 fx.place a && machine64 fx.place b ->
           (* proven to fit 64 bits, its operands too: the machine operation (C9b) *)
@@ -1031,33 +1163,33 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
           (* an operand that is a new integer nothing else holds: given back once the result is
              made (eager freeing, Eager) *)
           let mask = (if Eager.owned a && ka = KInt then 1 else 0) lor (if Eager.owned b && kb = KInt then 2 else 0) in
-          (pre, C.Call (C.Id (Printf.sprintf "snakehead::own::%s<%d>" (Eager.own_fn op) mask), [ as_int ca ka; as_int cb kb ]), KInt)
+          (pre, C.Call (C.Id (Printf.sprintf "snakehead::own::%s<%d>" (Eager.own_fn op) mask), [ as_int ia ika; as_int ib ikb ]), KInt)
         | Syntax.Ast.(FloorDiv | Mod)
           when Eager.enabled () && ((Eager.owned a && ka = KInt) || (Eager.owned b && kb = KInt)) ->
           (* // and % of an owned operand: given back once the result is made (Eager), in the
              form that can raise (snakehead::own::floordiv, as floordiv) *)
           let mask = (if Eager.owned a && ka = KInt then 1 else 0) lor (if Eager.owned b && kb = KInt then 2 else 0) in
           let f = if op = Syntax.Ast.FloorDiv then "floordiv" else "mod" in
-          (pre, C.Call (C.Id (Printf.sprintf "snakehead::own::%s<%d>" f mask), [ as_int ca ka; as_int cb kb ]), KInt)
+          (pre, C.Call (C.Id (Printf.sprintf "snakehead::own::%s<%d>" f mask), [ as_int ia ika; as_int ib ikb ]), KInt)
         | Syntax.Ast.FloorDiv ->
           (* Int operands: raw ones would pick the double overload *)
-          (pre, C.Call (C.Id "snakehead::floordiv", [ as_int ca ka; as_int cb kb ]), KInt)
+          (pre, C.Call (C.Id "snakehead::floordiv", [ as_int ia ika; as_int ib ikb ]), KInt)
         | Syntax.Ast.Pow when Semantic.Check.const_value b <> None ->
-          (pre, C.Call (C.Id "snakehead::ipow", [ as_int ca ka; cb ]), KInt)   (* a constant exponent *)
-        | Syntax.Ast.Pow -> (pre, C.Call (C.Id "snakehead::ipow", [ as_int ca ka; as_int cb kb ]), KInt)
-        | Syntax.Ast.LShift -> (pre, C.Call (C.Id "snakehead::lshift", [ as_int ca ka; as_int cb kb ]), KInt)
-        | Syntax.Ast.RShift -> (pre, C.Call (C.Id "snakehead::rshift", [ as_int ca ka; as_int cb kb ]), KInt)
+          (pre, C.Call (C.Id "snakehead::ipow", [ as_int ia ika; cb ]), KInt)   (* a constant exponent *)
+        | Syntax.Ast.Pow -> (pre, C.Call (C.Id "snakehead::ipow", [ as_int ia ika; as_int ib ikb ]), KInt)
+        | Syntax.Ast.LShift -> (pre, C.Call (C.Id "snakehead::lshift", [ as_int ia ika; as_int ib ikb ]), KInt)
+        | Syntax.Ast.RShift -> (pre, C.Call (C.Id "snakehead::rshift", [ as_int ia ika; as_int ib ikb ]), KInt)
         | Syntax.Ast.Mult ->
           (* Int * int has an overload, which a std::int64_t operand (a literal above 2**31 - 1,
              a range counter, a constant) would be narrowed to: that one as a snakehead::Int
              *)
           let wide c k = if k = KRaw then C.Call (C.Id "snakehead::Int", [ c ]) else c in
-          if ka = KInt || kb = KInt then (pre, C.Bin ("*", wide ca ka, wide cb kb), KInt)
-          else (pre, C.Bin ("*", C.Call (C.Id "snakehead::Int", [ ca ]), wide cb kb), KInt)
+          if ika = KInt || ikb = KInt then (pre, C.Bin ("*", int_operand (wide ia ika), wide ib ikb), KInt)
+          else (pre, C.Bin ("*", int_operand (C.Call (C.Id "snakehead::Int", [ ca ])), wide cb kb), KInt)
         | _ ->
           (* checked arithmetic needs a snakehead::Int operand *)
-          if ka = KInt || kb = KInt then (pre, C.Bin (binop_text op, ca, cb), KInt)
-          else (pre, C.Bin (binop_text op, C.Call (C.Id "snakehead::Int", [ ca ]), cb), KInt))
+          if ika = KInt || ikb = KInt then (pre, C.Bin (binop_text op, int_operand ia, ib), KInt)
+          else (pre, C.Bin (binop_text op, int_operand (C.Call (C.Id "snakehead::Int", [ ca ])), cb), KInt))
     end
     else if (match a.ty with TVar _ -> true | _ -> false) && (op = Div || op = Mod || op = FloorDiv) then
       (* a constrained type parameter of int and float: the overload of either *)
@@ -1075,21 +1207,22 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
       (* "ab" * n: a literal as a snakehead::str (C++ has no `const char* * std::int64_t`, and a
          range counter is one) *)
       let side (x : expr) c = if x.ty = TStr then as_str_object x c else c in
-      (pre, C.Bin ("*", side a ca, side b cb), KNone)
+      (pre, C.Bin ("*", bulk_operand (side a ca), side b cb), KNone)
     end
     else if a.ty = TStr || b.ty = TStr then begin
       (* "a" + "b": at least one side a snakehead::str *)
       let both = (match (a.e, b.e) with (Str _ | Int _), (Str _ | Int _) -> true | _ -> false) in
-      (pre, C.Bin (binop_text op, (if both then as_str_object a ca else ca), (if both then as_str_object b cb else cb)), KNone)
+      (pre, C.Bin (binop_text op, bulk_operand (if both then as_str_object a ca else ca), (if both then as_str_object b cb else cb)), KNone)
     end
     else if e.ty = TBool then
       (* bool & bool: C++ promotes to int, which would print as one *)
       (pre, C.Call (C.Id "bool", [ C.Bin (binop_text op, ca, cb) ]), KNone)
-    else (pre, C.Bin (binop_text op, ca, cb), KNone))
+    else (pre, C.Bin (binop_text op, (if holds_references e.ty then bulk_operand ca else ca), cb), KNone))
   | Neg a when fixed_int_ty e.ty ->
     let pre, x = lexpr fx sx a in
     (pre, C.Call (C.Id ("snakehead::fixed_neg<" ^ cty e.ty ^ ">"), [ x ]), KNone)
-  | Neg _ when e.ty = TInt && not (Semantic.Types.const_exact e) ->
+  (* (one that is not a constant may still hold one past 64 bits: -(2**70 + n)) *)
+  | Neg _ when e.ty = TInt && Semantic.Check.const_value e <> None && not (Semantic.Types.const_exact e) ->
     let v = Option.get (Semantic.Check.const_value e) in   (* -(-2**63): wraps to itself *)
     ([], C.Id (int_literal v), if small_int v then KLit else KRaw)
   | Neg a ->
@@ -1100,7 +1233,7 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
       (pre, proven ~line:e.loc.line (Semantic.Ranges.of_expr (Lazy.force fx.place.ranges) e) (C.Un ("-", to64 x k)) (C.Un ("-", as_int_k x k)), KRaw)
     else if e.ty = TInt && k = KRaw && Semantic.Check.const_value a = None then (pre, C.Un ("-", C.Call (C.Id "snakehead::Int", [ x ])), KInt)
     else if e.ty = TInt && k = KInt && Eager.enabled () && Eager.owned a then (pre, C.Call (C.Id "snakehead::own::neg", [ x ]), KInt)
-    else (pre, C.Un ("-", x), k)
+    else (pre, C.Un ("-", (if k = KInt then int_operand x else x)), k)
   | Not { e = Truth x; _ } when (match x.ty with TList _ | TTupleOf _ | TStr | TBytes | TByteArray | TDict _ | TDictView _ | TSet _ | TFrozenSet _ -> true | _ -> false) ->
     let pre, c = lexpr fx sx x in
     (pre, C.Bin ("==", C.Call (C.Id "snakehead::len", [ c ]), C.Id "0"), KNone)
@@ -1118,7 +1251,7 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
     let m = match op with Lt -> "lt_" | LtE -> "le_" | Gt -> "gt_" | _ -> "ge_" in
     (pre, C.Call ((if c.value then C.Dot (ca, m) else C.Arrow (ca, m)), [ cb ]), KNone)
   | Compare (op, ({ ty = TClass c; _ } as a), b)
-    when (c.dataclass && c.deq) || find_method c "__eq__" <> None || (op = NotEq && find_method c "__ne__" <> None) ->
+    when Semantic.Types.has_gen_eq c || find_method c "__eq__" <> None || (op = NotEq && find_method c "__ne__" <> None) ->
     (* the __eq__ @dataclass makes (eq_, field by field) or the class's own; != calls the class's
        __ne__ where it has one, as CPython does, or the default one a __ne__ below overrides
        (Hir.ne_defaults: virtual), and otherwise negates eq_. A method whose other is Any takes
@@ -1128,6 +1261,11 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
     let pre, xs = seq_k fx sx [ (a, "", false); (b, "", false) ] in
     let ca, (cb, kb) = match xs with [ (x, _); y ] -> (x, y) | _ -> assert false in
     let compare ca cb =
+      if (match b.ty with TOptional _ -> true | _ -> false) then
+        (* b may be None, which no eq_ takes *)
+        let eq = C.Call (C.Id "snakehead::py_eq", [ ca; cb ]) in
+        if op = NotEq then C.Un ("!", eq) else eq
+      else
       let call name (m : meth option) =
         let arg = match m with
           | Some { msig = { params = [ { pty = TAny; _ } ]; _ }; _ } when b.ty <> TAny -> box_value b (cb, kb)
@@ -1160,6 +1298,10 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
     let pre, xs = seq fx sx [ (a, "", false); (b, "", false) ] in
     let ca, cb = match xs with [ x; y ] -> (x, y) | _ -> assert false in
     (pre, C.Bin (cmp_text op, ca, cb), KNone)
+  | Compare (((Eq | NotEq) as op), ({ ty = TOptional _; _ } as x), { e = None_; _ })
+  | Compare (((Eq | NotEq) as op), { e = None_; _ }, ({ ty = TOptional _; _ } as x)) ->
+    (* x == None of a T | None (one whose class has no __eq__: the checker): x is None *)
+    lexpr_shape fx sx { e with e = IsNone (x, op = Eq) }
   | Compare (op, a, b)
     when (match a.ty with
         | TList _ | TDict _ | TSet _ | TTuple _ | TTupleOf _ | TOptional _ -> true
@@ -1168,7 +1310,11 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
     (* containers, and unions that hold objects: as Python compares them (snakehead::py_eq) *)
     let pre, xs = seq fx sx [ (a, "", false); (b, "", false) ] in
     let ca, cb = match xs with [ x; y ] -> (x, y) | _ -> assert false in
-    let eq = C.Call (C.Id "snakehead::py_eq", [ ca; cb ]) in
+    (* (a None beside an object that may be one: its pointer, for the template's one type) *)
+    let typed (x : expr) (other : expr) c = match (x.e, other.ty) with
+      | None_, TOptional (TClass k) when not k.value -> C.Call (C.Id ("static_cast<" ^ cls_cpp k ^ "*>"), [ c ])
+      | _ -> c in
+    let eq = C.Call (C.Id "snakehead::py_eq", [ typed a b ca; typed b a cb ]) in
     (pre, (if op = NotEq then C.Un ("!", eq) else eq), KNone)
   | Compare (op, a, b) when is_u64_read a || is_u64_read b ->
     (* a u64 compared by value over its whole range: std::cmp_less and the rest *)
@@ -1182,6 +1328,9 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
     let pre, xs = seq_k fx sx [ (a, "", false); (b, "", false) ] in
     let (ca, ka), (cb, kb) = match xs with [ x; y ] -> (x, y) | _ -> assert false in
     let ca, cb = match (a.e, b.e) with Str _, Str _ -> (as_str_object a ca, cb) | _ -> (ca, cb) in
+    (* an int against a machine integer: as words, where that one is small *)
+    let ca, ka = if kb = KInt then int_value fx.place a (ca, ka) else (ca, ka) in
+    let cb, kb = if ka = KInt then int_value fx.place b (cb, kb) else (cb, kb) in
     (* s[i] == "(": the code points *)
     let coded x c (lit : expr) =
       if op <> Syntax.Ast.Eq && op <> NotEq then None
@@ -1384,7 +1533,7 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
     (pre, C.Bin ((if is then "==" else "!="), c, C.Id "nullptr"), KNone)
   | Operator (sym, _, _, a, b) ->
     let pre, xs = seq fx sx [ (a, "", false); (b, "", false) ] in
-    (pre, C.Bin (sym, List.nth xs 0, List.nth xs 1), int_k e)
+    (pre, C.Bin (sym, bulk_operand (List.nth xs 0), List.nth xs 1), int_k e)
 
 (* A call of a function value: the callee, then the arguments. *)
 and lcall_value fx sx (e : expr) =
@@ -1402,11 +1551,45 @@ and lcall_value fx sx (e : expr) =
     (pre, C.Call (cc, cargs), int_k e)
   | _ -> assert false
 
-(* An int as a std::int64_t. *)
+(* An int's low 64 bits, whatever its size, as a std::int64_t. *)
 and lint64 fx sx (x : expr) =
   let pre, c, k = lexpr_k fx sx x in
   need "cstdint";
-  (pre, if k = KInt then C.Call (C.Dot (c, "value"), []) else c)
+  (pre, if k = KInt then C.Call (C.Id "static_cast<std::int64_t>", [ C.Call (C.Dot (c, "low_bits"), []) ]) else c)
+
+(* The low 64 bits of an int expression, as a std::uint64_t that wraps: of + - * & | ^ ~, a
+   negation and a shift left by a constant from their operands' low 64 bits, of anything else from
+   its value (Int::low_bits: a small int's own, a big one's read out of line). *)
+and llow fx sx (x : expr) : C.stmt list * C.expr =
+  let pre, c, _ = llow_k fx sx x in
+  (pre, c)
+and llow_k fx sx (x : expr) : C.stmt list * C.expr * ik =
+  let pair op a b =
+    let pre, xs = seq_by (fun ~text:_ x -> llow_k fx sx x) fx [ (a, "", false); (b, "", false) ] in
+    match xs with [ (ca, _); (cb, _) ] -> (pre, C.Bin (binop_text op, ca, cb), KLow) | _ -> assert false in
+  match (if Semantic.Types.int_folded x then Semantic.Types.const_big x else None) with
+  | Some b -> ([], C.Id (low_literal b), KLow)
+  | None -> (
+    match x.e with
+    (* (with --assert-ranges, the whole value first, on an int of any size) *)
+    | _ when machine64 fx.place x || not (low_step x) || !Syntax.Int_mode.assert_ranges ->
+      let pre, c, k = lexpr_k fx sx x in
+      need "cstdint";
+      let c = match k with
+        | KInt when Eager.enabled () && Eager.owned x -> C.Call (C.Id "snakehead::own::low_bits", [ c ])
+        | KInt -> C.Call (C.Dot (c, "low_bits"), [])
+        | _ -> C.Call (C.Id "static_cast<std::uint64_t>", [ c ]) in
+      (pre, c, KLow)
+    | Arith (Syntax.Ast.LShift, a, n) ->
+      let pre, c = llow fx sx a in
+      let k = Option.get (low_shift n) in
+      if Int64.compare k 64L >= 0 then (pre, C.Bin ("*", c, C.Id "0ULL"), KLow)   (* every bit past them *)
+      else (pre, C.Bin ("<<", c, C.Id (Int64.to_string k)), KLow)
+    | Arith (op, a, b) -> pair op a b
+    | Neg a ->
+      let pre, c = llow fx sx a in
+      (pre, C.Bin ("-", C.Id "0ULL", c), KLow)
+    | _ -> assert false)
 
 (* f32(x) rounds to the nearest float, checked where it is, so that an error is reported at
    this line (CPython raises OverflowError for a finite value beyond its range); f64(x) is x.
@@ -1459,7 +1642,7 @@ and tested_read fx sx (e : expr) : C.stmt list * C.expr * ik =
     let pre, c = operand x in
     need "cstdint";
     (test pre (C.Call (C.Id "snakehead::fits_int", [ c ])), C.Call (C.Id "static_cast<std::int64_t>", [ c ]), KRaw)
-  | UnionGet (({ e = Field _ | Local { boxed = true; _ }; _ } as x), k) ->
+  | UnionGet (x, k) when may_change x ->
     (* a field, or a local a nested function assigns: read again, it may hold another member by now *)
     let pre, c = operand x in
     (test pre (C.Call (C.Id (Printf.sprintf "snakehead::holds_member<%d>" k), [ c; field_where x; narrow_expected e.ty; union_names x.ty ])),
@@ -1535,10 +1718,18 @@ and lexpr fx sx ?text (e : expr) : C.stmt list * C.expr =
   let pre, c, _ = lexpr_k fx sx ?text e in
   (pre, c)
 
+(* ... whose value goes where the program holds an int of any size: a result, a local, a store *)
+and lexpr_int fx sx (e : expr) : C.stmt list * C.expr =
+  let pre, c, k = lexpr_k fx sx e in
+  (pre, fst (int_value fx.place e (c, k)))
+
 (* Operands in Python's order: those whose evaluation could be reordered
    against another become named temporaries (specification 7.5). *)
-and seq_k fx sx (items : (expr * string * bool) list) : C.stmt list * (C.expr * ik) list =
-  let lowered = List.map (fun (x, hint, text) -> (x, hint, lexpr_k fx sx ~text x)) items in
+and seq_k fx sx items = seq_by (fun ~text x -> lexpr_k fx sx ~text x) fx items
+
+(* ... each lowered by [lower] *)
+and seq_by lower fx (items : (expr * string * bool) list) : C.stmt list * (C.expr * ik) list =
+  let lowered = List.map (fun (x, hint, text) -> (x, hint, lower ~text x)) items in
   let arr = Array.of_list lowered in
   let n = Array.length arr in
   (* an operand already evaluated into a temporary has no effects left *)
@@ -1562,11 +1753,16 @@ and seq_k fx sx (items : (expr * string * bool) list) : C.stmt list * (C.expr * 
       || (fails i && others i (fun j -> level j <> An.Pure))
       || (level i = An.Heap && others i (fun j -> not (stable j)))
       || ((not (is_temp i)) && checked i && checked_after i)) in
-  let later = ref false in
+  (* [later]: an operand after this one is evaluated in statements before the expression;
+     [effects]: among those, one with effects, which an error of this one comes before *)
+  let later = ref false and effects = ref false in
   for i = n - 1 downto 0 do
-    let _, _, (pre, _, _) = arr.(i) in
-    if !later && not (stable i) then hoist.(i) <- true;
-    if pre <> [] || hoist.(i) then later := true
+    let x, _, (pre, _, _) = arr.(i) in
+    if (!later && not (stable i)) || (!effects && fails i) then hoist.(i) <- true;
+    if pre <> [] || hoist.(i) then begin
+      later := true;
+      if An.expr_level x <> An.Pure then effects := true
+    end
   done;
   let pre = ref [] and out = ref [] in
   Array.iteri (fun i (x, hint, (p, c, k)) ->
@@ -1577,8 +1773,13 @@ and seq_k fx sx (items : (expr * string * bool) list) : C.stmt list * (C.expr * 
           if hint <> "" && not (Hashtbl.mem fx.names hint) && not (Hashtbl.mem fx.shadow hint) then fresh_plain fx hint
           else fresh fx (if hint <> "" then hint else match x.e with Call (c, _, _) -> callee_name c | _ -> "tmp") in
         Hashtbl.replace fx.temps t ();
+        (* a borrowed iterator (a snakehead::Borrowed, not a pointer): the iterator is held, borrowed
+           where it is passed *)
+        let c, passed = match c with
+          | C.Call ((C.Id "snakehead::borrow" as f), [ it ]) -> (it, C.Call (f, [ C.Id t ]))
+          | _ -> (c, C.Id t) in
         pre := !pre @ [ C.s (C.Decl (temp_ty x k, t, C.Eq c)) ];
-        out := (C.Id t, k) :: !out
+        out := (passed, k) :: !out
       end else out := (c, k) :: !out) arr;
   (!pre, List.rev !out)
 
@@ -1595,12 +1796,13 @@ and lcall fx sx ~top (e : expr) callee args order : C.stmt list * C.expr =
 and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik =
   match callee with
   | Builtin { bk = EnumOf _ | EnumNamed _ | StoreFixed _ | WrapFixed _; _ } -> lexpr_k fx sx e   (* checked where they are *)
+  | Builtin { info = { bcall = CFunc "snakehead::int_text"; _ }; _ } when machine64 fx.place (List.hd args) -> lexpr_k fx sx (List.hd args)
   | Builtin { bk = Print _ | StrOf | ReprOf; _ } when List.exists is_u64_read args ->
     (* a u64 printed: to_text(std::uint64_t), the whole range *)
     lcall_k fx sx ~top { e with e = Call (callee, List.map u64_unread args, order) } callee (List.map u64_unread args) order
   | _ ->
   let args = match callee, args with
-    | Super m, self :: xs when m.mname = "__exit__" ->
+    | Super m, self :: xs when m.mname = "__exit__" && not (Semantic.Cpp_shape.exit_takes_anys m) ->
       self :: List.mapi (fun i (x : expr) -> match Semantic.Cpp_shape.exit_argument i x with
           | Some (Pointer y) when (List.nth m.msig.params i).pty = TAny -> y
           | _ -> x) xs
@@ -1628,14 +1830,22 @@ and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik 
         (pre @ !extra, kargs, boxed)
       | _ -> (pre, kargs, []))
     | _ -> (pre, kargs, []) in
+  (* an int argument of a function of the program's (one of the runtime's or a host's converts
+     by its own rules) *)
+  let kargs = match callee with
+    | Func { extern = None; _ } | Generic ({ extern = None; _ }, _) | Method { mhost = None; _ } | GenericMethod ({ mhost = None; _ }, _)
+    | Super { mhost = None; _ } | Ctor ({ chost = None; _ }, _) | Builtin { info = { bcall = CMethod "append"; _ }; _ } ->
+      List.map2 (fun x ck -> int_value fx.place x ck) args kargs
+    | _ -> kargs in
   let cargs = List.map fst kargs in
+  let mark = call_mark callee in
   let ce =
     match callee with
     | Func ({ extern = Some x; _ } as f) -> host_call f x args kargs
     | Func f ->
       let n = func_cpp f in
       if f.generator <> None then C.Call (C.Id ("snakehead::make<" ^ n ^ ">"), cargs)
-      else C.Call (C.Id n, cargs)
+      else C.Call (mark (C.Id n), cargs)
     | Generic (f, tys) when f.generator <> None ->
       C.Call (C.Id ("snakehead::make<" ^ func_cpp f ^ "<" ^ String.concat ", " (List.map cty tys) ^ ">>"), cargs)
     | Generic (f, tys) ->
@@ -1655,7 +1865,7 @@ and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik 
             match nested p.pty with
             | Some t -> C.Call (C.Id ("snakehead::nest_union<" ^ t ^ ">"), [ c ])
             | None -> c) f.fsig.params cargs in
-      let call = C.Call (C.Id (func_cpp f ^ "<" ^ String.concat ", " (List.map cty tys) ^ ">"), cargs) in
+      let call = C.Call (mark (C.Id (func_cpp f ^ "<" ^ String.concat ", " (List.map cty tys) ^ ">")), cargs) in
       (match nested f.fsig.ret with
        | Some _ -> C.Call (C.Id ("snakehead::flat_union<" ^ cty e.ty ^ ">"), [ call ])
        | None -> call)
@@ -1670,18 +1880,20 @@ and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik 
        | None ->
          let name = method_cpp_name m ^ targs in
          let target = match r.e with
+           (* a static method no subclass overrides is a static member *)
+           | Call (Builtin { bk = ClassObject c; _ }, [], _) when static_member m -> C.Id (cls_cpp c ^ "::" ^ name)
            | Self -> self_member fx name
            | _ -> (match r.ty with TClass c when c.value -> C.Dot (cr, name) | _ -> C.Arrow (cr, name))
          in
-         C.Call (target, List.tl cargs))
+         C.Call (mark target, List.tl cargs))
     | Super ({ mhost = Some x; _ } as m) ->
       let r, cr = Option.get recv in
       host_method_call ~super:true m x (match r.e with Self -> self_expr fx | _ -> cr) (List.tl args) (List.tl kargs)
     | Super m ->
       (* the base's own method, named with its class: a call no override takes *)
       let r, cr = Option.get recv in
-      let name = cls_cpp m.mcls ^ "::" ^ method_cpp_name m in
-      let cargs = if m.mname <> "__exit__" then cargs else
+      let name = cls_cpp (seen_by r m.mcls) ^ "::" ^ method_cpp_name m in
+      let cargs = if m.mname <> "__exit__" || Semantic.Cpp_shape.exit_takes_anys m then cargs else
           List.hd cargs :: List.mapi (fun i ((x : expr), c) -> match Semantic.Cpp_shape.exit_argument i x with
               | Some (Given v) when (List.nth m.msig.params i).pty = TAny -> C.Id (Semantic.Cpp_shape.exit_given v)
               | _ -> c) (List.combine (List.tl args) (List.tl cargs)) in
@@ -1694,7 +1906,7 @@ and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik 
           [ self; if unused = [] then b
                     else C.Call (C.Id "", [ List.fold_right (fun u rest -> C.Bin (",", u, rest)) unused b ]) ]   (* (a parenthesis) *)
         | _ -> cargs in
-      C.Call ((match r.e with Self -> self_member fx name | _ -> C.Arrow (cr, name)), List.tl cargs)
+      C.Call (mark (match r.e with Self -> self_member fx name | _ -> C.Arrow (cr, name)), List.tl cargs)
     | Ctor (c, site) when is_typeddict c -> ctor_call fx c site (Structural.td_ctor_args c order cargs)
     (* a host class's constructor takes its arguments as a host function does (a str as
        std::string_view) *)
@@ -1764,5 +1976,5 @@ let lvalue_init fx sx (x : expr) ~decl : C.stmt list * C.init =
     let pre, ce = lcall fx sx ~top:true x callee args order in
     (pre, C.Eq ce)
   | _ ->
-    let pre, ce = lexpr fx sx x in
+    let pre, ce = lexpr_int fx sx x in
     (pre, C.Eq ce)

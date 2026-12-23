@@ -56,7 +56,13 @@
 #include <chrono>
 #include <cstdint>
 #include <cstdlib>
+#include <string>
+#include <string_view>
 #include <thread>
+
+#if defined(_MSC_VER)
+#include <corecrt_startup.h>  // _configure_wide_argv
+#endif
 #endif
 
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, the interface is already imported
@@ -229,11 +235,103 @@ namespace {
 
 namespace snakehead {
 
+namespace {
+
+#if defined(_MSC_VER)
+
+// A UTF-16 argument in UTF-8; a surrogate with no partner as its three bytes, as a str holds one.
+std::string utf8_of(const wchar_t* w)
+{
+    std::string out;
+    for (; *w != 0; w++) {
+        std::uint32_t c = static_cast<std::uint16_t>(*w);
+        if (c >= 0xD800 && c < 0xDC00 && w[1] >= 0xDC00 && w[1] < 0xE000) {
+            c = 0x10000 + ((c - 0xD800) << 10) + (static_cast<std::uint32_t>(w[1]) - 0xDC00);
+            w++;
+        }
+        if (c < 0x80)
+            out += static_cast<char>(c);
+        else {
+            if (c < 0x800)
+                out += static_cast<char>(0xC0 | (c >> 6));
+            else {
+                if (c < 0x10000)
+                    out += static_cast<char>(0xE0 | (c >> 12));
+                else {
+                    out += static_cast<char>(0xF0 | (c >> 18));
+                    out += static_cast<char>(0x80 | ((c >> 12) & 0x3F));
+                }
+                out += static_cast<char>(0x80 | ((c >> 6) & 0x3F));
+            }
+            out += static_cast<char>(0x80 | (c & 0x3F));
+        }
+    }
+    return out;
+}
+
+#else
+
+// The length of the UTF-8 character that starts s; 0 if none does.
+std::size_t utf8_char(std::string_view s)
+{
+    const auto at = [&](std::size_t i) { return static_cast<unsigned char>(s[i]); };
+    const unsigned char c = at(0);
+    if (c < 0x80)
+        return 1;
+    const std::size_t n = c >= 0xC2 && c < 0xE0 ? 2 : c >= 0xE0 && c < 0xF0 ? 3 : c >= 0xF0 && c < 0xF5 ? 4 : 0;
+    if (n == 0 || s.size() < n)
+        return 0;
+    for (std::size_t i = 1; i < n; i++)
+        if ((at(i) & 0xC0) != 0x80)
+            return 0;
+    if ((c == 0xE0 && at(1) < 0xA0) || (c == 0xED && at(1) >= 0xA0) || (c == 0xF0 && at(1) < 0x90) || (c == 0xF4 && at(1) >= 0x90))
+        return 0;
+    return n;
+}
+
+// An argument's bytes, those that are no UTF-8 as CPython's surrogateescape gives them: byte b is
+// the lone surrogate U+DC00 + b. (A str's bytes are taken to be well formed everywhere else.)
+std::string utf8_of(std::string_view s)
+{
+    std::string out;
+    while (!s.empty()) {
+        const std::size_t n = utf8_char(s);
+        if (n == 0) {
+            const auto b = static_cast<unsigned char>(s[0]);
+            out += static_cast<char>(0xED);
+            out += static_cast<char>(0xB0 | (b >> 6));
+            out += static_cast<char>(0x80 | (b & 0x3F));
+            s.remove_prefix(1);
+        }
+        else {
+            out += s.substr(0, n);
+            s.remove_prefix(n);
+        }
+    }
+    return out;
+}
+
+#endif
+
+}  // namespace
+
 void init_argv(int argc, char** argv)
 {
     sys::argv = snakehead::list<snakehead::str>();
+#if defined(_MSC_VER)
+    // main's own argv is in the system's code page, which has not every character: the arguments
+    // are read as Windows gives them. A host's own array is UTF-8 already.
+    if (argv == __argv && _configure_wide_argv(_crt_argv_unexpanded_arguments) == 0 && __wargv != nullptr) {
+        for (int i = 0; i < argc; i++)
+            sys::argv.append(snakehead::str(utf8_of(__wargv[i])));
+        return;
+    }
     for (int i = 0; i < argc; i++)
         sys::argv.append(snakehead::str(argv[i]));
+#else
+    for (int i = 0; i < argc; i++)
+        sys::argv.append(snakehead::str(utf8_of(argv[i])));
+#endif
 }
 
 

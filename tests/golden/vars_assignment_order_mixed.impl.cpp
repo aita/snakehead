@@ -14,6 +14,7 @@ module;
 #include <cstddef>
 #include <cstdint>
 #include <type_traits>
+#include <utility>
 #include "snakehead/check.hpp"
 
 module vars_assignment_order_mixed;
@@ -26,7 +27,7 @@ namespace snk::vars_assignment_order_mixed {
 HasTag::HasTag(snakehead::str& tag, snakehead::SetBit tag_set) : tag(tag), tag_set_(tag_set) {}
 
 // L16: def __init__(self) -> None:
-void Root::init_()
+SNK_SMALL void Root::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "vars_assignment_order_mixed.py", 16};
     SNK_FRAME(void);
@@ -60,7 +61,7 @@ const snakehead::Descriptor Root::descriptor{"Root", nullptr, &Root::gc_type, "_
                                              &Root_table_};
 
 // L25: def __init__(self, go: bool) -> None:
-void Mid::init_(bool go)
+SNK_SMALL void Mid::init_(bool go)
 {
     static constexpr snakehead::Function fn_{"__init__", "vars_assignment_order_mixed.py", 25};
     SNK_FRAME(void);
@@ -87,7 +88,7 @@ const snakehead::Descriptor Mid::descriptor{"Mid", &Root::descriptor, &Mid::gc_t
                                             snakehead::ancestors<Root>, &Mid_table_};
 
 // L32: def __init__(self, go: bool) -> None:
-void Leaf::init_(bool go)
+SNK_SMALL void Leaf::init_(bool go)
 {
     static constexpr snakehead::Function fn_{"__init__", "vars_assignment_order_mixed.py", 32};
     SNK_FRAME(void);
@@ -98,7 +99,7 @@ void Leaf::init_(bool go)
 }
 
 // L36: def ping(self) -> None:
-void Leaf::ping()
+SNK_SMALL void Leaf::ping()
 {
     static constexpr snakehead::Function fn_{"ping", "vars_assignment_order_mixed.py", 36};
     SNK_FRAME(void);
@@ -163,7 +164,7 @@ const snakehead::Descriptor Slot::descriptor{"Slot", nullptr, &Slot::gc_type, "_
                                              &Slot_table_};
 
 // L58: def __init__(self, go: bool) -> None:
-void Skips::init_(bool go)
+SNK_SMALL void Skips::init_(bool go)
 {
     static constexpr snakehead::Function fn_{"__init__", "vars_assignment_order_mixed.py", 58};
     SNK_FRAME(void);
@@ -196,18 +197,20 @@ snakehead::list<snakehead::str> names(Root* o)
     // L46: for k, v in vars(o).items():
     //          out.append(k)
     SNK_ROOTS(depth_.context(), snakehead::list<snakehead::str>, snakehead::dict<snakehead::str,
-              snakehead::Any>, snakehead::shadow::ErasedWide);
+              snakehead::Any>, snakehead::shadow::ErasedWide, snakehead::shadow::ErasedWide);
     snakehead::shadow::root<0>(snk_roots_, out_);
     snakehead::dict<snakehead::str, snakehead::Any> tmp_1 = snakehead::reflect::vars(o);
     snakehead::shadow::root<1>(snk_roots_, tmp_1);
     SNK_CHECK(46);
     snakehead::shadow::safe_point();
     {
-        auto&& snk_held_1 = tmp_1.items();
-        snakehead::shadow::root<2>(snk_roots_, snk_held_1);
+        auto&& snk_held_2 = tmp_1.items();
+        snakehead::shadow::root<2>(snk_roots_, snk_held_2);
         snakehead::shadow::safe_point();
-        for (auto [k, v] : snk_held_1) {
+        for (auto snk_held_1 : snk_held_2) {
+            snakehead::shadow::root<3>(snk_roots_, snk_held_1);
             snakehead::shadow::safe_point();
+            auto& [k, v] = snk_held_1;
             SNK_SAFEPOINT(46);
             out_.append(k);
         }
@@ -262,10 +265,7 @@ void main()
     snakehead::shadow::root<7>(snk_roots_, names_4);
     SNK_CHECK(68);
     SNK_REQUIRE(snakehead::field_set_ok(b, &Root::fields_set_, 0, "tag"), 68);
-    snakehead::shadow::root<4>(snk_roots_, b);
-    snakehead::shadow::safe_point();
     snakehead::print(names_4, snakehead::get_field(b, &Root::tag, &Root::fields_set_, 0, "tag"));
-    snakehead::shadow::root<4>(snk_roots_, b);
     snakehead::shadow::root<7>(snk_roots_, names_4);
     snakehead::shadow::unroot<7>(snk_roots_);
     snakehead::shadow::safe_point();
@@ -276,10 +276,7 @@ void main()
     snakehead::shadow::root<8>(snk_roots_, names_5);
     SNK_CHECK(70);
     SNK_REQUIRE(snakehead::field_set_ok(a, &Root::fields_set_, 0, "tag"), 70);
-    snakehead::shadow::root<3>(snk_roots_, a);
-    snakehead::shadow::safe_point();
     snakehead::print(names_5, snakehead::get_field(a, &Root::tag, &Root::fields_set_, 0, "tag"));
-    snakehead::shadow::root<3>(snk_roots_, a);
     snakehead::shadow::root<8>(snk_roots_, names_5);
     snakehead::shadow::unroot<8>(snk_roots_);
     snakehead::shadow::safe_point();
@@ -305,17 +302,12 @@ void main()
     snakehead::shadow::unroot<12>(snk_roots_);
     snakehead::print(snk_u, snk_u_1, snakehead::field_is_set(t, &Slot::fields_set_, 0));
     snakehead::shadow::root<11>(snk_roots_, snk_u);
-    snakehead::shadow::root<10>(snk_roots_, t);
     snakehead::shadow::unroot<11>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::set_field(t, &Slot::b, &Slot::fields_set_, 1, &Slot::fields_order_, 1) = 2;
-    snakehead::shadow::root<10>(snk_roots_, t);
     snakehead::shadow::unroot<4>(snk_roots_);
-    snakehead::shadow::safe_point();
     snakehead::set_field(t, &Slot::a, &Slot::fields_set_, 0, &Slot::fields_order_, 0) = 1;
-    snakehead::shadow::root<10>(snk_roots_, t);
     snakehead::shadow::unroot<3>(snk_roots_);
-    snakehead::shadow::safe_point();
     snakehead::print(snakehead::str(repr_text(t)), s->eq_(t));
     snakehead::shadow::root<10>(snk_roots_, t);
     snakehead::shadow::unroot<9>(snk_roots_);

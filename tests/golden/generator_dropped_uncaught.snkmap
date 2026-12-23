@@ -15,25 +15,25 @@ c 46 64 13 keeper
 72 19 print("saved", box.value)
 c 68 73 13 keeper
 90 14 box = Box(n)
-101 15 try:
-c 77 128 13 keeper
-192 24 yield 0
-c 186 204 22 reader
-211 26 print("reader sees", len(sink), sink[0].value if sink else -1)
-c 208 213 22 reader
-228 23 try:
-c 217 244 22 reader
-297 33 def main() -> None:
-304 34 print(next(later))
-311 35 k = keeper(41)
-313 36 print(next(k))
-320 37 j = keeper(42)
-322 38 print(next(j))
-330 39 raise KeyError("the end")
-f 298 332 33 main
-335 29 saved: list[Box] = []
-342 30 later = reader(saved)
-f 336 344 1 <module>
-347 29 saved: list[Box] = []
-366 33 def main() -> None:
-371 43 main()
+100 15 try:
+c 77 122 13 keeper
+186 24 yield 0
+c 180 198 22 reader
+205 26 print("reader sees", len(sink), sink[0].value if sink else -1)
+c 202 207 22 reader
+225 23 try:
+c 211 247 22 reader
+300 33 def main() -> None:
+307 34 print(next(later))
+314 35 k = keeper(41)
+316 36 print(next(k))
+323 37 j = keeper(42)
+325 38 print(next(j))
+333 39 raise KeyError("the end")
+f 301 335 33 main
+338 29 saved: list[Box] = []
+345 30 later = reader(saved)
+f 339 346 1 <module>
+349 29 saved: list[Box] = []
+368 33 def main() -> None:
+373 43 main()

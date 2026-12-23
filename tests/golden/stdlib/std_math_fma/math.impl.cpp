@@ -38,27 +38,27 @@ import snakehead;
 
 namespace snk::math {
 
-// L439: def fma(x: float, y: float, z: float, /) -> float:
+// L474: def fma(x: float, y: float, z: float, /) -> float:
 // Fused multiply-add operation.
 //
 // Compute (x * y) + z with a single round.
-double fma(double x, double y, double z)
+SNK_SMALL double fma(double x, double y, double z)
 {
     SNK_LIB_FRAME(double);
-    // L439: def fma(x: float, y: float, z: float, /) -> float:
+    // L474: def fma(x: float, y: float, z: float, /) -> float:
     //           """Fused multiply-add operation.
     //
     //           Compute (x * y) + z with a single round.
     //           """
     //           ...
     double tmp_1 = snakehead::math::fma(x, y, z);
-    SNK_CHECK(439);
+    SNK_CHECK(474);
     return tmp_1;
 }
 
-// L517: def isnan(x: float, /) -> bool:
+// L552: def isnan(x: float, /) -> bool:
 // Return True if x is a NaN (not a number), and False otherwise.
-bool isnan(double x)
+SNK_SMALL bool isnan(double x)
 {
     return snakehead::math::isnan(x);
 }

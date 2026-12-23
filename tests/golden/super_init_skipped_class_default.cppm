@@ -16,6 +16,7 @@ module;
 
 #include <cstddef>
 #include <cstdint>
+#include <utility>
 #include "snakehead/check.hpp"
 
 export module super_init_skipped_class_default;
@@ -82,7 +83,7 @@ struct Maybe : Pair {
     bool ready{};
 
     // L20: def __init__(self, ready: bool) -> None:
-    void init_(bool ready);
+    SNK_SMALL void init_(bool ready);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -127,7 +128,7 @@ struct Point : snakehead::Object {
     void init_(snakehead::Int x, snakehead::Int y, snakehead::Int tags);
 
     // L50: def __post_init__(self) -> None:
-    void post_init_();
+    SNK_SMALL void post_init_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -162,7 +163,7 @@ struct Some : Point {
     snakehead::Int s{};
 
     // L56: def __init__(self, go: bool, x: int) -> None:
-    void init_(bool go, snakehead::Int x);
+    SNK_SMALL void init_(bool go, snakehead::Int x);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -198,7 +199,7 @@ struct Late : Point {
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L63: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -229,7 +230,7 @@ inline constexpr snakehead::TypeTable Late_table_{reflect_pool_, Late_members_, 
 snakehead::list<snakehead::str> names(Pair* p);
 
 // L33: def what(p: Pair) -> str:
-snakehead::str what(Pair* p);
+SNK_SMALL snakehead::str what(Pair* p);
 
 // L70: def pnames(p: Point) -> list[str]:
 snakehead::list<snakehead::str> pnames(Point* p);

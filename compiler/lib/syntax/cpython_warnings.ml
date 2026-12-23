@@ -8,7 +8,10 @@
    a literal (SW8), and a literal subscripted, or indexed by a literal of another type, where it
    cannot be (SW9, SW10). Each error is CPython's own message, the "perhaps you missed a comma?"
    included; it runs on each module's tree before the checker, so the error is the same whatever
-   the checker would have said of the expression. *)
+   the checker would have said of the expression.
+
+   Two SyntaxErrors CPython gives once it has the tree are found here too: a parameter's name
+   given twice, and a bare except clause before another one. *)
 
 module A = Ast
 
@@ -86,12 +89,20 @@ let check_index (v : A.expr) (s : A.expr) =
          (Option.get (literal_type v)) index
      | _ -> ())
 
+(* CPython's symbol table: a function's (a lambda's) parameters have different names *)
+let distinct_parameters (a : A.arguments) =
+  ignore (List.fold_left (fun seen (x : A.arg) ->
+      if List.mem x.name seen then Diag.error x.aloc "duplicate argument '%s' in function definition" x.name;
+      x.name :: seen) []
+      (a.posonlyargs @ a.args @ a.kwonlyargs @ Option.to_list a.vararg @ Option.to_list a.kwarg))
+
 (* An expression; [store]: an assignment's or a loop's target, or a del's, where CPython does not
    check a subscript (its parts are read, and checked). *)
 let rec expr ?(store = false) (e : A.expr) =
   (match e.desc with
    | A.Compare (l, ops, cs) -> check_compare e l ops cs
    | A.Call (f, _, _) -> check_caller f
+   | A.Lambda (a, _) -> distinct_parameters a
    | A.Subscript (v, s) when not store -> check_subscripter v; check_index v s
    | _ -> ());
   match e.desc with
@@ -106,6 +117,7 @@ and comprehensions gs =
   List.iter (fun (g : A.comprehension) -> expr g.iter; expr ~store:true g.target; List.iter (fun x -> expr x) g.ifs) gs
 
 let arguments (a : A.arguments) =
+  distinct_parameters a;
   let arg (x : A.arg) = Option.iter (fun x -> expr x) x.annotation in
   List.iter arg (a.posonlyargs @ a.args @ a.kwonlyargs @ Option.to_list a.vararg @ Option.to_list a.kwarg);
   List.iter (fun x -> expr x) a.defaults;
@@ -131,6 +143,11 @@ let rec stmt (s : A.stmt) =
     List.iter (fun (it : A.withitem) -> e it.context_expr; Option.iter t it.optional_vars) items; body b
   | A.Raise (x, y) -> Option.iter e x; Option.iter e y
   | A.Try (b, hs, o, f) ->
+    let rec last_bare (hs : A.handler list) = match hs with
+      | { htype = None; hloc; _ } :: _ :: _ -> Diag.error hloc "default 'except:' must be last"
+      | _ :: rest -> last_bare rest
+      | [] -> () in
+    last_bare hs;
     body b; List.iter (fun (h : A.handler) -> Option.iter e h.htype; body h.hbody) hs; body o; body f
   | A.Assert (x, m) ->
     (* SW5: codegen_assert *)

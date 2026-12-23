@@ -41,7 +41,10 @@ template <> inline double halve<snakehead::Int>(snakehead::Int x)
     static constexpr snakehead::Function fn_{"halve", "generic_constrained_mono.py", 11};
     SNK_FRAME(double);
     SNK_ENTER();
-    return snakehead::truediv(x, 2);
+    // L12: return x / 2
+    double truediv_1{};
+    SNK_REQUIRE(snakehead::truediv(x, 2, truediv_1), 12);
+    return truediv_1;
 }
 
 template <> inline double halve<double>(double x)
@@ -59,6 +62,8 @@ template <> inline snakehead::str shout<snakehead::str>(snakehead::str x)
     static constexpr snakehead::Function fn_{"shout", "generic_constrained_mono.py", 15};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(x));
+    snakehead::shadow::root<0>(snk_roots_, x);
     return x + "!";
 }
 
@@ -76,10 +81,16 @@ template <class T> T total(snakehead::list<T> xs)
     static constexpr snakehead::Function fn_{"total", "generic_constrained_mono.py", 19};
     SNK_FRAME(T);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(xs), T, T);
+    snakehead::shadow::root<0>(snk_roots_, xs);
     T t = xs[0] - xs[0];
+    snakehead::shadow::root<1>(snk_roots_, t);
+    snakehead::shadow::safe_point();
     for (T x : xs) {
+        snakehead::shadow::root<2>(snk_roots_, x);
+        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(21);
-        t = t + x;
+        snakehead::shadow::root<1>(snk_roots_, t = t + x);
     }
     return t;
 }
@@ -91,9 +102,6 @@ template <> inline double scaled<snakehead::Int, snakehead::Int>(snakehead::Int 
     static constexpr snakehead::Function fn_{"scaled", "generic_constrained_mono.py", 26};
     SNK_FRAME(double);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(x), decltype(k));
-    snakehead::shadow::root<0>(snk_roots_, x);
-    snakehead::shadow::root<1>(snk_roots_, k);
     return snakehead::to_float(x * k) * 1.0;
 }
 

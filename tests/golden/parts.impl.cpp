@@ -18,35 +18,24 @@ import snakehead;
 namespace snk::parts {
 
 // L6: def __init__(self, n: int) -> None:
-void Part::init_(snakehead::Int n)
+SNK_SMALL void Part::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "parts.py", 6};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(this), decltype(n), snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<1>(snk_roots_, n);
     snakehead::set_field(this, &Part::n, &Part::fields_set_,
                          0) = snakehead::stored<snakehead::Int>(this, n);
-    snakehead::shadow::root<1>(snk_roots_, n);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::safe_point();
     snakehead::set_field(this, &Part::label, &Part::fields_set_,
                          1) = snakehead::stored<snakehead::str>(this, "");
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     // L9: self.label = self.describe()
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::str describe_1 = describe();
-    snakehead::shadow::root<2>(snk_roots_, describe_1);
+    snakehead::shadow::root<1>(snk_roots_, describe_1);
     SNK_CHECK(9);
     snakehead::shadow::safe_point();
     snakehead::set_field(this, &Part::label, &Part::fields_set_,
                          1) = snakehead::stored<snakehead::str>(this, describe_1);
-    snakehead::shadow::root<2>(snk_roots_, describe_1);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::shadow::safe_point();
 }
 
 // L11: def describe(self) -> str:
@@ -56,11 +45,9 @@ snakehead::str Part::describe()
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     // L12: return "part " + str(self.n)
+    SNK_REQUIRE(snakehead::field_set_ok(this, &Part::fields_set_, 0, "n"), 12);
     SNK_ROOTS(depth_.context(), decltype(this));
     snakehead::shadow::root<0>(snk_roots_, this);
-    SNK_REQUIRE(snakehead::field_set_ok(this, &Part::fields_set_, 0, "n"), 12);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
     return "part " + snakehead::to_str(snakehead::get_field(this, &Part::n, &Part::fields_set_, 0,
                                                             "n"));
 }
@@ -79,24 +66,19 @@ const snakehead::Descriptor Part::descriptor{"parts.Part", nullptr, &Part::gc_ty
                                              snakehead::object_offset_of<Part>};
 
 // L15: def show(p: Part) -> str:
-snakehead::str show(Part* p)
+SNK_SMALL snakehead::str show(Part* p)
 {
     static constexpr snakehead::Function fn_{"show", "parts.py", 15};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     // L16: return p.label + " / " + str(p.n)
+    SNK_REQUIRE(snakehead::field_set_ok(p, &Part::fields_set_, 1, "label"), 16);
     SNK_ROOTS(depth_.context(), decltype(p), snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, p);
-    SNK_REQUIRE(snakehead::field_set_ok(p, &Part::fields_set_, 1, "label"), 16);
-    snakehead::shadow::root<0>(snk_roots_, p);
-    snakehead::shadow::safe_point();
     snakehead::str tmp_1 = snakehead::get_field(p, &Part::label, &Part::fields_set_, 1,
                                                 "label") + " / ";
     snakehead::shadow::root<1>(snk_roots_, tmp_1);
-    snakehead::shadow::root<0>(snk_roots_, p);
     SNK_REQUIRE(snakehead::field_set_ok(p, &Part::fields_set_, 0, "n"), 16);
-    snakehead::shadow::root<0>(snk_roots_, p);
-    snakehead::shadow::safe_point();
     snakehead::shadow::safe_point();
     return tmp_1 + snakehead::to_str(snakehead::get_field(p, &Part::n, &Part::fields_set_, 0, "n"));
 }

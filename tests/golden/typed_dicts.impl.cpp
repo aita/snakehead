@@ -158,7 +158,7 @@ const snakehead::Descriptor Shelf::descriptor{"Shelf", nullptr, &Shelf::gc_type,
                                               snakehead::object_offset_of<Shelf>};
 
 // L25: def describe(m: Movie) -> str:
-snakehead::str describe(Movie* m)
+SNK_SMALL snakehead::str describe(Movie* m)
 {
     static constexpr snakehead::Function fn_{"describe", "typed_dicts.py", 25};
     SNK_FRAME(snakehead::str);
@@ -185,7 +185,7 @@ snakehead::str describe(Movie* m)
 }
 
 // L31: def make(title: str) -> Movie:
-Movie* make(snakehead::str title)
+SNK_SMALL Movie* make(snakehead::str title)
 {
     static constexpr snakehead::Function fn_{"make", "typed_dicts.py", 31};
     SNK_FRAME(Movie*);
@@ -273,7 +273,6 @@ void main()
     snakehead::shadow::safe_point();
     Movie* alias = late;
     alias->title = snakehead::stored<snakehead::str>(alias, "Later");
-    snakehead::shadow::safe_point();
     snakehead::print(late->title, late->title);
     snakehead::shadow::unroot<10>(snk_roots_);
     snakehead::shadow::safe_point();
@@ -302,7 +301,6 @@ void main()
     SNK_CHECK(54);
     snk_u_1.append(make_1);
     snakehead::shadow::unroot<13>(snk_roots_);
-    snakehead::shadow::safe_point();
     snakehead::print(shelf, snakehead::len(shelf->movies));
     snakehead::shadow::root<12>(snk_roots_, shelf);
     snakehead::shadow::unroot<12>(snk_roots_);

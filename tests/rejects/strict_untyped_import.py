@@ -1,5 +1,5 @@
-# error: 2:18: from json import loads
-from json import loads
+# error: 2:20: from pickle import loads
+from pickle import loads
 
 
 def f() -> int:

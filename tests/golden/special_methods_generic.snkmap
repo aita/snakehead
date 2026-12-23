@@ -7,66 +7,66 @@ g 91
 111 57 class Table[K, V]:
 g 137
 143 58 def __init__(self, make: Callable[[], V]) -> None:
-151 59 self.make = make
-156 60 self.d: dict[K, V] = {}
-f 144 159 58 __init__
-162 62 def __getitem__(self, k: K) -> V:
-169 63 if k not in self.d:
-172 64 self.d[k] = self.make()
-185 65 return self.d[k]
-f 163 186 62 __getitem__
-189 67 def __setitem__(self, k: K, v: V) -> None:
-194 68 self.d[k] = v
-f 190 196 67 __setitem__
-199 70 def __repr__(self) -> str:
-208 71 return f"Table({self.d!r})"
-f 200 209 70 __repr__
-233 40 def __iter__(self) -> Iterator[T]:
-274 41 for x in self.xs:
-284 42 yield x
-c 265 297 40 Box___iter__
-345 25 def __init__(self, xs: list[T]) -> None:
-350 26 self.xs = xs
-f 346 351 25 __init__
-354 28 def __len__(self) -> int:
-359 29 return len(self.xs)
-f 355 360 28 __len__
-363 31 def __getitem__(self, i: int) -> T:
-368 32 return self.xs[i]
-f 364 369 31 __getitem__
-372 34 def __setitem__(self, i: int, x: T) -> None:
-377 35 self.xs[i] = x
-f 373 378 34 __setitem__
-381 37 def __contains__(self, x: T) -> bool:
-386 38 return x in self.xs
-f 382 387 37 __contains__
-390 40 def __iter__(self) -> Iterator[T]:
-f 391 396 40 __iter__
-399 44 def __repr__(self) -> str:
-408 45 return f"Box({self.xs!r})"
-f 400 409 44 __repr__
-412 47 def index(self, x: T) -> int:
-418 48 return self.xs.index(x)
-f 413 421 47 index
-424 50 def count(self, x: T) -> int:
-429 51 return self.xs.count(x)
-f 425 430 50 count
-433 53 def same(self, other: "Box[T]") -> bool:
-438 54 return self.xs == other.xs
-f 434 439 53 same
-442 74 def first[T](b: Box[T]) -> T:
-457 75 for x in b:
-471 76 return x
-l 466 476
-l 477 481
-484 75 for x in b:
-489 77 raise ValueError("empty")
-f 443 491 74 first
-494 89 fs: Table[str, Callable[[int], int]] = Table(lambda: lambda n: n + 1)
-508 91 counts: Table[str, int] = Table(int)
-515 93 lists: Table[str, list[int]] = Table(list)
-522 98 make: Callable[[], str] = str
-529 99 convert: Callable[[int], str] = str
+148 59 self.make = make
+151 60 self.d: dict[K, V] = {}
+f 144 153 58 __init__
+156 62 def __getitem__(self, k: K) -> V:
+163 63 if k not in self.d:
+166 64 self.d[k] = self.make()
+176 65 return self.d[k]
+f 157 177 62 __getitem__
+180 67 def __setitem__(self, k: K, v: V) -> None:
+185 68 self.d[k] = v
+f 181 186 67 __setitem__
+189 70 def __repr__(self) -> str:
+198 71 return f"Table({self.d!r})"
+f 190 199 70 __repr__
+223 40 def __iter__(self) -> Iterator[T]:
+267 41 for x in self.xs:
+279 42 yield x
+c 255 293 40 Box___iter__
+341 25 def __init__(self, xs: list[T]) -> None:
+346 26 self.xs = xs
+f 342 347 25 __init__
+350 28 def __len__(self) -> int:
+355 29 return len(self.xs)
+f 351 356 28 __len__
+359 31 def __getitem__(self, i: int) -> T:
+364 32 return self.xs[i]
+f 360 365 31 __getitem__
+368 34 def __setitem__(self, i: int, x: T) -> None:
+373 35 self.xs[i] = x
+f 369 374 34 __setitem__
+377 37 def __contains__(self, x: T) -> bool:
+382 38 return x in self.xs
+f 378 383 37 __contains__
+386 40 def __iter__(self) -> Iterator[T]:
+f 387 392 40 __iter__
+395 44 def __repr__(self) -> str:
+404 45 return f"Box({self.xs!r})"
+f 396 405 44 __repr__
+408 47 def index(self, x: T) -> int:
+414 48 return self.xs.index(x)
+f 409 417 47 index
+420 50 def count(self, x: T) -> int:
+425 51 return self.xs.count(x)
+f 421 426 50 count
+429 53 def same(self, other: "Box[T]") -> bool:
+434 54 return self.xs == other.xs
+f 430 435 53 same
+438 74 def first[T](b: Box[T]) -> T:
+448 75 for x in b:
+462 76 return x
+l 456 468
+l 469 473
+476 75 for x in b:
+481 77 raise ValueError("empty")
+f 439 483 74 first
+486 89 fs: Table[str, Callable[[int], int]] = Table(lambda: lambda n: n + 1)
+500 91 counts: Table[str, int] = Table(int)
+507 93 lists: Table[str, list[int]] = Table(list)
+514 98 make: Callable[[], str] = str
+521 99 convert: Callable[[int], str] = str
 file special_methods_generic.impl.cpp special_methods_generic.py
 21 9 def __init__(self, n: int) -> None:
 26 10 self.n = n
@@ -90,32 +90,32 @@ f 127 132 98 <lambda>
 136 99 convert: Callable[[int], str] = str
 f 137 142 99 <lambda>
 147 80 def main() -> None:
-188 81 ps = Box([P(1), P(2), P(2)])
-198 82 print(P(2) in ps, P(3) in ps, ps.index(P(2)), ps.count(P(2)), len(ps), ps[0].n, first(ps).n)
-237 83 ds = Box([D(1, "a"), D(2, "b")])
-243 84 print(ds, D(2, "b") in ds, ds.index(D(2, "b")), ds.same(Box([D(1, "a"), D(2, "b")])), [d.n for d in ds])
-l 272 281
-l 282 286
-303 85 print(Box(["x", "y"]), Box([Box([1]), Box([2, 3])]), Box([(1, 2.5)]))
-347 86 ns = Box([1, 2])
-351 87 ns[0] += 10
-358 88 print(ns, sum(ns), list(ns))
-l 368 378
-l 379 383
-l 402 412
-l 413 417
-431 89 fs: Table[str, Callable[[int], int]] = Table(lambda: lambda n: n + 1)
-437 90 print(fs["a"](1), len(fs.d))
-449 91 counts: Table[str, int] = Table(int)
-454 92 counts["a"] += 2
-459 93 lists: Table[str, list[int]] = Table(list)
-465 94 lists["a"].append(1)
-471 95 alias = lists["a"]
-474 96 lists["a"] += [2, 3]
-480 97 print(counts, lists, alias)
-493 98 make: Callable[[], str] = str
-495 99 convert: Callable[[int], str] = str
-498 100 print(repr(make()), convert(5))
-f 148 519 80 main
-522 103 main()
-f 523 530 1 <module>
+187 81 ps = Box([P(1), P(2), P(2)])
+197 82 print(P(2) in ps, P(3) in ps, ps.index(P(2)), ps.count(P(2)), len(ps), ps[0].n, first(ps).n)
+235 83 ds = Box([D(1, "a"), D(2, "b")])
+241 84 print(ds, D(2, "b") in ds, ds.index(D(2, "b")), ds.same(Box([D(1, "a"), D(2, "b")])), [d.n for d in ds])
+l 269 278
+l 279 283
+297 85 print(Box(["x", "y"]), Box([Box([1]), Box([2, 3])]), Box([(1, 2.5)]))
+335 86 ns = Box([1, 2])
+339 87 ns[0] += 10
+346 88 print(ns, sum(ns), list(ns))
+l 356 365
+l 366 370
+l 389 398
+l 399 403
+414 89 fs: Table[str, Callable[[int], int]] = Table(lambda: lambda n: n + 1)
+420 90 print(fs["a"](1), len(fs.d))
+432 91 counts: Table[str, int] = Table(int)
+437 92 counts["a"] += 2
+442 93 lists: Table[str, list[int]] = Table(list)
+448 94 lists["a"].append(1)
+451 95 alias = lists["a"]
+454 96 lists["a"] += [2, 3]
+464 97 print(counts, lists, alias)
+474 98 make: Callable[[], str] = str
+476 99 convert: Callable[[int], str] = str
+479 100 print(repr(make()), convert(5))
+f 148 500 80 main
+503 103 main()
+f 504 511 1 <module>

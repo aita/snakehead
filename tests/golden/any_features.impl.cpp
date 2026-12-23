@@ -41,7 +41,7 @@ const snakehead::Descriptor Event::descriptor{"Event", nullptr, &Event::gc_type,
                                               snakehead::object_offset_of<Event>};
 
 // L18: def __init__(self, label: str) -> None:
-void Node::init_(snakehead::str label)
+SNK_SMALL void Node::init_(snakehead::str label)
 {
     static constexpr snakehead::Function fn_{"__init__", "any_features.py", 18};
     SNK_FRAME(void);
@@ -51,7 +51,7 @@ void Node::init_(snakehead::str label)
 }
 
 // L22: def take(self, v: Any) -> None:
-void Node::take(snakehead::Any v)
+SNK_SMALL void Node::take(snakehead::Any v)
 {
     static constexpr snakehead::Function fn_{"take", "any_features.py", 22};
     SNK_FRAME(void);
@@ -60,7 +60,7 @@ void Node::take(snakehead::Any v)
 }
 
 // L25: def data_or(self, default: int) -> int:
-snakehead::Int Node::data_or(snakehead::Int default_)
+SNK_SMALL snakehead::Int Node::data_or(snakehead::Int default_)
 {
     static constexpr snakehead::Function fn_{"data_or", "any_features.py", 25};
     SNK_FRAME(snakehead::Int);
@@ -95,37 +95,46 @@ bool values::snk_h_step(snakehead::Any& out)
     [[maybe_unused]] static constexpr snakehead::Function fn_{"values", "any_features.py", 51};
     const int snk_h_resume = state;
     state = snakehead::running_state;
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, out);
     switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
         // L52: yield 1
-        out = snakehead::box(snakehead::Int(1));
+        snakehead::shadow::root<1>(snk_roots_, out = snakehead::box(snakehead::Int(1)));
+        snakehead::shadow::safe_point();
         state = 1;
         return true;
     case 1:;
         if (snakehead::raised()) {
             snakehead::tb_here(&fn_, 52);
+            snakehead::shadow::safe_point();
             state = -1;
             return snakehead::raised_out(this);
         }
         // L53: yield "two"
-        out = snakehead::box(snakehead::str("two"));
+        snakehead::shadow::root<1>(snk_roots_, out = snakehead::box(snakehead::str("two")));
+        snakehead::shadow::safe_point();
         state = 2;
         return true;
     case 2:;
         if (snakehead::raised()) {
             snakehead::tb_here(&fn_, 53);
+            snakehead::shadow::safe_point();
             state = -1;
             return snakehead::raised_out(this);
         }
         // L54: yield None
-        out = snakehead::Any();
+        snakehead::shadow::root<1>(snk_roots_, out = snakehead::Any());
+        snakehead::shadow::safe_point();
         state = 3;
         return true;
     case 3:;
         if (snakehead::raised()) {
             snakehead::tb_here(&fn_, 54);
+            snakehead::shadow::safe_point();
             state = -1;
             return snakehead::raised_out(this);
         }
@@ -204,7 +213,7 @@ snakehead::str kind_of(snakehead::Any v)
 
 // L69: @noalloc
 // L70: def tag(n: int) -> Any:
-snakehead::Any tag(snakehead::Int n)
+SNK_SMALL snakehead::Any tag(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"tag", "any_features.py", 70};
     SNK_FRAME(snakehead::Any);
@@ -216,7 +225,7 @@ snakehead::Any tag(snakehead::Int n)
 }
 
 // L76: def maybe(n: int) -> int | str | None:
-std::variant<snakehead::Int, snakehead::str, std::monostate> maybe(snakehead::Int n)
+SNK_SMALL std::variant<snakehead::Int, snakehead::str, std::monostate> maybe(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"maybe", "any_features.py", 76};
     SNK_FRAME(std::variant<snakehead::Int, snakehead::str, std::monostate>);
@@ -257,15 +266,9 @@ void note_closure_1::operator()(snakehead::Any v)
     SNK_FRAME(void);
     SNK_ENTER();
     // L110: seen.append(kind_of(v))
-    SNK_ROOTS(depth_.context(), snakehead::str);
     snakehead::str kind_of_1 = ::snk::any_features::kind_of(v);
-    snakehead::shadow::root<0>(snk_roots_, kind_of_1);
     SNK_CHECK(110);
-    snakehead::shadow::safe_point();
     seen.append(kind_of_1);
-    snakehead::shadow::root<0>(snk_roots_, kind_of_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::safe_point();
 }
 
 void note_closure_1::trace_fields(snakehead::Tracer& t) const
@@ -295,9 +298,8 @@ void main()
               snakehead::Any, snakehead::Any, snakehead::dict<snakehead::str, snakehead::Any>,
               snakehead::Any, snakehead::str, snakehead::Any, snakehead::str,
               snakehead::list<snakehead::Any>, snakehead::list<snakehead::Int>, snakehead::Any,
-              snakehead::Int, snakehead::list<snakehead::Int>, snakehead::str,
-              snakehead::list<snakehead::Any>, snakehead::Any, snakehead::list<snakehead::str>,
-              snakehead::Any);
+              snakehead::list<snakehead::Int>, snakehead::str, snakehead::list<snakehead::Any>,
+              snakehead::Any, snakehead::list<snakehead::str>, snakehead::Any);
     snakehead::stack<Event> event_obj;
     snakehead::shadow::root<0>(snk_roots_, event_obj);
     snakehead::stack<Event> event_obj_1;
@@ -589,7 +591,6 @@ void main()
     m.set("n", snakehead::box(snakehead::Int(1)));
     snakehead::shadow::safe_point();
     m.set("n", m["n"]);
-    snakehead::shadow::safe_point();
     snakehead::Any c = m.setdefault("c", snakehead::box(snakehead::str("x")));
     snakehead::shadow::root<45>(snk_roots_, c);
     snakehead::shadow::safe_point();
@@ -600,7 +601,6 @@ void main()
     SNK_CHECK(142);
     snakehead::print(kind_of_6, snakehead::len(m), m.contains("n"));
     snakehead::shadow::root<46>(snk_roots_, kind_of_6);
-    snakehead::shadow::root<44>(snk_roots_, m);
     snakehead::shadow::unroot<46>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::Any p = m.pop("n");
@@ -615,7 +615,6 @@ void main()
     SNK_CHECK(144);
     snakehead::print(kind_of_7, snakehead::len(m));
     snakehead::shadow::root<48>(snk_roots_, kind_of_7);
-    snakehead::shadow::root<44>(snk_roots_, m);
     snakehead::shadow::unroot<48>(snk_roots_);
     snakehead::shadow::unroot<44>(snk_roots_);
     snakehead::shadow::safe_point();
@@ -634,7 +633,6 @@ void main()
             snakehead::shadow::root<51>(snk_roots_, snk_h_v_x_149_12);
             // L149: [x * 2 for x in mixed if isinstance(x, int) and not isinstance(x, bool)]
             snakehead::Int tmp_7 = snakehead::unbox_int(snk_h_v_x_149_12, nullptr);
-            snakehead::shadow::root<52>(snk_roots_, tmp_7);
             snakehead::shadow::root<51>(snk_roots_, snk_h_v_x_149_12);
             SNK_CHECK(149);
             snk_h_comp_149_12.append(tmp_7 * 2);
@@ -643,30 +641,29 @@ void main()
         }
     }
     snakehead::list<snakehead::Int> small = snk_h_comp_149_12;
-    snakehead::shadow::root<53>(snk_roots_, small);
+    snakehead::shadow::root<52>(snk_roots_, small);
     snakehead::shadow::unroot<50>(snk_roots_);
     // L150: print(small, kind_of())
     snakehead::str kind_of_8 = ::snk::any_features::kind_of(snakehead::Any());
-    snakehead::shadow::root<54>(snk_roots_, kind_of_8);
+    snakehead::shadow::root<53>(snk_roots_, kind_of_8);
     SNK_CHECK(150);
     snakehead::shadow::safe_point();
     snakehead::print(small, kind_of_8);
-    snakehead::shadow::root<54>(snk_roots_, kind_of_8);
-    snakehead::shadow::root<53>(snk_roots_, small);
-    snakehead::shadow::unroot<54>(snk_roots_);
+    snakehead::shadow::root<53>(snk_roots_, kind_of_8);
+    snakehead::shadow::root<52>(snk_roots_, small);
     snakehead::shadow::unroot<53>(snk_roots_);
+    snakehead::shadow::unroot<52>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::Any> again;
-    snakehead::shadow::root<55>(snk_roots_, again);
+    snakehead::shadow::root<54>(snk_roots_, again);
     for (snakehead::Any x_item_2 : mixed) {
-        snakehead::shadow::root<56>(snk_roots_, x_item_2);
+        snakehead::shadow::root<55>(snk_roots_, x_item_2);
         snakehead::shadow::safe_point();
         snakehead::shadow::root<42>(snk_roots_, x = x_item_2);
         SNK_SAFEPOINT(152);
         if (snakehead::any_is_int(x)) {
             snakehead::shadow::root<42>(snk_roots_, x);
             again.append(x);
-            snakehead::shadow::root<42>(snk_roots_, x);
         } else {
             snakehead::shadow::root<42>(snk_roots_, x);
         }
@@ -675,9 +672,9 @@ void main()
     snakehead::shadow::unroot<42>(snk_roots_);
     // L155: print([kind_of(x) for x in again])
     snakehead::list<snakehead::str> snk_h_comp_155_10;
-    snakehead::shadow::root<57>(snk_roots_, snk_h_comp_155_10);
+    snakehead::shadow::root<56>(snk_roots_, snk_h_comp_155_10);
     for (snakehead::Any snk_h_v_x_155_10 : again) {
-        snakehead::shadow::root<58>(snk_roots_, snk_h_v_x_155_10);
+        snakehead::shadow::root<57>(snk_roots_, snk_h_v_x_155_10);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(155);
         // L155: [kind_of(x) for x in again])
@@ -685,10 +682,10 @@ void main()
         SNK_CHECK(155);
         snk_h_comp_155_10.append(kind_of_9);
     }
-    snakehead::shadow::unroot<55>(snk_roots_);
+    snakehead::shadow::unroot<54>(snk_roots_);
     snakehead::print(snk_h_comp_155_10);
-    snakehead::shadow::root<57>(snk_roots_, snk_h_comp_155_10);
-    snakehead::shadow::unroot<57>(snk_roots_);
+    snakehead::shadow::root<56>(snk_roots_, snk_h_comp_155_10);
+    snakehead::shadow::unroot<56>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

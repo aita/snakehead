@@ -24,7 +24,8 @@ open Hir
 (* An expression whose value cannot be changed by evaluating something else:
    literals, locals (not those in a cell, which a closure called may assign), constants, pure
    arithmetic on them, fields of values. *)
-let rec stable (e : expr) =
+let stable_answers : bool Settled.answers = Settled.answers ()
+let rec stable (e : expr) = Settled.ask stable_answers e @@ fun () ->
   match e.e with
   | Local v -> not v.boxed && not (is_rebound v)   (* a call may write either *)
   | Int _ | BigInt _ | Float _ | Bool _ | Str _ | None_ | Const _ | Self | TypeRef _ -> true
@@ -45,7 +46,7 @@ let rec has_raising_call (e : expr) =
   match e.e with
   | Call (c, xs, _) -> Effects.callee_raises c <> [] || any xs
   | CallValue (c, xs, _) -> Effects.value_raises c.ty <> [] || any (c :: xs)
-  | Comp (b, _) -> any (Hir.block_exprs b)
+  | Comp (b, _) -> any (Hir.own_exprs b)
   | _ -> any (Hir.children e)
 
 (* Operands evaluated in Python's order (the lowering's Lexpr.seq_k): one whose evaluation could
@@ -62,6 +63,16 @@ let u64_unread (x : expr) = match x.e with Widen ({ ty = TFixed U64; _ } as y) -
 (* A HasField that needs no test: True, left out of the C++ (Lexpr.static_true) *)
 let static_true (x : expr) = match x.e with HasField (y, f, false) -> has_field_static y f | _ -> false
 
+(* A long chain of int arithmetic, n + n + ..., is a call inside a call for each operator in C++
+   (snakehead::own::add), and compilers limit how deep brackets nest (clang: 256): every
+   [chain_part]-th operator's value goes into a temporary. *)
+let chain_part = 100
+let depth_answers : int Settled.answers = Settled.answers ()
+let rec chain_depth (e : expr) = Settled.ask depth_answers e @@ fun () ->
+  match e.e with Arith (_, a, _) when e.ty = TInt && a.ty = TInt -> 1 + chain_depth a | _ -> 0
+let chain_cut (e : expr) = match e.e with Arith _ when e.ty = TInt -> chain_depth e mod chain_part = 0 | _ -> false
+
+let needs_pre_answers : bool Settled.answers = Settled.answers ()
 let rec seq_needs_pre (xs : expr list) =
   List.exists needs_pre xs
   || begin
@@ -120,7 +131,7 @@ and store_needs_pre k (x : expr) =
    Color(v) and i32(x) checked where they are, operands that
    become temporaries to keep Python's order, a conditional or `and` whose later operands
    have statements of their own. *)
-and needs_pre (x : expr) =
+and needs_pre (x : expr) = Settled.ask needs_pre_answers x @@ fun () ->
   match x.e with
   | Comp _ -> true
   (* a local of dynamic code that may not be assigned yet: read through a checked call *)
@@ -147,7 +158,7 @@ and needs_pre (x : expr) =
   | Call (callee, args, order) ->
     args_need_pre callee args order || (Effects.callee_raises callee <> [] && x.ty <> TNone && not (Effects.call_cannot_raise callee args))
   | Arith _ when Types.int_folded x -> false   (* folded, or literal operands *)
-  | Arith _ when Effects.arith_tested x -> true   (* tested in a temporary *)
+  | Arith _ when Effects.arith_tested x || chain_cut x -> true   (* tested, or cut, in a temporary *)
   | Compare (op, a, _) when Effects.compare_raises op a <> [] -> true   (* tested in a temporary *)
   | Arith (_, a, b) | Compare (_, a, b) | Index (a, b) | Operator (_, _, _, a, b) -> seq_needs_pre [ a; b ]
   | Chain (xs, _) ->
@@ -218,12 +229,20 @@ let collect_vars acc (body : stmt list) =
           if v.vglobal <> None || List.exists (fun (x : var) -> x.vid = v.vid) acc then acc else v :: acc) acc (own_vars s) in
       own_handler_vars acc s)) acc body
 
+(* Whether the C++ exit_ of an __exit__ takes three Anys, as any method of its signature does: dynamic
+   code's, of parameters without annotations, which a call may give any object. The topmost class
+   of the chain says: its overrides are one virtual function. *)
+let rec exit_takes_anys (me : meth) =
+  match Option.bind me.mcls.base (fun b -> find_method b "__exit__") with
+  | Some above -> exit_takes_anys above
+  | None -> Types.is_dyn_exit me
+
 (* Whether an __exit__ uses its exc_type or tb: its C++ exit_ then takes all three arguments
    (the class's descriptor, the exception and its traceback, pointers), as the runtime passes
    them (detail::call_exit); otherwise the exception alone. One that overrides another or is
    overridden takes all three: they are one virtual function. *)
 let exit_takes_three (me : meth) =
-  me.mvirtual || (match me.mcls.base with Some b -> find_method b "__exit__" <> None | None -> false) ||
+  me.mvirtual || exit_takes_anys me || (match me.mcls.base with Some b -> find_method b "__exit__" <> None | None -> false) ||
   match me.msig.params with
   | [ et; _; tb ] ->
     let used = collect_vars [] me.mbody in
@@ -266,6 +285,12 @@ type decision =
   | Param of int  (** the value parameter of the with statement with this id *)
 
 type placement = { decisions : (int, decision) Hashtbl.t; raw_loops : (int, unit) Hashtbl.t; ranges : Ranges.result Lazy.t }
+
+(* reversed(range(a, z, k)) whose bounds the ranges prove 64-bit: its values are, and they are
+   counted on 64 unsigned bits. Any other may pass 64 bits when it runs. *)
+let reversed_64 (ranges : Ranges.result Lazy.t) (a : expr) (z : expr) =
+  let fits x = Ranges.within Ranges.i64_lo Ranges.i64_hi (Ranges.of_expr (Lazy.force ranges) x) in
+  (not !Syntax.Int_mode.bigint) || (fits a && fits z)
 
 (* Where each local is declared; [raw] (the lowering): also mark the range()-proven counters
    (Hir.var.raw) and their loops. *)
@@ -339,8 +364,9 @@ let place ?(raw = true) ?(generator = false) (body : stmt list) ~(params : var l
                 | ForRange (v', _, _, _, _) -> v'.vid = vid | _ -> false) p) > 1) paths
       in
       (* with big integers, a counter is the variable itself only where its values are 64-bit:
-         a start that I2's ranges prove 64-bit, or reversed()'s last value (which faults
-         otherwise), and a stop that keeps the values 64-bit: one I2 proves inside 64 bits
+         a start that I2's ranges prove 64-bit, or reversed()'s last value (outside a generator
+         its loop too runs as a RangeLoop where the range is past 64 bits when it starts), and a
+         stop that keeps the values 64-bit: one I2 proves inside 64 bits
          (past the last value by a step), or one that only a loop of 2**46 steps or more can
          pass (range(n) of a parameter n), outside a generator: where such a stop is past 64
          bits when the loop starts, the loop runs as a snakehead::RangeLoop instead, the body
@@ -363,7 +389,7 @@ let place ?(raw = true) ?(generator = false) (body : stmt list) ~(params : var l
         || Hashtbl.fold (fun _ (s : stmt) ok -> ok && match s.s with
             | ForRange (v', start, stop, step, _) when v'.vid = vid -> (
               match start.e with
-              | Call (Builtin { bk = RangeLast; _ }, _, _) -> true
+              | Call (Builtin { bk = RangeLast; _ }, a :: z :: _, _) -> (not generator) || reversed_64 ranges a z
               | _ -> Ranges.within Ranges.i64_lo Ranges.i64_hi (Ranges.of_expr (Lazy.force ranges) start) && values_64 start stop step)
             | _ -> true) stmts true in
       if raw && v.vty = TInt && start_64 && List.for_all in_own_loop paths && not written_elsewhere && not nested_same then begin
@@ -401,6 +427,13 @@ let place ?(raw = true) ?(generator = false) (body : stmt list) ~(params : var l
 let direct_gen (g : expr) : (func * expr) option =
   match g.e with
   | Call ((Func f | Generic (f, _)), _, _) when f.generator <> None -> Some (f, g)
+  | Call (Method ({ moverrides = []; mbody = [ { s = Return (Some { e = Call (Func f, _, _); _ }); _ } ]; _ } as m), recv :: args, order)
+    when f.generator <> None && is_static_method m ->
+    (* a static method's function takes no receiver, which must then be nothing to evaluate *)
+    (match recv.e with
+     | Local _ | Self | Call (Builtin { bk = ClassObject _; _ }, [], _) ->
+       Some (f, { g with e = Call (Func f, args, List.filter_map (fun i -> if i = 0 then None else Some (i - 1)) order) })
+     | _ -> None)
   | Call (Method { moverrides = []; mbody = [ { s = Return (Some { e = Call (Func f, _, _); _ }); _ } ]; _ }, args, order)
     when f.generator <> None ->
     Some (f, { g with e = Call (Func f, args, order) })
@@ -540,7 +573,7 @@ let deferred_generators (ordered : func list) =
 let order_classes (classes : cls list) : (cls list, cls) result =
   let in_module (d : cls) = List.memq d classes in
   let needs (c : cls) =
-    (match c.base with Some b when in_module b -> [ b ] | _ -> [])
+    (match c.base with Some b when in_module (generic_of b) -> [ generic_of b ] | _ -> [])
     @ List.concat_map (fun f -> List.filter (fun (d : cls) -> d.value && in_module d) (classes_in_ty [] f.fty)) c.fields
   in
   let sorted = ref [] and visiting = ref [] in
@@ -598,7 +631,7 @@ let rec constant_init (x : expr) =
 let rec reads_self (x : expr) =
   match x.e with
   | Self -> true
-  | Comp (b, _) -> List.exists reads_self (Hir.block_exprs b)
+  | Comp (b, _) -> List.exists reads_self (Hir.own_exprs b)
   | _ -> List.exists reads_self (Hir.children x)
 
 (* A check lowered as statements before the value (i32(x), Color(v)): not in a member
@@ -616,3 +649,9 @@ let private_in md name =
   match Hashtbl.find_opt mod_private md with
   | Some ps -> List.exists (fun p -> Names.cpp p = name) ps
   | None -> false
+
+(* A constant another module keeps private (`_K: Final = 10`), which that module's own code may
+   put into this one's (a default argument): written as its value. *)
+let constant_by_value (k : const) =
+  k.kruntime = None && k.kcls = None && k.kmod <> "" && k.kmod <> !cur_mod && private_in k.kmod (Names.cpp k.kname)
+  && (match k.kty with TInt | TFloat | TBool | TStr -> true | _ -> false)

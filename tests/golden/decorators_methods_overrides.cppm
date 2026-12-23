@@ -39,13 +39,13 @@ struct Impl : Base {
     static const snakehead::Descriptor descriptor;
 
     // L26: def m(self, x: int) -> str:
-    snakehead::str m(snakehead::Int x) override;
+    SNK_SMALL snakehead::str m(snakehead::Int x) override;
 
     // L29: @loud def n(self) -> str:
-    snakehead::str _decorated_decorators_methods_overrides_4_Impl_n();
+    SNK_SMALL snakehead::str _decorated_decorators_methods_overrides_4_Impl_n();
 
     // L29: loud def n(self) -> str:
-    snakehead::str n() override;
+    SNK_SMALL snakehead::str n() override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -56,7 +56,7 @@ struct A : snakehead::Object {
     static const snakehead::Descriptor descriptor;
 
     // L45: @plus def m(self, x: int) -> int:
-    snakehead::Int _decorated_decorators_methods_overrides_1_A_m(snakehead::Int x);
+    SNK_SMALL snakehead::Int _decorated_decorators_methods_overrides_1_A_m(snakehead::Int x);
 
     // L45: plus def m(self, x: int) -> int:
     virtual snakehead::Int m(snakehead::Int x);
@@ -70,7 +70,7 @@ struct B : A {
     static const snakehead::Descriptor descriptor;
 
     // L51: def m(self, x: int, /) -> int:
-    snakehead::Int m(snakehead::Int x) override;
+    SNK_SMALL snakehead::Int m(snakehead::Int x) override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -81,7 +81,7 @@ struct C : A {
     static const snakehead::Descriptor descriptor;
 
     // L56: def m(self, x: int) -> int:
-    snakehead::Int m(snakehead::Int x) override;
+    SNK_SMALL snakehead::Int m(snakehead::Int x) override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
