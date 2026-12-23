@@ -462,6 +462,9 @@ struct State {
     Object **log_limit = nullptr;
 };
 
+/* The allocation at which the next step is due (step_wanted()): written here alone. */
+inline void set_step_at(State &s, std::uint64_t at) noexcept { s.step_at = at; }
+
 /* The rest of a heap: its pages, roots, grey stack and sweep (gc.cpp). */
 struct Records;
 
@@ -1001,7 +1004,7 @@ inline void request_mark() noexcept
 {
     detail::State &s = detail::current->state;
     s.mark_asked = !s.marking;
-    s.step_at = 0;
+    detail::set_step_at(s, 0);
 }
 
 /* -- objects kept for their user (Type::keep) ----------------------------------
