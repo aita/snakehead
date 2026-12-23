@@ -693,6 +693,7 @@ type fc = {
   vars : (int, int) Hashtbl.t;
   mutable top : int;
   mutable maxreg : int;
+  mutable fresh : int;  (* a register that holds nothing yet: the next [into] may use it (chain_operand); -1: none *)
   mutable lines : (int * int) list;  (* reversed *)
   mutable line : int;
   mutable handlers : handler list;  (* in order *)
@@ -706,7 +707,7 @@ type fc = {
           its type: the collector traces them by it (docs/design/moving_gc.md, 4.5) *)
 }
 
-let new_fc ~echo = { code = Array.make 64 0; pc = 0; vars = Hashtbl.create 16; top = 0; maxreg = 0; lines = []; line = 0;
+let new_fc ~echo = { code = Array.make 64 0; pc = 0; vars = Hashtbl.create 16; top = 0; maxreg = 0; fresh = -1; lines = []; line = 0;
                      handlers = []; loops = []; finallies = []; echo; self_reg = 0; yields = TNone; rtypes = [] }
 
 let word fc w =
@@ -955,6 +956,9 @@ let unbound_check (x : expr) (v : var) =
             [ { x with loc = { x.loc with line = -1 } }; { e = Str v.vname; ty = TStr; loc = x.loc } ])
   | _ -> None
 
+(* the items of a display evaluated into registers at once (an even number: a dict's come in pairs) *)
+let display_part = 32
+
 let rec expr fc (x : expr) : int =
   match x.e with
   | Local v when unbound_check x v <> None -> let t = temp x.loc fc in into fc (Option.get (unbound_check x v)) t; t
@@ -962,8 +966,17 @@ let rec expr fc (x : expr) : int =
   | Self -> fc.self_reg
   | _ ->
     let t = temp x.loc fc in
+    fc.fresh <- t;
     into fc x t;
     t
+
+(* The left operand of an operator whose value goes to register d. In a chain, a + b + c + ..., it
+   is the chain before it, whose value may be made in d too where nothing is in d yet ([fresh]: a
+   temporary, no variable the operands read), so that a chain of any length needs one register. *)
+and chain_operand fc ~fresh (a : expr) d =
+  match a.e with
+  | Arith _ when fresh -> fc.fresh <- d; into fc a d; d
+  | _ -> expr fc a
 
 (* An expression's value into register d. *)
 (* A literal's Any word (the VM's NaN-boxing, docs/design/microcontroller.md 9.7): an int of 48
@@ -980,6 +993,8 @@ and boxed_literal (x : expr) =
 
 and into fc (x : expr) d =
   let loc = x.loc in
+  let fresh = fc.fresh = d in
+  fc.fresh <- -1;
   let saved = fc.top in
   (match x.e with
    | Int n when Int64.compare n 0L < 0 && (match x.ty with TFixed U64 | TLiteral (TFixed U64, _) -> true | _ -> false) ->
@@ -1110,7 +1125,7 @@ and into fc (x : expr) d =
      (match m with
       | TClass c -> abc fc "ANYIS" d r 1; word fc (classref c)
       | _ -> abc fc "ANYIS" d r 0; word fc (member_kind loc m))
-   | Arith (o, a, b) -> arith fc loc x.ty o a b d
+   | Arith (o, a, b) -> arith fc ~fresh loc x.ty o a b d
    | Neg a when fixed_width loc x.ty <> None -> fixed_call fc loc (Option.get (fixed_width loc x.ty)) 10 a None d
    | Neg a -> let r = expr fc a in abc fc (if kind_of x.ty = KF then "NEGF" else "NEGI") d r 0
    | Not a -> let r = cond fc a in abc fc "NOT" d r 0
@@ -1154,6 +1169,19 @@ and into fc (x : expr) d =
      into fc b d;
      patch fc j (here fc)
    | Index (a, i) -> index fc loc a i d
+   | ListLit xs when List.length xs > display_part ->
+     (* a long display: its first items in registers, then the others added one at a time *)
+     let elt = elt_of loc x.ty in
+     let l = temp loc fc in
+     into fc { x with e = ListLit (List.filteri (fun i _ -> i < display_part) xs) } l;
+     List.iteri (fun i y ->
+         if i >= display_part then begin
+           let saved = fc.top in
+           let r = expr fc y in
+           abc fc (list_op "LAPPEND" elt) l r 0;
+           fc.top <- saved
+         end) xs;
+     abc fc "MOV" d l 0
    | ListLit xs ->
      let base = temps loc fc (List.length xs) in
      List.iteri (fun i e -> into fc e (base + i)) xs;
@@ -1278,9 +1306,9 @@ and fixed_call fc loc w op (a : expr) (b : expr option) d =
   word fc (native "fixed.op");
   if base <> d then abc fc "MOV" d base 0
 
-and arith fc loc ty o (a : expr) (b : expr) d =
+and arith fc ~fresh loc ty o (a : expr) (b : expr) d =
   match (base_ty ty, o) with
-  | _ when is_set ty && (live_view a.ty || live_view b.ty) -> arith fc loc ty o (view_set loc a) (view_set loc b) d
+  | _ when is_set ty && (live_view a.ty || live_view b.ty) -> arith fc ~fresh loc ty o (view_set loc a) (view_set loc b) d
   | _ when is_set ty ->
     let name = match o with A.BitOr -> "or" | A.BitAnd -> "and" | A.Sub -> "sub" | A.BitXor -> "xor" | _ -> unsupported loc "this set operator in the VM" in
     into fc (Semantic.Builtin_facts.call (Dyn name) TAny loc [ a; b ]) d
@@ -1301,7 +1329,7 @@ and arith fc loc ty o (a : expr) (b : expr) d =
     word fc (native "dict.merge");
     if base <> d then abc fc "MOV" d base 0
   | _ when fixed_width loc ty <> None -> fixed_call fc loc (Option.get (fixed_width loc ty)) (fixed_opcode loc o) a (Some b) d
-  | TStr, A.Add -> let ra = expr fc a in let rb = expr fc b in abc fc "CONCAT" d ra rb
+  | TStr, A.Add -> let ra = chain_operand fc ~fresh a d in let rb = expr fc b in abc fc "CONCAT" d ra rb
   | TStr, A.Mult ->
     let s, n = if base_ty a.ty = TStr then (a, b) else (b, a) in
     let ra = expr fc s in let rb = expr fc n in abc fc "STRMUL" d ra rb
@@ -1339,7 +1367,7 @@ and arith fc loc ty o (a : expr) (b : expr) d =
     let ra = expr fc a in let rb = expr fc b in abc fc "DIVI" d ra rb
   | (TInt | TBool | TFloat), _ ->
     let k = kind_of ty in
-    let ra = expr fc a in
+    let ra = chain_operand fc ~fresh a d in
     let rb = expr fc b in
     abc fc (arith_op loc k o) d ra rb
   | t, _ -> unsupported loc "%s arithmetic in the VM" (ty_name t)
@@ -1622,11 +1650,19 @@ and tuple_arg fc loc base n (t : ty) = tuple_args fc loc base n [ t ]
 
 and window fc loc (args : expr list) (order : int list) =
   let n = List.length args in
-  let base = temps loc fc n in
   let arr = Array.of_list args in
   let order = full_order n order in
-  List.iter (fun i -> into fc arr.(i) (base + i)) order;
-  base
+  if order = List.init n Fun.id then begin
+    (* in their order: each register taken as its argument comes, so that a chain of calls,
+       a.f(x).g(y)..., takes one more for each, not a window *)
+    let base = fc.top in
+    List.iter (fun x -> let r = temp loc fc in into fc x r) args;
+    base
+  end else begin
+    let base = temps loc fc n in
+    List.iter (fun i -> into fc arr.(i) (base + i)) order;
+    base
+  end
 
 and call fc loc ty callee args order d =
   (* a Protocol's method on a type parameter bound by it (the checker types the receiver as the
@@ -2005,6 +2041,21 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
     | t -> unsupported loc "an Any narrowed to a %s in the VM" (ty_name t) in
   let dyn name rt xs = into fc (Semantic.Builtin_facts.call (Dyn name) rt loc xs) d in
   match b.bk with
+  | DictLit when is_adict ty && List.length args > display_part ->
+    let t = reg_local fc (temp loc fc) ty loc in
+    let r = expr fc t in
+    into fc (mk (Call (Builtin b, List.filteri (fun i _ -> i < display_part) args, List.init display_part Fun.id)) ty loc) r;
+    let rec go i = function
+      | k :: v :: rest ->
+        if i >= display_part then begin
+          let saved = fc.top in
+          into fc (Semantic.Builtin_facts.call (Dyn "setitem") TNone loc [ t; any_box k; any_box v ]) (temp loc fc);
+          fc.top <- saved
+        end;
+        go (i + 2) rest
+      | _ -> () in
+    go 0 args;
+    abc fc "MOV" d r 0
   | DictLit when is_adict ty -> dyn "builtin:dict_of" ty (List.map any_box args)
   | DictSet when is_adict (arg 0).ty ->
     (* the value first, as CPython evaluates d[k] = v *)
@@ -2033,6 +2084,12 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
     into fc (adict_view loc view (arg 0)) d
   | SetLit when is_set ty ->
     if args = [] then dyn "builtin:set" ty []
+    else if List.length args > display_part then begin
+      (* (through a list; of constants, CPython's set is a copy of the frozenset it keeps) *)
+      let set x = Semantic.Builtin_facts.call (Dyn "builtin:set") ty loc [ x ] in
+      let s = set (mk (ListLit (List.map any_box args)) (TList TAny) loc) in
+      into fc (if b.info.bcall = CFunc "snakehead::set_constant" then set s else s) d
+    end
     else dyn (if b.info.bcall = CFunc "snakehead::set_constant" then "builtin:set_ofc" else "builtin:set_of") ty (List.map any_box args)
   | Len when is_set (arg 0).ty -> dyn "len" TInt [ arg 0 ]
   | Sorted when is_set (arg 0).ty ->
@@ -2200,7 +2257,13 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
     let value_kind = match base_ty ty with TDict (_, v) -> list_kind v + 1 | _ -> 0 in
     abc fc "NEWDICT" t key_kind value_kind;
     let rec go = function
-      | k :: v :: rest -> let rk = expr fc k in let rv = expr fc v in abc fc "DSET" t rk rv; go rest
+      | k :: v :: rest ->
+        let saved = fc.top in
+        let rk = expr fc k in
+        let rv = expr fc v in
+        abc fc "DSET" t rk rv;
+        fc.top <- saved;
+        go rest
       | _ -> () in
     go args;
     abc fc "MOV" d t 0
