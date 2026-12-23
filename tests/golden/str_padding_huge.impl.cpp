@@ -168,12 +168,15 @@ void main()
                     if (k == 8 && w < -std::int64_t{4611686018427387904}) {
                         continue;
                     }
+                    if (k == 12 && w == (-std::int64_t{9223372036854775807} - 1)) {
+                        continue;
+                    }
                     snakehead::try_(
                         [&] {
                             SNK_FRAME(void);
                             snakehead::str r = ::snk::str_padding_huge::run(k, w);
                             snakehead::shadow::root<4>(snk_roots_, r);
-                            SNK_CHECK(27);
+                            SNK_CHECK(29);
                             snakehead::print(k, w, snakehead::len(r), r.slice(0, 20));
                             snakehead::shadow::root<3>(snk_roots_, k);
                             snakehead::shadow::root<1>(snk_roots_, w);
@@ -198,7 +201,7 @@ void snk_h_top()
     SNK_FRAME(void);
     SNK_ENTER();
     ::snk::str_padding_huge::main();
-    SNK_CHECK(33);
+    SNK_CHECK(35);
     snakehead::shadow::safe_point();
 }
 
@@ -216,12 +219,12 @@ void snk_h_init()
     }
 }
 
-// L33: main()
+// L35: main()
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
     ::snk::str_padding_huge::snk_h_init();
-    SNK_CHECK(33);
+    SNK_CHECK(35);
 }
 
 }  // namespace snk::str_padding_huge
