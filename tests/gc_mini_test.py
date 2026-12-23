@@ -5,7 +5,9 @@
 
 Each runtime/tests/gc_mini/test_*.cpp is built with runtime/src/gc/mini.cpp alone and run; it
 prints its result and exits 0 when it passes. A test with a line `// gc_mini_test: also FLAGS`
-is built and run a second time with those flags too. They are built at -O0: a test that checks a block
+is built and run a second time with those flags too. A test is built with SNAKEHEAD_GC_MINI_NO_GROW
+(its arena does not grow when full: most fill it on purpose) unless it has a line
+`// gc_mini_test: grows`. They are built at -O0: a test that checks a block
 moved must leave no copy of its address in a register the conservative scan would take for a pin.
 """
 from __future__ import annotations
@@ -31,13 +33,16 @@ def main() -> int:
     tests = sorted((RUNTIME / "tests" / "gc_mini").glob("test_*.cpp"))
     runs: list[tuple[Path, list[str]]] = []
     for src in tests:
-        runs.append((src, []))
-        m = re.search(r"^// gc_mini_test: also (.+)$", src.read_text(encoding="utf-8"), re.M)
+        text = src.read_text(encoding="utf-8")
+        base = [] if re.search(r"^// gc_mini_test: grows$", text, re.M) else ["-DSNAKEHEAD_GC_MINI_NO_GROW"]
+        runs.append((src, base))
+        m = re.search(r"^// gc_mini_test: also (.+)$", text, re.M)
         if m:
-            runs.append((src, m.group(1).split()))
+            runs.append((src, base + m.group(1).split()))
     with tempfile.TemporaryDirectory() as tmp:
         for i, (src, extra) in enumerate(runs):
-            name = src.name + (f" ({' '.join(extra)})" if extra else "")
+            shown = [f for f in extra if f != "-DSNAKEHEAD_GC_MINI_NO_GROW"]
+            name = src.name + (f" ({' '.join(shown)})" if shown else "")
             exe = Path(tmp) / f"{src.stem}_{i}"
             r = subprocess.run([a.cxx, *flags, *extra, str(src), str(RUNTIME / "src" / "gc" / "mini.cpp"), "-o", str(exe),
                                 "-lpthread"], capture_output=True, text=True)

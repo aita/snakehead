@@ -48,9 +48,36 @@ Source files: `runtime/include/snakehead/gc/mini.hpp`, `runtime/src/gc/mini.cpp`
 
 ### Layout
 
-- **One arena** in 8-byte granules, with four bitmaps: start, allocated, marked and "shifted".
-  `SNAKEHEAD_GC_MINI_ARENA` sets its size; the default is 128 KiB on a 32-bit target and 8 MiB on
-  a 64-bit one. A board can give the arena itself with `set_arena`.
+- **An arena** is a range in 8-byte granules, with four bitmaps (start, allocated, marked and
+  "shifted") and its own mark stack. `SNAKEHEAD_GC_MINI_ARENA` sets the first arena's size; the
+  default is 128 KiB on a 32-bit target and 8 MiB on a 64-bit one. A board can give the arena
+  itself with `set_arena`.
+- **A large-object arena** (optional) takes every allocation of `SNAKEHEAD_GC_MINI_LARGE` bytes or
+  more (default 4096). Its blocks never move: a compaction slides only the small ones, so a big
+  integer or a list's buffer that is live does not stand where the small blocks would close up,
+  and the large blocks do not have to fit between pinned small ones. A board gives it with
+  `set_large_arena`, or `SNAKEHEAD_GC_MINI_LARGE_ARENA` bytes of static memory. CPython (`malloc`
+  past 512 bytes), Go (a span of its own past 32 KiB), .NET (the large object heap) and V8 (the
+  large object space) do the same, by size; MicroPython has one heap and no such space.
+- **More arenas when full** (optional). When an allocation finds no block even after a
+  collection that compacts, the port's `more` hook may give another arena: as large as the
+  arenas of its kind so far, so that the room doubles, up to 16 arenas. On a Linux host it is
+  `malloc` unless `SNAKEHEAD_GC_MINI_NO_GROW`; a board has none unless its port sets it (on
+  FreeRTOS, the heap's `pvPortMalloc` with the malloc-failed hook in mind). MicroPython's ESP32
+  port grows its heap from the system's in the same way (a split heap).
+- **An allocation** takes from an arena of its kind first (large or not), then from the others,
+  before it fails.
+- **Measured** (`tests/corpus_test.py --gc-mini`, clang, 64-bit host):
+  - The corpus in 256 KiB gives CPython's output as before, and also split into 192 KiB and a
+    64 KiB large-object arena. The four programs that need more (`MINI_ARENA_NEEDS`) need it
+    still.
+  - With `--gc-mini-grow` all four run in arenas the host's `malloc` gives, with CPython's output.
+  - The large-object arena does not lower what those four need. `int_divide_big` runs out of
+    1 MiB whether it is one arena or split 768 + 256, 512 + 512 or 384 + 384 KiB: its big
+    integers are of many sizes, and the large arena, which never moves them, fragments in turn.
+    `int_big` runs out of 320 KiB split any way: one 64 KiB list buffer finds room in no arena.
+    The large arena helps where small objects pin the arena between large ones; it is not on by
+    default, and a board that wants it gives it.
 - **Free lists** are segregated: one per exact size up to 16 granules, then a first-fit list for
   larger blocks.
 - **The sweep** joins adjacent free and dead blocks into one block.
@@ -63,8 +90,9 @@ Source files: `runtime/include/snakehead/gc/mini.hpp`, `runtime/src/gc/mini.cpp`
   - every task's stack (on FreeRTOS they lie in its heap, inside bss);
   - the registers, spilled with `__builtin_unwind_init` and `setjmp`.
 
-  A word is a pointer if it falls inside the arena on an allocated block. The start bitmap finds a
-  block from an interior pointer.
+  A word is a pointer if it falls inside an arena on an allocated block. The start bitmap finds a
+  block from an interior pointer. The arenas, and the collector's own record of them, are left
+  out of the scan: the record holds the lowest arena's start, which would pin its first block.
 - **Its own tables are invisible to the scan.** The tables of finalizable, rescanned and kept
   objects store each pointer bitwise-complemented, so the scan does not find them there.
 - **The mark stack** is bounded. When it overflows, the collector rescans the arena for marked
@@ -90,12 +118,13 @@ Source files: `runtime/include/snakehead/gc/mini.hpp`, `runtime/src/gc/mini.cpp`
 ### When it collects, and stopping the world
 
 - **Trigger.** `collect_step` collects once the bytes allocated since the last collection reach
-  the larger of a quarter of the arena and the live size.
+  the larger of a quarter of the arenas and the live size.
 - **Port hooks.** A port (`mini::Port`) gives:
   - `lock`/`unlock`, around allocation;
   - `stop_world`/`start_world`, around a collection;
   - `add_ranges`, the root ranges;
-  - `micros`, a clock to time pauses.
+  - `micros`, a clock to time pauses;
+  - `more`, another arena when the ones there are are full (above).
 
   On FreeRTOS:
   - `lock`/`unlock` take a recursive mutex;

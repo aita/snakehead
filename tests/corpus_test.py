@@ -18,7 +18,9 @@ generated C++ and the runtime's headers use no identifier C++ reserves; with
 With --gc-mini[=BYTES] every program is built with the mini collector of the microcontrollers
 (`--gc mini`: conservative roots, a collection inside an allocation) in a small arena (default
 256 KiB, the Pico's 128 KiB for 64-bit pointers), so that it collects many times in each
-program; its builds go to their own directories. With SNAKEHEAD_GC_MINI_STRESS=N in the
+program; its builds go to their own directories. The arena does not grow (SNAKEHEAD_GC_MINI_NO_GROW:
+the program must fit a board's RAM) unless --gc-mini-grow; --gc-mini-large=BYTES gives it a
+large-object arena of BYTES as well (SNAKEHEAD_GC_MINI_LARGE_ARENA). With SNAKEHEAD_GC_MINI_STRESS=N in the
 environment, the programs collect before every N-th allocation as well, and with
 SNAKEHEAD_GC_MINI_MOVE=1 every collection compacts, poisoning what the blocks leave
 (mini.cpp; docs/design/moving_gc.md).
@@ -499,7 +501,8 @@ MINI_ARENA_NEEDS = {
     "int_big": 384 << 10,
     # numbers of up to 60,000 bits, their products and quotients live at once, and the blocks
     # they leave too small for the next: out of 1 MiB with 745 KiB live (the shadow stack on
-    # or off)
+    # or off; a large-object arena out of the same 1 MiB does not help). --gc-mini-grow runs
+    # it, as it runs the others here
     "int_divide_big": 2 << 20,
 }
 
@@ -531,6 +534,10 @@ def main() -> int:
     ap.add_argument("--gc-mini", type=int, nargs="?", const=MINI_ARENA, metavar="BYTES",
                     help="build with the mini collector (--gc mini) in an arena of BYTES (default "
                          f"{MINI_ARENA}), so that it collects often; clang and GCC")
+    ap.add_argument("--gc-mini-large", type=int, metavar="BYTES",
+                    help="with --gc-mini: a large-object arena of BYTES as well (SNAKEHEAD_GC_MINI_LARGE_ARENA)")
+    ap.add_argument("--gc-mini-grow", action="store_true",
+                    help="with --gc-mini: the arenas grow from malloc when full (not SNAKEHEAD_GC_MINI_NO_GROW)")
     ap.add_argument("--assert-ranges", action="store_true",
                     help="check every range the compiler proved where it runs (snakehead build --assert-ranges): the range rules' soundness test")
     ap.add_argument("--require-lld", action="store_true",
@@ -557,7 +564,9 @@ def main() -> int:
             ap.error("--gc-mini takes clang and GCC toolchains only (SNAKEHEAD_CLANG_FLAGS)")
         base = build_env if build_env is not None else dict(os.environ)
         build_env = {**base, "SNAKEHEAD_CLANG_FLAGS": (base.get("SNAKEHEAD_CLANG_FLAGS", "")
-                     + f" -DSNAKEHEAD_GC_MINI -DSNAKEHEAD_GC_MINI_ARENA={args.gc_mini}u").strip()}
+                     + f" -DSNAKEHEAD_GC_MINI -DSNAKEHEAD_GC_MINI_ARENA={args.gc_mini}u"
+                     + (f" -DSNAKEHEAD_GC_MINI_LARGE_ARENA={args.gc_mini_large}u" if args.gc_mini_large else "")
+                     + ("" if args.gc_mini_grow else " -DSNAKEHEAD_GC_MINI_NO_GROW")).strip()}
     rows = ["| program | toolchain | stdout | exit status | exception | report |", "|---|---|---|---|---|---|"]
     ok = True
     # stubgen reads C++ with clang: checked when a clang toolchain is tested
@@ -595,6 +604,8 @@ def main() -> int:
             out = BUILD / (label.replace(" ", "-") + ("-headers" if headers else "") + ("-poison" if args.poison_frames else "") + ("-freed" if args.poison_freed else "")
                          + ("-store" if args.store_entry else "") + ("-stress" if args.stress else "")
                          + (f"-mini{args.gc_mini}" if args.gc_mini is not None else "")
+                         + (f"-large{args.gc_mini_large}" if args.gc_mini is not None and args.gc_mini_large else "")
+                         + ("-grow" if args.gc_mini is not None and args.gc_mini_grow else "")
                          + ("-asserted" if args.assert_ranges else ""))
             cmd = [str(args.snakehead), "build", str(ROOT / snakehead_file), "--cc", cc, "-o", str(out), *form,
                    *(["--release"] if release and not args.release else [])]
@@ -654,7 +665,8 @@ def main() -> int:
             stdout_known = stdout_known or wasm_known
             # with the mini collector, a program that needs a larger arena than the one given
             if (args.gc_mini is not None and "gc-mini: " in r.stderr and " bytes asked for" in r.stderr
-                    and MINI_ARENA_NEEDS.get(program, 0) > args.gc_mini):
+                    and not args.gc_mini_grow
+                    and MINI_ARENA_NEEDS.get(program, 0) > args.gc_mini + (args.gc_mini_large or 0)):
                 rows.append(f"| {program} | {label} | arena too small: needs {MINI_ARENA_NEEDS[program] >> 10} KiB | | | |")
                 continue
             # on WebAssembly, a recursion past its limit (KNOWN_WASM_DEPTH)
@@ -687,7 +699,9 @@ def main() -> int:
     if args.store_entry:
         rows.insert(0, "Built with T7's store entry on (--store-entry).\n")
     if args.gc_mini is not None:
-        rows.insert(0, f"Built with the mini collector in an arena of {args.gc_mini} bytes (--gc-mini).\n")
+        rows.insert(0, f"Built with the mini collector in an arena of {args.gc_mini} bytes (--gc-mini)"
+                    + (f", a large-object arena of {args.gc_mini_large}" if args.gc_mini_large else "")
+                    + (", growing" if args.gc_mini_grow else "") + ".\n")
     if args.poison_freed:
         rows.insert(0, "Freed cells filled with a pattern (--poison-freed).\n")
     if args.assert_ranges:

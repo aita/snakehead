@@ -11,6 +11,13 @@
  *   the next; free blocks are on segregated lists (exactly n granules for n up to
  *   16, first fit above). There is no header of the collector's in an object: the
  *   gc::Object header the runtime already writes is all.
+ * - **More arenas.** A large-object arena (set_large_arena, or
+ *   SNAKEHEAD_GC_MINI_LARGE_ARENA bytes of static memory) takes the allocations of
+ *   SNAKEHEAD_GC_MINI_LARGE bytes or more (default 4096), and its blocks never
+ *   move, so that a compaction slides only the small ones. When an allocation finds
+ *   no block even after a collection that compacts, the port's `more` may give
+ *   another arena (on a Linux host, malloc, unless SNAKEHEAD_GC_MINI_NO_GROW). An
+ *   allocation takes from an arena of its kind first, then from the others.
  * - **Roots.** Those of gc.hpp (Root, root tracers), and every word of the ranges
  *   it scans (the program's data and bss, the C heap, the stacks): a word that
  *   points into an allocated block, at its start or inside it, keeps the block.
@@ -45,6 +52,9 @@ struct Port {
     void (*start_world)() noexcept = nullptr;
     void (*add_ranges)(void (*add)(const void *lo, const void *hi)) noexcept = nullptr;
     std::uint64_t (*micros)() noexcept = nullptr;
+    /* another arena of at least `at_least` bytes, for large objects or not: the memory, with
+       its size in *got, or null (none: the allocation fails). The collector keeps it. */
+    void *(*more)(std::size_t at_least, bool large, std::size_t *got) noexcept = nullptr;
 };
 void set_port(const Port &port) noexcept;
 
@@ -53,9 +63,14 @@ void set_port(const Port &port) noexcept;
  * 8 MiB on a 64-bit host, 128 KiB on a 32-bit target). */
 bool set_arena(void *mem, std::size_t bytes) noexcept;
 
+/* A large-object arena (see the top): false when there are already 16 arenas or it is under
+ * 4 KiB. */
+bool set_large_arena(void *mem, std::size_t bytes) noexcept;
+
 /* What the arena holds now and what the last collection did. */
 struct Figures {
-    std::size_t arena_bytes = 0;    /* the blocks' bytes */
+    std::size_t arena_bytes = 0;    /* the blocks' bytes, of every arena */
+    std::size_t arenas = 0;         /* the arenas: the first, a large one, those `more` gave */
     std::size_t live_bytes = 0;     /* after the last collection */
     std::size_t free_bytes = 0;     /* now */
     std::size_t largest_free = 0;   /* after the last collection: the largest block */
