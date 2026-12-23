@@ -34,6 +34,8 @@ def main() -> None:
             show(n, length, "big", False)
             show(n, length, "big", True)
     show(5, -1, "big", False)
+    show(5, 2**63, "big", False)
+    show(5, -(2**70), "big", False)
     print(
         (5).to_bytes(),
         (513).to_bytes(3),

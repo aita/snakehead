@@ -116,11 +116,17 @@ VALUE_STRUCT_INSTANCE = "a parameter the calls pass a class and a frozen datacla
 # key (see the docstring) -> why inference cannot recover it yet
 KNOWN_GAPS: dict[str, str] = {
     "tests/cases/dataclass_eq_inherited.py::same": BASE_CLASS_PARAMETER,
+    "tests/cases/dynamic_equal_raises.py::nest": DYNAMIC_MODULE,
+    "tests/cases/dynamic_equal_raises.py::tuple_nest": DYNAMIC_MODULE,
     "tests/cases/exception_in_args_text.py::Wrap.__init__": BASE_CLASS_PARAMETER,
     "tests/cases/module_var_augmented_unassigned.py::f": LOOPED_FUNCTIONS,
     "tests/cases/module_var_augmented_unassigned.py::g": LOOPED_FUNCTIONS,
     "tests/cases/module_var_augmented_unassigned.py::h": LOOPED_FUNCTIONS,
     "tests/cases/module_var_augmented_unassigned.py::inner": MODULE_VAR_UNTYPED,
+    "tests/cases/next_genexp_order.py::Box.changing": MODULE_VAR_UNTYPED,
+    "tests/cases/next_genexp_order.py::S.__init__": PLACEHOLDER_USE,
+    "tests/cases/next_genexp_order.py::items": MODULE_VAR_UNTYPED,
+    "tests/cases/next_genexp_order.py::main": MODULE_VAR_UNTYPED,
     "tests/cases/protocol_name_field.py::Sq.area": PROTOCOL_CONFORMANCE,
     "tests/cases/protocol_name_field.py::Holder.__init__": BY_DESIGN_PROTOCOL,
     "tests/cases/protocol_name_field.py::one": BY_DESIGN_ONE_INSTANCE,

@@ -1027,6 +1027,8 @@ std::uint64_t hash_key(const bytes& b) { return static_cast<std::uint64_t>(detai
 
 bytes int_to_bytes(Int n, Int length, const str& byteorder, bool is_signed)
 {
+    if (length > Int(INT64_MAX) || length < Int(INT64_MIN))
+        return raise_kind(FaultKind::OverflowError, "Python int too large to convert to C ssize_t"), bytes();
     const bool little = byteorder == "little";
     if (!little && byteorder != "big")
         return raise_kind(FaultKind::ValueError, "byteorder must be either 'little' or 'big'"), bytes();

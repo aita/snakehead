@@ -101,7 +101,17 @@ void main()
     }
     ::snk::int_to_bytes::show(5, -1, "big", false);
     SNK_CHECK(36);
-    // L37: print(
+    ::snk::int_to_bytes::show(5,
+                              ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 8u}}; return snakehead::bigint::constant_int(k); }()),
+                              "big", false);
+    SNK_CHECK(37);
+    snakehead::shadow::safe_point();
+    ::snk::int_to_bytes::show(5,
+                              ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, -3, {0u, 0u, 1024u}}; return snakehead::bigint::constant_int(k); }()),
+                              "big", false);
+    SNK_CHECK(38);
+    snakehead::shadow::safe_point();
+    // L39: print(
     //          (5).to_bytes(),
     //          (513).to_bytes(3),
     //          (513).to_bytes(byteorder="little", length=2),
@@ -109,19 +119,19 @@ void main()
     //      )
     snakehead::bytes tmp_1 = snakehead::int_to_bytes(5, 1, "big", false);
     snakehead::shadow::root<4>(snk_roots_, tmp_1);
-    SNK_CHECK(38);
+    SNK_CHECK(40);
     snakehead::shadow::safe_point();
     snakehead::bytes tmp_2 = snakehead::int_to_bytes(513, 3, "big", false);
     snakehead::shadow::root<5>(snk_roots_, tmp_2);
-    SNK_CHECK(39);
+    SNK_CHECK(41);
     snakehead::shadow::safe_point();
     snakehead::bytes tmp_3 = snakehead::int_to_bytes(513, 2, "little", false);
     snakehead::shadow::root<6>(snk_roots_, tmp_3);
-    SNK_CHECK(40);
+    SNK_CHECK(42);
     snakehead::shadow::safe_point();
     snakehead::bytes tmp_4 = snakehead::int_to_bytes(snakehead::Int(true), 2, "big", false);
     snakehead::shadow::root<7>(snk_roots_, tmp_4);
-    SNK_CHECK(41);
+    SNK_CHECK(43);
     snakehead::shadow::safe_point();
     snakehead::print(
             snakehead::line_arg(tmp_1),
@@ -129,12 +139,12 @@ void main()
             snakehead::line_arg(tmp_3),
             snakehead::line_arg(tmp_4));
     snakehead::shadow::safe_point();
-    // L43: print(
+    // L45: print(
     //          len((7).to_bytes(1000, "little")), (-7).to_bytes(20, "big", signed=True).hex()
     //      )
     snakehead::bytes tmp_5 = snakehead::int_to_bytes(7, 1000, "little", false);
     snakehead::shadow::root<8>(snk_roots_, tmp_5);
-    SNK_CHECK(44);
+    SNK_CHECK(46);
     snakehead::shadow::safe_point();
     snakehead::Int snk_u = snakehead::len(
             snakehead::line_arg(tmp_5));
@@ -142,7 +152,7 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::bytes tmp_6 = snakehead::int_to_bytes(-7, 20, "big", true);
     snakehead::shadow::root<10>(snk_roots_, tmp_6);
-    SNK_CHECK(44);
+    SNK_CHECK(46);
     snakehead::shadow::safe_point();
     snakehead::print(snk_u, tmp_6.hex());
     snakehead::shadow::root<9>(snk_roots_, snk_u);

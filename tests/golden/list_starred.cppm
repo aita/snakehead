@@ -27,7 +27,7 @@ struct A : snakehead::Object {
     void init_(snakehead::Int x);
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const;
+    virtual snakehead::str repr_() const;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -44,6 +44,22 @@ struct B : snakehead::Object {
 
     // (the __repr__ @dataclass generates)
     snakehead::str repr_() const;
+
+    void trace_fields(snakehead::Tracer& t) const;
+};
+
+// L32: @dataclass
+// L33: class C(A):
+struct C : A {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::Int z{};
+
+    // (the __init__ @dataclass generates)
+    void init_(snakehead::Int x, snakehead::Int z = 0);
+
+    // (the __repr__ @dataclass generates)
+    snakehead::str repr_() const override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -81,7 +97,16 @@ snakehead::Int grow(snakehead::list<snakehead::Int> xs);
 // L28: def chain(n: int) -> list[int]:
 snakehead::list<snakehead::Int> chain(snakehead::Int n);
 
-// L32: def main() -> None:
+// L37: def side(xs: list[int], n: int) -> list[int]:
+snakehead::list<snakehead::Int> side(snakehead::list<snakehead::Int> xs, snakehead::Int n);
+
+// L43: def parts() -> None:
+void parts();
+
+// L55: def many(xs: list[int]) -> int:
+snakehead::Int many(snakehead::list<snakehead::Int> xs);
+
+// L203: def main() -> None:
 void main();
 
 }  // namespace snk::list_starred

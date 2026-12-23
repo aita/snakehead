@@ -29,7 +29,180 @@ def chain(n: int) -> list[int]:
     return [] if n == 0 else [*chain(n - 1), n]
 
 
+@dataclass
+class C(A):
+    z: int = 0
+
+
+def side(xs: list[int], n: int) -> list[int]:
+    print("side", n)
+    xs.append(n)
+    return xs
+
+
+def parts() -> None:
+    xs = [1]
+    print([[y for y in xs], *[side(xs, 2)], [y + 1 for y in xs], *([z] for z in xs)])
+    print(
+        [*side(xs, 3), *side(xs, 4), len(xs), *xs],
+        [len([*xs, 1]), *[1, *[2, *[3, *xs]]]],
+    )
+    cs = [C(5)]
+    items: list[A] = [A(1), *cs]
+    print(items, [A(3), *cs], [*cs, A(4)])
+
+
+def many(xs: list[int]) -> int:
+    return len(
+        [
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            *xs,
+            1,
+        ]
+    )
+
+
 def main() -> None:
+    parts()
+    print(many([1, 2]))
     xs = [1, 2]
     print([0, *xs, 3], [*xs], [*xs, *xs, 7, 8, *xs], [*xs, grow(xs)], [grow(xs), *xs])
     ys = [*xs]

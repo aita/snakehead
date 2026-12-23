@@ -448,10 +448,10 @@ supported yet. Dynamic code unpacks at run time (`unpack:1*2`: one target before
 after). `tests/cases/star_targets.py`, `tests/cases/star_targets_module.py`,
 `tests/vm/cases/dynamic_star_targets.py`, `tests/rejects/unpack_starred_*.py`.
 
-**Stars in a list display** (`[a, *xs, b]`): the list of its parts joined with `+`, the items between
-two stars and a copy of what each star gives, made where it is written (`Check.starred_list`: `[x for
-x in xs]`, so a star takes what a `for` loop takes). Without a type expected every part must fit one
-part's element type. A star in a set or tuple display is not supported.
+**Stars in a list display** (`[a, *xs, b]`): a new list of the first items, extended by each part where
+it is written (`Check.starred_list`): a list a star names as it is, what any other iterable a `for`
+loop takes gives. Without a type expected, every part must fit the element type of one of them (no int
+becomes a float: annotate the variable). A star in a set or tuple display is not supported.
 
 `tuple(x)` makes a tuple of a list's items as they are then (`snakehead::to_tuple`, which
 copies them: a later change to the list does not reach it), of another iterable's (below), and of
@@ -635,9 +635,12 @@ their facts in `Builtin_facts` (`tests/cases/builtins_more.py`):
   the program is compiled; `issubclass(C, (B, D))` too. Anything else is rejected.
 - **`next(e for x in xs if c)`**, with a default or without: the loops, left at the first element
   (a comprehension of its own kind, `Check.next_of_genexp`), StopIteration or the default where there
-  is none. The default is a name or a constant. One that a function assigns (`global`, `nonlocal`)
-  needs the first iterable to be a name or an attribute: CPython evaluates that iterable first, here
-  the default is first.
+  is none. CPython evaluates the first iterable, then the default, then runs the loops. Where the
+  default is neither a constant nor a local this function alone assigns, the iterable is held in a
+  hidden local first (`Check.hold_iterable`); an iterator made in the expression (a generator's
+  call, an object with `__iter__`) cannot be, and is a compile-time error: assign it to a variable.
+  A StopIteration raised inside becomes `RuntimeError("generator raised StopIteration")`, as in a
+  generator (`Check.genexp_body`). Not in a module of dynamic code yet.
 - `iter(xs)`, `reversed(xs)`, `map(f, xs, ...)`, `filter(f, xs)`, `zip(xs, ...)` and
   `enumerate(xs, start)` give iterators: script-heap
   objects with a generator's protocol (`snakehead::Iterator<T>`), so they are `Iterator[T]` values

@@ -9,5 +9,5 @@ static constexpr snakehead::Function snk_module_{"<module>", "int_to_bytes.py", 
 
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(snk::int_to_bytes::main, argc, argv, &snk_module_, 49);
+    return snakehead::run_main(snk::int_to_bytes::main, argc, argv, &snk_module_, 51);
 }
