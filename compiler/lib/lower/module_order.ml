@@ -53,8 +53,26 @@ let reads_module_var (body : stmt list) =
       | _ -> ())) body;
   !writes || List.exists e (Hir.block_exprs body)
 
-(* A class whose methods name a class or a generator defined after it, or read a module
-   variable: they are defined out of line, after the last class. *)
+(* The Protocols of [m]'s own that constrain the template [f] is: C++ knows one's concept only
+   after its definition, so [f]'s prototype follows it. *)
+let constraints (m : string) (f : func) =
+  List.filter_map (fun (t : Syntax.Ast.type_param) ->
+      match Hashtbl.find_opt protocol_tvars t.tname with
+      | Some p when p.cmod = m -> Some p
+      | _ -> None) f.fast.type_params
+
+let rec funcs_called (body : stmt list) =
+  let rec e (x : expr) =
+    (match x.e with
+     | Call ((Func f | Generic (f, _)), _, _) | FuncRef f | GenericRef (f, _) -> [ f ]
+     | Closure c -> funcs_called c.body
+     | _ -> [])
+    @ List.concat_map e (Hir.children x) in
+  List.concat_map e (Hir.block_exprs body)
+
+(* A class whose methods name a class or a generator defined after it, call a function that a
+   Protocol defined after it constrains, or read a module variable: they are defined out of line,
+   after the last class. *)
 let names_later (ordered : item list) (classes : cls list) (c : cls) (methods : meth list) =
   let index name = let rec go i = function
       | [] -> max_int
@@ -64,6 +82,7 @@ let names_later (ordered : item list) (classes : cls list) (c : cls) (methods : 
   List.exists (fun me ->
       List.exists (fun (d : cls) -> d != c && List.memq d classes && index d.cname > i) (named_in_body me.mbody)
       || List.exists (fun g -> index g > i) (gens_in_body me.mbody)
+      || List.exists (fun f -> List.exists (fun (p : cls) -> List.memq p classes && index p.cname > i) (constraints c.cmod f)) (funcs_called me.mbody)
       || reads_module_var me.mbody) methods
 
 let out_of_line ordered classes (c : cls) = names_later ordered classes c c.methods
