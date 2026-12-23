@@ -685,6 +685,8 @@ Bound bound_of(const Any& a)
 std::int64_t index_sized(const Any& a, bool item)
 {
     const Int v = int_val(a);
+    if (v.is_small()) [[likely]]   // (the bounds below are big ints: made anew each time)
+        return v.value();
     if (v > Int(INT64_MAX) || v < Int(INT64_MIN))
         fault(item ? FaultKind::IndexError : FaultKind::OverflowError, "cannot fit 'int' into an index-sized integer");
     return v.value();
