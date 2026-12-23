@@ -200,6 +200,12 @@ def main() -> None:
     raw(path)
     opening(path)
     memory()
+    with open(path, "wb") as w:
+        w.write(b"x" * 400000 + b"\nrest" + b"y" * 300000)
+    with open(path, "rb") as r:
+        print(len(r.readline(200000)), len(r.readline(200001)), r.readline(3), len(r.readline()), r.readline())
+    with open(path, "rb") as r:
+        print([len(line) for line in r])
     print(total(io.BytesIO(b"a\nbc\n")))
     with open(path, "rb") as f:
         print(total(f))

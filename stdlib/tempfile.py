@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: MIT AND PSF-2.0
+# mypy: disable-error-code="attr-defined"
 """Temporary files.
 
 This module provides generic, low- and high-level interfaces for
@@ -20,7 +21,7 @@ from collections.abc import Callable
 from types import TracebackType
 from typing import Final, Literal, TypeAlias, overload
 
-from io import BufferedRandom, FileIO, TextIOWrapper
+from io import BufferedRandom, FileIO, TextIOWrapper, UnsupportedOperation
 from shutil import rmtree as _remove_tree
 from snakehead_files import StrPath, encode_path
 from snakehead_system import ffi, lib
@@ -241,11 +242,14 @@ def _removed(path: str) -> None:
 class NamedBinaryFile(BufferedRandom):
     """What NamedTemporaryFile() gives for bytes: a file that is removed when it is closed."""
 
-    def __init__(self, fd: int, path: str, buffering: int, delete: bool, delete_on_close: bool) -> None:
+    def __init__(self, fd: int, path: str, buffering: int, reads: bool, delete: bool, delete_on_close: bool) -> None:
         raw = FileIO(fd, "rb+")
         super().__init__(raw, buffering if buffering > 1 else 131072)
         self._doomed = _Doomed(path, 1 if delete else 0)
         self._path = path
+        self._reads = reads
+        if not reads:
+            raw.write_only()
         self._delete = delete
         self._delete_on_close = delete_on_close
 
@@ -256,6 +260,17 @@ class NamedBinaryFile(BufferedRandom):
     @property
     def file(self) -> "NamedBinaryFile":
         return self
+
+    def read(self, size: int | None = -1, /) -> bytes:
+        """Read and return up to n bytes."""
+        if not self._reads:
+            raise UnsupportedOperation("read")
+        return super().read(size)
+
+    def readline(self, size: int | None = -1, /) -> bytes:
+        if not self._reads:
+            raise UnsupportedOperation("read")
+        return super().readline(size)
 
     def close(self) -> None:
         """
@@ -283,10 +298,12 @@ class NamedBinaryFile(BufferedRandom):
 class NamedTextFile(TextIOWrapper):
     """What NamedTemporaryFile() gives for text."""
 
-    def __init__(self, fd: int, path: str, buffering: int, encoding: str | None, errors: str | None, newline: str | None,
-                 delete: bool, delete_on_close: bool) -> None:
+    def __init__(self, fd: int, path: str, mode: str, buffering: int, encoding: str | None, errors: str | None,
+                 newline: str | None, delete: bool, delete_on_close: bool) -> None:
         raw = FileIO(fd, "rb+")
         super().__init__(BufferedRandom(raw, buffering if buffering > 1 else 131072), encoding, errors, newline, buffering == 1)
+        if "+" not in mode and "r" not in mode:
+            raw.write_only()
         self._doomed = _Doomed(path, 1 if delete else 0)
         self._path = path
         self._delete = delete
@@ -357,9 +374,14 @@ def NamedTemporaryFile(mode: str = "w+b", buffering: int = -1, encoding: str | N
     Windows can delete the file even in this case.
     """
     fd, path = mkstemp(suffix, prefix, dir)
-    if "b" in mode:
-        return NamedBinaryFile(fd, path, buffering, delete, delete_on_close)
-    return NamedTextFile(fd, path, buffering, encoding, errors, newline, delete, delete_on_close)
+    try:
+        if "b" in mode:
+            return NamedBinaryFile(fd, path, buffering, "+" in mode or "r" in mode, delete, delete_on_close)
+        return NamedTextFile(fd, path, mode, buffering, encoding, errors, newline, delete, delete_on_close)
+    except (LookupError, ValueError):
+        # (its record may have removed it already)
+        _removed(path)
+        raise
 
 
 @overload
@@ -390,8 +412,8 @@ def TemporaryFile(mode: str = "w+b", buffering: int = -1, encoding: str | None =
     if os.name == "nt":
         # an open file cannot be removed there: it is when it is closed
         if "b" in mode:
-            return NamedBinaryFile(fd, path, buffering, True, True)
-        return NamedTextFile(fd, path, buffering, encoding, errors, newline, True, True)
+            return NamedBinaryFile(fd, path, buffering, "+" in mode or "r" in mode, True, True)
+        return NamedTextFile(fd, path, mode, buffering, encoding, errors, newline, True, True)
     os.unlink(path)
     file = BufferedRandom(FileIO(fd, "rb+"), buffering if buffering > 1 else 131072)
     if "b" in mode:

@@ -52,10 +52,11 @@ export namespace snk::snakehead_glob {
 struct Pattern : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
+    snakehead::str _sep{};
     bool _fold{};
     snakehead::list<Piece*> _pieces{};
 
-    void init_(snakehead::str pattern, bool fold);
+    void init_(snakehead::str pattern, bool fold, snakehead::str sep = "");
 
     bool matches(snakehead::str name);
 

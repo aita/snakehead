@@ -879,6 +879,14 @@ BaseException* os_error_for(const tuple_of<Any>& args)
     return e;
 }
 
+BaseException* detail::system_error(int code)
+{
+    tuple_of<Any> args;
+    args.append(box(Int(code)));
+    args.append(box(str(std::strerror(code))));
+    return os_error_for(args);
+}
+
 Any os_error_attribute(const BaseException* e, int which)
 {
     return e->os_error_ == nullptr ? Any() : detail::ListSlot<Any>::get(os_error_values(e)->items[static_cast<std::size_t>(which)]);

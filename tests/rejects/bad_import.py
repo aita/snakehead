@@ -1,2 +1,2 @@
-# error: 2:8: import pickle: only math, random, sys, time and host APIs
+# error: 2:8: import pickle: only the standard modules Snakehead has (docs/stdlib.md) and host APIs
 import pickle

@@ -1,4 +1,4 @@
-# error: 7:10: no overload of open takes (str, str)
+# error: 7:10: open()'s mode is not known when compiling
 """open() with a mode that is no literal: the class of the file is not known."""
 
 

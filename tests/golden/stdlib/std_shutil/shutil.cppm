@@ -213,8 +213,9 @@ snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_final_path_(c
 snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_copy_(snakehead::Int a0,
                                                                          snakehead::Int a1) noexcept;
 
-// snakehead_system.lib.sys_rmtree (linked): sys_rmtree(const char *) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_rmtree_(const snakehead::ffi::CData* a0) noexcept;
+// snakehead_system.lib.sys_rmtree (linked): sys_rmtree(const char *, int64_t) -> int64_t
+snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_rmtree_(const snakehead::ffi::CData* a0,
+                                                                           snakehead::Int a1) noexcept;
 
 // snakehead_system.lib.sys_disk (linked): sys_disk(const char *, int64_t) -> int64_t
 snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_disk_(const snakehead::ffi::CData* a0,
@@ -301,7 +302,7 @@ struct SpecialFileError : snakehead::OSError {
     void trace_fields(snakehead::Tracer&) const;
 };
 
-// L417: class usage:
+// L420: class usage:
 // What disk_usage() gives.
 struct snk_h_type_usage : snakehead::Object {
     static const snakehead::GcType gc_type;
@@ -310,10 +311,10 @@ struct snk_h_type_usage : snakehead::Object {
     snakehead::Int used{};
     snakehead::Int free{};
 
-    // L420: def __init__(self, total: int, used: int, free: int) -> None:
+    // L423: def __init__(self, total: int, used: int, free: int) -> None:
     void init_(snakehead::Int total, snakehead::Int used, snakehead::Int free);
 
-    // L425: def __repr__(self) -> str:
+    // L428: def __repr__(self) -> str:
     snakehead::str repr_();
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -521,7 +522,7 @@ void rmtree(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path
             bool ignore_errors = false,
             snakehead::fn<void(snakehead::fn<void(snakehead::str)>, snakehead::str, snakehead::BaseException*)> onexc = nullptr);
 
-// L342: def move(src: StrPath, dst: StrPath, copy_function: Callable[[str, str], str] | None = None) -> str:
+// L345: def move(src: StrPath, dst: StrPath, copy_function: Callable[[str, str], str] | None = None) -> str:
 // Recursively move a file or directory to another location. This is
 // similar to the Unix "mv" command. Return the file or directory's
 // destination.
@@ -557,14 +558,14 @@ snakehead::str move(std::variant<::snk::snakehead_files::PathLike*, snakehead::s
 
 namespace snk::shutil {
 
-// L407: def _destinsrc(src: str, dst: str) -> bool:
+// L410: def _destinsrc(src: str, dst: str) -> bool:
 bool _destinsrc(snakehead::str src, snakehead::str dst);
 
 }  // namespace snk::shutil
 
 export namespace snk::shutil {
 
-// L429: def disk_usage(path: StrPath) -> usage:
+// L432: def disk_usage(path: StrPath) -> usage:
 // Return disk usage statistics about the given path.
 //
 // Returned value is an object with attributes 'total', 'used' and
@@ -575,14 +576,14 @@ snk_h_type_usage* disk_usage(std::variant<::snk::snakehead_files::PathLike*, sna
 
 namespace snk::shutil {
 
-// L443: def _size_of(name: str) -> int:
+// L446: def _size_of(name: str) -> int:
 snakehead::Int _size_of(snakehead::str name);
 
 }  // namespace snk::shutil
 
 export namespace snk::shutil {
 
-// L450: def get_terminal_size(fallback: tuple[int, int] = (80, 24)) -> os.terminal_size:
+// L453: def get_terminal_size(fallback: tuple[int, int] = (80, 24)) -> os.terminal_size:
 // Get the size of the terminal window.
 //
 // For each of the two dimensions, the environment variable, COLUMNS
@@ -608,14 +609,14 @@ export namespace snk::shutil {
 
 namespace snk::shutil {
 
-// L493: def _access_check(fn: str, mode: int) -> bool:
+// L496: def _access_check(fn: str, mode: int) -> bool:
 bool _access_check(snakehead::str fn, snakehead::Int mode);
 
 }  // namespace snk::shutil
 
 export namespace snk::shutil {
 
-// L497: def which(cmd: StrPath, mode: int = 1, path: StrPath | None = None) -> str | None:
+// L500: def which(cmd: StrPath, mode: int = 1, path: StrPath | None = None) -> str | None:
 // Given a command, mode, and a PATH string, return the path which
 // conforms to the given mode on the PATH, or None if there is no such
 // file.

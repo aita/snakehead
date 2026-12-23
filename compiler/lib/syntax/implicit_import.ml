@@ -214,12 +214,20 @@ let files ~allowed (m : A.module_) : A.module_ =
     | A.Expr ({ desc = A.Call (({ desc = A.Name "print"; _ } as p), args, kws); _ } as e)
       when List.exists (fun (k : A.keyword) -> k.arg = Some "flush") kws ->
       let flush, kws = List.partition (fun (k : A.keyword) -> k.arg = Some "flush") kws in
+      let own which =   (* (a build without files has no sys.stdout: Snakehead's own flush of it) *)
+        if not (List.mem "_sys_flush" !values) then values := !values @ [ "_sys_flush" ];
+        A.mk (A.Call (A.mk (A.Name "_sys_flush") e.loc, [ int_ e.loc which ], [])) e.loc in
       let target = match List.find_opt (fun (k : A.keyword) -> k.arg = Some "file") kws with
+        | (None | Some { value = { desc = A.Attribute (_, ("stdout" | "stderr")); _ }; _ }) when not allowed ->
+          let is_err = List.exists (fun (k : A.keyword) -> match k.value.desc with A.Attribute (_, "stderr") -> k.arg = Some "file" | _ -> false) kws in
+          own (if is_err then 2 else 1)
         | Some { value = { desc = A.Attribute (_, f); _ }; _ } when List.mem_assoc f sys_files -> A.mk (file f e.loc) e.loc
         | Some { value = { desc = A.Name _ | A.Attribute ({ desc = A.Name _; _ }, _); _ } as v; _ } -> v
         | Some k -> Diag.error k.value.loc "print(file=..., flush=...) takes the file's name here: assign it to a variable first"
         | None -> A.mk (file "stdout" e.loc) e.loc in
-      let done_ = { s with s = A.Expr (A.mk (A.Call (A.mk (A.Attribute (target, "flush")) e.loc, [], [])) e.loc) } in
+      let done_ = if not allowed && (match target.desc with A.Call ({ desc = A.Name "_sys_flush"; _ }, _, _) -> true | _ -> false)
+        then { s with s = A.Expr target }
+        else { s with s = A.Expr (A.mk (A.Call (A.mk (A.Attribute (target, "flush")) e.loc, [], [])) e.loc) } in
       [ { s with s = A.Expr { e with desc = A.Call (p, args, kws) } };
         (match flush with
          | { value = { desc = A.Constant (A.Bool true); _ }; _ } :: _ -> done_

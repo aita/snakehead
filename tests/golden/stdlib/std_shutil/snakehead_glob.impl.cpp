@@ -47,6 +47,7 @@ namespace snk::snakehead_glob {
 
 void Pattern::trace_fields(snakehead::Tracer& t) const
 {
+    snakehead::trace(t, this->_sep);
     snakehead::trace(t, this->_fold);
     snakehead::trace(t, this->_pieces);
 }
@@ -102,16 +103,18 @@ bool Piece::takes(snakehead::str c)
 
 namespace snk::snakehead_glob {
 
-// L94: def __init__(self, pattern: str, fold: bool) -> None:
-void Pattern::init_(snakehead::str pattern, bool fold)
+// L94: def __init__(self, pattern: str, fold: bool, sep: str = "") -> None:
+void Pattern::init_(snakehead::str pattern, bool fold, snakehead::str sep)
 {
     SNK_LIB_FRAME(void);
-    _fold = fold;
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(pattern),
               snakehead::list<std::pair<snakehead::str, snakehead::str>>, snakehead::Int,
               snakehead::str, snakehead::Int, snakehead::list<Piece*>);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, pattern);
+    _sep = snakehead::stored<snakehead::str>(this, sep);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    _fold = fold;
     _pieces = snakehead::stored<snakehead::list<Piece*>>(this, snakehead::list<Piece*>());
     snakehead::shadow::root<0>(snk_roots_, this);
     if (fold) {
@@ -152,13 +155,13 @@ void Pattern::init_(snakehead::str pattern, bool fold)
                 _pieces.append(snakehead::init(snakehead::make<Piece>(),
                                                ::snk::snakehead_glob::LITERAL, "[", none));
             } else {
-                // L122: self._pieces.append(_set(pattern[i:j]))
+                // L123: self._pieces.append(_set(pattern[i:j]))
                 snakehead::list<Piece*> snk_u = _pieces;
                 snakehead::shadow::root<6>(snk_roots_, snk_u);
                 Piece* _set_1 = ::snk::snakehead_glob::_set(pattern.slice(i, j));
                 snakehead::shadow::root<3>(snk_roots_, i);
                 snakehead::shadow::root<5>(snk_roots_, j);
-                SNK_CHECK(122);
+                SNK_CHECK(123);
                 snk_u.append(_set_1);
                 snakehead::shadow::unroot<6>(snk_roots_);
                 snakehead::shadow::root<3>(snk_roots_, i = j + 1);
@@ -171,7 +174,7 @@ void Pattern::init_(snakehead::str pattern, bool fold)
     }
 }
 
-// L127: def matches(self, name: str) -> bool:
+// L128: def matches(self, name: str) -> bool:
 bool Pattern::matches(snakehead::str name)
 {
     SNK_ROOTS(snakehead::ctx(), decltype(name), snakehead::list<Piece*>, snakehead::Int,
@@ -199,10 +202,11 @@ bool Pattern::matches(snakehead::str name)
             snakehead::shadow::root<4>(snk_roots_, star = k);
             snakehead::shadow::root<5>(snk_roots_, tried = i);
             snakehead::shadow::root<3>(snk_roots_, k += 1);
-        } else if (k < m && pieces[k]->takes(name[i])) {
+        } else if (k < m && pieces[k]->takes(name[i]) &&
+        !(pieces[k]->kind == ::snk::snakehead_glob::ANY && name[i] == _sep)) {
             snakehead::shadow::root<2>(snk_roots_, i += 1);
             snakehead::shadow::root<3>(snk_roots_, k += 1);
-        } else if (star >= 0) {
+        } else if (star >= 0 && name[tried] != _sep) {
             snakehead::shadow::root<5>(snk_roots_, tried += 1);
             snakehead::shadow::root<2>(snk_roots_, i = tried);
             snakehead::shadow::root<3>(snk_roots_, k = star.value() + 1);

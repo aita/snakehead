@@ -112,6 +112,20 @@ def main() -> None:
     print(shutil.move(ROOT + "/some/", ROOT + "/dir").replace("\\", "/"), tree(ROOT + "/dir/some"))
     attempt("into itself", lambda: shutil.move(ROOT + "/dir", ROOT + "/dir/some"))
 
+    if sys.platform != "win32":
+        # what cannot be removed (but by root): rmtree stops there, or tells of each
+        for name in ["a", "b/x", "b/y", "c/z", "d/in/w", "e"]:
+            write(ROOT + "/fixed/" + name, name)
+        for name in ["b", "d/in"]:
+            os.chmod(ROOT + "/fixed/" + name, 0o500)
+        attempt("fixed", lambda: removed(ROOT + "/fixed"))
+        if os.path.exists(ROOT + "/fixed"):
+            print(tree(ROOT + "/fixed"))
+            shutil.rmtree(ROOT + "/fixed", onexc=failed)
+            print(tree(ROOT + "/fixed"))
+            for name in ["b", "d/in"]:
+                if os.path.exists(ROOT + "/fixed/" + name):
+                    os.chmod(ROOT + "/fixed/" + name, 0o700)
     attempt("rmtree none", lambda: removed(ROOT + "/none"))
     shutil.rmtree(ROOT + "/none", ignore_errors=True)
     shutil.rmtree(ROOT + "/none", onexc=failed)

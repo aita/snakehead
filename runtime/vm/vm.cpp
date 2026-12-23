@@ -6719,6 +6719,8 @@ int run(Image* image, bool program)
 {
     if (image->entry == nullptr)
         return 0;
+    if (program)
+        set_stand_alone();
     own_register_file();
     nframes = 0;
     if (!push_frame(image->entry, regs, 0)) {
@@ -6741,7 +6743,7 @@ int run(Image* image, bool program)
     if (raised()) {
         BaseException* e = take_raised();
         interrupted = program && is_instance(e, &KeyboardInterrupt::descriptor);
-        std::fflush(stdout);
+        flush_stream(stdout);
         // an uncaught SystemExit (sys.exit()): its status, with no report, as CPython ends
         if (is_instance(e, &SystemExit::descriptor)) {
             // a program's status is the code's, as CPython's; a REPL chunk's only says whether
@@ -6770,7 +6772,10 @@ int run(Image* image, bool program)
     for (Word* w = regs; w < regs_used; w++)
         w->u = 0;
     regs_used = regs;
-    std::fflush(stdout);
+    if (program)
+        status = finish_output(status);
+    else
+        std::fflush(stdout);
     std::fflush(stderr);
     if (stopped() != Fatal::none) {
         restart();

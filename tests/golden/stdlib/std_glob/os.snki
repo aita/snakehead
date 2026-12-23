@@ -38,4 +38,4 @@ def unlink(path: PathLike | str) -> None: may raise ValueError, Exception, Unico
 def remove(path: PathLike | str) -> None: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate; escapes path
 def ScandirIterator__snk_iterate(self: ScandirIterator) -> Iterator[DirEntry]: generator; may raise IndexError; may allocate; escapes self
 def $init() -> None: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate
-cpp-interface d7bda48f6aee3d98a3886a6808d4b752
+cpp-interface 671c16c78e3e81e740bfbdaad9643027

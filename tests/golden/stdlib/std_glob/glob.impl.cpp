@@ -546,7 +546,7 @@ snakehead::list<snakehead::str> _glob_in(snakehead::str dirname, snakehead::str 
     bool hidden = include_hidden || basename.code_at(0) == U'.';
     ::snk::snakehead_glob::Pattern* pattern = snakehead::init_rooted(pattern_obj.make(),
                                                                      ::snk::os::path::normcase(std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>, basename}),
-                                                                     false);
+                                                                     false, "");
     snakehead::shadow::root<5>(snk_roots_, pattern);
     snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(121);

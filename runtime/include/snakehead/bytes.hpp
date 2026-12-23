@@ -714,7 +714,16 @@ inline str unicode_error_encode_object(const UnicodeError* e)
 }
 
 // What sys.stdout.buffer and sys.stderr.buffer write ([which]: 1 or 2; stdlib/io.py)
-inline void write_output(Int which, const bytes& data) { write_raw(which.value() == 2 ? stderr : stdout, data.view()); }
-inline void flush_output(Int which) { flush_stream(which.value() == 2 ? stderr : stdout); }
+// (their results: 0, or a negative errno)
+inline Int write_output(Int which, const bytes& data)
+{
+    write_raw(which.value() == 2 ? stderr : stdout, data.view());
+    return -detail::take_output_error(static_cast<int>(which.value()));
+}
+inline Int flush_output(Int which)
+{
+    flush_stream(which.value() == 2 ? stderr : stdout);
+    return -detail::take_output_error(static_cast<int>(which.value()));
+}
 
 }  // namespace snakehead

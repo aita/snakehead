@@ -1476,6 +1476,8 @@ and check_attribute fs loc (base : A.expr) attr =
       | Some x -> x
       | None -> cffi_unknown loc cm m attr)
     | Some (GModule (MCffi (cm, false))) -> Cdata_check.ffi_attribute (Ffi.find cm) loc m attr
+    | Some (GModule MSys) when not !Stdmods.files_allowed && List.mem attr [ "stdin"; "stdout"; "stderr" ] ->
+      error loc "%s" (Stdmods.no_files (Printf.sprintf "%s.%s" m attr))
     | Some (GModule _) -> error loc "%s.%s is not supported" m attr
     | Some (GClass c) when lookup_local fs m = None && List.mem attr [ "__name__"; "__qualname__"; "__module__" ] ->
       (* a class's names, known when compiling *)
@@ -3212,6 +3214,7 @@ and call_builtin_fn fs loc n args kws =
   | "vars" -> builtin_vars fs loc args kws
   | "setattr" -> error loc "setattr() is supported only as a statement of its own"
   | "open" -> error loc "%s" (Stdmods.open_message ())
+  | "input" when not !Stdmods.files_allowed -> error loc "%s" (Stdmods.no_files "input()")
   | "eval" | "exec"
   | "list" | "dict" | "set" | "tuple" ->
     error loc "%s() is not supported yet" n
@@ -3290,7 +3293,11 @@ and print_to_file fs loc (f : A.expr) (args : A.expr list) (kws : A.keyword list
     | _ -> A.mk (A.FormattedValue (a, 115, None)) a.loc in
   let values = List.concat (List.mapi (fun i a -> if i = 0 then [ shown a ] else [ sep; shown a ]) args) in
   let line = A.mk (A.JoinedStr (values @ [ text "end" "\n" ])) loc in
-  check_expr fs (A.mk (A.Call (A.mk (A.Attribute (f, "write")) f.loc, [ line ], [])) loc)
+  let call = check_expr fs (A.mk (A.Call (A.mk (A.Attribute (f, "write")) f.loc, [ line ], [])) loc) in
+  (* the values before the file, as print()'s arguments are written *)
+  match call.e with
+  | Call (Method m, [ file; text ], _) -> { call with e = Call (Method m, [ file; text ], [ 1; 0 ]) }
+  | _ -> call
 
 (* Whether [v] is a module variable: one the module's top assigns too, while the top is checked
    (it is the module's, Hir.var.vglobal, only after: module_init) *)
@@ -5402,6 +5409,10 @@ and overload_call ?self ?name fs loc (fn : func) (args : A.expr list) kws =
           (p.pname, expect_ty x.loc ~target:p.pty (if floats then std_float fs p.pty x else x))) given)
     with Not_found | Syntax.Diag.Error _ -> None in
   let rec pick = function
+    | [] when fn.name = "open" && Stdmods.is_std_module fn.fmod
+              && (match List.nth_opt pos 1 with Some x -> x.ty = TStr && lit_of_expr x = None
+                                              | None -> (match List.assoc_opt "mode" named with Some x -> x.ty = TStr && lit_of_expr x = None | None -> false)) ->
+      error loc "open()'s mode is not known when compiling, and it chooses the class of the file: write it as a literal (an `if` with an open() for each mode), or give the parameter a Literal type"
     | [] ->
       error loc "no overload of %s takes (%s)%s" (Option.value name ~default:fn.name)
         (String.concat ", " (List.map (fun (x : expr) -> ty_name x.ty) (if self = None then pos else List.tl pos) @ List.map (fun (n, (x : expr)) -> n ^ "=" ^ ty_name x.ty) named))
@@ -10394,7 +10405,7 @@ let import_module menv ~stub_for (names : A.alias list) =
           error a.alias_loc "import %s: No module named '%s'; 'sys' is not a package (CPython's ModuleNotFoundError)" n n
         | n ->
           if stub_for n <> None then error a.alias_loc "import %s: write `from %s import name` for a host API" n n
-          else error a.alias_loc "import %s: only math, random, sys, time and host APIs (stubs in snakehead.build) can be imported, besides the program's own modules (no %s.py beside it)" n n in
+          else error a.alias_loc "import %s: only the standard modules Snakehead has (docs/stdlib.md) and host APIs (stubs in snakehead.build) can be imported, besides the program's own modules (no %s.py beside it)" n n in
       Hashtbl.replace menv.globals (Option.value a.asname ~default:a.aname) (GModule r)) names
 
 (* `from m import x` of a host API's stub: its names, and where its C++ comes from. *)
@@ -10470,6 +10481,9 @@ let import_names menv modname (names : A.alias list) =
           if a.aname = "cpp" then
             error a.alias_loc "from snakehead import cpp: cpp is for a standard module's own code only (a program's host functions come from snakehead.build)"
           else error a.alias_loc "from snakehead import %s: the support package has no %s" a.aname a.aname
+        else if not !Stdmods.files_allowed
+             && ((modname = "sys" && List.mem a.aname [ "stdin"; "stdout"; "stderr" ]) || (modname = "typing" && List.mem a.aname [ "TextIO"; "BinaryIO"; "IO" ])) then
+          error a.alias_loc "%s" (Stdmods.no_files (Printf.sprintf "from %s import %s" modname a.aname))
         else if builtin then error a.alias_loc "from %s import %s is not supported (a host API needs its stub in snakehead.build)" modname a.aname
         else error a.alias_loc "from %s import %s: no module %s beside the program, and no host API stub for it in snakehead.build" modname a.aname modname
       end;

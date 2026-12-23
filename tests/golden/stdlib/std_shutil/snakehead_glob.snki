@@ -9,9 +9,10 @@ class Piece: heap
   def takes(c: str) -> bool: noalloc
 def _set(stuff: str) -> Piece: may raise IndexError, KeyError, ValueError; may allocate; escapes stuff
 class Pattern: heap
+  field _sep: str
   field _fold: bool
   field _pieces: list[Piece]
-  def __init__(pattern: str, fold: bool) -> None: may raise IndexError, KeyError, ValueError; may allocate; escapes pattern, fold
+  def __init__(pattern: str, fold: bool, sep: str) -> None: may raise IndexError, KeyError, ValueError; may allocate; escapes pattern, fold, sep
   def matches(name: str) -> bool: may raise IndexError; may allocate
 def $init() -> None: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate
-cpp-interface 591d34e68e9dcfd704497a0ca2260f8c
+cpp-interface 6d25d7b932ac598f7bb86bcac04b70b5

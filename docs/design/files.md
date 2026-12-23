@@ -82,7 +82,10 @@ CPython closes a file at its last reference. Here nothing counts references, so:
 3. **Any other** (`f = open(p)` with no `close()`): by a finalizer at the collection that finds it,
    and all that are left at the program's end, however it ends short of a crash. The record is C's
    (descriptor, unwritten bytes, links to the other open files), given to `ffi.gc`, so its finalizer
-   writes the bytes and closes the descriptor without touching the heap.
+   writes the bytes and closes the descriptor without touching the heap. Until then the object must be
+   reachable while its name is: a local whose type may hold one (a class with such a cdata, or with a
+   field, a base or a subclass that has) keeps its slot in the shadow stack until the function returns,
+   where other locals are let go after their last use (`Lower.Shadow.note_finalized`).
 
 What differs in case 3 goes into differences.md: another reader may see the file short until then,
 Windows refuses to delete it, and an error of that last write is lost (CPython prints it as
@@ -136,6 +139,11 @@ constants, from `snakehead_system`.
 
 `io.UnsupportedOperation` derives from OSError and ValueError; a class here has one base, so it
 derives from OSError alone, and `except ValueError` does not catch it (differences.md).
+
+**The process's signals.** A stand-alone program ignores SIGPIPE from its start, as CPython does, so that a
+write to a pipe nobody reads is a BrokenPipeError (`snakehead::set_stand_alone`). In a host's process the
+signal is the host's: one that gives its scripts files and lets them write to pipes ignores it itself,
+or such a write ends the process.
 
 A traceback names the line that called `open()`, then the lines of `stdlib/`, as for the other
 modules written in Snakehead.

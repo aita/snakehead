@@ -67,4 +67,4 @@ def cpu_count() -> int | None: may raise Exception; may allocate
 def strerror(code: int) -> str: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate
 def ScandirIterator__snk_iterate(self: ScandirIterator) -> Iterator[DirEntry]: generator; may raise IndexError; may allocate; escapes self
 def $init() -> None: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate
-cpp-interface dde1355b63880aef2cca717e4f3ff538
+cpp-interface 7689da1385fe96716d2933652034b394

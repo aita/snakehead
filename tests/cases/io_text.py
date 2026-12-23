@@ -260,6 +260,12 @@ def main() -> None:
     print(sys.stdout.name, sys.stdout.mode, sys.stdout.encoding, sys.stdout.fileno(), sys.stdout.writable(), sys.stdout.readable())
     out = sys.stdout
     print("to a name", file=out)
+    put(b"x" * 8191 + b"\r\nnext\r\nlast")
+    with open(PATH, newline="\r\n") as f:
+        print(len(f.readline()), f.tell(), f.readline(), f.tell())
+    put(b"x" * 8190 + b"\r\rabc\r\nlast")
+    with open(PATH, newline="\r\n") as f:
+        print(len(f.readline()), f.tell(), f.readline(), f.tell())
     os.remove(PATH)
 
 

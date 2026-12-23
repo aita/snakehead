@@ -96,7 +96,7 @@ struct lambda_closure_7 {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L59: lambda:
+// L62: lambda:
 struct lambda_closure_8 {
     ::snk::pathlib::PurePosixPath* p;
     snakehead::str operator()();
@@ -107,56 +107,56 @@ struct lambda_closure_8 {
 // L36: def pure() -> None:
 void pure();
 
-// L81: lambda:
+// L84: lambda:
 struct lambda_closure_9 {
     void operator()();
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
-// L87: lambda:
+// L90: lambda:
 struct lambda_closure_10 {
     snakehead::str operator()();
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
-// L88: lambda:
+// L91: lambda:
 struct lambda_closure_11 {
     snakehead::str operator()();
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
-// L92: lambda:
+// L95: lambda:
 struct lambda_closure_12 {
     snakehead::str operator()();
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
-// L93: lambda:
+// L96: lambda:
 struct lambda_closure_13 {
     snakehead::str operator()();
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
-// L94: lambda:
+// L97: lambda:
 struct lambda_closure_14 {
     void operator()();
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
-// L96: lambda:
+// L99: lambda:
 struct lambda_closure_15 {
     void operator()();
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
-// L97: lambda:
+// L100: lambda:
 struct lambda_closure_16 {
     ::snk::pathlib::Path* a;
     void operator()();
@@ -164,14 +164,14 @@ struct lambda_closure_16 {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L98: lambda:
+// L101: lambda:
 struct lambda_closure_17 {
     void operator()();
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
-// L106: lambda:
+// L109: lambda:
 struct lambda_closure_18 {
     ::snk::pathlib::Path* d;
     snakehead::str operator()();
@@ -179,21 +179,21 @@ struct lambda_closure_18 {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L107: lambda:
+// L110: lambda:
 struct lambda_closure_19 {
     snakehead::str operator()();
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
-// L120: lambda:
+// L123: lambda:
 struct lambda_closure_20 {
     void operator()();
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
-// L63: def files() -> None:
+// L66: def files() -> None:
 void files();
 
 // The module variables that hold references: roots of the collector.

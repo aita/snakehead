@@ -85,6 +85,65 @@ let slot_type t =
   | [ ("auto" | "auto&" | "auto&&") ] | [ "auto"; ("&" | "&&") ] -> "snakehead::shadow::Erased"
   | _ -> t
 
+(* -- objects whose finalizer is seen --------------------------------------------------- *)
+
+(* A file or a temporary directory of stdlib/ (io, tempfile) is closed, or removed, by the finalizer of
+   the cdata it owns (ffi.gc). CPython runs it when the last name goes, so a local that may hold such an
+   object keeps it until its function returns, used again or not: `d = TemporaryDirectory()`, then only
+   d.name's path. By the local's type; other locals are let go after their last use as ever.
+   (A program with C functions of its own keeps every local: Semantic.Ffi.program_uses.) *)
+let finalized : (string, unit) Hashtbl.t = Hashtbl.create 16
+
+(* The names, in C++, of the types that may hold one: the classes with a cdata, or with a field, a base or
+   a subclass that has one *)
+let note_finalized (classes : Hir.cls list) =
+  let open Hir in
+  Hashtbl.reset finalized;
+  let owners : cls list ref = ref [] and named : cls list ref = ref [] in
+  let generic (c : cls) = Option.value c.origin ~default:c in
+  let rec holds t = match t with
+    | TClass c -> Semantic.Types.is_cdata_class t || List.memq (generic c) !named || List.exists holds c.targs
+    | TOptional t | TList t | TSet t | TFrozenSet t | TTupleOf t | TIter t -> holds t
+    | TDict (k, v) -> holds k || holds v
+    | TTuple ts | TUnion ts -> List.exists holds ts
+    | _ -> false in
+  let more = ref true in
+  while !more do
+    more := false;
+    List.iter (fun (c : cls) ->
+        let c = generic c in
+        if c.chost = None && not (List.memq c !owners)
+           && (List.exists (fun (f : field) -> holds f.fty) c.fields
+               || Option.fold ~none:false ~some:(fun b -> List.memq (generic b) !owners) c.base) then begin
+          owners := c :: !owners;
+          more := true;
+          let rec up (c : cls) =
+            if not (List.memq c !named || c.cbuiltin) then named := c :: !named;
+            Option.iter (fun b -> up (generic b)) c.base in
+          up c
+        end) classes
+  done;
+  if !named <> [] then begin
+    List.iter (fun c -> Hashtbl.replace finalized (Semantic.Names.cpp c.cname) ()) !named;
+    (* a cdata itself, and types that do not say what they hold *)
+    List.iter (fun n -> Hashtbl.replace finalized n ()) [ "CData"; "Any"; "auto" ]
+  end
+
+(* Whether a C++ type names one of them *)
+let may_finalize t =
+  Hashtbl.length finalized > 0
+  && (let word c = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c = '_' in
+      let n = String.length t in
+      let rec go i =
+        if i >= n then false
+        else if not (word t.[i]) then go (i + 1)
+        else begin
+          let j = ref i in
+          while !j < n && word t.[!j] do incr j done;
+          Hashtbl.mem finalized (String.sub t i (!j - i)) || go !j
+        end in
+      go 0)
+
 (* -- liveness ("live") ---------------------------------------------------------------- *)
 
 (* The runtime's calls that reach no safe point, and allocate at most an object of a fixed size
@@ -392,7 +451,7 @@ and after_tests = function
    snakehead::activation is depth_, unless [context] names the runtime context otherwise).
    [always]: names that have a slot whatever the liveness says (a generator's `this`, whose fields
    its body names without it). *)
-let frame ?(context = "") ?(always = []) ~allocates ~enter ~(params : (string * string) list) (body : C.stmt list) : C.stmt list =
+let frame ?(context = "") ?(always = []) ?(owned = []) ~allocates ~enter ~(params : (string * string) list) (body : C.stmt list) : C.stmt list =
   let m = Lazy.force mode in
   if m = Off || (m <> All && not allocates) then body
   else begin
@@ -408,6 +467,9 @@ let frame ?(context = "") ?(always = []) ~allocates ~enter ~(params : (string * 
     (* each slot: its index in order of first sight, and its C++ type *)
     let slots : (string, int * string) Hashtbl.t = Hashtbl.create 16 and n = ref 0 in
     let stacks = Hashtbl.create 4 in
+    (* the locals that may hold an object whose finalizer is seen: kept until the function returns
+       ([owned]: the parameters that are) *)
+    let kept_whole : (string, unit) Hashtbl.t = Hashtbl.create 4 in
     let slot name t =
       let t = if is_held name then "snakehead::shadow::ErasedWide" else slot_type t in
       match Hashtbl.find_opt slots name with
@@ -447,12 +509,15 @@ let frame ?(context = "") ?(always = []) ~allocates ~enter ~(params : (string * 
            until its function returns, as CPython's locals do. C memory may hold a pointer into
            memory that a local alone keeps (s.name = name), which no trace sees *)
         let all = Semantic.Ffi.program_uses () in
+        List.iter (fun (_, k, t) -> if List.mem k owned || may_finalize t then Hashtbl.replace kept_whole k ())
+          (Hashtbl.fold (fun name (k, t) acc -> (k, name, t) :: acc) slots []);
+        let keeps name _ = Hashtbl.mem kept_whole name in
         let need = needed ~params:(List.map fst params) body in
         let kept = Hashtbl.create 16 and n' = ref 0 in
         let names = Hashtbl.fold (fun name (k, t) acc -> (k, name, t) :: acc) slots [] |> List.sort compare in
         List.iter (fun (_, name, t) ->
             (* a bound value: what the names bound to its parts read, or the range a loop runs over *)
-            if all || Hashtbl.mem need name || Hashtbl.mem stacks name || is_held name || is_as name || List.mem name always then (Hashtbl.replace kept name (!n', t); incr n')) names;
+            if all || keeps name t || Hashtbl.mem need name || Hashtbl.mem stacks name || is_held name || is_as name || List.mem name always then (Hashtbl.replace kept name (!n', t); incr n')) names;
         (kept, !n')
       end in
     let params = List.filter (fun (p, _) -> Hashtbl.mem slots p) params in
@@ -584,7 +649,7 @@ let frame ?(context = "") ?(always = []) ~allocates ~enter ~(params : (string * 
         acc in
       let clearable name =
         slotted name && not (Hashtbl.mem referred name) && not (Hashtbl.mem stacks name) && not (is_held name)
-        && not (is_as name) && not (List.mem name always) && not (in_place name)
+        && not (Hashtbl.mem kept_whole name) && not (is_as name) && not (List.mem name always) && not (in_place name)
         && snd (Hashtbl.find slots name) <> "snakehead::Int" in
       (* the statements of a block, each with the slots to clear after it; [held]: the locals
          declared before the block that end with it (the parameters, the frame's prefix) *)

@@ -44,6 +44,20 @@ def main() -> None:
         print(t.readlines())
         name = t.name
     print(os.path.exists(name))
+    with tempfile.NamedTemporaryFile("w", dir=ROOT) as only, tempfile.NamedTemporaryFile("wb", dir=ROOT) as bytes_only:
+        print(only.readable(), only.writable(), bytes_only.readable())
+        try:
+            only.read()
+        except OSError as e:
+            print(type(e).__name__, e)
+        try:
+            bytes_only.read()
+        except OSError as e:
+            print(type(e).__name__, e)
+    try:
+        tempfile.NamedTemporaryFile("w", dir=ROOT, encoding="bogus")
+    except LookupError as e:
+        print(e, os.listdir(ROOT))
     kept = tempfile.NamedTemporaryFile("w", dir=ROOT, delete=False)
     kept.write("kept")
     kept.close()

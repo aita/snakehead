@@ -13,4 +13,4 @@ def normpath(path: PathLike | str) -> str: may raise RecursionError, KeyboardInt
 def abspath(path: PathLike | str) -> str: may raise RecursionError, KeyboardInterrupt, Exception, UnicodeDecodeError, LookupError, ValueError, OSError, IndexError, KeyError; may allocate; escapes path
 def relpath(path: PathLike | str, start: PathLike | str | None) -> str: may raise RecursionError, KeyboardInterrupt, ValueError, Exception, UnicodeDecodeError, LookupError, OSError, IndexError, KeyError, MemoryError; may allocate; escapes path, start
 def $init() -> None: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate
-cpp-interface 175dafda06be95b8a0492da6d5dfc16d
+cpp-interface eb25a5b0a12e0469f12bc3c24835383e

@@ -227,5 +227,7 @@ let check_module_name ~pyname =
     Syntax.Diag.error A.no_loc "this module is named like the CPython module %s, which Snakehead does not support: rename it" (top pyname)
 
 (* open(): no files. *)
+let no_files what = Printf.sprintf "%s: this build has no files (%s)" what files_refused
+
 let open_message () =
   if !files_allowed then "open can only be called here" else "open(): this build has no files (" ^ files_refused ^ ")"

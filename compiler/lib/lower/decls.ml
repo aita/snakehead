@@ -299,7 +299,8 @@ let shadow_frame ?(this = false) ~allocates ~enter (params : param list) body =
     let () = uses_tests := true in
     let ps = List.filter_map (fun (p : param) ->
         if holds_references p.pty && not p.pvar.boxed then Some (p.pvar.cname_, "decltype(" ^ p.pvar.cname_ ^ ")") else None) params in
-    Shadow.frame ~allocates ~enter ~params:((if this then [ ("this", "decltype(this)") ] else []) @ ps) body
+    let owned = List.filter_map (fun (p : param) -> if Shadow.may_finalize (cty p.pty) then Some p.pvar.cname_ else None) params in
+    Shadow.frame ~owned ~allocates ~enter ~params:((if this then [ ("this", "decltype(this)") ] else []) @ ps) body
 
 let lower_func (m : module_) src (f : func) : C.decl =
   in_fact_scope (fact_owner_func f) @@ fun () ->

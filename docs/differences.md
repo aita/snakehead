@@ -47,6 +47,14 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   writes the bytes ahead of text that still waits in `sys.stdout`, unless the program flushes it.
 - `shutil.rmtree()` of a link says `Cannot call rmtree on a symbolic link` on every system; CPython's
   text of it on POSIX is `[Errno None] None: 'path'`.
+- A path with a NUL raises ValueError `embedded null byte` in every function of `os`; CPython's text names
+  the function (`stat: embedded null character in path`).
+- An error of the last write of a file without a name (`open("/dev/full", "w").write(s)`) is raised;
+  CPython prints it as ignored.
+- After `sys.stdout.close()` `print()` still prints; CPython raises ValueError.
+- An error of the standard output is raised by `print()`'s next safe point (the loop's next turn, the next
+  call), not inside `print()`; one that the program's end finds gives CPython's line and status 120.
+- `shutil.rmtree(onexc=...)` calls `onexc` after the rest is removed, not as each failure comes.
 - `f.name` is the path a file was opened by, a str; of a file opened by a descriptor it raises TypeError
   (CPython gives the descriptor: `f.fileno()`).
 - `io.UnsupportedOperation` is an OSError and not a ValueError too: a class has one base.

@@ -1,0 +1,10 @@
+snakehead-interface 1
+module print_file_order (print_file_order.py)
+imports io os
+class W: heap
+  def __init__(name: str) -> None: may raise RecursionError; noalloc
+  def write(s: str) -> int: may raise Exception, UnicodeDecodeError, LookupError, ValueError, OSError, RecursionError; may allocate
+def v(s: str) -> str: may raise RecursionError; noalloc; escapes s
+def $init() -> None: may raise Exception, UnicodeDecodeError, LookupError, ValueError, IndexError, MemoryError, OverflowError, UnicodeEncodeError, BaseException, RecursionError, KeyboardInterrupt, OSError, io.UnsupportedOperation, TypeError; may allocate
+def $start() -> None: may raise Exception, UnicodeDecodeError, LookupError, ValueError, IndexError, MemoryError, OverflowError, UnicodeEncodeError, BaseException, RecursionError, KeyboardInterrupt, OSError, io.UnsupportedOperation, TypeError; may allocate
+cpp-interface 8e264fcce45a0965bf56c4822340245a

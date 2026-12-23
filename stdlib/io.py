@@ -442,6 +442,10 @@ class FileIO(RawIOBase):
             # first write()).
             lib.sys_seek(fd, 0, 2)
 
+    def write_only(self) -> None:
+        """tempfile's: a file opened to be read and written (a BufferedRandom's) that the program writes alone."""
+        self._flags &= ~_READ
+
     def shown_name(self) -> str:
         name = self._name
         return repr(name) if isinstance(name, str) else repr(name)
@@ -838,20 +842,30 @@ class BufferedFile(BufferedIOBase):
             raise ValueError("readline of closed file")
         self._settle()
         limit = -1 if size is None else size
-        start = 0
+        end = self._data.find(b"\n", self._pos) + 1
+        if end == 0:
+            return self._long_line(limit)
+        if limit >= 0:
+            end = min(end, self._pos + limit)
+        line = self._data[self._pos : end]
+        self._pos = end
+        return line
+
+    def _long_line(self, limit: int) -> bytes:
+        """The next line where it does not end in the bytes there."""
+        parts: list[bytes] = []
+        left = limit
         while True:
-            end = self._data.find(b"\n", self._pos + start) + 1
-            if end == 0:
-                start = len(self._data) - self._pos
-                if limit < 0 or start < limit:
-                    if self._fill():
-                        continue
-                end = len(self._data)
+            end = self._data.find(b"\n", self._pos) + 1
+            stop = end if end > 0 else len(self._data)
             if limit >= 0:
-                end = min(end, self._pos + limit)
-            line = self._data[self._pos : end]
-            self._pos = end
-            return line
+                stop = min(stop, self._pos + left)
+            part = self._data[self._pos : stop]
+            self._pos = stop
+            left -= len(part)
+            parts.append(part)
+            if (end > 0 and stop == end) or (limit >= 0 and left == 0) or not self._fill():
+                return b"".join(parts) if len(parts) > 1 else part
 
     # writing
 
@@ -1626,9 +1640,10 @@ class TextIOWrapper(TextIOBase):
             if end == 0 and self._end == "\r\n" and (size < 0 or n + stop - self._at < size) and self._text.endswith("\r"):
                 # its "\n" may be the next character
                 held = self._text[self._at :]
+                raw = self._raw[self._bytes_read() :]
                 if self._more():
                     self._text = held + self._text
-                    self._raw = b""
+                    self._raw = raw + self._raw
                     end = self._line_end(0)
                     continue
                 parts.append(held)
@@ -1973,13 +1988,13 @@ class StringIO(TextIOBase):
 
 
 @cpp("snakehead::write_output", raises=False)
-def _write_output(which: int, data: bytes, /) -> None:
+def _write_output(which: int, data: bytes, /) -> int:
     """Bytes to the output print() writes to (1) or the errors' (2), after what was printed."""
     ...
 
 
 @cpp("snakehead::flush_output", raises=False)
-def _flush_output(which: int, /) -> None: ...
+def _flush_output(which: int, /) -> int: ...
 
 
 class _Standard(BufferedIOBase):
@@ -2004,12 +2019,16 @@ class _Standard(BufferedIOBase):
 
     def write(self, data: bytes, /) -> int:
         self._check_closed()
-        _write_output(self._which, data)
+        r = _write_output(self._which, data)
+        if r < 0:
+            raise os_error(r)
         return len(data)
 
     def flush(self) -> None:
         self._check_closed()
-        _flush_output(self._which)
+        r = _flush_output(self._which)
+        if r < 0:
+            raise os_error(r)
 
 
 _stdin: TextIOWrapper | None = None
@@ -2025,7 +2044,8 @@ def _sys_stdin() -> TextIOWrapper:
         return made
     raw = FileIO(0, "r", closefd=False)
     raw._name = "<stdin>"
-    f = TextIOWrapper(BufferedReader(raw))
+    # (universal newlines on Windows alone, as CPython makes it)
+    f = TextIOWrapper(BufferedReader(raw), newline=None if lib.sys_is_windows() else "\n")
     f.mode = "r"
     _stdin = f
     return f

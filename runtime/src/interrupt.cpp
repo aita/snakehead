@@ -81,6 +81,14 @@ void set_interrupt_poll(interrupt_poll poll, void* data, std::uint32_t every)
         detail::interrupt_state.fetch_and(~detail::interrupt_poll_set, std::memory_order_release);
 }
 
+void set_stand_alone()
+{
+#if !defined(_WIN32) && !defined(__EMSCRIPTEN__) && !defined(SNAKEHEAD_MCU)
+    std::signal(SIGPIPE, SIG_IGN);
+#endif
+    detail::output_errors_raise.store(true, std::memory_order_relaxed);
+}
+
 bool detail::safepoint_slow()
 {
 #if defined(_MSC_VER) && !defined(__clang__)
@@ -97,6 +105,18 @@ bool detail::safepoint_slow()
         && (interrupt_state.fetch_and(~interrupt_requested, std::memory_order_acq_rel) & interrupt_requested) != 0) {
         raise_keyboard_interrupt(at);
         return false;
+    }
+    if ((state & interrupt_output) != 0 && interrupt_taker) {
+        if (const int code = take_output_error(1); code != 0) {
+            BaseException* e = system_error(code);
+#if defined(__EMSCRIPTEN__)
+            e->raised_at = e;
+#else
+            e->raised_at = at;
+#endif
+            raise(e);
+            return false;
+        }
     }
     if ((state & interrupt_poll_set) != 0 && interrupt_poll_thread.load(std::memory_order_relaxed) == &interrupt_poll_count
         && ++interrupt_poll_count >= interrupt_poll_every.load(std::memory_order_relaxed)) {

@@ -71,7 +71,7 @@ ffibuilder.cdef("""
     int64_t sys_terminal(int64_t fd);
     int64_t sys_final_path(const char *path);
     int64_t sys_copy(int64_t from, int64_t to);
-    int64_t sys_rmtree(const char *path);
+    int64_t sys_rmtree(const char *path, int64_t all);
     int64_t sys_disk(const char *path, int64_t which);
     int64_t sys_exit_now(int64_t status);
 
@@ -1206,7 +1206,9 @@ typedef struct {
     size_t path_room;
     char *notes;
     size_t used, room;
-    int no_memory;
+    int all;             /* go on after a failure */
+    int no_memory;       /* or stopped by one: nothing more is removed */
+    int stopped;
 } sys_removal;
 
 /* A failure: a letter for what failed (l lstat, i a link, o open, s scandir, u unlink, r rmdir), the
@@ -1214,6 +1216,7 @@ typedef struct {
 static void sys_note(sys_removal *m, char what, int64_t code)
 {
     size_t n = strlen(m->path);
+    m->stopped = !m->all;
     if (m->used + n + 32 > m->room) {
         size_t room = 2 * m->room + n + 256;
         char *more = (char *)realloc(m->notes, room);
@@ -1283,13 +1286,13 @@ static int64_t sys_clear(sys_removal *m, size_t n)
         return 0;
     }
     memcpy(names, sys_bytes, used);
-    for (i = 0; i < used && !m->no_memory; i += strlen(names + i) + 1) {
+    for (i = 0; i < used && !m->no_memory && !m->stopped; i += strlen(names + i) + 1) {
         size_t k = sys_below(m, n, names + i + 1);
         if (k == 0)
             break;
         if (names[i] == 'd' && sys_own_directory(m->path)) {
             sys_clear(m, k);
-            r = sys_rmdir(m->path);
+            r = m->stopped ? 0 : sys_rmdir(m->path);
             if (r < 0 && r != -65536 - ERROR_FILE_NOT_FOUND && r != -65536 - ERROR_PATH_NOT_FOUND)
                 sys_note(m, 'r', r);
         }
@@ -1316,7 +1319,7 @@ static void sys_remove_tree(sys_removal *m, size_t n)
         return;
     }
     sys_clear(m, n);
-    r = sys_rmdir(m->path);
+    r = m->stopped ? 0 : sys_rmdir(m->path);
     if (r < 0)
         sys_note(m, 'r', r);
 }
@@ -1326,7 +1329,7 @@ static void sys_remove_tree(sys_removal *m, size_t n)
 static void sys_clear(sys_removal *m, int fd, size_t n)
 {
     char *names = NULL;
-    size_t used = 0, i;
+    size_t used = 0, i, count = 0, *directories = NULL;
     int64_t r;
     DIR *d = fdopendir(fd);
     if (d == NULL) {
@@ -1337,40 +1340,52 @@ static void sys_clear(sys_removal *m, int fd, size_t n)
     r = sys_names(d, &names, &used);
     if (r < 0)
         sys_note(m, 's', r);
-    for (i = 0; i < used && !m->no_memory; i += strlen(names + i) + 1) {
+    /* (in CPython's order, which a failure leaves the rest by: the files, then the directories from the
+       last) */
+    directories = (size_t *)malloc((used / 3 + 1) * sizeof(size_t));
+    if (directories == NULL)
+        m->no_memory = 1;
+    for (i = 0; i < used && !m->no_memory && !m->stopped; i += strlen(names + i) + 1) {
         const char *name = names + i + 1;
-        struct stat before, after;
-        size_t k = sys_below(m, n, name);
-        if (k == 0)
+        struct stat st;
+        if (sys_below(m, n, name) == 0)
             break;
-        if (names[i] == 'd' || names[i] == 'u') {
-            if (fstatat(fd, name, &before, AT_SYMLINK_NOFOLLOW) < 0) {
-                if (errno != ENOENT)
-                    sys_note(m, 'l', sys_error());
-                continue;
-            }
-            if (S_ISDIR(before.st_mode)) {
-                int below = openat(fd, name, O_RDONLY | O_NONBLOCK | O_NOFOLLOW | O_CLOEXEC);
-                if (below < 0) {
-                    if (errno != ENOENT)
-                        sys_note(m, 'o', sys_error());
-                    continue;
-                }
-                if (fstat(below, &after) < 0 || before.st_dev != after.st_dev || before.st_ino != after.st_ino) {
-                    close(below);
-                    sys_note(m, 'i', 0);
-                    continue;
-                }
-                sys_clear(m, below, k);
-                if (unlinkat(fd, name, AT_REMOVEDIR) < 0 && errno != ENOENT)
-                    sys_note(m, 'r', sys_error());
-                continue;
-            }
+        if (names[i] == 'd' || (names[i] == 'u' && fstatat(fd, name, &st, AT_SYMLINK_NOFOLLOW) == 0 && S_ISDIR(st.st_mode))) {
+            directories[count++] = i;
+            continue;
         }
         if (unlinkat(fd, name, 0) < 0 && errno != ENOENT)
             sys_note(m, 'u', sys_error());
     }
+    while (count > 0 && !m->no_memory && !m->stopped) {
+        const char *name = names + directories[--count] + 1;
+        struct stat before, after;
+        int below;
+        size_t k = sys_below(m, n, name);
+        if (k == 0)
+            break;
+        if (fstatat(fd, name, &before, AT_SYMLINK_NOFOLLOW) < 0) {
+            if (errno != ENOENT)
+                sys_note(m, 'l', sys_error());
+            continue;
+        }
+        below = openat(fd, name, O_RDONLY | O_NONBLOCK | O_NOFOLLOW | O_CLOEXEC);
+        if (below < 0) {
+            if (errno != ENOENT)
+                sys_note(m, 'o', sys_error());
+            continue;
+        }
+        if (fstat(below, &after) < 0 || before.st_dev != after.st_dev || before.st_ino != after.st_ino) {
+            close(below);
+            sys_note(m, 'i', 0);
+            continue;
+        }
+        sys_clear(m, below, k);
+        if (!m->stopped && unlinkat(fd, name, AT_REMOVEDIR) < 0 && errno != ENOENT)
+            sys_note(m, 'r', sys_error());
+    }
     m->path[n] = 0;
+    free(directories);
     free(names);
     closedir(d);
 }
@@ -1394,13 +1409,14 @@ static void sys_remove_tree(sys_removal *m, size_t n)
         return;
     }
     sys_clear(m, fd, n);
-    if (rmdir(m->path) < 0)
+    if (!m->stopped && rmdir(m->path) < 0)
         sys_note(m, 'r', sys_error());
 }
 #endif
 
-/* The tree at path removed: how many bytes of notes on what failed are in the thread's buffer */
-static int64_t sys_rmtree(const char *path)
+/* The tree at path removed: how many bytes of notes on what failed are in the thread's buffer. It stops
+   at the first failure unless [all] */
+static int64_t sys_rmtree(const char *path, int64_t all)
 {
     sys_removal m;
     int64_t r;
@@ -1410,6 +1426,7 @@ static int64_t sys_rmtree(const char *path)
     if (m.path == NULL)
         return -sys_code(ENOMEM);
     m.path_room = n + 256;
+    m.all = all != 0;
     memcpy(m.path, path, n + 1);
     sys_remove_tree(&m, n);
     r = m.no_memory ? -sys_code(ENOMEM) : m.used > 0 ? sys_give(m.notes, m.used) : 0;
@@ -1518,7 +1535,7 @@ static int file_remove(sys_file *f)
         return 0;
     sys_bytes = NULL;
     sys_capacity = 0;
-    left = f->tree ? sys_rmtree(f->doomed) != 0 : sys_unlink(f->doomed) != 0;
+    left = f->tree ? sys_rmtree(f->doomed, 1) != 0 : sys_unlink(f->doomed) != 0;
     free(sys_bytes);
     sys_bytes = bytes;
     sys_capacity = capacity;

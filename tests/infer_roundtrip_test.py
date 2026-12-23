@@ -118,6 +118,8 @@ VALUE_STRUCT_INSTANCE = "a parameter the calls pass a class and a frozen datacla
 # key (see the docstring) -> why inference cannot recover it yet
 KNOWN_GAPS: dict[str, str] = {
     "tests/cases/io_binary.py::total": BY_DESIGN_BASE,
+    "tests/cases/io_in_scope.py::new_dir": MODULE_SPELLING,
+    "tests/cases/io_in_scope.py::main": MODULE_VAR_UNTYPED,
     "tests/cases/io_text.py::shout": BY_DESIGN_BASE,
     "tests/cases/io_text.py::main": MODULE_VAR_UNTYPED,
     "tests/cases/io_unnamed.py::main": MODULE_VAR_UNTYPED,

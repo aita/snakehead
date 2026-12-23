@@ -1,0 +1,5 @@
+snakehead-interface 1
+module snakehead_glob (../../stdlib/snakehead_glob.py)
+imports os os.path
+def $init() -> None: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate
+cpp-interface d404c06cb7ff60b91a7d22fea3ffd5c0

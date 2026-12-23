@@ -311,7 +311,7 @@ def rmtree(path: StrPath, ignore_errors: bool = False, *,
     exc is the exception instance.  If ignore_errors is false and
     onexc is None, the exception is reraised.
     """
-    n = lib.sys_rmtree(encode_path(os.fspath(path)))
+    n = lib.sys_rmtree(encode_path(os.fspath(path)), 1 if ignore_errors or onexc is not None else 0)
     if n < 0:
         raise os_error(n)
     if n == 0 or ignore_errors:
@@ -326,6 +326,9 @@ def rmtree(path: StrPath, ignore_errors: bool = False, *,
         if what == "i":
             e = OSError("Cannot call rmtree on a symbolic link")
         if onexc is None:
+            if what == "u" and sys.platform != "win32":
+                # (as CPython's walk by descriptors names it: the directory)
+                raise path_error(int(note[1:space].decode("ascii")), os.path.dirname(failed))
             raise e
         if what == "r":
             # (what onexc did about something in it may have been enough)

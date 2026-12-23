@@ -8,6 +8,8 @@ standard input, a signal, or few descriptors, compiled and on the register VM, a
 - interrupted.py: a Ctrl+C ends a read that waits, at once, with KeyboardInterrupt (POSIX: a console
   is needed to send one on Windows; compiled alone: a Ctrl+C ends the register VM);
 - left_behind.py: temporary files nothing closed are gone when the program has ended;
+- broken_output.py: a standard output that cannot be written, and a pipe nobody reads: OSError where the
+  program flushes or goes on, status 120 at its end (POSIX);
 - many_files.py: a program that lets go of its files does not run out of descriptors (POSIX).
 """
 from __future__ import annotations
@@ -26,7 +28,7 @@ ROOT = Path(__file__).resolve().parent.parent
 PROGRAMS = ROOT / "tests" / "io"
 BUILD = ROOT / "build" / "io"
 ENV = {**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"}
-INPUT = "Bob é\n41\n\nx y\nlast\nrest\nof it".encode()
+INPUT = "Bob é\n41\n\nx y\nlast\nrest\r\nof\rit".encode()   # (universal newlines on Windows alone)
 
 
 def with_input(cmd: list[str], piped: bool) -> tuple[bytes, int]:
@@ -72,6 +74,23 @@ def leftovers(cmd: list[str]) -> tuple[bytes, int]:
     return r.stdout.replace(b"\r\n", b"\n") + repr((left, len(list(place.iterdir())))).encode(), r.returncode
 
 
+def full(cmd: list[str]) -> tuple[bytes, int]:
+    """The errors' output and the status with a full disk as the standard output."""
+    with open("/dev/full", "wb") as f:
+        r = subprocess.run(cmd, stdout=f, stderr=subprocess.PIPE, cwd=BUILD, env=ENV, timeout=60)
+    return r.stderr, r.returncode
+
+
+def unread(cmd: list[str]) -> tuple[bytes, int]:
+    """The same with a pipe that is closed after its first line."""
+    p = subprocess.Popen([*cmd, "loop"], stdout=subprocess.PIPE, stderr=subprocess.PIPE, cwd=BUILD, env=ENV)
+    assert p.stdout is not None and p.stderr is not None
+    line = p.stdout.readline()
+    p.stdout.close()
+    err = p.stderr.read()
+    return line + err, p.wait(60)
+
+
 def few_descriptors(cmd: list[str]) -> tuple[bytes, int]:
     r = subprocess.run(["sh", "-c", 'ulimit -n 100; exec "$@"', "sh", *cmd], stdout=subprocess.PIPE, cwd=BUILD, env=ENV, timeout=120)
     return r.stdout, r.returncode
@@ -101,7 +120,9 @@ def main() -> int:
               ("standard_input, a file", "standard_input.py", lambda cmd: with_input(cmd, False)),
               ("left_behind", "left_behind.py", leftovers)]
     if os.name != "nt":
-        checks += [("interrupted", "interrupted.py", interrupted), ("many_files", "many_files.py", few_descriptors)]
+        checks += [("interrupted", "interrupted.py", interrupted), ("unread", "broken_output.py", unread), ("many_files", "many_files.py", few_descriptors)]
+    if os.path.exists("/dev/full"):
+        checks += [("full", "broken_output.py", full)]
     failed = 0
     for way, command in ways:
         built: dict[str, list[str] | None] = {}

@@ -91,7 +91,8 @@ def _set(stuff: str) -> Piece:
 class Pattern:
     """A shell pattern, to match whole names with."""
 
-    def __init__(self, pattern: str, fold: bool) -> None:
+    def __init__(self, pattern: str, fold: bool, sep: str = "") -> None:
+        self._sep = sep     # a character * and ? do not match
         self._fold = fold   # without regard to case
         self._pieces: list[Piece] = []
         if fold:
@@ -139,10 +140,10 @@ class Pattern:
                 star = k
                 tried = i
                 k += 1
-            elif k < m and pieces[k].takes(name[i]):
+            elif k < m and pieces[k].takes(name[i]) and not (pieces[k].kind == ANY and name[i] == self._sep):
                 i += 1
                 k += 1
-            elif star >= 0:
+            elif star >= 0 and name[tried] != self._sep:
                 tried += 1
                 i = tried
                 k = star + 1
@@ -173,7 +174,8 @@ def _match_from(names: list[str], i: int, parts: list[_Segment], k: int) -> bool
             if k == len(parts) - 1:
                 return i < len(names)
             for j in range(i, len(names)):
-                if _match_from(names, j, parts, k + 1):
+                # (one or more names and their separators: not an absolute path's empty first name alone)
+                if not (j == i + 1 and not names[i]) and _match_from(names, j, parts, k + 1):
                     return True
             return False
         if i >= len(names) or (part.some and not names[i]) or not part.pattern.matches(names[i]):

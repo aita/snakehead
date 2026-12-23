@@ -388,7 +388,7 @@ class PurePath:
         if extra < 0 or (extra > 0 and given.anchor):
             return False
         for i in range(len(pattern_parts)):
-            if not Pattern(pattern_parts[i], fold).matches(path_parts[extra + i]):
+            if not Pattern(pattern_parts[i], fold, "\\" if self._windows else "/").matches(path_parts[extra + i]):
                 return False
         return True
 

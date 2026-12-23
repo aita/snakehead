@@ -44,7 +44,7 @@ snakehead::list<snakehead::str> filter(snakehead::Iterator<snakehead::str>* name
     snakehead::shadow::root<2>(snk_roots_, pattern_obj);
     ::snk::snakehead_glob::Pattern* pattern = snakehead::init_rooted(pattern_obj.make(),
                                                                      ::snk::os::path::normcase(std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>, pat}),
-                                                                     false);
+                                                                     false, "");
     snakehead::shadow::root<3>(snk_roots_, pattern);
     snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(41);

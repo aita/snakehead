@@ -34,8 +34,10 @@ void write(snakehead::str path)
     SNK_FRAME(void);
     SNK_ENTER();
     // L16: os.makedirs(os.path.dirname(path), exist_ok=True)
-    SNK_ROOTS(depth_.context(), decltype(path), snakehead::str, ::snk::io::TextIOWrapper*,
-              ::snk::io::TextIOWrapper*);
+    SNK_ROOTS(depth_.context(), decltype(path), snakehead::str,
+              std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*,
+              ::snk::io::BufferedWriter*, ::snk::io::FileIO*, ::snk::io::TextIOWrapper*>,
+              ::snk::io::TextIOWrapper*, ::snk::io::TextIOWrapper*);
     snakehead::shadow::root<0>(snk_roots_, path);
     snakehead::str dirname_1 = ::snk::os::path::dirname(std::variant<::snk::snakehead_files::PathLike*,
                                                         snakehead::str>{std::in_place_index<1>, path});
@@ -60,15 +62,17 @@ void write(snakehead::str path)
                                                                                                                                                                              std::variant<snakehead::str,
                                                                                                                                                                              std::monostate>{std::in_place_index<1>},
                                                                                                                                                                              true);
+    snakehead::shadow::root<2>(snk_roots_, open_1);
     SNK_CHECK(17);
     ::snk::io::TextIOWrapper* tmp_1 = snakehead::overload_member<4>(open_1, "open", "TextIOWrapper",
                                                                     "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
-    snakehead::shadow::root<2>(snk_roots_, tmp_1);
+    snakehead::shadow::root<3>(snk_roots_, tmp_1);
+    snakehead::shadow::root<2>(snk_roots_, open_1);
     SNK_CHECK(17);
     snakehead::shadow::safe_point();
     snakehead::with_(snk_fn_, 17, tmp_1, [&](::snk::io::TextIOWrapper* f) {
         SNK_FRAME(void);
-        snakehead::shadow::root<3>(snk_roots_, f);
+        snakehead::shadow::root<4>(snk_roots_, f);
         f->write(path);
         snakehead::shadow::root<0>(snk_roots_, path);
         SNK_CHECK(18);

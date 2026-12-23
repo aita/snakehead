@@ -131,8 +131,15 @@ struct lambda_closure_7 {
     void trace_fields(snakehead::Tracer&) const;
 };
 
-// L115: lambda:
+// L121: lambda:
 struct lambda_closure_8 {
+    snakehead::str operator()();
+
+    void trace_fields(snakehead::Tracer&) const;
+};
+
+// L129: lambda:
+struct lambda_closure_9 {
     snakehead::str operator()();
 
     void trace_fields(snakehead::Tracer&) const;

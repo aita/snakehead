@@ -13,7 +13,7 @@ import sys
 
 from snakehead import cpp
 
-__all__ = ["_sys_byteorder", "_sys_exit", "_sys_float_info", "_sys_getdefaultencoding", "_sys_getfilesystemencoding",
+__all__ = ["_sys_byteorder", "_sys_exit", "_sys_float_info", "_sys_flush", "_sys_getdefaultencoding", "_sys_getfilesystemencoding",
            "_sys_maxunicode", "_sys_platform", "float_info"]
 
 
@@ -73,3 +73,12 @@ def _sys_exit(status: int | str | None = None, /) -> None:
     If it is another kind of object, it will be printed and the system
     exit status will be one (i.e., failure)."""
     sys.exit(status)
+
+
+@cpp("snakehead::flush_output", raises=False)
+def _flush(which: int, /) -> int: ...
+
+
+def _sys_flush(which: int) -> None:
+    """print(..., flush=True) in a build without files: the output's own (1) or the errors' (2)."""
+    _flush(which)

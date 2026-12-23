@@ -81,10 +81,11 @@ export namespace snk::snakehead_glob {
 struct Pattern : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
+    snakehead::str _sep{};
     bool _fold{};
     snakehead::list<Piece*> _pieces{};
 
-    void init_(snakehead::str pattern, bool fold);
+    void init_(snakehead::str pattern, bool fold, snakehead::str sep = "");
 
     bool matches(snakehead::str name);
 
@@ -95,7 +96,7 @@ struct Pattern : snakehead::Object {
 
 namespace snk::snakehead_glob {
 
-// L160: class _Segment:
+// L161: class _Segment:
 // A pattern's part between two separators: ** (any number of the path's), * or a pattern.
 struct Segment_ : snakehead::Object {
     static const snakehead::GcType gc_type;
@@ -104,7 +105,7 @@ struct Segment_ : snakehead::Object {
     snakehead::member<Pattern> pattern{};
     bool some{};
 
-    // L163: def __init__(self, part: str, fold: bool, recursive: bool) -> None:
+    // L164: def __init__(self, part: str, fold: bool, recursive: bool) -> None:
     void init_(snakehead::str part, bool fold, bool recursive);
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -114,7 +115,7 @@ struct Segment_ : snakehead::Object {
 
 export namespace snk::snakehead_glob {
 
-// L191: class Globber:
+// L193: class Globber:
 // The paths under one that a pattern's parts give, as pathlib's glob() yields them.
 struct Globber : snakehead::Object {
     static const snakehead::GcType gc_type;
@@ -150,7 +151,7 @@ inline snakehead::Int NEVER{};
 
 struct Globber_select;
 
-// L238: def _recursive(self, path: str, joined: str, parts: list[str], at: int, exists: bool) -> Iterator[str]:
+// L240: def _recursive(self, path: str, joined: str, parts: list[str], at: int, exists: bool) -> Iterator[str]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct Globber_Zurecursive final : snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
@@ -165,8 +166,8 @@ struct Globber_Zurecursive final : snakehead::Generator<snakehead::str, snakehea
     bool exists;
     bool every;
     bool dir_only;
-    snakehead::str snk_h_v_p_241_19;
-    snakehead::list<Segment_*> snk_h_comp_241_19;
+    snakehead::str snk_h_v_p_243_19;
+    snakehead::list<Segment_*> snk_h_comp_243_19;
     snakehead::list<Segment_*> segments;
     std::int64_t start = 0;
     snakehead::list<snakehead::str> stack;
@@ -175,8 +176,8 @@ struct Globber_Zurecursive final : snakehead::Generator<snakehead::str, snakehea
     snakehead::str found;
     snakehead::str below;
     snakehead::list<snakehead::str> tmp_1;
-    snakehead::list<snakehead::str> snk_h_v_p_241_19_seq_1;
-    snakehead::iterator_of<snakehead::list<snakehead::str>> snk_h_v_p_241_19_it_1;
+    snakehead::list<snakehead::str> snk_h_v_p_243_19_seq_1;
+    snakehead::iterator_of<snakehead::list<snakehead::str>> snk_h_v_p_243_19_it_1;
     Segment_* _segment_1 = nullptr;
     bool or_1;
     bool _match_from_1;
@@ -200,7 +201,7 @@ struct Globber_Zurecursive final : snakehead::Generator<snakehead::str, snakehea
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L228: def _children(self, path: str, part: str, parts: list[str], at: int) -> Iterator[str]:
+// L230: def _children(self, path: str, part: str, parts: list[str], at: int) -> Iterator[str]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct Globber_Zuchildren final : snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
@@ -233,7 +234,7 @@ struct Globber_Zuchildren final : snakehead::Generator<snakehead::str, snakehead
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L200: def select(self, path: str, parts: list[str], at: int, exists: bool) -> Iterator[str]:
+// L202: def select(self, path: str, parts: list[str], at: int, exists: bool) -> Iterator[str]:
 // What parts[at:] select from path, which ends with a separator unless no part is left.
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct Globber_select final : snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType> {
@@ -283,14 +284,14 @@ Piece* _set(snakehead::str stuff);
 
 export namespace snk::snakehead_glob {
 
-// L156: def has_magic(s: str) -> bool:
+// L157: def has_magic(s: str) -> bool:
 bool has_magic(snakehead::str s);
 
 }  // namespace snk::snakehead_glob
 
 namespace snk::snakehead_glob {
 
-// L169: def _match_from(names: list[str], i: int, parts: list[_Segment], k: int) -> bool:
+// L170: def _match_from(names: list[str], i: int, parts: list[_Segment], k: int) -> bool:
 bool _match_from(snakehead::list<snakehead::str> names, snakehead::Int i,
                  snakehead::list<Segment_*> parts, snakehead::Int k);
 
@@ -298,7 +299,7 @@ bool _match_from(snakehead::list<snakehead::str> names, snakehead::Int i,
 
 export namespace snk::snakehead_glob {
 
-// L186: def match_parts(path: str, pattern: str, sep: str, fold: bool, recursive: bool) -> bool:
+// L188: def match_parts(path: str, pattern: str, sep: str, fold: bool, recursive: bool) -> bool:
 // Whether the whole path matches, part by part.
 bool match_parts(snakehead::str path, snakehead::str pattern, snakehead::str sep, bool fold,
                  bool recursive);
@@ -307,10 +308,10 @@ bool match_parts(snakehead::str path, snakehead::str pattern, snakehead::str sep
 
 namespace snk::snakehead_glob {
 
-// L262: def _special(part: str) -> bool:
+// L264: def _special(part: str) -> bool:
 bool _special(snakehead::str part);
 
-// L266: def _entries(path: str) -> list[os.DirEntry[str]]:
+// L268: def _entries(path: str) -> list[os.DirEntry[str]]:
 snakehead::list<::snk::os::DirEntry*> _entries(snakehead::str path);
 
 }  // namespace snk::snakehead_glob

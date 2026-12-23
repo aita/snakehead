@@ -1857,7 +1857,7 @@ int main_status(bool faulted)
         return system_exit_status(uncaught);
     if (faulted || raised()) {
         // CPython's report (4.8); stdout first, as CPython flushes it at exit
-        std::fflush(stdout);
+        flush_stream(stdout);
         const std::string text = faulted ? fault_report_text() : format_exception_text(ctx().raised);
         // the bytes as they are: str(e) may hold a NUL
         std::fwrite(text.data(), 1, text.size(), stderr);
@@ -1877,10 +1877,11 @@ int run_main(void (*body)(), int argc, char** argv)
 int run_main(void (*body)(), int argc, char** argv, const Function* top, std::int32_t line)
 {
     init_argv(argc, argv);
+    set_stand_alone();
     catch_sigint();   // Ctrl+C: KeyboardInterrupt at the next safe point (SPEC.md 4.6)
     auto run = [&] { body(); };
     const bool faulted = !detail::enter_as(RecoveryRole::main, run);
-    std::fflush(stdout);
+    flush_stream(stdout);
     // the main guard's frame, outermost (a <module> frame of the module's top inside it, when the
     // exception came from there, stands for it: traceback_frames)
     if (BaseException* e = faulted ? ctx().fault_object : ctx().raised; e != nullptr && top != nullptr) {
@@ -1900,7 +1901,7 @@ int run_main(void (*body)(), int argc, char** argv, const Function* top, std::in
     ctx().raised = nullptr;
     ctx().fault_object = nullptr;
     close_suspended_generators();
-    std::fflush(stdout);
+    status = finish_output(status);
     if (stopped() != Fatal::none)   // a fatal error inside a close: status 1, as every fatal error
         return 1;
 #if defined(SNAKEHEAD_GC_STORE_ENTRY)

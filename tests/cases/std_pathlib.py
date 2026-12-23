@@ -56,6 +56,9 @@ def pure() -> None:
     attempt("with_stem", lambda: str(p.with_stem("")))
     for pattern in ["*.txt", "a/*", "b.*", "/a/*", "x/*.txt", "**", "**/*.txt", "a/**", "*/*", "*", "A/B.TXT"]:
         print(pattern, p.match(pattern), p.full_match(pattern), p.match(pattern, case_sensitive=False), PureWindowsPath("a/b.txt").full_match(pattern))
+    for text in ["/a", "/srv/x", "a", "/"]:
+        for pattern in ["*/a", "*/*", "**/*", "/**", "/*", "?/a", "**", "/**/*", "*", "?a", "*a", "[!b]/a"]:
+            print(text, pattern, PurePosixPath(text).match(pattern), PurePosixPath(text).full_match(pattern))
     attempt("match", lambda: str(p.match("")))
     print(os.fspath(p), f"{p}", str(p.parents[0]), p.parents[-1], len(q.parents), q.parents[1:])
 

@@ -105,7 +105,8 @@ extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_terminal)(std
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_final_path)(const char *);
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_copy)(std::int64_t,
                                                                          std::int64_t);
-extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_rmtree)(const char *);
+extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_rmtree)(const char *,
+                                                                           std::int64_t);
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_disk)(const char *,
                                                                          std::int64_t);
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_exit_now)(std::int64_t);
@@ -588,10 +589,15 @@ snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_copy_(snakehe
                                                                           static_cast<std::int64_t>(a1.low_bits())));
 }
 
-// snakehead_system.lib.sys_rmtree (linked): sys_rmtree(const char *) -> int64_t
-snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_rmtree_(const snakehead::ffi::CData* a0) noexcept
+// snakehead_system.lib.sys_rmtree (linked): sys_rmtree(const char *, int64_t) -> int64_t
+snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_rmtree_(const snakehead::ffi::CData* a0,
+                                                                           snakehead::Int a1) noexcept
 {
-    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_rmtree(reinterpret_cast<const char *>(a0->data)));
+    if (!snakehead::ffi::fits<std::int64_t>(a1)) {
+        return {};
+    }
+    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_rmtree(reinterpret_cast<const char *>(a0->data),
+                                                                            static_cast<std::int64_t>(a1.low_bits())));
 }
 
 // snakehead_system.lib.sys_disk (linked): sys_disk(const char *, int64_t) -> int64_t
@@ -774,19 +780,19 @@ void rmtree(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path
 {
     SNK_LIB_FRAME(void);
     SNK_ENTER_POLL();
-    // L314: n = lib.sys_rmtree(encode_path(os.fspath(path)))
+    // L314: n = lib.sys_rmtree(encode_path(os.fspath(path)), 1 if ignore_errors or onexc is not None else 0)
     SNK_ROOTS(depth_.context(), decltype(path), decltype(onexc), snakehead::bytes, snakehead::Int,
               snakehead::bytes, snakehead::list<snakehead::bytes>, snakehead::bytes, snakehead::str,
-              snakehead::Int, snakehead::str, snakehead::OSError*);
+              snakehead::Int, snakehead::str, snakehead::OSError*, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, path);
     snakehead::shadow::root<1>(snk_roots_, onexc);
     snakehead::bytes encode_path_1 = ::snk::snakehead_files::encode_path(::snk::snakehead_files::fspath(path));
     snakehead::shadow::root<2>(snk_roots_, encode_path_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(314);
     snakehead::shadow::safe_point();
     snakehead::Int n = snakehead::ffi::int_result(snakehead::host_call(ffi_fn_snakehead_system_sys_rmtree_,
-                                                                       snakehead::ffi::of_bytes(encode_path_1)));
+                                                                       snakehead::ffi::of_bytes(encode_path_1),
+                                                                       ignore_errors || onexc != nullptr ? snakehead::Int(1) : snakehead::Int(0)));
     snakehead::shadow::root<3>(snk_roots_, n);
     snakehead::shadow::root<2>(snk_roots_, encode_path_1);
     snakehead::shadow::unroot<2>(snk_roots_);
@@ -811,6 +817,9 @@ void rmtree(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path
     //           if what == "i":
     //               e = OSError("Cannot call rmtree on a symbolic link")
     //           if onexc is None:
+    //               if what == "u" and sys.platform != "win32":
+    //                   # (as CPython's walk by descriptors names it: the directory)
+    //                   raise path_error(int(note[1:space].decode("ascii")), os.path.dirname(failed))
     //               raise e
     //           if what == "r":
     //               # (what onexc did about something in it may have been enough)
@@ -865,8 +874,24 @@ void rmtree(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path
                                         e = snakehead::exception_with<snakehead::OSError>(snakehead::box(snakehead::str("Cannot call rmtree on a symbolic link"))));
         }
         if (onexc == nullptr) {
-            // L329: raise e
-            SNK_RAISE(e, 329);
+            if (what == "u" && ::snk::snakehead_sys::_sys_platform != "win32") {
+                // L331: raise path_error(int(note[1:space].decode("ascii")), os.path.dirname(failed))
+                snakehead::str tmp_4 = note.slice(1, space).decode_ascii();
+                snakehead::shadow::root<8>(snk_roots_, space);
+                SNK_CHECK(331);
+                snakehead::Int tmp_5 = snakehead::parse_int(tmp_4);
+                snakehead::shadow::root<11>(snk_roots_, tmp_5);
+                SNK_CHECK(331);
+                snakehead::str dirname_1 = ::snk::os::path::dirname(std::variant<::snk::snakehead_files::PathLike*,
+                                                                    snakehead::str>{std::in_place_index<1>, failed});
+                SNK_CHECK(331);
+                snakehead::OSError* path_error_1 = ::snk::snakehead_files::path_error(tmp_5,
+                                                                                      dirname_1);
+                SNK_CHECK(331);
+                SNK_RAISE(path_error_1, 331);
+            }
+            // L332: raise e
+            SNK_RAISE(e, 332);
         }
         if (what == "r") {
             snakehead::try_(
@@ -874,7 +899,7 @@ void rmtree(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path
                     SNK_LIB_FRAME(void);
                     ::snk::os::rmdir(std::variant<::snk::snakehead_files::PathLike*,
                                      snakehead::str>{std::in_place_index<1>, failed});
-                    SNK_CHECK(333);
+                    SNK_CHECK(336);
                     continuing = true;
                 },
                 snakehead::quiet(snakehead::except<snakehead::FileNotFoundError>([&](snakehead::FileNotFoundError*) {
@@ -896,7 +921,7 @@ void rmtree(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path
         snakehead::shadow::unroot<10>(snk_roots_);
         snakehead::shadow::unroot<9>(snk_roots_);
         snakehead::shadow::unroot<7>(snk_roots_);
-        SNK_CHECK(339);
+        SNK_CHECK(342);
     }
 }
 
