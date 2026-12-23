@@ -37,5 +37,12 @@ def comprehension_order() -> None:
     print(d, e, LOG)
 
 
+def big_elements() -> None:
+    # set() and frozenset() of a list read an int past 64 bits as a machine integer
+    xs = [10**30, 2**63, 10**30, -(2**70)]
+    print(sorted(set(xs)), len(frozenset(xs)), 2**63 in set(xs))
+
+
 extreme_of_none()
+big_elements()
 comprehension_order()

@@ -694,6 +694,15 @@ void args_repr_into(std::string& out, const BaseException* e)
     out += ')';
 }
 
+// repr(e.args[0]) of an exception of one argument
+void one_arg_repr_into(std::string& out, const BaseException* e)
+{
+    if (e->key_text_)
+        out += str::of_object(static_cast<StrObject*>(e->fault_text_)).view();
+    else
+        any_repr_into(out, arg_at(e, 0), 0);
+}
+
 // BaseException.__repr__: the class's __name__, then (arg) for one argument, else repr(args)
 void exception_repr_into(std::string& out, const BaseException* e)
 {
@@ -703,7 +712,7 @@ void exception_repr_into(std::string& out, const BaseException* e)
     out += name;
     if (args_size(e) == 1) {
         out += '(';
-        any_repr_into(out, arg_at(e, 0), 0);
+        one_arg_repr_into(out, e);
         out += ')';
     } else {
         args_repr_into(out, e);
@@ -724,7 +733,7 @@ str exception_str(const BaseException* e)
             return unbox_str(a);
         if (!key && a.object() != nullptr && is_instance(a.object(), &BaseException::descriptor))
             return exception_str(static_cast<const BaseException*>(a.object()));   // str(arg)
-        any_repr_into(out, a, 0);
+        one_arg_repr_into(out, e);
     } else if (n > 1) {
         args_repr_into(out, e);
     }
@@ -1198,6 +1207,8 @@ BaseException* make_fault_object(FaultKind kind, const char* message, std::size_
         object = make_fault_object(kind, message, size, args, context);
     if (object != nullptr)
         record_fault(object, kind, message, size);
+    if (object != nullptr && args != nullptr)
+        object->key_text_ = object->fault_text_ != nullptr;
     c.fault_object = object;
     c.fault.pending = true;
     c.fault.kind = kind;

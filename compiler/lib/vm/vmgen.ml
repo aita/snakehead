@@ -132,7 +132,7 @@ let dyn2_ops =
 
 let natives_known =
   [
-    "chr"; "dict.clear"; "fixed.f32"; "fixed.op"; "dict.get"; "dict.pop"; "list.clear"; "list.copy"; "list.extend";
+    "chr"; "dict.clear"; "fixed.f32"; "fixed.op"; "dict.get"; "dict.key_t"; "dict.pop"; "list.clear"; "list.copy"; "list.extend";
     "list.insert"; "list.pop"; "list.repeat"; "list.reverse"; "list.sort_by_f"; "list.sort_by_i";
     "list.sort_by_s"; "list.sort_f"; "list.sort_i"; "list.sort_s"; "max2_f"; "max2_i"; "max_by_f";
     "max_by_i"; "max_by_s"; "max_f"; "max_i"; "min2_f"; "min2_i"; "min_by_f"; "min_by_i"; "min_by_s";
@@ -1504,7 +1504,7 @@ and index fc loc (a : expr) (i : expr) d =
     word fc (native "tupleof.get");
     if base <> d then abc fc "MOV" d base 0
   | TStr -> let ra = expr fc a in let ri = expr fc i in abc fc "SGET" d ra ri
-  | TDict _ -> let ra = expr fc a in let ri = expr fc i in abc fc "DGET" d ra ri
+  | TDict _ -> let ra = expr fc a in let ri = expr fc i in check_key fc loc a.ty ra ri; abc fc "DGET" d ra ri
   | TTuple _ -> (
     match i.e with
     | Int n -> let ra = expr fc a in abc fc "TGET" d ra (Int64.to_int n)
@@ -1526,6 +1526,20 @@ and tuple_args fc loc base n (ts : ty list) =
   List.length tts
 
 and tuple_arg fc loc base n (t : ty) = tuple_args fc loc base n [ t ]
+
+(* d[k], del d[k] and d.pop(k) of a dict whose keys its table holds as ints though their type
+   shows them otherwise (an Enum's members, bools): a key it lacks raises KeyError here, with the
+   key's own text and the key itself in its args (dict.key_t) *)
+and check_key fc loc (dt : ty) rd rk =
+  match base_ty dt with
+  | TDict (k, _) when not (is_adict dt) && (enum_of k <> None || base_ty k = TBool) ->
+    let base = temps loc fc 3 in
+    abc fc "MOV" base rd 0;
+    abc fc "MOV" (base + 1) rk 0;
+    abx fc "LOADK" (base + 2) (const_index (KInt (Int64.of_int (type_index loc k))));
+    abx fc "CALLN" base 3;
+    word fc (native "dict.key_t")
+  | _ -> ()
 
 and window fc loc (args : expr list) (order : int list) =
   let n = List.length args in
@@ -2098,7 +2112,7 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
     let rd = expr fc (arg 0) in
     let rk = expr fc (arg 1) in
     match base_ty (arg 0).ty with
-    | TDict _ -> abc fc "DDEL" rd rk 0
+    | TDict _ -> check_key fc loc (arg 0).ty rd rk; abc fc "DDEL" rd rk 0
     | TList _ ->
       (* (a third argument: list.pop raises what del raises) *)
       let base = temps loc fc 3 in
@@ -2242,6 +2256,12 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
       | TDict _, ("keys" | "keys_view") -> let r = expr fc (arg 0) in abc fc "DKEYS" d r (dict_kind loc `Key (arg 0).ty)
       | TDict _, ("values" | "values_view") -> let r = expr fc (arg 0) in abc fc "DVALUES" d r (dict_kind loc `Value (arg 0).ty)
       | TDict _, ("items" | "items_view") -> let r = expr fc (arg 0) in abc fc "DITEMS" d r 0; word fc (items_type loc (arg 0).ty)
+      | TDict _, "pop" when List.length args = 2 ->
+        let base = window fc loc args order in
+        check_key fc loc (arg 0).ty base (base + 1);
+        abx fc "CALLN" base 2;
+        word fc (native "dict.pop");
+        if base <> d then abc fc "MOV" d base 0
       | TDict _, n -> native_call ("dict." ^ n)
       | t, n -> unsupported loc "the method %s of %s in the VM" n (ty_name t))
     | CFunc "snakehead::Int" -> into fc (arg 0) d
@@ -2712,6 +2732,7 @@ and stmt fc (s : stmt) =
      let rc = expr fc c in
      let ri = expr fc i in
      let elt = match base_ty c.ty with TList t -> t | TDict (_, t) -> t | t -> unsupported loc "%s[...] op= in the VM" (ty_name t) in
+     check_key fc loc c.ty rc ri;
      let t = temp loc fc in
      abc fc (match base_ty c.ty with TList e -> list_op "LGET" e | _ -> "DGET") t rc ri;
      let tv = { vname = "$t"; vty = elt; vid = -1000 - t; raw = false; boxed = false; cname_ = ""; vglobal = None; vmaybe = false; vforward = None } in

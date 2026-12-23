@@ -75,6 +75,9 @@ struct BaseException : Object {
     // fault_text_ is null for an exception that was not a fault.
     Object* fault_text_ = nullptr;
     FaultKind fault_kind_ = FaultKind::Uncaught;
+    // a missing key's KeyError: fault_text_ is the key's repr, as its type writes it, which the box
+    // in args cannot always give (an Enum's member, a class with a __repr__ of its own)
+    bool key_text_ = false;
 
     // the fields above, for trace_object (each subclass's trace_fields traces its own)
     inline void trace_exception(Tracer& t) const

@@ -38,6 +38,11 @@ snakehead::Any key_any(Word key)
     snakehead::tuple_of<snakehead::Any> args;
     args.append(key_any(key));
     e->args_ = snakehead::shaded(static_cast<Object*>(args.object()));
+    // (its text as the VM writes it: the runtime's own text does not know an Enum's member or a
+    // class's __repr__)
+    e->fault_kind_ = FaultKind::KeyError;
+    e->fault_text_ = snakehead::shaded(static_cast<Object*>(snakehead::str(std::string_view(any_text(key, false))).object()));
+    e->key_text_ = true;
     snakehead::raise(e);
     snakehead::raise_onward();
 }

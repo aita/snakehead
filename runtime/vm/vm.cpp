@@ -234,6 +234,7 @@ Word executor_new(bool given, std::int64_t workers);
 Word tview_new(Word dict);   // dynamic.inc
 Word job_new(Word ex);
 Word box_as(Word v, const Image* im, std::uint32_t t);
+[[noreturn]] void throw_key(Word key);
 bool dyn_to(Word w, const Image* im, std::uint32_t t, Word* out);
 std::string set_text(Object* s);
 bool sets_equal(Object* a, Object* b);
@@ -2162,6 +2163,9 @@ const NativeEntry native_table[] = {
             Word* v = d.find(iv(a[1]));
             *r = v != nullptr ? *v : (n > 2 ? a[2] : wi(0));
         } NE},
+    {"dict.key_t", NV(x)   // (d, k, k's type): KeyError(k) where d lacks it
+        if (!dict<Int, Word>::of_object(static_cast<VDictI*>(a[0].p)).contains(iv(a[1])))
+            throw_key(box_as(a[1], native_image, static_cast<std::uint32_t>(iv(a[2]).value()))); NE},
     {"dict.pop", NV(x)
         if (is_dict_s(a[0].p))
             *r = n > 2 ? dict<str, Word>::of_object(static_cast<VDictS*>(a[0].p)).pop(as_str(a[1]), a[2])
@@ -3280,7 +3284,7 @@ Word any_of_element(Object* o, std::int64_t i)
         if constexpr (std::is_same_v<T, Word>)
             return x;
         else if constexpr (std::is_same_v<T, Int>)
-            return box_int(x.value());
+            return box_int(x);
         else if constexpr (std::is_same_v<T, double>)
             return box_float(x);
         else if constexpr (std::is_same_v<T, bool>)

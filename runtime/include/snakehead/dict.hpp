@@ -25,8 +25,8 @@
 
 SNAKEHEAD_EXPORT namespace snakehead {
 
-// A KeyError's args for key: the tuple (key,) as its heap object, or null where Any cannot box the
-// key (then the args are the message). Defined at the end of any.hpp, which this header includes
+// A KeyError's args for key: the tuple (key,) as its heap object, or (its repr,) where Any cannot
+// box the key or the exception may not keep it. Defined at the end of any.hpp, which this header includes
 // at its end, so that every translation unit that faults on a key has it.
 template <class K>
 Object* key_args(const K& key);
