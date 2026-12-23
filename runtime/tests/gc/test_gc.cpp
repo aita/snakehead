@@ -1028,6 +1028,10 @@ TEST(gc_a_step_put_off_is_asked_for_again)
     snakehead::gc::request_mark();
     CHECK(snakehead::gc::step_wanted() && snakehead::gc::step_due());
     CHECK_EQ(snakehead::gc::allocated_bytes(), before);
+    snakehead::gc::set_test_mode(true);
+    snakehead::gc::postpone_step();
+    CHECK(snakehead::gc::step_due());
+    snakehead::gc::set_test_mode(false);
     finish_cycle();
 }
 

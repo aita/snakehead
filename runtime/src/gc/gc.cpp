@@ -2000,6 +2000,14 @@ Status collect_paced(std::int64_t ns) noexcept
     return st;
 }
 
+void postpone_step() noexcept
+{
+    Heap &h = *detail::current;
+    if (h.state.to_step >= 0 && !records(h).test_mode)
+        detail::set_step_at(h.state, detail::allocated(h.state) + within_quantum);
+    decline_step();
+}
+
 Status collect_step() noexcept
 {
     const Status st = step_once();

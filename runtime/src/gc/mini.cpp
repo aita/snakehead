@@ -1677,6 +1677,7 @@ void set_test_mode(bool on) noexcept { test_mode = on; }
 
 Stats stats() noexcept { return last_stats; }
 std::uint64_t allocated_since_mark() noexcept { return since_mark; }
+void postpone_step() noexcept {}  /* (collect_step() asks what is due itself) */
 
 Settings settings() noexcept { return the_settings; }
 void set_settings(const Settings &s) noexcept { the_settings = s; }

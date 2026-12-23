@@ -494,7 +494,6 @@ inline void set_step_at(State &s, std::uint64_t at) noexcept
     s.to_step = static_cast<std::int64_t>(n - at);
     raise_due(s);
 }
-inline void set_due_later(State &s, std::uint64_t bytes) noexcept { set_step_at(s, allocated(s) + bytes); }
 /* The flag as the current heap's state s has it, once a step of it is planned. */
 inline void settle_step([[maybe_unused]] const State &s) noexcept
 {
@@ -1070,14 +1069,9 @@ inline void decline_step() noexcept
 #endif
 }
 /* The same where no frame under way is rooted, so that no safe point can take the step before the host's
- * next call of the collector: it is not due for 16 KiB more, rather than asked for at each allocation. */
-inline void postpone_step() noexcept
-{
-    detail::State &s = detail::current->state;
-    if (s.to_step >= 0)
-        detail::set_due_later(s, 16 * 1024);
-    decline_step();
-}
+ * next call of the collector: it is not due for 16 KiB more, rather than asked for at each allocation (but
+ * in test mode, where every safe point steps). */
+void postpone_step() noexcept;
 
 /* Asks for a mark at the next steps, whatever was allocated: for objects that own
  * memory outside the heap, which paces nothing here (their finalizers free it). No
