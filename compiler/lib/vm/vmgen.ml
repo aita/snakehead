@@ -2172,7 +2172,11 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
       | _ -> () in
     go args;
     abc fc "MOV" d t 0
-  | DictSet -> let rv = expr fc (arg 2) in let rd = expr fc (arg 0) in let rk = expr fc (arg 1) in abc fc "DSET" rd rk rv
+  | DictSet ->
+    (* d[k] = v has the value first, a dict comprehension's item its key *)
+    let r = Array.make 3 0 in
+    List.iter (fun i -> r.(i) <- expr fc (arg i)) (full_order 3 (if order = [] then [ 2; 0; 1 ] else order));
+    abc fc "DSET" r.(0) r.(1) r.(2)
   | DelItem when base_ty (arg 0).ty = TByteArray -> bytes_native fc loc "b.erase" [ arg 0; arg 1 ] [ 0; 1 ] d
   | DelItem -> (
     let rd = expr fc (arg 0) in

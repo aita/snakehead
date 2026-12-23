@@ -1,0 +1,2 @@
+f: noraise; noalloc
+main: noraise; may allocate: line 11 allocates a dict
