@@ -892,33 +892,44 @@ snakehead::Int with_return()
     static constexpr snakehead::Function fn_{"with_return", "jump_cancelled.py", 82};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), snakehead::stack<Swallow>, snakehead::Int,
+              snakehead::shadow::ErasedWide);
     snakehead::stack<Swallow> swallow_obj;
+    snakehead::shadow::root<0>(snk_roots_, swallow_obj);
     snakehead::Int result = 0;
+    snakehead::shadow::root<1>(snk_roots_, result);
     bool returning = false;
     for (std::int64_t i = 0; i < 2; ) {
+        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(83);
         const std::int64_t i_end_1 = snakehead::range_block_end(i, 2, 1);
         for (; i < i_end_1; i++) {
-            if (snakehead::with_(snk_fn_, 84, swallow_obj.make(), [&](void) {
-                SNK_FRAME(void);
-                snakehead::try_(
-                    [&] {
-                        if (i < 5) {
-                            result = snakehead::small(i);
-                            returning = true;
-                            return;
-                        }
-                    },
-                    snakehead::finally([&] {
-                        SNK_FRAME(void);
-                        ::snk::jump_cancelled::fail();
-                        SNK_CHECK(89);
-                    }));
-                SNK_PASS
-                if (returning)
-                    return;
-            })) {
-                returning = false;
+            snakehead::shadow::safe_point();
+            {
+                auto&& snk_held_1 = swallow_obj.make();
+                snakehead::shadow::root<2>(snk_roots_, snk_held_1);
+                if (snakehead::with_(snk_fn_, 84, snk_held_1, [&](void) {
+                    SNK_FRAME(void);
+                    snakehead::try_(
+                        [&] {
+                            if (i < 5) {
+                                snakehead::shadow::root<1>(snk_roots_,
+                                                           result = snakehead::small(i));
+                                returning = true;
+                                return;
+                            }
+                        },
+                        snakehead::finally([&] {
+                            SNK_FRAME(void);
+                            ::snk::jump_cancelled::fail();
+                            SNK_CHECK(89);
+                        }));
+                    SNK_PASS
+                    if (returning)
+                        return;
+                })) {
+                    returning = false;
+                }
             }
             SNK_PASS
             if (returning)
@@ -935,31 +946,38 @@ snakehead::Int with_break()
     static constexpr snakehead::Function fn_{"with_break", "jump_cancelled.py", 94};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), snakehead::stack<Swallow>, snakehead::shadow::ErasedWide);
     snakehead::stack<Swallow> swallow_obj;
+    snakehead::shadow::root<0>(snk_roots_, swallow_obj);
     std::int64_t n = 0;
     for (std::int64_t i = 0; i < 3; i++) {
+        snakehead::shadow::safe_point();
         bool breaking = false;
         SNK_SAFEPOINT(96);
-        if (snakehead::with_(snk_fn_, 97, swallow_obj.make(), [&](void) {
-            SNK_FRAME(void);
-            snakehead::try_(
-                [&] {
-                    n += 1;
-                    if (i < 5) {
-                        breaking = true;
-                        return;
-                    }
-                },
-                snakehead::finally([&] {
-                    SNK_FRAME(void);
-                    ::snk::jump_cancelled::fail();
-                    SNK_CHECK(103);
-                }));
-            SNK_PASS
-            if (breaking)
-                return;
-        })) {
-            breaking = false;
+        {
+            auto&& snk_held_2 = swallow_obj.make();
+            snakehead::shadow::root<1>(snk_roots_, snk_held_2);
+            if (snakehead::with_(snk_fn_, 97, snk_held_2, [&](void) {
+                SNK_FRAME(void);
+                snakehead::try_(
+                    [&] {
+                        n += 1;
+                        if (i < 5) {
+                            breaking = true;
+                            return;
+                        }
+                    },
+                    snakehead::finally([&] {
+                        SNK_FRAME(void);
+                        ::snk::jump_cancelled::fail();
+                        SNK_CHECK(103);
+                    }));
+                SNK_PASS
+                if (breaking)
+                    return;
+            })) {
+                breaking = false;
+            }
         }
         SNK_PASS
         if (breaking)

@@ -1470,7 +1470,8 @@ and llow_k fx sx (x : expr) : C.stmt list * C.expr * ik =
   | Some b -> ([], C.Id (low_literal b), KLow)
   | None -> (
     match x.e with
-    | _ when machine64 fx.place x || not (low_step x) ->
+    (* (with --assert-ranges, the whole value first, on an int of any size) *)
+    | _ when machine64 fx.place x || not (low_step x) || !Syntax.Int_mode.assert_ranges ->
       let pre, c, k = lexpr_k fx sx x in
       need "cstdint";
       let c = match k with

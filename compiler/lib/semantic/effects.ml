@@ -1526,12 +1526,20 @@ let meth_body_unsafe (me : meth) = with_ranges me.msig.params me.mbody (fun () -
    resumes a generator or runs a with statement counts as reaching one, and so does a call whose
    callee is not known. [unsafe] is known for every function before (claims_and_rules). *)
 let rec calls_step (e : expr) =
+  (* the expression's own operation; no `_`: a new form must be judged here. One that runs the
+     program's code calls it by a callee known here, or is one of the runtime's, which counts as
+     unrooted while it does *)
   (match e.e with
    | Call (c, _, _) -> callee_steps c
    | Operator (_, _, m, _, _) -> virtual_steps m
    | CallValue _ -> true
    | Comp _ -> true   (* a loop, and what it builds *)
-   | _ -> false)
+   | Int _ | BigInt _ | Float _ | Bool _ | Str _ | Bytes _ | None_ | EnumMember _ | TypeRef _ | TypeOf _
+   | Local _ | Const _ | Self | Field _ | HasField _ | Index _
+   | Arith _ | Neg _ | Not _ | Compare _ | Chain _ | And _ | Or _ | IfExp _ | Truth _ | IsNone _
+   | ListLit _ | TupleLit _ | Pack _ | Format _ | ToFloat _ | Widen _
+   | ToUnion _ | WidenUnion _ | UnionCast _ | UnionGet _ | IsInstance _ | InstanceOf _ | NarrowedAs _ | NotNone _
+   | Closure _ | FuncRef _ | GenericRef _ | BoundMethod _   (* made, not called *) -> false)
   || List.exists calls_step (children e)
 and callee_steps (c : callee) =
   match c with
@@ -1544,15 +1552,23 @@ and callee_steps (c : callee) =
   | Builtin _ -> false   (* what the runtime runs of the program's counts as unrooted there *)
 and virtual_steps m = meth_steps m || List.exists meth_steps (all_overrides m)
 and stmt_calls_step (s : stmt) =
-  List.exists calls_step (stmt_exprs s) || List.exists (List.exists stmt_calls_step) (stmt_blocks s)
+  (* the statement's own call, which is in no expression of it; no `_`, as above *)
+  (match s.s with
+   | BaseInit (m, _, _) -> Option.fold ~none:false ~some:virtual_steps (base_init_runs m)
+   | ForIter _ | With _ | YieldFrom _ | Yield _ | Await _ -> true
+   | Assign _ | SetField _ | SetIndex _ | AugLocal _ | AugField _ | AugIndex _ | Unpack _ | ExprStmt _ | If _ | While _
+   | ForRange _ | ForList _ | Return _ | Break | Continue | Pass | Raise _ | Try _ | SuperInit -> false)
+  || List.exists calls_step (stmt_exprs s) || List.exists (List.exists stmt_calls_step) (stmt_blocks s)
 
 let rec stmt_reaches_step (s : stmt) =
-  match s.s with
-  | ForIter _ | With _ | YieldFrom _ | Yield _ | Await _ -> true
-  | While _ | ForRange _ | ForList _ ->
-    stmt_calls_step s || (for_steps := false;
-                          Fun.protect ~finally:(fun () -> for_steps := true) (fun () -> stmt_unsafe s <> None))
-  | _ -> stmt_calls_step s || stmt_unsafe s <> None || List.exists (List.exists stmt_reaches_step) (stmt_blocks s)
+  stmt_calls_step s
+  || match s.s with
+  | While _ | ForRange _ | ForList _ | ForIter _ ->
+    for_steps := false;
+    Fun.protect ~finally:(fun () -> for_steps := true) (fun () -> stmt_unsafe s <> None)
+  | Assign _ | SetField _ | SetIndex _ | AugLocal _ | AugField _ | AugIndex _ | Unpack _ | ExprStmt _ | If _ | Return _ | Break | Continue
+  | Pass | Raise _ | Try _ | With _ | Yield _ | YieldFrom _ | Await _ | SuperInit | BaseInit _ ->
+    stmt_unsafe s <> None || List.exists (List.exists stmt_reaches_step) (stmt_blocks s)
 
 (* [recursive]: a recursion is a loop: where one allocates anything, an int too, it has a safe
    point on its cycle *)

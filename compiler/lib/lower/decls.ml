@@ -1534,6 +1534,20 @@ let lower_module ?entry ?runner ?(program_file = "") ?(hand_written_main = false
   let enum_pieces = List.concat_map (function
       | IEnum en -> [ (not (List.mem en.ename m.private_names), C.DBlank :: lower_enum src en) ]
       | _ -> []) m.items in
+  (* The prototypes, each with the Protocol of this module it stands after: the last that
+     constrains a type parameter of it (template_head names its concept); None: before every class *)
+  let protos = Hashtbl.fold (fun _ (g : func) acc -> g :: acc) used_early []
+               |> List.filter (fun (g : func) -> g.generator = None)
+               |> List.sort (fun (a : func) b -> compare a.floc_.line b.floc_.line)
+               |> List.map (fun (g : func) ->
+                   let constrains (c : cls) =
+                     List.exists (fun (t : Syntax.Ast.type_param) -> match Hashtbl.find_opt protocol_tvars t.tname with Some p -> p == c | None -> false)
+                       g.fast.type_params in
+                   let after = List.fold_left (fun acc i -> match i with IClass c when constrains c -> Some c | _ -> acc) None m.items in
+                   (after,
+                    (not (List.mem g.name m.private_names),
+                     C.DText (Printf.sprintf "%s%s %s(%s);" (template_prefix g) (cty g.fsig.ret) (func_decl_cpp g)
+                                (String.concat ", " (param_decls ~by_value:(assigned_params g.fsig.params g.body) ~defaults:false g.fsig.params)))))) in
   let pieces = List.concat_map (fun item ->
       if (match item with IEnum _ -> true | _ -> false) then [] else
       let name = match item with IConst k -> k.kname | IClass c -> c.cname | IFunc f -> f.name | IEnum en -> en.ename in
@@ -1588,14 +1602,11 @@ let lower_module ?entry ?runner ?(program_file = "") ?(hand_written_main = false
         | IClass c, Some l, _ when c == l && not (methods_make_gens && last_gen <> None) -> var_pieces @ flush ()
         | IClass c, Some l, _ when c == l -> var_pieces
         | _ -> [] in
-      (exported, sep @ ds) :: after) m.items in
-  let protos = Hashtbl.fold (fun _ (g : func) acc -> g :: acc) used_early []
-               |> List.filter (fun (g : func) -> g.generator = None)
-               |> List.sort (fun (a : func) b -> compare a.floc_.line b.floc_.line)
-               |> List.map (fun (g : func) ->
-                   (not (List.mem g.name m.private_names),
-                    C.DText (Printf.sprintf "%s%s %s(%s);" (template_prefix g) (cty g.fsig.ret) (func_decl_cpp g)
-                               (String.concat ", " (param_decls ~by_value:(assigned_params g.fsig.params g.body) ~defaults:false g.fsig.params))))) in
+      let mine = match item with
+        | IClass c -> List.filter_map (function Some p, (e, d) when p == c -> Some (e, [ C.DBlank; d ]) | _ -> None) protos
+        | _ -> [] in
+      (exported, sep @ ds) :: mine @ after) m.items in
+  let protos = List.filter_map (fun (after, p) -> if after = None then Some p else None) protos in
   let fwd = List.map (fun (c : cls) -> (not (List.mem c.cname m.private_names),
                                         C.DText (Printf.sprintf "%sstruct %s;" (template_head c.tparams) (cls_name c)))) forward in
   let pre = fwd @ protos in
