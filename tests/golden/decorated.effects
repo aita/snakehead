@@ -3,7 +3,7 @@ twice: noraise; may allocate: line 8 appends to a list, which can allocate
 _decorated_inc: noraise; may allocate: line 18 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
 $init: noraise; may allocate: line 4 allocates a list
 wrapper (line 10): noraise; may allocate: line 11 calls a function value, which may do anything
-[registry.py]
+[classreg.py]
 register: noraise; may allocate: line 7 allocates a str
 $init: noraise; may allocate: line 3 allocates a list
 [decorated.py]

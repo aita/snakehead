@@ -17,18 +17,18 @@ f 62 67 16 inc
 82 16 @twice
 f 75 91 1 <module>
 94 4 log: list[str] = []
-file registry.cppm registry.py
+file classreg.cppm classreg.py
 21 6 def register[T](cls: type[T]) -> type[T]:
 26 7 names.append(cls.__name__)
 28 8 return cls
 f 22 29 6 register
-file registry.impl.cpp registry.py
+file classreg.impl.cpp classreg.py
 19 3 names: list[str] = []
 f 20 26 1 <module>
 file decorated.cppm decorated.py
 0 33 main()
 21 21 @twice
-28 18 @registry.register
+28 18 @classreg.register
 file decorated.impl.cpp decorated.py
 0 33 main()
 26 20 def m(self, k: int) -> int:
@@ -45,13 +45,13 @@ f 69 74 8 a
 82 15 return x - 1
 f 78 83 13 b
 90 28 def main() -> None:
-100 29 print(registry.names, a(1), b(1), inc(1), decolib.inc(5), log, K().m(4))
+100 29 print(classreg.names, a(1), b(1), inc(1), decolib.inc(5), log, K().m(4))
 f 91 128 28 main
 131 3 import decolib
-139 4 import registry
+139 4 import classreg
 143 8 @twice
 154 13 @decolib.twice
-162 18 @registry.register
+162 18 @classreg.register
 f 132 165 1 <module>
 168 3 import decolib
 187 28 def main() -> None:

@@ -1,7 +1,7 @@
 """Functions and a class decorated by another module's decorators, and a function decorated there."""
 
 import decolib
-import registry
+import classreg
 from decolib import inc, log, twice
 
 
@@ -15,7 +15,7 @@ def b(x: int) -> int:
     return x - 1
 
 
-@registry.register
+@classreg.register
 class K:
     def m(self, k: int) -> int:
         @twice
@@ -26,7 +26,7 @@ class K:
 
 
 def main() -> None:
-    print(registry.names, a(1), b(1), inc(1), decolib.inc(5), log, K().m(4))
+    print(classreg.names, a(1), b(1), inc(1), decolib.inc(5), log, K().m(4))
 
 
 if __name__ == "__main__":

@@ -12,8 +12,8 @@ module;
 module decorated;
 
 import snakehead;
+import classreg;
 import decolib;
-import registry;
 
 namespace snk::decorated {
 
@@ -96,7 +96,7 @@ void main()
     SNK_ROOTS(depth_.context(), snakehead::stack<K>, snakehead::Int, snakehead::Int, snakehead::Int,
               snakehead::Int, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, k_obj);
-    // L29: print(registry.names, a(1), b(1), inc(1), decolib.inc(5), log, K().m(4))
+    // L29: print(classreg.names, a(1), b(1), inc(1), decolib.inc(5), log, K().m(4))
     snakehead::Int result_1 = ::snk::decorated::a(snakehead::Int(1));
     snakehead::shadow::root<1>(snk_roots_, result_1);
     SNK_CHECK(29);
@@ -117,7 +117,7 @@ void main()
     snakehead::shadow::root<5>(snk_roots_, m_1);
     SNK_CHECK(29);
     snakehead::shadow::safe_point();
-    snakehead::print(::snk::registry::names, result_1, result_2, result_3, result_4,
+    snakehead::print(::snk::classreg::names, result_1, result_2, result_3, result_4,
                      ::snk::decolib::log, m_1);
     snakehead::shadow::root<5>(snk_roots_, m_1);
     snakehead::shadow::root<1>(snk_roots_, result_1);
@@ -136,7 +136,7 @@ void snk_h_top()
     ::snk::decolib::snk_h_init();
     SNK_CHECK(3);
     snakehead::shadow::safe_point();
-    ::snk::registry::snk_h_init();
+    ::snk::classreg::snk_h_init();
     SNK_CHECK(4);
     snakehead::shadow::safe_point();
     // L8: twice
@@ -159,7 +159,7 @@ void snk_h_top()
     snakehead::shadow::root<1>(snk_roots_, twice_2);
     SNK_CHECK(13);
     snakehead::shadow::safe_point();
-    ::snk::registry::register_<K*>(&K::descriptor);
+    ::snk::classreg::register_<K*>(&K::descriptor);
     SNK_CHECK(18);
     snakehead::shadow::safe_point();
 }

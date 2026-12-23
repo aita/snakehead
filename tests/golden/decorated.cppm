@@ -24,7 +24,7 @@ struct _decorated_local_closure_0 {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L18: @registry.register class K:
+// L18: @classreg.register class K:
 struct K : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
