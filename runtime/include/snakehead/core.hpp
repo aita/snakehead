@@ -945,7 +945,8 @@ SNAKEHEAD_INLINE T still_object(T v, const char* name)
 // nothing done, otherwise): snakehead::gc::collect_step(). Called between frames.
 bool collect_step();
 // The same for a host with a time to give, a part of a frame: about `ns` nanoseconds at most, however much
-// is live (snakehead::gc::collect_within()); then the closes of the generators it found dropped.
+// is live or was allocated (snakehead::gc::collect_within(): a host that gives too little sees the heap
+// grow); then the closes of the generators it found dropped.
 bool collect_within(std::int64_t ns);
 
 // A whole collection at once (a mark under way is finished first); false when script code runs.

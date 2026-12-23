@@ -310,9 +310,9 @@ void shadow::step()
 #if defined(SNAKEHEAD_THREADS)
     // (one time for the thread's own heap and the shared one)
     const std::int64_t until = threading::step_until();
-    const snakehead::gc::Status status = snakehead::gc::collect_within(threading::region_share(until));
+    const snakehead::gc::Status status = snakehead::gc::collect_paced(threading::region_share(until));
 #else
-    const snakehead::gc::Status status = snakehead::gc::collect_within(step_ns);
+    const snakehead::gc::Status status = snakehead::gc::collect_paced(step_ns);
 #endif
 #if defined(SNAKEHEAD_PAUSE_REPORT)
     region.end();
