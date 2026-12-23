@@ -72,8 +72,9 @@ let is_move (s : stmt) = Hashtbl.mem moves s.id
    `a, b = b, a + b` of exclusive locals: every item a new integer (as an assignment's) or
    another target's value, which moves to its new target. Every item is evaluated first, then
    each target stored; a target's old value is given back unless it moved to another target
-   (fib's old b goes to a, its old a back to the heap). Exclusive only together: one target
-   that is not makes none of them so. *)
+   (fib's old b goes to a, its old a back to the heap). A value moves to one target only:
+   `a, b, c = c, c, a + 1` leaves a and b holding the same integer, so neither is exclusive.
+   Exclusive only together: one target that is not makes none of them so. *)
 let parallels : (int, unit) Hashtbl.t = Hashtbl.create 16
 
 let is_parallel (s : stmt) = Hashtbl.mem parallels s.id
@@ -143,6 +144,11 @@ let liveness ~(all : IS.t) (body : stmt list) =
   ignore (block body IS.empty all all);
   dead
 
+(* A local that is a C++ variable of its own: not a closure's shared cell, a module variable or
+   one declared elsewhere, whose stores are lowered another way (a move into one would leave its
+   source holding the integer too). *)
+let plain (v : var) = (not v.boxed) && v.vglobal = None && v.vforward = None
+
 let compute ~(params : var list) ~generator (body : stmt list) =
   if enabled () && not generator then begin
     let cands = Hashtbl.create 16 and bad = Hashtbl.create 16 in
@@ -179,7 +185,7 @@ let compute ~(params : var list) ~generator (body : stmt list) =
     List.iter (iter_stmt (fun (s : stmt) ->
         match s.s with
         | Assign (v, ({ e = Local w; _ })) when w.vid <> v.vid && w.vty = TInt && v.vty = TInt
-                                               && Hashtbl.find_opt dead s.id = Some true ->
+                                               && plain v && Hashtbl.find_opt dead s.id = Some true ->
           (* a move, if w is exclusive (below) *)
           cand v;
           found := (s, v, w) :: !found
@@ -192,9 +198,10 @@ let compute ~(params : var list) ~generator (body : stmt list) =
         | Return (Some ({ e = Local _; _ } as x)) when not cleanup -> scan true x
         | Unpack (vs, x) when parallel_items vs x <> None ->
           let xs = Option.get (parallel_items vs x) in
+          let once (w : var) = List.length (List.filter (fun (x : expr) -> match x.e with Local u -> u.vid = w.vid | _ -> false) xs) = 1 in
           List.iter2 (fun (v : var) (x : expr) ->
               match x.e with
-              | Local w when w.vid <> v.vid && List.exists (fun (t : var) -> t.vid = w.vid) vs -> cand v
+              | Local w when w.vid <> v.vid && once w && List.exists (fun (t : var) -> t.vid = w.vid) vs -> cand v
               | _ when owned x || literal x -> cand v; scan false x
               | _ -> no v; scan false x) vs xs;
           groups := (s, vs) :: !groups
@@ -205,7 +212,7 @@ let compute ~(params : var list) ~generator (body : stmt list) =
         | If (c, _, _) | While (c, _) -> scan true c   (* a condition: a truth test *)
         | _ -> List.iter (scan false) (stmt_exprs s))) body;
     Hashtbl.iter (fun vid (v : var) ->
-        if v.vty = TInt && (not v.raw) && (not v.boxed) && v.vglobal = None && v.vforward = None
+        if v.vty = TInt && (not v.raw) && plain v
            && (not (Hashtbl.mem bad vid)) && not (List.exists (fun (p : var) -> p.vid = vid) params)
         then Hashtbl.replace exclusive_vars vid ()) cands;
     (* a move's target is exclusive only where its source is (the value it takes is then no one
