@@ -2355,7 +2355,7 @@ and call_local_func fs loc (f : A.expr) (v : var) args kws =
 (* A function of dataclasses ([n]): replace(obj, x=...), astuple(obj), and asdict(obj) of a
    dataclass whose fields are all of one type; fields() and the others are rejected. *)
 and dataclass_fn fs loc n (args : A.expr list) (kws : A.keyword list) =
-  let the_object () =
+  let the_object ?(held = false) () =
     match args with
     | a :: _ -> (
       let x = as_bound (check_expr fs a) in
@@ -2383,6 +2383,7 @@ and dataclass_fn fs loc n (args : A.expr list) (kws : A.keyword list) =
     let params = ctor_params c in
     let slots = Array.make (List.length params) None and order = ref [] in
     (* the changes in source order, then the fields not changed, read from the object *)
+         | _ when held -> ()
     List.iter (fun (k : A.keyword) ->
         match k.arg with
         | None -> error k.kloc "** arguments are not supported"
@@ -2410,7 +2411,9 @@ and dataclass_fn fs loc n (args : A.expr list) (kws : A.keyword list) =
     mk (Call (Ctor (c, fresh_site ()), xs, List.rev !order)) (TClass c) loc
   | "astuple" ->
     if List.length args <> 1 || kws <> [] then error loc "astuple() takes one dataclass instance";
-    let x, c = the_object () in
+    let x, c = the_object ~held:true () in
+    (* (the object first, once, then the changes; its fields read last) *)
+    bind_first "replaced" loc x @@ fun x ->
     (* a nested dataclass becomes a nested tuple; what astuple() would copy deeply (lists,
        dicts, other objects) is left out yet *)
     let rec tuple_of (o : expr) (c : cls) =

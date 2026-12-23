@@ -187,8 +187,8 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   class's own, `field(metadata=...)`, `fields()` (no run-time description of a class), a
   default factory outside `__init__` other than a literal, an InitVar with a factory or in a
   frozen dataclass, `asdict()` of fields of several types (a dict of mixed values) or of
-  fields it would copy deeply, `astuple()` of lists, dicts and other objects, `replace()`,
-  `astuple()` and `asdict()` of an expression other than a variable or of a class with
+  fields it would copy deeply, `astuple()` of lists, dicts and other objects, `astuple()` and
+  `asdict()` of an expression other than a variable, those and `replace()` of a class with
   subclasses, frozen dataclass inheritance (value structs), a dataclass deriving from a class
   with an `__init__` or from a host class, order comparisons of a class with subclasses or of
   a generic dataclass, a generic dataclass or one with subclasses as a dict key, a ClassVar
