@@ -298,7 +298,7 @@ shared" holds until this thread next runs code that may publish the object.
 2 comes next. Both leave the guarantee of T7 as it is. What a loop reads from a field (`self.xs[i]`), a set, and
 a range-for over a dict still ask each time.
 
-## 10. Reads without the lock (proposed, not built)
+## 10. Reads without the lock (a trial first; not built)
 
 **The question.** Each operation of a shared container takes its lock, a read too. The lock's cache line
 then goes from core to core at each one, so threads that only read slow each other down. What does a read
@@ -351,6 +351,16 @@ what other runtimes need epochs or hazard pointers for.
 4. The mark of the shared heap: a value read without the lock may be overwritten just after. The change
    shades what it overwrites (`dropping()`) already, so it is found; `shifting()` likewise.
 
+**The memory order**, written out, as x86-64 hides a mistake in it and ARM does not:
+
+- *A change*: takes the lock (compare and exchange, acquire), raises the count with a relaxed store, then a
+  release fence, so that whoever sees one of its writes sees the raised count too; stores numbers relaxed
+  and references with release; lets go with a release store of the word.
+- *A read*: loads the word with acquire; if the lock is free, loads the storage's pointer, the length
+  and the element, each relaxed; then an acquire fence, which pairs with the change's fence and with the
+  release store of the element, so that the object it refers to is seen whole; then loads the word again,
+  relaxed. Only if it is the same is anything followed or given back.
+
 **What it costs.** 12 KiB more for each page of 64 KiB with a promoted object in it (4 bytes for each 16,
 instead of one). A count of 30 bits comes round after a thousand million changes during one read:
 not guarded against. The work: the five reads that matter (`xs[i]`, `len`, `d[k]`, `d.get`, `in`), each with its
@@ -360,10 +370,8 @@ retry; what walks a whole container keeps its copy under the lock.
 an atomic load are enough, as in CPython without its global lock. It is as fast, needs no wider word, and does for
 a list only: a dict's lookup reads several words that belong together.
 
-**Proposal.** The version, for the five reads, lists first: one mechanism, and 90% reads is what a shared
-table is mostly used for. Not before 0.3's other work is in, as nothing is wrong without it. To decide:
-
-- whether reads that scale are worth 12 KiB a page and a second path in five operations;
-- whether to measure first in the runtime itself, on `xs[i]` and `len` alone, which is the smallest step
-  that would show the model wrong. Not known yet: the figures on ARM, where the fences cost more, and with
-  more than 4 cores.
+**Next.** The version, for the five reads, lists first (`xs[i]`, `len`), then dicts (`d[k]`, `get`, `in`), after
+0.3's other work. First a trial in the runtime itself, on `xs[i]` and `len` alone, that ends with figures: the
+same table on real code, one thread's cost, and the memory of a program with many shared pages. Only then
+the rest is built, or not. Not known yet: the figures on ARM, where the fences cost more, and with more
+than 4 cores.
