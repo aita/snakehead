@@ -177,6 +177,7 @@ PROGRAMS += [
     # classes below another module's generic one, keyed by a third module's classes
     ("repos", "tests/modules/repos/repos.py", "tests/modules/repos/repos.py", []),
     ("dynexit", "tests/modules/dynexit/dynexit.py", "tests/modules/dynexit/dynexit.py", []),
+    ("lazyimport", "tests/modules/lazyimport/lazyimport.py", "tests/modules/lazyimport/lazyimport.py", []),
     # a module named as a C macro
     ("macromod", "tests/modules/macromod/macromod.py", "tests/modules/macromod/macromod.py", []),
     # default values made of another module's private constants

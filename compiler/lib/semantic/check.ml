@@ -10722,17 +10722,26 @@ let check_init_order ?(cyclic = false) ~(defs_at : (string, int) Hashtbl.t) ~(to
   let rec imported_by acc (f : func) =
     if List.mem f.fmod acc then acc
     else List.fold_left (fun acc s -> match import_of s with Some g -> imported_by acc g | None -> acc) (f.fmod :: acc) f.body in
-  (* the function values made so far: their types *)
-  let taken : (ty * func) list ref = ref [] in
+  (* the function values made so far: their types, and the modules their makers' imports had run
+     (as local_inited), which have run whenever one is called *)
+  let taken : (ty * func * string list) list ref = ref [] in
   (* the module of the code being followed *)
   let reader = ref mod_name in
   List.iter (fun (s : stmt) ->
       let line = s.sloc.line in
-      let seen = Hashtbl.create 32 in
+      (* the functions and methods followed, each with the modules that calls had imported by then
+         ([local_inited]): followed again where fewer are *)
+      let seen : (string, string list list) Hashtbl.t = Hashtbl.create 32 in
       (* the types of the function values the statement's code calls *)
       let calls_here = ref [] in
-      (* the modules the imports of the function being followed run *)
+      (* the modules the imports of the function being followed have run so far, and those of its
+         callers before they called it *)
       let local_inited = ref [] in
+      let first_visit key =
+        let before = Option.value (Hashtbl.find_opt seen key) ~default:[] in
+        let fresh = not (List.exists (List.for_all (fun md -> List.mem md !local_inited)) before) in
+        if fresh then Hashtbl.replace seen key (!local_inited :: before);
+        fresh in
       (* what the code the statement runs does too soon: the first such thing the checked code
          shows (hir), and the first use of a name W.top_uses records (use); an import's binding
          used too soon says more than a read of that module's variable *)
@@ -10766,11 +10775,13 @@ let check_init_order ?(cyclic = false) ~(defs_at : (string, int) Hashtbl.t) ~(to
       let rec body who (b : stmt list) =
         List.iter (iter_stmt (stmt_ops who)) b;
         List.iter (expr ~direct:false who) (block_exprs b)
-      (* a function's or a method's body: its own imports run the modules they import *)
+      (* a function's or a method's body: its own imports (statements of the body itself) run the
+         modules they import, for the code after them *)
       and scoped who (b : stmt list) =
         let saved = !local_inited in
-        local_inited := List.fold_left (fun acc s -> match import_of s with Some g -> imported_by acc g | None -> acc) [] b;
-        body who b;
+        List.iter (fun s ->
+            body who [ s ];
+            Option.iter (fun g -> local_inited := imported_by !local_inited g) (import_of s)) b;
         local_inited := saved
       and stmt_ops who (st : stmt) =
         match st.s with
@@ -10787,10 +10798,15 @@ let check_init_order ?(cyclic = false) ~(defs_at : (string, int) Hashtbl.t) ~(to
       (* a call of a function value of type [t] *)
       and value_call (t : ty) =
         calls_here := t :: !calls_here;
-        List.iter (fun (t', f) -> if ty_match t t' then func f) !taken
+        List.iter (fun (t', f, ran) -> if ty_match t t' then after ran (fun () -> func f)) !taken
+      and after ran follow =
+        let saved = !local_inited in
+        local_inited := List.filter (fun md -> not (List.mem md saved)) ran @ saved;
+        follow ();
+        local_inited := saved
       (* a function value made: followed where a call may run it *)
       and take (t : ty) (f : func) =
-        if not (List.exists (fun (t', f') -> f' == f && equal_ty t t') !taken) then taken := (t, f) :: !taken;
+        if not (List.exists (fun (t', f', ran) -> f' == f && equal_ty t t' && ran = !local_inited) !taken) then taken := (t, f, !local_inited) :: !taken;
         if List.exists (fun t' -> ty_match t' t) !calls_here then func f
       and callbacks (xs : expr list) = List.iter (fun (y : expr) -> match y.ty with TFunc _ -> value_call y.ty | _ -> ()) xs
       and expr ~direct who (x : expr) =
@@ -10859,8 +10875,7 @@ let check_init_order ?(cyclic = false) ~(defs_at : (string, int) Hashtbl.t) ~(to
          | _ -> ());
         List.iter (expr ~direct who) (children x)
       and func (f : func) =
-        if (match init with Some i -> f != i | None -> true) && not (Hashtbl.mem seen (func_key f)) then begin
-          Hashtbl.replace seen (func_key f) ();
+        if (match init with Some i -> f != i | None -> true) && first_visit (func_key f) then begin
           let who = if f.name = "lambda" then "a lambda" else f.name ^ "()" in
           uses who f.fmod f.floc_;
           let saved = !reader in
@@ -10869,8 +10884,7 @@ let check_init_order ?(cyclic = false) ~(defs_at : (string, int) Hashtbl.t) ~(to
           reader := saved
         end
       and meth (m : meth) =
-        if not (Hashtbl.mem seen (meth_key m)) then begin
-          Hashtbl.replace seen (meth_key m) ();
+        if first_visit (meth_key m) then begin
           let who = m.mcls.cname ^ "." ^ m.mname ^ "()" in
           uses who m.mcls.cmod m.mloc;
           let saved = !reader in
