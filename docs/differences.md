@@ -36,6 +36,12 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   the generator resumes ("a yield whose value is a int (the generator's send type) was resumed
   with None, ..."), where CPython goes on with the None and fails at the first operation that
   does not support it (SPEC.md 8.1 item 17; `tests/cases/generator_send_type.py`).
+- `next(... for k in d, default)` where evaluating the default changes the size of `d`: the loop begins
+  after the default, so it walks the changed dict, where CPython raises RuntimeError ("dictionary
+  changed size during iteration").
+- `any()` and `all()` of a generator expression whose element is an `and`, an `or` or a comparison: they call the
+  `__bool__` of the element's value outside the generator, and a StopIteration from that call goes on
+  as it is in CPython; here it becomes the RuntimeError of one raised inside the generator.
 - `print("a", n, "b")` where the text of `n` raises (an int past 4300 digits) prints nothing; CPython
   has written `a ` by then.
 - The repr of values nested in one another, exceptions in exceptions' args included, raises
@@ -228,7 +234,7 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   keys.
 - str: `str.format()` and `%` of a template that is not a literal.
 - Generator expressions other than as the one argument of `sum`, `min`, `max`, `any`, `all`,
-  `sorted`, `list`, `set` or `str.join` (for example `for x in (... for ...)` or one assigned to a
+  `sorted`, `list`, `set` or `str.join`, or as the first one of `next` (for example `for x in (... for ...)` or one assigned to a
   variable), and `min`/`max` of a generator expression with `key=`: these are nested generators
   (with "generators nested in functions" under Generators).
 - Modules beyond the supported part:

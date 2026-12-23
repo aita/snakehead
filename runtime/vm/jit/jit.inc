@@ -920,7 +920,7 @@ bool Compiler::run(FnCode* out)
             case H_return_count: v = reinterpret_cast<std::uint64_t>(&return_count); break;
             case H_regs_used: v = reinterpret_cast<std::uint64_t>(&regs_used); break;
             case H_regs_end: v = reinterpret_cast<std::uint64_t>(regs + SNAKEHEAD_VM_REGISTERS); break;
-            case H_frames_last: v = reinterpret_cast<std::uint64_t>(&frames[SNAKEHEAD_VM_FRAMES - 1]); break;
+            case H_frames_last: v = reinterpret_cast<std::uint64_t>(&frame_last); break;
             case H_list_word_type: v = reinterpret_cast<std::uint64_t>(&ListObject<Word>::gc_type); break;
             case H_new: v = reinterpret_cast<std::uint64_t>(&h_new); break;
             case H_fill: v = reinterpret_cast<std::uint64_t>(&h_fill); break;

@@ -1,0 +1,5 @@
+last: noraise; may allocate: line 35 makes an int that has no range (`a` is a field of plain int), which may be a big int, which allocates
+first: noraise; may allocate: line 45 makes an int that has no range (`n` is a field of plain int), which may be a big int, which allocates
+three: noraise; noalloc
+$init: noraise; may allocate: line 60 allocates a Neg object (it escapes: stored in a literal at line 60)
+$start: noraise; may allocate: line 60 calls $init, which allocates a Neg object (it escapes: stored in a literal at line 60) (line 60)

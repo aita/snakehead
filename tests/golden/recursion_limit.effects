@@ -1,0 +1,3 @@
+down: noraise; may allocate: line 8 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+lowered: may raise ValueError, OverflowError; may allocate: line 13 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+main: may raise ValueError, OverflowError; may allocate: line 23 allocates a list
