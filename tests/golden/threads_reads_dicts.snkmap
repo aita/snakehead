@@ -252,7 +252,7 @@ l 900 905
 925 397 _counter: int = 0
 929 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_reads_dicts.cppm threads_reads_dicts.py
-0 157 main()
+0 150 main()
 23 7 class Node:
 36 13 class Dicts:
 54 29 class Random:
@@ -282,7 +282,7 @@ file threads_reads_dicts.cppm threads_reads_dicts.py
 157 63 d.pop(other)
 f 76 167 38 change
 file threads_reads_dicts.impl.cpp threads_reads_dicts.py
-0 157 main()
+0 150 main()
 24 8 def __init__(self, v: int) -> None:
 29 9 self.v = v
 30 10 self.twice = 2 * v
@@ -379,31 +379,28 @@ l 616 631
 634 129 bad.append("key")
 l 632 636
 637 118 try:
-638 130 if (
-639 133 i in ALL.numbers
-640 134 or name in ALL.texts
-641 135 or i in ALL.pairs
-642 136 or BIG + i in ALL.big
-645 139 bad.append("absent")
-651 140 if len(ALL.numbers) > 61 or len(ALL.nodes) > 60 or len(ALL.by_pair) > 60:
-652 141 bad.append("length")
-f 549 655 98 read
-658 144 def main() -> None:
-663 145 bads: list[list[str]] = [[] for _ in range(3)]
-680 146 ts = [Thread(target=read, args=(i + 1, bad)) for i, bad in enumerate(bads)]
-706 147 ts.append(Thread(target=write, args=(700,)))
-717 148 for t in ts:
-722 149 t.start()
-725 150 for t in ts:
-730 151 t.join()
-735 152 for bad in bads:
-740 153 print(len(bad), bad[:3])
-f 659 742 144 main
-745 1 """d[k], d.get(k), k in d and len(d) of a shared dict take no lock where its keys are ints or strs
-753 24 BIG = 1 << 80
-757 25 ALL = Dicts()
-765 26 DONE = Event()
-f 746 768 1 <module>
-771 1 """d[k], d.get(k), k in d and len(d) of a shared dict take no lock where its keys are ints or strs
-787 144 def main() -> None:
-792 157 main()
+638 130 there = i in ALL.numbers or name in ALL.texts or i in ALL.pairs
+642 131 if i >= 60 and (there or BIG + i in ALL.big):
+643 132 bad.append("absent")
+645 133 if len(ALL.numbers) > 61 or len(ALL.nodes) > 60 or len(ALL.by_pair) > 60:
+646 134 bad.append("length")
+f 549 649 98 read
+652 137 def main() -> None:
+657 138 bads: list[list[str]] = [[] for _ in range(3)]
+674 139 ts = [Thread(target=read, args=(i + 1, bad)) for i, bad in enumerate(bads)]
+700 140 ts.append(Thread(target=write, args=(700,)))
+711 141 for t in ts:
+716 142 t.start()
+719 143 for t in ts:
+724 144 t.join()
+729 145 for bad in bads:
+734 146 print(len(bad), bad[:3])
+f 653 736 137 main
+739 1 """d[k], d.get(k), k in d and len(d) of a shared dict take no lock where its keys are ints or strs
+747 24 BIG = 1 << 80
+751 25 ALL = Dicts()
+759 26 DONE = Event()
+f 740 762 1 <module>
+765 1 """d[k], d.get(k), k in d and len(d) of a shared dict take no lock where its keys are ints or strs
+781 137 def main() -> None:
+786 150 main()

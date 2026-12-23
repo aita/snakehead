@@ -62,6 +62,6 @@ change: may raise ZeroDivisionError, IndexError, ValueError, KeyError; may alloc
 text: noraise; may allocate: line 67 allocates a str
 write: may raise ZeroDivisionError, IndexError, ValueError, KeyError, OverflowError, AssertionError, RuntimeError; may allocate: line 71 allocates a list
 read: may raise ZeroDivisionError; may allocate: line 102 makes an int that has no range (`reads` has no range), which may be a big int, which allocates
-main: may raise RuntimeError, IndexError, ValueError, KeyError, ZeroDivisionError, OverflowError, AssertionError; may allocate: line 145 allocates a list
+main: may raise RuntimeError, IndexError, ValueError, KeyError, ZeroDivisionError, OverflowError, AssertionError; may allocate: line 138 allocates a list
 $init: noraise; may allocate: line 1 calls $init, which allocates a Lock object (it escapes: stored in a module variable at line 396) (line 396)
-$start: may raise RuntimeError, IndexError, ValueError, KeyError, ZeroDivisionError, OverflowError, AssertionError; may allocate: line 144 calls $init, which calls $init, which allocates a Lock object (it escapes: stored in a module variable at line 396) (line 396)
+$start: may raise RuntimeError, IndexError, ValueError, KeyError, ZeroDivisionError, OverflowError, AssertionError; may allocate: line 137 calls $init, which calls $init, which allocates a Lock object (it escapes: stored in a module variable at line 396) (line 396)

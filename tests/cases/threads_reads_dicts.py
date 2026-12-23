@@ -127,15 +127,8 @@ def read(seed: int, bad: list[str]) -> None:
         except KeyError as e:
             if i < 60 and len(str(e)) == 0:
                 bad.append("key")
-        if (
-            i >= 60
-            and (
-                i in ALL.numbers
-                or name in ALL.texts
-                or i in ALL.pairs
-                or BIG + i in ALL.big
-            )
-        ):
+        there = i in ALL.numbers or name in ALL.texts or i in ALL.pairs
+        if i >= 60 and (there or BIG + i in ALL.big):
             bad.append("absent")
         if len(ALL.numbers) > 61 or len(ALL.nodes) > 60 or len(ALL.by_pair) > 60:
             bad.append("length")

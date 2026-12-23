@@ -175,7 +175,7 @@ void write(snakehead::Int rounds);
 // L98: def read(seed: int, bad: list[str]) -> None:
 void read(snakehead::Int seed, snakehead::list<snakehead::str> bad);
 
-// L144: def main() -> None:
+// L137: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
@@ -192,7 +192,7 @@ void snk_h_top();
 // The module's initialisation (threads_reads_dicts.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
-// L144: def main() -> None:
+// L137: def main() -> None:
 void snk_h_start();
 
 }  // namespace snk::threads_reads_dicts
