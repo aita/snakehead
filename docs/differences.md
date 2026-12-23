@@ -262,6 +262,13 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   for a `def` in a loop, a lambda, a parameter with a hint and a default that reads a name of the
   method's own class: there it must be a constant. A method may take other parameters than the one it
   overrides, but not a special method, nor one of another module's class (at the REPL's prompt it may).
+- An `Enum` of a typed module is used in dynamic code where it is written (`Color.RED`,
+  a parameter `c: Color`); its member in a name without a hint, a `for` loop's included, is refused.
+- In dynamic code and at the REPL's prompt these are refused as well: a `type P = ...` statement, `...` as a
+  value, a lambda with `*args`, `super().m` of a method without a call of it. A call of a known function
+  with an argument missing is an error of the checker, not a `TypeError`.
+- `functools.wraps(f)` changes nothing of a wrapper that dynamic code makes at the top of a module or at the
+  prompt: its `__name__` is the wrapper's own. No error says so (types.md, "Decorators").
 - In dynamic code (`# snakehead: dynamic`), a `with` on an object of unknown type, or on a class whose
   `__exit__` takes `*args`, gives `__exit__` None for the traceback. There `snakehead vm` raises
   TypeError where the `__exit__` hints its first parameter as a class (`type[BaseException] | None`).
