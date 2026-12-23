@@ -272,6 +272,7 @@ class Program:
     functions: list[Func]
     methods: list[Meth]
     called_by_c: list[Func]  # snakehead.ffi's extern "Python" functions
+    type_arguments: list[Cls]  # the classes given as type arguments
 
 
 # -- callees ----------------------------------------------------------------------------------
