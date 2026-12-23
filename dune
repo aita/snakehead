@@ -4,3 +4,11 @@
    (:standard -warn-error -a -w -32-27-26-37-69-33-35-39))))
 
 (dirs compiler)
+
+; what `dune build` builds: all but compiler/formal, which needs zarith (formal/README.md)
+(alias
+ (name default)
+ (deps
+  (alias_rec compiler/bin/all)
+  (alias_rec compiler/lib/all)
+  (alias_rec compiler/tests/all)))
